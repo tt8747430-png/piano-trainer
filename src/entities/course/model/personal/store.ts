@@ -17,7 +17,7 @@ import {
 import { PERSONAL_STEPS } from './steps'
 
 export const PERSONAL_STORAGE_KEY = 'pt-own-lessons'
-export const PERSONAL_VERSION = 3
+export const PERSONAL_VERSION = 4
 
 export interface PersonalState {
   readonly lessons: readonly Lesson[]
@@ -86,7 +86,7 @@ function readLesson(saved: unknown, report: Report): ReadLesson | null {
 
 function readCourse(saved: unknown, keptLessons: ReadonlySet<string>): PersonalCourse | null {
   if (!isRecord(saved)) return null
-  const { id, title, summary, look, lessons } = saved
+  const { id, title, summary, look, shelf, lessons } = saved
   const name = keptText(title, keptName)
   const kept = keptText(summary, keptSummary)
   if (!isPersonalCourseId(id) || !name || !kept) return null
@@ -98,6 +98,7 @@ function readCourse(saved: unknown, keptLessons: ReadonlySet<string>): PersonalC
     title: name,
     summary: kept,
     look: courseLook(look),
+    shelf: typeof shelf === 'string' ? shelf : null,
     lessons: [...new Set(refs)],
   }
 }

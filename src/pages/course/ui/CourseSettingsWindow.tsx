@@ -55,7 +55,7 @@ export function CourseSettingsWindow({
   const deletion = editing
     ? {
         onDelete: () => {
-          void navigate({ to: '/your-lessons', replace: true })
+          void navigate({ to: '/courses', replace: true })
           const deleted = deleteItems({ courses: [course.id] })
           if (deleted) sayUndo(t('common:item.deleted', { title }), deleted.undo)
         },

@@ -79,6 +79,8 @@ export const learn: LocaleResources['learn'] = {
     appLessons: 'Уроки приложения',
     line: 'Для чего этот курс',
     cover: 'Обложка',
+    shelf: 'Полка',
+    yourCourse: 'Ваш курс',
     coverIs: 'Обложка: {{cover}}',
     coverValue: '{{picture}} · {{paint}}',
     noCourseLessons: 'Уроков пока нет. Добавьте первый в режиме правки.',

@@ -109,6 +109,7 @@ const courseOf = (record: PersonalCourse, lessons: Lessons): Course => ({
   id: record.id,
   lessonsAre: 'gathered',
   look: record.look,
+  ...(record.shelf === null ? {} : { shelf: record.shelf }),
   title: record.title,
   line: record.summary,
   summary: record.summary,
@@ -197,7 +198,7 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
     },
   }
   const making: CourseMaking = {
-    create: (name, look) => {
+    create: (name, look, shelf) => {
       const kept = keptName(name)
       const { courses, nextCourse } = store.getState()
       if (!kept || courses.length >= MOST_PERSONAL_ITEMS) return null
@@ -207,12 +208,13 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
         title: bothLanguages(kept),
         summary: bothLanguages(''),
         look: courseLook(look),
+        shelf,
         lessons: [],
       }
       store.setState({ courses: [...courses, record], nextCourse: nextCourse + 1 })
       return id
     },
-    createFrom: (template, name, look) => {
+    createFrom: (template, name, look, shelf) => {
       const kept = keptName(name)
       const { lessons: personal, courses, nextLesson, nextCourse } = store.getState()
       if (
@@ -231,6 +233,7 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
         title: bothLanguages(kept),
         summary: template.line,
         look: courseLook(look),
+        shelf,
         lessons: copies.map((copy) => copy.id),
       }
       store.setState({

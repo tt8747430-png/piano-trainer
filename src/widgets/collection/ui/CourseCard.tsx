@@ -8,6 +8,7 @@ import { cn } from '@/shared/lib'
 import { OpensMark, PAINT } from '@/shared/ui'
 import { courseProgress, isComplete } from '@/features/progress'
 import { NextMark } from './NextMark'
+import { useCourseLine } from './use-course-line'
 
 export function CourseCard({ course, current }: { course: Course; current: boolean }) {
   const { t } = useTranslation('learn')
@@ -15,7 +16,7 @@ export function CourseCard({ course, current }: { course: Course; current: boole
   const learned = useProgress(selectLearned)
   const complete = isComplete(courseProgress(course, learned))
   const paint = PAINT[course.look.paint]
-  const line = localText(course.line, locale)
+  const line = useCourseLine(course)
   return (
     <Link
       to="/courses/$courseId"

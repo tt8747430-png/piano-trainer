@@ -125,8 +125,8 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
 function PersonalLesson({ lesson }: { lesson: Lesson }) {
   const { t } = useTranslation('learn')
   const edit = useEdit(lesson.id)
-  const library = { to: '/your-lessons' } as const
-  const title = t('personal.title')
+  const library = { to: '/' } as const
+  const title = t('title')
   const back = { link: <Link {...library} />, label: t('personal.back'), title }
   return (
     <LessonScreen

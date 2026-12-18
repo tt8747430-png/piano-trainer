@@ -153,7 +153,7 @@ function LessonSettings({
     where.kind === 'personal'
       ? {
           onDelete: () => {
-            void navigate({ to: '/your-lessons', replace: true })
+            void navigate({ to: '/', replace: true })
             const deleted = deleteItems({ lessons: [lesson.id] })
             if (deleted) sayUndo(t('common:item.deleted', { title }), deleted.undo)
           },

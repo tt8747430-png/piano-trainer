@@ -67,6 +67,8 @@ export const learn = {
     appLessons: 'The app’s lessons',
     line: 'What the course is for',
     cover: 'Cover',
+    shelf: 'Shelf',
+    yourCourse: 'Your course',
     coverIs: 'Cover: {{cover}}',
     coverValue: '{{picture}} · {{paint}}',
     noCourseLessons: 'No lessons yet. Add the first one in Edit.',

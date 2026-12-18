@@ -12,7 +12,8 @@ export {
   courseById,
   courseIds,
   courseLesson,
-  coursesOn,
+  onShelves,
+  type ShelvedCourses,
   courseShelf,
   courseShelves,
   courseStepIds,
@@ -47,11 +48,12 @@ export {
   useCourseEditing,
   useEditableCourses,
   useCourseMaking,
+  useShelvedCourses,
   useCourses,
   useCoursesRepository,
   type CourseEditing,
   type Courses,
-  } from './model/courses'
+} from './model/courses'
 export { DEFAULT_COURSE_LOOK, ITEM_NAME_MAX } from './model/personal/ids'
 export {
   createPersonalStore,
@@ -60,8 +62,4 @@ export {
   type PersonalStore,
 } from './model/personal/store'
 export { personalCourseSource, personalLessonSource } from './model/personal/sources'
-export {
-  courseTemplates,
-  parseTemplate,
-  templateSchema,
-  } from './model/personal/template'
+export { courseTemplates, parseTemplate, templateSchema } from './model/personal/template'

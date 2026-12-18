@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { FolderLook } from '@/entities/library'
 import {
   DEFAULT_COURSE_LOOK,
+  courseShelves,
   courseTemplates,
   ITEM_NAME_MAX,
   useCourseMaking,
@@ -37,6 +38,9 @@ export function NewLearnItemSheet({
   const [into, setInto] = useState<string>(NO_COURSE)
   const [look, setLook] = useState<FolderLook>(DEFAULT_COURSE_LOOK)
   const [from, setFrom] = useState<string>(EMPTY)
+  const shelves = courseShelves()
+  const [shelf, setShelf] = useState<string | null>(null)
+  const shelfKey = shelf ?? shelves[0]?.key
   const templates = courseTemplates()
   const template = templates.find((each) => each.id === from)
   const startFrom = (id: string) => {
@@ -54,6 +58,7 @@ export function NewLearnItemSheet({
     setInto(NO_COURSE)
     setLook(DEFAULT_COURSE_LOOK)
     setFrom(EMPTY)
+    setShelf(null)
     setFailed(false)
   }
   const create = () => {
@@ -69,9 +74,10 @@ export function NewLearnItemSheet({
       void navigate({ to: '/lessons/$lessonId/edit', params: { lessonId: created } })
       return
     }
+    if (shelfKey === undefined) return setFailed(true)
     const created = template
-      ? courseMaking?.createFrom(template, name, look)
-      : courseMaking?.create(name, look)
+      ? courseMaking?.createFrom(template, name, look, shelfKey)
+      : courseMaking?.create(name, look, shelfKey)
     if (!created) return setFailed(true)
     close(false)
     void navigate({ to: '/courses/$courseId/edit', params: { courseId: created } })
@@ -121,6 +127,21 @@ export function NewLearnItemSheet({
               })),
             ]}
             onChange={startFrom}
+          />
+        </SheetPart>
+      ) : null}
+      {kind === 'course' && shelfKey !== undefined ? (
+        <SheetPart title={t('personal.shelf')}>
+          <Choice<string>
+            look="chips"
+            label={t('personal.shelf')}
+            value={shelfKey}
+            options={shelves.map((each) => ({
+              value: each.key,
+              label: localText(each.name, locale),
+            }))}
+            onChange={setShelf}
+            scroll
           />
         </SheetPart>
       ) : null}

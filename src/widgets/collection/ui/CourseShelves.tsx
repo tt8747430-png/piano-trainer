@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { coursesAbout, coursesOn, courseShelves, type CourseShelf } from '@/entities/course'
+import { coursesAbout, useShelvedCourses, type Course, type CourseShelf } from '@/entities/course'
 import { localText, useLocale } from '@/shared/i18n'
 import { hasAbout, type About } from '@/entities/lesson'
 import { selectLearned, useProgress } from '@/entities/progress'
@@ -8,10 +8,17 @@ import { InfoTip } from '@/shared/ui'
 import { continueStep } from '@/features/progress'
 import { CourseCard } from './CourseCard'
 
-function ShelfSection({ shelf, current }: { shelf: CourseShelf; current: string | undefined }) {
+function ShelfSection({
+  shelf,
+  courses,
+  current,
+}: {
+  shelf: CourseShelf
+  courses: readonly Course[]
+  current: string | undefined
+}) {
   const locale = useLocale()
   const id = useId()
-  const courses = coursesOn(shelf.key)
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2 lg:gap-3">
       <h2
@@ -35,10 +42,11 @@ export function CourseShelves() {
   const learned = useProgress(selectLearned)
   const next = continueStep(learned)
   const current = next && 'course' in next ? next.course.id : undefined
+  const shelved = useShelvedCourses()
   return (
     <div className="flex w-full flex-col gap-4 lg:gap-10">
-      {courseShelves().map((shelf) => (
-        <ShelfSection key={shelf.key} shelf={shelf} current={current} />
+      {shelved.map(({ shelf, courses }) => (
+        <ShelfSection key={shelf.key} shelf={shelf} courses={courses} current={current} />
       ))}
     </div>
   )
@@ -52,16 +60,17 @@ export function CoursesAbout({
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const about = coursesAbout()
+  const shelved = useShelvedCourses()
   return (
     <InfoTip name={t('courses')} bar>
       <div className="flex flex-col gap-3">
         {hasAbout(about) ? aboutView(about, t('coursesAbout')) : <p>{t('coursesLine')}</p>}
         <ul aria-label={t('shelvesLabel')} className="flex flex-col rows-hairline">
-          {courseShelves().map((shelf) => (
+          {shelved.map(({ shelf, courses }) => (
             <li key={shelf.key} className="flex min-h-9 items-center justify-between gap-3">
               <span>{localText(shelf.name, locale)}</span>
               <span className="text-muted-foreground">
-                {t('courseCount', { count: coursesOn(shelf.key).length })}
+                {t('courseCount', { count: courses.length })}
               </span>
             </li>
           ))}

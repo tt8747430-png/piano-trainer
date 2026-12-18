@@ -30,4 +30,13 @@ export const PERSONAL_STEPS = {
       }),
     }
   },
+  3: (saved: unknown): unknown => {
+    if (!isRecord(saved) || !Array.isArray(saved['courses'])) return saved
+    return {
+      ...saved,
+      courses: saved['courses'].map((course: unknown) =>
+        isRecord(course) ? { ...course, shelf: null } : course,
+      ),
+    }
+  },
 } as const

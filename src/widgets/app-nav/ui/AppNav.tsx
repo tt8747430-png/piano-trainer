@@ -91,7 +91,7 @@ const PLACES: readonly Place[] = [
     icon: GraduationCap,
     tab: LearnTabIcon,
     exact: true,
-    also: ['/lessons', '/courses', '/levels', '/your-lessons'],
+    also: ['/lessons', '/courses', '/levels'],
     key: { code: 'Digit1', alt: true },
   },
   {

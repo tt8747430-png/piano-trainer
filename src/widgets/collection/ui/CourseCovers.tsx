@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { coursesOn, courseShelves, type Course } from '@/entities/course'
+import { useShelvedCourses, type Course } from '@/entities/course'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
@@ -8,6 +8,7 @@ import { useFold } from '@/features/preferences'
 import { Group, PAINT, SeeAll } from '@/shared/ui'
 import { NextMark } from './NextMark'
 import { continueStep, courseProgress } from '@/features/progress'
+import { useCourseLine } from './use-course-line'
 
 const SHOWN = 5
 
@@ -32,6 +33,7 @@ function CourseCover({
 }) {
   const locale = useLocale()
   const paint = PAINT[course.look.paint]
+  const line = useCourseLine(course)
   return (
     <Link
       to="/courses/$courseId"
@@ -54,7 +56,7 @@ function CourseCover({
         </span>
       </span>
       <span className="line-clamp-2 text-footnote/[1.35] text-pretty text-muted-foreground">
-        {localText(course.line, locale)}
+        {line}
       </span>
     </Link>
   )
@@ -67,7 +69,7 @@ export function CourseCovers() {
   const stateOf = useCoverState()
   const next = continueStep(learned)
   const current = next && 'course' in next ? next.course.id : undefined
-  const all = courseShelves().flatMap((shelf) => coursesOn(shelf.key))
+  const all = useShelvedCourses().flatMap((shelved) => shelved.courses)
   const first = all.find((course) => course.id === current)
   const shown = [...(first ? [first] : []), ...all.filter((course) => course !== first)].slice(
     0,

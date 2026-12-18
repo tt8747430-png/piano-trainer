@@ -65,13 +65,7 @@ import {
   WALK_KEPT,
   walkSearch,
 } from './routes/player-search'
-import {
-  learnEditSearch,
-  lessonSearch,
-  readYoursSearch,
-  YOURS_KEPT,
-  yoursSearch,
-} from './routes/learn-search'
+import { learnEditSearch, lessonSearch } from './routes/learn-search'
 import {
   exercisePageSearch,
   PRACTICE_LIBRARY_KEPT,
@@ -175,13 +169,6 @@ const coursesRoute = createRoute({
   path: '/courses',
   ...learnEditSearch,
   component: lazyRouteComponent(homeScreens, 'CoursesPage'),
-})
-const yoursRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/your-lessons',
-  ...yoursSearch,
-  ...remembered(readYoursSearch, YOURS_KEPT, YOURS_KEPT),
-  component: lazyRouteComponent(homeScreens, 'YoursPage'),
 })
 const settingsRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -906,7 +893,6 @@ const routeTree = rootRoute.addChildren([
     learnRoute,
     levelRoute,
     coursesRoute,
-    yoursRoute,
     profileRoute,
     historyRoute,
     runRoute,

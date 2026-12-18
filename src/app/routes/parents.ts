@@ -210,15 +210,12 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
 
   '/shell/levels/$levelId': toLearn,
   '/shell/courses': toLearn,
-  '/shell/your-lessons': toLearn,
   '/shell/lessons/$lessonId': async (from) => {
     const { lessonPlace } = await import('./learn-screens')
     const course = text(from.search.course)
     if (course) return up({ to: '/courses/$courseId', params: { courseId: course } })
     const levelId = lessonPlace(param(from, 'lessonId'))?.journey.id
-    return levelId
-      ? up({ to: '/levels/$levelId', params: { levelId } })
-      : up({ to: '/your-lessons' })
+    return levelId ? up({ to: '/levels/$levelId', params: { levelId } }) : up({ to: '/' })
   },
   '/shell/lessons/$lessonId/edit': toLesson,
   '/full-screen/lessons/$lessonId/example': ({ params, search }) => {
@@ -228,12 +225,7 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
       ? up({ to: '/courses/$courseId/$lessonId/edit', params: { courseId: course, lessonId } })
       : up({ to: '/lessons/$lessonId/edit', params: { lessonId } })
   },
-  '/shell/courses/$courseId': async (from) => {
-    const { courseById } = await import('./learn-screens')
-    return courseById(param(from, 'courseId'))
-      ? up({ to: '/courses' })
-      : up({ to: '/your-lessons' })
-  },
+  '/shell/courses/$courseId': () => up({ to: '/courses' }),
   '/shell/courses/$courseId/edit': toCourse,
   '/shell/courses/$courseId/$lessonId': toCourse,
   '/shell/courses/$courseId/$lessonId/edit': toCourseLesson,

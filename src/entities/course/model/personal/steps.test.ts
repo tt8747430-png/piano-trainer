@@ -46,3 +46,17 @@ describe('the personal library save, version 2 to 3', () => {
     expect(PERSONAL_STEPS[2]('broken')).toBe('broken')
   })
 })
+
+describe('the personal library save, version 3 to 4', () => {
+  it('leaves each course on no shelf yet, so it sits on the first', () => {
+    const v3 = { lessons: [], courses: [{ id: 'own-course-1', title: { en: 'Set', ru: 'Set' } }] }
+    expect(PERSONAL_STEPS[3](v3)).toStrictEqual({
+      lessons: [],
+      courses: [{ id: 'own-course-1', title: { en: 'Set', ru: 'Set' }, shelf: null }],
+    })
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(PERSONAL_STEPS[3]('broken')).toBe('broken')
+  })
+})

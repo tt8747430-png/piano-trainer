@@ -8,7 +8,8 @@ import {
   type ItemSource,
 } from '@/shared/lib'
 import type { CourseTemplate } from './personal/template'
-import { allCourses } from './selectors'
+import { useMemo } from 'react'
+import { allCourses, courseShelves, onShelves, type ShelvedCourses } from './selectors'
 import type { Course } from './types'
 
 interface CourseChange {
@@ -26,8 +27,13 @@ export interface CourseEditing {
 }
 
 export interface CourseMaking {
-  readonly create: (name: string, look: FolderLook) => string | null
-  readonly createFrom: (template: CourseTemplate, name: string, look: FolderLook) => string | null
+  readonly create: (name: string, look: FolderLook, shelf: string) => string | null
+  readonly createFrom: (
+    template: CourseTemplate,
+    name: string,
+    look: FolderLook,
+    shelf: string,
+  ) => string | null
 }
 
 export type CourseSource = ItemSource<Course, CourseEditing, CourseMaking>
@@ -46,3 +52,8 @@ export const useEditableCourses = context.useEditableItems
 export const useCourse = context.useItem
 export const useCourseEditing = context.useEditing
 export const useCourseMaking = context.useMaking
+
+export function useShelvedCourses(): readonly ShelvedCourses[] {
+  const courses = useCourses()
+  return useMemo(() => onShelves(courses, courseShelves()), [courses])
+}

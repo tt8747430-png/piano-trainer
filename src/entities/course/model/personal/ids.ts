@@ -10,6 +10,7 @@ export interface PersonalCourse {
   readonly title: LocalText
   readonly summary: LocalText
   readonly look: FolderLook
+  readonly shelf: string | null
   readonly lessons: readonly string[]
 }
 

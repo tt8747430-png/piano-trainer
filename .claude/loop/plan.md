@@ -10,11 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: song names done (a7f9dd540); progressions agent running; reading t6-plan for ItemRef
-- Checklist: Finish lessons, then clean the audit
-- Steps: Lessons and courses: learner names, record, i18n (100%); Audit B: data aliases, duplicates, dead exports (100%); Audit C: fallbacks that hide missing data (100%); Audit D: song versions cleanup (100%); Audit F: own/my/mine in other kinds (85%); T6 next kinds, ItemRef and Collection (0%)
+- Reached: T6b app port written, checks running; progressions agent done (53df95c12), merge next; songs agent running
+- Checklist: Finish T6: real refactors, not renames
+- Steps: Answer: refactor or rename (100%); T6b: Made by you screen gone from the app (80%); Merge progressions repository (agent) (0%); Merge songs repository (agent) (0%); Browser-check courses, progressions, songs (0%); ItemRef and per-kind id migration (0%); One Collection for folders (0%)
 
 ## The owner's asks, verbatim (open)
+
+- [ ] (owner, 2026-12-18; local session) "Whether I don't understand or you just renamed all this and didn't really refactor this, I see everywhere that you just changed from `own` to `personal` or something like that, but didn't really refactor the codes. There was "make own" or "make from" in the progression explorer change. Is this really a refactoring, or did you just change the names?" (Answer: both. Lessons, courses and patterns are real refactors (one type, one repository, screens ask editing(id)). Songs (OwnSong→PersonalSong) and folders (OwnFolderId→PersonalFolderId) were renames only: 18 screens still call isPersonalSongId. Progressions not yet done. Plan: songs and progressions repositories (agents running), folders through the one Collection step; every remaining commit is checked for structure, not names.)
 
 - [ ] (owner, 2026-12-18; local session) "Record every question, and I won't be able to answer tonight, so you should start and build, not ask." (The go: the loop runs the queue in order; every choice that would be the owner's is decided on the recommendation, built, and recorded under Questions for the owner below.)
 

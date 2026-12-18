@@ -104,8 +104,28 @@ export const coursesAbout = (): About | undefined => readOrder()?.about
 
 export const courseIds = (): readonly string[] => [...catalog().index.keys()]
 
-export const coursesOn = (shelf: string): readonly Course[] =>
-  catalog().courses.filter((course) => course.shelf === shelf)
+export interface ShelvedCourses {
+  readonly shelf: CourseShelf
+  readonly courses: readonly Course[]
+}
+
+export function onShelves(
+  courses: readonly Course[],
+  shelves: readonly CourseShelf[],
+): readonly ShelvedCourses[] {
+  const keys = new Set(shelves.map((shelf) => shelf.key))
+  const first = shelves[0]?.key
+  const shelfOf = (course: Course) =>
+    course.shelf !== undefined && keys.has(course.shelf)
+      ? course.shelf
+      : course.lessonsAre === 'gathered'
+        ? first
+        : undefined
+  return shelves.map((shelf) => ({
+    shelf,
+    courses: courses.filter((course) => shelfOf(course) === shelf.key),
+  }))
+}
 
 export interface CourseLessonPlace {
   readonly course: Course
