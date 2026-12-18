@@ -1,20 +1,21 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { documentOf } from '@/entities/document'
 import { SettingsScreen } from '@/widgets/settings-screen'
-import { GUIDE } from '../model/guide'
 import { GuideSection } from './GuideSection'
 
 export function HowToUsePage() {
   const { t } = useTranslation('settings')
-  const [open, setOpen] = useState<string | null>(GUIDE[0].id)
+  const sections = documentOf('guide')?.sections ?? []
+  const [open, setOpen] = useState<string | null>(sections[0]?.id ?? null)
   return (
     <SettingsScreen title={t('howToUse.title')}>
-      {GUIDE.map((part) => (
+      {sections.map((section) => (
         <GuideSection
-          key={part.id}
-          part={part}
-          open={open === part.id}
-          onToggle={() => setOpen(open === part.id ? null : part.id)}
+          key={section.id}
+          section={section}
+          open={open === section.id}
+          onToggle={() => setOpen(open === section.id ? null : section.id)}
         />
       ))}
     </SettingsScreen>

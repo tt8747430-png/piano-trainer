@@ -1,47 +1,31 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { useLocale } from '@/shared/i18n'
+import { documentOf } from '@/entities/document'
+import { localText, useLocale } from '@/shared/i18n'
 import { BackButton, Group, Row, ScreenHeader } from '@/shared/ui'
 import { dateSaid } from '@/shared/lib'
-
-const UPDATED = new Date(Date.UTC(2026, 11, 16))
-
-const PRIVACY = [
-  'device',
-  'account',
-  'sync',
-  'public',
-  'errors',
-  'where',
-  'delete',
-  'children',
-  'contact',
-] as const
-const TERMS = ['use', 'account', 'publish', 'content', 'thirdParty', 'contact', 'changes'] as const
 
 const sectionId = (key: string) => `legal-${key}`
 function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
   const { t } = useTranslation('legal')
   const locale = useLocale()
-  const date = dateSaid(UPDATED, locale)
+  const doc = documentOf(page)
+  const updated = doc?.updated
   const other = page === 'privacy' ? 'terms' : 'privacy'
-  const sections =
-    page === 'privacy'
-      ? PRIVACY.map((key) => ({
-          key,
-          heading: t(`privacy.sections.${key}.heading`),
-          text: t(`privacy.sections.${key}.text`),
-        }))
-      : TERMS.map((key) => ({
-          key,
-          heading: t(`terms.sections.${key}.heading`),
-          text: t(`terms.sections.${key}.text`),
-        }))
+  const sections = (doc?.sections ?? []).map((section) => ({
+    key: section.id,
+    heading: localText(section.heading, locale),
+    text: section.text ? localText(section.text, locale) : '',
+  }))
   return (
     <div className="flex flex-col">
       <ScreenHeader column="until-laptop" title={t(`${page}.title`)} back={<BackButton />} />
       <div className="page-column flex flex-col gap-5 px-1 pt-1 pb-12 lg:mx-0 lg:max-w-none lg:gap-6 lg:px-0 lg:pt-6 lg:pb-14">
-        <p className="text-sm leading-natural text-muted-foreground">{t('updated', { date })}</p>
+        {updated ? (
+          <p className="text-sm leading-natural text-muted-foreground">
+            {t('updated', { date: dateSaid(new Date(`${updated}T00:00:00Z`), locale) })}
+          </p>
+        ) : null}
         <nav
           aria-label={t('contents')}
           className="flex flex-wrap items-center gap-x-2 gap-y-1 max-lg:hidden"

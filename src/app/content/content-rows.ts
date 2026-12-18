@@ -1,5 +1,6 @@
 import { parseCollection, type Collection } from '@/entities/book'
 import { parseCourseOrder, parseCourseRecord } from '@/entities/course'
+import { parseDocument } from '@/entities/document'
 import { parseExercise } from '@/entities/exercise'
 import { parseJourney, parseLesson, type Lesson, type LessonSection } from '@/entities/lesson'
 import { parseTemplate } from '@/entities/own-lessons'
@@ -45,6 +46,7 @@ const PARSERS: Readonly<Record<ContentKind, (id: string, body: unknown) => Parse
   template: parseTemplate,
   style: parseStyle,
   figure: parseFigureRow,
+  document: parseDocument,
 }
 
 export const parseContentRow = ({ kind, id, body }: ContentRow): Parsed<unknown> =>
@@ -208,6 +210,7 @@ function linksOf(row: ContentRow): Link[] {
           : [],
       )
     case 'exercise':
+    case 'document':
       return []
   }
 }

@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import { toJsonSchema } from '@valibot/to-json-schema'
 import { collectionSchema } from '@/entities/book'
+import { documentSchema } from '@/entities/document'
 import { courseOrderSchema, courseRecordSchema } from '@/entities/course'
 import { exerciseSchema } from '@/entities/exercise'
 import { journeySchema, lessonSchema } from '@/entities/lesson'
@@ -23,6 +24,7 @@ const SCHEMAS: Readonly<Record<ContentKind, v.GenericSchema>> = {
   template: templateSchema,
   style: styleSchema,
   figure: figureSchema,
+  document: documentSchema,
 }
 
 export const contentJsonSchemas = () =>

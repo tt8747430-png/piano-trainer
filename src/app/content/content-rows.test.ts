@@ -338,6 +338,7 @@ describe('contentJsonSchemas', () => {
       'template',
       'style',
       'figure',
+      'document',
     ])
     const lesson = schemas.find(({ kind }) => kind === 'lesson')?.schema
     expect(lesson).toMatchObject({

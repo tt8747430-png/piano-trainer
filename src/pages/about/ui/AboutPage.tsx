@@ -1,36 +1,16 @@
 import { Link } from '@tanstack/react-router'
 
 import { useTranslation } from 'react-i18next'
+import { documentOf } from '@/entities/document'
+import { localText, useLocale } from '@/shared/i18n'
 import { APP_BUILD, APP_VERSION } from '@/shared/config'
 import { Group, Row } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
-const CREDITS = [
-  { name: 'Verovio', what: 'scores', licence: 'LGPL-3.0' },
-  { name: 'three.js', what: 'threeD', by: 'three.js authors', licence: 'MIT' },
-  { name: 'WebXR generic hand', what: 'hands', by: 'Amazon.com', licence: 'MIT' },
-  {
-    name: 'Salamander Grand Piano',
-    what: 'piano',
-    by: 'Alexander Holm',
-    licence: 'CC BY 3.0',
-  },
-  { name: 'Splendid Grand Piano', what: 'lightPiano', by: 'AKAI', licence: 'publicDomain' },
-  {
-    name: 'Virtuosity Drums',
-    what: 'drums',
-    by: 'Versilian Studios, Karoryfer Samples',
-    licence: 'CC0',
-  },
-  { name: 'Growlybass', what: 'bassElectric', by: 'Karoryfer Samples', licence: 'CC0' },
-  { name: 'Meatbass', what: 'bassUpright', by: 'Karoryfer Samples', licence: 'CC0' },
-  { name: 'Noto Sans, Noto Serif, Noto Music', what: 'fonts', licence: 'OFL-1.1' },
-  { name: '«Боже, спасибо»', what: 'lessons', by: 'Надежда Боброва' },
-  { name: 'Called to Play for Him', what: 'studies', by: 'A. Savchenko' },
-] as const
-
 export function AboutPage() {
   const { t } = useTranslation(['settings', 'common'])
+  const locale = useLocale()
+  const credits = documentOf('credits')?.credits ?? []
   return (
     <SettingsScreen title={t('aboutPage.title')}>
       <div className="flex items-center gap-4">
@@ -63,18 +43,14 @@ export function AboutPage() {
       </Group>
       <Group title={t('aboutPage.credits')}>
         <ul className="flex flex-col rows-hairline">
-          {CREDITS.map((credit) => (
+          {credits.map((credit) => (
             <li key={credit.name} className="flex flex-col gap-0.5 px-4 py-3">
               <span className="font-semibold">{credit.name}</span>
               <span className="text-sm text-muted-foreground">
                 {[
-                  t(`aboutPage.for.${credit.what}`),
-                  'by' in credit ? credit.by : null,
-                  'licence' in credit
-                    ? credit.licence === 'publicDomain'
-                      ? t('aboutPage.publicDomain')
-                      : credit.licence
-                    : null,
+                  localText(credit.for, locale),
+                  credit.by,
+                  credit.licence && localText(credit.licence, locale),
                 ]
                   .filter(Boolean)
                   .join(' · ')}

@@ -1,19 +1,19 @@
 import { ChevronDown } from 'lucide-react'
 import { useId } from 'react'
-import { useTranslation } from 'react-i18next'
+import type { DocumentSection } from '@/entities/document'
+import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import type { GuidePart } from '../model/guide'
 
 export function GuideSection({
-  part,
+  section,
   open,
   onToggle,
 }: {
-  part: GuidePart
+  section: DocumentSection
   open: boolean
   onToggle: () => void
 }) {
-  const { t } = useTranslation('settings')
+  const locale = useLocale()
   const body = useId()
   return (
     <section className="card overflow-hidden">
@@ -25,7 +25,7 @@ export function GuideSection({
           onClick={onToggle}
           className="flex min-h-14 w-full items-center gap-2.5 px-4 py-2 text-start transition-colors hover:bg-foreground/[0.04] focus-visible:-outline-offset-3"
         >
-          <span className="flex-1 text-balance">{t(`howToUse.${part.id}.title`)}</span>
+          <span className="flex-1 text-balance">{localText(section.heading, locale)}</span>
           <ChevronDown
             aria-hidden
             className={cn(
@@ -37,9 +37,9 @@ export function GuideSection({
       </h2>
       {open ? (
         <div id={body} className="flex flex-col gap-2 px-4 pb-4">
-          {part.steps.map(({ key }) => (
-            <p key={key} className="max-w-[65ch] text-base/normal text-pretty">
-              {t(key)}
+          {(section.steps ?? []).map((step, i) => (
+            <p key={i} className="max-w-[65ch] text-base/normal text-pretty">
+              {localText(step, locale)}
             </p>
           ))}
         </div>

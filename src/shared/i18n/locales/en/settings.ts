@@ -251,20 +251,6 @@ export const settings = {
     allRights: 'All rights reserved',
     legal: 'Legal',
     credits: 'Acknowledgements',
-    publicDomain: 'Public domain',
-    for: {
-      scores: 'Music engraving',
-      threeD: 'The 3D piano',
-      hands: 'The hands at the keys',
-      piano: 'Piano samples',
-      lightPiano: 'Offline piano samples',
-      drums: 'Drum samples',
-      bassElectric: 'Electric bass samples',
-      bassUpright: 'Double bass samples',
-      fonts: 'Text and music fonts',
-      lessons: 'The method the lessons follow',
-      studies: 'The Studies',
-    },
   },
   help: {
     privacy: 'Privacy Policy',
@@ -272,58 +258,5 @@ export const settings = {
   },
   howToUse: {
     title: 'User guide',
-    songs: {
-      title: 'Organise your library',
-      library:
-        'Songs holds your library: playlists first, then songs. Search finds a song by title; Filters narrow the list by key, level or favourites.',
-      folder: 'New playlist gathers songs. A playlist can hold playlists of its own.',
-      select: 'Select, or a long press on a row, chooses several songs at once.',
-      move: 'Move to… places the selected songs in a playlist. Undo in the message reverses it.',
-      archive:
-        'Archive puts songs away without deleting them. They wait in the Archive, in Songs, to be restored.',
-      favourite: 'The heart marks a song as a favourite.',
-    },
-    player: {
-      title: 'Play a song',
-      view: 'View sets how the music is shown: sheet music, chords over lyrics, chord diagrams or a chord grid.',
-      transpose:
-        'Transpose shifts the song up or down by semitones. Reset restores the original key.',
-      simplify: 'Simplify plays each chord as a plain major or minor triad.',
-      sound: 'Sound holds the count-in, the metronome and each part’s volume.',
-      loop: 'Loop repeats a passage. Select it with Shift and a click, or hold a note and drag.',
-      wait: 'In the tempo menu, Wait mode pauses until you play each note.',
-    },
-    learn: {
-      title: 'Learn a song',
-      sections: 'A song’s page shows its key, time signature, tempo, chords and sections.',
-      lessons:
-        'A section’s page holds its lessons: its chords, its chord changes and its patterns.',
-      pass: 'A lesson opens the Player looping its bars. Play them through in Wait mode to complete it.',
-      learned: 'Learned marks a song once you know it.',
-    },
-    editor: {
-      title: 'Edit a score',
-      open: 'Edit opens the score editor at the current bar; Practise returns to the Player.',
-      modes:
-        'Replace overwrites the note at the caret, Insert shifts the following notes, Chord adds a note to the chord there, and Re-input pitches gives the notes there the keys played, keeping their rhythm.',
-      palette:
-        'The palette holds note values, articulations, clefs, key and time signatures and barlines. The ⓘ beside a section explains it.',
-      transpose:
-        'Transpose shifts the whole song, its key or its chords in a single step that Undo reverses.',
-    },
-    midi: {
-      title: 'Play a MIDI keyboard',
-      connect: 'Connect a keyboard by USB or Bluetooth, then choose it with the MIDI button.',
-      settings:
-        'The MIDI button in the Player and editor, or Settings › MIDI keyboard: the keyboard the app listens to, and whether the app sounds as you play.',
-      play: 'In Wait mode the Player listens for the notes you play; the Chord finder names the chord you hold.',
-    },
-    metronome: {
-      title: 'Keep time',
-      open: 'Practice › Metronome. Set the tempo with − and +, the slider or Tap tempo.',
-      choose:
-        'Choose clicks, beeps or a drum pattern, and the time signature. The downbeat of each bar is accented.',
-      keys: 'Space starts and stops it; ↑ and ↓ change the tempo.',
-    },
   },
 } as const
