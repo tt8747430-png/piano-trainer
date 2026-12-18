@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [consolidation-T7] Progressions and chord sheets become songs
-- Reached: chord sheets as songs ordered after T8 bar marks; 2a agent running; next: 2b songOfProgression once 2a lands
-- Checklist: Whole plan 8/36 (22%) · now T7
-- Steps: Read the three paths to a performance (100%); Write T7 end state in t7-plan (100%); Build progressions as songs (35%); Build chord sheets as songs (0%); Check, review, commit (0%)
+- Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
+- Reached: T7 done (chord sheets moved to T8b); T8 starts with reading
+- Checklist: Whole plan 9/37 (24%) · now T8
+- Steps: Read Dorico's data model and today's song model (0%); Write T8 end state and order in t8-plan (0%); Bar marks and sections as labels (0%); Meter and key at any bar (0%); Voices 3-4, slurs and hairpins as spans (0%); Pages, flows, versions, instrument changes (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-18; local session) "Yes, continue and continue reporting."
@@ -80,8 +80,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
-- [ ] [consolidation-T7] Progressions and chord sheets become songs (`.claude/loop/consolidation/tasks.md` T7)
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
+- [ ] [consolidation-T8b] Chord sheets become songs, on T8's bar marks (`.claude/loop/consolidation/t7-plan.md` step 3)
 - [ ] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9)
 - [ ] [consolidation-T10] Recording sync by bar (`.claude/loop/consolidation/tasks.md` T10)
 - [ ] [consolidation-T11] Fix every import (`.claude/loop/consolidation/tasks.md` T11)
