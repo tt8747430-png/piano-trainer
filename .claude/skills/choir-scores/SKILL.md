@@ -8,9 +8,8 @@ description: >-
 
 # Making the choir's scores
 
-> **The builder is archived.** `piano-data/scripts/choir` was moved to `piano-data/archive/scripts/choir` on
-> 2026-12-17. Ask the owner to restore it to `piano-data/scripts/choir` before choir work; every command below
-> assumes that home.
+> **The builder is planned for refactor.** `piano-data/scripts/choir` was restored on 2026-12-18 as it was
+> archived; it works as described below (it needs Python 3 with Pillow), and its refactor is still to come.
 
 Each song becomes one MuseScore file that prints exactly as the choir's sheet: its staves, line by line
 (two, or three where a solo takes a staff), its lines and pages, its notes, stems (one head with both stems where the

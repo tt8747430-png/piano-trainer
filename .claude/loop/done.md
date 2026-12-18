@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [consolidation-T4] Restore the choir builder (`.claude/loop/consolidation/tasks.md` T4)
 - [x] [consolidation-T3] Golden tests for the engines (`.claude/loop/consolidation/tasks.md` T3)
 - [x] [consolidation-T2] Housekeeping (`.claude/loop/consolidation/tasks.md` T2)
 - [x] [consolidation-T1] Silent Night as one song with two versions (`.claude/loop/consolidation/tasks.md` T1)
