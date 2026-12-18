@@ -34,8 +34,8 @@ export const learn: LocaleResources['learn'] = {
   knownOne: 'Знаю',
   notKnownYet: 'Пока не знаю',
   days: {
-    practised: '{{day}}: занимались',
-    missed: '{{day}}: не занимались',
+    practised: '{{day}}: были занятия',
+    missed: '{{day}}: занятий не было',
     rested: '{{day}}: день отдыха',
     ahead: '{{day}}',
     previous: 'Предыдущий месяц',
@@ -50,7 +50,7 @@ export const learn: LocaleResources['learn'] = {
   },
   coursesAbout: 'О курсах',
   coursesLine:
-    'Курс за несколько недель учит одному навыку, а в конце — песни для чтения с листа. Уровни идут своим чередом рядом.',
+    'Курс за несколько недель учит одному навыку, а в конце даёт песни для чтения с листа. Уровни проходятся параллельно, своим чередом.',
   shelvesLabel: 'Полки',
   courseCount_one: '{{count}} курс',
   courseCount_few: '{{count}} курса',
@@ -185,7 +185,7 @@ export const learn: LocaleResources['learn'] = {
       blockMenu: 'Ещё: {{name}}',
       move: 'Переместить блок',
       block: 'Блок',
-      turnInto: 'Превратить в',
+      turnInto: 'Преобразовать в',
       turn: {
         text: 'Текст',
         section: 'Заголовок раздела',
@@ -200,7 +200,7 @@ export const learn: LocaleResources['learn'] = {
       remove: 'Удалить',
       removed: 'Удалено: {{name}}',
       slash: 'Вставить',
-      noMatch: 'Ничего с таким названием',
+      noMatch: 'Ничего не найдено',
       takeaway: 'Коротко',
       kinds: {
         lessonTitle: 'Название',
@@ -240,7 +240,7 @@ export const learn: LocaleResources['learn'] = {
       addVersion: 'Добавить вариант',
       removeVersion: 'Удалить вариант {{n}}',
       editMusic: 'Править ноты',
-      notShown: 'Покажется здесь, когда будет читаться',
+      notShown: 'Появится здесь, когда запись будет распознана',
       clef: 'Ключ',
       treble: 'Скрипичный',
       bass: 'Басовый',
@@ -302,9 +302,9 @@ export const learn: LocaleResources['learn'] = {
       image: 'Картинка',
     },
     back: 'К уроку',
-    editorsOnly: 'Урок правит только редактор',
+    editorsOnly: 'Изменять урок может только редактор',
     unreadable:
-      'У каждого текста должны быть слова на обоих языках, а каждый пример должен читаться. Исправьте и опубликуйте.',
+      'Каждый текст должен быть на обоих языках, а каждый пример — распознаваться. Исправьте и опубликуйте.',
     order: {
       name: 'Название',
       addBack: 'Или вернуть убранный',
@@ -318,7 +318,7 @@ export const learn: LocaleResources['learn'] = {
       addLesson: 'Добавить урок',
       addChapter: 'Добавить главу',
       adding: 'Добавляем…',
-      addFailed: 'Не создано: возможно, с таким названием уже есть.',
+      addFailed: 'Не удалось создать: возможно, такое название уже занято.',
     },
     courses: {
       editorsOnly: 'Курсами управляет только редактор',
@@ -331,7 +331,7 @@ export const learn: LocaleResources['learn'] = {
       lesson: 'Урок',
       goal: 'Цель',
       unreadable:
-        'У названия, цели и каждой главы должны быть слова на обоих языках. Исправьте и опубликуйте.',
+        'Название, цель и каждая глава должны быть на обоих языках. Исправьте и опубликуйте.',
       chapterName: 'Название главы',
       steps: 'Шаги: {{title}}',
       check: 'Проверка',
@@ -353,15 +353,14 @@ export const learn: LocaleResources['learn'] = {
       stage: 'Уровень',
       weeks: 'Длительность',
       back: 'К курсу',
-      editorsOnly: 'Курс правит только редактор',
-      unreadable:
-        'У названия и описания должны быть слова на обоих языках. Исправьте и опубликуйте.',
+      editorsOnly: 'Изменять курс может только редактор',
+      unreadable: 'Название и описание должны быть на обоих языках. Исправьте и опубликуйте.',
     },
     example: {
       answer: 'Ответ',
-      answerInfo: 'Аккорд, который вопрос просит сыграть, символом: C, Am7, F/A.',
+      answerInfo: 'Аккорд, который нужно сыграть, буквенным обозначением: C, Am7, F/A.',
       answerNotes: 'Ответ',
-      answerNotesInfo: 'Ноты, которые вопрос просит сыграть, по порядку, через пробел: F A C.',
+      answerNotesInfo: 'Ноты, которые нужно сыграть, по порядку через пробел: F A C.',
       chords: 'Аккорды',
       notes: 'Ноты',
       bass: 'Левая рука',
@@ -371,7 +370,7 @@ export const learn: LocaleResources['learn'] = {
         'Каждая нота с октавой, длительность после косой черты (2 — половинная, 8 — восьмая), r — пауза: E4 G4/2 r.',
       bassInfo: 'Партия левой руки, записанная так же, как ноты: C3/1.',
       numeralsInfo: 'Римские цифры через пробел: ii V I.',
-      unread: '«{{word}}» не читается',
+      unread: '«{{word}}» не распознано',
       empty: 'Напишите здесь пример',
     },
     kinds: {
