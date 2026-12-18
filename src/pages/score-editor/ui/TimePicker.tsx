@@ -2,7 +2,7 @@ import { Pencil } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { meterBar } from '@/features/edit-score'
-import { barMeter, barsOf } from '@/entities/piece'
+import { barMeter, barsOf, forcesOf } from '@/entities/piece'
 import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@/shared/lib/music'
 import {
   TimeSignatureTiles,
@@ -27,7 +27,10 @@ interface Chosen {
 }
 
 const sameChosen = (a: Chosen, b: Chosen) =>
-  a.value.meter === b.value.meter && a.value.symbol === b.value.symbol && a.pickup === b.pickup
+  a.value.meter === b.value.meter &&
+  a.value.symbol === b.value.symbol &&
+  a.value.grouping?.join('+') === b.value.grouping?.join('+') &&
+  a.pickup === b.pickup
 
 function useTimeAt() {
   const { actions } = useScoreEditorContext()
@@ -39,8 +42,13 @@ function useTimeAt() {
     .slice(0, from + 1)
     .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
   const symbolShown = marked ? marked.symbol !== undefined : draft.timeSymbol === true
+  const grouping = forcesOf(draft)[from]?.grouping
   const written: Chosen = {
-    value: { meter, symbol: meterSymbol(meter) !== null && symbolShown },
+    value: {
+      meter,
+      symbol: meterSymbol(meter) !== null && symbolShown,
+      ...(grouping ? { grouping } : {}),
+    },
     pickup: song ? pickupBeats(first, draft.meter) : 0,
   }
   const barred = (each: Meter) => each !== meter && meterBar(draft, from, each) !== null
@@ -51,6 +59,7 @@ function useTimeAt() {
       bar: from,
       time: {
         meter: value.meter,
+        grouping: value.grouping ?? null,
         ...(meterSymbol(value.meter) !== null ? { timeSymbol: value.symbol } : {}),
         ...(song
           ? { pickup: pickup === 0 ? barTicks(value.meter) : pickup * unitTicks(value.meter) }

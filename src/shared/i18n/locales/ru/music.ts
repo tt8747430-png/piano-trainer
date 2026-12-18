@@ -82,6 +82,8 @@ export const music: LocaleResources['music'] = {
     symbol: 'Писать как C или ¢',
     customize: 'Настроить',
     customizeTitle: 'Настройка размера',
+    grouping: 'Группировка долей',
+    groupingUsual: 'Обычная',
   },
   key: {
     label: 'Тональность',

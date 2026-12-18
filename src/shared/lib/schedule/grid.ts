@@ -11,6 +11,7 @@ export interface GridBar {
   readonly startTick: Tick
   readonly beats: number
   readonly meter?: Meter | undefined
+  readonly grouping?: readonly number[] | undefined
 }
 
 export interface BarsInMeter {
@@ -31,8 +32,8 @@ export function checkedTempo(tempo: number): number {
 export const secondsFor = (ticks: Tick, tempo: number): number =>
   (ticks * 60) / (checkedTempo(tempo) * TICKS_PER_BEAT)
 
-function beatsIn(meter: Meter, ticks: Tick): GridBeat[] {
-  const starts = beatStarts(meter)
+function beatsIn(meter: Meter, ticks: Tick, grouping?: readonly number[]): GridBeat[] {
+  const starts = beatStarts(meter, grouping)
   const last = starts.at(-1)
   const step = last ? barTicks(meter) - last.tick : TICKS_PER_BEAT
   const beats = starts.filter(({ tick }) => tick < ticks)
@@ -51,9 +52,12 @@ export function barGrid(
   return before > 0
     ? {
         start: bar.startTick - Math.round(before * TICKS_PER_BEAT),
-        beats: beatsIn(own, barTicks(own)),
+        beats: beatsIn(own, barTicks(own), bar.grouping),
       }
-    : { start: bar.startTick, beats: beatsIn(own, Math.round(bar.beats * TICKS_PER_BEAT)) }
+    : {
+        start: bar.startTick,
+        beats: beatsIn(own, Math.round(bar.beats * TICKS_PER_BEAT), bar.grouping),
+      }
 }
 
 export function countInBeats(music: BarsInMeter, fromTick: Tick): GridBeat[] {

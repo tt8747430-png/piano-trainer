@@ -6,6 +6,7 @@ export {
   beatsPerBar,
   beatsBefore,
   beatStarts,
+  meterGroupings,
   beatsToTicks,
   eighthTicks,
   groupTicks,

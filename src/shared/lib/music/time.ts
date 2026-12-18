@@ -92,8 +92,15 @@ function shortGroups(count: number): readonly number[] {
   return [...Array.from({ length: threes }, () => 3), ...Array.from({ length: twos }, () => 2)]
 }
 
-export function meterBeats(meter: Meter): Tick[] {
+const groupedBy = (meter: Meter, grouping: readonly number[] | undefined) =>
+  grouping && grouping.reduce((sum, each) => sum + each, 0) === meterParts(meter).count
+    ? grouping
+    : undefined
+
+export function meterBeats(meter: Meter, grouping?: readonly number[]): Tick[] {
   const { count, unit } = meterParts(meter)
+  const grouped = groupedBy(meter, grouping)
+  if (grouped && unit >= 8) return grouped.map((each) => (each * 4 * TICKS_PER_BEAT) / unit)
   if (unit === 1) return Array.from({ length: count }, () => 4 * TICKS_PER_BEAT)
   if (unit === 2) return Array.from({ length: count }, () => 2 * TICKS_PER_BEAT)
   if (unit === 4) return Array.from({ length: count }, () => TICKS_PER_BEAT)
@@ -117,10 +124,25 @@ const GROUPS: Readonly<Record<number, readonly number[]>> = {
   16: [4, 4, 4, 4],
 }
 
-export function meterGroups(meter: Meter): number[] {
+const compositions = (count: number): number[][] =>
+  count === 0
+    ? [[]]
+    : [2, 3]
+        .filter((size) => size <= count)
+        .flatMap((size) => compositions(count - size).map((rest) => [size, ...rest]))
+
+export function meterGroupings(meter: Meter): number[][] {
+  const { count, unit, parts } = meterParts(meter)
+  if (parts || unit < 8 || count < 5 || count > 12) return []
+  return compositions(count).filter((grouping) => grouping.length > 1)
+}
+
+export function meterGroups(meter: Meter, grouping?: readonly number[]): number[] {
   const { unit, parts } = meterParts(meter)
+  const grouped = groupedBy(meter, grouping)
+  if (grouped && unit <= 4) return [...grouped]
   if (parts && unit <= 4) return [...parts]
-  const beats = meterBeats(meter).length
+  const beats = meterBeats(meter, grouped).length
   return [...(beats > 4 ? (GROUPS[beats] ?? [beats]) : [beats])]
 }
 
@@ -134,14 +156,17 @@ export function groupTicks(meter: Meter): Tick[] {
   })
 }
 
-export function beatStarts(meter: Meter): { readonly tick: Tick; readonly accent: boolean }[] {
+export function beatStarts(
+  meter: Meter,
+  grouping?: readonly number[],
+): { readonly tick: Tick; readonly accent: boolean }[] {
   const accented = new Set<number>()
-  meterGroups(meter).reduce((at, size) => {
+  meterGroups(meter, grouping).reduce((at, size) => {
     accented.add(at)
     return at + size
   }, 0)
   let tick = 0
-  return meterBeats(meter).map((length, at) => {
+  return meterBeats(meter, grouping).map((length, at) => {
     const start = { tick, accent: accented.has(at) }
     tick += length
     return start
