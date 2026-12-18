@@ -14,8 +14,8 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 import { arrange } from './arrange'
-import { sheetToChart, type ChordSheet, type PlayedBar } from './chord-sheet'
-import type { Pattern, Performance, PerformanceNote } from './types'
+import type { PlayedBar } from './chord-sheet'
+import type { Chart, Pattern, Performance, PerformanceNote } from './types'
 
 export const DRUM_VOICES = [
   'kick',
@@ -251,7 +251,7 @@ const stroke = (bar: PlayedBar): DrumHit[] => [
 ]
 
 export function arrangeStyle(
-  sheet: ChordSheet,
+  chart: Chart,
   bars: readonly PlayedBar[],
   plays: readonly BandBar[],
   options: { readonly swing?: boolean; readonly block?: boolean },
@@ -259,7 +259,6 @@ export function arrangeStyle(
   const swing = options.swing === true
   const totalTicks = bars.reduce((sum, bar) => sum + beatsToTicks(bar.beats), 0)
   if (bars.length === 0) return { bars, totalTicks, piano: null, bass: [], drums: [] }
-  const chart = sheetToChart(sheet, bars)
   const patterns = [
     ...new Set(plays.flatMap((play) => (play.parts.piano ? [play.parts.piano] : []))),
   ]
@@ -267,7 +266,7 @@ export function arrangeStyle(
     patterns.map((pattern) => [
       pattern,
       arrange(chart, {
-        tonic: sheet.key.tonic,
+        tonic: chart.key.tonic,
         pattern,
         ...(options.block ? { inversion: 0, nearest: false } : {}),
       }),
@@ -295,13 +294,13 @@ export function arrangeStyle(
     const after = bars[i + 1]?.chords[0]?.chord
     const line = (play.fill ? own.fill?.bass : undefined) ?? own.bass
     if (line) {
-      const played = bassOf(bar, line, sheet.meter, swing, after)
+      const played = bassOf(bar, line, chart.meter, swing, after)
       bass.push(...(struck ? played.filter((note) => note.startTick === start).map(held) : played))
     }
     const grid = (play.fill ? own.fill?.drums : undefined) ?? own.drums
     if (grid && struck) drums.push(...stroke(bar))
     else if (grid)
-      drums.push(...drumsOf(bar, grid, sheet.meter, swing, own.crash === true && bar.sectionStart))
+      drums.push(...drumsOf(bar, grid, chart.meter, swing, own.crash === true && bar.sectionStart))
   })
   const [first] = performances.values()
   return { bars, totalTicks, piano: first ? { ...first, notes } : null, bass, drums }

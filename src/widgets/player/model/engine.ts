@@ -15,6 +15,7 @@ import {
   imitatedPlay,
   MAINS,
   playOrder,
+  sheetToChart,
   type ArrangerPress,
   type Band,
   type BandBar,
@@ -211,7 +212,7 @@ function bandBar(sheet: ChordSheet, style: Style, bar: PlayedBar, marks?: Imitat
 export function writtenPiano(sheet: ChordSheet, style: Style, block: boolean): Performance | null {
   const bars = writtenOrder(sheet)
   const plays = bars.map((bar) => bandBar(sheet, style, bar))
-  return arrangeStyle(sheet, bars, plays, { swing: style.swing, block }).piano
+  return arrangeStyle(sheetToChart(sheet, bars), bars, plays, { swing: style.swing, block }).piano
 }
 
 function arranged(plan: PlayPlan, last: Arranged | null): Arranged {
@@ -229,7 +230,10 @@ function arranged(plan: PlayPlan, last: Arranged | null): Arranged {
   const order = take ? imitatedOrder(sheet, imitatedPlay(sheet, take.start, take.presses)) : null
   const bars = order?.bars ?? playOrder(sheet)
   const plays = bars.map((bar, at) => bandBar(sheet, style, bar, order?.marks[at]))
-  const band = arrangeStyle(sheet, bars, plays, { swing: style.swing, block })
+  const band = arrangeStyle(sheetToChart(sheet, bars), bars, plays, {
+    swing: style.swing,
+    block,
+  })
   return {
     sheet,
     style,
