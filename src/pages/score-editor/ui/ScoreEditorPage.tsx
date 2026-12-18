@@ -108,7 +108,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
   )
 }
 
-function MadeOriginal({ id }: { id: string }) {
+function CollectionSongEditor({ id }: { id: string }) {
   const { t } = useTranslation('editor')
   const load = useCollectionSongDraft(id)
   if (load.state === 'loading')
@@ -145,7 +145,7 @@ export function ScoreEditorPage() {
     const entry = entryById(pieceId)
     if (entry && isPiece(entry) && !isDegreePiece(entry))
       return <EditingOriginal key={pieceId} piece={entry} />
-    if (!songs.item(pieceId)) return <MadeOriginal key={pieceId} id={pieceId} />
+    if (!songs.item(pieceId)) return <CollectionSongEditor key={pieceId} id={pieceId} />
   }
   return <Editing key={pieceId} id={pieceId} />
 }

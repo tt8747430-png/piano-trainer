@@ -38,7 +38,7 @@ function useFirstSongs(ids: readonly PieceId[]): Entry[] {
     .slice(0, 4)
 }
 
-function OwnPlaylist({
+function PlaylistRow({
   folder,
   holds,
   className,
@@ -92,7 +92,7 @@ export function Playlists({ page }: { page: LibraryPage }) {
         </Link>
       </li>
       {page.view.folders.map(({ folder, ...holds }) => (
-        <OwnPlaylist key={folder.id} folder={folder} holds={holds} className={row} />
+        <PlaylistRow key={folder.id} folder={folder} holds={holds} className={row} />
       ))}
       {shared.map((folder) => {
         const songs = readSharedEntries(folder.songs).flatMap((entry) => {
