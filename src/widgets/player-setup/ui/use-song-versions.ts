@@ -4,14 +4,22 @@ import {
   harmonyVersionId,
   isBuiltInVersion,
   isLeadSheet,
+  playersOf,
+  staffNamesOf,
+  publishedOfVersion,
+  publishedVersionId,
+  publishedVersionsOf,
   selectSongVersions,
   usePieces,
+  versionableEntry,
   type BuiltInVersion,
   type Piece,
   type SavedVersion,
 } from '@/entities/piece'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText, useListFormat, useLocale } from '@/shared/i18n'
 import type { VersionRow } from './VersionsPanel'
+
+const isName = (name: string | undefined): name is string => name !== undefined
 
 const levelOf = (saved: SavedVersion): BuiltInVersion =>
   isBuiltInVersion(saved.params.version) ? saved.params.version : 'original'
@@ -21,16 +29,39 @@ export type OpenedVersion =
   | { readonly id: string; readonly saved: null; readonly harmony: string }
   | { readonly id: string; readonly saved: SavedVersion; readonly harmony: null }
 
-export function useBuiltInName(pieceId: string, level: BuiltInVersion) {
+export function useVersionName(pieceId: string, version: string | undefined) {
   const { t } = useTranslation('player')
-  const names = usePieces((state) => selectSongVersions(state, pieceId).names)
-  return names[level] ?? t(`version.level.${level}`)
+  const locale = useLocale()
+  const versions = usePieces((state) => selectSongVersions(state, pieceId))
+  if (version === undefined) return versions.names.original ?? t('version.level.original')
+  const named = versions.names[version]
+  if (named) return named
+  const published = publishedOfVersion(version)
+  const entry = published === null ? undefined : versionableEntry(pieceId)
+  const shown =
+    entry && entry.kind !== 'listing'
+      ? publishedVersionsOf(entry).find((each) => each.id === published)
+      : undefined
+  if (shown) return localText(shown.name, locale)
+  return versions.list.find((each) => each.id === version)?.name ?? t('version.level.original')
 }
 
 export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[]) {
   const { t } = useTranslation('player')
   const locale = useLocale()
+  const list = useListFormat()
   const versions = usePieces((state) => selectSongVersions(state, piece.id))
+  const published: SavedVersion[] = publishedVersionsOf(piece).map((each) => {
+    const id = publishedVersionId(each.id)
+    const saved = versions.list.find((mine) => mine.id === id)
+    return { id, name: localText(each.name, locale), params: {}, music: saved?.music ?? each.music }
+  })
+  const edited = new Set(
+    versions.list
+      .filter((each) => published.some((one) => one.id === each.id))
+      .map((each) => each.id),
+  )
+  const own = versions.list.filter((each) => !edited.has(each.id))
   const rows: VersionRow[] = [
     ...levels.map((level) => ({
       id: level,
@@ -52,7 +83,16 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
         builtIn: true,
       }
     }),
-    ...versions.list.map((saved) => {
+    ...published.map((saved) => ({
+      id: saved.id,
+      name: versions.names[saved.id] ?? saved.name,
+      sub: edited.has(saved.id)
+        ? t('versions.edited')
+        : list(staffNamesOf(playersOf(saved.music ?? {}), locale).filter(isName)),
+      builtIn: true,
+      ...(edited.has(saved.id) ? { edited: true } : {}),
+    })),
+    ...own.map((saved) => {
       const harmony = harmoniesOf(piece).find((each) => each.id === saved.params.harmony)
       return {
         id: saved.id,
@@ -70,7 +110,7 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
   ]
   return {
     rows,
-    list: versions.list,
+    list: [...published, ...own],
     opens: versions.opens,
     nameOf: (id: string) => rows.find((row) => row.id === id)?.name ?? '',
   }

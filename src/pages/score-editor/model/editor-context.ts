@@ -67,6 +67,7 @@ export interface ScoreEditorValue {
     readonly title: string
     readonly playing: boolean
     readonly kind: EditorTarget['kind']
+    readonly ver?: string
     readonly unsaved: boolean
   }
 }

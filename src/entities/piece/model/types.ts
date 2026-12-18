@@ -15,6 +15,7 @@ import {
 import type { SectionKind } from '@/shared/lib/arrangement'
 import type { Recording } from '@/shared/lib/schedule'
 import type { StaffId } from '@/shared/lib/notation'
+import type { PieceMusic } from './music'
 import type { LayoutFormat, NotationRules } from './piece-layout'
 import type { ScoreHeader } from './score-header'
 
@@ -122,6 +123,12 @@ export interface PieceStaff {
   readonly notes: string
 }
 
+export interface PublishedVersion {
+  readonly id: string
+  readonly name: LocalText
+  readonly music: PieceMusic
+}
+
 export interface ChartPiece extends PieceCommon {
   readonly kind: 'song' | 'study'
   readonly sections: readonly Section[]
@@ -130,6 +137,7 @@ export interface ChartPiece extends PieceCommon {
   readonly hands?: Hands
   readonly ossia?: Hands
   readonly harmonies?: readonly Harmony[]
+  readonly versions?: readonly PublishedVersion[]
   readonly lyrics?: readonly string[]
   readonly lyricsOn?: LyricsStaff
   readonly words?: readonly Words[]
@@ -209,7 +217,7 @@ export interface PlayerGroup {
 
 export interface CustomLayout {
   readonly id: string
-  readonly name: string
+  readonly name: StaffName
   readonly players: readonly PlayerId[]
   readonly format?: LayoutFormat
 }

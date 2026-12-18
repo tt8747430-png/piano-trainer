@@ -490,6 +490,7 @@ export function useScoreEditor(
       title,
       playing: playback.playing === 'piece',
       kind: target.kind,
+      ...('ver' in target && target.ver ? { ver: target.ver } : {}),
       unsaved,
     },
   }

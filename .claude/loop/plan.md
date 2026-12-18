@@ -6,20 +6,24 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Now
 
-- Loop: stopped
+- Loop: running
+- Session: c8c67ca4-13e4-4f92-9698-1703fd0c4cef
 - Area: `consolidation`
-- Item: none yet; the first is [consolidation-T1]
-- Reached: Plan cleaned 2026-12-18 after the owner's grilling; waiting for the owner's go
+- Item: [consolidation-T1] Silent Night as one song with two versions
+- Reached: Loop started on the owner's go (2026-12-18); T1: research
 
 ## The owner's asks, verbatim (open)
 
-(none open: every ask up to 2026-12-18 is answered or queued; see `done.md`)
+- [ ] (owner, 2026-12-18; local session) "Record every question, and I won't be able to answer tonight, so you should start and build, not ask." (The go: the loop runs the queue in order; every choice that would be the owner's is decided on the recommendation, built, and recorded under Questions for the owner below.)
+
+## Questions for the owner (recorded, not asked; the loop built its recommendation)
+
+(none yet)
 
 ## Queue (open)
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
-- [ ] [consolidation-T1] Silent Night as one song with two versions (`.claude/loop/consolidation/tasks.md` T1)
 - [ ] [consolidation-T2] Housekeeping (`.claude/loop/consolidation/tasks.md` T2)
 - [ ] [consolidation-T3] Golden tests for the engines (`.claude/loop/consolidation/tasks.md` T3)
 - [ ] [consolidation-T4] Restore the choir builder (`.claude/loop/consolidation/tasks.md` T4)

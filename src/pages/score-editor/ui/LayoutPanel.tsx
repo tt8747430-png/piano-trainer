@@ -35,6 +35,7 @@ import {
   type CustomLayout,
   PITCHES,
   playersOf,
+  staffNamesOf,
   usePlayerNames,
   type LayoutFormat,
   type LayoutRef,
@@ -343,6 +344,8 @@ function CustomFields({
 }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
+  const locale = useLocale()
+  const name = staffNamesOf([custom], locale)[0] ?? ''
   const [text, setText] = useState<string | null>(null)
   const keep = () => {
     if (text !== null && text.trim() !== '')
@@ -365,16 +368,14 @@ function CustomFields({
     })
   const remove = () => {
     actions.dispatch({ type: 'customLayout', edit: { kind: 'remove', id: custom.id } })
-    sayUndo(t('layout.custom.deleted', { name: custom.name }), () =>
-      actions.dispatch({ type: 'undo' }),
-    )
+    sayUndo(t('layout.custom.deleted', { name }), () => actions.dispatch({ type: 'undo' }))
   }
   return (
     <div role="group" aria-label={t('layout.custom.group')} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1.5 text-footnote font-semibold text-muted-foreground">
         {t('layout.custom.name')}
         <Input
-          value={text ?? custom.name}
+          value={text ?? name}
           maxLength={60}
           enterKeyHint="done"
           onChange={(event) => setText(event.target.value)}

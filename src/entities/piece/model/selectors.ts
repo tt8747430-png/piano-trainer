@@ -8,7 +8,8 @@ import { asChartPiece } from './degree-chart'
 import { factsOf } from './facts'
 import type { PieceMusic } from './music'
 import type { OwnSong } from './own'
-import { NO_VERSIONS, type SongVersions } from './song-versions'
+import { publishedVersionsOf } from './chart'
+import { NO_VERSIONS, publishedOfVersion, type SongVersions } from './song-versions'
 import {
   parseSongCollections,
   SONG_COLLECTIONS_ID,
@@ -186,10 +187,16 @@ export const selectVersionMusic = (
   state: Pick<PiecesState, 'songVersions'>,
   id: string,
   version: string | undefined,
-): PieceMusic | undefined =>
-  version === undefined
-    ? undefined
-    : state.songVersions[id]?.list.find((each) => each.id === version)?.music
+): PieceMusic | undefined => {
+  if (version === undefined) return undefined
+  const saved = state.songVersions[id]?.list.find((each) => each.id === version)?.music
+  if (saved) return saved
+  const published = publishedOfVersion(version)
+  const entry = published === null ? undefined : versionableEntry(id)
+  return entry && entry.kind !== 'listing'
+    ? publishedVersionsOf(entry).find((each) => each.id === published)?.music
+    : undefined
+}
 
 export const selectRecordingSync = (
   state: Pick<PiecesState, 'recordingSync'>,

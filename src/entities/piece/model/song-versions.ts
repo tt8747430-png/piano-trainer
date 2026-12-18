@@ -39,8 +39,20 @@ export function harmonyOfVersion(id: string): string | null {
   return HARMONY_VERSION.exec(id)?.[1] ?? null
 }
 
-const isFixedVersion = (value: unknown): value is string =>
-  isBuiltIn(value) || (typeof value === 'string' && HARMONY_VERSION.test(value))
+const PUBLISHED_VERSION = /^built:([a-z0-9-]{1,40})$/
+
+export const publishedVersionId = (version: string): string => `built:${version}`
+
+export function publishedOfVersion(id: string): string | null {
+  return PUBLISHED_VERSION.exec(id)?.[1] ?? null
+}
+
+export const isVersionRef = (value: unknown): value is string =>
+  typeof value === 'string' && (SAVED_ID.test(value) || PUBLISHED_VERSION.test(value))
+
+export const isFixedVersion = (value: unknown): value is string =>
+  isBuiltIn(value) ||
+  (typeof value === 'string' && (HARMONY_VERSION.test(value) || PUBLISHED_VERSION.test(value)))
 
 export const NO_VERSIONS: SongVersions = { list: [], opens: 'original', next: 1, names: {} }
 
@@ -59,7 +71,8 @@ function paramsOf(value: unknown): VersionParams {
 }
 
 function savedVersionOf(value: unknown, readMusic: MusicReader): SavedVersion | null {
-  if (!isRecord(value) || typeof value.id !== 'string' || !SAVED_ID.test(value.id)) return null
+  if (!isRecord(value) || !isVersionRef(value.id)) return null
+  if (PUBLISHED_VERSION.test(value.id) && value.music === undefined) return null
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, VERSION_NAME_MAX) : ''
   if (!name) return null
   if (value.music === undefined) return { id: value.id, name, params: paramsOf(value.params) }
@@ -80,7 +93,11 @@ export function songVersionsOf(value: unknown, readMusic: MusicReader): SongVers
     typeof value.opens === 'string' && (isFixedVersion(value.opens) || seen.has(value.opens))
       ? value.opens
       : 'original'
-  const past = Math.max(0, ...list.map((each) => Number(each.id.slice(1)))) + 1
+  const past =
+    Math.max(
+      0,
+      ...list.filter((each) => SAVED_ID.test(each.id)).map((each) => Number(each.id.slice(1))),
+    ) + 1
   const next = typeof value.next === 'number' && Number.isSafeInteger(value.next) ? value.next : 1
   const names: Record<string, string> = {}
   if (isRecord(value.names)) {

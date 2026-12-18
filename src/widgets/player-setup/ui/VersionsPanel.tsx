@@ -11,6 +11,7 @@ export interface VersionRow {
   readonly name: string
   readonly sub: string
   readonly builtIn: boolean
+  readonly edited?: boolean
 }
 
 const ROW =
@@ -35,6 +36,7 @@ export function VersionsPanel({
   onRename,
   onSetDefault,
   onDelete,
+  onRestore,
 }: {
   rows: readonly VersionRow[]
   current: string
@@ -46,6 +48,7 @@ export function VersionsPanel({
   onRename: (id: string, name: string) => boolean
   onSetDefault: (id: string) => void
   onDelete: (id: string) => void
+  onRestore: (id: string) => void
 }) {
   const { t } = useTranslation('player')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
@@ -100,6 +103,12 @@ export function VersionsPanel({
                     label: t('versions.setDefault'),
                     hidden: row.id === opens,
                     onSelect: () => onSetDefault(row.id),
+                  },
+                  {
+                    key: 'restore',
+                    label: t('versions.restore'),
+                    hidden: row.edited !== true,
+                    onSelect: () => onRestore(row.id),
                   },
                   {
                     key: 'delete',

@@ -18,6 +18,7 @@ import type { Recording } from '@/shared/lib/schedule'
 import { isStaffId } from '@/shared/lib/notation'
 import { layoutFormatSchema, notationRulesSchema } from './piece-layout'
 import { scoreHeaderSchema } from './score-header'
+import type { PieceMusic } from './music'
 import { musicSplit } from './steps'
 import {
   CREDIT_ROLES,
@@ -39,6 +40,31 @@ export type PieceRecord = Unrecorded<Piece>
 export interface MadeSong extends ChartPiece {
   readonly collection: string
 }
+
+const MUSIC_FIELDS = [
+  'key',
+  'meter',
+  'timeSymbol',
+  'tempoUnit',
+  'tempoText',
+  'tempo',
+  'tempoTo',
+  'pattern',
+  'sections',
+  'staves',
+  'leadSheet',
+  'hands',
+  'ossia',
+  'lyrics',
+  'lyricsOn',
+  'words',
+  'pedal',
+  'header',
+  'notation',
+  'players',
+  'groups',
+  'layouts',
+] as const satisfies readonly (keyof PieceMusic)[]
 
 const keyText = v.picklist(KEY_TEXTS)
 const patternId = filledText
@@ -176,7 +202,7 @@ function pieceSchemas(published: boolean) {
           list(
             v.strictObject({
               id: v.string(),
-              name: v.string(),
+              name: v.union([v.string(), text]),
               players: list(v.string()),
               format: v.optional(layoutFormatSchema),
             }),
@@ -185,8 +211,18 @@ function pieceSchemas(published: boolean) {
       }),
     ),
   }
+  const music = v.pick(v.strictObject(chart), MUSIC_FIELDS).entries
   const chartRecord: v.GenericSchema<unknown, Unrecorded<ChartPiece>> = v.strictObject({
     ...chart,
+    versions: v.optional(
+      list(
+        v.strictObject({
+          id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
+          name: text,
+          music: v.strictObject({ ...music, title: v.optional(v.string()) }),
+        }),
+      ),
+    ),
     recording,
   })
   const degreeRecord: v.GenericSchema<unknown, Unrecorded<DegreePiece>> = v.strictObject({

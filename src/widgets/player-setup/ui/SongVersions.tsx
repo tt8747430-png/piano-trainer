@@ -86,6 +86,11 @@ export function SongVersions({
           setDefaultSongVersion(pieces, piece.id, id)
           say(t('versions.opensFirst', { name: nameOf(id) }))
         }}
+        onRestore={(id) => {
+          const name = nameOf(id)
+          const undo = deleteSongVersion(pieces, piece.id, id)
+          if (undo) sayUndo(t('versions.restored', { name }), undo)
+        }}
         onDelete={(id) => {
           const name = nameOf(id)
           const undo = deleteSongVersion(pieces, piece.id, id)

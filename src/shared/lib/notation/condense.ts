@@ -1,6 +1,6 @@
 import type { BarClefs, NoteVoice } from '@/shared/lib/music'
 import { NOTE_VOICES } from '@/shared/lib/music'
-import type { Condensed, SingleStaff, TimedMusic } from './types'
+import type { Condensed, SingleStaff, TimedMusic, TimedNote } from './types'
 import { staffPlace } from './types'
 
 interface Into {
@@ -29,6 +29,31 @@ const clefsMoved = (clefs: BarClefs, from: number, to: number): BarClefs => {
   return moved === undefined ? rest : { ...rest, [to]: moved }
 }
 
+const lyricsKey = (n: TimedNote): string => JSON.stringify(n.lyrics ?? null)
+
+const withoutLyrics = ({ lyrics: _gone, ...rest }: TimedNote): TimedNote => rest
+
+function sungBelow(
+  notes: readonly TimedNote[],
+  n: TimedNote,
+  at: number,
+  into: ReadonlyMap<number, Into>,
+): boolean {
+  const first = n.hand === 'staff' ? n.staff : undefined
+  if (first === undefined || !into.has(first)) return false
+  const voice = n.voice ?? 1
+  const words = lyricsKey(n)
+  return notes.some(
+    (other, place) =>
+      place !== at &&
+      other.hand === 'staff' &&
+      other.staff === first &&
+      other.startTick === n.startTick &&
+      (other.voice ?? 1) > voice &&
+      lyricsKey(other) === words,
+  )
+}
+
 export function condensedMusic(
   music: TimedMusic,
   groups: Condensed,
@@ -54,12 +79,15 @@ export function condensedMusic(
       return [first, clefs.size > 1 ? (places.at(-1) ?? first) : first]
     }),
   )
-  const notes = music.notes.map((n) => {
+  const moved = music.notes.map((n) => {
     const to = n.hand === 'staff' ? into.get(n.staff ?? 0) : undefined
     if (!to) return n
     const { voice: _was, ...rest } = n
     return { ...rest, staff: to.first, ...(to.voice === 1 ? {} : { voice: to.voice }) }
   })
+  const notes = moved.map((n, at) =>
+    n.lyrics && sungBelow(moved, n, at, into) ? withoutLyrics(n) : n,
+  )
   const staves = single.map((staff, place) => {
     const from = clefFrom.get(place)
     const clef = from === undefined ? undefined : single[from]?.clef

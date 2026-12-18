@@ -8,7 +8,14 @@ import { CLEF_TOKEN } from './parse-hands'
 import { parseProgression } from './parse-progression'
 import { parseStaff } from './parse-staff'
 import { readPedalLine } from './pedal-line'
-import { isDegreePiece, lyricsStaff, type ChartPiece, type Harmony, type Piece } from './types'
+import {
+  isDegreePiece,
+  lyricsStaff,
+  type ChartPiece,
+  type Harmony,
+  type Piece,
+  type PublishedVersion,
+} from './types'
 
 export function chartOf(piece: Piece, chordSize?: ChordSize): Chart {
   if (isDegreePiece(piece)) {
@@ -31,6 +38,9 @@ export function chartOf(piece: Piece, chordSize?: ChordSize): Chart {
     chart,
   )
 }
+
+export const publishedVersionsOf = (piece: Piece): readonly PublishedVersion[] =>
+  isDegreePiece(piece) ? [] : (piece.versions ?? [])
 
 export const harmoniesOf = (piece: Piece): readonly Harmony[] =>
   isDegreePiece(piece) ? [] : (piece.harmonies ?? [])

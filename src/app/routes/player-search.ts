@@ -44,7 +44,7 @@ import {
   type EditorPanel,
   type ExampleSearch,
 } from '@/pages/score-editor'
-import { isHarmonyId, SONG_VERSIONS } from '@/entities/piece'
+import { isHarmonyId, isVersionRef, SONG_VERSIONS } from '@/entities/piece'
 import { isOneOf, readNote, valueOr, wholeIn } from '@/shared/lib'
 import { isInversion, keyParam, note, noteParam, TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { SWING_FEELS, TEMPO_RANGE, type SwingFeel } from '@/shared/lib/schedule'
@@ -120,7 +120,7 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     version: valueOr(isVersion, raw.version, PLAYER_DEFAULTS.version),
     harmony: isHarmonyId(raw.harmony) ? raw.harmony : undefined,
     app: raw.app === true ? true : undefined,
-    ver: typeof raw.ver === 'string' && /^v[1-9]\d*$/.test(raw.ver) ? raw.ver : undefined,
+    ver: isVersionRef(raw.ver) ? raw.ver : undefined,
     bar: bar(raw),
     staves: isStavesParam(raw.staves) ? raw.staves : undefined,
     panel:
@@ -280,7 +280,7 @@ const readEditSearch = (raw: Raw): EditSearch => ({
   ...withPanel(editorPanelOf(raw.panel)),
   ...(raw.lower === 'properties' ? { lower: 'properties' as const } : {}),
   ...(isLayoutRef(raw.beside) ? { beside: raw.beside } : {}),
-  ...(typeof raw.ver === 'string' && /^v[1-9]\d*$/.test(raw.ver) ? { ver: raw.ver } : {}),
+  ...(isVersionRef(raw.ver) ? { ver: raw.ver } : {}),
 })
 export const editSearch = routeSearch(readEditSearch, EDIT_DEFAULTS)
 

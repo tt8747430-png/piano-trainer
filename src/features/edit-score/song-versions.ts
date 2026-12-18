@@ -1,5 +1,6 @@
 import {
-  isBuiltInVersion,
+  isFixedVersion,
+  publishedOfVersion,
   selectSongVersions,
   VERSION_NAME_MAX,
   type PieceMusic,
@@ -56,6 +57,14 @@ export function saveVersionMusic(
   { title: _title, ...music }: PieceMusic,
 ): void {
   const versions = selectSongVersions(store.getState(), song)
+  const published = publishedOfVersion(id)
+  if (published !== null && !versions.list.some((each) => each.id === id)) {
+    write(store, song, {
+      ...versions,
+      list: [...versions.list, { id, name: published, params: {}, music }],
+    })
+    return
+  }
   if (!versions.list.some((each) => each.id === id && each.music)) return
   write(store, song, {
     ...versions,
@@ -72,7 +81,7 @@ export function renameSongVersion(
   const kept = named(name)
   const versions = selectSongVersions(store.getState(), song)
   if (!kept) return false
-  if (isBuiltInVersion(id)) {
+  if (isFixedVersion(id)) {
     write(store, song, { ...versions, names: { ...versions.names, [id]: kept } })
     return true
   }

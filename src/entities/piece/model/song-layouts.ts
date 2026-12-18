@@ -1,3 +1,4 @@
+import { isLocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
 import {
   isSingleStaff,
@@ -15,7 +16,7 @@ import {
   type LayoutKind,
 } from './piece-layout'
 import { castStaves, choirVoiceOf, CHOIR_VOICES, groupsOf, playersOf, type Cast } from './players'
-import type { CustomLayout, Player, PlayerId, SongLayouts } from './types'
+import type { CustomLayout, Player, PlayerId, SongLayouts, StaffName } from './types'
 
 export type LayoutRef = 'score' | `part:${string}` | `custom:${string}`
 
@@ -34,7 +35,7 @@ export interface LaidOut extends Cast {
 export interface ResolvedLayout {
   readonly ref: LayoutRef
   readonly kind: LayoutKind
-  readonly name?: string
+  readonly name?: StaffName
   readonly players: readonly Player[]
   readonly staves: readonly StaffId[]
   readonly format: LayoutFormat | undefined
@@ -45,6 +46,22 @@ export interface ResolvedLayout {
 
 const CUSTOM_MAX = 16
 const CUSTOM_NAME_MAX = 60
+
+const customName = (text: string): string | undefined => {
+  const name = text.trim().slice(0, CUSTOM_NAME_MAX)
+  return name === '' ? undefined : name
+}
+
+function savedCustomName(saved: unknown): StaffName | undefined {
+  if (typeof saved === 'string') return customName(saved)
+  if (!isLocalText(saved)) return undefined
+  const en = customName(saved.en)
+  const ru = customName(saved.ru)
+  return en && ru ? { en, ru } : undefined
+}
+
+const nameTexts = (name: StaffName): readonly string[] =>
+  typeof name === 'string' ? [name] : [name.en, name.ru]
 
 export function savedSongLayouts(saved: unknown): SongLayouts | undefined {
   if (!isRecord(saved)) return undefined
@@ -60,10 +77,10 @@ export function savedSongLayouts(saved: unknown): SongLayouts | undefined {
     .slice(0, CUSTOM_MAX)
     .flatMap((each): CustomLayout[] => {
       if (!isRecord(each) || !isPlayerId(each.id) || ids.has(each.id)) return []
-      if (typeof each.name !== 'string' || !Array.isArray(each.players)) return []
-      const name = each.name.trim().slice(0, CUSTOM_NAME_MAX)
+      if (!Array.isArray(each.players)) return []
+      const name = savedCustomName(each.name)
       const players = [...new Set(each.players.filter(isPlayerId))]
-      if (name === '') return []
+      if (name === undefined) return []
       ids.add(each.id)
       const format = savedLayout(each.format)
       return [{ id: each.id, name, players, ...(format ? { format } : {}) }]
@@ -121,7 +138,7 @@ function condensedStaves(
 function scopeOf(
   music: LaidOut,
   ref: LayoutRef,
-): { kind: LayoutKind; players: readonly Player[]; format?: LayoutFormat; name?: string } {
+): { kind: LayoutKind; players: readonly Player[]; format?: LayoutFormat; name?: StaffName } {
   const players = playersOf(music)
   if (ref.startsWith('part:')) {
     const id = ref.slice('part:'.length)
@@ -186,7 +203,7 @@ export function newCustomId(layouts: SongLayouts | undefined): string {
 }
 
 export function newCustomName(layouts: SongLayouts | undefined, base: string): string {
-  const taken = new Set((layouts?.custom ?? []).map((custom) => custom.name))
+  const taken = new Set((layouts?.custom ?? []).flatMap((custom) => nameTexts(custom.name)))
   if (!taken.has(base)) return base
   let at = 2
   while (taken.has(`${base} ${at}`)) at += 1

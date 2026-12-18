@@ -35,7 +35,7 @@ import {
   type Popped,
 } from '@/widgets/player'
 import { useShortcuts } from '@/shared/lib/shortcuts'
-import { useBuiltInName } from '@/widgets/player-setup'
+import { useVersionName } from '@/widgets/player-setup'
 import { HistoryPill, useSongHistory } from '@/widgets/score-view'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import type { EditorDraft } from '../model/editor-draft'
@@ -68,7 +68,7 @@ export function EditorBand({
   const { account } = useAccount()
   const { actions, meta, store, takes, transport, view } = useScoreEditorContext()
   const history = useSongHistory(meta.id, meta.title)
-  const version = useBuiltInName(meta.id, 'original')
+  const version = useVersionName(meta.id, meta.ver)
   const { record, recall } = useRecordTake()
   useShortcuts(t('player:shortcuts.recording'), [
     { label: t('player:band.recall'), combo: RECALL_COMBO, run: recall },
