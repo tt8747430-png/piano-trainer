@@ -215,3 +215,8 @@ Left: MusicXML does not read or write marks on rests, span offsets/shifts, or os
 where no event starts snaps to the nearest event. The editor has no command yet to put a dynamic/fermata/text on a
 rest from the caret (the saved shape, reader, writer, engraving and playback take them). Ossia rests take no marks.
 Rest marks in condensed staves show only on the first staff.
+
+## Leftovers done (2026-12-18)
+- Step 4: a voice alone in its bar is stemmed as a single voice (9e2909eb7); matching rests across voices are drawn once, the others written as spaces (dd822ad2c).
+- Step 3: MusicXML reads and writes a rest's dynamic and fermata (this commit's successor).
+Still open from step 3: a caret command to put a mark on a rest in the editor; MusicXML span offsets/shifts and ossia spans; rest marks in condensed staves past the first.
