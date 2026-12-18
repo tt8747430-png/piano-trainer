@@ -152,3 +152,11 @@ Exported score files' embedded data (app-data v1) stay readable: files on a lear
    ranges of replaced lines and staff bars (as harmonies already store `lines` by index); reading a version applies
    its changes to its source; a change to the original shows in every version that did not change that bar. Step:
    each whole-copy version becomes the difference from the original, checked to read back to the same music.
+
+## Step 2 done 2026-12-18 (c8cb95a2b, a87e98e51): 96/96 catalog songs identical; tokens `{meter=7/8 group=2+2+3}`,
+`{key=D}`, `{tempo=96 unit=4. text="Più mosso"}`; marks `meterChange`/`keyChange`/`tempoChange`. Ruled 2026-12-18:
+tempo has ONE shape, as Dorico's global-timebase tempo event: `tempoChange` gains an optional beat (`at`), the
+note-level `marks.tempo` goes, and a step moves each note tempo mark to the bar mark at its bar and beat (no
+position lost). Also from step 2's leftovers: the bar-tempo command gets its menu field; the time picker offers
+groupings; grouping drives metronome accents; a per-bar common/cut symbol shows on later systems' first scoreDef.
+Migration order for the next main push: 20261218180000, 20261218190000, 20261218200000.
