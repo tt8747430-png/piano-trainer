@@ -166,3 +166,8 @@ with stems 1,3 up and 2,4 down, MusicXML voices 3-4); added: numbered voices sho
 whole-bar rests left out of secondary voices), Dorico's voice colours as tokens, Move to voice 1-4 (Edit › Voices
 › Change Voice), the overdub message names its voice. Left: merging matching rests across voices; stems normal
 when a voice is alone in a bar; a MusicXML piano file numbering the left hand 3-4 (needs a sample).
+
+## Step 2 follow-up done 2026-12-18 (d32f27596, ba3baa7c6, d94a18217): one tempo shape, `BarMarks.tempoChanges`
+(a list per bar, each at an optional beat: real scores change tempo more than once in a bar; one per bar lost 44-54
+changes in the corpus); note tempo marks moved by step (pieces 34→35, history 6→7); the picker offers beat
+groupings and the metronome follows them; a later line opens with the common/cut time in force. 1059 unit tests.
