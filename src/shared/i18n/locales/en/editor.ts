@@ -443,6 +443,7 @@ export const editor = {
     voiceShown: 'Voice {{n}}',
     voiceStem: 'Voice {{n}}',
     stemWays: { up: 'Up', down: 'Down' },
+    voiceRestChoices: { shown: 'Show', hidden: 'Hide' },
     stemsStandard: 'Odd voices up, even down',
     stemsChanged: 'Set by voice',
     groups: {
@@ -450,6 +451,7 @@ export const editor = {
       condensing: 'Condensing',
       voices: 'Voices shown',
       stems: 'Voice stems',
+      voiceRests: 'Rests in other voices',
       multiRests: 'Multi-bar rests',
       pages: 'Pages',
       staves: 'Staves',

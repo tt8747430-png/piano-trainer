@@ -191,6 +191,7 @@ export interface NotationLayout {
   readonly condensed?: Condensed
   readonly voices?: Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
   readonly stems?: VoiceStems
+  readonly voiceRests?: 'shown' | 'hidden'
 }
 
 export type VoiceStems = Readonly<Partial<Record<NoteVoice, 'up' | 'down'>>>

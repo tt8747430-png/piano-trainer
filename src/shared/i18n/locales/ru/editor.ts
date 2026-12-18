@@ -452,6 +452,7 @@ export const editor: LocaleResources['editor'] = {
     voiceShown: 'Голос {{n}}',
     voiceStem: 'Голос {{n}}',
     stemWays: { up: 'Вверх', down: 'Вниз' },
+    voiceRestChoices: { shown: 'Показывать', hidden: 'Скрывать' },
     stemsStandard: 'Нечётные голоса — штилями вверх, чётные — вниз',
     stemsChanged: 'Свои для каждого голоса',
     groups: {
@@ -459,6 +460,7 @@ export const editor: LocaleResources['editor'] = {
       condensing: 'Сведение',
       voices: 'Показ голосов',
       stems: 'Штили голосов',
+      voiceRests: 'Паузы в других голосах',
       multiRests: 'Многотактовые паузы',
       pages: 'Страницы',
       staves: 'Нотные станы',

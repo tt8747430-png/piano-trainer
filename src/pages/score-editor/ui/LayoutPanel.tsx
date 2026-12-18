@@ -42,6 +42,7 @@ import {
   type Player,
   type VoicesShown,
   type NotationRules,
+  VOICE_RESTS,
 } from '@/entities/piece'
 import { setNewLayout } from '@/features/edit-score'
 import { useLocale, useListFormat } from '@/shared/i18n'
@@ -100,6 +101,7 @@ type Group =
   | 'condensing'
   | 'voices'
   | 'stems'
+  | 'voiceRests'
   | 'multiRests'
   | 'pages'
   | 'staves'
@@ -684,6 +686,19 @@ export function LayoutPanel() {
               />
             ))}
           </>,
+        )}
+        {fold(
+          'voiceRests',
+          t(`layout.voiceRestChoices.${layout.voiceRests}`),
+          <TitledSegmented
+            label={t('layout.groups.voiceRests')}
+            value={layout.voiceRests}
+            options={VOICE_RESTS.map((each) => ({
+              value: each,
+              label: t(`layout.voiceRestChoices.${each}`),
+            }))}
+            onChange={(voiceRests) => setRule({ voiceRests })}
+          />,
         )}
         {fold(
           'multiRests',

@@ -16,6 +16,7 @@ import {
   type LayoutFormat,
   type LayoutKind,
   type NotationRules,
+  type VoiceRests,
   type VoicesShown,
 } from './piece-layout'
 import { castStaves, choirVoiceOf, CHOIR_VOICES, groupsOf, playersOf, type Cast } from './players'
@@ -48,6 +49,7 @@ export interface ResolvedLayout {
   readonly chords: boolean
   readonly voices?: VoicesShown
   readonly stems?: VoiceStems
+  readonly voiceRests?: VoiceRests
 }
 
 const CUSTOM_MAX = 16
@@ -186,6 +188,7 @@ export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayo
     chords: scope.kind !== 'part' || scope.players.some((player) => player.chords),
     ...(scope.format?.voices ? { voices: scope.format.voices } : {}),
     ...(music.notation?.voiceStems ? { stems: music.notation.voiceStems } : {}),
+    ...(music.notation?.voiceRests ? { voiceRests: music.notation.voiceRests } : {}),
   }
 }
 
@@ -306,4 +309,5 @@ export const notationLayoutOf = (layout: ResolvedLayout): NotationLayout => ({
   condensed: layout.condensed.map(singleOnly),
   ...(layout.voices ? { voices: layout.voices } : {}),
   ...(layout.stems ? { stems: layout.stems } : {}),
+  ...(layout.voiceRests ? { voiceRests: layout.voiceRests } : {}),
 })

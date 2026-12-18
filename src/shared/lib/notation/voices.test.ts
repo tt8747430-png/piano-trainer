@@ -141,4 +141,14 @@ describe('four voices on a staff', () => {
     )
     expect(alone).toMatch(/<dynam[^>]*place="below">f</)
   })
+
+  it('hides the other voices’ rests when the song asks, as Dorico’s option does', () => {
+    const shown = notate(FOUR).measures[0]?.staves.treble ?? []
+    const hidden = notate(FOUR, { voiceRests: 'hidden' }).measures[0]?.staves.treble ?? []
+    const rests = (voices: typeof shown) =>
+      voices.slice(1).flatMap((voice) => voice.events.filter((event) => event.kind === 'rest'))
+    expect(rests(shown).every((rest) => rest.kind === 'rest' && !rest.hidden)).toBe(true)
+    expect(rests(hidden).length).toBeGreaterThan(0)
+    expect(rests(hidden).every((rest) => rest.kind === 'rest' && rest.hidden)).toBe(true)
+  })
 })

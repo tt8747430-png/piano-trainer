@@ -130,7 +130,11 @@ export interface NotationRules {
   readonly quarterTones?: QuarterToneSigns
   readonly unisons?: Unisons
   readonly voiceStems?: VoiceStems
+  readonly voiceRests?: VoiceRests
 }
+
+export const VOICE_RESTS = ['shown', 'hidden'] as const
+export type VoiceRests = (typeof VOICE_RESTS)[number]
 
 const UNISONS = ['shared', 'apart'] as const
 type Unisons = (typeof UNISONS)[number]
@@ -146,6 +150,7 @@ const STANDARD_NOTATION: FullNotation = {
   courtesy: NOTATION_STYLE.courtesy,
   quarterTones: NOTATION_STYLE.quarterTones,
   unisons: 'shared',
+  voiceRests: 'shown',
 }
 
 export const NOTATION_RULES = [
@@ -157,6 +162,7 @@ export const NOTATION_RULES = [
   'courtesy',
   'quarterTones',
   'unisons',
+  'voiceRests',
 ] as const satisfies readonly (keyof NotationRules)[]
 
 export type CondenseGroups = readonly (readonly string[])[]
@@ -277,6 +283,7 @@ export function savedNotation(saved: unknown): NotationRules | undefined {
   keep('courtesy', oneOf(COURTESY_RULES, saved.courtesy))
   keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
   keep('unisons', oneOf(UNISONS, saved.unisons))
+  keep('voiceRests', oneOf(VOICE_RESTS, saved.voiceRests))
   const stems = savedVoiceStems(saved.voiceStems)
   if (stems) kept.voiceStems = stems
   return Object.keys(kept).length > 0 ? kept : undefined
@@ -429,7 +436,7 @@ export const notationStyleOf = (
   notation: NotationRules | undefined,
   layout: LayoutFormat | undefined,
 ): NotationStyle => {
-  const { unisons: _unisons, ...rules } = fullNotation(notation)
+  const { unisons: _unisons, voiceRests: _rests, ...rules } = fullNotation(notation)
   return { ...rules, lyricsPlace: fullLayout(layout).lyricsPlace }
 }
 
@@ -451,6 +458,7 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   courtesy: v.optional(v.picklist(COURTESY_RULES)),
   quarterTones: v.optional(v.picklist(QUARTER_TONE_SIGNS)),
   unisons: v.optional(v.picklist(UNISONS)),
+  voiceRests: v.optional(v.picklist(VOICE_RESTS)),
   voiceStems: v.optional(
     v.strictObject({
       1: v.optional(v.picklist(STEM_WAYS)),

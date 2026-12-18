@@ -497,6 +497,21 @@ function scoreSpans(
   }
 }
 
+function restsOfOthers(voices: ScoreVoice[], shown: NotationLayout['voiceRests']): ScoreVoice[] {
+  if (shown !== 'hidden') return voices
+  const [first, ...others] = voices
+  if (!first) return voices
+  return [
+    first,
+    ...others.map((voice) => ({
+      ...voice,
+      events: voice.events.map((event) =>
+        event.kind === 'rest' && event.marks === undefined ? { ...event, hidden: true } : event,
+      ),
+    })),
+  ]
+}
+
 function stemmed(voices: ScoreVoice[], stems: VoiceStems | undefined): ScoreVoice[] {
   if (!stems) return voices
   return voices.map((voice) => {
@@ -570,9 +585,12 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       )
       const voices = writeStaff(chords.get(id) ?? [], keyed, marked)
       const others = isSingleStaff(id) ? condensed.get(id) : undefined
-      return stemmed(
-        others ? condensedStaff(voices, others.length + 1, keyed, marked) : voices,
-        layout.stems,
+      return restsOfOthers(
+        stemmed(
+          others ? condensedStaff(voices, others.length + 1, keyed, marked) : voices,
+          layout.stems,
+        ),
+        layout.voiceRests,
       )
     }
     const staves: StaffVoices = {
