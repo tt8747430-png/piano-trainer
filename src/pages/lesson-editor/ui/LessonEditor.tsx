@@ -29,13 +29,13 @@ interface EditorProps {
 
 export function LessonEditor({ source, ...props }: EditorProps & { source: LessonSource }) {
   return source.kind === 'own' ? (
-    <DeviceLessonEditor {...props} lesson={source.lesson} />
+    <LearnerLessonEditor {...props} lesson={source.lesson} />
   ) : (
     <DraftLessonEditor {...props} id={source.id} course={source.course} />
   )
 }
 
-function DeviceLessonEditor({
+function LearnerLessonEditor({
   lesson,
   back,
   edit,

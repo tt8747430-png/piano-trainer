@@ -34,7 +34,7 @@ export { LevelEditor } from './ui/LevelEditor'
 export { ShelfEditor, type AboutEditing } from './ui/ShelfEditor'
 export { NewLearnItemSheet, type LearnItemKind } from './ui/NewLearnItemSheet'
 export { useNewLearnItemActions } from './ui/use-new-learn-item-actions'
-export { deleteDeviceItems } from './model/delete-device-items'
+export { deleteDeviceItems } from './model/delete-learner-items'
 export { EntryRow } from './ui/EntryRow'
 export { useEntryFace } from './ui/use-entry-face'
 

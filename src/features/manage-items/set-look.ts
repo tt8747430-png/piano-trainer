@@ -1,9 +1,9 @@
 import type { FolderLook } from '@/entities/library'
-import type { DeviceCoursesStore } from '@/entities/course'
+import type { LearnerCoursesStore } from '@/entities/course'
 import { saveDeviceCourse } from './save-course'
 
 export function setDeviceCourseLook(
-  store: DeviceCoursesStore,
+  store: LearnerCoursesStore,
   id: string,
   look: FolderLook,
 ): boolean {

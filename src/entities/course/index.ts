@@ -47,40 +47,40 @@ export {
   DEFAULT_COURSE_LOOK,
   COURSE_LINE_MAX,
   ITEM_NAME_MAX,
-  deviceCourseId,
-  deviceLessonId,
+  learnerCourseId,
+  learnerLessonId,
   keptName,
   keptLine,
   keptText,
   bothLanguages,
   type OwnCourse,
-  type DeviceCourseId,
-  type DeviceLessonId,
-} from './model/device/types'
+  type LearnerCourseId,
+  type LearnerLessonId,
+} from './model/learner/types'
 export {
   createDeviceCoursesStore,
-  DEVICE_COURSES_STORAGE_KEY,
-  DEVICE_COURSES_VERSION,
-  type DeviceCoursesStore,
-} from './model/device/store'
+  LEARNER_COURSES_STORAGE_KEY,
+  LEARNER_COURSES_VERSION,
+  type LearnerCoursesStore,
+} from './model/learner/store'
 export {
-  deviceCourse,
-  deviceCourseLessons,
+  learnerCourse,
+  learnerCourseLessons,
   selectDeviceCourse,
   selectDeviceCourses,
   selectDeviceLesson,
   selectDeviceLessons,
   type CourseLesson,
-} from './model/device/selectors'
+} from './model/learner/selectors'
 export {
-  DeviceCoursesProvider,
+  LearnerCoursesProvider,
   useDeviceCourses,
   useDeviceCoursesApi,
-} from './model/device/context'
+} from './model/learner/context'
 export {
   courseTemplates,
   parseTemplate,
   templateSchema,
   type CourseTemplate,
-} from './model/device/template'
+} from './model/learner/template'
 export { useCourse } from './model/use-course'

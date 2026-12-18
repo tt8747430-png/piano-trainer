@@ -1,19 +1,22 @@
 import {
   MOST_DEVICE_ITEMS,
   DEFAULT_COURSE_LOOK,
-  deviceCourseId,
+  learnerCourseId,
   keptName,
   bothLanguages,
   type OwnCourse,
-  type DeviceCourseId,
-  type DeviceCoursesStore,
+  type LearnerCourseId,
+  type LearnerCoursesStore,
 } from '@/entities/course'
 
-export function createDeviceCourse(store: DeviceCoursesStore, name: string): DeviceCourseId | null {
+export function createDeviceCourse(
+  store: LearnerCoursesStore,
+  name: string,
+): LearnerCourseId | null {
   const kept = keptName(name)
   const { courses, nextCourse } = store.getState()
   if (!kept || courses.length >= MOST_DEVICE_ITEMS) return null
-  const id = deviceCourseId(nextCourse)
+  const id = learnerCourseId(nextCourse)
   const course: OwnCourse = {
     id,
     title: bothLanguages(kept),

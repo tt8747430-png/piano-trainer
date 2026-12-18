@@ -47,7 +47,7 @@ export function CourseSettingsWindow({
   const progress = useProgressStoreApi()
   const store = useDeviceCoursesApi()
   const course = useCourse(courseId)
-  const device = course?.saved === 'device'
+  const device = course?.saved === 'learner'
   const edits = !device && editsContent(account)
   const title = course ? localText(course.title, locale) : ''
   const removal = useContentRemoval({

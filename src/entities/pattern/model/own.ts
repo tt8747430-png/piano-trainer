@@ -26,7 +26,7 @@ export const isPatternRef = (value: unknown): value is PatternRef =>
 
 export const ownPatternId = (number: number): OwnPatternId => `my-${number}`
 
-export const deviceNumber = (id: OwnPatternId): number => Number(id.slice(3))
+export const learnerNumber = (id: OwnPatternId): number => Number(id.slice(3))
 
 export function keptName(text: string): string | null {
   const name = text.trim()

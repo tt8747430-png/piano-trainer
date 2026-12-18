@@ -42,7 +42,7 @@ type Where =
       readonly manage: ReactElement
     }
   | { readonly kind: 'course'; readonly course: string; readonly link: ReactElement }
-  | { readonly kind: 'device' }
+  | { readonly kind: 'learner' }
 
 export function LessonSettingsWindow({
   lessonId,
@@ -59,7 +59,7 @@ export function LessonSettingsWindow({
         step={lessonStepId(lessonId)}
         path={pathTo('/lessons/$lessonId', { lessonId })}
         {...win}
-        where={{ kind: 'device' }}
+        where={{ kind: 'learner' }}
       />
     )
   const lesson = lessonById(lessonId)
@@ -149,7 +149,7 @@ function LessonSettings({
         : undefined,
   })
   const deletion =
-    where.kind === 'device'
+    where.kind === 'learner'
       ? {
           onDelete: () => {
             void navigate({ to: '/your-lessons', replace: true })
@@ -175,7 +175,7 @@ function LessonSettings({
     <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
         <ThingHead mark={<LessonMark />} name={title} line={placeLine} />
-        {where.kind === 'device' ? (
+        {where.kind === 'learner' ? (
           <ItemRows
             title={title}
             group={t('settings.lesson')}
@@ -214,7 +214,7 @@ function LessonSettings({
             )}
           </Group>
         )}
-        {where.kind === 'device' ? null : (
+        {where.kind === 'learner' ? null : (
           <Group title={t('settings.share')}>
             <Row tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
           </Group>

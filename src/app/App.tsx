@@ -5,7 +5,7 @@ import { ChordSheetsStoreProvider } from '@/entities/chord-sheet'
 import { DiagramInversionsStoreProvider } from '@/entities/diagram-inversion'
 import { LibraryStoreProvider } from '@/entities/library'
 import { NotificationsStoreProvider } from '@/entities/notification'
-import { DeviceCoursesProvider } from '@/entities/course'
+import { LearnerCoursesProvider } from '@/entities/course'
 import { PatternsStoreProvider } from '@/entities/pattern'
 import { PracticeLibraryStoreProvider } from '@/entities/practice-library'
 import { HistoryStoreProvider, PiecesStoreProvider } from '@/entities/piece'
@@ -93,7 +93,7 @@ export function App({
                           <ProgressStoreProvider store={stores.progress}>
                             <PatternsStoreProvider store={stores.patterns}>
                               <PracticeLibraryStoreProvider store={stores.practiceLibrary}>
-                                <DeviceCoursesProvider store={stores.deviceCourses}>
+                                <LearnerCoursesProvider store={stores.learnerCourses}>
                                   <PiecesStoreProvider store={stores.pieces}>
                                     <HistoryStoreProvider store={stores.moments}>
                                       <TakesStoreProvider store={stores.takes}>
@@ -131,7 +131,7 @@ export function App({
                                       </TakesStoreProvider>
                                     </HistoryStoreProvider>
                                   </PiecesStoreProvider>
-                                </DeviceCoursesProvider>
+                                </LearnerCoursesProvider>
                               </PracticeLibraryStoreProvider>
                             </PatternsStoreProvider>
                           </ProgressStoreProvider>

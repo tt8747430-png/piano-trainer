@@ -7,10 +7,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Now
 
 - Loop: running
-- Session: c8c67ca4-13e4-4f92-9698-1703fd0c4cef
+- Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: next queue item
-- Reached: T5b done (ed2d9d851)
+- Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
+- Reached: kit parts and rename sweep done (dd9ecb12e); next: device course record as CourseRecord, store readers, i18n own block
 
 ## The owner's asks, verbatim (open)
 
@@ -27,6 +27,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-18; local session) "Remember that when you refactor, you should also refactor the names, everything that is old or legacy or something like that." (Standing rule: a refactor renames every name, file, component, i18n key and id it makes stale, in the same pass.)
 
 - [ ] (owner, 2026-12-18; local session) "And also check from the previous tasks what you refactored and what is still left, like: - names and other renamings - other refactorings - other legacy leftovers - workarounds - backwards compatibility Everything must be clean." (Plan: an audit of every commit since T1 for stale names, leftover old code, shims, workarounds and compatibility paths; each finding becomes a queue item and is fixed after T6's current kind.)
+
+- [ ] (owner, 2026-12-18; local session) "finish this wiht lessons then fix the cleanup audit in full and then continue, and dont stop, why did you stop" (Order: lessons and courses to the T6 end state, then every line of cleanup-audit.md, then T6's next kinds and the queue. The stop was a turn ended on a summary; every turn ends in a tool call.)
+
+- [ ] (owner, 2026-12-18; local session) "and why dont you make the progress report?" (Answer: the checklist was not updated through the last stretch. Every step now reports its percent as it moves and 100 when it ends.)
+
+- [ ] (owner, 2026-12-18; local session) "But it is still this separation, or I don't understand something. LearnerCoursesStore" (Answer: right. The two places stay (the app's content database, the learner's saves), but only inside each entity: one API per kind (useCourses, useCourse, saveCourse, deleteCourse; the same for lessons) routes by `saved`; the learner store is not exported and no Learner*/Device* name appears outside the entity.)
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 

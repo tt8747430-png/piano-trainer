@@ -1,8 +1,8 @@
-import { type DeviceCoursesStore } from '@/entities/course'
+import { type LearnerCoursesStore } from '@/entities/course'
 import { saveDeviceCourse } from './save-course'
 
 export function setInCourse(
-  store: DeviceCoursesStore,
+  store: LearnerCoursesStore,
   id: string,
   lessonId: string,
   inIt: boolean,

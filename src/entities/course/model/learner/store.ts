@@ -9,17 +9,17 @@ import {
   keptLine,
   courseLook,
   keptName,
-  deviceNumber,
+  learnerNumber,
   keptText,
   type OwnCourse,
-  type DeviceLessonId,
+  type LearnerLessonId,
 } from './types'
-import { DEVICE_COURSES_STEPS } from './steps'
+import { LEARNER_COURSES_STEPS } from './steps'
 
-export const DEVICE_COURSES_STORAGE_KEY = 'pt-own-lessons'
-export const DEVICE_COURSES_VERSION = 2
+export const LEARNER_COURSES_STORAGE_KEY = 'pt-own-lessons'
+export const LEARNER_COURSES_VERSION = 2
 
-export interface DeviceCoursesState {
+export interface LearnerCoursesState {
   readonly lessons: readonly Lesson[]
   readonly courses: readonly OwnCourse[]
   readonly nextLesson: number
@@ -28,15 +28,15 @@ export interface DeviceCoursesState {
 }
 
 interface UnreadLesson {
-  readonly id: DeviceLessonId
+  readonly id: LearnerLessonId
   readonly saved: unknown
 }
 
 type Report = (thrown: unknown, path: string) => void
 
-export type DeviceCoursesStore = StoreApi<DeviceCoursesState>
+export type LearnerCoursesStore = StoreApi<LearnerCoursesState>
 
-const INITIAL_DEVICE_COURSES: DeviceCoursesState = {
+const INITIAL_DEVICE_COURSES: LearnerCoursesState = {
   lessons: [],
   courses: [],
   nextLesson: 1,
@@ -47,14 +47,14 @@ const INITIAL_DEVICE_COURSES: DeviceCoursesState = {
 export const createDeviceCoursesStore = (
   saving: SavingOptions = {},
   report: Report = () => undefined,
-): DeviceCoursesStore =>
+): LearnerCoursesStore =>
   createSavedStore(
     {
-      key: DEVICE_COURSES_STORAGE_KEY,
-      version: DEVICE_COURSES_VERSION,
+      key: LEARNER_COURSES_STORAGE_KEY,
+      version: LEARNER_COURSES_VERSION,
       initial: INITIAL_DEVICE_COURSES,
       read: (saved) => sanitize(saved, report),
-      steps: DEVICE_COURSES_STEPS,
+      steps: LEARNER_COURSES_STEPS,
       write: ({ unread, ...state }) => ({
         ...state,
         lessons: [...state.lessons, ...unread.map((lesson) => lesson.saved)],
@@ -113,8 +113,8 @@ function once<T extends { readonly id: string }>(items: readonly (T | null)[]): 
 const counter = (value: unknown, past: number) =>
   Math.max(typeof value === 'number' && Number.isSafeInteger(value) ? value : 1, past, 1)
 
-function sanitize(persisted: unknown, report: Report): DeviceCoursesState {
-  const saved = savedObject<DeviceCoursesState>(persisted)
+function sanitize(persisted: unknown, report: Report): LearnerCoursesState {
+  const saved = savedObject<LearnerCoursesState>(persisted)
   const read = (Array.isArray(saved.lessons) ? saved.lessons : []).map((lesson) =>
     ownLesson(lesson, report),
   )
@@ -130,10 +130,10 @@ function sanitize(persisted: unknown, report: Report): DeviceCoursesState {
   return {
     lessons,
     courses,
-    nextLesson: counter(saved.nextLesson, Math.max(0, ...all.map((l) => deviceNumber(l.id))) + 1),
+    nextLesson: counter(saved.nextLesson, Math.max(0, ...all.map((l) => learnerNumber(l.id))) + 1),
     nextCourse: counter(
       saved.nextCourse,
-      Math.max(0, ...courses.map((c) => deviceNumber(c.id))) + 1,
+      Math.max(0, ...courses.map((c) => learnerNumber(c.id))) + 1,
     ),
     unread,
   }

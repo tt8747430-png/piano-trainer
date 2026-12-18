@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import {
   createDeviceCoursesStore,
-  DEVICE_COURSES_STORAGE_KEY,
-  DEVICE_COURSES_VERSION,
+  LEARNER_COURSES_STORAGE_KEY,
+  LEARNER_COURSES_VERSION,
 } from './store'
 
 const text = (en: string) => ({ en, ru: '' })
@@ -25,7 +25,7 @@ const invalid = {
 }
 
 const savedLessons = (storage: Storage): unknown => {
-  const json = storage.getItem(DEVICE_COURSES_STORAGE_KEY)
+  const json = storage.getItem(LEARNER_COURSES_STORAGE_KEY)
   const saved: unknown = json === null ? null : JSON.parse(json)
   return typeof saved === 'object' && saved !== null && 'state' in saved ? saved.state : null
 }
@@ -37,9 +37,9 @@ describe('the own lessons store', () => {
     vi.useFakeTimers()
     const storage = createMemoryStorage()
     storage.setItem(
-      DEVICE_COURSES_STORAGE_KEY,
+      LEARNER_COURSES_STORAGE_KEY,
       JSON.stringify({
-        version: DEVICE_COURSES_VERSION,
+        version: LEARNER_COURSES_VERSION,
         state: { lessons: [valid, invalid], courses: [], nextLesson: 3, nextCourse: 1 },
       }),
     )

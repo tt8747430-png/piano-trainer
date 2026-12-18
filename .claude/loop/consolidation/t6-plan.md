@@ -8,8 +8,10 @@ without these legacy leftovers, backwards compatibility, or other workarounds."
 
 - **One type per kind:** `Lesson`, `Course`, `Pattern`, `Progression`, `Piece`, `Collection`. No `Own*` type,
   no `PatternRef`-style union of two id kinds.
-- **Where it is saved is a field**, `saved: 'app' | 'device'`, set when the item is read. Nothing else tells the
-  two apart. The device stores are named for what they hold (`DeviceCoursesStore`, …).
+- **Where it is saved is a field**, `saved: 'app' | 'learner'`, set when the item is read. Nothing else tells the
+  two apart. **One API per kind** (`useCourses`, `useCourse`, `saveCourse`, `createCourse`, `deleteCourse`,
+  `duplicateCourse`, `renameCourse`; the same for lessons and every other kind) routes by `saved`; the store that
+  holds the learner's items is a private detail of its entity: not exported, no `Learner*`/`Device*` name outside it.
 - **One screen per kind and per job:** one page, one settings window, one editor (two save paths behind it, named
   for the place: app draft or device store), one library list. The settings window shows the actions the item's
   place allows (device: name, duplicate, cover, delete with undo; app: share, publishing, editor delete).

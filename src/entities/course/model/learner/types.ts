@@ -2,11 +2,11 @@ import { FOLDER_PAINTS, isFolderPicture, type FolderLook } from '@/entities/libr
 import type { LocalText } from '@/shared/i18n'
 import { isOneOf, isRecord } from '@/shared/lib'
 
-export type DeviceLessonId = `own-lesson-${number}`
-export type DeviceCourseId = `own-course-${number}`
+export type LearnerLessonId = `own-lesson-${number}`
+export type LearnerCourseId = `own-course-${number}`
 
 export interface OwnCourse {
-  readonly id: DeviceCourseId
+  readonly id: LearnerCourseId
   readonly title: LocalText
   readonly line: LocalText
   readonly look: FolderLook
@@ -19,18 +19,18 @@ export const MOST_DEVICE_ITEMS = 200
 
 export const DEFAULT_COURSE_LOOK: FolderLook = { picture: 'book', paint: 'sky' }
 
-const DEVICE_LESSON = /^own-lesson-[1-9]\d*$/
-const DEVICE_COURSE = /^own-course-[1-9]\d*$/
+const LEARNER_LESSON = /^own-lesson-[1-9]\d*$/
+const LEARNER_COURSE = /^own-course-[1-9]\d*$/
 
-export const isDeviceLessonId = (value: unknown): value is DeviceLessonId =>
-  typeof value === 'string' && DEVICE_LESSON.test(value)
-export const isDeviceCourseId = (value: unknown): value is DeviceCourseId =>
-  typeof value === 'string' && DEVICE_COURSE.test(value)
+export const isDeviceLessonId = (value: unknown): value is LearnerLessonId =>
+  typeof value === 'string' && LEARNER_LESSON.test(value)
+export const isDeviceCourseId = (value: unknown): value is LearnerCourseId =>
+  typeof value === 'string' && LEARNER_COURSE.test(value)
 
-export const deviceLessonId = (number: number): DeviceLessonId => `own-lesson-${number}`
-export const deviceCourseId = (number: number): DeviceCourseId => `own-course-${number}`
+export const learnerLessonId = (number: number): LearnerLessonId => `own-lesson-${number}`
+export const learnerCourseId = (number: number): LearnerCourseId => `own-course-${number}`
 
-export const deviceNumber = (id: string): number => Number(id.slice(id.lastIndexOf('-') + 1))
+export const learnerNumber = (id: string): number => Number(id.slice(id.lastIndexOf('-') + 1))
 
 export function keptName(name: string): string | null {
   const kept = name.trim()

@@ -66,7 +66,7 @@ function CourseScreen({ course }: { course: Course }) {
   const { account } = useAccount()
   const navigate = useNavigate()
   const courseId = course.id
-  const device = course.saved === 'device'
+  const device = course.saved === 'learner'
   const progress = courseProgress(course, learned)
   const paint = PAINT[coursePaint(course)]
   const next = openCourseStep(course, learned)

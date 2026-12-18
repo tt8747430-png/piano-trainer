@@ -1,21 +1,21 @@
 import { lessonById, type Lesson } from '@/entities/lesson/@x/course'
 import type { Course } from '../types'
-import type { DeviceCoursesState } from './store'
+import type { LearnerCoursesState } from './store'
 import { isDeviceLessonId, type OwnCourse } from './types'
 
-export const selectDeviceLessons = (state: DeviceCoursesState): readonly Lesson[] => state.lessons
+export const selectDeviceLessons = (state: LearnerCoursesState): readonly Lesson[] => state.lessons
 
 export const selectDeviceLesson =
   (id: string) =>
-  (state: DeviceCoursesState): Lesson | undefined =>
+  (state: LearnerCoursesState): Lesson | undefined =>
     state.lessons.find((lesson) => lesson.id === id)
 
-export const selectDeviceCourses = (state: DeviceCoursesState): readonly OwnCourse[] =>
+export const selectDeviceCourses = (state: LearnerCoursesState): readonly OwnCourse[] =>
   state.courses
 
 export const selectDeviceCourse =
   (id: string) =>
-  (state: DeviceCoursesState): OwnCourse | undefined =>
+  (state: LearnerCoursesState): OwnCourse | undefined =>
     state.courses.find((course) => course.id === id)
 
 export interface CourseLesson {
@@ -23,7 +23,7 @@ export interface CourseLesson {
   readonly own: boolean
 }
 
-export function deviceCourseLessons(
+export function learnerCourseLessons(
   course: OwnCourse,
   lessons: readonly Lesson[],
 ): readonly CourseLesson[] {
@@ -34,15 +34,15 @@ export function deviceCourseLessons(
   })
 }
 
-export function deviceCourse(record: OwnCourse, lessons: readonly Lesson[]): Course {
+export function learnerCourse(record: OwnCourse, lessons: readonly Lesson[]): Course {
   return {
     id: record.id,
-    saved: 'device',
+    saved: 'learner',
     look: record.look,
     title: record.title,
     line: record.line,
     summary: record.line,
-    lessons: deviceCourseLessons(record, lessons).map(({ lesson }) => lesson),
+    lessons: learnerCourseLessons(record, lessons).map(({ lesson }) => lesson),
     songs: [],
   }
 }

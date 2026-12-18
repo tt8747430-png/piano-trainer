@@ -54,7 +54,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
                 detail={
                   [
                     t('lessonNumber', { n: i + 1 }),
-                    course.saved === 'device' ? sourceOf(lesson.id) : null,
+                    course.saved === 'learner' ? sourceOf(lesson.id) : null,
                     after.length > 0 ? t('after', { lessons: after.map(String) }) : null,
                   ]
                     .filter(Boolean)

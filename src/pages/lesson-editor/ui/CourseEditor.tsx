@@ -11,7 +11,7 @@ import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { Picker, type EditAction, DocText, Properties, PropertyRow } from '@/shared/ui'
 import { AboutDocument, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
-import { DeviceCourseEditor } from './DeviceCourseEditor'
+import { LearnerCourseEditor } from './LearnerCourseEditor'
 
 function CourseDocument({
   course,
@@ -147,7 +147,7 @@ interface EditorProps {
 export function CourseEditor({ courseId, ...props }: EditorProps & { courseId: string }) {
   const record = useDeviceCourses(selectDeviceCourse(courseId))
   return record ? (
-    <DeviceCourseEditor {...props} course={record} />
+    <LearnerCourseEditor {...props} course={record} />
   ) : (
     <AppCourseEditor {...props} course={courseById(courseId) ?? blankCourse(courseId)} />
   )

@@ -83,7 +83,7 @@ export function LessonPage() {
   if (!lesson) return null
   if (course?.lessons.some((each) => each.id === lessonId))
     return <InCourse key={`${course.id}/${lessonId}`} lesson={lesson} course={course} />
-  if (isDeviceLessonId(lessonId)) return <DeviceLesson key={lessonId} lesson={lesson} />
+  if (isDeviceLessonId(lessonId)) return <LearnerLesson key={lessonId} lesson={lesson} />
   return <LevelLesson key={lessonId} lesson={lesson} />
 }
 
@@ -122,7 +122,7 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
   )
 }
 
-function DeviceLesson({ lesson }: { lesson: Lesson }) {
+function LearnerLesson({ lesson }: { lesson: Lesson }) {
   const { t } = useTranslation('learn')
   const edit = useEdit(lesson.id)
   const own = { to: '/your-lessons' } as const

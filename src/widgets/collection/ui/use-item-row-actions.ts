@@ -6,13 +6,13 @@ import { useProgressStoreApi } from '@/entities/progress'
 import { duplicateDeviceCourse, duplicateDeviceLesson } from '@/features/manage-items'
 import { OPEN_SETTINGS } from '@/shared/lib'
 import { LessonIcon, say, sayUndo, type MenuAction } from '@/shared/ui'
-import { deleteDeviceItems } from '../model/delete-device-items'
+import { deleteDeviceItems } from '../model/delete-learner-items'
 
-type DeviceItem =
+type LearnerItem =
   | { readonly kind: 'lesson'; readonly id: string }
   | { readonly kind: 'course'; readonly id: OwnCourse['id'] }
 
-export function useItemRowActions(thing: DeviceItem, title: string): readonly MenuAction[] {
+export function useItemRowActions(thing: LearnerItem, title: string): readonly MenuAction[] {
   const { t } = useTranslation('learn')
   const navigate = useNavigate()
   const store = useDeviceCoursesApi()

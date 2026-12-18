@@ -4,7 +4,7 @@ import { useRender } from '@base-ui/react/use-render'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  deviceCourseLessons,
+  learnerCourseLessons,
   selectDeviceCourses,
   selectDeviceLessons,
   useDeviceCourses,
@@ -66,7 +66,7 @@ export function MadeByYouRow() {
   const shownLessons = lessons.toReversed().slice(0, SHOWN - shownCourses.length)
   const rows = [
     ...shownCourses.map((course) => {
-      const listed = deviceCourseLessons(course, lessons)
+      const listed = learnerCourseLessons(course, lessons)
       const done = listed.filter(({ lesson }) => isLearned(learned, lessonStepId(lesson.id))).length
       const facts = [
         t('own.course'),

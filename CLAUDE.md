@@ -62,3 +62,11 @@ The commands are in `package.json`. `npm run build` pulls the content snapshot f
   run `npm run format`. In a loop, `work-loop` sets which checks run per item.
 - **Commits** are staged by path, one per task, with no `Co-Authored-By` trailer and no model ID.
 - **Never commit** `.env`, a key or an account value.
+
+<!-- claude-reflect: learned rules (saved from the band; edit freely) -->
+
+## Learned rules
+
+- When refactoring, also rename old, legacy, or outdated names, not just restructure the code.
+
+<!-- end claude-reflect -->

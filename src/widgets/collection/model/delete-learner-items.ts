@@ -1,4 +1,4 @@
-import type { DeviceCoursesStore } from '@/entities/course'
+import type { LearnerCoursesStore } from '@/entities/course'
 import type { ProgressStore } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import {
@@ -18,7 +18,7 @@ export interface DeletedOwn {
 }
 
 export function deleteDeviceItems(
-  store: DeviceCoursesStore,
+  store: LearnerCoursesStore,
   progress: ProgressStore,
   ids: { readonly lessons?: readonly string[]; readonly courses?: readonly string[] },
 ): DeletedOwn | null {

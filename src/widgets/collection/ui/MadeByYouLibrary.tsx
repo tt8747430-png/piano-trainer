@@ -4,7 +4,7 @@ import { Check, ChevronRight, Copy, Library, SearchX, Trash2 } from 'lucide-reac
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  deviceCourseLessons,
+  learnerCourseLessons,
   selectDeviceCourses,
   selectDeviceLessons,
   useDeviceCourses,
@@ -37,7 +37,7 @@ import { Button } from '@/shared/ui/primitives/button'
 import { NewLearnItemSheet, type LearnItemKind } from './NewLearnItemSheet'
 import { useNewLearnItemActions } from './use-new-learn-item-actions'
 import { useItemRowActions } from './use-item-row-actions'
-import { deleteDeviceItems } from '../model/delete-device-items'
+import { deleteDeviceItems } from '../model/delete-learner-items'
 import type { MadeByYouView, MadeByYouShown, MadeByYouSort } from '../model/learn-view'
 
 type Pick = `${'lesson' | 'course'}:${string}`
@@ -188,7 +188,7 @@ function CourseItem({
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const learned = useProgress(selectLearned)
-  const listed = deviceCourseLessons(course, lessons)
+  const listed = learnerCourseLessons(course, lessons)
   const done = listed.filter(({ lesson }) => isLearned(learned, lessonStepId(lesson.id))).length
   const length = t('course.lessonCount', { count: listed.length })
   const facts = [
@@ -292,7 +292,7 @@ export function MadeByYouLibrary({
   const lessonName = (lesson: Lesson) => localText(lesson.title, locale)
   const inSome = new Set(courses.flatMap((course) => course.lessons))
   const lessonsOf = (course: OwnCourse) =>
-    deviceCourseLessons(course, lessons).flatMap(({ lesson, own }) =>
+    learnerCourseLessons(course, lessons).flatMap(({ lesson, own }) =>
       own ? lessons.filter((each) => each.id === lesson.id) : [],
     )
   const shownCourses =

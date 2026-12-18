@@ -83,7 +83,7 @@ function CoverChoice({
   )
 }
 
-export function DeviceCourseEditor({
+export function LearnerCourseEditor({
   course,
   back,
   edit,

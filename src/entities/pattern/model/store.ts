@@ -3,7 +3,7 @@ import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/s
 import {
   isOwnPatternId,
   keptName,
-  deviceNumber,
+  learnerNumber,
   type OwnPattern,
   type OwnPatternId,
   type PatternRef,
@@ -55,7 +55,7 @@ function sanitize(persisted: unknown): PatternsState {
   })
   const isThere = (value: unknown): value is PatternRef =>
     isPatternId(value) || (isOwnPatternId(value) && seen.has(value))
-  const past = Math.max(0, ...own.map((pattern) => deviceNumber(pattern.id))) + 1
+  const past = Math.max(0, ...own.map((pattern) => learnerNumber(pattern.id))) + 1
   const next =
     typeof saved.nextOwn === 'number' && Number.isSafeInteger(saved.nextOwn) ? saved.nextOwn : 1
   return {

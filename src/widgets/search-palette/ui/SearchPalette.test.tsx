@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createLibraryStore, LibraryStoreProvider } from '@/entities/library'
-import { createDeviceCoursesStore, DeviceCoursesProvider } from '@/entities/course'
+import { createDeviceCoursesStore, LearnerCoursesProvider } from '@/entities/course'
 import { createPatternsStore, PatternsStoreProvider } from '@/entities/pattern'
 import { createPiecesStore, PiecesStoreProvider } from '@/entities/piece'
 import {
@@ -40,13 +40,13 @@ async function shownInItsOwnRouter(onClose = () => {}) {
       <ProgressStoreProvider store={createProgressStore()}>
         <PatternsStoreProvider store={createPatternsStore()}>
           <PracticeLibraryStoreProvider store={createPracticeLibraryStore()}>
-            <DeviceCoursesProvider store={createDeviceCoursesStore()}>
+            <LearnerCoursesProvider store={createDeviceCoursesStore()}>
               <PiecesStoreProvider store={createPiecesStore()}>
                 <LibraryStoreProvider store={createLibraryStore()}>
                   <RouterProvider router={router} />
                 </LibraryStoreProvider>
               </PiecesStoreProvider>
-            </DeviceCoursesProvider>
+            </LearnerCoursesProvider>
           </PracticeLibraryStoreProvider>
         </PatternsStoreProvider>
       </ProgressStoreProvider>
