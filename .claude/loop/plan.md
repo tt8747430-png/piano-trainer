@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: Collection reworked + merged (5503ad079), browser-checked; deploy: full suite + build running
-- Checklist: Whole plan 7/36 (22%) · now T6
-- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (100%); One Collection for folders (100%); Code review of T1 to T6, fix findings (100%); Deploy: database migrations, merge to main (40%)
+- Item: [consolidation-T7] Progressions and chord sheets become songs
+- Reached: T6 done; production build waits on Vercel's daily limit (owner's hosting choice asked); T7 starts with reading
+- Checklist: Whole plan 8/36 (22%) · now T7
+- Steps: Read the three paths to a performance (0%); Write T7 end state in t7-plan (0%); Build progressions as songs (0%); Build chord sheets as songs (0%); Check, review, commit (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-18; local session) "Why did it take so long?" (Answer: the collections rework (~18 min agent), the full suites before the deploy, and a wait for Vercel that ran into a command time limit and came back 10 minutes later.)
@@ -77,7 +77,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
-- [ ] [consolidation-T6] One model for built-in and own, told apart by where it is saved (`.claude/loop/consolidation/tasks.md` T6)
 - [ ] [consolidation-T7] Progressions and chord sheets become songs (`.claude/loop/consolidation/tasks.md` T7)
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
 - [ ] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9)
