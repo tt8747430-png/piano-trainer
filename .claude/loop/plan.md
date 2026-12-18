@@ -15,6 +15,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (60%); Parity 3: rests in voices 2-4 as items (5%); Parity 4-7: implode, cross-staff, voice playback (0%); T8 steps 6-9: pages, instruments, flows (0%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-19; local session) "Translate and improve all the strings in the app. Make proper words and proper professional words like this. Notestan is better than Notenotes." (Plan: an agent reviews every ru string against en with a musician's glossary (нотный стан, такт, штиль, лига, вилка…), fixes wording app-wide, writes the glossary into the ux-writing skill.)
 - [ ] (owner, 2026-12-19; local session) "Name Notanosis is not correct. I don't understand: where did you take this?" (Answer: «нотоносец» was already the app's word; it is an old textbook term. Replaced app-wide by «нотный стан», every case form, 89 strings.)
 - [ ] (owner, 2026-12-19; local session) "When you make a translation, make sure that you use proper translations, not like this slop. Как у нотоносца" (Fixed every ru string of the night; standing rule in memory: natural musician's Russian, from the meaning.)
 - [ ] (owner, 2026-12-19; local session) "Report your progress." (Answered.)

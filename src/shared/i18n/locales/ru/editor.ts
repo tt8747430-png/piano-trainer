@@ -970,6 +970,8 @@ export const editor: LocaleResources['editor'] = {
     exchangePair: 'Поменять местами голоса {{one}} и {{two}}',
     moveTo: 'Перенести в голос {{n}}',
     swapStaves: 'Поменять нотные станы местами',
+    toStaffAbove: 'Перенести на нотный стан выше',
+    toStaffBelow: 'Перенести на нотный стан ниже',
   },
   mode: {
     replace: 'Замена',

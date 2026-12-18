@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
-import { explodeNotes, implodeNotes } from './explode'
+import { explodeNotes, implodeNotes, movedToStaff } from './explode'
 
 const two = (upper: string, lower: string): PieceMusic => ({
   key: 'C',
@@ -25,5 +25,12 @@ describe('implode and explode by voice', () => {
     const music = writeDraft(draft)
     expect(music.staves?.[0]?.notes).toBe('C5/4')
     expect(music.staves?.[1]?.notes).toBe('E4/2 G4/2')
+  })
+
+  it('moves the chosen notes to the staff below, not crossed, and back', () => {
+    const down = movedToStaff(readDraft(two('C5/2 E5/2', 'r/4')), 'staff0', 0, 1)
+    expect(writeDraft(down).staves?.map((staff) => staff.notes)).toEqual(['r/2 E5/2', 'C5/2'])
+    const up = movedToStaff(down, 'staff1', 0, -1)
+    expect(writeDraft(up).staves?.map((staff) => staff.notes)).toEqual(['C5/2 E5/2', 'r/4'])
   })
 })

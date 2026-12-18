@@ -427,6 +427,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                     item(t('voice.moveTo', { n: to }), act({ type: 'changeVoice', to })),
                   ),
                   item(t('voice.swapStaves'), act({ type: 'swapHands' })),
+                  item(t('voice.toStaffAbove'), act({ type: 'moveToStaff', by: -1 })),
+                  item(t('voice.toStaffBelow'), act({ type: 'moveToStaff', by: 1 })),
                 ])}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />

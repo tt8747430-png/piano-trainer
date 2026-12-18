@@ -953,6 +953,8 @@ export const editor = {
     exchangePair: 'Exchange voices {{one}} and {{two}}',
     moveTo: 'Move to voice {{n}}',
     swapStaves: 'Swap staves',
+    toStaffAbove: 'Move to staff above',
+    toStaffBelow: 'Move to staff below',
   },
   mode: {
     replace: 'Replace',

@@ -78,6 +78,27 @@ export function implodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draf
   return added.length === 0 ? draft : withNotes(draft, layer, [...base, ...added])
 }
 
+export function movedToStaff(draft: Draft, layer: NoteLayer, where: Where, by: 1 | -1): Draft {
+  const rows = shownRows(draft).filter((row): row is NoteLayer => row !== 'chords')
+  const target = rows[rows.indexOf(layer) + by]
+  if (target === undefined) return draft
+  const notes = notesOf(draft, layer)
+  const moving = notes.filter(isAt(where))
+  if (moving.length === 0) return draft
+  const there = notesOf(draft, target).filter(
+    (n) => !moving.some((m) => m.startTick === n.startTick && m.midi === n.midi),
+  )
+  return withNotes(
+    withNotes(
+      draft,
+      layer,
+      notes.filter((n) => !moving.includes(n)),
+    ),
+    target,
+    [...there, ...moving.map((n) => writtenIn(n, 1))],
+  )
+}
+
 export const chordSpan = (state: EditorState): Where =>
   state.selection ? selectionSpan(state.selection) : state.caret
 
