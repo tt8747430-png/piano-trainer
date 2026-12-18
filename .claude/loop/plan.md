@@ -70,10 +70,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [consolidation-T6b] No separate "Made by you" screen: personal courses on the Courses shelves, personal lessons beside the levels; canvas board first, then port; /your-lessons, YoursPage, YOURS_* go.
-
-In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
-
 - [ ] [consolidation-T6] One model for built-in and own, told apart by where it is saved (`.claude/loop/consolidation/tasks.md` T6)
 - [ ] [consolidation-T7] Progressions and chord sheets become songs (`.claude/loop/consolidation/tasks.md` T7)
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
