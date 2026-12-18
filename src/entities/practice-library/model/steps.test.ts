@@ -144,6 +144,66 @@ describe('the practice library save, version 4 to 5', () => {
   })
 })
 
+const VERSION_5 = PRACTICE_LIBRARY_STEPS[4](VERSION_4_ARRANGED)
+
+describe('the practice library save, version 5 to 6', () => {
+  it('turns each library’s folders, placed items and sequences into collections', () => {
+    const { arrangements: _arrangements, ...rest } = VERSION_4_ARRANGED
+    const kept = { order: ['folder-1'], placeNames: { shelf: 'Shelf' }, hiddenPlaces: [] }
+    expect(PRACTICE_LIBRARY_STEPS[5](VERSION_5)).toStrictEqual({
+      ...rest,
+      progressions: [SAD_NOW],
+      favourites: { exercises: ['hanon-1', 'my-1'], progressions: ['progression-1', 'pop-axis'] },
+      recent: {
+        exercises: ['hanon-1'],
+        accompaniment: ['pattern:pattern-2', 'pattern:waltz', 'study:my-2'],
+        progressions: ['progression-1', 'pop-axis'],
+      },
+      arrangements: {
+        exercises: { ...kept, hiddenItems: ['my-1'] },
+        accompaniment: {
+          ...kept,
+          itemNames: { 'pattern:pattern-2': 'Mine' },
+          hiddenItems: ['pattern:pattern-3'],
+        },
+        progressions: {
+          ...kept,
+          itemNames: { 'progression-1': 'Sad' },
+          hiddenItems: ['progression-2', 'pop-axis'],
+        },
+      },
+      collections: [
+        {
+          id: 'folder-1',
+          kind: 'exercises',
+          name: 'Mornings',
+          parent: null,
+          items: ['my-1'],
+        },
+        {
+          id: 'folder-1',
+          kind: 'accompaniment',
+          name: 'Mornings',
+          parent: null,
+          items: ['pattern:pattern-2'],
+        },
+        { id: 'shelf', kind: 'accompaniment', name: '', parent: null, items: ['pattern:waltz'] },
+        {
+          id: 'folder-1',
+          kind: 'progressions',
+          name: 'Mornings',
+          parent: null,
+          items: ['progression-1'],
+        },
+      ],
+    })
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(PRACTICE_LIBRARY_STEPS[5]('broken')).toBe('broken')
+  })
+})
+
 describe('the practice library store’s steps', () => {
   it.each([
     [1, VERSION_1],
@@ -160,9 +220,32 @@ describe('the practice library store’s steps', () => {
     expect(state.nextProgression).toBe(2)
   })
 
-  it('keeps a version-2 save’s arrangements', () => {
+  it('reads a version-5 save forward into collections, keeping the old save', () => {
+    const storage = savedAt(5, VERSION_5)
+    const state = opened(storage).getState()
+    expect(state.collections.map((each) => [each.kind, each.id, each.items])).toEqual([
+      ['exercises', 'folder-1', ['my-1']],
+      ['accompaniment', 'folder-1', ['pattern:pattern-2']],
+      ['accompaniment', 'shelf', ['pattern:waltz']],
+      ['progressions', 'folder-1', ['progression-1']],
+    ])
+    expect(storage.getItem(`${PRACTICE_LIBRARY_STORAGE_KEY}.v5`)).toBe(
+      JSON.stringify({ state: VERSION_5, version: 5 }),
+    )
+  })
+
+  const MORNINGS = {
+    id: 'folder-1',
+    kind: 'exercises',
+    name: 'Mornings',
+    parent: null,
+    items: [],
+  }
+
+  it('keeps a version-2 save’s folders, as collections', () => {
     const state = opened(savedAt(2, VERSION_2)).getState()
-    expect(state.arrangements.exercises.folders).toEqual([{ id: 'folder-1', name: 'Mornings' }])
+    expect(state.collections).toEqual([MORNINGS])
+    expect(state.nextFolder).toBe(2)
   })
 
   it('merges a discarded save into what was kept since, and renames it', () => {
@@ -185,7 +268,7 @@ describe('the practice library store’s steps', () => {
       exercises: ['hanon-1'],
       progressions: ['progression-1', 'progression-2', 'pop-axis'],
     })
-    expect(state.arrangements.exercises.folders).toEqual([{ id: 'folder-1', name: 'Mornings' }])
+    expect(state.collections).toEqual([MORNINGS])
     expect(state.nextProgression).toBe(3)
     expect(storage.getItem(`${PRACTICE_LIBRARY_STORAGE_KEY}.v2`)).toBeNull()
     expect(storage.getItem(`${PRACTICE_LIBRARY_STORAGE_KEY}.v2.recovered`)).toBe(discarded)

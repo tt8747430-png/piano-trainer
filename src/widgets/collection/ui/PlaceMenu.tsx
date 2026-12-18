@@ -1,11 +1,7 @@
 import { Ellipsis, Eye, EyeOff, PencilLine, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  deleteFolder,
-  isLibraryFolderId,
-  setPlaceHidden,
-  type ArrangedPlace,
-} from '@/entities/practice-library'
+import { isPersonalCollectionId } from '@/entities/library'
+import { deleteFolder, setPlaceHidden, type ArrangedPlace } from '@/entities/practice-library'
 import { type arrangeLibrary, type ArrangeSheet } from '@/features/manage-items'
 import { ActionMenu, confirm } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -21,7 +17,7 @@ export function PlaceMenu({
 }) {
   const { t } = useTranslation('practice')
   const askDelete = async () => {
-    if (!isLibraryFolderId(place.id)) return
+    if (!isPersonalCollectionId(place.id)) return
     const id = place.id
     const yes = await confirm({
       title: t('library.edit.deleteFolder.title', { name: place.name }),
