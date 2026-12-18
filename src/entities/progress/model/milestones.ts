@@ -44,7 +44,10 @@ export const MILESTONES: readonly Milestone[] = goals.milestones.map((row) => {
     throw new Error(`Milestone "${row.id}" is not one the app draws`)
   return { id: row.id, figure, goal: row.goal }
 })
-if (MILESTONES.length !== MILESTONE_IDS.length)
+if (
+  MILESTONES.length !== MILESTONE_IDS.length ||
+  MILESTONE_IDS.some((id) => !MILESTONES.some((milestone) => milestone.id === id))
+)
   throw new Error('The milestones in goals.json must be the ones the app draws')
 
 export const levelOf = (seconds: number): number => Math.floor(Math.sqrt(seconds / 60 / 10))
