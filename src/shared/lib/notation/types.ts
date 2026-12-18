@@ -190,7 +190,10 @@ export interface NotationLayout {
   readonly chords?: boolean
   readonly condensed?: Condensed
   readonly voices?: Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
+  readonly stems?: VoiceStems
 }
+
+export type VoiceStems = Readonly<Partial<Record<NoteVoice, 'up' | 'down'>>>
 
 export const WHOLE_SCORE: NotationLayout = {}
 

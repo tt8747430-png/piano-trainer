@@ -96,6 +96,7 @@ type Group =
   | 'pitch'
   | 'condensing'
   | 'voices'
+  | 'stems'
   | 'multiRests'
   | 'pages'
   | 'staves'
@@ -425,6 +426,10 @@ function CustomFields({
   )
 }
 
+const STEM_WAYS = ['up', 'down'] as const
+type StemWay = (typeof STEM_WAYS)[number]
+const standardStem = (voice: NoteVoice): StemWay => (voice % 2 === 1 ? 'up' : 'down')
+
 function VoicesShownFields({
   players,
   nameOf,
@@ -538,6 +543,15 @@ export function LayoutPanel() {
   }
   const setRule = (change: NotationRules) =>
     actions.dispatch({ type: 'notation', notation: { ...draft.notation, ...change } })
+  const setVoiceStem = (voice: NoteVoice, way: StemWay) => {
+    const { [voice]: _was, ...others } = draft.notation?.voiceStems ?? {}
+    const stems = way === standardStem(voice) ? others : { ...others, [voice]: way }
+    const { voiceStems: _stems, ...rules } = draft.notation ?? {}
+    actions.dispatch({
+      type: 'notation',
+      notation: Object.keys(stems).length > 0 ? { ...rules, voiceStems: stems } : rules,
+    })
+  }
   const reset = () => {
     const was = { format: format ?? {}, notation: draft.notation }
     actions.dispatch({ type: 'layout', layout: newLayout?.format ?? {} })
@@ -645,6 +659,24 @@ export function LayoutPanel() {
             voices={format?.voices ?? {}}
             onChange={(voices) => set({ voices })}
           />,
+        )}
+        {fold(
+          'stems',
+          draft.notation?.voiceStems ? t('layout.stemsChanged') : t('layout.stemsStandard'),
+          <>
+            {NOTE_VOICES.map((voice) => (
+              <TitledSegmented
+                key={voice}
+                label={t('layout.voiceStem', { n: voice })}
+                value={draft.notation?.voiceStems?.[voice] ?? standardStem(voice)}
+                options={STEM_WAYS.map((way) => ({
+                  value: way,
+                  label: t(`layout.stemWays.${way}`),
+                }))}
+                onChange={(way) => setVoiceStem(voice, way)}
+              />
+            ))}
+          </>,
         )}
         {fold(
           'multiRests',

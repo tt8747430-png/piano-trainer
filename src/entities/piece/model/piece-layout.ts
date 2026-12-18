@@ -5,6 +5,7 @@ import {
   type LabelShift,
   type LabelShifts,
   type StaffId,
+  type VoiceStems,
 } from '@/shared/lib/notation'
 import {
   isRecord,
@@ -134,12 +135,13 @@ export interface NotationRules {
   readonly courtesy?: CourtesyRule
   readonly quarterTones?: QuarterToneSigns
   readonly unisons?: Unisons
+  readonly voiceStems?: VoiceStems
 }
 
 const UNISONS = ['shared', 'apart'] as const
 type Unisons = (typeof UNISONS)[number]
 
-type FullNotation = Required<NotationRules>
+type FullNotation = Required<Omit<NotationRules, 'voiceStems'>>
 
 const STANDARD_NOTATION: FullNotation = {
   beams: NOTATION_STYLE.beams,
@@ -276,6 +278,18 @@ const isBarsPerLine = (value: unknown): value is number =>
   value >= BARS_PER_LINE.min &&
   value <= BARS_PER_LINE.max
 
+const STEM_WAYS = ['up', 'down'] as const
+
+function savedVoiceStems(saved: unknown): VoiceStems | undefined {
+  if (!isRecord(saved)) return undefined
+  const kept: { -readonly [V in NoteVoice]?: 'up' | 'down' } = {}
+  for (const voice of NOTE_VOICES) {
+    const way = oneOf(STEM_WAYS, saved[voice])
+    if (way) kept[voice] = way
+  }
+  return Object.keys(kept).length > 0 ? kept : undefined
+}
+
 export function savedNotation(saved: unknown): NotationRules | undefined {
   if (!isRecord(saved)) return undefined
   const kept: { -readonly [K in keyof NotationRules]: NotationRules[K] } = {}
@@ -290,13 +304,15 @@ export function savedNotation(saved: unknown): NotationRules | undefined {
   keep('courtesy', oneOf(COURTESY_RULES, saved.courtesy))
   keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
   keep('unisons', oneOf(UNISONS, saved.unisons))
+  const stems = savedVoiceStems(saved.voiceStems)
+  if (stems) kept.voiceStems = stems
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
-export const fullNotation = (rules: NotationRules | undefined): FullNotation => ({
-  ...STANDARD_NOTATION,
-  ...rules,
-})
+export const fullNotation = (rules: NotationRules | undefined): FullNotation => {
+  const { voiceStems: _stems, ...set } = rules ?? {}
+  return { ...STANDARD_NOTATION, ...set }
+}
 
 const PLAYER_ID = /^[a-z0-9-]{1,24}$/
 export const isPlayerId = (value: unknown): value is string =>
@@ -465,6 +481,14 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   courtesy: v.optional(v.picklist(COURTESY_RULES)),
   quarterTones: v.optional(v.picklist(QUARTER_TONE_SIGNS)),
   unisons: v.optional(v.picklist(UNISONS)),
+  voiceStems: v.optional(
+    v.strictObject({
+      1: v.optional(v.picklist(STEM_WAYS)),
+      2: v.optional(v.picklist(STEM_WAYS)),
+      3: v.optional(v.picklist(STEM_WAYS)),
+      4: v.optional(v.picklist(STEM_WAYS)),
+    }),
+  ),
 })
 
 export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.strictObject({

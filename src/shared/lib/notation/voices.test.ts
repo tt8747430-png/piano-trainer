@@ -115,4 +115,14 @@ describe('four voices on a staff', () => {
     expect(voices.map((voice) => voice.voice ?? 1)).toEqual([2])
     expect(voices[0]?.stem).toBe('auto')
   })
+
+  it('stems a voice the way the song sets for it, where voices share the staff', () => {
+    const voices = notate(FOUR, { stems: { 2: 'up', 3: 'down' } }).measures[0]?.staves.treble ?? []
+    expect(voices.map((voice) => [voice.voice ?? 1, voice.stem])).toEqual([
+      [1, 'up'],
+      [2, 'up'],
+      [3, 'down'],
+      [4, 'down'],
+    ])
+  })
 })

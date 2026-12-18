@@ -15,6 +15,7 @@ export {
   clefIn,
   isSingleStaff,
   isStaffId,
+  type VoiceStems,
   PIANO_STAVES,
   singleStaff,
   staffPlace,

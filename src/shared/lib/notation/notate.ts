@@ -48,7 +48,15 @@ import type {
   TimedNote,
   WrittenNote,
 } from './types'
-import { clefOf, isSingleStaff, PIANO_STAVES, singleStaff, staffPlace, WHOLE_SCORE } from './types'
+import {
+  clefOf,
+  isSingleStaff,
+  PIANO_STAVES,
+  singleStaff,
+  staffPlace,
+  WHOLE_SCORE,
+  type VoiceStems,
+} from './types'
 import { condensedMusic } from './condense'
 import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
 
@@ -489,6 +497,14 @@ function scoreSpans(
   }
 }
 
+function stemmed(voices: ScoreVoice[], stems: VoiceStems | undefined): ScoreVoice[] {
+  if (!stems) return voices
+  return voices.map((voice) => {
+    const set = stems[voiceOf(voice)]
+    return voice.stem === 'auto' || set === undefined ? voice : { ...voice, stem: set }
+  })
+}
+
 function voicesShown(music: TimedMusic, voices: NotationLayout['voices']): TimedMusic {
   if (!voices) return music
   const shown = (part: Pick<TimedNote, 'hand' | 'staff'> & { readonly voice?: OtherVoice }) =>
@@ -554,7 +570,10 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       )
       const voices = writeStaff(chords.get(id) ?? [], keyed, marked)
       const others = isSingleStaff(id) ? condensed.get(id) : undefined
-      return others ? condensedStaff(voices, others.length + 1, keyed, marked) : voices
+      return stemmed(
+        others ? condensedStaff(voices, others.length + 1, keyed, marked) : voices,
+        layout.stems,
+      )
     }
     const staves: StaffVoices = {
       ...Object.fromEntries(written.map((id) => [id, staff(id)])),
