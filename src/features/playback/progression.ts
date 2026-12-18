@@ -1,33 +1,52 @@
-import { accompanimentOptions, type Patterns } from '@/entities/pattern'
-import { fourToALine, wholeBar } from '@/entities/piece'
-import { arrange, type Chart, type Performance } from '@/shared/lib/arrangement'
-import {
-  note,
-  numeralChord,
-  walkKeys,
-  type ChordSize,
-  type Key,
-  type Numeral,
-} from '@/shared/lib/music'
-import type { ProgressionChoice } from './progression-choice'
+import type { Patterns } from '@/entities/pattern'
+import { arrangePiece, keyText, type Piece } from '@/entities/piece'
+import type { Performance } from '@/shared/lib/arrangement'
+import { numeralText, walkKeys, type Key, type Numeral } from '@/shared/lib/music'
+import { PROGRESSION, type ProgressionChoice } from './progression-choice'
 
-function progressionChart(numerals: readonly Numeral[], key: Key, chordSize: ChordSize): Chart {
-  const bars = numerals.map((numeral) => wholeBar(numeralChord(numeral, key, chordSize)))
-  return { key, meter: '4/4', sections: [{ lines: fourToALine(bars) }] }
-}
+const line = (numerals: readonly Numeral[]): string =>
+  numerals.map((numeral) => `${numeralText(numeral)}:4`).join(' ')
 
-function walkedChart(keys: readonly Key[], inKey: (key: Key) => Chart): Chart {
+export function progressionSong(choice: ProgressionChoice): Piece {
+  const keys: readonly Key[] = choice.walk ? walkKeys(choice.key, choice.walk) : [choice.key]
+  const [first = choice.key] = keys
   return {
-    key: { tonic: note('C'), minor: false },
+    id: 'progression',
+    kind: 'song',
+    title: '',
+    key: keyText(first),
     meter: '4/4',
-    sections: keys.flatMap((key) => inKey(key).sections),
+    tempo: PROGRESSION.tempo,
+    pattern: choice.pattern,
+    chordSize: { default: choice.chordSize, choosable: false },
+    progression: keys.map((key) => ({
+      kind: 'part',
+      key: keyText(key),
+      lines: [line(choice.numerals)],
+    })),
   }
 }
 
 export function arrangeProgression(choice: ProgressionChoice, patterns: Patterns): Performance {
-  const inKey = (key: Key) => progressionChart(choice.numerals, key, choice.chordSize)
-  const chart = choice.walk
-    ? walkedChart(walkKeys(choice.key, choice.walk), inKey)
-    : inKey(choice.key)
-  return arrange(chart, { tonic: chart.key.tonic, ...accompanimentOptions(patterns, choice) })
+  const song = progressionSong(choice)
+  const [first = choice.key] = choice.walk ? walkKeys(choice.key, choice.walk) : [choice.key]
+  return arrangePiece(
+    song,
+    {
+      tonic: first.tonic,
+      chordSize: choice.chordSize,
+      tune: false,
+      version: 'original',
+      harmony: null,
+      signature: true,
+      chordSymbols: true,
+      clef: null,
+      pattern: choice.pattern,
+      rh: choice.rh,
+      lh: choice.lh,
+      inversion: choice.inversion,
+      nearest: choice.nearest,
+    },
+    patterns,
+  )
 }
