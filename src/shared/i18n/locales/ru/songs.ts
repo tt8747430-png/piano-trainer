@@ -446,7 +446,7 @@ export const songs: LocaleResources['songs'] = {
     publishFailed: 'Не получилось. Попробуйте чуть позже.',
   },
   explore: {
-    views: { mine: 'Мои песни', explore: 'Обзор' },
+    views: { library: 'Мои песни', explore: 'Обзор' },
     search: 'Искать песни и людей',
     kinds: { label: 'Песни или люди', songs: 'Песни', people: 'Люди' },
     categories: {

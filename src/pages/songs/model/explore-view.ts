@@ -1,7 +1,7 @@
 import type { PublicSort } from '@/shared/api/public-library'
 import type { SongsFilter } from './songs-filter'
 
-type SongsView = 'mine' | 'explore'
+type SongsView = 'library' | 'explore'
 
 export type ExploreKind = 'songs' | 'people'
 export const EXPLORE_KINDS = ['songs', 'people'] as const satisfies readonly ExploreKind[]

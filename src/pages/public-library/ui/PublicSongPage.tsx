@@ -155,8 +155,11 @@ export function PublicSongPage() {
               : {})}
             action={
               reading.kind === 'failed' && reading.reason === 'offline' ? (
-                <ButtonLink variant="soft" render={<Link to="/songs" search={{ view: 'mine' }} />}>
-                  {t('explore.views.mine')}
+                <ButtonLink
+                  variant="soft"
+                  render={<Link to="/songs" search={{ view: 'library' }} />}
+                >
+                  {t('explore.views.library')}
                 </ButtonLink>
               ) : (
                 <ButtonLink

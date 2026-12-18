@@ -428,7 +428,7 @@ export const songs = {
     publishFailed: 'That didn’t go through. Try again in a moment.',
   },
   explore: {
-    views: { mine: 'My songs', explore: 'Explore' },
+    views: { library: 'My songs', explore: 'Explore' },
     search: 'Search songs and people',
     kinds: { label: 'Songs or people', songs: 'Songs', people: 'People' },
     categories: {

@@ -87,7 +87,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
     <div className="flex flex-col gap-4 pb-4">
       <ScreenHeader
         title={t('explore.views.explore')}
-        back={<BackButton label={t('title')} onClick={() => show({ ...FRESH, view: 'mine' })} />}
+        back={<BackButton label={t('title')} onClick={() => show({ ...FRESH, view: 'library' })} />}
       />
       <div className="-mt-2 flex min-w-0 flex-col gap-4">
         {search}

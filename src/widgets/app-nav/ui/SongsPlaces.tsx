@@ -63,7 +63,7 @@ export function SongsPlaces() {
     here.kind === kind && (id === undefined || ('id' in here && here.id === id))
   return (
     <div role="group" aria-label={t('library.label')} className="mt-2 mb-1 flex flex-col gap-0.5">
-      <Link to="/songs" search={{ view: 'mine' }} {...item(is('all'))}>
+      <Link to="/songs" search={{ view: 'library' }} {...item(is('all'))}>
         <Face label={t('all.title')} count={songs} />
       </Link>
       <Link to="/songs" search={{ view: 'explore' }} {...item(is('explore'))}>

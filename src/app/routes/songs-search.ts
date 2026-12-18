@@ -27,7 +27,7 @@ export const allSongsSearch = routeSearch(readAllSongsSearch, ALL_SONGS_DEFAULTS
 
 const SONGS_HOME_DEFAULTS: SongsHome = {
   ...SONGS_DEFAULTS,
-  view: 'mine',
+  view: 'library',
   kind: 'songs',
   cat: 'all',
   by: '',
@@ -49,7 +49,7 @@ const isShelf = (value: unknown): value is SongsHome['shelf'] =>
 function readSongsHomeSearch(raw: Raw): SongsHome {
   return {
     ...readSongsSearch(raw),
-    view: raw.view === 'explore' ? 'explore' : 'mine',
+    view: raw.view === 'explore' ? 'explore' : 'library',
     kind: raw.kind === 'people' ? 'people' : 'songs',
     cat: isCategory(raw.cat) ? raw.cat : SONGS_HOME_DEFAULTS.cat,
     by: readText(raw.by, ''),

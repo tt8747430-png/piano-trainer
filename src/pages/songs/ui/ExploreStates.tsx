@@ -20,8 +20,8 @@ export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry
       primary={!offline}
       action={
         offline ? (
-          <Button variant="soft" onClick={() => show({ view: 'mine' })}>
-            {t('explore.views.mine')}
+          <Button variant="soft" onClick={() => show({ view: 'library' })}>
+            {t('explore.views.library')}
           </Button>
         ) : (
           <Button onClick={onRetry}>{t('explore.again')}</Button>
