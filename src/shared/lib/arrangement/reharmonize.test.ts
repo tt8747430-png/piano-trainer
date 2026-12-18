@@ -36,8 +36,8 @@ describe('chords picked from another harmony', () => {
     ])
     const chords = reharmonize(written, changed).sections[0]?.lines[0]?.[0]?.chords
     expect(chords?.map((chord) => chord.words)).toEqual([
-      { text: 'Si', hyphen: true },
-      { text: 'lent' },
+      { text: 'Si', hyphen: true, held: 0 },
+      { text: 'lent', hyphen: false, held: 0 },
     ])
   })
 })
