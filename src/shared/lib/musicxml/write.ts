@@ -980,13 +980,16 @@ class PartWriter {
     if (event.kind === 'rest') {
       tied.clear()
       const measureRest = whole && !event.hidden
+      const restFermata = fermataOf(event.marks?.articulations)
       const rested = [
         slurs,
+        restFermata ? text('fermata', FERMATA_XML[restFermata], { type: 'upright' }) : '',
         tuplet
           ? tag('tuplet', { type: tuplet, ...tupletShown(this.options.style, undefined, usual) })
           : '',
       ].join('')
       return [
+        ...this.directions(event.marks, this.openOf(staff, voice)),
         ...wedges,
         tag(
           'note',

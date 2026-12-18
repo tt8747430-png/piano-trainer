@@ -59,6 +59,7 @@ import {
   type PedalEvent,
   PEDAL_LEVELS,
   type PedalLevel,
+  type Fermata,
   type CurveSide,
   type HairpinSpan,
   type Span,
@@ -120,6 +121,14 @@ export const LEFT_OUT = [
   'marks',
 ] as const
 type LeftOut = (typeof LEFT_OUT)[number]
+
+export interface ReadRest {
+  readonly staff: number
+  readonly voice: string
+  readonly startTick: Tick
+  readonly durationTicks: Tick
+  readonly marks: NoteMarks
+}
 
 export interface ReadNote {
   readonly staff: number
@@ -185,6 +194,7 @@ export interface ReadScore {
   readonly bars: readonly ReadBar[]
   readonly notes: readonly ReadNote[]
   readonly spans: readonly ReadSpan[]
+  readonly rests: readonly ReadRest[]
   readonly pedal: readonly PedalEvent[]
   readonly chords: readonly {
     readonly startTick: Tick
@@ -512,6 +522,13 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const pending: Pending[] = []
   const wedges: ReadSpan[] = []
   const restSlurs: RestSlurs[] = []
+  const restsRead: {
+    staff: number
+    voice: string
+    startTick: Tick
+    durationTicks: Tick
+    marks: NoteMarks
+  }[] = []
   const lines: LineSpan[] = []
   const pedal: PedalEvent[] = []
   const chords = new Map<Tick, { readonly chord: Chord; readonly look?: ChordLook } | null>()
@@ -855,6 +872,14 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (read.kind === 'rest') {
               if (read.slurs.length > 0)
                 restSlurs.push({ staff, voice, tick: start + Math.round(at), slurs: read.slurs })
+              if (!read.hidden)
+                restsRead.push({
+                  staff,
+                  voice,
+                  startTick: start + Math.round(at),
+                  durationTicks: Math.round(read.ticks),
+                  marks: read.fermata ? { articulations: [read.fermata] } : {},
+                })
               at += read.ticks
               break
             }
@@ -931,7 +956,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
 
   applyLines(notes, lines)
   const joined = joinTies(notes)
-  applyDirections(joined, pending)
+  applyDirections(joined, pending, restsRead)
   const slurred = slursOf(joined, restSlurs, staves)
   const spans = [...slurred.spans, ...wedges.map((each) => voicedSpan(each, joined))]
   const read: ReadNote[] = joined.map((n) => {
@@ -1005,6 +1030,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       ticks,
     })),
     notes: read.sort((a, b) => a.startTick - b.startTick || a.staff - b.staff || a.midi - b.midi),
+    rests: restsRead.filter((rest) => Object.keys(rest.marks).length > 0),
     spans: spans.sort(
       (a, b) => a.staff - b.staff || a.span.from - b.span.from || b.span.to - a.span.to,
     ),
@@ -1346,7 +1372,15 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
 
 type NoteRead =
   | { kind: 'skip'; ticks: Tick; chord: boolean; grace: boolean }
-  | { kind: 'rest'; ticks: Tick; staff: number; voice: string; slurs: SlurFlag[] }
+  | {
+      kind: 'rest'
+      ticks: Tick
+      staff: number
+      voice: string
+      slurs: SlurFlag[]
+      hidden: boolean
+      fermata?: Fermata
+    }
   | {
       kind: 'note'
       ticks: Tick
@@ -1434,7 +1468,20 @@ function readNote(
   const slurs = childrenOf(note, 'notations').flatMap((notations) =>
     childrenOf(notations, 'slur').flatMap((slur) => slurFlagOf(slur.attrs) ?? []),
   )
-  if (childOf(note, 'rest')) return { kind: 'rest', ticks, staff, voice, slurs }
+  if (childOf(note, 'rest')) {
+    const fermata = childrenOf(note, 'notations')
+      .flatMap((notations) => childrenOf(notations, 'fermata'))
+      .map((each) => FERMATA_OF.get(textOf(each)) ?? 'fermata')[0]
+    return {
+      kind: 'rest',
+      ticks,
+      staff,
+      voice,
+      slurs,
+      hidden: note.attrs['print-object'] === 'no',
+      ...(fermata ? { fermata } : {}),
+    }
+  }
   const pitch = childOf(note, 'pitch')
   const step = pitch && textAt(pitch, 'step')
   const octave = pitch && numberAt(pitch, 'octave')
@@ -1749,11 +1796,30 @@ function applyLines(notes: readonly Building[], lines: readonly LineSpan[]) {
     }
 }
 
-function applyDirections(notes: readonly Building[], pending: readonly Pending[]) {
+function applyDirections(
+  notes: readonly Building[],
+  pending: readonly Pending[],
+  rests: readonly { staff: number; voice: string; startTick: Tick; marks: NoteMarks }[],
+) {
   const byStaff = new Map<number, Building[]>()
   for (const n of notes) byStaff.set(n.staff, [...(byStaff.get(n.staff) ?? []), n])
   for (const { staff, tick, marks, voice } of pending) {
     const onStaff = byStaff.get(staff) ?? []
+    const struck = onStaff.some(
+      (n) => n.startTick === tick && (voice === undefined || n.voice === voice),
+    )
+    const resting = struck
+      ? undefined
+      : rests.find(
+          (rest) =>
+            rest.staff === staff &&
+            rest.startTick === tick &&
+            (voice === undefined || rest.voice === voice),
+        )
+    if (resting) {
+      Object.assign(resting.marks, marks)
+      continue
+    }
     const first =
       onStaff.find((n) => n.startTick >= tick && n.voice === voice) ??
       onStaff.find((n) => n.startTick >= tick)

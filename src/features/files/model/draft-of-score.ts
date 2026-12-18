@@ -12,6 +12,7 @@ import {
   type DraftNote,
   type DraftSection,
   type DraftStaff,
+  type DraftRest,
   type DraftSpan,
   type NoteLayer,
 } from '@/entities/piece'
@@ -21,6 +22,7 @@ import {
   type ReadBar,
   type ReadNote,
   type ReadScore,
+  type ReadRest,
   type ReadSpan,
 } from '@/shared/lib/musicxml'
 import {
@@ -203,22 +205,30 @@ function staffVoices(notes: readonly DraftNote[], read: readonly ReadNote[]): Dr
   })
 }
 
-function spansOf(
-  score: ReadScore,
-  layers: readonly {
-    readonly staff: number | undefined
-    readonly layer: NoteLayer
-    readonly read: readonly ReadNote[]
-    readonly notes: readonly DraftNote[]
-  }[],
-  end: Tick,
-): DraftSpan[] {
+interface PlacedLayer {
+  readonly staff: number | undefined
+  readonly layer: NoteLayer
+  readonly read: readonly ReadNote[]
+  readonly notes: readonly DraftNote[]
+}
+
+function spansOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): DraftSpan[] {
   return score.spans.flatMap(({ staff, voice, span }: ReadSpan) => {
     const on = layers.find((each) => each.staff === staff)
     if (!on || span.to > end) return []
     const at = on.read.findIndex((n) => n.voice === voice)
     const own = on.notes[at]?.voice
     return [{ ...span, ...(own ? { voice: own } : {}), layer: on.layer }]
+  })
+}
+
+function restsOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): DraftRest[] {
+  return score.rests.flatMap(({ staff, voice, startTick, durationTicks, marks }: ReadRest) => {
+    const on = layers.find((each) => each.staff === staff)
+    if (!on || startTick >= end) return []
+    const at = on.read.findIndex((n) => n.voice === voice)
+    const own = on.notes[at]?.voice
+    return [{ startTick, durationTicks, marks, ...(own ? { voice: own } : {}), layer: on.layer }]
   })
 }
 
@@ -334,20 +344,18 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     notesOn(lhStaff),
     voicedIn('lh'),
   )
-  const spans = spansOf(
-    score,
-    [
-      { staff: rhStaff, layer: 'rh', read: notesOn(rhStaff), notes: rhNotes },
-      { staff: lhStaff, layer: 'lh', read: notesOn(lhStaff), notes: lhNotes },
-      ...single.map((staff, place) => ({
-        staff,
-        layer: singleStaff(place),
-        read: notesOn(staff),
-        notes: staves[place]?.notes ?? [],
-      })),
-    ],
-    end,
-  )
+  const placed: PlacedLayer[] = [
+    { staff: rhStaff, layer: 'rh', read: notesOn(rhStaff), notes: rhNotes },
+    { staff: lhStaff, layer: 'lh', read: notesOn(lhStaff), notes: lhNotes },
+    ...single.map((staff, place) => ({
+      staff,
+      layer: singleStaff(place),
+      read: notesOn(staff),
+      notes: staves[place]?.notes ?? [],
+    })),
+  ]
+  const spans = spansOf(score, placed, end)
+  const rests = restsOf(score, placed, end)
   const draft: Draft = {
     notation: {},
     layouts: {},
@@ -368,7 +376,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     lyricsOn,
     hands: { rh: rhNotes, lh: lhNotes },
     spans,
-    rests: [],
+    rests,
     pedal: score.pedal.filter(({ tick }) => tick <= end),
   }
   return { draft: choirSplit(draft), leftOut }
