@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: c8c67ca4-13e4-4f92-9698-1703fd0c4cef
 - Area: `consolidation`
 - Item: [consolidation-T5] Music data out of TypeScript into JSON
-- Reached: T5: tempo, qualities, scales, instruments, expressions, playback done (cd1d3909d); section kinds, badges next
+- Reached: T5: Hanon figures to row done (0ff7dbb49); cadences, drill levels, fingerings next
 
 ## The owner's asks, verbatim (open)
 
@@ -22,12 +22,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
    Russian title, no lessons, made 2026-10-29, nothing refers to it). The backup and `revert.sql` are ready in
    `piano-data/archive/backups/database/2026-12-18-draft-course-add/`; the delete asked for a confirmation that
    expired unanswered, so the row is still there. Recommendation: delete it.
+2. (T5, 2026-12-18) The task said cadences, drill levels and fingerings become database rows. Built instead: the
+   cadence voicings and scale fingerings are JSON in the app (fixed theory tables, like the chord and scale data),
+   and the drill levels stay code (each is a recipe built by rules, not a list). Hanon became a row as asked, and
+   the guide, legal and credits are `document` rows. Say if any of these should be rows the admin can edit.
 
 ## Queue (open)
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
-- [ ] [consolidation-T5] Music data out of TypeScript into JSON (`.claude/loop/consolidation/tasks.md` T5)
 - [ ] [consolidation-T5b] The `group` kind: progression styles, style families, exercise shelves and groups, figure groups as rows, so a new one is a row, not code (`.claude/loop/consolidation/tasks.md` T5b)
 - [ ] [consolidation-T6] One model for built-in and own, told apart by where it is saved (`.claude/loop/consolidation/tasks.md` T6)
 - [ ] [consolidation-T7] Progressions and chord sheets become songs (`.claude/loop/consolidation/tasks.md` T7)
