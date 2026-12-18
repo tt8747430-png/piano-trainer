@@ -29,7 +29,6 @@ import {
   TREMOLO_STROKES,
   PLAY_PASSES,
   type PlayPass,
-  TEMPO_WORDS,
   isMicrotone,
   EXPRESSIONS,
   expressionCode,
@@ -118,8 +117,6 @@ const BRACKET_WORDS: Readonly<Record<BracketLine, string>> = {
   'trill-line': 'tr~',
 }
 const TWO_NOTE_TREMOLO = 'ftrem'
-const TEMPO = 'tempo:'
-const TEMPO_WORD = 'tw:'
 const NUMERAL = 'rn:'
 const NASHVILLE = 'nn:'
 const TEXT = 'txt:'
@@ -187,13 +184,6 @@ const SWING_WORDS: Readonly<Record<SwingMark, string>> = {
   sixteenthsTwoToOne: 'swing16fixed2',
   sixteenthsThreeToOne: 'swing16fixed3',
   straight: 'straight',
-}
-
-const TEMPO_RANGE = { from: 5, to: 999 } as const
-
-function readTempo(text: string): number | null {
-  const tempo = Number(text)
-  return /^\d+$/.test(text) && tempo >= TEMPO_RANGE.from && tempo <= TEMPO_RANGE.to ? tempo : null
 }
 
 function readNumeral(text: string): string | null {
@@ -332,7 +322,6 @@ const MARK_ROWS: readonly MarkRow[] = [
   prefixed('fermataHold', HOLD, among(FERMATA_HOLDS)),
   prefixed('trillAccidental', TRILL, among(TRILL_ACCIDENTALS)),
   flag('trillUpper', 'trupper'),
-  flag('tempoApprox', 'tapprox'),
   flag('hairpinWords', 'hpwords'),
   flag('tupletNoNumber', 'tupnonum'),
   flag('dynamicEditorial', 'dyned'),
@@ -344,7 +333,6 @@ const MARK_ROWS: readonly MarkRow[] = [
   flag('pocoAPoco', 'hppoco'),
   flag('hairpinPoco', 'hpless'),
   flag('hairpinMolto', 'hpmore'),
-  flag('tempoTextOnly', 'tword'),
   prefixed('finalSpeed', FINAL, among(FINAL_SPEEDS)),
   prefixed('level', LEVEL, among(NOTE_LEVELS)),
   prefixed('markSize', SIZE, among(MARK_SIZES)),
@@ -417,8 +405,6 @@ const MARK_ROWS: readonly MarkRow[] = [
     },
     (grace) => (grace[0]?.appoggiatura ? APPOGGIATURA : GRACE) + grace.map(pitchText).join('+'),
   ),
-  prefixed('tempo', TEMPO, readTempo),
-  prefixed('tempoWord', TEMPO_WORD, among(TEMPO_WORDS)),
   spelledBy('swing', SWING_WORDS, keysOf(SWING_WORDS)),
   prefixed('numeral', NUMERAL, readNumeral),
   prefixed('nashville', NASHVILLE, readNashville),

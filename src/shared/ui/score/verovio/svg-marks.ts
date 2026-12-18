@@ -140,10 +140,11 @@ export function barMarksOf(
   at: (box: Extent) => Extent,
 ): BarMarked[] {
   return [...svg.querySelectorAll('g[id^="bm-"]')].flatMap((group): BarMarked[] => {
-    const [, measure, kind] = group.id.split('-')
+    const [, measure, kind, written = '0'] = group.id.split('-')
+    const nth = Number(written)
     const ink = boxOf(group, space)
     const index = Number(measure)
-    if (!isBarMarkKind(kind) || Number.isNaN(index) || !ink) return []
+    if (!isBarMarkKind(kind) || Number.isNaN(index) || Number.isNaN(nth) || !ink) return []
     const [dx = 0, dy = 0] = numbers(group.getAttribute('transform'))
     const box = {
       left: ink.left + dx,
@@ -151,7 +152,7 @@ export function barMarksOf(
       top: ink.top + dy,
       bottom: ink.bottom + dy,
     }
-    return [{ measure: index, kind, ...at(box) }]
+    return [{ measure: index, kind, ...(nth > 0 ? { nth } : {}), ...at(box) }]
   })
 }
 

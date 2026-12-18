@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import {
   beamedAs,
   beamMarked,
+  chosenTick,
   flagApplies,
   flaggedAs,
   headOf,
@@ -15,9 +16,11 @@ import {
   nudgeable,
   offsetOf,
   spellNotesAcross,
+  tempoChangeAt,
   type EditorAction,
   type EditorState,
   type NoteFlag,
+  type TempoFlag,
 } from '@/features/edit-score'
 import { cn } from '@/shared/lib'
 import { movesTempo } from '@/shared/lib/schedule'
@@ -82,14 +85,12 @@ const PANEL_FLAGS = [
   'niente',
   'fingerCautionary',
   'trillUpper',
-  'tempoApprox',
   'hairpinWords',
   'tupletNoNumber',
   'dynamicEditorial',
   'dynamicLinked',
   'tupletNoBracket',
   'pocoAPoco',
-  'tempoTextOnly',
   'beamCentred',
   'beamletLeft',
   'beamletRight',
@@ -146,17 +147,17 @@ const groupsOf = (marks: NoteMarks | undefined): readonly Group[] => [
   ...(marks?.dynamic || marks?.hairpin ? (['dynamics'] as const) : []),
   ...(marks?.slurStart || marks?.slurEnd ? (['slurs'] as const) : []),
   ...(marks?.ornament === 'trill' ? (['trills'] as const) : []),
-  ...(marks?.tempo !== undefined ||
-  marks?.tempoWord ||
-  (marks?.expression && TEMPO_EXPRESSIONS.has(marks.expression))
-    ? (['tempo'] as const)
-    : []),
+  ...(marks?.expression && TEMPO_EXPRESSIONS.has(marks.expression) ? (['tempo'] as const) : []),
   ...(fermataOf(marks?.articulations) ? (['pause'] as const) : []),
 ]
 
+const tempoHere = (state: EditorState) => tempoChangeAt(state.draft, chosenTick(state))
+
 const sharedGroups = (state: EditorState): string =>
-  GROUPS.filter((group) =>
-    spellNotesAcross(state).every((n) => groupsOf(n.marks).includes(group)),
+  GROUPS.filter(
+    (group) =>
+      (group === 'tempo' && tempoHere(state) !== undefined) ||
+      spellNotesAcross(state).every((n) => groupsOf(n.marks).includes(group)),
   ).join(' ')
 
 const HEADS = ['cross', 'slash', 'diamond', 'triangle', 'square'] as const
@@ -197,14 +198,15 @@ const read = (state: EditorState) => {
     trillSet: notes.some((n) => n.marks?.trillAccidental !== undefined),
     trill: trills.size === 1 ? ([...trills][0] ?? null) : null,
     trillUpper: flaggedAs('trillUpper')(state),
-    tempoApprox: flaggedAs('tempoApprox')(state),
+    tempoSet: tempoHere(state) !== undefined,
+    tempoApprox: tempoHere(state)?.approx === true,
+    tempoWordOnly: tempoHere(state)?.wordOnly === true,
     hairpinWords: flaggedAs('hairpinWords')(state),
     tupletNoNumber: flaggedAs('tupletNoNumber')(state),
     dynamicEditorial: flaggedAs('dynamicEditorial')(state),
     dynamicLinked: flaggedAs('dynamicLinked')(state),
     tupletNoBracket: flaggedAs('tupletNoBracket')(state),
     pocoAPoco: flaggedAs('pocoAPoco')(state),
-    tempoTextOnly: flaggedAs('tempoTextOnly')(state),
     speedSet: notes.some((n) => n.marks?.finalSpeed !== undefined),
     levelSet: notes.some((n) => n.marks?.level !== undefined),
     sizeSet: notes.some((n) => n.marks?.markSize !== undefined),
@@ -254,6 +256,14 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     active: now[id],
     clear: { type: 'flag', flag: id },
     shown: applies.has(id),
+  })
+  const tempoFlag = (id: TempoFlag, active: boolean, label: string): Row => ({
+    id: id === 'approx' ? 'tempoApprox' : 'tempoWordOnly',
+    group: 'tempo',
+    label,
+    active,
+    clear: { type: 'tempoFlag', flag: id },
+    shown: now.tempoSet,
   })
   const common: readonly Row[] = [
     ...(now.placed
@@ -417,8 +427,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         act: { type: 'markSize', size },
       })),
     },
-    flag('tempoApprox', 'tempo', t('tempoApprox')),
-    flag('tempoTextOnly', 'tempo', t('tempoTextOnly')),
+    tempoFlag('approx', now.tempoApprox, t('tempoApprox')),
+    tempoFlag('wordOnly', now.tempoWordOnly, t('tempoWordOnly')),
     flag('dynamicEditorial', 'dynamics', t('dynamicEditorial')),
     flag('dynamicLinked', 'dynamics', t('dynamicLinked')),
     flag('niente', 'dynamics', t('niente')),

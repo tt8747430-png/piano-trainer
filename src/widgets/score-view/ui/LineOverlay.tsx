@@ -72,7 +72,7 @@ import {
 } from '../model/field-place'
 import { nearestPlace, roomAt } from '../model/nearest'
 import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
-import type { EditPrinted } from '../model/printed'
+import type { EditPrinted, Printed } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
 import { AlongTargets } from './AlongTargets'
 import { chordTop } from '../model/chord-top'
@@ -856,15 +856,23 @@ export function LineOverlay({
       <StaffNames layout={layout} edit={edit} />
       {(layout.barMarks ?? []).map((sign) => {
         const placeable = PLACEABLE.has(sign.kind)
-        const bar = line.bars[sign.measure]?.index ?? 0
+        const placed = line.bars[sign.measure]
+        const bar = placed?.index ?? 0
+        const printed: Printed =
+          sign.kind === 'tempo'
+            ? {
+                kind: 'tempoChange',
+                at: (placed?.start ?? 0) + (placed?.bar.tempoChanges?.[sign.nth ?? 0]?.at ?? 0),
+              }
+            : { kind: sign.kind === 'rehearsal' ? 'text' : 'repeats', bar }
         const name = t('printed.markAt', {
           mark: t(`printed.barMark.${sign.kind}`),
           bar: line.numbers[bar] ?? printedBarNumber([], bar, line.pickup),
         })
         return (
-          <Fragment key={`${sign.measure} ${sign.kind}`}>
+          <Fragment key={`${sign.measure} ${sign.kind} ${sign.nth ?? 0}`}>
             {edit(
-              { kind: sign.kind === 'rehearsal' ? 'text' : 'repeats', bar },
+              printed,
               <ScoreTarget
                 name={name}
                 box={around(sign, BAR_MARK_REACH)}
@@ -1064,7 +1072,6 @@ export function LineOverlay({
           layout={layout}
           line={line}
           marks={marks}
-          edit={edit}
           onField={onField}
           onWedge={onWedge}
           placeName={placeAt}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
-import { parseKey } from '@/shared/lib/music'
+import { barsOf, readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
+import { parseKey, TICKS_PER_BEAT } from '@/shared/lib/music'
 import { createEditorStore } from './store'
 
 const MUSIC: PieceMusic = {
@@ -41,11 +41,22 @@ describe('changing the key, meter and tempo at a bar', () => {
     expect(lines(store)).toEqual(MUSIC.lines)
   })
 
-  it('marks a tempo change on a bar, and takes it away', () => {
+  it('marks a tempo change at a bar or inside it, flags it, and takes it away', () => {
     const store = opened()
-    store.dispatch({ type: 'barTempo', bar: 4, tempo: { tempo: 120, text: 'Faster' } })
+    const start = barsOf(store.getState().draft)[4]?.start ?? 0
+    store.dispatch({ type: 'tempoChange', tempo: 120, text: 'Faster', at: start })
     expect(lines(store)).toEqual(['{verse} C F G C', '{chorus} {tempo=120 text=Faster} F C G C'])
-    store.dispatch({ type: 'barTempo', bar: 4, tempo: null })
+    store.dispatch({ type: 'tempoChange', tempo: null, at: start })
+    store.dispatch({ type: 'tempoChange', tempo: 96, word: 'andante', at: start + TICKS_PER_BEAT })
+    store.dispatch({ type: 'place', tick: start + TICKS_PER_BEAT, layer: 'chords' })
+    store.dispatch({ type: 'tempoFlag', flag: 'approx' })
+    expect(lines(store)).toEqual([
+      '{verse} C F G C',
+      '{chorus} {tempo=96 at=1 word=andante approx} F C G C',
+    ])
+    store.dispatch({ type: 'tempoChange', tempo: 80, at: start })
+    expect(lines(store)[1]).toBe('{chorus} {tempo=80} {tempo=96 at=1 word=andante approx} F C G C')
+    Array.from({ length: 5 }).forEach(() => store.dispatch({ type: 'undo' }))
     expect(lines(store)).toEqual(MUSIC.lines)
   })
 })

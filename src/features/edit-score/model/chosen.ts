@@ -30,6 +30,12 @@ export function chosenSpan(state: EditorState): Where {
 export const chosenNotes = (state: EditorState): DraftNote[] =>
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(chosenSpan(state)))
 
+export function chosenTick(state: EditorState): Tick {
+  const notes = chosenNotes(state)
+  if (notes.length > 0) return Math.min(...notes.map((n) => n.startTick))
+  return state.selection ? selectionSpan(state.selection).from : state.caret
+}
+
 export function spellSpan(state: EditorState): Where {
   const span = chosenSpan(state)
   if (typeof span !== 'number' || state.layer === 'chords' || chosenNotes(state).length > 0)

@@ -42,7 +42,7 @@ export function PrintedEdit({ printed, trigger }: { printed: Printed; trigger: T
     case 'tempo':
       return <TempoPopover trigger={trigger} />
     case 'tempoChange':
-      return <TempoChangePopover trigger={trigger} opens="double" />
+      return <TempoChangePopover trigger={trigger} opens="double" at={printed.at} />
     case 'section':
       return <SectionMenu section={printed.section} trigger={trigger} />
     case 'key':

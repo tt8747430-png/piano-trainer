@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft } from '@/entities/piece'
-import { midi } from '@/shared/lib/music'
+import { midi, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
   MIDI_DIVISION,
   noteEvents,
@@ -311,12 +311,11 @@ describe('a MIDI import', () => {
 
     expect(draft.tempo).toBe(90)
     expect(
-      draft.sections.flatMap((section) => section.lines.flat()).map((bar) => bar.tempoChange),
-    ).toEqual([undefined, { tempo: 120 }])
-    expect(draft.hands.rh.map((n) => n.marks?.tempo)).toEqual([undefined, undefined])
+      draft.sections.flatMap((section) => section.lines.flat()).map((bar) => bar.tempoChanges),
+    ).toEqual([undefined, [{ tempo: 120 }]])
   })
 
-  it('marks a change inside a bar on the note it reaches', () => {
+  it('marks each change inside a bar at its beat', () => {
     const { draft } = imported([
       track(
         'Melody',
@@ -328,14 +327,15 @@ describe('a MIDI import', () => {
           events: [
             { kind: 'tempo', quarters: 90, tick: 0 },
             { kind: 'tempo', quarters: 120, tick: at(2) },
+            { kind: 'tempo', quarters: 100, tick: at(3) },
           ],
         },
       ),
     ])
 
-    expect(draft.hands.rh.map((n) => [n.midi, n.marks?.tempo])).toEqual([
-      [72, undefined],
-      [74, 120],
+    expect(draft.sections[0]?.lines[0]?.[0]?.tempoChanges).toEqual([
+      { tempo: 120, at: 2 * TICKS_PER_BEAT },
+      { tempo: 100, at: 3 * TICKS_PER_BEAT },
     ])
   })
 

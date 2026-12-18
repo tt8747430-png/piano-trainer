@@ -25,7 +25,6 @@ const FIELDS = [
   'dynamic',
   'expression',
   'swing',
-  'tempo',
   'numeral',
   'nashville',
   'text',

@@ -1,6 +1,7 @@
 import {
   isMeter,
   isTempoUnit,
+  TEMPO_WORDS,
   meterParts,
   meterSymbol,
   parseKey,
@@ -8,12 +9,17 @@ import {
   type Meter,
   type MeterChange,
   type TempoChange,
+  type TempoWord,
 } from '@/shared/lib/music'
 import { isKeyText, keyText } from './key-text'
 import { barMarkOfToken } from './bar-tokens'
+import { beatsText, readBeats, ticksIn } from './beats'
 import { fieldsOf, isSectionToken, isWordsToken, lineTokens, valueText } from './section-mark'
 
-export type ChangeMarks = Pick<BarMarks, 'meterChange' | 'keyChange' | 'tempoChange'>
+const isTempoWord = (value: unknown): value is TempoWord =>
+  TEMPO_WORDS.some((word) => word === value)
+
+export type ChangeMarks = Pick<BarMarks, 'meterChange' | 'keyChange' | 'tempoChanges'>
 
 export const TEMPO_MARK = { from: 5, to: 999 } as const
 
@@ -61,11 +67,17 @@ function tempoChangeOf(fields: ReadonlyMap<string, string | null>): TempoChange 
   const change: { -readonly [K in keyof TempoChange]: TempoChange[K] } = { tempo }
   for (const [name, value] of fields) {
     if (name === 'tempo') continue
+    const at = name === 'at' && value !== null ? readBeats(value, Infinity) : null
+    const ticks = at === null ? null : ticksIn(at)
     if (name === 'unit' && isTempoUnit(value)) change.unit = value
     else if (name === 'text' && value) change.text = value
+    else if (ticks !== null && ticks > 0) change.at = ticks
+    else if (name === 'word' && isTempoWord(value)) change.word = value
+    else if (name === 'approx' && value === null) change.approx = true
+    else if (name === 'wordonly' && value === null) change.wordOnly = true
     else return null
   }
-  return change
+  return change.wordOnly && !change.word && !change.text ? null : change
 }
 
 export function readChangeMark(token: string): ChangeMarks | null {
@@ -84,7 +96,7 @@ export function readChangeMark(token: string): ChangeMarks | null {
   }
   if (first === 'tempo') {
     const tempoChange = tempoChangeOf(fields)
-    return tempoChange && { tempoChange }
+    return tempoChange && { tempoChanges: [tempoChange] }
   }
   return null
 }
@@ -96,20 +108,42 @@ export const meterChangeToken = ({ meter, grouping, symbol }: MeterChange): stri
     ...(symbol ? [`symbol=${symbol}`] : []),
   ].join(' ')}}`
 
-export const tempoChangeToken = ({ tempo, unit, text }: TempoChange): string =>
+export const tempoChangeToken = ({
+  tempo,
+  at,
+  unit,
+  text,
+  word,
+  approx,
+  wordOnly,
+}: TempoChange): string =>
   `{${[
     `tempo=${tempo}`,
+    ...(at ? [`at=${beatsText(at)}`] : []),
     ...(unit ? [`unit=${unit}`] : []),
     ...(text ? [`text=${valueText(text)}`] : []),
+    ...(word ? [`word=${word}`] : []),
+    ...(approx ? ['approx'] : []),
+    ...(wordOnly ? ['wordonly'] : []),
   ].join(' ')}}`
 
 export const changeTokens = (marks: ChangeMarks): string[] => [
   ...(marks.keyChange ? [`{key=${keyText(marks.keyChange)}}`] : []),
   ...(marks.meterChange ? [meterChangeToken(marks.meterChange)] : []),
-  ...(marks.tempoChange ? [tempoChangeToken(marks.tempoChange)] : []),
+  ...(marks.tempoChanges ?? []).map(tempoChangeToken),
 ]
 
-const isBarToken = (token: string): boolean =>
+export function withChangeMark(before: ChangeMarks, change: ChangeMarks): ChangeMarks | null {
+  if ((change.meterChange && before.meterChange) || (change.keyChange && before.keyChange))
+    return null
+  const last = before.tempoChanges?.at(-1)
+  const next = change.tempoChanges?.[0]
+  if (last && next && (next.at ?? 0) <= (last.at ?? 0)) return null
+  const tempoChanges = [...(before.tempoChanges ?? []), ...(change.tempoChanges ?? [])]
+  return { ...before, ...change, ...(tempoChanges.length > 0 ? { tempoChanges } : {}) }
+}
+
+export const isBarToken = (token: string): boolean =>
   !isSectionToken(token) && !isWordsToken(token) && barMarkOfToken(token) === undefined
 
 export function withChangesOf(line: string, bars: string): string {

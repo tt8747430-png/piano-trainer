@@ -1,6 +1,7 @@
 import { namedTransposition } from './named-transposition'
 import { inferMinor } from './infer-mode'
 import {
+  tempoTermOf,
   tempoTermWritten,
   type TempoWord,
   CLEF_FORMS,
@@ -61,6 +62,7 @@ import {
   type SlurStart,
   type SpelledNote,
   type Syllable,
+  type TempoChange,
   type TempoUnit,
   type Tick,
   BAR_REPEATS,
@@ -268,6 +270,14 @@ const EXPRESSION_WORDS = new Map<string, Expression>([
 const SWING_BY_TEXT = new Map(SWING_MARKS.map((swing) => [SWING_TEXT[swing], swing] as const))
 
 const TEMPO_CHANGE = { from: 5, to: 999 } as const
+
+const withTempoChange = (
+  changes: readonly TempoChange[] | undefined,
+  change: TempoChange,
+): readonly TempoChange[] =>
+  (changes ?? []).some((each) => (each.at ?? 0) === (change.at ?? 0))
+    ? (changes ?? [])
+    : [...(changes ?? []), change].toSorted((a, b) => (a.at ?? 0) - (b.at ?? 0))
 
 function relativeTempoOf(words: string): Pick<NoteMarks, 'expression' | 'tempoQualifier'> | null {
   for (const tempoQualifier of TEMPO_QUALIFIERS) {
@@ -602,12 +612,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 if (symbol) bar.symbol = symbol
                 const beats = current && tempoOf(current, changed).tempo
                 if (beats && isCompound(changed) !== isCompound(before))
-                  pending.push({
-                    staff: own[0] ?? 0,
-                    tick: start,
-                    marks: { tempo: Math.round(beats) },
-                    voice: undefined,
-                  })
+                  bar.tempoChanges = withTempoChange(bar.tempoChanges, { tempo: Math.round(beats) })
               }
             }
             for (const clefElement of childrenOf(child, 'clef')) {
@@ -741,34 +746,26 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                   tempoText = read.text
                 } else if (quarters(current) === quarters(read)) {
                   if (current === tempo && read.unit) tempo = current = read
-                } else if (
-                  p === 0 &&
-                  tick === start &&
-                  read.unit &&
-                  read.to === undefined &&
-                  !read.word &&
-                  !read.approx &&
-                  !read.textOnly
-                ) {
-                  current = read
-                  const unit =
-                    read.unit === beatUnit(meterAt[index] ?? meter) ? {} : { unit: read.unit }
-                  bar.tempoChange = {
-                    tempo: read.tempo,
-                    ...unit,
-                    ...(read.text ? { text: read.text } : {}),
-                  }
                 } else {
                   current = read
-                  const beats = Math.round(tempoOf(read, meterAt[index] ?? meter).tempo ?? 0)
-                  if (beats >= TEMPO_CHANGE.from && beats <= TEMPO_CHANGE.to)
-                    later({
-                      tempo: beats,
-                      ...(read.word ? { tempoWord: read.word } : {}),
-                      ...(read.word && read.textOnly ? { tempoTextOnly: true } : {}),
-                      ...(read.approx ? { tempoApprox: true } : {}),
+                  const inForce = meterAt[index] ?? meter
+                  const unit = read.unit && read.unit !== beatUnit(inForce) ? read.unit : undefined
+                  const mark = read.unit
+                    ? read.tempo
+                    : Math.round(tempoOf(read, inForce).tempo ?? 0)
+                  if (mark < TEMPO_CHANGE.from || mark > TEMPO_CHANGE.to) leave('tempos')
+                  else
+                    bar.tempoChanges = withTempoChange(bar.tempoChanges, {
+                      tempo: mark,
+                      ...(tick > start ? { at: tick - start } : {}),
+                      ...(unit ? { unit } : {}),
+                      ...(read.text && !(read.word && tempoTermOf(read.word)?.text === read.text)
+                        ? { text: read.text }
+                        : {}),
+                      ...(read.word ? { word: read.word } : {}),
+                      ...(read.approx ? { approx: true } : {}),
+                      ...(read.word && read.textOnly ? { wordOnly: true } : {}),
                     })
-                  else leave('tempos')
                 }
               },
               leave,

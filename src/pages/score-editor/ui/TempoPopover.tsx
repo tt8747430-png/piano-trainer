@@ -9,11 +9,12 @@ import {
   unitNote,
   type Meter,
   type TempoUnit,
+  type Tick,
 } from '@/shared/lib/music'
 import { Choice } from '@/shared/ui/Choice'
 import { Button } from '@/shared/ui/primitives/button'
 import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
-import { tempoMarkedAtCaret } from '../model/caret-marks'
+import { tempoMarkedAt } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { SignPicker } from './SignPicker'
 
@@ -183,11 +184,11 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
   )
 }
 
-function TempoChangePicker({ onDone }: { onDone: () => void }) {
+function TempoChangePicker({ onDone, at }: { onDone: () => void; at?: Tick | undefined }) {
   const { actions } = useScoreEditorContext()
   const unit = useEditorState((state) => beatUnit(state.draft.meter))
   const song = useEditorState((state) => Math.round(state.draft.tempo))
-  const marked = useEditorState(tempoMarkedAtCaret)
+  const marked = useEditorState((state) => tempoMarkedAt(state, at))
   const [value, setValue] = useState<TempoValue>({ mark: marked ?? song, unit, text: null })
   return (
     <div className="flex flex-col gap-3">
@@ -202,14 +203,14 @@ function TempoChangePicker({ onDone }: { onDone: () => void }) {
       <Actions
         changed={value.mark !== marked}
         onSave={() => {
-          actions.dispatch({ type: 'tempoChange', tempo: value.mark })
+          actions.dispatch({ type: 'tempoChange', tempo: value.mark, at })
           onDone()
         }}
         onDelete={
           marked === undefined
             ? undefined
             : () => {
-                actions.dispatch({ type: 'tempoChange', tempo: null })
+                actions.dispatch({ type: 'tempoChange', tempo: null, at })
                 onDone()
               }
         }
@@ -230,14 +231,16 @@ export function TempoPopover({ trigger }: { trigger: ReactElement }) {
 export function TempoChangePopover({
   trigger,
   opens = 'click',
+  at,
 }: {
   trigger: ReactElement
   opens?: 'click' | 'double'
+  at?: Tick | undefined
 }) {
   const { t } = useTranslation('editor')
   return (
     <SignPicker title={t('tempo.change')} trigger={trigger} opens={opens}>
-      {(close) => <TempoChangePicker onDone={close} />}
+      {(close) => <TempoChangePicker onDone={close} at={at} />}
     </SignPicker>
   )
 }

@@ -58,7 +58,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 34
+export const PIECES_VERSION = 35
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>

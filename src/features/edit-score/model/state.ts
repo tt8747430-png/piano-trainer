@@ -46,7 +46,6 @@ import type {
   Key,
   Letter,
   Midi,
-  TempoChange,
   TempoUnit,
   Tick,
 } from '@/shared/lib/music'
@@ -61,6 +60,7 @@ import type { TransposeApplies } from './settings'
 import type { TupletCount } from '@/shared/lib/notation'
 import type { ChosenValue, Dots } from './values'
 import type { TimeChoice } from './meters'
+import type { TempoFlag } from './bar-changes'
 import { DEFAULT_GRID } from './grid'
 
 export interface Snapshot {
@@ -181,7 +181,11 @@ export type EditorAction =
       readonly type: 'tempoChange'
       readonly tempo: number | null
       readonly word?: TempoWord | undefined
+      readonly unit?: TempoUnit | undefined
+      readonly text?: string | undefined
+      readonly at?: Tick | undefined
     }
+  | { readonly type: 'tempoFlag'; readonly flag: TempoFlag }
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'figures'; readonly text: string }
   | { readonly type: 'mode'; readonly mode: Exclude<EditMode, 'replace'> }
@@ -434,7 +438,6 @@ export type EditorAction =
       readonly joins?: boolean
     }
   | { readonly type: 'barKey'; readonly bar: number; readonly key: Key }
-  | { readonly type: 'barTempo'; readonly bar: number; readonly tempo: TempoChange | null }
   | { readonly type: 'time'; readonly bar: number; readonly time: TimeChoice }
   | {
       readonly type: 'settings'

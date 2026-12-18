@@ -8,6 +8,7 @@ import {
   type Piece,
   type PieceMusic,
 } from '@/entities/piece'
+import { TICKS_PER_BEAT } from '@/shared/lib/music'
 import { secondsAt } from '@/shared/lib/schedule'
 import { readSong } from '../testing/read-song'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
@@ -127,11 +128,25 @@ describe('a key, meter and tempo changed at a bar', () => {
     const bars = againBars(musicXmlOf(CHANGING, NAMES))
     expect(bars[2]?.keyChange).toMatchObject({ tonic: { letter: 'D' }, minor: false })
     expect(bars[4]?.meterChange).toEqual({ meter: '3/4', grouping: [1, 2] })
-    expect(bars[5]?.tempoChange).toEqual({ tempo: 120, text: 'Twice as fast' })
+    expect(bars[5]?.tempoChanges).toEqual([{ tempo: 120, text: 'Twice as fast' }])
     expect(bars[6]?.meterChange).toEqual({ meter: '4/4' })
     expect(bars[6]?.keyChange).toMatchObject({ tonic: { letter: 'C' } })
-    expect(bars.filter((bar) => bar.keyChange || bar.meterChange || bar.tempoChange)).toHaveLength(
+    expect(bars.filter((bar) => bar.keyChange || bar.meterChange || bar.tempoChanges)).toHaveLength(
       4,
     )
+  })
+
+  it('writes and reads tempo changes inside a bar at their beats, with word and flags', () => {
+    const music: PieceMusic = {
+      ...CHANGING,
+      lines: ['{verse} C {tempo=90 at=1 word=adagio approx} {tempo=60 at=3} G'],
+      staves: [{ notes: 'C5/4 | B4/4' }],
+    }
+    const xml = musicXmlOf(music, NAMES)
+    expect(xml).toContain('<offset>10080</offset>')
+    expect(againBars(xml)[1]?.tempoChanges).toEqual([
+      { tempo: 90, at: TICKS_PER_BEAT, word: 'adagio', approx: true },
+      { tempo: 60, at: 3 * TICKS_PER_BEAT },
+    ])
   })
 })

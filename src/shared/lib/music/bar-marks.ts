@@ -1,5 +1,6 @@
 import type { Key } from './key'
-import type { Meter, MeterSymbol, TempoUnit } from './time'
+import type { TempoWord } from './tempo-words'
+import type { Meter, MeterSymbol, Tick, TempoUnit } from './time'
 
 export type Barline = 'double' | 'final' | 'repeat' | 'dashed' | 'dotted' | 'heavy'
 
@@ -17,14 +18,18 @@ export interface MeterChange {
 
 export interface TempoChange {
   readonly tempo: number
+  readonly at?: Tick
   readonly unit?: TempoUnit
   readonly text?: string
+  readonly word?: TempoWord
+  readonly approx?: true
+  readonly wordOnly?: true
 }
 
 export interface BarMarks {
   readonly meterChange?: MeterChange
   readonly keyChange?: Key
-  readonly tempoChange?: TempoChange
+  readonly tempoChanges?: readonly TempoChange[]
   readonly repeatStart?: true
   readonly barline?: Barline
   readonly times?: number
@@ -67,7 +72,7 @@ export const BAR_NUMBERS = { from: 1, to: 999 } as const
 const CHANGE_KEYS = [
   'meterChange',
   'keyChange',
-  'tempoChange',
+  'tempoChanges',
 ] as const satisfies readonly (keyof BarMarks)[]
 
 const MARK_KEYS = [

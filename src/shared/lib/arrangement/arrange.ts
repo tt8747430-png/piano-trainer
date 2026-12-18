@@ -316,7 +316,6 @@ const FERMATA_MARKS: ReadonlySet<string> = new Set(FERMATAS)
 const timesTheMusic = (marks: NoteMarks): boolean =>
   marks.expression !== undefined ||
   marks.tempoEquation !== undefined ||
-  marks.tempo !== undefined ||
   marks.swing !== undefined ||
   (marks.articulations ?? []).some((each) => FERMATA_MARKS.has(each))
 
@@ -786,17 +785,14 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   const marked = notes.flatMap(({ startTick, durationTicks, marks }) =>
     marks !== undefined && timesTheMusic(marks) ? [{ startTick, durationTicks, marks }] : [],
   )
-  const changed = layout.bars.flatMap(({ startTick, tempoChange }, index) => {
-    if (!tempoChange) return []
+  const changed = layout.bars.flatMap(({ startTick, tempoChanges }, index) => {
     const meter = layout.forced[index]?.meter ?? chart.meter
-    const unit = tempoChange.unit ?? beatUnit(meter)
-    return [
-      {
-        startTick,
-        durationTicks: 0,
-        marks: { tempo: tempoOfMark(tempoChange.tempo, unit, meter) },
-      },
-    ]
+    return (tempoChanges ?? []).map((change) => ({
+      startTick: startTick + (change.at ?? 0),
+      durationTicks: 0,
+      marks: {},
+      tempo: tempoOfMark(change.tempo, change.unit ?? beatUnit(meter), meter),
+    }))
   })
   const timing =
     changed.length === 0

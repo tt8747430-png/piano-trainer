@@ -23,7 +23,7 @@ import {
   START_TOKENS,
 } from './bar-tokens'
 import { MAX_BEATS, readBeats, ticksIn } from './beats'
-import { isGrouping, readChangeMark } from './change-marks'
+import { isGrouping, readChangeMark, withChangeMark } from './change-marks'
 import { ContentError, type ContentPosition } from './content-error'
 import { HAND_IDS, parseHandClefs, parseHands, type HandBar, type ReadHands } from './parse-hands'
 import { parseStaffClefs } from './parse-staff'
@@ -170,9 +170,11 @@ export function parseChart(piece: ChartPiece): Chart {
         if (isSectionToken(token)) {
           const change = readChangeMark(token)
           if (change) {
-            if (Object.keys(change).some((mark) => mark in before))
-              fail(`two of a kind before one bar: "${token}"`)
-            before = { ...before, ...change }
+            before = {
+              ...before,
+              ...(withChangeMark(before, change) ??
+                fail(`two of a kind before one bar: "${token}"`)),
+            }
             return
           }
           if (t > 0 || readSectionMark(token) === null)
