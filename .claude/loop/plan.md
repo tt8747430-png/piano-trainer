@@ -10,11 +10,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T7] Progressions and chord sheets become songs
-- Reached: T7 end state settled; next: engine merge (arrange into the band engine) with performance snapshot tests first
+- Reached: T7 sound fixed in tests (a91dfc1a0); next: the band takes a chart (engine step 1)
 - Checklist: Whole plan 8/36 (22%) · now T7
-- Steps: Read the three paths to a performance (100%); Write T7 end state in t7-plan (100%); Build progressions as songs (0%); Build chord sheets as songs (0%); Check, review, commit (0%)
+- Steps: Read the three paths to a performance (100%); Write T7 end state in t7-plan (100%); Build progressions as songs (10%); Build chord sheets as songs (0%); Check, review, commit (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-18; local session) "Yes, continue and continue reporting."
 - [ ] (owner, 2026-12-18; local session) "And when will you? What is the point of the T7 and T8?" (Answer: push main after the Vercel limit resets, about 2026-12-19 16:45; T7 = one music model so every feature works for songs, progressions and chord sheets alike; T8 = the song model holds what a Dorico project saves, which T9-T11 build on.)
 - [ ] (owner, 2026-12-18; local session) "Leave this. Continue with the work because when the limit is reset, it will automatically be deployed, and we can continue our work." (Vercel builds on the next push to main; push develop to main after the limit resets, about 2026-12-19 16:45, then check the live site: lessons sync, a published song.)
 - [ ] (owner, 2026-12-18; local session) "Why did it take so long?" (Answer: the collections rework (~18 min agent), the full suites before the deploy, and a wait for Vercel that ran into a command time limit and came back 10 minutes later.)
