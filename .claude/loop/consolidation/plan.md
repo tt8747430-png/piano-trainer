@@ -182,10 +182,20 @@ H1 tick the two `done.md` lines (F14); H2 the skills say Day only (F12); H3 the 
 choir song without a score (F11); H5 the per-answer record for Practice history (F10); H6 restore `DESIGN.md` from the
 shipped app (`left-behind.md` S2) — the owner's call.
 
-## Order
+## Order (the owner's, 2026-12-18)
 
-1. **H1, H2, F1** (cheap, unblock the rest). 2. **T1 the Dorico choir song** (A10, E0, G1's first song).
-2. **F2, F3, E4** (correctness the owner already asked for). 4. **A6 migration**, then **A9**. 5. **C3**, then **D**
-   (through the canvas). 6. **E2, E3, E1**. 7. **F4–F6**. 8. **A1, A2, A5, A3**, then **B1–B3**. 9. **G** batches.
-3. **E5–E11, F7–F10** as their features come. Every step that changes a saved shape bumps its store's version
-   with a `steps` function. `tasks.md` holds the order with reasons.
+Settled in eight grilling rounds (verbatim in `.claude/loop/plan.md`); `tasks.md` holds the tasks.
+
+1. **Consolidation and the data model first**, with music data out of TypeScript into JSON (A2, A5, A3, A1, E,
+   the content-in-code table), one way to save a move, the imports fixed. Proper tests throughout, not thousands.
+2. **Engines** (F), the owner's number 17 (key-aware naming and spelling) first.
+3. **The engraver: Verovio improved** (speed, Magnetic Layout, Dorico's options and notation sets). No fork and no
+   own engraver for now.
+4. **Content** (G, A9, A10): play-and-check lesson blocks, piece facts, the glossary, everything found in other
+   apps in our own words, sounds.
+5. **The 3D piano** and the system text size.
+6. **The lesson editor** (one inline Tiptap editor with a ribbon), then the Markdown sources migration (A6), then
+   worksheets.
+7. **Last:** graded public-domain pieces, rhythm by taps, borrowed chords and songs in this key, microphone chords.
+8. **Postponed:** the design system (last of all), then the whole canvas; the kit (C) and visual tokens (D) wait for
+   it; the `group` kind; the other choir songs.
