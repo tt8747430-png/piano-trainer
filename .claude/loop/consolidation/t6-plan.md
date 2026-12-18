@@ -60,10 +60,8 @@ A code-review agent reviews everything from T1 to T6 (`main..develop`); its find
 the build pass; the database migrations are applied; develop is merged to main.
 
 ### Review of T1-T6 (2026-12-18): findings and fixes
-1. bug: missing personal lesson/course edit routes open the catalog draft editor (router courseEditRoute, lessonEditRoute) — after the id merge.
-2. bug: pattern screens hold a stale repository (use-player, progression/walk/chromatic players, PatternCard, AccompanimentRows, PlayCards, NotationPanel) — fixing now.
-3. data risk: course lesson edits rebuild the list from resolved lessons and drop unresolved refs — after the id merge.
-4. data risk: v1 personal course save with no line drops the course (steps 1-2) — after the id merge.
-5. rule: findLesson duplicates ensureContent — fixing now.
-6. rule: Prettier on 17 files — fixing now.
-7. dead: use-item-row-actions.ts. 8. dead: 33 learn.personal keys. 9. dead: knip exports — fixing now.
+All fixed: 1 missing personal edit routes show not found (c2b3546bf, repository.missing); 2 a repository read in a
+memo follows its items (4fcc4aa0e); 3 a course's lesson list is edited as saved (6fdfcfdf9); 4 a v1 course without a
+line is kept (d62128ec8); 5 one onDevice check (fa5ac8d23); 6-8 Prettier, the unused hook and 35 keys (000171430);
+9 unused exports and one isChurchMode (23c8f7627). Also: the kit menu test that failed on main too (21d0300e1).
+A second review covers what the first did not: the id migration (e217cdcc1) and the T1-T5 data moved to JSON.
