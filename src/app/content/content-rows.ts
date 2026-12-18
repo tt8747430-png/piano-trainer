@@ -6,7 +6,12 @@ import { parseGroup } from '@/entities/group'
 import { parseJourney, parseLesson, type Lesson, type LessonSection } from '@/entities/lesson'
 import { parseTemplate } from '@/entities/course'
 import { parseFigureRow, parsePattern, parseStyle } from '@/entities/pattern'
-import { parseMadeSong, parsePieceRecord, type MadeSong, type PieceRecord } from '@/entities/piece'
+import {
+  parseCollectionSong,
+  parsePieceRecord,
+  type CollectionSong,
+  type PieceRecord,
+} from '@/entities/piece'
 import { parseProgression } from '@/entities/progression-library'
 import type { ContentKind } from '@/shared/api/content'
 import type { Parsed } from '@/shared/lib/schema'
@@ -26,9 +31,9 @@ export interface DanglingLink {
 
 const ownId = (id: string) => id.slice(id.lastIndexOf('/') + 1)
 
-function parsePieceRow(id: string, body: unknown): Parsed<PieceRecord | MadeSong> {
+function parsePieceRow(id: string, body: unknown): Parsed<PieceRecord | CollectionSong> {
   if (typeof body === 'object' && body !== null && 'collection' in body)
-    return parseMadeSong(id, body)
+    return parseCollectionSong(id, body)
   const parsed = parsePieceRecord(body)
   if (!parsed.ok || parsed.value.id === id) return parsed
   return { ok: false, field: 'id', problem: `Expected "${id}" but received "${parsed.value.id}"` }
@@ -87,7 +92,7 @@ const sectionLinks = (sections: readonly LessonSection[], at: string): Link[] =>
 
 const lessonLinks = (lesson: Lesson): Link[] => sectionLinks(lesson.sections, 'sections.')
 
-function pieceLinks(piece: PieceRecord | MadeSong): Link[] {
+function pieceLinks(piece: PieceRecord | CollectionSong): Link[] {
   const book = piece.source ? [{ field: 'source.book', to: `collection ${piece.source.book}` }] : []
   const sections =
     'sections' in piece

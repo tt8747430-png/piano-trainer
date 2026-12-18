@@ -37,7 +37,7 @@ type Unrecorded<P> = P extends unknown
 
 export type PieceRecord = Unrecorded<Piece>
 
-export interface MadeSong extends ChartPiece {
+export interface CollectionSong extends ChartPiece {
   readonly collection: string
 }
 
@@ -232,19 +232,19 @@ function pieceSchemas(published: boolean) {
     chordSize: v.strictObject({ default: chordSize, choosable: v.boolean() }),
     progression: v.union([v.string(), list(section)]),
   })
-  const madeSong: v.GenericSchema<unknown, MadeSong> = v.strictObject({
+  const collectionSong: v.GenericSchema<unknown, CollectionSong> = v.strictObject({
     ...chart,
     kind: v.literal('song'),
     collection: filledText,
   })
-  return { chartRecord, degreeRecord, madeSong }
+  return { chartRecord, degreeRecord, collectionSong }
 }
 
 const published = pieceSchemas(true)
 const drafted = pieceSchemas(false)
 
 export const pieceRecordSchema = v.union([published.chartRecord, published.degreeRecord])
-export const madeSongSchema = published.madeSong
+export const collectionSongSchema = published.collectionSong
 
 export function parsePieceRecord(body: unknown): Parsed<PieceRecord> {
   const degree = typeof body === 'object' && body !== null && 'progression' in body
@@ -271,8 +271,8 @@ export function parsePieceUpdate(entry: Piece, body: unknown): Parsed<Piece> {
   return { ok: true, value: withOwnRecording(entry, record) }
 }
 
-export const parseMadeSong = (id: string, body: unknown): Parsed<MadeSong> =>
-  parseRow(published.madeSong, id, musicSplit(body))
+export const parseCollectionSong = (id: string, body: unknown): Parsed<CollectionSong> =>
+  parseRow(published.collectionSong, id, musicSplit(body))
 
-export const parseMadeSongDraft = (id: string, body: unknown): Parsed<MadeSong> =>
-  parseRow(drafted.madeSong, id, musicSplit(body))
+export const parseCollectionSongDraft = (id: string, body: unknown): Parsed<CollectionSong> =>
+  parseRow(drafted.collectionSong, id, musicSplit(body))

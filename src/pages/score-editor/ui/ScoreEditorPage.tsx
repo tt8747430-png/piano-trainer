@@ -7,7 +7,7 @@ import {
   isDegreePiece,
   isPiece,
   musicOf,
-  selectOwnSong,
+  selectPersonalSong,
   shelfOf,
   usePieces,
   usePiecesStoreApi,
@@ -17,7 +17,7 @@ import {
   DraftSaid,
   draftWithMusic,
   useDraftActs,
-  useMadeSong,
+  useCollectionSongDraft,
   useOriginalDraft,
 } from '@/features/edit-score'
 import { useLocale } from '@/shared/i18n'
@@ -35,7 +35,7 @@ function Editing({ id }: { id: string }) {
   const pieces = usePiecesStoreApi()
   const [target] = useState(() => editorTarget(pieces.getState(), id, ver))
   const gone = usePieces(
-    (state) => target?.kind === 'song' && selectOwnSong(state, target.id) === undefined,
+    (state) => target?.kind === 'song' && selectPersonalSong(state, target.id) === undefined,
   )
   if (!target || gone)
     return (
@@ -111,7 +111,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
 
 function MadeOriginal({ id }: { id: string }) {
   const { t } = useTranslation('editor')
-  const load = useMadeSong(id)
+  const load = useCollectionSongDraft(id)
   if (load.state === 'loading')
     return (
       <EditorGate>
@@ -146,7 +146,7 @@ export function ScoreEditorPage() {
     const entry = entryById(pieceId)
     if (entry && isPiece(entry) && !isDegreePiece(entry))
       return <EditingOriginal key={pieceId} piece={entry} />
-    if (!entry && !selectOwnSong(pieces.getState(), pieceId))
+    if (!entry && !selectPersonalSong(pieces.getState(), pieceId))
       return <MadeOriginal key={pieceId} id={pieceId} />
   }
   return <Editing key={pieceId} id={pieceId} />

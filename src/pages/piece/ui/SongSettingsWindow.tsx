@@ -5,7 +5,7 @@ import { placeIn, useFolderName, useLibraryLayout } from '@/entities/library'
 import {
   hasEditableOriginal,
   isDegreePiece,
-  isOwnSongId,
+  isPersonalSongId,
   selectHasVersion,
   usePieces,
   type ChartPiece,
@@ -47,7 +47,7 @@ export function SongSettingsWindow({
 }: { piece: Piece } & SettingsWindowState) {
   const { t } = useTranslation(['piece', 'songs', 'editor'])
   const { account } = useAccount()
-  const own = isOwnSongId(piece.id) ? piece.id : null
+  const own = isPersonalSongId(piece.id) ? piece.id : null
   const hasVersion = usePieces((state) => selectHasVersion(state, piece.id))
   const { item, title, publishing } = useSongPublish(piece)
   const shareSong = useShareSong()

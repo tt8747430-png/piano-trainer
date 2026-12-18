@@ -10,8 +10,8 @@ const collections = (): LibraryCatalog['collections'] =>
   }))
 
 export const libraryCatalog = (own: {
-  readonly ownSongs: readonly { readonly id: PieceId }[]
+  readonly personalSongs: readonly { readonly id: PieceId }[]
 }): LibraryCatalog => ({
   collections: collections(),
-  ownSongs: own.ownSongs.map((song) => song.id),
+  personalSongs: own.personalSongs.map((song) => song.id),
 })

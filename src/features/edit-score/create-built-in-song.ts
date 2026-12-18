@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { entryById, type MadeSong } from '@/entities/piece'
+import { entryById, type CollectionSong } from '@/entities/piece'
 import type { NetResult } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { slug } from '@/shared/lib'
@@ -27,7 +27,7 @@ export function useCreateBuiltInSong() {
       const base = slug(name, [], 'song').replace(/^my-(?=\d+$)/, 'song-my-')
       let id = base
       for (let n = 2; entryById(id); n += 1) id = `${base}-${n}`
-      const song: MadeSong = {
+      const song: CollectionSong = {
         id,
         kind: 'song',
         title: name,

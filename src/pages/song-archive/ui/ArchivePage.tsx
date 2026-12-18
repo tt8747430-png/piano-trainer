@@ -2,7 +2,7 @@ import { RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLibraryLayout, type ShelvedEntry, type ShelvedFolder } from '@/entities/library'
-import { isOwnSongId, type PieceId } from '@/entities/piece'
+import { isPersonalSongId, type PieceId } from '@/entities/piece'
 import { DeleteFolderAsk, useLibraryActs } from '@/features/manage-items'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
@@ -11,7 +11,7 @@ const keyOf = (entry: ShelvedEntry) =>
   entry.kind === 'song' ? `song:${entry.id}` : `folder:${entry.folder.id}`
 
 const isOwn = (entry: ShelvedEntry) =>
-  entry.kind === 'song' ? isOwnSongId(entry.id) : !entry.folder.builtIn
+  entry.kind === 'song' ? isPersonalSongId(entry.id) : !entry.folder.builtIn
 
 export function ArchivePage() {
   const { t } = useTranslation('songs')

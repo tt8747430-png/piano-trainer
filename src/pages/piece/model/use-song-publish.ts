@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { SongGenre } from '@/entities/library'
-import { entryTitles, isDegreePiece, isOwnSongId, musicOf, type Piece } from '@/entities/piece'
+import { entryTitles, isDegreePiece, isPersonalSongId, musicOf, type Piece } from '@/entities/piece'
 import { useRecordFirst } from '@/features/progress'
 import { usePublish, type PublishItem } from '@/features/share'
 import { useLocale } from '@/shared/i18n'
@@ -21,7 +21,7 @@ const GENRE_TAG = {
 export function useSongPublish(piece: Piece) {
   const locale = useLocale()
   const title = entryTitles(piece, locale).primary
-  const own = isOwnSongId(piece.id) ? piece.id : null
+  const own = isPersonalSongId(piece.id) ? piece.id : null
   const details = useSongDetails(piece.id)
   const item = useMemo((): PublishItem | null => {
     if (!own || isDegreePiece(piece)) return null

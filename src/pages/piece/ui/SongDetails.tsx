@@ -19,7 +19,7 @@ import {
   withSongCredit,
   withSongFacts,
   type ChartPiece,
-  type OwnSongId,
+  type PersonalSongId,
   type Piece,
   type SongCredit,
   type SongFacts,
@@ -48,7 +48,7 @@ export function SongDetails({
   original,
 }: {
   piece: Piece
-  own: { readonly piece: ChartPiece; readonly id: OwnSongId } | null
+  own: { readonly piece: ChartPiece; readonly id: PersonalSongId } | null
   original: ChartPiece | null
 }) {
   if (own) return <OwnSongDetails piece={own.piece} id={own.id} />
@@ -56,7 +56,7 @@ export function SongDetails({
   return <DetailsCard piece={piece} writes={null} />
 }
 
-function OwnSongDetails({ piece, id }: { piece: ChartPiece; id: OwnSongId }) {
+function OwnSongDetails({ piece, id }: { piece: ChartPiece; id: PersonalSongId }) {
   const locale = useLocale()
   const store = usePiecesStoreApi()
   return (

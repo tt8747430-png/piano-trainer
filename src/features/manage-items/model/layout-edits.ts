@@ -296,7 +296,7 @@ export function dropFolder(
   catalog: LibraryCatalog,
   at: number,
 ): LibraryLayout {
-  const own = new Set(catalog.ownSongs)
+  const personal = new Set(catalog.personalSongs)
   const collectionOf = new Map(
     catalog.collections.flatMap((collection) =>
       collection.songs.map((song) => [song, collection.id] as const),
@@ -312,9 +312,11 @@ export function dropFolder(
       ? [entry.folder, ...entry.subfolders]
       : layout.folders.filter((folder) => under.has(folder.id))
   if (dropping.length === 0) return layout
-  const ownSongs = dropping.flatMap((folder) => folder.songs.filter((song) => own.has(song)))
+  const personalSongs = dropping.flatMap((folder) =>
+    folder.songs.filter((song) => personal.has(song)),
+  )
   const kept = dropping.flatMap((folder): ShelvedEntry[] => {
-    const songs = folder.songs.filter((song) => !own.has(song))
+    const songs = folder.songs.filter((song) => !personal.has(song))
     if (folder.builtIn)
       return [
         {
@@ -333,9 +335,13 @@ export function dropFolder(
     }))
   })
   const gone = new Set(dropping.map((folder) => folder.id))
-  const rest = without(layout, new Set(ownSongs))
+  const rest = without(layout, new Set(personalSongs))
   const archive = rest.archive.filter((each) => each.kind !== 'folder' || !gone.has(each.folder.id))
-  const trashed = ownSongs.map((song) => ({ id: song, from: { folder: null, index: LAST }, at }))
+  const trashed = personalSongs.map((song) => ({
+    id: song,
+    from: { folder: null, index: LAST },
+    at,
+  }))
   return {
     ...rest,
     folders: rest.folders.filter((folder) => !gone.has(folder.id)),

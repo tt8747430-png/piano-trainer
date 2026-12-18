@@ -19,7 +19,13 @@ import {
   type SortDirection,
   type ShelvedFolder,
 } from '@/entities/library'
-import { entryTitles, isOwnSongId, usePieces, useRepertoire, type PieceId } from '@/entities/piece'
+import {
+  entryTitles,
+  isPersonalSongId,
+  usePieces,
+  useRepertoire,
+  type PieceId,
+} from '@/entities/piece'
 import { byLastOpened, selectLearned, selectPractised, useProgress } from '@/entities/progress'
 import {
   orderFolders,
@@ -74,11 +80,11 @@ export function useLibraryPage(
   const sort = order?.sort ?? savedSort
   const direction = order?.direction ?? savedDirection
   const details = useLibrary((state) => state.songDetails)
-  const ownSongs = usePieces((state) => state.songs)
+  const personalSongs = usePieces((state) => state.songs)
   const addedOf = useMemo(() => {
-    const added = new Map<PieceId, string>(ownSongs.map((song) => [song.id, song.added]))
+    const added = new Map<PieceId, string>(personalSongs.map((song) => [song.id, song.added]))
     return (id: PieceId) => added.get(id) ?? null
-  }, [ownSongs])
+  }, [personalSongs])
   const detailWords = useCallback(
     (id: PieceId) => {
       const own = details[id]
@@ -158,7 +164,7 @@ export function useLibraryPage(
   const may = (act: LibraryAct) => permits(act, { builtIn: folder?.builtIn ?? false })
   const mayOnFolder = (act: LibraryAct, each: ShelvedFolder) =>
     permits(act, { builtIn: each.builtIn })
-  const mayDelete = (id: PieceId) => permits('deleteSong', { builtIn: !isOwnSongId(id) })
+  const mayDelete = (id: PieceId) => permits('deleteSong', { builtIn: !isPersonalSongId(id) })
   const accepts = (
     songs: readonly PieceId[],
     folders: readonly ShelvedFolder[],

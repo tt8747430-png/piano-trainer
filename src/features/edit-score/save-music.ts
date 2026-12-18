@@ -1,7 +1,7 @@
 import {
   sameMusic,
-  type OwnSong,
-  type OwnSongId,
+  type PersonalSong,
+  type PersonalSongId,
   type PieceId,
   type PieceMusic,
   type PiecesStore,
@@ -11,10 +11,10 @@ import { saveVersionMusic } from './song-versions'
 
 export type MusicTarget =
   | { readonly kind: 'version'; readonly id: PieceId; readonly original: PieceMusic }
-  | { readonly kind: 'song'; readonly id: OwnSongId }
+  | { readonly kind: 'song'; readonly id: PersonalSongId }
   | { readonly kind: 'own'; readonly id: string; readonly version: string }
 
-const songFactsOf = ({ id, title, author, publicId, note, added }: OwnSong) => ({
+const songFactsOf = ({ id, title, author, publicId, note, added }: PersonalSong) => ({
   id,
   title,
   added,

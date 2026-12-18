@@ -1,5 +1,10 @@
 import type { LibraryCatalog, LibraryStore } from '@/entities/library'
-import { isOwnSongId, type OwnSongId, type PieceId, type PiecesStore } from '@/entities/piece'
+import {
+  isPersonalSongId,
+  type PersonalSongId,
+  type PieceId,
+  type PiecesStore,
+} from '@/entities/piece'
 import type { TakesStore } from '@/entities/take'
 import { deleteSong } from './delete-song'
 import * as edit from './model/layout-edits'
@@ -17,7 +22,7 @@ export function emptyTrash(
 ): void {
   const trashed = library.getState().trash.map((entry) => entry.id)
   const gone = (ids ?? trashed).filter(
-    (id): id is OwnSongId => trashed.includes(id) && isOwnSongId(id),
+    (id): id is PersonalSongId => trashed.includes(id) && isPersonalSongId(id),
   )
   const goneIds = new Set<PieceId>(gone)
   edit.editLibrary(library, catalog, (layout) => edit.dropSongs(layout, gone))

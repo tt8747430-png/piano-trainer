@@ -2,12 +2,12 @@ import { bundledContent, keptContent } from '@/shared/api/content'
 import { transposition, type ChordSize, type SpelledNote } from '@/shared/lib/music'
 import type { Parsed } from '@/shared/lib/schema'
 import type { PatternId } from '@/entities/pattern/@x/piece'
-import { parseMadeSong, parsePieceRecord, type MadeSong } from './piece-schema'
+import { parseCollectionSong, parsePieceRecord, type CollectionSong } from './piece-schema'
 import { recordingOf } from './recording-file'
 import { asChartPiece } from './degree-chart'
 import { factsOf } from './facts'
 import type { PieceMusic } from './music'
-import type { OwnSong } from './own'
+import type { PersonalSong } from './personal-song'
 import { publishedVersionsOf } from './chart'
 import { NO_VERSIONS, publishedOfVersion, type SongVersions } from './song-versions'
 import {
@@ -41,11 +41,11 @@ function parseCollectionPiece(id: string, body: unknown): Parsed<Piece> {
   return { ok: true, value: played ? { ...record, recording: played } : record }
 }
 
-function parseMadeSongIn(
+function parseCollectionSongIn(
   collections: ReadonlySet<string>,
-): (id: string, body: unknown) => Parsed<MadeSong> {
+): (id: string, body: unknown) => Parsed<CollectionSong> {
   return (id, body) => {
-    const parsed = parseMadeSong(id, body)
+    const parsed = parseCollectionSong(id, body)
     if (!parsed.ok || collections.has(parsed.value.collection)) return parsed
     return {
       ok: false,
@@ -92,8 +92,8 @@ function catalog(): Catalog {
   const madeIds = [...new Set([...bundled.ids('piece'), ...kept.ids('piece')])].filter(
     (id) => !plannedPieceIds.has(id),
   )
-  const parseMade = parseMadeSongIn(new Set(songPlans.map((plan) => plan.id)))
-  const made = madeIds.flatMap((id): MadeSong[] => {
+  const parseMade = parseCollectionSongIn(new Set(songPlans.map((plan) => plan.id)))
+  const made = madeIds.flatMap((id): CollectionSong[] => {
     const song = read(id, (body) => parseMade(id, body))
     return song ? [song] : []
   })
@@ -207,8 +207,10 @@ export const selectRecordingSync = (
   id: string,
 ): number => state.recordingSync[id] ?? 0
 
-export const selectOwnSong = (state: Pick<PiecesState, 'songs'>, id: string): OwnSong | undefined =>
-  state.songs.find((song) => song.id === id)
+export const selectPersonalSong = (
+  state: Pick<PiecesState, 'songs'>,
+  id: string,
+): PersonalSong | undefined => state.songs.find((song) => song.id === id)
 
 export const choosableChordSize = (piece: Piece): ChordSize | null =>
   isDegreePiece(piece) && piece.chordSize.choosable ? piece.chordSize.default : null

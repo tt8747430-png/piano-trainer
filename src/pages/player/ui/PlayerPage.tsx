@@ -7,7 +7,7 @@ import {
   entryTitles,
   isDegreePiece,
   isLeadSheet,
-  isOwnSongId,
+  isPersonalSongId,
   isPiece,
   musicOf,
   printedHeader,
@@ -143,7 +143,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     if (search.bar !== undefined) openAt(search.bar)
   }, [search.bar])
   const shareSong = useShareSong()
-  const sharing: SongToShare | null = !isOwnSongId(piece.id)
+  const sharing: SongToShare | null = !isPersonalSongId(piece.id)
     ? {
         kind: 'piece',
         id: piece.id,

@@ -1,13 +1,18 @@
-import { ownSongId, type OwnSongId, type PiecesStore, type SharedSong } from '@/entities/piece'
+import {
+  personalSongId,
+  type PersonalSongId,
+  type PiecesStore,
+  type SharedSong,
+} from '@/entities/piece'
 
 export function addSong(
   store: PiecesStore,
   song: SharedSong,
   author?: string,
   publicId?: string,
-): OwnSongId {
+): PersonalSongId {
   const { songs, nextSong } = store.getState()
-  const id = ownSongId(nextSong)
+  const id = personalSongId(nextSong)
   store.setState({
     songs: [
       ...songs,

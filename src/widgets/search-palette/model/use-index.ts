@@ -55,7 +55,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         locale,
         names,
         pieces: [
-          ...repertoire.ownSongs,
+          ...repertoire.personalSongs,
           ...allCollections().flatMap((collection) =>
             collection.entries.map((entry) => repertoire.entry(entry.id) ?? entry),
           ),

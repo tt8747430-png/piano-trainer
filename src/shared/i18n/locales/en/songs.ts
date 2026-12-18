@@ -212,8 +212,8 @@ export const songs = {
     deleting: {
       title: 'Delete “{{name}}”?',
       builtIn: 'The playlist and its built-in songs ({{count}}) will be moved to the archive.',
-      own: 'The playlist will be permanently deleted.',
-      ownSongs: 'Your songs in it ({{count}}) will be moved to the Trash.',
+      personal: 'The playlist will be permanently deleted.',
+      personalSongs: 'Your songs in it ({{count}}) will be moved to the Trash.',
       appSongs: 'Built-in songs in it ({{count}}) will be moved to the archive.',
       confirm: 'Delete',
       cancel: 'Cancel',

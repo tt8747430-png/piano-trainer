@@ -101,7 +101,7 @@ export function NewSongSheet({
     if (folder)
       moveTo(
         library,
-        libraryCatalog({ ownSongs: store.getState().songs }),
+        libraryCatalog({ personalSongs: store.getState().songs }),
         { songs: [id], folders: [] },
         folder,
       )

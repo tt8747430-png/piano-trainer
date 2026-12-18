@@ -8,12 +8,12 @@ import { groupSchema } from '@/entities/group'
 import { journeySchema, lessonSchema } from '@/entities/lesson'
 import { templateSchema } from '@/entities/course'
 import { figureSchema, patternSchema, styleSchema } from '@/entities/pattern'
-import { madeSongSchema, pieceRecordSchema } from '@/entities/piece'
+import { collectionSongSchema, pieceRecordSchema } from '@/entities/piece'
 import { progressionSchema } from '@/entities/progression-library'
 import type { ContentKind } from '@/shared/api/content'
 
 const SCHEMAS: Readonly<Record<ContentKind, v.GenericSchema>> = {
-  piece: v.union([pieceRecordSchema, madeSongSchema]),
+  piece: v.union([pieceRecordSchema, collectionSongSchema]),
   lesson: lessonSchema,
   course: courseRecordSchema,
   journey: journeySchema,

@@ -1,5 +1,5 @@
 import { libraryCatalog, type FolderId, type LibraryStore } from '@/entities/library'
-import type { OwnSongId, PiecesStore, SharedSong } from '@/entities/piece'
+import type { PersonalSongId, PiecesStore, SharedSong } from '@/entities/piece'
 import { addSong } from './add-song'
 import { moveTo } from './move-to'
 
@@ -8,12 +8,12 @@ export function importSong(
   library: LibraryStore,
   song: SharedSong,
   folder: FolderId | null,
-): OwnSongId {
+): PersonalSongId {
   const id = addSong(pieces, song)
   if (folder)
     moveTo(
       library,
-      libraryCatalog({ ownSongs: pieces.getState().songs }),
+      libraryCatalog({ personalSongs: pieces.getState().songs }),
       { songs: [id], folders: [] },
       folder,
     )

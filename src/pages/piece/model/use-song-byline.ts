@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import {
   entryTitles,
-  isOwnSongId,
+  isPersonalSongId,
   shownCredits,
   useCreditNames,
   type Piece,
@@ -15,7 +15,7 @@ export function useSongByline(piece: Piece): string {
   const [writer] = shownCredits(piece)
   return [
     subtitle ?? (writer && 'names' in writer ? said(writer.names) : undefined),
-    isOwnSongId(piece.id) ? t('settings.yourSong') : undefined,
+    isPersonalSongId(piece.id) ? t('settings.yourSong') : undefined,
   ]
     .filter(Boolean)
     .join(' · ')

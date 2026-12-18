@@ -1,6 +1,6 @@
 import {
   isDegreePiece,
-  isOwnSongId,
+  isPersonalSongId,
   musicOf,
   type Piece,
   SONG_VERSIONS,
@@ -32,7 +32,7 @@ export function songToShare(
   title: string,
   remembered: RememberedView | undefined,
 ): SongToShare | null {
-  if (!isOwnSongId(piece.id))
+  if (!isPersonalSongId(piece.id))
     return { kind: 'piece', id: piece.id, title, played: playedAs(piece, remembered) }
   return isDegreePiece(piece) ? null : { kind: 'own', song: { title, music: musicOf(piece) } }
 }

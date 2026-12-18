@@ -24,7 +24,7 @@ export function sectionIn(
   )
 }
 export function folderIn(pieces: PiecesState, library: LibraryState, id: string): boolean {
-  const { folders } = arrangeLibrary(library, libraryCatalog({ ownSongs: pieces.songs }))
+  const { folders } = arrangeLibrary(library, libraryCatalog({ personalSongs: pieces.songs }))
   return folders.some((folder) => folder.id === id)
 }
 export function folderAbove(
@@ -32,11 +32,11 @@ export function folderAbove(
   library: LibraryState,
   id: string,
 ): FolderId | null {
-  const { folders } = arrangeLibrary(library, libraryCatalog({ ownSongs: pieces.songs }))
+  const { folders } = arrangeLibrary(library, libraryCatalog({ personalSongs: pieces.songs }))
   return folders.find((folder) => folder.id === id)?.parent ?? null
 }
 export function folderOf(pieces: PiecesState, library: LibraryState, id: string): FolderId | null {
-  const layout = arrangeLibrary(library, libraryCatalog({ ownSongs: pieces.songs }))
+  const layout = arrangeLibrary(library, libraryCatalog({ personalSongs: pieces.songs }))
   const place = placeIn(layout, id)
   return place && place !== 'archived' ? place.folder : null
 }

@@ -1,5 +1,5 @@
 import {
-  isOwnSongId,
+  isPersonalSongId,
   withMoment,
   type HistoryStore,
   type Moment,
@@ -15,7 +15,7 @@ export function restoreMoment(
   at: number,
 ): () => void {
   const before = { pieces: pieces.getState(), moments: history.getState().moments[key] }
-  if (isOwnSongId(key)) saveMusic(pieces, { kind: 'song', id: key }, moment.music)
+  if (isPersonalSongId(key)) saveMusic(pieces, { kind: 'song', id: key }, moment.music)
   else pieces.setState((state) => ({ versions: { ...state.versions, [key]: moment.music } }))
   history.setState((state) => ({
     moments: {

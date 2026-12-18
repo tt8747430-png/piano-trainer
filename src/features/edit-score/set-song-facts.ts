@@ -1,7 +1,7 @@
 import {
   withSongCredit,
   withSongFacts,
-  type OwnSongId,
+  type PersonalSongId,
   type PiecesStore,
   type SongCredit,
   type SongFacts,
@@ -10,7 +10,7 @@ import type { Locale } from '@/shared/i18n'
 
 export function setSongFacts(
   store: PiecesStore,
-  id: OwnSongId,
+  id: PersonalSongId,
   facts: SongFacts,
   locale: Locale,
 ): void {
@@ -23,7 +23,7 @@ export function setSongFacts(
 
 export function setSongCredit(
   store: PiecesStore,
-  id: OwnSongId,
+  id: PersonalSongId,
   field: SongCredit,
   text: string,
 ): void {

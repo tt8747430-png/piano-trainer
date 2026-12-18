@@ -3,14 +3,14 @@ import { barTicksOf } from './chart'
 import { entryById, selectVersion, versionableEntry } from './selectors'
 import { pieceKey, isPiece, type ChartPiece, type Entry, type Listing, type Piece } from './types'
 import { withMusic, type PieceMusic } from './music'
-import { isOwnSongId, type OwnSong } from './own'
+import { isPersonalSongId, type PersonalSong } from './personal-song'
 import type { PiecesState } from './store'
 
 export interface Repertoire {
   entry(id: string): Entry | undefined
   piece(id: string): Piece | undefined
   original(id: string): Entry | undefined
-  readonly ownSongs: readonly ChartPiece[]
+  readonly personalSongs: readonly ChartPiece[]
 }
 
 function sameTimeline(original: ChartPiece, version: ChartPiece): boolean {
@@ -29,11 +29,11 @@ function versionOf(original: ChartPiece | Listing, music: PieceMusic): ChartPiec
     : piece
 }
 
-const ownPieces = new WeakMap<OwnSong, ChartPiece>()
+const personalPieces = new WeakMap<PersonalSong, ChartPiece>()
 const versions = new WeakMap<PieceMusic, ChartPiece>()
 
-function ownPiece(song: OwnSong): ChartPiece {
-  const known = ownPieces.get(song)
+function personalPiece(song: PersonalSong): ChartPiece {
+  const known = personalPieces.get(song)
   if (known) return known
   const { author, ...rest } = song
   const piece: ChartPiece = {
@@ -41,7 +41,7 @@ function ownPiece(song: OwnSong): ChartPiece {
     kind: 'song',
     ...(author ? { credits: [{ role: 'published-by', names: author }] } : {}),
   }
-  ownPieces.set(song, piece)
+  personalPieces.set(song, piece)
   return piece
 }
 
@@ -57,10 +57,10 @@ export function repertoire({
   versions: learners,
   songs,
 }: Pick<PiecesState, 'versions' | 'songs'>): Repertoire {
-  const own = new Map(songs.map((song) => [song.id, ownPiece(song)]))
+  const personal = new Map(songs.map((song) => [song.id, personalPiece(song)]))
   const entry = (id: string): Entry | undefined => {
-    const mine = isOwnSongId(id) ? own.get(id) : undefined
-    if (mine) return mine
+    const yours = isPersonalSongId(id) ? personal.get(id) : undefined
+    if (yours) return yours
     const original = versionableEntry(id)
     const music = selectVersion({ versions: learners }, id)
     return original && music ? playedVersion(original, music) : entryById(id)
@@ -72,6 +72,6 @@ export function repertoire({
       return found && isPiece(found) ? found : undefined
     },
     original: entryById,
-    ownSongs: [...own.values()],
+    personalSongs: [...personal.values()],
   }
 }

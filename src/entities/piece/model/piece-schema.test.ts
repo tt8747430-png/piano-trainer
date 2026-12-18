@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { pieceRecordBody } from './content-record'
 import {
-  parseMadeSong,
-  parseMadeSongDraft,
+  parseCollectionSong,
+  parseCollectionSongDraft,
   parsePieceRecord,
   parsePieceUpdate,
 } from './piece-schema'
@@ -78,9 +78,9 @@ describe('parsePieceRecord', () => {
   })
 })
 
-describe('parseMadeSong', () => {
+describe('parseCollectionSong', () => {
   it('reads a song made in the editor', () => {
-    expect(parseMadeSong('made-hymn', made())).toStrictEqual({ ok: true, value: made() })
+    expect(parseCollectionSong('made-hymn', made())).toStrictEqual({ ok: true, value: made() })
   })
 
   it.each([
@@ -89,13 +89,13 @@ describe('parseMadeSong', () => {
     ['a study', 'kind', made({ kind: 'study' })],
     ['no title', 'title', made({ title: '' })],
   ])('refuses %s, naming the field', (_, field, row) => {
-    expect(parseMadeSong('made-hymn', row)).toMatchObject({ ok: false, field })
-    expect(parseMadeSongDraft('made-hymn', row)).toMatchObject({ ok: false, field })
+    expect(parseCollectionSong('made-hymn', row)).toMatchObject({ ok: false, field })
+    expect(parseCollectionSongDraft('made-hymn', row)).toMatchObject({ ok: false, field })
   })
 
   it('takes a draft whose note is not yet translated, and refuses it for publishing', () => {
     const draft = made({ note: { en: 'Slowly', ru: '' } })
-    expect(parseMadeSongDraft('made-hymn', draft).ok).toBe(true)
-    expect(parseMadeSong('made-hymn', draft)).toMatchObject({ ok: false, field: 'note.ru' })
+    expect(parseCollectionSongDraft('made-hymn', draft).ok).toBe(true)
+    expect(parseCollectionSong('made-hymn', draft)).toMatchObject({ ok: false, field: 'note.ru' })
   })
 })

@@ -5,7 +5,7 @@ import {
   entryTitles,
   hasEditableOriginal,
   isDegreePiece,
-  isOwnSongId,
+  isPersonalSongId,
   PieceFactLine,
   type Piece,
 } from '@/entities/piece'
@@ -39,7 +39,7 @@ export function PieceView({ piece }: { piece: Piece }) {
   const locale = useLocale()
   const step = pieceStepId(piece.id)
   const chart = isDegreePiece(piece) ? null : piece
-  const own = chart && isOwnSongId(piece.id) ? { piece: chart, id: piece.id } : null
+  const own = chart && isPersonalSongId(piece.id) ? { piece: chart, id: piece.id } : null
   const original =
     chart && !own && editsContent(account) && hasEditableOriginal(piece.id) ? chart : null
   const details = <SongDetails piece={piece} own={own} original={original} />

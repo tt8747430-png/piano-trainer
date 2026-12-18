@@ -17,7 +17,7 @@ export interface LibraryCatalog {
     readonly look: FolderLook
     readonly songs: readonly PieceId[]
   }[]
-  readonly ownSongs: readonly PieceId[]
+  readonly personalSongs: readonly PieceId[]
 }
 
 export interface ShelvedFolder extends Omit<SavedFolder, 'songs'> {
@@ -53,7 +53,7 @@ export function arrangeLibrary(
   const collectionOf = new Map<PieceId, FolderId>()
   for (const collection of catalog.collections)
     for (const song of collection.songs) collectionOf.set(song, collection.id)
-  const own = new Set(catalog.ownSongs)
+  const own = new Set(catalog.personalSongs)
   const placed = new Set<PieceId>()
   const take = (songs: readonly PieceId[]): PieceId[] =>
     songs.filter(
@@ -99,7 +99,7 @@ export function arrangeLibrary(
         placed.add(song)
         folderOf.get(collection.id)?.songs.push(song)
       }
-  home.push(...catalog.ownSongs.filter((id) => !placed.has(id)))
+  home.push(...catalog.personalSongs.filter((id) => !placed.has(id)))
   return { folders, home, archive, trash }
 }
 

@@ -1,8 +1,8 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useState } from 'react'
 import {
-  isOwnSongId,
-  selectOwnSong,
+  isPersonalSongId,
+  selectPersonalSong,
   usePiecesStoreApi,
   type PieceId,
   barAt,
@@ -109,7 +109,7 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
 
   const recorder = useRecorder((played, plan, ending) => {
     const nothingPlayed = played.notes.length === 0
-    const songGone = isOwnSongId(pieceId) && !selectOwnSong(pieces.getState(), pieceId)
+    const songGone = isPersonalSongId(pieceId) && !selectPersonalSong(pieces.getState(), pieceId)
     let saved: TakeId | null = null
     if (!nothingPlayed && !songGone) {
       const take = {

@@ -28,7 +28,7 @@ export function ProgressionSongs({
   const songs = useMemo(() => {
     const pieces: Piece[] = [
       ...collectionPieces().flatMap((each) => repertoire.piece(each.id) ?? []),
-      ...repertoire.ownSongs,
+      ...repertoire.personalSongs,
     ].filter((piece) => piece.kind === 'song')
     return songsWith(pieces, numerals, minor)
   }, [repertoire, numerals, minor])

@@ -120,15 +120,15 @@ export {
   type ResolvedLayout,
 } from './model/song-layouts'
 export {
-  isOwnSongId,
-  ownSongId,
+  isPersonalSongId,
+  personalSongId,
   PIECE_TEMPO,
   tempoUpTo,
   songTitle,
   TITLE_MAX,
-  type OwnSong,
-  type OwnSongId,
-} from './model/own'
+  type PersonalSong,
+  type PersonalSongId,
+} from './model/personal-song'
 export {
   SONG_CREDITS,
   printedHeader,
@@ -195,7 +195,7 @@ export {
   piecesPlaying,
   plannedSongCollections,
   selectHasVersion,
-  selectOwnSong,
+  selectPersonalSong,
   selectRecordingSync,
   selectSongVersions,
   selectVersionMusic,
@@ -211,12 +211,12 @@ export {
   pieceRecordMeta,
 } from './model/content-record'
 export {
-  madeSongSchema,
-  parseMadeSong,
-  parseMadeSongDraft,
+  collectionSongSchema,
+  parseCollectionSong,
+  parseCollectionSongDraft,
   parsePieceRecord,
   pieceRecordSchema,
-  type MadeSong,
+  type CollectionSong,
   type PieceRecord,
 } from './model/piece-schema'
 export { entryAuthor, entryTitles, entryWords } from './model/titles'

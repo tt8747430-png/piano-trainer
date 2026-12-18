@@ -1,14 +1,14 @@
 import {
-  isOwnSongId,
+  isPersonalSongId,
   musicOf,
   pieceKey,
-  selectOwnSong,
+  selectPersonalSong,
   selectVersion,
   selectVersionMusic,
   versionableEntry,
   type ChartPiece,
   type Listing,
-  type OwnSongId,
+  type PersonalSongId,
   type PieceId,
   type PieceMusic,
   type PiecesState,
@@ -30,7 +30,7 @@ export type EditorTarget =
     }
   | {
       readonly kind: 'song'
-      readonly id: OwnSongId
+      readonly id: PersonalSongId
       readonly music: PieceMusic & { readonly title: string }
       readonly ver?: string
     }
@@ -51,8 +51,8 @@ export type EditorTarget =
     }
 
 function mainTarget(state: PiecesState, id: string): EditorTarget | undefined {
-  if (isOwnSongId(id)) {
-    const song = selectOwnSong(state, id)
+  if (isPersonalSongId(id)) {
+    const song = selectPersonalSong(state, id)
     if (!song) return undefined
     const { id: _id, ...music } = song
     return { kind: 'song', id, music }
@@ -102,7 +102,7 @@ export function savedMusic(state: PiecesState, target: EditorTarget): PieceMusic
   if (target.kind === 'original' || target.kind === 'example') return undefined
   if (target.ver) return selectVersionMusic(state, target.id, target.ver)
   if (target.kind === 'version') return selectVersion(state, target.id) ?? target.original
-  const song = selectOwnSong(state, target.id)
+  const song = selectPersonalSong(state, target.id)
   if (!song) return undefined
   const { id: _id, ...music } = song
   return music

@@ -38,15 +38,15 @@ import { savedSongLayouts } from './song-layouts'
 import { savedHeader } from './score-header'
 import { songVersionsOf, type SongVersions } from './song-versions'
 import {
-  isOwnSongId,
-  ownSongId,
-  ownSongNumber,
+  isPersonalSongId,
+  personalSongId,
+  personalSongNumber,
   PIECE_TEMPO,
   songTitle,
   TITLE_MAX,
-  type OwnSong,
-  type OwnSongId,
-} from './own'
+  type PersonalSong,
+  type PersonalSongId,
+} from './personal-song'
 import {
   staffName,
   TRANSPOSITION_SPAN,
@@ -65,7 +65,7 @@ export const PIECES_VERSION = 31
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
-  readonly songs: readonly OwnSong[]
+  readonly songs: readonly PersonalSong[]
   readonly nextSong: number
   readonly annotations: Readonly<Record<string, readonly Annotation[]>>
   readonly recordingSync: Readonly<Record<string, number>>
@@ -113,12 +113,12 @@ const together = <T>(
 function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState {
   const held = new Map(current.songs.map((song) => [song.id, JSON.stringify(song)]))
   let next = Math.max(current.nextSong, recovered.nextSong)
-  const added = recovered.songs.flatMap((song): OwnSong[] => {
+  const added = recovered.songs.flatMap((song): PersonalSong[] => {
     const kept = held.get(song.id)
     if (kept === undefined) return [song]
     if (kept === JSON.stringify(song)) return []
     next += 1
-    return [{ ...song, id: ownSongId(next - 1) }]
+    return [{ ...song, id: personalSongId(next - 1) }]
   })
   const newLayout = current.newLayout ?? recovered.newLayout
   const liveTempo = together(recovered.liveTempo, current.liveTempo)
@@ -426,7 +426,7 @@ function versionOf(id: string, saved: unknown, setAside: SetAside): PieceMusic |
   return isRecord(saved) ? mendedMusic(saved) : null
 }
 
-function songOf(saved: unknown, setAside: SetAside): OwnSong | null {
+function songOf(saved: unknown, setAside: SetAside): PersonalSong | null {
   if (!isRecord(saved)) {
     setAside({ songs: [saved] })
     return null
@@ -437,10 +437,10 @@ function songOf(saved: unknown, setAside: SetAside): OwnSong | null {
   const whole = musicOfSaved(saved)
   const added =
     isText(saved.added) && !Number.isNaN(Date.parse(saved.added)) ? saved.added : undefined
-  if (!whole || named === null || added === undefined || !isOwnSongId(saved.id))
+  if (!whole || named === null || added === undefined || !isPersonalSongId(saved.id))
     setAside({ songs: [saved] })
   const music = whole ?? mendedMusic(saved)
-  if (!isOwnSongId(saved.id) || title === null || !music) return null
+  if (!isPersonalSongId(saved.id) || title === null || !music) return null
   const { title: _title, ...kept } = music
   const author = isText(saved.author) ? saved.author.trim().slice(0, TITLE_MAX) : ''
   const note = readNote(saved.note)
@@ -466,7 +466,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
   const versions: Record<PieceId, PieceMusic> = {}
   if (isRecord(saved.versions)) {
     for (const [id, value] of Object.entries(saved.versions)) {
-      if (isOwnSongId(id)) {
+      if (isPersonalSongId(id)) {
         setAside({ versions: { [id]: value } })
         continue
       }
@@ -474,7 +474,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
       if (music) versions[id] = same(music, current.versions[id])
     }
   }
-  const seen = new Set<OwnSongId>()
+  const seen = new Set<PersonalSongId>()
   const songs = (Array.isArray(saved.songs) ? saved.songs : []).flatMap((value) => {
     const song = songOf(value, setAside)
     if (!song) return []
@@ -490,7 +490,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
       ),
     ]
   })
-  const past = Math.max(0, ...songs.map((song) => ownSongNumber(song.id))) + 1
+  const past = Math.max(0, ...songs.map((song) => personalSongNumber(song.id))) + 1
   const next =
     typeof saved.nextSong === 'number' && Number.isSafeInteger(saved.nextSong) ? saved.nextSong : 1
   const annotations: Record<string, readonly Annotation[]> = {}

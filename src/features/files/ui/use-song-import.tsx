@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
-import type { OwnSongId, SharedSong } from '@/entities/piece'
+import type { PersonalSongId, SharedSong } from '@/entities/piece'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useReportError } from '@/shared/lib/error-reports'
 import { readSongFile, SONG_FILE_TYPES } from '../model/read-song-file'
@@ -15,7 +15,7 @@ interface FileImport {
   readonly view: ReactNode
 }
 
-export function useSongImport(keep: (song: SharedSong) => OwnSongId): FileImport {
+export function useSongImport(keep: (song: SharedSong) => PersonalSongId): FileImport {
   const navigate = useNavigate()
   return useFileImport('song', (song) => {
     const id = keep(song)

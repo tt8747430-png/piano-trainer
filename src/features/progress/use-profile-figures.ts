@@ -7,10 +7,10 @@ import { useTakes } from '@/entities/take'
 export function useProfileFigures(): ProfileFigures {
   const progress = useProgress((state) => state)
   const recordings = useTakes((state) => state.takes.length)
-  const ownSongs = usePieces((state) => state.songs.length)
+  const personalSongs = usePieces((state) => state.songs.length)
   const folders = useLibrary((state) => state.folders.length)
   return useMemo(
-    () => profileFigures(progress, { recordings, ownSongs, folders }),
-    [progress, recordings, ownSongs, folders],
+    () => profileFigures(progress, { recordings, personalSongs, folders }),
+    [progress, recordings, personalSongs, folders],
   )
 }
