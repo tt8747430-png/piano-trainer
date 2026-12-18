@@ -109,8 +109,8 @@ describe('a save that moved to a new key', () => {
       ? { items: saved['items'].map(String) }
       : { items: [] }
   const opened = (storage: Storage) =>
-    createSavedStore(
-      { key: 'pt-new', movedFrom: 'pt-old', version: 1, initial: { items: [] as string[] }, read },
+    createSavedStore<{ items: readonly string[] }>(
+      { key: 'pt-new', movedFrom: 'pt-old', version: 1, initial: { items: [] }, read },
       { storage, otherTabs: new EventTarget() },
     )
 
