@@ -1,5 +1,9 @@
 import * as v from 'valibot'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
+import { PAGE_PICTURES, PAINTS } from '@/shared/ui'
+
+export const SHELF_ICONS = ['hand', 'book'] as const
+const PICTURES = Object.keys(PAGE_PICTURES) as (keyof typeof PAGE_PICTURES)[]
 
 const GROUP_LISTS = [
   'progression-style',
@@ -20,6 +24,9 @@ export const groupSchema = v.pipe(
     order: contentOrder,
     name: textFor(true),
     shelf: v.optional(filledText),
+    paint: v.optional(v.picklist(PAINTS)),
+    picture: v.optional(v.picklist(PICTURES)),
+    icon: v.optional(v.picklist(SHELF_ICONS)),
   }),
   v.check(
     ({ id, of }) => id.startsWith(`${of}/`) && id.length > of.length + 1,
@@ -28,6 +35,18 @@ export const groupSchema = v.pipe(
   v.check(
     ({ of, shelf }) => shelf === undefined || of === 'exercise-group',
     'Only an exercise group sits on a shelf',
+  ),
+  v.check(
+    ({ of, paint }) => (of === 'exercise-group' || of === 'exercise-shelf') === (paint !== undefined),
+    'An exercise group or shelf has a paint, and only they do',
+  ),
+  v.check(
+    ({ of, icon }) => (of === 'exercise-shelf') === (icon !== undefined),
+    'An exercise shelf has an icon, and only it does',
+  ),
+  v.check(
+    ({ of, picture }) => picture === undefined || of === 'exercise-shelf',
+    'Only an exercise shelf has a picture',
   ),
 )
 

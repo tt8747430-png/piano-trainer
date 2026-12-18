@@ -66,6 +66,7 @@ const group = (
   order: number,
   [name, nameRu]: readonly [string, string],
   shelf?: string,
+  look: Record<string, string> = {},
 ): ContentItem => ({
   kind: 'group',
   id: `${of}/${key}`,
@@ -76,6 +77,7 @@ const group = (
     order,
     name: text(name, nameRu),
     ...(shelf === undefined ? {} : { shelf }),
+    ...look,
   },
 })
 
@@ -540,19 +542,34 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
   group('style-family', 'blues', 12, ['Blues', 'Блюз']),
   group('style-family', 'classical', 13, ['Classical', 'Классика']),
   group('style-family', 'patterns', 14, ['Piano patterns', 'Фактуры фортепиано']),
-  group('exercise-shelf', 'technique', 1, ['Finger technique', 'Техника пальцев']),
-  group('exercise-shelf', 'jazz', 2, ['Jazz vocabulary', 'Джазовый словарь']),
-  group('exercise-group', 'scales', 1, ['Scales', 'Гаммы']),
-  group('exercise-group', 'arpeggios', 2, ['Arpeggios', 'Арпеджио']),
-  group('exercise-group', 'barryHarris', 3, ['Barry Harris', 'Барри Харрис'], 'jazz'),
-  group('exercise-group', 'jonny', 4, ['Piano With Jonny', 'Piano With Jonny'], 'jazz'),
-  group('exercise-group', 'virtuoso', 5, ['The Virtuoso Pianist', 'Пианист-виртуоз'], 'technique'),
+  group('exercise-shelf', 'technique', 1, ['Finger technique', 'Техника пальцев'], undefined, {
+    paint: 'grass',
+    picture: 'drill',
+    icon: 'hand',
+  }),
+  group('exercise-shelf', 'jazz', 2, ['Jazz vocabulary', 'Джазовый словарь'], undefined, {
+    paint: 'lilac',
+    picture: 'sixdim',
+    icon: 'book',
+  }),
+  group('exercise-group', 'scales', 1, ['Scales', 'Гаммы'], undefined, { paint: 'sand' }),
+  group('exercise-group', 'arpeggios', 2, ['Arpeggios', 'Арпеджио'], undefined, { paint: 'sand' }),
+  group('exercise-group', 'barryHarris', 3, ['Barry Harris', 'Барри Харрис'], 'jazz', {
+    paint: 'lilac',
+  }),
+  group('exercise-group', 'jonny', 4, ['Piano With Jonny', 'Piano With Jonny'], 'jazz', {
+    paint: 'sky',
+  }),
+  group('exercise-group', 'virtuoso', 5, ['The Virtuoso Pianist', 'Пианист-виртуоз'], 'technique', {
+    paint: 'grass',
+  }),
   group(
     'exercise-group',
     'fiveFinger',
     6,
     ['Five-finger position', 'Позиция пяти пальцев'],
     'technique',
+    { paint: 'grass' },
   ),
   group('rh-figure-group', 'chords', 1, ['Chords', 'Аккорды']),
   group('rh-figure-group', 'broken', 2, ['Broken chords', 'Ломаные аккорды']),

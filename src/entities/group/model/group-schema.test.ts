@@ -8,12 +8,18 @@ const row = (more: object = {}) => ({
   order: 5,
   name: { en: 'The Virtuoso Pianist', ru: 'Пианист-виртуоз' },
   shelf: 'technique',
+  paint: 'grass',
   ...more,
 })
 
 describe('parseGroup', () => {
   it('reads a group named by its list and key', () => {
     expect(parseGroup('exercise-group/virtuoso', row())).toStrictEqual({ ok: true, value: row() })
+  })
+
+  it('refuses an exercise group without its paint, and a paint or icon where it does not belong', () => {
+    expect(parseGroup('exercise-group/virtuoso', row({ paint: undefined })).ok).toBe(false)
+    expect(parseGroup('exercise-group/virtuoso', row({ icon: 'hand' })).ok).toBe(false)
   })
 
   it('refuses an id outside its list, and a shelf on anything but an exercise group', () => {

@@ -10,8 +10,8 @@ const capital = (word) => word[0].toUpperCase() + word.slice(1)
 function accompaniment(load) {
   const { methodBooks, methodBookOf } = load.book
   const { courseById } = load.course
-  const { LEFT_FIGURES, RIGHT_FIGURES, partOfShelf, patternBook, patternGroups, patternsIn } =
-    load.pattern
+  const { figureBook, partOfShelf, patternBook, patternGroups, patternsIn } = load.pattern
+  const figures = figureBook()
   const { patternSample } = load.playback
   const book = patternBook([])
   const parts = [...methodBooks().map((each) => each.id), 'styles']
@@ -36,7 +36,7 @@ function accompaniment(load) {
           idea: pattern.idea.en,
           level: stage ? `Level ${STAGES.indexOf(stage) + 1}` : '',
           stage: stage ? capital(stage) : '',
-          hands: `LH: ${LEFT_FIGURES[pattern.lh].name.en} · RH: ${RIGHT_FIGURES[pattern.rh].name.en}`,
+          hands: `LH: ${figures.lh.get(pattern.lh).name.en} · RH: ${figures.rh.get(pattern.rh).name.en}`,
           lh: pattern.lh,
           rh: pattern.rh,
           notes,
@@ -50,16 +50,16 @@ function accompaniment(load) {
 }
 
 function exercises(load) {
-  const { GROUP_PAINT, SHELF_GROUPS, exercisesOnShelf } = load.exercise
+  const { exerciseShelves, groupsOnShelf, groupPaint, exercisesOnShelf } = load.exercise
   return Object.fromEntries(
-    ['technique', 'jazz'].map((shelf) => [
-      shelf,
-      SHELF_GROUPS[shelf].map((group) => ({
-        group,
-        name: load.practice.exercises.groups[group],
-        paint: GROUP_PAINT[group] ?? 'sand',
-        rows: exercisesOnShelf(shelf)
-          .filter((each) => each.group === group)
+    exerciseShelves().map((shelf) => [
+      shelf.key,
+      groupsOnShelf(shelf.key).map((group) => ({
+        group: group.key,
+        name: group.name.en,
+        paint: groupPaint(group),
+        rows: exercisesOnShelf(shelf.key)
+          .filter((each) => each.group === group.key)
           .map((each) => ({
             id: each.id,
             name: each.name.en,

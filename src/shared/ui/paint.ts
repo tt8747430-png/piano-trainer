@@ -1,6 +1,7 @@
 import type { KeyRole } from '@/shared/lib/music'
 
-export type Paint = 'plain' | 'sand' | 'sky' | 'grass' | 'yellow' | 'lilac'
+export const PAINTS = ['plain', 'sand', 'sky', 'grass', 'yellow', 'lilac'] as const
+export type Paint = (typeof PAINTS)[number]
 
 export const PAINT: Readonly<
   Record<

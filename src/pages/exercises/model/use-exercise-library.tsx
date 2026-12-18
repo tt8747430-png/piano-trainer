@@ -30,10 +30,16 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
   const store = usePracticeLibraryStoreApi()
   const exercised = useProgress(selectExercised)
   const today = localDay(new Date())
-  const groups = groupsOnShelf(shelf).map(({ key, name }) => ({
+  const shelfGroups = groupsOnShelf(shelf)
+  const groups = shelfGroups.map(({ key, name }) => ({
     id: key,
     name: localText(name, locale),
   }))
+  const paintOf = (key: string) => {
+    const group = shelfGroups.find((each) => each.key === key)
+    if (!group) throw new Error(`The exercise group "${key}" is not on the shelf "${shelf}"`)
+    return groupPaint(group)
+  }
   const items = exercisesOnShelf(shelf).map((exercise): LibraryItem => {
     const { group } = exercise
     const favourite = favourites.includes(exercise.id)
@@ -43,7 +49,7 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
       detail: localText(exercise.focus ?? exercise.trains, locale),
       group,
       stage: exercise.stage,
-      picture: { text: exercise.mark ?? '', paint: groupPaint(group) },
+      picture: { text: exercise.mark ?? '', paint: paintOf(group) },
       link: <Link to="/practice/exercises/$exerciseId" params={{ exerciseId: exercise.id }} />,
       favourite,
       actions: [

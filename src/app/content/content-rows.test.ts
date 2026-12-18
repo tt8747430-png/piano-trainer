@@ -67,6 +67,7 @@ describe('danglingLinks', () => {
           order: 9,
           name: text('Etudes'),
           shelf: 'classics',
+          paint: 'sand',
         },
       },
       {

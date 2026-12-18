@@ -77,7 +77,7 @@ export { RootGrid } from './pickers/RootGrid'
 export { PitchPicker } from './pickers/PitchPicker'
 export { usualName } from './pickers/usual-name'
 
-export { PAINT, ROLE_PAINT, type Paint } from './paint'
+export { PAINT, PAINTS, ROLE_PAINT, type Paint } from './paint'
 export { ProgressionTiles } from './ProgressionTiles'
 export { RoleLegend, RoleTile, RoleTiles } from './RoleTiles'
 export { Docked } from './Docked'

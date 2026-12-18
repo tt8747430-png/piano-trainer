@@ -1,21 +1,24 @@
-import { BookOpen, Hand } from 'lucide-react'
+import { BookOpen, Hand, type LucideIcon } from 'lucide-react'
+import type { Group } from '@/entities/group/@x/exercise'
 import { PAGE_PICTURES, type Paint, type Tile } from '@/shared/ui'
-import type { ExerciseGroup, ExerciseShelf } from '../model/types'
 
-const SHELF_TILES: Readonly<Partial<Record<ExerciseShelf, Tile>>> = {
-  technique: { icon: Hand, paint: 'grass', picture: PAGE_PICTURES.drill },
-  jazz: { icon: BookOpen, paint: 'lilac', picture: PAGE_PICTURES.sixdim },
+const SHELF_ICON: Readonly<Record<NonNullable<Group['icon']>, LucideIcon>> = {
+  hand: Hand,
+  book: BookOpen,
 }
 
-const NEW_SHELF: Tile = { icon: BookOpen, paint: 'sand' }
-
-export const shelfTile = (shelf: ExerciseShelf): Tile => SHELF_TILES[shelf] ?? NEW_SHELF
-
-const GROUP_PAINT: Readonly<Partial<Record<ExerciseGroup, Paint>>> = {
-  virtuoso: 'grass',
-  fiveFinger: 'grass',
-  barryHarris: 'lilac',
-  jonny: 'sky',
+function painted(group: Group): Paint {
+  if (!group.paint) throw new Error(`The exercise group or shelf "${group.key}" has no paint`)
+  return group.paint
 }
 
-export const groupPaint = (group: ExerciseGroup): Paint => GROUP_PAINT[group] ?? 'sand'
+export function shelfTile(shelf: Group): Tile {
+  if (!shelf.icon) throw new Error(`The exercise shelf "${shelf.key}" has no icon`)
+  return {
+    icon: SHELF_ICON[shelf.icon],
+    paint: painted(shelf),
+    ...(shelf.picture ? { picture: PAGE_PICTURES[shelf.picture] } : {}),
+  }
+}
+
+export const groupPaint = (group: Group): Paint => painted(group)

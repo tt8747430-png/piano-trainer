@@ -3,16 +3,11 @@ import type { LocalText } from '@/shared/i18n/local-text'
 import { inContentOrder } from '@/shared/lib'
 import { groupRowId, parseGroup, type GroupList, type GroupRow } from './group-schema'
 
-export interface Group {
-  readonly key: string
-  readonly name: LocalText
-  readonly shelf?: string
-}
+export type Group = Omit<GroupRow, 'id' | 'of' | 'order'> & { readonly key: string }
 
-const groupOf = ({ id, of, name, shelf }: GroupRow): Group => ({
+const groupOf = ({ id, of, order: _order, ...rest }: GroupRow): Group => ({
   key: id.slice(of.length + 1),
-  name,
-  ...(shelf === undefined ? {} : { shelf }),
+  ...rest,
 })
 
 const lists = perContentRevision(() => {
