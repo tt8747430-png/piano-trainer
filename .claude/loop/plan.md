@@ -10,11 +10,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: deploy backup + live function check done; waiting on Collection + second review
+- Reached: second review: 1,2,3,6 fixed (1a5ec4d1a, 79e3ba092); 4 decided (no redirects); 5,7 next; Collection agent resumed
 - Checklist: Whole plan 7/36 (22%) · now T6
-- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (100%); One Collection for folders (10%); Code review of T1 to T6, fix findings (70%); Deploy: database migrations, merge to main (20%)
+- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (100%); One Collection for folders (10%); Code review of T1 to T6, fix findings (85%); Deploy: database migrations, merge to main (30%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-18; local session) "And don't forget to report your progress." (Standing: every step reports on the checklist and in the chat line, with the whole-plan view.)
 
 - [ ] (owner, 2026-12-18; local session) "What is the state of the consolidation plan and the songs' consolidation to be like the Dorico format, and what is the current state?" (Answer given: whole plan 7/36; T8 not started as a task, about a third exists: players, groups, layouts and parts built; layout options partial; sections still structural; meter/key per section only; no pages, flows, voices 3-4, instrument changes, divided sections or shared-music versions.)
 - [ ] (owner, 2026-12-18; local session) "The database deploys, and you can merge to main after we finish the T6 and run a code review agent for all the tasks up to T6." (Plan: finish T6 (ids, Collection); then a code-review agent over everything from T1 to T6 (main..develop); fix what it finds; full suite and build; apply the database migrations; merge develop to main.)
