@@ -437,6 +437,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
       page numbers, range warnings, retrospective record). Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data). Last round, 2026-12-11: long mordent, giocoso/appassionato/misterioso,
       allargando/calando/morendo/smorzando, Tempo primo, MusicXML round-trips of tempo words, tuplet looks and hairpin
       words, Make into one system, the review's fixes. Done: every file of `dorico/score-editing/` audited.
-- [x] [consolidation-T6b] No separate "Made by you" screen: personal courses on the Courses shelves, personal lessons beside the levels; canvas board first, then port; /your-lessons, YoursPage, YOURS_* go.
-
-In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go. Done 2026-12-18 (080225983, canvas v1162).
+- [x] [consolidation-T6b] No separate "Made by you" screen: personal courses on the Courses shelves, personal lessons beside the levels; canvas board first, then port; /your-lessons, YoursPage, YOURS_* go. Done 2026-12-18 (080225983, canvas v1162).
