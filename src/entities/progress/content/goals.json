@@ -1,0 +1,17 @@
+{
+  "badges": [
+    { "id": "streak", "figure": "bestStreak", "tiers": [3, 7, 30, 100] },
+    { "id": "repertoire", "figure": "songsLearned", "tiers": [1, 5, 15, 40] },
+    { "id": "lessons", "figure": "lessonsDone", "tiers": [1, 10, 30, 75] },
+    { "id": "scales", "figure": "keysPractised", "tiers": [3, 8, 15, 24] },
+    { "id": "devotion", "figure": "daysPractised", "tiers": [7, 30, 100, 365] },
+    { "id": "library", "figure": "libraryBuilt", "tiers": [1, 5, 15, 40] }
+  ],
+  "milestones": [
+    { "id": "first-lesson", "figure": "lessonsDone", "goal": 1 },
+    { "id": "first-recording", "figure": "recordings", "goal": 1 },
+    { "id": "first-published", "figure": "published", "goal": 1 },
+    { "id": "first-midi", "figure": "midi", "goal": 1 },
+    { "id": "perfect-take", "figure": "bestAccuracy", "goal": 100 }
+  ]
+}

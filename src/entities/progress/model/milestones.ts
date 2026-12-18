@@ -1,3 +1,4 @@
+import goals from '../content/goals.json'
 import { badgesOf, type BadgeFigures } from './badges'
 import { practiceRecord } from './record'
 import { practiceSeconds } from './time'
@@ -11,22 +12,40 @@ export interface ProfileFigures extends BadgeFigures {
   readonly bestAccuracy: number
 }
 
-export const MILESTONES = [
-  { id: 'first-lesson', figure: 'lessonsDone', goal: 1 },
-  { id: 'first-recording', figure: 'recordings', goal: 1 },
-  { id: 'first-published', figure: 'published', goal: 1 },
-  { id: 'first-midi', figure: 'midi', goal: 1 },
-  { id: 'perfect-take', figure: 'bestAccuracy', goal: 100 },
-] as const satisfies readonly {
-  id: string
-  figure: keyof ProfileFigures
-  goal: number
-}[]
-
-export type MilestoneId = (typeof MILESTONES)[number]['id']
+export const MILESTONE_IDS = [
+  'first-lesson',
+  'first-recording',
+  'first-published',
+  'first-midi',
+  'perfect-take',
+] as const
+export type MilestoneId = (typeof MILESTONE_IDS)[number]
 
 export const isMilestoneId = (value: unknown): value is MilestoneId =>
-  MILESTONES.some((milestone) => milestone.id === value)
+  MILESTONE_IDS.some((id) => id === value)
+
+const MILESTONE_FIGURES: readonly (keyof ProfileFigures)[] = [
+  'lessonsDone',
+  'recordings',
+  'published',
+  'midi',
+  'bestAccuracy',
+]
+
+interface Milestone {
+  readonly id: MilestoneId
+  readonly figure: keyof ProfileFigures
+  readonly goal: number
+}
+
+export const MILESTONES: readonly Milestone[] = goals.milestones.map((row) => {
+  const figure = MILESTONE_FIGURES.find((each) => each === row.figure)
+  if (!isMilestoneId(row.id) || !figure)
+    throw new Error(`Milestone "${row.id}" is not one the app draws`)
+  return { id: row.id, figure, goal: row.goal }
+})
+if (MILESTONES.length !== MILESTONE_IDS.length)
+  throw new Error('The milestones in goals.json must be the ones the app draws')
 
 export const levelOf = (seconds: number): number => Math.floor(Math.sqrt(seconds / 60 / 10))
 

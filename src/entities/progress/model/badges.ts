@@ -1,3 +1,4 @@
+import goals from '../content/goals.json'
 export interface BadgeFigures {
   readonly bestStreak: number
   readonly songsLearned: number
@@ -10,22 +11,58 @@ export interface BadgeFigures {
 export const TIERS = ['bronze', 'silver', 'gold', 'platinum'] as const
 export type Tier = (typeof TIERS)[number]
 
+export const BADGE_IDS = [
+  'streak',
+  'repertoire',
+  'lessons',
+  'scales',
+  'devotion',
+  'library',
+] as const
+export type BadgeId = (typeof BADGE_IDS)[number]
+
+type Tiers = readonly [number, number, number, number]
+
 interface BadgeDef {
-  readonly id: 'streak' | 'repertoire' | 'lessons' | 'scales' | 'devotion' | 'library'
+  readonly id: BadgeId
   readonly figure: keyof BadgeFigures
-  readonly tiers: readonly [number, number, number, number]
+  readonly tiers: Tiers
 }
 
-export type BadgeId = BadgeDef['id']
-
-const BADGES: readonly BadgeDef[] = [
-  { id: 'streak', figure: 'bestStreak', tiers: [3, 7, 30, 100] },
-  { id: 'repertoire', figure: 'songsLearned', tiers: [1, 5, 15, 40] },
-  { id: 'lessons', figure: 'lessonsDone', tiers: [1, 10, 30, 75] },
-  { id: 'scales', figure: 'keysPractised', tiers: [3, 8, 15, 24] },
-  { id: 'devotion', figure: 'daysPractised', tiers: [7, 30, 100, 365] },
-  { id: 'library', figure: 'libraryBuilt', tiers: [1, 5, 15, 40] },
+const BADGE_FIGURES: readonly (keyof BadgeFigures)[] = [
+  'bestStreak',
+  'songsLearned',
+  'lessonsDone',
+  'keysPractised',
+  'daysPractised',
+  'libraryBuilt',
 ]
+
+export const isBadgeId = (value: unknown): value is BadgeId => BADGE_IDS.some((id) => id === value)
+
+function badgeOf(row: { id: string; figure: string; tiers: readonly number[] }): BadgeDef {
+  const figure = BADGE_FIGURES.find((each) => each === row.figure)
+  const [bronze, silver, gold, platinum, ...more] = row.tiers
+  if (!isBadgeId(row.id) || !figure) throw new Error(`Badge "${row.id}" is not one the app draws`)
+  if (
+    platinum === undefined ||
+    bronze === undefined ||
+    silver === undefined ||
+    gold === undefined ||
+    more.length > 0
+  )
+    throw new Error(`Badge "${row.id}" needs four tiers`)
+  if (!(bronze < silver && silver < gold && gold < platinum))
+    throw new Error(`Badge "${row.id}": its tiers must rise`)
+  return { id: row.id, figure, tiers: [bronze, silver, gold, platinum] }
+}
+
+const BADGES: readonly BadgeDef[] = goals.badges.map(badgeOf)
+if (
+  BADGES.length !== BADGE_IDS.length ||
+  BADGE_IDS.some((id) => !BADGES.some((each) => each.id === id))
+)
+  throw new Error('The badges in goals.json must be the ones the app draws')
 
 export interface Badge {
   readonly id: BadgeId
@@ -34,7 +71,7 @@ export interface Badge {
   readonly tier: Tier | null
   readonly have: number
   readonly next: number | null
-  readonly tiers: BadgeDef['tiers']
+  readonly tiers: Tiers
 }
 
 export function badgesOf(figures: BadgeFigures): Badge[] {
@@ -52,6 +89,3 @@ export function badgesOf(figures: BadgeFigures): Badge[] {
     }
   })
 }
-
-export const isBadgeId = (value: unknown): value is BadgeId =>
-  BADGES.some((badge) => badge.id === value)
