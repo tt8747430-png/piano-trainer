@@ -7,6 +7,7 @@ import {
   TICKS_PER_BEAT,
   type Midi,
   type Tick,
+  type OtherVoice,
 } from '@/shared/lib/music'
 import {
   barClicks,
@@ -54,6 +55,7 @@ export interface NoteSound {
   readonly held?: number
   readonly part?: NoteHand
   readonly staff?: number
+  readonly voice?: OtherVoice
   readonly instrument?: PitchedInstrument
   readonly cents?: number
 }
@@ -288,6 +290,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
         (balanced[i] ?? 1),
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
+      ...(n.voice ? { voice: n.voice } : {}),
       ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
       ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
     }
@@ -407,6 +410,7 @@ export function beatGroupSounds(
         velocity: n.velocity,
         part: n.hand,
         ...(n.staff === undefined ? {} : { staff: n.staff }),
+        ...(n.voice ? { voice: n.voice } : {}),
         ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
         ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
       },

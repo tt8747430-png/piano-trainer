@@ -15,6 +15,7 @@ import {
   type TrackId,
   type TrackSound,
   type ScoreTrack,
+  voiceTrack,
 } from '@/features/playback'
 import { ROOMS } from '@/shared/api/audio'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
@@ -108,14 +109,25 @@ export function AudioPanel({
   const volume = useFold('player.audio.volume')
   const liveFold = useFold('player.audio.live')
   const laptop = useMediaQuery(LAPTOP)
-  const level = (id: TrackId) => (id === 'recording' ? sound.recording : (sound.staves[id] ?? 100))
-  const setLevel = (id: TrackId, percent: number) =>
-    id === 'recording'
-      ? setSound(settings, { recording: percent })
-      : setStaffVolume(settings, id, percent)
-  const ids = tracks.map((track) => track.id)
-  const soloed = (id: TrackId) => tracks.length > 1 && isSolo(staves, [id], ids)
-  const solo = (id: TrackId) => onStaves(withSolo(staves, [id], ids))
+  const level = (id: TrackId) =>
+    id === 'recording' ? sound.recording : isStaffId(id) ? (sound.staves[id] ?? 100) : 100
+  const setLevel = (id: TrackId, percent: number) => {
+    if (id === 'recording') setSound(settings, { recording: percent })
+    else if (isStaffId(id)) setStaffVolume(settings, id, percent)
+  }
+  const voicesOf = (track: ScoreTrack): TrackId[] => {
+    const staff = track.id
+    return isStaffId(staff) ? (track.voices ?? []).map((voice) => voiceTrack(staff, voice)) : []
+  }
+  const ids = tracks.flatMap((track) => [track.id, ...voicesOf(track)])
+  const group = (id: TrackId): TrackId[] => {
+    const own = tracks.find((track) => track.id === id)
+    if (own) return [id, ...voicesOf(own)]
+    const staff = tracks.find((track) => voicesOf(track).includes(id))
+    return staff ? [staff.id, id] : [id]
+  }
+  const soloed = (id: TrackId) => ids.length > 1 && isSolo(staves, group(id), ids)
+  const solo = (id: TrackId) => onStaves(withSolo(staves, group(id), ids))
   const head = cn('flex items-center', laptop ? 'min-h-11' : 'min-h-12')
   const name = cn('font-semibold', laptop ? 'text-subhead' : 'text-base leading-5')
   return (
@@ -260,6 +272,27 @@ export function AudioPanel({
               onChange={(percent) => setLevel(track.id, percent)}
             />
             {isStaffId(track.id) ? <StaffPan staff={track.id} part={track.label} /> : null}
+            {voicesOf(track).map((id, at) => {
+              const voice = track.voices?.[at] ?? 1
+              const part = t('audio.voiceOf', { part: track.label, n: voice })
+              return (
+                <div key={id} role="group" aria-label={part} className={cn(head, 'gap-1 ps-7')}>
+                  <span className="min-w-0 flex-1 truncate">{t('audio.voice', { n: voice })}</span>
+                  <PartToggle
+                    label={t('audio.solo', { part })}
+                    on={soloed(id)}
+                    onPress={() => solo(id)}
+                  >
+                    <SoloIcon aria-hidden className="size-5" strokeWidth={1.8} />
+                  </PartToggle>
+                  <MuteToggle
+                    part={part}
+                    sound={soundOf(staves, id)}
+                    onPress={() => onStaves(withNextSound(staves, id))}
+                  />
+                </div>
+              )
+            })}
           </div>
         ))}
       </AudioSection>

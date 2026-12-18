@@ -385,6 +385,8 @@ export const player = {
     rooms: { off: 'Off', studio: 'Studio', hall: 'Hall', cathedral: 'Cathedral' },
     volume: 'Volume',
     master: 'Master volume',
+    voice: 'Voice {{n}}',
+    voiceOf: '{{part}}, voice {{n}}',
     solo: 'Solo {{part}}',
     mute: 'Mute {{part}}',
     halfMute: 'Half mute {{part}}',

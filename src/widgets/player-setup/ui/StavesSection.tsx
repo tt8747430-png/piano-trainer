@@ -1,5 +1,6 @@
 import { MicVocal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { isStaffId } from '@/shared/lib/notation'
 import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import {
   trackOf,
@@ -35,11 +36,12 @@ export function StavesSection({
   const inSight = tracks.filter((track) => track.drawn && trackOf(staves, track.id).show).length
   const settings = useSettingsStoreApi()
   const sound = useSettings(selectSound)
-  const volume = (id: TrackId) => (id === 'recording' ? sound.recording : (sound.staves[id] ?? 100))
-  const setVolume = (id: TrackId, percent: number) =>
-    id === 'recording'
-      ? setSound(settings, { recording: percent })
-      : setStaffVolume(settings, id, percent)
+  const volume = (id: TrackId) =>
+    id === 'recording' ? sound.recording : isStaffId(id) ? (sound.staves[id] ?? 100) : 100
+  const setVolume = (id: TrackId, percent: number) => {
+    if (id === 'recording') setSound(settings, { recording: percent })
+    else if (isStaffId(id)) setStaffVolume(settings, id, percent)
+  }
   return (
     <Group surface="bare" title={t('staves.title')} info={t('staves.about')}>
       <div role="group" aria-label={t('staves.title')} className="overflow-hidden card">

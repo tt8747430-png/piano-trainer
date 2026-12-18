@@ -34,6 +34,7 @@ import {
   withTrack,
   writtenBarAt,
   useScoreTracks,
+  voicesByStaff,
 } from '@/features/playback'
 import { PieceInversions } from '@/features/preferences'
 import { singleStaff } from '@/shared/lib/notation'
@@ -114,6 +115,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       staves: group === 'own' ? search.staves : stavesParam(next),
     })
   }
+  const voicesOfPlay = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
   const tracks = useScoreTracks({
     staves: (performance.staves ?? []).map(({ clef }, place) => ({
       clef,
@@ -121,6 +123,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     })),
     piano: !isLeadSheet(piece),
     recording: piece.recording !== undefined,
+    voices: voicesOfPlay,
   })
   const title = entryTitles(piece, locale).primary
   const navigate = useNavigate()

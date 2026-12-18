@@ -402,6 +402,8 @@ export const player: LocaleResources['player'] = {
     rooms: { off: 'Нет', studio: 'Студия', hall: 'Зал', cathedral: 'Собор' },
     volume: 'Громкость',
     master: 'Общая громкость',
+    voice: 'Голос {{n}}',
+    voiceOf: '{{part}}, голос {{n}}',
     solo: 'Соло: {{part}}',
     mute: 'Без звука: {{part}}',
     halfMute: 'Вполголоса: {{part}}',

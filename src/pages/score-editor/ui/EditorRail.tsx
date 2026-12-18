@@ -15,7 +15,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
-import { useLiveTempo, useScoreTracks } from '@/features/playback'
+import { useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
 import { RailActs } from '@/features/shortcuts-help'
 import { useSectionKeys } from './use-section-keys'
@@ -286,9 +286,15 @@ export function EditorView() {
 export function EditorAudio() {
   const { meta } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
-  const tracks = useScoreTracks({ staves: draft.staves, piano: !draft.leadSheet, recording: false })
-  const [staves, setStaves] = useEditorStaves()
   const performance = useMemo(() => arrangeDraft(draft), [draft])
+  const voices = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
+  const tracks = useScoreTracks({
+    staves: draft.staves,
+    piano: !draft.leadSheet,
+    recording: false,
+    voices,
+  })
+  const [staves, setStaves] = useEditorStaves()
   const live = useLiveTempo(meta.id, performance, draft.tempo)
   return <AudioPanel tracks={tracks} staves={staves} onStaves={setStaves} live={live} />
 }
