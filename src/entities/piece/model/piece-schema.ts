@@ -1,5 +1,4 @@
 import * as v from 'valibot'
-import { SECTION_KINDS } from '@/shared/lib/arrangement'
 import {
   chordSize,
   clef,
@@ -20,9 +19,10 @@ import { layoutFormatSchema, notationRulesSchema } from './piece-layout'
 import { scoreHeaderSchema } from './score-header'
 import type { PieceMusic } from './music'
 import { musicSplit } from './layout-split'
+import { sharedSectionsIntoLines } from './sections-step'
+import { KEY_TEXTS } from './key-text'
 import {
   CREDIT_ROLES,
-  KEY_TEXTS,
   INSTRUMENTS,
   PLAYER_KINDS,
   type ChartPiece,
@@ -50,7 +50,7 @@ const MUSIC_FIELDS = [
   'tempo',
   'tempoTo',
   'pattern',
-  'sections',
+  'lines',
   'staves',
   'leadSheet',
   'hands',
@@ -101,18 +101,6 @@ export function entryFields(published: boolean) {
 
 function pieceSchemas(published: boolean) {
   const text = textFor(published)
-  const section = v.strictObject({
-    kind: v.picklist(SECTION_KINDS),
-    n: v.optional(count),
-    label: v.optional(v.string()),
-    last: v.optional(v.boolean()),
-    detail: v.optional(text),
-    key: v.optional(keyText),
-    meter: v.optional(meter),
-    pattern: v.optional(patternId),
-    lines: list(v.string()),
-    words: v.optional(list(list(v.string()))),
-  })
   const entry = entryFields(published)
   const played = {
     ...entry,
@@ -134,7 +122,7 @@ function pieceSchemas(published: boolean) {
   const chart = {
     ...played,
     kind: v.picklist(['song', 'study']),
-    sections: list(section),
+    lines: list(v.string()),
     staves: v.optional(
       list(
         v.strictObject({
@@ -153,7 +141,7 @@ function pieceSchemas(published: boolean) {
         v.strictObject({
           id: v.string(),
           name: text,
-          sections: v.record(v.pipe(v.string(), v.regex(/^\d+$/)), list(v.string())),
+          lines: v.record(v.pipe(v.string(), v.regex(/^\d+$/)), v.string()),
         }),
       ),
     ),
@@ -230,7 +218,7 @@ function pieceSchemas(published: boolean) {
     recording,
     kind: v.literal('song'),
     chordSize: v.strictObject({ default: chordSize, choosable: v.boolean() }),
-    progression: v.union([v.string(), list(section)]),
+    progression: v.union([v.string(), list(v.string())]),
   })
   const collectionSong: v.GenericSchema<unknown, CollectionSong> = v.strictObject({
     ...chart,
@@ -246,11 +234,13 @@ const drafted = pieceSchemas(false)
 export const pieceRecordSchema = v.union([published.chartRecord, published.degreeRecord])
 export const collectionSongSchema = published.collectionSong
 
+const songBody = (body: unknown): unknown => sharedSectionsIntoLines(musicSplit(body))
+
 export function parsePieceRecord(body: unknown): Parsed<PieceRecord> {
   const degree = typeof body === 'object' && body !== null && 'progression' in body
   return degree
-    ? parseWith(published.degreeRecord, body)
-    : parseWith(published.chartRecord, musicSplit(body))
+    ? parseWith(published.degreeRecord, sharedSectionsIntoLines(body))
+    : parseWith(published.chartRecord, songBody(body))
 }
 
 function withOwnRecording(entry: Piece, record: PieceRecord): Piece {
@@ -272,7 +262,7 @@ export function parsePieceUpdate(entry: Piece, body: unknown): Parsed<Piece> {
 }
 
 export const parseCollectionSong = (id: string, body: unknown): Parsed<CollectionSong> =>
-  parseRow(published.collectionSong, id, musicSplit(body))
+  parseRow(published.collectionSong, id, songBody(body))
 
 export const parseCollectionSongDraft = (id: string, body: unknown): Parsed<CollectionSong> =>
-  parseRow(drafted.collectionSong, id, musicSplit(body))
+  parseRow(drafted.collectionSong, id, songBody(body))

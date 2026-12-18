@@ -19,7 +19,7 @@ const song: ChartPiece = {
   meter: '3/4',
   tempo: 90,
   pattern: 'M1',
-  sections: [{ kind: 'verse', lines: ['G C D G'] }],
+  lines: ['{verse} G C D G'],
 }
 
 const made = (fields: object = {}) => ({ ...song, collection: 'hymns', ...fields })
@@ -44,11 +44,7 @@ describe('parsePieceRecord', () => {
     ['a key that is no key', 'key', { ...song, key: 'H' }],
     ['a meter that is no meter', 'meter', { ...song, meter: '4/5' }],
     ['a pattern with no id', 'pattern', { ...song, pattern: '' }],
-    [
-      'a section of no known kind',
-      'sections.0.kind',
-      { ...song, sections: [{ kind: 'coda', lines: [] }] },
-    ],
+    ['a line that is no text', 'lines.0', { ...song, lines: [3] }],
     [
       'a staff in an unknown clef',
       'staves.0.clef',

@@ -160,7 +160,7 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
       meter: '4/4',
       tempo: 80,
       pattern: 'M1',
-      sections: [{ kind: 'verse', lines: ['Dm Gm', 'A Dm'] }],
+      lines: ['{verse} Dm Gm', 'A Dm'],
     },
   },
   {

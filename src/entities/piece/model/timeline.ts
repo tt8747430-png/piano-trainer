@@ -60,7 +60,7 @@ export function chordsAt(bar: DraftBar): (DraftChord & { readonly ticks: Tick })
 }
 
 export function sectionKey(draft: Draft, section: number): Key {
-  const written = draft.sections[section]?.heading.key
+  const written = draft.sections[section]?.mark.key
   return (written === undefined ? null : parseKey(written)) ?? draft.key
 }
 
@@ -68,7 +68,7 @@ export const keyAt = (draft: Draft, tick: Tick): Key =>
   sectionKey(draft, barAt(draft, tick).section)
 
 export const sectionMeter = (draft: Draft, section: number): Meter =>
-  draft.sections[section]?.heading.meter ?? draft.meter
+  draft.sections[section]?.mark.meter ?? draft.meter
 
 export const meterAt = (draft: Draft, tick: Tick): Meter =>
   sectionMeter(draft, barAt(draft, tick).section)

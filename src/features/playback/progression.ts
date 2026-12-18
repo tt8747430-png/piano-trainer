@@ -1,5 +1,5 @@
 import type { Patterns } from '@/entities/pattern'
-import { arrangePiece, keyText, type Piece } from '@/entities/piece'
+import { arrangePiece, keyText, sectionToken, type Piece } from '@/entities/piece'
 import type { Performance } from '@/shared/lib/arrangement'
 import { numeralText, walkKeys, type Key, type Numeral } from '@/shared/lib/music'
 import { PROGRESSION, type ProgressionChoice } from './progression-choice'
@@ -19,11 +19,9 @@ export function progressionSong(choice: ProgressionChoice): Piece {
     tempo: PROGRESSION.tempo,
     pattern: choice.pattern,
     chordSize: { default: choice.chordSize, choosable: false },
-    progression: keys.map((key) => ({
-      kind: 'part',
-      key: keyText(key),
-      lines: [line(choice.numerals)],
-    })),
+    progression: keys.map(
+      (key) => `${sectionToken({ kind: 'part', key: keyText(key) })} ${line(choice.numerals)}`,
+    ),
   }
 }
 

@@ -6,8 +6,9 @@ import {
   harmonyChart,
   isDegreePiece,
   isPiece,
-  plannedSongCollections,
   type Piece,
+  plannedSongCollections,
+  sectionMarks,
 } from '@/entities/piece'
 import type { LocalText } from '@/shared/i18n'
 import { chartToSheet, isSheetSectionKind, sheetToText } from '@/shared/lib/arrangement'
@@ -21,7 +22,7 @@ interface SongShelf {
 function songsOf(piece: Piece): ChordSheetSong[] {
   if (piece.kind !== 'song' || isDegreePiece(piece)) return []
   const written = chartOf(piece)
-  const kinds = piece.sections.map((section) =>
+  const kinds = sectionMarks(piece.lines).map((section) =>
     section.kind === 'part' && section.label === 'B'
       ? 'bridge'
       : isSheetSectionKind(section.kind)

@@ -8,12 +8,11 @@ import {
   lyricsStaff,
   isDegreePiece,
   type ChartPiece,
-  type KeyText,
   type Piece,
   type PieceStaff,
-  type Section,
   type StaffName,
 } from './types'
+import type { KeyText } from './key-text'
 
 export interface PieceMusic extends Pick<
   ChartPiece,
@@ -25,7 +24,7 @@ export interface PieceMusic extends Pick<
   | 'tempo'
   | 'tempoTo'
   | 'pattern'
-  | 'sections'
+  | 'lines'
   | 'staves'
   | 'leadSheet'
   | 'hands'
@@ -57,7 +56,7 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     tempo: piece.tempo,
     ...(piece.tempoTo ? { tempoTo: piece.tempoTo } : {}),
     pattern: piece.pattern,
-    sections: piece.sections,
+    lines: piece.lines,
     ...staves,
     ...(piece.leadSheet && staves.staves ? { leadSheet: true } : {}),
     ...(piece.hands === undefined ? {} : { hands: piece.hands }),
@@ -122,18 +121,6 @@ const sameStaff = (a: PieceStaff, b: PieceStaff) =>
   (a.transposition ?? 0) === (b.transposition ?? 0) &&
   a.notes === b.notes
 
-const sameSection = (a: Section, b: Section) =>
-  a.kind === b.kind &&
-  a.n === b.n &&
-  a.label === b.label &&
-  a.last === b.last &&
-  sameText(a.detail, b.detail) &&
-  a.key === b.key &&
-  a.meter === b.meter &&
-  a.pattern === b.pattern &&
-  a.lines.length === b.lines.length &&
-  a.lines.every((line, i) => line === b.lines[i])
-
 export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.title === b.title &&
   HEADER_FIELDS.every((field) => a.header?.[field] === b.header?.[field]) &&
@@ -164,11 +151,8 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.lyricsOn === b.lyricsOn &&
   JSON.stringify(a.words ?? []) === JSON.stringify(b.words ?? []) &&
   (a.pedal ?? '') === (b.pedal ?? '') &&
-  a.sections.length === b.sections.length &&
-  a.sections.every((section, i) => {
-    const other = b.sections[i]
-    return other !== undefined && sameSection(section, other)
-  })
+  a.lines.length === b.lines.length &&
+  a.lines.every((line, i) => line === b.lines[i])
 
 const KEY_ACCIDENTALS = { [-1]: 'b', 0: '', 1: '#' } as const
 

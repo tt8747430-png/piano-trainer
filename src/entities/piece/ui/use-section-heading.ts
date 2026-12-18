@@ -2,9 +2,10 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useLocale } from '@/shared/i18n'
 import { sectionKindName } from '@/shared/lib/arrangement'
-import { isDegreePiece, type Piece, type Section } from '../model/types'
+import { sectionMarks, type SectionMark } from '../model/section-mark'
+import { isDegreePiece, type Piece } from '../model/types'
 
-export function useSectionHeading(): (section: Section) => string {
+export function useSectionHeading(): (section: SectionMark) => string {
   const { t } = useTranslation('piece')
   const locale = useLocale()
   return useCallback(
@@ -37,10 +38,10 @@ export function usePieceHeadingsOf(): (piece: Piece) => readonly string[] {
   const heading = useSectionHeading()
   return useCallback(
     (piece) => {
-      if (!isDegreePiece(piece)) return piece.sections.map(heading)
+      if (!isDegreePiece(piece)) return sectionMarks(piece.lines).map(heading)
       return typeof piece.progression === 'string'
         ? [t('progression')]
-        : piece.progression.map(heading)
+        : sectionMarks(piece.progression).map(heading)
     },
     [heading, t],
   )

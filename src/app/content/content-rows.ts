@@ -7,6 +7,7 @@ import { parseJourney, parseLesson, type Lesson, type LessonSection } from '@/en
 import { parseTemplate } from '@/entities/course'
 import { parseFigureRow, parsePattern, parseStyle } from '@/entities/pattern'
 import {
+  lineMark,
   parseCollectionSong,
   parsePieceRecord,
   type CollectionSong,
@@ -94,12 +95,8 @@ const lessonLinks = (lesson: Lesson): Link[] => sectionLinks(lesson.sections, 's
 
 function pieceLinks(piece: PieceRecord | CollectionSong): Link[] {
   const book = piece.source ? [{ field: 'source.book', to: `collection ${piece.source.book}` }] : []
-  const sections =
-    'sections' in piece
-      ? piece.sections
-      : typeof piece.progression === 'string'
-        ? []
-        : piece.progression
+  const lines =
+    'lines' in piece ? piece.lines : typeof piece.progression === 'string' ? [] : piece.progression
   const collection =
     'collection' in piece
       ? [{ field: 'collection', to: `song collection ${piece.collection}` }]
@@ -108,9 +105,10 @@ function pieceLinks(piece: PieceRecord | CollectionSong): Link[] {
     ...book,
     ...collection,
     { field: 'pattern', to: `pattern ${piece.pattern}` },
-    ...sections.flatMap((section, n) =>
-      section.pattern ? [{ field: `sections.${n}.pattern`, to: `pattern ${section.pattern}` }] : [],
-    ),
+    ...lines.flatMap((line, n) => {
+      const pattern = lineMark(line)?.pattern
+      return pattern ? [{ field: `lines.${n}`, to: `pattern ${pattern}` }] : []
+    }),
   ]
 }
 

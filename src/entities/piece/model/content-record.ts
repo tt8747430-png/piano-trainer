@@ -27,7 +27,7 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
     tempo: _tempo,
     tempoTo: _tempoTo,
     pattern: _pattern,
-    sections: _sections,
+    lines: _lines,
     staves: _staves,
     leadSheet: _leadSheet,
     hands: _hands,

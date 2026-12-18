@@ -5,7 +5,7 @@ import {
   type HandId,
   barsOf,
   type Draft,
-  type DraftHeading,
+  type SectionMark,
 } from '@/entities/piece'
 import { isSectionKind } from '@/shared/lib/arrangement'
 import { isRecord } from '@/shared/lib'
@@ -16,7 +16,7 @@ const VERSION = 1
 interface SongFileData {
   readonly pattern: PatternId
   readonly sections: readonly {
-    readonly heading: DraftHeading
+    readonly heading: SectionMark
     readonly lines: readonly number[]
   }[]
   readonly methods: readonly (readonly [number, number, string])[]
@@ -27,7 +27,7 @@ export function songFileData(draft: Draft): SongFileData {
   let index = 0
   const methods: [number, number, string][] = []
   const sections = draft.sections.map((section) => ({
-    heading: section.heading,
+    heading: section.mark,
     lines: section.lines.map((line) => {
       for (const bar of line) {
         bar.chords.forEach((chord, place) => {
@@ -73,7 +73,7 @@ function voicedOf(saved: unknown): Record<HandId, number[]> | null {
   return rh && lh ? { rh, lh } : null
 }
 
-function headingOf(saved: unknown): DraftHeading | null {
+function headingOf(saved: unknown): SectionMark | null {
   if (!isRecord(saved) || !isSectionKind(saved.kind)) return null
   const { kind, n, label, last, detail, key, meter } = saved
   const en = isRecord(detail) ? detail.en : undefined

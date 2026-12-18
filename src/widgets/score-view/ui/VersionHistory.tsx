@@ -3,12 +3,13 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { catalogPatterns } from '@/entities/pattern'
 import {
-  useSectionHeading,
-  useStaffNames,
+  arrangePiece,
   type ChartPiece,
   type Moment,
-  arrangePiece,
   ownChoice,
+  sectionMarks,
+  useSectionHeading,
+  useStaffNames,
 } from '@/entities/piece'
 import { cn, LAPTOP, useListboxKeys, useMediaQuery } from '@/shared/lib'
 import { useMomentSaid } from '../model/use-moment-said'
@@ -169,7 +170,7 @@ function MomentPage({ title, moment }: { title: string; moment: Moment }) {
     return arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns)
   }, [moment, title])
   const headings = useMemo(
-    () => moment.music.sections.map((section) => named(section)),
+    () => sectionMarks(moment.music.lines).map((mark) => named(mark)),
     [moment, named],
   )
   return (

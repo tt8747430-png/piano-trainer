@@ -9,7 +9,7 @@ const base = {
   meter: '4/4',
   tempo: 80,
   pattern: 'r1',
-  sections: [{ kind: 'verse', lines: ['C F'] }],
+  lines: ['{verse} C F'],
   leadSheet: true,
 } as const
 

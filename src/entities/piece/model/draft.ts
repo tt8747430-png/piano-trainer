@@ -41,7 +41,6 @@ import {
   type PlayerGroup,
   type SongLayouts,
   type LyricsStaff,
-  type Section,
   type StaffName,
   type Words,
   type WordsOn,
@@ -49,6 +48,7 @@ import {
 import { gatherLyrics, lineNotes, sungLine, writeLyrics } from './lyrics'
 import { HAND_IDS, type HandId } from './parse-hands'
 import { keyText, readMusic, type PieceMusic } from './music'
+import { markedSections, sectionToken, type SectionMark } from './section-mark'
 import { writeBar } from './write-chart'
 import { writeHand, writeOssia } from './write-hands'
 import { writePedalLine } from './pedal-line'
@@ -90,10 +90,8 @@ export interface DraftBar extends BarMarks {
   readonly clefs?: BarClefs
 }
 
-export type DraftHeading = Omit<Section, 'lines' | 'pattern' | 'words'>
-
 export interface DraftSection {
-  readonly heading: DraftHeading
+  readonly mark: SectionMark
   readonly lines: readonly (readonly DraftBar[])[]
 }
 
@@ -160,40 +158,38 @@ export function readDraft(music: PieceMusic): Draft {
   const ossia: Record<HandId, DraftNote[]> = { rh: [], lh: [] }
   const left: { readonly hand: HandId; readonly start: Tick; readonly end: Tick }[] = []
   let tick = 0
-  const sections = music.sections.map(
-    ({ lines: _lines, pattern: _pattern, words: _words, ...heading }, s) => {
-      return {
-        heading,
-        lines: (chart.sections[s]?.lines ?? []).map((line) =>
-          line.map((bar): DraftBar => {
-            const start = tick
-            const ticks = beatsToTicks(bar.beats)
-            tick += ticks
-            let at = 0
-            const chords = bar.chords.map(({ beats, method, look, words: _words, ...chord }) => {
-              const placed = { at, chord, ...(method ? { method } : {}), ...(look ? { look } : {}) }
-              at += beatsToTicks(beats)
-              return placed
-            })
-            for (const hand of HAND_IDS) {
-              const written = bar.hands?.[hand]
-              if (written === undefined) left.push({ hand, start, end: start + ticks })
-              for (const n of written ?? [])
-                hands[hand].push({ ...n, startTick: start + n.startTick })
-              for (const n of bar.ossia?.[hand] ?? [])
-                ossia[hand].push({ ...n, startTick: start + n.startTick })
-            }
-            return {
-              ticks,
-              chords,
-              ...barMarksOf(bar),
-              ...(bar.clefs ? { clefs: bar.clefs } : {}),
-            }
-          }),
-        ),
-      }
-    },
-  )
+  const sections = markedSections(music.lines).map(({ mark }, s) => {
+    return {
+      mark,
+      lines: (chart.sections[s]?.lines ?? []).map((line) =>
+        line.map((bar): DraftBar => {
+          const start = tick
+          const ticks = beatsToTicks(bar.beats)
+          tick += ticks
+          let at = 0
+          const chords = bar.chords.map(({ beats, method, look, words: _words, ...chord }) => {
+            const placed = { at, chord, ...(method ? { method } : {}), ...(look ? { look } : {}) }
+            at += beatsToTicks(beats)
+            return placed
+          })
+          for (const hand of HAND_IDS) {
+            const written = bar.hands?.[hand]
+            if (written === undefined) left.push({ hand, start, end: start + ticks })
+            for (const n of written ?? [])
+              hands[hand].push({ ...n, startTick: start + n.startTick })
+            for (const n of bar.ossia?.[hand] ?? [])
+              ossia[hand].push({ ...n, startTick: start + n.startTick })
+          }
+          return {
+            ticks,
+            chords,
+            ...barMarksOf(bar),
+            ...(bar.clefs ? { clefs: bar.clefs } : {}),
+          }
+        }),
+      ),
+    }
+  })
   if (left.length > 0) {
     const { notes } = performed(music)
     for (const { hand, start, end } of left) {
@@ -344,12 +340,12 @@ export function writeDraft(draft: Draft): PieceMusic {
     tempo: draft.tempo,
     ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
     pattern: draft.pattern,
-    sections: draft.sections.map((section, s) => ({
-      ...section.heading,
-      lines: section.lines.map((line) =>
-        line.map((bar) => writeBar(chartBar(bar), sectionMeter(draft, s))).join(' '),
-      ),
-    })),
+    lines: draft.sections.flatMap((section, s) =>
+      section.lines.map((line, l) => {
+        const bars = line.map((bar) => writeBar(chartBar(bar), sectionMeter(draft, s))).join(' ')
+        return l === 0 ? `${sectionToken(section.mark)} ${bars}` : bars
+      }),
+    ),
     ...(staves.length > 0 ? { staves } : {}),
     ...(draft.leadSheet && staves.length > 0 ? { leadSheet: true } : {}),
     ...(lyrics.length > 0 ? { lyrics } : {}),

@@ -3,10 +3,11 @@ import { CHORD_SIZES, chordSymbol } from '@/shared/lib/music'
 import { ContentError } from './content-error'
 import { parseProgression } from './parse-progression'
 import before from './romashki-before.fixture.json'
-import type { DegreePiece, KeyText } from './types'
+import type { KeyText } from './key-text'
+import type { DegreePiece } from './types'
 
-const chorus = (last: string) => [
-  'i:2 iv:2 ♭VIIsus2:1 ♭VII(no7):1 ♭III:1 V/iv:1',
+const chorus = (mark: string, last: string) => [
+  `${mark} i:2 iv:2 ♭VIIsus2:1 ♭VII(no7):1 ♭III:1 V/iv:1`,
   `iv:2 i(no7)/3:2 ${last}`,
 ]
 
@@ -20,17 +21,12 @@ const romashki: DegreePiece = {
   pattern: 'pop8',
   chordSize: { default: 'sevenths', choosable: true },
   progression: [
-    {
-      kind: 'verse',
-      lines: [
-        'i:4 iv:2 Vsus4:2 i:4',
-        'iv(no7):2 ♭VIIsus4:2 v(no7):2 I(no7):2 I(no7)/3:2 iv(no7):2',
-        '♭VIIsus4:1 ♭VII(no7):1 ♭III(no7):2 ♭VI(no7):2 iv(no7):2',
-        'ii°(no9):4 Vsus4:2 V(no7):2',
-      ],
-    },
-    { kind: 'chorus', lines: chorus('ii°(no9):2 Vsus4:1 V(no7):1') },
-    { kind: 'chorus', last: true, lines: chorus('ii°(no9):1 V(no7):1 i6:2') },
+    '{verse} i:4 iv:2 Vsus4:2 i:4',
+    'iv(no7):2 ♭VIIsus4:2 v(no7):2 I(no7):2 I(no7)/3:2 iv(no7):2',
+    '♭VIIsus4:1 ♭VII(no7):1 ♭III(no7):2 ♭VI(no7):2 iv(no7):2',
+    'ii°(no9):4 Vsus4:2 V(no7):2',
+    ...chorus('{chorus}', 'ii°(no9):2 Vsus4:1 V(no7):1'),
+    ...chorus('{chorus last}', 'ii°(no9):1 V(no7):1 i6:2'),
   ],
 }
 
@@ -59,11 +55,7 @@ describe('parseProgression', () => {
   )
 
   it('reads each section in its own key', () => {
-    const walk = song([
-      { kind: 'verse', lines: ['I:2 V7:2'] },
-      { kind: 'verse', key: 'D', lines: ['I:2 V7:2'] },
-      { kind: 'verse', key: 'Am', lines: ['i:2 V7:2'] },
-    ])
+    const walk = song(['{verse} I:2 V7:2', '{verse key=D} I:2 V7:2', '{verse key=Am} i:2 V7:2'])
     expect(symbols(walk)).toStrictEqual([[['Cmaj7:2 G7:2']], [['Dmaj7:2 A7:2']], [['Am7:2 E7:2']]])
     expect(parseProgression(walk, 'triads').sections.map((section) => section.key)).toStrictEqual([
       undefined,

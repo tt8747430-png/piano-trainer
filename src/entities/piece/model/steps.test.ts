@@ -5,9 +5,11 @@ import {
   commonTimeBecomesTimeSymbol,
   leadSheetForHiddenPiano,
   historyOfPersonalSongIds,
+  historySectionsBecomeMarks,
   melodyBecomesStaff,
   personalSongIds,
   personalSongsAddedLongAgo,
+  sectionsBecomeMarks,
   staffSizeInMillimetres,
 } from './steps'
 
@@ -34,7 +36,12 @@ const ADDED = '2026-11-01T09:00:00.000Z'
 
 const stateAt = (version: number) => {
   const music = version < 7 ? WITH_MELODY : WITH_STAVES
-  const song = { id: 'my-1', title: 'Morning', ...music, ...(version < 13 ? {} : { added: ADDED }) }
+  const song = {
+    id: version < 32 ? 'my-1' : 'song-1',
+    title: 'Morning',
+    ...music,
+    ...(version < 13 ? {} : { added: ADDED }),
+  }
   return {
     versions: { bz1: music },
     songs: [song],
@@ -144,7 +151,7 @@ describe('the pieces store’s steps', () => {
     },
   )
 
-  it('reads a version-29 save into the version where a section holds the words on its chords', () => {
+  it('reads a version-29 save into the version where a line holds the words on its chords', () => {
     const sung = {
       ...CHART,
       sections: [{ kind: 'verse', lines: ['G C'], words: [['Amazing', 'grace']] }],
@@ -152,8 +159,107 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(32)
-    expect(state.songs[0]?.sections).toEqual(sung.sections)
+    expect(PIECES_VERSION).toBe(33)
+    expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
+  })
+
+  const SECTIONS = [
+    { kind: 'intro', lines: ['Bm Bm'] },
+    {
+      kind: 'verse',
+      n: 2,
+      key: 'D',
+      meter: '6/8',
+      pattern: 'r1',
+      lines: ['|: Bm A', 'G-Em F#7 :|'],
+      words: [
+        ['Hel-', 'lo'],
+        ['', 'dear', 'friend'],
+      ],
+    },
+    {
+      kind: 'part',
+      label: 'B side',
+      detail: { en: 'in A minor', ru: 'в ля миноре' },
+      lines: ['_ Am'],
+    },
+    { kind: 'chorus', last: true, lines: ['[1 C :|', '[2 D'] },
+  ]
+  const PLAIN = { key: 'Bm', meter: '12/8', tempo: 56, pattern: 'r1' }
+  const LINES = [
+    '{intro} Bm Bm',
+    '{verse n=2 key=D meter=6/8 pattern=r1} |: Bm "Hel-" A "lo"',
+    'G-Em "" "dear" F#7 "friend" :|',
+    '{part label="B side" en="in A minor" ru="в ля миноре"} _ Am',
+    '{chorus last} [1 C :|',
+    '[2 D',
+  ]
+
+  it('flattens each song’s sections into lines, a section a mark on its first bar', () => {
+    const music = { ...PLAIN, sections: SECTIONS }
+    const { sections: _sections, ...rest } = music
+    const versions = {
+      list: [
+        { id: 'v1', name: 'Slow', params: {}, music },
+        { id: 'v2', name: 'Plain', params: {} },
+      ],
+      opens: 'v1',
+      next: 3,
+      names: {},
+    }
+    expect(
+      sectionsBecomeMarks({
+        versions: { bz1: music },
+        songs: [{ id: 'song-1', title: 'Morning', ...music }, 'odd'],
+        songVersions: { 'song-1': versions, bz1: { list: 'odd' } },
+        nextSong: 2,
+      }),
+    ).toEqual({
+      versions: { bz1: { ...rest, lines: LINES } },
+      songs: [{ id: 'song-1', title: 'Morning', ...rest, lines: LINES }, 'odd'],
+      songVersions: {
+        'song-1': {
+          ...versions,
+          list: [{ ...versions.list[0], music: { ...rest, lines: LINES } }, versions.list[1]],
+        },
+        bz1: { list: 'odd' },
+      },
+      nextSong: 2,
+    })
+    expect(sectionsBecomeMarks('broken')).toBe('broken')
+  })
+
+  it('reads a version-32 song, its versions and its saved versions in lines', () => {
+    const music = { ...PLAIN, sections: SECTIONS }
+    const state = opened(
+      savedAt(32, {
+        versions: { bz1: music },
+        songs: [{ id: 'song-1', title: 'Morning', added: ADDED, ...music }],
+        nextSong: 2,
+        songVersions: {
+          'song-1': {
+            list: [{ id: 'v1', name: 'Slow', params: {}, music }],
+            opens: 'v1',
+            next: 2,
+            names: {},
+          },
+        },
+      }),
+    ).getState()
+    expect(state.versions.bz1?.lines).toEqual(LINES)
+    expect(state.songs[0]?.lines).toEqual(LINES)
+    expect(state.songVersions['song-1']?.list[0]?.music?.lines).toEqual(LINES)
+  })
+
+  it('flattens the sections of the score history the same way', () => {
+    const music = { ...PLAIN, sections: SECTIONS }
+    const { sections: _sections, ...rest } = music
+    expect(
+      historySectionsBecomeMarks({ moments: { 'song-1': [{ at: 1, music }, 'odd'], bz1: 'odd' } }),
+    ).toEqual({
+      moments: { 'song-1': [{ at: 1, music: { ...rest, lines: LINES } }, 'odd'], bz1: 'odd' },
+    })
+    expect(historySectionsBecomeMarks('broken')).toBe('broken')
   })
 
   it('reads a version-4 lead sheet forward', () => {

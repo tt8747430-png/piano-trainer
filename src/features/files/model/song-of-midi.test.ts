@@ -205,7 +205,7 @@ describe('a MIDI import', () => {
     ])
 
     expect(draft.meter).toBe('3/4')
-    expect(draft.sections.map((section) => section.heading.meter)).toEqual([undefined, '4/4'])
+    expect(draft.sections.map((section) => section.mark.meter)).toEqual([undefined, '4/4'])
     expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
   })
 
@@ -245,7 +245,7 @@ describe('a MIDI import', () => {
     const compoundQuarter = (QUARTER * 2) / 3
     expect(leftOut).toEqual({})
     expect(draft.meter).toBe('3/4')
-    expect(draft.sections.map((section) => section.heading.meter)).toEqual([undefined, '6/8'])
+    expect(draft.sections.map((section) => section.mark.meter)).toEqual([undefined, '6/8'])
     expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
     expect(played).toEqual([
       [72, 0, QUARTER],
@@ -275,7 +275,7 @@ describe('a MIDI import', () => {
 
     expect(leftOut).toEqual({})
     expect(draft.meter).toBe('3/8')
-    expect(draft.sections.map((section) => section.heading.meter)).toEqual([undefined, '3/4'])
+    expect(draft.sections.map((section) => section.mark.meter)).toEqual([undefined, '3/4'])
     expect(played).toEqual([
       [67, 0, QUARTER],
       [72, QUARTER, QUARTER],

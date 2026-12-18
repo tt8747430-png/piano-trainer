@@ -15,7 +15,8 @@ import {
 import { readBeats, ticksIn } from './beats'
 import { fourToALine } from './chart-layout'
 import { ContentError, type ContentPosition } from './content-error'
-import { pieceKey, type DegreePiece, type Section } from './types'
+import { markedSections, unmarkedLine, type MarkedSection } from './section-mark'
+import { pieceKey, type DegreePiece } from './types'
 
 type ChartSection = Chart['sections'][number]
 
@@ -84,20 +85,23 @@ export function parseProgression(piece: DegreePiece, size: ChordSize): Chart {
         ),
       beatsPerBar(meter) * TICKS_PER_BEAT,
     )
-  const sectionOf = (section: Section, s: number): ChartSection => {
-    const key = section.key === undefined ? null : sectionKey(piece, section.key, s)
-    const meter = section.meter ?? piece.meter
+  const sectionOf = ({ mark, lines }: MarkedSection, s: number): ChartSection => {
+    const key = mark.key === undefined ? null : sectionKey(piece, mark.key, s)
+    const meter = mark.meter ?? piece.meter
     return {
-      lines: section.lines.map((line, l) =>
-        barsOf(line, key ?? pieceKey(piece), meter, { section: s + 1, line: l + 1 }),
+      lines: lines.map((line, l) =>
+        barsOf(unmarkedLine(line), key ?? pieceKey(piece), meter, {
+          section: s + 1,
+          line: l + 1,
+        }),
       ),
       ...(key ? { key } : {}),
-      ...(section.meter ? { meter: section.meter } : {}),
+      ...(mark.meter ? { meter: mark.meter } : {}),
     }
   }
   const sections =
     typeof piece.progression === 'string'
       ? [{ lines: fourToALine(barsOf(piece.progression, pieceKey(piece), piece.meter, {})) }]
-      : piece.progression.map(sectionOf)
+      : markedSections(piece.progression).map(sectionOf)
   return { key: pieceKey(piece), meter: piece.meter, sections }
 }

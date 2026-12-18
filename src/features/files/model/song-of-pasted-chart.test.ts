@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readDraft } from '@/entities/piece'
+import { markedSections, readDraft } from '@/entities/piece'
 import { readPastedChart } from '@/shared/lib/arrangement'
 import { sectionHead, songOfPastedChart, soundingShift } from './song-of-pasted-chart'
 
@@ -28,6 +28,8 @@ const made = (text: string, title = 'Amazing Grace', subtitle: string | null = n
   return song
 }
 
+const sectionsOf = (text: string) => markedSections(made(text).song.music.lines)
+
 const sung = (text: string) =>
   readDraft(made(text).song.music)
     .hands.rh.flatMap((n) => n.lyrics ?? [])
@@ -38,7 +40,11 @@ describe('songOfPastedChart', () => {
     const { key, song } = made(GRACE)
     expect(song.music.key).toBe('A')
     expect(key.tonic).toMatchObject({ letter: 'A', accidental: 0 })
-    expect(song.music.sections[1]?.lines).toEqual(['A A7 D A', 'A E', 'E'])
+    expect(markedSections(song.music.lines)[1]?.lines).toEqual([
+      '{verse n=1} A "Amazing" A7 "grace, how" D "sweet the" A "sound"',
+      'A "That saved a wretch" E "like me"',
+      'E "Was blind, but now I see"',
+    ])
   })
 
   it('takes the key from key:, else the one the chords fit', () => {
@@ -48,19 +54,13 @@ describe('songOfPastedChart', () => {
   })
 
   it('writes a section’s x3 and a line’s x2 as repeats', () => {
-    const { sections } = made(GRACE).song.music
-    expect(sections[0]?.lines).toEqual(['|: A D A E :|'])
-    expect(sections[2]?.lines).toEqual(['|: D A :|x3'])
+    const sections = sectionsOf(GRACE)
+    expect(sections[0]?.lines).toEqual(['{intro} |: A D A E :|'])
+    expect(sections[2]?.lines).toEqual(['{chorus} |: D "Praise the" A "Lord" :|x3'])
   })
 
   it('keeps every word, sung on the chord over it', () => {
-    const { sections } = made(GRACE).song.music
-    expect(sections[1]?.words).toEqual([
-      ['Amazing', 'grace, how', 'sweet the', 'sound'],
-      ['That saved a wretch', 'like me'],
-      ['Was blind, but now I see'],
-    ])
-    expect(sections[0]?.words).toBeUndefined()
+    expect(sectionsOf(GRACE)[0]?.lines.join(' ')).not.toContain('"')
     expect(sung(GRACE)).toEqual([
       'Amazing',
       'grace, how',
@@ -75,11 +75,7 @@ describe('songOfPastedChart', () => {
   })
 
   it('names the sections from their headers', () => {
-    expect(made(GRACE).song.music.sections.map((section) => section.kind)).toEqual([
-      'intro',
-      'verse',
-      'chorus',
-    ])
+    expect(sectionsOf(GRACE).map(({ mark }) => mark.kind)).toEqual(['intro', 'verse', 'chorus'])
     expect(sectionHead('Verse 2')).toEqual({ kind: 'verse', n: 2 })
     expect(sectionHead('Chorus 2')).toEqual({ kind: 'chorus', detail: { en: '2', ru: '2' } })
     expect(sectionHead('Припев')).toEqual({ kind: 'chorus' })

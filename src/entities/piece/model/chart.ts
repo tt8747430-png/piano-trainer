@@ -8,6 +8,7 @@ import { CLEF_TOKEN } from './parse-hands'
 import { parseProgression } from './parse-progression'
 import { parseStaff } from './parse-staff'
 import { readPedalLine } from './pedal-line'
+import { lineMark, markedLine, sectionMarks } from './section-mark'
 import {
   isDegreePiece,
   lyricsStaff,
@@ -45,26 +46,26 @@ export const publishedVersionsOf = (piece: Piece): readonly PublishedVersion[] =
 export const harmoniesOf = (piece: Piece): readonly Harmony[] =>
   isDegreePiece(piece) ? [] : (piece.harmonies ?? [])
 
-const barsOf = (chart: Chart): number[][] =>
-  chart.sections.map((section) => section.lines.map((line) => line.length))
+const barsOf = (chart: Chart): number[] =>
+  chart.sections.flatMap((section) => section.lines.map((line) => line.length))
 
 export function harmonyChart(piece: Piece, written: Chart, id: string | null): Chart {
   const harmony = id === null ? undefined : harmoniesOf(piece).find((each) => each.id === id)
   if (isDegreePiece(piece) || !harmony) return written
   const changed = parseChart({
     ...piece,
-    sections: piece.sections.map((section, place) => {
-      const lines = harmony.sections[place]
-      return lines ? { ...section, lines } : section
+    lines: piece.lines.map((line, at) => {
+      const bars = harmony.lines[at]
+      return bars === undefined ? line : markedLine(lineMark(line), bars)
     }),
   })
   const [before, after] = [barsOf(written), barsOf(changed)]
-  before.forEach((lines, section) => {
-    if (lines.join() !== after[section]?.join())
+  before.forEach((bars, line) => {
+    if (bars !== after[line])
       throw new ContentError(
         piece.id,
-        { section },
-        `the chords "${harmony.id}" change the bars of the section`,
+        { line: line + 1 },
+        `the chords "${harmony.id}" change the bars of the line`,
       )
   })
   return reharmonize(written, changed)
@@ -93,8 +94,8 @@ export function stavesOf(piece: Piece): StaffMusic[] {
 }
 
 export function sectionCount(piece: Piece): number {
-  if (!isDegreePiece(piece)) return piece.sections.length
-  return typeof piece.progression === 'string' ? 1 : piece.progression.length
+  if (!isDegreePiece(piece)) return sectionMarks(piece.lines).length
+  return typeof piece.progression === 'string' ? 1 : sectionMarks(piece.progression).length
 }
 
 export const chordsOf = (chart: Chart): ChartChord[] =>
@@ -109,7 +110,7 @@ export const barTicksOf = (piece: ChartPiece): Tick[] =>
 
 export const hasChartPlan = (piece: Piece): boolean =>
   !isDegreePiece(piece) &&
-  (piece.sections.some((section) => section.pattern !== undefined) ||
+  (sectionMarks(piece.lines).some((mark) => mark.pattern !== undefined) ||
     chordsOf(parseChart(piece)).some((chord) => chord.method))
 
 export const pieceFit = (piece: Piece): PatternFit => ({
@@ -122,6 +123,7 @@ export const pieceFit = (piece: Piece): PatternFit => ({
 
 export function patternsOfPiece(piece: Piece): ReadonlySet<PatternId> {
   if (isDegreePiece(piece)) return new Set([piece.pattern])
+  const marks = sectionMarks(piece.lines)
   const played = parseChart(piece).sections.flatMap((section, index) =>
     section.lines
       .flat()
@@ -129,7 +131,7 @@ export function patternsOfPiece(piece: Piece): ReadonlySet<PatternId> {
       .map(
         ({ method }) =>
           (method === undefined ? undefined : patternMethods().get(method)?.pattern) ??
-          piece.sections[index]?.pattern ??
+          marks[index]?.pattern ??
           piece.pattern,
       ),
   )

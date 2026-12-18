@@ -15,21 +15,20 @@ import {
   savedObject,
   type SavingOptions,
 } from '@/shared/lib'
-import { SECTION_KINDS } from '@/shared/lib/arrangement'
 import {
   CLEFS,
   isMeter,
   isTempoUnit,
-  isWrittenKey,
-  parseKey,
   TICKS_PER_BEAT,
   voiceNumbered,
   type Tick,
-  OPEN_KEY_TEXT,
 } from '@/shared/lib/music'
 import { barTicksOf, chartOf, stavesOf } from './chart'
 import { ContentError } from './content-error'
-import { NO_CHORD } from './parse-chart'
+import { NO_CHORD } from './bar-tokens'
+import { isKeyText } from './key-text'
+import { sectionToken } from './section-mark'
+import { sharedSectionsIntoLines } from './sections-step'
 import { readNote } from './song-facts'
 import { musicOf, type PieceMusic } from './music'
 import { readPedalLine, writePedalLine } from './pedal-line'
@@ -52,15 +51,13 @@ import {
   type ChartPiece,
   type Words,
   type Hands,
-  type KeyText,
   type LyricsStaff,
   type PieceId,
   type PieceStaff,
-  type Section,
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 32
+export const PIECES_VERSION = 33
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -145,14 +142,6 @@ export const syncOf = (ms: number): number =>
       ) || 0
     : 0
 
-const KEY_TEXT = /^[A-G][#b]?m?$/
-export const isKeyText = (value: unknown): value is KeyText => {
-  if (value === OPEN_KEY_TEXT) return true
-  if (typeof value !== 'string' || !KEY_TEXT.test(value)) return false
-  const key = parseKey(value)
-  return key !== null && isWrittenKey(key)
-}
-const isSectionKind = isOneOf(SECTION_KINDS)
 const isClef = isOneOf(CLEFS)
 const isText = (value: unknown): value is string => typeof value === 'string'
 const isLyricsStaff = (value: unknown, staves: number): value is LyricsStaff =>
@@ -168,29 +157,8 @@ const isTempo = (value: unknown): value is number =>
   value >= PIECE_TEMPO.min &&
   value <= PIECE_TEMPO.max
 
-function sectionOf(saved: unknown): Section | null {
-  if (!isRecord(saved)) return null
-  const { kind, n, label, last, detail, key, meter, pattern, lines, words } = saved
-  if (!isSectionKind(kind) || !Array.isArray(lines) || !lines.every(isText)) return null
-  const number = typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : undefined
-  const en = isRecord(detail) ? detail.en : undefined
-  const ru = isRecord(detail) ? detail.ru : undefined
-  return {
-    kind,
-    ...(number === undefined ? {} : { n: number }),
-    ...(isText(label) && label !== '' ? { label } : {}),
-    ...(last === true ? { last } : {}),
-    ...(isText(en) && isText(ru) ? { detail: { en, ru } } : {}),
-    ...(isKeyText(key) ? { key } : {}),
-    ...(isMeter(meter) ? { meter } : {}),
-    ...(isPatternId(pattern) ? { pattern } : {}),
-    lines,
-    ...(isSungWords(words) ? { words } : {}),
-  }
-}
-
-const isSungWords = (words: unknown): words is readonly (readonly string[])[] =>
-  Array.isArray(words) && words.every((line) => Array.isArray(line) && line.every(isText))
+const isLines = (lines: unknown): lines is readonly string[] =>
+  Array.isArray(lines) && lines.length > 0 && lines.every(isText)
 
 function staffOf(saved: unknown): PieceStaff | null {
   if (!isRecord(saved) || !isText(saved.notes)) return null
@@ -256,11 +224,9 @@ const optional = <K extends string, V>(key: K, value: V | undefined): Partial<Re
 
 export function musicOfSaved(saved: unknown): PieceMusic | null {
   if (!isRecord(saved)) return null
-  const { key, meter, tempo, pattern, sections, staves, leadSheet, hands, lyrics, lyricsOn } = saved
+  const { key, meter, tempo, pattern, lines, staves, leadSheet, hands, lyrics, lyricsOn } = saved
   if (!isKeyText(key) || !isMeter(meter) || !isTempo(tempo) || !isPatternId(pattern)) return null
-  if (!Array.isArray(sections) || sections.length === 0) return null
-  const read = sections.map(sectionOf)
-  if (!read.every((section) => section !== null)) return null
+  if (!isLines(lines)) return null
   const single = staves === undefined ? [] : Array.isArray(staves) ? staves.map(staffOf) : [null]
   if (!single.every((staff) => staff !== null)) return null
   const written = savedHands(hands)
@@ -278,7 +244,7 @@ export function musicOfSaved(saved: unknown): PieceMusic | null {
     tempo,
     ...(isTempo(saved.tempoTo) && saved.tempoTo > tempo ? { tempoTo: saved.tempoTo } : {}),
     pattern,
-    sections: read,
+    lines,
     ...(single.length > 0 ? { staves: single } : {}),
     ...(single.length > 0 && leadSheet === true ? { leadSheet } : {}),
     ...(written ? { hands: written } : {}),
@@ -367,13 +333,14 @@ export function readSharedSong(
   if (!isRecord(saved) || !isText(saved.title)) return null
   const title = songTitle(saved.title)
   const gridded = halfGrid ? layoutsDoubled(saved) : saved
-  const read = musicOfSaved(oneLayout ? musicSplit(gridded) : gridded)
+  const read = musicOfSaved(sharedSectionsIntoLines(oneLayout ? musicSplit(gridded) : gridded))
   if (!title || !read) return null
   const { title: _title, ...music } = read
   return { title, music }
 }
 
 const MENDED = { key: 'C', meter: '4/4', tempo: 80 } as const
+const BLANK_LINES = [`${sectionToken({ kind: 'verse' })} ${NO_CHORD}`]
 
 const NOTES_FIELDS = [
   'staves',
@@ -386,17 +353,14 @@ const NOTES_FIELDS = [
 ] as const
 
 function mended(saved: Record<string, unknown>): Record<string, unknown> {
-  const { key, meter, tempo, pattern, sections, staves } = saved
-  const read = Array.isArray(sections)
-    ? sections.flatMap((section) => (sectionOf(section) === null ? [] : [section]))
-    : []
+  const { key, meter, tempo, pattern, lines, staves } = saved
   return {
     ...saved,
     key: isKeyText(key) ? key : MENDED.key,
     meter: isMeter(meter) ? meter : MENDED.meter,
     tempo: typeof tempo === 'number' && Number.isFinite(tempo) ? tempoWithin(tempo) : MENDED.tempo,
     pattern: isPatternId(pattern) ? pattern : defaultPattern('song'),
-    sections: read.length > 0 ? read : [{ kind: 'verse', lines: [NO_CHORD] }],
+    lines: isLines(lines) ? lines : BLANK_LINES,
     staves: Array.isArray(staves) ? staves.filter((staff) => staffOf(staff) !== null) : undefined,
   }
 }
@@ -409,11 +373,7 @@ const withoutNotes = (saved: Record<string, unknown>): Record<string, unknown> =
 function mendedMusic(saved: Record<string, unknown>): PieceMusic | null {
   const near = mended(saved)
   const bare = withoutNotes(near)
-  return (
-    musicOfSaved(near) ??
-    musicOfSaved(bare) ??
-    musicOfSaved({ ...bare, sections: [{ kind: 'verse', lines: [NO_CHORD] }] })
-  )
+  return musicOfSaved(near) ?? musicOfSaved(bare) ?? musicOfSaved({ ...bare, lines: BLANK_LINES })
 }
 
 type SetAside = (part: unknown) => void

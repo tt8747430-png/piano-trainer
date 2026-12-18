@@ -1,5 +1,5 @@
 import { defaultPattern } from '@/entities/pattern'
-import { chartOf, readSharedSong } from '@/entities/piece'
+import { chartOf, markedLine, readSharedSong } from '@/entities/piece'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { chordSymbol } from '@/shared/lib/music'
 
@@ -13,7 +13,7 @@ export function openingBars(entry: Pick<PublicEntry, 'opening' | 'meta'>): strin
     meter: entry.meta.meter ?? '4/4',
     tempo: 90,
     pattern: defaultPattern('song'),
-    sections: [{ kind: 'verse', lines: [entry.opening] }],
+    lines: [markedLine({ kind: 'verse' }, entry.opening)],
   })
   if (!song) return null
   try {

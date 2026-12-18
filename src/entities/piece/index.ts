@@ -3,13 +3,23 @@ export {
   isPiece,
   pieceKey,
   type ChartPiece,
-  type Section,
   type Entry,
   type Listing,
   type Piece,
   type PieceId,
-  type KeyText,
 } from './model/types'
+export { isKeyText, type KeyText } from './model/key-text'
+export {
+  lineMark,
+  markedLine,
+  markedSections,
+  sectionMarks,
+  sectionToken,
+  unmarkedLine,
+  wordsToken,
+  type MarkedSection,
+  type SectionMark,
+} from './model/section-mark'
 export {
   defaultLyricsStaff,
   isLeadSheet,
@@ -149,7 +159,6 @@ export {
 } from './model/song-facts'
 export {
   createPiecesStore,
-  isKeyText,
   PIECES_STORAGE_KEY,
   PIECES_VERSION,
   readSharedSong,
@@ -299,7 +308,6 @@ export {
   type Draft,
   type DraftBar,
   type DraftChord,
-  type DraftHeading,
   type DraftNote,
   type DraftSection,
   type DraftStaff,

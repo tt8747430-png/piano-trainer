@@ -8,7 +8,7 @@ const choir: PieceMusic = {
   meter: '4/4',
   tempo: 80,
   pattern: 'r1',
-  sections: [{ kind: 'verse', lines: ['C F G C'] }],
+  lines: ['{verse} C F G C'],
   leadSheet: true,
   staves: [
     { name: 'Soprano', notes: 'E5/1 | F5/1 | r/1 | E5/1 |' },
@@ -84,7 +84,7 @@ describe('a layout notated', () => {
   it('gathers empty bars into a multi-bar rest in a part', () => {
     const resting: PieceMusic = {
       ...choir,
-      sections: [{ kind: 'verse', lines: ['_ _ _ _'] }],
+      lines: ['{verse} _ _ _ _'],
       staves: [
         { name: 'Flute', notes: 'C5/1 | r/1 | r/1 | r/1 |' },
         { name: 'Clarinet', transposition: 2, notes: 'C5/1 | D5/1 | E5/1 | F5/1 |' },

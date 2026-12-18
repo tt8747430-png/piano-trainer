@@ -15,7 +15,7 @@ import {
 } from './types'
 
 const ENTRY =
-  'id, kind, title, author_id, saves, published_at, meta, opening:body->sections->0->lines->0'
+  'id, kind, title, author_id, saves, published_at, meta, opening:body->lines->0, sectionOpening:body->sections->0->lines->0'
 const LIMIT = 100
 
 interface EntryRow {
@@ -27,6 +27,7 @@ interface EntryRow {
   readonly published_at: string
   readonly meta: Json
   readonly opening: Json
+  readonly sectionOpening: Json
 }
 
 interface Around {
@@ -59,7 +60,7 @@ function entryOf(row: EntryRow, { authors, ratings }: Around): PublicEntry {
         .slice(0, TAGS_MAX)
     : []
   const author = authors.get(row.author_id)
-  const opening = typeof row.opening === 'string' ? row.opening : undefined
+  const opening = text(row.opening) ?? text(row.sectionOpening)
   return {
     id: row.id,
     kind: row.kind === 'pattern' ? 'pattern' : 'song',
