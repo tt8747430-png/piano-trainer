@@ -1,20 +1,30 @@
 import type { About, Lesson } from '@/entities/lesson/@x/course'
 import type { PieceId } from '@/entities/piece/@x/course'
-import type { Stage } from '@/entities/step/@x/course'
+import {
+  courseLessonStepId,
+  lessonStepId,
+  type Stage,
+  type StepId,
+} from '@/entities/step/@x/course'
+import type { FolderLook } from '@/entities/library/@x/course'
 import type { LocalText } from '@/shared/i18n'
 import { SHELVES, type CourseRecord } from './course-schema'
 
 export { COURSE_WEEKS, SHELVES, type CourseRecord } from './course-schema'
 export type Shelf = (typeof SHELVES)[number]
 
+export type CourseSaved = 'app' | 'device'
+
 export interface Course {
   readonly id: string
-  readonly shelf: Shelf
-  readonly stage: Stage
+  readonly saved: CourseSaved
+  readonly shelf?: Shelf
+  readonly stage?: Stage
+  readonly look?: FolderLook
   readonly title: LocalText
   readonly line: LocalText
   readonly summary: LocalText
-  readonly weeks: number
+  readonly weeks?: number
   readonly lessons: readonly Lesson[]
   readonly songs: readonly PieceId[]
   readonly about?: About
@@ -61,6 +71,7 @@ export const isWholeCourse = (record: CourseRecord): record is WholeCourseRecord
 
 export const blankCourse = (id: string): Course => ({
   id,
+  saved: 'app',
   shelf: 'beginner',
   stage: 'beginner',
   title: { en: '', ru: '' },
@@ -70,3 +81,6 @@ export const blankCourse = (id: string): Course => ({
   lessons: [],
   songs: [],
 })
+
+export const courseLessonStep = (course: Pick<Course, 'id' | 'saved'>, lessonId: string): StepId =>
+  course.saved === 'app' ? courseLessonStepId(course.id, lessonId) : lessonStepId(lessonId)

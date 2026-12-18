@@ -1,4 +1,5 @@
 import { lessonById, type Lesson } from '@/entities/lesson/@x/course'
+import type { Course } from '../types'
 import type { DeviceCoursesState } from './store'
 import { isDeviceLessonId, type OwnCourse } from './types'
 
@@ -31,4 +32,17 @@ export function ownCourseLessons(
     const lesson = isDeviceLessonId(id) ? own.get(id) : lessonById(id)
     return lesson ? [{ lesson, own: isDeviceLessonId(id) }] : []
   })
+}
+
+export function deviceCourse(record: OwnCourse, lessons: readonly Lesson[]): Course {
+  return {
+    id: record.id,
+    saved: 'device',
+    look: record.look,
+    title: record.title,
+    line: record.line,
+    summary: record.line,
+    lessons: ownCourseLessons(record, lessons).map(({ lesson }) => lesson),
+    songs: [],
+  }
 }

@@ -1,19 +1,23 @@
-import { Link, useNavigate, useParams } from '@tanstack/react-router'
+import { useNavigate, useParams } from '@tanstack/react-router'
 import { Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { courseById, courseStepIds, type Course, SHELF_PAINT } from '@/entities/course'
-import { selectDeviceCourse, useDeviceCourses } from '@/entities/course'
+import { courseStepIds, coursePaint, useCourse, type Course } from '@/entities/course'
 import { PieceLink, pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
-import { stepOf, type StepId } from '@/entities/step'
+import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
-import { localText, useLocale, type Locale } from '@/shared/i18n'
+import { localText, useLocale } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { BackButton, ButtonLink, PAINT, RoundButton, ScreenHeader, PageName } from '@/shared/ui'
-import { CourseBanner, CourseLessons, CourseOverview, GuidedSongs } from '@/widgets/collection'
+import {
+  CourseBanner,
+  CourseLessonLink,
+  CourseLessons,
+  CourseOverview,
+  GuidedSongs,
+} from '@/widgets/collection'
 import { courseProgress, openCourseStep } from '@/features/progress'
 import { CourseSettingsWindow } from './CourseSettingsWindow'
-import { OwnCoursePage } from './OwnCoursePage'
 
 function CourseAction({ course }: { course: Course }) {
   const { t } = useTranslation('learn')
@@ -21,57 +25,50 @@ function CourseAction({ course }: { course: Course }) {
   const learned = useProgress(selectLearned)
   const progress = courseProgress(course, learned)
   const open = openCourseStep(course, learned)
-  const first = courseStepIds(course)[0]
-  const id = open ?? first
+  const id = open ?? courseStepIds(course)[0]
   const step = id ? stepOf(id) : undefined
-  if (!id || !step || (step.kind !== 'course-lesson' && step.kind !== 'piece')) return null
+  const lesson =
+    step?.kind === 'course-lesson' || step?.kind === 'lesson'
+      ? course.lessons.find((each) => each.id === step.lessonId)
+      : undefined
+  const piece = step?.kind === 'piece' ? step.pieceId : undefined
+  if (!lesson && !piece) return null
   const word = !open ? 'review' : progress.done === 0 ? 'start' : 'continue'
+  const title = lesson ? localText(lesson.title, locale) : (pieceById(piece ?? '')?.title ?? '')
   return (
     <ButtonLink
       size="lg"
       className="w-full"
       render={
-        step.kind === 'piece' ? (
-          <PieceLink entry={pieceById(step.pieceId) ?? { id: step.pieceId, kind: 'song' }} />
+        lesson ? (
+          <CourseLessonLink course={course} lessonId={lesson.id} />
         ) : (
-          <Link
-            to="/courses/$courseId/$lessonId"
-            params={{ courseId: step.courseId, lessonId: step.lessonId }}
-          />
+          <PieceLink entry={pieceById(piece ?? '') ?? { id: piece ?? '', kind: 'song' }} />
         )
       }
     >
-      {t(`journey.${word}`, { title: stepTitle(course, id, locale) ?? '' })}
+      {t(`journey.${word}`, { title })}
     </ButtonLink>
   )
 }
 
-function stepTitle(course: Course, id: StepId, locale: Locale): string | undefined {
-  const step = stepOf(id)
-  if (step?.kind === 'course-lesson') {
-    const lesson = course.lessons.find((each) => each.id === step.lessonId)
-    return lesson ? localText(lesson.title, locale) : undefined
-  }
-  return step?.kind === 'piece' ? pieceById(step.pieceId)?.title : undefined
-}
-
 export function CoursePage() {
   const { courseId } = useParams({ from: '/shell/courses/$courseId' })
-  const own = useDeviceCourses(selectDeviceCourse(courseId))
-  return own ? <OwnCoursePage key={courseId} course={own} /> : <AppCourse courseId={courseId} />
+  const course = useCourse(courseId)
+  return course ? <CourseScreen key={courseId} course={course} /> : null
 }
 
-function AppCourse({ courseId }: { courseId: string }) {
+function CourseScreen({ course }: { course: Course }) {
   const settingsWindow = useSettingsWindow()
   const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
   const learned = useProgress(selectLearned)
   const { account } = useAccount()
   const navigate = useNavigate()
-  const course = courseById(courseId)
-  if (!course) return null
+  const courseId = course.id
+  const device = course.saved === 'device'
   const progress = courseProgress(course, learned)
-  const paint = PAINT[SHELF_PAINT[course.shelf]]
+  const paint = PAINT[coursePaint(course)]
   const next = openCourseStep(course, learned)
   const title = localText(course.title, locale)
   return (
@@ -88,7 +85,7 @@ function AppCourse({ courseId }: { courseId: string }) {
           />
         }
         edit={
-          editsContent(account)
+          device || editsContent(account)
             ? {
                 editing: false,
                 onEdit: () =>
@@ -106,13 +103,16 @@ function AppCourse({ courseId }: { courseId: string }) {
         <CourseOverview
           cover={<CourseBanner fill={paint.fill} ink={paint.ink} />}
           title={<PageName>{title}</PageName>}
-          summary={localText(course.summary, locale)}
+          summary={localText(course.summary, locale) || undefined}
           facts={[
-            t(`common:stage.${course.stage}`),
+            ...(device
+              ? [t('own.course'), t('course.lessonCount', { count: course.lessons.length })]
+              : []),
+            ...(course.stage ? [t(`common:stage.${course.stage}`)] : []),
             ...(course.songs.length > 0
               ? [t('course.songCount', { count: course.songs.length })]
               : []),
-            t('course.weekCount', { count: course.weeks }),
+            ...(course.weeks ? [t('course.weekCount', { count: course.weeks })] : []),
           ]}
           progress={progress}
           action={<CourseAction course={course} />}

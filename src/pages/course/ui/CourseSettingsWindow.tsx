@@ -43,7 +43,7 @@ export function CourseSettingsWindow({
           name={title}
           line={t('settings.courseLine', { count: course.lessons.length })}
         />
-        {editsContent(account) ? (
+        {editsContent(account) && course.shelf ? (
           <Group title={t('settings.course')}>
             <Row
               as="link"

@@ -89,7 +89,7 @@ function CourseDocument({
             look="quiet"
             className="max-w-full"
             label={t('learn:edit.course.shelf')}
-            value={record.shelf ?? course.shelf}
+            value={record.shelf ?? course.shelf ?? SHELVES[0]}
             options={SHELVES.map((value) => ({ value, label: t(`learn:shelves.${value}`) }))}
             onChange={(shelf) => change({ ...record, shelf })}
           />
@@ -99,7 +99,7 @@ function CourseDocument({
             look="quiet"
             className="max-w-full"
             label={t('learn:edit.course.stage')}
-            value={record.stage ?? course.stage}
+            value={record.stage ?? course.stage ?? STAGES[0]}
             options={STAGES.map((value) => ({ value, label: t(`common:stage.${value}`) }))}
             onChange={(stage) => change({ ...record, stage })}
           />
@@ -109,7 +109,7 @@ function CourseDocument({
             look="quiet"
             className="max-w-full"
             label={t('learn:edit.course.weeks')}
-            value={record.weeks ?? course.weeks}
+            value={record.weeks ?? course.weeks ?? 1}
             options={COURSE_WEEKS.map((value) => ({
               value,
               label: t('learn:course.weekCount', { count: value }),

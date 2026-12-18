@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type Course } from '@/entities/course'
+import { courseLessonStep, isDeviceLessonId, type Course } from '@/entities/course'
+import { lessonPlace } from '@/entities/lesson'
 import { selectLearned, selectRead, useProgress, isLearned } from '@/entities/progress'
-import { courseLessonStepId, type StepId } from '@/entities/step'
+import type { StepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
@@ -15,6 +16,10 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
   const id = useId()
   const learned = useProgress(selectLearned)
   const read = useProgress(selectRead)
+  const sourceOf = (lessonId: string) => {
+    const place = isDeviceLessonId(lessonId) ? undefined : lessonPlace(lessonId)
+    return place ? localText(place.journey.title, locale) : t('own.yourLesson')
+  }
   const numberOf = (lessonId: string) =>
     course.lessons.findIndex((each) => each.id === lessonId) + 1
   return (
@@ -24,7 +29,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
       </h2>
       <LessonLine across={4}>
         {course.lessons.map((lesson, i) => {
-          const step = courseLessonStepId(course.id, lesson.id)
+          const step = courseLessonStep(course, lesson.id)
           const done = isLearned(learned, step)
           const current = step === next
           const share = lessonShare(lesson.sections.length, read[step], done)
@@ -41,12 +46,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
               last={i === course.lessons.length - 1}
             >
               <LessonRow
-                render={
-                  <Link
-                    to="/courses/$courseId/$lessonId"
-                    params={{ courseId: course.id, lessonId: lesson.id }}
-                  />
-                }
+                render={<CourseLessonLink course={course} lessonId={lesson.id} />}
                 done={done}
                 share={share}
                 current={current}
@@ -54,6 +54,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
                 detail={
                   [
                     t('lessonNumber', { n: i + 1 }),
+                    course.saved === 'device' ? sourceOf(lesson.id) : null,
                     after.length > 0 ? t('after', { lessons: after.map(String) }) : null,
                   ]
                     .filter(Boolean)
@@ -65,5 +66,20 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
         })}
       </LessonLine>
     </section>
+  )
+}
+
+export function CourseLessonLink({
+  course,
+  lessonId,
+  ...props
+}: {
+  course: Pick<Course, 'id' | 'saved'>
+  lessonId: string
+}) {
+  return course.saved === 'app' ? (
+    <Link to="/courses/$courseId/$lessonId" params={{ courseId: course.id, lessonId }} {...props} />
+  ) : (
+    <Link to="/lessons/$lessonId" params={{ lessonId }} search={{ course: course.id }} {...props} />
   )
 }

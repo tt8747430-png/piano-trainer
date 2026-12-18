@@ -1,10 +1,12 @@
 export {
   blankCourse,
   COURSE_WEEKS,
+  courseLessonStep,
   courseRecord,
   SHELVES,
   type Course,
   type CourseRecord,
+  type CourseSaved,
   type Shelf,
 } from './model/types'
 export {
@@ -35,7 +37,7 @@ export {
   decompileCatalog,
   decompileCourse,
 } from './model/course-source'
-export { SHELF_PAINT } from './ui/course-look'
+export { coursePaint, SHELF_PAINT } from './ui/course-look'
 export { useStepTitle } from './ui/use-step-title'
 
 export {
@@ -62,6 +64,7 @@ export {
   type DeviceCoursesStore,
 } from './model/device/store'
 export {
+  deviceCourse,
   ownCourseLessons,
   selectDeviceCourse,
   selectDeviceCourses,
@@ -80,3 +83,4 @@ export {
   templateSchema,
   type OwnCourseTemplate,
 } from './model/device/template'
+export { useCourse } from './model/use-course'

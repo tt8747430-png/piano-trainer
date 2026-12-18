@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Library, Plus } from 'lucide-react'
 import { type ComponentType, Fragment, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { courseById, SHELVES, type CourseOrder, type Shelf, SHELF_PAINT } from '@/entities/course'
+import { courseById, SHELVES, type CourseOrder, type Shelf, coursePaint } from '@/entities/course'
 import { hasAbout, type About } from '@/entities/lesson'
 import { PublishWord, useCourseOrderDraft, NewCourseSheet, DraftGate } from '@/features/edit-score'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
@@ -82,7 +82,7 @@ function ShelvesDocument({
           empty: t('edit.courses.empty'),
           head: <h2 className="mt-4 px-3 font-sans text-xl font-bold">{t(`shelves.${shelf}`)}</h2>,
           rows: courses.map((course) => {
-            const paint = PAINT[SHELF_PAINT[course.shelf]]
+            const paint = PAINT[coursePaint(course)]
             return {
               key: course.id,
               title: localText(course.title, locale),

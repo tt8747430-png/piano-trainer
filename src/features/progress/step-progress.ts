@@ -1,7 +1,7 @@
 import { isLearned } from '@/entities/progress'
-import type { Course } from '@/entities/course'
+import { courseLessonStep, type Course } from '@/entities/course'
 import type { Journey, JourneyStep } from '@/entities/lesson'
-import { courseLessonStepId, stepIdOf, type StepId } from '@/entities/step'
+import { stepIdOf, type StepId } from '@/entities/step'
 
 export interface Progress {
   readonly done: number
@@ -23,7 +23,7 @@ export const journeyProgress = (journey: Journey, learned: Learned): Progress =>
 
 export const courseProgress = (course: Course, learned: Learned): Progress =>
   progressOf(
-    course.lessons.map((lesson) => courseLessonStepId(course.id, lesson.id)),
+    course.lessons.map((lesson) => courseLessonStep(course, lesson.id)),
     learned,
   )
 

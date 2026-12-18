@@ -1,10 +1,16 @@
 import { bundledContent, keptContent } from '@/shared/api/content'
 import type { PieceId } from '@/entities/piece/@x/course'
-import { courseLessonStepId, type Stage, type StepId } from '@/entities/step/@x/course'
+import type { Stage, StepId } from '@/entities/step/@x/course'
 import { parseLesson, type About, type Lesson } from '@/entities/lesson/@x/course'
 import { parseCourseOrder, parseCourseRecord, type CourseOrder } from './course-schema'
 import { COURSE_ORDER_ID, inCourseOrder } from './order'
-import { isWholeCourse, type Course, type CourseRecord, type Shelf } from './types'
+import {
+  courseLessonStep,
+  isWholeCourse,
+  type Course,
+  type CourseRecord,
+  type Shelf,
+} from './types'
 
 const BUNDLED_COURSE_IDS: readonly string[] = bundledContent().ids('course')
 
@@ -47,6 +53,7 @@ function catalog(): Catalog {
     return [
       {
         id,
+        saved: 'app' as const,
         title,
         line,
         summary,
@@ -65,7 +72,9 @@ function catalog(): Catalog {
     courses,
     index: new Map(courses.map((course) => [course.id, course])),
     stageOfPiece: new Map(
-      courses.flatMap((course) => course.songs.map((id): [PieceId, Stage] => [id, course.stage])),
+      courses.flatMap(({ songs, stage }) =>
+        stage ? songs.map((id): [PieceId, Stage] => [id, stage]) : [],
+      ),
     ),
   }
   return built
@@ -100,7 +109,7 @@ export const nextCourseLesson = (place: CourseLessonPlace): Lesson | undefined =
   place.course.lessons[place.n]
 
 export const courseStepIds = (course: Course): readonly StepId[] => [
-  ...course.lessons.map((lesson) => courseLessonStepId(course.id, lesson.id)),
+  ...course.lessons.map((lesson) => courseLessonStep(course, lesson.id)),
   ...course.songs.map((id): StepId => `piece:${id}`),
 ]
 

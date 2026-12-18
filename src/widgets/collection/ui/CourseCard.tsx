@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Check, Library } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { type Course, SHELF_PAINT } from '@/entities/course'
+import { type Course, coursePaint } from '@/entities/course'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
@@ -14,7 +14,7 @@ export function CourseCard({ course, current }: { course: Course; current: boole
   const locale = useLocale()
   const learned = useProgress(selectLearned)
   const complete = isComplete(courseProgress(course, learned))
-  const paint = PAINT[SHELF_PAINT[course.shelf]]
+  const paint = PAINT[coursePaint(course)]
   const line = localText(course.line, locale)
   return (
     <Link
