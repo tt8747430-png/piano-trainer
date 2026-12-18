@@ -97,3 +97,19 @@ The saved notes already take voices 1 to 4 (`shared/lib/music/voice.ts` `NOTE_VO
 `state.ts`, `clip-edits.ts`). Step 4 lifts both to four as Dorico does (voices 1 and 3 stems up, 2 and 4 down by
 default; a new voice from the selection; rests per voice; the voice colours), with tests, and the MusicXML
 reader/writer keep `<voice>` 3 and 4 instead of folding them.
+
+## Step 5 saved shape (written 2026-12-18)
+
+Dorico: the library holds paragraph styles (21 in `research/dorico/.../paragraph-styles.json`), each `{id, name,
+parent, fontname, size (absolute or stave-relative), alignment, indent, leading, fontStyle, letterSpacing,
+underline, border…}` inheriting from its parent (`paragraph.defaulttext`), plus character styles for runs; every
+text item names a style; page frames show tokens (`{@flowTitle@}`). Today: text items carry their own flags
+(`textBold`, `textItalic`, `textUnderline`… on a note's words, `features/edit-score/model/marks.ts`), layouts have
+one `TextStyle` (`piece-layout.ts`), page text uses a fixed context style (`shared/ui/page-text.ts`).
+
+End: a song's `styles?: { paragraph: ParagraphStyle[], character: CharacterStyle[] }` holding only the song's own
+changes to the app's built-in library (the built-in 21 Dorico paragraph styles in `shared/lib/notation/data/
+paragraph-styles.json`, each with a parent); every text item (staff text, system text, tempo, rehearsal, lyrics,
+chord symbols, header fields, page text) names a paragraph style and may hold character-style runs; the old per-item
+flags become a character style the step creates. Layouts may override a style. pt-pieces: one tested step mapping
+each item's flags to a named character style; the catalog by the same rule.
