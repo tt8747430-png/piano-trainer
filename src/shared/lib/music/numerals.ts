@@ -134,7 +134,7 @@ function lowerQuality(tail: string): ChordKind | null {
   return full && hasMinorThird(full) ? full : null
 }
 
-export function readDegree(
+function readDegree(
   sign: string,
   roman: string,
 ): { readonly degree: number; readonly shift: -1 | 0 | 1 } | null {

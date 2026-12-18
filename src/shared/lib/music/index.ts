@@ -231,7 +231,6 @@ export {
   parseNumeral,
   parseNumerals,
   readsAsNumerals,
-  readDegree,
   type Numeral,
 } from './numerals'
 export {
