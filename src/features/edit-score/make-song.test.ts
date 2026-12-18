@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { lowerClefOf, transpositionOf, VOICE_IDS, voiceInfo } from './make-song'
+import { lowerClefOf, transpositionOf, INSTRUMENT_IDS, instrumentInfo } from './make-song'
 
 describe('the instruments a new song offers', () => {
   it('reads each from the data, named in both languages', () => {
-    expect(VOICE_IDS).toHaveLength(13)
-    for (const voice of VOICE_IDS) {
-      const { name, range } = voiceInfo(voice)
+    expect(INSTRUMENT_IDS).toHaveLength(13)
+    for (const voice of INSTRUMENT_IDS) {
+      const { name, range } = instrumentInfo(voice)
       expect(name.en && name.ru).toBeTruthy()
       expect(range.comfortable[0]).toBeGreaterThanOrEqual(range.professional[0])
     }

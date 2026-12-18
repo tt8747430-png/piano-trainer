@@ -149,11 +149,11 @@ export {
   START_BARS,
   START_TEMPO,
   transpositionOf,
-  VOICE_IDS,
+  INSTRUMENT_IDS,
   lowerClefOf,
-  voiceInfo,
+  instrumentInfo,
   type ScoreStaves,
-  type VoiceId,
+  type InstrumentId,
 } from './make-song'
 export { resetVersion } from './reset-version'
 export { saveMusic, type MusicTarget } from './save-music'

@@ -27,8 +27,8 @@ import { Button } from '@/shared/ui/primitives/button'
 
 const STAVES = [
   { id: 'piano', staves: PIANO_ONLY },
-  { id: 'melody', staves: { piano: false, voices: ['voice'] } },
-  { id: 'voicePiano', staves: { piano: true, voices: ['voice'] } },
+  { id: 'melody', staves: { piano: false, instruments: ['voice'] } },
+  { id: 'voicePiano', staves: { piano: true, instruments: ['voice'] } },
 ] as const satisfies readonly { id: string; staves: ScoreStaves }[]
 type StavesId = (typeof STAVES)[number]['id']
 

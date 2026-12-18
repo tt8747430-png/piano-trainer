@@ -1,9 +1,7 @@
 [
   {
     "id": "flute",
-    "dorico": "instrument.wind.flute",
     "clef": "treble",
-    "sung": false,
     "range": {
       "comfortable": [
         60,
@@ -21,9 +19,7 @@
   },
   {
     "id": "clarinet",
-    "dorico": "instrument.wind.clarinet.bflat",
     "clef": "treble",
-    "sung": false,
     "range": {
       "comfortable": [
         50,
@@ -42,9 +38,7 @@
   },
   {
     "id": "voice",
-    "dorico": "instrument.singers.voice",
     "clef": "treble",
-    "sung": true,
     "range": {
       "comfortable": [
         43,
@@ -62,9 +56,7 @@
   },
   {
     "id": "soprano",
-    "dorico": "instrument.singers.soprano",
     "clef": "treble",
-    "sung": true,
     "range": {
       "comfortable": [
         60,
@@ -82,9 +74,7 @@
   },
   {
     "id": "alto",
-    "dorico": "instrument.singers.alto",
     "clef": "treble",
-    "sung": true,
     "range": {
       "comfortable": [
         55,
@@ -102,9 +92,7 @@
   },
   {
     "id": "tenor",
-    "dorico": "instrument.singers.tenor",
     "clef": "treble-8vb",
-    "sung": true,
     "range": {
       "comfortable": [
         48,
@@ -122,9 +110,7 @@
   },
   {
     "id": "baritone",
-    "dorico": "instrument.singers.baritone",
     "clef": "bass",
-    "sung": true,
     "range": {
       "comfortable": [
         43,
@@ -142,9 +128,7 @@
   },
   {
     "id": "bass",
-    "dorico": "instrument.singers.bass",
     "clef": "bass",
-    "sung": true,
     "range": {
       "comfortable": [
         40,
@@ -162,9 +146,7 @@
   },
   {
     "id": "guitar",
-    "dorico": "instrument.fretted.classical-guitar",
     "clef": "treble-8vb",
-    "sung": false,
     "range": {
       "comfortable": [
         40,
@@ -182,10 +164,8 @@
   },
   {
     "id": "organ",
-    "dorico": "instrument.keyboard.organ",
     "clef": "treble",
     "lower": "bass",
-    "sung": false,
     "range": {
       "comfortable": [
         36,
@@ -203,9 +183,7 @@
   },
   {
     "id": "violin",
-    "dorico": "instrument.strings.violin",
     "clef": "treble",
-    "sung": false,
     "range": {
       "comfortable": [
         55,
@@ -223,9 +201,7 @@
   },
   {
     "id": "viola",
-    "dorico": "instrument.strings.viola",
     "clef": "alto",
-    "sung": false,
     "range": {
       "comfortable": [
         48,
@@ -243,9 +219,7 @@
   },
   {
     "id": "cello",
-    "dorico": "instrument.strings.violoncello",
     "clef": "bass",
-    "sung": false,
     "range": {
       "comfortable": [
         36,

@@ -24,38 +24,34 @@ import {
 import type { NoteRange } from '@/shared/lib/notation'
 import instruments from './data/instruments.json'
 
-export interface Voice {
-  readonly dorico: string
+export interface Instrument {
   readonly clef: Clef
   readonly lower?: Clef
-  readonly sung: boolean
   readonly range: NoteRange
   readonly transposition?: number
   readonly name: LocalText
 }
 
-export type VoiceId = string
+export type InstrumentId = string
 
-function clefOf(voice: string, value: string): Clef {
+function clefOf(instrument: string, value: string): Clef {
   const clef = CLEFS.find((each) => each === value)
-  if (!clef) throw new Error(`Instrument "${voice}": no clef "${value}"`)
+  if (!clef) throw new Error(`Instrument "${instrument}": no clef "${value}"`)
   return clef
 }
 
-function rangeOf(voice: string, [low, high]: readonly number[]): readonly [number, number] {
+function rangeOf(instrument: string, [low, high]: readonly number[]): readonly [number, number] {
   if (low === undefined || high === undefined || low > high)
-    throw new Error(`Instrument "${voice}": its range runs backwards`)
+    throw new Error(`Instrument "${instrument}": its range runs backwards`)
   return [low, high]
 }
 
-const VOICES: Readonly<Record<VoiceId, Voice>> = Object.fromEntries(
+const INSTRUMENTS_BY_ID: Readonly<Record<InstrumentId, Instrument>> = Object.fromEntries(
   instruments.map((row) => [
     row.id,
     {
-      dorico: row.dorico,
       clef: clefOf(row.id, row.clef),
       ...('lower' in row && row.lower ? { lower: clefOf(row.id, row.lower) } : {}),
-      sung: row.sung,
       range: {
         comfortable: rangeOf(row.id, row.range.comfortable),
         professional: rangeOf(row.id, row.range.professional),
@@ -65,23 +61,25 @@ const VOICES: Readonly<Record<VoiceId, Voice>> = Object.fromEntries(
     },
   ]),
 )
-export const VOICE_IDS: readonly VoiceId[] = instruments.map((row) => row.id)
+export const INSTRUMENT_IDS: readonly InstrumentId[] = instruments.map((row) => row.id)
 
-export function voiceInfo(voice: VoiceId): Voice {
-  const found = VOICES[voice]
-  if (!found) throw new Error(`No instrument "${voice}"`)
+export function instrumentInfo(instrument: InstrumentId): Instrument {
+  const found = INSTRUMENTS_BY_ID[instrument]
+  if (!found) throw new Error(`No instrument "${instrument}"`)
   return found
 }
 
-export const transpositionOf = (voice: VoiceId): number => voiceInfo(voice).transposition ?? 0
-export const lowerClefOf = (voice: VoiceId): Clef | undefined => voiceInfo(voice).lower
+export const transpositionOf = (instrument: InstrumentId): number =>
+  instrumentInfo(instrument).transposition ?? 0
+export const lowerClefOf = (instrument: InstrumentId): Clef | undefined =>
+  instrumentInfo(instrument).lower
 
 export interface ScoreStaves {
   readonly piano: boolean
-  readonly voices: readonly VoiceId[]
+  readonly instruments: readonly InstrumentId[]
 }
 
-export const PIANO_ONLY: ScoreStaves = { piano: true, voices: [] }
+export const PIANO_ONLY: ScoreStaves = { piano: true, instruments: [] }
 
 export interface SongStart {
   readonly staves?: ScoreStaves
@@ -137,13 +135,13 @@ export function chartStart(
     ...(tempoText?.trim() ? { tempoText: tempoText.trim().slice(0, 40) } : {}),
     pattern: defaultPattern('song'),
     sections: [{ kind: 'verse', lines: [[...first, ...whole.map(() => bar)].join(' ')] }],
-    ...(staves.voices.length > 0
+    ...(staves.instruments.length > 0
       ? {
-          staves: [...staves.voices]
-            .sort((a, b) => VOICE_IDS.indexOf(a) - VOICE_IDS.indexOf(b))
-            .map((voice) => {
-              const { clef, name } = voiceInfo(voice)
-              const shift = transpositionOf(voice)
+          staves: [...staves.instruments]
+            .sort((a, b) => INSTRUMENT_IDS.indexOf(a) - INSTRUMENT_IDS.indexOf(b))
+            .map((instrument) => {
+              const { clef, name } = instrumentInfo(instrument)
+              const shift = transpositionOf(instrument)
               return {
                 name,
                 ...(clef === 'treble' ? {} : { clef }),

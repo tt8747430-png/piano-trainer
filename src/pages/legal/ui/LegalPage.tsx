@@ -59,7 +59,7 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
           <Group>
             <Row
               as="link"
-              title={t(`tab.${other}`)}
+              title={t(`${other}.title`)}
               render={<Link to={`/legal/${other}`} replace />}
             />
           </Group>

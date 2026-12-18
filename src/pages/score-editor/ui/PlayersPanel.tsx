@@ -19,7 +19,7 @@ import {
   type CastEdit,
   type Player,
 } from '@/entities/piece'
-import { VOICE_IDS, voiceInfo } from '@/features/edit-score'
+import { INSTRUMENT_IDS, instrumentInfo } from '@/features/edit-score'
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
@@ -35,7 +35,7 @@ import {
 } from '@/shared/ui'
 import { StaffList, type StaffGroupHead, type StaffRow } from '@/widgets/collection'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { instrumentCount, NEW_INSTRUMENTS, voiceOf } from '../model/instruments'
+import { instrumentCount, NEW_INSTRUMENTS, instrumentNamed } from '../model/instruments'
 import { useEditorStaves } from '../model/use-editor-staves'
 import { useRemoveStaff } from '../model/use-remove-staff'
 
@@ -67,7 +67,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
       ? t('songs:setup.piano')
       : instrument === 'staff'
         ? t('scoreSettings.staff')
-        : localText(voiceInfo(instrument).name, locale)
+        : localText(instrumentInfo(instrument).name, locale)
   const playerNames = usePlayerNames(draft)
   const names = players.map((player) => playerNames.get(player.id) ?? '')
   const groupName = (at: number) => {
@@ -98,8 +98,8 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
     if (only !== undefined && more === undefined && isSingleStaff(only)) {
       const place = staffPlace(only)
       const head = draft.staves[place]
-      const kind = voiceOf(head?.name) ?? 'staff'
-      return [...VOICE_IDS, 'staff' as const].map((instrument) => ({
+      const kind = instrumentNamed(head?.name) ?? 'staff'
+      return [...INSTRUMENT_IDS, 'staff' as const].map((instrument) => ({
         key: `instrument-${instrument}`,
         label: instrumentName(instrument),
         checked: kind === instrument,
@@ -110,8 +110,8 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
               : {
                   type: 'staffInstrument',
                   place,
-                  name: voiceInfo(instrument).name,
-                  clef: voiceInfo(instrument).clef,
+                  name: instrumentInfo(instrument).name,
+                  clef: instrumentInfo(instrument).clef,
                 },
           ),
       }))
