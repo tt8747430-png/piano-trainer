@@ -741,8 +741,8 @@ export const practice = {
   chordPlayer: {
     untitled: 'New chord sheet',
     library: 'Chord sheets',
-    mine: 'My chord sheets',
-    noneMine: 'None saved yet.',
+    savedSheets: 'My chord sheets',
+    noneSaved: 'None saved yet.',
     songs: 'Songs',
     newChords: 'New chords',
     progressions: 'Progressions',

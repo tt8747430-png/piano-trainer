@@ -21,12 +21,12 @@ import {
 import { CHORD_SHEETS_STEPS } from './steps'
 
 export const CHORD_SHEETS_STORAGE_KEY = 'pt-chord-sheets'
-export const CHORD_SHEETS_VERSION = 3
+export const CHORD_SHEETS_VERSION = 4
 
 export interface ChordSheetsState {
   readonly scratch: ChordSheetEntry
   readonly scratchName: string | null
-  readonly mine: readonly SavedChordSheet[]
+  readonly sheets: readonly SavedChordSheet[]
   readonly nextId: number
   readonly recent: readonly RecentSheet[]
 }
@@ -49,7 +49,7 @@ export const newEntry = (): ChordSheetEntry => ({
 const initial = (): ChordSheetsState => ({
   scratch: newEntry(),
   scratchName: null,
-  mine: [],
+  sheets: [],
   nextId: 1,
   recent: [],
 })
@@ -71,9 +71,9 @@ function mergeChordSheets(
   recovered: ChordSheetsState,
   current: ChordSheetsState,
 ): ChordSheetsState {
-  const held = new Map(current.mine.map((sheet) => [sheet.id, JSON.stringify(sheet)]))
+  const held = new Map(current.sheets.map((sheet) => [sheet.id, JSON.stringify(sheet)]))
   let next = Math.max(current.nextId, recovered.nextId)
-  const added = recovered.mine.flatMap((sheet): SavedChordSheet[] => {
+  const added = recovered.sheets.flatMap((sheet): SavedChordSheet[] => {
     const kept = held.get(sheet.id)
     if (kept === undefined) return [sheet]
     if (kept === JSON.stringify(sheet)) return []
@@ -84,7 +84,7 @@ function mergeChordSheets(
   return sanitize({
     scratch: untouched ? recovered.scratch : current.scratch,
     scratchName: untouched ? recovered.scratchName : current.scratchName,
-    mine: [...current.mine, ...added],
+    sheets: [...current.sheets, ...added],
     nextId: next,
     recent: [...current.recent, ...recovered.recent],
   })
@@ -154,7 +154,7 @@ function readOnline(saved: unknown): OnlineLink | null {
 function sanitize(persisted: unknown): ChordSheetsState {
   const saved = savedObject<ChordSheetsState>(persisted)
   const seen = new Set<string>()
-  const mine = (Array.isArray(saved.mine) ? saved.mine : []).flatMap(
+  const sheets = (Array.isArray(saved.sheets) ? saved.sheets : []).flatMap(
     (value: unknown): SavedChordSheet[] => {
       if (!isRecord(value) || typeof value.id !== 'string' || !SHEET_ID.test(value.id)) return []
       const name = typeof value.name === 'string' ? sheetName(value.name) : null
@@ -164,11 +164,11 @@ function sanitize(persisted: unknown): ChordSheetsState {
       return [{ id: value.id, name, ...entry, online: readOnline(value.online) }]
     },
   )
-  const past = Math.max(0, ...mine.map(({ id }) => Number(SHEET_ID.exec(id)?.[1] ?? 0))) + 1
+  const past = Math.max(0, ...sheets.map(({ id }) => Number(SHEET_ID.exec(id)?.[1] ?? 0))) + 1
   return {
     scratch: readEntry(saved.scratch) ?? newEntry(),
     scratchName: typeof saved.scratchName === 'string' ? sheetName(saved.scratchName) : null,
-    mine: mine.slice(0, MOST_SHEETS),
+    sheets: sheets.slice(0, MOST_SHEETS),
     nextId: Math.max(between(saved.nextId, 1, Number.MAX_SAFE_INTEGER, 1), past),
     recent: (Array.isArray(saved.recent) ? saved.recent : [])
       .filter(

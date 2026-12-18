@@ -11,7 +11,7 @@ import type { NetResult } from '@/shared/api/network'
 import { mergeSheetTexts, sheetToText, textToSheet } from '@/shared/lib/arrangement'
 
 const sheetOf = (store: ChordSheetsStore, id: string) =>
-  store.getState().mine.find((sheet) => sheet.id === id)
+  store.getState().sheets.find((sheet) => sheet.id === id)
 
 const withSheet = (
   store: ChordSheetsStore,
@@ -19,7 +19,7 @@ const withSheet = (
   change: (sheet: SavedChordSheet) => Partial<SavedChordSheet>,
 ) =>
   store.setState((state) => ({
-    mine: state.mine.map((sheet) => (sheet.id === id ? { ...sheet, ...change(sheet) } : sheet)),
+    sheets: state.sheets.map((sheet) => (sheet.id === id ? { ...sheet, ...change(sheet) } : sheet)),
   }))
 
 const contentOf = (sheet: SavedChordSheet, text: string) => ({
@@ -138,7 +138,7 @@ export async function openLink(
   store: ChordSheetsStore,
   linkId: string,
 ): Promise<NetResult<string | null>> {
-  const kept = store.getState().mine.find((sheet) => sheet.online?.id === linkId)
+  const kept = store.getState().sheets.find((sheet) => sheet.online?.id === linkId)
   const read = await port.read(linkId)
   if (!read.ok) return kept ? { ok: true, value: kept.id } : read
   if (!read.value) return { ok: true, value: kept?.id ?? null }
@@ -146,12 +146,12 @@ export async function openLink(
     takeOnline(store, kept.id, read.value)
     return { ok: true, value: kept.id }
   }
-  const { mine, nextId } = store.getState()
+  const { sheets: mine, nextId } = store.getState()
   const body = textToSheet(read.value.body)
   if (mine.length >= MOST_SHEETS || !body) return { ok: true, value: null }
   const id = `sheet-${nextId}`
   store.setState({
-    mine: [
+    sheets: [
       {
         ...newEntry(),
         id,

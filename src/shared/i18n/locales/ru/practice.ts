@@ -774,8 +774,8 @@ export const practice: LocaleResources['practice'] = {
   chordPlayer: {
     untitled: 'Новая гармоническая сетка',
     library: 'Гармонические сетки',
-    mine: 'Мои сетки',
-    noneMine: 'Пока ничего не сохранено.',
+    savedSheets: 'Мои сетки',
+    noneSaved: 'Пока ничего не сохранено.',
     songs: 'Песни',
     newChords: 'Новые аккорды',
     progressions: 'Последовательности',

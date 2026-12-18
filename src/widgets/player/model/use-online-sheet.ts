@@ -26,7 +26,7 @@ export function useOnlineSheet(
   useEffect(() => {
     if (sheetId === undefined || linkId === undefined) return
     const revision = () =>
-      store.getState().mine.find((sheet) => sheet.id === sheetId)?.online?.revision ?? 0
+      store.getState().sheets.find((sheet) => sheet.id === sheetId)?.online?.revision ?? 0
     let reading = false
     let again = false
     const catchUp = async (): Promise<void> => {

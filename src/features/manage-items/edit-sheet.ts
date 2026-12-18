@@ -10,7 +10,7 @@ export function editSheet(
     return
   }
   store.setState((state) => ({
-    mine: state.mine.map((sheet) => (sheet.id === id ? { ...sheet, ...change } : sheet)),
+    sheets: state.sheets.map((sheet) => (sheet.id === id ? { ...sheet, ...change } : sheet)),
   }))
 }
 

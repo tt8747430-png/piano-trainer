@@ -23,7 +23,7 @@ export {
 } from './model/store'
 export {
   selectEntry,
-  selectMine,
+  selectSheets,
   selectRecent,
   selectSaved,
   selectScratchName,

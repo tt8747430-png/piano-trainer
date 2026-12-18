@@ -6,7 +6,7 @@ const withDraft = (
   change: (draft: string | null, text: string) => { text?: string; draft: string | null },
 ) =>
   store.setState((state) => ({
-    mine: state.mine.map((sheet) =>
+    sheets: state.sheets.map((sheet) =>
       sheet.id === id ? { ...sheet, ...change(sheet.draft, sheet.text) } : sheet,
     ),
   }))
@@ -16,7 +16,7 @@ export function saveDraft(store: ChordSheetsStore, id: string): void {
 }
 
 export function discardDraft(store: ChordSheetsStore, id: string): string | null {
-  const kept = store.getState().mine.find((sheet) => sheet.id === id)?.draft ?? null
+  const kept = store.getState().sheets.find((sheet) => sheet.id === id)?.draft ?? null
   withDraft(store, id, () => ({ draft: null }))
   return kept
 }

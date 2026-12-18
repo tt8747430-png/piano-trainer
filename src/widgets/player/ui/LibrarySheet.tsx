@@ -2,7 +2,7 @@ import { Ellipsis } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  selectMine,
+  selectSheets,
   SHEET_NAME_MAX,
   useChordSheets,
   useChordSheetsStoreApi,
@@ -83,7 +83,7 @@ export function LibrarySheet({
   const { t } = useTranslation('practice')
   const locale = useLocale()
   const store = useChordSheetsStoreApi()
-  const mine = useChordSheets(selectMine)
+  const sheets = useChordSheets(selectSheets)
   const groups = libraryByStyle().filter((group) => group.progressions.length > 0)
   const [style, setStyle] = useState<ProgressionStyle>(groups[0]?.style ?? '')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
@@ -97,10 +97,10 @@ export function LibrarySheet({
   }
   const body = (
     <div className="flex flex-col gap-6">
-      <Group surface="bare" title={t('chordPlayer.mine')} className="gap-1">
-        {mine.length === 0 ? (
+      <Group surface="bare" title={t('chordPlayer.savedSheets')} className="gap-1">
+        {sheets.length === 0 ? (
           <>
-            <p className="text-pretty text-muted-foreground">{t('chordPlayer.noneMine')}</p>
+            <p className="text-pretty text-muted-foreground">{t('chordPlayer.noneSaved')}</p>
             <button
               type="button"
               onClick={onSaveAs}
@@ -111,7 +111,7 @@ export function LibrarySheet({
           </>
         ) : (
           <ul className="flex flex-col">
-            {mine.map((sheet) => {
+            {sheets.map((sheet) => {
               const label = t('chordPlayer.row.menu', { name: sheet.name })
               return (
                 <li key={sheet.id} className="flex min-h-12 items-center gap-2">

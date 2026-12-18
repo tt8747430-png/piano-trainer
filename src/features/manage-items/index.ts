@@ -36,9 +36,9 @@ export {
   duplicateSheet,
   markOpened,
   renameSheet,
-  saveAsMine,
+  saveScratchAs,
   startNew,
-} from './my-sheets'
+} from './sheets'
 export { discardDraft, restoreDraft, saveDraft } from './draft'
 export { deleteTake } from './delete-take'
 export { keepTakeBars } from './keep-take-bars'
