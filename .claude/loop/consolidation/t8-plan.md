@@ -58,3 +58,18 @@ section menu, the chord player's `chartToSheet`/`sheetToChart`, MusicXML/MIDI im
 harmonies) reads sections from the marks. pt-pieces moves by one tested step (sections flattened to lines with a
 section mark on each first bar); the catalog's songs by one content migration generated from that same step
 (backup in `private.content_rollback`), shipped with the next main push.
+
+## Step 2 saved shape (written 2026-12-18, built after step 1)
+
+Dorico: time and key signatures are events on the flow's global timebase stream at any position (BarDivision,
+TonalityDivision), with a time signature's beat grouping (`beatUnit`, `beatLengthsInUnits`, e.g. 7/8 as 2+2+3) and
+the common/cut symbol. Today: the song's `key`, `meter`, `timeSymbol` and `tempoUnit` are fields of the song, and a
+change is possible only on a section (`Section.key`, `Section.meter`, read in parse-chart.ts `sectionKey`,
+`sectionMeter`).
+
+End: the song's opening `key` and `meter` stay on the song (Dorico's first events); a change is a bar mark,
+`BarMarks.meter?: { meter, grouping?: number[], symbol?: 'common' | 'cut' }` and `BarMarks.key?: KeyText` (plus
+`BarMarks.tempo?` for a tempo change with its text and unit, mirroring ImmediateTempoChange), written as tokens at
+the bar's start; the section mark from step 1 loses its key and meter. Beat grouping is saved where the meter is
+(the song's opening meter gets `grouping?` too) and drives beaming in notate. pt-pieces: one tested step moving each
+section mark's key and meter onto its bar's own marks; the catalog by the same rule in one content migration.
