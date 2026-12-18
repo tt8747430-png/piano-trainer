@@ -40,3 +40,21 @@ catalog by a content migration with a backup; import and export keep up)
 9. **Versions that share their music** (differences over one music), not whole copies.
 
 Each step starts by writing its exact saved shape here, with the Dorico element it mirrors, before code.
+
+## Step 1 saved shape (2026-12-18)
+
+Today: `ChartPiece.sections: Section[]`, each `{kind, n?, label?, last?, detail?, key?, meter?, pattern?, lines:
+string[], words?}`; a line is bar tokens (`parse-chart.ts`/`write-chart.ts`), bar marks (`BarMarks`,
+`shared/lib/music/bar-marks.ts`: repeats, endings, segno, coda, rehearsal mark, jumps, page break…) are tokens in
+the line; staff notes (`PieceStaff.notes`) are one run of bars for the whole song, independent of sections.
+
+End: `ChartPiece.lines: readonly string[]` (the systems as written, bar tokens as today) replaces `sections`; a
+section is a mark on its first bar, `BarMarks.section?: { kind, n?, label?, last?, detail?, pattern? }` (Dorico's
+rehearsal mark with a name), written as a token at the bar's start; `key` and `meter` move to bar marks in step 2
+(until then the section mark keeps them); `words` follow their line (`lineWords?: Record<line, string[]>` or on
+the line, chosen by the reader's needs). The chord player's band marks (variation, fill, break) are bar marks too
+(T8b uses them). Everything that walks sections (parse-chart, write-chart, arrange-piece, notate, the editor's
+section menu, the chord player's `chartToSheet`/`sheetToChart`, MusicXML/MIDI import and export, lyrics, versions,
+harmonies) reads sections from the marks. pt-pieces moves by one tested step (sections flattened to lines with a
+section mark on each first bar); the catalog's songs by one content migration generated from that same step
+(backup in `private.content_rollback`), shipped with the next main push.
