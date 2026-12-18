@@ -3,25 +3,35 @@ import { useTranslation } from 'react-i18next'
 import {
   courseStepIds,
   isBundledCourse,
-  OWN_COURSE_LOOK,
+  ITEM_NAME_MAX,
+  DEFAULT_COURSE_LOOK,
   useCourse,
   useDeviceCoursesApi,
   type Course,
 } from '@/entities/course'
 import { useProgressStoreApi } from '@/entities/progress'
-import { DraftPublishing, RemoveGroup, useCourseDraft } from '@/features/edit-score'
+import { DraftPublishing, useContentRemoval, useCourseDraft } from '@/features/edit-score'
 import {
-  duplicateOwnCourse,
+  duplicateDeviceCourse,
   LookFields,
-  renameOwnCourse,
-  setOwnCourseLook,
+  renameDeviceCourse,
+  setDeviceCourseLook,
 } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, sayUndo, SettingsWindow, ThingHead } from '@/shared/ui'
-import { deleteOwn, OwnDeleteGroup, OwnItemRows } from '@/widgets/collection'
+import {
+  DeleteGroup,
+  Group,
+  ItemRows,
+  Row,
+  say,
+  sayUndo,
+  SettingsWindow,
+  ThingHead,
+} from '@/shared/ui'
+import { deleteDeviceItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 import { CourseMark } from './CourseMark'
 
@@ -37,10 +47,28 @@ export function CourseSettingsWindow({
   const progress = useProgressStoreApi()
   const store = useDeviceCoursesApi()
   const course = useCourse(courseId)
-  if (!course) return null
-  const device = course.saved === 'device'
+  const device = course?.saved === 'device'
   const edits = !device && editsContent(account)
-  const title = localText(course.title, locale)
+  const title = course ? localText(course.title, locale) : ''
+  const removal = useContentRemoval({
+    kind: 'course',
+    id: courseId,
+    title,
+    enabled: edits && !isBundledCourse(courseId),
+    onDeleted: () => void navigate({ to: '/courses', replace: true }),
+  })
+  if (!course) return null
+  const deletion = device
+    ? {
+        onDelete: () => {
+          void navigate({ to: '/your-lessons', replace: true })
+          const deleted = deleteDeviceItems(store, progress, { courses: [course.id] })
+          if (deleted) sayUndo(t('own.deleted', { title }), deleted.undo)
+        },
+      }
+    : edits && !isBundledCourse(course.id)
+      ? removal
+      : null
   const share = async () => {
     const shared = await shareLink({
       title,
@@ -61,12 +89,14 @@ export function CourseSettingsWindow({
         />
         {device ? (
           <>
-            <OwnItemRows
+            <ItemRows
               title={title}
-              words={{ group: t('settings.course'), rename: t('own.renameCourse') }}
-              onRename={(name) => renameOwnCourse(store, course.id, name)}
+              group={t('settings.course')}
+              rename={t('own.renameCourse')}
+              maxLength={ITEM_NAME_MAX}
+              onRename={(name) => renameDeviceCourse(store, course.id, name)}
               onDuplicate={() => {
-                const copy = duplicateOwnCourse(
+                const copy = duplicateDeviceCourse(
                   store,
                   course.id,
                   t('own.copyName', { name: title }),
@@ -81,8 +111,8 @@ export function CourseSettingsWindow({
                 pictures={false}
                 paintLabel={false}
                 covers
-                look={course.look ?? OWN_COURSE_LOOK}
-                onChange={(look) => setOwnCourseLook(store, course.id, look)}
+                look={course.look ?? DEFAULT_COURSE_LOOK}
+                onChange={(look) => setDeviceCourseLook(store, course.id, look)}
               />
             </Group>
           </>
@@ -112,23 +142,7 @@ export function CourseSettingsWindow({
             undo: t('settings.undo'),
           }}
         />
-        {device ? (
-          <OwnDeleteGroup
-            words={{ delete: t('own.deleteCourse') }}
-            onDelete={() => {
-              void navigate({ to: '/your-lessons', replace: true })
-              const deleted = deleteOwn(store, progress, { courses: [course.id] })
-              if (deleted) sayUndo(t('own.deleted', { title }), deleted.undo)
-            }}
-          />
-        ) : edits && !isBundledCourse(course.id) ? (
-          <RemoveGroup
-            kind="course"
-            id={course.id}
-            title={title}
-            onDeleted={() => void navigate({ to: '/courses', replace: true })}
-          />
-        ) : null}
+        {deletion ? <DeleteGroup label={t('own.deleteCourse')} {...deletion} /> : null}
       </div>
     </SettingsWindow>
   )

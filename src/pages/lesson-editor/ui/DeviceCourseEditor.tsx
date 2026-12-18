@@ -6,13 +6,13 @@ import { allJourneys, lessonById } from '@/entities/lesson'
 import { FolderTile } from '@/entities/library'
 import {
   isDeviceLessonId,
-  ownTitle,
+  bothLanguages,
   selectDeviceLessons,
   useDeviceCourses,
   useDeviceCoursesApi,
   type OwnCourse,
 } from '@/entities/course'
-import { LookFields, createOwnLesson, saveOwnCourse } from '@/features/manage-items'
+import { LookFields, createDeviceLesson, saveDeviceCourse } from '@/features/manage-items'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import {
@@ -99,7 +99,7 @@ export function DeviceCourseEditor({
   const store = useDeviceCoursesApi()
   const own = useDeviceCourses(selectDeviceLessons)
   const [value, setValue] = useState(course)
-  const saving = useRestingSave((next: OwnCourse) => saveOwnCourse(store, next))
+  const saving = useRestingSave((next: OwnCourse) => saveDeviceCourse(store, next))
   const change = (next: OwnCourse) => {
     setValue(next)
     saving.save(next)
@@ -152,7 +152,7 @@ export function DeviceCourseEditor({
     },
   ]
   const create = async (name: string) => {
-    const id = createOwnLesson(store, name)
+    const id = createDeviceLesson(store, name)
     if (!id) return false
     const next = { ...value, lessons: [...value.lessons, id] }
     setValue(next)
@@ -175,8 +175,8 @@ export function DeviceCourseEditor({
         locale={locale}
         title={value.title}
         summary={value.line}
-        onTitle={(title) => change({ ...value, title: ownTitle(title[locale]) })}
-        onSummary={(line) => change({ ...value, line: ownTitle(line[locale]) })}
+        onTitle={(title) => change({ ...value, title: bothLanguages(title[locale]) })}
+        onSummary={(line) => change({ ...value, line: bothLanguages(line[locale]) })}
         summaryPlaceholder={words('own.line')}
         rows={rows}
         found={found}

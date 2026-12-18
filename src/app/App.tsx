@@ -93,7 +93,7 @@ export function App({
                           <ProgressStoreProvider store={stores.progress}>
                             <PatternsStoreProvider store={stores.patterns}>
                               <PracticeLibraryStoreProvider store={stores.practiceLibrary}>
-                                <DeviceCoursesProvider store={stores.ownLessons}>
+                                <DeviceCoursesProvider store={stores.deviceCourses}>
                                   <PiecesStoreProvider store={stores.pieces}>
                                     <HistoryStoreProvider store={stores.moments}>
                                       <TakesStoreProvider store={stores.takes}>

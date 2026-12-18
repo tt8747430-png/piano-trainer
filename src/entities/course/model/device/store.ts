@@ -5,12 +5,12 @@ import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/s
 import {
   isDeviceCourseId,
   isDeviceLessonId,
-  MOST_OWN,
-  ownLine,
-  ownLook,
-  ownName,
-  ownNumber,
-  ownText,
+  MOST_DEVICE_ITEMS,
+  keptLine,
+  courseLook,
+  keptName,
+  deviceNumber,
+  keptText,
   type OwnCourse,
   type DeviceLessonId,
 } from './types'
@@ -87,7 +87,7 @@ function ownLesson(saved: unknown, report: Report): ReadLesson | null {
 function ownCourse(saved: unknown, own: ReadonlySet<string>): OwnCourse | null {
   if (!isRecord(saved)) return null
   const { id, title, line, look, lessons } = saved
-  const name = ownText(title, ownName)
+  const name = keptText(title, keptName)
   if (!isDeviceCourseId(id) || !name) return null
   const refs = (Array.isArray(lessons) ? lessons : []).filter(
     (ref): ref is string => isLessonRef(ref) && (!isDeviceLessonId(ref) || own.has(ref)),
@@ -95,8 +95,8 @@ function ownCourse(saved: unknown, own: ReadonlySet<string>): OwnCourse | null {
   return {
     id,
     title: name,
-    line: ownText(line, ownLine) ?? { en: '', ru: '' },
-    look: ownLook(look),
+    line: keptText(line, keptLine) ?? { en: '', ru: '' },
+    look: courseLook(look),
     lessons: [...new Set(refs)],
   }
 }
@@ -104,7 +104,7 @@ function ownCourse(saved: unknown, own: ReadonlySet<string>): OwnCourse | null {
 function once<T extends { readonly id: string }>(items: readonly (T | null)[]): T[] {
   const seen = new Set<string>()
   return items.flatMap((item) => {
-    if (!item || seen.has(item.id) || seen.size >= MOST_OWN) return []
+    if (!item || seen.has(item.id) || seen.size >= MOST_DEVICE_ITEMS) return []
     seen.add(item.id)
     return [item]
   })
@@ -130,8 +130,11 @@ function sanitize(persisted: unknown, report: Report): DeviceCoursesState {
   return {
     lessons,
     courses,
-    nextLesson: counter(saved.nextLesson, Math.max(0, ...all.map((l) => ownNumber(l.id))) + 1),
-    nextCourse: counter(saved.nextCourse, Math.max(0, ...courses.map((c) => ownNumber(c.id))) + 1),
+    nextLesson: counter(saved.nextLesson, Math.max(0, ...all.map((l) => deviceNumber(l.id))) + 1),
+    nextCourse: counter(
+      saved.nextCourse,
+      Math.max(0, ...courses.map((c) => deviceNumber(c.id))) + 1,
+    ),
     unread,
   }
 }

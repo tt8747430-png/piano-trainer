@@ -4,15 +4,31 @@ import { useTranslation } from 'react-i18next'
 import { courseLesson } from '@/entities/course'
 import { isBundledLesson, lessonById, lessonPlace, type Lesson } from '@/entities/lesson'
 import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
-import { selectDeviceLesson, useDeviceCourses } from '@/entities/course'
-import { DraftPublishing, RemoveGroup, useLessonDraft } from '@/features/edit-score'
+import {
+  ITEM_NAME_MAX,
+  selectDeviceLesson,
+  useDeviceCourses,
+  useDeviceCoursesApi,
+} from '@/entities/course'
+import { useProgressStoreApi } from '@/entities/progress'
+import { duplicateDeviceLesson, renameDeviceLesson } from '@/features/manage-items'
+import { DraftPublishing, useContentRemoval, useLessonDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, SettingsWindow, ThingHead } from '@/shared/ui'
+import {
+  DeleteGroup,
+  Group,
+  ItemRows,
+  Row,
+  say,
+  sayUndo,
+  SettingsWindow,
+  ThingHead,
+} from '@/shared/ui'
+import { deleteDeviceItems, InCoursesRow } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
-import { OwnLessonSettings } from './OwnLessonSettings'
 import { LessonMark } from './LessonMark'
 
 type Where =
@@ -26,6 +42,7 @@ type Where =
       readonly manage: ReactElement
     }
   | { readonly kind: 'course'; readonly course: string; readonly link: ReactElement }
+  | { readonly kind: 'device' }
 
 export function LessonSettingsWindow({
   lessonId,
@@ -33,7 +50,18 @@ export function LessonSettingsWindow({
 }: { lessonId: string } & SettingsWindowOpen) {
   const locale = useLocale()
   const own = useDeviceCourses(selectDeviceLesson(lessonId))
-  if (own) return <OwnLessonSettings key={lessonId} lesson={own} {...win} />
+  if (own)
+    return (
+      <LessonSettings
+        key={lessonId}
+        lesson={own}
+        id={lessonId}
+        step={lessonStepId(lessonId)}
+        path={pathTo('/lessons/$lessonId', { lessonId })}
+        {...win}
+        where={{ kind: 'device' }}
+      />
+    )
   const lesson = lessonById(lessonId)
   const place = lessonPlace(lessonId)
   if (!lesson || !place) return null
@@ -102,7 +130,36 @@ function LessonSettings({
   const locale = useLocale()
   const { account } = useAccount()
   const navigate = useNavigate()
+  const store = useDeviceCoursesApi()
+  const progress = useProgressStoreApi()
   const title = localText(lesson.title, locale)
+  const removable = editsContent(account) && where.kind === 'level' && !isBundledLesson(lesson.id)
+  const removal = useContentRemoval({
+    kind: 'lesson',
+    id,
+    title,
+    enabled: removable,
+    onDeleted: () =>
+      where.kind === 'level'
+        ? void navigate({
+            to: '/levels/$levelId',
+            params: { levelId: where.levelId },
+            replace: true,
+          })
+        : undefined,
+  })
+  const deletion =
+    where.kind === 'device'
+      ? {
+          onDelete: () => {
+            void navigate({ to: '/your-lessons', replace: true })
+            const deleted = deleteDeviceItems(store, progress, { lessons: [lesson.id] })
+            if (deleted) sayUndo(t('own.deleted', { title }), deleted.undo)
+          },
+        }
+      : removable
+        ? removal
+        : null
   const share = async () => {
     const shared = await shareLink({ title, path })
     if (shared === 'copied') say(t('settings.shared'))
@@ -111,31 +168,57 @@ function LessonSettings({
   const placeLine =
     where.kind === 'level'
       ? `${t('place', { n: where.n, total: where.total })} · ${where.level}`
-      : where.course
+      : where.kind === 'course'
+        ? where.course
+        : t('own.lessonLine', { count: lesson.sections.length })
   return (
     <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
         <ThingHead mark={<LessonMark />} name={title} line={placeLine} />
-        <Group title={t('settings.lesson')}>
-          {where.kind === 'level' ? (
-            <Row
-              as="link"
-              title={t('settings.place')}
-              value={`${where.level} · ${where.chapter} · ${t('lessonNumber', { n: where.n })}`}
-              render={where.manage}
-            />
-          ) : (
-            <Row
-              as="link"
-              title={t('settings.inCourse')}
-              value={where.course}
-              render={where.link}
-            />
-          )}
-        </Group>
-        <Group title={t('settings.share')}>
-          <Row tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
-        </Group>
+        {where.kind === 'device' ? (
+          <ItemRows
+            title={title}
+            group={t('settings.lesson')}
+            rename={t('own.renameLesson')}
+            maxLength={ITEM_NAME_MAX}
+            onRename={(name) => renameDeviceLesson(store, lesson.id, name)}
+            onDuplicate={() => {
+              const copy = duplicateDeviceLesson(
+                store,
+                lesson.id,
+                t('own.copyName', { name: title }),
+              )
+              if (!copy) return
+              say(t('own.duplicated'))
+              void navigate({ to: '/lessons/$lessonId', params: { lessonId: copy } })
+            }}
+          >
+            <InCoursesRow lessonId={lesson.id} />
+          </ItemRows>
+        ) : (
+          <Group title={t('settings.lesson')}>
+            {where.kind === 'level' ? (
+              <Row
+                as="link"
+                title={t('settings.place')}
+                value={`${where.level} · ${where.chapter} · ${t('lessonNumber', { n: where.n })}`}
+                render={where.manage}
+              />
+            ) : (
+              <Row
+                as="link"
+                title={t('settings.inCourse')}
+                value={where.course}
+                render={where.link}
+              />
+            )}
+          </Group>
+        )}
+        {where.kind === 'device' ? null : (
+          <Group title={t('settings.share')}>
+            <Row tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
+          </Group>
+        )}
         {editsContent(account) && where.kind === 'level' ? (
           <LessonPublishing lesson={lesson} id={id} title={title} />
         ) : null}
@@ -147,20 +230,7 @@ function LessonSettings({
             undo: t('settings.undo'),
           }}
         />
-        {editsContent(account) && where.kind === 'level' && !isBundledLesson(lesson.id) ? (
-          <RemoveGroup
-            kind="lesson"
-            id={id}
-            title={title}
-            onDeleted={() =>
-              void navigate({
-                to: '/levels/$levelId',
-                params: { levelId: where.levelId },
-                replace: true,
-              })
-            }
-          />
-        ) : null}
+        {deletion ? <DeleteGroup label={t('own.deleteLesson')} {...deletion} /> : null}
       </div>
     </SettingsWindow>
   )

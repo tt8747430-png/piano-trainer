@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import {
-  ownName,
+  keptName,
   ownPatternId,
   patternBook,
   usePatternsStoreApi,
@@ -39,5 +39,5 @@ export function usePatternEditor(start: OwnPatternDraft, id?: OwnPatternId) {
       replace: true,
     })
   }
-  return { draft, change, sample, save, cancel, savable: ownName(draft.name) !== null }
+  return { draft, change, sample, save, cancel, savable: keptName(draft.name) !== null }
 }

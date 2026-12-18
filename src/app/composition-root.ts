@@ -90,7 +90,7 @@ export interface Stores {
   readonly chordSheets: ChordSheetsStore
   readonly notifications: NotificationsStore
   readonly practiceLibrary: PracticeLibraryStore
-  readonly ownLessons: DeviceCoursesStore
+  readonly deviceCourses: DeviceCoursesStore
   readonly voicings: VoicingsStore
 }
 
@@ -112,7 +112,7 @@ export function createStores(
     chordSheets: createChordSheetsStore(saving),
     notifications: createNotificationsStore(saving),
     practiceLibrary: createPracticeLibraryStore(saving),
-    ownLessons: createDeviceCoursesStore(saving, report),
+    deviceCourses: createDeviceCoursesStore(saving, report),
     voicings: createVoicingsStore(saving),
   }
 }

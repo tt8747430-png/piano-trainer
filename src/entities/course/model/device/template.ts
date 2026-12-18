@@ -30,7 +30,7 @@ export const templateSchema = published
 
 export type TemplateRecord = v.InferOutput<typeof published>
 
-export interface OwnCourseTemplate extends Omit<TemplateRecord, 'lessons'> {
+export interface CourseTemplate extends Omit<TemplateRecord, 'lessons'> {
   readonly lessons: readonly Lesson[]
 }
 
@@ -46,7 +46,7 @@ const templateLesson = (templateId: string, id: string): Lesson | undefined => {
   return keptContent().read('lesson', rowId, parse) ?? bundledContent().read('lesson', rowId, parse)
 }
 
-export const ownCourseTemplates = perContentRevision((): readonly OwnCourseTemplate[] =>
+export const courseTemplates = perContentRevision((): readonly CourseTemplate[] =>
   contentOfKind('template', parseTemplate).map((template) => ({
     ...template,
     lessons: template.lessons.flatMap((lesson) => templateLesson(template.id, lesson) ?? []),

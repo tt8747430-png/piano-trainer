@@ -4,7 +4,7 @@ import { useRender } from '@base-ui/react/use-render'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  ownCourseLessons,
+  deviceCourseLessons,
   selectDeviceCourses,
   selectDeviceLessons,
   useDeviceCourses,
@@ -18,7 +18,7 @@ import { Group, LessonIcon, OpensMark, PAINT, SeeAll } from '@/shared/ui'
 
 const SHOWN = 3
 
-function OwnTile({ kind }: { kind: 'course' | 'lesson' | 'learned' }) {
+function ItemTile({ kind }: { kind: 'course' | 'lesson' | 'learned' }) {
   return (
     <span aria-hidden className="grid size-11 shrink-0 place-items-center">
       <span
@@ -43,7 +43,7 @@ function OwnTile({ kind }: { kind: 'course' | 'lesson' | 'learned' }) {
   )
 }
 
-function OwnLink({ link, children }: { link: ReactElement; children: ReactNode }) {
+function ItemLink({ link, children }: { link: ReactElement; children: ReactNode }) {
   return useRender({
     render: link,
     props: {
@@ -54,7 +54,7 @@ function OwnLink({ link, children }: { link: ReactElement; children: ReactNode }
   })
 }
 
-export function OwnItems() {
+export function MadeByYouRow() {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const fold = useFold('learn.own')
@@ -66,7 +66,7 @@ export function OwnItems() {
   const shownLessons = lessons.toReversed().slice(0, SHOWN - shownCourses.length)
   const rows = [
     ...shownCourses.map((course) => {
-      const listed = ownCourseLessons(course, lessons)
+      const listed = deviceCourseLessons(course, lessons)
       const done = listed.filter(({ lesson }) => isLearned(learned, lessonStepId(lesson.id))).length
       const facts = [
         t('own.course'),
@@ -103,8 +103,8 @@ export function OwnItems() {
       <ul className="flex flex-col rows-hairline overflow-hidden card lg:grid lg:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] lg:gap-4 lg:overflow-visible lg:rounded-none lg:ring-0 lg:bg-transparent lg:[&>li]:after:hidden">
         {rows.map((row) => (
           <li key={row.key}>
-            <OwnLink link={row.link}>
-              <OwnTile kind={row.kind} />
+            <ItemLink link={row.link}>
+              <ItemTile kind={row.kind} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="font-semibold text-pretty">{row.title}</span>
                 <span className="text-sm text-muted-foreground">{row.detail}</span>
@@ -112,7 +112,7 @@ export function OwnItems() {
               <span className="lg:hidden">
                 <OpensMark />
               </span>
-            </OwnLink>
+            </ItemLink>
           </li>
         ))}
       </ul>

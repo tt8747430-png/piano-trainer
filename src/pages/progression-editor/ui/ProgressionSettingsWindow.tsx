@@ -7,7 +7,7 @@ import {
   shipsWithApp,
   type LibraryProgression,
 } from '@/entities/progression-library'
-import { RemoveGroup, type ContentDraft } from '@/features/edit-score'
+import { useContentRemoval, type ContentDraft } from '@/features/edit-score'
 import { localText, useLocale } from '@/shared/i18n'
 import {
   type AppPath,
@@ -17,7 +17,16 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, NotOpen, ProgressionTiles, Row, say, SettingsWindow, ThingHead } from '@/shared/ui'
+import {
+  DeleteGroup,
+  Group,
+  NotOpen,
+  ProgressionTiles,
+  Row,
+  say,
+  SettingsWindow,
+  ThingHead,
+} from '@/shared/ui'
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 import { LibraryTile } from '@/widgets/collection'
 
@@ -79,6 +88,16 @@ function ProgressionSettings({
     if (shared === 'copied') say(t('editor:publishPage.shared'))
     if (shared === 'failed') say(t('editor:publishPage.shareFailed'))
   }
+  const removal = useContentRemoval({
+    kind: 'progression',
+    id: progression.id,
+    title,
+    enabled: editsContent(account) && !shipsWithApp(progression.id),
+    onDeleted: () => {
+      forget(progressionPath(progression), PLAYED_PROGRESSION)
+      void navigate({ to: '/practice/progressions', replace: true })
+    },
+  })
   return (
     <div className="flex flex-col gap-6">
       <ThingHead
@@ -106,15 +125,7 @@ function ProgressionSettings({
             />
           </Group>
           {shipsWithApp(progression.id) ? null : (
-            <RemoveGroup
-              kind="progression"
-              id={progression.id}
-              title={title}
-              onDeleted={() => {
-                forget(progressionPath(progression), PLAYED_PROGRESSION)
-                void navigate({ to: '/practice/progressions', replace: true })
-              }}
-            />
+            <DeleteGroup label={t('editor:remove.delete')} {...removal} />
           )}
         </>
       ) : (

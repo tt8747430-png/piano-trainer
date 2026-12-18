@@ -12,7 +12,7 @@ export interface DeletedCourse {
   readonly at: number
 }
 
-export function deleteOwnLesson(store: DeviceCoursesStore, id: string): DeletedLesson | null {
+export function deleteDeviceLesson(store: DeviceCoursesStore, id: string): DeletedLesson | null {
   const { lessons, courses } = store.getState()
   const at = lessons.findIndex((each) => each.id === id)
   const lesson = lessons[at]
@@ -32,7 +32,7 @@ export function deleteOwnLesson(store: DeviceCoursesStore, id: string): DeletedL
   return { lesson, at, inCourses }
 }
 
-export function restoreOwnLesson(store: DeviceCoursesStore, deleted: DeletedLesson): void {
+export function restoreDeviceLesson(store: DeviceCoursesStore, deleted: DeletedLesson): void {
   const { lessons, courses } = store.getState()
   if (lessons.some((each) => each.id === deleted.lesson.id)) return
   store.setState({
@@ -53,7 +53,7 @@ export function restoreOwnLesson(store: DeviceCoursesStore, deleted: DeletedLess
   })
 }
 
-export function deleteOwnCourse(store: DeviceCoursesStore, id: string): DeletedCourse | null {
+export function deleteDeviceCourse(store: DeviceCoursesStore, id: string): DeletedCourse | null {
   const { courses } = store.getState()
   const at = courses.findIndex((each) => each.id === id)
   const course = courses[at]
@@ -62,7 +62,7 @@ export function deleteOwnCourse(store: DeviceCoursesStore, id: string): DeletedC
   return { course, at }
 }
 
-export function restoreOwnCourse(store: DeviceCoursesStore, deleted: DeletedCourse): void {
+export function restoreDeviceCourse(store: DeviceCoursesStore, deleted: DeletedCourse): void {
   const { lessons, courses } = store.getState()
   if (courses.some((each) => each.id === deleted.course.id)) return
   const kept = new Set<string>(lessons.map((each) => each.id))

@@ -142,7 +142,7 @@ export interface RouterContext {
   readonly takes: TakesStore
   readonly library: LibraryStore
   readonly practiceLibrary: PracticeLibraryStore
-  readonly ownLessons: DeviceCoursesStore
+  readonly deviceCourses: DeviceCoursesStore
   readonly content: ContentPort
 }
 
@@ -719,7 +719,7 @@ const editPatternRoute = createRoute({
 async function findLesson(context: RouterContext, lessonId: string): Promise<void> {
   const { isDeviceLessonId, selectDeviceLesson, lessonById, lessonPlace } = await learnScreens()
   if (isDeviceLessonId(lessonId)) {
-    if (!selectDeviceLesson(lessonId)(context.ownLessons.getState())) throw notFound()
+    if (!selectDeviceLesson(lessonId)(context.deviceCourses.getState())) throw notFound()
     return
   }
   if (!lessonById(lessonId) || !lessonPlace(lessonId)) throw notFound()
@@ -729,7 +729,7 @@ async function findLesson(context: RouterContext, lessonId: string): Promise<voi
 async function findCourse(context: RouterContext, courseId: string): Promise<void> {
   const { isDeviceCourseId, selectDeviceCourse, courseById } = await learnScreens()
   const there = isDeviceCourseId(courseId)
-    ? selectDeviceCourse(courseId)(context.ownLessons.getState()) !== undefined
+    ? selectDeviceCourse(courseId)(context.deviceCourses.getState()) !== undefined
     : courseById(courseId) !== undefined
   if (!there) throw notFound()
 }
@@ -1027,13 +1027,13 @@ export function createAppRouter({
   takes,
   library,
   practiceLibrary,
-  ownLessons,
+  deviceCourses,
   content,
 }: RouterContext & { history?: RouterHistory }) {
   const router = createRouter({
     routeTree,
     history,
-    context: { views, patterns, pieces, takes, library, practiceLibrary, ownLessons, content },
+    context: { views, patterns, pieces, takes, library, practiceLibrary, deviceCourses, content },
     defaultPreload: 'intent',
     defaultErrorComponent: RouteError,
     defaultPendingComponent: RoutePending,

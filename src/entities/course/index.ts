@@ -43,16 +43,16 @@ export { useStepTitle } from './ui/use-step-title'
 export {
   isDeviceCourseId,
   isDeviceLessonId,
-  MOST_OWN,
-  OWN_COURSE_LOOK,
-  OWN_LINE_MAX,
-  OWN_NAME_MAX,
+  MOST_DEVICE_ITEMS,
+  DEFAULT_COURSE_LOOK,
+  COURSE_LINE_MAX,
+  ITEM_NAME_MAX,
   deviceCourseId,
   deviceLessonId,
-  ownName,
-  ownLine,
-  ownText,
-  ownTitle,
+  keptName,
+  keptLine,
+  keptText,
+  bothLanguages,
   type OwnCourse,
   type DeviceCourseId,
   type DeviceLessonId,
@@ -65,7 +65,7 @@ export {
 } from './model/device/store'
 export {
   deviceCourse,
-  ownCourseLessons,
+  deviceCourseLessons,
   selectDeviceCourse,
   selectDeviceCourses,
   selectDeviceLesson,
@@ -78,9 +78,9 @@ export {
   useDeviceCoursesApi,
 } from './model/device/context'
 export {
-  ownCourseTemplates,
+  courseTemplates,
   parseTemplate,
   templateSchema,
-  type OwnCourseTemplate,
+  type CourseTemplate,
 } from './model/device/template'
 export { useCourse } from './model/use-course'

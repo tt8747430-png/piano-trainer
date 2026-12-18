@@ -1,39 +1,39 @@
 # T6: one model for built-in and own, told apart by where it is saved
 
-Owner: "one model with two different places to save" (A2), with one `ItemRef` (A5) and one `Collection` (A3).
-Survey 2026-12-18 (Explore agent, checked against the code as each stage starts).
+Owner, 2026-12-18: "one model with two different places to save"; "Didn't we choose to merge this?"; "Will you
+also refactor the names?"; "Why do we still have this? OwnItemRows OwnDeleteGroup"; "Make proper refactoring
+without these legacy leftovers, backwards compatibility, or other workarounds."
 
-## Today
+## The end state (every kind is taken all the way here in one pass)
 
-- Lesson: `OwnLesson extends Lesson` (only the id type differs), saved in `pt-own-lessons` v1.
-- Course: `OwnCourse {id, title: string, line: string, look, lessons: string[]}`, unrelated to `Course`
-  `{id, shelf, stage, title, line, summary: LocalText, weeks, lessons: Lesson[], songs, about?}`.
-- Own ids by prefix: `own-lesson-N`, `own-course-N`, songs `my-N`, patterns `my-N` (clash), progressions `mine-N`,
-  sheets `sheet-N`, folders `folder-N` in two stores (clash), voicings `voicing-N`.
-- References are bare strings everywhere; the search palette writes `kind:id` text.
-- Folders: `SavedFolder` (pt-library, songs), `LibraryFolder` + `Arrangement` (pt-practice-library), `OwnCourse`
-  as a lesson folder, `SavedVoicing.folder` as a text label.
+- **One type per kind:** `Lesson`, `Course`, `Pattern`, `Progression`, `Piece`, `Collection`. No `Own*` type,
+  no `PatternRef`-style union of two id kinds.
+- **Where it is saved is a field**, `saved: 'app' | 'device'`, set when the item is read. Nothing else tells the
+  two apart. The device stores are named for what they hold (`DeviceCoursesStore`, …).
+- **One screen per kind and per job:** one page, one settings window, one editor (two save paths behind it, named
+  for the place: app draft or device store), one library list. The settings window shows the actions the item's
+  place allows (device: name, duplicate, cover, delete with undo; app: share, publishing, editor delete).
+- **One kit part per job:** `ItemRows` (name, duplicate, children) and `DeleteGroup` (one danger row; an app item
+  asks to confirm first) in `shared/ui`. No own-only component.
+- **Names:** no `own`, `my` or `mine` meaning "made by the learner" anywhere in code, ids or i18n keys. (`own`
+  meaning "its own", as in `ownTempo`, is a different word and stays.) Actions say where they write:
+  `createDeviceLesson`, `deleteDeviceItems`. The "Made by you" screen's parts are named for it (`MadeByYou…`).
+- **Ids:** one `ItemRef {kind, id}` wherever an item is referenced; device ids are `<kind>-N` per kind, so songs
+  and patterns no longer share `my-N`. Saved data and progress keys move to them by a tested carry-forward step
+  per store (a migration, not a compatibility layer: the old shape is not read anywhere else afterwards).
+- **Collections:** one `Collection {id, kind, name, look, parent?, items: ItemRef[]}` for song folders, practice
+  folders and voicing folders.
 
-## Stages (one commit each; every saved-shape change gets a carry-forward step with a test)
+## Order (one commit per finished kind; the suite, lint and a browser check of both places before each)
 
-1. **One course model.** `Course` gains `look?` and `owner: 'app' | 'me'`; an own course is a `Course` with
-   `title`/`line`/`summary` as `LocalText` (the same text in both languages, as `ownTitle` already does),
-   `shelf: 'mine'`, `stage` and `weeks` from its lessons. `pt-own-lessons` v1 → v2 carries each course forward.
-   `OwnCourse` goes; the course pages read one type. Check: own-lessons store tests, course pages in the browser.
-2. **One lesson and one course, one set of screens** (owner, 2026-12-18: "Didn't we choose to merge this?" — a
-   folder move is not enough). `OwnLesson` and `OwnCourse` go: a lesson is a `Lesson`, a course a `Course`, each
-   with `saved: 'app' | 'device'` derived from where it was read. `entities/own-lessons` folds into `lesson` and
-   `course` (storage key `pt-own-lessons` stays: it is the device's place). One course page, one lesson page, one
-   settings window and one editor serve both: `OwnCoursePage`, `OwnCourseSettings`, `OwnLessonSettings` and
-   `OwnCourseEditor` merge into `CoursePage`, `CourseSettingsWindow`, `LessonSettingsWindow` and `CourseEditor`,
-   showing edit/rename/delete where the item is saved on the device. Check: suite, Learn, a course, a lesson and
-   the editor in the browser, for both kinds.
-   2b. **The same for patterns, progressions and songs**: `OwnPattern`, `OwnProgression`, `OwnSong` become the one
-   type of their kind with `saved`; the `my-N` clash between songs and patterns ends with `ItemRef` (stage 3).
-3. **`ItemRef {kind, id}`** in `shared/lib` with `refKey`/`parseRefKey` (`kind:id`), used by the search palette
-   first, then pattern favourites (`PatternRef` goes) and practice recent; each stored list carries forward.
-4. **One `Collection`** `{id, kind, name, look, parent?, items: ItemRef[]}`: song folders and practice folders
-   first (the `folder-N` clash ends because each holds `ItemRef`s), then voicing folders from text labels.
-   Built-in song collections stay content rows of the same shape.
+1. Lessons and courses — done so far: one `Lesson`, one `Course` with `saved`, one course page, settings window
+   and lesson settings, `entities/own-lessons` folded into `course/model/device`. Left: `ItemRows`/`DeleteGroup`,
+   the device course record as a `CourseRecord`, the "Made by you" screen parts, the action names, the `own.*`
+   i18n keys.
+2. Patterns (`OwnPattern`, `PatternRef`, `my-N`).
+3. Progressions and chord sheets' saved lists (`OwnProgression`, `mine-N`).
+4. Songs (`OwnSong`, `my-N`, `isOwnSongId`).
+5. `ItemRef` for every stored reference (favourites, recent, folders, search), with the id migration.
+6. One `Collection` (song folders, practice folders, voicing folders).
 
 Not in T6: songs and progressions as one kind (T7).

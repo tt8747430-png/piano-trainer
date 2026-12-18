@@ -2,10 +2,10 @@ export interface LearnEdit {
   readonly edit: boolean
 }
 
-export type OwnShown = 'all' | 'lessons' | 'courses'
-export type OwnSort = 'recent' | 'name'
-export interface OwnLibraryView {
+export type MadeByYouShown = 'all' | 'lessons' | 'courses'
+export type MadeByYouSort = 'recent' | 'name'
+export interface MadeByYouView {
   readonly q: string
-  readonly kind: OwnShown
-  readonly sort: OwnSort
+  readonly kind: MadeByYouShown
+  readonly sort: MadeByYouSort
 }

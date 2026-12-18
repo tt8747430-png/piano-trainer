@@ -2,8 +2,8 @@ import type { StoreApi } from 'zustand/vanilla'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import {
   isOwnPatternId,
-  ownName,
-  ownNumber,
+  keptName,
+  deviceNumber,
   type OwnPattern,
   type OwnPatternId,
   type PatternRef,
@@ -35,7 +35,7 @@ export const createPatternsStore = (saving: SavingOptions = {}): PatternsStore =
 function ownPattern(saved: unknown): OwnPattern | null {
   if (!isRecord(saved)) return null
   const { id, name, rh, lh } = saved
-  const kept = typeof name === 'string' ? ownName(name) : null
+  const kept = typeof name === 'string' ? keptName(name) : null
   return isOwnPatternId(id) && kept && isRightFigureId(rh) && isLeftFigureId(lh)
     ? { id, name: kept, rh, lh }
     : null
@@ -55,7 +55,7 @@ function sanitize(persisted: unknown): PatternsState {
   })
   const isThere = (value: unknown): value is PatternRef =>
     isPatternId(value) || (isOwnPatternId(value) && seen.has(value))
-  const past = Math.max(0, ...own.map((pattern) => ownNumber(pattern.id))) + 1
+  const past = Math.max(0, ...own.map((pattern) => deviceNumber(pattern.id))) + 1
   const next =
     typeof saved.nextOwn === 'number' && Number.isSafeInteger(saved.nextOwn) ? saved.nextOwn : 1
   return {

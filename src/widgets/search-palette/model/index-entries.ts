@@ -100,8 +100,8 @@ export interface IndexSources {
   readonly archived: ReadonlySet<PieceId>
   readonly patterns: readonly BookPattern[]
   readonly progressions: readonly OwnProgression[]
-  readonly ownLessons: readonly Lesson[]
-  readonly ownCourses: readonly OwnCourse[]
+  readonly deviceCourses: readonly Lesson[]
+  readonly deviceCourseRecords: readonly OwnCourse[]
 }
 
 const C = note('C')
@@ -119,8 +119,8 @@ export function indexEntries({
   archived,
   patterns,
   progressions,
-  ownLessons,
-  ownCourses,
+  deviceCourses,
+  deviceCourseRecords,
 }: IndexSources): IndexEntry[] {
   return [
     ...PRACTICE_PAGE_IDS.map((page): IndexEntry => {
@@ -166,14 +166,14 @@ export function indexEntries({
         target: { opens: 'lesson', lesson: lesson.id },
       }
     }),
-    ...ownLessons.map((lesson): IndexEntry => ({
+    ...deviceCourses.map((lesson): IndexEntry => ({
       id: `lessons:${lesson.id}`,
       kind: 'lessons',
       ...named(lesson.title, locale),
       detail: localText(lesson.summary, locale),
       target: { opens: 'lesson', lesson: lesson.id },
     })),
-    ...ownCourses.map((course): IndexEntry => ({
+    ...deviceCourseRecords.map((course): IndexEntry => ({
       id: `courses:${course.id}`,
       kind: 'courses',
       ...named(course.title, locale),

@@ -1,0 +1,60 @@
+# Cleanup audit, 2026-12-18 (commits e2e95a4e4..HEAD)
+
+Owner: "check from the previous tasks what you refactored and what is still left … names … refactorings … legacy
+leftovers … workarounds … backwards compatibility. Everything must be clean." Each line is fixed, then struck.
+
+## A. Built-in/own merge (T6, lessons and courses)
+
+- device/types.ts: OWN_* constants and own* helpers → renamed in the 2026-12-18 sweep (check none left)
+- saved ids `own-lesson-N`/`own-course-N`, storage key `pt-own-lessons`, Supabase table `own_lessons` → rename with a carry-forward step (ItemRef stage), migration for the table
+- device/store.ts: ownLesson()/ownCourse() readers, "Own lesson" message, `own-lessons/` report path, `own` set; `?? { en: '', ru: '' }` for a bad line
+- device/context.ts: context named 'OwnLessons'
+- device/selectors.ts: CourseLesson.own, deviceCourseLessons; `summary: record.line` (one field for both shapes: device record becomes a CourseRecord)
+- manage-items: bothLanguages(name) overwrites the other language on rename → write the current locale only
+- save-course.ts: `?? was.title`/`?? was.line` silently keeps the old value → return failure
+- DeviceCourseEditor: line uses the title helper; locals own/ownById/mine
+- LessonEditor `kind: 'own'`, LessonEditorPage `own`
+- CourseEditor branches to two editors: name the split honestly (app draft / device store) or merge
+- LessonPage `own` locals, `own.toOwn`; CoursePage `own.course`
+- CourseSettingsWindow `course.look ?? DEFAULT_COURSE_LOOK`; course-look.ts `?? 'sky'`
+- saved fold key 'learn.own'; learn-view OwnShown/OwnSort/OwnLibraryView
+- search palette ownLessons/ownCourses/OwnCourse; composition-root/router/App `stores.ownLessons`
+- `/your-lessons`, YoursPage, YOURS_DEFAULTS, readYoursSearch → name for what it lists ("Made by you")
+- i18n learn `own:` block (newOwn duplicates new; lessonFailed hardcodes 80) → `item.*`/`madeByYou.*`
+- test names "own lessons"; PRODUCT.md, design-review testing.md mention pt-own-lessons
+
+## B. Data moved to JSON/rows
+
+- `X = string` aliases left from unions (TempoWord, ChordQuality, ScaleKind, Expression, SectionKind, ExerciseGroup/Shelf, StyleFamily, ProgressionStyle, FingeringTable)
+- SheetSectionKind = SectionKind; chord-sheet-text.ts second lookup KINDS, redundant isSectionKind, `?? 'verse'`; app-data.ts isOneOf(SECTION_KINDS)
+- five `{en, ru}` word types → one LocalText
+- tempo-words id→word adapter
+- marks.ts EXPRESSION_GROUPS written out per group
+- badges/milestones id and figure lists repeat goals.json
+- HANON_NUMBERS hardcoded 1..20 (figures live in the row)
+- unused exports: DOCUMENT_IDS, Credit, AppDocument, DocumentId; group re-exports; isChordQuality, isScaleKind, isExpression, isTempoWord, TempoTerm, Paired
+- books.ts SHELF_TILES/GROUP_PAINT keyed by row ids with fallbacks → tile and paint in the group row
+- 'patterns' style family special case → row flag
+- course SHELVES still TS list + i18n → group rows
+- scripts/content/canvas.mjs reads removed SHELF_GROUPS/GROUP_PAINT/practice.exercises.groups (broken)
+- make-song.ts Voice/VoiceId/VOICE_IDS/voiceInfo name instruments; dead `dorico`/`sung` fields; score-editor instruments.ts matches by display name
+- legal tab.* duplicates privacy/terms titles
+
+## C. Fallbacks that hide missing data
+
+- name lookups `?? id` (tempo words, qualities, scales, marks, section kinds, groups, progression styles) → throw like entry()
+- documentOf(...)?.x ?? [] on About, Legal, Guide
+- fingering.ts melodic special case → a field in scales.json
+
+## D. Song versions (T1)
+
+- StaffName = LocalText | string (two shapes) → one shape + step
+- published-version lookup written twice; `?? t('version.level.original')`
+- learner's version called "own" (use-song-versions, PlayCards, player.ts group.own)
+
+## F. Learner-made own/my/mine outside these commits
+
+- chord sheets: my-sheets.ts, mine, selectMine, saveAsMine
+- ownSongs; OwnFolderId/ownFolderId/OWN_FOLDER_ID/OWN_LOOK; OWN_ID (pattern, piece, practice-library); ownSongsAddedLongAgo
+- save-own-pattern.ts, delete-own-pattern.ts; songs-search view 'mine'; accompaniment 'mine'
+- i18n: practice mine/noneMine/mineEmpty/makeOwn/ownPlace; music patternShelf.own, patternPart.yours; songs views.mine

@@ -1,5 +1,5 @@
 import {
-  ownName,
+  keptName,
   ownPatternId,
   type OwnPattern,
   type OwnPatternId,
@@ -13,7 +13,7 @@ export function saveOwnPattern(
   draft: OwnPatternDraft,
   id?: OwnPatternId,
 ): OwnPatternId | null {
-  const name = ownName(draft.name)
+  const name = keptName(draft.name)
   if (!name) return null
   const { own, nextOwn } = store.getState()
   if (id && own.some((pattern) => pattern.id === id)) {

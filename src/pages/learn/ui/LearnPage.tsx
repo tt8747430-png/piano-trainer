@@ -7,16 +7,16 @@ import { ContinueAction } from '@/widgets/item-head'
 import {
   CourseCovers,
   LevelRows,
-  NewOwnSheet,
-  OwnItems,
-  useNewOwnActions,
-  type OwnKind,
+  NewLearnItemSheet,
+  MadeByYouRow,
+  useNewLearnItemActions,
+  type LearnItemKind,
 } from '@/widgets/collection'
 
 export function LearnPage() {
   const { t } = useTranslation('learn')
-  const [making, setMaking] = useState<OwnKind | null>(null)
-  const newActions = useNewOwnActions(setMaking)
+  const [making, setMaking] = useState<LearnItemKind | null>(null)
+  const newActions = useNewLearnItemActions(setMaking)
   const firstVisit = Object.keys(useProgress(selectLearned)).length === 0
   return (
     <div className="flex flex-col pb-8">
@@ -25,10 +25,10 @@ export function LearnPage() {
         <ContinueAction />
         <LevelRows />
         <CourseCovers />
-        <OwnItems />
+        <MadeByYouRow />
       </div>
       <NewDial label={t('own.newOwn')} actions={newActions} quiet={firstVisit} />
-      <NewOwnSheet kind={making} onClose={() => setMaking(null)} />
+      <NewLearnItemSheet kind={making} onClose={() => setMaking(null)} />
     </div>
   )
 }

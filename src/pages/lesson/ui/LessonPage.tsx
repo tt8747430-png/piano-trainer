@@ -4,13 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { lessonById, lessonPlace, nextLessonId, type Lesson } from '@/entities/lesson'
 import {
   isDeviceLessonId,
-  ownCourseLessons,
-  selectDeviceCourse,
   selectDeviceLesson,
-  selectDeviceLessons,
+  useCourse,
   useDeviceCourses,
-  type OwnCourse,
+  type Course,
 } from '@/entities/course'
+import { CourseLessonLink } from '@/widgets/collection'
 import { lessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
@@ -79,11 +78,11 @@ export function LessonPage() {
   const { lessonId } = useParams({ from: ROUTE })
   const { course: courseId } = useSearch({ from: ROUTE })
   const own = useDeviceCourses(selectDeviceLesson(lessonId))
-  const course = useDeviceCourses(selectDeviceCourse(courseId ?? ''))
+  const course = useCourse(courseId ?? '')
   const lesson = own ?? lessonById(lessonId)
   if (!lesson) return null
-  if (course?.lessons.includes(lessonId))
-    return <InOwnCourse key={`${course.id}/${lessonId}`} lesson={lesson} course={course} />
+  if (course?.lessons.some((each) => each.id === lessonId))
+    return <InCourse key={`${course.id}/${lessonId}`} lesson={lesson} course={course} />
   if (isDeviceLessonId(lessonId)) return <DeviceLesson key={lessonId} lesson={lesson} />
   return <LevelLesson key={lessonId} lesson={lesson} />
 }
@@ -139,18 +138,15 @@ function DeviceLesson({ lesson }: { lesson: Lesson }) {
   )
 }
 
-function InOwnCourse({ lesson, course }: { lesson: Lesson; course: OwnCourse }) {
+function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const { account } = useAccount()
   const edit = useEdit(lesson.id)
-  const lessons = ownCourseLessons(course, useDeviceCourses(selectDeviceLessons))
-  const at = lessons.findIndex((each) => each.lesson.id === lesson.id)
-  const next = lessons[at + 1]?.lesson
+  const { lessons } = course
+  const at = lessons.findIndex((each) => each.id === lesson.id)
+  const next = lessons[at + 1]
   const home = { to: '/courses/$courseId', params: { courseId: course.id } } as const
-  const inCourse = (id: string) => (
-    <Link to="/lessons/$lessonId" params={{ lessonId: id }} search={{ course: course.id }} />
-  )
   const back = {
     link: <Link {...home} />,
     label: t('track.courseDone'),
@@ -175,7 +171,7 @@ function InOwnCourse({ lesson, course }: { lesson: Lesson; course: OwnCourse }) 
         },
         next: next
           ? {
-              link: inCourse(next.id),
+              link: <CourseLessonLink course={course} lessonId={next.id} />,
               label: t('track.next'),
               title: localText(next.title, locale),
             }

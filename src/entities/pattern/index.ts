@@ -22,7 +22,7 @@ export {
   isOwnPatternId,
   isPatternRef,
   OWN_NAME_MAX,
-  ownName,
+  keptName,
   ownPatternId,
   readSharedPattern,
   type OwnPattern,

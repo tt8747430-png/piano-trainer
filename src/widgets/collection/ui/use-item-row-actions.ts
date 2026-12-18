@@ -3,16 +3,16 @@ import { Copy, Library, Settings, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useDeviceCoursesApi, type OwnCourse } from '@/entities/course'
 import { useProgressStoreApi } from '@/entities/progress'
-import { duplicateOwnCourse, duplicateOwnLesson } from '@/features/manage-items'
+import { duplicateDeviceCourse, duplicateDeviceLesson } from '@/features/manage-items'
 import { OPEN_SETTINGS } from '@/shared/lib'
 import { LessonIcon, say, sayUndo, type MenuAction } from '@/shared/ui'
-import { deleteOwn } from '../model/delete-own'
+import { deleteDeviceItems } from '../model/delete-device-items'
 
-type OwnThing =
+type DeviceItem =
   | { readonly kind: 'lesson'; readonly id: string }
   | { readonly kind: 'course'; readonly id: OwnCourse['id'] }
 
-export function useOwnRowActions(thing: OwnThing, title: string): readonly MenuAction[] {
+export function useItemRowActions(thing: DeviceItem, title: string): readonly MenuAction[] {
   const { t } = useTranslation('learn')
   const navigate = useNavigate()
   const store = useDeviceCoursesApi()
@@ -35,8 +35,8 @@ export function useOwnRowActions(thing: OwnThing, title: string): readonly MenuA
         const name = t('own.copyName', { name: title })
         const made =
           thing.kind === 'lesson'
-            ? duplicateOwnLesson(store, thing.id, name)
-            : duplicateOwnCourse(store, thing.id, name)
+            ? duplicateDeviceLesson(store, thing.id, name)
+            : duplicateDeviceCourse(store, thing.id, name)
         if (made) say(t('own.duplicated'))
       },
     },
@@ -63,7 +63,7 @@ export function useOwnRowActions(thing: OwnThing, title: string): readonly MenuA
       icon: Trash2,
       destructive: true,
       onSelect: () => {
-        const deleted = deleteOwn(
+        const deleted = deleteDeviceItems(
           store,
           progress,
           thing.kind === 'lesson' ? { lessons: [thing.id] } : { courses: [thing.id] },

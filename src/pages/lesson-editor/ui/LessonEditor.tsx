@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
 import { useDeviceCoursesApi } from '@/entities/course'
 import { useLessonDraft } from '@/features/edit-score'
-import { saveOwnLesson } from '@/features/manage-items'
+import { saveDeviceLesson } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import type { EditAction } from '@/shared/ui'
@@ -29,18 +29,22 @@ interface EditorProps {
 
 export function LessonEditor({ source, ...props }: EditorProps & { source: LessonSource }) {
   return source.kind === 'own' ? (
-    <OwnLessonEditor {...props} lesson={source.lesson} />
+    <DeviceLessonEditor {...props} lesson={source.lesson} />
   ) : (
     <DraftLessonEditor {...props} id={source.id} course={source.course} />
   )
 }
 
-function OwnLessonEditor({ lesson, back, edit }: Omit<EditorProps, 'lesson'> & { lesson: Lesson }) {
+function DeviceLessonEditor({
+  lesson,
+  back,
+  edit,
+}: Omit<EditorProps, 'lesson'> & { lesson: Lesson }) {
   const locale = useLocale()
   const store = useDeviceCoursesApi()
   const [initial] = useState(lesson)
   const saving = useRestingSave((next: Lesson) =>
-    saveOwnLesson(store, { ...inBothLanguages(next, locale), id: lesson.id }),
+    saveDeviceLesson(store, { ...inBothLanguages(next, locale), id: lesson.id }),
   )
   const done: EditAction = {
     editing: true,

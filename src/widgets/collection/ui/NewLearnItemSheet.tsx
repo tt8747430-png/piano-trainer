@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FolderLook } from '@/entities/library'
 import {
-  OWN_COURSE_LOOK,
-  ownCourseTemplates,
-  OWN_NAME_MAX,
+  DEFAULT_COURSE_LOOK,
+  courseTemplates,
+  ITEM_NAME_MAX,
   selectDeviceCourses,
   useDeviceCourses,
   useDeviceCoursesApi,
@@ -13,20 +13,26 @@ import {
 } from '@/entities/course'
 import {
   LookFields,
-  createOwnCourse,
-  createOwnCourseFrom,
-  createOwnLesson,
-  saveOwnCourse,
+  createDeviceCourse,
+  createDeviceCourseFrom,
+  createDeviceLesson,
+  saveDeviceCourse,
   setInCourse,
 } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { Choice, NewSheet, SheetPart } from '@/shared/ui'
 
-export type OwnKind = 'lesson' | 'course'
+export type LearnItemKind = 'lesson' | 'course'
 const NO_COURSE = 'none'
 const EMPTY = 'empty'
 
-export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: () => void }) {
+export function NewLearnItemSheet({
+  kind,
+  onClose,
+}: {
+  kind: LearnItemKind | null
+  onClose: () => void
+}) {
   const { t } = useTranslation('learn')
   const navigate = useNavigate()
   const store = useDeviceCoursesApi()
@@ -34,15 +40,15 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
   const courses = useDeviceCourses(selectDeviceCourses)
   const [name, setName] = useState('')
   const [into, setInto] = useState<DeviceCourseId | typeof NO_COURSE>(NO_COURSE)
-  const [look, setLook] = useState<FolderLook>(OWN_COURSE_LOOK)
+  const [look, setLook] = useState<FolderLook>(DEFAULT_COURSE_LOOK)
   const [from, setFrom] = useState<string>(EMPTY)
-  const templates = ownCourseTemplates()
+  const templates = courseTemplates()
   const template = templates.find((each) => each.id === from)
   const startFrom = (id: string) => {
     const next = templates.find((each) => each.id === id)
     setFrom(id)
     setName(next ? localText(next.title, locale) : '')
-    setLook(next ? next.look : OWN_COURSE_LOOK)
+    setLook(next ? next.look : DEFAULT_COURSE_LOOK)
     setFailed(false)
   }
   const [failed, setFailed] = useState(false)
@@ -51,13 +57,13 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
     onClose()
     setName('')
     setInto(NO_COURSE)
-    setLook(OWN_COURSE_LOOK)
+    setLook(DEFAULT_COURSE_LOOK)
     setFrom(EMPTY)
     setFailed(false)
   }
   const create = () => {
     if (kind === 'lesson') {
-      const made = createOwnLesson(store, name)
+      const made = createDeviceLesson(store, name)
       if (!made) return setFailed(true)
       if (into !== NO_COURSE) setInCourse(store, into, made, true)
       close(false)
@@ -65,11 +71,11 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
       return
     }
     const made = template
-      ? createOwnCourseFrom(store, template, name)
-      : createOwnCourse(store, name)
+      ? createDeviceCourseFrom(store, template, name)
+      : createDeviceCourse(store, name)
     if (!made) return setFailed(true)
     const course = store.getState().courses.find((each) => each.id === made)
-    if (course) saveOwnCourse(store, { ...course, look })
+    if (course) saveDeviceCourse(store, { ...course, look })
     close(false)
     void navigate({ to: '/courses/$courseId/edit', params: { courseId: made } })
   }
@@ -81,7 +87,7 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
       nameLabel={t('edit.order.name')}
       name={name}
       onName={setName}
-      maxLength={OWN_NAME_MAX}
+      maxLength={ITEM_NAME_MAX}
       createLabel={kind === 'lesson' ? t('own.createLesson') : t('own.createCourse')}
       failed={failed ? t('own.lessonFailed') : null}
       onCreate={create}

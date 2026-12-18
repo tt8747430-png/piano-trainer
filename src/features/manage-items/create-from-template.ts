@@ -1,24 +1,28 @@
 import type { Lesson } from '@/entities/lesson'
 import {
-  MOST_OWN,
+  MOST_DEVICE_ITEMS,
   deviceCourseId,
   deviceLessonId,
-  ownName,
-  ownTitle,
+  keptName,
+  bothLanguages,
   type OwnCourse,
   type DeviceCourseId,
-  type OwnCourseTemplate,
+  type CourseTemplate,
   type DeviceCoursesStore,
 } from '@/entities/course'
 
-export function createOwnCourseFrom(
+export function createDeviceCourseFrom(
   store: DeviceCoursesStore,
-  template: OwnCourseTemplate,
+  template: CourseTemplate,
   name: string,
 ): DeviceCourseId | null {
-  const kept = ownName(name)
+  const kept = keptName(name)
   const { lessons, courses, nextLesson, nextCourse } = store.getState()
-  if (!kept || courses.length >= MOST_OWN || lessons.length + template.lessons.length > MOST_OWN)
+  if (
+    !kept ||
+    courses.length >= MOST_DEVICE_ITEMS ||
+    lessons.length + template.lessons.length > MOST_DEVICE_ITEMS
+  )
     return null
   const copies: Lesson[] = template.lessons.map((lesson, at) => {
     const { after: _after, ...rest } = lesson
@@ -27,7 +31,7 @@ export function createOwnCourseFrom(
   const id = deviceCourseId(nextCourse)
   const course: OwnCourse = {
     id,
-    title: ownTitle(kept),
+    title: bothLanguages(kept),
     line: template.line,
     look: template.look,
     lessons: copies.map((copy) => copy.id),

@@ -26,9 +26,9 @@ export const isPatternRef = (value: unknown): value is PatternRef =>
 
 export const ownPatternId = (number: number): OwnPatternId => `my-${number}`
 
-export const ownNumber = (id: OwnPatternId): number => Number(id.slice(3))
+export const deviceNumber = (id: OwnPatternId): number => Number(id.slice(3))
 
-export function ownName(text: string): string | null {
+export function keptName(text: string): string | null {
   const name = text.trim()
   return name.length > 0 && name.length <= OWN_NAME_MAX ? name : null
 }
@@ -38,6 +38,6 @@ export type SharedPattern = Omit<OwnPattern, 'id'>
 export function readSharedPattern(body: unknown): SharedPattern | null {
   if (!isRecord(body)) return null
   const { name, rh, lh } = body
-  const named = typeof name === 'string' ? ownName(name) : null
+  const named = typeof name === 'string' ? keptName(name) : null
   return named && isRightFigureId(rh) && isLeftFigureId(lh) ? { name: named, rh, lh } : null
 }

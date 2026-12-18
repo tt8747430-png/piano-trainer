@@ -67,6 +67,16 @@ export const common = {
       remove: 'Remove {{name}}',
     },
   },
+  item: {
+    name: 'Name',
+    rename: 'Rename',
+    renamed: 'Renamed',
+    nameFailed: 'A name needs 1 to {{max}} characters.',
+    duplicate: 'Duplicate',
+    duplicated: 'Copy made',
+    copyName: '{{name}} copy',
+    deleted: '“{{title}}” deleted',
+  },
   confirm: { cancel: 'Cancel', type: 'Type “{{expect}}” to confirm' },
   update: {
     available: 'A new version is ready',

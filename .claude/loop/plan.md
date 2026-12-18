@@ -20,6 +20,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] (owner, 2026-12-18; local session) "Will you also refactor the names?" (Answer: yes. Every Own* name in code goes with the merge: OwnLesson, OwnCourse, OwnPattern, OwnProgression, OwnSong, useOwnLessons, selectOwnCourse, createOwnLessonsStore, OwnCoursePage and the rest become the one name of their kind; where it is saved is a field, `saved: 'app' | 'device'`, and the device store is named for what it holds (`DeviceCourses`, `useDeviceCourses`). Saved ids (`own-lesson-N`, `my-N`, `mine-N`) are data in learners' saves and progress keys; they change only with a carry-forward step, in the ItemRef stage.)
 
+- [ ] (owner, 2026-12-18; local session) "Why do we still have this? I don't understand. OwnItemRows OwnDeleteGroup" (Answer: they should not exist. The merged settings windows still used own-only parts under Own names. Fix: one set of item rows and one delete group for every item, the action chosen by where it is saved, and every remaining Own* name in code renamed in one sweep.)
+
+- [ ] (owner, 2026-12-18; local session) "Make proper refactoring without these legacy leftovers, backwards compatibility, or other workarounds." (Ruling for T6: the end state is written first in t6-plan.md and each kind is taken all the way to it in one pass; no Own*/my/mine name, no own-only component, no adapter between old and new shapes. Saved data still moves forward by a tested step (CLAUDE.md), which is a migration, not a compatibility layer.)
+
+- [ ] (owner, 2026-12-18; local session) "Remember that when you refactor, you should also refactor the names, everything that is old or legacy or something like that." (Standing rule: a refactor renames every name, file, component, i18n key and id it makes stale, in the same pass.)
+
+- [ ] (owner, 2026-12-18; local session) "And also check from the previous tasks what you refactored and what is still left, like: - names and other renamings - other refactorings - other legacy leftovers - workarounds - backwards compatibility Everything must be clean." (Plan: an audit of every commit since T1 for stale names, leftover old code, shims, workarounds and compatibility paths; each finding becomes a queue item and is fixed after T6's current kind.)
+
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 
 1. (T2, 2026-12-18) Delete the draft course `add` from the database? It is an empty placeholder (titled "add", no

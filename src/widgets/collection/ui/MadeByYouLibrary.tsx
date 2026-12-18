@@ -4,7 +4,7 @@ import { Check, ChevronRight, Copy, Library, SearchX, Trash2 } from 'lucide-reac
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  ownCourseLessons,
+  deviceCourseLessons,
   selectDeviceCourses,
   selectDeviceLessons,
   useDeviceCourses,
@@ -13,7 +13,7 @@ import {
 } from '@/entities/course'
 import { selectLearned, useProgress, useProgressStoreApi, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
-import { duplicateOwnCourse, duplicateOwnLesson } from '@/features/manage-items'
+import { duplicateDeviceCourse, duplicateDeviceLesson } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn, flipped, matchesQuery } from '@/shared/lib'
 import {
@@ -34,11 +34,11 @@ import {
   SortMenu,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { NewOwnSheet, type OwnKind } from './NewOwnSheet'
-import { useNewOwnActions } from './use-new-own-actions'
-import { useOwnRowActions } from './use-own-row-actions'
-import { deleteOwn } from '../model/delete-own'
-import type { OwnLibraryView, OwnShown, OwnSort } from '../model/learn-view'
+import { NewLearnItemSheet, type LearnItemKind } from './NewLearnItemSheet'
+import { useNewLearnItemActions } from './use-new-learn-item-actions'
+import { useItemRowActions } from './use-item-row-actions'
+import { deleteDeviceItems } from '../model/delete-device-items'
+import type { MadeByYouView, MadeByYouShown, MadeByYouSort } from '../model/learn-view'
 
 type Pick = `${'lesson' | 'course'}:${string}`
 
@@ -117,7 +117,7 @@ function LessonTile({ done }: { done: boolean }) {
   )
 }
 
-function OwnLessonItem({
+function LessonItem({
   lesson,
   nested,
   picking,
@@ -137,7 +137,7 @@ function OwnLessonItem({
   const done = isLearned(learned, step)
   const title = localText(lesson.title, locale)
   const length = t('own.sectionCount', { count: lesson.sections.length })
-  const actions = useOwnRowActions({ kind: 'lesson', id: lesson.id }, title)
+  const actions = useItemRowActions({ kind: 'lesson', id: lesson.id }, title)
   return (
     <Row
       picking={picking}
@@ -168,7 +168,7 @@ function OwnLessonItem({
   )
 }
 
-function OwnCourseItem({
+function CourseItem({
   course,
   lessons,
   open,
@@ -188,7 +188,7 @@ function OwnCourseItem({
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const learned = useProgress(selectLearned)
-  const listed = ownCourseLessons(course, lessons)
+  const listed = deviceCourseLessons(course, lessons)
   const done = listed.filter(({ lesson }) => isLearned(learned, lessonStepId(lesson.id))).length
   const length = t('course.lessonCount', { count: listed.length })
   const facts = [
@@ -200,7 +200,7 @@ function OwnCourseItem({
     mine ? lessons.filter((each) => each.id === lesson.id) : [],
   )
   const paint = PAINT[course.look.paint].fill
-  const actions = useOwnRowActions(
+  const actions = useItemRowActions(
     { kind: 'course', id: course.id },
     localText(course.title, locale),
   )
@@ -263,12 +263,12 @@ function OwnCourseItem({
   )
 }
 
-export function OwnLibrary({
+export function MadeByYouLibrary({
   view,
   onView,
 }: {
-  view: OwnLibraryView
-  onView: (change: Partial<OwnLibraryView>) => void
+  view: MadeByYouView
+  onView: (change: Partial<MadeByYouView>) => void
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
@@ -281,8 +281,8 @@ export function OwnLibrary({
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
   const [picking, setPicking] = useState(false)
   const [picks, setPicks] = useState<ReadonlySet<Pick>>(new Set())
-  const [making, setMaking] = useState<OwnKind | null>(null)
-  const newActions = useNewOwnActions(setMaking)
+  const [making, setMaking] = useState<LearnItemKind | null>(null)
+  const newActions = useNewLearnItemActions(setMaking)
   const searching = query.trim() !== ''
   const matches = (name: string) => matchesQuery([name], query)
   const order = <T,>(items: readonly T[], name: (item: T) => string): readonly T[] =>
@@ -292,7 +292,7 @@ export function OwnLibrary({
   const lessonName = (lesson: Lesson) => localText(lesson.title, locale)
   const inSome = new Set(courses.flatMap((course) => course.lessons))
   const lessonsOf = (course: OwnCourse) =>
-    ownCourseLessons(course, lessons).flatMap(({ lesson, own }) =>
+    deviceCourseLessons(course, lessons).flatMap(({ lesson, own }) =>
       own ? lessons.filter((each) => each.id === lesson.id) : [],
     )
   const shownCourses =
@@ -352,13 +352,20 @@ export function OwnLibrary({
       const course = courses.find((each) => each.id === id)
       if (
         course &&
-        duplicateOwnCourse(store, id, t('own.copyName', { name: localText(course.title, locale) }))
+        duplicateDeviceCourse(
+          store,
+          id,
+          t('own.copyName', { name: localText(course.title, locale) }),
+        )
       )
         courseCount += 1
     }
     for (const id of lessonIds) {
       const lesson = lessons.find((each) => each.id === id)
-      if (lesson && duplicateOwnLesson(store, id, t('own.copyName', { name: lessonName(lesson) })))
+      if (
+        lesson &&
+        duplicateDeviceLesson(store, id, t('own.copyName', { name: lessonName(lesson) }))
+      )
         lessonCount += 1
     }
     stopPicking()
@@ -368,7 +375,7 @@ export function OwnLibrary({
   }
   const deleteChosen = () => {
     const { lessonIds, courseIds } = split(chosen)
-    const deleted = deleteOwn(store, progress, { lessons: lessonIds, courses: courseIds })
+    const deleted = deleteDeviceItems(store, progress, { lessons: lessonIds, courses: courseIds })
     stopPicking()
     if (!deleted) return
     const { lessons: goneLessons, courses: goneCourses } = deleted
@@ -394,7 +401,7 @@ export function OwnLibrary({
       label={t('own.search')}
       hint={t('own.searchHint')}
       end={
-        <SortMenu<OwnSort>
+        <SortMenu<MadeByYouSort>
           field
           label={t('common:library.sort')}
           sort={sort}
@@ -433,7 +440,7 @@ export function OwnLibrary({
         {none ? null : (
           <>
             <div className="lg:hidden">{search}</div>
-            <Choice<OwnShown>
+            <Choice<MadeByYouShown>
               look="chips"
               label={t('own.show')}
               value={kind}
@@ -489,7 +496,7 @@ export function OwnLibrary({
                 )
                 return [
                   <li key={course.id}>
-                    <OwnCourseItem
+                    <CourseItem
                       course={course}
                       lessons={lessons}
                       open={open}
@@ -502,7 +509,7 @@ export function OwnLibrary({
                   ...(open
                     ? inside.map((lesson) => (
                         <li key={`${course.id}/${lesson.id}`}>
-                          <OwnLessonItem
+                          <LessonItem
                             lesson={lesson}
                             nested
                             picking={selecting}
@@ -516,7 +523,7 @@ export function OwnLibrary({
               })}
               {shownLessons.map((lesson) => (
                 <li key={lesson.id}>
-                  <OwnLessonItem
+                  <LessonItem
                     lesson={lesson}
                     nested={false}
                     picking={selecting}
@@ -546,7 +553,7 @@ export function OwnLibrary({
       ) : (
         <NewDial label={t('own.new')} actions={newActions} />
       )}
-      <NewOwnSheet kind={making} onClose={() => setMaking(null)} />
+      <NewLearnItemSheet kind={making} onClose={() => setMaking(null)} />
     </div>
   )
 }

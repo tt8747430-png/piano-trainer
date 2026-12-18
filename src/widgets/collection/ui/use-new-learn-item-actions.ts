@@ -1,9 +1,11 @@
 import { Library } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { type MenuAction, LessonIcon } from '@/shared/ui'
-import type { OwnKind } from './NewOwnSheet'
+import type { LearnItemKind } from './NewLearnItemSheet'
 
-export function useNewOwnActions(onPick: (kind: OwnKind) => void): readonly MenuAction[] {
+export function useNewLearnItemActions(
+  onPick: (kind: LearnItemKind) => void,
+): readonly MenuAction[] {
   const { t } = useTranslation('learn')
   return [
     {

@@ -13,45 +13,45 @@ export interface OwnCourse {
   readonly lessons: readonly string[]
 }
 
-export const OWN_NAME_MAX = 80
-export const OWN_LINE_MAX = 200
-export const MOST_OWN = 200
+export const ITEM_NAME_MAX = 80
+export const COURSE_LINE_MAX = 200
+export const MOST_DEVICE_ITEMS = 200
 
-export const OWN_COURSE_LOOK: FolderLook = { picture: 'book', paint: 'sky' }
+export const DEFAULT_COURSE_LOOK: FolderLook = { picture: 'book', paint: 'sky' }
 
-const OWN_LESSON = /^own-lesson-[1-9]\d*$/
-const OWN_COURSE = /^own-course-[1-9]\d*$/
+const DEVICE_LESSON = /^own-lesson-[1-9]\d*$/
+const DEVICE_COURSE = /^own-course-[1-9]\d*$/
 
 export const isDeviceLessonId = (value: unknown): value is DeviceLessonId =>
-  typeof value === 'string' && OWN_LESSON.test(value)
+  typeof value === 'string' && DEVICE_LESSON.test(value)
 export const isDeviceCourseId = (value: unknown): value is DeviceCourseId =>
-  typeof value === 'string' && OWN_COURSE.test(value)
+  typeof value === 'string' && DEVICE_COURSE.test(value)
 
 export const deviceLessonId = (number: number): DeviceLessonId => `own-lesson-${number}`
 export const deviceCourseId = (number: number): DeviceCourseId => `own-course-${number}`
 
-export const ownNumber = (id: string): number => Number(id.slice(id.lastIndexOf('-') + 1))
+export const deviceNumber = (id: string): number => Number(id.slice(id.lastIndexOf('-') + 1))
 
-export function ownName(name: string): string | null {
+export function keptName(name: string): string | null {
   const kept = name.trim()
-  return kept.length > 0 && kept.length <= OWN_NAME_MAX ? kept : null
+  return kept.length > 0 && kept.length <= ITEM_NAME_MAX ? kept : null
 }
 
 const isPaint = isOneOf(FOLDER_PAINTS)
 
-export function ownLook(value: unknown): FolderLook {
-  if (!isRecord(value)) return OWN_COURSE_LOOK
+export function courseLook(value: unknown): FolderLook {
+  if (!isRecord(value)) return DEFAULT_COURSE_LOOK
   const { picture, paint } = value
-  return isFolderPicture(picture) && isPaint(paint) ? { picture, paint } : OWN_COURSE_LOOK
+  return isFolderPicture(picture) && isPaint(paint) ? { picture, paint } : DEFAULT_COURSE_LOOK
 }
 
-export const ownTitle = (name: string): LocalText => ({ en: name, ru: name })
+export const bothLanguages = (name: string): LocalText => ({ en: name, ru: name })
 
-export function ownText(value: unknown, keep: (text: string) => string | null): LocalText | null {
+export function keptText(value: unknown, keep: (text: string) => string | null): LocalText | null {
   if (!isRecord(value)) return null
   const en = typeof value['en'] === 'string' ? keep(value['en']) : null
   const ru = typeof value['ru'] === 'string' ? keep(value['ru']) : null
   return en === null || ru === null ? null : { en, ru }
 }
 
-export const ownLine = (line: string): string => line.trim().slice(0, OWN_LINE_MAX)
+export const keptLine = (line: string): string => line.trim().slice(0, COURSE_LINE_MAX)

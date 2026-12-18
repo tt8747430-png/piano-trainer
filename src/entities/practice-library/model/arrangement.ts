@@ -190,7 +190,7 @@ export interface CatalogItem {
 
 export type ArrangedItem<T extends CatalogItem> = T & {
   readonly home: string
-  readonly ownName: string
+  readonly keptName: string
   readonly renamed: boolean
   readonly hidden: boolean
 }
@@ -210,7 +210,7 @@ export function arrangedItems<T extends CatalogItem>(
       ...item,
       group,
       home: item.group,
-      ownName: item.name,
+      keptName: item.name,
       name: name ?? item.name,
       renamed: name !== undefined,
       hidden: arrangement.hiddenItems.includes(item.id) || hiddenPlaces.has(group),

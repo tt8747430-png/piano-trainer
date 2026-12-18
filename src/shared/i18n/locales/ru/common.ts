@@ -74,6 +74,16 @@ export const common: LocaleResources['common'] = {
       remove: 'Убрать: {{name}}',
     },
   },
+  item: {
+    name: 'Название',
+    rename: 'Переименовать',
+    renamed: 'Переименовано',
+    nameFailed: 'В названии должно быть от 1 до {{max}} знаков.',
+    duplicate: 'Дублировать',
+    duplicated: 'Копия создана',
+    copyName: '{{name}} (копия)',
+    deleted: '«{{title}}» удалён',
+  },
   confirm: { cancel: 'Отмена', type: 'Введите «{{expect}}», чтобы подтвердить' },
   update: {
     available: 'Готова новая версия',

@@ -46,8 +46,8 @@ export function useIndex(names: IndexNames): IndexEntry[] {
   const library = useLibraryLayout()
   const folderName = useFolderName()
   const progressions = usePracticeLibrary(selectOwnProgressions)
-  const ownLessons = useDeviceCourses(selectDeviceLessons)
-  const ownCourses = useDeviceCourses(selectDeviceCourses)
+  const deviceCourses = useDeviceCourses(selectDeviceLessons)
+  const deviceCourseRecords = useDeviceCourses(selectDeviceCourses)
   return useMemo(
     () =>
       indexEntries({
@@ -71,9 +71,19 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         ),
         patterns: [...book.own, ...book.builtIn],
         progressions,
-        ownLessons,
-        ownCourses,
+        deviceCourses,
+        deviceCourseRecords,
       }),
-    [locale, names, repertoire, library, folderName, book, progressions, ownLessons, ownCourses],
+    [
+      locale,
+      names,
+      repertoire,
+      library,
+      folderName,
+      book,
+      progressions,
+      deviceCourses,
+      deviceCourseRecords,
+    ],
   )
 }

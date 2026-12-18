@@ -23,7 +23,7 @@ export interface CourseLesson {
   readonly own: boolean
 }
 
-export function ownCourseLessons(
+export function deviceCourseLessons(
   course: OwnCourse,
   lessons: readonly Lesson[],
 ): readonly CourseLesson[] {
@@ -42,7 +42,7 @@ export function deviceCourse(record: OwnCourse, lessons: readonly Lesson[]): Cou
     title: record.title,
     line: record.line,
     summary: record.line,
-    lessons: ownCourseLessons(record, lessons).map(({ lesson }) => lesson),
+    lessons: deviceCourseLessons(record, lessons).map(({ lesson }) => lesson),
     songs: [],
   }
 }
