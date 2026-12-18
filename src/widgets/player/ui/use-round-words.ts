@@ -7,7 +7,13 @@ import {
   type ChoiceQuestion,
   type Question,
 } from '@/features/trainer'
-import { useKeyName, useScaleName, useQualityName } from '@/shared/i18n'
+import {
+  useKeyName,
+  useScaleName,
+  useQualityName,
+  useScaleKindName,
+  useScaleNameAfterRoot,
+} from '@/shared/i18n'
 import {
   CHORD_QUALITIES,
   INTERVAL_GROUPS,
@@ -43,6 +49,8 @@ const progressionLine = (line: string) => line.split(' ').join('–')
 
 export function useRoundWords() {
   const { t } = useTranslation(['quiz', 'music'])
+  const nameScaleAfterRoot = useScaleNameAfterRoot()
+  const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   const scaleName = useScaleName()
   const keyName = useKeyName()
@@ -133,7 +141,7 @@ export function useRoundWords() {
           label: t(`music:interval.${value}.name`),
         }))
       case 'name-scale':
-        return question.options.map((value) => ({ value, label: t(`music:scaleKind.${value}`) }))
+        return question.options.map((value) => ({ value, label: nameScale(value) }))
       case 'key-signature':
         return question.options.map((value) => {
           const key = question.ask === 'name' ? parseKey(value) : null
@@ -229,7 +237,7 @@ export function useRoundWords() {
         })
       case 'scale':
         return t('quiz:why.scale', {
-          scale: `${text('root')} ${t(`music:scaleName.${idOf(SCALE_KINDS, text('kind'), 'major')}`)}`,
+          scale: `${text('root')} ${nameScaleAfterRoot(idOf(SCALE_KINDS, text('kind'), 'major'))}`,
           notes: text('notes'),
           steps: text('steps')
             .split(' ')

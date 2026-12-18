@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { lessonById, lessonPlace } from '@/entities/lesson/@x/course'
 import { entryTitles, useRepertoire } from '@/entities/piece/@x/course'
 import type { Step, StepKind } from '@/entities/step/@x/course'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText, useLocale, useScaleKindName } from '@/shared/i18n'
 import { courseLesson } from '../model/selectors'
 
 export interface StepTitle {
@@ -14,6 +14,7 @@ export interface StepTitle {
 
 export function useStepTitle(): (step: Step) => StepTitle {
   const { t } = useTranslation(['music', 'learn'])
+  const nameScale = useScaleKindName()
   const locale = useLocale()
   const pieces = useRepertoire()
   return useCallback(
@@ -51,7 +52,7 @@ export function useStepTitle(): (step: Step) => StepTitle {
         case 'chords':
           return { primary: t(`music:family.${step.family}`), kind: 'chords' }
         case 'scale':
-          return { primary: t(`music:scaleKind.${step.scale}`), kind: 'scale' }
+          return { primary: nameScale(step.scale), kind: 'scale' }
         case 'piece': {
           const piece = pieces.piece(step.pieceId)
           if (!piece) return { primary: step.pieceId, kind: 'song' }
@@ -59,6 +60,6 @@ export function useStepTitle(): (step: Step) => StepTitle {
         }
       }
     },
-    [t, locale, pieces],
+    [t, locale, pieces, nameScale],
   )
 }

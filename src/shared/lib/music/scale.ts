@@ -1,4 +1,5 @@
-import { INTERVALS, type IntervalName, type Interval } from './interval'
+import rows from './data/scales.json'
+import { INTERVALS, isIntervalName, type IntervalName, type Interval } from './interval'
 import { keyPrefersSharps, keySignature, type Key } from './key'
 import { note, plainSpelling, rootSpelling, sameNote, type SpelledNote } from './note'
 import type { PitchClass } from './pitch'
@@ -7,30 +8,12 @@ import { toneAbove, type Tone } from './tone'
 export const SCALE_FAMILIES = ['keys', 'modes', 'blues', 'symmetric', 'other'] as const
 type ScaleFamily = (typeof SCALE_FAMILIES)[number]
 
-export const SCALE_KINDS = [
-  'major',
-  'natural',
-  'harmonic',
-  'melodic',
-  'dorian',
-  'phrygian',
-  'lydian',
-  'mixolydian',
-  'locrian',
-  'pent',
-  'mpent',
-  'majorBlues',
-  'blues',
-  'wholeTone',
-  'halfWhole',
-  'wholeHalf',
-  'chromatic',
-  'harmonicMajor',
-  'hungarian',
-  'bebopMajor',
-  'bebopDominant',
-] as const
-export type ScaleKind = (typeof SCALE_KINDS)[number]
+export type ScaleKind = string
+
+interface Words {
+  readonly en: string
+  readonly ru: string
+}
 
 interface BlueNote {
   readonly blue: readonly [IntervalName, IntervalName]
@@ -50,148 +33,89 @@ interface ScaleEntry {
   readonly related?: Related
   readonly writtenIn?: 'plain' | number
   readonly noChords?: true
+  readonly characteristic?: number
+  readonly name: Words
+  readonly nameAfterRoot: Words
 }
 
-const relative = (kind: ScaleKind, degree: number): Related => ({
-  kind,
-  degree,
-  relation: 'relative',
-})
-const parent = (degree: number): Related => ({ kind: 'major', degree, relation: 'parent' })
-
-const SCALES: Readonly<Record<ScaleKind, ScaleEntry>> = {
-  major: {
-    family: 'keys',
-    intervals: ['r', 'M2', 'M3', 'P4', 'P5', 'M6', 'M7'],
-    minor: false,
-    related: relative('natural', 5),
-  },
-  natural: {
-    family: 'keys',
-    intervals: ['r', 'M2', 'm3', 'P4', 'P5', 'm6', 'm7'],
-    minor: true,
-    related: relative('major', 2),
-  },
-  harmonic: {
-    family: 'keys',
-    intervals: ['r', 'M2', 'm3', 'P4', 'P5', 'm6', 'M7'],
-    minor: true,
-    related: relative('major', 2),
-  },
-  melodic: {
-    family: 'keys',
-    intervals: ['r', 'M2', 'm3', 'P4', 'P5', 'M6', 'M7'],
-    minor: true,
-    related: relative('major', 2),
-  },
-  dorian: {
-    family: 'modes',
-    intervals: ['r', 'M2', 'm3', 'P4', 'P5', 'M6', 'm7'],
-    minor: true,
-    related: parent(6),
-  },
-  phrygian: {
-    family: 'modes',
-    intervals: ['r', 'm2', 'm3', 'P4', 'P5', 'm6', 'm7'],
-    minor: true,
-    related: parent(5),
-  },
-  lydian: {
-    family: 'modes',
-    intervals: ['r', 'M2', 'M3', 'A4', 'P5', 'M6', 'M7'],
-    minor: false,
-    related: parent(4),
-  },
-  mixolydian: {
-    family: 'modes',
-    intervals: ['r', 'M2', 'M3', 'P4', 'P5', 'M6', 'm7'],
-    minor: false,
-    related: parent(3),
-  },
-  locrian: {
-    family: 'modes',
-    intervals: ['r', 'm2', 'm3', 'P4', 'd5', 'm6', 'm7'],
-    minor: true,
-    related: parent(1),
-  },
-  pent: {
-    family: 'blues',
-    intervals: ['r', 'M2', 'M3', 'P5', 'M6'],
-    minor: false,
-    related: relative('mpent', 4),
-  },
-  mpent: {
-    family: 'blues',
-    intervals: ['r', 'm3', 'P4', 'P5', 'm7'],
-    minor: true,
-    related: relative('pent', 1),
-  },
-  majorBlues: {
-    family: 'blues',
-    intervals: ['r', 'M2', { blue: ['m3', 'A2'] }, 'M3', 'P5', 'M6'],
-    minor: false,
-    related: relative('blues', 5),
-  },
-  blues: {
-    family: 'blues',
-    intervals: ['r', 'm3', 'P4', { blue: ['d5', 'A4'] }, 'P5', 'm7'],
-    minor: true,
-    related: relative('majorBlues', 1),
-  },
-  wholeTone: {
-    family: 'symmetric',
-    intervals: ['r', 'M2', 'M3', 'A4', 'A5', 'm7'],
-    minor: false,
-    writtenIn: 'plain',
-  },
-  halfWhole: {
-    family: 'symmetric',
-    intervals: ['r', 'm2', 'm3', 'M3', 'A4', 'P5', 'M6', 'm7'],
-    minor: false,
-    writtenIn: 'plain',
-  },
-  wholeHalf: {
-    family: 'symmetric',
-    intervals: ['r', 'M2', 'm3', 'P4', 'd5', 'm6', 'M6', 'M7'],
-    minor: true,
-    writtenIn: 'plain',
-  },
-  chromatic: {
-    family: 'symmetric',
-    intervals: ['r', 'm2', 'M2', 'm3', 'M3', 'P4', 'A4', 'P5', 'm6', 'M6', 'm7', 'M7'],
-    minor: false,
-    writtenIn: 'plain',
-  },
-  harmonicMajor: {
-    family: 'other',
-    intervals: ['r', 'M2', 'M3', 'P4', 'P5', 'm6', 'M7'],
-    minor: false,
-  },
-  hungarian: {
-    family: 'other',
-    intervals: ['r', 'M2', 'm3', 'A4', 'P5', 'm6', 'M7'],
-    minor: true,
-    noChords: true,
-  },
-  bebopMajor: {
-    family: 'other',
-    intervals: ['r', 'M2', 'M3', 'P4', 'P5', 'A5', 'M6', 'M7'],
-    minor: false,
-  },
-  bebopDominant: {
-    family: 'other',
-    intervals: ['r', 'M2', 'M3', 'P4', 'P5', 'M6', 'm7', 'M7'],
-    minor: false,
-    writtenIn: 3,
-  },
+function fail(kind: string, problem: string): never {
+  throw new Error(`Scale "${kind}": ${problem}`)
 }
 
-const scaleFamily = (kind: ScaleKind): ScaleFamily => SCALES[kind].family
+const isFamily = (value: string): value is ScaleFamily =>
+  SCALE_FAMILIES.some((family) => family === value)
+
+function intervalOf(
+  kind: string,
+  value: string | { readonly blue: readonly string[] },
+): ScaleInterval {
+  const named = (name: string | undefined): IntervalName =>
+    name !== undefined && isIntervalName(name) ? name : fail(kind, `no interval "${name}"`)
+  if (typeof value === 'string') return named(value)
+  const [plain, blue, ...rest] = value.blue
+  if (rest.length > 0) fail(kind, 'a blue note names two intervals')
+  return { blue: [named(plain), named(blue)] }
+}
+
+function relatedOf(
+  kind: string,
+  related:
+    { readonly kind: string; readonly degree: number; readonly relation: string } | undefined,
+): Related | undefined {
+  if (!related) return undefined
+  if (related.relation !== 'relative' && related.relation !== 'parent')
+    fail(kind, `no relation "${related.relation}"`)
+  return { kind: related.kind, degree: related.degree, relation: related.relation }
+}
+
+const SCALES: ReadonlyMap<ScaleKind, ScaleEntry> = new Map(
+  rows.map((row): [ScaleKind, ScaleEntry] => {
+    if (!isFamily(row.family)) fail(row.id, `no family "${row.family}"`)
+    const written = 'writtenIn' in row ? row.writtenIn : undefined
+    if (written !== undefined && written !== 'plain' && typeof written !== 'number')
+      fail(row.id, `cannot be written in "${written}"`)
+    const related = relatedOf(row.id, 'related' in row ? row.related : undefined)
+    return [
+      row.id,
+      {
+        family: row.family,
+        intervals: row.intervals.map((each) => intervalOf(row.id, each)),
+        minor: row.minor,
+        ...(related ? { related } : {}),
+        ...(written === undefined ? {} : { writtenIn: written }),
+        ...('noChords' in row && row.noChords ? { noChords: true as const } : {}),
+        ...('characteristic' in row ? { characteristic: row.characteristic } : {}),
+        name: row.name,
+        nameAfterRoot: row.nameAfterRoot,
+      },
+    ]
+  }),
+)
+
+export const SCALE_KINDS: readonly ScaleKind[] = [...SCALES.keys()]
+
+for (const [kind, { related }] of SCALES)
+  if (related && !SCALES.has(related.kind)) fail(kind, `no related scale "${related.kind}"`)
+
+export const isScaleKind = (value: unknown): value is ScaleKind =>
+  typeof value === 'string' && SCALES.has(value)
+
+function entry(kind: ScaleKind): ScaleEntry {
+  return SCALES.get(kind) ?? fail(kind, 'no such scale')
+}
+
+export const scaleKindName = (kind: ScaleKind, locale: keyof Words): string =>
+  SCALES.get(kind)?.name[locale] ?? kind
+
+export const scaleNameAfterRoot = (kind: ScaleKind, locale: keyof Words): string =>
+  SCALES.get(kind)?.nameAfterRoot[locale] ?? kind
+
+const scaleFamily = (kind: ScaleKind): ScaleFamily => entry(kind).family
 
 export const scaleKindsIn = (family: ScaleFamily): readonly ScaleKind[] =>
   SCALE_KINDS.filter((kind) => scaleFamily(kind) === family)
 
-const isMinorScale = (kind: ScaleKind): boolean => SCALES[kind].minor
+const isMinorScale = (kind: ScaleKind): boolean => entry(kind).minor
 
 export const keyMode = (kind: ScaleKind): 'major' | 'minor' | null =>
   scaleFamily(kind) === 'keys' ? (isMinorScale(kind) ? 'minor' : 'major') : null
@@ -200,14 +124,14 @@ const plainInterval = (interval: ScaleInterval): IntervalName =>
   typeof interval === 'string' ? interval : interval.blue[0]
 
 export const scaleIntervals = (kind: ScaleKind): readonly Interval[] =>
-  SCALES[kind].intervals.map((interval) => INTERVALS[plainInterval(interval)])
+  entry(kind).intervals.map((interval) => INTERVALS[plainInterval(interval)])
 
-export const isMode = (kind: ScaleKind): boolean => SCALES[kind].related?.relation === 'parent'
+export const isMode = (kind: ScaleKind): boolean => entry(kind).related?.relation === 'parent'
 
 export const isHeptatonic = (kind: ScaleKind): boolean => scaleIntervals(kind).length === 7
 
 export const scaleHasChords = (kind: ScaleKind): boolean =>
-  isHeptatonic(kind) && SCALES[kind].noChords !== true
+  isHeptatonic(kind) && entry(kind).noChords !== true
 
 function blueNote(root: SpelledNote, [first, second]: BlueNote['blue']): Tone {
   const a = toneAbove(root, INTERVALS[first])
@@ -216,7 +140,7 @@ function blueNote(root: SpelledNote, [first, second]: BlueNote['blue']): Tone {
 }
 
 export function spellScale(root: SpelledNote, kind: ScaleKind): Tone[] {
-  return SCALES[kind].intervals.map((interval) =>
+  return entry(kind).intervals.map((interval) =>
     typeof interval === 'string'
       ? toneAbove(root, INTERVALS[interval])
       : blueNote(root, interval.blue),
@@ -228,13 +152,13 @@ interface RelatedScale extends Related {
 }
 
 export function relatedScale(root: SpelledNote, kind: ScaleKind): RelatedScale | null {
-  const { related } = SCALES[kind]
+  const { related } = entry(kind)
   const tone = related && spellScale(root, kind)[related.degree]
   return related && tone ? { ...related, root: tone.note } : null
 }
 
 export function scaleKey(root: SpelledNote, kind: ScaleKind): Key {
-  const { writtenIn } = SCALES[kind]
+  const { writtenIn } = entry(kind)
   if (writtenIn === 'plain') return { tonic: note('C'), minor: false }
   const major = writtenIn === undefined ? undefined : spellScale(root, kind)[writtenIn]
   if (major) return { tonic: major.note, minor: false }
@@ -252,14 +176,8 @@ export function scaleRootSpelling(pc: PitchClass, kind: ScaleKind): SpelledNote 
   return difference < 0 ? sharp : flat
 }
 
-const CHARACTERISTIC: Partial<Record<ScaleKind, number>> = {
-  dorian: 5,
-  phrygian: 1,
-  lydian: 3,
-  mixolydian: 6,
-  locrian: 4,
-}
-export const characteristicDegree = (kind: ScaleKind): number | undefined => CHARACTERISTIC[kind]
+export const characteristicDegree = (kind: ScaleKind): number | undefined =>
+  entry(kind).characteristic
 
 export const COMPARED_SCALES = ['major', 'natural'] as const
 export type ComparedScale = (typeof COMPARED_SCALES)[number]

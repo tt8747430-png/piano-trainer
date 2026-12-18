@@ -1,0 +1,390 @@
+[
+  {
+    "id": "major",
+    "family": "keys",
+    "intervals": ["r", "M2", "M3", "P4", "P5", "M6", "M7"],
+    "minor": false,
+    "related": {
+      "kind": "natural",
+      "degree": 5,
+      "relation": "relative"
+    },
+    "name": {
+      "en": "Major",
+      "ru": "Мажор"
+    },
+    "nameAfterRoot": {
+      "en": "major",
+      "ru": "мажор"
+    }
+  },
+  {
+    "id": "natural",
+    "family": "keys",
+    "intervals": ["r", "M2", "m3", "P4", "P5", "m6", "m7"],
+    "minor": true,
+    "related": {
+      "kind": "major",
+      "degree": 2,
+      "relation": "relative"
+    },
+    "name": {
+      "en": "Natural minor",
+      "ru": "Натуральный минор"
+    },
+    "nameAfterRoot": {
+      "en": "natural minor",
+      "ru": "натуральный минор"
+    }
+  },
+  {
+    "id": "harmonic",
+    "family": "keys",
+    "intervals": ["r", "M2", "m3", "P4", "P5", "m6", "M7"],
+    "minor": true,
+    "related": {
+      "kind": "major",
+      "degree": 2,
+      "relation": "relative"
+    },
+    "name": {
+      "en": "Harmonic minor",
+      "ru": "Гармонический минор"
+    },
+    "nameAfterRoot": {
+      "en": "harmonic minor",
+      "ru": "гармонический минор"
+    }
+  },
+  {
+    "id": "melodic",
+    "family": "keys",
+    "intervals": ["r", "M2", "m3", "P4", "P5", "M6", "M7"],
+    "minor": true,
+    "related": {
+      "kind": "major",
+      "degree": 2,
+      "relation": "relative"
+    },
+    "name": {
+      "en": "Melodic minor",
+      "ru": "Мелодический минор"
+    },
+    "nameAfterRoot": {
+      "en": "melodic minor",
+      "ru": "мелодический минор"
+    }
+  },
+  {
+    "id": "dorian",
+    "family": "modes",
+    "intervals": ["r", "M2", "m3", "P4", "P5", "M6", "m7"],
+    "minor": true,
+    "related": {
+      "kind": "major",
+      "degree": 6,
+      "relation": "parent"
+    },
+    "characteristic": 5,
+    "name": {
+      "en": "Dorian",
+      "ru": "Дорийский"
+    },
+    "nameAfterRoot": {
+      "en": "Dorian",
+      "ru": "дорийский"
+    }
+  },
+  {
+    "id": "phrygian",
+    "family": "modes",
+    "intervals": ["r", "m2", "m3", "P4", "P5", "m6", "m7"],
+    "minor": true,
+    "related": {
+      "kind": "major",
+      "degree": 5,
+      "relation": "parent"
+    },
+    "characteristic": 1,
+    "name": {
+      "en": "Phrygian",
+      "ru": "Фригийский"
+    },
+    "nameAfterRoot": {
+      "en": "Phrygian",
+      "ru": "фригийский"
+    }
+  },
+  {
+    "id": "lydian",
+    "family": "modes",
+    "intervals": ["r", "M2", "M3", "A4", "P5", "M6", "M7"],
+    "minor": false,
+    "related": {
+      "kind": "major",
+      "degree": 4,
+      "relation": "parent"
+    },
+    "characteristic": 3,
+    "name": {
+      "en": "Lydian",
+      "ru": "Лидийский"
+    },
+    "nameAfterRoot": {
+      "en": "Lydian",
+      "ru": "лидийский"
+    }
+  },
+  {
+    "id": "mixolydian",
+    "family": "modes",
+    "intervals": ["r", "M2", "M3", "P4", "P5", "M6", "m7"],
+    "minor": false,
+    "related": {
+      "kind": "major",
+      "degree": 3,
+      "relation": "parent"
+    },
+    "characteristic": 6,
+    "name": {
+      "en": "Mixolydian",
+      "ru": "Миксолидийский"
+    },
+    "nameAfterRoot": {
+      "en": "Mixolydian",
+      "ru": "миксолидийский"
+    }
+  },
+  {
+    "id": "locrian",
+    "family": "modes",
+    "intervals": ["r", "m2", "m3", "P4", "d5", "m6", "m7"],
+    "minor": true,
+    "related": {
+      "kind": "major",
+      "degree": 1,
+      "relation": "parent"
+    },
+    "characteristic": 4,
+    "name": {
+      "en": "Locrian",
+      "ru": "Локрийский"
+    },
+    "nameAfterRoot": {
+      "en": "Locrian",
+      "ru": "локрийский"
+    }
+  },
+  {
+    "id": "pent",
+    "family": "blues",
+    "intervals": ["r", "M2", "M3", "P5", "M6"],
+    "minor": false,
+    "related": {
+      "kind": "mpent",
+      "degree": 4,
+      "relation": "relative"
+    },
+    "name": {
+      "en": "Major pentatonic",
+      "ru": "Мажорная пентатоника"
+    },
+    "nameAfterRoot": {
+      "en": "major pentatonic",
+      "ru": "мажорная пентатоника"
+    }
+  },
+  {
+    "id": "mpent",
+    "family": "blues",
+    "intervals": ["r", "m3", "P4", "P5", "m7"],
+    "minor": true,
+    "related": {
+      "kind": "pent",
+      "degree": 1,
+      "relation": "relative"
+    },
+    "name": {
+      "en": "Minor pentatonic",
+      "ru": "Минорная пентатоника"
+    },
+    "nameAfterRoot": {
+      "en": "minor pentatonic",
+      "ru": "минорная пентатоника"
+    }
+  },
+  {
+    "id": "majorBlues",
+    "family": "blues",
+    "intervals": [
+      "r",
+      "M2",
+      {
+        "blue": ["m3", "A2"]
+      },
+      "M3",
+      "P5",
+      "M6"
+    ],
+    "minor": false,
+    "related": {
+      "kind": "blues",
+      "degree": 5,
+      "relation": "relative"
+    },
+    "name": {
+      "en": "Major blues",
+      "ru": "Мажорный блюз"
+    },
+    "nameAfterRoot": {
+      "en": "major blues",
+      "ru": "мажорный блюз"
+    }
+  },
+  {
+    "id": "blues",
+    "family": "blues",
+    "intervals": [
+      "r",
+      "m3",
+      "P4",
+      {
+        "blue": ["d5", "A4"]
+      },
+      "P5",
+      "m7"
+    ],
+    "minor": true,
+    "related": {
+      "kind": "majorBlues",
+      "degree": 1,
+      "relation": "relative"
+    },
+    "name": {
+      "en": "Minor blues",
+      "ru": "Минорный блюз"
+    },
+    "nameAfterRoot": {
+      "en": "minor blues",
+      "ru": "минорный блюз"
+    }
+  },
+  {
+    "id": "wholeTone",
+    "family": "symmetric",
+    "intervals": ["r", "M2", "M3", "A4", "A5", "m7"],
+    "minor": false,
+    "writtenIn": "plain",
+    "name": {
+      "en": "Whole-tone",
+      "ru": "Целотонная"
+    },
+    "nameAfterRoot": {
+      "en": "whole-tone",
+      "ru": "целотонная гамма"
+    }
+  },
+  {
+    "id": "halfWhole",
+    "family": "symmetric",
+    "intervals": ["r", "m2", "m3", "M3", "A4", "P5", "M6", "m7"],
+    "minor": false,
+    "writtenIn": "plain",
+    "name": {
+      "en": "Diminished (half-whole)",
+      "ru": "Уменьшённая (полутон–тон)"
+    },
+    "nameAfterRoot": {
+      "en": "half-whole diminished",
+      "ru": "уменьшённая гамма (полутон–тон)"
+    }
+  },
+  {
+    "id": "wholeHalf",
+    "family": "symmetric",
+    "intervals": ["r", "M2", "m3", "P4", "d5", "m6", "M6", "M7"],
+    "minor": true,
+    "writtenIn": "plain",
+    "name": {
+      "en": "Diminished (whole-half)",
+      "ru": "Уменьшённая (тон–полутон)"
+    },
+    "nameAfterRoot": {
+      "en": "whole-half diminished",
+      "ru": "уменьшённая гамма (тон–полутон)"
+    }
+  },
+  {
+    "id": "chromatic",
+    "family": "symmetric",
+    "intervals": ["r", "m2", "M2", "m3", "M3", "P4", "A4", "P5", "m6", "M6", "m7", "M7"],
+    "minor": false,
+    "writtenIn": "plain",
+    "name": {
+      "en": "Chromatic",
+      "ru": "Хроматическая"
+    },
+    "nameAfterRoot": {
+      "en": "chromatic",
+      "ru": "хроматическая гамма"
+    }
+  },
+  {
+    "id": "harmonicMajor",
+    "family": "other",
+    "intervals": ["r", "M2", "M3", "P4", "P5", "m6", "M7"],
+    "minor": false,
+    "name": {
+      "en": "Harmonic major",
+      "ru": "Гармонический мажор"
+    },
+    "nameAfterRoot": {
+      "en": "harmonic major",
+      "ru": "гармонический мажор"
+    }
+  },
+  {
+    "id": "hungarian",
+    "family": "other",
+    "intervals": ["r", "M2", "m3", "A4", "P5", "m6", "M7"],
+    "minor": true,
+    "noChords": true,
+    "name": {
+      "en": "Hungarian minor",
+      "ru": "Венгерский минор"
+    },
+    "nameAfterRoot": {
+      "en": "Hungarian minor",
+      "ru": "венгерский минор"
+    }
+  },
+  {
+    "id": "bebopMajor",
+    "family": "other",
+    "intervals": ["r", "M2", "M3", "P4", "P5", "A5", "M6", "M7"],
+    "minor": false,
+    "name": {
+      "en": "Bebop major",
+      "ru": "Бибоп мажорная"
+    },
+    "nameAfterRoot": {
+      "en": "bebop major",
+      "ru": "мажорная бибоп-гамма"
+    }
+  },
+  {
+    "id": "bebopDominant",
+    "family": "other",
+    "intervals": ["r", "M2", "M3", "P4", "P5", "M6", "m7", "M7"],
+    "minor": false,
+    "writtenIn": 3,
+    "name": {
+      "en": "Bebop dominant",
+      "ru": "Бибоп доминантовая"
+    },
+    "nameAfterRoot": {
+      "en": "bebop dominant",
+      "ru": "доминантовая бибоп-гамма"
+    }
+  }
+]

@@ -12,12 +12,14 @@ import {
   useLocale,
   useScaleName,
   useQualityName,
+  useScaleKindName,
 } from '@/shared/i18n'
 import { usePageWords } from '@/shared/ui'
 import { indexEntries, type IndexEntry, type IndexNames } from './index-entries'
 
 export function useIndexNames(): IndexNames {
   const { t, i18n } = useTranslation(['music', 'songs'])
+  const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   use(allLocalesReady())
   const page = usePageWords()
@@ -28,12 +30,12 @@ export function useIndexNames(): IndexNames {
       page,
       pageNames: (id) => LOCALES.map((locale) => i18n.getFixedT(locale, 'practice')(`pages.${id}`)),
       quality: (quality) => nameQuality(quality),
-      scale: (kind) => t(`music:scaleKind.${kind}`),
+      scale: (kind) => nameScale(kind),
       scaleOn,
       key,
       songCount: (count) => t('songs:folder.songCount', { count }),
     }),
-    [t, i18n, page, key, scaleOn, nameQuality],
+    [t, i18n, page, key, scaleOn, nameQuality, nameScale],
   )
 }
 

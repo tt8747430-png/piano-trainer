@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useQualityName } from '@/shared/i18n'
+import { useQualityName, useScaleKindName } from '@/shared/i18n'
 import {
   ARPEGGIO_QUALITIES,
   TONALITIES,
@@ -33,6 +33,7 @@ export function ExerciseMusicFields({
   onChange: (change: ExerciseChange) => void
 }) {
   const { t } = useTranslation(['player', 'music'])
+  const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   const { fields } = exercise
   return (
@@ -53,7 +54,7 @@ export function ExerciseMusicFields({
                 label: t(`music:scaleFamily.${family}`),
                 options: scaleKindsIn(family)
                   .filter((kind) => fields.kind?.includes(kind))
-                  .map((kind) => ({ value: kind, label: t(`music:scaleKind.${kind}`) })),
+                  .map((kind) => ({ value: kind, label: nameScale(kind) })),
               })).filter((group) => group.options.length > 0)}
               onChange={(kind) => onChange({ kind })}
             />

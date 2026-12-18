@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { lessonById, lessonIds, type LessonBlock, type LessonLink } from '@/entities/lesson'
 import { builtInPatterns, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText, useLocale, useScaleKindName } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@/shared/lib/music'
 import { Picker, InfoTip, KeyPicker, NotePicker, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -155,6 +155,7 @@ export function LinkFields({
   onChange: (block: LessonBlock) => void
 }) {
   const { t } = useTranslation(['learn', 'music'])
+  const nameScale = useScaleKindName()
   const locale = useLocale()
   const target = block.target
   const go = (next: LessonLink) => onChange({ ...block, target: next })
@@ -202,7 +203,7 @@ export function LinkFields({
             value={target.scale}
             options={SCALE_KINDS.map((scale) => ({
               value: scale,
-              label: t(`music:scaleKind.${scale}`),
+              label: nameScale(scale),
             }))}
             onChange={(scale) => go({ ...target, scale })}
           />

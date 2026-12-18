@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useScaleNameAfterRoot } from '@/shared/i18n'
 import { type ScaleOf } from '@/features/edit-score'
 import { keyAt } from '@/entities/piece'
 import { keyScale, SCALE_KINDS, type ScaleKind } from '@/shared/lib/music'
@@ -30,6 +31,7 @@ function ScaleRow({
   onChange: (scale: ScaleOf) => void
 }) {
   const { t } = useTranslation(['editor', 'music'])
+  const nameScaleAfterRoot = useScaleNameAfterRoot()
   return (
     <Labelled label={label}>
       <div className="flex gap-2">
@@ -44,7 +46,7 @@ function ScaleRow({
           label={t('editor:transformScale.kind', { scale: label })}
           value={scale.kind}
           onChange={(kind) => onChange({ ...scale, kind })}
-          options={KINDS.map((kind) => ({ value: kind, label: t(`music:scaleName.${kind}`) }))}
+          options={KINDS.map((kind) => ({ value: kind, label: nameScaleAfterRoot(kind) }))}
           className="min-w-0 flex-1"
         />
       </div>

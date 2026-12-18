@@ -1,7 +1,7 @@
 import { Ear, KeyboardMusic, Layers, ListChecks, Play, type LucideIcon } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQualityName } from '@/shared/i18n'
+import { useQualityName, useScaleKindName } from '@/shared/i18n'
 import {
   CUSTOM,
   CUSTOM_CHOICES,
@@ -91,6 +91,7 @@ export function TrainerSetup({
   footer?: ReactNode
 }) {
   const { t } = useTranslation(['quiz', 'music'])
+  const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   const store = useSettingsStoreApi()
   const { autoNext } = useSettings(selectTrainer)
@@ -241,7 +242,7 @@ export function TrainerSetup({
               label: t(`music:scaleFamily.${family}`),
               options: scaleKindsIn(family).map((kind) => ({
                 value: kind,
-                label: t(`music:scaleKind.${kind}`),
+                label: nameScale(kind),
               })),
             }))}
             onChange={(chosen) => write('scales', chosen)}
@@ -256,7 +257,7 @@ export function TrainerSetup({
               {
                 options: CUSTOM_CHOICES.kinds.map((kind) => ({
                   value: kind,
-                  label: t(`music:scaleKind.${kind}`),
+                  label: nameScale(kind),
                 })),
               },
             ]}

@@ -254,6 +254,9 @@ export {
   spellInKey,
   spellScale,
   type ScaleKind,
+  isScaleKind,
+  scaleKindName,
+  scaleNameAfterRoot,
 } from './scale'
 export {
   chordInversions,

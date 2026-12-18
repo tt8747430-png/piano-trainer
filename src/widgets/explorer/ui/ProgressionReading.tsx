@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useScaleKindName } from '@/shared/i18n'
 import { CHURCH_MODES, type ChurchMode } from '@/shared/lib/music'
 import { Picker, Labelled } from '@/shared/ui'
 import type { ProgressionsView } from '../model/progressions-view'
@@ -14,8 +15,8 @@ export function ProgressionReading({
   onChange: (change: Partial<ProgressionsView>) => void
 }) {
   const { t } = useTranslation(['practice', 'music'])
-  const modeName = (mode: ModeChoice) =>
-    mode === 'key' ? t('music:key.mode') : t(`music:scaleKind.${mode}`)
+  const nameScale = useScaleKindName()
+  const modeName = (mode: ModeChoice) => (mode === 'key' ? t('music:key.mode') : nameScale(mode))
   return (
     <Labelled
       label={t('practice:progressions.mode.label')}
