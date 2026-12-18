@@ -1,8 +1,9 @@
 import {
   collectionHolding,
+  folderId,
   itemsMoved,
-  personalCollectionId,
-  type Collection,
+  type CollectionId,
+  type SavedCollection,
 } from '@/entities/library/@x/voicing-library'
 import { sameShape, type Shape } from '@/shared/lib/music'
 import {
@@ -28,7 +29,7 @@ export interface NewVoicing extends Shape {
 export interface PlacedVoicing {
   readonly voicing: SavedVoicing
   readonly at: number
-  readonly collection: Pick<Collection, 'id' | 'name'> | null
+  readonly collection: Pick<SavedCollection, 'id' | 'name'> | null
   readonly index: number
 }
 
@@ -81,32 +82,69 @@ export const collectionOf = (
   id: string,
 ): VoicingCollection | null => collectionHolding(library.collections, id) ?? null
 
-export function moved(
+export const filed = (
   library: VoicingLibrary,
   ids: readonly string[],
-  folder: string | null,
-): VoicingLibrary {
-  const name = folder === null ? null : keptName(folder, LABEL_MOST)
-  const found = library.collections.find((each) => each.name === name)
-  const made: VoicingCollection | null =
-    name === null || found
-      ? null
-      : {
-          id: personalCollectionId(library.nextFolder),
-          kind: 'voicings',
-          name,
-          parent: null,
-          items: [],
-        }
-  const to = found ?? made
+  to: CollectionId | null,
+): VoicingLibrary => ({
+  ...library,
+  collections: filled(itemsMoved(library.collections, ids, to)),
+})
+
+export const collectionNamed = (
+  library: Pick<VoicingLibrary, 'collections'>,
+  name: string,
+): VoicingCollection | undefined => {
+  const kept = keptName(name, LABEL_MOST)
+  return library.collections.find((each) => each.name === kept)
+}
+
+export function withCollection(
+  library: VoicingLibrary,
+  name: string,
+  ids: readonly string[],
+): { readonly library: VoicingLibrary; readonly id: CollectionId } | null {
+  const kept = keptName(name, LABEL_MOST)
+  if (kept === null || ids.length === 0) return null
+  const found = collectionNamed(library, kept)
+  if (found) return { library: filed(library, ids, found.id), id: found.id }
+  const made: VoicingCollection = {
+    id: folderId(library.nextFolder),
+    kind: 'voicings',
+    name: kept,
+    parent: null,
+    items: [],
+  }
   return {
-    ...library,
-    collections: filled(
-      itemsMoved([...library.collections, ...(made ? [made] : [])], ids, to?.id ?? null),
-    ),
-    nextFolder: made ? library.nextFolder + 1 : library.nextFolder,
+    library: {
+      ...filed({ ...library, collections: [...library.collections, made] }, ids, made.id),
+      nextFolder: library.nextFolder + 1,
+    },
+    id: made.id,
   }
 }
+
+export function renamedCollection(
+  library: VoicingLibrary,
+  id: CollectionId,
+  name: string,
+): VoicingLibrary | null {
+  const kept = keptName(name, LABEL_MOST)
+  const other = kept === null ? undefined : collectionNamed(library, kept)
+  if (kept === null || (other && other.id !== id)) return null
+  if (!library.collections.some((each) => each.id === id)) return null
+  return {
+    ...library,
+    collections: library.collections.map((each) =>
+      each.id === id ? { ...each, name: kept } : each,
+    ),
+  }
+}
+
+export const withoutCollection = (library: VoicingLibrary, id: CollectionId): VoicingLibrary => ({
+  ...library,
+  collections: library.collections.filter((each) => each.id !== id),
+})
 
 export const allTagged = (voicings: readonly SavedVoicing[], tag: string): boolean =>
   voicings.length > 0 && voicings.every((each) => each.tags.includes(tag))

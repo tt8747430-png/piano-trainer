@@ -4,16 +4,22 @@ import {
   allTagged,
   collectionOf,
   duplicated,
+  filed,
   keptShape,
-  moved,
   placesOf,
   putBack,
   sections,
   tagged,
+  withCollection,
   withNew,
   without,
   type VoicingLibrary,
 } from './library'
+
+const moved = (library: VoicingLibrary, ids: readonly string[], folder: string | null) =>
+  folder === null
+    ? filed(library, ids, null)
+    : (withCollection(library, folder, ids)?.library ?? library)
 
 const shape = (keys: readonly number[], root: number): Shape => ({
   keys: keys.map((key) => midi(key)),

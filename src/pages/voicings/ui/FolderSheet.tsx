@@ -6,7 +6,8 @@ import {
   useVoicingsStoreApi,
   type SavedVoicing,
 } from '@/entities/voicing-library'
-import { moveVoicings } from '@/features/manage-voicings'
+import { useCollections } from '@/entities/library'
+import { unfileVoicings } from '@/features/manage-voicings'
 import { Group, MakeSheet, Row, say } from '@/shared/ui'
 import { AddField } from './AddField'
 
@@ -28,15 +29,19 @@ export function FolderSheet({
         ? collections.every((collection) => !collection.items.includes(each.id))
         : items.includes(each.id),
     )
-  const move = (folder: string | null) => {
-    if (voicings)
-      moveVoicings(
-        store,
-        voicings.map((each) => each.id),
-        folder,
-      )
+  const repository = useCollections('voicings')
+  const ids = (voicings ?? []).map((each) => each.id)
+  const moved = (folder: string | null) => {
     say(t('voicings.moved', { folder: folder ?? t('voicings.noFolder') }))
     onClose()
+  }
+  const into = (collection: { id: string; name: string } | null) => {
+    if (collection === null) unfileVoicings(store, ids)
+    else repository.editing(collection.id)?.hold(collection.id, ids)
+    moved(collection?.name ?? null)
+  }
+  const make = (name: string) => {
+    if (repository.making?.create({ name, items: ids })) moved(name.trim())
   }
   return (
     <MakeSheet
@@ -54,12 +59,12 @@ export function FolderSheet({
               as="check"
               title={collection?.name ?? t('voicings.noFolder')}
               checked={holds(collection?.items ?? null)}
-              onCheckedChange={() => move(collection?.name ?? null)}
+              onCheckedChange={() => into(collection)}
             />
           </li>
         ))}
       </Group>
-      <AddField label={t('voicings.newFolder')} onAdd={move} />
+      <AddField label={t('voicings.newFolder')} onAdd={make} />
     </MakeSheet>
   )
 }

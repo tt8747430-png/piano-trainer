@@ -1,9 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import {
-  isPersonalCollectionId,
-  nextCollectionNumber,
-  readCollection,
-} from '@/entities/library/@x/voicing-library'
+import { nextFolderNumber, readCollection } from '@/entities/library/@x/voicing-library'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { canKeep, midi, pitchClass, type Midi } from '@/shared/lib/music'
 import type { VoicingLibrary } from './library'
@@ -73,28 +69,34 @@ function sanitize(persisted: unknown): VoicingsState {
   const past = Math.max(0, ...voicings.map((each) => Number(each.id.slice('voicing-'.length)))) + 1
   const next = typeof saved.next === 'number' && Number.isSafeInteger(saved.next) ? saved.next : 1
   const taken = new Set<string>()
-  const names = new Set<string>()
-  const collections = (Array.isArray(saved.collections) ? saved.collections : []).flatMap(
+  const read = (Array.isArray(saved.collections) ? saved.collections : []).flatMap(
     (value): VoicingCollection[] => {
       const collection = readCollection(
         value,
         'voicings',
         {
-          isId: isPersonalCollectionId,
           name: labelOf,
           isItem: (item): item is string => typeof item === 'string' && seen.has(item),
         },
         taken,
       )
-      if (!collection || collection.items.length === 0 || names.has(collection.name)) return []
-      names.add(collection.name)
-      return [{ ...collection, parent: null }]
+      return collection ? [collection] : []
     },
   )
+  const collections = read
+    .flatMap((collection) => {
+      const first = read.find((each) => each.name === collection.name)
+      if (first !== collection) return []
+      const items = read
+        .filter((each) => each.name === collection.name)
+        .flatMap((each) => each.items)
+      return [{ ...collection, items }]
+    })
+    .filter((collection) => collection.items.length > 0)
   return {
     voicings,
     collections,
     next: Math.max(next, past),
-    nextFolder: nextCollectionNumber(collections, saved.nextFolder),
+    nextFolder: nextFolderNumber(read, saved.nextFolder),
   }
 }

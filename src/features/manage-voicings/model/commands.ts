@@ -1,6 +1,6 @@
 import {
   duplicated,
-  moved,
+  filed,
   placesOf,
   putBack,
   renamed,
@@ -31,8 +31,8 @@ export const renameVoicing = (store: VoicingsStore, id: string, name: string) =>
 export const duplicateVoicing = (store: VoicingsStore, id: string, name: string) =>
   change(store, (library) => duplicated(library, id, name))
 
-export const moveVoicings = (store: VoicingsStore, ids: readonly string[], folder: string | null) =>
-  change(store, (library) => moved(library, ids, folder))
+export const unfileVoicings = (store: VoicingsStore, ids: readonly string[]) =>
+  change(store, (library) => filed(library, ids, null))
 
 export const tagVoicings = (store: VoicingsStore, ids: readonly string[], tag: string) =>
   change(store, (library) => tagged(library, ids, tag))

@@ -1,4 +1,4 @@
-import type { Collection } from '@/entities/library/@x/voicing-library'
+import type { SavedCollection } from '@/entities/library/@x/voicing-library'
 import type { Midi, PitchClass } from '@/shared/lib/music'
 
 export interface SavedVoicing {
@@ -9,7 +9,7 @@ export interface SavedVoicing {
   readonly tags: readonly string[]
 }
 
-export type VoicingCollection = Collection<'voicings'>
+export type VoicingCollection = SavedCollection<'voicings'>
 
 export interface VoicingSection {
   readonly collection: VoicingCollection | null

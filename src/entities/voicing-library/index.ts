@@ -4,7 +4,7 @@ export {
   collectionOf,
   collectionsByName,
   keptShape,
-  moved,
+  filed,
   placesOf,
   putBack,
   renamed,
@@ -18,6 +18,7 @@ export {
   type VoicingLibrary,
 } from './model/library'
 export { createVoicingsStore, type VoicingsStore } from './model/store'
+export { voicingCollectionSource } from './model/collections'
 export { selectVoicing, selectVoicingCollections, selectVoicings } from './model/selectors'
 export { useVoicings, useVoicingsStoreApi, VoicingsStoreProvider } from './model/context'
 export type { SavedVoicing, VoicingCollection } from './model/types'

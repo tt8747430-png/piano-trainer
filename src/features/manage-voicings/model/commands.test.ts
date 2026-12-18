@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { collectionOf, createVoicingsStore } from '@/entities/voicing-library'
+import {
+  collectionOf,
+  createVoicingsStore,
+  voicingCollectionSource,
+} from '@/entities/voicing-library'
 import { createMemoryStorage } from '@/shared/lib'
 import { midi, pitchClass } from '@/shared/lib/music'
-import { deleteVoicings, moveVoicings, saveNewVoicing, tagVoicings } from './commands'
+import { deleteVoicings, saveNewVoicing, tagVoicings, unfileVoicings } from './commands'
 
 const storeOf = () => {
   const store = createVoicingsStore({
@@ -17,7 +21,11 @@ const storeOf = () => {
 describe('the picked voicings', () => {
   it('move and take a tag together', () => {
     const store = storeOf()
-    moveVoicings(store, ['voicing-1', 'voicing-2'], 'Ballads')
+    voicingCollectionSource(store).making?.create({
+      name: 'Ballads',
+      items: ['voicing-1', 'voicing-2', 'voicing-3'],
+    })
+    unfileVoicings(store, ['voicing-3'])
     tagVoicings(store, ['voicing-2', 'voicing-3'], 'Quartal')
     const state = store.getState()
     expect(
