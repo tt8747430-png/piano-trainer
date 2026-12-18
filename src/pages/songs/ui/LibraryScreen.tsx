@@ -67,9 +67,7 @@ export function LibraryScreen({
   const renames = folder !== null && permits('renameFolder', { builtIn: folder.builtIn })
   const [draft, setDraft] = useState<FolderEdit | null>(null)
   const editing: FolderEdit | null =
-    folder && renames && inEdit
-      ? (draft ?? { name: '', look: { picture: folder.picture, paint: folder.paint } })
-      : null
+    folder && renames && inEdit ? (draft ?? { name: '', look: folder.look }) : null
   const done = () => {
     if (folder && editing) {
       editFolder(store, libraryCatalog(editableSongs(songs)), folder.id, {

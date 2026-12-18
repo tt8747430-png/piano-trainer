@@ -9,16 +9,23 @@ export {
   sortStarts,
   MOST_FOLDERS,
   MOST_PIECES,
-  personalFolderId,
-  type FolderId,
   type FolderLook,
   type FolderPaint,
   type FolderPicture,
   type LibrarySort,
   type SortDirection,
-  type PersonalFolderId,
   type SongPlace,
 } from './model/types'
+export {
+  COLLECTION_KINDS,
+  isCatalogCollection,
+  isPersonalCollectionId,
+  personalCollectionId,
+  type Collection,
+  type CollectionId,
+  type CollectionKind,
+  type PersonalCollectionId,
+} from './model/collection'
 export {
   createLibraryStore,
   isFolderId,

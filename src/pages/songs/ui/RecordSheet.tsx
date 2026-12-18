@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { libraryCatalog, useLibraryStoreApi, type FolderId } from '@/entities/library'
+import { libraryCatalog, useLibraryStoreApi, type CollectionId } from '@/entities/library'
 import { editableSongs, useSongsRepository } from '@/entities/piece'
 import {
   RECORDER_COUNT_INS,
@@ -31,7 +31,7 @@ export function RecordSheet({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  folder: FolderId | null
+  folder: CollectionId | null
 }) {
   const { t } = useTranslation('songs')
   const { t: common } = useTranslation('common')

@@ -1,10 +1,7 @@
 import type { PieceId } from '@/entities/piece/@x/library'
 import { isOneOf } from '@/shared/lib'
 import type { Paint } from '@/shared/ui'
-
-export type PersonalFolderId = `folder-${number}`
-
-export type FolderId = string
+import type { Collection, CollectionId } from './collection'
 
 export const FOLDER_PICTURES = [
   'music',
@@ -37,15 +34,12 @@ export interface FolderLook {
   readonly paint: FolderPaint
 }
 
-export interface SavedFolder extends FolderLook {
-  readonly id: FolderId
-  readonly parent: FolderId | null
-  readonly name?: string
-  readonly songs: readonly PieceId[]
+export interface SongCollection extends Collection<'songs'> {
+  readonly look: FolderLook
 }
 
 export interface SongPlace {
-  readonly folder: FolderId | null
+  readonly folder: CollectionId | null
   readonly index: number
 }
 
@@ -58,8 +52,8 @@ export type ArchiveEntry =
     }
   | {
       readonly kind: 'folder'
-      readonly folder: SavedFolder
-      readonly subfolders: readonly SavedFolder[]
+      readonly folder: SongCollection
+      readonly subfolders: readonly SongCollection[]
       readonly index: number
       readonly at: number
     }
@@ -84,13 +78,6 @@ export const MOST_FOLDERS = 100
 export const MOST_PIECES = 500
 
 const PIECE_ID_MAX = 100
-const PERSONAL_FOLDER_ID = /^folder-[1-9]\d*$/
-
-export const isPersonalFolderId = (value: unknown): value is PersonalFolderId =>
-  typeof value === 'string' && PERSONAL_FOLDER_ID.test(value)
-export const personalFolderId = (number: number): PersonalFolderId => `folder-${number}`
-export const personalFolderNumber = (id: PersonalFolderId): number =>
-  Number(id.slice('folder-'.length))
 
 export function folderName(text: string): string | null {
   const name = text.trim()

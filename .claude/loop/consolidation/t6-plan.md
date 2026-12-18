@@ -52,6 +52,32 @@ own/my/mine/made names). What follows is the order and what is left.
    made by typing a new name in Move to folder and is dropped when its last voicing leaves; practice and song
    folders are made with New folder and stay when empty. The change is in the model, not in what the learner sees.
 
+   **Design (2026-12-18, built on this branch).** `entities/library/model/collection.ts` holds the one model:
+   `Collection<K> {id, kind: K, name, look?, parent: id | null, items}`, `COLLECTION_KINDS`, the personal ids
+   (`folder-N`, `isPersonalCollectionId`, `personalCollectionId`), `isCatalogCollection`, `readCollection` (the one
+   sanitiser every store uses: kind, id rule, name rule, items each held once) and `itemsMoved` (take items out of
+   every collection, put them at the end of one or of none). Voicing and practice libraries read it through
+   `library/@x`. A saved collection whose id is a catalog one (a song collection, an exercise or pattern group, a
+   progression style) is the learner's arrangement of that catalog collection: its items are the order and the
+   items moved into it; its name is empty (the catalog names it) and it cannot be renamed or deleted.
+   - pt-voicings v1 → v2: `{voicings, next}` → `{voicings, collections, next, nextFolder}`. Each distinct folder name
+     becomes a `voicings` collection `folder-N` (first-seen order) holding its voicings in saved order; the
+     voicings lose `folder`. Moving to a typed name finds the collection by name or makes one; a collection is
+     dropped when its last voicing leaves (moved or deleted); delete's undo puts a voicing back into its collection
+     at its place, making the collection again if it was dropped. Duplicate puts the copy next to its original.
+   - pt-practice-library v5 → v6: each arrangement's `folders`, `placed` and `sequence` leave it; the store gains
+     `collections` (kinds exercises, accompaniment, progressions). A personal folder becomes a collection holding
+     its sequence (items still placed there) then its other placed items; a catalog place with a sequence or
+     placed items becomes a catalog-id collection the same way. The arrangement keeps order, placeNames,
+     hiddenPlaces, itemNames and hiddenItems. Library functions take one library's `PracticeShelf {arrangement,
+     collections}`. A move takes the item out of every collection and, unless it goes to its home, appends it to
+     the target (made as a catalog-id collection when the target is a catalog place).
+   - pt-library v10 → v11: `folders` → `collections`, each `{id, kind: 'songs', name ('' for catalog ones), look
+     {picture, paint}, parent, items}`, inside archive entries too. Home, archive, trash, sort, songLooks and
+     songDetails stay as they are.
+   - No kit part: the three screens do not draw a shared folder row (voicings draw name sections, practice draws
+     place sections, songs draw folder rows from the Songs board), so the UI is left alone.
+
 Not in T6: songs and progressions as one kind (T7).
 
 ## After T6 (owner, 2026-12-18)

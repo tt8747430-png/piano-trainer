@@ -9,7 +9,7 @@ import {
   useFolderName,
   useLibraryLayout,
   usePermissions,
-  type FolderId,
+  type CollectionId,
   type LibraryLayout,
   type ShelvedFolder,
 } from '@/entities/library'
@@ -20,7 +20,7 @@ import type { Moving } from '../move-to'
 import { FolderSheet } from './FolderSheet'
 import { useLibraryActs } from './use-library-acts'
 
-type Place = FolderId | null
+type Place = CollectionId | null
 
 const FILTER_FROM = 8
 
@@ -145,7 +145,7 @@ function MovePicker({
       : here !== folder.id && !permits('moveIn', { builtIn: folder.builtIn })
         ? t('move.appsFolder')
         : null
-  const [shut, setShut] = useState<ReadonlySet<FolderId>>(new Set())
+  const [shut, setShut] = useState<ReadonlySet<CollectionId>>(new Set())
   const [query, setQuery] = useState('')
   const [focusFirst] = useState(hasFinePointer)
   const filtering = layout.folders.length >= FILTER_FROM
@@ -153,7 +153,7 @@ function MovePicker({
   const found = wanted
     ? layout.folders.filter((folder) => nameOf(folder).toLocaleLowerCase().includes(wanted))
     : []
-  const toggle = (id: FolderId) =>
+  const toggle = (id: CollectionId) =>
     setShut((was) => {
       const next = new Set(was)
       if (next.has(id)) next.delete(id)
@@ -169,7 +169,7 @@ function MovePicker({
         <li key={folder.id}>
           <PlaceRow
             depth={depth}
-            tile={<FolderTile look={folder} />}
+            tile={<FolderTile look={folder.look} />}
             name={nameOf(folder)}
             here={here === folder.id}
             barred={barredWhy(folder)}
@@ -187,7 +187,7 @@ function MovePicker({
     <li key={folder.id}>
       <PlaceRow
         depth={0}
-        tile={<FolderTile look={folder} />}
+        tile={<FolderTile look={folder.look} />}
         name={nameOf(folder)}
         here={here === folder.id}
         barred={barredWhy(folder)}

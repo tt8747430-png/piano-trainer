@@ -4,7 +4,7 @@ import {
   libraryCatalog,
   useFolderName,
   useLibraryStoreApi,
-  type FolderId,
+  type CollectionId,
   type LibraryCatalog,
   type ShelvedFolder,
 } from '@/entities/library'
@@ -37,14 +37,15 @@ export function useLibraryActs() {
     const entry = repertoire.entry(id)
     return entry ? entryTitles(entry, locale).primary : id
   }
-  const folderNameOf = (id: FolderId) => {
+  const folderNameOf = (id: CollectionId) => {
     const { folders } = arrangeLibrary(store.getState(), catalog())
     const folder = folders.find((each) => each.id === id)
     return folder ? folderName(folder) : ''
   }
-  const placeName = (to: FolderId | null) => (to === null ? t('library.home') : folderNameOf(to))
+  const placeName = (to: CollectionId | null) =>
+    to === null ? t('library.home') : folderNameOf(to)
   return {
-    move: (what: Moving, to: FolderId | null) => {
+    move: (what: Moving, to: CollectionId | null) => {
       const moves = moveTo(store, catalog(), what, to)
       const count = moves.songs.length + moves.folders.length
       if (count === 0) return
@@ -122,14 +123,14 @@ export function useLibraryActs() {
             : t('library.restoredMany', { count: ids.length }),
         )
     },
-    archiveFolder: (folder: { id: FolderId; name?: string }) => {
+    archiveFolder: (folder: { id: CollectionId; name?: string }) => {
       archiveFolder(store, catalog(), folder.id)
       say(
         t('library.folderArchived', { name: folderName(folder) }),
         undo(() => restoreFolder(store, catalog(), folder.id, true)),
       )
     },
-    restoreFolder: (folder: { id: FolderId; name?: string }) => {
+    restoreFolder: (folder: { id: CollectionId; name?: string }) => {
       restoreFolder(store, catalog(), folder.id)
       say(t('library.restored', { title: folderName(folder) }))
     },

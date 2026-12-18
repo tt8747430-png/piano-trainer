@@ -2,7 +2,7 @@ import {
   childFolders,
   folderPath,
   subtreeIds,
-  type FolderId,
+  type CollectionId,
   type LibraryLayout,
   type LibrarySort,
   type SortDirection,
@@ -15,7 +15,7 @@ import type { SongsFilter } from './songs-filter'
 interface SongGroup {
   readonly key: string
   readonly heading: string | null
-  readonly folder: FolderId | null
+  readonly folder: CollectionId | null
   readonly entries: readonly Entry[]
 }
 
@@ -88,7 +88,7 @@ function sortSongs(
 
 export function libraryView(
   layout: LibraryLayout,
-  place: FolderId | null,
+  place: CollectionId | null,
   filter: SongsFilter,
   sort: LibrarySort,
   direction: SortDirection,
@@ -116,7 +116,7 @@ export function libraryView(
       ? folders.toSorted((a, b) => lookups.compare(lookups.folderName(a), lookups.folderName(b)))
       : folders
   const here = place === null ? null : layout.folders.find((folder) => folder.id === place)
-  const own = place === null ? layout.home : (here?.songs ?? [])
+  const heldHere = place === null ? layout.home : (here?.items ?? [])
   const under =
     place === null
       ? layout.folders.flatMap((folder) =>
@@ -138,7 +138,7 @@ export function libraryView(
         {
           folder: null,
           heading: lookups.allSongs,
-          songs: [...own, ...nested.flatMap((f) => f.songs)],
+          songs: [...heldHere, ...nested.flatMap((f) => f.items)],
         },
       ]
     : tree
@@ -146,19 +146,22 @@ export function libraryView(
           {
             folder: here ?? null,
             heading: null,
-            songs: place === null ? [...own, ...nested.flatMap((folder) => folder.songs)] : own,
+            songs:
+              place === null
+                ? [...heldHere, ...nested.flatMap((folder) => folder.items)]
+                : heldHere,
           },
         ]
       : filtering
         ? [
-            ...nested.map((folder) => ({ folder, heading: pathOf(folder), songs: folder.songs })),
+            ...nested.map((folder) => ({ folder, heading: pathOf(folder), songs: folder.items })),
             {
               folder: here ?? null,
               heading: here ? lookups.folderName(here) : lookups.home,
-              songs: own,
+              songs: heldHere,
             },
           ]
-        : [{ folder: here ?? null, heading: null, songs: own }]
+        : [{ folder: here ?? null, heading: null, songs: heldHere }]
   const named = all || (!tree && filtering && nested.length > 0)
   const groups = lists
     .map((list): SongGroup => ({
@@ -170,15 +173,15 @@ export function libraryView(
     .filter((group) => group.entries.length > 0 || !filtering || tree)
   const scope =
     tree && place !== null
-      ? entries(own)
-      : [...nested.flatMap((folder) => entries(folder.songs)), ...entries(own)]
+      ? entries(heldHere)
+      : [...nested.flatMap((folder) => entries(folder.items)), ...entries(heldHere)]
   const shown = groups.reduce((sum, group) => sum + group.entries.length, 0)
-  const total = filtering || tree ? scope.length : entries(own).length
+  const total = filtering || tree ? scope.length : entries(heldHere).length
   const folderView = (folder: ShelvedFolder): FolderView => ({
     folder,
     folders: childFolders(layout.folders, folder.id).length,
-    songs: folder.songs.length,
-    learned: folder.songs.filter((id) => lookups.learned.has(id)).length,
+    songs: folder.items.length,
+    learned: folder.items.filter((id) => lookups.learned.has(id)).length,
   })
   const searched = filter.q.trim() !== ''
   return {

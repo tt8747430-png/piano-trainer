@@ -1,9 +1,24 @@
+import {
+  collectionHolding,
+  itemsMoved,
+  personalCollectionId,
+  type Collection,
+} from '@/entities/library/@x/voicing-library'
 import { sameShape, type Shape } from '@/shared/lib/music'
-import { keptName, LABEL_MOST, NAME_MOST, type SavedVoicing, type VoicingSection } from './types'
+import {
+  keptName,
+  LABEL_MOST,
+  NAME_MOST,
+  type SavedVoicing,
+  type VoicingCollection,
+  type VoicingSection,
+} from './types'
 
 export interface VoicingLibrary {
   readonly voicings: readonly SavedVoicing[]
+  readonly collections: readonly VoicingCollection[]
   readonly next: number
+  readonly nextFolder: number
 }
 
 export interface NewVoicing extends Shape {
@@ -13,6 +28,8 @@ export interface NewVoicing extends Shape {
 export interface PlacedVoicing {
   readonly voicing: SavedVoicing
   readonly at: number
+  readonly collection: Pick<Collection, 'id' | 'name'> | null
+  readonly index: number
 }
 
 const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' })
@@ -31,10 +48,9 @@ export function withNew(library: VoicingLibrary, made: NewVoicing): VoicingLibra
     name: keptName(made.name, NAME_MOST) ?? `${library.next}`,
     keys: [...made.keys].sort((a, b) => a - b),
     root: made.root,
-    folder: null,
     tags: [],
   }
-  return { voicings: [...library.voicings, voicing], next: library.next + 1 }
+  return { ...library, voicings: [...library.voicings, voicing], next: library.next + 1 }
 }
 
 const changed = (
@@ -57,15 +73,40 @@ export const withShape = (library: VoicingLibrary, id: string, made: NewVoicing)
 export const renamed = (library: VoicingLibrary, id: string, name: string): VoicingLibrary =>
   changed(library, [id], (each) => ({ ...each, name: keptName(name, NAME_MOST) ?? each.name }))
 
-export const moved = (
+const filled = (collections: readonly VoicingCollection[]): VoicingCollection[] =>
+  collections.filter((each) => each.items.length > 0)
+
+export const collectionOf = (
+  library: Pick<VoicingLibrary, 'collections'>,
+  id: string,
+): VoicingCollection | null => collectionHolding(library.collections, id) ?? null
+
+export function moved(
   library: VoicingLibrary,
   ids: readonly string[],
   folder: string | null,
-): VoicingLibrary =>
-  changed(library, ids, (each) => ({
-    ...each,
-    folder: folder === null ? null : keptName(folder, LABEL_MOST),
-  }))
+): VoicingLibrary {
+  const name = folder === null ? null : keptName(folder, LABEL_MOST)
+  const found = library.collections.find((each) => each.name === name)
+  const made: VoicingCollection | null =
+    name === null || found
+      ? null
+      : {
+          id: personalCollectionId(library.nextFolder),
+          kind: 'voicings',
+          name,
+          parent: null,
+          items: [],
+        }
+  const to = found ?? made
+  return {
+    ...library,
+    collections: filled(
+      itemsMoved([...library.collections, ...(made ? [made] : [])], ids, to?.id ?? null),
+    ),
+    nextFolder: made ? library.nextFolder + 1 : library.nextFolder,
+  }
+}
 
 export const allTagged = (voicings: readonly SavedVoicing[], tag: string): boolean =>
   voicings.length > 0 && voicings.every((each) => each.tags.includes(tag))
@@ -97,59 +138,100 @@ export function duplicated(library: VoicingLibrary, id: string, name: string): V
   const copy: SavedVoicing = { ...from, id: `voicing-${library.next}`, name }
   const at = library.voicings.indexOf(from) + 1
   return {
+    ...library,
     voicings: [...library.voicings.slice(0, at), copy, ...library.voicings.slice(at)],
+    collections: library.collections.map((each) => {
+      const next = each.items.indexOf(id) + 1
+      return next > 0
+        ? { ...each, items: [...each.items.slice(0, next), copy.id, ...each.items.slice(next)] }
+        : each
+    }),
     next: library.next + 1,
   }
 }
 
 export const placesOf = (library: VoicingLibrary, ids: readonly string[]): PlacedVoicing[] =>
-  library.voicings.flatMap((voicing, at) => (ids.includes(voicing.id) ? [{ voicing, at }] : []))
+  library.voicings.flatMap((voicing, at) => {
+    if (!ids.includes(voicing.id)) return []
+    const collection = collectionOf(library, voicing.id)
+    return [
+      {
+        voicing,
+        at,
+        collection: collection && { id: collection.id, name: collection.name },
+        index: collection ? collection.items.indexOf(voicing.id) : 0,
+      },
+    ]
+  })
 
 export const without = (library: VoicingLibrary, ids: readonly string[]): VoicingLibrary => ({
   ...library,
   voicings: library.voicings.filter((each) => !ids.includes(each.id)),
+  collections: filled(itemsMoved(library.collections, ids, null)),
 })
 
-export const putBack = (
-  library: VoicingLibrary,
-  gone: readonly PlacedVoicing[],
-): VoicingLibrary => ({
-  ...library,
-  voicings: [...gone]
+function placedBack(
+  collections: readonly VoicingCollection[],
+  { voicing, collection, index }: PlacedVoicing,
+): VoicingCollection[] {
+  if (collection === null) return [...collections]
+  const kept = collections.find((each) => each.id === collection.id)
+  if (!kept)
+    return [...collections, { ...collection, kind: 'voicings', parent: null, items: [voicing.id] }]
+  return collections.map((each) =>
+    each === kept
+      ? {
+          ...each,
+          items: [...each.items.slice(0, index), voicing.id, ...each.items.slice(index)],
+        }
+      : each,
+  )
+}
+
+export function putBack(library: VoicingLibrary, gone: readonly PlacedVoicing[]): VoicingLibrary {
+  const back = [...gone]
     .sort((a, b) => a.at - b.at)
     .filter(({ voicing }) => !library.voicings.some((each) => each.id === voicing.id))
-    .reduce<SavedVoicing[]>(
+  return {
+    ...library,
+    voicings: back.reduce<SavedVoicing[]>(
       (list, { voicing, at }) => [...list.slice(0, at), voicing, ...list.slice(at)],
       [...library.voicings],
     ),
-})
+    collections: [...back]
+      .sort((a, b) => a.index - b.index)
+      .reduce<VoicingCollection[]>(placedBack, [...library.collections]),
+  }
+}
 
-export const foldersOf = (voicings: readonly SavedVoicing[]): string[] =>
-  [...new Set(voicings.flatMap((each) => (each.folder === null ? [] : [each.folder])))].sort(byName)
+export const collectionsByName = (
+  library: Pick<VoicingLibrary, 'collections'>,
+): VoicingCollection[] => library.collections.toSorted((a, b) => byName(a.name, b.name))
 
 export const tagsOf = (voicings: readonly SavedVoicing[]): string[] =>
   [...new Set(voicings.flatMap((each) => each.tags))].sort(byName)
 
 export function sections(
-  voicings: readonly SavedVoicing[],
+  library: Pick<VoicingLibrary, 'voicings' | 'collections'>,
   query: string,
   tag: string | null,
 ): VoicingSection[] {
   const words = query.trim().toLowerCase()
-  const shown = voicings.filter(
+  const shown = library.voicings.filter(
     (each) =>
       (tag === null || each.tags.includes(tag)) &&
       (words === '' ||
-        [each.name, each.folder ?? '', ...each.tags].some((text) =>
+        [each.name, collectionOf(library, each.id)?.name ?? '', ...each.tags].some((text) =>
           text.toLowerCase().includes(words),
         )),
   )
   const sorted = (list: readonly SavedVoicing[]) => [...list].sort((a, b) => byName(a.name, b.name))
+  const filed = new Set(library.collections.flatMap((each) => each.items))
   return [
-    ...foldersOf(shown).map((folder) => ({
-      folder,
-      voicings: sorted(shown.filter((each) => each.folder === folder)),
+    ...collectionsByName(library).map((collection) => ({
+      collection,
+      voicings: sorted(shown.filter((each) => collection.items.includes(each.id))),
     })),
-    { folder: null, voicings: sorted(shown.filter((each) => each.folder === null)) },
+    { collection: null, voicings: sorted(shown.filter((each) => !filed.has(each.id))) },
   ].filter((section) => section.voicings.length > 0)
 }

@@ -1,8 +1,11 @@
 import { songCollections } from '@/entities/piece/@x/library'
 import { localText, useLocale } from '@/shared/i18n'
-import type { FolderId } from '../model/types'
+import type { CollectionId } from '../model/collection'
 
-export function useFolderName(): (folder: { id: FolderId; name?: string | undefined }) => string {
+export function useFolderName(): (folder: {
+  id: CollectionId
+  name?: string | undefined
+}) => string {
   const locale = useLocale()
   return ({ id, name }) => {
     if (name) return name

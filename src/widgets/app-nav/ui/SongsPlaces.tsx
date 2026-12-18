@@ -56,7 +56,7 @@ export function SongsPlaces() {
   const shared = data.kind === 'ready' ? data.shared.filter((folder) => !folder.mine) : []
   const playlists = layout.folders.filter((folder) => folder.parent === null)
   const songs = layout.folders.reduce(
-    (sum, folder) => sum + folder.songs.length,
+    (sum, folder) => sum + folder.items.length,
     layout.home.length,
   )
   const is = (kind: SongsPlace['kind'], id?: string) =>
@@ -95,7 +95,7 @@ export function SongsPlaces() {
           params={{ folderId: folder.id }}
           {...item(is('folder', folder.id), true)}
         >
-          <Face label={nameOf(folder)} swatch={playlistPaint(folder.paint)} />
+          <Face label={nameOf(folder)} swatch={playlistPaint(folder.look.paint)} />
         </Link>
       ))}
       {shared.map((folder) => (

@@ -1,10 +1,10 @@
-import type { FolderId, LibraryCatalog, LibraryStore } from '@/entities/library'
+import type { CollectionId, LibraryCatalog, LibraryStore } from '@/entities/library'
 import type { PieceId } from '@/entities/piece'
 import * as edit from './model/layout-edits'
 
 export interface Moving {
   readonly songs: readonly PieceId[]
-  readonly folders: readonly FolderId[]
+  readonly folders: readonly CollectionId[]
 }
 
 export interface Moves {
@@ -16,7 +16,7 @@ export function moveTo(
   store: LibraryStore,
   catalog: LibraryCatalog,
   { songs, folders }: Moving,
-  to: FolderId | null,
+  to: CollectionId | null,
 ): Moves {
   let moves: Moves = { songs: [], folders: [] }
   edit.editLibrary(store, catalog, (layout) => {

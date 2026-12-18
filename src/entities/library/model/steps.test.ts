@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createLibraryStore, LIBRARY_STORAGE_KEY, LIBRARY_VERSION } from './store'
-import { cardLooksGone, personalSongIds, setlistsBecomeFolders, sortsRenamed } from './steps'
+import {
+  cardLooksGone,
+  foldersBecomeCollections,
+  personalSongIds,
+  setlistsBecomeFolders,
+  sortsRenamed,
+} from './steps'
 
 const opened = (storage: Storage) => createLibraryStore({ storage, otherTabs: new EventTarget() })
 
@@ -47,7 +53,7 @@ const VERSION_8 = {
 }
 
 describe('the library store’s steps', () => {
-  it('makes each setlist an own folder of its songs', () => {
+  it('makes each setlist a personal folder of its songs', () => {
     expect(setlistsBecomeFolders(VERSION_1)).toEqual({
       favourites: ['bz3', 'my-2'],
       folders: [
@@ -119,11 +125,84 @@ describe('the library store’s steps', () => {
 
   it('leaves a library save it cannot read as it is', () => {
     expect(personalSongIds('broken')).toBe('broken')
+    expect(foldersBecomeCollections('broken')).toBe('broken')
+  })
+
+  it('makes every folder, archived ones too, a song collection', () => {
+    const catalog = { id: 'hymns', parent: 'folder-2', picture: 'book', paint: 'sky', songs: [] }
+    expect(
+      foldersBecomeCollections({
+        folders: [{ ...FOLDER, parent: null, songs: ['bz1'] }, catalog],
+        archive: [
+          { kind: 'song', id: 'bz3' },
+          {
+            kind: 'folder',
+            folder: { ...FOLDER, id: 'folder-5', parent: null, songs: [] },
+            subfolders: [],
+          },
+        ],
+        nextFolder: 6,
+      }),
+    ).toEqual({
+      collections: [
+        {
+          id: 'folder-2',
+          kind: 'songs',
+          name: 'Hymns I play',
+          look: { picture: 'church', paint: 'grass' },
+          parent: null,
+          items: ['bz1'],
+        },
+        {
+          id: 'hymns',
+          kind: 'songs',
+          name: '',
+          look: { picture: 'book', paint: 'sky' },
+          parent: 'folder-2',
+          items: [],
+        },
+      ],
+      archive: [
+        { kind: 'song', id: 'bz3' },
+        {
+          kind: 'folder',
+          folder: {
+            id: 'folder-5',
+            kind: 'songs',
+            name: 'Hymns I play',
+            look: { picture: 'church', paint: 'grass' },
+            parent: null,
+            items: [],
+          },
+          subfolders: [],
+        },
+      ],
+      nextFolder: 6,
+    })
+  })
+
+  it('reads a version-10 save forward, keeping the old save', () => {
+    const saved = { ...VERSION_8, folders: [{ ...FOLDER, parent: null, songs: ['bz1'] }] }
+    const storage = savedAt(10, saved)
+    const state = opened(storage).getState()
+    expect(state.collections).toEqual([
+      {
+        id: 'folder-2',
+        kind: 'songs',
+        name: 'Hymns I play',
+        look: { picture: 'church', paint: 'grass' },
+        parent: null,
+        items: ['bz1'],
+      },
+    ])
+    expect(storage.getItem(`${LIBRARY_STORAGE_KEY}.v10`)).toBe(
+      JSON.stringify({ state: saved, version: 10 }),
+    )
   })
 
   it('reads a version-1 save forward, its setlists as folders', () => {
     const state = opened(savedAt(1, VERSION_1)).getState()
-    expect(state.folders.map((folder) => [folder.id, folder.name, folder.songs])).toEqual([
+    expect(state.collections.map((each) => [each.id, each.name, each.items])).toEqual([
       ['folder-1', 'Sunday', ['bz1', 'song-2']],
       ['folder-4', 'Warm-ups', ['hanon-1']],
     ])
@@ -142,7 +221,7 @@ describe('the library store’s steps', () => {
     [9, VERSION_8, 'title'],
   ])('reads a version-%i save forward', (version, saved, sort) => {
     const state = opened(savedAt(version, saved)).getState()
-    expect(state.folders.map((folder) => [folder.id, folder.songs])).toEqual([
+    expect(state.collections.map((each) => [each.id, each.items])).toEqual([
       ['folder-2', ['bz1', 'bz2']],
     ])
     expect(state.home).toEqual(['song-1'])
@@ -155,7 +234,16 @@ describe('the library store’s steps', () => {
   it('merges a discarded save into the library kept since, and renames it', () => {
     const discarded = JSON.stringify({ state: VERSION_8, version: 8 })
     const storage = savedAt(LIBRARY_VERSION, {
-      folders: [{ id: 'folder-1', name: 'New', picture: 'music', paint: 'sand', songs: ['bz2'] }],
+      collections: [
+        {
+          id: 'folder-1',
+          kind: 'songs',
+          name: 'New',
+          look: { picture: 'music', paint: 'sand' },
+          parent: null,
+          items: ['bz2'],
+        },
+      ],
       home: ['song-5'],
       favourites: ['bz9'],
       archive: [],
@@ -169,7 +257,7 @@ describe('the library store’s steps', () => {
     const store = opened(storage)
     const state = store.getState()
 
-    expect(state.folders.map((folder) => [folder.id, folder.songs])).toEqual([
+    expect(state.collections.map((each) => [each.id, each.items])).toEqual([
       ['folder-1', ['bz2']],
       ['folder-2', ['bz1']],
     ])

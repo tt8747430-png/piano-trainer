@@ -1,7 +1,7 @@
 import { allExercises, type ExerciseId } from '@/entities/exercise'
 import type { Course } from '@/entities/course'
 import { lessonPlace } from '@/entities/lesson'
-import type { FolderId } from '@/entities/library'
+import type { CollectionId } from '@/entities/library'
 import type { Lesson } from '@/entities/lesson'
 import type { BookPattern } from '@/entities/pattern'
 import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/piece'
@@ -53,7 +53,7 @@ export type IndexKind = (typeof INDEX_KINDS)[number]
 export type IndexTarget =
   | { readonly opens: 'page'; readonly page: PracticePageId }
   | { readonly opens: 'piece'; readonly entry: Entry; readonly archived: boolean }
-  | { readonly opens: 'folder'; readonly folder: FolderId }
+  | { readonly opens: 'folder'; readonly folder: CollectionId }
   | { readonly opens: 'lesson'; readonly lesson: string }
   | { readonly opens: 'course'; readonly course: string }
   | { readonly opens: 'course-lesson'; readonly course: string; readonly lesson: string }
@@ -89,7 +89,7 @@ export interface IndexSources {
   readonly names: IndexNames
   readonly pieces: readonly Entry[]
   readonly folders: readonly {
-    readonly id: FolderId
+    readonly id: CollectionId
     readonly name: string
     readonly count: number
   }[]

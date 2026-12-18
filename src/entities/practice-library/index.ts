@@ -13,8 +13,6 @@ export {
   arrangedName,
   arrangedPlaces,
   deleteFolder,
-  isLibraryFolderId,
-  libraryFolderId,
   moveItem,
   orderItems,
   orderPlaces,
@@ -25,13 +23,16 @@ export {
   type ArrangedLibrary,
   type ArrangedPlace,
   type Arrangement,
-  type LibraryFolderId,
+  shelfOf,
+  type PracticeCollection,
+  type PracticeShelf,
 } from './model/arrangement'
 export {
   selectArrangement,
   selectRecent,
   selectFavouritesOf,
   selectIsFavouriteOf,
+  usePracticeShelf,
 } from './model/selectors'
 export {
   PracticeLibraryStoreProvider,

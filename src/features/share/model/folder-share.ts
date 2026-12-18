@@ -24,7 +24,7 @@ export function folderShareOf(
   pieceOf: (id: PieceId) => Piece | undefined,
   titleOf: (piece: Piece) => string,
 ): FolderShare {
-  const songs = folder.songs.flatMap((id): Json[] => {
+  const songs = folder.items.flatMap((id): Json[] => {
     const piece = pieceOf(id)
     if (!piece) return []
     const shared = songToShare(repository, piece, titleOf(piece), undefined)
@@ -42,7 +42,13 @@ export function folderShareOf(
       ),
     ]
   })
-  return { folderKey: folder.id, name, picture: folder.picture, paint: folder.paint, songs }
+  return {
+    folderKey: folder.id,
+    name,
+    picture: folder.look.picture,
+    paint: folder.look.paint,
+    songs,
+  }
 }
 
 export function readSharedEntries(songs: readonly Json[]): SharedEntry[] {

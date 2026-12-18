@@ -8,6 +8,11 @@ import {
   type PersonalProgressionId,
 } from '@/entities/progression-library/@x/practice-library'
 import {
+  isPersonalCollectionId,
+  nextCollectionNumber,
+  readCollection,
+} from '@/entities/library/@x/practice-library'
+import {
   createSavedStore,
   isRecord,
   savedObject,
@@ -18,22 +23,22 @@ import {
   ARRANGED_LIBRARIES,
   arrangedName,
   EMPTY_ARRANGEMENT,
-  isLibraryFolderId,
   type ArrangedLibrary,
   type Arrangement,
-  type LibraryFolder,
+  type PracticeCollection,
 } from './arrangement'
 import type { PracticeKind } from './types'
 import { PRACTICE_LIBRARY_STEPS } from './steps'
 
 export const PRACTICE_LIBRARY_STORAGE_KEY = 'pt-practice-library'
-export const PRACTICE_LIBRARY_VERSION = 5
+export const PRACTICE_LIBRARY_VERSION = 6
 
 export interface PracticeLibraryState {
   readonly favourites: Readonly<Record<PracticeKind, readonly string[]>>
   readonly progressions: readonly PersonalProgression[]
   readonly nextProgression: number
   readonly arrangements: Readonly<Record<ArrangedLibrary, Arrangement>>
+  readonly collections: readonly PracticeCollection[]
   readonly nextFolder: number
   readonly recent: Readonly<Record<ArrangedLibrary, readonly string[]>>
 }
@@ -51,6 +56,7 @@ const INITIAL: PracticeLibraryState = {
     accompaniment: EMPTY_ARRANGEMENT,
     progressions: EMPTY_ARRANGEMENT,
   },
+  collections: [],
   nextFolder: 1,
   recent: { exercises: [], accompaniment: [], progressions: [] },
 }
@@ -88,10 +94,10 @@ function mergePracticeLibrary(
   const together = (kept: readonly string[], recoveredIds: readonly string[]) => [
     ...new Set([...kept, ...ids(recoveredIds)]),
   ]
-  const arranged = (library: ArrangedLibrary) =>
-    JSON.stringify(current.arrangements[library]) === JSON.stringify(EMPTY_ARRANGEMENT)
-      ? recovered.arrangements[library]
-      : current.arrangements[library]
+  const untouched = (library: ArrangedLibrary) =>
+    JSON.stringify(current.arrangements[library]) === JSON.stringify(EMPTY_ARRANGEMENT) &&
+    current.collections.every((each) => each.kind !== library)
+  const from = (library: ArrangedLibrary) => (untouched(library) ? recovered : current)
   return sanitize({
     favourites: {
       exercises: together(current.favourites.exercises, recovered.favourites.exercises),
@@ -100,7 +106,10 @@ function mergePracticeLibrary(
     progressions: unionById(current.progressions, progressions, (each) => each.id),
     nextProgression: next,
     arrangements: Object.fromEntries(
-      ARRANGED_LIBRARIES.map((library) => [library, arranged(library)]),
+      ARRANGED_LIBRARIES.map((library) => [library, from(library).arrangements[library]]),
+    ),
+    collections: ARRANGED_LIBRARIES.flatMap((library) =>
+      from(library).collections.filter((each) => each.kind === library),
     ),
     nextFolder: Math.max(current.nextFolder, recovered.nextFolder),
     recent: Object.fromEntries(
@@ -147,13 +156,7 @@ function sanitize(persisted: unknown): PracticeLibraryState {
     accompaniment: arrangement(arrangements.accompaniment),
     progressions: arrangement(arrangements.progressions),
   }
-  const folderNumbers = ARRANGED_LIBRARIES.flatMap((library) => kept[library].folders).map(
-    (folder) => Number(folder.id.slice('folder-'.length)),
-  )
-  const nextFolder =
-    typeof saved.nextFolder === 'number' && Number.isSafeInteger(saved.nextFolder)
-      ? saved.nextFolder
-      : 1
+  const collections = collectionsOf(saved.collections)
   const recent = isRecord(saved.recent) ? saved.recent : {}
   const recentOf = (library: ArrangedLibrary): string[] => ids(recent[library]).slice(0, RECENT_MAX)
   return {
@@ -166,7 +169,8 @@ function sanitize(persisted: unknown): PracticeLibraryState {
     progressions,
     nextProgression: Math.max(next, past, 1),
     arrangements: kept,
-    nextFolder: Math.max(nextFolder, Math.max(0, ...folderNumbers) + 1, 1),
+    collections,
+    nextFolder: nextCollectionNumber(collections, saved.nextFolder),
   }
 }
 
@@ -185,38 +189,40 @@ function names(value: unknown): Record<string, string> {
 
 function arrangement(saved: unknown): Arrangement {
   if (!isRecord(saved)) return EMPTY_ARRANGEMENT
-  const folders = (Array.isArray(saved.folders) ? saved.folders : []).flatMap(
-    (folder): LibraryFolder[] => {
-      if (!isRecord(folder) || !isLibraryFolderId(folder.id) || typeof folder.name !== 'string')
-        return []
-      const name = arrangedName(folder.name)
-      return name ? [{ id: folder.id, name }] : []
-    },
-  )
-  const placed = isRecord(saved.placed)
-    ? Object.fromEntries(
-        Object.entries(saved.placed).filter(
-          (entry): entry is [string, string] => isItemId(entry[0]) && isItemId(entry[1]),
-        ),
-      )
-    : {}
-  const sequence = isRecord(saved.sequence)
-    ? Object.fromEntries(
-        Object.entries(saved.sequence).flatMap(([place, order]) =>
-          isItemId(place) ? [[place, ids(order)]] : [],
-        ),
-      )
-    : {}
   return {
     order: ids(saved.order),
     placeNames: names(saved.placeNames),
     hiddenPlaces: ids(saved.hiddenPlaces),
-    folders: folders.filter(
-      (folder, at) => folders.findIndex((each) => each.id === folder.id) === at,
-    ),
-    placed,
     itemNames: names(saved.itemNames),
     hiddenItems: ids(saved.hiddenItems),
-    sequence,
   }
+}
+
+function collectionsOf(saved: unknown): PracticeCollection[] {
+  const list = Array.isArray(saved) ? saved : []
+  return ARRANGED_LIBRARIES.flatMap((library) => {
+    const taken = new Set<string>()
+    const held = new Set<string>()
+    return list.flatMap((value): PracticeCollection[] => {
+      const collection = readCollection(
+        value,
+        library,
+        {
+          isId: isItemId,
+          name: (name, id) =>
+            isPersonalCollectionId(id)
+              ? typeof name === 'string'
+                ? arrangedName(name)
+                : null
+              : '',
+          isItem: isItemId,
+        },
+        taken,
+      )
+      if (!collection || held.has(collection.id)) return []
+      if (!isPersonalCollectionId(collection.id) && collection.items.length === 0) return []
+      held.add(collection.id)
+      return [{ ...collection, parent: null }]
+    })
+  })
 }

@@ -7,9 +7,9 @@ import {
   useFolderName,
   useLibraryLayout,
   useLibraryStoreApi,
-  type FolderId,
+  type CollectionId,
   type FolderLook,
-  type PersonalFolderId,
+  type PersonalCollectionId,
 } from '@/entities/library'
 import { editableSongs, useSongsRepository } from '@/entities/piece'
 import { nextName } from '@/shared/lib'
@@ -19,7 +19,7 @@ import { makeFolder } from '../make-folder'
 
 export interface FolderSheetTarget {
   readonly kind: 'new'
-  readonly parent: FolderId | null
+  readonly parent: CollectionId | null
 }
 
 export function FolderSheet({
@@ -29,7 +29,7 @@ export function FolderSheet({
 }: {
   target: FolderSheetTarget | null
   onOpenChange: (open: boolean) => void
-  onMade?: (id: PersonalFolderId) => void
+  onMade?: (id: PersonalCollectionId) => void
 }) {
   const { t } = useTranslation('songs')
   return (
@@ -56,7 +56,7 @@ export function FolderSheet({
   )
 }
 
-export function NewFolderPage({ onMade }: { onMade: (id: PersonalFolderId) => void }) {
+export function NewFolderPage({ onMade }: { onMade: (id: PersonalCollectionId) => void }) {
   const { t } = useTranslation('songs')
   return (
     <div className="flex flex-col gap-6">
@@ -80,7 +80,7 @@ function FolderForm({
   onDone,
 }: {
   target: FolderSheetTarget
-  onDone: (id: PersonalFolderId | null) => void
+  onDone: (id: PersonalCollectionId | null) => void
 }) {
   const { t } = useTranslation('songs')
   const store = useLibraryStoreApi()

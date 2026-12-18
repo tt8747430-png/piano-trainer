@@ -8,7 +8,7 @@ export function useProfileFigures(): ProfileFigures {
   const progress = useProgress((state) => state)
   const recordings = useTakes((state) => state.takes.length)
   const personalSongs = useEditableSongs().length
-  const folders = useLibrary((state) => state.folders.length)
+  const folders = useLibrary((state) => state.collections.length)
   return useMemo(
     () => profileFigures(progress, { recordings, personalSongs, folders }),
     [progress, recordings, personalSongs, folders],

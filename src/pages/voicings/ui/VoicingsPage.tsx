@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   sections,
+  selectVoicingCollections,
   selectVoicings,
   tagsOf,
   useVoicings,
@@ -57,6 +58,7 @@ export function VoicingsPage() {
   const setView = useSetSearch<VoicingsView>()
   const store = useVoicingsStoreApi()
   const voicings = useVoicings(selectVoicings)
+  const collections = useVoicings(selectVoicingCollections)
   const words = useVoicingWords()
   const [open, setOpen] = useState<Open | null>(null)
   const [round, setRound] = useState(0)
@@ -66,7 +68,7 @@ export function VoicingsPage() {
   }
   const tags = tagsOf(voicings)
   const tag = tags.includes(view.tag) ? view.tag : ALL
-  const shown = sections(voicings, view.q, tag === ALL ? null : tag)
+  const shown = sections({ voicings, collections }, view.q, tag === ALL ? null : tag)
   const none = voicings.length === 0
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
@@ -233,8 +235,8 @@ export function VoicingsPage() {
           <div className="flex flex-col gap-6">
             {shown.map((section) => (
               <Group
-                key={section.folder ?? ''}
-                title={section.folder ?? t('voicings.noFolder')}
+                key={section.collection?.id ?? ''}
+                title={section.collection?.name ?? t('voicings.noFolder')}
                 list
                 size="place"
               >

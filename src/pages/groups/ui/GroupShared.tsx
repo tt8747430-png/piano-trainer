@@ -98,10 +98,10 @@ function ChooseFolderSheet({
             {folders.map((folder) => (
               <Row
                 key={folder.id}
-                icon={FOLDER_PICTURE_ICONS[folder.picture]}
-                paint={folder.paint}
+                icon={FOLDER_PICTURE_ICONS[folder.look.picture]}
+                paint={folder.look.paint}
                 title={nameOf(folder)}
-                detail={t('folder.songCount', { count: folder.songs.length })}
+                detail={t('folder.songCount', { count: folder.items.length })}
                 onClick={() => onChoose(folder)}
               />
             ))}
