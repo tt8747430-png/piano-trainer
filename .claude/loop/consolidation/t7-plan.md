@@ -72,5 +72,9 @@ deploy. This file is the plan's start; the end state is written in full before a
        degree song by a pt-pieces step; the old token reader goes.
    2b. `songOfProgression(progression, key, chordSize, walk)` gives a degree song; the progression player plays it
        through `arrangePiece`; `arrangeProgression` goes; the sound test in progression.test.ts holds.
-3. Chord sheets: the chord-track song model, the text notation reading and writing it, pt-chord-sheets → pt-pieces
+3. (Moved after T8's bar-level marks, decided 2026-12-18.) A chord sheet's bars carry marks a song cannot hold yet
+   (variation, fill, break, ending, section repeats); T8 makes sections optional labels on bars and gives bars
+   marks. Moving sheets into songs before that would add sheet-only fields to the song and reshape them again in
+   T8. The two-way conversion already exists (`chartToSheet`, `sheetToChart`; the chord player lists built-in
+   songs as sheets through `widgets/player/model/app-songs.ts`). After T8: Chord sheets: the chord-track song model, the text notation reading and writing it, pt-chord-sheets → pt-pieces
    step, the chord player on songs; `ChordSheetEntry` deleted.
