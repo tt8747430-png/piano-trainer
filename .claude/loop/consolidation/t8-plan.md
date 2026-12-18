@@ -124,3 +124,9 @@ page | 'start', template? }` (no template = a blank page). Built-in custom templ
 document editor), blank page, worksheet (music frame + blank staves + name/date). The app's built-in first and
 default templates reproduce today's pages, so a song without `pages` engraves exactly as now: no save step is
 needed, only the reader of the new field; Verovio still breaks systems inside a music frame.
+
+## Step 1 done 2026-12-18 (f257726d2, 6e7979142): all 96 catalog songs identical before/after (chart, notes,
+MusicXML, harmonies, versions). Follow-up (no compatibility code): the read-side sections step still converts old
+rows in public_items, shared_folders, shared links, content_drafts and content_versions, and the public library
+list query falls back to `body->sections`; migrate those tables once and delete the read-side step and the fallback.
+Exported score files' embedded data (app-data v1) stay readable: files on a learner's disk cannot be migrated.

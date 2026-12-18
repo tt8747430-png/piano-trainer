@@ -123,4 +123,4 @@ owner's rule. 5 fixed (dc30e9512), 6 fixed (79e3ba092). 7 (literal id types from
 Collection agent: stopped at the usage limit (worktree agent-a8b76cdc23330f3be, work saved, uncommitted); resume it.
 
 ### Next main deploy (after Vercel's limit)
-Apply 20261218180000_content_romashki_numerals.sql together with the push to main (the live reader reads the old tokens until then); then `npm run content` locally.
+Apply 20261218180000_content_romashki_numerals.sql and 20261218190000_content_section_marks.sql (in that order) together with the push to main (the live reader reads the old tokens until then); then `npm run content` locally.
