@@ -8,17 +8,15 @@ export {
   type Piece,
   type PieceId,
 } from './model/types'
-export { isKeyText, keyText, type KeyText } from './model/key-text'
-export { isGrouping, readChangeMark, changeTokens, type ChangeMarks } from './model/change-marks'
+export { keyText } from './model/key-text'
+export { isGrouping, changeTokens } from './model/change-marks'
 export {
   lineMark,
   markedLine,
   markedSections,
   sectionMarks,
   sectionToken,
-  unmarkedLine,
   wordsToken,
-  type MarkedSection,
   type SectionMark,
 } from './model/section-mark'
 export {

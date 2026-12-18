@@ -1,11 +1,4 @@
-export {
-  arrange,
-  inForce,
-  transposeChord,
-  transposeNotes,
-  type ArrangeOptions,
-  type InForce,
-} from './arrange'
+export { arrange, inForce, transposeChord, transposeNotes, type ArrangeOptions } from './arrange'
 export { parseFigure, playsKeyTriads, splitsTheBeat } from './figure'
 export { isSimpleChart, simplifyChart } from './simplify'
 export { easyChart } from './easy-chart'
