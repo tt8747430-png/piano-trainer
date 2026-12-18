@@ -1,13 +1,12 @@
 import { lessonById, type Lesson } from '@/entities/lesson/@x/course'
 import type { DeviceCoursesState } from './store'
-import { isOwnLessonId, type OwnCourse, type OwnLesson } from './types'
+import { isDeviceLessonId, type OwnCourse } from './types'
 
-export const selectDeviceLessons = (state: DeviceCoursesState): readonly OwnLesson[] =>
-  state.lessons
+export const selectDeviceLessons = (state: DeviceCoursesState): readonly Lesson[] => state.lessons
 
 export const selectDeviceLesson =
   (id: string) =>
-  (state: DeviceCoursesState): OwnLesson | undefined =>
+  (state: DeviceCoursesState): Lesson | undefined =>
     state.lessons.find((lesson) => lesson.id === id)
 
 export const selectDeviceCourses = (state: DeviceCoursesState): readonly OwnCourse[] =>
@@ -25,11 +24,11 @@ export interface CourseLesson {
 
 export function ownCourseLessons(
   course: OwnCourse,
-  lessons: readonly OwnLesson[],
+  lessons: readonly Lesson[],
 ): readonly CourseLesson[] {
-  const own = new Map<string, OwnLesson>(lessons.map((lesson) => [lesson.id, lesson]))
+  const own = new Map<string, Lesson>(lessons.map((lesson) => [lesson.id, lesson]))
   return course.lessons.flatMap((id): CourseLesson[] => {
-    const lesson = isOwnLessonId(id) ? own.get(id) : lessonById(id)
-    return lesson ? [{ lesson, own: isOwnLessonId(id) }] : []
+    const lesson = isDeviceLessonId(id) ? own.get(id) : lessonById(id)
+    return lesson ? [{ lesson, own: isDeviceLessonId(id) }] : []
   })
 }

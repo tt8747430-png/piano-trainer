@@ -208,12 +208,12 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/courses': toLearn,
   '/shell/your-lessons': toLearn,
   '/shell/lessons/$lessonId': async (from) => {
-    const { isOwnCourseId, isOwnLessonId, lessonPlace } = await import('./learn-screens')
+    const { isDeviceCourseId, isDeviceLessonId, lessonPlace } = await import('./learn-screens')
     const course = text(from.search.course)
-    if (course && isOwnCourseId(course))
+    if (course && isDeviceCourseId(course))
       return up({ to: '/courses/$courseId', params: { courseId: course } })
     const lessonId = param(from, 'lessonId')
-    if (isOwnLessonId(lessonId)) return up({ to: '/your-lessons' })
+    if (isDeviceLessonId(lessonId)) return up({ to: '/your-lessons' })
     const levelId = lessonPlace(lessonId)?.journey.id
     return levelId ? up({ to: '/levels/$levelId', params: { levelId } }) : up({ to: '/' })
   },
@@ -226,8 +226,8 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
       : up({ to: '/lessons/$lessonId/edit', params: { lessonId } })
   },
   '/shell/courses/$courseId': async (from) => {
-    const { isOwnCourseId } = await import('./learn-screens')
-    return isOwnCourseId(param(from, 'courseId'))
+    const { isDeviceCourseId } = await import('./learn-screens')
+    return isDeviceCourseId(param(from, 'courseId'))
       ? up({ to: '/your-lessons' })
       : up({ to: '/courses' })
   },

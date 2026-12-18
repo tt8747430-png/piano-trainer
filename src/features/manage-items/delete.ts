@@ -1,15 +1,10 @@
-import {
-  type OwnCourse,
-  type OwnCourseId,
-  type OwnLesson,
-  type OwnLessonId,
-  type DeviceCoursesStore,
-} from '@/entities/course'
+import type { Lesson } from '@/entities/lesson'
+import { type OwnCourse, type DeviceCoursesStore } from '@/entities/course'
 
 export interface DeletedLesson {
-  readonly lesson: OwnLesson
+  readonly lesson: Lesson
   readonly at: number
-  readonly inCourses: readonly { readonly course: OwnCourseId; readonly at: number }[]
+  readonly inCourses: readonly { readonly course: string; readonly at: number }[]
 }
 
 export interface DeletedCourse {
@@ -17,7 +12,7 @@ export interface DeletedCourse {
   readonly at: number
 }
 
-export function deleteOwnLesson(store: DeviceCoursesStore, id: OwnLessonId): DeletedLesson | null {
+export function deleteOwnLesson(store: DeviceCoursesStore, id: string): DeletedLesson | null {
   const { lessons, courses } = store.getState()
   const at = lessons.findIndex((each) => each.id === id)
   const lesson = lessons[at]
@@ -58,7 +53,7 @@ export function restoreOwnLesson(store: DeviceCoursesStore, deleted: DeletedLess
   })
 }
 
-export function deleteOwnCourse(store: DeviceCoursesStore, id: OwnCourseId): DeletedCourse | null {
+export function deleteOwnCourse(store: DeviceCoursesStore, id: string): DeletedCourse | null {
   const { courses } = store.getState()
   const at = courses.findIndex((each) => each.id === id)
   const course = courses[at]

@@ -1,9 +1,10 @@
+import type { Lesson } from '@/entities/lesson/@x/course'
 import type { StoreApi } from 'zustand/vanilla'
 import { parseLessonDraft } from '@/entities/lesson/@x/course'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import {
-  isOwnCourseId,
-  isOwnLessonId,
+  isDeviceCourseId,
+  isDeviceLessonId,
   MOST_OWN,
   ownLine,
   ownLook,
@@ -11,8 +12,7 @@ import {
   ownNumber,
   ownText,
   type OwnCourse,
-  type OwnLesson,
-  type OwnLessonId,
+  type DeviceLessonId,
 } from './types'
 import { DEVICE_COURSES_STEPS } from './steps'
 
@@ -20,7 +20,7 @@ export const DEVICE_COURSES_STORAGE_KEY = 'pt-own-lessons'
 export const DEVICE_COURSES_VERSION = 2
 
 export interface DeviceCoursesState {
-  readonly lessons: readonly OwnLesson[]
+  readonly lessons: readonly Lesson[]
   readonly courses: readonly OwnCourse[]
   readonly nextLesson: number
   readonly nextCourse: number
@@ -28,7 +28,7 @@ export interface DeviceCoursesState {
 }
 
 interface UnreadLesson {
-  readonly id: OwnLessonId
+  readonly id: DeviceLessonId
   readonly saved: unknown
 }
 
@@ -67,12 +67,12 @@ const isLessonRef = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(value)
 
 type ReadLesson =
-  | { readonly kind: 'read'; readonly lesson: OwnLesson }
+  | { readonly kind: 'read'; readonly lesson: Lesson }
   | { readonly kind: 'unread'; readonly lesson: UnreadLesson }
 
 function ownLesson(saved: unknown, report: Report): ReadLesson | null {
   const id = isRecord(saved) ? saved['id'] : undefined
-  if (!isOwnLessonId(id)) return null
+  if (!isDeviceLessonId(id)) return null
   const parsed = parseLessonDraft(id, saved)
   if (parsed.ok) return { kind: 'read', lesson: { ...parsed.value, id } }
   report(
@@ -84,13 +84,13 @@ function ownLesson(saved: unknown, report: Report): ReadLesson | null {
   return { kind: 'unread', lesson: { id, saved } }
 }
 
-function ownCourse(saved: unknown, own: ReadonlySet<OwnLessonId>): OwnCourse | null {
+function ownCourse(saved: unknown, own: ReadonlySet<string>): OwnCourse | null {
   if (!isRecord(saved)) return null
   const { id, title, line, look, lessons } = saved
   const name = ownText(title, ownName)
-  if (!isOwnCourseId(id) || !name) return null
+  if (!isDeviceCourseId(id) || !name) return null
   const refs = (Array.isArray(lessons) ? lessons : []).filter(
-    (ref): ref is string => isLessonRef(ref) && (!isOwnLessonId(ref) || own.has(ref)),
+    (ref): ref is string => isLessonRef(ref) && (!isDeviceLessonId(ref) || own.has(ref)),
   )
   return {
     id,

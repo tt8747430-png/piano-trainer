@@ -1,5 +1,5 @@
 import {
-  isOwnLessonId,
+  isDeviceLessonId,
   ownLine,
   ownName,
   ownText,
@@ -16,7 +16,7 @@ export function saveOwnCourse(store: DeviceCoursesStore, course: OwnCourse): boo
     ...course,
     title: ownText(course.title, ownName) ?? was.title,
     line: ownText(course.line, ownLine) ?? was.line,
-    lessons: [...new Set(course.lessons)].filter((id) => !isOwnLessonId(id) || own.has(id)),
+    lessons: [...new Set(course.lessons)].filter((id) => !isDeviceLessonId(id) || own.has(id)),
   }
   store.setState({ courses: courses.map((each) => (each.id === course.id ? kept : each)) })
   return true

@@ -1,19 +1,19 @@
 import {
   MOST_OWN,
   OWN_COURSE_LOOK,
-  ownCourseId,
+  deviceCourseId,
   ownName,
   ownTitle,
   type OwnCourse,
-  type OwnCourseId,
+  type DeviceCourseId,
   type DeviceCoursesStore,
 } from '@/entities/course'
 
-export function createOwnCourse(store: DeviceCoursesStore, name: string): OwnCourseId | null {
+export function createOwnCourse(store: DeviceCoursesStore, name: string): DeviceCourseId | null {
   const kept = ownName(name)
   const { courses, nextCourse } = store.getState()
   if (!kept || courses.length >= MOST_OWN) return null
-  const id = ownCourseId(nextCourse)
+  const id = deviceCourseId(nextCourse)
   const course: OwnCourse = {
     id,
     title: ownTitle(kept),

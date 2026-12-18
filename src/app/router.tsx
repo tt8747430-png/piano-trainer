@@ -717,8 +717,8 @@ const editPatternRoute = createRoute({
   component: lazyRouteComponent(accompanimentScreens, 'EditPatternPage'),
 })
 async function findLesson(context: RouterContext, lessonId: string): Promise<void> {
-  const { isOwnLessonId, selectDeviceLesson, lessonById, lessonPlace } = await learnScreens()
-  if (isOwnLessonId(lessonId)) {
+  const { isDeviceLessonId, selectDeviceLesson, lessonById, lessonPlace } = await learnScreens()
+  if (isDeviceLessonId(lessonId)) {
     if (!selectDeviceLesson(lessonId)(context.ownLessons.getState())) throw notFound()
     return
   }
@@ -727,8 +727,8 @@ async function findLesson(context: RouterContext, lessonId: string): Promise<voi
 }
 
 async function findCourse(context: RouterContext, courseId: string): Promise<void> {
-  const { isOwnCourseId, selectDeviceCourse, courseById } = await learnScreens()
-  const there = isOwnCourseId(courseId)
+  const { isDeviceCourseId, selectDeviceCourse, courseById } = await learnScreens()
+  const there = isDeviceCourseId(courseId)
     ? selectDeviceCourse(courseId)(context.ownLessons.getState()) !== undefined
     : courseById(courseId) !== undefined
   if (!there) throw notFound()
@@ -766,8 +766,8 @@ const courseEditRoute = createRoute({
   path: '/courses/$courseId/edit',
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: async ({ params, context }) => {
-    const { isOwnCourseId } = await learnScreens()
-    if (isOwnCourseId(params.courseId)) await findCourse(context, params.courseId)
+    const { isDeviceCourseId } = await learnScreens()
+    if (isDeviceCourseId(params.courseId)) await findCourse(context, params.courseId)
   },
   component: lazyRouteComponent(lessonEditorScreens, 'CourseEditorPage'),
 })
@@ -776,8 +776,8 @@ const lessonEditRoute = createRoute({
   path: '/lessons/$lessonId/edit',
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: async ({ params, context }) => {
-    const { isOwnLessonId } = await learnScreens()
-    if (isOwnLessonId(params.lessonId)) await findLesson(context, params.lessonId)
+    const { isDeviceLessonId } = await learnScreens()
+    if (isDeviceLessonId(params.lessonId)) await findLesson(context, params.lessonId)
     else await ensureContent(context.content, 'lesson', params.lessonId)
   },
   component: lazyRouteComponent(lessonEditorScreens, 'LessonEditorPage'),

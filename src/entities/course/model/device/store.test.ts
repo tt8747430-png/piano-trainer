@@ -1,3 +1,4 @@
+import type { Lesson } from '@/entities/lesson/@x/course'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import {
@@ -5,11 +6,10 @@ import {
   DEVICE_COURSES_STORAGE_KEY,
   DEVICE_COURSES_VERSION,
 } from './store'
-import type { OwnLesson } from './types'
 
 const text = (en: string) => ({ en, ru: '' })
 
-const valid: OwnLesson = {
+const valid: Lesson = {
   id: 'own-lesson-1',
   title: text('Mine'),
   summary: text(''),

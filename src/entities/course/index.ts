@@ -39,22 +39,21 @@ export { SHELF_PAINT } from './ui/course-look'
 export { useStepTitle } from './ui/use-step-title'
 
 export {
-  isOwnCourseId,
-  isOwnLessonId,
+  isDeviceCourseId,
+  isDeviceLessonId,
   MOST_OWN,
   OWN_COURSE_LOOK,
   OWN_LINE_MAX,
   OWN_NAME_MAX,
-  ownCourseId,
-  ownLessonId,
+  deviceCourseId,
+  deviceLessonId,
   ownName,
   ownLine,
   ownText,
   ownTitle,
   type OwnCourse,
-  type OwnCourseId,
-  type OwnLesson,
-  type OwnLessonId,
+  type DeviceCourseId,
+  type DeviceLessonId,
 } from './model/device/types'
 export {
   createDeviceCoursesStore,

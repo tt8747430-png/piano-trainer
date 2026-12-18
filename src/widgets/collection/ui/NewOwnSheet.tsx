@@ -9,7 +9,7 @@ import {
   selectDeviceCourses,
   useDeviceCourses,
   useDeviceCoursesApi,
-  type OwnCourseId,
+  type DeviceCourseId,
 } from '@/entities/course'
 import {
   LookFields,
@@ -33,7 +33,7 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
   const locale = useLocale()
   const courses = useDeviceCourses(selectDeviceCourses)
   const [name, setName] = useState('')
-  const [into, setInto] = useState<OwnCourseId | typeof NO_COURSE>(NO_COURSE)
+  const [into, setInto] = useState<DeviceCourseId | typeof NO_COURSE>(NO_COURSE)
   const [look, setLook] = useState<FolderLook>(OWN_COURSE_LOOK)
   const [from, setFrom] = useState<string>(EMPTY)
   const templates = ownCourseTemplates()
@@ -88,7 +88,7 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
     >
       {kind === 'lesson' && courses.length > 0 ? (
         <SheetPart title={t('own.inCourse')}>
-          <Choice<OwnCourseId | typeof NO_COURSE>
+          <Choice<DeviceCourseId | typeof NO_COURSE>
             look="chips"
             label={t('own.inCourse')}
             value={into}

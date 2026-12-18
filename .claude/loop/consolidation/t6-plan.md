@@ -20,11 +20,16 @@ Survey 2026-12-18 (Explore agent, checked against the code as each stage starts)
    `title`/`line`/`summary` as `LocalText` (the same text in both languages, as `ownTitle` already does),
    `shelf: 'mine'`, `stage` and `weeks` from its lessons. `pt-own-lessons` v1 → v2 carries each course forward.
    `OwnCourse` goes; the course pages read one type. Check: own-lessons store tests, course pages in the browser.
-2. **Fold `entities/own-lessons` into `lesson` and `course`.** The store becomes "the learner's lessons and
-   courses" in `entities/lesson` and `entities/course` (`@x` where one needs the other); the template code moves to
-   `course`. The storage key stays `pt-own-lessons` (where it is saved is the only difference). `OwnLesson` becomes
-   `Lesson`; `isOwnLessonId` stays as the "saved on this device" test. Check: typecheck, suite, Learn and the
-   lesson editor in the browser.
+2. **One lesson and one course, one set of screens** (owner, 2026-12-18: "Didn't we choose to merge this?" — a
+   folder move is not enough). `OwnLesson` and `OwnCourse` go: a lesson is a `Lesson`, a course a `Course`, each
+   with `saved: 'app' | 'device'` derived from where it was read. `entities/own-lessons` folds into `lesson` and
+   `course` (storage key `pt-own-lessons` stays: it is the device's place). One course page, one lesson page, one
+   settings window and one editor serve both: `OwnCoursePage`, `OwnCourseSettings`, `OwnLessonSettings` and
+   `OwnCourseEditor` merge into `CoursePage`, `CourseSettingsWindow`, `LessonSettingsWindow` and `CourseEditor`,
+   showing edit/rename/delete where the item is saved on the device. Check: suite, Learn, a course, a lesson and
+   the editor in the browser, for both kinds.
+   2b. **The same for patterns, progressions and songs**: `OwnPattern`, `OwnProgression`, `OwnSong` become the one
+   type of their kind with `saved`; the `my-N` clash between songs and patterns ends with `ItemRef` (stage 3).
 3. **`ItemRef {kind, id}`** in `shared/lib` with `refKey`/`parseRefKey` (`kind:id`), used by the search palette
    first, then pattern favourites (`PatternRef` goes) and practice recent; each stored list carries forward.
 4. **One `Collection`** `{id, kind, name, look, parent?, items: ItemRef[]}`: song folders and practice folders

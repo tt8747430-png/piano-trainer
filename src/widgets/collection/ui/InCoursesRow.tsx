@@ -1,16 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useListFormat, useLocale } from '@/shared/i18n'
-import {
-  selectDeviceCourses,
-  useDeviceCourses,
-  useDeviceCoursesApi,
-  type OwnLessonId,
-} from '@/entities/course'
+import { selectDeviceCourses, useDeviceCourses, useDeviceCoursesApi } from '@/entities/course'
 import { setInCourse } from '@/features/manage-items'
 import { Row, Sheet, SheetContent } from '@/shared/ui'
 
-export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
+export function InCoursesRow({ lessonId }: { lessonId: string }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const list = useListFormat()

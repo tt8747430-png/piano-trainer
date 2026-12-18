@@ -1,8 +1,8 @@
 export { courseById, courseLesson } from '@/entities/course'
 export { journeyById, lessonById, lessonPlace } from '@/entities/lesson'
 export {
-  isOwnCourseId,
-  isOwnLessonId,
+  isDeviceCourseId,
+  isDeviceLessonId,
   selectDeviceCourse,
   selectDeviceLesson,
 } from '@/entities/course'

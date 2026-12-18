@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Copy, Library, Settings, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useDeviceCoursesApi, type OwnCourse, type OwnLesson } from '@/entities/course'
+import { useDeviceCoursesApi, type OwnCourse } from '@/entities/course'
 import { useProgressStoreApi } from '@/entities/progress'
 import { duplicateOwnCourse, duplicateOwnLesson } from '@/features/manage-items'
 import { OPEN_SETTINGS } from '@/shared/lib'
@@ -9,7 +9,7 @@ import { LessonIcon, say, sayUndo, type MenuAction } from '@/shared/ui'
 import { deleteOwn } from '../model/delete-own'
 
 type OwnThing =
-  | { readonly kind: 'lesson'; readonly id: OwnLesson['id'] }
+  | { readonly kind: 'lesson'; readonly id: string }
   | { readonly kind: 'course'; readonly id: OwnCourse['id'] }
 
 export function useOwnRowActions(thing: OwnThing, title: string): readonly MenuAction[] {

@@ -1,3 +1,4 @@
+import type { Lesson } from '@/entities/lesson'
 import { Link } from '@tanstack/react-router'
 import { Check, ChevronRight, Copy, Library, SearchX, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -9,7 +10,6 @@ import {
   useDeviceCourses,
   useDeviceCoursesApi,
   type OwnCourse,
-  type OwnLesson,
 } from '@/entities/course'
 import { selectLearned, useProgress, useProgressStoreApi, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
@@ -124,7 +124,7 @@ function OwnLessonItem({
   picked,
   onPick,
 }: {
-  lesson: OwnLesson
+  lesson: Lesson
   nested: boolean
   picking: boolean
   picked: boolean
@@ -178,7 +178,7 @@ function OwnCourseItem({
   onPick,
 }: {
   course: OwnCourse
-  lessons: readonly OwnLesson[]
+  lessons: readonly Lesson[]
   open: boolean
   onToggle: () => void
   picking: boolean
@@ -289,7 +289,7 @@ export function OwnLibrary({
     sort === 'name'
       ? items.toSorted((a, b) => name(a).localeCompare(name(b), locale))
       : items.toReversed()
-  const lessonName = (lesson: OwnLesson) => localText(lesson.title, locale)
+  const lessonName = (lesson: Lesson) => localText(lesson.title, locale)
   const inSome = new Set(courses.flatMap((course) => course.lessons))
   const lessonsOf = (course: OwnCourse) =>
     ownCourseLessons(course, lessons).flatMap(({ lesson, own }) =>

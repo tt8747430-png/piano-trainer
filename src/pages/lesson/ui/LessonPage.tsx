@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lessonById, lessonPlace, nextLessonId, type Lesson } from '@/entities/lesson'
 import {
-  isOwnLessonId,
+  isDeviceLessonId,
   ownCourseLessons,
   selectDeviceCourse,
   selectDeviceLesson,
@@ -84,7 +84,7 @@ export function LessonPage() {
   if (!lesson) return null
   if (course?.lessons.includes(lessonId))
     return <InOwnCourse key={`${course.id}/${lessonId}`} lesson={lesson} course={course} />
-  if (isOwnLessonId(lessonId)) return <OwnLesson key={lessonId} lesson={lesson} />
+  if (isDeviceLessonId(lessonId)) return <DeviceLesson key={lessonId} lesson={lesson} />
   return <LevelLesson key={lessonId} lesson={lesson} />
 }
 
@@ -123,7 +123,7 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
   )
 }
 
-function OwnLesson({ lesson }: { lesson: Lesson }) {
+function DeviceLesson({ lesson }: { lesson: Lesson }) {
   const { t } = useTranslation('learn')
   const edit = useEdit(lesson.id)
   const own = { to: '/your-lessons' } as const
@@ -160,7 +160,7 @@ function InOwnCourse({ lesson, course }: { lesson: Lesson; course: OwnCourse }) 
     <LessonScreen
       lesson={lesson}
       course={course.id}
-      edit={isOwnLessonId(lesson.id) || editsContent(account) ? edit : undefined}
+      edit={isDeviceLessonId(lesson.id) || editsContent(account) ? edit : undefined}
       place={
         <>
           {t('place', { n: at + 1, total: lessons.length })} ·{' '}

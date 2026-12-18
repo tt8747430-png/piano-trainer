@@ -2,7 +2,8 @@ import { allExercises, type ExerciseId } from '@/entities/exercise'
 import { allCourses } from '@/entities/course'
 import { bundledLessons, lessonPlace } from '@/entities/lesson'
 import type { FolderId } from '@/entities/library'
-import type { OwnCourse, OwnLesson } from '@/entities/course'
+import type { OwnCourse } from '@/entities/course'
+import type { Lesson } from '@/entities/lesson'
 import type { BookPattern, PatternRef } from '@/entities/pattern'
 import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/piece'
 import type { OwnProgression } from '@/entities/practice-library'
@@ -99,7 +100,7 @@ export interface IndexSources {
   readonly archived: ReadonlySet<PieceId>
   readonly patterns: readonly BookPattern[]
   readonly progressions: readonly OwnProgression[]
-  readonly ownLessons: readonly OwnLesson[]
+  readonly ownLessons: readonly Lesson[]
   readonly ownCourses: readonly OwnCourse[]
 }
 

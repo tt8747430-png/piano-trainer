@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { allJourneys, lessonById } from '@/entities/lesson'
 import { FolderTile } from '@/entities/library'
 import {
-  isOwnLessonId,
+  isDeviceLessonId,
   ownTitle,
   selectDeviceLessons,
   useDeviceCourses,
@@ -119,7 +119,7 @@ export function OwnCourseEditor({
         },
       ]
     const app = levelOf.get(id)
-    return app && !isOwnLessonId(id)
+    return app && !isDeviceLessonId(id)
       ? [
           {
             key: id,

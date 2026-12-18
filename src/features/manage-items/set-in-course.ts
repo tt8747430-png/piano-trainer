@@ -1,10 +1,10 @@
-import { type OwnCourseId, type OwnLessonId, type DeviceCoursesStore } from '@/entities/course'
+import { type DeviceCoursesStore } from '@/entities/course'
 import { saveOwnCourse } from './save-course'
 
 export function setInCourse(
   store: DeviceCoursesStore,
-  id: OwnCourseId,
-  lessonId: OwnLessonId,
+  id: string,
+  lessonId: string,
   inIt: boolean,
 ): boolean {
   const course = store.getState().courses.find((each) => each.id === id)

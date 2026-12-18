@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
-import { useDeviceCoursesApi, type OwnLesson } from '@/entities/course'
+import { useDeviceCoursesApi } from '@/entities/course'
 import { useLessonDraft } from '@/features/edit-score'
 import { saveOwnLesson } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
@@ -18,7 +18,7 @@ import {
 
 type LessonSource =
   | { readonly kind: 'draft'; readonly id: string; readonly course?: string }
-  | { readonly kind: 'own'; readonly lesson: OwnLesson }
+  | { readonly kind: 'own'; readonly lesson: Lesson }
 
 interface EditorProps {
   lesson: Lesson
@@ -35,11 +35,7 @@ export function LessonEditor({ source, ...props }: EditorProps & { source: Lesso
   )
 }
 
-function OwnLessonEditor({
-  lesson,
-  back,
-  edit,
-}: Omit<EditorProps, 'lesson'> & { lesson: OwnLesson }) {
+function OwnLessonEditor({ lesson, back, edit }: Omit<EditorProps, 'lesson'> & { lesson: Lesson }) {
   const locale = useLocale()
   const store = useDeviceCoursesApi()
   const [initial] = useState(lesson)

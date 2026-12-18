@@ -1,17 +1,12 @@
 import { FOLDER_PAINTS, isFolderPicture, type FolderLook } from '@/entities/library/@x/course'
-import type { Lesson } from '@/entities/lesson/@x/course'
 import type { LocalText } from '@/shared/i18n'
 import { isOneOf, isRecord } from '@/shared/lib'
 
-export type OwnLessonId = `own-lesson-${number}`
-export type OwnCourseId = `own-course-${number}`
-
-export interface OwnLesson extends Lesson {
-  readonly id: OwnLessonId
-}
+export type DeviceLessonId = `own-lesson-${number}`
+export type DeviceCourseId = `own-course-${number}`
 
 export interface OwnCourse {
-  readonly id: OwnCourseId
+  readonly id: DeviceCourseId
   readonly title: LocalText
   readonly line: LocalText
   readonly look: FolderLook
@@ -27,16 +22,15 @@ export const OWN_COURSE_LOOK: FolderLook = { picture: 'book', paint: 'sky' }
 const OWN_LESSON = /^own-lesson-[1-9]\d*$/
 const OWN_COURSE = /^own-course-[1-9]\d*$/
 
-export const isOwnLessonId = (value: unknown): value is OwnLessonId =>
+export const isDeviceLessonId = (value: unknown): value is DeviceLessonId =>
   typeof value === 'string' && OWN_LESSON.test(value)
-export const isOwnCourseId = (value: unknown): value is OwnCourseId =>
+export const isDeviceCourseId = (value: unknown): value is DeviceCourseId =>
   typeof value === 'string' && OWN_COURSE.test(value)
 
-export const ownLessonId = (number: number): OwnLessonId => `own-lesson-${number}`
-export const ownCourseId = (number: number): OwnCourseId => `own-course-${number}`
+export const deviceLessonId = (number: number): DeviceLessonId => `own-lesson-${number}`
+export const deviceCourseId = (number: number): DeviceCourseId => `own-course-${number}`
 
-export const ownNumber = (id: OwnLessonId | OwnCourseId): number =>
-  Number(id.slice(id.lastIndexOf('-') + 1))
+export const ownNumber = (id: string): number => Number(id.slice(id.lastIndexOf('-') + 1))
 
 export function ownName(name: string): string | null {
   const kept = name.trim()
