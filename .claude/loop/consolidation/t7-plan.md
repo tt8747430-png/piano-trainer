@@ -34,7 +34,7 @@ deploy. This file is the plan's start; the end state is written in full before a
 - Callers: `arrangeProgression` (features/playback/progression.ts) from `use-progression-player`;
   `writtenPiano` from `ChordSheetScore`; `arrange(sheetToChart(...))` in `ChordPlayer` for the piano part.
 
-## End state (proposed; settled before building)
+## End state (settled 2026-12-18)
 
 1. **One music model.** A chord sheet is a song whose music is a chord track (sections, bars, the sheet's marks:
    variation, fill, break, ending) with no melody; its text notation is how that track is typed and read, as the
@@ -49,3 +49,14 @@ deploy. This file is the plan's start; the end state is written in full before a
    player; "Save as song" keeps a copy in the learner's songs. `arrangeProgression` goes.
 4. Online chord sheets (`shared_chord_sheets`, `sheet-N`): shared as songs' chord tracks; the table keeps its rows
    and the text column, read through the same notation.
+5. **Screens stay as the canvas draws them** (boards ChordPlayer, Progression): the chord player keeps its own
+   screen, its sheet list ("My chord sheets", Save as my chord sheet…, Rename) and band controls (Tempo, Style,
+   Undo); its list is the learner's songs that are chord tracks. The progression screen keeps its numeral line,
+   key and walk. What changes is the model and the engine under them, not what the learner sees.
+
+## Build order (one commit each, suites green between)
+1. Engine: merge `arrange` into the band engine (a pattern as a piano-only band style); songs, progressions and
+   chord sheets all play through it; same sound tests (performance snapshots) before and after.
+2. Progressions: `songOfProgression`; the progression player plays that song; `arrangeProgression` deleted.
+3. Chord sheets: the chord-track song model, the text notation reading and writing it, pt-chord-sheets → pt-pieces
+   step, the chord player on songs; `ChordSheetEntry` deleted.
