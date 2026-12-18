@@ -54,8 +54,8 @@ function PlaylistRow({
         <Face
           cover={
             <PlaylistCover
-              paint={folder.paint}
-              songs={useFirstSongs(folder.songs)}
+              paint={folder.look.paint}
+              songs={useFirstSongs(folder.items)}
               className="size-14"
             />
           }

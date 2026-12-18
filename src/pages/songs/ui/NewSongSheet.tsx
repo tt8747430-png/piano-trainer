@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { libraryCatalog, useLibraryStoreApi, type FolderId } from '@/entities/library'
+import { libraryCatalog, useLibraryStoreApi, type CollectionId } from '@/entities/library'
 import { editableSongs, TITLE_MAX, useSongsRepository } from '@/entities/piece'
 import {
   makeSong,
@@ -57,7 +57,7 @@ export function NewSongSheet({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  folder: FolderId | null
+  folder: CollectionId | null
   builtIn?: string | undefined
 }) {
   const { t } = useTranslation('songs')

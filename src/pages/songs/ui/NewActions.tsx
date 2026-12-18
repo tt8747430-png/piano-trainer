@@ -1,12 +1,12 @@
 import { FileUp, ListPlus, Music, Mic } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { FolderId } from '@/entities/library'
+import type { CollectionId } from '@/entities/library'
 import { NewDial, type MenuAction } from '@/shared/ui'
 import type { LibraryPage } from '../model/use-library-page'
 
 interface Where {
   page: LibraryPage
-  folder: FolderId | null
+  folder: CollectionId | null
   onImport: () => void
 }
 

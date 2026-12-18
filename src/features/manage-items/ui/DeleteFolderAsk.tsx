@@ -22,8 +22,8 @@ export function DeleteFolderAsk({
   const library = useLibraryStoreApi()
   const songs = useSongsRepository()
   const nameOf = useFolderName()
-  const personal = folder?.songs.filter((id) => songs.editing(id) !== undefined).length ?? 0
-  const app = (folder?.songs.length ?? 0) - personal
+  const personal = folder?.items.filter((id) => songs.editing(id) !== undefined).length ?? 0
+  const app = (folder?.items.length ?? 0) - personal
   const says = folder
     ? [
         folder.builtIn

@@ -58,7 +58,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         folders: library.folders.map((folder) => ({
           id: folder.id,
           name: folderName(folder),
-          count: folder.songs.length,
+          count: folder.items.length,
         })),
         archived: new Set(
           library.archive.flatMap((entry) =>

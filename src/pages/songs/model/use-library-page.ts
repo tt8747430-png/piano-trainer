@@ -13,7 +13,7 @@ import {
   useLibraryLayout,
   useLibraryStoreApi,
   usePermissions,
-  type FolderId,
+  type CollectionId,
   type LibraryAct,
   type LibrarySort,
   type SortDirection,
@@ -41,8 +41,8 @@ import type { CarryTarget } from '@/widgets/collection'
 import { libraryView } from './library-view'
 import type { SongsFilter } from './songs-filter'
 
-export type Chosen = `folder:${FolderId}` | `song:${PieceId}`
-export const folderKey = (id: FolderId): Chosen => `folder:${id}`
+export type Chosen = `folder:${CollectionId}` | `song:${PieceId}`
+export const folderKey = (id: CollectionId): Chosen => `folder:${id}`
 export const songKey = (id: PieceId): Chosen => `song:${id}`
 export const isChosen = (key: string): key is Chosen =>
   key.startsWith('song:') || (key.startsWith('folder:') && isFolderId(key.slice('folder:'.length)))
@@ -203,7 +203,7 @@ export function useLibraryPage(
     pending,
     open: setPending,
     close: () => setPending(null),
-    editFolder: (id: FolderId) =>
+    editFolder: (id: CollectionId) =>
       void navigate({
         to: '/songs/folders/$folderId',
         params: { folderId: id },
@@ -230,7 +230,7 @@ export function useLibraryPage(
     setSort: (next: LibrarySort) => setSort(store, next),
     setDirection: (next: SortDirection) => setSortDirection(store, next),
     sortable: !view.filtering,
-    orderFolders: (order: FolderId[]) => orderFolders(store, catalog(), order),
+    orderFolders: (order: CollectionId[]) => orderFolders(store, catalog(), order),
     moveOne: (moving: Moving, what: string) => setPending({ kind: 'move', moving, what }),
     orderSongs: (order: PieceId[]) => orderSongs(store, catalog(), folder?.id ?? null, order),
     select: {

@@ -2,7 +2,7 @@ import {
   arrangeLibrary,
   libraryCatalog,
   placeIn,
-  type FolderId,
+  type CollectionId,
   type LibraryState,
 } from '@/entities/library'
 import { editableSongs, repertoire, shelfOf, type PiecesState, type Songs } from '@/entities/piece'
@@ -29,11 +29,11 @@ export function folderIn(songs: Songs, library: LibraryState, id: string): boole
   const { folders } = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
   return folders.some((folder) => folder.id === id)
 }
-export function folderAbove(songs: Songs, library: LibraryState, id: string): FolderId | null {
+export function folderAbove(songs: Songs, library: LibraryState, id: string): CollectionId | null {
   const { folders } = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
   return folders.find((folder) => folder.id === id)?.parent ?? null
 }
-export function folderOf(songs: Songs, library: LibraryState, id: string): FolderId | null {
+export function folderOf(songs: Songs, library: LibraryState, id: string): CollectionId | null {
   const layout = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
   const place = placeIn(layout, id)
   return place && place !== 'archived' ? place.folder : null

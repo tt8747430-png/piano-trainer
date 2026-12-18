@@ -9,14 +9,11 @@ export {
   sortStarts,
   MOST_FOLDERS,
   MOST_PIECES,
-  personalFolderId,
-  type FolderId,
   type FolderLook,
   type FolderPaint,
   type FolderPicture,
   type LibrarySort,
   type SortDirection,
-  type PersonalFolderId,
   type SongPlace,
 } from './model/types'
 export {

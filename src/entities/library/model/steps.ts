@@ -94,6 +94,38 @@ export function personalSongIds(saved: unknown): unknown {
   }
 }
 
+function collectionOfFolder(folder: unknown): unknown {
+  if (!isRecord(folder)) return folder
+  const { name, picture, paint, songs, ...rest } = folder
+  return {
+    ...rest,
+    kind: 'songs',
+    name: typeof name === 'string' ? name : '',
+    look: { picture, paint },
+    items: songs,
+  }
+}
+
+function archivedCollections(entry: unknown): unknown {
+  if (!isRecord(entry) || entry.kind !== 'folder') return entry
+  const { folder, subfolders } = entry
+  return {
+    ...entry,
+    folder: collectionOfFolder(folder),
+    ...(Array.isArray(subfolders) ? { subfolders: subfolders.map(collectionOfFolder) } : {}),
+  }
+}
+
+export function foldersBecomeCollections(saved: unknown): unknown {
+  if (!isRecord(saved)) return saved
+  const { folders, archive, ...rest } = saved
+  return {
+    ...rest,
+    collections: mapped(folders, collectionOfFolder),
+    ...(archive === undefined ? {} : { archive: mapped(archive, archivedCollections) }),
+  }
+}
+
 export const LIBRARY_STEPS = {
   1: setlistsBecomeFolders,
   2: unchangedSave,
@@ -104,4 +136,5 @@ export const LIBRARY_STEPS = {
   7: unchangedSave,
   8: cardLooksGone,
   9: personalSongIds,
+  10: foldersBecomeCollections,
 } as const

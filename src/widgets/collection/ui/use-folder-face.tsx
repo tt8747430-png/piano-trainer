@@ -11,6 +11,6 @@ export function useFolderFace(
     title: nameOf(folder),
     detail: useHoldsLine(holds),
     size: 'place',
-    lead: <FolderTile look={folder} large />,
+    lead: <FolderTile look={folder.look} large />,
   }
 }

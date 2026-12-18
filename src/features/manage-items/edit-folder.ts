@@ -1,6 +1,6 @@
 import {
   folderName,
-  type FolderId,
+  type CollectionId,
   type FolderLook,
   type LibraryCatalog,
   type LibraryStore,
@@ -10,15 +10,15 @@ import * as edit from './model/layout-edits'
 export function editFolder(
   store: LibraryStore,
   catalog: LibraryCatalog,
-  id: FolderId,
+  id: CollectionId,
   { name, picture, paint }: FolderLook & { name: string | undefined },
 ): void {
   const kept = name === undefined ? undefined : folderName(name)
   edit.editLibrary(store, catalog, (layout) =>
-    edit.changeFolder(layout, id, ({ name: was, ...folder }) => {
-      const named = kept === null ? was : kept
-      const next = named ?? (folder.builtIn ? undefined : was)
-      return { ...folder, picture, paint, ...(next ? { name: next } : {}) }
-    }),
+    edit.changeFolder(layout, id, (folder) => ({
+      ...folder,
+      look: { picture, paint },
+      name: kept ?? folder.name,
+    })),
   )
 }
