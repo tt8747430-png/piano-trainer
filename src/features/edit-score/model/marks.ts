@@ -22,9 +22,18 @@ import {
   isRelativeTempo,
   type PedalLevel,
   TICKS_PER_BEAT,
+  FERMATAS,
 } from '@/shared/lib/music'
 import { pedalSpanAt } from '@/shared/lib/schedule'
-import { type Draft, type DraftNote, type NoteLayer, chordAt, keyAt } from '@/entities/piece'
+import {
+  type Draft,
+  type DraftNote,
+  type DraftRest,
+  type NoteLayer,
+  barsOf,
+  chordAt,
+  keyAt,
+} from '@/entities/piece'
 import type { WritableMarks } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 
@@ -199,7 +208,7 @@ export function markNotes(
 ): Draft {
   const notes = notesOf(draft, layer)
   const { inSpan, first, last, end, start, targets } = markTargets(notes, span, mark)
-  if (inSpan.length === 0) return draft
+  if (inSpan.length === 0) return markRest(draft, layer, span, mark, turnsOn) ?? draft
   if (mark.kind === 'pedal')
     return mark.level === undefined
       ? pedalOn(draft, inSpan, span, mark.pedal)
@@ -215,6 +224,44 @@ export function markNotes(
       return changed
     }),
   )
+}
+
+const onRests = (mark: MarkChoice): boolean =>
+  mark.kind === 'dynamic' ||
+  mark.kind === 'expression' ||
+  (mark.kind === 'articulation' && FERMATAS.some((each) => each === mark.articulation))
+
+function markRest(
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  mark: MarkChoice,
+  turnsOn: boolean | undefined,
+): Draft | null {
+  const tick = typeof span === 'number' ? span : 'from' in span ? span.from : null
+  if (tick === null || !onRests(mark)) return null
+  const notes = notesOf(draft, layer)
+  if (notes.some((n) => n.startTick <= tick && tick < n.startTick + n.durationTicks)) return null
+  const bar = barsOf(draft).find(
+    (placed) => placed.start <= tick && tick < placed.start + placed.bar.ticks,
+  )
+  if (!bar) return null
+  const until = Math.min(
+    bar.start + bar.bar.ticks,
+    ...notes.filter((n) => n.startTick > tick).map((n) => n.startTick),
+  )
+  const here = (rest: DraftRest) =>
+    rest.layer === layer && rest.startTick === tick && rest.voice === undefined
+  const was = draft.rests.find(here)
+  const on = turnsOn ?? !hasMark(was?.marks, mark)
+  const marks = withMark(was?.marks, mark, on)
+  const others = draft.rests.filter((rest) => !here(rest))
+  return {
+    ...draft,
+    rests: marks
+      ? [...others, { layer, startTick: tick, durationTicks: until - tick, marks }]
+      : others,
+  }
 }
 
 export function clearArticulations(draft: Draft, layer: NoteLayer, span: Where): Draft {
