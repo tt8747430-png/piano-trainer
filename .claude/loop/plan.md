@@ -10,11 +10,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: step 3 merged (1082 unit); editor keeps words; next: harmony words (review 5), then deploy
+- Reached: review fixes all done (1083 unit); now: deploy — full browser suite, build, apply migrations 180000-210000, push main
 - Checklist: Whole plan 9/37 (24%) · now T8
 - Steps: Read Dorico's data model and today's song model (100%); Write T8 end state and order in t8-plan (100%); Bar marks and sections as labels (100%); Meter and key at any bar (100%); Voices 3-4, slurs and hairpins as spans (100%); Pages, flows, versions, instrument changes (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-18; local session) "What's the state of the songs refactoring, and what have you still left to do?" (Answered: T8 steps 1-4 done, review fixed, shipping now; steps 5-9 left.)
 - [ ] (owner, 2026-12-18; local session) "Hi, what's the progress? Don't stop. Don't be like that."
 - [ ] (owner, 2026-12-18; local session) "And ignore the Vercel deploy limit. Why do you care about this, huh?" (Ruling: deploy when the work is ready, not by Vercel's clock: step 3 + word fixes, suite and build, apply the three content migrations, push main.)
 - [ ] (owner, 2026-12-18; local session) "Report your whole progress, and don't stop."
