@@ -85,7 +85,7 @@ export function LibrarySheet({
   const store = useChordSheetsStoreApi()
   const mine = useChordSheets(selectMine)
   const groups = libraryByStyle().filter((group) => group.progressions.length > 0)
-  const [style, setStyle] = useState<ProgressionStyle>(groups[0]?.style ?? 'pop')
+  const [style, setStyle] = useState<ProgressionStyle>(groups[0]?.style ?? '')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const shown = groups.find((group) => group.style === style)?.progressions ?? []
   const songs = useMemo(() => songShelves(), [])
@@ -198,7 +198,7 @@ export function LibrarySheet({
           value={style}
           options={groups.map((group) => ({
             value: group.style,
-            label: t(`progressions.style.${group.style}`),
+            label: localText(group.name, locale),
           }))}
           onChange={setStyle}
         />

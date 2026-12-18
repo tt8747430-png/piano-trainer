@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { EXERCISE_SHELVES, exercisesOnShelf, SHELF_TILES } from '@/entities/exercise'
+import { exerciseShelves, exercisesOnShelf, shelfTile } from '@/entities/exercise'
 import { selectMetronome, selectTuner, useSettings } from '@/entities/settings'
+import { localText, useLocale } from '@/shared/i18n'
 import { useFold } from '@/features/preferences'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import {
@@ -48,6 +49,7 @@ function useGroups(): readonly {
   places: readonly Place[]
 }[] {
   const { t } = useTranslation('practice')
+  const locale = useLocale()
   const words = usePageWords()
   const metronome = useSettings(selectMetronome)
   const { a4 } = useSettings(selectTuner)
@@ -73,11 +75,11 @@ function useGroups(): readonly {
     { id: 'theory', places: pagesOf('theory') },
     {
       id: 'exercises',
-      places: EXERCISE_SHELVES.map((shelf) => ({
+      places: exerciseShelves().map(({ key: shelf, name }) => ({
         key: shelf,
-        title: t(`exercises.shelves.${shelf}`),
+        title: localText(name, locale),
         detail: t('exercises.count', { count: exercisesOnShelf(shelf).length }),
-        tile: SHELF_TILES[shelf],
+        tile: shelfTile(shelf),
         link: <Link to="/practice/exercises" search={{ book: shelf }} state={OPEN_PLAINLY} />,
       })),
     },

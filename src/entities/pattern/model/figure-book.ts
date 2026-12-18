@@ -1,53 +1,56 @@
+import { groupsOf } from '@/entities/group/@x/pattern'
 import { contentOfKind, perContentRevision } from '@/shared/api/content'
+import type { LocalText } from '@/shared/i18n'
 import { inContentOrder } from '@/shared/lib'
 import type { EventFigure, EventPattern, Figure } from '@/shared/lib/arrangement'
 import { figureCode, parseFigureRow, type EventsFigureEntry, type FigureRow } from './figure-schema'
 import {
   eventFigure,
-  LEFT_FIGURE_GROUPS,
-  RIGHT_FIGURE_GROUPS,
   type FigureEntry,
   type FigureHand,
   type LeftFigureId,
   type RightFigureId,
 } from './types'
 
-interface FigureGroup<G extends string = string> {
-  readonly id: G
+interface FigureGroup {
+  readonly id: string
+  readonly name: LocalText
   readonly figures: readonly string[]
 }
 
-export interface HandFigures<F extends Figure, G extends string = string> {
+export interface HandFigures<F extends Figure> {
   readonly ids: readonly string[]
-  readonly groups: readonly FigureGroup<G>[]
+  readonly groups: readonly FigureGroup[]
   has(id: unknown): id is string
   get(id: string): FigureEntry<F>
 }
 
 export interface FigureBook {
-  readonly rh: HandFigures<Figure, (typeof RIGHT_FIGURE_GROUPS)[number]>
-  readonly lh: HandFigures<EventFigure, (typeof LEFT_FIGURE_GROUPS)[number]>
+  readonly rh: HandFigures<Figure>
+  readonly lh: HandFigures<EventFigure>
   withoutTune(): EventPattern
 }
 
 const readEvents = ({ events, ...options }: EventsFigureEntry): EventFigure =>
   eventFigure(events, options)
 
-function handFigures<F extends Figure, G extends string>(
+const GROUP_LIST = { rh: 'rh-figure-group', lh: 'lh-figure-group' } as const
+
+function handFigures<F extends Figure>(
   hand: FigureHand,
   rows: readonly FigureRow[],
-  vocabulary: readonly G[],
   read: (row: FigureRow) => F,
-): HandFigures<F, G> {
+): HandFigures<F> {
   const entries = new Map(
     rows.map((row) => [figureCode(row), { name: row.name, figure: read(row) }] as const),
   )
   const ids = [...entries.keys()]
   return {
     ids,
-    groups: vocabulary
-      .map((id) => ({
+    groups: groupsOf(GROUP_LIST[hand])
+      .map(({ key: id, name }) => ({
         id,
+        name,
         figures: rows.filter((row) => row.group === id).map(figureCode),
       }))
       .filter((group) => group.figures.length > 0),
@@ -73,14 +76,14 @@ const book = perContentRevision((): FigureBook => {
     if (!figure) throw new RangeError(`Figure rh-${id} is not an events figure in the content`)
     return figure
   }
-  const rh = handFigures('rh', ofHand('rh'), RIGHT_FIGURE_GROUPS, ({ figure }): Figure => {
+  const rh = handFigures('rh', ofHand('rh'), ({ figure }): Figure => {
     if (figure.kind === 'events') return readEvents(figure)
     const withoutTune = named(figure.withoutTune)
     return figure.use === 'ends'
       ? { kind: 'tune', use: 'ends', between: named(figure.between), withoutTune }
       : { kind: 'tune', use: figure.use, withoutTune }
   })
-  const lh = handFigures('lh', ofHand('lh'), LEFT_FIGURE_GROUPS, ({ id, figure }) => {
+  const lh = handFigures('lh', ofHand('lh'), ({ id, figure }) => {
     if (figure.kind !== 'events') throw new RangeError(`Figure ${id} is no events figure`)
     return readEvents(figure)
   })

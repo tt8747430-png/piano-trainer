@@ -1,12 +1,9 @@
 import { bundledContent, contentOfKind, perContentRevision } from '@/shared/api/content'
+import { groupName, groupsOf } from '@/entities/group/@x/progression-library'
+import type { LocalText } from '@/shared/i18n/local-text'
 import { inContentOrder } from '@/shared/lib'
 import { numeralsLine, numeralsParam, parseNumerals, type Numeral } from '@/shared/lib/music'
-import {
-  PROGRESSION_STYLES,
-  parseProgression,
-  type LibraryProgression,
-  type ProgressionStyle,
-} from './types'
+import { parseProgression, type LibraryProgression, type ProgressionStyle } from './types'
 
 export const progressionMode = (progression: LibraryProgression, minor: boolean): boolean =>
   progression.major === undefined ? true : progression.minor === undefined ? false : minor
@@ -72,9 +69,16 @@ export const progressionById = (id: string): LibraryProgression | undefined =>
 
 export const libraryByStyle = (): readonly {
   readonly style: ProgressionStyle
+  readonly name: LocalText
   readonly progressions: readonly LibraryProgression[]
 }[] =>
-  PROGRESSION_STYLES.map((style) => ({
+  groupsOf('progression-style').map(({ key: style, name }) => ({
     style,
+    name,
     progressions: libraryProgressions().filter((each) => each.style === style),
   }))
+
+export const progressionStyles = () => groupsOf('progression-style')
+
+export const progressionStyleName = (style: ProgressionStyle, locale: keyof LocalText): string =>
+  groupName('progression-style', style)?.[locale] ?? style

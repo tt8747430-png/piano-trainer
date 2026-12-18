@@ -72,7 +72,7 @@ export function PatternEditor({
               {figureBook().rh.groups.map((group) => (
                 <FigureGroup
                   key={group.id}
-                  label={t(`player:rhGroup.${group.id}`)}
+                  label={localText(group.name, locale)}
                   value={draft.rh}
                   options={group.figures.map((figure) => ({
                     value: figure,
@@ -88,7 +88,7 @@ export function PatternEditor({
               {figureBook().lh.groups.map((group) => (
                 <FigureGroup
                   key={group.id}
-                  label={t(`player:lhGroup.${group.id}`)}
+                  label={localText(group.name, locale)}
                   value={draft.lh}
                   options={group.figures.map((figure) => ({
                     value: figure,

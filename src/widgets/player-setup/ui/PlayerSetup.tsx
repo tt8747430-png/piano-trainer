@@ -10,6 +10,7 @@ import { PatternPage } from './PatternPage'
 import { SettingsSheet } from './SettingsSheet'
 import { SetupContext, type SetupPage } from './setup-context'
 import type { SettingsRow } from './setup-extras'
+import { localText, useLocale } from '@/shared/i18n'
 import { elementIn } from '@/shared/lib'
 import { SETUP_PAGE_HOOK } from './dom-hooks'
 
@@ -32,6 +33,7 @@ export function PlayerSetup({
   children?: ReactNode
 }) {
   const { t } = useTranslation(['player', 'common'])
+  const locale = useLocale()
   const [page, setPage] = useState<string>('main')
   const main = useRef<HTMLDivElement>(null)
   const [opened, setOpened] = useState<SetupPage | null>(null)
@@ -100,7 +102,7 @@ export function PlayerSetup({
                   label={t('rh')}
                   ids={figureBook().rh.ids}
                   sections={figureBook().rh.groups.map((group) => ({
-                    label: t(`rhGroup.${group.id}`),
+                    label: localText(group.name, locale),
                     ids: group.figures,
                   }))}
                   figures={figureBook().rh}
@@ -120,7 +122,7 @@ export function PlayerSetup({
                     label={t('lh')}
                     ids={figureBook().lh.ids}
                     sections={figureBook().lh.groups.map((group) => ({
-                      label: t(`lhGroup.${group.id}`),
+                      label: localText(group.name, locale),
                       ids: group.figures,
                     }))}
                     figures={figureBook().lh}

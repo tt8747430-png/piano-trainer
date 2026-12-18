@@ -10,18 +10,7 @@ import {
   type Parsed,
 } from '@/shared/lib/schema'
 
-export const PROGRESSION_STYLES = [
-  'pop',
-  'rock',
-  'jazz',
-  'blues',
-  'classical',
-  'soul',
-  'gospel',
-  'modal',
-  'theory',
-] as const
-export type ProgressionStyle = (typeof PROGRESSION_STYLES)[number]
+export type ProgressionStyle = string
 
 const numerals = (published: boolean) =>
   published
@@ -37,7 +26,7 @@ function progressionSchemas(published: boolean) {
   const details = {
     id: v.string(),
     order: contentOrder,
-    style: v.picklist(PROGRESSION_STYLES),
+    style: filledText,
     name: text,
     character: text,
     pattern: v.optional(filledText),

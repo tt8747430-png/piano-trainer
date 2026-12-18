@@ -23,7 +23,7 @@ describe('parseProgression', () => {
 
   it.each([
     ['another progression', 'id', progression({ id: 'blues' })],
-    ['a style of no known kind', 'style', progression({ style: 'polka' })],
+    ['a style left empty', 'style', progression({ style: '' })],
     ['an order that is not whole', 'order', progression({ order: 1.5 })],
     ['a pattern with no id', 'pattern', progression({ pattern: '' })],
     ['a mode of no known kind', 'mode', progression({ mode: 'aeolian' })],

@@ -4,8 +4,8 @@ import { figureBook, isLeftFigureId, isRightFigureId } from './figure-book'
 
 describe('figureBook', () => {
   it('groups each hand in the groups’ order, the figures in their order', () => {
-    expect(figureBook().rh.groups).toStrictEqual([
-      { id: 'chords', figures: ['x1', 'r1', 'b1', 'r3', 'r2'] },
+    expect(figureBook().rh.groups).toMatchObject([
+      { id: 'chords', name: { en: 'Chords' }, figures: ['x1', 'r1', 'b1', 'r3', 'r2'] },
       { id: 'broken', figures: ['r4', 'r4b'] },
       { id: 'tune', figures: ['mel', 'melE'] },
     ])

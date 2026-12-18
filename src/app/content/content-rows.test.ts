@@ -6,6 +6,7 @@ import { contentProblems, danglingLinks, parseContentRow, type ContentRow } from
 const text = (en: string, ru = en) => ({ en, ru })
 
 const FIGURES = SNAPSHOT_FIXTURE.filter(({ kind }) => kind === 'figure')
+const GROUPS = SNAPSHOT_FIXTURE.filter(({ kind }) => kind === 'group')
 
 const linking = (target: object): ContentRow => ({
   kind: 'lesson',
@@ -54,6 +55,44 @@ describe('parseContentRow', () => {
 })
 
 describe('danglingLinks', () => {
+  it('names a style, family or group no group row holds', () => {
+    const rows: ContentRow[] = [
+      ...GROUPS,
+      {
+        kind: 'group',
+        id: 'exercise-group/etudes',
+        body: {
+          id: 'exercise-group/etudes',
+          of: 'exercise-group',
+          order: 9,
+          name: text('Etudes'),
+          shelf: 'classics',
+        },
+      },
+      {
+        kind: 'progression',
+        id: 'axis',
+        body: {
+          id: 'axis',
+          order: 1,
+          style: 'polka',
+          name: text('Axis'),
+          character: text('Bright'),
+          major: 'I V vi IV',
+        },
+      },
+    ]
+    expect(danglingLinks(rows)).toStrictEqual([
+      {
+        kind: 'group',
+        id: 'exercise-group/etudes',
+        field: 'shelf',
+        to: 'group exercise-shelf/classics',
+      },
+      { kind: 'progression', id: 'axis', field: 'style', to: 'group progression-style/polka' },
+    ])
+  })
+
   it('names each link that lands nowhere', () => {
     const rows: ContentRow[] = [
       linking({ opens: 'lesson', lesson: 'gone' }),
@@ -98,6 +137,7 @@ describe('danglingLinks', () => {
       body: { id, order: 1, group, name: text('P'), idea: text('P'), rh: 'b1', lh: 'o' },
     })
     const rows: ContentRow[] = [
+      ...GROUPS,
       ...FIGURES,
       {
         kind: 'collection',
@@ -170,6 +210,7 @@ describe('danglingLinks', () => {
 
   it('names each figure a pattern, a style and a tune figure link to', () => {
     const rows: ContentRow[] = [
+      ...GROUPS,
       ...FIGURES,
       {
         kind: 'collection',
@@ -233,6 +274,7 @@ describe('danglingLinks', () => {
       sections: [{ kind: 'verse', lines: ['C | F'] }],
     }
     const rows: ContentRow[] = [
+      ...GROUPS,
       ...FIGURES,
       {
         kind: 'pattern',
@@ -339,6 +381,7 @@ describe('contentJsonSchemas', () => {
       'style',
       'figure',
       'document',
+      'group',
     ])
     const lesson = schemas.find(({ kind }) => kind === 'lesson')?.schema
     expect(lesson).toMatchObject({

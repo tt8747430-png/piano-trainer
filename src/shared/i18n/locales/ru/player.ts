@@ -348,20 +348,6 @@ export const player: LocaleResources['player'] = {
     words: 'Нужен текст',
     chords: 'Нужны аккордовые символы',
   },
-  rhGroup: {
-    chords: 'Аккорды',
-    broken: 'Ломаные аккорды',
-    moving: 'Движение голосов',
-    tune: 'С мелодией',
-    styles: 'Стили',
-  },
-  lhGroup: {
-    held: 'Выдержанные',
-    octaves: 'Октавы',
-    arpeggios: 'Арпеджио',
-    lines: 'Басовые линии',
-    styles: 'Стили',
-  },
   sound: {
     title: 'Звук',
     click: 'Метроном',

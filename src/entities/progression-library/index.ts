@@ -2,7 +2,6 @@ export {
   parseProgression,
   parseProgressionDraft,
   progressionSchema,
-  PROGRESSION_STYLES,
   type LibraryProgression,
   type ProgressionStyle,
 } from './model/types'
@@ -16,6 +15,8 @@ export {
   libraryProgressions,
   progressionById,
   progressionMode,
+  progressionStyleName,
+  progressionStyles,
   shipsWithApp,
 } from './model/selectors'
 export { heardLine, progressionsOf, songsWith, type SongPlace } from './model/in-songs'

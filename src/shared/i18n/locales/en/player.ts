@@ -331,20 +331,6 @@ export const player = {
     words: 'Needs words',
     chords: 'Needs chord symbols',
   },
-  rhGroup: {
-    chords: 'Chords',
-    broken: 'Broken chords',
-    moving: 'Moving voices',
-    tune: 'With the melody',
-    styles: 'Styles',
-  },
-  lhGroup: {
-    held: 'Held',
-    octaves: 'Octaves',
-    arpeggios: 'Arpeggios',
-    lines: 'Bass lines',
-    styles: 'Styles',
-  },
   sound: {
     title: 'Sound',
     click: 'Metronome',

@@ -3,8 +3,8 @@ import { Check, Heart, HeartOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   exercisesOnShelf,
-  GROUP_PAINT,
-  SHELF_GROUPS,
+  groupPaint,
+  groupsOnShelf,
   type ExerciseShelf,
 } from '@/entities/exercise'
 import {
@@ -30,9 +30,9 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
   const store = usePracticeLibraryStoreApi()
   const exercised = useProgress(selectExercised)
   const today = localDay(new Date())
-  const groups = SHELF_GROUPS[shelf].map((group) => ({
-    id: group,
-    name: t(`practice:exercises.groups.${group}`),
+  const groups = groupsOnShelf(shelf).map(({ key, name }) => ({
+    id: key,
+    name: localText(name, locale),
   }))
   const items = exercisesOnShelf(shelf).map((exercise): LibraryItem => {
     const { group } = exercise
@@ -43,7 +43,7 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
       detail: localText(exercise.focus ?? exercise.trains, locale),
       group,
       stage: exercise.stage,
-      picture: { text: exercise.mark ?? '', paint: GROUP_PAINT[group] ?? 'sand' },
+      picture: { text: exercise.mark ?? '', paint: groupPaint(group) },
       link: <Link to="/practice/exercises/$exerciseId" params={{ exerciseId: exercise.id }} />,
       favourite,
       actions: [

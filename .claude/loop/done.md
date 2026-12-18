@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [consolidation-T5b] The `group` kind: progression styles, style families, exercise shelves and groups, figure groups as rows, so a new one is a row, not code (`.claude/loop/consolidation/tasks.md` T5b)
 - [x] [consolidation-T5] Music data out of TypeScript into JSON (`.claude/loop/consolidation/tasks.md` T5)
 - [x] [consolidation-T4] Restore the choir builder (`.claude/loop/consolidation/tasks.md` T4)
 - [x] [consolidation-T3] Golden tests for the engines (`.claude/loop/consolidation/tasks.md` T3)

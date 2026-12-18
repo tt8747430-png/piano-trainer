@@ -46,7 +46,7 @@ describe('parseExercise', () => {
   it.each([
     ['another exercise', 'id', exercise({ id: 'thirds' })],
     ['a drill the engine does not play', 'drill', exercise({ drill: 'trills' })],
-    ['a group of no known kind', 'group', exercise({ group: 'etudes' })],
+    ['a group left empty', 'group', exercise({ group: '' })],
     ['a stage of no known kind', 'stage', exercise({ stage: 'master' })],
     ['a root of no known kind', 'fields.root', exercise({ fields: { root: 'bass' } })],
     [

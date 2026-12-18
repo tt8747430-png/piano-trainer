@@ -2,6 +2,7 @@ import { parseCollection, type Collection } from '@/entities/book'
 import { parseCourseOrder, parseCourseRecord } from '@/entities/course'
 import { parseDocument } from '@/entities/document'
 import { parseExercise } from '@/entities/exercise'
+import { parseGroup } from '@/entities/group'
 import { parseJourney, parseLesson, type Lesson, type LessonSection } from '@/entities/lesson'
 import { parseTemplate } from '@/entities/own-lessons'
 import { parseFigureRow, parsePattern, parseStyle } from '@/entities/pattern'
@@ -47,6 +48,7 @@ const PARSERS: Readonly<Record<ContentKind, (id: string, body: unknown) => Parse
   style: parseStyle,
   figure: parseFigureRow,
   document: parseDocument,
+  group: parseGroup,
 }
 
 export const parseContentRow = ({ kind, id, body }: ContentRow): Parsed<unknown> =>
@@ -176,9 +178,10 @@ function linksOf(row: ContentRow): Link[] {
     case 'piece':
       return parsedLinks(parsePieceRow(id, body), pieceLinks)
     case 'progression':
-      return parsedLinks(parseProgression(id, body), ({ pattern }) =>
-        pattern ? [{ field: 'pattern', to: `pattern ${pattern}` }] : [],
-      )
+      return parsedLinks(parseProgression(id, body), ({ pattern, style }) => [
+        { field: 'style', to: `group progression-style/${style}` },
+        ...(pattern ? [{ field: 'pattern', to: `pattern ${pattern}` }] : []),
+      ])
     case 'pattern':
       return parsedLinks(parsePattern(id, body), ({ group, rh, lh }) => [
         { field: 'group', to: `collection ${group}` },
@@ -192,24 +195,33 @@ function linksOf(row: ContentRow): Link[] {
         lessons.map((lesson, n) => ({ field: `lessons.${n}`, to: `lesson ${id}/${lesson}` })),
       )
     case 'style':
-      return parsedLinks(parseStyle(id, body), ({ variations }) =>
-        variations.flatMap(({ rh, lh }, n) => [
+      return parsedLinks(parseStyle(id, body), ({ family, variations }) => [
+        { field: 'family', to: `group style-family/${family}` },
+        ...variations.flatMap(({ rh, lh }, n) => [
           { field: `variations.${n}.rh`, to: `figure rh-${rh}` },
           { field: `variations.${n}.lh`, to: `figure lh-${lh}` },
         ]),
-      )
+      ])
     case 'figure':
-      return parsedLinks(parseFigureRow(id, body), ({ figure }) =>
-        figure.kind === 'tune'
+      return parsedLinks(parseFigureRow(id, body), ({ hand, group, figure }) => [
+        { field: 'group', to: `group ${hand}-figure-group/${group}` },
+        ...(figure.kind === 'tune'
           ? [
               ...(figure.use === 'ends'
                 ? [{ field: 'figure.between', to: `figure rh-${figure.between}` }]
                 : []),
               { field: 'figure.withoutTune', to: `figure rh-${figure.withoutTune}` },
             ]
-          : [],
-      )
+          : []),
+      ])
     case 'exercise':
+      return parsedLinks(parseExercise(id, body), ({ group }) => [
+        { field: 'group', to: `group exercise-group/${group}` },
+      ])
+    case 'group':
+      return parsedLinks(parseGroup(id, body), ({ shelf }) =>
+        shelf ? [{ field: 'shelf', to: `group exercise-shelf/${shelf}` }] : [],
+      )
     case 'document':
       return []
   }

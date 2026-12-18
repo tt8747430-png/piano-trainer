@@ -1,19 +1,5 @@
-export const EXERCISE_GROUPS = [
-  'scales',
-  'arpeggios',
-  'barryHarris',
-  'jonny',
-  'virtuoso',
-  'fiveFinger',
-] as const
-export type ExerciseGroup = (typeof EXERCISE_GROUPS)[number]
-
-export const EXERCISE_SHELVES = ['technique', 'jazz'] as const
-export type ExerciseShelf = (typeof EXERCISE_SHELVES)[number]
-export const SHELF_GROUPS: Readonly<Record<ExerciseShelf, readonly ExerciseGroup[]>> = {
-  technique: ['virtuoso', 'fiveFinger'],
-  jazz: ['barryHarris', 'jonny'],
-}
+export type ExerciseGroup = string
+export type ExerciseShelf = string
 
 export type ExerciseId = string
 

@@ -1,10 +1,10 @@
 import { contentOfKind, perContentRevision } from '@/shared/api/content'
-import { inContentOrder, isOneOf } from '@/shared/lib'
+import { groupName, groupsOf, isGroupIn, type Group } from '@/entities/group/@x/exercise'
+import type { LocalText } from '@/shared/i18n/local-text'
+import { inContentOrder } from '@/shared/lib'
 import type { HanonFigure, HanonNumber } from '@/shared/lib/exercise'
 import { parseExercise, type Exercise } from './exercise-schema'
 import {
-  EXERCISE_SHELVES,
-  SHELF_GROUPS,
   type ExerciseDrill,
   type ExerciseGroup,
   type ExerciseId,
@@ -39,10 +39,22 @@ export function hanonFigure(number: HanonNumber): HanonFigure {
 export const exercisesIn = (group: ExerciseGroup): readonly Exercise[] =>
   allExercises().filter((exercise) => exercise.group === group)
 
-export const isExerciseShelf = isOneOf(EXERCISE_SHELVES)
+export const exerciseShelves = (): readonly Group[] => groupsOf('exercise-shelf')
+
+export const isExerciseShelf = (value: unknown): value is ExerciseShelf =>
+  isGroupIn('exercise-shelf', value)
+
+export const groupsOnShelf = (shelf: ExerciseShelf): readonly Group[] =>
+  groupsOf('exercise-group').filter((group) => group.shelf === shelf)
 
 export const shelfOf = (group: ExerciseGroup): ExerciseShelf | undefined =>
-  EXERCISE_SHELVES.find((shelf) => SHELF_GROUPS[shelf].includes(group))
+  groupsOf('exercise-group').find(({ key }) => key === group)?.shelf
 
 export const exercisesOnShelf = (shelf: ExerciseShelf): readonly Exercise[] =>
-  SHELF_GROUPS[shelf].flatMap(exercisesIn)
+  groupsOnShelf(shelf).flatMap(({ key }) => exercisesIn(key))
+
+export const exerciseGroupName = (group: ExerciseGroup, locale: keyof LocalText): string =>
+  groupName('exercise-group', group)?.[locale] ?? group
+
+export const exerciseShelfName = (shelf: ExerciseShelf, locale: keyof LocalText): string =>
+  groupName('exercise-shelf', shelf)?.[locale] ?? shelf

@@ -1,7 +1,6 @@
 import * as v from 'valibot'
 import { parseFigure } from '@/shared/lib/arrangement'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
-import { LEFT_FIGURE_GROUPS, RIGHT_FIGURE_GROUPS } from './types'
 
 const readable = (text: string) => {
   try {
@@ -52,14 +51,14 @@ const common = {
 const rightFigure = v.strictObject({
   ...common,
   hand: v.literal('rh'),
-  group: v.picklist(RIGHT_FIGURE_GROUPS),
+  group: filledText,
   figure: v.variant('kind', [eventsFigure, tuneFigure]),
 })
 
 const leftFigure = v.strictObject({
   ...common,
   hand: v.literal('lh'),
-  group: v.picklist(LEFT_FIGURE_GROUPS),
+  group: filledText,
   figure: eventsFigure,
 })
 

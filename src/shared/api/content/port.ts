@@ -14,6 +14,7 @@ const CONTENT_KINDS = [
   'style',
   'figure',
   'document',
+  'group',
 ] as const
 export type ContentKind = (typeof CONTENT_KINDS)[number]
 

@@ -4,6 +4,7 @@ import { collectionSchema } from '@/entities/book'
 import { documentSchema } from '@/entities/document'
 import { courseOrderSchema, courseRecordSchema } from '@/entities/course'
 import { exerciseSchema } from '@/entities/exercise'
+import { groupSchema } from '@/entities/group'
 import { journeySchema, lessonSchema } from '@/entities/lesson'
 import { templateSchema } from '@/entities/own-lessons'
 import { figureSchema, patternSchema, styleSchema } from '@/entities/pattern'
@@ -25,6 +26,7 @@ const SCHEMAS: Readonly<Record<ContentKind, v.GenericSchema>> = {
   style: styleSchema,
   figure: figureSchema,
   document: documentSchema,
+  group: groupSchema,
 }
 
 export const contentJsonSchemas = () =>

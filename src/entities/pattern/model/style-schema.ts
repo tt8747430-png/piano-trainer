@@ -1,7 +1,7 @@
 import * as v from 'valibot'
+import { PATTERN_FAMILY } from './style-types'
 import { DRUM_VOICES, SHEET_METERS } from '@/shared/lib/arrangement'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
-import { BAND_FAMILIES } from './style-types'
 
 const drumLine = v.pipe(
   v.string(),
@@ -25,7 +25,13 @@ const variation = v.strictObject({
 export const styleSchema = v.strictObject({
   id: filledText,
   order: contentOrder,
-  family: v.picklist(BAND_FAMILIES),
+  family: v.pipe(
+    filledText,
+    v.check(
+      (family) => family !== PATTERN_FAMILY,
+      'The piano patterns family holds your own patterns',
+    ),
+  ),
   name: textFor(true),
   tempo: v.pipe(v.number(), v.integer(), v.minValue(1)),
   meter: v.optional(v.picklist(SHEET_METERS)),

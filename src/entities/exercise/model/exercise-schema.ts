@@ -22,7 +22,7 @@ import {
   TONALITIES,
   VOICINGS,
 } from './choice'
-import { EXERCISE_DRILLS, EXERCISE_GROUPS } from './types'
+import { EXERCISE_DRILLS } from './types'
 
 const on = v.optional(v.literal(true))
 const octaves = v.picklist(OCTAVES)
@@ -93,7 +93,7 @@ function exerciseSchemas(published: boolean) {
     id: filledText,
     order: contentOrder,
     drill: v.picklist(EXERCISE_DRILLS),
-    group: v.picklist(EXERCISE_GROUPS),
+    group: filledText,
     stage: v.picklist(STAGES),
     name: text,
     mark: v.optional(filledText),

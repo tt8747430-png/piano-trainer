@@ -268,14 +268,10 @@ export function StyleRows({
       }}
       className="flex flex-col gap-6"
     >
-      {book.families.map(({ family, styles }) => (
-        <section
-          key={family}
-          aria-label={t(`chordPlayer.families.${family}`)}
-          className="flex flex-col gap-2"
-        >
+      {book.families.map(({ family, name, styles }) => (
+        <section key={family} aria-label={localText(name, locale)} className="flex flex-col gap-2">
           <h3 className="font-sans text-base/[normal] font-semibold lg:text-subhead/[normal]">
-            {t(`chordPlayer.families.${family}`)}
+            {localText(name, locale)}
           </h3>
           <div className="flex flex-col gap-4">
             {byShelf(styles).map((run) => (

@@ -91,9 +91,9 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
     }
   })
   return {
-    groups: styles.map(({ style }) => ({
+    groups: styles.map(({ style, name }) => ({
       id: style,
-      name: t(`practice:progressions.style.${style}`),
+      name: localText(name, locale),
     })),
     items: [...library, ...mine],
   }

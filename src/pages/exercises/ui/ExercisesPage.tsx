@@ -1,5 +1,7 @@
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { exerciseShelfName } from '@/entities/exercise'
+import { useLocale } from '@/shared/i18n'
 import { BackButton } from '@/shared/ui'
 import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
 import { useExerciseLibrary } from '../model/use-exercise-library'
@@ -8,7 +10,7 @@ export function ExercisesPage() {
   const { t } = useTranslation('practice')
   const { book: shelf, ...view } = useSearch({ from: '/shell/practice/exercises' })
   const { groups, items } = useExerciseLibrary(shelf)
-  const title = t(`exercises.shelves.${shelf}`)
+  const title = exerciseShelfName(shelf, useLocale())
   const { editing, edit } = useArrangeMode()
   const newDial = useLibraryNew('exercises', [])
   return (

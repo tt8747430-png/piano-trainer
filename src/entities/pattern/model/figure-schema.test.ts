@@ -27,7 +27,7 @@ describe('parseFigureRow', () => {
     ['another figure', 'id', row({ id: 'rh-b2' })],
     ['an id without its hand', undefined, row({ id: 'b1' })],
     ['a hand the piano does not have', 'hand', row({ hand: 'feet' })],
-    ['a group of the other hand', 'group', row({ group: 'held' })],
+    ['a group left empty', 'group', row({ group: '' })],
     ['an order below one', 'order', row({ order: 0 })],
     [
       'events it cannot read',

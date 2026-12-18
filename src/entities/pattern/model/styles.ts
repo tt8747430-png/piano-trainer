@@ -18,7 +18,8 @@ import {
   type StyleEntry,
   type StyleVariationEntry,
 } from './style-schema'
-import { STYLE_FAMILIES, type StyleFamily } from './style-types'
+import { groupsOf } from '@/entities/group/@x/pattern'
+import { PATTERN_FAMILY, type StyleFamily } from './style-types'
 
 export interface Style {
   readonly id: string
@@ -84,7 +85,7 @@ const builtInStyles = perContentRevision((): readonly Style[] =>
 
 const patternStyle = (pattern: BookPattern): Style => ({
   id: `pattern:${pattern.ref}`,
-  family: 'patterns',
+  family: PATTERN_FAMILY,
   name: pattern.name,
   tempo: 90,
   meter: '4/4',
@@ -105,7 +106,11 @@ export function defaultStyleId(): string {
 export interface StyleBook {
   readonly styles: readonly Style[]
   get(id: string): Style
-  readonly families: readonly { readonly family: StyleFamily; readonly styles: readonly Style[] }[]
+  readonly families: readonly {
+    readonly family: StyleFamily
+    readonly name: LocalText
+    readonly styles: readonly Style[]
+  }[]
 }
 
 export function styleBook(book: PatternBook): StyleBook {
@@ -118,10 +123,13 @@ export function styleBook(book: PatternBook): StyleBook {
   return {
     styles,
     get: (id) => byId.get(id) ?? fallback,
-    families: STYLE_FAMILIES.map((family) => ({
-      family,
-      styles: styles.filter((style) => style.family === family),
-    })).filter((group) => group.styles.length > 0),
+    families: groupsOf('style-family')
+      .map(({ key: family, name }) => ({
+        family,
+        name,
+        styles: styles.filter((style) => style.family === family),
+      }))
+      .filter((group) => group.styles.length > 0),
   }
 }
 

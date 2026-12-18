@@ -12,9 +12,6 @@ export type LeftFigureId = string
 
 export type FigureHand = 'rh' | 'lh'
 
-export const RIGHT_FIGURE_GROUPS = ['chords', 'broken', 'moving', 'tune', 'styles'] as const
-export const LEFT_FIGURE_GROUPS = ['held', 'octaves', 'arpeggios', 'lines', 'styles'] as const
-
 export type PatternId = string
 
 export const PATTERN_ROLES = ['song', 'chords'] as const

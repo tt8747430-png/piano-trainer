@@ -7,6 +7,8 @@ import {
   exerciseChoice,
   exerciseOf,
   isExerciseId,
+  exerciseGroupName,
+  exerciseShelfName,
   shelfOf,
   tempoKey,
   type Exercise,
@@ -87,9 +89,9 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
     [performance],
   )
   const shownBars = Math.min(OPENING_BARS, performance.bars.length)
-  const group = t(`practice:exercises.groups.${exercise.group}`)
+  const group = exerciseGroupName(exercise.group, locale)
   const shelf = shelfOf(exercise.group)
-  const source = shelf ? `${group} · ${t(`practice:exercises.shelves.${shelf}`)}` : group
+  const source = shelf ? `${group} · ${exerciseShelfName(shelf, locale)}` : group
   const reached = useProgress(selectTempo(tempoKey(exercise, choice)))
   const tempo = search.tempo ?? reached ?? exercise.tempo
   const name = exercise.fields.hanon

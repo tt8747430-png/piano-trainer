@@ -3,7 +3,7 @@ import { BookmarkPlus, PencilLine, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePracticeLibraryStoreApi, type OwnProgression } from '@/entities/practice-library'
-import type { LibraryProgression } from '@/entities/progression-library'
+import { progressionStyleName, type LibraryProgression } from '@/entities/progression-library'
 import {
   deleteProgression,
   PracticeFavouriteButton,
@@ -69,7 +69,7 @@ export function ProgressionScreen({
         ? shown.title
         : ''
   const about = library
-    ? `${localText(library.character, locale)} · ${t(`progressions.style.${library.style}`)}`
+    ? `${localText(library.character, locale)} · ${progressionStyleName(library.style, locale)}`
     : undefined
   const listed = library ?? own
   const tools = (
