@@ -1,3 +1,4 @@
+import fingeringRows from './data/fingerings.json'
 import { isBlackKey } from './keyboard'
 import { pitchClassOf, type SpelledNote } from './note'
 import { midi, type Midi } from './pitch'
@@ -5,6 +6,8 @@ import {
   isHeptatonic,
   isMode,
   relatedScale,
+  SCALE_KINDS,
+  scaleFingeringTable,
   scaleIntervals,
   spellScale,
   type ScaleKind,
@@ -18,79 +21,27 @@ export const FINGERS: readonly Finger[] = [1, 2, 3, 4, 5]
 export const FINGERINGS = ['thumb', 'scale'] as const
 export type Fingering = (typeof FINGERINGS)[number]
 
-type FingeringTable = 'major' | 'natural' | 'pent' | 'blues'
-
-const OWN_TABLE: Readonly<Partial<Record<ScaleKind, FingeringTable>>> = {
-  major: 'major',
-  natural: 'natural',
-  harmonic: 'natural',
-  melodic: 'natural',
-  harmonicMajor: 'major',
-  pent: 'pent',
-  blues: 'blues',
-}
+type FingeringTable = string
 
 type Run = Readonly<Record<Hand, string>>
-const fingers = (rh: string, lh: string): Run => ({ rh, lh })
-const C_SHAPE = fingers('12312345', '54321321')
 
-const RUNS: Readonly<Record<FingeringTable, Readonly<Partial<Record<number, Run>>>>> = {
-  major: {
-    0: C_SHAPE,
-    1: fingers('23123412', '32143213'),
-    2: C_SHAPE,
-    3: fingers('31234123', '32143213'),
-    4: C_SHAPE,
-    5: fingers('12341234', '54321321'),
-    6: fingers('23412312', '43213214'),
-    7: C_SHAPE,
-    8: fingers('34123123', '32143213'),
-    9: C_SHAPE,
-    10: fingers('41231234', '32143213'),
-    11: fingers('12312345', '43214321'),
-  },
-  natural: {
-    0: C_SHAPE,
-    1: fingers('34123123', '32143213'),
-    2: C_SHAPE,
-    3: fingers('31234123', '21432132'),
-    4: C_SHAPE,
-    5: fingers('12341234', '54321321'),
-    6: fingers('34123123', '43213214'),
-    7: C_SHAPE,
-    8: fingers('34123123', '32132143'),
-    9: C_SHAPE,
-    10: fingers('41231234', '21321432'),
-    11: fingers('12312345', '43214321'),
-  },
-  pent: {
-    0: fingers('123123', '321213'),
-    1: fingers('231234', '321321'),
-    2: fingers('123123', '432121'),
-    3: fingers('123123', '432121'),
-    4: fingers('123123', '432121'),
-    5: fingers('123123', '321213'),
-    6: fingers('123123', '432121'),
-    7: fingers('123123', '321213'),
-    8: fingers('231212', '321321'),
-    9: fingers('123123', '432121'),
-    10: fingers('212123', '321213'),
-    11: fingers('123123', '321321'),
-  },
-  blues: {
-    0: fingers('1234123', '4214321'),
-    1: fingers('2123412', '2143212'),
-    2: fingers('1234123', '4214321'),
-    3: fingers('1231234', '4321321'),
-    4: fingers('1234123', '4214321'),
-    5: fingers('1231234', '4321321'),
-    6: fingers('2123412', '4321214'),
-    7: fingers('1234123', '4214321'),
-    8: fingers('1231234', '4321432'),
-    9: fingers('1234123', '4214321'),
-    10: fingers('1231234', '4321321'),
-    11: fingers('1231234', '5321321'),
-  },
+const RUNS: ReadonlyMap<FingeringTable, readonly Run[]> = new Map(
+  Object.entries(fingeringRows).map(([table, runs]): [FingeringTable, readonly Run[]] => {
+    if (runs.length !== 12)
+      throw new Error(`Fingering table "${table}" needs a run on each of the 12 keys`)
+    for (const run of runs)
+      if (!/^[1-5]+$/.test(run.rh) || !/^[1-5]+$/.test(run.lh))
+        throw new Error(
+          `Fingering table "${table}": "${run.rh}" or "${run.lh}" is not a run of fingers`,
+        )
+    return [table, runs]
+  }),
+)
+
+for (const kind of SCALE_KINDS) {
+  const table = scaleFingeringTable(kind)
+  if (table !== undefined && !RUNS.has(table))
+    throw new Error(`Scale "${kind}": no fingering table "${table}"`)
 }
 
 function toFinger(n: number): Finger {
@@ -100,13 +51,13 @@ function toFinger(n: number): Finger {
 }
 
 function tableRun(table: FingeringTable, root: SpelledNote, hand: Hand): Finger[] {
-  const run = RUNS[table][pitchClassOf(root)]
+  const run = RUNS.get(table)?.[pitchClassOf(root)]
   if (!run) throw new RangeError(`The ${table} table has no fingering on ${pitchClassOf(root)}`)
   return [...run[hand]].map((digit) => toFinger(Number(digit)))
 }
 
 function tableFor(kind: ScaleKind, root: SpelledNote, hand: Hand): FingeringTable | undefined {
-  const own = OWN_TABLE[kind]
+  const own = scaleFingeringTable(kind)
   if (kind !== 'melodic' || own === undefined) return own
   const tones = spellScale(root, kind)
   const thumbOnBlack = tableRun(own, root, hand).some((finger, i) => {
@@ -273,10 +224,12 @@ export function arpeggioFingering(keys: readonly Midi[], hand: Hand): Finger[] {
 }
 
 export const hasStandardFingering = (kind: ScaleKind): boolean =>
-  OWN_TABLE[kind] !== undefined || isMode(kind) || kind === 'chromatic'
+  scaleFingeringTable(kind) !== undefined || isMode(kind) || kind === 'chromatic'
 
 export const ownFingering = (kind: ScaleKind, start: number): Fingering =>
-  (OWN_TABLE[kind] && start === 0) || kind === 'chromatic' ? 'scale' : 'thumb'
+  (scaleFingeringTable(kind) !== undefined && start === 0) || kind === 'chromatic'
+    ? 'scale'
+    : 'thumb'
 
 export const fingeringsOf = (kind: ScaleKind, start: number): readonly Fingering[] =>
   isHeptatonic(kind) && hasStandardFingering(kind) ? FINGERINGS : [ownFingering(kind, start)]

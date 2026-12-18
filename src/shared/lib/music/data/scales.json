@@ -4,6 +4,7 @@
     "family": "keys",
     "intervals": ["r", "M2", "M3", "P4", "P5", "M6", "M7"],
     "minor": false,
+    "fingering": "major",
     "related": {
       "kind": "natural",
       "degree": 5,
@@ -23,6 +24,7 @@
     "family": "keys",
     "intervals": ["r", "M2", "m3", "P4", "P5", "m6", "m7"],
     "minor": true,
+    "fingering": "natural",
     "related": {
       "kind": "major",
       "degree": 2,
@@ -42,6 +44,7 @@
     "family": "keys",
     "intervals": ["r", "M2", "m3", "P4", "P5", "m6", "M7"],
     "minor": true,
+    "fingering": "natural",
     "related": {
       "kind": "major",
       "degree": 2,
@@ -61,6 +64,7 @@
     "family": "keys",
     "intervals": ["r", "M2", "m3", "P4", "P5", "M6", "M7"],
     "minor": true,
+    "fingering": "natural",
     "related": {
       "kind": "major",
       "degree": 2,
@@ -180,6 +184,7 @@
     "family": "blues",
     "intervals": ["r", "M2", "M3", "P5", "M6"],
     "minor": false,
+    "fingering": "pent",
     "related": {
       "kind": "mpent",
       "degree": 4,
@@ -255,6 +260,7 @@
       "m7"
     ],
     "minor": true,
+    "fingering": "blues",
     "related": {
       "kind": "majorBlues",
       "degree": 1,
@@ -334,6 +340,7 @@
     "family": "other",
     "intervals": ["r", "M2", "M3", "P4", "P5", "m6", "M7"],
     "minor": false,
+    "fingering": "major",
     "name": {
       "en": "Harmonic major",
       "ru": "Гармонический мажор"
