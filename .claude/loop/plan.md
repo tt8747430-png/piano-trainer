@@ -12,7 +12,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
 - Reached: repository design written (t6-plan Architecture); building lesson/course repositories, made store moved to entities/course/model/made
 - Checklist: Finish lessons, then clean the audit
-- Steps: Lessons and courses: learner names, record, i18n (45%); Audit B: data aliases, duplicates, dead exports (0%); Audit C: fallbacks that hide missing data (0%); Audit D: song versions cleanup (0%); Audit F: own/my/mine in other kinds (0%); T6 next kinds, ItemRef and Collection (0%)
+- Steps: Lessons and courses: learner names, record, i18n (72%); Audit B: data aliases, duplicates, dead exports (0%); Audit C: fallbacks that hide missing data (0%); Audit D: song versions cleanup (0%); Audit F: own/my/mine in other kinds (0%); T6 next kinds, ItemRef and Collection (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -39,6 +39,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-18; local session) "be should make propeer separations like the SOLID principles, because the app doesnt care where the courdse comes from it just needs a course and we need to improve this architecture" (Design in t6-plan.md › Architecture: a repository port per kind that screens depend on, two sources behind it (the app's content, the learner's saves) composed into one, injected at the composition root; screens ask what an item allows, never where it is from.)
 
 - [ ] (owner, 2026-12-18; local session) "make so that the progress report survives compactiosn" (Plan: the checklist's title, steps and percents are written to plan.md's Now block by loop.mjs; the session-context hook prints them at every start and compaction with the instruction to lay the same checklist again.)
+
+- [ ] (owner, 2026-12-18; local session) "The made name is very bad. It's not understandable." (Answer: the two places are named the app's catalog and the learner's personal library: catalogCourseSource / personalCourseSource, PersonalStore, PersonalCourse, the screen's parts PersonalLibrary…; "made" is gone everywhere.)
+
+- [ ] (owner, 2026-12-18; local session) "why i dont see your progress in the chat repor t" (Answer: after the compaction the checklist was kept only in plan.md (loop.mjs --progress) and not laid again with plan_steps. Fixed: laid again; each step now goes to both report_progress and loop.mjs --progress.)
+
+- [ ] (owner, 2026-12-18; local session) "Make this also survive compaction." (Answer: the session-context hook now opens with a FIRST ACTION line holding the exact plan_steps title and steps and the percents to report, built from Now's Checklist/Steps; and a memory rule says the same.)
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 

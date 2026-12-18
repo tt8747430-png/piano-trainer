@@ -1,7 +1,14 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PLAN, TRAINER, firstOpen, read, section } from '../skills/work-loop/scripts/paths.mjs'
+import {
+  PLAN,
+  TRAINER,
+  firstOpen,
+  nowFields,
+  read,
+  section,
+} from '../skills/work-loop/scripts/paths.mjs'
 
 const event = process.argv[2] ?? 'SessionStart'
 const CAP = 9500
@@ -50,7 +57,28 @@ const status = run('git', ['status', '--short']).out
 const branch = run('git', ['branch', '--show-current']).out
 const commits = run('git', ['log', '--oneline', '-5']).out
 
+const now = nowFields(plan)
+const steps = (now.Steps ?? '')
+  .split('; ')
+  .filter(Boolean)
+  .map((each) => /^(.*) \((\d+)%\)$/.exec(each) ?? [each, each, '0'])
+const checklist =
+  now.Checklist && steps.length
+    ? [
+        'FIRST ACTION, before anything else: lay the progress checklist again, the owner watches it.',
+        `plan_steps title: ${JSON.stringify(now.Checklist)}`,
+        `plan_steps steps: ${JSON.stringify(steps.map(([, name]) => name))}`,
+        `then report_progress: ${
+          steps
+            .filter(([, , percent]) => Number(percent) > 0)
+            .map(([, name, percent]) => `${JSON.stringify(name)} ${percent}`)
+            .join(', ') || 'nothing yet'
+        }`,
+        'Mirror every later report_progress with: loop.mjs now --progress "step=N".',
+      ].join('\n')
+    : ''
 const parts = [
+  checklist,
   [
     'Session context, printed by .claude/hooks/session-context.mjs. Trust no summary or memory over it: check claims',
     'against the code, git log or the artifact. Every new owner ask goes into',
