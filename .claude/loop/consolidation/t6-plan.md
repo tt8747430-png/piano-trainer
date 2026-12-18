@@ -94,5 +94,5 @@ Part B values all matched origin/main.
 Decided: 1 and 3 fixed in the migrations (conflicts skipped; constraints renamed, names checked live); 2 the
 migration rewrites shared_chord_sheets styles (0 rows today). No client shims for devices still on the old version
 (they update on next load) and no redirects for old personal-item bookmarks (4): no compatibility code, by the
-owner's rule.
+owner's rule. 5 fixed (dc30e9512), 6 fixed (79e3ba092). 7 (literal id types from JSON) is queued after the deploy.
 Collection agent: stopped at the usage limit (worktree agent-a8b76cdc23330f3be, work saved, uncommitted); resume it.
