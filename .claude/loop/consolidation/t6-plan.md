@@ -37,6 +37,16 @@ own/my/mine/made names). What follows is the order and what is left.
    cloud copy too. Admin create paths refuse the five personal shapes. Written now, applied only with the next deploy
    to main (the owner's call; the live app still reads the old names): the own_lessons table and pt-own-lessons key
    renamed to personal_library / pt-personal-library, and public_items.source_id (my-N, pattern/my-N) rewritten.
-7. One `Collection` (song folders, practice folders, voicing folders).
+7. One `Collection` (song folders, practice folders, voicing folders), after step 6 lands (same saves). Today three
+   shapes: song folders (`SavedFolder {id, parent, name?, look, songs}` plus home, archive, trash in pt-library);
+   practice folders (`LibraryFolder {id, name}` plus `placed` item→place and `sequence` per place in each
+   arrangement of pt-practice-library); voicing folders (a folder name on each voicing). End state, in
+   entities/library: `Collection {id, kind: 'songs' | 'exercises' | 'accompaniment' | 'progressions' | 'voicings',
+   name, look?, parent: id | null, items: readonly string[]}` (items in order, ids of that kind). The catalog's
+   collections (song collections, exercise and pattern groups, progression styles) are read as Collections too, so a
+   library screen shows one list of collections whoever made them; the learner's are `folder-N`. What stays per
+   library is view state, not folders: home, archive and trash for songs; order, names and hidden for practice
+   places. Each store moves by a tested step (folders → collections; placed/sequence → each collection's items; a
+   voicing's folder name → a voicing collection). One kit part shows a collection row for every library.
 
 Not in T6: songs and progressions as one kind (T7).
