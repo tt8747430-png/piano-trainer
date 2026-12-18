@@ -247,6 +247,7 @@ export function tempoOntoBars(body: Body): Body {
 
 interface WrittenBar {
   readonly start: Tick
+  readonly ticks: Tick
   readonly meter: Meter
 }
 
@@ -265,7 +266,7 @@ function barBeats(token: string, meterBeats: number): number {
   return sharing ? meterBeats : given
 }
 
-function writtenBars(lines: readonly string[], meter: Meter): WrittenBar[] {
+export function writtenBars(lines: readonly string[], meter: Meter): WrittenBar[] {
   const bars: WrittenBar[] = []
   let now = meter
   let start = 0
@@ -273,8 +274,9 @@ function writtenBars(lines: readonly string[], meter: Meter): WrittenBar[] {
     const change = readChangeMark(token)
     if (change?.meterChange) now = change.meterChange.meter
     if (!isBarToken(token)) continue
-    bars.push({ start, meter: now })
-    start += beatsToTicks(barBeats(token, beatsPerBar(now)))
+    const ticks = beatsToTicks(barBeats(token, beatsPerBar(now)))
+    bars.push({ start, ticks, meter: now })
+    start += ticks
   }
   return bars
 }

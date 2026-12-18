@@ -8,6 +8,7 @@ export {
   type ReadBar,
   type ReadNote,
   type ReadScore,
+  type ReadSpan,
 } from './read'
 export { scoreToMusicXml } from './write'
 

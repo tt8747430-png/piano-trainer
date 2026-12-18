@@ -468,6 +468,15 @@ export function unrollRepeats(draft: Draft): Draft {
     draft.pedal.map((event) => ({ ...event, startTick: event.tick })),
     (event) => event,
   ).map(({ startTick, ...event }) => ({ ...event, tick: startTick }))
+  const spans = moved(
+    draft.spans.map((span) => ({ span, startTick: span.from })),
+    (item) => item,
+  ).map(({ span, startTick }) => ({
+    ...span,
+    from: startTick,
+    to: startTick + span.to - span.from,
+  }))
+  const rests = moved(draft.rests, (rest) => rest)
   return versesInOrder({
     ...withEveryStaff(
       withSlots(
@@ -477,6 +486,8 @@ export function unrollRepeats(draft: Draft): Draft {
       (from) => notes(from),
     ),
     pedal,
+    spans,
+    rests,
   })
 }
 

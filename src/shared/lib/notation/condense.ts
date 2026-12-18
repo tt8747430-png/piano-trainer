@@ -1,4 +1,4 @@
-import type { BarClefs, NoteVoice } from '@/shared/lib/music'
+import type { BarClefs, NoteVoice, PartPlace } from '@/shared/lib/music'
 import { NOTE_VOICES } from '@/shared/lib/music'
 import type { Condensed, SingleStaff, TimedMusic, TimedNote } from './types'
 import { staffPlace } from './types'
@@ -100,8 +100,19 @@ export function condensedMusic(
     for (const [first, from] of clefFrom) if (from !== first) moved = clefsMoved(moved, from, first)
     return moved === clefs ? bar : { ...bar, clefs: moved }
   })
+  const placed = <P extends PartPlace>(part: P): P => {
+    const to = part.hand === 'staff' ? into.get(part.staff ?? 0) : undefined
+    return to ? { ...part, staff: to.first, ...(to.voice === 1 ? {} : { voice: to.voice }) } : part
+  }
   return {
-    music: { ...music, notes, staves, bars },
+    music: {
+      ...music,
+      notes,
+      staves,
+      bars,
+      ...(music.spans ? { spans: music.spans.map(placed) } : {}),
+      ...(music.rests ? { rests: music.rests.map(placed) } : {}),
+    },
     groups: used,
   }
 }

@@ -19,6 +19,9 @@ import type {
   TimeSignature,
   TempoUnit,
   OtherVoice,
+  PlacedRest,
+  PlacedSpan,
+  Span,
 } from '@/shared/lib/music'
 
 export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128
@@ -72,6 +75,9 @@ export interface TimedMusic {
   })[]
   readonly notes: readonly TimedNote[]
   readonly ossia?: readonly TimedNote[]
+  readonly spans?: readonly PlacedSpan[]
+  readonly ossiaSpans?: readonly PlacedSpan[]
+  readonly rests?: readonly PlacedRest[]
   readonly chords: readonly {
     readonly startTick: Tick
     readonly symbol: string
@@ -117,6 +123,7 @@ export interface RestEvent extends InTuplet {
   readonly tick: Tick
   readonly duration: Duration
   readonly hidden: boolean
+  readonly marks?: NoteMarks
 }
 
 export type ScoreEvent = NotesEvent | RestEvent
@@ -172,6 +179,8 @@ export type StaffVoices = Readonly<Record<PianoStaff, readonly ScoreVoice[]>> &
 
 export type Condensed = readonly (readonly SingleStaff[])[]
 
+export type ScoreSpan = Span & { readonly staff: StaffId }
+
 export interface NotationLayout {
   readonly staves?: readonly StaffId[]
   readonly pitch?: 'concert' | 'written'
@@ -197,4 +206,6 @@ export interface Score {
   readonly measures: readonly Measure[]
   readonly pickup?: true
   readonly condensed?: Readonly<Partial<Record<SingleStaff, readonly SingleStaff[]>>>
+  readonly spans?: readonly ScoreSpan[]
+  readonly ossiaSpans?: readonly ScoreSpan[]
 }

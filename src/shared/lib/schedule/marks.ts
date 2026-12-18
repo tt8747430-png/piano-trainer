@@ -22,6 +22,10 @@ import {
   type TrillAccidental,
   isPaired,
   pairedLevels,
+  type HairpinSpan,
+  type PlacedRest,
+  type PlacedSpan,
+  type Tick,
 } from '@/shared/lib/music'
 import { partOf } from './legato'
 import type { NoteSound } from './schedule'
@@ -76,8 +80,7 @@ const {
   unstress: UNSTRESS,
 } = playback.articulations
 const OPEN_HAIRPIN: Readonly<Record<'cresc' | 'dim', number>> = playback.hairpin
-const hairpinSpread = (marks: NoteMarks): number =>
-  marks.hairpinPoco ? 0.5 : marks.hairpinMolto ? 2 : 1
+const hairpinSpread = (span: HairpinSpan): number => (span.poco ? 0.5 : span.molto ? 2 : 1)
 const {
   glissStep: GLISS_STEP,
   rollStep: ROLL_STEP,
@@ -247,44 +250,75 @@ function ornamented(main: NoteSound, marks: NoteMarks, timing: MarkTiming): Note
   }))
 }
 
-export function loudness(notes: readonly PerformanceNote[]): number[] {
+interface Ramp {
+  readonly from: number
+  readonly to: number
+  readonly start: number
+  readonly end: number
+}
+
+interface Struck {
+  readonly tick: Tick
+  readonly marks?: NoteMarks | undefined
+  readonly index?: number
+}
+
+export function loudness(
+  notes: readonly PerformanceNote[],
+  spans: readonly PlacedSpan[] = [],
+  rests: readonly PlacedRest[] = [],
+): number[] {
   const levels = notes.map(() => 1)
   const parts = new Set(notes.map(partOf))
+  const hairpins = spans.filter((span): span is HairpinSpan & PlacedSpan => span.kind === 'hairpin')
   for (const part of parts) {
-    const order = notes
-      .map((n, i) => ({ n, i }))
-      .filter(({ n }) => partOf(n) === part)
-      .sort((a, b) => a.n.startTick - b.n.startTick)
+    const order: Struck[] = [
+      ...rests
+        .filter((rest) => partOf(rest) === part && rest.marks.dynamic)
+        .map((rest) => ({ tick: rest.startTick, marks: rest.marks })),
+      ...notes.flatMap((n, index) =>
+        partOf(n) === part ? [{ tick: n.startTick, marks: n.marks, index }] : [],
+      ),
+    ].sort((a, b) => a.tick - b.tick)
+    const waiting = hairpins.filter((span) => partOf(span) === part).sort((a, b) => a.from - b.from)
     let level = 1
-    let ramp: { from: number; to: number; start: number; end: number } | null = null
-    for (const [k, { n, i }] of order.entries()) {
-      const marks = n.marks
-      if (ramp && n.startTick > ramp.start) {
-        const done = n.startTick >= ramp.end
+    let ramp: Ramp | null = null
+    const swell = (before: number, k: number): Ramp | null => {
+      let started: Ramp | null = null
+      while (waiting[0] && waiting[0].from < before) {
+        const span = waiting[0]
+        waiting.shift()
+        const later = order.slice(k).filter((next) => next.tick > span.from)
+        const stop = later.find((next) => next.marks?.dynamic || next.tick >= span.to)
+        const end = stop ? Math.min(stop.tick, span.to) : span.to
+        const dynamic = stop && stop.tick <= span.to ? stop.marks?.dynamic : undefined
+        const open = level * (1 + (OPEN_HAIRPIN[span.form] - 1) * hairpinSpread(span))
+        const target = dynamic && (playOf(dynamic).strike ?? playOf(dynamic).level)
+        const along =
+          target !== undefined &&
+          stop?.marks?.dynamicQualifier !== 'subito' &&
+          (span.form === 'cresc' ? target > level : target < level)
+        const to = span.niente && span.form === 'dim' ? 0 : along ? target : open
+        started = { from: level, to, start: span.from, end }
+      }
+      return started
+    }
+    for (const [k, here] of order.entries()) {
+      const marks = here.marks
+      ramp = swell(here.tick, k) ?? ramp
+      if (ramp && here.tick > ramp.start) {
+        const done = here.tick >= ramp.end
         level = done
           ? ramp.to
-          : ramp.from +
-            ((ramp.to - ramp.from) * (n.startTick - ramp.start)) / (ramp.end - ramp.start)
+          : ramp.from + ((ramp.to - ramp.from) * (here.tick - ramp.start)) / (ramp.end - ramp.start)
         if (done) ramp = null
       }
       const play = marks?.dynamic ? playOf(marks.dynamic) : {}
       const struck = play.strike ?? level * (play.stress ?? 1)
       if (play.level !== undefined) level = play.level
-      if (marks?.hairpin === 'cresc' || marks?.hairpin === 'dim') {
-        const later = order.slice(k + 1).filter(({ n: next }) => next.startTick > n.startTick)
-        const stop = later.find(({ n: next }) => next.marks?.dynamic || next.marks?.hairpin)
-        const end = stop?.n.startTick ?? later.at(-1)?.n.startTick
-        const dynamic = stop?.n.marks?.dynamic
-        const open = level * (1 + (OPEN_HAIRPIN[marks.hairpin] - 1) * hairpinSpread(marks))
-        const target = dynamic && (playOf(dynamic).strike ?? playOf(dynamic).level)
-        const along =
-          target !== undefined &&
-          stop?.n.marks?.dynamicQualifier !== 'subito' &&
-          (marks.hairpin === 'cresc' ? target > level : target < level)
-        const to = marks.niente && marks.hairpin === 'dim' ? 0 : along ? target : open
-        ramp = end === undefined ? null : { from: level, to, start: n.startTick, end }
-      }
-      levels[i] = play.level !== undefined && play.strike === undefined ? level : struck
+      ramp = swell(here.tick + 1, k + 1) ?? ramp
+      if (here.index !== undefined)
+        levels[here.index] = play.level !== undefined && play.strike === undefined ? level : struck
     }
   }
   return softened(notes, levels)

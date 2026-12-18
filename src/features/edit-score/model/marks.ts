@@ -5,7 +5,6 @@ import {
   type Articulation,
   type Dynamic,
   type Expression,
-  type Hairpin,
   type NoteMarks,
   type OctaveLine,
   type Ornament,
@@ -33,8 +32,6 @@ export type MarkChoice =
   | { readonly kind: 'articulation'; readonly articulation: Articulation }
   | { readonly kind: 'ornament'; readonly ornament: Ornament }
   | { readonly kind: 'arpeggio'; readonly arpeggio: Arpeggio }
-  | { readonly kind: 'slurStart' }
-  | { readonly kind: 'slurEnd' }
   | { readonly kind: 'octave'; readonly octave: OctaveLine }
   | {
       readonly kind: 'dynamic'
@@ -42,7 +39,6 @@ export type MarkChoice =
       readonly qualifier?: DynamicQualifier
       readonly words?: string
     }
-  | { readonly kind: 'hairpin'; readonly hairpin: Hairpin }
   | { readonly kind: 'expression'; readonly expression: Expression }
   | { readonly kind: 'tempoQualifier'; readonly qualifier: TempoQualifier }
   | { readonly kind: 'tempoEquation'; readonly equation: TempoEquation }
@@ -64,8 +60,6 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
         marks.dynamicQualifier === mark.qualifier &&
         marks.dynamicWords === mark.words
       )
-    case 'hairpin':
-      return marks?.hairpin === mark.hairpin
     case 'expression':
       return marks?.expression === mark.expression
     case 'tempoQualifier':
@@ -83,8 +77,6 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
       return marks?.twoNoteTremolo === mark.strokes
     case 'arpeggio':
       return marks?.arpeggio === mark.arpeggio
-    default:
-      return marks?.[mark.kind] === true
   }
 }
 
@@ -127,10 +119,6 @@ function withMark(
         delete next.dynamicWords
       }
       break
-    case 'hairpin':
-      if (on) next.hairpin = mark.hairpin
-      else if (next.hairpin === mark.hairpin) delete next.hairpin
-      break
     case 'expression':
       if (on) next.expression = mark.expression
       else if (next.expression === mark.expression) delete next.expression
@@ -158,9 +146,6 @@ function withMark(
       if (on) next.arpeggio = mark.arpeggio
       else if (next.arpeggio === mark.arpeggio) delete next.arpeggio
       break
-    default:
-      if (on) next[mark.kind] = true
-      else delete next[mark.kind]
   }
   return Object.keys(next).length > 0 ? next : undefined
 }
@@ -172,8 +157,6 @@ const marked = (n: DraftNote, mark: MarkChoice, on: boolean): DraftNote => {
 }
 
 function endOf(mark: MarkChoice): MarkChoice | null {
-  if (mark.kind === 'slurStart' || mark.kind === 'slurEnd') return { kind: 'slurEnd' }
-  if (mark.kind === 'hairpin' && mark.hairpin !== 'end') return { kind: 'hairpin', hairpin: 'end' }
   if (mark.kind === 'pedal' && mark.pedal === 'down') return { kind: 'pedal', pedal: 'up' }
   return null
 }
@@ -184,7 +167,7 @@ function markTargets(notes: readonly DraftNote[], span: Where, mark: MarkChoice)
   const last = Math.max(...inSpan.map((n) => n.startTick))
   const spans = typeof span !== 'number' && 'from' in span
   const end = spans ? endOf(mark) : null
-  const start: MarkChoice = end && mark.kind === 'slurEnd' ? { kind: 'slurStart' } : mark
+  const start: MarkChoice = mark
   const startsOnFirst =
     end !== null ||
     (spans &&

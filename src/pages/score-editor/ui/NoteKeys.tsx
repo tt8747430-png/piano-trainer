@@ -28,6 +28,9 @@ import {
   canImplode,
   canScale,
   flagApplies,
+  spanFlagApplies,
+  spanFlaggedAs,
+  type SpanFlag,
   flaggedAs,
   type NoteFlag,
   headOf,
@@ -690,9 +693,9 @@ function NoteBar() {
       {onStaff ? <FlagKey flag="laissezVibrer" /> : null}
       {onStaff ? <FlagKey flag="forced" /> : null}
       {onStaff ? <FlagKey flag="mute" /> : null}
-      {onStaff ? <FlagKey flag="slurDashed" /> : null}
+      {onStaff ? <SpanFlagKey flag="dashed" /> : null}
       {onStaff ? <FlagKey flag="tieDashed" /> : null}
-      {onStaff ? <FlagKey flag="niente" /> : null}
+      {onStaff ? <SpanFlagKey flag="niente" /> : null}
       {onStaff ? <FlagKey flag="fingerCautionary" /> : null}
       {onStaff ? <FlagKey flag="trillUpper" /> : null}
       {onStaff ? <MeetNextKeys /> : null}
@@ -1338,25 +1341,28 @@ const FLAG_LABEL = {
   noStem: 'hideStem',
   noHead: 'hideNotehead',
   noAccid: 'hideAccidental',
-  slurDashed: 'dashedSlur',
   tieDashed: 'dashedTie',
-  niente: 'niente',
   fingerCautionary: 'cautionaryFingering',
   trillUpper: 'trillUpper',
-  hairpinWords: 'hairpinWords',
   tupletNoNumber: 'tupletNoNumber',
   dynamicEditorial: 'dynamicEditorial',
   dynamicLinked: 'dynamicLinked',
   tupletNoBracket: 'tupletNoBracket',
-  pocoAPoco: 'pocoAPoco',
-  hairpinPoco: 'hairpinPoco',
-  hairpinMolto: 'hairpinMolto',
   featherAccel: 'beams.featherAccel',
   beamCentred: 'beams.centred',
   beamletLeft: 'beams.beamletLeft',
   beamletRight: 'beams.beamletRight',
   featherRit: 'beams.featherRit',
 } as const
+
+const SPAN_FLAG_LABEL = {
+  dashed: 'dashedSlur',
+  niente: 'niente',
+  words: 'hairpinWords',
+  pocoAPoco: 'pocoAPoco',
+  poco: 'hairpinPoco',
+  molto: 'hairpinMolto',
+} as const satisfies Record<SpanFlag, string>
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
   dynamicLinked: (
@@ -1403,29 +1409,6 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
       <path d="M4 16h16" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 2" />
     </>
   ),
-  hairpinWords: (
-    <>
-      <text x="7" y="13" textAnchor="middle" fontSize="8" fontStyle="italic" fill="currentColor">
-        cr.
-      </text>
-      <path d="M13 11h2M17 11h2M21 11h1" stroke="currentColor" strokeWidth="1.5" />
-    </>
-  ),
-  pocoAPoco: (
-    <text x="12" y="15" textAnchor="middle" fontSize="7" fontStyle="italic" fill="currentColor">
-      poco a p.
-    </text>
-  ),
-  hairpinPoco: (
-    <text x="12" y="15" textAnchor="middle" fontSize="9" fontStyle="italic" fill="currentColor">
-      poco
-    </text>
-  ),
-  hairpinMolto: (
-    <text x="12" y="15" textAnchor="middle" fontSize="9" fontStyle="italic" fill="currentColor">
-      molto
-    </text>
-  ),
   trillUpper: (
     <>
       <text
@@ -1462,28 +1445,6 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
         3
       </text>
     </>
-  ),
-  niente: (
-    <>
-      <circle cx="5.5" cy="12" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="M8 12L20 7M8 12L20 17"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </>
-  ),
-  slurDashed: (
-    <path
-      d="M4 15c4-6 12-6 16 0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeDasharray="2.6 2"
-      strokeLinecap="round"
-    />
   ),
   tieDashed: (
     <>
@@ -1639,6 +1600,54 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
   ),
 }
 
+const SPAN_FLAG_ICON: Record<SpanFlag, ReactNode> = {
+  dashed: (
+    <path
+      d="M4 15c4-6 12-6 16 0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeDasharray="2.6 2"
+      strokeLinecap="round"
+    />
+  ),
+  niente: (
+    <>
+      <circle cx="5.5" cy="12" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M8 12L20 7M8 12L20 17"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+  words: (
+    <>
+      <text x="7" y="13" textAnchor="middle" fontSize="8" fontStyle="italic" fill="currentColor">
+        cr.
+      </text>
+      <path d="M13 11h2M17 11h2M21 11h1" stroke="currentColor" strokeWidth="1.5" />
+    </>
+  ),
+  pocoAPoco: (
+    <text x="12" y="15" textAnchor="middle" fontSize="7" fontStyle="italic" fill="currentColor">
+      poco a p.
+    </text>
+  ),
+  poco: (
+    <text x="12" y="15" textAnchor="middle" fontSize="9" fontStyle="italic" fill="currentColor">
+      poco
+    </text>
+  ),
+  molto: (
+    <text x="12" y="15" textAnchor="middle" fontSize="9" fontStyle="italic" fill="currentColor">
+      molto
+    </text>
+  ),
+}
+
 export function FlagKey({ flag }: { flag: NoteFlag }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -1655,6 +1664,26 @@ export function FlagKey({ flag }: { flag: NoteFlag }) {
     >
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
         {FLAG_ICON[flag]}
+      </svg>
+    </PaletteKey>
+  )
+}
+
+export function SpanFlagKey({ flag }: { flag: SpanFlag }) {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const chosen = useEditorState(spanFlagApplies(flag))
+  const on = useEditorState(spanFlaggedAs(flag))
+  return (
+    <PaletteKey
+      label={t(SPAN_FLAG_LABEL[flag])}
+      disabled={!chosen}
+      reason={t('reason.chooseLine')}
+      pressed={on}
+      onClick={() => actions.dispatch({ type: 'spanFlag', flag })}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
+        {SPAN_FLAG_ICON[flag]}
       </svg>
     </PaletteKey>
   )

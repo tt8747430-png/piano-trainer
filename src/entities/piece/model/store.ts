@@ -56,9 +56,10 @@ import {
   type PieceId,
   type PieceStaff,
 } from './types'
+import { savedSpans, type HandSpans } from './spans'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 35
+export const PIECES_VERSION = 36
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -181,7 +182,14 @@ function staffOf(saved: unknown): PieceStaff | null {
       ? { transposition }
       : {}),
     notes: saved.notes,
+    ...optional('spans', savedSpans(saved.spans)),
   }
+}
+
+function savedHandSpans(saved: unknown): HandSpans | undefined {
+  if (!isRecord(saved)) return undefined
+  const spans = { ...optional('rh', savedSpans(saved.rh)), ...optional('lh', savedSpans(saved.lh)) }
+  return Object.keys(spans).length > 0 ? spans : undefined
 }
 
 function savedHands(saved: unknown): Hands | undefined {
@@ -264,6 +272,13 @@ export function musicOfSaved(saved: unknown): PieceMusic | null {
   }
   const over = savedHands(saved.ossia)
   if (over && singsOssia({ ...piece, ossia: over })) piece = { ...piece, ossia: over }
+  const handSpans = savedHandSpans(saved.handSpans)
+  if (handSpans && singsOssia({ ...piece, handSpans })) piece = { ...piece, handSpans }
+  const ossiaSpans = savedHandSpans(saved.ossiaSpans)
+  if (ossiaSpans && piece.ossia && singsOssia({ ...piece, ossiaSpans }))
+    piece = { ...piece, ossiaSpans }
+  if (!singsLyrics(piece) && piece.staves)
+    piece = { ...piece, staves: piece.staves.map(({ spans: _dropped, ...staff }) => staff) }
   try {
     const ends = stavesOf(piece).flatMap(({ notes }) =>
       notes.map((n) => n.startTick + n.durationTicks),
@@ -353,6 +368,8 @@ const NOTES_FIELDS = [
   'leadSheet',
   'hands',
   'ossia',
+  'handSpans',
+  'ossiaSpans',
   'lyrics',
   'lyricsOn',
   'words',

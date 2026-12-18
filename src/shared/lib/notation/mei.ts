@@ -84,6 +84,15 @@ import {
   verseId,
   type BarMarkKind,
 } from './ids'
+import {
+  looseEnds,
+  planSpans,
+  qualifierElement,
+  spanElement,
+  stampIn,
+  type PlannedSpan,
+  type SpanPlan,
+} from './span-plan'
 
 const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
   cross: 'head.shape="x"',
@@ -149,18 +158,6 @@ const typed = (...kinds: readonly (string | false | undefined)[]): string => {
   const kept = kinds.filter(Boolean)
   return kept.length > 0 ? ` type="${kept.join(' ')}"` : ''
 }
-
-const hairpinQualifier = (marks: NoteMarks): string =>
-  marks.hairpinPoco ? 'poco' : marks.hairpinMolto ? 'molto' : ''
-
-const hairpinWords = (marks: NoteMarks, form: 'cres' | 'dim'): string =>
-  [
-    marks.pocoAPoco ? 'poco a poco' : '',
-    hairpinQualifier(marks),
-    form === 'cres' ? 'cresc.' : 'dim.',
-  ]
-    .filter(Boolean)
-    .join(' ')
 
 export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement' | 'meterChange'>
 
@@ -508,22 +505,6 @@ interface Opened {
 
 interface Open {
   readonly layer: Layer
-  slur?: Opened & {
-    readonly side: CurveSide | null
-    readonly vo?: number
-    readonly ho?: number
-    readonly arch?: number
-    readonly head?: number
-    readonly tail?: number
-    readonly dashed?: true
-  }
-  hairpin?: Opened & {
-    readonly form: 'cres' | 'dim'
-    readonly niente?: true
-    readonly words?: string
-    readonly vo?: number
-    readonly ho?: number
-  }
   octave?: Opened & {
     readonly line: OctaveLine
     readonly measure: number
@@ -667,11 +648,16 @@ class Writer {
   private readonly staves: readonly StaffId[]
   private readonly options: MeiOptions
 
-  constructor(score: Score, staves: readonly StaffId[], options: MeiOptions) {
+  private readonly spanned: SpanPlan
+
+  constructor(score: Score, staves: readonly StaffId[], options: MeiOptions, ossia = false) {
     this.score = score
     this.staves = staves
     this.options = options
     this.rehearsals = rehearsalLetters(score.measures)
+    this.spanned = ossia
+      ? planSpans(score, score.ossiaSpans ?? [], staves, (measure, staff) => measure.ossia?.[staff])
+      : planSpans(score, score.spans ?? [], staves, (measure, staff) => measure.staves[staff])
   }
 
   private number(staff: StaffId) {
@@ -777,6 +763,7 @@ class Writer {
     if (last.fine) controls.push(ending('fine', 'Fine'))
     if (last.toCoda) controls.push(ending('toCoda', 'To Coda 𝄌'))
     if (last.jump) controls.push(ending('jump', JUMP_TEXT[last.jump]))
+    if (!sign) controls.push(...this.looseSpans(index))
     if (index + Math.max(resting, 1) - 1 === this.score.measures.length - 1)
       for (const open of this.open.values()) {
         if (open.octave) this.closeOctave(open)
@@ -787,7 +774,7 @@ class Writer {
   }
 
   private ossia(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
-    this.ossiaWriter ??= new Writer(this.score, this.staves, this.options)
+    this.ossiaWriter ??= new Writer(this.score, this.staves, this.options, true)
     return this.ossiaWriter.ossiaStaves(measure, index, controls)
   }
 
@@ -917,7 +904,18 @@ class Writer {
     const dur = `dur="${event.duration.value === 0.5 ? 'breve' : event.duration.value}"${dots}`
     if (event.kind === 'rest') {
       tied.clear()
-      return `<rest xml:id="${restId(staff, event.tick, inLayer, event.hidden)}" ${dur}${event.hidden ? ' type="hidden"' : ''}/>`
+      const id = restId(staff, event.tick, inLayer, event.hidden)
+      const length = ticksOf(event.duration, this.score.meter)
+      this.spanEnds(id, staff, controls)
+      if (event.marks)
+        this.drawn(
+          event.marks,
+          { id, tick: event.tick },
+          layer,
+          controls,
+          this.stamp(event.tick + length),
+        )
+      return `<rest xml:id="${id}" ${dur}${event.hidden ? ' type="hidden"' : ''}/>`
     }
     const marks = event.marks
     const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offsets?.stem ? ` stem.len="${STEM_LENGTH + marks.offsets.stem}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
@@ -1089,16 +1087,9 @@ class Writer {
     const open = this.open.get(layer.key) ?? { layer }
     this.open.set(layer.key, open)
     const { staff } = layer
-    const { id, tick } = at
+    const { id } = at
     const n = this.number(staff)
-    const ref = `startid="#${id}"`
     const markOf = (from: Opened, kind: string) => markId(staff, from.tick, layer.n, kind)
-    const own = (kind: string) => {
-      const by = marks?.offsets?.[kind]
-      const along = marks?.shifts?.[kind]
-      return `xml:id="${markOf(at, kind)}"${by ? ` vo="${by}"` : ''}${along ? ` ho="${along}"` : ''}`
-    }
-    const above = staff !== 'bass'
     if (open.octave && marks?.octave !== open.octave.line) this.closeOctave(open)
     if (open.bracket && marks?.bracket !== open.bracket.line) this.closeBracket(open)
     if (open.gliss) {
@@ -1132,54 +1123,45 @@ class Writer {
           ...(marks.shifts?.bracket ? { ho: marks.shifts.bracket } : {}),
         }
     }
-    if (!marks) return
-    if (marks.slurEnd && open.slur) {
-      const side = open.slur.side ? ` curvedir="${open.slur.side}"` : ''
-      const { vo = 0, ho, head = 0, tail = 0 } = open.slur
-      const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${ho ? ` startho="${ho}" endho="${ho}"` : ''}${open.slur.arch ? ` bulge="${open.slur.arch} 50"` : ''}`
-      controls.push(
-        `<slur xml:id="${markOf(open.slur, 'slur')}" staff="${n}" startid="#${open.slur.id}" endid="#${id}"${side}${place}${open.slur.dashed ? ' lform="dashed"' : ''}/>`,
-      )
-      open.slur = undefined
+    this.spanEnds(id, staff, controls)
+    if (marks) this.drawn(marks, at, layer, controls, after)
+  }
+
+  private spanEnds(id: string, staff: StaffId, controls: string[]) {
+    const n = this.number(staff)
+    const ending = this.spanned.byEnd.get(id) ?? []
+    const at = (planned: PlannedSpan) =>
+      spanElement(planned, n, `startid="#${planned.start?.id}" endid="#${id}"`)
+    for (const planned of ending) if (planned.span.kind === 'slur') controls.push(at(planned))
+    for (const planned of ending) if (planned.span.kind === 'hairpin') controls.push(at(planned))
+    for (const planned of this.spanned.byStart.get(id) ?? []) {
+      const qualifier = qualifierElement(planned, n, `startid="#${id}"`)
+      if (qualifier) controls.push(qualifier)
     }
-    if (marks.slurStart)
-      open.slur = {
-        ...at,
-        side: marks.slurStart === true ? null : marks.slurStart,
-        ...(marks.offsets?.slur ? { vo: marks.offsets.slur } : {}),
-        ...(marks.shifts?.slur ? { ho: marks.shifts.slur } : {}),
-        ...(marks.offsets?.arch ? { arch: marks.offsets.arch } : {}),
-        ...(marks.offsets?.slurHead ? { head: marks.offsets.slurHead } : {}),
-        ...(marks.offsets?.slurTail ? { tail: marks.offsets.slurTail } : {}),
-        ...(marks.slurDashed ? { dashed: true as const } : {}),
-      }
-    if (marks.hairpin) {
-      if (open.hairpin?.words)
-        controls.push(
-          `<dir xml:id="${markOf(open.hairpin, 'hairpin')}" type="hairpin-words" staff="${n}" place="below" startid="#${open.hairpin.id}" endid="#${id}" extender="true" lform="dashed"><rend fontstyle="italic">${open.hairpin.words}</rend></dir>`,
-        )
-      else if (open.hairpin)
-        controls.push(
-          `<hairpin xml:id="${markOf(open.hairpin, 'hairpin')}" staff="${n}" form="${open.hairpin.form}"${open.hairpin.niente ? ' niente="true"' : ''} startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}${open.hairpin.ho ? ` ho="${open.hairpin.ho}"` : ''}/>`,
-        )
-      if (marks.hairpin !== 'end' && !marks.hairpinWords && hairpinQualifier(marks))
-        controls.push(
-          `<dir ${own('hairpinQualifier')} staff="${n}" ${ref} place="below"><rend fontstyle="italic">${hairpinQualifier(marks)}</rend></dir>`,
-        )
-      open.hairpin =
-        marks.hairpin === 'end'
-          ? undefined
-          : {
-              ...at,
-              form: marks.hairpin === 'cresc' ? 'cres' : 'dim',
-              ...(marks.niente ? { niente: true as const } : {}),
-              ...(marks.hairpinWords
-                ? { words: hairpinWords(marks, marks.hairpin === 'cresc' ? 'cres' : 'dim') }
-                : {}),
-              ...(marks.offsets?.hairpin ? { vo: marks.offsets.hairpin } : {}),
-              ...(marks.shifts?.hairpin ? { ho: marks.shifts.hairpin } : {}),
-            }
+  }
+
+  private looseSpans(index: number): string[] {
+    return (this.spanned.loose.get(index) ?? []).flatMap((planned) => {
+      const n = this.number(planned.span.staff)
+      const ends = looseEnds(this.score, planned)
+      const qualifier = planned.start
+        ? null
+        : qualifierElement(planned, n, `tstamp="${stampIn(this.score, index, planned.span.from)}"`)
+      return [spanElement(planned, n, ends), ...(qualifier ? [qualifier] : [])]
+    })
+  }
+
+  private drawn(marks: NoteMarks, at: Opened, layer: Layer, controls: string[], after: number) {
+    const { staff } = layer
+    const { id, tick } = at
+    const n = this.number(staff)
+    const ref = `startid="#${id}"`
+    const own = (kind: string) => {
+      const by = marks.offsets?.[kind]
+      const along = marks.shifts?.[kind]
+      return `xml:id="${markId(staff, at.tick, layer.n, kind)}"${by ? ` vo="${by}"` : ''}${along ? ` ho="${along}"` : ''}`
     }
+    const above = staff !== 'bass'
     if (marks.dynamic)
       controls.push(
         `<dynam ${own('dynamic')}${marks.markSize ? ` type="size-${marks.markSize}"` : ''} staff="${n}" ${ref} place="below">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}${marks.dynamicWords ? ` ${escapeXml(marks.dynamicWords)}` : ''}</dynam>`,

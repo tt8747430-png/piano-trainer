@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import {
   type EditorState,
   dynamicCode,
+  hairpinAt,
   lineEnds,
   markPlaced,
   marksForField,
@@ -158,7 +159,7 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
     }
     if (line.from && !hasDynamic(store.getState(), line.from))
       dispatch({ type: 'mark', mark: { kind: 'dynamic', dynamic: line.from } })
-    if (!chosen && marksForField(store.getState())?.hairpin !== HAIRPIN_AT[line.hairpin])
+    if (!chosen && hairpinAt(store.getState()) !== HAIRPIN_AT[line.hairpin])
       dispatch({ type: 'line', line: LINE_OF[line.hairpin] })
     const ends = spanned ?? lineEnds(store.getState())
     const state = store.getState()

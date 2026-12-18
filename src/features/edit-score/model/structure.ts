@@ -1,3 +1,4 @@
+import { timeMoved } from './spans'
 import type { Tick } from '@/shared/lib/music'
 import {
   withEveryStaff,
@@ -60,7 +61,10 @@ function spliceNotes(
 }
 
 export const spliceAll = (draft: Draft, at: Tick, removed: Tick, inserted: Tick): Draft => ({
-  ...withEveryStaff(draft, (notes) => spliceNotes(notes, at, removed, inserted)),
+  ...timeMoved(
+    withEveryStaff(draft, (notes) => spliceNotes(notes, at, removed, inserted)),
+    (tick) => (tick >= at + removed ? tick + inserted - removed : tick > at ? null : tick),
+  ),
   pedal: draft.pedal.flatMap((event) =>
     event.tick >= at + removed
       ? [{ ...event, tick: event.tick + inserted - removed }]

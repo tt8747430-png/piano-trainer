@@ -245,11 +245,8 @@ export type NoteFlag =
   | 'noStem'
   | 'noHead'
   | 'noAccid'
-  | 'slurDashed'
   | 'tieDashed'
-  | 'niente'
   | 'fingerCautionary'
-  | 'hairpinWords'
   | 'tupletNoNumber'
   | 'dynamicEditorial'
   | 'dynamicLinked'
@@ -257,9 +254,6 @@ export type NoteFlag =
   | 'beamletLeft'
   | 'beamletRight'
   | 'tupletNoBracket'
-  | 'pocoAPoco'
-  | 'hairpinPoco'
-  | 'hairpinMolto'
   | 'trillUpper'
   | 'featherAccel'
   | 'featherRit'
@@ -267,8 +261,6 @@ export type NoteFlag =
 const EXCLUDED: Partial<Record<NoteFlag, NoteFlag>> = {
   featherAccel: 'featherRit',
   featherRit: 'featherAccel',
-  hairpinPoco: 'hairpinMolto',
-  hairpinMolto: 'hairpinPoco',
   beamletLeft: 'beamletRight',
   beamletRight: 'beamletLeft',
 }
@@ -328,23 +320,16 @@ export function inputMarked(
     : forcedDraft
 }
 
-const hasHairpin = (n: DraftNote) => n.marks?.hairpin === 'cresc' || n.marks?.hairpin === 'dim'
 const hasDynamic = (n: DraftNote) => n.marks?.dynamic !== undefined
 const inTuplet = (n: DraftNote) => n.marks?.ratio !== undefined
 
 const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: DraftNote) => boolean>>> = {
-  niente: hasHairpin,
-  hairpinWords: hasHairpin,
-  hairpinPoco: hasHairpin,
-  hairpinMolto: hasHairpin,
-  pocoAPoco: hasHairpin,
   dynamicEditorial: hasDynamic,
   dynamicLinked: hasDynamic,
   fingerCautionary: (n) => n.finger !== undefined,
   tupletNoNumber: inTuplet,
   tupletNoBracket: inTuplet,
   trillUpper: (n) => n.marks?.ornament === 'trill',
-  slurDashed: (n) => n.marks?.slurStart !== undefined,
 }
 
 export const flagApplies =

@@ -253,7 +253,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
 
   const heard = (n: PerformanceNote) =>
     inPass(n.startTick) || (n.startTick < fromTick && n.startTick + n.durationTicks > fromTick)
-  const levels = loudness(performance.notes)
+  const levels = loudness(performance.notes, performance.spans, performance.rests)
   const emphasis = emphasised(espressivo) ? metricEmphasis(performance) : () => 1
   const shaped = espressivoLevels(performance, espressivo)
   const balanced = options.balance ? voiceBalance(performance.notes) : []
@@ -262,7 +262,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const partners = tremoloPartners(performance.notes)
   const inTremolo = new Set(partners.filter((index) => index !== undefined))
   const thirtySecond = secondsFor(TICKS_PER_BEAT / 8, tempo)
-  const joined = joinedNotes(performance.notes)
+  const joined = joinedNotes(performance.notes, performance.spans)
   const played: Sound[] = performance.notes.flatMap((n, i) => {
     if (!heard(n) || !isAudible(n, hands)) return []
     const partner = partners[i] === undefined ? undefined : performance.notes[partners[i]]

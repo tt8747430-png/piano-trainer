@@ -28,6 +28,8 @@ export interface PieceMusic extends Pick<
   | 'leadSheet'
   | 'hands'
   | 'ossia'
+  | 'handSpans'
+  | 'ossiaSpans'
   | 'lyrics'
   | 'lyricsOn'
   | 'words'
@@ -61,6 +63,8 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     ...(piece.leadSheet && staves.staves ? { leadSheet: true } : {}),
     ...(piece.hands === undefined ? {} : { hands: piece.hands }),
     ...(piece.ossia === undefined ? {} : { ossia: piece.ossia }),
+    ...(piece.handSpans ? { handSpans: piece.handSpans } : {}),
+    ...(piece.ossiaSpans ? { ossiaSpans: piece.ossiaSpans } : {}),
     ...(sung ? { lyrics: sung } : {}),
     ...(sung && on !== defaultLyricsStaff(piece) ? { lyricsOn: on } : {}),
     ...(piece.words?.length ? { words: piece.words } : {}),
@@ -94,6 +98,8 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
       leadSheet: music.leadSheet,
       hands: music.hands,
       ossia: music.ossia,
+      handSpans: music.handSpans,
+      ossiaSpans: music.ossiaSpans,
       lyrics: music.lyrics,
       lyricsOn: music.lyricsOn,
       words: music.words,
@@ -120,7 +126,8 @@ const sameStaff = (a: PieceStaff, b: PieceStaff) =>
   sameName(a.name, b.name) &&
   (a.clef ?? 'treble') === (b.clef ?? 'treble') &&
   (a.transposition ?? 0) === (b.transposition ?? 0) &&
-  a.notes === b.notes
+  a.notes === b.notes &&
+  JSON.stringify(a.spans ?? []) === JSON.stringify(b.spans ?? [])
 
 export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.title === b.title &&
@@ -149,6 +156,8 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.hands?.lh === b.hands?.lh &&
   a.ossia?.rh === b.ossia?.rh &&
   a.ossia?.lh === b.ossia?.lh &&
+  JSON.stringify(a.handSpans ?? {}) === JSON.stringify(b.handSpans ?? {}) &&
+  JSON.stringify(a.ossiaSpans ?? {}) === JSON.stringify(b.ossiaSpans ?? {}) &&
   (a.lyrics ?? []).join('\n') === (b.lyrics ?? []).join('\n') &&
   a.lyricsOn === b.lyricsOn &&
   JSON.stringify(a.words ?? []) === JSON.stringify(b.words ?? []) &&

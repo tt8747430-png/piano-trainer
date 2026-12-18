@@ -2,6 +2,8 @@ import {
   HAND_IDS,
   barsOf,
   forcesOf,
+  placedRest,
+  placedSpan,
   type Draft,
   type DraftNote,
   type NoteLayer,
@@ -30,6 +32,17 @@ const timed = (notes: readonly DraftNote[], layer: NoteLayer): TimedNote[] =>
 function ossiaOf(draft: Draft): Pick<TimedMusic, 'ossia'> {
   const ossia = HAND_IDS.flatMap((hand) => timed(draft.ossia?.[hand] ?? [], hand))
   return ossia.length > 0 ? { ossia } : {}
+}
+
+function spannedOf(draft: Draft): Pick<TimedMusic, 'spans' | 'ossiaSpans' | 'rests'> {
+  const spans = draft.spans.filter((span) => !span.ossia).map((span) => placedSpan(span))
+  const ossiaSpans = draft.spans.filter((span) => span.ossia).map((span) => placedSpan(span))
+  const rests = draft.rests.map((rest) => placedRest(rest))
+  return {
+    ...(spans.length > 0 ? { spans } : {}),
+    ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
+    ...(rests.length > 0 ? { rests } : {}),
+  }
 }
 
 export function draftMusic(draft: Draft): TimedMusic {
@@ -71,6 +84,7 @@ export function draftMusic(draft: Draft): TimedMusic {
     bars,
     notes,
     ...ossiaOf(draft),
+    ...spannedOf(draft),
     chords,
     ...(draft.pedal.length > 0 ? { pedal: draft.pedal } : {}),
     ...(draft.staves.length > 0

@@ -5,7 +5,6 @@ import {
   type Articulation,
   type Expression,
   type GraceNote,
-  type Hairpin,
   type NoteMarks,
   type BracketLine,
   type Ornament,
@@ -86,11 +85,6 @@ const ORNAMENT_WORDS: Readonly<Record<Ornament, string>> = {
   'tremolo-4': 'trem4',
   'tremolo-5': 'trem5',
   'buzz-roll': 'buzz',
-}
-const HAIRPIN_WORDS: Readonly<Record<Hairpin, string>> = {
-  cresc: 'cresc',
-  dim: 'dim',
-  end: '/hairpin',
 }
 const EXPRESSION_WORDS: Readonly<Record<Expression, string>> = Object.fromEntries(
   EXPRESSIONS.map((expression) => [expression, expressionCode(expression)]),
@@ -292,12 +286,6 @@ const MARK_ROWS: readonly MarkRow[] = [
     ['arpv', 'down'],
     ['nonarp', 'nonarp'],
   ]),
-  spelled('slurStart', [
-    ['(', true],
-    ['(^', 'above'],
-    ['(v', 'below'],
-  ]),
-  flag('slurEnd', ')'),
   spelled('stem', [
     ['stem^', 'up'],
     ['stemv', 'down'],
@@ -322,7 +310,6 @@ const MARK_ROWS: readonly MarkRow[] = [
   prefixed('fermataHold', HOLD, among(FERMATA_HOLDS)),
   prefixed('trillAccidental', TRILL, among(TRILL_ACCIDENTALS)),
   flag('trillUpper', 'trupper'),
-  flag('hairpinWords', 'hpwords'),
   flag('tupletNoNumber', 'tupnonum'),
   flag('dynamicEditorial', 'dyned'),
   flag('dynamicLinked', 'dynlk'),
@@ -330,9 +317,6 @@ const MARK_ROWS: readonly MarkRow[] = [
   flag('beamletLeft', 'bll'),
   flag('beamletRight', 'blr'),
   flag('tupletNoBracket', 'tupnobr'),
-  flag('pocoAPoco', 'hppoco'),
-  flag('hairpinPoco', 'hpless'),
-  flag('hairpinMolto', 'hpmore'),
   prefixed('finalSpeed', FINAL, among(FINAL_SPEEDS)),
   prefixed('level', LEVEL, among(NOTE_LEVELS)),
   prefixed('markSize', SIZE, among(MARK_SIZES)),
@@ -353,9 +337,7 @@ const MARK_ROWS: readonly MarkRow[] = [
   flag('forced', 'forced'),
   flag('noStem', 'nostem'),
   flag('noHead', 'nohead'),
-  flag('slurDashed', 'slurdash'),
   flag('tieDashed', 'tiedash'),
-  flag('niente', 'niente'),
   flag('fingerCautionary', 'fcaut'),
   flag('noAccid', 'noaccid'),
   flag('uncautioned', 'unc'),
@@ -394,7 +376,6 @@ const MARK_ROWS: readonly MarkRow[] = [
     'dynamic',
     DYNAMICS.map((dynamic) => [dynamic, dynamic] as const),
   ),
-  spelledBy('hairpin', HAIRPIN_WORDS, keysOf(HAIRPIN_WORDS)),
   spelledBy('expression', EXPRESSION_WORDS, keysOf(EXPRESSION_WORDS)),
   reading(
     'grace',

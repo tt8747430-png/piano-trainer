@@ -16,6 +16,7 @@ import type { PieceMusic } from './music'
 import type { LayoutFormat, NotationRules } from './piece-layout'
 import type { ScoreHeader } from './score-header'
 import type { KeyText } from './key-text'
+import type { HandSpans, SavedSpan } from './spans'
 
 export type PieceId = string
 
@@ -97,6 +98,7 @@ export interface PieceStaff {
   readonly clef?: Clef
   readonly transposition?: number
   readonly notes: string
+  readonly spans?: readonly SavedSpan[]
 }
 
 export interface PublishedVersion {
@@ -112,6 +114,8 @@ export interface ChartPiece extends PieceCommon {
   readonly leadSheet?: boolean
   readonly hands?: Hands
   readonly ossia?: Hands
+  readonly handSpans?: HandSpans
+  readonly ossiaSpans?: HandSpans
   readonly harmonies?: readonly Harmony[]
   readonly versions?: readonly PublishedVersion[]
   readonly lyrics?: readonly string[]

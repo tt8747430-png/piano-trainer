@@ -4,6 +4,7 @@ import { renameSong } from './personal/song'
 import { layoutSplit, musicSplit, splitLayout } from './layout-split'
 import { changesOntoBars } from './bar-changes-step'
 import { tempoOntoBars } from './tempo-step'
+import { spansOfFlags } from './spans-step'
 import { sectionsIntoLines } from './sections-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 
@@ -208,6 +209,11 @@ export const tempoMarksBecomeBarMarks = (saved: unknown): unknown =>
 export const historyTempoMarksBecomeBarMarks = (saved: unknown): unknown =>
   everyMomentBy(saved, tempoOntoBars)
 
+export const flagsBecomeSpans = (saved: unknown): unknown => everySongBy(saved, spansOfFlags)
+
+export const historyFlagsBecomeSpans = (saved: unknown): unknown =>
+  everyMomentBy(saved, spansOfFlags)
+
 export const PIECES_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -243,6 +249,7 @@ export const PIECES_STEPS = {
   32: sectionsBecomeMarks,
   33: changesBecomeBarMarks,
   34: tempoMarksBecomeBarMarks,
+  35: flagsBecomeSpans,
 } as const
 
 export const HISTORY_STEPS = {
@@ -252,4 +259,5 @@ export const HISTORY_STEPS = {
   4: historySectionsBecomeMarks,
   5: historyChangesBecomeBarMarks,
   6: historyTempoMarksBecomeBarMarks,
+  7: historyFlagsBecomeSpans,
 } as const

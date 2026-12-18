@@ -7,9 +7,10 @@ import {
   type CurveSide,
   type NoteMarks,
   type Tick,
-  voiceOf,
+  isSpanKind,
 } from '@/shared/lib/music'
-import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
+import { type Draft, type DraftNote, type DraftSpan, type NoteLayer } from '@/entities/piece'
+import { changedSpan, spanKindOf, spanStarting, spansOn } from './spans'
 import type { MarkFilter, TickSpan } from './state'
 import { remarked, type WritableMarks } from './note-marks'
 import { notesOf, withNotes } from './notes'
@@ -80,46 +81,6 @@ function without(marks: WritableMarks, kind: string) {
   }
 }
 
-interface LineEnds {
-  readonly starts: (marks: NoteMarks | undefined) => boolean
-  readonly ends: (marks: NoteMarks | undefined) => boolean
-}
-
-const SLUR: LineEnds = {
-  starts: (marks) => marks?.slurStart !== undefined,
-  ends: (marks) => marks?.slurEnd === true,
-}
-
-const HAIRPIN: LineEnds = {
-  starts: (marks) => marks?.hairpin !== undefined && marks.hairpin !== 'end',
-  ends: (marks) => marks?.hairpin === 'end',
-}
-
-const lineEndsOf = (kind: string): LineEnds | undefined =>
-  kind === 'slur' ? SLUR : kind === 'hairpin' ? HAIRPIN : undefined
-
-const lineStart = (notes: readonly DraftNote[], tick: Tick, line: LineEnds) =>
-  notes.find((n) => n.startTick === tick && line.starts(n.marks))
-
-function endAfter(notes: readonly DraftNote[], tick: Tick, line: LineEnds): Tick | null {
-  const start = lineStart(notes, tick, line)
-  if (!start) return null
-  const voice = notes.filter((n) => voiceOf(n) === voiceOf(start))
-  const onsets = [...new Set(voice.map((n) => n.startTick))]
-    .filter((at) => at > tick)
-    .sort((a, b) => a - b)
-  let depth = 1
-  for (const at of onsets) {
-    const here = voice.filter((n) => n.startTick === at)
-    if (here.some((n) => line.ends(n.marks))) {
-      depth -= 1
-      if (depth === 0) return at
-    }
-    if (here.some((n) => line.starts(n.marks))) depth += 1
-  }
-  return null
-}
-
 type SpanField = 'octave' | 'bracket'
 const spanFieldOf = (kind: string): SpanField | undefined =>
   kind === 'octave' || kind === 'bracket' ? kind : undefined
@@ -180,31 +141,9 @@ export function unmark(draft: Draft, { layer, tick, kind }: MarkRef): Draft {
   if (kind === 'pedal') return unpedal(draft, tick)
   if (tiedMidi(kind) !== null) return untie(draft, { layer, tick, kind })
   const notes = notesOf(draft, layer)
-  const line = lineEndsOf(kind)
-  if (line) {
-    const start = lineStart(notes, tick, line)
-    if (!start) return draft
-    const end = endAfter(notes, tick, line)
-    const lifted = (n: DraftNote) =>
-      remarked(n, (marks) => {
-        if (kind === 'slur') delete marks.slurStart
-        else delete marks.hairpin
-      })
-    const ended = (n: DraftNote) =>
-      remarked(n, (marks) => {
-        if (kind === 'slur') delete marks.slurEnd
-        else delete marks.hairpin
-      })
-    return withNotes(
-      draft,
-      layer,
-      notes.map((n) => {
-        if (voiceOf(n) !== voiceOf(start)) return n
-        if (n.startTick === tick && line.starts(n.marks)) return lifted(n)
-        if (n.startTick === end && line.ends(n.marks)) return ended(n)
-        return n
-      }),
-    )
+  if (isSpanKind(kind)) {
+    const span = spanStarting(draft, layer, kind, tick)
+    return span ? changedSpan(draft, span, () => null) : draft
   }
   const span = spanFieldOf(kind)
   const run = span ? spanRun(notes, tick, span) : new Set([tick])
@@ -291,13 +230,19 @@ function carriedTo(
 export const sameMark = (a: MarkRef, b: MarkRef): boolean =>
   a.kind === b.kind && a.tick === b.tick && (a.kind === 'pedal' || a.layer === b.layer)
 
-function startsOf(notes: readonly DraftNote[], kind: string): Tick[] {
+function startsOf(draft: Draft, layer: NoteLayer, kind: string): Tick[] {
+  if (isSpanKind(kind))
+    return [
+      ...new Set(
+        spansOn(draft, layer)
+          .filter((span) => span.kind === kind)
+          .map((span) => span.from),
+      ),
+    ].sort((a, b) => a - b)
+  const notes = notesOf(draft, layer)
   const onsets = [...new Set(notes.map((n) => n.startTick))].sort((a, b) => a - b)
   const carries = (at: Tick, has: (marks: NoteMarks) => boolean) =>
     notes.some((n) => n.startTick === at && n.marks !== undefined && has(n.marks))
-  if (kind === 'slur') return onsets.filter((at) => carries(at, (m) => Boolean(m.slurStart)))
-  if (kind === 'hairpin')
-    return onsets.filter((at) => carries(at, (m) => m.hairpin !== undefined && m.hairpin !== 'end'))
   const span = spanFieldOf(kind)
   if (span)
     return onsets.filter(
@@ -327,8 +272,7 @@ const NOTE_MARKS = [
 ] as const
 
 export function marksAt(draft: Draft, layer: NoteLayer, tick: Tick): MarkRef[] {
-  const notes = notesOf(draft, layer)
-  const own = NOTE_MARKS.filter((kind) => startsOf(notes, kind).includes(tick)).map(
+  const own = NOTE_MARKS.filter((kind) => startsOf(draft, layer, kind).includes(tick)).map(
     (kind): MarkRef => ({ layer, tick, kind }),
   )
   const pedalled = draft.pedal.some((event) => event.kind === 'down' && event.tick === tick)
@@ -340,7 +284,7 @@ export function marksLike(draft: Draft, ref: MarkRef): MarkRef[] {
     return draft.pedal
       .filter((event) => event.kind === 'down')
       .map((event) => ({ ...ref, tick: event.tick }))
-  const ticks = startsOf(notesOf(draft, ref.layer), ref.kind)
+  const ticks = startsOf(draft, ref.layer, ref.kind)
   return ticks.length === 0
     ? [ref]
     : ticks.map((tick) => ({ layer: ref.layer, tick, kind: ref.kind }))
@@ -380,26 +324,17 @@ const STRETCHED = new Set<string>(['slur', 'hairpin', 'octave', 'bracket'])
 
 export const stretches = (kind: string): boolean => STRETCHED.has(kind)
 
-function lineEnd(notes: readonly DraftNote[], { kind, tick }: MarkRef): Tick | null {
-  const line = lineEndsOf(kind)
-  if (line) return endAfter(notes, tick, line)
+function lineEnd(draft: Draft, { layer, kind, tick }: MarkRef): Tick | null {
+  if (isSpanKind(kind)) return spanStarting(draft, layer, kind, tick)?.to ?? null
   const span = spanFieldOf(kind)
-  return span ? ([...spanRun(notes, tick, span)].at(-1) ?? null) : null
+  return span ? ([...spanRun(notesOf(draft, layer), tick, span)].at(-1) ?? null) : null
 }
 
 export const lineEndOf = (draft: Draft, ref: MarkRef): Tick | null =>
-  stretches(ref.kind) ? lineEnd(notesOf(draft, ref.layer), ref) : null
+  stretches(ref.kind) ? lineEnd(draft, ref) : null
 
 function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick) {
   return (at: Tick, marks: WritableMarks) => {
-    if (kind === 'slur') {
-      if (at === from) marks.slurStart = start?.slurStart ?? true
-      if (at === to) marks.slurEnd = true
-    }
-    if (kind === 'hairpin' && start?.hairpin && start.hairpin !== 'end') {
-      if (at === from) marks.hairpin = start.hairpin
-      if (at === to) marks.hairpin = 'end'
-    }
     if (kind === 'octave' && start?.octave && at >= from && at <= to) marks.octave = start.octave
     if (kind === 'bracket' && start?.bracket && at >= from && at <= to)
       marks.bracket = start.bracket
@@ -414,30 +349,30 @@ export function stretchMark(
 ): { readonly draft: Draft; readonly tick: Tick } {
   const same = { draft, tick: ref.tick }
   if (!stretches(ref.kind)) return same
-  const notes = notesOf(draft, ref.layer)
-  const last = lineEnd(notes, ref)
-  if (last === null || !notes.some((n) => n.startTick === to)) return same
+  const last = lineEnd(draft, ref)
+  if (last === null) return same
   const from = end === 'start' ? to : ref.tick
   const until = end === 'end' ? to : last
-  if (from >= until || (from === ref.tick && until === last)) return same
-  const line = lineEndsOf(ref.kind)
-  const start = line
-    ? lineStart(notes, ref.tick, line)
-    : notes.find((n) => n.startTick === ref.tick)
+  if (from < 0 || from >= until || (from === ref.tick && until === last)) return same
+  if (isSpanKind(ref.kind)) {
+    const span = spanStarting(draft, ref.layer, ref.kind, ref.tick)
+    return span
+      ? { draft: changedSpan(draft, span, (was) => ({ ...was, from, to: until })), tick: from }
+      : same
+  }
+  const notes = notesOf(draft, ref.layer)
+  if (!notes.some((n) => n.startTick === to)) return same
+  const start = notes.find((n) => n.startTick === ref.tick)
   const draw = drawn(start?.marks, ref.kind, from, until)
   const lifted = unmark(draft, ref)
-  const touched = (n: DraftNote) =>
-    spanFieldOf(ref.kind)
-      ? n.startTick >= from && n.startTick <= until
-      : (n.startTick === from || n.startTick === until) &&
-        start !== undefined &&
-        voiceOf(n) === voiceOf(start)
   return {
     draft: withNotes(
       lifted,
       ref.layer,
       notesOf(lifted, ref.layer).map((n) =>
-        touched(n) ? remarked(n, (marks) => draw(n.startTick, marks)) : n,
+        n.startTick >= from && n.startTick <= until
+          ? remarked(n, (marks) => draw(n.startTick, marks))
+          : n,
       ),
     ),
     tick: from,
@@ -492,41 +427,25 @@ function flipArticulations(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
   )
 }
 
-function flipSlur(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
-  if (ref.kind !== 'slur') return draft
-  return withNotes(
-    draft,
-    ref.layer,
-    notesOf(draft, ref.layer).map((n) =>
-      n.startTick === ref.tick && n.marks?.slurStart
-        ? remarked(n, (marks) => {
-            marks.slurStart = side
-          })
-        : n,
-    ),
-  )
+function sidedSlur(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
+  const span = spanStarting(draft, ref.layer, 'slur', ref.tick)
+  if (span?.kind !== 'slur') return draft
+  return changedSpan(draft, span, () => {
+    const { side: _was, ...rest } = span
+    return side ? { ...rest, side } : rest
+  })
 }
 
 export function markPlaced(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
   const tie = ref.kind.startsWith('tie')
-  if (side !== null)
-    return ref.kind === 'slur'
-      ? flipSlur(draft, ref, side)
-      : tie
-        ? flipTie(draft, ref, side)
-        : flipArticulations(draft, ref, side)
+  if (ref.kind === 'slur') return sidedSlur(draft, ref, side)
+  if (side !== null) return tie ? flipTie(draft, ref, side) : flipArticulations(draft, ref, side)
   const notes = notesOf(draft, ref.layer)
   const held = tie ? holding(notes, ref) : undefined
   return withNotes(
     draft,
     ref.layer,
     notes.map((n) => {
-      if (ref.kind === 'slur')
-        return n.startTick === ref.tick && n.marks?.slurStart
-          ? remarked(n, (marks) => {
-              marks.slurStart = true
-            })
-          : n
       if (tie)
         return n === held
           ? remarked(n, (marks) => {
@@ -545,9 +464,8 @@ export function markPlaced(draft: Draft, ref: MarkRef, side: CurveSide | null): 
 export function markPlacement(draft: Draft, ref: MarkRef): CurveSide | null {
   const notes = notesOf(draft, ref.layer)
   if (ref.kind === 'slur') {
-    const start = notes.find((n) => n.startTick === ref.tick && n.marks?.slurStart)?.marks
-      ?.slurStart
-    return start === undefined || start === true ? null : start
+    const span = spanStarting(draft, ref.layer, 'slur', ref.tick)
+    return span?.kind === 'slur' ? (span.side ?? null) : null
   }
   if (ref.kind.startsWith('tie')) return holding(notes, ref)?.marks?.tieSide ?? null
   return (
@@ -560,6 +478,8 @@ const HIDEABLE = new Set<string>([...FIELDS, ...ARTICULATIONS, 'hairpin', 'slur'
 export const hideable = (ref: MarkRef | null): boolean => ref !== null && HIDEABLE.has(ref.kind)
 
 export function isHidden(draft: Draft, ref: MarkRef): boolean {
+  if (isSpanKind(ref.kind))
+    return spanStarting(draft, ref.layer, ref.kind, ref.tick)?.hidden === true
   return notesOf(draft, ref.layer).some(
     (n) => n.startTick === ref.tick && (n.marks?.hidden ?? []).includes(ref.kind),
   )
@@ -568,6 +488,12 @@ export function isHidden(draft: Draft, ref: MarkRef): boolean {
 export function toggleHidden(draft: Draft, ref: MarkRef): Draft {
   if (!HIDEABLE.has(ref.kind)) return draft
   const hide = !isHidden(draft, ref)
+  const span = isSpanKind(ref.kind) ? spanStarting(draft, ref.layer, ref.kind, ref.tick) : undefined
+  if (span)
+    return changedSpan(draft, span, () => {
+      const { hidden: _was, ...rest } = span
+      return hide ? { ...rest, hidden: true } : rest
+    })
   return withNotes(
     draft,
     ref.layer,
@@ -622,8 +548,15 @@ export const nudgeable = (ref: MarkRef | null): boolean => ref !== null && NUDGE
 const pedalAt = (draft: Draft, ref: MarkRef) =>
   ref.kind === 'pedal' ? draft.pedal.find((event) => event.tick === ref.tick) : undefined
 
+const spanOfRef = (draft: Draft, ref: MarkRef): DraftSpan | undefined => {
+  const kind = spanKindOf(ref.kind)
+  return kind ? spanStarting(draft, ref.layer, kind, ref.tick) : undefined
+}
+
 export function offsetOf(draft: Draft, ref: MarkRef): number {
   if (ref.kind === 'pedal') return pedalAt(draft, ref)?.place?.y ?? 0
+  const span = spanOfRef(draft, ref)
+  if (span) return span.offsets?.[ref.kind] ?? 0
   const held = notesOf(draft, ref.layer).find(
     (n) => n.startTick === ref.tick && n.marks?.offsets?.[ref.kind] !== undefined,
   )
@@ -632,6 +565,8 @@ export function offsetOf(draft: Draft, ref: MarkRef): number {
 
 export function markShiftOf(draft: Draft, ref: MarkRef): number {
   if (ref.kind === 'pedal') return pedalAt(draft, ref)?.place?.x ?? 0
+  const span = spanOfRef(draft, ref)
+  if (span) return span.shifts?.[ref.kind] ?? 0
   const held = notesOf(draft, ref.layer).find(
     (n) => n.startTick === ref.tick && n.marks?.shifts?.[ref.kind] !== undefined,
   )
@@ -639,6 +574,16 @@ export function markShiftOf(draft: Draft, ref: MarkRef): number {
 }
 
 const ACROSS = 80
+
+function placesWith(
+  places: Readonly<Record<string, number>> | undefined,
+  kind: string,
+  by: number,
+): Record<string, number> | null {
+  const { [kind]: _was, ...kept } = places ?? {}
+  const next = by === 0 ? kept : { ...kept, [kind]: by }
+  return Object.keys(next).length > 0 ? next : null
+}
 
 function withPlace(draft: Draft, ref: MarkRef, along: number, by: number): Draft {
   if (ref.kind === 'pedal')
@@ -650,6 +595,14 @@ function withPlace(draft: Draft, ref: MarkRef, along: number, by: number): Draft
         return along === 0 && by === 0 ? rest : { ...rest, place: { x: along, y: by } }
       }),
     }
+  const span = spanOfRef(draft, ref)
+  if (span)
+    return changedSpan(draft, span, () => {
+      const { offsets: _offsets, shifts: _shifts, ...rest } = span
+      const offsets = placesWith(span.offsets, ref.kind, by)
+      const shifts = placesWith(span.shifts, ref.kind, along)
+      return { ...rest, ...(offsets ? { offsets } : {}), ...(shifts ? { shifts } : {}) }
+    })
   return withNotes(
     draft,
     ref.layer,
@@ -756,9 +709,10 @@ export function marksIn(
 ): MarkRef[] {
   const onsets = [
     ...new Set(
-      notesOf(draft, layer)
-        .map((n) => n.startTick)
-        .filter((tick) => tick >= span.from && tick < span.to),
+      [
+        ...notesOf(draft, layer).map((n) => n.startTick),
+        ...spansOn(draft, layer).map((each) => each.from),
+      ].filter((tick) => tick >= span.from && tick < span.to),
     ),
   ].sort((a, b) => a - b)
   return onsets.flatMap((tick) =>

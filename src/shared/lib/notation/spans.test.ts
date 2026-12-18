@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest'
+import { midi, TICKS_PER_BEAT, type PlacedSpan, type SpelledNote } from '@/shared/lib/music'
+import { scoreToMei } from './mei'
+import { notate } from './notate'
+import type { TimedMusic, TimedNote } from './types'
+
+const BEAT = TICKS_PER_BEAT
+const C: SpelledNote = { letter: 'C', accidental: 0 }
+
+const note = (beat: number, beats = 1): TimedNote => ({
+  midi: midi(72),
+  spelled: C,
+  hand: 'rh',
+  startTick: beat * BEAT,
+  durationTicks: beats * BEAT,
+})
+
+const music = (notes: readonly TimedNote[], spans: readonly PlacedSpan[]): TimedMusic => ({
+  key: { tonic: C, minor: false },
+  meter: '4/4',
+  bars: [
+    { startTick: 0, beats: 4 },
+    { startTick: 4 * BEAT, beats: 4 },
+  ],
+  notes,
+  spans,
+  chords: [],
+})
+
+const meiOf = (notes: readonly TimedNote[], spans: readonly PlacedSpan[]) =>
+  scoreToMei(notate(music(notes, spans)))
+
+const elements = (mei: string, name: string) =>
+  [...mei.matchAll(new RegExp(`<${name} [^>]*>`, 'g'))].map(([element]) => element)
+
+describe('slurs and hairpins at their positions', () => {
+  it('ends a slur on a rest position by its rest', () => {
+    const mei = meiOf(
+      [note(0), note(1), note(3)],
+      [{ kind: 'slur', hand: 'rh', from: 0, to: 2 * BEAT }],
+    )
+    const [slur] = elements(mei, 'slur')
+    expect(slur).toContain('startid="#n-treble-0-1-0"')
+    expect(slur).toContain(`endid="#r-treble-${2 * BEAT}-1"`)
+  })
+
+  it('draws nested slurs, each between its own notes', () => {
+    const mei = meiOf(
+      [note(0), note(1), note(2), note(3)],
+      [
+        { kind: 'slur', hand: 'rh', from: 0, to: 3 * BEAT },
+        { kind: 'slur', hand: 'rh', from: BEAT, to: 2 * BEAT, side: 'below' },
+      ],
+    )
+    const slurs = elements(mei, 'slur')
+    expect(slurs).toHaveLength(2)
+    expect(slurs.some((slur) => slur.includes(`endid="#n-treble-${3 * BEAT}-1-0"`))).toBe(true)
+    expect(
+      slurs.some(
+        (slur) =>
+          slur.includes(`startid="#n-treble-${BEAT}-1-0"`) && slur.includes('curvedir="below"'),
+      ),
+    ).toBe(true)
+  })
+
+  it('carries a hairpin across the barline to the next bar’s note', () => {
+    const mei = meiOf(
+      [note(2, 2), note(4), note(5, 3)],
+      [{ kind: 'hairpin', hand: 'rh', from: 2 * BEAT, to: 5 * BEAT, form: 'cresc' }],
+    )
+    const [hairpin] = elements(mei, 'hairpin')
+    expect(hairpin).toContain('form="cres"')
+    expect(hairpin).toContain(`startid="#n-treble-${2 * BEAT}-1-0"`)
+    expect(hairpin).toContain(`endid="#n-treble-${5 * BEAT}-1-0"`)
+  })
+
+  it('places a hairpin that ends where no note starts by its beat', () => {
+    const mei = meiOf(
+      [note(0, 4), note(4, 4)],
+      [{ kind: 'hairpin', hand: 'rh', from: 0, to: 6 * BEAT, form: 'dim', niente: true }],
+    )
+    const [hairpin] = elements(mei, 'hairpin')
+    expect(hairpin).toContain('startid="#n-treble-0-1-0"')
+    expect(hairpin).toContain('tstamp2="1m+3"')
+    expect(hairpin).toContain('niente="true"')
+  })
+
+  it('ends a slur on a tied note at the last note of the tie', () => {
+    const mei = meiOf([note(0), note(3, 2)], [{ kind: 'slur', hand: 'rh', from: 0, to: 3 * BEAT }])
+    const [slur] = elements(mei, 'slur')
+    expect(slur).toContain(`endid="#n-treble-${4 * BEAT}-1-0"`)
+  })
+})

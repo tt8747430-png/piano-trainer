@@ -1,5 +1,12 @@
 import type { HandNote } from '@/shared/lib/arrangement'
-import { OTHER_VOICES, TICKS_PER_BEAT, type Clef, type Tick } from '@/shared/lib/music'
+import {
+  OTHER_VOICES,
+  TICKS_PER_BEAT,
+  type Clef,
+  type NoteMarks,
+  type RestMarks,
+  type Tick,
+} from '@/shared/lib/music'
 import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, voiceToken } from './parse-hands'
 import { writeMarks } from './note-marks'
 import { beatsText } from './beats'
@@ -8,9 +15,24 @@ import { pitchText } from './note-text'
 export const noteText = (n: HandNote) =>
   `${pitchText(n)}${n.courtesy ? COURTESY_MARK : ''}${n.cross ? CROSS_MARK : ''}${n.finger === undefined ? '' : `^${n.finger}`}`
 
-export const marksText = (n: HandNote): string => {
+export const marksText = (n: { readonly marks?: NoteMarks | undefined }): string => {
   const written = n.marks ? writeMarks(n.marks) : ''
   return written === '' ? '' : `[${written}]`
+}
+
+export function restTokens(
+  from: Tick,
+  to: Tick,
+  marked: readonly RestMarks[],
+): { readonly at: Tick; readonly text: string }[] {
+  if (from >= to) return []
+  const cuts = marked.map((rest) => rest.startTick).filter((tick) => tick > from && tick < to)
+  const edges = [...new Set([from, ...cuts, to])].sort((a, b) => a - b)
+  return edges.slice(1).map((end, i) => {
+    const at = edges[i] ?? from
+    const rest = marked.find((each) => each.startTick === at)
+    return { at, text: `r/${beatsText(end - at)}${rest ? marksText(rest) : ''}` }
+  })
 }
 
 export function chordsOf(notes: readonly HandNote[]): HandNote[][] {
@@ -33,7 +55,11 @@ const chordText = (chord: readonly HandNote[], first: HandNote, at: boolean): st
   (at ? `@${beatsText(first.startTick + TICKS_PER_BEAT)}` : '') +
   marksText(first)
 
-function barText(notes: readonly HandNote[], barTicks: Tick): string {
+function barText(
+  notes: readonly HandNote[],
+  barTicks: Tick,
+  marked: readonly RestMarks[] = [],
+): string {
   const later = OTHER_VOICES.flatMap((voice) =>
     chordsOf(notes.filter((n) => n.voice === voice)).flatMap((chord) => {
       const [first] = chord
@@ -41,20 +67,26 @@ function barText(notes: readonly HandNote[], barTicks: Tick): string {
     }),
   )
   const first = notes.filter((n) => n.voice === undefined)
-  return [firstVoiceText(first, barTicks), ...later].join(' ')
+  return [firstVoiceText(first, barTicks, marked), ...later].join(' ')
 }
 
-function firstVoiceText(notes: readonly HandNote[], barTicks: Tick): string {
-  if (notes.length === 0) return `r/${beatsText(barTicks)}`
+function firstVoiceText(
+  notes: readonly HandNote[],
+  barTicks: Tick,
+  marked: readonly RestMarks[],
+): string {
+  if (notes.length === 0 && marked.length === 0) return `r/${beatsText(barTicks)}`
   const tokens: string[] = []
   let running: Tick = 0
   for (const chord of chordsOf(notes)) {
     const [first] = chord
     if (!first) continue
-    if (first.startTick > running) tokens.push(`r/${beatsText(first.startTick - running)}`)
+    tokens.push(...restTokens(running, first.startTick, marked).map((rest) => rest.text))
     tokens.push(chordText(chord, first, first.startTick < running))
     running = first.startTick + first.durationTicks
   }
+  if (notes.length === 0)
+    tokens.push(...restTokens(running, barTicks, marked).map((rest) => rest.text))
   return tokens.join(' ')
 }
 
@@ -79,11 +111,12 @@ export function writeHand(
   bars: readonly (readonly HandNote[])[],
   barTicks: readonly Tick[],
   clefs: readonly (Clef | undefined)[] = [],
+  rests: readonly (readonly RestMarks[])[] = [],
 ): string {
   return bars
     .map((bar, i) => {
       const clef = clefs[i]
-      const text = barText(bar, barTicks[i] ?? 0)
+      const text = barText(bar, barTicks[i] ?? 0, rests[i])
       return clef ? `${CLEF_TOKEN}${clef} ${text}` : text
     })
     .join(' | ')

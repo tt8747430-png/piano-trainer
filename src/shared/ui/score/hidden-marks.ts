@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import { layerNumber, markId, type Score } from '@/shared/lib/notation'
+import { layerNumber, markId, markIdsAt, type Score } from '@/shared/lib/notation'
 
 export const HiddenMarksShown = createContext(false)
 
@@ -17,7 +17,10 @@ export function markHidden(svg: Element, score: Score, shown: boolean): () => vo
       ),
     ),
   )
-  const marked = ids.flatMap((id) => {
+  const spanned = (score.spans ?? []).flatMap((span) =>
+    span.hidden ? markIdsAt(span.staff, span.from, span.kind) : [],
+  )
+  const marked = [...ids, ...spanned].flatMap((id) => {
     const element = svg.querySelector(`[id="${id}"]`)
     return element ? [element] : []
   })

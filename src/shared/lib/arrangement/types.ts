@@ -18,6 +18,10 @@ import type {
   TempoUnit,
   OtherVoice,
   Syllable,
+  Span,
+  PlacedSpan,
+  PlacedRest,
+  RestMarks,
 } from '@/shared/lib/music'
 
 export interface ChartChord extends Chord {
@@ -62,12 +66,17 @@ export interface Chart {
   readonly tempoTo?: number
   readonly sections: readonly ChartSection[]
   readonly pedal?: readonly PedalEvent[]
+  readonly spans?: readonly PlacedSpan[]
+  readonly ossiaSpans?: readonly PlacedSpan[]
+  readonly rests?: readonly PlacedRest[]
 }
 
 export type StaffNote = Omit<HandNote, 'cross'>
 export interface StaffMusic {
   readonly clef: Clef
   readonly notes: readonly StaffNote[]
+  readonly spans?: readonly Span[]
+  readonly rests?: readonly RestMarks[]
 }
 
 export type FigureToken =
@@ -194,6 +203,9 @@ export interface Performance {
   readonly chords: readonly PerformedChord[]
   readonly notes: readonly PerformanceNote[]
   readonly ossia?: readonly PerformanceNote[]
+  readonly spans?: readonly PlacedSpan[]
+  readonly ossiaSpans?: readonly PlacedSpan[]
+  readonly rests?: readonly PlacedRest[]
   readonly beatGroups: readonly BeatGroup[]
   readonly pedal: readonly PedalEvent[]
   readonly timing?: readonly {

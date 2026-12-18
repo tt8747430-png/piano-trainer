@@ -234,7 +234,6 @@ export const BRACKET_LINES = [
   'trill-line',
 ] as const
 export type BracketLine = (typeof BRACKET_LINES)[number]
-export type Hairpin = 'cresc' | 'dim' | 'end'
 
 export const EXPRESSION_GROUP_IDS = [
   'character',
@@ -512,7 +511,6 @@ export interface GraceNote {
 
 export type Arpeggio = true | 'up' | 'down' | 'nonarp'
 
-export type SlurStart = true | CurveSide
 export type CurveSide = 'above' | 'below'
 export type StemSide = 'up' | 'down'
 
@@ -539,8 +537,6 @@ export interface NoteMarks {
   readonly ratio?: TupletRatio
   readonly ornament?: Ornament
   readonly arpeggio?: Arpeggio
-  readonly slurStart?: SlurStart
-  readonly slurEnd?: true
   readonly octave?: OctaveLine
   readonly bracket?: BracketLine
   readonly glissando?: true
@@ -548,7 +544,6 @@ export interface NoteMarks {
   readonly dynamic?: Dynamic
   readonly dynamicQualifier?: DynamicQualifier
   readonly dynamicWords?: string
-  readonly hairpin?: Hairpin
   readonly expression?: Expression
   readonly tempoQualifier?: TempoQualifier
   readonly grace?: readonly GraceNote[]
@@ -587,11 +582,8 @@ export interface NoteMarks {
   readonly forced?: true
   readonly noStem?: true
   readonly noHead?: true
-  readonly slurDashed?: true
   readonly tieDashed?: true
-  readonly niente?: true
   readonly fingerCautionary?: true
-  readonly hairpinWords?: true
   readonly tupletNoNumber?: true
   readonly dynamicEditorial?: true
   readonly dynamicLinked?: true
@@ -599,9 +591,6 @@ export interface NoteMarks {
   readonly beamletLeft?: true
   readonly beamletRight?: true
   readonly tupletNoBracket?: true
-  readonly pocoAPoco?: true
-  readonly hairpinPoco?: true
-  readonly hairpinMolto?: true
   readonly noAccid?: true
   readonly fingerTo?: Finger
   readonly uncautioned?: true

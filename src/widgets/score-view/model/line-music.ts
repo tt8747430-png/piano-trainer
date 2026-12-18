@@ -1,5 +1,6 @@
 import {
   HAND_IDS,
+  isHandLayer,
   barMeter,
   barsOf,
   forcesOf,
@@ -12,6 +13,8 @@ import {
   type NoteLayer,
   type PlacedBar,
   totalTicks,
+  placedRest,
+  placedSpan,
 } from '@/entities/piece'
 import { draftPickup } from '@/features/edit-score'
 import { breakLine } from '@/shared/lib'
@@ -238,6 +241,22 @@ export function lineMusic(
   const ossia = piano
     ? HAND_IDS.flatMap((hand) => sounding(draft.ossia?.[hand] ?? [], hand, from, to, false))
     : []
+  const shown = (layer: NoteLayer) => piano || !isHandLayer(layer)
+  const lineSpans = (ossia: boolean) =>
+    draft.spans
+      .filter(
+        (span) =>
+          (span.ossia === true) === ossia &&
+          shown(span.layer) &&
+          span.from >= from &&
+          span.to <= to,
+      )
+      .map((span) => placedSpan(span, from))
+  const spans = lineSpans(false)
+  const ossiaSpans = lineSpans(true)
+  const rests = draft.rests
+    .filter((rest) => shown(rest.layer) && rest.startTick >= from && rest.startTick < to)
+    .map((rest) => placedRest(rest, from))
   const staves: StaffId[] = [
     ...draft.staves.map((_, place) => singleStaff(place)),
     ...(piano ? PIANO_STAVES : []),
@@ -313,6 +332,9 @@ export function lineMusic(
     bars,
     notes,
     ...(ossia.length > 0 ? { ossia } : {}),
+    ...(spans.length > 0 ? { spans } : {}),
+    ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
+    ...(rests.length > 0 ? { rests } : {}),
     chords,
     ...(draft.staves.length > 0
       ? {

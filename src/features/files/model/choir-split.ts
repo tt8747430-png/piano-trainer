@@ -4,10 +4,13 @@ import {
   type ChoirVoice,
   type Draft,
   type DraftNote,
+  type DraftSpan,
   type DraftStaff,
+  spanOf,
 } from '@/entities/piece'
+import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
 import type { LocalText } from '@/shared/i18n'
-import type { BarClefs, Clef, OtherVoice } from '@/shared/lib/music'
+import type { BarClefs, Clef, OtherVoice, Span } from '@/shared/lib/music'
 
 const CHOIR_STAFF: Readonly<Record<ChoirVoice, { readonly name: LocalText; readonly clef: Clef }>> =
   {
@@ -27,6 +30,15 @@ const sungApart = (staff: DraftStaff) =>
   staff.notes.some((n) => n.voice === undefined && n.lyrics !== undefined)
 
 const LOWER_VOICES: ReadonlySet<OtherVoice> = new Set([2, 4])
+
+function unvoiced(span: Span): Span {
+  if (span.kind === 'slur') {
+    const { voice: _was, ...own } = span
+    return own
+  }
+  const { voice: _was, ...own } = span
+  return own
+}
 
 function inVoice(n: DraftNote, voice: OtherVoice | undefined): DraftNote {
   const { voice: _was, ...rest } = n
@@ -113,10 +125,26 @@ export function choirSplit(draft: Draft): Draft {
       }),
     ),
   }))
+  const spans = draft.spans.map((span): DraftSpan => {
+    const { layer } = span
+    if (!isSingleStaff(layer)) return span
+    const place = staffPlace(layer)
+    const moved = placeOf(place)
+    if (!split.has(place)) return { ...span, layer: singleStaff(moved) }
+    const voiced = draft.staves[place]?.notes.some((n) => n.voice !== undefined) === true
+    const low = voiced && span.voice !== undefined && LOWER_VOICES.has(span.voice)
+    const extra = span.voice === 3 || span.voice === 4 ? 2 : undefined
+    return {
+      ...unvoiced(spanOf(span)),
+      ...(extra === undefined ? {} : { voice: extra }),
+      layer: singleStaff(low ? moved + 1 : moved),
+    }
+  })
   return {
     ...draft,
     staves,
     sections,
+    spans,
     lyricsOn: typeof draft.lyricsOn === 'number' ? placeOf(draft.lyricsOn) : draft.lyricsOn,
     layouts: withLayoutFormat(draft.layouts, 'score', { ...draft.layouts.score, condense: true }),
   }

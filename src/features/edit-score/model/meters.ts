@@ -62,6 +62,12 @@ function rescaled(draft: Draft, meter: Meter): Draft | null {
         ),
       })),
       pedal: draft.pedal.map((event) => ({ ...event, tick: Math.round(event.tick * factor) })),
+      spans: draft.spans.map((span) => ({ ...span, from: scale(span.from), to: scale(span.to) })),
+      rests: draft.rests.map((rest) => ({
+        ...rest,
+        startTick: scale(rest.startTick),
+        durationTicks: scale(rest.durationTicks),
+      })),
     },
     (notes) =>
       notes.map((n) => ({

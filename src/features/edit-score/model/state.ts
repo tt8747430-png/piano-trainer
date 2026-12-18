@@ -22,6 +22,7 @@ import type { DurationScale } from './scale'
 import type { PitchFrom } from './letter-pitch'
 import type { OssiaEdit } from './ossia'
 import type { NoteFlag } from './stems'
+import type { SpanFlag } from './spans'
 import {
   type CastEdit,
   type HeaderField,
@@ -404,6 +405,7 @@ export type EditorAction =
   | { readonly type: 'markSize'; readonly size: MarkSize | null }
   | { readonly type: 'pass'; readonly pass: PlayPass }
   | { readonly type: 'flag'; readonly flag: NoteFlag; readonly turnsOn?: boolean }
+  | { readonly type: 'spanFlag'; readonly flag: SpanFlag }
   | { readonly type: 'chord'; readonly chord: Chord }
   | {
       readonly type: 'take'

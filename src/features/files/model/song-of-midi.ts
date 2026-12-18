@@ -254,6 +254,8 @@ export function songOfMidi(
     leadSheet: rh.length + lh.length + split.length === 0 && single.length > 0,
     lyricsOn: 'rh',
     hands: handNotes,
+    spans: [],
+    rests: [],
     pedal: pedalOf([...rh, ...lh, ...split], msPerTick, beats, meter, (tick) =>
       Math.min(length, place(tick)),
     ),

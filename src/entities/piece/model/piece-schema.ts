@@ -21,6 +21,7 @@ import type { PieceMusic } from './music'
 import { musicSplit } from './layout-split'
 import { sharedMusicInBars } from './sections-step'
 import { KEY_TEXTS } from './key-text'
+import { spansSchema } from './spans'
 import {
   CREDIT_ROLES,
   INSTRUMENTS,
@@ -56,6 +57,8 @@ const MUSIC_FIELDS = [
   'leadSheet',
   'hands',
   'ossia',
+  'handSpans',
+  'ossiaSpans',
   'lyrics',
   'lyricsOn',
   'words',
@@ -71,6 +74,8 @@ const keyText = v.picklist(KEY_TEXTS)
 const patternId = filledText
 const count = v.pipe(v.number(), v.integer(), v.minValue(0))
 const hands = v.strictObject({ rh: v.optional(v.string()), lh: v.optional(v.string()) })
+const spans = v.optional(spansSchema)
+const handSpans = v.optional(v.strictObject({ rh: spans, lh: spans }))
 
 export function entryFields(published: boolean) {
   const text = textFor(published)
@@ -132,12 +137,15 @@ function pieceSchemas(published: boolean) {
           clef: v.optional(clef),
           transposition: v.optional(v.pipe(v.number(), v.integer())),
           notes: v.string(),
+          spans,
         }),
       ),
     ),
     leadSheet: v.optional(v.boolean()),
     hands: v.optional(hands),
     ossia: v.optional(hands),
+    handSpans,
+    ossiaSpans: handSpans,
     harmonies: v.optional(
       list(
         v.strictObject({

@@ -18,6 +18,8 @@ const draftOf = (sections: Draft['sections']): Draft => ({
   lyricsOn: 'rh',
   hands: { rh: [], lh: [] },
   pedal: [],
+  spans: [],
+  rests: [],
 })
 
 const headed = (draft: Draft) =>

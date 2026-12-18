@@ -1,9 +1,10 @@
 import type { StaffNote } from '@/shared/lib/arrangement'
-import { CLEFS, type Clef, type Tick } from '@/shared/lib/music'
+import { CLEFS, type Clef, type RestMarks, type Span, type Tick } from '@/shared/lib/music'
 import { readBeats, ticksIn } from './beats'
 import { ContentError } from './content-error'
 import { readMarks } from './note-marks'
 import { CLEF_TOKEN, NOTE_TOKEN, readPitches, splitVoice, type HandBar } from './parse-hands'
+import { readSpans, type SpanBar } from './spans'
 import type { ChartPiece } from './types'
 
 interface StaffClef {
@@ -14,14 +15,28 @@ interface StaffClef {
 export const parseStaff = (piece: ChartPiece, place: number): StaffNote[] =>
   readStaff(piece, place).notes
 
+export const parseStaffRests = (piece: ChartPiece, place: number): RestMarks[] =>
+  readStaff(piece, place).rests
+
+export const parseStaffSpans = (
+  piece: ChartPiece,
+  place: number,
+  bars: readonly SpanBar[],
+): Span[] => readSpans(piece.id, { staff: place + 1 }, piece.staves?.[place]?.spans, bars)
+
 function readStaff(
   piece: ChartPiece,
   place: number,
-): { readonly notes: StaffNote[]; readonly clefs: StaffClef[] } {
+): {
+  readonly notes: StaffNote[]
+  readonly clefs: StaffClef[]
+  readonly rests: RestMarks[]
+} {
   const text = piece.staves?.[place]?.notes
-  if (text === undefined) return { notes: [], clefs: [] }
+  if (text === undefined) return { notes: [], clefs: [], rests: [] }
   const notes: StaffNote[] = []
   const clefs: StaffClef[] = []
+  const rests: RestMarks[] = []
   let running = 0
   const tokens = text.split(/\s+/).filter((token) => token !== '' && token !== '|')
   tokens.forEach((written, i) => {
@@ -44,7 +59,6 @@ function readStaff(
     const [, pitches = '', beatsText = '', atText, marksText] =
       NOTE_TOKEN.exec(token) ?? unreadable()
     if (voice !== undefined && (atText === undefined || pitches === 'r')) unreadable()
-    if (pitches === 'r' && marksText !== undefined) unreadable()
     const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
     const beats = readBeats(beatsText, Infinity)
     const durationTicks = (beats === null ? null : ticksIn(beats)) ?? unreadable()
@@ -52,6 +66,7 @@ function readStaff(
     const atTicks = at === null || at < 1 ? null : ticksIn(at - 1)
     if (atText !== undefined && atTicks === null) unreadable()
     const startTick = atTicks ?? running
+    if (pitches === 'r' && marks) rests.push({ startTick, durationTicks, marks })
     if (pitches !== 'r') {
       const played = readPitches(pitches) ?? unreadable()
       if (played.some((pitch) => pitch.cross)) unreadable()
@@ -67,7 +82,11 @@ function readStaff(
     }
     if (voice === undefined) running = startTick + durationTicks
   })
-  return { notes: notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi), clefs }
+  return {
+    notes: notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi),
+    clefs,
+    rests,
+  }
 }
 
 export function parseStaffClefs(
