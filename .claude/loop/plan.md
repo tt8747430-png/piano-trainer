@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: id migration delegated (agent, worktree); meanwhile reading the folder models for the Collection step
+- Reached: id migration agent running; Collection designed in t6-plan; deploy after review (owner)
 - Checklist: Whole plan 7/36 (22%) · now T6
-- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (20%); One Collection for folders (0%); T6 done, then T7 progressions become songs (0%)
+- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (20%); One Collection for folders (0%); Code review of T1 to T6, fix findings (0%); Deploy: database migrations, merge to main (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-18; local session) "The database deploys, and you can merge to main after we finish the T6 and run a code review agent for all the tasks up to T6." (Plan: finish T6 (ids, Collection); then a code-review agent over everything from T1 to T6 (main..develop); fix what it finds; full suite and build; apply the database migrations; merge develop to main.)
