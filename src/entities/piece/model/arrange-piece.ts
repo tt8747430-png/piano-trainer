@@ -1,8 +1,6 @@
 import {
   accompanimentOptions,
-  catalogPatterns,
   methodPatterns,
-  requirePattern,
   type Patterns,
   type PatternChoice,
 } from '@/entities/pattern/@x/piece'
@@ -92,7 +90,7 @@ function arrangeOptions(piece: Piece, choice: PracticeChoice, patterns: Patterns
           sections: isDegreePiece(piece)
             ? []
             : sectionMarks(piece.lines).map((mark) =>
-                mark.pattern ? requirePattern(catalogPatterns, mark.pattern).pattern : undefined,
+                mark.pattern ? patterns.item(mark.pattern)?.pattern : undefined,
               ),
         }
       : {}),
