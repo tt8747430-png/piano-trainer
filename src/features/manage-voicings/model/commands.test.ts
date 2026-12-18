@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createVoicingsStore } from '@/entities/voicing-library'
+import { collectionOf, createVoicingsStore } from '@/entities/voicing-library'
 import { createMemoryStorage } from '@/shared/lib'
 import { midi, pitchClass } from '@/shared/lib/music'
 import { deleteVoicings, moveVoicings, saveNewVoicing, tagVoicings } from './commands'
@@ -19,7 +19,10 @@ describe('the picked voicings', () => {
     const store = storeOf()
     moveVoicings(store, ['voicing-1', 'voicing-2'], 'Ballads')
     tagVoicings(store, ['voicing-2', 'voicing-3'], 'Quartal')
-    expect(store.getState().voicings.map((each) => [each.folder, each.tags])).toEqual([
+    const state = store.getState()
+    expect(
+      state.voicings.map((each) => [collectionOf(state, each.id)?.name ?? null, each.tags]),
+    ).toEqual([
       ['Ballads', []],
       ['Ballads', ['Quartal']],
       [null, ['Quartal']],

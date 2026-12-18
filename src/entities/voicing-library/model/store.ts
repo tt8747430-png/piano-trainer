@@ -1,11 +1,17 @@
 import type { StoreApi } from 'zustand/vanilla'
+import {
+  isPersonalCollectionId,
+  nextCollectionNumber,
+  readCollection,
+} from '@/entities/library/@x/voicing-library'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { canKeep, midi, pitchClass, type Midi } from '@/shared/lib/music'
 import type { VoicingLibrary } from './library'
-import { keptName, LABEL_MOST, NAME_MOST, type SavedVoicing } from './types'
+import { VOICINGS_STEPS } from './steps'
+import { keptName, LABEL_MOST, NAME_MOST, type SavedVoicing, type VoicingCollection } from './types'
 
 const VOICINGS_STORAGE_KEY = 'pt-voicings'
-export const VOICINGS_VERSION = 1
+export const VOICINGS_VERSION = 2
 
 export type VoicingsState = VoicingLibrary
 
@@ -18,8 +24,9 @@ export const createVoicingsStore = (saving: SavingOptions = {}): VoicingsStore =
     {
       key: VOICINGS_STORAGE_KEY,
       version: VOICINGS_VERSION,
-      initial: { voicings: [], next: 1 },
+      initial: { voicings: [], collections: [], next: 1, nextFolder: 1 },
       read: sanitize,
+      steps: VOICINGS_STEPS,
     },
     saving,
   )
@@ -40,7 +47,7 @@ const labelOf = (value: unknown): string | null =>
 
 function voicingOf(saved: unknown): SavedVoicing | null {
   if (!isRecord(saved)) return null
-  const { id, name, keys, root, folder, tags } = saved
+  const { id, name, keys, root, tags } = saved
   const kept = keysOf(keys)
   const named = typeof name === 'string' ? keptName(name, NAME_MOST) : null
   if (typeof id !== 'string' || !/^voicing-\d+$/.test(id) || !named || !canKeep(kept)) return null
@@ -50,7 +57,6 @@ function voicingOf(saved: unknown): SavedVoicing | null {
     name: named,
     keys: kept,
     root: pitchClass(root),
-    folder: labelOf(folder),
     tags: Array.isArray(tags) ? [...new Set(tags.map(labelOf).filter((tag) => tag !== null))] : [],
   }
 }
@@ -66,5 +72,29 @@ function sanitize(persisted: unknown): VoicingsState {
   })
   const past = Math.max(0, ...voicings.map((each) => Number(each.id.slice('voicing-'.length)))) + 1
   const next = typeof saved.next === 'number' && Number.isSafeInteger(saved.next) ? saved.next : 1
-  return { voicings, next: Math.max(next, past) }
+  const taken = new Set<string>()
+  const names = new Set<string>()
+  const collections = (Array.isArray(saved.collections) ? saved.collections : []).flatMap(
+    (value): VoicingCollection[] => {
+      const collection = readCollection(
+        value,
+        'voicings',
+        {
+          isId: isPersonalCollectionId,
+          name: labelOf,
+          isItem: (item): item is string => typeof item === 'string' && seen.has(item),
+        },
+        taken,
+      )
+      if (!collection || collection.items.length === 0 || names.has(collection.name)) return []
+      names.add(collection.name)
+      return [{ ...collection, parent: null }]
+    },
+  )
+  return {
+    voicings,
+    collections,
+    next: Math.max(next, past),
+    nextFolder: nextCollectionNumber(collections, saved.nextFolder),
+  }
 }

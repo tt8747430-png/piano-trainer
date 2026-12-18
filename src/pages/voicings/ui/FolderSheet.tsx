@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import {
-  foldersOf,
-  selectVoicings,
+  collectionsByName,
+  selectVoicingCollections,
   useVoicings,
   useVoicingsStoreApi,
   type SavedVoicing,
@@ -19,7 +19,15 @@ export function FolderSheet({
 }) {
   const { t } = useTranslation('practice')
   const store = useVoicingsStoreApi()
-  const folders = foldersOf(useVoicings(selectVoicings))
+  const collections = collectionsByName({ collections: useVoicings(selectVoicingCollections) })
+  const holds = (items: readonly string[] | null) =>
+    voicings !== undefined &&
+    voicings.length > 0 &&
+    voicings.every((each) =>
+      items === null
+        ? collections.every((collection) => !collection.items.includes(each.id))
+        : items.includes(each.id),
+    )
   const move = (folder: string | null) => {
     if (voicings)
       moveVoicings(
@@ -40,17 +48,13 @@ export function FolderSheet({
       dismiss="done"
     >
       <Group list label={t('voicings.menu.move')}>
-        {[...folders, null].map((folder) => (
-          <li key={folder ?? ''}>
+        {[...collections, null].map((collection) => (
+          <li key={collection?.id ?? ''}>
             <Row
               as="check"
-              title={folder ?? t('voicings.noFolder')}
-              checked={
-                voicings !== undefined &&
-                voicings.length > 0 &&
-                voicings.every((each) => each.folder === folder)
-              }
-              onCheckedChange={() => move(folder)}
+              title={collection?.name ?? t('voicings.noFolder')}
+              checked={holds(collection?.items ?? null)}
+              onCheckedChange={() => move(collection?.name ?? null)}
             />
           </li>
         ))}
