@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: song leftovers written, suite 889 passed, one lint warning to fix
+- Reached: song leftovers done (218f87914); id map in hand; deciding the ItemRef migration
 - Checklist: Whole plan 7/36 (22%) · now T6
-- Steps: Songs: no personal list left (3 leftovers) (90%); ItemRef and per-kind id migration (0%); One Collection for folders (0%); T6 done (0%); next T7: progressions become songs (0%)
+- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (10%); One Collection for folders (0%); T6 done, then T7 progressions become songs (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-18; local session) "Report your progress. Why don't you do this?"
