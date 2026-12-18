@@ -242,9 +242,17 @@ export function tempoOntoBars(body: Body): Body {
       },
     ])
   }
+  const [opening] = changes.get(0) ?? []
+  const fromStart = opening !== undefined && opening.at === undefined && opening.unit === undefined
+  if (fromStart) changes.set(0, (changes.get(0) ?? []).slice(1))
+  const wordText = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
   return {
     ...body,
     ...inVersions,
+    ...(fromStart ? { tempo: opening.tempo } : {}),
+    ...(fromStart && opening.word && body.tempoText === undefined
+      ? { tempoText: wordText(opening.word) }
+      : {}),
     lines: linesWith(lines, changes),
     ...(staves === undefined ? {} : { staves: movedStaves }),
     ...(hands === undefined ? {} : { hands: movedHands }),
