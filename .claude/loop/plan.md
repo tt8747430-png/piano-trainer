@@ -10,11 +10,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: step 6 merged (010000 live); translations JSON; next: i18n-load (route preloading), parity-3, step 7
+- Reached: parity-3 done; next: parity-5 cross-staff beams, parity-6 all-voices dynamics, then step 7
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
-- Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (5%); Parity 4-7: implode, cross-staff, voice playback (85%); T8 steps 6-9: pages, instruments, flows (25%); Parity 8-18: engraving and notation options (0%)
+- Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (85%); T8 steps 6-9: pages, instruments, flows (25%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-19; local session) "But the English localization strings also should be rewritten and improved." (Plan: an agent reviews every en string as the ru review did: a musician's word, one term per thing, Dorico/MuseScore usage, plain sentences, consistency; glossary-en in ux-writing; ru follows where a term changes.)
 - [ ] (owner, 2026-12-19; local session) "cleanup the processes running on this mac to spead it up" (Done: stopped the 21-hour dev server; the rest are the owner's apps (Siri Shortcuts daemon, VS Code) and the step 6 agent's finishing tests. Rule: start the dev server only when needed, stop it after.)
 - [ ] (owner, 2026-12-19; local session) "Should also research how the other apps load the internationalization strings so that we have better performance." (Researched: piano-data research/_shared/TRANSLATIONS.md. Ruling: keep per-language/namespace chunks; routes preload their namespaces in parallel with their code; bundle the saved language's shell words; stop loading English beside Russian.)
 - [ ] (owner, 2026-12-19; local session) "Well, my Memory Palaces app is also in development. Also, it can have not the best practices." (Saved: memory-palaces is a UI reference only.)
@@ -104,6 +105,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
 - [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
+- [ ] [i18n-en] Rewrite and improve every English string (agent)
 - [x] [i18n-load] Words load faster: routes preload their namespaces with their code (and on link intent), the saved language's shell words bundled, no English loaded beside Russian (research/_shared/TRANSLATIONS.md)
 - [x] [parity-1] Show one voice alone in a view or a layout (6, 93) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-2] Choose the voice pair to swap and the default stem of a voice (4, 9) (`.claude/loop/consolidation/score-parity.md`)
