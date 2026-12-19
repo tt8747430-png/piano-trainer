@@ -11,6 +11,7 @@ import {
   type SavingOptions,
 } from '@/shared/lib'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
+import { keptAnswers, runAnswers } from './answers'
 import { DAYS_KEPT, keptDays } from './days'
 import {
   CHORD_HOLDS,
@@ -41,7 +42,7 @@ import { songPlay, SONGS_KEPT } from './songs'
 import { PROGRESS_STEPS } from './steps'
 
 export const PROGRESS_STORAGE_KEY = 'pt-progress'
-export const PROGRESS_VERSION = 14
+export const PROGRESS_VERSION = 15
 
 export type ProgressStore = StoreApi<ProgressState>
 
@@ -197,13 +198,15 @@ function sanitize(persisted: unknown): ProgressState {
     exercised: kept(saved.exercised, isExerciseKey, (value) =>
       typeof value === 'string' && isDayKey(value) ? value : undefined,
     ),
-    history: (Array.isArray(saved.history) ? saved.history : [])
-      .flatMap((value) => {
-        const run = practiceRun(value)
-        return run ? [run] : []
-      })
-      .toSorted((a, b) => b.at.localeCompare(a.at))
-      .slice(0, HISTORY_KEPT),
+    history: keptAnswers(
+      (Array.isArray(saved.history) ? saved.history : [])
+        .flatMap((value) => {
+          const run = practiceRun(value)
+          return run ? [run] : []
+        })
+        .toSorted((a, b) => b.at.localeCompare(a.at))
+        .slice(0, HISTORY_KEPT),
+    ),
     songs: Object.fromEntries(
       Object.entries(kept(saved.songs, isPieceKey, songPlay)).slice(-SONGS_KEPT),
     ),
@@ -225,10 +228,21 @@ function practiceRun(value: unknown): PracticeRun | undefined {
     if (!Array.isArray(chords) || !chords.every(isStaffChord)) return undefined
     return { kind: 'played', id, key, title, href, tempo, steps, chords, accuracy, at }
   }
-  const { answered, streak, averageMs } = savedObject<QuizRun>(value)
+  const { answered, streak, averageMs, answers } = savedObject<QuizRun>(value)
   if (!isCount(answered) || answered < 1 || !isCount(streak) || !isCount(averageMs))
     return undefined
-  return { kind: 'quiz', id, key, accuracy, answered, streak, averageMs, at }
+  const kept = runAnswers(answers)
+  return {
+    kind: 'quiz',
+    id,
+    key,
+    accuracy,
+    answered,
+    streak,
+    averageMs,
+    ...(kept ? { answers: kept } : {}),
+    at,
+  }
 }
 
 const isRunStep = (value: unknown): value is RunStep =>
