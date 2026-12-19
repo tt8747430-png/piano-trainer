@@ -422,7 +422,10 @@
       "drop24": "drop 2 and 4",
       "close": "close",
       "open": "open",
-      "rootless": "rootless"
+      "rootless": "rootless",
+      "rootlessA": "rootless A",
+      "rootlessB": "rootless B",
+      "locked": "locked hands"
     },
     "major": "Major",
     "unnamed": "Voicing",

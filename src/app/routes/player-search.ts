@@ -26,7 +26,7 @@ import {
   isHanonRhythm,
   isOctaves,
   isTonality,
-  isVoicing,
+  isExerciseVoicing,
 } from '@/entities/exercise'
 import {
   familiesOf,
@@ -245,7 +245,7 @@ export function readExerciseSearch(raw: Raw): ExerciseSearch {
     quality: when(isArpeggioQuality, raw.quality),
     inversion: when(isInversion, raw.inversion),
     figure: when(isFigureId, raw.figure),
-    voicing: when(isVoicing, raw.voicing),
+    voicing: when(isExerciseVoicing, raw.voicing),
     from: when(isChordTone, raw.from),
     tonality: when(isTonality, raw.tonality),
     hanon: when(isHanonNumber, raw.hanon),

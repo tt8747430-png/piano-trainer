@@ -1,5 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { CHORD_TONES, VOICINGS, type ExerciseChoice, type Exercise } from '@/entities/exercise'
+import {
+  CHORD_TONES,
+  EXERCISE_VOICINGS,
+  type ExerciseChoice,
+  type Exercise,
+} from '@/entities/exercise'
 import { localText, useLocale } from '@/shared/i18n'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { fingeringsOf, isInversion, spellChord } from '@/shared/lib/music'
@@ -107,7 +112,7 @@ export function ExerciseWayFields({
           <Choice
             label={t('exercise.voicing')}
             value={choice.voicing}
-            options={VOICINGS.map((voicing) => ({
+            options={EXERCISE_VOICINGS.map((voicing) => ({
               value: voicing,
               label: t(`exercise.voicings.${voicing}`),
             }))}
