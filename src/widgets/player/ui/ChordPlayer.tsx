@@ -603,7 +603,7 @@ export function ChordPlayer({
   const exportMidi = () =>
     downloadFile(
       bandMidi(playPlan(), name, {
-        piano: t('chordPlayer.settings.piano'),
+        piano: t(`chordPlayer.settings.sounds.${setup.sound}`),
         bass: t('chordPlayer.settings.bass'),
         drums: t('chordPlayer.settings.drums'),
       }),

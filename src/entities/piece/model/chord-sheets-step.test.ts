@@ -73,7 +73,7 @@ describe('the pieces save, version 45 to 46', () => {
         {
           id: 'song-3',
           title: 'Sunday set',
-          band: { style: 'worship-1', ...SETTINGS },
+          band: { style: 'worship-1', ...SETTINGS, sound: 'piano' },
           flows: [
             {
               id: 'f1',
@@ -94,6 +94,7 @@ describe('the pieces save, version 45 to 46', () => {
           band: {
             style: defaultStyleId(),
             piano: { on: true, level: 80 },
+            sound: 'piano',
             bass: { on: true, level: 70 },
             drums: { on: true, level: 70 },
             countIn: 1,
@@ -152,7 +153,7 @@ describe('the pieces save, version 45 to 46', () => {
 
     const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
 
-    expect(PIECES_VERSION).toBe(48)
+    expect(PIECES_VERSION).toBe(49)
     expect(state.songs.map((song) => [song.id, song.title])).toEqual([
       ['song-2', 'Kept'],
       ['song-3', 'Sunday set'],

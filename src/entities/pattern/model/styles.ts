@@ -10,6 +10,7 @@ import {
   type StyleParts,
   type Variation,
 } from '@/shared/lib/arrangement'
+import type { BassSound, DrumKit } from '@/shared/lib/schedule'
 import type { BookPattern } from './book'
 import { figurePattern } from './figure-pattern'
 import {
@@ -28,7 +29,8 @@ export interface Style {
   readonly tempo: number
   readonly meter: SheetMeter
   readonly swing: boolean
-  readonly bass: 'bassElectric' | 'bassUpright'
+  readonly bass: BassSound
+  readonly kit: DrumKit
   readonly variations: readonly StyleParts[]
   readonly hasBass: boolean
   readonly hasDrums: boolean
@@ -73,6 +75,7 @@ const readStyle = (written: StyleEntry): Style => {
     meter: written.meter ?? '4/4',
     swing: written.swing === true,
     bass: written.bass ?? 'bassElectric',
+    kit: written.kit ?? 'sticks',
     variations,
     hasBass: variations.some((each) => each.bass !== null),
     hasDrums: variations.some((each) => each.drums !== null),
@@ -91,6 +94,7 @@ const patternStyle = (pattern: BookPattern): Style => ({
   meter: '4/4',
   swing: false,
   bass: 'bassElectric',
+  kit: 'sticks',
   variations: [{ piano: pattern.pattern, bass: null, drums: null }],
   hasBass: false,
   hasDrums: false,
