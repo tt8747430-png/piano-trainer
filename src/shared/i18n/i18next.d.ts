@@ -1,8 +1,8 @@
-import type { en } from './locales/en'
+import type { english } from './english'
 
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'common'
-    resources: typeof en
+    resources: typeof english
   }
 }

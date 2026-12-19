@@ -1,7 +1,7 @@
 import i18n, { type BackendModule, type Namespace, type TFunction } from 'i18next'
 import { createElement, use, useCallback, useMemo, type ReactNode } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { common } from './locales/en/common'
+import common from './locales/en/common.json'
 import { inEveryLocale, type LocalText } from './local-text'
 import { LOCALES, type Locale } from './locale'
 
@@ -24,22 +24,19 @@ export const NAMESPACES = [
 
 const SHELL_NAMESPACES = ['common', 'settings'] as const satisfies readonly Namespace[]
 
-const SOURCES = import.meta.glob<Readonly<Record<string, object>>>([
-  './locales/*/*.ts',
-  '!./locales/*/index.ts',
-])
+const SOURCES = import.meta.glob<{ readonly default: object }>('./locales/*/*.json')
 
 const fromSources: BackendModule = {
   type: 'backend',
   init: () => undefined,
   read(locale, namespace, done) {
-    const load = SOURCES[`./locales/${locale}/${namespace}.ts`]
+    const load = SOURCES[`./locales/${locale}/${namespace}.json`]
     if (!load) {
       done(new Error(`No ${locale} words for ${namespace}`), false)
       return
     }
     load().then(
-      (module) => done(null, module[namespace]),
+      (module) => done(null, module.default),
       (thrown: unknown) =>
         done(thrown instanceof Error ? thrown : new Error(String(thrown)), false),
     )
