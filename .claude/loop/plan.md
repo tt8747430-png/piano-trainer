@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: parity 1,2,4 done, 6 half, 15 three of four; agents: step 6 pages, ru review; queued i18n-json
+- Reached: step 6 merged + 010000 live; ru review merged; parity 1,2,4,7 done; next: i18n-json, then parity-3, step 7
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
-- Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (60%); Parity 3: rests in voices 2-4 as items (5%); Parity 4-7: implode, cross-staff, voice playback (45%); T8 steps 6-9: pages, instruments, flows (0%); Parity 8-18: engraving and notation options (0%)
+- Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (5%); Parity 4-7: implode, cross-staff, voice playback (85%); T8 steps 6-9: pages, instruments, flows (25%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-19; local session) "cleanup the processes running on this mac to spead it up" (Done: stopped the 21-hour dev server; the rest are the owner's apps (Siri Shortcuts daemon, VS Code) and the step 6 agent's finishing tests. Rule: start the dev server only when needed, stop it after.)
@@ -103,7 +103,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
-- [ ] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
+- [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
 - [ ] [i18n-load] Words load faster: routes preload their namespaces with their code (and on link intent), the saved language's shell words bundled, no English loaded beside Russian (research/_shared/TRANSLATIONS.md)
 - [x] [parity-1] Show one voice alone in a view or a layout (6, 93) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-2] Choose the voice pair to swap and the default stem of a voice (4, 9) (`.claude/loop/consolidation/score-parity.md`)
