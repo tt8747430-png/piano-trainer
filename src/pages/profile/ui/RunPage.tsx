@@ -142,7 +142,7 @@ function QuizResult({
     <div className="flex flex-col">
       {header(run.at)}
       <div className="mx-auto flex w-full max-w-xl flex-col gap-5 pt-2 pb-docked-8 sm:gap-6 sm:pb-4 lg:pt-6">
-        <RunHero perfect={perfect} title={name}>
+        <RunHero accuracy={run.accuracy} title={name}>
           <p className="text-muted-foreground tabular-nums">
             {perfect
               ? t('profile.history.result.perfect')
