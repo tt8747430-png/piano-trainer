@@ -1,10 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { SheetView } from '@/shared/lib'
-
-export interface OwnLayout {
-  readonly layout: SheetView
-  readonly onLayout: (layout: SheetView) => void
-}
+import type { OwnLayout } from '@/shared/lib'
 
 export const OwnLayoutContext = createContext<OwnLayout | null>(null)
 

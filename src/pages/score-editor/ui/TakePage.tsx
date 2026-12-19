@@ -17,15 +17,18 @@ import {
   ScreenHeader,
 } from '@/shared/ui'
 import { useLocale } from '@/shared/i18n'
-import { TakeRoll } from '@/widgets/score-view'
-import { clockTime } from '../model/clock-time'
-import { wholeTake, type KeptBars } from '../model/kept-bars'
+import {
+  TakeRoll,
+  wholeTake,
+  type KeptBars,
+  useTakePlay,
+  useTakeTitle,
+  KeepBars,
+  TakeNameField,
+} from '@/widgets/score-panels'
+import { clockTime } from '@/features/edit-score'
 import { useTakeDownload } from '../model/use-take-download'
 import { useSongTitle } from '../model/use-song-title'
-import { useTakePlay } from '../model/use-take-play'
-import { useTakeTitle } from '../model/use-take-title'
-import { KeepBars } from './KeepBars'
-import { TakeNameField } from './TakeNameField'
 import { monthDaySaid } from '@/shared/lib'
 
 function TakeView({ take }: { take: Take }) {

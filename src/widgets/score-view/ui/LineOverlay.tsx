@@ -14,7 +14,13 @@ import { SheetCommentsShown } from '../model/sheet-comments'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { TouchLoupe, type LoupeAt } from './TouchLoupe'
 import { STAFF_SPACE, isHandLayer, staffLayer, type Layer } from '@/entities/piece'
-import { TUPLET_WORDS } from '@/features/edit-score'
+import {
+  TUPLET_WORDS,
+  type SheetField,
+  lassoTarget,
+  nearestInBar,
+  noteDropTarget,
+} from '@/features/edit-score'
 import { doneTick, followDrag, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
@@ -75,7 +81,6 @@ import {
   syllableBox,
   lyricsFieldBox,
   type FieldBox,
-  type SheetField,
 } from '../model/field-place'
 import { nearestPlace, roomAt } from '../model/nearest'
 import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
@@ -96,7 +101,6 @@ import { ScoreTarget } from './ScoreTarget'
 import { around, reaching } from '../model/target-box'
 import { useTouchTarget } from './use-touch-target'
 import { useMoveGrab } from './use-move-grab'
-import { lassoTarget, nearestInBar, noteDropTarget } from './note-drop'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const CHORD_REACH = 3.5

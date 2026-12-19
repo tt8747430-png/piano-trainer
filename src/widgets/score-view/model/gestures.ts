@@ -2,7 +2,7 @@ import type { Ref } from 'react'
 import { type Layer, type NoteLayer } from '@/entities/piece'
 import type { Midi, CurveSide, Offset, StemSide, Tick } from '@/shared/lib/music'
 import type { MoveTarget, StaffId } from '@/shared/lib/notation'
-import type { SheetField } from './field-place'
+import type { SheetField } from '@/features/edit-score'
 
 export interface SheetGestures {
   readonly onPlace: (tick: Tick, layer: Layer, extend: boolean, key?: Midi, grace?: boolean) => void

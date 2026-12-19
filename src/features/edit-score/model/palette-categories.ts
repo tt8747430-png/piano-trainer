@@ -1,0 +1,104 @@
+import { type BarMarkChoice } from './bar-marks'
+import { type Layer } from '@/entities/piece'
+import { isOneOf } from '@/shared/lib'
+
+export const PALETTE_CATEGORIES = [
+  'recent',
+  'notes',
+  'pitch',
+  'articulations',
+  'clef',
+  'key',
+  'time',
+  'tempo',
+  'dynamics',
+  'ornaments',
+  'repeats',
+  'bars',
+  'holds',
+  'techniques',
+  'lines',
+  'comments',
+  'text',
+] as const
+export type PaletteCategory = (typeof PALETTE_CATEGORIES)[number]
+export const isPaletteCategory = isOneOf(PALETTE_CATEGORIES)
+
+export const NOTATION_CATEGORIES = [
+  'clef',
+  'key',
+  'time',
+  'tempo',
+  'dynamics',
+  'ornaments',
+  'repeats',
+  'bars',
+  'holds',
+  'techniques',
+  'lines',
+  'comments',
+] as const satisfies readonly PaletteCategory[]
+export const isNotationCategory = isOneOf(NOTATION_CATEGORIES)
+
+const ANY_ROW: readonly PaletteCategory[] = [
+  'recent',
+  'notes',
+  'bars',
+  'key',
+  'time',
+  'repeats',
+  'comments',
+  'text',
+]
+
+export const RECENT_FROM: readonly PaletteCategory[] = [
+  'notes',
+  'pitch',
+  'articulations',
+  'ornaments',
+  'dynamics',
+  'holds',
+  'techniques',
+  'lines',
+  'comments',
+  'text',
+]
+
+const ON_NOTES: readonly PaletteCategory[] = [
+  'pitch',
+  'articulations',
+  'ornaments',
+  'dynamics',
+  'holds',
+  'techniques',
+  'lines',
+]
+
+type CategoryWait = 'onStaff' | 'chooseNote'
+
+export function categoryWait(
+  category: PaletteCategory,
+  layer: Layer,
+  chosen: boolean,
+): CategoryWait | null {
+  if (layer === 'chords' && !ANY_ROW.includes(category)) return 'onStaff'
+  if (!chosen && ON_NOTES.includes(category)) return 'chooseNote'
+  return null
+}
+
+export const JUMP_SIGNS = {
+  segno: '\u{1D10B}',
+} as const satisfies Partial<Readonly<Record<BarMarkChoice, string>>>
+export const JUMP_WORDS = {
+  toCoda: 'To Coda',
+  fine: 'Fine',
+  dc: 'D.C.',
+  'dc-fine': 'D.C. al Fine',
+  'dc-coda': 'D.C. al Coda',
+  ds: 'D.S.',
+  'ds-fine': 'D.S. al Fine',
+  'ds-coda': 'D.S. al Coda',
+} as const satisfies Partial<Readonly<Record<BarMarkChoice, string>>>
+type JumpWords = keyof typeof JUMP_WORDS
+export const isJumpWords = (value: unknown): value is JumpWords =>
+  typeof value === 'string' && Object.hasOwn(JUMP_WORDS, value)

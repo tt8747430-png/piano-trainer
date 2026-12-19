@@ -18,7 +18,8 @@ import { useSettingsStoreApi } from '@/entities/settings'
 import { useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
 import { RailActions } from '@/features/shortcuts-help'
-import { useSectionKeys } from './use-section-keys'
+import { useSectionKeys, useEditorStaves, PlayersPanel, LayoutPanel } from '@/widgets/score-panels'
+import { NotationPanel } from './NotationPanel'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { cn, elementIn, SLOT_HOOK, useSetSearch } from '@/shared/lib'
 import {
@@ -42,19 +43,19 @@ import {
   ViewPanel,
 } from '@/widgets/player-setup'
 import { controlsFor } from '@/widgets/player'
-import type { CommandId } from '@/features/edit-score'
-import { commandKeysSaid } from '../model/command-shortcuts'
-import { useCommandLabel } from '../model/use-command'
-import { useEditorKeys } from '../model/use-editor-keys'
-import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { arrangeDraft } from '../model/arrange-draft'
+import {
+  type CommandId,
+  commandKeysSaid,
+  useCommandLabel,
+  useEditorKeys,
+  useEditorState,
+  useScoreEditorContext,
+  arrangeDraft,
+  type EditorPanel,
+  type EditSearch,
+  isNotationCategory,
+} from '@/features/edit-score'
 import { useEditorMusicView } from '../model/use-editor-music-view'
-import type { EditorPanel, EditSearch } from '../model/edit-search'
-import { useEditorStaves } from '../model/use-editor-staves'
-import { isNotationCategory } from '../model/palette-categories'
-import { NotationPanel } from './NotationPanel'
-import { PlayersPanel } from './PlayersPanel'
-import { LayoutPanel } from './LayoutPanel'
 
 const PANEL_LEAST = 280
 const PANEL_MOST = 520

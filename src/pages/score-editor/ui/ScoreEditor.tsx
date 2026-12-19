@@ -38,48 +38,58 @@ import {
 } from '@/shared/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutTools } from '@/widgets/player-setup'
-import { ScoreEditorContext, useScoreEditorContext } from '../model/editor-context'
-import { useStavesFollowDraft } from '../model/use-editor-staves'
+import {
+  ScoreEditorContext,
+  useScoreEditorContext,
+  type EditorTarget,
+  usePalettePanel,
+  useCommentShortcuts,
+  type EditSearch,
+  type EditorPanel as RailPlace,
+  EditActions,
+  DOCKED_FIELD_HOOK,
+} from '@/features/edit-score'
+import {
+  useStavesFollowDraft,
+  PointerTools,
+  CommentDialog,
+  CreditsForm,
+  GridMenu,
+  GoToBar,
+  MapPitchesDialog,
+  TransformScaleDialog,
+  NotationsZone,
+  PaletteSheet,
+  NotesZone,
+  LowerZoneTabs,
+  PropertiesPanel,
+  RecordingBar,
+  TakesPage,
+} from '@/widgets/score-panels'
 import { useFingerTaps } from '@/shared/lib/finger-taps'
 import { useEditorMusicView } from '../model/use-editor-music-view'
-import type { EditorTarget } from '../model/editor-target'
 import { useCommandShortcuts } from '../model/use-command-shortcuts'
-import { usePalettePanel } from '../model/use-palette-panel'
 import { useScoreEditor } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/files'
-import { CaretLine } from './CaretLine'
-import { CaretClock } from './CaretClock'
-import { PointerTools } from './PointerTools'
-import { CommentDialog } from './CommentKeys'
-import { useCommentShortcuts } from '../model/use-comments'
-import { CreditsForm } from './CreditsForm'
-import { GridMenu } from './GridMenu'
+import {
+  CaretLine,
+  CaretClock,
+  EditorPrint,
+  EditorChordView,
+  EditorSheet,
+  LassoLayer,
+  FieldDocked,
+  OpenField,
+} from '@/widgets/score-view'
 import { EditorBand } from './EditorBand'
 import { EditorBeside } from './EditorBeside'
 import { EditorRail, PANEL_WIDTH } from './EditorRail'
-import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
-import { EditorPrint } from './EditorPrint'
 import { EditorToolbar, ZoomKeys } from './EditorToolbar'
 import type { EditorDraft } from '../model/editor-draft'
-import { EditActions } from './EditActions'
-import { EditorChordView } from './EditorChordView'
-import { GoToBar } from './GoToBar'
-import { MapPitchesDialog } from './MapPitchesDialog'
-import { TransformScaleDialog } from './TransformScaleDialog'
 import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
-import { NotationsZone, PaletteSheet } from './EditorPalette'
-import { NotesZone } from './NotesZone'
-import { LowerZoneTabs, PropertiesPanel } from './PropertiesPanel'
-import { EditorSheet } from './EditorSheet'
-import { LassoLayer } from './LassoLayer'
-import { FieldDocked } from './field-docked'
-import { OpenField } from './OpenField'
-import { RecordingBar } from './RecordingBar'
-import { TakesPage } from './TakesPage'
 import { UnsavedNotice } from './UnsavedNotice'
-import { DOCKED_FIELD_HOOK } from '../model/dom-hooks'
 
 const KEYS_LEAST = 96
 const KEYS_MOST = 260

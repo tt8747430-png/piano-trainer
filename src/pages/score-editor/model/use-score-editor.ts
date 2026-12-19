@@ -41,6 +41,18 @@ import {
   type EditorAction,
   type PageAct,
   recordMoment,
+  arrangeDraft,
+  printedBarStart,
+  type EditorDialog,
+  type ScoreEditorValue,
+  type EditSearch,
+  savedMusic,
+  savingTo,
+  type EditorTarget,
+  layerInSight,
+  rowsInSight,
+  useEditorKeys,
+  type CreditsFrom,
 } from '@/features/edit-score'
 import { setEditorMode } from '@/features/preferences'
 import { useLocale } from '@/shared/i18n'
@@ -64,21 +76,13 @@ import {
 } from '@/shared/lib/schedule'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { inPopUp, isTyping, takesKey } from '@/shared/lib/shortcuts'
-import { arrangeDraft } from './arrange-draft'
-import { printedBarStart } from './caret-said'
 import { playedFrom, writtenTicks } from './written-ticks'
-import type { EditorDialog, ScoreEditorValue } from './editor-context'
-import type { EditSearch } from './edit-search'
-import { savedMusic, savingTo, type EditorTarget } from './editor-target'
-import { layerInSight, rowsInSight } from './rows-in-sight'
 import { keyHitOf, type KeyHit } from './keyboard'
 import { alignDynamics } from './align-dynamics'
 import { fieldOf } from './fields'
-import { useEditorKeys } from './use-editor-keys'
-import type { CreditsFrom } from './editor-context'
 import { heardEdit, heardLevel } from './heard-edit'
 import { useEditorTakes } from './use-editor-takes'
-import { useEditorStaves } from './use-editor-staves'
+import { useEditorStaves } from '@/widgets/score-panels'
 import { heardSounds } from './heard-staves'
 import { useOpenField } from './use-open-field'
 import { usePianoLetters } from './use-piano-letters'

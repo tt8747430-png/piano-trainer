@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Notice } from '@/shared/ui'
-import { useScoreEditorContext } from '../model/editor-context'
+import { useScoreEditorContext } from '@/features/edit-score'
 
 export function UnsavedNotice() {
   const { t } = useTranslation('editor')

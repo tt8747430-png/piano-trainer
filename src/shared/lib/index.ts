@@ -172,6 +172,7 @@ export {
   PANORAMA_STAFF_SPACE,
   PRINT_SCALE,
   SHEET_VIEWS,
+  type OwnLayout,
   type SheetLayout,
   type SheetView,
 } from './sheet-views'
