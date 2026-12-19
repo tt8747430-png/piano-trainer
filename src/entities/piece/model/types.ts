@@ -61,6 +61,7 @@ interface EntryCommon {
 
 interface PieceCommon extends EntryCommon {
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly grouping?: readonly number[]
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
@@ -137,6 +138,7 @@ export const FLOW_FIELDS = [
   'key',
   'meter',
   'timeSymbol',
+  'timeHidden',
   'grouping',
   'tempoUnit',
   'tempoText',

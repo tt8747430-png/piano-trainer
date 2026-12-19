@@ -17,6 +17,7 @@ export interface PieceMusic extends Pick<
   | 'key'
   | 'meter'
   | 'timeSymbol'
+  | 'timeHidden'
   | 'grouping'
   | 'tempoUnit'
   | 'tempoText'
@@ -55,6 +56,7 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     key: piece.key,
     meter: piece.meter,
     ...(piece.timeSymbol ? { timeSymbol: true } : {}),
+    ...(piece.timeHidden ? { timeHidden: true } : {}),
     ...(piece.grouping ? { grouping: piece.grouping } : {}),
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),
@@ -150,6 +152,7 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.key === b.key &&
   a.meter === b.meter &&
   (a.timeSymbol ?? false) === (b.timeSymbol ?? false) &&
+  (a.timeHidden ?? false) === (b.timeHidden ?? false) &&
   (a.grouping ?? []).join('+') === (b.grouping ?? []).join('+') &&
   a.tempoUnit === b.tempoUnit &&
   a.tempoText === b.tempoText &&

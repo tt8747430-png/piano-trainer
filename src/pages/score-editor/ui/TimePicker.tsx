@@ -9,6 +9,7 @@ import {
   TimeSignatureWheels,
   type TimeSignatureValue,
 } from '@/shared/ui/pickers/time-signature-field'
+import { Group, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useSignatureFrom } from '../model/use-signature-from'
@@ -24,13 +25,15 @@ function pickupBeats(ticks: Tick, meter: Meter): number {
 interface Chosen {
   readonly value: TimeSignatureValue
   readonly pickup: number
+  readonly hidden: boolean
 }
 
 const sameChosen = (a: Chosen, b: Chosen) =>
   a.value.meter === b.value.meter &&
   a.value.symbol === b.value.symbol &&
   a.value.grouping?.join('+') === b.value.grouping?.join('+') &&
-  a.pickup === b.pickup
+  a.pickup === b.pickup &&
+  a.hidden === b.hidden
 
 function useTimeAt() {
   const { actions } = useScoreEditorContext()
@@ -50,9 +53,10 @@ function useTimeAt() {
       ...(grouping ? { grouping } : {}),
     },
     pickup: song ? pickupBeats(first, draft.meter) : 0,
+    hidden: draft.timeHidden === true,
   }
   const barred = (each: Meter) => each !== meter && meterBar(draft, from, each) !== null
-  const write = ({ value, pickup: asked }: Chosen) => {
+  const write = ({ value, pickup: asked, hidden }: Chosen) => {
     const pickup = Math.min(asked, meterParts(value.meter).count - 1)
     actions.dispatch({
       type: 'time',
@@ -62,7 +66,10 @@ function useTimeAt() {
         grouping: value.grouping ?? null,
         ...(meterSymbol(value.meter) !== null ? { timeSymbol: value.symbol } : {}),
         ...(song
-          ? { pickup: pickup === 0 ? barTicks(value.meter) : pickup * unitTicks(value.meter) }
+          ? {
+              pickup: pickup === 0 ? barTicks(value.meter) : pickup * unitTicks(value.meter),
+              timeHidden: hidden,
+            }
           : {}),
       },
     })
@@ -100,6 +107,17 @@ function Customize() {
                 : undefined
             }
           />
+          {song ? (
+            <Group>
+              <Row
+                as="switch"
+                title={t('timeField.hidden')}
+                description={t('timeField.hiddenHow')}
+                checked={chosen.hidden}
+                onCheckedChange={(hidden) => setStaged({ ...chosen, hidden })}
+              />
+            </Group>
+          ) : null}
           <div className="flex items-center justify-end gap-3">
             {blocked ? (
               <p role="status" className="min-w-0 flex-1 text-sm text-destructive">
@@ -126,7 +144,7 @@ export function TimePicker({ after }: { after?: ReactNode }) {
   return (
     <TimeSignatureTiles
       value={written.value}
-      onChange={(value) => write({ value, pickup: written.pickup })}
+      onChange={(value) => write({ ...written, value })}
       barred={barred}
       customize={<Customize />}
       after={after}

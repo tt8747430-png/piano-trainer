@@ -692,13 +692,17 @@ class PartWriter {
     const figures = time.grouping
       ? time.grouping.flatMap((beats) => [text('beats', beats), text('beat-type', time.unit)])
       : [text('beats', time.parts?.join('+') ?? time.count), text('beat-type', time.unit)]
-    const timeXml = timeChanged
-      ? tag(
-          'time',
-          { symbol: symbol === 'common' ? 'common' : symbol === 'cut' ? 'cut' : undefined },
-          ...figures,
-        )
-      : ''
+    const timeXml = this.score.timeHidden
+      ? before
+        ? ''
+        : tag('time', {}, tag('senza-misura', {}))
+      : timeChanged
+        ? tag(
+            'time',
+            { symbol: symbol === 'common' ? 'common' : symbol === 'cut' ? 'cut' : undefined },
+            ...figures,
+          )
+        : ''
     const clefs = this.part.staves
       .filter((staff) => !before || clefIn(before, staff) !== clefIn(measure, staff))
       .map((staff) => clefXml(clefIn(measure, staff), this.staffNumber(staff)))

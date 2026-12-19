@@ -88,6 +88,7 @@ function barsBetween(draft: Draft, from: number, to: number): Draft {
   const symbol = first.bar.meterChange?.symbol
   const {
     timeSymbol: _symbol,
+    timeHidden: _hidden,
     grouping: _grouping,
     tempoTo: _tempoTo,
     tempoUnit: _unit,

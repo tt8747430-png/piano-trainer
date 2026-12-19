@@ -23,6 +23,7 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
     key: _key,
     meter: _meter,
     timeSymbol: _timeSymbol,
+    timeHidden: _timeHidden,
     grouping: _grouping,
     tempoUnit: _tempoUnit,
     tempoText: _tempoText,

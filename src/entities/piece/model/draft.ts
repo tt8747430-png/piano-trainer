@@ -184,6 +184,7 @@ export interface Draft {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly grouping?: readonly number[]
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
@@ -307,6 +308,7 @@ export function readDraft(music: PieceMusic): Draft {
     key,
     meter: music.meter,
     ...(music.timeSymbol ? { timeSymbol: true } : {}),
+    ...(music.timeHidden ? { timeHidden: true } : {}),
     ...(music.grouping ? { grouping: music.grouping } : {}),
     ...(music.tempoUnit ? { tempoUnit: music.tempoUnit } : {}),
     ...(music.tempoText ? { tempoText: music.tempoText } : {}),
@@ -461,6 +463,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     key: keyText(draft.key),
     meter: draft.meter,
     ...(draft.timeSymbol ? { timeSymbol: true } : {}),
+    ...(draft.timeHidden ? { timeHidden: true } : {}),
     ...(draft.grouping ? { grouping: draft.grouping } : {}),
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
     ...(draft.tempoText ? { tempoText: draft.tempoText } : {}),

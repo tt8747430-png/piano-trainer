@@ -199,6 +199,7 @@ export interface ReadScore {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly grouping?: readonly number[]
   readonly tempo?: number
   readonly tempoTo?: number
@@ -544,8 +545,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     .flatMap((measure) => childrenOf(measure, 'attributes'))
     .map((attributes) => childOf(attributes, 'time'))
     .find((time) => time !== undefined)
+  const timeHidden = firstTime !== undefined && childOf(firstTime, 'senza-misura') !== undefined
   const firstMeter = firstTime && meterOfTime(firstTime)
-  if (firstTime && !firstMeter) leave('timeSignatures')
+  if (firstTime && !firstMeter && !timeHidden) leave('timeSignatures')
   const meter: Meter = firstMeter ?? '4/4'
   const meterAt: Meter[] = []
   {
@@ -1080,6 +1082,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     key: keyRead ?? signatureKey(0, false),
     meter,
     ...(timeSymbol ? { timeSymbol: true } : {}),
+    ...(timeHidden ? { timeHidden: true } : {}),
     ...(grouping ? { grouping } : {}),
     ...tempoOf(tempo, meter),
     ...(tempoText ? { tempoText } : {}),

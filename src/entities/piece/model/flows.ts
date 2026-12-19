@@ -31,6 +31,7 @@ export function flowMusicOf(music: FlowMusic): FlowMusic {
     key,
     meter,
     timeSymbol,
+    timeHidden,
     grouping,
     tempoUnit,
     tempoText,
@@ -53,6 +54,7 @@ export function flowMusicOf(music: FlowMusic): FlowMusic {
     key,
     meter,
     ...(timeSymbol ? { timeSymbol } : {}),
+    ...(timeHidden ? { timeHidden } : {}),
     ...(grouping ? { grouping } : {}),
     ...(tempoUnit ? { tempoUnit } : {}),
     ...(tempoText ? { tempoText } : {}),
@@ -164,11 +166,23 @@ export function flowTitle(text: string): string | undefined {
 const BLANK_LINE = `${sectionToken({ kind: 'verse' })} ${NO_CHORD}`
 
 function blankFlow(music: FlowMusic): FlowMusic {
-  const { key, meter, timeSymbol, grouping, tempoUnit, tempo, pattern, staves, notation } = music
+  const {
+    key,
+    meter,
+    timeSymbol,
+    timeHidden,
+    grouping,
+    tempoUnit,
+    tempo,
+    pattern,
+    staves,
+    notation,
+  } = music
   return {
     key,
     meter,
     ...(timeSymbol ? { timeSymbol } : {}),
+    ...(timeHidden ? { timeHidden } : {}),
     ...(grouping ? { grouping } : {}),
     ...(tempoUnit ? { tempoUnit } : {}),
     tempo,

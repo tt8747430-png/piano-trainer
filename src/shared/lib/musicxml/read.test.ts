@@ -64,3 +64,23 @@ describe('a key in a church mode', () => {
     expect(readMusicXml(dorian).key).toMatchObject({ tonic: { letter: 'D' }, mode: 'dorian' })
   })
 })
+
+describe('senza misura', () => {
+  it('reads an unmeasured passage as a hidden time signature with bars as long as their notes', () => {
+    const free = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><time><senza-misura/></time></attributes>
+      ${note('C', 5, '')}${note('D', 5, '')}${note('E', 5, '')}
+    </measure>
+    <measure number="2">${note('F', 5, '')}</measure>
+  </part>
+</score-partwise>`
+    const read = readMusicXml(free)
+    expect(read.timeHidden).toBe(true)
+    expect(read.leftOut.timeSignatures).toBeUndefined()
+    expect(read.bars.map((bar) => bar.ticks)).toEqual([3 * HALF, HALF])
+  })
+})

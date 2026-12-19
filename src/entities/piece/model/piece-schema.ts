@@ -96,6 +96,7 @@ function pieceSchemas(published: boolean) {
   const played = {
     ...entry,
     timeSymbol: v.optional(v.literal(true)),
+    timeHidden: v.optional(v.literal(true)),
     grouping: v.optional(list(v.pipe(v.number(), v.integer(), v.minValue(1)))),
     tempoUnit: v.optional(tempoUnit),
     tempoText: v.optional(v.string()),

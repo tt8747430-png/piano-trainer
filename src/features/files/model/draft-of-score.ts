@@ -362,6 +362,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     key: score.key,
     meter: score.meter,
     ...(score.timeSymbol ? { timeSymbol: true } : {}),
+    ...(score.timeHidden ? { timeHidden: true } : {}),
     ...(score.grouping ? { grouping: score.grouping } : {}),
     ...(score.tempoUnit ? { tempoUnit: score.tempoUnit } : {}),
     tempo: opening,

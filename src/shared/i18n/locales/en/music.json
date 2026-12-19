@@ -87,7 +87,9 @@
     "customize": "Customize",
     "customizeTitle": "Customize time signature",
     "grouping": "Beat grouping",
-    "groupingUsual": "As usual"
+    "groupingUsual": "As usual",
+    "hidden": "Senza misura",
+    "hiddenHow": "No time signature drawn; each bar as long as its notes"
   },
   "key": {
     "label": "Key",

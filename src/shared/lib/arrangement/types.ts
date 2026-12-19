@@ -62,6 +62,7 @@ export interface Chart {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly grouping?: readonly number[]
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
@@ -195,6 +196,7 @@ export interface Performance {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly plain?: true
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string

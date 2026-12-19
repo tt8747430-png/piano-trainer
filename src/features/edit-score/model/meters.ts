@@ -160,6 +160,7 @@ export interface TimeChoice {
   readonly meter: Meter
   readonly grouping?: readonly number[] | null
   readonly timeSymbol?: boolean
+  readonly timeHidden?: boolean
   readonly pickup?: Tick
 }
 
@@ -175,6 +176,10 @@ function songTime(draft: Draft, choice: TimeChoice): Draft {
   if (choice.timeSymbol !== undefined && choice.timeSymbol !== (next.timeSymbol ?? false)) {
     const { timeSymbol: _was, ...rest } = next
     next = choice.timeSymbol ? { ...rest, timeSymbol: true } : rest
+  }
+  if (choice.timeHidden !== undefined && choice.timeHidden !== (next.timeHidden ?? false)) {
+    const { timeHidden: _was, ...rest } = next
+    next = choice.timeHidden ? { ...rest, timeHidden: true } : rest
   }
   if (choice.pickup !== undefined) next = setPickup(next, choice.pickup)
   return next

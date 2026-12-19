@@ -857,6 +857,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     key: options.keepSignature ? chart.key : key,
     meter: chart.meter,
     ...(chart.timeSymbol ? { timeSymbol: true } : {}),
+    ...(chart.timeHidden ? { timeHidden: true } : {}),
     ...(chart.tempoUnit ? { tempoUnit: chart.tempoUnit } : {}),
     ...(chart.tempoText ? { tempoText: chart.tempoText } : {}),
     ...(chart.tempoTo ? { tempoTo: chart.tempoTo } : {}),

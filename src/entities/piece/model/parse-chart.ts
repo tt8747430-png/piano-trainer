@@ -244,6 +244,7 @@ export function parseChart(piece: ChartPiece): Chart {
     key: pieceKey(piece),
     meter: piece.meter,
     ...(piece.timeSymbol ? { timeSymbol: true } : {}),
+    ...(piece.timeHidden ? { timeHidden: true } : {}),
     ...(piece.grouping ? { grouping: piece.grouping } : {}),
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),

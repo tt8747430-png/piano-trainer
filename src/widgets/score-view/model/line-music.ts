@@ -324,6 +324,7 @@ export function lineMusic(
     key: draft.key,
     meter: draft.meter,
     ...(symbolShown ? { timeSymbol: true } : {}),
+    ...(draft.timeHidden ? { timeHidden: true } : {}),
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
     ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
     bars,

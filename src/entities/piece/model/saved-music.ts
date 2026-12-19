@@ -143,6 +143,7 @@ export function flowOfSaved(saved: unknown): PieceMusic | null {
     key,
     meter,
     ...(saved.timeSymbol === true ? { timeSymbol: true } : {}),
+    ...(saved.timeHidden === true ? { timeHidden: true } : {}),
     ...(Array.isArray(saved.grouping) &&
     saved.grouping.every((each) => typeof each === 'number') &&
     isGrouping(saved.grouping, meter)

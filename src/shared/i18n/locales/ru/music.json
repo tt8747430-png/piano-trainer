@@ -87,7 +87,9 @@
     "customize": "Настроить",
     "customizeTitle": "Настройка размера",
     "grouping": "Группировка долей",
-    "groupingUsual": "Обычная"
+    "groupingUsual": "Обычная",
+    "hidden": "Без размера (senza misura)",
+    "hiddenHow": "Размер не выставлен; каждый такт длится, сколько его ноты"
   },
   "key": {
     "label": "Тональность",
