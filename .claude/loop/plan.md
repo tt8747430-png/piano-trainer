@@ -16,6 +16,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-20; local session) "You can download the sample sounds and 3D models. What do you mean by \"should the database itself refuse a lesson or course without a matching source\"? Also, I don't know what you mean by \"should the two group models be merged\" and by \"should the sharing go into one table.\" And why do you wait on Canvas? I don't understand."
 - [ ] (owner, 2026-12-20; local session) "Report your progress. What's the state of the T12?" (Answered: steps 1, 7a, 8, 9 done; 2 and 5 dropped with reasons; step 3 and line→system built, in final checks; 4, 6 canvas; 7b owner.)
 - [ ] (owner, 2026-12-20; local session) "Continue." + "And report your progress." (Answered: T12 steps 1, 2, 5, 7a, 8, 9 done, step 3 + rename-lines with an agent; T18 cache; T20 arpeggios and chord alignment; T24 progressions.)
 - [ ] (owner, 2026-12-20; local session) "Why, after refactoring, do we still have such things and two-line files with nothing but exports? Is this what, or should it be, the factor of that?" + "I also mean the book file. All other files" (Done: 5 one-page route files and LessonIcon.ts deleted; 8 route files that group several pages kept; the 37 @x files are FSD cross-imports, and the two-way book↔piece links become T12 step 8.)
