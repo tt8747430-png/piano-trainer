@@ -83,6 +83,7 @@ const ORNAMENT_WORDS: Readonly<Record<Ornament, string>> = {
   'delayed-inverted-turn': 'diturn',
   'slashed-turn': 'sturn',
   haydn: 'haydn',
+  schleifer: 'schleif',
   'tremolo-1': 'trem1',
   'tremolo-2': 'trem2',
   'tremolo-3': 'trem3',

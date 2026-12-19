@@ -480,6 +480,9 @@ export function OrnamentKeys() {
       <MarkKey mark={{ kind: 'ornament', ornament: 'haydn' }} label={t('marks.haydn')}>
         <PaletteGlyph smufl="ornamentHaydn" em={40} />
       </MarkKey>
+      <MarkKey mark={{ kind: 'ornament', ornament: 'schleifer' }} label={t('marks.schleifer')}>
+        <PaletteGlyph smufl="ornamentSchleifer" em={40} />
+      </MarkKey>
     </>
   )
 }

@@ -1332,6 +1332,8 @@ function ornamentOf(ornament: Ornament | undefined, staff: number, ref: string):
       return `<dir type="smufl-ornamentTurnSlash" staff="${staff}" ${ref} place="above"><rend>\u00a0</rend></dir>`
     case 'haydn':
       return `<dir type="smufl-ornamentHaydn" staff="${staff}" ${ref} place="above"><rend>\u00a0</rend></dir>`
+    case 'schleifer':
+      return `<dir type="smufl-ornamentSchleifer" staff="${staff}" ${ref} place="above"><rend>\u00a0</rend></dir>`
     default:
       return null
   }

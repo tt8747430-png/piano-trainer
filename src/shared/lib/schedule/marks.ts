@@ -242,7 +242,9 @@ function ornamented(main: NoteSound, marks: NoteMarks, timing: MarkTiming): Note
                   ? [main.midi, above, main.midi, below, main.midi]
                   : ornament === 'delayed-inverted-turn'
                     ? [main.midi, below, main.midi, above, main.midi]
-                    : [above, main.midi, below, main.midi]
+                    : ornament === 'schleifer'
+                      ? [neighbour(key, below, -1), below, main.midi]
+                      : [above, main.midi, below, main.midi]
   if (ornament === 'delayed-turn' || ornament === 'delayed-inverted-turn') {
     const held = main.duration / 2
     const each = held / (keys.length - 1)
