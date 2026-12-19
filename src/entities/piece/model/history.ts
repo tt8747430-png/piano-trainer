@@ -6,7 +6,7 @@ import { musicOfSaved } from './saved-music'
 import { savedMusic } from './flows'
 
 const HISTORY_STORAGE_KEY = 'pt-history'
-export const HISTORY_VERSION = 14
+export const HISTORY_VERSION = 15
 
 const MOMENTS_KEPT = 40
 export const MOMENT_SPAN_MS = 10 * 60 * 1000

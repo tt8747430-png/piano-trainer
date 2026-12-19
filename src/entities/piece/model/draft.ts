@@ -1,6 +1,5 @@
 import type { PlaybackOptions } from '@/shared/lib/arrangement'
 import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
-import { isOneOf } from '@/shared/lib'
 import type { HandNote, Performance } from '@/shared/lib/arrangement'
 import type { Syllable } from '@/shared/lib/music'
 import {
@@ -36,11 +35,8 @@ import {
   type Crossing,
 } from '@/shared/lib/music'
 import {
-  isSingleStaff,
   singleStaff,
   staffPlace,
-  type SingleStaff,
-  type StaffId,
   type TextStyles,
 } from '@/shared/lib/notation'
 import {
@@ -58,6 +54,7 @@ import {
 } from './types'
 import { gatherLyrics, lineNotes, sungLine, writeLyrics } from './lyrics'
 import { HAND_IDS, type HandId } from './parse-hands'
+import { isHandLayer, type Layer, type NoteLayer } from './layers'
 import { readMusic, type PieceMusic } from './music'
 import { keyText } from './key-text'
 import { markedSections, sectionToken, type SectionMark } from './section-mark'
@@ -73,12 +70,6 @@ import { arrangePiece, ownChoice } from './arrange-piece'
 import { clefFor } from './clef-for'
 import { barsOf, chordsAt, forcesOf, startsIn, type PlacedBar } from './timeline'
 
-export type Layer = 'chords' | SingleStaff | HandId
-export type NoteLayer = Exclude<Layer, 'chords'>
-export const isHandLayer = isOneOf<HandId>(HAND_IDS)
-
-export const isNoteLayer = (value: string): value is NoteLayer =>
-  isHandLayer(value) || isSingleStaff(value)
 
 export interface DraftNote {
   readonly midi: Midi
@@ -563,8 +554,3 @@ export const singleStaffOf = (
 ): DraftStaff | undefined =>
   layer === 'chords' || isHandLayer(layer) ? undefined : draft.staves[staffPlace(layer)]
 
-export const layerStaff = (layer: NoteLayer): StaffId =>
-  isHandLayer(layer) ? (layer === 'lh' ? 'bass' : 'treble') : layer
-
-export const staffLayer = (staff: StaffId): NoteLayer =>
-  isSingleStaff(staff) ? staff : staff === 'bass' ? 'lh' : 'rh'
