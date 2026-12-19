@@ -116,5 +116,17 @@ of the generator, not a list a musician curates: they stay code.
 | `quiz.levels`, vocabulary names                                          | i18n                                                        | display names                                            |
 | `quiz.why`, UI strings                                                   | i18n                                                        | templates filled by rules                                |
 | Settings defaults, shortcuts, note colours (tokens)                      | code / `tokens.json`                                        | behaviour and design, not content                        |
-| Explore samples                                                          | stays code (dev only), replace fake names with neutral ones | never shipped                                            |
+| Explore samples                                                          | removed 2026-12-20 (a dev-only fake library; dev reads the real one) | no shims, no fake people                                  |
 | Interval/spelling/key rules, chord-finder algorithm, chord-parts grammar | code                                                        | rules, not lists                                         |
+
+## Decision (2026-12-20, owner's ask: "why do we need to write them down one more time … read them once")
+
+Checked again: every list a musician curates is read once from data — rows (pieces, lessons, courses, progressions,
+patterns, styles, exercises, figures, Hanon, guide, legal, credits) or JSON in `src/` (chord qualities, scales,
+fingerings, cadences, expressions, tempo words, instruments, section kinds, goals, playback, text styles). What is
+still written as a list in code names an algorithm: `VOICINGS` (each name is a way to stack the notes, a case in
+`voiceChord`), `EXERCISE_DRILLS` (each a generator), the trainers (each a question maker). A row refers to one by
+that name (an exercise's `drill: "five-finger"`), so the name has to exist in code; the `as const` list is the one
+place it is written, and the TypeScript type and the content schema's enum are derived from it. Moving these names
+to data would split one thing across two places with nothing checking that they agree, the opposite of the goal.
+The one real duplicate found, the dev-only fake public library, is deleted.

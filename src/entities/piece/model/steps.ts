@@ -15,6 +15,7 @@ import { versionsShareMusic } from './versions-step'
 import { offsetsPerRecording } from './recordings-step'
 import { chordSheetsBecomeSongs } from './chord-sheets-step'
 import { movesUnified } from './moves-step'
+import { bandsPlayThePiano } from './band-sound-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
@@ -337,6 +338,7 @@ export const PIECES_STEPS = {
   45: chordSheetsBecomeSongs,
   46: unchangedSave,
   47: unchangedSave,
+  48: bandsPlayThePiano,
 } as const
 
 export const HISTORY_STEPS = {

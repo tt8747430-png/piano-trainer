@@ -21,7 +21,8 @@ import {
   type ChordView,
 } from './chord-view'
 
-export type NextWay = 'diatonic' | 'chromatic'
+export const NEXT_WAYS = ['diatonic', 'borrowed', 'chromatic'] as const
+export type NextWay = (typeof NEXT_WAYS)[number]
 
 export interface NextChord {
   readonly step: ChordStep
@@ -49,6 +50,19 @@ const NUMERALS: Readonly<Record<'major' | 'minor', Record<'triad' | 'seventh', s
     triad: ['i', 'ii°', 'III', 'iv', 'V', 'VI', 'VII'],
     seventh: ['i7', 'iiø7', 'IIImaj7', 'iv7', 'V7', 'VImaj7', 'VII7'],
   },
+}
+const NATURAL_MINOR = {
+  quality: {
+    triad: ['min', 'dim', 'maj', 'min', 'min', 'maj', 'maj'],
+    seventh: ['m7', 'hd', 'maj7', 'm7', 'm7', 'maj7', 'd7'],
+  },
+  numeral: {
+    triad: ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'],
+    seventh: ['i7', 'iiø7', 'IIImaj7', 'iv7', 'v7', 'VImaj7', 'VII7'],
+  },
+} as const satisfies {
+  quality: Record<'triad' | 'seventh', readonly ChordQuality[]>
+  numeral: Record<'triad' | 'seventh', readonly string[]>
 }
 const LIKELY: Readonly<Record<'major' | 'minor', readonly (readonly number[])[]>> = {
   major: [[3, 4, 5, 1], [4, 6], [5, 3], [4, 0, 1], [0, 5], [3, 1, 4], [0]],
@@ -116,6 +130,7 @@ export function nextChords(view: ChordView, way: NextWay): NextChord[] {
   const size = view.size >= 7 ? 'seventh' : 'triad'
   const scale = spellScale(key.tonic, key.minor ? 'natural' : 'major')
   const tonic = pitchClassOf(key.tonic)
+  if (way === 'borrowed') return borrowedChords(view, key, size).filter(fresh)
   const degree = scale.findIndex(
     (tone) =>
       (pitchClassOf(tone.note) - tonic + 12) % 12 === (pitchClassOf(chosen.root) - tonic + 12) % 12,
@@ -139,4 +154,34 @@ export function nextChords(view: ChordView, way: NextWay): NextChord[] {
         NUMERALS[mode][size].indexOf(b.numeral ?? ''),
     )
     .map((each) => ({ ...each, step: nearest(view, each.step) }))
+}
+
+const fromTonic = (tonic: number, note: Parameters<typeof pitchClassOf>[0]) =>
+  (pitchClassOf(note) - tonic + 12) % 12
+
+function borrowedChords(view: ChordView, key: Key, size: 'triad' | 'seventh'): NextChord[] {
+  const mode = key.minor ? 'minor' : 'major'
+  const qualities = key.minor ? QUALITIES.major : NATURAL_MINOR.quality
+  const numerals = key.minor ? NUMERALS.major : NATURAL_MINOR.numeral
+  const tonic = pitchClassOf(key.tonic)
+  const home = spellScale(key.tonic, key.minor ? 'natural' : 'major')
+  const parallel = spellScale(key.tonic, key.minor ? 'major' : 'natural')
+  const inKey = new Set(
+    home.flatMap((tone, degree) => {
+      const quality = QUALITIES[mode][size][degree]
+      return quality ? [sameChord(stepFor(tone.note, quality))] : []
+    }),
+  )
+  return parallel
+    .map((tone, degree): NextChord | null => {
+      const quality = qualities[size][degree]
+      const own = home[degree]
+      if (!quality || !own) return null
+      const step = stepFor(tone.note, quality)
+      if (inKey.has(sameChord(step))) return null
+      const shift = fromTonic(tonic, tone.note) - fromTonic(tonic, own.note)
+      const sign = shift < 0 ? '♭' : shift > 0 ? '♯' : ''
+      return { step: nearest(view, step), numeral: sign + (numerals[size][degree] ?? '') }
+    })
+    .filter((each): each is NextChord => each !== null)
 }

@@ -709,6 +709,7 @@ class Writer {
   private readonly options: MeiOptions
 
   private readonly spanned: SpanPlan
+  private readonly sung: ReadonlySet<StaffId>
   private readonly looks: {
     readonly tempo: TextLook
     readonly rehearsal: TextLook
@@ -731,6 +732,20 @@ class Writer {
     this.spanned = ossia
       ? planSpans(score, score.ossiaSpans ?? [], staves, (measure, staff) => measure.ossia?.[staff])
       : planSpans(score, score.spans ?? [], staves, (measure, staff) => measure.staves[staff])
+    this.sung = this.sungStaves()
+  }
+
+  private sungStaves(): ReadonlySet<StaffId> {
+    if (this.options.style?.lyricsPlace === 'above') return new Set()
+    return new Set(
+      this.staves.filter((staff) =>
+        this.score.measures.some((measure) =>
+          (measure.staves[staff] ?? []).some((voice) =>
+            voice.events.some((event) => event.kind === 'notes' && event.lyrics?.length),
+          ),
+        ),
+      ),
+    )
   }
 
   private number(staff: StaffId) {
@@ -1219,11 +1234,21 @@ class Writer {
     const n = this.number(staff)
     const ending = this.spanned.byEnd.get(id) ?? []
     const at = (planned: PlannedSpan) =>
-      spanElement(planned, n, `startid="#${planned.start?.id}" endid="#${id}"`)
+      spanElement(
+        planned,
+        n,
+        `startid="#${planned.start?.id}" endid="#${id}"`,
+        this.sung.has(planned.span.staff),
+      )
     for (const planned of ending) if (planned.span.kind === 'slur') controls.push(at(planned))
     for (const planned of ending) if (planned.span.kind === 'hairpin') controls.push(at(planned))
     for (const planned of this.spanned.byStart.get(id) ?? []) {
-      const qualifier = qualifierElement(planned, n, `startid="#${id}"`)
+      const qualifier = qualifierElement(
+        planned,
+        n,
+        `startid="#${id}"`,
+        this.sung.has(planned.span.staff),
+      )
       if (qualifier) controls.push(qualifier)
     }
   }
@@ -1234,8 +1259,16 @@ class Writer {
       const ends = looseEnds(this.score, planned)
       const qualifier = planned.start
         ? null
-        : qualifierElement(planned, n, `tstamp="${stampIn(this.score, index, planned.span.from)}"`)
-      return [spanElement(planned, n, ends), ...(qualifier ? [qualifier] : [])]
+        : qualifierElement(
+            planned,
+            n,
+            `tstamp="${stampIn(this.score, index, planned.span.from)}"`,
+            this.sung.has(planned.span.staff),
+          )
+      return [
+        spanElement(planned, n, ends, this.sung.has(planned.span.staff)),
+        ...(qualifier ? [qualifier] : []),
+      ]
     })
   }
 
@@ -1252,7 +1285,7 @@ class Writer {
     const above = staff !== 'bass'
     if (marks.dynamic)
       controls.push(
-        `<dynam ${own('dynamic')}${marks.markSize ? ` type="size-${marks.markSize}"` : ''} staff="${n}" ${ref} place="${layer.up && marks.dynamicVoice ? 'above' : 'below'}">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}${marks.dynamicWords ? ` ${escapeXml(marks.dynamicWords)}` : ''}</dynam>`,
+        `<dynam ${own('dynamic')}${marks.markSize ? ` type="size-${marks.markSize}"` : ''} staff="${n}" ${ref} place="${(layer.up && marks.dynamicVoice) || this.sung.has(staff) ? 'above' : 'below'}">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}${marks.dynamicWords ? ` ${escapeXml(marks.dynamicWords)}` : ''}</dynam>`,
       )
     const glyph = marks.expression && expressionGlyph(marks.expression)
     if (glyph)

@@ -1,6 +1,7 @@
 import { defaultStyleId } from '@/entities/pattern/@x/piece'
-import { isRecord } from '@/shared/lib'
+import { isOneOf, isRecord } from '@/shared/lib'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
+import { KEYBOARD_SOUNDS, type KeyboardSound } from '@/shared/lib/schedule'
 import { BAND_TEMPO } from './band-tempo'
 
 export const BAND_PARTS = ['piano', 'bass', 'drums'] as const
@@ -17,6 +18,7 @@ export type CountIn = (typeof COUNT_INS)[number]
 export interface SongBand {
   readonly style: string
   readonly piano: PartLevel
+  readonly sound: KeyboardSound
   readonly bass: PartLevel
   readonly drums: PartLevel
   readonly countIn: CountIn
@@ -31,6 +33,7 @@ export const TRANSPOSE_RANGE = TRANSPOSITION_RANGE
 
 const PLAYERS: Omit<SongBand, 'style'> = {
   piano: { on: true, level: 80 },
+  sound: 'piano',
   bass: { on: true, level: 70 },
   drums: { on: true, level: 70 },
   countIn: 1,
@@ -55,6 +58,8 @@ function partLevel(saved: unknown, otherwise: PartLevel): PartLevel {
   return { on: flag(part.on, otherwise.on), level: between(part.level, 0, 100, otherwise.level) }
 }
 
+const isKeyboardSound = isOneOf(KEYBOARD_SOUNDS)
+
 const countIn = (saved: unknown): CountIn =>
   saved === true ? 1 : (COUNT_INS.find((bars) => bars === saved) ?? PLAYERS.countIn)
 
@@ -66,6 +71,7 @@ export function bandOf(saved: unknown): SongBand {
   const read: SongBand = {
     style: typeof band.style === 'string' && band.style.length > 0 ? band.style : defaultStyleId(),
     piano: partLevel(band.piano, PLAYERS.piano),
+    sound: isKeyboardSound(band.sound) ? band.sound : PLAYERS.sound,
     bass: partLevel(band.bass, PLAYERS.bass),
     drums: partLevel(band.drums, PLAYERS.drums),
     countIn: countIn(band.countIn),

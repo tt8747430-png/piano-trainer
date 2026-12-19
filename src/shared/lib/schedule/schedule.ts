@@ -66,7 +66,15 @@ export interface NoteSound {
   readonly cents?: number
 }
 
-export type PitchedInstrument = 'piano' | 'bassElectric' | 'bassUpright'
+export const KEYBOARD_SOUNDS = ['piano', 'electricPiano', 'organ', 'churchOrgan'] as const
+export type KeyboardSound = (typeof KEYBOARD_SOUNDS)[number]
+export const BASS_SOUNDS = ['bassElectric', 'bassUpright'] as const
+export type BassSound = (typeof BASS_SOUNDS)[number]
+export type PitchedInstrument = KeyboardSound | BassSound
+export const isBassSound = (instrument: PitchedInstrument): instrument is BassSound =>
+  BASS_SOUNDS.some((each) => each === instrument)
+export const DRUM_KITS = ['sticks', 'brushes'] as const
+export type DrumKit = (typeof DRUM_KITS)[number]
 export type KitPiece =
   | 'kick'
   | 'snare'
@@ -86,6 +94,7 @@ export interface DrumSound {
   readonly at: number
   readonly piece: KitPiece
   readonly velocity: number
+  readonly kit?: DrumKit
 }
 export type ClickVoice = 'click' | 'beep' | 'kick' | 'snare' | 'hat'
 

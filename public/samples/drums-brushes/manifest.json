@@ -1,0 +1,85 @@
+{
+  "instrument": "drumsBrushes",
+  "set": "FluidR3 GM, Brush kit",
+  "licence": "MIT",
+  "layers": [
+    {
+      "name": "normal",
+      "upTo": 1
+    }
+  ],
+  "samples": [
+    {
+      "file": "normal/kick.m4a",
+      "voice": "kick",
+      "layer": "normal",
+      "bytes": 6038
+    },
+    {
+      "file": "normal/snare.m4a",
+      "voice": "snare",
+      "layer": "normal",
+      "bytes": 5613
+    },
+    {
+      "file": "normal/rim.m4a",
+      "voice": "rim",
+      "layer": "normal",
+      "bytes": 12753
+    },
+    {
+      "file": "normal/hatClosed.m4a",
+      "voice": "hatClosed",
+      "layer": "normal",
+      "bytes": 9718
+    },
+    {
+      "file": "normal/hatOpen.m4a",
+      "voice": "hatOpen",
+      "layer": "normal",
+      "bytes": 41187
+    },
+    {
+      "file": "normal/hatPedal.m4a",
+      "voice": "hatPedal",
+      "layer": "normal",
+      "bytes": 8354
+    },
+    {
+      "file": "normal/ride.m4a",
+      "voice": "ride",
+      "layer": "normal",
+      "bytes": 41812
+    },
+    {
+      "file": "normal/rideBell.m4a",
+      "voice": "rideBell",
+      "layer": "normal",
+      "bytes": 49019
+    },
+    {
+      "file": "normal/crash.m4a",
+      "voice": "crash",
+      "layer": "normal",
+      "bytes": 57542
+    },
+    {
+      "file": "normal/tomHigh.m4a",
+      "voice": "tomHigh",
+      "layer": "normal",
+      "bytes": 14706
+    },
+    {
+      "file": "normal/tomMid.m4a",
+      "voice": "tomMid",
+      "layer": "normal",
+      "bytes": 14853
+    },
+    {
+      "file": "normal/tomFloor.m4a",
+      "voice": "tomFloor",
+      "layer": "normal",
+      "bytes": 12747
+    }
+  ]
+}

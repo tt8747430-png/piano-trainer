@@ -89,6 +89,7 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
     topMarginArtic: articulationDistance * HALF_SPACES,
     bottomMarginArtic: articulationDistance * HALF_SPACES,
     dynamDist: dynamicsDistance * HALF_SPACES,
+    svgAdditionalAttribute: ['dynam@vo', 'dynam@ho', 'hairpin@vo', 'hairpin@ho'],
     hairpinThickness: hairpinThickness * HALF_SPACES,
     hairpinSize: hairpinOpening * HALF_SPACES,
     multiRestStyle: multiRestStyle === 'symbols' ? 'symbols' : 'default',

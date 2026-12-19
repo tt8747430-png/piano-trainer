@@ -18,6 +18,7 @@ import { formatPercent, localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@/shared/lib/arrangement'
 import { pitchClassOf, tempoWord, tempoWordName } from '@/shared/lib/music'
+import { KEYBOARD_SOUNDS } from '@/shared/lib/schedule'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
 import { Group, Choice, RootGrid, Row, sayUndo, Stepper, TempoSteps } from '@/shared/ui'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -83,6 +84,10 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
     (part) => part === 'piano' || (part === 'bass' ? style.hasBass : style.hasDrums),
   )
   const onCount = drawn.filter((part) => settings[part].on).length
+  const partName = (part: (typeof BAND_PARTS)[number]) =>
+    part === 'piano'
+      ? t(`chordPlayer.settings.sounds.${settings.sound}`)
+      : t(`chordPlayer.settings.${part}`)
   return (
     <div className="flex flex-col gap-6">
       <Group>
@@ -92,7 +97,7 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
             <Row
               key={part}
               as="switch"
-              title={t(`chordPlayer.settings.${part}`)}
+              title={partName(part)}
               checked={settings[part].on}
               disabled={last}
               reason={last ? t('chordPlayer.settings.lastOn') : undefined}
@@ -101,6 +106,18 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
           )
         })}
       </Group>
+      <PanelSection title={t('chordPlayer.settings.keyboard')}>
+        <Choice
+          look="rows"
+          label={t('chordPlayer.settings.keyboard')}
+          value={settings.sound}
+          options={KEYBOARD_SOUNDS.map((value) => ({
+            value,
+            label: t(`chordPlayer.settings.sounds.${value}`),
+          }))}
+          onChange={(sound) => hand.setBand({ sound })}
+        />
+      </PanelSection>
       <PanelSection title={t('chordPlayer.settings.volume')}>
         <div className="flex flex-col gap-4">
           <Level
@@ -113,7 +130,7 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
             .map((part) => (
               <Level
                 key={part}
-                label={t(`chordPlayer.settings.${part}`)}
+                label={partName(part)}
                 value={settings[part].level}
                 onChange={(level) => hand.setBand({ [part]: { ...settings[part], level } })}
               />
