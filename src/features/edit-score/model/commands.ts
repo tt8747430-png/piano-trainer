@@ -1312,11 +1312,11 @@ export const COMMAND_LIST = [
   ...SELECT_FILTERS.map((keep) =>
     edit(`score/filter-${keep}`, `select.${keep}`, { type: 'filter', keep }),
   ),
-  ...MARK_FILTERS.map(
-    (kind) => edit(`score/only-${kind}`, `select.${kind}`, { type: 'marksOnly', kind }),
-    ...LEFT_OUT_FILTERS.map((kind) =>
-      edit(`score/leave-out-${kind}`, `select.leaveOut.${kind}`, { type: 'leaveOut', kind }),
-    ),
+  ...MARK_FILTERS.map((kind) =>
+    edit(`score/only-${kind}`, `select.${kind}`, { type: 'marksOnly', kind }),
+  ),
+  ...LEFT_OUT_FILTERS.map((kind) =>
+    edit(`score/leave-out-${kind}`, `select.leaveOut.${kind}`, { type: 'leaveOut', kind }),
   ),
   page('score/go-to', 'goToBar.title', { type: 'goTo' }, { keys: key('KeyG', 'G', { mod: true }) }),
   edit(

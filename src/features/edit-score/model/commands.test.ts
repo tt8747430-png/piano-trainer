@@ -11,12 +11,14 @@ import {
   COMMAND_LIST,
   commandDoes,
   commandFor,
+  commandState,
   scopeOf,
   type EditorKeys,
   type EditorText,
   type KeyCombo,
 } from './commands'
 import { undoSteps } from './history'
+import { LEFT_OUT_FILTERS, MARK_FILTERS, SELECT_FILTERS } from './state'
 import { createEditorStore } from './store'
 import before from './testing/key-table-before.json'
 
@@ -140,6 +142,19 @@ describe('the undo history', () => {
     ])
   })
 
+  it('offers Undo once an edit is made, and not before', () => {
+    const page = {
+      recording: false,
+      lasso: false,
+      fields: { chordSymbols: true, lyrics: true, fingers: false },
+    }
+    const store = createEditorStore(readDraft(MUSIC), () => undefined)
+    expect(commandState('score/undo', store.getState(), page).enabled).toBe(false)
+    store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+    store.dispatch({ type: 'shift', semitones: 1 }, 'score/semitone-up')
+    expect(commandState('score/undo', store.getState(), page).enabled).toBe(true)
+  })
+
   it('keeps the labels through undo and redo', () => {
     const store = createEditorStore(readDraft(MUSIC), () => undefined)
     store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
@@ -147,5 +162,14 @@ describe('the undo history', () => {
     store.dispatch({ type: 'undo' }, 'score/undo')
     store.dispatch({ type: 'redo' }, 'score/redo')
     expect(undoSteps(store.getState(), 5).map((step) => step.command)).toEqual(['score/octave-up'])
+  })
+})
+
+describe('the selection filters', () => {
+  it('declares a command for every filter the edit bar offers, leave-out filters included', () => {
+    const ids = new Set(COMMAND_LIST.map((each) => each.id))
+    for (const kind of LEFT_OUT_FILTERS) expect(ids).toContain(`score/leave-out-${kind}`)
+    for (const kind of MARK_FILTERS) expect(ids).toContain(`score/only-${kind}`)
+    for (const keep of SELECT_FILTERS) expect(ids).toContain(`score/filter-${keep}`)
   })
 })
