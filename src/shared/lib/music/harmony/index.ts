@@ -14,3 +14,4 @@ export {
   type KeyDegree,
   type MinorKeyRule,
 } from './diatonic'
+export { borrowedChords } from './borrowed'

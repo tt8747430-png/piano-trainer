@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseKey, type Key } from '../key'
 import { noteName } from '../note'
 import { numeralText } from '../numerals'
+import { borrowedChords } from './borrowed'
 import { diatonicChords, type MinorKeyRule } from './diatonic'
 import type { ChordSize } from '../scale-chord'
 
@@ -53,5 +54,25 @@ describe('the chords of a key, stacked in thirds on its scale', () => {
     expect(line('D dorian', 'triads')).toBe(
       'i=Dmin ii=Emin III=Fmaj IV=Gmaj v=Amin vi°=Bdim VII=Cmaj',
     )
+  })
+})
+
+describe('chords borrowed from the parallel key', () => {
+  const borrowed = (text: string, size: ChordSize) =>
+    borrowedChords(keyOf(text), size)
+      .map((chord) => `${numeralText(chord.numeral)}=${noteName(chord.root)}${chord.quality}`)
+      .join(' ')
+
+  it('lends a major key every chord of its parallel natural minor', () => {
+    expect(borrowed('C', 'triads')).toBe(
+      'i=Cmin ii°=Ddim ♭III=E♭maj iv=Fmin v=Gmin ♭VI=A♭maj ♭VII=B♭maj',
+    )
+    expect(borrowed('Eb', 'sevenths')).toBe(
+      'i7=E♭m7 iiø7=Fhd ♭IIImaj7=G♭maj7 iv7=A♭m7 v7=B♭m7 ♭VImaj7=C♭maj7 ♭VII7=D♭d7',
+    )
+  })
+
+  it('lends a minor key the major chords it lacks, its own V left out', () => {
+    expect(borrowed('Bbm', 'triads')).toBe('I=B♭maj ii=Cmin ♯iii=Dmin IV=E♭maj ♯vi=Gmin vii°=Adim')
   })
 })

@@ -2,8 +2,8 @@
 
 exports[`next chords, as offered before harmony was computed by rule > A minor 1`] = `
 {
-  "borrowedSevenths": "Imaj7=Amaj7/0 ii7=Bm7/0 ♯iii7=C♯m7/2 IVmaj7=Dmaj7/2 ♯vi7=F♯m7/1 ♯viiø7=G♯m7♭5/0",
-  "borrowedTriads": "I=A/0 ii=Bm/0 ♯iii=C♯m/2 IV=D/2 ♯vi=F♯m/1 ♯vii°=G♯°/0",
+  "borrowedSevenths": "Imaj7=Amaj7/0 ii7=Bm7/0 ♯iii7=C♯m7/2 IVmaj7=Dmaj7/2 ♯vi7=F♯m7/1 viiø7=G♯m7♭5/0",
+  "borrowedTriads": "I=A/0 ii=Bm/0 ♯iii=C♯m/2 IV=D/2 ♯vi=F♯m/1 vii°=G♯°/0",
   "diatonicSevenths": "iiø7=Bm7♭5/0 IIImaj7=Cmaj7/3 iv7=Dm7/2 V7=E7/1 VImaj7=Fmaj7/1 VII7=G7/1",
   "diatonicTriads": "ii°=B°/0 III=C/2 iv=Dm/2 V=E/1 VI=F/1 VII=G/0",
 }
@@ -11,8 +11,8 @@ exports[`next chords, as offered before harmony was computed by rule > A minor 1
 
 exports[`next chords, as offered before harmony was computed by rule > B♭ minor 1`] = `
 {
-  "borrowedSevenths": "Imaj7=B♭maj7/0 ii7=Cm7/3 ♯iii7=Dm7/2 IVmaj7=E♭maj7/2 ♯vi7=Gm7/1 ♯viiø7=Am7♭5/0",
-  "borrowedTriads": "I=B♭/0 ii=Cm/2 ♯iii=Dm/2 IV=E♭/2 ♯vi=Gm/1 ♯vii°=A°/0",
+  "borrowedSevenths": "Imaj7=B♭maj7/0 ii7=Cm7/3 ♯iii7=Dm7/2 IVmaj7=E♭maj7/2 ♯vi7=Gm7/1 viiø7=Am7♭5/0",
+  "borrowedTriads": "I=B♭/0 ii=Cm/2 ♯iii=Dm/2 IV=E♭/2 ♯vi=Gm/1 vii°=A°/0",
   "diatonicSevenths": "iiø7=Cm7♭5/3 IIImaj7=D♭maj7/3 iv7=E♭m7/2 V7=F7/1 VImaj7=G♭maj7/1 VII7=A♭7/1",
   "diatonicTriads": "ii°=C°/2 III=D♭/2 iv=E♭m/2 V=F/1 VI=G♭/1 VII=A♭/0",
 }

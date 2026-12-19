@@ -231,6 +231,7 @@ export {
 export { PASSING_CATEGORIES, passingChords, type PassingChords } from './passing-chords'
 export { middleOf, voiceLead, type RowPosition } from './voice-lead'
 export {
+  borrowedChords,
   chordRole,
   diatonicChords,
   keyDegrees,
