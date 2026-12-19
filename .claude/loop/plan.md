@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: T12 steps 2, 8, 9 done; agents: step 1 registry, step 7a favourites/undo
+- Reached: T12 step 7a merged (one favourites, one undo); T20 chord alignment live (070000); agent: T12 step 1 registry
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
