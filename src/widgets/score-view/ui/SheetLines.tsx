@@ -129,9 +129,7 @@ export function SheetLines({
   const inner = phonePage ? seen : pages ? PAGE.width - 2 * margin : width
   const widths = measureWidths(score, scale, chordNames, staffNames)
   const room = inner > 0 ? inner / scale - lineLead(score) : Infinity
-  const most = phonePage
-    ? Math.min(PHONE_PAGE_MOST, layout?.barsPerLine ?? PHONE_PAGE_MOST)
-    : layout?.barsPerLine
+  const most = phonePage ? PHONE_PAGE_MOST : undefined
   const lines = scoreLines(score, performance, { room, widths, most })
 
   const playingBar = performance.beatGroups[current]?.bar
@@ -227,6 +225,8 @@ export function SheetLines({
           height={(each) => labels + scoreHeight(each.score, staves, gap) * scale}
           title={title}
           credits={credits}
+          pages={layout?.pages}
+          styles={[layout?.styles]}
           line={line}
         />
       </section>

@@ -1,6 +1,6 @@
 import type { ChartBar, ChartChord } from '@/shared/lib/arrangement'
 import { beatsText } from './beats'
-import { HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-tokens'
+import { FRAME_BREAK_TOKEN, HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-tokens'
 import { changeTokens } from './change-marks'
 import { wordsToken } from './section-mark'
 import {
@@ -58,7 +58,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
   const chords = chordsText(bar, meter)
   return [
     ...changeTokens(bar),
-    ...(bar.pageBreak ? ['Page'] : []),
+    ...(bar.frameBreak ? [FRAME_BREAK_TOKEN] : []),
     ...(bar.movement ? ['Mvt'] : []),
     ...(bar.uncounted ? ['Uncounted'] : []),
     ...(bar.numberFrom ? [`No${bar.numberFrom}`] : []),

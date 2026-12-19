@@ -3,6 +3,7 @@ import { isSectionKind } from '@/shared/lib/arrangement'
 import { isMeter } from '@/shared/lib/music'
 import { isKeyText } from './key-text'
 import { barMarkOfToken, NO_CHORD } from './bar-tokens'
+import { framesOfPageBreaks, WRITTEN_PAGE_BREAK } from './frame-breaks-step'
 import { changesOntoBars, meterChangeText } from './bar-changes-step'
 import { tempoOntoBars } from './tempo-step'
 import { spansOfFlags } from './spans-step'
@@ -26,7 +27,7 @@ function wordedLine(line: string, words: unknown): string {
     .split(/\s+/)
     .filter(Boolean)
     .flatMap((token) => {
-      if (barMarkOfToken(token)) return [token]
+      if (barMarkOfToken(token) || token === WRITTEN_PAGE_BREAK) return [token]
       const count = chordCount(token)
       const own = sung.slice(at, at + count)
       at += count
@@ -136,5 +137,7 @@ export function sectionsIntoLines(body: Body): Body {
 
 export const sharedMusicInBars = (music: unknown): unknown =>
   isRecord(music)
-    ? textStylesOfFlags(spansOfFlags(tempoOntoBars(changesOntoBars(sectionsIntoLines(music)))))
+    ? framesOfPageBreaks(
+        textStylesOfFlags(spansOfFlags(tempoOntoBars(changesOntoBars(sectionsIntoLines(music))))),
+      )
     : music

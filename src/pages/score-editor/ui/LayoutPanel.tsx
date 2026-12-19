@@ -8,13 +8,11 @@ import {
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
-  BARS_PER_LINE,
   HIDE_EMPTY,
   MARGIN_CM,
   MARGIN_SIDES,
   LAST_LINES,
   MEASURE_NUMBERS,
-  PAGE_NUMBERS,
   CHORD_PLACES,
   MUSIC_FONTS,
   NOTE_SPACING,
@@ -58,6 +56,15 @@ import {
   type PageText,
   type PointRange,
   type TextFont,
+  isBuiltInTemplate,
+  knownTemplates,
+  ownTemplateOf,
+  PAGES_MOST,
+  templateById,
+  templateIdOf,
+  withOverride,
+  type LayoutPages,
+  type PageTemplate,
   type TextPart,
   type StaffId,
   type TextStyles,
@@ -432,6 +439,80 @@ function CustomFields({
   )
 }
 
+function PageTemplateFields({
+  pages,
+  onChange,
+}: {
+  pages: LayoutPages | undefined
+  onChange: (pages: LayoutPages | undefined) => void
+}) {
+  const { t } = useTranslation('editor')
+  const [page, setPage] = useState(1)
+  const nameOf = (template: PageTemplate) =>
+    isBuiltInTemplate(template.id)
+      ? t(`layout.pageTemplates.${template.id}`)
+      : (template.name ?? template.id)
+  const overrides = Object.entries(pages?.overrides ?? {})
+    .map(([number, override]) => ({ number: Number(number), template: override.template }))
+    .toSorted((a, b) => a.number - b.number)
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 font-semibold">{t('layout.pageTemplate')}</legend>
+      <div className="flex items-center justify-between gap-3">
+        <span>{t('layout.pageNumber')}</span>
+        <Stepper
+          label={t('layout.pageNumber')}
+          value={page}
+          min={1}
+          max={PAGES_MOST}
+          format={String}
+          onChange={setPage}
+          decrease={t('layout.pageBefore')}
+          increase={t('layout.pageAfter')}
+        />
+      </div>
+      <Picker
+        label={t('layout.pageTemplate')}
+        value={templateIdOf(pages, page)}
+        groups={[
+          {
+            label: t('layout.pageTemplate'),
+            options: knownTemplates(pages).map((template) => ({
+              value: template.id,
+              label: nameOf(template),
+            })),
+          },
+        ]}
+        onChange={(template) => onChange(withOverride(pages, page, template))}
+      />
+      {overrides.length === 0 ? (
+        <p className="text-muted-foreground">{t('layout.noPageOverrides')}</p>
+      ) : (
+        <ul className="flex flex-col">
+          {overrides.map((override) => (
+            <li key={override.number} className="flex min-h-12 items-center gap-3">
+              <span className="min-w-0 flex-1">
+                {t('layout.pageOverride', {
+                  n: override.number,
+                  template: nameOf(templateById(pages, override.template)),
+                })}
+              </span>
+              <Button
+                variant="ghost"
+                onClick={() =>
+                  onChange(withOverride(pages, override.number, ownTemplateOf(override.number)))
+                }
+              >
+                {t('layout.removePageOverride')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </fieldset>
+  )
+}
+
 const STEM_WAYS = ['up', 'down'] as const
 type StemWay = (typeof STEM_WAYS)[number]
 const standardStem = (voice: NoteVoice): StemWay => (voice % 2 === 1 ? 'up' : 'down')
@@ -536,15 +617,15 @@ export function LayoutPanel() {
   const [open, setOpen] = useState<ReadonlySet<Group>>(new Set(['pages']))
   const set = (
     change: LayoutFormat & {
-      readonly barsPerLine?: number | undefined
       readonly voices?: VoicesShown | undefined
+      readonly pages?: LayoutPages | undefined
     },
   ) => {
     const next: { -readonly [K in keyof LayoutFormat]: LayoutFormat[K] } = {
       ...format,
       ...change,
     }
-    if (next.barsPerLine === undefined) delete next.barsPerLine
+    if (next.pages === undefined) delete next.pages
     if (next.voices === undefined) delete next.voices
     actions.dispatch({ type: 'layout', layout: next, of: ref })
   }
@@ -734,15 +815,7 @@ export function LayoutPanel() {
                 ))}
               </div>
             </fieldset>
-            <TitledSegmented
-              label={t('layout.pageNumbers')}
-              value={layout.pageNumbers}
-              options={PAGE_NUMBERS.map((each) => ({
-                value: each,
-                label: t(`layout.pageNumberChoices.${each}`),
-              }))}
-              onChange={(pageNumbers) => set({ pageNumbers })}
-            />
+            <PageTemplateFields pages={format?.pages} onChange={(pages) => set({ pages })} />
           </>,
         )}
         {fold(
@@ -818,19 +891,6 @@ export function LayoutPanel() {
               shown={spacing}
               onChange={(noteSpacing) => set({ noteSpacing })}
             />
-            <div className="flex items-center justify-between gap-3">
-              <span>{t('layout.barsPerLine')}</span>
-              <Stepper
-                label={t('layout.barsPerLine')}
-                value={layout.barsPerLine ?? 0}
-                min={0}
-                max={BARS_PER_LINE.max}
-                format={(value) => (value === 0 ? t('layout.auto') : String(value))}
-                onChange={(most) => set({ barsPerLine: most === 0 ? undefined : most })}
-                decrease={t('layout.fewerBars')}
-                increase={t('layout.moreBars')}
-              />
-            </div>
             <span>{t('layout.lastLine')}</span>
             <Choice
               look="rows"

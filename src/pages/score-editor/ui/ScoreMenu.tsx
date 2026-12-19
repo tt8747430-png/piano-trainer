@@ -456,6 +456,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                     act({ type: 'bars', edit: 'newLine' }),
                     toolKeys('newLine'),
                   ),
+                  item(t('barline.frameBreak'), act({ type: 'barMarks', choice: 'frameBreak' })),
                   item(t('bars.oneLine'), act({ type: 'bars', edit: 'oneLine' })),
                 ])}
               </DropdownMenuGroup>
@@ -512,6 +513,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   act({ type: 'bars', edit: 'newLine' }),
                   toolKeys('newLine'),
                 )}
+                {item(t('barline.frameBreak'), act({ type: 'barMarks', choice: 'frameBreak' }))}
                 {item(t('bars.oneLine'), act({ type: 'bars', edit: 'oneLine' }))}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />

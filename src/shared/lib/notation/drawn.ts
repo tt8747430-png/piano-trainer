@@ -35,7 +35,7 @@ const startsAnew = (measure: Measure, before: Measure) =>
   measure.segno !== undefined ||
   measure.rehearsalMark !== undefined ||
   measure.coda !== undefined ||
-  measure.pageBreak !== undefined ||
+  measure.frameBreak !== undefined ||
   measure.movement !== undefined ||
   measure.tempo !== undefined ||
   measure.barRepeat !== undefined ||

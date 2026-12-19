@@ -21,12 +21,10 @@ export interface PageSetup {
   readonly measureNumbers: 'every' | 'five' | 'ten' | 'system' | 'none'
   readonly hideEmpty: 'never' | 'afterFirst' | 'always'
   readonly stretchLastPast: number
-  readonly pageNumbers: boolean
   readonly chordPrint: ChordPrint
   readonly style: NotationStyle
   readonly styles: StyleLayers
   readonly font: 'Bravura' | 'Petaluma' | 'Leland'
-  readonly systemBars?: number | undefined
 }
 
 const PER_MM = 10
@@ -68,13 +66,13 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     spacingStaff: Math.round(page.staffSpace * 2),
     spacingSystem: Math.round(page.systemSpace * 2),
     spacingLinear: CROTCHET_FOUR_SPACES * (0.5 + page.noteSpacing),
-    breaks: page.systemBars ? 'line' : 'auto',
+    breaks: 'auto',
     condense: page.hideEmpty === 'never' ? 'none' : 'auto',
     condenseFirstPage: page.hideEmpty === 'always',
     mnumInterval: MNUM_INTERVAL[page.measureNumbers],
     minLastJustification: page.stretchLastPast,
-    header: 'auto',
-    footer: page.pageNumbers ? 'auto' : 'none',
+    header: 'encoded',
+    footer: 'encoded',
     svgViewBox: true,
     svgRemoveXlink: true,
     font: page.font,
@@ -169,22 +167,5 @@ export async function engraveMei(mei: string, options: EngraveOptions): Promise<
   )
   if (!verovio.loadData(mei))
     throw new Error(`Verovio could not read the score: ${verovio.getLog()}`)
-  const pages = Array.from({ length: verovio.getPageCount() }, (_, page) =>
-    verovio.renderToSVG(page + 1),
-  )
-  return options.page?.pageNumbers ? pages.map(footless) : pages
-}
-
-function footless(svg: string): string {
-  const foot = svg.indexOf('class="pgFoot')
-  const start = foot < 0 ? -1 : svg.lastIndexOf('<g', foot)
-  if (start < 0) return svg
-  const tags = /<g[\s>]|<\/g>/g
-  tags.lastIndex = start
-  let open = 0
-  for (let tag = tags.exec(svg); tag; tag = tags.exec(svg)) {
-    open += tag[0] === '</g>' ? -1 : 1
-    if (open === 0) return svg.slice(0, start) + svg.slice(tags.lastIndex)
-  }
-  return svg
+  return Array.from({ length: verovio.getPageCount() }, (_, page) => verovio.renderToSVG(page + 1))
 }

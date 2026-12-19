@@ -1,5 +1,48 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN, SLOT_HOOK } from '@/shared/lib'
+import { fontFamily, PAGE_TOKEN, pageNumbered, type FrameText } from '@/shared/lib/notation'
+
+const A4_MM = 210
+const PX_PER_MM = PAGE.width / A4_MM
+const PX_PER_POINT = 96 / 72
+
+function frameStyle(frame: FrameText, number: number): CSSProperties {
+  const side = PAGE.margin
+  const align = frame.align === 'outside' ? (number % 2 === 1 ? 'right' : 'left') : frame.align
+  return {
+    ...(frame.place === 'head'
+      ? { top: side / 2 + frame.row * PX_PER_MM }
+      : { bottom: side / 2 + frame.row * PX_PER_MM }),
+    ...(align === 'left'
+      ? { left: side }
+      : align === 'right'
+        ? { right: side, textAlign: 'right' }
+        : { left: side, right: side, textAlign: 'center' }),
+    fontFamily: fontFamily(frame.look.font),
+    fontSize: frame.look.size * PX_PER_POINT,
+    fontWeight: frame.look.bold ? 600 : undefined,
+    fontStyle: frame.look.italic ? 'italic' : undefined,
+  }
+}
+
+function PageFrameText({ frame, number }: { frame: FrameText; number: number }) {
+  const counted = frame.lines.every((line) => line === PAGE_TOKEN)
+  return (
+    <p
+      data-slot="page-frame"
+      data-frame={frame.id}
+      aria-hidden={counted}
+      className={
+        counted
+          ? 'absolute m-0 leading-tight whitespace-pre-line text-muted-foreground tabular-nums'
+          : 'absolute m-0 leading-tight whitespace-pre-line text-muted-foreground'
+      }
+      style={frameStyle(frame, number)}
+    >
+      {frame.lines.map((line) => pageNumbered(line, number)).join('\n')}
+    </p>
+  )
+}
 
 interface PageBlock {
   readonly key: string
@@ -12,7 +55,7 @@ export function SheetPage({
   filled,
   gap,
   blocks,
-  foot,
+  frames = [],
   across = false,
 }: {
   number: number
@@ -20,7 +63,7 @@ export function SheetPage({
   filled: boolean
   gap: number
   blocks: readonly PageBlock[]
-  foot?: string | undefined
+  frames?: readonly FrameText[] | undefined
   across?: boolean
 }) {
   return (
@@ -54,23 +97,9 @@ export function SheetPage({
           {block.content}
         </Fragment>
       ))}
-      {number > 1 ? (
-        <span
-          aria-hidden
-          className="absolute text-xs text-muted-foreground tabular-nums"
-          style={{
-            top: PAGE.margin / 2,
-            ...(number % 2 === 1 ? { right: PAGE.margin } : { left: PAGE.margin }),
-          }}
-        >
-          {number}
-        </span>
-      ) : null}
-      {foot ? (
-        <p className="absolute inset-x-0 bottom-8 m-0 text-center font-display text-[0.6875rem] text-muted-foreground">
-          {foot}
-        </p>
-      ) : null}
+      {frames.map((frame) => (
+        <PageFrameText key={frame.id} frame={frame} number={number} />
+      ))}
     </article>
   )
 }

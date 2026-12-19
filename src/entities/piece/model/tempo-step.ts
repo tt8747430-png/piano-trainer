@@ -14,7 +14,6 @@ import {
 import { readBeats, ticksIn } from './beats'
 import {
   changeTokens,
-  isBarToken,
   readChangeMark,
   TEMPO_MARK,
   withChangeMark,
@@ -24,6 +23,7 @@ import { isKeyText } from './key-text'
 import { endingRun, multiRest, NO_CHORD, numberFrom, START_TOKENS } from './bar-tokens'
 import { CLEF_TOKEN, NOTE_TOKEN, splitVoice } from './parse-hands'
 import { isSectionToken, lineTokens } from './section-mark'
+import { WRITTEN_PAGE_BREAK, writtenBarToken } from './frame-breaks-step'
 
 type Body = Record<string, unknown>
 
@@ -132,6 +132,7 @@ function withTempos(marks: ChangeMarks, added: readonly TempoChange[]): ChangeMa
 
 const opensBar = (token: string): boolean =>
   token in START_TOKENS ||
+  token === WRITTEN_PAGE_BREAK ||
   endingRun(token) !== undefined ||
   multiRest(token) !== undefined ||
   numberFrom(token) !== undefined
@@ -155,8 +156,8 @@ function linesWith(
         continue
       }
       if (opensBar(token)) slot ??= out.length
-      else if (!isSectionToken(token) && !isBarToken(token)) slot = null
-      if (isBarToken(token)) {
+      else if (!isSectionToken(token) && !writtenBarToken(token)) slot = null
+      if (writtenBarToken(token)) {
         const added = changes.get(bar)
         out.splice(
           slot ?? out.length,
@@ -288,7 +289,7 @@ export function writtenBars(lines: readonly string[], meter: Meter): WrittenBar[
   for (const token of lines.flatMap(lineTokens)) {
     const change = readChangeMark(token)
     if (change?.meterChange) now = change.meterChange.meter
-    if (!isBarToken(token)) continue
+    if (!writtenBarToken(token)) continue
     const ticks = beatsToTicks(barBeats(token, beatsPerBar(now)))
     bars.push({ start, ticks, meter: now })
     start += ticks

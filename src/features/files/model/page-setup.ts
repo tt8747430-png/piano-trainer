@@ -40,11 +40,9 @@ export function pageSetup(
     measureNumbers: full.measureNumbers,
     hideEmpty: full.hideEmpty,
     stretchLastPast: STRETCH_PAST[full.lastLine],
-    pageNumbers: full.pageNumbers === 'fromSecond',
     chordPrint: full.chordPrint,
     style: notationStyleOf(notation, layout),
     styles: [songStyles, full.styles],
     font: full.font,
-    systemBars: full.barsPerLine ?? undefined,
   }
 }

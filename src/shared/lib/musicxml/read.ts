@@ -764,7 +764,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
           case 'print':
             if (child.attrs['new-system'] === 'yes' || child.attrs['new-page'] === 'yes')
               bar.lineStart = true
-            if (child.attrs['new-page'] === 'yes') bar.pageBreak = true
+            if (child.attrs['new-page'] === 'yes') bar.frameBreak = true
             break
           case 'barline':
             readBarline(child, bar, leave)

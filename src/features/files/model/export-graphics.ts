@@ -203,6 +203,9 @@ async function laidOutPages(
     staves: score.staves,
     title: names.title,
     credits: names.credits,
+    copyright: music.header?.copyright,
+    pages: layout.full.pages,
+    frameBreaks: layout.kind !== 'part',
     labels: pageLabels(labelsOf(score, names), layout.full.staffNames),
   })
 }

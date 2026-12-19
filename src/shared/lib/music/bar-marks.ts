@@ -41,7 +41,7 @@ export interface BarMarks {
   readonly jump?: Jump
   readonly fine?: true
   readonly toCoda?: true
-  readonly pageBreak?: true
+  readonly frameBreak?: true
   readonly movement?: true
   readonly uncounted?: true
   readonly numberFrom?: number
@@ -87,7 +87,7 @@ const MARK_KEYS = [
   'jump',
   'fine',
   'toCoda',
-  'pageBreak',
+  'frameBreak',
   'movement',
   'uncounted',
   'numberFrom',

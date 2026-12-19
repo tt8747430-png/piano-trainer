@@ -71,6 +71,7 @@ import { isUsualTuplet, ticksOf } from './values'
 import { escapeXml } from './escape'
 import { faceAttrs, facedText, rendOf, styledStaffText } from './text-mei'
 import { paragraphLook, type StyleLayers, type TextLook } from './text-styles'
+import { runningHeads, type PageHeads } from './running-heads'
 import {
   barMarkId,
   chordId,
@@ -119,8 +120,9 @@ interface MeiOptions {
   readonly timeBefore?: TimeSignature | undefined
   readonly next?: NextLine | undefined
   readonly labels?: StaffLabels | undefined
-  readonly systemBars?: number | undefined
   readonly systemStarts?: readonly number[] | undefined
+  readonly bars?: { readonly from: number; readonly to: number } | undefined
+  readonly heads?: PageHeads | undefined
   readonly chordPrint?: ChordPrint | undefined
   readonly style?: NotationStyle | undefined
   readonly credits?: HeadCredits | undefined
@@ -192,7 +194,9 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const number = (staff: StaffId) => staves.indexOf(staff) + 1
   const piano: readonly StaffId[] = staves.filter((staff) => !isSingleStaff(staff))
   const single = staves.filter(isSingleStaff)
-  const first = score.measures[0]
+  const from = options.bars?.from ?? 0
+  const to = options.bars?.to ?? score.measures.length
+  const first = score.measures[from]
   const nameOf = (staff: StaffId) =>
     isSingleStaff(staff) ? labels[staff] : piano.length === 1 ? labels.piano : undefined
   const staffDef = (staff: StaffId, named = true) => {
@@ -225,15 +229,16 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     ]
   })
   const time = first?.time ?? null
+  const ahead = timeBefore ?? score.measures[from - 1]?.time
   const continues =
     first?.movement !== true &&
-    timeBefore !== undefined &&
+    ahead !== undefined &&
     time !== null &&
-    timeBefore.count === time.count &&
-    timeBefore.unit === time.unit
+    ahead.count === time.count &&
+    ahead.unit === time.unit
   const scoreDef = `<scoreDef ${meterAttrs(time, score)}${continues || score.timeHidden ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
-  )}"><staffGrp>${singleDefs.join('')}${
+  )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${singleDefs.join('')}${
     piano.length > 1
       ? `<staffGrp symbol="brace" bar.thru="true">${
           labels.piano === undefined ? '' : label(labels.piano)
@@ -246,7 +251,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const writer = new Writer(score, staves, options)
   const body: (string | (() => string))[] = []
   let ending: Measure | undefined
-  for (let index = 0; index < score.measures.length; index += 1) {
+  for (let index = from; index < to; index += 1) {
     const measure = score.measures[index]
     if (!measure) continue
     if (!sameEnding(measure, ending)) {
@@ -257,7 +262,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
         )
       ending = measure
     }
-    const before = score.measures[index - 1]
+    const before = index > from ? score.measures[index - 1] : undefined
     const changes = before ? changedAttrs(score, measure, before) : ''
     const keys = before && changes.includes('key.sig') ? staffKeys(score, measure, staves) : ''
     if (changes)
@@ -267,9 +272,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
           : `<scoreDef${changes}/>`,
       )
     const resting = restRun(score.measures, index)
-    const { systemBars, systemStarts } = options
-    if (index > 0 && ((systemBars && index % systemBars === 0) || systemStarts?.includes(index)))
-      body.push('<sb/>')
+    if (index > from && options.systemStarts?.includes(index)) body.push('<sb/>')
     body.push(writer.measure(measure, index, resting))
     index += Math.max(resting - 1, 0)
   }

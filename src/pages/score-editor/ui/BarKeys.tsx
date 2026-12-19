@@ -205,8 +205,8 @@ function BarKeys() {
         </Drawn>
       </PaletteKey>
       <PaletteKey
-        label={t('barline.pageBreak')}
-        onClick={() => actions.dispatch({ type: 'barMarks', choice: 'pageBreak' })}
+        label={t('barline.frameBreak')}
+        onClick={() => actions.dispatch({ type: 'barMarks', choice: 'frameBreak' })}
       >
         <Drawn width={1.5}>
           <path d="M6 3h8l4 4v14H6z M14 3v4h4" />

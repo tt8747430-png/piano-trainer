@@ -51,14 +51,12 @@ export {
   type ScoreHeader,
 } from './model/score-header'
 export {
-  BARS_PER_LINE,
   fullLayout,
   notationStyleOf,
   HIDE_EMPTY,
   MARGIN_CM,
   MARGIN_SIDES,
   LAST_LINES,
-  PAGE_NUMBERS,
   CHORD_PLACES,
   TEMPO_LOOKS,
   type TempoLook,
