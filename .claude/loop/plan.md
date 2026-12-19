@@ -128,7 +128,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [content-ru-staves] Catalog content still says «нотоносц…» (Silent Night's custom layout «Хор на двух нотоносцах»): rewrite to «нотных станах» across content rows, with a backup
 - [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too; staff label shows the first instrument only; change labels italic; MusicXML export of instrument changes
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`)
