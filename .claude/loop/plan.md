@@ -10,12 +10,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: T25 merged (migrations wait for owner yes); mic in lesson questions; T34 done. Agents: T27 hand, T26 screens, organ sound in scores. Next: T22 c listen block
+- Reached: T26 screens merged; questions count; run verdict; harmony plan. Agents: T27 hand, organ sound, T31 worksheets, harmony refactor. Next: T33 rhythm by taps (plan)
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-20; local session) "Make all the database changes you need."
+- [ ] (owner, 2026-12-20; local session) "Report what the progress is and how much of the plan the progress is, and what is still left."
 - [ ] (owner, 2026-12-20; local session) "I still don't like this, like "voicings are done" or something like this, because these things in code are not very good. Research how we could refactor this whole code, and also, such things like this, I also don't like. [NATURAL_MINOR = { quality: { triad: [...], seventh: [...] }, numeral: { triad: [...], seventh: [...] } }] And there are a lot of cases like this in the whole codebase." (Researched: ~35 hand-typed theory tables, most computable by rules we already have; plan `.claude/loop/consolidation/harmony-plan.md`; an agent is carrying out steps 1-6.)
 - [ ] (owner, 2026-12-20; local session) "And you should be creative with all the UI, not like this default UI, like this cloud look, beige look, and such things. We should be more creative."
 - [ ] (owner, 2026-12-20; local session) "Okay, we should check everything: every lesson, everything published should be checked correctly so that we don't get some confusions or bad overrides. The thing with the code snippets is this: if we already have all of these voicings published, built, and bundled with the app (like all the chord voicings in JSON and all the content of these chords and progressions), why do we need to write them down one more time like this? Why don't we somehow read them once and something like that, and then they will be available across the app or something like this? Also, check all other things where we make such things. Check my proposal and make a good decision, and use best practices, skills, and other internet research." (Done: all 238 lessons/courses compiled against their sources, 1 wrong ru catalog line fixed with backup; all 642 published rows pass their schemas and the app's readers. Lists in code: curated lists are already rows/JSON; the as const lists name algorithms and stay; the fake dev library deleted. Open: delete the stray draft course 'add'.)
