@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: T8 step 7 merged (210000+210100 live); parity 8-13, 17 done; next T8 step 8 (flows), then unisons-field
+- Reached: step 7 merged; unisons dropped (pt-pieces 41, 220000 live); now T8 step 8 (flows)
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
 - Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (100%); T8 steps 6-9: pages, instruments, flows (35%); Parity 8-18: engraving and notation options (0%)
 
@@ -130,7 +130,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [content-ru-staves] Catalog content still says «нотоносц…» (Silent Night's custom layout «Хор на двух нотоносцах»): rewrite to «нотных станах» across content rows, with a backup
 - [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too; staff label shows the first instrument only; change labels italic; MusicXML export of instrument changes
-- [ ] [unisons-field] Remove the dead NotationRules.unisons (draws nothing; Verovio shares unisons as Dorico) with a pt-pieces step, after T8 step 7's pt-pieces 40
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step7] Instrument changes within a player; divisi (agent running)
