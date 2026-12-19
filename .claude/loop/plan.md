@@ -10,13 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: T30 merged + migration applied; drop 2 and 4, quartal voicings; flowBreak none in export. Agents: T12 step 3 + rename-lines; catalog-change renumbering
+- Reached: T26 answers kept + filters; T30 applied; opus schema fix. Agents: T12 step 3 + rename-lines (final checks); songs key filter
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
 ## The owner's asks, verbatim (open)
 
-- [ ] (owner, 2026-12-20; local session) "Report your progress. What's the state of the T12?"
+- [ ] (owner, 2026-12-20; local session) "Report your progress. What's the state of the T12?" (Answered: steps 1, 7a, 8, 9 done; 2 and 5 dropped with reasons; step 3 and line→system built, in final checks; 4, 6 canvas; 7b owner.)
 - [ ] (owner, 2026-12-20; local session) "Continue." + "And report your progress." (Answered: T12 steps 1, 2, 5, 7a, 8, 9 done, step 3 + rename-lines with an agent; T18 cache; T20 arpeggios and chord alignment; T24 progressions.)
 - [ ] (owner, 2026-12-20; local session) "Why, after refactoring, do we still have such things and two-line files with nothing but exports? Is this what, or should it be, the factor of that?" + "I also mean the book file. All other files" (Done: 5 one-page route files and LessonIcon.ts deleted; 8 route files that group several pages kept; the 37 @x files are FSD cross-imports, and the two-way book↔piece links become T12 step 8.)
 - [ ] (owner, 2026-12-20; local session) "But how did you get to this T18? Did you do the T12?" (Answered: no; T18 was out of order and dropped. Order: T8b + MusicXML instrument changes merge, rename-folders, rename-lines, T12, then T18. T12 waits for T8b: same widgets/features.)
