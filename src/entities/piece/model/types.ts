@@ -169,6 +169,22 @@ export interface MusicChanges extends FieldChanges {
   readonly flows?: Readonly<Record<FlowId, FlowChanges>>
 }
 
+export type BarPrints = readonly string[]
+
+export interface HandPrints {
+  readonly rh: BarPrints
+  readonly lh: BarPrints
+}
+
+export interface FlowPrints {
+  readonly lines: BarPrints
+  readonly staves: readonly BarPrints[]
+  readonly hands: HandPrints
+  readonly ossia: HandPrints
+}
+
+export type MusicPrints = Readonly<Record<FlowId, FlowPrints>>
+
 export interface PublishedVersion {
   readonly id: string
   readonly name: LocalText

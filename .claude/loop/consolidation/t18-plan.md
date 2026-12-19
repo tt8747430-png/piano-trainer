@@ -19,10 +19,14 @@ edit touched; the editor already draws each system as its own line, so check tha
 line and its neighbours when bars move between systems), engrave off the main thread (a worker exists:
 `shared/ui/score/verovio/verovio.worker.ts`; check every path uses it), and cache engraved systems by their MEI text.
 
+## Done
+
+- The playhead moves with `translate` and no longer searches the score each frame (2026-12-20).
+
 ## Next
 
 1. In the browser (phone and laptop), profile: typing a note in a long song; playing a long song (playhead frames);
    clicking a note while it plays. Note what re-engraves and how long each frame takes.
-2. Cache: key engraved SVG by the system's MEI string (LRU), so undo/redo and scrolling back cost nothing.
-3. Confirm every engrave call goes through the worker; move any that don't.
+2. Done 2026-12-20: cache: key engraved SVG by the system's MEI string (LRU), so undo/redo and scrolling back cost nothing.
+3. Done: every engrave call goes through `engine.engrave`, which posts to the worker (tests run it in place).
 4. Re-measure the same three actions; record before/after here.

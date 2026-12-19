@@ -154,7 +154,14 @@ function readDegree(
   return degree < 0 || shift === undefined ? null : { degree, shift }
 }
 
+const SIXTHS_BY_NAME: ReadonlyMap<string, Numeral> = new Map<string, Numeral>([
+  ['Ger+6', { degree: 5, shift: -1, quality: 'd7', named: 'ger' }],
+  ['Fr+6', { degree: 5, shift: -1, quality: 'b5', named: 'fr' }],
+])
+
 export function parseNumeral(written: string): Numeral | null {
+  const sixth = SIXTHS_BY_NAME.get(written)
+  if (sixth) return sixth
   const read = parsedNumeral(written)
   return read && /^subV/.test(written) ? { ...read, named: 'subV' } : read
 }

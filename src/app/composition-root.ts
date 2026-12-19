@@ -65,6 +65,7 @@ import {
   composeSongs,
   createHistoryStore,
   createPiecesStore,
+  keepCatalogVersionsOnMusic,
   personalSongSource,
   PIECES_STORAGE_KEY,
   PIECES_VERSION,
@@ -97,6 +98,7 @@ import {
   type ContentRemote,
   perContentRevision,
 } from '@/shared/api/content'
+import { editingThroughSources } from '@/features/edit-text'
 import { patternItemId, songCollectionSource } from '@/features/manage-items'
 import type { LocalText } from '@/shared/i18n'
 import { createWebArranger, createWebMidi, hasWebMidi } from '@/shared/api/midi'
@@ -146,11 +148,13 @@ export function createStores(
   device: { languages?: readonly string[]; finePointer?: boolean } = {},
   report: (thrown: unknown, path: string) => void = () => undefined,
 ): Stores {
+  const pieces = createPiecesStore(saving)
+  keepCatalogVersionsOnMusic(pieces)
   return {
     settings: createSettingsStore({ ...saving, ...device }),
     progress: createProgressStore(saving),
     personalPatterns: createPersonalPatternsStore(saving),
-    pieces: createPiecesStore(saving),
+    pieces,
     takes: createTakesStore(saving),
     moments: createHistoryStore(saving),
     views: createViewsStore(saving),
@@ -323,7 +327,10 @@ export const createChordShare = (backend: Backend): ChordSharePort =>
 export const createAdmin = (backend: Backend): AdminPort => createSupabaseAdmin(backend)
 
 export const createContentEditing = (backend: Backend): ContentEditingPort =>
-  createSupabaseContentEditing(backend)
+  editingThroughSources(
+    createSupabaseContentEditing(backend),
+    createSupabaseContentSources(backend),
+  )
 
 export const createContentSources = (backend: Backend): ContentSourcesPort =>
   createSupabaseContentSources(backend)

@@ -5,7 +5,8 @@ import { i18n } from '@/shared/i18n'
 import { boundShortcuts, commandLabel, helpShortcuts } from './command-shortcuts'
 import { CHOSEN_MENU, menuCommands, PLACE_MENU } from './score-menu'
 
-const t = i18n.getFixedT<['editor', 'music']>('en', ['editor', 'music'])
+const NAMESPACES: ['editor', 'music'] = ['editor', 'music']
+const t = i18n.getFixedT('en', NAMESPACES)
 const DORICO_MAC = { letters: 'dorico', mac: true } as const
 
 describe('the shortcuts help and the action search', () => {

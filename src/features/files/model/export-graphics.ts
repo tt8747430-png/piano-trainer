@@ -208,21 +208,26 @@ async function flowPages(
   names: GraphicsNames,
   ref: LayoutRef,
   head: FlowHead,
+  above?: string,
 ): Promise<string[]> {
   const draft = readDraft(music)
   const layout = layoutOf(music, ref)
   const score = notate(draftMusic(draft), notationLayoutOf(layout, names.words))
-  return pageGraphics(score, {
-    page: pageSetup(layout.format, music.notation, layout.kind, music.styles),
-    staves: score.staves,
-    title: head.title,
-    credits: head.credits,
-    copyright: head.copyright,
-    pages: layout.full.pages,
-    frameBreaks: layout.kind !== 'part',
-    labels: pageLabels(labelsOf(score, names), layout.full.staffNames),
-    firstPage: head.firstPage,
-  })
+  return pageGraphics(
+    score,
+    {
+      page: pageSetup(layout.format, music.notation, layout.kind, music.styles),
+      staves: score.staves,
+      title: head.title,
+      credits: head.credits,
+      copyright: head.copyright,
+      pages: layout.full.pages,
+      frameBreaks: layout.kind !== 'part',
+      labels: pageLabels(labelsOf(score, names), layout.full.staffNames),
+      firstPage: head.firstPage,
+    },
+    above,
+  )
 }
 
 export const movementCredits = (flow: PieceMusic): HeadCredits | undefined => {
@@ -236,7 +241,7 @@ export const movementCredits = (flow: PieceMusic): HeadCredits | undefined => {
     : undefined
 }
 
-async function laidOutPages(
+export async function laidOutPages(
   music: PieceMusic,
   names: GraphicsNames,
   ref: LayoutRef,
@@ -256,16 +261,18 @@ async function laidOutPages(
   for (const [at, cast] of shown.entries()) {
     const flow = focusFlow(music, cast.id)
     const heading = format?.flowHeading === false ? '' : (cast.title ?? '')
-    pages.push(
-      ...(await flowPages(
-        flow,
-        names,
-        ref,
-        at === 0
-          ? { ...opening, copyright: flow.header?.copyright }
-          : { title: heading, credits: movementCredits(flow), firstPage: pages.length + 1 },
-      )),
+    const above = at > 0 && format?.flowBreak === 'none' ? pages.at(-1) : undefined
+    const drawn = await flowPages(
+      flow,
+      names,
+      ref,
+      at === 0
+        ? { ...opening, copyright: flow.header?.copyright }
+        : { title: heading, credits: movementCredits(flow), firstPage: pages.length + 1 },
+      above,
     )
+    if (above !== undefined) pages.pop()
+    pages.push(...drawn)
   }
   return pages
 }

@@ -1,7 +1,8 @@
 import type { FoundChord } from './chord-finder'
 import { noteName } from './note'
 import { pitchClass, type Midi } from './pitch'
-export type VoicingKind = 'quartal' | 'soWhat' | 'shell' | 'drop2' | 'drop3' | 'close' | 'open'
+export type VoicingKind =
+  'quartal' | 'soWhat' | 'shell' | 'drop2' | 'drop3' | 'drop24' | 'close' | 'open'
 
 const OCTAVE = 12
 const FOURTH = 5
@@ -20,6 +21,17 @@ function dropped(sorted: readonly number[], fromTop: 2 | 3): boolean {
   return within(raised) && raised.indexOf(lowest + OCTAVE) === raised.length - fromTop
 }
 
+function droppedTwice(sorted: readonly number[]): boolean {
+  const [lowest, next, ...rest] = sorted
+  if (lowest === undefined || next === undefined || sorted.length !== 4) return false
+  const raised = [...rest, lowest + OCTAVE, next + OCTAVE].sort((a, b) => a - b)
+  return (
+    within(raised) &&
+    raised.indexOf(lowest + OCTAVE) === raised.length - 4 &&
+    raised.indexOf(next + OCTAVE) === raised.length - 2
+  )
+}
+
 export function voicingKind(keys: readonly Midi[], found?: FoundChord): VoicingKind | undefined {
   const sorted = lowestFirst(keys)
   if (sorted.length < 3) return undefined
@@ -35,6 +47,7 @@ export function voicingKind(keys: readonly Midi[], found?: FoundChord): VoicingK
   if (found && isShell(sorted, found)) return 'shell'
   if (dropped(sorted, 2)) return 'drop2'
   if (dropped(sorted, 3)) return 'drop3'
+  if (droppedTwice(sorted)) return 'drop24'
   return within(sorted) ? 'close' : 'open'
 }
 

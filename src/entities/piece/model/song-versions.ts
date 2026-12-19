@@ -1,5 +1,6 @@
 import { isRecord } from '@/shared/lib'
-import type { MusicChanges } from './types'
+import { musicPrintsOf } from './music-changes'
+import type { MusicChanges, MusicPrints } from './types'
 
 const BUILT_IN_VERSIONS = ['original', 'simple', 'easy'] as const
 export type BuiltInVersion = (typeof BUILT_IN_VERSIONS)[number]
@@ -20,6 +21,7 @@ export interface SongVersions {
   readonly opens: string
   readonly next: number
   readonly names: Readonly<Record<string, string>>
+  readonly madeOn?: Readonly<Record<string, MusicPrints>>
 }
 
 export const VERSION_NAME_MAX = 60
@@ -46,6 +48,13 @@ export const publishedVersionId = (version: string): string => `built:${version}
 export function publishedOfVersion(id: string): string | null {
   return PUBLISHED_VERSION.exec(id)?.[1] ?? null
 }
+
+export const ORIGINAL_BASE = 'original'
+
+export const baseOfVersion = (id: string): string =>
+  PUBLISHED_VERSION.test(id) ? id : ORIGINAL_BASE
+
+const isBase = (value: string): boolean => value === ORIGINAL_BASE || PUBLISHED_VERSION.test(value)
 
 export const isVersionRef = (value: unknown): value is string =>
   typeof value === 'string' && (SAVED_ID.test(value) || PUBLISHED_VERSION.test(value))
@@ -107,7 +116,20 @@ export function songVersionsOf(value: unknown, readChanges: ChangesReader): Song
     }
   }
   if (list.length === 0 && opens === 'original' && Object.keys(names).length === 0) return null
-  return { list, opens, next: Math.max(next, past), names }
+  const madeOn: Record<string, MusicPrints> = {}
+  if (isRecord(value.madeOn)) {
+    for (const [base, prints] of Object.entries(value.madeOn)) {
+      const read = musicPrintsOf(prints)
+      if (isBase(base) && read) madeOn[base] = read
+    }
+  }
+  return {
+    list,
+    opens,
+    next: Math.max(next, past),
+    names,
+    ...(Object.keys(madeOn).length > 0 ? { madeOn } : {}),
+  }
 }
 
 export const isBuiltInVersion = isBuiltIn
