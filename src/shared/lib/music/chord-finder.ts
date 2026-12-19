@@ -19,7 +19,7 @@ import {
   plainSpelling,
   type SpelledNote,
 } from './note'
-import { pitchClass, type Midi, type PitchClass } from './pitch'
+import { midi, pitchClass, type Midi, type PitchClass } from './pitch'
 import { keyTones, spellInKey } from './scale'
 import { TWO_HANDS_FROM_TONES } from './tone'
 import type { ChordRole, Tone } from './tone'
@@ -256,8 +256,27 @@ function leadingSeventh(
   return { from, reading: { ...from, chord, symbol: writtenSymbol(chord, from.bass) } }
 }
 
+function impliedByDyad(keys: readonly Midi[], pcs: readonly PitchClass[]): Midi[] | undefined {
+  const lowest = Math.min(...keys)
+  const highest = Math.max(...keys)
+  const [low = 0, high = 0] = [pitchClass(lowest), ...pcs.filter((pc) => pc !== pitchClass(lowest))]
+  const interval = (high - low + 12) % 12
+  if (lowest < 4 || highest > 120) return undefined
+  if (interval === 3 || interval === 4) return [...keys, midi(lowest + 7)]
+  if (interval === 8 || interval === 9) return [...keys, midi(highest + 7)]
+  if (interval === 6) return [midi(lowest - 4), ...keys]
+  return undefined
+}
+
+function dyadChords(keys: readonly Midi[], pcs: readonly PitchClass[], key?: Key): FoundChord[] {
+  const implied = impliedByDyad(keys, pcs)
+  const [first] = implied ? nameChords(implied, key) : []
+  return first ? [{ ...first, leftOut: ['5th'] }] : []
+}
+
 export function nameChords(keys: readonly Midi[], key?: Key): FoundChord[] {
   const pcs = [...new Set(keys.map((each) => pitchClass(each)))]
+  if (pcs.length === 2) return dyadChords(keys, pcs, key)
   if (pcs.length < FEWEST_TONES) return []
   const found = [
     ...pcs.flatMap((rootPc) => readingsOn(rootPc, keys, key)),

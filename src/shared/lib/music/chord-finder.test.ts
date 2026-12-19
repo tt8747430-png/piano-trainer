@@ -63,15 +63,28 @@ describe('the chord namer, golden table', () => {
   it('roots a symmetric chord on the key’s leading tone: B D F G♯ in A minor is G♯°7/B', () => {
     expect(named('B3 D4 F4 G#4', 'Am')[0]).toBe('G#°7/B')
   })
-  it('names nothing for fewer than three notes', () => {
-    expect(named('C4 E4')).toEqual([])
+  it('names a third as its triad, as Dorico does: C E is C, C E♭ is Cm', () => {
+    expect(named('C4 E4')).toEqual(['C'])
+    expect(named('C4 Eb4')).toEqual(['Cm'])
+  })
+
+  it('names a sixth as the triad above it, over the bass: C A is Am/C', () => {
+    expect(named('C4 A4')).toEqual(['Am/C'])
+    expect(named('C4 Ab4')).toEqual(['A♭/C'])
+  })
+
+  it('names a tritone shell as the seventh it implies: B F is G7', () => {
+    expect(named('B3 F4')).toEqual(['G7'])
+  })
+
+  it('names nothing for one note, a second or a seventh', () => {
+    expect(named('C4')).toEqual([])
+    expect(named('C4 D4')).toEqual([])
+    expect(named('C4 B4')).toEqual([])
   })
 })
 
 describe('the chord namer, known gaps (each flips when its task fixes it)', () => {
-  it.fails('names a dyad as Dorico does: C E is C', () => {
-    expect(named('C4 E4')).toEqual(['C'])
-  })
   it.fails('offers C9sus4 for C B♭ D F', () => {
     expect(named('C3 Bb3 D4 F4')).toContain('C9sus4')
   })
