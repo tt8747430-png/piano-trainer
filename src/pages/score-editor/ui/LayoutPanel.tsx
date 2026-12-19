@@ -56,6 +56,9 @@ import {
   withParagraphChange,
   type PageText,
   type PointRange,
+  BEAM_SLANTS,
+  SLUR_CURVATURES,
+  ENGRAVING_RANGE,
   type TextFont,
   isBuiltInTemplate,
   knownTemplates,
@@ -117,6 +120,7 @@ type Group =
   | 'bars'
   | 'beams'
   | 'tuplets'
+  | 'engraving'
   | 'accidentals'
   | 'barNumbers'
   | 'chords'
@@ -944,6 +948,55 @@ export function LayoutPanel() {
                 label: t(`layout.beamRestChoices.${each}`),
               }))}
               onChange={(beamRests) => setRule({ beamRests })}
+            />
+          </>,
+        )}
+        {fold(
+          'engraving',
+          `${t(`layout.beamSlantChoices.${layout.beamSlant}`)} · ${t(`layout.slurCurvatureChoices.${layout.slurCurvature}`)}`,
+          <>
+            <NumberSlider
+              label={t('layout.stemThickness')}
+              unit={t('layout.units.spaces')}
+              range={ENGRAVING_RANGE.stemThickness}
+              value={layout.stemThickness}
+              onChange={(stemThickness) => setRule({ stemThickness })}
+            />
+            <NumberSlider
+              label={t('layout.tieThickness')}
+              unit={t('layout.units.spaces')}
+              range={ENGRAVING_RANGE.tieThickness}
+              value={layout.tieThickness}
+              onChange={(tieThickness) => setRule({ tieThickness })}
+            />
+            <NumberSlider
+              label={t('layout.slurThickness')}
+              unit={t('layout.units.spaces')}
+              range={ENGRAVING_RANGE.slurThickness}
+              value={layout.slurThickness}
+              onChange={(slurThickness) => setRule({ slurThickness })}
+            />
+            <span>{t('layout.beamSlant')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.beamSlant')}
+              value={layout.beamSlant}
+              options={BEAM_SLANTS.map((each) => ({
+                value: each,
+                label: t(`layout.beamSlantChoices.${each}`),
+              }))}
+              onChange={(beamSlant) => setRule({ beamSlant })}
+            />
+            <span>{t('layout.slurCurvature')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.slurCurvature')}
+              value={layout.slurCurvature}
+              options={SLUR_CURVATURES.map((each) => ({
+                value: each,
+                label: t(`layout.slurCurvatureChoices.${each}`),
+              }))}
+              onChange={(slurCurvature) => setRule({ slurCurvature })}
             />
           </>,
         )}

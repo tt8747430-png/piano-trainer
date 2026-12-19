@@ -38,7 +38,23 @@ export interface NotationStyle {
   readonly courtesy: CourtesyRule
   readonly quarterTones: QuarterToneSigns
   readonly lyricsPlace: LyricsPlace
+  readonly stemThickness: number
+  readonly beamSlant: BeamSlant
+  readonly tieThickness: number
+  readonly slurThickness: number
+  readonly slurCurvature: SlurCurvature
 }
+
+export const BEAM_SLANTS = ['slanted', 'flat'] as const
+export type BeamSlant = (typeof BEAM_SLANTS)[number]
+export const SLUR_CURVATURES = ['curved', 'flat'] as const
+export type SlurCurvature = (typeof SLUR_CURVATURES)[number]
+
+export const ENGRAVING_RANGE = {
+  stemThickness: { min: 0.06, max: 0.24, step: 0.02, standard: 0.12 },
+  tieThickness: { min: 0.1, max: 0.5, step: 0.05, standard: 0.25 },
+  slurThickness: { min: 0.1, max: 0.5, step: 0.05, standard: 0.2 },
+} as const
 
 export const NOTATION_STYLE: NotationStyle = {
   beams: 'timeSignature',
@@ -49,6 +65,11 @@ export const NOTATION_STYLE: NotationStyle = {
   courtesy: 'show',
   quarterTones: 'stein',
   lyricsPlace: 'below',
+  stemThickness: ENGRAVING_RANGE.stemThickness.standard,
+  beamSlant: 'slanted',
+  tieThickness: ENGRAVING_RANGE.tieThickness.standard,
+  slurThickness: ENGRAVING_RANGE.slurThickness.standard,
+  slurCurvature: 'curved',
 }
 
 interface BeamPlan {

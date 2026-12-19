@@ -1,6 +1,12 @@
 import type { VerovioToolkit } from 'verovio/esm'
 import type { ChordPrint } from '@/shared/lib/music'
-import { pageTextOf, textScale, type NotationStyle, type StyleLayers } from '@/shared/lib/notation'
+import {
+  NOTATION_STYLE,
+  pageTextOf,
+  textScale,
+  type NotationStyle,
+  type StyleLayers,
+} from '@/shared/lib/notation'
 import { GAP_SPACES } from '../size'
 
 const BAR_NUMBER_INTERVAL = { every: 1, five: 5, ten: 10, system: 0, none: 0 } as const
@@ -37,17 +43,37 @@ const CROTCHET_FOUR_SPACES = 0.41
 
 const ENGRAVING = {
   spacingNonLinear: 0.5,
-  slurEndpointThickness: 0.083 * HALF_SPACES,
-  slurMidpointThickness: 0.2 * HALF_SPACES,
-  tieEndpointThickness: 0.125 * HALF_SPACES,
-  tieMidpointThickness: 0.25 * HALF_SPACES,
   tieMinLength: 1.5 * HALF_SPACES,
-  stemWidth: 0.12 * HALF_SPACES,
   topMarginArtic: 0.5 * HALF_SPACES,
   bottomMarginArtic: 0.5 * HALF_SPACES,
   hairpinThickness: HALF_SPACES / 6,
   dynamDist: 3 * HALF_SPACES,
 } as const
+
+function engravingOf(style: NotationStyle | undefined): Record<string, unknown> {
+  const { stemThickness, beamSlant, tieThickness, slurThickness, slurCurvature } =
+    style ?? NOTATION_STYLE
+  const flat = slurCurvature === 'flat'
+  return {
+    ...ENGRAVING,
+    stemWidth: stemThickness * HALF_SPACES,
+    tieMidpointThickness: tieThickness * HALF_SPACES,
+    tieEndpointThickness: Math.min(THICKEST_END, (tieThickness / 2) * HALF_SPACES),
+    slurMidpointThickness: Math.max(
+      THINNEST_SLUR,
+      slurThickness * (flat ? 5 / 6 : 1) * HALF_SPACES,
+    ),
+    slurEndpointThickness: Math.min(THICKEST_END, slurThickness * SLUR_END_SHARE * HALF_SPACES),
+    slurCurveFactor: flat ? FLAT_SLUR_CURVE : 1,
+    beamMaxSlope: beamSlant === 'flat' ? 0 : BEAM_SLOPE,
+  }
+}
+
+const SLUR_END_SHARE = 5 / 12
+const THICKEST_END = 0.25
+const THINNEST_SLUR = 0.2
+const FLAT_SLUR_CURVE = 0.4
+const BEAM_SLOPE = 10
 
 function pageOptions(page: PageSetup): Record<string, unknown> {
   const mm = (value: number) => Math.round(value * PER_MM)
@@ -78,7 +104,7 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     font: page.font,
     lyricSize: LYRIC_SIZE * textScale(pageTextOf(page.styles), 'words'),
     ...LINES,
-    ...ENGRAVING,
+    ...engravingOf(page.style),
   }
 }
 
@@ -95,6 +121,7 @@ export interface EngraveOptions {
   readonly natural?: boolean | undefined
   readonly lines?: boolean | undefined
   readonly tall?: boolean | undefined
+  readonly style?: NotationStyle | undefined
 }
 
 const SCALE_PER_ONE = 1000 / 18
@@ -110,6 +137,7 @@ function verovioOptions({
   words = 1,
   numbered = false,
   font = 'Bravura',
+  style,
 }: EngraveOptions): Record<string, unknown> {
   const verovioScale = Math.max(1, Math.round(scale * SCALE_PER_ONE))
   const units = (css: number) => (css * 100) / verovioScale
@@ -139,7 +167,7 @@ function verovioOptions({
     condenseFirstPage: false,
     lyricSize: LYRIC_SIZE * words,
     ...LINES,
-    ...ENGRAVING,
+    ...engravingOf(style),
   }
 }
 

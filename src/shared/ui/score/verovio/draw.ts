@@ -92,6 +92,7 @@ export async function drawScore(
       font: options.font,
       words: options.styles && textScale(pageTextOf(options.styles), 'words'),
       numbered: options.numbered,
+      style: options.style,
     })
     const sheet = host.ownerDocument.createElement('div')
     sheet.innerHTML = svg

@@ -490,6 +490,7 @@
       "bars": "Bars",
       "beams": "Beam groups",
       "tuplets": "Tuplets",
+      "engraving": "Engraving",
       "accidentals": "Accidentals",
       "barNumbers": "Bar numbers",
       "chords": "Chord symbols",
@@ -665,7 +666,20 @@
     "reset": "Reset",
     "resetDone": "Layout reset",
     "useForNew": "Use for new songs",
-    "usedForNew": "New songs will use this layout"
+    "usedForNew": "New songs will use this layout",
+    "stemThickness": "Stem thickness",
+    "tieThickness": "Tie thickness",
+    "slurThickness": "Slur thickness",
+    "beamSlant": "Beams",
+    "beamSlantChoices": {
+      "slanted": "Slanted",
+      "flat": "Flat"
+    },
+    "slurCurvature": "Slurs",
+    "slurCurvatureChoices": {
+      "curved": "Curved",
+      "flat": "Flatter"
+    }
   },
   "panel": {
     "label": "Editor panel"

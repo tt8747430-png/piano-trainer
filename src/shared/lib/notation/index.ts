@@ -81,6 +81,11 @@ export {
   type NotationStyle,
   type TupletBracket,
   type TupletNumber,
+  BEAM_SLANTS,
+  SLUR_CURVATURES,
+  ENGRAVING_RANGE,
+  type BeamSlant,
+  type SlurCurvature,
 } from './beams'
 export { beatGrid, snapRange, type BeatMark } from './beats'
 export { noteIds } from './note-ids'

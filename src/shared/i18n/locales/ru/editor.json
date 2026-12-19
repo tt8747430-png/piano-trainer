@@ -498,6 +498,7 @@
       "bars": "Такты",
       "beams": "Группировка вязок",
       "tuplets": "Иррациональные группы",
+      "engraving": "Гравировка",
       "accidentals": "Знаки альтерации",
       "barNumbers": "Номера тактов",
       "chords": "Обозначения аккордов",
@@ -673,7 +674,20 @@
     "reset": "Сбросить",
     "resetDone": "Макет сброшен",
     "useForNew": "Для новых песен",
-    "usedForNew": "Новые песни получат этот макет"
+    "usedForNew": "Новые песни получат этот макет",
+    "stemThickness": "Толщина штиля",
+    "tieThickness": "Толщина связующей лиги",
+    "slurThickness": "Толщина лиги",
+    "beamSlant": "Вязки",
+    "beamSlantChoices": {
+      "slanted": "С наклоном",
+      "flat": "Горизонтальные"
+    },
+    "slurCurvature": "Лиги",
+    "slurCurvatureChoices": {
+      "curved": "Изогнутые",
+      "flat": "Пологие"
+    }
   },
   "panel": {
     "label": "Панель редактора"

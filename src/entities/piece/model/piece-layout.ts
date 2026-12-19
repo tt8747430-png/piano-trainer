@@ -44,6 +44,11 @@ import {
   savedTextStyles,
   type LayoutPages,
   type TextStyles,
+  BEAM_SLANTS,
+  SLUR_CURVATURES,
+  ENGRAVING_RANGE,
+  type BeamSlant,
+  type SlurCurvature,
 } from '@/shared/lib/notation'
 import { textStylesSchema } from './text-styles-schema'
 import { layoutPagesSchema } from './layout-pages-schema'
@@ -131,6 +136,11 @@ export interface NotationRules {
   readonly unisons?: Unisons
   readonly voiceStems?: VoiceStems
   readonly voiceRests?: VoiceRests
+  readonly stemThickness?: number
+  readonly beamSlant?: BeamSlant
+  readonly tieThickness?: number
+  readonly slurThickness?: number
+  readonly slurCurvature?: SlurCurvature
 }
 
 export const VOICE_RESTS = ['shown', 'hidden'] as const
@@ -151,6 +161,11 @@ const STANDARD_NOTATION: FullNotation = {
   quarterTones: NOTATION_STYLE.quarterTones,
   unisons: 'shared',
   voiceRests: 'shown',
+  stemThickness: NOTATION_STYLE.stemThickness,
+  beamSlant: NOTATION_STYLE.beamSlant,
+  tieThickness: NOTATION_STYLE.tieThickness,
+  slurThickness: NOTATION_STYLE.slurThickness,
+  slurCurvature: NOTATION_STYLE.slurCurvature,
 }
 
 export const NOTATION_RULES = [
@@ -163,6 +178,11 @@ export const NOTATION_RULES = [
   'quarterTones',
   'unisons',
   'voiceRests',
+  'stemThickness',
+  'beamSlant',
+  'tieThickness',
+  'slurThickness',
+  'slurCurvature',
 ] as const satisfies readonly (keyof NotationRules)[]
 
 export type CondenseGroups = readonly (readonly string[])[]
@@ -274,6 +294,11 @@ export function savedNotation(saved: unknown): NotationRules | undefined {
   keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
   keep('unisons', oneOf(UNISONS, saved.unisons))
   keep('voiceRests', oneOf(VOICE_RESTS, saved.voiceRests))
+  keep('stemThickness', inRange(saved.stemThickness, ENGRAVING_RANGE.stemThickness))
+  keep('beamSlant', oneOf(BEAM_SLANTS, saved.beamSlant))
+  keep('tieThickness', inRange(saved.tieThickness, ENGRAVING_RANGE.tieThickness))
+  keep('slurThickness', inRange(saved.slurThickness, ENGRAVING_RANGE.slurThickness))
+  keep('slurCurvature', oneOf(SLUR_CURVATURES, saved.slurCurvature))
   const stems = savedVoiceStems(saved.voiceStems)
   if (stems) kept.voiceStems = stems
   return Object.keys(kept).length > 0 ? kept : undefined
@@ -448,6 +473,11 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   quarterTones: v.optional(v.picklist(QUARTER_TONE_SIGNS)),
   unisons: v.optional(v.picklist(UNISONS)),
   voiceRests: v.optional(v.picklist(VOICE_RESTS)),
+  stemThickness: v.optional(within(ENGRAVING_RANGE.stemThickness)),
+  beamSlant: v.optional(v.picklist(BEAM_SLANTS)),
+  tieThickness: v.optional(within(ENGRAVING_RANGE.tieThickness)),
+  slurThickness: v.optional(within(ENGRAVING_RANGE.slurThickness)),
+  slurCurvature: v.optional(v.picklist(SLUR_CURVATURES)),
   voiceStems: v.optional(
     v.strictObject({
       1: v.optional(v.picklist(STEM_WAYS)),
