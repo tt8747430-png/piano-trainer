@@ -35,7 +35,6 @@ export const SheetLabels = memo(function SheetLabels({
         performance.bars.map((bar, index) => ({
           section: bar.section,
           tempo: tempos[index],
-          ...(bar.movement ? { movement: true } : {}),
           ...(bar.uncounted ? { uncounted: true } : {}),
           ...(bar.numberFrom ? { numberFrom: bar.numberFrom } : {}),
         })),

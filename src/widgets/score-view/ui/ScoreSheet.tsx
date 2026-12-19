@@ -218,11 +218,7 @@ export function ScoreSheet({
         names={names}
         headings={headings}
         edit={edit}
-        labels={
-          sheet.line.bars[0]?.index === 0 || sheet.line.bars[0]?.bar.movement
-            ? firstLabels
-            : laterLabels
-        }
+        labels={sheet.line.bars[0]?.index === 0 ? firstLabels : laterLabels}
         barsInAll={barsInAll}
         staves={drawn}
         across={across}

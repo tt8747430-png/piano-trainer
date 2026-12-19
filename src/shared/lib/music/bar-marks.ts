@@ -42,7 +42,6 @@ export interface BarMarks {
   readonly fine?: true
   readonly toCoda?: true
   readonly frameBreak?: true
-  readonly movement?: true
   readonly uncounted?: true
   readonly numberFrom?: number
   readonly barRepeat?: BarRepeat
@@ -88,7 +87,6 @@ const MARK_KEYS = [
   'fine',
   'toCoda',
   'frameBreak',
-  'movement',
   'uncounted',
   'numberFrom',
   'barRepeat',
@@ -227,7 +225,6 @@ export function printedBarNumber(
   index: number,
   pickup: boolean,
 ): number {
-  let from = 0
   for (let at = index; at >= 0; at -= 1) {
     const changed = bars[at]?.numberFrom
     if (changed !== undefined) {
@@ -235,14 +232,10 @@ export function printedBarNumber(
       for (let next = at + 1; next <= index; next += 1) if (!bars[next]?.uncounted) number += 1
       return number
     }
-    if (at > 0 && bars[at]?.movement) {
-      from = at
-      break
-    }
   }
   let number = 0
-  for (let at = from; at <= index; at += 1)
-    if (!bars[at]?.uncounted && !(pickup && at === 0 && from === 0)) number += 1
+  for (let at = 0; at <= index; at += 1)
+    if (!bars[at]?.uncounted && !(pickup && at === 0)) number += 1
   return Math.max(number, 1)
 }
 

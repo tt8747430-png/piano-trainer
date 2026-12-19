@@ -167,7 +167,7 @@ const typed = (...kinds: readonly (string | false | undefined)[]): string => {
   return kept.length > 0 ? ` type="${kept.join(' ')}"` : ''
 }
 
-export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement' | 'meterChange'>
+export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'meterChange'>
 
 function tupletLook(
   style: NotationStyle | undefined,
@@ -234,11 +234,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const time = first?.time ?? null
   const ahead = timeBefore ?? score.measures[from - 1]?.time
   const continues =
-    first?.movement !== true &&
-    ahead !== undefined &&
-    time !== null &&
-    ahead.count === time.count &&
-    ahead.unit === time.unit
+    ahead !== undefined && time !== null && ahead.count === time.count && ahead.unit === time.unit
   const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${continues || score.timeHidden ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
   )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${singleDefs.join('')}${
@@ -446,9 +442,7 @@ function changedAttrs(
   style: NotationStyle | undefined,
 ): string {
   const time =
-    measure.movement === true ||
-    before.time.count !== measure.time.count ||
-    before.time.unit !== measure.time.unit
+    before.time.count !== measure.time.count || before.time.unit !== measure.time.unit
       ? ` ${meterAttrs(measure.time, score, measure.meterChange)}`
       : ''
   const keyOf = (m: NextLine) => keySignature(m.key ?? score.key)
