@@ -31,18 +31,19 @@ import {
   barTicks,
   beatsPerBar,
   beatsToTicks,
+  GM_PROGRAMS,
+  isBassSound,
   isCompound,
   meterParts,
   TICKS_PER_BEAT,
+  type BassSound,
+  type KeyboardSound,
   type Tick,
 } from '@/shared/lib/music'
 import {
   gainVelocity,
-  isBassSound,
   SWING_SHARE,
-  type BassSound,
   type DrumKit,
-  type KeyboardSound,
   type KitPiece,
   type Sound,
 } from '@/shared/lib/schedule'
@@ -298,16 +299,6 @@ const DRUM_KEYS: Readonly<Record<DrumVoice, number>> = {
   tomMid: 47,
   tomFloor: 43,
 }
-const BASS_PROGRAMS: Readonly<Record<BassSound, number>> = {
-  bassUpright: 32,
-  bassElectric: 33,
-}
-const KEYS_PROGRAMS: Readonly<Record<KeyboardSound, number>> = {
-  piano: 0,
-  electricPiano: 4,
-  organ: 17,
-  churchOrgan: 19,
-}
 const KIT_PROGRAMS: Readonly<Record<DrumKit, number>> = { sticks: 0, brushes: 40 }
 const PIANO_CHANNEL = 0
 const BASS_CHANNEL = 1
@@ -372,7 +363,7 @@ export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8
               tick: 0,
               kind: 'program',
               channel: PIANO_CHANNEL,
-              program: KEYS_PROGRAMS[plan.settings.sound],
+              program: GM_PROGRAMS[plan.settings.sound],
             },
             ...noteEvents(piano, PIANO_CHANNEL),
           ]),
@@ -381,7 +372,7 @@ export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8
     ...(playing('bass')
       ? [
           track(names.bass, [
-            { tick: 0, kind: 'program', channel: BASS_CHANNEL, program: BASS_PROGRAMS[style.bass] },
+            { tick: 0, kind: 'program', channel: BASS_CHANNEL, program: GM_PROGRAMS[style.bass] },
             ...noteEvents(bass, BASS_CHANNEL),
           ]),
         ]

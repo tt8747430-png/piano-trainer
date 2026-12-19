@@ -18,6 +18,7 @@ import type {
   Tone,
   TempoUnit,
   OtherVoice,
+  PitchedInstrument,
   Syllable,
   Span,
   PlacedSpan,
@@ -169,6 +170,7 @@ export interface PerformanceNote {
   readonly spelled: SpelledNote
   readonly hand: NoteHand
   readonly staff?: number
+  readonly instrument?: PitchedInstrument
   readonly silent?: true
   readonly finger?: Finger
   readonly startTick: Tick

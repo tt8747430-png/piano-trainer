@@ -14,6 +14,7 @@ import {
   type Midi,
   type Tick,
   type OtherVoice,
+  type PitchedInstrument,
 } from '@/shared/lib/music'
 import {
   barClicks,
@@ -66,13 +67,6 @@ export interface NoteSound {
   readonly cents?: number
 }
 
-export const KEYBOARD_SOUNDS = ['piano', 'electricPiano', 'organ', 'churchOrgan'] as const
-export type KeyboardSound = (typeof KEYBOARD_SOUNDS)[number]
-export const BASS_SOUNDS = ['bassElectric', 'bassUpright'] as const
-export type BassSound = (typeof BASS_SOUNDS)[number]
-export type PitchedInstrument = KeyboardSound | BassSound
-export const isBassSound = (instrument: PitchedInstrument): instrument is BassSound =>
-  BASS_SOUNDS.some((each) => each === instrument)
 export const DRUM_KITS = ['sticks', 'brushes'] as const
 export type DrumKit = (typeof DRUM_KITS)[number]
 export type KitPiece =
@@ -308,6 +302,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
         (balanced[i] ?? 1),
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
+      ...(n.instrument ? { instrument: n.instrument } : {}),
       ...(n.voice ? { voice: n.voice } : {}),
       ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
       ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
@@ -370,9 +365,12 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
 
 function oneVoiceAKey(sounds: readonly Sound[]): Sound[] {
   const next = new Map<NoteSound, number>()
-  const byKey = new Map<Midi, NoteSound[]>()
-  for (const sound of sounds)
-    if (sound.kind === 'note') byKey.set(sound.midi, [...(byKey.get(sound.midi) ?? []), sound])
+  const byKey = new Map<string, NoteSound[]>()
+  for (const sound of sounds) {
+    if (sound.kind !== 'note') continue
+    const key = `${sound.instrument ?? 'piano'}:${sound.midi}`
+    byKey.set(key, [...(byKey.get(key) ?? []), sound])
+  }
   for (const struck of byKey.values()) {
     struck.sort((a, b) => a.at - b.at)
     struck.forEach((sound, i) => {
@@ -429,6 +427,7 @@ export function beatGroupSounds(
         velocity: n.velocity,
         part: n.hand,
         ...(n.staff === undefined ? {} : { staff: n.staff }),
+        ...(n.instrument ? { instrument: n.instrument } : {}),
         ...(n.voice ? { voice: n.voice } : {}),
         ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
         ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
@@ -436,6 +435,30 @@ export function beatGroupSounds(
     ]
   })
 }
+
+export function sampledSounds(performance: Pick<Performance, 'notes'>): NoteSound[] {
+  const sounds = new Map<string, NoteSound>()
+  for (const n of performance.notes) {
+    if (!n.instrument || n.instrument === 'piano' || n.silent) continue
+    const key = `${n.instrument}:${n.midi}:${n.velocity}`
+    if (!sounds.has(key))
+      sounds.set(key, {
+        kind: 'note',
+        midi: n.midi,
+        at: 0,
+        duration: 0,
+        velocity: n.velocity,
+        instrument: n.instrument,
+      })
+  }
+  return [...sounds.values()]
+}
+
+export const sampledNotes = (sounds: readonly Sound[]): NoteSound[] =>
+  sounds.filter(
+    (sound): sound is NoteSound =>
+      sound.kind === 'note' && sound.instrument !== undefined && sound.instrument !== 'piano',
+  )
 
 export function untilNextBeatGroup(
   performance: Performance,

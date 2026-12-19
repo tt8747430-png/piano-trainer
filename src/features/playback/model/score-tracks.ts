@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useStaffNames, useStaffTitle, type StaffName } from '@/entities/piece'
+import { noteStaff, useStaffNames, useStaffTitle, type StaffName } from '@/entities/piece'
 import { NOTE_VOICES, type Clef, type NoteVoice, type OtherVoice } from '@/shared/lib/music'
 import type { NoteHand } from '@/shared/lib/arrangement'
 import { singleStaff, type StaffId } from '@/shared/lib/notation'
 import { useSameWhileEqual } from '@/shared/ui'
-import { noteStaff, type TrackId } from '../staves'
+import type { TrackId } from '../staves'
 
 const withVoices = (
   voices: Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>,

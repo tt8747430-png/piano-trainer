@@ -10,7 +10,8 @@ import {
   type StyleParts,
   type Variation,
 } from '@/shared/lib/arrangement'
-import type { BassSound, DrumKit } from '@/shared/lib/schedule'
+import type { BassSound } from '@/shared/lib/music'
+import type { DrumKit } from '@/shared/lib/schedule'
 import type { BookPattern } from './book'
 import { figurePattern } from './figure-pattern'
 import {

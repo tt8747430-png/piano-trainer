@@ -2,7 +2,8 @@ import type { SoundGain, SoundPan } from '@/shared/api/audio'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Audible } from '@/shared/lib/schedule'
 import type { NoteVoice } from '@/shared/lib/music'
-import { noteStaff, voiceTrack, type VoiceTrackId } from './staves'
+import { noteStaff } from '@/entities/piece'
+import { voiceTrack, type VoiceTrackId } from './staves'
 
 export type MixPart = StaffId | VoiceTrackId | 'recording' | 'click'
 

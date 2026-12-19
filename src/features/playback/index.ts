@@ -12,7 +12,6 @@ export {
   hiddenStaves,
   isSolo,
   isStavesParam,
-  noteStaff,
   readStaves,
   stavesParam,
   trackOf,
