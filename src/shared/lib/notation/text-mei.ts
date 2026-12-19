@@ -47,6 +47,8 @@ export interface StyledText {
   readonly border: boolean
 }
 
+const upright = (look: TextLook): string => (look.italic ? '' : ' fontstyle="normal"')
+
 export function styledStaffText(item: StaffText, layers: StyleLayers, id: string): StyledText {
   const base = paragraphLook(DEFAULT_TEXT, layers)
   const look = paragraphLook(item.textStyle, layers)
@@ -57,7 +59,10 @@ export function styledStaffText(item: StaffText, layers: StyleLayers, id: string
   const [only] = looks
   if (segments.length === 1 && only)
     return {
-      xml: rendOf(lines(item.text), `${faceAttrs(only)}${sizeAttr(only, base)}${alignAttr(only)}`),
+      xml: rendOf(
+        lines(item.text),
+        `${faceAttrs(only)}${upright(only)}${sizeAttr(only, base)}${alignAttr(only)}`,
+      ),
       kinds: decorations(only, base),
       border: look.border,
     }
@@ -69,5 +74,9 @@ export function styledStaffText(item: StaffText, layers: StyleLayers, id: string
       return rendOf(lines(segment.text), `${named}${faceAttrs(own)}${sizeAttr(own, base)}`)
     })
     .join('')
-  return { xml: rendOf(runs, alignAttr(look)), kinds: [], border: look.border }
+  return {
+    xml: rendOf(runs, `${upright(look)}${alignAttr(look)}`),
+    kinds: [],
+    border: look.border,
+  }
 }

@@ -94,7 +94,9 @@ describe('an instrument change within one player, as Dorico draws it', () => {
     ])
     const mei = scoreToMei(score)
     expect(mei).toContain('xml:id="cl-2-instrument-0" staff="1" tstamp="3" place="above"')
-    expect(mei).toMatch(/<dir xml:id="cl-1-warning-0"[^>]*>To Piccolo<\/dir>/)
+    expect(mei).toMatch(
+      /<dir xml:id="cl-1-warning-0"[^>]*><rend fontstyle="normal">To Piccolo<\/rend><\/dir>/,
+    )
   })
 
   it('keeps a staff per instrument in a layout that asks for it, or when both play in one bar', () => {
@@ -127,9 +129,11 @@ describe('a divided section, as Dorico draws it', () => {
     const mei = scoreToMei(score)
     expect(mei).toContain('<scoreDef optimize="true"')
     expect(mei).toMatch(
-      /<dir xml:id="cl-1-divisi-0" staff="1" tstamp="1" place="above">div\.<\/dir>/,
+      /<dir xml:id="cl-1-divisi-0" staff="1" tstamp="1" place="above"><rend fontstyle="normal">div\.<\/rend><\/dir>/,
     )
-    expect(mei).toMatch(/<dir xml:id="cl-3-unison-0"[^>]*>unis\.<\/dir>/)
+    expect(mei).toMatch(
+      /<dir xml:id="cl-3-unison-0"[^>]*><rend fontstyle="normal">unis\.<\/rend><\/dir>/,
+    )
   })
 
   it('writes no optimisation for a song without divisi', () => {
