@@ -504,3 +504,4 @@ export {
   typedTimeSaid,
   type TypedDynamicLine,
 } from './typed'
+export { harmonyIn, type HarmonyWindow, type SoundingNote } from './harmony-window'
