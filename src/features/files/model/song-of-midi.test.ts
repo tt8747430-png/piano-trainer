@@ -212,7 +212,7 @@ describe('a MIDI import', () => {
     expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
   })
 
-  it('reports a time change that falls inside a bar instead of dropping it silently', () => {
+  it('ends the bar where a time change falls inside it, as an irregular bar, as Dorico does', () => {
     const { leftOut, draft } = imported([
       track('Melody', [[72, 0, at(8)]], {
         events: [
@@ -222,8 +222,27 @@ describe('a MIDI import', () => {
       }),
     ])
 
-    expect(leftOut).toEqual({ timeSignatures: 1 })
-    expect(draft.sections).toHaveLength(1)
+    expect(leftOut).toEqual({})
+    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    expect(bars.slice(0, 3).map((bar) => bar.ticks / TICKS_PER_BEAT)).toEqual([4, 1, 3])
+    expect(bars[2]?.meterChange?.meter).toBe('3/4')
+  })
+
+  it('writes a time signature the app has no meter for (27/16) as irregular bars, then returns', () => {
+    const { leftOut, draft } = imported([
+      track('Melody', [[72, 0, at(20)]], {
+        events: [
+          { kind: 'time', count: 12, unit: 8, click: 24, tick: 0 },
+          { kind: 'time', count: 27, unit: 16, click: 24, tick: at(6) },
+          { kind: 'time', count: 12, unit: 8, click: 24, tick: at(6 + 6.75) },
+        ],
+      }),
+    ])
+
+    expect(leftOut).toEqual({})
+    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    const quarters = (ticks: number) => (ticks / TICKS_PER_BEAT) * 1.5
+    expect(bars.slice(0, 3).map((bar) => quarters(bar.ticks))).toEqual([6, 6.75, 6])
   })
 
   it('keeps a change from simple to compound time, each bar timed in its own beat', () => {

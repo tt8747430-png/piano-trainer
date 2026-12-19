@@ -188,18 +188,21 @@ export function songOfMidi(
   )
   const sections = [
     ...opened,
-    { meter: last.meter, bars: Math.max(1, Math.ceil((end - last.tick) / barTicks(last.meter))) },
+    {
+      meter: last.meter,
+      ...lengthOf(last),
+      bars: Math.max(1, Math.ceil((end - last.tick) / fullBar(last))),
+    },
   ]
-  const length = sections.reduce((sum, section) => sum + section.bars * barTicks(section.meter), 0)
+  const length = sections.reduce((sum, section) => sum + sectionTicks(section), 0)
   const meterAt = (tick: Tick): Meter =>
     tick >= last.tick
       ? last.meter
       : (meterSpans(opened).find((span) => tick < span.end)?.meter ?? meter)
   const barStarts: Tick[] = []
   sections.reduce((tick, section) => {
-    for (let bar = 0; bar < section.bars; bar += 1)
-      barStarts.push(tick + bar * barTicks(section.meter))
-    return tick + section.bars * barTicks(section.meter)
+    for (let bar = 0; bar < section.bars; bar += 1) barStarts.push(tick + bar * fullBar(section))
+    return tick + sectionTicks(section)
   }, 0)
   const barTempos = new Map<number, TempoChange[]>()
   let heard = quarters
@@ -230,7 +233,7 @@ export function songOfMidi(
       const bars = Array.from({ length: section.bars }, (_, at) => {
         const tempoChanges = barTempos.get(first + at)
         return {
-          ticks: barTicks(section.meter),
+          ticks: barTicksIn(section, at),
           chords: [],
           ...(at === 0 && changed ? { meterChange: { meter: section.meter } } : {}),
           ...(tempoChanges ? { tempoChanges } : {}),
@@ -275,10 +278,29 @@ const MARK_TEMPO = { min: 5, max: 999 } as const
 interface Section {
   readonly meter: Meter
   readonly bars: number
+  readonly barLength?: Tick
+  readonly lastTicks?: Tick
 }
 
-const quartersPerBar = (meter: Meter): number =>
-  (barTicks(meter) / TICKS_PER_BEAT) * (isCompound(meter) ? 1.5 : 1)
+const fullBar = (section: Pick<Section, 'meter' | 'barLength'>): Tick =>
+  section.barLength ?? barTicks(section.meter)
+
+const barTicksIn = (section: Section, bar: number): Tick =>
+  bar === section.bars - 1 && section.lastTicks !== undefined ? section.lastTicks : fullBar(section)
+
+const sectionTicks = (section: Section): Tick =>
+  (section.bars - 1) * fullBar(section) + barTicksIn(section, section.bars - 1)
+
+interface BarStart {
+  readonly quarter: number
+  readonly tick: Tick
+  readonly meter: Meter
+  readonly barLength?: Tick
+}
+
+const lengthOf = (start: BarStart): { barLength?: Tick } =>
+  start.barLength === undefined ? {} : { barLength: start.barLength }
+
 const ticksPerQuarter = (meter: Meter): number =>
   isCompound(meter) ? (TICKS_PER_BEAT * 2) / 3 : TICKS_PER_BEAT
 
@@ -288,25 +310,40 @@ function barMap(
   meter: Meter,
 ): {
   sections: Section[]
-  last: { readonly tick: Tick; readonly meter: Meter }
+  last: BarStart
   unread: number
   placeOf: (quarters: number) => Tick
 } {
   const sections: Section[] = []
-  const starts: { quarter: number; tick: Tick; meter: Meter }[] = [{ quarter: 0, tick: 0, meter }]
+  const starts: BarStart[] = [{ quarter: 0, tick: 0, meter }]
   let unread = 0
   for (const time of times) {
     const next = meterOf(time.count, time.unit)
     const from = starts[starts.length - 1]
-    if (!from || next === from.meter) continue
+    if (!from) continue
+    const quarters = (time.count * 4) / time.unit
+    const odd = next ? undefined : Math.round(quarters * ticksPerQuarter(from.meter))
+    if (next === from.meter && from.barLength === undefined) continue
+    if (!next && odd === from.barLength) continue
     const quarter = time.tick / division
-    const bars = (quarter - from.quarter) / quartersPerBar(from.meter)
-    if (!next || !Number.isInteger(bars) || bars < 1) {
+    const bars = (quarter - from.quarter) / (fullBar(from) / ticksPerQuarter(from.meter))
+    if ((!next && !(odd && odd > 0)) || bars < 0) {
       unread += 1
       continue
     }
-    sections.push({ meter: from.meter, bars })
-    starts.push({ quarter, tick: from.tick + bars * barTicks(from.meter), meter: next })
+    const whole = Math.floor(bars + 1e-9)
+    const rest = Math.round((bars - whole) * fullBar(from))
+    const section: Section =
+      rest > 0
+        ? { meter: from.meter, ...lengthOf(from), bars: whole + 1, lastTicks: rest }
+        : { meter: from.meter, ...lengthOf(from), bars: whole }
+    if (section.bars > 0) sections.push(section)
+    starts.push({
+      quarter,
+      tick: from.tick + (section.bars > 0 ? sectionTicks(section) : 0),
+      meter: next ?? from.meter,
+      ...(odd ? { barLength: odd } : {}),
+    })
   }
   const placeOf = (quarters: number): Tick => {
     const from = starts.findLast((start) => start.quarter <= quarters) ?? starts[0]
@@ -314,7 +351,7 @@ function barMap(
       ? Math.round(from.tick + (quarters - from.quarter) * ticksPerQuarter(from.meter))
       : 0
   }
-  return { sections, last: starts.at(-1) ?? { tick: 0, meter }, unread, placeOf }
+  return { sections, last: starts.at(-1) ?? { quarter: 0, tick: 0, meter }, unread, placeOf }
 }
 
 const meterSpans = (sections: readonly Section[]) =>
@@ -323,7 +360,7 @@ const meterSpans = (sections: readonly Section[]) =>
       ...spans,
       {
         meter: section.meter,
-        end: (spans.at(-1)?.end ?? 0) + section.bars * barTicks(section.meter),
+        end: (spans.at(-1)?.end ?? 0) + sectionTicks(section),
       },
     ],
     [],
