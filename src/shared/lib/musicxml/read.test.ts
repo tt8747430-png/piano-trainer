@@ -43,4 +43,14 @@ describe('readMusicXml', () => {
     expect(cue?.marks).toMatchObject({ cue: true, mute: true })
     expect(read.leftOut?.notes ?? 0).toBe(0)
   })
+
+  it('reads a French violin clef, G on the first line', () => {
+    const french = CHORD_WITHOUT_ITS_VOICE.replace(
+      '<staves>2</staves>',
+      '<staves>2</staves><clef number="1"><sign>G</sign><line>1</line></clef>',
+    )
+    const read = readMusicXml(french)
+    expect(JSON.stringify(read)).toContain('french-violin')
+    expect(read.leftOut?.notes ?? 0).toBe(0)
+  })
 })

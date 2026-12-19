@@ -175,6 +175,8 @@ const DORICO_ARTICULATIONS = [
   { articulation: 'portato', tool: 'portato', mark: '•̲' },
 ] as const satisfies readonly { articulation: Articulation; tool: Tool; mark: ReactNode }[]
 
+const DELAYED_TURN = '\u2669\u{1D197}'
+
 export function ArticulationKeys() {
   const { t } = useTranslation('editor')
   return (
@@ -462,7 +464,7 @@ export function OrnamentKeys() {
       </MarkKey>
       <MarkKey mark={{ kind: 'ornament', ornament: 'delayed-turn' }} label={t('marks.delayedTurn')}>
         <span aria-hidden className={MUSIC}>
-          ♩𝆗
+          {DELAYED_TURN}
         </span>
       </MarkKey>
       <MarkKey
@@ -470,7 +472,7 @@ export function OrnamentKeys() {
         label={t('marks.delayedInvertedTurn')}
       >
         <span aria-hidden className={`${MUSIC} relative`}>
-          ♩𝆗
+          {DELAYED_TURN}
           <span className="absolute inset-y-1 right-1/4 w-px bg-current" />
         </span>
       </MarkKey>
@@ -479,6 +481,9 @@ export function OrnamentKeys() {
       </MarkKey>
       <MarkKey mark={{ kind: 'ornament', ornament: 'haydn' }} label={t('marks.haydn')}>
         <PaletteGlyph smufl="ornamentHaydn" em={40} />
+      </MarkKey>
+      <MarkKey mark={{ kind: 'ornament', ornament: 'schleifer' }} label={t('marks.schleifer')}>
+        <PaletteGlyph smufl="ornamentSchleifer" em={40} />
       </MarkKey>
     </>
   )

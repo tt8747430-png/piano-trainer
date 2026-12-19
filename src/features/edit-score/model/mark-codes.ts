@@ -49,6 +49,7 @@ export const ORNAMENT_CODES: Readonly<Record<Ornament, string>> = {
   'delayed-inverted-turn': 'delayed inverted turn',
   'slashed-turn': 'slashed turn',
   haydn: 'haydn',
+  schleifer: 'schleifer',
   'tremolo-1': '/',
   'tremolo-2': '//',
   'tremolo-3': '///',

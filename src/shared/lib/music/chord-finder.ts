@@ -9,8 +9,17 @@ import {
   type ChordParts,
 } from './chord-parts'
 import { keySignature, type Key } from './key'
-import { note, pitchClassOf, plainRoot, plainSpelling, type SpelledNote } from './note'
-import { pitchClass, type Midi, type PitchClass } from './pitch'
+import {
+  isAccidental,
+  LETTERS,
+  letterIndex,
+  note,
+  pitchClassOf,
+  plainRoot,
+  plainSpelling,
+  type SpelledNote,
+} from './note'
+import { midi, pitchClass, type Midi, type PitchClass } from './pitch'
 import { keyTones, spellInKey } from './scale'
 import { TWO_HANDS_FROM_TONES } from './tone'
 import type { ChordRole, Tone } from './tone'
@@ -135,6 +144,31 @@ const MOST_INVERSIONS = 3
 interface Reading extends FoundChord {
   readonly voicedAs: number
   readonly foreign: boolean
+  readonly rootless?: true
+}
+
+const FEWEST_ROOTLESS_TONES = 4
+const EXTENDED_FROM = 9
+
+function rootlessReadings(keys: readonly Midi[], key: Key | undefined): Reading[] {
+  const pcs = new Set(keys.map((each) => pitchClass(each)))
+  if (pcs.size < FEWEST_ROOTLESS_TONES) return []
+  const lowest = Math.min(...keys)
+  return Array.from({ length: 12 }, (_, at) => pitchClass(at))
+    .filter((rootPc) => !pcs.has(rootPc))
+    .flatMap((rootPc) => {
+      const below = lowest - (pitchClass(pitchClass(lowest) - rootPc) || 12)
+      if (below < 0) return []
+      return readingsOn(rootPc, [midi(below), ...keys], key)
+        .filter(
+          (reading) =>
+            reading.leftOut.every((role) => role === '5th') &&
+            !reading.bass &&
+            reading.parts.size >= EXTENDED_FROM &&
+            alterationCount(reading.parts) === 0,
+        )
+        .map((reading): Reading => ({ ...reading, rootless: true }))
+    })
 }
 
 function readingsOn(rootPc: PitchClass, keys: readonly Midi[], key: Key | undefined): Reading[] {
@@ -214,17 +248,69 @@ const isWeak = ({ parts, leftOut }: Reading): boolean => {
 const alterationCount = (parts: ChordParts): number =>
   parts.alterations.length + (parts.triad === 'aug' && parts.size > 5 ? 1 : 0)
 
+const suspendedWithoutFifth = ({ parts, leftOut }: Reading): boolean =>
+  (parts.triad === 'sus4' || parts.triad === 'sus2') && leftOut.length === 1 && leftOut[0] === '5th'
+
 const worthShowing = (reading: Reading): boolean =>
-  reading.leftOut.length === 0 && alterationCount(reading.parts) <= 1
+  (reading.leftOut.length === 0 || suspendedWithoutFifth(reading) || reading.rootless === true) &&
+  alterationCount(reading.parts) <= 1
 
 const MOST_READINGS = 3
 
+const isDiminishedSeventh = (parts: ChordParts): boolean =>
+  parts.triad === 'dim' && parts.seventh === 'diminished' && parts.size === 7
+
+function leadingTone(key: Key): SpelledNote {
+  const letter = LETTERS[(letterIndex(key.tonic.letter) + 6) % 7] ?? 'B'
+  const wanted = (pitchClassOf(key.tonic) + 11) % 12
+  const offset = ((wanted - pitchClassOf(note(letter)) + 18) % 12) - 6
+  return isAccidental(offset) ? note(letter, offset) : note(letter)
+}
+
+function leadingSeventh(
+  readings: readonly Reading[],
+  key: Key,
+): { from: Reading; reading: Reading } | undefined {
+  const [first] = readings
+  if (!first || !isDiminishedSeventh(first.parts)) return undefined
+  const root = leadingTone(key)
+  const from = readings.find(
+    (each) =>
+      isDiminishedSeventh(each.parts) &&
+      !each.foreign &&
+      pitchClassOf(each.chord.root) === pitchClassOf(root),
+  )
+  if (!from) return undefined
+  const chord = buildChord(root, from.parts)
+  return { from, reading: { ...from, chord, symbol: writtenSymbol(chord, from.bass) } }
+}
+
+function impliedByDyad(keys: readonly Midi[], pcs: readonly PitchClass[]): Midi[] | undefined {
+  const lowest = Math.min(...keys)
+  const highest = Math.max(...keys)
+  const [low = 0, high = 0] = [pitchClass(lowest), ...pcs.filter((pc) => pc !== pitchClass(lowest))]
+  const interval = (high - low + 12) % 12
+  if (lowest < 4 || highest > 120) return undefined
+  if (interval === 3 || interval === 4) return [...keys, midi(lowest + 7)]
+  if (interval === 8 || interval === 9) return [...keys, midi(highest + 7)]
+  if (interval === 6) return [midi(lowest - 4), ...keys]
+  return undefined
+}
+
+function dyadChords(keys: readonly Midi[], pcs: readonly PitchClass[], key?: Key): FoundChord[] {
+  const implied = impliedByDyad(keys, pcs)
+  const [first] = implied ? nameChords(implied, key) : []
+  return first ? [{ ...first, leftOut: ['5th'] }] : []
+}
+
 export function nameChords(keys: readonly Midi[], key?: Key): FoundChord[] {
   const pcs = [...new Set(keys.map((each) => pitchClass(each)))]
+  if (pcs.length === 2) return dyadChords(keys, pcs, key)
   if (pcs.length < FEWEST_TONES) return []
   const found = [
     ...pcs.flatMap((rootPc) => readingsOn(rootPc, keys, key)),
     ...foreignReadings(keys, key),
+    ...rootlessReadings(keys, key),
   ]
   const rank = (each: Reading) => [
     flatFiveOverTensions(each.parts) ? 1 : 0,
@@ -239,9 +325,10 @@ export function nameChords(keys: readonly Midi[], key?: Key): FoundChord[] {
     const at = ra.findIndex((value, i) => value !== rb[i])
     return at < 0 ? 0 : (ra[at] ?? 0) - (rb[at] ?? 0)
   })
-  const best = ranked.find((each) => !each.bass)
+  const best = ranked.find((each) => !each.bass && !each.rootless)
   const foreignFirst = best !== undefined && isWeak(best)
-  const group = (each: Reading) => (each.foreign ? (foreignFirst ? 0 : 3) : each.bass ? 2 : 1)
+  const group = (each: Reading) =>
+    each.rootless ? 4 : each.foreign ? (foreignFirst ? 0 : 3) : each.bass ? 2 : 1
   const placed = ranked.toSorted(
     (a, b) =>
       group(a) - group(b) ||
@@ -256,13 +343,18 @@ export function nameChords(keys: readonly Midi[], key?: Key): FoundChord[] {
       a.parts.triad === b.parts.triad &&
       a.parts.size === b.parts.size &&
       octaveTones(a.parts) === octaveTones(b.parts))
-  const [first, ...others] = placed.filter(
-    (each, i) => placed.findIndex((other) => sameChord(other, each)) === i,
-  )
+  const leading = key && leadingSeventh(placed, key)
+  if (leading) placed.splice(placed.indexOf(leading.from), 1, leading.reading)
+  if (leading) placed.unshift(...placed.splice(placed.indexOf(leading.reading), 1))
+  const plain = placed.find((each) => !each.rootless)
+  const altered = plain !== undefined && alterationCount(plain.parts) > 0
+  const [first, ...others] = placed
+    .filter((each) => altered || !each.rootless)
+    .filter((each, i) => placed.findIndex((other) => sameChord(other, each)) === i)
   if (!first) return []
   return [first, ...others.filter(worthShowing)]
     .slice(0, MOST_READINGS)
-    .map(({ voicedAs: _voicedAs, foreign: _foreign, ...chord }) => chord)
+    .map(({ voicedAs: _voicedAs, foreign: _foreign, rootless: _rootless, ...chord }) => chord)
 }
 
 const OCTAVE_OF: Readonly<Record<AddedTone, AddedTone>> = {
@@ -295,8 +387,5 @@ function spelledChord(rootPc: PitchClass, parts: ChordParts, key: Key | undefine
   const own = buildChord(builtRootSpelling(rootPc, parts), parts)
   const keyRoot = key && keyTones(key).find((tone) => tone.pitchClass === rootPc)?.note
   if (!keyRoot) return own
-  const inKey = buildChord(keyRoot, parts)
-  const doubled = (chord: BuiltChord) =>
-    chord.tones.some((tone) => Math.abs(tone.note.accidental) > 1)
-  return doubled(inKey) && !doubled(own) ? own : inKey
+  return buildChord(keyRoot, parts)
 }

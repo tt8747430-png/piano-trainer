@@ -48,14 +48,35 @@ function spelledIn(chord: Chord, key: Key): Chord {
   return chordInKey(respelled, key) ? respelled : chord
 }
 
+const isLeadingChord = (quality: ChordKind): boolean =>
+  hasInterval(quality, 2, 3) && hasInterval(quality, 4, 6)
+
 function appliedNumeral(chord: Chord, next: Chord | undefined, key: Key): Numeral | null {
-  if (!next || !isDominant(chord.quality)) return null
-  if (pitchClass(pitchClassOf(chord.root) + 5) !== pitchClassOf(next.root)) return null
+  if (!next) return null
+  const dominant = isDominant(chord.quality)
+  const leading = !dominant && isLeadingChord(chord.quality)
+  if (!dominant && !leading) return null
+  const rises = pitchClass(pitchClassOf(next.root) - pitchClassOf(chord.root))
   const target = numeralOf(next, key)
-  if (!target || (target.degree === 0 && target.shift === 0)) return null
+  if (!target) return null
   const bass = numeralBass(chord)
+  const toTonic = target.degree === 0 && target.shift === 0
+  if (dominant && rises === 11 && hasInterval(chord.quality, 6, 10))
+    return {
+      degree: 1,
+      shift: -1,
+      quality: chord.quality,
+      named: 'subV',
+      ...(bass ? { bass } : {}),
+      ...(toTonic
+        ? {}
+        : {
+            of: { degree: target.degree, shift: target.shift, minor: hasMinorThird(next.quality) },
+          }),
+    }
+  if (rises !== (dominant ? 5 : 1) || toTonic) return null
   return {
-    degree: 4,
+    degree: dominant ? 4 : 6,
     shift: 0,
     quality: chord.quality,
     ...(bass ? { bass } : {}),
@@ -63,12 +84,36 @@ function appliedNumeral(chord: Chord, next: Chord | undefined, key: Key): Numera
   }
 }
 
+function augmentedSixth(chord: Chord, next: Chord | undefined, key: Key): Numeral | null {
+  if (!next || pitchClass(pitchClassOf(chord.root) - pitchClassOf(key.tonic)) !== 8) return null
+  if (pitchClass(pitchClassOf(next.root) - pitchClassOf(key.tonic)) !== 7) return null
+  const { quality } = chord
+  if (!hasInterval(quality, 2, 4) || !hasInterval(quality, 6, 10)) return null
+  const named = hasInterval(quality, 4, 7) ? 'ger' : hasInterval(quality, 4, 6) ? 'fr' : 'it'
+  if (named === 'ger' && !key.minor) return null
+  return { degree: 5, shift: key.minor ? 0 : -1, quality, named }
+}
+
 export function readInKey(chords: readonly Chord[], key: Key): ChordReading[] {
   const spelled = chords.map((chord) => spelledIn(chord, key))
   return spelled.map((chord, place) => {
     const inKey = chordInKey(chord, key)
-    const applied = inKey ? null : appliedNumeral(chord, spelled[place + 1], key)
-    return { chord, numeral: applied ?? numeralOf(chord, key), inKey }
+    const next = spelled[place + 1]
+    const sixth = augmentedSixth(chord, next, key)
+    const applied = sixth ?? (inKey ? null : appliedNumeral(chord, next, key))
+    const numeral = applied ?? numeralOf(chord, key)
+    const cadential =
+      numeral?.degree === 0 &&
+      numeral.shift === 0 &&
+      numeral.bass === '5th' &&
+      next !== undefined &&
+      pitchClass(pitchClassOf(next.root) - pitchClassOf(key.tonic)) === 7 &&
+      isDominant(next.quality)
+    return {
+      chord,
+      numeral: cadential && numeral ? { ...numeral, named: 'cadential' } : numeral,
+      inKey,
+    }
   })
 }
 

@@ -19,3 +19,12 @@ describe('a delayed turn, as it is played', () => {
     expect(played.map((sound) => sound.midi)).toEqual([72, 71, 72, 74, 72])
   })
 })
+
+describe('a schleifer, as it is played', () => {
+  it('slides up by step from a third below into the note, on the beat', () => {
+    const played = markedSounds(MAIN, { ornament: 'schleifer' }, TIMING)
+    expect(played.map((sound) => sound.midi)).toEqual([69, 71, 72])
+    expect(played[0]?.at).toBe(0)
+    expect(played[2]?.duration).toBeGreaterThan(0.5)
+  })
+})
