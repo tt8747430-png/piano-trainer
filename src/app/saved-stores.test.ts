@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHORD_SHEETS_VERSION } from '@/entities/chord-sheet/model/store'
-import { CHORD_SHEETS_STEPS } from '@/entities/chord-sheet/model/steps'
+import { CHORD_SHEETS_STEPS, CHORD_SHEETS_VERSION } from '@/entities/piece/model/chord-sheets-save'
 import { DIAGRAM_INVERSIONS_VERSION } from '@/entities/diagram-inversion/model/store'
 import { DIAGRAM_INVERSIONS_STEPS } from '@/entities/diagram-inversion/model/steps'
 import { LIBRARY_VERSION } from '@/entities/library/model/store'
@@ -33,9 +32,6 @@ interface SavedStore {
 }
 
 const SAVED_STORES: Readonly<Record<string, readonly SavedStore[]>> = {
-  '/src/entities/chord-sheet/model/store.ts': [
-    { version: CHORD_SHEETS_VERSION, steps: CHORD_SHEETS_STEPS },
-  ],
   '/src/entities/diagram-inversion/model/store.ts': [
     { version: DIAGRAM_INVERSIONS_VERSION, steps: DIAGRAM_INVERSIONS_STEPS },
   ],
@@ -62,6 +58,13 @@ const SAVED_STORES: Readonly<Record<string, readonly SavedStore[]>> = {
   '/src/shared/lib/keyboard-viewport.ts': [{ version: KEYBOARD_VERSION, steps: {} }],
 }
 
+const TAKEN_SAVES: Readonly<Record<string, SavedStore>> = {
+  'pt-chord-sheets, read into pt-pieces': {
+    version: CHORD_SHEETS_VERSION,
+    steps: CHORD_SHEETS_STEPS,
+  },
+}
+
 const SOURCES = import.meta.glob<string>(['/src/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}'], {
   query: '?raw',
   import: 'default',
@@ -85,7 +88,10 @@ describe('every saved store', () => {
   })
 
   it('carries a save of every older version forward: a step from each version below its own', () => {
-    const missing = Object.entries(SAVED_STORES).flatMap(([path, stores]) =>
+    const missing = [
+      ...Object.entries(SAVED_STORES),
+      ...Object.entries(TAKEN_SAVES).map(([name, save]) => [name, [save]] as const),
+    ].flatMap(([path, stores]) =>
       stores.flatMap(({ version, steps }) =>
         Array.from({ length: version - 1 }, (_, at) => at + 1)
           .filter((from) => typeof steps[from] !== 'function')

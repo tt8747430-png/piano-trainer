@@ -100,7 +100,7 @@
     "partly": "Partly downloaded",
     "none": "Not downloaded yet",
     "download": "Download for offline use",
-    "needsInternet": "Needs the internet",
+    "needsInternet": "Needs a connection",
     "downloading": "Downloading… {{percent}}%",
     "failed": "Some samples couldn’t be downloaded. Try again when you’re online.",
     "remove": "Remove downloaded piano samples",
@@ -241,7 +241,7 @@
       "title": "Delete your account?",
       "body": "Your account and all synced data will be deleted in 30 days, and you will be signed out on every device now. Sign in before then to cancel. Data on this device is kept.",
       "cancel": "Keep account",
-      "confirm": "Delete",
+      "confirm": "Delete account",
       "scheduled": "Your account will be deleted on {{date}}. Sign in before then to keep it."
     }
   },

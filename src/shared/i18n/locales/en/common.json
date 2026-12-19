@@ -33,7 +33,7 @@
   },
   "errors": {
     "title": "This screen couldn’t open",
-    "failed": "Reloading usually fixes it. The error has been sent so it can be fixed.",
+    "failed": "Reloading usually fixes it.",
     "offlineTitle": "You’re offline",
     "offline": "This screen opens once you’re back online. Your songs and lessons on this device still open.",
     "reload": "Reload",
@@ -57,7 +57,7 @@
     "moreOf": "More for {{name}}",
     "sort": "Sort",
     "clearFilters": "Clear filters",
-    "filtered": "Shown: {{shown}} of {{total}}",
+    "filtered": "{{shown}} of {{total}} shown",
     "filters": {
       "title": "Filters",
       "sortTitle": "Sort and filter",
@@ -72,7 +72,7 @@
     "renamed": "Renamed",
     "nameFailed": "A name needs 1 to {{max}} characters.",
     "duplicate": "Duplicate",
-    "duplicated": "Copy made",
+    "duplicated": "Duplicated",
     "copyName": "{{name}} copy",
     "deleted": "“{{title}}” deleted"
   },
@@ -87,8 +87,8 @@
     "restarting": "Restarting…"
   },
   "storageFull": {
-    "message": "This device is out of room: your last change wasn’t saved.",
-    "help": "Download a backup in Settings, then delete recordings you no longer need.",
+    "message": "This device is out of space: your last change wasn’t saved.",
+    "help": "Save a backup in Settings, then delete recordings you no longer need.",
     "settings": "Settings"
   },
   "close": "Close",
@@ -201,7 +201,7 @@
     }
   },
   "keyboardSettings": {
-    "typing": "Play with computer keyboard",
+    "typing": "Play with the computer keyboard",
     "typingNote": "The letter keys play the on-screen piano.",
     "typingHint": "Z and X shift the octave · Space holds the sustain pedal",
     "typingInfo": "$t(common:keyboardSettings.typingNote) $t(common:keyboardSettings.typingHint)"
@@ -221,11 +221,11 @@
     "title": "Shortcuts",
     "show": "Show the shortcuts",
     "screen": "This screen",
-    "play": "Play, or stop",
+    "play": "Play or stop",
     "piano": "Piano keys",
     "typing": "Play the keys",
-    "octave": "An octave down, up",
-    "pedal": "Hold the pedal",
+    "octave": "Octave down or up",
+    "pedal": "Hold the sustain pedal",
     "app": "Anywhere",
     "sidebar": "Collapse or open the sidebar"
   },
@@ -259,7 +259,7 @@
   },
   "microphone": {
     "label": "Microphone",
-    "singleNotes": "Only single notes are heard.",
+    "singleNotes": "It hears one note at a time.",
     "denied": "Allow the microphone in the browser to play in Wait mode.",
     "missing": "Connect a microphone to play in Wait mode.",
     "failed": "The microphone didn’t start. Close any other app using it, then try again."

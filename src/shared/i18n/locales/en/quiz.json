@@ -3,13 +3,13 @@
     "chords": "Chords",
     "intervals": "Intervals",
     "build-scale": "Scale building",
-    "gaps": "My gaps",
+    "gaps": "Weak spots",
     "scales-by-ear": "Scales by ear",
     "progressions-by-ear": "Progressions by ear",
     "cadences": "Cadences",
     "reading-notes": "Note reading",
     "key-signatures": "Key signatures",
-    "key-degrees": "Key degrees",
+    "key-degrees": "Scale degrees",
     "chord-role": "Chord roles"
   },
   "how": {
@@ -37,7 +37,7 @@
     "progressions-by-ear": "A key’s tonic and then a progression are played. Choose its numerals.",
     "reading-notes": "A note is shown on the staff. Play it on the keys.",
     "key-signatures": "Name the key from its signature, or count the sharps or flats of a key.",
-    "key-degrees": "A key is named. Play its degrees from I to VII.",
+    "key-degrees": "A key is named. Play its scale degrees, 1 to 7.",
     "chord-role": "A key’s tonic and then a chord are played. Choose the chord’s numeral."
   },
   "drill": {
@@ -75,7 +75,7 @@
     "cadences": "Hear or read how a phrase ends",
     "reading-notes": "Read a note on the staff, play it",
     "key-signatures": "Name the key from its key signature",
-    "key-degrees": "Play a key’s degrees, I to VII",
+    "key-degrees": "Play a key’s scale degrees, 1 to 7",
     "chord-role": "Say what a chord does in its key"
   },
   "prompt": {
@@ -97,7 +97,7 @@
     "signatureCount": "How many sharps or flats does {{key}} have?",
     "signatureMajor": "Which major key has this signature?",
     "signatureMinor": "Which minor key has this signature?",
-    "keyDegrees": "Play the degrees of {{key}}",
+    "keyDegrees": "Play the scale degrees of {{key}}",
     "chordRole": "In {{key}}: which chord is this?",
     "nameProgression": "In {{key}}: which progression is this?",
     "nameCadence": "In {{key}}: which cadence is this?",
@@ -247,7 +247,7 @@
       "fourths-fifths": "With 4ths and 5ths",
       "tritone-sixths": "With the tritone and 6ths",
       "within-octave": "All within the octave",
-      "down": "Coming down",
+      "down": "Descending",
       "together": "Together",
       "compound": "Past the octave"
     },
@@ -255,7 +255,7 @@
       "major-minor": "Major and minor",
       "harmonic": "With harmonic minor",
       "modes": "With the modes",
-      "descending": "Coming down"
+      "descending": "Descending"
     },
     "notes": {
       "anchors": "The three landmarks",
@@ -303,7 +303,7 @@
     },
     "cadences": {
       "four": "The four kinds",
-      "perfect-imperfect": "Perfect and imperfect",
+      "perfect-imperfect": "Perfect and imperfect authentic",
       "minor": "In minor, with the Phrygian",
       "all": "All, major and minor"
     }
@@ -322,7 +322,7 @@
   "hint": "Hint",
   "hintNotes": "Its notes: {{notes}}",
   "tally": {
-    "right": "{{count}} right",
+    "right": "{{count}} correct",
     "wrong": "{{count}} wrong",
     "run": "Run {{count}}"
   },
@@ -358,12 +358,12 @@
     "flats_one": "{{key}} has {{count}} flat: {{notes}}",
     "flats_other": "{{key}} has {{count}} flats, written in this order: {{notes}}",
     "noSignature": "{{key}} has no sharps or flats",
-    "degrees": "The degrees of {{key}}, I to VII: {{notes}}",
+    "degrees": "The scale degrees of {{key}}, 1 to 7: {{notes}}",
     "role": "In {{key}}, {{numeral}} is the chord on degree {{degree}}, {{root}}: {{notes}}",
     "progression": "In {{key}}, {{numerals}} is {{chords}}",
     "cadence": {
       "authentic": "{{numerals}}: the dominant resolves to the tonic",
-      "perfect": "{{numerals}}: both chords in root position, the tonic in the top voice",
+      "perfect": "{{numerals}}: both chords in root position, the tonic’s root in the top voice",
       "imperfect": "{{numerals}}: the dominant is inverted and the tonic’s 3rd is on top, so it closes less firmly",
       "plagal": "{{numerals}}: the subdominant goes to the tonic, the Amen cadence",
       "half": "{{numerals}}: the phrase stops on the dominant",

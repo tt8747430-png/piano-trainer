@@ -1,11 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  IN_HAND,
-  selectSheets,
-  selectRecent,
-  selectScratchName,
-  useChordSheets,
-} from '@/entities/chord-sheet'
+import { IN_HAND, selectChordTracks, selectChordTrackSongs, usePieces } from '@/entities/piece'
 import type { MenuAction } from '@/shared/ui'
 
 export function useRecentSheets(
@@ -13,15 +7,14 @@ export function useRecentSheets(
   onOpen: (id: string | undefined) => void,
 ): MenuAction[] {
   const { t } = useTranslation('practice')
-  const recent = useChordSheets(selectRecent)
-  const sheets = useChordSheets(selectSheets)
-  const scratchName = useChordSheets(selectScratchName)
+  const { recent, inHand } = usePieces(selectChordTracks)
+  const songs = usePieces(selectChordTrackSongs)
   const open = sheetId ?? IN_HAND
   return [open, ...recent.filter((each) => each !== open)].flatMap((each): MenuAction[] => {
     const named =
       each === IN_HAND
-        ? (scratchName ?? t('chordPlayer.untitled'))
-        : sheets.find((sheet) => sheet.id === each)?.name
+        ? (inHand.name ?? t('chordPlayer.untitled'))
+        : songs.find((song) => song.id === each)?.title
     if (named === undefined) return []
     return [
       {

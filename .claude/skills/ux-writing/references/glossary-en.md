@@ -71,7 +71,11 @@ uses the term here; a term changes here first, then everywhere it is used. The R
 | leading note                    | leading tone                  |                                                                                                             |
 | progression                     | chord sequence                |                                                                                                             |
 | cadence                         |                               | authentic (perfect, imperfect), plagal, half, deceptive, Phrygian half: the American names the quiz teaches |
-| Roman numeral, Nashville number |                               |                                                                                                             |
+| Roman numeral, Nashville number | numeral (alone, in a label)   |                                                                                                             |
+| scale degree, 1 to 7            | key degree, I to VII          | Roman numerals name chords; Russian keeps «ступени I–VII», as Russian theory writes them                    |
+| chord roles                     | what each chord does          | tonic, predominant, dominant as the roles                                                                   |
+| descending, ascending           | coming down, going up         |                                                                                                             |
+| sustain pedal                   | the pedal (in a shortcut)     |                                                                                                             |
 | accompaniment pattern           | rhythm, groove (as the class) | "pattern" alone where the screen is about accompaniment                                                     |
 
 ## Playback and practice
@@ -88,6 +92,8 @@ uses the term here; a term changes here first, then everywhere it is used. The R
 | quantize            | snap (for rhythm)              |                                                                 |
 | velocity            |                                | MIDI keyboard strength, only in playback settings               |
 | practise / practice |                                | Verb with s, noun with c (British)                              |
+| correct             | right (as a result)            | "Correct", "12 correct", "85% correct"                          |
+| weak spots          | gaps                           | What a learner misses most, asked again                         |
 
 ## The app's objects
 
@@ -107,6 +113,10 @@ uses the term here; a term changes here first, then everywhere it is used. The R
 | publish, unpublish  |                                | draft, version                                                         |
 | delete, remove      | erase, trash                   | Delete destroys; Remove takes out of a place and keeps the thing       |
 | Settings            | Options, Preferences           | For the app's own settings; a quiz's setup may say Options             |
+| Public library      | Explore (in a sentence)        | The shared songs' screen, by its title                                 |
+| out of space        | out of room                    | Device storage                                                         |
+| needs a connection  | needs the internet             | Offline states                                                         |
+| save a backup       | download a backup              |                                                                        |
 
 ## Form
 

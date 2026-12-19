@@ -10,12 +10,12 @@
     "badges": {
       "title": "Badges",
       "names": {
-        "streak": "Streak Keeper",
+        "streak": "Streak keeper",
         "repertoire": "Repertoire",
-        "lessons": "Lesson Finisher",
-        "scales": "Scale Master",
-        "devotion": "Daily Devotion",
-        "library": "Library Builder"
+        "lessons": "Lesson finisher",
+        "scales": "Scale master",
+        "devotion": "Daily devotion",
+        "library": "Library builder"
       },
       "tiers": {
         "bronze": "Bronze",
@@ -81,7 +81,7 @@
       "notEarned": "Not earned yet",
       "how": "How to earn it",
       "names": {
-        "first-lesson": "First lesson done",
+        "first-lesson": "First lesson",
         "first-recording": "First recording",
         "first-published": "First published song",
         "first-midi": "First MIDI session",
@@ -90,7 +90,7 @@
       "ways": {
         "first-lesson": "Finish any lesson in Learn.",
         "first-recording": "Make a recording in the score editor.",
-        "first-published": "Publish a song of your own to Explore.",
+        "first-published": "Publish a song of your own to the Public library.",
         "first-midi": "Play a MIDI keyboard for a minute.",
         "perfect-take": "Play a song in Wait mode, or a practice run, with no wrong notes."
       },
@@ -120,9 +120,9 @@
       "runTitle": "{{day}}, {{time}}",
       "accuracy": "{{percent}}%",
       "month": "The last 30 days",
-      "more": "↑ {{time}} on the 30 days before",
-      "less": "↓ {{time}} on the 30 days before",
-      "same": "The same as the 30 days before",
+      "more": "↑ {{time}} on the previous 30 days",
+      "less": "↓ {{time}} on the previous 30 days",
+      "same": "Same as the previous 30 days",
       "chart": "Minutes practised each day, the last 30 days",
       "minutes": "{{m}} min",
       "kept": "Stored on this device. Sign in to keep it on every device.",
@@ -139,7 +139,7 @@
         "newBest": "Your personal best",
         "retry": "Retry",
         "retryAt": "Retry at {{tempo}} BPM",
-        "mistakes": "Practise mistakes",
+        "mistakes": "Practise the mistakes",
         "done": "Done",
         "ofAll": "{{right}} of {{count}}",
         "pauses": "Pauses",
@@ -179,18 +179,18 @@
     },
     "streakPage": {
       "title": "Streak",
-      "keep": "Keep the flame alive: practise today to extend your streak.",
+      "keep": "Practise today to extend your streak.",
       "counted": "Today counts. Practise tomorrow to keep it going.",
       "toward_one": "Today counts. {{count}} more day to the {{tier}} badge.",
       "toward_other": "Today counts. {{count}} more days to the {{tier}} badge.",
       "start": "Practise today to start a streak.",
-      "days_one": "{{count}} day streak",
-      "days_other": "{{count}} day streak",
+      "days_one": "{{count}}-day streak",
+      "days_other": "{{count}}-day streak",
       "longest": "Longest streak",
       "month": "Days this month",
       "rests": "Rest days",
       "restsOf": "{{count}} of {{max}}",
-      "restsInfo": "Each seven days in a row earn a rest day, two at most. A day you miss uses one, and the streak holds.",
+      "restsInfo": "Every 7 days in a row earns a rest day, up to 2. A missed day uses one, and the streak holds.",
       "calendar": "Days practised"
     },
     "week": {
@@ -259,7 +259,7 @@
     "save": "Save changes",
     "saving": "Saving…",
     "saved": "Profile saved",
-    "failed": "That didn’t save. Try again in a moment.",
+    "failed": "Profile not saved. Try again in a moment.",
     "offline": "Available when online",
     "loading": "Loading your profile…"
   },
@@ -271,14 +271,14 @@
     "submit": "Update password",
     "short": "At least 8 characters.",
     "mismatch": "The new passwords don’t match.",
-    "wrong": "The current password isn’t right.",
+    "wrong": "The current password is incorrect.",
     "done": "Password updated",
     "failed": "That didn’t go through. Try again in a moment."
   },
   "privacy": {
     "title": "Privacy",
     "show": "Show my profile",
-    "says": "Your name and picture on songs you publish, and your profile in Explore. Off: published songs show “Piano Trainer learner”.",
+    "says": "Your name and picture on songs you publish, and your profile in the Public library. Off: published songs show “Piano Trainer learner”.",
     "shown": "Profile shown",
     "hidden": "Profile hidden",
     "errorReports": "Send error reports",
@@ -304,7 +304,7 @@
   "forgot": {
     "title": "Forgotten password",
     "says": "Enter your account’s email and we’ll send a link to choose a new password.",
-    "submit": "Send the link",
+    "submit": "Send link",
     "sent": "If {{email}} has an account, a link to choose a new password is on its way.",
     "back": "Back to sign in"
   },

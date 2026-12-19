@@ -15,6 +15,12 @@ export { NewGroupSheet } from './ui/NewGroupSheet'
 export { ShareFolderSheet } from './ui/ShareFolderSheet'
 export { GroupMark } from './ui/GroupMark'
 export { groupTile } from './ui/group-tile'
-export { openLink, saveOnline, sendUnsent, takeOnline } from './model/online-sheet'
+export {
+  openLink,
+  saveOnline,
+  sendUnsent,
+  takeOnline,
+  type SharedTrack,
+} from './model/online-sheet'
 export { ShareChordSheet } from './ui/ShareChordSheet'
 export { PublicCover } from './ui/PublicCover'

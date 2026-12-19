@@ -1,14 +1,14 @@
 import { Ellipsis } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { ChordSheetSong } from '@/entities/book'
 import {
-  selectSheets,
-  SHEET_NAME_MAX,
-  useChordSheets,
-  useChordSheetsStoreApi,
-  type ChordSheetSong,
-  type SavedChordSheet,
-} from '@/entities/chord-sheet'
+  selectChordTrackSongs,
+  TRACK_NAME_MAX,
+  usePieces,
+  usePiecesStoreApi,
+  type PersonalSong,
+} from '@/entities/piece'
 import {
   progressionLine,
   progressionMode,
@@ -17,7 +17,7 @@ import {
   type Progression,
   type ProgressionStyle,
 } from '@/entities/progression-library'
-import { deleteSheet, duplicateSheet, renameSheet } from '@/features/manage-items'
+import { deleteTrack, duplicateTrack, renameTrack } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import {
@@ -76,15 +76,15 @@ export function LibrarySheet({
   onOpenChange(open: boolean): void
   current: string | undefined
   minor: boolean
-  onOpenSaved(sheet: SavedChordSheet): void
+  onOpenSaved(song: PersonalSong): void
   onOpenSong(song: ChordSheetSong): void
   onOpenProgression(progression: Progression): void
   onSaveAs(): void
 }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
-  const store = useChordSheetsStoreApi()
-  const sheets = useChordSheets(selectSheets)
+  const store = usePiecesStoreApi()
+  const sheets = usePieces(selectChordTrackSongs)
   const groups = progressionsByStyle(useProgressions()).filter(
     (group) => group.progressions.length > 0,
   )
@@ -94,9 +94,9 @@ export function LibrarySheet({
   const songs = useMemo(() => songShelves(), [])
   const [shelf, setShelf] = useState(songs[0]?.id ?? '')
   const shelfSongs = songs.find((each) => each.id === shelf)?.songs ?? []
-  const remove = (sheet: SavedChordSheet) => {
-    const undo = deleteSheet(store, sheet.id)
-    if (undo) sayUndo(t('chordPlayer.row.deleted', { name: sheet.name }), undo)
+  const remove = (sheet: PersonalSong) => {
+    const undo = deleteTrack(store, sheet.id)
+    if (undo) sayUndo(t('chordPlayer.row.deleted', { name: sheet.title }), undo)
   }
   const body = (
     <div className="flex flex-col gap-6">
@@ -115,7 +115,7 @@ export function LibrarySheet({
         ) : (
           <ul className="flex flex-col">
             {sheets.map((sheet) => {
-              const label = t('chordPlayer.row.menu', { name: sheet.name })
+              const label = t('chordPlayer.row.menu', { name: sheet.title })
               return (
                 <li key={sheet.id} className="flex min-h-12 items-center gap-2">
                   <button
@@ -127,7 +127,7 @@ export function LibrarySheet({
                       sheet.id === current && 'text-link',
                     )}
                   >
-                    {sheet.name}
+                    {sheet.title}
                   </button>
                   <ActionMenu
                     label={label}
@@ -138,18 +138,18 @@ export function LibrarySheet({
                       {
                         key: 'rename',
                         label: t('chordPlayer.row.rename'),
-                        onSelect: () => setRenaming({ id: sheet.id, name: sheet.name }),
+                        onSelect: () => setRenaming({ id: sheet.id, name: sheet.title }),
                       },
                       {
                         key: 'duplicate',
                         label: t('chordPlayer.row.duplicate'),
                         onSelect: () => {
-                          const copy = duplicateSheet(
+                          const copy = duplicateTrack(
                             store,
                             sheet.id,
-                            t('chordPlayer.row.copy', { name: sheet.name }).slice(
+                            t('chordPlayer.row.copy', { name: sheet.title }).slice(
                               0,
-                              SHEET_NAME_MAX,
+                              TRACK_NAME_MAX,
                             ),
                           )
                           if (!copy) say(t('chordPlayer.save.full'))
@@ -241,11 +241,11 @@ export function LibrarySheet({
         title={t('chordPlayer.row.renameTitle')}
         nameLabel={t('chordPlayer.save.name')}
         name={renaming?.name ?? ''}
-        maxLength={SHEET_NAME_MAX}
+        maxLength={TRACK_NAME_MAX}
         onName={(name) => setRenaming((was) => (was ? { ...was, name } : was))}
         createLabel={t('chordPlayer.row.rename')}
         onCreate={() => {
-          if (renaming && renameSheet(store, renaming.id, renaming.name)) setRenaming(null)
+          if (renaming && renameTrack(store, renaming.id, renaming.name)) setRenaming(null)
         }}
       />
     </>

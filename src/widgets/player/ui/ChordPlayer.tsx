@@ -21,12 +21,8 @@ import {
 } from 'lucide-react'
 import { useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  selectSaved,
-  useChordSheets,
-  useChordSheetsStoreApi,
-  type ChordSheetSong,
-} from '@/entities/chord-sheet'
+import type { ChordSheetSong } from '@/entities/book'
+import { usePieces, usePiecesStoreApi } from '@/entities/piece'
 import {
   defaultPattern,
   styleBook,
@@ -155,7 +151,7 @@ import {
 import { sheetLayout } from '../model/sheet-columns'
 import { dropMove, landsOn, readDragId, sectionDragId } from '../model/sheet-dnd'
 import { useArrangerPlay } from '../model/use-arranger-play'
-import type { ChordSheetInHand } from '../model/use-chord-sheet'
+import type { ChordTrackInHand } from '../model/use-chord-track'
 import { useOnlineSheet } from '../model/use-online-sheet'
 import type { ChordPanel, ChordShow } from '../model/view'
 import { ArrangerSheet } from './ArrangerSheet'
@@ -263,7 +259,7 @@ export function ChordPlayer({
   sheetMusic,
   songPrint,
 }: {
-  hand: ChordSheetInHand
+  hand: ChordTrackInHand
   sheetId: string | undefined
   name: string
   routes: ChordPlayerRoutes
@@ -282,7 +278,7 @@ export function ChordPlayer({
   const navigate = useNavigate()
   const palette = useSearchPalette()
   const openShortcuts = useOpenShortcuts()
-  const sheets = useChordSheetsStoreApi()
+  const sheets = usePiecesStoreApi()
   const { t } = useTranslation(['practice', 'common', 'player', 'piece', 'songs'])
   const list = useListFormat()
   const { audio } = useServices()
@@ -296,14 +292,14 @@ export function ChordPlayer({
   const laptop = useMediaQuery(LAPTOP)
   const widerThanPhone = useMediaQuery(WIDER_THAN_PHONE)
   const side = useMediaQuery(LANDSCAPE_PHONE)
-  const { shown, entry } = hand
-  const style = book.get(entry.style)
+  const { shown, band: setup, tempo } = hand
+  const style = book.get(setup.style)
   const variations = styleVariations(style)
   const band = useArrangerPlay({
     sheet: shown,
     style,
-    tempo: entry.tempo,
-    settings: entry.settings,
+    tempo,
+    settings: setup,
     block: prefs.voicing === 'block',
     follow: prefs.follow,
     styleName: localText(style.name, locale),
@@ -313,7 +309,9 @@ export function ChordPlayer({
   const theirs = playing ? null : online.remote
   const lit = theirs ? { section: theirs.section, index: theirs.index } : ownLit
   const beat = theirs ? theirs.beat : ownBeat
-  const link = useChordSheets(selectSaved(sheetId))?.online ?? null
+  const link = usePieces((state) =>
+    sheetId === undefined ? null : (state.chordTracks.links[sheetId] ?? null),
+  )
   const chordShare = useChordShare()
   const [foot, setFoot] = useState<HTMLDivElement | null>(null)
   useRootSize(foot, FOOT)
@@ -469,8 +467,8 @@ export function ChordPlayer({
     band.looped !== null
       ? t('chordPlayer.looping', { name: loopName(band.looped) })
       : t('chordPlayer.loop', { name: loopName(loopSection) })
-  const metronome = entry.settings.click
-  const toggleMetronome = () => hand.setSettings({ click: !metronome })
+  const metronome = setup.click
+  const toggleMetronome = () => hand.setBand({ click: !metronome })
 
   const caps = modifierCaps(useShortcutsPlatform())
   useShortcuts(t('chordPlayer.shortcuts.group'), [
@@ -496,7 +494,7 @@ export function ChordPlayer({
   )
   const tiles = keyChords(shown.key)
   const chooseStyle = (chosen: Style) => {
-    hand.setEntry({ style: chosen.id })
+    hand.setBand({ style: chosen.id })
     if (chosen.meter !== hand.sheet.meter) {
       hand.edit((sheet) => relayMeter(sheet, chosen.meter))
       undoable(t('chordPlayer.laidOut', { meter: chosen.meter }))
@@ -598,8 +596,8 @@ export function ChordPlayer({
   const playPlan = () => ({
     sheet: shown,
     style,
-    tempo: entry.tempo,
-    settings: entry.settings,
+    tempo,
+    settings: setup,
     block: prefs.voicing === 'block',
   })
   const exportMidi = () =>
@@ -609,7 +607,7 @@ export function ChordPlayer({
         bass: t('chordPlayer.settings.bass'),
         drums: t('chordPlayer.settings.drums'),
       }),
-      midiFileTitle(t('songs:export.files.midi', { title: name, tempo: entry.tempo })),
+      midiFileTitle(t('songs:export.files.midi', { title: name, tempo })),
       FILE_FORMATS.midi,
     )
   const exportAudio = useLatestCallback(async function makeAudio(): Promise<void> {
@@ -640,9 +638,7 @@ export function ChordPlayer({
   const exportChart = () =>
     downloadFile(
       new TextEncoder().encode(
-        sheetChart(shown, { title: name, tempo: entry.tempo }, (kind) =>
-          sectionKindName(kind, locale),
-        ),
+        sheetChart(shown, { title: name, tempo }, (kind) => sectionKindName(kind, locale)),
       ),
       fileTitle(name),
       FILE_FORMATS.text,
@@ -1179,7 +1175,7 @@ export function ChordPlayer({
               trigger={
                 <BandPill
                   label={t('chordPlayer.tempo')}
-                  value={t('chordPlayer.bpm', { count: entry.tempo })}
+                  value={t('chordPlayer.bpm', { count: tempo })}
                   aria-expanded={popped === 'tempo'}
                 />
               }
@@ -1276,7 +1272,7 @@ export function ChordPlayer({
             rows={{
               styleName,
               keyName: keyName(shown.key),
-              tempo: t('chordPlayer.bpm', { count: entry.tempo }),
+              tempo: t('chordPlayer.bpm', { count: tempo }),
               chart:
                 show === 'sheet'
                   ? t('chordPlayer.settings.shows.sheet')
@@ -1333,7 +1329,7 @@ export function ChordPlayer({
         ? songPrint({
             title: name,
             performance: printed,
-            tempo: entry.tempo,
+            tempo: tempo,
             ...(printedName ? { chartName: printedName } : {}),
             headings: sectionHeadings,
             onDone: () => setPrinting(false),

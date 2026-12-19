@@ -79,7 +79,7 @@ describe('the step that keeps versions as their changes', () => {
       }),
     )
     const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
-    expect(PIECES_VERSION).toBe(45)
+    expect(PIECES_VERSION).toBe(46)
     const [song] = state.songs
     const changes = state.songVersions['song-1']?.list[0]?.changes
     expect(song && changes && versionMusic(song, () => song, changes)).toMatchObject({

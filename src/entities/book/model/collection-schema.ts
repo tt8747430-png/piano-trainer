@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { sheetSetSchemaFor } from '@/entities/chord-sheet/@x/book'
+import { sheetSetSchemaFor } from './sheet-set-schema'
 import { songCollectionsSchemaFor } from '@/entities/piece/@x/book'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 

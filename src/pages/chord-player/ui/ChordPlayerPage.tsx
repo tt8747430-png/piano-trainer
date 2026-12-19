@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { SHEET_NAME_MAX } from '@/entities/chord-sheet'
+import { TRACK_NAME_MAX } from '@/entities/piece'
 import { ShareChordSheet } from '@/features/share'
 import { NewSheet } from '@/shared/ui'
 import { ChordPlayer, type ChordSheetMusic, type ChordSheetPrint } from '@/widgets/player'
@@ -65,7 +65,7 @@ export function ChordPlayerPage() {
         title={t('chordPlayer.save.title')}
         nameLabel={t('chordPlayer.save.name')}
         name={page.saving ?? ''}
-        maxLength={SHEET_NAME_MAX}
+        maxLength={TRACK_NAME_MAX}
         onName={page.setSaving}
         createLabel={t(
           page.shareAfterSave ? 'chordPlayer.save.andShare' : 'chordPlayer.save.create',
