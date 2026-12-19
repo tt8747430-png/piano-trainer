@@ -39,7 +39,7 @@ import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/shared/ui'
 const INDEX_KINDS = [
   'pages',
   'songs',
-  'folders',
+  'playlists',
   'lessons',
   'courses',
   'chords',
@@ -53,7 +53,7 @@ export type IndexKind = (typeof INDEX_KINDS)[number]
 export type IndexTarget =
   | { readonly opens: 'page'; readonly page: PracticePageId }
   | { readonly opens: 'piece'; readonly entry: Entry; readonly archived: boolean }
-  | { readonly opens: 'folder'; readonly folder: CollectionId }
+  | { readonly opens: 'playlist'; readonly playlist: CollectionId }
   | { readonly opens: 'lesson'; readonly lesson: string }
   | { readonly opens: 'course'; readonly course: string }
   | { readonly opens: 'course-lesson'; readonly course: string; readonly lesson: string }
@@ -88,7 +88,7 @@ export interface IndexSources {
   readonly locale: Locale
   readonly names: IndexNames
   readonly pieces: readonly Entry[]
-  readonly folders: readonly {
+  readonly playlists: readonly {
     readonly id: CollectionId
     readonly name: string
     readonly count: number
@@ -111,7 +111,7 @@ export function indexEntries({
   locale,
   names,
   pieces,
-  folders,
+  playlists,
   archived,
   patterns,
   progressions,
@@ -142,13 +142,13 @@ export function indexEntries({
         target: { opens: 'piece', entry, archived: archived.has(entry.id) },
       }
     }),
-    ...folders.map((folder): IndexEntry => ({
-      id: `folders:${folder.id}`,
-      kind: 'folders',
-      title: folder.name,
-      detail: names.songCount(folder.count),
+    ...playlists.map((playlist): IndexEntry => ({
+      id: `playlists:${playlist.id}`,
+      kind: 'playlists',
+      title: playlist.name,
+      detail: names.songCount(playlist.count),
       words: [],
-      target: { opens: 'folder', folder: folder.id },
+      target: { opens: 'playlist', playlist: playlist.id },
     })),
     ...lessons.map((lesson): IndexEntry => {
       const place = lessonPlace(lesson.id)

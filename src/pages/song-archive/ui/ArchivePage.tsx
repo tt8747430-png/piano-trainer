@@ -5,15 +5,15 @@ import {
   useCollections,
   useLibraryLayout,
   type ShelvedEntry,
-  type ShelvedFolder,
+  type ShelvedPlaylist,
 } from '@/entities/library'
 import { useSongsRepository, type PieceId } from '@/entities/piece'
-import { DeleteFolderAsk, useLibraryActs } from '@/features/manage-items'
+import { DeletePlaylistAsk, useLibraryActs } from '@/features/manage-items'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
 const keyOf = (entry: ShelvedEntry) =>
-  entry.kind === 'song' ? `song:${entry.id}` : `folder:${entry.folder.id}`
+  entry.kind === 'song' ? `song:${entry.id}` : `playlist:${entry.playlist.id}`
 
 export function ArchivePage() {
   const { t } = useTranslation('songs')
@@ -24,10 +24,10 @@ export function ArchivePage() {
   const removable = (entry: ShelvedEntry) =>
     entry.kind === 'song'
       ? songs.editing(entry.id) !== undefined
-      : collections.editing(entry.folder.id) !== undefined
-  const [deletingFolder, setDeletingFolder] = useState<ShelvedFolder | null>(null)
+      : collections.editing(entry.playlist.id) !== undefined
+  const [deletingPlaylist, setDeletingPlaylist] = useState<ShelvedPlaylist | null>(null)
   const restore = (entry: ShelvedEntry) =>
-    entry.kind === 'song' ? acts.restore([entry.id]) : acts.restoreFolder(entry.folder)
+    entry.kind === 'song' ? acts.restore([entry.id]) : acts.restorePlaylist(entry.playlist)
   const items: ShelfItem[] = archive.map((entry) => ({
     key: keyOf(entry),
     entry,
@@ -47,7 +47,9 @@ export function ArchivePage() {
               icon: Trash2,
               destructive: true,
               onSelect: () =>
-                entry.kind === 'song' ? acts.trash([entry.id]) : setDeletingFolder(entry.folder),
+                entry.kind === 'song'
+                  ? acts.trash([entry.id])
+                  : setDeletingPlaylist(entry.playlist),
             },
           ]
         : []),
@@ -73,7 +75,7 @@ export function ArchivePage() {
             )
             if (songs.length > 0) acts.restore(songs)
             for (const entry of chosen)
-              if (entry.kind === 'folder') acts.restoreFolder(entry.folder)
+              if (entry.kind === 'playlist') acts.restorePlaylist(entry.playlist)
           },
           loss: {
             label: t('shelf.toTrash'),
@@ -93,9 +95,9 @@ export function ArchivePage() {
           },
         }}
       />
-      <DeleteFolderAsk
-        folder={deletingFolder}
-        onOpenChange={(open) => (open ? undefined : setDeletingFolder(null))}
+      <DeletePlaylistAsk
+        playlist={deletingPlaylist}
+        onOpenChange={(open) => (open ? undefined : setDeletingPlaylist(null))}
       />
     </>
   )

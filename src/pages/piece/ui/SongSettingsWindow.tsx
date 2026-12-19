@@ -1,7 +1,7 @@
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { placeIn, useFolderName, useLibraryLayout } from '@/entities/library'
+import { placeIn, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import {
   hasEditableOriginal,
   isDegreePiece,
@@ -17,7 +17,7 @@ import { selectView } from '@/entities/views'
 import { useOriginalDraft } from '@/features/edit-score'
 import {
   MovePlaces,
-  NewFolderPage,
+  NewPlaylistPage,
   useLibraryActs,
   useSongActions,
   useDuplicateSong,
@@ -55,7 +55,7 @@ export function SongSettingsWindow({
   const shareSong = useShareSong()
   const router = useRouter()
   const layout = useLibraryLayout()
-  const folderName = useFolderName()
+  const playlistName = usePlaylistName()
   const library = useSongActions(piece)
   const [asking, setAsking] = useState(false)
   const toPublish = () => onPage('publish')
@@ -74,12 +74,12 @@ export function SongSettingsWindow({
   const danger = useRef<HTMLDivElement>(null)
   const inLibrary = piece.kind !== 'study'
   const place = placeIn(layout, piece.id)
-  const folder =
+  const playlist =
     place === 'archived'
       ? t('settings.archived')
-      : place?.folder
-        ? folderName(
-            layout.folders.find((each) => each.id === place.folder) ?? { id: place.folder },
+      : place?.playlist
+        ? playlistName(
+            layout.playlists.find((each) => each.id === place.playlist) ?? { id: place.playlist },
           )
         : t('settings.home')
   const shareable = !(editing && isDegreePiece(piece))
@@ -110,11 +110,11 @@ export function SongSettingsWindow({
       open={open}
       onOpenChange={onOpenChange}
       title={t(TITLES[shown])}
-      backTo={shown === 'newFolder' ? t('songs:move.title') : undefined}
+      backTo={shown === 'newPlaylist' ? t('songs:move.title') : undefined}
       onBack={
         shown === 'settings'
           ? undefined
-          : () => onPage(shown === 'newFolder' ? 'folder' : 'settings')
+          : () => onPage(shown === 'newPlaylist' ? 'playlist' : 'settings')
       }
     >
       {shown === 'publish' ? (
@@ -125,17 +125,17 @@ export function SongSettingsWindow({
         ) : null
       ) : shown === 'export' ? (
         <SongExportRows piece={piece} onDone={() => onPage('settings')} />
-      ) : shown === 'folder' ? (
+      ) : shown === 'playlist' ? (
         <MovePlaces
-          moving={{ songs: [piece.id], folders: [] }}
+          moving={{ songs: [piece.id], playlists: [] }}
           onDone={() => onPage('settings')}
-          onNew={() => onPage('newFolder')}
+          onNew={() => onPage('newPlaylist')}
         />
-      ) : shown === 'newFolder' ? (
-        <NewFolderPage
+      ) : shown === 'newPlaylist' ? (
+        <NewPlaylistPage
           onMade={(id) => {
             onPage('settings')
-            acts.move({ songs: [piece.id], folders: [] }, id)
+            acts.move({ songs: [piece.id], playlists: [] }, id)
           }}
         />
       ) : (
@@ -146,9 +146,9 @@ export function SongSettingsWindow({
               {archived || !library.actions.some((each) => each.key === 'move') ? null : (
                 <Row
                   title={t('settings.playlist')}
-                  value={folder}
+                  value={playlist}
                   opens
-                  onClick={() => onPage('folder')}
+                  onClick={() => onPage('playlist')}
                 />
               )}
               {duplicate ? (
@@ -221,8 +221,8 @@ const TITLES = {
   settings: 'settings.title',
   publish: 'editor:publishPage.title',
   export: 'songs:export.title',
-  folder: 'songs:move.title',
-  newFolder: 'songs:playlist.new',
+  playlist: 'songs:move.title',
+  newPlaylist: 'songs:playlist.new',
 } as const satisfies Record<SettingsWindowPage, string>
 
 function OriginalPublishRow({ piece, onOpen }: { piece: ChartPiece; onOpen: () => void }) {

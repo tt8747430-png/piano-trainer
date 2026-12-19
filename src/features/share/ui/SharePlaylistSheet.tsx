@@ -2,7 +2,7 @@ import { UserRound } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { FolderShare } from '@/shared/api/groups'
+import type { PlaylistShare } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
 import { ButtonLink, Picker, Group, Problem, Said, Sheet, SheetContent } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -11,23 +11,23 @@ import { useGroupsData } from '../model/use-groups-data'
 
 type Choice = Readonly<Record<string, 'view' | 'edit' | null>>
 
-export function ShareFolderSheet({
+export function SharePlaylistSheet({
   open,
   onOpenChange,
-  folder,
+  playlist,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  folder: FolderShare
+  playlist: PlaylistShare
 }) {
   return (
     <Sheet at={{}} open={open} onOpenChange={onOpenChange}>
-      {open ? <ShareForm folder={folder} onDone={() => onOpenChange(false)} /> : null}
+      {open ? <ShareForm playlist={playlist} onDone={() => onOpenChange(false)} /> : null}
     </Sheet>
   )
 }
 
-function ShareForm({ folder, onDone }: { folder: FolderShare; onDone: () => void }) {
+function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () => void }) {
   const { t } = useTranslation('songs')
   const port = useGroups()
   const { data } = useGroupsData()
@@ -38,7 +38,7 @@ function ShareForm({ folder, onDone }: { folder: FolderShare; onDone: () => void
     data.kind === 'ready'
       ? Object.fromEntries(
           data.shared
-            .filter((each) => each.mine && each.folderKey === folder.folderKey)
+            .filter((each) => each.mine && each.playlistKey === playlist.playlistKey)
             .map((each) => [each.groupId, each.canEdit ? 'edit' : 'view'] as const),
         )
       : {}
@@ -50,8 +50,8 @@ function ShareForm({ folder, onDone }: { folder: FolderShare; onDone: () => void
         ? []
         : [
             choice
-              ? port.share(groupId, folder, choice === 'edit')
-              : port.unshare(groupId, folder.folderKey),
+              ? port.share(groupId, playlist, choice === 'edit')
+              : port.unshare(groupId, playlist.playlistKey),
           ],
     )
     const results = await Promise.all(writes)

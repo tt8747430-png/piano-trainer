@@ -3,18 +3,18 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  FOLDER_PAINTS,
-  useFolderName,
+  COVER_PAINTS,
+  usePlaylistName,
   useLibraryLayout,
   useCollectionMaking,
   playlistPaint,
 } from '@/entities/library'
-import { FolderSheet, type FolderSheetTarget } from '@/features/manage-items'
+import { PlaylistSheet, type PlaylistSheetTarget } from '@/features/manage-items'
 import { useGroupsData } from '@/features/share'
 import { cn, isOneOf } from '@/shared/lib'
 import { useSongsPlace, type SongsPlace } from './use-songs-place'
 
-const isFolderPaint = isOneOf(FOLDER_PAINTS)
+const isCoverPaint = isOneOf(COVER_PAINTS)
 
 const ITEM =
   'choice flex h-10 items-center pointer-coarse:h-11 gap-2 rounded-thumb pr-3 text-subhead font-medium text-nav-foreground aria-[current=page]:font-semibold aria-[current=page]:text-nav-current-foreground focus-visible:-outline-offset-3'
@@ -48,15 +48,15 @@ export function SongsPlaces() {
   const { t } = useTranslation('songs')
   const here = useSongsPlace()
   const layout = useLibraryLayout()
-  const nameOf = useFolderName()
-  const folderMaking = useCollectionMaking('songs')
+  const nameOf = usePlaylistName()
+  const playlistMaking = useCollectionMaking('songs')
   const navigate = useNavigate()
   const { data } = useGroupsData()
-  const [making, setMaking] = useState<FolderSheetTarget | null>(null)
-  const shared = data.kind === 'ready' ? data.shared.filter((folder) => !folder.mine) : []
-  const playlists = layout.folders.filter((folder) => folder.parent === null)
-  const songs = layout.folders.reduce(
-    (sum, folder) => sum + folder.items.length,
+  const [making, setMaking] = useState<PlaylistSheetTarget | null>(null)
+  const shared = data.kind === 'ready' ? data.shared.filter((playlist) => !playlist.mine) : []
+  const playlists = layout.playlists.filter((playlist) => playlist.parent === null)
+  const songs = layout.playlists.reduce(
+    (sum, playlist) => sum + playlist.items.length,
     layout.home.length,
   )
   const is = (kind: SongsPlace['kind'], id?: string) =>
@@ -73,7 +73,7 @@ export function SongsPlaces() {
         <span className="flex-1 text-footnote font-semibold text-muted-foreground">
           {t('playlist.list')}
         </span>
-        {folderMaking ? (
+        {playlistMaking ? (
           <button
             type="button"
             aria-label={t('playlist.new')}
@@ -88,26 +88,26 @@ export function SongsPlaces() {
       <Link to="/songs/all" search={{ favourites: true }} {...item(is('favourites'), true)}>
         <Face label={t('places.favourites')} swatch={playlistPaint('rose')} />
       </Link>
-      {playlists.map((folder) => (
+      {playlists.map((playlist) => (
         <Link
-          key={folder.id}
-          to="/songs/folders/$folderId"
-          params={{ folderId: folder.id }}
-          {...item(is('folder', folder.id), true)}
+          key={playlist.id}
+          to="/songs/playlists/$playlistId"
+          params={{ playlistId: playlist.id }}
+          {...item(is('playlist', playlist.id), true)}
         >
-          <Face label={nameOf(folder)} swatch={playlistPaint(folder.look.paint)} />
+          <Face label={nameOf(playlist)} swatch={playlistPaint(playlist.look.paint)} />
         </Link>
       ))}
-      {shared.map((folder) => (
+      {shared.map((playlist) => (
         <Link
-          key={folder.id}
-          to="/songs/shared-folders/$sharedId"
-          params={{ sharedId: folder.id }}
-          {...item(is('shared', folder.id), true)}
+          key={playlist.id}
+          to="/songs/shared-playlists/$sharedId"
+          params={{ sharedId: playlist.id }}
+          {...item(is('shared', playlist.id), true)}
         >
           <Face
-            label={folder.name}
-            swatch={playlistPaint(isFolderPaint(folder.paint) ? folder.paint : 'grass')}
+            label={playlist.name}
+            swatch={playlistPaint(isCoverPaint(playlist.paint) ? playlist.paint : 'grass')}
           />
         </Link>
       ))}
@@ -118,12 +118,14 @@ export function SongsPlaces() {
       <Link to="/songs/trash" {...item(is('trash'))}>
         <Face label={t('trash.title')} count={layout.trash.length} />
       </Link>
-      <FolderSheet
+      <PlaylistSheet
         target={making}
         onOpenChange={(open) => {
           if (!open) setMaking(null)
         }}
-        onMade={(id) => void navigate({ to: '/songs/folders/$folderId', params: { folderId: id } })}
+        onMade={(id) =>
+          void navigate({ to: '/songs/playlists/$playlistId', params: { playlistId: id } })
+        }
       />
     </div>
   )

@@ -1,22 +1,22 @@
 import { useTranslation } from 'react-i18next'
-import { FOLDER_NAME_MAX, type FolderLook } from '@/entities/library'
+import { PLAYLIST_NAME_MAX, type CoverLook } from '@/entities/library'
 import { NameField } from '@/shared/ui'
 import { LookFields } from './LookFields'
 
-export interface FolderEdit {
+export interface PlaylistEdit {
   readonly name: string
-  readonly look: FolderLook
+  readonly look: CoverLook
 }
 
-export function FolderEditPanel({
+export function PlaylistEditPanel({
   value,
   placeholder,
   onChange,
   onDone,
 }: {
-  value: FolderEdit
+  value: PlaylistEdit
   placeholder: string
-  onChange: (value: FolderEdit) => void
+  onChange: (value: PlaylistEdit) => void
   onDone: () => void
 }) {
   const { t } = useTranslation('songs')
@@ -34,7 +34,7 @@ export function FolderEditPanel({
         value={value.name}
         placeholder={placeholder}
         enterKeyHint="done"
-        maxLength={FOLDER_NAME_MAX}
+        maxLength={PLAYLIST_NAME_MAX}
         onChange={(event) => onChange({ ...value, name: event.target.value })}
       />
       <LookFields

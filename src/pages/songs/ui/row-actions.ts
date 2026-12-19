@@ -10,7 +10,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import type { TFunction } from 'i18next'
-import type { ShelvedFolder } from '@/entities/library'
+import type { ShelvedPlaylist } from '@/entities/library'
 import { isPiece, type Entry } from '@/entities/piece'
 import type { RowAction } from '@/shared/ui'
 import type { LibraryPage } from '../model/use-library-page'
@@ -42,7 +42,7 @@ export function songActions(
       label: t('library.addToPlaylist'),
       icon: FolderInput,
       paint: 'sky',
-      onSelect: () => page.moveOne({ songs: [entry.id], folders: [] }, page.titleOf(entry.id)),
+      onSelect: () => page.moveOne({ songs: [entry.id], playlists: [] }, page.titleOf(entry.id)),
     },
     {
       key: 'favourite',
@@ -70,20 +70,20 @@ export function songActions(
   return actions.filter((action): action is RowAction => action !== false)
 }
 
-export function folderActions(
-  folder: ShelvedFolder,
+export function playlistActions(
+  playlist: ShelvedPlaylist,
   name: string,
   page: LibraryPage,
   t: TFunction<'songs'>,
 ): RowAction[] {
   const actions: (RowAction | false)[] = [
-    page.mayOnFolder('renameFolder', folder) && {
+    page.mayOnPlaylist('renamePlaylist', playlist) && {
       key: 'edit',
       group: 'look',
       label: t('playlist.edit'),
       icon: PencilLine,
       paint: 'grass',
-      onSelect: () => page.editFolder(folder.id),
+      onSelect: () => page.editPlaylist(playlist.id),
     },
     page.may('moveOut') && {
       key: 'move',
@@ -91,23 +91,23 @@ export function folderActions(
       label: t('library.moveTo'),
       icon: FolderInput,
       paint: 'sky',
-      onSelect: () => page.moveOne({ songs: [], folders: [folder.id] }, name),
+      onSelect: () => page.moveOne({ songs: [], playlists: [playlist.id] }, name),
     },
-    page.mayOnFolder('archiveFolder', folder) && {
+    page.mayOnPlaylist('archivePlaylist', playlist) && {
       key: 'archive',
       group: 'away',
       label: t('playlist.archive'),
       icon: Archive,
       paint: 'lilac',
-      onSelect: () => page.acts.archiveFolder(folder),
+      onSelect: () => page.acts.archivePlaylist(playlist),
     },
-    page.mayOnFolder('deleteFolder', folder) && {
+    page.mayOnPlaylist('deletePlaylist', playlist) && {
       key: 'delete',
       label: t('playlist.delete'),
       icon: Trash2,
       paint: 'sand',
       destructive: true,
-      onSelect: () => page.open({ kind: 'delete-folder', folder }),
+      onSelect: () => page.open({ kind: 'delete-playlist', playlist }),
     },
   ]
   return actions.filter((action): action is RowAction => action !== false)

@@ -11,7 +11,7 @@ const GROUP_OF: Readonly<Record<IndexKind, PaletteGroupId>> = {
   patterns: 'practice',
   exercises: 'practice',
   songs: 'songs',
-  folders: 'playlists',
+  playlists: 'playlists',
   lessons: 'lessons',
   courses: 'lessons',
 }

@@ -2,7 +2,7 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GroupMark, useGroupsData } from '@/features/share'
-import { GROUP_NAME_MAX, type LearnerGroup, type SharedFolder } from '@/shared/api/groups'
+import { GROUP_NAME_MAX, type LearnerGroup, type SharedPlaylist } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
 import {
   BackButton,
@@ -53,7 +53,7 @@ function GroupView({
   onChanged,
 }: {
   group: LearnerGroup
-  shared: readonly SharedFolder[]
+  shared: readonly SharedPlaylist[]
   onChanged: () => void
 }) {
   const { t } = useTranslation('songs')

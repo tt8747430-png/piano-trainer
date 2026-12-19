@@ -139,6 +139,15 @@ export function barsAndChordSymbolsRenamed(saved: unknown): unknown {
   }
 }
 
+const PLAYLIST_BARS: Readonly<Record<string, string>> = {
+  'swipe.folders.leading': 'swipe.playlists.leading',
+  'swipe.folders.trailing': 'swipe.playlists.trailing',
+}
+
+export const playlistBarsRenamed = withGroup('bars', (bars) =>
+  Object.fromEntries(Object.entries(bars).map(([key, bar]) => [PLAYLIST_BARS[key] ?? key, bar])),
+)
+
 export const SETTINGS_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -224,4 +233,5 @@ export const SETTINGS_STEPS = {
   82: barsAndChordSymbolsRenamed,
   83: unchangedSave,
   84: unchangedSave,
+  85: playlistBarsRenamed,
 } as const

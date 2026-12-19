@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { LearnerGroup, SharedFolder } from '@/shared/api/groups'
+import type { LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
 import type { NetFailure } from '@/shared/api/network'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
@@ -11,7 +11,7 @@ export type GroupsData =
   | {
       readonly kind: 'ready'
       readonly groups: readonly LearnerGroup[]
-      readonly shared: readonly SharedFolder[]
+      readonly shared: readonly SharedPlaylist[]
     }
 
 export function useGroupsData(): { data: GroupsData; reload: () => void } {

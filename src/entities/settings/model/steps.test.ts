@@ -11,6 +11,7 @@ import {
   notationBecomesSheetMusic,
   paletteFoldedInEachPlace,
   paletteFoldedOnce,
+  playlistBarsRenamed,
   sheetViewsRenamed,
   textSizesNamed,
   verticalScrollReadAsPage,
@@ -195,5 +196,41 @@ describe('settings version 82 to 83', () => {
       paletteCategory: 'notes',
     })
     expect(barsAndChordSymbolsRenamed('broken')).toBe('broken')
+  })
+})
+
+describe('settings version 85 to 86', () => {
+  it('keeps the playlist rows’ swipe actions under their new names', () => {
+    expect(
+      playlistBarsRenamed({
+        locale: 'en',
+        bars: {
+          'select.songs': ['move'],
+          'swipe.folders.leading': ['edit'],
+          'swipe.folders.trailing': ['archive', 'delete'],
+        },
+      }),
+    ).toStrictEqual({
+      locale: 'en',
+      bars: {
+        'select.songs': ['move'],
+        'swipe.playlists.leading': ['edit'],
+        'swipe.playlists.trailing': ['archive', 'delete'],
+      },
+    })
+  })
+
+  it('reads a version-85 save forward, keeping the old save', () => {
+    const saved = { bars: { 'swipe.folders.trailing': ['delete'] } }
+    const storage = savedAt(85, saved)
+    expect(opened(storage).getState().bars['swipe.playlists.trailing']).toEqual(['delete'])
+    expect(storage.getItem(`${SETTINGS_STORAGE_KEY}.v85`)).toBe(
+      JSON.stringify({ state: saved, version: 85 }),
+    )
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(playlistBarsRenamed('broken')).toBe('broken')
+    expect(playlistBarsRenamed({ bars: 'broken' })).toStrictEqual({ bars: 'broken' })
   })
 })

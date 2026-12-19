@@ -1,25 +1,25 @@
 import { Archive, Palette, PencilLine, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFolderName, useLibraryLayout, type ShelvedFolder } from '@/entities/library'
-import { ShareFolderSheet, useFolderShare } from '@/features/share'
+import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
+import { SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import { useMediaQuery, useUp, LAPTOP } from '@/shared/lib'
 import { BackButton, MoreMenu, ScreenHeader, type EditAction, type MenuAction } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { PlaceBar } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
-import { useLeaveFolder } from '../model/use-leave-folder'
+import { useLeavePlaylist } from '../model/use-leave-playlist'
 
 export function LibraryHeader({
   page,
-  folder,
+  playlist,
   all = false,
   edit,
   search,
   count,
 }: {
   page: LibraryPage
-  folder: ShelvedFolder | null
+  playlist: ShelvedPlaylist | null
   all?: 'all' | 'favourites' | false
   edit?: EditAction
   search?: ReactNode
@@ -27,14 +27,14 @@ export function LibraryHeader({
 }) {
   const laptop = useMediaQuery(LAPTOP)
   const { t } = useTranslation('songs')
-  const nameOf = useFolderName()
-  const { folders } = useLibraryLayout()
+  const nameOf = usePlaylistName()
+  const { playlists } = useLibraryLayout()
   const { select } = page
   const up = useUp()
-  const leaveFolder = useLeaveFolder()
-  const shareOf = useFolderShare()
+  const leavePlaylist = useLeavePlaylist()
+  const shareOf = usePlaylistShare()
   const [sharing, setSharing] = useState(false)
-  const chooses = page.view.shown > 0 || page.view.folders.length > 0
+  const chooses = page.view.shown > 0 || page.view.playlists.length > 0
   const selectButton = select.on ? (
     <Button variant="bar" onClick={select.exit}>
       {t('select.cancel')}
@@ -63,10 +63,10 @@ export function LibraryHeader({
       />
     )
   }
-  if (!folder) return null
-  const name = nameOf(folder)
-  const above = folder.parent ? folders.find((each) => each.id === folder.parent) : undefined
-  const leave = () => leaveFolder(folder.id, above)
+  if (!playlist) return null
+  const name = nameOf(playlist)
+  const above = playlist.parent ? playlists.find((each) => each.id === playlist.parent) : undefined
+  const leave = () => leavePlaylist(playlist.id, above)
   const actions: (MenuAction | false)[] = [
     edit !== undefined && {
       key: 'rename',
@@ -81,13 +81,13 @@ export function LibraryHeader({
       onSelect: edit.onEdit,
     },
     { key: 'share', label: t('groups.share'), icon: Users, onSelect: () => setSharing(true) },
-    page.mayOnFolder('archiveFolder', folder) && {
+    page.mayOnPlaylist('archivePlaylist', playlist) && {
       key: 'archive',
       label: t('playlist.archive'),
       icon: Archive,
       destructive: true,
       onSelect: () => {
-        page.acts.archiveFolder(folder)
+        page.acts.archivePlaylist(playlist)
         void leave()
       },
     },
@@ -138,7 +138,7 @@ export function LibraryHeader({
           edit={edit?.editing ? edit : undefined}
         />
       )}
-      <ShareFolderSheet open={sharing} onOpenChange={setSharing} folder={shareOf(folder)} />
+      <SharePlaylistSheet open={sharing} onOpenChange={setSharing} playlist={shareOf(playlist)} />
     </>
   )
 }

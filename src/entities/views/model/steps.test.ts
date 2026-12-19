@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createViewsStore, VIEWS_STORAGE_KEY, VIEWS_VERSION } from './store'
-import { personalIdsPerKind, practicePathsMoved } from './steps'
+import { personalIdsPerKind, playlistPathsMoved, practicePathsMoved } from './steps'
 
 const opened = (storage: Storage) => createViewsStore({ storage, otherTabs: new EventTarget() })
 
@@ -93,5 +93,39 @@ describe('the views store’s steps', () => {
   it('leaves a save it cannot read as it is', () => {
     expect(personalIdsPerKind('broken')).toBe('broken')
     expect(personalIdsPerKind({ views: 3 })).toEqual({ views: 3 })
+  })
+
+  it('moves each view kept under a playlist to the playlist’s new path', () => {
+    expect(
+      playlistPathsMoved({
+        views: {
+          '/songs/folders/folder-3': { sort: 'title' },
+          '/songs/folders/folder-3/archived': { sort: 'added' },
+          '/songs/shared-folders/0b6f': { sort: 'played' },
+          '/songs/all': { sort: 'composer' },
+        },
+        searchRecent: ['hymns'],
+      }),
+    ).toEqual({
+      views: {
+        '/songs/playlists/folder-3': { sort: 'title' },
+        '/songs/playlists/folder-3/archived': { sort: 'added' },
+        '/songs/shared-playlists/0b6f': { sort: 'played' },
+        '/songs/all': { sort: 'composer' },
+      },
+      searchRecent: ['hymns'],
+    })
+    expect(playlistPathsMoved(null)).toBeNull()
+  })
+
+  it('reads a version-3 save forward, keeping the old save', () => {
+    const saved = { views: { '/songs/folders/folder-3': { sort: 'title' } }, searchRecent: [] }
+    const storage = savedAt(3, saved)
+    expect(opened(storage).getState().views['/songs/playlists/folder-3']).toEqual({
+      sort: 'title',
+    })
+    expect(storage.getItem(`${VIEWS_STORAGE_KEY}.v3`)).toBe(
+      JSON.stringify({ state: saved, version: 3 }),
+    )
   })
 })

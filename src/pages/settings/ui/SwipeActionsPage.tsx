@@ -16,7 +16,7 @@ import { BAR_ICONS, BAR_PAINTS, SettingsScreen } from '@/widgets/settings-screen
 
 const KINDS = {
   songs: { right: 'swipe.songs.leading', left: 'swipe.songs.trailing' },
-  folders: { right: 'swipe.folders.leading', left: 'swipe.folders.trailing' },
+  playlists: { right: 'swipe.playlists.leading', left: 'swipe.playlists.trailing' },
 } as const satisfies Record<string, { right: BarSurface; left: BarSurface }>
 type Kind = keyof typeof KINDS
 
@@ -133,7 +133,7 @@ export function SwipeActionsPage() {
         value={kind}
         options={[
           { value: 'songs', label: t('bars.songRows') },
-          { value: 'folders', label: t('bars.playlistRows') },
+          { value: 'playlists', label: t('bars.playlistRows') },
         ]}
         onChange={setKind}
       />

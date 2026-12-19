@@ -3,12 +3,12 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { Folder } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
-  FOLDER_PAINTS,
-  FOLDER_PICTURE_ICONS,
-  FOLDER_PICTURES,
-  type FolderLook,
-  type FolderPaint,
-  type FolderPicture,
+  COVER_PAINTS,
+  COVER_PICTURE_ICONS,
+  COVER_PICTURES,
+  type CoverLook,
+  type CoverPaint,
+  type CoverPicture,
 } from '@/entities/library'
 import { cn } from '@/shared/lib'
 import { PAINT } from '@/shared/ui'
@@ -23,8 +23,8 @@ export function LookFields({
   paintLabel = true,
   covers = false,
 }: {
-  look: FolderLook
-  onChange: (look: FolderLook) => void
+  look: CoverLook
+  onChange: (look: CoverLook) => void
   pictures?: boolean
   paintLabel?: boolean
   covers?: boolean
@@ -41,11 +41,11 @@ export function LookFields({
           <RadioGroup
             aria-label={t('playlist.picture')}
             value={look.picture}
-            onValueChange={(picture: FolderPicture) => onChange({ ...look, picture })}
+            onValueChange={(picture: CoverPicture) => onChange({ ...look, picture })}
             className="flex max-w-82 flex-wrap gap-2"
           >
-            {FOLDER_PICTURES.map((picture) => {
-              const Icon = FOLDER_PICTURE_ICONS[picture]
+            {COVER_PICTURES.map((picture) => {
+              const Icon = COVER_PICTURE_ICONS[picture]
               return (
                 <Radio.Root
                   key={picture}
@@ -70,10 +70,10 @@ export function LookFields({
         <RadioGroup
           aria-label={t('playlist.paint')}
           value={look.paint}
-          onValueChange={(next: FolderPaint) => onChange({ ...look, paint: next })}
+          onValueChange={(next: CoverPaint) => onChange({ ...look, paint: next })}
           className={cn('flex flex-wrap', covers ? 'gap-3' : 'gap-2')}
         >
-          {FOLDER_PAINTS.map((each) => (
+          {COVER_PAINTS.map((each) => (
             <Radio.Root
               key={each}
               value={each}

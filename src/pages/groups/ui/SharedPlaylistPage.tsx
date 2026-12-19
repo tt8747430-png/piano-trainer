@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { Folder, Heart, HeartOff, Lock, PencilLine, Play, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FOLDER_PAINTS, useLibrary, useLibraryStoreApi } from '@/entities/library'
+import { COVER_PAINTS, useLibrary, useLibraryStoreApi } from '@/entities/library'
 import { MoveSheet, toggleFavourite } from '@/features/manage-items'
 import { entryTitles, pieceKey, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
 import { readSharedEntries, useGroupsData, songLinkData } from '@/features/share'
@@ -25,15 +25,15 @@ import {
 } from '@/shared/ui'
 import { GroupsState } from './GroupsState'
 
-const isFolderPaint = isOneOf(FOLDER_PAINTS)
+const isCoverPaint = isOneOf(COVER_PAINTS)
 
-export function SharedFolderPage() {
+export function SharedPlaylistPage() {
   const { t } = useTranslation('songs')
   const locale = useLocale()
   const repertoire = useRepertoire()
   const navigate = useNavigate()
   const port = useGroups()
-  const { sharedId } = useParams({ from: '/shell/songs/shared-folders/$sharedId' })
+  const { sharedId } = useParams({ from: '/shell/songs/shared-playlists/$sharedId' })
   const { data, reload } = useGroupsData()
   const [asking, setAsking] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -41,11 +41,11 @@ export function SharedFolderPage() {
   const library = useLibraryStoreApi()
   const favourites = useLibrary((state) => state.favourites)
   const laptop = useMediaQuery(LAPTOP)
-  const folder =
+  const playlist =
     data.kind === 'ready' ? data.shared.find((each) => each.id === sharedId) : undefined
   const group =
-    data.kind === 'ready' ? data.groups.find((each) => each.id === folder?.groupId) : undefined
-  if (!folder)
+    data.kind === 'ready' ? data.groups.find((each) => each.id === playlist?.groupId) : undefined
+  if (!playlist)
     return (
       <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6 [&>*:not([data-slot=screen-bar])]:max-w-220">
         <ScreenHeader title={t('groups.sharedWithMe')} back={<BackButton />} />
@@ -68,15 +68,15 @@ export function SharedFolderPage() {
         )}
       </div>
     )
-  const entries = readSharedEntries(folder.songs)
+  const entries = readSharedEntries(playlist.songs)
   const groupName = group?.name ?? ''
   const stop = async () => {
-    const done = await port.unshare(folder.groupId, folder.folderKey)
+    const done = await port.unshare(playlist.groupId, playlist.playlistKey)
     if (!done.ok) return setFailed(true)
     reload()
     void navigate({
       to: '/songs/groups/$groupId',
-      params: { groupId: folder.groupId },
+      params: { groupId: playlist.groupId },
       replace: true,
     })
   }
@@ -110,34 +110,34 @@ export function SharedFolderPage() {
   const head = (
     <div className="flex items-center gap-4">
       <PlaylistCover
-        paint={isFolderPaint(folder.paint) ? folder.paint : 'grass'}
+        paint={isCoverPaint(playlist.paint) ? playlist.paint : 'grass'}
         songs={entries.flatMap((entry) => {
           const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
           return found && found.kind !== 'listing' ? [found] : []
         })}
-        face={folder.mine ? undefined : folder.ownerName}
+        face={playlist.mine ? undefined : playlist.ownerName}
         className="size-24 lg:size-40"
       />
       <div className="flex min-w-0 flex-col gap-1">
         <p className="text-pretty">
-          {folder.mine
+          {playlist.mine
             ? t('groups.yours', { group: groupName })
-            : t('groups.sharedBy', { name: folder.ownerName, group: groupName })}
+            : t('groups.sharedBy', { name: playlist.ownerName, group: groupName })}
         </p>
         <p className="inline-flex items-center gap-1.5 text-muted-foreground">
-          {folder.canEdit ? (
+          {playlist.canEdit ? (
             <PencilLine aria-hidden className="size-4" />
           ) : (
             <Lock aria-hidden className="size-4" />
           )}
-          {t(folder.canEdit ? 'groups.mayEdit' : 'groups.viewOnly')}
+          {t(playlist.canEdit ? 'groups.mayEdit' : 'groups.viewOnly')}
         </p>
       </div>
     </div>
   )
   const stopping = (
     <>
-      {folder.mine ? (
+      {playlist.mine ? (
         <Group tone="danger" footnote={t('groups.stopBody', { group: groupName })}>
           <Row tone="danger" title={t('groups.stopSharing')} onClick={() => setAsking(true)} />
         </Group>
@@ -145,7 +145,7 @@ export function SharedFolderPage() {
       <ConfirmDialog
         open={asking}
         onOpenChange={setAsking}
-        title={t('groups.stopTitle', { name: folder.name })}
+        title={t('groups.stopTitle', { name: playlist.name })}
         body={t('groups.stopBody', { group: groupName })}
         action={t('groups.stopSharing')}
         onConfirm={() => void stop()}
@@ -154,20 +154,20 @@ export function SharedFolderPage() {
   )
   return laptop ? (
     <div className={cn('flex flex-col gap-6 pb-8', PLACE_COLUMN)}>
-      <PlaceBar title={folder.name} count={t('playlist.songCount', { count: entries.length })} />
+      <PlaceBar title={playlist.name} count={t('playlist.songCount', { count: entries.length })} />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
-      <SongTable label={folder.name} entries={pieces} actionsOf={viewerActions} sort={null} />
+      <SongTable label={playlist.name} entries={pieces} actionsOf={viewerActions} sort={null} />
       {stopping}
       <MoveSheet
-        moving={adding ? { songs: [adding.id], folders: [] } : null}
+        moving={adding ? { songs: [adding.id], playlists: [] } : null}
         what={adding?.title ?? ''}
         onOpenChange={(open) => (open ? undefined : setAdding(null))}
       />
     </div>
   ) : (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8">
-      <ScreenHeader title={folder.name} large back={<BackButton />} />
+      <ScreenHeader title={playlist.name} large back={<BackButton />} />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
       <Group title={t('playlist.songCount', { count: entries.length })}>

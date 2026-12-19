@@ -12,7 +12,18 @@ import { stepLink } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn, LAPTOP, useMediaQuery, type Up } from '@/shared/lib'
 import { printedSymbol } from '@/shared/lib/music'
-import { OpensMark, PAGE_TILES, Said, Sheet, SheetContent, TileMark, useClearsToast, PRACTICE_GROUPS, PRACTICE_PAGES, type PracticePageId } from '@/shared/ui'
+import {
+  OpensMark,
+  PAGE_TILES,
+  Said,
+  Sheet,
+  SheetContent,
+  TileMark,
+  useClearsToast,
+  PRACTICE_GROUPS,
+  PRACTICE_PAGES,
+  type PracticePageId,
+} from '@/shared/ui'
 import { Kbd } from '@/shared/ui/primitives/kbd'
 import {
   Dialog,
@@ -59,8 +70,8 @@ function pictureOf(target: IndexTarget): ReactNode {
   switch (target.opens) {
     case 'piece':
       return <PieceMark entry={target.entry} />
-    case 'folder':
-      return <TileMark large {...PAGE_TILES.folder} />
+    case 'playlist':
+      return <TileMark large {...PAGE_TILES.playlist} />
     case 'lesson':
     case 'course-lesson':
       return LESSON_TILE

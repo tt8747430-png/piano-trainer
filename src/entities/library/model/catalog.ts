@@ -1,10 +1,10 @@
 import { songCollections, type Entry } from '@/entities/piece/@x/library'
 import type { LibraryCatalog } from './arrangement'
 import type { Collection } from './collection'
-import { DEFAULT_FOLDER_LOOK, type FolderLook } from './types'
+import { DEFAULT_PLAYLIST_LOOK, type CoverLook } from './types'
 
 export interface CatalogSongCollection extends Collection<'songs'> {
-  readonly look: FolderLook
+  readonly look: CoverLook
 }
 
 let held:
@@ -20,7 +20,7 @@ export function catalogSongCollections(): readonly CatalogSongCollection[] {
         id,
         kind: 'songs',
         name,
-        look: look ?? DEFAULT_FOLDER_LOOK,
+        look: look ?? DEFAULT_PLAYLIST_LOOK,
         parent: null,
         items: entries.map((entry) => entry.id),
       })),

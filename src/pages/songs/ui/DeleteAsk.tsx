@@ -13,15 +13,15 @@ export function DeleteAsk({ page }: { page: LibraryPage }) {
   const { pending, select } = page
   const open = pending?.kind === 'delete-chosen'
   const songs = open ? select.songs : []
-  const folders = open ? select.folders : []
+  const playlists = open ? select.playlists : []
   const [only] = songs
   const title =
-    songs.length === 1 && folders.length === 0 && only
+    songs.length === 1 && playlists.length === 0 && only
       ? t('deleting.one', { title: page.titleOf(only) })
-      : t('deleting.many', { count: songs.length + folders.length })
+      : t('deleting.many', { count: songs.length + playlists.length })
   const says = [
     songs.length > 0 ? t('deleting.songs', { count: songs.length }) : null,
-    folders.length > 0 ? t('deleting.playlists', { count: folders.length }) : null,
+    playlists.length > 0 ? t('deleting.playlists', { count: playlists.length }) : null,
   ].filter((line) => line !== null)
   return (
     <ConfirmDialog
@@ -33,7 +33,7 @@ export function DeleteAsk({ page }: { page: LibraryPage }) {
       cancel={t('deleting.cancel')}
       onConfirm={() => {
         const catalog = libraryCatalog(editableSongs(repository))
-        for (const folder of folders) collections.editing(folder.id)?.remove(folder.id)
+        for (const playlist of playlists) collections.editing(playlist.id)?.remove(playlist.id)
         trashSongs(library, catalog, songs)
         select.exit()
         page.close()

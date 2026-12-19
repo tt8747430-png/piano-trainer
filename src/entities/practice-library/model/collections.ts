@@ -1,5 +1,5 @@
 import {
-  folderId,
+  madeCollectionId,
   savedCollectionItems,
   type CollectionSource,
 } from '@/entities/library/@x/practice-library'
@@ -66,7 +66,7 @@ export function practiceCollectionSource<K extends ArrangedLibrary>(
     making: {
       create: ({ name, items = [] }) => {
         if (!arrangedName(name)) return null
-        const id = folderId(store.getState().nextFolder)
+        const id = madeCollectionId(store.getState().nextFolder)
         store.setState((state) => ({ nextFolder: state.nextFolder + 1 }))
         shelve(store, library, (shelf) => withFolder(shelf, id, name, items))
         return id

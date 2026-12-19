@@ -1,57 +1,57 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFolderName, type ShelvedFolder } from '@/entities/library'
+import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
 import type { PieceId } from '@/entities/piece'
 import {
-  FolderFace,
+  PlaylistFace,
   LibraryDnd,
   RowInHand,
   SelectRow,
   SongCardFace,
   SortableRows,
 } from '@/widgets/collection'
-import { folderKey, isChosen, songKey, type LibraryPage } from '../model/use-library-page'
+import { playlistKey, isChosen, songKey, type LibraryPage } from '../model/use-library-page'
 
 export function LibrarySelect({
   page,
-  folder,
+  playlist,
   children,
 }: {
   page: LibraryPage
-  folder: ShelvedFolder | null
+  playlist: ShelvedPlaylist | null
   children: ReactNode
 }) {
   const { t } = useTranslation('songs')
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   const { view, select, sortable } = page
-  const folders = new Map<string, (typeof view.folders)[number]>(
-    view.folders.map((each) => [each.folder.id, each]),
+  const playlists = new Map<string, (typeof view.playlists)[number]>(
+    view.playlists.map((each) => [each.playlist.id, each]),
   )
   const entries = new Map(
     view.groups.flatMap((group) => group.entries.map((entry) => [entry.id, entry] as const)),
   )
-  const folderName = (id: string) => {
-    const each = folders.get(id)
-    return each ? nameOf(each.folder) : ''
+  const playlistName = (id: string) => {
+    const each = playlists.get(id)
+    return each ? nameOf(each.playlist) : ''
   }
   const songName = (id: PieceId) => page.titleOf(id)
   const keyName = (key: string) =>
-    key.startsWith('folder:')
-      ? folderName(key.slice('folder:'.length))
+    key.startsWith('playlist:')
+      ? playlistName(key.slice('playlist:'.length))
       : songName(key.slice('song:'.length))
   const face = (key: string) => {
-    if (key.startsWith('folder:')) {
-      const each = folders.get(key.slice('folder:'.length))
-      return each ? <FolderFace folder={each.folder} holds={each} /> : null
+    if (key.startsWith('playlist:')) {
+      const each = playlists.get(key.slice('playlist:'.length))
+      return each ? <PlaylistFace playlist={each.playlist} holds={each} /> : null
     }
     const entry = entries.get(key.slice('song:'.length))
     return entry ? <SongCardFace entry={entry} /> : null
   }
-  const anyFolderName = (id: string) => {
-    const found = page.layout.folders.find((each) => each.id === id)
+  const anyPlaylistName = (id: string) => {
+    const found = page.layout.playlists.find((each) => each.id === id)
     return found ? nameOf(found) : ''
   }
-  const placeName = folder?.parent ? anyFolderName(folder.parent) : t('library.home')
+  const placeName = playlist?.parent ? anyPlaylistName(playlist.parent) : t('library.home')
   return (
     <>
       <LibraryDnd
@@ -59,7 +59,7 @@ export function LibrarySelect({
         nameOf={keyName}
         targetName={(target) =>
           'into' in target
-            ? anyFolderName(target.into)
+            ? anyPlaylistName(target.into)
             : target.zone === 'out'
               ? placeName
               : t('drag.archive')
@@ -80,34 +80,34 @@ export function LibrarySelect({
         accepts={(keys, target) => select.accepts(keys.filter(isChosen), target)}
       >
         <div className="flex flex-col gap-6">
-          {view.folders.length > 0 ? (
+          {view.playlists.length > 0 ? (
             <SortableRows
               label={t('playlist.list')}
-              ids={view.folders.map((each) => each.folder.id)}
-              nameOf={folderName}
-              onMove={page.orderFolders}
+              ids={view.playlists.map((each) => each.playlist.id)}
+              nameOf={playlistName}
+              onMove={page.orderPlaylists}
               row={(id) => {
-                const each = folders.get(id)
+                const each = playlists.get(id)
                 return each ? (
                   <SelectRow
                     key={id}
                     id={id}
-                    name={folderName(id)}
-                    checked={select.chosen.has(folderKey(id))}
-                    onToggle={() => select.toggle(folderKey(id))}
+                    name={playlistName(id)}
+                    checked={select.chosen.has(playlistKey(id))}
+                    onToggle={() => select.toggle(playlistKey(id))}
                     sortable={sortable}
-                    carry={folderKey(id)}
+                    carry={playlistKey(id)}
                     into={id}
                   >
-                    <FolderFace folder={each.folder} holds={each} />
+                    <PlaylistFace playlist={each.playlist} holds={each} />
                   </SelectRow>
                 ) : null
               }}
               inHand={(id) => {
-                const each = folders.get(id)
+                const each = playlists.get(id)
                 return each ? (
-                  <RowInHand checked={select.chosen.has(folderKey(id))}>
-                    <FolderFace folder={each.folder} holds={each} />
+                  <RowInHand checked={select.chosen.has(playlistKey(id))}>
+                    <PlaylistFace playlist={each.playlist} holds={each} />
                   </RowInHand>
                 ) : null
               }}

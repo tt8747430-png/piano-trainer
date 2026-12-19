@@ -1,1 +1,1 @@
-export { GroupPage, GroupsPage, JoinGroupPage, SharedFolderPage } from '@/pages/groups'
+export { GroupPage, GroupsPage, JoinGroupPage, SharedPlaylistPage } from '@/pages/groups'

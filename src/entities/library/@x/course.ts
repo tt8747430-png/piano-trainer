@@ -1,1 +1,1 @@
-export { FOLDER_PAINTS, FOLDER_PICTURES, isFolderPicture, type FolderLook } from '../model/types'
+export { COVER_PAINTS, COVER_PICTURES, isCoverPicture, type CoverLook } from '../model/types'

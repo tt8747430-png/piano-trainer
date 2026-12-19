@@ -3,7 +3,7 @@ import type { PieceId } from '@/entities/piece/@x/course'
 import type { Stage, StepId } from '@/entities/step/@x/course'
 import { parseLesson, type About, type Lesson } from '@/entities/lesson/@x/course'
 import { groupsOf } from '@/entities/group/@x/course'
-import { FOLDER_PAINTS } from '@/entities/library/@x/course'
+import { COVER_PAINTS } from '@/entities/library/@x/course'
 import { parseCourseOrder, parseCourseRecord, type CourseOrder } from './course-schema'
 import { COURSE_ORDER_ID, inCourseOrder } from './order'
 import {
@@ -16,9 +16,9 @@ import {
 
 export const courseShelves = perContentRevision((): readonly CourseShelf[] =>
   groupsOf('course-shelf').map(({ key, name, paint }) => {
-    const folderPaint = FOLDER_PAINTS.find((each) => each === paint)
-    if (!folderPaint) throw new Error(`The course shelf "${key}" has no cover paint`)
-    return { key, name, look: { picture: 'book', paint: folderPaint } }
+    const playlistPaint = COVER_PAINTS.find((each) => each === paint)
+    if (!playlistPaint) throw new Error(`The course shelf "${key}" has no cover paint`)
+    return { key, name, look: { picture: 'book', paint: playlistPaint } }
   }),
 )
 

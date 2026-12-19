@@ -3,7 +3,7 @@ import { BAR_CATALOG, barOf, useSettings, type BarAction } from '@/entities/sett
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { Archive, Ellipsis, Folder, FolderOutput, Heart, Trash2, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useFolderName, type ShelvedFolder } from '@/entities/library'
+import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
 import { FloatingActions, SelectAct, SelectDock } from '@/shared/ui'
 import { DropZone, useCarrying } from '@/widgets/collection'
 import { Button } from '@/shared/ui/primitives/button'
@@ -11,13 +11,13 @@ import type { LibraryPage } from '../model/use-library-page'
 
 export function SelectionBar({
   page,
-  folder,
+  playlist,
 }: {
   page: LibraryPage
-  folder: ShelvedFolder | null
+  playlist: ShelvedPlaylist | null
 }) {
   const { t } = useTranslation('songs')
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   const carrying = useCarrying()
   const { select } = page
   const noSongs = select.songs.length === 0
@@ -72,8 +72,8 @@ export function SelectionBar({
     (action) => !chosen.includes(action) && allowed(action),
   )
   if (carrying) {
-    const parent = folder?.parent
-      ? page.layout.folders.find((each) => each.id === folder.parent)
+    const parent = playlist?.parent
+      ? page.layout.playlists.find((each) => each.id === playlist.parent)
       : undefined
     return (
       <FloatingActions>
@@ -83,7 +83,7 @@ export function SelectionBar({
           data-takes-tab-bar=""
           className="flex w-[min(24rem,calc(100vw-2rem))] gap-1 rounded-card border border-border bg-raised p-1 elevation-float"
         >
-          {folder && page.may('moveOut') ? (
+          {playlist && page.may('moveOut') ? (
             <DropZone
               zone="out"
               label={t('drag.moveOut', {

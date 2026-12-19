@@ -1,26 +1,26 @@
 import { Link, useParams } from '@tanstack/react-router'
 import { RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { folderArchive, useFolderName, useLibraryLayout } from '@/entities/library'
+import { playlistArchive, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import { useLibraryActs } from '@/features/manage-items'
 import { BackButton, ButtonLink, NotFound } from '@/shared/ui'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
-export function FolderArchivedPage() {
+export function PlaylistArchivedPage() {
   const { t } = useTranslation('songs')
-  const { folderId } = useParams({ from: '/shell/songs/folders/$folderId/archived' })
+  const { playlistId } = useParams({ from: '/shell/songs/playlists/$playlistId/archived' })
   const layout = useLibraryLayout()
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   const acts = useLibraryActs()
-  const folder = layout.folders.find((each) => each.id === folderId)
-  if (!folder)
+  const playlist = layout.playlists.find((each) => each.id === playlistId)
+  if (!playlist)
     return (
       <NotFound>
         <ButtonLink render={<Link to="/songs" />}>{t('title')}</ButtonLink>
       </NotFound>
     )
-  const songs = folderArchive(layout, folder.id)
+  const songs = playlistArchive(layout, playlist.id)
   const items: ShelfItem[] = songs.map((entry) => ({
     key: `song:${entry.id}`,
     entry,
@@ -37,7 +37,7 @@ export function FolderArchivedPage() {
   return (
     <ShelfList
       title={t('playlist.archived')}
-      back={<BackButton label={t('playlist.up', { name: nameOf(folder) })} />}
+      back={<BackButton label={t('playlist.up', { name: nameOf(playlist) })} />}
       when={t('table.archived')}
       search={t('archive.search')}
       items={items}

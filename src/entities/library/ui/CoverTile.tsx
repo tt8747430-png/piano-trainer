@@ -1,6 +1,6 @@
 import { cn } from '@/shared/lib'
 import { PAINT } from '@/shared/ui'
-import type { FolderLook } from '../model/types'
+import type { CoverLook } from '../model/types'
 
 function Page({ x, y, turn }: { x: number; y: number; turn: number }) {
   return (
@@ -27,12 +27,12 @@ function Page({ x, y, turn }: { x: number; y: number; turn: number }) {
   )
 }
 
-export function FolderTile({
+export function CoverTile({
   look,
   large = false,
   className,
 }: {
-  look: FolderLook
+  look: CoverLook
   large?: boolean
   className?: string
 }) {

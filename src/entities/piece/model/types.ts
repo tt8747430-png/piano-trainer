@@ -1,5 +1,5 @@
 import type { PlaybackOptions } from '@/shared/lib/arrangement'
-import type { FolderLook } from '@/entities/library/@x/piece'
+import type { CoverLook } from '@/entities/library/@x/piece'
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
 import {
@@ -272,7 +272,7 @@ export type Entry = Piece | Listing
 export interface Collection {
   readonly id: string
   readonly name: LocalText
-  readonly look?: FolderLook
+  readonly look?: CoverLook
   readonly entries: readonly Entry[]
 }
 

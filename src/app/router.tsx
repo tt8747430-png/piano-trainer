@@ -84,11 +84,12 @@ import { searchSearch } from './routes/search-search'
 import {
   songsHomeSearch,
   allSongsSearch,
-  folderSearch,
+  playlistSearch,
   validateJoinGroupSearch,
   validateSharedSongSearch,
 } from './routes/songs-search'
 import { remembered, restoreView } from './routes/remember'
+import { toPlaylistPath } from './routes/moved-paths'
 import {
   CHORD_FINDER_KEPT,
   chordFinderSearch,
@@ -435,10 +436,10 @@ const groupRoute = createRoute({
   path: '/songs/groups/$groupId',
   component: lazyRouteComponent(groupsScreens, 'GroupPage'),
 })
-const sharedFolderRoute = createRoute({
+const sharedPlaylistRoute = createRoute({
   getParentRoute: () => shellRoute,
-  path: '/songs/shared-folders/$sharedId',
-  component: lazyRouteComponent(groupsScreens, 'SharedFolderPage'),
+  path: '/songs/shared-playlists/$sharedId',
+  component: lazyRouteComponent(groupsScreens, 'SharedPlaylistPage'),
 })
 const sharedSongRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -458,28 +459,38 @@ const pieceRoute = createRoute({
   },
   component: lazyRouteComponent(songsScreens, 'PiecePage'),
 })
-const folderRoute = createRoute({
+const movedPlaylistRoute = createRoute({
   getParentRoute: () => shellRoute,
-  path: '/songs/folders/$folderId',
-  notFoundComponent: notFoundIn('songs'),
-  ...folderSearch,
-  beforeLoad: async ({ params, context }) => {
-    const { folderIn } = await songsScreens()
-    const { songs, library } = context
-    if (!folderIn(songs, library.getState(), params.folderId)) throw notFound()
-  },
-  component: lazyRouteComponent(songsScreens, 'FolderPage'),
+  path: '/songs/folders/$',
+  beforeLoad: toPlaylistPath,
 })
-const folderArchivedRoute = createRoute({
+const movedSharedPlaylistRoute = createRoute({
   getParentRoute: () => shellRoute,
-  path: '/songs/folders/$folderId/archived',
+  path: '/songs/shared-folders/$',
+  beforeLoad: toPlaylistPath,
+})
+const playlistRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/songs/playlists/$playlistId',
+  notFoundComponent: notFoundIn('songs'),
+  ...playlistSearch,
+  beforeLoad: async ({ params, context }) => {
+    const { playlistIn } = await songsScreens()
+    const { songs, library } = context
+    if (!playlistIn(songs, library.getState(), params.playlistId)) throw notFound()
+  },
+  component: lazyRouteComponent(songsScreens, 'PlaylistPage'),
+})
+const playlistArchivedRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/songs/playlists/$playlistId/archived',
   notFoundComponent: notFoundIn('songs'),
   beforeLoad: async ({ params, context }) => {
-    const { folderIn } = await songsScreens()
+    const { playlistIn } = await songsScreens()
     const { songs, library } = context
-    if (!folderIn(songs, library.getState(), params.folderId)) throw notFound()
+    if (!playlistIn(songs, library.getState(), params.playlistId)) throw notFound()
   },
-  component: lazyRouteComponent(songsScreens, 'FolderArchivedPage'),
+  component: lazyRouteComponent(songsScreens, 'PlaylistArchivedPage'),
 })
 const allSongsRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -948,14 +959,16 @@ const routeTree = rootRoute.addChildren([
     groupsRoute,
     joinGroupRoute,
     groupRoute,
-    sharedFolderRoute,
+    sharedPlaylistRoute,
     publicSongRoute,
     pieceRoute,
-    folderRoute,
+    playlistRoute,
+    movedPlaylistRoute,
+    movedSharedPlaylistRoute,
     allSongsRoute,
     archiveRoute,
     trashRoute,
-    folderArchivedRoute,
+    playlistArchivedRoute,
     sectionRoute,
     courseRoute,
     chordsRoute,

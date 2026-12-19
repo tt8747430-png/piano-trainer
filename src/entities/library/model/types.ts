@@ -3,7 +3,7 @@ import { isOneOf } from '@/shared/lib'
 import type { Paint } from '@/shared/ui'
 import type { CollectionId, SavedCollection } from './collection'
 
-export const FOLDER_PICTURES = [
+export const COVER_PICTURES = [
   'music',
   'piano',
   'mic',
@@ -17,25 +17,25 @@ export const FOLDER_PICTURES = [
   'sun',
   'leaf',
 ] as const
-export type FolderPicture = (typeof FOLDER_PICTURES)[number]
-export const isFolderPicture = isOneOf(FOLDER_PICTURES)
+export type CoverPicture = (typeof COVER_PICTURES)[number]
+export const isCoverPicture = isOneOf(COVER_PICTURES)
 
-export const FOLDER_PAINTS = [
+export const COVER_PAINTS = [
   'sand',
   'sky',
   'grass',
   'yellow',
   'lilac',
 ] as const satisfies readonly Paint[]
-export type FolderPaint = (typeof FOLDER_PAINTS)[number]
+export type CoverPaint = (typeof COVER_PAINTS)[number]
 
-export interface FolderLook {
-  readonly picture: FolderPicture
-  readonly paint: FolderPaint
+export interface CoverLook {
+  readonly picture: CoverPicture
+  readonly paint: CoverPaint
 }
 
 export interface SongCollection extends SavedCollection<'songs'> {
-  readonly look: FolderLook
+  readonly look: CoverLook
 }
 
 export interface Placement {
@@ -47,7 +47,7 @@ export interface Placement {
 export type ShelfRecord = SongCollection | Placement
 
 export interface SongPlace {
-  readonly folder: CollectionId | null
+  readonly playlist: CollectionId | null
   readonly index: number
 }
 
@@ -59,9 +59,9 @@ export type ArchiveEntry =
       readonly at: number
     }
   | {
-      readonly kind: 'folder'
-      readonly folder: ShelfRecord
-      readonly subfolders: readonly ShelfRecord[]
+      readonly kind: 'playlist'
+      readonly playlist: ShelfRecord
+      readonly subplaylists: readonly ShelfRecord[]
       readonly index: number
       readonly at: number
     }
@@ -81,18 +81,18 @@ export type SortDirection = (typeof SORT_DIRECTIONS)[number]
 export const sortStarts = (sort: LibrarySort): SortDirection =>
   sort === 'title' || sort === 'composer' ? 'ascending' : 'descending'
 
-export const FOLDER_NAME_MAX = 40
-export const MOST_FOLDERS = 100
+export const PLAYLIST_NAME_MAX = 40
+export const MOST_PLAYLISTS = 100
 export const MOST_PIECES = 500
 
 const PIECE_ID_MAX = 100
 
-export function folderName(text: string): string | null {
+export function playlistName(text: string): string | null {
   const name = text.trim()
-  return name.length > 0 && name.length <= FOLDER_NAME_MAX ? name : null
+  return name.length > 0 && name.length <= PLAYLIST_NAME_MAX ? name : null
 }
 
 export const isPieceIdText = (value: unknown): value is PieceId =>
   typeof value === 'string' && value.length > 0 && value.length <= PIECE_ID_MAX
 
-export const DEFAULT_FOLDER_LOOK: FolderLook = { picture: 'music', paint: 'sand' }
+export const DEFAULT_PLAYLIST_LOOK: CoverLook = { picture: 'music', paint: 'sand' }

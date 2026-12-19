@@ -2,8 +2,8 @@ export const BAR_SURFACES = [
   'select.songs',
   'swipe.songs.leading',
   'swipe.songs.trailing',
-  'swipe.folders.leading',
-  'swipe.folders.trailing',
+  'swipe.playlists.leading',
+  'swipe.playlists.trailing',
 ] as const
 export type BarSurface = (typeof BAR_SURFACES)[number]
 export type BarAction = 'favourite' | 'edit' | 'move' | 'export' | 'archive' | 'delete'
@@ -12,24 +12,24 @@ export const BAR_CATALOG: Readonly<Record<BarSurface, readonly BarAction[]>> = {
   'select.songs': ['favourite', 'move', 'export', 'archive', 'delete'],
   'swipe.songs.leading': ['favourite', 'move', 'archive', 'delete'],
   'swipe.songs.trailing': ['favourite', 'move', 'archive', 'delete'],
-  'swipe.folders.leading': ['edit', 'move', 'archive', 'delete'],
-  'swipe.folders.trailing': ['edit', 'move', 'archive', 'delete'],
+  'swipe.playlists.leading': ['edit', 'move', 'archive', 'delete'],
+  'swipe.playlists.trailing': ['edit', 'move', 'archive', 'delete'],
 }
 
 const BAR_LIMITS: Readonly<Record<BarSurface, { readonly min: number; readonly max: number }>> = {
   'select.songs': { min: 1, max: 4 },
   'swipe.songs.leading': { min: 0, max: 2 },
   'swipe.songs.trailing': { min: 0, max: 2 },
-  'swipe.folders.leading': { min: 0, max: 2 },
-  'swipe.folders.trailing': { min: 0, max: 2 },
+  'swipe.playlists.leading': { min: 0, max: 2 },
+  'swipe.playlists.trailing': { min: 0, max: 2 },
 }
 
 export const DEFAULT_BARS: Readonly<Record<BarSurface, readonly BarAction[]>> = {
   'select.songs': ['move', 'favourite', 'archive'],
   'swipe.songs.leading': ['favourite'],
   'swipe.songs.trailing': ['move', 'archive'],
-  'swipe.folders.leading': ['edit'],
-  'swipe.folders.trailing': ['move', 'archive'],
+  'swipe.playlists.leading': ['edit'],
+  'swipe.playlists.trailing': ['move', 'archive'],
 }
 
 export type Bars = Readonly<Partial<Record<BarSurface, readonly BarAction[]>>>

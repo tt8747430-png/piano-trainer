@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { FolderLook } from '@/entities/library'
+import type { CoverLook } from '@/entities/library'
 import {
   DEFAULT_COURSE_LOOK,
   courseShelves,
@@ -36,7 +36,7 @@ export function NewLearnItemSheet({
   const courses = useEditableCourses()
   const [name, setName] = useState('')
   const [into, setInto] = useState<string>(NO_COURSE)
-  const [look, setLook] = useState<FolderLook>(DEFAULT_COURSE_LOOK)
+  const [look, setLook] = useState<CoverLook>(DEFAULT_COURSE_LOOK)
   const [from, setFrom] = useState<string>(EMPTY)
   const shelves = courseShelves()
   const [shelf, setShelf] = useState<string | null>(null)
