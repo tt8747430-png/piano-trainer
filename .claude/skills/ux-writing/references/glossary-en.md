@@ -59,20 +59,20 @@ uses the term here; a term changes here first, then everywhere it is used. The R
 
 ## Theory
 
-| Term                            | Never                         | Note                                                       |
-| ------------------------------- | ----------------------------- | ---------------------------------------------------------- |
-| semitone, whole tone            | half step, whole step         | "up a semitone"                                            |
-| interval                        |                               | minor 2nd … octave; tritone                                |
-| root                            | base note                     | root position, 1st inversion                               |
-| voicing, voice leading          |                               | close, open, rootless                                      |
-| chord quality                   | chord kind                    | "Chord type" as the field label                            |
-| scale, mode                     |                               | major, natural minor; Dorian…                              |
-| tonic, subdominant, dominant    | function (as a label)         | secondary dominant                                         |
-| leading note                    | leading tone                  |                                                            |
-| progression                     | chord sequence                |                                                            |
-| cadence                         |                               | perfect, imperfect, plagal, half, deceptive, Phrygian half |
-| Roman numeral, Nashville number |                               |                                                            |
-| accompaniment pattern           | rhythm, groove (as the class) | "pattern" alone where the screen is about accompaniment    |
+| Term                            | Never                         | Note                                                                                                        |
+| ------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| semitone, whole tone            | half step, whole step         | "up a semitone"                                                                                             |
+| interval                        |                               | minor 2nd … octave; tritone                                                                                 |
+| root                            | base note                     | root position, 1st inversion                                                                                |
+| voicing, voice leading          |                               | close, open, rootless                                                                                       |
+| chord quality                   | chord kind                    | "Chord type" as the field label                                                                             |
+| scale, mode                     |                               | major, natural minor; Dorian…                                                                               |
+| tonic, subdominant, dominant    | function (as a label)         | secondary dominant                                                                                          |
+| leading note                    | leading tone                  |                                                                                                             |
+| progression                     | chord sequence                |                                                                                                             |
+| cadence                         |                               | authentic (perfect, imperfect), plagal, half, deceptive, Phrygian half: the American names the quiz teaches |
+| Roman numeral, Nashville number |                               |                                                                                                             |
+| accompaniment pattern           | rhythm, groove (as the class) | "pattern" alone where the screen is about accompaniment                                                     |
 
 ## Playback and practice
 
@@ -106,7 +106,7 @@ uses the term here; a term changes here first, then everywhere it is used. The R
 | enharmonic spelling | respell                        | "Equivalent chord" for a chord symbol's other name                     |
 | publish, unpublish  |                                | draft, version                                                         |
 | delete, remove      | erase, trash                   | Delete destroys; Remove takes out of a place and keeps the thing       |
-| Settings            | Options, Preferences           |                                                                        |
+| Settings            | Options, Preferences           | For the app's own settings; a quiz's setup may say Options             |
 
 ## Form
 

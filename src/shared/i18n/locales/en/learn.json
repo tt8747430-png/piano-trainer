@@ -137,7 +137,7 @@
     "share": "Share",
     "shareLink": "Share link",
     "shared": "Link copied",
-    "shareFailed": "The link could not be shared",
+    "shareFailed": "The link couldn’t be shared",
     "reset": "Reset progress",
     "resetDone": "Progress reset",
     "undo": "Undo",
@@ -217,7 +217,7 @@
       "addVersion": "Add a version",
       "removeVersion": "Remove version {{n}}",
       "editMusic": "Edit music",
-      "notShown": "Shown here once it reads",
+      "notShown": "Shown here once it can be read",
       "clef": "Clef",
       "treble": "Treble",
       "bass": "Bass",
@@ -281,8 +281,8 @@
       "image": "Picture"
     },
     "back": "Back to the lesson",
-    "editorsOnly": "Only an editor edits a lesson",
-    "unreadable": "Every text needs words in both languages, and every example must read. Put them right, then publish.",
+    "editorsOnly": "Only editors can edit lessons",
+    "unreadable": "Every text needs both languages, and every example must be readable. Correct them, then publish.",
     "order": {
       "name": "Name",
       "addBack": "Or add one back",
@@ -296,10 +296,10 @@
       "addLesson": "Add lesson",
       "addChapter": "Add chapter",
       "adding": "Adding…",
-      "addFailed": "It could not be made: one of that name may be there already."
+      "addFailed": "Couldn’t create it. One with that name may already exist."
     },
     "courses": {
-      "editorsOnly": "Only an editor manages the courses",
+      "editorsOnly": "Only editors can manage courses",
       "empty": "No courses on this shelf. A course’s Shelf puts it here."
     },
     "journey": {
@@ -308,7 +308,7 @@
       "chapterN": "Chapter {{n}}",
       "lesson": "Lesson",
       "goal": "Goal",
-      "unreadable": "The title, the goal and every chapter’s name need words in both languages. Put them right, then publish.",
+      "unreadable": "The title, the goal and every chapter’s name need both languages. Correct them, then publish.",
       "chapterName": "Chapter name",
       "steps": "Steps: {{title}}",
       "check": "Check",
@@ -321,7 +321,7 @@
       "name": "Name",
       "create": "Create course",
       "creating": "Creating…",
-      "createFailed": "The course could not be made: a course of that name may be there already.",
+      "createFailed": "Couldn’t create the course. One with that name may already exist.",
       "fewerWeeks": "Fewer weeks",
       "moreWeeks": "More weeks",
       "line": "Line",
@@ -330,8 +330,8 @@
       "stage": "Level",
       "weeks": "Length",
       "back": "Back to the course",
-      "editorsOnly": "Only an editor edits a course",
-      "unreadable": "The title and the summary need words in both languages. Put them right, then publish."
+      "editorsOnly": "Only editors can edit courses",
+      "unreadable": "The title and the summary need both languages. Correct them, then publish."
     },
     "example": {
       "answer": "Answer",
@@ -346,7 +346,7 @@
       "notesInfo": "Each note with its octave, its value after a slash (2 a half, 8 an eighth), r a rest: E4 G4/2 r.",
       "bassInfo": "The left hand’s line, written as the notes are: C3/1.",
       "numeralsInfo": "Roman numerals, a space between them: ii V I.",
-      "unread": "“{{word}}” doesn’t read",
+      "unread": "“{{word}}” can’t be read",
       "empty": "Write the example here"
     },
     "kinds": {

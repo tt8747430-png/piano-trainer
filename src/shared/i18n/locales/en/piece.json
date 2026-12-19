@@ -54,7 +54,7 @@
   "delete": "Delete",
   "share": "Share",
   "shareCopied": "Link copied",
-  "shareFailed": "The link could not be made here.",
+  "shareFailed": "The link couldn’t be made here.",
   "shareTooLong": "This song is too long to fit in a link.",
   "scaleOf": "Scale: {{scale}}",
   "aboutMore": "More",

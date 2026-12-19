@@ -66,8 +66,8 @@
   "tempoField": {
     "beat": "Beat",
     "bpm": "BPM",
-    "slower": "One beat a minute slower",
-    "faster": "One beat a minute faster",
+    "slower": "1 BPM slower",
+    "faster": "1 BPM faster",
     "hear": "Hear the tempo",
     "text": "Tempo text",
     "noText": "None",
@@ -268,7 +268,7 @@
       "chordNames": "Chord symbols",
       "positions": "Chord positions",
       "lyrics": "Lyrics",
-      "fingers": "Finger numbers",
+      "fingers": "Fingering",
       "noteNames": "Note names",
       "noteColours": "Note colours",
       "shapeNotes": "Shape notes",
@@ -281,7 +281,7 @@
       "hearChord": "Play the whole chord",
       "hearFixed": "Fixed velocity"
     },
-    "lastStaff": "The last staff in sight stays",
+    "lastStaff": "The last staff shown can’t be hidden",
     "letters": {
       "label": "Letter keys",
       "dorico": "Dorico’s",

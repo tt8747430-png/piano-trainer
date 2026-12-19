@@ -297,7 +297,7 @@
     "passwordInfo": "At least 8 characters. A longer phrase is stronger than a short, clever one.",
     "haveAccount": "Already have an account?",
     "signIn": "Sign in",
-    "agreement": "By creating an account, you agree to the <terms>Terms</terms> and the <privacy>Privacy notice</privacy>.",
+    "agreement": "By creating an account, you agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
     "checkTitle": "Check your email",
     "check": "We sent a link to {{email}}. Open it on this device to finish creating your account."
   },
