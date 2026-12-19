@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
@@ -40,6 +40,33 @@ import { SYSTEM_GAP, SheetPages } from './SheetPages'
 
 const FULL_WIDTH = 760
 const LEAST_SCALE = 0.62
+
+function useSystems({
+  score,
+  performance,
+  scale,
+  chordSymbols,
+  staffNames,
+  room,
+  most,
+}: {
+  readonly score: Score
+  readonly performance: Performance
+  readonly scale: number
+  readonly chordSymbols: boolean
+  readonly staffNames: StaffLabels
+  readonly room: number
+  readonly most: number | undefined
+}): readonly ScoreSystem[] {
+  const widths = useMemo(
+    () => measureWidths(score, scale, chordSymbols, staffNames),
+    [score, scale, chordSymbols, staffNames],
+  )
+  return useMemo(
+    () => (Number.isFinite(room) ? scoreSystems(score, performance, { room, widths, most }) : []),
+    [score, performance, room, widths, most],
+  )
+}
 
 export function SheetSystems({
   score,
@@ -127,10 +154,9 @@ export function SheetSystems({
         : across
   const margin = pages ? PAGE.margin : 0
   const inner = phonePage ? seen : pages ? PAGE.width - 2 * margin : width
-  const widths = measureWidths(score, scale, chordSymbols, staffNames)
   const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
   const most = phonePage ? PHONE_PAGE_MOST : undefined
-  const systems = scoreSystems(score, performance, { room, widths, most })
+  const systems = useSystems({ score, performance, scale, chordSymbols, staffNames, room, most })
 
   const playingBar = performance.beatGroups[current]?.bar
   const onLine = (each: ScoreSystem) =>
