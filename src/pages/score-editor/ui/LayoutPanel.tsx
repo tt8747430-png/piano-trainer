@@ -59,6 +59,7 @@ import {
   BEAM_SLANTS,
   SLUR_CURVATURES,
   ENGRAVING_RANGE,
+  PERCENT_MEASURES,
   MULTI_REST_STYLES,
   type EngravingMeasure,
   type TextFont,
@@ -144,6 +145,7 @@ const MARK_MEASURES = [
   'dynamicsDistance',
   'hairpinThickness',
   'hairpinOpening',
+  'fingeringSize',
 ] satisfies readonly EngravingMeasure[]
 
 const useNumber = () => {
@@ -607,6 +609,19 @@ export function LayoutPanel() {
   const { t } = useTranslation(['editor', 'music'])
   const list = useListFormat()
   const number = useNumber()
+  const sliders = (measures: readonly EngravingMeasure[]) =>
+    measures.map((measure) => (
+      <NumberSlider
+        key={measure}
+        label={t(`layout.engravingMeasures.${measure}`)}
+        unit={t(
+          PERCENT_MEASURES.includes(measure) ? 'layout.units.percent' : 'layout.units.spaces',
+        )}
+        range={ENGRAVING_RANGE[measure]}
+        value={layout[measure]}
+        onChange={(value) => setRule({ [measure]: value })}
+      />
+    ))
   const { actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const [of, setOf] = useState<LayoutRef>('score')
@@ -973,16 +988,7 @@ export function LayoutPanel() {
           'engraving',
           `${t(`layout.beamSlantChoices.${layout.beamSlant}`)} · ${t(`layout.slurCurvatureChoices.${layout.slurCurvature}`)}`,
           <>
-            {LINE_MEASURES.map((measure) => (
-              <NumberSlider
-                key={measure}
-                label={t(`layout.engravingMeasures.${measure}`)}
-                unit={t(measure === 'graceScale' ? 'layout.units.percent' : 'layout.units.spaces')}
-                range={ENGRAVING_RANGE[measure]}
-                value={layout[measure]}
-                onChange={(value) => setRule({ [measure]: value })}
-              />
-            ))}
+            {sliders(LINE_MEASURES)}
             <span>{t('layout.beamSlant')}</span>
             <Choice
               look="rows"
@@ -1021,18 +1027,7 @@ export function LayoutPanel() {
         {fold(
           'markPlacement',
           `${number(layout.dynamicsDistance)} ${t('layout.units.spaces')}`,
-          <>
-            {MARK_MEASURES.map((measure) => (
-              <NumberSlider
-                key={measure}
-                label={t(`layout.engravingMeasures.${measure}`)}
-                unit={t('layout.units.spaces')}
-                range={ENGRAVING_RANGE[measure]}
-                value={layout[measure]}
-                onChange={(value) => setRule({ [measure]: value })}
-              />
-            ))}
-          </>,
+          <>{sliders(MARK_MEASURES)}</>,
         )}
         {fold(
           'tuplets',
@@ -1131,20 +1126,24 @@ export function LayoutPanel() {
             {printRow('majorSeventh', MAJOR_SEVENTHS, 0)}
             {printRow('minor', MINORS, 1)}
             {printRow('diminished', DIMINISHEDS, 2)}
+            {sliders(['chordDistance'])}
           </>,
         )}
         {fold(
           'lyrics',
           t(`layout.lyricsPlaceChoices.${layout.lyricsPlace}`),
-          <TitledSegmented
-            label={t('layout.lyricsPlace')}
-            value={layout.lyricsPlace}
-            options={LYRICS_PLACES.map((each) => ({
-              value: each,
-              label: t(`layout.lyricsPlaceChoices.${each}`),
-            }))}
-            onChange={(lyricsPlace) => set({ lyricsPlace })}
-          />,
+          <>
+            <TitledSegmented
+              label={t('layout.lyricsPlace')}
+              value={layout.lyricsPlace}
+              options={LYRICS_PLACES.map((each) => ({
+                value: each,
+                label: t(`layout.lyricsPlaceChoices.${each}`),
+              }))}
+              onChange={(lyricsPlace) => set({ lyricsPlace })}
+            />
+            {sliders(['lyricsDistance', 'verseGap', 'wordGap', 'extenderThickness'])}
+          </>,
         )}
         {fold(
           'text',

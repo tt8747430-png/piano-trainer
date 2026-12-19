@@ -85,6 +85,7 @@ export {
   SLUR_CURVATURES,
   ENGRAVING_RANGE,
   ENGRAVING_MEASURES,
+  PERCENT_MEASURES,
   MULTI_REST_STYLES,
   type MultiRestStyle,
   type EngravingMeasure,

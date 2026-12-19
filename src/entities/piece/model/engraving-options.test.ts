@@ -49,4 +49,16 @@ describe('engraving options, as Dorico’s Engraving Options', () => {
     })
     expect(v.is(notationRulesSchema, rules)).toBe(true)
   })
+
+  it('keeps chord symbol, lyric and fingering spacing', () => {
+    const rules = savedNotation({ chordDistance: 2, verseGap: 150, wordGap: 1, fingeringSize: 60 })
+    expect(notationStyleOf(rules, undefined)).toMatchObject({
+      chordDistance: 2,
+      verseGap: 150,
+      wordGap: 1,
+      fingeringSize: 60,
+      lyricsDistance: NOTATION_STYLE.lyricsDistance,
+    })
+    expect(v.is(notationRulesSchema, rules)).toBe(true)
+  })
 })

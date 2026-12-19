@@ -697,7 +697,13 @@
       "articulationDistance": "Расстояние штрихов от ноты",
       "dynamicsDistance": "Расстояние динамики от нотного стана",
       "hairpinThickness": "Толщина вилок",
-      "hairpinOpening": "Раствор вилок"
+      "hairpinOpening": "Раствор вилок",
+      "chordDistance": "Расстояние от нотного стана",
+      "lyricsDistance": "Расстояние от нотного стана",
+      "verseGap": "Интервал между куплетами",
+      "extenderThickness": "Толщина линии распева",
+      "wordGap": "Промежуток между словами",
+      "fingeringSize": "Размер аппликатуры"
     },
     "multiRestStyle": "Многотактовые паузы",
     "multiRestStyleChoices": {

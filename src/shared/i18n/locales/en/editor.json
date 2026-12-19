@@ -689,7 +689,13 @@
       "articulationDistance": "Articulation distance from the note",
       "dynamicsDistance": "Dynamics distance from the staff",
       "hairpinThickness": "Hairpin thickness",
-      "hairpinOpening": "Hairpin opening"
+      "hairpinOpening": "Hairpin opening",
+      "chordDistance": "Distance from the staff",
+      "lyricsDistance": "Distance from the staff",
+      "verseGap": "Gap between verses",
+      "extenderThickness": "Extender line thickness",
+      "wordGap": "Gap between words",
+      "fingeringSize": "Fingering size"
     },
     "multiRestStyle": "Multi-bar rests",
     "multiRestStyleChoices": {

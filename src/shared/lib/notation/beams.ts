@@ -50,6 +50,12 @@ export interface NotationStyle {
   readonly dynamicsDistance: number
   readonly hairpinThickness: number
   readonly hairpinOpening: number
+  readonly chordDistance: number
+  readonly lyricsDistance: number
+  readonly verseGap: number
+  readonly extenderThickness: number
+  readonly wordGap: number
+  readonly fingeringSize: number
   readonly multiRestStyle: MultiRestStyle
 }
 
@@ -69,7 +75,18 @@ export const ENGRAVING_RANGE = {
   dynamicsDistance: { min: 0.5, max: 8, step: 0.5, standard: 3 },
   hairpinThickness: { min: 0.05, max: 0.4, step: 0.01, standard: 0.17 },
   hairpinOpening: { min: 0.5, max: 4, step: 0.25, standard: 1.5 },
+  chordDistance: { min: 0.25, max: 8, step: 0.25, standard: 0.5 },
+  lyricsDistance: { min: 0, max: 4, step: 0.25, standard: 1 },
+  verseGap: { min: 100, max: 300, step: 10, standard: 100 },
+  extenderThickness: { min: 0.05, max: 0.25, step: 0.01, standard: 0.13 },
+  wordGap: { min: 0, max: 3, step: 0.1, standard: 0.6 },
+  fingeringSize: { min: 25, max: 100, step: 5, standard: 75 },
 } as const
+export const PERCENT_MEASURES: readonly EngravingMeasure[] = [
+  'graceScale',
+  'verseGap',
+  'fingeringSize',
+]
 export type EngravingMeasure = keyof typeof ENGRAVING_RANGE
 export const ENGRAVING_MEASURES = [
   'stemThickness',
@@ -82,6 +99,12 @@ export const ENGRAVING_MEASURES = [
   'dynamicsDistance',
   'hairpinThickness',
   'hairpinOpening',
+  'chordDistance',
+  'lyricsDistance',
+  'verseGap',
+  'extenderThickness',
+  'wordGap',
+  'fingeringSize',
 ] satisfies readonly EngravingMeasure[]
 export const MULTI_REST_STYLES = ['hBar', 'symbols'] as const
 export type MultiRestStyle = (typeof MULTI_REST_STYLES)[number]
@@ -107,6 +130,12 @@ export const NOTATION_STYLE: NotationStyle = {
   dynamicsDistance: ENGRAVING_RANGE.dynamicsDistance.standard,
   hairpinThickness: ENGRAVING_RANGE.hairpinThickness.standard,
   hairpinOpening: ENGRAVING_RANGE.hairpinOpening.standard,
+  chordDistance: ENGRAVING_RANGE.chordDistance.standard,
+  lyricsDistance: ENGRAVING_RANGE.lyricsDistance.standard,
+  verseGap: ENGRAVING_RANGE.verseGap.standard,
+  extenderThickness: ENGRAVING_RANGE.extenderThickness.standard,
+  wordGap: ENGRAVING_RANGE.wordGap.standard,
+  fingeringSize: ENGRAVING_RANGE.fingeringSize.standard,
   multiRestStyle: 'hBar',
 }
 

@@ -151,6 +151,12 @@ export interface NotationRules {
   readonly dynamicsDistance?: number
   readonly hairpinThickness?: number
   readonly hairpinOpening?: number
+  readonly chordDistance?: number
+  readonly lyricsDistance?: number
+  readonly verseGap?: number
+  readonly extenderThickness?: number
+  readonly wordGap?: number
+  readonly fingeringSize?: number
   readonly multiRestStyle?: MultiRestStyle
 }
 
@@ -184,6 +190,12 @@ const STANDARD_NOTATION: FullNotation = {
   dynamicsDistance: NOTATION_STYLE.dynamicsDistance,
   hairpinThickness: NOTATION_STYLE.hairpinThickness,
   hairpinOpening: NOTATION_STYLE.hairpinOpening,
+  chordDistance: NOTATION_STYLE.chordDistance,
+  lyricsDistance: NOTATION_STYLE.lyricsDistance,
+  verseGap: NOTATION_STYLE.verseGap,
+  extenderThickness: NOTATION_STYLE.extenderThickness,
+  wordGap: NOTATION_STYLE.wordGap,
+  fingeringSize: NOTATION_STYLE.fingeringSize,
   multiRestStyle: NOTATION_STYLE.multiRestStyle,
 }
 
@@ -209,6 +221,12 @@ export const NOTATION_RULES = [
   'dynamicsDistance',
   'hairpinThickness',
   'hairpinOpening',
+  'chordDistance',
+  'lyricsDistance',
+  'verseGap',
+  'extenderThickness',
+  'wordGap',
+  'fingeringSize',
   'multiRestStyle',
 ] as const satisfies readonly (keyof NotationRules)[]
 
@@ -512,6 +530,12 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   dynamicsDistance: v.optional(within(ENGRAVING_RANGE.dynamicsDistance)),
   hairpinThickness: v.optional(within(ENGRAVING_RANGE.hairpinThickness)),
   hairpinOpening: v.optional(within(ENGRAVING_RANGE.hairpinOpening)),
+  chordDistance: v.optional(within(ENGRAVING_RANGE.chordDistance)),
+  lyricsDistance: v.optional(within(ENGRAVING_RANGE.lyricsDistance)),
+  verseGap: v.optional(within(ENGRAVING_RANGE.verseGap)),
+  extenderThickness: v.optional(within(ENGRAVING_RANGE.extenderThickness)),
+  wordGap: v.optional(within(ENGRAVING_RANGE.wordGap)),
+  fingeringSize: v.optional(within(ENGRAVING_RANGE.fingeringSize)),
   multiRestStyle: v.optional(v.picklist(MULTI_REST_STYLES)),
   voiceStems: v.optional(
     v.strictObject({

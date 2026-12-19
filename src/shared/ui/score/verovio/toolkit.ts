@@ -61,6 +61,12 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
     hairpinThickness,
     hairpinOpening,
     multiRestStyle,
+    chordDistance,
+    lyricsDistance,
+    verseGap,
+    extenderThickness,
+    wordGap,
+    fingeringSize,
   } = style ?? NOTATION_STYLE
   const flat = slurCurvature === 'flat'
   return {
@@ -84,6 +90,12 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
     hairpinThickness: hairpinThickness * HALF_SPACES,
     hairpinSize: hairpinOpening * HALF_SPACES,
     multiRestStyle: multiRestStyle === 'symbols' ? 'symbols' : 'default',
+    harmDist: chordDistance * HALF_SPACES,
+    lyricTopMinMargin: lyricsDistance * HALF_SPACES,
+    lyricHeightFactor: verseGap / 100,
+    lyricLineThickness: extenderThickness * HALF_SPACES,
+    lyricWordSpace: wordGap * HALF_SPACES,
+    fingeringScale: fingeringSize / 100,
   }
 }
 
