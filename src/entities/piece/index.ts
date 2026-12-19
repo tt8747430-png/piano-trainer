@@ -334,6 +334,7 @@ export {
   byTime,
   everyNote,
   isHandLayer,
+  isNoteLayer,
   layerStaff,
   lyricsLayer,
   musicToSave,

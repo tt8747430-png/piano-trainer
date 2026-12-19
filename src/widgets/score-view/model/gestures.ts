@@ -1,7 +1,7 @@
 import type { Ref } from 'react'
 import { type Layer, type NoteLayer } from '@/entities/piece'
-import type { Midi, CurveSide, StemSide, Tick } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { Midi, CurveSide, Offset, StemSide, Tick } from '@/shared/lib/music'
+import type { MoveTarget, StaffId } from '@/shared/lib/notation'
 import type { SheetField } from './field-place'
 
 export interface SheetGestures {
@@ -40,6 +40,6 @@ export interface SheetGestures {
   readonly onWedge?:
     ((layer: NoteLayer, from: Tick, to: Tick, wedge: 'cresc' | 'dim') => void) | undefined
   readonly onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
-  readonly onLabelShift?:
-    ((key: string, x: number, y: number, joins: boolean) => boolean) | undefined
+  readonly onItemMove?:
+    ((target: MoveTarget, offset: Offset, joins: boolean) => boolean) | undefined
 }

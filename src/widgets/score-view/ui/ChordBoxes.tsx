@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react'
 import { followDrag, swallowClick, useLatestCallback, zoomOf } from '@/shared/lib'
-import type { Tick } from '@/shared/lib/music'
-import { chordKey, labelReach, type LabelShift } from '@/shared/lib/notation'
+import { NO_OFFSET, type Offset, type Tick } from '@/shared/lib/music'
+import { moveReach } from '@/shared/lib/notation'
 import { chordTop } from '../model/chord-top'
 import { nearestPlace } from '../model/nearest'
 import { ScoreTarget } from './ScoreTarget'
@@ -48,12 +48,12 @@ export function ChordBoxes({
   half,
   rowLift,
   middle,
-  shiftOf,
+  movedBy,
   placeName,
   takes,
   onPick,
   onEdit,
-  onShift,
+  onMove,
   onPlace,
 }: {
   items: readonly ChordBox[]
@@ -63,16 +63,16 @@ export function ChordBoxes({
   half: number
   rowLift: number
   middle: number | null
-  shiftOf: (from: Tick) => LabelShift | undefined
+  movedBy: (from: Tick) => Offset | undefined
   placeName: (tick: Tick) => string
   takes: (from: Tick, to: Tick) => boolean
   onPick: (item: ChordBox) => void
   onEdit: (item: ChordBox) => void
-  onShift: (key: string, x: number, y: number, joins: boolean) => boolean
+  onMove: (from: Tick, offset: Offset, joins: boolean) => boolean
   onPlace: (from: Tick, to: Tick, x: number, y: number, joins: boolean) => boolean
 }) {
   const [guides, setGuides] = useState<Guides | null>(null)
-  const shiftNow = useLatestCallback(onShift)
+  const moveNow = useLatestCallback(onMove)
   const placeNow = useLatestCallback(onPlace)
   const freeNow = useLatestCallback((own: Tick) =>
     places.filter((place) => place === own || takes(own, place)),
@@ -83,7 +83,7 @@ export function ChordBoxes({
     const zoom = zoomOf(event.currentTarget)
     const startX = event.clientX
     const startY = event.clientY
-    const was = shiftOf(item.from) ?? { x: 0, y: 0 }
+    const was = movedBy(item.from) ?? NO_OFFSET
     const lead = item.x - xOf(item.from)
     const before = items[at - 1]
     const after = items[at + 1]
@@ -101,7 +101,7 @@ export function ChordBoxes({
         if (!moved && Math.hypot(dx, dy) < SLIP) return
         moved = true
         let left = item.x + was.x * half + dx
-        let lift = was.y * half + dy
+        let lift = -was.y * half + dy
         const row = Math.abs(lift) < snap
         if (row) lift = 0
         let at: number | null = null
@@ -132,11 +132,11 @@ export function ChordBoxes({
         const to = snapped ?? nearNow(left - lead, item.from) ?? item.from
         drop = {
           to,
-          x: labelReach((left - (xOf(to) + lead)) / half),
-          y: labelReach(lift / half),
+          x: moveReach((left - (xOf(to) + lead)) / half),
+          y: moveReach(-lift / half),
         }
         joins =
-          shiftNow(chordKey(item.from), labelReach((left - item.x) / half), drop.y, joins) || joins
+          moveNow(item.from, { x: moveReach((left - item.x) / half), y: drop.y }, joins) || joins
         setGuides({ row, at, gaps, left, lift, item, place: placeName(to) })
       },
       () => {
@@ -149,7 +149,7 @@ export function ChordBoxes({
     )
   }
   const chosenItem = guides ? null : items.find((item) => item.from === chosen)
-  const chosenShift = chosenItem ? shiftOf(chosenItem.from) : undefined
+  const chosenMove = chosenItem ? movedBy(chosenItem.from) : undefined
   return (
     <>
       {items.map((item, at) => (
@@ -176,8 +176,8 @@ export function ChordBoxes({
           className="pointer-events-none absolute z-20 rounded-mark ring-[1.5px] ring-ring"
           style={frameOf(
             chosenItem,
-            chosenItem.x + (chosenShift?.x ?? 0) * half,
-            rowLift + (chosenShift?.y ?? 0) * half,
+            chosenItem.x + (chosenMove?.x ?? 0) * half,
+            rowLift - (chosenMove?.y ?? 0) * half,
             middle,
           )}
         />

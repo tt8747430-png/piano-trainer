@@ -77,6 +77,9 @@ export type Layer = 'chords' | SingleStaff | HandId
 export type NoteLayer = Exclude<Layer, 'chords'>
 export const isHandLayer = isOneOf<HandId>(HAND_IDS)
 
+export const isNoteLayer = (value: string): value is NoteLayer =>
+  isHandLayer(value) || isSingleStaff(value)
+
 export interface DraftNote {
   readonly midi: Midi
   readonly spelled: SpelledNote

@@ -445,6 +445,14 @@ export {
 } from './spans'
 export { PEDAL_LEVELS, pedalLine, type PedalEvent, type PedalLevel } from './pedal'
 export {
+  isNoOffset,
+  NO_OFFSET,
+  offsetOfPart,
+  offsetsWith,
+  type Offset,
+  type PartOffsets,
+} from './offset'
+export {
   BAR_REPEATS,
   rehearsalLetters,
   barMarksOf,

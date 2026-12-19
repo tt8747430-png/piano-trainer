@@ -12,20 +12,22 @@ import {
   type CreditEdit,
   type TitlePlace,
 } from '@/shared/ui'
-import { CREDITS_SHIFT, HEAD_STEP, TITLE_SHIFT } from '@/shared/ui/score'
+import { HEAD_STEP } from '@/shared/ui/score'
+import { CREDITS_REF, moveOf, TEXT, TITLE_REF } from '@/shared/lib/notation'
+import { NO_OFFSET } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { shiftedLayout } from '@/features/edit-score'
+import { movedLayout } from '@/features/edit-score'
 
 const DRAG_FROM = 8
 
-function useHeadGrab(): (key: string) => (event: PointerEvent<HTMLElement>) => void {
+function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => void {
   const { actions } = useScoreEditorContext()
   const layout = useEditorState((state) => state.draft.layouts.score)
-  return (key) => (event) => {
+  return (ref) => (event) => {
     if (event.button !== 0) return
     event.stopPropagation()
     const zoom = zoomOf(event.currentTarget)
-    const start = layout?.labelShifts?.[key]?.y ?? 0
+    const start = moveOf(layout?.moves, ref, TEXT) ?? NO_OFFSET
     const x = event.clientX
     const y = event.clientY
     let held = false
@@ -33,11 +35,14 @@ function useHeadGrab(): (key: string) => (event: PointerEvent<HTMLElement>) => v
     followDrag(
       (moved) => {
         if (!held && Math.hypot(moved.clientX - x, moved.clientY - y) < DRAG_FROM) return
-        const next = Math.round(start + (moved.clientY - y) / zoom / HEAD_STEP)
-        if (next === at && held) return
+        const next = {
+          x: Math.round(start.x + (moved.clientX - x) / zoom / HEAD_STEP),
+          y: Math.round(start.y - (moved.clientY - y) / zoom / HEAD_STEP),
+        }
+        if (next.x === at.x && next.y === at.y && held) return
         actions.dispatch({
           type: 'layout',
-          layout: shiftedLayout(layout, key, 0, next),
+          layout: movedLayout(layout, ref, TEXT, next),
           joins: held,
         })
         held = true
@@ -80,13 +85,13 @@ export function TitleField({ place }: { place: TitlePlace }) {
   const grab = example ? undefined : headGrab
   return (
     <div className={cn('text-center', place === 'lines' && LINES_HEAD)}>
-      <div data-slot="title-target" onPointerDown={grab?.(TITLE_SHIFT)}>
+      <div data-slot="title-target" onPointerDown={grab?.(TITLE_REF)}>
         <SheetTitle title={meta.title} place={place}>
           {name}
         </SheetTitle>
       </div>
       {!hasCredits(credits) ? null : (
-        <div data-slot="credits-target" onPointerDown={grab?.(CREDITS_SHIFT)}>
+        <div data-slot="credits-target" onPointerDown={grab?.(CREDITS_REF)}>
           {place === 'page' || place === 'phone' ? (
             <PageCredits credits={credits} phone={place === 'phone'} edit={shown} />
           ) : (

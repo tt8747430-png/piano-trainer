@@ -1188,8 +1188,8 @@ class PartWriter {
     }
     if (!marks) return out
     const shown = (kind: string) => {
-      const by = marks.offsets?.[kind]
-      const along = marks.shifts?.[kind]
+      const by = marks.offset?.[kind]?.y
+      const along = marks.offset?.[kind]?.x
       return {
         ...(along ? { 'relative-x': String(along * TENTHS_PER_HALF_SPACE) } : {}),
         ...(marks.hidden?.includes(kind) ? { 'print-object': 'no' } : {}),
@@ -1310,13 +1310,13 @@ class PartWriter {
       if (span.kind !== 'slur' || !stop) continue
       const number = this.slurNumbers.get(span)
       if (number === undefined) continue
-      const at = (span.offsets?.slur ?? 0) + (span.offsets?.slurTail ?? 0)
+      const at = (span.offset?.slur?.y ?? 0) + (span.offset?.slurTail?.y ?? 0)
       out.push(
         tag('slur', {
           type: 'stop',
           number,
           'relative-y': tenths(at),
-          'relative-x': tenths(span.shifts?.slur),
+          'relative-x': tenths(span.offset?.slur?.x),
         }),
       )
       this.slurNumbers.delete(span)
@@ -1332,9 +1332,9 @@ class PartWriter {
           placement: span.side,
           'line-type': span.dashed && 'dashed',
           'print-object': span.hidden && 'no',
-          'relative-y': tenths((span.offsets?.slur ?? 0) + (span.offsets?.slurHead ?? 0)),
-          'relative-x': tenths(span.shifts?.slur),
-          'bezier-y': tenths(span.offsets?.arch),
+          'relative-y': tenths((span.offset?.slur?.y ?? 0) + (span.offset?.slurHead?.y ?? 0)),
+          'relative-x': tenths(span.offset?.slur?.x),
+          'bezier-y': tenths(span.offset?.arch?.y),
         }),
       )
     }
@@ -1359,8 +1359,8 @@ class PartWriter {
             tag(span.words ? 'dashes' : 'wedge', {
               type: 'stop',
               number,
-              'relative-y': tenths(span.offsets?.hairpin),
-              'relative-x': tenths(span.shifts?.hairpin),
+              'relative-y': tenths(span.offset?.hairpin?.y),
+              'relative-x': tenths(span.offset?.hairpin?.x),
             }),
             placed(offset),
           ),
@@ -1392,8 +1392,8 @@ class PartWriter {
               number,
               niente: span.niente && 'yes',
               'print-object': span.hidden && 'no',
-              'relative-y': tenths(span.offsets?.hairpin),
-              'relative-x': tenths(span.shifts?.hairpin),
+              'relative-y': tenths(span.offset?.hairpin?.y),
+              'relative-x': tenths(span.offset?.hairpin?.x),
             }),
             placed(offset),
           ),

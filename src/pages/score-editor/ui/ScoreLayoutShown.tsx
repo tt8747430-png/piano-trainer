@@ -11,9 +11,9 @@ import type { TextStyles } from '@/shared/lib/notation'
 import {
   ChordPrintStyle,
   ChordsBetween,
-  LabelShiftsShown,
   MusicFontShown,
-  NO_LABEL_SHIFTS,
+  MovesShown,
+  NO_MOVES,
   NotationStyleShown,
   TempoLookShown,
   TranslatedVerses,
@@ -38,13 +38,13 @@ export function ScoreLayoutShown({
       <MusicFontShown value={full.font}>
         <NotationStyleShown value={notationStyleOf(notation, layout)}>
           <ChordPrintStyle value={full.chordPrint}>
-            <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
+            <MovesShown value={layout?.moves ?? NO_MOVES}>
               <ChordsBetween value={full.chordPlace === 'between'}>
                 <TempoLookShown value={full.tempoLook}>
                   <TranslatedVerses value={full.translations}>{children}</TranslatedVerses>
                 </TempoLookShown>
               </ChordsBetween>
-            </LabelShiftsShown>
+            </MovesShown>
           </ChordPrintStyle>
         </NotationStyleShown>
       </MusicFontShown>

@@ -376,12 +376,13 @@ export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): N
   ...(layout.stems ? { stems: layout.stems } : {}),
   ...(layout.voiceRests ? { voiceRests: layout.voiceRests } : {}),
   ...(layout.syncopations ? { syncopations: layout.syncopations } : {}),
+  ...(layout.format?.moves ? { moves: layout.format.moves } : {}),
 })
 
 export const houseStyleOf = (music: {
   readonly layouts?: SongLayouts
   readonly notation?: NotationRules
 }): { readonly format: LayoutFormat; readonly notation: NotationRules } => {
-  const { labelShifts: _shifts, ...format } = music.layouts?.score ?? {}
+  const { moves: _moves, ...format } = music.layouts?.score ?? {}
   return { format, notation: music.notation ?? {} }
 }

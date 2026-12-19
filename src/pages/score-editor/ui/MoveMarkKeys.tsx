@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, LocateFixed } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { nudgeable, offsetOf } from '@/features/edit-score'
+import { markOffsetOf, nudgeable } from '@/features/edit-score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { PaletteKey } from './palette-keys'
 
@@ -9,7 +9,7 @@ export function MoveMarkKeys() {
   const { actions } = useScoreEditorContext()
   const can = useEditorState((state) => nudgeable(state.mark))
   const moved = useEditorState(
-    (state) => state.mark !== null && offsetOf(state.draft, state.mark) !== 0,
+    (state) => state.mark !== null && markOffsetOf(state.draft, state.mark).y !== 0,
   )
   return (
     <>
