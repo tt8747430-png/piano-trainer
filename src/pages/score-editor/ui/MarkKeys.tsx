@@ -460,6 +460,20 @@ export function OrnamentKeys() {
           <span className="absolute inset-y-1 left-1/2 w-px -translate-x-1/2 bg-current" />
         </span>
       </MarkKey>
+      <MarkKey mark={{ kind: 'ornament', ornament: 'delayed-turn' }} label={t('marks.delayedTurn')}>
+        <span aria-hidden className={MUSIC}>
+          ♩𝆗
+        </span>
+      </MarkKey>
+      <MarkKey
+        mark={{ kind: 'ornament', ornament: 'delayed-inverted-turn' }}
+        label={t('marks.delayedInvertedTurn')}
+      >
+        <span aria-hidden className={`${MUSIC} relative`}>
+          ♩𝆗
+          <span className="absolute inset-y-1 right-1/4 w-px bg-current" />
+        </span>
+      </MarkKey>
       <MarkKey mark={{ kind: 'ornament', ornament: 'slashed-turn' }} label={t('marks.slashedTurn')}>
         <PaletteGlyph smufl="ornamentTurnSlash" em={40} />
       </MarkKey>

@@ -45,6 +45,8 @@ export const ORNAMENT_CODES: Readonly<Record<Ornament, string>> = {
   'lower-mordent': 'lower mordent',
   turn: 'turn',
   'inverted-turn': 'inverted turn',
+  'delayed-turn': 'delayed turn',
+  'delayed-inverted-turn': 'delayed inverted turn',
   'slashed-turn': 'slashed turn',
   haydn: 'haydn',
   'tremolo-1': '/',

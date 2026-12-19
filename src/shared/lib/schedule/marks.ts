@@ -238,7 +238,21 @@ function ornamented(main: NoteSound, marks: NoteMarks, timing: MarkTiming): Note
               ? [main.midi, below, main.midi]
               : ornament === 'inverted-turn' || ornament === 'slashed-turn'
                 ? [below, main.midi, above, main.midi]
-                : [above, main.midi, below, main.midi]
+                : ornament === 'delayed-turn'
+                  ? [main.midi, above, main.midi, below, main.midi]
+                  : ornament === 'delayed-inverted-turn'
+                    ? [main.midi, below, main.midi, above, main.midi]
+                    : [above, main.midi, below, main.midi]
+  if (ornament === 'delayed-turn' || ornament === 'delayed-inverted-turn') {
+    const held = main.duration / 2
+    const each = held / (keys.length - 1)
+    return keys.map((m, i) => ({
+      ...main,
+      midi: m,
+      at: i === 0 ? main.at : main.at + held + (i - 1) * each,
+      duration: i === 0 ? held : each,
+    }))
+  }
   const figure = ornament !== 'trill' && !tremolo
   const step = figure && keys.length > strokes ? main.duration / keys.length : stroke
   const fits = keys.filter((_, i) => i * step < main.duration)

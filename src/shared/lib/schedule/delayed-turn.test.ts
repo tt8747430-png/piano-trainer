@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest'
+import { C_MAJOR, midi } from '@/shared/lib/music'
+import { markedSounds } from './marks'
+import type { NoteSound } from './schedule'
+
+const MAIN: NoteSound = { kind: 'note', midi: midi(72), at: 0, duration: 1, velocity: 0.2 }
+const TIMING = { key: C_MAJOR, thirtySecond: 0.0625, full: 1 }
+
+describe('a delayed turn, as it is played', () => {
+  it('holds the main note for half its length, then turns above it', () => {
+    const played = markedSounds(MAIN, { ornament: 'delayed-turn' }, TIMING)
+    expect(played.map((sound) => sound.midi)).toEqual([72, 74, 72, 71, 72])
+    expect(played[0]?.duration).toBeCloseTo(0.5)
+    expect(played[1]?.at).toBeCloseTo(0.5)
+  })
+
+  it('turns below first when inverted', () => {
+    const played = markedSounds(MAIN, { ornament: 'delayed-inverted-turn' }, TIMING)
+    expect(played.map((sound) => sound.midi)).toEqual([72, 71, 72, 74, 72])
+  })
+})

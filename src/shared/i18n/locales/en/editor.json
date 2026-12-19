@@ -979,6 +979,8 @@
     "longMordent": "Long mordent",
     "turn": "Turn",
     "invertedTurn": "Inverted turn",
+    "delayedTurn": "Delayed turn",
+    "delayedInvertedTurn": "Delayed inverted turn",
     "slashedTurn": "Turn with slash",
     "haydn": "Haydn ornament",
     "tremolo1": "Tremolo, one stroke (8ths)",
