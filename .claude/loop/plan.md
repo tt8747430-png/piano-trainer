@@ -16,6 +16,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-20; local session) "Report your progress. What's the state of the T12?"
 - [ ] (owner, 2026-12-20; local session) "Continue." + "And report your progress." (Answered: T12 steps 1, 2, 5, 7a, 8, 9 done, step 3 + rename-lines with an agent; T18 cache; T20 arpeggios and chord alignment; T24 progressions.)
 - [ ] (owner, 2026-12-20; local session) "Why, after refactoring, do we still have such things and two-line files with nothing but exports? Is this what, or should it be, the factor of that?" + "I also mean the book file. All other files" (Done: 5 one-page route files and LessonIcon.ts deleted; 8 route files that group several pages kept; the 37 @x files are FSD cross-imports, and the two-way book↔piece links become T12 step 8.)
 - [ ] (owner, 2026-12-20; local session) "But how did you get to this T18? Did you do the T12?" (Answered: no; T18 was out of order and dropped. Order: T8b + MusicXML instrument changes merge, rename-folders, rename-lines, T12, then T18. T12 waits for T8b: same widgets/features.)
