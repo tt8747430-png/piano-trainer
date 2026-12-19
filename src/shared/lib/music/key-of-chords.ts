@@ -1,6 +1,6 @@
 import { chordBass, qualityIntervals, type Chord, type ChordKind } from './chord'
-import { CIRCLE_OF_FIFTHS } from './circle'
-import { isWrittenKey, keySignature, type Key } from './key'
+import { CIRCLE_OF_FIFTHS, sameKey } from './circle'
+import { isWrittenKey, keySignature, modeKey, type ChurchMode, type Key } from './key'
 import { pitchClassOf } from './note'
 import { hasMinorThird, numeralBass, numeralOf, type Numeral } from './numerals'
 import { chordInKey } from './passing-chords'
@@ -136,7 +136,45 @@ function cadences(chords: readonly Chord[], key: Key): number {
   ).length
 }
 
+const MAJOR_STEPS: readonly number[] = [0, 2, 4, 5, 7, 9, 11]
+const MODE_AT: Readonly<Partial<Record<number, ChurchMode>>> = {
+  2: 'dorian',
+  4: 'phrygian',
+  5: 'lydian',
+  7: 'mixolydian',
+  11: 'locrian',
+}
+
+function modalKey(chords: readonly Chord[]): Key | null {
+  const [first] = chords
+  const last = chords.at(-1)
+  if (!first || !last || pitchClassOf(first.root) !== pitchClassOf(last.root)) return null
+  const heard = new Set(
+    chords.flatMap((chord) =>
+      qualityIntervals(chord.quality).map((each) =>
+        pitchClass(pitchClassOf(chord.root) + each.semitones),
+      ),
+    ),
+  )
+  const parents = Array.from({ length: 12 }, (_, tonic) => tonic).filter((tonic) =>
+    [...heard].every((pc) => MAJOR_STEPS.includes(pitchClass(pc - tonic))),
+  )
+  const [parent] = parents
+  if (parent === undefined || parents.length > 1) return null
+  const mode = MODE_AT[pitchClass(pitchClassOf(first.root) - parent)]
+  return mode ? modeKey(first.root, mode) : null
+}
+
 export function keysOfChords(chords: readonly Chord[]): KeyReading[] {
+  const readings = majorMinorReadings(chords)
+  const modal = modalKey(chords)
+  const [best] = readings
+  return modal && best
+    ? [{ key: modal, held: chords.length, score: best.score + 1 }, ...readings]
+    : readings
+}
+
+function majorMinorReadings(chords: readonly Chord[]): KeyReading[] {
   return KEYS.flatMap((circleKey) => {
     const key = spelledAsTyped(circleKey, chords)
     const read = readInKey(chords, key)
@@ -157,4 +195,76 @@ export function keysOfChords(chords: readonly Chord[]): KeyReading[] {
       Math.abs(keySignature(a.key)) - Math.abs(keySignature(b.key)) ||
       Number(a.key.minor) - Number(b.key.minor),
   )
+}
+
+export interface KeyRegion {
+  readonly key: Key
+  readonly from: number
+  readonly to: number
+}
+
+const KEY_CHANGE_COST = 3
+
+function chordFits(chords: readonly Chord[], key: Key): number[] {
+  const read = readInKey(chords, key)
+  const dominant = pitchClass(pitchClassOf(key.tonic) + 7)
+  return chords.map((chord, place) => {
+    const reading = read[place]
+    const lands =
+      place > 0 &&
+      isTonic(chord, key) &&
+      pitchClassOf(chords[place - 1]?.root ?? chord.root) === dominant &&
+      isDominant(chords[place - 1]?.quality ?? chord.quality)
+    const leads =
+      pitchClassOf(chord.root) === dominant &&
+      isDominant(chord.quality) &&
+      isTonic(chords[place + 1], key)
+    return (
+      (reading?.inKey ? 1 : reading?.numeral?.of ? 0.5 : -1) +
+      (isTonic(chord, key) ? 1 : 0) +
+      (lands || leads ? 1.5 : 0)
+    )
+  })
+}
+
+export function keyRegions(chords: readonly Chord[]): KeyRegion[] {
+  if (chords.length === 0) return []
+  const keys = KEYS.map((circleKey) => spelledAsTyped(circleKey, chords))
+  const fits = keys.map((key) => chordFits(chords, key))
+  const [whole] = keysOfChords(chords)
+  let scores = keys.map(
+    (key, at) =>
+      (fits[at]?.[0] ?? 0) - (whole && sameKey(key, whole.key) ? 0 : KEY_CHANGE_COST / 2),
+  )
+  const came: number[][] = []
+  for (let place = 1; place < chords.length; place += 1) {
+    const best = scores.reduce(
+      (top, score, at) => (score > (scores[top] ?? -Infinity) ? at : top),
+      0,
+    )
+    const from = keys.map((_, at) =>
+      (scores[at] ?? -Infinity) >= (scores[best] ?? -Infinity) - KEY_CHANGE_COST ? at : best,
+    )
+    came.push(from)
+    scores = keys.map((_, at) => {
+      const before = from[at] ?? at
+      return (
+        (scores[before] ?? 0) - (before === at ? 0 : KEY_CHANGE_COST) + (fits[at]?.[place] ?? 0)
+      )
+    })
+  }
+  const path = [
+    scores.reduce((top, score, at) => (score > (scores[top] ?? -Infinity) ? at : top), 0),
+  ]
+  for (let step = came.length - 1; step >= 0; step -= 1)
+    path.unshift(came[step]?.[path[0] ?? 0] ?? path[0] ?? 0)
+  const regions: KeyRegion[] = []
+  path.forEach((at, place) => {
+    const key = keys[at]
+    const last = regions.at(-1)
+    if (!key) return
+    if (last && sameKey(last.key, key)) regions[regions.length - 1] = { ...last, to: place + 1 }
+    else regions.push({ key, from: place, to: place + 1 })
+  })
+  return regions
 }

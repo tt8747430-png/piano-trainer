@@ -5,7 +5,7 @@ import type { TimedMusic } from '@/shared/lib/notation'
 import { LabelRow, type BarLabel, type PrintLabel, type ScoreLayout } from '@/shared/ui/score'
 import type { EditPrinted } from '../model/printed'
 import { useDragAlong } from './use-drag-along'
-import { useShiftGrab, type OnLabelShift } from './use-shift-grab'
+import { useMoveGrab, type OnItemMove } from './use-move-grab'
 import { useTouchTarget } from './use-touch-target'
 
 const PART =
@@ -18,7 +18,7 @@ export function LineLabels({
   bars,
   from,
   onSectionMove,
-  onLabelShift,
+  onItemMove,
   headings,
   chordSymbols,
   row,
@@ -31,7 +31,7 @@ export function LineLabels({
   bars: readonly number[]
   from: number
   onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
-  onLabelShift?: OnLabelShift | undefined
+  onItemMove?: OnItemMove | undefined
   headings: readonly string[]
   chordSymbols: boolean
   row: number
@@ -46,7 +46,7 @@ export function LineLabels({
     xOf: barX,
     onMove: (item, to, joins) => onSectionMove?.(item.section, to, joins) ?? false,
   })
-  const grab = useShiftGrab(layout, onLabelShift)
+  const grab = useMoveGrab(layout, onItemMove)
   const printed: PrintLabel = (part, content) => {
     if (part.kind === 'section') {
       const at = bars[labels.findIndex((label) => label.section === part.section)]

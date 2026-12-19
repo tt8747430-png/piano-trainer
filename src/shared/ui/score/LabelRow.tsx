@@ -12,10 +12,19 @@ import {
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
 import { HiddenMarksShown } from './hidden-marks'
-import { ChordsBetween, LabelShiftsShown, TempoLookShown } from './label-shifts'
+import { ChordsBetween, MovesShown, TempoLookShown } from './score-shown'
 import { staffGapMiddle } from './layout'
 import { spaceOf } from './selection'
-import { CHORD_ROW, chordKey, labelKey } from '@/shared/lib/notation'
+import {
+  CHORD_ROW_REF,
+  chordRef,
+  LABEL,
+  labelRef,
+  moveOf,
+  ROW,
+  SYMBOL,
+  type MoveTarget,
+} from '@/shared/lib/notation'
 import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
@@ -138,7 +147,7 @@ export function LabelRow({
   printed?: PrintLabel
   bars?: readonly number[]
   from?: number
-  onGrab?: ((key: string, event: PointerEvent<HTMLSpanElement>) => void) | undefined
+  onGrab?: ((target: MoveTarget, event: PointerEvent<HTMLSpanElement>) => void) | undefined
 }) {
   const barOf = (index: number) => bars?.[index] ?? index
   const labelRem = useMediaQuery(PHONE_UPRIGHT) ? PHONE_LABEL_REM : LABEL_REM
@@ -146,7 +155,7 @@ export function LabelRow({
   const end = last ? last.x + last.width : layout.width
   const text = usePageText()
   const shown = rowChords(layout, chords, size * useTextScale('chords'), use(HiddenMarksShown))
-  const shifts = use(LabelShiftsShown)
+  const moves = use(MovesShown)
   const look = use(TempoLookShown)
   const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
   const half = spaceOf(layout) / 2
@@ -172,13 +181,14 @@ export function LabelRow({
         const next = said.find((other, at) => at > index && other.parts.length > 0)
         const until = next?.measure.x ?? end
         const label = labels[index]
-        const shift = label ? shifts[labelKey(label, barOf(index))] : undefined
+        const ref = label ? labelRef(label, barOf(index)) : undefined
+        const moved = ref ? moveOf(moves, ref, LABEL) : undefined
         return (
           <span
             key={index}
             data-slot="bar-label"
             onPointerDown={
-              onGrab && label ? (event) => onGrab(labelKey(label, barOf(index)), event) : undefined
+              onGrab && ref ? (event) => onGrab({ ref, part: LABEL }, event) : undefined
             }
             className="absolute top-0 truncate font-display text-xs text-foreground has-focus-visible:overflow-visible"
             style={{
@@ -188,7 +198,7 @@ export function LabelRow({
                   ? `calc(${until - LABEL_INSET_PX}px - var(--line-edge, 0px))`
                   : Math.max(0, until - measure.x - 2 * LABEL_INSET_PX),
               fontSize: `${Math.max(PHONE_LABEL_REM, labelRem * size)}rem`,
-              ...(shift ? { translate: `${shift.x * half}px ${shift.y * half}px` } : {}),
+              ...(moved ? { translate: `${moved.x * half}px ${-moved.y * half}px` } : {}),
             }}
           >
             {parts.map(({ key, node }, at) => (
@@ -201,9 +211,9 @@ export function LabelRow({
         )
       })}
       {shown.map(({ symbol, look, detail, x, size: px, startTick }, at) => {
-        const own = shifts[chordKey(from + startTick)]
+        const own = moveOf(moves, chordRef(from + startTick), SYMBOL)
         const x1 = (own?.x ?? 0) * half
-        const y1 = ((shifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half
+        const y1 = -((moveOf(moves, CHORD_ROW_REF, ROW)?.y ?? 0) + (own?.y ?? 0)) * half
         return (
           <span
             key={at}

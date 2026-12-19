@@ -10,11 +10,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: T10 agent done (merges after T9); T11, T16, T23, T28, chord-level, senza misura, barlines done; T9 agent running
+- Reached: T9 merged (26d150301), migration 040000 live; T8b and en-strings agents resumed; next: movement players control, flowBreak none
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
 - Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (100%); T8 steps 6-9: pages, instruments, flows (35%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-20; local session) "And report your progress." (Answered: T9 merged and live; T8 ~90%; T8b and en strings part 1 resumed.)
 - [ ] (owner, 2026-12-19; local session) "Also, commit the new skills and check whether other skills have updates." (Done: make-interfaces-feel-better update committed; all other skills up to date; new skills offered upstream listed for the owner, not installed.)
 - [ ] (owner, 2026-12-19; local session) "Also, make it so that Vercel doesn't automatically start the deployment only when you allow this or want to check something, because then we blow up with our whole branch. Now you commit all the plans and something like that, and this all starts vercel  deployment. How can we improve this?" / "And remember this." (Done: vercel.ts git.deploymentEnabled main + preview only; memory feedback-vercel-deploys.)
 - [ ] (owner, 2026-12-19; local session) "What do you mean by flows?" (Answered: Dorico's flow = a movement (ru «часть»): several pieces in one song file, each with its own key, time, tempo, title and bar numbers; the app says Movement.)
@@ -128,9 +129,9 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' still breaks the page; no movement-heading frame; movement players not yet applied; progress, annotations and loops per movement; MIDI and audio export of every movement; MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement; later movements' credits
+- [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' still breaks the page (needs movements engraved together in one pass); no movement-heading frame; movement players applied (editor control for them left); progress, annotations and loops per movement; MIDI and audio export of every movement done; MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement; later movements' credits (done)
 - [ ] [after-step8] All done (T10 merged 2026-12-20). Done: endings 1.,3. (7b13d3087), senza misura (653f79087), playback options (2a205eb2c), Key.mode (e410b7637)
-- [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes both ways (score-instruments per part, <instrument id> on notes, <instrument-change> in <sound>), read and write together. (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
+- [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes both ways (score-instruments per part, <instrument id> on notes, <instrument-change> in <sound>), read and write together; after T9 merges (same reader/writer). Import makes no players today, so this adds players only for doubling parts. (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step9-leftovers] Step 9 gaps: mark changed bars on the score in Compare; renumber a learner's catalog-song changes when the catalog song changes; staves inserted/removed in the original; slurs and hairpins per bar; New version from a version (`from`) in the editor
@@ -148,7 +149,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T20] (done: tick/short/invisible/thick-double barlines 922e0f26c; 8 fermatas and 4 breath marks were already in) (also: staff label per system after an instrument change, which Verovio can't draw; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
 - [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
 - [ ] [consolidation-T22] Lesson blocks where you play and the app checks, and listen (`.claude/loop/consolidation/tasks.md` T22)
-- [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24)
+- [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24) (done: 12 scales edde5050d, 7 chord types 736c802bb)
 - [ ] [consolidation-T25] Sounds (`.claude/loop/consolidation/tasks.md` T25)
 - [ ] [consolidation-T26] Pattern Texture and Feel filters; Practice history kept per answer (`.claude/loop/consolidation/tasks.md` T26)
 - [ ] [consolidation-T27] The 3D piano (`.claude/loop/consolidation/tasks.md` T27)

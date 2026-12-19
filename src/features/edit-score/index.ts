@@ -1,4 +1,4 @@
-export { shiftedLayout } from './model/shifted-layout'
+export { movedLayout } from './model/moved-layout'
 export { shownRows, topStaff } from './model/rows'
 export { clefAt, movedClef } from './model/clefs'
 export { moveSection } from './model/sections'
@@ -105,9 +105,10 @@ export {
   isHidden,
   markPlacement,
   nudgeable,
-  offsetOf,
+  markOffsetOf,
+  movedLocally,
   tieEndKey,
-  markShiftOf,
+  type MoveScope,
   moveMark,
   movesAlong,
   sameMark,

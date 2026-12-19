@@ -111,18 +111,34 @@ export {
   type StaffNaming,
 } from './short-names'
 export {
-  barMarkKey,
-  restKey,
+  barRef,
+  chordRef,
+  CHORD_ROW_REF,
+  CREDITS_REF,
+  ITEM_REF,
+  LABEL,
+  labelRef,
+  MOVE_REACH,
+  moveOf,
+  moveReach,
+  movedTo,
+  noteRef,
+  PART,
+  pedalRef,
+  REST,
   REST_PLACE,
-  CHORD_ROW,
-  chordKey,
-  LABEL_REACH,
-  labelReach,
-  labelKey,
-  type LabelShift,
-  type LabelShifts,
+  restPlace,
+  ROW,
+  sectionRef,
+  SYMBOL,
+  TEXT,
+  TITLE_REF,
+  verseRef,
   type MarkPlaces,
-} from './label-shift'
+  type Moves,
+  type MoveTarget,
+} from './moves'
+export { musicMoved } from './music-moved'
 export { spellSpan as spellRhythm, voiceGrid } from './rhythm'
 export { SYNCOPATIONS, type Syncopations } from './types'
 export {

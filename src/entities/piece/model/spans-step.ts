@@ -108,13 +108,19 @@ function placed(
   start: Flagged,
   kinds: readonly string[],
   kind: string,
-): Pick<Span, 'offsets' | 'shifts' | 'hidden'> {
-  const offsets = picked(start.offsets, kinds)
-  const shifts = picked(start.shifts, kinds)
+): Pick<Span, 'offset' | 'hidden'> {
+  const offsets = picked(start.offsets, kinds) ?? {}
+  const shifts = picked(start.shifts, kinds) ?? {}
+  const parts = [...new Set([...Object.keys(offsets), ...Object.keys(shifts)])]
   return {
     ...(start.hidden.has(kind) ? { hidden: true } : {}),
-    ...(offsets ? { offsets } : {}),
-    ...(shifts ? { shifts } : {}),
+    ...(parts.length > 0
+      ? {
+          offset: Object.fromEntries(
+            parts.map((part) => [part, { x: shifts[part] ?? 0, y: offsets[part] ?? 0 }]),
+          ),
+        }
+      : {}),
   }
 }
 

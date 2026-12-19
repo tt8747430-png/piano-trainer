@@ -1,22 +1,24 @@
 import { use, type PointerEvent } from 'react'
 import { followDrag, swallowClick, zoomOf } from '@/shared/lib'
-import { LabelShiftsShown, spaceOf, type ScoreLayout } from '@/shared/ui/score'
+import { NO_OFFSET, type Offset } from '@/shared/lib/music'
+import { moveOf, type MoveTarget } from '@/shared/lib/notation'
+import { MovesShown, spaceOf, type ScoreLayout } from '@/shared/ui/score'
 
-export type OnLabelShift = (key: string, x: number, y: number, joins: boolean) => boolean
+export type OnItemMove = (target: MoveTarget, offset: Offset, joins: boolean) => boolean
 
-export function useShiftGrab(
+export function useMoveGrab(
   layout: ScoreLayout,
-  onLabelShift: OnLabelShift | undefined,
-): ((key: string, event: PointerEvent<HTMLElement>) => void) | undefined {
-  const shifts = use(LabelShiftsShown)
-  if (!onLabelShift) return undefined
-  return (key, event) => {
+  onItemMove: OnItemMove | undefined,
+): ((target: MoveTarget, event: PointerEvent<HTMLElement>) => void) | undefined {
+  const moves = use(MovesShown)
+  if (!onItemMove) return undefined
+  return (target, event) => {
     if (event.button !== 0 || event.shiftKey) return
     event.stopPropagation()
     const element = event.currentTarget
     const zoom = zoomOf(element)
     const half = spaceOf(layout) / 2
-    const start = shifts[key] ?? { x: 0, y: 0 }
+    const start = moveOf(moves, target.ref, target.part) ?? NO_OFFSET
     const x = event.clientX
     const y = event.clientY
     let held = false
@@ -28,10 +30,9 @@ export function useShiftGrab(
         if (!held && Math.hypot(dx, dy) < 8) return
         held = true
         joins =
-          onLabelShift(
-            key,
-            Math.round(start.x + dx / half),
-            Math.round(start.y + dy / half),
+          onItemMove(
+            target,
+            { x: Math.round(start.x + dx / half), y: Math.round(start.y - dy / half) },
             joins,
           ) || joins
       },

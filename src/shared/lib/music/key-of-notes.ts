@@ -1,4 +1,4 @@
-import { signatureKey, type Key } from './key'
+import { keySignature, signatureKey, type ChurchMode, type Key } from './key'
 import { pitchClassOf } from './note'
 import { pitchClass } from './pitch'
 
@@ -44,10 +44,44 @@ const weightsOf = (notes: readonly { readonly key: number; readonly length: numb
 const bestOf = (fits: readonly number[]): number =>
   fits.reduce((best, fit, at) => (fit > (fits[best] ?? -Infinity) ? at : best), 0)
 
+const MAJOR_STEPS: readonly number[] = [0, 2, 4, 5, 7, 9, 11]
+
+const MODE_OF_DEGREE: Readonly<Partial<Record<number, ChurchMode>>> = {
+  2: 'dorian',
+  4: 'phrygian',
+  5: 'lydian',
+  7: 'mixolydian',
+  11: 'locrian',
+}
+
+function finalOf(
+  notes: readonly { readonly key: number; readonly length: number; readonly start?: number }[],
+): number | null {
+  const timed = notes.flatMap((n) => (n.start === undefined ? [] : [{ ...n, start: n.start }]))
+  if (timed.length === 0 || timed.length !== notes.length) return null
+  const first = Math.min(...timed.map((n) => n.start))
+  const last = Math.max(...timed.map((n) => n.start))
+  const lowest = (at: number) => Math.min(...timed.filter((n) => n.start === at).map((n) => n.key))
+  const [opening, closing] = [pitchClass(lowest(first)), pitchClass(lowest(last))]
+  return opening === closing ? closing : null
+}
+
 export function keyOfNotes(
-  notes: readonly { readonly key: number; readonly length: number }[],
+  notes: readonly { readonly key: number; readonly length: number; readonly start?: number }[],
 ): Key {
-  return KEYS[bestOf(fitsOf(weightsOf(notes)))] ?? signatureKey(0, false)
+  const best = KEYS[bestOf(fitsOf(weightsOf(notes)))] ?? signatureKey(0, false)
+  const final = finalOf(notes)
+  if (final === null) return best
+  const heard = new Set(notes.map((n) => pitchClass(n.key)))
+  const fitting = Array.from({ length: 15 }, (_, at) => signatureKey(at - 7, false)).filter(
+    (major) =>
+      [...heard].every((pc) => MAJOR_STEPS.includes(pitchClass(pc - pitchClassOf(major.tonic)))),
+  )
+  const [major] = fitting
+  if (!major || fitting.some((other) => pitchClassOf(other.tonic) !== pitchClassOf(major.tonic)))
+    return best
+  const mode = MODE_OF_DEGREE[pitchClass(final - pitchClassOf(major.tonic))]
+  return mode ? signatureKey(keySignature(major), false, mode) : best
 }
 
 const WINDOW_BARS = 4

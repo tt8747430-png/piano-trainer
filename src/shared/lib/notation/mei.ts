@@ -667,9 +667,9 @@ function beamOpen(
     )
   const first = events[index]
   const tick = first?.tick ?? 0
-  const lift = first?.kind === 'notes' ? first.marks?.offsets : undefined
-  const head = lift?.beamHead ?? 0
-  const tail = lift?.beamTail ?? 0
+  const lift = first?.kind === 'notes' ? first.marks?.offset : undefined
+  const head = lift?.beamHead?.y ?? 0
+  const tail = lift?.beamTail?.y ?? 0
   if (marked?.kind !== 'notes')
     return head || tail
       ? `<beam xml:id="${liftBeamId(layer.staff, tick, layer.n, head, tail)}"${place}>`
@@ -787,13 +787,13 @@ class Writer {
             `<harm staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs(this.looks.chords))}</harm>`,
           )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
-    for (const { tick, kind, place, level } of measure.pedal ?? []) {
+    for (const { tick, kind, offset, level } of measure.pedal ?? []) {
       controls.push(
-        `<pedal xml:id="${pedalId(tick)}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"${place?.x ? ` ho="${place.x}"` : ''}${place?.y ? ` vo="${place.y}"` : ''}/>`,
+        `<pedal xml:id="${pedalId(tick)}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"${offset?.x ? ` ho="${offset.x}"` : ''}${offset?.y ? ` vo="${offset.y}"` : ''}/>`,
       )
       if (level !== undefined)
         controls.push(
-          `<dir staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(place?.x ?? 0) - 4}" vo="${(place?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
+          `<dir staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(offset?.x ?? 0) - 4}" vo="${(offset?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
         )
     }
     if (measure.tempo !== undefined)
@@ -1005,12 +1005,12 @@ class Writer {
       return `<rest xml:id="${id}" ${dur}${event.hidden ? ' type="hidden"' : ''}/>`
     }
     const marks = event.marks
-    const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offsets?.stem ? ` stem.len="${STEM_LENGTH + marks.offsets.stem}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
+    const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offset?.stem?.y ? ` stem.len="${STEM_LENGTH + marks.offset.stem.y}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
     const artics = (marks?.articulations ?? [])
       .flatMap((artic) =>
         ARTIC[artic]
           ? [
-              `<artic xml:id="${markId(staff, event.tick, inLayer, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}${marks?.offsets?.[artic] ? ` vo="${marks.offsets[artic]}"` : ''}${marks?.shifts?.[artic] ? ` ho="${marks.shifts[artic]}"` : ''}/>`,
+              `<artic xml:id="${markId(staff, event.tick, inLayer, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}${marks?.offset?.[artic]?.y ? ` vo="${marks.offset[artic].y}"` : ''}${marks?.offset?.[artic]?.x ? ` ho="${marks.offset[artic].x}"` : ''}/>`,
             ]
           : [],
       )
@@ -1029,8 +1029,8 @@ class Writer {
       carried.delete(written.midi)
       const side = marks?.tieSide ?? (from ? this.tieSides.get(from) : undefined)
       const lift = `tie${written.midi}-${written.into ?? 0}`
-      const head = marks?.offsets?.[`${lift}-h`] ?? 0
-      const tail = marks?.offsets?.[`${lift}-t`] ?? 0
+      const head = marks?.offset?.[`${lift}-h`]?.y ?? 0
+      const tail = marks?.offset?.[`${lift}-t`]?.y ?? 0
       const raised = head || tail ? ` type="lift-${head}_${tail}"` : ''
       if (from)
         this.startMeasureOf(from, controls).push(
@@ -1194,8 +1194,8 @@ class Writer {
           line: marks.octave,
           measure: this.index,
           last: id,
-          ...(marks.offsets?.octave ? { vo: marks.offsets.octave } : {}),
-          ...(marks.shifts?.octave ? { ho: marks.shifts.octave } : {}),
+          ...(marks.offset?.octave?.y ? { vo: marks.offset.octave.y } : {}),
+          ...(marks.offset?.octave?.x ? { ho: marks.offset.octave.x } : {}),
         }
     }
     if (marks?.bracket) {
@@ -1206,8 +1206,8 @@ class Writer {
           line: marks.bracket,
           measure: this.index,
           last: id,
-          ...(marks.offsets?.bracket ? { vo: marks.offsets.bracket } : {}),
-          ...(marks.shifts?.bracket ? { ho: marks.shifts.bracket } : {}),
+          ...(marks.offset?.bracket?.y ? { vo: marks.offset.bracket.y } : {}),
+          ...(marks.offset?.bracket?.x ? { ho: marks.offset.bracket.x } : {}),
         }
     }
     this.spanEnds(id, staff, controls)
@@ -1244,8 +1244,8 @@ class Writer {
     const n = this.number(staff)
     const ref = `startid="#${id}"`
     const own = (kind: string) => {
-      const by = marks.offsets?.[kind]
-      const along = marks.shifts?.[kind]
+      const by = marks.offset?.[kind]?.y
+      const along = marks.offset?.[kind]?.x
       return `xml:id="${markId(staff, at.tick, layer.n, kind)}"${by ? ` vo="${by}"` : ''}${along ? ` ho="${along}"` : ''}`
     }
     const above = staff !== 'bass'

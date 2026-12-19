@@ -3,6 +3,7 @@ import { HAIRPIN_FORMS, spanAt, type Span, type Tick } from '@/shared/lib/music'
 import { list, otherVoice } from '@/shared/lib/schema'
 import { beatsText, readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'
+import { partOffsetsSchema } from './offset-schema'
 
 export interface BarBeat {
   readonly bar: number
@@ -79,14 +80,12 @@ const barBeat = v.strictObject({
   bar: v.pipe(v.number(), v.integer(), v.minValue(1)),
   beat: v.pipe(v.string(), v.regex(/^(?:\d+:\d+|\d*\.?\d+)$/)),
 })
-const places = v.optional(v.record(v.string(), v.number()))
 const spanCommon = {
   voice: v.optional(otherVoice),
   from: barBeat,
   to: barBeat,
   hidden: v.optional(v.literal(true)),
-  offsets: places,
-  shifts: places,
+  offset: v.optional(partOffsetsSchema),
 }
 export const spansSchema = list(
   v.variant('kind', [

@@ -27,10 +27,17 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 import {
-  barMarkKey,
-  CHORD_ROW,
-  chordKey,
-  restKey,
+  barRef,
+  CHORD_ROW_REF,
+  chordRef,
+  moveOf,
+  noteRef,
+  REST,
+  ROW,
+  SYMBOL,
+  TEXT,
+  verseRef,
+  type MoveTarget,
   staffClefAt,
   type BeatMark,
   type StaffId,
@@ -42,7 +49,7 @@ import {
   Playhead,
   rowChords,
   ScoreMark,
-  LabelShiftsShown,
+  MovesShown,
   spaceOf,
   ChordsBetween,
   HiddenMarksShown,
@@ -88,7 +95,7 @@ import { useDragAlong } from './use-drag-along'
 import { ScoreTarget } from './ScoreTarget'
 import { around, reaching } from '../model/target-box'
 import { useTouchTarget } from './use-touch-target'
-import { useShiftGrab } from './use-shift-grab'
+import { useMoveGrab } from './use-move-grab'
 import { lassoTarget, nearestInBar, noteDropTarget } from './note-drop'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
@@ -145,7 +152,7 @@ export function LineOverlay({
   onClefMove,
   onEndingStretch,
   onSectionMove,
-  onLabelShift,
+  onItemMove,
   onCopyTo,
   onBeam,
   onArc,
@@ -184,13 +191,15 @@ export function LineOverlay({
   edit: EditPrinted
 }) {
   const { t } = useTranslation('editor')
-  const grabMark = useShiftGrab(layout, onLabelShift)
-  const lineShifts = use(LabelShiftsShown)
+  const grabMark = useMoveGrab(layout, onItemMove)
+  const moves = use(MovesShown)
+  const rowY = moveOf(moves, CHORD_ROW_REF, ROW)?.y ?? 0
   const lifted = useRef(0)
-  const liftLine = (key: string, by: number, joins: boolean) => {
-    if (!onLabelShift) return false
-    if (!joins) lifted.current = lineShifts[key]?.y ?? 0
-    return onLabelShift(key, 0, Math.round(lifted.current + by / (spaceOf(layout) / 2)), joins)
+  const liftLine = (target: MoveTarget, by: number, joins: boolean) => {
+    if (!onItemMove) return false
+    if (!joins) lifted.current = moveOf(moves, target.ref, target.part)?.y ?? 0
+    const y = Math.round(lifted.current - by / (spaceOf(layout) / 2))
+    return onItemMove(target, { x: 0, y }, joins)
   }
   const barName = useBarName()
   const least = useTouchTarget()
@@ -207,12 +216,12 @@ export function LineOverlay({
       if (layer !== 'chords' || !chordSymbols) return null
       const there = printed.find((chord) => chord.startTick === at)
       const half = spaceOf(layout) / 2
-      const own = lineShifts[chordKey(line.start + at)]
+      const own = moveOf(moves, chordRef(line.start + at), SYMBOL)
       const size = there?.size ?? printed[0]?.size ?? row / 2
       const box = chordFieldBox(layout, printed, at, row)
       return {
         left: box.left + (own?.x ?? 0) * half,
-        top: chordTop(size, middle) + ((lineShifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half,
+        top: chordTop(size, middle) - (rowY + (own?.y ?? 0)) * half,
         width: box.width,
         height: size,
       }
@@ -245,7 +254,7 @@ export function LineOverlay({
     const left = Math.max(from, Math.min(chord.x, centre - want / 2, to - want))
     const right = Math.min(to, Math.max(chord.x + chord.width, left + want))
     const half = spaceOf(layout) / 2
-    const own = lineShifts[chordKey(line.start + chord.startTick)]
+    const own = moveOf(moves, chordRef(line.start + chord.startTick), SYMBOL)
     return {
       key: String(chord.startTick),
       from: line.start + chord.startTick,
@@ -255,8 +264,8 @@ export function LineOverlay({
       box: {
         left: left + (own?.x ?? 0) * half,
         top:
-          (middle === null ? -row - (height - row) / 2 : middle - height / 2) +
-          ((lineShifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half,
+          (middle === null ? -row - (height - row) / 2 : middle - height / 2) -
+          (rowY + (own?.y ?? 0)) * half,
         width: right - left,
         height,
       },
@@ -295,7 +304,8 @@ export function LineOverlay({
     staff: syllable.staff,
   }))
   const restItems = (layout.rests ?? []).map((rest) => ({
-    key: restKey(rest.staff, line.start + rest.tick),
+    key: `${rest.staff} ${line.start + rest.tick}`,
+    target: { ref: noteRef(staffLayer(rest.staff), line.start + rest.tick), part: REST },
     from: line.start + rest.tick,
     x: rest.left,
     box: {
@@ -741,7 +751,7 @@ export function LineOverlay({
         bars={line.bars.map((placed) => placed.index)}
         from={line.start}
         onSectionMove={onSectionMove}
-        onLabelShift={onLabelShift}
+        onItemMove={onItemMove}
         headings={headings}
         chordSymbols={chordSymbols}
         row={row}
@@ -880,7 +890,7 @@ export function LineOverlay({
                 drags={placeable && grabMark !== undefined}
                 onPointerDown={
                   placeable && grabMark
-                    ? (event) => grabMark(barMarkKey(sign.kind, bar), event)
+                    ? (event) => grabMark({ ref: barRef(bar), part: sign.kind }, event)
                     : undefined
                 }
               />,
@@ -996,14 +1006,16 @@ export function LineOverlay({
           places={placesOf('chords').filter(inLine)}
           xOf={xOfTick}
           half={spaceOf(layout) / 2}
-          rowLift={(lineShifts[CHORD_ROW]?.y ?? 0) * (spaceOf(layout) / 2)}
+          rowLift={-rowY * (spaceOf(layout) / 2)}
           middle={middle}
-          shiftOf={(from) => lineShifts[chordKey(from)]}
+          movedBy={(from) => moveOf(moves, chordRef(from), SYMBOL)}
           placeName={placeAt}
           takes={(from, to) => canChordPlace?.(from, to) ?? false}
           onPick={(item) => onPlace(item.from, 'chords', false)}
           onEdit={(item) => onField?.({ kind: 'chord' }, item.from, 'chords')}
-          onShift={(key, x, y, joins) => onLabelShift?.(key, x, y, joins) ?? false}
+          onMove={(from, offset, joins) =>
+            onItemMove?.({ ref: chordRef(from), part: SYMBOL }, offset, joins) ?? false
+          }
           onPlace={(from, to, x, y, joins) => onChordPlace?.(from, to, x, y, joins) ?? false}
         />
       ) : null}
@@ -1015,8 +1027,8 @@ export function LineOverlay({
           xOf={xOfTick}
           onMove={(item, to, joins) => onSyllableMove?.(item.verse, item.from, to, joins) ?? false}
           onLift={
-            onLabelShift
-              ? (item, by, joins) => liftLine(`verse${item.verse}`, by, joins)
+            onItemMove
+              ? (item, by, joins) => liftLine({ ref: verseRef(item.verse), part: TEXT }, by, joins)
               : undefined
           }
           onTap={(item) =>
@@ -1024,14 +1036,14 @@ export function LineOverlay({
           }
         />
       ) : null}
-      {onLabelShift ? (
+      {onItemMove ? (
         <AlongTargets
           slot="rest-target"
           items={restItems}
           places={[]}
           xOf={xOfTick}
           onMove={() => false}
-          onLift={(item, by, joins) => liftLine(item.key, by, joins)}
+          onLift={(item, by, joins) => liftLine(item.target, by, joins)}
           onTap={(item) => onPlace(item.from, staffLayer(item.staff), false)}
         />
       ) : null}

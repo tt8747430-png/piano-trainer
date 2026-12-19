@@ -89,7 +89,7 @@ describe('the step that puts a song’s music into movements', () => {
       }),
     )
     const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
-    expect(PIECES_VERSION).toBe(45)
+    expect(PIECES_VERSION).toBe(46)
     const two = state.versions.two && musicWithChanges(undefined, state.versions.two)
     expect(two).toMatchObject({ lines: ['{verse} C F'], players: SONG.players })
     const [read] = state.songs
@@ -120,7 +120,7 @@ describe('the step that puts a song’s music into movements', () => {
   })
 
   it('moves the history’s moments into movements', () => {
-    expect(HISTORY_VERSION).toBe(14)
+    expect(HISTORY_VERSION).toBe(15)
     expect(historySongsHoldFlows({ moments: { two: [{ at: 1, music: MUSIC }] } })).toEqual({
       moments: { two: [{ at: 1, music: { flows: [{ id: 'f1', music: MUSIC }] } }] },
     })

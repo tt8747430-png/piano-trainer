@@ -62,7 +62,7 @@ import { topStaff } from './rows'
 import type { TakePart } from './take-edits'
 import type { Line } from './lines'
 import type { MarkChoice, TextFlag } from './marks'
-import type { MarkEnd, MarkRef } from './mark-edits'
+import type { MarkEnd, MarkRef, MoveScope } from './mark-edits'
 import type { TransposeApplies } from './settings'
 import type { CharacterFlag, TupletCount } from '@/shared/lib/notation'
 import type { ChosenValue, Dots } from './values'
@@ -146,6 +146,7 @@ export interface EditorState extends Snapshot {
   readonly clip: Clip | null
   readonly mark: MarkRef | null
   readonly moreMarks: readonly MarkRef[]
+  readonly moveScope: MoveScope
   readonly growing: GrowingLine | null
   readonly past: readonly Snapshot[]
   readonly future: readonly Snapshot[]
@@ -338,7 +339,9 @@ export type EditorAction =
       readonly by: number
       readonly joins?: boolean
     }
-  | { readonly type: 'resetPosition' }
+  | { readonly type: 'resetPosition'; readonly everywhere?: true }
+  | { readonly type: 'moveToAllLayouts' }
+  | { readonly type: 'moveScope'; readonly scope?: MoveScope }
   | { readonly type: 'arch'; readonly depth: number; readonly joins?: boolean }
   | {
       readonly type: 'beamEnd'
@@ -547,6 +550,7 @@ export const initialEditor = (draft: Draft, insert = false): EditorState => ({
   clip: null,
   mark: null,
   moreMarks: [],
+  moveScope: 'global',
   growing: null,
   past: [],
   future: [],

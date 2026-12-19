@@ -121,3 +121,11 @@ describe('chord names for a beginner, as Piano Companion’s level profiles', ()
     expect(altered && plain && chordDifficulty(altered) > chordDifficulty(plain)).toBe(true)
   })
 })
+
+describe('the jazz alterations a lead sheet uses', () => {
+  it('names 9♯11, maj7♭5 and 7(♯5,♯9) from their notes', () => {
+    expect(named('C3 E4 G4 Bb4 D5 F#5')[0]).toBe('C9#11')
+    expect(named('C4 E4 Gb4 B4')[0]).toBe('Cmaj7♭5')
+    expect(named('C3 E4 G#4 Bb4 D#5')[0]).toBe('C7(#5,#9)')
+  })
+})
