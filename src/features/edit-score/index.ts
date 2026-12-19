@@ -148,7 +148,7 @@ export { canRemoveTime } from './model/remove-time'
 
 export { transpose } from './model/settings'
 export { firstLine } from './model/first-line'
-export { recordMoment } from './model/moments'
+export { draftChanges, recordMoment } from './model/moments'
 export { ACCOMPANY_SCOPES, scopeSpan, type AccompanyScope } from './model/accompany'
 export { canNameChords } from './model/named-chords'
 export { canResetPositions } from './model/reset-positions'

@@ -13,7 +13,6 @@ import {
 } from '@/shared/lib/music'
 import type { Recording } from '@/shared/lib/schedule'
 import type { SingleStaff, StaffId, TextStyles } from '@/shared/lib/notation'
-import type { PieceMusic } from './music'
 import type { LayoutFormat, NotationRules } from './piece-layout'
 import type { ScoreHeader } from './score-header'
 import type { KeyText } from './key-text'
@@ -127,10 +126,52 @@ export interface PieceStaff {
   readonly spans?: readonly SavedSpan[]
 }
 
+export type BarTexts = Readonly<Record<number, string>>
+
+export interface TextChanges {
+  readonly length?: number
+  readonly at?: BarTexts
+}
+
+export interface FieldChanges {
+  readonly set?: Readonly<Record<string, unknown>>
+  readonly cleared?: readonly string[]
+}
+
+export interface StaffChanges extends FieldChanges {
+  readonly notes?: TextChanges
+}
+
+export interface StavesChanges {
+  readonly length?: number
+  readonly at?: Readonly<Record<number, StaffChanges>>
+}
+
+export type Hand = 'rh' | 'lh'
+
+export interface HandsChanges {
+  readonly cleared?: readonly Hand[]
+  readonly rh?: TextChanges
+  readonly lh?: TextChanges
+}
+
+export interface FlowChanges extends FieldChanges {
+  readonly lines?: TextChanges
+  readonly staves?: StavesChanges
+  readonly hands?: HandsChanges
+  readonly ossia?: HandsChanges
+}
+
+export interface MusicChanges extends FieldChanges {
+  readonly movements?: readonly FlowCast[]
+  readonly flows?: Readonly<Record<FlowId, FlowChanges>>
+}
+
 export interface PublishedVersion {
   readonly id: string
   readonly name: LocalText
-  readonly music: PieceMusic
+  readonly from?: string
+  readonly changes: MusicChanges
 }
 
 export interface ChartPiece extends PieceCommon {

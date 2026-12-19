@@ -7,6 +7,7 @@ import { recordingOf } from './recording-file'
 import { asChartPiece } from './degree-chart'
 import { factsOf } from './facts'
 import type { PieceMusic } from './music'
+import { publishedMusic, versionChanges, versionMusic } from './version-changes'
 import { publishedVersionsOf } from './chart'
 import { NO_VERSIONS, publishedOfVersion, type SongVersions } from './song-versions'
 import {
@@ -22,6 +23,7 @@ import {
   type ChartPiece,
   type Collection,
   type Entry,
+  type MusicChanges,
   type PublishedVersion,
   type Listing,
   type Piece,
@@ -173,28 +175,71 @@ export function versionableEntry(id: string): ChartPiece | Listing | undefined {
   return entry && isDegreePiece(entry) ? asChartPiece(entry) : entry
 }
 
-export const selectVersion = (
+const catalogMusic = (entry: ChartPiece | Listing): PieceMusic | undefined =>
+  entry.kind === 'listing' ? undefined : entry
+
+export function catalogChanges(id: string, music: PieceMusic): MusicChanges | undefined {
+  const entry = versionableEntry(id)
+  return entry && versionChanges(catalogMusic(entry), music)
+}
+
+export function selectVersion(
   state: Pick<PiecesState, 'versions'>,
   id: string,
-): PieceMusic | undefined =>
-  Object.hasOwn(state.versions, id) && versionableEntry(id) ? state.versions[id] : undefined
+): PieceMusic | undefined {
+  const changes = Object.hasOwn(state.versions, id) ? state.versions[id] : undefined
+  const entry = changes && versionableEntry(id)
+  return (entry && changes && versionMusic(entry, () => catalogMusic(entry), changes)) ?? undefined
+}
 
 export const selectHasVersion = (state: Pick<PiecesState, 'versions'>, id: string): boolean =>
-  selectVersion(state, id) !== undefined
+  Object.hasOwn(state.versions, id) && versionableEntry(id) !== undefined
 
 export const selectSongVersions = (
   state: Pick<PiecesState, 'songVersions'>,
   id: string,
 ): SongVersions => state.songVersions[id] ?? NO_VERSIONS
 
+function songOriginal(
+  state: Pick<PiecesState, 'songs'>,
+  id: string,
+): { readonly key: object; readonly music: PieceMusic | undefined } | undefined {
+  const song = state.songs.find((each) => each.id === id)
+  if (song) return { key: song, music: song }
+  const entry = versionableEntry(id)
+  return entry && { key: entry, music: catalogMusic(entry) }
+}
+
+export function publishedVersionMusic(pieceId: string, version: string): PieceMusic | undefined {
+  const shown = publishedVersionOf(pieceId, version)
+  const entry = versionableEntry(pieceId)
+  if (!shown || !entry || entry.kind === 'listing') return undefined
+  return publishedMusic(entry, shown) ?? undefined
+}
+
+export function selectVersionSource(
+  state: Pick<PiecesState, 'songs'>,
+  id: string,
+  version: string,
+): PieceMusic | undefined {
+  return publishedOfVersion(version) === null
+    ? songOriginal(state, id)?.music
+    : publishedVersionMusic(id, version)
+}
+
 export const selectVersionMusic = (
-  state: Pick<PiecesState, 'songVersions'>,
+  state: Pick<PiecesState, 'songVersions' | 'songs'>,
   id: string,
   version: string | undefined,
 ): PieceMusic | undefined => {
   if (version === undefined) return undefined
-  const saved = state.songVersions[id]?.list.find((each) => each.id === version)?.music
-  return saved ?? publishedVersionOf(id, version)?.music
+  const changes = state.songVersions[id]?.list.find((each) => each.id === version)?.changes
+  if (!changes) return publishedVersionMusic(id, version)
+  const published = publishedOfVersion(version) !== null
+  const source = published ? publishedVersionMusic(id, version) : undefined
+  const original = published ? undefined : songOriginal(state, id)
+  const key = source ?? original?.key ?? changes
+  return versionMusic(key, () => source ?? original?.music, changes) ?? undefined
 }
 
 export function publishedVersionOf(pieceId: string, version: string): PublishedVersion | undefined {

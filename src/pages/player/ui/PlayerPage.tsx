@@ -271,7 +271,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             params: { pieceId: piece.id },
             search: {
               ...(bar > 0 ? { bar: bar + 1 } : {}),
-              ...(versions.list.some((each) => each.id === openVersion && each.music)
+              ...(versions.list.some((each) => each.id === openVersion && each.changes)
                 ? { ver: openVersion }
                 : {}),
             },

@@ -42,6 +42,13 @@ export {
 } from './model/chart'
 export { musicOf, pieceInVersion, readMusic, sameMusic, type PieceMusic } from './model/music'
 export {
+  hasChanges,
+  musicWithChanges,
+  versionChanges,
+  versionRenumbered,
+} from './model/version-changes'
+export type { MusicChanges } from './model/types'
+export {
   addFlow,
   deleteFlow,
   FIRST_FLOW,
@@ -240,6 +247,9 @@ export {
   selectSongVersions,
   selectVersionMusic,
   publishedVersionOf,
+  publishedVersionMusic,
+  selectVersionSource,
+  catalogChanges,
   selectVersion,
   versionableEntry,
 } from './model/selectors'

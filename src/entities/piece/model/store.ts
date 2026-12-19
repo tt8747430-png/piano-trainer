@@ -28,13 +28,14 @@ import {
   type PersonalSong,
   type PersonalSongId,
 } from './personal/song'
-import type { PieceId } from './types'
+import type { MusicChanges, PieceId } from './types'
+import { changesOf } from './music-changes'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 42
+export const PIECES_VERSION = 43
 
 export interface PiecesState {
-  readonly versions: Readonly<Record<PieceId, PieceMusic>>
+  readonly versions: Readonly<Record<PieceId, MusicChanges>>
   readonly songs: readonly PersonalSong[]
   readonly nextSong: number
   readonly annotations: Readonly<Record<string, readonly Annotation[]>>
@@ -130,21 +131,9 @@ function savedSong({ id, title, author, publicId, note, added, ...music }: Perso
   }
 }
 
-export const savedVersions = (versions: SongVersions): unknown => ({
-  ...versions,
-  list: versions.list.map((version) =>
-    version.music ? { ...version, music: savedMusic(version.music) } : version,
-  ),
-})
-
-const mapped = <T>(record: Readonly<Record<string, T>>, write: (value: T) => unknown) =>
-  Object.fromEntries(Object.entries(record).map(([id, value]) => [id, write(value)]))
-
 export const savedPieces = (state: PiecesState): unknown => ({
   ...state,
-  versions: mapped(state.versions, savedMusic),
   songs: state.songs.map(savedSong),
-  songVersions: mapped(state.songVersions, savedVersions),
 })
 
 function savedNewLayout(saved: unknown): NewLayout | undefined {
@@ -180,11 +169,10 @@ export function readSharedSong(
 
 type SetAside = (part: unknown) => void
 
-function versionOf(id: string, saved: unknown, setAside: SetAside): PieceMusic | null {
-  const music = musicOfSaved(saved)
-  if (music) return music
-  setAside({ versions: { [id]: saved } })
-  return isRecord(saved) ? mendedMusic(saved) : null
+function versionOf(id: string, saved: unknown, setAside: SetAside): MusicChanges | null {
+  const changes = changesOf(saved)
+  if (!changes) setAside({ versions: { [id]: saved } })
+  return changes
 }
 
 function songOf(saved: unknown, setAside: SetAside): PersonalSong | null {
@@ -224,15 +212,15 @@ const same = <T>(read: T, held: T | undefined): T =>
 
 function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside): PiecesState {
   const saved = savedObject<PiecesState>(persisted)
-  const versions: Record<PieceId, PieceMusic> = {}
+  const versions: Record<PieceId, MusicChanges> = {}
   if (isRecord(saved.versions)) {
     for (const [id, value] of Object.entries(saved.versions)) {
       if (isPersonalSongId(id)) {
         setAside({ versions: { [id]: value } })
         continue
       }
-      const music = versionOf(id, value, setAside)
-      if (music) versions[id] = same(music, current.versions[id])
+      const changes = versionOf(id, value, setAside)
+      if (changes) versions[id] = same(changes, current.versions[id])
     }
   }
   const seen = new Set<PersonalSongId>()
@@ -273,7 +261,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
   const songVersions: Record<string, SongVersions> = {}
   if (isRecord(saved.songVersions)) {
     for (const [id, value] of Object.entries(saved.songVersions)) {
-      const read = songVersionsOf(value, musicOfSaved)
+      const read = songVersionsOf(value, changesOf)
       if (!read || lost(isRecord(value) ? (value.list ?? []) : [], read.list.length))
         setAside({ songVersions: { [id]: value } })
       if (read) songVersions[id] = same(read, current.songVersions[id])

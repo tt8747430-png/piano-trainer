@@ -1,4 +1,5 @@
 import {
+  catalogChanges,
   songMusic,
   withMoment,
   type HistoryStore,
@@ -20,7 +21,10 @@ export function restoreMoment(
     moments: history.getState().moments[key],
   }
   if (editing) editing.saveMusic(key, moment.music)
-  else pieces.setState((state) => ({ versions: { ...state.versions, [key]: moment.music } }))
+  else {
+    const changes = catalogChanges(key, moment.music)
+    if (changes) pieces.setState((state) => ({ versions: { ...state.versions, [key]: changes } }))
+  }
   history.setState((state) => ({
     moments: {
       ...state.moments,

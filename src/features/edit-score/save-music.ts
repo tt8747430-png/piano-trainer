@@ -1,5 +1,6 @@
 import {
   sameMusic,
+  versionChanges,
   type PieceId,
   type PieceMusic,
   type PiecesStore,
@@ -17,5 +18,8 @@ export function saveMusic(store: PiecesStore, target: MusicTarget, music: PieceM
   if (target.kind === 'saved-version') saveVersionMusic(store, target.id, target.version, music)
   else if (target.kind === 'song') target.editing.saveMusic(target.id, music)
   else if (sameMusic(target.original, music)) resetVersion(store, target.id)
-  else store.setState((state) => ({ versions: { ...state.versions, [target.id]: music } }))
+  else
+    store.setState((state) => ({
+      versions: { ...state.versions, [target.id]: versionChanges(target.original, music) },
+    }))
 }

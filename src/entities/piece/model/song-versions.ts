@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import type { PieceMusic } from './music'
+import type { MusicChanges } from './types'
 
 const BUILT_IN_VERSIONS = ['original', 'simple', 'easy'] as const
 export type BuiltInVersion = (typeof BUILT_IN_VERSIONS)[number]
@@ -10,10 +10,10 @@ export interface SavedVersion {
   readonly id: string
   readonly name: string
   readonly params: VersionParams
-  readonly music?: PieceMusic
+  readonly changes?: MusicChanges
 }
 
-export type MusicReader = (saved: unknown) => PieceMusic | null
+export type ChangesReader = (saved: unknown) => MusicChanges | null
 
 export interface SongVersions {
   readonly list: readonly SavedVersion[]
@@ -70,21 +70,21 @@ function paramsOf(value: unknown): VersionParams {
   return kept
 }
 
-function savedVersionOf(value: unknown, readMusic: MusicReader): SavedVersion | null {
+function savedVersionOf(value: unknown, readChanges: ChangesReader): SavedVersion | null {
   if (!isRecord(value) || !isVersionRef(value.id)) return null
-  if (PUBLISHED_VERSION.test(value.id) && value.music === undefined) return null
+  if (PUBLISHED_VERSION.test(value.id) && value.changes === undefined) return null
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, VERSION_NAME_MAX) : ''
   if (!name) return null
-  if (value.music === undefined) return { id: value.id, name, params: paramsOf(value.params) }
-  const music = readMusic(value.music)
-  return music ? { id: value.id, name, params: {}, music } : null
+  if (value.changes === undefined) return { id: value.id, name, params: paramsOf(value.params) }
+  const changes = readChanges(value.changes)
+  return changes ? { id: value.id, name, params: {}, changes } : null
 }
 
-export function songVersionsOf(value: unknown, readMusic: MusicReader): SongVersions | null {
+export function songVersionsOf(value: unknown, readChanges: ChangesReader): SongVersions | null {
   if (!isRecord(value)) return null
   const seen = new Set<string>()
   const list = (Array.isArray(value.list) ? value.list : []).flatMap((each) => {
-    const version = savedVersionOf(each, readMusic)
+    const version = savedVersionOf(each, readChanges)
     if (!version || seen.has(version.id)) return []
     seen.add(version.id)
     return [version]
