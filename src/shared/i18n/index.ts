@@ -3,7 +3,7 @@ import { createElement, use, useCallback, useMemo, type ReactNode } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import common from './locales/en/common.json'
 import { inEveryLocale, type LocalText } from './local-text'
-import { LOCALES, type Locale } from './locale'
+import { isLocale, LOCALES, type Locale } from './locale'
 
 export const NAMESPACES = [
   'common',
@@ -50,7 +50,7 @@ void i18n
     resources: { en: { common } },
     partialBundledLanguages: true,
     lng: 'en',
-    fallbackLng: 'en',
+    fallbackLng: false,
     ns: ['common'],
     defaultNS: 'common',
     interpolation: { escapeValue: false },
@@ -74,11 +74,13 @@ function wordsReady(locales: readonly Locale[], namespaces: readonly Namespace[]
   return loaded
 }
 
-const withEnglish = (locale: Locale): readonly Locale[] =>
-  locale === 'en' ? ['en'] : [locale, 'en']
-
 export function localeReady(locale: Locale): Promise<void> {
-  return wordsReady(withEnglish(locale), SHELL_NAMESPACES)
+  return wordsReady([locale], SHELL_NAMESPACES)
+}
+
+export function preloadWords(namespaces: readonly Namespace[]): Promise<void> {
+  const locale = i18n.language
+  return isLocale(locale) ? wordsReady([locale], namespaces) : Promise.resolve()
 }
 
 export function allLocalesReady(): Promise<void> {
@@ -86,7 +88,7 @@ export function allLocalesReady(): Promise<void> {
 }
 
 export function useFixedT<N extends Namespace>(locale: Locale, namespace: N): TFunction<N> {
-  use(wordsReady(withEnglish(locale), [namespace]))
+  use(wordsReady([locale], [namespace]))
   return i18n.getFixedT(locale, namespace)
 }
 

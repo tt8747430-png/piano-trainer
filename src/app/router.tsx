@@ -9,6 +9,8 @@ import {
   type AnyRoute,
   type RouterHistory,
 } from '@tanstack/react-router'
+import type { Namespace } from 'i18next'
+import { preloadWords } from '@/shared/i18n'
 import type { Patterns, PersonalPatternsStore } from '@/entities/pattern'
 import type { Progressions } from '@/entities/progression-library'
 import type { LibraryStore } from '@/entities/library'
@@ -97,20 +99,27 @@ import { voicingSearch, voicingsSearch } from './routes/voicing-search'
 import { chordPlayerSearch, readChordPlayerSearch } from './routes/chord-player-search'
 import { ShellLayout } from './ShellLayout'
 
-const homeScreens = () => import('./routes/home-screens')
-const settingsScreens = () => import('./routes/settings-screens')
-const adminScreens = () => import('./routes/admin-screens')
-const searchScreens = () => import('./routes/search-screens')
-const songsScreens = () => import('./routes/songs-screens')
-const groupsScreens = () => import('./routes/groups-screens')
-const playerScreens = () => import('./routes/player-screens')
-const learnScreens = () => import('./routes/learn-screens')
-const lessonEditorScreens = () => import('./routes/lesson-editor-screens')
-const explorerScreens = () => import('./routes/explorer-screens')
-const toolScreens = () => import('./routes/tool-screens')
-const chordPlayerScreens = () => import('./routes/chord-player-screens')
-const accompanimentScreens = () => import('./routes/accompaniment-screens')
-const practiceScreens = () => import('./routes/practice-screens')
+const homeScreens = () => withWords(import('./routes/home-screens'), ['learn'])
+const settingsScreens = () => withWords(import('./routes/settings-screens'), ['account'])
+const adminScreens = () => withWords(import('./routes/admin-screens'), ['admin'])
+const searchScreens = () => withWords(import('./routes/search-screens'), ['search', 'songs'])
+const songsScreens = () => withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music'])
+const groupsScreens = () => withWords(import('./routes/groups-screens'), ['songs'])
+const playerScreens = () =>
+  withWords(import('./routes/player-screens'), ['player', 'music', 'piece'])
+const learnScreens = () => withWords(import('./routes/learn-screens'), ['learn'])
+const lessonEditorScreens = () => withWords(import('./routes/lesson-editor-screens'), ['learn'])
+const explorerScreens = () => withWords(import('./routes/explorer-screens'), ['practice', 'music'])
+const toolScreens = () => withWords(import('./routes/tool-screens'), ['practice', 'music'])
+const chordPlayerScreens = () => withWords(import('./routes/chord-player-screens'), ['practice'])
+const accompanimentScreens = () => withWords(import('./routes/accompaniment-screens'), ['practice'])
+const practiceScreens = () => withWords(import('./routes/practice-screens'), ['practice', 'quiz'])
+
+function withWords<M>(code: Promise<M>, namespaces: readonly Namespace[]): Promise<M> {
+  return Promise.all([code, preloadWords(namespaces).catch(() => undefined)]).then(
+    ([module]) => module,
+  )
+}
 
 function NotFoundScreen() {
   return (
