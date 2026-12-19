@@ -1,6 +1,6 @@
 import {
   endingLabel,
-  endingPasses,
+  endingToken,
   sameEnding,
   printedBarNumber,
   isUprightExpression,
@@ -257,7 +257,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
       if (ending?.ending !== undefined) body.push('</ending>')
       if (measure.ending !== undefined)
         body.push(
-          `<ending xml:id="${barMarkId(index, 'ending')}" n="${endingPasses(measure)}" label="${endingLabel(measure)}">`,
+          `<ending xml:id="${barMarkId(index, 'ending')}" n="${endingToken(measure)}" label="${endingLabel(measure)}">`,
         )
       ending = measure
     }

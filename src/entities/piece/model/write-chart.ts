@@ -4,7 +4,7 @@ import { FRAME_BREAK_TOKEN, HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-to
 import { changeTokens } from './change-marks'
 import { wordsToken } from './section-mark'
 import {
-  endingPasses,
+  endingToken,
   beatsPerBar,
   beatsToTicks,
   chordSymbol,
@@ -67,7 +67,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
     ...(bar.repeatStart ? ['|:'] : []),
     ...(bar.barRepeat ? ['%'.repeat(bar.barRepeat)] : []),
     ...(bar.multiRest ? [`Rest${bar.multiRest}`] : []),
-    ...(bar.ending ? [`[${endingPasses(bar)}`] : []),
+    ...(bar.ending ? [`[${endingToken(bar)}`] : []),
     chords,
     ...wordsText(bar),
     ...(bar.barline

@@ -165,9 +165,13 @@ export function stretchedEnding(draft: Draft, bar: number, to: number): Draft | 
   for (let index = first + 1; index <= Math.max(last, until); index += 1)
     marked = withBar(marked, index, (each) =>
       withMark(
-        withMark(each, 'ending', index <= until ? ending : undefined),
-        'endingTo',
-        index <= until ? own?.endingTo : undefined,
+        withMark(
+          withMark(each, 'ending', index <= until ? ending : undefined),
+          'endingTo',
+          index <= until ? own?.endingTo : undefined,
+        ),
+        'endingPasses',
+        index <= until ? own?.endingPasses : undefined,
       ),
     )
   return marked

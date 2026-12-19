@@ -446,7 +446,7 @@ export {
   endingLabel,
   endingList,
   endingOfNumbers,
-  endingPasses,
+  endingToken,
   sameEnding,
   printedBarNumber,
   shownBarNumber,

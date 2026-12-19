@@ -37,8 +37,8 @@ export function repeatTimes(token: string): BarMarks | undefined {
 }
 
 export function endingRun(token: string): BarMarks | undefined {
-  const run = /^\[(\d)-(\d)$/.exec(token)
-  const read = run ? endingOfNumbers(`${run[1]}-${run[2]}`) : null
+  const run = /^\[(\d(?:[-,]\d)+)$/.exec(token)
+  const read = run?.[1] ? endingOfNumbers(run[1]) : null
   return read?.endingTo === undefined ? undefined : read
 }
 
