@@ -10,12 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: 21/35 done (60%); T25 migrations applied; T26 done. Agents: T27, organ, T31, harmony. Next: T12 steps 4 and 6 (settings screens, properties panel) without canvas
+- Reached: 21/35 (60%); T33 judge; RunAnswers Toolbar fix. Agents: T27, organ, T31, harmony. Next: T33 Player mode when an agent frees
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-20; local session) "Prioritize also: the contact from other apps; the T8 to be finished; the T12 to be finished; the T21 and T18; the T20" (Read as: T24 content from other apps first, then T8, T12, T21, T18, T20; the queue reordered.)
 - [ ] (owner, 2026-12-20; local session) "Make all the database changes you need." (Done: T25 migrations 20261220120000 + 20261220120100 applied; brushes on jazz ballad and jazz waltz; credits.)
 - [ ] (owner, 2026-12-20; local session) "Report what the progress is and how much of the plan the progress is, and what is still left."
 - [ ] (owner, 2026-12-20; local session) "I still don't like this, like "voicings are done" or something like this, because these things in code are not very good. Research how we could refactor this whole code, and also, such things like this, I also don't like. [NATURAL_MINOR = { quality: { triad: [...], seventh: [...] }, numeral: { triad: [...], seventh: [...] } }] And there are a lot of cases like this in the whole codebase." (Researched: ~35 hand-typed theory tables, most computable by rules we already have; plan `.claude/loop/consolidation/harmony-plan.md`; an agent is carrying out steps 1-6.)
@@ -128,11 +129,16 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
    the guide, legal and credits are `document` rows. Say if any of these should be rows the admin can edit.
 
 ## Queue (open)
-- [ ] [harmony] Theory computed by rule, not typed: one harmony module, chord-moves.json, voicings.json (`.claude/loop/consolidation/harmony-plan.md`; agent running)
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
+- [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24) (done: 4 progressions as content (rock cadence, vi–IV–I–V, Aeolian cadence, Hey Joe; backup 2026-12-20-progressions); german-, italian- and french-sixth added (ee0e45b02, a3410901f); tempo words all 78 (57 with BPM + 21 changes as expressions); 10 chord types 736c802bb 1697159d7; 12 scales edde5050d, 7 chord types 736c802bb; drop 2 and 4 0248d5a0c; quartal 9e118222f; half-diminished prints as ø 1b2db76f4 (Layout row after T12 step 3); chord vocab checked: maj9#11, maj7♭5, halfdim, iReal ^ h o, add13, sus2/4, N.C. (typed) all read; left: bare 'C7omit3', difficulty per quality, glossary (canvas), gospel and Barry Harris voicings as content)
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
+- [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
+- [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
+- [ ] [consolidation-T18] Engraver speed (`.claude/loop/consolidation/tasks.md` T18)
+- [ ] [consolidation-T20] (done: chord symbols share one height across a system (Verovio already does it); arpeggio through both hands as one line; chord symbols align left/centre/right 2b98bb707; keyboard techniques l.h., r.h., con ped., senza ped., secco; tick/short/invisible/thick-double barlines 922e0f26c; 8 fermatas and 4 breath marks were already in) (also: staff label per system after an instrument change, which Verovio can't draw; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
+- [ ] [harmony] Theory computed by rule, not typed: one harmony module, chord-moves.json, voicings.json (`.claude/loop/consolidation/harmony-plan.md`; agent running)
 - [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
 - [x] [i18n-en] Rewrite and improve every English string (agent)
 - [x] [i18n-load] Words load faster: routes preload their namespaces with their code (and on link intent), the saved language's shell words bundled, no English loaded beside Russian (research/_shared/TRANSLATIONS.md)
@@ -151,14 +157,9 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [t10-leftovers] T10 gaps: the editor's Recordings sheet (add, rename, delete, default) and sync mode (tap bars, drag markers on a waveform, Reset sync), audio upload; choosing among recordings in the player; tempo marks and rubato applied to the recording's timing
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
-- [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
-- [ ] [consolidation-T18] Engraver speed (`.claude/loop/consolidation/tasks.md` T18)
 - [ ] [consolidation-T19] Magnetic Layout (`.claude/loop/consolidation/tasks.md` T19) (plan: `.claude/loop/consolidation/t19-plan.md`, 6 steps; step 5 needs the canvas)
-- [ ] [consolidation-T20] (done: chord symbols share one height across a system (Verovio already does it); arpeggio through both hands as one line; chord symbols align left/centre/right 2b98bb707; keyboard techniques l.h., r.h., con ped., senza ped., secco; tick/short/invisible/thick-double barlines 922e0f26c; 8 fermatas and 4 breath marks were already in) (also: staff label per system after an instrument change, which Verovio can't draw; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
-- [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
 - [ ] [consolidation-T22] Lesson blocks where you play and the app checks, and listen (`.claude/loop/consolidation/tasks.md` T22) (plan: `.claude/loop/consolidation/t22-plan.md`, 6 steps; step 4 needs the lesson board)
-- [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24) (done: 4 progressions as content (rock cadence, vi–IV–I–V, Aeolian cadence, Hey Joe; backup 2026-12-20-progressions); german-, italian- and french-sixth added (ee0e45b02, a3410901f); tempo words all 78 (57 with BPM + 21 changes as expressions); 10 chord types 736c802bb 1697159d7; 12 scales edde5050d, 7 chord types 736c802bb; drop 2 and 4 0248d5a0c; quartal 9e118222f; half-diminished prints as ø 1b2db76f4 (Layout row after T12 step 3); chord vocab checked: maj9#11, maj7♭5, halfdim, iReal ^ h o, add13, sus2/4, N.C. (typed) all read; left: bare 'C7omit3', difficulty per quality, glossary (canvas), gospel and Barry Harris voicings as content)
 - [ ] [consolidation-T25] Sounds (`.claude/loop/consolidation/tasks.md` T25) (merged 2026-12-20: Electric piano, Organ, Church organ in Playback options › Keyboard; brushes kit; MIT allowed. Left: migrations 20261220120000 + 20261220120100 wait for the owner's yes (the agent's apply was blocked); the editor's Organ player still plays piano)
 - [ ] [consolidation-T27] The 3D piano (`.claude/loop/consolidation/tasks.md` T27) (read 2026-12-20: load only when chosen and draw only when moving are already true — stage.ts, a 663 KB chunk, is imported when the 3D view opens, and its loop stops when settled; left: the MakeHuman hand needs its model file downloaded, which waits for the owner's yes)
 - [ ] [consolidation-T29] One inline editor on free Tiptap (`.claude/loop/consolidation/tasks.md` T29)
