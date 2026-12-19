@@ -1,6 +1,6 @@
 import { chordBass, qualityIntervals, type Chord, type ChordKind } from './chord'
 import { CIRCLE_OF_FIFTHS, sameKey } from './circle'
-import { isWrittenKey, keySignature, type Key } from './key'
+import { isWrittenKey, keySignature, modeKey, type ChurchMode, type Key } from './key'
 import { pitchClassOf } from './note'
 import { hasMinorThird, numeralBass, numeralOf, type Numeral } from './numerals'
 import { chordInKey } from './passing-chords'
@@ -136,7 +136,45 @@ function cadences(chords: readonly Chord[], key: Key): number {
   ).length
 }
 
+const MAJOR_STEPS: readonly number[] = [0, 2, 4, 5, 7, 9, 11]
+const MODE_AT: Readonly<Partial<Record<number, ChurchMode>>> = {
+  2: 'dorian',
+  4: 'phrygian',
+  5: 'lydian',
+  7: 'mixolydian',
+  11: 'locrian',
+}
+
+function modalKey(chords: readonly Chord[]): Key | null {
+  const [first] = chords
+  const last = chords.at(-1)
+  if (!first || !last || pitchClassOf(first.root) !== pitchClassOf(last.root)) return null
+  const heard = new Set(
+    chords.flatMap((chord) =>
+      qualityIntervals(chord.quality).map((each) =>
+        pitchClass(pitchClassOf(chord.root) + each.semitones),
+      ),
+    ),
+  )
+  const parents = Array.from({ length: 12 }, (_, tonic) => tonic).filter((tonic) =>
+    [...heard].every((pc) => MAJOR_STEPS.includes(pitchClass(pc - tonic))),
+  )
+  const [parent] = parents
+  if (parent === undefined || parents.length > 1) return null
+  const mode = MODE_AT[pitchClass(pitchClassOf(first.root) - parent)]
+  return mode ? modeKey(first.root, mode) : null
+}
+
 export function keysOfChords(chords: readonly Chord[]): KeyReading[] {
+  const readings = majorMinorReadings(chords)
+  const modal = modalKey(chords)
+  const [best] = readings
+  return modal && best
+    ? [{ key: modal, held: chords.length, score: best.score + 1 }, ...readings]
+    : readings
+}
+
+function majorMinorReadings(chords: readonly Chord[]): KeyReading[] {
   return KEYS.flatMap((circleKey) => {
     const key = spelledAsTyped(circleKey, chords)
     const read = readInKey(chords, key)

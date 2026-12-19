@@ -39,3 +39,16 @@ describe('the keys a chart moves through', () => {
     expect(regions('C F G C')).toEqual(['C 0-4'])
   })
 })
+
+describe('a modal chart', () => {
+  it('reads the mode its first and last chord name: G F C G is G Mixolydian, Dm G Dm is D Dorian', () => {
+    expect(keysOf('G F C G')[0]).toBe('G mixolydian')
+    expect(keysOf('Dm G Dm')[0]).toBe('D dorian')
+    expect(keysOf('Em F Em')[0]).toBe('E phrygian')
+  })
+
+  it('keeps a plain major or minor chart as it is', () => {
+    expect(keysOf('C F G C')[0]).toBe('C')
+    expect(keysOf('Am Dm E7 Am')[0]).toBe('Am')
+  })
+})
