@@ -98,6 +98,7 @@ import {
   type ContentRemote,
   perContentRevision,
 } from '@/shared/api/content'
+import { editingThroughSources } from '@/features/edit-text'
 import { patternItemId, songCollectionSource } from '@/features/manage-items'
 import type { LocalText } from '@/shared/i18n'
 import { createWebArranger, createWebMidi, hasWebMidi } from '@/shared/api/midi'
@@ -326,7 +327,10 @@ export const createChordShare = (backend: Backend): ChordSharePort =>
 export const createAdmin = (backend: Backend): AdminPort => createSupabaseAdmin(backend)
 
 export const createContentEditing = (backend: Backend): ContentEditingPort =>
-  createSupabaseContentEditing(backend)
+  editingThroughSources(
+    createSupabaseContentEditing(backend),
+    createSupabaseContentSources(backend),
+  )
 
 export const createContentSources = (backend: Backend): ContentSourcesPort =>
   createSupabaseContentSources(backend)

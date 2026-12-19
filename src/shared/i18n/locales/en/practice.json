@@ -104,21 +104,25 @@
         "close": "Close position",
         "drop2": "Drop 2",
         "drop3": "Drop 3",
+        "drop24": "Drop 2 and 4",
         "shell": "Shell",
         "rootlessA": "Rootless A",
         "rootlessB": "Rootless B",
         "locked": "Locked hands",
-        "soWhat": "So What"
+        "soWhat": "So What",
+        "quartal": "Quartal"
       },
       "captions": {
         "close": "Close",
         "drop2": "Drop 2",
         "drop3": "Drop 3",
+        "drop24": "Drop 2 and 4",
         "shell": "Shell",
         "rootlessA": "Rootless A",
         "rootlessB": "Rootless B",
         "locked": "Locked",
-        "soWhat": "So What"
+        "soWhat": "So What",
+        "quartal": "Quartal"
       }
     },
     "practiseIn": "Practise {{chord}} in the Player",
@@ -412,6 +416,7 @@
       "shell": "shell",
       "drop2": "drop 2",
       "drop3": "drop 3",
+      "drop24": "drop 2 and 4",
       "close": "close",
       "open": "open",
       "rootless": "rootless"
@@ -512,6 +517,7 @@
       "shell": "Shell voicing",
       "drop2": "Drop 2",
       "drop3": "Drop 3",
+      "drop24": "Drop 2 and 4",
       "close": "Close voicing",
       "open": "Open voicing"
     },

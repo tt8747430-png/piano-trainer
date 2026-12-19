@@ -106,21 +106,25 @@
         "close": "Тесное расположение",
         "drop2": "Drop 2",
         "drop3": "Drop 3",
+        "drop24": "Drop 2+4",
         "shell": "Каркас",
         "rootlessA": "Без основного тона, тип A",
         "rootlessB": "Без основного тона, тип B",
         "locked": "Сомкнутые руки",
-        "soWhat": "So What"
+        "soWhat": "So What",
+        "quartal": "Квартовое"
       },
       "captions": {
         "close": "Тесное",
         "drop2": "Drop 2",
         "drop3": "Drop 3",
+        "drop24": "Drop 2+4",
         "shell": "Каркас",
         "rootlessA": "Без осн. A",
         "rootlessB": "Без осн. B",
         "locked": "Сомкнутые",
-        "soWhat": "So What"
+        "soWhat": "So What",
+        "quartal": "Квартовое"
       }
     },
     "practiseIn": "Отработать {{chord}} в плеере",
@@ -418,6 +422,7 @@
       "shell": "каркас",
       "drop2": "drop 2",
       "drop3": "drop 3",
+      "drop24": "drop 2+4",
       "close": "тесное",
       "open": "широкое",
       "rootless": "без основного тона"
@@ -519,6 +524,7 @@
       "shell": "Каркас: 1, 3, 7",
       "drop2": "Drop 2",
       "drop3": "Drop 3",
+      "drop24": "Drop 2+4",
       "close": "Тесное расположение",
       "open": "Широкое расположение"
     },
