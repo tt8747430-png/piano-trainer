@@ -109,7 +109,8 @@
         "rootlessA": "Rootless A",
         "rootlessB": "Rootless B",
         "locked": "Locked hands",
-        "soWhat": "So What"
+        "soWhat": "So What",
+        "quartal": "Quartal"
       },
       "captions": {
         "close": "Close",
@@ -120,7 +121,8 @@
         "rootlessA": "Rootless A",
         "rootlessB": "Rootless B",
         "locked": "Locked",
-        "soWhat": "So What"
+        "soWhat": "So What",
+        "quartal": "Quartal"
       }
     },
     "practiseIn": "Practise {{chord}} in the Player",
