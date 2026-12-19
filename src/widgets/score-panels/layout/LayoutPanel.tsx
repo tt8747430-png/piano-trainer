@@ -21,6 +21,7 @@ import {
   ORIENTATIONS,
   PAGE_SIZE_GROUPS,
   STAFF_MM,
+  STAFF_SCALE,
   STAFF_SPACE,
   SYSTEM_SPACE,
   usePieces,
@@ -41,6 +42,7 @@ import {
   type LayoutFormat,
   type LayoutRef,
   type Player,
+  type StaffScales,
   type VoicesShown,
   type NotationRules,
   VOICE_RESTS,
@@ -556,6 +558,57 @@ const STEM_WAYS = ['up', 'down'] as const
 type StemWay = (typeof STEM_WAYS)[number]
 const standardStem = (voice: NoteVoice): StemWay => (voice % 2 === 1 ? 'up' : 'down')
 
+function useNamedStaves(
+  players: readonly Player[],
+  nameOf: (id: string) => string,
+): readonly { readonly staff: StaffId; readonly name: string }[] {
+  const { t } = useTranslation('editor')
+  return players.flatMap((player) =>
+    playerStaves(player).map((staff, at, all) => ({
+      staff,
+      name:
+        all.length === 1
+          ? nameOf(player.id)
+          : t('layout.staffPart', { player: nameOf(player.id), n: at + 1 }),
+    })),
+  )
+}
+
+function StaffSizeFields({
+  players,
+  nameOf,
+  scales,
+  onChange,
+}: {
+  players: readonly Player[]
+  nameOf: (id: string) => string
+  scales: StaffScales
+  onChange: (scales: StaffScales | undefined) => void
+}) {
+  const { t } = useTranslation('editor')
+  const staves = useNamedStaves(players, nameOf)
+  const sized = (staff: StaffId, scale: number) => {
+    const { [staff]: _was, ...rest } = scales
+    const next = scale >= STAFF_SCALE.standard ? rest : { ...rest, [staff]: scale }
+    onChange(Object.keys(next).length > 0 ? next : undefined)
+  }
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-2 font-semibold">{t('layout.staffScales')}</legend>
+      {staves.map(({ staff, name }) => (
+        <NumberSlider
+          key={staff}
+          label={name}
+          unit="%"
+          range={STAFF_SCALE}
+          value={scales[staff] ?? STAFF_SCALE.standard}
+          onChange={(scale) => sized(staff, scale)}
+        />
+      ))}
+    </fieldset>
+  )
+}
+
 function VoicesShownFields({
   players,
   nameOf,
@@ -568,15 +621,7 @@ function VoicesShownFields({
   onChange: (voices: VoicesShown | undefined) => void
 }) {
   const { t } = useTranslation('editor')
-  const staves = players.flatMap((player) =>
-    playerStaves(player).map((staff, at, all) => ({
-      staff,
-      name:
-        all.length === 1
-          ? nameOf(player.id)
-          : t('layout.staffPart', { player: nameOf(player.id), n: at + 1 }),
-    })),
-  )
+  const staves = useNamedStaves(players, nameOf)
   const toggle = (staff: StaffId, voice: NoteVoice, on: boolean) => {
     const was = voices[staff] ?? NOTE_VOICES
     const next = NOTE_VOICES.filter((each) => (each === voice ? on : was.includes(each)))
@@ -670,6 +715,7 @@ export function LayoutPanel() {
   const set = (
     change: LayoutFormat & {
       readonly voices?: VoicesShown | undefined
+      readonly staffScales?: StaffScales | undefined
       readonly pages?: LayoutPages | undefined
     },
   ) => {
@@ -679,6 +725,7 @@ export function LayoutPanel() {
     }
     if (next.pages === undefined) delete next.pages
     if (next.voices === undefined) delete next.voices
+    if (next.staffScales === undefined) delete next.staffScales
     actions.dispatch({ type: 'layout', layout: next, of: ref })
   }
   const setRule = (change: NotationRules) =>
@@ -942,6 +989,14 @@ export function LayoutPanel() {
               value={layout.systemSpace}
               onChange={(systemSpace) => set({ systemSpace })}
             />
+            {shown.players.length > 0 ? (
+              <StaffSizeFields
+                players={shown.players}
+                nameOf={nameOf}
+                scales={format?.staffScales ?? {}}
+                onChange={(staffScales) => set({ staffScales })}
+              />
+            ) : null}
           </>,
         )}
         {fold(

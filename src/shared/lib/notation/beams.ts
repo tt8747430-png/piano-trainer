@@ -14,7 +14,7 @@ import {
   type Tick,
   type TimeSignature,
 } from '@/shared/lib/music'
-import type { ScoreEvent } from './types'
+import type { ScoreEvent, StaffId } from './types'
 import { ticksOf } from './values'
 
 export const BEAM_GROUPINGS = ['timeSignature', 'beat'] as const
@@ -64,6 +64,7 @@ export interface NotationStyle {
   readonly durationSpacing: number
   readonly staffLineThickness: number
   readonly bracketThickness: number
+  readonly staffScales?: Readonly<Partial<Record<StaffId, number>>>
 }
 
 export const CHORD_ALIGNS = ['left', 'center', 'right'] as const

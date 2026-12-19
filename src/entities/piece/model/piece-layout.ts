@@ -284,17 +284,27 @@ export interface LayoutFormat {
   readonly condense?: boolean
   readonly condenseGroups?: CondenseGroups
   readonly voices?: VoicesShown
+  readonly staffScales?: StaffScales
   readonly flows?: readonly string[]
   readonly flowBreak?: FlowBreak
   readonly flowHeading?: boolean
 }
 
 export type VoicesShown = Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
+export type StaffScales = Readonly<Partial<Record<StaffId, number>>>
+export const STAFF_SCALE: Range = { min: 50, max: 100, step: 5, standard: 100 }
 
 export type FullLayout = Required<
   Omit<
     LayoutFormat,
-    'moves' | 'condense' | 'condenseGroups' | 'voices' | 'flows' | 'flowBreak' | 'flowHeading'
+    | 'moves'
+    | 'condense'
+    | 'condenseGroups'
+    | 'voices'
+    | 'staffScales'
+    | 'flows'
+    | 'flowBreak'
+    | 'flowHeading'
   >
 >
 
@@ -406,6 +416,16 @@ function savedVoices(saved: unknown): VoicesShown | undefined {
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
+function savedStaffScales(saved: unknown): StaffScales | undefined {
+  if (!isRecord(saved)) return undefined
+  const kept: Partial<Record<StaffId, number>> = {}
+  for (const [staff, scale] of Object.entries(saved)) {
+    const sized = inRange(scale, STAFF_SCALE)
+    if (isStaffId(staff) && sized !== undefined && sized < STAFF_SCALE.standard) kept[staff] = sized
+  }
+  return Object.keys(kept).length > 0 ? kept : undefined
+}
+
 function savedGroups(saved: unknown): CondenseGroups | undefined {
   if (!Array.isArray(saved)) return undefined
   const seen = new Set<string>()
@@ -495,6 +515,8 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   if (groups) kept.condenseGroups = groups
   const voices = savedVoices(saved.voices)
   if (voices) kept.voices = voices
+  const staffScales = savedStaffScales(saved.staffScales)
+  if (staffScales) kept.staffScales = staffScales
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
@@ -507,6 +529,7 @@ export const fullLayout = (
     condenseGroups: _groups,
     moves: _moves,
     voices: _voices,
+    staffScales: _scales,
     ...format
   } = layout ?? {}
   return { ...standardOf(kind), ...format }
@@ -526,7 +549,11 @@ export const notationStyleOf = (
   layout: LayoutFormat | undefined,
 ): NotationStyle => {
   const { voiceRests: _rests, syncopations: _syncopations, ...rules } = fullNotation(notation)
-  return { ...rules, lyricsPlace: fullLayout(layout).lyricsPlace }
+  return {
+    ...rules,
+    lyricsPlace: fullLayout(layout).lyricsPlace,
+    ...(layout?.staffScales ? { staffScales: layout.staffScales } : {}),
+  }
 }
 
 const chordsBetween = (layout: LayoutFormat | undefined, chordsShown: boolean): boolean =>
@@ -634,5 +661,11 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   condenseGroups: v.optional(list(list(v.pipe(v.string(), v.guard(isPlayerId))))),
   voices: v.optional(
     v.record(v.pipe(v.string(), v.guard(isStaffId)), list(v.picklist(NOTE_VOICES))),
+  ),
+  staffScales: v.optional(
+    v.record(
+      v.pipe(v.string(), v.guard(isStaffId)),
+      v.pipe(v.number(), v.minValue(STAFF_SCALE.min), v.maxValue(STAFF_SCALE.max)),
+    ),
   ),
 })

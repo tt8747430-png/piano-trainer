@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { midi, TICKS_PER_BEAT, type OtherVoice, type SpelledNote } from '@/shared/lib/music'
+import { NOTATION_STYLE } from './beams'
 import { scoreToMei } from './mei'
 import { notate } from './notate'
 import type { TimedMusic, TimedNote } from './types'
@@ -167,6 +168,13 @@ describe('four voices on a staff', () => {
       ),
     )
     expect(sung).toMatch(/<dynam[^>]*place="above">p</)
+  })
+
+  it('draws a staff at the size its layout gives it', () => {
+    const mei = scoreToMei(notate(music([note(64, { letter: 'E', accidental: 0 }, 0, 4)])), {
+      style: { ...NOTATION_STYLE, staffScales: { treble: 75 } },
+    })
+    expect(mei).toMatch(/<staffDef n="1"[^>]* scale="75%"/)
   })
 
   it('hides the other voices’ rests when the song asks, as Dorico’s option does', () => {
