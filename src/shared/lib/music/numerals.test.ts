@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readInKey } from './key-of-chords'
 import { chordSymbol } from './chord'
-import { numeralChord, numeralGrows, numeralText, parseNumeral } from './numerals'
+import { numeralChord, numeralGrows, numeralText, parseNumeral, parseNumerals } from './numerals'
 import { CHORD_SIZES } from './scale-chord'
 import { chordsNamed, keyNamed } from './testing'
 
@@ -92,5 +92,22 @@ describe('a numeral that stops growing', () => {
 
   it.each(['V7(no7)', 'Vsus4(no9)', 'I/3(no7)', 'I(no7)(no9)'])('reads no %s', (written) => {
     expect(parseNumeral(written)).toBeNull()
+  })
+})
+
+describe('augmented sixths written by name', () => {
+  const chordsOf = (line: string, key: string) =>
+    (parseNumerals(line) ?? []).map((numeral) =>
+      chordSymbol(numeralChord(numeral, keyNamed(key), 'sevenths')),
+    )
+
+  it('reads Ger+6 and Fr+6 on the lowered sixth, in minor and in major', () => {
+    expect(chordsOf('i Ger+6 V', 'Cm')).toEqual(['Cm7', 'A♭7', 'G7'])
+    expect(chordsOf('I Ger+6 V', 'C')).toEqual(['Cmaj7', 'A♭7', 'G7'])
+    expect(chordsOf('Fr+6 V', 'Am')).toEqual(['F7♭5', 'E7'])
+  })
+
+  it('writes them back by name', () => {
+    expect((parseNumerals('Ger+6 Fr+6') ?? []).map(numeralText)).toEqual(['Ger+6', 'Fr+6'])
   })
 })
