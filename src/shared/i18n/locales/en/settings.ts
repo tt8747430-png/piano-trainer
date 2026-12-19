@@ -135,7 +135,7 @@ export const settings = {
     available: 'Available',
     full: 'All slots are in use. Remove an action to add another.',
     none: 'No action: this swipe does nothing.',
-    keepOne: 'Minimum number of actions',
+    keepOne: 'Keep at least one action',
     reset: 'Restore defaults',
     add: 'Add {{act}}',
     remove: 'Remove {{act}}',

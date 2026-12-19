@@ -341,11 +341,11 @@ export const player = {
   swing: {
     label: 'Swing',
     about:
-      'Swing plays each pair of 8th notes long-short instead of even, the beats where they were. Straight: even. Light: a little late, 3 to 2. Medium: as triplets, 2 to 1, as jazz and blues swing. Hard: a dotted 8th and a 16th, 3 to 1.',
+      'Swing plays each pair of 8th notes long-short instead of even, the beats where they were. Straight: even. Light: a little late, 3 to 2. Medium: as triplets, 2 to 1, as jazz and blues swing. Heavy: a dotted 8th and a 16th, 3 to 1.',
     straight: 'Straight',
     light: 'Light',
     medium: 'Medium',
-    hard: 'Hard',
+    hard: 'Heavy',
   },
   pianoSheet: {
     title: 'Piano',
