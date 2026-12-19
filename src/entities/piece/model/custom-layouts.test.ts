@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { layoutFormatSchema, savedLayout } from './piece-layout'
+import * as v from 'valibot'
 import {
+  layoutOf,
   layoutRefs,
   newCustomName,
+  notationLayoutOf,
   savedSongLayouts,
   withCustomLayout,
   type LaidOut,
@@ -38,5 +42,38 @@ describe('custom layouts, as Dorico’s Add Custom Score Layout', () => {
     const music: LaidOut = { ...choir, layouts: one }
     expect(layoutRefs(music)).not.toContain('custom:c1')
     expect(layoutRefs(music, true)).toContain('custom:c1')
+  })
+
+  it('makes a student copy in one step: its players, the format, answers hidden', () => {
+    const copy = withCustomLayout(undefined, {
+      kind: 'add',
+      name: 'Student copy',
+      players: ['s', 'a', 's'],
+      format: { pageSize: 'a5', answers: 'hidden' },
+    })
+    expect(copy.custom).toEqual([
+      {
+        id: 'c1',
+        name: 'Student copy',
+        players: ['s', 'a'],
+        format: { pageSize: 'a5', answers: 'hidden' },
+      },
+    ])
+  })
+})
+
+describe('answers shown or hidden by layout', () => {
+  it('saves Hidden and leaves the standard Shown out', () => {
+    expect(savedLayout({ answers: 'hidden' })).toEqual({ answers: 'hidden' })
+    expect(savedLayout({ answers: 'shown' })).toBeUndefined()
+    expect(savedLayout({ answers: 'blank' })).toBeUndefined()
+    expect(v.is(layoutFormatSchema, { answers: 'hidden' })).toBe(true)
+    expect(v.is(layoutFormatSchema, { answers: 'blank' })).toBe(false)
+  })
+
+  it('tells the notation which layouts leave answers blank', () => {
+    const music: LaidOut = { ...choir, layouts: { score: { answers: 'hidden' } } }
+    expect(notationLayoutOf(layoutOf(music)).answersHidden).toBe(true)
+    expect(notationLayoutOf(layoutOf(choir)).answersHidden).toBeUndefined()
   })
 })

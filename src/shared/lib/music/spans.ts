@@ -16,6 +16,7 @@ interface SpanCommon<At> {
   readonly from: At
   readonly to: At
   readonly hidden?: true
+  readonly answer?: true
   readonly offsets?: Readonly<Record<string, number>>
   readonly shifts?: Readonly<Record<string, number>>
 }

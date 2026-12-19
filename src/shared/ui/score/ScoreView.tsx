@@ -13,7 +13,7 @@ import { drawScore } from './verovio/draw'
 import { chosenParts } from './verovio/svg-chosen'
 import { markRanges } from './verovio/svg-range'
 import { NoteRangesShown } from './note-ranges'
-import { HiddenMarksShown, markHidden } from './hidden-marks'
+import { AnswersHidden, HiddenMarksShown, markHidden } from './hidden-marks'
 import { MusicFontShown, NotationStyleShown } from './notation-style'
 import { NoteSpelling } from '../note-spelling'
 import { TranslatedVerses } from './label-shifts'
@@ -84,6 +84,7 @@ export function ScoreView({
   const styles = useSameWhileEqual(useContext(PageStyles))
   const ranges = useContext(NoteRangesShown)
   const hiddenShown = useContext(HiddenMarksShown)
+  const answersHidden = useContext(AnswersHidden)
   const {
     beams,
     beamRests,
@@ -181,8 +182,8 @@ export function ScoreView({
   useEffect(() => {
     const element = host.current
     if (!element || engraving.status !== 'ready') return
-    return markHidden(element, score, hiddenShown)
-  }, [engraving, score, hiddenShown])
+    return markHidden(element, score, { shown: hiddenShown, answers: answersHidden })
+  }, [engraving, score, hiddenShown, answersHidden])
 
   const selectedStaff = selected?.staff
   const selectedMore = useSameWhileEqual(selected?.more)

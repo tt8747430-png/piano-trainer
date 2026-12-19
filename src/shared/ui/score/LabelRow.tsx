@@ -11,7 +11,7 @@ import {
 } from '@/shared/lib/music'
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
-import { HiddenMarksShown } from './hidden-marks'
+import { AnswersHidden, HiddenMarksShown } from './hidden-marks'
 import { ChordsBetween, LabelShiftsShown, TempoLookShown } from './label-shifts'
 import { staffGapMiddle } from './layout'
 import { spaceOf } from './selection'
@@ -145,7 +145,9 @@ export function LabelRow({
   const last = layout.measures.at(-1)
   const end = last ? last.x + last.width : layout.width
   const text = usePageText()
-  const shown = rowChords(layout, chords, size * useTextScale('chords'), use(HiddenMarksShown))
+  const hiddenShown = use(HiddenMarksShown)
+  const answersHidden = use(AnswersHidden)
+  const shown = rowChords(layout, chords, size * useTextScale('chords'), hiddenShown)
   const shifts = use(LabelShiftsShown)
   const look = use(TempoLookShown)
   const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
@@ -212,6 +214,7 @@ export function LabelRow({
             className={cn(
               'absolute font-[family-name:var(--chords-font,var(--font-display))] leading-none font-bold whitespace-nowrap',
               look === 'hidden' && 'opacity-35',
+              look === 'answer' && answersHidden && (hiddenShown ? 'opacity-35' : 'invisible'),
             )}
             style={{
               left: x,

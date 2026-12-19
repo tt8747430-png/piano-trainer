@@ -62,6 +62,7 @@ export {
   type NaturalSign,
   type PitchMap,
   type ScaleOf,
+  type AnswerPart,
   notesAt,
   rotatable,
   notesOf,
@@ -99,8 +100,9 @@ export {
   type TextFlag,
 } from './model/marks'
 export {
-  hideable,
-  isHidden,
+  markFlaggable,
+  isMarkIn,
+  type MarkSet,
   markPlacement,
   nudgeable,
   offsetOf,
@@ -213,3 +215,4 @@ export { setRecorderClick, setRecorderCountIn } from './set-recorder-click'
 export { DraftGate } from './ui/DraftGate'
 export { NewCourseSheet } from './ui/NewCourseSheet'
 export { VOICE_PAIRS, type VoicePair } from './model/voices'
+export { answerState, type MarkSetState } from './model/answers'

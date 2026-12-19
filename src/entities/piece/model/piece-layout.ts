@@ -116,6 +116,9 @@ export const NOTE_SPACING: Range = { min: 0, max: 100, step: 5, standard: 50 }
 export const BARS_PER_LINE = { min: 1, max: 8 } as const
 
 export const PITCHES = ['concert', 'written'] as const
+
+export const ANSWER_WAYS = ['shown', 'hidden'] as const
+export type AnswerWay = (typeof ANSWER_WAYS)[number]
 type Pitch = (typeof PITCHES)[number]
 
 export type LayoutKind = 'score' | 'part' | 'custom'
@@ -185,6 +188,7 @@ export interface LayoutFormat {
   readonly labelShifts?: LabelShifts
   readonly pitch?: Pitch
   readonly multiRests?: boolean
+  readonly answers?: AnswerWay
   readonly condense?: boolean
   readonly condenseGroups?: CondenseGroups
   readonly voices?: VoicesShown
@@ -223,6 +227,7 @@ const STANDARD_LAYOUT: FullLayout = {
   staffNames: STAFF_NAMING,
   pitch: 'concert',
   multiRests: false,
+  answers: 'shown',
 }
 
 const PART_STAFF_MM = 7.4
@@ -394,6 +399,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   }
   keep('pitch', oneOf(PITCHES, saved.pitch))
   if (typeof saved.multiRests === 'boolean') keep('multiRests', saved.multiRests)
+  keep('answers', oneOf(ANSWER_WAYS, saved.answers))
   if (saved.condense === true) kept.condense = true
   const groups = savedGroups(saved.condenseGroups)
   if (groups) kept.condenseGroups = groups
@@ -511,6 +517,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   ),
   pitch: v.optional(v.picklist(PITCHES)),
   multiRests: v.optional(v.boolean()),
+  answers: v.optional(v.picklist(ANSWER_WAYS)),
   condense: v.optional(v.boolean()),
   condenseGroups: v.optional(list(list(v.pipe(v.string(), v.guard(isPlayerId))))),
   voices: v.optional(

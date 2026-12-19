@@ -603,6 +603,7 @@ export interface NoteMarks {
   readonly tieIn?: true
   readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]
+  readonly answers?: readonly string[]
   readonly offsets?: Readonly<Record<string, number>>
   readonly shifts?: Readonly<Record<string, number>>
 }

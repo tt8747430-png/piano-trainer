@@ -81,6 +81,7 @@ import {
   markId,
   noteId,
   pedalId,
+  harmId,
   restId,
   tupletId,
   verseId,
@@ -722,7 +723,7 @@ class Writer {
       for (const chord of measure.chords)
         if (chord.look !== 'hidden')
           controls.push(
-            `<harm staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs(this.looks.chords))}</harm>`,
+            `<harm xml:id="${harmId(chord.tick)}" staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs(this.looks.chords))}</harm>`,
           )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
     for (const { tick, kind, place, level } of measure.pedal ?? []) {

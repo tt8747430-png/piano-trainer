@@ -26,6 +26,7 @@ export {
   type ScoreSpan,
   type NotationLayout,
   type ScoreEvent,
+  type NotesEvent,
   type ScoreVoice,
   type SingleStaff,
   type StaffId,
@@ -48,15 +49,18 @@ export { lineLead, measureWidths } from './measure-widths'
 export {
   BAR_MARK_KINDS,
   type BarMarkKind,
+  harmId,
   layerNumber,
   markId,
   markIdsAt,
   noteId,
   pedalId,
+  verseId,
   TUPLET_PREFIX,
   tupletOfId,
 } from './ids'
 export { escapeXml } from './escape'
+export { eventId } from './span-plan'
 export {
   scoreToMei,
   type NextLine,

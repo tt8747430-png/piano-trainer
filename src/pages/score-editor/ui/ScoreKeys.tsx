@@ -36,6 +36,7 @@ import { cn } from '@/shared/lib'
 import { KeysWait } from '@/shared/ui'
 import { SMUFL, SmuflGlyph, type SmuflName } from '@/shared/ui/smufl'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { MarkSetKey } from './MarkSetKey'
 import { isJumpWords, JUMP_SIGNS, JUMP_WORDS } from '../model/palette-categories'
 import { isTool } from '../model/shortcuts'
 import { useNotesChosen } from '../model/use-notes-chosen'
@@ -191,14 +192,16 @@ function RenameChordKey() {
   )
 }
 
+type KeyedLook = Exclude<ChordLook, 'answer'>
+
 const CHORD_LOOK_KEYS: Readonly<
-  Record<ChordLook, { readonly id: string; readonly label: 'chordBrackets' | 'hide' }>
+  Record<KeyedLook, { readonly id: string; readonly label: 'chordBrackets' | 'hide' }>
 > = {
   bracketed: { id: 'chordBrackets', label: 'chordBrackets' },
   hidden: { id: 'chordHide', label: 'hide' },
 }
 
-function ChordLookKey({ look }: { look: ChordLook }) {
+function ChordLookKey({ look }: { look: KeyedLook }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const chosen = useEditorState((state) => chordToLook(state))
@@ -653,6 +656,7 @@ export function TextKeys() {
       <RenameChordKey />
       <ChordLookKey look="bracketed" />
       <ChordLookKey look="hidden" />
+      <MarkSetKey set="answers" />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
         <NumeralKey />
         <NashvilleKey />

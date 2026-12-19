@@ -164,6 +164,7 @@ export const TOOL_SHORTCUTS = {
   },
   flip: { code: 'KeyF', cap: 'F', alt: true, does: { type: 'flip' } },
   hide: { code: 'KeyH', cap: 'H', shift: true, mod: true, does: { type: 'hide' } },
+  answer: { code: 'KeyH', cap: 'H', alt: true, mod: true, does: { type: 'answer' } },
   resetPosition: {
     code: 'KeyP',
     cap: 'P',

@@ -24,7 +24,7 @@ export {
   TITLE_SHIFT,
 } from './label-shifts'
 export { NoteRangesShown } from './note-ranges'
-export { HiddenMarksShown } from './hidden-marks'
+export { AnswersHidden, HiddenMarksShown } from './hidden-marks'
 export { MusicFontShown, NotationStyleShown } from './notation-style'
 export { LabelRow, type PrintLabel } from './LabelRow'
 export { rowChords, type PrintedChord } from './row-chords'

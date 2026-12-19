@@ -929,6 +929,34 @@ export function courtesyNotes(draft: Draft, layer: NoteLayer, where: Where): Dra
   })
 }
 
+export type AnswerPart = 'notes' | 'lyrics'
+
+const answers = (n: DraftNote, part: AnswerPart): boolean => (n.marks?.answers ?? []).includes(part)
+
+export function answerNotes(draft: Draft, layer: NoteLayer, where: Where, part: AnswerPart): Draft {
+  const notes = notesOf(draft, layer)
+  const chosen = notes.filter(
+    (n) => isAt(where)(n) && (part === 'notes' || (n.lyrics ?? []).some(Boolean)),
+  )
+  if (chosen.length === 0) return draft
+  const on = !chosen.every((n) => answers(n, part))
+  const events = new Set(chosen.map((n) => `${n.startTick} ${n.voice ?? 1}`))
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) =>
+      events.has(`${n.startTick} ${n.voice ?? 1}`) && answers(n, part) !== on
+        ? remarked(n, (marks) => {
+            const kept = (marks.answers ?? []).filter((kind) => kind !== part)
+            const next = on ? [...kept, part] : kept
+            if (next.length > 0) marks.answers = next
+            else delete marks.answers
+          })
+        : n,
+    ),
+  )
+}
+
 export type CrossTo = 'upper' | 'lower'
 
 export const crossNotes = (draft: Draft, hand: HandId, where: Where, to: CrossTo): Draft =>

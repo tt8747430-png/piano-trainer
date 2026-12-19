@@ -17,6 +17,7 @@ import {
   VOICE_PAIRS,
   type EditorAction,
   type MarkRef,
+  answerState,
   type EditorState,
 } from '@/features/edit-score'
 import { layerStaff } from '@/entities/piece'
@@ -98,6 +99,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const copies = useEditorState(useShallow(copyTarget)) !== null
   const noPaste = useEditorState(whyNoPaste)
   const onDynamic = useEditorState((state) => state.mark?.kind === 'dynamic')
+  const answered = useEditorState((state) => answerState(state).on)
+  const answerLabel = t(answered ? 'answer.clear' : 'answer.mark')
   const dynamics = useEditorState(
     useShallow((state) =>
       [state.mark, ...state.moreMarks].filter(
@@ -391,6 +394,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('renameChord'), act({ type: 'renameChord' }), toolKeys('renameChord')),
                   item(t('chordBrackets'), act({ type: 'chordLook', look: 'bracketed' })),
                   item(t('hide'), act({ type: 'chordLook', look: 'hidden' })),
+                  item(answerLabel, act({ type: 'chordLook', look: 'answer' })),
                   item(t('words.numeral'), act({ type: 'numeral' }), toolKeys('numeral')),
                   item(t('words.nashville'), act({ type: 'nashville' })),
                   item(t('realizeChords'), act({ type: 'realize' })),
@@ -433,6 +437,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               <DropdownMenuGroup>
                 {item(t('flip'), act({ type: 'flip' }), toolKeys('flip'))}
                 {item(t('hide'), act({ type: 'hide' }), toolKeys('hide'))}
+                {item(answerLabel, act({ type: 'answer' }), toolKeys('answer'))}
                 {onDynamic
                   ? sub(t('scoreMenu.dynamics'), [
                       item(t('intensity.up'), act({ type: 'intensity', direction: 1 })),

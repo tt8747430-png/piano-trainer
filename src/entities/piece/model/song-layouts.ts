@@ -198,7 +198,12 @@ export const layoutRefs = (music: LaidOut, empty = false): readonly LayoutRef[] 
 ]
 
 export type CustomLayoutEdit =
-  | { readonly kind: 'add'; readonly name: string }
+  | {
+      readonly kind: 'add'
+      readonly name: string
+      readonly players?: readonly PlayerId[]
+      readonly format?: LayoutFormat
+    }
   | { readonly kind: 'rename'; readonly id: string; readonly name: string }
   | { readonly kind: 'players'; readonly id: string; readonly players: readonly PlayerId[] }
   | { readonly kind: 'remove'; readonly id: string }
@@ -227,7 +232,15 @@ export function withCustomLayout(
   if (edit.kind === 'add') {
     if (custom.length >= CUSTOM_MAX) return all
     const name = edit.name.trim().slice(0, CUSTOM_NAME_MAX)
-    return { ...all, custom: [...custom, { id: newCustomId(all), name, players: [] }] }
+    const players = [...new Set(edit.players ?? [])]
+    const format = edit.format && savedLayout(edit.format, 'custom')
+    const added: CustomLayout = {
+      id: newCustomId(all),
+      name,
+      players,
+      ...(format ? { format } : {}),
+    }
+    return { ...all, custom: [...custom, added] }
   }
   if (edit.kind === 'remove')
     return withoutEmpty({ ...all, custom: custom.filter((each) => each.id !== edit.id) })
@@ -303,6 +316,7 @@ export const notationLayoutOf = (layout: ResolvedLayout): NotationLayout => ({
   pitch: layout.full.pitch,
   multiRests: layout.full.multiRests,
   chords: layout.chords,
+  ...(layout.full.answers === 'hidden' ? { answersHidden: true } : {}),
   condensed: layout.condensed.map(singleOnly),
   ...(layout.voices ? { voices: layout.voices } : {}),
   ...(layout.stems ? { stems: layout.stems } : {}),

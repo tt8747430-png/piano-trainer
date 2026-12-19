@@ -69,6 +69,8 @@ export {
   NOTE_SPACING,
   ORIENTATIONS,
   PITCHES,
+  ANSWER_WAYS,
+  type AnswerWay,
   PAGE_SIZE_GROUPS,
   pageMm,
   isPlayerId,

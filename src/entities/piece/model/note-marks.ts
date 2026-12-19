@@ -132,6 +132,7 @@ const SIZE = 'size:'
 const FINGER_TO = 'fto:'
 const MICROTONE = 'mt:'
 const HIDE = 'hide:'
+const ANSWER = 'ans:'
 const PASS = 'pass:'
 const OFFSET = 'vo:'
 const SHIFT = 'ho:'
@@ -156,16 +157,16 @@ function readOffsets(text: string): Record<string, number> | null {
   }
   return offsets
 }
-const HIDDEN_KIND = /^[a-z][a-z0-9-]*$/
+const MARK_KIND = /^[a-z][a-z0-9-]*$/
 
 function readPasses(text: string): PlayPass[] | null {
   const passes = PLAY_PASSES.filter((pass) => text.split('+').includes(String(pass)))
   return passes.length > 0 && passes.length === text.split('+').length ? passes : null
 }
 
-function readHidden(text: string): string[] | null {
+function readKinds(text: string): string[] | null {
   const kinds = text.split('+')
-  return kinds.every((kind) => HIDDEN_KIND.test(kind)) && new Set(kinds).size === kinds.length
+  return kinds.every((kind) => MARK_KIND.test(kind)) && new Set(kinds).size === kinds.length
     ? kinds
     : null
 }
@@ -426,8 +427,14 @@ const MARK_ROWS: readonly MarkRow[] = [
   prefixed(
     'hidden',
     HIDE,
-    readHidden,
+    readKinds,
     (hidden) => hidden.length > 0 && `${HIDE}${hidden.join('+')}`,
+  ),
+  prefixed(
+    'answers',
+    ANSWER,
+    readKinds,
+    (answers) => answers.length > 0 && `${ANSWER}${answers.join('+')}`,
   ),
   prefixed('passes', PASS, readPasses, (passes) => `${PASS}${passes.join('+')}`),
   prefixed('offsets', OFFSET, readOffsets, offsetsText(OFFSET)),

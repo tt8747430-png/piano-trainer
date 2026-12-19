@@ -36,7 +36,7 @@ import {
 import { BarSections } from './BarKeys'
 import { FieldKey } from './FieldKey'
 import { FlipKey } from './FlipKey'
-import { HideKey } from './HideKey'
+import { MarkSetKey } from './MarkSetKey'
 import { MoveMarkKeys } from './MoveMarkKeys'
 import { KeyPicker } from './KeyPicker'
 import { LineKeys } from './LineKeys'
@@ -118,7 +118,8 @@ function Tools({ category }: { category: PaletteCategory }) {
           <ArticulationKeys />
           <LineKeys lines={['slur']} />
           <FlipKey />
-          <HideKey />
+          <MarkSetKey set="hidden" />
+          <MarkSetKey set="answers" />
           <MoveMarkKeys />
           <FieldKey field="fingering" />
         </KeyGrid>

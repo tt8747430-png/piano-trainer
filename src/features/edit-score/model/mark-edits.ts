@@ -472,26 +472,31 @@ export function markPlacement(draft: Draft, ref: MarkRef): CurveSide | null {
   )
 }
 
-const HIDEABLE = new Set<string>([...FIELDS, ...ARTICULATIONS, 'hairpin', 'slur', 'lv'])
+const FLAGGABLE = new Set<string>([...FIELDS, ...ARTICULATIONS, 'hairpin', 'slur', 'lv'])
 
-export const hideable = (ref: MarkRef | null): boolean => ref !== null && HIDEABLE.has(ref.kind)
+export type MarkSet = 'hidden' | 'answers'
 
-export function isHidden(draft: Draft, ref: MarkRef): boolean {
+const SPAN_FLAGS = { hidden: 'hidden', answers: 'answer' } as const
+
+export const markFlaggable = (ref: MarkRef | null): boolean =>
+  ref !== null && FLAGGABLE.has(ref.kind)
+
+export function isMarkIn(draft: Draft, ref: MarkRef, set: MarkSet): boolean {
   if (isSpanKind(ref.kind))
-    return spanStarting(draft, ref.layer, ref.kind, ref.tick)?.hidden === true
+    return spanStarting(draft, ref.layer, ref.kind, ref.tick)?.[SPAN_FLAGS[set]] === true
   return notesOf(draft, ref.layer).some(
-    (n) => n.startTick === ref.tick && (n.marks?.hidden ?? []).includes(ref.kind),
+    (n) => n.startTick === ref.tick && (n.marks?.[set] ?? []).includes(ref.kind),
   )
 }
 
-export function toggleHidden(draft: Draft, ref: MarkRef): Draft {
-  if (!HIDEABLE.has(ref.kind)) return draft
-  const hide = !isHidden(draft, ref)
+export function markSetToggled(draft: Draft, ref: MarkRef, set: MarkSet): Draft {
+  if (!FLAGGABLE.has(ref.kind)) return draft
+  const on = !isMarkIn(draft, ref, set)
   const span = isSpanKind(ref.kind) ? spanStarting(draft, ref.layer, ref.kind, ref.tick) : undefined
   if (span)
     return changedSpan(draft, span, () => {
-      const { hidden: _was, ...rest } = span
-      return hide ? { ...rest, hidden: true } : rest
+      const { [SPAN_FLAGS[set]]: _was, ...rest } = span
+      return on ? { ...rest, [SPAN_FLAGS[set]]: true } : rest
     })
   return withNotes(
     draft,
@@ -499,10 +504,10 @@ export function toggleHidden(draft: Draft, ref: MarkRef): Draft {
     notesOf(draft, ref.layer).map((n) =>
       n.startTick === ref.tick
         ? remarked(n, (marks) => {
-            const kept = (marks.hidden ?? []).filter((kind) => kind !== ref.kind)
-            const next = hide ? [...kept, ref.kind] : kept
-            if (next.length > 0) marks.hidden = next
-            else delete marks.hidden
+            const kept = (marks[set] ?? []).filter((kind) => kind !== ref.kind)
+            const next = on ? [...kept, ref.kind] : kept
+            if (next.length > 0) marks[set] = next
+            else delete marks[set]
           })
         : n,
     ),

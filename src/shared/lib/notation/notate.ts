@@ -174,7 +174,7 @@ function pieceMarks(notes: readonly BarNote[], first: boolean): NoteMarks | null
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
   for (const n of notes) {
     if (!n.marks) continue
-    const { octave, bracket, articulations, hidden, offsets, shifts, ...rest } = n.marks
+    const { octave, bracket, articulations, hidden, answers, offsets, shifts, ...rest } = n.marks
     if (octave) marks.octave ??= octave
     if (bracket) marks.bracket ??= bracket
     if (first && !n.tiedFrom) {
@@ -189,6 +189,7 @@ function pieceMarks(notes: readonly BarNote[], first: boolean): NoteMarks | null
         if (marks[key] === undefined && rest[key] !== undefined)
           Object.assign(marks, { [key]: rest[key] })
     if (hidden) marks.hidden = [...new Set([...(marks.hidden ?? []), ...hidden])]
+    if (answers) marks.answers = [...new Set([...(marks.answers ?? []), ...answers])]
     if (offsets) marks.offsets = { ...offsets, ...marks.offsets }
     if (shifts) marks.shifts = { ...shifts, ...marks.shifts }
   }
@@ -646,5 +647,6 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     ...scoreSpans(music, written),
     ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
     ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),
+    ...(layout.answersHidden ? { answersHidden: true } : {}),
   }
 }

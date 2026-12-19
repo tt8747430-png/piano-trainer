@@ -31,6 +31,7 @@ import {
   NotationStyleShown,
   ChordPrintStyle,
   LabelShiftsShown,
+  AnswersHidden,
   ChordsBetween,
   TempoLookShown,
   TranslatedVerses,
@@ -613,29 +614,31 @@ export function PlayerLayout({
                           <LabelShiftsShown value={format?.labelShifts ?? NO_LABEL_SHIFTS}>
                             <ChordsBetween value={fullLayout(format).chordPlace === 'between'}>
                               <TempoLookShown value={fullLayout(format).tempoLook}>
-                                <TranslatedVerses value={fullLayout(format).translations}>
-                                  <SheetMusic
-                                    view={sheetView}
-                                    piano={piano}
-                                    staffNames={names}
-                                    title={title}
-                                    credits={credits}
-                                    layout={format}
-                                    laidOut={laidOut}
-                                    performance={player.performance}
-                                    headings={headings}
-                                    current={practice.state.beatGroup}
-                                    loop={player.loop}
-                                    fingers={player.fingers}
-                                    names={player.names}
-                                    positions={player.positions}
-                                    muted={player.muted}
-                                    onJump={practice.jumpToBeatGroup}
-                                    playing={practice.state.playing}
-                                    onLoopChange={player.setLoop}
-                                    annotations={scoreView.annotations ? annotations : undefined}
-                                  />
-                                </TranslatedVerses>
+                                <AnswersHidden value={fullLayout(format).answers === 'hidden'}>
+                                  <TranslatedVerses value={fullLayout(format).translations}>
+                                    <SheetMusic
+                                      view={sheetView}
+                                      piano={piano}
+                                      staffNames={names}
+                                      title={title}
+                                      credits={credits}
+                                      layout={format}
+                                      laidOut={laidOut}
+                                      performance={player.performance}
+                                      headings={headings}
+                                      current={practice.state.beatGroup}
+                                      loop={player.loop}
+                                      fingers={player.fingers}
+                                      names={player.names}
+                                      positions={player.positions}
+                                      muted={player.muted}
+                                      onJump={practice.jumpToBeatGroup}
+                                      playing={practice.state.playing}
+                                      onLoopChange={player.setLoop}
+                                      annotations={scoreView.annotations ? annotations : undefined}
+                                    />
+                                  </TranslatedVerses>
+                                </AnswersHidden>
                               </TempoLookShown>
                             </ChordsBetween>
                           </LabelShiftsShown>
@@ -711,24 +714,26 @@ export function PlayerLayout({
                     <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
                       <ChordsBetween value={fullLayout(layout).chordPlace === 'between'}>
                         <TempoLookShown value={fullLayout(layout).tempoLook}>
-                          <TranslatedVerses value={fullLayout(layout).translations}>
-                            <SongPrint
-                              view={shown}
-                              title={title}
-                              performance={performance}
-                              headings={headings}
-                              tempo={player.tempo}
-                              sheet={{
-                                view: sheetView,
-                                piano,
-                                staffNames: names,
-                                fingers: player.fingers,
-                                names: player.names,
-                                positions: player.positions,
-                              }}
-                              onDone={() => setPrinting(false)}
-                            />
-                          </TranslatedVerses>
+                          <AnswersHidden value={fullLayout(layout).answers === 'hidden'}>
+                            <TranslatedVerses value={fullLayout(layout).translations}>
+                              <SongPrint
+                                view={shown}
+                                title={title}
+                                performance={performance}
+                                headings={headings}
+                                tempo={player.tempo}
+                                sheet={{
+                                  view: sheetView,
+                                  piano,
+                                  staffNames: names,
+                                  fingers: player.fingers,
+                                  names: player.names,
+                                  positions: player.positions,
+                                }}
+                                onDone={() => setPrinting(false)}
+                              />
+                            </TranslatedVerses>
+                          </AnswersHidden>
                         </TempoLookShown>
                       </ChordsBetween>
                     </LabelShiftsShown>

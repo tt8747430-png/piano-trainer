@@ -276,6 +276,7 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('flip'),
     },
     { label: t('shortcuts.hide'), shown: keys('hide'), run: () => run.tool('hide') },
+    { label: t('shortcuts.answer'), shown: keys('answer'), run: () => run.tool('answer') },
     { label: t('shortcuts.moveMark'), shown: [alt, '↑', '↓'] },
     { label: t('shortcuts.moveMarkFar'), shown: [mod, alt, '↑', '↓'] },
     {

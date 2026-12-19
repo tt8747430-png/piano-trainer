@@ -9,6 +9,7 @@ import {
 import { PageStyles } from '@/shared/ui'
 import type { TextStyles } from '@/shared/lib/notation'
 import {
+  AnswersHidden,
   ChordPrintStyle,
   ChordsBetween,
   LabelShiftsShown,
@@ -41,7 +42,9 @@ export function ScoreLayoutShown({
             <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
               <ChordsBetween value={full.chordPlace === 'between'}>
                 <TempoLookShown value={full.tempoLook}>
-                  <TranslatedVerses value={full.translations}>{children}</TranslatedVerses>
+                  <AnswersHidden value={full.answers === 'hidden'}>
+                    <TranslatedVerses value={full.translations}>{children}</TranslatedVerses>
+                  </AnswersHidden>
                 </TempoLookShown>
               </ChordsBetween>
             </LabelShiftsShown>

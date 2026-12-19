@@ -17,6 +17,7 @@ import {
 import {
   END_TOKENS,
   endingRun,
+  ANSWER_CHORD,
   HIDDEN_CHORD,
   multiRest,
   NO_CHORD,
@@ -54,6 +55,8 @@ interface WrittenChord {
 function lookOf(symbol: string): { readonly name: string; readonly look?: ChordLook } {
   if (symbol.length > HIDDEN_CHORD.length && symbol.startsWith(HIDDEN_CHORD))
     return { name: symbol.slice(HIDDEN_CHORD.length), look: 'hidden' }
+  if (symbol.length > ANSWER_CHORD.length && symbol.startsWith(ANSWER_CHORD))
+    return { name: symbol.slice(ANSWER_CHORD.length), look: 'answer' }
   if (symbol.startsWith('(') && symbol.endsWith(')'))
     return { name: symbol.slice(1, -1), look: 'bracketed' }
   return { name: symbol }

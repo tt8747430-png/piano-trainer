@@ -85,6 +85,7 @@ const spanCommon = {
   from: barBeat,
   to: barBeat,
   hidden: v.optional(v.literal(true)),
+  answer: v.optional(v.literal(true)),
   offsets: places,
   shifts: places,
 }

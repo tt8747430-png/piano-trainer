@@ -1,29 +1,124 @@
 import { createContext } from 'react'
-import { layerNumber, markId, markIdsAt, type Score } from '@/shared/lib/notation'
+import {
+  eventId,
+  harmId,
+  layerNumber,
+  markId,
+  markIdsAt,
+  verseId,
+  type NotesEvent,
+  type Score,
+  type StaffId,
+} from '@/shared/lib/notation'
 
 export const HiddenMarksShown = createContext(false)
 
-export function markHidden(svg: Element, score: Score, shown: boolean): () => void {
-  const ids = score.measures.flatMap((measure) =>
+export const AnswersHidden = createContext(false)
+
+const NOTES = 'notes'
+const LYRICS = 'lyrics'
+
+interface Unprinted {
+  readonly ids: readonly string[]
+  readonly events: readonly string[]
+}
+
+function answerIds(staff: StaffId, event: NotesEvent, layer: number): Unprinted {
+  const answers = event.marks?.answers ?? []
+  const marks = answers
+    .filter((kind) => kind !== NOTES && kind !== LYRICS)
+    .map((kind) => markId(staff, event.tick, layer, kind))
+  const notes = answers.includes(NOTES)
+  const held = notes
+    ? event.notes.flatMap((written, i) => [
+        markId(staff, event.tick, layer, `tie${written.midi}`),
+        markId(staff, event.tick, layer, `finger${i}`),
+      ])
+    : []
+  const sung = answers.includes(LYRICS)
+    ? (event.lyrics ?? []).flatMap((syllable, verse) =>
+        syllable ? [verseId(staff, event.tick, layer, verse)] : [],
+      )
+    : []
+  return {
+    ids: [...marks, ...held, ...sung],
+    events: notes ? [eventId(staff, event, layer)] : [],
+  }
+}
+
+export function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
+  const answering = answersHidden || score.answersHidden === true
+  const found = score.measures.flatMap((measure) =>
     score.staves.flatMap((staff) =>
       (measure.staves[staff] ?? []).flatMap((voice, v) =>
-        voice.events.flatMap((event) =>
-          event.kind === 'notes'
-            ? (event.marks?.hidden ?? []).map((kind) =>
-                markId(staff, event.tick, layerNumber(voice, v), kind),
-              )
-            : [],
-        ),
+        voice.events.flatMap((event): Unprinted[] => {
+          if (event.kind !== 'notes') return []
+          const layer = layerNumber(voice, v)
+          const hidden = (event.marks?.hidden ?? []).map((kind) =>
+            markId(staff, event.tick, layer, kind),
+          )
+          return [
+            { ids: hidden, events: [] },
+            ...(answering ? [answerIds(staff, event, layer)] : []),
+          ]
+        }),
       ),
     ),
   )
   const spanned = (score.spans ?? []).flatMap((span) =>
-    span.hidden ? markIdsAt(span.staff, span.from, span.kind) : [],
+    span.hidden || (answering && span.answer) ? markIdsAt(span.staff, span.from, span.kind) : [],
   )
-  const marked = [...ids, ...spanned].flatMap((id) => {
-    const element = svg.querySelector(`[id="${id}"]`)
-    return element ? [element] : []
+  const chords = answering
+    ? score.measures.flatMap((measure) =>
+        measure.chords.flatMap((chord) => (chord.look === 'answer' ? [harmId(chord.tick)] : [])),
+      )
+    : []
+  return {
+    ids: [...found.flatMap((each) => each.ids), ...spanned, ...chords],
+    events: found.flatMap((each) => each.events),
+  }
+}
+
+const isDrawnEvent = (element: Element): boolean =>
+  element.classList.contains('note') || element.classList.contains('chord')
+
+function drawnParts(element: Element): Element[] {
+  return [...element.children].flatMap((child) =>
+    child.classList.contains('verse')
+      ? []
+      : child.classList.contains('note')
+        ? drawnParts(child)
+        : [child],
+  )
+}
+
+function beamParts(svg: Element, blank: ReadonlySet<Element>): Element[] {
+  return [...svg.querySelectorAll('g.beam')].flatMap((beam) => {
+    const drawn = [...beam.children].filter(isDrawnEvent)
+    return drawn.length > 0 && drawn.every((each) => blank.has(each))
+      ? [...beam.children].filter((child) => !isDrawnEvent(child) && child.tagName !== 'g')
+      : []
   })
+}
+
+const found = (svg: Element, id: string): Element[] => {
+  const element = svg.querySelector(`[id="${id}"]`)
+  return element ? [element] : []
+}
+
+export interface Unprinting {
+  readonly shown: boolean
+  readonly answers: boolean
+}
+
+export function markHidden(svg: Element, score: Score, { shown, answers }: Unprinting): () => void {
+  const { ids, events } = unprintedIds(score, answers)
+  const blank = new Set(events.flatMap((id) => found(svg, id)))
+  const marked = [
+    ...ids.flatMap((id) => found(svg, id)),
+    ...[...blank].flatMap(drawnParts),
+    ...beamParts(svg, blank),
+  ]
   const name = shown ? 'hidden-mark' : 'mark-not-printed'
   for (const element of marked) element.classList.add(name)
   return () => {
