@@ -23,7 +23,7 @@ where kind = 'piece' and id = 'silent' and version = 'c857151e9b733d8e';
 update public.content_items
 set version = left(md5(body::text), 16)
 where kind = 'piece' and id = 'silent' and not exists (
-      select 1 from jsonb_array_elements(body->'versions') as version where version ? 'music'
+      select 1 from jsonb_array_elements(body->'versions') as kept(item) where kept.item ? 'music'
     );
 
 do $$
@@ -35,7 +35,7 @@ begin
   where kind = 'piece'
     and jsonb_typeof(body->'versions') = 'array'
     and exists (
-      select 1 from jsonb_array_elements(body->'versions') as version where version ? 'music'
+      select 1 from jsonb_array_elements(body->'versions') as kept(item) where kept.item ? 'music'
     );
   if left_over is not null then
     raise exception 'songs still keeping a version as a whole copy: %', left_over;
