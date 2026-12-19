@@ -102,6 +102,7 @@ import {
   setParagraphStyle,
   toggleNumeral,
   toggleNashville,
+  hideRest,
 } from './marks'
 import {
   copyMark,
@@ -1146,7 +1147,16 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'courtesy':
       return noteEdit(state, courtesyNotes)
     case 'hide':
-      return layer === 'chords' ? chordLooked(state, 'hidden') : state
+      return layer === 'chords'
+        ? chordLooked(state, 'hidden')
+        : noteEdit(
+            state,
+            (d, l, w) => {
+              const tick = typeof w === 'number' ? w : 'from' in w ? w.from : null
+              return tick === null ? d : hideRest(d, l, tick, state.voice)
+            },
+            chosenSpan,
+          )
     case 'nudge':
     case 'placement':
     case 'placeMark':
@@ -1314,7 +1324,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'mark':
       return noteEdit(
         state,
-        (d, l, w) => markNotes(d, l, w, action.mark, action.turnsOn),
+        (d, l, w) => markNotes(d, l, w, action.mark, action.turnsOn, state.voice),
         chosenSpan,
       )
     case 'clearArticulations':

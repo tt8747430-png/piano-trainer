@@ -161,7 +161,7 @@ function rests(
         tick,
         duration: piece.duration,
         ...inTuplet(grid, bar, piece.tick),
-        hidden,
+        hidden: hidden || (marks?.hidden?.includes('rest') ?? false),
         ...(marks ? { marks } : {}),
       }
     }),

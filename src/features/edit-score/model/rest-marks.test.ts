@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
 import { TICKS_PER_BEAT } from '@/shared/lib/music'
-import { markNotes } from './marks'
+import { hideRest, markNotes } from './marks'
 
 const MUSIC: PieceMusic = {
   key: 'C',
@@ -33,5 +33,19 @@ describe('marks on a rest', () => {
     expect(markNotes(draft, 'staff0', TICKS_PER_BEAT, { kind: 'dynamic', dynamic: 'p' })).toBe(
       draft,
     )
+  })
+
+  it('marks and hides a rest of voice 2, written as its own token, as Dorico’s voice rests', () => {
+    const music = { ...MUSIC, staves: [{ notes: 'C5/4 v2:E4/2@1' }] }
+    const draft = readDraft(music)
+    const marked = markNotes(draft, 'staff0', REST, { kind: 'dynamic', dynamic: 'p' }, undefined, 2)
+    expect(writeDraft(marked).staves?.[0]?.notes).toBe('C5/4 v2:E4/2@1 v2:r/2@3[p]')
+    const hidden = hideRest(draft, 'staff0', REST, 2)
+    const text = writeDraft(hidden).staves?.[0]?.notes
+    expect(text).toBe('C5/4 v2:E4/2@1 v2:r/2@3[hide:rest]')
+    expect(writeDraft(readDraft({ ...music, staves: [{ notes: text ?? '' }] }))).toEqual(
+      writeDraft(hidden),
+    )
+    expect(hideRest(hidden, 'staff0', REST, 2).rests).toEqual([])
   })
 })

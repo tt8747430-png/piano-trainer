@@ -151,4 +151,24 @@ describe('four voices on a staff', () => {
     expect(rests(hidden).length).toBeGreaterThan(0)
     expect(rests(hidden).every((rest) => rest.kind === 'rest' && rest.hidden)).toBe(true)
   })
+
+  it('draws a hidden voice rest as a hidden rest, as a deleted rest in Dorico', () => {
+    const two = music([
+      note(72, { letter: 'C', accidental: 0 }, 0, 4),
+      note(64, { letter: 'E', accidental: 0 }, 0, 2, 2),
+    ])
+    const rests = notate({
+      ...two,
+      rests: [
+        {
+          hand: 'rh',
+          startTick: 2 * BEAT,
+          durationTicks: 2 * BEAT,
+          voice: 2,
+          marks: { hidden: ['rest'] },
+        },
+      ],
+    }).measures[0]?.staves.treble?.[1]?.events.filter((event) => event.kind === 'rest')
+    expect(rests?.map((rest) => rest.kind === 'rest' && rest.hidden)).toEqual([true])
+  })
 })
