@@ -17,6 +17,7 @@ export interface AudioOutput {
   unlock(): Promise<void>
   prime(): void
   play(sounds: readonly Sound[], at?: number, gain?: SoundGain, pan?: SoundPan): PlayHandle
+  need(sounds: readonly Sound[]): Promise<void>
   stop(): void
   press(key: Midi, velocity: number): void
   release(key: Midi): void

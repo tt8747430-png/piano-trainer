@@ -1,5 +1,5 @@
-import type { Midi } from '@/shared/lib/music'
-import type { DrumKit, KitPiece, PitchedInstrument, Sound } from '@/shared/lib/schedule'
+import type { Midi, PitchedInstrument } from '@/shared/lib/music'
+import type { DrumKit, KitPiece, Sound } from '@/shared/lib/schedule'
 import type { SampleLoader } from './sample-loader'
 import { createSampler, pianoRelease, type Sampler, type SamplerVoice } from './sampler'
 import { SAMPLE_SETS } from './sample-files'

@@ -76,3 +76,92 @@ describe('a player with an instrument change and a divided staff', () => {
     )
   })
 })
+
+const instrumentsOf = (piece: Piece) =>
+  schedule(arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns), {
+    tempo: 80,
+    hands: audibleHands('both'),
+  }).sounds.flatMap((sound) =>
+    sound.kind === 'note' ? [[sound.part, sound.instrument ?? 'piano']] : [],
+  )
+
+describe('a score with a piano and an organ', () => {
+  const piece: Piece = {
+    ...song('r1'),
+    lines: ['{verse} C F'],
+    staves: [{ name: { en: 'Organ', ru: 'Орган' }, notes: 'C5/1 | F5/1 |' }],
+  }
+
+  it('sounds the organ’s staff as a church organ and the piano’s as a piano', () => {
+    const heard = instrumentsOf(piece)
+    expect(heard.filter(([part]) => part === 'staff')).toEqual([
+      ['staff', 'churchOrgan'],
+      ['staff', 'churchOrgan'],
+    ])
+    const piano = heard.filter(([part]) => part !== 'staff')
+    expect(piano.length).toBeGreaterThan(0)
+    expect(piano.every(([, instrument]) => instrument === 'piano')).toBe(true)
+  })
+
+  it('lets the organ strike a key the piano holds without cutting the piano short', () => {
+    const struck = {
+      ...piece,
+      lines: ['{verse} C C'],
+      staves: [{ name: 'Organ', notes: 'C4/1 | E4/1 |' }],
+    }
+    const { sounds } = schedule(
+      arrangePiece(struck, { ...ownChoice(struck), tune: true }, catalogPatterns),
+      { tempo: 80, hands: audibleHands('both') },
+    )
+    const organ = sounds.find(
+      (sound) => sound.kind === 'note' && sound.part === 'staff' && sound.midi === 64,
+    )
+    const piano = sounds.find(
+      (sound) => sound.kind === 'note' && sound.part === 'rh' && sound.midi === 64,
+    )
+    expect(organ?.kind === 'note' && organ.instrument).toBe('churchOrgan')
+    expect(piano && organ && piano.at < organ.at).toBe(true)
+    expect(piano?.kind === 'note' && organ && piano.at + piano.duration).toBeGreaterThan(
+      organ?.at ?? 0,
+    )
+  })
+})
+
+describe('a player who changes from piano to organ', () => {
+  const piece: Piece = {
+    ...song('r1'),
+    lines: ['{verse} C C C C'],
+    leadSheet: true,
+    staves: [
+      { name: 'Piano', notes: 'C5/4 | D5/4 | r/4 | r/4 |' },
+      { name: 'Organ', notes: 'r/4 | r/4 | G5/4 | A5/4 |' },
+    ],
+    players: [
+      {
+        id: 'keys',
+        kind: 'solo',
+        instruments: [
+          { instrument: 'piano', staves: ['staff0'] },
+          { instrument: 'organ', name: 'Organ', staves: ['staff1'] },
+        ],
+      },
+    ],
+  }
+
+  it('plays the piano until the change and the organ from it', () => {
+    const sounds = schedule(
+      arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns),
+      { tempo: 80, hands: audibleHands('both') },
+    ).sounds.flatMap((sound) =>
+      sound.kind === 'note' && sound.part === 'staff'
+        ? [[sound.midi, sound.instrument ?? 'piano']]
+        : [],
+    )
+    expect(sounds).toEqual([
+      [72, 'piano'],
+      [74, 'piano'],
+      [79, 'churchOrgan'],
+      [81, 'churchOrgan'],
+    ])
+  })
+})

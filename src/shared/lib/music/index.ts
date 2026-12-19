@@ -529,3 +529,12 @@ export {
 } from './typed'
 export { harmonyIn, type HarmonyWindow, type SoundingNote } from './harmony-window'
 export { keyShown } from './key-shown'
+export {
+  BASS_SOUNDS,
+  GM_PROGRAMS,
+  isBassSound,
+  KEYBOARD_SOUNDS,
+  type BassSound,
+  type KeyboardSound,
+  type PitchedInstrument,
+} from './sounds'
