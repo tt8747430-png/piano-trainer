@@ -1,0 +1,40 @@
+# T12 — Routes, widgets and features to one implementation each
+
+Source: tasks.md T12 [B1–B3]; consolidation plan.md B1–B3; research
+`piano-data/example-data/research/_shared/COMPONENT_ARCHITECTURE.md` §9 (15 rulings, from MuseScore's ADRs, Dorico,
+Sibelius, Flat). Starts after T8b merges (it changes `widgets/player`, `features/manage-items`, `features/share`).
+
+Today (2026-12-20): 43 page folders; `pages/score-editor/ui` holds 87 files; 12 widget and 12 feature folders; the
+twins `SheetLine`/`EditSheetLine`, `RunResults`/`TrainerRunResults`, `ChordName`/`FoundChordName` in 8 files; an editor
+action such as "tie" is spelled in 5 view files (`ScoreMenu`, `NoteKeys`, `EditorSheet`, the shortcut list,
+`shortcuts.ts`) beside its handler.
+
+Every step moves all callers and deletes the old code in the same commit (ruling 15); old names renamed in the same
+pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
+
+## Steps
+
+1. **The editor's command registry** (rulings 1–5, 12). `features/edit-score/model/commands.ts`: one declaration per
+   command (id `score/tie`, label keys, icon, keys by scope, the `EditorAction` it dispatches, `state(editor) →
+   { shown, enabled, checked, reason }`); aliases for fixed arguments (triplet, voice 2). The menu, toolbar, rail,
+   context menu, action search, shortcuts help and keyboard all read it; views call `dispatch(id)` only. Tests: every
+   command has en and ru labels; no key bound twice in one scope; each view lists from the registry; undo entries
+   carry the command's label.
+2. **The twins become one widget each** (ruling 6, B2): `SheetLine` with an edit mode, `RunResults` with a trainer
+   mode, `ChordName` with a found mode. Tests: the merged widget in both modes.
+3. **The editor's panels leave the page** (ruling 7): properties, notation, layout, players and movements panels to
+   `widgets/score-panels/*`; canvas and on-score input to `widgets/score-view`; state and commands stay in
+   `features/edit-score`. `pages/score-editor/ui` keeps only composition (target under 15 files). Check: cycles and
+   boundaries clean, the editor's browser tests pass on phone and laptop.
+4. **Properties built from the selection** (ruling 8): sections chosen by what is selected; a row is a switch plus a
+   control; off stores nothing. Through the canvas first (piano-way), so this step starts with its board.
+5. **Routes 43 → about 15** (rulings 9, 10, B1): one route per kind of screen with the item as a parameter; the
+   score's modes (write, layout, play, print) as a parameter of one score route. Old paths redirect once (links in the
+   wild), then the redirects table is the only trace. Test: every old path lands on its new screen.
+6. **Settings declared beside their slice** (ruling 11): key, type, default, scope; the settings screen and its search
+   generated from the declarations. Test: every declaration shows on the screen and in search.
+7. **Features' inner duplicates** (B3): three favourites become one, the removes with Undo one, the three sharing
+   backends one `shares` table keyed by `ItemRef` (migration, backup first, apply as it lands).
+
+Size: about as large as T9+T10+T11 together (owner's question, 2026-12-19). Steps 1, 2, 3, 5 and 7 can be built
+without the owner; step 4 goes through the canvas.
