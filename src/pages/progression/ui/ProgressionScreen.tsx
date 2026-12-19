@@ -56,8 +56,7 @@ export function ProgressionScreen({
       search: { place: style },
       replace: true,
     }).then(() => {
-      const undo = removing.remove(id)
-      if (undo) sayUndo(t('progressions.personal.deleted', { name: title }), undo)
+      sayUndo(t('progressions.personal.deleted', { name: title }), removing.remove(id))
     })
   }
   const tools = (

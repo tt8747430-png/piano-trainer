@@ -61,8 +61,7 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
       search: { place: 'personal' },
       replace: true,
     }).then(() => {
-      const undo = removing.remove(pattern.id)
-      if (undo) sayUndo(t('patterns.deleted', { name }), undo)
+      sayUndo(t('patterns.deleted', { name }), removing.remove(pattern.id))
     })
   }
   const actions: MenuAction[] =

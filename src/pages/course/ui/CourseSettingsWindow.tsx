@@ -57,7 +57,7 @@ export function CourseSettingsWindow({
         onDelete: () => {
           void navigate({ to: '/courses', replace: true })
           const deleted = deleteItems({ courses: [course.id] })
-          if (deleted) sayUndo(t('common:item.deleted', { title }), deleted.undo)
+          sayUndo(t('common:item.deleted', { title }), deleted?.undo)
         },
       }
     : edits && !isBundledCourse(course.id)
@@ -133,7 +133,6 @@ export function CourseSettingsWindow({
           words={{
             row: t('settings.reset'),
             done: t('settings.resetDone'),
-            undo: t('settings.undo'),
           }}
         />
         {deletion ? <DeleteGroup label={t('personal.deleteCourse')} {...deletion} /> : null}

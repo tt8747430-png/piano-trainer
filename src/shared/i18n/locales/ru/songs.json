@@ -140,7 +140,6 @@
     "archive": "В архив",
     "restore": "Восстановить",
     "delete": "Удалить",
-    "undo": "Отменить",
     "moved": "«{{title}}» перемещена: {{place}}",
     "movedMany": "Перемещено в «{{place}}»: {{count}}",
     "archived": "«{{title}}» в архиве",
