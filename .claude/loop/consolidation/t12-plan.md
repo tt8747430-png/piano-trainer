@@ -32,9 +32,12 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
    boundaries clean, the editor's browser tests pass on phone and laptop.
 4. **Properties built from the selection** (ruling 8): sections chosen by what is selected; a row is a switch plus a
    control; off stores nothing. Through the canvas first (piano-way), so this step starts with its board.
-5. **Routes 43 → about 15** (rulings 9, 10, B1): one route per kind of screen with the item as a parameter; the
-   score's modes (write, layout, play, print) as a parameter of one score route. Old paths redirect once (links in the
-   wild), then the redirects table is the only trace. Test: every old path lands on its new screen.
+5. **Routes: no collapse** (read 2026-12-20). 96 routes lead to 92 different screens: each route is already one
+   kind of screen. The two shared components (`PiecePage`, `SectionPage`) serve two item kinds, each with one home:
+   a song under `/songs/…`, a study under `/practice/accompaniment/studies/…` (its route refuses anything else). A
+   collapse to about 15 would move routing into switches inside pages, change every URL and lose the router's types,
+   for no duplicate removed, so the B1 target is withdrawn. The one-page route files that only re-exported a page are
+   deleted (2026-12-20).
 6. **Settings declared beside their slice** (ruling 11): key, type, default, scope; the settings screen and its search
    generated from the declarations. Test: every declaration shows on the screen and in search.
 7. **Features' inner duplicates** (B3): three favourites become one, the removes with Undo one, the three sharing
