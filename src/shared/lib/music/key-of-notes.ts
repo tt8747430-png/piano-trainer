@@ -1,4 +1,5 @@
-import { keySignature, signatureKey, type ChurchMode, type Key } from './key'
+import { inMajor } from './scale'
+import { keySignature, modeAbove, signatureKey, type Key } from './key'
 import { pitchClassOf } from './note'
 import { pitchClass } from './pitch'
 
@@ -44,16 +45,6 @@ const weightsOf = (notes: readonly { readonly key: number; readonly length: numb
 const bestOf = (fits: readonly number[]): number =>
   fits.reduce((best, fit, at) => (fit > (fits[best] ?? -Infinity) ? at : best), 0)
 
-const MAJOR_STEPS: readonly number[] = [0, 2, 4, 5, 7, 9, 11]
-
-const MODE_OF_DEGREE: Readonly<Partial<Record<number, ChurchMode>>> = {
-  2: 'dorian',
-  4: 'phrygian',
-  5: 'lydian',
-  7: 'mixolydian',
-  11: 'locrian',
-}
-
 function finalOf(
   notes: readonly { readonly key: number; readonly length: number; readonly start?: number }[],
 ): number | null {
@@ -74,13 +65,12 @@ export function keyOfNotes(
   if (final === null) return best
   const heard = new Set(notes.map((n) => pitchClass(n.key)))
   const fitting = Array.from({ length: 15 }, (_, at) => signatureKey(at - 7, false)).filter(
-    (major) =>
-      [...heard].every((pc) => MAJOR_STEPS.includes(pitchClass(pc - pitchClassOf(major.tonic)))),
+    (major) => [...heard].every((pc) => inMajor(pitchClass(pc - pitchClassOf(major.tonic)))),
   )
   const [major] = fitting
   if (!major || fitting.some((other) => pitchClassOf(other.tonic) !== pitchClassOf(major.tonic)))
     return best
-  const mode = MODE_OF_DEGREE[pitchClass(final - pitchClassOf(major.tonic))]
+  const mode = modeAbove(pitchClass(final - pitchClassOf(major.tonic)))
   return mode ? signatureKey(keySignature(major), false, mode) : best
 }
 

@@ -1,8 +1,9 @@
 import { qualitySuffix, type Chord } from './chord'
 import type { Key } from './key'
 import { letterIndex, pitchClassOf, type SpelledNote } from './note'
+import { scaleIntervals } from './scale'
 
-const MAJOR = [0, 2, 4, 5, 7, 9, 11] as const
+const MAJOR = scaleIntervals('major').map((each) => each.semitones)
 
 const SUPERSCRIPTS: Readonly<Record<string, string>> = {
   '0': '⁰',

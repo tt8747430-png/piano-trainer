@@ -1,12 +1,12 @@
 import type { FoundChord } from './chord-finder'
 import { noteName } from './note'
 import { pitchClass, type Midi } from './pitch'
-export type VoicingKind =
-  'quartal' | 'soWhat' | 'shell' | 'drop2' | 'drop3' | 'drop24' | 'close' | 'open'
+import { VOICINGS, voicingRecipe, type Voicing, type VoicingRecipe } from './voicing'
+
+const CLOSE_FOUR = 4
+export type VoicingKind = Voicing | 'open'
 
 const OCTAVE = 12
-const FOURTH = 5
-const MAJOR_THIRD = 4
 
 export const lowestFirst = (keys: Iterable<Midi>): Midi[] =>
   [...new Set(keys)].sort((a, b) => a - b)
@@ -14,49 +14,50 @@ const steps = (sorted: readonly number[]): number[] =>
   sorted.slice(1).map((key, i) => key - (sorted[i] ?? key))
 const within = (sorted: readonly number[]) => (sorted.at(-1) ?? 0) - (sorted[0] ?? 0) < OCTAVE
 
-function dropped(sorted: readonly number[], fromTop: 2 | 3): boolean {
-  const [lowest, ...rest] = sorted
-  if (lowest === undefined || sorted.length !== 4) return false
-  const raised = [...rest, lowest + OCTAVE].sort((a, b) => a - b)
-  return within(raised) && raised.indexOf(lowest + OCTAVE) === raised.length - fromTop
+function stackFits(gaps: readonly number[], recipe: VoicingRecipe): boolean {
+  const own = steps(recipe.steps)
+  const [even] = own
+  if (even !== undefined && own.every((gap) => gap === even))
+    return gaps.every((gap) => gap === even)
+  return gaps.length === own.length && gaps.every((gap, i) => gap === own[i])
 }
 
-function droppedTwice(sorted: readonly number[]): boolean {
-  const [lowest, next, ...rest] = sorted
-  if (lowest === undefined || next === undefined || sorted.length !== 4) return false
-  const raised = [...rest, lowest + OCTAVE, next + OCTAVE].sort((a, b) => a - b)
+function holdsTones(sorted: readonly number[], found: FoundChord, recipe: VoicingRecipe): boolean {
+  if (sorted.length !== recipe.tones.length || found.bass) return false
+  const roles = sorted.map(
+    (key) => found.chord.tones.find((tone) => tone.pitchClass === pitchClass(key))?.role,
+  )
+  return roles[0] === recipe.tones[0] && recipe.tones.every((role) => roles.includes(role))
+}
+
+function undoesDrop(sorted: readonly number[], recipe: VoicingRecipe): boolean {
+  if (sorted.length !== CLOSE_FOUR) return false
+  const fromTop = recipe.drop.toSorted((a, b) => b - a)
+  const raised = sorted.slice(0, fromTop.length).map((key) => key + OCTAVE)
+  const close = [...sorted.slice(fromTop.length), ...raised].toSorted((a, b) => a - b)
   return (
-    within(raised) &&
-    raised.indexOf(lowest + OCTAVE) === raised.length - 4 &&
-    raised.indexOf(next + OCTAVE) === raised.length - 2
+    within(close) &&
+    raised.every((key, i) => close.indexOf(key) === close.length - (fromTop[i] ?? 0))
   )
 }
+
+const RECIPES = VOICINGS.map((voicing) => [voicing, voicingRecipe(voicing)] as const)
 
 export function voicingKind(keys: readonly Midi[], found?: FoundChord): VoicingKind | undefined {
   const sorted = lowestFirst(keys)
   if (sorted.length < 3) return undefined
   if (new Set(sorted.map((key) => pitchClass(key))).size !== sorted.length) return undefined
   const gaps = steps(sorted)
-  if (gaps.every((gap) => gap === FOURTH)) return 'quartal'
-  if (
-    gaps.length === 4 &&
-    gaps.slice(0, 3).every((gap) => gap === FOURTH) &&
-    gaps[3] === MAJOR_THIRD
-  )
-    return 'soWhat'
-  if (found && isShell(sorted, found)) return 'shell'
-  if (dropped(sorted, 2)) return 'drop2'
-  if (dropped(sorted, 3)) return 'drop3'
-  if (droppedTwice(sorted)) return 'drop24'
-  return within(sorted) ? 'close' : 'open'
-}
-
-function isShell(sorted: readonly number[], found: FoundChord): boolean {
-  if (sorted.length !== 3 || found.bass) return false
-  const roles = sorted.map(
-    (key) => found.chord.tones.find((tone) => tone.pitchClass === pitchClass(key))?.role,
-  )
-  return roles[0] === 'root' && roles.includes('3rd') && roles.includes('7th')
+  const [kind] =
+    RECIPES.find(([, recipe]) => recipe.build === 'stack' && stackFits(gaps, recipe)) ??
+    (found
+      ? RECIPES.find(
+          ([, recipe]) => recipe.build === 'chordTones' && holdsTones(sorted, found, recipe),
+        )
+      : undefined) ??
+    RECIPES.find(([, recipe]) => recipe.build === 'dropped' && undoesDrop(sorted, recipe)) ??
+    []
+  return kind ?? (within(sorted) ? 'close' : 'open')
 }
 
 export function alteredSymbol(found: FoundChord): string | undefined {

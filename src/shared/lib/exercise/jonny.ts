@@ -13,17 +13,9 @@ import {
   type Hand,
   type Midi,
   type SpelledNote,
-} from '@/shared/lib/music'
-import {
-  fingered,
-  inBeats,
-  inEighths,
-  handBelow,
-  scaleDegrees,
-  shell,
   upAndBack,
-  type Played,
-} from './line'
+} from '@/shared/lib/music'
+import { fingered, inBeats, inEighths, handBelow, scaleDegrees, shell, type Played } from './line'
 import { exercisePerformance, type Harmony, type LineNote } from './performance'
 import { BAR, HALF } from './time'
 

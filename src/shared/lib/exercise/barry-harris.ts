@@ -4,15 +4,16 @@ import {
   MIDDLE_C,
   midi,
   pitchClassOf,
+  spellScale,
   scaleChordAt,
   spellAbove,
   tonicSpelling,
   type Chord,
   type Hand,
-  type IntervalName,
   type Key,
   type SpelledNote,
-  type Tone,
+  type ScaleKind,
+  upAndBack,
 } from '@/shared/lib/music'
 import {
   inBeats,
@@ -23,29 +24,13 @@ import {
   shell,
   toneDegrees,
   tonicKey,
-  upAndBack,
   type Played,
 } from './line'
 import { exercisePerformance, type LineNote } from './performance'
 import { BAR, HALF, QUARTER } from './time'
 
-const tonesOf = (root: SpelledNote, names: readonly IntervalName[]): Tone[] =>
-  names.map((name) => {
-    const interval = INTERVALS[name]
-    const note = spellAbove(root, interval)
-    return {
-      note,
-      pitchClass: pitchClassOf(note),
-      semitones: interval.semitones,
-      role: 'root',
-      degree: interval.degree,
-    }
-  })
-
-const SIXTH_DIMINISHED: Readonly<Record<'major' | 'minor', readonly IntervalName[]>> = {
-  major: ['r', 'M2', 'M3', 'P4', 'P5', 'm6', 'M6', 'M7'],
-  minor: ['r', 'M2', 'm3', 'P4', 'P5', 'm6', 'M6', 'M7'],
-}
+const sixthDiminished = (minor: boolean): ScaleKind =>
+  minor ? 'minorSixthDiminished' : 'sixthDiminished'
 
 const keyOf = (root: SpelledNote, minor: boolean): Key => ({
   tonic: tonicSpelling(pitchClassOf(root), minor),
@@ -63,7 +48,7 @@ export function sixthDiminishedScale(choice: {
   readonly octaves: number
 }): Performance {
   const { root, minor, octaves } = choice
-  const tones = tonesOf(root, SIXTH_DIMINISHED[minor ? 'minor' : 'major'])
+  const tones = spellScale(root, sixthDiminished(minor))
   const tonic = tonicKey(root, octaves)
   const hand = (side: Hand): Played[] =>
     upAndBack(
@@ -100,12 +85,12 @@ export function sixthDiminishedChords(choice: {
   readonly voicing: 'close' | 'drop2'
 }): Performance {
   const { root, minor } = choice
-  const tones = tonesOf(root, SIXTH_DIMINISHED[minor ? 'minor' : 'major'])
+  const tones = spellScale(root, sixthDiminished(minor))
   const tonic = MIDDLE_C + pitchClassOf(root)
   const place = toneDegrees(tones, midi(tonic))
   const leading = tones[7]?.note
   if (!leading) throw new RangeError('A 6th-diminished scale has eight notes')
-  const tops = [...range(0, 8), ...range(7, 0)].map((degree) => degree + 8)
+  const tops = upAndBack(range(0, 8)).map((degree) => degree + 8)
   const { voiced, down } = lowered(tops.map((top) => [top - 6, top - 4, top - 2, top].map(place)))
   const bass: Played = { midi: midi(tonic - down - 12), spelled: root }
   const bars = Math.ceil((tops.length * QUARTER) / BAR)
@@ -129,14 +114,12 @@ export function sixthDiminishedChords(choice: {
 const CHORD_TONE_AT = { root: 0, third: 2, fifth: 4, seventh: 6 } as const
 export type ChordToneFrom = keyof typeof CHORD_TONE_AT
 
-const BEBOP_DOMINANT: readonly IntervalName[] = ['r', 'M2', 'M3', 'P4', 'P5', 'M6', 'm7', 'M7']
-
 export function dominantScale(choice: {
   readonly root: SpelledNote
   readonly from: ChordToneFrom
 }): Performance {
   const dominantRoot = spellAbove(choice.root, INTERVALS.P5)
-  const tones = tonesOf(dominantRoot, BEBOP_DOMINANT)
+  const tones = spellScale(dominantRoot, 'bebopDominant')
   const pc = pitchClassOf(dominantRoot)
   const place = toneDegrees(tones, midi(MIDDLE_C + 12 + pc + (pc < 7 ? 12 : 0)))
   const start = CHORD_TONE_AT[choice.from]
@@ -196,7 +179,7 @@ export function dropTwoSevenths(choice: {
   const { root } = choice
   const inversion = Math.min(Math.max(choice.inversion, 0), 3)
   const place = scaleDegrees(root, 'major', midi(MIDDLE_C + pitchClassOf(root)))
-  const degrees = [...range(0, 7), ...range(6, 0)]
+  const degrees = upAndBack(range(0, 7))
   const { voiced } = lowered(
     degrees.map((degree) =>
       [0, 1, 2, 3].map((k) => {

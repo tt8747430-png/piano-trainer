@@ -1,11 +1,12 @@
-import { harmonicFunction, type HarmonicFunction } from './harmony'
+import {
+  COMMONEST_DEGREES,
+  diatonicChords,
+  harmonicFunction,
+  moveWeight,
+  type HarmonicFunction,
+} from './harmony'
 import type { Key } from './key'
-import { parseNumeral, type Numeral } from './numerals'
-
-const CHORDS: Readonly<Record<'major' | 'minor', readonly string[]>> = {
-  major: ['I', 'IV', 'ii', 'V', 'vi', 'iii', 'vii°'],
-  minor: ['i', 'iv', 'ii°', 'V', 'VI', 'III', 'VII'],
-}
+import type { Numeral } from './numerals'
 
 const NEXT: Readonly<Record<HarmonicFunction, readonly HarmonicFunction[]>> = {
   tonic: ['subdominant', 'tonic'],
@@ -13,32 +14,22 @@ const NEXT: Readonly<Record<HarmonicFunction, readonly HarmonicFunction[]>> = {
   dominant: ['tonic'],
 }
 
-const USUAL: readonly Readonly<Partial<Record<number, number>>>[] = [
-  { 3: 1, 4: 1, 5: 0.6, 1: 0.3, 2: 0.3 },
-  { 4: 1, 3: 0.6, 5: 0.6, 0: 0.3, 2: 0.3 },
-  { 5: 1, 3: 0.6, 0: 0.3, 1: 0.3, 4: 0.3 },
-  { 4: 1, 0: 0.6, 1: 0.6, 2: 0.3, 5: 0.3 },
-  { 0: 1, 3: 0.6, 5: 0.6, 1: 0.3, 2: 0.3 },
-  { 1: 1, 4: 1, 2: 0.6, 3: 0.6, 0: 0.3 },
-  { 0: 1, 2: 1, 5: 0.6 },
-]
-
-const usual = (from: Numeral, to: Numeral): number => USUAL[from.degree]?.[to.degree] ?? 0.1
-
-const read = (text: string): Numeral => {
-  const numeral = parseNumeral(text)
-  if (!numeral) throw new Error(`randomProgression: ${text} does not read`)
-  return numeral
-}
-
 export function randomProgression(key: Key, bars: number, random: () => number): Numeral[] {
-  const chords = CHORDS[key.minor ? 'minor' : 'major'].map(read)
+  const diatonic = diatonicChords(key, 'triads')
+  const chords = COMMONEST_DEGREES.flatMap((degree) =>
+    diatonic.filter((chord) => chord.degree === degree).map((chord) => chord.numeral),
+  )
   const of = (fn: HarmonicFunction) =>
     chords.filter((numeral) => harmonicFunction(numeral, key.minor) === fn)
-  const tonic = chords[0] ?? read('I')
-  const dominant = chords[3] ?? read('V')
+  const chordOn = (degree: number): Numeral => {
+    const numeral = chords.find((each) => each.degree === degree)
+    if (!numeral) throw new RangeError(`A key has a chord on degree ${degree + 1}`)
+    return numeral
+  }
+  const tonic = chordOn(0)
+  const dominant = chordOn(4)
   const pick = (options: readonly Numeral[], from: Numeral): Numeral | undefined => {
-    const weights = options.map((option) => usual(from, option))
+    const weights = options.map((option) => moveWeight(from.degree, option.degree))
     let left = random() * weights.reduce((sum, weight) => sum + weight, 0)
     return options.find((_, at) => (left -= weights[at] ?? 0) < 0) ?? options.at(-1)
   }

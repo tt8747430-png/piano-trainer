@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { followsInversion, usePatternsRepository, requirePattern } from '@/entities/pattern'
+import { PROGRESSION_VOICINGS } from '@/entities/settings'
 import { localText, useLocale } from '@/shared/i18n'
 import { Picker, Group, Row } from '@/shared/ui'
 import { useSetup } from './setup-context'
@@ -11,7 +12,6 @@ const INVERSIONS = [
   [2, 'second'],
   [3, 'third'],
 ] as const
-const VOICINGS = ['led', 'block'] as const
 
 export function AccompanimentRows() {
   const { t } = useTranslation(['player', 'music'])
@@ -58,7 +58,7 @@ export function AccompanimentRows() {
             align="end"
             label={t('music:position.voicing.label')}
             value={figures.nearest ? 'led' : 'block'}
-            options={VOICINGS.map((each) => ({
+            options={PROGRESSION_VOICINGS.map((each) => ({
               value: each,
               label: t(`music:position.voicing.${each}`),
             }))}

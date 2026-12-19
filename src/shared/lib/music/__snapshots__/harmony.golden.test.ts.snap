@@ -1,0 +1,1007 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`minor-key chords, placed before harmony was computed by rule > in Am 1`] = `
+{
+  "sevenths": "i⁷=Am7 iiø⁷=Bm7♭5 III⁷=Cmaj7 iv⁷=Dm7 V⁷=E7 v⁷=Em7 VI⁷=Fmaj7 vii°⁷=G#°7 VII⁷=G7",
+  "triads": "i=Am ii°=B° III=C iv=Dm V=E v=Em VI=F vii°=G#° VII=G",
+}
+`;
+
+exports[`minor-key chords, placed before harmony was computed by rule > in Bbm 1`] = `
+{
+  "sevenths": "i⁷=B♭m7 iiø⁷=Cm7♭5 III⁷=D♭maj7 iv⁷=E♭m7 V⁷=F7 v⁷=Fm7 VI⁷=G♭maj7 vii°⁷=A°7 VII⁷=A♭7",
+  "triads": "i=B♭m ii°=C° III=D♭ iv=E♭m V=F v=Fm VI=G♭ vii°=A° VII=A♭",
+}
+`;
+
+exports[`minor-key chords, placed before harmony was computed by rule > in Ebm 1`] = `
+{
+  "sevenths": "i⁷=E♭m7 iiø⁷=Fm7♭5 III⁷=G♭maj7 iv⁷=A♭m7 V⁷=B♭7 v⁷=B♭m7 VI⁷=C♭maj7 vii°⁷=D°7 VII⁷=D♭7",
+  "triads": "i=E♭m ii°=F° III=G♭ iv=A♭m V=B♭ v=B♭m VI=C♭ vii°=D° VII=D♭",
+}
+`;
+
+exports[`minor-key chords, placed before harmony was computed by rule > in F#m 1`] = `
+{
+  "sevenths": "i⁷=F#m7 iiø⁷=G#m7♭5 III⁷=Amaj7 iv⁷=Bm7 V⁷=C#7 v⁷=C#m7 VI⁷=Dmaj7 vii°⁷=E#°7 VII⁷=E7",
+  "triads": "i=F#m ii°=G#° III=A iv=Bm V=C# v=C#m VI=D vii°=E#° VII=E",
+}
+`;
+
+exports[`random progressions, as drawn before harmony was computed by rule > in Am 1`] = `
+[
+  "i – V",
+  "i – ii° – V – i",
+  "i – ii° – V – i – iv – ii° – V – i",
+  "i – V",
+  "i – iv – V – i",
+  "i – iv – ii° – V – III – i – V – i",
+  "i – V",
+  "i – ii° – V – i",
+  "i – ii° – V – VI – III – ii° – V – i",
+  "i – V",
+  "i – iv – V – i",
+  "i – iv – ii° – V – VI – ii° – V – i",
+]
+`;
+
+exports[`random progressions, as drawn before harmony was computed by rule > in Bbm 1`] = `
+[
+  "i – V",
+  "i – ii° – V – i",
+  "i – ii° – V – i – iv – ii° – V – i",
+  "i – V",
+  "i – iv – V – i",
+  "i – iv – ii° – V – III – i – V – i",
+  "i – V",
+  "i – ii° – V – i",
+  "i – ii° – V – VI – III – ii° – V – i",
+  "i – V",
+  "i – iv – V – i",
+  "i – iv – ii° – V – VI – ii° – V – i",
+]
+`;
+
+exports[`random progressions, as drawn before harmony was computed by rule > in C 1`] = `
+[
+  "I – V",
+  "I – ii – V – I",
+  "I – ii – V – I – IV – ii – V – I",
+  "I – V",
+  "I – IV – V – I",
+  "I – IV – ii – V – iii – I – V – I",
+  "I – V",
+  "I – ii – V – I",
+  "I – ii – V – vi – iii – ii – V – I",
+  "I – V",
+  "I – IV – V – I",
+  "I – IV – ii – V – vi – ii – V – I",
+]
+`;
+
+exports[`random progressions, as drawn before harmony was computed by rule > in Eb 1`] = `
+[
+  "I – V",
+  "I – ii – V – I",
+  "I – ii – V – I – IV – ii – V – I",
+  "I – V",
+  "I – IV – V – I",
+  "I – IV – ii – V – iii – I – V – I",
+  "I – V",
+  "I – ii – V – I",
+  "I – ii – V – vi – iii – ii – V – I",
+  "I – V",
+  "I – IV – V – I",
+  "I – IV – ii – V – vi – ii – V – I",
+]
+`;
+
+exports[`random progressions, as drawn before harmony was computed by rule > in F# 1`] = `
+[
+  "I – V",
+  "I – ii – V – I",
+  "I – ii – V – I – IV – ii – V – I",
+  "I – V",
+  "I – IV – V – I",
+  "I – IV – ii – V – iii – I – V – I",
+  "I – V",
+  "I – ii – V – I",
+  "I – ii – V – vi – iii – ii – V – I",
+  "I – V",
+  "I – IV – V – I",
+  "I – IV – ii – V – vi – ii – V – I",
+]
+`;
+
+exports[`voicings, as built before they became data > of Ab7#5 1`] = `
+{
+  "close": [
+    " | A♭68,C72,E76,G♭78 : close",
+    " | C72,E76,G♭78,A♭80 : close",
+    " | E76,G♭78,A♭80,C84 : close",
+    " | G♭78,A♭80,C84,E88 : close",
+  ],
+  "drop2": [
+    "E64 | A♭68,C72,G♭78 : drop2",
+    "G♭54 | C60,E64,A♭68 : drop2",
+    "A♭56 | E64,G♭66,C72 : drop2",
+    "C60 | G♭66,A♭68,E76 : drop2",
+  ],
+  "drop24": [
+    "A♭56,E64 | C72,G♭78 : drop24",
+    "C48,G♭54 | E64,A♭68 : drop24",
+    "E52,A♭56 | G♭66,C72 : drop24",
+    "G♭54,C60 | A♭68,E76 : drop24",
+  ],
+  "drop3": [
+    "C60 | A♭68,E76,G♭78 : drop3",
+    "E52 | C60,G♭66,A♭68 : drop3",
+    "G♭54 | E64,A♭68,C72 : drop3",
+    "A♭56 | G♭66,C72,E76 : drop3",
+  ],
+  "locked": [
+    "G♭66 | A♭68,C72,E76,G♭78 : -",
+    "A♭56 | C60,E64,G♭66,A♭68 : -",
+    "C60 | E64,G♭66,A♭68,C72 : -",
+    "E64 | G♭66,A♭68,C72,E76 : -",
+  ],
+  "quartal": "notQuartal",
+  "rootlessA": [
+    "G♭54,B♭58,C60,E64 |  : close",
+  ],
+  "rootlessB": [
+    "C60,E64,G♭66,B♭70 |  : close",
+  ],
+  "shell": [
+    "A♭56,C60,G♭66 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of Am 1`] = `
+{
+  "close": [
+    " | A69,C72,E76 : close",
+    " | C72,E76,A81 : close",
+    " | E76,A81,C84 : close",
+  ],
+  "drop2": "fourNotes",
+  "drop24": "fourNotes",
+  "drop3": "fourNotes",
+  "locked": "fourNotes",
+  "quartal": [
+    "A57 | D62,G67,C72 : quartal",
+  ],
+  "rootlessA": "noSeventh",
+  "rootlessB": "noSeventh",
+  "shell": "noSeventh",
+  "soWhat": [
+    "B59,E64 | A69,D74,F#78 : soWhat",
+  ],
+}
+`;
+
+exports[`voicings, as built before they became data > of Bb7b9 1`] = `
+{
+  "close": [
+    " | B♭70,D74,F77,A♭80,C♭83 : open",
+    " | D74,F77,A♭80,B♭82,C♭83 : close",
+    " | F77,A♭80,B♭82,C♭83,D86 : close",
+    " | A♭80,B♭82,C♭83,D86,F89 : close",
+  ],
+  "drop2": "fourNotes",
+  "drop24": "fourNotes",
+  "drop3": "fourNotes",
+  "locked": "fourNotes",
+  "quartal": [
+    "B♭58 | D62,G67,C72 : drop2",
+  ],
+  "rootlessA": [
+    "A♭56,C♭59,D62,F65 |  : close",
+  ],
+  "rootlessB": [
+    "D50,F53,A♭56,C♭59 |  : close",
+  ],
+  "shell": [
+    "B♭58,D62,A♭68 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of Bm7b5 1`] = `
+{
+  "close": [
+    " | B71,D74,F77,A81 : close",
+    " | D74,F77,A81,B83 : close",
+    " | F77,A81,B83,D86 : close",
+    " | A81,B83,D86,F89 : close",
+  ],
+  "drop2": [
+    "F65 | B71,D74,A81 : drop2",
+    "A57 | D62,F65,B71 : drop2",
+    "B59 | F65,A69,D74 : drop2",
+    "D62 | A69,B71,F77 : drop2",
+  ],
+  "drop24": [
+    "B59,F65 | D74,A81 : drop24",
+    "D50,A57 | F65,B71 : drop24",
+    "F53,B59 | A69,D74 : drop24",
+    "A57,D62 | B71,F77 : drop24",
+  ],
+  "drop3": [
+    "D62 | B71,F77,A81 : drop3",
+    "F53 | D62,A69,B71 : drop3",
+    "A57 | F65,B71,D74 : drop3",
+    "B59 | A69,D74,F77 : drop3",
+  ],
+  "locked": [
+    "A69 | B71,D74,F77,A81 : -",
+    "B59 | D62,F65,A69,B71 : -",
+    "D62 | F65,A69,B71,D74 : -",
+    "F65 | A69,B71,D74,F77 : -",
+  ],
+  "quartal": "notQuartal",
+  "rootlessA": [
+    "D50,F53,A57,C#61 |  : close",
+  ],
+  "rootlessB": [
+    "A57,C#61,D62,F65 |  : close",
+  ],
+  "shell": [
+    "B59,D62,A69 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of C 1`] = `
+{
+  "close": [
+    " | C60,E64,G67 : close",
+    " | E64,G67,C72 : close",
+    " | G67,C72,E76 : close",
+  ],
+  "drop2": "fourNotes",
+  "drop24": "fourNotes",
+  "drop3": "fourNotes",
+  "locked": "fourNotes",
+  "quartal": [
+    "C48 | E64,A69,D74 : open",
+  ],
+  "rootlessA": "noSeventh",
+  "rootlessB": "noSeventh",
+  "shell": "noSeventh",
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of C#m7 1`] = `
+{
+  "close": [
+    " | C#61,E64,G#68,B71 : close",
+    " | E64,G#68,B71,C#73 : close",
+    " | G#68,B71,C#73,E76 : close",
+    " | B71,C#73,E76,G#80 : close",
+  ],
+  "drop2": [
+    "G#56 | C#61,E64,B71 : drop2",
+    "B59 | E64,G#68,C#73 : drop2",
+    "C#61 | G#68,B71,E76 : drop2",
+    "E64 | B71,C#73,G#80 : drop2",
+  ],
+  "drop24": [
+    "C#49,G#56 | E64,B71 : drop24",
+    "E52,B59 | G#68,C#73 : drop24",
+    "G#56,C#61 | B71,E76 : drop24",
+    "B59,E64 | C#73,G#80 : drop24",
+  ],
+  "drop3": [
+    "E52 | C#61,G#68,B71 : drop3",
+    "G#56 | E64,B71,C#73 : drop3",
+    "B59 | G#68,C#73,E76 : drop3",
+    "C#61 | B71,E76,G#80 : drop3",
+  ],
+  "locked": [
+    "B59 | C#61,E64,G#68,B71 : -",
+    "C#61 | E64,G#68,B71,C#73 : -",
+    "E64 | G#68,B71,C#73,E76 : -",
+    "G#68 | B71,C#73,E76,G#80 : -",
+  ],
+  "quartal": [
+    "C#49 | F#66,B71,E76 : open",
+  ],
+  "rootlessA": [
+    "E52,G#56,B59,D#63 |  : close",
+  ],
+  "rootlessB": [
+    "B59,D#63,E64,G#68 |  : close",
+  ],
+  "shell": [
+    "C#49,E52,B59 |  : close",
+  ],
+  "soWhat": [
+    "D#51,G#56 | C#61,F#66,A#70 : soWhat",
+  ],
+}
+`;
+
+exports[`voicings, as built before they became data > of C6 1`] = `
+{
+  "close": [
+    " | C60,E64,G67,A69 : close",
+    " | E64,G67,A69,C72 : close",
+    " | G67,A69,C72,E76 : close",
+    " | A69,C72,E76,G79 : close",
+  ],
+  "drop2": [
+    "G55 | C60,E64,A69 : drop2",
+    "A57 | E64,G67,C72 : drop2",
+    "C60 | G67,A69,E76 : drop2",
+    "E64 | A69,C72,G79 : drop2",
+  ],
+  "drop24": [
+    "C48,G55 | E64,A69 : drop24",
+    "E52,A57 | G67,C72 : drop24",
+    "G55,C60 | A69,E76 : drop24",
+    "A57,E64 | C72,G79 : drop24",
+  ],
+  "drop3": [
+    "E52 | C60,G67,A69 : drop3",
+    "G55 | E64,A69,C72 : drop3",
+    "A57 | G67,C72,E76 : drop3",
+    "C60 | A69,E76,G79 : drop3",
+  ],
+  "locked": [
+    "A57 | C60,E64,G67,A69 : -",
+    "C60 | E64,G67,A69,C72 : -",
+    "E64 | G67,A69,C72,E76 : -",
+    "G67 | A69,C72,E76,G79 : -",
+  ],
+  "quartal": [
+    "C48 | E64,A69,D74 : open",
+  ],
+  "rootlessA": "noSeventh",
+  "rootlessB": "noSeventh",
+  "shell": "noSeventh",
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of C7sus4 1`] = `
+{
+  "close": [
+    " | C60,F65,G67,B♭70 : close",
+    " | F65,G67,B♭70,C72 : close",
+    " | G67,B♭70,C72,F77 : close",
+    " | B♭70,C72,F77,G79 : close",
+  ],
+  "drop2": [
+    "G55 | C60,F65,B♭70 : quartal",
+    "B♭58 | F65,G67,C72 : drop2",
+    "C60 | G67,B♭70,F77 : drop2",
+    "F65 | B♭70,C72,G79 : drop2",
+  ],
+  "drop24": [
+    "C48,G55 | F65,B♭70 : drop24",
+    "F53,B♭58 | G67,C72 : drop24",
+    "G55,C60 | B♭70,F77 : drop24",
+    "B♭58,F65 | C72,G79 : drop24",
+  ],
+  "drop3": [
+    "F53 | C60,G67,B♭70 : drop3",
+    "G55 | F65,B♭70,C72 : drop3",
+    "B♭58 | G67,C72,F77 : drop3",
+    "C60 | B♭70,F77,G79 : drop3",
+  ],
+  "locked": [
+    "B♭58 | C60,F65,G67,B♭70 : -",
+    "C60 | F65,G67,B♭70,C72 : -",
+    "F65 | G67,B♭70,C72,F77 : -",
+    "G67 | B♭70,C72,F77,G79 : -",
+  ],
+  "quartal": "noThird",
+  "rootlessA": "noThird",
+  "rootlessB": "noThird",
+  "shell": "noThird",
+  "soWhat": [
+    "D50,G55 | C60,F65,A69 : soWhat",
+  ],
+}
+`;
+
+exports[`voicings, as built before they became data > of Cdim7 1`] = `
+{
+  "close": [
+    " | C60,E♭63,G♭66,B𝄫69 : close",
+    " | E♭63,G♭66,B𝄫69,C72 : close",
+    " | G♭66,B𝄫69,C72,E♭75 : close",
+    " | B𝄫69,C72,E♭75,G♭78 : close",
+  ],
+  "drop2": [
+    "G♭54 | C60,E♭63,B𝄫69 : drop2",
+    "B𝄫57 | E♭63,G♭66,C72 : drop2",
+    "C60 | G♭66,B𝄫69,E♭75 : drop2",
+    "E♭63 | B𝄫69,C72,G♭78 : drop2",
+  ],
+  "drop24": [
+    "C48,G♭54 | E♭63,B𝄫69 : drop24",
+    "E♭51,B𝄫57 | G♭66,C72 : drop24",
+    "G♭54,C60 | B𝄫69,E♭75 : drop24",
+    "B𝄫57,E♭63 | C72,G♭78 : drop24",
+  ],
+  "drop3": [
+    "E♭51 | C60,G♭66,B𝄫69 : drop3",
+    "G♭54 | E♭63,B𝄫69,C72 : drop3",
+    "B𝄫57 | G♭66,C72,E♭75 : drop3",
+    "C60 | B𝄫69,E♭75,G♭78 : drop3",
+  ],
+  "locked": [
+    "B𝄫57 | C60,E♭63,G♭66,B𝄫69 : -",
+    "C60 | E♭63,G♭66,B𝄫69,C72 : -",
+    "E♭63 | G♭66,B𝄫69,C72,E♭75 : -",
+    "G♭66 | B𝄫69,C72,E♭75,G♭78 : -",
+  ],
+  "quartal": "notQuartal",
+  "rootlessA": [
+    "E♭51,G♭54,B𝄫57,D62 |  : close",
+  ],
+  "rootlessB": [
+    "B𝄫57,D62,E♭63,G♭66 |  : close",
+  ],
+  "shell": [
+    "C48,E♭51,B𝄫57 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of Cm6 1`] = `
+{
+  "close": [
+    " | C60,E♭63,G67,A69 : close",
+    " | E♭63,G67,A69,C72 : close",
+    " | G67,A69,C72,E♭75 : close",
+    " | A69,C72,E♭75,G79 : close",
+  ],
+  "drop2": [
+    "G55 | C60,E♭63,A69 : drop2",
+    "A57 | E♭63,G67,C72 : drop2",
+    "C60 | G67,A69,E♭75 : drop2",
+    "E♭63 | A69,C72,G79 : drop2",
+  ],
+  "drop24": [
+    "C48,G55 | E♭63,A69 : drop24",
+    "E♭51,A57 | G67,C72 : drop24",
+    "G55,C60 | A69,E♭75 : drop24",
+    "A57,E♭63 | C72,G79 : drop24",
+  ],
+  "drop3": [
+    "E♭51 | C60,G67,A69 : drop3",
+    "G55 | E♭63,A69,C72 : drop3",
+    "A57 | G67,C72,E♭75 : drop3",
+    "C60 | A69,E♭75,G79 : drop3",
+  ],
+  "locked": [
+    "A57 | C60,E♭63,G67,A69 : -",
+    "C60 | E♭63,G67,A69,C72 : -",
+    "E♭63 | G67,A69,C72,E♭75 : -",
+    "G67 | A69,C72,E♭75,G79 : -",
+  ],
+  "quartal": [
+    "C48 | F65,B♭70,E♭75 : open",
+  ],
+  "rootlessA": "noSeventh",
+  "rootlessB": "noSeventh",
+  "shell": "noSeventh",
+  "soWhat": [
+    "D50,G55 | C60,F65,A69 : soWhat",
+  ],
+}
+`;
+
+exports[`voicings, as built before they became data > of Cm7 1`] = `
+{
+  "close": [
+    " | C60,E♭63,G67,B♭70 : close",
+    " | E♭63,G67,B♭70,C72 : close",
+    " | G67,B♭70,C72,E♭75 : close",
+    " | B♭70,C72,E♭75,G79 : close",
+  ],
+  "drop2": [
+    "G55 | C60,E♭63,B♭70 : drop2",
+    "B♭58 | E♭63,G67,C72 : drop2",
+    "C60 | G67,B♭70,E♭75 : drop2",
+    "E♭63 | B♭70,C72,G79 : drop2",
+  ],
+  "drop24": [
+    "C48,G55 | E♭63,B♭70 : drop24",
+    "E♭51,B♭58 | G67,C72 : drop24",
+    "G55,C60 | B♭70,E♭75 : drop24",
+    "B♭58,E♭63 | C72,G79 : drop24",
+  ],
+  "drop3": [
+    "E♭51 | C60,G67,B♭70 : drop3",
+    "G55 | E♭63,B♭70,C72 : drop3",
+    "B♭58 | G67,C72,E♭75 : drop3",
+    "C60 | B♭70,E♭75,G79 : drop3",
+  ],
+  "locked": [
+    "B♭58 | C60,E♭63,G67,B♭70 : -",
+    "C60 | E♭63,G67,B♭70,C72 : -",
+    "E♭63 | G67,B♭70,C72,E♭75 : -",
+    "G67 | B♭70,C72,E♭75,G79 : -",
+  ],
+  "quartal": [
+    "C48 | F65,B♭70,E♭75 : open",
+  ],
+  "rootlessA": [
+    "E♭51,G55,B♭58,D62 |  : close",
+  ],
+  "rootlessB": [
+    "B♭58,D62,E♭63,G67 |  : close",
+  ],
+  "shell": [
+    "C48,E♭51,B♭58 |  : close",
+  ],
+  "soWhat": [
+    "D50,G55 | C60,F65,A69 : soWhat",
+  ],
+}
+`;
+
+exports[`voicings, as built before they became data > of Cm11 1`] = `
+{
+  "close": [
+    " | C60,E♭63,G67,B♭70,D74,F77 : open",
+    " | E♭63,G67,B♭70,C72,D74,F77 : open",
+    " | G67,B♭70,C72,D74,E♭75,F77 : close",
+    " | B♭70,C72,D74,E♭75,F77,G79 : close",
+  ],
+  "drop2": "fourNotes",
+  "drop24": "fourNotes",
+  "drop3": "fourNotes",
+  "locked": "fourNotes",
+  "quartal": [
+    "C48 | F65,B♭70,E♭75 : open",
+  ],
+  "rootlessA": [
+    "E♭51,G55,B♭58,D62 |  : close",
+  ],
+  "rootlessB": [
+    "B♭58,D62,E♭63,G67 |  : close",
+  ],
+  "shell": [
+    "C48,E♭51,B♭58 |  : close",
+  ],
+  "soWhat": [
+    "D50,G55 | C60,F65,A69 : soWhat",
+  ],
+}
+`;
+
+exports[`voicings, as built before they became data > of CmMaj7 1`] = `
+{
+  "close": [
+    " | C60,E♭63,G67,B71 : close",
+    " | E♭63,G67,B71,C72 : close",
+    " | G67,B71,C72,E♭75 : close",
+    " | B71,C72,E♭75,G79 : close",
+  ],
+  "drop2": [
+    "G55 | C60,E♭63,B71 : drop2",
+    "B59 | E♭63,G67,C72 : drop2",
+    "C60 | G67,B71,E♭75 : drop2",
+    "E♭63 | B71,C72,G79 : drop2",
+  ],
+  "drop24": [
+    "C48,G55 | E♭63,B71 : drop24",
+    "E♭51,B59 | G67,C72 : drop24",
+    "G55,C60 | B71,E♭75 : drop24",
+    "B59,E♭63 | C72,G79 : drop24",
+  ],
+  "drop3": [
+    "E♭51 | C60,G67,B71 : drop3",
+    "G55 | E♭63,B71,C72 : drop3",
+    "B59 | G67,C72,E♭75 : drop3",
+    "C60 | B71,E♭75,G79 : drop3",
+  ],
+  "locked": [
+    "B59 | C60,E♭63,G67,B71 : -",
+    "C60 | E♭63,G67,B71,C72 : -",
+    "E♭63 | G67,B71,C72,E♭75 : -",
+    "G67 | B71,C72,E♭75,G79 : -",
+  ],
+  "quartal": "notQuartal",
+  "rootlessA": [
+    "E♭51,G55,B59,D62 |  : close",
+  ],
+  "rootlessB": [
+    "B59,D62,E♭63,G67 |  : close",
+  ],
+  "shell": [
+    "C48,E♭51,B59 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of Cmaj7 1`] = `
+{
+  "close": [
+    " | C60,E64,G67,B71 : close",
+    " | E64,G67,B71,C72 : close",
+    " | G67,B71,C72,E76 : close",
+    " | B71,C72,E76,G79 : close",
+  ],
+  "drop2": [
+    "G55 | C60,E64,B71 : drop2",
+    "B59 | E64,G67,C72 : drop2",
+    "C60 | G67,B71,E76 : drop2",
+    "E64 | B71,C72,G79 : drop2",
+  ],
+  "drop24": [
+    "C48,G55 | E64,B71 : drop24",
+    "E52,B59 | G67,C72 : drop24",
+    "G55,C60 | B71,E76 : drop24",
+    "B59,E64 | C72,G79 : drop24",
+  ],
+  "drop3": [
+    "E52 | C60,G67,B71 : drop3",
+    "G55 | E64,B71,C72 : drop3",
+    "B59 | G67,C72,E76 : drop3",
+    "C60 | B71,E76,G79 : drop3",
+  ],
+  "locked": [
+    "B59 | C60,E64,G67,B71 : -",
+    "C60 | E64,G67,B71,C72 : -",
+    "E64 | G67,B71,C72,E76 : -",
+    "G67 | B71,C72,E76,G79 : -",
+  ],
+  "quartal": [
+    "C48 | E64,A69,D74 : open",
+  ],
+  "rootlessA": [
+    "E52,G55,B59,D62 |  : close",
+  ],
+  "rootlessB": [
+    "B59,D62,E64,G67 |  : close",
+  ],
+  "shell": [
+    "C48,E52,B59 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of Csus4 1`] = `
+{
+  "close": [
+    " | C60,F65,G67 : close",
+    " | F65,G67,C72 : close",
+    " | G67,C72,F77 : quartal",
+  ],
+  "drop2": "fourNotes",
+  "drop24": "fourNotes",
+  "drop3": "fourNotes",
+  "locked": "fourNotes",
+  "quartal": "noThird",
+  "rootlessA": "noThird",
+  "rootlessB": "noThird",
+  "shell": "noThird",
+  "soWhat": [
+    "D50,G55 | C60,F65,A69 : soWhat",
+  ],
+}
+`;
+
+exports[`voicings, as built before they became data > of Dm7 1`] = `
+{
+  "close": [
+    " | D62,F65,A69,C72 : close",
+    " | F65,A69,C72,D74 : close",
+    " | A69,C72,D74,F77 : close",
+    " | C72,D74,F77,A81 : close",
+  ],
+  "drop2": [
+    "A57 | D62,F65,C72 : drop2",
+    "C60 | F65,A69,D74 : drop2",
+    "D62 | A69,C72,F77 : drop2",
+    "F53 | C60,D62,A69 : drop2",
+  ],
+  "drop24": [
+    "D50,A57 | F65,C72 : drop24",
+    "F53,C60 | A69,D74 : drop24",
+    "A57,D62 | C72,F77 : drop24",
+    "C48,F53 | D62,A69 : drop24",
+  ],
+  "drop3": [
+    "F53 | D62,A69,C72 : drop3",
+    "A57 | F65,C72,D74 : drop3",
+    "C60 | A69,D74,F77 : drop3",
+    "D50 | C60,F65,A69 : drop3",
+  ],
+  "locked": [
+    "C60 | D62,F65,A69,C72 : -",
+    "D62 | F65,A69,C72,D74 : -",
+    "F65 | A69,C72,D74,F77 : -",
+    "A57 | C60,D62,F65,A69 : -",
+  ],
+  "quartal": [
+    "D50 | G67,C72,F77 : open",
+  ],
+  "rootlessA": [
+    "F53,A57,C60,E64 |  : close",
+  ],
+  "rootlessB": [
+    "C60,E64,F65,A69 |  : close",
+  ],
+  "shell": [
+    "D50,F53,C60 |  : close",
+  ],
+  "soWhat": [
+    "E52,A57 | D62,G67,B71 : soWhat",
+  ],
+}
+`;
+
+exports[`voicings, as built before they became data > of Dm9 1`] = `
+{
+  "close": [
+    " | D62,F65,A69,C72,E76 : open",
+    " | F65,A69,C72,D74,E76 : close",
+    " | A69,C72,D74,E76,F77 : close",
+    " | C72,D74,E76,F77,A81 : close",
+  ],
+  "drop2": "fourNotes",
+  "drop24": "fourNotes",
+  "drop3": "fourNotes",
+  "locked": "fourNotes",
+  "quartal": [
+    "D50 | G67,C72,F77 : open",
+  ],
+  "rootlessA": [
+    "F53,A57,C60,E64 |  : close",
+  ],
+  "rootlessB": [
+    "C60,E64,F65,A69 |  : close",
+  ],
+  "shell": [
+    "D50,F53,C60 |  : close",
+  ],
+  "soWhat": [
+    "E52,A57 | D62,G67,B71 : soWhat",
+  ],
+}
+`;
+
+exports[`voicings, as built before they became data > of E7#9 1`] = `
+{
+  "close": [
+    " | E64,G#68,B71,D74,F𝄪79 : open",
+    " | G#68,B71,D74,E76,F𝄪79 : close",
+    " | B71,D74,E76,F𝄪79,G#80 : close",
+    " | D74,E76,F𝄪79,G#80,B83 : close",
+  ],
+  "drop2": "fourNotes",
+  "drop24": "fourNotes",
+  "drop3": "fourNotes",
+  "locked": "fourNotes",
+  "quartal": [
+    "E52 | G#68,C#73,F#78 : open",
+  ],
+  "rootlessA": [
+    "D50,F𝄪55,G#56,B59 |  : close",
+  ],
+  "rootlessB": [
+    "G#56,B59,D62,F𝄪67 |  : close",
+  ],
+  "shell": [
+    "E52,G#56,D62 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of Ebmaj9 1`] = `
+{
+  "close": [
+    " | E♭63,G67,B♭70,D74,F77 : open",
+    " | G67,B♭70,D74,E♭75,F77 : close",
+    " | B♭70,D74,E♭75,F77,G79 : close",
+    " | D74,E♭75,F77,G79,B♭82 : close",
+  ],
+  "drop2": "fourNotes",
+  "drop24": "fourNotes",
+  "drop3": "fourNotes",
+  "locked": "fourNotes",
+  "quartal": [
+    "E♭51 | G67,C72,F77 : open",
+  ],
+  "rootlessA": [
+    "G55,B♭58,D62,F65 |  : close",
+  ],
+  "rootlessB": [
+    "D50,F53,G55,B♭58 |  : close",
+  ],
+  "shell": [
+    "E♭51,G55,D62 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of F#m7 1`] = `
+{
+  "close": [
+    " | F#66,A69,C#73,E76 : close",
+    " | A69,C#73,E76,F#78 : close",
+    " | C#73,E76,F#78,A81 : close",
+    " | E76,F#78,A81,C#85 : close",
+  ],
+  "drop2": [
+    "C#61 | F#66,A69,E76 : drop2",
+    "E64 | A69,C#73,F#78 : drop2",
+    "F#54 | C#61,E64,A69 : drop2",
+    "A57 | E64,F#66,C#73 : drop2",
+  ],
+  "drop24": [
+    "F#54,C#61 | A69,E76 : drop24",
+    "A57,E64 | C#73,F#78 : drop24",
+    "C#49,F#54 | E64,A69 : drop24",
+    "E52,A57 | F#66,C#73 : drop24",
+  ],
+  "drop3": [
+    "A57 | F#66,C#73,E76 : drop3",
+    "C#61 | A69,E76,F#78 : drop3",
+    "E52 | C#61,F#66,A69 : drop3",
+    "F#54 | E64,A69,C#73 : drop3",
+  ],
+  "locked": [
+    "E64 | F#66,A69,C#73,E76 : -",
+    "F#66 | A69,C#73,E76,F#78 : -",
+    "A57 | C#61,E64,F#66,A69 : -",
+    "C#61 | E64,F#66,A69,C#73 : -",
+  ],
+  "quartal": [
+    "F#54 | B71,E76,A81 : open",
+  ],
+  "rootlessA": [
+    "A57,C#61,E64,G#68 |  : close",
+  ],
+  "rootlessB": [
+    "E52,G#56,A57,C#61 |  : close",
+  ],
+  "shell": [
+    "F#54,A57,E64 |  : close",
+  ],
+  "soWhat": [
+    "G#56,C#61 | F#66,B71,D#75 : soWhat",
+  ],
+}
+`;
+
+exports[`voicings, as built before they became data > of G7 1`] = `
+{
+  "close": [
+    " | G67,B71,D74,F77 : close",
+    " | B71,D74,F77,G79 : close",
+    " | D74,F77,G79,B83 : close",
+    " | F77,G79,B83,D86 : close",
+  ],
+  "drop2": [
+    "D62 | G67,B71,F77 : drop2",
+    "F65 | B71,D74,G79 : drop2",
+    "G55 | D62,F65,B71 : drop2",
+    "B59 | F65,G67,D74 : drop2",
+  ],
+  "drop24": [
+    "G55,D62 | B71,F77 : drop24",
+    "B59,F65 | D74,G79 : drop24",
+    "D50,G55 | F65,B71 : drop24",
+    "F53,B59 | G67,D74 : drop24",
+  ],
+  "drop3": [
+    "B59 | G67,D74,F77 : drop3",
+    "D62 | B71,F77,G79 : drop3",
+    "F53 | D62,G67,B71 : drop3",
+    "G55 | F65,B71,D74 : drop3",
+  ],
+  "locked": [
+    "F65 | G67,B71,D74,F77 : -",
+    "G67 | B71,D74,F77,G79 : -",
+    "B59 | D62,F65,G67,B71 : -",
+    "D62 | F65,G67,B71,D74 : -",
+  ],
+  "quartal": [
+    "G55 | B71,E76,A81 : open",
+  ],
+  "rootlessA": [
+    "F53,A57,B59,E64 |  : close",
+  ],
+  "rootlessB": [
+    "B59,E64,F65,A69 |  : close",
+  ],
+  "shell": [
+    "G55,B59,F65 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of G13 1`] = `
+{
+  "close": [
+    " | G67,B71,D74,F77,A81,E88 : open",
+    " | B71,D74,F77,G79,A81,E88 : open",
+    " | D74,F77,G79,A81,B83,E88 : open",
+    " | F77,G79,A81,B83,D86,E88 : close",
+  ],
+  "drop2": "fourNotes",
+  "drop24": "fourNotes",
+  "drop3": "fourNotes",
+  "locked": "fourNotes",
+  "quartal": [
+    "G55 | B71,E76,A81 : open",
+  ],
+  "rootlessA": [
+    "F53,A57,B59,E64 |  : close",
+  ],
+  "rootlessB": [
+    "B59,E64,F65,A69 |  : close",
+  ],
+  "shell": [
+    "G55,B59,F65 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;
+
+exports[`voicings, as built before they became data > of Gb7 1`] = `
+{
+  "close": [
+    " | G♭66,B♭70,D♭73,F♭76 : close",
+    " | B♭70,D♭73,F♭76,G♭78 : close",
+    " | D♭73,F♭76,G♭78,B♭82 : close",
+    " | F♭76,G♭78,B♭82,D♭85 : close",
+  ],
+  "drop2": [
+    "D♭61 | G♭66,B♭70,F♭76 : drop2",
+    "F♭64 | B♭70,D♭73,G♭78 : drop2",
+    "G♭54 | D♭61,F♭64,B♭70 : drop2",
+    "B♭58 | F♭64,G♭66,D♭73 : drop2",
+  ],
+  "drop24": [
+    "G♭54,D♭61 | B♭70,F♭76 : drop24",
+    "B♭58,F♭64 | D♭73,G♭78 : drop24",
+    "D♭49,G♭54 | F♭64,B♭70 : drop24",
+    "F♭52,B♭58 | G♭66,D♭73 : drop24",
+  ],
+  "drop3": [
+    "B♭58 | G♭66,D♭73,F♭76 : drop3",
+    "D♭61 | B♭70,F♭76,G♭78 : drop3",
+    "F♭52 | D♭61,G♭66,B♭70 : drop3",
+    "G♭54 | F♭64,B♭70,D♭73 : drop3",
+  ],
+  "locked": [
+    "F♭64 | G♭66,B♭70,D♭73,F♭76 : -",
+    "G♭66 | B♭70,D♭73,F♭76,G♭78 : -",
+    "B♭58 | D♭61,F♭64,G♭66,B♭70 : -",
+    "D♭61 | F♭64,G♭66,B♭70,D♭73 : -",
+  ],
+  "quartal": [
+    "G♭54 | B♭70,E♭75,A♭80 : open",
+  ],
+  "rootlessA": [
+    "F♭52,A♭56,B♭58,E♭63 |  : close",
+  ],
+  "rootlessB": [
+    "B♭58,E♭63,F♭64,A♭68 |  : close",
+  ],
+  "shell": [
+    "G♭54,B♭58,F♭64 |  : close",
+  ],
+  "soWhat": "notDorian",
+}
+`;

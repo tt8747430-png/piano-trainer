@@ -422,7 +422,10 @@
       "drop24": "drop 2 and 4",
       "close": "close",
       "open": "open",
-      "rootless": "rootless"
+      "rootless": "rootless",
+      "rootlessA": "rootless A",
+      "rootlessB": "rootless B",
+      "locked": "locked hands"
     },
     "major": "Major",
     "unnamed": "Voicing",
@@ -522,7 +525,10 @@
       "drop3": "Drop 3",
       "drop24": "Drop 2 and 4",
       "close": "Close voicing",
-      "open": "Open voicing"
+      "open": "Open voicing",
+      "rootlessA": "Rootless A",
+      "rootlessB": "Rootless B",
+      "locked": "Locked hands"
     },
     "altered": "Altered dominant: {{symbol}}",
     "simpleNames": "Simple chord names only",

@@ -1,11 +1,10 @@
 import { cn } from '@/shared/lib'
-import type { Midi } from '@/shared/lib/music'
+import { isBlackKey, midi, type Midi } from '@/shared/lib/music'
 
 const LOW = 53
 const HIGH = 76
-const NATURAL = new Set([0, 2, 4, 5, 7, 9, 11])
-const WHITES = Array.from({ length: HIGH - LOW + 1 }, (_, i) => LOW + i).filter((m) =>
-  NATURAL.has(m % 12),
+const WHITES = Array.from({ length: HIGH - LOW + 1 }, (_, i) => LOW + i).filter(
+  (m) => !isBlackKey(midi(m)),
 )
 const WIDTH = 100 / WHITES.length
 const BLACK_WIDTH = WIDTH * 0.6
@@ -36,25 +35,25 @@ export function MiniKeys({
         className,
       )}
     >
-      {WHITES.map((midi, i) => (
+      {WHITES.map((key, i) => (
         <span
-          key={midi}
+          key={key}
           className={cn(
             'absolute top-0 h-full rounded-b-[5px] border-e border-border',
-            held.has(midi) ? fill : 'bg-[var(--key-white)]',
+            held.has(key) ? fill : 'bg-[var(--key-white)]',
           )}
           style={{ left: `${i * WIDTH}%`, width: `${WIDTH}%` }}
         />
       ))}
-      {WHITES.flatMap((midi, i) =>
-        NATURAL.has((midi + 1) % 12) || midi + 1 > HIGH
+      {WHITES.flatMap((key, i) =>
+        !isBlackKey(midi(key + 1)) || key + 1 > HIGH
           ? []
           : [
               <span
-                key={midi + 1}
+                key={key + 1}
                 className={cn(
                   'absolute top-0 z-10 h-7 rounded-b-[3px]',
-                  held.has(midi + 1) ? fill : 'bg-[var(--key-black)]',
+                  held.has(key + 1) ? fill : 'bg-[var(--key-black)]',
                 )}
                 style={{ left: `${(i + 1) * WIDTH - BLACK_WIDTH / 2}%`, width: `${BLACK_WIDTH}%` }}
               />,

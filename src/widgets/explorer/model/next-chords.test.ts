@@ -27,14 +27,14 @@ describe('borrowed chords', () => {
     ])
   })
 
-  it('offers A minor the chords of A major, the raised degrees marked', () => {
+  it('offers A minor the chords of A major, the raised degrees marked, its leading-note chord plain vii°', () => {
     expect(numerals(nextChords(view('A', 'min'), 'borrowed'))).toEqual([
       'I',
       'ii',
       '♯iii',
       'IV',
       '♯vi',
-      '♯vii°',
+      'vii°',
     ])
   })
 })

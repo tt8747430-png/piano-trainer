@@ -1,11 +1,11 @@
 import { chordBass, qualityIntervals, type Chord, type ChordKind } from './chord'
 import { CIRCLE_OF_FIFTHS, sameKey } from './circle'
-import { isWrittenKey, keySignature, modeKey, type ChurchMode, type Key } from './key'
+import { isWrittenKey, keySignature, modeAbove, modeKey, type Key } from './key'
 import { pitchClassOf } from './note'
 import { hasMinorThird, numeralBass, numeralOf, type Numeral } from './numerals'
 import { chordInKey } from './passing-chords'
 import { pitchClass } from './pitch'
-import { spellInKey } from './scale'
+import { inMajor, spellInKey } from './scale'
 
 export interface KeyReading {
   readonly key: Key
@@ -136,15 +136,6 @@ function cadences(chords: readonly Chord[], key: Key): number {
   ).length
 }
 
-const MAJOR_STEPS: readonly number[] = [0, 2, 4, 5, 7, 9, 11]
-const MODE_AT: Readonly<Partial<Record<number, ChurchMode>>> = {
-  2: 'dorian',
-  4: 'phrygian',
-  5: 'lydian',
-  7: 'mixolydian',
-  11: 'locrian',
-}
-
 function modalKey(chords: readonly Chord[]): Key | null {
   const [first] = chords
   const last = chords.at(-1)
@@ -157,11 +148,11 @@ function modalKey(chords: readonly Chord[]): Key | null {
     ),
   )
   const parents = Array.from({ length: 12 }, (_, tonic) => tonic).filter((tonic) =>
-    [...heard].every((pc) => MAJOR_STEPS.includes(pitchClass(pc - tonic))),
+    [...heard].every((pc) => inMajor(pitchClass(pc - tonic))),
   )
   const [parent] = parents
   if (parent === undefined || parents.length > 1) return null
-  const mode = MODE_AT[pitchClass(pitchClassOf(first.root) - parent)]
+  const mode = modeAbove(pitchClass(pitchClassOf(first.root) - parent))
   return mode ? modeKey(first.root, mode) : null
 }
 

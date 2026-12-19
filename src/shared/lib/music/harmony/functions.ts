@@ -1,6 +1,6 @@
-import { qualityIntervals, type ChordKind } from './chord'
-import { letterIndex, type SpelledNote } from './note'
-import type { Numeral } from './numerals'
+import { qualityIntervals, type ChordKind } from '../chord'
+import { letterIndex, type SpelledNote } from '../note'
+import type { Numeral } from '../numerals'
 export type HarmonicFunction = 'tonic' | 'subdominant' | 'dominant'
 
 const hasSemitones = (quality: ChordKind, ...semitones: number[]): boolean => {

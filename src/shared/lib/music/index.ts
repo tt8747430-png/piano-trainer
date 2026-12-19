@@ -230,7 +230,18 @@ export {
 } from './captured-voicing'
 export { PASSING_CATEGORIES, passingChords, type PassingChords } from './passing-chords'
 export { middleOf, voiceLead, type RowPosition } from './voice-lead'
-export { chordRole, type KeyRole, type RoleOf, rootMove } from './harmony'
+export {
+  borrowedChords,
+  chordRole,
+  diatonicChords,
+  keyDegrees,
+  likelyAfter,
+  rootMove,
+  type DiatonicChord,
+  type KeyRole,
+  type MinorKeyRule,
+  type RoleOf,
+} from './harmony'
 export { handPosition, type HandPosition } from './hand-position'
 export { isSimpleChord, simplifyChord } from './simple-chord'
 export {
@@ -299,7 +310,14 @@ export {
   type Hand,
 } from './fingering'
 export { handFingers, placedFingering, type ChordFingers } from './chord-fingering'
-export { VOICINGS, voiceChord, voicingBar, voicingTakesInversion, type Voicing } from './voicing'
+export {
+  isVoicing,
+  VOICINGS,
+  voiceChord,
+  voicingBar,
+  voicingTakesInversion,
+  type Voicing,
+} from './voicing'
 export {
   CHORD_SIZES,
   ROMAN_NUMERALS,
@@ -529,3 +547,4 @@ export {
 } from './typed'
 export { harmonyIn, type HarmonyWindow, type SoundingNote } from './harmony-window'
 export { keyShown } from './key-shown'
+export { upAndBack } from './up-and-back'
