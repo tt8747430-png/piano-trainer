@@ -7,7 +7,7 @@ import {
   type PersonalProgression,
   type PersonalProgressionId,
 } from '@/entities/progression-library/@x/practice-library'
-import { nextFolderNumber, readCollection } from '@/entities/library/@x/practice-library'
+import { nextCollectionNumber, readCollection } from '@/entities/library/@x/practice-library'
 import {
   createSavedStore,
   isRecord,
@@ -168,7 +168,7 @@ function sanitize(persisted: unknown): PracticeLibraryState {
     nextProgression: Math.max(next, past, 1),
     arrangements: kept,
     collections,
-    nextFolder: nextFolderNumber(collections, saved.nextFolder),
+    nextFolder: nextCollectionNumber(collections, saved.nextFolder),
   }
 }
 

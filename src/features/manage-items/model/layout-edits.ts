@@ -1,7 +1,7 @@
 import {
   arrangeLibrary,
-  canMoveFolder,
-  childFolders,
+  canMovePlaylist,
+  childPlaylists,
   savedLayout,
   subtreeIds,
   withoutDescendants,
@@ -10,7 +10,7 @@ import {
   type LibraryLayout,
   type LibraryStore,
   type ShelvedEntry,
-  type ShelvedFolder,
+  type ShelvedPlaylist,
   type SongPlace,
 } from '@/entities/library'
 import type { PieceId } from '@/entities/piece'
@@ -23,7 +23,7 @@ export interface Moved {
   readonly from: SongPlace
 }
 
-export interface FolderMoved {
+export interface PlaylistMoved {
   readonly id: CollectionId
   readonly parent: CollectionId | null
   readonly index: number
@@ -45,46 +45,53 @@ const insert = <T>(list: readonly T[], at: number, items: readonly T[]): T[] => 
 ]
 
 const isLive = (layout: LibraryLayout, id: CollectionId | null): boolean =>
-  id === null || layout.folders.some((folder) => folder.id === id)
+  id === null || layout.playlists.some((playlist) => playlist.id === id)
 
-function placeFolders(
-  folders: readonly ShelvedFolder[],
-  placing: readonly ShelvedFolder[],
+function placePlaylists(
+  playlists: readonly ShelvedPlaylist[],
+  placing: readonly ShelvedPlaylist[],
   parent: CollectionId | null,
   index = LAST,
-): ShelvedFolder[] {
-  const moving = new Set(placing.map((folder) => folder.id))
-  const rest = folders.filter((folder) => !moving.has(folder.id))
-  const there = childFolders(rest, parent)
+): ShelvedPlaylist[] {
+  const moving = new Set(placing.map((playlist) => playlist.id))
+  const rest = playlists.filter((playlist) => !moving.has(playlist.id))
+  const there = childPlaylists(rest, parent)
   const before = there[index]
   const last = there.at(-1)
   const at = before ? rest.indexOf(before) : last ? rest.indexOf(last) + 1 : rest.length
   return insert(
     rest,
     at,
-    placing.map((folder) => ({ ...folder, parent })),
+    placing.map((playlist) => ({ ...playlist, parent })),
   )
 }
 
-function folderPlace(folders: readonly ShelvedFolder[], id: CollectionId): FolderMoved | null {
-  const folder = folders.find((each) => each.id === id)
-  if (!folder) return null
-  return { id, parent: folder.parent, index: childFolders(folders, folder.parent).indexOf(folder) }
+function playlistPlace(
+  playlists: readonly ShelvedPlaylist[],
+  id: CollectionId,
+): PlaylistMoved | null {
+  const playlist = playlists.find((each) => each.id === id)
+  if (!playlist) return null
+  return {
+    id,
+    parent: playlist.parent,
+    index: childPlaylists(playlists, playlist.parent).indexOf(playlist),
+  }
 }
 
 function without(layout: LibraryLayout, ids: ReadonlySet<PieceId>): LibraryLayout {
   const keep = (songs: readonly PieceId[]) => songs.filter((id) => !ids.has(id))
   return {
     trash: layout.trash.filter((entry) => !ids.has(entry.id)),
-    folders: layout.folders.map((folder) => ({ ...folder, items: keep(folder.items) })),
+    playlists: layout.playlists.map((playlist) => ({ ...playlist, items: keep(playlist.items) })),
     home: keep(layout.home),
     archive: layout.archive.flatMap((entry): ShelvedEntry[] => {
       if (entry.kind === 'song') return ids.has(entry.id) ? [] : [entry]
       return [
         {
           ...entry,
-          folder: { ...entry.folder, items: keep(entry.folder.items) },
-          subfolders: entry.subfolders.map((each) => ({ ...each, items: keep(each.items) })),
+          playlist: { ...entry.playlist, items: keep(entry.playlist.items) },
+          subplaylists: entry.subplaylists.map((each) => ({ ...each, items: keep(each.items) })),
         },
       ]
     }),
@@ -93,9 +100,9 @@ function without(layout: LibraryLayout, ids: ReadonlySet<PieceId>): LibraryLayou
 
 export function placesOf(layout: LibraryLayout, ids: readonly PieceId[]): Moved[] {
   const at = new Map<PieceId, SongPlace>()
-  layout.home.forEach((id, index) => at.set(id, { folder: null, index }))
-  for (const folder of layout.folders)
-    folder.items.forEach((id, index) => at.set(id, { folder: folder.id, index }))
+  layout.home.forEach((id, index) => at.set(id, { playlist: null, index }))
+  for (const playlist of layout.playlists)
+    playlist.items.forEach((id, index) => at.set(id, { playlist: playlist.id, index }))
   return ids.flatMap((id) => {
     const from = at.get(id)
     return from ? [{ id, from }] : []
@@ -112,74 +119,84 @@ export function moveSongs(
   if (to === null) return { ...rest, home: [...rest.home, ...moving] }
   return {
     ...rest,
-    folders: rest.folders.map((folder) =>
-      folder.id === to ? { ...folder, items: [...folder.items, ...moving] } : folder,
+    playlists: rest.playlists.map((playlist) =>
+      playlist.id === to ? { ...playlist, items: [...playlist.items, ...moving] } : playlist,
     ),
   }
 }
 
 export function putBack(layout: LibraryLayout, moved: readonly Moved[]): LibraryLayout {
   const rest = without(layout, new Set(moved.map((each) => each.id)))
-  const live = new Set(rest.folders.map((folder) => folder.id))
-  const into = (folder: CollectionId | null, songs: readonly PieceId[]): PieceId[] =>
+  const live = new Set(rest.playlists.map((playlist) => playlist.id))
+  const into = (playlist: CollectionId | null, songs: readonly PieceId[]): PieceId[] =>
     moved
-      .filter((each) => each.from.folder === folder && (folder === null || live.has(folder)))
+      .filter(
+        (each) => each.from.playlist === playlist && (playlist === null || live.has(playlist)),
+      )
       .toSorted((a, b) => a.from.index - b.from.index)
       .reduce<PieceId[]>(
         (list, each) => insert(list, Math.min(each.from.index, list.length), [each.id]),
         [...songs],
       )
   const homeless = moved
-    .filter((each) => each.from.folder !== null && !live.has(each.from.folder))
+    .filter((each) => each.from.playlist !== null && !live.has(each.from.playlist))
     .map((each) => each.id)
   return {
     ...rest,
-    folders: rest.folders.map((folder) => ({ ...folder, items: into(folder.id, folder.items) })),
+    playlists: rest.playlists.map((playlist) => ({
+      ...playlist,
+      items: into(playlist.id, playlist.items),
+    })),
     home: [...into(null, rest.home), ...homeless],
   }
 }
 
-export function folderPlacesOf(
+export function playlistPlacesOf(
   layout: LibraryLayout,
   ids: readonly CollectionId[],
   to: CollectionId | null,
-): FolderMoved[] {
+): PlaylistMoved[] {
   if (!isLive(layout, to)) return []
-  return withoutDescendants(layout.folders, ids)
-    .filter((id) => canMoveFolder(layout.folders, id, to))
-    .flatMap((id) => folderPlace(layout.folders, id) ?? [])
+  return withoutDescendants(layout.playlists, ids)
+    .filter((id) => canMovePlaylist(layout.playlists, id, to))
+    .flatMap((id) => playlistPlace(layout.playlists, id) ?? [])
     .filter((place) => place.parent !== to)
 }
 
-export function moveFolders(
+export function movePlaylists(
   layout: LibraryLayout,
   ids: readonly CollectionId[],
   to: CollectionId | null,
 ): LibraryLayout {
-  const moving = new Set(folderPlacesOf(layout, ids, to).map((place) => place.id))
-  const folders = layout.folders.filter((folder) => moving.has(folder.id))
-  return folders.length > 0
-    ? { ...layout, folders: placeFolders(layout.folders, folders, to) }
+  const moving = new Set(playlistPlacesOf(layout, ids, to).map((place) => place.id))
+  const playlists = layout.playlists.filter((playlist) => moving.has(playlist.id))
+  return playlists.length > 0
+    ? { ...layout, playlists: placePlaylists(layout.playlists, playlists, to) }
     : layout
 }
 
-export function putFoldersBack(
+export function putPlaylistsBack(
   layout: LibraryLayout,
-  moved: readonly FolderMoved[],
+  moved: readonly PlaylistMoved[],
 ): LibraryLayout {
-  const folders = moved
+  const playlists = moved
     .toSorted((a, b) => a.index - b.index)
-    .reduce<ShelvedFolder[]>(
+    .reduce<ShelvedPlaylist[]>(
       (list, place) => {
-        const folder = list.find((each) => each.id === place.id)
-        if (!folder) return list
+        const playlist = list.find((each) => each.id === place.id)
+        if (!playlist) return list
         const kept = place.parent === null || list.some((each) => each.id === place.parent)
-        const parent = kept && canMoveFolder(list, place.id, place.parent) ? place.parent : null
-        return placeFolders(list, [folder], parent, parent === place.parent ? place.index : LAST)
+        const parent = kept && canMovePlaylist(list, place.id, place.parent) ? place.parent : null
+        return placePlaylists(
+          list,
+          [playlist],
+          parent,
+          parent === place.parent ? place.index : LAST,
+        )
       },
-      [...layout.folders],
+      [...layout.playlists],
     )
-  return { ...layout, folders }
+  return { ...layout, playlists }
 }
 
 export function archiveSongs(
@@ -200,10 +217,10 @@ export function restoreSongs(layout: LibraryLayout, ids: readonly PieceId[]): Li
       ? wanted.has(entry.id)
         ? [{ id: entry.id, from: entry.from }]
         : []
-      : [entry.folder, ...entry.subfolders].flatMap((folder) =>
-          folder.items
+      : [entry.playlist, ...entry.subplaylists].flatMap((playlist) =>
+          playlist.items
             .filter((id) => wanted.has(id))
-            .map((id) => ({ id, from: { folder: folder.id, index: LAST } })),
+            .map((id) => ({ id, from: { playlist: playlist.id, index: LAST } })),
         ),
   )
   return putBack(layout, moved)
@@ -220,10 +237,10 @@ export function trashSongs(
       ? wanted.has(entry.id)
         ? [{ id: entry.id, from: entry.from }]
         : []
-      : [entry.folder, ...entry.subfolders].flatMap((folder) =>
-          folder.items
+      : [entry.playlist, ...entry.subplaylists].flatMap((playlist) =>
+          playlist.items
             .filter((id) => wanted.has(id))
-            .map((id) => ({ id, from: { folder: folder.id, index: LAST } })),
+            .map((id) => ({ id, from: { playlist: playlist.id, index: LAST } })),
         ),
   )
   const moved = [...placesOf(layout, ids), ...archived]
@@ -237,64 +254,74 @@ export const untrashSongs = (layout: LibraryLayout, ids: readonly PieceId[]): Li
     layout.trash.filter((entry) => ids.includes(entry.id)),
   )
 
-export function archiveFolder(layout: LibraryLayout, id: CollectionId, at: number): LibraryLayout {
-  const place = folderPlace(layout.folders, id)
-  const folder = layout.folders.find((each) => each.id === id)
-  if (!place || !folder) return layout
-  const under = new Set(subtreeIds(layout.folders, id))
-  const subfolders = layout.folders.filter((each) => each.id !== id && under.has(each.id))
+export function archivePlaylist(
+  layout: LibraryLayout,
+  id: CollectionId,
+  at: number,
+): LibraryLayout {
+  const place = playlistPlace(layout.playlists, id)
+  const playlist = layout.playlists.find((each) => each.id === id)
+  if (!place || !playlist) return layout
+  const under = new Set(subtreeIds(layout.playlists, id))
+  const subplaylists = layout.playlists.filter((each) => each.id !== id && under.has(each.id))
   return {
     ...layout,
-    folders: layout.folders.filter((each) => !under.has(each.id)),
-    archive: [{ kind: 'folder', folder, subfolders, index: place.index, at }, ...layout.archive],
+    playlists: layout.playlists.filter((each) => !under.has(each.id)),
+    archive: [
+      { kind: 'playlist', playlist, subplaylists, index: place.index, at },
+      ...layout.archive,
+    ],
   }
 }
 
-export function restoreFolder(
+export function restorePlaylist(
   layout: LibraryLayout,
   id: CollectionId,
   exact = false,
 ): LibraryLayout {
-  const entry = layout.archive.find((each) => each.kind === 'folder' && each.folder.id === id)
-  if (entry?.kind !== 'folder') return layout
-  const parent = isLive(layout, entry.folder.parent) ? entry.folder.parent : null
-  const index = exact && parent === entry.folder.parent ? entry.index : LAST
+  const entry = layout.archive.find((each) => each.kind === 'playlist' && each.playlist.id === id)
+  if (entry?.kind !== 'playlist') return layout
+  const parent = isLive(layout, entry.playlist.parent) ? entry.playlist.parent : null
+  const index = exact && parent === entry.playlist.parent ? entry.index : LAST
   return {
     ...layout,
-    folders: [...placeFolders(layout.folders, [entry.folder], parent, index), ...entry.subfolders],
+    playlists: [
+      ...placePlaylists(layout.playlists, [entry.playlist], parent, index),
+      ...entry.subplaylists,
+    ],
     archive: layout.archive.filter((each) => each !== entry),
   }
 }
 
-export function addFolder(
+export function addPlaylist(
   layout: LibraryLayout,
-  folder: ShelvedFolder,
+  playlist: ShelvedPlaylist,
   songs: readonly PieceId[] = [],
 ): LibraryLayout {
   const rest = without(layout, new Set(songs))
-  const made = { ...folder, items: [...new Set(songs)] }
-  const parent = isLive(rest, folder.parent) ? folder.parent : null
-  return { ...rest, folders: placeFolders(rest.folders, [made], parent) }
+  const made = { ...playlist, items: [...new Set(songs)] }
+  const parent = isLive(rest, playlist.parent) ? playlist.parent : null
+  return { ...rest, playlists: placePlaylists(rest.playlists, [made], parent) }
 }
 
-export function changeFolder(
+export function changePlaylist(
   layout: LibraryLayout,
   id: CollectionId,
-  change: (folder: ShelvedFolder) => ShelvedFolder,
+  change: (playlist: ShelvedPlaylist) => ShelvedPlaylist,
 ): LibraryLayout {
-  const each = (folder: ShelvedFolder) => (folder.id === id ? change(folder) : folder)
+  const each = (playlist: ShelvedPlaylist) => (playlist.id === id ? change(playlist) : playlist)
   return {
     ...layout,
-    folders: layout.folders.map(each),
+    playlists: layout.playlists.map(each),
     archive: layout.archive.map((entry) =>
-      entry.kind === 'folder'
-        ? { ...entry, folder: each(entry.folder), subfolders: entry.subfolders.map(each) }
+      entry.kind === 'playlist'
+        ? { ...entry, playlist: each(entry.playlist), subplaylists: entry.subplaylists.map(each) }
         : entry,
     ),
   }
 }
 
-export function dropFolder(
+export function dropPlaylist(
   layout: LibraryLayout,
   id: CollectionId,
   catalog: LibraryCatalog,
@@ -308,26 +335,26 @@ export function dropFolder(
     ),
   )
   const archivedAt = layout.archive.findIndex(
-    (entry) => entry.kind === 'folder' && entry.folder.id === id,
+    (entry) => entry.kind === 'playlist' && entry.playlist.id === id,
   )
   const entry = layout.archive[archivedAt]
-  const under = new Set(subtreeIds(layout.folders, id))
+  const under = new Set(subtreeIds(layout.playlists, id))
   const dropping =
-    entry?.kind === 'folder'
-      ? [entry.folder, ...entry.subfolders]
-      : layout.folders.filter((folder) => under.has(folder.id))
+    entry?.kind === 'playlist'
+      ? [entry.playlist, ...entry.subplaylists]
+      : layout.playlists.filter((playlist) => under.has(playlist.id))
   if (dropping.length === 0) return layout
-  const personalSongs = dropping.flatMap((folder) =>
-    folder.items.filter((song) => personal.has(song)),
+  const personalSongs = dropping.flatMap((playlist) =>
+    playlist.items.filter((song) => personal.has(song)),
   )
-  const kept = dropping.flatMap((folder): ShelvedEntry[] => {
-    const songs = folder.items.filter((song) => !personal.has(song))
-    if (fromCatalog.has(folder.id))
+  const kept = dropping.flatMap((playlist): ShelvedEntry[] => {
+    const songs = playlist.items.filter((song) => !personal.has(song))
+    if (fromCatalog.has(playlist.id))
       return [
         {
-          kind: 'folder',
-          folder: { ...folder, parent: null, items: songs },
-          subfolders: [],
+          kind: 'playlist',
+          playlist: { ...playlist, parent: null, items: songs },
+          subplaylists: [],
           index: LAST,
           at,
         },
@@ -335,21 +362,23 @@ export function dropFolder(
     return songs.map((song) => ({
       kind: 'song',
       id: song,
-      from: { folder: collectionOf.get(song) ?? null, index: LAST },
+      from: { playlist: collectionOf.get(song) ?? null, index: LAST },
       at,
     }))
   })
-  const gone = new Set(dropping.map((folder) => folder.id))
+  const gone = new Set(dropping.map((playlist) => playlist.id))
   const rest = without(layout, new Set(personalSongs))
-  const archive = rest.archive.filter((each) => each.kind !== 'folder' || !gone.has(each.folder.id))
+  const archive = rest.archive.filter(
+    (each) => each.kind !== 'playlist' || !gone.has(each.playlist.id),
+  )
   const trashed = personalSongs.map((song) => ({
     id: song,
-    from: { folder: null, index: LAST },
+    from: { playlist: null, index: LAST },
     at,
   }))
   return {
     ...rest,
-    folders: rest.folders.filter((folder) => !gone.has(folder.id)),
+    playlists: rest.playlists.filter((playlist) => !gone.has(playlist.id)),
     archive: insert(archive, entry ? archivedAt : 0, kept),
     trash: [...trashed, ...rest.trash],
   }
@@ -358,22 +387,25 @@ export function dropFolder(
 export const dropSongs = (layout: LibraryLayout, ids: readonly PieceId[]): LibraryLayout =>
   without(layout, new Set(ids))
 
-export function orderFolders(layout: LibraryLayout, order: readonly CollectionId[]): LibraryLayout {
-  const byId = new Map(layout.folders.map((folder) => [folder.id, folder]))
+export function orderPlaylists(
+  layout: LibraryLayout,
+  order: readonly CollectionId[],
+): LibraryLayout {
+  const byId = new Map(layout.playlists.map((playlist) => [playlist.id, playlist]))
   const ids = mergeVisibleOrder(
-    layout.folders.map((folder) => folder.id),
+    layout.playlists.map((playlist) => playlist.id),
     order,
   )
-  return { ...layout, folders: ids.flatMap((id) => byId.get(id) ?? []) }
+  return { ...layout, playlists: ids.flatMap((id) => byId.get(id) ?? []) }
 }
 
 export function orderSongs(
   layout: LibraryLayout,
-  folder: CollectionId | null,
+  playlist: CollectionId | null,
   order: readonly PieceId[],
 ): LibraryLayout {
-  if (folder === null) return { ...layout, home: mergeVisibleOrder(layout.home, order) }
-  return changeFolder(layout, folder, (each) => ({
+  if (playlist === null) return { ...layout, home: mergeVisibleOrder(layout.home, order) }
+  return changePlaylist(layout, playlist, (each) => ({
     ...each,
     items: mergeVisibleOrder(each.items, order),
   }))

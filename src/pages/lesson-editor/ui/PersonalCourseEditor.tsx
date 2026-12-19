@@ -3,13 +3,20 @@ import { ChevronDown, Book } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/entities/lesson'
-import { FolderTile, type FolderLook } from '@/entities/library'
+import { CoverTile, type CoverLook } from '@/entities/library'
 import type { Course, CourseEditing } from '@/entities/course'
 import type { LocalText } from '@/shared/i18n'
 import { LookFields } from '@/features/manage-items'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
-import { PanelPopover, type EditAction, Properties, PropertyRow, type AddGroup, type DocRow } from '@/shared/ui'
+import {
+  PanelPopover,
+  type EditAction,
+  Properties,
+  PropertyRow,
+  type AddGroup,
+  type DocRow,
+} from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { LocalScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
@@ -35,7 +42,7 @@ const levelLessons = (locale: Locale) =>
 interface Written {
   readonly title: LocalText
   readonly summary: LocalText
-  readonly look: FolderLook
+  readonly look: CoverLook
   readonly lessons: readonly string[]
 }
 
@@ -59,7 +66,7 @@ function CoverChoice({ course, onChange }: { course: Written; onChange: (next: W
           className="h-auto min-h-11 max-w-full gap-3 px-2"
           aria-label={t('learn:personal.coverIs', { cover: value })}
         >
-          <FolderTile look={course.look} />
+          <CoverTile look={course.look} />
           <span className="truncate">{value}</span>
           <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         </Button>

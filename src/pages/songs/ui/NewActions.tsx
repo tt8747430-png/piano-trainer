@@ -6,11 +6,11 @@ import type { LibraryPage } from '../model/use-library-page'
 
 interface Where {
   page: LibraryPage
-  folder: CollectionId | null
+  playlist: CollectionId | null
   onImport: () => void
 }
 
-function useNewActions({ page, folder, onImport }: Where): readonly MenuAction[] {
+function useNewActions({ page, playlist, onImport }: Where): readonly MenuAction[] {
   const { t } = useTranslation('songs')
   return [
     ...(page.may('addSong')
@@ -32,13 +32,14 @@ function useNewActions({ page, folder, onImport }: Where): readonly MenuAction[]
     ...(page.may('importSong')
       ? [{ key: 'import', label: t('import.action'), icon: FileUp, onSelect: onImport }]
       : []),
-    ...(page.may('addFolder')
+    ...(page.may('addPlaylist')
       ? [
           {
-            key: 'folder',
+            key: 'playlist',
             label: t('playlist.new'),
             icon: ListPlus,
-            onSelect: () => page.open({ kind: 'folder', target: { kind: 'new', parent: folder } }),
+            onSelect: () =>
+              page.open({ kind: 'playlist', target: { kind: 'new', parent: playlist } }),
           },
         ]
       : []),

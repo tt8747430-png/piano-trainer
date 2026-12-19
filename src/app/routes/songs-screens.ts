@@ -25,21 +25,25 @@ export function sectionIn(
     piece !== undefined && shelfOf(piece.kind) === shelf && sectionIndex(piece, section) !== null
   )
 }
-export function folderIn(songs: Songs, library: LibraryState, id: string): boolean {
-  const { folders } = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
-  return folders.some((folder) => folder.id === id)
+export function playlistIn(songs: Songs, library: LibraryState, id: string): boolean {
+  const { playlists } = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
+  return playlists.some((playlist) => playlist.id === id)
 }
-export function folderAbove(songs: Songs, library: LibraryState, id: string): CollectionId | null {
-  const { folders } = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
-  return folders.find((folder) => folder.id === id)?.parent ?? null
+export function playlistAbove(
+  songs: Songs,
+  library: LibraryState,
+  id: string,
+): CollectionId | null {
+  const { playlists } = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
+  return playlists.find((playlist) => playlist.id === id)?.parent ?? null
 }
-export function folderOf(songs: Songs, library: LibraryState, id: string): CollectionId | null {
+export function playlistOf(songs: Songs, library: LibraryState, id: string): CollectionId | null {
   const layout = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
   const place = placeIn(layout, id)
-  return place && place !== 'archived' ? place.folder : null
+  return place && place !== 'archived' ? place.playlist : null
 }
 export { PiecePage, SectionPage } from '@/pages/piece'
-export { ArchivePage, FolderArchivedPage, TrashPage } from '@/pages/song-archive'
+export { ArchivePage, PlaylistArchivedPage, TrashPage } from '@/pages/song-archive'
 export { SharedSongPage } from '@/pages/shared-song'
-export { FolderPage, SongsPage, AllSongsPage } from '@/pages/songs'
+export { PlaylistPage, SongsPage, AllSongsPage } from '@/pages/songs'
 export { PublicSongPage } from '@/pages/public-library'

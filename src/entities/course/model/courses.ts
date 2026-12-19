@@ -1,4 +1,4 @@
-import type { FolderLook } from '@/entities/library/@x/course'
+import type { CoverLook } from '@/entities/library/@x/course'
 import type { Locale, LocalText } from '@/shared/i18n'
 import {
   composeSources,
@@ -24,16 +24,16 @@ export interface CourseEditing {
   readonly save: (id: string, change: CourseChange) => boolean
   readonly lessonIds: (id: string) => readonly string[]
   readonly holdLesson: (id: string, lessonId: string, held: boolean) => boolean
-  readonly setLook: (id: string, look: FolderLook) => boolean
+  readonly setLook: (id: string, look: CoverLook) => boolean
   readonly remove: (id: string) => (() => void) | null
 }
 
 export interface CourseMaking {
-  readonly create: (name: string, look: FolderLook, shelf: string) => string | null
+  readonly create: (name: string, look: CoverLook, shelf: string) => string | null
   readonly createFrom: (
     template: CourseTemplate,
     name: string,
-    look: FolderLook,
+    look: CoverLook,
     shelf: string,
   ) => string | null
 }

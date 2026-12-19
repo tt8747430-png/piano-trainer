@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
-import { FOLDER_PICTURE_ICONS, useLibrary } from '@/entities/library'
+import { COVER_PICTURE_ICONS, useLibrary } from '@/entities/library'
 import { isPiece, pieceKey, type Entry, type Piece, incipitScore } from '@/entities/piece'
 import { cn, useElementSize } from '@/shared/lib'
 import { keyShown } from '@/shared/lib/music'
@@ -21,7 +21,7 @@ export function PieceCover({
   const { t } = useTranslation('piece')
   const locale = useLocale()
   const look = useLibrary((state) => state.songLooks[entry.id])
-  const Icon = look ? FOLDER_PICTURE_ICONS[look.picture] : null
+  const Icon = look ? COVER_PICTURE_ICONS[look.picture] : null
   const paint = PAINT[look?.paint ?? 'yellow']
   return (
     <div

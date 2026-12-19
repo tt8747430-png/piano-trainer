@@ -1,6 +1,6 @@
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { archivedSongs, useFolderName, useLibraryLayout } from '@/entities/library'
+import { archivedSongs, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import { useCourses } from '@/entities/course'
 import { useLessons } from '@/entities/lesson'
 import { usePatterns } from '@/entities/pattern'
@@ -45,7 +45,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
   const repertoire = useRepertoire()
   const patterns = usePatterns()
   const library = useLibraryLayout()
-  const folderName = useFolderName()
+  const playlistName = usePlaylistName()
   const progressions = useProgressions()
   const lessons = useLessons()
   const courses = useCourses()
@@ -55,10 +55,10 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         locale,
         names,
         pieces: repertoire.songs,
-        folders: library.folders.map((folder) => ({
-          id: folder.id,
-          name: folderName(folder),
-          count: folder.items.length,
+        playlists: library.playlists.map((playlist) => ({
+          id: playlist.id,
+          name: playlistName(playlist),
+          count: playlist.items.length,
         })),
         archived: new Set(
           library.archive.flatMap((entry) =>
@@ -70,6 +70,6 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         lessons,
         courses,
       }),
-    [locale, names, repertoire, library, folderName, patterns, progressions, lessons, courses],
+    [locale, names, repertoire, library, playlistName, patterns, progressions, lessons, courses],
   )
 }

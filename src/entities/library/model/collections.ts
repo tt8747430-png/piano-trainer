@@ -7,18 +7,18 @@ import {
   type CollectionKind,
   type SavedCollection,
 } from './collection'
-import type { FolderLook } from './types'
+import type { CoverLook } from './types'
 
 export interface CollectionEditing {
   readonly rename: (id: CollectionId, name: string) => boolean
-  readonly setLook: (id: CollectionId, look: FolderLook) => boolean
+  readonly setLook: (id: CollectionId, look: CoverLook) => boolean
   readonly remove: (id: CollectionId) => boolean
   readonly hold: (id: CollectionId, items: readonly string[]) => boolean
 }
 
 export interface CollectionDraft {
   readonly name: string
-  readonly look?: FolderLook
+  readonly look?: CoverLook
   readonly parent?: CollectionId | null
   readonly items?: readonly string[]
 }

@@ -1,16 +1,16 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FOLDER_PAINTS, useFolderName, useLibrary, type ShelvedFolder } from '@/entities/library'
+import { COVER_PAINTS, usePlaylistName, useLibrary, type ShelvedPlaylist } from '@/entities/library'
 import { useRepertoire, type Entry, type PieceId } from '@/entities/piece'
 import { readSharedEntries, useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { cn, isOneOf } from '@/shared/lib'
 import { OpensMark } from '@/shared/ui'
 import { PlaylistCover } from '@/widgets/item-head'
-import { useHoldsLine, type FolderHolds } from '@/widgets/collection'
+import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
 
-const isFolderPaint = isOneOf(FOLDER_PAINTS)
+const isCoverPaint = isOneOf(COVER_PAINTS)
 
 const ROW =
   "relative min-h-18 gap-4 py-2 pr-3 hover:bg-muted/60 [li+li>&]:before:absolute [li+li>&]:before:top-0 [li+li>&]:before:right-0 [li+li>&]:before:left-18 [li+li>&]:before:h-px [li+li>&]:before:bg-border [li+li>&]:before:content-['']"
@@ -39,27 +39,31 @@ function useFirstSongs(ids: readonly PieceId[]): Entry[] {
 }
 
 function PlaylistRow({
-  folder,
+  playlist,
   holds,
   className,
 }: {
-  folder: ShelvedFolder
-  holds: FolderHolds
+  playlist: ShelvedPlaylist
+  holds: PlaylistHolds
   className: string
 }) {
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   return (
     <li className="flex min-w-0">
-      <Link to="/songs/folders/$folderId" params={{ folderId: folder.id }} className={className}>
+      <Link
+        to="/songs/playlists/$playlistId"
+        params={{ playlistId: playlist.id }}
+        className={className}
+      >
         <Face
           cover={
             <PlaylistCover
-              paint={folder.look.paint}
-              songs={useFirstSongs(folder.items)}
+              paint={playlist.look.paint}
+              songs={useFirstSongs(playlist.items)}
               className="size-14"
             />
           }
-          name={nameOf(folder)}
+          name={nameOf(playlist)}
           line={useHoldsLine(holds)}
         />
       </Link>
@@ -71,10 +75,10 @@ export function Playlists({ page }: { page: LibraryPage }) {
   const { t } = useTranslation('songs')
   const repertoire = useRepertoire()
   const favourites = useLibrary((state) => state.favourites)
-  const favouritesLine = useHoldsLine({ folders: 0, songs: favourites.length })
+  const favouritesLine = useHoldsLine({ playlists: 0, songs: favourites.length })
   const { data, reload } = useGroupsData()
   useKeepSharesCurrent(data, reload)
-  const shared = data.kind === 'ready' ? data.shared.filter((folder) => !folder.mine) : []
+  const shared = data.kind === 'ready' ? data.shared.filter((playlist) => !playlist.mine) : []
   const row = cn(
     'flex min-w-0 flex-1 items-center text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3',
     ROW,
@@ -91,34 +95,34 @@ export function Playlists({ page }: { page: LibraryPage }) {
           />
         </Link>
       </li>
-      {page.view.folders.map(({ folder, ...holds }) => (
-        <PlaylistRow key={folder.id} folder={folder} holds={holds} className={row} />
+      {page.view.playlists.map(({ playlist, ...holds }) => (
+        <PlaylistRow key={playlist.id} playlist={playlist} holds={holds} className={row} />
       ))}
-      {shared.map((folder) => {
-        const songs = readSharedEntries(folder.songs).flatMap((entry) => {
+      {shared.map((playlist) => {
+        const songs = readSharedEntries(playlist.songs).flatMap((entry) => {
           const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
           return found && found.kind !== 'listing' ? [found] : []
         })
         return (
-          <li key={folder.id} className="flex min-w-0">
+          <li key={playlist.id} className="flex min-w-0">
             <Link
-              to="/songs/shared-folders/$sharedId"
-              params={{ sharedId: folder.id }}
+              to="/songs/shared-playlists/$sharedId"
+              params={{ sharedId: playlist.id }}
               className={row}
             >
               <Face
                 cover={
                   <PlaylistCover
-                    paint={isFolderPaint(folder.paint) ? folder.paint : 'grass'}
+                    paint={isCoverPaint(playlist.paint) ? playlist.paint : 'grass'}
                     songs={songs}
-                    face={folder.ownerName}
+                    face={playlist.ownerName}
                     className={cover}
                   />
                 }
-                name={folder.name}
+                name={playlist.name}
                 line={t('shared.byLine', {
-                  name: folder.ownerName,
-                  songs: t('playlist.songCount', { count: folder.songs.length }),
+                  name: playlist.ownerName,
+                  songs: t('playlist.songCount', { count: playlist.songs.length }),
                 })}
               />
             </Link>

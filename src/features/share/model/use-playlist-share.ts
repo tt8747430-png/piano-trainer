@@ -1,18 +1,18 @@
-import { useFolderName, type ShelvedFolder } from '@/entities/library'
+import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
 import { entryTitles, useRepertoire, useSongsRepository } from '@/entities/piece'
-import type { FolderShare } from '@/shared/api/groups'
+import type { PlaylistShare } from '@/shared/api/groups'
 import { useLocale } from '@/shared/i18n'
-import { folderShareOf } from './folder-share'
+import { playlistShareOf } from './playlist-share'
 
-export function useFolderShare(): (folder: ShelvedFolder) => FolderShare {
-  const nameOf = useFolderName()
+export function usePlaylistShare(): (playlist: ShelvedPlaylist) => PlaylistShare {
+  const nameOf = usePlaylistName()
   const repertoire = useRepertoire()
   const songs = useSongsRepository()
   const locale = useLocale()
-  return (folder) =>
-    folderShareOf(
-      folder,
-      nameOf(folder),
+  return (playlist) =>
+    playlistShareOf(
+      playlist,
+      nameOf(playlist),
       songs,
       (id) => {
         const entry = repertoire.entry(id)

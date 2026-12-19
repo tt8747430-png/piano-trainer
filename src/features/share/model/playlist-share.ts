@@ -1,4 +1,4 @@
-import type { ShelvedFolder } from '@/entities/library'
+import type { ShelvedPlaylist } from '@/entities/library'
 import {
   readSharedSong,
   savedMusic,
@@ -9,7 +9,7 @@ import {
   type SharedSong,
   type Songs,
 } from '@/entities/piece'
-import type { FolderShare } from '@/shared/api/groups'
+import type { PlaylistShare } from '@/shared/api/groups'
 import type { Json } from '@/shared/api/supabase'
 import { isRecord } from '@/shared/lib'
 import { songToShare } from './played-as'
@@ -18,14 +18,14 @@ export type SharedEntry =
   | { readonly kind: 'built-in'; readonly id: PieceId }
   | { readonly kind: 'own'; readonly song: SharedSong }
 
-export function folderShareOf(
-  folder: ShelvedFolder,
+export function playlistShareOf(
+  playlist: ShelvedPlaylist,
   name: string,
   repository: Songs,
   pieceOf: (id: PieceId) => Piece | undefined,
   titleOf: (piece: Piece) => string,
-): FolderShare {
-  const songs = folder.items.flatMap((id): Json[] => {
+): PlaylistShare {
+  const songs = playlist.items.flatMap((id): Json[] => {
     const piece = pieceOf(id)
     if (!piece) return []
     const shared = songToShare(repository, piece, titleOf(piece), undefined)
@@ -44,10 +44,10 @@ export function folderShareOf(
     ]
   })
   return {
-    folderKey: folder.id,
+    playlistKey: playlist.id,
     name,
-    picture: folder.look.picture,
-    paint: folder.look.paint,
+    picture: playlist.look.picture,
+    paint: playlist.look.paint,
     songs,
   }
 }

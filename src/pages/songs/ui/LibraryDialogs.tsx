@@ -1,6 +1,6 @@
-import type { ShelvedFolder } from '@/entities/library'
+import type { ShelvedPlaylist } from '@/entities/library'
 import { isSongCollectionId, useRepertoire } from '@/entities/piece'
-import { DeleteFolderAsk, FolderSheet, MoveSheet } from '@/features/manage-items'
+import { DeletePlaylistAsk, PlaylistSheet, MoveSheet } from '@/features/manage-items'
 import { ExportSheet, useSongFiles, type ExportFiles } from '@/features/files'
 import type { LibraryPage } from '../model/use-library-page'
 import { DeleteAsk } from './DeleteAsk'
@@ -9,10 +9,10 @@ import { RecordSheet } from './RecordSheet'
 
 export function LibraryDialogs({
   page,
-  folder,
+  playlist,
 }: {
   page: LibraryPage
-  folder: ShelvedFolder | null
+  playlist: ShelvedPlaylist | null
 }) {
   const { pending } = page
   const repertoire = useRepertoire()
@@ -31,7 +31,7 @@ export function LibraryDialogs({
     parts: chosen.some((files) => files.parts),
   }
   const collection =
-    folder && isSongCollectionId(folder.id) && page.may('addSong') ? folder.id : undefined
+    playlist && isSongCollectionId(playlist.id) && page.may('addSong') ? playlist.id : undefined
   const shut = (open: boolean) => {
     if (!open) page.close()
   }
@@ -46,28 +46,29 @@ export function LibraryDialogs({
           if (page.select.on) page.select.exit()
         }}
       />
-      <FolderSheet
-        target={pending?.kind === 'folder' ? pending.target : null}
+      <PlaylistSheet
+        target={pending?.kind === 'playlist' ? pending.target : null}
         onOpenChange={shut}
       />
-      <DeleteFolderAsk
-        folder={pending?.kind === 'delete-folder' ? pending.folder : null}
+      <DeletePlaylistAsk
+        playlist={pending?.kind === 'delete-playlist' ? pending.playlist : null}
         onOpenChange={shut}
         onDeleted={() => {
-          if (pending?.kind === 'delete-folder' && pending.folder.id === folder?.id) page.leave()
+          if (pending?.kind === 'delete-playlist' && pending.playlist.id === playlist?.id)
+            page.leave()
         }}
       />
       <DeleteAsk page={page} />
       <NewSongSheet
         open={pending?.kind === 'new-song' && (pending.record !== true || collection !== undefined)}
         onOpenChange={shut}
-        folder={folder?.id ?? null}
+        playlist={playlist?.id ?? null}
         collection={collection}
       />
       <RecordSheet
         open={pending?.kind === 'new-song' && pending.record === true && collection === undefined}
         onOpenChange={shut}
-        folder={folder?.id ?? null}
+        playlist={playlist?.id ?? null}
       />
       <ExportSheet
         subject={pending?.kind === 'export-chosen' ? pending.what : null}

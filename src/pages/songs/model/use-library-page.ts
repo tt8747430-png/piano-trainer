@@ -7,7 +7,7 @@ import {
   selectDirection,
   selectFavourites,
   selectSort,
-  useFolderName,
+  usePlaylistName,
   useLibrary,
   useLibraryLayout,
   useLibraryStoreApi,
@@ -17,7 +17,7 @@ import {
   type LibraryAct,
   type LibrarySort,
   type SortDirection,
-  type ShelvedFolder,
+  type ShelvedPlaylist,
 } from '@/entities/library'
 import {
   editableSongs,
@@ -28,12 +28,12 @@ import {
 } from '@/entities/piece'
 import { byLastOpened, selectLearned, selectPractised, useProgress } from '@/entities/progress'
 import {
-  orderFolders,
+  orderPlaylists,
   orderSongs,
   setSort,
   setSortDirection,
   useLibraryActs,
-  type FolderSheetTarget,
+  type PlaylistSheetTarget,
   type Moving,
 } from '@/features/manage-items'
 import { useLocale } from '@/shared/i18n'
@@ -41,22 +41,22 @@ import type { CarryTarget } from '@/widgets/collection'
 import { libraryView } from './library-view'
 import type { SongsFilter } from './songs-filter'
 
-export type Chosen = `folder:${CollectionId}` | `song:${PieceId}`
-export const folderKey = (id: CollectionId): Chosen => `folder:${id}`
+export type Chosen = `playlist:${CollectionId}` | `song:${PieceId}`
+export const playlistKey = (id: CollectionId): Chosen => `playlist:${id}`
 export const songKey = (id: PieceId): Chosen => `song:${id}`
 export const isChosen = (key: string): key is Chosen =>
-  key.startsWith('song:') || key.startsWith('folder:')
+  key.startsWith('song:') || key.startsWith('playlist:')
 
 export type Pending =
   | { readonly kind: 'move'; readonly moving: Moving; readonly what: string }
-  | { readonly kind: 'folder'; readonly target: FolderSheetTarget }
-  | { readonly kind: 'delete-folder'; readonly folder: ShelvedFolder }
+  | { readonly kind: 'playlist'; readonly target: PlaylistSheetTarget }
+  | { readonly kind: 'delete-playlist'; readonly playlist: ShelvedPlaylist }
   | { readonly kind: 'delete-chosen' }
   | { readonly kind: 'new-song'; readonly record?: boolean }
   | { readonly kind: 'export-chosen'; readonly songs: readonly PieceId[]; readonly what: string }
 
 export function useLibraryPage(
-  folder: ShelvedFolder | null,
+  playlist: ShelvedPlaylist | null,
   filter: SongsFilter,
   {
     tree = false,
@@ -92,7 +92,7 @@ export function useLibraryPage(
   )
   const practised = useProgress(selectPractised)
   const learnedSteps = useProgress(selectLearned)
-  const folderName = useFolderName()
+  const playlistName = usePlaylistName()
   const acts = useLibraryActs()
   const permits = usePermissions()
   const collections = useCollections('songs')
@@ -106,14 +106,14 @@ export function useLibraryPage(
     const compare = new Intl.Collator(locale).compare
     return libraryView(
       layout,
-      folder?.id ?? null,
+      playlist?.id ?? null,
       filter,
       sort,
       direction,
       {
         entryOf: (id) => repertoire.entry(id),
         titleOf: (entry) => entryTitles(entry, locale).primary,
-        folderName,
+        playlistName,
         favourites: new Set(favourites),
         learned: new Set(
           Object.keys(learnedSteps).flatMap((step) =>
@@ -131,13 +131,13 @@ export function useLibraryPage(
     )
   }, [
     layout,
-    folder,
+    playlist,
     filter,
     sort,
     direction,
     repertoire,
     locale,
-    folderName,
+    playlistName,
     favourites,
     learnedSteps,
     practised,
@@ -150,29 +150,29 @@ export function useLibraryPage(
   ])
 
   const rows: Chosen[] = [
-    ...view.folders.map((each) => folderKey(each.folder.id)),
+    ...view.playlists.map((each) => playlistKey(each.playlist.id)),
     ...view.groups.flatMap((group) => group.entries.map((entry) => songKey(entry.id))),
   ]
   const inSight = rows.filter((key) => chosen.has(key))
   const chosenSongs = inSight.flatMap((key) =>
     key.startsWith('song:') ? [key.slice('song:'.length)] : [],
   )
-  const chosenFolders = layout.folders.filter((each) => inSight.includes(folderKey(each.id)))
+  const chosenPlaylists = layout.playlists.filter((each) => inSight.includes(playlistKey(each.id)))
   const catalog = () => libraryCatalog(editableSongs(songs))
   const editable = (id: CollectionId) => collections.editing(id) !== undefined
   const may = (act: LibraryAct) =>
-    permits(act, { editable: folder === null || editable(folder.id) })
-  const mayOnFolder = (act: LibraryAct, each: ShelvedFolder) =>
+    permits(act, { editable: playlist === null || editable(playlist.id) })
+  const mayOnPlaylist = (act: LibraryAct, each: ShelvedPlaylist) =>
     permits(act, { editable: editable(each.id) })
   const mayDelete = (id: PieceId) =>
     permits('deleteSong', { editable: songs.editing(id) !== undefined })
   const accepts = (
     songs: readonly PieceId[],
-    folders: readonly ShelvedFolder[],
+    playlists: readonly ShelvedPlaylist[],
     target: CarryTarget,
   ) => {
     if ('into' in target) {
-      const into = layout.folders.find((each) => each.id === target.into)
+      const into = layout.playlists.find((each) => each.id === target.into)
       return (
         into !== undefined && may('moveOut') && permits('moveIn', { editable: editable(into.id) })
       )
@@ -180,17 +180,17 @@ export function useLibraryPage(
     if (target.zone === 'out') return may('moveOut')
     return (
       (songs.length === 0 || may('archiveSong')) &&
-      folders.every((each) => mayOnFolder('archiveFolder', each))
+      playlists.every((each) => mayOnPlaylist('archivePlaylist', each))
     )
   }
   const rowsOf = (keys: readonly Chosen[]) => {
     const songs = keys.flatMap((key) =>
       key.startsWith('song:') ? [key.slice('song:'.length)] : [],
     )
-    const folderIds = new Set(
-      keys.flatMap((key) => (key.startsWith('folder:') ? [key.slice('folder:'.length)] : [])),
+    const playlistIds = new Set(
+      keys.flatMap((key) => (key.startsWith('playlist:') ? [key.slice('playlist:'.length)] : [])),
     )
-    return { songs, folders: layout.folders.filter((each) => folderIds.has(each.id)) }
+    return { songs, playlists: layout.playlists.filter((each) => playlistIds.has(each.id)) }
   }
   const exit = () => {
     setSelecting(false)
@@ -208,10 +208,10 @@ export function useLibraryPage(
     pending,
     open: setPending,
     close: () => setPending(null),
-    editFolder: (id: CollectionId) =>
+    editPlaylist: (id: CollectionId) =>
       void navigate({
-        to: '/songs/folders/$folderId',
-        params: { folderId: id },
+        to: '/songs/playlists/$playlistId',
+        params: { playlistId: id },
         search: { edit: true },
       }),
     openSong: (id: PieceId, where: 'play' | 'edit' | 'settings') =>
@@ -222,11 +222,11 @@ export function useLibraryPage(
             ? { to: '/edit/$pieceId', params: { pieceId: id } }
             : { to: '/songs/$pieceId', params: { pieceId: id }, state: OPEN_SETTINGS },
       ),
-    atHome: folder === null,
+    atHome: playlist === null,
     acts,
     titleOf,
     may,
-    mayOnFolder,
+    mayOnPlaylist,
     mayDelete,
     archive: (ids: readonly PieceId[]) => acts.archive(ids),
     trash: (ids: readonly PieceId[]) => acts.trash(ids),
@@ -235,16 +235,16 @@ export function useLibraryPage(
     setSort: (next: LibrarySort) => setSort(store, next),
     setDirection: (next: SortDirection) => setSortDirection(store, next),
     sortable: !view.filtering,
-    orderFolders: (order: CollectionId[]) => orderFolders(store, catalog(), order),
+    orderPlaylists: (order: CollectionId[]) => orderPlaylists(store, catalog(), order),
     moveOne: (moving: Moving, what: string) => setPending({ kind: 'move', moving, what }),
-    orderSongs: (order: PieceId[]) => orderSongs(store, catalog(), folder?.id ?? null, order),
+    orderSongs: (order: PieceId[]) => orderSongs(store, catalog(), playlist?.id ?? null, order),
     select: {
       on: selecting,
       chosen,
       count: inSight.length,
       all: rows.length > 0 && rows.every((key) => chosen.has(key)),
       songs: chosenSongs,
-      folders: chosenFolders,
+      playlists: chosenPlaylists,
       start: (first?: Chosen) => {
         setSelecting(true)
         setChosen(new Set(first ? [first] : []))
@@ -267,7 +267,7 @@ export function useLibraryPage(
       move: () =>
         setPending({
           kind: 'move',
-          moving: { songs: chosenSongs, folders: chosenFolders.map((each) => each.id) },
+          moving: { songs: chosenSongs, playlists: chosenPlaylists.map((each) => each.id) },
           what: t('select.count', { count: inSight.length }),
         }),
       export: () =>
@@ -277,24 +277,24 @@ export function useLibraryPage(
           what: t('select.count', { count: chosenSongs.length }),
         }),
       archive: () => {
-        acts.archiveChosen(chosenSongs, chosenFolders)
+        acts.archiveChosen(chosenSongs, chosenPlaylists)
         exit()
       },
       carried: (key: Chosen): Chosen[] => (chosen.has(key) ? inSight : [key]),
       accepts: (keys: readonly Chosen[], target: CarryTarget) => {
-        const { songs, folders } = rowsOf(keys)
-        return accepts(songs, folders, target)
+        const { songs, playlists } = rowsOf(keys)
+        return accepts(songs, playlists, target)
       },
       carry: (keys: readonly Chosen[], target: CarryTarget) => {
-        const { songs, folders } = rowsOf(keys)
-        if (!accepts(songs, folders, target)) return
-        const moving = { songs, folders: folders.map((each) => each.id) }
+        const { songs, playlists } = rowsOf(keys)
+        if (!accepts(songs, playlists, target)) return
+        const moving = { songs, playlists: playlists.map((each) => each.id) }
         const into =
-          'into' in target ? layout.folders.find((each) => each.id === target.into) : undefined
+          'into' in target ? layout.playlists.find((each) => each.id === target.into) : undefined
         if (into) acts.move(moving, into.id)
         else if ('zone' in target && target.zone === 'out')
-          acts.move(moving, folder?.parent ?? null)
-        else if ('zone' in target && target.zone === 'archive') acts.archiveChosen(songs, folders)
+          acts.move(moving, playlist?.parent ?? null)
+        else if ('zone' in target && target.zone === 'archive') acts.archiveChosen(songs, playlists)
         else return
         exit()
       },
@@ -302,13 +302,13 @@ export function useLibraryPage(
       archivable:
         inSight.length > 0 &&
         (chosenSongs.length === 0 || may('archiveSong')) &&
-        chosenFolders.every((each) => mayOnFolder('archiveFolder', each)),
+        chosenPlaylists.every((each) => mayOnPlaylist('archivePlaylist', each)),
       deletable:
         inSight.length > 0 &&
         chosenSongs.every(mayDelete) &&
-        chosenFolders.every((each) => mayOnFolder('deleteFolder', each)),
+        chosenPlaylists.every((each) => mayOnPlaylist('deletePlaylist', each)),
       delete: () => {
-        if (chosenFolders.length > 0) {
+        if (chosenPlaylists.length > 0) {
           setPending({ kind: 'delete-chosen' })
           return
         }
@@ -317,11 +317,11 @@ export function useLibraryPage(
       },
     },
     leave: () => {
-      if (folder) forget(pathTo('/songs/folders/$folderId', { folderId: folder.id }))
-      void (folder?.parent
+      if (playlist) forget(pathTo('/songs/playlists/$playlistId', { playlistId: playlist.id }))
+      void (playlist?.parent
         ? navigate({
-            to: '/songs/folders/$folderId',
-            params: { folderId: folder.parent },
+            to: '/songs/playlists/$playlistId',
+            params: { playlistId: playlist.parent },
             replace: true,
           })
         : navigate({ to: '/songs', replace: true }))

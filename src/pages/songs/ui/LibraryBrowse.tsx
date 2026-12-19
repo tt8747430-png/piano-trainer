@@ -1,29 +1,29 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFolderName } from '@/entities/library'
+import { usePlaylistName } from '@/entities/library'
 import { flipped } from '@/shared/lib'
-import { FolderRow, LibraryRows, SongRow } from '@/widgets/collection'
-import { folderKey, songKey, type LibraryPage } from '../model/use-library-page'
-import { folderActions, songActions } from './row-actions'
+import { PlaylistRow, LibraryRows, SongRow } from '@/widgets/collection'
+import { playlistKey, songKey, type LibraryPage } from '../model/use-library-page'
+import { playlistActions, songActions } from './row-actions'
 import { FilteredNotice, type Fold, Group, ShowAll } from '@/shared/ui'
 
 const FOLDED = 10
 
 export function LibraryBrowse({
   page,
-  moreFolders,
-  noFolders = false,
-  foldersOnly = false,
+  morePlaylists,
+  noPlaylists = false,
+  playlistsOnly = false,
   onClear,
 }: {
   page: LibraryPage
-  moreFolders?: ReactNode
-  noFolders?: boolean
-  foldersOnly?: boolean
+  morePlaylists?: ReactNode
+  noPlaylists?: boolean
+  playlistsOnly?: boolean
   onClear: () => void
 }) {
   const { t } = useTranslation(['songs', 'common'])
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   const { view } = page
   const [unfolded, setUnfolded] = useState(false)
   const headed = view.groups.some((group) => group.key === 'all')
@@ -32,40 +32,40 @@ export function LibraryBrowse({
     open: !folded.has(key),
     toggle: () => setFolded((now) => flipped(now, key)),
   })
-  const folderRows = (
+  const playlistRows = (
     <LibraryRows>
-      {view.folders.map(({ folder, ...holds }) => (
-        <FolderRow
-          key={folder.id}
-          folder={folder}
+      {view.playlists.map(({ playlist, ...holds }) => (
+        <PlaylistRow
+          key={playlist.id}
+          playlist={playlist}
           holds={holds}
-          actions={folderActions(folder, nameOf(folder), page, t)}
-          onSelect={() => page.select.start(folderKey(folder.id))}
+          actions={playlistActions(playlist, nameOf(playlist), page, t)}
+          onSelect={() => page.select.start(playlistKey(playlist.id))}
         />
       ))}
-      {moreFolders}
+      {morePlaylists}
     </LibraryRows>
   )
   return (
     <>
       <div className="flex flex-col gap-6">
         <FilteredNotice shown={view.shown} hidden={view.hidden} onClear={onClear} />
-        {noFolders ? null : view.folders.length > 0 || moreFolders ? (
+        {noPlaylists ? null : view.playlists.length > 0 || morePlaylists ? (
           headed ? (
             <Group
               level="section"
               surface="bare"
               title={t('playlist.list')}
-              count={view.folders.length}
-              fold={fold('folders')}
+              count={view.playlists.length}
+              fold={fold('playlists')}
             >
-              {folderRows}
+              {playlistRows}
             </Group>
           ) : (
-            <section aria-label={t('playlist.list')}>{folderRows}</section>
+            <section aria-label={t('playlist.list')}>{playlistRows}</section>
           )
         ) : null}
-        {(foldersOnly ? [] : view.groups).map((group) => {
+        {(playlistsOnly ? [] : view.groups).map((group) => {
           if (group.entries.length === 0) return null
           const folds = group.key === 'all' && !unfolded && group.entries.length > FOLDED
           const rows = (

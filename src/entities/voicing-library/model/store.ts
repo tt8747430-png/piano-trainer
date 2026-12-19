@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import { nextFolderNumber, readCollection } from '@/entities/library/@x/voicing-library'
+import { nextCollectionNumber, readCollection } from '@/entities/library/@x/voicing-library'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { canKeep, midi, pitchClass, type Midi } from '@/shared/lib/music'
 import type { VoicingLibrary } from './library'
@@ -97,6 +97,6 @@ function sanitize(persisted: unknown): VoicingsState {
     voicings,
     collections,
     next: Math.max(next, past),
-    nextFolder: nextFolderNumber(read, saved.nextFolder),
+    nextFolder: nextCollectionNumber(read, saved.nextFolder),
   }
 }

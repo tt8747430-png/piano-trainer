@@ -1,0 +1,16 @@
+import { CoverTile, usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
+import type { RowFaceProps } from '@/shared/ui'
+import { useHoldsLine, type PlaylistHolds } from './use-holds-line'
+
+export function usePlaylistFace(
+  playlist: ShelvedPlaylist,
+  holds: PlaylistHolds,
+): RowFaceProps & { title: string } {
+  const nameOf = usePlaylistName()
+  return {
+    title: nameOf(playlist),
+    detail: useHoldsLine(holds),
+    size: 'place',
+    lead: <CoverTile look={playlist.look} large />,
+  }
+}

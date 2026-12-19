@@ -12,10 +12,10 @@ import {
   Sun,
   type LucideIcon,
 } from 'lucide-react'
-import type { FolderPicture } from '../model/types'
+import type { CoverPicture } from '../model/types'
 import { KeysIcon } from '@/shared/ui'
 
-export const FOLDER_PICTURE_ICONS: Readonly<Record<FolderPicture, LucideIcon>> = {
+export const COVER_PICTURE_ICONS: Readonly<Record<CoverPicture, LucideIcon>> = {
   music: Music,
   piano: KeysIcon,
   mic: Mic,
