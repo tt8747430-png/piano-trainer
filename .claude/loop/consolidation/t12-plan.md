@@ -49,12 +49,10 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
    `shared/ui/cover-look.ts`, a42f400e3), `groups-screens.ts` deleted. No two entities import each other; 32 `@x`
    files left, each one-way.
 
-9. **One `Collection`** (A3, read 2026-12-20). Three types share the name: `entities/library` `Collection` (the
-   learner's playlists and exercise/voicing folders: `items` as ids, `parent`), `entities/piece` `Collection` (the
-   built-in song collections: `entries` as whole pieces), `entities/book` `Collection` (the content row's schema type
-   for book, method, shelf, sheet set, song collection). The built-in song collections become library `Collection`s
-   told apart by where they are saved (T6's rule), holding item ids; the book row type is renamed for what it is
-   (`CollectionRow`, done). Test: the library lists built-in and own collections through one type.
+9. **One `Collection`** (A3) — done 2026-12-20. Three types shared the name. The library's `Collection` is the one
+   model for playlists, exercise and voicing folders and the built-in song collections (`catalogSongCollections`
+   already turns each built-in collection into one, items as ids). Piece's type is the built-in source they are made
+   from, now `SongCollectionSource`; book's is the content row's schema type, now `CollectionRow`.
 
 Size: about as large as T9+T10+T11 together (owner's question, 2026-12-19). Steps 1, 2, 3, 5 and 7 can be built
 without the owner; step 4 goes through the canvas.

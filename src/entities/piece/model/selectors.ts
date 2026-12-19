@@ -21,7 +21,7 @@ import {
   isPiece,
   pieceKey,
   type ChartPiece,
-  type Collection,
+  type SongCollectionSource,
   type Entry,
   type MusicChanges,
   type PublishedVersion,
@@ -64,9 +64,9 @@ interface Catalog {
   readonly plannedPieceIds: ReadonlySet<string>
   readonly index: ReadonlyMap<string, Entry>
   readonly entries: readonly Entry[]
-  readonly songCollections: readonly Collection[]
-  readonly plannedSongCollections: readonly Collection[]
-  readonly otherCollections: readonly Collection[]
+  readonly songCollections: readonly SongCollectionSource[]
+  readonly plannedSongCollections: readonly SongCollectionSource[]
+  readonly otherCollections: readonly SongCollectionSource[]
 }
 
 let built: Catalog | undefined
@@ -101,7 +101,7 @@ function catalog(): Catalog {
     const song = read(id, (body) => parseMade(id, body))
     return song ? [song] : []
   })
-  const resolve = ({ id, name, look, entries }: SongCollectionPlan): Collection => ({
+  const resolve = ({ id, name, look, entries }: SongCollectionPlan): SongCollectionSource => ({
     id,
     name,
     ...(look ? { look } : {}),
@@ -148,14 +148,15 @@ const entryIndex = (): ReadonlyMap<string, Entry> => catalog().index
 
 export const catalogEntries = (): readonly Entry[] => catalog().entries
 
-export const allCollections = (): readonly Collection[] => [
+export const allCollections = (): readonly SongCollectionSource[] => [
   ...catalog().songCollections,
   ...catalog().otherCollections,
 ]
 
-export const songCollections = (): readonly Collection[] => catalog().songCollections
+export const songCollections = (): readonly SongCollectionSource[] => catalog().songCollections
 
-export const plannedSongCollections = (): readonly Collection[] => catalog().plannedSongCollections
+export const plannedSongCollections = (): readonly SongCollectionSource[] =>
+  catalog().plannedSongCollections
 
 export const collectionPieces = (): readonly Piece[] =>
   [...catalog().plannedPieceIds].flatMap((id) => pieceById(id) ?? [])

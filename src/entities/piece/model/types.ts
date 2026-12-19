@@ -270,7 +270,7 @@ export interface Listing extends EntryCommon {
 }
 
 export type Entry = Piece | Listing
-export interface Collection {
+export interface SongCollectionSource {
   readonly id: string
   readonly name: LocalText
   readonly look?: CoverLook
