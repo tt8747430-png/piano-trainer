@@ -33,6 +33,9 @@ describe('Roman numerals of chromatic chords', () => {
   it('names an applied half-diminished chord: C♯ø7 to Dm in C is viiø7/ii', () => {
     expect(numerals('C C#m7b5 Dm', 'C')).toBe('I viiø7/ii ii')
   })
+  it('names the cadential six-four: C/G to G7 in C is Cad6/4', () => {
+    expect(numerals('F C/G G7 C', 'C')).toBe('IV Cad6/4 V7 I')
+  })
   it('names the augmented sixths before V: German, French, Italian', () => {
     expect(numerals('Ab7 G Cm', 'Cm')).toBe('Ger+6 V i')
     expect(numerals('Ab7b5 G C', 'C')).toBe('Fr+6 V I')

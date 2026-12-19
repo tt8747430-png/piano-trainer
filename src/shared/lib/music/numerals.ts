@@ -25,7 +25,7 @@ import {
 import { availableTensions } from './chord-quality'
 import type { Tone } from './tone'
 
-export const NAMED_NUMERALS = ['it', 'fr', 'ger', 'subV'] as const
+export const NAMED_NUMERALS = ['it', 'fr', 'ger', 'subV', 'cadential'] as const
 export type NamedNumeral = (typeof NAMED_NUMERALS)[number]
 
 export interface Numeral {
@@ -38,10 +38,11 @@ export interface Numeral {
   readonly named?: NamedNumeral
 }
 
-const SIXTH_NAMES: Readonly<Record<Exclude<NamedNumeral, 'subV'>, string>> = {
+const OWN_NAMES: Readonly<Record<Exclude<NamedNumeral, 'subV'>, string>> = {
   it: 'It+6',
   fr: 'Fr+6',
   ger: 'Ger+6',
+  cadential: 'Cad6/4',
 }
 
 type GrowthStop = Exclude<ChordSize, 'ninths'>
@@ -229,7 +230,7 @@ const isNeapolitan = (numeral: Numeral): boolean =>
 
 export function numeralText(numeral: Numeral): string {
   if (isNeapolitan(numeral)) return numeral.bass ? 'N6' : 'N'
-  if (numeral.named && numeral.named !== 'subV') return SIXTH_NAMES[numeral.named]
+  if (numeral.named && numeral.named !== 'subV') return OWN_NAMES[numeral.named]
   if (numeral.named === 'subV') {
     const own = `subV${qualitySuffix(numeral.quality)}`
     return numeral.of ? `${own}/${appliedText(numeral.of)}` : own

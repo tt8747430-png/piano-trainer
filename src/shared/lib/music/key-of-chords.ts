@@ -101,7 +101,19 @@ export function readInKey(chords: readonly Chord[], key: Key): ChordReading[] {
     const next = spelled[place + 1]
     const sixth = augmentedSixth(chord, next, key)
     const applied = sixth ?? (inKey ? null : appliedNumeral(chord, next, key))
-    return { chord, numeral: applied ?? numeralOf(chord, key), inKey }
+    const numeral = applied ?? numeralOf(chord, key)
+    const cadential =
+      numeral?.degree === 0 &&
+      numeral.shift === 0 &&
+      numeral.bass === '5th' &&
+      next !== undefined &&
+      pitchClass(pitchClassOf(next.root) - pitchClassOf(key.tonic)) === 7 &&
+      isDominant(next.quality)
+    return {
+      chord,
+      numeral: cadential && numeral ? { ...numeral, named: 'cadential' } : numeral,
+      inKey,
+    }
   })
 }
 
