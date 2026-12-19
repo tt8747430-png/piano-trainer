@@ -36,11 +36,13 @@ step 2 is measured again on the corpus of imported scores (`npm run corpus`) bef
 1. **Measure.** (done, above) A corpus script (scripts/content.mjs `corpus` pattern, headless Chrome) engraves every catalog song
    and counts overlapping bounding boxes per pair of mark types. Gives the baseline and shows which of our passes
    collide. Check: a table in this plan.
-2. **One collision pass for our own marks** (`shared/ui/score/verovio/svg-magnetic.ts`): after the finishing passes,
+2. **One collision pass for our own marks** — measured: none of the 18 catalog overlaps involve a mark we draw, so this waits for the corpus count to show one.
+   Was: (`shared/ui/score/verovio/svg-magnetic.ts`): after the finishing passes,
    each mark we drew moves within its type's freedom (Sibelius's table: direction and limit) until it clears notes,
    stems, beams, staff lines it may not cross, and other marks; lower priority moves first. Pure geometry on the
    page's boxes from glyph metrics, no DOM layout. Check: unit tests on synthetic boxes; corpus count drops.
-3. **Dynamics on one line per system** (Sibelius's dynamics group): the dynamics, hairpins and expression words of a
+3. **Dynamics on one line per system** — done 2026-12-20 (78040208a, `svg-dynamics-line.ts`; dragged marks keep their place). Also done (9cd15e5ab): a staff with lyrics takes its dynamics and hairpins above, which is the catalog's dynamics × lyrics case.
+   Was: (Sibelius's dynamics group): the dynamics, hairpins and expression words of a
    staff within a system share one baseline when no more than 16 spaces apart; a group splits under duress. Check:
    browser test on a song with p < f.
 4. **Drags on top.** A dragged mark keeps the owner's offset from its magnetic position, and drops out of others'
