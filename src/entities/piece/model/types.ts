@@ -91,7 +91,8 @@ interface PieceCommon extends EntryCommon {
   readonly tempo: number
   readonly tempoTo?: number
   readonly pattern: PatternId
-  readonly recording?: Recording
+  readonly recordings?: readonly Recording[]
+  readonly defaultRecording?: string
 }
 
 export interface Hands {

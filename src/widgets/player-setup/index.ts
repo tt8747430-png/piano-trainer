@@ -18,7 +18,7 @@ export {
 } from './ui/setup-extras'
 export { useSetup } from './ui/setup-context'
 export { SettingsSheet } from './ui/SettingsSheet'
-export { StavesSection, type RecordingSync } from './ui/StavesSection'
+export { StavesSection, type RecordingOffset } from './ui/StavesSection'
 export { AudioPanel } from './ui/AudioPanel'
 export { PartsFold } from './ui/PartsFold'
 export { LayoutRows } from './ui/LayoutRows'

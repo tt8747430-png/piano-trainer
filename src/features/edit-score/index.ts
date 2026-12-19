@@ -170,7 +170,7 @@ export {
 } from './make-song'
 export { resetVersion } from './reset-version'
 export { saveMusic, type MusicTarget } from './save-music'
-export { syncRecording } from './sync-recording'
+export { offsetRecording } from './offset-recording'
 export { useCreateBuiltInSong } from './create-built-in-song'
 export { restoreMoment } from './restore-moment'
 export { setNewLayout } from './set-new-layout'

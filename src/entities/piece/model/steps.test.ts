@@ -26,6 +26,9 @@ import {
   sectionsBecomeMarks,
   staffSizeInMillimetres,
 } from './steps'
+import { versionsShareMusic } from './versions-step'
+
+const RECORDINGS_STEP = 44
 
 const opened = (storage: Storage) => createPiecesStore({ storage, otherTabs: new EventTarget() })
 
@@ -65,14 +68,19 @@ const stateAt = (version: number) => {
       : flowsOfMusic({ ...flat, title: 'Morning' })),
     ...(version < 13 ? {} : { added: ADDED }),
   }
-  return {
+  const saved = {
     versions: { bz1: music },
     songs: [song],
     nextSong: 2,
     ...(version < 10 ? {} : { annotations: {} }),
-    ...(version < 12 ? {} : { recordingSync: {} }),
+    ...(version < 12
+      ? {}
+      : version < RECORDINGS_STEP
+        ? { recordingSync: {} }
+        : { recordingOffsets: {} }),
     ...(version < 14 ? {} : { songVersions: {} }),
   }
+  return version < 43 ? saved : versionsShareMusic(saved)
 }
 
 describe('the pieces store’s steps', () => {
@@ -182,7 +190,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(43)
+    expect(PIECES_VERSION).toBe(44)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 

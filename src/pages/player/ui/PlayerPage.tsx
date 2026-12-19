@@ -27,6 +27,7 @@ import {
   flowCasts,
   flowOf,
   focusPiece,
+  playedRecording,
 } from '@/entities/piece'
 import { clearAnnotations, setAnnotation, useDuplicateSong } from '@/features/manage-items'
 import {
@@ -90,8 +91,8 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     simplifies,
     changeSetup,
     changeTrack,
-    recordingSync,
-    syncRecording,
+    recordingOffset,
+    offsetRecording,
     bestBefore,
     live,
     mine,
@@ -127,7 +128,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       name: isDegreePiece(piece) ? undefined : piece.staves?.[place]?.name,
     })),
     piano: !isLeadSheet(piece),
-    recording: piece.recording !== undefined,
+    recording: playedRecording(piece) !== undefined,
     voices: voicesOfPlay,
   })
   const title = entryTitles(piece, locale).primary
@@ -291,7 +292,11 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             staves={staves}
             onChange={changeSetup}
             onStaves={changeTrack}
-            sync={piece.recording ? { ms: recordingSync, onChange: syncRecording } : undefined}
+            offset={
+              playedRecording(piece)
+                ? { ms: recordingOffset, onChange: offsetRecording }
+                : undefined
+            }
             onSwing={player.setSwing}
             arrangement={
               controls.has('simplify')

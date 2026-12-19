@@ -9,7 +9,9 @@ import { isDegreePiece, type ChartPiece, type Piece } from './types'
 
 export function pieceRecordBody(piece: Piece): object {
   const body: object = isDegreePiece(piece) ? piece : savedPiece(piece)
-  return piece.recording ? { ...body, recording: recordedFile(piece.recording) } : body
+  return piece.recordings
+    ? { ...body, recordings: piece.recordings.map((each) => recordedFile(each)) }
+    : body
 }
 export const pieceRecordMeta = (piece: Piece): Readonly<Record<string, unknown>> => ({
   title: piece.title,

@@ -32,14 +32,14 @@ import type { MusicChanges, PieceId } from './types'
 import { changesOf } from './music-changes'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 43
+export const PIECES_VERSION = 44
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, MusicChanges>>
   readonly songs: readonly PersonalSong[]
   readonly nextSong: number
   readonly annotations: Readonly<Record<string, readonly Annotation[]>>
-  readonly recordingSync: Readonly<Record<string, number>>
+  readonly recordingOffsets: Readonly<Record<string, Readonly<Record<string, number>>>>
   readonly songVersions: Readonly<Record<string, SongVersions>>
   readonly newLayout?: NewLayout
   readonly liveTempo?: Readonly<Record<string, LiveTempo>>
@@ -58,7 +58,7 @@ const INITIAL: PiecesState = {
   songs: [],
   nextSong: 1,
   annotations: {},
-  recordingSync: {},
+  recordingOffsets: {},
   songVersions: {},
 }
 
@@ -100,7 +100,7 @@ function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState 
     songs: [...current.songs, ...added],
     nextSong: next,
     annotations: { ...recovered.annotations, ...current.annotations },
-    recordingSync: { ...recovered.recordingSync, ...current.recordingSync },
+    recordingOffsets: { ...recovered.recordingOffsets, ...current.recordingOffsets },
     songVersions: { ...recovered.songVersions, ...current.songVersions },
     ...(newLayout === undefined ? {} : { newLayout }),
     ...(liveTempo === undefined ? {} : { liveTempo }),
@@ -108,13 +108,16 @@ function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState 
   }
 }
 
-export const RECORDING_SYNC = { min: -500, max: 500, step: 10 } as const
+export const RECORDING_OFFSET = { min: -500, max: 500, step: 10 } as const
 
-export const syncOf = (ms: number): number =>
+export const offsetOf = (ms: number): number =>
   Number.isFinite(ms)
     ? Math.min(
-        RECORDING_SYNC.max,
-        Math.max(RECORDING_SYNC.min, Math.round(ms / RECORDING_SYNC.step) * RECORDING_SYNC.step),
+        RECORDING_OFFSET.max,
+        Math.max(
+          RECORDING_OFFSET.min,
+          Math.round(ms / RECORDING_OFFSET.step) * RECORDING_OFFSET.step,
+        ),
       ) || 0
     : 0
 
@@ -250,12 +253,17 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
       if (read.length > 0) annotations[id] = read
     }
   }
-  const recordingSync: Record<string, number> = {}
-  if (isRecord(saved.recordingSync)) {
-    for (const [id, ms] of Object.entries(saved.recordingSync)) {
-      const kept = typeof ms === 'number' ? syncOf(ms) : 0
-      if (kept !== ms) setAside({ recordingSync: { [id]: ms } })
-      if (kept !== 0) recordingSync[id] = kept
+  const recordingOffsets: Record<string, Record<string, number>> = {}
+  if (isRecord(saved.recordingOffsets)) {
+    for (const [id, offsets] of Object.entries(saved.recordingOffsets)) {
+      const kept: Record<string, number> = {}
+      for (const [recording, ms] of Object.entries(isRecord(offsets) ? offsets : {})) {
+        const read = typeof ms === 'number' ? offsetOf(ms) : 0
+        if (read !== ms) setAside({ recordingOffsets: { [id]: { [recording]: ms } } })
+        if (read !== 0) kept[recording] = read
+      }
+      if (!isRecord(offsets)) setAside({ recordingOffsets: { [id]: offsets } })
+      if (Object.keys(kept).length > 0) recordingOffsets[id] = kept
     }
   }
   const songVersions: Record<string, SongVersions> = {}
@@ -289,7 +297,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
     songs,
     nextSong: Math.max(next, past, 1),
     annotations,
-    recordingSync,
+    recordingOffsets,
     songVersions,
     ...optional('newLayout', savedNewLayout(saved.newLayout)),
     ...(Object.keys(liveTempo).length > 0 ? { liveTempo } : {}),
