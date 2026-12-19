@@ -516,7 +516,9 @@
       "close": "Close voicing",
       "open": "Open voicing"
     },
-    "altered": "Altered dominant: {{symbol}}"
+    "altered": "Altered dominant: {{symbol}}",
+    "simpleNames": "Simple chord names only",
+    "simpleNamesHow": "Other names for the chord leave out slash chords and extended or altered readings"
   },
   "passingChords": {
     "into": "{{chords}} into {{to}}",

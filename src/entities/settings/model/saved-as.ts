@@ -1,2 +1,2 @@
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 83
+export const SETTINGS_VERSION = 85

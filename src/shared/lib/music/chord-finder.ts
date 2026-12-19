@@ -409,3 +409,29 @@ function spelledChord(rootPc: PitchClass, parts: ChordParts, key: Key | undefine
   if (!keyRoot) return own
   return buildChord(keyRoot, parts)
 }
+
+export const NAMING_LEVELS = ['beginner', 'advanced'] as const
+export type NamingLevel = (typeof NAMING_LEVELS)[number]
+
+const BEGINNER_MOST = 4
+const SIZE_DIFFICULTY: Readonly<Record<ChordParts['size'], number>> = {
+  5: 1,
+  7: 2,
+  9: 3,
+  11: 4,
+  13: 4,
+}
+
+export const chordDifficulty = (found: FoundChord): number =>
+  SIZE_DIFFICULTY[found.parts.size] +
+  found.parts.added.length +
+  2 * found.parts.alterations.length +
+  (found.parts.triad === 'maj' || found.parts.triad === 'min' ? 0 : 1) +
+  (found.bass ? 3 : 0) +
+  found.leftOut.length
+
+export function readingsFor(readings: readonly FoundChord[], level: NamingLevel): FoundChord[] {
+  if (level === 'advanced') return [...readings]
+  const [first, ...others] = readings
+  return first ? [first, ...others.filter((each) => chordDifficulty(each) <= BEGINNER_MOST)] : []
+}

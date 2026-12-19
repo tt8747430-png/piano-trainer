@@ -53,7 +53,7 @@ function useTimeAt() {
       ...(grouping ? { grouping } : {}),
     },
     pickup: song ? pickupBeats(first, draft.meter) : 0,
-    hidden: draft.timeHidden === true,
+    hidden: marked ? marked.hidden === true : draft.timeHidden === true,
   }
   const barred = (each: Meter) => each !== meter && meterBar(draft, from, each) !== null
   const write = ({ value, pickup: asked, hidden }: Chosen) => {
@@ -65,11 +65,9 @@ function useTimeAt() {
         meter: value.meter,
         grouping: value.grouping ?? null,
         ...(meterSymbol(value.meter) !== null ? { timeSymbol: value.symbol } : {}),
+        timeHidden: hidden,
         ...(song
-          ? {
-              pickup: pickup === 0 ? barTicks(value.meter) : pickup * unitTicks(value.meter),
-              timeHidden: hidden,
-            }
+          ? { pickup: pickup === 0 ? barTicks(value.meter) : pickup * unitTicks(value.meter) }
           : {}),
       },
     })
@@ -107,17 +105,15 @@ function Customize() {
                 : undefined
             }
           />
-          {song ? (
-            <Group>
-              <Row
-                as="switch"
-                title={t('timeField.hidden')}
-                description={t('timeField.hiddenHow')}
-                checked={chosen.hidden}
-                onCheckedChange={(hidden) => setStaged({ ...chosen, hidden })}
-              />
-            </Group>
-          ) : null}
+          <Group>
+            <Row
+              as="switch"
+              title={t('timeField.hidden')}
+              description={t('timeField.hiddenHow')}
+              checked={chosen.hidden}
+              onCheckedChange={(hidden) => setStaged({ ...chosen, hidden })}
+            />
+          </Group>
           <div className="flex items-center justify-end gap-3">
             {blocked ? (
               <p role="status" className="min-w-0 flex-1 text-sm text-destructive">

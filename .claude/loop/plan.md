@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: after-step8: endings, senza misura, playback options, Key.mode done; next T10 recording sync points; step 9 agent running
+- Reached: T10 agent done (merges after T9); T11, T16, T23, T28, chord-level, senza misura, barlines done; T9 agent running
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
 - Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (100%); T8 steps 6-9: pages, instruments, flows (35%); Parity 8-18: engraving and notation options (0%)
 
@@ -129,34 +129,29 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' still breaks the page; no movement-heading frame; movement players not yet applied; progress, annotations and loops per movement; MIDI and audio export of every movement; MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement; later movements' credits
-- [ ] [after-step8] Left: T10 recording sync points (Performance and player reshape); now pieces 43→44 (step 9 merged). Done: endings 1.,3. (7b13d3087), senza misura (653f79087), playback options (2a205eb2c), Key.mode (e410b7637)
-- [ ] [senza-misura-mid] A hidden time signature that starts mid-song (MeterChange.hidden), and MEI for it
+- [ ] [after-step8] All done (T10 merged 2026-12-20). Done: endings 1.,3. (7b13d3087), senza misura (653f79087), playback options (2a205eb2c), Key.mode (e410b7637)
 - [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes both ways (score-instruments per part, <instrument id> on notes, <instrument-change> in <sound>), read and write together. (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step9-leftovers] Step 9 gaps: mark changed bars on the score in Compare; renumber a learner's catalog-song changes when the catalog song changes; staves inserted/removed in the original; slurs and hairpins per bar; New version from a version (`from`) in the editor
 - [ ] [consolidation-T8b] Chord sheets become songs, on T8's bar marks (`.claude/loop/consolidation/t7-plan.md` step 3)
 - [ ] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9)
-- [ ] [consolidation-T10] Recording sync by bar (`.claude/loop/consolidation/tasks.md` T10)
-- [ ] [consolidation-T11] Fix every import (`.claude/loop/consolidation/tasks.md` T11)
+- [ ] [t10-leftovers] T10 gaps: the editor's Recordings sheet (add, rename, delete, default) and sync mode (tap bars, drag markers on a waveform, Reset sync), audio upload; choosing among recordings in the player; tempo marks and rubato applied to the recording's timing
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [rename-folders] Folder → Playlist in the library's code model (entities/library, pt-library v11 step, routes /songs/folders, table shared_folders, search kind), ~120 files; with T12
 - [ ] [rename-lines] "Line" meaning a system deeper in code (Draft.sections[].lines, line-music, LineOverlay, lineEnds) → system; with T12
 - [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
-- [ ] [chord-level] Level-aware chord naming (T14 G17): a learner level or naming profile in Settings (Piano Companion's profiles), then alternatives ranked by it
 - [ ] [consolidation-T18] Engraver speed (`.claude/loop/consolidation/tasks.md` T18)
 - [ ] [consolidation-T19] Magnetic Layout (`.claude/loop/consolidation/tasks.md` T19)
-- [ ] [consolidation-T20] (also: staff label per system after an instrument change, which Verovio can't draw; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
+- [ ] [consolidation-T20] (done: tick/short/invisible/thick-double barlines 922e0f26c; 8 fermatas and 4 breath marks were already in) (also: staff label per system after an instrument change, which Verovio can't draw; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
 - [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
 - [ ] [consolidation-T22] Lesson blocks where you play and the app checks, and listen (`.claude/loop/consolidation/tasks.md` T22)
-- [ ] [consolidation-T23] Piece facts (`.claude/loop/consolidation/tasks.md` T23)
 - [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24)
 - [ ] [consolidation-T25] Sounds (`.claude/loop/consolidation/tasks.md` T25)
 - [ ] [consolidation-T26] Pattern Texture and Feel filters; Practice history kept per answer (`.claude/loop/consolidation/tasks.md` T26)
 - [ ] [consolidation-T27] The 3D piano (`.claude/loop/consolidation/tasks.md` T27)
-- [ ] [consolidation-T28] Follow the system's text size (`.claude/loop/consolidation/tasks.md` T28)
 - [ ] [consolidation-T29] One inline editor on free Tiptap (`.claude/loop/consolidation/tasks.md` T29)
 - [ ] [consolidation-T30] Lessons and courses to Markdown sources (`.claude/loop/consolidation/tasks.md` T30)
 - [ ] [consolidation-T31] Worksheets with an answer sheet (`.claude/loop/consolidation/tasks.md` T31)

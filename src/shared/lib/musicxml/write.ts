@@ -53,6 +53,7 @@ import {
   hairpinQualifier,
   hairpinWords,
   spanVoice,
+  type Barline,
 } from '@/shared/lib/music'
 import {
   barStartOf,
@@ -78,6 +79,7 @@ import {
   wholeRun,
   type StyleLayers,
   type TextLook,
+  timeHiddenFrom,
 } from '@/shared/lib/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import {
@@ -464,6 +466,19 @@ const writtenTimes = (measures: readonly Measure[]): readonly TimeSignature[] =>
     [],
   )
 
+const BAR_STYLE: Readonly<Record<Barline, string>> = {
+  repeat: 'light-heavy',
+  final: 'light-heavy',
+  double: 'light-light',
+  dashed: 'dashed',
+  dotted: 'dotted',
+  heavy: 'heavy',
+  heavyDouble: 'heavy-heavy',
+  tick: 'tick',
+  short: 'short',
+  invisible: 'none',
+}
+
 class PartWriter {
   private readonly tied = new Map<StaffId, Map<number, Set<number>>>()
   private readonly carried = new Map<StaffId, Map<number, Set<number>>>()
@@ -478,6 +493,7 @@ class PartWriter {
   private readonly divisions: number
   private readonly rehearsals: ReadonlyMap<number, string>
   private readonly times: readonly TimeSignature[]
+  private readonly hiddenTimes: readonly boolean[]
 
   private readonly score: Score
   private readonly part: Part
@@ -494,6 +510,7 @@ class PartWriter {
     this.divisions = ticksOf({ value: 4, dots: 0 }, score.meter)
     this.rehearsals = rehearsalLetters(score.measures)
     this.times = writtenTimes(score.measures)
+    this.hiddenTimes = timeHiddenFrom(score)
     this.edges = spanEdges(score, part.staves)
   }
 
@@ -561,13 +578,7 @@ class PartWriter {
     if (index === this.score.measures.length - 1) out.push(...this.closeAll())
     const next = this.score.measures[index + 1]
     const right = [
-      measure.barline === 'repeat' || measure.barline === 'final'
-        ? tag('bar-style', {}, 'light-heavy')
-        : measure.barline === 'double'
-          ? tag('bar-style', {}, 'light-light')
-          : measure.barline
-            ? tag('bar-style', {}, measure.barline)
-            : '',
+      measure.barline ? tag('bar-style', {}, BAR_STYLE[measure.barline]) : '',
       measure.barFermata ? tag('fermata', { type: 'upright' }, '') : '',
       measure.ending !== undefined && !sameEnding(next, measure)
         ? tag('ending', {
@@ -700,11 +711,13 @@ class PartWriter {
     const figures = time.grouping
       ? time.grouping.flatMap((beats) => [text('beats', beats), text('beat-type', time.unit)])
       : [text('beats', time.parts?.join('+') ?? time.count), text('beat-type', time.unit)]
-    const timeXml = this.score.timeHidden
-      ? before
-        ? ''
-        : tag('time', {}, tag('senza-misura', {}))
-      : timeChanged
+    const timeHidden = this.hiddenTimes[index] === true
+    const hides = timeHidden && (!before || this.hiddenTimes[index - 1] !== true)
+    const timeXml = timeHidden
+      ? hides
+        ? tag('time', {}, tag('senza-misura', {}))
+        : ''
+      : timeChanged || (before !== undefined && this.hiddenTimes[index - 1] === true)
         ? tag(
             'time',
             { symbol: symbol === 'common' ? 'common' : symbol === 'cut' ? 'cut' : undefined },

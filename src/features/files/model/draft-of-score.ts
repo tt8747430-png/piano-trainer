@@ -39,6 +39,7 @@ import {
   type Key,
   type Meter,
   type Tick,
+  type MeterChange,
 } from '@/shared/lib/music'
 import { singleStaff } from '@/shared/lib/notation'
 import { readSongFileData } from './app-data'
@@ -304,8 +305,10 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         })
         const keyChange = bar.key && !sameKey(bar.key, key) ? bar.key : undefined
         const written = bar.grouping?.join('+')
-        const meterChange =
-          bar.meter && (bar.meter !== meter || written !== grouping)
+        const hiddenChange: MeterChange = { meter, hidden: true }
+        const meterChange = bar.timeHidden
+          ? hiddenChange
+          : bar.meter && (bar.meter !== meter || written !== grouping)
             ? {
                 meter: bar.meter,
                 ...(bar.grouping ? { grouping: bar.grouping } : {}),

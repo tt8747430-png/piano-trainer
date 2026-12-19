@@ -222,4 +222,6 @@ export const SETTINGS_STEPS = {
   80: transposingFoldedIntoLayouts,
   81: personalLibraryFoldRenamed,
   82: barsAndChordSymbolsRenamed,
+  83: unchangedSave,
+  84: unchangedSave,
 } as const

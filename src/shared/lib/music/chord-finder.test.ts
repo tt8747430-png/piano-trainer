@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nameChords } from './chord-finder'
+import { chordDifficulty, nameChords, readingsFor } from './chord-finder'
 import { keyNamed, playedKeys } from './testing'
 
 const named = (played: string, key?: string) =>
@@ -100,3 +100,24 @@ describe('the chord namer, golden table', () => {
 })
 
 describe('the chord namer, known gaps (each flips when its task fixes it)', () => {})
+
+describe('chord names for a beginner, as Piano Companion’s level profiles', () => {
+  const forBeginner = (played: string) =>
+    readingsFor(nameChords(playedKeys(played)), 'beginner').map((each) => each.symbol)
+
+  it('keeps the plain reading and drops the hard alternatives: C6 without Am7/C', () => {
+    expect(named('C4 E4 G4 A4')).toContain('Am7/C')
+    expect(forBeginner('C4 E4 G4 A4')).toEqual(['C6'])
+  })
+
+  it('always keeps the first reading, however hard', () => {
+    expect(forBeginner('C4 E4 Bb4 D5 F#5 A5')[0]).toBe(named('C4 E4 Bb4 D5 F#5 A5')[0])
+  })
+
+  it('rates a reading harder with more tones, alterations, a slash bass or left-out tones', () => {
+    const [plain] = nameChords(playedKeys('C4 E4 G4'))
+    const [altered] = nameChords(playedKeys('C4 E4 Bb4 Db5'))
+    expect(plain && chordDifficulty(plain)).toBe(1)
+    expect(altered && plain && chordDifficulty(altered) > chordDifficulty(plain)).toBe(true)
+  })
+})

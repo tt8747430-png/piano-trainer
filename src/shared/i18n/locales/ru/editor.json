@@ -348,7 +348,11 @@
     "dc-coda": "D.C. al Coda",
     "ds": "D.S.",
     "ds-fine": "D.S. al Fine",
-    "ds-coda": "D.S. al Coda"
+    "ds-coda": "D.S. al Coda",
+    "heavyDouble": "Двойная толстая тактовая черта",
+    "tick": "Короткая черта на верхней линии",
+    "short": "Укороченная тактовая черта",
+    "invisible": "Невидимая тактовая черта"
   },
   "jumpMeaning": {
     "toCoda": "Переход к коде",

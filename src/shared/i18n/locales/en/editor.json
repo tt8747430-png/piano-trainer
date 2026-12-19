@@ -344,7 +344,11 @@
     "dc-coda": "D.C. al Coda",
     "ds": "D.S.",
     "ds-fine": "D.S. al Fine",
-    "ds-coda": "D.S. al Coda"
+    "ds-coda": "D.S. al Coda",
+    "heavyDouble": "Thick double barline",
+    "tick": "Tick barline",
+    "short": "Short barline",
+    "invisible": "Invisible barline"
   },
   "jumpMeaning": {
     "toCoda": "Jump to the coda",

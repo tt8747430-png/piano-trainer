@@ -201,7 +201,15 @@ export {
   DIMINISHEDS,
   type ChordPrint,
 } from './chord-symbol'
-export { nameChords, type FoundChord, type LeftOut } from './chord-finder'
+export {
+  chordDifficulty,
+  nameChords,
+  NAMING_LEVELS,
+  readingsFor,
+  type FoundChord,
+  type LeftOut,
+  type NamingLevel,
+} from './chord-finder'
 export { alteredSymbol, lowestFirst, voicingKind } from './voicing-kind'
 export {
   canKeep,
@@ -305,6 +313,7 @@ export { keysHolding } from './keys-holding'
 export { scalesHolding, type ScaleHolding } from './scales-holding'
 export { keysOfChords, readInKey } from './key-of-chords'
 export { keyOfNotes, keysOverTime } from './key-of-notes'
+export { keyRegions, type KeyRegion } from './key-of-chords'
 export { findNumerals, numeralReadings } from './numeral-find'
 export { KEY_WALKS, walkKeys, type KeyWalk } from './key-walk'
 export { LEAD_INS, withLeadIns, type LeadIn } from './lead-in'

@@ -34,8 +34,12 @@ export const BARLINE_CHOICES = [
   'double',
   'final',
   'heavy',
+  'heavyDouble',
   'dashed',
   'dotted',
+  'tick',
+  'short',
+  'invisible',
   'plain',
 ] as const
 export const JUMP_CHOICES = ['segno', 'coda', 'toCoda', 'fine', ...JUMPS] as const
@@ -53,8 +57,12 @@ const BARLINE_OF: Partial<Record<BarMarkChoice, Barline>> = {
   double: 'double',
   final: 'final',
   heavy: 'heavy',
+  heavyDouble: 'heavyDouble',
   dashed: 'dashed',
   dotted: 'dotted',
+  tick: 'tick',
+  short: 'short',
+  invisible: 'invisible',
 }
 const ENDING_OF: Partial<Record<BarMarkChoice, Ending>> = {
   ending1: 1,

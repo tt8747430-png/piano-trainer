@@ -53,6 +53,7 @@ export { voicingKeys, voicingsMusic, type WrittenVoicing } from './voicings'
 export { keysSoundingAt, keysStruckAt, keyWindows, type KeyWindow } from './sounding'
 export {
   recordingPlay,
+  recordingShifted,
   STANDARD_TUNING,
   tuningOf,
   type Recording,

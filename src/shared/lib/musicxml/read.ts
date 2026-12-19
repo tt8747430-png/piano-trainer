@@ -87,6 +87,7 @@ import {
   type TempoEquation,
   QUALIFIER_TEXT,
   TRILL_ACCIDENTALS,
+  type Barline,
 } from '@/shared/lib/music'
 import {
   CHARACTER_FLAGS,
@@ -176,6 +177,7 @@ export interface ReadBar extends BarMarks {
   readonly meter?: Meter
   readonly grouping?: readonly number[]
   readonly symbol?: MeterSymbol
+  readonly timeHidden?: true
   readonly clefs?: Readonly<Record<number, Clef>>
   readonly lineStart?: true
   readonly rehearsal?: string
@@ -723,7 +725,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (time && p === 0 && index > 0) {
               const changed = meterOfTime(time)
               const before = meterAt[index - 1] ?? meter
-              if (!changed) leave('timeSignatures')
+              if (childOf(time, 'senza-misura')) bar.timeHidden = true
+              else if (!changed) leave('timeSignatures')
               else {
                 bar.meter = changed
                 const grouped = groupingOfTime(time)
@@ -1181,6 +1184,16 @@ function keyOf(element: XmlElement): Key | undefined {
     : signatureKey(fifths, mode === 'minor')
 }
 
+const BARLINE_OF_STYLE: Readonly<Record<string, Barline>> = {
+  heavy: 'heavy',
+  dashed: 'dashed',
+  dotted: 'dotted',
+  'heavy-heavy': 'heavyDouble',
+  tick: 'tick',
+  short: 'short',
+  none: 'invisible',
+}
+
 function readBarline(
   barline: XmlElement,
   bar: { -readonly [K in keyof ReadBar]?: ReadBar[K] },
@@ -1197,8 +1210,8 @@ function readBarline(
     if (times >= 3 && times <= 9) bar.times = times
   } else if (!left && style === 'light-heavy') bar.barline ??= 'final'
   else if (!left && style === 'light-light') bar.barline ??= 'double'
-  else if (!left && (style === 'heavy' || style === 'dashed' || style === 'dotted'))
-    bar.barline ??= style
+  else if (!left && style !== undefined && style in BARLINE_OF_STYLE)
+    bar.barline ??= BARLINE_OF_STYLE[style]
   const ending = childOf(barline, 'ending')
   if (ending && ending.attrs.type === 'start') {
     const found = endingOfNumbers(ending.attrs.number ?? '')

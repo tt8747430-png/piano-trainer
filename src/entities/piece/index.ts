@@ -198,8 +198,8 @@ export {
   readSharedSong,
   SHARED_GRID,
   SHARED_LAYOUTS,
-  RECORDING_SYNC,
-  syncOf,
+  RECORDING_OFFSET,
+  offsetOf,
   type NewLayout,
   type PiecesState,
   type PiecesStore,
@@ -243,7 +243,7 @@ export {
   piecesPlaying,
   plannedSongCollections,
   selectHasVersion,
-  selectRecordingSync,
+  selectRecordingOffset,
   selectSongVersions,
   selectVersionMusic,
   publishedVersionOf,
@@ -380,3 +380,4 @@ export {
 export { IncipitStaff } from './ui/IncipitStaff'
 export { incipitScore, incipitSteps, openingScore } from './model/incipit'
 export { savedPlayback } from './model/playback-options'
+export { playedRecording } from './model/recordings'

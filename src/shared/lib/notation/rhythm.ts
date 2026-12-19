@@ -152,12 +152,16 @@ export function voiceGrid(spans: readonly MarkedSpan[], meter: Meter, barTicks: 
   for (const at of off) {
     if (tuplets.some((each) => each.start < at && at < each.end)) continue
     const candidates = WINDOWS.flatMap((length) => {
-      const start = Math.floor(at / length) * length
-      const window = { start, end: start + length }
-      if (window.end > barTicks || overlaps(window)) return []
-      const { inner, pieces } = inside(window, boundaries)
-      const fit = fitOf(window, inner, pieces, meter)
-      return fit ? [{ window, fit, clean: !crossed(window) }] : []
+      const fromStart = Math.floor(at / length) * length
+      const fromEnd = barTicks - Math.ceil((barTicks - at) / length) * length
+      const starts = barTicks % length === 0 ? [fromStart] : [fromStart, fromEnd]
+      return starts.flatMap((start) => {
+        const window = { start, end: start + length }
+        if (start < 0 || window.end > barTicks || overlaps(window)) return []
+        const { inner, pieces } = inside(window, boundaries)
+        const fit = fitOf(window, inner, pieces, meter)
+        return fit ? [{ window, fit, clean: !crossed(window) }] : []
+      })
     })
     const best = candidates.sort(
       (a, b) =>

@@ -139,7 +139,7 @@ const BAR_STYLES: Readonly<Record<string, string>> = {
   'light-light': 'double',
   dashed: 'dashed',
   dotted: 'dotted',
-  'heavy-heavy': 'heavy',
+  'heavy-heavy': 'heavy-heavy',
   'heavy-light': 'reverse-end',
 }
 
