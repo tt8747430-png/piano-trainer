@@ -1,6 +1,6 @@
-import { type FolderPaint } from '../model/types'
+import type { CoverPaint } from '@/shared/ui'
 
-const PAINT: Readonly<Record<FolderPaint, string>> = {
+const PAINT: Readonly<Record<CoverPaint, string>> = {
   sand: 'bg-paint-sand',
   sky: 'bg-paint-sky',
   grass: 'bg-paint-grass',
@@ -8,5 +8,5 @@ const PAINT: Readonly<Record<FolderPaint, string>> = {
   lilac: 'bg-paint-lilac',
 }
 
-export const playlistPaint = (paint: FolderPaint | 'rose') =>
+export const playlistPaint = (paint: CoverPaint | 'rose') =>
   paint === 'rose' ? 'bg-destructive/15' : PAINT[paint]

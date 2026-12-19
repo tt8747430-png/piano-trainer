@@ -36,6 +36,12 @@ describe('a section mark', () => {
       { kind: 'ending', detail: { en: 'and ending', ru: 'и окончание' } },
     ],
     ['{part label="say \\"hi\\" {x}"}', { kind: 'part', label: 'say "hi" {x}' }],
+    ['{preChorus}', { kind: 'preChorus' }],
+    [
+      '{verse v=2 i=1 m=A-B into=fill e=3}',
+      { kind: 'verse', variation: 2, intro: 1, mains: ['A', null, 'B'], into: 'fill', ending: 3 },
+    ],
+    ['{chorus into=break}', { kind: 'chorus', into: 'break' }],
   ])('reads %s and writes it back', (token, mark) => {
     expect(readSectionMark(token)).toStrictEqual(mark)
     expect(sectionToken(mark)).toBe(token)
@@ -51,6 +57,12 @@ describe('a section mark', () => {
     '{verse colour=red}',
     '{verse n=1 n=2}',
     '{n=1}',
+    '{verse v=1}',
+    '{verse v=5}',
+    '{verse i=4}',
+    '{verse m=--}',
+    '{verse m=E}',
+    '{verse into=stop}',
     'verse',
   ])('reads no mark from %s', (token) => {
     expect(readSectionMark(token)).toBeNull()

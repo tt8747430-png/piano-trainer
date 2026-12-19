@@ -54,7 +54,7 @@ export const levelOf = (seconds: number): number => Math.floor(Math.sqrt(seconds
 
 export function profileFigures(
   state: ProgressState,
-  kept: { readonly recordings: number; readonly personalSongs: number; readonly folders: number },
+  kept: { readonly recordings: number; readonly personalSongs: number; readonly playlists: number },
 ): ProfileFigures {
   const record = practiceRecord(state)
   return {
@@ -63,7 +63,7 @@ export function profileFigures(
     lessonsDone: record.lessonsDone,
     keysPractised: Object.keys(state.keys).length,
     daysPractised: record.daysPractised,
-    libraryBuilt: kept.personalSongs + kept.folders,
+    libraryBuilt: kept.personalSongs + kept.playlists,
     practiceSeconds: practiceSeconds(state),
     recordings: kept.recordings,
     published: state.firsts.published ? 1 : 0,

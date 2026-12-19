@@ -5,6 +5,7 @@ import type { Key } from '@/shared/lib/music'
 import { STANDARD_TUNING, tuningOf } from '@/shared/lib/schedule'
 import { InfoTip } from '@/shared/ui'
 import { pieceKey, type Piece } from '../model/types'
+import { playedRecording } from '../model/recordings'
 import { useTempoText } from './use-tempo-text'
 
 export function PieceFactLine({
@@ -27,7 +28,7 @@ export function PieceFactLine({
     { name: t('time'), value: piece.meter },
     { name: t('tempo'), value: tempo },
   ]
-  const tuning = tuningOf(piece.recording)
+  const tuning = tuningOf(playedRecording(piece))
   if (tuning !== STANDARD_TUNING)
     facts.push({
       name: t('tuning.label'),

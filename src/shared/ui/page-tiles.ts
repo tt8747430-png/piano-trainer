@@ -45,5 +45,5 @@ export const PAGE_TILES = {
   metronome: { icon: Metronome, paint: 'plain', picture: PAGE_PICTURES.metro },
   circleOfFifths: { icon: Disc3, paint: 'plain', picture: PAGE_PICTURES.circle },
   tuner: { icon: Gauge, paint: 'plain', picture: PAGE_PICTURES.needle },
-  folder: { icon: Folder, paint: 'yellow' },
+  playlist: { icon: Folder, paint: 'yellow' },
 } as const satisfies Readonly<Record<string, Tile>>

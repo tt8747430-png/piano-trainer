@@ -1,3 +1,4 @@
+import type { NamingLevel } from '@/shared/lib/music'
 import type { Bars } from './bars'
 import { isLocale, type Locale } from '@/shared/i18n/locale'
 import type { Inversion, MiddleCName, NoteNaming } from '@/shared/lib/music'
@@ -153,6 +154,7 @@ export interface ChordFinderSettings {
   readonly inKeys: boolean
   readonly slash: boolean
   readonly scale: boolean
+  readonly naming: NamingLevel
   readonly chords: readonly (readonly Midi[])[]
 }
 
@@ -185,7 +187,7 @@ export interface ScoreViewSettings {
   readonly music: MusicView
   readonly diagramsStrip: boolean
   readonly gridBars: GridBars | null
-  readonly chordNames: boolean
+  readonly chordSymbols: boolean
   readonly lyrics: boolean
   readonly pinned: boolean
   readonly lyricsStrip: boolean
@@ -211,7 +213,7 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   music: 'sheet',
   diagramsStrip: true,
   gridBars: null,
-  chordNames: true,
+  chordSymbols: true,
   lyrics: true,
   pinned: true,
   lyricsStrip: true,
@@ -268,6 +270,7 @@ export const DEFAULT_METRONOME: MetronomeSettings = {
 
 export interface SettingsState {
   theme: Theme
+  systemTextSize: boolean
   locale: Locale
   practice: PracticeToggles
   sound: SoundSettings
@@ -361,6 +364,7 @@ export const DEFAULT_CHORD_FINDER: ChordFinderSettings = {
   inKeys: true,
   slash: true,
   scale: false,
+  naming: 'advanced',
   chords: [],
 }
 

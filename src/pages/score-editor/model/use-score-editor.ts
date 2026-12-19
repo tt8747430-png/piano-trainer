@@ -1,5 +1,13 @@
 import { useStore } from 'zustand'
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {
   entryTitles,
   sameMusic,
@@ -26,7 +34,12 @@ import {
   saveMusic,
   createEditorStore,
   shownRows,
+  commandOf,
+  commandDoes,
+  type CommandId,
+  type CommandVia,
   type EditorAction,
+  type PageAct,
   recordMoment,
 } from '@/features/edit-score'
 import { setEditorMode } from '@/features/preferences'
@@ -54,11 +67,12 @@ import { inPopUp, isTyping, takesKey } from '@/shared/lib/shortcuts'
 import { arrangeDraft } from './arrange-draft'
 import { printedBarStart } from './caret-said'
 import { playedFrom, writtenTicks } from './written-ticks'
-import type { ScoreEditorValue } from './editor-context'
+import type { EditorDialog, ScoreEditorValue } from './editor-context'
 import type { EditSearch } from './edit-search'
 import { savedMusic, savingTo, type EditorTarget } from './editor-target'
 import { layerInSight, rowsInSight } from './rows-in-sight'
-import { shortcutOf, TOOL_SHORTCUTS, type EditorShortcut, type Tool } from './shortcuts'
+import { keyHitOf, type KeyHit } from './keyboard'
+import { alignDynamics } from './align-dynamics'
 import { fieldOf } from './fields'
 import { useEditorKeys } from './use-editor-keys'
 import type { CreditsFrom } from './editor-context'
@@ -75,7 +89,7 @@ const OWN_ARROWS = '[role="radiogroup"], [role="slider"], [data-slot="keys-scrol
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
 const STOPS_A_TAKE = new Set([' ', 'Escape'])
 const PRESSES = new Set([' ', 'Enter'])
-const REPEATS: ReadonlySet<EditorShortcut['type']> = new Set([
+const REPEATS: ReadonlySet<EditorAction['type'] | PageAct['type']> = new Set([
   'pitch',
   'move',
   'chordNote',
@@ -171,6 +185,7 @@ export function useScoreEditor(
   )
   const [goingTo, setGoingTo] = useState(false)
   const [lasso, setLasso] = useState(false)
+  const [dialog, setDialog] = useState<EditorDialog | null>(null)
   const openAt = useEffectEvent((printed: number) => {
     goToBar(printed)
     setSearch({ bar: undefined })
@@ -188,8 +203,8 @@ export function useScoreEditor(
     if (credits) setSearch({ credits: undefined })
   }, [credits, setSearch])
   const fieldsShown = useMemo(
-    () => ({ chordNames: shown.chordNames, lyrics: shown.lyrics, fingers }),
-    [shown.chordNames, shown.lyrics, fingers],
+    () => ({ chordSymbols: shown.chordSymbols, lyrics: shown.lyrics, fingers }),
+    [shown.chordSymbols, shown.lyrics, fingers],
   )
   const { field, openField } = useOpenField(store, fieldsShown)
   const close = useCloseTo(target)
@@ -208,9 +223,9 @@ export function useScoreEditor(
     hearing.current = { playing: playingNow }
   }, [playingNow])
   const dispatch = useCallback(
-    (action: EditorAction) => {
+    (action: EditorAction, command?: CommandId) => {
       const before = store.getState()
-      store.dispatch(action)
+      store.dispatch(action, command)
       const { hearNotes, hearChord, hearFixed } = settings.getState().scoreView
       if (hearing.current.playing || !hearNotes) return
       const after = store.getState()
@@ -336,58 +351,91 @@ export function useScoreEditor(
     [handle, pass, written],
   )
 
-  const perform = (shortcut: EditorShortcut): boolean => {
-    if (shortcut.type === 'play') {
-      togglePlay()
-      return true
-    }
-    if (shortcut.type === 'replay') {
-      if (playback.playing === 'piece') togglePlay()
-      else replay()
-      return true
-    }
-    if (shortcut.type === 'playFromStart') {
-      if (playback.playing === 'piece') togglePlay()
-      else playFromStart()
-      return true
-    }
-    if (shortcut.type === 'goTo') {
-      setGoingTo(true)
-      return true
-    }
-    if (shortcut.type === 'scrub') {
-      if (!hearing.current.playing) scrub(shortcut.direction)
-      return true
-    }
-    if (shortcut.type === 'field') {
-      openField(fieldOf(shortcut.field))
-      return true
-    }
-    if (shortcut.type === 'stop') {
-      const { growing } = store.getState()
-      const stops =
-        growing !== null &&
-        (shortcut.what === 'slur' ? growing.line === 'slur' : HAIRPINS.has(growing.line))
-      if (stops) dispatch({ type: 'line', line: growing.line })
-      return true
-    }
-    if (shortcut.type === 'escape') {
-      if (lasso) {
-        setLasso(false)
+  const act = (does: PageAct): boolean => {
+    switch (does.type) {
+      case 'play':
+        togglePlay()
+        return true
+      case 'replay':
+        if (playback.playing === 'piece') togglePlay()
+        else replay()
+        return true
+      case 'playFromStart':
+        if (playback.playing === 'piece') togglePlay()
+        else playFromStart()
+        return true
+      case 'goTo':
+        setGoingTo(true)
+        return true
+      case 'scrub':
+        if (!hearing.current.playing) scrub(does.direction)
+        return true
+      case 'field':
+        openField(fieldOf(does.field))
+        return true
+      case 'stop': {
+        const { growing } = store.getState()
+        const stops =
+          growing !== null &&
+          (does.what === 'slur' ? growing.line === 'slur' : HAIRPINS.has(growing.line))
+        if (stops) dispatch({ type: 'line', line: growing.line })
         return true
       }
-      if (store.getState().caretShown) {
-        dispatch({ type: 'noteInput', on: false })
+      case 'escape':
+        if (lasso) {
+          setLasso(false)
+          return true
+        }
+        if (store.getState().caretShown) {
+          dispatch({ type: 'noteInput', on: false })
+          return true
+        }
+        return edit({ type: 'deselect' })
+      case 'lasso':
+        setLasso((on) => !on)
         return true
-      }
-      return perform({ type: 'deselect' })
+      case 'properties':
+        setSearch({ lower: 'properties' })
+        return true
+      case 'transformScale':
+      case 'mapPitches':
+        setDialog(does.type)
+        return true
+      case 'alignDynamics':
+        alignDynamics(store.getState(), dispatch)
+        return true
+      case 'hand':
+      case 'zoomIn':
+      case 'zoomOut':
+      case 'scoreMenu':
+        return false
     }
-    if (shortcut.type === 'deselect') {
+  }
+  const edit = (action: EditorAction, command?: CommandId): boolean => {
+    if (action.type === 'deselect') {
       const { selection, chordNote, grace } = store.getState()
       if (selection === null && chordNote === null && !grace) return false
     }
-    dispatch(shortcut)
+    dispatch(action, command)
     return true
+  }
+  const run = (id: CommandId, via: CommandVia = 'keys'): boolean => {
+    const does = commandDoes(commandOf(id), via)
+    return 'edit' in does ? edit(does.edit, id) : act(does.page)
+  }
+  const latestRun = useRef(run)
+  useLayoutEffect(() => {
+    latestRun.current = run
+  })
+  const runCommand = useCallback(
+    (id: CommandId, via?: CommandVia) => latestRun.current(id, via),
+    [],
+  )
+  const perform = (hit: KeyHit): boolean =>
+    'command' in hit ? run(hit.command) : 'edit' in hit ? edit(hit.edit) : act(hit.page)
+  const typeOf = (hit: KeyHit): EditorAction['type'] | PageAct['type'] => {
+    const does = 'command' in hit ? commandDoes(commandOf(hit.command), 'keys') : hit
+    return 'edit' in does ? does.edit.type : does.page.type
   }
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing || away) return
@@ -406,22 +454,19 @@ export function useScoreEditor(
     if (letters.typed(event)) return
     const { layer, caretShown, selection } = store.getState()
     const plain = !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey
-    const shortcut: EditorShortcut | null =
+    const hit: KeyHit | null =
       event.key === ' ' && plain
         ? editorKeys.letters === 'dorico' && caretShown && layer !== 'chords'
-          ? { type: 'advance' }
-          : { type: 'play' }
-        : shortcutOf(event, { layer, caretShown, selecting: selection !== null }, editorKeys)
-    if (!shortcut) return
-    if (event.repeat && !REPEATS.has(shortcut.type)) {
+          ? { edit: { type: 'advance' } }
+          : { page: { type: 'play' } }
+        : keyHitOf(event, { layer, caretShown, selecting: selection !== null }, editorKeys)
+    if (!hit) return
+    if (event.repeat && !REPEATS.has(typeOf(hit))) {
       event.preventDefault()
       return
     }
-    if (perform(shortcut)) event.preventDefault()
+    if (perform(hit)) event.preventDefault()
   })
-  const runTool = (tool: Tool) => {
-    perform(TOOL_SHORTCUTS[tool].does)
-  }
   useEffect(() => {
     const listener = (event: KeyboardEvent) => onKeyDown(event)
     window.addEventListener('keydown', listener)
@@ -434,7 +479,7 @@ export function useScoreEditor(
       const { layer, draft } = store.getState()
       const to = layerInSight(
         shownRows(draft),
-        rowsInSight(draft, { chordNames: shown.chordNames, hidden }),
+        rowsInSight(draft, { chordSymbols: shown.chordSymbols, hidden }),
         from,
         layer,
       )
@@ -466,11 +511,11 @@ export function useScoreEditor(
       close,
       dismissUnsaved: () => setUnsaved(false),
       goToBar,
-      runTool,
+      run: runCommand,
       keysType: letters.keysType,
     },
     view: {
-      chordNames: shown.chordNames,
+      chordSymbols: shown.chordSymbols,
       lyrics: shown.lyrics,
       fingers,
       menu,
@@ -486,6 +531,8 @@ export function useScoreEditor(
       setGoingTo,
       lasso,
       setLasso,
+      dialog,
+      setDialog,
     },
     meta: {
       id: target.id,

@@ -1,11 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Heart, HeartOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  selectFavouritesOf,
-  usePracticeLibrary,
-  usePracticeLibraryStoreApi,
-} from '@/entities/practice-library'
 import {
   progressionLine,
   progressionMode,
@@ -14,13 +8,13 @@ import {
   useProgressions,
 } from '@/entities/progression-library'
 import {
-  togglePracticeFavourite,
+  favouriteAction,
+  usePracticeFavourites,
   type KeyMode,
   type LibraryGroup,
   type LibraryItem,
 } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
-import type { RowAction } from '@/shared/ui'
 
 export function useProgressionLibrary(mode: KeyMode | 'any'): {
   groups: readonly LibraryGroup[]
@@ -28,23 +22,15 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
 } {
   const { t } = useTranslation(['practice', 'common', 'music'])
   const locale = useLocale()
-  const favourites = usePracticeLibrary(selectFavouritesOf('progressions'))
+  const favourites = usePracticeFavourites('progressions')
   const progressions = useProgressions()
-  const store = usePracticeLibraryStoreApi()
   const styles = progressionStyles().filter(({ key }) =>
     progressions.some((progression) => progression.style === key),
   )
-  const favouriteAction = (id: string, favourite: boolean): RowAction => ({
-    key: 'favourite',
-    label: t(favourite ? 'common:library.unfavourite' : 'common:library.favourite'),
-    icon: favourite ? HeartOff : Heart,
-    paint: 'sand',
-    onSelect: () => togglePracticeFavourite(store, 'progressions', id),
-  })
   const items = progressions.map((progression): LibraryItem => {
     const minor = progressionMode(progression, mode === 'minor')
     const numerals = progressionLine(progression, minor)
-    const favourite = favourites.includes(progression.id)
+    const favourite = favourites.list.includes(progression.id)
     return {
       id: progression.id,
       name: localText(progression.name, locale),
@@ -69,7 +55,7 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
         />
       ),
       favourite,
-      actions: [favouriteAction(progression.id, favourite)],
+      actions: [favouriteAction(favourite, () => favourites.toggle(progression.id))],
     }
   })
   return {

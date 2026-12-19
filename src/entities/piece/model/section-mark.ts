@@ -1,6 +1,17 @@
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
-import { isSectionKind, type SectionKind } from '@/shared/lib/arrangement'
+import {
+  isArrangerNumber,
+  isInto,
+  isMain,
+  isSectionKind,
+  isVariation,
+  type ArrangerNumber,
+  type Into,
+  type Main,
+  type SectionKind,
+  type Variation,
+} from '@/shared/lib/arrangement'
 
 export interface SectionMark {
   readonly kind: SectionKind
@@ -9,6 +20,11 @@ export interface SectionMark {
   readonly last?: true
   readonly detail?: LocalText
   readonly pattern?: PatternId
+  readonly variation?: Variation
+  readonly intro?: ArrangerNumber
+  readonly mains?: readonly (Main | null)[]
+  readonly into?: Into
+  readonly ending?: ArrangerNumber
 }
 
 export interface MarkedSection {
@@ -18,7 +34,7 @@ export interface MarkedSection {
 }
 
 const TOKEN = /\{(?:"(?:[^"\\]|\\.)*"|[^}"])*\}|"(?:[^"\\]|\\.)*"|\S+/g
-const FIELD = /([a-z]+)(?:=("(?:[^"\\]|\\.)*"|[^\s"]+))?/gy
+const FIELD = /([a-zA-Z]+)(?:=("(?:[^"\\]|\\.)*"|[^\s"]+))?/gy
 const BARE = /^[^\s"{}=]+$/
 
 export const lineTokens = (line: string): string[] => line.match(TOKEN) ?? []
@@ -69,6 +85,16 @@ export function fieldsOf(inner: string): Map<string, string | null> | null {
 }
 
 const COUNT = /^[1-9]\d*$/
+const MAINS_TEXT = /^[A-D-]+$/
+const NO_MAIN = '-'
+
+const mainsOf = (text: string): (Main | null)[] | null =>
+  MAINS_TEXT.test(text) && text.replaceAll(NO_MAIN, '') !== ''
+    ? [...text].map((letter) => (isMain(letter) ? letter : null))
+    : null
+
+const numberOf = (value: string | null): number | null =>
+  value !== null && COUNT.test(value) ? Number(value) : null
 
 export function readSectionMark(token: string): SectionMark | null {
   if (!isSectionToken(token)) return null
@@ -88,10 +114,33 @@ export function readSectionMark(token: string): SectionMark | null {
     else if (name === 'pattern' && value) mark.pattern = value
     else if ((name === 'en' || name === 'ru') && typeof en === 'string' && typeof ru === 'string')
       mark.detail = { en, ru }
-    else return null
+    else if (!withBandMark(mark, name, value)) return null
   }
   return mark
 }
+
+function withBandMark(
+  mark: { -readonly [K in keyof SectionMark]: SectionMark[K] },
+  name: string,
+  value: string | null,
+): boolean {
+  const number = numberOf(value)
+  if (name === 'v' && isVariation(number) && number > 1) mark.variation = number
+  else if (name === 'i' && isArrangerNumber(number)) mark.intro = number
+  else if (name === 'e' && isArrangerNumber(number)) mark.ending = number
+  else if (name === 'into' && isInto(value)) mark.into = value
+  else if (name === 'm' && value !== null && mainsOf(value)) mark.mains = mainsOf(value) ?? []
+  else return false
+  return true
+}
+
+const bandFields = (mark: SectionMark): string[] => [
+  ...(mark.variation === undefined ? [] : [`v=${mark.variation}`]),
+  ...(mark.intro === undefined ? [] : [`i=${mark.intro}`]),
+  ...(mark.mains === undefined ? [] : [`m=${mark.mains.map((main) => main ?? NO_MAIN).join('')}`]),
+  ...(mark.into === undefined ? [] : [`into=${mark.into}`]),
+  ...(mark.ending === undefined ? [] : [`e=${mark.ending}`]),
+]
 
 export function sectionToken(mark: SectionMark): string {
   const fields = [
@@ -103,6 +152,7 @@ export function sectionToken(mark: SectionMark): string {
     ...(mark.detail === undefined
       ? []
       : [`en=${valueText(mark.detail.en)}`, `ru=${valueText(mark.detail.ru)}`]),
+    ...bandFields(mark),
   ]
   return `{${fields.join(' ')}}`
 }

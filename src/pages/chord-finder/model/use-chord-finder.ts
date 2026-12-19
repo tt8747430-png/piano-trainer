@@ -85,7 +85,7 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
     if (remember) rememberChords(store, log.chords.filter(namesChord))
   }, [store, remember, log.chords])
 
-  const finding = findChord(keys, musicKey)
+  const finding = findChord(keys, musicKey, settings.naming)
   const root =
     finding.kind === 'chord' ? pitchClassOf(readingAt(finding.readings, at).chord.root) : null
   const now = held.size > 0 ? [last] : tapped.length > 0 ? [tapped] : []

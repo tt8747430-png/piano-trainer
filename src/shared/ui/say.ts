@@ -55,6 +55,6 @@ let waiting: string | undefined
 let acting: string | undefined
 let said = 0
 
-export function sayUndo(line: string, undo: () => void): void {
-  say(line, { label: i18n.t('common:undo'), onClick: undo })
+export function sayUndo(line: string, undo: (() => void) | null | undefined): void {
+  if (undo) say(line, { label: i18n.t('common:undo'), onClick: undo })
 }

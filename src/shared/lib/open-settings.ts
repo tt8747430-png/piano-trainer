@@ -1,7 +1,7 @@
 import { useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import { useRef } from 'react'
 
-export type SettingsWindowPage = 'settings' | 'publish' | 'export' | 'folder' | 'newFolder'
+export type SettingsWindowPage = 'settings' | 'publish' | 'export' | 'playlist' | 'newPlaylist'
 
 export const OPEN_SETTINGS = { settingsPage: 'settings' } as const
 

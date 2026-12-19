@@ -210,8 +210,8 @@
       "sourceType": "github"
     },
     "make-interfaces-feel-better": {
-      "commit": "10f53d8368fdb7c28c3116ce33dc337d29a3e034",
-      "computedHash": "076aa566b86b44e1691a4167ea88a85d6853c5f2eb00c39cc719ce5fa21d0731",
+      "commit": "2a1d3affe5ba207b68e084feef52b3254e9f7485",
+      "computedHash": "59fae6e68350a61031048ec68eb503e790a9ebf39fb5ac9508092b75e22c94f6",
       "skillPath": "skills/make-interfaces-feel-better/SKILL.md",
       "source": "jakubkrehel/make-interfaces-feel-better",
       "sourceType": "github"

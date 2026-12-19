@@ -90,7 +90,7 @@ export function TakeRoll({
   playing,
   onPlayFrom,
   quantised,
-  raw = true,
+  played = true,
   split,
   bars = false,
   className,
@@ -101,7 +101,7 @@ export function TakeRoll({
   playing: { readonly at: number; readonly fromMs: number } | null
   onPlayFrom: (bar: number) => void
   quantised?: readonly HandedNote[] | undefined
-  raw?: boolean
+  played?: boolean
   split?: { readonly key: Midi; readonly onChange: (key: Midi) => void } | undefined
   bars?: boolean
   className?: string
@@ -123,7 +123,7 @@ export function TakeRoll({
   const x = (ms: number) => (ms / roll.length) * width
   const laneY = (key: number) => (highest - key) * LANE
   const paint = (hand: Hand) => (hand === 'rh' ? 'fill-roll-upper' : 'fill-roll-lower')
-  const rawHand = (key: Midi, at: number): Hand =>
+  const playedHand = (key: Midi, at: number): Hand =>
     quantised
       ?.filter((note) => note.midi === key)
       .reduce<HandedNote | undefined>(
@@ -172,16 +172,19 @@ export function TakeRoll({
                   className="stroke-muted"
                 />
               ))}
-              {raw
+              {played
                 ? roll.notes.map((note) => (
                     <rect
                       key={`${note.midi} ${note.at}`}
-                      data-raw=""
+                      data-played=""
                       x={x(note.at)}
                       y={laneY(note.midi) + 1}
                       width={Math.max(2, x(note.held) - 1)}
                       height={LANE - 2}
-                      className={cn(paint(rawHand(note.midi, note.at)), quantised && 'opacity-25')}
+                      className={cn(
+                        paint(playedHand(note.midi, note.at)),
+                        quantised && 'opacity-25',
+                      )}
                     />
                   ))
                 : null}

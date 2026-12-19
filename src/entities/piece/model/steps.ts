@@ -7,7 +7,16 @@ import { tempoOntoBars } from './tempo-step'
 import { spansOfFlags } from './spans-step'
 import { sectionsIntoLines } from './sections-step'
 import { layoutStyled, textStylesOfFlags } from './text-styles-step'
+import { framesOfPageBreaks, layoutPaged } from './frame-breaks-step'
+import { instrumentsOfPlayers } from './instruments-step'
+import { notationWithoutUnisons } from './unisons-step'
+import { songInMovements } from './movements-step'
+import { versionsShareMusic } from './versions-step'
+import { offsetsPerRecording } from './recordings-step'
+import { chordSheetsBecomeSongs } from './chord-sheets-step'
+import { movesUnified } from './moves-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
+import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
 type Music = Record<string, unknown>
 
@@ -228,6 +237,58 @@ export function textFlagsBecomeStyles(saved: unknown): unknown {
 export const historyTextFlagsBecomeStyles = (saved: unknown): unknown =>
   everyMomentBy(saved, textStylesOfFlags)
 
+export function frameBreaksBecomeFrames(saved: unknown): unknown {
+  const moved = everySongBy(saved, framesOfPageBreaks)
+  if (!isRecord(moved) || !isRecord(moved.newLayout) || moved.newLayout.format === undefined)
+    return moved
+  return {
+    ...moved,
+    newLayout: { ...moved.newLayout, format: layoutPaged(moved.newLayout.format) },
+  }
+}
+
+export const historyPageBreaksBecomeFrames = (saved: unknown): unknown =>
+  everyMomentBy(saved, framesOfPageBreaks)
+
+export function layoutsInBarsAndSystems(saved: unknown): unknown {
+  const moved = everySongBy(saved, layoutWordsOfMusic)
+  if (!isRecord(moved) || moved.newLayout === undefined) return moved
+  return { ...moved, newLayout: newLayoutInBarsAndSystems(moved.newLayout) }
+}
+
+export const historyLayoutsInBarsAndSystems = (saved: unknown): unknown =>
+  everyMomentBy(saved, layoutWordsOfMusic)
+
+export const playersHoldInstruments = (saved: unknown): unknown =>
+  everySongBy(saved, instrumentsOfPlayers)
+
+export const historyPlayersHoldInstruments = (saved: unknown): unknown =>
+  everyMomentBy(saved, instrumentsOfPlayers)
+
+export function unisonRuleDropped(saved: unknown): unknown {
+  const moved = everySongBy(saved, notationWithoutUnisons)
+  if (!isRecord(moved) || !isRecord(moved.newLayout) || !isRecord(moved.newLayout.notation))
+    return moved
+  const { notation, ...newLayout } = moved.newLayout
+  const { versions: _none, ...rules } = notationWithoutUnisons({ notation })
+  return { ...moved, newLayout: { ...newLayout, ...rules } }
+}
+
+export const historyUnisonRuleDropped = (saved: unknown): unknown =>
+  everyMomentBy(saved, notationWithoutUnisons)
+
+export const songsHoldFlows = (saved: unknown): unknown => everySongBy(saved, songInMovements)
+
+export const historySongsHoldFlows = (saved: unknown): unknown =>
+  everyMomentBy(saved, songInMovements)
+
+export const movesBecomeOneOffset = (saved: unknown): unknown => movesUnified(saved)
+
+export const historyMovesBecomeOneOffset = (saved: unknown): unknown =>
+  isRecord(saved) && isRecord(saved.moments)
+    ? { ...saved, moments: movesUnified(saved.moments) }
+    : saved
+
 export const PIECES_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -265,6 +326,15 @@ export const PIECES_STEPS = {
   34: tempoMarksBecomeBarMarks,
   35: flagsBecomeSpans,
   36: textFlagsBecomeStyles,
+  37: frameBreaksBecomeFrames,
+  38: layoutsInBarsAndSystems,
+  39: playersHoldInstruments,
+  40: unisonRuleDropped,
+  41: songsHoldFlows,
+  42: versionsShareMusic,
+  43: movesBecomeOneOffset,
+  44: offsetsPerRecording,
+  45: chordSheetsBecomeSongs,
 } as const
 
 export const HISTORY_STEPS = {
@@ -276,4 +346,10 @@ export const HISTORY_STEPS = {
   6: historyTempoMarksBecomeBarMarks,
   7: historyFlagsBecomeSpans,
   8: historyTextFlagsBecomeStyles,
+  9: historyPageBreaksBecomeFrames,
+  10: historyLayoutsInBarsAndSystems,
+  11: historyPlayersHoldInstruments,
+  12: historyUnisonRuleDropped,
+  13: historySongsHoldFlows,
+  14: historyMovesBecomeOneOffset,
 } as const

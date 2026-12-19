@@ -1,5 +1,7 @@
 import {
+  flowOf,
   readSharedSong,
+  renameFlow,
   savedHeader,
   songTitle,
   TITLE_MAX,
@@ -59,6 +61,7 @@ export function songOfMusicXml(
   const title = titleOf(score.title, fileName)
   const header = savedHeader({
     composer: score.composer,
+    opus: score.opus,
     lyricist: score.lyricist,
     arranger: score.arranger,
     translator: score.translator,
@@ -72,5 +75,8 @@ export function songOfMusicXml(
     return { ok: false, problem: 'broken', thrown }
   }
   if (!song) return { ok: false, problem: 'broken' }
-  return { ok: true, song, leftOut, named: score.named }
+  const music = score.movement
+    ? renameFlow(song.music, flowOf(song.music).id, score.movement)
+    : song.music
+  return { ok: true, song: { ...song, music }, leftOut, named: score.named }
 }

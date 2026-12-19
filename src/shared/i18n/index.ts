@@ -1,9 +1,9 @@
 import i18n, { type BackendModule, type Namespace, type TFunction } from 'i18next'
 import { createElement, use, useCallback, useMemo, type ReactNode } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { common } from './locales/en/common'
+import common from './locales/en/common.json'
 import { inEveryLocale, type LocalText } from './local-text'
-import { LOCALES, type Locale } from './locale'
+import { isLocale, LOCALES, type Locale } from './locale'
 
 export const NAMESPACES = [
   'common',
@@ -24,22 +24,19 @@ export const NAMESPACES = [
 
 const SHELL_NAMESPACES = ['common', 'settings'] as const satisfies readonly Namespace[]
 
-const SOURCES = import.meta.glob<Readonly<Record<string, object>>>([
-  './locales/*/*.ts',
-  '!./locales/*/index.ts',
-])
+const SOURCES = import.meta.glob<{ readonly default: object }>('./locales/*/*.json')
 
 const fromSources: BackendModule = {
   type: 'backend',
   init: () => undefined,
   read(locale, namespace, done) {
-    const load = SOURCES[`./locales/${locale}/${namespace}.ts`]
+    const load = SOURCES[`./locales/${locale}/${namespace}.json`]
     if (!load) {
       done(new Error(`No ${locale} words for ${namespace}`), false)
       return
     }
     load().then(
-      (module) => done(null, module[namespace]),
+      (module) => done(null, module.default),
       (thrown: unknown) =>
         done(thrown instanceof Error ? thrown : new Error(String(thrown)), false),
     )
@@ -53,7 +50,7 @@ void i18n
     resources: { en: { common } },
     partialBundledLanguages: true,
     lng: 'en',
-    fallbackLng: 'en',
+    fallbackLng: false,
     ns: ['common'],
     defaultNS: 'common',
     interpolation: { escapeValue: false },
@@ -77,11 +74,13 @@ function wordsReady(locales: readonly Locale[], namespaces: readonly Namespace[]
   return loaded
 }
 
-const withEnglish = (locale: Locale): readonly Locale[] =>
-  locale === 'en' ? ['en'] : [locale, 'en']
-
 export function localeReady(locale: Locale): Promise<void> {
-  return wordsReady(withEnglish(locale), SHELL_NAMESPACES)
+  return wordsReady([locale], SHELL_NAMESPACES)
+}
+
+export function preloadWords(namespaces: readonly Namespace[]): Promise<void> {
+  const locale = i18n.language
+  return isLocale(locale) ? wordsReady([locale], namespaces) : Promise.resolve()
 }
 
 export function allLocalesReady(): Promise<void> {
@@ -89,7 +88,7 @@ export function allLocalesReady(): Promise<void> {
 }
 
 export function useFixedT<N extends Namespace>(locale: Locale, namespace: N): TFunction<N> {
-  use(wordsReady(withEnglish(locale), [namespace]))
+  use(wordsReady([locale], [namespace]))
   return i18n.getFixedT(locale, namespace)
 }
 

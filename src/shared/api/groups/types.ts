@@ -27,15 +27,15 @@ export interface GroupInvite {
   readonly members: number
 }
 
-export interface FolderShare {
-  readonly folderKey: string
+export interface PlaylistShare {
+  readonly playlistKey: string
   readonly name: string
   readonly picture: string
   readonly paint: string
   readonly songs: readonly Json[]
 }
 
-export interface SharedFolder extends FolderShare {
+export interface SharedPlaylist extends PlaylistShare {
   readonly id: string
   readonly groupId: string
   readonly canEdit: boolean
@@ -55,8 +55,8 @@ export interface GroupsPort {
   removeMember(groupId: string, userId: string): Promise<NetResult<void>>
   invite(code: string): Promise<NetResult<GroupInvite | null>>
   join(code: string): Promise<NetResult<string>>
-  shared(): Promise<NetResult<readonly SharedFolder[]>>
-  share(groupId: string, folder: FolderShare, canEdit: boolean): Promise<NetResult<void>>
-  unshare(groupId: string, folderKey: string): Promise<NetResult<void>>
+  shared(): Promise<NetResult<readonly SharedPlaylist[]>>
+  share(groupId: string, playlist: PlaylistShare, canEdit: boolean): Promise<NetResult<void>>
+  unshare(groupId: string, playlistKey: string): Promise<NetResult<void>>
   writeSongs(sharedId: string, songs: readonly Json[]): Promise<NetResult<void>>
 }

@@ -21,7 +21,7 @@ import {
   PatternCard,
   PlayerSetup,
   StavesSection,
-  type RecordingSync,
+  type RecordingOffset,
   type MusicPage,
   type SetupChange,
 } from '@/widgets/player-setup'
@@ -39,7 +39,7 @@ export function PieceSetup({
   staves,
   onChange,
   onStaves,
-  sync,
+  offset,
   onSwing,
   arrangement,
 }: {
@@ -53,7 +53,7 @@ export function PieceSetup({
   staves: PlayerStaves
   onChange: (change: SetupChange) => void
   onStaves: (id: TrackId, change: Partial<TrackChoice>) => void
-  sync?: RecordingSync | undefined
+  offset?: RecordingOffset | undefined
   onSwing: (feel: SwingFeel) => void
   arrangement: ArrangementChoice | null
 }) {
@@ -72,7 +72,9 @@ export function PieceSetup({
           : playing.length === tracks.length
             ? t('staves.all')
             : list(playing.map((track) => track.label)),
-      content: <StavesSection tracks={tracks} staves={staves} sync={sync} onChange={onStaves} />,
+      content: (
+        <StavesSection tracks={tracks} staves={staves} offset={offset} onChange={onStaves} />
+      ),
     },
   ]
   if (controls.has('accompaniment'))

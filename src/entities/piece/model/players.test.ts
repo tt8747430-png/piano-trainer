@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { groupsOf, playersOf, restaffedPlayers, savedPlayers } from './players'
+import { openingInstrument, playerStaves, type Player } from './types'
 import { layoutOf, layoutRefs, savedSongLayouts, withLayoutFormat } from './song-layouts'
 
 const named = (...names: (string | undefined)[]) =>
@@ -10,13 +11,24 @@ const choir = { staves: named('Soprano', 'Alto', 'Tenor', 'Bass'), leadSheet: tr
 describe('players', () => {
   it('makes the piano hands one player when none are saved', () => {
     expect(playersOf({})).toEqual([
-      { id: 'piano', kind: 'solo', instrument: 'piano', staves: ['treble', 'bass'], chords: true },
+      {
+        id: 'piano',
+        kind: 'solo',
+        instruments: [{ instrument: 'piano', staves: ['treble', 'bass'] }],
+        chords: true,
+      },
     ])
   })
 
   it('makes neighbouring staves of one name one player, and the piano another', () => {
     const players = playersOf({ staves: named('Voice', 'Piano', 'Piano', 'Voice') })
-    expect(players.map(({ id, staves, instrument }) => ({ id, staves, instrument }))).toEqual([
+    expect(
+      players.map((player) => ({
+        id: player.id,
+        staves: playerStaves(player),
+        instrument: openingInstrument(player),
+      })),
+    ).toEqual([
       { id: 'staff0', staves: ['staff0'], instrument: 'voice' },
       { id: 'staff1', staves: ['staff1', 'staff2'], instrument: 'piano' },
       { id: 'staff3', staves: ['staff3'], instrument: 'voice' },
@@ -52,12 +64,11 @@ describe('players', () => {
           id: 'women',
           name: 'Women',
           kind: 'section',
-          instrument: 'voice',
-          staves: ['staff0', 'staff1', 'staff9'],
+          instruments: [{ instrument: 'voice', staves: ['staff0', 'staff1', 'staff9'] }],
         },
       ],
     })
-    expect(players.map((player) => [player.id, player.staves])).toEqual([
+    expect(players.map((player) => [player.id, playerStaves(player)])).toEqual([
       ['women', ['staff0', 'staff1']],
       ['staff2', ['staff2']],
       ['staff3', ['staff3']],
@@ -67,20 +78,24 @@ describe('players', () => {
   it('reads saved players, leaving out what it cannot', () => {
     expect(
       savedPlayers([
-        { id: 'a', kind: 'section', instrument: 'voice', staves: ['staff0', 'x'] },
-        { id: 'a', staves: ['staff1'] },
-        { id: 'B!', staves: ['staff1'] },
-        { id: 'c', staves: [] },
-        { id: 'd', name: 'Organ', staves: ['staff2'], chords: true },
+        {
+          id: 'a',
+          kind: 'section',
+          instruments: [{ instrument: 'voice', staves: ['staff0', 'x'] }],
+        },
+        { id: 'a', instruments: [{ staves: ['staff1'] }] },
+        { id: 'B!', instruments: [{ staves: ['staff1'] }] },
+        { id: 'c', instruments: [{ staves: [] }] },
+        { id: 'e', instrument: 'voice', staves: ['staff3'] },
+        { id: 'd', name: 'Organ', instruments: [{ staves: ['staff2'] }], chords: true },
       ]),
     ).toEqual([
-      { id: 'a', kind: 'section', instrument: 'voice', staves: ['staff0'] },
+      { id: 'a', kind: 'section', instruments: [{ instrument: 'voice', staves: ['staff0'] }] },
       {
         id: 'd',
         name: 'Organ',
         kind: 'solo',
-        instrument: 'organ',
-        staves: ['staff2'],
+        instruments: [{ instrument: 'organ', staves: ['staff2'] }],
         chords: true,
       },
     ])
@@ -88,13 +103,80 @@ describe('players', () => {
   })
 
   it('follows its staves when staves move or go', () => {
-    const players = [
-      { id: 'a', kind: 'solo', instrument: 'voice', staves: ['staff0', 'staff1'] },
-      { id: 'b', kind: 'solo', instrument: 'voice', staves: ['staff2'] },
-    ] as const
+    const players: readonly Player[] = [
+      {
+        id: 'a',
+        kind: 'solo',
+        instruments: [{ instrument: 'voice', staves: ['staff0', 'staff1'] }],
+      },
+      {
+        id: 'b',
+        kind: 'section',
+        instruments: [
+          {
+            instrument: 'other',
+            staves: ['staff2'],
+            divisi: { staves: ['staff3'], changes: [{ bar: 2, parts: 2 }] },
+          },
+        ],
+      },
+    ]
     expect(
-      restaffedPlayers(players, (place) => (place === 0 ? null : place - 1))?.map((p) => p.staves),
-    ).toEqual([['staff0'], ['staff1']])
+      restaffedPlayers(players, (place) => (place === 0 ? null : place - 1))?.map(playerStaves),
+    ).toEqual([['staff0'], ['staff1', 'staff2']])
+  })
+
+  it('reads a player of several instruments, each with its own staves, and a divided staff', () => {
+    const saved = [
+      {
+        id: 'flutes',
+        kind: 'section',
+        instruments: [
+          {
+            instrument: 'other',
+            name: 'Flute',
+            staves: ['staff0'],
+            divisi: {
+              staves: ['staff1', 'staff0'],
+              changes: [
+                { bar: 3, parts: 2 },
+                { bar: 2, parts: 2 },
+                { bar: 5, parts: 3 },
+                { bar: 7, parts: 1 },
+              ],
+            },
+          },
+          { instrument: 'other', name: 'Piccolo', staves: ['staff2', 'staff1'] },
+        ],
+      },
+    ]
+    expect(savedPlayers(saved)).toEqual([
+      {
+        id: 'flutes',
+        kind: 'section',
+        instruments: [
+          {
+            instrument: 'other',
+            name: 'Flute',
+            staves: ['staff0'],
+            divisi: {
+              staves: ['staff1'],
+              changes: [
+                { bar: 3, parts: 2 },
+                { bar: 7, parts: 1 },
+              ],
+            },
+          },
+          { instrument: 'other', name: 'Piccolo', staves: ['staff2'] },
+        ],
+      },
+    ])
+    const players = playersOf({
+      staves: named('Flute', '2.', 'Piccolo'),
+      leadSheet: true,
+      players: savedPlayers(saved),
+    })
+    expect(players.map(playerStaves)).toEqual([['staff0', 'staff1', 'staff2']])
   })
 })
 

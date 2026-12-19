@@ -5,6 +5,7 @@ import {
   cardLooksGone,
   foldersBecomeCollections,
   personalSongIds,
+  playlistsRenamed,
   setlistsBecomeFolders,
   sortsRenamed,
 } from './steps'
@@ -200,6 +201,79 @@ describe('the library store’s steps', () => {
     )
   })
 
+  it('names the library’s playlists as playlists wherever the save holds them', () => {
+    const playlist = {
+      id: 'folder-5',
+      kind: 'songs',
+      name: 'Hymns I play',
+      parent: null,
+      items: [],
+    }
+    expect(
+      playlistsRenamed({
+        collections: [playlist],
+        folderOrder: ['folder-5'],
+        archive: [
+          { kind: 'song', id: 'bz3', from: { folder: 'folder-5', index: 1 }, at: 1 },
+          { kind: 'folder', folder: playlist, subfolders: [playlist], index: 0, at: 2 },
+        ],
+        trash: [{ id: 'song-4', from: { folder: null, index: 0 }, at: 3 }],
+        nextFolder: 6,
+      }),
+    ).toEqual({
+      collections: [playlist],
+      playlistOrder: ['folder-5'],
+      archive: [
+        { kind: 'song', id: 'bz3', from: { playlist: 'folder-5', index: 1 }, at: 1 },
+        { kind: 'playlist', playlist, subplaylists: [playlist], index: 0, at: 2 },
+      ],
+      trash: [{ id: 'song-4', from: { playlist: null, index: 0 }, at: 3 }],
+      nextPlaylist: 6,
+    })
+    expect(playlistsRenamed('broken')).toBe('broken')
+  })
+
+  it('reads a version-11 save forward, keeping the old save', () => {
+    const playlist = {
+      id: 'folder-2',
+      kind: 'songs',
+      name: 'Hymns I play',
+      look: { picture: 'church', paint: 'grass' },
+      parent: null,
+      items: ['bz1'],
+    }
+    const archived = { ...playlist, id: 'folder-3', items: ['bz2'] }
+    const saved = {
+      collections: [playlist],
+      placements: [],
+      folderOrder: ['folder-2'],
+      home: [],
+      favourites: [],
+      archive: [
+        { kind: 'folder', folder: archived, subfolders: [], index: 1, at: 5 },
+        { kind: 'song', id: 'bz3', from: { folder: 'folder-2', index: 0 }, at: 6 },
+      ],
+      trash: [{ id: 'song-4', from: { folder: 'folder-2', index: 1 }, at: 7 }],
+      sort: 'played',
+      direction: 'descending',
+      nextFolder: 4,
+      songLooks: {},
+      songDetails: {},
+    }
+    const storage = savedAt(11, saved)
+    const state = opened(storage).getState()
+    expect(state.playlistOrder).toEqual(['folder-2'])
+    expect(state.nextPlaylist).toBe(4)
+    expect(state.archive).toEqual([
+      { kind: 'playlist', playlist: archived, subplaylists: [], index: 1, at: 5 },
+      { kind: 'song', id: 'bz3', from: { playlist: 'folder-2', index: 0 }, at: 6 },
+    ])
+    expect(state.trash).toEqual([{ id: 'song-4', from: { playlist: 'folder-2', index: 1 }, at: 7 }])
+    expect(storage.getItem(`${LIBRARY_STORAGE_KEY}.v11`)).toBe(
+      JSON.stringify({ state: saved, version: 11 }),
+    )
+  })
+
   it('reads a version-1 save forward, its setlists as folders', () => {
     const state = opened(savedAt(1, VERSION_1)).getState()
     expect(state.collections.map((each) => [each.id, each.name, each.items])).toEqual([
@@ -207,7 +281,7 @@ describe('the library store’s steps', () => {
       ['folder-4', 'Warm-ups', ['hanon-1']],
     ])
     expect(state.favourites).toEqual(['bz3', 'song-2'])
-    expect(state.nextFolder).toBe(5)
+    expect(state.nextPlaylist).toBe(5)
   })
 
   it.each([
@@ -250,7 +324,7 @@ describe('the library store’s steps', () => {
       trash: [],
       sort: 'played',
       direction: 'descending',
-      nextFolder: 2,
+      nextPlaylist: 2,
     })
     storage.setItem(`${LIBRARY_STORAGE_KEY}.v8`, discarded)
 
@@ -265,7 +339,7 @@ describe('the library store’s steps', () => {
     expect(state.favourites).toEqual(['bz9', 'bz1'])
     expect(state.trash.map((song) => song.id)).toEqual(['song-4'])
     expect(state.sort).toBe('played')
-    expect(state.nextFolder).toBe(3)
+    expect(state.nextPlaylist).toBe(3)
     expect(storage.getItem(`${LIBRARY_STORAGE_KEY}.v8`)).toBeNull()
     expect(storage.getItem(`${LIBRARY_STORAGE_KEY}.v8.recovered`)).toBe(discarded)
 

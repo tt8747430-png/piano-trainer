@@ -4,6 +4,7 @@ import {
   barMeter,
   barsOf,
   forcesOf,
+  isNoteLayer,
   layerStaff,
   staffLayer,
   type Draft,
@@ -35,9 +36,12 @@ import {
 } from '@/shared/lib/music'
 import {
   BAR_MARK_KINDS,
-  barMarkKey,
-  REST_PLACE,
-  restKey,
+  barRef,
+  moveOf,
+  musicMoved,
+  REST,
+  restPlace,
+  TEXT,
   isSingleStaff,
   isStaffId,
   PIANO_STAVES,
@@ -75,7 +79,6 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
   const bars: LabelledBar[] = barsOf(draft).map((placed) => ({
     section: placed.section,
     ...(placed.index === 0 ? { tempo: draft.tempo } : {}),
-    ...(placed.bar.movement ? { movement: true } : {}),
     ...(placed.bar.uncounted ? { uncounted: true } : {}),
     ...(placed.bar.numberFrom ? { numberFrom: placed.bar.numberFrom } : {}),
   }))
@@ -92,20 +95,16 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
   })
 }
 
-const VERSE_LINE = /^verse\d+$/
-
 export function linesOf(
   draft: Draft,
   fit?: { readonly room: number; readonly widths: readonly number[]; readonly most?: number },
 ): SheetLineBars[] {
-  const own = draft.layouts.score?.barsPerLine
-  const most = fit?.most === undefined ? own : Math.min(fit.most, own ?? fit.most)
   const cut = chartLines(draft).flatMap((line) => {
-    if (!fit && most === undefined) return [line]
+    if (!fit) return [line]
     const sizes = breakLine(
-      line.bars.map((placed) => fit?.widths[placed.index] ?? 0),
-      fit?.room ?? Infinity,
-      most,
+      line.bars.map((placed) => fit.widths[placed.index] ?? 0),
+      fit.room,
+      fit.most,
     )
     let at = 0
     return sizes.map((size) => {
@@ -175,8 +174,8 @@ function sounding(
 export const layerOfNote = (n: Pick<TimedNote, 'hand' | 'staff'>): NoteLayer =>
   staffLayer(staffOf(n))
 
-export function layerAt(y: number, layout: ScoreLayout, chordNames: boolean): Layer {
-  if (y < 0 && chordNames) return 'chords'
+export function layerAt(y: number, layout: ScoreLayout, chordSymbols: boolean): Layer {
+  if (y < 0 && chordSymbols) return 'chords'
   const drawn = Object.entries(layout.staves)
     .flatMap(([staff, box]) => (box && isStaffId(staff) ? [{ staff, ...box }] : []))
     .sort((a, b) => a.top - b.top)
@@ -265,7 +264,17 @@ export function lineMusic(
   const inForce = first
     ? clefsInForce(barsOf(draft).map((placed) => placed.bar))[first.index]
     : undefined
-  const shifts = draft.layouts.score?.labelShifts ?? {}
+  const moves = draft.layouts.score?.moves ?? {}
+  const verses = Object.entries(moves).flatMap(([ref, parts]) => {
+    const verse = /^verse@(\d+)$/.exec(ref)?.[1]
+    return verse !== undefined && parts[TEXT] ? [[`verse${verse}`, parts[TEXT]] as const] : []
+  })
+  const restMoves = Object.entries(moves).flatMap(([ref, parts]) => {
+    const [, layer, tick] = /^(\w+)@(\d+)$/.exec(ref) ?? []
+    return layer !== undefined && isNoteLayer(layer) && parts[REST]
+      ? [{ staff: layerStaff(layer), tick: Number(tick), offset: parts[REST] }]
+      : []
+  })
   const forces = forcesOf(draft)
   const bars = line.bars.map(({ start, bar, index: at }, index) => {
     const startTick = start - from
@@ -282,17 +291,13 @@ export function lineMusic(
     const blank = staves.filter((staff) => !holds(staff))
     const places = Object.fromEntries([
       ...BAR_MARK_KINDS.flatMap((kind) => {
-        const place = shifts[barMarkKey(kind, at)]
+        const place = moveOf(moves, barRef(at), kind)
         return place ? [[kind, place]] : []
       }),
-      ...Object.entries(shifts).filter(([key]) => VERSE_LINE.test(key)),
-      ...Object.entries(shifts).flatMap(([key, place]) => {
-        const [, staff, tick] = REST_PLACE.exec(key) ?? []
-        const at = Number(tick)
-        return staff !== undefined && at >= start && at < start + bar.ticks
-          ? [[restKey(staff, at - from), place]]
-          : []
-      }),
+      ...verses,
+      ...restMoves.flatMap(({ staff, tick, offset }) =>
+        tick >= start && tick < start + bar.ticks ? [[restPlace(staff, tick - from), offset]] : [],
+      ),
     ])
     return {
       startTick,
@@ -323,30 +328,35 @@ export function lineMusic(
     .slice(0, opening + 1)
     .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
   const symbolShown = marked ? marked.symbol !== undefined : draft.timeSymbol === true
-  return {
-    key: draft.key,
-    meter: draft.meter,
-    ...(symbolShown ? { timeSymbol: true } : {}),
-    ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
-    ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
-    bars,
-    notes,
-    ...(ossia.length > 0 ? { ossia } : {}),
-    ...(spans.length > 0 ? { spans } : {}),
-    ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
-    ...(rests.length > 0 ? { rests } : {}),
-    chords,
-    ...(draft.staves.length > 0
-      ? {
-          staves: draft.staves.map(({ clef, transposition }) =>
-            transposing && transposition ? { clef, transposition } : { clef },
-          ),
-        }
-      : {}),
-    ...(piano ? {} : { piano: false }),
-    ...linePedal(draft, from, to),
-    ...(from > 0 ? { continued: true } : {}),
-  }
+  return musicMoved(
+    {
+      key: draft.key,
+      meter: draft.meter,
+      ...(symbolShown ? { timeSymbol: true } : {}),
+      ...(draft.timeHidden ? { timeHidden: true } : {}),
+      ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
+      ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
+      bars,
+      notes,
+      ...(ossia.length > 0 ? { ossia } : {}),
+      ...(spans.length > 0 ? { spans } : {}),
+      ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
+      ...(rests.length > 0 ? { rests } : {}),
+      chords,
+      ...(draft.staves.length > 0
+        ? {
+            staves: draft.staves.map(({ clef, transposition }) =>
+              transposing && transposition ? { clef, transposition } : { clef },
+            ),
+          }
+        : {}),
+      ...(piano ? {} : { piano: false }),
+      ...linePedal(draft, from, to),
+      ...(from > 0 ? { continued: true } : {}),
+    },
+    moves,
+    from,
+  )
 }
 
 export function timeBeforeLine(draft: Draft, line: SheetLineBars): TimeSignature | undefined {

@@ -83,7 +83,7 @@ export function GroupsPage() {
         <>
           <Group title={t('groups.yourGroups')} info={t('groups.about')}>
             {data.groups.map((group) => {
-              const folders = data.shared.filter((each) => each.groupId === group.id).length
+              const playlists = data.shared.filter((each) => each.groupId === group.id).length
               return (
                 <Row
                   key={group.id}
@@ -92,7 +92,7 @@ export function GroupsPage() {
                   title={group.name}
                   detail={[
                     t('groups.members', { count: group.members }),
-                    ...(folders > 0 ? [t('groups.folders', { count: folders })] : []),
+                    ...(playlists > 0 ? [t('groups.playlists', { count: playlists })] : []),
                   ].join(' · ')}
                   value={group.mine ? t('groups.owner') : undefined}
                   render={<Link to="/songs/groups/$groupId" params={{ groupId: group.id }} />}
@@ -102,21 +102,24 @@ export function GroupsPage() {
           </Group>
           {sharedWithMe.length > 0 ? (
             <Group title={t('groups.sharedWithMe')}>
-              {sharedWithMe.map((folder) => (
+              {sharedWithMe.map((playlist) => (
                 <Row
-                  key={folder.id}
+                  key={playlist.id}
                   as="link"
-                  {...groupTile(folder)}
-                  title={folder.name}
+                  {...groupTile(playlist)}
+                  title={playlist.name}
                   detail={[
-                    t('folder.songCount', { count: folder.songs.length }),
+                    t('playlist.songCount', { count: playlist.songs.length }),
                     t('groups.sharedBy', {
-                      name: folder.ownerName,
-                      group: data.groups.find((each) => each.id === folder.groupId)?.name ?? '',
+                      name: playlist.ownerName,
+                      group: data.groups.find((each) => each.id === playlist.groupId)?.name ?? '',
                     }),
                   ].join(' · ')}
                   render={
-                    <Link to="/songs/shared-folders/$sharedId" params={{ sharedId: folder.id }} />
+                    <Link
+                      to="/songs/shared-playlists/$sharedId"
+                      params={{ sharedId: playlist.id }}
+                    />
                   }
                 />
               ))}

@@ -36,7 +36,7 @@ function useExerciseOf(exercise: Exercise, choice: ExerciseChoice): string {
 
 const RUN_SHEET: SheetViewChoice = {
   layout: 'lines',
-  chordNames: false,
+  chordSymbols: false,
   lyrics: false,
   hidden: [],
 }

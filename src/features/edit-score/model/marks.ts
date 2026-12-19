@@ -6,6 +6,7 @@ import {
   type Dynamic,
   type Expression,
   type NoteMarks,
+  type NoteVoice,
   type OctaveLine,
   type Ornament,
   type Pedal,
@@ -214,10 +215,15 @@ export function markNotes(
   span: Where,
   mark: MarkChoice,
   turnsOn?: boolean,
+  voice: NoteVoice = 1,
 ): Draft {
   const notes = notesOf(draft, layer)
-  const { inSpan, first, last, end, start, targets } = markTargets(notes, span, mark)
-  if (inSpan.length === 0) return markRest(draft, layer, span, mark, turnsOn) ?? draft
+  const { inSpan, first, last, end, start, targets } = markTargets(
+    voice === 1 ? notes : notes.filter((n) => (n.voice ?? 1) === voice),
+    span,
+    mark,
+  )
+  if (inSpan.length === 0) return markRest(draft, layer, span, mark, turnsOn, voice) ?? draft
   if (mark.kind === 'pedal')
     return mark.level === undefined
       ? pedalOn(draft, inSpan, span, mark.pedal)
@@ -246,10 +252,37 @@ function markRest(
   span: Where,
   mark: MarkChoice,
   turnsOn: boolean | undefined,
+  voice: NoteVoice,
 ): Draft | null {
   const tick = typeof span === 'number' ? span : 'from' in span ? span.from : null
   if (tick === null || !onRests(mark)) return null
-  const notes = notesOf(draft, layer)
+  return restMarked(draft, layer, tick, voice, (was) =>
+    withMark(was, mark, turnsOn ?? !hasMark(was, mark)),
+  )
+}
+
+export function hideRest(draft: Draft, layer: NoteLayer, tick: Tick, voice: NoteVoice): Draft {
+  return (
+    restMarked(draft, layer, tick, voice, (was) => {
+      const hidden = was?.hidden ?? []
+      const { hidden: _hidden, ...rest } = was ?? {}
+      const next = hidden.includes('rest')
+        ? hidden.filter((kind) => kind !== 'rest')
+        : [...hidden, 'rest']
+      const marks = next.length > 0 ? { ...rest, hidden: next } : rest
+      return Object.keys(marks).length > 0 ? marks : undefined
+    }) ?? draft
+  )
+}
+
+function restMarked(
+  draft: Draft,
+  layer: NoteLayer,
+  tick: Tick,
+  voice: NoteVoice,
+  change: (was: NoteMarks | undefined) => NoteMarks | undefined,
+): Draft | null {
+  const notes = notesOf(draft, layer).filter((n) => (n.voice ?? 1) === voice)
   if (notes.some((n) => n.startTick <= tick && tick < n.startTick + n.durationTicks)) return null
   const bar = barsOf(draft).find(
     (placed) => placed.start <= tick && tick < placed.start + placed.bar.ticks,
@@ -259,16 +292,24 @@ function markRest(
     bar.start + bar.bar.ticks,
     ...notes.filter((n) => n.startTick > tick).map((n) => n.startTick),
   )
+  const other = voice === 1 ? undefined : voice
   const here = (rest: DraftRest) =>
-    rest.layer === layer && rest.startTick === tick && rest.voice === undefined
-  const was = draft.rests.find(here)
-  const on = turnsOn ?? !hasMark(was?.marks, mark)
-  const marks = withMark(was?.marks, mark, on)
+    rest.layer === layer && rest.startTick === tick && rest.voice === other
+  const marks = change(draft.rests.find(here)?.marks)
   const others = draft.rests.filter((rest) => !here(rest))
   return {
     ...draft,
     rests: marks
-      ? [...others, { layer, startTick: tick, durationTicks: until - tick, marks }]
+      ? [
+          ...others,
+          {
+            layer,
+            startTick: tick,
+            durationTicks: until - tick,
+            marks,
+            ...(other === undefined ? {} : { voice: other }),
+          },
+        ]
       : others,
   }
 }

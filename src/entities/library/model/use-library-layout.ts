@@ -7,7 +7,7 @@ import type { LibraryState } from './store'
 
 const selectCollections = (state: LibraryState) => state.collections
 const selectPlacements = (state: LibraryState) => state.placements
-const selectFolderOrder = (state: LibraryState) => state.folderOrder
+const selectPlaylistOrder = (state: LibraryState) => state.playlistOrder
 const selectHome = (state: LibraryState) => state.home
 const selectArchive = (state: LibraryState) => state.archive
 const selectTrash = (state: LibraryState) => state.trash
@@ -15,7 +15,7 @@ const selectTrash = (state: LibraryState) => state.trash
 export function useLibraryLayout(): LibraryLayout {
   const collections = useLibrary(selectCollections)
   const placements = useLibrary(selectPlacements)
-  const folderOrder = useLibrary(selectFolderOrder)
+  const playlistOrder = useLibrary(selectPlaylistOrder)
   const home = useLibrary(selectHome)
   const archive = useLibrary(selectArchive)
   const trash = useLibrary(selectTrash)
@@ -23,9 +23,9 @@ export function useLibraryLayout(): LibraryLayout {
   return useMemo(
     () =>
       arrangeLibrary(
-        { collections, placements, folderOrder, home, archive, trash },
+        { collections, placements, playlistOrder, home, archive, trash },
         libraryCatalog(kept),
       ),
-    [collections, placements, folderOrder, home, archive, trash, kept],
+    [collections, placements, playlistOrder, home, archive, trash, kept],
   )
 }

@@ -28,6 +28,16 @@ export function ChordFinderSettings({
         />
         <Row
           as="switch"
+          setting="chordFinder.naming"
+          title={t('practice:chordFinder.simpleNames')}
+          description={t('practice:chordFinder.simpleNamesHow')}
+          checked={finder.naming === 'beginner'}
+          onCheckedChange={(simple) =>
+            setChordFinder(store, { naming: simple ? 'beginner' : 'advanced' })
+          }
+        />
+        <Row
+          as="switch"
           setting="chordFinder.inKeys"
           title={t('practice:chordFinder.inKeysShown')}
           checked={finder.inKeys}
@@ -51,10 +61,7 @@ export function ChordFinderSettings({
           tone="link"
           title={t('practice:chordFinder.forget')}
           disabled={!canForget}
-          onClick={() => {
-            const undo = onForget()
-            sayUndo(t('practice:chordFinder.forgotten'), undo)
-          }}
+          onClick={() => sayUndo(t('practice:chordFinder.forgotten'), onForget())}
         />
       </Group>
       <Group surface="fill">

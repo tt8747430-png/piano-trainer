@@ -1,4 +1,5 @@
 import type { EngraverReply, EngraverRequest } from './engraver-messages'
+import { engravedCache } from './engraved-cache'
 import type { EngraveOptions } from './toolkit'
 
 let worker: Worker | undefined
@@ -24,7 +25,10 @@ export function warmEngraver(): void {
   else post({ warm: true })
 }
 
-export function engrave(mei: string, options: EngraveOptions): Promise<string[]> {
+const ENGRAVED_MOST = 8_000_000
+const engraved = engravedCache(ENGRAVED_MOST)
+
+function engraveNow(mei: string, options: EngraveOptions): Promise<string[]> {
   if (HERE) return import('./toolkit').then((toolkit) => toolkit.engraveMei(mei, options))
   const id = nextId++
   return new Promise((resolve, reject) => {
@@ -34,3 +38,6 @@ export function engrave(mei: string, options: EngraveOptions): Promise<string[]>
     post({ id, mei, options })
   })
 }
+
+export const engrave = (mei: string, options: EngraveOptions): Promise<string[]> =>
+  engraved(`${JSON.stringify(options)}\n${mei}`, () => engraveNow(mei, options))

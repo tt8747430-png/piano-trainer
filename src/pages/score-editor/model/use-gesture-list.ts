@@ -23,7 +23,7 @@ export function useGestureList(): void {
     { label: t('gestures.tupletFlip'), shown: [t('gestures.numberAcross')] },
     { label: t('gestures.crossStaff'), shown: [t('gestures.ontoStaff')] },
     { label: t('gestures.copyMark'), shown: [alt, t('gestures.drag')] },
-    { label: t('gestures.lineEnd'), shown: [t('gestures.lineEndLeft')] },
+    { label: t('gestures.systemEnd'), shown: [t('gestures.systemEndLeft')] },
     { label: t('gestures.titleBlock'), shown: [t('gestures.upOrDown')] },
     { label: t('gestures.lasso'), shown: [t('gestures.lassoDrag')] },
   ])

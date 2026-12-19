@@ -34,7 +34,14 @@ import {
   useSameWhileEqual,
   type TitlePlace,
 } from '@/shared/ui'
-import { lineLead, measureWidths, lineLabels, notate, type StaffId } from '@/shared/lib/notation'
+import {
+  laidPages,
+  lineLead,
+  measureWidths,
+  lineLabels,
+  notate,
+  type StaffId,
+} from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { labelRow, scoreHeight, SPACE_PX, useStaffLabels } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
@@ -45,6 +52,7 @@ import { LayerNames, useLayerName } from '../model/use-layer-name'
 import type { SheetMarks } from './MarkTargets'
 import { EditSheetLine } from './EditSheetLine'
 import { useHeadings } from './use-headings'
+import { headerFacts, pageFrames, titledPage } from '../model/page-frames'
 
 const NO_STAVES: readonly StaffId[] = []
 const LINE_GAP = 16
@@ -89,7 +97,7 @@ export function ScoreSheet({
   grace = false,
   layer,
   selection,
-  chordNames,
+  chordSymbols,
   lyrics = true,
   transposing = false,
   fingers = false,
@@ -116,7 +124,7 @@ export function ScoreSheet({
   grace?: boolean
   layer: Layer
   selection: { readonly from: Tick; readonly to: Tick } | null
-  chordNames: boolean
+  chordSymbols: boolean
   lyrics?: boolean
   transposing?: boolean
   fingers?: boolean
@@ -153,7 +161,7 @@ export function ScoreSheet({
   const laterLabels = useMemo(() => lineLabels(labels, naming.later), [labels, naming.later])
   const layerName = useLayerName(draft.staves)
   const headings = useHeadings(draft)
-  const gap = staffGapOf(draft.layouts.score, chordNames)
+  const gap = staffGapOf(draft.layouts.score, chordSymbols)
   const paper = deskWidth - PHONE_PAGE_INSET
   const fitted = phonePage
     ? Math.min(1, Math.max(LEAST_SCALE, paper / FULL_WIDTH)) * staffScale(draft.layouts.score)
@@ -166,8 +174,8 @@ export function ScoreSheet({
     ? Math.min(MOST_TOUCH_ZOOM, TOUCH_SPACE / (sized * SPACE_PX))
     : undefined
   const widths = useMemo(
-    () => (whole ? measureWidths({ ...whole, staves: drawn }, sized, chordNames, labels) : []),
-    [whole, drawn, sized, chordNames, labels],
+    () => (whole ? measureWidths({ ...whole, staves: drawn }, sized, chordSymbols, labels) : []),
+    [whole, drawn, sized, chordSymbols, labels],
   )
   const lead = whole ? lineLead(whole) : 0
   const roomAcross = (phonePage ? paper : PAGE.width - 2 * PAGE.margin) / sized - lead
@@ -205,16 +213,12 @@ export function ScoreSheet({
         chordNote={chordNote}
         grace={grace}
         selection={selection}
-        chordNames={chordNames}
+        chordSymbols={chordSymbols}
         fingers={fingers}
         names={names}
         headings={headings}
         edit={edit}
-        labels={
-          sheet.line.bars[0]?.index === 0 || sheet.line.bars[0]?.bar.movement
-            ? firstLabels
-            : laterLabels
-        }
+        labels={sheet.line.bars[0]?.index === 0 ? firstLabels : laterLabels}
         barsInAll={barsInAll}
         staves={drawn}
         across={across}
@@ -251,7 +255,8 @@ export function ScoreSheet({
   if (pages) {
     const scale = sized
     const lineHeight = (sheet: LineSheet) =>
-      labelRow(chordNames, scale, true) + (scoreHeight(sheet.score, drawn, gap) + LINE_GAP) * scale
+      labelRow(chordSymbols, scale, true) +
+      (scoreHeight(sheet.score, drawn, gap) + LINE_GAP) * scale
     const items: PageItem[] = [
       { kind: 'title' },
       ...sheets.map((sheet) => ({ kind: 'line', sheet }) as const),
@@ -269,43 +274,55 @@ export function ScoreSheet({
       heightOf,
       room,
       (item) => item.kind !== 'line',
-      (item) => item.kind === 'line' && item.sheet.score.measures[0]?.pageBreak === true,
+      (item) => item.kind === 'line' && item.sheet.score.measures[0]?.frameBreak === true,
     )
+    const laid = laidPages(dealt, draft.layouts.score?.pages)
+    const opening = laid.findIndex((page) => page.items.length > 0)
+    const facts = headerFacts(draft.title ?? '', draft.header)
     return (
       <LayerNames value={layerName}>
         <PageCanvas column={PAGE.width} covered={covered} leastZoom={leastZoom}>
           <section aria-label={t('sheet.label')} className="flex flex-col items-center gap-8 p-6">
-            {dealt.map((page, index) => (
-              <SheetPage
-                key={index}
-                number={index + 1}
-                label={t('music:sheet.page', { n: index + 1, of: dealt.length })}
-                filled={justifiedPage(page.reduce((sum, item) => sum + heightOf(item), 0) / room)}
-                foot={index === 0 ? draft.header?.copyright : undefined}
-                gap={LINE_GAP * scale}
-                blocks={blocksOf(page).map((block) => ({
-                  key: block.map(itemKey).join(' '),
-                  content: (
-                    <div className="flex flex-col" style={{ gap: LINE_GAP * scale }}>
-                      {block.map((item) =>
-                        item.kind === 'title' ? (
-                          <div
-                            key="title"
-                            className="pointer-events-none relative z-10 [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_span]:pointer-events-auto [&_textarea]:pointer-events-auto"
-                          >
-                            {heading('page')}
-                          </div>
-                        ) : item.kind === 'end' ? (
-                          <SheetEndText key="end" text={item.text} />
-                        ) : (
-                          line(item.sheet, scale, true)
-                        ),
-                      )}
-                    </div>
-                  ),
-                }))}
-              />
-            ))}
+            {laid.map((page, at) => {
+              const titled = titledPage(page, at === opening)
+              const shown = page.items.filter((item) => item.kind !== 'title' || titled)
+              return (
+                <SheetPage
+                  key={page.number}
+                  number={page.number}
+                  label={t('music:sheet.page', { n: page.number, of: laid.length })}
+                  filled={justifiedPage(
+                    shown.reduce((sum, item) => sum + heightOf(item), 0) / room,
+                  )}
+                  frames={pageFrames(page, titled, facts, [
+                    draft.styles,
+                    draft.layouts.score?.styles,
+                  ])}
+                  gap={LINE_GAP * scale}
+                  blocks={blocksOf(shown).map((block) => ({
+                    key: block.map(itemKey).join(' '),
+                    content: (
+                      <div className="flex flex-col" style={{ gap: LINE_GAP * scale }}>
+                        {block.map((item) =>
+                          item.kind === 'title' ? (
+                            <div
+                              key="title"
+                              className="pointer-events-none relative z-10 [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_span]:pointer-events-auto [&_textarea]:pointer-events-auto"
+                            >
+                              {heading('page')}
+                            </div>
+                          ) : item.kind === 'end' ? (
+                            <SheetEndText key="end" text={item.text} />
+                          ) : (
+                            line(item.sheet, scale, true)
+                          ),
+                        )}
+                      </div>
+                    ),
+                  }))}
+                />
+              )
+            })}
           </section>
         </PageCanvas>
       </LayerNames>

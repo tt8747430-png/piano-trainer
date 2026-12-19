@@ -1,9 +1,10 @@
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FOLDER_PICTURE_ICONS, useLibrary } from '@/entities/library'
+import { useLocale } from '@/shared/i18n'
+import { COVER_PICTURE_ICONS, useLibrary } from '@/entities/library'
 import { isPiece, pieceKey, type Entry, type Piece, incipitScore } from '@/entities/piece'
 import { cn, useElementSize } from '@/shared/lib'
-import { keySymbol, printedSymbol } from '@/shared/lib/music'
+import { keyShown } from '@/shared/lib/music'
 import { LazyScoreView, PAINT } from '@/shared/ui'
 
 const SCALE_PER_PX = 1 / 200
@@ -18,8 +19,9 @@ export function PieceCover({
   decorative?: boolean
 }) {
   const { t } = useTranslation('piece')
+  const locale = useLocale()
   const look = useLibrary((state) => state.songLooks[entry.id])
-  const Icon = look ? FOLDER_PICTURE_ICONS[look.picture] : null
+  const Icon = look ? COVER_PICTURE_ICONS[look.picture] : null
   const paint = PAINT[look?.paint ?? 'yellow']
   return (
     <div
@@ -37,7 +39,7 @@ export function PieceCover({
         <Incipit piece={entry} />
       ) : (
         <span aria-hidden className="text-[length:inherit]">
-          {printedSymbol(keySymbol(pieceKey(entry)))}
+          {keyShown(pieceKey(entry), locale)}
         </span>
       )}
     </div>

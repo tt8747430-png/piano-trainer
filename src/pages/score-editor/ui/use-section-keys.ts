@@ -12,7 +12,7 @@ const SECTION_KEYS: readonly PaletteCategory[] = [
   'articulations',
   'ornaments',
   'dynamics',
-  'measures',
+  'bars',
   'clef',
   'key',
   'time',

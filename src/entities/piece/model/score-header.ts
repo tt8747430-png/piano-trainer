@@ -4,6 +4,7 @@ import { isRecord, plainText } from '@/shared/lib'
 export const HEADER_FIELDS = [
   'subtitle',
   'composer',
+  'opus',
   'lyricist',
   'arranger',
   'translator',

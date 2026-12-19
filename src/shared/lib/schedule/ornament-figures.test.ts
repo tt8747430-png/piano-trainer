@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest'
+import { C_MAJOR, midi } from '@/shared/lib/music'
+import { fullPlayback, widenedLevel } from '@/shared/lib/arrangement'
+import { markedSounds } from './marks'
+import type { NoteSound } from './schedule'
+
+const MAIN: NoteSound = { kind: 'note', midi: midi(72), at: 0, duration: 1, velocity: 0.2 }
+const TIMING = { key: C_MAJOR, thirtySecond: 0.0625, full: 1 }
+
+describe('a delayed turn, as it is played', () => {
+  it('holds the main note for half its length, then turns above it', () => {
+    const played = markedSounds(MAIN, { ornament: 'delayed-turn' }, TIMING)
+    expect(played.map((sound) => sound.midi)).toEqual([72, 74, 72, 71, 72])
+    expect(played[0]?.duration).toBeCloseTo(0.5)
+    expect(played[1]?.at).toBeCloseTo(0.5)
+  })
+
+  it('turns below first when inverted', () => {
+    const played = markedSounds(MAIN, { ornament: 'delayed-inverted-turn' }, TIMING)
+    expect(played.map((sound) => sound.midi)).toEqual([72, 71, 72, 74, 72])
+  })
+})
+
+describe('a schleifer, as it is played', () => {
+  it('slides up by step from a third below into the note, on the beat', () => {
+    const played = markedSounds(MAIN, { ornament: 'schleifer' }, TIMING)
+    expect(played.map((sound) => sound.midi)).toEqual([69, 71, 72])
+    expect(played[0]?.at).toBe(0)
+    expect(played[2]?.duration).toBeGreaterThan(0.5)
+  })
+})
+
+describe('playback options, as Dorico’s', () => {
+  it('holds a staccato for the share the song asks', () => {
+    const marks = { articulations: ['staccato' as const] }
+    const standard = markedSounds(MAIN, marks, TIMING)
+    const shorter = markedSounds(MAIN, marks, {
+      ...TIMING,
+      playback: fullPlayback({ staccatoLength: 30 }),
+    })
+    expect(standard[0]?.duration).toBeCloseTo(0.5)
+    expect(shorter[0]?.duration).toBeCloseTo(0.3)
+  })
+
+  it('widens or narrows the dynamic range around mezzo-forte', () => {
+    expect(widenedLevel(1.5, fullPlayback({ dynamicRange: 50 }))).toBeCloseTo(1.25)
+    expect(widenedLevel(0.5, fullPlayback({ dynamicRange: 150 }))).toBeCloseTo(0.25)
+    expect(widenedLevel(1.5, fullPlayback(undefined))).toBeCloseTo(1.5)
+  })
+})

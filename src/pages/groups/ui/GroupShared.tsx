@@ -3,13 +3,13 @@ import { FolderPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  FOLDER_PICTURE_ICONS,
-  useFolderName,
+  COVER_PICTURE_ICONS,
+  usePlaylistName,
   useLibraryLayout,
-  type ShelvedFolder,
+  type ShelvedPlaylist,
 } from '@/entities/library'
-import { groupTile, ShareFolderSheet, useFolderShare } from '@/features/share'
-import type { LearnerGroup, SharedFolder } from '@/shared/api/groups'
+import { groupTile, SharePlaylistSheet, usePlaylistShare } from '@/features/share'
+import type { LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
 import { Group, Row, Sheet, SheetContent } from '@/shared/ui'
 
 export function GroupShared({
@@ -18,91 +18,93 @@ export function GroupShared({
   onChanged,
 }: {
   group: LearnerGroup
-  shared: readonly SharedFolder[]
+  shared: readonly SharedPlaylist[]
   onChanged: () => void
 }) {
   const { t } = useTranslation('songs')
   const [choosing, setChoosing] = useState(false)
-  const [sharing, setSharing] = useState<ShelvedFolder | null>(null)
-  const shareOf = useFolderShare()
+  const [sharing, setSharing] = useState<ShelvedPlaylist | null>(null)
+  const shareOf = usePlaylistShare()
   return (
     <Group title={t('groups.sharedHere')}>
       {shared.length === 0 ? (
         <p className="px-4 py-3 text-pretty text-muted-foreground">{t('groups.nothingShared')}</p>
       ) : (
-        shared.map((folder) => (
+        shared.map((playlist) => (
           <Row
-            key={folder.id}
+            key={playlist.id}
             as="link"
-            {...groupTile(folder)}
-            title={folder.name}
+            {...groupTile(playlist)}
+            title={playlist.name}
             detail={[
-              t(folder.canEdit ? 'groups.mayEdit' : 'groups.viewOnly'),
-              t('folder.songCount', { count: folder.songs.length }),
-              folder.mine
+              t(playlist.canEdit ? 'groups.mayEdit' : 'groups.viewOnly'),
+              t('playlist.songCount', { count: playlist.songs.length }),
+              playlist.mine
                 ? t('groups.yours', { group: group.name })
-                : t('groups.sharedBy', { name: folder.ownerName, group: group.name }),
+                : t('groups.sharedBy', { name: playlist.ownerName, group: group.name }),
             ].join(' · ')}
-            render={<Link to="/songs/shared-folders/$sharedId" params={{ sharedId: folder.id }} />}
+            render={
+              <Link to="/songs/shared-playlists/$sharedId" params={{ sharedId: playlist.id }} />
+            }
           />
         ))
       )}
       <Row
         icon={FolderPlus}
         paint="grass"
-        title={t('groups.shareFolder')}
+        title={t('groups.sharePlaylist')}
         onClick={() => setChoosing(true)}
       />
-      <ChooseFolderSheet
+      <ChoosePlaylistSheet
         open={choosing}
         onOpenChange={setChoosing}
-        onChoose={(folder) => {
+        onChoose={(playlist) => {
           setChoosing(false)
-          setSharing(folder)
+          setSharing(playlist)
         }}
       />
       {sharing ? (
-        <ShareFolderSheet
+        <SharePlaylistSheet
           open
           onOpenChange={(open) => {
             if (open) return
             setSharing(null)
             onChanged()
           }}
-          folder={shareOf(sharing)}
+          playlist={shareOf(sharing)}
         />
       ) : null}
     </Group>
   )
 }
 
-function ChooseFolderSheet({
+function ChoosePlaylistSheet({
   open,
   onOpenChange,
   onChoose,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onChoose: (folder: ShelvedFolder) => void
+  onChoose: (playlist: ShelvedPlaylist) => void
 }) {
   const { t } = useTranslation('songs')
-  const { folders } = useLibraryLayout()
-  const nameOf = useFolderName()
+  const { playlists } = useLibraryLayout()
+  const nameOf = usePlaylistName()
   return (
     <Sheet at={{}} open={open} onOpenChange={onOpenChange}>
-      <SheetContent title={t('groups.chooseFolder')}>
-        {folders.length === 0 ? (
-          <p className="text-pretty text-muted-foreground">{t('groups.noFolders')}</p>
+      <SheetContent title={t('groups.choosePlaylist')}>
+        {playlists.length === 0 ? (
+          <p className="text-pretty text-muted-foreground">{t('groups.noPlaylists')}</p>
         ) : (
           <Group>
-            {folders.map((folder) => (
+            {playlists.map((playlist) => (
               <Row
-                key={folder.id}
-                icon={FOLDER_PICTURE_ICONS[folder.look.picture]}
-                paint={folder.look.paint}
-                title={nameOf(folder)}
-                detail={t('folder.songCount', { count: folder.items.length })}
-                onClick={() => onChoose(folder)}
+                key={playlist.id}
+                icon={COVER_PICTURE_ICONS[playlist.look.picture]}
+                paint={playlist.look.paint}
+                title={nameOf(playlist)}
+                detail={t('playlist.songCount', { count: playlist.items.length })}
+                onClick={() => onChoose(playlist)}
               />
             ))}
           </Group>

@@ -63,4 +63,18 @@ describe('playback reads slurs and hairpins as spans', () => {
     const [, quiet = 0] = loudness(notes, [], [rest])
     expect(quiet).toBeLessThan(first)
   })
+
+  it('plays a dynamic on every voice of its staff, a voice-specific one on its voice only', () => {
+    const voiced = (tick: number, voice?: 2, marks?: NoteMarks): PerformanceNote => ({
+      ...played(tick, marks),
+      ...(voice ? { voice } : {}),
+    })
+    const [, shared = 0] = loudness([voiced(0, undefined, { dynamic: 'pp' }), voiced(4, 2)])
+    const [, own = 0] = loudness([
+      voiced(0, undefined, { dynamic: 'pp', dynamicVoice: true }),
+      voiced(4, 2),
+    ])
+    expect(shared).toBeLessThan(own)
+    expect(own).toBe(1)
+  })
 })

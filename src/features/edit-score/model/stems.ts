@@ -75,7 +75,7 @@ function beamOf(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): Dr
   const starts = [...new Set(voiced.map((n) => n.startTick))].sort((a, b) => a - b)
   const short = (tick: Tick) => lengthAt(tick) < TICKS_PER_BEAT
   const at = starts.indexOf(first.startTick)
-  const grouping = draft.notation.beams ?? 'meter'
+  const grouping = draft.notation.beams ?? 'timeSignature'
   const group0 = beamGroupAt(meter, first.startTick - from, grouping, beats)
   const joins = (a: Tick, b: Tick) =>
     a + lengthAt(a) === b &&
@@ -250,6 +250,7 @@ export type NoteFlag =
   | 'tupletNoNumber'
   | 'dynamicEditorial'
   | 'dynamicLinked'
+  | 'dynamicVoice'
   | 'beamCentred'
   | 'beamletLeft'
   | 'beamletRight'
@@ -326,6 +327,7 @@ const inTuplet = (n: DraftNote) => n.marks?.ratio !== undefined
 const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: DraftNote) => boolean>>> = {
   dynamicEditorial: hasDynamic,
   dynamicLinked: hasDynamic,
+  dynamicVoice: hasDynamic,
   fingerCautionary: (n) => n.finger !== undefined,
   tupletNoNumber: inTuplet,
   tupletNoBracket: inTuplet,

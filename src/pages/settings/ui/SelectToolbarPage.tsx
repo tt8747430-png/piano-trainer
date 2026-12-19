@@ -16,7 +16,7 @@ export function SelectToolbarPage() {
           surface="select.songs"
           bar={bar}
           label={t('pages.selectionToolbar')}
-          onChange={(acts) => setBar(settings, 'select.songs', acts)}
+          onChange={(actions) => setBar(settings, 'select.songs', actions)}
         />
       </Group>
     </SettingsScreen>

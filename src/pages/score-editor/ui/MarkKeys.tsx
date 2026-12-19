@@ -7,9 +7,8 @@ import {
   canMergePedalLines,
   canSplitPedalLines,
   chosenNotes,
-  hasMark,
-  hasPedal,
-  hasPedalLevel,
+  commandFor,
+  markOn,
   selectionSpan,
   type MarkChoice,
 } from '@/features/edit-score'
@@ -41,8 +40,7 @@ import {
 import { PaletteFormContext } from './palette-form'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useNotesChosen } from '../model/use-notes-chosen'
-import type { Tool } from '../model/shortcuts'
-import { KeyGrid, PaletteKey, PanelGroup, PopoverKey, SERIF_SIGN } from './palette-keys'
+import { CommandKey, KeyGrid, PaletteKey, PanelGroup, PopoverKey, SERIF_SIGN } from './palette-keys'
 import { SpanFlagKey } from './NoteKeys'
 import { LineKeys } from './LineKeys'
 import { Drawn } from './Drawn'
@@ -87,25 +85,34 @@ const TREMOLO_HEAD = (
 const MORDENT = 'M3 15 L7 9 L10 14 L14 8 L17 13 L21 7'
 const LONG_MORDENT = 'M1 15 L4 10 L7 14 L10 9 L13 13 L16 8 L19 12 L23 7'
 
-const useMarkOn = (mark: MarkChoice): boolean =>
-  useEditorState((state) => {
-    const notes = chosenNotes(state)
-    if (mark.kind === 'pedal')
-      return mark.level === undefined
-        ? hasPedal(state.draft, notes, mark.pedal)
-        : hasPedalLevel(state.draft, notes, mark.level)
-    return notes.length > 0 && notes.every((n) => hasMark(n.marks, mark))
-  })
+const useMarkOn = (mark: MarkChoice): boolean => useEditorState((state) => markOn(state, mark))
 
 function MarkKey({
   mark,
   label,
-  tool,
   children,
 }: {
   mark: MarkChoice
   label: string
-  tool?: Tool
+  children: ReactNode
+}) {
+  const command = commandFor({ type: 'mark', mark })
+  return command ? (
+    <CommandKey command={command}>{children}</CommandKey>
+  ) : (
+    <CatalogueMarkKey mark={mark} label={label}>
+      {children}
+    </CatalogueMarkKey>
+  )
+}
+
+function CatalogueMarkKey({
+  mark,
+  label,
+  children,
+}: {
+  mark: MarkChoice
+  label: string
   children: ReactNode
 }) {
   const { t } = useTranslation('editor')
@@ -115,7 +122,6 @@ function MarkKey({
   return (
     <PaletteKey
       label={label}
-      tool={tool}
       recentName={Object.values(mark).join(':')}
       pressed={on}
       disabled={!chosen}
@@ -128,25 +134,13 @@ function MarkKey({
 }
 
 function RemoveArticulationsKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const carried = useEditorState((state) =>
-    chosenNotes(state).some((n) => (n.marks?.articulations?.length ?? 0) > 0),
-  )
   return (
-    <PaletteKey
-      label={t('marks.removeArticulations')}
-      recentName="removeArticulations"
-      pressed={false}
-      disabled={!carried}
-      reason={t('reason.noArticulations')}
-      onClick={() => actions.dispatch({ type: 'clearArticulations' })}
-    >
+    <CommandKey command="score/clear-articulations">
       <Drawn>
         <path d="M7 9h2v2H7z" fill="currentColor" stroke="none" />
         <path d="M13 7l4 3-4 3M4 20L20 4" />
       </Drawn>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
@@ -165,26 +159,27 @@ const STRESS = (
 )
 
 const DORICO_ARTICULATIONS = [
-  { articulation: 'accent', tool: 'accent', mark: '>' },
-  { articulation: 'staccato', tool: 'staccato', mark: '•' },
-  { articulation: 'marcato', tool: 'marcato', mark: '^' },
-  { articulation: 'tenuto', tool: 'tenuto', mark: '—' },
-  { articulation: 'stress', tool: 'stress', mark: STRESS },
-  { articulation: 'staccatissimo', tool: 'staccatissimo', mark: '▾' },
-  { articulation: 'unstress', tool: 'unstress', mark: '◡' },
-  { articulation: 'portato', tool: 'portato', mark: '•̲' },
-] as const satisfies readonly { articulation: Articulation; tool: Tool; mark: ReactNode }[]
+  { articulation: 'accent', mark: '>' },
+  { articulation: 'staccato', mark: '•' },
+  { articulation: 'marcato', mark: '^' },
+  { articulation: 'tenuto', mark: '—' },
+  { articulation: 'stress', mark: STRESS },
+  { articulation: 'staccatissimo', mark: '▾' },
+  { articulation: 'unstress', mark: '◡' },
+  { articulation: 'portato', mark: '•̲' },
+] as const satisfies readonly { articulation: Articulation; mark: ReactNode }[]
+
+const DELAYED_TURN = '\u2669\u{1D197}'
 
 export function ArticulationKeys() {
   const { t } = useTranslation('editor')
   return (
     <>
-      {DORICO_ARTICULATIONS.map(({ articulation, tool, mark }) => (
+      {DORICO_ARTICULATIONS.map(({ articulation, mark }) => (
         <MarkKey
           key={articulation}
           mark={{ kind: 'articulation', articulation }}
           label={t(`marks.${articulation}`)}
-          tool={tool}
         >
           <OnHead mark={mark} />
         </MarkKey>
@@ -381,7 +376,7 @@ export function OrnamentKeys() {
   const { t } = useTranslation('editor')
   return (
     <>
-      <MarkKey mark={{ kind: 'ornament', ornament: 'trill' }} label={t('marks.trill')} tool="trill">
+      <MarkKey mark={{ kind: 'ornament', ornament: 'trill' }} label={t('marks.trill')}>
         <span aria-hidden className={PRINTED}>
           tr
         </span>
@@ -460,11 +455,28 @@ export function OrnamentKeys() {
           <span className="absolute inset-y-1 left-1/2 w-px -translate-x-1/2 bg-current" />
         </span>
       </MarkKey>
+      <MarkKey mark={{ kind: 'ornament', ornament: 'delayed-turn' }} label={t('marks.delayedTurn')}>
+        <span aria-hidden className={MUSIC}>
+          {DELAYED_TURN}
+        </span>
+      </MarkKey>
+      <MarkKey
+        mark={{ kind: 'ornament', ornament: 'delayed-inverted-turn' }}
+        label={t('marks.delayedInvertedTurn')}
+      >
+        <span aria-hidden className={`${MUSIC} relative`}>
+          {DELAYED_TURN}
+          <span className="absolute inset-y-1 right-1/4 w-px bg-current" />
+        </span>
+      </MarkKey>
       <MarkKey mark={{ kind: 'ornament', ornament: 'slashed-turn' }} label={t('marks.slashedTurn')}>
         <PaletteGlyph smufl="ornamentTurnSlash" em={40} />
       </MarkKey>
       <MarkKey mark={{ kind: 'ornament', ornament: 'haydn' }} label={t('marks.haydn')}>
         <PaletteGlyph smufl="ornamentHaydn" em={40} />
+      </MarkKey>
+      <MarkKey mark={{ kind: 'ornament', ornament: 'schleifer' }} label={t('marks.schleifer')}>
+        <PaletteGlyph smufl="ornamentSchleifer" em={40} />
       </MarkKey>
     </>
   )
@@ -539,12 +551,7 @@ const PEDALS = [
 export function PedalKeys() {
   const { t } = useTranslation('editor')
   return PEDALS.map(({ pedal, glyph, label }) => (
-    <MarkKey
-      key={pedal}
-      mark={{ kind: 'pedal', pedal }}
-      label={t(label)}
-      tool={pedal === 'down' ? 'pedal' : undefined}
-    >
+    <MarkKey key={pedal} mark={{ kind: 'pedal', pedal }} label={t(label)}>
       <span aria-hidden className={MUSIC}>
         {glyph}
       </span>

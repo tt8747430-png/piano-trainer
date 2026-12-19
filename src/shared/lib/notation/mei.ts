@@ -1,6 +1,7 @@
+import { joinArpeggios } from './arpeggios'
 import {
   endingLabel,
-  endingPasses,
+  endingToken,
   sameEnding,
   printedBarNumber,
   isUprightExpression,
@@ -56,7 +57,9 @@ import {
 } from '@/shared/lib/music'
 import {
   clefIn,
+  type ChangeLabelKind,
   type Duration,
+  crossedStaff,
   isSingleStaff,
   type Measure,
   type Score,
@@ -66,13 +69,15 @@ import {
   type StaffId,
 } from './types'
 import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
-import { barStartOf, beamedStems, beamPlan, type NotationStyle } from './beams'
+import { barStartOf, beamedStems, beamPlan, NOTATION_STYLE, type NotationStyle } from './beams'
 import { isUsualTuplet, ticksOf } from './values'
 import { escapeXml } from './escape'
 import { faceAttrs, facedText, rendOf, styledStaffText } from './text-mei'
 import { paragraphLook, type StyleLayers, type TextLook } from './text-styles'
+import { runningHeads, type PageHeads } from './running-heads'
 import {
   barMarkId,
+  changeLabelId,
   chordId,
   featherBeamId,
   graceId,
@@ -119,8 +124,9 @@ interface MeiOptions {
   readonly timeBefore?: TimeSignature | undefined
   readonly next?: NextLine | undefined
   readonly labels?: StaffLabels | undefined
-  readonly systemBars?: number | undefined
   readonly systemStarts?: readonly number[] | undefined
+  readonly bars?: { readonly from: number; readonly to: number } | undefined
+  readonly heads?: PageHeads | undefined
   readonly chordPrint?: ChordPrint | undefined
   readonly style?: NotationStyle | undefined
   readonly credits?: HeadCredits | undefined
@@ -162,7 +168,7 @@ const typed = (...kinds: readonly (string | false | undefined)[]): string => {
   return kept.length > 0 ? ` type="${kept.join(' ')}"` : ''
 }
 
-export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement' | 'meterChange'>
+export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'meterChange'>
 
 function tupletLook(
   style: NotationStyle | undefined,
@@ -192,7 +198,9 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const number = (staff: StaffId) => staves.indexOf(staff) + 1
   const piano: readonly StaffId[] = staves.filter((staff) => !isSingleStaff(staff))
   const single = staves.filter(isSingleStaff)
-  const first = score.measures[0]
+  const from = options.bars?.from ?? 0
+  const to = options.bars?.to ?? score.measures.length
+  const first = score.measures[from]
   const nameOf = (staff: StaffId) =>
     isSingleStaff(staff) ? labels[staff] : piano.length === 1 ? labels.piano : undefined
   const staffDef = (staff: StaffId, named = true) => {
@@ -225,15 +233,12 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     ]
   })
   const time = first?.time ?? null
+  const ahead = timeBefore ?? score.measures[from - 1]?.time
   const continues =
-    first?.movement !== true &&
-    timeBefore !== undefined &&
-    time !== null &&
-    timeBefore.count === time.count &&
-    timeBefore.unit === time.unit
-  const scoreDef = `<scoreDef ${meterAttrs(time, score)}${continues || score.timeHidden ? ' meter.visible="false"' : ''} key.sig="${keySig(
+    ahead !== undefined && time !== null && ahead.count === time.count && ahead.unit === time.unit
+  const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${continues || timeHiddenFrom(score)[from] === true ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
-  )}"><staffGrp>${singleDefs.join('')}${
+  )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${singleDefs.join('')}${
     piano.length > 1
       ? `<staffGrp symbol="brace" bar.thru="true">${
           labels.piano === undefined ? '' : label(labels.piano)
@@ -244,21 +249,24 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   }</staffGrp></scoreDef>`
 
   const writer = new Writer(score, staves, options)
+  const hiddenAt = timeHiddenFrom(score)
   const body: (string | (() => string))[] = []
   let ending: Measure | undefined
-  for (let index = 0; index < score.measures.length; index += 1) {
+  for (let index = from; index < to; index += 1) {
     const measure = score.measures[index]
     if (!measure) continue
     if (!sameEnding(measure, ending)) {
       if (ending?.ending !== undefined) body.push('</ending>')
       if (measure.ending !== undefined)
         body.push(
-          `<ending xml:id="${barMarkId(index, 'ending')}" n="${endingPasses(measure)}" label="${endingLabel(measure)}">`,
+          `<ending xml:id="${barMarkId(index, 'ending')}" n="${endingToken(measure)}" label="${endingLabel(measure)}">`,
         )
       ending = measure
     }
-    const before = score.measures[index - 1]
-    const changes = before ? changedAttrs(score, measure, before) : ''
+    const before = index > from ? score.measures[index - 1] : undefined
+    const changes = before
+      ? changedAttrs(score, measure, before, options.style, hiddenAt[index] === true)
+      : ''
     const keys = before && changes.includes('key.sig') ? staffKeys(score, measure, staves) : ''
     if (changes)
       body.push(
@@ -267,15 +275,14 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
           : `<scoreDef${changes}/>`,
       )
     const resting = restRun(score.measures, index)
-    const { systemBars, systemStarts } = options
-    if (index > 0 && ((systemBars && index % systemBars === 0) || systemStarts?.includes(index)))
-      body.push('<sb/>')
+    if (index > from && options.systemStarts?.includes(index)) body.push('<sb/>')
     body.push(writer.measure(measure, index, resting))
     index += Math.max(resting - 1, 0)
   }
   if (ending !== undefined) body.push('</ending>')
   const last = score.measures.at(-1)
-  if (options.next && last) body.push(courtesy(score, last, options.next, staves))
+  if (options.next && last)
+    body.push(courtesy(score, last, options.next, staves, options.style, hiddenAt[to - 1] === true))
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -382,6 +389,14 @@ const RIGHT: Readonly<Record<Barline, string>> = {
   dashed: 'dashed',
   dotted: 'dotted',
   heavy: 'heavy',
+  heavyDouble: 'dblheavy',
+  tick: 'single',
+  short: 'single',
+  invisible: 'invis',
+}
+const BAR_PLACE: Readonly<Partial<Record<Barline, string>>> = {
+  tick: ' bar.len="2" bar.place="7"',
+  short: ' bar.len="4" bar.place="2"',
 }
 
 const harmText = (
@@ -428,15 +443,36 @@ const meterAttrs = (
   return `meter.count="${figures.count}" meter.unit="${figures.unit}"${symbol ? ` meter.sym="${symbol}"` : ''}`
 }
 
-function changedAttrs(score: Score, measure: NextLine, before: NextLine): string {
+const cancels = (style: NotationStyle | undefined, from: number, to: number): boolean => {
+  const rule = style?.keyCancellation ?? NOTATION_STYLE.keyCancellation
+  return from !== 0 && (rule === 'always' || (rule === 'toOpen' && to === 0))
+}
+
+export function timeHiddenFrom(score: Score): boolean[] {
+  let hidden = score.timeHidden === true
+  return score.measures.map((measure) => {
+    if (measure.meterChange) hidden = measure.meterChange.hidden === true
+    return hidden
+  })
+}
+
+function changedAttrs(
+  score: Score,
+  measure: NextLine,
+  before: NextLine,
+  style: NotationStyle | undefined,
+  hidden: boolean,
+): string {
   const time =
-    measure.movement === true ||
     before.time.count !== measure.time.count ||
-    before.time.unit !== measure.time.unit
-      ? ` ${meterAttrs(measure.time, score, measure.meterChange)}`
+    before.time.unit !== measure.time.unit ||
+    measure.meterChange?.hidden !== undefined
+      ? ` ${meterAttrs(measure.time, score, measure.meterChange)}${hidden ? ' meter.visible="false"' : ''}`
       : ''
   const keyOf = (m: NextLine) => keySignature(m.key ?? score.key)
-  const key = keyOf(before) !== keyOf(measure) ? ` key.sig="${keySig(keyOf(measure))}"` : ''
+  const [from, to] = [keyOf(before), keyOf(measure)]
+  const cancel = cancels(style, from, to) ? ' keysig.cancelaccid="before"' : ''
+  const key = from !== to ? ` key.sig="${keySig(to)}"${cancel}` : ''
   return `${time}${key}`
 }
 
@@ -453,8 +489,21 @@ const staffKeys = (score: Score, measure: NextLine, staves: readonly StaffId[]):
     })
     .join('')
 
-function courtesy(score: Score, last: Measure, next: NextLine, staves: readonly StaffId[]): string {
-  const attrs = changedAttrs(score, next, last)
+function courtesy(
+  score: Score,
+  last: Measure,
+  next: NextLine,
+  staves: readonly StaffId[],
+  style: NotationStyle | undefined,
+  hidden: boolean,
+): string {
+  const attrs = changedAttrs(
+    score,
+    next,
+    last,
+    style,
+    next.meterChange ? next.meterChange.hidden === true : hidden,
+  )
   const keyed = attrs.includes('key.sig')
   const clefs = staves
     .map((staff, index) => {
@@ -488,11 +537,18 @@ interface Layer {
   readonly key: string
   readonly n: number
   readonly lyrics?: ScoreVoice['lyrics']
+  readonly up?: true
 }
 
 const layerOf = (staff: StaffId, voice: ScoreVoice, index: number): Layer => {
   const n = layerNumber(voice, index)
-  return { staff, key: `${staff} ${n}`, n, ...(voice.lyrics ? { lyrics: voice.lyrics } : {}) }
+  return {
+    staff,
+    key: `${staff} ${n}`,
+    n,
+    ...(voice.lyrics ? { lyrics: voice.lyrics } : {}),
+    ...(voice.stem === 'up' ? { up: true } : {}),
+  }
 }
 
 interface Opened {
@@ -612,15 +668,22 @@ function beamOpen(
     )
   const first = events[index]
   const tick = first?.tick ?? 0
-  const lift = first?.kind === 'notes' ? first.marks?.offsets : undefined
-  const head = lift?.beamHead ?? 0
-  const tail = lift?.beamTail ?? 0
+  const lift = first?.kind === 'notes' ? first.marks?.offset : undefined
+  const head = lift?.beamHead?.y ?? 0
+  const tail = lift?.beamTail?.y ?? 0
   if (marked?.kind !== 'notes')
     return head || tail
       ? `<beam xml:id="${liftBeamId(layer.staff, tick, layer.n, head, tail)}"${place}>`
       : `<beam${place}>`
   const form = marked.marks?.featherAccel ? 'acc' : 'rit'
   return `<beam xml:id="${featherBeamId(layer.staff, tick, layer.n, form)}" form="${form}"${place}>`
+}
+
+const CHANGE_LABEL_STYLE: Readonly<Record<ChangeLabelKind, string | undefined>> = {
+  instrument: 'paragraph.instrumentchangelabels',
+  warning: 'paragraph.instrumentchangelabels',
+  divisi: undefined,
+  unison: undefined,
 }
 
 const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/
@@ -685,7 +748,7 @@ class Writer {
     const attrs = [
       `xml:id="m-${index}"`,
       `n="${printedBarNumber(this.score.measures, index, this.score.pickup === true)}"`,
-      last.barline ? `right="${RIGHT[last.barline]}"` : '',
+      last.barline ? `right="${RIGHT[last.barline]}"${BAR_PLACE[last.barline] ?? ''}` : '',
       measure.repeatStart ? 'left="rptstart"' : '',
     ].filter(Boolean)
     const controls: string[] = []
@@ -725,13 +788,13 @@ class Writer {
             `<harm staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs(this.looks.chords))}</harm>`,
           )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
-    for (const { tick, kind, place, level } of measure.pedal ?? []) {
+    for (const { tick, kind, offset, level } of measure.pedal ?? []) {
       controls.push(
-        `<pedal xml:id="${pedalId(tick)}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"${place?.x ? ` ho="${place.x}"` : ''}${place?.y ? ` vo="${place.y}"` : ''}/>`,
+        `<pedal xml:id="${pedalId(tick)}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"${offset?.x ? ` ho="${offset.x}"` : ''}${offset?.y ? ` vo="${offset.y}"` : ''}/>`,
       )
       if (level !== undefined)
         controls.push(
-          `<dir staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(place?.x ?? 0) - 4}" vo="${(place?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
+          `<dir staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(offset?.x ?? 0) - 4}" vo="${(offset?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
         )
     }
     if (measure.tempo !== undefined)
@@ -754,6 +817,20 @@ class Writer {
       controls.push(
         `<reh xml:id="${barMarkId(index, 'rehearsal')}" staff="${top}" tstamp="0" place="above">${rendOf(letter, `${this.looks.rehearsal.border ? ' rend="box"' : ''}${faceAttrs(this.looks.rehearsal)}`)}</reh>`,
       )
+    for (const [nth, label] of (measure.labels ?? []).entries())
+      if (this.staves.includes(label.staff))
+        controls.push(
+          `<dir xml:id="${changeLabelId(index, label.kind, nth)}" staff="${this.number(label.staff)}" tstamp="${at(label.tick)}" place="above">${
+            styledStaffText(
+              {
+                text: label.text,
+                textStyle: CHANGE_LABEL_STYLE[label.kind],
+              },
+              this.options.styles ?? [],
+              changeLabelId(index, label.kind, nth),
+            ).xml
+          }</dir>`,
+        )
     if (measure.segno)
       controls.push(
         `<dir xml:id="${barMarkId(index, 'segno')}" staff="${top}" tstamp="1" place="above">𝄋</dir>`,
@@ -780,7 +857,7 @@ class Writer {
         if (open.bracket) this.closeBracket(open)
       }
     return () =>
-      `<measure ${attrs.join(' ')}>${staves.join('')}${controls.join('')}${(this.spans.get(index) ?? []).join('')}</measure>`
+      `<measure ${attrs.join(' ')}>${staves.join('')}${joinArpeggios(controls).join('')}${(this.spans.get(index) ?? []).join('')}</measure>`
   }
 
   private ossia(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
@@ -929,12 +1006,12 @@ class Writer {
       return `<rest xml:id="${id}" ${dur}${event.hidden ? ' type="hidden"' : ''}/>`
     }
     const marks = event.marks
-    const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offsets?.stem ? ` stem.len="${STEM_LENGTH + marks.offsets.stem}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
+    const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offset?.stem?.y ? ` stem.len="${STEM_LENGTH + marks.offset.stem.y}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
     const artics = (marks?.articulations ?? [])
       .flatMap((artic) =>
         ARTIC[artic]
           ? [
-              `<artic xml:id="${markId(staff, event.tick, inLayer, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}${marks?.offsets?.[artic] ? ` vo="${marks.offsets[artic]}"` : ''}${marks?.shifts?.[artic] ? ` ho="${marks.shifts[artic]}"` : ''}/>`,
+              `<artic xml:id="${markId(staff, event.tick, inLayer, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}${marks?.offset?.[artic]?.y ? ` vo="${marks.offset[artic].y}"` : ''}${marks?.offset?.[artic]?.x ? ` ho="${marks.offset[artic].x}"` : ''}/>`,
             ]
           : [],
       )
@@ -953,8 +1030,8 @@ class Writer {
       carried.delete(written.midi)
       const side = marks?.tieSide ?? (from ? this.tieSides.get(from) : undefined)
       const lift = `tie${written.midi}-${written.into ?? 0}`
-      const head = marks?.offsets?.[`${lift}-h`] ?? 0
-      const tail = marks?.offsets?.[`${lift}-t`] ?? 0
+      const head = marks?.offset?.[`${lift}-h`]?.y ?? 0
+      const tail = marks?.offset?.[`${lift}-t`]?.y ?? 0
       const raised = head || tail ? ` type="lift-${head}_${tail}"` : ''
       if (from)
         this.startMeasureOf(from, controls).push(
@@ -997,7 +1074,7 @@ class Writer {
         marks?.slash
           ? `head.shape="slash" loc="4"${marks.slash === 'beat' ? ' stem.visible="false"' : ''}`
           : '',
-        written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',
+        written.cross ? `staff="${this.number(crossedStaff(staff, written.cross))}"` : '',
         written.role || marks?.ink
           ? `type="${[written.role && `role-${written.role}`, marks?.ink && `ink-${marks.ink}`].filter(Boolean).join(' ')}"${written.role ? ' head.fill="solid"' : ''}`
           : '',
@@ -1118,8 +1195,8 @@ class Writer {
           line: marks.octave,
           measure: this.index,
           last: id,
-          ...(marks.offsets?.octave ? { vo: marks.offsets.octave } : {}),
-          ...(marks.shifts?.octave ? { ho: marks.shifts.octave } : {}),
+          ...(marks.offset?.octave?.y ? { vo: marks.offset.octave.y } : {}),
+          ...(marks.offset?.octave?.x ? { ho: marks.offset.octave.x } : {}),
         }
     }
     if (marks?.bracket) {
@@ -1130,8 +1207,8 @@ class Writer {
           line: marks.bracket,
           measure: this.index,
           last: id,
-          ...(marks.offsets?.bracket ? { vo: marks.offsets.bracket } : {}),
-          ...(marks.shifts?.bracket ? { ho: marks.shifts.bracket } : {}),
+          ...(marks.offset?.bracket?.y ? { vo: marks.offset.bracket.y } : {}),
+          ...(marks.offset?.bracket?.x ? { ho: marks.offset.bracket.x } : {}),
         }
     }
     this.spanEnds(id, staff, controls)
@@ -1168,14 +1245,14 @@ class Writer {
     const n = this.number(staff)
     const ref = `startid="#${id}"`
     const own = (kind: string) => {
-      const by = marks.offsets?.[kind]
-      const along = marks.shifts?.[kind]
+      const by = marks.offset?.[kind]?.y
+      const along = marks.offset?.[kind]?.x
       return `xml:id="${markId(staff, at.tick, layer.n, kind)}"${by ? ` vo="${by}"` : ''}${along ? ` ho="${along}"` : ''}`
     }
     const above = staff !== 'bass'
     if (marks.dynamic)
       controls.push(
-        `<dynam ${own('dynamic')}${marks.markSize ? ` type="size-${marks.markSize}"` : ''} staff="${n}" ${ref} place="below">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}${marks.dynamicWords ? ` ${escapeXml(marks.dynamicWords)}` : ''}</dynam>`,
+        `<dynam ${own('dynamic')}${marks.markSize ? ` type="size-${marks.markSize}"` : ''} staff="${n}" ${ref} place="${layer.up && marks.dynamicVoice ? 'above' : 'below'}">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}${marks.dynamicWords ? ` ${escapeXml(marks.dynamicWords)}` : ''}</dynam>`,
       )
     const glyph = marks.expression && expressionGlyph(marks.expression)
     if (glyph)
@@ -1272,10 +1349,16 @@ function ornamentOf(ornament: Ornament | undefined, staff: number, ref: string):
       return `<turn staff="${staff}" ${ref}/>`
     case 'inverted-turn':
       return `<turn staff="${staff}" ${ref} form="lower"/>`
+    case 'delayed-turn':
+      return `<turn staff="${staff}" ${ref} delayed="true"/>`
+    case 'delayed-inverted-turn':
+      return `<turn staff="${staff}" ${ref} form="lower" delayed="true"/>`
     case 'slashed-turn':
       return `<dir type="smufl-ornamentTurnSlash" staff="${staff}" ${ref} place="above"><rend>\u00a0</rend></dir>`
     case 'haydn':
       return `<dir type="smufl-ornamentHaydn" staff="${staff}" ${ref} place="above"><rend>\u00a0</rend></dir>`
+    case 'schleifer':
+      return `<dir type="smufl-ornamentSchleifer" staff="${staff}" ${ref} place="above"><rend>\u00a0</rend></dir>`
     default:
       return null
   }

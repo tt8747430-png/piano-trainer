@@ -7,10 +7,10 @@ import {
   Trash2,
   type LucideIcon,
 } from 'lucide-react'
-import type { BarAct } from '@/entities/settings'
+import type { BarAction } from '@/entities/settings'
 import type { Paint } from '@/shared/ui'
 
-export const BAR_ICONS: Readonly<Record<BarAct, LucideIcon>> = {
+export const BAR_ICONS: Readonly<Record<BarAction, LucideIcon>> = {
   favourite: Heart,
   edit: Pencil,
   move: FolderInput,
@@ -19,7 +19,7 @@ export const BAR_ICONS: Readonly<Record<BarAct, LucideIcon>> = {
   delete: Trash2,
 }
 
-export const BAR_PAINTS: Readonly<Record<BarAct, Paint>> = {
+export const BAR_PAINTS: Readonly<Record<BarAction, Paint>> = {
   favourite: 'sand',
   edit: 'grass',
   move: 'sky',

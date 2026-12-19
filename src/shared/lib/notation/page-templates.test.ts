@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest'
+import {
+  frameTexts,
+  holdsMusic,
+  knownTemplates,
+  laidPages,
+  pageTemplateOf,
+  savedLayoutPages,
+  templateIdOf,
+  withOverride,
+  withoutTitles,
+  type FrameFacts,
+  type PageTemplate,
+} from './page-templates'
+import { runningHeads } from './running-heads'
+
+const FACTS: FrameFacts = {
+  flowTitle: 'Romashki',
+  composer: ['Music: A'],
+  lyricist: ['Words: B', 'Translation: C'],
+  arranger: [],
+  copyright: '© 2026',
+}
+
+describe('page templates as Dorico has them', () => {
+  it('gives the first page the First template and every other page the Default one', () => {
+    expect(pageTemplateOf(undefined, 1).id).toBe('first')
+    expect(pageTemplateOf(undefined, 2).id).toBe('default')
+    expect(holdsMusic(pageTemplateOf(undefined, 7))).toBe(true)
+  })
+
+  it('fills the First template’s frames with the song’s title, credits and copyright', () => {
+    const texts = frameTexts(pageTemplateOf(undefined, 1), FACTS, [])
+    expect(texts.map(({ id, place, align, lines }) => ({ id, place, align, lines }))).toEqual([
+      { id: 'title', place: 'head', align: 'centre', lines: ['Romashki'] },
+      { id: 'lyricist', place: 'head', align: 'left', lines: ['Words: B', 'Translation: C'] },
+      { id: 'composer', place: 'head', align: 'right', lines: ['Music: A'] },
+      { id: 'copyright', place: 'foot', align: 'centre', lines: ['© 2026'] },
+    ])
+    expect(texts[0]?.look.size).toBeGreaterThan(texts[1]?.look.size ?? 0)
+  })
+
+  it('numbers the Default page on the outside and leaves out frames with nothing in them', () => {
+    expect(frameTexts(pageTemplateOf(undefined, 2), FACTS, [])).toMatchObject([
+      { id: 'page', align: 'outside', lines: ['{@page@}'] },
+    ])
+    expect(
+      frameTexts(pageTemplateOf(undefined, 1), { ...FACTS, copyright: undefined }, []),
+    ).not.toContainEqual(expect.objectContaining({ id: 'copyright' }))
+  })
+
+  it('lets a page use another template and takes the override off when it is the page’s own', () => {
+    const pages = withOverride(undefined, 3, 'blank')
+    expect(pages).toEqual({ overrides: { 3: { template: 'blank' } } })
+    expect(templateIdOf(pages, 3)).toBe('blank')
+    expect(holdsMusic(pageTemplateOf(pages, 3))).toBe(false)
+    expect(withOverride(pages, 3, 'default')).toBeUndefined()
+  })
+
+  it('reads only what it knows from a save', () => {
+    const own: PageTemplate = {
+      id: 'quiet',
+      kind: 'custom',
+      name: 'Quiet',
+      frames: [{ id: 'music', kind: 'music', box: { top: 10 } }],
+    }
+    expect(
+      savedLayoutPages({
+        templates: [own, { id: 'Bad Id', kind: 'custom', frames: [] }],
+        overrides: {
+          2: { template: 'quiet' },
+          0: { template: 'first' },
+          4: { template: 'nowhere' },
+        },
+      }),
+    ).toEqual({ templates: [own], overrides: { 2: { template: 'quiet' } } })
+    expect(savedLayoutPages({ overrides: {} })).toBeUndefined()
+    expect(knownTemplates({ templates: [own] }).map((each) => each.id)).toEqual([
+      'first',
+      'default',
+      'title',
+      'blank',
+      'quiet',
+    ])
+  })
+
+  it('lays music on the pages whose template holds a music frame', () => {
+    const laid = laidPages([['a', 'b'], ['c']], withOverride(undefined, 1, 'title'))
+    expect(laid.map((page) => [page.number, page.template.id, page.items])).toEqual([
+      [1, 'title', []],
+      [2, 'default', ['a', 'b']],
+      [3, 'default', ['c']],
+    ])
+    expect(withoutTitles(pageTemplateOf(undefined, 1)).frames.map((frame) => frame.id)).toEqual([
+      'copyright',
+      'music',
+    ])
+  })
+
+  it('writes the frames as the engraver’s page head and foot, the page number a running number', () => {
+    const heads = {
+      first: frameTexts(pageTemplateOf(undefined, 1), FACTS, []),
+      later: frameTexts(pageTemplateOf(undefined, 2), FACTS, []),
+    }
+    const written = runningHeads(heads, [])
+    expect(written).toContain(
+      '<pgHead func="first"><rend xml:id="pf-first-title" halign="center" valign="top" fontsize="231%">Romashki</rend>',
+    )
+    expect(written).toContain(
+      '<rend xml:id="pf-first-lyricist" halign="left" valign="middle" fontsize="100%">Words: B<lb/>Translation: C</rend>',
+    )
+    expect(written).toContain(
+      '<pgHead func="all"><rend xml:id="pf-all-page-outside" halign="right" valign="top" fontsize="77%"><num label="page">1</num></rend></pgHead>',
+    )
+    expect(written).toContain('<pgFoot func="first">')
+    expect(written).not.toContain('<pgFoot func="all">')
+  })
+})

@@ -40,7 +40,6 @@ export { ScaleIcon } from './icons/ScaleIcon'
 export { KeysIcon } from './icons/KeysIcon'
 export { SoloIcon } from './icons/SoloIcon'
 export { FilterIcon } from './icons/FilterIcon'
-export { LessonIcon } from './icons/LessonIcon'
 export { SelectionBarIcon } from './icons/SelectionBarIcon'
 export { ViewIcon } from './icons/ViewIcon'
 export { PAGE_PICTURE_IDS, PAGE_PICTURES } from './page-pictures'
@@ -176,7 +175,7 @@ export { PageSection, PhonePage } from './PhonePage'
 export { FormDialog } from './FormDialog'
 export { PhoneMenuRule, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'
 export { DialogField } from './DialogField'
-export { ActSearch, type SearchedAct } from './ActSearch'
+export { ActionSearch, type SearchedAction } from './ActionSearch'
 export { Rail, RailButton, RailPanel } from './Rail'
 export { ControlsPanel } from './ControlsPanel'
 export { RailPanelWindow, RailPanelWidth, type PanelMode, type PanelWindow } from './rail-panel'
@@ -203,3 +202,11 @@ export { DeleteGroup, type DeleteConfirm } from './DeleteGroup'
 export { ItemRows } from './ItemRows'
 export { SeeAll } from './SeeAll'
 export { ROW_CONTROL } from './row-control'
+export {
+  COVER_PAINTS,
+  COVER_PICTURES,
+  isCoverPicture,
+  type CoverLook,
+  type CoverPaint,
+  type CoverPicture,
+} from './cover-look'

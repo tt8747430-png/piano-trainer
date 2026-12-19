@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
-import { useFolderName, useLibraryLayout } from '@/entities/library'
+import { usePlaylistName, useLibraryLayout } from '@/entities/library'
 import { entryTitles, useRepertoire, useSongsRepository } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { useGroups } from '@/shared/lib/groups'
-import { folderShareOf } from './folder-share'
+import { playlistShareOf } from './playlist-share'
 import type { GroupsData } from './use-groups-data'
 
 const SETTLE_MS = 1500
@@ -13,7 +13,7 @@ export function useKeepSharesCurrent(data: GroupsData, onWritten: () => void): v
   const layout = useLibraryLayout()
   const repertoire = useRepertoire()
   const songs = useSongsRepository()
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   const locale = useLocale()
   useEffect(() => {
     if (data.kind !== 'ready') return
@@ -21,11 +21,11 @@ export function useKeepSharesCurrent(data: GroupsData, onWritten: () => void): v
     if (mine.length === 0) return
     const timer = setTimeout(() => {
       const writes = mine.flatMap((share) => {
-        const folder = layout.folders.find((each) => each.id === share.folderKey)
-        if (!folder) return []
-        const now = folderShareOf(
-          folder,
-          nameOf(folder),
+        const playlist = layout.playlists.find((each) => each.id === share.playlistKey)
+        if (!playlist) return []
+        const now = playlistShareOf(
+          playlist,
+          nameOf(playlist),
           songs,
           (id) => {
             const entry = repertoire.entry(id)

@@ -17,9 +17,9 @@ import { KeysIcon } from './icons/KeysIcon'
 
 export const BUILT_IN_AVATARS = {
   note: { icon: Music, paint: 'yellow' },
-  quavers: { icon: Music2, paint: 'sky' },
+  eighthNotes: { icon: Music2, paint: 'sky' },
   beamed: { icon: Music3, paint: 'grass' },
-  semiquavers: { icon: Music4, paint: 'lilac' },
+  sixteenthNotes: { icon: Music4, paint: 'lilac' },
   piano: { icon: KeysIcon, paint: 'sand' },
   guitar: { icon: Guitar, paint: 'grass' },
   drum: { icon: Drum, paint: 'yellow' },

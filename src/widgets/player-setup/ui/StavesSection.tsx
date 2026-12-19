@@ -1,5 +1,6 @@
 import { MicVocal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { isStaffId } from '@/shared/lib/notation'
 import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import {
   trackOf,
@@ -10,12 +11,12 @@ import {
 } from '@/features/playback'
 import { onlyTheChords, setSound, setStaffVolume } from '@/features/preferences'
 import { clefGlyph } from '@/shared/lib/music'
-import { RECORDING_SYNC } from '@/entities/piece'
+import { RECORDING_OFFSET } from '@/entities/piece'
 import { Group, Stepper, VolumeSlider } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Switch } from '@/shared/ui/primitives/switch'
 
-export interface RecordingSync {
+export interface RecordingOffset {
   readonly ms: number
   readonly onChange: (ms: number) => void
 }
@@ -23,23 +24,24 @@ export interface RecordingSync {
 export function StavesSection({
   tracks,
   staves,
-  sync,
+  offset,
   onChange,
 }: {
   tracks: readonly ScoreTrack[]
   staves: PlayerStaves
-  sync?: RecordingSync | undefined
+  offset?: RecordingOffset | undefined
   onChange: (id: TrackId, change: Partial<TrackChoice>) => void
 }) {
   const { t } = useTranslation(['player', 'music'])
   const inSight = tracks.filter((track) => track.drawn && trackOf(staves, track.id).show).length
   const settings = useSettingsStoreApi()
   const sound = useSettings(selectSound)
-  const volume = (id: TrackId) => (id === 'recording' ? sound.recording : (sound.staves[id] ?? 100))
-  const setVolume = (id: TrackId, percent: number) =>
-    id === 'recording'
-      ? setSound(settings, { recording: percent })
-      : setStaffVolume(settings, id, percent)
+  const volume = (id: TrackId) =>
+    id === 'recording' ? sound.recording : isStaffId(id) ? (sound.staves[id] ?? 100) : 100
+  const setVolume = (id: TrackId, percent: number) => {
+    if (id === 'recording') setSound(settings, { recording: percent })
+    else if (isStaffId(id)) setStaffVolume(settings, id, percent)
+  }
   return (
     <Group surface="bare" title={t('staves.title')} info={t('staves.about')}>
       <div role="group" aria-label={t('staves.title')} className="overflow-hidden card">
@@ -103,15 +105,15 @@ export function StavesSection({
                       value={volume(track.id)}
                       onChange={(percent) => setVolume(track.id, percent)}
                     />
-                    {track.id === 'recording' && sync ? (
+                    {track.id === 'recording' && offset ? (
                       <div className="mt-2 flex flex-col gap-1">
                         <span className="text-sm text-muted-foreground">{t('staves.sync')}</span>
                         <Stepper
                           label={t('staves.sync')}
-                          value={sync.ms}
-                          min={RECORDING_SYNC.min}
-                          max={RECORDING_SYNC.max}
-                          step={RECORDING_SYNC.step}
+                          value={offset.ms}
+                          min={RECORDING_OFFSET.min}
+                          max={RECORDING_OFFSET.max}
+                          step={RECORDING_OFFSET.step}
                           format={(ms) =>
                             ms === 0
                               ? t('staves.inTime')
@@ -121,7 +123,7 @@ export function StavesSection({
                           }
                           decrease={t('staves.earlier')}
                           increase={t('staves.later')}
-                          onChange={sync.onChange}
+                          onChange={offset.onChange}
                         />
                       </div>
                     ) : null}

@@ -2,10 +2,11 @@ import type { StoreApi } from 'zustand/vanilla'
 import { createSavedStore, isRecord, type SavingOptions } from '@/shared/lib'
 import { HISTORY_STEPS } from './steps'
 import type { PieceMusic } from './music'
-import { musicOfSaved } from './store'
+import { musicOfSaved } from './saved-music'
+import { savedMusic } from './flows'
 
 const HISTORY_STORAGE_KEY = 'pt-history'
-export const HISTORY_VERSION = 9
+export const HISTORY_VERSION = 15
 
 const MOMENTS_KEPT = 40
 export const MOMENT_SPAN_MS = 10 * 60 * 1000
@@ -35,6 +36,7 @@ export const createHistoryStore = (saving: SavingOptions = {}): HistoryStore =>
       version: HISTORY_VERSION,
       initial: INITIAL,
       read: sanitize,
+      write: savedHistory,
       steps: HISTORY_STEPS,
     },
     saving,
@@ -72,6 +74,15 @@ function sanitize(persisted: unknown): HistoryState {
     }
   return { moments }
 }
+
+export const savedHistory = (state: HistoryState): unknown => ({
+  moments: Object.fromEntries(
+    Object.entries(state.moments).map(([key, list]) => [
+      key,
+      list.map((moment) => ({ ...moment, music: savedMusic(moment.music) })),
+    ]),
+  ),
+})
 
 export function withMoment(moments: readonly Moment[], moment: Moment): readonly Moment[] {
   const [newest, ...older] = moments

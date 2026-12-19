@@ -7,9 +7,9 @@ import {
   unrollRepeats,
   emptyTrailingBars,
   splitBar,
-  toggleLine,
-  removeLines,
-  intoOneLine,
+  toggleSystemBreak,
+  removeSystemBreaks,
+  intoOneSystem,
   type BarRange,
 } from './bars'
 import { snapToChord } from './caret'
@@ -37,7 +37,7 @@ export function chosenBars(state: EditorState): BarRange {
   return { from: index, to: index }
 }
 
-export const linesScope = (state: EditorState): BarRange =>
+export const systemBreaksScope = (state: EditorState): BarRange =>
   state.selection ? chosenBars(state) : { from: 0, to: barsOf(state.draft).length - 1 }
 
 export function chordSet(state: EditorState, chord: Chord): EditorState {
@@ -125,12 +125,12 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
       const next = insertBar(draft, last)
       return commit(state, next, { caret: startOf(next, last + 1), selection: null })
     }
-    case 'newLine':
-      return commit(state, toggleLine(draft, range.from), { selection: null })
-    case 'oneLine':
-      return commit(state, intoOneLine(draft, range), { selection: null })
-    case 'removeLines':
-      return commit(state, removeLines(draft, linesScope(state)), { selection: null })
+    case 'systemBreak':
+      return commit(state, toggleSystemBreak(draft, range.from), { selection: null })
+    case 'oneSystem':
+      return commit(state, intoOneSystem(draft, range), { selection: null })
+    case 'removeSystemBreaks':
+      return commit(state, removeSystemBreaks(draft, systemBreaksScope(state)), { selection: null })
     case 'newSection':
       return commit(state, newSection(draft, range.from), { selection: null })
   }

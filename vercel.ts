@@ -16,6 +16,7 @@ export const NOT_DEPLOYED = [
 
 export const config: VercelConfig = {
   framework: 'vite',
+  git: { deploymentEnabled: { main: true, preview: true, '**': false } },
   buildCommand: 'npm run build',
   ignoreCommand: `git diff --quiet "\${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD -- . ${NOT_DEPLOYED.map((path) => `':(exclude)${path}'`).join(' ')}`,
   rewrites: [routes.rewrite('/((?!assets/).*)', '/index.html')],

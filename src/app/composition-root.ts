@@ -1,9 +1,4 @@
 import {
-  CHORD_SHEETS_STORAGE_KEY,
-  createChordSheetsStore,
-  type ChordSheetsStore,
-} from '@/entities/chord-sheet'
-import {
   createDiagramInversionsStore,
   DIAGRAM_INVERSIONS_STORAGE_KEY,
   type DiagramInversionsStore,
@@ -50,7 +45,6 @@ import {
   catalogProgressionItems,
   catalogProgressionSource,
   composeProgressions,
-  personalProgressionSource,
   progressionStyles,
   type Progressions,
 } from '@/entities/progression-library'
@@ -64,6 +58,7 @@ import {
   practiceCollectionSource,
   PRACTICE_LIBRARY_STORAGE_KEY,
   type PracticeLibraryStore,
+  personalProgressionSource,
 } from '@/entities/practice-library'
 import {
   catalogSongSource,
@@ -72,6 +67,8 @@ import {
   createPiecesStore,
   personalSongSource,
   PIECES_STORAGE_KEY,
+  PIECES_VERSION,
+  cloudChordSheetsTakenIn,
   type HistoryStore,
   type PiecesStore,
   type Songs,
@@ -113,7 +110,12 @@ import { EXPLORE_SAMPLES } from '@/shared/config'
 import { createSamplePublicLibrary } from './explore-samples'
 import { createSupabaseCloud, type CloudSync } from '@/shared/api/sync'
 import { safeLocalStorage, type SavingOptions } from '@/shared/lib'
-import { createSyncRunner, type SyncedSave, type SyncRunner } from '@/shared/lib/sync'
+import {
+  createSyncRunner,
+  type SyncedSave,
+  type SyncRunner,
+  type TakenSyncSave,
+} from '@/shared/lib/sync'
 import type { Services } from '@/shared/lib/services'
 
 export function createServices(): Services {
@@ -134,7 +136,6 @@ export interface Stores {
   readonly views: ViewsStore
   readonly library: LibraryStore
   readonly diagramInversions: DiagramInversionsStore
-  readonly chordSheets: ChordSheetsStore
   readonly notifications: NotificationsStore
   readonly practiceLibrary: PracticeLibraryStore
   readonly personal: PersonalStore
@@ -156,7 +157,6 @@ export function createStores(
     views: createViewsStore(saving),
     library: createLibraryStore(saving),
     diagramInversions: createDiagramInversionsStore(saving),
-    chordSheets: createChordSheetsStore(saving),
     notifications: createNotificationsStore(saving),
     practiceLibrary: createPracticeLibraryStore(saving),
     personal: createPersonalStore(saving, report),
@@ -282,10 +282,17 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
   { table: 'library', key: LIBRARY_STORAGE_KEY },
   { table: 'views', key: VIEWS_STORAGE_KEY },
   { table: 'diagram_inversions', key: DIAGRAM_INVERSIONS_STORAGE_KEY },
-  { table: 'chord_sheets', key: CHORD_SHEETS_STORAGE_KEY },
   { table: 'notifications', key: NOTIFICATIONS_STORAGE_KEY },
   { table: 'practice_library', key: PRACTICE_LIBRARY_STORAGE_KEY },
   { table: 'personal_library', key: PERSONAL_STORAGE_KEY },
+]
+
+const TAKEN_SAVES: readonly TakenSyncSave[] = [
+  {
+    table: 'chord_sheets',
+    into: PIECES_STORAGE_KEY,
+    take: (pieces, sheets) => cloudChordSheetsTakenIn(pieces, sheets, PIECES_VERSION),
+  },
 ]
 
 export function createSync(
@@ -296,6 +303,7 @@ export function createSync(
   return createSyncRunner({
     cloud,
     saves: SYNCED_SAVES,
+    taken: TAKEN_SAVES,
     storage,
     announce: (key) =>
       tabs.dispatchEvent(new StorageEvent('storage', { key, newValue: storage.getItem(key) })),

@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { sheetSetSchemaFor } from '@/entities/chord-sheet/@x/book'
+import { sheetSetSchemaFor } from './sheet-set-schema'
 import { songCollectionsSchemaFor } from '@/entities/piece/@x/book'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 
@@ -35,11 +35,11 @@ const drafted = collectionSchemas(false)
 
 export const collectionSchema = published.collection
 
-export type Collection = v.InferOutput<typeof published.collection>
+export type CollectionRow = v.InferOutput<typeof published.collection>
 export type BookCollection = v.InferOutput<typeof published.book>
 
-export const parseCollection = (id: string, body: unknown): Parsed<Collection> =>
+export const parseCollection = (id: string, body: unknown): Parsed<CollectionRow> =>
   parseRow(published.collection, id, body)
 
-export const parseCollectionDraft = (id: string, body: unknown): Parsed<Collection> =>
+export const parseCollectionDraft = (id: string, body: unknown): Parsed<CollectionRow> =>
   parseRow(drafted.collection, id, body)

@@ -1,0 +1,56 @@
+import {
+  addFlow,
+  deleteFlow,
+  focusFlow,
+  moveFlow,
+  readDraft,
+  renameFlow,
+  setFlowPlayers,
+  splitFlow,
+  writeDraft,
+  type Draft,
+  type FlowId,
+  type PieceMusic,
+  type PlayerId,
+} from '@/entities/piece'
+
+export type MovementEdit =
+  | { readonly kind: 'show'; readonly id: FlowId }
+  | { readonly kind: 'add' }
+  | { readonly kind: 'split'; readonly bar: number }
+  | { readonly kind: 'rename'; readonly id: FlowId; readonly title: string }
+  | {
+      readonly kind: 'players'
+      readonly id: FlowId
+      readonly players: readonly PlayerId[] | undefined
+    }
+  | { readonly kind: 'delete'; readonly id: FlowId }
+  | { readonly kind: 'move'; readonly id: FlowId; readonly by: -1 | 1 }
+
+function edited(music: PieceMusic, edit: MovementEdit): PieceMusic {
+  switch (edit.kind) {
+    case 'show':
+      return focusFlow(music, edit.id)
+    case 'add':
+      return addFlow(music)
+    case 'split':
+      return edit.bar > 0 ? splitFlow(music, edit.bar) : music
+    case 'rename':
+      return renameFlow(music, edit.id, edit.title)
+    case 'players':
+      return setFlowPlayers(music, edit.id, edit.players)
+    case 'delete':
+      return deleteFlow(music, edit.id)
+    case 'move':
+      return moveFlow(music, edit.id, edit.by)
+  }
+}
+
+export const movesCaret = (edit: MovementEdit): boolean =>
+  edit.kind !== 'rename' && edit.kind !== 'move' && edit.kind !== 'players'
+
+export function editMovements(draft: Draft, edit: MovementEdit): Draft {
+  const music = writeDraft(draft)
+  const next = edited(music, edit)
+  return next === music ? draft : readDraft(next)
+}

@@ -58,7 +58,7 @@ export function SheetLines({
   fingers,
   names,
   positions,
-  chordNames,
+  chordSymbols,
   tempos,
   muted,
   onJump,
@@ -86,7 +86,7 @@ export function SheetLines({
   fingers: boolean
   names: boolean
   positions: boolean
-  chordNames: boolean
+  chordSymbols: boolean
   tempos: readonly (number | undefined)[]
   muted: StaffId | undefined
   onJump: (beatGroup: number) => void
@@ -109,8 +109,8 @@ export function SheetLines({
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const upright = useMediaQuery(PHONE_UPRIGHT)
   const phonePage = pages && upright
-  const labels = labelRow(chordNames)
-  const gap = staffGapOf(layout, chordNames)
+  const labels = labelRow(chordSymbols)
+  const gap = staffGapOf(layout, chordSymbols)
   const seen = phonePage ? width - PHONE_PAGE_INSET : width
   const across = Math.min(1, Math.max(LEAST_SCALE, seen / FULL_WIDTH)) * staffScale(layout)
   const scale = phonePage
@@ -127,11 +127,9 @@ export function SheetLines({
         : across
   const margin = pages ? PAGE.margin : 0
   const inner = phonePage ? seen : pages ? PAGE.width - 2 * margin : width
-  const widths = measureWidths(score, scale, chordNames, staffNames)
+  const widths = measureWidths(score, scale, chordSymbols, staffNames)
   const room = inner > 0 ? inner / scale - lineLead(score) : Infinity
-  const most = phonePage
-    ? Math.min(PHONE_PAGE_MOST, layout?.barsPerLine ?? PHONE_PAGE_MOST)
-    : layout?.barsPerLine
+  const most = phonePage ? PHONE_PAGE_MOST : undefined
   const lines = scoreLines(score, performance, { room, widths, most })
 
   const playingBar = performance.beatGroups[current]?.bar
@@ -159,7 +157,7 @@ export function SheetLines({
         performance={performance}
         headings={headings}
         positions={positions}
-        chordNames={chordNames}
+        chordSymbols={chordSymbols}
         tempos={tempos}
         current={here ? current : ELSEWHERE}
         clock={here ? clock : null}
@@ -227,6 +225,8 @@ export function SheetLines({
           height={(each) => labels + scoreHeight(each.score, staves, gap) * scale}
           title={title}
           credits={credits}
+          pages={layout?.pages}
+          styles={[layout?.styles]}
           line={line}
         />
       </section>

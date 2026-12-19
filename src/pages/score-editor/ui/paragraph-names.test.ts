@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PARAGRAPH_STYLE_IDS } from '@/shared/lib/notation'
-import { editor as en } from '@/shared/i18n/locales/en/editor'
-import { editor as ru } from '@/shared/i18n/locales/ru/editor'
+import en from '@/shared/i18n/locales/en/editor.json'
+import ru from '@/shared/i18n/locales/ru/editor.json'
 import { namedParagraph, NAMED_PARAGRAPHS } from './paragraph-names'
 
 describe('the paragraph styles’ names', () => {

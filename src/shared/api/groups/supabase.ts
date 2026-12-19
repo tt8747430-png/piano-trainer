@@ -1,6 +1,6 @@
 import { type NetOptions, netResult, serverError, type ServerError, statusError } from '../network'
 import type { Backend, PianoClient } from '../supabase'
-import type { GroupMember, GroupsPort, LearnerGroup, SharedFolder } from './types'
+import type { GroupMember, GroupsPort, LearnerGroup, SharedPlaylist } from './types'
 
 const answered = <T>({
   data,
@@ -132,9 +132,9 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
       ask(async (client, me) => {
         const rows = answered(
           await client
-            .from('shared_folders')
+            .from('shared_playlists')
             .select(
-              'id, group_id, owner, folder_key, name, picture, paint, can_edit, songs, updated_at',
+              'id, group_id, owner, playlist_key, name, picture, paint, can_edit, songs, updated_at',
             )
             .order('updated_at', { ascending: false }),
         )
@@ -149,10 +149,10 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
                   .in('user_id', owners),
               )
         const nameOf = new Map(named.map((row) => [row.user_id, row.name]))
-        return rows.map((row): SharedFolder => ({
+        return rows.map((row): SharedPlaylist => ({
           id: row.id,
           groupId: row.group_id,
-          folderKey: row.folder_key,
+          playlistKey: row.playlist_key,
           name: row.name,
           picture: row.picture,
           paint: row.paint,
@@ -163,39 +163,39 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
           updatedAt: row.updated_at,
         }))
       }),
-    share: (groupId, folder, canEdit) =>
+    share: (groupId, playlist, canEdit) =>
       ask(async (client) =>
         done(
-          await client.from('shared_folders').upsert(
+          await client.from('shared_playlists').upsert(
             {
               group_id: groupId,
-              folder_key: folder.folderKey,
-              name: folder.name,
-              picture: folder.picture,
-              paint: folder.paint,
-              songs: [...folder.songs],
+              playlist_key: playlist.playlistKey,
+              name: playlist.name,
+              picture: playlist.picture,
+              paint: playlist.paint,
+              songs: [...playlist.songs],
               can_edit: canEdit,
             },
-            { onConflict: 'group_id,owner,folder_key' },
+            { onConflict: 'group_id,owner,playlist_key' },
           ),
         ),
       ),
-    unshare: (groupId, folderKey) =>
+    unshare: (groupId, playlistKey) =>
       ask(async (client, me) =>
         done(
           await client
-            .from('shared_folders')
+            .from('shared_playlists')
             .delete()
             .eq('group_id', groupId)
             .eq('owner', me)
-            .eq('folder_key', folderKey),
+            .eq('playlist_key', playlistKey),
         ),
       ),
     writeSongs: (sharedId, songs) =>
       ask(async (client) =>
         done(
           await client
-            .from('shared_folders')
+            .from('shared_playlists')
             .update({ songs: [...songs] })
             .eq('id', sharedId),
         ),

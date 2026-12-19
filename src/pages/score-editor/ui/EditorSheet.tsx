@@ -11,9 +11,8 @@ import {
   movedSyllable,
   moveMark,
   nudgeable,
-  offsetOf,
+  markOffsetOf,
   tieEndKey,
-  markShiftOf,
   moveSection,
   stretchMark,
   stretchedEnding,
@@ -34,9 +33,18 @@ import {
   type Layer,
   type NoteLayer,
 } from '@/entities/piece'
-import { midi, type CurveSide, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
 import {
-  chordKey,
+  midi,
+  type CurveSide,
+  type Midi,
+  type Offset,
+  type StemSide,
+  type Tick,
+} from '@/shared/lib/music'
+import {
+  chordRef,
+  SYMBOL,
+  type MoveTarget,
   singleStaff,
   staffPlace,
   type NoteRanges,
@@ -56,7 +64,7 @@ import {
 import { useCommentForm } from '../model/comment-form'
 import { useComments } from '../model/use-comments'
 import { say, type TitlePlace } from '@/shared/ui'
-import { shiftedLayout } from '@/features/edit-score'
+import { movedLayout } from '@/features/edit-score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useGestureList } from '../model/use-gesture-list'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
@@ -108,7 +116,7 @@ export function EditorSheet({
   const {
     store,
     heard,
-    actions: { dispatch },
+    actions: { dispatch, run },
     view,
   } = useScoreEditorContext()
   const playhead = useHeardPlayhead(heard)
@@ -237,8 +245,12 @@ export function EditorSheet({
       const current = store.getState().draft
       if (to !== from && !movesChordAlone(current, from, to)) return false
       if (to !== from) dispatch({ type: 'moveChord', from, to, joins })
-      const cleared = shiftedLayout(current.layouts.score ?? {}, chordKey(from), 0, 0)
-      dispatch({ type: 'layout', layout: shiftedLayout(cleared, chordKey(to), x, y), joins: true })
+      const cleared = movedLayout(current.layouts.score, chordRef(from), SYMBOL, null)
+      dispatch({
+        type: 'layout',
+        layout: movedLayout(cleared, chordRef(to), SYMBOL, { x, y }),
+        joins: true,
+      })
       return true
     },
     [dispatch, store],
@@ -262,10 +274,10 @@ export function EditorSheet({
     },
     [dispatch, store],
   )
-  const onLabelShift = useCallback(
-    (key: string, x: number, y: number, joins: boolean) => {
+  const onItemMove = useCallback(
+    (target: MoveTarget, offset: Offset, joins: boolean) => {
       const layout = store.getState().draft.layouts.score ?? {}
-      const next = shiftedLayout(layout, key, x, y)
+      const next = movedLayout(layout, target.ref, target.part, offset)
       if (!joins && JSON.stringify(next) === JSON.stringify(layout)) return false
       dispatch({ type: 'layout', layout: next, joins })
       return true
@@ -357,23 +369,23 @@ export function EditorSheet({
         tick: first,
         end,
         by:
-          offsetOf(store.getState().draft, {
+          markOffsetOf(store.getState().draft, {
             layer: to,
             tick: first,
             kind: end === 'start' ? 'beamHead' : 'beamTail',
-          }) + by,
+          }).y + by,
       }),
     [dispatch, store],
   )
   const onCross = useCallback(
-    (to: 'upper' | 'lower', joins: boolean) => dispatch({ type: 'cross', to, joins }),
+    (to: 'above' | 'below', joins: boolean) => dispatch({ type: 'cross', to, joins }),
     [dispatch],
   )
   const onLineEnd = useCallback(
     (move: 'push' | 'pull', tick: Tick, end: Tick) => {
       const { draft: now } = store.getState()
       dispatch({
-        type: 'lineEnd',
+        type: 'systemEnd',
         move,
         from: barAt(now, tick).index,
         next: barAt(now, end).index,
@@ -421,7 +433,7 @@ export function EditorSheet({
       placeOf: (ref: MarkRef) => {
         const current = store.getState().draft
         return nudgeable(ref)
-          ? { along: markShiftOf(current, ref), by: offsetOf(current, ref) }
+          ? { along: markOffsetOf(current, ref).x, by: markOffsetOf(current, ref).y }
           : null
       },
       onPlace: (along: number, by: number, joins: boolean) => {
@@ -429,9 +441,11 @@ export function EditorSheet({
         dispatch({ type: 'placeMark', along, by, joins })
         return true
       },
-      onFlip: () => dispatch({ type: 'flip' }),
+      onFlip: () => {
+        run('score/flip', 'pointer')
+      },
       onRemove: () => {
-        if (mark) dispatch({ type: 'delete' })
+        if (mark) run('score/delete', 'pointer')
       },
       onCopy: (tick: Tick, layer: NoteLayer) => dispatch({ type: 'copyTo', tick, layer }),
       onArch: (depth: number, joins: boolean) => {
@@ -443,9 +457,10 @@ export function EditorSheet({
         if (!mark) return 0
         const current = store.getState().draft
         if (!mark.kind.startsWith('tie'))
-          return offsetOf(current, { ...mark, kind: end === 'start' ? 'slurHead' : 'slurTail' })
+          return markOffsetOf(current, { ...mark, kind: end === 'start' ? 'slurHead' : 'slurTail' })
+            .y
         const key = tieEndKey(current, mark, end)
-        return key ? offsetOf(current, key) : 0
+        return key ? markOffsetOf(current, key).y : 0
       },
       onSlurEnd: (end: MarkEnd, by: number, joins: boolean) => {
         if (!mark) return false
@@ -461,7 +476,7 @@ export function EditorSheet({
         return true
       },
     }),
-    [mark, moreMarks, dispatch, store],
+    [mark, moreMarks, dispatch, run, store],
   )
   const comments = useComments()
   const chosenComment = useCommentForm((state) => state.chosen)
@@ -504,7 +519,7 @@ export function EditorSheet({
                     onDeselect={onDeselect}
                     placesOf={placesOf}
                     tapsOf={tapsOf}
-                    chordNames={view.chordNames}
+                    chordSymbols={view.chordSymbols}
                     fingers={view.fingers}
                     names={named}
                     lyrics={view.lyrics}
@@ -525,7 +540,7 @@ export function EditorSheet({
                     onClefMove={onClefMove}
                     onEndingStretch={onEndingStretch}
                     onSectionMove={onSectionMove}
-                    onLabelShift={onLabelShift}
+                    onItemMove={onItemMove}
                     onCopyTo={onCopyTo}
                     onBeam={onBeam}
                     onArc={onArc}

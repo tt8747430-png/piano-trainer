@@ -1,0 +1,277 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a learner’s saved chord sheets played by the band > plays each as it did before 1`] = `
+[
+  {
+    "heard": [
+      {
+        "band": "1962:f8563730",
+        "block": "1962:62cbc6b0",
+        "piano": "234:1de88fc3",
+        "style": "pop-1",
+      },
+      {
+        "band": "2054:70a81925",
+        "block": "2054:6337da65",
+        "piano": "234:1de88fc3",
+        "style": "slow-blues",
+      },
+    ],
+    "name": "in hand",
+    "settings": {
+      "bass": {
+        "level": 70,
+        "on": true,
+      },
+      "click": false,
+      "countIn": 1,
+      "drums": {
+        "level": 70,
+        "on": true,
+      },
+      "piano": {
+        "level": 80,
+        "on": true,
+      },
+      "plays": 0,
+      "transpose": 0,
+      "volume": 80,
+    },
+    "style": "pattern:pattern-1",
+    "tempo": 70,
+  },
+  {
+    "heard": [
+      {
+        "band": "1439:257717f5",
+        "block": "1439:3476e58d",
+        "piano": "294:98f0b457",
+        "style": "pop-1",
+      },
+      {
+        "band": "2750:95bcca2",
+        "block": "2750:4ac40c2",
+        "piano": "546:47f99f3b",
+        "style": "slow-blues",
+      },
+    ],
+    "name": "Sunday set",
+    "settings": {
+      "bass": {
+        "level": 70,
+        "on": true,
+      },
+      "click": false,
+      "countIn": 1,
+      "drums": {
+        "level": 70,
+        "on": true,
+      },
+      "piano": {
+        "level": 80,
+        "on": true,
+      },
+      "plays": 0,
+      "transpose": 0,
+      "volume": 80,
+    },
+    "style": "pop-1",
+    "tempo": 72,
+  },
+  {
+    "heard": [
+      {
+        "band": "1369:3d6444b6",
+        "block": "1369:267574a6",
+        "piano": "168:f85afd33",
+        "style": "pop-1",
+      },
+      {
+        "band": "2506:bef8fc14",
+        "block": "2506:5038a894",
+        "piano": "312:68757373",
+        "style": "slow-blues",
+      },
+    ],
+    "name": "Sunday set, edited",
+    "settings": {
+      "bass": {
+        "level": 70,
+        "on": true,
+      },
+      "click": false,
+      "countIn": 1,
+      "drums": {
+        "level": 70,
+        "on": true,
+      },
+      "piano": {
+        "level": 80,
+        "on": true,
+      },
+      "plays": 0,
+      "transpose": 0,
+      "volume": 80,
+    },
+    "style": "pop-1",
+    "tempo": 72,
+  },
+  {
+    "heard": [
+      {
+        "band": "498:5e49081c",
+        "block": "546:f0529376",
+        "piano": "99:d9fdc049",
+        "style": "pop-1",
+      },
+      {
+        "band": "867:2ecf0223",
+        "block": "963:dcd0bd4c",
+        "piano": "180:a63fcad7",
+        "style": "slow-blues",
+      },
+    ],
+    "name": "Waltz",
+    "settings": {
+      "bass": {
+        "level": 70,
+        "on": true,
+      },
+      "click": false,
+      "countIn": 1,
+      "drums": {
+        "level": 70,
+        "on": true,
+      },
+      "piano": {
+        "level": 80,
+        "on": true,
+      },
+      "plays": 0,
+      "transpose": 0,
+      "volume": 80,
+    },
+    "style": "pop-1",
+    "tempo": 120,
+  },
+]
+`;
+
+exports[`every built-in and written chord sheet played by the band > plays Bb 6/8; verse: Bb | Gm:3 F:3; bridge x2 v4 i2 mDC: Eb | F7 as it did before 1`] = `
+[
+  {
+    "band": "1406:96d3cd12",
+    "block": "1470:2cd3269f",
+    "piano": "186:436f739e",
+    "style": "pop-1",
+  },
+  {
+    "band": "1801:9b10f117",
+    "block": "1865:3b6b6ebb",
+    "piano": "258:22eadef3",
+    "style": "slow-blues",
+  },
+]
+`;
+
+exports[`every built-in and written chord sheet played by the band > plays C 4/4; verse: C | Am | F | G; chorus x2: F | G | C | C as it did before 1`] = `
+[
+  {
+    "band": "2363:9e12e6eb",
+    "block": "2363:c8db564b",
+    "piano": "336:5507a25f",
+    "style": "pop-1",
+  },
+  {
+    "band": "4543:77ebd2a",
+    "block": "4543:c15ad6e2",
+    "piano": "624:fa876847",
+    "style": "slow-blues",
+  },
+]
+`;
+
+exports[`every built-in and written chord sheet played by the band > plays D 2/4; preChorus: D:1 A:1 | Bm:3; ending x4 m--C: G | A:4 as it did before 1`] = `
+[
+  {
+    "band": "1500:ba300647",
+    "block": "1500:4f63057f",
+    "piano": "135:c27de3cd",
+    "style": "pop-1",
+  },
+  {
+    "band": "2594:729b1b3c",
+    "block": "2594:44c1d134",
+    "piano": "234:3af00347",
+    "style": "slow-blues",
+  },
+]
+`;
+
+exports[`every built-in and written chord sheet played by the band > plays Dm 4/4; verse: Dm | Gm | A | Dm as it did before 1`] = `
+[
+  {
+    "band": "868:ad8589ef",
+    "block": "868:8486dcf7",
+    "piano": "168:74309531",
+    "style": "pop-1",
+  },
+  {
+    "band": "1602:ef201877",
+    "block": "1602:e73aba37",
+    "piano": "312:65a4ded",
+    "style": "slow-blues",
+  },
+]
+`;
+
+exports[`every built-in and written chord sheet played by the band > plays Eb 4/4; interlude: Ebmaj7 Cm7 Fm7 Bb7; solo x2 v2: Abmaj7:8; verse as it did before 1`] = `
+[
+  {
+    "band": "2000:fcbc0e3f",
+    "block": "2384:c1df9d1e",
+    "piano": "324:7214ed11",
+    "style": "pop-1",
+  },
+  {
+    "band": "2794:2103d3d",
+    "block": "3306:3626f4a3",
+    "piano": "468:2aaed69d",
+    "style": "slow-blues",
+  },
+]
+`;
+
+exports[`every built-in and written chord sheet played by the band > plays F#m 12/8; verse: F#m | E/G# | D:6 E:6; outro e3: Bm7 | C#7sus4 as it did before 1`] = `
+[
+  {
+    "band": "1506:ccf96022",
+    "block": "1570:34d60df2",
+    "piano": "300:47578145",
+    "style": "pop-1",
+  },
+  {
+    "band": "2860:fa4fd47",
+    "block": "2988:8b3b7aef",
+    "piano": "552:99bc2965",
+    "style": "slow-blues",
+  },
+]
+`;
+
+exports[`every built-in and written chord sheet played by the band > plays G 3/4; intro i1: G | D; verse x3 v2 mAB- fill: G D Em C; chorus v3 break e2: C:2 D:1 | G:6 as it did before 1`] = `
+[
+  {
+    "band": "4396:fe6e6984",
+    "block": "4396:d239454",
+    "piano": "486:79e599c4",
+    "style": "pop-1",
+  },
+  {
+    "band": "4840:361288ad",
+    "block": "4840:e433f2f5",
+    "piano": "540:9576ffd9",
+    "style": "slow-blues",
+  },
+]
+`;

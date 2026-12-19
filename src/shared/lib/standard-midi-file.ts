@@ -11,6 +11,7 @@ type MidiEvent =
   | { readonly kind: 'name'; readonly text: string }
   | { readonly kind: 'time'; readonly count: number; readonly unit: number; readonly click: number }
   | { readonly kind: 'tempo'; readonly quarters: number }
+  | { readonly kind: 'key'; readonly fifths: number; readonly minor: boolean }
   | { readonly kind: 'program'; readonly channel: number; readonly program: number }
   | { readonly kind: 'off'; readonly channel: number; readonly key: number }
   | {
@@ -43,12 +44,13 @@ export interface MidiNote {
 const ORDER = {
   name: 0,
   time: 1,
-  tempo: 2,
-  program: 3,
-  off: 4,
-  lifted: 5,
-  pressed: 6,
-  on: 7,
+  key: 2,
+  tempo: 3,
+  program: 4,
+  off: 5,
+  lifted: 6,
+  pressed: 7,
+  on: 8,
 } as const
 const orderOf = (event: MidiEvent): number =>
   event.kind !== 'control'
@@ -81,6 +83,8 @@ function eventBytes(event: MidiEvent): number[] {
       ]
     case 'tempo':
       return [0xff, 0x51, 0x03, ...bigEndian(Math.round(60_000_000 / event.quarters), 3)]
+    case 'key':
+      return [0xff, 0x59, 0x02, event.fifths & 0xff, event.minor ? 1 : 0]
     case 'program':
       return [0xc0 | event.channel, event.program]
     case 'off':

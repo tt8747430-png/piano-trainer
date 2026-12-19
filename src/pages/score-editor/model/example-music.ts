@@ -84,7 +84,7 @@ export function exampleMusic(block: NotesBlock): PieceMusic {
   }
 }
 
-export type ExampleRefusal = 'marks' | 'chords' | 'staves' | 'rhythm' | 'meter'
+export type ExampleRefusal = 'marks' | 'chords' | 'staves' | 'rhythm' | 'timeSignature'
 
 const VALUES: readonly (readonly [number, string])[] = [
   [4, '1'],
@@ -146,13 +146,13 @@ export function exampleBlock(
   block: NotesBlock,
 ): { ok: true; block: NotesBlock } | { ok: false; why: ExampleRefusal } {
   const { chart, staves } = readMusic(music)
-  if (!isLineMeter(chart.meter)) return { ok: false, why: 'meter' }
+  if (!isLineMeter(chart.meter)) return { ok: false, why: 'timeSignature' }
   if (
     chart.sections.some((section) =>
       section.lines.some((line) => line.some((bar) => bar.keyChange || bar.meterChange)),
     )
   )
-    return { ok: false, why: 'meter' }
+    return { ok: false, why: 'timeSignature' }
   const meter = chart.meter
   const ticks = beatsToTicks(beatsPerBar(meter))
   const marked = (each: { marks?: unknown; finger?: unknown; lyrics?: unknown }) =>
