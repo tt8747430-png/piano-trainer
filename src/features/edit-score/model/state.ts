@@ -1,3 +1,4 @@
+import type { PlaybackOptions } from '@/shared/lib/arrangement'
 import type { MovementEdit } from './movements'
 import type {
   ChordLook,
@@ -504,6 +505,7 @@ export type EditorAction =
     }
   | { readonly type: 'customLayout'; readonly edit: CustomLayoutEdit }
   | { readonly type: 'notation'; readonly notation: NotationRules; readonly joins?: boolean }
+  | { readonly type: 'playback'; readonly playback: PlaybackOptions; readonly joins?: boolean }
   | {
       readonly type: 'lengthen'
       readonly steps: number

@@ -368,3 +368,4 @@ export {
 } from './model/timeline'
 export { IncipitStaff } from './ui/IncipitStaff'
 export { incipitScore, incipitSteps, openingScore } from './model/incipit'
+export { savedPlayback } from './model/playback-options'

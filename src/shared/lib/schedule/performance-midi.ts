@@ -1,4 +1,9 @@
-import type { Performance, PerformanceNote } from '@/shared/lib/arrangement'
+import {
+  fullPlayback,
+  widenedLevel,
+  type Performance,
+  type PerformanceNote,
+} from '@/shared/lib/arrangement'
 import {
   isCompound,
   meterBeats,
@@ -120,14 +125,17 @@ export function performanceMidi(
     })),
   ]
 
-  const levels = loudness(performance.notes, performance.spans, performance.rests)
+  const playback = fullPlayback(performance.playback)
+  const levels = loudness(performance.notes, performance.spans, performance.rests).map((level) =>
+    widenedLevel(level, playback),
+  )
   const placed = placement(performance, undefined, tempo)
   const heldOff = (n: PerformanceNote) => {
     const on = fileTick(placed(n.startTick))
     const written = fileTick(
       placed(Math.min(n.startTick + n.durationTicks, performance.totalTicks)),
     )
-    return on + Math.max(1, Math.round((written - on) * heldShare(n.marks)))
+    return on + Math.max(1, Math.round((written - on) * heldShare(n.marks, playback)))
   }
   const notesOf = (part: Part): MidiNote[] => {
     const struck = new Map<string, MidiNote>()
@@ -138,7 +146,7 @@ export function performanceMidi(
         key: n.midi,
         on: fileTick(placed(n.startTick)),
         off: heldOff(n),
-        velocity: gainVelocity(n.velocity * (levels[i] ?? 1) * stressOf(n.marks)),
+        velocity: gainVelocity(n.velocity * (levels[i] ?? 1) * stressOf(n.marks, playback)),
       }
       const place = `${note.key} ${note.on}`
       const there = struck.get(place)

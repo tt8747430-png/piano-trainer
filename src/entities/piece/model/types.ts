@@ -1,3 +1,4 @@
+import type { PlaybackOptions } from '@/shared/lib/arrangement'
 import type { FolderLook } from '@/entities/library/@x/piece'
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
@@ -124,6 +125,7 @@ export interface ChartPiece extends PieceCommon {
   readonly pedal?: string
   readonly header?: ScoreHeader
   readonly notation?: NotationRules
+  readonly playback?: PlaybackOptions
   readonly players?: readonly Player[]
   readonly groups?: readonly PlayerGroup[]
   readonly layouts?: SongLayouts

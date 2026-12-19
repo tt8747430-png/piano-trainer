@@ -1,5 +1,5 @@
 import playback from './data/playback.json'
-import type { PerformanceNote } from '@/shared/lib/arrangement'
+import { fullPlayback, type FullPlayback, type PerformanceNote } from '@/shared/lib/arrangement'
 import {
   breathOf,
   caesuraOf,
@@ -97,6 +97,7 @@ interface MarkTiming {
   readonly glissTo?: Midi
   readonly tremoloWith?: { readonly midi: Midi; readonly full: number }
   readonly spelled?: SpelledNote
+  readonly playback?: FullPlayback
 }
 
 const ALTER = { sharp: 1, flat: -1, natural: 0 } as const
@@ -113,19 +114,24 @@ function neighbour(key: Key, from: Midi, step: 1 | -1): Midi {
   for (let m = from + step; ; m += step) if (inKey.has(pitchClass(m))) return midi(m)
 }
 
-export const stressOf = (marks: NoteMarks | undefined): number =>
+export const stressOf = (marks: NoteMarks | undefined, playback?: FullPlayback): number =>
   ((marks?.level ?? 100) / 100) *
-  (marks?.articulations?.includes('accent') ? ACCENT : 1) *
+  (marks?.articulations?.includes('accent')
+    ? playback
+      ? playback.accentStress / 100
+      : ACCENT
+    : 1) *
   (marks?.articulations?.includes('marcato') ? MARCATO : 1) *
   (marks?.articulations?.includes('stress') ? STRESS : 1) *
   (marks?.articulations?.includes('unstress') ? UNSTRESS : 1)
 
-export function heldShare(marks: NoteMarks | undefined): number {
+export function heldShare(marks: NoteMarks | undefined, playback?: FullPlayback): number {
   const has = (articulation: NonNullable<NoteMarks['articulations']>[number]) =>
     marks?.articulations?.includes(articulation) ?? false
+  const { staccatoLength, staccatissimoLength } = playback ?? fullPlayback(undefined)
   return (
-    (has('staccato') ? 1 / 2 : 1) *
-    (has('staccatissimo') ? 1 / 4 : 1) *
+    (has('staccato') ? staccatoLength / 100 : 1) *
+    (has('staccatissimo') ? staccatissimoLength / 100 : 1) *
     (has('marcato') ? 0.75 : 1) *
     (has('portato') ? 0.75 : 1)
   )
@@ -141,14 +147,14 @@ export function markedSounds(
     marks.articulations?.includes(articulation) ?? false
   let { duration } = sound
   if (has('tenuto')) duration = timing.full
-  duration *= heldShare(marks)
+  duration *= heldShare(marks, timing.playback)
   if (breathOf(marks.articulations)) duration -= 2 * timing.thirtySecond
   if (caesuraOf(marks.articulations)) duration /= 2
   if (marks.laissezVibrer) duration = Math.max(duration, LET_RING)
   const main: NoteSound = {
     ...sound,
     duration: Math.max(SHORTEST, duration),
-    velocity: sound.velocity * stressOf(marks),
+    velocity: sound.velocity * stressOf(marks, timing.playback),
   }
 
   const leaning = marks.grace?.every((g) => g.appoggiatura) && timing.written

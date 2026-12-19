@@ -1,3 +1,4 @@
+import { playbackOptionsSchema } from './playback-options'
 import * as v from 'valibot'
 import {
   chordSize,
@@ -153,6 +154,7 @@ function pieceSchemas(published: boolean) {
     pedal: v.optional(v.string()),
     header: v.optional(scoreHeaderSchema),
     notation: v.optional(notationRulesSchema),
+    playback: v.optional(playbackOptionsSchema),
     players: v.optional(
       list(
         v.strictObject({

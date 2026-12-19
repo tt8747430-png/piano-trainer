@@ -507,6 +507,7 @@
       "tuplets": "Tuplets",
       "engraving": "Engraving",
       "markPlacement": "Dynamics and articulations",
+      "playback": "Playback",
       "accidentals": "Accidentals",
       "barNumbers": "Bar numbers",
       "chords": "Chord symbols",
@@ -739,6 +740,12 @@
     "instrumentChangeChoices": {
       "allow": "Allow instrument changes",
       "ownStaff": "Each instrument on its own staff"
+    },
+    "playbackMeasures": {
+      "dynamicRange": "Dynamic range",
+      "staccatoLength": "Staccato length",
+      "staccatissimoLength": "Staccatissimo length",
+      "accentStress": "Accent strength"
     }
   },
   "panel": {

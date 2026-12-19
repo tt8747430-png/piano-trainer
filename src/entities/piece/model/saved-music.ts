@@ -1,3 +1,4 @@
+import { savedPlayback } from './playback-options'
 import { savedTextStyles } from '@/shared/lib/notation'
 import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
 import { isCount, isOneOf, isRecord } from '@/shared/lib'
@@ -162,6 +163,7 @@ export function flowOfSaved(saved: unknown): PieceMusic | null {
     ...optional('pedal', savedPedal(saved.pedal)),
     ...optional('header', savedHeader(saved.header)),
     ...optional('notation', savedNotation(saved.notation)),
+    ...optional('playback', savedPlayback(saved.playback)),
     ...optional('players', savedPlayers(saved.players)),
     ...optional('groups', savedPlayerGroups(saved.groups)),
     ...optional('layouts', savedSongLayouts(saved.layouts)),

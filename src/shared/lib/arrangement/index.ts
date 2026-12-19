@@ -109,3 +109,12 @@ export {
   type ArrangerPress,
   type ImitatedBar,
 } from './arranger'
+export {
+  fullPlayback,
+  PLAYBACK_MEASURES,
+  PLAYBACK_RANGE,
+  widenedLevel,
+  type FullPlayback,
+  type PlaybackMeasure,
+  type PlaybackOptions,
+} from './playback-options'

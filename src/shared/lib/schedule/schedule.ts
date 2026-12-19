@@ -1,4 +1,10 @@
-import type { NoteHand, Performance, PerformanceNote } from '@/shared/lib/arrangement'
+import {
+  fullPlayback,
+  widenedLevel,
+  type NoteHand,
+  type Performance,
+  type PerformanceNote,
+} from '@/shared/lib/arrangement'
 import {
   isCompound,
   QUARTER_TONE_CENTS,
@@ -255,7 +261,10 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
 
   const heard = (n: PerformanceNote) =>
     inPass(n.startTick) || (n.startTick < fromTick && n.startTick + n.durationTicks > fromTick)
-  const levels = loudness(performance.notes, performance.spans, performance.rests)
+  const playback = fullPlayback(performance.playback)
+  const levels = loudness(performance.notes, performance.spans, performance.rests).map((level) =>
+    widenedLevel(level, playback),
+  )
   const emphasis = emphasised(espressivo) ? metricEmphasis(performance) : () => 1
   const shaped = espressivoLevels(performance, espressivo)
   const balanced = options.balance ? voiceBalance(performance.notes) : []
@@ -297,6 +306,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
     const marks = n.startTick >= fromTick ? n.marks : undefined
     const to = glissTo[i]
     return markedSounds(sound, marks, {
+      playback,
       key: keyAt(performance, n.startTick),
       spelled: n.spelled,
       thirtySecond,

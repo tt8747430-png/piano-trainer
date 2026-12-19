@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { C_MAJOR, midi } from '@/shared/lib/music'
+import { fullPlayback, widenedLevel } from '@/shared/lib/arrangement'
 import { markedSounds } from './marks'
 import type { NoteSound } from './schedule'
 
@@ -26,5 +27,24 @@ describe('a schleifer, as it is played', () => {
     expect(played.map((sound) => sound.midi)).toEqual([69, 71, 72])
     expect(played[0]?.at).toBe(0)
     expect(played[2]?.duration).toBeGreaterThan(0.5)
+  })
+})
+
+describe('playback options, as Dorico’s', () => {
+  it('holds a staccato for the share the song asks', () => {
+    const marks = { articulations: ['staccato' as const] }
+    const standard = markedSounds(MAIN, marks, TIMING)
+    const shorter = markedSounds(MAIN, marks, {
+      ...TIMING,
+      playback: fullPlayback({ staccatoLength: 30 }),
+    })
+    expect(standard[0]?.duration).toBeCloseTo(0.5)
+    expect(shorter[0]?.duration).toBeCloseTo(0.3)
+  })
+
+  it('widens or narrows the dynamic range around mezzo-forte', () => {
+    expect(widenedLevel(1.5, fullPlayback({ dynamicRange: 50 }))).toBeCloseTo(1.25)
+    expect(widenedLevel(0.5, fullPlayback({ dynamicRange: 150 }))).toBeCloseTo(0.25)
+    expect(widenedLevel(1.5, fullPlayback(undefined))).toBeCloseTo(1.5)
   })
 })

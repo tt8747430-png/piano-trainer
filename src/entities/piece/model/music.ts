@@ -36,6 +36,7 @@ export interface PieceMusic extends Pick<
   | 'pedal'
   | 'header'
   | 'notation'
+  | 'playback'
   | 'players'
   | 'groups'
   | 'layouts'
@@ -73,6 +74,7 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     ...(piece.pedal ? { pedal: piece.pedal } : {}),
     ...(header ? { header } : {}),
     ...(piece.notation ? { notation: piece.notation } : {}),
+    ...(piece.playback ? { playback: piece.playback } : {}),
     ...(piece.players ? { players: piece.players } : {}),
     ...(piece.groups ? { groups: piece.groups } : {}),
     ...(piece.layouts ? { layouts: piece.layouts } : {}),

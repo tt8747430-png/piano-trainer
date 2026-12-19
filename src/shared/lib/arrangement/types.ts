@@ -1,3 +1,4 @@
+import type { PlaybackOptions } from './playback-options'
 import type {
   BarMarks,
   Chord,
@@ -216,4 +217,5 @@ export interface Performance {
     readonly tempo?: number
   }[]
   readonly liveTempo?: readonly LiveBeat[]
+  readonly playback?: PlaybackOptions
 }

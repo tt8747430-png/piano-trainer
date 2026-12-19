@@ -3,6 +3,7 @@ import {
   formatOf,
   savedLayout,
   savedNotation,
+  savedPlayback,
   withCustomLayout,
   withLayoutFormat,
   songTitle,
@@ -1633,6 +1634,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const notation = savedNotation(action.notation) ?? {}
       if (JSON.stringify(notation) === JSON.stringify(draft.notation)) return state
       return commit(state, { ...draft, notation }, {}, action.joins ?? false)
+    }
+    case 'playback': {
+      const playback = savedPlayback(action.playback)
+      if (JSON.stringify(playback) === JSON.stringify(draft.playback)) return state
+      const { playback: _was, ...rest } = draft
+      return commit(state, playback ? { ...rest, playback } : rest, {}, action.joins ?? false)
     }
     case 'undo':
     case 'redo':

@@ -1,3 +1,4 @@
+import type { PlaybackOptions } from '@/shared/lib/arrangement'
 import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
 import { isOneOf } from '@/shared/lib'
 import type { HandNote, Performance } from '@/shared/lib/arrangement'
@@ -175,6 +176,7 @@ export interface Draft {
   readonly title?: string
   readonly header?: ScoreHeader
   readonly notation: NotationRules
+  readonly playback?: PlaybackOptions
   readonly players?: readonly Player[]
   readonly groups?: readonly PlayerGroup[]
   readonly layouts: SongLayouts
@@ -297,6 +299,7 @@ export function readDraft(music: PieceMusic): Draft {
     ...(music.title === undefined ? {} : { title: music.title }),
     ...(music.header ? { header: music.header } : {}),
     notation: music.notation ?? {},
+    ...(music.playback ? { playback: music.playback } : {}),
     ...(music.players ? { players: music.players } : {}),
     ...(music.groups ? { groups: music.groups } : {}),
     layouts: music.layouts ?? {},
@@ -450,6 +453,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(draft.title === undefined ? {} : { title: draft.title }),
     ...(draft.header && Object.keys(draft.header).length > 0 ? { header: draft.header } : {}),
     ...(Object.keys(draft.notation).length > 0 ? { notation: draft.notation } : {}),
+    ...(draft.playback ? { playback: draft.playback } : {}),
     ...(draft.players ? { players: draft.players } : {}),
     ...(draft.groups ? { groups: draft.groups } : {}),
     ...optionalLayouts(layoutsKept(draft.layouts)),

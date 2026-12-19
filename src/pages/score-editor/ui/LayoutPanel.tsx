@@ -101,6 +101,7 @@ import {
   TUPLET_NUMBERS,
   LYRICS_PLACES,
 } from '@/shared/lib/notation'
+import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@/shared/lib/arrangement'
 import { Choice, Picker, PickerList, Group, sayUndo, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
@@ -131,6 +132,7 @@ type Group =
   | 'tuplets'
   | 'engraving'
   | 'markPlacement'
+  | 'playback'
   | 'accidentals'
   | 'barNumbers'
   | 'chords'
@@ -690,6 +692,7 @@ export function LayoutPanel() {
     })
   }
   const songs = usePieces((state) => state.songs)
+  const heard = fullPlayback(draft.playback)
   const current = JSON.stringify({ format: shared, notation: draft.notation ?? {} })
   const styled = songs.filter((song) => JSON.stringify(houseStyleOf(song)) !== current)
   const copyFrom = (id: string) => {
@@ -1073,6 +1076,27 @@ export function LayoutPanel() {
               }))}
               onChange={(multiRestStyle) => setRule({ multiRestStyle })}
             />
+          </>,
+        )}
+        {fold(
+          'playback',
+          `${number(heard.dynamicRange)} ${t('layout.units.percent')}`,
+          <>
+            {PLAYBACK_MEASURES.map((measure) => (
+              <NumberSlider
+                key={measure}
+                label={t(`layout.playbackMeasures.${measure}`)}
+                unit={t('layout.units.percent')}
+                range={PLAYBACK_RANGE[measure]}
+                value={heard[measure]}
+                onChange={(value) =>
+                  actions.dispatch({
+                    type: 'playback',
+                    playback: { ...draft.playback, [measure]: value },
+                  })
+                }
+              />
+            ))}
           </>,
         )}
         {fold(

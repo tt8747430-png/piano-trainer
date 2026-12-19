@@ -515,6 +515,7 @@
       "tuplets": "Иррациональные группы",
       "engraving": "Гравировка",
       "markPlacement": "Динамика и штрихи",
+      "playback": "Воспроизведение",
       "accidentals": "Знаки альтерации",
       "barNumbers": "Номера тактов",
       "chords": "Обозначения аккордов",
@@ -747,6 +748,12 @@
     "instrumentChangeChoices": {
       "allow": "Разрешить смену инструментов",
       "ownStaff": "Каждый инструмент на своём нотном стане"
+    },
+    "playbackMeasures": {
+      "dynamicRange": "Динамический диапазон",
+      "staccatoLength": "Длительность стаккато",
+      "staccatissimoLength": "Длительность стаккатиссимо",
+      "accentStress": "Сила акцента"
     }
   },
   "panel": {
