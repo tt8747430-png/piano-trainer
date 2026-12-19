@@ -1,4 +1,5 @@
 import { alignChordSymbols } from './svg-chord-align'
+import { alignDynamicsLines } from './svg-dynamics-line'
 import type { Midi, NoteSpeller, TimeSignature } from '@/shared/lib/music'
 import {
   layerNumber,
@@ -205,6 +206,7 @@ function finishMusic(element: SVGSVGElement, score: Score, style: NotationStyle 
   liftTies(element)
   placeBarMarks(element, score.measures)
   alignChordSymbols(element, style?.chordAlign)
+  alignDynamicsLines(element)
 }
 
 function scaleFontSizes(element: SVGSVGElement, selector: string, factor: number) {

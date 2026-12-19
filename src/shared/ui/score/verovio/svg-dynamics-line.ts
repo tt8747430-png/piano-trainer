@@ -1,0 +1,105 @@
+import { numbers, staffSpace } from './svg-glyphs'
+
+const GROUP_GAP_SPACES = 16
+const HAIRPIN_TO_BASELINE_SPACES = 0.45
+
+export interface DynamicMark {
+  readonly left: number
+  readonly right: number
+  readonly baseline: number
+}
+
+export function dynamicsLineShifts(
+  marks: readonly DynamicMark[],
+  space: number,
+): readonly number[] {
+  const order = marks
+    .map((_, at) => at)
+    .sort((a, b) => (marks[a]?.left ?? 0) - (marks[b]?.left ?? 0))
+  const shifts = marks.map(() => 0)
+  let group: number[] = []
+  const settle = () => {
+    const line = Math.max(...group.map((at) => marks[at]?.baseline ?? 0))
+    for (const at of group) shifts[at] = line - (marks[at]?.baseline ?? line)
+    group = []
+  }
+  let reach = -Infinity
+  for (const at of order) {
+    const mark = marks[at]
+    if (!mark) continue
+    if (group.length > 0 && mark.left - reach > GROUP_GAP_SPACES * space) settle()
+    group.push(at)
+    reach = Math.max(reach, mark.right)
+  }
+  if (group.length > 0) settle()
+  return shifts
+}
+
+interface Placed extends DynamicMark {
+  readonly element: Element
+}
+
+function placedDynamic(element: Element): Placed | null {
+  const use = element.querySelector('use')
+  const text = element.querySelector('text')
+  const [x, y] = use
+    ? numbers(use.getAttribute('transform'))
+    : [Number(text?.getAttribute('x')), Number(text?.getAttribute('y'))]
+  if (x === undefined || y === undefined || !Number.isFinite(x) || !Number.isFinite(y)) return null
+  return { element, left: x, right: x, baseline: y }
+}
+
+function placedHairpin(element: Element, space: number): Placed | null {
+  const points = numbers(element.querySelector('polyline')?.getAttribute('points') ?? null)
+  const xs = points.filter((_, at) => at % 2 === 0)
+  const ys = points.filter((_, at) => at % 2 === 1)
+  if (xs.length < 2 || ys.length < 2) return null
+  const mid = (Math.min(...ys) + Math.max(...ys)) / 2
+  return {
+    element,
+    left: Math.min(...xs),
+    right: Math.max(...xs),
+    baseline: mid + HAIRPIN_TO_BASELINE_SPACES * space,
+  }
+}
+
+function staffBottoms(system: Element): readonly number[] {
+  const measure = system.querySelector('g.measure')
+  if (!measure) return []
+  return [...measure.querySelectorAll(':scope > g.staff')].map((staff) =>
+    Math.max(
+      ...[...staff.children]
+        .filter((child) => child.tagName === 'path')
+        .flatMap((line) => numbers(line.getAttribute('d')).filter((_, at) => at % 2 === 1)),
+    ),
+  )
+}
+
+export function alignDynamicsLines(svg: SVGSVGElement) {
+  const space = staffSpace(svg)
+  if (space <= 0) return
+  for (const system of svg.querySelectorAll('g.system')) {
+    const bottoms = staffBottoms(system)
+    if (bottoms.length === 0) continue
+    const bands = new Map<number, Placed[]>()
+    const marks = [
+      ...[...system.querySelectorAll('g.dynam')].map(placedDynamic),
+      ...[...system.querySelectorAll('g.hairpin')].map((each) => placedHairpin(each, space)),
+    ]
+    for (const mark of marks) {
+      if (!mark || mark.element.hasAttribute('data-vo') || mark.element.hasAttribute('data-ho'))
+        continue
+      const band = bottoms.filter((bottom) => bottom < mark.baseline).length - 1
+      if (band < 0) continue
+      bands.set(band, [...(bands.get(band) ?? []), mark])
+    }
+    for (const placed of bands.values()) {
+      const shifts = dynamicsLineShifts(placed, space)
+      placed.forEach((mark, at) => {
+        const shift = shifts[at] ?? 0
+        if (shift !== 0)
+          mark.element.setAttribute('transform', `translate(0, ${Math.round(shift)})`)
+      })
+    }
+  }
+}
