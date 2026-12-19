@@ -9,6 +9,7 @@ import {
 export const NO_CHORD = '_'
 export const FRAME_BREAK_TOKEN = '{frame}'
 export const HIDDEN_CHORD = '_'
+export const ANSWER_CHORD = '?'
 
 export const JUMP_TOKENS: Readonly<Record<Jump, string>> = {
   dc: 'DC',

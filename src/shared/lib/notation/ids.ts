@@ -20,6 +20,7 @@ export const markIdsAt = (staff: StaffId, tick: number, kind: string): string[] 
   NOTE_VOICES.map((layer) => markId(staff, tick, layer, kind))
 
 export const pedalId = (tick: number): string => `ped-${tick}`
+export const harmId = (tick: number): string => `harm-${tick}`
 export const BAR_MARK_KINDS = [
   'rehearsal',
   'segno',

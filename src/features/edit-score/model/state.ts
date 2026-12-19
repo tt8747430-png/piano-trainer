@@ -21,7 +21,7 @@ import type {
   Crossing,
 } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
-import type { NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
+import type { AnswerPart, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
 import type { VoicePair } from './voices'
 import type { DurationScale } from './scale'
 import type { PitchFrom } from './letter-pitch'
@@ -334,6 +334,7 @@ export type EditorAction =
   | { readonly type: 'stemLength'; readonly by: number; readonly joins?: boolean }
   | { readonly type: 'tupletSide'; readonly side: CurveSide }
   | { readonly type: 'hide' }
+  | { readonly type: 'answer'; readonly of?: AnswerPart }
   | { readonly type: 'nudge'; readonly by: number }
   | {
       readonly type: 'placeMark'

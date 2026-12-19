@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLayoutWords, type PieceMusic } from '@/entities/piece'
+import { useLayoutWords, type LayoutRef, type PieceMusic } from '@/entities/piece'
 import { useReportError } from '@/shared/lib/error-reports'
 import { say, sayWhile, useCreditSidesOf, type SheetCreditLines } from '@/shared/ui'
 import { exportGraphics, type GraphicsFormat, type GraphicsNames } from '../model/export-graphics'
@@ -44,13 +44,14 @@ export function useGraphicsExport(): (
     readonly credits: SheetCreditLines
   },
   format: GraphicsFormat,
+  ref?: LayoutRef,
 ) => () => void {
   const { t } = useTranslation(['songs', 'music', 'common'])
   const report = useReportError()
   const making = useRef(false)
   const creditSides = useCreditSidesOf()
   const words = useLayoutWords()
-  return (music, names, format) =>
+  return (music, names, format, ref) =>
     function make() {
       if (making.current) return
       making.current = true
@@ -72,6 +73,7 @@ export function useGraphicsExport(): (
           },
         },
         format,
+        ref,
       )
         .then(() => say(t(said.done)))
         .catch((error: unknown) => {

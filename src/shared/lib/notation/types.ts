@@ -227,6 +227,7 @@ export interface NotationLayout {
   readonly pitch?: 'concert' | 'written'
   readonly multiRests?: boolean
   readonly chords?: boolean
+  readonly answersHidden?: true
   readonly condensed?: Condensed
   readonly switching?: readonly SwitchingPlayer[]
   readonly divided?: readonly DividedStaff[]
@@ -263,4 +264,5 @@ export interface Score {
   readonly optimize?: true
   readonly spans?: readonly ScoreSpan[]
   readonly ossiaSpans?: readonly ScoreSpan[]
+  readonly answersHidden?: true
 }

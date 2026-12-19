@@ -17,6 +17,7 @@ import {
   hasFlows,
   originalWith,
   ownChoice,
+  type LayoutRef,
   useLayoutWords,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
@@ -56,8 +57,14 @@ export interface SongFiles {
   readonly midi: () => void
   readonly lyrics: (() => void) | undefined
   readonly audio: () => void
-  readonly graphics: (format: GraphicsFormat) => void
+  readonly graphics: (format: GraphicsFormat, ref?: LayoutRef) => void
   readonly parts: boolean
+  readonly layouts: readonly ExportLayout[]
+}
+
+export interface ExportLayout {
+  readonly ref: LayoutRef
+  readonly name: string
 }
 
 export function useSongFiles(): (piece: Piece) => SongFiles {
@@ -98,7 +105,13 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           format,
         ),
       parts: instrumentCount(staffNames, !isLeadSheet(chart)) > 1,
-      graphics: (format) =>
+      layouts: (chart.layouts?.custom ?? [])
+        .filter((custom) => custom.players.length > 0)
+        .map((custom) => ({
+          ref: `custom:${custom.id}` as const,
+          name: typeof custom.name === 'string' ? custom.name : custom.name[locale],
+        })),
+      graphics: (format, ref) =>
         graphicsOf(
           musicOf(chart),
           {
@@ -112,6 +125,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
             },
           },
           format,
+          ref,
         )(),
       audio: audioOf(heardSong(chart, title)),
       lyrics:

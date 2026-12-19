@@ -9,8 +9,8 @@ import {
   flagApplies,
   flaggedAs,
   headOf,
-  hideable,
-  isHidden,
+  markFlaggable,
+  isMarkIn,
   markPlacement,
   nudgeable,
   markOffsetOf,
@@ -18,6 +18,7 @@ import {
   spellNotesAcross,
   tempoChangeAt,
   type EditorAction,
+  type AnswerPart,
   type EditorState,
   type NoteFlag,
   type TempoFlag,
@@ -29,6 +30,7 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
+import type { DraftNote } from '@/entities/piece'
 import { cn } from '@/shared/lib'
 import { movesTempo } from '@/shared/lib/schedule'
 import {
@@ -170,6 +172,11 @@ const HEADS = ['cross', 'slash', 'diamond', 'triangle', 'square'] as const
 
 const BEAMS = ['join', 'break', 'start', 'secondary'] as const
 
+const answered = (n: DraftNote, part: AnswerPart): boolean =>
+  (n.marks?.answers ?? []).includes(part)
+
+const sung = (n: DraftNote): boolean => (n.lyrics ?? []).some(Boolean)
+
 const read = (state: EditorState) => {
   const notes = spellNotesAcross(state)
   const stems = new Set(notes.map((n) => n.marks?.stem ?? null))
@@ -189,8 +196,12 @@ const read = (state: EditorState) => {
     placed,
     side: mark?.curve ?? null,
     sideSet: mark !== null && markPlacement(state.draft, mark) !== null,
-    hideable: hideable(mark),
-    hidden: mark !== null && isHidden(state.draft, mark),
+    flaggable: markFlaggable(mark),
+    hidden: mark !== null && isMarkIn(state.draft, mark, 'hidden'),
+    answer: mark !== null && isMarkIn(state.draft, mark, 'answers'),
+    notesAnswer: notes.length > 0 && notes.every((n) => answered(n, 'notes')),
+    sung: notes.some(sung),
+    lyricsAnswer: notes.some(sung) && notes.filter(sung).every((n) => answered(n, 'lyrics')),
     nudgeable: nudgeable(mark),
     offset: mark === null ? 0 : markOffsetOf(state.draft, mark).y,
     shift: mark === null ? 0 : markOffsetOf(state.draft, mark).x,
@@ -303,7 +314,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
           },
         ]
       : []),
-    ...(now.hideable
+    ...(now.flaggable
       ? [
           {
             id: 'hidden',
@@ -311,6 +322,13 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
             label: t('properties.hidden'),
             active: now.hidden,
             clear: { type: 'hide' } as const,
+          },
+          {
+            id: 'answer',
+            group: 'common' as const,
+            label: t('properties.answer'),
+            active: now.answer,
+            clear: { type: 'answer' } as const,
           },
         ]
       : []),
@@ -437,6 +455,21 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         label: t('finalSpeed.percent', { percent: level }),
         act: { type: 'noteLevel', level },
       })),
+    },
+    {
+      id: 'notesAnswer',
+      group: 'notes',
+      label: t('properties.answer'),
+      active: now.notesAnswer,
+      clear: { type: 'answer' },
+    },
+    {
+      id: 'lyricsAnswer',
+      group: 'notes',
+      shown: now.sung,
+      label: t('properties.lyricsAnswer'),
+      active: now.lyricsAnswer,
+      clear: { type: 'answer', of: 'lyrics' },
     },
     flag('cue', 'notes', t('cueSize')),
     flag('forced', 'notes', t('forceDuration')),

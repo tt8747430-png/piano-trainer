@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { use, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
@@ -12,12 +12,13 @@ import type { Tick } from '@/shared/lib/music'
 import {
   noteIds,
   type NotationLayout,
+  type Score,
   type ScoreAnnotation,
   type StaffId,
 } from '@/shared/lib/notation'
 import { staffScale, type LayoutFormat, type ScoreHeader, staffGapOf } from '@/entities/piece'
 import { MagicMargin, PageCanvas, SheetPage, type VerdictMark } from '@/shared/ui'
-import { labelRow, ScoreView, type Picked } from '@/shared/ui/score'
+import { AnswersHidden, labelRow, ScoreView, type Picked } from '@/shared/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
 import { keepsLoop } from '../model/keeps-loop'
 import { verdictHeads } from '../model/verdict-heads'
@@ -151,7 +152,7 @@ export function SheetMusic({
   )
   if (view.layout !== 'panorama')
     return (
-      <>
+      <BlanksOf score={score}>
         {pedalMarks}
         <SheetSystems
           score={score}
@@ -181,66 +182,73 @@ export function SheetMusic({
           playheadShown={playheadShown}
           verdicts={heads}
         />
-      </>
+      </BlanksOf>
     )
   return (
-    <section aria-label={t('sheet.label')} className="h-full">
-      {pedalMarks}
-      <PageCanvas>
-        <SheetPage
-          number={1}
-          label={t('sheet.page', { n: 1, of: 1 })}
-          filled={false}
-          across
-          gap={0}
-          blocks={[
-            {
-              key: 'across',
-              content: (
-                <div ref={line} className="relative" style={{ paddingTop: rowAt(scale) }}>
-                  <MagicMargin system={line} />
-                  <ScoreView
-                    score={score}
-                    scale={scale}
-                    fingers={fingers}
-                    names={names}
-                    muted={muted}
-                    staves={staves}
-                    labels={labels}
-                    selected={selected}
-                    gap={gap}
-                    numbered
-                  >
-                    {(layout) => (
-                      <>
-                        <SheetOverlay
-                          layout={layout}
-                          labelSize={scale}
-                          performance={performance}
-                          headings={headings}
-                          positions={positions}
-                          chordSymbols={chordSymbols}
-                          tempos={tempos}
-                          current={current}
-                          clock={clock}
-                          loop={loop}
-                          washed={washed}
-                          playheadShown={playheadShown}
-                          onJump={onJump}
-                          onPick={onPick}
-                          onLoopChange={onLoopChange}
-                          onChoose={onChoose}
-                          verdicts={heads}
-                        />
-                      </>
-                    )}
-                  </ScoreView>
-                </div>
-              ),
-            },
-          ]}
-        />
-      </PageCanvas>
-    </section>
+    <BlanksOf score={score}>
+      <section aria-label={t('sheet.label')} className="h-full">
+        {pedalMarks}
+        <PageCanvas>
+          <SheetPage
+            number={1}
+            label={t('sheet.page', { n: 1, of: 1 })}
+            filled={false}
+            across
+            gap={0}
+            blocks={[
+              {
+                key: 'across',
+                content: (
+                  <div ref={line} className="relative" style={{ paddingTop: rowAt(scale) }}>
+                    <MagicMargin system={line} />
+                    <ScoreView
+                      score={score}
+                      scale={scale}
+                      fingers={fingers}
+                      names={names}
+                      muted={muted}
+                      staves={staves}
+                      labels={labels}
+                      selected={selected}
+                      gap={gap}
+                      numbered
+                    >
+                      {(layout) => (
+                        <>
+                          <SheetOverlay
+                            layout={layout}
+                            labelSize={scale}
+                            performance={performance}
+                            headings={headings}
+                            positions={positions}
+                            chordSymbols={chordSymbols}
+                            tempos={tempos}
+                            current={current}
+                            clock={clock}
+                            loop={loop}
+                            washed={washed}
+                            playheadShown={playheadShown}
+                            onJump={onJump}
+                            onPick={onPick}
+                            onLoopChange={onLoopChange}
+                            onChoose={onChoose}
+                            verdicts={heads}
+                          />
+                        </>
+                      )}
+                    </ScoreView>
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </PageCanvas>
+      </section>
+    </BlanksOf>
   )
+}
+
+function BlanksOf({ score, children }: { score: Score; children: ReactNode }) {
+  const outer = use(AnswersHidden)
+  return <AnswersHidden value={outer || score.answersHidden === true}>{children}</AnswersHidden>
 }

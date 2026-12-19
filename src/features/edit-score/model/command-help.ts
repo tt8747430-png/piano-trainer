@@ -167,6 +167,7 @@ export const HELP_ROWS: readonly HelpRow[] = [
   { label: 'shortcuts.swap', caps: ({ mod, alt }) => [mod, alt, ...AROUND] },
   { command: 'score/flip', lead: (_, letters) => (letters === 'dorico' ? ['F', '·'] : []) },
   { command: 'score/hide' },
+  { command: 'score/answer' },
   { label: 'shortcuts.moveMark', caps: ({ alt }) => [alt, ...UPDOWN] },
   { label: 'shortcuts.moveMarkFar', caps: ({ mod, alt }) => [mod, alt, ...UPDOWN] },
   { command: 'score/reset-position' },

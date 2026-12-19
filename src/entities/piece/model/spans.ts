@@ -85,6 +85,7 @@ const spanCommon = {
   from: barBeat,
   to: barBeat,
   hidden: v.optional(v.literal(true)),
+  answer: v.optional(v.literal(true)),
   offset: v.optional(partOffsetsSchema),
 }
 export const spansSchema = list(

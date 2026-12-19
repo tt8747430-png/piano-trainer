@@ -81,6 +81,8 @@
     "above": "Above",
     "below": "Below",
     "hidden": "Hidden",
+    "answer": "Answer",
+    "lyricsAnswer": "Lyrics are an answer",
     "offset": "Offset",
     "offsetValue": "X {{x}} · Y {{y}}",
     "offsetLocal": "X {{x}} · Y {{y}} in this layout",
@@ -204,6 +206,7 @@
     "noLine": "Select the notes to draw it over.",
     "noFlip": "Select a note, slur, tie or articulation.",
     "noHide": "Select a dynamic, text, an articulation or a slur.",
+    "noAnswer": "Select notes, a mark, text or a chord symbol.",
     "noMove": "Select a dynamic, text, a tempo mark, a hairpin or a fermata.",
     "notMoved": "The selected mark is already in its default position.",
     "nothingMoved": "Select bars with a mark you’ve moved.",
@@ -483,6 +486,13 @@
     "condensingGroups": "Condensing groups",
     "noCondensingGroups": "No players to condense: a choir’s Soprano and Alto, or Tenor and Bass, are condensed in pairs.",
     "gatherEmptyBars": "Gather empty bars into multi-bar rests",
+    "answers": "Answers",
+    "answerWays": {
+      "shown": "Shown",
+      "hidden": "Hidden"
+    },
+    "studentCopy": "Student copy",
+    "studentCopyMade": "{{name}} made, with the answers hidden",
     "allVoices": "All voices",
     "someVoices_one": "{{count}} staff shows some voices",
     "someVoices_other": "{{count}} staves show some voices",
@@ -505,6 +515,7 @@
       "condensing": "Condensing",
       "voices": "Voices shown",
       "stems": "Voice stems",
+      "answers": "Answers",
       "voiceRests": "Rests in other voices",
       "multiRests": "Multi-bar rests",
       "pages": "Pages",
@@ -1191,6 +1202,11 @@
   "stemDown": "Stem down",
   "flip": "Flip",
   "hide": "Hide",
+  "answer": {
+    "mark": "Mark as answer",
+    "clear": "Not an answer",
+    "key": "Answer"
+  },
   "moveMark": {
     "up": "Move up",
     "down": "Move down",
@@ -1569,6 +1585,7 @@
     "copyTo": "Copy the selected notes or mark to where you click",
     "flip": "Flip the selected slur, tie, articulation or stem to the other side",
     "hide": "Hide the selected mark or chord symbol, or show it again",
+    "answer": "Mark the selected notes, mark or chord symbol as an answer, or not",
     "moveMark": "Move the selected mark up or down by half a space",
     "moveMarkFar": "Move the selected mark up or down by two spaces",
     "resetPosition": "Reset the selected mark to its default position",

@@ -349,6 +349,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         ]}
         musicXml={files.musicXml}
         graphics={files.graphics}
+        layoutFiles={files.layouts}
         share={share}
         duplicate={duplicate ?? undefined}
         display={

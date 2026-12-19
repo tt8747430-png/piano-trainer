@@ -51,6 +51,7 @@ export {
   type NaturalSign,
   type PitchMap,
   type ScaleOf,
+  type AnswerPart,
   notesAt,
   notesOf,
   startNear,
@@ -82,8 +83,9 @@ export {
   type TextFlag,
 } from './model/marks'
 export {
-  hideable,
-  isHidden,
+  markFlaggable,
+  isMarkIn,
+  type MarkSet,
   markPlacement,
   nudgeable,
   markOffsetOf,
@@ -293,3 +295,4 @@ export { tempoAtCaret } from './model/caret-marks'
 export { useClefAt } from './model/use-clef-at'
 export { PickerActions, SignPicker } from './ui/SignPicker'
 export { CHOSEN_MENU, PLACE_MENU, type MenuEntry } from './model/score-menu'
+export { answerState, type MarkSetState } from './model/answers'

@@ -1,6 +1,6 @@
 import type { ChartBar, ChartChord } from '@/shared/lib/arrangement'
 import { beatsText } from './beats'
-import { FRAME_BREAK_TOKEN, HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-tokens'
+import { ANSWER_CHORD, FRAME_BREAK_TOKEN, HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-tokens'
 import { changeTokens } from './change-marks'
 import { wordsToken } from './section-mark'
 import {
@@ -23,9 +23,11 @@ function chordBeatsText(ticks: Tick): string {
   return String(Number((ticks / TICKS_PER_BEAT).toFixed(CHART_PLACES))).replace(/^0\./, '.')
 }
 
+const LOOK_PREFIXES = { hidden: HIDDEN_CHORD, answer: ANSWER_CHORD } as const
+
 const symbolText = (chord: ChartChord): string =>
-  chord.look === 'hidden'
-    ? `${HIDDEN_CHORD}${chordSymbol(chord)}`
+  chord.look === 'hidden' || chord.look === 'answer'
+    ? `${LOOK_PREFIXES[chord.look]}${chordSymbol(chord)}`
     : lookedSymbol(chordSymbol(chord), chord.look)
 
 function chordsText(bar: ChartBar, meter: Meter): string {
