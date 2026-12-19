@@ -63,7 +63,7 @@ export interface NewLayout {
 
 export type PiecesStore = StoreApi<PiecesState>
 
-const INITIAL: PiecesState = {
+const initialPieces = (): PiecesState => ({
   versions: {},
   songs: [],
   nextSong: 1,
@@ -71,14 +71,14 @@ const INITIAL: PiecesState = {
   recordingOffsets: {},
   songVersions: {},
   chordTracks: newChordTracks(),
-}
+})
 
 export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
   createSavedStore(
     {
       key: PIECES_STORAGE_KEY,
       version: PIECES_VERSION,
-      initial: INITIAL,
+      initial: initialPieces(),
       read: sanitize,
       write: savedPieces,
       steps: PIECES_STEPS,
