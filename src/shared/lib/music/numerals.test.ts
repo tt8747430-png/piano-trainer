@@ -26,11 +26,14 @@ describe('Roman numerals, golden table', () => {
   })
 })
 
-describe('Roman numerals, known gaps', () => {
-  it.fails('names an applied leading-tone chord: F♯°7 to G in C is vii°7/V', () => {
+describe('Roman numerals of chromatic chords', () => {
+  it('names an applied leading-tone chord: F♯°7 to G in C is vii°7/V', () => {
     expect(numerals('C F#dim7 G', 'C')).toBe('I vii°7/V V')
   })
-  it.fails('names the Neapolitan sixth: D♭/F in C minor is N6', () => {
+  it('names an applied half-diminished chord: C♯ø7 to Dm in C is viiø7/ii', () => {
+    expect(numerals('C C#m7b5 Dm', 'C')).toBe('I viiø7/ii ii')
+  })
+  it('names the Neapolitan sixth: D♭/F in C minor is N6', () => {
     expect(numerals('Db/F G7 Cm', 'Cm')).toBe('N6 V7 i')
   })
 })

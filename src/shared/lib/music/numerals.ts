@@ -204,7 +204,16 @@ export function parseNumerals(text: string): Numeral[] | null {
   return numerals.length > 0 ? numerals : null
 }
 
+const isNeapolitan = (numeral: Numeral): boolean =>
+  numeral.degree === 1 &&
+  numeral.shift === -1 &&
+  numeral.quality === 'maj' &&
+  !numeral.of &&
+  !numeral.upTo &&
+  (numeral.bass === undefined || numeral.bass === '3rd')
+
 export function numeralText(numeral: Numeral): string {
+  if (isNeapolitan(numeral)) return numeral.bass ? 'N6' : 'N'
   const sign = numeral.shift < 0 ? '♭' : numeral.shift > 0 ? '♯' : ''
   const roman = ROMAN_NUMERALS[numeral.degree] ?? ''
   const tail = isTableQuality(numeral.quality) ? LOWER_TAILS.get(numeral.quality) : undefined

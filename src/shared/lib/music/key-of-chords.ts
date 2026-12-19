@@ -48,14 +48,21 @@ function spelledIn(chord: Chord, key: Key): Chord {
   return chordInKey(respelled, key) ? respelled : chord
 }
 
+const isLeadingChord = (quality: ChordKind): boolean =>
+  hasInterval(quality, 2, 3) && hasInterval(quality, 4, 6)
+
 function appliedNumeral(chord: Chord, next: Chord | undefined, key: Key): Numeral | null {
-  if (!next || !isDominant(chord.quality)) return null
-  if (pitchClass(pitchClassOf(chord.root) + 5) !== pitchClassOf(next.root)) return null
+  if (!next) return null
+  const dominant = isDominant(chord.quality)
+  const leading = !dominant && isLeadingChord(chord.quality)
+  if (!dominant && !leading) return null
+  const step = dominant ? 5 : 1
+  if (pitchClass(pitchClassOf(chord.root) + step) !== pitchClassOf(next.root)) return null
   const target = numeralOf(next, key)
   if (!target || (target.degree === 0 && target.shift === 0)) return null
   const bass = numeralBass(chord)
   return {
-    degree: 4,
+    degree: dominant ? 4 : 6,
     shift: 0,
     quality: chord.quality,
     ...(bass ? { bass } : {}),
