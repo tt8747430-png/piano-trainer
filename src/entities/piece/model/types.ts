@@ -128,6 +128,49 @@ export interface ChartPiece extends PieceCommon {
   readonly groups?: readonly PlayerGroup[]
   readonly layouts?: SongLayouts
   readonly styles?: TextStyles
+  readonly flow?: FlowFocus
+}
+
+export const FLOW_FIELDS = [
+  'key',
+  'meter',
+  'timeSymbol',
+  'grouping',
+  'tempoUnit',
+  'tempoText',
+  'tempo',
+  'tempoTo',
+  'pattern',
+  'lines',
+  'staves',
+  'hands',
+  'ossia',
+  'handSpans',
+  'ossiaSpans',
+  'lyrics',
+  'words',
+  'pedal',
+  'header',
+  'notation',
+] as const satisfies readonly (keyof ChartPiece)[]
+
+export type FlowMusic = Pick<ChartPiece, (typeof FLOW_FIELDS)[number]>
+
+export type FlowId = string
+
+export interface FlowCast {
+  readonly id: FlowId
+  readonly title?: string
+  readonly players?: readonly PlayerId[]
+}
+
+export interface Flow extends FlowCast {
+  readonly music: FlowMusic
+}
+
+export interface FlowFocus extends FlowCast {
+  readonly before: readonly Flow[]
+  readonly after: readonly Flow[]
 }
 
 export type LyricsStaff = number | 'rh'

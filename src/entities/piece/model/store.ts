@@ -1,4 +1,3 @@
-import { savedTextStyles } from '@/shared/lib/notation'
 import { annotationOf, type Annotation } from './annotations'
 import { liveTempoOf, type LiveTempo } from './live-tempo'
 import { scoreCommentOf, type ScoreComment } from './score-comments'
@@ -6,40 +5,22 @@ import { musicSplit } from './layout-split'
 import { PIECES_STEPS } from './steps'
 import { layoutsDoubled } from './ticks-doubled'
 import type { StoreApi } from 'zustand/vanilla'
-import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
 import {
   createSavedStore,
-  isCount,
-  isOneOf,
   isRecord,
   plainText,
   savedObject,
   type SavingOptions,
 } from '@/shared/lib'
-import {
-  CLEFS,
-  isMeter,
-  isTempoUnit,
-  TICKS_PER_BEAT,
-  voiceNumbered,
-  type Tick,
-} from '@/shared/lib/music'
-import { barTicksOf, chartOf, stavesOf } from './chart'
-import { ContentError } from './content-error'
-import { NO_CHORD } from './bar-tokens'
-import { isGrouping } from './change-marks'
-import { isKeyText } from './key-text'
-import { sectionToken } from './section-mark'
 import { sharedMusicInBars } from './sections-step'
 import { readNote } from './song-facts'
-import { musicOf, type PieceMusic } from './music'
-import { readPedalLine, writePedalLine } from './pedal-line'
+import type { PieceMusic } from './music'
 import { savedLayout, savedNotation, type LayoutFormat, type NotationRules } from './piece-layout'
-import { savedPlayerGroups, savedPlayers } from './players'
-import { savedSongLayouts } from './song-layouts'
-import { savedHeader } from './score-header'
 import { songVersionsOf, type SongVersions } from './song-versions'
-import { PIECE_TEMPO, songTitle, TITLE_MAX } from './song-limits'
+import { songTitle, TITLE_MAX } from './song-limits'
+import { mendedMusic, musicOfSaved, optional } from './saved-music'
+import { savedMusic } from './flows'
+import { movementsSplit } from './movements-step'
 import {
   isPersonalSongId,
   personalSongId,
@@ -47,20 +28,10 @@ import {
   type PersonalSong,
   type PersonalSongId,
 } from './personal/song'
-import {
-  staffName,
-  TRANSPOSITION_SPAN,
-  type ChartPiece,
-  type Words,
-  type Hands,
-  type LyricsStaff,
-  type PieceId,
-  type PieceStaff,
-} from './types'
-import { savedSpans, type HandSpans } from './spans'
+import type { PieceId } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 41
+export const PIECES_VERSION = 42
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -97,6 +68,7 @@ export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
       version: PIECES_VERSION,
       initial: INITIAL,
       read: sanitize,
+      write: savedPieces,
       steps: PIECES_STEPS,
       recover: { discardedBelow: 16, merge: mergePieces },
     },
@@ -145,192 +117,35 @@ export const syncOf = (ms: number): number =>
       ) || 0
     : 0
 
-const isClef = isOneOf(CLEFS)
 const isText = (value: unknown): value is string => typeof value === 'string'
-const isLyricsStaff = (value: unknown, staves: number): value is LyricsStaff =>
-  value === 'rh' || (isCount(value) && value < staves)
-const tempoWithin = (value: number): number =>
-  Math.min(
-    PIECE_TEMPO.max,
-    Math.max(PIECE_TEMPO.min, Math.round(value * TICKS_PER_BEAT) / TICKS_PER_BEAT),
-  )
-const isTempo = (value: unknown): value is number =>
-  typeof value === 'number' &&
-  Math.abs(value * TICKS_PER_BEAT - Math.round(value * TICKS_PER_BEAT)) < 1e-6 &&
-  value >= PIECE_TEMPO.min &&
-  value <= PIECE_TEMPO.max
 
-const isLines = (lines: unknown): lines is readonly string[] =>
-  Array.isArray(lines) && lines.length > 0 && lines.every(isText)
-
-function staffOf(saved: unknown): PieceStaff | null {
-  if (!isRecord(saved) || !isText(saved.notes)) return null
-  const { name, clef, transposition } = saved
-  const typed = isText(name) ? staffName(name) : undefined
-  const en = isRecord(name) ? name.en : undefined
-  const ru = isRecord(name) ? name.ru : undefined
+function savedSong({ id, title, author, publicId, note, added, ...music }: PersonalSong): unknown {
   return {
-    ...(typed !== undefined
-      ? { name: typed }
-      : isText(en) && isText(ru)
-        ? { name: { en, ru } }
-        : {}),
-    ...(isClef(clef) && clef !== 'treble' ? { clef } : {}),
-    ...(typeof transposition === 'number' &&
-    Number.isInteger(transposition) &&
-    transposition !== 0 &&
-    Math.abs(transposition) <= TRANSPOSITION_SPAN
-      ? { transposition }
-      : {}),
-    notes: saved.notes,
-    ...optional('spans', savedSpans(saved.spans)),
+    id,
+    ...savedMusic({ ...music, title }),
+    ...(author ? { author } : {}),
+    ...(publicId ? { publicId } : {}),
+    ...(note ? { note } : {}),
+    added,
   }
 }
 
-function savedHandSpans(saved: unknown): HandSpans | undefined {
-  if (!isRecord(saved)) return undefined
-  const spans = { ...optional('rh', savedSpans(saved.rh)), ...optional('lh', savedSpans(saved.lh)) }
-  return Object.keys(spans).length > 0 ? spans : undefined
-}
+export const savedVersions = (versions: SongVersions): unknown => ({
+  ...versions,
+  list: versions.list.map((version) =>
+    version.music ? { ...version, music: savedMusic(version.music) } : version,
+  ),
+})
 
-function savedHands(saved: unknown): Hands | undefined {
-  if (!isRecord(saved)) return undefined
-  const hands = {
-    ...(isText(saved.rh) ? { rh: saved.rh } : {}),
-    ...(isText(saved.lh) ? { lh: saved.lh } : {}),
-  }
-  return hands.rh === undefined && hands.lh === undefined ? undefined : hands
-}
+const mapped = <T>(record: Readonly<Record<string, T>>, write: (value: T) => unknown) =>
+  Object.fromEntries(Object.entries(record).map(([id, value]) => [id, write(value)]))
 
-const chartTicks = (piece: ChartPiece): Tick =>
-  barTicksOf(piece).reduce((sum, ticks) => sum + ticks, 0)
-
-function singsLyrics(piece: ChartPiece): boolean {
-  try {
-    stavesOf(piece)
-    chartOf(piece)
-    return true
-  } catch (error) {
-    if (error instanceof ContentError) return false
-    throw error
-  }
-}
-
-function singsOssia(piece: ChartPiece): boolean {
-  try {
-    chartOf(piece)
-    return true
-  } catch (error) {
-    if (error instanceof ContentError) return false
-    throw error
-  }
-}
-
-const optional = <K extends string, V>(key: K, value: V | undefined): Partial<Record<K, V>> => {
-  const field: Partial<Record<K, V>> = {}
-  if (value !== undefined) field[key] = value
-  return field
-}
-
-export function musicOfSaved(saved: unknown): PieceMusic | null {
-  if (!isRecord(saved)) return null
-  const { key, meter, tempo, pattern, lines, staves, leadSheet, hands, lyrics, lyricsOn } = saved
-  if (!isKeyText(key) || !isMeter(meter) || !isTempo(tempo) || !isPatternId(pattern)) return null
-  if (!isLines(lines)) return null
-  const single = staves === undefined ? [] : Array.isArray(staves) ? staves.map(staffOf) : [null]
-  if (!single.every((staff) => staff !== null)) return null
-  const written = savedHands(hands)
-  let piece: ChartPiece = {
-    id: 'saved',
-    kind: 'song',
-    title: 'saved',
-    key,
-    meter,
-    ...(saved.timeSymbol === true ? { timeSymbol: true } : {}),
-    ...(Array.isArray(saved.grouping) &&
-    saved.grouping.every((each) => typeof each === 'number') &&
-    isGrouping(saved.grouping, meter)
-      ? { grouping: saved.grouping }
-      : {}),
-    ...(isTempoUnit(saved.tempoUnit) ? { tempoUnit: saved.tempoUnit } : {}),
-    ...(typeof saved.tempoText === 'string' && saved.tempoText.trim() !== ''
-      ? { tempoText: saved.tempoText.trim().slice(0, 40) }
-      : {}),
-    tempo,
-    ...(isTempo(saved.tempoTo) && saved.tempoTo > tempo ? { tempoTo: saved.tempoTo } : {}),
-    pattern,
-    lines,
-    ...(single.length > 0 ? { staves: single } : {}),
-    ...(single.length > 0 && leadSheet === true ? { leadSheet } : {}),
-    ...(written ? { hands: written } : {}),
-    ...(isLyricsStaff(lyricsOn, single.length) ? { lyricsOn } : {}),
-    ...optional('pedal', savedPedal(saved.pedal)),
-    ...optional('header', savedHeader(saved.header)),
-    ...optional('notation', savedNotation(saved.notation)),
-    ...optional('players', savedPlayers(saved.players)),
-    ...optional('groups', savedPlayerGroups(saved.groups)),
-    ...optional('layouts', savedSongLayouts(saved.layouts)),
-    ...optional('styles', savedTextStyles(saved.styles)),
-  }
-  const over = savedHands(saved.ossia)
-  if (over && singsOssia({ ...piece, ossia: over })) piece = { ...piece, ossia: over }
-  const handSpans = savedHandSpans(saved.handSpans)
-  if (handSpans && singsOssia({ ...piece, handSpans })) piece = { ...piece, handSpans }
-  const ossiaSpans = savedHandSpans(saved.ossiaSpans)
-  if (ossiaSpans && piece.ossia && singsOssia({ ...piece, ossiaSpans }))
-    piece = { ...piece, ossiaSpans }
-  if (!singsLyrics(piece) && piece.staves)
-    piece = { ...piece, staves: piece.staves.map(({ spans: _dropped, ...staff }) => staff) }
-  try {
-    const ends = stavesOf(piece).flatMap(({ notes }) =>
-      notes.map((n) => n.startTick + n.durationTicks),
-    )
-    const fits = Math.max(0, ...ends) <= chartTicks(piece)
-    if (!fits) return null
-    const verses = Array.isArray(lyrics) && lyrics.every(isText) ? lyrics : undefined
-    const sung = verses && singsLyrics({ ...piece, lyrics: verses }) ? { lyrics: verses } : {}
-    const lines = savedWords(saved.words).filter((line) =>
-      singsLyrics({ ...piece, ...sung, words: [line] }),
-    )
-    const worded = lines.length > 0 ? { words: lines } : {}
-    const named = isText(saved.title) ? songTitle(saved.title) : null
-    return {
-      ...(named === null ? {} : { title: named }),
-      ...musicOf({ ...piece, ...sung, ...worded }),
-    }
-  } catch (error) {
-    if (error instanceof ContentError) return null
-    throw error
-  }
-}
-
-const versesOf = (saved: unknown): readonly string[] | undefined =>
-  Array.isArray(saved) && saved.length > 0 && saved.every(isText) ? saved : undefined
-
-const isWordsOn = (on: unknown): on is Words['on'] =>
-  on === 'rh' || on === 'lh' || (typeof on === 'number' && Number.isInteger(on) && on >= 0)
-
-function savedWords(saved: unknown): Words[] {
-  if (!Array.isArray(saved)) return []
-  return saved.flatMap((line): Words[] => {
-    if (!isRecord(line) || !isWordsOn(line.on)) return []
-    const verses = versesOf(line.verses)
-    const voice = line.voice === undefined ? undefined : voiceNumbered(String(line.voice))
-    if (!verses || voice === 1 || (line.voice !== undefined && voice === undefined)) return []
-    return [{ on: line.on, ...(voice ? { voice } : {}), verses }]
-  })
-}
-
-function savedPedal(saved: unknown): string | undefined {
-  if (typeof saved !== 'string') return undefined
-  try {
-    const line = writePedalLine(readPedalLine(saved, 'saved'))
-    return line === '' ? undefined : line
-  } catch (error) {
-    if (error instanceof ContentError) return undefined
-    throw error
-  }
-}
+export const savedPieces = (state: PiecesState): unknown => ({
+  ...state,
+  versions: mapped(state.versions, savedMusic),
+  songs: state.songs.map(savedSong),
+  songVersions: mapped(state.songVersions, savedVersions),
+})
 
 function savedNewLayout(saved: unknown): NewLayout | undefined {
   if (!isRecord(saved)) return undefined
@@ -356,49 +171,11 @@ export function readSharedSong(
   if (!isRecord(saved) || !isText(saved.title)) return null
   const title = songTitle(saved.title)
   const gridded = halfGrid ? layoutsDoubled(saved) : saved
-  const read = musicOfSaved(sharedMusicInBars(oneLayout ? musicSplit(gridded) : gridded))
+  const carried = sharedMusicInBars(oneLayout ? musicSplit(gridded) : gridded)
+  const read = musicOfSaved(isRecord(carried) ? movementsSplit(carried) : carried)
   if (!title || !read) return null
   const { title: _title, ...music } = read
   return { title, music }
-}
-
-const MENDED = { key: 'C', meter: '4/4', tempo: 80 } as const
-const BLANK_LINES = [`${sectionToken({ kind: 'verse' })} ${NO_CHORD}`]
-
-const NOTES_FIELDS = [
-  'staves',
-  'leadSheet',
-  'hands',
-  'ossia',
-  'handSpans',
-  'ossiaSpans',
-  'lyrics',
-  'lyricsOn',
-  'words',
-] as const
-
-function mended(saved: Record<string, unknown>): Record<string, unknown> {
-  const { key, meter, tempo, pattern, lines, staves } = saved
-  return {
-    ...saved,
-    key: isKeyText(key) ? key : MENDED.key,
-    meter: isMeter(meter) ? meter : MENDED.meter,
-    tempo: typeof tempo === 'number' && Number.isFinite(tempo) ? tempoWithin(tempo) : MENDED.tempo,
-    pattern: isPatternId(pattern) ? pattern : defaultPattern('song'),
-    lines: isLines(lines) ? lines : BLANK_LINES,
-    staves: Array.isArray(staves) ? staves.filter((staff) => staffOf(staff) !== null) : undefined,
-  }
-}
-
-const withoutNotes = (saved: Record<string, unknown>): Record<string, unknown> =>
-  Object.fromEntries(
-    Object.entries(saved).filter(([field]) => !NOTES_FIELDS.some((notes) => notes === field)),
-  )
-
-function mendedMusic(saved: Record<string, unknown>): PieceMusic | null {
-  const near = mended(saved)
-  const bare = withoutNotes(near)
-  return musicOfSaved(near) ?? musicOfSaved(bare) ?? musicOfSaved({ ...bare, lines: BLANK_LINES })
 }
 
 type SetAside = (part: unknown) => void

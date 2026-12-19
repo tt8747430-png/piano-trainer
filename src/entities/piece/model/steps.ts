@@ -10,6 +10,7 @@ import { layoutStyled, textStylesOfFlags } from './text-styles-step'
 import { framesOfPageBreaks, layoutPaged } from './frame-breaks-step'
 import { instrumentsOfPlayers } from './instruments-step'
 import { notationWithoutUnisons } from './unisons-step'
+import { songInMovements } from './movements-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
@@ -272,6 +273,11 @@ export function unisonRuleDropped(saved: unknown): unknown {
 export const historyUnisonRuleDropped = (saved: unknown): unknown =>
   everyMomentBy(saved, notationWithoutUnisons)
 
+export const songsHoldFlows = (saved: unknown): unknown => everySongBy(saved, songInMovements)
+
+export const historySongsHoldFlows = (saved: unknown): unknown =>
+  everyMomentBy(saved, songInMovements)
+
 export const PIECES_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -313,6 +319,7 @@ export const PIECES_STEPS = {
   38: layoutsInBarsAndSystems,
   39: playersHoldInstruments,
   40: unisonRuleDropped,
+  41: songsHoldFlows,
 } as const
 
 export const HISTORY_STEPS = {
@@ -328,4 +335,5 @@ export const HISTORY_STEPS = {
   10: historyLayoutsInBarsAndSystems,
   11: historyPlayersHoldInstruments,
   12: historyUnisonRuleDropped,
+  13: historySongsHoldFlows,
 } as const

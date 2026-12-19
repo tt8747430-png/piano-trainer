@@ -41,6 +41,7 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { instrumentCount, NEW_INSTRUMENTS, instrumentNamed } from '../model/instruments'
 import { useEditorStaves } from '../model/use-editor-staves'
 import { useRemoveStaff } from '../model/use-remove-staff'
+import { MovementsList } from './MovementsList'
 
 const KEYBOARDS = ['piano', 'organ'] as const
 
@@ -365,13 +366,16 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
     </Group>
   )
   const list = (
-    <StaffList
-      label={t('instruments.players')}
-      rows={rows}
-      groups={heads}
-      onMove={reorder}
-      onNew={offered.length > 0 ? () => setPicking(true) : undefined}
-    />
+    <>
+      <StaffList
+        label={t('instruments.players')}
+        rows={rows}
+        groups={heads}
+        onMove={reorder}
+        onNew={offered.length > 0 ? () => setPicking(true) : undefined}
+      />
+      <MovementsList />
+    </>
   )
   if (onFold)
     return picking ? (

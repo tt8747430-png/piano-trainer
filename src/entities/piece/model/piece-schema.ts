@@ -23,8 +23,10 @@ import { sharedMusicInBars } from './sections-step'
 import { KEY_TEXTS } from './key-text'
 import { spansSchema } from './spans'
 import { textStylesSchema } from './text-styles-schema'
+import { FLOW_TITLE_MAX, MOST_FLOWS, musicOfFlows, readSavedMusic } from './flows'
 import {
   CREDIT_ROLES,
+  FLOW_FIELDS,
   INSTRUMENTS,
   PLAYER_KINDS,
   type ChartPiece,
@@ -43,29 +45,9 @@ export interface CollectionSong extends ChartPiece {
   readonly collection: string
 }
 
-const MUSIC_FIELDS = [
-  'key',
-  'meter',
-  'timeSymbol',
-  'grouping',
-  'tempoUnit',
-  'tempoText',
-  'tempo',
-  'tempoTo',
-  'pattern',
-  'lines',
-  'staves',
+const SONG_MUSIC_FIELDS = [
   'leadSheet',
-  'hands',
-  'ossia',
-  'handSpans',
-  'ossiaSpans',
-  'lyrics',
   'lyricsOn',
-  'words',
-  'pedal',
-  'header',
-  'notation',
   'players',
   'groups',
   'layouts',
@@ -231,20 +213,61 @@ function pieceSchemas(published: boolean) {
       }),
     ),
   }
-  const music = v.pick(v.strictObject(chart), MUSIC_FIELDS).entries
-  const chartRecord: v.GenericSchema<unknown, Unrecorded<ChartPiece>> = v.strictObject({
-    ...chart,
-    versions: v.optional(
-      list(
-        v.strictObject({
-          id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
-          name: text,
-          music: v.strictObject({ ...music, title: v.optional(v.string()) }),
-        }),
-      ),
+  const {
+    id: _id,
+    title: _title,
+    titleEn: _titleEn,
+    titleRu: _titleRu,
+    credits: _credits,
+    source: _source,
+    note: _note,
+    kind: _kind,
+    harmonies: _harmonies,
+    ...flat
+  } = chart
+  const flowMusic = v.pick(v.strictObject(flat), FLOW_FIELDS)
+  const flows = v.pipe(
+    list(
+      v.strictObject({
+        id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
+        title: v.optional(v.pipe(v.string(), v.regex(/\S/), v.maxLength(FLOW_TITLE_MAX))),
+        players: v.optional(list(v.string())),
+        music: flowMusic,
+      }),
     ),
-    recording,
-  })
+    v.minLength(1),
+    v.maxLength(MOST_FLOWS),
+  )
+  const songMusic = v.pick(v.strictObject(flat), SONG_MUSIC_FIELDS).entries
+  const song = v.omit(v.strictObject(chart), FLOW_FIELDS).entries
+  const chartRecord: v.GenericSchema<unknown, Unrecorded<ChartPiece>> = v.pipe(
+    v.strictObject({
+      ...song,
+      flows,
+      versions: v.optional(
+        list(
+          v.strictObject({
+            id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
+            name: text,
+            music: v.strictObject({ ...songMusic, title: v.optional(v.string()), flows }),
+          }),
+        ),
+      ),
+      recording,
+    }),
+    v.transform(({ flows: written, versions, ...rest }) => ({
+      ...rest,
+      ...musicOfFlows(rest, written),
+      ...(versions
+        ? {
+            versions: versions.map(({ music, ...version }) => ({
+              ...version,
+              music: readSavedMusic(music),
+            })),
+          }
+        : {}),
+    })),
+  )
   const degreeRecord: v.GenericSchema<unknown, Unrecorded<DegreePiece>> = v.strictObject({
     ...played,
     recording,
@@ -252,11 +275,15 @@ function pieceSchemas(published: boolean) {
     chordSize: v.strictObject({ default: chordSize, choosable: v.boolean() }),
     progression: v.union([v.string(), list(v.string())]),
   })
-  const collectionSong: v.GenericSchema<unknown, CollectionSong> = v.strictObject({
-    ...chart,
-    kind: v.literal('song'),
-    collection: filledText,
-  })
+  const collectionSong: v.GenericSchema<unknown, CollectionSong> = v.pipe(
+    v.strictObject({
+      ...song,
+      flows,
+      kind: v.literal('song'),
+      collection: filledText,
+    }),
+    v.transform(({ flows: written, ...rest }) => ({ ...rest, ...musicOfFlows(rest, written) })),
+  )
   return { chartRecord, degreeRecord, collectionSong }
 }
 

@@ -1,4 +1,4 @@
-import { isLayoutRef, isPlayerId } from '@/entities/piece'
+import { isFlowId, isLayoutRef, isPlayerId } from '@/entities/piece'
 import { isLeftFigureId, isPatternChoice, isRightFigureId } from '@/entities/pattern'
 import {
   CHROMATIC,
@@ -121,6 +121,7 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     layout: isLayoutRef(raw.layout) && raw.layout !== 'score' ? raw.layout : undefined,
     beside: isLayoutRef(raw.beside) ? raw.beside : undefined,
     part: isPlayerId(raw.part) ? raw.part : undefined,
+    flow: isFlowId(raw.flow) ? raw.flow : undefined,
   }
 }
 export const playerSearch = routeSearch(readPlayerSearch, PLAYER_DEFAULTS)
@@ -151,6 +152,7 @@ export const PLAYER_KEPT: readonly (keyof PlayerSearch & string)[] = [
   'layout',
   'beside',
   'part',
+  'flow',
   ...PLAYING,
 ]
 

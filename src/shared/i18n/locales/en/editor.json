@@ -387,6 +387,17 @@
     "cancel": "Cancel",
     "apply": "Apply"
   },
+  "movements": {
+    "label": "Movements",
+    "new": "New movement",
+    "untitled": "Movement {{n}}",
+    "name": "Movement title",
+    "rename": "Rename",
+    "earlier": "Move earlier",
+    "later": "Move later",
+    "delete": "Delete movement",
+    "more": "More for {{name}}"
+  },
   "instruments": {
     "solo": "Solo {{staff}}",
     "show": "Show {{staff}}",

@@ -1,6 +1,7 @@
 import type { ShelvedFolder } from '@/entities/library'
 import {
   readSharedSong,
+  savedMusic,
   SHARED_GRID,
   SHARED_LAYOUTS,
   type Piece,
@@ -37,7 +38,7 @@ export function folderShareOf(
           grid: SHARED_GRID,
           format: SHARED_LAYOUTS,
           title: shared.song.title,
-          ...shared.song.music,
+          ...savedMusic(shared.song.music),
         }),
       ),
     ]

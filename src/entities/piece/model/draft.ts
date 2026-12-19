@@ -46,6 +46,7 @@ import {
   defaultLyricsStaff,
   lyricsStaff,
   type ChartPiece,
+  type FlowFocus,
   type Player,
   type PlayerGroup,
   type SongLayouts,
@@ -196,6 +197,7 @@ export interface Draft {
   readonly spans: readonly DraftSpan[]
   readonly rests: readonly DraftRest[]
   readonly pedal: readonly PedalEvent[]
+  readonly flow?: FlowFocus
 }
 
 export const playedNote = (n: Performance['notes'][number], end: Tick): DraftNote => ({
@@ -340,6 +342,7 @@ export function readDraft(music: PieceMusic): Draft {
       ),
     ],
     pedal: [...(chart.pedal ?? [])],
+    ...(music.flow ? { flow: music.flow } : {}),
   }
 }
 
@@ -483,6 +486,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(Object.keys(handsSpanned).length > 0 ? { handSpans: handsSpanned } : {}),
     ...(Object.keys(ossiaSpanned).length > 0 ? { ossiaSpans: ossiaSpanned } : {}),
     ...(draft.pedal.length > 0 ? { pedal: writePedalLine(draft.pedal) } : {}),
+    ...(draft.flow ? { flow: draft.flow } : {}),
   }
 }
 

@@ -50,7 +50,7 @@ describe('the step that turns page breaks into frame breaks and bars per system 
 
   it('runs on shared songs read from before the step', () => {
     expect(sharedMusicInBars({ ...SONG, lines: ['{verse} Page C'] })).toMatchObject({
-      lines: ['{verse} {frame} C'],
+      flows: [{ music: { lines: ['{verse} {frame} C'] } }],
     })
   })
 })

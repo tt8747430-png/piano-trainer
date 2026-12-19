@@ -190,6 +190,7 @@ import {
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
 import { addInstrument, divide, moveInstrumentUp, removeInstrument, unison } from './instruments'
+import { editMovements, movesCaret } from './movements'
 import {
   INSERT_SCOPES,
   type EditorAction,
@@ -1098,6 +1099,15 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         chordNote: null,
         struck: null,
       })
+    }
+    case 'movement': {
+      const next = editMovements(draft, action.edit)
+      if (next === draft) return state
+      return commit(
+        state,
+        next,
+        movesCaret(action.edit) ? { caret: 0, selection: null, chordNote: null, struck: null } : {},
+      )
     }
     case 'divisi':
     case 'unison': {
