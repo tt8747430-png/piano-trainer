@@ -1,4 +1,6 @@
 import type { PieceMusic } from './music'
+import { playersOf } from './players'
+
 import { NO_CHORD } from './bar-tokens'
 import { sectionToken } from './section-mark'
 import {
@@ -9,6 +11,7 @@ import {
   type FlowFocus,
   type FlowId,
   type FlowMusic,
+  type PlayerId,
 } from './types'
 
 export const FIRST_FLOW: FlowId = 'f1'
@@ -216,6 +219,22 @@ export function renameFlow(music: PieceMusic, id: FlowId, text: string): PieceMu
     if (flow.id !== id) return flow
     const { title: _old, ...rest } = flow
     return title === undefined ? rest : { ...rest, title }
+  })
+  return musicOfFlows(songMusicOf(music), flows, flowOf(music).id)
+}
+
+export function setFlowPlayers(
+  music: PieceMusic,
+  id: FlowId,
+  players: readonly PlayerId[] | undefined,
+): PieceMusic {
+  const everyone = playersOf(music).map((player) => player.id)
+  const playing = players && everyone.filter((each) => players.includes(each))
+  const all = !playing || playing.length === 0 || playing.length === everyone.length
+  const flows = songFlows(music).map((flow) => {
+    if (flow.id !== id) return flow
+    const { players: _old, ...rest } = flow
+    return all ? rest : { ...rest, players: playing }
   })
   return musicOfFlows(songMusicOf(music), flows, flowOf(music).id)
 }
