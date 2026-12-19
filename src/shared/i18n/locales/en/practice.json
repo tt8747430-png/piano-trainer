@@ -55,6 +55,7 @@
       "change": "Change {{chord}}",
       "ways": {
         "diatonic": "Diatonic",
+        "borrowed": "Borrowed",
         "chromatic": "Chromatic"
       },
       "inKey": "In {{key}}",
@@ -75,7 +76,9 @@
       "toDiatonic": "Diatonic chords",
       "all": "All chords",
       "remove": "Remove {{chord}}",
-      "removed": "{{chord}} removed"
+      "removed": "{{chord}} removed",
+      "borrowedFrom": "Borrowed from {{key}}",
+      "allBorrowed": "Every chord borrowed from {{key}} is on the staff"
     },
     "playAs": {
       "label": "Play as",

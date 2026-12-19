@@ -6,7 +6,7 @@ import { useKeyName } from '@/shared/i18n'
 import { buildChord, noteFromParam, printedSymbol, writtenSymbol } from '@/shared/lib/music'
 import { Choice, PickerList, Sheet, SheetContent } from '@/shared/ui'
 import { chordSteps, stepOf, type ChordStep, type ChordView } from '../model/chord-view'
-import { nextChords, staffKey, type NextChord, type NextWay } from '../model/next-chords'
+import { NEXT_WAYS, nextChords, staffKey, type NextChord, type NextWay } from '../model/next-chords'
 import { useChordTypes } from './use-chord-types'
 
 const symbolOf = (step: ChordStep): string =>
@@ -35,7 +35,9 @@ export function NextChordSheet({
   const changing = editing === null ? undefined : steps[editing]
   const chosen = symbolOf(stepOf(view))
   const offered = nextChords(view, way)
-  const key = keyName(staffKey(view))
+  const home = staffKey(view)
+  const key = keyName(home)
+  const parallel = keyName({ ...home, minor: !home.minor })
   const types = useChordTypes(noteFromParam(view.root))
   const what = (each: NextChord) => each.numeral ?? t(`chords.next.moves.${each.move ?? 1}`)
   const close = (next: boolean) => {
@@ -76,7 +78,7 @@ export function NextChordSheet({
             <Choice
               label={t('chords.next.title')}
               value={way}
-              options={(['diatonic', 'chromatic'] as const).map((each) => ({
+              options={NEXT_WAYS.map((each) => ({
                 value: each,
                 label: t(`chords.next.ways.${each}`),
               }))}
@@ -85,14 +87,18 @@ export function NextChordSheet({
             <p className="ms-1 text-sm font-semibold text-muted-foreground">
               {way === 'diatonic'
                 ? t('chords.next.inKey', { key })
-                : t('chords.next.from', { chord: chosen })}
+                : way === 'borrowed'
+                  ? t('chords.next.borrowedFrom', { key: parallel })
+                  : t('chords.next.from', { chord: chosen })}
             </p>
             {offered.length === 0 ? (
               <div className="flex min-h-58 flex-col items-center justify-center gap-3 text-center">
                 <p className="text-subhead text-muted-foreground">
                   {way === 'diatonic'
                     ? t('chords.next.allInKey', { key })
-                    : t('chords.next.allMoves')}
+                    : way === 'borrowed'
+                      ? t('chords.next.allBorrowed', { key: parallel })
+                      : t('chords.next.allMoves')}
                 </p>
                 <button
                   type="button"
