@@ -1,27 +1,35 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   localDay,
+  selectHistory,
   selectRun,
   selectTrainerRecord,
   useProgress,
   type PlayedRun,
   type QuizRun,
 } from '@/entities/progress'
-import { runPlaceOf, useRunName } from '@/features/trainer'
+import { askMistakes, mistakesOf, runPlaceOf, useRunName } from '@/features/trainer'
 import { useLocale } from '@/shared/i18n'
 import { clockSaid, TABLET, useMediaQuery } from '@/shared/lib'
 import { BackButton, ButtonLink, Docked, Group, ScreenHeader } from '@/shared/ui'
 import { useToday } from '@/widgets/practice-days'
-import { RunHero, RunResults, StatTile } from '@/widgets/player'
+import { PractiseMistakes, RunAnswers, RunHero, RunResults, StatTile } from '@/widgets/player'
 import { useHistoryDay } from '../model/runs'
 
 function Retry({ run }: { run: QuizRun }) {
   const { t } = useTranslation('account')
   const wide = useMediaQuery(TABLET)
+  const navigate = useNavigate()
+  const history = useProgress(selectHistory)
+  const mistakes = useMemo(() => mistakesOf(history, run.key), [history, run.key])
   const place = runPlaceOf(run.key)
   if (!place) return null
+  const search = {
+    ...(place.level === 'all' ? {} : { level: place.level }),
+    ...(place.drill ? { drill: place.drill } : {}),
+  }
   const retry = (
     <ButtonLink
       size="lg"
@@ -30,17 +38,38 @@ function Retry({ run }: { run: QuizRun }) {
         <Link
           to="/practice/trainer/$trainerId"
           params={{ trainerId: place.trainerId }}
-          search={{
-            ...(place.level === 'all' ? {} : { level: place.level }),
-            ...(place.drill ? { drill: place.drill } : {}),
-          }}
+          search={search}
         />
       }
     >
       {t('profile.history.result.retry')}
     </ButtonLink>
   )
-  return wide ? retry : <Docked className="pt-3">{retry}</Docked>
+  const practise = (
+    <PractiseMistakes
+      mistakes={mistakes}
+      className="sm:mx-auto sm:w-90"
+      onStart={() => {
+        askMistakes(run.key)
+        void navigate({
+          to: '/practice/trainer/$trainerId',
+          params: { trainerId: place.trainerId },
+          search,
+        })
+      }}
+    />
+  )
+  return wide ? (
+    <div className="flex flex-col gap-3">
+      {practise}
+      {retry}
+    </div>
+  ) : (
+    <>
+      {practise}
+      <Docked className="pt-3">{retry}</Docked>
+    </>
+  )
 }
 
 export function RunPage() {
@@ -142,6 +171,7 @@ function QuizResult({
               : t('profile.history.result.newBest')}
           </p>
         ) : null}
+        <RunAnswers answers={run.answers} />
         <Retry run={run} />
       </div>
     </div>
