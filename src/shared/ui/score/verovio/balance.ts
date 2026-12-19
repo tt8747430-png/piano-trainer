@@ -57,7 +57,7 @@ function evenly(widths: readonly number[], lines: number, available: number): nu
   return counts.length === lines ? counts : null
 }
 
-function balancedLines(
+function balancedSystems(
   widths: readonly (readonly number[])[],
   available: number,
 ): readonly number[] | null {
@@ -84,7 +84,7 @@ export function balancedStarts(
   const widths = systems.map(({ rights }) =>
     rights.map((right, at) => right - (at === 0 ? 0 : (rights[at - 1] ?? 0))),
   )
-  const counts = balancedLines(widths, available)
+  const counts = balancedSystems(widths, available)
   if (!counts) return null
   const bars = systems.flatMap((system) => system.bars)
   const starts: number[] = []

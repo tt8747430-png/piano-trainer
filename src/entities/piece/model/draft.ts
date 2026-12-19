@@ -150,7 +150,7 @@ export interface DraftBar extends BarMarks {
 
 export interface DraftSection {
   readonly mark: SectionMark
-  readonly lines: readonly (readonly DraftBar[])[]
+  readonly systems: readonly (readonly DraftBar[])[]
 }
 
 export interface DraftStaff {
@@ -226,8 +226,8 @@ export function readDraft(music: PieceMusic): Draft {
   const sections = markedSections(music.lines).map(({ mark }, s) => {
     return {
       mark,
-      lines: (chart.sections[s]?.lines ?? []).map((line) =>
-        line.map((bar): DraftBar => {
+      systems: (chart.sections[s]?.systems ?? []).map((system) =>
+        system.map((bar): DraftBar => {
           const start = tick
           const ticks = beatsToTicks(bar.beats)
           tick += ticks
@@ -270,20 +270,20 @@ export function readDraft(music: PieceMusic): Draft {
       }
     }
   }
-  const firstLine = sections[0]?.lines[0]
-  const first = firstLine?.[0]
-  if (firstLine && first) {
+  const firstSystem = sections[0]?.systems[0]
+  const first = firstSystem?.[0]
+  if (firstSystem && first) {
     const clefs = { ...first.clefs }
     for (const hand of HAND_IDS) {
       const whole = !sections.some((section) =>
-        section.lines.some((line) => line.some((bar) => bar.clefs?.[hand] !== undefined)),
+        section.systems.some((system) => system.some((bar) => bar.clefs?.[hand] !== undefined)),
       )
       const played = left.filter((each) => each.hand === hand).length === barCount(sections)
       if (!whole || !played) continue
       const clef = clefFor(hands[hand], hand === 'rh' ? 'upper' : 'lower')
       if (clef !== HOME_CLEF[hand]) clefs[hand] = clef
     }
-    if (Object.keys(clefs).length > 0) firstLine[0] = { ...first, clefs }
+    if (Object.keys(clefs).length > 0) firstSystem[0] = { ...first, clefs }
   }
   return {
     ...(music.title === undefined ? {} : { title: music.title }),
@@ -340,8 +340,11 @@ export function readDraft(music: PieceMusic): Draft {
   }
 }
 
-const barCount = (sections: readonly { readonly lines: readonly (readonly DraftBar[])[] }[]) =>
-  sections.reduce((sum, section) => sum + section.lines.reduce((n, line) => n + line.length, 0), 0)
+const barCount = (sections: readonly { readonly systems: readonly (readonly DraftBar[])[] }[]) =>
+  sections.reduce(
+    (sum, section) => sum + section.systems.reduce((n, system) => n + system.length, 0),
+    0,
+  )
 
 function chartBar(bar: DraftBar) {
   return {
@@ -460,8 +463,8 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
     pattern: draft.pattern,
     lines: draft.sections.flatMap((section) =>
-      section.lines.map((line, l) => {
-        const bars = line
+      section.systems.map((system, l) => {
+        const bars = system
           .map((bar) => writeBar(chartBar(bar), forces[written++]?.meter ?? draft.meter))
           .join(' ')
         return l === 0 ? `${sectionToken(section.mark)} ${bars}` : bars

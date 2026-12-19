@@ -26,7 +26,7 @@ import {
   type VerdictMark,
 } from '@/shared/ui'
 import {
-  lineLead,
+  systemLead,
   measureWidths,
   type Score,
   type StaffId,
@@ -34,14 +34,14 @@ import {
 } from '@/shared/lib/notation'
 import { labelRow, scoreHeight, type Picked } from '@/shared/ui/score'
 import { FINGERS, systemFit } from '../model/fit-scale'
-import { scoreLines, type ScoreLine } from '../model/score-lines'
-import { ELSEWHERE, SheetLine } from './SheetLine'
-import { LINE_GAP, SheetPages } from './SheetPages'
+import { scoreSystems, type ScoreSystem } from '../model/score-systems'
+import { ELSEWHERE, SheetSystem } from './SheetSystem'
+import { SYSTEM_GAP, SheetPages } from './SheetPages'
 
 const FULL_WIDTH = 760
 const LEAST_SCALE = 0.62
 
-export function SheetLines({
+export function SheetSystems({
   score,
   performance,
   staves,
@@ -128,21 +128,21 @@ export function SheetLines({
   const margin = pages ? PAGE.margin : 0
   const inner = phonePage ? seen : pages ? PAGE.width - 2 * margin : width
   const widths = measureWidths(score, scale, chordSymbols, staffNames)
-  const room = inner > 0 ? inner / scale - lineLead(score) : Infinity
+  const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
   const most = phonePage ? PHONE_PAGE_MOST : undefined
-  const lines = scoreLines(score, performance, { room, widths, most })
+  const systems = scoreSystems(score, performance, { room, widths, most })
 
   const playingBar = performance.beatGroups[current]?.bar
-  const onLine = (each: ScoreLine) =>
+  const onLine = (each: ScoreSystem) =>
     playingBar !== undefined &&
     playingBar >= each.first &&
     playingBar < each.first + each.score.measures.length
-  const line = (each: ScoreLine) => {
+  const drawSystem = (each: ScoreSystem) => {
     const here = onLine(each)
     return (
-      <SheetLine
+      <SheetSystem
         key={each.first}
-        line={each}
+        system={each}
         labels={labels}
         height={scoreHeight(each.score, staves, gap) * scale}
         scale={scale}
@@ -181,12 +181,12 @@ export function SheetLines({
         className="-mx-gutter h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
       >
         <PhoneScorePage label={t('sheet.page', { n: 1, of: 1 })} foot={credits?.copyright}>
-          <div className="flex flex-col" style={{ gap: LINE_GAP }}>
+          <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
             <div>
               <SheetTitle title={title} place="phone" />
               {hasCredits(credits) ? <PageCredits credits={credits} phone /> : null}
             </div>
-            {lines.map(line)}
+            {systems.map(drawSystem)}
             {credits?.endText ? <SheetEndText text={credits.endText} /> : null}
           </div>
         </PhoneScorePage>
@@ -199,7 +199,7 @@ export function SheetLines({
         ref={box}
         aria-label={t('sheet.label')}
         className="-mx-3 flex h-full scroll-pb-(--float-room) flex-col overflow-y-auto overscroll-contain px-3"
-        style={{ gap: LINE_GAP }}
+        style={{ gap: SYSTEM_GAP }}
       >
         {title || hasCredits(credits) ? (
           <div className={LINES_HEAD}>
@@ -207,13 +207,13 @@ export function SheetLines({
             {hasCredits(credits) ? <SheetCredits credits={credits} /> : null}
           </div>
         ) : null}
-        {lines.map(line)}
+        {systems.map(drawSystem)}
         {credits?.endText ? (
           <div className={LINES_HEAD}>
             <SheetEndText text={credits.endText} />
           </div>
         ) : null}
-        <div aria-hidden className="h-(--float-room) shrink-0" style={{ marginTop: -LINE_GAP }} />
+        <div aria-hidden className="h-(--float-room) shrink-0" style={{ marginTop: -SYSTEM_GAP }} />
       </section>
     )
 
@@ -221,13 +221,13 @@ export function SheetLines({
     <PageCanvas column={PAGE.width}>
       <section aria-label={t('sheet.label')} className="flex flex-col items-center gap-8 p-6">
         <SheetPages
-          lines={lines}
+          systems={systems}
           height={(each) => labels + scoreHeight(each.score, staves, gap) * scale}
           title={title}
           credits={credits}
           pages={layout?.pages}
           styles={[layout?.styles]}
-          line={line}
+          system={drawSystem}
         />
       </section>
     </PageCanvas>

@@ -7,8 +7,8 @@ import { followScroll, playheadSpan, playheadX } from './playhead-place'
 import { MARK_CLASS } from './selection'
 import { soundingHeads } from './sounding'
 
-const firstLine = (line: Element): boolean =>
-  line.parentElement?.querySelector(SLOT_HOOK.is('sheet-line')) === line
+const firstSystem = (line: Element): boolean =>
+  line.parentElement?.querySelector(SLOT_HOOK.is('sheet-system')) === line
 
 function scrollerOf(element: Element): Element | null {
   for (let box = element.parentElement; box; box = box.parentElement)
@@ -86,10 +86,10 @@ export function Playhead({
   const motion = useScrollMotion()
   const bring = useEffectEvent(() => {
     if (!follow) return
-    const shown = line.current?.closest(SLOT_HOOK.is('sheet-line'))
+    const shown = line.current?.closest(SLOT_HOOK.is('sheet-system'))
     if (!shown) return
     if (reveal) reveal(shown)
-    else if (firstLine(shown)) scrollerOf(shown)?.scrollTo({ top: 0, behavior: motion })
+    else if (firstSystem(shown)) scrollerOf(shown)?.scrollTo({ top: 0, behavior: motion })
     else shown.scrollIntoView({ block: 'nearest', behavior: motion })
   })
   useEffect(() => bring(), [])
@@ -107,7 +107,7 @@ export function Playhead({
   useEffect(() => {
     const element = line.current
     const canvas = element?.closest(SLOT_HOOK.is('page-canvas'))
-    const shown = element?.closest(SLOT_HOOK.is('sheet-line'))
+    const shown = element?.closest(SLOT_HOOK.is('sheet-system'))
     if (!follow || !reveal || !element || !canvas || !shown) return
     const view = canvas.getBoundingClientRect()
     const box = element.getBoundingClientRect()

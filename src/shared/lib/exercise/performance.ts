@@ -33,7 +33,7 @@ export interface Harmony {
   readonly chord: Chord
   readonly startTick: Tick
 }
-const BARS_A_LINE = 4
+const BARS_A_SYSTEM = 4
 const VELOCITY: Readonly<Record<Hand, number>> = { rh: 0.15, lh: 0.17 }
 
 function sounding(starts: readonly Tick[], tick: Tick): number {
@@ -68,7 +68,7 @@ export function exercisePerformance(music: {
     startTick: bar * barTicks,
     beats,
     section: 0,
-    line: Math.floor(bar / BARS_A_LINE),
+    system: Math.floor(bar / BARS_A_SYSTEM),
     chords: chords.flatMap((chord, i) => (chord.bar === bar ? [i] : [])),
   }))
   const notes: PerformanceNote[] = [...music.notes]

@@ -1,14 +1,26 @@
 import { type Draft } from '@/entities/piece'
 import type { TimeSignature } from '@/shared/lib/music'
-import { drawnAs, notate, type NextLine, type Score, type TimedMusic } from '@/shared/lib/notation'
-import { lineMusic, linesOf, oneLine, timeBeforeLine, type SheetLineBars } from './line-music'
+import {
+  drawnAs,
+  notate,
+  type NextSystem,
+  type Score,
+  type TimedMusic,
+} from '@/shared/lib/notation'
+import {
+  systemMusic,
+  systemsOf,
+  oneSystem,
+  timeBeforeSystem,
+  type SystemBars,
+} from './system-music'
 
-export interface LineSheet {
-  readonly line: SheetLineBars
+export interface SystemSheet {
+  readonly system: SystemBars
   readonly music: TimedMusic
   readonly score: Score
   readonly timeBefore: TimeSignature | undefined
-  readonly next: NextLine | undefined
+  readonly next: NextSystem | undefined
 }
 
 export const untimed = (music: TimedMusic): TimedMusic => ({
@@ -30,7 +42,7 @@ function lastUsed<T>(): (key: string, make: () => T) => T {
   }
 }
 
-type LineCut =
+type SystemCut =
   | { readonly across: true }
   | {
       readonly across?: false
@@ -39,19 +51,19 @@ type LineCut =
       readonly most?: number
     }
 
-export function createLineSheets(): (
+export function createSystemSheets(): (
   draft: Draft,
-  cut?: LineCut,
+  cut?: SystemCut,
   lyrics?: boolean,
   transposing?: boolean,
-) => LineSheet[] {
+) => SystemSheet[] {
   const scores = lastUsed<Score>()
-  const sheets = lastUsed<LineSheet>()
+  const sheets = lastUsed<SystemSheet>()
   return (draft, cut, lyrics = true, transposing = false) => {
-    const notated = (cut?.across ? oneLine(draft) : linesOf(draft, cut)).map((line) => {
-      const music = lineMusic(draft, line, lyrics, transposing)
+    const notated = (cut?.across ? oneSystem(draft) : systemsOf(draft, cut)).map((system) => {
+      const music = systemMusic(draft, system, lyrics, transposing)
       const text = JSON.stringify(music)
-      return { line, music, text, score: scores(text, () => notate(untimed(music))) }
+      return { system, music, text, score: scores(text, () => notate(untimed(music))) }
     })
     const drawn = drawnAs(notated.flatMap(({ score }) => score.measures))
     let at = 0
@@ -64,14 +76,14 @@ export function createLineSheets(): (
         score: scores(`${each.text} ${signs}`, () => ({ ...each.score, measures })),
       }
     })
-    return written.map(({ line, music, text, score }, index) => {
-      const timeBefore = timeBeforeLine(draft, line)
+    return written.map(({ system, music, text, score }, index) => {
+      const timeBefore = timeBeforeSystem(draft, system)
       const start = written[index + 1]?.score.measures[0]
-      const next: NextLine | undefined = start
+      const next: NextSystem | undefined = start
         ? { key: start.key, time: start.time, clefs: start.clefs }
         : undefined
-      const key = `${JSON.stringify(line)} ${text} ${JSON.stringify(timeBefore)} ${JSON.stringify(next)}`
-      return sheets(key, () => ({ line, music, score, timeBefore, next }))
+      const key = `${JSON.stringify(system)} ${text} ${JSON.stringify(timeBefore)} ${JSON.stringify(next)}`
+      return sheets(key, () => ({ system: system, music, score, timeBefore, next }))
     })
   }
 }

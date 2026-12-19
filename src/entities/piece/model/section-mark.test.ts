@@ -96,17 +96,16 @@ describe('a section mark', () => {
 describe('a chart of marked lines', () => {
   it('groups its bars into the sections the marks start', () => {
     const chart = chartOf(song(['{verse} C G', 'F C', '{chorus} {key=G} {meter=3/4} G D']))
-    expect(chart.sections.map((section) => section.lines.map((line) => line.length))).toEqual([
-      [2, 2],
-      [2],
-    ])
-    const [first] = chart.sections[1]?.lines[0] ?? []
+    expect(chart.sections.map((section) => section.systems.map((system) => system.length))).toEqual(
+      [[2, 2], [2]],
+    )
+    const [first] = chart.sections[1]?.systems[0] ?? []
     expect(first?.meterChange).toEqual({ meter: '3/4' })
     expect(first?.keyChange).toMatchObject({ tonic: { letter: 'G' } })
   })
 
   it('sings the words after a bar on its chords in turn', () => {
-    const [bar] = chartOf(song(['{verse} C-G "" "Hel-" F "lo"'])).sections[0]?.lines[0] ?? []
+    const [bar] = chartOf(song(['{verse} C-G "" "Hel-" F "lo"'])).sections[0]?.systems[0] ?? []
     expect(bar?.chords.map((chord) => chord.words)).toEqual([
       undefined,
       { text: 'Hel', hyphen: true, held: 0 },

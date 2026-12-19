@@ -5,14 +5,14 @@ import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId, StaffLabels } from '@/shared/lib/notation'
 import type { VerdictMark } from '@/shared/ui'
 import { ScoreView, type Picked } from '@/shared/ui/score'
-import type { ScoreLine } from '../model/score-lines'
+import type { ScoreSystem } from '../model/score-systems'
 import { SheetOverlay } from './SheetOverlay'
 import { SLOT_HOOK } from '@/shared/lib'
 
 export const ELSEWHERE = -1
 
-interface SheetLineProps {
-  readonly line: ScoreLine
+interface SheetSystemProps {
+  readonly system: ScoreSystem
   readonly labels: number
   readonly height: number
   readonly scale: number
@@ -48,8 +48,8 @@ interface SheetLineProps {
   readonly onChoose: (bar: number, extend: boolean) => void
 }
 
-function SheetLineView({
-  line,
+function SheetSystemView({
+  system: system,
   labels,
   height,
   scale,
@@ -62,31 +62,31 @@ function SheetLineView({
   gap,
   selected,
   ...overlay
-}: SheetLineProps) {
+}: SheetSystemProps) {
   return (
     <div
-      {...SLOT_HOOK.on('sheet-line')}
+      {...SLOT_HOOK.on('sheet-system')}
       className="relative scroll-my-4 drawn-in-sight"
       style={{ paddingTop: labels, containIntrinsicSize: `auto ${labels + height}px` }}
     >
       <ScoreView
-        score={line.score}
+        score={system.score}
         scale={scale}
         fingers={fingers}
         names={names}
         muted={muted}
         staves={staves}
-        timeBefore={line.timeBefore}
-        next={line.next}
+        timeBefore={system.timeBefore}
+        next={system.next}
         labels={staffNames}
         fill={fill}
         gap={gap}
         selected={selected}
       >
-        {(layout) => <SheetOverlay layout={layout} firstBar={line.first} {...overlay} />}
+        {(layout) => <SheetOverlay layout={layout} firstBar={system.first} {...overlay} />}
       </ScoreView>
     </div>
   )
 }
 
-export const SheetLine = memo(SheetLineView)
+export const SheetSystem = memo(SheetSystemView)

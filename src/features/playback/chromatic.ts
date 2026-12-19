@@ -31,7 +31,7 @@ function chromaticChart(
       wholeBar({ root: qualityRootSpelling(pitchClass(from + step), quality), quality }),
     ),
   )
-  return { key: C_MAJOR, meter: '4/4', sections: [{ lines: fourToALine(bars) }] }
+  return { key: C_MAJOR, meter: '4/4', sections: [{ systems: fourToALine(bars) }] }
 }
 
 export function arrangeChromatic(choice: ChromaticChoice, patterns: Patterns): Performance {

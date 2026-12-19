@@ -149,7 +149,7 @@ export function exampleBlock(
   if (!isLineMeter(chart.meter)) return { ok: false, why: 'timeSignature' }
   if (
     chart.sections.some((section) =>
-      section.lines.some((line) => line.some((bar) => bar.keyChange || bar.meterChange)),
+      section.systems.some((system) => system.some((bar) => bar.keyChange || bar.meterChange)),
     )
   )
     return { ok: false, why: 'timeSignature' }
@@ -169,7 +169,7 @@ export function exampleBlock(
     )
     clef = staff.clef === 'bass' ? 'bass' : 'treble'
   } else {
-    const bars = chart.sections.flatMap((section) => section.lines.flat())
+    const bars = chart.sections.flatMap((section) => section.systems.flat())
     const hand = (side: 'rh' | 'lh') =>
       bars.flatMap((bar, at) =>
         (bar.hands?.[side] ?? []).map((each) => ({

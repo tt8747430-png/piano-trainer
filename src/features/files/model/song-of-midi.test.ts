@@ -206,11 +206,11 @@ describe('a MIDI import', () => {
     ])
 
     expect(draft.meter).toBe('3/4')
-    expect(draft.sections.map((section) => section.lines[0]?.[0]?.meterChange?.meter)).toEqual([
+    expect(draft.sections.map((section) => section.systems[0]?.[0]?.meterChange?.meter)).toEqual([
       undefined,
       '4/4',
     ])
-    expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
+    expect(draft.sections.map((section) => section.systems.flat().length)).toEqual([2, 1])
   })
 
   it('places a key change where the notes move to a new key, when the file names no key', () => {
@@ -237,7 +237,7 @@ describe('a MIDI import', () => {
     const { draft } = imported([
       track('Piano', [...chords([...inC, ...inC], 0), ...chords([...inAb, ...inAb], 32)]),
     ])
-    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    const bars = draft.sections.flatMap((section) => section.systems.flat())
     expect(keySymbol(draft.key)).toBe('C')
     expect(
       bars.flatMap((bar, i) => (bar.keyChange ? [[i, keySymbol(bar.keyChange)]] : [])),
@@ -260,7 +260,7 @@ describe('a MIDI import', () => {
         },
       ),
     ])
-    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    const bars = draft.sections.flatMap((section) => section.systems.flat())
     expect(bars[1]?.keyChange && keySymbol(bars[1].keyChange)).toBe('D')
   })
 
@@ -279,7 +279,7 @@ describe('a MIDI import', () => {
       60,
       true,
     )
-    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    const bars = draft.sections.flatMap((section) => section.systems.flat())
     expect(
       bars.slice(0, 2).map((bar) => bar.chords.map((each) => chordSymbol(each.chord))),
     ).toEqual([['C'], ['F']])
@@ -294,7 +294,7 @@ describe('a MIDI import', () => {
       ]),
     ])
     expect(
-      draft.sections.flatMap((section) => section.lines.flat()).flatMap((bar) => bar.chords),
+      draft.sections.flatMap((section) => section.systems.flat()).flatMap((bar) => bar.chords),
     ).toEqual([])
   })
 
@@ -309,7 +309,7 @@ describe('a MIDI import', () => {
     ])
 
     expect(leftOut).toEqual({})
-    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    const bars = draft.sections.flatMap((section) => section.systems.flat())
     expect(bars.slice(0, 3).map((bar) => bar.ticks / TICKS_PER_BEAT)).toEqual([4, 1, 3])
     expect(bars[2]?.meterChange?.meter).toBe('3/4')
   })
@@ -326,7 +326,7 @@ describe('a MIDI import', () => {
     ])
 
     expect(leftOut).toEqual({})
-    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    const bars = draft.sections.flatMap((section) => section.systems.flat())
     const quarters = (ticks: number) => (ticks / TICKS_PER_BEAT) * 1.5
     expect(bars.slice(0, 3).map((bar) => quarters(bar.ticks))).toEqual([6, 6.75, 6])
   })
@@ -353,11 +353,11 @@ describe('a MIDI import', () => {
     const compoundQuarter = (QUARTER * 2) / 3
     expect(leftOut).toEqual({})
     expect(draft.meter).toBe('3/4')
-    expect(draft.sections.map((section) => section.lines[0]?.[0]?.meterChange?.meter)).toEqual([
+    expect(draft.sections.map((section) => section.systems[0]?.[0]?.meterChange?.meter)).toEqual([
       undefined,
       '6/8',
     ])
-    expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
+    expect(draft.sections.map((section) => section.systems.flat().length)).toEqual([2, 1])
     expect(played).toEqual([
       [72, 0, QUARTER],
       [74, 5 * QUARTER, QUARTER],
@@ -386,7 +386,7 @@ describe('a MIDI import', () => {
 
     expect(leftOut).toEqual({})
     expect(draft.meter).toBe('3/8')
-    expect(draft.sections.map((section) => section.lines[0]?.[0]?.meterChange?.meter)).toEqual([
+    expect(draft.sections.map((section) => section.systems[0]?.[0]?.meterChange?.meter)).toEqual([
       undefined,
       '3/4',
     ])
@@ -416,7 +416,7 @@ describe('a MIDI import', () => {
 
     expect(draft.tempo).toBe(90)
     expect(
-      draft.sections.flatMap((section) => section.lines.flat()).map((bar) => bar.tempoChanges),
+      draft.sections.flatMap((section) => section.systems.flat()).map((bar) => bar.tempoChanges),
     ).toEqual([undefined, [{ tempo: 120 }]])
   })
 
@@ -438,7 +438,7 @@ describe('a MIDI import', () => {
       ),
     ])
 
-    expect(draft.sections[0]?.lines[0]?.[0]?.tempoChanges).toEqual([
+    expect(draft.sections[0]?.systems[0]?.[0]?.tempoChanges).toEqual([
       { tempo: 120, at: 2 * TICKS_PER_BEAT },
       { tempo: 100, at: 3 * TICKS_PER_BEAT },
     ])

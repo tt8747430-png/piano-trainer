@@ -12,7 +12,7 @@ export interface CellBar {
   readonly written: number
   readonly played: number
   readonly section: number
-  readonly line: number
+  readonly system: number
   readonly cells: readonly BeatCell[]
 }
 
@@ -51,7 +51,7 @@ function cellBar(performance: Performance, played: number): CellBar | null {
     to,
     chords: bar.chords.filter((chord) => startsIn(chord, from, to)),
   }))
-  return { written, played, section: bar.section, line: bar.line, cells }
+  return { written, played, section: bar.section, system: bar.system, cells }
 }
 
 export function beatCells(performance: Performance): CellBar[] {

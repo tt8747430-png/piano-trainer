@@ -44,7 +44,7 @@ export const STAFF_NAMING: StaffNaming = { first: 'full', later: 'short' }
 const named = (name: PrintedName, form: StaffNameForm): string | undefined =>
   form === 'full' ? name.text : form === 'short' ? name.short : undefined
 
-export const lineLabels = (labels: StaffLabels, form: StaffNameForm): StaffLabels =>
+export const systemLabels = (labels: StaffLabels, form: StaffNameForm): StaffLabels =>
   Object.fromEntries(
     Object.entries(labels).flatMap(([staff, name]) => {
       const text = name && named(name, form)

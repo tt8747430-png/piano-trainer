@@ -9,7 +9,7 @@ const NO_TITLE = () => null
 const NOTHING = () => undefined
 const NO_TICKS = () => [] as const
 
-export function PreviewLine({ draft }: { draft: Draft }) {
+export function PreviewSystem({ draft }: { draft: Draft }) {
   const { t } = useTranslation('editor')
   const shown = useSettings(selectScoreView)
   return (

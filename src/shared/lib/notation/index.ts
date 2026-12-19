@@ -48,7 +48,7 @@ export {
   tupletOf,
   type TupletCount,
 } from './values'
-export { lineLead, measureWidths } from './measure-widths'
+export { systemLead, measureWidths } from './measure-widths'
 export {
   BAR_MARK_KINDS,
   type BarMarkKind,
@@ -64,7 +64,7 @@ export { escapeXml } from './escape'
 export {
   scoreToMei,
   timeHiddenFrom,
-  type NextLine,
+  type NextSystem,
   type PrintedName,
   type StaffLabels,
   type HeadCredits,
@@ -106,7 +106,7 @@ export { noteIds } from './note-ids'
 export { annotate, type ScoreAnnotation } from './annotate'
 export { PIANO_RANGE, reachOf, type NoteRange, type NoteRanges } from './note-range'
 export {
-  lineLabels,
+  systemLabels,
   pageLabels,
   shortStaffName,
   STAFF_NAME_FORMS,

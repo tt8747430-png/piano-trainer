@@ -185,7 +185,7 @@ export interface ReadBar extends BarMarks {
   readonly symbol?: MeterSymbol
   readonly timeHidden?: true
   readonly clefs?: Readonly<Record<number, Clef>>
-  readonly lineStart?: true
+  readonly systemStart?: true
   readonly rehearsal?: string
 }
 
@@ -853,7 +853,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             break
           case 'print':
             if (child.attrs['new-system'] === 'yes' || child.attrs['new-page'] === 'yes')
-              bar.lineStart = true
+              bar.systemStart = true
             if (child.attrs['new-page'] === 'yes') bar.frameBreak = true
             break
           case 'barline':

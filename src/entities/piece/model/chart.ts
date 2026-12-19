@@ -49,7 +49,7 @@ export const harmoniesOf = (piece: Piece): readonly Harmony[] =>
   isDegreePiece(piece) ? [] : (piece.harmonies ?? [])
 
 const barsOf = (chart: Chart): number[] =>
-  chart.sections.flatMap((section) => section.lines.map((line) => line.length))
+  chart.sections.flatMap((section) => section.systems.map((system) => system.length))
 
 export function harmonyChart(piece: Piece, written: Chart, id: string | null): Chart {
   const harmony = id === null ? undefined : harmoniesOf(piece).find((each) => each.id === id)
@@ -107,12 +107,12 @@ export function sectionCount(piece: Piece): number {
 
 export const chordsOf = (chart: Chart): ChartChord[] =>
   chart.sections.flatMap((section) =>
-    section.lines.flatMap((line) => line.flatMap((bar) => bar.chords)),
+    section.systems.flatMap((system) => system.flatMap((bar) => bar.chords)),
   )
 
 export const barTicksOf = (piece: ChartPiece): Tick[] =>
   parseChart(piece).sections.flatMap((section) =>
-    section.lines.flatMap((line) => line.map((bar) => beatsToTicks(bar.beats))),
+    section.systems.flatMap((system) => system.map((bar) => beatsToTicks(bar.beats))),
   )
 
 export const hasChartPlan = (piece: Piece): boolean =>
@@ -132,7 +132,7 @@ export function patternsOfPiece(piece: Piece): ReadonlySet<PatternId> {
   if (isDegreePiece(piece)) return new Set([piece.pattern])
   const marks = sectionMarks(piece.lines)
   const played = parseChart(piece).sections.flatMap((section, index) =>
-    section.lines
+    section.systems
       .flat()
       .flatMap((bar) => bar.chords)
       .map(

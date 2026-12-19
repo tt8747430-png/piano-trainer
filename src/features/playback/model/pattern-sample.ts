@@ -13,7 +13,7 @@ const C_CHORD = { root: note('C'), quality: 'maj' } as const
 const C_BAR: Chart = {
   key: C_MAJOR,
   meter: '4/4',
-  sections: [{ lines: [[wholeBar(C_CHORD)]] }],
+  sections: [{ systems: [[wholeBar(C_CHORD)]] }],
 }
 
 export interface PatternSample {
@@ -25,9 +25,9 @@ export interface PatternSample {
 
 const BOTH = audibleHands('both')
 
-function firstLine(performance: Performance): { music: TimedMusic; from: number; to: number } {
+function firstSystem(performance: Performance): { music: TimedMusic; from: number; to: number } {
   const to =
-    performance.bars.find((bar) => bar.section > 0 || bar.line > 0)?.startTick ??
+    performance.bars.find((bar) => bar.section > 0 || bar.system > 0)?.startTick ??
     performance.totalTicks
   const before = (tick: number) => tick < to
   const { staves: _staves, ...piano } = performance
@@ -61,7 +61,7 @@ export function patternSample(
           nearest: true,
         }),
       })
-  const { music, from, to } = firstLine(performance)
+  const { music, from, to } = firstSystem(performance)
   const { sounds } = schedule(performance, {
     tempo: tunePiece?.tempo ?? SAMPLE_TEMPO,
     hands: BOTH,

@@ -11,7 +11,7 @@ export function chartSections(performance: Performance): number[][][] {
     if (shown.has(written)) return
     shown.add(written)
     const lines = (sections[bar.section] ??= [])
-    const line = (lines[bar.line] ??= [])
+    const line = (lines[bar.system] ??= [])
     line.push(written)
   })
   return sections.map((lines) => lines.filter((line) => line !== undefined))

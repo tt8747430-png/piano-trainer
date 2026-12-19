@@ -71,8 +71,8 @@ import {
   layerOfNote,
   staffOfLayer,
   stavesSpan,
-  type SheetLineBars,
-} from '../model/line-music'
+  type SystemBars,
+} from '../model/system-music'
 import { chordRow, chosenBand } from '../model/chosen-band'
 import {
   chordFieldBox,
@@ -92,7 +92,7 @@ import { ChordBoxes } from './ChordBoxes'
 import { StemTips } from './StemTips'
 import { AccidGrips } from './AccidGrips'
 import { ArcGrip } from './ArcGrip'
-import { LineLabels } from './LineLabels'
+import { SystemLabels } from './SystemLabels'
 import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
 import { StaffNames } from './StaffNames'
@@ -124,10 +124,10 @@ const PLACEABLE: ReadonlySet<string> = new Set([
   'jump',
 ])
 
-export function LineOverlay({
+export function SystemOverlay({
   layout,
   music,
-  line,
+  system: system,
   layer,
   caret,
   chordNote = null,
@@ -183,7 +183,7 @@ export function LineOverlay({
   gap: number
   layout: ScoreLayout
   music: TimedMusic
-  line: SheetLineBars
+  system: SystemBars
   layer: Layer
   caret: Tick | null
   chordNote?: Midi | null
@@ -220,7 +220,7 @@ export function LineOverlay({
       if (layer !== 'chords' || !chordSymbols) return null
       const there = printed.find((chord) => chord.startTick === at)
       const half = spaceOf(layout) / 2
-      const own = moveOf(moves, chordRef(line.start + at), SYMBOL)
+      const own = moveOf(moves, chordRef(system.start + at), SYMBOL)
       const size = there?.size ?? printed[0]?.size ?? row / 2
       const box = chordFieldBox(layout, printed, at, row)
       return {
@@ -236,15 +236,15 @@ export function LineOverlay({
       : fingeringFieldBox(layout, caretStaff.staff, at, chordNote ?? undefined)
   }
   const fieldBox = field && caret !== null ? placeOf(field, caret) : null
-  const end = line.start + line.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
-  const inLine = (tick: Tick) => tick >= line.start && tick < end
-  const xOfTick = (tick: Tick) => xAtTick(layout, tick - line.start)
+  const end = system.start + system.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
+  const inLine = (tick: Tick) => tick >= system.start && tick < end
+  const xOfTick = (tick: Tick) => xAtTick(layout, tick - system.start)
   const barAtTick = (tick: Tick) => {
-    const placed = line.bars.find(
+    const placed = system.bars.find(
       (each) => tick >= each.start && tick < each.start + each.bar.ticks,
     )
-    const index = placed?.index ?? line.bars[0]?.index ?? 0
-    return line.numbers[index] ?? printedBarNumber([], index, line.pickup)
+    const index = placed?.index ?? system.bars[0]?.index ?? 0
+    return system.numbers[index] ?? printedBarNumber([], index, system.pickup)
   }
   const chordItems = printed.map((chord, at) => {
     const reach = Math.max(CHORD_REACH * chord.size, least)
@@ -258,10 +258,10 @@ export function LineOverlay({
     const left = Math.max(from, Math.min(chord.x, centre - want / 2, to - want))
     const right = Math.min(to, Math.max(chord.x + chord.width, left + want))
     const half = spaceOf(layout) / 2
-    const own = moveOf(moves, chordRef(line.start + chord.startTick), SYMBOL)
+    const own = moveOf(moves, chordRef(system.start + chord.startTick), SYMBOL)
     return {
       key: String(chord.startTick),
-      from: line.start + chord.startTick,
+      from: system.start + chord.startTick,
       x: chord.x,
       width: chord.width,
       size: chord.size,
@@ -275,7 +275,7 @@ export function LineOverlay({
       },
       name: t('printed.markAt', {
         mark: chord.symbol,
-        bar: barAtTick(line.start + chord.startTick),
+        bar: barAtTick(system.start + chord.startTick),
       }),
     }
   })
@@ -284,10 +284,10 @@ export function LineOverlay({
     caret !== null &&
     field?.kind !== 'chord' &&
     printed.some((chord) => chord.startTick === caret)
-      ? line.start + caret
+      ? system.start + caret
       : null
   const placeAt = (tick: Tick) => {
-    const placed = line.bars.find(
+    const placed = system.bars.find(
       (each) => tick >= each.start && tick < each.start + each.bar.ticks,
     )
     const beat = Math.round(((tick - (placed?.start ?? tick)) / TICKS_PER_BEAT + 1) * 100) / 100
@@ -297,20 +297,20 @@ export function LineOverlay({
   const syllables = (layout.syllables ?? []).filter((syllable) => syllable.staff === sungStaff)
   const syllableItems = syllables.map((syllable) => ({
     key: `${syllable.verse} ${syllable.tick}`,
-    from: line.start + syllable.tick,
+    from: system.start + syllable.tick,
     x: xAtTick(layout, syllable.tick),
     box: syllableBox(layout, syllable),
     name: t('printed.markAt', {
       mark: t('printed.mark.syllable'),
-      bar: barAtTick(line.start + syllable.tick),
+      bar: barAtTick(system.start + syllable.tick),
     }),
     verse: syllable.verse,
     staff: syllable.staff,
   }))
   const restItems = (layout.rests ?? []).map((rest) => ({
-    key: `${rest.staff} ${line.start + rest.tick}`,
-    target: { ref: noteRef(staffLayer(rest.staff), line.start + rest.tick), part: REST },
-    from: line.start + rest.tick,
+    key: `${rest.staff} ${system.start + rest.tick}`,
+    target: { ref: noteRef(staffLayer(rest.staff), system.start + rest.tick), part: REST },
+    from: system.start + rest.tick,
     x: rest.left,
     box: {
       left: rest.left - 4,
@@ -320,14 +320,14 @@ export function LineOverlay({
     },
     name: t('printed.markAt', {
       mark: t('printed.mark.rest'),
-      bar: barAtTick(line.start + rest.tick),
+      bar: barAtTick(system.start + rest.tick),
     }),
     staff: rest.staff,
   }))
   const sungPlaces = (layout.columns ?? [])
     .filter((column) => column.staff === sungStaff)
-    .map((column) => line.start + column.tick)
-  const chosen = chosenBand(layout, line.start, selection, {
+    .map((column) => system.start + column.tick)
+  const chosen = chosenBand(layout, system.start, selection, {
     row,
     staff: stavesSpan(
       (selection?.staves ?? [layer]).flatMap((each) => staffOfLayer(layout.staves, each) ?? []),
@@ -348,16 +348,16 @@ export function LineOverlay({
     }
   }
   const writeAt = (index: number, { x, y }: SheetPoint) => {
-    const placed = line.bars[index]
+    const placed = system.bars[index]
     if (!placed) return null
     const target = layerAt(y, layout, chordSymbols)
     const end = placed.start + placed.bar.ticks
     const places = placesOf(target).filter((tick) => tick >= placed.start && tick < end)
-    const tick = nearestPlace(places, x, (at) => xAtTick(layout, at - line.start))
+    const tick = nearestPlace(places, x, (at) => xAtTick(layout, at - system.start))
     return { target, tick: tick ?? placed.start, y }
   }
   const chooseAt = (index: number, point: SheetPoint | null, extend: boolean, held: boolean) => {
-    const placed = line.bars[index]
+    const placed = system.bars[index]
     const measure = layout.measures[index]
     if (!placed || !measure) return
     if (!point) {
@@ -367,13 +367,13 @@ export function LineOverlay({
     const target = layerAt(point.y, layout, chordSymbols)
     const end = placed.start + placed.bar.ticks
     const inBar = (tick: Tick) => tick >= placed.start && tick < end
-    const xOf = (at: Tick) => xAtTick(layout, at - line.start)
+    const xOf = (at: Tick) => xAtTick(layout, at - system.start)
     if (target === 'chords' && onField && !extend && !held) {
       const places = placesOf('chords')
         .filter(inBar)
-        .map((tick) => tick - line.start)
+        .map((tick) => tick - system.start)
       const tick = chordRowTick(printed, places, point.x, (at) => xAtTick(layout, at))
-      onField({ kind: 'chord' }, tick === undefined ? placed.start : line.start + tick, 'chords')
+      onField({ kind: 'chord' }, tick === undefined ? placed.start : system.start + tick, 'chords')
       return
     }
     if (target === 'chords') {
@@ -385,14 +385,14 @@ export function LineOverlay({
     if (picked) {
       const key = picked.index === undefined ? undefined : picked.midi
       if (picked.grace)
-        onPlace(line.start + picked.tick, staffLayer(picked.staff), extend, undefined, true)
-      else onPlace(line.start + picked.tick, staffLayer(picked.staff), extend, key)
+        onPlace(system.start + picked.tick, staffLayer(picked.staff), extend, undefined, true)
+      else onPlace(system.start + picked.tick, staffLayer(picked.staff), extend, key)
       return
     }
     const notes = music.notes.filter((n) => layerOfNote(n) === target)
     const places = tapsOf(target)
       .filter(inBar)
-      .map((tick) => ({ tick, empty: !notes.some((n) => n.startTick === tick - line.start) }))
+      .map((tick) => ({ tick, empty: !notes.some((n) => n.startTick === tick - system.start) }))
     const room = roomAt(places, point.x, xOf, {
       start: measure.x,
       end: measure.x + measure.width,
@@ -414,7 +414,7 @@ export function LineOverlay({
     const target = staffLayer(picked.staff)
     const lines = staffOfLayer(layout.staves, target)
     if (!lines) return false
-    const at = line.start + picked.tick
+    const at = system.start + picked.tick
     const inChoice =
       selection !== null &&
       (selection.staves ?? [layer]).includes(target) &&
@@ -440,7 +440,7 @@ export function LineOverlay({
     onDrag(steps - held.applied, held.applied !== 0)
     pulled.current = { ...held, applied: steps }
   }
-  const barEnds = line.bars.map((placed) => placed.index)
+  const barEnds = system.bars.map((placed) => placed.index)
   const barEndX = (bar: number) => {
     const measure = layout.measures[barEnds.indexOf(bar)]
     return measure ? measure.x + measure.width : 0
@@ -453,7 +453,7 @@ export function LineOverlay({
   const choice = useSheetChoice({
     at: (start, point, extend, held) =>
       chooseAt(
-        line.bars.findIndex((placed) => placed.start === start),
+        system.bars.findIndex((placed) => placed.start === start),
         point,
         extend,
         held,
@@ -462,7 +462,7 @@ export function LineOverlay({
     copy: (start, point) => {
       if (!onCopyTo) return false
       const written = writeAt(
-        line.bars.findIndex((placed) => placed.start === start),
+        system.bars.findIndex((placed) => placed.start === start),
         point,
       )
       if (!written || written.target === 'chords') return false
@@ -477,7 +477,7 @@ export function LineOverlay({
     const at = pointOf(event, index)
     const head = pickAt(layout, at.x, at.y)
     if (head && head.index !== undefined && !head.grace) {
-      onPlace(line.start + head.tick, staffLayer(head.staff), false)
+      onPlace(system.start + head.tick, staffLayer(head.staff), false)
       return
     }
     const point = writeAt(index, at)
@@ -515,7 +515,7 @@ export function LineOverlay({
     const space = 2 * step
     Object.assign(ghost.style, {
       display: 'block',
-      left: `${xAtTick(layout, point.tick - line.start)}px`,
+      left: `${xAtTick(layout, point.tick - system.start)}px`,
       top: `${lines.top + steps * step - space / 2}px`,
       width: `${space * SHADOW_WIDTH}px`,
       height: `${space}px`,
@@ -534,8 +534,8 @@ export function LineOverlay({
   const fingerNote = (event: PointerEvent<HTMLDivElement>): Midi | null => {
     const sheet = event.currentTarget.offsetParent
     if (caret === null || !caretStaff || !(sheet instanceof HTMLElement)) return null
-    const at = line.start + caret
-    const index = line.bars.findIndex(
+    const at = system.start + caret
+    const index = system.bars.findIndex(
       (placed) => at >= placed.start && at < placed.start + placed.bar.ticks,
     )
     if (index < 0) return null
@@ -662,7 +662,7 @@ export function LineOverlay({
       const held = drag.current
       if (held?.adding !== undefined) {
         if (held.adding !== null && caret !== null && onWrite && layer !== 'chords') {
-          onWrite(line.start + caret, layer, held.adding)
+          onWrite(system.start + caret, layer, held.adding)
           doneTick()
         }
         setLoupe(null)
@@ -740,20 +740,20 @@ export function LineOverlay({
       {playhead ? (
         <Playhead
           layout={layout}
-          tick={playhead.tick - line.start}
+          tick={playhead.tick - system.start}
           clock={() => {
             const at = playhead.clock()
-            return at === null ? null : at - line.start
+            return at === null ? null : at - system.start
           }}
           scroller={scroller}
         />
       ) : null}
-      <LineLabels
+      <SystemLabels
         layout={layout}
         music={music}
-        labels={line.labels}
-        bars={line.bars.map((placed) => placed.index)}
-        from={line.start}
+        labels={system.labels}
+        bars={system.bars.map((placed) => placed.index)}
+        from={system.start}
         onSectionMove={onSectionMove}
         onItemMove={onItemMove}
         headings={headings}
@@ -828,11 +828,11 @@ export function LineOverlay({
                 let room = -dx
                 let moved = 0
                 for (const measure of layout.measures.toReversed()) {
-                  if (room < measure.width / 2 || moved >= line.bars.length - 1) break
+                  if (room < measure.width / 2 || moved >= system.bars.length - 1) break
                   room -= measure.width
                   moved += 1
                 }
-                const first = line.bars[line.bars.length - moved]
+                const first = system.bars[system.bars.length - moved]
                 if (moved > 0 && first) onLineEnd('push', first.start, end)
               },
             )
@@ -860,9 +860,9 @@ export function LineOverlay({
         : null}
       <PrintedSigns
         layout={layout}
-        bars={line.bars.map((placed) => placed.index)}
-        numbers={line.numbers}
-        pickup={line.pickup}
+        bars={system.bars.map((placed) => placed.index)}
+        numbers={system.numbers}
+        pickup={system.pickup}
         keyless={keySignature(music.bars[0]?.key ?? music.key) === 0}
         edit={edit}
         onClefMove={onClefMove}
@@ -870,7 +870,7 @@ export function LineOverlay({
       <StaffNames layout={layout} edit={edit} />
       {(layout.barMarks ?? []).map((sign) => {
         const placeable = PLACEABLE.has(sign.kind)
-        const placed = line.bars[sign.measure]
+        const placed = system.bars[sign.measure]
         const bar = placed?.index ?? 0
         const printed: Printed =
           sign.kind === 'tempo'
@@ -881,7 +881,7 @@ export function LineOverlay({
             : { kind: sign.kind === 'rehearsal' ? 'text' : 'repeats', bar }
         const name = t('printed.markAt', {
           mark: t(`printed.barMark.${sign.kind}`),
-          bar: line.numbers[bar] ?? printedBarNumber([], bar, line.pickup),
+          bar: system.numbers[bar] ?? printedBarNumber([], bar, system.pickup),
         })
         return (
           <Fragment key={`${sign.measure} ${sign.kind} ${sign.nth ?? 0}`}>
@@ -919,7 +919,7 @@ export function LineOverlay({
           </Fragment>
         )
       })}
-      {line.bars.flatMap((placed, index) => {
+      {system.bars.flatMap((placed, index) => {
         const measure = layout.measures[index]
         if (!measure) return []
         const right = placed.bar.barline
@@ -937,7 +937,7 @@ export function LineOverlay({
         return ends.map((end) => {
           const name = t('printed.markAt', {
             mark: t(`barline.${end.kind}`),
-            bar: line.numbers[placed.index] ?? printedBarNumber([], placed.index, line.pickup),
+            bar: system.numbers[placed.index] ?? printedBarNumber([], placed.index, system.pickup),
           })
           return (
             <Fragment key={`${placed.index} ${end.kind}`}>
@@ -961,7 +961,7 @@ export function LineOverlay({
       {(layout.tuplets ?? []).map((group) => {
         const name = t('printed.markAt', {
           mark: t(`tuplets.${TUPLET_WORDS[group.num]}`),
-          bar: barAtTick(line.start + group.from),
+          bar: barAtTick(system.start + group.from),
         })
         const layer = staffLayer(group.staff)
         return (
@@ -991,14 +991,14 @@ export function LineOverlay({
                 (ended) => {
                   const end = middle + (ended.clientY - y) / zoom
                   if (above ? end > lowest : end < highest)
-                    onTupletSide(layer, line.start + group.from, above ? 'below' : 'above')
+                    onTupletSide(layer, system.start + group.from, above ? 'below' : 'above')
                 },
               )
             }}
             onClick={(event) => {
               event.stopPropagation()
-              onPlace(line.start + group.from, layer, false)
-              onPlace(line.start + group.last, layer, true)
+              onPlace(system.start + group.from, layer, false)
+              onPlace(system.start + group.last, layer, true)
             }}
           />
         )
@@ -1086,7 +1086,7 @@ export function LineOverlay({
       {marks ? (
         <MarkTargets
           layout={layout}
-          line={line}
+          system={system}
           marks={marks}
           onField={onField}
           onWedge={onWedge}
@@ -1096,7 +1096,7 @@ export function LineOverlay({
       {onBeam && onStem ? (
         <StemTips
           layout={layout}
-          line={line}
+          system={system}
           onBeam={onBeam}
           onStem={onStem}
           onStemLength={onStemLength}
@@ -1111,17 +1111,23 @@ export function LineOverlay({
       {onAccidOff && caret !== null && caretStaff && caretOnNote && !marks?.chosen.length ? (
         <AccidGrips
           layout={layout}
-          line={line}
+          system={system}
           caret={caret}
           staff={caretStaff.staff}
           onAccidOff={onAccidOff}
         />
       ) : null}
       {onArc && caret !== null && caretStaff && caretOnNote && !marks?.chosen.length ? (
-        <ArcGrip layout={layout} line={line} caret={caret} staff={caretStaff.staff} onArc={onArc} />
+        <ArcGrip
+          layout={layout}
+          system={system}
+          caret={caret}
+          staff={caretStaff.staff}
+          onArc={onArc}
+        />
       ) : null}
       {layout.measures.map((measure, index) => {
-        const placed = line.bars[index]
+        const placed = system.bars[index]
         const written = placed?.index ?? 0
         const chosenBy = placed ? choice(placed.start, { x: measure.x, y: -row }) : {}
         const chords = (placed?.bar.chords ?? []).map((chord) => printedChord(chord.chord))
@@ -1131,7 +1137,7 @@ export function LineOverlay({
             type="button"
             tabIndex={-1}
             aria-label={barName(
-              line.pickup && written === 0 ? null : (line.numbers[written] ?? null),
+              system.pickup && written === 0 ? null : (system.numbers[written] ?? null),
               chords.join(' '),
             )}
             ref={(element) => {
@@ -1143,7 +1149,7 @@ export function LineOverlay({
                   pickAt(layout, at.x, at.y) ?? nearestInBar(layout, measure, at.x, at.y)
                 if (!picked) return false
                 onPlace(
-                  line.start + picked.tick,
+                  system.start + picked.tick,
                   staffLayer(picked.staff),
                   false,
                   undefined,
@@ -1169,7 +1175,10 @@ export function LineOverlay({
                       each.bottom >= top &&
                       each.top <= bottom,
                   )
-                  .map((each) => ({ tick: line.start + each.tick, layer: staffLayer(each.staff) }))
+                  .map((each) => ({
+                    tick: system.start + each.tick,
+                    layer: staffLayer(each.staff),
+                  }))
               })(element)
             }}
             onDoubleClick={write(index)}

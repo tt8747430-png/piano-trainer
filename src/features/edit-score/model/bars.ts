@@ -163,7 +163,7 @@ const isPickup = (draft: Draft, index: number, ticks: Tick): boolean =>
   index === 0 && ticks < firstBar(draft)
 
 export const draftPickup = (draft: Draft): boolean => {
-  const first = draft.sections[0]?.lines[0]?.[0]
+  const first = draft.sections[0]?.systems[0]?.[0]
   return first !== undefined && isPickup(draft, 0, first.ticks)
 }
 

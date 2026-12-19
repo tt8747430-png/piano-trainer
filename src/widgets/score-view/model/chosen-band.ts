@@ -13,7 +13,7 @@ type Laid = Pick<ScoreLayout, 'measures' | 'onsets' | 'staves' | 'heads' | 'rest
 
 export function chosenBand(
   layout: Laid,
-  lineStart: Tick,
+  systemStart: Tick,
   selection: { readonly from: Tick; readonly to: Tick } | null,
   {
     row = 0,
@@ -27,7 +27,7 @@ export function chosenBand(
 ): BandBox | null {
   if (!selection) return null
   const { from, to } = snapRange(
-    { from: selection.from - lineStart, to: selection.to - lineStart },
+    { from: selection.from - systemStart, to: selection.to - systemStart },
     beats,
   )
   return beatsBand(layout, from, to, staff ?? chordRow(layout, row))

@@ -41,7 +41,7 @@ const SETTLE_MS = 160
 
 function tallestLine(pages: HTMLElement | null): number | undefined {
   let tallest = 0
-  for (const line of elementsIn(pages, SLOT_HOOK.is('sheet-line'), HTMLElement))
+  for (const line of elementsIn(pages, SLOT_HOOK.is('sheet-system'), HTMLElement))
     tallest = Math.max(tallest, line.offsetHeight)
   return tallest > 0 ? tallest : undefined
 }
@@ -126,7 +126,7 @@ export function PageCanvas({
     show(leastZoom !== undefined && leastZoom > whole.zoom ? { ...whole, zoom: leastZoom } : whole)
     const line = revealed.current?.isConnected
       ? revealed.current
-      : content.current?.querySelector(SLOT_HOOK.is('sheet-line'))
+      : content.current?.querySelector(SLOT_HOOK.is('sheet-system'))
     if (line) bring(line)
   }, [show, sheet, column, screen, right, bring, leastZoom])
 

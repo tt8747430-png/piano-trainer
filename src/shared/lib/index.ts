@@ -163,7 +163,7 @@ export { useShallowStable } from './use-shallow-stable'
 export { morph } from './morph'
 export { useOnline } from './use-online'
 
-export { breakLine } from './line-breaks'
+export { breakSystems } from './system-breaks'
 export {
   PAGE,
   PAGE_STRETCH,

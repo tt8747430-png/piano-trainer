@@ -116,8 +116,8 @@ export function choirSplit(draft: Draft): Draft {
   })
   const sections = draft.sections.map((section) => ({
     ...section,
-    lines: section.lines.map((line) =>
-      line.map((bar) => {
+    systems: section.systems.map((system) =>
+      system.map((bar) => {
         if (!bar.clefs) return bar
         const kept = Object.fromEntries(
           Object.entries(bar.clefs).filter(([key]) => !split.has(Number(key))),

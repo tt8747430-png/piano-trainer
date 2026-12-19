@@ -105,11 +105,11 @@ function roundsOf(
   return null
 }
 
-function linesOf(performance: Performance, bars: BarRange): BarRange[] {
+function systemsOf(performance: Performance, bars: BarRange): BarRange[] {
   const lines = new Map<number, BarRange>()
   const ended = new Set<number>()
   for (const played of barsOf(bars)) {
-    const line = performance.bars[played]?.line ?? 0
+    const line = performance.bars[played]?.system ?? 0
     const sofar = lines.get(line)
     if (!sofar) lines.set(line, { first: played, last: played })
     else if (!ended.has(line) && sofar.last === played - 1)
@@ -127,7 +127,7 @@ function sequencesOf(
   bars: BarRange,
   round: BarRange | null,
 ): SequenceLesson[] {
-  const lines = round ? [round] : linesOf(performance, bars)
+  const lines = round ? [round] : systemsOf(performance, bars)
   const seen = new Set<string>()
   return lines.flatMap((line) => {
     const symbols = symbolsOf(chordRun(performance, line))

@@ -6,7 +6,7 @@ import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
-import type { SheetLineBars } from '../model/line-music'
+import type { SystemBars } from '../model/system-music'
 
 const OFF = 12
 
@@ -20,13 +20,13 @@ const accidOf = (head: Head) => document.getElementById(head.id)?.querySelector(
 
 export function AccidGrips({
   layout,
-  line,
+  system,
   caret,
   staff,
   onAccidOff,
 }: {
   layout: ScoreLayout
-  line: SheetLineBars
+  system: SystemBars
   caret: Tick
   staff: StaffId
   onAccidOff: (layer: NoteLayer, at: Tick, key: Midi) => void
@@ -60,7 +60,7 @@ export function AccidGrips({
       (ended) => {
         const { dx, dy } = by(ended)
         if (Math.hypot(dx, dy) < OFF) return
-        offNow(staffLayer(staff), line.start + caret, key)
+        offNow(staffLayer(staff), system.start + caret, key)
       },
       () => {
         glyph?.removeAttribute('opacity')

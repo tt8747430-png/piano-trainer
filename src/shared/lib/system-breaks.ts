@@ -1,4 +1,4 @@
-export function breakLine(
+export function breakSystems(
   widths: readonly number[],
   room: number,
   most: number = Infinity,

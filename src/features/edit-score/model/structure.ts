@@ -17,8 +17,8 @@ export interface Slot {
 
 export function slotsOf(draft: Draft): Slot[] {
   return draft.sections.flatMap((section) =>
-    section.lines.flatMap((line, l) =>
-      line.map((bar, b) => ({
+    section.systems.flatMap((system, l) =>
+      system.map((bar, b) => ({
         bar,
         systemBreak: b === 0,
         newSection: l === 0 && b === 0 ? section.mark : null,
@@ -28,15 +28,15 @@ export function slotsOf(draft: Draft): Slot[] {
 }
 
 function sectionsOf(slots: readonly Slot[]): DraftSection[] {
-  const sections: { mark: SectionMark; lines: DraftBar[][] }[] = []
+  const sections: { mark: SectionMark; systems: DraftBar[][] }[] = []
   for (const slot of slots) {
     const current = sections.at(-1)
     if (slot.newSection || !current) {
-      sections.push({ mark: slot.newSection ?? { kind: 'verse' }, lines: [[slot.bar]] })
+      sections.push({ mark: slot.newSection ?? { kind: 'verse' }, systems: [[slot.bar]] })
     } else if (slot.systemBreak) {
-      current.lines.push([slot.bar])
+      current.systems.push([slot.bar])
     } else {
-      current.lines.at(-1)?.push(slot.bar)
+      current.systems.at(-1)?.push(slot.bar)
     }
   }
   return sections

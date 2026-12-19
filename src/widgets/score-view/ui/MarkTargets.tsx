@@ -14,7 +14,7 @@ import { ARTICULATIONS, printedBarNumber, type Tick } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import { fieldOfMark } from '../model/field-of-mark'
-import type { SheetLineBars } from '../model/line-music'
+import type { SystemBars } from '../model/system-music'
 import { HairpinGrip, type Wedge } from './HairpinGrip'
 import { ScoreTarget } from './ScoreTarget'
 import { around, reaching } from '../model/target-box'
@@ -142,14 +142,14 @@ const staffOf = (name: string, fallback: StaffId): StaffId => (isStaffId(name) ?
 
 export function MarkTargets({
   layout,
-  line,
+  system,
   marks,
   onField,
   onWedge,
   placeName,
 }: {
   layout: ScoreLayout
-  line: SheetLineBars
+  system: SystemBars
   marks: SheetMarks
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
   onWedge?: ((layer: NoteLayer, from: Tick, to: Tick, wedge: Wedge) => void) | undefined
@@ -167,14 +167,14 @@ export function MarkTargets({
     return isPrintedMark(kind) ? t(`printed.mark.${kind}`) : t('printed.mark.other')
   }
   const barOf = (tick: Tick) => {
-    const at = line.start + tick
-    const placed = line.bars.find((each) => at >= each.start && at < each.start + each.bar.ticks)
-    const index = placed?.index ?? line.bars[0]?.index ?? 0
-    return line.numbers[index] ?? printedBarNumber([], index, line.pickup)
+    const at = system.start + tick
+    const placed = system.bars.find((each) => at >= each.start && at < each.start + each.bar.ticks)
+    const index = placed?.index ?? system.bars[0]?.index ?? 0
+    return system.numbers[index] ?? printedBarNumber([], index, system.pickup)
   }
   const refOf = (mark: Marked, tick: Tick): MarkRef => ({
     layer: staffLayer(mark.staff),
-    tick: line.start + tick,
+    tick: system.start + tick,
     kind: mark.kind,
     ...(mark.curve ? { curve: mark.curve } : {}),
   })
@@ -207,7 +207,7 @@ export function MarkTargets({
     if (event.button !== 0) return
     event.stopPropagation()
     if (mark.kind.startsWith('finger')) {
-      onField?.({ kind: 'fingering' }, line.start + mark.tick, staffLayer(mark.staff))
+      onField?.({ kind: 'fingering' }, system.start + mark.tick, staffLayer(mark.staff))
       return
     }
     const more = event.metaKey || event.ctrlKey
@@ -227,7 +227,7 @@ export function MarkTargets({
           const over = staffNearNow(mark, (mark.top + mark.bottom) / 2 + dy)
           const tick = nearestNow(mark, centre(mark) + dx, over)
           if (tick === undefined || (tick === mark.tick && over === mark.staff)) return
-          copyNow(line.start + tick, staffLayer(over))
+          copyNow(system.start + tick, staffLayer(over))
         },
       )
       return
@@ -244,7 +244,7 @@ export function MarkTargets({
       const home = { left: mark.left - start.along * half, top: mark.top + start.by * half }
       const xLines = [home.left, ...others.flatMap((o) => [o.left, centre(o), o.right])]
       const yLines = [home.top, ...others.flatMap((o) => [o.top, (o.top + o.bottom) / 2, o.bottom])]
-      const place = placeName(line.start + mark.tick)
+      const place = placeName(system.start + mark.tick)
       let held = false
       let joined = false
       followDrag(
@@ -314,7 +314,7 @@ export function MarkTargets({
         const over = staffNearNow(mark, (mark.top + mark.bottom) / 2 + dy)
         const tick = nearestNow(mark, centre(mark) + dx, over)
         if (tick === undefined || (tick === at && over === staff)) return
-        joins = moveNow(from, line.start + tick, staffLayer(over), joins) || joins
+        joins = moveNow(from, system.start + tick, staffLayer(over), joins) || joins
         at = tick
         staff = over
       },
@@ -325,7 +325,7 @@ export function MarkTargets({
   const grab = (mark: Marked, end: MarkEnd) => (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
-    const from = line.start + mark.tick
+    const from = system.start + mark.tick
     const x = event.clientX
     const y = event.clientY
     const zoom = zoomOf(event.currentTarget)
@@ -346,7 +346,7 @@ export function MarkTargets({
         if (!stretches(mark.kind)) return
         const tick = nearestNow(mark, edgeOf(mark, end) + (event.clientX - x) / zoom)
         if (tick === undefined || tick === at) return
-        joins = stretchNow(from, end, line.start + tick, joins) || joins
+        joins = stretchNow(from, end, system.start + tick, joins) || joins
         at = tick
       },
       (event) => {
@@ -384,7 +384,7 @@ export function MarkTargets({
   }
   const openField = (mark: Marked) => () => {
     const field = fieldOfMark(mark)
-    if (field) onField?.(field, line.start + mark.tick, staffLayer(mark.staff))
+    if (field) onField?.(field, system.start + mark.tick, staffLayer(mark.staff))
   }
   const shown = (layout.marks ?? []).map((mark) => {
     const ref = refOf(mark, mark.tick)
@@ -498,7 +498,7 @@ export function MarkTargets({
         {grips}
         {attached ? <AttachmentLine mark={mark} to={attached} /> : null}
         {chosen && marks.chosen.length === 1 && mark.kind === 'dynamic' && onWedge ? (
-          <HairpinGrip layout={layout} line={line} dynamic={mark} onWedge={onWedge} />
+          <HairpinGrip layout={layout} system={system} dynamic={mark} onWedge={onWedge} />
         ) : null}
       </Fragment>
     )

@@ -5,11 +5,11 @@ import { markIdsAt, pedalId, beatGrid, type StaffId, type StaffLabels } from '@/
 import type { Midi, Tick } from '@/shared/lib/music'
 import { SLOT_HOOK, useElementSize } from '@/shared/lib'
 import { LazyScoreView, MagicMargin, useCanvasReveal } from '@/shared/ui'
-import type { LineSheet } from '../model/line-sheets'
+import type { SystemSheet } from '../model/system-sheets'
 import { labelRow, labelScale } from '@/shared/ui/score'
 import type { SheetField } from '@/features/edit-score'
 import type { EditPrinted } from '../model/printed'
-import { LineOverlay } from './LineOverlay'
+import { SystemOverlay } from './SystemOverlay'
 import type { SheetMarks } from './MarkTargets'
 
 const RING_ROOM = 6
@@ -19,7 +19,7 @@ function topInSight(element: Element): boolean {
   return top >= 0 && top < window.innerHeight
 }
 
-export const EditSheetLine = memo(function EditSheetLine({
+export const EditSheetSystem = memo(function EditSheetLine({
   sheet,
   layer,
   caret,
@@ -49,7 +49,7 @@ export const EditSheetLine = memo(function EditSheetLine({
   scale?: number
   print?: boolean
   across?: boolean
-  sheet: LineSheet
+  sheet: SystemSheet
   layer: Layer
   caret: Tick | null
   playhead: { readonly tick: Tick; readonly clock: () => Tick | null } | null
@@ -70,13 +70,14 @@ export const EditSheetLine = memo(function EditSheetLine({
   const holdsCaret = caret !== null
   const row = labelRow(chordSymbols, scale, print)
   const staff = layer === 'chords' ? null : layerStaff(layer)
-  const end = sheet.line.start + sheet.line.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
+  const end =
+    sheet.system.start + sheet.system.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
   const marksHere = (marks?.chosen ?? [])
-    .filter((mark) => mark.tick >= sheet.line.start && mark.tick < end)
+    .filter((mark) => mark.tick >= sheet.system.start && mark.tick < end)
     .flatMap((mark) =>
       mark.kind === 'pedal'
-        ? [pedalId(mark.tick - sheet.line.start)]
-        : markIdsAt(layerStaff(mark.layer), mark.tick - sheet.line.start, mark.kind),
+        ? [pedalId(mark.tick - sheet.system.start)]
+        : markIdsAt(layerStaff(mark.layer), mark.tick - sheet.system.start, mark.kind),
     )
   const markHere = marksHere.length > 0 ? { from: 0, to: 0, marks: marksHere } : undefined
   const selected =
@@ -89,8 +90,8 @@ export const EditSheetLine = memo(function EditSheetLine({
             more: (selection.staves ?? []).flatMap((each) =>
               each === 'chords' || each === layer ? [] : [layerStaff(each)],
             ),
-            from: selection.from - sheet.line.start,
-            to: selection.to - sheet.line.start,
+            from: selection.from - sheet.system.start,
+            to: selection.to - sheet.system.start,
           }
         : caret === null
           ? undefined
@@ -98,25 +99,25 @@ export const EditSheetLine = memo(function EditSheetLine({
   const held = useRef<boolean | null>(null)
   const reveal = useCanvasReveal()
   useEffect(() => {
-    const line = ref.current
+    const system = ref.current
     const before = held.current
     held.current = holdsCaret
-    if (!holdsCaret || !line || before === true) return
+    if (!holdsCaret || !system || before === true) return
     if (reveal) {
-      reveal(line)
+      reveal(system)
       return
     }
-    if (before === null && topInSight(line)) return
-    line.scrollIntoView({ block: 'nearest' })
+    if (before === null && topInSight(system)) return
+    system.scrollIntoView({ block: 'nearest' })
   }, [holdsCaret, reveal])
   return (
     <div
       ref={ref}
-      {...SLOT_HOOK.on('sheet-line')}
+      {...SLOT_HOOK.on('sheet-system')}
       className="relative"
       style={{ paddingTop: row + RING_ROOM }}
     >
-      {across ? <MagicMargin line={ref} /> : null}
+      {across ? <MagicMargin system={ref} /> : null}
       <LazyScoreView
         scale={scale}
         fingers={fingers}
@@ -131,16 +132,16 @@ export const EditSheetLine = memo(function EditSheetLine({
         fill={!across && width > 0 ? width : undefined}
         numbered={across}
         bars={
-          barsInAll > 0 ? { at: (sheet.line.bars[0]?.index ?? 0) + 1, of: barsInAll } : undefined
+          barsInAll > 0 ? { at: (sheet.system.bars[0]?.index ?? 0) + 1, of: barsInAll } : undefined
         }
       >
         {(layout) => (
           <>
-            <LineOverlay
+            <SystemOverlay
               {...gestures}
               layout={layout}
               music={sheet.music}
-              line={sheet.line}
+              system={sheet.system}
               layer={layer}
               caret={caret}
               chordNote={chordNote}

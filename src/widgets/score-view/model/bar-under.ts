@@ -1,8 +1,8 @@
 import { elementsIn } from '@/shared/lib'
-import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_LINE_HOOK } from './dom-hooks'
+import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_SYSTEM_HOOK } from './dom-hooks'
 
 export function barUnderPoint(x: number, y: number): number | null {
-  const lines = elementsIn(document, LOOP_LINE_HOOK.any, HTMLElement)
+  const lines = elementsIn(document, LOOP_SYSTEM_HOOK.any, HTMLElement)
   if (lines.length === 0) return null
   let best: HTMLElement | undefined
   let distance = Number.POSITIVE_INFINITY

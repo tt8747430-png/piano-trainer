@@ -26,7 +26,7 @@ export { PatternTile } from './ui/PatternTile'
 export { SongPreview } from './ui/SongPreview'
 export { SongPrint } from './ui/SongPrint'
 
-export { PreviewLine } from './ui/PreviewLine'
+export { PreviewSystem } from './ui/PreviewSystem'
 
 export { CaretLine } from './ui/CaretLine'
 export { CaretClock } from './ui/CaretClock'

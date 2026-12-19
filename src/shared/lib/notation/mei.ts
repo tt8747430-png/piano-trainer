@@ -122,7 +122,7 @@ interface MeiOptions {
   readonly fingers?: boolean
   readonly chordSymbols?: boolean
   readonly timeBefore?: TimeSignature | undefined
-  readonly next?: NextLine | undefined
+  readonly next?: NextSystem | undefined
   readonly labels?: StaffLabels | undefined
   readonly systemStarts?: readonly number[] | undefined
   readonly bars?: { readonly from: number; readonly to: number } | undefined
@@ -168,7 +168,7 @@ const typed = (...kinds: readonly (string | false | undefined)[]): string => {
   return kept.length > 0 ? ` type="${kept.join(' ')}"` : ''
 }
 
-export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'meterChange'>
+export type NextSystem = Pick<Measure, 'key' | 'time' | 'clefs' | 'meterChange'>
 
 function tupletLook(
   style: NotationStyle | undefined,
@@ -458,8 +458,8 @@ export function timeHiddenFrom(score: Score): boolean[] {
 
 function changedAttrs(
   score: Score,
-  measure: NextLine,
-  before: NextLine,
+  measure: NextSystem,
+  before: NextSystem,
   style: NotationStyle | undefined,
   hidden: boolean,
 ): string {
@@ -469,7 +469,7 @@ function changedAttrs(
     measure.meterChange?.hidden !== undefined
       ? ` ${meterAttrs(measure.time, score, measure.meterChange)}${hidden ? ' meter.visible="false"' : ''}`
       : ''
-  const keyOf = (m: NextLine) => keySignature(m.key ?? score.key)
+  const keyOf = (m: NextSystem) => keySignature(m.key ?? score.key)
   const [from, to] = [keyOf(before), keyOf(measure)]
   const cancel = cancels(style, from, to) ? ' keysig.cancelaccid="before"' : ''
   const key = from !== to ? ` key.sig="${keySig(to)}"${cancel}` : ''
@@ -481,7 +481,7 @@ const staffKey = (score: Score, key: Key, staff: StaffId): string => {
   return shift === 0 ? '' : ` key.sig="${keySig(keySignature(transposedKey(key, shift)))}"`
 }
 
-const staffKeys = (score: Score, measure: NextLine, staves: readonly StaffId[]): string =>
+const staffKeys = (score: Score, measure: NextSystem, staves: readonly StaffId[]): string =>
   staves
     .map((staff, index) => {
       const key = staffKey(score, measure.key ?? score.key, staff)
@@ -492,7 +492,7 @@ const staffKeys = (score: Score, measure: NextLine, staves: readonly StaffId[]):
 function courtesy(
   score: Score,
   last: Measure,
-  next: NextLine,
+  next: NextSystem,
   staves: readonly StaffId[],
   style: NotationStyle | undefined,
   hidden: boolean,

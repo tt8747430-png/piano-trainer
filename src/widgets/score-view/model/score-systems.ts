@@ -1,16 +1,16 @@
 import type { Performance } from '@/shared/lib/arrangement'
 import type { TimeSignature } from '@/shared/lib/music'
-import { breakLine } from '@/shared/lib'
-import type { NextLine, Score } from '@/shared/lib/notation'
+import { breakSystems } from '@/shared/lib'
+import type { NextSystem, Score } from '@/shared/lib/notation'
 
-export interface ScoreLine {
+export interface ScoreSystem {
   readonly first: number
   readonly score: Score
   readonly timeBefore: TimeSignature | undefined
-  readonly next: NextLine | undefined
+  readonly next: NextSystem | undefined
 }
 
-export function scoreLines(
+export function scoreSystems(
   score: Score,
   performance: Performance,
   fit?: {
@@ -18,10 +18,10 @@ export function scoreLines(
     readonly widths: readonly number[]
     readonly most?: number | undefined
   },
-): ScoreLine[] {
-  const lines: ScoreLine[] = []
+): ScoreSystem[] {
+  const systems: ScoreSystem[] = []
   const add = (from: number, to: number) =>
-    lines.push({
+    systems.push({
       first: from,
       score: { ...score, measures: score.measures.slice(from, to) },
       timeBefore: score.measures[from - 1]?.time,
@@ -31,15 +31,15 @@ export function scoreLines(
   score.measures.forEach((_, index) => {
     const bar = performance.bars[index]
     const next = performance.bars[index + 1]
-    const ends = !next || next.section !== bar?.section || next.line !== bar.line
+    const ends = !next || next.section !== bar?.section || next.system !== bar.system
     if (!ends) return
     const sizes = fit
-      ? breakLine(fit.widths.slice(start, index + 1), fit.room, fit.most)
+      ? breakSystems(fit.widths.slice(start, index + 1), fit.room, fit.most)
       : [index + 1 - start]
     for (const size of sizes) {
       add(start, start + size)
       start += size
     }
   })
-  return lines
+  return systems
 }

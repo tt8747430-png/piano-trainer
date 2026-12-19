@@ -18,8 +18,10 @@ export function asChartPiece(piece: DegreePiece): ChartPiece {
   const written: ChartPiece = {
     ...common,
     lines: chart.sections.flatMap((section, s) =>
-      section.lines.map((line, l) => {
-        const bars = line.map((bar) => writeBar(bar, forces[at++]?.meter ?? piece.meter)).join(' ')
+      section.systems.map((system, l) => {
+        const bars = system
+          .map((bar) => writeBar(bar, forces[at++]?.meter ?? piece.meter))
+          .join(' ')
         return l === 0 ? `${sectionToken(marks[s] ?? { kind: 'verse' })} ${bars}` : bars
       }),
     ),

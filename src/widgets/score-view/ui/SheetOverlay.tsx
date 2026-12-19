@@ -8,7 +8,7 @@ import { BarTargets } from './BarTargets'
 import { LoopBand } from './LoopBand'
 import { SheetLabels } from './SheetLabels'
 import { VerdictShapes } from './VerdictShapes'
-import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_LINE_HOOK } from '../model/dom-hooks'
+import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_SYSTEM_HOOK } from '../model/dom-hooks'
 
 export function SheetOverlay({
   layout,
@@ -69,7 +69,7 @@ export function SheetOverlay({
       {verdicts ? <VerdictShapes layout={layout} heads={verdicts} /> : null}
       <div
         aria-hidden
-        {...LOOP_LINE_HOOK.on()}
+        {...LOOP_SYSTEM_HOOK.on()}
         {...FIRST_BAR_HOOK.on(firstBar)}
         {...BAR_ENDS_HOOK.on(layout.measures.map((measure) => measure.x + measure.width).join(','))}
         className="pointer-events-none absolute inset-0"

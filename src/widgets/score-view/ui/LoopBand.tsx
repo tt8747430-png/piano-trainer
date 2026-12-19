@@ -2,7 +2,7 @@ import type { BarRange } from '@/features/playback'
 import type { BarMarks } from '@/shared/lib/music'
 import { LoopGrip } from '@/shared/ui'
 import { barsBand, loopEnds, ScoreMark, type ScoreLayout } from '@/shared/ui/score'
-import { barUnderPoint } from '../model/line-under'
+import { barUnderPoint } from '../model/bar-under'
 
 export function LoopBand({
   layout,

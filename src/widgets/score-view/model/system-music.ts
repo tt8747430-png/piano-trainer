@@ -18,7 +18,7 @@ import {
   placedSpan,
 } from '@/entities/piece'
 import { draftPickup } from '@/features/edit-score'
-import { breakLine } from '@/shared/lib'
+import { breakSystems } from '@/shared/lib'
 import { barLabels, type BarLabel, type LabelledBar, type ScoreLayout } from '@/shared/ui/score'
 import {
   clefsInForce,
@@ -53,9 +53,9 @@ import {
   type TimedNote,
 } from '@/shared/lib/notation'
 
-export interface SheetLineBars {
+export interface SystemBars {
   readonly section: number
-  readonly line: number
+  readonly system: number
   readonly bars: readonly PlacedBar[]
   readonly start: number
   readonly labels: readonly BarLabel[]
@@ -63,7 +63,7 @@ export interface SheetLineBars {
   readonly numbers: readonly number[]
 }
 
-type UnlabelledLine = Omit<SheetLineBars, 'labels' | 'pickup' | 'numbers'>
+type UnlabelledSystem = Omit<SystemBars, 'labels' | 'pickup' | 'numbers'>
 
 const named = ({ pattern: _pattern, ...mark }: DraftSection['mark']) => JSON.stringify(mark)
 
@@ -75,7 +75,7 @@ const sameMark =
     return before === now || (a !== undefined && b !== undefined && named(a) === named(b))
   }
 
-function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars[] {
+function labelled(draft: Draft, systems: readonly UnlabelledSystem[]): SystemBars[] {
   const bars: LabelledBar[] = barsOf(draft).map((placed) => ({
     section: placed.section,
     ...(placed.index === 0 ? { tempo: draft.tempo } : {}),
@@ -84,64 +84,64 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
   }))
   const pickup = draftPickup(draft)
   const numbers = bars.map((_, index) => printedBarNumber(bars, index, pickup))
-  return lines.map((line) => {
-    const first = line.bars[0]?.index ?? 0
+  return systems.map((system) => {
+    const first = system.bars[0]?.index ?? 0
     return {
-      ...line,
-      labels: barLabels(bars, first, first + line.bars.length, pickup, sameMark(draft)),
+      ...system,
+      labels: barLabels(bars, first, first + system.bars.length, pickup, sameMark(draft)),
       pickup,
       numbers,
     }
   })
 }
 
-export function linesOf(
+export function systemsOf(
   draft: Draft,
   fit?: { readonly room: number; readonly widths: readonly number[]; readonly most?: number },
-): SheetLineBars[] {
-  const cut = chartLines(draft).flatMap((line) => {
-    if (!fit) return [line]
-    const sizes = breakLine(
-      line.bars.map((placed) => fit.widths[placed.index] ?? 0),
+): SystemBars[] {
+  const cut = draftSystems(draft).flatMap((system) => {
+    if (!fit) return [system]
+    const sizes = breakSystems(
+      system.bars.map((placed) => fit.widths[placed.index] ?? 0),
       fit.room,
       fit.most,
     )
     let at = 0
     return sizes.map((size) => {
-      const bars = line.bars.slice(at, at + size)
+      const bars = system.bars.slice(at, at + size)
       at += size
-      return { ...line, bars, start: bars[0]?.start ?? line.start }
+      return { ...system, bars, start: bars[0]?.start ?? system.start }
     })
   })
   return labelled(draft, cut)
 }
 
-function chartLines(draft: Draft): UnlabelledLine[] {
-  const lines: UnlabelledLine[] = []
+function draftSystems(draft: Draft): UnlabelledSystem[] {
+  const systems: UnlabelledSystem[] = []
   for (const placed of barsOf(draft)) {
-    const current = lines.at(-1)
-    if (current && current.section === placed.section && current.line === placed.line) {
-      lines[lines.length - 1] = { ...current, bars: [...current.bars, placed] }
+    const current = systems.at(-1)
+    if (current && current.section === placed.section && current.system === placed.system) {
+      systems[systems.length - 1] = { ...current, bars: [...current.bars, placed] }
     } else {
-      lines.push({
+      systems.push({
         section: placed.section,
-        line: placed.line,
+        system: placed.system,
         bars: [placed],
         start: placed.start,
       })
     }
   }
-  return lines
+  return systems
 }
 
-export function oneLine(draft: Draft): SheetLineBars[] {
+export function oneSystem(draft: Draft): SystemBars[] {
   const bars = barsOf(draft)
-  return bars.length === 0 ? [] : labelled(draft, [{ section: 0, line: 0, bars, start: 0 }])
+  return bars.length === 0 ? [] : labelled(draft, [{ section: 0, system: 0, bars, start: 0 }])
 }
 
-const endOf = (line: SheetLineBars) => {
-  const last = line.bars.at(-1)
-  return last ? last.start + last.bar.ticks : line.start
+const endOf = (system: SystemBars) => {
+  const last = system.bars.at(-1)
+  return last ? last.start + last.bar.ticks : system.start
 }
 
 const playedBy = (layer: NoteLayer): Pick<TimedNote, 'hand' | 'staff'> =>
@@ -212,7 +212,7 @@ export function stavesSpan(boxes: readonly StaffBox[]): StaffBox | undefined {
   )
 }
 
-function linePedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[] } {
+function systemPedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[] } {
   const last = to >= totalTicks(draft)
   const pedal = draft.pedal
     .filter(({ tick }) => tick >= from && (tick < to || (last && tick === to)))
@@ -220,14 +220,14 @@ function linePedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[] }
   return pedal.length > 0 ? { pedal } : {}
 }
 
-export function lineMusic(
+export function systemMusic(
   draft: Draft,
-  line: SheetLineBars,
+  system: SystemBars,
   lyrics = true,
   transposing = false,
 ): TimedMusic {
-  const from = line.start
-  const to = endOf(line)
+  const from = system.start
+  const to = endOf(system)
   const piano = !draft.leadSheet
   const notes = [
     ...draft.staves.flatMap((staff, place) =>
@@ -241,7 +241,7 @@ export function lineMusic(
     ? HAND_IDS.flatMap((hand) => sounding(draft.ossia?.[hand] ?? [], hand, from, to, false))
     : []
   const shown = (layer: NoteLayer) => piano || !isHandLayer(layer)
-  const lineSpans = (ossia: boolean) =>
+  const systemSpans = (ossia: boolean) =>
     draft.spans
       .filter(
         (span) =>
@@ -251,8 +251,8 @@ export function lineMusic(
           span.to <= to,
       )
       .map((span) => placedSpan(span, from))
-  const spans = lineSpans(false)
-  const ossiaSpans = lineSpans(true)
+  const spans = systemSpans(false)
+  const ossiaSpans = systemSpans(true)
   const rests = draft.rests
     .filter((rest) => shown(rest.layer) && rest.startTick >= from && rest.startTick < to)
     .map((rest) => placedRest(rest, from))
@@ -260,7 +260,7 @@ export function lineMusic(
     ...draft.staves.map((_, place) => singleStaff(place)),
     ...(piano ? PIANO_STAVES : []),
   ]
-  const [first] = line.bars
+  const [first] = system.bars
   const inForce = first
     ? clefsInForce(barsOf(draft).map((placed) => placed.bar))[first.index]
     : undefined
@@ -276,7 +276,7 @@ export function lineMusic(
       : []
   })
   const forces = forcesOf(draft)
-  const bars = line.bars.map(({ start, bar, index: at }, index) => {
+  const bars = system.bars.map(({ start, bar, index: at }, index) => {
     const startTick = start - from
     const force = forces[at]
     const key = force && !sameKey(force.key, draft.key) ? force.key : null
@@ -316,14 +316,14 @@ export function lineMusic(
           : {}),
     }
   })
-  const chords = line.bars.flatMap(({ start, bar }) =>
+  const chords = system.bars.flatMap(({ start, bar }) =>
     bar.chords.map(({ at, chord, look }) => ({
       startTick: start - from + at,
       symbol: chordSymbol(chord),
       ...(look ? { look } : {}),
     })),
   )
-  const opening = line.bars[0]?.index ?? 0
+  const opening = system.bars[0]?.index ?? 0
   const marked = barsOf(draft)
     .slice(0, opening + 1)
     .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
@@ -351,7 +351,7 @@ export function lineMusic(
           }
         : {}),
       ...(piano ? {} : { piano: false }),
-      ...linePedal(draft, from, to),
+      ...systemPedal(draft, from, to),
       ...(from > 0 ? { continued: true } : {}),
     },
     moves,
@@ -359,8 +359,8 @@ export function lineMusic(
   )
 }
 
-export function timeBeforeLine(draft: Draft, line: SheetLineBars): TimeSignature | undefined {
-  const index = line.bars[0]?.index ?? 0
+export function timeBeforeSystem(draft: Draft, system: SystemBars): TimeSignature | undefined {
+  const index = system.bars[0]?.index ?? 0
   const before = barsOf(draft)[index - 1]
   if (!before) return undefined
   const meter = barMeter(draft, before.index)
