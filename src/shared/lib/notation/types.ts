@@ -100,6 +100,7 @@ export interface WrittenNote {
   readonly finger?: Finger
   readonly fingerTo?: Finger
   readonly cross?: Crossing
+  readonly continues?: true
   readonly courtesy?: true
   readonly reminder?: true
   readonly uncautioned?: true
@@ -147,6 +148,12 @@ export type StaffId = SingleStaff | PianoStaff
 export const singleStaff = (place: number): SingleStaff => `staff${place}`
 export const isSingleStaff = (staff: string): staff is SingleStaff => /^staff\d+$/.test(staff)
 export const staffPlace = (staff: SingleStaff): number => Number(staff.slice('staff'.length))
+export const crossedStaff = (staff: StaffId, cross: Crossing): StaffId =>
+  isSingleStaff(staff)
+    ? singleStaff(staffPlace(staff) + (cross === 'below' ? 1 : -1))
+    : staff === 'treble'
+      ? 'bass'
+      : 'treble'
 export const isStaffId = (value: unknown): value is StaffId =>
   typeof value === 'string' && (isSingleStaff(value) || value === 'treble' || value === 'bass')
 export const clefOf = (staff: StaffId): Clef => (staff === 'bass' ? 'bass' : 'treble')

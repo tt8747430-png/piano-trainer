@@ -28,6 +28,7 @@ import {
   type PlacedSpan,
   type RestMarks,
   type Tick,
+  type Accidental,
 } from '@/shared/lib/music'
 import { printedAccidentals } from './accidentals'
 import { spellSpan, voiceGrid, type Span, type VoiceGrid } from './rhythm'
@@ -56,6 +57,8 @@ import {
   staffPlace,
   WHOLE_SCORE,
   type VoiceStems,
+  crossedStaff,
+  isStaffId,
 } from './types'
 import { condensedMusic } from './condense'
 import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
@@ -257,6 +260,64 @@ function writeVoice(
   return { events, stem: voice.stem, ...(voice.voice ? { voice: voice.voice } : {}) }
 }
 
+function crossedAccidentals(staves: StaffVoices, keyOf: (staff: StaffId) => Key): StaffVoices {
+  const ids = Object.keys(staves).filter((id): id is StaffId => isStaffId(id))
+  const crossed = ids.some((id) =>
+    staves[id]?.some((voice) =>
+      voice.events.some((event) => event.kind === 'notes' && event.notes.some((n) => n.cross)),
+    ),
+  )
+  if (!crossed) return staves
+  const placed = ids.flatMap((id) =>
+    (staves[id] ?? []).flatMap((voice, v) =>
+      voice.events.flatMap((event, e) =>
+        event.kind === 'notes'
+          ? event.notes.map((note, i) => ({
+              key: `${id} ${v} ${e} ${i}`,
+              drawnOn: note.cross ? crossedStaff(id, note.cross) : id,
+              tick: event.tick,
+              note,
+            }))
+          : [],
+      ),
+    ),
+  )
+  const accidentalOf = new Map<string, Accidental | null>()
+  for (const target of ids) {
+    const drawn = placed.filter((each) => each.drawnOn === target).sort((a, b) => a.tick - b.tick)
+    const printed = printedAccidentals(
+      drawn.map(({ note }) => ({
+        spelled: note.spelled,
+        octave: note.octave,
+        continued: note.continues === true,
+        ...(note.courtesy ? { courtesy: note.courtesy } : {}),
+      })),
+      keyOf(target),
+    )
+    drawn.forEach((each, at) => accidentalOf.set(each.key, printed[at] ?? null))
+  }
+  const rewritten = (id: StaffId): ScoreVoice[] =>
+    (staves[id] ?? []).map((voice, v) => ({
+      ...voice,
+      events: voice.events.map((event, e) =>
+        event.kind === 'notes'
+          ? {
+              ...event,
+              notes: event.notes.map((note, i) => {
+                const accidental = accidentalOf.get(`${id} ${v} ${e} ${i}`)
+                return accidental === undefined ? note : { ...note, accidental }
+              }),
+            }
+          : event,
+      ),
+    }))
+  return {
+    ...Object.fromEntries(ids.map((id) => [id, rewritten(id)])),
+    treble: rewritten('treble'),
+    bass: rewritten('bass'),
+  }
+}
+
 function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] {
   const drafts = voices
     .flatMap((voice, v) =>
@@ -293,6 +354,7 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
                 ...(draft.finger ? { finger: draft.finger } : {}),
                 ...(draft.fingerTo ? { fingerTo: draft.fingerTo } : {}),
                 ...(draft.cross ? { cross: draft.cross } : {}),
+                ...(draft.continued ? { continues: true } : {}),
                 ...(draft.courtesy && accidental !== null ? { courtesy: true } : {}),
                 ...(draft.uncautioned ? { uncautioned: true } : {}),
                 ...(draft.role ? { role: draft.role } : {}),
@@ -593,11 +655,14 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
         layout.voiceRests,
       )
     }
-    const staves: StaffVoices = {
-      ...Object.fromEntries(written.map((id) => [id, staff(id)])),
-      treble: staff('treble'),
-      bass: staff('bass'),
-    }
+    const staves: StaffVoices = crossedAccidentals(
+      {
+        ...Object.fromEntries(written.map((id) => [id, staff(id)])),
+        treble: staff('treble'),
+        bass: staff('bass'),
+      },
+      (id) => transposedKey(bar.key, shiftOf(id)),
+    )
     tiedOn = tiedOut(staves, written)
     const ossiaChords = barChords(ossia, bar, ossiaTiedOn, echoed)
     const ossiaStaves: Partial<StaffVoices> = Object.fromEntries(

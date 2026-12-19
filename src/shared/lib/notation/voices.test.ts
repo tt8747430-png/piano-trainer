@@ -183,4 +183,21 @@ describe('four voices on a staff', () => {
     }).measures[0]?.staves.treble?.[1]?.events.filter((event) => event.kind === 'rest')
     expect(rests?.map((rest) => rest.kind === 'rest' && rest.hidden)).toEqual([true])
   })
+
+  it('counts a crossed note’s accidental on the staff it is drawn on, as Sibelius’s cross-staff rule', () => {
+    const sharp = { letter: 'F', accidental: 1 } as const
+    const score = notate(
+      music([
+        { ...note(66, sharp, 0, 1), cross: 'below' },
+        { ...note(66, sharp, 1, 1), hand: 'lh' },
+        note(66, sharp, 2, 1),
+      ]),
+    )
+    const accidentals = (staff: 'treble' | 'bass') =>
+      (score.measures[0]?.staves[staff]?.[0]?.events ?? []).flatMap((event) =>
+        event.kind === 'notes' ? event.notes.map((n) => n.accidental) : [],
+      )
+    expect(accidentals('treble')).toEqual([1, 1])
+    expect(accidentals('bass')).toEqual([null])
+  })
 })
