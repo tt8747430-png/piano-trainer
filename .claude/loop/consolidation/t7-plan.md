@@ -88,7 +88,7 @@ deploy. This file is the plan's start; the end state is written in full before a
    `PieceMusic`, read by `musicOfSaved`, which needs `sections` and keeps no `progression`; duplicating,
    editing and publishing refuse a degree piece).
    2b. `songOfProgression(progression, key, chordSize, walk)` gives a degree song; the progression player plays it
-       through `arrangePiece`; `arrangeProgression` goes; the sound test in progression.test.ts holds.
+   through `arrangePiece`; `arrangeProgression` goes; the sound test in progression.test.ts holds.
 3. (Moved after T8's bar-level marks, decided 2026-12-18.) A chord sheet's bars carry marks a song cannot hold yet
    (variation, fill, break, ending, section repeats); T8 makes sections optional labels on bars and gives bars
    marks. Moving sheets into songs before that would add sheet-only fields to the song and reshape them again in
