@@ -4,6 +4,7 @@ import {
   useEffect,
   useEffectEvent,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
@@ -146,7 +147,20 @@ function LessonBar({
   )
 }
 
-export function LessonSections({ lesson, listening }: { lesson: Lesson; listening: number }) {
+const sectionAnswered = (lesson: Lesson, section: number, done: ReadonlySet<string>): boolean =>
+  (lesson.sections[section]?.blocks ?? []).every(
+    (block, b) => block.kind !== 'question' || done.has(`${section}.${b}`),
+  )
+
+export function LessonSections({
+  lesson,
+  listening,
+  onDone,
+}: {
+  lesson: Lesson
+  listening: number
+  onDone?: (question: string) => void
+}) {
   const answers = useMemo(() => questionAnswers(lesson), [lesson])
   return (
     <>
@@ -169,6 +183,7 @@ export function LessonSections({ lesson, listening }: { lesson: Lesson; listenin
                 said={block.answer}
                 answer={answer}
                 listening={s === listening}
+                onDone={() => onDone?.(id)}
               />
             )
             return block.style ? (
@@ -205,14 +220,25 @@ export function LessonView({
   const scrolledTo = lesson.sections.findIndex((_, s) => sectionId(s) === scrolled)
   const read = scrolledTo < 0 ? null : scrolledTo
   const at = read ?? 0
-  const heard = useEffectEvent((section: number) => onRead?.(section))
+  const seen = useRef(new Set<number>())
+  const done = useRef(new Set<string>())
+  const heard = useEffectEvent((section: number) => {
+    seen.current.add(section)
+    if (sectionAnswered(lesson, section, done.current)) onRead?.(section)
+  })
   useEffect(() => {
     if (read !== null) heard(read)
   }, [read])
+  const answered = (question: string) => {
+    done.current.add(question)
+    const section = Number(question.split('.')[0])
+    if (seen.current.has(section) && sectionAnswered(lesson, section, done.current))
+      onRead?.(section)
+  }
   return (
     <div className="mx-auto flex w-full max-w-190 min-w-0 flex-col gap-8">
       {head}
-      <LessonSections lesson={lesson} listening={at} />
+      <LessonSections lesson={lesson} listening={at} onDone={answered} />
       <FloatingActions className="lg:hidden">
         <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
       </FloatingActions>

@@ -21,11 +21,13 @@ export function QuestionBlock({
   said,
   answer,
   listening,
+  onDone,
 }: {
   ask: LocalText
   said: LessonAnswer
   answer: QuestionAnswer
   listening: boolean
+  onDone?: () => void
 }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
@@ -40,7 +42,10 @@ export function QuestionBlock({
     const event = { type: 'toggle', key, answer } as const
     const next = questionReducer(state, event)
     dispatch(event)
-    if (next.stage === 'right') play(answerSounds(said, next.chosen))
+    if (next.stage === 'right') {
+      play(answerSounds(said, next.chosen))
+      onDone?.()
+    }
   }
   useMidiKeyDown((key) => {
     if (listening) choose(key)
@@ -111,6 +116,7 @@ export function QuestionBlock({
             className="border-transparent bg-muted px-4 text-subhead hover:bg-(--hairline)"
             onClick={() => {
               dispatch({ type: 'reveal' })
+              onDone?.()
               play(answerSounds(said, answer.keys))
               again.current?.focus()
             }}
