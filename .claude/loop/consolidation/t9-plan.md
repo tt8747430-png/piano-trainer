@@ -113,8 +113,9 @@ touched files clean; unit suite 191/191 files.
 Left:
 
 - Bar marks, chord symbols, rests and titles have no item-level (global) offset yet: they move per layout only.
-- The editor edits the score layout only, so "local" means the full score; part layouts get local moves only
-  through Reset in all layouts until the editor can show a part.
+- The editor edits the score layout only, so "local" means the full score; no part layout can be given a local
+  move until the editor can show a part (the player already draws a part's moves, and Reset in all layouts clears
+  them).
 - Drag re-attach stays on ⇧-drag: ⌥-drag already copies a mark (Dorico's Alt-click), so it was not taken.
 - ItemRefs key on ticks as before: inserting bars does not carry local moves along (nor did `labelShifts`); two
   voices' notes at one tick on one layer share a ref.
