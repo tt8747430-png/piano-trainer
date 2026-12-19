@@ -8,6 +8,7 @@ import {
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
+  hasFlows,
   HIDE_EMPTY,
   INSTRUMENT_CHANGES,
   MARGIN_CM,
@@ -93,6 +94,7 @@ import {
 } from '@/shared/lib/notation'
 import {
   DIMINISHEDS,
+  HALF_DIMINISHEDS,
   MAJOR_SEVENTHS,
   MINORS,
   NOTE_VOICES,
@@ -111,6 +113,7 @@ const printedChords = (print: ChordPrint): string[] => [
   `C${print.majorSeventh}7`,
   `A${print.minor}`,
   `B${print.diminished}`,
+  `B${print.halfDiminished === 'ø' ? 'ø7' : 'm7♭5'}`,
 ]
 
 type Group =
@@ -894,6 +897,24 @@ export function LayoutPanel() {
               </div>
             </fieldset>
             <PageTemplateFields pages={format?.pages} onChange={(pages) => set({ pages })} />
+            {hasFlows(draft) ? (
+              <>
+                <label className="flex min-h-12 items-center gap-4">
+                  <span className="min-w-0 flex-1">{t('layout.movementOwnPage')}</span>
+                  <Switch
+                    checked={format?.flowBreak !== 'none'}
+                    onCheckedChange={(own) => set({ flowBreak: own ? 'page' : 'none' })}
+                  />
+                </label>
+                <label className="flex min-h-12 items-center gap-4">
+                  <span className="min-w-0 flex-1">{t('layout.movementHeadings')}</span>
+                  <Switch
+                    checked={format?.flowHeading !== false}
+                    onCheckedChange={(flowHeading) => set({ flowHeading })}
+                  />
+                </label>
+              </>
+            ) : null}
           </>,
         )}
         {fold(
@@ -1219,6 +1240,7 @@ export function LayoutPanel() {
             {printRow('majorSeventh', MAJOR_SEVENTHS, 0)}
             {printRow('minor', MINORS, 1)}
             {printRow('diminished', DIMINISHEDS, 2)}
+            {printRow('halfDiminished', HALF_DIMINISHEDS, 3)}
             {sliders(['chordDistance'])}
           </>,
         )}

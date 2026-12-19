@@ -585,6 +585,8 @@
       "points": "пт",
       "percent": "%"
     },
+    "movementOwnPage": "Каждая часть с новой страницы",
+    "movementHeadings": "Названия частей",
     "chordPrint": {
       "majorSeventh": "Большой мажорный септаккорд",
       "minor": "Минорный",

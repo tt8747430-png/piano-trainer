@@ -577,6 +577,8 @@
       "points": "pt",
       "percent": "%"
     },
+    "movementOwnPage": "Start each movement on a new page",
+    "movementHeadings": "Movement titles",
     "chordPrint": {
       "majorSeventh": "Major seventh",
       "minor": "Minor",
