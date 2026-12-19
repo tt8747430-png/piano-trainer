@@ -105,7 +105,13 @@ export const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind
     kind,
   )
 
-export function spanElement(planned: PlannedSpan, staff: number, ends: string): string {
+export function spanElement(
+  planned: PlannedSpan,
+  staff: number,
+  ends: string,
+  above = false,
+): string {
+  const side = above ? 'above' : 'below'
   const { span } = planned
   const id = spanXmlId(planned)
   const offset = span.offset ?? {}
@@ -120,18 +126,23 @@ export function spanElement(planned: PlannedSpan, staff: number, ends: string): 
     return `<slur xml:id="${id}" staff="${staff}" ${ends}${side}${place}${span.dashed ? ' lform="dashed"' : ''}/>`
   }
   if (span.words)
-    return `<dir xml:id="${id}" type="hairpin-words" staff="${staff}" place="below" ${ends} extender="true" lform="dashed"><rend fontstyle="italic">${escapeXml(hairpinWords(span))}</rend></dir>`
+    return `<dir xml:id="${id}" type="hairpin-words" staff="${staff}" place="${side}" ${ends} extender="true" lform="dashed"><rend fontstyle="italic">${escapeXml(hairpinWords(span))}</rend></dir>`
   const vo = offset.hairpin?.y
   const ho = offset.hairpin?.x
-  return `<hairpin xml:id="${id}" staff="${staff}" form="${span.form === 'cresc' ? 'cres' : 'dim'}"${span.niente ? ' niente="true"' : ''} ${ends}${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
+  return `<hairpin xml:id="${id}" staff="${staff}" form="${span.form === 'cresc' ? 'cres' : 'dim'}"${span.niente ? ' niente="true"' : ''}${above ? ' place="above"' : ''} ${ends}${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
 }
 
-export function qualifierElement(planned: PlannedSpan, staff: number, ref: string): string | null {
+export function qualifierElement(
+  planned: PlannedSpan,
+  staff: number,
+  ref: string,
+  above = false,
+): string | null {
   const { span } = planned
   if (span.kind !== 'hairpin' || span.words || !hairpinQualifier(span)) return null
   const vo = span.offset?.hairpinQualifier?.y
   const ho = span.offset?.hairpinQualifier?.x
-  return `<dir xml:id="${spanXmlId(planned, 'hairpinQualifier')}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} staff="${staff}" ${ref} place="below"><rend fontstyle="italic">${hairpinQualifier(span)}</rend></dir>`
+  return `<dir xml:id="${spanXmlId(planned, 'hairpinQualifier')}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} staff="${staff}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="italic">${hairpinQualifier(span)}</rend></dir>`
 }
 
 export function looseEnds(score: Score, planned: PlannedSpan): string {

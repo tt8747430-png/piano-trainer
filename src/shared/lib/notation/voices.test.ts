@@ -154,6 +154,21 @@ describe('four voices on a staff', () => {
     expect(alone).toMatch(/<dynam[^>]*place="below">f</)
   })
 
+  it('puts the dynamics of a staff with lyrics above it, as Dorico and Sibelius do', () => {
+    const sung = scoreToMei(
+      notate(
+        music([
+          {
+            ...note(64, { letter: 'E', accidental: 0 }, 0, 4),
+            marks: { dynamic: 'p' },
+            lyrics: [{ text: 'Glo', hyphen: true, held: 0 }],
+          },
+        ]),
+      ),
+    )
+    expect(sung).toMatch(/<dynam[^>]*place="above">p</)
+  })
+
   it('hides the other voices’ rests when the song asks, as Dorico’s option does', () => {
     const shown = notate(FOUR).measures[0]?.staves.treble ?? []
     const hidden = notate(FOUR, { voiceRests: 'hidden' }).measures[0]?.staves.treble ?? []
