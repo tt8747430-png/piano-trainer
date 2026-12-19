@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SavedAnswer } from '@/entities/progress'
 import { LiveKeyboard } from '@/features/playback'
@@ -23,7 +23,7 @@ import {
   writtenName,
   type KeyRange,
 } from '@/shared/lib/music'
-import { useOctaveShift } from '@/shared/ui'
+import { Toolbar, ToolbarItem, useOctaveShift } from '@/shared/ui'
 import { AnsweredChoices } from './AnsweredChoices'
 import { AnswerHead, STAFF_HEIGHT, StaffLines, type AnswerVerdict } from './AnswerHead'
 import { RoundStaff } from './RoundStaff'
@@ -55,29 +55,19 @@ function AnswerStrip({
   onSelect: (index: number) => void
 }) {
   const strip = useRef<HTMLDivElement>(null)
-  const move = (index: number) => {
-    const to = Math.min(answers.length - 1, Math.max(0, index))
-    onSelect(to)
-    const button = elementIn(strip.current, `[data-answer="${to}"]`, HTMLButtonElement)
-    button?.focus({ preventScroll: true })
+  const shown = (index: number) => {
+    onSelect(index)
+    const button = elementIn(strip.current, `[data-answer="${index}"]`, HTMLButtonElement)
     const row = strip.current
     if (!button || !row) return
     const left = button.offsetLeft - row.clientWidth / 2 + button.offsetWidth / 2
     row.scrollTo({ left, behavior: 'instant' })
   }
-  const keyed = (event: KeyboardEvent) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity }[event.key]
-    if (step === undefined) return
-    event.preventDefault()
-    move(Number.isFinite(step) ? at + step : step < 0 ? 0 : answers.length - 1)
-  }
   return (
-    <div
+    <Toolbar
       ref={strip}
-      role="toolbar"
-      aria-label={label}
-      aria-orientation="horizontal"
-      onKeyDown={keyed}
+      label={label}
+      orientation="horizontal"
       className="-mx-gutter flex overflow-x-auto overscroll-x-contain px-gutter text-foreground [scrollbar-width:none]"
     >
       <svg
@@ -96,42 +86,43 @@ function AnswerStrip({
         const chosen = index === at
         const last = index === answers.length - 1
         return (
-          <button
-            key={index}
-            type="button"
-            data-answer={index}
-            tabIndex={chosen ? 0 : -1}
-            aria-pressed={chosen}
-            aria-label={said(index)}
-            onClick={() => onSelect(index)}
-            className={cn(
-              'relative flex shrink-0 flex-col items-center rounded-control focus-visible:-outline-offset-2',
-              chosen ? 'bg-muted' : 'hover:bg-muted/60',
-            )}
-          >
-            <svg
-              viewBox={`0 0 ${CELL} ${STAFF_HEIGHT}`}
-              width={CELL}
-              height={STAFF_HEIGHT}
-              aria-hidden
-              className="block"
-            >
-              <StaffLines width={CELL} bar={last || (index + 1) % BAR === 0} />
-              <AnswerHead x={CELL / 2 - 1} y={HEAD_Y} verdict={verdictOf(answer)} />
-            </svg>
-            <span
-              aria-hidden
+          <ToolbarItem key={index}>
+            <button
+              type="button"
+              data-answer={index}
+              aria-pressed={chosen}
+              aria-label={said(index)}
+              onFocus={() => shown(index)}
+              onClick={() => onSelect(index)}
               className={cn(
-                'h-5 text-xs leading-5 tabular-nums',
-                chosen ? 'font-bold text-foreground' : 'text-muted-foreground',
+                'relative flex shrink-0 flex-col items-center rounded-control focus-visible:-outline-offset-2',
+                chosen ? 'bg-muted' : 'hover:bg-muted/60',
               )}
             >
-              {chosen || index % BAR === 0 ? index + 1 : ''}
-            </span>
-          </button>
+              <svg
+                viewBox={`0 0 ${CELL} ${STAFF_HEIGHT}`}
+                width={CELL}
+                height={STAFF_HEIGHT}
+                aria-hidden
+                className="block"
+              >
+                <StaffLines width={CELL} bar={last || (index + 1) % BAR === 0} />
+                <AnswerHead x={CELL / 2 - 1} y={HEAD_Y} verdict={verdictOf(answer)} />
+              </svg>
+              <span
+                aria-hidden
+                className={cn(
+                  'h-5 text-xs leading-5 tabular-nums',
+                  chosen ? 'font-bold text-foreground' : 'text-muted-foreground',
+                )}
+              >
+                {chosen || index % BAR === 0 ? index + 1 : ''}
+              </span>
+            </button>
+          </ToolbarItem>
         )
       })}
-    </div>
+    </Toolbar>
   )
 }
 
