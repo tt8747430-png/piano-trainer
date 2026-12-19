@@ -5,13 +5,14 @@ import {
   noteFromParam,
   noteParam,
   partsOf,
+  type Accidental,
   type ChordQuality,
   type Letter,
 } from '@/shared/lib/music'
 import type { ChordView } from './chord-view'
 import { nextChords, type NextWay } from './next-chords'
 
-const view = (letter: Letter, accidental: number, quality: ChordQuality): ChordView => ({
+const view = (letter: Letter, accidental: Accidental, quality: ChordQuality): ChordView => ({
   root: noteParam({ letter, accidental }),
   ...partsParams(partsOf(quality)),
   voicing: 'close',
