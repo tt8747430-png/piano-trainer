@@ -590,5 +590,38 @@
       "en": "7th sharp 9 flat 13",
       "ru": "Септаккорд с повышенной ноной и пониженной терцдецимой"
     }
+  },
+  {
+    "id": "M7sus4",
+    "family": "sev",
+    "suffix": "maj7sus4",
+    "aliases": ["Maj7sus4", "Δsus4", "maj7sus"],
+    "intervals": ["r", "P4", "P5", "M7"],
+    "name": {
+      "en": "Major 7th sus4",
+      "ru": "Большой мажорный септаккорд с квартой"
+    }
+  },
+  {
+    "id": "sus27",
+    "family": "sev",
+    "suffix": "7sus2",
+    "aliases": ["7(sus2)"],
+    "intervals": ["r", "M2", "P5", "m7"],
+    "name": {
+      "en": "Dominant 7th sus2",
+      "ru": "Доминантсептаккорд с секундой"
+    }
+  },
+  {
+    "id": "m7b9",
+    "family": "alt",
+    "suffix": "m7♭9",
+    "aliases": ["m7b9", "-7b9", "m7(♭9)"],
+    "intervals": ["r", "m3", "P5", "m7", "m9"],
+    "name": {
+      "en": "Minor 7th flat 9",
+      "ru": "Малый минорный септаккорд с пониженной ноной"
+    }
   }
 ]

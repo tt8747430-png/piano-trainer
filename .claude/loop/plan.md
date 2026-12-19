@@ -15,6 +15,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Steps: Merge T9, movement players, English strings 1 (0%); Merge T8b: chord sheets become songs (0%); Merge MusicXML instrument changes (0%); T12 step 1: one editor command registry (0%); T12 step 2: the twins become one widget (0%); T12 step 3: editor panels leave the page (0%); Rename Folder to Playlist in code (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-20; local session) "Why, after refactoring, do we still have such things and two-line files with nothing but exports? Is this what, or should it be, the factor of that?" + "I also mean the book file. All other files"
 - [ ] (owner, 2026-12-20; local session) "But how did you get to this T18? Did you do the T12?" (Answered: no; T18 was out of order and dropped. Order: T8b + MusicXML instrument changes merge, rename-folders, rename-lines, T12, then T18. T12 waits for T8b: same widgets/features.)
 - [ ] (owner, 2026-12-20; local session) "And report your progress." (Answered: T9 merged and live; T8 ~90%; T8b and en strings part 1 resumed.)
 - [ ] (owner, 2026-12-19; local session) "Also, commit the new skills and check whether other skills have updates." (Done: make-interfaces-feel-better update committed; all other skills up to date; new skills offered upstream listed for the owner, not installed.)

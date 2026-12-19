@@ -129,3 +129,11 @@ describe('the jazz alterations a lead sheet uses', () => {
     expect(named('C3 E4 G#4 Bb4 D#5')[0]).toBe('C7(#5,#9)')
   })
 })
+
+describe('suspended sevenths and the minor seventh flat nine', () => {
+  it('names maj7sus4 and m7♭9 from their notes, and offers 7sus2 beside Gm/C', () => {
+    expect(named('C4 F4 G4 B4')[0]).toBe('Cmaj7sus4')
+    expect(named('C4 D4 G4 Bb4')).toContain('C7sus2')
+    expect(named('C3 Eb4 G4 Bb4 Db5')[0]).toBe('Cm7♭9')
+  })
+})
