@@ -53,6 +53,7 @@ import {
   hairpinQualifier,
   hairpinWords,
   spanVoice,
+  type Barline,
 } from '@/shared/lib/music'
 import {
   barStartOf,
@@ -465,6 +466,19 @@ const writtenTimes = (measures: readonly Measure[]): readonly TimeSignature[] =>
     [],
   )
 
+const BAR_STYLE: Readonly<Record<Barline, string>> = {
+  repeat: 'light-heavy',
+  final: 'light-heavy',
+  double: 'light-light',
+  dashed: 'dashed',
+  dotted: 'dotted',
+  heavy: 'heavy',
+  heavyDouble: 'heavy-heavy',
+  tick: 'tick',
+  short: 'short',
+  invisible: 'none',
+}
+
 class PartWriter {
   private readonly tied = new Map<StaffId, Map<number, Set<number>>>()
   private readonly carried = new Map<StaffId, Map<number, Set<number>>>()
@@ -564,13 +578,7 @@ class PartWriter {
     if (index === this.score.measures.length - 1) out.push(...this.closeAll())
     const next = this.score.measures[index + 1]
     const right = [
-      measure.barline === 'repeat' || measure.barline === 'final'
-        ? tag('bar-style', {}, 'light-heavy')
-        : measure.barline === 'double'
-          ? tag('bar-style', {}, 'light-light')
-          : measure.barline
-            ? tag('bar-style', {}, measure.barline)
-            : '',
+      measure.barline ? tag('bar-style', {}, BAR_STYLE[measure.barline]) : '',
       measure.barFermata ? tag('fermata', { type: 'upright' }, '') : '',
       measure.ending !== undefined && !sameEnding(next, measure)
         ? tag('ending', {

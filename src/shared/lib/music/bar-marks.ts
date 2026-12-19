@@ -2,7 +2,17 @@ import type { Key } from './key'
 import type { TempoWord } from './tempo-words'
 import type { Meter, MeterSymbol, Tick, TempoUnit } from './time'
 
-export type Barline = 'double' | 'final' | 'repeat' | 'dashed' | 'dotted' | 'heavy'
+export type Barline =
+  | 'double'
+  | 'final'
+  | 'repeat'
+  | 'dashed'
+  | 'dotted'
+  | 'heavy'
+  | 'heavyDouble'
+  | 'tick'
+  | 'short'
+  | 'invisible'
 
 const ENDINGS = [1, 2, 3, 4] as const
 export type Ending = (typeof ENDINGS)[number]

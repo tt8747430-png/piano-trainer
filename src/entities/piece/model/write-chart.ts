@@ -87,4 +87,8 @@ const END_TOKEN: Readonly<Record<Barline, string>> = {
   dashed: 'Dashed',
   dotted: 'Dotted',
   heavy: 'Heavy',
+  heavyDouble: 'HeavyDouble',
+  tick: 'Tick',
+  short: 'Short',
+  invisible: 'Invisible',
 }

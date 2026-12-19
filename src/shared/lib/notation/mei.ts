@@ -388,6 +388,14 @@ const RIGHT: Readonly<Record<Barline, string>> = {
   dashed: 'dashed',
   dotted: 'dotted',
   heavy: 'heavy',
+  heavyDouble: 'dblheavy',
+  tick: 'single',
+  short: 'single',
+  invisible: 'invis',
+}
+const BAR_PLACE: Readonly<Partial<Record<Barline, string>>> = {
+  tick: ' bar.len="2" bar.place="7"',
+  short: ' bar.len="4" bar.place="2"',
 }
 
 const harmText = (
@@ -739,7 +747,7 @@ class Writer {
     const attrs = [
       `xml:id="m-${index}"`,
       `n="${printedBarNumber(this.score.measures, index, this.score.pickup === true)}"`,
-      last.barline ? `right="${RIGHT[last.barline]}"` : '',
+      last.barline ? `right="${RIGHT[last.barline]}"${BAR_PLACE[last.barline] ?? ''}` : '',
       measure.repeatStart ? 'left="rptstart"' : '',
     ].filter(Boolean)
     const controls: string[] = []

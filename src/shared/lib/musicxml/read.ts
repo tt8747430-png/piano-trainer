@@ -87,6 +87,7 @@ import {
   type TempoEquation,
   QUALIFIER_TEXT,
   TRILL_ACCIDENTALS,
+  type Barline,
 } from '@/shared/lib/music'
 import {
   CHARACTER_FLAGS,
@@ -1186,6 +1187,16 @@ function keyOf(element: XmlElement): Key | undefined {
     : signatureKey(fifths, mode === 'minor')
 }
 
+const BARLINE_OF_STYLE: Readonly<Record<string, Barline>> = {
+  heavy: 'heavy',
+  dashed: 'dashed',
+  dotted: 'dotted',
+  'heavy-heavy': 'heavyDouble',
+  tick: 'tick',
+  short: 'short',
+  none: 'invisible',
+}
+
 function readBarline(
   barline: XmlElement,
   bar: { -readonly [K in keyof ReadBar]?: ReadBar[K] },
@@ -1202,8 +1213,8 @@ function readBarline(
     if (times >= 3 && times <= 9) bar.times = times
   } else if (!left && style === 'light-heavy') bar.barline ??= 'final'
   else if (!left && style === 'light-light') bar.barline ??= 'double'
-  else if (!left && (style === 'heavy' || style === 'dashed' || style === 'dotted'))
-    bar.barline ??= style
+  else if (!left && style !== undefined && style in BARLINE_OF_STYLE)
+    bar.barline ??= BARLINE_OF_STYLE[style]
   const ending = childOf(barline, 'ending')
   if (ending && ending.attrs.type === 'start') {
     const found = endingOfNumbers(ending.attrs.number ?? '')
