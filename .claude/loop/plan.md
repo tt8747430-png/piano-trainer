@@ -129,9 +129,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [unisons-field] Remove the dead NotationRules.unisons (draws nothing; Verovio shares unisons as Dorico) with a pt-pieces step, after T8 step 7's pt-pieces 40
-- [ ] [parity-14] Show hidden objects greyed; let an item opt out of automatic placement (94, 90) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [parity-16] Order voice columns; make slash voices a voice (24, 25) (24: Verovio has no per-note horizontal offset, so voice column order moves to T20 engraver work; 25 covered: Select › Voice n, then Rhythm slashes) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-17] Save and load a house style across songs (63) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step7] Instrument changes within a player; divisi (agent running)
