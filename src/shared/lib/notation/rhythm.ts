@@ -245,6 +245,10 @@ export function spellSpan(
             ? at + ticksOf(value, meter) <= end
             : allowed(at, value, { meter, barTicks, end, syncopations }),
         )
+    if (!duration && end - at < finestValue(meter)) {
+      at = end
+      continue
+    }
     if (!duration) throw new RangeError(`No value writes ${at}–${span.end} in ${meter}`)
     pieces.push({ tick: at, duration })
     at += ticksOf(duration, meter)

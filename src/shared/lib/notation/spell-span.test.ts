@@ -10,7 +10,7 @@ const written = (syncopations: 'simple' | 'atBeats', barTicks = 2 * BEAT, meter:
   return spellSpan(offBeat, { meter, barTicks, grid, syncopations }).length
 }
 
-describe('simple syncopations, as Dorico’s note grouping option', () => {
+describe('how a span of time is written as note values', () => {
   it('writes an off-beat crotchet as one note inside two beats', () => {
     expect(written('simple')).toBe(1)
     expect(written('simple', 4 * BEAT, '4/4')).toBe(1)
@@ -26,5 +26,12 @@ describe('simple syncopations, as Dorico’s note grouping option', () => {
     expect(
       spellSpan(across, { meter: '4/4', barTicks: 4 * BEAT, grid, syncopations: 'simple' }).length,
     ).toBe(2)
+  })
+
+  it('absorbs a sliver shorter than any note value instead of failing', () => {
+    const span = { start: 0, end: BEAT + 14 }
+    const grid = voiceGrid([span], '4/4', 4 * BEAT)
+    const pieces = spellSpan(span, { meter: '4/4', barTicks: 4 * BEAT, grid })
+    expect(pieces.map((piece) => piece.tick)).toEqual([0])
   })
 })
