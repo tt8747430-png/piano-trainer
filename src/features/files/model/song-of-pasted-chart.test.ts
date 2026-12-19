@@ -53,6 +53,12 @@ describe('songOfPastedChart', () => {
     expect(made('G  C  G  G7  C  G  D\nla la la la la la la').song.music.key).toBe('G')
   })
 
+  it('marks the key change where a chart moves to a new key', () => {
+    const { song } = made('C  F  G  C  D  A7  D  G  D\nla la la la la la la la la')
+    expect(song.music.key).toBe('C')
+    expect(markedSections(song.music.lines)[0]?.lines[0]).toContain('{key=D} D')
+  })
+
   it('writes a section’s x3 and a line’s x2 as repeats', () => {
     const sections = sectionsOf(GRACE)
     expect(sections[0]?.lines).toEqual(['{intro} |: A D A E :|'])

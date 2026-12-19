@@ -1,5 +1,6 @@
 import { defaultPattern } from '@/entities/pattern'
 import {
+  changeTokens,
   keyText,
   readSharedSong,
   savedHeader,
@@ -20,6 +21,7 @@ import {
 import {
   chordSymbol,
   hasMinorThird,
+  keyRegions,
   keysOfChords,
   parseKey,
   pitchClass,
@@ -123,11 +125,23 @@ export function songOfPastedChart(
   if (!written || !name) return null
   const key = transposedKey(written, pitchClass(soundingShift(chart)))
   const symbol = (chord: Chord) => soundingSymbol(chord, written, key)
+  const slots = chart.sections.flatMap((section) =>
+    section.lines.flatMap((line) => line.slots.filter((slot) => slot.chord)),
+  )
+  const changes = new Map<PastedLine['slots'][number], string>()
+  for (const { key: moved, from } of keyRegions(chordsOf(chart)).slice(1)) {
+    const slot = slots[from]
+    const sounding = transposedKey(moved, pitchClass(soundingShift(chart)))
+    if (slot) changes.set(slot, `${changeTokens({ keyChange: sounding }).join(' ')} `)
+  }
   const lineOf = (line: PastedLine): WrittenLine | null => {
     const bars = line.slots.flatMap((slot) => {
       if (!slot.chord) return []
       const words = slot.hyphen ? `${slot.words}-` : slot.words
-      return [words ? `${symbol(slot.chord)} ${wordsToken(words)}` : symbol(slot.chord)]
+      const change = changes.get(slot) ?? ''
+      return [
+        `${change}${words ? `${symbol(slot.chord)} ${wordsToken(words)}` : symbol(slot.chord)}`,
+      ]
     })
     return bars.length === line.slots.length ? { bars } : null
   }
