@@ -450,3 +450,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [t8-step9] Versions that share their music (`.claude/loop/consolidation/t8-step9.md`)
 - [x] [consolidation-T28] Follow the system's text size (`.claude/loop/consolidation/tasks.md` T28)
 - [x] [consolidation-T23] Piece facts (`.claude/loop/consolidation/tasks.md` T23)
+- [x] [chord-level] Level-aware chord naming (T14 G17): a learner level or naming profile in Settings (Piano Companion's profiles), then alternatives ranked by it
