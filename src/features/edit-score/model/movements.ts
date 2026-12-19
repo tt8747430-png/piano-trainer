@@ -5,11 +5,13 @@ import {
   moveFlow,
   readDraft,
   renameFlow,
+  setFlowPlayers,
   splitFlow,
   writeDraft,
   type Draft,
   type FlowId,
   type PieceMusic,
+  type PlayerId,
 } from '@/entities/piece'
 
 export type MovementEdit =
@@ -17,6 +19,11 @@ export type MovementEdit =
   | { readonly kind: 'add' }
   | { readonly kind: 'split'; readonly bar: number }
   | { readonly kind: 'rename'; readonly id: FlowId; readonly title: string }
+  | {
+      readonly kind: 'players'
+      readonly id: FlowId
+      readonly players: readonly PlayerId[] | undefined
+    }
   | { readonly kind: 'delete'; readonly id: FlowId }
   | { readonly kind: 'move'; readonly id: FlowId; readonly by: -1 | 1 }
 
@@ -30,6 +37,8 @@ function edited(music: PieceMusic, edit: MovementEdit): PieceMusic {
       return edit.bar > 0 ? splitFlow(music, edit.bar) : music
     case 'rename':
       return renameFlow(music, edit.id, edit.title)
+    case 'players':
+      return setFlowPlayers(music, edit.id, edit.players)
     case 'delete':
       return deleteFlow(music, edit.id)
     case 'move':
@@ -38,7 +47,7 @@ function edited(music: PieceMusic, edit: MovementEdit): PieceMusic {
 }
 
 export const movesCaret = (edit: MovementEdit): boolean =>
-  edit.kind !== 'rename' && edit.kind !== 'move'
+  edit.kind !== 'rename' && edit.kind !== 'move' && edit.kind !== 'players'
 
 export function editMovements(draft: Draft, edit: MovementEdit): Draft {
   const music = writeDraft(draft)

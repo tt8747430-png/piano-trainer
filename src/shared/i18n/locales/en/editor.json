@@ -407,7 +407,8 @@
     "earlier": "Move earlier",
     "later": "Move later",
     "delete": "Delete movement",
-    "more": "More for {{name}}"
+    "more": "More for {{name}}",
+    "players": "Players in this movement"
   },
   "instruments": {
     "solo": "Solo {{staff}}",

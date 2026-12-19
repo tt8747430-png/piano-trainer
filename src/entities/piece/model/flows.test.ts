@@ -10,6 +10,7 @@ import {
   renameFlow,
   savedMusic,
   savedPiece,
+  setFlowPlayers,
   songFlows,
 } from './flows'
 import { splitFlow } from './flow-edits'
@@ -100,5 +101,31 @@ describe('a song’s movements', () => {
     expect(body).not.toHaveProperty('flow')
     expect(body.flows).toHaveLength(2)
     expect(body.versions).toEqual(piece.versions)
+  })
+})
+
+describe('who plays in a movement', () => {
+  const duo: PieceMusic = {
+    ...TWO,
+    leadSheet: true,
+    staves: [
+      { name: 'Flute', notes: 'C5/4 | G4/4 | B4/3 | A4/3' },
+      { name: 'Violin', notes: 'C5/4 | G4/4 | B4/3 | A4/3' },
+    ],
+    players: [
+      { id: 'fl', kind: 'solo', instruments: [{ instrument: 'other', staves: ['staff0'] }] },
+      { id: 'vn', kind: 'solo', instruments: [{ instrument: 'other', staves: ['staff1'] }] },
+    ],
+  }
+
+  it('keeps the players named for one movement, as Dorico ticks players in a flow', () => {
+    const music = setFlowPlayers(duo, flowOf(duo).id, ['vn', 'nobody'])
+    expect(flowOf(music).players).toEqual(['vn'])
+  })
+
+  it('forgets the list when everyone or no one is named', () => {
+    const one = setFlowPlayers(duo, flowOf(duo).id, ['vn'])
+    expect(flowOf(setFlowPlayers(one, flowOf(one).id, ['fl', 'vn'])).players).toBeUndefined()
+    expect(flowOf(setFlowPlayers(one, flowOf(one).id, [])).players).toBeUndefined()
   })
 })

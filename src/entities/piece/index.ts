@@ -68,6 +68,7 @@ export {
   isFlowId,
   moveFlow,
   renameFlow,
+  setFlowPlayers,
   savedMusic,
   savedPiece,
   songFlows,

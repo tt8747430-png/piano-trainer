@@ -300,7 +300,7 @@
   },
   "patternPart": {
     "styles": "Ритмические стили",
-    "personal": "Мои"
+    "personal": "Ваши фактуры"
   },
   "play": "Сыграть",
   "playNotes": "Сыграть {{notes}}",

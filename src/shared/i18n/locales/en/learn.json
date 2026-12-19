@@ -207,7 +207,7 @@
       "journeyTitle": "Level name",
       "journeyGoal": "What a learner can do at its end",
       "chapterName": "Chapter name",
-      "fields": "{{name}}: its settings",
+      "fields": "{{name}} settings",
       "version": "Version {{n}}",
       "versionCaptioned": "Version {{n}}: caption",
       "versionNamed": "Version {{n}}: name",
@@ -229,7 +229,7 @@
       "linkTitle": "Link text",
       "imageSrc": "Picture’s address",
       "imageSrcInfo": "The address of a picture on the web, starting https://. Copy it from the picture’s own page.",
-      "imageSrcWrong": "An address starts https://",
+      "imageSrcWrong": "The address must start with https://",
       "imageSrcExample": "https://",
       "imageAlt": "What the picture shows",
       "imageEmpty": "No picture yet: give its address under Edit.",
@@ -260,7 +260,7 @@
       },
       "lesson": "Lesson",
       "chord": "Chord symbol",
-      "numerals": "Numerals"
+      "numerals": "Roman numerals"
     },
     "blocks": {
       "text": "Text",
@@ -341,9 +341,9 @@
       "chords": "Chords",
       "notes": "Notes",
       "bass": "Left hand",
-      "numerals": "Numerals",
+      "numerals": "Roman numerals",
       "chordsInfo": "Chord symbols, a space between them: C Am F G7.",
-      "notesInfo": "Each note with its octave, its value after a slash (2 a half, 8 an eighth), r a rest: E4 G4/2 r.",
+      "notesInfo": "Each note with its octave, its value after a slash (2 a half note, 8 an eighth note), r a rest: E4 G4/2 r.",
       "bassInfo": "The left hand’s line, written as the notes are: C3/1.",
       "numeralsInfo": "Roman numerals, a space between them: ii V I.",
       "unread": "“{{word}}” can’t be read",

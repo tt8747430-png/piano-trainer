@@ -1,7 +1,14 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { flowCasts, flowOf, FLOW_TITLE_MAX, type FlowId } from '@/entities/piece'
+import {
+  flowCasts,
+  flowOf,
+  FLOW_TITLE_MAX,
+  playersOf,
+  usePlayerNames,
+  type FlowId,
+} from '@/entities/piece'
 import type { MovementEdit } from '@/features/edit-score'
 import { Group, MoreMenu, Row, type MenuAction } from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
@@ -27,6 +34,38 @@ function TitleField({ title, onDone }: { title: string; onDone: (title: string |
   )
 }
 
+function MovementPlayers() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const draft = useEditorState((state) => state.draft)
+  const names = usePlayerNames(draft)
+  const players = playersOf(draft)
+  const flow = flowOf(draft.flow ? { flow: draft.flow } : {})
+  if (players.length < 2) return null
+  const playing = flow.players ?? players.map((player) => player.id)
+  const choose = (id: string, on: boolean) => {
+    const next = on ? [...playing, id] : playing.filter((each) => each !== id)
+    if (next.length === 0) return
+    actions.dispatch({
+      type: 'movement',
+      edit: { kind: 'players', id: flow.id, players: next },
+    })
+  }
+  return (
+    <Group label={t('movements.players')}>
+      {players.map((player) => (
+        <Row
+          key={player.id}
+          as="check"
+          title={names.get(player.id) ?? ''}
+          checked={playing.includes(player.id)}
+          onCheckedChange={(on) => choose(player.id, on)}
+        />
+      ))}
+    </Group>
+  )
+}
+
 export function MovementsList() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -37,65 +76,68 @@ export function MovementsList() {
   const shown = flowOf(focus).id
   const edit = (change: MovementEdit) => actions.dispatch({ type: 'movement', edit: change })
   return (
-    <Group label={t('movements.label')}>
-      {casts.map((cast, at) => {
-        const name = cast.title ?? t('movements.untitled', { n: at + 1 })
-        if (renaming === cast.id)
+    <>
+      <Group label={t('movements.label')}>
+        {casts.map((cast, at) => {
+          const name = cast.title ?? t('movements.untitled', { n: at + 1 })
+          if (renaming === cast.id)
+            return (
+              <Row
+                key={cast.id}
+                as="static"
+                title={
+                  <TitleField
+                    title={cast.title ?? ''}
+                    onDone={(title) => {
+                      if (title !== null && title.trim() !== (cast.title ?? ''))
+                        edit({ kind: 'rename', id: cast.id, title })
+                      setRenaming(null)
+                    }}
+                  />
+                }
+              />
+            )
+          const more: MenuAction[] = [
+            { key: 'rename', label: t('movements.rename'), onSelect: () => setRenaming(cast.id) },
+            {
+              key: 'earlier',
+              label: t('movements.earlier'),
+              hidden: at === 0,
+              onSelect: () => edit({ kind: 'move', id: cast.id, by: -1 }),
+            },
+            {
+              key: 'later',
+              label: t('movements.later'),
+              hidden: at === casts.length - 1,
+              onSelect: () => edit({ kind: 'move', id: cast.id, by: 1 }),
+            },
+            {
+              key: 'delete',
+              label: t('movements.delete'),
+              icon: Trash2,
+              destructive: true,
+              hidden: casts.length < 2,
+              onSelect: () => edit({ kind: 'delete', id: cast.id }),
+            },
+          ]
           return (
             <Row
               key={cast.id}
-              as="static"
-              title={
-                <TitleField
-                  title={cast.title ?? ''}
-                  onDone={(title) => {
-                    if (title !== null && title.trim() !== (cast.title ?? ''))
-                      edit({ kind: 'rename', id: cast.id, title })
-                    setRenaming(null)
-                  }}
-                />
-              }
+              title={name}
+              current={cast.id === shown}
+              onClick={() => edit({ kind: 'show', id: cast.id })}
+              controls={<MoreMenu on="row" label={t('movements.more', { name })} actions={more} />}
             />
           )
-        const more: MenuAction[] = [
-          { key: 'rename', label: t('movements.rename'), onSelect: () => setRenaming(cast.id) },
-          {
-            key: 'earlier',
-            label: t('movements.earlier'),
-            hidden: at === 0,
-            onSelect: () => edit({ kind: 'move', id: cast.id, by: -1 }),
-          },
-          {
-            key: 'later',
-            label: t('movements.later'),
-            hidden: at === casts.length - 1,
-            onSelect: () => edit({ kind: 'move', id: cast.id, by: 1 }),
-          },
-          {
-            key: 'delete',
-            label: t('movements.delete'),
-            icon: Trash2,
-            destructive: true,
-            hidden: casts.length < 2,
-            onSelect: () => edit({ kind: 'delete', id: cast.id }),
-          },
-        ]
-        return (
-          <Row
-            key={cast.id}
-            title={name}
-            current={cast.id === shown}
-            onClick={() => edit({ kind: 'show', id: cast.id })}
-            controls={<MoreMenu on="row" label={t('movements.more', { name })} actions={more} />}
-          />
-        )
-      })}
-      <Row
-        icon={Plus}
-        paint="plain"
-        title={t('movements.new')}
-        onClick={() => edit({ kind: 'add' })}
-      />
-    </Group>
+        })}
+        <Row
+          icon={Plus}
+          paint="plain"
+          title={t('movements.new')}
+          onClick={() => edit({ kind: 'add' })}
+        />
+      </Group>
+      {casts.length > 1 ? <MovementPlayers /> : null}
+    </>
   )
 }
