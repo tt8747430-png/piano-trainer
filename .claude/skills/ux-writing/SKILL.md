@@ -21,6 +21,7 @@ In a loop, follow the `work-loop` skill: a report is one line and the next item 
   (`src/shared/i18n/locales/en`, `ru`) when it is ported, and the Russian is checked for fit (it runs longer).
   Translate meaning, not word order; no sentences concatenated around variables, plurals through the i18n templates.
   Every Russian term comes from [the glossary](references/glossary-ru.md): one term per thing, across the app.
+  Every English term, and the app's spelling and punctuation, come from [the English glossary](references/glossary-en.md).
 - **A musician's term always wins** over a plain-language paraphrase, and an option is never explained in a line
   under it ("Chromatically", never "in every key, up by half steps"). "Diatonic | Chromatic", not "In the key |
   Chromatic": choices side by side are the same kind of word.
