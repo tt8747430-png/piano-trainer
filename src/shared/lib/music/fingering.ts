@@ -244,7 +244,22 @@ export function runFingering(
   hand: Hand,
   fingering: Fingering,
 ): Finger[] {
-  return fingering === 'scale'
-    ? scaleFingering(root, kind, hand, start, (keys.length - 1) / scaleIntervals(kind).length)
-    : thumbFingering(keys, hand)
+  if (fingering === 'thumb') return thumbFingering(keys, hand)
+  const fingers = scaleFingering(
+    root,
+    kind,
+    hand,
+    start,
+    (keys.length - 1) / scaleIntervals(kind).length,
+  )
+  return turnsAtThumb(fingers, hand) ? fingers : thumbFingering(keys, hand)
+}
+
+function turnsAtThumb(fingers: readonly Finger[], hand: Hand): boolean {
+  return fingers.every((after, i) => {
+    const before = fingers[i - 1]
+    if (before === undefined) return true
+    if (hand === 'rh') return after > before || (after === 1 && before > 1 && before < 5)
+    return after < before || (before === 1 && after > 1 && after < 5)
+  })
 }
