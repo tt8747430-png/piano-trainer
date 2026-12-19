@@ -12,7 +12,7 @@ import { barTicks, isCompound, TICKS_PER_BEAT } from '@/shared/lib/music'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 import { useShortcuts } from '@/shared/lib/shortcuts'
-import { say } from '@/shared/ui'
+import { say, sayUndo } from '@/shared/ui'
 import { liveBeatsOf, startTapping, tapAt, type Tapping } from './live-beats'
 import { liveGraphOf, type LiveGraph } from './live-graph'
 import { setLiveTempo, setLiveTempoOptions, switchLiveTempo } from './set-live-tempo'
@@ -83,10 +83,7 @@ export function useLiveTempo(
     setLiveTempo(store, pieceId, { ...live, on: true, beats })
     const lastTick = beats.at(-2)?.until ?? beats[0]?.until ?? 0
     const bars = Math.max(1, performance.bars.findLastIndex((bar) => bar.startTick < lastTick) + 1)
-    say(t('audio.live.kept', { count: bars }), {
-      label: t('common:undo'),
-      onClick: () => setLiveTempo(store, pieceId, was),
-    })
+    sayUndo(t('audio.live.kept', { count: bars }), () => setLiveTempo(store, pieceId, was))
   }
 
   const tap = () => {
@@ -146,10 +143,7 @@ export function useLiveTempo(
         pieceId,
         live?.options ? { on: false, beats: [], options: live.options } : null,
       )
-      say(t('audio.live.cleared'), {
-        label: t('common:undo'),
-        onClick: () => setLiveTempo(store, pieceId, was),
-      })
+      sayUndo(t('audio.live.cleared'), () => setLiveTempo(store, pieceId, was))
     },
     switchOn: (on) => switchLiveTempo(store, pieceId, on),
   }

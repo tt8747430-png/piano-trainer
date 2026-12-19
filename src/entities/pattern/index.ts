@@ -60,12 +60,7 @@ export { patternMethods } from './model/method-patterns'
 export { parsePattern, patternSchema } from './model/pattern-schema'
 export { parseStyle, styleSchema } from './model/style-schema'
 export { followsInversion } from './model/plays-chord'
-export {
-  selectFavourites,
-  selectHidden,
-  selectIsFavourite,
-  selectIsHidden,
-} from './model/selectors'
+export { selectFavourites, selectHidden, selectIsHidden } from './model/selectors'
 export { figureBook, isLeftFigureId, isRightFigureId, type HandFigures } from './model/figure-book'
 export { figureSchema, parseFigureRow } from './model/figure-schema'
 

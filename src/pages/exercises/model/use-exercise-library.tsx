@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Check, Heart, HeartOff } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   exercisesOnShelf,
@@ -7,14 +7,10 @@ import {
   groupsOnShelf,
   type ExerciseShelf,
 } from '@/entities/exercise'
-import {
-  selectFavouritesOf,
-  usePracticeLibrary,
-  usePracticeLibraryStoreApi,
-} from '@/entities/practice-library'
 import { localDay, selectExercised, useProgress } from '@/entities/progress'
 import {
-  togglePracticeFavourite,
+  favouriteAction,
+  usePracticeFavourites,
   type LibraryGroup,
   type LibraryItem,
 } from '@/features/manage-items'
@@ -26,8 +22,7 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
 } {
   const { t } = useTranslation(['practice', 'common'])
   const locale = useLocale()
-  const favourites = usePracticeLibrary(selectFavouritesOf('exercises'))
-  const store = usePracticeLibraryStoreApi()
+  const favourites = usePracticeFavourites('exercises')
   const exercised = useProgress(selectExercised)
   const today = localDay(new Date())
   const shelfGroups = groupsOnShelf(shelf)
@@ -42,7 +37,7 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
   }
   const items = exercisesOnShelf(shelf).map((exercise): LibraryItem => {
     const { group } = exercise
-    const favourite = favourites.includes(exercise.id)
+    const favourite = favourites.list.includes(exercise.id)
     return {
       id: exercise.id,
       name: localText(exercise.name, locale),
@@ -52,15 +47,7 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
       picture: { text: exercise.mark ?? '', paint: paintOf(group) },
       link: <Link to="/practice/exercises/$exerciseId" params={{ exerciseId: exercise.id }} />,
       favourite,
-      actions: [
-        {
-          key: 'favourite',
-          label: t(favourite ? 'common:library.unfavourite' : 'common:library.favourite'),
-          icon: favourite ? HeartOff : Heart,
-          paint: 'sand',
-          onSelect: () => togglePracticeFavourite(store, 'exercises', exercise.id),
-        },
-      ],
+      actions: [favouriteAction(favourite, () => favourites.toggle(exercise.id))],
       ...(exercised[exercise.id] === today
         ? {
             trailing: (

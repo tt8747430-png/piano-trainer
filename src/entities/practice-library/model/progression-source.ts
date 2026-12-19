@@ -1,3 +1,4 @@
+import { withFavourites } from '@/shared/lib'
 import { parseNumerals } from '@/shared/lib/music'
 import {
   keptName,
@@ -69,7 +70,7 @@ export function personalProgressionSource(store: PracticeLibraryStore): Progress
         progressions: state.progressions.filter((each) => each.id !== id),
         favourites: {
           ...state.favourites,
-          progressions: state.favourites.progressions.filter((each) => each !== id),
+          progressions: withFavourites(state.favourites.progressions, [id], false),
         },
       }))
       return () =>
@@ -82,12 +83,10 @@ export function personalProgressionSource(store: PracticeLibraryStore): Progress
                   0,
                   record,
                 ),
-                favourites: favourite
-                  ? {
-                      ...state.favourites,
-                      progressions: [...state.favourites.progressions, id],
-                    }
-                  : state.favourites,
+                favourites: {
+                  ...state.favourites,
+                  progressions: withFavourites(state.favourites.progressions, [id], favourite),
+                },
               },
         )
     },
