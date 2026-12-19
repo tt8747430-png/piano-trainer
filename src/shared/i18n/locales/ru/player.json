@@ -91,7 +91,12 @@
     "made": "Новая версия из «{{name}}»",
     "opensFirst": "«{{name}}» теперь открывается первой",
     "deleted": "«{{name}}» удалена",
-    "renamed": "Новое название: {{name}}"
+    "renamed": "Новое название: {{name}}",
+    "differ_one": "{{count}} такт отличается",
+    "differ_few": "{{count}} такта отличаются",
+    "differ_many": "{{count}} тактов отличаются",
+    "differ_other": "{{count}} такта отличаются",
+    "noDifference": "Все такты совпадают"
   },
   "tuner": {
     "title": "Тюнер",

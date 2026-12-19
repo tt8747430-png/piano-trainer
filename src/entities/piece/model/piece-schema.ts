@@ -24,7 +24,8 @@ import { sharedMusicInBars } from './sections-step'
 import { KEY_TEXTS } from './key-text'
 import { spansSchema } from './spans'
 import { textStylesSchema } from './text-styles-schema'
-import { FLOW_TITLE_MAX, MOST_FLOWS, musicOfFlows, readSavedMusic } from './flows'
+import { FLOW_TITLE_MAX, MOST_FLOWS, musicOfFlows } from './flows'
+import { versionBodies } from './music-changes'
 import {
   CREDIT_ROLES,
   FLOW_FIELDS,
@@ -54,6 +55,56 @@ const SONG_MUSIC_FIELDS = [
   'layouts',
   'styles',
 ] as const satisfies readonly (keyof PieceMusic)[]
+
+const barKey = v.pipe(v.string(), v.regex(/^\d+$/))
+const fieldChanges = {
+  set: v.optional(v.record(v.string(), v.unknown())),
+  cleared: v.optional(list(v.string())),
+}
+const textChanges = v.optional(
+  v.strictObject({
+    length: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+    at: v.optional(v.record(barKey, v.string())),
+  }),
+)
+const handsChanges = v.optional(
+  v.strictObject({
+    cleared: v.optional(list(v.picklist(['rh', 'lh']))),
+    rh: textChanges,
+    lh: textChanges,
+  }),
+)
+const musicChangesSchema = v.strictObject({
+  ...fieldChanges,
+  movements: v.optional(
+    list(
+      v.strictObject({
+        id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
+        title: v.optional(v.pipe(v.string(), v.regex(/\S/), v.maxLength(FLOW_TITLE_MAX))),
+        players: v.optional(list(v.string())),
+      }),
+    ),
+  ),
+  flows: v.optional(
+    v.record(
+      v.string(),
+      v.strictObject({
+        ...fieldChanges,
+        lines: textChanges,
+        staves: v.optional(
+          v.strictObject({
+            length: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+            at: v.optional(
+              v.record(barKey, v.strictObject({ ...fieldChanges, notes: textChanges })),
+            ),
+          }),
+        ),
+        hands: handsChanges,
+        ossia: handsChanges,
+      }),
+    ),
+  ),
+})
 
 const keyText = v.picklist(KEY_TEXTS)
 const patternId = filledText
@@ -242,6 +293,8 @@ function pieceSchemas(published: boolean) {
     v.maxLength(MOST_FLOWS),
   )
   const songMusic = v.pick(v.strictObject(flat), SONG_MUSIC_FIELDS).entries
+  const versionMusic = v.strictObject({ ...songMusic, title: v.optional(v.string()), flows })
+  const versionId = v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/))
   const song = v.omit(v.strictObject(chart), FLOW_FIELDS).entries
   const chartRecord: v.GenericSchema<unknown, Unrecorded<ChartPiece>> = v.pipe(
     v.strictObject({
@@ -250,26 +303,20 @@ function pieceSchemas(published: boolean) {
       versions: v.optional(
         list(
           v.strictObject({
-            id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
+            id: versionId,
             name: text,
-            music: v.strictObject({ ...songMusic, title: v.optional(v.string()), flows }),
+            from: v.optional(versionId),
+            changes: musicChangesSchema,
           }),
         ),
       ),
       recording,
     }),
-    v.transform(({ flows: written, versions, ...rest }) => ({
-      ...rest,
-      ...musicOfFlows(rest, written),
-      ...(versions
-        ? {
-            versions: versions.map(({ music, ...version }) => ({
-              ...version,
-              music: readSavedMusic(music),
-            })),
-          }
-        : {}),
-    })),
+    v.check(({ versions, ...body }) => {
+      const read = versionBodies(body, versions ?? [])
+      return [...read.values()].every((music) => v.is(versionMusic, music))
+    }, 'Each version applies to the music it comes from'),
+    v.transform(({ flows: written, ...rest }) => ({ ...rest, ...musicOfFlows(rest, written) })),
   )
   const degreeRecord: v.GenericSchema<unknown, Unrecorded<DegreePiece>> = v.strictObject({
     ...played,

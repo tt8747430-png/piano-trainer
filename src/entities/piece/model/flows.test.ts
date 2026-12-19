@@ -80,21 +80,25 @@ describe('a song’s movements', () => {
     expect(deleteFlow(ONE, 'f1')).toBe(ONE)
   })
 
-  it('writes a catalog song with its movements and its versions in movements', () => {
+  it('writes a catalog song with its movements and its versions as their changes', () => {
     const piece: ChartPiece = {
       id: 'suite',
       kind: 'song',
       ...TWO,
       title: 'Suite',
-      versions: [{ id: 'easy', name: { en: 'Easy', ru: 'Лёгкая' }, music: ONE }],
+      versions: [
+        {
+          id: 'easy',
+          name: { en: 'Easy', ru: 'Лёгкая' },
+          changes: { flows: { f1: { set: { tempo: 60 } } } },
+        },
+      ],
     }
     const body = savedPiece(piece)
     expect(body).toMatchObject({ id: 'suite', kind: 'song', title: 'Suite' })
     expect(body).not.toHaveProperty('key')
     expect(body).not.toHaveProperty('flow')
     expect(body.flows).toHaveLength(2)
-    expect(body.versions).toEqual([
-      { id: 'easy', name: { en: 'Easy', ru: 'Лёгкая' }, music: savedMusic(ONE) },
-    ])
+    expect(body.versions).toEqual(piece.versions)
   })
 })

@@ -11,6 +11,7 @@ import { framesOfPageBreaks, layoutPaged } from './frame-breaks-step'
 import { instrumentsOfPlayers } from './instruments-step'
 import { notationWithoutUnisons } from './unisons-step'
 import { songInMovements } from './movements-step'
+import { versionsShareMusic } from './versions-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
@@ -320,6 +321,7 @@ export const PIECES_STEPS = {
   39: playersHoldInstruments,
   40: unisonRuleDropped,
   41: songsHoldFlows,
+  42: versionsShareMusic,
 } as const
 
 export const HISTORY_STEPS = {

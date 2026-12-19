@@ -24,6 +24,7 @@ meter change only at a section; two voices a staff; slurs and hairpins are marks
 instrument change within a player, no divided sections, versions are whole copies.
 
 ## End state, in order (one commit or a short series each; every one moves pt-pieces by a tested step and the
+
 catalog by a content migration with a backup; import and export keep up)
 
 1. **Bars carry the structure.** A song is a run of bars; a section is an optional label on its first bar, like a
@@ -126,6 +127,7 @@ default templates reproduce today's pages, so a song without `pages` engraves ex
 needed, only the reader of the new field; Verovio still breaks systems inside a music frame.
 
 ## Step 1 done 2026-12-18 (f257726d2, 6e7979142): all 96 catalog songs identical before/after (chart, notes,
+
 MusicXML, harmonies, versions). Follow-up (no compatibility code): the read-side sections step still converts old
 rows in public_items, shared_folders, shared links, content_drafts and content_versions, and the public library
 list query falls back to `body->sections`; migrate those tables once and delete the read-side step and the fallback.
@@ -154,6 +156,7 @@ Exported score files' embedded data (app-data v1) stay readable: files on a lear
    each whole-copy version becomes the difference from the original, checked to read back to the same music.
 
 ## Step 2 done 2026-12-18 (c8cb95a2b, a87e98e51): 96/96 catalog songs identical; tokens `{meter=7/8 group=2+2+3}`,
+
 `{key=D}`, `{tempo=96 unit=4. text="Più mosso"}`; marks `meterChange`/`keyChange`/`tempoChange`. Ruled 2026-12-18:
 tempo has ONE shape, as Dorico's global-timebase tempo event: `tempoChange` gains an optional beat (`at`), the
 note-level `marks.tempo` goes, and a step moves each note tempo mark to the bar mark at its bar and beat (no
@@ -162,21 +165,25 @@ groupings; grouping drives metronome accents; a per-bar common/cut symbol shows 
 Migration order (applied 2026-12-18): 20261218175000 (schemas), 20261218190000 (with Romashki's numerals, once 180000), 20261218200000, 20261218210000.
 
 ## Step 4 done 2026-12-18 (7162bd960..d391bb135): four voices were mostly there (editor V/⇧V, engraving layers
+
 with stems 1,3 up and 2,4 down, MusicXML voices 3-4); added: numbered voices show their rests (Dorico default;
 whole-bar rests left out of secondary voices), Dorico's voice colours as tokens, Move to voice 1-4 (Edit › Voices
 › Change Voice), the overdub message names its voice. Left: merging matching rests across voices; stems normal
 when a voice is alone in a bar; a MusicXML piano file numbering the left hand 3-4 (needs a sample).
 
 ## Step 2 follow-up done 2026-12-18 (d32f27596, ba3baa7c6, d94a18217): one tempo shape, `BarMarks.tempoChanges`
+
 (a list per bar, each at an optional beat: real scores change tempo more than once in a bar; one per bar lost 44-54
 changes in the corpus); note tempo marks moved by step (pieces 34→35, history 6→7); the picker offers beat
 groupings and the metronome follows them; a later line opens with the common/cut time in force. 1059 unit tests.
 
 ## Review of T7 + T8 steps 1-4 (2026-12-18), before the next main push
+
 Fixed: 1 migration 200000 guard (257d11664); 2 tempo step wrote unreadable lines (d5943f07b); 3 unknown section
 pattern crashed playback (cf24e508e); 4 first-note tempo becomes the song's tempo (65bf87449); 6 opening grouping
 checked (e16454f93); 7 dead exports (d05da18f8). After step 3 lands (same files): 5 harmony lines keep their words;
 the editor keeps words under chords on edit (also broken on main: readDraft strips words, writeDraft writes none).
+
 ## Step 3 done 2026-12-18 (branch worktree-agent-a4817d46d687ffcff): slurs and hairpins are spans
 
 Saved: `PieceStaff.spans`, `ChartPiece.handSpans` / `ossiaSpans` (`{ rh?, lh? }`), each `Span<BarBeat>` =
@@ -195,6 +202,7 @@ scheduled sound identical for 95/95; MEI byte-identical for 94/95; voi-canta add
 hairpin, see below. `npm run corpus` identical before/after (choir 320/320 whole).
 
 Decided, as Dorico does:
+
 - A span ends at a position. A slur's `to` is its last note's onset and the slur is drawn to that note's last tied
   note; a hairpin's `to` is the onset where it ends. Engraving uses startid/endid on the note or rest at the position
   and falls back to tstamp/tstamp2 where nothing starts (span-plan.ts).
@@ -217,9 +225,11 @@ rest from the caret (the saved shape, reader, writer, engraving and playback tak
 Rest marks in condensed staves show only on the first staff.
 
 ## Leftovers done (2026-12-18)
+
 - Step 4: a voice alone in its bar is stemmed as a single voice (9e2909eb7); matching rests across voices are drawn once, the others written as spaces (dd822ad2c).
 - Step 3: MusicXML reads and writes a rest's dynamic and fermata (this commit's successor).
-Still open from step 3: a caret command to put a mark on a rest in the editor; MusicXML span offsets/shifts and ossia spans; rest marks in condensed staves past the first.
+  Still open from step 3: a caret command to put a mark on a rest in the editor; MusicXML span offsets/shifts and ossia spans; rest marks in condensed staves past the first.
+
 ## Step 5 done 2026-12-18 (branch worktree-agent-a170fb060f52d437c): text styles as Dorico's
 
 Library (`shared/lib/notation/data/paragraph-styles.json`, `character-styles.json`, `text-styles.ts`): Dorico's 21
@@ -251,6 +261,7 @@ step). A synthetic song with every flag mix plus box, erase, below and system te
 new code on the stepped body give byte-identical MEI.
 
 Decided, as Dorico does:
+
 - Only staff and system text name a style per item (Dorico's text items). Tempo, rehearsal marks, lyrics, chord
   symbols and the header use their kind's paragraph style, changed in the song's or layout's library (Dorico's font
   styles work the same way: per kind, in the library).
@@ -273,6 +284,7 @@ ranged character runs are not typed in the editor (its text field is plain) and 
 look for them (several `<words>` in one direction are not read as runs); the page header (Verovio `pgHead`) takes
 size and font, not weight or alignment; absolute and staff-relative sizes are drawn alike inside the music; per-item
 styles for tempo, rehearsal marks, lyrics and chord symbols; text frames and tokens wait for step 6.
+
 ## Step 6 done 2026-12-19 (branch worktree-agent-a92e10a4bf8d83159, ce0dd04cc): pages as Dorico's
 
 Saved: `LayoutFormat.pages?: { templates?: PageTemplate[], overrides?: Record<page, { template }> }`;
@@ -310,6 +322,7 @@ a copyright in the foot when the song has one. The first system starts slightly 
 in Verovio units for cum-va-fi). Checks: tsc -b, lint, unit 1126 passed (10 expected fails), laptop + phone 166 passed.
 
 Decided, as Dorico does:
+
 - System breaks are the song's written lines, as they already were: the editor's System break (`newLine`), the
   MusicXML `new-system`, the page view's systems. No second system-break mark; bars per system became lines.
 - Frame breaks start a new page in the page view (as before) and now in the engraver too: `pageGraphics` engraves
@@ -329,6 +342,7 @@ own header height; frame text boxes place frames (head or foot, side, row) but V
 the engraver does not honour written lines as systems (it balances systems itself, as before; changing that
 changes every catalog song's MEI); a tie, slur or ottava crossing a frame break or overridden page is cut there;
 the phone page (one scrolling page) still shows only the copyright at its foot.
+
 ## Step 7 saved shape (written 2026-12-19, before code)
 
 Read: Dorico `DATA_MODEL.md` §3 (a player's `instruments[]`; a section player can divide; Dorico inserts instrument
@@ -347,7 +361,7 @@ music, no saved change mark), not MuseScore's (one staff whose instrument change
 
 1. **Instruments.** `Player.instruments: readonly PlayerInstrument[]` (1 to 8) replaces `Player.instrument` and
    `Player.staves`: `PlayerInstrument { instrument: Instrument, staves: readonly StaffId[], name?: StaffName,
-   divisi?: Divisi }`. The first is the player's opening instrument (today's instrument and staves). Each
+divisi?: Divisi }`. The first is the player's opening instrument (today's instrument and staves). Each
    instrument's staves are ordinary staves of the song (`staves[n]`, Dorico's instrument stave streams) holding that
    instrument's music. `playerStaves(player)` lists all of them (instruments in order, each with its division staves).
    No bar mark for the switch (the plan's `instrument?: { player, index }` is dropped, as Dorico saves none): in a
@@ -359,7 +373,7 @@ music, no saved change mark), not MuseScore's (one staff whose instrument change
    `LayoutFormat.instrumentChanges?: 'allow' | 'ownStaff'` (Dorico's Layout Options › Players › Instrument changes:
    allow instrument changes, the default, or show each instrument on its own staff).
 2. **Divisi.** `PlayerInstrument.divisi?: { staves: readonly SingleStaff[], changes: readonly { bar: number,
-   parts: number }[] }` on a section player's one-staff instrument: `staves` are the extra division staves 2..N
+parts: number }[] }` on a section player's one-staff instrument: `staves` are the extra division staves 2..N
    (ordinary staves of the song right after the home staff, Dorico's extra stave streams with divisiIndex 1..);
    `changes` are Dorico's divisi changes in bar order: from `bar` (1-based written bar, as spans' `BarBeat.bar`) the
    staff is divided into `parts` (2..N) or back in unison (`parts: 1`). Song text: each division staff is a staff's
@@ -374,6 +388,7 @@ music, no saved change mark), not MuseScore's (one staff whose instrument change
 4. **Catalog:** one body holds players (`silent`, its Choir version): a content migration rewrites it by the same
    step, guarded by the row's version, backed up in `private.content_rollback` and under
    `piano-data/archive/backups/database/2026-12-19-player-instruments/`.
+
 ## Step 7 done 2026-12-19 (branch worktree-agent-a105ba06038f60281): instrument changes and divisi as Dorico's
 
 Saved (as the step-7 saved shape above): `Player.instruments: PlayerInstrument[]` (`{ instrument, staves, name?,
@@ -402,6 +417,7 @@ staff is not divided, "To Piccolo" over the flute's last note, "div." at the cha
 not this step's; cycles clean), unit 1183 passed (10 expected fails), laptop + phone 166 passed.
 
 Decided, as Dorico does:
+
 - The switch follows the music, no saved mark: in a layout that allows changes, a player whose instruments have the
   same number of single staves at the same transposition is drawn on its first instrument's staves; from each bar
   where another instrument's music starts, that music is drawn there with that instrument's clef, its name above the
@@ -440,7 +456,7 @@ options: `flowBreakBehaviour` (`kStartNewPageForFlows` in scores and parts, `kNo
   `harmonies`, `versions`. **Flow level:** `key`, `meter`, `timeSymbol`, `grouping`, the tempo fields, `pattern`,
   `lines`, `staves`, `hands`, `ossia`, `handSpans`, `ossiaSpans`, `lyrics`, `words`, `pedal`, `header`, `notation`.
 - `Flow { id ('f1', 'f2'…), title?, players? (omitted = every player), music }`; a song body is `{ …song-level,
-  flows: Flow[] }`, at least one flow.
+flows: Flow[] }`, at least one flow.
 - Layouts gain `flows?` (omitted = every flow), `flowBreak?: 'page' | 'none'`, `flowHeading?: boolean`.
 - Step (pieces +1, history +1): today's body moves into `flows: [{ id: 'f1', music }]`; the `movement` bar mark
   splits a song into flows at that bar, each taking the bar's section label as its title.
@@ -481,6 +497,7 @@ movement titles read). Checks: tsc -b clean, lint on the changed files clean, cy
 expected fails). Browser suites not run (the owner's rule: once before main).
 
 Built, as Dorico:
+
 - **Player:** a Movement page in the player's settings when a song has several (the `flow` search param, kept with
   the others; choosing one clears `bar` and `loop`); the player opens the first movement when none is chosen, and
   everything in it (score, playback, practice, loops) is that movement.
@@ -501,3 +518,110 @@ control for it; practice progress, annotations and loops are still counted per s
 export the movement shown, not every movement in order; a MusicXML opus or several files do not import as one song of
 movements; the page view and the player's score show one movement (no joined view); a lesson example edits only its
 one movement; per-movement credits (`header`) show only the first movement's in the title block.
+
+## Step 9 saved shape (written 2026-12-19, before code)
+
+### The reference apps
+
+- **Sibelius** has File › Versions, which keeps whole snapshots and a Compare command that lists the differences.
+- **Dorico** keeps no versions inside a project. Its nearest idea is flows and layouts sharing one set of music.
+- **MuseScore** keeps none either.
+
+Our versions are a teaching feature: a simpler arrangement, a choir's edition, a learner's own changes. So the model
+follows Dorico's principle that music is written once and shared, and keeps Sibelius's Compare as the way to show the
+difference.
+
+The app already stores harmonies this way: `Harmony.lines` replaces bar lines by index over the original.
+
+### Today
+
+- A song's `versions?: PublishedVersion[]` hold `{ id, name, music: PieceMusic }`, each a whole copy.
+- The learner's saved versions sit in the store's `versions: Record<PieceId, PieceMusic>` and `SongVersions.list`
+  (`SavedVersion.music?`), also whole copies.
+
+### End shape (as designed)
+
+```ts
+interface MusicChanges {
+  readonly fields?: Partial<Pick<FlowMusic, 'key' | 'meter' | 'tempo' | 'pattern' | 'leadSheet' | …>>
+  readonly lines?: Readonly<Record<number, string>>                      // replaced bar lines, as harmonies
+  readonly staves?: Readonly<Record<number, Readonly<Record<number, string>>>> // staff → bar → that bar's notes text
+  readonly hands?: Readonly<Partial<Record<'rh' | 'lh', Readonly<Record<number, string>>>>>
+  readonly spans?: …                                                     // spans wholly inside a changed bar go with it
+  readonly added?: …                                                     // staves or players the version adds
+}
+interface PublishedVersion { readonly id: string; readonly name: LocalText; readonly from?: string; readonly changes: MusicChanges }
+// SavedVersion.music → SavedVersion.changes; store.versions: Record<PieceId, MusicChanges>
+```
+
+`from` is either the original (the default) or another version's id, with no cycles.
+
+### Behaviour
+
+- **Reading:** a version is its source with its changes applied, bar by bar. A change to the original shows in every
+  version that left that bar alone.
+- **Saving:** saving a version stores the bars that differ from its source; a bar back to the source is dropped.
+- **Compare** (Sibelius): the version list shows how many bars differ, and the score can mark changed bars.
+- **The original moves:** bars inserted or deleted in the original renumber the versions' bar keys. Inserting and
+  deleting bars therefore renumber every version, and the bar-structure edits apply that to versions too.
+
+### Step
+
+- Each whole-copy version becomes its difference from its source, checked to read back to the same music. A version
+  that fails the check keeps its whole music as `changes` covering every bar, so nothing is lost.
+- pt-pieces +1, pt-history +1, and the learner store's steps.
+- A content migration for the catalog's published versions (backup first). The schemas migration comes before it.
+
+## Step 9 done 2026-12-20 (branch worktree-agent-a3243c24039ae27f1): versions share their music
+
+Saved: a version is its changes over the music it comes from, never a whole copy. `MusicChanges` (`types.ts`):
+`set`/`cleared` for the song-level fields (title, leadSheet, lyricsOn, players, groups, layouts, styles, playback),
+`movements` (the version's flow casts, only when they differ), and `flows: { [flowId]: FlowChanges }`, where a
+`FlowChanges` has `set`/`cleared` for the whole flow fields (key, meter, tempo, words, lyrics, notation, spans…),
+`lines` (`{ length?, at: { [line]: text } }`, as `Harmony.lines`), `staves` (`{ length?, at: { [staff]: { set?,
+cleared?, notes?: { length?, at: { [bar]: text } } } } }`), `hands`/`ossia` (`{ cleared?, rh?, lh? }`). Bars are the
+notes text split at `|`, so diff and apply are exact inverses. `PublishedVersion { id, name, from?, changes }` (`from`
+another version's id; cycles and unknown sources are refused); `SavedVersion.changes`; the store's
+`versions: Record<PieceId, MusicChanges>`.
+
+Code: `music-changes.ts` (pure JSON: `changesBetween`, `changesApplied`, `checkedChanges`, `wholeChanges`,
+`changesRenumbered`/`barsMoved`, `changesOf` the reader, `versionBodies` for the schema check), `version-changes.ts`
+(typed: `versionChanges`, `musicWithChanges`, `versionMusic` cached per changes and source, `publishedMusic`,
+`versionRenumbered`), `versions-step.ts`. Readers resolve with their source: `selectVersion` (the catalog entry),
+`selectVersionMusic` (a saved version: the personal song or the catalog entry; `built:x`: the published version),
+`publishedVersionMusic`; writers diff against it (`saveMusic`, `restoreMoment` via `catalogChanges`,
+`addMusicVersion`/`saveVersionMusic` via `selectVersionSource`). The original moving: `originalWith` (the content
+editor) and a personal song's `saveMusic` renumber their versions' bar keys by aligning the old and new bars (LCS per
+line list, staff and hand), so a bar inserted or deleted in the original moves every version's changed bars with it.
+
+Step `versionsShareMusic` = pieces 42→43: the store's `versions` (catalog songs, whose music the store does not hold)
+become `wholeChanges` (every bar, so nothing is lost); `songVersions` of a personal song become their real difference
+from the song, checked to read back; `built:*` copies become whole changes. `versionsOfMusic` runs in
+`sharedMusicInBars` (catalog bodies not yet migrated read as before). **pt-history stays 14:** moments are snapshots
+of one song at moments in time; a difference over a song that keeps changing would make old moments read differently,
+so their shape does not change and no step is needed (a deliberate change from the design's "pt-history +1").
+Also fixed on the way: `songMusicOf` dropped develop's new song-level `playback`, so saved songs lost it.
+
+Compare (Sibelius): the version list's second line counts the bars that differ from the version's source ("Choir
+(SATB)": "Soprano, Alto, Tenor and Bass · 12 bars differ"; your score "Your score · 3 bars differ"; an edited
+published version against the published one), from `draftChanges` (notes and chords per bar). en "{{count}} bars
+differ", "No bars differ"; ru «{{count}} такта отличаются» (one/few/many), «Все такты совпадают».
+
+Catalog: one body holds a version (`silent`, Choir). Migrations: `20261220020000_content_schemas_versions.sql`
+(generated after develop's playback, modal keys and senza misura schemas) and `20261220020100_content_versions.sql`
+(the step's body, guarded by version `c857151e9b733d8e`, batch `t8-versions`, stops if any piece keeps a version as a
+whole copy); backup `piano-data/archive/backups/database/2026-12-20-versions/`. ajv: all 96 snapshot piece bodies pass
+with `silent` migrated, the old `silent` is refused, a version `from` another passes, a non-numeric bar key is
+refused. Not applied.
+
+Proof: catalog MEI (96: 95 songs + `silent/choir`; parse → musicOf / publishedMusic → readDraft → draftMusic →
+notate(score layout) → scoreToMei, the real snapshot), develop vs this branch: 96/96 identical, no errors; with
+`silent` migrated by the step: 96/96 identical. Tests: `music-changes.test.ts` (only changed bars kept, a fix to the
+original shows through, song fields, new staves and movements, whole changes, the reader, renumbering),
+`versions-step.test.ts` (the step, the v42 carry-forward keeping the old save, catalog bodies read as changes, `from`,
+broken changes refused), `compare-versions.test.ts`, and the updated store, flows and saved-version tests.
+
+Left: the score does not yet mark the changed bars (Compare shows the count only); a catalog update does not renumber
+the learner's own changes of that song (the old catalog music is gone by then); renumbering follows bars within a
+staff, not staves inserted or removed in the original; spans move with their staff as a whole field, not with the
+bars they lie in; the editor has no "New version from this version" (`from`) command yet; moments stay whole.

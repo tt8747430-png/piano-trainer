@@ -89,7 +89,10 @@
     "made": "New version from {{name}}",
     "opensFirst": "{{name}} opens first now",
     "deleted": "{{name}} deleted",
-    "renamed": "Renamed to {{name}}"
+    "renamed": "Renamed to {{name}}",
+    "differ_one": "{{count}} bar differs",
+    "differ_other": "{{count}} bars differ",
+    "noDifference": "No bars differ"
   },
   "tuner": {
     "title": "Tuner",

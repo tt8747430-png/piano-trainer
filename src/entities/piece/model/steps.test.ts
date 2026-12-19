@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
-import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION } from './store'
+import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION, type PiecesState } from './store'
+import { musicWithChanges } from './version-changes'
+import { flowsOfMusic } from './flows-step'
+
+function versionIn(state: PiecesState, id: string) {
+  const changes = state.versions[id]
+  return changes ? (musicWithChanges(undefined, changes) ?? undefined) : undefined
+}
 import {
   changesBecomeBarMarks,
   historyChangesBecomeBarMarks,
@@ -44,16 +51,18 @@ const ADDED = '2026-11-01T09:00:00.000Z'
 const { sections: _sections, ...IN_LINES } = WITH_STAVES
 
 const stateAt = (version: number) => {
-  const music =
+  const flat =
     version < 7
       ? WITH_MELODY
       : version < 33
         ? WITH_STAVES
         : { ...IN_LINES, lines: ['{verse n=1} Bm A G-Em F#7'] }
+  const music = version < 42 ? flat : flowsOfMusic(flat)
   const song = {
     id: version < 32 ? 'my-1' : 'song-1',
-    title: 'Morning',
-    ...music,
+    ...(version < 42
+      ? { title: 'Morning', ...music }
+      : flowsOfMusic({ ...flat, title: 'Morning' })),
     ...(version < 13 ? {} : { added: ADDED }),
   }
   return {
@@ -157,7 +166,7 @@ describe('the pieces store’s steps', () => {
     'reads a version-%i save forward',
     (version) => {
       const state = opened(savedAt(version, stateAt(version))).getState()
-      expect(state.versions.bz1).toMatchObject({ key: 'Bm', staves: [{ notes: 'B4/4' }] })
+      expect(versionIn(state, 'bz1')).toMatchObject({ key: 'Bm', staves: [{ notes: 'B4/4' }] })
       expect(state.songs.map((song) => [song.id, song.title, song.key])).toEqual([
         ['song-1', 'Morning', 'Bm'],
       ])
@@ -173,7 +182,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(42)
+    expect(PIECES_VERSION).toBe(43)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 
@@ -260,9 +269,10 @@ describe('the pieces store’s steps', () => {
         },
       }),
     ).getState()
-    expect(state.versions.bz1?.lines).toEqual(LINES)
+    expect(versionIn(state, 'bz1')?.lines).toEqual(LINES)
     expect(state.songs[0]?.lines).toEqual(LINES)
-    expect(state.songVersions['song-1']?.list[0]?.music?.lines).toEqual(LINES)
+    const changes = state.songVersions['song-1']?.list[0]?.changes
+    expect(changes && musicWithChanges(state.songs[0], changes)?.lines).toEqual(LINES)
   })
 
   it('flattens the sections of the score history the same way', () => {
@@ -322,7 +332,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(33, { versions: { bz1: music }, songs: [], nextSong: 1 }),
     ).getState()
-    expect(state.versions.bz1?.lines).toEqual(IN_BARS)
+    expect(versionIn(state, 'bz1')?.lines).toEqual(IN_BARS)
   })
 
   it('reads a version-34 song whose notes hold tempo marks, and its history', () => {
@@ -339,7 +349,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(34, { versions: { bz1: music }, songs: [], nextSong: 1 }),
     ).getState()
-    expect(state.versions.bz1).toMatchObject({ lines: moved.lines, staves: moved.staves })
+    expect(versionIn(state, 'bz1')).toMatchObject({ lines: moved.lines, staves: moved.staves })
     expect(historyTempoMarksBecomeBarMarks({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
       moments: { bz1: [{ at: 1, music: moved }] },
     })
@@ -371,7 +381,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(35, { versions: { bz1: music }, songs: [], nextSong: 1 }),
     ).getState()
-    expect(state.versions.bz1).toMatchObject({ staves: moved.staves })
+    expect(versionIn(state, 'bz1')).toMatchObject({ staves: moved.staves })
     expect(historyFlagsBecomeSpans({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
       moments: { bz1: [{ at: 1, music: moved }] },
     })
@@ -396,7 +406,7 @@ describe('the pieces store’s steps', () => {
       newLayout: { format: { text: { tempo: { font: 'serif', size: 13 } }, pageSize: 'a5' } },
     })
     const state = opened(storage).getState()
-    expect(state.versions.bz1).toMatchObject({ staves: moved.staves, layouts: moved.layouts })
+    expect(versionIn(state, 'bz1')).toMatchObject({ staves: moved.staves, layouts: moved.layouts })
     expect(state.newLayout).toEqual({ format: { pageSize: 'a5' } })
     expect(storage.getItem(`${PIECES_STORAGE_KEY}.v36`)).not.toBeNull()
     expect(historyTextFlagsBecomeStyles({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
@@ -438,8 +448,8 @@ describe('the pieces store’s steps', () => {
       newLayout: { format: { barsPerLine: 4, pageSize: 'a5' } },
     })
     const state = opened(storage).getState()
-    expect(state.versions.bz1).toMatchObject({ lines: moved.lines })
-    expect(state.versions.bz1?.layouts?.score?.pages?.templates?.[0]?.frames).toHaveLength(1)
+    expect(versionIn(state, 'bz1')).toMatchObject({ lines: moved.lines })
+    expect(versionIn(state, 'bz1')?.layouts?.score?.pages?.templates?.[0]?.frames).toHaveLength(1)
     expect(state.newLayout).toEqual({ format: { pageSize: 'a5' } })
     expect(storage.getItem(`${PIECES_STORAGE_KEY}.v37`)).not.toBeNull()
     expect(historyPageBreaksBecomeFrames({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
@@ -470,7 +480,7 @@ describe('the pieces store’s steps', () => {
     }
     const storage = savedAt(39, { versions: { bz1: music }, songs: [], nextSong: 1 })
     const state = opened(storage).getState()
-    expect(state.versions.bz1?.players).toEqual([
+    expect(versionIn(state, 'bz1')?.players).toEqual([
       held[0],
       { ...held[1], instruments: [{ instrument: 'organ', staves: ['staff1', 'staff2'] }] },
     ])
@@ -483,7 +493,7 @@ describe('the pieces store’s steps', () => {
   it('reads a version-4 lead sheet forward', () => {
     const music = { ...WITH_MELODY, hidden: ['piano'] }
     const state = opened(savedAt(4, { versions: { bz1: music } })).getState()
-    expect(state.versions.bz1).toMatchObject({ leadSheet: true, staves: [{ notes: 'B4/4' }] })
+    expect(versionIn(state, 'bz1')).toMatchObject({ leadSheet: true, staves: [{ notes: 'B4/4' }] })
   })
 
   it('merges a discarded save into the songs kept since, and renames it', () => {
@@ -501,7 +511,7 @@ describe('the pieces store’s steps', () => {
       ['song-1', 'Since'],
       ['song-2', 'Morning'],
     ])
-    expect(state.versions.bz1).toMatchObject({ key: 'Bm' })
+    expect(versionIn(state, 'bz1')).toMatchObject({ key: 'Bm' })
     expect(state.nextSong).toBe(3)
     expect(storage.getItem(`${PIECES_STORAGE_KEY}.v13`)).toBeNull()
     expect(storage.getItem(`${PIECES_STORAGE_KEY}.v13.recovered`)).toBe(discarded)

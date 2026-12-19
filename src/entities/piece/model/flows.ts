@@ -76,7 +76,7 @@ export function flowMusicOf(music: FlowMusic): FlowMusic {
 }
 
 export function songMusicOf(music: SongMusic): SongMusic {
-  const { title, leadSheet, lyricsOn, players, groups, layouts, styles } = music
+  const { title, leadSheet, lyricsOn, players, groups, layouts, styles, playback } = music
   return {
     ...(title === undefined ? {} : { title }),
     ...(leadSheet ? { leadSheet } : {}),
@@ -85,6 +85,7 @@ export function songMusicOf(music: SongMusic): SongMusic {
     ...(groups ? { groups } : {}),
     ...(layouts ? { layouts } : {}),
     ...(styles ? { styles } : {}),
+    ...(playback ? { playback } : {}),
   }
 }
 
@@ -245,18 +246,7 @@ const isSongField = (field: string): boolean =>
 
 export function savedPiece(piece: ChartPiece): Readonly<Record<string, unknown>> {
   const song = Object.fromEntries(Object.entries(piece).filter(([field]) => isSongField(field)))
-  return {
-    ...song,
-    flows: savedMusic(piece).flows,
-    ...(piece.versions
-      ? {
-          versions: piece.versions.map((version) => ({
-            ...version,
-            music: savedMusic(version.music),
-          })),
-        }
-      : {}),
-  }
+  return { ...song, flows: savedMusic(piece).flows }
 }
 
 export const flowCasts = (music: Pick<PieceMusic, 'flow'>): readonly FlowCast[] => [

@@ -3,6 +3,7 @@ import { createMemoryStorage } from '@/shared/lib'
 import { flowsOfMusic } from './flows-step'
 import { songInMovements } from './movements-step'
 import { flowCasts, songFlows } from './flows'
+import { musicWithChanges } from './version-changes'
 import { createHistoryStore, HISTORY_VERSION } from './history'
 import { sharedMusicInBars } from './sections-step'
 import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION, savedPieces } from './store'
@@ -88,8 +89,9 @@ describe('the step that puts a song’s music into movements', () => {
       }),
     )
     const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
-    expect(PIECES_VERSION).toBe(42)
-    expect(state.versions.two).toMatchObject({ lines: ['{verse} C F'], players: SONG.players })
+    expect(PIECES_VERSION).toBe(43)
+    const two = state.versions.two && musicWithChanges(undefined, state.versions.two)
+    expect(two).toMatchObject({ lines: ['{verse} C F'], players: SONG.players })
     const [read] = state.songs
     expect(read && flowCasts(read)).toEqual([{ id: 'f1' }, { id: 'f2', title: 'Finale' }])
     expect(read && songFlows(read)[1]?.music).toMatchObject({ key: 'G', meter: '3/4' })
@@ -107,10 +109,12 @@ describe('the step that puts a song’s music into movements', () => {
       JSON.stringify({ state: { versions: { two: music }, songs: [], nextSong: 1 }, version: 42 }),
     )
     const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
-    const read = state.versions.two
+    const read = state.versions.two && musicWithChanges(undefined, state.versions.two)
     expect(read && flowCasts(read).map((cast) => cast.id)).toEqual(['f1', 'f2'])
     expect(savedPieces(state)).toMatchObject({
-      versions: { two: { title: 'Suite', flows: [{ id: 'f1' }, { id: 'f2', title: 'Finale' }] } },
+      versions: {
+        two: { set: { title: 'Suite' }, movements: [{ id: 'f1' }, { id: 'f2', title: 'Finale' }] },
+      },
     })
     expect(storage.getItem(`${PIECES_STORAGE_KEY}.v42.unread`)).toBeNull()
   })

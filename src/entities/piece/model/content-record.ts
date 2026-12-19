@@ -2,6 +2,7 @@ import { isRecord } from '@/shared/lib'
 import { musicOf, readMusic, type PieceMusic } from './music'
 import { parsePieceUpdate } from './piece-schema'
 import { savedPiece } from './flows'
+import { versionRenumbered } from './version-changes'
 import { recordedFile } from './recording-file'
 import { readNote } from './song-facts'
 import { isDegreePiece, type ChartPiece, type Piece } from './types'
@@ -48,7 +49,11 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
     ...own
   } = piece
   const { title: _title, ...written } = music
-  return { ...own, ...written }
+  const versions = piece.versions?.map((version) => ({
+    ...version,
+    changes: versionRenumbered(version.changes, piece, music),
+  }))
+  return { ...own, ...written, ...(versions ? { versions } : {}) }
 }
 
 function originalMusic(piece: ChartPiece, body: unknown): PieceMusic | undefined {
