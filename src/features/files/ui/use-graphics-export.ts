@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { PieceMusic } from '@/entities/piece'
+import { useLayoutWords, type PieceMusic } from '@/entities/piece'
 import { useReportError } from '@/shared/lib/error-reports'
 import { say, sayWhile, useCreditSidesOf, type SheetCreditLines } from '@/shared/ui'
 import { exportGraphics, type GraphicsFormat, type GraphicsNames } from '../model/export-graphics'
@@ -40,7 +40,7 @@ const SAID = {
 
 export function useGraphicsExport(): (
   music: PieceMusic,
-  names: Omit<GraphicsNames, 'piano' | 'pianoShort' | 'credits' | 'files'> & {
+  names: Omit<GraphicsNames, 'piano' | 'pianoShort' | 'credits' | 'files' | 'words'> & {
     readonly credits: SheetCreditLines
   },
   format: GraphicsFormat,
@@ -49,6 +49,7 @@ export function useGraphicsExport(): (
   const report = useReportError()
   const making = useRef(false)
   const creditSides = useCreditSidesOf()
+  const words = useLayoutWords()
   return (music, names, format) =>
     function make() {
       if (making.current) return
@@ -62,6 +63,7 @@ export function useGraphicsExport(): (
           piano: t('music:sheet.staves.piano'),
           pianoShort: t('music:sheet.staves.pianoShort'),
           credits: creditSides(names.credits),
+          words,
           files: {
             part: (title, part) => t('songs:export.files.part', { title, part }),
             parts: (title) => t('songs:export.files.parts', { title }),

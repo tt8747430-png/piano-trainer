@@ -933,9 +933,11 @@ export function courtesyNotes(draft: Draft, layer: NoteLayer, where: Where): Dra
 
 export function crossNotes(draft: Draft, layer: NoteLayer, where: Where, to: Crossing): Draft {
   const staff = layerStaff(layer)
-  const player = playersOf(draft).find((each) => each.staves.includes(staff))
-  const at = player?.staves.indexOf(staff) ?? -1
-  const target = player?.staves[at + (to === 'below' ? 1 : -1)]
+  const owner = playersOf(draft)
+    .flatMap((player) => player.instruments)
+    .find((each) => each.staves.includes(staff))
+  const at = owner?.staves.indexOf(staff) ?? -1
+  const target = owner?.staves[at + (to === 'below' ? 1 : -1)]
   return changeAt(draft, layer, where, (n) => {
     if (n.cross !== undefined && n.cross !== to) {
       const { cross: _crossed, ...home } = n

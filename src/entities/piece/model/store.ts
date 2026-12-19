@@ -60,7 +60,7 @@ import {
 import { savedSpans, type HandSpans } from './spans'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 39
+export const PIECES_VERSION = 40
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>

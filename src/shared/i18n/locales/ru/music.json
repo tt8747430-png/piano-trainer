@@ -259,7 +259,10 @@
       "zoomMenu": "Масштаб",
       "zoom": "{{percent}} %",
       "keys": "Масштаб"
-    }
+    },
+    "instrumentTo": "Взять: {{name}}",
+    "divisi": "div.",
+    "unison": "unis."
   },
   "view": {
     "upper": "Верхний нотный стан",

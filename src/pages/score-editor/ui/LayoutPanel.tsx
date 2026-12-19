@@ -9,6 +9,7 @@ import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   HIDE_EMPTY,
+  INSTRUMENT_CHANGES,
   MARGIN_CM,
   MARGIN_SIDES,
   LAST_SYSTEMS,
@@ -41,6 +42,7 @@ import {
   type VoicesShown,
   type NotationRules,
   VOICE_RESTS,
+  playerStaves,
 } from '@/entities/piece'
 import { setNewLayout } from '@/features/edit-score'
 import { useLocale, useListFormat } from '@/shared/i18n'
@@ -121,6 +123,7 @@ type Group =
   | 'pages'
   | 'staves'
   | 'hideEmpty'
+  | 'instrumentChanges'
   | 'staffNames'
   | 'bars'
   | 'beams'
@@ -560,10 +563,10 @@ function VoicesShownFields({
 }) {
   const { t } = useTranslation('editor')
   const staves = players.flatMap((player) =>
-    player.staves.map((staff, at) => ({
+    playerStaves(player).map((staff, at, all) => ({
       staff,
       name:
-        player.staves.length === 1
+        all.length === 1
           ? nameOf(player.id)
           : t('layout.staffPart', { player: nameOf(player.id), n: at + 1 }),
     })),
@@ -913,6 +916,20 @@ export function LayoutPanel() {
               label: t(`layout.hideEmptyChoices.${each}`),
             }))}
             onChange={(hideEmpty) => set({ hideEmpty })}
+          />,
+        )}
+        {fold(
+          'instrumentChanges',
+          t(`layout.instrumentChangeChoices.${layout.instrumentChanges}`),
+          <Choice
+            look="rows"
+            label={t('layout.groups.instrumentChanges')}
+            value={layout.instrumentChanges}
+            options={INSTRUMENT_CHANGES.map((each) => ({
+              value: each,
+              label: t(`layout.instrumentChangeChoices.${each}`),
+            }))}
+            onChange={(instrumentChanges) => set({ instrumentChanges })}
           />,
         )}
         {fold(

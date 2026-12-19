@@ -15,6 +15,7 @@ import {
   simplifies,
   type SongVersion,
   type PracticeChoice,
+  playerStaves,
 } from '@/entities/piece'
 import type { StaffId } from '@/shared/lib/notation'
 import { selectPlayback, useSettings } from '@/entities/settings'
@@ -111,12 +112,12 @@ export function usePlayer(
     [playsRecording, piece.recording, semitones, sync],
   )
   const live = useLiveTempo(piece.id, performance, search.tempo ?? piece.tempo)
-  const mine = useMemo(
-    () =>
-      (isDegreePiece(piece) ? [] : playersOf(piece)).find((each) => each.id === search.part)
-        ?.staves ?? null,
-    [piece, search.part],
-  )
+  const mine = useMemo(() => {
+    const part = (isDegreePiece(piece) ? [] : playersOf(piece)).find(
+      (each) => each.id === search.part,
+    )
+    return part ? playerStaves(part) : null
+  }, [piece, search.part])
   const player = usePracticePlayer(
     live.performance,
     search,

@@ -13,6 +13,7 @@ import {
   type PieceMusic,
   barsOf,
   readDraft,
+  playerStaves,
 } from '@/entities/piece'
 import { scoreToMusicXml } from '@/shared/lib/musicxml'
 import { isSingleStaff, notate, staffPlace, type StaffId } from '@/shared/lib/notation'
@@ -57,7 +58,10 @@ function partsOf(music: PieceMusic, names: SongFileNames, layout: ResolvedLayout
       ? (names.staffNames[staffPlace(first)] ?? '')
       : names.piano
   }
-  const parts = players.map((player) => ({ staves: player.staves, name: nameOf(player.staves) }))
+  const parts = players.map((player) => ({
+    staves: playerStaves(player),
+    name: nameOf(playerStaves(player)),
+  }))
   const groups = groupsOf(music).flatMap((group) => {
     const at = group.players.map((id) => players.findIndex((player) => player.id === id))
     const from = Math.min(...at)

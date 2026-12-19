@@ -430,7 +430,10 @@
     "groupRemoved": "{{group}} removed",
     "chordSymbols": "Chord symbols",
     "split": "Split into separate players",
-    "join": "Join with {{next}}"
+    "join": "Join with {{next}}",
+    "addInstrument": "Add instrument",
+    "moveInstrumentUp": "Move instrument earlier",
+    "removeInstrument": "Remove instrument"
   },
   "layout": {
     "layouts": {
@@ -497,7 +500,8 @@
       "chords": "Chord symbols",
       "lyrics": "Lyrics",
       "text": "Text styles",
-      "font": "Music font"
+      "font": "Music font",
+      "instrumentChanges": "Instrument changes"
     },
     "orientation": "Orientation",
     "orientations": {
@@ -714,6 +718,10 @@
     "syncopationChoices": {
       "simple": "Off-beat quarter notes as one note",
       "atBeats": "Split at every beat with a tie"
+    },
+    "instrumentChangeChoices": {
+      "allow": "Allow instrument changes",
+      "ownStaff": "Each instrument on its own staff"
     }
   },
   "panel": {
@@ -1742,5 +1750,10 @@
     "align": "Align dynamics",
     "up": "Increase dynamic intensity",
     "down": "Decrease dynamic intensity"
+  },
+  "divisi": {
+    "menu": "Divisi",
+    "divide": "Divide into {{count}}",
+    "unison": "Unison"
   }
 }

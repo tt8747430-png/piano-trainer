@@ -145,13 +145,18 @@ function withOwnerOf(
   return {
     ...draft,
     players: draft.players.map((player) => {
-      if (!player.staves.includes(staff) || player.staves.length > 1) return player
+      const owner = player.instruments.findIndex(
+        (each) => each.staves.length === 1 && each.staves[0] === staff,
+      )
+      if (owner < 0) return player
+      const instruments = instrument
+        ? player.instruments.map((each, at) =>
+            at === owner ? { ...each, instrument: instrumentNamed(name) } : each,
+          )
+        : player.instruments
+      if (player.instruments.length > 1) return { ...player, instruments }
       const { name: _was, ...nameless } = player
-      return {
-        ...nameless,
-        ...(name === undefined ? {} : { name }),
-        ...(instrument ? { instrument: instrumentNamed(name) } : {}),
-      }
+      return { ...nameless, ...(name === undefined ? {} : { name }), instruments }
     }),
   }
 }
@@ -175,7 +180,8 @@ export function renamePlayer(draft: Draft, id: string, text: string): Draft {
   const player = players.find((each) => each.id === id)
   if (!player) return draft
   const name = staffName(text)
-  const renamed = player.staves
+  const [only, more] = player.instruments
+  const renamed = (only && more === undefined ? only.staves : [])
     .filter(isSingleStaff)
     .reduce((kept, staff) => renameStaff(kept, staffPlace(staff), text), draft)
   const { name: _was, ...nameless } = player

@@ -189,6 +189,7 @@ import {
 } from './staves'
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
+import { addInstrument, divide, moveInstrumentUp, removeInstrument, unison } from './instruments'
 import {
   INSERT_SCOPES,
   type EditorAction,
@@ -1077,6 +1078,35 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     }
     case 'cast': {
       const next = withCast(draft, action.cast)
+      return next === draft ? state : commit(state, next)
+    }
+    case 'addInstrument': {
+      const { type: _type, player, ...added } = action
+      const next = addInstrument(draft, player, added)
+      return next === draft ? state : commit(state, next)
+    }
+    case 'moveInstrumentUp': {
+      const next = moveInstrumentUp(draft, action.player, action.at)
+      return next === draft ? state : commit(state, next)
+    }
+    case 'removeInstrument': {
+      const next = removeInstrument(draft, action.player, action.at)
+      if (next === draft) return state
+      return commit(state, next, {
+        layer: isHandLayer(layer) || layer === 'chords' ? layer : singleStaff(0),
+        selection: null,
+        chordNote: null,
+        struck: null,
+      })
+    }
+    case 'divisi':
+    case 'unison': {
+      if (layer === 'chords' || isHandLayer(layer)) return state
+      const bars = chosenBars(state)
+      const next =
+        action.type === 'divisi'
+          ? divide(draft, layer, bars, action.parts)
+          : unison(draft, layer, bars.from)
       return next === draft ? state : commit(state, next)
     }
     case 'moveStaff': {

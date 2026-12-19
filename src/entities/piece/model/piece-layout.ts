@@ -110,6 +110,9 @@ export const HIDE_EMPTY = ['never', 'afterFirst', 'always'] as const
 type HideEmpty = (typeof HIDE_EMPTY)[number]
 export const BAR_NUMBERINGS = ['every', 'five', 'ten', 'system', 'none'] as const
 type BarNumbering = (typeof BAR_NUMBERINGS)[number]
+
+export const INSTRUMENT_CHANGES = ['allow', 'ownStaff'] as const
+type InstrumentChanges = (typeof INSTRUMENT_CHANGES)[number]
 export const CHORD_PLACES = ['above', 'between'] as const
 export const TEMPO_LOOKS = ['mark', 'approx', 'words'] as const
 const TRANSLATED_VERSES = { min: 1, max: 6 } as const
@@ -265,6 +268,7 @@ export interface LayoutFormat {
   readonly tempoLook?: TempoLook
   readonly translations?: readonly number[]
   readonly hideEmpty?: HideEmpty
+  readonly instrumentChanges?: InstrumentChanges
   readonly font?: MusicFont
   readonly styles?: TextStyles
   readonly staffNames?: StaffNaming
@@ -301,6 +305,7 @@ const STANDARD_LAYOUT: FullLayout = {
   tempoLook: 'mark',
   translations: [],
   hideEmpty: 'never',
+  instrumentChanges: 'allow',
   font: 'Bravura',
   styles: {},
   staffNames: STAFF_NAMING,
@@ -449,6 +454,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
     })
   }
   keep('hideEmpty', oneOf(HIDE_EMPTY, saved.hideEmpty))
+  keep('instrumentChanges', oneOf(INSTRUMENT_CHANGES, saved.instrumentChanges))
   keep('font', oneOf(MUSIC_FONTS, saved.font))
   keep('styles', savedTextStyles(saved.styles))
   if (isRecord(saved.staffNames)) {
@@ -604,6 +610,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   tempoLook: v.optional(v.picklist(TEMPO_LOOKS)),
   translations: v.optional(list(v.pipe(v.number(), v.integer(), within(TRANSLATED_VERSES)))),
   hideEmpty: v.optional(v.picklist(HIDE_EMPTY)),
+  instrumentChanges: v.optional(v.picklist(INSTRUMENT_CHANGES)),
   font: v.optional(v.picklist(MUSIC_FONTS)),
   styles: v.optional(textStylesSchema),
   staffNames: v.optional(
