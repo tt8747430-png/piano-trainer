@@ -99,19 +99,19 @@ import { voicingSearch, voicingsSearch } from './routes/voicing-search'
 import { chordPlayerSearch, readChordPlayerSearch } from './routes/chord-player-search'
 import { ShellLayout } from './ShellLayout'
 
-const homeScreens = () => withWords(import('./routes/home-screens'), ['learn'])
+const homeScreens = () => withWords(import('@/pages/learn'), ['learn'])
 const settingsScreens = () => withWords(import('./routes/settings-screens'), ['account'])
-const adminScreens = () => withWords(import('./routes/admin-screens'), ['admin'])
-const searchScreens = () => withWords(import('./routes/search-screens'), ['search', 'songs'])
+const adminScreens = () => withWords(import('@/pages/admin'), ['admin'])
+const searchScreens = () => withWords(import('@/pages/search'), ['search', 'songs'])
 const songsScreens = () => withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music'])
 const groupsScreens = () => withWords(import('./routes/groups-screens'), ['songs'])
 const playerScreens = () =>
   withWords(import('./routes/player-screens'), ['player', 'music', 'piece'])
 const learnScreens = () => withWords(import('./routes/learn-screens'), ['learn'])
-const lessonEditorScreens = () => withWords(import('./routes/lesson-editor-screens'), ['learn'])
+const lessonEditorScreens = () => withWords(import('@/pages/lesson-editor'), ['learn'])
 const explorerScreens = () => withWords(import('./routes/explorer-screens'), ['practice', 'music'])
 const toolScreens = () => withWords(import('./routes/tool-screens'), ['practice', 'music'])
-const chordPlayerScreens = () => withWords(import('./routes/chord-player-screens'), ['practice'])
+const chordPlayerScreens = () => withWords(import('@/pages/chord-player'), ['practice'])
 const accompanimentScreens = () => withWords(import('./routes/accompaniment-screens'), ['practice'])
 const practiceScreens = () => withWords(import('./routes/practice-screens'), ['practice', 'quiz'])
 

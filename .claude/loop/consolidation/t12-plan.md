@@ -39,6 +39,11 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
    generated from the declarations. Test: every declaration shows on the screen and in search.
 7. **Features' inner duplicates** (B3): three favourites become one, the removes with Undo one, the three sharing
    backends one `shares` table keyed by `ItemRef` (migration, backup first, apply as it lands).
+8. **Fewer links between entities** (owner, 2026-12-20: "two-line files with nothing but exports"). The 37
+   `entities/*/@x/*.ts` files are FSD's cross-import API, kept by the lint rule; each one is a link from one entity to
+   another, and two-way links (`book` ↔ `piece`) mean the two are one model or a third owns what both need. Step:
+   list every link, then merge or move until no two entities import each other and each remaining `@x` file is a
+   link the model needs. Also delete `app/routes/groups-screens.ts` (one page) once the playlist rename is in.
 
 Size: about as large as T9+T10+T11 together (owner's question, 2026-12-19). Steps 1, 2, 3, 5 and 7 can be built
 without the owner; step 4 goes through the canvas.

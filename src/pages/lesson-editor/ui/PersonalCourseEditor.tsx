@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Book } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/entities/lesson'
@@ -9,15 +9,7 @@ import type { LocalText } from '@/shared/i18n'
 import { LookFields } from '@/features/manage-items'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
-import {
-  LessonIcon,
-  PanelPopover,
-  type EditAction,
-  Properties,
-  PropertyRow,
-  type AddGroup,
-  type DocRow,
-} from '@/shared/ui'
+import { PanelPopover, type EditAction, Properties, PropertyRow, type AddGroup, type DocRow } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { LocalScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
@@ -144,14 +136,14 @@ export function PersonalCourseEditor({
   const found: AddGroup[] = [
     {
       title: t('personal.lessons'),
-      icon: LessonIcon,
+      icon: Book,
       items: personal
         .filter((lesson) => !value.lessons.includes(lesson.id))
         .map((lesson) => ({ key: lesson.id, title: localText(lesson.title, locale) })),
     },
     {
       title: t('personal.appLessons'),
-      icon: LessonIcon,
+      icon: Book,
       typed: true,
       items: level.filter((each) => !value.lessons.includes(each.key)),
     },
