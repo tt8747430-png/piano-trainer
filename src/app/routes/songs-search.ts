@@ -3,14 +3,20 @@ import type {
   ExploreCategory,
   PlaylistSearch,
   SongsFilter,
+  SongKey,
   SongsHome,
 } from '@/pages/songs'
+import { isKeyText } from '@/entities/piece'
 import { readText } from '@/shared/lib'
 import { routeSearch, type Raw } from './read-search'
 
-const SONGS_DEFAULTS: SongsFilter = { q: '' }
-function readSongsSearch(raw: Raw): SongsFilter {
-  return { q: readText(raw.q, SONGS_DEFAULTS.q) }
+const SONGS_DEFAULTS: SongsFilter = { q: '', key: 'any' }
+const isSongKey = (value: unknown): value is SongKey => isKeyText(value) && value !== 'open'
+export function readSongsSearch(raw: Raw): SongsFilter {
+  return {
+    q: readText(raw.q, SONGS_DEFAULTS.q),
+    key: isSongKey(raw.key) ? raw.key : SONGS_DEFAULTS.key,
+  }
 }
 const PLAYLIST_DEFAULTS: PlaylistSearch = { ...SONGS_DEFAULTS, edit: false }
 const readPlaylistSearch = (raw: Raw): PlaylistSearch => ({

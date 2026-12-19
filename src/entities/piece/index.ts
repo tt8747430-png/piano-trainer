@@ -20,7 +20,7 @@ export {
   type Piece,
   type PieceId,
 } from './model/types'
-export { keyText } from './model/key-text'
+export { isKeyText, keyText, type KeyText } from './model/key-text'
 export { isGrouping, changeTokens } from './model/change-marks'
 export {
   lineMark,

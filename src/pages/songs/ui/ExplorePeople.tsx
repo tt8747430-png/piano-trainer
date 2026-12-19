@@ -54,7 +54,14 @@ export function ExplorePeople({
         <li key={person.name} className="min-w-0">
           <Link
             to="/songs"
-            search={(was) => ({ ...was, kind: 'songs', cat: 'all', q: '', by: person.name })}
+            search={(was) => ({
+              ...was,
+              kind: 'songs',
+              cat: 'all',
+              q: '',
+              key: 'any',
+              by: person.name,
+            })}
             replace
             className="card flex min-h-18 items-center gap-4 py-3 pr-3 pl-3.5 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
           >

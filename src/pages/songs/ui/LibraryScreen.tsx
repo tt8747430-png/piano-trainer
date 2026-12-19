@@ -24,7 +24,7 @@ import { LibraryBrowse } from './LibraryBrowse'
 import { LibraryDialogs } from './LibraryDialogs'
 import { LibraryEmpty } from './LibraryEmpty'
 import { LibraryHeader } from './LibraryHeader'
-import { LibrarySearch, SearchEverywhere } from './LibrarySearch'
+import { LibrarySearch } from './LibrarySearch'
 import { LibrarySelect } from './LibrarySelect'
 import { LibraryTable } from './LibraryTable'
 import { NewActions } from './NewActions'
@@ -56,7 +56,7 @@ export function LibraryScreen({
   const groups = useGroupsData()
   useKeepSharesCurrent(groups.data, groups.reload)
   const clear = () =>
-    void navigate({ to: '.', search: (was) => ({ ...was, q: '' }), replace: true })
+    void navigate({ to: '.', search: (was) => ({ ...was, q: '', key: 'any' }), replace: true })
   const { view } = page
   const collections = useCollections('songs')
   const permits = usePermissions()
@@ -82,13 +82,14 @@ export function LibraryScreen({
     : all === 'favourites'
       ? t('places.favourites')
       : t('all.title')
-  const search =
+  const searchAt = (at: 'row' | 'bar' | 'under') =>
     (page.select.on && !laptop) || (empty && !view.filtering) ? null : (
       <LibrarySearch
+        at={at}
         filter={filter}
+        page={page}
         screen={screen}
         label={playlist ? t('playlist.search') : undefined}
-        inBar={laptop}
       />
     )
   const count =
@@ -115,7 +116,7 @@ export function LibraryScreen({
         page={page}
         playlist={playlist}
         all={all}
-        search={laptop ? search : undefined}
+        search={laptop ? searchAt('bar') : undefined}
         count={empty ? undefined : t('playlist.songCount', { count: view.shown })}
         edit={
           playlist && renames
@@ -138,12 +139,10 @@ export function LibraryScreen({
         </div>
       ) : null}
       {laptop ? (
-        filter.q.trim() === '' ? null : (
-          <SearchEverywhere query={filter.q} />
-        )
+        searchAt('under')
       ) : (
         <>
-          <div className="-mt-2">{search}</div>
+          <div className="-mt-2">{searchAt('row')}</div>
           {count}
         </>
       )}

@@ -5,6 +5,7 @@ import { useImportInto } from '../model/use-import-into'
 import { LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
 import { Group, Row, ScreenHeader, SearchField } from '@/shared/ui'
 import type { SongsHome } from '../model/explore-view'
+import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage } from '../model/use-library-page'
 import { AllSongsShelf } from './AllSongsShelf'
 import { ExploreShelf } from './ExploreShelf'
@@ -18,17 +19,21 @@ import { SongsFound } from './SongsFound'
 const LATEST = { sort: 'played', direction: 'descending' } as const
 
 export function SongsOverview() {
-  const { q } = useSearch({ from: '/shell/songs' })
+  const { q, key } = useSearch({ from: '/shell/songs' })
   const laptop = useMediaQuery(LAPTOP)
-  return laptop ? <LibraryScreen playlist={null} filter={{ q }} all="all" /> : <SongsPhone q={q} />
+  return laptop ? (
+    <LibraryScreen playlist={null} filter={{ q, key }} all="all" />
+  ) : (
+    <SongsPhone q={q} />
+  )
 }
 
 function SongsPhone({ q }: { q: string }) {
   const { t } = useTranslation(['songs', 'common'])
   const show = useSetSearch<SongsHome>()
   const query = q.trim()
-  const page = useLibraryPage(null, { q })
-  const recent = useLibraryPage(null, { q: '' }, { tree: true, order: LATEST })
+  const page = useLibraryPage(null, { ...NO_FILTER, q })
+  const recent = useLibraryPage(null, NO_FILTER, { tree: true, order: LATEST })
   const layout = useLibraryLayout()
   const songImport = useImportInto(null)
   const empty = !query && page.view.playlists.length === 0 && page.view.scope.length === 0
@@ -48,7 +53,7 @@ function SongsPhone({ q }: { q: string }) {
         <SongsFound page={page} query={query} onClear={() => show({ q: '' })} />
       ) : empty ? (
         <div className="flex flex-col gap-7">
-          <LibraryEmpty page={page} place="home" filter={{ q: '' }} onClear={() => undefined} />
+          <LibraryEmpty page={page} place="home" filter={NO_FILTER} onClear={() => undefined} />
           <ExploreShelf />
         </div>
       ) : (
