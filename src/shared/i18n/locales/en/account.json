@@ -229,9 +229,9 @@
   "editProfile": {
     "avatars": {
       "note": "Note",
-      "quavers": "Eighth notes",
+      "eighthNotes": "Eighth notes",
       "beamed": "Beamed notes",
-      "semiquavers": "Sixteenth notes",
+      "sixteenthNotes": "Sixteenth notes",
       "piano": "Piano",
       "guitar": "Guitar",
       "drum": "Drum",

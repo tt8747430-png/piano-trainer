@@ -269,9 +269,9 @@
   "editProfile": {
     "avatars": {
       "note": "Нота",
-      "quavers": "Восьмые",
+      "eighthNotes": "Восьмые",
       "beamed": "Ноты под вязкой",
-      "semiquavers": "Шестнадцатые",
+      "sixteenthNotes": "Шестнадцатые",
       "piano": "Фортепиано",
       "guitar": "Гитара",
       "drum": "Барабан",
