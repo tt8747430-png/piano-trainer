@@ -1,7 +1,8 @@
+import { Mic } from 'lucide-react'
 import { useId, useReducer, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LessonAnswer } from '@/entities/lesson'
-import { useMidiKeyDown, ExampleKeys } from '@/features/playback'
+import { useMicrophoneNotes, useMidiKeyDown, ExampleKeys } from '@/features/playback'
 import { localText, useLocale, type LocalText } from '@/shared/i18n'
 import type { Midi } from '@/shared/lib/music'
 import { usePlay } from '@/shared/lib/services'
@@ -44,6 +45,10 @@ export function QuestionBlock({
   useMidiKeyDown((key) => {
     if (listening) choose(key)
   })
+  const microphone = useMicrophoneNotes(listening && state.stage === 'choosing', (key) => {
+    if (!state.chosen.includes(key)) choose(key)
+  })
+  const hearing = microphone.listening.kind === 'on'
   const line =
     state.stage === 'right'
       ? t('question.right')
@@ -58,7 +63,25 @@ export function QuestionBlock({
         <p id={id} className="flex min-h-11 items-center text-lg font-bold text-pretty">
           {localText(ask, locale)}
         </p>
-        <p className="text-sm text-muted-foreground">{t('question.onKeys')}</p>
+        <div className="flex items-center gap-2">
+          <p className="flex-1 text-sm text-muted-foreground">
+            {microphone.listening.kind === 'refused'
+              ? t(`question.microphone.${microphone.listening.problem}`)
+              : hearing
+                ? t('question.microphone.on')
+                : t('question.onKeys')}
+          </p>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-pressed={hearing}
+            aria-label={t('question.microphone.label')}
+            className="rounded-pill text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
+            onClick={() => microphone.turn(!hearing)}
+          >
+            <Mic aria-hidden />
+          </Button>
+        </div>
       </div>
       <ExampleKeys
         shown={keys}

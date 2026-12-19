@@ -129,7 +129,14 @@
     "wrong": "Not quite",
     "show": "Show the answer",
     "shown": "The answer is on the keys",
-    "again": "Again"
+    "again": "Again",
+    "microphone": {
+      "label": "Answer with the microphone",
+      "on": "Play or sing the notes one at a time",
+      "denied": "Allow the microphone in the browser to answer with it.",
+      "missing": "Connect a microphone to answer with it.",
+      "failed": "The microphone didn’t start. Close any other app using it, then try again."
+    }
   },
   "settings": {
     "title": "Settings",
