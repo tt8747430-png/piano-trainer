@@ -20,11 +20,14 @@ explains; none checks.
    staff text, several moments); `octave="any"` when only the pitch classes count (Chordio), exact keys otherwise
    (`registerMatters`); `hands`. Compiles to a `play` block; the lesson JSON Schema and the source round trip
    (`text-kinds` test) cover it. Check: the source test and the schema migration.
-2. **`listen` tag.** `{% listen notes=… /%}` / `chord=` / `progression=`: a sound to hear first, the notation hidden
+2. **`listen` tag.** (Steps 1 and 2 land with step 4: a block kind needs its renderer in `widgets/document`.) `{% listen notes=… /%}` / `chord=` / `progression=`: a sound to hear first, the notation hidden
    until shown (ear-first lessons). Same checks.
 3. **One matcher.** The judging of a held set against the asked moment moves to one place both the Player's Wait mode
    and the `play` block use (exact keys or pitch classes); no second implementation in the lesson. Check: its golden
-   table, and the Player's Wait tests unchanged.
+   table, and the Player's Wait tests unchanged. (Read 2026-12-20: the Player's Wait mode checks exact keys per
+   moment, `practice-machine.ts` `isComplete`; the trainer checks pitch classes with missing and extra marks,
+   `round-machine.ts`, `round-keys.ts`. The `play` block needs both, so the one matcher is built with step 1, not
+   before.)
 4. **The blocks on the page** (`widgets/document`): MIDI keyboard, the on-screen keys and the microphone where the
    Player accepts them; the asked notes lit, each moment ticked as it is played, Done when all are; Try again. Canvas
    first (the lesson board), phone and laptop, en and ru.
