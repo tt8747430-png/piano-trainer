@@ -76,6 +76,7 @@ export {
   selectSidebar,
   selectSound,
   selectTheme,
+  selectSystemTextSize,
   selectErrorReports,
   selectDailyGoal,
   selectTrainer,

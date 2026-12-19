@@ -201,7 +201,15 @@ export {
   DIMINISHEDS,
   type ChordPrint,
 } from './chord-symbol'
-export { nameChords, type FoundChord, type LeftOut } from './chord-finder'
+export {
+  chordDifficulty,
+  nameChords,
+  NAMING_LEVELS,
+  readingsFor,
+  type FoundChord,
+  type LeftOut,
+  type NamingLevel,
+} from './chord-finder'
 export { alteredSymbol, lowestFirst, voicingKind } from './voicing-kind'
 export {
   canKeep,
