@@ -15,6 +15,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (90%); T8 steps 6-9: pages, instruments, flows (25%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-19; local session) "Also, when you do implementations from other apps (like you do now with the cross stuff or something like this), I see here crossing or other things. You can look directly to the research folder and their code: how did they do this to have a better implementation? The Dorico app, or MuseScore, or Sibelius" / "And you can remember this." (Saved as memory feedback-reference-implementations; parity-5 checked against Sibelius EDITING_BY_OBJECT: Above/Below within one instrument — matches; follow-up: accidentals of a crossed note follow the destination staff, Sibelius rule.)
+- [ ] (owner, 2026-12-19; local session) "And also, give me a perspective on how big the T90, T10, and T11 are compared to the T12, because" (Answered: T9+T10+T11 ≈ one T12.)
 - [ ] (owner, 2026-12-19; local session) "I meant to start the research where you already finished the T11, and then you start the research." (Done: the early research agent stopped; [t12-research] queued right after T11.)
 - [ ] (owner, 2026-12-19; local session) "Also, before you do the T12 with the components and all of this, research also the other apps' components. How do they manage their components and other routes, widgets, or features? How do they manage this, and how do they implement such things to have a better perspective, from the research folder? You also can research the internet, I think, but the main point should be on the research folder and other apps. Some of them I'm not sure about, but other apps than Dorico, MuseScore, and Sibelius are proven, I think, with a lot of decades of development and a better structure. Other apps may be written also by AI and not have the best practices, I think, but you can show, you can look, and he can look at what the best practices of these apps are." (Plan: after T11, research → piano-data research/_shared/COMPONENT_ARCHITECTURE.md, then T12.)
 - [ ] (owner, 2026-12-19; local session) "Also, report your progress. Also, when will you get to the components, improving and consolidation? What are the main refactorings of this plan? Give me" (Answered: ~26%; components = T12, after T8 steps 7-9, T8b, T9-T11; listed the refactorings T8-T21.)
@@ -108,13 +110,13 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
 - [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
-- [ ] [i18n-en] Rewrite and improve every English string (agent)
+- [x] [i18n-en] Rewrite and improve every English string (agent)
 - [x] [i18n-load] Words load faster: routes preload their namespaces with their code (and on link intent), the saved language's shell words bundled, no English loaded beside Russian (research/_shared/TRANSLATIONS.md)
 - [x] [parity-1] Show one voice alone in a view or a layout (6, 93) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-2] Choose the voice pair to swap and the default stem of a voice (4, 9) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-3] Write rests in voices 2-4 so they can be hidden, deleted, moved and marked (13, 11/89, 40) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-4] Implode staves into voices and explode voices onto staves (18, 19, 17) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
+- [x] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-8] Expose engraving options 1: stems, beams, ties, slurs (45, 46, 47, 48) (`.claude/loop/consolidation/score-parity.md`)
@@ -132,6 +134,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9)
 - [ ] [consolidation-T10] Recording sync by bar (`.claude/loop/consolidation/tasks.md` T10)
 - [ ] [consolidation-T11] Fix every import (`.claude/loop/consolidation/tasks.md` T11)
+- [ ] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [ ] [t12-research] Research how the reference apps (Dorico, MuseScore, Sibelius first; Flat and the rest as weaker evidence) structure components, routes, widgets and features; research folder first, web second; ruling for T12 → research/_shared/COMPONENT_ARCHITECTURE.md
 - [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [consolidation-T13] Chords named in the song's key, spelled by the key (`.claude/loop/consolidation/tasks.md` T13)

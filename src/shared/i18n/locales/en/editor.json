@@ -163,7 +163,6 @@
     "tapFirst": "Tap the beat at least twice first.",
     "chooseBars": "Select the bars to clear first.",
     "onStaff": "Select a note on a staff.",
-    "onPianoStaff": "Select a note on a piano staff.",
     "chooseNote": "Select one or more notes first.",
     "flagNeedsMark": "Select a note that carries this mark.",
     "chooseLine": "Select a slur or hairpin first.",
@@ -1079,7 +1078,7 @@
   "down": "Semitone down",
   "octaveUp": "Octave up",
   "octaveDown": "Octave down",
-  "crossUp": "Cross to upper staff",
+  "crossUp": "Cross to staff above",
   "stemUp": "Stem up",
   "stemDown": "Stem down",
   "flip": "Flip",
@@ -1089,7 +1088,7 @@
     "down": "Move down",
     "reset": "Reset position"
   },
-  "crossDown": "Cross to lower staff",
+  "crossDown": "Cross to staff below",
   "beams": {
     "auto": "Auto beam",
     "join": "Join beams",
