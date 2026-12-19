@@ -65,6 +65,7 @@ const headerLineSchema = v.optional(v.pipe(v.string(), v.maxLength(HEADER_MAX)))
 export const scoreHeaderSchema: v.GenericSchema<unknown, ScoreHeader> = v.strictObject({
   subtitle: headerLineSchema,
   composer: headerLineSchema,
+  opus: headerLineSchema,
   lyricist: headerLineSchema,
   arranger: headerLineSchema,
   translator: headerLineSchema,
