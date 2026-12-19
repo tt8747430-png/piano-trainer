@@ -28,6 +28,7 @@ import {
 } from '@/shared/lib/notation'
 import type { ScoreLayout } from '../layout'
 import { balancedStarts, justifiable, pageFills } from './balance'
+import { joinPages, roomBelow } from './join-pages'
 import { engrave } from './engine'
 import type { EngraveOptions, PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
@@ -280,20 +281,63 @@ function stripMusic(svg: string): string {
   return new XMLSerializer().serializeToString(element)
 }
 
-async function engravedPages(score: Score, options: PageDrawing): Promise<string[]> {
-  const total = score.measures.length
-  const facts = factsOf(options)
-  const heads = (page: number): PageHeads => ({
-    first: frameTexts(pageTemplateOf(options.pages, page), facts, options.page.styles),
-    later: frameTexts(templateById(options.pages, DEFAULT_TEMPLATE), facts, options.page.styles),
-  })
-  const breaks = options.frameBreaks
+const headsOf =
+  (options: PageDrawing) =>
+  (page: number): PageHeads => {
+    const facts = factsOf(options)
+    return {
+      first: frameTexts(pageTemplateOf(options.pages, page), facts, options.page.styles),
+      later: frameTexts(templateById(options.pages, DEFAULT_TEMPLATE), facts, options.page.styles),
+    }
+  }
+
+const frameBreaksOf = (score: Score, options: PageDrawing): readonly number[] =>
+  options.frameBreaks
     ? score.measures.flatMap((measure, at) => (at > 0 && measure.frameBreak ? [at] : []))
     : []
+
+interface Opening {
+  readonly page: string
+  readonly offset: number
+  readonly to: number
+}
+
+const MOVEMENT_GAP = 15
+const OPENING_LEAST = 45
+
+async function openingBelow(
+  score: Score,
+  options: PageDrawing,
+  above: string,
+): Promise<Opening | undefined> {
+  const { page } = options
+  const height = (page.height - page.margins.top - page.margins.bottom) * PER_MM
+  const room = roomBelow(above, height, MOVEMENT_GAP * PER_MM)
+  if (room.free < OPENING_LEAST * PER_MM) return undefined
+  const short = { ...page, height: room.free / PER_MM + page.margins.top + page.margins.bottom }
+  const to = frameBreaksOf(score, options)[0] ?? score.measures.length
+  const [first, second] = await engraveBalanced(
+    score,
+    { ...options, page: short },
+    { bars: { from: 0, to }, heads: headsOf(options)(1) },
+  )
+  if (first === undefined || (pageFills([first], room.free)[0] ?? 0) > 1) return undefined
+  const next = second === undefined ? undefined : firstBar(second)
+  return { page: first, offset: room.used, to: next ?? to }
+}
+
+async function engravedPages(
+  score: Score,
+  options: PageDrawing,
+  start: { readonly from: number; readonly before: number },
+): Promise<string[]> {
+  const total = score.measures.length
+  const heads = headsOf(options)
+  const breaks = frameBreaksOf(score, options)
   const pages: string[] = []
-  let from = 0
+  let { from } = start
   while (from < total && pages.length < PAGES_MOST) {
-    const number = pages.length + 1
+    const number = pages.length + 1 + start.before
     if (!holdsMusic(pageTemplateOf(options.pages, number))) {
       const [blank = ''] = await engrave(
         pageMei(score, options, { bars: { from, to: from + 1 }, heads: heads(number) }),
@@ -315,12 +359,21 @@ async function engravedPages(score: Score, options: PageDrawing): Promise<string
   return pages
 }
 
-export async function pageGraphics(score: Score, options: PageDrawing): Promise<string[]> {
-  const pages = await engravedPages(score, options)
+export async function pageGraphics(
+  score: Score,
+  options: PageDrawing,
+  above?: string,
+): Promise<string[]> {
+  const opening = above === undefined ? undefined : await openingBelow(score, options, above)
+  const pages = await engravedPages(
+    score,
+    options,
+    opening ? { from: opening.to, before: 1 } : { from: 0, before: 0 },
+  )
   const serializer = new XMLSerializer()
-  return pages.map((svg, at) => {
+  const finished = [...(opening ? [opening.page] : []), ...pages].map((svg, at) => {
     const element = pageElement(svg, document)
-    finishPage(element, score, options, (options.firstPage ?? 1) + at)
+    finishPage(element, score, options, (options.firstPage ?? 1) + at - (opening ? 1 : 0))
     markHidden(element, score, false)
     for (const mark of element.querySelectorAll('.mark-not-printed, .note-shape')) mark.remove()
     element.setAttribute('xmlns', SVG)
@@ -328,6 +381,10 @@ export async function pageGraphics(score: Score, options: PageDrawing): Promise<
     element.setAttribute('height', `${options.page.height}mm`)
     return serializer.serializeToString(element)
   })
+  if (above === undefined) return finished
+  if (!opening) return [above, ...finished]
+  const [first = '', ...rest] = finished
+  return [joinPages(above, first, opening.offset), ...rest]
 }
 
 function withKeys(layout: ScoreLayout, score: Score): ScoreLayout {
