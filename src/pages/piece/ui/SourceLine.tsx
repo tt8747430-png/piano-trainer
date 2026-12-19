@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { bookOf } from '@/entities/book/@x/piece'
-import type { Source } from '../model/types'
+import { bookOf } from '@/entities/book'
+import type { Source } from '@/entities/piece'
 
 export function SourceLine({ source }: { source: Source }) {
   const { t } = useTranslation('piece')

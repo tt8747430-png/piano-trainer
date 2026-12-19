@@ -12,6 +12,7 @@ export {
   pieceKey,
   type ChartPiece,
   type Entry,
+  type Source,
   type Flow,
   type FlowCast,
   type FlowId,
@@ -284,7 +285,6 @@ export { Credits } from './ui/Credits'
 export { useCreditNames } from './ui/use-credit-names'
 export { PieceFactLine } from './ui/PieceFactLine'
 export { PieceLink } from './ui/PieceLink'
-export { SourceLine } from './ui/SourceLine'
 export { usePieceHeadings, usePieceHeadingsOf, useSectionHeading } from './ui/use-section-heading'
 export { useLayoutGroups, useLayoutNames } from './ui/use-layout-names'
 export {
