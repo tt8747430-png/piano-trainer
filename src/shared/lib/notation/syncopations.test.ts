@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import { TICKS_PER_BEAT, type Meter } from '@/shared/lib/music'
+import { spellSpan, voiceGrid } from './rhythm'
+
+const BEAT = TICKS_PER_BEAT
+const offBeat = { start: BEAT / 2, end: BEAT / 2 + BEAT }
+
+const written = (syncopations: 'simple' | 'atBeats', barTicks = 2 * BEAT, meter: Meter = '2/4') => {
+  const grid = voiceGrid([{ start: 0, end: BEAT / 2 }, offBeat], meter, barTicks)
+  return spellSpan(offBeat, { meter, barTicks, grid, syncopations }).length
+}
+
+describe('simple syncopations, as Dorico’s note grouping option', () => {
+  it('writes an off-beat crotchet as one note inside two beats', () => {
+    expect(written('simple')).toBe(1)
+    expect(written('simple', 4 * BEAT, '4/4')).toBe(1)
+  })
+
+  it('ties it across the beat when syncopations are written at the beats', () => {
+    expect(written('atBeats')).toBe(2)
+  })
+
+  it('never writes a syncopation across the middle of a 4/4 bar', () => {
+    const across = { start: BEAT + BEAT / 2, end: 2 * BEAT + BEAT / 2 }
+    const grid = voiceGrid([across], '4/4', 4 * BEAT)
+    expect(
+      spellSpan(across, { meter: '4/4', barTicks: 4 * BEAT, grid, syncopations: 'simple' }).length,
+    ).toBe(2)
+  })
+})

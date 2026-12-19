@@ -200,7 +200,11 @@ export interface NotationLayout {
   readonly voices?: Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
   readonly stems?: VoiceStems
   readonly voiceRests?: 'shown' | 'hidden'
+  readonly syncopations?: Syncopations
 }
+
+export const SYNCOPATIONS = ['simple', 'atBeats'] as const
+export type Syncopations = (typeof SYNCOPATIONS)[number]
 
 export type VoiceStems = Readonly<Partial<Record<NoteVoice, 'up' | 'down'>>>
 

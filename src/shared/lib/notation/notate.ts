@@ -35,6 +35,7 @@ import { spellSpan, voiceGrid, type Span, type VoiceGrid } from './rhythm'
 import type {
   Condensed,
   Measure,
+  Syncopations,
   NotesEvent,
   RestEvent,
   ScoreEvent,
@@ -69,6 +70,7 @@ interface Bar {
   readonly from: Tick
   readonly meter: Meter
   readonly key: Key
+  readonly syncopations: Syncopations
 }
 
 interface Draft extends Omit<WrittenNote, 'accidental'> {
@@ -222,6 +224,7 @@ function writeVoice(
         barTicks: bar.ticks,
         grid,
         forced: chord.notes.some((n) => n.marks?.forced),
+        syncopations: bar.syncopations,
       },
     )
     pieces.forEach((piece, i) => {
@@ -633,6 +636,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       from,
       meter,
       key: placed.key ?? music.key,
+      syncopations: layout.syncopations ?? 'simple',
     }
     const chords = barChords(notes, bar, tiedOn, echoed)
     const staff = (id: StaffId): ScoreVoice[] => {

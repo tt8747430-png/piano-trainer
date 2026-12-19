@@ -5,7 +5,7 @@ import {
   type NoteMarks,
   type Tick,
 } from '@/shared/lib/music'
-import type { Duration, Tuplet } from './types'
+import type { Duration, Syncopations, Tuplet } from './types'
 import { NOTE_VALUES, ratioWindow, finestValue, ticksOf, tupletOf, valuesOf } from './values'
 
 export interface Span {
@@ -178,13 +178,26 @@ export function voiceGrid(spans: readonly MarkedSpan[], meter: Meter, barTicks: 
 
 const beatOf = (tick: Tick) => Math.floor(tick / BEAT)
 
+const simpleSyncopation = (at: Tick, length: Tick, duration: Duration, meter: Meter) =>
+  !isCompound(meter) &&
+  duration.dots === 0 &&
+  length === BEAT &&
+  at % BEAT === BEAT / 2 &&
+  Math.floor(at / (2 * BEAT)) === Math.floor((at + length - 1) / (2 * BEAT))
+
 function allowed(
   at: Tick,
   duration: Duration,
-  { meter, barTicks, end }: { meter: Meter; barTicks: Tick; end: Tick },
+  {
+    meter,
+    barTicks,
+    end,
+    syncopations,
+  }: { meter: Meter; barTicks: Tick; end: Tick; syncopations: Syncopations },
 ): boolean {
   const length = ticksOf(duration, meter)
   if (at + length > end) return false
+  if (syncopations === 'simple' && simpleSyncopation(at, length, duration, meter)) return true
   if (length >= BEAT) {
     const endsAt = (at + length) % BEAT
     const endsWell = endsAt === 0 || (!isCompound(meter) && endsAt === BEAT / 2)
@@ -210,7 +223,14 @@ export function spellSpan(
     barTicks,
     grid,
     forced = false,
-  }: { meter: Meter; barTicks: Tick; grid: VoiceGrid; forced?: boolean },
+    syncopations = 'atBeats',
+  }: {
+    meter: Meter
+    barTicks: Tick
+    grid: VoiceGrid
+    forced?: boolean
+    syncopations?: Syncopations
+  },
 ): { tick: Tick; duration: Duration }[] {
   const pieces: { tick: Tick; duration: Duration }[] = []
   let at = span.start
@@ -221,7 +241,9 @@ export function spellSpan(
     const duration = window
       ? valuesOf(meter, window.tuplet).find((value) => allowedIn(at, value, window, end, meter))
       : valuesOf(meter).find((value) =>
-          forced ? at + ticksOf(value, meter) <= end : allowed(at, value, { meter, barTicks, end }),
+          forced
+            ? at + ticksOf(value, meter) <= end
+            : allowed(at, value, { meter, barTicks, end, syncopations }),
         )
     if (!duration) throw new RangeError(`No value writes ${at}–${span.end} in ${meter}`)
     pieces.push({ tick: at, duration })

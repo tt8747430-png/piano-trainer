@@ -120,6 +120,7 @@ export {
   type MarkPlaces,
 } from './label-shift'
 export { spellSpan as spellRhythm, voiceGrid } from './rhythm'
+export { SYNCOPATIONS, type Syncopations } from './types'
 export {
   CHARACTER_FLAGS,
   CHARACTER_STYLE_IDS,

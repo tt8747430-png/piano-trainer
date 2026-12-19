@@ -6,7 +6,7 @@ import { NOTATION_STYLE, type KeyCancellation } from './beams'
 import type { TimedMusic } from './types'
 
 const G_MAJOR = { tonic: note('G'), minor: false }
-const changingTo = (tonic: string): TimedMusic => ({
+const changingTo = (tonic: Parameters<typeof note>[0]): TimedMusic => ({
   key: G_MAJOR,
   meter: '4/4',
   bars: [
@@ -17,7 +17,7 @@ const changingTo = (tonic: string): TimedMusic => ({
   chords: [],
 })
 
-const cancelled = (tonic: string, keyCancellation: KeyCancellation) =>
+const cancelled = (tonic: Parameters<typeof note>[0], keyCancellation: KeyCancellation) =>
   scoreToMei(notate(changingTo(tonic)), { style: { ...NOTATION_STYLE, keyCancellation } }).includes(
     'keysig.cancelaccid="before"',
   )

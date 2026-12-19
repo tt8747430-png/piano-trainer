@@ -50,6 +50,8 @@ import {
   ENGRAVING_MEASURES,
   MULTI_REST_STYLES,
   KEY_CANCELLATIONS,
+  SYNCOPATIONS,
+  type Syncopations,
   type KeyCancellation,
   type MultiRestStyle,
   type BeamSlant,
@@ -141,6 +143,7 @@ export interface NotationRules {
   readonly unisons?: Unisons
   readonly voiceStems?: VoiceStems
   readonly voiceRests?: VoiceRests
+  readonly syncopations?: Syncopations
   readonly stemThickness?: number
   readonly beamSlant?: BeamSlant
   readonly tieThickness?: number
@@ -183,6 +186,7 @@ const STANDARD_NOTATION: FullNotation = {
   quarterTones: NOTATION_STYLE.quarterTones,
   unisons: 'shared',
   voiceRests: 'shown',
+  syncopations: 'simple',
   stemThickness: NOTATION_STYLE.stemThickness,
   beamSlant: NOTATION_STYLE.beamSlant,
   tieThickness: NOTATION_STYLE.tieThickness,
@@ -217,6 +221,7 @@ export const NOTATION_RULES = [
   'quarterTones',
   'unisons',
   'voiceRests',
+  'syncopations',
   'stemThickness',
   'beamSlant',
   'tieThickness',
@@ -350,6 +355,7 @@ export function savedNotation(saved: unknown): NotationRules | undefined {
   keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
   keep('unisons', oneOf(UNISONS, saved.unisons))
   keep('voiceRests', oneOf(VOICE_RESTS, saved.voiceRests))
+  keep('syncopations', oneOf(SYNCOPATIONS, saved.syncopations))
   for (const measure of ENGRAVING_MEASURES)
     keep(measure, inRange(saved[measure], ENGRAVING_RANGE[measure]))
   keep('beamSlant', oneOf(BEAM_SLANTS, saved.beamSlant))
@@ -507,7 +513,12 @@ export const notationStyleOf = (
   notation: NotationRules | undefined,
   layout: LayoutFormat | undefined,
 ): NotationStyle => {
-  const { unisons: _unisons, voiceRests: _rests, ...rules } = fullNotation(notation)
+  const {
+    unisons: _unisons,
+    voiceRests: _rests,
+    syncopations: _syncopations,
+    ...rules
+  } = fullNotation(notation)
   return { ...rules, lyricsPlace: fullLayout(layout).lyricsPlace }
 }
 
@@ -530,6 +541,7 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   quarterTones: v.optional(v.picklist(QUARTER_TONE_SIGNS)),
   unisons: v.optional(v.picklist(UNISONS)),
   voiceRests: v.optional(v.picklist(VOICE_RESTS)),
+  syncopations: v.optional(v.picklist(SYNCOPATIONS)),
   stemThickness: v.optional(within(ENGRAVING_RANGE.stemThickness)),
   beamSlant: v.optional(v.picklist(BEAM_SLANTS)),
   tieThickness: v.optional(within(ENGRAVING_RANGE.tieThickness)),

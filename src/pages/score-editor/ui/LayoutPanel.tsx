@@ -62,6 +62,7 @@ import {
   PERCENT_MEASURES,
   MULTI_REST_STYLES,
   KEY_CANCELLATIONS,
+  SYNCOPATIONS,
   type EngravingMeasure,
   type TextFont,
   isBuiltInTemplate,
@@ -984,6 +985,17 @@ export function LayoutPanel() {
                 label: t(`layout.beamRestChoices.${each}`),
               }))}
               onChange={(beamRests) => setRule({ beamRests })}
+            />
+            <span>{t('layout.syncopations')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.syncopations')}
+              value={layout.syncopations}
+              options={SYNCOPATIONS.map((each) => ({
+                value: each,
+                label: t(`layout.syncopationChoices.${each}`),
+              }))}
+              onChange={(syncopations) => setRule({ syncopations })}
             />
           </>,
         )}

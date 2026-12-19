@@ -709,6 +709,11 @@
       "toOpen": "Only to a key without sharps or flats",
       "always": "At every key change",
       "never": "Never"
+    },
+    "syncopations": "Syncopations",
+    "syncopationChoices": {
+      "simple": "Off-beat quarter notes as one note",
+      "atBeats": "Split at every beat with a tie"
     }
   },
   "panel": {

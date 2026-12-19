@@ -1,5 +1,6 @@
 import { isLocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
+import type { Syncopations } from '@/shared/lib/notation'
 import {
   isSingleStaff,
   type NotationLayout,
@@ -50,6 +51,7 @@ export interface ResolvedLayout {
   readonly voices?: VoicesShown
   readonly stems?: VoiceStems
   readonly voiceRests?: VoiceRests
+  readonly syncopations?: Syncopations
 }
 
 const CUSTOM_MAX = 16
@@ -189,6 +191,7 @@ export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayo
     ...(scope.format?.voices ? { voices: scope.format.voices } : {}),
     ...(music.notation?.voiceStems ? { stems: music.notation.voiceStems } : {}),
     ...(music.notation?.voiceRests ? { voiceRests: music.notation.voiceRests } : {}),
+    ...(music.notation?.syncopations ? { syncopations: music.notation.syncopations } : {}),
   }
 }
 
@@ -310,4 +313,5 @@ export const notationLayoutOf = (layout: ResolvedLayout): NotationLayout => ({
   ...(layout.voices ? { voices: layout.voices } : {}),
   ...(layout.stems ? { stems: layout.stems } : {}),
   ...(layout.voiceRests ? { voiceRests: layout.voiceRests } : {}),
+  ...(layout.syncopations ? { syncopations: layout.syncopations } : {}),
 })
