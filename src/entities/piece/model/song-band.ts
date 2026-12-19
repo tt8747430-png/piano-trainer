@@ -1,6 +1,7 @@
 import { defaultStyleId } from '@/entities/pattern/@x/piece'
 import { isRecord } from '@/shared/lib'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
+import { BAND_TEMPO } from './band-tempo'
 
 export const BAND_PARTS = ['piano', 'bass', 'drums'] as const
 export type BandPart = (typeof BAND_PARTS)[number]
@@ -25,7 +26,6 @@ export interface SongBand {
   readonly transpose: number
 }
 
-export const BAND_TEMPO = { min: 40, max: 240 } as const
 export const BAND_PLAYS = 8
 export const TRANSPOSE_RANGE = TRANSPOSITION_RANGE
 

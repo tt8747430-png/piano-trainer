@@ -387,7 +387,6 @@ export { playedRecording } from './model/recordings'
 export {
   BAND_PARTS,
   BAND_PLAYS,
-  BAND_TEMPO,
   bandTempo,
   COUNT_INS,
   defaultBand,
@@ -397,6 +396,7 @@ export {
   type PartLevel,
   type SongBand,
 } from './model/song-band'
+export { BAND_TEMPO } from './model/band-tempo'
 export {
   chordTrackOf,
   chordTrackOfSong,
@@ -405,7 +405,6 @@ export {
   type ChordTrack,
 } from './model/chord-track'
 export {
-  EMPTY_TRACK,
   IN_HAND,
   MOST_CHORD_TRACKS,
   MOST_RECENT_TRACKS,
