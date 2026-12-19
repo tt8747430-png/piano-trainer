@@ -11,8 +11,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
 - Reached: T9 merged (26d150301), migration 040000 live; T8b and en-strings agents resumed; next: movement players control, flowBreak none
-- Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
-- Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (100%); T8 steps 6-9: pages, instruments, flows (35%); Parity 8-18: engraving and notation options (0%)
+- Checklist: Whole plan 12/56 (21%) · now T8 wrap-up
+- Steps: Merge T9: one way to save a move (0%); Choose who plays in each movement (0%); Merge T8b: chord sheets become songs (0%); Merge English strings review, part 1 (0%); Keep movements on one page when asked (0%); Read and write MusicXML instrument changes (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-20; local session) "And report your progress." (Answered: T9 merged and live; T8 ~90%; T8b and en strings part 1 resumed.)
@@ -129,7 +129,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' still breaks the page (needs movements engraved together in one pass); no movement-heading frame; movement players applied (editor control for them left); progress, annotations and loops per movement; MIDI and audio export of every movement done; MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement; later movements' credits (done)
+- [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' still breaks the page. Design: Verovio 6.4's mdivAll engraves several <mdiv>s on one page (probed in Node, scratchpad vrv/mdiv.mjs); our pipeline draws one Score per movement, so either mei.ts writes one <mdiv> per movement with movement-scoped ids, or engravedPages composes the next movement's first systems into the free space of the last page (Verovio select measureRange). Needs a browser check of the PDF before it ships; no movement-heading frame; movement players applied (editor control for them left); progress, annotations and loops per movement; MIDI and audio export of every movement done; MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement; later movements' credits (done)
 - [ ] [after-step8] All done (T10 merged 2026-12-20). Done: endings 1.,3. (7b13d3087), senza misura (653f79087), playback options (2a205eb2c), Key.mode (e410b7637)
 - [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes both ways (score-instruments per part, <instrument id> on notes, <instrument-change> in <sound>), read and write together; after T9 merges (same reader/writer). Import makes no players today, so this adds players only for doubling parts. (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
