@@ -6,6 +6,7 @@ import { courseById } from '@/entities/course'
 import {
   figureBook,
   partOfShelf,
+  patternFacts,
   patternGroups,
   patternsIn,
   selectHidden,
@@ -58,6 +59,7 @@ export function useAccompanimentLibrary(): {
   ): LibraryItem => {
     const favourite = favourites.list.includes(pattern.id)
     const editable = repository.editing(pattern.id) !== undefined
+    const { texture, feel } = patternFacts(pattern.pattern)
     return {
       id: patternItemId(pattern.id),
       name: localText(pattern.name, locale),
@@ -65,6 +67,8 @@ export function useAccompanimentLibrary(): {
       group,
       ...(stage ? { stage } : {}),
       extra: hands(pattern),
+      ...(texture ? { texture } : {}),
+      feel,
       words: [shelf],
       picture: editable
         ? { icon: UserRound, paint: 'sand' }

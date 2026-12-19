@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { PATTERN_FEELS, PATTERN_TEXTURES } from '@/entities/pattern'
 import { STAGES } from '@/entities/step'
 import { useSetSearch } from '@/shared/lib'
 import {
@@ -17,6 +18,7 @@ import {
   RECENT,
   HIDDEN,
   KEY_MODES,
+  LIBRARY_FILTERS_OFF,
   PERSONAL,
   PRACTICE_SORTS,
   type LibraryGroup,
@@ -35,6 +37,7 @@ export function LibrarySearch({
   groupWord,
   levels,
   modes,
+  facts,
   screen,
   names,
   personal,
@@ -48,6 +51,7 @@ export function LibrarySearch({
   groupWord: GroupWord
   levels: boolean
   modes: boolean
+  facts: boolean
   screen: string
   names: Readonly<Record<string, string>>
   personal: boolean
@@ -90,6 +94,20 @@ export function LibrarySearch({
           name: t(`practice:library.keyMode.${view.mode}`),
           off: () => set({ mode: 'any' }),
         },
+    view.texture === 'any'
+      ? null
+      : {
+          id: 'texture',
+          name: t(`practice:library.texture.${view.texture}`),
+          off: () => set({ texture: 'any' }),
+        },
+    view.feel === 'any'
+      ? null
+      : {
+          id: 'feel',
+          name: t(`practice:library.feel.${view.feel}`),
+          off: () => set({ feel: 'any' }),
+        },
     shown.place === ALL || placeName === undefined || placeChips.includes(shown.place)
       ? null
       : { id: 'place', name: placeName, off: () => set({ place: ALL }) },
@@ -115,9 +133,7 @@ export function LibrarySearch({
             on={count > 0}
             onClear={() =>
               set(
-                styles && count > 0
-                  ? { stage: 'any', mode: 'any', place: ALL }
-                  : { stage: 'any', mode: 'any' },
+                styles && count > 0 ? { ...LIBRARY_FILTERS_OFF, place: ALL } : LIBRARY_FILTERS_OFF,
               )
             }
             show={
@@ -169,6 +185,43 @@ export function LibrarySearch({
               </FilterChoice>
             ))}
           </FilterGroup>
+        ) : null}
+        {facts ? (
+          <>
+            <FilterGroup title={t('practice:library.texture.label')}>
+              <FilterChoice
+                pressed={view.texture === 'any'}
+                onPress={() => set({ texture: 'any' })}
+              >
+                {t('practice:library.texture.any')}
+              </FilterChoice>
+              {PATTERN_TEXTURES.map((texture) => (
+                <FilterChoice
+                  key={texture}
+                  pressed={view.texture === texture}
+                  onPress={() => set({ texture })}
+                  count={shown.textureCounts[texture]}
+                >
+                  {t(`practice:library.texture.${texture}`)}
+                </FilterChoice>
+              ))}
+            </FilterGroup>
+            <FilterGroup title={t('practice:library.feel.label')}>
+              <FilterChoice pressed={view.feel === 'any'} onPress={() => set({ feel: 'any' })}>
+                {t('practice:library.feel.any')}
+              </FilterChoice>
+              {PATTERN_FEELS.map((feel) => (
+                <FilterChoice
+                  key={feel}
+                  pressed={view.feel === feel}
+                  onPress={() => set({ feel })}
+                  count={shown.feelCounts[feel]}
+                >
+                  {t(`practice:library.feel.${feel}`)}
+                </FilterChoice>
+              ))}
+            </FilterGroup>
+          </>
         ) : null}
         {styles ? (
           <FilterGroup title={t('practice:library.table.style')}>
