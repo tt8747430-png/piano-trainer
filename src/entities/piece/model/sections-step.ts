@@ -4,6 +4,7 @@ import { isMeter } from '@/shared/lib/music'
 import { isKeyText } from './key-text'
 import { barMarkOfToken, NO_CHORD } from './bar-tokens'
 import { framesOfPageBreaks, WRITTEN_PAGE_BREAK } from './frame-breaks-step'
+import { layoutWordsOfMusic } from './layout-words-step'
 import { changesOntoBars, meterChangeText } from './bar-changes-step'
 import { tempoOntoBars } from './tempo-step'
 import { spansOfFlags } from './spans-step'
@@ -137,7 +138,9 @@ export function sectionsIntoLines(body: Body): Body {
 
 export const sharedMusicInBars = (music: unknown): unknown =>
   isRecord(music)
-    ? framesOfPageBreaks(
-        textStylesOfFlags(spansOfFlags(tempoOntoBars(changesOntoBars(sectionsIntoLines(music))))),
+    ? layoutWordsOfMusic(
+        framesOfPageBreaks(
+          textStylesOfFlags(spansOfFlags(tempoOntoBars(changesOntoBars(sectionsIntoLines(music))))),
+        ),
       )
     : music

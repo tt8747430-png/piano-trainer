@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 import {
+  barsAndChordSymbolsRenamed,
   personalLibraryFoldRenamed,
   countdownHeard,
   countInBecomesCountdown,
@@ -171,5 +172,28 @@ describe('settings version 81 to 82', () => {
 
   it('leaves a save it cannot read as it is', () => {
     expect(personalLibraryFoldRenamed('broken')).toBe('broken')
+  })
+})
+
+describe('settings version 82 to 83', () => {
+  it('names chord symbols, the bars palette and its fold in the glossary’s words', () => {
+    expect(
+      barsAndChordSymbolsRenamed({
+        scoreView: { chordNames: false, lyrics: true },
+        paletteCategory: 'measures',
+        foldedSections: ['palette.measures', 'palette.notes'],
+      }),
+    ).toStrictEqual({
+      scoreView: { lyrics: true, chordSymbols: false },
+      paletteCategory: 'bars',
+      foldedSections: ['palette.bars', 'palette.notes'],
+    })
+  })
+
+  it('leaves other categories and a save it cannot read as they are', () => {
+    expect(barsAndChordSymbolsRenamed({ paletteCategory: 'notes' })).toStrictEqual({
+      paletteCategory: 'notes',
+    })
+    expect(barsAndChordSymbolsRenamed('broken')).toBe('broken')
   })
 })
