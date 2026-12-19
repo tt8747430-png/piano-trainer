@@ -737,6 +737,11 @@ const lessonRoute = createRoute({
   beforeLoad: ({ params, context }) => findLesson(context, params.lessonId),
   component: lazyRouteComponent(learnScreens, 'LessonPage'),
 })
+const glossaryRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/glossary',
+  component: lazyRouteComponent(learnScreens, 'GlossaryPage'),
+})
 const courseRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/courses/$courseId',
@@ -985,6 +990,7 @@ const routeTree = rootRoute.addChildren([
     patternRoute,
     editPatternRoute,
     lessonRoute,
+    glossaryRoute,
     courseLessonRoute,
     lessonEditRoute,
     courseLessonEditRoute,

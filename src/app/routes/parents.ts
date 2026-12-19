@@ -216,6 +216,7 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
 
   '/shell/levels/$levelId': toLearn,
   '/shell/courses': toLearn,
+  '/shell/glossary': toLearn,
   '/shell/lessons/$lessonId': async (from) => {
     const { lessonPlace } = await import('./learn-screens')
     const course = text(from.search.course)
