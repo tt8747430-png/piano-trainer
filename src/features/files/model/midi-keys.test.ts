@@ -26,7 +26,7 @@ describe('key signatures in MIDI', () => {
       names: { staff: () => 'Staff', rh: 'Right hand', lh: 'Left hand' },
     })
     const draft = readDraft(readSong(songOfMidi(midi, 'keys.mid')).song.music)
-    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    const bars = draft.sections.flatMap((section) => section.systems.flat())
     expect(keySymbol(draft.key)).toBe('E♭')
     expect(
       bars.flatMap((bar, i) => (bar.keyChange ? [[i, keySymbol(bar.keyChange)]] : [])),

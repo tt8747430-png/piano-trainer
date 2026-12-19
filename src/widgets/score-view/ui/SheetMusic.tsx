@@ -21,7 +21,7 @@ import { labelRow, ScoreView, type Picked } from '@/shared/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
 import { keepsLoop } from '../model/keeps-loop'
 import { verdictHeads } from '../model/verdict-heads'
-import { SheetLines } from './SheetLines'
+import { SheetSystems } from './SheetSystems'
 import { PedalMarks } from './PedalMarks'
 import { CircledNotes, NoteVerdicts } from './NoteVerdicts'
 import { SheetOverlay } from './SheetOverlay'
@@ -153,7 +153,7 @@ export function SheetMusic({
     return (
       <>
         {pedalMarks}
-        <SheetLines
+        <SheetSystems
           score={score}
           performance={performance}
           staves={staves}
@@ -198,7 +198,7 @@ export function SheetMusic({
               key: 'across',
               content: (
                 <div ref={line} className="relative" style={{ paddingTop: rowAt(scale) }}>
-                  <MagicMargin line={line} />
+                  <MagicMargin system={line} />
                   <ScoreView
                     score={score}
                     scale={scale}

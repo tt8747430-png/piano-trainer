@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useReportError } from '@/shared/lib/error-reports'
 import type { Midi, Tick, TimeSignature } from '@/shared/lib/music'
-import type { NextLine, Score, StaffId, StaffLabels } from '@/shared/lib/notation'
+import type { NextSystem, Score, StaffId, StaffLabels } from '@/shared/lib/notation'
 import { PageStyles, usePageText } from '../page-text'
 import { useSameWhileEqual } from '../use-same-while-equal'
 import { drawnStaves } from './drawn-staves'
@@ -54,7 +54,7 @@ export function ScoreView({
   staff?: StaffId | undefined
   staves?: readonly StaffId[] | undefined
   timeBefore?: TimeSignature | undefined
-  next?: NextLine | undefined
+  next?: NextSystem | undefined
   labels?: StaffLabels | undefined
   fill?: number | undefined
   selected?:
@@ -76,7 +76,7 @@ export function ScoreView({
   const [engraving, setEngraving] = useState<Engraving>({ status: 'loading' })
   const beforeCount = timeBefore?.count
   const beforeUnit = timeBefore?.unit
-  const nextLine = useSameWhileEqual<NextLine | undefined>(
+  const nextSystem = useSameWhileEqual<NextSystem | undefined>(
     next ? { key: next.key, time: next.time, clefs: next.clefs } : undefined,
   )
   const shownLabels = useSameWhileEqual(labels)
@@ -107,7 +107,7 @@ export function ScoreView({
           beforeCount === undefined || beforeUnit === undefined
             ? undefined
             : { count: beforeCount, unit: beforeUnit },
-        next: nextLine,
+        next: nextSystem,
         labels: shownLabels,
         fill,
         gap,
@@ -136,7 +136,7 @@ export function ScoreView({
     drawn,
     beforeCount,
     beforeUnit,
-    nextLine,
+    nextSystem,
     shownLabels,
     fill,
     gap,

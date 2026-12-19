@@ -253,8 +253,8 @@ export function parseChart(piece: ChartPiece): Chart {
     ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
     ...(rests.length > 0 ? { rests } : {}),
     sections: sections.map((section) => ({
-      lines: section.lines.map((line) =>
-        line.map((bar) => {
+      systems: section.lines.map((system) =>
+        system.map((bar) => {
           const clef = clefs[index]
           const over = barHands(ossia, index)
           const written = barHands(hands, index++)

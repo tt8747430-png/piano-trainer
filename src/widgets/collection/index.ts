@@ -35,7 +35,6 @@ export { useNewLearnItemActions } from './ui/use-new-learn-item-actions'
 export { EntryRow } from './ui/EntryRow'
 export { useEntryFace } from './ui/use-entry-face'
 
-export { StaffList, type StaffGroupHead, type StaffRow } from './ui/StaffList'
 export { usePracticeVisits } from './ui/use-practice-visits'
 export { GearButton, SettingsGear } from './ui/SettingsGear'
 export { PianoButton } from './ui/PianoButton'

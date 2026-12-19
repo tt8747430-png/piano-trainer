@@ -30,4 +30,4 @@ export { useTrainerHow } from './ui/use-trainer-how'
 export { SheetLayoutTools } from './ui/SheetLayoutTools'
 
 export { ViewPanel, ViewSection } from './ui/ViewSection'
-export { EditingViewContext, OwnLayoutContext, type OwnLayout } from './model/layout-context'
+export { EditingViewContext, OwnLayoutContext } from './model/layout-context'

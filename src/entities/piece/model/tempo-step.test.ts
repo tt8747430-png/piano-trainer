@@ -48,7 +48,7 @@ describe('the step that moves tempo marks off the notes', () => {
     const lines = ['{verse} C {tempo=100 at=2} F', 'G C']
     expect(once).toMatchObject({ lines })
     const chart = chartOf({ ...SONG, id: 'moved', kind: 'song', title: 'Moved', key: 'C', lines })
-    expect(chart.sections[0]?.lines[0]?.[1]?.tempoChanges).toEqual([{ tempo: 100, at: 20160 }])
+    expect(chart.sections[0]?.systems[0]?.[1]?.tempoChanges).toEqual([{ tempo: 100, at: 20160 }])
   })
 
   it('moves the tempo marks of the song’s versions too', () => {
@@ -89,7 +89,7 @@ describe('the step that moves tempo marks off the notes', () => {
     const lines = ['{verse} G "la" C "li" :| {tempo=120} D G']
     expect(tempoOntoBars(body)).toMatchObject({ lines })
     const chart = chartOf({ ...SONG, id: 'moved', kind: 'song', title: 'Moved', key: 'C', lines })
-    expect(chart.sections[0]?.lines[0]?.[2]?.tempoChanges).toEqual([{ tempo: 120 }])
+    expect(chart.sections[0]?.systems[0]?.[2]?.tempoChanges).toEqual([{ tempo: 120 }])
   })
 
   it('makes a tempo mark on the first note the song’s own tempo, not an opening change', () => {

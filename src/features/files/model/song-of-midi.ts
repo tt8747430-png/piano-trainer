@@ -50,7 +50,7 @@ export interface MidiImportChoice {
 export const MIDI_IMPORT: MidiImportChoice = { split: midi(60), quantize: 'auto', chords: false }
 const BASS_BELOW: Midi = midi(60)
 const MIDI_TEMPO = 120
-const BARS_PER_LINE = 4
+const BARS_PER_SYSTEM = 4
 
 function takeOf(parts: readonly MidiPart[], msPerTick: number, tempo: number, meter: Meter): Take {
   const notes = parts
@@ -291,8 +291,8 @@ export function songOfMidi(
       })
       return {
         mark: { kind: 'verse' },
-        lines: Array.from({ length: Math.ceil(section.bars / BARS_PER_LINE) }, (_, i) =>
-          bars.slice(i * BARS_PER_LINE, (i + 1) * BARS_PER_LINE),
+        systems: Array.from({ length: Math.ceil(section.bars / BARS_PER_SYSTEM) }, (_, i) =>
+          bars.slice(i * BARS_PER_SYSTEM, (i + 1) * BARS_PER_SYSTEM),
         ),
       }
     }),

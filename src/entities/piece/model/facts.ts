@@ -58,7 +58,7 @@ function stretchesOf(sections: ReturnType<typeof chartOf>['sections'], key: Key)
   }
   let inKey = key
   for (const section of sections) {
-    for (const bar of section.lines.flat()) {
+    for (const bar of section.systems.flat()) {
       if (bar.keyChange) inKey = bar.keyChange
       if (open && !sameKey(open.key, inKey)) close()
       const at = all.length
@@ -84,7 +84,7 @@ export function factsOf(piece: Piece): PieceFacts {
   const found = known.get(piece)
   if (found) return found
   const chart = chartOf(piece)
-  const bars = chart.sections.flatMap((section) => section.lines.flat())
+  const bars = chart.sections.flatMap((section) => section.systems.flat())
   const facts: PieceFacts = {
     bars,
     chords: chordsOnce(chordsOf(chart)),

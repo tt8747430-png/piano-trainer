@@ -115,7 +115,7 @@ export { SPAN_FLAGS, type SpanFlag } from './model/spans'
 export { passesLimited, playedOnPass } from './model/passes'
 
 export { transpose } from './model/settings'
-export { firstLine } from './model/first-line'
+export { firstSystem } from './model/first-system'
 export { draftChanges, recordMoment } from './model/moments'
 export { ACCOMPANY_SCOPES, scopeSpan, type AccompanyScope } from './model/accompany'
 export { type OssiaEdit } from './model/ossia'
@@ -205,3 +205,91 @@ export { HELP_ROWS, type HelpCaps, type HelpRow } from './model/command-help'
 export { fieldClosedBy, type FieldKind, type FieldsShown } from './model/fields'
 export { markOn } from './model/mark-on'
 export { chosenMarks } from './model/chosen-marks'
+export type { SheetField } from './model/sheet-field'
+export {
+  editorTarget,
+  type EditorTarget,
+  savedMusic,
+  savingTo,
+  exampleTarget,
+  originalTarget,
+} from './model/editor-target'
+export {
+  EDITOR_PANELS,
+  type EditSearch,
+  type EditorPanel,
+  type ExampleSearch,
+} from './model/edit-search'
+export { arrangeDraft } from './model/arrange-draft'
+export {
+  helpShortcuts,
+  commandKeysSaid,
+  boundShortcuts,
+  commandLabel,
+  sayText,
+} from './model/command-shortcuts'
+export { useEditorKeys } from './model/use-editor-keys'
+export { useValueWord } from './model/use-value-word'
+export { VALUE_GLYPHS, VALUE_WORDS } from './model/value-words'
+export {
+  useEditorState,
+  type Heard,
+  useScoreEditorContext,
+  type EditorDialog,
+  type ScoreEditorValue,
+  type CreditsFrom,
+  ScoreEditorContext,
+} from './model/editor-context'
+export {
+  TAKES_PAGE,
+  type EditorTakes,
+  type TakesPage,
+  type WriteChoice,
+  type WrittenBars,
+} from './model/editor-takes'
+export { usePalettePanel } from './model/use-palette-panel'
+export { printedBarStart, caretSaid, barBeatOf } from './model/caret-said'
+export { layerInSight, rowsInSight, EVERY_STAFF } from './model/rows-in-sight'
+export { clockTime } from './model/clock-time'
+export { useLayerName, useSheetLayerName, LayerNames } from './model/use-layer-name'
+export { useStaffHeads } from './model/use-staff-heads'
+export { useCommentForm } from './model/comment-form'
+export { useComments, useCurrentComment, useCommentShortcuts } from './model/use-comments'
+export { ACTION_BUTTON, UndoKeys, EditActions, Sep } from './ui/EditActions'
+export { useCommand, useCommandLabel, useCommandView } from './model/use-command'
+export {
+  isPaletteCategory,
+  isNotationCategory,
+  categoryWait,
+  NOTATION_CATEGORIES,
+  PALETTE_CATEGORIES,
+  RECENT_FROM,
+  type PaletteCategory,
+  isJumpWords,
+  JUMP_SIGNS,
+  JUMP_WORDS,
+} from './model/palette-categories'
+export { CATEGORY_HOOK, CATEGORY_TAB_HOOK, DOCKED_FIELD_HOOK } from './model/dom-hooks'
+export {
+  noteRanges,
+  instrumentCount,
+  NEW_INSTRUMENTS,
+  instrumentNamed,
+} from './model/instrument-ranges'
+export { useKeyAt } from './model/use-key-at'
+export { useSignatureFrom } from './model/use-signature-from'
+export {
+  lassoHits,
+  type LassoBox,
+  type LassoHit,
+  chooseNoteAt,
+  lassoTarget,
+  nearestInBar,
+  noteDropTarget,
+} from './model/note-drop'
+export { useRemoveStaff } from './model/use-remove-staff'
+export { TempoChangePopover, TempoPopover } from './ui/TempoPopover'
+export { tempoAtCaret } from './model/caret-marks'
+export { useClefAt } from './model/use-clef-at'
+export { PickerActions, SignPicker } from './ui/SignPicker'
+export { CHOSEN_MENU, PLACE_MENU, type MenuEntry } from './model/score-menu'

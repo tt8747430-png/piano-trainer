@@ -19,8 +19,8 @@ function barStarts(draft: Draft): Tick[] {
   const starts: Tick[] = []
   let at = 0
   for (const section of draft.sections)
-    for (const line of section.lines)
-      for (const bar of line) {
+    for (const system of section.systems)
+      for (const bar of system) {
         starts.push(at)
         at += bar.ticks
       }
@@ -51,7 +51,7 @@ function noteWords(draft: Draft): Map<string, Tick> {
 
 const chordWords = (draft: Draft): string[] =>
   draft.sections.flatMap((section) =>
-    section.lines.flatMap((line) => line.map((bar) => JSON.stringify(bar.chords))),
+    section.systems.flatMap((system) => system.map((bar) => JSON.stringify(bar.chords))),
   )
 
 export function draftChanges(before: Draft, after: Draft): DraftChanges {

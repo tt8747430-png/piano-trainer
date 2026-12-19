@@ -132,11 +132,11 @@ export function musicXmlOf(
   const format = formatOf(music.layouts, layout.ref)
   const placed = barsOf(draft)
   const firstBar = (section: number) => placed.findIndex((bar) => bar.section === section)
-  const lineStarts = placed
+  const systemStarts = placed
     .filter(
       (bar, index) =>
         index > 0 &&
-        (bar.line !== placed[index - 1]?.line || bar.section !== placed[index - 1]?.section),
+        (bar.system !== placed[index - 1]?.system || bar.section !== placed[index - 1]?.section),
     )
     .map((bar) => bar.index)
   const timed = draftMusic(draft)
@@ -169,7 +169,7 @@ export function musicXmlOf(
         text: names.headings[section] ?? '',
       }))
       .filter((heading) => heading.text !== '' && heading.measure >= 0),
-    lineStarts,
+    systemStarts,
     appData: writeSongFileData(songFileData(draft)),
     software: SOFTWARE,
     page: pageOf(format, layout.kind),

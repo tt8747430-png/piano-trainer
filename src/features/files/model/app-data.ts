@@ -20,14 +20,14 @@ export function songFileData(draft: Draft): SongFileData {
   const methods: [number, number, string][] = []
   const sections = draft.sections.map((section) => ({
     heading: section.mark,
-    lines: section.lines.map((line) => {
-      for (const bar of line) {
+    lines: section.systems.map((system) => {
+      for (const bar of system) {
         bar.chords.forEach((chord, place) => {
           if (chord.method) methods.push([index, place, chord.method])
         })
         index += 1
       }
-      return line.length
+      return system.length
     }),
   }))
   const bars = barsOf(draft)

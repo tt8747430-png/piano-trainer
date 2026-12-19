@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { selectRoomLeft, useTakes } from '@/entities/take'
 import { isMidiConnected, useMidiConnection } from '@/features/playback'
 import { say } from '@/shared/ui'
-import { useScoreEditorContext } from './editor-context'
+import { useScoreEditorContext } from '@/features/edit-score'
 
 interface RecordTake {
   readonly connected: boolean

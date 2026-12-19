@@ -46,9 +46,9 @@ export function reharmonize(written: Chart, changed: Chart): Chart {
       if (!other) return section
       return {
         ...section,
-        lines: section.lines.map((line, row) =>
-          line.map((bar, at) => {
-            const twin = other.lines[row]?.[at]
+        systems: section.systems.map((system, row) =>
+          system.map((bar, at) => {
+            const twin = other.systems[row]?.[at]
             return twin ? reharmonizedBar(bar, twin) : bar
           }),
         ),

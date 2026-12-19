@@ -21,8 +21,8 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/shared/ui/primitives/dropdown-menu'
-import { NoteInputKeys } from './NoteInputKeys'
-import { ACTION_BUTTON, EditActions, Sep } from './EditActions'
+import { NoteInputKeys } from '@/widgets/score-panels'
+import { ACTION_BUTTON, EditActions, Sep } from '@/features/edit-score'
 
 export function EditorToolbar({
   zoom,

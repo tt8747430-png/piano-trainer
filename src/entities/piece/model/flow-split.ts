@@ -31,14 +31,14 @@ const notesIn = (notes: readonly DraftNote[], window: Window): DraftNote[] =>
 function sectionsIn(draft: Draft, from: number, to: number): DraftSection[] {
   let index = 0
   return draft.sections.flatMap((section) => {
-    const lines = section.lines.flatMap((line) => {
-      const kept = line.filter(() => {
+    const systems = section.systems.flatMap((system) => {
+      const kept = system.filter(() => {
         const at = index++
         return at >= from && at <= to
       })
       return kept.length > 0 ? [kept] : []
     })
-    return lines.length > 0 ? [{ ...section, lines }] : []
+    return systems.length > 0 ? [{ ...section, systems }] : []
   })
 }
 
@@ -50,10 +50,10 @@ function opening(bar: DraftBar): DraftBar {
 
 function withOpening(sections: DraftSection[]): DraftSection[] {
   const [first, ...others] = sections
-  const [line, ...lines] = first?.lines ?? []
-  const [bar, ...bars] = line ?? []
+  const [system, ...systems] = first?.systems ?? []
+  const [bar, ...bars] = system ?? []
   if (!first || !bar) return sections
-  return [{ ...first, lines: [[opening(bar), ...bars], ...lines] }, ...others]
+  return [{ ...first, systems: [[opening(bar), ...bars], ...systems] }, ...others]
 }
 
 function tempoAt(draft: Draft, from: number): Pick<Draft, 'tempo' | 'tempoUnit' | 'tempoText'> {

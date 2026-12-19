@@ -133,7 +133,7 @@ export interface MusicXmlOptions {
   readonly pianoName?: string
   readonly pianoHidden?: boolean
   readonly headings?: readonly { readonly measure: number; readonly text: string }[]
-  readonly lineStarts?: readonly number[]
+  readonly systemStarts?: readonly number[]
   readonly style?: NotationStyle
   readonly styles?: StyleLayers
   readonly appData?: string
@@ -612,7 +612,7 @@ class PartWriter {
   private measure(measure: Measure, index: number, number: number): string {
     const out: string[] = []
     if (measure.frameBreak && index > 0) out.push(tag('print', { 'new-page': 'yes' }))
-    else if (this.options.lineStarts?.includes(index) && index > 0)
+    else if (this.options.systemStarts?.includes(index) && index > 0)
       out.push(tag('print', { 'new-system': 'yes' }))
     const before = this.score.measures[index - 1]
     const left = [

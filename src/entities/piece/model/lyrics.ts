@@ -104,7 +104,7 @@ export function sungLine<N extends Placed & { readonly lyrics?: NoteLyrics }>(
 }
 
 const barsOf = (chart: Chart): ChartBar[] =>
-  chart.sections.flatMap((section) => section.lines.flat())
+  chart.sections.flatMap((section) => section.systems.flat())
 
 type SungHand = 'rh' | 'lh'
 
@@ -150,7 +150,7 @@ export function withHandLyrics(
     ...chart,
     sections: chart.sections.map((section) => ({
       ...section,
-      lines: section.lines.map((line) => line.map(sung)),
+      systems: section.systems.map((system) => system.map(sung)),
     })),
   }
 }

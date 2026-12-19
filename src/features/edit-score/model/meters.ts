@@ -53,8 +53,8 @@ function rescaled(draft: Draft, meter: Meter): Draft | null {
       tempoUnit: draft.tempoUnit ?? beatUnit(draft.meter),
       sections: draft.sections.map((section) => ({
         ...section,
-        lines: section.lines.map((line) =>
-          line.map((bar) => ({
+        systems: section.systems.map((system) =>
+          system.map((bar) => ({
             ...bar,
             ticks: scale(bar.ticks),
             chords: bar.chords.map((chord) => ({ ...chord, at: scale(chord.at) })),
@@ -106,7 +106,7 @@ function withBarMarks(draft: Draft, change: (bar: DraftBar, index: number) => Dr
     ...draft,
     sections: draft.sections.map((section) => ({
       ...section,
-      lines: section.lines.map((line) => line.map((bar) => change(bar, index++))),
+      systems: section.systems.map((system) => system.map((bar) => change(bar, index++))),
     })),
   }
 }

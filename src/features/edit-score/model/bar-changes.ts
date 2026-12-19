@@ -13,7 +13,7 @@ function withBar(draft: Draft, change: (bar: DraftBar, index: number) => DraftBa
     ...draft,
     sections: draft.sections.map((section) => ({
       ...section,
-      lines: section.lines.map((line) => line.map((bar) => change(bar, at++))),
+      systems: section.systems.map((system) => system.map((bar) => change(bar, at++))),
     })),
   }
 }

@@ -37,7 +37,7 @@ function walkChart(root: SpelledNote, kind: ScaleKind, chordSize: ChordSize): Ch
   const bars = WALK_DEGREES.map((degree) =>
     wholeBar(scaleChordAt(root, kind, degree, SIZE_NOTES[chordSize])),
   )
-  return { key: scaleKey(root, kind), meter: '4/4', sections: [{ lines: fourToALine(bars) }] }
+  return { key: scaleKey(root, kind), meter: '4/4', sections: [{ systems: fourToALine(bars) }] }
 }
 
 export function arrangeWalk(choice: WalkChoice, patterns: Patterns): Performance {

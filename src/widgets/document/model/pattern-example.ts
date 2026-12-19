@@ -14,12 +14,12 @@ const BOTH = audibleHands('both')
 
 export function patternOpening(piece: Piece, pattern: PatternId): PatternOpening {
   const performance = arrangePiece(piece, { ...ownChoice(piece), pattern }, catalogPatterns)
-  const secondLine = performance.bars.find((bar) => bar.section > 0 || bar.line > 0)
+  const secondSystem = performance.bars.find((bar) => bar.section > 0 || bar.system > 0)
   const { sounds } = schedule(performance, {
     tempo: piece.tempo,
     hands: BOTH,
     fromTick: performance.notes.find((n) => isAudible(n, BOTH))?.startTick ?? 0,
-    toTick: secondLine?.startTick ?? performance.totalTicks,
+    toTick: secondSystem?.startTick ?? performance.totalTicks,
   })
   const keys = [
     ...new Set(sounds.flatMap((sound) => (sound.kind === 'note' ? [sound.midi] : []))),

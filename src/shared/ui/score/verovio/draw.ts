@@ -9,7 +9,7 @@ import {
   type NotationStyle,
   type PageText,
   type StyleLayers,
-  type NextLine,
+  type NextSystem,
   type Score,
   type StaffId,
   type StaffLabels,
@@ -51,7 +51,7 @@ export interface DrawOptions {
   readonly spell?: NoteSpeller | undefined
   readonly staves: readonly StaffId[]
   readonly timeBefore?: TimeSignature | undefined
-  readonly next?: NextLine | undefined
+  readonly next?: NextSystem | undefined
   readonly fill?: number | undefined
   readonly labels?: StaffLabels | undefined
   readonly gap?: number | undefined
@@ -72,7 +72,7 @@ export async function drawScore(
   options: DrawOptions,
   signal: AbortSignal,
 ): Promise<ScoreLayout | null> {
-  const meiOf = (next: NextLine | undefined) =>
+  const meiOf = (next: NextSystem | undefined) =>
     scoreToMei(score, {
       staves: options.staves,
       fingers: options.fingers,

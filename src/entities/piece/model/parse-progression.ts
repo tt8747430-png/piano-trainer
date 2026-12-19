@@ -12,7 +12,7 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 import { readBeats, ticksIn } from './beats'
-import { fourToALine } from './chart-layout'
+import { fourToASystem } from './chart-layout'
 import { ContentError, type ContentPosition } from './content-error'
 import { readChangeMark, withChangeMark, type ChangeMarks } from './change-marks'
 import {
@@ -105,11 +105,11 @@ export function parseProgression(piece: DegreePiece, size: ChordSize): Chart {
     return first ? [{ ...changes, ...first }, ...rest] : []
   }
   const sectionOf = ({ lines }: MarkedSection, s: number): ChartSection => ({
-    lines: lines.map((line, l) => lineOf(line, { section: s + 1, line: l + 1 })),
+    systems: lines.map((line, l) => lineOf(line, { section: s + 1, line: l + 1 })),
   })
   const sections =
     typeof piece.progression === 'string'
-      ? [{ lines: fourToALine(barsOf(piece.progression, key, meter, {})) }]
+      ? [{ systems: fourToASystem(barsOf(piece.progression, key, meter, {})) }]
       : markedSections(piece.progression).map(sectionOf)
   return { key: pieceKey(piece), meter: piece.meter, sections }
 }

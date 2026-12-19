@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { asChartPiece, isDegreePiece, pieceKey, type Piece, readDraft } from '@/entities/piece'
-import { firstLine, transpose } from '@/features/edit-score'
+import { firstSystem, transpose } from '@/features/edit-score'
 import { transposedKey, transposition, type SpelledNote } from '@/shared/lib/music'
 import { Button } from '@/shared/ui/primitives/button'
 import { TransposeFields } from '@/widgets/player'
-import { PreviewLine } from '@/widgets/score-view'
+import { PreviewSystem } from '@/widgets/score-view'
 
 interface TransposeChange {
   transpose?: number
@@ -35,7 +35,10 @@ export function TransposePage({
     () => readDraft(isDegreePiece(piece) ? asChartPiece(piece) : piece),
     [piece],
   )
-  const preview = useMemo(() => firstLine(transpose(written, by, applies)), [written, by, applies])
+  const preview = useMemo(
+    () => firstSystem(transpose(written, by, applies)),
+    [written, by, applies],
+  )
   const changed = by !== played || applies.key !== signature || applies.chords !== chordSymbols
   const apply = () => {
     onChange({
@@ -56,7 +59,7 @@ export function TransposePage({
         onSignature={(on) => setApplies({ ...applies, key: on })}
         onChordSymbols={(on) => setApplies({ ...applies, chords: on })}
       />
-      {preview ? <PreviewLine draft={preview} /> : null}
+      {preview ? <PreviewSystem draft={preview} /> : null}
       <Button disabled={!changed} onClick={apply}>
         {t('editor:transpose.apply')}
       </Button>

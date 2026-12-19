@@ -1,7 +1,7 @@
 import { dataHook } from './data-hook'
 
 export type HookedSlot =
-  | 'sheet-line'
+  | 'sheet-system'
   | 'sheet-page'
   | 'page-canvas'
   | 'sheet-pill'

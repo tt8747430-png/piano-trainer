@@ -1,4 +1,11 @@
-import { isFlowId, isLayoutRef, isPlayerId } from '@/entities/piece'
+import {
+  isFlowId,
+  isLayoutRef,
+  isPlayerId,
+  isHarmonyId,
+  isVersionRef,
+  SONG_VERSIONS,
+} from '@/entities/piece'
 import { isLeftFigureId, isPatternChoice, isRightFigureId } from '@/entities/pattern'
 import {
   CHROMATIC,
@@ -38,8 +45,7 @@ import {
   type EditSearch,
   type EditorPanel,
   type ExampleSearch,
-} from '@/pages/score-editor'
-import { isHarmonyId, isVersionRef, SONG_VERSIONS } from '@/entities/piece'
+} from '@/features/edit-score'
 import { isOneOf, readNote, valueOr, wholeIn } from '@/shared/lib'
 import { isInversion, keyParam, note, noteParam, TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { SWING_FEELS, TEMPO_RANGE, type SwingFeel } from '@/shared/lib/schedule'

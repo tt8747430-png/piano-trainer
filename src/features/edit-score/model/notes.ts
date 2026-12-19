@@ -81,7 +81,9 @@ export function withBar(draft: Draft, index: number, change: (bar: DraftBar) => 
     ...draft,
     sections: draft.sections.map((section) => ({
       ...section,
-      lines: section.lines.map((line) => line.map((other) => (other === bar ? changed : other))),
+      systems: section.systems.map((system) =>
+        system.map((other) => (other === bar ? changed : other)),
+      ),
     })),
   }
 }
@@ -111,8 +113,8 @@ function chordsMoved(draft: Draft, move: (tick: Tick) => Tick | null): Draft {
     ...draft,
     sections: draft.sections.map((section) => ({
       ...section,
-      lines: section.lines.map((line) =>
-        line.map((bar) => {
+      systems: section.systems.map((system) =>
+        system.map((bar) => {
           const from = start
           start += bar.ticks
           return {

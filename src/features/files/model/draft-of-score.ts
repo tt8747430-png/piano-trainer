@@ -52,14 +52,14 @@ export type LeftKind = (typeof LEFT_KINDS)[number]
 export type LeftCounts = Readonly<Partial<Record<LeftKind, number>>>
 
 const NEW_SONG_TEMPO = 90
-const BARS_PER_LINE = 4
+const BARS_PER_SYSTEM = 4
 
 const LABEL_MAX = 12
 
 const sameKey = (a: Key, b: Key) => keySignature(a) === keySignature(b) && a.minor === b.minor
 
 interface Form {
-  readonly sections: readonly { readonly start: number; readonly lines: readonly number[] }[]
+  readonly sections: readonly { readonly start: number; readonly systems: readonly number[] }[]
   readonly marks: readonly SectionMark[]
 }
 
@@ -76,7 +76,7 @@ function formOf(score: ReadScore): {
     const sections = data.sections.map((section) => {
       const at = start
       start += section.lines.reduce((a, b) => a + b, 0)
-      return { start: at, lines: section.lines }
+      return { start: at, systems: section.lines }
     })
     return {
       form: { sections, marks: data.sections.map((section) => section.heading) },
@@ -114,21 +114,21 @@ function foundForm(score: ReadScore): Form {
     if (newSection)
       starts.push({ start: index, ...(bar.rehearsal ? { rehearsal: bar.rehearsal } : {}) })
   })
-  const systems = bars.some((bar) => bar.lineStart)
+  const broken = bars.some((bar) => bar.systemStart)
   const sections = starts.map(({ start }, s) => {
     const end = starts[s + 1]?.start ?? bars.length
-    const lines: number[] = []
-    let line = 0
+    const systems: number[] = []
+    let count = 0
     for (let index = start; index < end; index += 1) {
-      const breaks = systems ? bars[index]?.lineStart === true : line === BARS_PER_LINE
-      if (line > 0 && breaks) {
-        lines.push(line)
-        line = 0
+      const breaks = broken ? bars[index]?.systemStart === true : count === BARS_PER_SYSTEM
+      if (count > 0 && breaks) {
+        systems.push(count)
+        count = 0
       }
-      line += 1
+      count += 1
     }
-    lines.push(line)
-    return { start, lines }
+    systems.push(count)
+    return { start, systems }
   })
   let letter = 0
   const marks = starts.map(({ rehearsal }): SectionMark => {
@@ -326,7 +326,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const sections: DraftSection[] = form.sections.map((section, s) => {
     const mark = form.marks[s] ?? { kind: 'verse' }
     let index = section.start
-    const lines = section.lines.map((count) =>
+    const systems = section.systems.map((count) =>
       Array.from({ length: count }, (): DraftBar => {
         const bar = score.bars[index]
         const at = index
@@ -369,7 +369,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         }
       }),
     )
-    return { mark, lines }
+    return { mark, systems }
   })
 
   const tempo = score.tempo ?? NEW_SONG_TEMPO

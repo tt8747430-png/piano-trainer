@@ -5,9 +5,9 @@ import {
   sungFrom,
   type EditorStore,
   type FieldsShown,
+  type SheetField,
 } from '@/features/edit-score'
 import { type Layer } from '@/entities/piece'
-import type { SheetField } from '@/widgets/score-view'
 
 export function useOpenField(store: EditorStore, shown: FieldsShown) {
   const [field, setField] = useState<SheetField | null>(null)

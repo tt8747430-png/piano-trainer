@@ -56,7 +56,7 @@ export interface ChartBar extends BarMarks {
   readonly clefs?: BarClefs
 }
 export interface ChartSection {
-  readonly lines: readonly (readonly ChartBar[])[]
+  readonly systems: readonly (readonly ChartBar[])[]
 }
 export interface Chart {
   readonly key: Key
@@ -157,7 +157,7 @@ export interface PerformanceBar extends BarMarks {
   readonly startTick: Tick
   readonly beats: number
   readonly section: number
-  readonly line: number
+  readonly system: number
   readonly chords: readonly number[]
   readonly key?: Key
   readonly meter?: Meter

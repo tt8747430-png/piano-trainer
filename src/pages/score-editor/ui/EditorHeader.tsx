@@ -2,8 +2,7 @@ import { Play, Square, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { Button } from '@/shared/ui/primitives/button'
-import { useScoreEditorContext } from '../model/editor-context'
-import { ACTION_BUTTON, UndoKeys } from './EditActions'
+import { useScoreEditorContext, ACTION_BUTTON, UndoKeys } from '@/features/edit-score'
 
 export function CloseKey({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('common')

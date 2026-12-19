@@ -6,7 +6,7 @@ import type { StemSide, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import { say } from '@/shared/ui'
 import { spaceOf, type Column, type ScoreLayout } from '@/shared/ui/score'
-import type { SheetLineBars } from '../model/line-music'
+import type { SystemBars } from '../model/system-music'
 
 const TIP = 20
 const CATCH = 16
@@ -23,7 +23,7 @@ const tipped = (column: Column): column is Tipped => column.tip !== undefined
 
 export function StemTips({
   layout,
-  line,
+  system,
   onBeam,
   onStem,
   onStemLength,
@@ -31,7 +31,7 @@ export function StemTips({
   chosen,
 }: {
   layout: ScoreLayout
-  line: SheetLineBars
+  system: SystemBars
   onBeam: (layer: NoteLayer, from: Tick, to: Tick | null) => void
   onStem: (layer: NoteLayer, at: Tick, side: StemSide, last?: Tick) => void
   onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined
@@ -103,7 +103,7 @@ export function StemTips({
         ) {
           beamEndNow(
             layer,
-            line.start + (beamed[0]?.tick ?? from.tick),
+            system.start + (beamed[0]?.tick ?? from.tick),
             edge,
             Math.round(-(end.y - from.tip.y) / half),
           )
@@ -111,7 +111,7 @@ export function StemTips({
         }
         if (along(from, end)) {
           const length = Math.max(2, Math.round(Math.abs(end.y - base) / half))
-          lengthNow(layer, line.start + from.tick, length - STEM_LENGTH)
+          lengthNow(layer, system.start + from.tick, length - STEM_LENGTH)
           return
         }
         const to = tips
@@ -127,11 +127,11 @@ export function StemTips({
           .toSorted((a, b) => a.far - b.far)[0]?.other
         if (!to) {
           if (from.tip.up ? end.y > from.bottom : end.y < from.top) {
-            stemNow(layer, line.start + from.tick, from.tip.up ? 'down' : 'up')
+            stemNow(layer, system.start + from.tick, from.tip.up ? 'down' : 'up')
             return
           }
           const away = Math.hypot(end.x - from.tip.x, end.y - from.tip.y) > AWAY
-          if (away && from.tip.beamed) beamNow(layer, line.start + from.tick, null)
+          if (away && from.tip.beamed) beamNow(layer, system.start + from.tick, null)
           return
         }
         const [first, last] = from.tick < to.tick ? [from, to] : [to, from]
@@ -146,7 +146,7 @@ export function StemTips({
           say(t('beamBlocked'))
           return
         }
-        beamNow(staffLayer(from.staff), line.start + first.tick, line.start + last.tick)
+        beamNow(staffLayer(from.staff), system.start + first.tick, system.start + last.tick)
       },
       () => setPen(null),
     )
@@ -182,9 +182,9 @@ export function StemTips({
           if (first.tip.up ? end <= lowest : end >= highest) return
           stemNow(
             staffLayer(first.staff),
-            line.start + first.tick,
+            system.start + first.tick,
             first.tip.up ? 'down' : 'up',
-            line.start + last.tick,
+            system.start + last.tick,
           )
         },
         () => setLifted(null),
