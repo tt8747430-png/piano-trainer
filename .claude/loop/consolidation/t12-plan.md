@@ -14,7 +14,8 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
 
 ## Steps
 
-1. **The editor's command registry** (rulings 1–5, 12). `features/edit-score/model/commands.ts`: one declaration per
+1. **The editor's command registry** (rulings 1–5, 12) — done 2026-12-20 (61f7269e9, 0563d636d): about 265
+   commands from 157 declarations in `features/edit-score/model/commands.ts`; spec `piano-data/specs/score-editor-commands.md`. `features/edit-score/model/commands.ts`: one declaration per
    command (id `score/tie`, label keys, icon, keys by scope, the `EditorAction` it dispatches, `state(editor) →
    { shown, enabled, checked, reason }`); aliases for fixed arguments (triplet, voice 2). The menu, toolbar, rail,
    context menu, action search, shortcuts help and keyboard all read it; views call `dispatch(id)` only. Tests: every
