@@ -62,7 +62,7 @@ export {
 export { type LibraryAct } from './model/permissions'
 export { useCan, usePermissions } from './model/use-can'
 export { LibraryStoreProvider, useLibrary, useLibraryStoreApi } from './model/context'
-export { selectDirection, selectFavourites, selectIsFavourite, selectSort } from './model/selectors'
+export { selectDirection, selectFavourites, selectSort } from './model/selectors'
 export { useLibraryLayout } from './model/use-library-layout'
 export { CoverTile } from './ui/CoverTile'
 export { COVER_PICTURE_ICONS } from './ui/cover-pictures'

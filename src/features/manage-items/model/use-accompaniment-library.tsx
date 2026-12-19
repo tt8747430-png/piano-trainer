@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { AudioWaveform, Heart, HeartOff, UserRound } from 'lucide-react'
+import { AudioWaveform, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { methodBooks, methodBookOf } from '@/entities/book'
 import { courseById } from '@/entities/course'
@@ -8,7 +8,6 @@ import {
   partOfShelf,
   patternGroups,
   patternsIn,
-  selectFavourites,
   selectHidden,
   usePartName,
   usePatternMaking,
@@ -21,9 +20,9 @@ import {
   type BookPattern,
 } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
-import type { RowAction } from '@/shared/ui'
-import { togglePatternFavourite } from '../toggle-pattern-favourite'
+import { favouriteAction } from './favourite-action'
 import { toggleHidden } from '../toggle-hidden'
+import { usePatternFavourites } from './favourites'
 import { PERSONAL, type LibraryGroup, type LibraryItem } from './library-view'
 
 export const patternItemId = (id: string): string => `pattern:${id}`
@@ -41,18 +40,11 @@ export function useAccompanimentLibrary(): {
   const repository = usePatternsRepository()
   const editablePatterns = useEditablePatterns()
   const making = usePatternMaking()
-  const favourites = usePatternsState(selectFavourites)
+  const favourites = usePatternFavourites()
   const hidden = usePatternsState(selectHidden)
   const store = usePatternsStateApi()
   const parts: readonly AccompanimentPart[] = [...methodBooks().map((book) => book.id), 'styles']
   const groups = parts.map((part): LibraryGroup => ({ id: part, name: partName(part) }))
-  const favouriteAction = (favourite: boolean, onSelect: () => void): RowAction => ({
-    key: 'favourite',
-    label: t(favourite ? 'common:library.unfavourite' : 'common:library.favourite'),
-    icon: favourite ? HeartOff : Heart,
-    paint: 'sand',
-    onSelect,
-  })
   const hands = (pattern: BookPattern) =>
     t('practice:library.handsLine', {
       left: localText(figureBook().lh.get(pattern.lh).name, locale),
@@ -64,7 +56,7 @@ export function useAccompanimentLibrary(): {
     shelf: string,
     stage: LibraryItem['stage'],
   ): LibraryItem => {
-    const favourite = favourites.includes(pattern.id)
+    const favourite = favourites.list.includes(pattern.id)
     const editable = repository.editing(pattern.id) !== undefined
     return {
       id: patternItemId(pattern.id),
@@ -81,7 +73,7 @@ export function useAccompanimentLibrary(): {
         <Link to="/practice/accompaniment/patterns/$patternId" params={{ patternId: pattern.id }} />
       ),
       favourite,
-      actions: [favouriteAction(favourite, () => togglePatternFavourite(store, pattern.id))],
+      actions: [favouriteAction(favourite, () => favourites.toggle(pattern.id))],
       ...(editable
         ? {}
         : {

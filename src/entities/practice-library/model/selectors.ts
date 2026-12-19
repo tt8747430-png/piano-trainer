@@ -15,11 +15,6 @@ export const selectFavouritesOf =
   (state: PracticeLibraryState): readonly string[] =>
     state.favourites[kind]
 
-export const selectIsFavouriteOf =
-  (kind: PracticeKind, id: string) =>
-  (state: PracticeLibraryState): boolean =>
-    state.favourites[kind].includes(id)
-
 export const selectArrangement =
   (library: ArrangedLibrary) =>
   (state: PracticeLibraryState): Arrangement =>

@@ -1,17 +1,8 @@
-import {
-  Archive,
-  FolderInput,
-  Heart,
-  HeartOff,
-  Music,
-  PencilLine,
-  Play,
-  Settings,
-  Trash2,
-} from 'lucide-react'
+import { Archive, FolderInput, Music, PencilLine, Play, Settings, Trash2 } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import type { ShelvedPlaylist } from '@/entities/library'
 import { isPiece, type Entry } from '@/entities/piece'
+import { favouriteAction } from '@/features/manage-items'
 import type { RowAction } from '@/shared/ui'
 import type { LibraryPage } from '../model/use-library-page'
 
@@ -44,13 +35,7 @@ export function songActions(
       paint: 'sky',
       onSelect: () => page.moveOne({ songs: [entry.id], playlists: [] }, page.titleOf(entry.id)),
     },
-    {
-      key: 'favourite',
-      label: t(favourite ? 'common:library.unfavourite' : 'common:library.favourite'),
-      icon: favourite ? HeartOff : Heart,
-      paint: 'sand',
-      onSelect: () => page.acts.toggleFavourite(entry.id),
-    },
+    favouriteAction(favourite, () => page.acts.toggleFavourite(entry.id)),
     music && {
       key: 'settings',
       label: t('library.settings'),

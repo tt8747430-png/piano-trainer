@@ -8,7 +8,7 @@ import {
   type Progression,
   type ProgressionEditing,
 } from '@/entities/progression-library'
-import { PracticeFavouriteButton } from '@/features/manage-items'
+import { FavouriteButton, usePracticeFavourites } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { pathTo, useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
@@ -39,6 +39,7 @@ export function ProgressionScreen({
   const { t } = useTranslation('practice')
   const locale = useLocale()
   const { account } = useAccount()
+  const favourites = usePracticeFavourites('progressions')
   const navigate = useNavigate()
   const forget = useForgetScreens()
   const [open, setOpen] = useState<Open>('none')
@@ -128,9 +129,7 @@ export function ProgressionScreen({
         onChange={onChange}
         typed={shown.kind === 'line' || editing !== undefined}
         name={title}
-        favourite={
-          listed ? <PracticeFavouriteButton kind="progressions" id={listed.id} /> : undefined
-        }
+        favourite={listed ? <FavouriteButton favourites={favourites} id={listed.id} /> : undefined}
         about={about}
       />
       {open === 'keep' ? (

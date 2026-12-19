@@ -7,10 +7,11 @@ export { orderPlaylists, orderSongs } from './order'
 
 export { setSongLook } from './set-song-look'
 export { setSort, setSortDirection } from './set-sort'
-export { toggleFavourite } from './toggle-favourite'
 export { trashSongs } from './trash-song'
 export { DeletePlaylistAsk } from './ui/DeletePlaylistAsk'
 export { FavouriteButton } from './ui/FavouriteButton'
+export { favouriteAction } from './model/favourite-action'
+export { usePatternFavourites, usePracticeFavourites, useSongFavourites } from './model/favourites'
 export { LookFields } from './ui/LookFields'
 export { PlaylistEditPanel, type PlaylistEdit } from './ui/PlaylistEditPanel'
 export { PlaylistSheet, NewPlaylistPage, type PlaylistSheetTarget } from './ui/PlaylistSheet'
@@ -19,10 +20,7 @@ export { useLibraryActs } from './ui/use-library-acts'
 export { useSongActions } from './ui/use-song-actions'
 export { markPracticeUsed } from './mark-used'
 export { useMarkPracticeUsed } from './model/use-mark-used'
-export { togglePracticeFavourite } from './toggle-practice-favourite'
-export { PracticeFavouriteButton } from './ui/PracticeFavouriteButton'
 
-export { togglePatternFavourite } from './toggle-pattern-favourite'
 export { toggleHidden } from './toggle-hidden'
 export {
   deleteTrack,
