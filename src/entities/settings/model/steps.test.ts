@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 import {
+  paletteNamesBecomeCommands,
   personalLibraryFoldRenamed,
   countdownHeard,
   countInBecomesCountdown,
@@ -171,5 +172,27 @@ describe('settings version 81 to 82', () => {
 
   it('leaves a save it cannot read as it is', () => {
     expect(personalLibraryFoldRenamed('broken')).toBe('broken')
+  })
+})
+
+describe('settings version 82 to 83', () => {
+  it('names the recent palette tiles by their command, keeping catalogue marks', () => {
+    expect(
+      paletteNamesBecomeCommands({
+        paletteRecent: ['quarter', 'articulation:staccato', 'slur', 'dynamic:mf', 'chord'],
+      }),
+    ).toStrictEqual({
+      paletteRecent: [
+        'score/value-quarter',
+        'score/articulation-staccato',
+        'score/line-slur',
+        'dynamic:mf',
+        'score/field-chord',
+      ],
+    })
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(paletteNamesBecomeCommands('broken')).toBe('broken')
   })
 })

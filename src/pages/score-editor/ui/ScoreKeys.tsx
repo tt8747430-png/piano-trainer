@@ -3,11 +3,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BARLINE_CHOICES,
-  chordToLook,
-  chordToRename,
-  hasRepeats,
+  commandFor,
   JUMP_CHOICES,
-  characterFlagsOf,
   type BarMarkChoice,
   type TextFlag,
 } from '@/features/edit-score'
@@ -37,7 +34,6 @@ import { KeysWait } from '@/shared/ui'
 import { SMUFL, SmuflGlyph, type SmuflName } from '@/shared/ui/smufl'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { isJumpWords, JUMP_SIGNS, JUMP_WORDS } from '../model/palette-categories'
-import { isTool } from '../model/shortcuts'
 import { useNotesChosen } from '../model/use-notes-chosen'
 import { FieldKey } from './FieldKey'
 import { CodaSign } from './palette-icons'
@@ -45,6 +41,7 @@ import { PassKeys } from './PassKeys'
 import { TempoChangePopover } from './TempoPopover'
 import { tempoAtCaret } from '../model/caret-marks'
 import {
+  CommandKey,
   KeyGrid,
   PaletteKey,
   PanelGroup,
@@ -56,7 +53,7 @@ import {
 import { useClefAt } from '../model/use-clef-at'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
-import { chosenMarks } from '../model/caret-marks'
+import { chosenMarks } from '@/features/edit-score'
 
 const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter(
   (group) => group !== 'tempo' && group !== 'function' && group !== 'conductor',
@@ -99,7 +96,7 @@ export function RepeatKeys() {
         <SignTile
           key={choice}
           label={t(`barline.${choice}`)}
-          tool={isTool(choice) ? choice : undefined}
+          command={commandFor({ type: 'barMarks', choice })}
           onClick={mark(choice)}
         >
           <BarlinePicture choice={choice} />
@@ -114,16 +111,8 @@ export function RepeatKeys() {
 }
 
 function UnrollKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const repeats = useEditorState((state) => hasRepeats(state.draft))
   return (
-    <PaletteKey
-      label={t('bars.unroll')}
-      disabled={!repeats}
-      reason={t('reason.noRepeats')}
-      onClick={() => actions.dispatch({ type: 'bars', edit: 'unroll' })}
-    >
+    <CommandKey command="score/unroll">
       <svg
         aria-hidden
         viewBox="0 0 24 24"
@@ -136,82 +125,44 @@ function UnrollKey() {
       >
         <path d="M3 6v12 M6 6v12 M8.5 10.5v.01 M8.5 13.5v.01 M12 12h9 M18 9l3 3-3 3" />
       </svg>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function NumeralKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
   return (
-    <PaletteKey
-      label={t('words.numeral')}
-      tool="numeral"
-      onClick={() => actions.dispatch({ type: 'numeral' })}
-    >
+    <CommandKey command="score/numeral">
       <span aria-hidden className={SERIF_SIGN}>
         IV
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function NashvilleKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
   return (
-    <PaletteKey
-      label={t('words.nashville')}
-      onClick={() => actions.dispatch({ type: 'nashville' })}
-    >
+    <CommandKey command="score/nashville">
       <span aria-hidden className={SERIF_SIGN}>
         4
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function RenameChordKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const renamed = useEditorState((state) => chordToRename(state) !== undefined)
   return (
-    <PaletteKey
-      label={t('renameChord')}
-      tool="renameChord"
-      disabled={!renamed}
-      reason={t('reason.noEquivalent')}
-      onClick={() => actions.dispatch({ type: 'renameChord' })}
-    >
+    <CommandKey command="score/rename-chord">
       <span aria-hidden className="flex items-center gap-px">
         <span className={SERIF_SIGN}>C⁶</span>
         <ArrowLeftRight className="size-3!" strokeWidth={2.5} />
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
-const CHORD_LOOK_KEYS: Readonly<
-  Record<ChordLook, { readonly id: string; readonly label: 'chordBrackets' | 'hide' }>
-> = {
-  bracketed: { id: 'chordBrackets', label: 'chordBrackets' },
-  hidden: { id: 'chordHide', label: 'hide' },
-}
-
 function ChordLookKey({ look }: { look: ChordLook }) {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const chosen = useEditorState((state) => chordToLook(state))
-  const { id, label } = CHORD_LOOK_KEYS[look]
   return (
-    <PaletteKey
-      recentName={id}
-      label={t(label)}
-      pressed={chosen?.look === look}
-      disabled={chosen === undefined}
-      reason={t('reason.noChordSymbol')}
-      onClick={() => actions.dispatch({ type: 'chordLook', look })}
-    >
+    <CommandKey command={look === 'hidden' ? 'score/hide-chord' : 'score/chord-brackets'}>
       {look === 'hidden' ? (
         <EyeOff aria-hidden className="size-6" />
       ) : (
@@ -219,26 +170,20 @@ function ChordLookKey({ look }: { look: ChordLook }) {
           (C)
         </span>
       )}
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function RehearsalKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
   return (
-    <PaletteKey
-      label={t('barline.rehearsalMark')}
-      tool="rehearsalMark"
-      onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
-    >
+    <CommandKey command="score/rehearsal-mark">
       <span
         aria-hidden
         className="grid size-6 place-items-center rounded-mark border-[1.5px] border-current font-sans text-footnote font-bold"
       >
         A
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
@@ -565,81 +510,49 @@ function TempoWordKeys() {
 }
 
 const CHARACTER_KEYS = {
-  bold: { label: 'words.bold', sign: 'B', face: 'font-bold' },
-  italic: { label: 'words.italic', sign: 'I', face: 'italic' },
-  underline: { label: 'words.underline', sign: 'U', face: 'underline underline-offset-2' },
-  strikethrough: { label: 'words.strike', sign: 'S', face: 'line-through' },
+  bold: { sign: 'B', face: 'font-bold' },
+  italic: { sign: 'I', face: 'italic' },
+  underline: { sign: 'U', face: 'underline underline-offset-2' },
+  strikethrough: { sign: 'S', face: 'line-through' },
 } as const
 
 const TEXT_FLAG_KEYS = {
-  textErase: { label: 'words.erase', sign: 'A', face: 'rounded-mark bg-muted px-1 italic' },
-  textBelow: { label: 'words.below', sign: 'A↓', face: '' },
+  textErase: { sign: 'A', face: 'rounded-mark bg-muted px-1 italic' },
+  textBelow: { sign: 'A↓', face: '' },
 } as const
 
 function CharacterKey({ flag }: { flag: CharacterFlag }) {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const written = useEditorState((state) => chosenMarks(state)?.text !== undefined)
-  const on = useEditorState((state) =>
-    characterFlagsOf(chosenMarks(state), state.draft.styles).has(flag),
-  )
   const key = CHARACTER_KEYS[flag]
   return (
-    <PaletteKey
-      label={t(key.label)}
-      disabled={!written}
-      reason={t('reason.noText')}
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'characterFlag', flag })}
-    >
+    <CommandKey command={`score/${flag}`}>
       <span aria-hidden className={cn('font-display text-[17px]', key.face)}>
         {key.sign}
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function TextFlagKey({ flag }: { flag: TextFlag }) {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const written = useEditorState((state) => chosenMarks(state)?.text !== undefined)
-  const on = useEditorState((state) => chosenMarks(state)?.[flag] === true)
   const key = TEXT_FLAG_KEYS[flag]
   return (
-    <PaletteKey
-      label={t(key.label)}
-      disabled={!written}
-      reason={t('reason.noText')}
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'textFlag', flag })}
-    >
+    <CommandKey command={flag === 'textErase' ? 'score/text-erase' : 'score/text-below'}>
       <span aria-hidden className={cn('font-display text-[17px]', key.face)}>
         {key.sign}
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function TextBoxKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const written = useEditorState((state) => chosenMarks(state)?.text !== undefined)
-  const boxed = useEditorState((state) => chosenMarks(state)?.textBox === true)
   return (
-    <PaletteKey
-      label={t('words.boxed')}
-      disabled={!written}
-      reason={t('reason.noText')}
-      pressed={boxed}
-      onClick={() => actions.dispatch({ type: 'textBox' })}
-    >
+    <CommandKey command="score/text-box">
       <span
         aria-hidden
         className="grid h-6 place-items-center rounded-mark border-[1.5px] border-current px-1 font-display text-footnote italic"
       >
         Aa
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
@@ -678,25 +591,14 @@ export function TextKeys() {
 }
 
 function SystemTextKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const written = useEditorState((state) => chosenMarks(state)?.text !== undefined)
-  const system = useEditorState((state) => chosenMarks(state)?.textSystem === true)
   return (
-    <PaletteKey
-      label={t('words.system')}
-      tool="textSystem"
-      disabled={!written}
-      reason={t('reason.noText')}
-      pressed={system}
-      onClick={() => actions.dispatch({ type: 'textSystem' })}
-    >
+    <CommandKey command="score/text-system">
       <span
         aria-hidden
         className="grid h-6 place-items-center border-t-[1.5px] border-current px-1 font-display text-footnote italic"
       >
         Aa
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }

@@ -1,0 +1,1004 @@
+{
+  "dorico-mac": [
+    { "combo": "Digit1", "caps": ["1"], "does": { "type": "value", "value": 128 } },
+    { "combo": "Digit2", "caps": ["2"], "does": { "type": "value", "value": 64 } },
+    { "combo": "Digit3", "caps": ["3"], "does": { "type": "value", "value": 32 } },
+    { "combo": "Digit4", "caps": ["4"], "does": { "type": "value", "value": 16 } },
+    { "combo": "Digit5", "caps": ["5"], "does": { "type": "value", "value": 8 } },
+    { "combo": "Digit6", "caps": ["6"], "does": { "type": "value", "value": 4 } },
+    { "combo": "Digit7", "caps": ["7"], "does": { "type": "value", "value": 2 } },
+    { "combo": "Digit8", "caps": ["8"], "does": { "type": "value", "value": 1 } },
+    { "combo": "Digit9", "caps": ["9"], "does": { "type": "value", "value": 0.5 } },
+    { "combo": "Period", "caps": ["."], "does": { "type": "dot" } },
+    { "combo": "alt+Period", "caps": ["⌥", "."], "does": { "type": "cycleDots" } },
+    { "combo": "Comma", "caps": [","], "does": { "type": "restInput" } },
+    { "combo": "KeyT", "caps": ["T"], "does": { "type": "tie" } },
+    { "combo": "shift+Digit2", "caps": ["⇧", "2"], "does": { "type": "tuplet", "num": 2 } },
+    { "combo": "shift+Digit3", "caps": ["⇧", "3"], "does": { "type": "tuplet", "num": 3 } },
+    { "combo": "shift+Digit4", "caps": ["⇧", "4"], "does": { "type": "tuplet", "num": 4 } },
+    { "combo": "shift+Digit5", "caps": ["⇧", "5"], "does": { "type": "tuplet", "num": 5 } },
+    { "combo": "shift+Digit6", "caps": ["⇧", "6"], "does": { "type": "tuplet", "num": 6 } },
+    { "combo": "shift+Digit7", "caps": ["⇧", "7"], "does": { "type": "tuplet", "num": 7 } },
+    { "combo": "shift+Digit8", "caps": ["⇧", "8"], "does": { "type": "tuplet", "num": 8 } },
+    { "combo": "Semicolon", "caps": [";"], "does": { "type": "field", "field": "tuplet" } },
+    { "combo": "shift+Semicolon", "caps": ["⇧", ":"], "does": { "type": "endTuplet" } },
+    { "combo": "Slash", "caps": ["/"], "does": { "type": "grace" } },
+    {
+      "combo": "alt+Slash",
+      "caps": ["⌥", "/"],
+      "does": { "type": "grace", "kind": "acciaccatura" }
+    },
+    { "combo": "Digit0", "caps": ["0"], "does": { "type": "accidental", "accidental": 0 } },
+    { "combo": "Minus", "caps": ["−"], "does": { "type": "accidental", "accidental": -1 } },
+    { "combo": "Equal", "caps": ["="], "does": { "type": "accidental", "accidental": 1 } },
+    { "combo": "alt+Equal", "caps": ["⌥", "="], "does": { "type": "respell" } },
+    { "combo": "alt+Minus", "caps": ["⌥", "−"], "does": { "type": "respell", "direction": -1 } },
+    { "combo": "alt+shift+Equal", "caps": ["⌥", "⇧", "="], "does": { "type": "courtesy" } },
+    {
+      "combo": "BracketLeft",
+      "caps": ["["],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "accent" } }
+    },
+    {
+      "combo": "BracketRight",
+      "caps": ["]"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "staccato" } }
+    },
+    {
+      "combo": "Quote",
+      "caps": ["’"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "marcato" } }
+    },
+    {
+      "combo": "shift+BracketLeft",
+      "caps": ["⇧", "{"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "stress" } }
+    },
+    {
+      "combo": "shift+BracketRight",
+      "caps": ["⇧", "}"],
+      "does": {
+        "type": "mark",
+        "mark": { "kind": "articulation", "articulation": "staccatissimo" }
+      }
+    },
+    {
+      "combo": "Backslash",
+      "caps": ["\\"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "tenuto" } }
+    },
+    {
+      "combo": "shift+Backslash",
+      "caps": ["⇧", "|"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "portato" } }
+    },
+    {
+      "combo": "shift+Quote",
+      "caps": ["⇧", "\""],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "unstress" } }
+    },
+    { "combo": "KeyR", "caps": ["R"], "does": { "type": "repeat" } },
+    { "combo": "KeyU", "caps": ["U"], "does": { "type": "scissors" } },
+    { "combo": "alt+KeyU", "caps": ["⌥", "U"], "does": { "type": "scissors", "every": true } },
+    { "combo": "alt+shift+KeyK", "caps": ["⌥", "⇧", "K"], "does": { "type": "renameChord" } },
+    { "combo": "KeyS", "caps": ["S"], "does": { "type": "line", "line": "slur" } },
+    { "combo": "shift+KeyS", "caps": ["⇧", "S"], "does": { "type": "stop", "what": "slur" } },
+    { "combo": "alt+KeyF", "caps": ["⌥", "F"], "does": { "type": "flip" } },
+    { "combo": "mod+shift+KeyH", "caps": ["⌘", "⇧", "H"], "does": { "type": "hide" } },
+    { "combo": "mod+shift+KeyP", "caps": ["⌘", "⇧", "P"], "does": { "type": "resetPosition" } },
+    { "combo": "shift+Comma", "caps": ["⇧", "<"], "does": { "type": "line", "line": "cresc" } },
+    { "combo": "shift+Period", "caps": ["⇧", ">"], "does": { "type": "line", "line": "dim" } },
+    {
+      "combo": "alt+shift+Comma",
+      "caps": ["⌥", "⇧", "<"],
+      "does": { "type": "line", "line": "messa" }
+    },
+    { "combo": "shift+Slash", "caps": ["⇧", "?"], "does": { "type": "stop", "what": "hairpin" } },
+    {
+      "combo": "mod+shift+Digit8",
+      "caps": ["⌘", "⇧", "8"],
+      "does": { "type": "line", "line": "8va" }
+    },
+    {
+      "combo": "mod+shift+Digit9",
+      "caps": ["⌘", "⇧", "9"],
+      "does": { "type": "line", "line": "8vb" }
+    },
+    {
+      "combo": "alt+shift+KeyT",
+      "caps": ["⌥", "⇧", "T"],
+      "does": { "type": "mark", "mark": { "kind": "ornament", "ornament": "trill" } }
+    },
+    {
+      "combo": "alt+shift+KeyP",
+      "caps": ["⌥", "⇧", "P"],
+      "does": { "type": "mark", "mark": { "kind": "pedal", "pedal": "down" } }
+    },
+    { "combo": "alt+Enter", "caps": ["⌥", "Enter"], "does": { "type": "bars", "edit": "insert" } },
+    {
+      "combo": "mod+shift+Enter",
+      "caps": ["⌘", "⇧", "Enter"],
+      "does": { "type": "bars", "edit": "insertEnd" }
+    },
+    {
+      "combo": "mod+Backspace",
+      "caps": ["⌘", "Backspace"],
+      "does": { "type": "bars", "edit": "delete" }
+    },
+    { "combo": "mod+Delete", "caps": ["⌘", "Delete"], "does": { "type": "removeTime" } },
+    {
+      "combo": "mod+alt+KeyS",
+      "caps": ["⌘", "⌥", "S"],
+      "does": { "type": "bars", "edit": "newLine" }
+    },
+    {
+      "combo": "alt+shift+BracketLeft",
+      "caps": ["⌥", "⇧", "["],
+      "does": { "type": "barMarks", "choice": "repeatStart" }
+    },
+    {
+      "combo": "alt+shift+BracketRight",
+      "caps": ["⌥", "⇧", "]"],
+      "does": { "type": "barMarks", "choice": "repeatEnd" }
+    },
+    {
+      "combo": "shift+KeyA",
+      "caps": ["⇧", "A"],
+      "does": { "type": "barMarks", "choice": "rehearsalMark" }
+    },
+    {
+      "combo": "mod+alt+BracketLeft",
+      "caps": ["⌘", "⌥", "["],
+      "does": { "type": "scrub", "direction": -1 }
+    },
+    {
+      "combo": "mod+alt+BracketRight",
+      "caps": ["⌘", "⌥", "]"],
+      "does": { "type": "scrub", "direction": 1 }
+    },
+    { "combo": "KeyI", "caps": ["I"], "does": { "type": "insert" } },
+    { "combo": "KeyQ", "caps": ["Q"], "does": { "type": "mode", "mode": "chord" } },
+    { "combo": "KeyL", "caps": ["L"], "does": { "type": "mode", "mode": "pitches" } },
+    { "combo": "KeyO", "caps": ["O"], "does": { "type": "forceInput" } },
+    { "combo": "KeyK", "caps": ["K"], "does": { "type": "pitchFirst" } },
+    { "combo": "shift+KeyN", "caps": ["⇧", "N"], "does": { "type": "noteInput", "on": true } },
+    { "combo": "alt+KeyI", "caps": ["⌥", "I"], "does": { "type": "insertScope" } },
+    { "combo": "alt+Tab", "caps": ["⌥", "Tab"], "does": { "type": "markHere", "direction": 1 } },
+    {
+      "combo": "alt+shift+Tab",
+      "caps": ["⌥", "⇧", "Tab"],
+      "does": { "type": "markHere", "direction": -1 }
+    },
+    { "combo": "shift+ArrowDown", "caps": ["⇧", "↓"], "does": { "type": "bothStaves" } },
+    { "combo": "alt+shift+KeyI", "caps": ["⌥", "⇧", "I"], "does": { "type": "lockCaret" } },
+    { "combo": "alt+shift+KeyX", "caps": ["⌥", "⇧", "X"], "does": { "type": "textSystem" } },
+    { "combo": "KeyV", "caps": ["V"], "does": { "type": "voice" } },
+    { "combo": "shift+KeyV", "caps": ["⇧", "V"], "does": { "type": "voice", "create": "voice" } },
+    {
+      "combo": "alt+shift+KeyV",
+      "caps": ["⌥", "⇧", "V"],
+      "does": { "type": "voice", "create": "slash" }
+    },
+    { "combo": "KeyN", "caps": ["N"], "does": { "type": "cross", "to": "upper" } },
+    { "combo": "KeyM", "caps": ["M"], "does": { "type": "cross", "to": "lower" } },
+    { "combo": "KeyP", "caps": ["P"], "does": { "type": "play" } },
+    { "combo": "shift+Space", "caps": ["⇧", "Space"], "does": { "type": "replay" } },
+    {
+      "combo": "alt+shift+Space",
+      "caps": ["⌥", "⇧", "Space"],
+      "does": { "type": "playFromStart" }
+    },
+    { "combo": "shift+KeyQ", "caps": ["⇧", "Q"], "does": { "type": "field", "field": "chord" } },
+    { "combo": "shift+KeyL", "caps": ["⇧", "L"], "does": { "type": "field", "field": "lyrics" } },
+    {
+      "combo": "shift+KeyF",
+      "caps": ["⇧", "F"],
+      "does": { "type": "field", "field": "fingering" }
+    },
+    { "combo": "shift+KeyD", "caps": ["⇧", "D"], "does": { "type": "field", "field": "dynamic" } },
+    { "combo": "shift+KeyG", "caps": ["⇧", "G"], "does": { "type": "field", "field": "figures" } },
+    { "combo": "shift+KeyT", "caps": ["⇧", "T"], "does": { "type": "field", "field": "tempo" } },
+    { "combo": "shift+KeyK", "caps": ["⇧", "K"], "does": { "type": "field", "field": "key" } },
+    {
+      "combo": "shift+KeyP",
+      "caps": ["⇧", "P"],
+      "does": { "type": "field", "field": "techniques" }
+    },
+    {
+      "combo": "shift+KeyO",
+      "caps": ["⇧", "O"],
+      "does": { "type": "field", "field": "ornaments" }
+    },
+    { "combo": "shift+KeyR", "caps": ["⇧", "R"], "does": { "type": "field", "field": "repeats" } },
+    { "combo": "shift+KeyC", "caps": ["⇧", "C"], "does": { "type": "field", "field": "clef" } },
+    { "combo": "shift+KeyH", "caps": ["⇧", "H"], "does": { "type": "field", "field": "holds" } },
+    { "combo": "shift+KeyB", "caps": ["⇧", "B"], "does": { "type": "field", "field": "bars" } },
+    {
+      "combo": "alt+shift+KeyL",
+      "caps": ["⌥", "⇧", "L"],
+      "does": { "type": "field", "field": "moveBy" }
+    },
+    { "combo": "shift+KeyI", "caps": ["⇧", "I"], "does": { "type": "field", "field": "interval" } },
+    { "combo": "shift+KeyM", "caps": ["⇧", "M"], "does": { "type": "field", "field": "time" } },
+    { "combo": "shift+KeyX", "caps": ["⇧", "X"], "does": { "type": "field", "field": "text" } },
+    { "combo": "mod+shift+KeyK", "caps": ["⌘", "⇧", "K"], "does": { "type": "numeral" } }
+  ],
+  "dorico-other": [
+    { "combo": "Digit1", "caps": ["1"], "does": { "type": "value", "value": 128 } },
+    { "combo": "Digit2", "caps": ["2"], "does": { "type": "value", "value": 64 } },
+    { "combo": "Digit3", "caps": ["3"], "does": { "type": "value", "value": 32 } },
+    { "combo": "Digit4", "caps": ["4"], "does": { "type": "value", "value": 16 } },
+    { "combo": "Digit5", "caps": ["5"], "does": { "type": "value", "value": 8 } },
+    { "combo": "Digit6", "caps": ["6"], "does": { "type": "value", "value": 4 } },
+    { "combo": "Digit7", "caps": ["7"], "does": { "type": "value", "value": 2 } },
+    { "combo": "Digit8", "caps": ["8"], "does": { "type": "value", "value": 1 } },
+    { "combo": "Digit9", "caps": ["9"], "does": { "type": "value", "value": 0.5 } },
+    { "combo": "Period", "caps": ["."], "does": { "type": "dot" } },
+    { "combo": "alt+Period", "caps": ["Alt", "."], "does": { "type": "cycleDots" } },
+    { "combo": "Comma", "caps": [","], "does": { "type": "restInput" } },
+    { "combo": "KeyT", "caps": ["T"], "does": { "type": "tie" } },
+    { "combo": "shift+Digit2", "caps": ["Shift", "2"], "does": { "type": "tuplet", "num": 2 } },
+    { "combo": "shift+Digit3", "caps": ["Shift", "3"], "does": { "type": "tuplet", "num": 3 } },
+    { "combo": "shift+Digit4", "caps": ["Shift", "4"], "does": { "type": "tuplet", "num": 4 } },
+    { "combo": "shift+Digit5", "caps": ["Shift", "5"], "does": { "type": "tuplet", "num": 5 } },
+    { "combo": "shift+Digit6", "caps": ["Shift", "6"], "does": { "type": "tuplet", "num": 6 } },
+    { "combo": "shift+Digit7", "caps": ["Shift", "7"], "does": { "type": "tuplet", "num": 7 } },
+    { "combo": "shift+Digit8", "caps": ["Shift", "8"], "does": { "type": "tuplet", "num": 8 } },
+    { "combo": "Semicolon", "caps": [";"], "does": { "type": "field", "field": "tuplet" } },
+    { "combo": "shift+Semicolon", "caps": ["Shift", ":"], "does": { "type": "endTuplet" } },
+    { "combo": "Slash", "caps": ["/"], "does": { "type": "grace" } },
+    {
+      "combo": "alt+Slash",
+      "caps": ["Alt", "/"],
+      "does": { "type": "grace", "kind": "acciaccatura" }
+    },
+    { "combo": "Digit0", "caps": ["0"], "does": { "type": "accidental", "accidental": 0 } },
+    { "combo": "Minus", "caps": ["−"], "does": { "type": "accidental", "accidental": -1 } },
+    { "combo": "Equal", "caps": ["="], "does": { "type": "accidental", "accidental": 1 } },
+    { "combo": "alt+Equal", "caps": ["Alt", "="], "does": { "type": "respell" } },
+    { "combo": "alt+Minus", "caps": ["Alt", "−"], "does": { "type": "respell", "direction": -1 } },
+    { "combo": "alt+shift+Equal", "caps": ["Alt", "Shift", "="], "does": { "type": "courtesy" } },
+    {
+      "combo": "BracketLeft",
+      "caps": ["["],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "accent" } }
+    },
+    {
+      "combo": "BracketRight",
+      "caps": ["]"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "staccato" } }
+    },
+    {
+      "combo": "Quote",
+      "caps": ["’"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "marcato" } }
+    },
+    {
+      "combo": "shift+BracketLeft",
+      "caps": ["Shift", "{"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "stress" } }
+    },
+    {
+      "combo": "shift+BracketRight",
+      "caps": ["Shift", "}"],
+      "does": {
+        "type": "mark",
+        "mark": { "kind": "articulation", "articulation": "staccatissimo" }
+      }
+    },
+    {
+      "combo": "Backslash",
+      "caps": ["\\"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "tenuto" } }
+    },
+    {
+      "combo": "shift+Backslash",
+      "caps": ["Shift", "|"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "portato" } }
+    },
+    {
+      "combo": "shift+Quote",
+      "caps": ["Shift", "\""],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "unstress" } }
+    },
+    { "combo": "KeyR", "caps": ["R"], "does": { "type": "repeat" } },
+    { "combo": "KeyU", "caps": ["U"], "does": { "type": "scissors" } },
+    { "combo": "alt+KeyU", "caps": ["Alt", "U"], "does": { "type": "scissors", "every": true } },
+    { "combo": "alt+shift+KeyK", "caps": ["Alt", "Shift", "K"], "does": { "type": "renameChord" } },
+    { "combo": "KeyS", "caps": ["S"], "does": { "type": "line", "line": "slur" } },
+    { "combo": "shift+KeyS", "caps": ["Shift", "S"], "does": { "type": "stop", "what": "slur" } },
+    { "combo": "alt+KeyF", "caps": ["Alt", "F"], "does": { "type": "flip" } },
+    { "combo": "mod+shift+KeyH", "caps": ["Ctrl", "Shift", "H"], "does": { "type": "hide" } },
+    {
+      "combo": "mod+shift+KeyP",
+      "caps": ["Ctrl", "Shift", "P"],
+      "does": { "type": "resetPosition" }
+    },
+    { "combo": "shift+Comma", "caps": ["Shift", "<"], "does": { "type": "line", "line": "cresc" } },
+    { "combo": "shift+Period", "caps": ["Shift", ">"], "does": { "type": "line", "line": "dim" } },
+    {
+      "combo": "alt+shift+Comma",
+      "caps": ["Alt", "Shift", "<"],
+      "does": { "type": "line", "line": "messa" }
+    },
+    {
+      "combo": "shift+Slash",
+      "caps": ["Shift", "?"],
+      "does": { "type": "stop", "what": "hairpin" }
+    },
+    {
+      "combo": "mod+shift+Digit8",
+      "caps": ["Ctrl", "Shift", "8"],
+      "does": { "type": "line", "line": "8va" }
+    },
+    {
+      "combo": "mod+shift+Digit9",
+      "caps": ["Ctrl", "Shift", "9"],
+      "does": { "type": "line", "line": "8vb" }
+    },
+    {
+      "combo": "alt+shift+KeyT",
+      "caps": ["Alt", "Shift", "T"],
+      "does": { "type": "mark", "mark": { "kind": "ornament", "ornament": "trill" } }
+    },
+    {
+      "combo": "alt+shift+KeyP",
+      "caps": ["Alt", "Shift", "P"],
+      "does": { "type": "mark", "mark": { "kind": "pedal", "pedal": "down" } }
+    },
+    {
+      "combo": "alt+Enter",
+      "caps": ["Alt", "Enter"],
+      "does": { "type": "bars", "edit": "insert" }
+    },
+    {
+      "combo": "mod+shift+Enter",
+      "caps": ["Ctrl", "Shift", "Enter"],
+      "does": { "type": "bars", "edit": "insertEnd" }
+    },
+    {
+      "combo": "mod+Backspace",
+      "caps": ["Ctrl", "Backspace"],
+      "does": { "type": "bars", "edit": "delete" }
+    },
+    { "combo": "mod+Delete", "caps": ["Ctrl", "Delete"], "does": { "type": "removeTime" } },
+    {
+      "combo": "mod+alt+KeyS",
+      "caps": ["Ctrl", "Alt", "S"],
+      "does": { "type": "bars", "edit": "newLine" }
+    },
+    {
+      "combo": "alt+shift+BracketLeft",
+      "caps": ["Alt", "Shift", "["],
+      "does": { "type": "barMarks", "choice": "repeatStart" }
+    },
+    {
+      "combo": "alt+shift+BracketRight",
+      "caps": ["Alt", "Shift", "]"],
+      "does": { "type": "barMarks", "choice": "repeatEnd" }
+    },
+    {
+      "combo": "shift+KeyA",
+      "caps": ["Shift", "A"],
+      "does": { "type": "barMarks", "choice": "rehearsalMark" }
+    },
+    {
+      "combo": "mod+alt+BracketLeft",
+      "caps": ["Ctrl", "Alt", "["],
+      "does": { "type": "scrub", "direction": -1 }
+    },
+    {
+      "combo": "mod+alt+BracketRight",
+      "caps": ["Ctrl", "Alt", "]"],
+      "does": { "type": "scrub", "direction": 1 }
+    },
+    { "combo": "KeyI", "caps": ["I"], "does": { "type": "insert" } },
+    { "combo": "KeyQ", "caps": ["Q"], "does": { "type": "mode", "mode": "chord" } },
+    { "combo": "KeyL", "caps": ["L"], "does": { "type": "mode", "mode": "pitches" } },
+    { "combo": "KeyO", "caps": ["O"], "does": { "type": "forceInput" } },
+    { "combo": "KeyK", "caps": ["K"], "does": { "type": "pitchFirst" } },
+    { "combo": "shift+KeyN", "caps": ["Shift", "N"], "does": { "type": "noteInput", "on": true } },
+    { "combo": "alt+KeyI", "caps": ["Alt", "I"], "does": { "type": "insertScope" } },
+    {
+      "combo": "mod+alt+Period",
+      "caps": ["Ctrl", "Alt", "."],
+      "does": { "type": "markHere", "direction": 1 }
+    },
+    {
+      "combo": "mod+alt+Comma",
+      "caps": ["Ctrl", "Alt", ","],
+      "does": { "type": "markHere", "direction": -1 }
+    },
+    { "combo": "shift+ArrowDown", "caps": ["Shift", "↓"], "does": { "type": "bothStaves" } },
+    { "combo": "alt+shift+KeyI", "caps": ["Alt", "Shift", "I"], "does": { "type": "lockCaret" } },
+    { "combo": "alt+shift+KeyX", "caps": ["Alt", "Shift", "X"], "does": { "type": "textSystem" } },
+    { "combo": "KeyV", "caps": ["V"], "does": { "type": "voice" } },
+    {
+      "combo": "shift+KeyV",
+      "caps": ["Shift", "V"],
+      "does": { "type": "voice", "create": "voice" }
+    },
+    {
+      "combo": "alt+shift+KeyV",
+      "caps": ["Alt", "Shift", "V"],
+      "does": { "type": "voice", "create": "slash" }
+    },
+    { "combo": "KeyN", "caps": ["N"], "does": { "type": "cross", "to": "upper" } },
+    { "combo": "KeyM", "caps": ["M"], "does": { "type": "cross", "to": "lower" } },
+    { "combo": "KeyP", "caps": ["P"], "does": { "type": "play" } },
+    { "combo": "shift+Space", "caps": ["Shift", "Space"], "does": { "type": "replay" } },
+    {
+      "combo": "alt+shift+Space",
+      "caps": ["Alt", "Shift", "Space"],
+      "does": { "type": "playFromStart" }
+    },
+    {
+      "combo": "shift+KeyQ",
+      "caps": ["Shift", "Q"],
+      "does": { "type": "field", "field": "chord" }
+    },
+    {
+      "combo": "shift+KeyL",
+      "caps": ["Shift", "L"],
+      "does": { "type": "field", "field": "lyrics" }
+    },
+    {
+      "combo": "shift+KeyF",
+      "caps": ["Shift", "F"],
+      "does": { "type": "field", "field": "fingering" }
+    },
+    {
+      "combo": "shift+KeyD",
+      "caps": ["Shift", "D"],
+      "does": { "type": "field", "field": "dynamic" }
+    },
+    {
+      "combo": "shift+KeyG",
+      "caps": ["Shift", "G"],
+      "does": { "type": "field", "field": "figures" }
+    },
+    {
+      "combo": "shift+KeyT",
+      "caps": ["Shift", "T"],
+      "does": { "type": "field", "field": "tempo" }
+    },
+    { "combo": "shift+KeyK", "caps": ["Shift", "K"], "does": { "type": "field", "field": "key" } },
+    {
+      "combo": "shift+KeyP",
+      "caps": ["Shift", "P"],
+      "does": { "type": "field", "field": "techniques" }
+    },
+    {
+      "combo": "shift+KeyO",
+      "caps": ["Shift", "O"],
+      "does": { "type": "field", "field": "ornaments" }
+    },
+    {
+      "combo": "shift+KeyR",
+      "caps": ["Shift", "R"],
+      "does": { "type": "field", "field": "repeats" }
+    },
+    { "combo": "shift+KeyC", "caps": ["Shift", "C"], "does": { "type": "field", "field": "clef" } },
+    {
+      "combo": "shift+KeyH",
+      "caps": ["Shift", "H"],
+      "does": { "type": "field", "field": "holds" }
+    },
+    { "combo": "shift+KeyB", "caps": ["Shift", "B"], "does": { "type": "field", "field": "bars" } },
+    {
+      "combo": "alt+shift+KeyL",
+      "caps": ["Alt", "Shift", "L"],
+      "does": { "type": "field", "field": "moveBy" }
+    },
+    {
+      "combo": "shift+KeyI",
+      "caps": ["Shift", "I"],
+      "does": { "type": "field", "field": "interval" }
+    },
+    { "combo": "shift+KeyM", "caps": ["Shift", "M"], "does": { "type": "field", "field": "time" } },
+    { "combo": "shift+KeyX", "caps": ["Shift", "X"], "does": { "type": "field", "field": "text" } },
+    { "combo": "mod+shift+KeyK", "caps": ["Ctrl", "Shift", "K"], "does": { "type": "numeral" } }
+  ],
+  "piano-mac": [
+    { "combo": "Digit1", "caps": ["1"], "does": { "type": "value", "value": 128 } },
+    { "combo": "Digit2", "caps": ["2"], "does": { "type": "value", "value": 64 } },
+    { "combo": "Digit3", "caps": ["3"], "does": { "type": "value", "value": 32 } },
+    { "combo": "Digit4", "caps": ["4"], "does": { "type": "value", "value": 16 } },
+    { "combo": "Digit5", "caps": ["5"], "does": { "type": "value", "value": 8 } },
+    { "combo": "Digit6", "caps": ["6"], "does": { "type": "value", "value": 4 } },
+    { "combo": "Digit7", "caps": ["7"], "does": { "type": "value", "value": 2 } },
+    { "combo": "Digit8", "caps": ["8"], "does": { "type": "value", "value": 1 } },
+    { "combo": "Digit9", "caps": ["9"], "does": { "type": "value", "value": 0.5 } },
+    { "combo": "Period", "caps": ["."], "does": { "type": "dot" } },
+    { "combo": "alt+Period", "caps": ["⌥", "."], "does": { "type": "cycleDots" } },
+    { "combo": "Comma", "caps": [","], "does": { "type": "restInput" } },
+    { "combo": "alt+KeyT", "caps": ["⌥", "T"], "does": { "type": "tie" } },
+    { "combo": "shift+Digit2", "caps": ["⇧", "2"], "does": { "type": "tuplet", "num": 2 } },
+    { "combo": "shift+Digit3", "caps": ["⇧", "3"], "does": { "type": "tuplet", "num": 3 } },
+    { "combo": "shift+Digit4", "caps": ["⇧", "4"], "does": { "type": "tuplet", "num": 4 } },
+    { "combo": "shift+Digit5", "caps": ["⇧", "5"], "does": { "type": "tuplet", "num": 5 } },
+    { "combo": "shift+Digit6", "caps": ["⇧", "6"], "does": { "type": "tuplet", "num": 6 } },
+    { "combo": "shift+Digit7", "caps": ["⇧", "7"], "does": { "type": "tuplet", "num": 7 } },
+    { "combo": "shift+Digit8", "caps": ["⇧", "8"], "does": { "type": "tuplet", "num": 8 } },
+    {
+      "combo": "shift+Semicolon",
+      "caps": ["⇧", ";"],
+      "does": { "type": "field", "field": "tuplet" }
+    },
+    { "combo": "Slash", "caps": ["/"], "does": { "type": "grace" } },
+    {
+      "combo": "alt+Slash",
+      "caps": ["⌥", "/"],
+      "does": { "type": "grace", "kind": "acciaccatura" }
+    },
+    { "combo": "Digit0", "caps": ["0"], "does": { "type": "accidental", "accidental": 0 } },
+    { "combo": "Minus", "caps": ["−"], "does": { "type": "accidental", "accidental": -1 } },
+    { "combo": "Equal", "caps": ["="], "does": { "type": "accidental", "accidental": 1 } },
+    { "combo": "alt+Equal", "caps": ["⌥", "="], "does": { "type": "respell" } },
+    { "combo": "alt+Minus", "caps": ["⌥", "−"], "does": { "type": "respell", "direction": -1 } },
+    { "combo": "alt+shift+Equal", "caps": ["⌥", "⇧", "="], "does": { "type": "courtesy" } },
+    {
+      "combo": "BracketLeft",
+      "caps": ["["],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "accent" } }
+    },
+    {
+      "combo": "BracketRight",
+      "caps": ["]"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "staccato" } }
+    },
+    {
+      "combo": "alt+Quote",
+      "caps": ["⌥", "’"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "marcato" } }
+    },
+    {
+      "combo": "shift+BracketLeft",
+      "caps": ["⇧", "{"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "stress" } }
+    },
+    {
+      "combo": "shift+BracketRight",
+      "caps": ["⇧", "}"],
+      "does": {
+        "type": "mark",
+        "mark": { "kind": "articulation", "articulation": "staccatissimo" }
+      }
+    },
+    {
+      "combo": "Backslash",
+      "caps": ["\\"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "tenuto" } }
+    },
+    {
+      "combo": "shift+Backslash",
+      "caps": ["⇧", "|"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "portato" } }
+    },
+    {
+      "combo": "shift+Quote",
+      "caps": ["⇧", "\""],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "unstress" } }
+    },
+    { "combo": "alt+shift+KeyR", "caps": ["⌥", "⇧", "R"], "does": { "type": "repeat" } },
+    { "combo": "shift+KeyU", "caps": ["⇧", "U"], "does": { "type": "scissors" } },
+    { "combo": "alt+KeyU", "caps": ["⌥", "U"], "does": { "type": "scissors", "every": true } },
+    { "combo": "alt+shift+KeyK", "caps": ["⌥", "⇧", "K"], "does": { "type": "renameChord" } },
+    { "combo": "shift+KeyS", "caps": ["⇧", "S"], "does": { "type": "line", "line": "slur" } },
+    { "combo": "alt+KeyF", "caps": ["⌥", "F"], "does": { "type": "flip" } },
+    { "combo": "mod+shift+KeyH", "caps": ["⌘", "⇧", "H"], "does": { "type": "hide" } },
+    { "combo": "mod+shift+KeyP", "caps": ["⌘", "⇧", "P"], "does": { "type": "resetPosition" } },
+    { "combo": "shift+Comma", "caps": ["⇧", "<"], "does": { "type": "line", "line": "cresc" } },
+    { "combo": "shift+Period", "caps": ["⇧", ">"], "does": { "type": "line", "line": "dim" } },
+    {
+      "combo": "alt+shift+Comma",
+      "caps": ["⌥", "⇧", "<"],
+      "does": { "type": "line", "line": "messa" }
+    },
+    { "combo": "shift+Slash", "caps": ["⇧", "?"], "does": { "type": "stop", "what": "hairpin" } },
+    {
+      "combo": "mod+shift+Digit8",
+      "caps": ["⌘", "⇧", "8"],
+      "does": { "type": "line", "line": "8va" }
+    },
+    {
+      "combo": "mod+shift+Digit9",
+      "caps": ["⌘", "⇧", "9"],
+      "does": { "type": "line", "line": "8vb" }
+    },
+    {
+      "combo": "alt+shift+KeyT",
+      "caps": ["⌥", "⇧", "T"],
+      "does": { "type": "mark", "mark": { "kind": "ornament", "ornament": "trill" } }
+    },
+    {
+      "combo": "alt+shift+KeyP",
+      "caps": ["⌥", "⇧", "P"],
+      "does": { "type": "mark", "mark": { "kind": "pedal", "pedal": "down" } }
+    },
+    { "combo": "alt+Enter", "caps": ["⌥", "Enter"], "does": { "type": "bars", "edit": "insert" } },
+    {
+      "combo": "mod+shift+Enter",
+      "caps": ["⌘", "⇧", "Enter"],
+      "does": { "type": "bars", "edit": "insertEnd" }
+    },
+    {
+      "combo": "mod+Backspace",
+      "caps": ["⌘", "Backspace"],
+      "does": { "type": "bars", "edit": "delete" }
+    },
+    { "combo": "mod+Delete", "caps": ["⌘", "Delete"], "does": { "type": "removeTime" } },
+    {
+      "combo": "mod+alt+KeyS",
+      "caps": ["⌘", "⌥", "S"],
+      "does": { "type": "bars", "edit": "newLine" }
+    },
+    {
+      "combo": "alt+shift+BracketLeft",
+      "caps": ["⌥", "⇧", "["],
+      "does": { "type": "barMarks", "choice": "repeatStart" }
+    },
+    {
+      "combo": "alt+shift+BracketRight",
+      "caps": ["⌥", "⇧", "]"],
+      "does": { "type": "barMarks", "choice": "repeatEnd" }
+    },
+    {
+      "combo": "shift+KeyA",
+      "caps": ["⇧", "A"],
+      "does": { "type": "barMarks", "choice": "rehearsalMark" }
+    },
+    {
+      "combo": "mod+alt+BracketLeft",
+      "caps": ["⌘", "⌥", "["],
+      "does": { "type": "scrub", "direction": -1 }
+    },
+    {
+      "combo": "mod+alt+BracketRight",
+      "caps": ["⌘", "⌥", "]"],
+      "does": { "type": "scrub", "direction": 1 }
+    },
+    { "combo": "Insert", "caps": ["Insert"], "does": { "type": "insert" } },
+    { "combo": "alt+KeyQ", "caps": ["⌥", "Q"], "does": { "type": "mode", "mode": "chord" } },
+    { "combo": "alt+KeyL", "caps": ["⌥", "L"], "does": { "type": "mode", "mode": "pitches" } },
+    { "combo": "alt+KeyO", "caps": ["⌥", "O"], "does": { "type": "forceInput" } },
+    { "combo": "alt+KeyK", "caps": ["⌥", "K"], "does": { "type": "pitchFirst" } },
+    { "combo": "shift+KeyN", "caps": ["⇧", "N"], "does": { "type": "noteInput", "on": true } },
+    { "combo": "alt+KeyI", "caps": ["⌥", "I"], "does": { "type": "insertScope" } },
+    { "combo": "alt+Tab", "caps": ["⌥", "Tab"], "does": { "type": "markHere", "direction": 1 } },
+    {
+      "combo": "alt+shift+Tab",
+      "caps": ["⌥", "⇧", "Tab"],
+      "does": { "type": "markHere", "direction": -1 }
+    },
+    { "combo": "shift+ArrowDown", "caps": ["⇧", "↓"], "does": { "type": "bothStaves" } },
+    { "combo": "alt+shift+KeyI", "caps": ["⌥", "⇧", "I"], "does": { "type": "lockCaret" } },
+    { "combo": "alt+shift+KeyX", "caps": ["⌥", "⇧", "X"], "does": { "type": "textSystem" } },
+    { "combo": "shift+KeyV", "caps": ["⇧", "V"], "does": { "type": "voice" } },
+    {
+      "combo": "mod+shift+ArrowUp",
+      "caps": ["⌘", "⇧", "↑"],
+      "does": { "type": "cross", "to": "upper" }
+    },
+    {
+      "combo": "mod+shift+ArrowDown",
+      "caps": ["⌘", "⇧", "↓"],
+      "does": { "type": "cross", "to": "lower" }
+    },
+    { "combo": "shift+Space", "caps": ["⇧", "Space"], "does": { "type": "replay" } },
+    {
+      "combo": "alt+shift+Space",
+      "caps": ["⌥", "⇧", "Space"],
+      "does": { "type": "playFromStart" }
+    },
+    { "combo": "shift+KeyQ", "caps": ["⇧", "Q"], "does": { "type": "field", "field": "chord" } },
+    { "combo": "shift+KeyL", "caps": ["⇧", "L"], "does": { "type": "field", "field": "lyrics" } },
+    {
+      "combo": "shift+KeyF",
+      "caps": ["⇧", "F"],
+      "does": { "type": "field", "field": "fingering" }
+    },
+    { "combo": "shift+KeyD", "caps": ["⇧", "D"], "does": { "type": "field", "field": "dynamic" } },
+    { "combo": "shift+KeyG", "caps": ["⇧", "G"], "does": { "type": "field", "field": "figures" } },
+    { "combo": "shift+KeyT", "caps": ["⇧", "T"], "does": { "type": "field", "field": "tempo" } },
+    { "combo": "shift+KeyK", "caps": ["⇧", "K"], "does": { "type": "field", "field": "key" } },
+    {
+      "combo": "shift+KeyP",
+      "caps": ["⇧", "P"],
+      "does": { "type": "field", "field": "techniques" }
+    },
+    {
+      "combo": "shift+KeyO",
+      "caps": ["⇧", "O"],
+      "does": { "type": "field", "field": "ornaments" }
+    },
+    { "combo": "shift+KeyR", "caps": ["⇧", "R"], "does": { "type": "field", "field": "repeats" } },
+    { "combo": "shift+KeyC", "caps": ["⇧", "C"], "does": { "type": "field", "field": "clef" } },
+    { "combo": "shift+KeyH", "caps": ["⇧", "H"], "does": { "type": "field", "field": "holds" } },
+    { "combo": "shift+KeyB", "caps": ["⇧", "B"], "does": { "type": "field", "field": "bars" } },
+    {
+      "combo": "alt+shift+KeyL",
+      "caps": ["⌥", "⇧", "L"],
+      "does": { "type": "field", "field": "moveBy" }
+    },
+    { "combo": "shift+KeyI", "caps": ["⇧", "I"], "does": { "type": "field", "field": "interval" } },
+    { "combo": "shift+KeyM", "caps": ["⇧", "M"], "does": { "type": "field", "field": "time" } },
+    { "combo": "shift+KeyX", "caps": ["⇧", "X"], "does": { "type": "field", "field": "text" } },
+    { "combo": "mod+shift+KeyK", "caps": ["⌘", "⇧", "K"], "does": { "type": "numeral" } }
+  ],
+  "piano-other": [
+    { "combo": "Digit1", "caps": ["1"], "does": { "type": "value", "value": 128 } },
+    { "combo": "Digit2", "caps": ["2"], "does": { "type": "value", "value": 64 } },
+    { "combo": "Digit3", "caps": ["3"], "does": { "type": "value", "value": 32 } },
+    { "combo": "Digit4", "caps": ["4"], "does": { "type": "value", "value": 16 } },
+    { "combo": "Digit5", "caps": ["5"], "does": { "type": "value", "value": 8 } },
+    { "combo": "Digit6", "caps": ["6"], "does": { "type": "value", "value": 4 } },
+    { "combo": "Digit7", "caps": ["7"], "does": { "type": "value", "value": 2 } },
+    { "combo": "Digit8", "caps": ["8"], "does": { "type": "value", "value": 1 } },
+    { "combo": "Digit9", "caps": ["9"], "does": { "type": "value", "value": 0.5 } },
+    { "combo": "Period", "caps": ["."], "does": { "type": "dot" } },
+    { "combo": "alt+Period", "caps": ["Alt", "."], "does": { "type": "cycleDots" } },
+    { "combo": "Comma", "caps": [","], "does": { "type": "restInput" } },
+    { "combo": "alt+KeyT", "caps": ["Alt", "T"], "does": { "type": "tie" } },
+    { "combo": "shift+Digit2", "caps": ["Shift", "2"], "does": { "type": "tuplet", "num": 2 } },
+    { "combo": "shift+Digit3", "caps": ["Shift", "3"], "does": { "type": "tuplet", "num": 3 } },
+    { "combo": "shift+Digit4", "caps": ["Shift", "4"], "does": { "type": "tuplet", "num": 4 } },
+    { "combo": "shift+Digit5", "caps": ["Shift", "5"], "does": { "type": "tuplet", "num": 5 } },
+    { "combo": "shift+Digit6", "caps": ["Shift", "6"], "does": { "type": "tuplet", "num": 6 } },
+    { "combo": "shift+Digit7", "caps": ["Shift", "7"], "does": { "type": "tuplet", "num": 7 } },
+    { "combo": "shift+Digit8", "caps": ["Shift", "8"], "does": { "type": "tuplet", "num": 8 } },
+    {
+      "combo": "shift+Semicolon",
+      "caps": ["Shift", ";"],
+      "does": { "type": "field", "field": "tuplet" }
+    },
+    { "combo": "Slash", "caps": ["/"], "does": { "type": "grace" } },
+    {
+      "combo": "alt+Slash",
+      "caps": ["Alt", "/"],
+      "does": { "type": "grace", "kind": "acciaccatura" }
+    },
+    { "combo": "Digit0", "caps": ["0"], "does": { "type": "accidental", "accidental": 0 } },
+    { "combo": "Minus", "caps": ["−"], "does": { "type": "accidental", "accidental": -1 } },
+    { "combo": "Equal", "caps": ["="], "does": { "type": "accidental", "accidental": 1 } },
+    { "combo": "alt+Equal", "caps": ["Alt", "="], "does": { "type": "respell" } },
+    { "combo": "alt+Minus", "caps": ["Alt", "−"], "does": { "type": "respell", "direction": -1 } },
+    { "combo": "alt+shift+Equal", "caps": ["Alt", "Shift", "="], "does": { "type": "courtesy" } },
+    {
+      "combo": "BracketLeft",
+      "caps": ["["],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "accent" } }
+    },
+    {
+      "combo": "BracketRight",
+      "caps": ["]"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "staccato" } }
+    },
+    {
+      "combo": "alt+Quote",
+      "caps": ["Alt", "’"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "marcato" } }
+    },
+    {
+      "combo": "shift+BracketLeft",
+      "caps": ["Shift", "{"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "stress" } }
+    },
+    {
+      "combo": "shift+BracketRight",
+      "caps": ["Shift", "}"],
+      "does": {
+        "type": "mark",
+        "mark": { "kind": "articulation", "articulation": "staccatissimo" }
+      }
+    },
+    {
+      "combo": "Backslash",
+      "caps": ["\\"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "tenuto" } }
+    },
+    {
+      "combo": "shift+Backslash",
+      "caps": ["Shift", "|"],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "portato" } }
+    },
+    {
+      "combo": "shift+Quote",
+      "caps": ["Shift", "\""],
+      "does": { "type": "mark", "mark": { "kind": "articulation", "articulation": "unstress" } }
+    },
+    { "combo": "alt+shift+KeyR", "caps": ["Alt", "Shift", "R"], "does": { "type": "repeat" } },
+    { "combo": "shift+KeyU", "caps": ["Shift", "U"], "does": { "type": "scissors" } },
+    { "combo": "alt+KeyU", "caps": ["Alt", "U"], "does": { "type": "scissors", "every": true } },
+    { "combo": "alt+shift+KeyK", "caps": ["Alt", "Shift", "K"], "does": { "type": "renameChord" } },
+    { "combo": "shift+KeyS", "caps": ["Shift", "S"], "does": { "type": "line", "line": "slur" } },
+    { "combo": "alt+KeyF", "caps": ["Alt", "F"], "does": { "type": "flip" } },
+    { "combo": "mod+shift+KeyH", "caps": ["Ctrl", "Shift", "H"], "does": { "type": "hide" } },
+    {
+      "combo": "mod+shift+KeyP",
+      "caps": ["Ctrl", "Shift", "P"],
+      "does": { "type": "resetPosition" }
+    },
+    { "combo": "shift+Comma", "caps": ["Shift", "<"], "does": { "type": "line", "line": "cresc" } },
+    { "combo": "shift+Period", "caps": ["Shift", ">"], "does": { "type": "line", "line": "dim" } },
+    {
+      "combo": "alt+shift+Comma",
+      "caps": ["Alt", "Shift", "<"],
+      "does": { "type": "line", "line": "messa" }
+    },
+    {
+      "combo": "shift+Slash",
+      "caps": ["Shift", "?"],
+      "does": { "type": "stop", "what": "hairpin" }
+    },
+    {
+      "combo": "mod+shift+Digit8",
+      "caps": ["Ctrl", "Shift", "8"],
+      "does": { "type": "line", "line": "8va" }
+    },
+    {
+      "combo": "mod+shift+Digit9",
+      "caps": ["Ctrl", "Shift", "9"],
+      "does": { "type": "line", "line": "8vb" }
+    },
+    {
+      "combo": "alt+shift+KeyT",
+      "caps": ["Alt", "Shift", "T"],
+      "does": { "type": "mark", "mark": { "kind": "ornament", "ornament": "trill" } }
+    },
+    {
+      "combo": "alt+shift+KeyP",
+      "caps": ["Alt", "Shift", "P"],
+      "does": { "type": "mark", "mark": { "kind": "pedal", "pedal": "down" } }
+    },
+    {
+      "combo": "alt+Enter",
+      "caps": ["Alt", "Enter"],
+      "does": { "type": "bars", "edit": "insert" }
+    },
+    {
+      "combo": "mod+shift+Enter",
+      "caps": ["Ctrl", "Shift", "Enter"],
+      "does": { "type": "bars", "edit": "insertEnd" }
+    },
+    {
+      "combo": "mod+Backspace",
+      "caps": ["Ctrl", "Backspace"],
+      "does": { "type": "bars", "edit": "delete" }
+    },
+    { "combo": "mod+Delete", "caps": ["Ctrl", "Delete"], "does": { "type": "removeTime" } },
+    {
+      "combo": "mod+alt+KeyS",
+      "caps": ["Ctrl", "Alt", "S"],
+      "does": { "type": "bars", "edit": "newLine" }
+    },
+    {
+      "combo": "alt+shift+BracketLeft",
+      "caps": ["Alt", "Shift", "["],
+      "does": { "type": "barMarks", "choice": "repeatStart" }
+    },
+    {
+      "combo": "alt+shift+BracketRight",
+      "caps": ["Alt", "Shift", "]"],
+      "does": { "type": "barMarks", "choice": "repeatEnd" }
+    },
+    {
+      "combo": "shift+KeyA",
+      "caps": ["Shift", "A"],
+      "does": { "type": "barMarks", "choice": "rehearsalMark" }
+    },
+    {
+      "combo": "mod+alt+BracketLeft",
+      "caps": ["Ctrl", "Alt", "["],
+      "does": { "type": "scrub", "direction": -1 }
+    },
+    {
+      "combo": "mod+alt+BracketRight",
+      "caps": ["Ctrl", "Alt", "]"],
+      "does": { "type": "scrub", "direction": 1 }
+    },
+    { "combo": "Insert", "caps": ["Insert"], "does": { "type": "insert" } },
+    { "combo": "alt+KeyQ", "caps": ["Alt", "Q"], "does": { "type": "mode", "mode": "chord" } },
+    { "combo": "alt+KeyL", "caps": ["Alt", "L"], "does": { "type": "mode", "mode": "pitches" } },
+    { "combo": "alt+KeyO", "caps": ["Alt", "O"], "does": { "type": "forceInput" } },
+    { "combo": "alt+KeyK", "caps": ["Alt", "K"], "does": { "type": "pitchFirst" } },
+    { "combo": "shift+KeyN", "caps": ["Shift", "N"], "does": { "type": "noteInput", "on": true } },
+    { "combo": "alt+KeyI", "caps": ["Alt", "I"], "does": { "type": "insertScope" } },
+    {
+      "combo": "mod+alt+Period",
+      "caps": ["Ctrl", "Alt", "."],
+      "does": { "type": "markHere", "direction": 1 }
+    },
+    {
+      "combo": "mod+alt+Comma",
+      "caps": ["Ctrl", "Alt", ","],
+      "does": { "type": "markHere", "direction": -1 }
+    },
+    { "combo": "shift+ArrowDown", "caps": ["Shift", "↓"], "does": { "type": "bothStaves" } },
+    { "combo": "alt+shift+KeyI", "caps": ["Alt", "Shift", "I"], "does": { "type": "lockCaret" } },
+    { "combo": "alt+shift+KeyX", "caps": ["Alt", "Shift", "X"], "does": { "type": "textSystem" } },
+    { "combo": "shift+KeyV", "caps": ["Shift", "V"], "does": { "type": "voice" } },
+    {
+      "combo": "mod+shift+ArrowUp",
+      "caps": ["Ctrl", "Shift", "↑"],
+      "does": { "type": "cross", "to": "upper" }
+    },
+    {
+      "combo": "mod+shift+ArrowDown",
+      "caps": ["Ctrl", "Shift", "↓"],
+      "does": { "type": "cross", "to": "lower" }
+    },
+    { "combo": "shift+Space", "caps": ["Shift", "Space"], "does": { "type": "replay" } },
+    {
+      "combo": "alt+shift+Space",
+      "caps": ["Alt", "Shift", "Space"],
+      "does": { "type": "playFromStart" }
+    },
+    {
+      "combo": "shift+KeyQ",
+      "caps": ["Shift", "Q"],
+      "does": { "type": "field", "field": "chord" }
+    },
+    {
+      "combo": "shift+KeyL",
+      "caps": ["Shift", "L"],
+      "does": { "type": "field", "field": "lyrics" }
+    },
+    {
+      "combo": "shift+KeyF",
+      "caps": ["Shift", "F"],
+      "does": { "type": "field", "field": "fingering" }
+    },
+    {
+      "combo": "shift+KeyD",
+      "caps": ["Shift", "D"],
+      "does": { "type": "field", "field": "dynamic" }
+    },
+    {
+      "combo": "shift+KeyG",
+      "caps": ["Shift", "G"],
+      "does": { "type": "field", "field": "figures" }
+    },
+    {
+      "combo": "shift+KeyT",
+      "caps": ["Shift", "T"],
+      "does": { "type": "field", "field": "tempo" }
+    },
+    { "combo": "shift+KeyK", "caps": ["Shift", "K"], "does": { "type": "field", "field": "key" } },
+    {
+      "combo": "shift+KeyP",
+      "caps": ["Shift", "P"],
+      "does": { "type": "field", "field": "techniques" }
+    },
+    {
+      "combo": "shift+KeyO",
+      "caps": ["Shift", "O"],
+      "does": { "type": "field", "field": "ornaments" }
+    },
+    {
+      "combo": "shift+KeyR",
+      "caps": ["Shift", "R"],
+      "does": { "type": "field", "field": "repeats" }
+    },
+    { "combo": "shift+KeyC", "caps": ["Shift", "C"], "does": { "type": "field", "field": "clef" } },
+    {
+      "combo": "shift+KeyH",
+      "caps": ["Shift", "H"],
+      "does": { "type": "field", "field": "holds" }
+    },
+    { "combo": "shift+KeyB", "caps": ["Shift", "B"], "does": { "type": "field", "field": "bars" } },
+    {
+      "combo": "alt+shift+KeyL",
+      "caps": ["Alt", "Shift", "L"],
+      "does": { "type": "field", "field": "moveBy" }
+    },
+    {
+      "combo": "shift+KeyI",
+      "caps": ["Shift", "I"],
+      "does": { "type": "field", "field": "interval" }
+    },
+    { "combo": "shift+KeyM", "caps": ["Shift", "M"], "does": { "type": "field", "field": "time" } },
+    { "combo": "shift+KeyX", "caps": ["Shift", "X"], "does": { "type": "field", "field": "text" } },
+    { "combo": "mod+shift+KeyK", "caps": ["Ctrl", "Shift", "K"], "does": { "type": "numeral" } }
+  ]
+}

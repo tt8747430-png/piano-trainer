@@ -1,6 +1,6 @@
 import { createContext, use } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toolCaps, type Tool } from '../model/shortcuts'
+import { commandCaps, type CommandId } from '@/features/edit-score'
 import { useEditorKeys } from '../model/use-editor-keys'
 
 type PaletteForm = 'grid' | 'bar' | 'toolbar'
@@ -20,9 +20,9 @@ export const RecentTools = createContext<readonly string[] | null>(null)
 
 export const PaletteTipSide = createContext<'top' | 'bottom' | 'right'>('top')
 
-export function useKeyTip(label: string, tool?: Tool): string {
+export function useKeyTip(label: string, command?: CommandId): string {
   const { t } = useTranslation('common')
   const keys = useEditorKeys()
-  const caps = tool ? toolCaps(tool, keys) : []
+  const caps = command ? commandCaps(command, keys) : []
   return caps.length > 0 ? t('keyTip', { label, keys: caps.join(' ') }) : label
 }

@@ -3,11 +3,21 @@ import type { Midi, Tick } from '@/shared/lib/music'
 import { type Draft, type Layer, barAt } from '@/entities/piece'
 import { draftChanges, type DraftChanges } from './moments'
 import { notesAt } from './notes'
+import type { CommandId } from './commands'
 import type { EditorState, Snapshot } from './state'
 
 const HISTORY = 200
 
-const snapshotOf = ({ draft, caret, layer, selection, chordNote, grace }: Snapshot): Snapshot => ({
+const snapshotOf = ({
+  command,
+  draft,
+  caret,
+  layer,
+  selection,
+  chordNote,
+  grace,
+}: Snapshot): Snapshot => ({
+  command,
   draft,
   caret,
   layer,
@@ -27,6 +37,7 @@ export function commit(
   const caret = placed(draft, next.layer, next.caret)
   return {
     ...next,
+    command: null,
     draft,
     caret,
     chordNote: stillChosen(draft, next.layer, caret, next.chordNote),
@@ -66,6 +77,7 @@ function stillChosen(draft: Draft, layer: Layer, caret: Tick, key: Midi | null):
 
 export interface UndoStep extends DraftChanges {
   readonly steps: number
+  readonly command: CommandId | null
 }
 
 function markedBars(before: Draft, after: Draft): number[] {
@@ -83,16 +95,20 @@ function markedBars(before: Draft, after: Draft): number[] {
   return [...new Set([...ticks].map((tick) => barAt(after, tick).index))].sort((a, b) => a - b)
 }
 
-export function undoSteps(state: Pick<EditorState, 'past' | 'draft'>, most: number): UndoStep[] {
+export function undoSteps(
+  state: Pick<EditorState, 'past' | 'draft' | 'command'>,
+  most: number,
+): UndoStep[] {
   const { past } = state
   return past
     .slice(-most)
     .map((snapshot, index, shown) => {
       const at = past.length - shown.length + index
-      const after = past[at + 1]?.draft ?? state.draft
+      const next = past[at + 1] ?? state
+      const after = next.draft
       const changes = draftChanges(snapshot.draft, after)
       const bars = changes.bars.length > 0 ? changes.bars : markedBars(snapshot.draft, after)
-      return { ...changes, bars, steps: past.length - at }
+      return { ...changes, bars, steps: past.length - at, command: next.command }
     })
     .reverse()
 }

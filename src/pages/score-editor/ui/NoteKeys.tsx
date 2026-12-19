@@ -21,44 +21,20 @@ import { useShallow } from 'zustand/react/shallow'
 import { FieldKey } from './FieldKey'
 import { hasFinePointer, useLongPress } from '@/shared/lib'
 import {
-  beamedAs,
-  beamMarked,
-  flippable,
-  canExplode,
-  canImplode,
-  canScale,
-  flagApplies,
-  spanFlagApplies,
-  spanFlaggedAs,
   type SpanFlag,
-  flaggedAs,
   type NoteFlag,
   headOf,
-  canTie,
-  carriesAccidental,
-  carriesAccidentals,
-  canSplit,
-  canMeetNext,
   carriesQuarterTone,
   carriesMicrotone,
   carriesNaturalSign,
   type NaturalSign,
-  rotatable,
-  chordToRespell,
-  chosenNotes,
   spellNotes,
-  spellNotesAcross,
   DOT_COUNTS,
   INSERT_SCOPES,
-  selectionSpan,
   shownValue,
-  takesDot,
-  takesTuplet,
-  TUPLET_WORDS,
   type ChosenValue,
   type GraceKind,
 } from '@/features/edit-score'
-import { isHandLayer } from '@/entities/piece'
 import {
   BEAM_MARKS,
   isCompound,
@@ -71,13 +47,7 @@ import {
   type QuarterAccidental,
   type Microtone,
 } from '@/shared/lib/music'
-import {
-  NOTE_VALUES,
-  ticksOf,
-  TUPLET_COUNTS,
-  type NoteValue,
-  type TupletCount,
-} from '@/shared/lib/notation'
+import { NOTE_VALUES, TUPLET_COUNTS, type NoteValue, type TupletCount } from '@/shared/lib/notation'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -85,17 +55,15 @@ import {
   DropdownMenuRadioItem,
 } from '@/shared/ui/primitives/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
+import type { CommandId } from '@/features/edit-score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { VALUE_GLYPHS, VALUE_WORDS } from '../model/value-words'
-import { toolCaps, type Tool } from '../model/shortcuts'
-import { useEditorKeys } from '../model/use-editor-keys'
 import { PaletteFormContext, ToolbarHere } from './palette-form'
-import { KeyGrid, PaletteKey } from './palette-keys'
+import { CommandKey, KeyGrid, PaletteKey } from './palette-keys'
+import { useCommand, useCommandLabel } from '../model/use-command'
 import { LineKeys } from './LineKeys'
 import { PaletteGlyph, TupletGlyph } from './palette-glyph'
 import type { SmuflName } from '@/shared/ui/smufl'
-import { MapPitchesDialog } from './MapPitchesDialog'
-import { TransformScaleDialog } from './TransformScaleDialog'
 
 const GLYPH = 'font-sans text-3xl leading-none'
 const REST = '𝄽'
@@ -113,40 +81,18 @@ function useShown(): ChosenValue | null {
   }, [value, dots, num, numbase])
 }
 
-const VALUE_TOOLS: Readonly<Partial<Record<number, Tool>>> = {
-  0.5: 'breve',
-  1: 'whole',
-  2: 'half',
-  4: 'quarter',
-  8: 'eighth',
-  16: 'sixteenth',
-  32: 'thirtySecond',
-  64: 'sixtyFourth',
-  128: 'hundredTwentyEighth',
-}
-
 const PAST_TOOLBAR = [0.5, 32, 64, 128] as const
 
 export function ValueKeys({ values = NOTE_VALUES }: { values?: readonly NoteValue[] }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const shown = useShown()
   return (
     <div role="group" aria-label={t('values.label')} className="contents">
       {values.map((option) => (
-        <PaletteKey
-          key={option}
-          label={t(`values.${VALUE_WORDS[option]}`)}
-          tool={VALUE_TOOLS[option]}
-          pressed={shown?.value === option}
-          onClick={() =>
-            actions.dispatch({ type: 'value', value: option, retime: !hasFinePointer() })
-          }
-        >
+        <CommandKey key={option} command={`score/value-${VALUE_WORDS[option]}`}>
           <span aria-hidden className={GLYPH}>
             {VALUE_GLYPHS[option]}
           </span>
-        </PaletteKey>
+        </CommandKey>
       ))}
     </div>
   )
@@ -162,6 +108,16 @@ function Natural() {
   )
 }
 
+const ACCIDENTAL_KEYS = {
+  2: { command: 'score/accidental-doubleSharp', picture: <DoubleSharp /> },
+  1: { command: 'score/accidental-sharp', picture: <Sharp /> },
+  0: { command: 'score/accidental-natural', picture: <Natural /> },
+  [-1]: { command: 'score/accidental-flat', picture: <Flat /> },
+  [-2]: { command: 'score/accidental-doubleFlat', picture: <DoubleFlat /> },
+  [-3]: { command: 'score/accidental-tripleFlat', picture: <TripleFlat /> },
+  3: { command: 'score/accidental-tripleSharp', picture: <TripleSharp /> },
+} as const satisfies Readonly<Record<Accidental, { command: CommandId; picture: ReactNode }>>
+
 const WRITTEN_ACCIDENTALS = [0, -1, 1] as const satisfies readonly Accidental[]
 const DOUBLE_ACCIDENTALS = [-2, 2, -3, 3] as const satisfies readonly Accidental[]
 
@@ -170,39 +126,12 @@ export function AccidentalKeys({
 }: {
   accidentals?: readonly Accidental[]
 }) {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const spelt = useEditorState((state) => spellNotes(state).length > 0)
-  const carried = useEditorState(
-    useShallow((state) => {
-      const notes = spellNotes(state)
-      return accidentals.map((accidental) => carriesAccidental(notes, accidental))
-    }),
-  )
-  const keys = {
-    2: { label: t('accidentals.doubleSharp'), picture: <DoubleSharp />, tool: undefined },
-    1: { label: t('accidentals.sharp'), picture: <Sharp />, tool: 'sharp' },
-    0: { label: t('accidentals.natural'), picture: <Natural />, tool: 'natural' },
-    [-1]: { label: t('accidentals.flat'), picture: <Flat />, tool: 'flat' },
-    [-2]: { label: t('accidentals.doubleFlat'), picture: <DoubleFlat />, tool: undefined },
-    [-3]: { label: t('accidentals.tripleFlat'), picture: <TripleFlat />, tool: undefined },
-    3: { label: t('accidentals.tripleSharp'), picture: <TripleSharp />, tool: undefined },
-  } as const
-  return accidentals.map((accidental, i) => {
-    const { label, picture, tool } = keys[accidental]
+  return accidentals.map((accidental) => {
+    const { command, picture } = ACCIDENTAL_KEYS[accidental]
     return (
-      <PaletteKey
-        key={label}
-        label={label}
-        tool={tool}
-        recentName={`accidental${accidental}`}
-        pressed={carried[i] ?? false}
-        disabled={!spelt}
-        reason={t('reason.chooseNote')}
-        onClick={() => actions.dispatch({ type: 'accidental', accidental })}
-      >
+      <CommandKey key={command} command={command}>
         <span aria-hidden>{picture}</span>
-      </PaletteKey>
+      </CommandKey>
     )
   })
 }
@@ -352,23 +281,15 @@ interface CornerOption<K extends string> {
 }
 
 function CornerKey<K extends string>({
+  command,
   label,
-  tool,
-  pressed,
-  disabled,
-  reason,
-  onTap,
   options,
   chosen,
   onChoose,
   children,
 }: {
+  command: CommandId
   label: string
-  tool?: Tool | undefined
-  pressed?: boolean | undefined
-  disabled?: boolean | undefined
-  reason?: string | undefined
-  onTap: () => void
   options: readonly CornerOption<K>[]
   chosen: K
   onChoose: (key: K) => void
@@ -376,11 +297,13 @@ function CornerKey<K extends string>({
 }) {
   const [open, setOpen] = useState(false)
   const key = useRef<Element | null>(null)
+  const { state, reason, run } = useCommand(command)
+  const disabled = !state.enabled
   const press = useLongPress({
     onLongPress: () => {
       if (!disabled) setOpen(true)
     },
-    onTap,
+    onTap: () => run(hasFinePointer() ? 'pointer' : 'touch'),
   })
   const openFrom = (event: { readonly currentTarget: Element; preventDefault: () => void }) => {
     event.preventDefault()
@@ -392,8 +315,8 @@ function CornerKey<K extends string>({
     <>
       <PaletteKey
         label={label}
-        tool={tool}
-        pressed={pressed}
+        command={command}
+        {...(state.checked === undefined ? {} : { pressed: state.checked })}
         disabled={disabled}
         reason={reason}
         onClick={press.onClick}
@@ -437,91 +360,54 @@ function CornerKey<K extends string>({
 }
 
 function SelectKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => !state.mouseInput)
   return (
-    <PaletteKey
-      label={t('toolbox.select')}
-      recentName="select"
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'mouseInput' })}
-    >
+    <CommandKey command="score/select-tool">
       <MousePointer2 aria-hidden className="size-6" />
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function StartInputKey() {
-  const { t } = useTranslation(['editor', 'common'])
-  const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => state.caretShown)
-  const label = t('toolbox.startInput')
-  const keys = [...toolCaps('startInput', useEditorKeys()), '·', 'Esc']
   return (
-    <PaletteKey
-      label={label}
-      tool="startInput"
-      tip={t('common:keyTip', { label, keys: keys.join(' ') })}
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'noteInput' })}
-    >
+    <CommandKey command="score/note-input">
       <ToolIcon>
         {NOTE_HEAD}
         {NOTE_STEM}
         <Stroke d="M18 13v7m-3.5-3.5h7" />
       </ToolIcon>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function PitchFirstKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => state.pitchFirst)
   return (
-    <PaletteKey
-      label={t('toolbox.pitchFirst')}
-      tool="pitchFirst"
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'pitchFirst' })}
-    >
+    <CommandKey command="score/pitch-first">
       <ToolIcon>
         <Head cx={13} cy={17} />
         <rect x="16.4" y="4" width="1.4" height="13" />
         <Stroke d="M5 4v15M2.5 6.5 5 4l2.5 2.5m-5 10L5 19l2.5-2.5" />
       </ToolIcon>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function ChordsKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => state.mode === 'chord')
   return (
-    <PaletteKey
-      label={t('mode.chord')}
-      tool="chordInput"
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'mode', mode: 'chord' })}
-    >
+    <CommandKey command="score/chord-input">
       <StackedNotes />
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function InsertKey() {
   const { t } = useTranslation(['editor', 'common'])
   const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => state.insert)
+  const { label } = useCommand('score/insert')
   const scope = useEditorState((state) => state.insertScope)
   return (
     <CornerKey
-      label={t('common:withNote', { label: t('mode.insert'), note: t(`toolbox.insert.${scope}`) })}
-      tool="insert"
-      pressed={on}
-      onTap={() => actions.dispatch({ type: 'insert' })}
+      command="score/insert"
+      label={t('common:withNote', { label, note: t(`toolbox.insert.${scope}`) })}
       options={INSERT_SCOPES.map((each) => ({ key: each, label: t(`toolbox.insert.${each}`) }))}
       chosen={scope}
       onChoose={(each) => actions.dispatch({ type: 'insertScope', scope: each })}
@@ -536,63 +422,45 @@ function InsertKey() {
 }
 
 function LockDurationKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => state.mode === 'pitches')
   return (
-    <PaletteKey
-      label={t('mode.pitches')}
-      tool="lockDuration"
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'mode', mode: 'pitches' })}
-    >
+    <CommandKey command="score/lock-duration">
       <Lock aria-hidden className="size-6" />
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function ForceDurationKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => state.forceInput)
   return (
-    <PaletteKey
-      label={t('toolbox.forceInput')}
-      tool="forceInput"
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'forceInput' })}
-    >
+    <CommandKey command="score/force-input">
       <ToolIcon>
         <Head cx={12} cy={17} />
         <rect x="15.4" y="7" width="1.4" height="10" />
         <Stroke d="M5 4h14M5 4v4M19 4v4" />
       </ToolIcon>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
-type VoiceTool = 'voice' | 'slash' | 'next'
-const VOICE_TOOLS = ['voice', 'slash', 'next'] as const satisfies readonly VoiceTool[]
+const VOICE_COMMANDS = [
+  'score/new-voice',
+  'score/new-slash-voice',
+  'score/next-voice',
+] as const satisfies readonly CommandId[]
+type VoiceCommand = (typeof VOICE_COMMANDS)[number]
 
 function CreateVoiceKey() {
-  const { t } = useTranslation('editor')
+  const [command, setCommand] = useState<VoiceCommand>('score/new-voice')
+  const labelOf = useCommandLabel()
   const { actions } = useScoreEditorContext()
-  const [kind, setKind] = useState<VoiceTool>('voice')
-  const onNotes = useEditorState((state) => state.layer !== 'chords')
-  const run = (each: VoiceTool) =>
-    actions.dispatch(each === 'next' ? { type: 'voice' } : { type: 'voice', create: each })
   return (
     <CornerKey
-      label={t(`toolbox.voice.${kind}`)}
-      tool={kind === 'voice' ? 'newVoice' : kind === 'slash' ? 'newSlashVoice' : 'nextVoice'}
-      disabled={!onNotes}
-      reason={t('reason.staff')}
-      onTap={() => run(kind)}
-      options={VOICE_TOOLS.map((each) => ({ key: each, label: t(`toolbox.voice.${each}`) }))}
-      chosen={kind}
+      command={command}
+      label={labelOf(command)}
+      options={VOICE_COMMANDS.map((each) => ({ key: each, label: labelOf(each) }))}
+      chosen={command}
       onChoose={(each) => {
-        setKind(each)
-        run(each)
+        setCommand(each)
+        actions.run(each, 'pointer')
       }}
     >
       <ToolIcon>
@@ -630,18 +498,10 @@ export function ToolboxKeys() {
 }
 
 function AddOnDragKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => state.addOnDrag)
   return (
-    <PaletteKey
-      label={t('addOnDrag')}
-      recentName="addOnDrag"
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'addOnDrag' })}
-    >
+    <CommandKey command="score/add-on-drag">
       <Pointer aria-hidden className="size-6" />
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
@@ -657,34 +517,20 @@ export function KeyAccidentalKeys() {
 }
 
 export function VoiceKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const later = useEditorState((state) => state.voice > 1)
-  const onNotes = useEditorState((state) => state.layer !== 'chords')
   return (
-    <PaletteKey
-      label={t('voice.next')}
-      tool="nextVoice"
-      pressed={later && onNotes}
-      disabled={!onNotes}
-      reason={t('reason.staff')}
-      onClick={() => actions.dispatch({ type: 'voice' })}
-    >
+    <CommandKey command="score/next-voice">
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
         <Head cx={10} cy={8.5} />
         <rect x="13.4" y="1.5" width="1.4" height="7" />
         <Head cx={14} cy={15.5} soft />
         <rect x="10.1" y="15.5" width="1.4" height="7" opacity="0.45" />
       </svg>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function NoteBar() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
   const onStaff = useEditorState((state) => state.layer !== 'chords')
-  const spelt = useEditorState((state) => spellNotes(state).length > 0)
   const toolbar = use(ToolbarHere)
   return (
     <>
@@ -700,17 +546,11 @@ function NoteBar() {
       {onStaff ? <FlagKey flag="trillUpper" /> : null}
       {onStaff ? <MeetNextKeys /> : null}
       {onStaff ? (
-        <PaletteKey
-          label={t('repeat')}
-          tool="repeat"
-          disabled={!spelt}
-          reason={t('reason.chooseNote')}
-          onClick={() => actions.dispatch({ type: 'repeat' })}
-        >
+        <CommandKey command="score/repeat">
           <span aria-hidden className={GLYPH}>
             {REPEAT}
           </span>
-        </PaletteKey>
+        </CommandKey>
       ) : null}
       {toolbar ? null : <AccidentalKeys />}
     </>
@@ -718,86 +558,39 @@ function NoteBar() {
 }
 
 export function RespellKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const spelt = useEditorState(
-    (state) => spellNotes(state).length > 0 || chordToRespell(state) !== undefined,
-  )
   return (
-    <PaletteKey
-      label={t('respell')}
-      tool="respell"
-      disabled={!spelt}
-      reason={t('reason.chooseNote')}
-      onClick={() => actions.dispatch({ type: 'respell' })}
-    >
+    <CommandKey command="score/respell">
       <span aria-hidden className="flex items-center [&_svg]:size-3.5">
         <Flat />
         <ArrowLeftRight className="size-3!" strokeWidth={2.5} />
         <Sharp />
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function CourtesyKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const bracketed = useEditorState((state) => {
-    const notes = spellNotes(state)
-    return notes.length === 0 ? null : notes.every((n) => n.courtesy)
-  })
   return (
-    <PaletteKey
-      label={t('courtesy')}
-      tool="courtesy"
-      pressed={bracketed === true}
-      disabled={bracketed === null}
-      reason={t('reason.chooseNote')}
-      onClick={() => actions.dispatch({ type: 'courtesy' })}
-    >
+    <CommandKey command="score/courtesy">
       <span
         aria-hidden
         className="flex items-center font-serif text-lg leading-none [&_svg]:size-4"
       >
         (<Sharp />)
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function ScissorsKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const splits = useEditorState((state) =>
-    canSplit(spellNotes(state), ticksOf(state.value, state.draft.meter)),
-  )
   return (
-    <PaletteKey
-      label={t('scissors')}
-      tool="scissors"
-      disabled={!splits}
-      reason={t('reason.nothingToSplit')}
-      onClick={() => actions.dispatch({ type: 'scissors' })}
-    >
+    <CommandKey command="score/scissors">
       <Scissors aria-hidden className="size-6" />
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function MeetNextKeys() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const [extendable, shortenable] = useEditorState(
-    useShallow((state) =>
-      state.layer === 'chords'
-        ? [false, false]
-        : [
-            canMeetNext(state.draft, state.layer, spellNotes(state), 'extend'),
-            canMeetNext(state.draft, state.layer, spellNotes(state), 'shorten'),
-          ],
-    ),
-  )
   const drawn = (path: string) => (
     <svg
       aria-hidden
@@ -814,37 +607,19 @@ function MeetNextKeys() {
   )
   return (
     <>
-      <PaletteKey
-        label={t('extendToNext')}
-        disabled={!extendable}
-        reason={t('reason.nothingToMeet')}
-        onClick={() => actions.dispatch({ type: 'meetNext', fit: 'extend' })}
-      >
+      <CommandKey command="score/extend-to-next">
         {drawn('M3 12h13M13 8l4 4-4 4M20 5v14')}
-      </PaletteKey>
-      <PaletteKey
-        label={t('shortenToNext')}
-        disabled={!shortenable}
-        reason={t('reason.nothingToMeet')}
-        onClick={() => actions.dispatch({ type: 'meetNext', fit: 'shorten' })}
-      >
+      </CommandKey>
+      <CommandKey command="score/shorten-to-next">
         {drawn('M3 12h8M8 8l4 4-4 4M14 5v14M17 12h4')}
-      </PaletteKey>
+      </CommandKey>
     </>
   )
 }
 
 function RemoveAccidentalsKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const carried = useEditorState((state) => carriesAccidentals(state.draft, spellNotes(state)))
   return (
-    <PaletteKey
-      label={t('removeAccidentals')}
-      disabled={!carried}
-      reason={t('reason.noAccidentals')}
-      onClick={() => actions.dispatch({ type: 'removeAccidentals' })}
-    >
+    <CommandKey command="score/remove-accidentals">
       <svg
         aria-hidden
         viewBox="0 0 24 24"
@@ -857,26 +632,18 @@ function RemoveAccidentalsKey() {
       >
         <path d="M9 5v12M13 4v12M6 10l10-2M6 15l10-2M4 20L20 4" />
       </svg>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 export function DotKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const shown = useShown()
   const dotting = useEditorState((state) => state.dotting)
-  const dottable = useEditorState((state) =>
-    takesDot((shownValue(state) ?? state.value).value, state.draft.meter, state.dotting),
-  )
   return (
     <CornerKey
+      command="score/dot"
       label={t('toolbox.dottedCount', { count: dotting })}
-      tool="dot"
-      pressed={(shown?.dots ?? 0) > 0}
-      disabled={!dottable}
-      reason={t('reason.noDot')}
-      onTap={() => actions.dispatch({ type: 'dot' })}
       options={DOT_COUNTS.map((each) => ({
         key: String(each),
         label: t('toolbox.dots', { count: each }),
@@ -898,25 +665,8 @@ export function DotKey() {
 }
 
 export function TieKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const tieable = useEditorState(
-    (state) =>
-      state.layer !== 'chords' &&
-      canTie(
-        state.draft,
-        state.layer,
-        state.selection ? selectionSpan(state.selection) : state.caret,
-      ),
-  )
   return (
-    <PaletteKey
-      label={t('marks.tie')}
-      tool="tie"
-      disabled={!tieable}
-      reason={t('reason.noTie')}
-      onClick={() => actions.dispatch({ type: 'tie' })}
-    >
+    <CommandKey command="score/tie">
       <svg
         aria-hidden
         viewBox="0 0 24 24"
@@ -928,25 +678,17 @@ export function TieKey() {
       >
         <path d="M3 10 C8 16 16 16 21 10" />
       </svg>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 export function RestKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => state.restInput)
   return (
-    <PaletteKey
-      label={t('rest')}
-      tool="restInput"
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'restInput' })}
-    >
+    <CommandKey command="score/rest-input">
       <span aria-hidden className={GLYPH}>
         {REST}
       </span>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
@@ -960,23 +702,10 @@ export function NoteKeys() {
 }
 
 export function TupletKey({ num }: { num: TupletCount }) {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const shown = useShown()
-  const meter = useEditorState((state) => state.draft.meter)
-  const value = useEditorState((state) => (shownValue(state) ?? state.value).value)
-  const takes = takesTuplet(value, num, meter)
   return (
-    <PaletteKey
-      disabled={!takes}
-      reason={t('reason.noTuplet')}
-      label={t(`tuplets.${TUPLET_WORDS[num]}`)}
-      tool={num === 9 ? undefined : `tuplet${num}`}
-      pressed={shown?.tuplet?.num === num}
-      onClick={() => actions.dispatch({ type: 'tuplet', num })}
-    >
+    <CommandKey command={`score/tuplet-${num}`}>
       <TupletGlyph num={num} />
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
@@ -1137,22 +866,12 @@ const GRACE_KINDS = ['acciaccatura', 'appoggiatura'] as const satisfies readonly
 function GraceKey() {
   const { t } = useTranslation(['editor', 'common'])
   const { actions } = useScoreEditorContext()
+  const { label } = useCommand('score/grace')
   const kind = useEditorState((state) => state.graceKind)
-  const on = useEditorState((state) =>
-    chosenNotes(state).some((n) => (n.marks?.grace?.length ?? 0) > 0),
-  )
-  const onStaff = useEditorState((state) => state.layer !== 'chords')
   return (
     <CornerKey
-      label={t('common:withNote', {
-        label: t('toolbox.grace.label'),
-        note: t(`toolbox.grace.${kind}`),
-      })}
-      tool="grace"
-      pressed={on}
-      disabled={!onStaff}
-      reason={t('reason.staff')}
-      onTap={() => actions.dispatch({ type: 'grace' })}
+      command="score/grace"
+      label={t('common:withNote', { label, note: t(`toolbox.grace.${kind}`) })}
       options={GRACE_KINDS.map((each) => ({ key: each, label: t(`toolbox.grace.${each}`) }))}
       chosen={kind}
       onChoose={(each) => actions.dispatch({ type: 'graceKind', kind: each })}
@@ -1184,55 +903,24 @@ function StemGlyph({ up }: { up: boolean }) {
 }
 
 function StemKeys() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const can = useEditorState((state) => state.mark === null && flippable(state))
   return (['up', 'down'] as const).map((side) => (
-    <PaletteKey
-      key={side}
-      label={t(side === 'up' ? 'stemUp' : 'stemDown')}
-      disabled={!can}
-      reason={t('reason.chooseNote')}
-      onClick={() => actions.dispatch({ type: 'stem', side })}
-    >
+    <CommandKey key={side} command={`score/stem-${side}`}>
       <StemGlyph up={side === 'up'} />
-    </PaletteKey>
+    </CommandKey>
   ))
 }
 
 function CrossKeys() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const piano = useEditorState((state) => isHandLayer(state.layer))
   return (['upper', 'lower'] as const).map((to) => (
-    <PaletteKey
-      key={to}
-      label={t(to === 'upper' ? 'crossUp' : 'crossDown')}
-      disabled={!piano}
-      reason={t('reason.onPianoStaff')}
-      onClick={() => actions.dispatch({ type: 'cross', to })}
-    >
+    <CommandKey key={to} command={to === 'upper' ? 'score/cross-up' : 'score/cross-down'}>
       <CrossIcon up={to === 'upper'} />
-    </PaletteKey>
+    </CommandKey>
   ))
 }
 
 function BeamKeys() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const chosen = useEditorState((state) => spellNotes(state).length > 0)
-  const marked = useEditorState(
-    useShallow((state) => BEAM_MARKS.map((beam) => beamedAs(state, beam))),
-  )
-  const reset = useEditorState(beamMarked)
   return [
-    <PaletteKey
-      key="auto"
-      label={t('beams.auto')}
-      disabled={!reset}
-      reason={t('reason.noBeamMarks')}
-      onClick={() => actions.dispatch({ type: 'beam', beam: null })}
-    >
+    <CommandKey command="score/beam-auto" key="auto">
       <svg
         aria-hidden
         viewBox="0 0 24 24"
@@ -1250,18 +938,11 @@ function BeamKeys() {
         <path d="M8.2 17V5.5 M18.2 17V5.5" />
         <path d="M8.2 5.5h2.4 M12.2 5.5h2.4 M16.2 5.5h2" strokeWidth="2.4" />
       </svg>
-    </PaletteKey>,
-    ...BEAM_MARKS.map((beam, at) => (
-      <PaletteKey
-        key={beam}
-        label={t(`beams.${beam}`)}
-        disabled={!chosen}
-        reason={t('reason.chooseNote')}
-        pressed={marked[at] ?? false}
-        onClick={() => actions.dispatch({ type: 'beam', beam })}
-      >
+    </CommandKey>,
+    ...BEAM_MARKS.map((beam) => (
+      <CommandKey command={`score/beam-${beam}`} key={beam}>
         <BeamIcon beam={beam} />
-      </PaletteKey>
+      </CommandKey>
     )),
     <FlagKey key="featherAccel" flag="featherAccel" />,
     <FlagKey key="featherRit" flag="featherRit" />,
@@ -1272,17 +953,8 @@ function BeamKeys() {
 }
 
 function RegroupKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const chosen = useEditorState((state) => spellNotes(state).length > 0)
-  const regroupable = useEditorState(beamMarked)
   return (
-    <PaletteKey
-      label={t('regroup')}
-      disabled={!regroupable}
-      reason={t(chosen ? 'reason.grouped' : 'reason.chooseNote')}
-      onClick={() => actions.dispatch({ type: 'regroup' })}
-    >
+    <CommandKey command="score/regroup">
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
         <Head cx={5.5} cy={18} />
         <rect x="8.6" y="7" width="1.4" height="11" />
@@ -1298,7 +970,7 @@ function RegroupKey() {
           strokeLinejoin="round"
         />
       </svg>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
@@ -1331,38 +1003,6 @@ function HeadGlyph({ head }: { head: Notehead | null }) {
     </svg>
   )
 }
-
-const FLAG_LABEL = {
-  cue: 'cueSize',
-  laissezVibrer: 'laissezVibrer',
-  forced: 'forceDuration',
-  uncautioned: 'suppressCourtesy',
-  mute: 'suppressPlayback',
-  noStem: 'hideStem',
-  noHead: 'hideNotehead',
-  noAccid: 'hideAccidental',
-  tieDashed: 'dashedTie',
-  fingerCautionary: 'cautionaryFingering',
-  trillUpper: 'trillUpper',
-  tupletNoNumber: 'tupletNoNumber',
-  dynamicEditorial: 'dynamicEditorial',
-  dynamicLinked: 'dynamicLinked',
-  tupletNoBracket: 'tupletNoBracket',
-  featherAccel: 'beams.featherAccel',
-  beamCentred: 'beams.centred',
-  beamletLeft: 'beams.beamletLeft',
-  beamletRight: 'beams.beamletRight',
-  featherRit: 'beams.featherRit',
-} as const
-
-const SPAN_FLAG_LABEL = {
-  dashed: 'dashedSlur',
-  niente: 'niente',
-  words: 'hairpinWords',
-  pocoAPoco: 'pocoAPoco',
-  poco: 'hairpinPoco',
-  molto: 'hairpinMolto',
-} as const satisfies Record<SpanFlag, string>
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
   dynamicLinked: (
@@ -1648,86 +1288,42 @@ const SPAN_FLAG_ICON: Record<SpanFlag, ReactNode> = {
   ),
 }
 
-export function FlagKey({ flag }: { flag: NoteFlag }) {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const chosen = useEditorState(flagApplies(flag))
-  const any = useEditorState((state) => spellNotesAcross(state).length > 0)
-  const on = useEditorState(flaggedAs(flag))
+function FlagKey({ flag }: { flag: NoteFlag }) {
   return (
-    <PaletteKey
-      label={t(FLAG_LABEL[flag])}
-      disabled={!chosen}
-      reason={t(any ? 'reason.flagNeedsMark' : 'reason.chooseNote')}
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'flag', flag })}
-    >
+    <CommandKey command={`score/flag-${flag}`}>
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
         {FLAG_ICON[flag]}
       </svg>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 export function SpanFlagKey({ flag }: { flag: SpanFlag }) {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const chosen = useEditorState(spanFlagApplies(flag))
-  const on = useEditorState(spanFlaggedAs(flag))
   return (
-    <PaletteKey
-      label={t(SPAN_FLAG_LABEL[flag])}
-      disabled={!chosen}
-      reason={t('reason.chooseLine')}
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'spanFlag', flag })}
-    >
+    <CommandKey command={`score/span-flag-${flag}`}>
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
         {SPAN_FLAG_ICON[flag]}
       </svg>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function NoteheadKey({ head }: { head: Notehead | null }) {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const chosen = useEditorState((state) => spellNotes(state).length > 0)
-  const on = useEditorState((state) => chosen && headOf(state) === head)
   return (
-    <PaletteKey
-      label={t(`noteheads.${head ?? 'normal'}`)}
-      disabled={!chosen}
-      reason={t('reason.chooseNote')}
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'notehead', head })}
-    >
+    <CommandKey command={`score/notehead-${head ?? 'normal'}`}>
       <HeadGlyph head={head} />
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
 function RhythmSlashKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const chosen = useEditorState((state) => spellNotes(state).length > 0)
-  const on = useEditorState((state) => {
-    const notes = spellNotes(state)
-    return notes.length > 0 && notes.every((n) => n.marks?.slash === 'rhythm')
-  })
   return (
-    <PaletteKey
-      label={t('rhythmSlashes')}
-      disabled={!chosen}
-      reason={t('reason.chooseNote')}
-      pressed={on}
-      onClick={() => actions.dispatch({ type: 'rhythmSlash' })}
-    >
+    <CommandKey command="score/rhythm-slash">
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
         <path d="M4 18l4-6h2l-4 6zM13 18l4-6h2l-4 6z" />
         <path d="M9.3 12.6V3h1v9zM18.3 12.6V3h1v9zM9.3 3h10v2h-10z" />
       </svg>
-    </PaletteKey>
+    </CommandKey>
   )
 }
 
@@ -1762,96 +1358,39 @@ function NoteheadsKey() {
 }
 
 function TransformKeys() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const [scaling, setScaling] = useState(false)
-  const [mapping, setMapping] = useState(false)
-  const count = useEditorState((state) => spellNotes(state).length)
-  const turnable = useEditorState((state) => rotatable(spellNotes(state)))
-  const halvable = useEditorState((state) => canScale(state, 0.5))
-  const doublable = useEditorState((state) => canScale(state, 2))
-  const explodable = useEditorState(canExplode)
-  const implodable = useEditorState(canImplode)
   return (
     <>
-      <PaletteKey
-        label={t('retrograde')}
-        disabled={count < 2}
-        reason={t('reason.chooseNotes')}
-        onClick={() => actions.dispatch({ type: 'retrograde' })}
-      >
+      <CommandKey command="score/retrograde">
         <ArrowLeftRight aria-hidden className="size-6" />
-      </PaletteKey>
-      <PaletteKey
-        label={t('invert')}
-        disabled={count < 2}
-        reason={t('reason.chooseNotes')}
-        onClick={() => actions.dispatch({ type: 'invert' })}
-      >
+      </CommandKey>
+      <CommandKey command="score/invert">
         <ArrowUpDown aria-hidden className="size-6" />
-      </PaletteKey>
-      <PaletteKey
-        label={t('rotate')}
-        disabled={!turnable}
-        reason={t('reason.chooseNotes')}
-        onClick={() => actions.dispatch({ type: 'rotate', by: 1 })}
-      >
+      </CommandKey>
+      <CommandKey command="score/rotate-left">
         <RotateCw aria-hidden className="size-6" />
-      </PaletteKey>
-      <PaletteKey
-        label={t('transformScale.open')}
-        disabled={count === 0}
-        reason={t('reason.chooseNote')}
-        onClick={() => setScaling(true)}
-      >
+      </CommandKey>
+      <CommandKey command="score/transform-scale">
         <Shuffle aria-hidden className="size-6" />
-      </PaletteKey>
-      {scaling ? <TransformScaleDialog onClose={() => setScaling(false)} /> : null}
-      <PaletteKey
-        label={t('mapPitches.open')}
-        disabled={count === 0}
-        reason={t('reason.chooseNote')}
-        onClick={() => setMapping(true)}
-      >
+      </CommandKey>
+      <CommandKey command="score/map-pitches">
         <Replace aria-hidden className="size-6" />
-      </PaletteKey>
-      {mapping ? <MapPitchesDialog onClose={() => setMapping(false)} /> : null}
-      <PaletteKey
-        label={t('halve')}
-        disabled={!halvable}
-        reason={t(count > 0 ? 'reason.tooShortToHalve' : 'reason.chooseNote')}
-        onClick={() => actions.dispatch({ type: 'scale', by: 0.5 })}
-      >
+      </CommandKey>
+      <CommandKey command="score/halve">
         <span aria-hidden className="font-display text-lg leading-none">
           ♩÷2
         </span>
-      </PaletteKey>
-      <PaletteKey
-        label={t('double')}
-        disabled={!doublable}
-        reason={t('reason.chooseNote')}
-        onClick={() => actions.dispatch({ type: 'scale', by: 2 })}
-      >
+      </CommandKey>
+      <CommandKey command="score/double">
         <span aria-hidden className="font-display text-lg leading-none">
           ♩×2
         </span>
-      </PaletteKey>
-      <PaletteKey
-        label={t('explode')}
-        disabled={!explodable}
-        reason={t('reason.chooseNotes')}
-        onClick={() => actions.dispatch({ type: 'explode' })}
-      >
+      </CommandKey>
+      <CommandKey command="score/explode">
         <Split aria-hidden className="size-6" />
-      </PaletteKey>
-      <PaletteKey
-        label={t('implode')}
-        disabled={!implodable}
-        reason={t('reason.chooseNotes')}
-        onClick={() => actions.dispatch({ type: 'implode' })}
-      >
+      </CommandKey>
+      <CommandKey command="score/implode">
         <Merge aria-hidden className="size-6" />
-      </PaletteKey>
+      </CommandKey>
     </>
   )
 }
@@ -1914,16 +1453,13 @@ function CrossIcon({ up }: { up: boolean }) {
   )
 }
 
+const PITCH_MOVES = [
+  { by: 'step', up: 'score/step-up', down: 'score/step-down' },
+  { by: 'half', up: 'score/semitone-up', down: 'score/semitone-down' },
+  { by: 'octave', up: 'score/octave-up', down: 'score/octave-down' },
+] as const satisfies readonly { by: 'half' | 'step' | 'octave'; up: CommandId; down: CommandId }[]
+
 export function PitchKeys() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const shift = (semitones: number) => actions.dispatch({ type: 'shift', semitones })
-  const step = (steps: number) => actions.dispatch({ type: 'step', steps })
-  const pairs = [
-    { by: 'step', up: t('stepUp'), down: t('stepDown'), move: step, size: 1 },
-    { by: 'half', up: t('up'), down: t('down'), move: shift, size: 1 },
-    { by: 'octave', up: t('octaveUp'), down: t('octaveDown'), move: shift, size: 12 },
-  ] as const
   return (
     <KeyGrid>
       <KeyAccidentalKeys />
@@ -1931,13 +1467,13 @@ export function PitchKeys() {
       <CourtesyKey />
       <RemoveAccidentalsKey />
       <FlagKey flag="uncautioned" />
-      {pairs.flatMap(({ by, up, down, move, size }) => [
-        <PaletteKey key={up} label={up} onClick={() => move(size)}>
+      {PITCH_MOVES.flatMap(({ by, up, down }) => [
+        <CommandKey key={up} command={up}>
           <Move up by={by} />
-        </PaletteKey>,
-        <PaletteKey key={down} label={down} onClick={() => move(-size)}>
+        </CommandKey>,
+        <CommandKey key={down} command={down}>
           <Move up={false} by={by} />
-        </PaletteKey>,
+        </CommandKey>,
       ])}
       <FieldKey field="interval" />
       <FieldKey field="moveBy" />

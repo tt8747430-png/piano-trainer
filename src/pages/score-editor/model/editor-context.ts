@@ -1,6 +1,12 @@
 import { createContext, use } from 'react'
 import { useStore } from 'zustand'
-import type { EditorAction, EditorState, EditorStore } from '@/features/edit-score'
+import type {
+  CommandId,
+  CommandVia,
+  EditorAction,
+  EditorState,
+  EditorStore,
+} from '@/features/edit-score'
 import type { PlayHandle } from '@/shared/api/audio'
 import type { SheetView } from '@/shared/lib'
 import type { OwnLayout } from '@/widgets/player-setup'
@@ -10,9 +16,10 @@ import type { Scheduled } from '@/shared/lib/schedule'
 import type { SheetField } from '@/widgets/score-view'
 import type { EditorTakes } from './use-editor-takes'
 import type { EditorTarget } from './editor-target'
-import type { Tool } from './shortcuts'
 
 export type CreditsFrom = 'menu' | 'score'
+
+export type EditorDialog = 'transformScale' | 'mapPitches'
 
 export interface Heard {
   readonly handle: PlayHandle
@@ -41,7 +48,7 @@ export interface ScoreEditorValue {
     readonly close: () => void
     readonly dismissUnsaved: () => void
     readonly goToBar: (printed: number) => void
-    readonly runTool: (tool: Tool) => void
+    readonly run: (command: CommandId, via?: CommandVia) => boolean
     readonly keysType: () => () => void
   }
   readonly view: {
@@ -60,6 +67,8 @@ export interface ScoreEditorValue {
     readonly setGoingTo: (open: boolean) => void
     readonly lasso: boolean
     readonly setLasso: (on: boolean) => void
+    readonly dialog: EditorDialog | null
+    readonly setDialog: (dialog: EditorDialog | null) => void
     readonly openField: (field: SheetField | null) => void
   }
   readonly meta: {

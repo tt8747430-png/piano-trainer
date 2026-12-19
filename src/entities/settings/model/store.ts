@@ -237,14 +237,14 @@ function otherHandSettings(value: unknown): OtherHandSettings {
 
 export const PALETTE_RECENT_MAX = 8
 const PALETTE_RECENT_START: readonly string[] = [
-  'quarter',
-  'eighth',
-  'articulation:staccato',
-  'articulation:accent',
-  'slur',
+  'score/value-quarter',
+  'score/value-eighth',
+  'score/articulation-staccato',
+  'score/articulation-accent',
+  'score/line-slur',
   'dynamic:mf',
   'dynamic:p',
-  'chord',
+  'score/field-chord',
 ]
 
 const paletteCategory = (value: unknown): string | null =>
