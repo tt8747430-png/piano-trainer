@@ -15,6 +15,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Steps: Merge T9: one way to save a move (0%); Choose who plays in each movement (0%); Merge T8b: chord sheets become songs (0%); Merge English strings review, part 1 (0%); Keep movements on one page when asked (0%); Read and write MusicXML instrument changes (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-20; local session) "But how did you get to this T18? Did you do the T12?" (Answered: no; T18 was out of order and dropped. Order: T8b + MusicXML instrument changes merge, rename-folders, rename-lines, T12, then T18. T12 waits for T8b: same widgets/features.)
 - [ ] (owner, 2026-12-20; local session) "And report your progress." (Answered: T9 merged and live; T8 ~90%; T8b and en strings part 1 resumed.)
 - [ ] (owner, 2026-12-19; local session) "Also, commit the new skills and check whether other skills have updates." (Done: make-interfaces-feel-better update committed; all other skills up to date; new skills offered upstream listed for the owner, not installed.)
 - [ ] (owner, 2026-12-19; local session) "Also, make it so that Vercel doesn't automatically start the deployment only when you allow this or want to check something, because then we blow up with our whole branch. Now you commit all the plans and something like that, and this all starts vercel  deployment. How can we improve this?" / "And remember this." (Done: vercel.ts git.deploymentEnabled main + preview only; memory feedback-vercel-deploys.)
