@@ -65,6 +65,7 @@ import {
   composeSongs,
   createHistoryStore,
   createPiecesStore,
+  keepCatalogVersionsOnMusic,
   personalSongSource,
   PIECES_STORAGE_KEY,
   PIECES_VERSION,
@@ -147,11 +148,13 @@ export function createStores(
   device: { languages?: readonly string[]; finePointer?: boolean } = {},
   report: (thrown: unknown, path: string) => void = () => undefined,
 ): Stores {
+  const pieces = createPiecesStore(saving)
+  keepCatalogVersionsOnMusic(pieces)
   return {
     settings: createSettingsStore({ ...saving, ...device }),
     progress: createProgressStore(saving),
     personalPatterns: createPersonalPatternsStore(saving),
-    pieces: createPiecesStore(saving),
+    pieces,
     takes: createTakesStore(saving),
     moments: createHistoryStore(saving),
     views: createViewsStore(saving),

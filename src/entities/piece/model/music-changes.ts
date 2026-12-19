@@ -5,9 +5,13 @@ import {
   type FlowCast,
   type FlowChanges,
   type FlowId,
+  type FlowPrints,
   type Hand,
+  type HandPrints,
   type HandsChanges,
   type MusicChanges,
+  type MusicPrints,
+  type BarPrints,
   type StaffChanges,
   type StavesChanges,
   type TextChanges,
@@ -327,10 +331,79 @@ export function barsMoved(
   return (bar) => (bar >= before.length ? bar + grown : moved.get(bar))
 }
 
+const FNV_OFFSET = 0x811c9dc5
+const FNV_PRIME = 0x01000193
+const PRINT_RADIX = 36
+
+function barPrint(bar: string): string {
+  let hash = FNV_OFFSET
+  for (let at = 0; at < bar.length; at += 1) hash = Math.imul(hash ^ bar.charCodeAt(at), FNV_PRIME)
+  return (hash >>> 0).toString(PRINT_RADIX)
+}
+
+const printsOf = (bars: readonly string[]): BarPrints => bars.map(barPrint)
+
+const handPrints = (hands: Body): HandPrints => ({
+  rh: printsOf(barsOf(hands.rh)),
+  lh: printsOf(barsOf(hands.lh)),
+})
+
+export function barPrints(music: unknown): MusicPrints {
+  return Object.fromEntries(
+    flowsOf(bodyOf(music)).map(({ cast, music: flow }): [FlowId, FlowPrints] => [
+      cast.id,
+      {
+        lines: printsOf(linesOf(flow.lines)),
+        staves: listOf(flow.staves).map((staff) => printsOf(barsOf(bodyOf(staff).notes))),
+        hands: handPrints(bodyOf(flow.hands)),
+        ossia: handPrints(bodyOf(flow.ossia)),
+      },
+    ]),
+  )
+}
+
+export const samePrints = (a: MusicPrints, b: MusicPrints): boolean => same(a, b)
+
+const isPrint = (value: unknown): value is string =>
+  typeof value === 'string' && /^[0-9a-z]{1,7}$/.test(value)
+
+function printListOf(value: unknown): BarPrints | null {
+  return Array.isArray(value) && value.every(isPrint) ? value : null
+}
+
+function handPrintsOf(value: unknown): HandPrints | null {
+  if (!isRecord(value)) return null
+  const rh = printListOf(value.rh)
+  const lh = printListOf(value.lh)
+  return rh && lh ? { rh, lh } : null
+}
+
+function flowPrintsOf(value: unknown): FlowPrints | null {
+  if (!isRecord(value)) return null
+  const lines = printListOf(value.lines)
+  const staves = Array.isArray(value.staves) ? value.staves.map(printListOf) : null
+  const hands = handPrintsOf(value.hands)
+  const ossia = handPrintsOf(value.ossia)
+  if (!lines || !staves || !hands || !ossia) return null
+  const kept = staves.filter((staff): staff is BarPrints => staff !== null)
+  return kept.length === staves.length ? { lines, staves: kept, hands, ossia } : null
+}
+
+export function musicPrintsOf(value: unknown): MusicPrints | null {
+  if (!isRecord(value)) return null
+  const read: Record<FlowId, FlowPrints> = {}
+  for (const [id, flow] of Object.entries(value)) {
+    const prints = flowPrintsOf(flow)
+    if (!prints) return null
+    read[id] = prints
+  }
+  return read
+}
+
 function textMoved(
   changes: TextChanges | undefined,
-  before: readonly string[],
-  after: readonly string[],
+  before: BarPrints,
+  after: BarPrints,
 ): TextChanges | undefined {
   if (!changes) return undefined
   const move = barsMoved(before, after)
@@ -349,12 +422,12 @@ function textMoved(
 
 function handsMoved(
   changes: HandsChanges | undefined,
-  before: Body,
-  after: Body,
+  before: HandPrints,
+  after: HandPrints,
 ): HandsChanges | undefined {
   if (!changes) return undefined
-  const rh = textMoved(changes.rh, barsOf(before.rh), barsOf(after.rh))
-  const lh = textMoved(changes.lh, barsOf(before.lh), barsOf(after.lh))
+  const rh = textMoved(changes.rh, before.rh, after.rh)
+  const lh = textMoved(changes.lh, before.lh, after.lh)
   const moved = {
     ...(changes.cleared ? { cleared: changes.cleared } : {}),
     ...(rh ? { rh } : {}),
@@ -365,18 +438,14 @@ function handsMoved(
 
 function stavesMoved(
   changes: StavesChanges | undefined,
-  before: readonly unknown[],
-  after: readonly unknown[],
+  before: readonly BarPrints[],
+  after: readonly BarPrints[],
 ): StavesChanges | undefined {
   if (!changes) return undefined
   const at: Record<number, StaffChanges> = {}
   for (const [index, staff] of Object.entries(changes.at ?? {})) {
     const place = Number(index)
-    const notes = textMoved(
-      staff.notes,
-      barsOf(bodyOf(before[place]).notes),
-      barsOf(bodyOf(after[place]).notes),
-    )
+    const notes = textMoved(staff.notes, before[place] ?? [], after[place] ?? [])
     const { notes: _notes, ...fields } = staff
     const kept = { ...fields, ...(notes ? { notes } : {}) }
     if (!isEmpty(kept)) at[place] = kept
@@ -388,11 +457,11 @@ function stavesMoved(
   return isEmpty(moved) ? undefined : moved
 }
 
-function flowMoved(changes: FlowChanges, before: Body, after: Body): FlowChanges {
-  const lines = textMoved(changes.lines, linesOf(before.lines), linesOf(after.lines))
-  const staves = stavesMoved(changes.staves, listOf(before.staves), listOf(after.staves))
-  const hands = handsMoved(changes.hands, bodyOf(before.hands), bodyOf(after.hands))
-  const ossia = handsMoved(changes.ossia, bodyOf(before.ossia), bodyOf(after.ossia))
+function flowMoved(changes: FlowChanges, before: FlowPrints, after: FlowPrints): FlowChanges {
+  const lines = textMoved(changes.lines, before.lines, after.lines)
+  const staves = stavesMoved(changes.staves, before.staves, after.staves)
+  const hands = handsMoved(changes.hands, before.hands, after.hands)
+  const ossia = handsMoved(changes.ossia, before.ossia, after.ossia)
   const { lines: _lines, staves: _staves, hands: _hands, ossia: _ossia, ...fields } = changes
   return {
     ...fields,
@@ -405,17 +474,15 @@ function flowMoved(changes: FlowChanges, before: Body, after: Body): FlowChanges
 
 export function changesRenumbered(
   changes: MusicChanges,
-  before: unknown,
-  after: unknown,
+  before: MusicPrints,
+  after: MusicPrints,
 ): MusicChanges {
   if (!changes.flows) return changes
-  const wasFlows = flowsOf(bodyOf(before))
-  const nowFlows = flowsOf(bodyOf(after))
   const flows: Record<FlowId, FlowChanges> = {}
   for (const [id, flow] of Object.entries(changes.flows)) {
-    const was = wasFlows.find((each) => each.cast.id === id)
-    const now = nowFlows.find((each) => each.cast.id === id)
-    flows[id] = was && now ? flowMoved(flow, was.music, now.music) : flow
+    const was = Object.hasOwn(before, id) ? before[id] : undefined
+    const now = Object.hasOwn(after, id) ? after[id] : undefined
+    flows[id] = was && now ? flowMoved(flow, was, now) : flow
   }
   return { ...changes, flows }
 }

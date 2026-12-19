@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  barPrints,
   barsMoved,
   changesApplied,
   changesBetween,
   changesOf,
   changesRenumbered,
   checkedChanges,
+  musicPrintsOf,
   wholeChanges,
 } from './music-changes'
 
@@ -135,10 +137,21 @@ describe('renumbering a version when the original gains or loses bars', () => {
         }),
       ],
     }
-    const renumbered = changesRenumbered(changes, ORIGINAL, inserted)
+    const renumbered = changesRenumbered(changes, barPrints(ORIGINAL), barPrints(inserted))
     expect(renumbered.flows?.f1?.staves?.at?.[0]?.notes?.at).toEqual({ 3: ' G4/2 G4/2 ' })
     expect(changesApplied(inserted, renumbered).flows).toMatchObject([
       { music: { staves: [{ notes: 'r/4 | C5/4 | F4/4 | G4/2 G4/2 | C5/4' }] } },
     ])
+  })
+
+  it('reads the music’s bars as short prints, one per bar of each text, and reads them back', () => {
+    const prints = barPrints(ORIGINAL)
+    expect(prints.f1?.staves[0]).toHaveLength(4)
+    expect(prints.f1?.lines).toHaveLength(2)
+    expect(prints.f1?.hands.rh).toHaveLength(4)
+    expect(prints.f1?.staves[0]?.[0]).toMatch(/^[0-9a-z]{1,7}$/)
+    expect(musicPrintsOf(JSON.parse(JSON.stringify(prints)))).toEqual(prints)
+    expect(musicPrintsOf({ f1: { lines: ['ok'] } })).toBeNull()
+    expect(musicPrintsOf({ f1: { ...prints.f1, lines: ['NOT A PRINT'] } })).toBeNull()
   })
 })
