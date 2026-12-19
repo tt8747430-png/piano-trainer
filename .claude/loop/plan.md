@@ -131,7 +131,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' still breaks the page; no movement-heading frame; movement players not yet applied; progress, annotations and loops per movement; MIDI and audio export of every movement; MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement; later movements' credits
 - [ ] [after-step8] Left: T10 recording sync points (Performance and player reshape); needs pieces 43→44, so after T8 step 9 merges. Done: endings 1.,3. (7b13d3087), senza misura (653f79087), playback options (2a205eb2c), Key.mode (e410b7637)
 - [ ] [senza-misura-mid] A hidden time signature that starts mid-song (MeterChange.hidden), and MEI for it
-- [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too; staff label shows the first instrument only; change labels italic; MusicXML export of instrument changes
+- [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too; MusicXML export of instrument changes. (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step9] Versions that share their music (`.claude/loop/consolidation/t8-step9.md`)
@@ -148,7 +148,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [chord-level] Level-aware chord naming (T14 G17): a learner level or naming profile in Settings (Piano Companion's profiles), then alternatives ranked by it
 - [ ] [consolidation-T18] Engraver speed (`.claude/loop/consolidation/tasks.md` T18)
 - [ ] [consolidation-T19] Magnetic Layout (`.claude/loop/consolidation/tasks.md` T19)
-- [ ] [consolidation-T20] (also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
+- [ ] [consolidation-T20] (also: staff label per system after an instrument change, which Verovio can't draw; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
 - [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
 - [ ] [consolidation-T22] Lesson blocks where you play and the app checks, and listen (`.claude/loop/consolidation/tasks.md` T22)
 - [ ] [consolidation-T23] Piece facts (`.claude/loop/consolidation/tasks.md` T23)
