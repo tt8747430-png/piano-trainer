@@ -47,5 +47,4 @@ then the import report names it.
 - `clair-de-lune-debussy.mxl`: the source file's durations sit 14 ticks (1/720 beat) off the grid after one
   bar; the export writes them on the grid, so the round trip moves those notes by 14 ticks and one 14-tick
   sliver note goes. Not audible; left.
-- `what-a-friend-we-have-in-jesus.mscz`: one note of 1/24 beat (a 32nd-note triplet figure) comes back as 1/16
-  beat after export: the MusicXML export writes that tuplet without its ratio. Queued under T11 #8.
+- `what-a-friend-we-have-in-jesus.mscz`: fixed 2026-12-20 (tuplet windows aligned to an irregular bar's end); 350 of 352.
