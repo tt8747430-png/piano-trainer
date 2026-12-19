@@ -107,7 +107,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [i18n-load] Words load faster: routes preload their namespaces with their code (and on link intent), the saved language's shell words bundled, no English loaded beside Russian (research/_shared/TRANSLATIONS.md)
 - [x] [parity-1] Show one voice alone in a view or a layout (6, 93) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-2] Choose the voice pair to swap and the default stem of a voice (4, 9) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [parity-3] Write rests in voices 2-4 so they can be hidden, deleted, moved and marked (13, 11/89, 40) (`.claude/loop/consolidation/score-parity.md`)
+- [x] [parity-3] Write rests in voices 2-4 so they can be hidden, deleted, moved and marked (13, 11/89, 40) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-4] Implode staves into voices and explode voices onto staves (18, 19, 17) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
