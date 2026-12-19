@@ -32,7 +32,7 @@
     "signIn": "Sign in"
   },
   "errors": {
-    "title": "This screen could not open",
+    "title": "This screen couldn’t open",
     "failed": "Reloading usually fixes it. The error has been sent so it can be fixed.",
     "offlineTitle": "You’re offline",
     "offline": "This screen opens once you’re back online. Your songs and lessons on this device still open.",
@@ -87,7 +87,7 @@
     "restarting": "Restarting…"
   },
   "storageFull": {
-    "message": "This device is out of room: your last change was not saved.",
+    "message": "This device is out of room: your last change wasn’t saved.",
     "help": "Download a backup in Settings, then delete recordings you no longer need.",
     "settings": "Settings"
   },
@@ -116,7 +116,7 @@
     "right": "R {{amount}}"
   },
   "panels": "Panels",
-  "foldPanel": "Fold the panel",
+  "foldPanel": "Collapse the panel",
   "popOutPanel": "Pop out the panel",
   "dockPanel": "Dock the panel",
   "viewMode": "View mode",
@@ -207,14 +207,14 @@
     "typingInfo": "$t(common:keyboardSettings.typingNote) $t(common:keyboardSettings.typingHint)"
   },
   "actSearch": {
-    "title": "Search for an act",
-    "placeholder": "Search for an act or a tool",
+    "title": "Search for an action",
+    "placeholder": "Search for an action or a tool",
     "suggested": "Suggested",
-    "found": "Acts",
+    "found": "Actions",
     "shortcuts": "Shortcuts",
-    "none": "No act called “{{query}}”",
+    "none": "No action called “{{query}}”",
     "choose": "↑↓ to choose",
-    "do": "Enter to do",
+    "do": "Enter to run",
     "close": "Esc to close"
   },
   "shortcuts": {
@@ -247,7 +247,7 @@
     "connecting": "Connecting…",
     "retry": "Try again",
     "connected": "Connected: {{devices, list(style: narrow)}}",
-    "away": "{{device}} is not connected.",
+    "away": "{{device}} isn’t connected.",
     "noDevice": "No MIDI keyboard found.",
     "denied": "MIDI access was blocked.",
     "failed": "The MIDI keyboard didn’t connect.",
@@ -266,7 +266,7 @@
   },
   "recorderSettings": {
     "metronome": "Metronome",
-    "countIn": "Start countdown",
+    "countIn": "Count-in",
     "countIns": {
       "0": "Off",
       "1": "1 bar",
@@ -349,11 +349,11 @@
       },
       "ios": {
         "head": "iPhone and iPad.",
-        "text": "Safari cannot reach Bluetooth MIDI; use a USB adapter."
+        "text": "Safari can’t use Bluetooth MIDI: use a USB adapter."
       },
       "back": {
         "head": "Back here.",
-        "text": "Press a key: the keyboard appears under Keyboard."
+        "text": "Press a key: the keyboard appears under Keyboards."
       }
     },
     "summary": {
@@ -363,7 +363,7 @@
       "failed": "Didn’t connect",
       "connecting": "Connecting…",
       "noDevice": "No device",
-      "away": "{{device}} away",
+      "away": "{{device}} not connected",
       "devices_one": "{{count}} device",
       "devices_other": "{{count}} devices"
     }

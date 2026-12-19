@@ -41,11 +41,11 @@
     "progress": "Progress",
     "count": "{{done}} of {{total}}",
     "feedback": "Empty state",
-    "empty": "No items yet"
+    "empty": "Nothing here yet"
   },
   "loading": "Loading…",
   "offline": "You’re offline. Administration needs a connection.",
-  "failed": "Could not load. Try again in a moment.",
+  "failed": "Couldn’t load. Try again in a moment.",
   "refused": "The server declined the request.",
   "again": "Try again",
   "offlineTitle": "You’re offline",
@@ -53,7 +53,7 @@
   "failedTitle": "This didn’t load",
   "failedLine": "Try again in a moment.",
   "refusedTitle": "The server declined",
-  "refusedLine": "Your account may no longer be an administrator’s.",
+  "refusedLine": "Your account may no longer have administrator access.",
   "notAdmin": "Administration requires an administrator account",
   "accounts": {
     "search": "Search by name or email",
@@ -186,7 +186,7 @@
     "savedFuzzy_one": "Saved. {{count}} Russian text turned fuzzy.",
     "savedFuzzy_other": "Saved. {{count}} Russian texts turned fuzzy.",
     "savedNone": "Saved. No translation turned fuzzy.",
-    "saveFailed": "Could not save. Try again.",
+    "saveFailed": "Couldn’t save. Try again.",
     "saveOffline": "You’re offline. Save again when you’re back online.",
     "changedElsewhere": "Someone saved this since you opened it. Reload it to see theirs.",
     "view": "View",
@@ -202,8 +202,8 @@
       "attribute-invalid": "The tag takes no {{name}} here",
       "attribute-type-invalid": "The value of {{name}} is of the wrong kind",
       "tag-undefined": "There is no tag {{name}}",
-      "tag-placement": "This tag is not written here",
-      "missing-closing": "The tag is not closed"
+      "tag-placement": "This tag can’t go here",
+      "missing-closing": "The tag isn’t closed"
     },
     "tagBlock": "Block",
     "tagInline": "In a line",
@@ -241,16 +241,16 @@
     "askEnglish_one": "{{count}} Russian text is shown in English until it is translated.",
     "askEnglish_other": "{{count}} Russian texts are shown in English until they are translated.",
     "publishGo": "Publish",
-    "published": "Published.",
-    "publishFailed": "Could not publish. Try again.",
+    "published": "Published",
+    "publishFailed": "Couldn’t publish. Try again.",
     "exported": "{{file}} downloaded.",
     "imported_one": "Imported {{count}} translation.",
     "imported_other": "Imported {{count}} translations.",
-    "importFailed": "This file holds no text of this item.",
+    "importFailed": "This file holds none of these texts.",
     "notSetTitle": "The source tables are not set up yet",
     "notSetLine": "Lessons can still be edited in place. Writing them as Markdown opens once the tables are set up.",
     "unreadableTitle": "This can’t be read as Markdown",
-    "unreadableLine": "Its published version does not compile. Edit it in place instead."
+    "unreadableLine": "Its published version can’t be converted. Edit it in place instead."
   },
   "errors": {
     "count_one": "Once, on {{places}} screen",

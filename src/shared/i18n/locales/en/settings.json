@@ -89,7 +89,7 @@
     "songs": "Songs and recordings {{size}}",
     "piano": "Piano {{size}}",
     "keepSafe": "Protect from clearing",
-    "safe": "Protected: the browser will not clear this data to free up space",
+    "safe": "Protected: the browser won’t clear this data to free up space",
     "refused": "This browser manages storage itself. Install the app or save a backup to keep your data safe."
   },
   "pianoSound": {
@@ -102,7 +102,7 @@
     "download": "Download for offline use",
     "needsInternet": "Needs the internet",
     "downloading": "Downloading… {{percent}}%",
-    "failed": "Some samples could not be downloaded. Try again when you are online.",
+    "failed": "Some samples couldn’t be downloaded. Try again when you’re online.",
     "remove": "Remove downloaded piano samples",
     "title": "Remove downloaded piano samples?",
     "body": "Offline, a lighter sampled piano plays until you download them again.",
@@ -114,13 +114,13 @@
     "save": "Save a backup",
     "fileName": "piano-trainer-{{date}}",
     "restore": "Restore from a file",
-    "notRead": "This file could not be read. Choose it again, or save it on this device first.",
-    "notBackup": "This file is not a Piano Trainer backup.",
+    "notRead": "This file couldn’t be read. Choose it again, or save it on this device first.",
+    "notBackup": "This file isn’t a Piano Trainer backup.",
     "title": "Restore this backup?",
     "body": "Everything on this device will be replaced with the backup from {{made}}. The app will then restart.",
     "bodyUndated": "Everything on this device will be replaced with the backup. The app will then restart.",
     "otherVersions": "Part of it was saved by another version of the app and will start from its defaults.",
-    "noRoom": "The backup could not be restored: this device is out of space. Nothing was changed.",
+    "noRoom": "The backup couldn’t be restored: this device is out of space. Nothing was changed.",
     "notKept": "This browser keeps no data once the app is closed (a private window, or site data blocked), so a restored backup would be lost. Nothing was changed.",
     "tooLarge": "This file is too large to be a Piano Trainer backup.",
     "cancel": "Cancel",
@@ -176,10 +176,10 @@
       "idle": "Up to date",
       "syncing": "Syncing…",
       "offline": "Offline: changes will sync when you reconnect",
-      "failed": "The last sync did not complete"
+      "failed": "The last sync didn’t finish"
     },
     "last": "Last synced {{when}}",
-    "what": "Your songs, playlists, recordings, progress and settings sync while you are signed in.",
+    "what": "Your songs, playlists, recordings, progress and settings sync while you’re signed in.",
     "line": {
       "synced": "Synced {{when}}",
       "waiting_one": "{{count}} change pending",
@@ -202,7 +202,7 @@
       "settingsReady": "$t(common:nav.settings), $t(settings:about.update.ready)",
       "installing": "Restarting…",
       "offline": "Unavailable offline",
-      "failed": "Check failed. Try again",
+      "failed": "Couldn’t check for updates. Try again.",
       "install": "Install and restart",
       "check": "Check for updates"
     }
@@ -215,7 +215,7 @@
     "signOutTitle": "Sign out?",
     "signOutInfo": "Your songs and progress stay on this device and sync again when you sign in.",
     "signOutCancel": "Cancel",
-    "signedOut": "You are not signed in.",
+    "signedOut": "You’re not signed in.",
     "signedOutWhy": "Your songs and progress stay on this device. Sign in to sync them across your devices.",
     "profile": "Profile",
     "editProfile": "Edit profile",

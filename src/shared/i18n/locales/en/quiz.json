@@ -137,7 +137,7 @@
   "next": "Next",
   "results": "Results",
   "done": "Done",
-  "right": "Right",
+  "right": "Correct",
   "itWas": "Not quite: it’s {{answer}}",
   "itIs": "The answer: {{answer}}",
   "intervalAnswer": "{{interval}}, {{low}} up to {{high}}",
@@ -311,7 +311,7 @@
   "checkTitle": "Check: {{title}}",
   "progress": "Round {{n}} of {{total}}",
   "score": "{{correct}} of {{total}}",
-  "marked": "{{title}} is now marked learned.",
+  "marked": "{{title}} is now marked as learned.",
   "skills": "Skills",
   "chordsFirst_one": "One chord to practise first, then check again.",
   "chordsFirst_other": "{{count}} chords to practise first, then check again.",
@@ -333,10 +333,10 @@
     "interval_other": "{{interval}}: {{low}} up to {{high}} spans {{number}} letter names and {{count}} semitones",
     "scale": "{{scale}}: {{notes}}, in steps {{steps}}",
     "step": {
-      "1": "H",
-      "2": "W",
-      "3": "W+H",
-      "4": "2W"
+      "1": "S",
+      "2": "T",
+      "3": "T+S",
+      "4": "2T"
     },
     "note": "In the {{clef}} clef, {{note}} is written {{place}}",
     "clef": {
@@ -368,7 +368,7 @@
       "plagal": "{{numerals}}: the subdominant goes to the tonic, the Amen cadence",
       "half": "{{numerals}}: the phrase stops on the dominant",
       "deceptive": "{{numerals}}: the dominant moves to the submediant instead of the tonic",
-      "phrygian": "{{numerals}}: iv in 1st inversion, its bass falling a half step to the dominant"
+      "phrygian": "{{numerals}}: iv in 1st inversion, its bass falling a semitone to the dominant"
     }
   }
 }

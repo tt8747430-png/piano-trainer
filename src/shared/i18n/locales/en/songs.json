@@ -49,7 +49,7 @@
     "name": "Name",
     "namePlaceholder": "Sunday choir, Piano class 3B…",
     "offline": "You’re offline. Groups will be available once you reconnect.",
-    "failed": "The request couldn’t be completed. Please try again.",
+    "failed": "Groups couldn’t be reached. Try again.",
     "retry": "Try again",
     "offlineTitle": "You’re offline",
     "offlineLine": "Groups need the internet. Your own songs are all here.",
@@ -80,7 +80,7 @@
     "inviteOff": "The invite link is turned off.",
     "inviteTitle": "Invite link",
     "copy": "Copy",
-    "copied": "Invite link copied.",
+    "copied": "Invite link copied",
     "linkOn": "Invite link",
     "sharedHere": "Shared playlists",
     "nothingShared": "No playlists have been shared with this group yet.",
@@ -351,7 +351,7 @@
     "meter": "Time",
     "create": "Create",
     "making": "Making…",
-    "failed": "The song could not be made. Try again once you’re online."
+    "failed": "Couldn’t create the song. Try again when you’re online."
   },
   "setup": {
     "piano": "Piano"
@@ -384,7 +384,7 @@
     "note": "A note (optional)",
     "send": "Send report",
     "cancel": "Cancel",
-    "reported": "Thanks: the song is reported.",
+    "reported": "Thanks. The song has been reported.",
     "signInToReport": "Sign in to report a song.",
     "signIn": "Sign in",
     "yours": "Your song",
@@ -423,7 +423,7 @@
     "unpublishTitle": "Unpublish it?",
     "unpublishBody": "It leaves the Public library at once. Learners who saved a copy keep theirs. You can publish it again later.",
     "copyLink": "Copy link",
-    "linkCopied": "Link copied.",
+    "linkCopied": "Link copied",
     "linkNotCopied": "The link couldn’t be copied.",
     "viewInLibrary": "View in library",
     "publishNew": "Publish new version",
@@ -485,7 +485,7 @@
     "report": "Report {{title}}",
     "clear": "Clear",
     "empty": "Nothing published yet.",
-    "emptyHint": "Publish one of your songs from its Settings: Publish in library.",
+    "emptyHint": "Publish one of your songs from its Settings, with Publish in library.",
     "learner": "Piano Trainer learner",
     "saves_one": "{{count}} save",
     "saves_other": "{{count}} saves",
@@ -512,7 +512,7 @@
     "add": "Add to the library",
     "none": "This link holds no song",
     "noneLine": "It may have been cut short when it was copied.",
-    "toSongs": "To Songs"
+    "toSongs": "Back to Songs"
   },
   "export": {
     "action": "Export…",
@@ -565,7 +565,7 @@
     "action": "Import",
     "choose": "Choose a file",
     "kinds": "MusicXML (.musicxml, .mxl), MuseScore (.mscz) or MIDI (.mid)",
-    "whole": "Everything in the file came in.",
+    "whole": "Everything in the file was imported.",
     "reading": "Reading {{name}}…",
     "leftOut": "Left out",
     "open": "Open song",
@@ -610,11 +610,11 @@
     },
     "drop": "Drop a MusicXML, MuseScore or MIDI file to import it",
     "left": {
-      "rhythms": "Rhythms rounded to the nearest the app writes",
-      "notes": "Notes off the piano, drums and unpitched notes",
+      "rhythms": "Rhythms, rounded to the nearest value the app writes",
+      "notes": "Notes outside the piano’s range, drums and unpitched notes",
       "meters": "Time signatures the app doesn’t write",
       "keys": "Key signatures the app doesn’t write",
-      "tempos": "Tempo changes outside 20–400 beats a minute",
+      "tempos": "Tempo changes outside 20–400 BPM",
       "chords": "Chord symbols the app can’t read",
       "endings": "Endings past the fourth",
       "marks": "Articulations, ornaments and technique the app doesn’t write",
@@ -622,7 +622,7 @@
       "clefs": "Clef changes on a single staff",
       "lyrics": "Lyrics on other staves",
       "staves": "A piano part’s staves past two",
-      "tempo": "A tempo outside 20–300, set to the nearest"
+      "tempo": "A tempo outside 20–300 BPM, set to the nearest"
     }
   }
 }

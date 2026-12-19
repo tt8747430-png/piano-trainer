@@ -19,7 +19,7 @@
     "onThePage": "On the page",
     "whileEditing": "While editing",
     "backToPlayhead": "Back to the music",
-    "pick": "Pick your view",
+    "pick": "Choose a view",
     "done": "Done",
     "short": {
       "sheet": "Sheet",
@@ -42,7 +42,7 @@
       "medium": "Medium",
       "large": "Large"
     },
-    "noWords": "The music has no words",
+    "noWords": "This song has no lyrics",
     "barsPerRow": "Bars per row",
     "bars_one": "{{count}} bar",
     "bars_other": "{{count}} bars"
@@ -71,7 +71,7 @@
     "default": "Default",
     "new": "New version",
     "importFile": "Import a file as a version…",
-    "yourScore": "Own score",
+    "yourScore": "Your score",
     "edited": "Changed by you",
     "restore": "Restore the published score",
     "restored": "{{name}}: published score restored",
@@ -126,7 +126,7 @@
       "fingering": "Fingering",
       "dynamic": "Dynamic",
       "breath": "Breath mark",
-      "pause": "Pause",
+      "pause": "Fermata",
       "circle": "Circle"
     }
   },
@@ -186,7 +186,7 @@
       "ninths": "9th chords",
       "sus": "Sus2 and sus4"
     },
-    "lastFamily": "Keep at least one kind of chord",
+    "lastFamily": "Keep at least one chord type",
     "length": "Length",
     "chordCount_one": "{{count}} chord",
     "chordCount_other": "{{count}} chords",
@@ -273,7 +273,7 @@
     "rh": "Right hand changed",
     "both": "Both hands changed"
   },
-  "patternAbout": "A pattern is what your two hands play together, each its own part. Choose a hand to change its part alone: the music changes at once, and the pattern becomes your own mix. Back to the pattern brings its own parts back.",
+  "patternAbout": "A pattern is what your two hands play together, each its own part. Choose a hand to change its part alone: the music changes at once, and the pattern becomes your own mix. Back to the pattern restores its own parts.",
   "yourMix": "{{pattern}}, your mix",
   "yourPart": "Your choice",
   "patternChangedSaid_both": "Pattern: {{name}}, both hands changed",
@@ -285,7 +285,7 @@
   "backToPattern": "Back to the pattern",
   "staves": {
     "title": "Staves",
-    "about": "Which staves play, which the score shows and how loud each plays, each by its name, the song’s recording as a track of its own.",
+    "about": "Choose which staves play and show, and how loud each one plays. The song’s recording is a track of its own.",
     "all": "All playing",
     "none": "None playing",
     "play": "Play",
@@ -355,8 +355,8 @@
     "semitones-up": "Chromatically, rising",
     "semitones-down": "Chromatically, falling",
     "semitones-up-down": "Chromatically, up and back",
-    "tones-up": "In whole steps, rising",
-    "tones-down": "In whole steps, falling",
+    "tones-up": "In whole tones, rising",
+    "tones-down": "In whole tones, falling",
     "fifths": "Circle of fifths, falling",
     "fifths-up": "Circle of fifths, rising",
     "minor-thirds": "In minor thirds",
@@ -366,7 +366,7 @@
     "tune": "Needs a melody staff",
     "key": "Needs a key",
     "simpleTime": "Needs simple time",
-    "words": "Needs words",
+    "words": "Needs lyrics",
     "chords": "Needs chord symbols"
   },
   "sound": {
@@ -378,7 +378,7 @@
   },
   "swing": {
     "label": "Swing",
-    "about": "Swing plays each pair of 8th notes long-short instead of even, the beats where they were. Straight: even. Light: a little late, 3 to 2. Medium: as triplets, 2 to 1, as jazz and blues swing. Heavy: a dotted 8th and a 16th, 3 to 1.",
+    "about": "Swing plays each pair of eighth notes long-short instead of even, on the same beats. Straight: even. Light: 3 to 2, a little late. Medium: 2 to 1, as triplets, the swing of jazz and blues. Heavy: 3 to 1, a dotted eighth and a sixteenth.",
     "straight": "Straight",
     "light": "Light",
     "medium": "Medium",
@@ -458,7 +458,7 @@
       "sensitivity": "Sensitivity",
       "smooth": "Smooth",
       "follow": "Follow",
-      "tappingCount": "Tap a bar in, then each beat",
+      "tappingCount": "Tap one bar to count in, then every beat",
       "graph": "Recorded tempo, bars {{first}} to {{last}}, written {{tempo}}",
       "title": "Live tempo",
       "play": "Play live tempo",
@@ -582,12 +582,12 @@
     "halfSpeed": "Play at half speed",
     "back": "A step back",
     "next": "A step forward",
-    "faster": "Listen 5% faster",
-    "slower": "Listen 5% slower",
+    "faster": "Play 5% faster",
+    "slower": "Play 5% slower",
     "loop": "Loop",
     "start": "Go to start",
     "reachBack": "Loop a bar further back, or one less",
-    "reachNext": "Loop a bar further on, or one less",
+    "reachNext": "Loop a bar further forward, or one less",
     "reachStart": "Loop to the first bar",
     "reachEnd": "Loop to the last bar",
     "close": "Remove the loop, or close",
@@ -609,7 +609,7 @@
   "bestScore": "Best {{score}}%",
   "done": {
     "title": "Played through",
-    "of": "{{hands}} · Wait",
+    "of": "{{hands}} · Wait mode",
     "percent": "{{score}}%",
     "scoreLabel": "right first time",
     "bpm": "BPM, {{mark}}",
@@ -645,8 +645,8 @@
     "tempo": "Tempo",
     "metronome": "Metronome",
     "rest": {
-      "label": "Ticks between loops",
-      "info": "Beats of clicks before each repeat, to reset the hand before the scale comes round again",
+      "label": "Clicks between loops",
+      "info": "Beats of click before each loop, so your hand can return to the start",
       "none": "None"
     }
   },
@@ -674,7 +674,7 @@
     "fingering": "Fingering",
     "fingerings": {
       "thumb": "From the thumb",
-      "scale": "As the scale"
+      "scale": "Scale fingering"
     },
     "octaves": "Octaves",
     "figure": "Figure",
