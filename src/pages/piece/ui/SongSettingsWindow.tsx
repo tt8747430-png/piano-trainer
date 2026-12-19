@@ -145,7 +145,7 @@ export function SongSettingsWindow({
             <Group title={t('settings.library')}>
               {archived || !library.actions.some((each) => each.key === 'move') ? null : (
                 <Row
-                  title={t('settings.folder')}
+                  title={t('settings.playlist')}
                   value={folder}
                   opens
                   onClick={() => onPage('folder')}
@@ -222,7 +222,7 @@ const TITLES = {
   publish: 'editor:publishPage.title',
   export: 'songs:export.title',
   folder: 'songs:move.title',
-  newFolder: 'songs:folder.new',
+  newFolder: 'songs:playlist.new',
 } as const satisfies Record<SettingsWindowPage, string>
 
 function OriginalPublishRow({ piece, onOpen }: { piece: ChartPiece; onOpen: () => void }) {

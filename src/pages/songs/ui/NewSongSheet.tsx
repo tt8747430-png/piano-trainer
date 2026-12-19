@@ -230,11 +230,11 @@ export function NewSongSheet({
             )}
           />
         </Part>
-        <Part label={t('making.meter')}>
+        <Part label={t('making.timeSignature')}>
           <Choice
             look="tiles"
             again
-            label={t('making.meter')}
+            label={t('making.timeSignature')}
             value={meter}
             options={METERS.map((each) => ({ value: each, label: each }))}
             onChange={setMeter}

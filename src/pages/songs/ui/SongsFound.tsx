@@ -56,7 +56,7 @@ export function SongsFound({
         </Group>
       ) : null}
       {folders.length > 0 ? (
-        <Group level="section" surface="bare" title={t('folder.list')}>
+        <Group level="section" surface="bare" title={t('playlist.list')}>
           <ul className="grid gap-3 lg:grid-cols-3">
             {folders.map(({ folder, ...holds }) => (
               <li key={folder.id} className="flex min-w-0">

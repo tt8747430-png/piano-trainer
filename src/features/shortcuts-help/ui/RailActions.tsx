@@ -10,17 +10,17 @@ import {
   useShortcutsPlatform,
   type Combo,
 } from '@/shared/lib/shortcuts'
-import { ActSearch, RailButton, type SearchedAct } from '@/shared/ui'
+import { ActionSearch, RailButton, type SearchedAction } from '@/shared/ui'
 import { useOpenShortcuts } from './open-shortcuts'
 
 const SEARCH: Combo = { code: 'KeyK', mod: true }
 const QUICK_SEARCH: Combo = { code: 'Slash' }
 
-export function RailActs({
-  acts,
+export function RailActions({
+  actions,
   slash = true,
 }: {
-  acts: readonly SearchedAct[]
+  actions: readonly SearchedAction[]
   slash?: boolean
 }) {
   const { t } = useTranslation('player')
@@ -29,8 +29,8 @@ export function RailActs({
   const mac = useShortcutsPlatform()
   const search = () => setSearching(true)
   const runnable = useRunnableShortcuts()
-  const named = new Set([...acts.map((act) => act.label), t('rail.search')])
-  const more: SearchedAct[] = runnable
+  const named = new Set([...actions.map((action) => action.label), t('rail.search')])
+  const more: SearchedAction[] = runnable
     .filter((shortcut) => !named.has(shortcut.label))
     .map((shortcut, index) => ({
       id: `key-${index}`,
@@ -57,7 +57,7 @@ export function RailActs({
         tip={tipWithKeys(t('rail.shortcuts'), ['?'], mac)}
         onClick={openShortcuts}
       />
-      <ActSearch open={searching} onOpenChange={setSearching} acts={acts} more={more} />
+      <ActionSearch open={searching} onOpenChange={setSearching} actions={actions} more={more} />
     </>
   )
 }

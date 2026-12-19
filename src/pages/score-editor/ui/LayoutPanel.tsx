@@ -11,8 +11,8 @@ import {
   HIDE_EMPTY,
   MARGIN_CM,
   MARGIN_SIDES,
-  LAST_LINES,
-  MEASURE_NUMBERS,
+  LAST_SYSTEMS,
+  BAR_NUMBERINGS,
   CHORD_PLACES,
   MUSIC_FONTS,
   NOTE_SPACING,
@@ -114,11 +114,11 @@ type Group =
   | 'staves'
   | 'hideEmpty'
   | 'staffNames'
-  | 'measures'
+  | 'bars'
   | 'beams'
   | 'tuplets'
   | 'accidentals'
-  | 'measureNumbers'
+  | 'barNumbers'
   | 'chords'
   | 'lyrics'
   | 'text'
@@ -896,7 +896,7 @@ export function LayoutPanel() {
           </>,
         )}
         {fold(
-          'measures',
+          'bars',
           spacingEnd(layout.noteSpacing) ?? t('layout.normal'),
           <>
             <LayoutSlider
@@ -906,16 +906,16 @@ export function LayoutPanel() {
               shown={spacing}
               onChange={(noteSpacing) => set({ noteSpacing })}
             />
-            <span>{t('layout.lastLine')}</span>
+            <span>{t('layout.lastSystem')}</span>
             <Choice
               look="rows"
-              label={t('layout.lastLine')}
-              value={layout.lastLine}
-              options={LAST_LINES.map((each) => ({
+              label={t('layout.lastSystem')}
+              value={layout.lastSystem}
+              options={LAST_SYSTEMS.map((each) => ({
                 value: each,
-                label: t(`layout.lastLineChoices.${each}`),
+                label: t(`layout.lastSystemChoices.${each}`),
               }))}
-              onChange={(lastLine) => set({ lastLine })}
+              onChange={(lastSystem) => set({ lastSystem })}
             />
           </>,
         )}
@@ -1015,17 +1015,17 @@ export function LayoutPanel() {
           </>,
         )}
         {fold(
-          'measureNumbers',
-          t(`layout.measureNumberChoices.${layout.measureNumbers}`),
+          'barNumbers',
+          t(`layout.barNumberChoices.${layout.barNumbers}`),
           <Choice
             look="rows"
-            label={t('layout.groups.measureNumbers')}
-            value={layout.measureNumbers}
-            options={MEASURE_NUMBERS.map((each) => ({
+            label={t('layout.groups.barNumbers')}
+            value={layout.barNumbers}
+            options={BAR_NUMBERINGS.map((each) => ({
               value: each,
-              label: t(`layout.measureNumberChoices.${each}`),
+              label: t(`layout.barNumberChoices.${each}`),
             }))}
-            onChange={(measureNumbers) => set({ measureNumbers })}
+            onChange={(barNumbers) => set({ barNumbers })}
           />,
         )}
         {fold(

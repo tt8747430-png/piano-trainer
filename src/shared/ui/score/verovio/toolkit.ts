@@ -3,7 +3,7 @@ import type { ChordPrint } from '@/shared/lib/music'
 import { pageTextOf, textScale, type NotationStyle, type StyleLayers } from '@/shared/lib/notation'
 import { GAP_SPACES } from '../size'
 
-const MNUM_INTERVAL = { every: 1, five: 5, ten: 10, system: 0, none: 0 } as const
+const BAR_NUMBER_INTERVAL = { every: 1, five: 5, ten: 10, system: 0, none: 0 } as const
 
 export interface PageSetup {
   readonly width: number
@@ -18,7 +18,7 @@ export interface PageSetup {
   readonly staffSpace: number
   readonly systemSpace: number
   readonly noteSpacing: number
-  readonly measureNumbers: 'every' | 'five' | 'ten' | 'system' | 'none'
+  readonly barNumbers: 'every' | 'five' | 'ten' | 'system' | 'none'
   readonly hideEmpty: 'never' | 'afterFirst' | 'always'
   readonly stretchLastPast: number
   readonly chordPrint: ChordPrint
@@ -69,7 +69,7 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     breaks: 'auto',
     condense: page.hideEmpty === 'never' ? 'none' : 'auto',
     condenseFirstPage: page.hideEmpty === 'always',
-    mnumInterval: MNUM_INTERVAL[page.measureNumbers],
+    mnumInterval: BAR_NUMBER_INTERVAL[page.barNumbers],
     minLastJustification: page.stretchLastPast,
     header: 'encoded',
     footer: 'encoded',

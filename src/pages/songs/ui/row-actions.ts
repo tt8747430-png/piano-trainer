@@ -39,7 +39,7 @@ export function songActions(
     },
     page.may('moveOut') && {
       key: 'move',
-      label: t('library.addToFolder'),
+      label: t('library.addToPlaylist'),
       icon: FolderInput,
       paint: 'sky',
       onSelect: () => page.moveOne({ songs: [entry.id], folders: [] }, page.titleOf(entry.id)),
@@ -80,7 +80,7 @@ export function folderActions(
     page.mayOnFolder('renameFolder', folder) && {
       key: 'edit',
       group: 'look',
-      label: t('folder.edit'),
+      label: t('playlist.edit'),
       icon: PencilLine,
       paint: 'grass',
       onSelect: () => page.editFolder(folder.id),
@@ -96,14 +96,14 @@ export function folderActions(
     page.mayOnFolder('archiveFolder', folder) && {
       key: 'archive',
       group: 'away',
-      label: t('folder.archive'),
+      label: t('playlist.archive'),
       icon: Archive,
       paint: 'lilac',
       onSelect: () => page.acts.archiveFolder(folder),
     },
     page.mayOnFolder('deleteFolder', folder) && {
       key: 'delete',
-      label: t('folder.delete'),
+      label: t('playlist.delete'),
       icon: Trash2,
       paint: 'sand',
       destructive: true,

@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { BAR_CATALOG, barOf, useSettings, type BarAct } from '@/entities/settings'
+import { BAR_CATALOG, barOf, useSettings, type BarAction } from '@/entities/settings'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { Archive, Ellipsis, Folder, FolderOutput, Heart, Trash2, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -22,7 +22,7 @@ export function SelectionBar({
   const { select } = page
   const noSongs = select.songs.length === 0
   const chosen = useSettings((state) => barOf(state.bars, 'select.songs'))
-  const acts: Partial<Record<BarAct, ReactNode>> = {
+  const actions: Partial<Record<BarAction, ReactNode>> = {
     favourite: (
       <SelectAct
         label={t(select.allFavourite ? 'select.unfavourite' : 'select.favourite')}
@@ -66,9 +66,11 @@ export function SelectionBar({
       />
     ) : null,
   }
-  const allowed = (act: BarAct) => acts[act] != null
+  const allowed = (action: BarAction) => actions[action] != null
   const shown = chosen.filter(allowed)
-  const rest = BAR_CATALOG['select.songs'].filter((act) => !chosen.includes(act) && allowed(act))
+  const rest = BAR_CATALOG['select.songs'].filter(
+    (action) => !chosen.includes(action) && allowed(action),
+  )
   if (carrying) {
     const parent = folder?.parent
       ? page.layout.folders.find((each) => each.id === folder.parent)
@@ -97,8 +99,8 @@ export function SelectionBar({
   }
   return (
     <SelectDock label={t('select.actions')}>
-      {shown.map((act) => (
-        <Fragment key={act}>{acts[act]}</Fragment>
+      {shown.map((action) => (
+        <Fragment key={action}>{actions[action]}</Fragment>
       ))}
       {rest.length > 0 ? (
         <Popover>
@@ -119,8 +121,8 @@ export function SelectionBar({
             aria-label={t('select.more')}
             className="glass flex w-auto gap-2 rounded-pill px-2 py-2"
           >
-            {rest.map((act) => (
-              <Fragment key={act}>{acts[act]}</Fragment>
+            {rest.map((action) => (
+              <Fragment key={action}>{actions[action]}</Fragment>
             ))}
           </PopoverContent>
         </Popover>

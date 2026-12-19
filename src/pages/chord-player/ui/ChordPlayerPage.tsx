@@ -8,7 +8,7 @@ import { useChordPlayerPage } from '../model/use-chord-player-page'
 
 const LINES: SheetViewChoice = {
   layout: 'lines',
-  chordNames: true,
+  chordSymbols: true,
   lyrics: false,
   hidden: [],
 }

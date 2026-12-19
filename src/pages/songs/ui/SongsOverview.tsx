@@ -54,7 +54,7 @@ function SongsPhone({ q }: { q: string }) {
       ) : (
         <div className="mt-4 flex flex-col gap-7">
           <AllSongsShelf songs={recent.view.groups.flatMap((group) => group.entries)} />
-          <Group level="section" surface="bare" title={t('folder.list')}>
+          <Group level="section" surface="bare" title={t('playlist.list')}>
             <Playlists page={page} />
           </Group>
           <div className="card overflow-hidden">

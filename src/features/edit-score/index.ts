@@ -25,7 +25,7 @@ export { noteRows, selectedStaves } from './model/chord-note'
 export { GRID_STEPS, GRID_VALUES } from './model/grid'
 export {
   chosenBars,
-  linesScope,
+  systemBreaksScope,
   MOST_BARS,
   chordToLook,
   chordToRename,
@@ -36,8 +36,8 @@ export {
   draftPickup,
   emptyTrailingBars,
   hasRepeats,
-  linesIn,
-  startsLine,
+  systemBreaksIn,
+  startsSystem,
 } from './model/bars'
 export {
   SELECT_FILTERS,

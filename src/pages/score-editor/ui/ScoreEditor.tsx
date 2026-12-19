@@ -62,7 +62,7 @@ import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
 import { EditorPrint } from './EditorPrint'
 import { EditorToolbar, ZoomKeys } from './EditorToolbar'
 import type { EditorDraft } from '../model/editor-draft'
-import { EditActs } from './EditActs'
+import { EditActions } from './EditActions'
 import { EditorChordView } from './EditorChordView'
 import { GoToBar } from './GoToBar'
 import { EditorActions, EditorLead } from './EditorHeader'
@@ -232,7 +232,7 @@ function EditorScreen({
               />
               {laptop ? null : (
                 <div className="-mx-gutter">
-                  <EditActs phone />
+                  <EditActions phone />
                 </div>
               )}
             </div>
@@ -245,13 +245,13 @@ function EditorScreen({
                 onPrint={() => setPrinting(true)}
               />
               {!laptop ? (
-                <EditActs phone />
+                <EditActions phone />
               ) : chords ? (
                 <Toolbar
-                  label={t('editor:editActs')}
+                  label={t('editor:editActions')}
                   className="flex h-14 shrink-0 items-center justify-end gap-2 bg-muted px-6 line-b"
                 >
-                  <EditActs />
+                  <EditActions />
                 </Toolbar>
               ) : (
                 <EditorToolbar

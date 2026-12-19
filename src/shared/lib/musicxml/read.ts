@@ -126,7 +126,7 @@ import {
 export const LEFT_OUT = [
   'rhythms',
   'notes',
-  'meters',
+  'timeSignatures',
   'keys',
   'tempos',
   'chords',
@@ -543,7 +543,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     .map((attributes) => childOf(attributes, 'time'))
     .find((time) => time !== undefined)
   const firstMeter = firstTime && meterOfTime(firstTime)
-  if (firstTime && !firstMeter) leave('meters')
+  if (firstTime && !firstMeter) leave('timeSignatures')
   const meter: Meter = firstMeter ?? '4/4'
   const meterAt: Meter[] = []
   {
@@ -721,7 +721,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (time && p === 0 && index > 0) {
               const changed = meterOfTime(time)
               const before = meterAt[index - 1] ?? meter
-              if (!changed) leave('meters')
+              if (!changed) leave('timeSignatures')
               else {
                 bar.meter = changed
                 const grouped = groupingOfTime(time)

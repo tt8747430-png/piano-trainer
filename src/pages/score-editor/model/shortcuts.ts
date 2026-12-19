@@ -217,12 +217,12 @@ export const TOOL_SHORTCUTS = {
     mod: true,
     does: { type: 'removeTime' },
   },
-  newLine: {
+  systemBreak: {
     code: 'KeyS',
     cap: 'S',
     mod: true,
     alt: true,
-    does: { type: 'bars', edit: 'newLine' },
+    does: { type: 'bars', edit: 'systemBreak' },
   },
   repeatStart: {
     code: 'BracketLeft',
@@ -560,7 +560,7 @@ export function shortcutOf(press: KeyPress, at: EditorAt, keys: EditorKeys): Edi
       return mod ? null : { type: 'escape' }
     case 'Enter':
       if (mod || press.altKey) return null
-      return { type: 'noteInput', line: press.shiftKey ? -1 : 1 }
+      return { type: 'noteInput', system: press.shiftKey ? -1 : 1 }
   }
   return null
 }

@@ -33,11 +33,11 @@ export function LibraryEmpty({
     return (
       <Said
         icon={place === 'folder' ? Music : Heart}
-        title={t(place === 'folder' ? 'folder.emptyTitle' : 'places.emptyFavourites')}
+        title={t(place === 'folder' ? 'playlist.emptyTitle' : 'places.emptyFavourites')}
         description={t(
-          place === 'folder' ? 'folder.emptyDescription' : 'places.emptyFavouritesLine',
+          place === 'folder' ? 'playlist.emptyDescription' : 'places.emptyFavouritesLine',
         )}
-        action={<Link to="/songs/all">{t('folder.addSongs')}</Link>}
+        action={<Link to="/songs/all">{t('playlist.addSongs')}</Link>}
       />
     )
   return (

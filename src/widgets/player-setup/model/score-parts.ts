@@ -1,5 +1,5 @@
 export const SHEET_PARTS = [
-  'chordNames',
+  'chordSymbols',
   'positions',
   'lyrics',
   'fingers',

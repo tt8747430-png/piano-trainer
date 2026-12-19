@@ -36,12 +36,12 @@ export function FolderArchivedPage() {
   }))
   return (
     <ShelfList
-      title={t('folder.archived')}
-      back={<BackButton label={t('folder.up', { name: nameOf(folder) })} />}
+      title={t('playlist.archived')}
+      back={<BackButton label={t('playlist.up', { name: nameOf(folder) })} />}
       when={t('table.archived')}
       search={t('archive.search')}
       items={items}
-      count={t('folder.songCount', { count: items.length })}
+      count={t('playlist.songCount', { count: items.length })}
       empty={<ArchiveEmpty />}
       acts={{
         restoreIcon: RotateCcw,

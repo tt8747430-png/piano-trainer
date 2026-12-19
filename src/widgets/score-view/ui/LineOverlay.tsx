@@ -128,7 +128,7 @@ export function LineOverlay({
   onDeselect,
   placesOf,
   tapsOf,
-  chordNames,
+  chordSymbols,
   beats,
   row,
   labels,
@@ -179,7 +179,7 @@ export function LineOverlay({
   playhead: { readonly tick: Tick; readonly clock: () => Tick | null } | null
   scroller?: RefObject<HTMLElement | null> | undefined
   selection: { readonly from: Tick; readonly to: Tick; readonly staves?: readonly Layer[] } | null
-  chordNames: boolean
+  chordSymbols: boolean
   beats: readonly BeatMark[]
   edit: EditPrinted
 }) {
@@ -198,13 +198,13 @@ export function LineOverlay({
   const chordScale = useTextScale('chords')
   const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
   const hiddenShown = use(HiddenMarksShown)
-  const printed = chordNames
+  const printed = chordSymbols
     ? rowChords(layout, music.chords, labels * chordScale, hiddenShown)
     : []
   const caretStaff = staffOfLayer(layout.staves, layer)
   const placeOf = (open: SheetField, at: Tick): FieldBox | null => {
     if (open.kind === 'chord') {
-      if (layer !== 'chords' || !chordNames) return null
+      if (layer !== 'chords' || !chordSymbols) return null
       const there = printed.find((chord) => chord.startTick === at)
       const half = spaceOf(layout) / 2
       const own = lineShifts[chordKey(line.start + at)]
@@ -336,7 +336,7 @@ export function LineOverlay({
   const writeAt = (index: number, { x, y }: SheetPoint) => {
     const placed = line.bars[index]
     if (!placed) return null
-    const target = layerAt(y, layout, chordNames)
+    const target = layerAt(y, layout, chordSymbols)
     const end = placed.start + placed.bar.ticks
     const places = placesOf(target).filter((tick) => tick >= placed.start && tick < end)
     const tick = nearestPlace(places, x, (at) => xAtTick(layout, at - line.start))
@@ -350,7 +350,7 @@ export function LineOverlay({
       onPlace(placed.start, layer, extend)
       return
     }
-    const target = layerAt(point.y, layout, chordNames)
+    const target = layerAt(point.y, layout, chordSymbols)
     const end = placed.start + placed.bar.ticks
     const inBar = (tick: Tick) => tick >= placed.start && tick < end
     const xOf = (at: Tick) => xAtTick(layout, at - line.start)
@@ -743,7 +743,7 @@ export function LineOverlay({
         onSectionMove={onSectionMove}
         onLabelShift={onLabelShift}
         headings={headings}
-        chordNames={chordNames}
+        chordSymbols={chordSymbols}
         row={row}
         size={labels}
         edit={edit}
@@ -789,7 +789,7 @@ export function LineOverlay({
       {onLineEnd && stacked.length > 0 ? (
         <span
           aria-hidden
-          title={t('printed.lineEnd')}
+          title={t('printed.systemEnd')}
           data-slot="line-end"
           className="group absolute z-30 grid cursor-ew-resize touch-none place-items-center"
           style={{
@@ -989,7 +989,7 @@ export function LineOverlay({
           />
         )
       })}
-      {onChordMove && chordNames ? (
+      {onChordMove && chordSymbols ? (
         <ChordBoxes
           items={chordItems}
           chosen={chordChosen}

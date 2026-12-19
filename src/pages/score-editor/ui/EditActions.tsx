@@ -18,7 +18,7 @@ import { ActionMenu, ToolKey, Toolbar } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-export const ACT =
+export const ACTION_BUTTON =
   'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 shadow-none hover:bg-muted active:scale-100 aria-pressed:text-primary-deep [&_svg]:size-5.5'
 
 export function Sep() {
@@ -65,7 +65,7 @@ export function UndoKeys({ phone = false, className }: { phone?: boolean; classN
   ))
 }
 
-export function EditActs({ phone = false }: { phone?: boolean }) {
+export function EditActions({ phone = false }: { phone?: boolean }) {
   const { t } = useTranslation('editor')
   const { actions, takes, view } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
@@ -74,7 +74,7 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
   const mac = useShortcutsPlatform()
   const { mod } = modifierCaps(mac)
   const clip = (edit: 'copy' | 'cut' | 'paste') => actions.dispatch({ type: 'clip', edit })
-  const act = (
+  const action = (
     label: string,
     icon: ReactNode,
     onClick: () => void,
@@ -89,14 +89,14 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
       disabled={disabled?.when}
       reason={disabled?.reason}
       onClick={onClick}
-      className={cn(ACT, phone ? 'text-muted-foreground' : 'text-foreground')}
+      className={cn(ACTION_BUTTON, phone ? 'text-muted-foreground' : 'text-foreground')}
     >
       {icon}
     </ToolKey>
   )
   const groups = [
     [
-      act(
+      action(
         t('deleteNotes'),
         <Delete aria-hidden />,
         () => actions.dispatch({ type: 'delete' }),
@@ -108,19 +108,19 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
       <UndoKeys
         key="undo"
         phone={phone}
-        className={cn(ACT, phone ? 'text-muted-foreground' : 'text-foreground')}
+        className={cn(ACTION_BUTTON, phone ? 'text-muted-foreground' : 'text-foreground')}
       />,
     ],
     [
-      act(t('copy'), <Copy aria-hidden />, () => clip('copy'), [mod, 'C'], {
+      action(t('copy'), <Copy aria-hidden />, () => clip('copy'), [mod, 'C'], {
         when: !copies,
         reason: t('clip.nothing'),
       }),
-      act(t('cut'), <Scissors aria-hidden />, () => clip('cut'), [mod, 'X'], {
+      action(t('cut'), <Scissors aria-hidden />, () => clip('cut'), [mod, 'X'], {
         when: !copies || recording,
         reason: t(recording ? 'reason.whileRecording' : 'clip.nothing'),
       }),
-      act(t('paste'), <Clipboard aria-hidden />, () => clip('paste'), [mod, 'V'], {
+      action(t('paste'), <Clipboard aria-hidden />, () => clip('paste'), [mod, 'V'], {
         when: noPaste !== null || recording,
         reason: t(recording ? 'reason.whileRecording' : `clip.${noPaste ?? 'empty'}`),
       }),
@@ -133,7 +133,7 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
         disabled={recording}
         reason={t('reason.whileRecording')}
         onClick={() => view.setLasso(!view.lasso)}
-        className={cn(ACT, phone ? 'text-muted-foreground' : 'text-foreground')}
+        className={cn(ACTION_BUTTON, phone ? 'text-muted-foreground' : 'text-foreground')}
       >
         <LassoSelect aria-hidden />
       </ToolKey>,
@@ -146,7 +146,7 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
           <Button
             variant="ghost"
             aria-label={t('select.label')}
-            className={cn(ACT, phone ? 'text-muted-foreground' : 'text-foreground')}
+            className={cn(ACTION_BUTTON, phone ? 'text-muted-foreground' : 'text-foreground')}
           />
         }
         actions={[
@@ -195,7 +195,7 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
   if (phone)
     return (
       <Toolbar
-        label={t('editActs')}
+        label={t('editActions')}
         className="relative z-under-dock flex h-14 shrink-0 items-center justify-between bg-card px-3 elevation-float"
       >
         {groups.flat()}

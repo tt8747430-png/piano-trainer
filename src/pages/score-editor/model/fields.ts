@@ -13,7 +13,7 @@ import type { SheetField } from '@/widgets/score-view'
 type FieldReason =
   'chordsHidden' | 'lyricsHidden' | 'fingersHidden' | 'noNotes' | 'staff' | 'chooseNote'
 
-export interface FieldsShown extends Pick<ScoreViewSettings, 'chordNames' | 'lyrics'> {
+export interface FieldsShown extends Pick<ScoreViewSettings, 'chordSymbols' | 'lyrics'> {
   readonly fingers: boolean
 }
 
@@ -25,7 +25,7 @@ export function fieldClosedBy(
   const { draft, layer, caret } = state
   switch (kind) {
     case 'chord':
-      return shown.chordNames ? null : 'chordsHidden'
+      return shown.chordSymbols ? null : 'chordsHidden'
     case 'lyrics':
       if (!shown.lyrics) return 'lyricsHidden'
       if (!singsHere(draft, layer)) return 'staff'

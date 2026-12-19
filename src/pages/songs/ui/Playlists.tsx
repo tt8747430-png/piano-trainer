@@ -118,7 +118,7 @@ export function Playlists({ page }: { page: LibraryPage }) {
                 name={folder.name}
                 line={t('shared.byLine', {
                   name: folder.ownerName,
-                  songs: t('folder.songCount', { count: folder.songs.length }),
+                  songs: t('playlist.songCount', { count: folder.songs.length }),
                 })}
               />
             </Link>

@@ -36,7 +36,7 @@ function useNewActions({ page, folder, onImport }: Where): readonly MenuAction[]
       ? [
           {
             key: 'folder',
-            label: t('folder.new'),
+            label: t('playlist.new'),
             icon: ListPlus,
             onSelect: () => page.open({ kind: 'folder', target: { kind: 'new', parent: folder } }),
           },

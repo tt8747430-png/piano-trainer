@@ -10,5 +10,5 @@ const PRINT_LABELS = (2.6 * 10 * PRINT_SCALE) / 18
 export const labelScale = (scale: number, print = false) =>
   print ? PRINT_LABELS : Math.max(LEAST_LABELS, Math.min(1, scale))
 
-export const labelRow = (chordNames: boolean, scale = 1, print = false) =>
-  Math.round((chordNames ? CHORD_ROW : NUMBER_ROW) * labelScale(scale, print))
+export const labelRow = (chordSymbols: boolean, scale = 1, print = false) =>
+  Math.round((chordSymbols ? CHORD_ROW : NUMBER_ROW) * labelScale(scale, print))

@@ -21,7 +21,7 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
         tempo={draft.tempo}
         sheet={{
           view: {
-            chordNames: view.chordNames,
+            chordSymbols: view.chordSymbols,
             lyrics: view.lyrics,
             hidden: view.hidden,
           },

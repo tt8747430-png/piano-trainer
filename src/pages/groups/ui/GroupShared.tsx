@@ -38,7 +38,7 @@ export function GroupShared({
             title={folder.name}
             detail={[
               t(folder.canEdit ? 'groups.mayEdit' : 'groups.viewOnly'),
-              t('folder.songCount', { count: folder.songs.length }),
+              t('playlist.songCount', { count: folder.songs.length }),
               folder.mine
                 ? t('groups.yours', { group: group.name })
                 : t('groups.sharedBy', { name: folder.ownerName, group: group.name }),
@@ -50,7 +50,7 @@ export function GroupShared({
       <Row
         icon={FolderPlus}
         paint="grass"
-        title={t('groups.shareFolder')}
+        title={t('groups.sharePlaylist')}
         onClick={() => setChoosing(true)}
       />
       <ChooseFolderSheet
@@ -90,9 +90,9 @@ function ChooseFolderSheet({
   const nameOf = useFolderName()
   return (
     <Sheet at={{}} open={open} onOpenChange={onOpenChange}>
-      <SheetContent title={t('groups.chooseFolder')}>
+      <SheetContent title={t('groups.choosePlaylist')}>
         {folders.length === 0 ? (
-          <p className="text-pretty text-muted-foreground">{t('groups.noFolders')}</p>
+          <p className="text-pretty text-muted-foreground">{t('groups.noPlaylists')}</p>
         ) : (
           <Group>
             {folders.map((folder) => (
@@ -101,7 +101,7 @@ function ChooseFolderSheet({
                 icon={FOLDER_PICTURE_ICONS[folder.look.picture]}
                 paint={folder.look.paint}
                 title={nameOf(folder)}
-                detail={t('folder.songCount', { count: folder.items.length })}
+                detail={t('playlist.songCount', { count: folder.items.length })}
                 onClick={() => onChoose(folder)}
               />
             ))}

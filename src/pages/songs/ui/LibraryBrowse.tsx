@@ -55,14 +55,14 @@ export function LibraryBrowse({
             <Group
               level="section"
               surface="bare"
-              title={t('folder.list')}
+              title={t('playlist.list')}
               count={view.folders.length}
               fold={fold('folders')}
             >
               {folderRows}
             </Group>
           ) : (
-            <section aria-label={t('folder.list')}>{folderRows}</section>
+            <section aria-label={t('playlist.list')}>{folderRows}</section>
           )
         ) : null}
         {(foldersOnly ? [] : view.groups).map((group) => {

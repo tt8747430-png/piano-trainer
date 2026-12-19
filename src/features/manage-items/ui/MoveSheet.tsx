@@ -146,7 +146,7 @@ function MovePicker({
       ? t('move.intoItself')
       : here !== folder.id &&
           !permits('moveIn', { editable: collections.editing(folder.id) !== undefined })
-        ? t('move.appsFolder')
+        ? t('move.builtInPlaylist')
         : null
   const [shut, setShut] = useState<ReadonlySet<CollectionId>>(new Set())
   const [query, setQuery] = useState('')
@@ -258,7 +258,7 @@ function MovePicker({
               >
                 <FolderPlus />
               </span>
-              <span className="min-w-0 flex-1 break-words">{t('move.newFolder')}</span>
+              <span className="min-w-0 flex-1 break-words">{t('move.newPlaylist')}</span>
             </button>
           </div>
         </li>

@@ -396,7 +396,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
   const saved = savedObject<ScoreViewSettings>(value)
   const switched = (
     key:
-      | 'chordNames'
+      | 'chordSymbols'
       | 'lyrics'
       | 'pinned'
       | 'keys'
@@ -419,7 +419,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     music: isMusicView(saved.music) ? saved.music : DEFAULT_SCORE_VIEW.music,
     diagramsStrip: switched('diagramsStrip'),
     gridBars: isGridBars(saved.gridBars) ? saved.gridBars : DEFAULT_SCORE_VIEW.gridBars,
-    chordNames: switched('chordNames'),
+    chordSymbols: switched('chordSymbols'),
     lyrics: switched('lyrics'),
     pinned: switched('pinned'),
     lyricsStrip: switched('lyricsStrip'),

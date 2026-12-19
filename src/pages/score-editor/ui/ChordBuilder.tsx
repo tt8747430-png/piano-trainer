@@ -14,7 +14,12 @@ import {
   type ChordFamily,
   printedNote,
 } from '@/shared/lib/music'
-import { bassesOf, WIZARD_ACCIDENTALS, wizardChord, type WizardChoice } from '../model/chord-wizard'
+import {
+  bassesOf,
+  BUILDER_ACCIDENTALS,
+  builderChord,
+  type BuilderChoice,
+} from '../model/chord-builder'
 import { ControlsPanel } from '@/shared/ui'
 
 function Cell({
@@ -57,22 +62,22 @@ type Tab = (typeof TABS)[number]
 
 const SIGNS = { [-1]: '♭', 0: '♮', 1: '♯' } as const
 
-export function ChordWizard({
+export function ChordBuilder({
   from,
   onChord,
   onAdd,
 }: {
-  from: WizardChoice
+  from: BuilderChoice
   onChord: (chord: Chord) => void
   onAdd: () => void
 }) {
   const { t } = useTranslation(['editor', 'music'])
   const nameQuality = useQualityName()
   const [family, setFamily] = useState<ChordFamily>(() => chordFamily(from.quality))
-  const choose = (next: Partial<WizardChoice>) => {
+  const choose = (next: Partial<BuilderChoice>) => {
     const choice = { ...from, ...next }
     const inversion = Math.min(choice.inversion, bassesOf(choice).length)
-    onChord(wizardChord({ ...choice, inversion }))
+    onChord(builderChord({ ...choice, inversion }))
   }
   const root = note(from.letter, from.accidental)
   const [tab, setTab] = useState<Tab>('root')
@@ -84,7 +89,7 @@ export function ChordWizard({
       className="flex w-76 flex-col gap-1"
     >
       <Tabs.List
-        aria-label={t('chord.wizard')}
+        aria-label={t('chord.builder')}
         className="flex gap-1 px-1.5 shadow-[inset_0_-1px_0_var(--hairline)]"
       >
         {TABS.map((each) => (
@@ -116,7 +121,7 @@ export function ChordWizard({
               ))}
             </Grid>
             <Grid label={t('chord.accidental')}>
-              {WIZARD_ACCIDENTALS.map((accidental) => (
+              {BUILDER_ACCIDENTALS.map((accidental) => (
                 <Cell
                   key={accidental}
                   pressed={from.accidental === accidental}

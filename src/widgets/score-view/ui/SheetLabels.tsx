@@ -10,7 +10,7 @@ export const SheetLabels = memo(function SheetLabels({
   performance,
   headings,
   positions,
-  chordNames = true,
+  chordSymbols = true,
   tempos = [],
   firstBar = 0,
   size = 1,
@@ -21,7 +21,7 @@ export const SheetLabels = memo(function SheetLabels({
   performance: Performance
   headings: readonly string[]
   positions: boolean
-  chordNames?: boolean
+  chordSymbols?: boolean
   firstBar?: number
 }) {
   const positionName = usePositionName()
@@ -46,7 +46,7 @@ export const SheetLabels = memo(function SheetLabels({
       ),
     [performance, tempos, firstBar, layout, headings],
   )
-  const chords = chordNames
+  const chords = chordSymbols
     ? performance.chords.map((chord, index) => {
         const position = placed[index]
         return {
@@ -67,7 +67,7 @@ export const SheetLabels = memo(function SheetLabels({
       tempoUnit={performance.tempoUnit}
       tempoText={performance.tempoText}
       tempoTo={performance.tempoTo}
-      row={labelRow(chordNames, size)}
+      row={labelRow(chordSymbols, size)}
       size={labelScale(size)}
     />
   )

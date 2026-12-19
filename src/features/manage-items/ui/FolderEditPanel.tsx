@@ -22,7 +22,7 @@ export function FolderEditPanel({
   const { t } = useTranslation('songs')
   return (
     <form
-      aria-label={t('folder.edit')}
+      aria-label={t('playlist.edit')}
       onSubmit={(event) => {
         event.preventDefault()
         onDone()
@@ -30,7 +30,7 @@ export function FolderEditPanel({
       className="flex flex-col gap-6 card p-4"
     >
       <NameField
-        label={t('folder.name')}
+        label={t('playlist.name')}
         value={value.name}
         placeholder={placeholder}
         enterKeyHint="done"

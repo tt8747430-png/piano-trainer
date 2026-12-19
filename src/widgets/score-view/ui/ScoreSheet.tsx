@@ -97,7 +97,7 @@ export function ScoreSheet({
   grace = false,
   layer,
   selection,
-  chordNames,
+  chordSymbols,
   lyrics = true,
   transposing = false,
   fingers = false,
@@ -124,7 +124,7 @@ export function ScoreSheet({
   grace?: boolean
   layer: Layer
   selection: { readonly from: Tick; readonly to: Tick } | null
-  chordNames: boolean
+  chordSymbols: boolean
   lyrics?: boolean
   transposing?: boolean
   fingers?: boolean
@@ -161,7 +161,7 @@ export function ScoreSheet({
   const laterLabels = useMemo(() => lineLabels(labels, naming.later), [labels, naming.later])
   const layerName = useLayerName(draft.staves)
   const headings = useHeadings(draft)
-  const gap = staffGapOf(draft.layouts.score, chordNames)
+  const gap = staffGapOf(draft.layouts.score, chordSymbols)
   const paper = deskWidth - PHONE_PAGE_INSET
   const fitted = phonePage
     ? Math.min(1, Math.max(LEAST_SCALE, paper / FULL_WIDTH)) * staffScale(draft.layouts.score)
@@ -174,8 +174,8 @@ export function ScoreSheet({
     ? Math.min(MOST_TOUCH_ZOOM, TOUCH_SPACE / (sized * SPACE_PX))
     : undefined
   const widths = useMemo(
-    () => (whole ? measureWidths({ ...whole, staves: drawn }, sized, chordNames, labels) : []),
-    [whole, drawn, sized, chordNames, labels],
+    () => (whole ? measureWidths({ ...whole, staves: drawn }, sized, chordSymbols, labels) : []),
+    [whole, drawn, sized, chordSymbols, labels],
   )
   const lead = whole ? lineLead(whole) : 0
   const roomAcross = (phonePage ? paper : PAGE.width - 2 * PAGE.margin) / sized - lead
@@ -213,7 +213,7 @@ export function ScoreSheet({
         chordNote={chordNote}
         grace={grace}
         selection={selection}
-        chordNames={chordNames}
+        chordSymbols={chordSymbols}
         fingers={fingers}
         names={names}
         headings={headings}
@@ -259,7 +259,8 @@ export function ScoreSheet({
   if (pages) {
     const scale = sized
     const lineHeight = (sheet: LineSheet) =>
-      labelRow(chordNames, scale, true) + (scoreHeight(sheet.score, drawn, gap) + LINE_GAP) * scale
+      labelRow(chordSymbols, scale, true) +
+      (scoreHeight(sheet.score, drawn, gap) + LINE_GAP) * scale
     const items: PageItem[] = [
       { kind: 'title' },
       ...sheets.map((sheet) => ({ kind: 'line', sheet }) as const),

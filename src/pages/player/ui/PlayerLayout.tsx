@@ -57,7 +57,7 @@ import {
   ViewIcon,
   PianoHands,
 } from '@/shared/ui'
-import { RailActs } from '@/features/shortcuts-help'
+import { RailActions } from '@/features/shortcuts-help'
 import {
   PhoneScoreBand,
   ScoreBand,
@@ -584,7 +584,7 @@ export function PlayerLayout({
           <Rail
             label={t('common:panels')}
             value={panel === 'none' ? null : panel}
-            foot={<RailActs acts={acts} />}
+            foot={<RailActions actions={acts} />}
             panel={panelBody}
           >
             {RAIL.map((each) => (

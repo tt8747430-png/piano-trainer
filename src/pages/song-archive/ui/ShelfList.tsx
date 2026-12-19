@@ -60,7 +60,7 @@ function FolderShelfRow({
         mark: <FolderTile look={folder.look} large />,
         title: nameOf(folder),
         line: t('shelf.playlistLine', {
-          songs: t('folder.songCount', { count: folder.items.length }),
+          songs: t('playlist.songCount', { count: folder.items.length }),
         }),
       }}
     />

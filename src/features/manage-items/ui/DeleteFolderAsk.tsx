@@ -20,19 +20,19 @@ export function DeleteFolderAsk({
   const app = (folder?.items.length ?? 0) - personal
   const says = folder
     ? [
-        editing ? t('folder.deleting.personal') : t('folder.deleting.builtIn', { count: app }),
-        personal > 0 ? t('folder.deleting.personalSongs', { count: personal }) : null,
-        editing && app > 0 ? t('folder.deleting.appSongs', { count: app }) : null,
+        editing ? t('playlist.deleting.personal') : t('playlist.deleting.builtIn', { count: app }),
+        personal > 0 ? t('playlist.deleting.personalSongs', { count: personal }) : null,
+        editing && app > 0 ? t('playlist.deleting.appSongs', { count: app }) : null,
       ].filter((line) => line !== null)
     : []
   return (
     <ConfirmDialog
       open={folder !== null}
       onOpenChange={onOpenChange}
-      title={t('folder.deleting.title', { name: folder ? nameOf(folder) : '' })}
+      title={t('playlist.deleting.title', { name: folder ? nameOf(folder) : '' })}
       body={says.join(' ')}
-      action={t('folder.deleting.confirm')}
-      cancel={t('folder.deleting.cancel')}
+      action={t('playlist.deleting.confirm')}
+      cancel={t('playlist.deleting.cancel')}
       onConfirm={() => {
         if (!folder) return
         onDeleted?.()

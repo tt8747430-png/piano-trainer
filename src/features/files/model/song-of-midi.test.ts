@@ -222,7 +222,7 @@ describe('a MIDI import', () => {
       }),
     ])
 
-    expect(leftOut).toEqual({ meters: 1 })
+    expect(leftOut).toEqual({ timeSignatures: 1 })
     expect(draft.sections).toHaveLength(1)
   })
 

@@ -173,8 +173,8 @@ function sounding(
 export const layerOfNote = (n: Pick<TimedNote, 'hand' | 'staff'>): NoteLayer =>
   staffLayer(staffOf(n))
 
-export function layerAt(y: number, layout: ScoreLayout, chordNames: boolean): Layer {
-  if (y < 0 && chordNames) return 'chords'
+export function layerAt(y: number, layout: ScoreLayout, chordSymbols: boolean): Layer {
+  if (y < 0 && chordSymbols) return 'chords'
   const drawn = Object.entries(layout.staves)
     .flatMap(([staff, box]) => (box && isStaffId(staff) ? [{ staff, ...box }] : []))
     .sort((a, b) => a.top - b.top)

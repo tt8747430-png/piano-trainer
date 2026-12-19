@@ -66,7 +66,7 @@ import {
   chordSet,
   chosenBars,
 } from './form-edits'
-import { lineEndMoved, setBarLengths } from './bars'
+import { systemEndMoved, setBarLengths } from './bars'
 import { fillSlashes } from './slashes'
 import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
@@ -817,7 +817,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       }
     case 'noteInput':
       if (!state.caretShown) return action.on === false ? state : { ...state, caretShown: true }
-      if (action.line !== undefined) return moveCaret(state, 'line', action.line, false)
+      if (action.system !== undefined) return moveCaret(state, 'system', action.system, false)
       return action.on === true ? state : { ...state, caretShown: false, waiting: [], struck: null }
     case 'mouseInput':
       return { ...state, mouseInput: !state.mouseInput }
@@ -1452,8 +1452,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return barsEdited(state, action.edit)
     case 'barsBy':
       return action.count === 0 ? state : barsBy(state, action.count)
-    case 'lineEnd': {
-      const moved = lineEndMoved(draft, action.move, action.from, action.next)
+    case 'systemEnd': {
+      const moved = systemEndMoved(draft, action.move, action.from, action.next)
       return moved === draft ? state : commit(state, moved, { selection: null })
     }
     case 'barCount':

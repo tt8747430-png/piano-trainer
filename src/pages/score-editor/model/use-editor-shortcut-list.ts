@@ -229,7 +229,11 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.barEnd'), shown: keys('barEnd'), run: () => run.tool('barEnd') },
     { label: t('shortcuts.barDelete'), shown: keys('barDelete'), run: () => run.tool('barDelete') },
     { label: t('removeTime'), shown: keys('removeTime'), run: () => run.tool('removeTime') },
-    { label: t('shortcuts.newLine'), shown: keys('newLine'), run: () => run.tool('newLine') },
+    {
+      label: t('shortcuts.systemBreak'),
+      shown: keys('systemBreak'),
+      run: () => run.tool('systemBreak'),
+    },
     { label: t('shortcuts.repeats'), shown: keys('repeatStart', 'repeatEnd') },
     {
       label: t('barline.rehearsalMark'),
@@ -240,8 +244,8 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.keypad'), shown: [t('shortcuts.keypadKeys')] },
     { label: t('shortcuts.step'), shown: ['←', '→'] },
     { label: t('shortcuts.bar'), shown: [mod, '←', '→'] },
-    { label: t('shortcuts.line'), shown: ['Enter'] },
-    { label: t('shortcuts.lineBack'), shown: [shift, 'Enter'] },
+    { label: t('shortcuts.nextSystem'), shown: ['Enter'] },
+    { label: t('shortcuts.previousSystem'), shown: [shift, 'Enter'] },
     { label: t('shortcuts.ends'), shown: ['Home', 'End'] },
     { label: t('goToBar.title'), shown: [mod, 'G'] },
     { label: t('shortcuts.extend'), shown: [shift, '←', '→'] },

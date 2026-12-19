@@ -188,8 +188,8 @@ export function useScoreEditor(
     if (credits) setSearch({ credits: undefined })
   }, [credits, setSearch])
   const fieldsShown = useMemo(
-    () => ({ chordNames: shown.chordNames, lyrics: shown.lyrics, fingers }),
-    [shown.chordNames, shown.lyrics, fingers],
+    () => ({ chordSymbols: shown.chordSymbols, lyrics: shown.lyrics, fingers }),
+    [shown.chordSymbols, shown.lyrics, fingers],
   )
   const { field, openField } = useOpenField(store, fieldsShown)
   const close = useCloseTo(target)
@@ -434,7 +434,7 @@ export function useScoreEditor(
       const { layer, draft } = store.getState()
       const to = layerInSight(
         shownRows(draft),
-        rowsInSight(draft, { chordNames: shown.chordNames, hidden }),
+        rowsInSight(draft, { chordSymbols: shown.chordSymbols, hidden }),
         from,
         layer,
       )
@@ -470,7 +470,7 @@ export function useScoreEditor(
       keysType: letters.keysType,
     },
     view: {
-      chordNames: shown.chordNames,
+      chordSymbols: shown.chordSymbols,
       lyrics: shown.lyrics,
       fingers,
       menu,

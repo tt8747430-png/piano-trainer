@@ -28,7 +28,7 @@ export function PieceFacts({ entry }: { entry: Entry }) {
           <ScaleLink entry={entry}>{printedSymbol(keySymbol(pieceKey(entry)))}</ScaleLink>
         </dd>
         <dd aria-hidden>·</dd>
-        <dt className="sr-only">{t('meter')}</dt>
+        <dt className="sr-only">{t('timeSignature')}</dt>
         <dd className="font-medium text-foreground tabular-nums">{entry.meter}</dd>
         {entry.kind === 'listing' ? null : (
           <>

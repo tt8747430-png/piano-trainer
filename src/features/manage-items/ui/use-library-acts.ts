@@ -84,7 +84,7 @@ export function useLibraryActs() {
           ? t('library.archivedMany', { count })
           : song
             ? t('library.archived', { title: titleOf(song) })
-            : t('library.folderArchived', { name: first ? folderName(first) : '' }),
+            : t('library.playlistArchived', { name: first ? folderName(first) : '' }),
         undo(() => {
           for (const folder of folders.toReversed())
             restoreFolder(store, catalog(), folder.id, true)
@@ -126,7 +126,7 @@ export function useLibraryActs() {
     archiveFolder: (folder: { id: CollectionId; name?: string }) => {
       archiveFolder(store, catalog(), folder.id)
       say(
-        t('library.folderArchived', { name: folderName(folder) }),
+        t('library.playlistArchived', { name: folderName(folder) }),
         undo(() => restoreFolder(store, catalog(), folder.id, true)),
       )
     },

@@ -91,6 +91,6 @@ export {
   barOf,
   DEFAULT_BARS,
   normaliseBar,
-  type BarAct,
+  type BarAction,
   type BarSurface,
 } from './model/bars'

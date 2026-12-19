@@ -82,7 +82,7 @@ export function LibrarySelect({
         <div className="flex flex-col gap-6">
           {view.folders.length > 0 ? (
             <SortableRows
-              label={t('folder.list')}
+              label={t('playlist.list')}
               ids={view.folders.map((each) => each.folder.id)}
               nameOf={folderName}
               onMove={page.orderFolders}
