@@ -5,12 +5,14 @@ import {
   type SharedSong,
   writeDraft,
   type Draft,
+  type DraftChord,
   type DraftNote,
 } from '@/entities/piece'
 import { quantise, takeGrids, type QuantisedNote, type Take } from '@/entities/take'
 import { readMidiFile, type MidiFile, type MidiPart } from '@/shared/lib/read-midi-file'
 import {
   barTicks,
+  harmonyIn,
   isCompound,
   keyOfNotes,
   meterOf,
@@ -18,6 +20,7 @@ import {
   onThePiano,
   pitchClass,
   pedalLine,
+  readChordSymbol,
   signatureKey,
   spellInKey,
   TICKS_PER_BEAT,
@@ -38,9 +41,10 @@ type MidiQuantize = (typeof MIDI_QUANTIZE)[number]
 export interface MidiImportChoice {
   readonly split: Midi
   readonly quantize: MidiQuantize
+  readonly chords: boolean
 }
 
-export const MIDI_IMPORT: MidiImportChoice = { split: midi(60), quantize: 'auto' }
+export const MIDI_IMPORT: MidiImportChoice = { split: midi(60), quantize: 'auto', chords: false }
 const BASS_BELOW: Midi = midi(60)
 const MIDI_TEMPO = 120
 const BARS_PER_LINE = 4
@@ -117,7 +121,7 @@ function placeParts(parts: readonly MidiPart[]): {
 export function songOfMidi(
   bytes: Uint8Array,
   fileName: string,
-  { split: at, quantize }: MidiImportChoice = MIDI_IMPORT,
+  { split: at, quantize, chords: withChords }: MidiImportChoice = MIDI_IMPORT,
 ): SongFileResult {
   let file: MidiFile
   try {
@@ -181,6 +185,28 @@ export function songOfMidi(
   })
   const handNotes = { rh: hands.rh.map(spelled), lh: hands.lh.map(spelled) }
   const staffNotes = single.map(({ notes }) => notes.map(spelled))
+  const sounding = [...handNotes.rh, ...handNotes.lh, ...staffNotes.flat()].map((n) => ({
+    midi: n.midi,
+    start: n.startTick,
+    duration: n.durationTicks,
+  }))
+  let lastSymbol: string | null = null
+  const chordsOf = (barStart: Tick, length: Tick): DraftChord[] => {
+    if (!withChords) return []
+    const placedChords: DraftChord[] = []
+    for (let at = 0; at < length; at += TICKS_PER_BEAT) {
+      const found = harmonyIn(
+        sounding,
+        { from: barStart + at, to: barStart + Math.min(length, at + TICKS_PER_BEAT) },
+        key,
+      )
+      const chord = found && readChordSymbol(found.symbol)
+      if (!chord || found.symbol === lastSymbol) continue
+      lastSymbol = found.symbol
+      placedChords.push({ at, chord })
+    }
+    return placedChords
+  }
 
   const end = [...hands.rh, ...hands.lh, ...single.flatMap((each) => each.notes)].reduce(
     (latest, n) => Math.max(latest, n.startTick + n.durationTicks),
@@ -234,7 +260,7 @@ export function songOfMidi(
         const tempoChanges = barTempos.get(first + at)
         return {
           ticks: barTicksIn(section, at),
-          chords: [],
+          chords: chordsOf(barStarts[first + at] ?? 0, barTicksIn(section, at)),
           ...(at === 0 && changed ? { meterChange: { meter: section.meter } } : {}),
           ...(tempoChanges ? { tempoChanges } : {}),
         }

@@ -275,6 +275,13 @@ function MidiChoice({
           }))}
           onChange={(quantize) => onChange({ ...choice, quantize })}
         />
+        <Row
+          as="switch"
+          title={t('import.midi.chords')}
+          description={t('import.midi.chordsHow')}
+          checked={choice.chords}
+          onCheckedChange={(chords) => onChange({ ...choice, chords })}
+        />
       </Group>
     </div>
   )

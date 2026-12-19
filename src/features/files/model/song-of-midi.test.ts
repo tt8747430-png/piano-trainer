@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft } from '@/entities/piece'
-import { midi, TICKS_PER_BEAT } from '@/shared/lib/music'
+import { chordSymbol, midi, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
   MIDI_DIVISION,
   noteEvents,
@@ -30,11 +30,12 @@ function track(
   }
 }
 
-function imported(tracks: ReturnType<typeof track>[], split = 60) {
+function imported(tracks: ReturnType<typeof track>[], split = 60, chords = false) {
   const read = readSong(
     songOfMidi(standardMidiFile(tracks), 'song.mid', {
       split: midi(split),
       quantize: 'auto',
+      chords,
     }),
   )
   const draft = readDraft(read.song.music)
@@ -210,6 +211,40 @@ describe('a MIDI import', () => {
       '4/4',
     ])
     expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
+  })
+
+  it('writes chord symbols from the notes when asked, one per change', () => {
+    const { draft } = imported(
+      [
+        track('Piano', [
+          [48, 0, at(4)],
+          [52, 0, at(4)],
+          [55, 0, at(4)],
+          [53, at(4), at(8)],
+          [57, at(4), at(8)],
+          [60, at(4), at(8)],
+        ]),
+      ],
+      60,
+      true,
+    )
+    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    expect(
+      bars.slice(0, 2).map((bar) => bar.chords.map((each) => chordSymbol(each.chord))),
+    ).toEqual([['C'], ['F']])
+  })
+
+  it('writes no chord symbols unless asked', () => {
+    const { draft } = imported([
+      track('Piano', [
+        [48, 0, at(4)],
+        [52, 0, at(4)],
+        [55, 0, at(4)],
+      ]),
+    ])
+    expect(
+      draft.sections.flatMap((section) => section.lines.flat()).flatMap((bar) => bar.chords),
+    ).toEqual([])
   })
 
   it('ends the bar where a time change falls inside it, as an irregular bar, as Dorico does', () => {

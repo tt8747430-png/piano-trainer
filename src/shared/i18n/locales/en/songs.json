@@ -606,7 +606,9 @@
       "lower": "Lower",
       "higher": "Higher",
       "quantize": "Quantize",
-      "auto": "Auto"
+      "auto": "Auto",
+      "chords": "Chord symbols",
+      "chordsHow": "Written above the music from the notes, beat by beat"
     },
     "drop": "Drop a MusicXML, MuseScore or MIDI file to import it",
     "left": {
