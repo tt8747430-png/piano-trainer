@@ -13,7 +13,7 @@ export { WaitLine } from './ui/WaitLine'
 export { PlayedThrough } from './ui/PlayedThrough'
 export { ChordPlayer, type ChordPlayerRoutes, type ChordSheetPrint } from './ui/ChordPlayer'
 export type { ChordSheetMusic } from './ui/ChordSheetScore'
-export { useChordSheet } from './model/use-chord-sheet'
+export { useChordTrack } from './model/use-chord-track'
 
 export { CHORD_PANELS, type ChordPanel, type ChordPlayerView, type ChordShow } from './model/view'
 export { TrainerRunResults } from './ui/TrainerRunResults'

@@ -40,13 +40,14 @@ function renumberVersions(
   }))
 }
 
-const factsOf = ({ id, title, author, publicId, note, added }: PersonalSong) => ({
+const factsOf = ({ id, title, author, publicId, note, band, added }: PersonalSong) => ({
   id,
   title,
   added,
   ...(author ? { author } : {}),
   ...(publicId ? { publicId } : {}),
   ...(note ? { note } : {}),
+  ...(band ? { band } : {}),
 })
 
 export function personalSongSource(store: PiecesStore): SongSource {

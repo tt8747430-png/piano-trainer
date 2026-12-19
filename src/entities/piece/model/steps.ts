@@ -13,6 +13,7 @@ import { notationWithoutUnisons } from './unisons-step'
 import { songInMovements } from './movements-step'
 import { versionsShareMusic } from './versions-step'
 import { offsetsPerRecording } from './recordings-step'
+import { chordSheetsBecomeSongs } from './chord-sheets-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
@@ -325,6 +326,7 @@ export const PIECES_STEPS = {
   42: versionsShareMusic,
   43: unchangedSave,
   44: offsetsPerRecording,
+  45: chordSheetsBecomeSongs,
 } as const
 
 export const HISTORY_STEPS = {

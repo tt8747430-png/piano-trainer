@@ -1,7 +1,6 @@
 import { RouterProvider } from '@tanstack/react-router'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import { Analytics } from '@vercel/analytics/react'
-import { ChordSheetsStoreProvider } from '@/entities/chord-sheet'
 import { DiagramInversionsStoreProvider } from '@/entities/diagram-inversion'
 import { CollectionsProvider, LibraryStoreProvider } from '@/entities/library'
 import { NotificationsStoreProvider } from '@/entities/notification'
@@ -109,41 +108,35 @@ export function App({
                                                   <DiagramInversionsStoreProvider
                                                     store={stores.diagramInversions}
                                                   >
-                                                    <ChordSheetsStoreProvider
-                                                      store={stores.chordSheets}
+                                                    <NotificationsStoreProvider
+                                                      store={stores.notifications}
                                                     >
-                                                      <NotificationsStoreProvider
-                                                        store={stores.notifications}
+                                                      <VoicingsStoreProvider
+                                                        store={stores.voicings}
                                                       >
-                                                        <VoicingsStoreProvider
-                                                          store={stores.voicings}
+                                                        <CollectionsProvider
+                                                          repositories={repositories.collections}
                                                         >
-                                                          <CollectionsProvider
-                                                            repositories={repositories.collections}
-                                                          >
-                                                            <ServicesProvider services={services}>
-                                                              <LocaleSync />
-                                                              <AudioUnlock />
-                                                              <AudioRoom />
-                                                              <MidiReconnect />
-                                                              <MidiSync />
-                                                              <ThemeProvider>
-                                                                <NoteNames>
-                                                                  <ShortcutsProvider>
-                                                                    <RouterProvider
-                                                                      router={router}
-                                                                    />
-                                                                    <Toaster />
-                                                                    <Confirmer />
-                                                                    <SpeedInsights />
-                                                                  </ShortcutsProvider>
-                                                                </NoteNames>
-                                                              </ThemeProvider>
-                                                            </ServicesProvider>
-                                                          </CollectionsProvider>
-                                                        </VoicingsStoreProvider>
-                                                      </NotificationsStoreProvider>
-                                                    </ChordSheetsStoreProvider>
+                                                          <ServicesProvider services={services}>
+                                                            <LocaleSync />
+                                                            <AudioUnlock />
+                                                            <AudioRoom />
+                                                            <MidiReconnect />
+                                                            <MidiSync />
+                                                            <ThemeProvider>
+                                                              <NoteNames>
+                                                                <ShortcutsProvider>
+                                                                  <RouterProvider router={router} />
+                                                                  <Toaster />
+                                                                  <Confirmer />
+                                                                  <SpeedInsights />
+                                                                </ShortcutsProvider>
+                                                              </NoteNames>
+                                                            </ThemeProvider>
+                                                          </ServicesProvider>
+                                                        </CollectionsProvider>
+                                                      </VoicingsStoreProvider>
+                                                    </NotificationsStoreProvider>
                                                   </DiagramInversionsStoreProvider>
                                                 </LibraryStoreProvider>
                                               </TakesStoreProvider>

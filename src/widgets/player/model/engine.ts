@@ -1,4 +1,4 @@
-import type { ChordSheetSettings } from '@/entities/chord-sheet'
+import type { SongBand } from '@/entities/piece'
 import { variationParts, type Style } from '@/entities/pattern'
 import { PLAY_DELAY, type AudioOutput, type PlayHandle } from '@/shared/api/audio'
 import {
@@ -43,7 +43,7 @@ export interface PlayPlan {
   readonly sheet: ChordSheet
   readonly style: Style
   readonly tempo: number
-  readonly settings: ChordSheetSettings
+  readonly settings: SongBand
   readonly block?: boolean
   readonly silent?: boolean
   readonly arranger?: ArrangerTake
@@ -306,7 +306,7 @@ export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8
   const fileTick = (tick: number) => Math.round((tick * MIDI_DIVISION * click) / TICKS_PER_BEAT)
   const end = fileTick(band.totalTicks)
   const { count, unit } = meterParts(plan.sheet.meter)
-  const playing = (part: keyof Pick<ChordSheetSettings, 'piano' | 'bass' | 'drums'>) =>
+  const playing = (part: keyof Pick<SongBand, 'piano' | 'bass' | 'drums'>) =>
     plan.settings[part].on && plan.settings[part].level > 0
   const track = (name: string, events: readonly TimedMidiEvent[]): MidiTrack => ({
     events: [{ tick: 0, kind: 'name', text: name }, ...events],
@@ -357,7 +357,7 @@ export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8
   ])
 }
 
-function mixGain(settings: ChordSheetSettings, sound: Sound): number {
+function mixGain(settings: SongBand, sound: Sound): number {
   const part =
     sound.kind === 'drum'
       ? settings.drums

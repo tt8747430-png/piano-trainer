@@ -1,5 +1,8 @@
-import { renamePattern } from '@/entities/pattern/@x/chord-sheet'
+import { renamePattern } from '@/entities/pattern/@x/piece'
 import { isRecord, unchangedSave } from '@/shared/lib'
+
+export const CHORD_SHEETS_STORAGE_KEY = 'pt-chord-sheets'
+export const CHORD_SHEETS_VERSION = 5
 
 const PATTERN_STYLE = 'pattern:'
 

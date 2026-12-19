@@ -24,16 +24,22 @@ export { PracticeFavouriteButton } from './ui/PracticeFavouriteButton'
 
 export { togglePatternFavourite } from './toggle-pattern-favourite'
 export { toggleHidden } from './toggle-hidden'
-export { editSheet, holdSheet } from './edit-sheet'
 export {
-  deleteSheet,
-  duplicateSheet,
+  deleteTrack,
+  discardDraft,
+  duplicateTrack,
+  editTrack,
+  holdTrack,
   markOpened,
-  renameSheet,
-  saveScratchAs,
+  renameTrack,
+  restoreDraft,
+  saveDraft,
+  saveInHandAs,
+  setTrackBand,
+  setTrackLink,
+  setTrackTempo,
   startNew,
-} from './sheets'
-export { discardDraft, restoreDraft, saveDraft } from './draft'
+} from './chord-tracks'
 export { deleteTake } from './delete-take'
 export { keepTakeBars } from './keep-take-bars'
 export { renameTake } from './rename-take'

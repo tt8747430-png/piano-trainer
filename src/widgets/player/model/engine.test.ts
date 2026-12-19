@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SHEET_SETTINGS } from '@/entities/chord-sheet'
+import { defaultBand } from '@/entities/piece'
 import { catalogPatterns, styleBook } from '@/entities/pattern'
 import { textToSheet } from '@/shared/lib/arrangement'
 import { bandMidi, writtenPiano } from './engine'
@@ -21,11 +21,11 @@ describe('a chord sheet played by the band', () => {
   })
 
   it('plays piano, bass and drums as it did before', () => {
-    const midi = bandMidi(
-      { sheet, style, tempo: 100, settings: DEFAULT_SHEET_SETTINGS },
-      'Checked',
-      { piano: 'Piano', bass: 'Bass', drums: 'Drums' },
-    )
+    const midi = bandMidi({ sheet, style, tempo: 100, settings: defaultBand() }, 'Checked', {
+      piano: 'Piano',
+      bass: 'Bass',
+      drums: 'Drums',
+    })
     expect(Array.from(midi)).toMatchSnapshot()
   })
 })

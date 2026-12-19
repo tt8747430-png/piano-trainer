@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest'
+import { catalogPatterns, styleBook } from '@/entities/pattern'
 import {
   CHORD_SHEETS_STORAGE_KEY,
-  createChordSheetsStore,
-  DEFAULT_SHEET_SETTINGS,
-} from '@/entities/chord-sheet'
+  chordTrackOf,
+  createPiecesStore,
+  defaultBand,
+  selectChordTrackSongs,
+  sheetOfSong,
+  sheetOfTrack,
+  type SongBand,
+} from '@/entities/piece'
 import { createMemoryStorage } from '@/shared/lib'
-import { catalogPatterns, styleBook } from '@/entities/pattern'
-import { textToSheet } from '@/shared/lib/arrangement'
+import { textToSheet, type ChordSheet } from '@/shared/lib/arrangement'
 import { songShelves } from './app-songs'
 import { bandMidi, writtenPiano } from './engine'
 
@@ -55,30 +60,39 @@ const SAVED = {
 
 interface Played {
   readonly name: string
-  readonly text: string
-  readonly style: string
+  readonly sheet: ChordSheet | null
+  readonly band: SongBand
   readonly tempo: number
-  readonly settings: typeof DEFAULT_SHEET_SETTINGS
 }
 
 function savedSheets(): Played[] {
   const storage = createMemoryStorage()
   storage.setItem(CHORD_SHEETS_STORAGE_KEY, JSON.stringify(SAVED))
-  const state = createChordSheetsStore({ storage, otherTabs: new EventTarget() }).getState()
+  const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
+  const { inHand, drafts } = state.chordTracks
   return [
-    { name: 'in hand', ...state.scratch },
-    ...state.sheets.flatMap((sheet) => [
-      sheet,
-      ...(sheet.draft === null
-        ? []
-        : [{ ...sheet, name: `${sheet.name}, edited`, text: sheet.draft }]),
-    ]),
-  ].map(({ name, text, style, tempo, settings }) => ({ name, text, style, tempo, settings }))
+    { name: 'in hand', sheet: sheetOfTrack(inHand), band: inHand.band, tempo: inHand.tempo },
+    ...selectChordTrackSongs(state).flatMap((song) => {
+      const played = { band: song.band ?? defaultBand(), tempo: song.tempo }
+      const draft = drafts[song.id]
+      return [
+        { name: song.title, sheet: sheetOfSong(song), ...played },
+        ...(draft
+          ? [{ name: `${song.title}, edited`, sheet: sheetOfTrack(draft), ...played }]
+          : []),
+      ]
+    }),
+  ]
 }
 
-function heardOf(text: string, tempo = 96, settings = DEFAULT_SHEET_SETTINGS) {
+function throughSong(text: string): ChordSheet | null {
   const sheet = textToSheet(text)
-  if (!sheet) throw new Error(`no sheet in ${text}`)
+  const track = sheet ? chordTrackOf(sheet) : null
+  return track ? sheetOfTrack(track) : null
+}
+
+function heardOf(sheet: ChordSheet | null, tempo = 96, settings = defaultBand()) {
+  if (!sheet) throw new Error('no sheet')
   return styles.map((style) => {
     const plan = { sheet, style, tempo, settings }
     const piano = writtenPiano(sheet, style, false)?.notes.flatMap((note) => [
@@ -97,19 +111,19 @@ function heardOf(text: string, tempo = 96, settings = DEFAULT_SHEET_SETTINGS) {
 
 describe('every built-in and written chord sheet played by the band', () => {
   it.each(TEXTS)('plays %s as it did before', (text) => {
-    expect(heardOf(text)).toMatchSnapshot()
+    expect(heardOf(throughSong(text))).toMatchSnapshot()
   })
 })
 
 describe('a learner’s saved chord sheets played by the band', () => {
   it('plays each as it did before', () => {
     expect(
-      savedSheets().map(({ name, text, style, tempo, settings }) => ({
+      savedSheets().map(({ name, sheet, band: { style, ...settings }, tempo }) => ({
         name,
         style,
         tempo,
         settings,
-        heard: heardOf(text, tempo, settings),
+        heard: heardOf(sheet, tempo, { style, ...settings }),
       })),
     ).toMatchSnapshot()
   })

@@ -3,6 +3,14 @@ import { liveTempoOf, type LiveTempo } from './live-tempo'
 import { scoreCommentOf, type ScoreComment } from './score-comments'
 import { musicSplit } from './layout-split'
 import { PIECES_STEPS } from './steps'
+import {
+  CHORD_SHEETS_STEPS,
+  CHORD_SHEETS_STORAGE_KEY,
+  CHORD_SHEETS_VERSION,
+} from './chord-sheets-save'
+import { chordTrackOfSong } from './chord-track'
+import { chordTracksOf, newChordTracks, type ChordTracks } from './chord-tracks'
+import { bandOf } from './song-band'
 import { layoutsDoubled } from './ticks-doubled'
 import type { StoreApi } from 'zustand/vanilla'
 import {
@@ -32,7 +40,8 @@ import type { MusicChanges, PieceId } from './types'
 import { changesOf } from './music-changes'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 45
+export const PIECES_VERSION = 46
+const CHORD_SHEETS_TAKEN_AT = 45
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, MusicChanges>>
@@ -41,6 +50,7 @@ export interface PiecesState {
   readonly annotations: Readonly<Record<string, readonly Annotation[]>>
   readonly recordingOffsets: Readonly<Record<string, Readonly<Record<string, number>>>>
   readonly songVersions: Readonly<Record<string, SongVersions>>
+  readonly chordTracks: ChordTracks
   readonly newLayout?: NewLayout
   readonly liveTempo?: Readonly<Record<string, LiveTempo>>
   readonly comments?: Readonly<Record<string, readonly ScoreComment[]>>
@@ -60,6 +70,7 @@ const INITIAL: PiecesState = {
   annotations: {},
   recordingOffsets: {},
   songVersions: {},
+  chordTracks: newChordTracks(),
 }
 
 export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
@@ -71,6 +82,13 @@ export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
       read: sanitize,
       write: savedPieces,
       steps: PIECES_STEPS,
+      takes: {
+        key: CHORD_SHEETS_STORAGE_KEY,
+        version: CHORD_SHEETS_VERSION,
+        steps: CHORD_SHEETS_STEPS,
+        field: 'chordSheets',
+        at: CHORD_SHEETS_TAKEN_AT,
+      },
       recover: { discardedBelow: 16, merge: mergePieces },
     },
     saving,
@@ -102,6 +120,11 @@ function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState 
     annotations: { ...recovered.annotations, ...current.annotations },
     recordingOffsets: { ...recovered.recordingOffsets, ...current.recordingOffsets },
     songVersions: { ...recovered.songVersions, ...current.songVersions },
+    chordTracks: {
+      ...current.chordTracks,
+      drafts: { ...recovered.chordTracks.drafts, ...current.chordTracks.drafts },
+      links: { ...recovered.chordTracks.links, ...current.chordTracks.links },
+    },
     ...(newLayout === undefined ? {} : { newLayout }),
     ...(liveTempo === undefined ? {} : { liveTempo }),
     ...(comments === undefined ? {} : { comments }),
@@ -123,13 +146,23 @@ export const offsetOf = (ms: number): number =>
 
 const isText = (value: unknown): value is string => typeof value === 'string'
 
-function savedSong({ id, title, author, publicId, note, added, ...music }: PersonalSong): unknown {
+function savedSong({
+  id,
+  title,
+  author,
+  publicId,
+  note,
+  band,
+  added,
+  ...music
+}: PersonalSong): unknown {
   return {
     id,
     ...savedMusic({ ...music, title }),
     ...(author ? { author } : {}),
     ...(publicId ? { publicId } : {}),
     ...(note ? { note } : {}),
+    ...(band ? { band } : {}),
     added,
   }
 }
@@ -205,6 +238,7 @@ function songOf(saved: unknown, setAside: SetAside): PersonalSong | null {
     ...(author ? { author } : {}),
     ...(publicId ? { publicId } : {}),
     ...(note ? { note } : {}),
+    ...(saved.band === undefined ? {} : { band: bandOf(saved.band) }),
   }
 }
 
@@ -292,6 +326,13 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
       if (read.length > 0) comments[id] = read
     }
   }
+  const tracks = new Map(
+    songs.flatMap((song) => {
+      const track = chordTrackOfSong(song)
+      return track ? [[song.id, track] as const] : []
+    }),
+  )
+  const read = chordTracksOf(saved.chordTracks, tracks)
   return {
     versions,
     songs,
@@ -299,6 +340,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
     annotations,
     recordingOffsets,
     songVersions,
+    chordTracks: same(read, current.chordTracks),
     ...optional('newLayout', savedNewLayout(saved.newLayout)),
     ...(Object.keys(liveTempo).length > 0 ? { liveTempo } : {}),
     ...(Object.keys(comments).length > 0 ? { comments } : {}),

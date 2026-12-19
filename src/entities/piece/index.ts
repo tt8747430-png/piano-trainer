@@ -180,6 +180,7 @@ export {
   type Songs,
 } from './model/songs'
 export { personalSongSource } from './model/personal/sources'
+export { personalSongId, type PersonalSong } from './model/personal/song'
 export {
   SONG_CREDITS,
   printedHeader,
@@ -380,3 +381,43 @@ export { IncipitStaff } from './ui/IncipitStaff'
 export { incipitScore, incipitSteps, openingScore } from './model/incipit'
 export { savedPlayback } from './model/playback-options'
 export { playedRecording } from './model/recordings'
+export {
+  BAND_PARTS,
+  BAND_PLAYS,
+  BAND_TEMPO,
+  bandTempo,
+  COUNT_INS,
+  defaultBand,
+  TRANSPOSE_RANGE,
+  type BandPart,
+  type CountIn,
+  type PartLevel,
+  type SongBand,
+} from './model/song-band'
+export {
+  chordTrackOf,
+  chordTrackOfSong,
+  sheetOfSong,
+  sheetOfTrack,
+  type ChordTrack,
+} from './model/chord-track'
+export {
+  EMPTY_TRACK,
+  IN_HAND,
+  MOST_CHORD_TRACKS,
+  MOST_RECENT_TRACKS,
+  newTrackInHand,
+  sameTrack,
+  TRACK_NAME_MAX,
+  trackName,
+  type ChordTracks,
+  type OnlineLink,
+  type TrackInHand,
+} from './model/chord-tracks'
+export {
+  chordTrackSong,
+  selectChordTracks,
+  selectChordTrackSongs,
+  type ChordTrackSong,
+} from './model/chord-track-selectors'
+export { CHORD_SHEETS_STORAGE_KEY } from './model/chord-sheets-save'
