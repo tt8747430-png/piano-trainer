@@ -739,7 +739,7 @@
       "beep": "Beep",
       "drum": "Drum kit"
     },
-    "meter": "Time signature",
+    "timeSignature": "Time signature",
     "group": "Rhythm",
     "levels": {
       "downbeat": "Downbeat",

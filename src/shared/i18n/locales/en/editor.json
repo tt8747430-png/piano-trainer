@@ -23,7 +23,7 @@
   "playFromHere": "Play from here",
   "stop": "Stop",
   "statusBar": "Status bar",
-  "editActs": "Edit",
+  "editActions": "Edit",
   "undo": "Undo",
   "arcGrip": "Drag to a note: a tie or a slur",
   "hairpinGrip": "Drag to a note: crescendo (Shift: diminuendo)",
@@ -146,7 +146,7 @@
       "articulations": "Articulations",
       "ornaments": "Ornaments",
       "dynamics": "Dynamics",
-      "measures": "Bars",
+      "bars": "Bars",
       "tempo": "Tempo",
       "clef": "Clef",
       "key": "Key signature",
@@ -481,11 +481,11 @@
       "staves": "Staves",
       "hideEmpty": "Hide empty staves",
       "staffNames": "Staff names",
-      "measures": "Bars",
+      "bars": "Bars",
       "beams": "Beam groups",
       "tuplets": "Tuplets",
       "accidentals": "Accidentals",
-      "measureNumbers": "Bar numbers",
+      "barNumbers": "Bar numbers",
       "chords": "Chord symbols",
       "lyrics": "Lyrics",
       "text": "Text styles",
@@ -605,8 +605,8 @@
     "compact": "Compact",
     "wide": "Wide",
     "normal": "Normal",
-    "lastLine": "Justify the last system",
-    "lastLineChoices": {
+    "lastSystem": "Justify the last system",
+    "lastSystemChoices": {
       "never": "Never",
       "pastHalf": "When over half full",
       "always": "Always"
@@ -619,7 +619,7 @@
       "stemlets": "Beam over rests, with stemlets"
     },
     "beamChoices": {
-      "meter": "Standard",
+      "timeSignature": "Standard",
       "beat": "Each beat"
     },
     "tupletNumber": "Number",
@@ -649,7 +649,7 @@
       "stein": "Stein-Zimmermann",
       "arrows": "Arrows"
     },
-    "measureNumberChoices": {
+    "barNumberChoices": {
       "every": "Every bar",
       "five": "Every 5 bars",
       "ten": "Every 10 bars",
@@ -1211,7 +1211,7 @@
     "invalid": "Chord not recognised",
     "build": "Build a chord…",
     "suggestedBack": "Suggested chords",
-    "wizard": "Chord builder",
+    "builder": "Chord builder",
     "root": "Root",
     "accidental": "Root accidental",
     "kind": "Chord type",
@@ -1244,9 +1244,9 @@
     "trimEnd": "Delete empty bars at end",
     "length": "Bar length",
     "number": "Bar number",
-    "newLine": "System break",
-    "removeLines": "Remove system breaks",
-    "oneLine": "Make into one system",
+    "systemBreak": "System break",
+    "removeSystemBreaks": "Remove system breaks",
+    "oneSystem": "Make into one system",
     "resetPositions": "Reset positions",
     "ossia": "Ossia",
     "ossiaSwap": "Swap with ossia",
@@ -1270,7 +1270,7 @@
     "graces": "Detect grace notes",
     "staccato": "Detect staccato",
     "tenuto": "Detect tenuto",
-    "hideRaw": "Hide played notes",
+    "hidePlayed": "Hide played notes",
     "automatic": "Split hands automatically",
     "overdub": "Overdub",
     "written_one": "Written into bar {{bars}}",
@@ -1369,8 +1369,8 @@
     "crossStaff": "Cross a note to the other staff",
     "ontoStaff": "Drag it onto that staff",
     "copyMark": "Copy a mark to a note",
-    "lineEnd": "Move bars to the next system",
-    "lineEndLeft": "Drag the system’s end left",
+    "systemEnd": "Move bars to the next system",
+    "systemEndLeft": "Drag the system’s end left",
     "titleBlock": "Move the title or the credits",
     "lasso": "Select the notes in a box",
     "lassoDrag": "Lasso, then drag"
@@ -1420,7 +1420,7 @@
     "barAfter": "Insert bar after",
     "barEnd": "Insert bar at end",
     "barDelete": "Delete bars",
-    "newLine": "System break",
+    "systemBreak": "System break",
     "repeats": "Start repeat, end repeat",
     "insert": "Insert, on or off",
     "chordInput": "Chord input, on or off",
@@ -1431,8 +1431,8 @@
     "keypadKeys": "1–9 0 − = . /",
     "step": "Move the caret",
     "bar": "Previous or next bar",
-    "line": "Next system",
-    "lineBack": "Start of the system, previous system",
+    "nextSystem": "Next system",
+    "previousSystem": "Start of the system, previous system",
     "chordNote": "Chord note above or below, its marks, then the staff above or below",
     "staff": "Staff above or below",
     "voiceStep": "The voice above or below on the staff, its top or bottom note",
@@ -1526,7 +1526,7 @@
     "markEnd": "{{mark}} end",
     "markArch": "{{mark}} arch: drag to deepen or flatten",
     "endingEnd": "Drag to lengthen or shorten the ending",
-    "lineEnd": "System end: drag left to move bars to the next system, right to bring them back",
+    "systemEnd": "System end: drag left to move bars to the next system, right to bring them back",
     "mark": {
       "syllable": "Syllable",
       "rest": "Rest",
@@ -1559,7 +1559,7 @@
       "chords": "An example plays one note at a time: this change is not kept.",
       "staves": "An example has one staff, or a tune over a bass: this change is not kept.",
       "rhythm": "An example writes notes from whole notes to sixteenths: this change is not kept.",
-      "meter": "An example is in 2/4, 3/4, 4/4, 6/8 or 12/8, one time and key: this change is not kept."
+      "timeSignature": "An example is in 2/4, 3/4, 4/4, 6/8 or 12/8, one time and key: this change is not kept."
     }
   },
   "remove": {

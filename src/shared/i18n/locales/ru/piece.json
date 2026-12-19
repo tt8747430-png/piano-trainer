@@ -66,7 +66,7 @@
     "study": "Об этюде"
   },
   "scaleOf": "Гамма: {{scale}}",
-  "meter": "Размер",
+  "timeSignature": "Размер",
   "credit": {
     "authors": "Авторы",
     "words-and-music": "Слова и музыка",
@@ -195,7 +195,7 @@
     "title": "Настройки",
     "open": "Настройки",
     "library": "Библиотека",
-    "folder": "Плейлист",
+    "playlist": "Плейлист",
     "home": "Библиотека",
     "archived": "В архиве",
     "share": "Поделиться",

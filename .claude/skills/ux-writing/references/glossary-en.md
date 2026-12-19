@@ -12,7 +12,7 @@ uses the term here; a term changes here first, then everywhere it is used. The R
 | ------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
 | staff, staves             | stave (singular), stave lines     | "piano staff" for the two braced staves; "staff above / below"                              |
 | system                    | line, row                         | A line of the score: "system break", "next system", "Justify the last system"               |
-| bar                       | measure                           | Bar number, bar rest, "Insert bars". Keys may say `measure`; the words never do             |
+| bar                       | measure                           | Bar number, bar rest, "Insert bars"; keys and code say `bar` too                            |
 | barline                   | bar line                          | single, double, final, dashed, dotted, thick                                                |
 | multi-bar rest            | multirest, multi-measure rest     |                                                                                             |
 | time signature            | meter, metre                      | "Time" only as a short field label beside "Key" and "Tempo"                                 |

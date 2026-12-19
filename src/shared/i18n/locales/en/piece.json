@@ -62,7 +62,7 @@
     "song": "About the song",
     "study": "About the study"
   },
-  "meter": "Time signature",
+  "timeSignature": "Time signature",
   "credit": {
     "authors": "Authors",
     "words-and-music": "Words and music",
@@ -185,7 +185,7 @@
     "title": "Settings",
     "open": "Settings",
     "library": "Library",
-    "folder": "Playlist",
+    "playlist": "Playlist",
     "home": "Library",
     "archived": "Archived",
     "share": "Share",

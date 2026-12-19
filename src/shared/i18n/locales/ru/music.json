@@ -233,7 +233,7 @@
       "described": "{{layout}}: {{description}}"
     },
     "noteNames": "Названия нот",
-    "chordNames": "Обозначения аккордов",
+    "chordSymbols": "Обозначения аккордов",
     "shown": "Показать на нотах",
     "loading": "Загрузка нот",
     "barOf": "Такт {{at}} из {{of}}",
@@ -265,7 +265,7 @@
     "upper": "Верхний нотный стан",
     "lower": "Нижний нотный стан",
     "parts": {
-      "chordNames": "Аккорды",
+      "chordSymbols": "Аккорды",
       "positions": "Обращения",
       "lyrics": "Текст",
       "fingers": "Аппликатура",

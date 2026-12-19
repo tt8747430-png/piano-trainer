@@ -132,7 +132,7 @@
     "songs": "Песни и плейлисты",
     "swipeInfo": "Архивация и удаление выполняются сразу, отменить их можно в уведомлении.",
     "songRows": "Песни",
-    "folderRows": "Плейлисты",
+    "playlistRows": "Плейлисты",
     "swipeRight": "Смахивание вправо",
     "swipeLeft": "Смахивание влево",
     "first": "Первое",
@@ -141,7 +141,7 @@
     "preview": "Пример строки",
     "previewSong": "О, благодать",
     "previewComposer": "Джон Ньютон",
-    "previewFolder": "Гимны",
+    "previewPlaylist": "Гимны",
     "previewHolds": "12 песен",
     "previewToolbar": "Панель выделения",
     "previewSelected": "Выбрано: 2",
@@ -154,7 +154,7 @@
     "remove": "Убрать «{{act}}»",
     "move": "«{{act}}»: перетащите, чтобы изменить порядок",
     "more": "Ещё",
-    "act": {
+    "action": {
       "edit": "Изменить",
       "favourite": "В избранное",
       "move": "Переместить",
