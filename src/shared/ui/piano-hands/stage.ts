@@ -10,11 +10,14 @@ import {
   PMREMGenerator,
   Scene,
   SRGBColorSpace,
+  TextureLoader,
   Vector3,
   WebGLRenderer,
+  type Texture,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import type { PerformanceNote } from '@/shared/lib/arrangement'
 import type { Midi } from '@/shared/lib/music'
 import type { CameraAngle } from '@/shared/lib'
@@ -33,7 +36,8 @@ import {
 import { FINGERS, type Side } from './fingers'
 import { fingerAngles } from './poses'
 import { createKeyboard, type Keyboard, type PianoPaint } from './keyboard'
-import { addNails, placeHand, poseFinger, setUpHand, tint, type HandRig } from './rig'
+import { placeHand, poseFinger, setUpHand, type HandRig } from './rig'
+import { handsLevel, slowFrames, type HandsLevel } from './level'
 import { withPaint } from './paint'
 import { THEME_ATTRIBUTE } from '@/shared/config'
 
@@ -60,9 +64,7 @@ export interface Stage {
   dispose(): void
 }
 
-const SKIN = '#c7b8a8'
-
-const NAIL = '#f2d8d2'
+const SKIN = '#d9a77f'
 
 const EASE = { playing: 0.012, stepping: 0.06, place: 0.08, camera: 0.4, fade: 0.15 } as const
 
@@ -120,7 +122,6 @@ const readPaints = (host: HTMLElement): Paints =>
 interface DrawnHand {
   readonly rig: HandRig
   readonly skin: MeshPhysicalMaterial
-  readonly nail: MeshPhysicalMaterial
   readonly place: ReturnType<typeof placeHand>
   pose: HandPose | null
   opacity: number
@@ -129,47 +130,65 @@ interface DrawnHand {
 const approach = (from: number, to: number, k: number) =>
   Math.abs(to - from) < 1e-5 ? to : from + (to - from) * k
 
-function dressing(): { readonly skin: Color; readonly nail: Color } {
-  const skin = new Color().setStyle(SKIN, SRGBColorSpace)
-  return { skin, nail: skin.clone().lerp(new Color().setStyle(NAIL, SRGBColorSpace), 0.6) }
+const HAND_FILES: Readonly<Record<HandsLevel, Readonly<Record<Side, string>>>> = {
+  full: {
+    rh: new URL('./assets/right.glb', import.meta.url).href,
+    lh: new URL('./assets/left.glb', import.meta.url).href,
+  },
+  light: {
+    rh: new URL('./assets/right-light.glb', import.meta.url).href,
+    lh: new URL('./assets/left-light.glb', import.meta.url).href,
+  },
+}
+const SKIN_MAP = new URL('./assets/skin.webp', import.meta.url).href
+const SKIN_GLOSS = new URL('./assets/skin-gloss.webp', import.meta.url).href
+
+interface SkinMaps {
+  readonly paint: Texture
+  readonly gloss: Texture
 }
 
-async function loadHand(side: Side): Promise<DrawnHand> {
-  const file =
-    side === 'rh'
-      ? new URL('./assets/right.glb', import.meta.url).href
-      : new URL('./assets/left.glb', import.meta.url).href
-  const gltf = await new GLTFLoader().loadAsync(file)
+async function loadSkin(): Promise<SkinMaps> {
+  const loader = new TextureLoader()
+  const [paint, gloss] = await Promise.all([
+    loader.loadAsync(SKIN_MAP),
+    loader.loadAsync(SKIN_GLOSS),
+  ])
+  paint.colorSpace = SRGBColorSpace
+  for (const map of [paint, gloss]) {
+    map.flipY = false
+    map.anisotropy = 4
+  }
+  return { paint, gloss }
+}
+
+async function loadHand(side: Side, level: HandsLevel, maps: SkinMaps): Promise<DrawnHand> {
+  const gltf = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .loadAsync(HAND_FILES[level][side])
   const rig = setUpHand(side, gltf.scene)
-  tint(rig)
-  const skinMaterial = new MeshPhysicalMaterial({
-    roughness: 0.58,
+  const skin = new MeshPhysicalMaterial({
+    color: new Color().setStyle(SKIN, SRGBColorSpace),
+    map: maps.paint,
+    roughnessMap: maps.gloss,
+    roughness: 1,
     metalness: 0,
     sheen: 0.35,
     sheenRoughness: 0.7,
-    vertexColors: true,
     transparent: true,
     opacity: 0,
   })
-  const nailMaterial = new MeshPhysicalMaterial({
-    roughness: 0.3,
-    clearcoat: 0.6,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0,
-  })
-  rig.mesh.material = skinMaterial
+  rig.mesh.material = skin
   rig.mesh.castShadow = true
   rig.mesh.frustumCulled = false
-  addNails(rig, nailMaterial)
-  return {
-    rig,
-    skin: skinMaterial,
-    nail: nailMaterial,
-    place: placeHand(rig),
-    pose: null,
-    opacity: 0,
-  }
+  return { rig, skin, place: placeHand(rig), pose: null, opacity: 0 }
+}
+
+function release(hand: DrawnHand) {
+  hand.rig.root.traverse((node) => {
+    if (node instanceof Mesh) node.geometry.dispose()
+  })
+  hand.skin.dispose()
 }
 
 export function createStage(
@@ -225,12 +244,8 @@ export function createStage(
   let frameId = 0
   let last = 0
   let disposed = false
-
-  const dress = (hand: DrawnHand) => {
-    const { skin, nail } = dressing()
-    hand.skin.color.copy(skin)
-    hand.nail.color.copy(nail)
-  }
+  let level = handsLevel()
+  const watch = slowFrames()
 
   const aim = () => {
     const across = (2 * Math.tan(VIEW.fov / 2) * framing.y * size.width) / size.height
@@ -267,11 +282,9 @@ export function createStage(
       const kFade = eased(dt, EASE.fade)
       hand.opacity = approach(hand.opacity, fadeTo, kFade)
       if (hand.opacity !== fadeTo) moving = true
-      for (const material of [hand.skin, hand.nail]) {
-        material.opacity = hand.opacity
-        material.transparent = hand.opacity < 1
-        material.depthWrite = hand.opacity >= 1
-      }
+      hand.skin.opacity = hand.opacity
+      hand.skin.transparent = hand.opacity < 1
+      hand.skin.depthWrite = hand.opacity >= 1
       if (!target) continue
       const drawn = hand.pose ?? target
       const fingers = drawn.fingers.map((finger, i) => {
@@ -367,6 +380,7 @@ export function createStage(
     frameId = 0
     if (disposed) return
     const dt = last === 0 ? 1 / 60 : Math.min(0.1, (time - last) / 1000)
+    if (last !== 0 && level === 'full' && hands.rh && watch(time - last)) lighten()
     last = time
     const settled = step(dt)
     if (!settled || now.playing) frameId = requestAnimationFrame(loop)
@@ -396,16 +410,36 @@ export function createStage(
   }
   canvas.addEventListener('webglcontextlost', lost)
 
-  Promise.all([loadHand('rh'), loadHand('lh')]).then(
-    ([rh, lh]) => {
-      if (disposed) return
-      hands.rh = rh
-      hands.lh = lh
-      dress(rh)
-      dress(lh)
-      scene.add(rh.rig.root, lh.rig.root)
-      events.onLoaded()
-      wake()
+  const skin = loadSkin()
+  const loadHands = (at: HandsLevel) =>
+    skin.then((maps) => Promise.all([loadHand('rh', at, maps), loadHand('lh', at, maps)]))
+  const show = (drawn: readonly DrawnHand[]) => {
+    for (const hand of drawn) {
+      const side = hand.rig.side
+      const before = hands[side]
+      if (disposed) {
+        release(hand)
+        continue
+      }
+      if (before) {
+        hand.pose = before.pose
+        hand.opacity = before.opacity
+        scene.remove(before.rig.root)
+        release(before)
+      }
+      hands[side] = hand
+      scene.add(hand.rig.root)
+    }
+    wake()
+  }
+  function lighten() {
+    level = 'light'
+    loadHands('light').then(show, () => undefined)
+  }
+  loadHands(level).then(
+    (drawn) => {
+      show(drawn)
+      if (!disposed) events.onLoaded()
     },
     () => {
       if (!disposed) events.onFailed()
@@ -443,14 +477,14 @@ export function createStage(
       dark.removeEventListener('change', repaint)
       canvas.removeEventListener('webglcontextlost', lost)
       keyboard.dispose()
-      for (const hand of [hands.rh, hands.lh]) {
-        if (!hand) continue
-        hand.rig.root.traverse((node) => {
-          if (node instanceof Mesh) node.geometry.dispose()
-        })
-        hand.skin.dispose()
-        hand.nail.dispose()
-      }
+      for (const hand of [hands.rh, hands.lh]) if (hand) release(hand)
+      skin.then(
+        (maps) => {
+          maps.paint.dispose()
+          maps.gloss.dispose()
+        },
+        () => undefined,
+      )
       environment.dispose()
       pmrem.dispose()
       renderer.dispose()

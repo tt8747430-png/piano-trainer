@@ -37,11 +37,11 @@ export interface Choreography {
 }
 
 const REACH: Readonly<Record<Finger, readonly [number, number]>> = {
-  1: [-0.4, 2.5],
+  1: [-3, 2.5],
   2: [-1.5, 1.5],
   3: [-1.5, 1.5],
   4: [-1.5, 1.5],
-  5: [-1.75, 1.25],
+  5: [-1.75, 2],
 }
 
 function handPlace(side: Side, held: readonly { key: Midi; finger: Finger }[]): number {

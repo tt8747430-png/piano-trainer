@@ -1,21 +1,16 @@
-MIT License
+# The hands: MakeHuman, CC0 1.0
 
-Copyright (c) 2019 Amazon
+`right.glb`, `left.glb`, `right-light.glb`, `left-light.glb`, `skin.webp` and `skin-gloss.webp` are built by
+`scripts/hand/build-hand.py` from the MakeHuman base mesh and its default rig's weights, as shipped in MPFB 2.0.18
+(`src/mpfb/data/3dobjs/base.obj`, `src/mpfb/data/rigs/standard/weights.default.json`), with MakeHuman's finger-length
+slider (`src/mpfb/data/targets/hands/r-hand-fingers-length-incr.target.gz`).
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is furnished
-to do so, subject to the following conditions:
+MPFB's licence (`LICENSE.md`, part C): "The assets are defined as any data contributing to the output from MPFB.
+This includes: The base mesh and proxies … Targets and modifiers … Rigs, poses and expressions … These assets have been released under CC0
+1.0 Universal." `base.obj` itself says: "This asset was explicitly released as CC0 in september 2020", copyright
+holders at the release Data Collection AB, Joel Palmius and Jonas Hauquier. `weights.default.json` gives its licence
+as "CC0".
 
-The above copyright notice and this permission notice (including the next
-paragraph) shall be included in all copies or substantial portions of the
-Software.
+The skin is painted by the build script; no photographic texture is used.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS
-OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
-OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/legalcode
