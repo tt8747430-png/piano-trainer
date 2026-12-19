@@ -1,5 +1,5 @@
 import { REMEMBERED_CHORDS, type SettingsStore } from '@/entities/settings'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi, NamingLevel } from '@/shared/lib/music'
 
 export function setChordFinder(
   store: SettingsStore,
@@ -8,6 +8,7 @@ export function setChordFinder(
     readonly inKeys?: boolean
     readonly slash?: boolean
     readonly scale?: boolean
+    readonly naming?: NamingLevel
   },
 ): void {
   store.setState((state) => ({

@@ -1,3 +1,4 @@
+import type { NamingLevel } from '@/shared/lib/music'
 import type { Bars } from './bars'
 import { isLocale, type Locale } from '@/shared/i18n/locale'
 import type { Inversion, MiddleCName, NoteNaming } from '@/shared/lib/music'
@@ -153,6 +154,7 @@ export interface ChordFinderSettings {
   readonly inKeys: boolean
   readonly slash: boolean
   readonly scale: boolean
+  readonly naming: NamingLevel
   readonly chords: readonly (readonly Midi[])[]
 }
 
@@ -362,6 +364,7 @@ export const DEFAULT_CHORD_FINDER: ChordFinderSettings = {
   inKeys: true,
   slash: true,
   scale: false,
+  naming: 'advanced',
   chords: [],
 }
 

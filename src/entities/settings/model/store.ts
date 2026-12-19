@@ -1,3 +1,4 @@
+import { NAMING_LEVELS } from '@/shared/lib/music'
 import { BAR_SURFACES, DEFAULT_BARS, normaliseBar, type Bars } from './bars'
 import { SETTINGS_STEPS } from './steps'
 import type { StoreApi } from 'zustand/vanilla'
@@ -338,6 +339,7 @@ function chordFinderSettings(value: unknown): ChordFinderSettings {
     inKeys: typeof saved.inKeys === 'boolean' ? saved.inKeys : DEFAULT_CHORD_FINDER.inKeys,
     slash: typeof saved.slash === 'boolean' ? saved.slash : DEFAULT_CHORD_FINDER.slash,
     scale: saved.scale === true,
+    naming: NAMING_LEVELS.find((level) => level === saved.naming) ?? DEFAULT_CHORD_FINDER.naming,
     chords: Array.isArray(chords)
       ? chords
           .map(rememberedChord)
