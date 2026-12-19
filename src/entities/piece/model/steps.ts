@@ -336,6 +336,7 @@ export const PIECES_STEPS = {
   44: offsetsPerRecording,
   45: chordSheetsBecomeSongs,
   46: unchangedSave,
+  47: unchangedSave,
 } as const
 
 export const HISTORY_STEPS = {
