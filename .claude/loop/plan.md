@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: T12 steps 1, 2, 5, 7a, 8, 9 done; T18 cache done; T20 arpeggios + chord alignment live. Agent: T12 step 3 + rename-lines
+- Reached: T18 cache + playhead; T20 piano parts done; T24 german sixth; full unit suite 1444 green. Agent: T12 step 3 + rename-lines. Next after it: T21 editor review pass
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
@@ -150,7 +150,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T22] Lesson blocks where you play and the app checks, and listen (`.claude/loop/consolidation/tasks.md` T22)
 - [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24) (done: 4 progressions as content (rock cadence, vi–IV–I–V, Aeolian cadence, Hey Joe; backup 2026-12-20-progressions); german-sixth added after the parser learned Ger+6/Fr+6 (ee0e45b02); left: It+6 needs a 7(no5) chord type; tempo words all 78 (57 with BPM + 21 changes as expressions); 10 chord types 736c802bb 1697159d7; 12 scales edde5050d, 7 chord types 736c802bb)
 - [ ] [consolidation-T25] Sounds (`.claude/loop/consolidation/tasks.md` T25)
-- [ ] [consolidation-T26] Pattern Texture and Feel filters; Practice history kept per answer (`.claude/loop/consolidation/tasks.md` T26)
+- [ ] [consolidation-T26] Pattern Texture and Feel filters; Practice history kept per answer (`.claude/loop/consolidation/tasks.md` T26) (read 2026-12-20: the filters change the accompaniment library's Sort and filter page and no current spec covers it, so canvas first; per-answer history needs a storable question form in entities/progress (Question lives in features/trainer, ~10 modes), a pt-progress step, and the run-on-the-staff and Practise-mistakes screens, canvas first)
 - [ ] [consolidation-T27] The 3D piano (`.claude/loop/consolidation/tasks.md` T27)
 - [ ] [consolidation-T29] One inline editor on free Tiptap (`.claude/loop/consolidation/tasks.md` T29)
 - [ ] [consolidation-T30] Lessons and courses to Markdown sources (`.claude/loop/consolidation/tasks.md` T30)
