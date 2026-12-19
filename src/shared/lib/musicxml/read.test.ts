@@ -29,4 +29,18 @@ describe('readMusicXml', () => {
       [38, HALF, HALF, low[0]?.voice],
     ])
   })
+
+  it('reads a cue note as a small note that does not play, as Dorico’s cues', () => {
+    const cued = CHORD_WITHOUT_ITS_VOICE.replace(
+      "${note('C', 5, '<voice>1</voice><staff>1</staff>')}${note('C', 5, '<voice>1</voice><staff>1</staff>')}",
+      '',
+    ).replace(
+      '<backup><duration>4</duration></backup>',
+      `<note><cue/><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type><staff>1</staff></note><backup><duration>4</duration></backup>`,
+    )
+    const read = readMusicXml(cued)
+    const cue = read.notes.find((n) => n.midi === 76)
+    expect(cue?.marks).toMatchObject({ cue: true, mute: true })
+    expect(read.leftOut?.notes ?? 0).toBe(0)
+  })
 })

@@ -1515,8 +1515,7 @@ function readNote(
   const ticks = grace ? 0 : noteTicks(note, toTicks, quarter)
   const staff = numberAt(note, 'staff') ?? 1
   const voice = textAt(note, 'voice') ?? '1'
-  if (childOf(note, 'cue') || childOf(note, 'unpitched'))
-    return { kind: 'skip', ticks, chord, grace }
+  if (childOf(note, 'unpitched')) return { kind: 'skip', ticks, chord, grace }
   const slurs = childrenOf(note, 'notations').flatMap((notations) =>
     childrenOf(notations, 'slur').flatMap((slur) => slurFlagOf(slur.attrs) ?? []),
   )
@@ -1562,6 +1561,10 @@ function readNote(
   if (/^natural-(sharp|flat)$/.test(textAt(note, 'accidental') ?? '')) marks.natural = true
   else if (head) marks.head = head
   if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true
+  if (childOf(note, 'cue')) {
+    marks.cue = true
+    marks.mute = true
+  }
   const ink = INKS.find((each) => INK_HEX[each] === note.attrs.color?.toUpperCase())
   if (ink) marks.ink = ink
   const loudness = note.attrs.dynamics === undefined ? undefined : Number(note.attrs.dynamics)
