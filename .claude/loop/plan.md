@@ -10,11 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: parity 1-4,6,7 done; en review agent running; next parity-5 cross-staff beams
+- Reached: step 7 agent running; doing cross-accidentals, then parity-8+
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
-- Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (90%); T8 steps 6-9: pages, instruments, flows (25%); Parity 8-18: engraving and notation options (0%)
+- Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (100%); T8 steps 6-9: pages, instruments, flows (35%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-19; local session) "With that refactoring, you forgot to also fix the keys for the JSON files. Here, you refactored the head notes with covers, but the key you left is a legacy leftover.        \"quavers\": \"Eighth notes\"," / "And check also the other ones." (Plan: [i18n-keys] rename every key whose name keeps a term the glossaries replaced, and the code values behind dynamic keys, in the same pass.)
+- [ ] (owner, 2026-12-19; local session) "And also record the thing with the user typing a URL, like something like an admin root, and then you give the pop-up with \"Admin, you don't have access to this.\" Why do you even give this? The user doesn't need it, can't, and is not allowed to have access to this, completely. Make a more secure way, or research how other apps do this with these admin panels and something like this. Record this as later refactoring or improvement. so that it doesn't block our plan" (Queued [admin-hidden] after T12; owner decides security, so research + proposal first.)
 - [ ] (owner, 2026-12-19; local session) "Also, when you do implementations from other apps (like you do now with the cross stuff or something like this), I see here crossing or other things. You can look directly to the research folder and their code: how did they do this to have a better implementation? The Dorico app, or MuseScore, or Sibelius" / "And you can remember this." (Saved as memory feedback-reference-implementations; parity-5 checked against Sibelius EDITING_BY_OBJECT: Above/Below within one instrument — matches; follow-up: accidentals of a crossed note follow the destination staff, Sibelius rule.)
 - [ ] (owner, 2026-12-19; local session) "And also, give me a perspective on how big the T90, T10, and T11 are compared to the T12, because" (Answered: T9+T10+T11 ≈ one T12.)
 - [ ] (owner, 2026-12-19; local session) "I meant to start the research where you already finished the T11, and then you start the research." (Done: the early research agent stopped; [t12-research] queued right after T11.)
@@ -135,8 +137,10 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T10] Recording sync by bar (`.claude/loop/consolidation/tasks.md` T10)
 - [ ] [consolidation-T11] Fix every import (`.claude/loop/consolidation/tasks.md` T11)
 - [ ] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
+- [ ] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [t12-research] Research how the reference apps (Dorico, MuseScore, Sibelius first; Flat and the rest as weaker evidence) structure components, routes, widgets and features; research folder first, web second; ruling for T12 → research/_shared/COMPONENT_ARCHITECTURE.md
 - [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
+- [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
 - [ ] [consolidation-T13] Chords named in the song's key, spelled by the key (`.claude/loop/consolidation/tasks.md` T13)
 - [ ] [consolidation-T14] All the readings (`.claude/loop/consolidation/tasks.md` T14)
 - [ ] [consolidation-T15] "Name chords" as a windowed analysis (`.claude/loop/consolidation/tasks.md` T15)
