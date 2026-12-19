@@ -145,7 +145,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [rename-lines] "Line" meaning a system deeper in code (Draft.sections[].lines, line-music, LineOverlay, lineEnds) → system; with T12
 - [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
-- [ ] [consolidation-T14] All the readings (`.claude/loop/consolidation/tasks.md` T14) (dyads, tritone shell, C9sus4 done; rootless 13ths and level-aware ranking left)
+- [ ] [chord-level] Level-aware chord naming (T14 G17): a learner level or naming profile in Settings (Piano Companion's profiles), then alternatives ranked by it
 - [ ] [consolidation-T15] "Name chords" as a windowed analysis (`.claude/loop/consolidation/tasks.md` T15)
 - [ ] [consolidation-T16] MIDI import: chord symbols and key over time (`.claude/loop/consolidation/tasks.md` T16)
 - [ ] [consolidation-T18] Engraver speed (`.claude/loop/consolidation/tasks.md` T18)

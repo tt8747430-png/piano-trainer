@@ -442,3 +442,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T7] Progressions become songs — done 2026-12-18: the band takes a chart (c041adeb6), one numeral notation with Romashki checked chord for chord (c750f3448; its migration ships with the next main push), a progression plays as a song (9ad748fd5); chord sheets moved to T8b after T8's bar marks
 - [x] [consolidation-T13] Chords named in the song's key, spelled by the key (done c7a01cb39 and the leading-tone dim7; Key.mode moved to [after-step8]) (`.claude/loop/consolidation/tasks.md` T13)
 - [x] [consolidation-T17] The missing Roman numerals (`.claude/loop/consolidation/tasks.md` T17)
+- [x] [consolidation-T14] All the readings (`.claude/loop/consolidation/tasks.md` T14) (dyads, tritone shell, C9sus4 done; rootless 13ths and level-aware ranking left)
