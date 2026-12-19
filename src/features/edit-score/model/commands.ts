@@ -1,5 +1,4 @@
 import type { ParseKeys } from 'i18next'
-import { isHandLayer } from '@/entities/piece'
 import type { EditorLetters } from '@/entities/settings'
 import { BEAM_MARKS, NOTEHEADS, type Articulation, type BeamMark } from '@/shared/lib/music'
 import { NOTE_VOICES, type NoteVoice } from '@/shared/lib/music/voice'

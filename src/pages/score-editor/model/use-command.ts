@@ -28,7 +28,7 @@ function usePageState(): PageState {
   return {
     recording: takes.stage !== 'idle',
     lasso: view.lasso,
-    fields: { chordNames: view.chordNames, lyrics: view.lyrics, fingers: view.fingers },
+    fields: { chordSymbols: view.chordSymbols, lyrics: view.lyrics, fingers: view.fingers },
   }
 }
 

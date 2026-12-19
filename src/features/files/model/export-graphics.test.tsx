@@ -17,8 +17,19 @@ const NAMES: GraphicsNames = {
   piano: 'Piano',
   pianoShort: 'Pno.',
   credits: { words: [], music: [], arranger: '' },
-  files: { score: 'Score', parts: 'Parts' },
-  words: {},
+  files: {
+    part: (title, part) => `${title} – ${part}`,
+    parts: (title) => `${title} – parts`,
+    booklet: (title) => `${title} – booklet`,
+    twoUp: (title) => `${title} – 2-up`,
+  },
+  words: {
+    name: (name) => String(name),
+    kind: (instrument) => String(instrument),
+    to: (name) => `to ${name}`,
+    divisi: 'div.',
+    unison: 'unis.',
+  },
 }
 
 const withBreak = (flowBreak: 'page' | 'none'): PieceMusic => {
