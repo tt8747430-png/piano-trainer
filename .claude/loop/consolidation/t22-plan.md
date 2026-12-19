@@ -14,7 +14,21 @@ explains; none checks.
   of each moment and judges a held set against them; the trainer (`features/trainer`) judges a played chord by
   pitch classes.
 
-## Steps
+## Read again (2026-12-20)
+
+The play-and-check block exists: `question` + `answer` (notes, in order rising/falling, or a chord with its bass),
+465 questions in 184 lessons, answered on the on-screen keys or a MIDI keyboard, judged in
+`widgets/document/model/lesson-question.ts` (pitch classes; in-order intervals; wrong bass), with Show answer and
+Try again (`QuestionBlock.tsx`). So steps 1, 3 and 4 are not new blocks: a `play` tag would be a second question.
+What is left:
+
+- **a.** Answers from the microphone (as the Player accepts it) beside the keys and MIDI.
+- **b.** Questions count: a section's questions answered right mark the section practised (progress store, a
+  carry-forward step), shown on the lesson's section list; Practise mistakes can later ask the missed ones again.
+- **c.** `listen` (step 2): a sound to hear first, the notation hidden until shown.
+- **d.** Multi-moment answers (a short staff, played moment by moment) reuse the Player's Wait matcher.
+
+## Steps (as first planned)
 
 1. **`play` tag.** `{% play notes="C4 E4 G4" /%}`, `{% play chord="Cmaj7" /%}` or `{% play staff="…" /%}` (a short
    staff text, several moments); `octave="any"` when only the pitch classes count (Chordio), exact keys otherwise
