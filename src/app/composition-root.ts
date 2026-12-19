@@ -107,8 +107,6 @@ import { createSupabaseGroups, type GroupsPort } from '@/shared/api/groups'
 import { createSupabaseChordShare, type ChordSharePort } from '@/shared/api/chord-share'
 import { createSupabaseProfile, type ProfilePort } from '@/shared/api/profile'
 import { createSupabasePublicLibrary, type PublicLibrary } from '@/shared/api/public-library'
-import { EXPLORE_SAMPLES } from '@/shared/config'
-import { createSamplePublicLibrary } from './explore-samples'
 import { createSupabaseCloud, type CloudSync } from '@/shared/api/sync'
 import { safeLocalStorage, type SavingOptions } from '@/shared/lib'
 import {
@@ -316,7 +314,7 @@ export function createSync(
 export const createCloud = (backend: Backend): CloudSync => createSupabaseCloud(backend)
 
 export const createPublicLibrary = (backend: Backend): PublicLibrary =>
-  EXPLORE_SAMPLES ? createSamplePublicLibrary() : createSupabasePublicLibrary(backend)
+  createSupabasePublicLibrary(backend)
 
 export const createProfile = (backend: Backend): ProfilePort => createSupabaseProfile(backend)
 export const createGroups = (backend: Backend): GroupsPort => createSupabaseGroups(backend)
