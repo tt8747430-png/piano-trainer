@@ -77,6 +77,10 @@ describe('the chord namer, golden table', () => {
     expect(named('B3 F4')).toEqual(['G7'])
   })
 
+  it('offers C9sus4 for C B♭ D F, after B♭/C', () => {
+    expect(named('C3 Bb3 D4 F4')).toEqual(['B♭/C', 'C9sus4'])
+  })
+
   it('names nothing for one note, a second or a seventh', () => {
     expect(named('C4')).toEqual([])
     expect(named('C4 D4')).toEqual([])
@@ -84,8 +88,4 @@ describe('the chord namer, golden table', () => {
   })
 })
 
-describe('the chord namer, known gaps (each flips when its task fixes it)', () => {
-  it.fails('offers C9sus4 for C B♭ D F', () => {
-    expect(named('C3 Bb3 D4 F4')).toContain('C9sus4')
-  })
-})
+describe('the chord namer, known gaps (each flips when its task fixes it)', () => {})

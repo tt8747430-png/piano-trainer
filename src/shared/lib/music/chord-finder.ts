@@ -223,8 +223,12 @@ const isWeak = ({ parts, leftOut }: Reading): boolean => {
 const alterationCount = (parts: ChordParts): number =>
   parts.alterations.length + (parts.triad === 'aug' && parts.size > 5 ? 1 : 0)
 
+const suspendedWithoutFifth = ({ parts, leftOut }: Reading): boolean =>
+  (parts.triad === 'sus4' || parts.triad === 'sus2') && leftOut.length === 1 && leftOut[0] === '5th'
+
 const worthShowing = (reading: Reading): boolean =>
-  reading.leftOut.length === 0 && alterationCount(reading.parts) <= 1
+  (reading.leftOut.length === 0 || suspendedWithoutFifth(reading)) &&
+  alterationCount(reading.parts) <= 1
 
 const MOST_READINGS = 3
 
