@@ -540,3 +540,4 @@ export {
 } from './typed'
 export { harmonyIn, type HarmonyWindow, type SoundingNote } from './harmony-window'
 export { keyShown } from './key-shown'
+export { upAndBack } from './up-and-back'

@@ -5,13 +5,6 @@ import { numeralOf, type Numeral } from '../numerals'
 import { keyScale, type ScaleKind } from '../scale'
 import { scaleChords, SIZE_NOTES, type ChordSize } from '../scale-chord'
 
-/**
- * How a minor key takes its chords. Its notes are natural minor's, but the leading note is raised
- * (harmonic minor) whenever it leads home, so the dominant is V, not v.
- *
- * - `dominant-raised`: one chord per degree; V replaces v, VII keeps its natural form.
- * - `natural-and-raised`: V and vii° stand beside v and VII, the raised form first.
- */
 export type MinorKeyRule = 'dominant-raised' | 'natural-and-raised'
 
 const DOMINANT = 4
@@ -22,7 +15,6 @@ export interface KeyDegree {
   readonly scale: ScaleKind
 }
 
-/** Each degree of the key with the scale its chord is stacked on, in degree order. */
 export function keyDegrees(key: Key, rule: MinorKeyRule = 'dominant-raised'): KeyDegree[] {
   const own = keyScale(key)
   const degrees = [0, 1, 2, 3, 4, 5, 6]
@@ -43,7 +35,6 @@ export interface DiatonicChord {
   readonly numeral: Numeral
 }
 
-/** The key's chords of the given size, stacked in thirds on its scale and named against it. */
 export function diatonicChords(
   key: Key,
   size: ChordSize,

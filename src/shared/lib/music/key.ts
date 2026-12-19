@@ -1,4 +1,5 @@
-import { intervalBetween, spellAbove } from './interval'
+import scaleRows from './data/scales.json'
+import { intervalBetween, INTERVALS, isIntervalName, spellAbove } from './interval'
 import {
   LETTERS,
   note,
@@ -18,16 +19,31 @@ export type ChurchMode = (typeof CHURCH_MODES)[number]
 export const isChurchMode = (value: unknown): value is ChurchMode =>
   CHURCH_MODES.some((mode) => mode === value)
 
-const MODE_FIFTHS: Readonly<Record<ChurchMode, number>> = {
-  dorian: -2,
-  phrygian: -4,
-  lydian: 1,
-  mixolydian: -1,
-  locrian: -5,
+const scaleRow = (mode: ChurchMode) => {
+  const row = scaleRows.find((each) => each.id === mode)
+  if (!row) throw new Error(`scales.json has no ${mode}`)
+  return row
 }
-const MINOR_MODES: ReadonlySet<ChurchMode> = new Set(['dorian', 'phrygian', 'locrian'])
 
-export const isMinorMode = (mode: ChurchMode): boolean => MINOR_MODES.has(mode)
+const MODE_ABOVE_PARENT: ReadonlyMap<ChurchMode, number> = new Map(
+  CHURCH_MODES.map((mode) => {
+    const { intervals, related } = scaleRow(mode)
+    const parent = related && intervals[related.degree]
+    if (typeof parent !== 'string' || !isIntervalName(parent))
+      throw new Error(`scales.json: ${mode} has no parent major`)
+    return [mode, pitchClass(-INTERVALS[parent].semitones)]
+  }),
+)
+
+export const modeAbove = (semitones: number): ChurchMode | undefined =>
+  CHURCH_MODES.find((mode) => MODE_ABOVE_PARENT.get(mode) === pitchClass(semitones))
+
+const fifthsOf = (semitones: number): number => {
+  const fifths = pitchClass(7 * semitones)
+  return fifths > 6 ? fifths - 12 : fifths
+}
+
+export const isMinorMode = (mode: ChurchMode): boolean => scaleRow(mode).minor
 
 export interface Key {
   readonly tonic: SpelledNote
@@ -43,7 +59,7 @@ export const modeKey = (tonic: SpelledNote, mode: ChurchMode): Key => ({
 })
 
 const fifthsBelowMajor = (key: Pick<Key, 'minor' | 'mode'>): number =>
-  key.mode ? -MODE_FIFTHS[key.mode] : key.minor ? 3 : 0
+  key.mode ? fifthsOf(MODE_ABOVE_PARENT.get(key.mode) ?? 0) : key.minor ? 3 : 0
 
 const sameMode = (key: Key, tonic: SpelledNote): Key =>
   key.mode ? modeKey(tonic, key.mode) : { tonic, minor: key.minor }

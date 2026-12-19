@@ -8,7 +8,7 @@ import {
 } from './chord'
 import { qualityWithIntervals, type ChordQuality } from './chord-quality'
 import { readQualitySuffix } from './chord-symbol'
-import { spellAbove } from './interval'
+import { INTERVALS, spellAbove } from './interval'
 import type { Key } from './key'
 import { letterIndex, pitchClassOf, plainRoot, type SpelledNote } from './note'
 import { pitchClass } from './pitch'
@@ -111,15 +111,16 @@ const TAIL_ALIASES: ReadonlyMap<string, string> = new Map([
 
 type PlainTriad = 'maj' | 'min' | 'dim' | 'aug'
 
-const GROWN_SEVENTH: Readonly<Record<PlainTriad, ChordQuality>> = {
-  maj: 'd7',
-  min: 'm7',
-  dim: 'hd',
-  aug: 's5',
-}
+const PLAIN_TRIADS: ReadonlySet<ChordKind> = new Set<PlainTriad>(['maj', 'min', 'dim', 'aug'])
 
 const isPlainTriad = (quality: ChordKind): quality is PlainTriad =>
-  isTableQuality(quality) && quality in GROWN_SEVENTH
+  isTableQuality(quality) && PLAIN_TRIADS.has(quality)
+
+function grownSeventh(triad: PlainTriad): ChordQuality {
+  const seventh = qualityWithIntervals([...qualityIntervals(triad), INTERVALS.m7])
+  if (!seventh) throw new RangeError(`${triad} with a minor 7th has no name`)
+  return seventh
+}
 
 export const numeralGrows = (numeral: Numeral): boolean =>
   isPlainTriad(numeral.quality) && numeral.upTo !== 'triads'
@@ -345,7 +346,7 @@ function ownChord(numeral: Numeral, key: Key, size: ChordSize, mode?: ChurchMode
     return size === 'ninths' ? { ...grown, quality: withOwnNinth(grown.quality) } : grown
   }
   if (size === 'triads') return { root, quality }
-  const seventh = GROWN_SEVENTH[quality]
+  const seventh = grownSeventh(quality)
   if (size === 'sevenths') return { root, quality: seventh }
   return { root, quality: withOwnNinth(grownNinth(seventh, keyNinth(root, scale))) }
 }

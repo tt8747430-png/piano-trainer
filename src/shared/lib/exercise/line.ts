@@ -25,8 +25,6 @@ export function range(from: number, to: number): number[] {
   return Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => from + i * step)
 }
 
-export const upAndBack = <T>(up: readonly T[]): T[] => [...up, ...[...up].reverse().slice(1)]
-
 const BOTH_HANDS: readonly Hand[] = ['rh', 'lh']
 
 export interface Played {

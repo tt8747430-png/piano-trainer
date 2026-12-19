@@ -11,8 +11,9 @@ import {
   type ChordQuality,
   type Hand,
   type SpelledNote,
+  upAndBack,
 } from '@/shared/lib/music'
-import { fingered, inEighths, leftHandBelow, upAndBack, type Played } from './line'
+import { fingered, inEighths, leftHandBelow, type Played } from './line'
 import { exercisePerformance } from './performance'
 
 export function arpeggioExercise(choice: {

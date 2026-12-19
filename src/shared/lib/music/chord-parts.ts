@@ -1,6 +1,7 @@
 import {
   chordRootSpelling,
   qualityWithIntervals,
+  tableIntervalNames,
   tableSuffix,
   type ChordQuality,
 } from './chord-quality'
@@ -41,15 +42,8 @@ export interface BuiltChord {
   readonly quality?: ChordQuality
 }
 
-const TRIAD_INTERVALS: Readonly<Record<Triad, readonly IntervalName[]>> = {
-  maj: ['r', 'M3', 'P5'],
-  min: ['r', 'm3', 'P5'],
-  dim: ['r', 'm3', 'd5'],
-  aug: ['r', 'M3', 'A5'],
-  sus2: ['r', 'M2', 'P5'],
-  sus4: ['r', 'P4', 'P5'],
-  power: ['r', 'P5'],
-}
+const triadIntervals = (triad: Triad): readonly IntervalName[] =>
+  tableIntervalNames(triad === 'power' ? 'five' : triad)
 const SEVENTH_INTERVAL: Readonly<Record<Seventh, IntervalName>> = {
   minor: 'm7',
   major: 'M7',
@@ -76,27 +70,24 @@ const ALTERED: Readonly<
 }
 
 const triadSemitones = (triad: Triad): readonly number[] =>
-  TRIAD_INTERVALS[triad].slice(1).map((name) => INTERVALS[name].semitones)
+  triadIntervals(triad)
+    .slice(1)
+    .map((name) => INTERVALS[name].semitones)
 
 const triadSuffix = (triad: Triad): string => triadName(triadSemitones(triad)).suffix
 
-const ADDED_SYMBOL: Readonly<Record<AddedTone, string>> = {
-  add2: 'add2',
-  add4: 'add4',
-  add6: '6',
-  add9: 'add9',
-  add11: 'add11',
-  addS11: 'add#11',
-  add13: 'add13',
-}
-const ALTERATION_SIGN: Readonly<Record<Alteration, string>> = {
-  b5: '♭5',
-  s5: '#5',
-  b9: '♭9',
-  s9: '#9',
-  s11: '#11',
-  b13: '♭13',
-}
+const WRITTEN_SIGNS: Readonly<Record<string, string>> = { d: '♭', m: '♭', A: '#' }
+
+const writtenDegree = (name: IntervalName): string =>
+  (WRITTEN_SIGNS[name.charAt(0)] ?? '') + name.slice(1)
+
+export const addedNumber = (tone: AddedTone): string => writtenDegree(ADDED_INTERVAL[tone])
+
+export const alterationSign = (alteration: Alteration): string =>
+  writtenDegree(ALTERED[alteration].adds)
+
+const addedSymbol = (tone: AddedTone): string =>
+  tone === 'add6' ? addedNumber(tone) : `add${addedNumber(tone)}`
 
 const SIZES: Readonly<Record<Triad, readonly BuiltSize[]>> = {
   maj: [5, 7, 9, 11, 13],
@@ -220,7 +211,7 @@ export function fitParts(parts: ChordParts): ChordParts {
 }
 
 export function builtIntervals(parts: ChordParts): LabelledInterval[] {
-  const names = new Set<IntervalName>(TRIAD_INTERVALS[parts.triad])
+  const names = new Set<IntervalName>(triadIntervals(parts.triad))
   if (parts.size > 5) {
     const major3rd = names.has('M3')
     names.add(SEVENTH_INTERVAL[parts.seventh])
@@ -255,14 +246,14 @@ const SIX: Readonly<Partial<Record<Triad, { readonly lead: string; readonly trai
 }
 
 function withAddedTones(name: string, tones: readonly AddedTone[]): string {
-  const [only, ...more] = tones.map((tone) => ADDED_SYMBOL[tone])
+  const [only, ...more] = tones.map(addedSymbol)
   if (only === undefined) return name
   return name === '' && more.length === 0 ? only : `${name}(${[only, ...more].join(',')})`
 }
 
 function triadRuleSuffix(parts: ChordParts): string {
   if (parts.alterations.length > 0) {
-    const signs = parts.alterations.map((each) => ALTERATION_SIGN[each]).join(',')
+    const signs = parts.alterations.map(alterationSign).join(',')
     return `${triadSuffix(parts.triad)}(${signs})`
   }
   const six = parts.added.includes('add6') ? SIX[parts.triad] : undefined
@@ -278,7 +269,7 @@ const RAISED_FIFTH = '#5'
 
 function alteredSuffix(parts: ChordParts, trail: string): { trail: string; altered: string } {
   const raisedFifth = trail === RAISED_FIFTH
-  const signs = parts.alterations.map((each) => ALTERATION_SIGN[each])
+  const signs = parts.alterations.map(alterationSign)
   if (raisedFifth) signs.splice(parts.alterations.includes('b5') ? 1 : 0, 0, RAISED_FIFTH)
   const own = raisedFifth ? '' : trail
   if (signs.length < 2) return { trail: own, altered: signs.join('') }

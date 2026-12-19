@@ -8,10 +8,15 @@ import {
   type OpenMicrophone,
 } from '@/shared/api/audio'
 import { cn } from '@/shared/lib'
-import { centsOff, detectPitch, nearestNote } from '@/shared/lib/music'
+import {
+  centsOff,
+  detectPitch,
+  nearestNote,
+  pitchClass,
+  plainSpelling,
+  printedNote,
+} from '@/shared/lib/music'
 import { Said } from '@/shared/ui'
-
-const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'] as const
 
 const EVERY_MS = 100
 const IN_TUNE = 5
@@ -76,7 +81,7 @@ export function TunerReadout({
   const cents = pitch ? Math.max(-50, Math.min(50, pitch.cents)) : 0
   const off = pitch ? Math.round(pitch.cents) : 0
   const tuned = pitch !== null && Math.abs(pitch.cents) <= IN_TUNE
-  const name = pitch ? NAMES[((pitch.key % 12) + 12) % 12] : '–'
+  const name = pitch ? printedNote(plainSpelling(pitchClass(pitch.key), true)) : '–'
   const octave = pitch ? Math.floor(pitch.key / 12) - 1 : 4
   if (heard.kind === 'refused')
     return (

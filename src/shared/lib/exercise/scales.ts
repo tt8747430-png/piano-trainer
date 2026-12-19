@@ -13,6 +13,7 @@ import {
   type Hand,
   type ScaleKind,
   type SpelledNote,
+  upAndBack,
 } from '@/shared/lib/music'
 import type { Performance } from '@/shared/lib/arrangement'
 import {
@@ -24,7 +25,6 @@ import {
   scaleDegrees,
   tonicChord,
   tonicKey,
-  upAndBack,
   type Played,
 } from './line'
 import { exercisePerformance, type LineNote } from './performance'

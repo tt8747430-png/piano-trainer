@@ -1,4 +1,5 @@
 import {
+  C_MAJOR,
   isTableQuality,
   LETTERS,
   chordSymbol,
@@ -12,6 +13,7 @@ import {
   qualityRootSpelling,
   sameNote,
   scaleChordAt,
+  scaleChords,
   spellChord,
   type Chord,
   type ChordQuality,
@@ -19,6 +21,7 @@ import {
   type KeyParam,
   type ScaleKind,
   type SpelledNote,
+  upAndBack,
 } from '@/shared/lib/music'
 
 export interface ChordDrill {
@@ -27,17 +30,18 @@ export interface ChordDrill {
   readonly line: string
 }
 
-const HOME: Partial<Record<ChordQuality, readonly [ScaleKind, number]>> = {
-  maj: ['major', 0],
-  min: ['major', 1],
-  dim: ['major', 6],
-  maj7: ['major', 0],
-  m7: ['major', 1],
-  d7: ['major', 4],
-  hd: ['major', 6],
-  o7: ['harmonic', 6],
+const HOME_SCALES: readonly ScaleKind[] = ['major', 'harmonic']
+const UP_AND_BACK = upAndBack([0, 1, 2, 3, 4, 5, 6, 7])
+
+function homeOf(quality: ChordQuality, size: 3 | 4): readonly [ScaleKind, number] | undefined {
+  for (const kind of HOME_SCALES) {
+    const degree = scaleChords(C_MAJOR.tonic, kind, size).findIndex(
+      (chord) => chord.quality === quality,
+    )
+    if (degree >= 0) return [kind, degree]
+  }
+  return undefined
 }
-const UP_AND_BACK = [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0]
 const SHUFFLE = [2, 0, 3, 1, 4, 6, 5, 7]
 const ACCIDENTALS = [0, -1, 1] as const
 
@@ -65,10 +69,10 @@ const overTheRoot = (chord: Chord, words: OverTheRootWords): string => {
 }
 
 export function diatonically(chord: Chord): (ChordDrill & { readonly home: Key }) | null {
-  const home = isTableQuality(chord.quality) ? HOME[chord.quality] : undefined
+  const size = spellChord(chord.root, chord.quality).length > 3 ? 4 : 3
+  const home = isTableQuality(chord.quality) ? homeOf(chord.quality, size) : undefined
   if (!home) return null
   const [kind, degree] = home
-  const size = spellChord(chord.root, chord.quality).length > 3 ? 4 : 3
   const tonic = LETTERS.flatMap((letter) =>
     ACCIDENTALS.map((accidental): SpelledNote => ({ letter, accidental })),
   ).find((each) => {
