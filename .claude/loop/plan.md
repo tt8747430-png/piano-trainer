@@ -148,7 +148,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T20] (done: tick/short/invisible/thick-double barlines 922e0f26c; 8 fermatas and 4 breath marks were already in) (also: staff label per system after an instrument change, which Verovio can't draw; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
 - [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
 - [ ] [consolidation-T22] Lesson blocks where you play and the app checks, and listen (`.claude/loop/consolidation/tasks.md` T22)
-- [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24)
+- [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24) (done: 12 scales edde5050d, 7 chord types 736c802bb)
 - [ ] [consolidation-T25] Sounds (`.claude/loop/consolidation/tasks.md` T25)
 - [ ] [consolidation-T26] Pattern Texture and Feel filters; Practice history kept per answer (`.claude/loop/consolidation/tasks.md` T26)
 - [ ] [consolidation-T27] The 3D piano (`.claude/loop/consolidation/tasks.md` T27)
