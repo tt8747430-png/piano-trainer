@@ -588,7 +588,8 @@
     "chordPrint": {
       "majorSeventh": "Большой мажорный септаккорд",
       "minor": "Минорный",
-      "diminished": "Уменьшённый"
+      "diminished": "Уменьшённый",
+      "halfDiminished": "Полууменьшённый"
     },
     "chordPlace": "Место",
     "chordPlaceChoices": {

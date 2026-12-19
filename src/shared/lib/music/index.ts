@@ -199,6 +199,7 @@ export {
   MAJOR_SEVENTHS,
   MINORS,
   DIMINISHEDS,
+  HALF_DIMINISHEDS,
   type ChordPrint,
 } from './chord-symbol'
 export {

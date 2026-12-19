@@ -42,14 +42,23 @@ export interface SymbolParts {
 export const MAJOR_SEVENTHS = ['maj', 'Δ', 'M'] as const
 export const MINORS = ['m', '−', 'min'] as const
 export const DIMINISHEDS = ['°', 'dim'] as const
+export const HALF_DIMINISHEDS = ['m7♭5', 'ø'] as const
 
 export interface ChordPrint {
   readonly majorSeventh: (typeof MAJOR_SEVENTHS)[number]
   readonly minor: (typeof MINORS)[number]
   readonly diminished: (typeof DIMINISHEDS)[number]
+  readonly halfDiminished: (typeof HALF_DIMINISHEDS)[number]
 }
 
-export const CHORD_PRINT: ChordPrint = { majorSeventh: 'maj', minor: 'm', diminished: '°' }
+export const CHORD_PRINT: ChordPrint = {
+  majorSeventh: 'maj',
+  minor: 'm',
+  diminished: '°',
+  halfDiminished: 'm7♭5',
+}
+
+const FLAT_FIVE_EXTENSION = /^(\d+)♭5(.*)$/u
 
 const isOf = (choices: readonly string[], letters: string): boolean => choices.includes(letters)
 
@@ -66,6 +75,9 @@ function styledLetters(letters: string, raised: string, print: ChordPrint): stri
 
 export function printedParts(symbol: string, print: ChordPrint = CHORD_PRINT): SymbolParts {
   const parts = symbolParts(symbol)
+  const flatFive = FLAT_FIVE_EXTENSION.exec(parts.raised)
+  if (print.halfDiminished === 'ø' && isOf(MINORS, parts.letters) && flatFive)
+    return { ...parts, letters: 'ø', raised: `${flatFive[1] ?? ''}${flatFive[2] ?? ''}` }
   return { ...parts, letters: styledLetters(parts.letters, parts.raised, print) }
 }
 

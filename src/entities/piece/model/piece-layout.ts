@@ -6,6 +6,7 @@ import { movesSchema, savedMoves } from './offset-schema'
 import {
   CHORD_PRINT,
   DIMINISHEDS,
+  HALF_DIMINISHEDS,
   MAJOR_SEVENTHS,
   MINORS,
   NOTE_VOICES,
@@ -462,6 +463,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
       majorSeventh: oneOf(MAJOR_SEVENTHS, print.majorSeventh) ?? CHORD_PRINT.majorSeventh,
       minor: oneOf(MINORS, print.minor) ?? CHORD_PRINT.minor,
       diminished: oneOf(DIMINISHEDS, print.diminished) ?? CHORD_PRINT.diminished,
+      halfDiminished: oneOf(HALF_DIMINISHEDS, print.halfDiminished) ?? CHORD_PRINT.halfDiminished,
     })
   }
   keep('hideEmpty', oneOf(HIDE_EMPTY, saved.hideEmpty))
@@ -606,6 +608,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
       majorSeventh: v.picklist(MAJOR_SEVENTHS),
       minor: v.picklist(MINORS),
       diminished: v.picklist(DIMINISHEDS),
+      halfDiminished: v.optional(v.picklist(HALF_DIMINISHEDS), CHORD_PRINT.halfDiminished),
     }),
   ),
   chordPlace: v.optional(v.picklist(CHORD_PLACES)),

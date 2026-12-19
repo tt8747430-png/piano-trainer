@@ -580,7 +580,8 @@
     "chordPrint": {
       "majorSeventh": "Major seventh",
       "minor": "Minor",
-      "diminished": "Diminished"
+      "diminished": "Diminished",
+      "halfDiminished": "Half-diminished"
     },
     "chordPlace": "Place",
     "chordPlaceChoices": {
