@@ -42,6 +42,7 @@ export {
 export {
   SELECT_FILTERS,
   MARK_FILTERS,
+  LEFT_OUT_FILTERS,
   INSERT_SCOPES,
   type BarEdit,
   type CaretMove,

@@ -22,7 +22,7 @@ import type { ClipEdit, EditorState } from './state'
 function copied(state: EditorState, layer: NoteLayer): NotesClip | null {
   const { draft, caret } = state
   if (state.selection) {
-    const clip = copyNotes(draft, layer, selectionSpan(state.selection))
+    const clip = copyNotes(draft, layer, selectionSpan(state.selection), state.selection.without)
     return clip.notes.length > 0 ? clip : null
   }
   const chord = notesAt(draft, layer, caret)
@@ -41,7 +41,9 @@ function copiedAcross(state: EditorState, layer: NoteLayer): NotesClip | null {
   const [top, ...rest] = selectedStaves(state.draft, layer, state.selection)
   if (!state.selection || top === undefined || rest.length === 0) return copied(state, layer)
   const span = selectionSpan(state.selection)
-  const clips = [top, ...rest].map((each) => copyNotes(state.draft, each, span))
+  const clips = [top, ...rest].map((each) =>
+    copyNotes(state.draft, each, span, state.selection?.without),
+  )
   if (clips.every((clip) => clip.notes.length === 0)) return null
   const [first] = clips
   return first ? { ...first, below: clips.slice(1).map((clip) => clip.notes) } : null
@@ -287,7 +289,7 @@ export function repeated(state: EditorState): EditorState {
   const tick = typeof where === 'number' ? where : state.caret
   const span = state.selection && selectionSpan(state.selection)
   const clip = span
-    ? copyNotes(draft, layer, span)
+    ? copyNotes(draft, layer, span, state.selection?.without)
     : copied(typeof where === 'number' ? { ...state, caret: tick, chordNote: null } : state, layer)
   if (!clip || clip.notes.length === 0) return state
   const at = span ? span.to : tick + clip.ticks

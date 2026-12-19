@@ -908,6 +908,18 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       )
       return { ...state, chordNote: kept.midi }
     }
+    case 'leaveOut': {
+      if (!state.selection) return state
+      const was = state.selection.without ?? []
+      const without = was.includes(action.kind)
+        ? was.filter((kind) => kind !== action.kind)
+        : [...was, action.kind]
+      const { without: _was, ...selection } = state.selection
+      return {
+        ...state,
+        selection: without.length > 0 ? { ...selection, without } : selection,
+      }
+    }
     case 'selectMore': {
       if (state.chordNote !== null) return { ...state, chordNote: null }
       const span = state.selection ? selectionSpan(state.selection) : { from: caret, to: caret + 1 }

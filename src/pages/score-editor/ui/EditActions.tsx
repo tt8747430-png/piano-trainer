@@ -11,7 +11,13 @@ import {
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { copyTarget, MARK_FILTERS, SELECT_FILTERS, whyNoPaste } from '@/features/edit-score'
+import {
+  copyTarget,
+  LEFT_OUT_FILTERS,
+  MARK_FILTERS,
+  SELECT_FILTERS,
+  whyNoPaste,
+} from '@/features/edit-score'
 import { cn } from '@/shared/lib'
 import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { ActionMenu, ToolKey, Toolbar } from '@/shared/ui'
@@ -187,6 +193,13 @@ export function EditActions({ phone = false }: { phone?: boolean }) {
             group: 'marks',
             unnamed: true,
             onSelect: () => actions.dispatch({ type: 'marksOnly', kind }),
+          })),
+          ...LEFT_OUT_FILTERS.map((kind) => ({
+            key: `leaveOut-${kind}`,
+            label: t(`select.leaveOut.${kind}`),
+            group: 'leaveOut',
+            unnamed: true,
+            onSelect: () => actions.dispatch({ type: 'leaveOut', kind }),
           })),
         ]}
       />,

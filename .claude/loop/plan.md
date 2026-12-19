@@ -10,11 +10,18 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: step 7 agent running; doing cross-accidentals, then parity-8+
+- Reached: parity 1-7, 15 done; agents: step 7, key renames; next parity-8 after key merge, else parity-14/16
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
 - Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (100%); T8 steps 6-9: pages, instruments, flows (35%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-19; local session) "Also, commit the new skills and check whether other skills have updates." (Done: make-interfaces-feel-better update committed; all other skills up to date; new skills offered upstream listed for the owner, not installed.)
+- [ ] (owner, 2026-12-19; local session) "Also, make it so that Vercel doesn't automatically start the deployment only when you allow this or want to check something, because then we blow up with our whole branch. Now you commit all the plans and something like that, and this all starts vercel  deployment. How can we improve this?" / "And remember this." (Done: vercel.ts git.deploymentEnabled main + preview only; memory feedback-vercel-deploys.)
+- [ ] (owner, 2026-12-19; local session) "What do you mean by flows?" (Answered: Dorico's flow = a movement (ru «часть»): several pieces in one song file, each with its own key, time, tempo, title and bar numbers; the app says Movement.)
+- [ ] (owner, 2026-12-19; local session) "What do you mean by \"T8 is waiting on step 9\"? Do you mean the step 9 from the T8B? What are the T8 steps you have left to do?" (Answered: T8 steps 7 (running), 8 (flows, shape written), 9 (versions as differences); T8b is a separate item after T8.)
+- [ ] (owner, 2026-12-19; local session) "Report your whole T8 progress, including the TB and T8B." (Answered: T8 ~60%: steps 1-6 done, 7 running, 8-9 and T8b left; parity 8/18.)
+- [ ] (owner, 2026-12-19; local session) "And it's not very clear what this means.  Конец системы" (Fixed: «строка» for a system app-wide in ru; glossary-ru updated.)
+- [ ] (owner, 2026-12-19; local session) "Also, report your progress and how much is left until you get to the T9." (Answered: ~29%; T9 after step 7 (running), 8, 9, T8b ≈ 1.5-2 days.)
 - [ ] (owner, 2026-12-19; local session) "With that refactoring, you forgot to also fix the keys for the JSON files. Here, you refactored the head notes with covers, but the key you left is a legacy leftover.        \"quavers\": \"Eighth notes\"," / "And check also the other ones." (Plan: [i18n-keys] rename every key whose name keeps a term the glossaries replaced, and the code values behind dynamic keys, in the same pass.)
 - [ ] (owner, 2026-12-19; local session) "And also record the thing with the user typing a URL, like something like an admin root, and then you give the pop-up with \"Admin, you don't have access to this.\" Why do you even give this? The user doesn't need it, can't, and is not allowed to have access to this, completely. Make a more secure way, or research how other apps do this with these admin panels and something like this. Record this as later refactoring or improvement. so that it doesn't block our plan" (Queued [admin-hidden] after T12; owner decides security, so research + proposal first.)
 - [ ] (owner, 2026-12-19; local session) "Also, when you do implementations from other apps (like you do now with the cross stuff or something like this), I see here crossing or other things. You can look directly to the research folder and their code: how did they do this to have a better implementation? The Dorico app, or MuseScore, or Sibelius" / "And you can remember this." (Saved as memory feedback-reference-implementations; parity-5 checked against Sibelius EDITING_BY_OBJECT: Above/Below within one instrument — matches; follow-up: accidentals of a crossed note follow the destination staff, Sibelius rule.)
@@ -128,10 +135,13 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [parity-12] (rests in other voices done 4677ad6fa) Add notation options: note and rest grouping, rests in voices, unisons (67, 68, 23, 70) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-13] Set spacing per bar and spacers between staves (52, 88, 77, 53, 76) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-14] Show hidden objects greyed; let an item opt out of automatic placement (94, 90) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [parity-16] Order voice columns; make slash voices a voice (24, 25) (`.claude/loop/consolidation/score-parity.md`)
+- [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
+- [ ] [parity-16] Order voice columns; make slash voices a voice (24, 25) (24: Verovio has no per-note horizontal offset, so voice column order moves to T20 engraver work; 25 covered: Select › Voice n, then Rhythm slashes) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-17] Save and load a house style across songs (63) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`)
+- [ ] [t8-step7] Instrument changes within a player; divisi (agent running)
+- [ ] [t8-step8] Flows as movements (`.claude/loop/consolidation/t8-step8.md`)
+- [ ] [t8-step9] Versions that share their music (`.claude/loop/consolidation/t8-step9.md`)
 - [ ] [consolidation-T8b] Chord sheets become songs, on T8's bar marks (`.claude/loop/consolidation/t7-plan.md` step 3)
 - [ ] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9)
 - [ ] [consolidation-T10] Recording sync by bar (`.claude/loop/consolidation/tasks.md` T10)
@@ -141,7 +151,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [t12-research] Research how the reference apps (Dorico, MuseScore, Sibelius first; Flat and the rest as weaker evidence) structure components, routes, widgets and features; research folder first, web second; ruling for T12 → research/_shared/COMPONENT_ARCHITECTURE.md
 - [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
-- [ ] [consolidation-T13] Chords named in the song's key, spelled by the key (`.claude/loop/consolidation/tasks.md` T13)
+- [ ] [consolidation-T13] Chords named in the song's key, spelled by the key (also: Key.mode — dorian…locrian — so MusicXML <mode> reads its tonic, from T11 #2) (`.claude/loop/consolidation/tasks.md` T13)
 - [ ] [consolidation-T14] All the readings (`.claude/loop/consolidation/tasks.md` T14)
 - [ ] [consolidation-T15] "Name chords" as a windowed analysis (`.claude/loop/consolidation/tasks.md` T15)
 - [ ] [consolidation-T16] MIDI import: chord symbols and key over time (`.claude/loop/consolidation/tasks.md` T16)

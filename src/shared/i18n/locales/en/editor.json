@@ -286,7 +286,13 @@
     "slurs": "Slurs only",
     "articulations": "Articulations only",
     "words": "Text only",
-    "pedal": "Pedal only"
+    "pedal": "Pedal only",
+    "leaveOut": {
+      "dynamics": "Leave out dynamics and hairpins",
+      "slurs": "Leave out slurs",
+      "articulations": "Leave out articulations",
+      "words": "Leave out text and tempo"
+    }
   },
   "paste": "Paste",
   "pasteHalf": "Paste half duration",
