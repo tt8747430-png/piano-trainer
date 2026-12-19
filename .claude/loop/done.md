@@ -454,3 +454,5 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T11] Fix every import (`.claude/loop/consolidation/tasks.md` T11)
 - [x] [senza-misura-mid] A hidden time signature that starts mid-song (MeterChange.hidden), and MEI for it
 - [x] [consolidation-T10] Recording sync by bar (`.claude/loop/consolidation/tasks.md` T10)
+- [x] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9) (merged 26d150301, 2026-12-20)
+- [x] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`) (merged 26d150301, 2026-12-20)
