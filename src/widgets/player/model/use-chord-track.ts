@@ -1,13 +1,15 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import {
-  newEntry,
-  selectEntry,
-  useChordSheets,
-  useChordSheetsStoreApi,
-  type ChordSheetEntry,
-  type ChordSheetSettings,
-} from '@/entities/chord-sheet'
-import { editSheet } from '@/features/manage-items'
+  chordTrackOf,
+  chordTrackOfSong,
+  defaultBand,
+  sheetOfTrack,
+  usePieces,
+  usePiecesStoreApi,
+  type ChordTrack,
+  type SongBand,
+} from '@/entities/piece'
+import { editTrack, setTrackBand, setTrackTempo } from '@/features/manage-items'
 import {
   eachChord,
   emptySheet,
@@ -36,26 +38,54 @@ const historyOf = (id: string): History => {
 }
 const DEPTH = 100
 
-export interface ChordSheetInHand {
+export interface ChordTrackInHand {
   readonly sheet: ChordSheet
   readonly shown: ChordSheet
-  readonly entry: ChordSheetEntry
+  readonly band: SongBand
+  readonly tempo: number
   readonly saved: boolean
   readonly draft: boolean
   edit(change: (sheet: ChordSheet) => ChordSheet): void
   editShown(change: (sheet: ChordSheet) => ChordSheet): void
   written(chord: Chord): Chord
-  setEntry(change: Partial<Omit<ChordSheetEntry, 'text'>>): void
-  setSettings(change: Partial<ChordSheetSettings>): void
+  setBand(change: Partial<SongBand>): void
+  setTempo(tempo: number): void
   undo(): void
   redo(): void
   readonly canUndo: boolean
   readonly canRedo: boolean
 }
 
-export function useChordSheet(id: string | undefined): ChordSheetInHand | null {
-  const store = useChordSheetsStoreApi()
-  const entry = useChordSheets(selectEntry(id))
+interface Held {
+  readonly track: ChordTrack
+  readonly band: SongBand
+  readonly tempo: number
+  readonly draft: boolean
+}
+
+function useHeld(id: string | undefined): Held | null {
+  const inHand = usePieces((state) => state.chordTracks.inHand)
+  const song = usePieces((state) =>
+    id === undefined ? undefined : state.songs.find((each) => each.id === id),
+  )
+  const draft = usePieces((state) => (id === undefined ? undefined : state.chordTracks.drafts[id]))
+  return useMemo(() => {
+    if (id === undefined)
+      return { track: inHand, band: inHand.band, tempo: inHand.tempo, draft: false }
+    const track = song ? chordTrackOfSong(song) : null
+    if (!song || !track) return null
+    return {
+      track: draft ?? track,
+      band: song.band ?? defaultBand(),
+      tempo: song.tempo,
+      draft: draft !== undefined,
+    }
+  }, [id, inHand, song, draft])
+}
+
+export function useChordTrack(id: string | undefined): ChordTrackInHand | null {
+  const store = usePiecesStoreApi()
+  const held = useHeld(id)
   const key = id ?? ''
   const version = useSyncExternalStore(
     (onChange) => {
@@ -64,27 +94,34 @@ export function useChordSheet(id: string | undefined): ChordSheetInHand | null {
     },
     () => `${historyOf(key).undo.length}/${historyOf(key).redo.length}`,
   )
-  const text = entry?.draft ?? entry?.text ?? newEntry().text
-  const sheet = useMemo(() => textToSheet(text) ?? emptySheet(), [text])
-  const transpose = entry?.settings.transpose ?? 0
+  const track = held?.track
+  const sheet = useMemo(() => (track ? sheetOfTrack(track) : null) ?? emptySheet(), [track])
+  const transpose = held?.band.transpose ?? 0
   const shown = useMemo(() => shareSections(transposeSheet(sheet, transpose)), [sheet, transpose])
   const latest = useRef(sheet)
   useLayoutEffect(() => {
     latest.current = sheet
   }, [sheet])
+  const keep = useCallback(
+    (next: ChordSheet): boolean => {
+      const written = chordTrackOf(next)
+      if (!written) return false
+      editTrack(store, id, written)
+      return true
+    },
+    [store, id],
+  )
   const write = useCallback(
     (next: ChordSheet) => {
       const before = sheetToText(latest.current)
-      const after = sheetToText(next)
-      if (before === after) return
+      if (before === sheetToText(next) || !keep(next)) return
       const history = historyOf(key)
       history.undo = [...history.undo, before].slice(-DEPTH)
       history.redo = []
       latest.current = next
-      editSheet(store, id, id === undefined ? { text: after } : { draft: after })
       changed()
     },
-    [store, id, key],
+    [keep, key],
   )
   const written = useCallback(
     (chord: Chord) =>
@@ -96,24 +133,25 @@ export function useChordSheet(id: string | undefined): ChordSheetInHand | null {
       const history = historyOf(key)
       const to = from === 'undo' ? 'redo' : 'undo'
       const text = history[from].at(-1)
-      if (text === undefined) return
+      const restored = text === undefined ? null : textToSheet(text)
+      if (!restored) return
       history[from] = history[from].slice(0, -1)
       history[to] = [...history[to], sheetToText(latest.current)]
-      const restored = textToSheet(text)
-      if (restored) latest.current = restored
-      editSheet(store, id, id === undefined ? { text } : { draft: text })
+      latest.current = restored
+      keep(restored)
       changed()
     },
-    [store, id, key],
+    [keep, key],
   )
-  if (!entry) return null
+  if (!held) return null
   const [undos = 0, redos = 0] = version.split('/').map(Number)
   return {
     sheet,
     shown,
-    entry,
+    band: held.band,
+    tempo: held.tempo,
     saved: id !== undefined,
-    draft: entry.draft !== null,
+    draft: held.draft,
     edit: (change) => write(change(latest.current)),
     editShown: (change) => {
       const own = latest.current
@@ -127,8 +165,8 @@ export function useChordSheet(id: string | undefined): ChordSheetInHand | null {
       })
     },
     written,
-    setEntry: (change) => editSheet(store, id, change),
-    setSettings: (change) => editSheet(store, id, { settings: { ...entry.settings, ...change } }),
+    setBand: (change) => setTrackBand(store, id, change, held.band),
+    setTempo: (tempo) => setTrackTempo(store, id, tempo),
     undo: () => step('undo'),
     redo: () => step('redo'),
     canUndo: undos > 0,

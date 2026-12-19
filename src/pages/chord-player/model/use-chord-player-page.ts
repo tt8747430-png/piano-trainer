@@ -1,19 +1,19 @@
 import { localText, useLocale } from '@/shared/i18n'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  selectSaved,
-  SHEET_TEMPO,
-  selectScratchName,
-  useChordSheets,
-  useChordSheetsStoreApi,
-  type ChordSheetEntry,
-} from '@/entities/chord-sheet'
-import { holdSheet, markOpened, saveScratchAs, startNew } from '@/features/manage-items'
-import { openLink } from '@/features/share'
+  BAND_TEMPO,
+  chordTrackOf,
+  usePieces,
+  usePiecesStoreApi,
+  type ChordTrack,
+  type TrackInHand,
+} from '@/entities/piece'
+import { holdTrack, markOpened, saveInHandAs, startNew } from '@/features/manage-items'
+import { openLink, type SharedTrack } from '@/features/share'
 import { useChordShare } from '@/shared/lib/chord-share'
-import { lineSheet, sheetToText } from '@/shared/lib/arrangement'
+import { lineSheet, textToSheet, type ChordSheet } from '@/shared/lib/arrangement'
 import {
   C_MAJOR,
   keyFromParam,
@@ -25,7 +25,7 @@ import {
 import { useSetSearch } from '@/shared/lib'
 import { say, sayDone, sayUndo, sayWhile } from '@/shared/ui'
 import {
-  useChordSheet,
+  useChordTrack,
   type ChordPanel,
   type ChordShow,
   type ChordPlayerRoutes,
@@ -38,14 +38,26 @@ export function useChordPlayerPage() {
   const view = useSearch({ from: '/full-screen/practice/chord-player' })
   const navigate = useNavigate()
   const setSearch = useSetSearch<ChordPlayerView>()
-  const store = useChordSheetsStoreApi()
-  const hand = useChordSheet(view.sheet)
-  const saved = useChordSheets(selectSaved(view.sheet))
+  const store = usePiecesStoreApi()
+  const hand = useChordTrack(view.sheet)
+  const savedSong = usePieces((state) =>
+    view.sheet === undefined ? undefined : state.songs.find((each) => each.id === view.sheet),
+  )
+  const savedLink = usePieces((state) =>
+    view.sheet === undefined ? undefined : state.chordTracks.links[view.sheet],
+  )
+  const saved = useMemo(
+    (): SharedTrack | undefined =>
+      savedSong && hand
+        ? { id: savedSong.id, name: savedSong.title, online: savedLink ?? null }
+        : undefined,
+    [savedSong, savedLink, hand],
+  )
   const [saving, setSaving] = useState<string | null>(null)
   const [sharing, setSharing] = useState(false)
   const [shareAfterSave, setShareAfterSave] = useState(false)
   const chordShare = useChordShare()
-  const scratchName = useChordSheets(selectScratchName)
+  const scratchName = usePieces((state) => state.chordTracks.inHand.name)
   const name = saved?.name ?? scratchName ?? t('chordPlayer.untitled')
 
   const openSheet = (sheet: string | undefined) =>
@@ -55,17 +67,34 @@ export function useChordPlayerPage() {
       replace: true,
     })
 
-  const hold = (entry: ChordSheetEntry, named: string) => {
-    const before = holdSheet(store, { entry, name: named })
+  const hold = (held: TrackInHand) => {
+    const before = holdTrack(store, held)
     openSheet(undefined)
-    sayUndo(t('chordPlayer.opened', { name: named }), () => void holdSheet(store, before))
+    sayUndo(t('chordPlayer.opened', { name: held.name ?? '' }), () => void holdTrack(store, before))
+  }
+
+  const inHandOf = (
+    sheet: ChordSheet,
+    named: string,
+    from: Omit<TrackInHand, keyof ChordTrack | 'name'>,
+  ): TrackInHand | null => {
+    const track = chordTrackOf(sheet)
+    return track ? { name: named, ...track, tempo: from.tempo, band: from.band } : null
+  }
+  const holdSheet = (
+    sheet: ChordSheet | null,
+    named: string,
+    from: Omit<TrackInHand, keyof ChordTrack | 'name'>,
+  ) => {
+    const held = sheet ? inHandOf(sheet, named, from) : null
+    if (held) hold(held)
   }
 
   const arrived = useRef(false)
   const arrive = useEffectEvent(() => {
     if (arrived.current || (view.p === undefined && view.link === undefined)) return
     arrived.current = true
-    const current = store.getState().scratch
+    const current = store.getState().chordTracks.inHand
     if (view.link !== undefined) {
       const linkId = view.link
       sayWhile(t('chordPlayer.online.opening'))
@@ -86,7 +115,7 @@ export function useChordPlayerPage() {
       key,
       '4/4',
     )
-    hold({ ...current, text: sheetToText(sheet) }, numeralsLine(numerals))
+    holdSheet(sheet, numeralsLine(numerals), current)
   })
   useEffect(() => arrive(), [view.p, view.link])
 
@@ -111,28 +140,21 @@ export function useChordPlayerPage() {
         key,
         hand.sheet.meter,
       )
-      hold({ ...hand.entry, text: sheetToText(sheet) }, said)
+      holdSheet(sheet, said, hand)
     },
     openChart(chart, named) {
       if (!hand) return
-      hold(
-        {
-          ...hand.entry,
-          text: sheetToText(chart.sheet),
-          draft: null,
-          tempo: Math.min(
-            SHEET_TEMPO.max,
-            Math.max(SHEET_TEMPO.min, chart.tempo ?? hand.entry.tempo),
-          ),
-        },
-        named,
-      )
+      holdSheet(chart.sheet, named, {
+        band: hand.band,
+        tempo: Math.min(BAND_TEMPO.max, Math.max(BAND_TEMPO.min, chart.tempo ?? hand.tempo)),
+      })
     },
     openSong(song) {
       if (!hand) return
-      hold(
-        { ...hand.entry, text: song.text, draft: null, tempo: song.tempo },
+      holdSheet(
+        textToSheet(song.text),
         song.version ? `${song.name} · ${localText(song.version, locale)}` : song.name,
+        { band: hand.band, tempo: song.tempo },
       )
     },
   }
@@ -152,18 +174,23 @@ export function useChordPlayerPage() {
     setSaving,
     startSaving: () => setSaving(name),
     startNew() {
-      const { scratch, scratchName } = store.getState()
+      const { inHand } = store.getState().chordTracks
       const was = view.sheet
       startNew(store)
       openSheet(undefined)
       sayUndo(t('chordPlayer.started'), () => {
-        holdSheet(store, { entry: scratch, name: scratchName })
+        holdTrack(store, inHand)
         openSheet(was)
       })
     },
     saveAs(named: string) {
       if (!hand) return
-      const id = saveScratchAs(store, named, hand.entry)
+      const id = saveInHandAs(store, named, {
+        name: named,
+        ...(chordTrackOf(hand.sheet) ?? store.getState().chordTracks.inHand),
+        tempo: hand.tempo,
+        band: hand.band,
+      })
       if (!id) return say(t('chordPlayer.save.full'))
       setSaving(null)
       openSheet(id)

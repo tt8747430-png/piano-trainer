@@ -2,13 +2,13 @@ import { UserRound } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useChordSheetsStoreApi, type SavedChordSheet } from '@/entities/chord-sheet'
+import { usePiecesStoreApi } from '@/entities/piece'
 import { shareLink } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useChordShare } from '@/shared/lib/chord-share'
 import { ButtonLink, Problem, Said, say, Choice, Sheet, SheetContent } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { setSheetAccess, shareSheet } from '../model/online-sheet'
+import { setSheetAccess, shareSheet, type SharedTrack } from '../model/online-sheet'
 import { onlineSheetPath } from '../model/online-sheet-path'
 
 type Access = 'view' | 'edit'
@@ -20,7 +20,7 @@ export function ShareChordSheet({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  sheet: SavedChordSheet
+  sheet: SharedTrack
 }) {
   return (
     <Sheet at={{ width: 'w-115' }} open={open} onOpenChange={onOpenChange}>
@@ -29,10 +29,10 @@ export function ShareChordSheet({
   )
 }
 
-function ShareForm({ sheet, onDone }: { sheet: SavedChordSheet; onDone: () => void }) {
+function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }) {
   const { t } = useTranslation('practice')
   const port = useChordShare()
-  const store = useChordSheetsStoreApi()
+  const store = usePiecesStoreApi()
   const { account, ready } = useAccount()
   const theirs = sheet.online !== null && !sheet.online.mine
   const [access, setAccess] = useState<Access>(sheet.online?.canEdit ? 'edit' : 'view')

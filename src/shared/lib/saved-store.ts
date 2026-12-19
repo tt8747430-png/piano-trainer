@@ -212,10 +212,52 @@ function moveSaves(storage: Storage, from: string, to: string) {
   }
 }
 
+export interface TakenSave {
+  readonly key: string
+  readonly version: number
+  readonly steps: SaveSteps
+  readonly field: string
+  readonly at: number
+}
+
+function forwardTo(saved: { state: unknown; version: number }, to: number, steps: SaveSteps) {
+  return saved.version === to ? saved.state : carryForward(saved.state, saved.version, to, steps)
+}
+
+function takeIn(
+  storage: Storage,
+  key: string,
+  version: number,
+  steps: SaveSteps,
+  taken: TakenSave,
+) {
+  const json = storage.getItem(taken.key)
+  const ownJson = storage.getItem(key)
+  const own = ownJson === null ? null : savedIn(ownJson)
+  if (json === null || (own !== null && own.version > version)) return
+  const old = savedIn(json)
+  const aside = `${taken.key}.v${old?.version ?? 'unknown'}`
+  if (storage.getItem(aside) === null) storage.setItem(aside, json)
+  storage.removeItem(taken.key)
+  const carried = old ? forwardTo(old, taken.version, taken.steps) : DISCARDED
+  const step = steps[taken.at]
+  if (carried === DISCARDED || !step) return
+  keepOtherVersion(storage, key, version)
+  const later = own !== null && own.version > taken.at
+  const state = own ? forwardTo(own, later ? version : taken.at, steps) : {}
+  if (state === DISCARDED) return
+  const into = { ...(isRecord(state) ? state : {}), [taken.field]: carried }
+  storage.setItem(
+    key,
+    JSON.stringify(later ? { state: step(into), version } : { state: into, version: taken.at }),
+  )
+}
+
 export function createSavedStore<State>(
   {
     key,
     movedFrom,
+    takes,
     version,
     initial,
     read,
@@ -225,6 +267,7 @@ export function createSavedStore<State>(
   }: {
     key: string
     movedFrom?: string
+    takes?: TakenSave
     version: number
     initial: State
     read: (saved: unknown, current: State, setAside: (part: unknown) => void) => State
@@ -235,6 +278,7 @@ export function createSavedStore<State>(
   { storage = safeLocalStorage(), otherTabs = window, signal }: SavingOptions = {},
 ): StoreApi<State> {
   if (movedFrom !== undefined) moveSaves(storage, movedFrom, key)
+  if (takes !== undefined) takeIn(storage, key, version, steps, takes)
   keepOtherVersion(storage, key, version)
   const setAside = setAsideIn(storage, key, version)
   const store = createStore<State>()(
