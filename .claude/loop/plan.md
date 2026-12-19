@@ -145,7 +145,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [rename-lines] "Line" meaning a system deeper in code (Draft.sections[].lines, line-music, LineOverlay, lineEnds) → system; with T12
 - [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
-- [ ] [consolidation-T13] Chords named in the song's key, spelled by the key (done c7a01cb39 and the leading-tone dim7; Key.mode moved to [after-step8]) (`.claude/loop/consolidation/tasks.md` T13)
 - [ ] [consolidation-T14] All the readings (`.claude/loop/consolidation/tasks.md` T14)
 - [ ] [consolidation-T15] "Name chords" as a windowed analysis (`.claude/loop/consolidation/tasks.md` T15)
 - [ ] [consolidation-T16] MIDI import: chord symbols and key over time (`.claude/loop/consolidation/tasks.md` T16)
