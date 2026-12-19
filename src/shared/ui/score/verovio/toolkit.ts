@@ -67,6 +67,8 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
     extenderThickness,
     wordGap,
     fingeringSize,
+    barlineThickness,
+    endingLineThickness,
   } = style ?? NOTATION_STYLE
   const flat = slurCurvature === 'flat'
   return {
@@ -96,6 +98,8 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
     lyricLineThickness: extenderThickness * HALF_SPACES,
     lyricWordSpace: wordGap * HALF_SPACES,
     fingeringScale: fingeringSize / 100,
+    barLineWidth: barlineThickness * HALF_SPACES,
+    repeatEndingLineThickness: endingLineThickness * HALF_SPACES,
   }
 }
 

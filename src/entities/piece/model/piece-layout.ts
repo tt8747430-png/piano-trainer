@@ -49,6 +49,8 @@ import {
   ENGRAVING_RANGE,
   ENGRAVING_MEASURES,
   MULTI_REST_STYLES,
+  KEY_CANCELLATIONS,
+  type KeyCancellation,
   type MultiRestStyle,
   type BeamSlant,
   type SlurCurvature,
@@ -158,6 +160,9 @@ export interface NotationRules {
   readonly wordGap?: number
   readonly fingeringSize?: number
   readonly multiRestStyle?: MultiRestStyle
+  readonly keyCancellation?: KeyCancellation
+  readonly barlineThickness?: number
+  readonly endingLineThickness?: number
 }
 
 export const VOICE_RESTS = ['shown', 'hidden'] as const
@@ -197,6 +202,9 @@ const STANDARD_NOTATION: FullNotation = {
   wordGap: NOTATION_STYLE.wordGap,
   fingeringSize: NOTATION_STYLE.fingeringSize,
   multiRestStyle: NOTATION_STYLE.multiRestStyle,
+  keyCancellation: NOTATION_STYLE.keyCancellation,
+  barlineThickness: NOTATION_STYLE.barlineThickness,
+  endingLineThickness: NOTATION_STYLE.endingLineThickness,
 }
 
 export const NOTATION_RULES = [
@@ -228,6 +236,9 @@ export const NOTATION_RULES = [
   'wordGap',
   'fingeringSize',
   'multiRestStyle',
+  'keyCancellation',
+  'barlineThickness',
+  'endingLineThickness',
 ] as const satisfies readonly (keyof NotationRules)[]
 
 export type CondenseGroups = readonly (readonly string[])[]
@@ -344,6 +355,7 @@ export function savedNotation(saved: unknown): NotationRules | undefined {
   keep('beamSlant', oneOf(BEAM_SLANTS, saved.beamSlant))
   keep('slurCurvature', oneOf(SLUR_CURVATURES, saved.slurCurvature))
   keep('multiRestStyle', oneOf(MULTI_REST_STYLES, saved.multiRestStyle))
+  keep('keyCancellation', oneOf(KEY_CANCELLATIONS, saved.keyCancellation))
   const stems = savedVoiceStems(saved.voiceStems)
   if (stems) kept.voiceStems = stems
   return Object.keys(kept).length > 0 ? kept : undefined
@@ -537,6 +549,9 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   wordGap: v.optional(within(ENGRAVING_RANGE.wordGap)),
   fingeringSize: v.optional(within(ENGRAVING_RANGE.fingeringSize)),
   multiRestStyle: v.optional(v.picklist(MULTI_REST_STYLES)),
+  keyCancellation: v.optional(v.picklist(KEY_CANCELLATIONS)),
+  barlineThickness: v.optional(within(ENGRAVING_RANGE.barlineThickness)),
+  endingLineThickness: v.optional(within(ENGRAVING_RANGE.endingLineThickness)),
   voiceStems: v.optional(
     v.strictObject({
       1: v.optional(v.picklist(STEM_WAYS)),

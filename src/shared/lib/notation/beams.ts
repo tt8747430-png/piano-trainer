@@ -57,6 +57,9 @@ export interface NotationStyle {
   readonly wordGap: number
   readonly fingeringSize: number
   readonly multiRestStyle: MultiRestStyle
+  readonly keyCancellation: KeyCancellation
+  readonly barlineThickness: number
+  readonly endingLineThickness: number
 }
 
 export const BEAM_SLANTS = ['slanted', 'flat'] as const
@@ -81,6 +84,8 @@ export const ENGRAVING_RANGE = {
   extenderThickness: { min: 0.05, max: 0.25, step: 0.01, standard: 0.13 },
   wordGap: { min: 0, max: 3, step: 0.1, standard: 0.6 },
   fingeringSize: { min: 25, max: 100, step: 5, standard: 75 },
+  barlineThickness: { min: 0.08, max: 0.4, step: 0.01, standard: 0.15 },
+  endingLineThickness: { min: 0.05, max: 0.5, step: 0.01, standard: 0.08 },
 } as const
 export const PERCENT_MEASURES: readonly EngravingMeasure[] = [
   'graceScale',
@@ -105,7 +110,11 @@ export const ENGRAVING_MEASURES = [
   'extenderThickness',
   'wordGap',
   'fingeringSize',
+  'barlineThickness',
+  'endingLineThickness',
 ] satisfies readonly EngravingMeasure[]
+export const KEY_CANCELLATIONS = ['toOpen', 'always', 'never'] as const
+export type KeyCancellation = (typeof KEY_CANCELLATIONS)[number]
 export const MULTI_REST_STYLES = ['hBar', 'symbols'] as const
 export type MultiRestStyle = (typeof MULTI_REST_STYLES)[number]
 
@@ -137,6 +146,9 @@ export const NOTATION_STYLE: NotationStyle = {
   wordGap: ENGRAVING_RANGE.wordGap.standard,
   fingeringSize: ENGRAVING_RANGE.fingeringSize.standard,
   multiRestStyle: 'hBar',
+  keyCancellation: 'toOpen',
+  barlineThickness: ENGRAVING_RANGE.barlineThickness.standard,
+  endingLineThickness: ENGRAVING_RANGE.endingLineThickness.standard,
 }
 
 interface BeamPlan {

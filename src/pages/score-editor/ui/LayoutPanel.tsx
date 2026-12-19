@@ -61,6 +61,7 @@ import {
   ENGRAVING_RANGE,
   PERCENT_MEASURES,
   MULTI_REST_STYLES,
+  KEY_CANCELLATIONS,
   type EngravingMeasure,
   type TextFont,
   isBuiltInTemplate,
@@ -139,6 +140,8 @@ const LINE_MEASURES = [
   'graceScale',
   'ledgerThickness',
   'ledgerLength',
+  'barlineThickness',
+  'endingLineThickness',
 ] satisfies readonly EngravingMeasure[]
 const MARK_MEASURES = [
   'articulationDistance',
@@ -1093,6 +1096,17 @@ export function LayoutPanel() {
                 label: t(`layout.quarterToneChoices.${each}`),
               }))}
               onChange={(quarterTones) => setRule({ quarterTones })}
+            />
+            <span>{t('layout.keyCancellation')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.keyCancellation')}
+              value={layout.keyCancellation}
+              options={KEY_CANCELLATIONS.map((each) => ({
+                value: each,
+                label: t(`layout.keyCancellationChoices.${each}`),
+              }))}
+              onChange={(keyCancellation) => setRule({ keyCancellation })}
             />
           </>,
         )}

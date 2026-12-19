@@ -703,12 +703,20 @@
       "verseGap": "Интервал между куплетами",
       "extenderThickness": "Толщина линии распева",
       "wordGap": "Промежуток между словами",
-      "fingeringSize": "Размер аппликатуры"
+      "fingeringSize": "Размер аппликатуры",
+      "barlineThickness": "Толщина тактовой черты",
+      "endingLineThickness": "Толщина линии вольты"
     },
     "multiRestStyle": "Многотактовые паузы",
     "multiRestStyleChoices": {
       "hBar": "Горизонтальная черта",
       "symbols": "Знаками пауз"
+    },
+    "keyCancellation": "Бекары отмены при смене тональности",
+    "keyCancellationChoices": {
+      "toOpen": "Только при переходе к тональности без знаков",
+      "always": "При каждой смене тональности",
+      "never": "Никогда"
     }
   },
   "panel": {

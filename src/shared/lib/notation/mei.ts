@@ -67,7 +67,7 @@ import {
   type StaffId,
 } from './types'
 import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
-import { barStartOf, beamedStems, beamPlan, type NotationStyle } from './beams'
+import { barStartOf, beamedStems, beamPlan, NOTATION_STYLE, type NotationStyle } from './beams'
 import { isUsualTuplet, ticksOf } from './values'
 import { escapeXml } from './escape'
 import { faceAttrs, facedText, rendOf, styledStaffText } from './text-mei'
@@ -264,7 +264,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
       ending = measure
     }
     const before = index > from ? score.measures[index - 1] : undefined
-    const changes = before ? changedAttrs(score, measure, before) : ''
+    const changes = before ? changedAttrs(score, measure, before, options.style) : ''
     const keys = before && changes.includes('key.sig') ? staffKeys(score, measure, staves) : ''
     if (changes)
       body.push(
@@ -279,7 +279,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   }
   if (ending !== undefined) body.push('</ending>')
   const last = score.measures.at(-1)
-  if (options.next && last) body.push(courtesy(score, last, options.next, staves))
+  if (options.next && last) body.push(courtesy(score, last, options.next, staves, options.style))
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -432,7 +432,17 @@ const meterAttrs = (
   return `meter.count="${figures.count}" meter.unit="${figures.unit}"${symbol ? ` meter.sym="${symbol}"` : ''}`
 }
 
-function changedAttrs(score: Score, measure: NextLine, before: NextLine): string {
+const cancels = (style: NotationStyle | undefined, from: number, to: number): boolean => {
+  const rule = style?.keyCancellation ?? NOTATION_STYLE.keyCancellation
+  return from !== 0 && (rule === 'always' || (rule === 'toOpen' && to === 0))
+}
+
+function changedAttrs(
+  score: Score,
+  measure: NextLine,
+  before: NextLine,
+  style: NotationStyle | undefined,
+): string {
   const time =
     measure.movement === true ||
     before.time.count !== measure.time.count ||
@@ -440,7 +450,9 @@ function changedAttrs(score: Score, measure: NextLine, before: NextLine): string
       ? ` ${meterAttrs(measure.time, score, measure.meterChange)}`
       : ''
   const keyOf = (m: NextLine) => keySignature(m.key ?? score.key)
-  const key = keyOf(before) !== keyOf(measure) ? ` key.sig="${keySig(keyOf(measure))}"` : ''
+  const [from, to] = [keyOf(before), keyOf(measure)]
+  const cancel = cancels(style, from, to) ? ' keysig.cancelaccid="before"' : ''
+  const key = from !== to ? ` key.sig="${keySig(to)}"${cancel}` : ''
   return `${time}${key}`
 }
 
@@ -457,8 +469,14 @@ const staffKeys = (score: Score, measure: NextLine, staves: readonly StaffId[]):
     })
     .join('')
 
-function courtesy(score: Score, last: Measure, next: NextLine, staves: readonly StaffId[]): string {
-  const attrs = changedAttrs(score, next, last)
+function courtesy(
+  score: Score,
+  last: Measure,
+  next: NextLine,
+  staves: readonly StaffId[],
+  style: NotationStyle | undefined,
+): string {
+  const attrs = changedAttrs(score, next, last, style)
   const keyed = attrs.includes('key.sig')
   const clefs = staves
     .map((staff, index) => {

@@ -87,6 +87,8 @@ export {
   ENGRAVING_MEASURES,
   PERCENT_MEASURES,
   MULTI_REST_STYLES,
+  KEY_CANCELLATIONS,
+  type KeyCancellation,
   type MultiRestStyle,
   type EngravingMeasure,
   type BeamSlant,

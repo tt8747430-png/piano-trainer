@@ -695,12 +695,20 @@
       "verseGap": "Gap between verses",
       "extenderThickness": "Extender line thickness",
       "wordGap": "Gap between words",
-      "fingeringSize": "Fingering size"
+      "fingeringSize": "Fingering size",
+      "barlineThickness": "Barline thickness",
+      "endingLineThickness": "Ending line thickness"
     },
     "multiRestStyle": "Multi-bar rests",
     "multiRestStyleChoices": {
       "hBar": "H-bar",
       "symbols": "Rest symbols"
+    },
+    "keyCancellation": "Cancellation naturals",
+    "keyCancellationChoices": {
+      "toOpen": "Only to a key without sharps or flats",
+      "always": "At every key change",
+      "never": "Never"
     }
   },
   "panel": {
