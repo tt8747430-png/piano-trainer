@@ -295,8 +295,5 @@ function spelledChord(rootPc: PitchClass, parts: ChordParts, key: Key | undefine
   const own = buildChord(builtRootSpelling(rootPc, parts), parts)
   const keyRoot = key && keyTones(key).find((tone) => tone.pitchClass === rootPc)?.note
   if (!keyRoot) return own
-  const inKey = buildChord(keyRoot, parts)
-  const doubled = (chord: BuiltChord) =>
-    chord.tones.some((tone) => Math.abs(tone.note.accidental) > 1)
-  return doubled(inKey) && !doubled(own) ? own : inKey
+  return buildChord(keyRoot, parts)
 }

@@ -6,7 +6,15 @@ import {
   type EditMode,
   type EditorState,
 } from '@/features/edit-score'
-import { barAt, barsOf, chordAt, meterAt, totalTicks, type DraftNote } from '@/entities/piece'
+import {
+  barAt,
+  barsOf,
+  chordAt,
+  keyAt,
+  meterAt,
+  totalTicks,
+  type DraftNote,
+} from '@/entities/piece'
 import {
   barTicks,
   printedBarNumber,
@@ -111,7 +119,12 @@ function placeSaid(
     const same = notes.every((n) => n.durationTicks === first.durationTicks)
     const value = same ? valueOf(first.durationTicks, draft.meter) : null
     const found =
-      notes === all ? nameChords(all.map((n) => n.midi).sort((a, b) => a - b))[0] : undefined
+      notes === all
+        ? nameChords(
+            all.map((n) => n.midi).sort((a, b) => a - b),
+            keyAt(draft, caret),
+          )[0]
+        : undefined
     const harmony = found ? { harmony: printedSymbol(found.symbol) } : {}
     return { kind: 'notes', ...at, what: names(notes, shift), value, ...harmony }
   }

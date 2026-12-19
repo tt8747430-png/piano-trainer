@@ -50,6 +50,16 @@ describe('the chord namer, golden table', () => {
     expect(named('D#4 F#4 A#4')).toEqual(['E♭m'])
   })
 
+  it('keeps the key’s spelling of the root: A♭ C D F♯ in C minor is A♭7♭5', () => {
+    expect(named('Ab3 C4 D4 F#4', 'Cm')[0]).toBe('A♭7♭5')
+  })
+  it('keeps the key’s G♯: G♯ C E in E major is G♯+', () => {
+    expect(named('G#3 C4 E4', 'E')[0]).toBe('G#+')
+  })
+  it('spells one pitch one way in one list: C E♭ G♭ A in E♭ offers no D♯°7', () => {
+    expect(named('C4 Eb4 Gb4 A4', 'Eb')).not.toContain('D#°7/C')
+  })
+
   it('names nothing for fewer than three notes', () => {
     expect(named('C4 E4')).toEqual([])
   })
@@ -62,15 +72,6 @@ describe('the chord namer, known gaps (each flips when its task fixes it)', () =
       expect(named('B3 D4 F4 G#4', 'Am')[0]).toBe('G#°7/B')
     },
   )
-  it.fails('keeps the key’s spelling of the root: A♭ C D F♯ in C minor is A♭7♭5', () => {
-    expect(named('Ab3 C4 D4 F#4', 'Cm')[0]).toBe('A♭7♭5')
-  })
-  it.fails('keeps the key’s G♯: G♯ C E in E major is G♯+', () => {
-    expect(named('G#3 C4 E4', 'E')[0]).toBe('G#+')
-  })
-  it.fails('spells one pitch one way in one list: C E♭ G♭ A in E♭ offers no D♯°7', () => {
-    expect(named('C4 Eb4 Gb4 A4', 'Eb')).not.toContain('D#°7/C')
-  })
   it.fails('names a dyad as Dorico does: C E is C', () => {
     expect(named('C4 E4')).toEqual(['C'])
   })

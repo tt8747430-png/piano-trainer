@@ -1,16 +1,26 @@
-import { MIDDLE_C, nameChords, readChordSymbol, type Chord, type Midi } from '@/shared/lib/music'
+import {
+  MIDDLE_C,
+  nameChords,
+  readChordSymbol,
+  type Chord,
+  type Key,
+  type Midi,
+} from '@/shared/lib/music'
 import { stepOf } from './caret-moves'
 import { setChord } from './chords'
 import { commit } from './history'
-import { isHandLayer, barAt, totalTicks } from '@/entities/piece'
+import { isHandLayer, barAt, keyAt, totalTicks } from '@/entities/piece'
 import { addToChord, insertNotes, makeRoom, notesAt, repitchNotes, writeNotes } from './notes'
 import { withRatio } from './ratios'
 import type { EditorState, Struck } from './state'
 
 const STRUCK_TOGETHER_MS = 100
 
-export function chordOfKeys(keys: readonly Midi[]): Chord | undefined {
-  for (const found of nameChords([...keys].sort((a, b) => a - b))) {
+export function chordOfKeys(keys: readonly Midi[], key: Key): Chord | undefined {
+  for (const found of nameChords(
+    [...keys].sort((a, b) => a - b),
+    key,
+  )) {
     const chord = readChordSymbol(found.symbol)
     if (chord) return chord
   }
@@ -63,7 +73,7 @@ export function keyPlayed(
   if (layer === 'chords') {
     const at = joining ? struck.at : caret
     const keys = joining ? [...struck.keys, key] : [key]
-    const chord = chordOfKeys(keys)
+    const chord = chordOfKeys(keys, keyAt(draft, at))
     const before = joining && struck.written
     const nextStruck: Struck = {
       at,
