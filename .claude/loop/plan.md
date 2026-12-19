@@ -133,7 +133,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step7] Instrument changes within a player; divisi (agent running)
-- [ ] [t8-step8] Flows as movements (`.claude/loop/consolidation/t8-step8.md`)
+- [ ] [t8-step8] Flows as movements (`.claude/loop/consolidation/t8-plan.md` › Step 8)
 - [ ] [t8-step9] Versions that share their music (`.claude/loop/consolidation/t8-step9.md`)
 - [ ] [consolidation-T8b] Chord sheets become songs, on T8's bar marks (`.claude/loop/consolidation/t7-plan.md` step 3)
 - [ ] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9)

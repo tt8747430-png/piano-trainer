@@ -1,13 +1,14 @@
 import { isRecord } from '@/shared/lib'
 import { musicOf, readMusic, type PieceMusic } from './music'
-import { parsePieceUpdate, type PieceRecord } from './piece-schema'
+import { parsePieceUpdate } from './piece-schema'
+import { savedPiece } from './flows'
 import { recordedFile } from './recording-file'
 import { readNote } from './song-facts'
 import { isDegreePiece, type ChartPiece, type Piece } from './types'
 
-export function pieceRecordBody(piece: Piece): PieceRecord {
-  if (!piece.recording) return piece
-  return { ...piece, recording: recordedFile(piece.recording) }
+export function pieceRecordBody(piece: Piece): object {
+  const body: object = isDegreePiece(piece) ? piece : savedPiece(piece)
+  return piece.recording ? { ...body, recording: recordedFile(piece.recording) } : body
 }
 export const pieceRecordMeta = (piece: Piece): Readonly<Record<string, unknown>> => ({
   title: piece.title,
@@ -42,6 +43,7 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
     players: _players,
     groups: _groups,
     layouts: _layouts,
+    flow: _flow,
     ...own
   } = piece
   const { title: _title, ...written } = music

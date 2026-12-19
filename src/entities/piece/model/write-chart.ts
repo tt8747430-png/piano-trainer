@@ -59,7 +59,6 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
   return [
     ...changeTokens(bar),
     ...(bar.frameBreak ? [FRAME_BREAK_TOKEN] : []),
-    ...(bar.movement ? ['Mvt'] : []),
     ...(bar.uncounted ? ['Uncounted'] : []),
     ...(bar.numberFrom ? [`No${bar.numberFrom}`] : []),
     ...(bar.rehearsalMark ? ['Reh'] : []),

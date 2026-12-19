@@ -51,6 +51,7 @@ export {
   type EditorAction,
   type EditorState,
 } from './model/state'
+export type { MovementEdit } from './model/movements'
 export {
   canTie,
   carriesAccidental,

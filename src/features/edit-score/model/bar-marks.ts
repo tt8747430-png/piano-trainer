@@ -20,6 +20,7 @@ import {
   type DraftNote,
 } from '@/entities/piece'
 import { withBar } from './notes'
+import { editMovements } from './movements'
 
 export const BARLINE_CHOICES = [
   'repeatStart',
@@ -113,15 +114,7 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
   if (choice === 'multiRest') return multiRest(draft, { from, to })
   const barline = BARLINE_OF[choice]
   const ending = ENDING_OF[choice]
-  if (choice === 'movement') {
-    if (from === 0) return draft
-    const marked = withBar(draft, from, (bar) => toggled(bar, 'movement', true))
-    if (!barMarkOn(marked, from, 'movement')) return marked
-    return withSystemBreak(
-      withBar(marked, from - 1, (bar) => withMark(bar, 'barline', 'final')),
-      from,
-    )
-  }
+  if (choice === 'movement') return editMovements(draft, { kind: 'split', bar: from })
   if (choice === 'frameBreak') {
     const marked = withBar(draft, from, (bar) => toggled(bar, choice, true))
     return marked.sections === draft.sections || !barMarkOn(marked, from, 'frameBreak')

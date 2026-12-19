@@ -4,6 +4,9 @@ export {
   pieceKey,
   type ChartPiece,
   type Entry,
+  type Flow,
+  type FlowCast,
+  type FlowId,
   type Listing,
   type Piece,
   type PieceId,
@@ -38,6 +41,24 @@ export {
   sectionCount,
 } from './model/chart'
 export { musicOf, pieceInVersion, readMusic, sameMusic, type PieceMusic } from './model/music'
+export {
+  addFlow,
+  deleteFlow,
+  FIRST_FLOW,
+  FLOW_TITLE_MAX,
+  flowCasts,
+  flowOf,
+  focusFlow,
+  hasFlows,
+  isFlowId,
+  moveFlow,
+  renameFlow,
+  savedMusic,
+  savedPiece,
+  songFlows,
+  type SavedMusic,
+} from './model/flows'
+export { focusPiece, splitFlow } from './model/flow-edits'
 export { MOST_BARS_IN_AN_ODD_BAR } from './model/parse-chart'
 export { HAND_IDS, type HandId } from './model/parse-hands'
 export {

@@ -107,6 +107,7 @@ interface MusicXmlGroup {
 
 export interface MusicXmlOptions {
   readonly title?: string
+  readonly movement?: string
   readonly composer?: string
   readonly lyricist?: string
   readonly arranger?: string
@@ -333,7 +334,9 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
     '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">',
     '<score-partwise version="4.0">',
     options.title ? tag('work', {}, text('work-title', options.title)) : '',
-    options.title ? text('movement-title', options.title) : '',
+    options.movement || options.title
+      ? text('movement-title', options.movement || options.title || '')
+      : '',
     identification,
     defaultsOf(options.page, score.concert !== undefined),
     tag('part-list', {}, partList),

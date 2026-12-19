@@ -75,7 +75,6 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
   const bars: LabelledBar[] = barsOf(draft).map((placed) => ({
     section: placed.section,
     ...(placed.index === 0 ? { tempo: draft.tempo } : {}),
-    ...(placed.bar.movement ? { movement: true } : {}),
     ...(placed.bar.uncounted ? { uncounted: true } : {}),
     ...(placed.bar.numberFrom ? { numberFrom: placed.bar.numberFrom } : {}),
   }))

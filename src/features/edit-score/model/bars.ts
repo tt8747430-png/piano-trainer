@@ -392,7 +392,6 @@ function playedBar(bar: DraftBar, pass: number): DraftBar {
     barline,
     rehearsalMark,
     frameBreak,
-    movement,
     ...rest
   } = bar
   const kept = barline === 'repeat' || barline === 'final' ? undefined : barline
@@ -401,7 +400,6 @@ function playedBar(bar: DraftBar, pass: number): DraftBar {
     ...(kept && { barline: kept }),
     ...(pass === 1 && rehearsalMark !== undefined && { rehearsalMark }),
     ...(pass === 1 && frameBreak && { frameBreak }),
-    ...(pass === 1 && movement && { movement }),
     chords: rest.chords.map((chord) => ({ ...chord })),
   }
 }

@@ -1,5 +1,7 @@
 import {
+  flowOf,
   readSharedSong,
+  renameFlow,
   savedHeader,
   songTitle,
   TITLE_MAX,
@@ -72,5 +74,8 @@ export function songOfMusicXml(
     return { ok: false, problem: 'broken', thrown }
   }
   if (!song) return { ok: false, problem: 'broken' }
-  return { ok: true, song, leftOut, named: score.named }
+  const music = score.movement
+    ? renameFlow(song.music, flowOf(song.music).id, score.movement)
+    : song.music
+  return { ok: true, song: { ...song, music }, leftOut, named: score.named }
 }

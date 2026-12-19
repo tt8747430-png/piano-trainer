@@ -1,3 +1,4 @@
+import type { MovementEdit } from './movements'
 import type {
   ChordLook,
   CurveSide,
@@ -276,6 +277,7 @@ export type EditorAction =
   | { readonly type: 'moveInstrumentUp'; readonly player: PlayerId; readonly at: number }
   | { readonly type: 'removeInstrument'; readonly player: PlayerId; readonly at: number }
   | { readonly type: 'divisi'; readonly parts: number }
+  | { readonly type: 'movement'; readonly edit: MovementEdit }
   | { readonly type: 'unison' }
   | { readonly type: 'moveStaff'; readonly from: number; readonly to: number }
   | { readonly type: 'orderStaves'; readonly order: readonly number[] }

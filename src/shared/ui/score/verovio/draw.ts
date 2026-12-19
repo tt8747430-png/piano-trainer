@@ -158,6 +158,7 @@ interface PageDrawing {
   readonly layoutName?: string | undefined
   readonly pages?: LayoutPages | undefined
   readonly frameBreaks: boolean
+  readonly firstPage?: number
 }
 
 interface Run {
@@ -321,7 +322,7 @@ export async function pageGraphics(score: Score, options: PageDrawing): Promise<
   const serializer = new XMLSerializer()
   return pages.map((svg, at) => {
     const element = pageElement(svg, document)
-    finishPage(element, score, options, at + 1)
+    finishPage(element, score, options, (options.firstPage ?? 1) + at)
     markHidden(element, score, false)
     for (const mark of element.querySelectorAll('.mark-not-printed, .note-shape')) mark.remove()
     element.setAttribute('xmlns', SVG)

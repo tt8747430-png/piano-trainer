@@ -136,6 +136,10 @@
     }
   },
   "tools": "Tools",
+  "movement": {
+    "title": "Movement",
+    "untitled": "Movement {{n}}"
+  },
   "transpose": {
     "title": "Transpose",
     "down": "Down a semitone",
