@@ -96,16 +96,16 @@ type PageMargins = Readonly<Record<MarginSide, number>>
 
 export const HIDE_EMPTY = ['never', 'afterFirst', 'always'] as const
 type HideEmpty = (typeof HIDE_EMPTY)[number]
-export const MEASURE_NUMBERS = ['every', 'five', 'ten', 'system', 'none'] as const
-type MeasureNumbers = (typeof MEASURE_NUMBERS)[number]
+export const BAR_NUMBERINGS = ['every', 'five', 'ten', 'system', 'none'] as const
+type BarNumbering = (typeof BAR_NUMBERINGS)[number]
 export const CHORD_PLACES = ['above', 'between'] as const
 export const TEMPO_LOOKS = ['mark', 'approx', 'words'] as const
 const TRANSLATED_VERSES = { min: 1, max: 6 } as const
 export type TempoLook = (typeof TEMPO_LOOKS)[number]
 type ChordPlace = (typeof CHORD_PLACES)[number]
 const CHORDS_BETWEEN_ROOM = 4
-export const LAST_LINES = ['never', 'pastHalf', 'always'] as const
-export type LastLine = (typeof LAST_LINES)[number]
+export const LAST_SYSTEMS = ['never', 'pastHalf', 'always'] as const
+export type LastSystem = (typeof LAST_SYSTEMS)[number]
 export const MUSIC_FONTS = ['Bravura', 'Petaluma', 'Leland'] as const
 type MusicFont = (typeof MUSIC_FONTS)[number]
 
@@ -175,8 +175,8 @@ export interface LayoutFormat {
   readonly staffSpace?: number
   readonly systemSpace?: number
   readonly noteSpacing?: number
-  readonly measureNumbers?: MeasureNumbers
-  readonly lastLine?: LastLine
+  readonly barNumbers?: BarNumbering
+  readonly lastSystem?: LastSystem
   readonly lyricsPlace?: LyricsPlace
   readonly pages?: LayoutPages
   readonly chordPrint?: ChordPrint
@@ -211,8 +211,8 @@ const STANDARD_LAYOUT: FullLayout = {
   staffSpace: STAFF_SPACE.standard,
   systemSpace: SYSTEM_SPACE.standard,
   noteSpacing: NOTE_SPACING.standard,
-  measureNumbers: 'system',
-  lastLine: 'pastHalf',
+  barNumbers: 'system',
+  lastSystem: 'pastHalf',
   lyricsPlace: NOTATION_STYLE.lyricsPlace,
   pages: {},
   chordPrint: CHORD_PRINT,
@@ -334,8 +334,8 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   keep('staffSpace', inRange(saved.staffSpace, STAFF_SPACE))
   keep('systemSpace', inRange(saved.systemSpace, SYSTEM_SPACE))
   keep('noteSpacing', inRange(saved.noteSpacing, NOTE_SPACING))
-  keep('measureNumbers', oneOf(MEASURE_NUMBERS, saved.measureNumbers))
-  keep('lastLine', oneOf(LAST_LINES, saved.lastLine))
+  keep('barNumbers', oneOf(BAR_NUMBERINGS, saved.barNumbers))
+  keep('lastSystem', oneOf(LAST_SYSTEMS, saved.lastSystem))
   keep('lyricsPlace', oneOf(LYRICS_PLACES, saved.lyricsPlace))
   keep('pages', savedLayoutPages(saved.pages))
   keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
@@ -473,8 +473,8 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   staffSpace: v.optional(within(STAFF_SPACE)),
   systemSpace: v.optional(within(SYSTEM_SPACE)),
   noteSpacing: v.optional(within(NOTE_SPACING)),
-  measureNumbers: v.optional(v.picklist(MEASURE_NUMBERS)),
-  lastLine: v.optional(v.picklist(LAST_LINES)),
+  barNumbers: v.optional(v.picklist(BAR_NUMBERINGS)),
+  lastSystem: v.optional(v.picklist(LAST_SYSTEMS)),
   lyricsPlace: v.optional(v.picklist(LYRICS_PLACES)),
   pages: v.optional(layoutPagesSchema),
   chordPrint: v.optional(

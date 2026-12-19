@@ -17,7 +17,7 @@ import {
 import type { ScoreEvent } from './types'
 import { ticksOf } from './values'
 
-export const BEAM_GROUPINGS = ['meter', 'beat'] as const
+export const BEAM_GROUPINGS = ['timeSignature', 'beat'] as const
 export type BeamGrouping = (typeof BEAM_GROUPINGS)[number]
 export const BEAM_RESTS = ['break', 'over', 'stemlets'] as const
 export type BeamRests = (typeof BEAM_RESTS)[number]
@@ -41,7 +41,7 @@ export interface NotationStyle {
 }
 
 export const NOTATION_STYLE: NotationStyle = {
-  beams: 'meter',
+  beams: 'timeSignature',
   beamRests: 'break',
   tupletNumber: 'number',
   tupletBracket: 'auto',
@@ -59,7 +59,7 @@ interface BeamPlan {
 function eighthsGroups(time: TimeSignature, meter: Meter, grouping: BeamGrouping): Tick[] {
   const own = (time.parts && additiveMeter(time.parts, time.unit)) ?? meterOf(time.count, time.unit)
   if (!own || isCompound(meter) !== isCompound(own)) return [TICKS_PER_BEAT]
-  if (time.grouping && grouping === 'meter')
+  if (time.grouping && grouping === 'timeSignature')
     return time.grouping.map((each) => (each * 8 * eighthTicks(own)) / time.unit)
   if (grouping === 'beat') return time.unit === 4 ? [TICKS_PER_BEAT] : meterBeats(own)
   if (time.parts) return meterBeats(own)
@@ -102,7 +102,7 @@ export function beamPlan(
   meter: Meter,
   time: TimeSignature,
   barStart: Tick,
-  grouping: BeamGrouping = 'meter',
+  grouping: BeamGrouping = 'timeSignature',
   rests: BeamRests = 'break',
 ): BeamPlan {
   const at = (index: number) => (events[index]?.tick ?? 0) - barStart
@@ -173,7 +173,7 @@ export function beamPlan(
 export const beamGroupAt = (
   meter: Meter,
   tick: Tick,
-  grouping: BeamGrouping = 'meter',
+  grouping: BeamGrouping = 'timeSignature',
   beats?: readonly number[],
 ): number =>
   groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter, beats), meter, grouping), tick)

@@ -25,7 +25,7 @@ export function StaffMenu({
   const leadSheet = useEditorState((state) => state.draft.leadSheet)
   const inSight = rowsInSight(
     { staves: heads, leadSheet },
-    { chordNames: false, hidden: EVERY_STAFF },
+    { chordSymbols: false, hidden: EVERY_STAFF },
   )
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
   const [renaming, setRenaming] = useState(false)

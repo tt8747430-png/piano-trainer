@@ -50,8 +50,8 @@ interface Written {
 function CoverChoice({ course, onChange }: { course: Written; onChange: (next: Written) => void }) {
   const { t } = useTranslation(['learn', 'songs'])
   const value = t('learn:personal.coverValue', {
-    picture: t(`songs:folder.pictures.${course.look.picture}`),
-    paint: t(`songs:folder.paints.${course.look.paint}`),
+    picture: t(`songs:playlist.pictures.${course.look.picture}`),
+    paint: t(`songs:playlist.paints.${course.look.paint}`),
   })
   const [open, setOpen] = useState(false)
   return (

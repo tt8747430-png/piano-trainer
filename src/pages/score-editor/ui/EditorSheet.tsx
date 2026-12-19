@@ -373,7 +373,7 @@ export function EditorSheet({
     (move: 'push' | 'pull', tick: Tick, end: Tick) => {
       const { draft: now } = store.getState()
       dispatch({
-        type: 'lineEnd',
+        type: 'systemEnd',
         move,
         from: barAt(now, tick).index,
         next: barAt(now, end).index,
@@ -504,7 +504,7 @@ export function EditorSheet({
                     onDeselect={onDeselect}
                     placesOf={placesOf}
                     tapsOf={tapsOf}
-                    chordNames={view.chordNames}
+                    chordSymbols={view.chordSymbols}
                     fingers={view.fingers}
                     names={named}
                     lyrics={view.lyrics}

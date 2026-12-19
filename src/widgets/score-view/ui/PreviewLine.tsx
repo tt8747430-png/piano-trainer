@@ -29,7 +29,7 @@ export function PreviewLine({ draft }: { draft: Draft }) {
             onDeselect={NOTHING}
             placesOf={NO_TICKS}
             tapsOf={NO_TICKS}
-            chordNames={shown.chordNames}
+            chordSymbols={shown.chordSymbols}
             lyrics={shown.lyrics}
             edit={shownAsPrinted}
             view="panorama"

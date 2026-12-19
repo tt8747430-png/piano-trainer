@@ -20,7 +20,7 @@
   "groups": {
     "practice": "Practice",
     "songs": "Songs",
-    "folders": "Playlists",
+    "playlists": "Playlists",
     "lessons": "Lessons"
   }
 }

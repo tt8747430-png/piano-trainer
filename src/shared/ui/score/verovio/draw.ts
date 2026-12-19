@@ -232,7 +232,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, 
   turnBeamlets(element, score)
   drawStresses(element)
   giveMarkLooks(element)
-  if (page.measureNumbers === 'none')
+  if (page.barNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
 }
 

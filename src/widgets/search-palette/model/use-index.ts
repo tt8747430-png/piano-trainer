@@ -34,7 +34,7 @@ export function useIndexNames(): IndexNames {
       scale: (kind) => nameScale(kind),
       scaleOn,
       key,
-      songCount: (count) => t('songs:folder.songCount', { count }),
+      songCount: (count) => t('songs:playlist.songCount', { count }),
     }),
     [t, i18n, page, key, scaleOn, nameQuality, nameScale],
   )

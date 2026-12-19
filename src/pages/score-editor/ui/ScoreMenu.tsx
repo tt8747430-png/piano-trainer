@@ -454,12 +454,12 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                 ])}
                 {sub(t('bars.menu'), [
                   item(
-                    t('bars.newLine'),
-                    act({ type: 'bars', edit: 'newLine' }),
-                    toolKeys('newLine'),
+                    t('bars.systemBreak'),
+                    act({ type: 'bars', edit: 'systemBreak' }),
+                    toolKeys('systemBreak'),
                   ),
                   item(t('barline.frameBreak'), act({ type: 'barMarks', choice: 'frameBreak' })),
-                  item(t('bars.oneLine'), act({ type: 'bars', edit: 'oneLine' })),
+                  item(t('bars.oneSystem'), act({ type: 'bars', edit: 'oneSystem' })),
                 ])}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
@@ -511,12 +511,12 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   toolKeys('barEnd'),
                 )}
                 {item(
-                  t('bars.newLine'),
-                  act({ type: 'bars', edit: 'newLine' }),
-                  toolKeys('newLine'),
+                  t('bars.systemBreak'),
+                  act({ type: 'bars', edit: 'systemBreak' }),
+                  toolKeys('systemBreak'),
                 )}
                 {item(t('barline.frameBreak'), act({ type: 'barMarks', choice: 'frameBreak' }))}
-                {item(t('bars.oneLine'), act({ type: 'bars', edit: 'oneLine' }))}
+                {item(t('bars.oneSystem'), act({ type: 'bars', edit: 'oneSystem' }))}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>

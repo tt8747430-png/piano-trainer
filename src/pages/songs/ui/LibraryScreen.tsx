@@ -87,14 +87,14 @@ export function LibraryScreen({
       <LibrarySearch
         filter={filter}
         screen={screen}
-        label={folder ? t('folder.search') : undefined}
+        label={folder ? t('playlist.search') : undefined}
         inBar={laptop}
       />
     )
   const count =
     empty || page.select.on ? null : (
       <CountSort
-        count={t('folder.songCount', { count: view.shown })}
+        count={t('playlist.songCount', { count: view.shown })}
         label={t('sort.label')}
         sort={page.sort}
         sorts={LIBRARY_SORTS.map((value) => ({ value, label: t(`sort.${value}`) }))}
@@ -116,7 +116,7 @@ export function LibraryScreen({
         folder={folder}
         all={all}
         search={laptop ? search : undefined}
-        count={empty ? undefined : t('folder.songCount', { count: view.shown })}
+        count={empty ? undefined : t('playlist.songCount', { count: view.shown })}
         edit={
           folder && renames
             ? {
@@ -172,7 +172,7 @@ export function LibraryScreen({
             }
             icon={Archive}
             paint="lilac"
-            title={t('folder.archivedCount', { count: archived })}
+            title={t('playlist.archivedCount', { count: archived })}
           />
         </div>
       ) : null}

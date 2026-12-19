@@ -9,34 +9,34 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 
-export const WIZARD_ACCIDENTALS = [-1, 0, 1] as const
-type WizardAccidental = (typeof WIZARD_ACCIDENTALS)[number]
+export const BUILDER_ACCIDENTALS = [-1, 0, 1] as const
+type BuilderAccidental = (typeof BUILDER_ACCIDENTALS)[number]
 
-export interface WizardChoice {
+export interface BuilderChoice {
   readonly letter: Letter
-  readonly accidental: WizardAccidental
+  readonly accidental: BuilderAccidental
   readonly quality: ChordQuality
   readonly inversion: number
 }
 
 const MOST_INVERSIONS = 4
 
-export const bassesOf = (choice: Omit<WizardChoice, 'inversion'>): readonly SpelledNote[] =>
+export const bassesOf = (choice: Omit<BuilderChoice, 'inversion'>): readonly SpelledNote[] =>
   spellChord(note(choice.letter, choice.accidental), choice.quality)
     .slice(1, MOST_INVERSIONS + 1)
     .map((tone) => tone.note)
 
-export function wizardChord(choice: WizardChoice): Chord {
+export function builderChord(choice: BuilderChoice): Chord {
   const root = note(choice.letter, choice.accidental)
   const bass = choice.inversion > 0 ? bassesOf(choice)[choice.inversion - 1] : undefined
   return bass ? { root, quality: choice.quality, bass } : { root, quality: choice.quality }
 }
 
-const isWizardAccidental = (value: number): value is WizardAccidental =>
-  WIZARD_ACCIDENTALS.some((accidental) => accidental === value)
+const isBuilderAccidental = (value: number): value is BuilderAccidental =>
+  BUILDER_ACCIDENTALS.some((accidental) => accidental === value)
 
-export function wizardOf(chord: Chord | null): WizardChoice {
-  if (!chord || !isWizardAccidental(chord.root.accidental))
+export function builderOf(chord: Chord | null): BuilderChoice {
+  if (!chord || !isBuilderAccidental(chord.root.accidental))
     return { letter: 'C', accidental: 0, quality: 'maj', inversion: 0 }
   const choice = {
     letter: chord.root.letter,

@@ -132,7 +132,7 @@
     "songs": "Songs and playlists",
     "swipeInfo": "Archive and Delete happen at once, with Undo in the toast.",
     "songRows": "Songs",
-    "folderRows": "Playlists",
+    "playlistRows": "Playlists",
     "swipeRight": "Leading swipe (right)",
     "swipeLeft": "Trailing swipe (left)",
     "first": "First",
@@ -141,7 +141,7 @@
     "preview": "A swiped row",
     "previewSong": "Amazing Grace",
     "previewComposer": "John Newton",
-    "previewFolder": "Hymns",
+    "previewPlaylist": "Hymns",
     "previewHolds": "12 songs",
     "previewToolbar": "The selection toolbar",
     "previewSelected": "2 selected",
@@ -154,7 +154,7 @@
     "remove": "Remove {{act}}",
     "move": "{{act}}: drag to reorder",
     "more": "More",
-    "act": {
+    "action": {
       "edit": "Edit",
       "favourite": "Favourite",
       "move": "Move",

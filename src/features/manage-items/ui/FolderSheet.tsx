@@ -32,10 +32,10 @@ export function FolderSheet({
     <MakeSheet
       open={target !== null}
       onOpenChange={onOpenChange}
-      title={t('folder.new')}
+      title={t('playlist.new')}
       footer={
         <Button type="submit" form={FOLDER_FORM} size="lg" className="w-full">
-          {t('folder.create')}
+          {t('playlist.create')}
         </Button>
       }
     >
@@ -63,7 +63,7 @@ export function NewFolderPage({ onMade }: { onMade: (id: CollectionId) => void }
         }}
       />
       <Button type="submit" form={FOLDER_FORM} size="lg" className="w-full">
-        {t('folder.create')}
+        {t('playlist.create')}
       </Button>
     </div>
   )
@@ -83,7 +83,7 @@ function FolderForm({
   const layout = useLibraryLayout()
   const nameOf = useFolderName()
   const suggestion = nextName(
-    t('folder.baseName'),
+    t('playlist.baseName'),
     layout.folders.map((folder) => nameOf(folder)),
   )
   const [name, setName] = useState('')
@@ -99,7 +99,7 @@ function FolderForm({
   return (
     <form id={FOLDER_FORM} onSubmit={submit} className="flex flex-col gap-6">
       <NameField
-        label={t('folder.name')}
+        label={t('playlist.name')}
         autoFocus
         value={name}
         placeholder={suggestion}

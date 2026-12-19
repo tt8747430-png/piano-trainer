@@ -15,10 +15,10 @@ import {
   chosenBars,
   emptyTrailingBars,
   MOST_BARS,
-  linesIn,
-  linesScope,
+  systemBreaksIn,
+  systemBreaksScope,
   REPEAT_BAR_CHOICES,
-  startsLine,
+  startsSystem,
   type BarMarkChoice,
 } from '@/features/edit-score'
 import { barsOf } from '@/entities/piece'
@@ -37,7 +37,7 @@ const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 's
 const BAR_TOOLS: Readonly<Partial<Record<BarKeyEdit, Tool>>> = {
   insert: 'barAfter',
   delete: 'barDelete',
-  newLine: 'newLine',
+  systemBreak: 'systemBreak',
 }
 
 const INSERT_PLACES = ['end', 'start', 'before', 'after'] as const
@@ -141,7 +141,7 @@ export function BarSections({ after }: { after: ReactNode }) {
 function BarKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const broken = useEditorState((state) => startsLine(state.draft, chosenBars(state).from))
+  const broken = useEditorState((state) => startsSystem(state.draft, chosenBars(state).from))
   const slashable = useEditorState(canFillSlashes)
   const realizable = useEditorState(canRealizeChords)
   const nameable = useEditorState(canNameChords)
@@ -154,13 +154,13 @@ function BarKeys() {
     })),
   )
   const trailing = useEditorState((state) => emptyTrailingBars(state.draft) !== null)
-  const lined = useEditorState((state) => linesIn(state.draft, linesScope(state)))
+  const lined = useEditorState((state) => systemBreaksIn(state.draft, systemBreaksScope(state)))
   const barKey = (edit: BarKeyEdit) => (
     <PaletteKey
       key={edit}
       label={t(`bars.${edit}`)}
       tool={BAR_TOOLS[edit]}
-      {...(edit === 'newLine' && { pressed: broken })}
+      {...(edit === 'systemBreak' && { pressed: broken })}
       {...(edit === 'insert' && { span: 'wide' as const })}
       onClick={() => actions.dispatch({ type: 'bars', edit })}
     >
@@ -168,7 +168,7 @@ function BarKeys() {
         <span aria-hidden className="text-sm font-semibold">
           {t('bars.insertSign')}
         </span>
-      ) : edit === 'newLine' ? (
+      ) : edit === 'systemBreak' ? (
         <span aria-hidden className="text-[1.0625rem] font-semibold">
           ↵
         </span>
@@ -193,12 +193,12 @@ function BarKeys() {
           <path d="M3 6v12 M10 6v12 M21 6v12 M13.5 9.5l5 5 M18.5 9.5l-5 5" />
         </Drawn>
       </PaletteKey>
-      {barKey('newLine')}
+      {barKey('systemBreak')}
       <PaletteKey
-        label={t('bars.removeLines')}
+        label={t('bars.removeSystemBreaks')}
         disabled={!lined}
         reason={t('reason.noSystemBreaks')}
-        onClick={() => actions.dispatch({ type: 'bars', edit: 'removeLines' })}
+        onClick={() => actions.dispatch({ type: 'bars', edit: 'removeSystemBreaks' })}
       >
         <Drawn width={1.5}>
           <path d="M19 6v5a3 3 0 0 1-3 3H6 M9 11l-3 3 3 3 M4 20L20 4" />

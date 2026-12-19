@@ -11,7 +11,7 @@ import {
 
 export interface Slot {
   readonly bar: DraftBar
-  readonly newLine: boolean
+  readonly systemBreak: boolean
   readonly newSection: SectionMark | null
 }
 
@@ -20,7 +20,7 @@ export function slotsOf(draft: Draft): Slot[] {
     section.lines.flatMap((line, l) =>
       line.map((bar, b) => ({
         bar,
-        newLine: b === 0,
+        systemBreak: b === 0,
         newSection: l === 0 && b === 0 ? section.mark : null,
       })),
     ),
@@ -33,7 +33,7 @@ function sectionsOf(slots: readonly Slot[]): DraftSection[] {
     const current = sections.at(-1)
     if (slot.newSection || !current) {
       sections.push({ mark: slot.newSection ?? { kind: 'verse' }, lines: [[slot.bar]] })
-    } else if (slot.newLine) {
+    } else if (slot.systemBreak) {
       current.lines.push([slot.bar])
     } else {
       current.lines.at(-1)?.push(slot.bar)

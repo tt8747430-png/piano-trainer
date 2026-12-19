@@ -92,7 +92,7 @@ export function GroupsPage() {
                   title={group.name}
                   detail={[
                     t('groups.members', { count: group.members }),
-                    ...(folders > 0 ? [t('groups.folders', { count: folders })] : []),
+                    ...(folders > 0 ? [t('groups.playlists', { count: folders })] : []),
                   ].join(' · ')}
                   value={group.mine ? t('groups.owner') : undefined}
                   render={<Link to="/songs/groups/$groupId" params={{ groupId: group.id }} />}
@@ -109,7 +109,7 @@ export function GroupsPage() {
                   {...groupTile(folder)}
                   title={folder.name}
                   detail={[
-                    t('folder.songCount', { count: folder.songs.length }),
+                    t('playlist.songCount', { count: folder.songs.length }),
                     t('groups.sharedBy', {
                       name: folder.ownerName,
                       group: data.groups.find((each) => each.id === folder.groupId)?.name ?? '',

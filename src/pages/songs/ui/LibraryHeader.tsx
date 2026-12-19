@@ -58,7 +58,7 @@ export function LibraryHeader({
     ) : (
       <ScreenHeader
         title={title}
-        back={<BackButton label={t('folder.up', { name: t('title') })} onClick={up} />}
+        back={<BackButton label={t('playlist.up', { name: t('title') })} onClick={up} />}
         tools={selectButton}
       />
     )
@@ -70,20 +70,20 @@ export function LibraryHeader({
   const actions: (MenuAction | false)[] = [
     edit !== undefined && {
       key: 'rename',
-      label: t('folder.rename'),
+      label: t('playlist.rename'),
       icon: PencilLine,
       onSelect: edit.onEdit,
     },
     edit !== undefined && {
       key: 'colour',
-      label: t('folder.colour'),
+      label: t('playlist.colour'),
       icon: Palette,
       onSelect: edit.onEdit,
     },
     { key: 'share', label: t('groups.share'), icon: Users, onSelect: () => setSharing(true) },
     page.mayOnFolder('archiveFolder', folder) && {
       key: 'archive',
-      label: t('folder.archive'),
+      label: t('playlist.archive'),
       icon: Archive,
       destructive: true,
       onSelect: () => {
@@ -94,7 +94,7 @@ export function LibraryHeader({
   ]
   const more = edit?.editing ? null : (
     <MoreMenu
-      label={t('folder.more', { name })}
+      label={t('playlist.more', { name })}
       actions={actions.filter((action): action is MenuAction => action !== false)}
     />
   )
@@ -123,7 +123,7 @@ export function LibraryHeader({
           title={name}
           back={
             <BackButton
-              label={t('folder.up', { name: above ? nameOf(above) : t('title') })}
+              label={t('playlist.up', { name: above ? nameOf(above) : t('title') })}
               onClick={up}
             />
           }

@@ -3,7 +3,7 @@ import { layerStaff, type Layer, type NoteLayer } from '@/entities/piece'
 import type { StaffId } from '@/shared/lib/notation'
 
 interface Shown {
-  readonly chordNames: boolean
+  readonly chordSymbols: boolean
   readonly hidden: readonly StaffId[]
 }
 
@@ -17,7 +17,7 @@ export function rowsInSight(
   const staves = rows.filter((row): row is NoteLayer => row !== 'chords')
   const kept = staves.filter((row) => !view.hidden.includes(layerStaff(row)))
   const inSight: readonly Layer[] = kept.length > 0 ? kept : staves
-  return rows.filter((row) => (row === 'chords' ? view.chordNames : inSight.includes(row)))
+  return rows.filter((row) => (row === 'chords' ? view.chordSymbols : inSight.includes(row)))
 }
 
 export function layerInSight(

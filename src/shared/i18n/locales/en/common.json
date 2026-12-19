@@ -206,7 +206,7 @@
     "typingHint": "Z and X shift the octave · Space holds the sustain pedal",
     "typingInfo": "$t(common:keyboardSettings.typingNote) $t(common:keyboardSettings.typingHint)"
   },
-  "actSearch": {
+  "actionSearch": {
     "title": "Search for an action",
     "placeholder": "Search for an action or a tool",
     "suggested": "Suggested",

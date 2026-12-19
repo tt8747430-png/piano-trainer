@@ -10,7 +10,7 @@ import {
   type Jump,
   type BarRepeat,
 } from '@/shared/lib/music'
-import { draftPickup, newLine, type BarRange } from './bars'
+import { draftPickup, withSystemBreak, type BarRange } from './bars'
 import {
   barsOf,
   byTime,
@@ -117,7 +117,7 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
     if (from === 0) return draft
     const marked = withBar(draft, from, (bar) => toggled(bar, 'movement', true))
     if (!barMarkOn(marked, from, 'movement')) return marked
-    return newLine(
+    return withSystemBreak(
       withBar(marked, from - 1, (bar) => withMark(bar, 'barline', 'final')),
       from,
     )
@@ -126,7 +126,7 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
     const marked = withBar(draft, from, (bar) => toggled(bar, choice, true))
     return marked.sections === draft.sections || !barMarkOn(marked, from, 'frameBreak')
       ? marked
-      : newLine(marked, from)
+      : withSystemBreak(marked, from)
   }
   if (choice === 'repeatBoth') {
     const next = barsOf(draft)[to + 1]

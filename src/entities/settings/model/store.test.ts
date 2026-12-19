@@ -49,14 +49,14 @@ describe('settings: error reports', () => {
 
 describe('settings: the transposing score', () => {
   it("leaves the view, as the pitch is now each score layout's, keeping the rest of the view", () => {
-    const view = { chordNames: false, transposing: true }
+    const view = { chordSymbols: false, transposing: true }
     expect(transposingFoldedIntoLayouts({ scoreView: view })).toEqual({
-      scoreView: { chordNames: false },
+      scoreView: { chordSymbols: false },
     })
     const saved = JSON.stringify({ state: { scoreView: view }, version: 79 })
     const storage = storageWith({ [SETTINGS_STORAGE_KEY]: saved })
     expect(opened(storage).getState().scoreView).not.toHaveProperty('transposing')
-    expect(opened(storage).getState().scoreView.chordNames).toBe(false)
+    expect(opened(storage).getState().scoreView.chordSymbols).toBe(false)
     expect(storage.getItem(`${SETTINGS_STORAGE_KEY}.v79`)).toBe(saved)
   })
 })

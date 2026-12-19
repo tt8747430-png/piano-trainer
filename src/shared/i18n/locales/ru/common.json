@@ -206,7 +206,7 @@
     "typingHint": "Z и X сдвигают октаву · Пробел держит правую педаль",
     "typingInfo": "$t(common:keyboardSettings.typingNote) $t(common:keyboardSettings.typingHint)"
   },
-  "actSearch": {
+  "actionSearch": {
     "title": "Поиск действия",
     "placeholder": "Найти действие или инструмент",
     "suggested": "Предложено",

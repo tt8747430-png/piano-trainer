@@ -158,9 +158,9 @@ export type BarEdit =
   | 'join'
   | 'unroll'
   | 'trimEnd'
-  | 'newLine'
-  | 'oneLine'
-  | 'removeLines'
+  | 'systemBreak'
+  | 'oneSystem'
+  | 'removeSystemBreaks'
   | 'newSection'
 
 export type ClipEdit =
@@ -177,7 +177,7 @@ export type ClipEdit =
   | 'pasteArticulations'
   | 'swap'
 
-export type CaretMove = 'step' | 'bar' | 'line' | 'end'
+export type CaretMove = 'step' | 'bar' | 'system' | 'end'
 
 export type EditorAction =
   | { readonly type: 'layer'; readonly layer: Layer }
@@ -201,7 +201,7 @@ export type EditorAction =
   | { readonly type: 'mode'; readonly mode: Exclude<EditMode, 'replace'> }
   | { readonly type: 'insert' }
   | { readonly type: 'insertScope'; readonly scope?: InsertScope }
-  | { readonly type: 'noteInput'; readonly on?: boolean; readonly line?: -1 | 1 }
+  | { readonly type: 'noteInput'; readonly on?: boolean; readonly system?: -1 | 1 }
   | { readonly type: 'mouseInput' }
   | { readonly type: 'pitchFirst' }
   | { readonly type: 'restInput' }
@@ -429,7 +429,7 @@ export type EditorAction =
     }
   | { readonly type: 'bars'; readonly edit: BarEdit }
   | {
-      readonly type: 'lineEnd'
+      readonly type: 'systemEnd'
       readonly move: 'push' | 'pull'
       readonly from: number
       readonly next: number

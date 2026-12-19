@@ -17,7 +17,7 @@ import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
-import { RailActs } from '@/features/shortcuts-help'
+import { RailActions } from '@/features/shortcuts-help'
 import { useSectionKeys } from './use-section-keys'
 import { keysSaid, modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { cn, elementIn, SLOT_HOOK, useSetSearch } from '@/shared/lib'
@@ -30,7 +30,7 @@ import {
   type PanelWindow,
   RailPanelWidth,
   ResizeGrip,
-  type SearchedAct,
+  type SearchedAction,
   ViewIcon,
 } from '@/shared/ui'
 import {
@@ -115,7 +115,7 @@ export function EditorRail({
     },
   ])
   const clip = (edit: 'copy' | 'paste') => () => actions.dispatch({ type: 'clip', edit })
-  const edits: SearchedAct[] = [
+  const edits: SearchedAction[] = [
     {
       id: 'undo',
       label: t('editor:undo'),
@@ -145,7 +145,7 @@ export function EditorRail({
       run: clip('paste'),
     },
   ]
-  const acts: SearchedAct[] = [
+  const acts: SearchedAction[] = [
     ...(recording ? [] : edits),
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },
   ]
@@ -170,7 +170,7 @@ export function EditorRail({
       <Rail
         label={t('common:panels')}
         value={panel === 'none' ? null : panel}
-        foot={<RailActs acts={acts} slash={false} />}
+        foot={<RailActions actions={acts} slash={false} />}
         panel={
           <RailPanelWindow value={win}>
             <RailPanelWidth value={width}>

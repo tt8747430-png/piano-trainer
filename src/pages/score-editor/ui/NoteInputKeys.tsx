@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
-import { Sep } from './EditActs'
+import { Sep } from './EditActions'
 import { GridMenu } from './GridMenu'
 import {
   AccidentalKeys,

@@ -185,7 +185,7 @@ export interface ScoreViewSettings {
   readonly music: MusicView
   readonly diagramsStrip: boolean
   readonly gridBars: GridBars | null
-  readonly chordNames: boolean
+  readonly chordSymbols: boolean
   readonly lyrics: boolean
   readonly pinned: boolean
   readonly lyricsStrip: boolean
@@ -211,7 +211,7 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   music: 'sheet',
   diagramsStrip: true,
   gridBars: null,
-  chordNames: true,
+  chordSymbols: true,
   lyrics: true,
   pinned: true,
   lyricsStrip: true,

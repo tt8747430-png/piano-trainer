@@ -142,13 +142,13 @@ export function songOfMidi(
 
   const [time, ...times] = file.times
   const meter = (time && meterOf(time.count, time.unit)) ?? '4/4'
-  if (time && !meterOf(time.count, time.unit)) leave('meters')
+  if (time && !meterOf(time.count, time.unit)) leave('timeSignatures')
   const [first, ...tempos] = file.tempos
   const quarters = first?.quarters ?? MIDI_TEMPO
   const perBeat = isCompound(meter) ? 1.5 : 1
   const beats = quarters / perBeat
   const { sections: opened, last, unread, placeOf } = barMap(times, file.division, meter)
-  leave('meters', unread)
+  leave('timeSignatures', unread)
   const tickOf = (fileTick: number): Tick => placeOf(fileTick / file.division)
   const place = (tick: Tick): Tick => placeOf((tick / TICKS_PER_BEAT) * perBeat)
   const placed = (n: QuantisedNote): QuantisedNote => {

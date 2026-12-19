@@ -20,7 +20,7 @@ export function LineLabels({
   onSectionMove,
   onLabelShift,
   headings,
-  chordNames,
+  chordSymbols,
   row,
   size,
   edit,
@@ -33,7 +33,7 @@ export function LineLabels({
   onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
   onLabelShift?: OnLabelShift | undefined
   headings: readonly string[]
-  chordNames: boolean
+  chordSymbols: boolean
   row: number
   size: number
   edit: EditPrinted
@@ -99,7 +99,7 @@ export function LineLabels({
       layout={layout}
       labels={labels}
       headings={headings}
-      chords={chordNames ? music.chords : []}
+      chords={chordSymbols ? music.chords : []}
       meter={music.meter}
       tempoUnit={music.tempoUnit}
       tempoText={music.tempoText}

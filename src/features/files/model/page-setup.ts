@@ -3,7 +3,7 @@ import {
   notationStyleOf,
   NOTE_SPACING,
   pageMm,
-  type LastLine,
+  type LastSystem,
   type LayoutFormat,
   type LayoutKind,
   type NotationRules,
@@ -11,7 +11,7 @@ import {
 } from '@/entities/piece'
 import type { TextStyles } from '@/shared/lib/notation'
 
-const STRETCH_PAST: Readonly<Record<LastLine, number>> = { never: 1, pastHalf: 0.5, always: 0 }
+const STRETCH_PAST: Readonly<Record<LastSystem, number>> = { never: 1, pastHalf: 0.5, always: 0 }
 import type { PageSetup } from '@/shared/ui/score'
 
 const MM_PER_CM = 10
@@ -37,9 +37,9 @@ export function pageSetup(
     staffSpace: staffGapOf(layout, true),
     systemSpace: full.systemSpace,
     noteSpacing: (full.noteSpacing - NOTE_SPACING.min) / (NOTE_SPACING.max - NOTE_SPACING.min),
-    measureNumbers: full.measureNumbers,
+    barNumbers: full.barNumbers,
     hideEmpty: full.hideEmpty,
-    stretchLastPast: STRETCH_PAST[full.lastLine],
+    stretchLastPast: STRETCH_PAST[full.lastSystem],
     chordPrint: full.chordPrint,
     style: notationStyleOf(notation, layout),
     styles: [songStyles, full.styles],

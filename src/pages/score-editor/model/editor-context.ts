@@ -45,7 +45,7 @@ export interface ScoreEditorValue {
     readonly keysType: () => () => void
   }
   readonly view: {
-    readonly chordNames: boolean
+    readonly chordSymbols: boolean
     readonly lyrics: boolean
     readonly fingers: boolean
     readonly menu: boolean

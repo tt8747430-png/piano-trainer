@@ -21,7 +21,7 @@ export function DeleteAsk({ page }: { page: LibraryPage }) {
       : t('deleting.many', { count: songs.length + folders.length })
   const says = [
     songs.length > 0 ? t('deleting.songs', { count: songs.length }) : null,
-    folders.length > 0 ? t('deleting.folders', { count: folders.length }) : null,
+    folders.length > 0 ? t('deleting.playlists', { count: folders.length }) : null,
   ].filter((line) => line !== null)
   return (
     <ConfirmDialog

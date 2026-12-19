@@ -154,7 +154,7 @@ export function SharedFolderPage() {
   )
   return laptop ? (
     <div className={cn('flex flex-col gap-6 pb-8', PLACE_COLUMN)}>
-      <PlaceBar title={folder.name} count={t('folder.songCount', { count: entries.length })} />
+      <PlaceBar title={folder.name} count={t('playlist.songCount', { count: entries.length })} />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
       <SongTable label={folder.name} entries={pieces} actionsOf={viewerActions} sort={null} />
@@ -170,7 +170,7 @@ export function SharedFolderPage() {
       <ScreenHeader title={folder.name} large back={<BackButton />} />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
-      <Group title={t('folder.songCount', { count: entries.length })}>
+      <Group title={t('playlist.songCount', { count: entries.length })}>
         {entries.map((entry, index) => {
           if (entry.kind === 'built-in') {
             const piece = repertoire.entry(entry.id)

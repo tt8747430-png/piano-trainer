@@ -233,7 +233,7 @@
       "described": "{{layout}}: {{description}}"
     },
     "noteNames": "Note names",
-    "chordNames": "Chord symbols",
+    "chordSymbols": "Chord symbols",
     "shown": "Show on the music",
     "loading": "Loading the music",
     "barOf": "Bar {{at}} of {{of}}",
@@ -265,7 +265,7 @@
     "upper": "Upper staff",
     "lower": "Lower staff",
     "parts": {
-      "chordNames": "Chord symbols",
+      "chordSymbols": "Chord symbols",
       "positions": "Chord positions",
       "lyrics": "Lyrics",
       "fingers": "Fingering",

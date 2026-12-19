@@ -71,13 +71,13 @@ export function SongsPlaces() {
       </Link>
       <div className="mt-1 flex h-10 items-center pointer-coarse:h-11 pl-11">
         <span className="flex-1 text-footnote font-semibold text-muted-foreground">
-          {t('folder.list')}
+          {t('playlist.list')}
         </span>
         {folderMaking ? (
           <button
             type="button"
-            aria-label={t('folder.new')}
-            title={t('folder.new')}
+            aria-label={t('playlist.new')}
+            title={t('playlist.new')}
             onClick={() => setMaking({ kind: 'new', parent: null })}
             className="choice grid size-10 place-items-center pointer-coarse:size-11 rounded-pill focus-visible:-outline-offset-3"
           >
