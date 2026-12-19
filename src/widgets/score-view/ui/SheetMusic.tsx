@@ -29,14 +29,14 @@ import { useSheetScore } from './use-sheet-score'
 
 export interface SheetViewChoice {
   readonly layout: SheetLayout
-  readonly chordNames: boolean
+  readonly chordSymbols: boolean
   readonly lyrics: boolean
   readonly hidden: readonly StaffId[]
 }
 
 const ACROSS: SheetViewChoice = {
   layout: 'panorama',
-  chordNames: true,
+  chordSymbols: true,
   lyrics: true,
   hidden: [],
 }
@@ -100,11 +100,11 @@ export function SheetMusic({
     annotations,
     laidOut,
   )
-  const chordNames = view.chordNames && score.plain !== true
+  const chordSymbols = view.chordSymbols && score.plain !== true
   const line = useRef<HTMLDivElement>(null)
-  const rowAt = (size: number) => labelRow(chordNames, size)
+  const rowAt = (size: number) => labelRow(chordSymbols, size)
   const scale = PRINT_SCALE * staffScale(layout)
-  const gap = staffGapOf(layout, chordNames) * PANORAMA_STAFF_SPACE
+  const gap = staffGapOf(layout, chordSymbols) * PANORAMA_STAFF_SPACE
   const anchor = useRef<number | null>(null)
   const group = performance.beatGroups[current]
   const onChoose = useLatestCallback((at: number, extend: boolean) => {
@@ -170,7 +170,7 @@ export function SheetMusic({
           fingers={fingers}
           names={names}
           positions={positions}
-          chordNames={chordNames}
+          chordSymbols={chordSymbols}
           tempos={tempos}
           muted={muted}
           onJump={jump}
@@ -219,7 +219,7 @@ export function SheetMusic({
                           performance={performance}
                           headings={headings}
                           positions={positions}
-                          chordNames={chordNames}
+                          chordSymbols={chordSymbols}
                           tempos={tempos}
                           current={current}
                           clock={clock}

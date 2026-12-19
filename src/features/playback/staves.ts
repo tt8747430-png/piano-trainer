@@ -1,7 +1,19 @@
 import type { NoteHand } from '@/shared/lib/arrangement'
+import { NOTE_VOICES, type NoteVoice } from '@/shared/lib/music'
 import { isSingleStaff, isStaffId, singleStaff, type StaffId } from '@/shared/lib/notation'
 
-export type TrackId = StaffId | 'recording'
+export type VoiceTrackId = `${StaffId}:v${NoteVoice}`
+
+export type TrackId = StaffId | VoiceTrackId | 'recording'
+
+export const voiceTrack = (staff: StaffId, voice: NoteVoice): VoiceTrackId => `${staff}:v${voice}`
+
+const VOICE_TRACK = /^(.+):v([1-4])$/
+
+const isVoiceTrack = (value: string): value is VoiceTrackId => {
+  const [, staff, voice] = VOICE_TRACK.exec(value) ?? []
+  return staff !== undefined && voice !== undefined && isStaffId(staff)
+}
 
 export interface TrackChoice {
   readonly play: boolean
@@ -17,7 +29,8 @@ export type PlayerStaves = Readonly<Partial<Record<TrackId, TrackChoice>>>
 
 const ALL_ON: TrackChoice = { play: true, show: true }
 
-const isTrackId = (value: string): value is TrackId => value === 'recording' || isStaffId(value)
+const isTrackId = (value: string): value is TrackId =>
+  value === 'recording' || isStaffId(value) || isVoiceTrack(value)
 
 const changedTracks = (staves: PlayerStaves): TrackId[] => Object.keys(staves).filter(isTrackId)
 
@@ -63,20 +76,39 @@ const CODES: Readonly<Record<'treble' | 'bass' | 'recording', string>> = {
   bass: 'l',
   recording: 'r',
 }
-const TOKEN = /^(u|l|r|t\d+)([01h])s([01])$/
+const TOKEN = /^(r|(?:u|l|t\d+)(?:v[1-4])?)([01h])s([01])$/
 
-const idOf = (code: string): TrackId =>
-  code === 'u'
-    ? 'treble'
-    : code === 'l'
-      ? 'bass'
-      : code === 'r'
-        ? 'recording'
-        : singleStaff(Number(code.slice(1)))
-const codeOf = (id: TrackId): string => (isSingleStaff(id) ? `t${id.slice(5)}` : CODES[id])
+const staffOfCode = (code: string): StaffId =>
+  code === 'u' ? 'treble' : code === 'l' ? 'bass' : singleStaff(Number(code.slice(1)))
 
-const rank = (id: TrackId): number =>
-  isSingleStaff(id) ? Number(id.slice(5)) : 100 + ['treble', 'bass', 'recording'].indexOf(id)
+const idOf = (code: string): TrackId => {
+  if (code === 'r') return 'recording'
+  const [staff = code, voice] = code.split('v')
+  const n = NOTE_VOICES.find((each) => String(each) === voice)
+  return n === undefined ? staffOfCode(staff) : voiceTrack(staffOfCode(staff), n)
+}
+
+const staffCode = (id: StaffId): string => (isSingleStaff(id) ? `t${id.slice(5)}` : CODES[id])
+
+const codeOf = (id: TrackId): string => {
+  if (id === 'recording') return CODES.recording
+  const [, staff, voice] = VOICE_TRACK.exec(id) ?? []
+  if (staff !== undefined && isStaffId(staff)) return `${staffCode(staff)}v${voice}`
+  return isStaffId(id) ? staffCode(id) : CODES.recording
+}
+
+const staffRank = (id: StaffId): number =>
+  isSingleStaff(id) ? Number(id.slice(5)) : 100 + ['treble', 'bass'].indexOf(id)
+
+const rank = (id: TrackId): number => {
+  if (id === 'recording') return 1000
+  const [, staff, voice] = VOICE_TRACK.exec(id) ?? []
+  return staff !== undefined && isStaffId(staff)
+    ? staffRank(staff) + Number(voice) / 10
+    : isStaffId(id)
+      ? staffRank(id)
+      : 1000
+}
 
 const tokens = (param: string): string[] => param.split(',')
 
@@ -111,7 +143,7 @@ export function stavesParam(staves: PlayerStaves): string | undefined {
 
 export const hiddenStaves = (staves: PlayerStaves): StaffId[] =>
   changedTracks(staves)
-    .filter((id): id is StaffId => id !== 'recording' && !trackOf(staves, id).show)
+    .filter((id): id is StaffId => isStaffId(id) && !trackOf(staves, id).show)
     .sort((a, b) => rank(a) - rank(b))
 
 const withTracks = (

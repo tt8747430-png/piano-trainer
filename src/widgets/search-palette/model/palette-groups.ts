@@ -1,6 +1,6 @@
 import type { IndexEntry, IndexGroup, IndexKind } from './index-entries'
 
-const PALETTE_GROUPS = ['practice', 'songs', 'folders', 'lessons'] as const
+const PALETTE_GROUPS = ['practice', 'songs', 'playlists', 'lessons'] as const
 type PaletteGroupId = (typeof PALETTE_GROUPS)[number]
 
 const GROUP_OF: Readonly<Record<IndexKind, PaletteGroupId>> = {
@@ -11,7 +11,7 @@ const GROUP_OF: Readonly<Record<IndexKind, PaletteGroupId>> = {
   patterns: 'practice',
   exercises: 'practice',
   songs: 'songs',
-  folders: 'folders',
+  playlists: 'playlists',
   lessons: 'lessons',
   courses: 'lessons',
 }

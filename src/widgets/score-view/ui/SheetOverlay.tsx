@@ -25,7 +25,7 @@ export function SheetOverlay({
   onPick,
   onLoopChange,
   onChoose,
-  chordNames = true,
+  chordSymbols = true,
   tempos = [],
   firstBar = 0,
   labelSize = 1,
@@ -34,7 +34,7 @@ export function SheetOverlay({
   washed?: readonly number[] | undefined
   verdicts?: ReadonlyMap<string, VerdictMark> | undefined
   labelSize?: number
-  chordNames?: boolean
+  chordSymbols?: boolean
   tempos?: readonly (number | undefined)[]
   firstBar?: number
   layout: ScoreLayout
@@ -61,7 +61,7 @@ export function SheetOverlay({
         performance={performance}
         headings={headings}
         positions={positions}
-        chordNames={chordNames}
+        chordSymbols={chordSymbols}
         tempos={tempos}
         firstBar={firstBar}
         size={labelSize}

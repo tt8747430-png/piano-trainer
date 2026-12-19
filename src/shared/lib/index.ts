@@ -132,6 +132,7 @@ export { BAR_HOOK, GRIP_HOOK, SLOT_HOOK, type HookedSlot } from './dom-hooks'
 export { useElementSize } from './use-element-size'
 export { useFitZoom } from './use-fit-zoom'
 export { flipped, toggled } from './toggled'
+export { favouritesIn, withFavourites, type Favourites } from './favourites'
 export { tapTempo } from './tap-tempo'
 export {
   CALIBRATION_TAPS,

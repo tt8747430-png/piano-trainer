@@ -1,10 +1,13 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import { type Draft } from '@/entities/piece'
+import type { CommandId } from './commands'
 import { reduce } from './editor'
 import { initialEditor, type EditorAction, type EditorState } from './state'
 
+const MOVES_IN_HISTORY: ReadonlySet<EditorAction['type']> = new Set(['undo', 'redo', 'undoTo'])
+
 export interface EditorStore extends StoreApi<EditorState> {
-  dispatch(action: EditorAction): void
+  dispatch(action: EditorAction, command?: CommandId): void
   replace(draft: Draft): void
 }
 
@@ -16,10 +19,13 @@ export function createEditorStore(
   const store = createStore<EditorState>()(() => initialEditor(draft, insert))
   return {
     ...store,
-    dispatch(action) {
+    dispatch(action, command) {
       const before = store.getState()
-      const after = reduce(before, action)
-      if (after === before) return
+      const reduced = reduce(before, action)
+      if (reduced === before) return
+      const labelled =
+        command !== undefined && !MOVES_IN_HISTORY.has(action.type) && reduced.past !== before.past
+      const after = labelled ? { ...reduced, command } : reduced
       store.setState(after, true)
       if (after.draft !== before.draft) onChange(after.draft)
     },

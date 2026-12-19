@@ -6,15 +6,20 @@ import {
   isLeadSheet,
   playersOf,
   staffNamesOf,
+  publishedVersionMusic,
   publishedVersionOf,
   publishedVersionId,
   publishedVersionsOf,
   selectSongVersions,
+  selectVersionMusic,
+  selectVersionSource,
   usePieces,
   type BuiltInVersion,
   type Piece,
+  type PieceMusic,
   type SavedVersion,
 } from '@/entities/piece'
+import { barsDiffering } from '../model/compare-versions'
 import { localText, useListFormat, useLocale } from '@/shared/i18n'
 import type { VersionRow } from './VersionsPanel'
 
@@ -45,10 +50,24 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
   const locale = useLocale()
   const list = useListFormat()
   const versions = usePieces((state) => selectSongVersions(state, piece.id))
+  const songs = usePieces((state) => state.songs)
+  const held = { songs, songVersions: { [piece.id]: versions } }
+  const differ = (sub: string, source: PieceMusic | undefined, music: PieceMusic | undefined) => {
+    const bars = barsDiffering(source, music)
+    if (bars === undefined) return sub
+    const compare = bars === 0 ? t('versions.noDifference') : t('versions.differ', { count: bars })
+    return sub ? `${sub} · ${compare}` : compare
+  }
+  const original = selectVersionSource(held, piece.id, 'original')
   const published: SavedVersion[] = publishedVersionsOf(piece).map((each) => {
     const id = publishedVersionId(each.id)
     const saved = versions.list.find((mine) => mine.id === id)
-    return { id, name: localText(each.name, locale), params: {}, music: saved?.music ?? each.music }
+    return {
+      id,
+      name: localText(each.name, locale),
+      params: {},
+      changes: saved?.changes ?? each.changes,
+    }
   })
   const edited = new Set(
     versions.list
@@ -81,8 +100,21 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
       id: saved.id,
       name: versions.names[saved.id] ?? saved.name,
       sub: edited.has(saved.id)
-        ? t('versions.edited')
-        : list(staffNamesOf(playersOf(saved.music ?? {}), locale).filter(isName)),
+        ? differ(
+            t('versions.edited'),
+            publishedVersionMusic(piece.id, saved.id),
+            selectVersionMusic(held, piece.id, saved.id),
+          )
+        : differ(
+            list(
+              staffNamesOf(
+                playersOf(publishedVersionMusic(piece.id, saved.id) ?? {}),
+                locale,
+              ).filter(isName),
+            ),
+            original,
+            publishedVersionMusic(piece.id, saved.id),
+          ),
       builtIn: true,
       ...(edited.has(saved.id) ? { edited: true } : {}),
     })),
@@ -91,8 +123,12 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
       return {
         id: saved.id,
         name: saved.name,
-        sub: saved.music
-          ? t('versions.yourScore')
+        sub: saved.changes
+          ? differ(
+              t('versions.yourScore'),
+              selectVersionSource(held, piece.id, saved.id),
+              selectVersionMusic(held, piece.id, saved.id),
+            )
           : harmony
             ? localText(harmony.name, locale)
             : saved.params.pattern === undefined

@@ -14,8 +14,8 @@ function usePart(part: SheetPart): readonly [boolean, (on: boolean) => void] {
   const view = useSettings(selectScoreView)
   const practice = useSettings(selectPractice)
   switch (part) {
-    case 'chordNames':
-      return [view.chordNames, (chordNames) => setScoreView(store, { chordNames })]
+    case 'chordSymbols':
+      return [view.chordSymbols, (chordSymbols) => setScoreView(store, { chordSymbols })]
     case 'lyrics':
       return [view.lyrics, (lyrics) => setScoreView(store, { lyrics })]
     case 'positions':

@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FolderTile, useFolderName, type ShelvedEntry, PieceMark } from '@/entities/library'
+import { CoverTile, usePlaylistName, type ShelvedEntry, PieceMark } from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { cn, daySaid, flipped, matchesQuery, useMediaQuery, useNow, LAPTOP } from '@/shared/lib'
@@ -46,21 +46,21 @@ function SongShelfRow({ song, ...row }: RowProps & { song: Entry }) {
   )
 }
 
-function FolderShelfRow({
-  folder,
+function PlaylistShelfRow({
+  playlist,
   ...row
-}: RowProps & { folder: Extract<ShelvedEntry, { kind: 'folder' }>['folder'] }) {
+}: RowProps & { playlist: Extract<ShelvedEntry, { kind: 'playlist' }>['playlist'] }) {
   const { t } = useTranslation('songs')
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   return (
     <ShelfRow
       {...row}
       song={undefined}
       face={{
-        mark: <FolderTile look={folder.look} large />,
-        title: nameOf(folder),
+        mark: <CoverTile look={playlist.look} large />,
+        title: nameOf(playlist),
         line: t('shelf.playlistLine', {
-          songs: t('folder.songCount', { count: folder.items.length }),
+          songs: t('playlist.songCount', { count: playlist.items.length }),
         }),
       }}
     />
@@ -77,7 +77,7 @@ interface RowProps {
 function ShelfItemRow(props: RowProps) {
   const repertoire = useRepertoire()
   const { entry } = props.item
-  if (entry.kind === 'folder') return <FolderShelfRow {...props} folder={entry.folder} />
+  if (entry.kind === 'playlist') return <PlaylistShelfRow {...props} playlist={entry.playlist} />
   const song = repertoire.entry(entry.id)
   return song ? <SongShelfRow {...props} song={song} /> : null
 }
@@ -198,13 +198,13 @@ export function ShelfList({
   const { t } = useTranslation('songs')
   const locale = useLocale()
   const repertoire = useRepertoire()
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   const laptop = useMediaQuery(LAPTOP)
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
   const [query, setQuery] = useState('')
   const nameOfEntry = (entry: ShelvedEntry) => {
-    if (entry.kind === 'folder') return nameOf(entry.folder)
+    if (entry.kind === 'playlist') return nameOf(entry.playlist)
     const song = repertoire.entry(entry.id)
     return song ? entryTitles(song, locale).primary : ''
   }

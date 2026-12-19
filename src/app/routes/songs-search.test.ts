@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allSongsSearch, folderSearch, readSongsSearch, songsHomeSearch } from './songs-search'
+import { allSongsSearch, playlistSearch, readSongsSearch, songsHomeSearch } from './songs-search'
 
 describe('readSongsSearch key', () => {
   it.each(['C', 'G', 'Am', 'Db', 'F#m', 'Bb'])('reads the key %s', (key) => {
@@ -20,7 +20,7 @@ describe('readSongsSearch key', () => {
   it('reads the key on All songs, a playlist and Songs', () => {
     const raw = { key: 'Am', __TSearchSchemaInput__: 'TSearchSchemaInput' } as const
     expect(allSongsSearch.validateSearch(raw).key).toBe('Am')
-    expect(folderSearch.validateSearch(raw).key).toBe('Am')
+    expect(playlistSearch.validateSearch(raw).key).toBe('Am')
     expect(songsHomeSearch.validateSearch(raw).key).toBe('Am')
   })
 })

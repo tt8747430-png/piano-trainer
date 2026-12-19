@@ -168,6 +168,35 @@ const KINDS: Readonly<Record<string, readonly (readonly [number, number])[]>> = 
     [11, 17],
     [13, 21],
   ],
+  Neapolitan: [
+    [1, 0],
+    [3, 4],
+    [5, 7],
+  ],
+  Tristan: [
+    [1, 0],
+    [3, 3],
+    [5, 6],
+    [7, 10],
+  ],
+  German: [
+    [1, 0],
+    [3, 4],
+    [5, 7],
+    [7, 10],
+  ],
+  Italian: [
+    [1, 0],
+    [3, 4],
+    [5, 7],
+    [7, 10],
+  ],
+  French: [
+    [1, 0],
+    [3, 4],
+    [5, 6],
+    [7, 10],
+  ],
   'suspended-second': [
     [1, 0],
     [2, 2],
@@ -353,8 +382,11 @@ export function readHarmony(harmony: XmlElement): Chord | undefined {
       )
     } else tones = undefined
   }
+  const spellings = tones ? [tones, tones.filter((tone) => tone.degree !== 11)] : []
   const quality =
-    (tones && KNOWN_CHORDS.find((each) => sameSemitones(qualityTones(each), tones))) ??
+    spellings
+      .map((each) => KNOWN_CHORDS.find((known) => sameSemitones(qualityTones(known), each)))
+      .find((found) => found !== undefined) ??
     (kindElement.attrs.text === undefined
       ? undefined
       : readChordSymbol(`C${kindElement.attrs.text.replace(/\)$/, '')}`)?.quality)

@@ -3,7 +3,7 @@ import type { NewLayout, PiecesState, PiecesStore } from '@/entities/piece'
 export function setNewLayout(store: PiecesStore, layout: NewLayout | undefined): void {
   store.setState((state) => {
     const next: { -readonly [K in keyof PiecesState]: PiecesState[K] } = { ...state }
-    const { labelShifts: _own, ...format } = layout?.format ?? {}
+    const { moves: _own, ...format } = layout?.format ?? {}
     const notation = layout?.notation ?? {}
     const shared = {
       ...(Object.keys(format).length > 0 ? { format } : {}),

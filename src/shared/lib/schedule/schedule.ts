@@ -1,4 +1,10 @@
-import type { NoteHand, Performance, PerformanceNote } from '@/shared/lib/arrangement'
+import {
+  fullPlayback,
+  widenedLevel,
+  type NoteHand,
+  type Performance,
+  type PerformanceNote,
+} from '@/shared/lib/arrangement'
 import {
   isCompound,
   QUARTER_TONE_CENTS,
@@ -7,6 +13,7 @@ import {
   TICKS_PER_BEAT,
   type Midi,
   type Tick,
+  type OtherVoice,
 } from '@/shared/lib/music'
 import {
   barClicks,
@@ -54,6 +61,7 @@ export interface NoteSound {
   readonly held?: number
   readonly part?: NoteHand
   readonly staff?: number
+  readonly voice?: OtherVoice
   readonly instrument?: PitchedInstrument
   readonly cents?: number
 }
@@ -253,7 +261,10 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
 
   const heard = (n: PerformanceNote) =>
     inPass(n.startTick) || (n.startTick < fromTick && n.startTick + n.durationTicks > fromTick)
-  const levels = loudness(performance.notes, performance.spans, performance.rests)
+  const playback = fullPlayback(performance.playback)
+  const levels = loudness(performance.notes, performance.spans, performance.rests).map((level) =>
+    widenedLevel(level, playback),
+  )
   const emphasis = emphasised(espressivo) ? metricEmphasis(performance) : () => 1
   const shaped = espressivoLevels(performance, espressivo)
   const balanced = options.balance ? voiceBalance(performance.notes) : []
@@ -288,12 +299,14 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
         (balanced[i] ?? 1),
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
+      ...(n.voice ? { voice: n.voice } : {}),
       ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
       ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
     }
     const marks = n.startTick >= fromTick ? n.marks : undefined
     const to = glissTo[i]
     return markedSounds(sound, marks, {
+      playback,
       key: keyAt(performance, n.startTick),
       spelled: n.spelled,
       thirtySecond,
@@ -407,6 +420,7 @@ export function beatGroupSounds(
         velocity: n.velocity,
         part: n.hand,
         ...(n.staff === undefined ? {} : { staff: n.staff }),
+        ...(n.voice ? { voice: n.voice } : {}),
         ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
         ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
       },

@@ -28,7 +28,6 @@ export {
   selectArrangement,
   selectRecent,
   selectFavouritesOf,
-  selectIsFavouriteOf,
   usePracticeShelf,
 } from './model/selectors'
 export {
@@ -36,3 +35,4 @@ export {
   usePracticeLibrary,
   usePracticeLibraryStoreApi,
 } from './model/context'
+export { personalProgressionSource } from './model/progression-source'

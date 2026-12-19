@@ -16,6 +16,7 @@ import {
   runAnswered,
   runShown,
   runSummary,
+  savedAnswers,
   startRun,
   stopRun,
   type RunState,
@@ -94,9 +95,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     const answered = !before.round.result && after.result
     commit({
       round: after,
-      run: answered
-        ? runAnswered(before.run, after.question, after.result.correct, now())
-        : before.run,
+      run: answered ? runAnswered(before.run, after, now()) : before.run,
     })
     if (!answered) return
     options.record.answered(answerOf(after), new Date())
@@ -109,7 +108,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
       const { accuracy, bestStreak, answered, averageMs } = summary
       options.record.ran(
         options.runKey,
-        { accuracy, streak: bestStreak, answered, averageMs },
+        { accuracy, streak: bestStreak, answered, averageMs, answers: savedAnswers(ended) },
         new Date(),
       )
     }

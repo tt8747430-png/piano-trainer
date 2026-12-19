@@ -22,7 +22,7 @@ export function SongsOverview() {
   const { q, key } = useSearch({ from: '/shell/songs' })
   const laptop = useMediaQuery(LAPTOP)
   return laptop ? (
-    <LibraryScreen folder={null} filter={{ q, key }} all="all" />
+    <LibraryScreen playlist={null} filter={{ q, key }} all="all" />
   ) : (
     <SongsPhone q={q} />
   )
@@ -36,7 +36,7 @@ function SongsPhone({ q }: { q: string }) {
   const recent = useLibraryPage(null, NO_FILTER, { tree: true, order: LATEST })
   const layout = useLibraryLayout()
   const songImport = useImportInto(null)
-  const empty = !query && page.view.folders.length === 0 && page.view.scope.length === 0
+  const empty = !query && page.view.playlists.length === 0 && page.view.scope.length === 0
   const search = empty ? null : (
     <SearchField
       value={q}
@@ -59,7 +59,7 @@ function SongsPhone({ q }: { q: string }) {
       ) : (
         <div className="mt-4 flex flex-col gap-7">
           <AllSongsShelf songs={recent.view.groups.flatMap((group) => group.entries)} />
-          <Group level="section" surface="bare" title={t('folder.list')}>
+          <Group level="section" surface="bare" title={t('playlist.list')}>
             <Playlists page={page} />
           </Group>
           <div className="card overflow-hidden">
@@ -79,8 +79,8 @@ function SongsPhone({ q }: { q: string }) {
           <ExploreShelf />
         </div>
       )}
-      <NewActions page={page} folder={null} onImport={songImport.choose} />
-      <LibraryDialogs page={page} folder={null} />
+      <NewActions page={page} playlist={null} onImport={songImport.choose} />
+      <LibraryDialogs page={page} playlist={null} />
       {songImport.view}
     </div>
   )

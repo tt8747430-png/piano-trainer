@@ -12,7 +12,7 @@ import { spellAbove } from './interval'
 import type { Key } from './key'
 import { letterIndex, pitchClassOf, plainRoot, type SpelledNote } from './note'
 import { pitchClass } from './pitch'
-import type { ChurchMode } from './modal'
+import type { ChurchMode } from './key'
 import { keyScale, spellScale, type ScaleKind } from './scale'
 import {
   CHORD_SIZES,
@@ -25,6 +25,9 @@ import {
 import { availableTensions } from './chord-quality'
 import type { Tone } from './tone'
 
+export const NAMED_NUMERALS = ['it', 'fr', 'ger', 'subV', 'cadential'] as const
+export type NamedNumeral = (typeof NAMED_NUMERALS)[number]
+
 export interface Numeral {
   readonly degree: number
   readonly shift: -1 | 0 | 1
@@ -32,6 +35,14 @@ export interface Numeral {
   readonly of?: AppliedDegree
   readonly bass?: NumeralBass
   readonly upTo?: GrowthStop
+  readonly named?: NamedNumeral
+}
+
+const OWN_NAMES: Readonly<Record<Exclude<NamedNumeral, 'subV'>, string>> = {
+  it: 'It+6',
+  fr: 'Fr+6',
+  ger: 'Ger+6',
+  cadential: 'Cad6/4',
 }
 
 type GrowthStop = Exclude<ChordSize, 'ninths'>
@@ -143,7 +154,35 @@ function readDegree(
   return degree < 0 || shift === undefined ? null : { degree, shift }
 }
 
+const SIXTHS_BY_NAME: ReadonlyMap<string, Numeral> = new Map<string, Numeral>([
+  ['Ger+6', { degree: 5, shift: -1, quality: 'd7', named: 'ger' }],
+  ['Fr+6', { degree: 5, shift: -1, quality: 'b5', named: 'fr' }],
+  [
+    'It+6',
+    {
+      degree: 5,
+      shift: -1,
+      quality: {
+        triad: 'maj',
+        size: 7,
+        seventh: 'minor',
+        added: [],
+        alterations: [],
+        noFifth: true,
+      },
+      named: 'it',
+    },
+  ],
+])
+
 export function parseNumeral(written: string): Numeral | null {
+  const sixth = SIXTHS_BY_NAME.get(written)
+  if (sixth) return sixth
+  const read = parsedNumeral(written)
+  return read && /^subV/.test(written) ? { ...read, named: 'subV' } : read
+}
+
+function parsedNumeral(written: string): Numeral | null {
   const token = unaliased(written)
   const applied = APPLIED.exec(token)
   if (applied) {
@@ -204,7 +243,21 @@ export function parseNumerals(text: string): Numeral[] | null {
   return numerals.length > 0 ? numerals : null
 }
 
+const isNeapolitan = (numeral: Numeral): boolean =>
+  numeral.degree === 1 &&
+  numeral.shift === -1 &&
+  numeral.quality === 'maj' &&
+  !numeral.of &&
+  !numeral.upTo &&
+  (numeral.bass === undefined || numeral.bass === '3rd')
+
 export function numeralText(numeral: Numeral): string {
+  if (isNeapolitan(numeral)) return numeral.bass ? 'N6' : 'N'
+  if (numeral.named && numeral.named !== 'subV') return OWN_NAMES[numeral.named]
+  if (numeral.named === 'subV') {
+    const own = `subV${qualitySuffix(numeral.quality)}`
+    return numeral.of ? `${own}/${appliedText(numeral.of)}` : own
+  }
   const sign = numeral.shift < 0 ? '♭' : numeral.shift > 0 ? '♯' : ''
   const roman = ROMAN_NUMERALS[numeral.degree] ?? ''
   const tail = isTableQuality(numeral.quality) ? LOWER_TAILS.get(numeral.quality) : undefined

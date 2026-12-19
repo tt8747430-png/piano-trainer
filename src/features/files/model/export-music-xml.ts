@@ -1,5 +1,6 @@
-import type { PieceMusic } from '@/entities/piece'
-import { downloadFile, FILE_FORMATS, type FileFormat, fileTitle } from '@/shared/lib'
+import { flowCasts, focusFlow, hasFlows, type PieceMusic } from '@/entities/piece'
+import { downloadFile, FILE_FORMATS, type FileFormat, fileNamed, fileTitle } from '@/shared/lib'
+import { writeZip } from '@/shared/lib/zip'
 import { musicXmlToMscx, writeMscz, writeMxl } from '@/shared/lib/musicxml'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
 
@@ -22,6 +23,20 @@ export function exportMusicXml(
   names: SongFileNames,
   format: MusicXmlFormat = 'musicxml',
 ): void {
+  if (hasFlows(music)) {
+    const files = flowCasts(music).map((cast, at) => ({
+      name: fileNamed(fileTitle(`${names.title} ${at + 1}`), SCORE_FILES[format]),
+      data: scoreBytes(
+        musicXmlOf(focusFlow(music, cast.id), {
+          ...names,
+          ...(cast.title ? { movement: cast.title } : {}),
+        }),
+        format,
+      ),
+    }))
+    downloadFile(writeZip(files), fileTitle(names.title), FILE_FORMATS.zip)
+    return
+  }
   downloadFile(
     scoreBytes(musicXmlOf(music, names), format),
     fileTitle(names.title),

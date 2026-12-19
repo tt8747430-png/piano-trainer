@@ -14,11 +14,19 @@ export interface QuizAnswer {
   readonly correct: boolean
 }
 
+export interface SavedAnswer {
+  readonly asked: string
+  readonly correct: boolean
+  readonly ms: number
+  readonly given?: string | readonly number[]
+}
+
 export interface RunResult {
   readonly accuracy: number
   readonly streak: number
   readonly answered: number
   readonly averageMs: number
+  readonly answers?: readonly SavedAnswer[]
 }
 
 export type PracticeRun = QuizRun | PlayedRun

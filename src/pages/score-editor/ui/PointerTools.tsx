@@ -2,7 +2,7 @@ import { Hand, MousePointer2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { ToolKey } from '@/shared/ui/ToolKey'
-import { ACT } from './EditActs'
+import { ACTION_BUTTON } from './EditActions'
 
 export function PointerTools({ hand, onHand }: { hand: boolean; onHand: (hand: boolean) => void }) {
   const { t } = useTranslation('editor')
@@ -14,7 +14,7 @@ export function PointerTools({ hand, onHand }: { hand: boolean; onHand: (hand: b
         tipSide="top"
         pressed={!hand}
         onClick={() => onHand(false)}
-        className={cn(ACT, 'text-foreground aria-pressed:bg-chosen')}
+        className={cn(ACTION_BUTTON, 'text-foreground aria-pressed:bg-chosen')}
       >
         <MousePointer2 aria-hidden />
       </ToolKey>
@@ -24,7 +24,7 @@ export function PointerTools({ hand, onHand }: { hand: boolean; onHand: (hand: b
         tipSide="top"
         pressed={hand}
         onClick={() => onHand(true)}
-        className={cn(ACT, 'text-foreground aria-pressed:bg-chosen')}
+        className={cn(ACTION_BUTTON, 'text-foreground aria-pressed:bg-chosen')}
       >
         <Hand aria-hidden />
       </ToolKey>

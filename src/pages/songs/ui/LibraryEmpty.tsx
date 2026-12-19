@@ -13,7 +13,7 @@ export function LibraryEmpty({
   onClear,
 }: {
   page: LibraryPage
-  place: 'folder' | 'favourites' | 'home'
+  place: 'playlist' | 'favourites' | 'home'
   filter: SongsFilter
   onClear: () => void
 }) {
@@ -42,12 +42,12 @@ export function LibraryEmpty({
   if (place !== 'home')
     return (
       <Said
-        icon={place === 'folder' ? Music : Heart}
-        title={t(place === 'folder' ? 'folder.emptyTitle' : 'places.emptyFavourites')}
+        icon={place === 'playlist' ? Music : Heart}
+        title={t(place === 'playlist' ? 'playlist.emptyTitle' : 'places.emptyFavourites')}
         description={t(
-          place === 'folder' ? 'folder.emptyDescription' : 'places.emptyFavouritesLine',
+          place === 'playlist' ? 'playlist.emptyDescription' : 'places.emptyFavouritesLine',
         )}
-        action={<Link to="/songs/all">{t('folder.addSongs')}</Link>}
+        action={<Link to="/songs/all">{t('playlist.addSongs')}</Link>}
       />
     )
   return (

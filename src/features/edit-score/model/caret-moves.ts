@@ -87,7 +87,7 @@ export function moveCaret(
   extend: boolean,
 ): EditorState {
   const { draft, layer, caret } = state
-  if (extend && by !== 'line') {
+  if (extend && by !== 'system') {
     const target =
       by === 'bar'
         ? barReach(state, direction)
@@ -104,7 +104,7 @@ export function moveCaret(
     target = nextCaret(draft, layer, caret, gridOf(state), direction)
   } else if (by === 'end') {
     target = direction < 0 ? 0 : totalTicks(draft)
-  } else if (by === 'line') {
+  } else if (by === 'system') {
     target = lineStart(bars, caret, direction)
   } else {
     const here = barAt(draft, caret)

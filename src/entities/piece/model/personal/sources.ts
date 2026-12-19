@@ -3,6 +3,8 @@ import { songTitle } from '../song-limits'
 import type { SongEditing, SongMaking, SongSource } from '../songs'
 import type { PiecesStore } from '../store'
 import type { ChartPiece } from '../types'
+import type { PieceMusic } from '../music'
+import { versionRenumbered } from '../version-changes'
 import { personalSongId, type PersonalSong } from './song'
 
 const pieces = new WeakMap<PersonalSong, ChartPiece>()
@@ -20,13 +22,32 @@ function pieceOf(song: PersonalSong): ChartPiece {
   return piece
 }
 
-const factsOf = ({ id, title, author, publicId, note, added }: PersonalSong) => ({
+function renumberVersions(
+  store: PiecesStore,
+  id: string,
+  before: PieceMusic,
+  after: PieceMusic,
+): void {
+  const versions = store.getState().songVersions[id]
+  if (!versions?.list.some((version) => version.changes)) return
+  const list = versions.list.map((version) =>
+    version.changes
+      ? { ...version, changes: versionRenumbered(version.changes, before, after) }
+      : version,
+  )
+  store.setState((state) => ({
+    songVersions: { ...state.songVersions, [id]: { ...versions, list } },
+  }))
+}
+
+const factsOf = ({ id, title, author, publicId, note, band, added }: PersonalSong) => ({
   id,
   title,
   added,
   ...(author ? { author } : {}),
   ...(publicId ? { publicId } : {}),
   ...(note ? { note } : {}),
+  ...(band ? { band } : {}),
 })
 
 export function personalSongSource(store: PiecesStore): SongSource {
@@ -53,7 +74,12 @@ export function personalSongSource(store: PiecesStore): SongSource {
     return id
   }
   const editing: SongEditing = {
-    saveMusic: (id, music) => change(id, (song) => ({ ...factsOf(song), ...music })),
+    saveMusic: (id, music) => {
+      const before = store.getState().songs.find((song) => song.id === id)
+      const saved = change(id, (song) => ({ ...factsOf(song), ...music }))
+      if (saved && before) renumberVersions(store, id, before, music)
+      return saved
+    },
     setFacts: (id, facts, locale) => change(id, (song) => withSongFacts(song, facts, locale, true)),
     setCredit: (id, field, text) => change(id, (song) => withSongCredit(song, field, text)),
     remove: (id) => {

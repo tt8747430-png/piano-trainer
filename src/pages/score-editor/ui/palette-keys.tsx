@@ -9,7 +9,9 @@ import { notePaletteToolUsed, setSectionFolded } from '@/features/preferences'
 import { cn, SLOT_HOOK } from '@/shared/lib'
 import { ToolKey } from '@/shared/ui'
 import type { PaletteCategory } from '../model/palette-categories'
-import type { Tool } from '../model/shortcuts'
+import type { CommandId } from '@/features/edit-score'
+import { useCommand } from '../model/use-command'
+import { hasFinePointer } from '@/shared/lib'
 import { ChevronDown } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import {
@@ -109,21 +111,25 @@ export function KeyGrid({
 
 export function PaletteKey({
   label,
-  tool,
+  command,
   recentName,
   className,
   span,
   children,
   onClick,
   ...props
-}: ComponentProps<typeof ToolKey> & { tool?: Tool; recentName?: string; span?: 'wide' }) {
+}: ComponentProps<typeof ToolKey> & {
+  command?: CommandId | undefined
+  recentName?: string
+  span?: 'wide'
+}) {
   const settings = useSettingsStoreApi()
   const recent = use(RecentTools)
-  const tip = useKeyTip(label, tool)
+  const tip = useKeyTip(label, command)
   const tipSide = use(PaletteTipSide)
   const form = usePaletteForm()
   const drag = useTileDrag(children)
-  const name = recentName ?? tool
+  const name = recentName ?? command
   const place = recent === null || name === undefined ? -1 : recent.indexOf(name)
   if (recent !== null && place < 0) return null
   return (
@@ -153,6 +159,38 @@ export function PaletteKey({
       </ToolKey>
       {drag.ghost}
     </>
+  )
+}
+
+export function CommandKey({
+  command,
+  recentName,
+  span,
+  className,
+  children,
+}: {
+  command: CommandId
+  recentName?: string
+  span?: 'wide'
+  className?: string
+  children: ReactNode
+}) {
+  const { label, state, reason, run } = useCommand(command)
+  if (!state.shown) return null
+  return (
+    <PaletteKey
+      label={label}
+      command={command}
+      {...(recentName === undefined ? {} : { recentName })}
+      {...(span && { span })}
+      {...(className === undefined ? {} : { className })}
+      {...(state.checked === undefined ? {} : { pressed: state.checked })}
+      disabled={!state.enabled}
+      reason={reason}
+      onClick={() => run(hasFinePointer() ? 'pointer' : 'touch')}
+    >
+      {children}
+    </PaletteKey>
   )
 }
 
@@ -190,12 +228,14 @@ export function PopoverKey({
 
 export function SignTile({
   label,
-  tool,
+  command,
   children,
   onClick,
   ...props
-}: Omit<ComponentProps<typeof ToolKey>, 'tip' | 'className'> & { tool?: Tool | undefined }) {
-  const tip = useKeyTip(label, tool)
+}: Omit<ComponentProps<typeof ToolKey>, 'tip' | 'className'> & {
+  command?: CommandId | undefined
+}) {
+  const tip = useKeyTip(label, command)
   const drag = useTileDrag(children)
   if (use(RecentTools) !== null) return null
   return (
@@ -227,21 +267,18 @@ export function TermKey({
   label,
   term,
   meaning,
-  tool,
   upright = false,
   onClick,
 }: {
   label: string
   term: string
   meaning: string
-  tool?: Tool
   upright?: boolean
   onClick: () => void
 }) {
   return (
     <PaletteKey
       label={label}
-      tool={tool}
       description={meaning}
       {...(!upright && { span: 'wide' as const })}
       onClick={onClick}

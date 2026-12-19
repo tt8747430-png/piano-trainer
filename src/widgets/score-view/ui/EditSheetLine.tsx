@@ -27,7 +27,7 @@ export const EditSheetLine = memo(function EditSheetLine({
   chordNote,
   grace,
   selection,
-  chordNames,
+  chordSymbols,
   fingers,
   names,
   headings,
@@ -56,7 +56,7 @@ export const EditSheetLine = memo(function EditSheetLine({
   chordNote: Midi | null
   grace: boolean
   selection: { readonly from: Tick; readonly to: Tick; readonly staves?: readonly Layer[] } | null
-  chordNames: boolean
+  chordSymbols: boolean
   fingers: boolean
   names: boolean
   headings: readonly string[]
@@ -68,7 +68,7 @@ export const EditSheetLine = memo(function EditSheetLine({
   const ref = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(ref)
   const holdsCaret = caret !== null
-  const row = labelRow(chordNames, scale, print)
+  const row = labelRow(chordSymbols, scale, print)
   const staff = layer === 'chords' ? null : layerStaff(layer)
   const end = sheet.line.start + sheet.line.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
   const marksHere = (marks?.chosen ?? [])
@@ -147,7 +147,7 @@ export const EditSheetLine = memo(function EditSheetLine({
               playhead={playhead}
               selection={selection}
               beats={beatGrid(sheet.score.measures)}
-              chordNames={chordNames}
+              chordSymbols={chordSymbols}
               row={row}
               labels={labelScale(scale, print)}
               headings={headings}

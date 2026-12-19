@@ -1,10 +1,10 @@
+import { CREDITS_REF } from '@/shared/lib/notation'
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { usePageText } from './page-text'
 import { CREDITS_GAP, PAGE_HEAD_GAP, PHONE_HEAD_GAP, type SheetCreditLines } from './sheet-credits'
 import { InlineText } from './InlineText'
-import { CREDITS_SHIFT } from './score/label-shifts'
-import { useHeadShift } from './use-head-shift'
+import { useHeadMove } from './use-head-move'
 import {
   printedPart,
   useCreditLinePartsOf,
@@ -51,7 +51,7 @@ export function SheetCredits({
   const all = useCreditLinePartsOf()(credits)
   const line = all.map(printedPart).join(' · ')
   const text = usePageText()
-  const shift = useHeadShift(CREDITS_SHIFT)
+  const shift = useHeadMove(CREDITS_REF)
   return (
     <div
       data-slot="sheet-credits"
@@ -91,7 +91,7 @@ export function PageCredits({
   const { words, music, arranger } = useCreditPartsOf()(credits)
   const { subtitle } = credits
   const text = usePageText()
-  const shift = useHeadShift(CREDITS_SHIFT)
+  const shift = useHeadMove(CREDITS_REF)
   return (
     <div data-slot="sheet-credits" style={{ ...text, ...shift }} className="flex flex-col">
       {subtitle ? (

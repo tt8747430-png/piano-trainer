@@ -1,5 +1,7 @@
 import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
+import { NOTE_VOICES, voiceOf } from '@/shared/lib/music'
 import { isAt, notesOf, withNotes, type Where } from './notes'
+import { writtenIn } from './voices'
 import { shownRows } from './rows'
 import { selectionSpan } from './caret-moves'
 import type { EditorState } from './state'
@@ -17,7 +19,26 @@ function chordsOf(notes: readonly DraftNote[]): DraftNote[][] {
   return [...byStart.values()].map((chord) => chord.toSorted((a, b) => b.midi - a.midi))
 }
 
+function explodeVoices(draft: Draft, layer: NoteLayer, where: Where): Draft | null {
+  const chosen = notesOf(draft, layer).filter(isAt(where))
+  const voices = NOTE_VOICES.filter((voice) => chosen.some((n) => voiceOf(n) === voice))
+  const staves = stavesFrom(draft, layer)
+  if (voices.length < 2 || staves.length < voices.length) return null
+  const from = Math.min(...chosen.map((n) => n.startTick))
+  const to = Math.max(...chosen.map((n) => n.startTick + n.durationTicks))
+  return voices.reduce((next, voice, place) => {
+    const staff = staves[place] ?? layer
+    const parts = chosen.filter((n) => voiceOf(n) === voice).map((n) => writtenIn(n, 1))
+    const kept = notesOf(next, staff).filter((n) =>
+      place === 0 ? !isAt(where)(n) : n.startTick < from || n.startTick >= to,
+    )
+    return withNotes(next, staff, [...kept, ...parts])
+  }, draft)
+}
+
 export function explodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+  const byVoice = explodeVoices(draft, layer, where)
+  if (byVoice) return byVoice
   const staves = stavesFrom(draft, layer)
   const chords = chordsOf(notesOf(draft, layer).filter(isAt(where)))
   const widest = Math.min(staves.length, Math.max(0, ...chords.map((chord) => chord.length)))
@@ -41,18 +62,41 @@ export function implodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draf
   const sounding = (n: DraftNote, at: number) =>
     n.startTick <= at && at < n.startTick + n.durationTicks
   const added: DraftNote[] = []
-  for (const staff of others) {
+  others.forEach((staff, place) => {
+    const own = NOTE_VOICES[place + 1]
     for (const note of notesOf(draft, staff).filter(isAt(where))) {
-      const all = [...base, ...added]
+      const all = [...base, ...added].filter((n) => voiceOf(n) === 1)
       const together = all.filter((n) => n.startTick === note.startTick)
       const fits =
         together.length === 0
           ? !all.some((n) => sounding(n, note.startTick))
           : together.every((n) => n.durationTicks === note.durationTicks)
-      if (fits && !together.some((n) => n.midi === note.midi)) added.push(note)
+      if (fits && !together.some((n) => n.midi === note.midi)) added.push(writtenIn(note, 1))
+      else if (own !== undefined) added.push(writtenIn(note, own))
     }
-  }
+  })
   return added.length === 0 ? draft : withNotes(draft, layer, [...base, ...added])
+}
+
+export function movedToStaff(draft: Draft, layer: NoteLayer, where: Where, by: 1 | -1): Draft {
+  const rows = shownRows(draft).filter((row): row is NoteLayer => row !== 'chords')
+  const target = rows[rows.indexOf(layer) + by]
+  if (target === undefined) return draft
+  const notes = notesOf(draft, layer)
+  const moving = notes.filter(isAt(where))
+  if (moving.length === 0) return draft
+  const there = notesOf(draft, target).filter(
+    (n) => !moving.some((m) => m.startTick === n.startTick && m.midi === n.midi),
+  )
+  return withNotes(
+    withNotes(
+      draft,
+      layer,
+      notes.filter((n) => !moving.includes(n)),
+    ),
+    target,
+    [...there, ...moving.map((n) => writtenIn(n, 1))],
+  )
 }
 
 export const chordSpan = (state: EditorState): Where =>

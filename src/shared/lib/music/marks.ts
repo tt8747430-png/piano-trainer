@@ -4,6 +4,7 @@ import type { SpelledNote } from './note'
 import type { Midi } from './pitch'
 import type { Finger } from './fingering'
 import type { TempoEquation } from './time'
+import type { PartOffsets } from './offset'
 
 export const ARTICULATIONS = [
   'staccato',
@@ -103,8 +104,11 @@ export const ORNAMENTS = [
   'lower-mordent',
   'turn',
   'inverted-turn',
+  'delayed-turn',
+  'delayed-inverted-turn',
   'slashed-turn',
   'haydn',
+  'schleifer',
   'tremolo-1',
   'tremolo-2',
   'tremolo-3',
@@ -581,6 +585,7 @@ export interface NoteMarks {
   readonly natural?: true
   readonly cue?: true
   readonly mute?: true
+  readonly velocity?: number
   readonly slash?: SlashKind
   readonly laissezVibrer?: true
   readonly forced?: true
@@ -591,6 +596,7 @@ export interface NoteMarks {
   readonly tupletNoNumber?: true
   readonly dynamicEditorial?: true
   readonly dynamicLinked?: true
+  readonly dynamicVoice?: true
   readonly beamCentred?: true
   readonly beamletLeft?: true
   readonly beamletRight?: true
@@ -603,8 +609,7 @@ export interface NoteMarks {
   readonly tieIn?: true
   readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]
-  readonly offsets?: Readonly<Record<string, number>>
-  readonly shifts?: Readonly<Record<string, number>>
+  readonly offset?: PartOffsets
 }
 
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {
@@ -618,3 +623,11 @@ const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {
 
 export const writtenShift = (marks: NoteMarks | undefined): number =>
   marks?.octave ? OCTAVE_SHIFT[marks.octave] : 0
+
+export const NOTE_VELOCITY = { min: 1, max: 127 } as const
+
+export const isNoteVelocity = (value: number): boolean =>
+  Number.isInteger(value) && value >= NOTE_VELOCITY.min && value <= NOTE_VELOCITY.max
+
+export const CROSSINGS = ['above', 'below'] as const
+export type Crossing = (typeof CROSSINGS)[number]

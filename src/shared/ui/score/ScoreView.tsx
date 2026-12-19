@@ -16,7 +16,7 @@ import { NoteRangesShown } from './note-ranges'
 import { HiddenMarksShown, markHidden } from './hidden-marks'
 import { MusicFontShown, NotationStyleShown } from './notation-style'
 import { NoteSpelling } from '../note-spelling'
-import { TranslatedVerses } from './label-shifts'
+import { TranslatedVerses } from './score-shown'
 import './score.css'
 import { SLOT_HOOK } from '@/shared/lib'
 
@@ -84,16 +84,7 @@ export function ScoreView({
   const styles = useSameWhileEqual(useContext(PageStyles))
   const ranges = useContext(NoteRangesShown)
   const hiddenShown = useContext(HiddenMarksShown)
-  const {
-    beams,
-    beamRests,
-    tupletNumber,
-    tupletBracket,
-    accidentals,
-    courtesy,
-    quarterTones,
-    lyricsPlace,
-  } = useContext(NotationStyleShown)
+  const notationStyle = useSameWhileEqual(useContext(NotationStyleShown))
   const text = usePageText()
   const spell = useContext(NoteSpelling)
   const font = useContext(MusicFontShown)
@@ -123,16 +114,7 @@ export function ScoreView({
         numbered,
         styles,
         font,
-        style: {
-          beams,
-          beamRests,
-          tupletNumber,
-          tupletBracket,
-          accidentals,
-          courtesy,
-          quarterTones,
-          lyricsPlace,
-        },
+        style: notationStyle,
       },
       stopped.signal,
     )
@@ -160,14 +142,7 @@ export function ScoreView({
     gap,
     numbered,
     styles,
-    beams,
-    beamRests,
-    tupletNumber,
-    tupletBracket,
-    accidentals,
-    courtesy,
-    quarterTones,
-    lyricsPlace,
+    notationStyle,
     font,
     report,
   ])

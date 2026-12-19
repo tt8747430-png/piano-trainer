@@ -34,7 +34,7 @@ interface SheetLineProps {
   readonly performance: Performance
   readonly headings: readonly string[]
   readonly positions: boolean
-  readonly chordNames: boolean
+  readonly chordSymbols: boolean
   readonly tempos: readonly (number | undefined)[]
   readonly current: number
   readonly clock: (() => Tick | null) | null | undefined

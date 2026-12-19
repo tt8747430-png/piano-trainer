@@ -102,11 +102,13 @@ const FULL = 1
 
 export const justifiable = (fill: number): boolean => fill >= JUSTIFY_FROM && fill < FULL
 
+export function lowestStaffLine(svg: string): number {
+  const lows = [...svg.matchAll(/<path d="M\d+(?:\.\d+)? (\d+(?:\.\d+)?) L\d+(?:\.\d+)? \1"/g)].map(
+    (line) => Number(line[1]),
+  )
+  return lows.length > 0 ? Math.max(...lows) : 0
+}
+
 export function pageFills(svgs: readonly string[], height: number): number[] {
-  return svgs.map((svg) => {
-    const lows = [
-      ...svg.matchAll(/<path d="M\d+(?:\.\d+)? (\d+(?:\.\d+)?) L\d+(?:\.\d+)? \1"/g),
-    ].map((line) => Number(line[1]))
-    return lows.length > 0 && height > 0 ? Math.max(...lows) / height : 0
-  })
+  return svgs.map((svg) => (height > 0 ? lowestStaffLine(svg) / height : 0))
 }

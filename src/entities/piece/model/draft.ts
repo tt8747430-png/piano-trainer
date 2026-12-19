@@ -1,5 +1,5 @@
+import type { PlaybackOptions } from '@/shared/lib/arrangement'
 import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
-import { isOneOf } from '@/shared/lib'
 import type { HandNote, Performance } from '@/shared/lib/arrangement'
 import type { Syllable } from '@/shared/lib/music'
 import {
@@ -32,19 +32,14 @@ import {
   type RestMarks,
   type Span,
   spanAt,
+  type Crossing,
 } from '@/shared/lib/music'
-import {
-  isSingleStaff,
-  singleStaff,
-  staffPlace,
-  type SingleStaff,
-  type StaffId,
-  type TextStyles,
-} from '@/shared/lib/notation'
+import { singleStaff, staffPlace, type TextStyles } from '@/shared/lib/notation'
 import {
   defaultLyricsStaff,
   lyricsStaff,
   type ChartPiece,
+  type FlowFocus,
   type Player,
   type PlayerGroup,
   type SongLayouts,
@@ -55,6 +50,7 @@ import {
 } from './types'
 import { gatherLyrics, lineNotes, sungLine, writeLyrics } from './lyrics'
 import { HAND_IDS, type HandId } from './parse-hands'
+import { isHandLayer, type Layer, type NoteLayer } from './layers'
 import { readMusic, type PieceMusic } from './music'
 import { keyText } from './key-text'
 import { markedSections, sectionToken, type SectionMark } from './section-mark'
@@ -70,10 +66,6 @@ import { arrangePiece, ownChoice } from './arrange-piece'
 import { clefFor } from './clef-for'
 import { barsOf, chordsAt, forcesOf, startsIn, type PlacedBar } from './timeline'
 
-export type Layer = 'chords' | SingleStaff | HandId
-export type NoteLayer = Exclude<Layer, 'chords'>
-export const isHandLayer = isOneOf<HandId>(HAND_IDS)
-
 export interface DraftNote {
   readonly midi: Midi
   readonly spelled: SpelledNote
@@ -83,7 +75,7 @@ export interface DraftNote {
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
 }
 
@@ -173,6 +165,7 @@ export interface Draft {
   readonly title?: string
   readonly header?: ScoreHeader
   readonly notation: NotationRules
+  readonly playback?: PlaybackOptions
   readonly players?: readonly Player[]
   readonly groups?: readonly PlayerGroup[]
   readonly layouts: SongLayouts
@@ -180,6 +173,7 @@ export interface Draft {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly grouping?: readonly number[]
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
@@ -195,6 +189,7 @@ export interface Draft {
   readonly spans: readonly DraftSpan[]
   readonly rests: readonly DraftRest[]
   readonly pedal: readonly PedalEvent[]
+  readonly flow?: FlowFocus
 }
 
 export const playedNote = (n: Performance['notes'][number], end: Tick): DraftNote => ({
@@ -294,6 +289,7 @@ export function readDraft(music: PieceMusic): Draft {
     ...(music.title === undefined ? {} : { title: music.title }),
     ...(music.header ? { header: music.header } : {}),
     notation: music.notation ?? {},
+    ...(music.playback ? { playback: music.playback } : {}),
     ...(music.players ? { players: music.players } : {}),
     ...(music.groups ? { groups: music.groups } : {}),
     layouts: music.layouts ?? {},
@@ -301,6 +297,7 @@ export function readDraft(music: PieceMusic): Draft {
     key,
     meter: music.meter,
     ...(music.timeSymbol ? { timeSymbol: true } : {}),
+    ...(music.timeHidden ? { timeHidden: true } : {}),
     ...(music.grouping ? { grouping: music.grouping } : {}),
     ...(music.tempoUnit ? { tempoUnit: music.tempoUnit } : {}),
     ...(music.tempoText ? { tempoText: music.tempoText } : {}),
@@ -339,6 +336,7 @@ export function readDraft(music: PieceMusic): Draft {
       ),
     ],
     pedal: [...(chart.pedal ?? [])],
+    ...(music.flow ? { flow: music.flow } : {}),
   }
 }
 
@@ -446,6 +444,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(draft.title === undefined ? {} : { title: draft.title }),
     ...(draft.header && Object.keys(draft.header).length > 0 ? { header: draft.header } : {}),
     ...(Object.keys(draft.notation).length > 0 ? { notation: draft.notation } : {}),
+    ...(draft.playback ? { playback: draft.playback } : {}),
     ...(draft.players ? { players: draft.players } : {}),
     ...(draft.groups ? { groups: draft.groups } : {}),
     ...optionalLayouts(layoutsKept(draft.layouts)),
@@ -453,6 +452,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     key: keyText(draft.key),
     meter: draft.meter,
     ...(draft.timeSymbol ? { timeSymbol: true } : {}),
+    ...(draft.timeHidden ? { timeHidden: true } : {}),
     ...(draft.grouping ? { grouping: draft.grouping } : {}),
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
     ...(draft.tempoText ? { tempoText: draft.tempoText } : {}),
@@ -482,6 +482,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(Object.keys(handsSpanned).length > 0 ? { handSpans: handsSpanned } : {}),
     ...(Object.keys(ossiaSpanned).length > 0 ? { ossiaSpans: ossiaSpanned } : {}),
     ...(draft.pedal.length > 0 ? { pedal: writePedalLine(draft.pedal) } : {}),
+    ...(draft.flow ? { flow: draft.flow } : {}),
   }
 }
 
@@ -547,9 +548,3 @@ export const singleStaffOf = (
   layer: Layer,
 ): DraftStaff | undefined =>
   layer === 'chords' || isHandLayer(layer) ? undefined : draft.staves[staffPlace(layer)]
-
-export const layerStaff = (layer: NoteLayer): StaffId =>
-  isHandLayer(layer) ? (layer === 'lh' ? 'bass' : 'treble') : layer
-
-export const staffLayer = (staff: StaffId): NoteLayer =>
-  isSingleStaff(staff) ? staff : staff === 'bass' ? 'lh' : 'rh'

@@ -1,6 +1,6 @@
-import { Library } from 'lucide-react'
+import { Library, Book } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { type MenuAction, LessonIcon } from '@/shared/ui'
+import { type MenuAction } from '@/shared/ui'
 import type { LearnItemKind } from './NewLearnItemSheet'
 
 export function useNewLearnItemActions(
@@ -11,7 +11,7 @@ export function useNewLearnItemActions(
     {
       key: 'lesson',
       label: t('personal.newLesson'),
-      icon: LessonIcon,
+      icon: Book,
       onSelect: () => onPick('lesson'),
     },
     {

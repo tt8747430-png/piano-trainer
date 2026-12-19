@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { LibraryLayout, ShelvedFolder } from '@/entities/library'
+import type { LibraryLayout, ShelvedPlaylist } from '@/entities/library'
 import type { Entry, KeyText } from '@/entities/piece'
 import { libraryView, type ViewLookups } from './library-view'
 import { NO_FILTER, type SongKey, type SongsFilter } from './songs-filter'
@@ -24,7 +24,7 @@ const SONGS = [
 ]
 const byId = new Map(SONGS.map((entry) => [entry.id, entry]))
 
-const hymns: ShelvedFolder = {
+const hymns: ShelvedPlaylist = {
   id: 'hymns',
   name: 'Hymns',
   look: { picture: 'church', paint: 'sky' },
@@ -32,7 +32,7 @@ const hymns: ShelvedFolder = {
   items: ['amazing-grace', 'jingle-bells', 'let-it-be', 'sketch'],
 }
 const LAYOUT: LibraryLayout = {
-  folders: [hymns],
+  playlists: [hymns],
   home: ['twinkle', 'fur-elise', 'clair-de-lune', 'my-first-song'],
   archive: [],
   trash: [],
@@ -48,7 +48,7 @@ const compare = (a: string, b: string) => a.localeCompare(b)
 const LOOKUPS: ViewLookups = {
   entryOf: (id) => byId.get(id),
   titleOf: (entry) => entry.title,
-  folderName: (folder) => folder.name,
+  playlistName: (playlist) => playlist.name,
   favourites: new Set(['let-it-be', 'amazing-grace']),
   learned: new Set(),
   opened: [],

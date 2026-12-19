@@ -1,10 +1,11 @@
+import { COVER_PAINTS, COVER_PICTURES } from '@/shared/ui'
 import { describe, expect, it } from 'vitest'
 import { composeSources, createMemoryStorage } from '@/shared/lib'
-import { FOLDER_PAINTS, FOLDER_PICTURES } from '@/entities/library/@x/course'
+
 import { personalCourseSource, personalLessonSource } from './sources'
 import { createPersonalStore } from './store'
 
-const LOOK = { picture: FOLDER_PICTURES[0], paint: FOLDER_PAINTS[0] }
+const LOOK = { picture: COVER_PICTURES[0], paint: COVER_PAINTS[0] }
 
 function personalCourse() {
   const store = createPersonalStore({

@@ -116,6 +116,7 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
   const shown = writes?.song ?? piece
   const facts = songFacts(shown, locale)
   const level = course ?? details.level
+  const opus = 'header' in shown ? shown.header?.opus : undefined
   return (
     <Group level="section" title={t('piece:details.label')}>
       {writes ? (
@@ -164,6 +165,16 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
           </PropertyRow>
         )
       })}
+      {opus ? <ReadRow title={t('piece:details.opus')} value={opus} /> : null}
+      {piece.era ? (
+        <ReadRow title={t('piece:details.era')} value={t(`piece:details.eras.${piece.era}`)} />
+      ) : null}
+      {piece.licence ? (
+        <ReadRow
+          title={t('piece:details.licence')}
+          value={t(`piece:details.licences.${piece.licence}`)}
+        />
+      ) : null}
       {course ? (
         <ReadRow
           title={t('piece:details.level')}

@@ -1,5 +1,11 @@
 import { type ReactNode, useLayoutEffect } from 'react'
-import { resolveTheme, selectScoreView, selectTheme, useSettings } from '@/entities/settings'
+import {
+  resolveTheme,
+  selectScoreView,
+  selectSystemTextSize,
+  selectTheme,
+  useSettings,
+} from '@/entities/settings'
 import { BAR_COLORS, THEME_ATTRIBUTE, THEME_COLORS } from '@/shared/config'
 import { DARK_SCHEME, elementsIn, useMediaQuery } from '@/shared/lib'
 import { STATUS_BAR_HOOK } from '@/shared/ui'
@@ -10,9 +16,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const painted = resolveTheme(theme, prefersDark)
   const { noteColours, shapeNotes, voiceColours } = useSettings(selectScoreView)
 
+  const systemTextSize = useSettings(selectSystemTextSize)
+
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-note-colours', noteColours)
   }, [noteColours])
+
+  useLayoutEffect(() => {
+    const scale = document.querySelector('meta[name="text-scale"]')
+    if (systemTextSize && !scale) {
+      const meta = document.createElement('meta')
+      meta.name = 'text-scale'
+      meta.content = 'scale'
+      document.head.append(meta)
+    }
+    if (!systemTextSize) scale?.remove()
+  }, [systemTextSize])
 
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-shape-notes', shapeNotes)

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ChordSheetSettings } from '@/entities/chord-sheet'
+import type { SongBand } from '@/entities/piece'
 import type { Style } from '@/entities/pattern'
 import { imitatedPlay, isIntro, SECTION, type ChordSheet } from '@/shared/lib/arrangement'
 import type { ArrangerStatus } from '@/shared/api/midi'
@@ -44,7 +44,7 @@ export function useArrangerPlay({
   sheet: ChordSheet
   style: Style
   tempo: number
-  settings: ChordSheetSettings
+  settings: SongBand
   block: boolean
   follow: boolean
   styleName: string

@@ -76,6 +76,7 @@ export {
   selectSidebar,
   selectSound,
   selectTheme,
+  selectSystemTextSize,
   selectErrorReports,
   selectDailyGoal,
   selectTrainer,
@@ -91,6 +92,6 @@ export {
   barOf,
   DEFAULT_BARS,
   normaliseBar,
-  type BarAct,
+  type BarAction,
   type BarSurface,
 } from './model/bars'

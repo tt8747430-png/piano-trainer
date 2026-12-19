@@ -1,4 +1,5 @@
 import {
+  isNoteVelocity,
   DYNAMICS,
   OCTAVE_LINES,
   BRACKET_LINES,
@@ -32,6 +33,8 @@ import {
   isMicrotone,
   EXPRESSIONS,
   expressionCode,
+  type Offset,
+  type PartOffsets,
 } from '@/shared/lib/music'
 import { isCharacterId, isParagraphId, isTupletRatio } from '@/shared/lib/notation'
 import { pitchText, readPitch } from './note-text'
@@ -78,8 +81,11 @@ const ORNAMENT_WORDS: Readonly<Record<Ornament, string>> = {
   'lower-mordent': 'lmord',
   turn: 'turn',
   'inverted-turn': 'iturn',
+  'delayed-turn': 'dturn',
+  'delayed-inverted-turn': 'diturn',
   'slashed-turn': 'sturn',
   haydn: 'haydn',
+  schleifer: 'schleif',
   'tremolo-1': 'trem1',
   'tremolo-2': 'trem2',
   'tremolo-3': 'trem3',
@@ -133,8 +139,11 @@ const FINGER_TO = 'fto:'
 const MICROTONE = 'mt:'
 const HIDE = 'hide:'
 const PASS = 'pass:'
-const OFFSET = 'vo:'
-const SHIFT = 'ho:'
+const VELOCITY = 'vel:'
+
+const readVelocity = (text: string): number | null =>
+  /^\d{1,3}$/.test(text) && isNoteVelocity(Number(text)) ? Number(text) : null
+const OFFSET = 'off:'
 const RATIO = 'ratio:'
 const RATIO_PARTS = /^([2-9]):([1-9]):(0\.5|1|2|4|8|16|32|64)$/
 
@@ -145,16 +154,17 @@ function readRatio(text: string): TupletRatio | null {
     ? { num: Number(num), numbase: Number(numbase), unit: Number(unit) }
     : null
 }
-const OFFSET_PART = /^([a-z][a-z0-9-]*)=(-?\d{1,2})$/
+const OFFSET_PART = /^([a-zA-Z][a-zA-Z0-9-]*)=(-?\d{1,2});(-?\d{1,2})$/
 
-function readOffsets(text: string): Record<string, number> | null {
-  const offsets: Record<string, number> = {}
+function readOffset(text: string): Record<string, Offset> | null {
+  const offset: Record<string, Offset> = {}
   for (const part of text.split('+')) {
-    const [, kind, by] = OFFSET_PART.exec(part) ?? []
-    if (kind === undefined || by === undefined || kind in offsets || Number(by) === 0) return null
-    offsets[kind] = Number(by)
+    const [, kind, x, y] = OFFSET_PART.exec(part) ?? []
+    if (kind === undefined || x === undefined || y === undefined || kind in offset) return null
+    if (Number(x) === 0 && Number(y) === 0) return null
+    offset[kind] = { x: Number(x), y: Number(y) }
   }
-  return offsets
+  return offset
 }
 const HIDDEN_KIND = /^[a-z][a-z0-9-]*$/
 
@@ -298,11 +308,12 @@ const among =
   (text: string): V | undefined =>
     values.find((each) => String(each) === text)
 
-const offsetsText = (prefix: string) => (offsets: Readonly<Record<string, number>>) =>
-  Object.keys(offsets).length > 0 &&
-  `${prefix}${Object.entries(offsets)
-    .map(([kind, by]) => `${kind}=${by}`)
-    .join('+')}`
+const offsetText = (offset: PartOffsets): string | false => {
+  const parts = Object.entries(offset).flatMap(([kind, at]) =>
+    at && (at.x !== 0 || at.y !== 0) ? [`${kind}=${at.x};${at.y}`] : [],
+  )
+  return parts.length > 0 && `${OFFSET}${parts.join('+')}`
+}
 
 const MARK_ROWS: readonly MarkRow[] = [
   spelledBy('ornament', ORNAMENT_WORDS, keysOf(ORNAMENT_WORDS)),
@@ -339,6 +350,7 @@ const MARK_ROWS: readonly MarkRow[] = [
   flag('tupletNoNumber', 'tupnonum'),
   flag('dynamicEditorial', 'dyned'),
   flag('dynamicLinked', 'dynlk'),
+  flag('dynamicVoice', 'dynv'),
   flag('beamCentred', 'bmc'),
   flag('beamletLeft', 'bll'),
   flag('beamletRight', 'blr'),
@@ -430,8 +442,8 @@ const MARK_ROWS: readonly MarkRow[] = [
     (hidden) => hidden.length > 0 && `${HIDE}${hidden.join('+')}`,
   ),
   prefixed('passes', PASS, readPasses, (passes) => `${PASS}${passes.join('+')}`),
-  prefixed('offsets', OFFSET, readOffsets, offsetsText(OFFSET)),
-  prefixed('shifts', SHIFT, readOffsets, offsetsText(SHIFT)),
+  prefixed('velocity', VELOCITY, readVelocity),
+  prefixed('offset', OFFSET, readOffset, offsetText),
 ]
 
 const WORD_READS = new Map(MARK_ROWS.flatMap((row) => [...row.words]))

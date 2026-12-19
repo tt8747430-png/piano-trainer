@@ -1,17 +1,12 @@
 import * as v from 'valibot'
-import {
-  isStaffId,
-  LABEL_REACH,
-  type LabelShift,
-  type LabelShifts,
-  type StaffId,
-  type VoiceStems,
-} from '@/shared/lib/notation'
+import { isStaffId, type Moves, type StaffId, type VoiceStems } from '@/shared/lib/notation'
 import { isRecord } from '@/shared/lib'
 import { list } from '@/shared/lib/schema'
+import { movesSchema, savedMoves } from './offset-schema'
 import {
   CHORD_PRINT,
   DIMINISHEDS,
+  HALF_DIMINISHEDS,
   MAJOR_SEVENTHS,
   MINORS,
   NOTE_VOICES,
@@ -40,10 +35,27 @@ import {
   type TupletBracket,
   type TupletNumber,
   type StaffNaming,
+  savedLayoutPages,
   savedTextStyles,
+  type LayoutPages,
   type TextStyles,
+  BEAM_SLANTS,
+  SLUR_CURVATURES,
+  CHORD_ALIGNS,
+  type ChordAlign,
+  ENGRAVING_RANGE,
+  ENGRAVING_MEASURES,
+  MULTI_REST_STYLES,
+  KEY_CANCELLATIONS,
+  SYNCOPATIONS,
+  type Syncopations,
+  type KeyCancellation,
+  type MultiRestStyle,
+  type BeamSlant,
+  type SlurCurvature,
 } from '@/shared/lib/notation'
 import { textStylesSchema } from './text-styles-schema'
+import { layoutPagesSchema } from './layout-pages-schema'
 
 interface Range {
   readonly min: number
@@ -93,18 +105,22 @@ type PageMargins = Readonly<Record<MarginSide, number>>
 
 export const HIDE_EMPTY = ['never', 'afterFirst', 'always'] as const
 type HideEmpty = (typeof HIDE_EMPTY)[number]
-export const MEASURE_NUMBERS = ['every', 'five', 'ten', 'system', 'none'] as const
-type MeasureNumbers = (typeof MEASURE_NUMBERS)[number]
-export const PAGE_NUMBERS = ['fromSecond', 'none'] as const
+export const BAR_NUMBERINGS = ['every', 'five', 'ten', 'system', 'none'] as const
+type BarNumbering = (typeof BAR_NUMBERINGS)[number]
+
+export const INSTRUMENT_CHANGES = ['allow', 'ownStaff'] as const
+export const FLOW_BREAKS = ['page', 'none'] as const
+export type FlowBreak = (typeof FLOW_BREAKS)[number]
+const FLOW_ID = /^[a-z0-9-]{1,40}$/
+type InstrumentChanges = (typeof INSTRUMENT_CHANGES)[number]
 export const CHORD_PLACES = ['above', 'between'] as const
 export const TEMPO_LOOKS = ['mark', 'approx', 'words'] as const
 const TRANSLATED_VERSES = { min: 1, max: 6 } as const
 export type TempoLook = (typeof TEMPO_LOOKS)[number]
 type ChordPlace = (typeof CHORD_PLACES)[number]
 const CHORDS_BETWEEN_ROOM = 4
-type PageNumbers = (typeof PAGE_NUMBERS)[number]
-export const LAST_LINES = ['never', 'pastHalf', 'always'] as const
-export type LastLine = (typeof LAST_LINES)[number]
+export const LAST_SYSTEMS = ['never', 'pastHalf', 'always'] as const
+export type LastSystem = (typeof LAST_SYSTEMS)[number]
 export const MUSIC_FONTS = ['Bravura', 'Petaluma', 'Leland'] as const
 type MusicFont = (typeof MUSIC_FONTS)[number]
 
@@ -113,7 +129,6 @@ export const MARGIN_CM: Range = { min: 0, max: 5, step: 0.1, standard: 1.5 }
 export const STAFF_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 6 }
 export const SYSTEM_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 10 }
 export const NOTE_SPACING: Range = { min: 0, max: 100, step: 5, standard: 50 }
-export const BARS_PER_LINE = { min: 1, max: 8 } as const
 
 export const PITCHES = ['concert', 'written'] as const
 type Pitch = (typeof PITCHES)[number]
@@ -128,12 +143,39 @@ export interface NotationRules {
   readonly accidentals?: AccidentalRule
   readonly courtesy?: CourtesyRule
   readonly quarterTones?: QuarterToneSigns
-  readonly unisons?: Unisons
   readonly voiceStems?: VoiceStems
+  readonly voiceRests?: VoiceRests
+  readonly syncopations?: Syncopations
+  readonly stemThickness?: number
+  readonly beamSlant?: BeamSlant
+  readonly tieThickness?: number
+  readonly slurThickness?: number
+  readonly slurCurvature?: SlurCurvature
+  readonly graceScale?: number
+  readonly ledgerThickness?: number
+  readonly ledgerLength?: number
+  readonly articulationDistance?: number
+  readonly dynamicsDistance?: number
+  readonly hairpinThickness?: number
+  readonly hairpinOpening?: number
+  readonly chordDistance?: number
+  readonly chordAlign?: ChordAlign
+  readonly lyricsDistance?: number
+  readonly verseGap?: number
+  readonly extenderThickness?: number
+  readonly wordGap?: number
+  readonly fingeringSize?: number
+  readonly multiRestStyle?: MultiRestStyle
+  readonly keyCancellation?: KeyCancellation
+  readonly barlineThickness?: number
+  readonly endingLineThickness?: number
+  readonly durationSpacing?: number
+  readonly staffLineThickness?: number
+  readonly bracketThickness?: number
 }
 
-const UNISONS = ['shared', 'apart'] as const
-type Unisons = (typeof UNISONS)[number]
+export const VOICE_RESTS = ['shown', 'hidden'] as const
+export type VoiceRests = (typeof VOICE_RESTS)[number]
 
 type FullNotation = Required<Omit<NotationRules, 'voiceStems'>>
 
@@ -145,7 +187,34 @@ const STANDARD_NOTATION: FullNotation = {
   accidentals: NOTATION_STYLE.accidentals,
   courtesy: NOTATION_STYLE.courtesy,
   quarterTones: NOTATION_STYLE.quarterTones,
-  unisons: 'shared',
+  voiceRests: 'shown',
+  syncopations: 'simple',
+  stemThickness: NOTATION_STYLE.stemThickness,
+  beamSlant: NOTATION_STYLE.beamSlant,
+  tieThickness: NOTATION_STYLE.tieThickness,
+  slurThickness: NOTATION_STYLE.slurThickness,
+  slurCurvature: NOTATION_STYLE.slurCurvature,
+  graceScale: NOTATION_STYLE.graceScale,
+  ledgerThickness: NOTATION_STYLE.ledgerThickness,
+  ledgerLength: NOTATION_STYLE.ledgerLength,
+  articulationDistance: NOTATION_STYLE.articulationDistance,
+  dynamicsDistance: NOTATION_STYLE.dynamicsDistance,
+  hairpinThickness: NOTATION_STYLE.hairpinThickness,
+  hairpinOpening: NOTATION_STYLE.hairpinOpening,
+  chordDistance: NOTATION_STYLE.chordDistance,
+  chordAlign: NOTATION_STYLE.chordAlign,
+  lyricsDistance: NOTATION_STYLE.lyricsDistance,
+  verseGap: NOTATION_STYLE.verseGap,
+  extenderThickness: NOTATION_STYLE.extenderThickness,
+  wordGap: NOTATION_STYLE.wordGap,
+  fingeringSize: NOTATION_STYLE.fingeringSize,
+  multiRestStyle: NOTATION_STYLE.multiRestStyle,
+  keyCancellation: NOTATION_STYLE.keyCancellation,
+  barlineThickness: NOTATION_STYLE.barlineThickness,
+  endingLineThickness: NOTATION_STYLE.endingLineThickness,
+  durationSpacing: NOTATION_STYLE.durationSpacing,
+  staffLineThickness: NOTATION_STYLE.staffLineThickness,
+  bracketThickness: NOTATION_STYLE.bracketThickness,
 }
 
 export const NOTATION_RULES = [
@@ -156,7 +225,34 @@ export const NOTATION_RULES = [
   'accidentals',
   'courtesy',
   'quarterTones',
-  'unisons',
+  'voiceRests',
+  'syncopations',
+  'stemThickness',
+  'beamSlant',
+  'tieThickness',
+  'slurThickness',
+  'slurCurvature',
+  'chordAlign',
+  'graceScale',
+  'ledgerThickness',
+  'ledgerLength',
+  'articulationDistance',
+  'dynamicsDistance',
+  'hairpinThickness',
+  'hairpinOpening',
+  'chordDistance',
+  'lyricsDistance',
+  'verseGap',
+  'extenderThickness',
+  'wordGap',
+  'fingeringSize',
+  'multiRestStyle',
+  'keyCancellation',
+  'barlineThickness',
+  'endingLineThickness',
+  'durationSpacing',
+  'staffLineThickness',
+  'bracketThickness',
 ] as const satisfies readonly (keyof NotationRules)[]
 
 export type CondenseGroups = readonly (readonly string[])[]
@@ -169,34 +265,38 @@ export interface LayoutFormat {
   readonly staffSpace?: number
   readonly systemSpace?: number
   readonly noteSpacing?: number
-  readonly barsPerLine?: number
-  readonly measureNumbers?: MeasureNumbers
-  readonly lastLine?: LastLine
+  readonly barNumbers?: BarNumbering
+  readonly lastSystem?: LastSystem
   readonly lyricsPlace?: LyricsPlace
-  readonly pageNumbers?: PageNumbers
+  readonly pages?: LayoutPages
   readonly chordPrint?: ChordPrint
   readonly chordPlace?: ChordPlace
   readonly tempoLook?: TempoLook
   readonly translations?: readonly number[]
   readonly hideEmpty?: HideEmpty
+  readonly instrumentChanges?: InstrumentChanges
   readonly font?: MusicFont
   readonly styles?: TextStyles
   readonly staffNames?: StaffNaming
-  readonly labelShifts?: LabelShifts
+  readonly moves?: Moves
   readonly pitch?: Pitch
   readonly multiRests?: boolean
   readonly condense?: boolean
   readonly condenseGroups?: CondenseGroups
   readonly voices?: VoicesShown
+  readonly flows?: readonly string[]
+  readonly flowBreak?: FlowBreak
+  readonly flowHeading?: boolean
 }
 
 export type VoicesShown = Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
 
-export interface FullLayout extends Required<
-  Omit<LayoutFormat, 'barsPerLine' | 'labelShifts' | 'condense' | 'condenseGroups' | 'voices'>
-> {
-  readonly barsPerLine: number | null
-}
+export type FullLayout = Required<
+  Omit<
+    LayoutFormat,
+    'moves' | 'condense' | 'condenseGroups' | 'voices' | 'flows' | 'flowBreak' | 'flowHeading'
+  >
+>
 
 const STANDARD_MARGINS: PageMargins = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 }
 
@@ -208,16 +308,16 @@ const STANDARD_LAYOUT: FullLayout = {
   staffSpace: STAFF_SPACE.standard,
   systemSpace: SYSTEM_SPACE.standard,
   noteSpacing: NOTE_SPACING.standard,
-  barsPerLine: null,
-  measureNumbers: 'system',
-  lastLine: 'pastHalf',
+  barNumbers: 'system',
+  lastSystem: 'pastHalf',
   lyricsPlace: NOTATION_STYLE.lyricsPlace,
-  pageNumbers: 'fromSecond',
+  pages: {},
   chordPrint: CHORD_PRINT,
   chordPlace: 'above',
   tempoLook: 'mark',
   translations: [],
   hideEmpty: 'never',
+  instrumentChanges: 'allow',
   font: 'Bravura',
   styles: {},
   staffNames: STAFF_NAMING,
@@ -245,12 +345,6 @@ function inRange(value: unknown, range: Range): number | undefined {
 const oneOf = <T extends string | number>(choices: readonly T[], value: unknown): T | undefined =>
   choices.find((choice) => choice === value)
 
-const isBarsPerLine = (value: unknown): value is number =>
-  typeof value === 'number' &&
-  Number.isInteger(value) &&
-  value >= BARS_PER_LINE.min &&
-  value <= BARS_PER_LINE.max
-
 const STEM_WAYS = ['up', 'down'] as const
 
 function savedVoiceStems(saved: unknown): VoiceStems | undefined {
@@ -276,7 +370,15 @@ export function savedNotation(saved: unknown): NotationRules | undefined {
   keep('accidentals', oneOf(ACCIDENTAL_RULES, saved.accidentals))
   keep('courtesy', oneOf(COURTESY_RULES, saved.courtesy))
   keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
-  keep('unisons', oneOf(UNISONS, saved.unisons))
+  keep('voiceRests', oneOf(VOICE_RESTS, saved.voiceRests))
+  keep('syncopations', oneOf(SYNCOPATIONS, saved.syncopations))
+  for (const measure of ENGRAVING_MEASURES)
+    keep(measure, inRange(saved[measure], ENGRAVING_RANGE[measure]))
+  keep('beamSlant', oneOf(BEAM_SLANTS, saved.beamSlant))
+  keep('slurCurvature', oneOf(SLUR_CURVATURES, saved.slurCurvature))
+  keep('chordAlign', oneOf(CHORD_ALIGNS, saved.chordAlign))
+  keep('multiRestStyle', oneOf(MULTI_REST_STYLES, saved.multiRestStyle))
+  keep('keyCancellation', oneOf(KEY_CANCELLATIONS, saved.keyCancellation))
   const stems = savedVoiceStems(saved.voiceStems)
   if (stems) kept.voiceStems = stems
   return Object.keys(kept).length > 0 ? kept : undefined
@@ -337,11 +439,10 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   keep('staffSpace', inRange(saved.staffSpace, STAFF_SPACE))
   keep('systemSpace', inRange(saved.systemSpace, SYSTEM_SPACE))
   keep('noteSpacing', inRange(saved.noteSpacing, NOTE_SPACING))
-  if (isBarsPerLine(saved.barsPerLine)) kept.barsPerLine = saved.barsPerLine
-  keep('measureNumbers', oneOf(MEASURE_NUMBERS, saved.measureNumbers))
-  keep('lastLine', oneOf(LAST_LINES, saved.lastLine))
+  keep('barNumbers', oneOf(BAR_NUMBERINGS, saved.barNumbers))
+  keep('lastSystem', oneOf(LAST_SYSTEMS, saved.lastSystem))
   keep('lyricsPlace', oneOf(LYRICS_PLACES, saved.lyricsPlace))
-  keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
+  keep('pages', savedLayoutPages(saved.pages))
   keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
   keep('tempoLook', oneOf(TEMPO_LOOKS, saved.tempoLook))
   if (Array.isArray(saved.translations))
@@ -362,9 +463,11 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
       majorSeventh: oneOf(MAJOR_SEVENTHS, print.majorSeventh) ?? CHORD_PRINT.majorSeventh,
       minor: oneOf(MINORS, print.minor) ?? CHORD_PRINT.minor,
       diminished: oneOf(DIMINISHEDS, print.diminished) ?? CHORD_PRINT.diminished,
+      halfDiminished: oneOf(HALF_DIMINISHEDS, print.halfDiminished) ?? CHORD_PRINT.halfDiminished,
     })
   }
   keep('hideEmpty', oneOf(HIDE_EMPTY, saved.hideEmpty))
+  keep('instrumentChanges', oneOf(INSTRUMENT_CHANGES, saved.instrumentChanges))
   keep('font', oneOf(MUSIC_FONTS, saved.font))
   keep('styles', savedTextStyles(saved.styles))
   if (isRecord(saved.staffNames)) {
@@ -374,26 +477,19 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
       later: oneOf(STAFF_NAME_FORMS, names.later) ?? STAFF_NAMING.later,
     })
   }
-  if (isRecord(saved.labelShifts)) {
-    const shifts: Record<string, LabelShift> = {}
-    for (const [key, value] of Object.entries(saved.labelShifts)) {
-      if (
-        !/^(?:(?:[sb]|rehearsal|segno|coda|times|fine|toCoda|jump|verse)\d{1,4}|chords|chord\d{1,8}|title|credits|rest-\w{1,12}-\d{1,8})$/.test(
-          key,
-        ) ||
-        !isRecord(value)
-      )
-        continue
-      const x = value.x
-      const y = value.y
-      const fits = (by: unknown): by is number =>
-        typeof by === 'number' && Number.isInteger(by) && Math.abs(by) <= LABEL_REACH
-      if (fits(x) && fits(y) && (x !== 0 || y !== 0)) shifts[key] = { x, y }
-    }
-    if (Object.keys(shifts).length > 0) kept.labelShifts = shifts
-  }
+  const moves = savedMoves(saved.moves)
+  if (moves) kept.moves = moves
   keep('pitch', oneOf(PITCHES, saved.pitch))
   if (typeof saved.multiRests === 'boolean') keep('multiRests', saved.multiRests)
+  if (Array.isArray(saved.flows)) {
+    const flows = [...new Set(saved.flows)].filter(
+      (flow): flow is string => typeof flow === 'string' && FLOW_ID.test(flow),
+    )
+    if (flows.length > 0) kept.flows = flows
+  }
+  const flowBreak = oneOf(FLOW_BREAKS, saved.flowBreak)
+  if (flowBreak) kept.flowBreak = flowBreak
+  if (typeof saved.flowHeading === 'boolean') kept.flowHeading = saved.flowHeading
   if (saved.condense === true) kept.condense = true
   const groups = savedGroups(saved.condenseGroups)
   if (groups) kept.condenseGroups = groups
@@ -409,11 +505,11 @@ export const fullLayout = (
   const {
     condense: _condense,
     condenseGroups: _groups,
-    labelShifts: _shifts,
+    moves: _moves,
     voices: _voices,
     ...format
   } = layout ?? {}
-  return { ...standardOf(kind), ...format, barsPerLine: layout?.barsPerLine ?? null }
+  return { ...standardOf(kind), ...format }
 }
 
 export function pageMm(layout: LayoutFormat | undefined): { width: number; height: number } {
@@ -429,7 +525,7 @@ export const notationStyleOf = (
   notation: NotationRules | undefined,
   layout: LayoutFormat | undefined,
 ): NotationStyle => {
-  const { unisons: _unisons, ...rules } = fullNotation(notation)
+  const { voiceRests: _rests, syncopations: _syncopations, ...rules } = fullNotation(notation)
   return { ...rules, lyricsPlace: fullLayout(layout).lyricsPlace }
 }
 
@@ -450,7 +546,34 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   accidentals: v.optional(v.picklist(ACCIDENTAL_RULES)),
   courtesy: v.optional(v.picklist(COURTESY_RULES)),
   quarterTones: v.optional(v.picklist(QUARTER_TONE_SIGNS)),
-  unisons: v.optional(v.picklist(UNISONS)),
+  voiceRests: v.optional(v.picklist(VOICE_RESTS)),
+  syncopations: v.optional(v.picklist(SYNCOPATIONS)),
+  stemThickness: v.optional(within(ENGRAVING_RANGE.stemThickness)),
+  beamSlant: v.optional(v.picklist(BEAM_SLANTS)),
+  tieThickness: v.optional(within(ENGRAVING_RANGE.tieThickness)),
+  slurThickness: v.optional(within(ENGRAVING_RANGE.slurThickness)),
+  slurCurvature: v.optional(v.picklist(SLUR_CURVATURES)),
+  chordAlign: v.optional(v.picklist(CHORD_ALIGNS)),
+  graceScale: v.optional(within(ENGRAVING_RANGE.graceScale)),
+  ledgerThickness: v.optional(within(ENGRAVING_RANGE.ledgerThickness)),
+  ledgerLength: v.optional(within(ENGRAVING_RANGE.ledgerLength)),
+  articulationDistance: v.optional(within(ENGRAVING_RANGE.articulationDistance)),
+  dynamicsDistance: v.optional(within(ENGRAVING_RANGE.dynamicsDistance)),
+  hairpinThickness: v.optional(within(ENGRAVING_RANGE.hairpinThickness)),
+  hairpinOpening: v.optional(within(ENGRAVING_RANGE.hairpinOpening)),
+  chordDistance: v.optional(within(ENGRAVING_RANGE.chordDistance)),
+  lyricsDistance: v.optional(within(ENGRAVING_RANGE.lyricsDistance)),
+  verseGap: v.optional(within(ENGRAVING_RANGE.verseGap)),
+  extenderThickness: v.optional(within(ENGRAVING_RANGE.extenderThickness)),
+  wordGap: v.optional(within(ENGRAVING_RANGE.wordGap)),
+  fingeringSize: v.optional(within(ENGRAVING_RANGE.fingeringSize)),
+  multiRestStyle: v.optional(v.picklist(MULTI_REST_STYLES)),
+  keyCancellation: v.optional(v.picklist(KEY_CANCELLATIONS)),
+  barlineThickness: v.optional(within(ENGRAVING_RANGE.barlineThickness)),
+  endingLineThickness: v.optional(within(ENGRAVING_RANGE.endingLineThickness)),
+  durationSpacing: v.optional(within(ENGRAVING_RANGE.durationSpacing)),
+  staffLineThickness: v.optional(within(ENGRAVING_RANGE.staffLineThickness)),
+  bracketThickness: v.optional(within(ENGRAVING_RANGE.bracketThickness)),
   voiceStems: v.optional(
     v.strictObject({
       1: v.optional(v.picklist(STEM_WAYS)),
@@ -476,22 +599,23 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   staffSpace: v.optional(within(STAFF_SPACE)),
   systemSpace: v.optional(within(SYSTEM_SPACE)),
   noteSpacing: v.optional(within(NOTE_SPACING)),
-  barsPerLine: v.optional(v.pipe(v.number(), v.guard(isBarsPerLine))),
-  measureNumbers: v.optional(v.picklist(MEASURE_NUMBERS)),
-  lastLine: v.optional(v.picklist(LAST_LINES)),
+  barNumbers: v.optional(v.picklist(BAR_NUMBERINGS)),
+  lastSystem: v.optional(v.picklist(LAST_SYSTEMS)),
   lyricsPlace: v.optional(v.picklist(LYRICS_PLACES)),
-  pageNumbers: v.optional(v.picklist(PAGE_NUMBERS)),
+  pages: v.optional(layoutPagesSchema),
   chordPrint: v.optional(
     v.strictObject({
       majorSeventh: v.picklist(MAJOR_SEVENTHS),
       minor: v.picklist(MINORS),
       diminished: v.picklist(DIMINISHEDS),
+      halfDiminished: v.optional(v.picklist(HALF_DIMINISHEDS), CHORD_PRINT.halfDiminished),
     }),
   ),
   chordPlace: v.optional(v.picklist(CHORD_PLACES)),
   tempoLook: v.optional(v.picklist(TEMPO_LOOKS)),
   translations: v.optional(list(v.pipe(v.number(), v.integer(), within(TRANSLATED_VERSES)))),
   hideEmpty: v.optional(v.picklist(HIDE_EMPTY)),
+  instrumentChanges: v.optional(v.picklist(INSTRUMENT_CHANGES)),
   font: v.optional(v.picklist(MUSIC_FONTS)),
   styles: v.optional(textStylesSchema),
   staffNames: v.optional(
@@ -500,16 +624,11 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
       later: v.picklist(STAFF_NAME_FORMS),
     }),
   ),
-  labelShifts: v.optional(
-    v.record(
-      v.string(),
-      v.strictObject({
-        x: v.pipe(v.number(), v.integer(), within({ min: -LABEL_REACH, max: LABEL_REACH })),
-        y: v.pipe(v.number(), v.integer(), within({ min: -LABEL_REACH, max: LABEL_REACH })),
-      }),
-    ),
-  ),
+  moves: v.optional(movesSchema),
   pitch: v.optional(v.picklist(PITCHES)),
+  flows: v.optional(v.pipe(list(v.pipe(v.string(), v.regex(FLOW_ID))), v.minLength(1))),
+  flowBreak: v.optional(v.picklist(FLOW_BREAKS)),
+  flowHeading: v.optional(v.boolean()),
   multiRests: v.optional(v.boolean()),
   condense: v.optional(v.boolean()),
   condenseGroups: v.optional(list(list(v.pipe(v.string(), v.guard(isPlayerId))))),

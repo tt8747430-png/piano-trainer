@@ -44,15 +44,15 @@ export function PrintedScore({
     { lyrics: view.lyrics, piano, hidden: view.hidden },
     staffNames,
   )
-  const chordNames = view.chordNames && score.plain !== true
-  const row = labelRow(chordNames)
+  const chordSymbols = view.chordSymbols && score.plain !== true
+  const row = labelRow(chordSymbols)
   const lines = useMemo(() => {
-    const widths = measureWidths(score, PRINT_SCALE, chordNames, labels)
+    const widths = measureWidths(score, PRINT_SCALE, chordSymbols, labels)
     return scoreLines(score, performance, {
       room: PAGE_LINE / PRINT_SCALE - lineLead(score),
       widths,
     })
-  }, [score, performance, chordNames, labels])
+  }, [score, performance, chordSymbols, labels])
   const engraved = useRef(new Set<number>())
   const told = useRef(false)
   const onEngraved = useCallback(
@@ -90,7 +90,7 @@ export function PrintedScore({
                     performance={performance}
                     headings={headings}
                     positions={positions}
-                    chordNames={chordNames}
+                    chordSymbols={chordSymbols}
                     tempos={tempos}
                     firstBar={each.first}
                   />

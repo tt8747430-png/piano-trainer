@@ -8,13 +8,12 @@ import {
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
-  BARS_PER_LINE,
   HIDE_EMPTY,
+  INSTRUMENT_CHANGES,
   MARGIN_CM,
   MARGIN_SIDES,
-  LAST_LINES,
-  MEASURE_NUMBERS,
-  PAGE_NUMBERS,
+  LAST_SYSTEMS,
+  BAR_NUMBERINGS,
   CHORD_PLACES,
   MUSIC_FONTS,
   NOTE_SPACING,
@@ -28,6 +27,7 @@ import {
   fullNotation,
   condenseGroupsOf,
   formatOf,
+  houseStyleOf,
   layoutOf,
   newCustomId,
   newCustomName,
@@ -42,6 +42,8 @@ import {
   type Player,
   type VoicesShown,
   type NotationRules,
+  VOICE_RESTS,
+  playerStaves,
 } from '@/entities/piece'
 import { setNewLayout } from '@/features/edit-score'
 import { useLocale, useListFormat } from '@/shared/i18n'
@@ -57,7 +59,25 @@ import {
   withParagraphChange,
   type PageText,
   type PointRange,
+  BEAM_SLANTS,
+  SLUR_CURVATURES,
+  CHORD_ALIGNS,
+  ENGRAVING_RANGE,
+  PERCENT_MEASURES,
+  MULTI_REST_STYLES,
+  KEY_CANCELLATIONS,
+  SYNCOPATIONS,
+  type EngravingMeasure,
   type TextFont,
+  isBuiltInTemplate,
+  knownTemplates,
+  ownTemplateOf,
+  PAGES_MOST,
+  templateById,
+  templateIdOf,
+  withOverride,
+  type LayoutPages,
+  type PageTemplate,
   type TextPart,
   type StaffId,
   type TextStyles,
@@ -82,7 +102,8 @@ import {
   TUPLET_NUMBERS,
   LYRICS_PLACES,
 } from '@/shared/lib/notation'
-import { Choice, Picker, Group, sayUndo, Stepper } from '@/shared/ui'
+import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@/shared/lib/arrangement'
+import { Choice, Picker, PickerList, Group, sayUndo, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -100,20 +121,45 @@ type Group =
   | 'condensing'
   | 'voices'
   | 'stems'
+  | 'voiceRests'
   | 'multiRests'
   | 'pages'
   | 'staves'
   | 'hideEmpty'
+  | 'instrumentChanges'
   | 'staffNames'
-  | 'measures'
+  | 'bars'
   | 'beams'
   | 'tuplets'
+  | 'engraving'
+  | 'markPlacement'
+  | 'playback'
   | 'accidentals'
-  | 'measureNumbers'
+  | 'barNumbers'
   | 'chords'
   | 'lyrics'
   | 'text'
   | 'font'
+
+const LINE_MEASURES = [
+  'stemThickness',
+  'tieThickness',
+  'slurThickness',
+  'graceScale',
+  'ledgerThickness',
+  'ledgerLength',
+  'barlineThickness',
+  'endingLineThickness',
+  'staffLineThickness',
+  'bracketThickness',
+] satisfies readonly EngravingMeasure[]
+const MARK_MEASURES = [
+  'articulationDistance',
+  'dynamicsDistance',
+  'hairpinThickness',
+  'hairpinOpening',
+  'fingeringSize',
+] satisfies readonly EngravingMeasure[]
 
 const useNumber = () => {
   const locale = useLocale()
@@ -432,6 +478,80 @@ function CustomFields({
   )
 }
 
+function PageTemplateFields({
+  pages,
+  onChange,
+}: {
+  pages: LayoutPages | undefined
+  onChange: (pages: LayoutPages | undefined) => void
+}) {
+  const { t } = useTranslation('editor')
+  const [page, setPage] = useState(1)
+  const nameOf = (template: PageTemplate) =>
+    isBuiltInTemplate(template.id)
+      ? t(`layout.pageTemplates.${template.id}`)
+      : (template.name ?? template.id)
+  const overrides = Object.entries(pages?.overrides ?? {})
+    .map(([number, override]) => ({ number: Number(number), template: override.template }))
+    .toSorted((a, b) => a.number - b.number)
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 font-semibold">{t('layout.pageTemplate')}</legend>
+      <div className="flex items-center justify-between gap-3">
+        <span>{t('layout.pageNumber')}</span>
+        <Stepper
+          label={t('layout.pageNumber')}
+          value={page}
+          min={1}
+          max={PAGES_MOST}
+          format={String}
+          onChange={setPage}
+          decrease={t('layout.pageBefore')}
+          increase={t('layout.pageAfter')}
+        />
+      </div>
+      <Picker
+        label={t('layout.pageTemplate')}
+        value={templateIdOf(pages, page)}
+        groups={[
+          {
+            label: t('layout.pageTemplate'),
+            options: knownTemplates(pages).map((template) => ({
+              value: template.id,
+              label: nameOf(template),
+            })),
+          },
+        ]}
+        onChange={(template) => onChange(withOverride(pages, page, template))}
+      />
+      {overrides.length === 0 ? (
+        <p className="text-muted-foreground">{t('layout.noPageOverrides')}</p>
+      ) : (
+        <ul className="flex flex-col">
+          {overrides.map((override) => (
+            <li key={override.number} className="flex min-h-12 items-center gap-3">
+              <span className="min-w-0 flex-1">
+                {t('layout.pageOverride', {
+                  n: override.number,
+                  template: nameOf(templateById(pages, override.template)),
+                })}
+              </span>
+              <Button
+                variant="ghost"
+                onClick={() =>
+                  onChange(withOverride(pages, override.number, ownTemplateOf(override.number)))
+                }
+              >
+                {t('layout.removePageOverride')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </fieldset>
+  )
+}
+
 const STEM_WAYS = ['up', 'down'] as const
 type StemWay = (typeof STEM_WAYS)[number]
 const standardStem = (voice: NoteVoice): StemWay => (voice % 2 === 1 ? 'up' : 'down')
@@ -449,10 +569,10 @@ function VoicesShownFields({
 }) {
   const { t } = useTranslation('editor')
   const staves = players.flatMap((player) =>
-    player.staves.map((staff, at) => ({
+    playerStaves(player).map((staff, at, all) => ({
       staff,
       name:
-        player.staves.length === 1
+        all.length === 1
           ? nameOf(player.id)
           : t('layout.staffPart', { player: nameOf(player.id), n: at + 1 }),
     })),
@@ -502,6 +622,19 @@ export function LayoutPanel() {
   const { t } = useTranslation(['editor', 'music'])
   const list = useListFormat()
   const number = useNumber()
+  const sliders = (measures: readonly EngravingMeasure[]) =>
+    measures.map((measure) => (
+      <NumberSlider
+        key={measure}
+        label={t(`layout.engravingMeasures.${measure}`)}
+        unit={t(
+          PERCENT_MEASURES.includes(measure) ? 'layout.units.percent' : 'layout.units.spaces',
+        )}
+        range={ENGRAVING_RANGE[measure]}
+        value={layout[measure]}
+        onChange={(value) => setRule({ [measure]: value })}
+      />
+    ))
   const { actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const [of, setOf] = useState<LayoutRef>('score')
@@ -524,7 +657,7 @@ export function LayoutPanel() {
   const nameOf = (id: string) => playerNames.get(id) ?? id
   const pieces = usePiecesStoreApi()
   const newLayout = usePieces((state) => state.newLayout)
-  const { labelShifts: _shifts, ...shared } = format ?? {}
+  const { moves: _moves, ...shared } = format ?? {}
   const isNewLayout =
     JSON.stringify(shared) === JSON.stringify(newLayout?.format ?? {}) &&
     JSON.stringify(draft.notation) === JSON.stringify(newLayout?.notation ?? {})
@@ -536,15 +669,15 @@ export function LayoutPanel() {
   const [open, setOpen] = useState<ReadonlySet<Group>>(new Set(['pages']))
   const set = (
     change: LayoutFormat & {
-      readonly barsPerLine?: number | undefined
       readonly voices?: VoicesShown | undefined
+      readonly pages?: LayoutPages | undefined
     },
   ) => {
     const next: { -readonly [K in keyof LayoutFormat]: LayoutFormat[K] } = {
       ...format,
       ...change,
     }
-    if (next.barsPerLine === undefined) delete next.barsPerLine
+    if (next.pages === undefined) delete next.pages
     if (next.voices === undefined) delete next.voices
     actions.dispatch({ type: 'layout', layout: next, of: ref })
   }
@@ -557,6 +690,22 @@ export function LayoutPanel() {
     actions.dispatch({
       type: 'notation',
       notation: Object.keys(stems).length > 0 ? { ...rules, voiceStems: stems } : rules,
+    })
+  }
+  const songs = usePieces((state) => state.songs)
+  const heard = fullPlayback(draft.playback)
+  const current = JSON.stringify({ format: shared, notation: draft.notation ?? {} })
+  const styled = songs.filter((song) => JSON.stringify(houseStyleOf(song)) !== current)
+  const copyFrom = (id: string) => {
+    const song = songs.find((each) => each.id === id)
+    if (!song) return
+    const was = { format: format ?? {}, notation: draft.notation }
+    const style = houseStyleOf(song)
+    actions.dispatch({ type: 'layout', layout: style.format })
+    actions.dispatch({ type: 'notation', notation: style.notation, joins: true })
+    sayUndo(t('layout.copiedFrom', { title: song.title }), () => {
+      actions.dispatch({ type: 'layout', layout: was.format })
+      actions.dispatch({ type: 'notation', notation: was.notation, joins: true })
     })
   }
   const reset = () => {
@@ -686,6 +835,19 @@ export function LayoutPanel() {
           </>,
         )}
         {fold(
+          'voiceRests',
+          t(`layout.voiceRestChoices.${layout.voiceRests}`),
+          <TitledSegmented
+            label={t('layout.groups.voiceRests')}
+            value={layout.voiceRests}
+            options={VOICE_RESTS.map((each) => ({
+              value: each,
+              label: t(`layout.voiceRestChoices.${each}`),
+            }))}
+            onChange={(voiceRests) => setRule({ voiceRests })}
+          />,
+        )}
+        {fold(
           'multiRests',
           layout.multiRests ? t('layout.on') : t('layout.off'),
           <label className="flex min-h-12 items-center gap-4">
@@ -734,15 +896,7 @@ export function LayoutPanel() {
                 ))}
               </div>
             </fieldset>
-            <TitledSegmented
-              label={t('layout.pageNumbers')}
-              value={layout.pageNumbers}
-              options={PAGE_NUMBERS.map((each) => ({
-                value: each,
-                label: t(`layout.pageNumberChoices.${each}`),
-              }))}
-              onChange={(pageNumbers) => set({ pageNumbers })}
-            />
+            <PageTemplateFields pages={format?.pages} onChange={(pages) => set({ pages })} />
           </>,
         )}
         {fold(
@@ -787,6 +941,20 @@ export function LayoutPanel() {
           />,
         )}
         {fold(
+          'instrumentChanges',
+          t(`layout.instrumentChangeChoices.${layout.instrumentChanges}`),
+          <Choice
+            look="rows"
+            label={t('layout.groups.instrumentChanges')}
+            value={layout.instrumentChanges}
+            options={INSTRUMENT_CHANGES.map((each) => ({
+              value: each,
+              label: t(`layout.instrumentChangeChoices.${each}`),
+            }))}
+            onChange={(instrumentChanges) => set({ instrumentChanges })}
+          />,
+        )}
+        {fold(
           'staffNames',
           t('layout.staffNames.summary', {
             first: t(`layout.staffNames.forms.${layout.staffNames.first}`),
@@ -808,7 +976,7 @@ export function LayoutPanel() {
           </>,
         )}
         {fold(
-          'measures',
+          'bars',
           spacingEnd(layout.noteSpacing) ?? t('layout.normal'),
           <>
             <LayoutSlider
@@ -818,29 +986,17 @@ export function LayoutPanel() {
               shown={spacing}
               onChange={(noteSpacing) => set({ noteSpacing })}
             />
-            <div className="flex items-center justify-between gap-3">
-              <span>{t('layout.barsPerLine')}</span>
-              <Stepper
-                label={t('layout.barsPerLine')}
-                value={layout.barsPerLine ?? 0}
-                min={0}
-                max={BARS_PER_LINE.max}
-                format={(value) => (value === 0 ? t('layout.auto') : String(value))}
-                onChange={(most) => set({ barsPerLine: most === 0 ? undefined : most })}
-                decrease={t('layout.fewerBars')}
-                increase={t('layout.moreBars')}
-              />
-            </div>
-            <span>{t('layout.lastLine')}</span>
+            {sliders(['durationSpacing'])}
+            <span>{t('layout.lastSystem')}</span>
             <Choice
               look="rows"
-              label={t('layout.lastLine')}
-              value={layout.lastLine}
-              options={LAST_LINES.map((each) => ({
+              label={t('layout.lastSystem')}
+              value={layout.lastSystem}
+              options={LAST_SYSTEMS.map((each) => ({
                 value: each,
-                label: t(`layout.lastLineChoices.${each}`),
+                label: t(`layout.lastSystemChoices.${each}`),
               }))}
-              onChange={(lastLine) => set({ lastLine })}
+              onChange={(lastSystem) => set({ lastSystem })}
             />
           </>,
         )}
@@ -870,7 +1026,84 @@ export function LayoutPanel() {
               }))}
               onChange={(beamRests) => setRule({ beamRests })}
             />
+            <span>{t('layout.syncopations')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.syncopations')}
+              value={layout.syncopations}
+              options={SYNCOPATIONS.map((each) => ({
+                value: each,
+                label: t(`layout.syncopationChoices.${each}`),
+              }))}
+              onChange={(syncopations) => setRule({ syncopations })}
+            />
           </>,
+        )}
+        {fold(
+          'engraving',
+          `${t(`layout.beamSlantChoices.${layout.beamSlant}`)} · ${t(`layout.slurCurvatureChoices.${layout.slurCurvature}`)}`,
+          <>
+            {sliders(LINE_MEASURES)}
+            <span>{t('layout.beamSlant')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.beamSlant')}
+              value={layout.beamSlant}
+              options={BEAM_SLANTS.map((each) => ({
+                value: each,
+                label: t(`layout.beamSlantChoices.${each}`),
+              }))}
+              onChange={(beamSlant) => setRule({ beamSlant })}
+            />
+            <span>{t('layout.slurCurvature')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.slurCurvature')}
+              value={layout.slurCurvature}
+              options={SLUR_CURVATURES.map((each) => ({
+                value: each,
+                label: t(`layout.slurCurvatureChoices.${each}`),
+              }))}
+              onChange={(slurCurvature) => setRule({ slurCurvature })}
+            />
+            <span>{t('layout.multiRestStyle')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.multiRestStyle')}
+              value={layout.multiRestStyle}
+              options={MULTI_REST_STYLES.map((each) => ({
+                value: each,
+                label: t(`layout.multiRestStyleChoices.${each}`),
+              }))}
+              onChange={(multiRestStyle) => setRule({ multiRestStyle })}
+            />
+          </>,
+        )}
+        {fold(
+          'playback',
+          `${number(heard.dynamicRange)} ${t('layout.units.percent')}`,
+          <>
+            {PLAYBACK_MEASURES.map((measure) => (
+              <NumberSlider
+                key={measure}
+                label={t(`layout.playbackMeasures.${measure}`)}
+                unit={t('layout.units.percent')}
+                range={PLAYBACK_RANGE[measure]}
+                value={heard[measure]}
+                onChange={(value) =>
+                  actions.dispatch({
+                    type: 'playback',
+                    playback: { ...draft.playback, [measure]: value },
+                  })
+                }
+              />
+            ))}
+          </>,
+        )}
+        {fold(
+          'markPlacement',
+          `${number(layout.dynamicsDistance)} ${t('layout.units.spaces')}`,
+          <>{sliders(MARK_MEASURES)}</>,
         )}
         {fold(
           'tuplets',
@@ -937,20 +1170,31 @@ export function LayoutPanel() {
               }))}
               onChange={(quarterTones) => setRule({ quarterTones })}
             />
+            <span>{t('layout.keyCancellation')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.keyCancellation')}
+              value={layout.keyCancellation}
+              options={KEY_CANCELLATIONS.map((each) => ({
+                value: each,
+                label: t(`layout.keyCancellationChoices.${each}`),
+              }))}
+              onChange={(keyCancellation) => setRule({ keyCancellation })}
+            />
           </>,
         )}
         {fold(
-          'measureNumbers',
-          t(`layout.measureNumberChoices.${layout.measureNumbers}`),
+          'barNumbers',
+          t(`layout.barNumberChoices.${layout.barNumbers}`),
           <Choice
             look="rows"
-            label={t('layout.groups.measureNumbers')}
-            value={layout.measureNumbers}
-            options={MEASURE_NUMBERS.map((each) => ({
+            label={t('layout.groups.barNumbers')}
+            value={layout.barNumbers}
+            options={BAR_NUMBERINGS.map((each) => ({
               value: each,
-              label: t(`layout.measureNumberChoices.${each}`),
+              label: t(`layout.barNumberChoices.${each}`),
             }))}
-            onChange={(measureNumbers) => set({ measureNumbers })}
+            onChange={(barNumbers) => set({ barNumbers })}
           />,
         )}
         {fold(
@@ -966,23 +1210,36 @@ export function LayoutPanel() {
               }))}
               onChange={(chordPlace) => set({ chordPlace })}
             />
+            <TitledSegmented
+              label={t('layout.chordAlign')}
+              value={layout.chordAlign}
+              options={CHORD_ALIGNS.map((each) => ({
+                value: each,
+                label: t(`layout.chordAlignChoices.${each}`),
+              }))}
+              onChange={(chordAlign) => setRule({ chordAlign })}
+            />
             {printRow('majorSeventh', MAJOR_SEVENTHS, 0)}
             {printRow('minor', MINORS, 1)}
             {printRow('diminished', DIMINISHEDS, 2)}
+            {sliders(['chordDistance'])}
           </>,
         )}
         {fold(
           'lyrics',
           t(`layout.lyricsPlaceChoices.${layout.lyricsPlace}`),
-          <TitledSegmented
-            label={t('layout.lyricsPlace')}
-            value={layout.lyricsPlace}
-            options={LYRICS_PLACES.map((each) => ({
-              value: each,
-              label: t(`layout.lyricsPlaceChoices.${each}`),
-            }))}
-            onChange={(lyricsPlace) => set({ lyricsPlace })}
-          />,
+          <>
+            <TitledSegmented
+              label={t('layout.lyricsPlace')}
+              value={layout.lyricsPlace}
+              options={LYRICS_PLACES.map((each) => ({
+                value: each,
+                label: t(`layout.lyricsPlaceChoices.${each}`),
+              }))}
+              onChange={(lyricsPlace) => set({ lyricsPlace })}
+            />
+            {sliders(['lyricsDistance', 'verseGap', 'wordGap', 'extenderThickness'])}
+          </>,
         )}
         {fold(
           'text',
@@ -1033,6 +1290,30 @@ export function LayoutPanel() {
           {t('layout.reset')}
         </Button>
       </div>
+      {shown.kind === 'score' && styled.length > 0 && (
+        <Picker
+          look="quiet"
+          label={t('layout.copyFrom')}
+          face={t('layout.copyFrom')}
+          spoken={t('layout.copyFrom')}
+        >
+          {({ close, start }) => (
+            <div {...start}>
+              <PickerList
+                label={t('layout.copyFrom')}
+                groups={[
+                  { options: styled.map((song) => ({ value: song.id, label: song.title })) },
+                ]}
+                chosen={() => false}
+                onChoose={(id) => {
+                  close()
+                  copyFrom(id)
+                }}
+              />
+            </div>
+          )}
+        </Picker>
+      )}
     </div>
   )
 }

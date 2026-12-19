@@ -1,4 +1,4 @@
-import { BAR_MARK_KINDS, barMarkKey, REST_PLACE } from '@/shared/lib/notation'
+import { barRef, type Moves } from '@/shared/lib/notation'
 import type { BarRange } from './bars'
 import { type Draft, type DraftNote, barsOf, withLayoutFormat } from '@/entities/piece'
 import { chosenBars } from './form-edits'
@@ -6,8 +6,8 @@ import type { EditorState } from './state'
 import { barsSpan } from './timeline'
 
 function placedBack(n: DraftNote): DraftNote {
-  if (n.marks?.offsets === undefined && n.marks?.shifts === undefined) return n
-  const { offsets: _offsets, shifts: _shifts, ...marks } = n.marks
+  if (n.marks?.offset === undefined) return n
+  const { offset: _offset, ...marks } = n.marks
   const { marks: _marks, ...plain } = n
   return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
 }
@@ -27,23 +27,28 @@ export function positionsReset(draft: Draft, range: BarRange): Draft {
   const rh = back(draft.hands.rh)
   const lh = back(draft.hands.lh)
   const pedal = draft.pedal.map((event) => {
-    if (event.place === undefined || !inside(event.tick)) return event
-    const { place: _place, ...rest } = event
+    if (event.offset === undefined || !inside(event.tick)) return event
+    const { offset: _offset, ...rest } = event
     return rest
   })
-  const barKeys = new Set(
+  const bars = new Set(
     barsOf(draft)
       .slice(range.from, range.to + 1)
-      .flatMap(({ index }) => [
-        `b${index}`,
-        ...BAR_MARK_KINDS.map((kind) => barMarkKey(kind, index)),
-      ]),
+      .map(({ index }) => barRef(index)),
   )
-  const shifts = draft.layouts.score?.labelShifts ?? {}
+  const moves: Moves = draft.layouts.score?.moves ?? {}
   const kept = Object.fromEntries(
-    Object.entries(shifts).filter(([key]) => {
-      const [, , tick = /^chord(\d+)$/.exec(key)?.[1]] = REST_PLACE.exec(key) ?? []
-      return !barKeys.has(key) && (tick === undefined || !inside(Number(tick)))
+    Object.entries(moves).filter(([ref]) => {
+      const [, kind, tick] = /^([a-z]+\d*)@(\d+)$/.exec(ref) ?? []
+      if (bars.has(ref)) return false
+      return (
+        kind === undefined ||
+        tick === undefined ||
+        kind === 'bar' ||
+        kind === 'section' ||
+        kind === 'verse' ||
+        !inside(Number(tick))
+      )
     }),
   )
   const changed =
@@ -51,10 +56,10 @@ export function positionsReset(draft: Draft, range: BarRange): Draft {
     rh !== draft.hands.rh ||
     lh !== draft.hands.lh ||
     pedal.some((event, i) => event !== draft.pedal[i]) ||
-    Object.keys(kept).length !== Object.keys(shifts).length
+    Object.keys(kept).length !== Object.keys(moves).length
   if (!changed) return draft
-  const { labelShifts: _was, ...layout } = draft.layouts.score ?? {}
-  const nextLayout = Object.keys(kept).length > 0 ? { ...layout, labelShifts: kept } : layout
+  const { moves: _was, ...layout } = draft.layouts.score ?? {}
+  const nextLayout = Object.keys(kept).length > 0 ? { ...layout, moves: kept } : layout
   return {
     ...draft,
     layouts: withLayoutFormat(draft.layouts, 'score', nextLayout),

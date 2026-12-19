@@ -28,10 +28,13 @@ export function targetLink(target: IndexTarget): { readonly link: Up; readonly t
         tile: SONG_TILE,
       }
     }
-    case 'folder':
+    case 'playlist':
       return {
-        link: opens({ to: '/songs/folders/$folderId', params: { folderId: target.folder } }),
-        tile: PAGE_TILES.folder,
+        link: opens({
+          to: '/songs/playlists/$playlistId',
+          params: { playlistId: target.playlist },
+        }),
+        tile: PAGE_TILES.playlist,
       }
     case 'lesson':
       return {

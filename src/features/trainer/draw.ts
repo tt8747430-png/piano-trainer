@@ -144,7 +144,7 @@ const EAR_INTERVALS: readonly ReferenceInterval[] = [
   ...INTERVAL_GROUPS.compound,
 ]
 
-function chordQuestion(item: ChordItem, skill: SkillId | undefined): ChordQuestion {
+export function chordQuestion(item: ChordItem, skill: SkillId | undefined): ChordQuestion {
   const tones = spellChord(item.root, item.quality)
   const bass = item.inversion ? tones[item.inversion]?.note : undefined
   return {
@@ -238,20 +238,32 @@ function chordRound(
 const keyFrom = (from: Midi, root: SpelledNote): Midi =>
   midi(from + pitchClass(pitchClassOf(root) - from))
 
+export const intervalQuestion = (
+  interval: ReferenceInterval,
+  low: Midi,
+  lowNote: SpelledNote,
+  way: IntervalWay,
+): IntervalQuestion => ({
+  interval,
+  low,
+  high: midi(low + INTERVALS[interval].semitones),
+  lowNote,
+  highNote: spellAbove(lowNote, INTERVALS[interval]),
+  way,
+})
+
 function intervalRound(asks: Extract<Asks, { kind: 'intervals' }>, random: () => number): Question {
   const interval = pick(asks.intervals, random)
   const lowNote = asks.roots?.length
     ? pick(asks.roots, random)
     : rootSpelling(pick(PITCH_CLASSES, random), false)
   const low = keyFrom(asks.drill === 'ear' ? EAR_LOW : MIDDLE_C, lowNote)
-  const asked: IntervalQuestion = {
+  const asked = intervalQuestion(
     interval,
     low,
-    high: midi(low + INTERVALS[interval].semitones),
     lowNote,
-    highNote: spellAbove(lowNote, INTERVALS[interval]),
-    way: asks.drill === 'ear' ? pick(asks.ways, random) : 'up',
-  }
+    asks.drill === 'ear' ? pick(asks.ways, random) : 'up',
+  )
   switch (asks.drill) {
     case 'flashcards':
       return { mode: 'interval-card', ...asked, show: asks.show ?? 'name' }
@@ -268,22 +280,26 @@ function intervalRound(asks: Extract<Asks, { kind: 'intervals' }>, random: () =>
   }
 }
 
+export const buildScale = (
+  root: SpelledNote,
+  kind: ScaleKind,
+  skill: SkillId | undefined,
+): Extract<Question, { mode: 'build-scale' }> => ({
+  mode: 'build-scale',
+  ...(skill ? { skill } : {}),
+  root,
+  kind,
+  notes: spellScale(root, kind),
+})
+
 function skillRound(asks: Extract<Asks, { kind: 'skills' }>, index: number, random: () => number) {
   const skill = asks.ordered
     ? itemAt(asks.skills, index % asks.skills.length)
     : pick(asks.skills, random)
   const pc = pick(asks.roots?.length ? asks.roots : PITCH_CLASSES, random)
   const target = skillOf(skill)
-  if (target.kind === 'scale') {
-    const root = scaleRootSpelling(pc, target.scale)
-    return {
-      mode: 'build-scale',
-      skill,
-      root,
-      kind: target.scale,
-      notes: spellScale(root, target.scale),
-    } as const
-  }
+  if (target.kind === 'scale')
+    return buildScale(scaleRootSpelling(pc, target.scale), target.scale, skill)
   const item = {
     root: qualityRootSpelling(pc, target.quality),
     quality: target.quality,
@@ -332,6 +348,54 @@ const countOption = (count: number): string =>
 
 export const signatureOption = (key: Key): string => countOption(keySignature(key))
 
+export const nameScale = (
+  root: SpelledNote,
+  kind: ScaleKind,
+  descending: boolean,
+  options: readonly ScaleKind[],
+): Question => {
+  const up = placeScale(root, kind).map((tone) => tone.midi)
+  return { mode: 'name-scale', root, keys: descending ? up.toReversed() : up, kind, options }
+}
+
+export const keySignatureQuestion = (
+  key: Key,
+  ask: 'count' | 'name',
+  options: readonly string[],
+): Question => ({
+  mode: 'key-signature',
+  key,
+  ask,
+  answer: ask === 'count' ? signatureOption(key) : keyParam(key),
+  options,
+})
+
+export const keyDegrees = (key: Key): Question => ({
+  mode: 'key-degrees',
+  key,
+  notes: spellScale(key.tonic, keyScale(key)),
+})
+
+const tonicKeys = (key: Key) => numeralKeys(key.minor ? 'i' : 'I', key)
+
+export const chordRole = (key: Key, numeral: string, options: readonly string[]): Question => ({
+  mode: 'chord-role',
+  key,
+  numeral,
+  tonicKeys: tonicKeys(key),
+  chordKeys: numeralKeys(numeral, key),
+  options,
+})
+
+export const nameProgression = (key: Key, line: string, options: readonly string[]): Question => ({
+  mode: 'name-progression',
+  key,
+  line,
+  tonicKeys: tonicKeys(key),
+  chordKeys: line.split(' ').map((numeral) => numeralKeys(numeral, key)),
+  options,
+})
+
 function draw(asks: Asks, index: number, random: () => number): Question {
   switch (asks.kind) {
     case 'skills':
@@ -347,14 +411,12 @@ function draw(asks: Asks, index: number, random: () => number): Question {
     case 'scales': {
       const kind = pick(asks.kinds, random)
       const root = scaleRootSpelling(pick(PITCH_CLASSES, random), kind)
-      const up = placeScale(root, kind).map((tone) => tone.midi)
-      return {
-        mode: 'name-scale',
+      return nameScale(
         root,
-        keys: asks.descending ? up.toReversed() : up,
         kind,
-        options: earOptions(kind, asks.kinds, EAR_SCALES, random),
-      }
+        asks.descending,
+        earOptions(kind, asks.kinds, EAR_SCALES, random),
+      )
     }
     case 'notes':
       return { mode: 'read-note', ...pick(asks.notes, random) }
@@ -363,52 +425,32 @@ function draw(asks: Asks, index: number, random: () => number): Question {
       if (random() < 0.5) {
         const count = keySignature(key)
         const near = [count + 1, count - 1, count + 2, count - 2].filter((n) => Math.abs(n) <= 7)
-        return {
-          mode: 'key-signature',
+        return keySignatureQuestion(
           key,
-          ask: 'count',
-          answer: countOption(count),
-          options: withOthers(countOption(count), near.map(countOption), random),
-        }
+          'count',
+          withOthers(countOption(count), near.map(countOption), random),
+        )
       }
       const others = shuffled(asks.keys, random).filter(
         (other) => keySignature(other) !== keySignature(key),
       )
-      return {
-        mode: 'key-signature',
+      return keySignatureQuestion(
         key,
-        ask: 'name',
-        answer: keyParam(key),
-        options: withOthers(keyParam(key), others.map(keyParam), random),
-      }
+        'name',
+        withOthers(keyParam(key), others.map(keyParam), random),
+      )
     }
-    case 'degrees': {
-      const key = pick(asks.keys, random)
-      return { mode: 'key-degrees', key, notes: spellScale(key.tonic, keyScale(key)) }
-    }
+    case 'degrees':
+      return keyDegrees(pick(asks.keys, random))
     case 'roles': {
       const key = pick(asks.keys, random)
       const numeral = pick(asks.numerals, random)
-      return {
-        mode: 'chord-role',
-        key,
-        numeral,
-        tonicKeys: numeralKeys(key.minor ? 'i' : 'I', key),
-        chordKeys: numeralKeys(numeral, key),
-        options: withOthers(numeral, shuffled(asks.numerals, random), random),
-      }
+      return chordRole(key, numeral, withOthers(numeral, shuffled(asks.numerals, random), random))
     }
     case 'progressions': {
       const key = pick(asks.keys, random)
       const line = pick(asks.lines, random)
-      return {
-        mode: 'name-progression',
-        key,
-        line,
-        tonicKeys: numeralKeys(key.minor ? 'i' : 'I', key),
-        chordKeys: line.split(' ').map((numeral) => numeralKeys(numeral, key)),
-        options: withOthers(line, shuffled(asks.lines, random), random),
-      }
+      return nameProgression(key, line, withOthers(line, shuffled(asks.lines, random), random))
     }
     case 'cadences':
       return cadenceRound(asks, random)

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
+import type { PatternFeel, PatternTexture } from '@/entities/pattern'
 import { stageRank, type Stage } from '@/entities/step'
 import { matchesQuery } from '@/shared/lib'
 import type { Numeral } from '@/shared/lib/music'
@@ -22,7 +23,16 @@ export interface PracticeLibraryView {
   readonly place: string
   readonly stage: Stage | 'any'
   readonly mode: KeyMode | 'any'
+  readonly texture: PatternTexture | 'any'
+  readonly feel: PatternFeel | 'any'
 }
+
+export const LIBRARY_FILTERS_OFF = {
+  stage: 'any',
+  mode: 'any',
+  texture: 'any',
+  feel: 'any',
+} as const satisfies Partial<PracticeLibraryView>
 
 export const KEY_MODES = ['major', 'minor'] as const
 export type KeyMode = (typeof KEY_MODES)[number]
@@ -51,6 +61,8 @@ export interface LibraryItem {
   readonly section?: LibrarySection
   readonly stage?: Stage
   readonly modes?: readonly KeyMode[]
+  readonly texture?: PatternTexture
+  readonly feel?: PatternFeel
   readonly extra?: string
   readonly third?: string
   readonly words?: readonly string[]
@@ -76,6 +88,8 @@ export interface LibraryShown {
   readonly stages: readonly Stage[]
   readonly stageCounts: Readonly<Partial<Record<Stage, number>>>
   readonly modeCounts: Readonly<Record<KeyMode, number>>
+  readonly textureCounts: Readonly<Record<PatternTexture, number>>
+  readonly feelCounts: Readonly<Record<PatternFeel, number>>
 }
 
 const placesOf = (groups: readonly LibraryGroup[], personal: boolean): string[] => [
@@ -121,6 +135,8 @@ export function libraryShown(
   const keeps = (item: LibraryItem) =>
     (view.stage === 'any' || item.stage === view.stage) &&
     (view.mode === 'any' || (item.modes ?? []).includes(view.mode)) &&
+    (view.texture === 'any' || item.texture === view.texture) &&
+    (view.feel === 'any' || item.feel === view.feel) &&
     matchesQuery([item.name, item.detail, item.extra ?? '', ...(item.words ?? [])], view.q)
   const order = new Map(places.map((id, at) => [id, at]))
   const groupAt = (item: LibraryItem) => order.get(item.group) ?? places.length
@@ -138,7 +154,12 @@ export function libraryShown(
     list.toSorted((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id))
   const kept = scoped.filter(keeps)
   const shown = place === RECENT && view.sort === 'group' ? byRecent(kept) : sorted(kept)
-  const filtering = view.q.trim() !== '' || view.stage !== 'any' || view.mode !== 'any'
+  const filtering =
+    view.q.trim() !== '' ||
+    view.stage !== 'any' ||
+    view.mode !== 'any' ||
+    view.texture !== 'any' ||
+    view.feel !== 'any'
   const counts: Record<string, number> = {
     [ALL]: items.filter((item) => item.group !== HIDDEN).length,
     [FAVOURITES]: items.filter((item) => item.favourite).length,
@@ -204,6 +225,16 @@ export function libraryShown(
     stages,
     stageCounts,
     modeCounts,
+    textureCounts: {
+      block: scoped.filter((item) => item.texture === 'block').length,
+      broken: scoped.filter((item) => item.texture === 'broken').length,
+      mixed: scoped.filter((item) => item.texture === 'mixed').length,
+    },
+    feelCounts: {
+      straight: scoped.filter((item) => item.feel === 'straight').length,
+      swing: scoped.filter((item) => item.feel === 'swing').length,
+      syncopated: scoped.filter((item) => item.feel === 'syncopated').length,
+    },
   }
 }
 
@@ -214,4 +245,6 @@ export const libraryFiltersOn = (
 ): number =>
   Number(view.stage !== 'any') +
   Number(view.mode !== 'any') +
+  Number(view.texture !== 'any') +
+  Number(view.feel !== 'any') +
   Number(groupWord === 'style' && groups.some((group) => group.id === view.place))

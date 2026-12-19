@@ -13,7 +13,7 @@ import {
   type ChordQuality,
   type Tone,
 } from '@/shared/lib/music'
-import { Picker, NotePicker } from '@/shared/ui'
+import { INVERSION_NAMES, Picker, NotePicker } from '@/shared/ui'
 import { takesTwoHands, type ChordView } from '../model/chord-view'
 import { useChordTypes } from './use-chord-types'
 
@@ -99,5 +99,3 @@ export function ChordName({
     </div>
   )
 }
-
-const INVERSION_NAMES = ['root', 'first', 'second', 'third'] as const

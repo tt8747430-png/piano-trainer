@@ -6,7 +6,7 @@ import {
   barOf,
   useSettings,
   useSettingsStoreApi,
-  type BarAct,
+  type BarAction,
   type BarSurface,
 } from '@/entities/settings'
 import { setBar } from '@/features/preferences'
@@ -16,25 +16,25 @@ import { BAR_ICONS, BAR_PAINTS, SettingsScreen } from '@/widgets/settings-screen
 
 const KINDS = {
   songs: { right: 'swipe.songs.leading', left: 'swipe.songs.trailing' },
-  folders: { right: 'swipe.folders.leading', left: 'swipe.folders.trailing' },
+  playlists: { right: 'swipe.playlists.leading', left: 'swipe.playlists.trailing' },
 } as const satisfies Record<string, { right: BarSurface; left: BarSurface }>
 type Kind = keyof typeof KINDS
 
-type Slot = BarAct | 'none'
+type Slot = BarAction | 'none'
 
 const SLOT_ICONS: Readonly<Record<Slot, LucideIcon>> = { ...BAR_ICONS, none: Ban }
 
-const withSlot = (bar: readonly BarAct[], index: 0 | 1, next: Slot): BarAct[] => {
-  const slots: (BarAct | undefined)[] = [bar[0], bar[1]]
+const withSlot = (bar: readonly BarAction[], index: 0 | 1, next: Slot): BarAction[] => {
+  const slots: (BarAction | undefined)[] = [bar[0], bar[1]]
   slots[index] = next === 'none' ? undefined : next
-  return slots.filter((act): act is BarAct => act !== undefined)
+  return slots.filter((action): action is BarAction => action !== undefined)
 }
 
 function Side({ surface, title, info }: { surface: BarSurface; title: string; info?: string }) {
   const { t } = useTranslation(['settings', 'common'])
   const settings = useSettingsStoreApi()
   const bar = useSettings((state) => barOf(state.bars, surface))
-  const name = (slot: Slot) => (slot === 'none' ? t('bars.noAction') : t(`bars.act.${slot}`))
+  const name = (slot: Slot) => (slot === 'none' ? t('bars.noAction') : t(`bars.action.${slot}`))
   const glyph = (slot: Slot, className: string) => {
     const Icon = SLOT_ICONS[slot]
     return <Icon aria-hidden className={className} />
@@ -54,8 +54,12 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
               options={[
                 { value: 'none' as const, label: name('none'), icon: glyph('none', 'size-5') },
                 ...BAR_CATALOG[surface]
-                  .filter((act) => act !== other)
-                  .map((act) => ({ value: act, label: name(act), icon: glyph(act, 'size-5') })),
+                  .filter((action) => action !== other)
+                  .map((action) => ({
+                    value: action,
+                    label: name(action),
+                    icon: glyph(action, 'size-5'),
+                  })),
               ]}
               onChange={(next) => setBar(settings, surface, withSlot(bar, index, next))}
               trigger={
@@ -93,7 +97,7 @@ function SwipePreview({ kind }: { kind: Kind }) {
       {first && Icon ? (
         <span className="absolute inset-y-0 start-0 flex w-24 flex-col items-center justify-center gap-1 px-1 text-center text-footnote font-bold text-white">
           <Icon aria-hidden className="size-5" />
-          {t(`bars.act.${first}`)}
+          {t(`bars.action.${first}`)}
         </span>
       ) : null}
       <div className="absolute inset-y-0 start-24 -end-24 flex items-center gap-3 bg-card px-4 shadow-[-1px_0_0_var(--color-border)]">
@@ -108,7 +112,7 @@ function SwipePreview({ kind }: { kind: Kind }) {
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-semibold">
-            {t(kind === 'songs' ? 'bars.previewSong' : 'bars.previewFolder')}
+            {t(kind === 'songs' ? 'bars.previewSong' : 'bars.previewPlaylist')}
           </span>
           <span className="truncate text-footnote text-muted-foreground">
             {t(kind === 'songs' ? 'bars.previewComposer' : 'bars.previewHolds')}
@@ -129,7 +133,7 @@ export function SwipeActionsPage() {
         value={kind}
         options={[
           { value: 'songs', label: t('bars.songRows') },
-          { value: 'folders', label: t('bars.folderRows') },
+          { value: 'playlists', label: t('bars.playlistRows') },
         ]}
         onChange={setKind}
       />

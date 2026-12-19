@@ -1,7 +1,7 @@
 import type {
   AllSongsSearch,
   ExploreCategory,
-  FolderSearch,
+  PlaylistSearch,
   SongsFilter,
   SongKey,
   SongsHome,
@@ -18,12 +18,12 @@ export function readSongsSearch(raw: Raw): SongsFilter {
     key: isSongKey(raw.key) ? raw.key : SONGS_DEFAULTS.key,
   }
 }
-const FOLDER_DEFAULTS: FolderSearch = { ...SONGS_DEFAULTS, edit: false }
-const readFolderSearch = (raw: Raw): FolderSearch => ({
+const PLAYLIST_DEFAULTS: PlaylistSearch = { ...SONGS_DEFAULTS, edit: false }
+const readPlaylistSearch = (raw: Raw): PlaylistSearch => ({
   ...readSongsSearch(raw),
   edit: raw.edit === true,
 })
-export const folderSearch = routeSearch(readFolderSearch, FOLDER_DEFAULTS)
+export const playlistSearch = routeSearch(readPlaylistSearch, PLAYLIST_DEFAULTS)
 const ALL_SONGS_DEFAULTS: AllSongsSearch = { ...SONGS_DEFAULTS, favourites: false }
 const readAllSongsSearch = (raw: Raw): AllSongsSearch => ({
   ...readSongsSearch(raw),

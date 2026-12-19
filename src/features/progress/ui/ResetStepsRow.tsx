@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import type { StepId } from '@/entities/step'
-import { Group, Row, say } from '@/shared/ui'
+import { Group, Row, sayUndo } from '@/shared/ui'
 import { resetSteps, restoreSteps } from '../reset-steps'
 
 export function ResetStepsRow({
@@ -12,7 +12,6 @@ export function ResetStepsRow({
   words: {
     readonly row: string
     readonly done: string
-    readonly undo: string
   }
 }) {
   const { t } = useTranslation('common')
@@ -24,7 +23,7 @@ export function ResetStepsRow({
         title={words.row}
         onClick={() => {
           const forgotten = resetSteps(store, steps)
-          say(words.done, { label: words.undo, onClick: () => restoreSteps(store, forgotten) })
+          sayUndo(words.done, () => restoreSteps(store, forgotten))
         }}
       />
     </Group>

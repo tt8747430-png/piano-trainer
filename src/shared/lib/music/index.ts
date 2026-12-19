@@ -103,6 +103,11 @@ export {
   OPEN_KEY_TEXT,
   keyFromParam,
   keySymbol,
+  CHURCH_MODES,
+  isChurchMode,
+  isMinorMode,
+  modeKey,
+  type ChurchMode,
   keyParam,
   keySignature,
   signatureKey,
@@ -194,9 +199,18 @@ export {
   MAJOR_SEVENTHS,
   MINORS,
   DIMINISHEDS,
+  HALF_DIMINISHEDS,
   type ChordPrint,
 } from './chord-symbol'
-export { nameChords, type FoundChord, type LeftOut } from './chord-finder'
+export {
+  chordDifficulty,
+  nameChords,
+  NAMING_LEVELS,
+  readingsFor,
+  type FoundChord,
+  type LeftOut,
+  type NamingLevel,
+} from './chord-finder'
 export { alteredSymbol, lowestFirst, voicingKind } from './voicing-kind'
 export {
   canKeep,
@@ -299,7 +313,8 @@ export { CIRCLE_OF_FIFTHS, circleKey, sameKey, type CircleRing } from './circle'
 export { keysHolding } from './keys-holding'
 export { scalesHolding, type ScaleHolding } from './scales-holding'
 export { keysOfChords, readInKey } from './key-of-chords'
-export { keyOfNotes } from './key-of-notes'
+export { keyOfNotes, keysOverTime } from './key-of-notes'
+export { keyRegions, type KeyRegion } from './key-of-chords'
 export { findNumerals, numeralReadings } from './numeral-find'
 export { KEY_WALKS, walkKeys, type KeyWalk } from './key-walk'
 export { LEAD_INS, withLeadIns, type LeadIn } from './lead-in'
@@ -413,6 +428,10 @@ export {
   type MarkSize,
   type NoteLevel,
   type FinalSpeed,
+  NOTE_VELOCITY,
+  isNoteVelocity,
+  CROSSINGS,
+  type Crossing,
 } from './marks'
 export {
   SPAN_KINDS,
@@ -436,13 +455,21 @@ export {
 } from './spans'
 export { PEDAL_LEVELS, pedalLine, type PedalEvent, type PedalLevel } from './pedal'
 export {
+  isNoOffset,
+  NO_OFFSET,
+  offsetOfPart,
+  offsetsWith,
+  type Offset,
+  type PartOffsets,
+} from './offset'
+export {
   BAR_REPEATS,
   rehearsalLetters,
   barMarksOf,
   endingLabel,
   endingList,
   endingOfNumbers,
-  endingPasses,
+  endingToken,
   sameEnding,
   printedBarNumber,
   shownBarNumber,
@@ -482,7 +509,7 @@ export {
   type TempoWord,
 } from './tempo-words'
 export { neighbourKeys } from './key-relations'
-export { CHURCH_MODES, isChurchMode, isMinorMode, readInMode, type ChurchMode } from './modal'
+export { readInMode } from './modal'
 export { nashvilleNumber } from './nashville'
 export { randomProgression } from './progression-random'
 export { fingerPart } from './part-fingering'
@@ -500,3 +527,5 @@ export {
   typedTimeSaid,
   type TypedDynamicLine,
 } from './typed'
+export { harmonyIn, type HarmonyWindow, type SoundingNote } from './harmony-window'
+export { keyShown } from './key-shown'

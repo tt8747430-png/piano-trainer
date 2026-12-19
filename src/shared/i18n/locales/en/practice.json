@@ -1,0 +1,1057 @@
+{
+  "title": "Practice",
+  "groups": {
+    "theory": "Theory",
+    "exercises": "Exercises",
+    "tools": "Tools"
+  },
+  "pages": {
+    "chords": "Chords",
+    "scales": "Scales and keys",
+    "intervals": "Intervals",
+    "progressions": "Progressions",
+    "accompaniment": "Accompaniment",
+    "chordPlayer": "Chord player",
+    "chordFinder": "Chord finder",
+    "metronome": "Metronome",
+    "circleOfFifths": "Circle of fifths",
+    "tuner": "Tuner",
+    "exercises": "Exercises"
+  },
+  "about": {
+    "chords": "Chord types, voicings, inversions",
+    "scales": "Scales, fingerings, key signatures",
+    "intervals": "Minor 2nd to octave",
+    "progressions": "Pop, jazz and classical",
+    "accompaniment": "Bass and chord patterns",
+    "chordPlayer": "Lead sheets with backing",
+    "chordFinder": "Chord identification",
+    "exercises": "Technique, book by book",
+    "metronome": "Tempo, time signature and subdivision",
+    "circleOfFifths": "Every key and its signature",
+    "tuner": "Pitch measured against A4"
+  },
+  "toolValue": {
+    "metronome": "{{bpm}} BPM · {{meter}}",
+    "tuner": "A4 = {{hz}} Hz"
+  },
+  "settings": {
+    "open": "{{page}} settings"
+  },
+  "root": "Root",
+  "hands": "Hands",
+  "overTheRoot": {
+    "hands": "LH {{left}} · RH {{right}}",
+    "next": "{{line}} · LH {{left}} …"
+  },
+  "handsAre": "Hands: {{hands}}",
+  "arpeggio": "Arpeggio",
+  "transport": "Transport",
+  "checkYourself": "Check yourself",
+  "chords": {
+    "next": {
+      "add": "Add a chord",
+      "title": "Next chord",
+      "change": "Change {{chord}}",
+      "ways": {
+        "diatonic": "Diatonic",
+        "chromatic": "Chromatic"
+      },
+      "inKey": "In {{key}}",
+      "from": "From {{chord}}",
+      "moves": {
+        "1": "semitone up",
+        "2": "whole tone up",
+        "3": "minor 3rd up",
+        "-1": "semitone down",
+        "-2": "whole tone down",
+        "-3": "minor 3rd down"
+      },
+      "addThis": "Add {{chord}}, {{what}}",
+      "changeTo": "Change to {{chord}}, {{what}}",
+      "allInKey": "Every chord of {{key}} is on the staff",
+      "allMoves": "Each of these is on the staff already",
+      "toChromatic": "Chromatic chords",
+      "toDiatonic": "Diatonic chords",
+      "all": "All chords",
+      "remove": "Remove {{chord}}",
+      "removed": "{{chord}} removed"
+    },
+    "playAs": {
+      "label": "Play as",
+      "block": "Block chord",
+      "arpeggio": "Arpeggio",
+      "playChord": "Play chord",
+      "arpeggiate": "Arpeggiate",
+      "playAll": "Play all",
+      "inOrder_one": "All {{count}} chord, in order",
+      "inOrder_other": "All {{count}} chords, in order",
+      "only": "Only {{chord}}"
+    },
+    "builder": {
+      "chord": "Chord type",
+      "major": "major"
+    },
+    "inTheBass": {
+      "label": "In the bass",
+      "root": "root position",
+      "inversion": "{{inversion}} · {{note}} in the bass"
+    },
+    "voicing": {
+      "label": "Voicing",
+      "labelled": "Voicing: {{voicing}}",
+      "names": {
+        "close": "Close position",
+        "drop2": "Drop 2",
+        "drop3": "Drop 3",
+        "drop24": "Drop 2 and 4",
+        "shell": "Shell",
+        "rootlessA": "Rootless A",
+        "rootlessB": "Rootless B",
+        "locked": "Locked hands",
+        "soWhat": "So What",
+        "quartal": "Quartal"
+      },
+      "captions": {
+        "close": "Close",
+        "drop2": "Drop 2",
+        "drop3": "Drop 3",
+        "drop24": "Drop 2 and 4",
+        "shell": "Shell",
+        "rootlessA": "Rootless A",
+        "rootlessB": "Rootless B",
+        "locked": "Locked",
+        "soWhat": "So What",
+        "quartal": "Quartal"
+      }
+    },
+    "practiseIn": "Practise {{chord}} in the Player",
+    "practiseThese": "Practise these chords in the Player",
+    "changes": "Chord changes",
+    "chromatic": "Chromatically",
+    "fifths": "Circle of fifths",
+    "overRoot": "Over the root",
+    "diatonically": "Diatonically, in {{key}}",
+    "shuffle": "Shuffle"
+  },
+  "scales": {
+    "chordsInScale": "Chords in {{scale}}",
+    "onCircleOfFifths": "On the circle of fifths",
+    "practiseIn": "Practise {{scale}} in the Player",
+    "jam": "Jam",
+    "settings": "Scale settings",
+    "compare": {
+      "label": "Compare with",
+      "none": "None"
+    },
+    "label": "Scale",
+    "tonic": "Tonic",
+    "direction": {
+      "label": "Direction",
+      "both": "Up and down",
+      "up": "Up",
+      "down": "Down"
+    },
+    "startOn": "Start on",
+    "fingering": {
+      "label": "Fingering",
+      "thumb": "From the thumb",
+      "scale": "As the scale"
+    },
+    "rhythmLabel": "Rhythm",
+    "rhythm": {
+      "even": "Even",
+      "long-short": "Long, short",
+      "short-long": "Short, long",
+      "long-short-short-short": "Long, 3 short",
+      "short-short-short-long": "3 short, long"
+    },
+    "tempo": "Tempo",
+    "tempoIs": "Tempo: {{tempo}}",
+    "octaveCount_one": "{{count}} octave",
+    "octaveCount_other": "{{count}} octaves",
+    "playScale": "Play scale",
+    "playHow": "How it plays",
+    "noFingering": "No standard fingering for this scale"
+  },
+  "intervals": {
+    "settings": "Interval settings",
+    "from": "From",
+    "fromNote": "From: {{note}}",
+    "soundsLike": "Sounds like",
+    "octaveWider": "A {{name}}, an octave wider",
+    "twoOctaves": "The same note, two octaves apart",
+    "inverts": "Inverts to",
+    "chosen": "Interval",
+    "group": {
+      "simple": "Simple",
+      "compound": "Compound"
+    },
+    "written": "The interval written",
+    "playAs": "Play as",
+    "way": {
+      "together": "Harmonic",
+      "up": "Ascending",
+      "down": "Descending"
+    },
+    "play": "Play {{name}}",
+    "meaning": {
+      "r": "The same note twice.",
+      "m2": "A semitone: the tightest clash, the leading note to the tonic.",
+      "M2": "A whole tone: one step of the scale.",
+      "m3": "The 3rd of a minor chord: darker.",
+      "M3": "The 3rd of a major chord: brighter.",
+      "P4": "Open and stable: the subdominant over the tonic.",
+      "A4": "The tritone: three whole tones, the tension in a dominant 7th.",
+      "d5": "The tritone spelled as a 5th: the 5th of a diminished chord.",
+      "P5": "The most open consonance: the root and 5th of every triad.",
+      "m6": "Soft and sad: a major 3rd turned upside down.",
+      "M6": "Warm and open: a minor 3rd turned upside down.",
+      "m7": "The 7th of a dominant chord: it wants to resolve.",
+      "M7": "A semitone under the octave: the 7th of a major 7th chord.",
+      "P8": "The same note an octave higher.",
+      "m9": "A minor 2nd an octave higher: the ♭9 of a dominant chord.",
+      "M9": "A major 2nd an octave higher: the 9th of a chord.",
+      "A9": "An augmented 2nd an octave higher: the ♯9 of a blues dominant.",
+      "m10": "A minor 3rd an octave higher: a minor chord spread wide.",
+      "M10": "A major 3rd an octave higher: the left hand’s stride tenth.",
+      "P11": "A 4th an octave higher: the 11th of a chord.",
+      "A11": "An augmented 4th an octave higher: the ♯11 of a Lydian chord.",
+      "d12": "A diminished 5th an octave higher: the tritone spread wide.",
+      "P12": "A 5th an octave higher: the third harmonic of the bass.",
+      "m13": "A minor 6th an octave higher: the ♭13 of a dominant chord.",
+      "M13": "A major 6th an octave higher: the 13th of a chord.",
+      "m14": "A minor 7th an octave higher: a dominant 7th spread wide.",
+      "M14": "A major 7th an octave higher: a major 7th spread wide.",
+      "P15": "The same note two octaves higher."
+    },
+    "playAll": "Play all",
+    "all": "Play all",
+    "order": {
+      "label": "Play all",
+      "in-order": "In order",
+      "shuffled": "Shuffled"
+    },
+    "speed": {
+      "label": "Speed",
+      "slow": "Slow",
+      "medium": "Medium",
+      "fast": "Fast"
+    },
+    "songsDown": "Down",
+    "tritone": {
+      "A4": {
+        "name": "Augmented fourth",
+        "short": "A4"
+      },
+      "d5": {
+        "name": "Diminished fifth",
+        "short": "d5"
+      }
+    }
+  },
+  "progressions": {
+    "settings": "Progression settings",
+    "title": "Progression",
+    "plays": "What it plays",
+    "chords": "Chords",
+    "edit": {
+      "open": "Edit the progression",
+      "new": "New in the library",
+      "bar": "Edit progression",
+      "linesInfo": "The same progression written for a major and a minor key; the learner hears the one that suits the key they choose.",
+      "lines": "Lines",
+      "name": "Name",
+      "character": "How it sounds",
+      "style": "Style",
+      "major": "In a major key",
+      "minor": "In a minor key",
+      "back": "Back to Progressions",
+      "editorsOnly": "Only editors can edit progressions",
+      "editorsWhy": "Ask an editor, or use Make your own from it at the foot of the progression’s page.",
+      "unreadable": "The name and how it sounds need text in both languages, and each line of numerals must be readable. Correct them, then publish.",
+      "create": "Create progression",
+      "creating": "Creating…",
+      "createFailed": "Couldn’t create the progression. One with that name may already exist."
+    },
+    "field": "Numerals or chords",
+    "unread": "This progression can’t be read.",
+    "majorLine": "These numerals are a major key’s.",
+    "minorLine": "These numerals are a minor key’s.",
+    "playIn": "Play them in {{key}}",
+    "practiseRows": "Practise in the Player",
+    "inKeyRow": "In {{key}}",
+    "roundAndRound": "{{chords}}, round and round",
+    "inChordPlayer": "Open in the Chord player",
+    "personal": {
+      "new": "New progression",
+      "keep": "Keep in Mine",
+      "edit": "Edit the progression",
+      "name": "Name",
+      "line": "Chords",
+      "create": "Keep progression",
+      "save": "Save",
+      "more": "More",
+      "delete": "Delete",
+      "deleted": "“{{name}}” deleted"
+    },
+    "mode": {
+      "label": "Mode",
+      "info": "Read the numerals in a church mode on the key’s tonic: each degree becomes that mode’s own chord. I IV V in Dorian is i IV v, and Mixolydian’s VII is ♭VII. Major or minor reads them in the key itself."
+    },
+    "names": {
+      "label": "Written as",
+      "numerals": "Numerals",
+      "nashville": "Nashville",
+      "chords": "Chords",
+      "info": "Roman numerals, or Nashville numbers: each chord’s root counted from the tonic, a plain number for a major chord and m for a minor one (1 5 6m 4), a ♭ where the root lies below the major scale. Or the chords alone."
+    },
+    "voicing": {
+      "label": "Voicing",
+      "led": "Voice-led",
+      "block": "Block",
+      "info": "Voice-led, each chord moves to the position nearest the one before: the notes they share are held and the rest step. Block, every chord stands in root position and the hand leaps. Switch between them to hear the difference.",
+      "blockReason": "Block chords all stand in root position."
+    },
+    "inversion": {
+      "label": "First chord’s inversion"
+    },
+    "lead": {
+      "label": "Approach chords",
+      "none": "None",
+      "v": "Secondary dominants",
+      "ii-v": "ii–V"
+    },
+    "songs": {
+      "title": "Songs with this progression",
+      "all_one": "Show all {{count}} song",
+      "all_other": "Show all {{count}} songs"
+    },
+    "between": {
+      "title": "Passing chords",
+      "none": "Every chord here is the same: type or choose a progression that changes chords."
+    }
+  },
+  "patterns": {
+    "title": "Pattern",
+    "personal": "Your pattern",
+    "playOver": "Play over",
+    "barOfC": "A bar of C major",
+    "practise": "Practise",
+    "new": "New pattern",
+    "rightHand": "Right hand",
+    "leftHand": "Left hand",
+    "usedIn": "Used in",
+    "makeFrom": "Make your own from it",
+    "hide": "Hide from the Player",
+    "show": "Show in the Player",
+    "hiddenNote": "Hidden from the Player’s list and from its book. You can still find it under Hidden.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleted": "“{{name}}” deleted",
+    "editor": {
+      "newTitle": "New pattern",
+      "editTitle": "Edit pattern",
+      "name": "Name",
+      "copyName": "{{name}} (mine)",
+      "save": "Save",
+      "cancel": "Cancel",
+      "roll": "{{rh}} in the right hand, {{lh}} in the left",
+      "howItPlays": "How it plays"
+    }
+  },
+  "scaleStaff": {
+    "none": "Off",
+    "characteristic": "Characteristic",
+    "group": "On the staff",
+    "tonic": "Tonic and leading note",
+    "tetrachords": "Tetrachords",
+    "tetrachordsDetail": "A seven-note scale in two halves of four notes: the 1st to 4th, and the 5th to the octave.",
+    "whole": "T",
+    "half": "S",
+    "wholeAndHalf": "T+S",
+    "tonicName": "Tonic",
+    "leadingName": "Leading note",
+    "lower": "Lower tetrachord",
+    "upper": "Upper tetrachord"
+  },
+  "voicings": {
+    "title": "Your voicings",
+    "open": "Your voicings",
+    "search": "Search voicings, tags and folders",
+    "tags": "Tags",
+    "all": "All",
+    "noFolder": "Not in a folder",
+    "more": "More for {{name}}",
+    "new": "New voicing",
+    "edit": "Edit voicing",
+    "empty": {
+      "title": "No voicings yet",
+      "line": "Play a chord shape you like, name it, and practise it in all 12 keys.",
+      "create": "Create your first voicing",
+      "sample": "Try a sample voicing"
+    },
+    "noMatch": "No voicings match “{{query}}”",
+    "noMatchLine": "Check the spelling, or search for a tag or a folder.",
+    "sampleName": "Maj7 drop 2",
+    "added": "{{name}} added",
+    "menu": {
+      "edit": "Edit",
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "move": "Move to folder",
+      "tags": "Tags",
+      "delete": "Delete"
+    },
+    "capture": {
+      "notes": "Its notes",
+      "empty": "Play the shape, or tap the keys",
+      "name": "Name",
+      "root": "Root",
+      "save": "Save"
+    },
+    "kind": {
+      "quartal": "quartal",
+      "soWhat": "So What",
+      "shell": "shell",
+      "drop2": "drop 2",
+      "drop3": "drop 3",
+      "drop24": "drop 2 and 4",
+      "close": "close",
+      "open": "open",
+      "rootless": "rootless"
+    },
+    "major": "Major",
+    "unnamed": "Voicing",
+    "same": {
+      "title": "You already have this shape",
+      "body": "“{{name}}” has the same notes from its root. Save this one as well?",
+      "save": "Save anyway"
+    },
+    "saved": "{{name}} saved",
+    "rename": "Rename",
+    "copyName": "{{name}} copy",
+    "copied": "{{name}} copied",
+    "newFolder": "New folder",
+    "newTag": "New tag",
+    "add": "Add",
+    "moved": "Moved to {{folder}}",
+    "deleted": "{{name}} deleted",
+    "deletedMany_one": "{{count}} voicing deleted",
+    "deletedMany_other": "{{count}} voicings deleted",
+    "drill": {
+      "keyOf": "{{name}} · key {{at}} of 12",
+      "play": "Play the shape",
+      "wrong": "{{note}} isn’t in this shape",
+      "keys": "The 12 keys",
+      "ways": "Order of the keys",
+      "fifths": "Circle of fifths",
+      "chromatic": "Chromatically",
+      "skip": "Skip this key",
+      "skipShort": "Skip",
+      "done": "All 12 keys",
+      "doneLine": "{{count}} at the first try · {{time}}",
+      "again": "Again",
+      "back": "Your voicings"
+    }
+  },
+  "chordFinder": {
+    "settings": "Chord finder settings",
+    "promptTitle": "Play a chord",
+    "prompt": "Hold three or more keys, here or on your piano",
+    "promptFolded": "Play it on a connected piano, or show the keyboard to tap one.",
+    "tryLabel": "Try a chord",
+    "try": {
+      "major": "C major",
+      "minor7": "A minor 7th",
+      "dominant7": "D dominant 7th"
+    },
+    "named": "{{root}} {{quality, lowercase}}",
+    "numeralPicker": "{{numeral}} in",
+    "spelledIn": "Spelled in",
+    "spelledInInfo": "Accidentals follow this key: the same black key is B♭ in F major and A♯ in B major, and each chord shows its numeral in the key.",
+    "none": "No chord matches these notes.",
+    "note": "One note",
+    "powerChord": "Power chord",
+    "readings": "Also read as",
+    "reading": "Read as {{symbol}}",
+    "no3rd": "No 3rd",
+    "no5th": "No 5th",
+    "no9th": "No 9th",
+    "no11th": "No 11th",
+    "open": "Open in Chords",
+    "inKeys": "In these keys",
+    "inScales": "In these scales",
+    "scaleCount_one": "{{count}} scale",
+    "scaleCount_other": "{{count}} scales",
+    "clear": "Clear the keys",
+    "clearShort": "Clear",
+    "openShort": "Chords",
+    "notes": "The chord’s notes",
+    "tone": {
+      "2": "2nd",
+      "3": "3rd",
+      "4": "4th",
+      "5": "5th",
+      "6": "6th",
+      "7": "7th",
+      "9": "9th",
+      "11": "11th",
+      "13": "13th",
+      "root": "root"
+    },
+    "bassDegree": "{{degree}} · bass",
+    "forget": "Clear the chords played",
+    "forgotten": "Chords played cleared",
+    "played": "Played",
+    "remember": "Remember the chords played",
+    "rememberDetail": "The staff keeps the last {{count}} chords you played, on this device, until you clear them.",
+    "inKeysShown": "Keys and scales that contain the notes",
+    "scaleShown": "Key’s scale on the keyboard",
+    "scaleShownDetail": "Marks the key’s scale on every octave of the keyboard, each key with its note.",
+    "slash": "Slash chords for inversions",
+    "bass": "{{note}} in the bass",
+    "voicing": {
+      "quartal": "Stacked 4ths",
+      "soWhat": "So What voicing",
+      "shell": "Shell voicing",
+      "drop2": "Drop 2",
+      "drop3": "Drop 3",
+      "drop24": "Drop 2 and 4",
+      "close": "Close voicing",
+      "open": "Open voicing"
+    },
+    "altered": "Altered dominant: {{symbol}}",
+    "simpleNames": "Simple chord names only",
+    "simpleNamesHow": "Other names for the chord leave out slash chords and extended or altered readings"
+  },
+  "passingChords": {
+    "into": "{{chords}} into {{to}}",
+    "kind": {
+      "secondaryDominant": {
+        "why": "{{chord}} is the V7 of {{to}}, the dominant 7th that pulls into it."
+      },
+      "tritoneSub": {
+        "why": "{{chord}} stands in for the V7 of {{to}} and falls a semitone into it."
+      },
+      "secondaryTwoFive": {
+        "why": "{{chord}} and {{next}} are the ii and V of {{to}}."
+      },
+      "approachBelow": {
+        "why": "{{chord}} rises a semitone into {{to}}."
+      },
+      "walkUp": {
+        "why": "The bass climbs a semitone at a time into {{to}}."
+      },
+      "walkDown": {
+        "why": "The bass falls a semitone at a time into {{to}}."
+      },
+      "doubleApproach": {
+        "why": "{{chord}} and {{next}} close in on {{to}} from a semitone below and above."
+      },
+      "diminishedApproach": {
+        "why": "{{chord}} leads up a semitone into {{to}}."
+      },
+      "diminishedAbove": {
+        "why": "{{chord}} slides down a semitone into {{to}}."
+      },
+      "commonToneDiminished": {
+        "why": "{{chord}} is built on the root of {{to}} and opens out into it."
+      },
+      "diatonicWalk": {
+        "why": "The bass steps through the key’s own chords into {{to}}."
+      },
+      "backdoor": {
+        "why": "{{chord}} is the ♭VII7 of {{to}}. It comes in by the back door: from a whole tone below, not from the V."
+      },
+      "backdoorTwoFive": {
+        "why": "{{chord}} and {{next}} are the iv and ♭VII7 of {{to}}, borrowed from its minor."
+      },
+      "plagal": {
+        "why": "{{chord}} is the subdominant (IV) of {{to}}: the “Amen” cadence."
+      },
+      "minorPlagal": {
+        "why": "{{chord}} is the iv of {{to}}, borrowed from its minor."
+      },
+      "gospelWalkUp": {
+        "why": "{{chord}} and {{next}} climb by whole tones into {{to}}, borrowed from its minor."
+      }
+    }
+  },
+  "exercisePage": {
+    "bars": "Bars 1–{{last}} of {{count}}",
+    "title": "Exercise",
+    "number": "Number",
+    "previous": "Previous",
+    "next": "Next",
+    "listen": "Listen",
+    "target": "Target tempo",
+    "noTarget": "None",
+    "lowerTarget": "Lower the target",
+    "raiseTarget": "Raise the target",
+    "doneToday": "Completed today",
+    "order": "Next key",
+    "orders": {
+      "fifths": "Circle of fifths",
+      "chromatic": "Chromatic"
+    },
+    "how": "How to play",
+    "options": "The exercise",
+    "key": "Key",
+    "keyIs": "Key: {{key}}",
+    "hands": "Hands",
+    "octaves": "Octaves",
+    "tempo": "Tempo",
+    "bpm": "{{bpm}} BPM",
+    "slower": "Slower",
+    "faster": "Faster",
+    "start": "Start"
+  },
+  "exercises": {
+    "count_one": "{{count}} exercise",
+    "count_other": "{{count}} exercises"
+  },
+  "library": {
+    "new": "New",
+    "edit": {
+      "rename": "Rename…",
+      "move": "Move to…",
+      "hide": "Hide",
+      "show": "Show",
+      "restore": "Restore original name",
+      "renameTitle": "Rename",
+      "newFolder": "New folder",
+      "name": "Name",
+      "save": "Save",
+      "create": "Create folder",
+      "moveTitle": "Move “{{name}}”",
+      "originalPlace": "Original place",
+      "hidden": "“{{name}}” hidden",
+      "shown": "“{{name}}” shown",
+      "moved": "“{{name}}” moved to {{place}}",
+      "made": "Folder “{{name}}” created",
+      "places": "Places",
+      "movePlace": "Reorder {{name}}",
+      "moveRow": "Reorder {{name}}",
+      "placeMenu": "{{name}}: more",
+      "hiddenPlace": "Hidden",
+      "emptyPlace": "Nothing here yet.",
+      "deleteFolder": {
+        "title": "Delete the folder “{{name}}”?",
+        "body": "Everything in it returns to its original place.",
+        "action": "Delete folder"
+      }
+    },
+    "sortManual": "Manual",
+    "sortBy": "Sort by",
+    "placesLabel": "Show",
+    "rows": "The library",
+    "all": "All",
+    "personal": "Mine",
+    "recent": "Recently used",
+    "noRecent": "Nothing opened yet",
+    "noRecentHint": "What you open here comes first, newest at the top.",
+    "hidden": "Hidden",
+    "searchHint": "Search",
+    "handsLine": "LH: {{left}} · RH: {{right}}",
+    "showAll": "Show all {{count}}",
+    "anyLevel": "Any",
+    "anyStyle": "Any",
+    "chipLevel": "Level: {{level}}",
+    "anyKey": "Any",
+    "keyMode": {
+      "major": "Major key",
+      "minor": "Minor key"
+    },
+    "texture": {
+      "label": "Texture",
+      "any": "Any",
+      "block": "Block chords",
+      "broken": "Broken chords",
+      "mixed": "Mixed"
+    },
+    "feel": {
+      "label": "Feel",
+      "any": "Any",
+      "straight": "Straight",
+      "swing": "Swing",
+      "syncopated": "Syncopated"
+    },
+    "showNone": "Nothing to show",
+    "noFavourites": "No favourites yet",
+    "noneFiltered": "Nothing here matches these filters.",
+    "empty": "Nothing here yet.",
+    "table": {
+      "name": "Name",
+      "exercise": "Exercise",
+      "pattern": "Pattern",
+      "focus": "Focus",
+      "book": "Book",
+      "style": "Style",
+      "level": "Level",
+      "hands": "Hands",
+      "numerals": "Numerals",
+      "actions": "Actions"
+    },
+    "kinds": {
+      "exercises": {
+        "search": "Search exercises",
+        "noMatch": "No exercises match “{{query}}”.",
+        "favouritesHint": "Tap ⋯ on an exercise, then Add to Favourites.",
+        "all": "All exercises",
+        "personalEmpty": "Nothing of your own here yet.",
+        "show_one": "Show {{count}} exercise",
+        "show_other": "Show {{count}} exercises"
+      },
+      "accompaniment": {
+        "search": "Search accompaniment",
+        "noMatch": "No patterns match “{{query}}”.",
+        "favouritesHint": "Tap ⋯ on a pattern, then Add to Favourites.",
+        "all": "All accompaniment",
+        "personalEmpty": "Patterns you make are kept here.",
+        "show_one": "Show {{count}} pattern",
+        "show_other": "Show {{count}} patterns"
+      },
+      "progressions": {
+        "search": "Search progressions",
+        "noMatch": "No progressions match “{{query}}”.",
+        "favouritesHint": "Tap ⋯ on a progression, then Add to Favourites.",
+        "all": "All progressions",
+        "personalEmpty": "Progressions you keep are here.",
+        "show_one": "Show {{count}} progression",
+        "show_other": "Show {{count}} progressions"
+      }
+    }
+  },
+  "tools": {
+    "circle": {
+      "label": "Circle of fifths",
+      "majors": "Major keys outside, their relative minors inside",
+      "noAccidentals": "No sharps or flats",
+      "sharps_one": "{{count}} sharp",
+      "sharps_other": "{{count}} sharps",
+      "flats_one": "{{count}} flat",
+      "flats_other": "{{count}} flats",
+      "playAll": "Play the chords",
+      "open": "Open in Scales and keys",
+      "openShort": "Scales"
+    },
+    "tuner": {
+      "settings": "Reference pitch"
+    }
+  },
+  "metronome": {
+    "bpm": "BPM",
+    "slider": "Tempo",
+    "tempo": "Tempo: {{bpm}} BPM",
+    "slower": "Slower by {{step}}",
+    "faster": "Faster by {{step}}",
+    "tap": "Tap tempo",
+    "tapShort": "Tap",
+    "flash": "Flash on the beat",
+    "volume": "Volume",
+    "off": "Off",
+    "speedValue": "{{from}} → {{to}} BPM",
+    "trainerValue_one": "{{play}} + {{count}} bar",
+    "trainerValue_other": "{{play}} + {{count}} bars",
+    "sound": "Sound",
+    "sounds": {
+      "click": "Woodblock",
+      "beep": "Beep",
+      "drum": "Drum kit"
+    },
+    "timeSignature": "Time signature",
+    "group": "Rhythm",
+    "levels": {
+      "downbeat": "Downbeat",
+      "accent": "Accent",
+      "normal": "Beat",
+      "silent": "Silent beat",
+      "tap": "Tap a square to accent it or leave it silent"
+    },
+    "subdivision": "Subdivision",
+    "subdivisions": {
+      "none": "None",
+      "8ths": "Eighth notes",
+      "triplets": "Triplets",
+      "16ths": "Sixteenth notes",
+      "swing": "Swung eighths"
+    },
+    "speed": {
+      "label": "Speed trainer",
+      "info": "Raises the tempo step by step: it starts at the start tempo, rises by the increase every few bars and holds the target tempo once it gets there.",
+      "from": "Start tempo",
+      "to": "Target tempo",
+      "step": "Increase by",
+      "every": "Every",
+      "bars_one": "{{count}} bar",
+      "bars_other": "{{count}} bars",
+      "now": "Now {{bpm}} BPM, bar {{bar}}"
+    },
+    "beats": "Beats",
+    "beatLevel": "Beat {{beat}}: {{level}}",
+    "start": "Start",
+    "stop": "Stop",
+    "trainer": "Silent bars",
+    "trainerInfo": "Tests your internal pulse: the Metronome plays a number of bars, then mutes for a number of bars while you keep time, and re-enters on the downbeat.",
+    "played": "Audible",
+    "mutedBars": "Muted",
+    "bars_one": "{{count}} bar",
+    "bars_other": "{{count}} bars",
+    "muted": "Keep counting"
+  },
+  "chordPlayer": {
+    "untitled": "New chord sheet",
+    "library": "Chord sheets",
+    "savedSheets": "My chord sheets",
+    "noneSaved": "None saved yet.",
+    "songs": "Songs",
+    "newChords": "New chords",
+    "progressions": "Progressions",
+    "opened": "Opened {{name}}",
+    "undo": "Undo",
+    "saveAs": "Save as my chord sheet…",
+    "sheets": {
+      "menu": "Chord sheets",
+      "open": "{{name}}, {{state}}: open another chord sheet",
+      "new": "New sheet",
+      "all": "All chord sheets"
+    },
+    "shareMenu": "Share…",
+    "toProgressions": "Save to my progressions",
+    "savedToProgressions": "Saved to My progressions",
+    "shared": "Link copied",
+    "shareFailed": "Couldn’t share the link",
+    "online": {
+      "share": "Share",
+      "people": "People with the link",
+      "viewOnly": "View only",
+      "canEdit": "Can edit",
+      "copy": "Copy link",
+      "guestTitle": "Sharing needs an account",
+      "guestLine": "Sign in to share this sheet. It stays on this device too.",
+      "signIn": "Sign in",
+      "offline": "You’re offline. Connect to share.",
+      "failed": "Couldn’t share the sheet. Try again.",
+      "opening": "Opening the shared sheet…",
+      "notFound": "This link opens no sheet. Its owner may have stopped sharing it.",
+      "openFailed": "Couldn’t open the shared sheet. Check your connection and try again.",
+      "unsent": "Saved here. Sent when you’re back online.",
+      "sent": "Saved for everyone with the link"
+    },
+    "started": "Started a new chord sheet",
+    "save": {
+      "title": "Save as my chord sheet",
+      "name": "Name",
+      "create": "Save",
+      "andShare": "Save and share",
+      "full": "My chord sheets are full: delete one first.",
+      "saved": "Saved {{name}}"
+    },
+    "row": {
+      "menu": "{{name}}: more",
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "copy": "{{name}} (copy)",
+      "renameTitle": "Rename chord sheet",
+      "deleted": "“{{name}}” deleted"
+    },
+    "style": "Style",
+    "laidOut": "Laid out in {{meter}}",
+    "swing": "swing",
+    "tempo": "Tempo",
+    "bpm": "{{count}} BPM",
+    "section": "Section",
+    "repeat": "Repeat",
+    "plays": "× {{count}}, repeat",
+    "times": "× {{count}}",
+    "fewer": "Fewer times",
+    "moreTimes": "More times",
+    "variation": "Variation",
+    "variationN": "Variation {{n}}",
+    "resize": "Drag to change its length",
+    "sectionOpen": "{{name}} settings",
+    "duplicateSection": "Duplicate section",
+    "sectionDuplicated": "Section duplicated",
+    "deleteSection": "Delete section",
+    "deleteNamed": "Delete {{name}}",
+    "sectionDeleted": "{{name}} deleted",
+    "wrongBarSheet_one": "Bar {{bar}} holds {{count}} beat, not {{beats}}",
+    "wrongBarSheet_other": "Bar {{bar}} holds {{count}} beats, not {{beats}}",
+    "wrongBar_one": "Bar {{bar}} holds {{count}} beat, not {{beats}}: tap to set its chords’ lengths",
+    "wrongBar_other": "Bar {{bar}} holds {{count}} beats, not {{beats}}: tap to set its chords’ lengths",
+    "draft": {
+      "label": "Draft",
+      "save": "Save",
+      "discard": "Discard draft",
+      "saved": "Saved {{name}}",
+      "discarded": "Draft discarded"
+    },
+    "playback": {
+      "key": "Key",
+      "plays": "Repeats",
+      "untilStop": "Until Stop"
+    },
+    "rail": {
+      "chords": "Chords",
+      "styles": "Styles",
+      "genos": "Genos",
+      "chart": "Chart",
+      "search": "Search",
+      "shortcuts": "Shortcuts"
+    },
+    "exportMenu": {
+      "label": "Export",
+      "midi": "MIDI",
+      "chart": "Chart (.txt)",
+      "audio": "Audio (.wav)",
+      "making": "Making the audio…",
+      "made": "Audio saved",
+      "failed": "Couldn’t make the audio. Check your connection."
+    },
+    "metronome": {
+      "label": "Metronome",
+      "on": "Metronome: on",
+      "off": "Metronome: off"
+    },
+    "loop": "Loop the {{name}}",
+    "looping": "Stop looping the {{name}}",
+    "live": "Live",
+    "unsaved": "Not saved",
+    "saved": "Saved",
+    "keyChords": "{{key}} chords",
+    "keyChord": "{{chord}}: tap or drag into a bar",
+    "keyChordTip": "Tap or drag into a bar",
+    "arranger": {
+      "title": "{{name}} on the Genos",
+      "tag": "{{marks}}, {{name}} on the Genos",
+      "unset": "Genos",
+      "none": "None",
+      "intro": "Intro {{n}}",
+      "main": "Main {{main}}",
+      "ending": "Ending {{n}}",
+      "into": {
+        "fill": "Fill in",
+        "break": "Break"
+      },
+      "introLabel": "Intro",
+      "pass_ordinal_one": "Main, {{count}}st time",
+      "pass_ordinal_two": "Main, {{count}}nd time",
+      "pass_ordinal_few": "Main, {{count}}rd time",
+      "pass_ordinal_other": "Main, {{count}}th time",
+      "endingLabel": "Ending",
+      "intoLabel": "Into the next section",
+      "strip": "{{device}}: style controls",
+      "stopped": "{{device}} · stopped",
+      "alone": {
+        "noDevice": "No Genos found. The app’s band plays the style’s sections.",
+        "denied": "MIDI access was blocked. The app’s band plays the style’s sections.",
+        "failed": "The Genos didn’t connect: close other apps that use it, then try again. The app’s band plays the style’s sections.",
+        "unsupported": "This browser can’t connect a Genos: Chrome or Edge can. The app’s band plays the style’s sections."
+      },
+      "playing": "{{device}} · playing",
+      "playingMain": "{{device}} · playing Main {{main}}",
+      "compact": "Compact",
+      "full": "Full",
+      "minimize": "Minimize",
+      "pill": "{{device}} · {{main}}",
+      "pillLabel": "{{name}}: show its controls",
+      "startStop": "Start/Stop",
+      "mainLabel": "Main",
+      "endingRit": "Ending/rit."
+    },
+    "addSection": "Add section",
+    "drag": "Move {{name}}",
+    "bars_one": "{{count}} bar",
+    "bars_other": "{{count}} bars",
+    "chordsOf": "Chords of {{name}}",
+    "addAChord": "Add a chord",
+    "addChord": "Add a chord to {{name}}",
+    "tile": "Chord",
+    "box_one": "{{chord}}, {{count}} beat",
+    "box_other": "{{chord}}, {{count}} beats",
+    "boxHint": "Tap to select, tap again to edit, drag its right edge to change its length; hold or drag to move. Keys: arrows move between chords, Enter edits, a letter types a new chord, Shift+arrows change its length, Alt+arrows move it, Space plays from it, Backspace deletes it.",
+    "unread": "“{{text}}” isn’t a chord",
+    "deleted": "{{chord}} deleted",
+    "chord": {
+      "symbol": "Chord symbol",
+      "length": "Duration",
+      "shorter": "Shorter",
+      "longer": "Longer",
+      "beats_one": "{{count}} beat",
+      "beats_other": "{{count}} beats",
+      "bass": "Bass note",
+      "bassRoot": "{{note}} (root)",
+      "remove": "Delete chord",
+      "root": "Root",
+      "name": "Chord",
+      "quality": "Quality",
+      "major": "major",
+      "minor": "minor",
+      "diminished": "diminished",
+      "suggested": "Suggested chords",
+      "playFrom": "Play from here",
+      "duplicate": "Duplicate"
+    },
+    "randomize": "Randomize chords",
+    "import": {
+      "action": "Import chart…",
+      "failed": "No chords could be read from {{name}}"
+    },
+    "randomized": "New chords in {{key}}",
+    "play": "Play",
+    "stop": "Stop",
+    "inProgressions": "Open in Progressions",
+    "shortcuts": {
+      "group": "Chord player",
+      "playStop": "Play or stop",
+      "undo": "Undo",
+      "redo": "Redo",
+      "chords": "Move between chords",
+      "edit": "Edit the chord",
+      "type": "Type a new chord",
+      "length": "Change its length",
+      "move": "Move the chord",
+      "remove": "Delete the chord"
+    },
+    "settings": {
+      "piano": "Piano",
+      "bass": "Bass",
+      "drums": "Drums",
+      "lastOn": "One instrument stays on: turn another on first.",
+      "countIn": "Count-in",
+      "countIns": {
+        "0": "Off",
+        "1": "1 bar",
+        "2": "2 bars"
+      },
+      "volume": "Volume",
+      "master": "Master",
+      "midi": "MIDI",
+      "showAs": "Show as",
+      "shows": {
+        "chords": "Chords",
+        "sheet": "Sheet music"
+      },
+      "scorePart": "Piano · {{style}}",
+      "noPiano": "{{style}} has no piano part.",
+      "scoreEmpty": "No chords yet to show as sheet music.",
+      "scoreWrite": "Write the chords",
+      "time": "Time signature",
+      "writtenAs": "Written as",
+      "names": {
+        "chords": "Chords",
+        "numerals": "Numerals",
+        "nashville": "Nashville"
+      },
+      "voicing": "Voicing",
+      "voicings": {
+        "led": "Voice-led",
+        "block": "Block"
+      },
+      "relaid": "Laid out in {{meter}}",
+      "follow": "Follow a MIDI arranger"
+    }
+  }
+}

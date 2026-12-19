@@ -1,6 +1,6 @@
 import { renameSong } from '@/entities/piece/@x/library'
 import { isRecord, unchangedSave } from '@/shared/lib'
-import { isFolderId } from './collection'
+import { isMadeCollectionId } from './collection'
 
 const SETLIST_ID = /^set-([1-9]\d*)$/
 
@@ -98,7 +98,8 @@ export function personalSongIds(saved: unknown): unknown {
 function recordOfFolder(folder: unknown): unknown {
   if (!isRecord(folder)) return folder
   const { name, picture, paint, songs, ...rest } = folder
-  if (!isFolderId(folder.id)) return { id: folder.id, parent: folder.parent ?? null, items: songs }
+  if (!isMadeCollectionId(folder.id))
+    return { id: folder.id, parent: folder.parent ?? null, items: songs }
   return {
     ...rest,
     kind: 'songs',
@@ -126,13 +127,40 @@ export function foldersBecomeCollections(saved: unknown): unknown {
   return {
     ...rest,
     collections: list
-      .filter((folder: unknown) => isRecord(folder) && isFolderId(folder.id))
+      .filter((folder: unknown) => isRecord(folder) && isMadeCollectionId(folder.id))
       .map(recordOfFolder),
     placements: list
-      .filter((folder: unknown) => isRecord(folder) && !isFolderId(folder.id))
+      .filter((folder: unknown) => isRecord(folder) && !isMadeCollectionId(folder.id))
       .map(recordOfFolder),
     folderOrder: ids,
     ...(archive === undefined ? {} : { archive: mapped(archive, archivedRecords) }),
+  }
+}
+
+const placeRenamed = (place: unknown): unknown => {
+  if (!isRecord(place)) return place
+  const { folder, ...rest } = place
+  return { ...rest, playlist: folder }
+}
+
+const fromRenamed = (entry: unknown): unknown =>
+  isRecord(entry) && entry.from !== undefined ? { ...entry, from: placeRenamed(entry.from) } : entry
+
+function archiveEntryRenamed(entry: unknown): unknown {
+  if (!isRecord(entry) || entry.kind !== 'folder') return fromRenamed(entry)
+  const { folder, subfolders, ...rest } = entry
+  return { ...rest, kind: 'playlist', playlist: folder, subplaylists: subfolders }
+}
+
+export function playlistsRenamed(saved: unknown): unknown {
+  if (!isRecord(saved)) return saved
+  const { folderOrder, nextFolder, archive, trash, ...rest } = saved
+  return {
+    ...rest,
+    playlistOrder: folderOrder,
+    nextPlaylist: nextFolder,
+    archive: mapped(archive, archiveEntryRenamed),
+    trash: mapped(trash, fromRenamed),
   }
 }
 
@@ -147,4 +175,5 @@ export const LIBRARY_STEPS = {
   8: cardLooksGone,
   9: personalSongIds,
   10: foldersBecomeCollections,
+  11: playlistsRenamed,
 } as const

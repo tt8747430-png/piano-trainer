@@ -1,12 +1,12 @@
 import {
-  childFolders,
-  folderPath,
+  childPlaylists,
+  playlistPath,
   subtreeIds,
   type CollectionId,
   type LibraryLayout,
   type LibrarySort,
   type SortDirection,
-  type ShelvedFolder,
+  type ShelvedPlaylist,
 } from '@/entities/library'
 import { entryAuthor, entryWords, type Entry, type PieceId } from '@/entities/piece'
 import { matchesQuery } from '@/shared/lib'
@@ -15,13 +15,13 @@ import type { SongKey, SongsFilter } from './songs-filter'
 interface SongGroup {
   readonly key: string
   readonly heading: string | null
-  readonly folder: CollectionId | null
+  readonly playlist: CollectionId | null
   readonly entries: readonly Entry[]
 }
 
-interface FolderView {
-  readonly folder: ShelvedFolder
-  readonly folders: number
+interface PlaylistView {
+  readonly playlist: ShelvedPlaylist
+  readonly playlists: number
   readonly songs: number
   readonly learned: number
 }
@@ -32,8 +32,8 @@ interface KeyCount {
 }
 
 interface LibraryView {
-  readonly folders: readonly FolderView[]
-  readonly here: FolderView | null
+  readonly playlists: readonly PlaylistView[]
+  readonly here: PlaylistView | null
   readonly groups: readonly SongGroup[]
   readonly scope: readonly Entry[]
   readonly shown: number
@@ -45,7 +45,7 @@ interface LibraryView {
 export interface ViewLookups {
   readonly entryOf: (id: PieceId) => Entry | undefined
   readonly titleOf: (entry: Entry) => string
-  readonly folderName: (folder: ShelvedFolder) => string
+  readonly playlistName: (playlist: ShelvedPlaylist) => string
   readonly favourites: ReadonlySet<PieceId>
   readonly learned: ReadonlySet<PieceId>
   readonly opened: readonly PieceId[]
@@ -136,32 +136,34 @@ export function libraryView(
       const entry = lookups.entryOf(id)
       return entry ? [entry] : []
     })
-  const byName = (folders: readonly ShelvedFolder[]) =>
+  const byName = (playlists: readonly ShelvedPlaylist[]) =>
     sort === 'title'
-      ? folders.toSorted((a, b) => lookups.compare(lookups.folderName(a), lookups.folderName(b)))
-      : folders
-  const here = place === null ? null : layout.folders.find((folder) => folder.id === place)
+      ? playlists.toSorted((a, b) =>
+          lookups.compare(lookups.playlistName(a), lookups.playlistName(b)),
+        )
+      : playlists
+  const here = place === null ? null : layout.playlists.find((playlist) => playlist.id === place)
   const heldHere = place === null ? layout.home : (here?.items ?? [])
   const under =
     place === null
-      ? layout.folders.flatMap((folder) =>
-          folder.parent === null ? subtreeIds(layout.folders, folder.id) : [],
+      ? layout.playlists.flatMap((playlist) =>
+          playlist.parent === null ? subtreeIds(layout.playlists, playlist.id) : [],
         )
-      : subtreeIds(layout.folders, place).slice(1)
-  const byId = new Map(layout.folders.map((folder) => [folder.id, folder]))
+      : subtreeIds(layout.playlists, place).slice(1)
+  const byId = new Map(layout.playlists.map((playlist) => [playlist.id, playlist]))
   const nested = under.flatMap((id) => byId.get(id) ?? [])
   const filtering = isFiltering(filter)
-  const pathOf = (folder: ShelvedFolder) =>
-    folderPath(layout.folders, folder.id)
-      .slice(place === null ? 0 : folderPath(layout.folders, place).length)
-      .map(lookups.folderName)
+  const pathOf = (playlist: ShelvedPlaylist) =>
+    playlistPath(layout.playlists, playlist.id)
+      .slice(place === null ? 0 : playlistPath(layout.playlists, place).length)
+      .map(lookups.playlistName)
       .join(' › ')
 
   const all = everySong && place === null && !filtering && !tree
   const lists = all
     ? [
         {
-          folder: null,
+          playlist: null,
           heading: lookups.allSongs,
           songs: [...heldHere, ...nested.flatMap((f) => f.items)],
         },
@@ -169,57 +171,63 @@ export function libraryView(
     : tree
       ? [
           {
-            folder: here ?? null,
+            playlist: here ?? null,
             heading: null,
             songs:
               place === null
-                ? [...heldHere, ...nested.flatMap((folder) => folder.items)]
+                ? [...heldHere, ...nested.flatMap((playlist) => playlist.items)]
                 : heldHere,
           },
         ]
       : filtering
         ? [
-            ...nested.map((folder) => ({ folder, heading: pathOf(folder), songs: folder.items })),
+            ...nested.map((playlist) => ({
+              playlist,
+              heading: pathOf(playlist),
+              songs: playlist.items,
+            })),
             {
-              folder: here ?? null,
-              heading: here ? lookups.folderName(here) : lookups.home,
+              playlist: here ?? null,
+              heading: here ? lookups.playlistName(here) : lookups.home,
               songs: heldHere,
             },
           ]
-        : [{ folder: here ?? null, heading: null, songs: heldHere }]
+        : [{ playlist: here ?? null, heading: null, songs: heldHere }]
   const named = all || (!tree && filtering && nested.length > 0)
   const groups = lists
     .map((list): SongGroup => ({
-      key: all ? 'all' : (list.folder?.id ?? 'home'),
+      key: all ? 'all' : (list.playlist?.id ?? 'home'),
       heading: named ? list.heading : null,
-      folder: list.folder?.id ?? null,
+      playlist: list.playlist?.id ?? null,
       entries: sortSongs(entries(list.songs).filter(keeps), sort, direction, lookups),
     }))
     .filter((group) => group.entries.length > 0 || !filtering || tree)
   const scope =
     tree && place !== null
       ? entries(heldHere)
-      : [...nested.flatMap((folder) => entries(folder.items)), ...entries(heldHere)]
+      : [...nested.flatMap((playlist) => entries(playlist.items)), ...entries(heldHere)]
   const shown = groups.reduce((sum, group) => sum + group.entries.length, 0)
   const total = filtering || tree ? scope.length : entries(heldHere).length
-  const folderView = (folder: ShelvedFolder): FolderView => ({
-    folder,
-    folders: childFolders(layout.folders, folder.id).length,
-    songs: folder.items.length,
-    learned: folder.items.filter((id) => lookups.learned.has(id)).length,
+  const playlistView = (playlist: ShelvedPlaylist): PlaylistView => ({
+    playlist,
+    playlists: childPlaylists(layout.playlists, playlist.id).length,
+    songs: playlist.items.length,
+    learned: playlist.items.filter((id) => lookups.learned.has(id)).length,
   })
   const searched = filter.q.trim() !== ''
   return {
-    folders: (tree
+    playlists: (tree
       ? []
       : filtering
         ? searched
-          ? byName(nested).filter((folder) => matchesQuery([lookups.folderName(folder)], filter.q))
+          ? byName(nested).filter((playlist) =>
+              matchesQuery([lookups.playlistName(playlist)], filter.q),
+            )
           : []
-        : byName(childFolders(layout.folders, place))
-    ).map(folderView),
-    here: ((folder) => (folder ? folderView(folder) : null))(
-      place === null ? undefined : layout.folders.find((each) => each.id === place),
+        : byName(childPlaylists(layout.playlists, place))
+    ).map(playlistView),
+    here: ((playlist) => (playlist ? playlistView(playlist) : null))(
+      place === null ? undefined : layout.playlists.find((each) => each.id === place),
     ),
     groups,
     scope,

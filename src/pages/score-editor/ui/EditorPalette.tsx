@@ -3,7 +3,6 @@ import { ChevronUp, History, Keyboard, Palette } from 'lucide-react'
 import { PickerFree } from '@/shared/ui/pickers/picker-free'
 import { SmuflGlyph } from '@/shared/ui/smufl'
 import type { SheetField } from '@/widgets/score-view'
-import { fieldOf } from '../model/fields'
 import { KeySignGlyph } from './palette-glyph'
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
@@ -21,8 +20,7 @@ import { cn, elementIn, useScrollMotion } from '@/shared/lib'
 import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
 import { COARSE_REACH, ControlsPanel, KeysWait, Toolbar, ToolbarItem } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { useFieldReason } from '../model/use-field-reason'
-import { FIELD_KEYS } from './field-keys'
+import { useCommand } from '../model/use-command'
 import { gripRelease } from '../model/grip'
 import {
   isPaletteCategory,
@@ -174,7 +172,7 @@ function Tools({ category }: { category: PaletteCategory }) {
       )
     case 'dynamics':
       return <DynamicKeys />
-    case 'measures':
+    case 'bars':
       return (
         <BarSections
           after={
@@ -316,7 +314,7 @@ const CATEGORY_SIGN: Record<
   articulations: { sign: '>', face: 'serif' },
   ornaments: { sign: <SmuflGlyph names={['ornamentTrill']} />, face: 'glyph' },
   dynamics: { sign: <SmuflGlyph names={['dynamicForte']} />, face: 'glyph' },
-  measures: { sign: '\u{1D101}', face: 'music' },
+  bars: { sign: '\u{1D101}', face: 'music' },
   tempo: { sign: '♩=', face: 'music' },
   clef: { sign: <SmuflGlyph names={['gClef']} em={20} />, face: 'glyph' },
   key: { sign: <KeySignGlyph />, face: 'glyph' },
@@ -556,17 +554,15 @@ function PopoverKey({
   sign: string
   face: keyof typeof FACE
 }) {
-  const { t } = useTranslation('editor')
-  const { view } = useScoreEditorContext()
-  const why = useFieldReason(field)
-  const name = t(FIELD_KEYS[field].label)
+  const { label: name, state, reason, run } = useCommand(`score/field-${field}`)
+  const why = state.enabled ? undefined : reason
   return (
     <ToolbarItem>
       <button
         type="button"
         title={why ? `${name} · ${why}` : name}
         aria-disabled={why === undefined ? undefined : true}
-        onClick={why === undefined ? () => view.openField(fieldOf(field)) : undefined}
+        onClick={why === undefined ? () => run('pointer') : undefined}
         className={cn(
           ZONE_KEY,
           'aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent',
