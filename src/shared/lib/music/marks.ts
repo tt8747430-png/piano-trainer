@@ -592,6 +592,7 @@ export interface NoteMarks {
   readonly tupletNoNumber?: true
   readonly dynamicEditorial?: true
   readonly dynamicLinked?: true
+  readonly dynamicVoice?: true
   readonly beamCentred?: true
   readonly beamletLeft?: true
   readonly beamletRight?: true

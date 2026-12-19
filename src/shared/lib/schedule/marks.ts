@@ -263,6 +263,11 @@ interface Struck {
   readonly index?: number
 }
 
+const dynamicOnly = (marks: NoteMarks | undefined): NoteMarks => ({
+  ...(marks?.dynamic ? { dynamic: marks.dynamic } : {}),
+  ...(marks?.dynamicQualifier ? { dynamicQualifier: marks.dynamicQualifier } : {}),
+})
+
 export function loudness(
   notes: readonly PerformanceNote[],
   spans: readonly PlacedSpan[] = [],
@@ -271,16 +276,35 @@ export function loudness(
   const levels = notes.map(() => 1)
   const parts = new Set(notes.map(partOf))
   const hairpins = spans.filter((span): span is HairpinSpan & PlacedSpan => span.kind === 'hairpin')
-  for (const part of parts) {
+  const voiceOf = (each: { readonly voice?: number | undefined }) => each.voice ?? 1
+  const lines = [...parts].flatMap((part) =>
+    [...new Set(notes.filter((n) => partOf(n) === part).map(voiceOf))].map((voice) => ({
+      part,
+      voice,
+    })),
+  )
+  for (const { part, voice } of lines) {
+    const heard = (marks: NoteMarks | undefined, own: number) =>
+      own === voice || (marks?.dynamic !== undefined && !marks.dynamicVoice)
     const order: Struck[] = [
       ...rests
-        .filter((rest) => partOf(rest) === part && rest.marks.dynamic)
+        .filter(
+          (rest) => partOf(rest) === part && rest.marks.dynamic && heard(rest.marks, voiceOf(rest)),
+        )
         .map((rest) => ({ tick: rest.startTick, marks: rest.marks })),
       ...notes.flatMap((n, index) =>
-        partOf(n) === part ? [{ tick: n.startTick, marks: n.marks, index }] : [],
+        partOf(n) === part && heard(n.marks, voiceOf(n))
+          ? [
+              voiceOf(n) === voice
+                ? { tick: n.startTick, marks: n.marks, index }
+                : { tick: n.startTick, marks: dynamicOnly(n.marks) },
+            ]
+          : [],
       ),
     ].sort((a, b) => a.tick - b.tick)
-    const waiting = hairpins.filter((span) => partOf(span) === part).sort((a, b) => a.from - b.from)
+    const waiting = hairpins
+      .filter((span) => partOf(span) === part && (span.voice === undefined || span.voice === voice))
+      .sort((a, b) => a.from - b.from)
     let level = 1
     let ramp: Ramp | null = null
     const swell = (before: number, k: number): Ramp | null => {

@@ -126,13 +126,25 @@ describe('four voices on a staff', () => {
     ])
   })
 
-  it('puts an up-stem voice’s dynamics above the staff and a down-stem voice’s below', () => {
+  it('puts a voice-specific dynamic of an up-stem voice above the staff, any other below', () => {
     const marked = music([
-      { ...note(81, { letter: 'A', accidental: 0 }, 0, 4), marks: { dynamic: 'f' } },
+      {
+        ...note(81, { letter: 'A', accidental: 0 }, 0, 4),
+        marks: { dynamic: 'f', dynamicVoice: true },
+      },
       { ...note(64, { letter: 'E', accidental: 0 }, 0, 4, 2), marks: { dynamic: 'p' } },
     ])
     const mei = scoreToMei(notate(marked))
     expect(mei).toMatch(/<dynam[^>]*place="above">f</)
+    const shared = scoreToMei(
+      notate(
+        music([
+          { ...note(81, { letter: 'A', accidental: 0 }, 0, 4), marks: { dynamic: 'f' } },
+          note(64, { letter: 'E', accidental: 0 }, 0, 4, 2),
+        ]),
+      ),
+    )
+    expect(shared).toMatch(/<dynam[^>]*place="below">f</)
     expect(mei).toMatch(/<dynam[^>]*place="below">p</)
     const alone = scoreToMei(
       notate(
