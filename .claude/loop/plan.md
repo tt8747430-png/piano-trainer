@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: parity 1-7, 15 done; agents: step 7, key renames; next parity-8 after key merge, else parity-14/16
+- Reached: usage limit: agents stopped (step 7 in worktree agent-a105…, key renames in agent-a3df…, both uncommitted, resume via SendMessage); T11 #4 #6 done; T9-T11 plans written
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
 - Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (100%); T8 steps 6-9: pages, instruments, flows (35%); Parity 8-18: engraving and notation options (0%)
 
@@ -147,7 +147,9 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T10] Recording sync by bar (`.claude/loop/consolidation/tasks.md` T10)
 - [ ] [consolidation-T11] Fix every import (`.claude/loop/consolidation/tasks.md` T11)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
-- [ ] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
+- [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
+- [ ] [rename-folders] Folder → Playlist in the library's code model (entities/library, pt-library v11 step, routes /songs/folders, table shared_folders, search kind), ~120 files; with T12
+- [ ] [rename-lines] "Line" meaning a system deeper in code (Draft.sections[].lines, line-music, LineOverlay, lineEnds) → system; with T12
 - [ ] [t12-research] Research how the reference apps (Dorico, MuseScore, Sibelius first; Flat and the rest as weaker evidence) structure components, routes, widgets and features; research folder first, web second; ruling for T12 → research/_shared/COMPONENT_ARCHITECTURE.md
 - [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
