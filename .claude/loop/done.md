@@ -444,3 +444,5 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T17] The missing Roman numerals (`.claude/loop/consolidation/tasks.md` T17)
 - [x] [consolidation-T14] All the readings (`.claude/loop/consolidation/tasks.md` T14) (dyads, tritone shell, C9sus4 done; rootless 13ths and level-aware ranking left)
 - [x] [consolidation-T15] "Name chords" as a windowed analysis (`.claude/loop/consolidation/tasks.md` T15)
+- [x] [t8-step7] Instrument changes within a player; divisi (agent running)
+- [x] [t8-step8] Flows as movements (`.claude/loop/consolidation/t8-plan.md` › Step 8)

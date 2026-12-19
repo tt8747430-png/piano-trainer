@@ -129,13 +129,11 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' still breaks the page; no movement-heading frame; movement players not yet applied; progress, annotations and loops per movement; MIDI and audio export of every movement; MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement; later movements' credits
-- [ ] [after-step8] Left: T10 recording sync points (Performance and player reshape). Done: endings 1.,3. (7b13d3087), senza misura (653f79087), playback options (2a205eb2c), Key.mode (e410b7637)
+- [ ] [after-step8] Left: T10 recording sync points (Performance and player reshape); needs pieces 43→44, so after T8 step 9 merges. Done: endings 1.,3. (7b13d3087), senza misura (653f79087), playback options (2a205eb2c), Key.mode (e410b7637)
 - [ ] [senza-misura-mid] A hidden time signature that starts mid-song (MeterChange.hidden), and MEI for it
 - [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too; staff label shows the first instrument only; change labels italic; MusicXML export of instrument changes
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [t8-step7] Instrument changes within a player; divisi (agent running)
-- [ ] [t8-step8] Flows as movements (`.claude/loop/consolidation/t8-plan.md` › Step 8)
 - [ ] [t8-step9] Versions that share their music (`.claude/loop/consolidation/t8-step9.md`)
 - [ ] [consolidation-T8b] Chord sheets become songs, on T8's bar marks (`.claude/loop/consolidation/t7-plan.md` step 3)
 - [ ] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9)
@@ -148,7 +146,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
 - [ ] [chord-level] Level-aware chord naming (T14 G17): a learner level or naming profile in Settings (Piano Companion's profiles), then alternatives ranked by it
-- [ ] [consolidation-T16] MIDI import: chord symbols and key over time (`.claude/loop/consolidation/tasks.md` T16)
+- [ ] [consolidation-T16] MIDI import: key over time (chord symbols done, 650663c95) (`.claude/loop/consolidation/tasks.md` T16)
 - [ ] [consolidation-T18] Engraver speed (`.claude/loop/consolidation/tasks.md` T18)
 - [ ] [consolidation-T19] Magnetic Layout (`.claude/loop/consolidation/tasks.md` T19)
 - [ ] [consolidation-T20] (also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
