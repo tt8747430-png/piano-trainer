@@ -1,4 +1,4 @@
-import type { MarkPlaces } from './label-shift'
+import type { MarkPlaces, Moves } from './moves'
 import type {
   Accidental,
   NoteVoice,
@@ -235,6 +235,7 @@ export interface NotationLayout {
   readonly stems?: VoiceStems
   readonly voiceRests?: 'shown' | 'hidden'
   readonly syncopations?: Syncopations
+  readonly moves?: Moves
 }
 
 export const SYNCOPATIONS = ['simple', 'atBeats'] as const

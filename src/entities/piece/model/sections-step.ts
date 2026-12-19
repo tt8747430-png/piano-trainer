@@ -1,3 +1,4 @@
+import { movesUnified } from './moves-step'
 import { isRecord } from '@/shared/lib'
 import { isSectionKind } from '@/shared/lib/arrangement'
 import { isMeter } from '@/shared/lib/music'
@@ -142,14 +143,16 @@ export function sectionsIntoLines(body: Body): Body {
 
 export const sharedMusicInBars = (music: unknown): unknown =>
   isRecord(music)
-    ? versionsOfMusic(
-        flowsOfMusic(
-          notationWithoutUnisons(
-            instrumentsOfPlayers(
-              layoutWordsOfMusic(
-                framesOfPageBreaks(
-                  textStylesOfFlags(
-                    spansOfFlags(tempoOntoBars(changesOntoBars(sectionsIntoLines(music)))),
+    ? movesUnified(
+        versionsOfMusic(
+          flowsOfMusic(
+            notationWithoutUnisons(
+              instrumentsOfPlayers(
+                layoutWordsOfMusic(
+                  framesOfPageBreaks(
+                    textStylesOfFlags(
+                      spansOfFlags(tempoOntoBars(changesOntoBars(sectionsIntoLines(music)))),
+                    ),
                   ),
                 ),
               ),

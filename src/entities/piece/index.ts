@@ -1,4 +1,12 @@
 export {
+  isHandLayer,
+  isNoteLayer,
+  layerStaff,
+  staffLayer,
+  type Layer,
+  type NoteLayer,
+} from './model/layers'
+export {
   isDegreePiece,
   isPiece,
   pieceKey,
@@ -333,14 +341,11 @@ export {
 export {
   byTime,
   everyNote,
-  isHandLayer,
-  layerStaff,
   lyricsLayer,
   musicToSave,
   playedNote,
   readDraft,
   singleStaffOf,
-  staffLayer,
   withEveryStaff,
   writeDraft,
   type Draft,
@@ -357,8 +362,6 @@ export {
   layerPart,
   type DraftSection,
   type DraftStaff,
-  type Layer,
-  type NoteLayer,
 } from './model/draft'
 export {
   barAt,

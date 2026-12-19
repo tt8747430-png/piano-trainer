@@ -4,6 +4,7 @@ import type { SpelledNote } from './note'
 import type { Midi } from './pitch'
 import type { Finger } from './fingering'
 import type { TempoEquation } from './time'
+import type { PartOffsets } from './offset'
 
 export const ARTICULATIONS = [
   'staccato',
@@ -608,8 +609,7 @@ export interface NoteMarks {
   readonly tieIn?: true
   readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]
-  readonly offsets?: Readonly<Record<string, number>>
-  readonly shifts?: Readonly<Record<string, number>>
+  readonly offset?: PartOffsets
 }
 
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {

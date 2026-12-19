@@ -35,7 +35,7 @@ export function readPedalLine(text: string | undefined, pieceId: PieceId): Pedal
         tick,
         kind,
         ...(level === undefined ? {} : { level }),
-        ...(x === undefined || y === undefined ? {} : { place: { x: Number(x), y: Number(y) } }),
+        ...(x === undefined || y === undefined ? {} : { offset: { x: Number(x), y: Number(y) } }),
       }
     }),
   )
@@ -44,7 +44,7 @@ export function readPedalLine(text: string | undefined, pieceId: PieceId): Pedal
 export const writePedalLine = (events: readonly PedalEvent[]): string =>
   pedalLine(events)
     .map(
-      ({ kind, tick, place, level }) =>
-        `${kind}${level === undefined ? '' : `~${level}`}@${beatsText(tick)}${place ? `/${place.x},${place.y}` : ''}`,
+      ({ kind, tick, offset, level }) =>
+        `${kind}${level === undefined ? '' : `~${level}`}@${beatsText(tick)}${offset ? `/${offset.x},${offset.y}` : ''}`,
     )
     .join(' ')

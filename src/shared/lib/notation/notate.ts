@@ -64,6 +64,7 @@ import {
 import { condensedMusic } from './condense'
 import { dividedStaves, switchedMusic } from './instrument-changes'
 import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
+import { musicMoved } from './music-moved'
 
 interface Bar {
   readonly start: Tick
@@ -180,7 +181,7 @@ function pieceMarks(notes: readonly BarNote[], first: boolean): NoteMarks | null
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
   for (const n of notes) {
     if (!n.marks) continue
-    const { octave, bracket, articulations, hidden, offsets, shifts, ...rest } = n.marks
+    const { octave, bracket, articulations, hidden, offset, ...rest } = n.marks
     if (octave) marks.octave ??= octave
     if (bracket) marks.bracket ??= bracket
     if (first && !n.tiedFrom) {
@@ -195,8 +196,7 @@ function pieceMarks(notes: readonly BarNote[], first: boolean): NoteMarks | null
         if (marks[key] === undefined && rest[key] !== undefined)
           Object.assign(marks, { [key]: rest[key] })
     if (hidden) marks.hidden = [...new Set([...(marks.hidden ?? []), ...hidden])]
-    if (offsets) marks.offsets = { ...offsets, ...marks.offsets }
-    if (shifts) marks.shifts = { ...shifts, ...marks.shifts }
+    if (offset) marks.offset = { ...offset, ...marks.offset }
   }
   return Object.keys(marks).length > 0 ? marks : null
 }
@@ -599,7 +599,10 @@ function voicesShown(music: TimedMusic, voices: NotationLayout['voices']): Timed
 }
 
 export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE): Score {
-  const switching = switchedMusic(voicesShown(whole, layout.voices), layout.switching ?? [])
+  const switching = switchedMusic(
+    voicesShown(musicMoved(whole, layout.moves), layout.voices),
+    layout.switching ?? [],
+  )
   const condensing = condensedMusic(switching.music, layout.condensed ?? [])
   const music = condensing.music
   const condensed = condensedOf(condensing.groups)

@@ -370,5 +370,5 @@ Ordered by what a pianist reading and editing piano and choir scores meets first
     35, 36, 87. **Done**.
 16. **Order voice columns and make slash voices a voice.** Covers 24, 25. **Covered/moved**: 25 via Select › Voice then Rhythm slashes; 24 to T20.
 17. **Save and load a house style across songs.** Covers 63. **Done**: Use for new songs (Dorico) plus Copy layout from another song (Sibelius) (41c75897d).
-18. **Scope note and span overrides to one layout.** Covers 78. This is L, several days, and is best done after T8
-    step 6.
+18. **Scope note and span overrides to one layout.** Covers 78. **Done** in T9 (see t9-plan.md, "T9 done"): the
+    editor's Local/Global switch, Apply to all layouts, Reset in all layouts; local moves live on the layout.

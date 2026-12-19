@@ -1,14 +1,8 @@
 import * as v from 'valibot'
-import {
-  isStaffId,
-  LABEL_REACH,
-  type LabelShift,
-  type LabelShifts,
-  type StaffId,
-  type VoiceStems,
-} from '@/shared/lib/notation'
+import { isStaffId, type Moves, type StaffId, type VoiceStems } from '@/shared/lib/notation'
 import { isRecord } from '@/shared/lib'
 import { list } from '@/shared/lib/schema'
+import { movesSchema, savedMoves } from './offset-schema'
 import {
   CHORD_PRINT,
   DIMINISHEDS,
@@ -278,7 +272,7 @@ export interface LayoutFormat {
   readonly font?: MusicFont
   readonly styles?: TextStyles
   readonly staffNames?: StaffNaming
-  readonly labelShifts?: LabelShifts
+  readonly moves?: Moves
   readonly pitch?: Pitch
   readonly multiRests?: boolean
   readonly condense?: boolean
@@ -294,7 +288,7 @@ export type VoicesShown = Readonly<Partial<Record<StaffId, readonly NoteVoice[]>
 export type FullLayout = Required<
   Omit<
     LayoutFormat,
-    'labelShifts' | 'condense' | 'condenseGroups' | 'voices' | 'flows' | 'flowBreak' | 'flowHeading'
+    'moves' | 'condense' | 'condenseGroups' | 'voices' | 'flows' | 'flowBreak' | 'flowHeading'
   >
 >
 
@@ -475,24 +469,8 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
       later: oneOf(STAFF_NAME_FORMS, names.later) ?? STAFF_NAMING.later,
     })
   }
-  if (isRecord(saved.labelShifts)) {
-    const shifts: Record<string, LabelShift> = {}
-    for (const [key, value] of Object.entries(saved.labelShifts)) {
-      if (
-        !/^(?:(?:[sb]|rehearsal|segno|coda|times|fine|toCoda|jump|verse)\d{1,4}|chords|chord\d{1,8}|title|credits|rest-\w{1,12}-\d{1,8})$/.test(
-          key,
-        ) ||
-        !isRecord(value)
-      )
-        continue
-      const x = value.x
-      const y = value.y
-      const fits = (by: unknown): by is number =>
-        typeof by === 'number' && Number.isInteger(by) && Math.abs(by) <= LABEL_REACH
-      if (fits(x) && fits(y) && (x !== 0 || y !== 0)) shifts[key] = { x, y }
-    }
-    if (Object.keys(shifts).length > 0) kept.labelShifts = shifts
-  }
+  const moves = savedMoves(saved.moves)
+  if (moves) kept.moves = moves
   keep('pitch', oneOf(PITCHES, saved.pitch))
   if (typeof saved.multiRests === 'boolean') keep('multiRests', saved.multiRests)
   if (Array.isArray(saved.flows)) {
@@ -519,7 +497,7 @@ export const fullLayout = (
   const {
     condense: _condense,
     condenseGroups: _groups,
-    labelShifts: _shifts,
+    moves: _moves,
     voices: _voices,
     ...format
   } = layout ?? {}
@@ -636,15 +614,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
       later: v.picklist(STAFF_NAME_FORMS),
     }),
   ),
-  labelShifts: v.optional(
-    v.record(
-      v.string(),
-      v.strictObject({
-        x: v.pipe(v.number(), v.integer(), within({ min: -LABEL_REACH, max: LABEL_REACH })),
-        y: v.pipe(v.number(), v.integer(), within({ min: -LABEL_REACH, max: LABEL_REACH })),
-      }),
-    ),
-  ),
+  moves: v.optional(movesSchema),
   pitch: v.optional(v.picklist(PITCHES)),
   flows: v.optional(v.pipe(list(v.pipe(v.string(), v.regex(FLOW_ID))), v.minLength(1))),
   flowBreak: v.optional(v.picklist(FLOW_BREAKS)),

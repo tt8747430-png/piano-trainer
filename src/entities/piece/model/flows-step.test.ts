@@ -120,7 +120,7 @@ describe('the step that puts a song’s music into movements', () => {
   })
 
   it('moves the history’s moments into movements', () => {
-    expect(HISTORY_VERSION).toBe(14)
+    expect(HISTORY_VERSION).toBe(15)
     expect(historySongsHoldFlows({ moments: { two: [{ at: 1, music: MUSIC }] } })).toEqual({
       moments: { two: [{ at: 1, music: { flows: [{ id: 'f1', music: MUSIC }] } }] },
     })

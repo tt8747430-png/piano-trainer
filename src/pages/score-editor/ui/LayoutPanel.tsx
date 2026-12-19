@@ -656,7 +656,7 @@ export function LayoutPanel() {
   const nameOf = (id: string) => playerNames.get(id) ?? id
   const pieces = usePiecesStoreApi()
   const newLayout = usePieces((state) => state.newLayout)
-  const { labelShifts: _shifts, ...shared } = format ?? {}
+  const { moves: _moves, ...shared } = format ?? {}
   const isNewLayout =
     JSON.stringify(shared) === JSON.stringify(newLayout?.format ?? {}) &&
     JSON.stringify(draft.notation) === JSON.stringify(newLayout?.notation ?? {})

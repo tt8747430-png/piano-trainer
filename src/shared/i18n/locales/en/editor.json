@@ -83,6 +83,12 @@
     "hidden": "Hidden",
     "offset": "Offset",
     "offsetValue": "X {{x}} · Y {{y}}",
+    "offsetLocal": "X {{x}} · Y {{y}} in this layout",
+    "applyToAllLayouts": "Apply to all layouts",
+    "resetInAllLayouts": "Reset in all layouts",
+    "scope": "Change in",
+    "local": "This layout",
+    "global": "All layouts",
     "groups": {
       "fingering": "Fingering",
       "tuplets": "Tuplets",

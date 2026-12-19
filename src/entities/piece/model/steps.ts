@@ -13,6 +13,7 @@ import { notationWithoutUnisons } from './unisons-step'
 import { songInMovements } from './movements-step'
 import { versionsShareMusic } from './versions-step'
 import { offsetsPerRecording } from './recordings-step'
+import { movesUnified } from './moves-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
@@ -280,6 +281,13 @@ export const songsHoldFlows = (saved: unknown): unknown => everySongBy(saved, so
 export const historySongsHoldFlows = (saved: unknown): unknown =>
   everyMomentBy(saved, songInMovements)
 
+export const movesBecomeOneOffset = (saved: unknown): unknown => movesUnified(saved)
+
+export const historyMovesBecomeOneOffset = (saved: unknown): unknown =>
+  isRecord(saved) && isRecord(saved.moments)
+    ? { ...saved, moments: movesUnified(saved.moments) }
+    : saved
+
 export const PIECES_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -323,7 +331,7 @@ export const PIECES_STEPS = {
   40: unisonRuleDropped,
   41: songsHoldFlows,
   42: versionsShareMusic,
-  43: unchangedSave,
+  43: movesBecomeOneOffset,
   44: offsetsPerRecording,
 } as const
 
@@ -341,4 +349,5 @@ export const HISTORY_STEPS = {
   11: historyPlayersHoldInstruments,
   12: historyUnisonRuleDropped,
   13: historySongsHoldFlows,
+  14: historyMovesBecomeOneOffset,
 } as const

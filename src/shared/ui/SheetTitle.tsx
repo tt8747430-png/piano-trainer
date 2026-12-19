@@ -1,8 +1,8 @@
+import { TITLE_REF } from '@/shared/lib/notation'
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { usePageText } from './page-text'
-import { TITLE_SHIFT } from './score/label-shifts'
-import { useHeadShift } from './use-head-shift'
+import { useHeadMove } from './use-head-move'
 import { usePageHeading } from './use-page-heading'
 
 const PLACES = {
@@ -25,7 +25,7 @@ export function SheetTitle({
 }) {
   const heading = usePageHeading<HTMLHeadingElement>(title)
   const text = usePageText()
-  const shift = useHeadShift(TITLE_SHIFT)
+  const shift = useHeadMove(TITLE_REF)
   return (
     <h1
       {...heading}

@@ -283,11 +283,9 @@ function slurFlagOf(attrs: Readonly<Record<string, string>>): SlurFlag | null {
   }
 }
 
-function wedgePlace(
-  attrs: Readonly<Record<string, string>>,
-): Pick<HairpinSpan, 'offsets' | 'shifts'> {
+function wedgePlace(attrs: Readonly<Record<string, string>>): Pick<HairpinSpan, 'offset'> {
   const { y, x } = placedAt(attrs)
-  return { ...(y ? { offsets: { hairpin: y } } : {}), ...(x ? { shifts: { hairpin: x } } : {}) }
+  return y || x ? { offset: { hairpin: { x: x ?? 0, y: y ?? 0 } } } : {}
 }
 
 function placedAt(attrs: Readonly<Record<string, string>>): { y?: number; x?: number } {
@@ -296,19 +294,18 @@ function placedAt(attrs: Readonly<Record<string, string>>): { y?: number; x?: nu
   return { ...(y ? { y } : {}), ...(x ? { x } : {}) }
 }
 
-function slurPlace(start: SlurFlag, stop: SlurFlag): Pick<SlurSpan, 'offsets' | 'shifts'> {
+function slurPlace(start: SlurFlag, stop: SlurFlag): Pick<SlurSpan, 'offset'> {
   const head = start.y ?? 0
   const tail = stop.y ?? 0
-  const lifted =
-    head === tail
-      ? { ...(head ? { slur: head } : {}) }
-      : { ...(head ? { slurHead: head } : {}), ...(tail ? { slurTail: tail } : {}) }
-  const offsets = { ...lifted, ...(start.arch ? { arch: start.arch } : {}) }
-  const along = start.x ?? stop.x
-  return {
-    ...(Object.keys(offsets).length > 0 ? { offsets } : {}),
-    ...(along ? { shifts: { slur: along } } : {}),
+  const along = start.x ?? stop.x ?? 0
+  const lifted = head === tail ? head : 0
+  const offset = {
+    ...(lifted || along ? { slur: { x: along, y: lifted } } : {}),
+    ...(head !== tail && head ? { slurHead: { x: 0, y: head } } : {}),
+    ...(head !== tail && tail ? { slurTail: { x: 0, y: tail } } : {}),
+    ...(start.arch ? { arch: { x: 0, y: start.arch } } : {}),
   }
+  return Object.keys(offset).length > 0 ? { offset } : {}
 }
 
 type HairpinOpening = Omit<HairpinSpan, 'from' | 'to' | 'voice'>
@@ -1280,10 +1277,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
       const unseen = (kind: string): NoteMarks => {
         const by = Math.round(Number(child.attrs['relative-y'] ?? 0) / TENTHS_PER_HALF_SPACE)
         const along = Math.round(Number(child.attrs['relative-x'] ?? 0) / TENTHS_PER_HALF_SPACE)
+        const x = Number.isFinite(along) ? along : 0
+        const y = Number.isFinite(by) ? by : 0
         return {
-          ...(Number.isFinite(along) && along !== 0 ? { shifts: { [kind]: along } } : {}),
           ...(child.attrs['print-object'] === 'no' ? { hidden: [kind] } : {}),
-          ...(Number.isFinite(by) && by !== 0 ? { offsets: { [kind]: by } } : {}),
+          ...(x !== 0 || y !== 0 ? { offset: { [kind]: { x, y } } } : {}),
         }
       }
       switch (child.name) {
@@ -1915,14 +1913,12 @@ function applyDirections(
     for (const n of onStaff)
       if (n.startTick === first.startTick && n.voice === first.voice) {
         const hidden = [...new Set([...(n.marks.hidden ?? []), ...(marks.hidden ?? [])])]
-        const offsets = { ...n.marks.offsets, ...marks.offsets }
-        const shifts = { ...n.marks.shifts, ...marks.shifts }
+        const offset = { ...n.marks.offset, ...marks.offset }
         Object.assign(
           n.marks,
           marks,
           hidden.length > 0 ? { hidden } : {},
-          Object.keys(offsets).length > 0 ? { offsets } : {},
-          Object.keys(shifts).length > 0 ? { shifts } : {},
+          Object.keys(offset).length > 0 ? { offset } : {},
         )
       }
   }

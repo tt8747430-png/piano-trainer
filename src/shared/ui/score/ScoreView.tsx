@@ -16,7 +16,7 @@ import { NoteRangesShown } from './note-ranges'
 import { HiddenMarksShown, markHidden } from './hidden-marks'
 import { MusicFontShown, NotationStyleShown } from './notation-style'
 import { NoteSpelling } from '../note-spelling'
-import { TranslatedVerses } from './label-shifts'
+import { TranslatedVerses } from './score-shown'
 import './score.css'
 import { SLOT_HOOK } from '@/shared/lib'
 
