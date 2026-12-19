@@ -29,8 +29,20 @@ describe('the key from notes, golden table', () => {
   })
 })
 
-describe('the key from notes, known gaps', () => {
-  it.fails('hears G Mixolydian as a mode of its own, not C major', () => {
-    expect(keyOf('G3 A3 B3 C4 D4 E4 F4 G4')).toBe('G Mixolydian')
+describe('a mode heard by its final', () => {
+  const inOrder = (text: string) =>
+    keySymbol(keyOfNotes(playedKeys(text).map((key, at) => ({ key, length: 1, start: at }))))
+
+  it('hears G Mixolydian when the tune starts and ends on G', () => {
+    expect(inOrder('G3 A3 B3 C4 D4 E4 F4 G4')).toBe('G mixolydian')
+  })
+
+  it('hears D Dorian when it starts and ends on D', () => {
+    expect(inOrder('D4 E4 F4 G4 A4 C5 B4 A4 G4 E4 F4 D4')).toBe('D dorian')
+  })
+
+  it('keeps C major and A minor as they are', () => {
+    expect(inOrder('C4 D4 E4 F4 G4 B3 C4')).toBe('C')
+    expect(inOrder('A3 B3 C4 D4 E4 G#4 A4')).toBe('Am')
   })
 })
