@@ -38,3 +38,14 @@ then the import report names it.
 
 - `npm run corpus` over all of `piano-data/example-data/scores` reports zero stops.
 - The left-out counts shrink to the truly unwritable kinds, and each count is listed in the import report.
+
+## Corpus (2026-12-19, after the T11 fixes)
+
+`npm run corpus -- ../piano-data/example-data/scores`: 349 of 352 scores whole (it crashed partway before).
+
+- `midi/pn01-bright-floor-combined.mid` leaves out 336 drum notes: right for a piano score.
+- `clair-de-lune-debussy.mxl`: the source file's durations sit 14 ticks (1/720 beat) off the grid after one
+  bar; the export writes them on the grid, so the round trip moves those notes by 14 ticks and one 14-tick
+  sliver note goes. Not audible; left.
+- `what-a-friend-we-have-in-jesus.mscz`: one note of 1/24 beat (a 32nd-note triplet figure) comes back as 1/16
+  beat after export: the MusicXML export writes that tuplet without its ratio. Queued under T11 #8.
