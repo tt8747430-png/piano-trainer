@@ -60,18 +60,15 @@ describe('the chord namer, golden table', () => {
     expect(named('C4 Eb4 Gb4 A4', 'Eb')).not.toContain('D#°7/C')
   })
 
+  it('roots a symmetric chord on the key’s leading tone: B D F G♯ in A minor is G♯°7/B', () => {
+    expect(named('B3 D4 F4 G#4', 'Am')[0]).toBe('G#°7/B')
+  })
   it('names nothing for fewer than three notes', () => {
     expect(named('C4 E4')).toEqual([])
   })
 })
 
 describe('the chord namer, known gaps (each flips when its task fixes it)', () => {
-  it.fails(
-    'roots a symmetric chord on the key’s leading tone: B D F G♯ in A minor is G♯°7/B',
-    () => {
-      expect(named('B3 D4 F4 G#4', 'Am')[0]).toBe('G#°7/B')
-    },
-  )
   it.fails('names a dyad as Dorico does: C E is C', () => {
     expect(named('C4 E4')).toEqual(['C'])
   })

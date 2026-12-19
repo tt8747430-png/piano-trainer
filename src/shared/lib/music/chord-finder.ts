@@ -9,7 +9,16 @@ import {
   type ChordParts,
 } from './chord-parts'
 import { keySignature, type Key } from './key'
-import { note, pitchClassOf, plainRoot, plainSpelling, type SpelledNote } from './note'
+import {
+  isAccidental,
+  LETTERS,
+  letterIndex,
+  note,
+  pitchClassOf,
+  plainRoot,
+  plainSpelling,
+  type SpelledNote,
+} from './note'
 import { pitchClass, type Midi, type PitchClass } from './pitch'
 import { keyTones, spellInKey } from './scale'
 import { TWO_HANDS_FROM_TONES } from './tone'
@@ -219,6 +228,34 @@ const worthShowing = (reading: Reading): boolean =>
 
 const MOST_READINGS = 3
 
+const isDiminishedSeventh = (parts: ChordParts): boolean =>
+  parts.triad === 'dim' && parts.seventh === 'diminished' && parts.size === 7
+
+function leadingTone(key: Key): SpelledNote {
+  const letter = LETTERS[(letterIndex(key.tonic.letter) + 6) % 7] ?? 'B'
+  const wanted = (pitchClassOf(key.tonic) + 11) % 12
+  const offset = ((wanted - pitchClassOf(note(letter)) + 18) % 12) - 6
+  return isAccidental(offset) ? note(letter, offset) : note(letter)
+}
+
+function leadingSeventh(
+  readings: readonly Reading[],
+  key: Key,
+): { from: Reading; reading: Reading } | undefined {
+  const [first] = readings
+  if (!first || !isDiminishedSeventh(first.parts)) return undefined
+  const root = leadingTone(key)
+  const from = readings.find(
+    (each) =>
+      isDiminishedSeventh(each.parts) &&
+      !each.foreign &&
+      pitchClassOf(each.chord.root) === pitchClassOf(root),
+  )
+  if (!from) return undefined
+  const chord = buildChord(root, from.parts)
+  return { from, reading: { ...from, chord, symbol: writtenSymbol(chord, from.bass) } }
+}
+
 export function nameChords(keys: readonly Midi[], key?: Key): FoundChord[] {
   const pcs = [...new Set(keys.map((each) => pitchClass(each)))]
   if (pcs.length < FEWEST_TONES) return []
@@ -256,6 +293,9 @@ export function nameChords(keys: readonly Midi[], key?: Key): FoundChord[] {
       a.parts.triad === b.parts.triad &&
       a.parts.size === b.parts.size &&
       octaveTones(a.parts) === octaveTones(b.parts))
+  const leading = key && leadingSeventh(placed, key)
+  if (leading) placed.splice(placed.indexOf(leading.from), 1, leading.reading)
+  if (leading) placed.unshift(...placed.splice(placed.indexOf(leading.reading), 1))
   const [first, ...others] = placed.filter(
     (each, i) => placed.findIndex((other) => sameChord(other, each)) === i,
   )
