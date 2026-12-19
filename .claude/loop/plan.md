@@ -10,11 +10,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: step 7 agent running; doing cross-accidentals, then parity-8+
+- Reached: parity 1-7, 15 done; agents: step 7, key renames; next parity-8 after key merge, else parity-14/16
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
 - Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (100%); T8 steps 6-9: pages, instruments, flows (35%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-19; local session) "Report your whole T8 progress, including the TB and T8B." (Answered: T8 ~60%: steps 1-6 done, 7 running, 8-9 and T8b left; parity 8/18.)
 - [ ] (owner, 2026-12-19; local session) "And it's not very clear what this means.  Конец системы" (Fixed: «строка» for a system app-wide in ru; glossary-ru updated.)
 - [ ] (owner, 2026-12-19; local session) "Also, report your progress and how much is left until you get to the T9." (Answered: ~29%; T9 after step 7 (running), 8, 9, T8b ≈ 1.5-2 days.)
 - [ ] (owner, 2026-12-19; local session) "With that refactoring, you forgot to also fix the keys for the JSON files. Here, you refactored the head notes with covers, but the key you left is a legacy leftover.        \"quavers\": \"Eighth notes\"," / "And check also the other ones." (Plan: [i18n-keys] rename every key whose name keeps a term the glossaries replaced, and the code values behind dynamic keys, in the same pass.)
