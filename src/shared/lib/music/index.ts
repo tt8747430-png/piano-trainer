@@ -230,7 +230,16 @@ export {
 } from './captured-voicing'
 export { PASSING_CATEGORIES, passingChords, type PassingChords } from './passing-chords'
 export { middleOf, voiceLead, type RowPosition } from './voice-lead'
-export { chordRole, type KeyRole, type RoleOf, rootMove } from './harmony'
+export {
+  chordRole,
+  diatonicChords,
+  keyDegrees,
+  rootMove,
+  type DiatonicChord,
+  type KeyRole,
+  type MinorKeyRule,
+  type RoleOf,
+} from './harmony'
 export { handPosition, type HandPosition } from './hand-position'
 export { isSimpleChord, simplifyChord } from './simple-chord'
 export {
