@@ -456,3 +456,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T10] Recording sync by bar (`.claude/loop/consolidation/tasks.md` T10)
 - [x] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9) (merged 26d150301, 2026-12-20)
 - [x] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`) (merged 26d150301, 2026-12-20)
+- [x] [consolidation-T8b] Chord sheets become songs, on T8's bar marks (`.claude/loop/consolidation/t7-plan.md` step 3) (merged 2026-12-20; cloud chord_sheets row read into songs on sync)

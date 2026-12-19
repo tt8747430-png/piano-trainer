@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: T9 merged (26d150301), migration 040000 live; T8b and en-strings agents resumed; next: movement players control, flowBreak none
-- Checklist: Whole plan 12/56 (21%) · now T8 wrap-up
-- Steps: Merge T9: one way to save a move (0%); Choose who plays in each movement (0%); Merge T8b: chord sheets become songs (0%); Merge English strings review, part 1 (0%); Keep movements on one page when asked (0%); Read and write MusicXML instrument changes (0%)
+- Reached: T12 plan written (7ab3531aa); starting T12 step 1 command registry; T8b and MusicXML agents running
+- Checklist: Whole plan 13/56 (23%) · T8 wrap-up, then T12
+- Steps: Merge T9, movement players, English strings 1 (0%); Merge T8b: chord sheets become songs (0%); Merge MusicXML instrument changes (0%); T12 step 1: one editor command registry (0%); T12 step 2: the twins become one widget (0%); T12 step 3: editor panels leave the page (0%); Rename Folder to Playlist in code (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-20; local session) "But how did you get to this T18? Did you do the T12?" (Answered: no; T18 was out of order and dropped. Order: T8b + MusicXML instrument changes merge, rename-folders, rename-lines, T12, then T18. T12 waits for T8b: same widgets/features.)
@@ -135,7 +135,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes both ways (score-instruments per part, <instrument id> on notes, <instrument-change> in <sound>), read and write together; after T9 merges (same reader/writer). Import makes no players today, so this adds players only for doubling parts. (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step9-leftovers] Step 9 gaps: mark changed bars on the score in Compare; renumber a learner's catalog-song changes when the catalog song changes; staves inserted/removed in the original; slurs and hairpins per bar; New version from a version (`from`) in the editor
-- [ ] [consolidation-T8b] Chord sheets become songs, on T8's bar marks (`.claude/loop/consolidation/t7-plan.md` step 3)
 - [ ] [t10-leftovers] T10 gaps: the editor's Recordings sheet (add, rename, delete, default) and sync mode (tap bars, drag markers on a waveform, Reset sync), audio upload; choosing among recordings in the player; tempo marks and rubato applied to the recording's timing
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
