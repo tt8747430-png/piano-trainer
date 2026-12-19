@@ -9,13 +9,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: 21/35 (60%); T33 judge; RunAnswers Toolbar fix. Agents: T27, organ, T31, harmony. Next: T33 Player mode when an agent frees
+- Item: [consolidation-T24] All the content found in other apps, in our own words
+- Reached: Owner priorities: T24, T8, T12, T21, T18, T20. Staff-label pass set aside uncommitted. Agents: T27, organ, T31, harmony
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-20; local session) "In the content, not the contact." + "Remember how you import the contact, not baked in the app, like you did with the TypeScript? Use a proper format like JSON or other best practices." (Glossary: a database content row (document `glossary`) written from a JSON source, not app code.)
 - [ ] (owner, 2026-12-20; local session) "Prioritize also: the contact from other apps; the T8 to be finished; the T12 to be finished; the T21 and T18; the T20" (Read as: T24 content from other apps first, then T8, T12, T21, T18, T20; the queue reordered.)
 - [ ] (owner, 2026-12-20; local session) "Make all the database changes you need." (Done: T25 migrations 20261220120000 + 20261220120100 applied; brushes on jazz ballad and jazz waltz; credits.)
 - [ ] (owner, 2026-12-20; local session) "Report what the progress is and how much of the plan the progress is, and what is still left."
