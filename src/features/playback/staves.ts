@@ -1,4 +1,3 @@
-import type { NoteHand } from '@/shared/lib/arrangement'
 import { NOTE_VOICES, type NoteVoice } from '@/shared/lib/music'
 import { isSingleStaff, isStaffId, singleStaff, type StaffId } from '@/shared/lib/notation'
 
@@ -185,6 +184,3 @@ export function withShown(
   const next = withTracks(staves, ids, () => ({ show }))
   return tracks.some((id) => trackOf(next, id).show) ? next : staves
 }
-
-export const noteStaff = (note: { readonly hand: NoteHand; readonly staff?: number }): StaffId =>
-  note.hand === 'rh' ? 'treble' : note.hand === 'lh' ? 'bass' : singleStaff(note.staff ?? 0)

@@ -461,3 +461,5 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [rename-folders] Folder → Playlist in the library's code model (entities/library, pt-library v11 step, routes /songs/folders, table shared_folders, search kind), ~120 files; with T12 (merged 2026-12-20; library 12, settings 86, views 4; migration 060000 live; open: ids folder-N → playlist-N, playlist icon)
 - [x] [consolidation-T34] Songs filter by key (573a71f38) and borrowed chords in the Next chord sheet (0cc4d9479), 2026-12-20
 - [x] [consolidation-T26] Pattern Texture and Feel filters (fcecc6c98); answers kept (65b95cc4c); Practise mistakes and the run drawn on a staff (7421e796e), 2026-12-20
+- [x] [consolidation-T25] Sounds: electric piano, organs, brushes (29755c6db); migrations applied; a score's Organ player plays the church organ (2b4880a76), 2026-12-20
+- [x] [harmony] Theory computed by rule: harmony module, chord-moves.json, voicings.json, ~27 hand-typed tables removed (4532fa455…c2bc506f7), 2026-12-20

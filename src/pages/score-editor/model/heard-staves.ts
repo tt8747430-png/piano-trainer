@@ -1,4 +1,5 @@
-import { noteStaff, trackOf, type PlayerStaves } from '@/features/playback'
+import { noteStaff } from '@/entities/piece'
+import { trackOf, type PlayerStaves } from '@/features/playback'
 import type { Sound } from '@/shared/lib/schedule'
 
 export const heardSounds = (sounds: readonly Sound[], staves: PlayerStaves): Sound[] =>

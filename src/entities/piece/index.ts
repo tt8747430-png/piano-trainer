@@ -136,6 +136,7 @@ export {
   restaffedPlayers,
   type ChoirVoice,
 } from './model/players'
+export { noteStaff, soundOfInstrument, staffSounds } from './model/staff-sounds'
 export {
   changedGroup,
   changedPlayer,

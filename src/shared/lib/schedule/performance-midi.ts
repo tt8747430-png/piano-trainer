@@ -5,12 +5,14 @@ import {
   type PerformanceNote,
 } from '@/shared/lib/arrangement'
 import {
+  GM_PROGRAMS,
   isCompound,
   keySignature,
   meterBeats,
   TICKS_PER_BEAT,
   timeSignature,
   type Meter,
+  type PitchedInstrument,
   type Tick,
 } from '@/shared/lib/music'
 import {
@@ -174,6 +176,23 @@ export function performanceMidi(
     }
     return [...struck.values()]
   }
+  const programs = (part: Part): TimedMidiEvent[] => {
+    const changes: TimedMidiEvent[] = []
+    let sounding: PitchedInstrument = 'piano'
+    part.notes.forEach((i, at) => {
+      const n = performance.notes[i]
+      const instrument = n?.instrument ?? 'piano'
+      if (!n || instrument === sounding) return
+      sounding = instrument
+      changes.push({
+        tick: at === 0 ? 0 : fileTick(placed(n.startTick)),
+        kind: 'program',
+        channel: part.channel,
+        program: GM_PROGRAMS[instrument],
+      })
+    })
+    return changes
+  }
   const pedal = (channel: number): TimedMidiEvent[] =>
     pedalSpans(performance.pedal).flatMap(({ from, to, level }): TimedMidiEvent[] => [
       {
@@ -197,6 +216,7 @@ export function performanceMidi(
     ...partsOf(performance, options.names).map((part) => ({
       events: [
         { tick: 0, kind: 'name', text: part.name } satisfies TimedMidiEvent,
+        ...programs(part),
         ...noteEvents(notesOf(part), part.channel),
         ...(part.pedal ? pedal(part.channel) : []),
       ],

@@ -820,6 +820,11 @@ export function createWebAudioOutput({
       lookahead.add(sounds, start, gain, pan)
       return keys.add(sounds, start)
     },
+    async need(sounds) {
+      if (sounds.length === 0) return
+      startContext()
+      if (instruments) await within(instruments.need(sounds), SOUNDS_WAIT)
+    },
     stop() {
       recordings.stop()
       lookahead.clear()
