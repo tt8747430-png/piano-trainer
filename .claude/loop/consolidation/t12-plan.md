@@ -44,6 +44,8 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
    another, and two-way links (`book` ↔ `piece`) mean the two are one model or a third owns what both need. Step:
    list every link, then merge or move until no two entities import each other and each remaining `@x` file is a
    link the model needs. Also delete `app/routes/groups-screens.ts` (one page) once the playlist rename is in.
+   Done 2026-12-20: book → piece one-way (50458eae2), practice-library → progression-library one-way (7598910eb), the
+   stale `pattern/@x/chord-sheet.ts` deleted. Left: library ↔ piece (after the playlist rename).
 
 Size: about as large as T9+T10+T11 together (owner's question, 2026-12-19). Steps 1, 2, 3, 5 and 7 can be built
 without the owner; step 4 goes through the canvas.

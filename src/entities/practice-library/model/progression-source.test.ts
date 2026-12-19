@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createPracticeLibraryStore } from '@/entities/practice-library'
+import { createPracticeLibraryStore } from './store'
 import { createMemoryStorage } from '@/shared/lib'
-import { personalProgressionSource } from './sources'
+import { personalProgressionSource } from './progression-source'
 
 const opened = () => {
   const store = createPracticeLibraryStore({

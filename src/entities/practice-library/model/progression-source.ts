@@ -1,8 +1,15 @@
-import type { PracticeLibraryStore } from '@/entities/practice-library/@x/progression-library'
 import { parseNumerals } from '@/shared/lib/music'
-import type { ProgressionEditing, ProgressionMaking, ProgressionSource } from '../progressions'
-import type { Progression } from '../types'
-import { keptName, keptText, personalProgressionId, type PersonalProgression } from './ids'
+import {
+  keptName,
+  keptText,
+  personalProgressionId,
+  type PersonalProgression,
+  type Progression,
+  type ProgressionEditing,
+  type ProgressionMaking,
+  type ProgressionSource,
+} from '@/entities/progression-library/@x/practice-library'
+import type { PracticeLibraryStore } from './store'
 
 const PERSONAL_STYLE = 'personal'
 

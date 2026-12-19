@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: T8b merged + browser-checked; English strings 1 merged; T12 plan, step 2 judged (no twins). Agents: MusicXML instrument changes, T12 step 1 command registry, rename-folders
+- Reached: MusicXML instrument changes merged; T12 step 8: 2 of 3 two-way entity links removed; re-export files deleted. Agents: T12 step 1 registry, rename-folders
 - Checklist: Whole plan 13/56 (23%) · T8 wrap-up, then T12
 - Steps: Merge T9, movement players, English strings 1 (0%); Merge T8b: chord sheets become songs (0%); Merge MusicXML instrument changes (0%); T12 step 1: one editor command registry (0%); T12 step 2: the twins become one widget (0%); T12 step 3: editor panels leave the page (0%); Rename Folder to Playlist in code (0%)
 
@@ -148,7 +148,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T20] (done: tick/short/invisible/thick-double barlines 922e0f26c; 8 fermatas and 4 breath marks were already in) (also: staff label per system after an instrument change, which Verovio can't draw; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
 - [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
 - [ ] [consolidation-T22] Lesson blocks where you play and the app checks, and listen (`.claude/loop/consolidation/tasks.md` T22)
-- [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24) (done: 12 scales edde5050d, 7 chord types 736c802bb)
+- [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24) (done: tempo words all 78 (57 with BPM + 21 changes as expressions); 10 chord types 736c802bb 1697159d7; 12 scales edde5050d, 7 chord types 736c802bb)
 - [ ] [consolidation-T25] Sounds (`.claude/loop/consolidation/tasks.md` T25)
 - [ ] [consolidation-T26] Pattern Texture and Feel filters; Practice history kept per answer (`.claude/loop/consolidation/tasks.md` T26)
 - [ ] [consolidation-T27] The 3D piano (`.claude/loop/consolidation/tasks.md` T27)

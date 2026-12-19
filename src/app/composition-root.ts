@@ -45,7 +45,6 @@ import {
   catalogProgressionItems,
   catalogProgressionSource,
   composeProgressions,
-  personalProgressionSource,
   progressionStyles,
   type Progressions,
 } from '@/entities/progression-library'
@@ -59,6 +58,7 @@ import {
   practiceCollectionSource,
   PRACTICE_LIBRARY_STORAGE_KEY,
   type PracticeLibraryStore,
+  personalProgressionSource,
 } from '@/entities/practice-library'
 import {
   catalogSongSource,
