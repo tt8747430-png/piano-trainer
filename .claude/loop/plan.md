@@ -122,7 +122,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
    the guide, legal and credits are `document` rows. Say if any of these should be rows the admin can edit.
 
 ## Queue (open)
-- [ ] [key-names-naming] Key and note names everywhere follow the learner's note naming (Settings: letters, syllables, German): «соль мажор», «си-бемоль минор» with syllables, "G мажор" with letters; today `useKeyName` (shared/i18n) and `printedNote` always print letters, only the keyboard labels follow the setting. Also decide the default for Russian (found by the T34 agent, 2026-12-20).
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
