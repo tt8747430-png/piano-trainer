@@ -370,5 +370,10 @@
       "deceptive": "{{numerals}}: the dominant moves to the submediant instead of the tonic",
       "phrygian": "{{numerals}}: iv in 1st inversion, its bass falling a semitone to the dominant"
     }
+  },
+  "mistakes": {
+    "practise": "Practise mistakes",
+    "recent_one": "{{count}} recent mistake",
+    "recent_other": "{{count}} recent mistakes"
   }
 }

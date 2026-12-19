@@ -48,15 +48,20 @@ export function keptAnswers(history: readonly PracticeRun[]): PracticeRun[] {
 const isQuiz = (run: PracticeRun, key: RunKey | undefined): run is QuizRun =>
   run.kind === 'quiz' && (key === undefined || run.key === key)
 
-export function missedAnswers(runs: readonly PracticeRun[], key?: RunKey): SavedAnswer[] {
+export function missedAnswers(
+  runs: readonly PracticeRun[],
+  key?: RunKey,
+  sameAs: (asked: string) => string = (asked) => asked,
+): SavedAnswer[] {
   const seen = new Set<string>()
   return runs
     .flatMap((run) => (isQuiz(run, key) ? [run] : []))
     .toSorted((a, b) => b.at.localeCompare(a.at))
     .flatMap((run) => (run.answers ?? []).toReversed())
     .filter((answer) => {
-      if (seen.has(answer.asked)) return false
-      seen.add(answer.asked)
+      const same = sameAs(answer.asked)
+      if (seen.has(same)) return false
+      seen.add(same)
       return !answer.correct
     })
 }

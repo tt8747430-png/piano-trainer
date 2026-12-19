@@ -2,19 +2,22 @@ import { useTranslation } from 'react-i18next'
 import type { RunKey } from '@/entities/progress'
 import { selectTrainer, useSettings } from '@/entities/settings'
 import { useAnswerRecord } from '@/features/progress'
-import { isCard, useTrainer, type Asks } from '@/features/trainer'
+import { isCard, useTrainer, type Asks, type Question } from '@/features/trainer'
 import { Button } from '@/shared/ui/primitives/button'
+import { cn } from '@/shared/lib'
 import { ProgressBar } from '@/shared/ui'
 import { TrainerRunResults, TimeLeft, TrainerBoard } from '@/widgets/player'
 
 export function TrainerRunView({
   asks,
+  questions,
   rounds,
   limit,
   runKey,
   onDone,
 }: {
   asks: Asks
+  questions?: readonly Question[] | undefined
   rounds: number
   limit?: number | undefined
   runKey: RunKey
@@ -26,6 +29,7 @@ export function TrainerRunView({
   const trainer = useTrainer(asks, {
     record,
     rounds,
+    questions,
     runKey,
     autoNext,
     ...(limit ? { limit } : {}),
@@ -64,11 +68,15 @@ export function TrainerRunView({
             <TimeLeft key={trainer.number} seconds={limit} running={!trainer.round.result} />
           ) : null}
         </div>
-        {trainer.run.answered.length > 0 ? (
-          <Button variant="link" className="px-0" onClick={trainer.stop}>
-            {t('stop')}
-          </Button>
-        ) : null}
+        <Button
+          variant="link"
+          className={cn('px-0', answered.length === 0 && 'invisible')}
+          aria-hidden={answered.length === 0 ? true : undefined}
+          tabIndex={answered.length === 0 ? -1 : undefined}
+          onClick={trainer.stop}
+        >
+          {t('stop')}
+        </Button>
       </div>
       {rounds > 0 ? (
         <ProgressBar

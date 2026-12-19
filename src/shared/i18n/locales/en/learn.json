@@ -359,5 +359,14 @@
       "title": "Title",
       "summary": "Summary"
     }
+  },
+  "glossary": {
+    "title": "Glossary",
+    "search": "Search terms",
+    "searchLabel": "Search the glossary",
+    "none": "No term matches.",
+    "letters": "Letters",
+    "group": "Reference",
+    "detail": "Music terms with short definitions"
   }
 }

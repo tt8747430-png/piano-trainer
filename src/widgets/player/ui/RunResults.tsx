@@ -113,7 +113,7 @@ export function RunResults({
         laptop ? 'max-w-190 gap-6 pt-6 pb-12' : 'gap-5 pt-2 pb-docked-8',
       )}
     >
-      <RunHero perfect={perfect} title={run.title} />
+      <RunHero accuracy={run.accuracy} title={run.title} />
       <dl className={cn('grid grid-cols-3', laptop ? 'gap-4' : 'gap-3')}>
         <StatTile
           figure={t('profile.history.accuracy', { percent: run.accuracy })}

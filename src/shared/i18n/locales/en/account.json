@@ -156,6 +156,15 @@
         "bestAt": "Personal best {{percent}}% · Attempt {{attempt}}",
         "newBestAt": "New personal best · Attempt {{attempt}}",
         "allPractice": "All practice in Profile"
+      },
+      "answers": {
+        "title": "Answers",
+        "right": "Correct",
+        "wrong": "Wrong",
+        "yours": "Your answer: {{answer}}",
+        "theAnswer": "The answer: {{answer}}",
+        "shown": "Answer shown",
+        "totalsOnly": "This run keeps only its totals: its answers weren’t saved."
       }
     },
     "title": "Profile",
