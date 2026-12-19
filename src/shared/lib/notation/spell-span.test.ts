@@ -34,4 +34,22 @@ describe('how a span of time is written as note values', () => {
     const pieces = spellSpan(span, { meter: '4/4', barTicks: 4 * BEAT, grid })
     expect(pieces.map((piece) => piece.tick)).toEqual([0])
   })
+
+  it('finds a triplet at the end of an irregular bar, aligned to the bar’s end', () => {
+    const barTicks = 4 * BEAT + (31 * BEAT) / 32
+    const sixteenth = BEAT / 4
+    const third = sixteenth / 6
+    const from = barTicks - sixteenth
+    const spans = [
+      { start: 0, end: from },
+      { start: from, end: from + 2 * third },
+      { start: from + 2 * third, end: from + 4 * third },
+      { start: from + 4 * third, end: barTicks },
+    ]
+    const grid = voiceGrid(spans, '4/4', barTicks)
+    expect(grid.tupletAt(from + 2 * third)).toMatchObject({ start: from, end: barTicks })
+    const [, triplet] = spans
+    const pieces = triplet ? spellSpan(triplet, { meter: '4/4', barTicks, grid }) : []
+    expect(pieces).toHaveLength(1)
+  })
 })
