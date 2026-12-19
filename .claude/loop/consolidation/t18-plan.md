@@ -19,6 +19,10 @@ edit touched; the editor already draws each system as its own line, so check tha
 line and its neighbours when bars move between systems), engrave off the main thread (a worker exists:
 `shared/ui/score/verovio/verovio.worker.ts`; check every path uses it), and cache engraved systems by their MEI text.
 
+## Done
+
+- The playhead moves with `translate` and no longer searches the score each frame (2026-12-20).
+
 ## Next
 
 1. In the browser (phone and laptop), profile: typing a note in a long song; playing a long song (playhead frames);
