@@ -220,7 +220,7 @@
     "dissonance": "Dissonance"
   },
   "sheet": {
-    "label": "Sheet music",
+    "label": "Score",
     "page": "Page {{n}} of {{of}}",
     "play": "Play {{chord}}",
     "pick": "Show and play {{chord}}",
@@ -229,17 +229,17 @@
       "page": "Page",
       "panorama": "Panorama",
       "describe": {
-        "page": "Printed A4 pages, as the score will print.",
+        "page": "A4 pages, as the score prints.",
         "panorama": "One continuous system that scrolls sideways."
       },
       "described": "{{layout}}: {{description}}"
     },
     "noteNames": "Note names",
     "chordSymbols": "Chord symbols",
-    "shown": "Show on the music",
-    "loading": "Loading the music",
+    "shown": "Show on the score",
+    "loading": "Loading the score",
     "barOf": "Bar {{at}} of {{of}}",
-    "error": "The music can’t be shown.",
+    "error": "The score can’t be shown.",
     "bar": "Bar {{n}}",
     "barChords": "Bar {{n}}: {{chords}}",
     "pickup": "Pickup",
@@ -300,7 +300,7 @@
   },
   "patternPart": {
     "styles": "Rhythm styles",
-    "personal": "Mine"
+    "personal": "Your patterns"
   },
   "play": "Play",
   "playNotes": "Play {{notes}}",
@@ -308,7 +308,7 @@
   "playBarChord": "Play bar {{n}}, {{symbol}}",
   "playBarChordCaption": "Play bar {{n}}, {{symbol}} {{caption}}",
   "harmony": {
-    "roles": "What each chord does",
+    "roles": "Chord roles",
     "role": {
       "home": "Tonic",
       "away": "Predominant",
@@ -347,11 +347,11 @@
     "learnInfo_other": "Hold the chord {{count}} times to learn it, letting go of every key between. Holding it longer counts once.",
     "held": "{{held}} of {{needed}}",
     "learned": "Learned",
-    "inversionInfo": "Every diagram of this chord in this music is drawn in the inversion chosen. What plays stays as it is.",
+    "inversionInfo": "Every diagram of this chord in this song is drawn in the chosen inversion. Playback doesn’t change.",
     "offKeys": "Doesn’t fit the keys shown",
     "drawnOneWay": {
       "slash": "Its bass is in its name: the note after the slash",
-      "large": "A chord of five notes or more is not inverted"
+      "large": "Chords of five or more notes aren’t inverted"
     }
   },
   "intervalCard": {
