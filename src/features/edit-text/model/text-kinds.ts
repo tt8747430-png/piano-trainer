@@ -21,6 +21,7 @@ import {
 import { isTextKind, type TextKind } from '@/shared/api/content-sources'
 import type { Catalogs, Written } from '@/shared/lib/content-source'
 import type { Parsed } from '@/shared/lib/schema'
+import { firstDifference } from './first-difference'
 
 interface TextRow {
   readonly kind: string
@@ -53,15 +54,54 @@ export function decompileText(kind: TextKind, id: string, body: unknown): Parsed
   }
 }
 
-function sourceOf({ kind, id, body }: TextRow): readonly ContentSource[] {
-  if (!isTextKind(kind) || kind === 'catalog') return []
-  const read = decompileText(kind, id, body)
-  if (!read.ok) throw new Error(`${kind} ${id} is refused at ${read.field}: ${read.problem}`)
-  return [{ kind, id, body, ...read.value }]
+export interface RefusedSource {
+  readonly kind: TextKind
+  readonly id: string
+  readonly problem: string
 }
 
-export const contentSources = (rows: readonly TextRow[]): readonly ContentSource[] =>
-  rows.flatMap(sourceOf)
+export interface ContentSources {
+  readonly sources: readonly ContentSource[]
+  readonly refused: readonly RefusedSource[]
+}
+
+const shownValue = (value: unknown): string => {
+  const text = JSON.stringify(value) ?? String(value)
+  return text.length > 120 ? `${text.slice(0, 117)}...` : text
+}
+
+function sourceOf({ kind, id, body }: TextRow): ContentSource | RefusedSource | null {
+  if (!isTextKind(kind)) return null
+  const read = decompileText(kind, id, body)
+  if (!read.ok) return { kind, id, problem: `not read at ${read.field}: ${read.problem}` }
+  const compiled = compileText(kind, read.value.source, { ru: read.value.catalog })
+  if (!compiled.ok)
+    return { kind, id, problem: `its source is refused at ${compiled.field}: ${compiled.problem}` }
+  const parted = firstDifference(body, compiled.value)
+  if (parted)
+    return {
+      kind,
+      id,
+      problem: `compiles back otherwise at ${parted.at}: ${shownValue(parted.was)} became ${shownValue(parted.now)}`,
+    }
+  return { kind, id, body, ...read.value }
+}
+
+export function contentSources(
+  rows: readonly TextRow[],
+  kinds: readonly TextKind[] = ['lesson', 'course', 'journey'],
+): ContentSources {
+  const sources: ContentSource[] = []
+  const refused: RefusedSource[] = []
+  for (const row of rows) {
+    if (!kinds.some((kind) => kind === row.kind)) continue
+    const found = sourceOf(row)
+    if (found === null) continue
+    if ('problem' in found) refused.push(found)
+    else sources.push(found)
+  }
+  return { sources, refused }
+}
 
 export type Compiled =
   | { readonly kind: 'lesson'; readonly value: Lesson }
