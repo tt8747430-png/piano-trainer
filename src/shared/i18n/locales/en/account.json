@@ -223,15 +223,15 @@
       "tier": "{{tier}} {{badge}}",
       "streak_one": "New longest streak: {{count}} day",
       "streak_other": "New longest streak: {{count}} days",
-      "accuracy": "Best accuracy: {{percent}} %"
+      "accuracy": "Best accuracy: {{percent}}%"
     }
   },
   "editProfile": {
     "avatars": {
       "note": "Note",
-      "quavers": "Quavers",
+      "quavers": "Eighth notes",
       "beamed": "Beamed notes",
-      "semiquavers": "Semiquavers",
+      "semiquavers": "Sixteenth notes",
       "piano": "Piano",
       "guitar": "Guitar",
       "drum": "Drum",
@@ -258,7 +258,7 @@
     "newEmail": "New email",
     "save": "Save changes",
     "saving": "Saving…",
-    "saved": "Profile saved.",
+    "saved": "Profile saved",
     "failed": "That didn’t save. Try again in a moment.",
     "offline": "Available when online",
     "loading": "Loading your profile…"
@@ -272,7 +272,7 @@
     "short": "At least 8 characters.",
     "mismatch": "The new passwords don’t match.",
     "wrong": "The current password isn’t right.",
-    "done": "Password updated.",
+    "done": "Password updated",
     "failed": "That didn’t go through. Try again in a moment."
   },
   "privacy": {
@@ -282,7 +282,7 @@
     "shown": "Profile shown",
     "hidden": "Profile hidden",
     "errorReports": "Send error reports",
-    "errorReportsSay": "When something in the app fails, it sends what went wrong so it can be fixed: the error, the screen’s address, the app’s version and your browser’s name. What you send from Report a problem is always sent."
+    "errorReportsSay": "When something in the app fails, it sends a report so it can be fixed: the error, the screen’s address, the app’s version and your browser’s name. Reports you send from Report a problem are always sent."
   },
   "signIn": {
     "title": "Sign in",
@@ -297,7 +297,7 @@
     "passwordInfo": "At least 8 characters. A longer phrase is stronger than a short, clever one.",
     "haveAccount": "Already have an account?",
     "signIn": "Sign in",
-    "agreement": "Creating an account, you agree to the <terms>Terms</terms> and the <privacy>Privacy notice</privacy>.",
+    "agreement": "By creating an account, you agree to the <terms>Terms</terms> and the <privacy>Privacy notice</privacy>.",
     "checkTitle": "Check your email",
     "check": "We sent a link to {{email}}. Open it on this device to finish creating your account."
   },
@@ -331,6 +331,6 @@
     "unconfirmed": "Confirm your email first: open the link we sent you.",
     "refused": "That didn’t go through. Check what you entered and try again.",
     "offline": "You’re offline. Connect to the internet and try again.",
-    "failed": "Something went wrong on our side. Try again in a moment."
+    "failed": "Our server couldn’t finish this. Try again in a moment."
   }
 }

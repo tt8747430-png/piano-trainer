@@ -363,7 +363,7 @@
       "failed": "Не подключилась",
       "connecting": "Подключение…",
       "noDevice": "Нет устройства",
-      "away": "{{device}} нет",
+      "away": "{{device}}: не подключено",
       "devices_one": "{{count}} устройство",
       "devices_few": "{{count}} устройства",
       "devices_many": "{{count}} устройств",

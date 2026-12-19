@@ -112,8 +112,9 @@ uses the term here; a term changes here first, then everywhere it is used. The R
 
 - Sentence case everywhere: "Insert bars", "Time signature", never "Insert Bars". Names keep their capitals (Wait
   mode, Practice, Library as a tab, D.C. al Coda).
-- Buttons are a verb and its object; a toast is one sentence with no full stop ("Comment deleted"); help text and
-  errors are full sentences with a full stop.
+- Buttons are a verb and its object. A toast that is a short phrase has no full stop ("Comment deleted", "Link
+  copied"); help text, errors and toasts of two sentences end with one.
+- Errors never say "Something went wrong", "Oops" or "Please": what failed, then what to do.
 - Curly quotes and apostrophes (“ ” ’), the ellipsis character …, en dash for ranges (bars 3–8), × for times,
   − for minus.
 - Plurals through `_one` / `_other`; never "(s)".
