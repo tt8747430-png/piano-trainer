@@ -1,7 +1,7 @@
+import type { CoverLook } from '@/shared/ui'
 import {
   playlistName,
   type CollectionId,
-  type CoverLook,
   type LibraryCatalog,
   type LibraryStore,
 } from '@/entities/library'

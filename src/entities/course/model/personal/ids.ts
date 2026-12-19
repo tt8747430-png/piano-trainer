@@ -1,4 +1,5 @@
-import { COVER_PAINTS, isCoverPicture, type CoverLook } from '@/entities/library/@x/course'
+import { COVER_PAINTS, type CoverLook, isCoverPicture } from '@/shared/ui'
+
 import type { Locale, LocalText } from '@/shared/i18n'
 import { isOneOf, isRecord } from '@/shared/lib'
 

@@ -1,9 +1,10 @@
+import type { CoverLook } from '@/shared/ui'
 import type { PieceId } from '@/entities/piece/@x/library'
 import type { CatalogSongCollection } from './catalog'
 import type { CollectionId } from './collection'
 import type { LibraryState } from './store'
 import { reachablePlaylists } from './tree'
-import type { ArchiveEntry, CoverLook, ShelfRecord, SongPlace, TrashedSong } from './types'
+import type { ArchiveEntry, ShelfRecord, SongPlace, TrashedSong } from './types'
 
 export interface LibraryCatalog {
   readonly collections: readonly CatalogSongCollection[]

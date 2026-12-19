@@ -1,6 +1,6 @@
+import { type CoverLook, NameField } from '@/shared/ui'
 import { useTranslation } from 'react-i18next'
-import { PLAYLIST_NAME_MAX, type CoverLook } from '@/entities/library'
-import { NameField } from '@/shared/ui'
+import { PLAYLIST_NAME_MAX } from '@/entities/library'
 import { LookFields } from './LookFields'
 
 export interface PlaylistEdit {

@@ -1,4 +1,5 @@
-import type { CoverLook } from '@/entities/library/@x/course'
+import type { CoverLook } from '@/shared/ui'
+
 import type { Locale, LocalText } from '@/shared/i18n'
 import {
   composeSources,

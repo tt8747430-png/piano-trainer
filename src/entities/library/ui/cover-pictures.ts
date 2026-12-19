@@ -1,3 +1,4 @@
+import { type CoverPicture, KeysIcon } from '@/shared/ui'
 import {
   BookOpen,
   Church,
@@ -12,8 +13,6 @@ import {
   Sun,
   type LucideIcon,
 } from 'lucide-react'
-import type { CoverPicture } from '../model/types'
-import { KeysIcon } from '@/shared/ui'
 
 export const COVER_PICTURE_ICONS: Readonly<Record<CoverPicture, LucideIcon>> = {
   music: Music,

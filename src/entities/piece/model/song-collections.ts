@@ -1,5 +1,6 @@
+import { COVER_PAINTS, COVER_PICTURES } from '@/shared/ui'
 import * as v from 'valibot'
-import { COVER_PAINTS, COVER_PICTURES } from '@/entities/library/@x/piece'
+
 import { contentOrder, filledText, list, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 import { entryFields } from './piece-schema'
 import type { Listing } from './types'

@@ -1,3 +1,4 @@
+import type { CoverLook } from '@/shared/ui'
 import type { About, Lesson } from '@/entities/lesson/@x/course'
 import type { PieceId } from '@/entities/piece/@x/course'
 import {
@@ -6,7 +7,7 @@ import {
   type Stage,
   type StepId,
 } from '@/entities/step/@x/course'
-import type { CoverLook } from '@/entities/library/@x/course'
+
 import type { LocalText } from '@/shared/i18n'
 import type { CourseRecord } from './course-schema'
 

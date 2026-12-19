@@ -1,15 +1,5 @@
-import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronDown, Book } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/entities/lesson'
-import { CoverTile, type CoverLook } from '@/entities/library'
-import type { Course, CourseEditing } from '@/entities/course'
-import type { LocalText } from '@/shared/i18n'
-import { LookFields } from '@/features/manage-items'
-import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
-import { useRestingSave } from '@/shared/lib'
 import {
+  type CoverLook,
   PanelPopover,
   type EditAction,
   Properties,
@@ -17,6 +7,17 @@ import {
   type AddGroup,
   type DocRow,
 } from '@/shared/ui'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { ChevronDown, Book } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/entities/lesson'
+import { CoverTile } from '@/entities/library'
+import type { Course, CourseEditing } from '@/entities/course'
+import type { LocalText } from '@/shared/i18n'
+import { LookFields } from '@/features/manage-items'
+import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
+import { useRestingSave } from '@/shared/lib'
 import { Button } from '@/shared/ui/primitives/button'
 import { LocalScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'

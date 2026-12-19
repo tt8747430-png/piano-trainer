@@ -1,8 +1,8 @@
+import { type CoverPaint, Avatar } from '@/shared/ui'
 import { Heart } from 'lucide-react'
-import { type CoverPaint, playlistPaint } from '@/entities/library'
+import { playlistPaint } from '@/entities/library'
 import { type Entry, IncipitStaff } from '@/entities/piece'
 import { cn } from '@/shared/lib'
-import { Avatar } from '@/shared/ui'
 
 export function PlaylistCover({
   paint,

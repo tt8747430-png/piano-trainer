@@ -1,10 +1,10 @@
+import type { CoverLook } from '@/shared/ui'
 import {
   DEFAULT_PLAYLIST_LOOK,
   playlistName,
   MOST_PLAYLISTS,
   madeCollectionId,
   type CollectionId,
-  type CoverLook,
   type LibraryCatalog,
   type LibraryStore,
 } from '@/entities/library'

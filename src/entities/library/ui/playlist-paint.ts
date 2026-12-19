@@ -1,4 +1,4 @@
-import { type CoverPaint } from '../model/types'
+import type { CoverPaint } from '@/shared/ui'
 
 const PAINT: Readonly<Record<CoverPaint, string>> = {
   sand: 'bg-paint-sand',

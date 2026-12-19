@@ -1,17 +1,17 @@
-import { Radio } from '@base-ui/react/radio'
-import { RadioGroup } from '@base-ui/react/radio-group'
-import { Folder } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import {
   COVER_PAINTS,
-  COVER_PICTURE_ICONS,
   COVER_PICTURES,
   type CoverLook,
   type CoverPaint,
   type CoverPicture,
-} from '@/entities/library'
+  PAINT,
+} from '@/shared/ui'
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
+import { Folder } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { COVER_PICTURE_ICONS } from '@/entities/library'
 import { cn } from '@/shared/lib'
-import { PAINT } from '@/shared/ui'
 
 const CHOICE =
   'grid size-12 cursor-default place-items-center rounded-control border-2 border-transparent transition-[border-color] duration-quick ease-out data-checked:border-foreground [&_svg]:size-5'

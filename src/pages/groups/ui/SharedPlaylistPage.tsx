@@ -1,18 +1,5 @@
-import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { Folder, Heart, HeartOff, Lock, PencilLine, Play, Users } from 'lucide-react'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { COVER_PAINTS, useLibrary, useLibraryStoreApi } from '@/entities/library'
-import { MoveSheet, toggleFavourite } from '@/features/manage-items'
-import { entryTitles, pieceKey, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
-import { readSharedEntries, useGroupsData, songLinkData } from '@/features/share'
-import { PlaylistCover } from '@/widgets/item-head'
-import { PLACE_COLUMN, PlaceBar, SongTable } from '@/widgets/collection'
-import { useLocale } from '@/shared/i18n'
-import { cn, isOneOf, LAPTOP, useMediaQuery } from '@/shared/lib'
-import { useGroups } from '@/shared/lib/groups'
-import { keyShown } from '@/shared/lib/music'
 import {
+  COVER_PAINTS,
   BackButton,
   ButtonLink,
   ConfirmDialog,
@@ -23,6 +10,20 @@ import {
   Said,
   ScreenHeader,
 } from '@/shared/ui'
+import { Link, useNavigate, useParams } from '@tanstack/react-router'
+import { Folder, Heart, HeartOff, Lock, PencilLine, Play, Users } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLibrary, useLibraryStoreApi } from '@/entities/library'
+import { MoveSheet, toggleFavourite } from '@/features/manage-items'
+import { entryTitles, pieceKey, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
+import { readSharedEntries, useGroupsData, songLinkData } from '@/features/share'
+import { PlaylistCover } from '@/widgets/item-head'
+import { PLACE_COLUMN, PlaceBar, SongTable } from '@/widgets/collection'
+import { useLocale } from '@/shared/i18n'
+import { cn, isOneOf, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { useGroups } from '@/shared/lib/groups'
+import { keyShown } from '@/shared/lib/music'
 import { GroupsState } from './GroupsState'
 
 const isCoverPaint = isOneOf(COVER_PAINTS)

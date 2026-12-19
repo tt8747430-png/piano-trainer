@@ -1,9 +1,10 @@
+import { COVER_PAINTS } from '@/shared/ui'
 import { bundledContent, keptContent, perContentRevision } from '@/shared/api/content'
 import type { PieceId } from '@/entities/piece/@x/course'
 import type { Stage, StepId } from '@/entities/step/@x/course'
 import { parseLesson, type About, type Lesson } from '@/entities/lesson/@x/course'
 import { groupsOf } from '@/entities/group/@x/course'
-import { COVER_PAINTS } from '@/entities/library/@x/course'
+
 import { parseCourseOrder, parseCourseRecord, type CourseOrder } from './course-schema'
 import { COURSE_ORDER_ID, inCourseOrder } from './order'
 import {

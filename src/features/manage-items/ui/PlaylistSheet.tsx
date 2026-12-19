@@ -1,16 +1,14 @@
+import { COVER_PAINTS, type CoverLook, MakeSheet, NameField } from '@/shared/ui'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   PLAYLIST_NAME_MAX,
-  COVER_PAINTS,
   useCollectionMaking,
   usePlaylistName,
   useLibraryLayout,
   type CollectionId,
-  type CoverLook,
 } from '@/entities/library'
 import { nextName } from '@/shared/lib'
-import { MakeSheet, NameField } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 export interface PlaylistSheetTarget {

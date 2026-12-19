@@ -1,5 +1,6 @@
+import { COVER_PAINTS, COVER_PICTURES } from '@/shared/ui'
 import * as v from 'valibot'
-import { COVER_PAINTS, COVER_PICTURES } from '@/entities/library/@x/course'
+
 import { parseLesson, type Lesson } from '@/entities/lesson/@x/course'
 import {
   bundledContent,

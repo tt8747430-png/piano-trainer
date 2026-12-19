@@ -1,7 +1,8 @@
+import { type CoverLook, Choice, NewSheet, SheetPart } from '@/shared/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CoverLook } from '@/entities/library'
+
 import {
   DEFAULT_COURSE_LOOK,
   courseShelves,
@@ -14,7 +15,6 @@ import {
 import { useLessonMaking } from '@/entities/lesson'
 import { LookFields } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
-import { Choice, NewSheet, SheetPart } from '@/shared/ui'
 
 export type LearnItemKind = 'lesson' | 'course'
 const NO_COURSE = 'none'

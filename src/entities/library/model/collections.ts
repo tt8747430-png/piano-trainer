@@ -1,3 +1,4 @@
+import type { CoverLook } from '@/shared/ui'
 import { createContext, use, useMemo, useSyncExternalStore } from 'react'
 import { composeSources, unchanging, type ItemRepository, type ItemSource } from '@/shared/lib'
 import {
@@ -7,7 +8,6 @@ import {
   type CollectionKind,
   type SavedCollection,
 } from './collection'
-import type { CoverLook } from './types'
 
 export interface CollectionEditing {
   readonly rename: (id: CollectionId, name: string) => boolean

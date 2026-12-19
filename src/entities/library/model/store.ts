@@ -1,3 +1,4 @@
+import { COVER_PAINTS, COVER_PICTURES, type CoverLook } from '@/shared/ui'
 import type { StoreApi } from 'zustand/vanilla'
 import { isSongCollectionId, type PieceId } from '@/entities/piece/@x/library'
 import {
@@ -16,8 +17,6 @@ import {
 } from './collection'
 import { LIBRARY_STEPS } from './steps'
 import {
-  COVER_PAINTS,
-  COVER_PICTURES,
   playlistName,
   isPieceIdText,
   LIBRARY_SORTS,
@@ -27,7 +26,6 @@ import {
   DEFAULT_PLAYLIST_LOOK,
   type ArchiveEntry,
   type TrashedSong,
-  type CoverLook,
   type LibrarySort,
   type SortDirection,
   type Placement,

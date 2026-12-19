@@ -1,38 +1,6 @@
 import type { PieceId } from '@/entities/piece/@x/library'
-import { isOneOf } from '@/shared/lib'
-import type { Paint } from '@/shared/ui'
+import type { CoverLook } from '@/shared/ui'
 import type { CollectionId, SavedCollection } from './collection'
-
-export const COVER_PICTURES = [
-  'music',
-  'piano',
-  'mic',
-  'guitar',
-  'headphones',
-  'drum',
-  'church',
-  'book',
-  'heart',
-  'star',
-  'sun',
-  'leaf',
-] as const
-export type CoverPicture = (typeof COVER_PICTURES)[number]
-export const isCoverPicture = isOneOf(COVER_PICTURES)
-
-export const COVER_PAINTS = [
-  'sand',
-  'sky',
-  'grass',
-  'yellow',
-  'lilac',
-] as const satisfies readonly Paint[]
-export type CoverPaint = (typeof COVER_PAINTS)[number]
-
-export interface CoverLook {
-  readonly picture: CoverPicture
-  readonly paint: CoverPaint
-}
 
 export interface SongCollection extends SavedCollection<'songs'> {
   readonly look: CoverLook

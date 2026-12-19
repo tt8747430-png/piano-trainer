@@ -1,6 +1,6 @@
+import type { CoverLook } from '@/shared/ui'
 import type { LocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
-import type { CoverLook } from './types'
 
 export const COLLECTION_KINDS = [
   'songs',

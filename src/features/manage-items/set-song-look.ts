@@ -1,4 +1,5 @@
-import type { CoverLook, LibraryStore } from '@/entities/library'
+import type { CoverLook } from '@/shared/ui'
+import type { LibraryStore } from '@/entities/library'
 import type { PieceId } from '@/entities/piece'
 
 export function setSongLook(store: LibraryStore, id: PieceId, look: CoverLook | null): void {

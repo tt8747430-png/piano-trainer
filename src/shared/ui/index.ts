@@ -202,3 +202,11 @@ export { DeleteGroup, type DeleteConfirm } from './DeleteGroup'
 export { ItemRows } from './ItemRows'
 export { SeeAll } from './SeeAll'
 export { ROW_CONTROL } from './row-control'
+export {
+  COVER_PAINTS,
+  COVER_PICTURES,
+  isCoverPicture,
+  type CoverLook,
+  type CoverPaint,
+  type CoverPicture,
+} from './cover-look'

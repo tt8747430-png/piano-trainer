@@ -1,5 +1,6 @@
+import type { CoverLook } from '@/shared/ui'
 import type { PlaybackOptions } from '@/shared/lib/arrangement'
-import type { CoverLook } from '@/entities/library/@x/piece'
+
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
 import {

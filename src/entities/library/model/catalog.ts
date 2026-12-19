@@ -1,7 +1,8 @@
+import type { CoverLook } from '@/shared/ui'
 import { songCollections, type Entry } from '@/entities/piece/@x/library'
 import type { LibraryCatalog } from './arrangement'
 import type { Collection } from './collection'
-import { DEFAULT_PLAYLIST_LOOK, type CoverLook } from './types'
+import { DEFAULT_PLAYLIST_LOOK } from './types'
 
 export interface CatalogSongCollection extends Collection<'songs'> {
   readonly look: CoverLook

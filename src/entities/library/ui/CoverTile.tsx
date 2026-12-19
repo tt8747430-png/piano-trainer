@@ -1,6 +1,5 @@
+import { type CoverLook, PAINT } from '@/shared/ui'
 import { cn } from '@/shared/lib'
-import { PAINT } from '@/shared/ui'
-import type { CoverLook } from '../model/types'
 
 function Page({ x, y, turn }: { x: number; y: number; turn: number }) {
   return (

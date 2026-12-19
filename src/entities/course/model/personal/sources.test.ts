@@ -1,6 +1,7 @@
+import { COVER_PAINTS, COVER_PICTURES } from '@/shared/ui'
 import { describe, expect, it } from 'vitest'
 import { composeSources, createMemoryStorage } from '@/shared/lib'
-import { COVER_PAINTS, COVER_PICTURES } from '@/entities/library/@x/course'
+
 import { personalCourseSource, personalLessonSource } from './sources'
 import { createPersonalStore } from './store'
 

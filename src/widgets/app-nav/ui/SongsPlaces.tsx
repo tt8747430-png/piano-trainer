@@ -1,9 +1,9 @@
+import { COVER_PAINTS } from '@/shared/ui'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  COVER_PAINTS,
   usePlaylistName,
   useLibraryLayout,
   useCollectionMaking,
