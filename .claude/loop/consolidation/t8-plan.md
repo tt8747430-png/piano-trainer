@@ -273,3 +273,59 @@ ranged character runs are not typed in the editor (its text field is plain) and 
 look for them (several `<words>` in one direction are not read as runs); the page header (Verovio `pgHead`) takes
 size and font, not weight or alignment; absolute and staff-relative sizes are drawn alike inside the music; per-item
 styles for tempo, rehearsal marks, lyrics and chord symbols; text frames and tokens wait for step 6.
+## Step 6 done 2026-12-19 (branch worktree-agent-a92e10a4bf8d83159, ce0dd04cc): pages as Dorico's
+
+Saved: `LayoutFormat.pages?: { templates?: PageTemplate[], overrides?: Record<page, { template }> }`;
+`PageTemplate { id, kind: 'first' | 'default' | 'custom', name?, frames: PageFrame[] }`;
+`PageFrame { id, kind: 'music' | 'text', box: { left?, right?, top?, bottom?, width?, height? } (mm from the
+margins), text?, style? (a paragraph style id) }`. Built-in (`shared/lib/notation/page-templates.ts`, Dorico's
+Default Full Score set, points turned to mm): First = title (`{@flowTitle@}`, Title), lyricist (left,
+`{@lyricist@}`), composer (right, `{@composer@}` + `{@arranger@}`), copyright (foot), music; Default = page number
+(`{@page@}`, Page Number, outside), music; Title page and Blank page as custom templates (no music frame). A
+template saved under a built-in id replaces it; others are the song's own. Tokens: flowTitle, projectTitle,
+flowSubtitle, composer, lyricist, arranger, copyright, layoutName, page. A frame break is the bar mark
+`frameBreak`, token `{frame}` (was `pageBreak` / `Page`). `barsPerLine` and `pageNumbers` are gone.
+Step `framesOfPageBreaks` (pieces 37→38 `pageBreaksBecomeFrames`, history 9→10, the read-side
+`sharedMusicInBars`, versions inside songs, `newLayout`): `Page` → `{frame}`; the score layout's bars per system
+cut each line evenly into lines of at most that many bars (harmony lines cut alike, keyed by the new indices);
+every layout loses `barsPerLine`; `pageNumbers: 'none'` becomes a Default template without its page-number frame.
+Older steps still know the `Page` token (`WRITTEN_PAGE_BREAK`), since they run before this one.
+
+Catalog: no song holds `Page`, `barsPerLine` or `pageNumbers` (counted in the snapshot), so no content migration.
+Schemas: `20261219010000_content_schemas_pages.sql` (generated); ajv: all 635 snapshot bodies pass, a body with
+templates and overrides passes, `barsPerLine` and `pageNumbers` are refused. Migration order: …215000, 20261219010000.
+
+Proof: catalog MEI (96 songs + 1 version; readDraft → draftMusic → notate → scoreToMei with title, credits and the
+song's styles), base fefff94eb vs this branch with the frames of each song's First and Default pages: after
+removing `<pgHead>`/`<pgFoot>` the MEI is byte-identical 96/96 (romashki throws the same error on both, broken
+before). What the frames add, the same for every catalog song (none has layout pages, styles or a copyright):
+`<pgHead func="first">` title centre/top 231%, lyricist left/middle 100%, composer + arranger right/middle 100%;
+`<pgHead func="all">` the page number right/top 77% with id `pf-all-page-outside`. Changed by design, seen in
+Verovio: before, the header was Verovio's own (`header: auto`): title x-large, every credit stacked on the right
+and the words credits moved left by `creditsAside`; page 2 on showed "– 2 –" centred at the top; `footless`
+removed the auto footer. Now the header is the templates' frames (`header/footer: encoded`): sizes from the
+paragraph styles (relative to Lyrics, Verovio's base for running text), lyricist and composer side by side, page
+numbers on the outside (odd pages right; `numberPage` puts them left on even pages and writes the real number),
+a copyright in the foot when the song has one. The first system starts slightly higher on page 1 (2338 vs 2383
+in Verovio units for cum-va-fi). Checks: tsc -b, lint, unit 1126 passed (10 expected fails), laptop + phone 166 passed.
+
+Decided, as Dorico does:
+- System breaks are the song's written lines, as they already were: the editor's System break (`newLine`), the
+  MusicXML `new-system`, the page view's systems. No second system-break mark; bars per system became lines.
+- Frame breaks start a new page in the page view (as before) and now in the engraver too: `pageGraphics` engraves
+  runs of bars (`scoreToMei` takes `bars: { from, to }`), a run ending at a frame break or at a page whose template
+  is not Default; that page's template is the run's `func="first"` head. A page whose template has no music frame
+  (Title page, Blank page) is drawn with its frames only and the music moves on to the next page.
+- Parts ignore frame breaks (Dorico's breaks are per layout; the full score's do not reach the parts).
+- The page view draws a page's text frames (`SheetPage` `frames`), the First page's title and credit frames still
+  through the rich title block (`SheetTitle`, `PageCredits`, the editor's heading).
+- Editor: Layout › Pages › Page template: a page number and its template (First, Default, Title page, Blank page,
+  the song's own), the list of overrides with Reset. Frame break in the bar palette and in the Score menu › Bars
+  (en "Frame break", ru "Разрыв фрейма").
+
+Left: inserted pages (`InsertedPage`), image and blank-staff frames, the worksheet and text-page templates, a
+dialog to edit a template's frames; music-frame boxes are saved but Verovio still sets the music's top from its
+own header height; frame text boxes place frames (head or foot, side, row) but Verovio stacks rows by its grid;
+the engraver does not honour written lines as systems (it balances systems itself, as before; changing that
+changes every catalog song's MEI); a tie, slur or ottava crossing a frame break or overridden page is cut there;
+the phone page (one scrolling page) still shows only the copyright at its foot.
