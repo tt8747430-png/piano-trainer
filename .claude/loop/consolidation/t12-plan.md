@@ -20,8 +20,12 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
    context menu, action search, shortcuts help and keyboard all read it; views call `dispatch(id)` only. Tests: every
    command has en and ru labels; no key bound twice in one scope; each view lists from the registry; undo entries
    carry the command's label.
-2. **The twins become one widget each** (ruling 6, B2): `SheetLine` with an edit mode, `RunResults` with a trainer
-   mode, `ChordName` with a found mode. Tests: the merged widget in both modes.
+2. **The twins: none left to merge** (read 2026-12-20). `ChordName` builds a chord (root, type and inversion
+   pickers) while `FoundChordName` shows what the chord finder heard: two jobs. `RunResults` sums up a played song
+   (bars, pauses, mistakes by bar, tempo retry) while `TrainerRunResults` sums up a quiz round (accuracy, time,
+   streak, missed questions): two data shapes. `SheetLine` (player) and `EditSheetLine` (editor) share only the
+   wrapper and the score view; the overlay, caret, selection and scrolling differ. A mode prop would join them
+   without removing duplication, so they stay apart (ruling 6 is met: each is one implementation of its own job).
 3. **The editor's panels leave the page** (ruling 7): properties, notation, layout, players and movements panels to
    `widgets/score-panels/*`; canvas and on-score input to `widgets/score-view`; state and commands stay in
    `features/edit-score`. `pages/score-editor/ui` keeps only composition (target under 15 files). Check: cycles and
