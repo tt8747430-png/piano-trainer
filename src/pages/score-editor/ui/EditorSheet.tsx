@@ -33,7 +33,14 @@ import {
   type Layer,
   type NoteLayer,
 } from '@/entities/piece'
-import { midi, type CurveSide, type Midi, type Offset, type StemSide, type Tick } from '@/shared/lib/music'
+import {
+  midi,
+  type CurveSide,
+  type Midi,
+  type Offset,
+  type StemSide,
+  type Tick,
+} from '@/shared/lib/music'
 import {
   chordRef,
   SYMBOL,
@@ -448,7 +455,8 @@ export function EditorSheet({
         if (!mark) return 0
         const current = store.getState().draft
         if (!mark.kind.startsWith('tie'))
-          return markOffsetOf(current, { ...mark, kind: end === 'start' ? 'slurHead' : 'slurTail' }).y
+          return markOffsetOf(current, { ...mark, kind: end === 'start' ? 'slurHead' : 'slurTail' })
+            .y
         const key = tieEndKey(current, mark, end)
         return key ? markOffsetOf(current, key).y : 0
       },

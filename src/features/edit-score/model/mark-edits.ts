@@ -671,8 +671,7 @@ export function nudged(draft: Draft, ref: MarkRef, by: number, scope: MoveScope)
 }
 
 export function positionReset(draft: Draft, ref: MarkRef, scope: MoveScope): Draft {
-  if (scope === 'local')
-    return movedLocally(draft, ref) ? withLocalOffset(draft, ref, null) : draft
+  if (scope === 'local') return movedLocally(draft, ref) ? withLocalOffset(draft, ref, null) : draft
   return isNoOffset(globalOffsetOf(draft, ref)) ? draft : withGlobalOffset(draft, ref, null)
 }
 

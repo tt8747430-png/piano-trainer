@@ -2,7 +2,6 @@ import type { Pedal } from './marks'
 import type { Offset } from './offset'
 import { TICKS_PER_BEAT, type Tick } from './time'
 
-
 export const PEDAL_LEVELS = [0.25, 0.5, 0.75] as const
 export type PedalLevel = (typeof PEDAL_LEVELS)[number]
 

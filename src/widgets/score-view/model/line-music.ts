@@ -332,27 +332,27 @@ export function lineMusic(
     {
       key: draft.key,
       meter: draft.meter,
-    ...(symbolShown ? { timeSymbol: true } : {}),
-    ...(draft.timeHidden ? { timeHidden: true } : {}),
-    ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
-    ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
-    bars,
-    notes,
-    ...(ossia.length > 0 ? { ossia } : {}),
-    ...(spans.length > 0 ? { spans } : {}),
-    ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
-    ...(rests.length > 0 ? { rests } : {}),
-    chords,
-    ...(draft.staves.length > 0
-      ? {
-          staves: draft.staves.map(({ clef, transposition }) =>
-            transposing && transposition ? { clef, transposition } : { clef },
-          ),
-        }
-      : {}),
-    ...(piano ? {} : { piano: false }),
-    ...linePedal(draft, from, to),
-    ...(from > 0 ? { continued: true } : {}),
+      ...(symbolShown ? { timeSymbol: true } : {}),
+      ...(draft.timeHidden ? { timeHidden: true } : {}),
+      ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
+      ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
+      bars,
+      notes,
+      ...(ossia.length > 0 ? { ossia } : {}),
+      ...(spans.length > 0 ? { spans } : {}),
+      ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
+      ...(rests.length > 0 ? { rests } : {}),
+      chords,
+      ...(draft.staves.length > 0
+        ? {
+            staves: draft.staves.map(({ clef, transposition }) =>
+              transposing && transposition ? { clef, transposition } : { clef },
+            ),
+          }
+        : {}),
+      ...(piano ? {} : { piano: false }),
+      ...linePedal(draft, from, to),
+      ...(from > 0 ? { continued: true } : {}),
     },
     moves,
     from,

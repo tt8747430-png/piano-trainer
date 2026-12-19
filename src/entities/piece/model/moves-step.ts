@@ -47,7 +47,8 @@ function marksMoved(marks: string): string {
       kept.push(word)
       continue
     }
-    for (const [kind, by] of parts) offset.set(kind, { x: 0, y: 0, ...offset.get(kind), [axis]: by })
+    for (const [kind, by] of parts)
+      offset.set(kind, { x: 0, y: 0, ...offset.get(kind), [axis]: by })
   }
   const moved = [...offset]
     .filter(([, { x, y }]) => x !== 0 || y !== 0)
@@ -88,7 +89,9 @@ function spanMoved(span: Record<string, unknown>): Record<string, unknown> {
 
 const BAR_MARK = new RegExp(`^(${BAR_MARK_KINDS.join('|')})(\\d{1,4})$`)
 
-export function moveOfLabelKey(key: string): { readonly ref: string; readonly part: string } | null {
+export function moveOfLabelKey(
+  key: string,
+): { readonly ref: string; readonly part: string } | null {
   if (key === 'title') return { ref: TITLE_REF, part: TEXT }
   if (key === 'credits') return { ref: CREDITS_REF, part: TEXT }
   if (key === 'chords') return { ref: CHORD_ROW_REF, part: ROW }
@@ -116,7 +119,10 @@ export function movesOfLabelShifts(shifts: unknown): Record<string, Record<strin
     const target = moveOfLabelKey(key)
     if (!target || !isRecord(value) || !fits(value.x) || !fits(value.y)) continue
     if (value.x === 0 && value.y === 0) continue
-    moves[target.ref] = { ...moves[target.ref], [target.part]: { x: value.x, y: value.y === 0 ? 0 : -value.y } }
+    moves[target.ref] = {
+      ...moves[target.ref],
+      [target.part]: { x: value.x, y: value.y === 0 ? 0 : -value.y },
+    }
   }
   return moves
 }

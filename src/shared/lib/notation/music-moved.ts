@@ -31,14 +31,16 @@ function pedalMoved(event: PedalEvent, moves: Moves, from: Tick): PedalEvent {
   return local ? { ...event, offset: local } : event
 }
 
-export function musicMoved(music: TimedMusic, moves: Moves | undefined, from: Tick = 0): TimedMusic {
+export function musicMoved(
+  music: TimedMusic,
+  moves: Moves | undefined,
+  from: Tick = 0,
+): TimedMusic {
   if (!moves || Object.keys(moves).length === 0) return music
   return {
     ...music,
     notes: music.notes.map((note) => noteMoved(note, moves, from)),
     ...(music.spans ? { spans: music.spans.map((span) => spanMoved(span, moves, from)) } : {}),
-    ...(music.pedal
-      ? { pedal: music.pedal.map((event) => pedalMoved(event, moves, from)) }
-      : {}),
+    ...(music.pedal ? { pedal: music.pedal.map((event) => pedalMoved(event, moves, from)) } : {}),
   }
 }

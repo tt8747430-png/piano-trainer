@@ -68,12 +68,18 @@ const OLD_SONG = {
   layouts: {
     score: { staffSize: 6, labelShifts: OLD_SHIFTS },
     parts: { p1: { labelShifts: { title: { x: 0, y: 1 } } } },
-    custom: [{ id: 'c1', name: 'Mine', players: [], format: { labelShifts: { b1: { x: 0, y: 0 } } } }],
+    custom: [
+      { id: 'c1', name: 'Mine', players: [], format: { labelShifts: { b1: { x: 0, y: 0 } } } },
+    ],
   },
   flows: [
     {
       id: 'f1',
-      music: { ...MUSIC, staves: [{ notes: OLD_NOTES, spans: [OLD_SPAN] }], hands: { rh: OLD_NOTES } },
+      music: {
+        ...MUSIC,
+        staves: [{ notes: OLD_NOTES, spans: [OLD_SPAN] }],
+        hands: { rh: OLD_NOTES },
+      },
     },
   ],
 }
@@ -87,7 +93,11 @@ const NEW_SONG = {
   flows: [
     {
       id: 'f1',
-      music: { ...MUSIC, staves: [{ notes: NEW_NOTES, spans: [NEW_SPAN] }], hands: { rh: NEW_NOTES } },
+      music: {
+        ...MUSIC,
+        staves: [{ notes: NEW_NOTES, spans: [NEW_SPAN] }],
+        hands: { rh: NEW_NOTES },
+      },
     },
   ],
 }
@@ -158,7 +168,9 @@ describe('the step that makes every move one offset', () => {
         songs: [
           {
             ...OLD_SONG,
-            flows: [{ id: 'f1', music: { ...MUSIC, staves: [{ notes: OLD_NOTES, spans: [OLD_SPAN] }] } }],
+            flows: [
+              { id: 'f1', music: { ...MUSIC, staves: [{ notes: OLD_NOTES, spans: [OLD_SPAN] }] } },
+            ],
           },
         ],
         nextSong: 2,
@@ -181,7 +193,10 @@ describe('the step that makes every move one offset', () => {
     expect(historyMovesBecomeOneOffset({ moments: { two: [{ at: 1, music }] } })).toEqual({
       moments: {
         two: [
-          { at: 1, music: { flows: [{ id: 'f1', music: { ...MUSIC, staves: [{ notes: NEW_NOTES }] } }] } },
+          {
+            at: 1,
+            music: { flows: [{ id: 'f1', music: { ...MUSIC, staves: [{ notes: NEW_NOTES }] } }] },
+          },
         ],
       },
     })

@@ -34,11 +34,7 @@ import {
   spanAt,
   type Crossing,
 } from '@/shared/lib/music'
-import {
-  singleStaff,
-  staffPlace,
-  type TextStyles,
-} from '@/shared/lib/notation'
+import { singleStaff, staffPlace, type TextStyles } from '@/shared/lib/notation'
 import {
   defaultLyricsStaff,
   lyricsStaff,
@@ -69,7 +65,6 @@ import { type ScoreHeader } from './score-header'
 import { arrangePiece, ownChoice } from './arrange-piece'
 import { clefFor } from './clef-for'
 import { barsOf, chordsAt, forcesOf, startsIn, type PlacedBar } from './timeline'
-
 
 export interface DraftNote {
   readonly midi: Midi
@@ -553,4 +548,3 @@ export const singleStaffOf = (
   layer: Layer,
 ): DraftStaff | undefined =>
   layer === 'chords' || isHandLayer(layer) ? undefined : draft.staves[staffPlace(layer)]
-

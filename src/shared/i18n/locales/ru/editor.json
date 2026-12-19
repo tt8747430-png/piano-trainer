@@ -83,6 +83,12 @@
     "hidden": "Скрыто",
     "offset": "Смещение",
     "offsetValue": "X {{x}} · Y {{y}}",
+    "offsetLocal": "X {{x}} · Y {{y}} только в этом макете",
+    "applyToAllLayouts": "Применить ко всем макетам",
+    "resetInAllLayouts": "Сбросить во всех макетах",
+    "scope": "Где менять",
+    "local": "В этом макете",
+    "global": "Во всех макетах",
     "groups": {
       "fingering": "Аппликатура",
       "tuplets": "Триоли",
