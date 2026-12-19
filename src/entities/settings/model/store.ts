@@ -120,6 +120,7 @@ export function createSettingsStore({
       version: SETTINGS_VERSION,
       initial: {
         theme: 'system',
+        systemTextSize: true,
         locale: detectLocale(languages),
         practice: DEFAULT_PRACTICE,
         sound: DEFAULT_SOUND,
@@ -515,6 +516,8 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
   const saved = savedObject<SettingsState>(persisted)
   return {
     theme: isTheme(saved.theme) ? saved.theme : current.theme,
+    systemTextSize:
+      typeof saved.systemTextSize === 'boolean' ? saved.systemTextSize : current.systemTextSize,
     locale: isLocale(saved.locale) ? saved.locale : current.locale,
     practice: practiceToggles(saved.practice),
     sound: soundSettings(saved.sound),

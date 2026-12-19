@@ -129,3 +129,12 @@ describe('settings: timing offsets', () => {
     })
   })
 })
+
+describe('the system text size', () => {
+  it('follows the system by default, and keeps a saved choice', () => {
+    expect(opened(storageWith({})).getState().systemTextSize).toBe(true)
+    const saved = { state: { systemTextSize: false }, version: SETTINGS_VERSION }
+    const kept = opened(storageWith({ [SETTINGS_STORAGE_KEY]: JSON.stringify(saved) }))
+    expect(kept.getState().systemTextSize).toBe(false)
+  })
+})

@@ -268,6 +268,7 @@ export const DEFAULT_METRONOME: MetronomeSettings = {
 
 export interface SettingsState {
   theme: Theme
+  systemTextSize: boolean
   locale: Locale
   practice: PracticeToggles
   sound: SoundSettings

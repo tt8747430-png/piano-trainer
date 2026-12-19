@@ -273,5 +273,9 @@
   },
   "howToUse": {
     "title": "User guide"
+  },
+  "textSize": {
+    "system": "Use the system text size",
+    "systemHow": "Text grows and shrinks with your device’s text size setting"
   }
 }
