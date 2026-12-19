@@ -35,11 +35,11 @@ const drafted = collectionSchemas(false)
 
 export const collectionSchema = published.collection
 
-export type Collection = v.InferOutput<typeof published.collection>
+export type CollectionRow = v.InferOutput<typeof published.collection>
 export type BookCollection = v.InferOutput<typeof published.book>
 
-export const parseCollection = (id: string, body: unknown): Parsed<Collection> =>
+export const parseCollection = (id: string, body: unknown): Parsed<CollectionRow> =>
   parseRow(published.collection, id, body)
 
-export const parseCollectionDraft = (id: string, body: unknown): Parsed<Collection> =>
+export const parseCollectionDraft = (id: string, body: unknown): Parsed<CollectionRow> =>
   parseRow(drafted.collection, id, body)

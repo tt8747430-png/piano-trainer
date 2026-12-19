@@ -54,7 +54,7 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
    built-in song collections: `entries` as whole pieces), `entities/book` `Collection` (the content row's schema type
    for book, method, shelf, sheet set, song collection). The built-in song collections become library `Collection`s
    told apart by where they are saved (T6's rule), holding item ids; the book row type is renamed for what it is
-   (`CatalogRow`). Test: the library lists built-in and own collections through one type.
+   (`CollectionRow`, done). Test: the library lists built-in and own collections through one type.
 
 Size: about as large as T9+T10+T11 together (owner's question, 2026-12-19). Steps 1, 2, 3, 5 and 7 can be built
 without the owner; step 4 goes through the canvas.
