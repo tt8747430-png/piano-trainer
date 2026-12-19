@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: T26 screens merged; questions count; run verdict; harmony plan. Agents: T27 hand, organ sound, T31 worksheets, harmony refactor. Next: T33 rhythm by taps (plan)
+- Reached: 21/35 done (60%); T25 migrations applied; T26 done. Agents: T27, organ, T31, harmony. Next: T12 steps 4 and 6 (settings screens, properties panel) without canvas
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
@@ -164,7 +164,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T29] One inline editor on free Tiptap (`.claude/loop/consolidation/tasks.md` T29)
 - [ ] [consolidation-T31] Worksheets with an answer sheet (`.claude/loop/consolidation/tasks.md` T31)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
-- [ ] [consolidation-T33] Rhythm by taps, a Player mode that judges timing only (`.claude/loop/consolidation/tasks.md` T33)
+- [ ] [consolidation-T33] Rhythm by taps, a Player mode that judges timing only (`.claude/loop/consolidation/tasks.md` T33) (plan `t33-plan.md`; step 2 judge done; next: the `rhythm` mode in the Player (PlayerLayout band choice, RunLayout setup, use-player), the tap pad, results — next free agent)
 - [ ] [consolidation-T35] Chords from the microphone (`.claude/loop/consolidation/tasks.md` T35)
 
 ## Parked
