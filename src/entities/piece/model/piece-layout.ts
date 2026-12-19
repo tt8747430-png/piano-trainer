@@ -40,6 +40,8 @@ import {
   type TextStyles,
   BEAM_SLANTS,
   SLUR_CURVATURES,
+  CHORD_ALIGNS,
+  type ChordAlign,
   ENGRAVING_RANGE,
   ENGRAVING_MEASURES,
   MULTI_REST_STYLES,
@@ -156,6 +158,7 @@ export interface NotationRules {
   readonly hairpinThickness?: number
   readonly hairpinOpening?: number
   readonly chordDistance?: number
+  readonly chordAlign?: ChordAlign
   readonly lyricsDistance?: number
   readonly verseGap?: number
   readonly extenderThickness?: number
@@ -198,6 +201,7 @@ const STANDARD_NOTATION: FullNotation = {
   hairpinThickness: NOTATION_STYLE.hairpinThickness,
   hairpinOpening: NOTATION_STYLE.hairpinOpening,
   chordDistance: NOTATION_STYLE.chordDistance,
+  chordAlign: NOTATION_STYLE.chordAlign,
   lyricsDistance: NOTATION_STYLE.lyricsDistance,
   verseGap: NOTATION_STYLE.verseGap,
   extenderThickness: NOTATION_STYLE.extenderThickness,
@@ -227,6 +231,7 @@ export const NOTATION_RULES = [
   'tieThickness',
   'slurThickness',
   'slurCurvature',
+  'chordAlign',
   'graceScale',
   'ledgerThickness',
   'ledgerLength',
@@ -370,6 +375,7 @@ export function savedNotation(saved: unknown): NotationRules | undefined {
     keep(measure, inRange(saved[measure], ENGRAVING_RANGE[measure]))
   keep('beamSlant', oneOf(BEAM_SLANTS, saved.beamSlant))
   keep('slurCurvature', oneOf(SLUR_CURVATURES, saved.slurCurvature))
+  keep('chordAlign', oneOf(CHORD_ALIGNS, saved.chordAlign))
   keep('multiRestStyle', oneOf(MULTI_REST_STYLES, saved.multiRestStyle))
   keep('keyCancellation', oneOf(KEY_CANCELLATIONS, saved.keyCancellation))
   const stems = savedVoiceStems(saved.voiceStems)
@@ -545,6 +551,7 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   tieThickness: v.optional(within(ENGRAVING_RANGE.tieThickness)),
   slurThickness: v.optional(within(ENGRAVING_RANGE.slurThickness)),
   slurCurvature: v.optional(v.picklist(SLUR_CURVATURES)),
+  chordAlign: v.optional(v.picklist(CHORD_ALIGNS)),
   graceScale: v.optional(within(ENGRAVING_RANGE.graceScale)),
   ledgerThickness: v.optional(within(ENGRAVING_RANGE.ledgerThickness)),
   ledgerLength: v.optional(within(ENGRAVING_RANGE.ledgerLength)),

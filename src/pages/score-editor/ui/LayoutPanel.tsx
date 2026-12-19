@@ -61,6 +61,7 @@ import {
   type PointRange,
   BEAM_SLANTS,
   SLUR_CURVATURES,
+  CHORD_ALIGNS,
   ENGRAVING_RANGE,
   PERCENT_MEASURES,
   MULTI_REST_STYLES,
@@ -1208,6 +1209,15 @@ export function LayoutPanel() {
                 label: t(`layout.chordPlaceChoices.${each}`),
               }))}
               onChange={(chordPlace) => set({ chordPlace })}
+            />
+            <TitledSegmented
+              label={t('layout.chordAlign')}
+              value={layout.chordAlign}
+              options={CHORD_ALIGNS.map((each) => ({
+                value: each,
+                label: t(`layout.chordAlignChoices.${each}`),
+              }))}
+              onChange={(chordAlign) => setRule({ chordAlign })}
             />
             {printRow('majorSeventh', MAJOR_SEVENTHS, 0)}
             {printRow('minor', MINORS, 1)}

@@ -88,6 +88,8 @@ export {
   type TupletNumber,
   BEAM_SLANTS,
   SLUR_CURVATURES,
+  CHORD_ALIGNS,
+  type ChordAlign,
   ENGRAVING_RANGE,
   ENGRAVING_MEASURES,
   PERCENT_MEASURES,

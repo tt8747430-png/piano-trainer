@@ -765,6 +765,12 @@
       "staccatoLength": "Длительность стаккато",
       "staccatissimoLength": "Длительность стаккатиссимо",
       "accentStress": "Сила акцента"
+    },
+    "chordAlign": "Выравнивание по ноте",
+    "chordAlignChoices": {
+      "left": "По левому краю",
+      "center": "По центру",
+      "right": "По правому краю"
     }
   },
   "panel": {

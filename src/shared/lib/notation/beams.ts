@@ -51,6 +51,7 @@ export interface NotationStyle {
   readonly hairpinThickness: number
   readonly hairpinOpening: number
   readonly chordDistance: number
+  readonly chordAlign: ChordAlign
   readonly lyricsDistance: number
   readonly verseGap: number
   readonly extenderThickness: number
@@ -65,6 +66,8 @@ export interface NotationStyle {
   readonly bracketThickness: number
 }
 
+export const CHORD_ALIGNS = ['left', 'center', 'right'] as const
+export type ChordAlign = (typeof CHORD_ALIGNS)[number]
 export const BEAM_SLANTS = ['slanted', 'flat'] as const
 export type BeamSlant = (typeof BEAM_SLANTS)[number]
 export const SLUR_CURVATURES = ['curved', 'flat'] as const
@@ -150,6 +153,7 @@ export const NOTATION_STYLE: NotationStyle = {
   hairpinThickness: ENGRAVING_RANGE.hairpinThickness.standard,
   hairpinOpening: ENGRAVING_RANGE.hairpinOpening.standard,
   chordDistance: ENGRAVING_RANGE.chordDistance.standard,
+  chordAlign: 'left',
   lyricsDistance: ENGRAVING_RANGE.lyricsDistance.standard,
   verseGap: ENGRAVING_RANGE.verseGap.standard,
   extenderThickness: ENGRAVING_RANGE.extenderThickness.standard,
