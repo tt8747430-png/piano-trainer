@@ -663,6 +663,20 @@
       "major": "Major key",
       "minor": "Minor key"
     },
+    "texture": {
+      "label": "Texture",
+      "any": "Any",
+      "block": "Block chords",
+      "broken": "Broken chords",
+      "mixed": "Mixed"
+    },
+    "feel": {
+      "label": "Feel",
+      "any": "Any",
+      "straight": "Straight",
+      "swing": "Swing",
+      "syncopated": "Syncopated"
+    },
     "showNone": "Nothing to show",
     "noFavourites": "No favourites yet",
     "noneFiltered": "Nothing here matches these filters.",

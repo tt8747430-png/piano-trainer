@@ -1,9 +1,13 @@
-import { isCard, type Question } from './round-machine'
+import type { SavedAnswer } from '@/entities/progress'
+import type { Midi } from '@/shared/lib/music'
+import { givenOf, isCard, type Question, type RoundState } from './round-machine'
+import { savedOf } from './saved-question'
 
 interface AnsweredRound {
   readonly question: Question
   readonly correct: boolean
   readonly ms: number
+  readonly given?: string | readonly Midi[]
 }
 
 export interface RunState {
@@ -26,13 +30,19 @@ export const startRun = (rounds: number, now: number): RunState => ({
 
 export const runShown = (run: RunState, now: number): RunState => ({ ...run, shownAt: now })
 
-export function runAnswered(
-  run: RunState,
-  question: Question,
-  correct: boolean,
-  now: number,
-): RunState {
-  const answered = [...run.answered, { question, correct, ms: Math.max(0, now - run.shownAt) }]
+export function runAnswered(run: RunState, round: RoundState, now: number): RunState {
+  if (!round.result) return run
+  const { correct } = round.result
+  const given = givenOf(round)
+  const answered = [
+    ...run.answered,
+    {
+      question: round.question,
+      correct,
+      ms: Math.max(0, now - run.shownAt),
+      ...(given === undefined ? {} : { given }),
+    },
+  ]
   const streak = correct ? run.streak + 1 : 0
   return {
     ...run,
@@ -42,6 +52,14 @@ export function runAnswered(
     over: run.rounds > 0 && answered.length >= run.rounds,
   }
 }
+
+export const savedAnswers = (run: RunState): SavedAnswer[] =>
+  run.answered.map(({ question, correct, ms, given }) => ({
+    asked: savedOf(question),
+    correct,
+    ms: Math.round(ms),
+    ...(given === undefined ? {} : { given }),
+  }))
 
 export const stopRun = (run: RunState): RunState => ({ ...run, over: true })
 

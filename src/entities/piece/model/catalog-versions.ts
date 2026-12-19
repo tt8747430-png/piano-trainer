@@ -4,7 +4,7 @@ import { isPersonalSongId } from './personal/song'
 import { selectVersionSource, versionableEntry } from './selectors'
 import { baseOfVersion, type SongVersions } from './song-versions'
 import type { PiecesState, PiecesStore } from './store'
-import type { MusicPrints } from './types'
+import type { MusicChanges, MusicPrints } from './types'
 import { musicPrints } from './version-changes'
 
 interface Move {
@@ -53,6 +53,39 @@ export function versionsOnMusic(
   return { ...rest, list, ...(Object.keys(madeOn).length > 0 ? { madeOn } : {}) }
 }
 
+export interface PieceEdit {
+  readonly changes: MusicChanges
+  readonly madeOn?: MusicPrints
+}
+
+export function editsOnMusic(edit: PieceEdit, music: PieceMusic | undefined): PieceEdit {
+  if (!music) return edit
+  const now = musicPrints(music)
+  if (!edit.madeOn) return { changes: edit.changes, madeOn: now }
+  if (samePrints(edit.madeOn, now)) return edit
+  return { changes: changesRenumbered(edit.changes, edit.madeOn, now), madeOn: now }
+}
+
+type CatalogEdits = Pick<PiecesState, 'versions' | 'versionsMadeOn'>
+
+export function catalogEditsOnMusic(
+  state: CatalogEdits & Pick<PiecesState, 'songs'>,
+): CatalogEdits {
+  const was = state.versionsMadeOn ?? {}
+  const versions: Record<string, MusicChanges> = {}
+  const versionsMadeOn: Record<string, MusicPrints> = {}
+  let moved = Object.keys(was).some((id) => !Object.hasOwn(state.versions, id))
+  for (const [id, changes] of Object.entries(state.versions)) {
+    const madeOn = Object.hasOwn(was, id) ? was[id] : undefined
+    const edit = { changes, ...(madeOn ? { madeOn } : {}) }
+    const now = editsOnMusic(edit, selectVersionSource(state, id, 'original'))
+    if (now !== edit) moved = true
+    versions[id] = now.changes
+    if (now.madeOn) versionsMadeOn[id] = now.madeOn
+  }
+  return moved ? { versions, versionsMadeOn } : state
+}
+
 export function catalogVersionsOnMusic(
   state: Pick<PiecesState, 'songVersions' | 'songs'>,
 ): PiecesState['songVersions'] {
@@ -70,12 +103,16 @@ export function catalogVersionsOnMusic(
 
 export function keepCatalogVersionsOnMusic(store: PiecesStore): () => void {
   let checked: PiecesState['songVersions'] | undefined
+  let checkedEdits: PiecesState['versions'] | undefined
   const check = (): void => {
     const state = store.getState()
-    if (state.songVersions === checked) return
+    if (state.songVersions === checked && state.versions === checkedEdits) return
     const songVersions = catalogVersionsOnMusic(state)
+    const edits = catalogEditsOnMusic(state)
     checked = songVersions
+    checkedEdits = edits.versions
     if (songVersions !== state.songVersions) store.setState({ songVersions })
+    if (edits !== state) store.setState(edits)
   }
   check()
   return store.subscribe(check)

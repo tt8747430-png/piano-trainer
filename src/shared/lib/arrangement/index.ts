@@ -91,6 +91,7 @@ export {
   type EventPattern,
   type Figure,
   type FigureEvent,
+  type FigureToken,
   type HandNote,
   type NoteHand,
   type Pattern,

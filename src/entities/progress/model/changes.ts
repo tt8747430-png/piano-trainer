@@ -1,3 +1,4 @@
+import { ANSWERS_KEPT_PER_RUN, keptAnswers } from './answers'
 import { CHORD_HOLDS, keptHolds, keptLessons, type ChordLessonKey, type LessonKey } from './lessons'
 import { latestEvidence, stepCompletedBy } from './mastery'
 import { selectAnswers, selectIsLearned } from './selectors'
@@ -45,11 +46,12 @@ export function withRun(
     answered: run.answered,
     streak: run.streak,
     averageMs: run.averageMs,
+    ...(run.answers?.length ? { answers: run.answers.slice(-ANSWERS_KEPT_PER_RUN) } : {}),
     at: when,
   }
   return {
     ...state,
-    history: [kept, ...state.history].slice(0, HISTORY_KEPT),
+    history: keptAnswers([kept, ...state.history].slice(0, HISTORY_KEPT)),
     trainers: {
       ...state.trainers,
       [key]: {

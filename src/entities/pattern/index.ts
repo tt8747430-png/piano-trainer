@@ -23,6 +23,14 @@ export { PATTERN_NAME_MAX } from './model/personal/ids'
 export { readSharedPattern, type SharedPattern } from './model/shared-pattern'
 export type { BookPattern } from './model/book'
 export {
+  PATTERN_FEELS,
+  PATTERN_TEXTURES,
+  patternFacts,
+  type PatternFacts,
+  type PatternFeel,
+  type PatternTexture,
+} from './model/pattern-facts'
+export {
   catalogPatterns,
   catalogPatternSource,
   composePatterns,

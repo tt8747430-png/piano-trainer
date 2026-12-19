@@ -5,6 +5,7 @@ import {
   RECENT,
   type LibraryItem,
   type LibraryShown,
+  LIBRARY_FILTERS_OFF,
   type PracticeLibraryView,
 } from '@/features/manage-items'
 
@@ -12,8 +13,7 @@ export const PATTERN_VIEW: PracticeLibraryView = {
   q: '',
   sort: 'group',
   place: ALL,
-  stage: 'any',
-  mode: 'any',
+  ...LIBRARY_FILTERS_OFF,
 }
 
 export type FoldIcon = 'recent' | 'favourites' | 'book' | 'list'

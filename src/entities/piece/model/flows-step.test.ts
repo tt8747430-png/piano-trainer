@@ -89,7 +89,7 @@ describe('the step that puts a song’s music into movements', () => {
       }),
     )
     const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
-    expect(PIECES_VERSION).toBe(47)
+    expect(PIECES_VERSION).toBe(48)
     const two = state.versions.two && musicWithChanges(undefined, state.versions.two)
     expect(two).toMatchObject({ lines: ['{verse} C F'], players: SONG.players })
     const [read] = state.songs

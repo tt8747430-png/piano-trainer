@@ -36,15 +36,16 @@ import {
   type PersonalSong,
   type PersonalSongId,
 } from './personal/song'
-import type { MusicChanges, PieceId } from './types'
-import { changesOf } from './music-changes'
+import type { MusicChanges, MusicPrints, PieceId } from './types'
+import { changesOf, musicPrintsOf } from './music-changes'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 47
+export const PIECES_VERSION = 48
 const CHORD_SHEETS_TAKEN_AT = 45
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, MusicChanges>>
+  readonly versionsMadeOn?: Readonly<Record<PieceId, MusicPrints>>
   readonly songs: readonly PersonalSong[]
   readonly nextSong: number
   readonly annotations: Readonly<Record<string, readonly Annotation[]>>
@@ -113,8 +114,16 @@ function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState 
   const newLayout = current.newLayout ?? recovered.newLayout
   const liveTempo = together(recovered.liveTempo, current.liveTempo)
   const comments = together(recovered.comments, current.comments)
+  const versionsMadeOn = Object.fromEntries(
+    Object.keys({ ...recovered.versions, ...current.versions }).flatMap((id) => {
+      const from = Object.hasOwn(current.versions, id) ? current : recovered
+      const prints = from.versionsMadeOn?.[id]
+      return prints ? [[id, prints]] : []
+    }),
+  )
   return {
     versions: { ...recovered.versions, ...current.versions },
+    ...(Object.keys(versionsMadeOn).length > 0 ? { versionsMadeOn } : {}),
     songs: [...current.songs, ...added],
     nextSong: next,
     annotations: { ...recovered.annotations, ...current.annotations },
@@ -333,8 +342,15 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
     }),
   )
   const read = chordTracksOf(saved.chordTracks, tracks)
+  const versionsMadeOn: Record<PieceId, MusicPrints> = {}
+  if (isRecord(saved.versionsMadeOn))
+    for (const [id, value] of Object.entries(saved.versionsMadeOn)) {
+      const prints = Object.hasOwn(versions, id) ? musicPrintsOf(value) : null
+      if (prints) versionsMadeOn[id] = same(prints, current.versionsMadeOn?.[id])
+    }
   return {
     versions,
+    ...(Object.keys(versionsMadeOn).length > 0 ? { versionsMadeOn } : {}),
     songs,
     nextSong: Math.max(next, past, 1),
     annotations,

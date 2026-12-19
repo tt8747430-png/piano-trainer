@@ -144,6 +144,68 @@ describe('renumbering a version when the original gains or loses bars', () => {
     ])
   })
 
+  it('moves a changed staff with its staff when the original gains a staff above it', () => {
+    const changes = changesBetween(ORIGINAL, SIMPLER)
+    const withFlute = {
+      ...ORIGINAL,
+      flows: [
+        flow({
+          ...ORIGINAL.flows[0]?.music,
+          staves: [
+            { name: 'Flute', notes: 'E5/4 | E5/4 | E5/4 | E5/4' },
+            { name: 'Voice', notes: 'C5/4 | F4/4 | G4/4 | C5/4' },
+          ],
+        }),
+      ],
+    }
+    const renumbered = changesRenumbered(changes, barPrints(ORIGINAL), barPrints(withFlute))
+    expect(Object.keys(renumbered.flows?.f1?.staves?.at ?? {})).toEqual(['1'])
+    expect(changesApplied(withFlute, renumbered).flows).toMatchObject([
+      { music: { staves: [{ name: 'Flute' }, { notes: expect.stringContaining('G4/2 G4/2') }] } },
+    ])
+  })
+
+  it('moves a version’s slurs and hairpins with their bars, and drops one on a bar now gone', () => {
+    const slur = { kind: 'slur', from: { bar: 3, beat: '0' }, to: { bar: 4, beat: '0' } }
+    const hairpin = { kind: 'hairpin', from: { bar: 2, beat: '0' }, to: { bar: 2, beat: '2' } }
+    const changes = {
+      flows: {
+        f1: {
+          staves: { at: { 0: { set: { spans: [slur, hairpin] } } } },
+          set: { handSpans: { rh: [slur] } },
+        },
+      },
+    }
+    const inserted = {
+      ...ORIGINAL,
+      flows: [
+        flow({
+          ...ORIGINAL.flows[0]?.music,
+          staves: [{ name: 'Voice', notes: 'r/4 | C5/4 | F4/4 | G4/4 | C5/4' }],
+          hands: { rh: 'r/4 | E4/4 | A4/4 | B4/4 | E4/4', lh: 'C3/4 | F2/4 | G2/4 | C3/4' },
+        }),
+      ],
+    }
+    const moved = changesRenumbered(changes, barPrints(ORIGINAL), barPrints(inserted)).flows?.f1
+    const later = { kind: 'slur', from: { bar: 4, beat: '0' }, to: { bar: 5, beat: '0' } }
+    expect(moved?.staves?.at?.[0]?.set?.spans).toEqual([
+      later,
+      { ...hairpin, from: { bar: 3, beat: '0' }, to: { bar: 3, beat: '2' } },
+    ])
+    expect(moved?.set?.handSpans).toEqual({ rh: [later] })
+    const cut = {
+      ...ORIGINAL,
+      flows: [
+        flow({
+          ...ORIGINAL.flows[0]?.music,
+          staves: [{ name: 'Voice', notes: 'C5/4 | F4/4 | C5/4' }],
+        }),
+      ],
+    }
+    const dropped = changesRenumbered(changes, barPrints(ORIGINAL), barPrints(cut)).flows?.f1
+    expect(dropped?.staves?.at?.[0]?.set?.spans).toEqual([hairpin])
+  })
+
   it('reads the music’s bars as short prints, one per bar of each text, and reads them back', () => {
     const prints = barPrints(ORIGINAL)
     expect(prints.f1?.staves[0]).toHaveLength(4)

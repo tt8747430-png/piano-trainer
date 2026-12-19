@@ -12,6 +12,7 @@ export {
   type Question,
 } from './round-machine'
 export type { RunSummary } from './run'
+export { questionOf, savedOf } from './saved-question'
 export {
   CUSTOM_CHOICES,
   CUSTOM_OWN,

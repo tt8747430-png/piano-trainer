@@ -5,6 +5,7 @@ export {
   type QuizAnswer,
   type RunKey,
   type RunResult,
+  type SavedAnswer,
   type PracticeRun,
   type PlayedResult,
   type PlayedRun,
@@ -13,6 +14,7 @@ export {
   type StaffNote,
   type TrainerRecord,
 } from './model/types'
+export { ANSWERS_KEPT_PER_RUN, missedAnswers } from './model/answers'
 export { EVIDENCE_SIZE, knownCount, ratingOf, stillToKnow } from './model/mastery'
 export { WEAK_AFTER, weakestSkills, type WeakSkill } from './model/weakest'
 export {

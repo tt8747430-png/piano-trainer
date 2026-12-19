@@ -190,7 +190,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(47)
+    expect(PIECES_VERSION).toBe(48)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 
@@ -546,5 +546,14 @@ describe('the pieces store’s steps', () => {
     const state = opened(savedAt(46, { songVersions })).getState()
     expect(state.songVersions).toEqual(songVersions)
     expect(state.songVersions.house?.madeOn).toBeUndefined()
+  })
+
+  it('reads a version-47 save, whose edits of catalog pieces keep no music they were made on', () => {
+    const versions = {
+      house: { flows: { f1: { staves: { at: { 0: { notes: { at: { 3: ' F4/2 F4/2 ' } } } } } } } },
+    }
+    const state = opened(savedAt(47, { versions })).getState()
+    expect(state.versions).toEqual(versions)
+    expect(state.versionsMadeOn).toBeUndefined()
   })
 })

@@ -16,6 +16,7 @@ import {
   type ExerciseShelf,
 } from '@/entities/exercise'
 import type { ExercisePageSearch } from '@/pages/exercise'
+import { PATTERN_FEELS, PATTERN_TEXTURES } from '@/entities/pattern'
 import { KEY_MODES, PRACTICE_SORTS, type PracticeLibraryView } from '@/features/manage-items'
 import { isOneOf, readNote, readText, valueOr, wholeIn } from '@/shared/lib'
 import { noteParam, parseNoteInOctave, PIANO } from '@/shared/lib/music'
@@ -88,8 +89,12 @@ const PRACTICE_LIBRARY_DEFAULTS: PracticeLibraryView = {
   place: 'all',
   stage: 'any',
   mode: 'any',
+  texture: 'any',
+  feel: 'any',
 }
 const isKeyMode = isOneOf(KEY_MODES)
+const isTexture = isOneOf(PATTERN_TEXTURES)
+const isFeel = isOneOf(PATTERN_FEELS)
 const isPracticeSort = isOneOf(PRACTICE_SORTS)
 export function readPracticeLibrarySearch(raw: Raw): PracticeLibraryView {
   return {
@@ -101,6 +106,8 @@ export function readPracticeLibrarySearch(raw: Raw): PracticeLibraryView {
         : PRACTICE_LIBRARY_DEFAULTS.place,
     stage: isStage(raw.stage) ? raw.stage : PRACTICE_LIBRARY_DEFAULTS.stage,
     mode: isKeyMode(raw.mode) ? raw.mode : PRACTICE_LIBRARY_DEFAULTS.mode,
+    texture: isTexture(raw.texture) ? raw.texture : PRACTICE_LIBRARY_DEFAULTS.texture,
+    feel: isFeel(raw.feel) ? raw.feel : PRACTICE_LIBRARY_DEFAULTS.feel,
   }
 }
 export const PRACTICE_LIBRARY_KEPT = [

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { keepContent } from '@/shared/api/content'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { createMemoryStorage, isRecord } from '@/shared/lib'
-import { keepCatalogVersionsOnMusic, versionsOnMusic } from './catalog-versions'
+import { editsOnMusic, keepCatalogVersionsOnMusic, versionsOnMusic } from './catalog-versions'
 import type { PieceMusic } from './music'
 import { selectVersionMusic } from './selectors'
 import type { SongVersions } from './song-versions'
@@ -77,6 +77,33 @@ const houseWith = (notes: string) => {
   if (!HOUSE || !isRecord(HOUSE.body)) throw new Error('The fixture has the house')
   return { ...HOUSE, version: notes, body: { ...HOUSE.body, staves: [{ notes }] } }
 }
+
+describe('a learner’s own edit of a catalog piece when the catalog piece changes', () => {
+  const edit = { changes: versionChanges(CATALOG, MINE), madeOn: musicPrints(CATALOG) }
+  const bars = (moved: { readonly changes: typeof edit.changes }) =>
+    changedBars({
+      list: [{ id: 'v1', name: '', params: {}, changes: moved.changes }],
+      opens: 'v1',
+      next: 2,
+      names: {},
+    })
+
+  it('follows the bars the catalog piece gained', () => {
+    const moved = editsOnMusic(edit, TWO_BARS_BEFORE_BAR_3)
+    expect(bars(moved)).toEqual([5])
+    expect(moved.madeOn).toEqual(musicPrints(TWO_BARS_BEFORE_BAR_3))
+  })
+
+  it('stays the same edit while the piece is unchanged or gone', () => {
+    expect(editsOnMusic(edit, withNotes(BARS.join(' | ')))).toBe(edit)
+    expect(editsOnMusic(edit, undefined)).toBe(edit)
+  })
+
+  it('learns the music it is made on when that was not kept', () => {
+    const { madeOn: _madeOn, ...unknown } = edit
+    expect(editsOnMusic(unknown, CATALOG)).toEqual(edit)
+  })
+})
 
 describe('the pieces store of a device', () => {
   afterEach(() => keepContent([]))

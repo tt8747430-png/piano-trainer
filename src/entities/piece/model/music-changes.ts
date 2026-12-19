@@ -436,22 +436,79 @@ function handsMoved(
   return isEmpty(moved) ? undefined : moved
 }
 
+type BarMove = (bar: number) => number | undefined
+
+const barBeatMoved = (at: unknown, move: BarMove): unknown => {
+  if (!isRecord(at) || typeof at.bar !== 'number') return undefined
+  const to = move(at.bar - 1)
+  return to === undefined ? undefined : { ...at, bar: to + 1 }
+}
+
+function spansMoved(spans: unknown, move: BarMove): unknown {
+  if (!Array.isArray(spans)) return spans
+  return spans.flatMap((span: unknown) => {
+    if (!isRecord(span)) return []
+    const from = barBeatMoved(span.from, move)
+    const to = barBeatMoved(span.to, move)
+    return from && to ? [{ ...span, from, to }] : []
+  })
+}
+
+function setMoved<T extends FieldChanges>(
+  changes: T,
+  moves: Readonly<Record<string, (value: unknown) => unknown>>,
+): T {
+  const { set } = changes
+  if (!set) return changes
+  const moved = Object.fromEntries(
+    Object.entries(set).map(([field, value]) => [field, moves[field]?.(value) ?? value]),
+  )
+  return { ...changes, set: moved }
+}
+
+const handSpansMoved =
+  (before: HandPrints, after: HandPrints) =>
+  (value: unknown): unknown =>
+    isRecord(value)
+      ? Object.fromEntries(
+          Object.entries(value).map(([hand, spans]) => {
+            const which = HANDS.find((each) => each === hand)
+            return [hand, which ? spansMoved(spans, barsMoved(before[which], after[which])) : spans]
+          }),
+        )
+      : value
+
 function stavesMoved(
   changes: StavesChanges | undefined,
   before: readonly BarPrints[],
   after: readonly BarPrints[],
 ): StavesChanges | undefined {
   if (!changes) return undefined
+  const staffMoved = barsMoved(
+    before.map((bars) => bars.join(' ')),
+    after.map((bars) => bars.join(' ')),
+  )
   const at: Record<number, StaffChanges> = {}
   for (const [index, staff] of Object.entries(changes.at ?? {})) {
     const place = Number(index)
-    const notes = textMoved(staff.notes, before[place] ?? [], after[place] ?? [])
-    const { notes: _notes, ...fields } = staff
+    const to = staffMoved(place)
+    if (to === undefined) continue
+    const was = before[place] ?? []
+    const now = after[to] ?? []
+    const notes = textMoved(staff.notes, was, now)
+    const move = barsMoved(was, now)
+    const { notes: _notes, ...fields } = setMoved(staff, {
+      spans: (spans) => spansMoved(spans, move),
+    })
     const kept = { ...fields, ...(notes ? { notes } : {}) }
-    if (!isEmpty(kept)) at[place] = kept
+    if (!isEmpty(kept)) at[to] = kept
   }
+  const length =
+    changes.length === undefined
+      ? undefined
+      : Math.max(0, changes.length + after.length - before.length)
   const moved = {
-    ...(changes.length === undefined ? {} : { length: changes.length }),
+    ...(length === undefined ? {} : { length }),
     ...(isEmpty(at) ? {} : { at }),
   }
   return isEmpty(moved) ? undefined : moved
@@ -462,7 +519,16 @@ function flowMoved(changes: FlowChanges, before: FlowPrints, after: FlowPrints):
   const staves = stavesMoved(changes.staves, before.staves, after.staves)
   const hands = handsMoved(changes.hands, before.hands, after.hands)
   const ossia = handsMoved(changes.ossia, before.ossia, after.ossia)
-  const { lines: _lines, staves: _staves, hands: _hands, ossia: _ossia, ...fields } = changes
+  const {
+    lines: _lines,
+    staves: _staves,
+    hands: _hands,
+    ossia: _ossia,
+    ...fields
+  } = setMoved(changes, {
+    handSpans: handSpansMoved(before.hands, after.hands),
+    ossiaSpans: handSpansMoved(before.ossia, after.ossia),
+  })
   return {
     ...fields,
     ...(lines ? { lines } : {}),

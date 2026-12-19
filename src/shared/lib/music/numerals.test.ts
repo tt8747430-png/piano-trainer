@@ -107,7 +107,15 @@ describe('augmented sixths written by name', () => {
     expect(chordsOf('Fr+6 V', 'Am')).toEqual(['F7♭5', 'E7'])
   })
 
+  it('reads It+6 as the seventh without its fifth on the lowered sixth', () => {
+    expect(chordsOf('iv It+6 V', 'Cm')).toEqual(['Fm7', 'A♭7(omit5)', 'G7'])
+  })
+
   it('writes them back by name', () => {
-    expect((parseNumerals('Ger+6 Fr+6') ?? []).map(numeralText)).toEqual(['Ger+6', 'Fr+6'])
+    expect((parseNumerals('Ger+6 Fr+6 It+6') ?? []).map(numeralText)).toEqual([
+      'Ger+6',
+      'Fr+6',
+      'It+6',
+    ])
   })
 })
