@@ -36,10 +36,11 @@ import {
   type FolderSheetTarget,
   type Moving,
 } from '@/features/manage-items'
-import { useLocale } from '@/shared/i18n'
+import { useKeyName, useLocale } from '@/shared/i18n'
+import { parseKey } from '@/shared/lib/music'
 import type { CarryTarget } from '@/widgets/collection'
 import { libraryView } from './library-view'
-import type { SongsFilter } from './songs-filter'
+import type { SongKey, SongsFilter } from './songs-filter'
 
 export type Chosen = `folder:${CollectionId}` | `song:${PieceId}`
 export const folderKey = (id: CollectionId): Chosen => `folder:${id}`
@@ -90,6 +91,14 @@ export function useLibraryPage(
     },
     [details, tPiece],
   )
+  const nameOfKey = useKeyName()
+  const keyName = useCallback(
+    (key: SongKey) => {
+      const parsed = parseKey(key)
+      return parsed ? nameOfKey(parsed) : key
+    },
+    [nameOfKey],
+  )
   const practised = useProgress(selectPractised)
   const learnedSteps = useProgress(selectLearned)
   const folderName = useFolderName()
@@ -126,6 +135,7 @@ export function useLibraryPage(
         allSongs: t('table.songs'),
         addedOf,
         detailWords,
+        keyName,
       },
       { tree, everySong: !tree && !selecting, favouritesOnly },
     )
@@ -143,6 +153,7 @@ export function useLibraryPage(
     practised,
     addedOf,
     detailWords,
+    keyName,
     t,
     tree,
     selecting,
@@ -204,6 +215,7 @@ export function useLibraryPage(
   return {
     layout,
     view,
+    keyName,
     favourites,
     pending,
     open: setPending,

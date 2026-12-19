@@ -10,7 +10,7 @@ import {
 } from '@/entities/library'
 import { entryAuthor, entryWords, type Entry, type PieceId } from '@/entities/piece'
 import { matchesQuery } from '@/shared/lib'
-import type { SongsFilter } from './songs-filter'
+import type { SongKey, SongsFilter } from './songs-filter'
 
 interface SongGroup {
   readonly key: string
@@ -26,6 +26,11 @@ interface FolderView {
   readonly learned: number
 }
 
+interface KeyCount {
+  readonly key: SongKey
+  readonly count: number
+}
+
 interface LibraryView {
   readonly folders: readonly FolderView[]
   readonly here: FolderView | null
@@ -34,6 +39,7 @@ interface LibraryView {
   readonly shown: number
   readonly hidden: number
   readonly filtering: boolean
+  readonly keys: readonly KeyCount[]
 }
 
 export interface ViewLookups {
@@ -48,9 +54,26 @@ export interface ViewLookups {
   readonly allSongs: string
   readonly addedOf: (id: PieceId) => string | null
   readonly detailWords: (id: PieceId) => readonly string[]
+  readonly keyName: (key: SongKey) => string
 }
 
-const isFiltering = (filter: SongsFilter): boolean => filter.q.trim() !== ''
+const isFiltering = (filter: SongsFilter): boolean => filter.q.trim() !== '' || filter.key !== 'any'
+
+const songKey = (entry: Entry): SongKey | null => (entry.key === 'open' ? null : entry.key)
+
+function keyCounts(
+  entries: readonly Entry[],
+  { keyName, compare }: Pick<ViewLookups, 'keyName' | 'compare'>,
+): KeyCount[] {
+  const counts = new Map<SongKey, number>()
+  for (const entry of entries) {
+    const key = songKey(entry)
+    if (key !== null) counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return [...counts]
+    .map(([key, count]) => ({ key, count }))
+    .toSorted((a, b) => b.count - a.count || compare(keyName(a.key), keyName(b.key)))
+}
 
 function sortSongs(
   entries: readonly Entry[],
@@ -103,8 +126,10 @@ export function libraryView(
     favouritesOnly?: boolean
   } = {},
 ): LibraryView {
+  const inPlace = (entry: Entry) => !favouritesOnly || lookups.favourites.has(entry.id)
   const keeps = (entry: Entry) =>
-    (!favouritesOnly || lookups.favourites.has(entry.id)) &&
+    inPlace(entry) &&
+    (filter.key === 'any' || songKey(entry) === filter.key) &&
     matchesQuery([...entryWords(entry), ...lookups.detailWords(entry.id)], filter.q)
   const entries = (ids: readonly PieceId[]) =>
     ids.flatMap((id) => {
@@ -201,5 +226,6 @@ export function libraryView(
     shown,
     hidden: filtering ? total - shown : 0,
     filtering,
+    keys: keyCounts(scope.filter(inPlace), lookups),
   }
 }

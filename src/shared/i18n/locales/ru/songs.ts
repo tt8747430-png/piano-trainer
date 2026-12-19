@@ -14,6 +14,16 @@ export const songs: LocaleResources['songs'] = {
   noChart: 'Аккорды недоступны',
   emptyQuery: 'По запросу «{{query}}» ничего не найдено.',
   emptyQueryLine: 'Проверьте написание или попробуйте название песни либо имя композитора.',
+  filter: {
+    anyKey: 'Любая',
+    show_one: 'Показать {{count}} песню',
+    show_few: 'Показать {{count}} песни',
+    show_many: 'Показать {{count}} песен',
+    show_other: 'Показать {{count}} песни',
+    showNone: 'Нечего показать',
+    empty: 'Здесь нет песен, подходящих под эти фильтры.',
+    emptyLine: 'Сбросьте фильтры, чтобы увидеть все песни.',
+  },
   places: {
     emptyFavourites: 'Пока нет избранного',
     emptyFavouritesLine: 'Здесь появятся песни, которые вы отметите как избранные.',

@@ -19,6 +19,16 @@ export function LibraryEmpty({
 }) {
   const { t } = useTranslation('songs')
   const { t: common } = useTranslation('common')
+  if (page.view.filtering && filter.key !== 'any')
+    return (
+      <Said
+        quiet
+        icon={SearchX}
+        title={t('filter.empty')}
+        description={t('filter.emptyLine')}
+        action={<Button onClick={onClear}>{common('library.clearFilters')}</Button>}
+      />
+    )
   if (page.view.filtering)
     return (
       <Said

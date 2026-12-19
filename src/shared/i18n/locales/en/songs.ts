@@ -12,6 +12,14 @@ export const songs = {
   noChart: 'Chart not available',
   emptyQuery: 'No songs match “{{query}}”.',
   emptyQueryLine: 'Check the spelling, or try a song’s title or its composer.',
+  filter: {
+    anyKey: 'Any',
+    show_one: 'Show {{count}} song',
+    show_other: 'Show {{count}} songs',
+    showNone: 'Nothing to show',
+    empty: 'No songs here match these filters.',
+    emptyLine: 'Clear the filters to see every song.',
+  },
   places: {
     emptyFavourites: 'No favourites yet',
     emptyFavouritesLine: 'The songs you mark as favourite show here.',

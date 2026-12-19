@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest'
+import type { LibraryLayout, ShelvedFolder } from '@/entities/library'
+import type { Entry, KeyText } from '@/entities/piece'
+import { libraryView, type ViewLookups } from './library-view'
+import { NO_FILTER, type SongKey, type SongsFilter } from './songs-filter'
+
+const listing = (id: string, key: KeyText): Entry => ({
+  kind: 'listing',
+  id,
+  title: id,
+  key,
+  meter: '4/4',
+})
+
+const SONGS = [
+  listing('let-it-be', 'C'),
+  listing('twinkle', 'C'),
+  listing('amazing-grace', 'G'),
+  listing('fur-elise', 'Am'),
+  listing('clair-de-lune', 'Db'),
+  listing('jingle-bells', 'G'),
+  listing('my-first-song', 'C'),
+  listing('sketch', 'open'),
+]
+const byId = new Map(SONGS.map((entry) => [entry.id, entry]))
+
+const hymns: ShelvedFolder = {
+  id: 'hymns',
+  name: 'Hymns',
+  look: { picture: 'church', paint: 'sky' },
+  parent: null,
+  items: ['amazing-grace', 'jingle-bells', 'let-it-be', 'sketch'],
+}
+const LAYOUT: LibraryLayout = {
+  folders: [hymns],
+  home: ['twinkle', 'fur-elise', 'clair-de-lune', 'my-first-song'],
+  archive: [],
+  trash: [],
+}
+
+const NAMES: Partial<Record<SongKey, string>> = {
+  C: 'C major',
+  G: 'G major',
+  Am: 'A minor',
+  Db: 'D♭ major',
+}
+const compare = (a: string, b: string) => a.localeCompare(b)
+const LOOKUPS: ViewLookups = {
+  entryOf: (id) => byId.get(id),
+  titleOf: (entry) => entry.title,
+  folderName: (folder) => folder.name,
+  favourites: new Set(['let-it-be', 'amazing-grace']),
+  learned: new Set(),
+  opened: [],
+  compare,
+  home: 'Songs',
+  allSongs: 'Songs',
+  addedOf: () => null,
+  detailWords: () => [],
+  keyName: (key) => NAMES[key] ?? key,
+}
+
+const view = (
+  filter: SongsFilter,
+  place: string | null = null,
+  options: { favouritesOnly?: boolean } = {},
+) => libraryView(LAYOUT, place, filter, 'title', 'ascending', LOOKUPS, { tree: true, ...options })
+const ids = (shown: ReturnType<typeof view>) =>
+  shown.groups.flatMap((group) => group.entries.map((entry) => entry.id))
+
+describe('libraryView by key', () => {
+  it('keeps only the songs in the chosen key', () => {
+    const shown = view({ ...NO_FILTER, key: 'C' })
+    expect(ids(shown)).toEqual(['let-it-be', 'my-first-song', 'twinkle'])
+    expect(shown.filtering).toBe(true)
+    expect(shown.hidden).toBe(5)
+  })
+
+  it('keeps songs without a key only when no key is chosen', () => {
+    expect(ids(view(NO_FILTER))).toContain('sketch')
+    expect(ids(view({ ...NO_FILTER, key: 'G' }))).not.toContain('sketch')
+  })
+
+  it('counts each key in scope, most first, then by name, leaving out songs without a key', () => {
+    expect(view(NO_FILTER).keys).toEqual([
+      { key: 'C', count: 3 },
+      { key: 'G', count: 2 },
+      { key: 'Am', count: 1 },
+      { key: 'Db', count: 1 },
+    ])
+  })
+
+  it('counts the whole scope whatever key is chosen', () => {
+    expect(view({ ...NO_FILTER, key: 'Am' }).keys).toEqual(view(NO_FILTER).keys)
+  })
+
+  it('filters and counts within a playlist', () => {
+    const shown = view({ ...NO_FILTER, key: 'G' }, 'hymns')
+    expect(ids(shown)).toEqual(['amazing-grace', 'jingle-bells'])
+    expect(shown.keys).toEqual([
+      { key: 'G', count: 2 },
+      { key: 'C', count: 1 },
+    ])
+  })
+
+  it('counts only the favourites in Favourites', () => {
+    expect(view(NO_FILTER, null, { favouritesOnly: true }).keys).toEqual([
+      { key: 'C', count: 1 },
+      { key: 'G', count: 1 },
+    ])
+  })
+
+  it('combines the key with the search', () => {
+    expect(ids(view({ q: 'twin', key: 'C' }))).toEqual(['twinkle'])
+    expect(ids(view({ q: 'twin', key: 'G' }))).toEqual([])
+  })
+})
