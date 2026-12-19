@@ -16,6 +16,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-20; local session) "Check the progress of the other agents also, and clean up all the processes and such things to speed up the MacBook."
 - [ ] (owner, 2026-12-20; local session) "In the content, not the contact." + "Remember how you import the contact, not baked in the app, like you did with the TypeScript? Use a proper format like JSON or other best practices." (Glossary: a database content row (document `glossary`) written from a JSON source, not app code.)
 - [ ] (owner, 2026-12-20; local session) "Prioritize also: the contact from other apps; the T8 to be finished; the T12 to be finished; the T21 and T18; the T20" (Read as: T24 content from other apps first, then T8, T12, T21, T18, T20; the queue reordered.)
 - [ ] (owner, 2026-12-20; local session) "Make all the database changes you need." (Done: T25 migrations 20261220120000 + 20261220120100 applied; brushes on jazz ballad and jazz waltz; credits.)
