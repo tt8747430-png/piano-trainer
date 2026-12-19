@@ -43,7 +43,7 @@ import { useStavesFollowDraft } from '../model/use-editor-staves'
 import { useFingerTaps } from '@/shared/lib/finger-taps'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 import type { EditorTarget } from '../model/editor-target'
-import { useEditorShortcutList } from '../model/use-editor-shortcut-list'
+import { useCommandShortcuts } from '../model/use-command-shortcuts'
 import { usePalettePanel } from '../model/use-palette-panel'
 import { useScoreEditor } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
@@ -65,6 +65,8 @@ import type { EditorDraft } from '../model/editor-draft'
 import { EditActions } from './EditActions'
 import { EditorChordView } from './EditorChordView'
 import { GoToBar } from './GoToBar'
+import { MapPitchesDialog } from './MapPitchesDialog'
+import { TransformScaleDialog } from './TransformScaleDialog'
 import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
 import { NotationsZone, PaletteSheet } from './EditorPalette'
@@ -147,13 +149,7 @@ function EditorScreen({
   const [printing, setPrinting] = useState(false)
   const [zoom, setZoom] = useState<CanvasZoom | null>(null)
   const [hand, setHand] = useState(false)
-  useEditorShortcutList({
-    tool: editor.actions.runTool,
-    play: editor.actions.togglePlay,
-    replay: editor.actions.replay,
-    zoom,
-    hand: () => setHand((on) => !on),
-  })
+  useCommandShortcuts(editor.actions.run, { zoom, hand: () => setHand((on) => !on) })
   const panel = usePalettePanel()
   const idle = editor.takes.stage === 'idle'
   const settings = useSettingsStoreApi()
@@ -331,6 +327,12 @@ function EditorScreen({
                 )}
                 <div className="pointer-events-none absolute inset-0 z-30">
                   <GoToBar />
+                  {editor.view.dialog === 'transformScale' ? (
+                    <TransformScaleDialog onClose={() => editor.view.setDialog(null)} />
+                  ) : null}
+                  {editor.view.dialog === 'mapPitches' ? (
+                    <MapPitchesDialog onClose={() => editor.view.setDialog(null)} />
+                  ) : null}
                   <div className="absolute inset-x-0 top-2 flex justify-center px-2">
                     <div className="pointer-events-auto w-full max-w-md">
                       <UnsavedNotice />

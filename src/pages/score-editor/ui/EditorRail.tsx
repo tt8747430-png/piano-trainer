@@ -19,7 +19,7 @@ import { useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback
 import { setScoreView } from '@/features/preferences'
 import { RailActions } from '@/features/shortcuts-help'
 import { useSectionKeys } from './use-section-keys'
-import { keysSaid, modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { cn, elementIn, SLOT_HOOK, useSetSearch } from '@/shared/lib'
 import {
   Rail,
@@ -42,6 +42,10 @@ import {
   ViewPanel,
 } from '@/widgets/player-setup'
 import { controlsFor } from '@/widgets/player'
+import type { CommandId } from '@/features/edit-score'
+import { commandKeysSaid } from '../model/command-shortcuts'
+import { useCommandLabel } from '../model/use-command'
+import { useEditorKeys } from '../model/use-editor-keys'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorMusicView } from '../model/use-editor-music-view'
@@ -68,6 +72,13 @@ const PLACES: readonly {
   { panel: 'audio', icon: Volume2 },
 ]
 
+const RAIL_EDITS = [
+  { command: 'score/undo', icon: Undo2 },
+  { command: 'score/redo', icon: Redo2 },
+  { command: 'score/copy', icon: Copy },
+  { command: 'score/paste', icon: Clipboard },
+] as const satisfies readonly { command: CommandId; icon: LucideIcon }[]
+
 const FLOAT_AT = { right: 32, top: 152 }
 const FLOAT_HEIGHT = 640
 const FLOAT_LEAST = 240
@@ -89,10 +100,7 @@ export function EditorRail({
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
   const { actions, takes } = useScoreEditorContext()
-  const mac = useShortcutsPlatform()
-  const caps = modifierCaps(mac)
   const recording = takes.stage !== 'idle'
-  const keys = (...each: string[]) => keysSaid(each, mac)
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const toggle = (place: Exclude<EditorPanel, 'none'>) => onPanel(panel === place ? 'none' : place)
   useSectionKeys((category) => {
@@ -114,37 +122,17 @@ export function EditorRail({
       run: () => onPanel(panel === 'none' ? 'notation' : 'none'),
     },
   ])
-  const clip = (edit: 'copy' | 'paste') => () => actions.dispatch({ type: 'clip', edit })
-  const edits: SearchedAction[] = [
-    {
-      id: 'undo',
-      label: t('editor:undo'),
-      icon: Undo2,
-      keys: keys(caps.mod, 'Z'),
-      run: () => actions.dispatch({ type: 'undo' }),
+  const labelOf = useCommandLabel()
+  const editorKeys = useEditorKeys()
+  const edits: SearchedAction[] = RAIL_EDITS.map(({ command, icon }) => ({
+    id: command,
+    label: labelOf(command),
+    icon,
+    keys: commandKeysSaid(command, editorKeys),
+    run: () => {
+      actions.run(command, 'pointer')
     },
-    {
-      id: 'redo',
-      label: t('editor:redo'),
-      icon: Redo2,
-      keys: keys(caps.shift, caps.mod, 'Z'),
-      run: () => actions.dispatch({ type: 'redo' }),
-    },
-    {
-      id: 'copy',
-      label: t('editor:copy'),
-      icon: Copy,
-      keys: keys(caps.mod, 'C'),
-      run: clip('copy'),
-    },
-    {
-      id: 'paste',
-      label: t('editor:paste'),
-      icon: Clipboard,
-      keys: keys(caps.mod, 'V'),
-      run: clip('paste'),
-    },
-  ]
+  }))
   const acts: SearchedAction[] = [
     ...(recording ? [] : edits),
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },

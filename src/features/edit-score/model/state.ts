@@ -1,5 +1,6 @@
 import type { PlaybackOptions } from '@/shared/lib/arrangement'
 import type { MovementEdit } from './movements'
+import type { CommandId } from './commands'
 import type {
   ChordLook,
   CurveSide,
@@ -71,6 +72,7 @@ import type { TempoFlag } from './bar-changes'
 import { DEFAULT_GRID } from './grid'
 
 export interface Snapshot {
+  readonly command: CommandId | null
   readonly draft: Draft
   readonly caret: Tick
   readonly layer: Layer
@@ -521,6 +523,7 @@ export type EditorAction =
   | { readonly type: 'redo' }
 
 export const initialEditor = (draft: Draft, insert = false): EditorState => ({
+  command: null,
   draft,
   caret: 0,
   layer: topStaff(draft),

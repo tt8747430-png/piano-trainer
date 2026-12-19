@@ -250,8 +250,6 @@
   "scoreMenu": {
     "dynamics": "Dynamics",
     "label": "Score menu",
-    "chord": "Chord symbol",
-    "dynamic": "Dynamic",
     "open": "Open the menu at the caret",
     "pasteSpecial": "Paste special",
     "noteInput": "Note input",
@@ -1149,8 +1147,7 @@
     },
     "voice": {
       "voice": "Create voice",
-      "slash": "Create slash voice",
-      "next": "Next voice"
+      "slash": "Create slash voice"
     },
     "grace": {
       "label": "Grace notes",
@@ -1293,7 +1290,6 @@
     "cancel": "Cancel",
     "apply": "Transform"
   },
-  "rotate": "Rotate",
   "rotateLeft": "Rotate left",
   "rotateRight": "Rotate right",
   "halve": "Halve durations",
@@ -1580,8 +1576,6 @@
     "chord": "Enter a chord symbol",
     "lyrics": "Enter lyrics",
     "fingering": "Enter fingering",
-    "undo": "Undo",
-    "redo": "Redo",
     "redoOther": "Redo (other key)",
     "grid": "Make the rhythmic grid coarser or finer",
     "clip": "Copy, cut or paste the selection"
@@ -1785,9 +1779,15 @@
     "replyLine": "  ↳ {{when}}: {{text}}",
     "fileName": "{{title}} comments"
   },
+  "scrub": {
+    "back": "Scrub back",
+    "on": "Scrub on"
+  },
   "grid": {
     "title": "Rhythmic grid",
-    "short": "Grid: {{value}}"
+    "short": "Grid: {{value}}",
+    "coarser": "Coarser grid",
+    "finer": "Finer grid"
   },
   "intensity": {
     "align": "Align dynamics",

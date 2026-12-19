@@ -11,14 +11,6 @@ export {
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
 } from './model/bar-marks'
-export {
-  canPasteArticulations,
-  canPasteIntoVoice,
-  canPasteScaled,
-  canSwapClip,
-  copyTarget,
-  whyNoPaste,
-} from './model/clip-edits'
 export { chordSuggestions, movedChord, movesChordAlone } from './model/chords'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
 export { noteRows, selectedStaves } from './model/chord-note'
@@ -53,19 +45,13 @@ export {
 } from './model/state'
 export type { MovementEdit } from './model/movements'
 export {
-  canTie,
-  carriesAccidental,
   carriesQuarterTone,
   carriesMicrotone,
   carriesNaturalSign,
-  carriesAccidentals,
-  canSplit,
-  canMeetNext,
   type NaturalSign,
   type PitchMap,
   type ScaleOf,
   notesAt,
-  rotatable,
   notesOf,
   startNear,
 } from './model/notes'
@@ -74,7 +60,6 @@ export { tempoChangeAt, type TempoFlag } from './model/bar-changes'
 export { createEditorStore, type EditorStore } from './model/store'
 export { overdubVoice, takeParts, type TakeInto } from './model/take-edits'
 export {
-  takesDot,
   takesTuplet,
   tupletChosen,
   TUPLET_WORDS,
@@ -93,11 +78,7 @@ export {
 export {
   canMergePedalLines,
   canSplitPedalLines,
-  hasMark,
-  hasPedal,
-  hasPedalLevel,
   type MarkChoice,
-  characterFlagsOf,
   type TextFlag,
 } from './model/marks'
 export {
@@ -120,7 +101,6 @@ export {
 export {
   caretLine,
   movedSyllable,
-  singsHere,
   sungAt,
   sungFrom,
   sungNear,
@@ -128,33 +108,18 @@ export {
   verseCount,
   verseText,
 } from './model/lyrics'
-export { lineDrawn, type Line } from './model/lines'
-export {
-  beamedAs,
-  beamMarked,
-  flagApplies,
-  flaggedAs,
-  headOf,
-  flippable,
-  type NoteFlag,
-} from './model/stems'
+export { type Line } from './model/lines'
+export { beamedAs, beamMarked, flagApplies, flaggedAs, headOf, type NoteFlag } from './model/stems'
 export { chosenSpans, spanFlagApplies, spanFlaggedAs } from './model/span-flags'
 export { SPAN_FLAGS, type SpanFlag } from './model/spans'
 export { passesLimited, playedOnPass } from './model/passes'
-export { canScale } from './model/scale'
-export { canExplode, canImplode } from './model/explode'
-export { canFillSlashes } from './model/slashes'
-export { canRealizeChords } from './model/realize'
-export { canRemoveTime } from './model/remove-time'
 
 export { transpose } from './model/settings'
 export { firstLine } from './model/first-line'
 export { draftChanges, recordMoment } from './model/moments'
 export { ACCOMPANY_SCOPES, scopeSpan, type AccompanyScope } from './model/accompany'
-export { canNameChords } from './model/named-chords'
-export { canResetPositions } from './model/reset-positions'
-export { canEditOssia, type OssiaEdit } from './model/ossia'
-export { undoSteps } from './model/history'
+export { type OssiaEdit } from './model/ossia'
+export { undoSteps, type UndoStep } from './model/history'
 
 export {
   chartStart,
@@ -218,3 +183,25 @@ export { NewCourseSheet } from './ui/NewCourseSheet'
 export { VOICE_PAIRS, type VoicePair } from './model/voices'
 export { chosenVelocity } from './model/velocity'
 export { canDivide, DIVISIONS_MOST } from './model/instruments'
+export {
+  COMMAND_LIST,
+  commandDoes,
+  commandFor,
+  commandOf,
+  commandState,
+  scopeOf,
+  type Command,
+  type CommandId,
+  type CommandState,
+  type CommandVia,
+  type EditorKeys,
+  type EditorText,
+  type KeyCombo,
+  type PageAct,
+  type PageState,
+} from './model/commands'
+export { combosOf, comboOf, commandAt, commandCaps } from './model/command-keys'
+export { HELP_ROWS, type HelpCaps, type HelpRow } from './model/command-help'
+export { fieldClosedBy, type FieldKind, type FieldsShown } from './model/fields'
+export { markOn } from './model/mark-on'
+export { chosenMarks } from './model/chosen-marks'

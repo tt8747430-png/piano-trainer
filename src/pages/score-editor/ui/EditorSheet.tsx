@@ -116,7 +116,7 @@ export function EditorSheet({
   const {
     store,
     heard,
-    actions: { dispatch },
+    actions: { dispatch, run },
     view,
   } = useScoreEditorContext()
   const playhead = useHeardPlayhead(heard)
@@ -441,9 +441,11 @@ export function EditorSheet({
         dispatch({ type: 'placeMark', along, by, joins })
         return true
       },
-      onFlip: () => dispatch({ type: 'flip' }),
+      onFlip: () => {
+        run('score/flip', 'pointer')
+      },
       onRemove: () => {
-        if (mark) dispatch({ type: 'delete' })
+        if (mark) run('score/delete', 'pointer')
       },
       onCopy: (tick: Tick, layer: NoteLayer) => dispatch({ type: 'copyTo', tick, layer }),
       onArch: (depth: number, joins: boolean) => {
@@ -474,7 +476,7 @@ export function EditorSheet({
         return true
       },
     }),
-    [mark, moreMarks, dispatch, store],
+    [mark, moreMarks, dispatch, run, store],
   )
   const comments = useComments()
   const chosenComment = useCommentForm((state) => state.chosen)

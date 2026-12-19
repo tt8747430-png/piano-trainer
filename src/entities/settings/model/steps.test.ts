@@ -3,6 +3,7 @@ import { createMemoryStorage } from '@/shared/lib'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 import {
   barsAndChordSymbolsRenamed,
+  paletteNamesBecomeCommands,
   personalLibraryFoldRenamed,
   countdownHeard,
   countInBecomesCountdown,
@@ -232,5 +233,27 @@ describe('settings version 85 to 86', () => {
   it('leaves a save it cannot read as it is', () => {
     expect(playlistBarsRenamed('broken')).toBe('broken')
     expect(playlistBarsRenamed({ bars: 'broken' })).toStrictEqual({ bars: 'broken' })
+  })
+})
+
+describe('settings version 86 to 87', () => {
+  it('names the recent palette tiles by their command, keeping catalogue marks', () => {
+    expect(
+      paletteNamesBecomeCommands({
+        paletteRecent: ['quarter', 'articulation:staccato', 'slur', 'dynamic:mf', 'chord'],
+      }),
+    ).toStrictEqual({
+      paletteRecent: [
+        'score/value-quarter',
+        'score/articulation-staccato',
+        'score/line-slur',
+        'dynamic:mf',
+        'score/field-chord',
+      ],
+    })
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(paletteNamesBecomeCommands('broken')).toBe('broken')
   })
 })
