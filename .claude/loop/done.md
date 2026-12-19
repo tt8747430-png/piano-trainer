@@ -460,3 +460,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T8b] Chord sheets become songs, on T8's bar marks (`.claude/loop/consolidation/t7-plan.md` step 3) (merged 2026-12-20; cloud chord_sheets row read into songs on sync)
 - [x] [rename-folders] Folder → Playlist in the library's code model (entities/library, pt-library v11 step, routes /songs/folders, table shared_folders, search kind), ~120 files; with T12 (merged 2026-12-20; library 12, settings 86, views 4; migration 060000 live; open: ids folder-N → playlist-N, playlist icon)
 - [x] [consolidation-T34] Songs filter by key (573a71f38) and borrowed chords in the Next chord sheet (0cc4d9479), 2026-12-20
+- [x] [consolidation-T26] Pattern Texture and Feel filters (fcecc6c98); answers kept (65b95cc4c); Practise mistakes and the run drawn on a staff (7421e796e), 2026-12-20
