@@ -36,13 +36,10 @@ export interface PageSetup {
 const PER_MM = 10
 const LYRIC_SIZE = 4.5
 
-const LINES = { staffLineWidth: 0.26 } as const
-
 const HALF_SPACES = 2
 const CROTCHET_FOUR_SPACES = 0.41
 
 const ENGRAVING = {
-  spacingNonLinear: 0.5,
   tieMinLength: 1.5 * HALF_SPACES,
 } as const
 
@@ -69,6 +66,9 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
     fingeringSize,
     barlineThickness,
     endingLineThickness,
+    durationSpacing,
+    staffLineThickness,
+    bracketThickness,
   } = style ?? NOTATION_STYLE
   const flat = slurCurvature === 'flat'
   return {
@@ -100,6 +100,9 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
     fingeringScale: fingeringSize / 100,
     barLineWidth: barlineThickness * HALF_SPACES,
     repeatEndingLineThickness: endingLineThickness * HALF_SPACES,
+    spacingNonLinear: durationSpacing / 100,
+    staffLineWidth: staffLineThickness * HALF_SPACES,
+    bracketThickness: bracketThickness * HALF_SPACES,
   }
 }
 
@@ -137,7 +140,6 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     svgRemoveXlink: true,
     font: page.font,
     lyricSize: LYRIC_SIZE * textScale(pageTextOf(page.styles), 'words'),
-    ...LINES,
     ...engravingOf(page.style),
   }
 }
@@ -200,7 +202,6 @@ function verovioOptions({
     condense: 'auto',
     condenseFirstPage: false,
     lyricSize: LYRIC_SIZE * words,
-    ...LINES,
     ...engravingOf(style),
   }
 }

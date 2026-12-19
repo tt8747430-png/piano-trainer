@@ -60,6 +60,9 @@ export interface NotationStyle {
   readonly keyCancellation: KeyCancellation
   readonly barlineThickness: number
   readonly endingLineThickness: number
+  readonly durationSpacing: number
+  readonly staffLineThickness: number
+  readonly bracketThickness: number
 }
 
 export const BEAM_SLANTS = ['slanted', 'flat'] as const
@@ -86,11 +89,15 @@ export const ENGRAVING_RANGE = {
   fingeringSize: { min: 25, max: 100, step: 5, standard: 75 },
   barlineThickness: { min: 0.08, max: 0.4, step: 0.01, standard: 0.15 },
   endingLineThickness: { min: 0.05, max: 0.5, step: 0.01, standard: 0.08 },
+  durationSpacing: { min: 20, max: 90, step: 5, standard: 50 },
+  staffLineThickness: { min: 0.05, max: 0.15, step: 0.01, standard: 0.13 },
+  bracketThickness: { min: 0.25, max: 1, step: 0.05, standard: 0.5 },
 } as const
 export const PERCENT_MEASURES: readonly EngravingMeasure[] = [
   'graceScale',
   'verseGap',
   'fingeringSize',
+  'durationSpacing',
 ]
 export type EngravingMeasure = keyof typeof ENGRAVING_RANGE
 export const ENGRAVING_MEASURES = [
@@ -112,6 +119,9 @@ export const ENGRAVING_MEASURES = [
   'fingeringSize',
   'barlineThickness',
   'endingLineThickness',
+  'durationSpacing',
+  'staffLineThickness',
+  'bracketThickness',
 ] satisfies readonly EngravingMeasure[]
 export const KEY_CANCELLATIONS = ['toOpen', 'always', 'never'] as const
 export type KeyCancellation = (typeof KEY_CANCELLATIONS)[number]
@@ -149,6 +159,9 @@ export const NOTATION_STYLE: NotationStyle = {
   keyCancellation: 'toOpen',
   barlineThickness: ENGRAVING_RANGE.barlineThickness.standard,
   endingLineThickness: ENGRAVING_RANGE.endingLineThickness.standard,
+  durationSpacing: ENGRAVING_RANGE.durationSpacing.standard,
+  staffLineThickness: ENGRAVING_RANGE.staffLineThickness.standard,
+  bracketThickness: ENGRAVING_RANGE.bracketThickness.standard,
 }
 
 interface BeamPlan {

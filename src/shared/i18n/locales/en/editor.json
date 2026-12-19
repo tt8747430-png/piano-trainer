@@ -697,7 +697,10 @@
       "wordGap": "Gap between words",
       "fingeringSize": "Fingering size",
       "barlineThickness": "Barline thickness",
-      "endingLineThickness": "Ending line thickness"
+      "endingLineThickness": "Ending line thickness",
+      "durationSpacing": "Space for longer notes",
+      "staffLineThickness": "Staff line thickness",
+      "bracketThickness": "Bracket thickness"
     },
     "multiRestStyle": "Multi-bar rests",
     "multiRestStyleChoices": {

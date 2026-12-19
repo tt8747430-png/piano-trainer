@@ -705,7 +705,10 @@
       "wordGap": "Промежуток между словами",
       "fingeringSize": "Размер аппликатуры",
       "barlineThickness": "Толщина тактовой черты",
-      "endingLineThickness": "Толщина линии вольты"
+      "endingLineThickness": "Толщина линии вольты",
+      "durationSpacing": "Место под длинные ноты",
+      "staffLineThickness": "Толщина линий нотного стана",
+      "bracketThickness": "Толщина квадратной скобки"
     },
     "multiRestStyle": "Многотактовые паузы",
     "multiRestStyleChoices": {

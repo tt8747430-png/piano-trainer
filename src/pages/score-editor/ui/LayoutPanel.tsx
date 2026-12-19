@@ -143,6 +143,8 @@ const LINE_MEASURES = [
   'ledgerLength',
   'barlineThickness',
   'endingLineThickness',
+  'staffLineThickness',
+  'bracketThickness',
 ] satisfies readonly EngravingMeasure[]
 const MARK_MEASURES = [
   'articulationDistance',
@@ -947,6 +949,7 @@ export function LayoutPanel() {
               shown={spacing}
               onChange={(noteSpacing) => set({ noteSpacing })}
             />
+            {sliders(['durationSpacing'])}
             <span>{t('layout.lastSystem')}</span>
             <Choice
               look="rows"

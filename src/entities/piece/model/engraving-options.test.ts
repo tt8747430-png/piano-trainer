@@ -61,4 +61,14 @@ describe('engraving options, as Dorico’s Engraving Options', () => {
     })
     expect(v.is(notationRulesSchema, rules)).toBe(true)
   })
+
+  it('keeps duration spacing, staff line and bracket thickness', () => {
+    const rules = savedNotation({
+      durationSpacing: 70,
+      staffLineThickness: 0.1,
+      bracketThickness: 0.75,
+    })
+    expect(rules).toEqual({ durationSpacing: 70, staffLineThickness: 0.1, bracketThickness: 0.75 })
+    expect(v.is(notationRulesSchema, rules)).toBe(true)
+  })
 })

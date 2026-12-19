@@ -166,6 +166,9 @@ export interface NotationRules {
   readonly keyCancellation?: KeyCancellation
   readonly barlineThickness?: number
   readonly endingLineThickness?: number
+  readonly durationSpacing?: number
+  readonly staffLineThickness?: number
+  readonly bracketThickness?: number
 }
 
 export const VOICE_RESTS = ['shown', 'hidden'] as const
@@ -209,6 +212,9 @@ const STANDARD_NOTATION: FullNotation = {
   keyCancellation: NOTATION_STYLE.keyCancellation,
   barlineThickness: NOTATION_STYLE.barlineThickness,
   endingLineThickness: NOTATION_STYLE.endingLineThickness,
+  durationSpacing: NOTATION_STYLE.durationSpacing,
+  staffLineThickness: NOTATION_STYLE.staffLineThickness,
+  bracketThickness: NOTATION_STYLE.bracketThickness,
 }
 
 export const NOTATION_RULES = [
@@ -244,6 +250,9 @@ export const NOTATION_RULES = [
   'keyCancellation',
   'barlineThickness',
   'endingLineThickness',
+  'durationSpacing',
+  'staffLineThickness',
+  'bracketThickness',
 ] as const satisfies readonly (keyof NotationRules)[]
 
 export type CondenseGroups = readonly (readonly string[])[]
@@ -564,6 +573,9 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   keyCancellation: v.optional(v.picklist(KEY_CANCELLATIONS)),
   barlineThickness: v.optional(within(ENGRAVING_RANGE.barlineThickness)),
   endingLineThickness: v.optional(within(ENGRAVING_RANGE.endingLineThickness)),
+  durationSpacing: v.optional(within(ENGRAVING_RANGE.durationSpacing)),
+  staffLineThickness: v.optional(within(ENGRAVING_RANGE.staffLineThickness)),
+  bracketThickness: v.optional(within(ENGRAVING_RANGE.bracketThickness)),
   voiceStems: v.optional(
     v.strictObject({
       1: v.optional(v.picklist(STEM_WAYS)),
