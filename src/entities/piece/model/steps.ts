@@ -7,6 +7,7 @@ import { tempoOntoBars } from './tempo-step'
 import { spansOfFlags } from './spans-step'
 import { sectionsIntoLines } from './sections-step'
 import { layoutStyled, textStylesOfFlags } from './text-styles-step'
+import { framesOfPageBreaks, layoutPaged } from './frame-breaks-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 
 type Music = Record<string, unknown>
@@ -228,6 +229,19 @@ export function textFlagsBecomeStyles(saved: unknown): unknown {
 export const historyTextFlagsBecomeStyles = (saved: unknown): unknown =>
   everyMomentBy(saved, textStylesOfFlags)
 
+export function frameBreaksBecomeFrames(saved: unknown): unknown {
+  const moved = everySongBy(saved, framesOfPageBreaks)
+  if (!isRecord(moved) || !isRecord(moved.newLayout) || moved.newLayout.format === undefined)
+    return moved
+  return {
+    ...moved,
+    newLayout: { ...moved.newLayout, format: layoutPaged(moved.newLayout.format) },
+  }
+}
+
+export const historyPageBreaksBecomeFrames = (saved: unknown): unknown =>
+  everyMomentBy(saved, framesOfPageBreaks)
+
 export const PIECES_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -265,6 +279,7 @@ export const PIECES_STEPS = {
   34: tempoMarksBecomeBarMarks,
   35: flagsBecomeSpans,
   36: textFlagsBecomeStyles,
+  37: frameBreaksBecomeFrames,
 } as const
 
 export const HISTORY_STEPS = {
@@ -276,4 +291,5 @@ export const HISTORY_STEPS = {
   6: historyTempoMarksBecomeBarMarks,
   7: historyFlagsBecomeSpans,
   8: historyTextFlagsBecomeStyles,
+  9: historyPageBreaksBecomeFrames,
 } as const

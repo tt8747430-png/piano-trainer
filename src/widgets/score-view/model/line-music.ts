@@ -98,14 +98,12 @@ export function linesOf(
   draft: Draft,
   fit?: { readonly room: number; readonly widths: readonly number[]; readonly most?: number },
 ): SheetLineBars[] {
-  const own = draft.layouts.score?.barsPerLine
-  const most = fit?.most === undefined ? own : Math.min(fit.most, own ?? fit.most)
   const cut = chartLines(draft).flatMap((line) => {
-    if (!fit && most === undefined) return [line]
+    if (!fit) return [line]
     const sizes = breakLine(
-      line.bars.map((placed) => fit?.widths[placed.index] ?? 0),
-      fit?.room ?? Infinity,
-      most,
+      line.bars.map((placed) => fit.widths[placed.index] ?? 0),
+      fit.room,
+      fit.most,
     )
     let at = 0
     return sizes.map((size) => {

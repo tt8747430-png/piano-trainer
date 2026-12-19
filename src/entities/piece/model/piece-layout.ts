@@ -40,10 +40,13 @@ import {
   type TupletBracket,
   type TupletNumber,
   type StaffNaming,
+  savedLayoutPages,
   savedTextStyles,
+  type LayoutPages,
   type TextStyles,
 } from '@/shared/lib/notation'
 import { textStylesSchema } from './text-styles-schema'
+import { layoutPagesSchema } from './layout-pages-schema'
 
 interface Range {
   readonly min: number
@@ -95,14 +98,12 @@ export const HIDE_EMPTY = ['never', 'afterFirst', 'always'] as const
 type HideEmpty = (typeof HIDE_EMPTY)[number]
 export const MEASURE_NUMBERS = ['every', 'five', 'ten', 'system', 'none'] as const
 type MeasureNumbers = (typeof MEASURE_NUMBERS)[number]
-export const PAGE_NUMBERS = ['fromSecond', 'none'] as const
 export const CHORD_PLACES = ['above', 'between'] as const
 export const TEMPO_LOOKS = ['mark', 'approx', 'words'] as const
 const TRANSLATED_VERSES = { min: 1, max: 6 } as const
 export type TempoLook = (typeof TEMPO_LOOKS)[number]
 type ChordPlace = (typeof CHORD_PLACES)[number]
 const CHORDS_BETWEEN_ROOM = 4
-type PageNumbers = (typeof PAGE_NUMBERS)[number]
 export const LAST_LINES = ['never', 'pastHalf', 'always'] as const
 export type LastLine = (typeof LAST_LINES)[number]
 export const MUSIC_FONTS = ['Bravura', 'Petaluma', 'Leland'] as const
@@ -113,7 +114,6 @@ export const MARGIN_CM: Range = { min: 0, max: 5, step: 0.1, standard: 1.5 }
 export const STAFF_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 6 }
 export const SYSTEM_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 10 }
 export const NOTE_SPACING: Range = { min: 0, max: 100, step: 5, standard: 50 }
-export const BARS_PER_LINE = { min: 1, max: 8 } as const
 
 export const PITCHES = ['concert', 'written'] as const
 type Pitch = (typeof PITCHES)[number]
@@ -175,11 +175,10 @@ export interface LayoutFormat {
   readonly staffSpace?: number
   readonly systemSpace?: number
   readonly noteSpacing?: number
-  readonly barsPerLine?: number
   readonly measureNumbers?: MeasureNumbers
   readonly lastLine?: LastLine
   readonly lyricsPlace?: LyricsPlace
-  readonly pageNumbers?: PageNumbers
+  readonly pages?: LayoutPages
   readonly chordPrint?: ChordPrint
   readonly chordPlace?: ChordPlace
   readonly tempoLook?: TempoLook
@@ -198,11 +197,9 @@ export interface LayoutFormat {
 
 export type VoicesShown = Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
 
-export interface FullLayout extends Required<
-  Omit<LayoutFormat, 'barsPerLine' | 'labelShifts' | 'condense' | 'condenseGroups' | 'voices'>
-> {
-  readonly barsPerLine: number | null
-}
+export type FullLayout = Required<
+  Omit<LayoutFormat, 'labelShifts' | 'condense' | 'condenseGroups' | 'voices'>
+>
 
 const STANDARD_MARGINS: PageMargins = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 }
 
@@ -214,11 +211,10 @@ const STANDARD_LAYOUT: FullLayout = {
   staffSpace: STAFF_SPACE.standard,
   systemSpace: SYSTEM_SPACE.standard,
   noteSpacing: NOTE_SPACING.standard,
-  barsPerLine: null,
   measureNumbers: 'system',
   lastLine: 'pastHalf',
   lyricsPlace: NOTATION_STYLE.lyricsPlace,
-  pageNumbers: 'fromSecond',
+  pages: {},
   chordPrint: CHORD_PRINT,
   chordPlace: 'above',
   tempoLook: 'mark',
@@ -250,12 +246,6 @@ function inRange(value: unknown, range: Range): number | undefined {
 
 const oneOf = <T extends string | number>(choices: readonly T[], value: unknown): T | undefined =>
   choices.find((choice) => choice === value)
-
-const isBarsPerLine = (value: unknown): value is number =>
-  typeof value === 'number' &&
-  Number.isInteger(value) &&
-  value >= BARS_PER_LINE.min &&
-  value <= BARS_PER_LINE.max
 
 const STEM_WAYS = ['up', 'down'] as const
 
@@ -344,11 +334,10 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   keep('staffSpace', inRange(saved.staffSpace, STAFF_SPACE))
   keep('systemSpace', inRange(saved.systemSpace, SYSTEM_SPACE))
   keep('noteSpacing', inRange(saved.noteSpacing, NOTE_SPACING))
-  if (isBarsPerLine(saved.barsPerLine)) kept.barsPerLine = saved.barsPerLine
   keep('measureNumbers', oneOf(MEASURE_NUMBERS, saved.measureNumbers))
   keep('lastLine', oneOf(LAST_LINES, saved.lastLine))
   keep('lyricsPlace', oneOf(LYRICS_PLACES, saved.lyricsPlace))
-  keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
+  keep('pages', savedLayoutPages(saved.pages))
   keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
   keep('tempoLook', oneOf(TEMPO_LOOKS, saved.tempoLook))
   if (Array.isArray(saved.translations))
@@ -420,7 +409,7 @@ export const fullLayout = (
     voices: _voices,
     ...format
   } = layout ?? {}
-  return { ...standardOf(kind), ...format, barsPerLine: layout?.barsPerLine ?? null }
+  return { ...standardOf(kind), ...format }
 }
 
 export function pageMm(layout: LayoutFormat | undefined): { width: number; height: number } {
@@ -484,11 +473,10 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   staffSpace: v.optional(within(STAFF_SPACE)),
   systemSpace: v.optional(within(SYSTEM_SPACE)),
   noteSpacing: v.optional(within(NOTE_SPACING)),
-  barsPerLine: v.optional(v.pipe(v.number(), v.guard(isBarsPerLine))),
   measureNumbers: v.optional(v.picklist(MEASURE_NUMBERS)),
   lastLine: v.optional(v.picklist(LAST_LINES)),
   lyricsPlace: v.optional(v.picklist(LYRICS_PLACES)),
-  pageNumbers: v.optional(v.picklist(PAGE_NUMBERS)),
+  pages: v.optional(layoutPagesSchema),
   chordPrint: v.optional(
     v.strictObject({
       majorSeventh: v.picklist(MAJOR_SEVENTHS),

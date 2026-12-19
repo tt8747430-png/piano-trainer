@@ -510,7 +510,7 @@ class PartWriter {
 
   private measure(measure: Measure, index: number, number: number): string {
     const out: string[] = []
-    if (measure.pageBreak && index > 0) out.push(tag('print', { 'new-page': 'yes' }))
+    if (measure.frameBreak && index > 0) out.push(tag('print', { 'new-page': 'yes' }))
     else if (this.options.lineStarts?.includes(index) && index > 0)
       out.push(tag('print', { 'new-system': 'yes' }))
     const before = this.score.measures[index - 1]

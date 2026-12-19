@@ -390,7 +390,7 @@ function playedBar(bar: DraftBar, pass: number): DraftBar {
     toCoda: _toCoda,
     barline,
     rehearsalMark,
-    pageBreak,
+    frameBreak,
     movement,
     ...rest
   } = bar
@@ -399,7 +399,7 @@ function playedBar(bar: DraftBar, pass: number): DraftBar {
     ...rest,
     ...(kept && { barline: kept }),
     ...(pass === 1 && rehearsalMark !== undefined && { rehearsalMark }),
-    ...(pass === 1 && pageBreak && { pageBreak }),
+    ...(pass === 1 && frameBreak && { frameBreak }),
     ...(pass === 1 && movement && { movement }),
     chords: rest.chords.map((chord) => ({ ...chord })),
   }

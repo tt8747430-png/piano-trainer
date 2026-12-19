@@ -41,7 +41,7 @@ export const JUMP_CHOICES = ['segno', 'coda', 'toCoda', 'fine', ...JUMPS] as con
 export const REPEAT_BAR_CHOICES = ['barRepeat1', 'barRepeat2', 'barRepeat4', 'multiRest'] as const
 export type BarMarkChoice =
   | (typeof BARLINE_CHOICES | typeof JUMP_CHOICES | typeof REPEAT_BAR_CHOICES)[number]
-  | 'pageBreak'
+  | 'frameBreak'
   | 'movement'
   | 'uncounted'
   | 'rehearsalMark'
@@ -66,7 +66,7 @@ const AT_START = [
   'segno',
   'rehearsalMark',
   'coda',
-  'pageBreak',
+  'frameBreak',
   'uncounted',
 ] as const
 const AT_END = ['fine', 'toCoda', 'barFermata'] as const
@@ -122,9 +122,9 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
       from,
     )
   }
-  if (choice === 'pageBreak') {
+  if (choice === 'frameBreak') {
     const marked = withBar(draft, from, (bar) => toggled(bar, choice, true))
-    return marked.sections === draft.sections || !barMarkOn(marked, from, 'pageBreak')
+    return marked.sections === draft.sections || !barMarkOn(marked, from, 'frameBreak')
       ? marked
       : newLine(marked, from)
   }

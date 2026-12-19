@@ -7,6 +7,7 @@ import {
   historyTempoMarksBecomeBarMarks,
   historyFlagsBecomeSpans,
   historyTextFlagsBecomeStyles,
+  historyPageBreaksBecomeFrames,
   commonTimeBecomesTimeSymbol,
   leadSheetForHiddenPiano,
   historyOfPersonalSongIds,
@@ -171,7 +172,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(37)
+    expect(PIECES_VERSION).toBe(38)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 
@@ -398,6 +399,49 @@ describe('the pieces store’s steps', () => {
     expect(state.newLayout).toEqual({ format: { pageSize: 'a5' } })
     expect(storage.getItem(`${PIECES_STORAGE_KEY}.v36`)).not.toBeNull()
     expect(historyTextFlagsBecomeStyles({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
+      moments: { bz1: [{ at: 1, music: moved }] },
+    })
+  })
+
+  it('reads a version-37 song whose page breaks and bars per system become frame and system breaks', () => {
+    const music = {
+      ...PLAIN,
+      lines: ['{verse} Bm Bm Page Bm Bm Bm Bm'],
+      layouts: {
+        score: { barsPerLine: 3, pageNumbers: 'none' },
+        parts: { p1: { barsPerLine: 2 } },
+      },
+    }
+    const moved = {
+      ...music,
+      lines: ['{verse} Bm Bm {frame} Bm', 'Bm Bm Bm'],
+      layouts: {
+        score: {
+          pages: {
+            templates: [
+              {
+                id: 'default',
+                kind: 'default',
+                frames: [expect.objectContaining({ kind: 'music' })],
+              },
+            ],
+          },
+        },
+        parts: { p1: {} },
+      },
+    }
+    const storage = savedAt(37, {
+      versions: { bz1: music },
+      songs: [],
+      nextSong: 1,
+      newLayout: { format: { barsPerLine: 4, pageSize: 'a5' } },
+    })
+    const state = opened(storage).getState()
+    expect(state.versions.bz1).toMatchObject({ lines: moved.lines })
+    expect(state.versions.bz1?.layouts?.score?.pages?.templates?.[0]?.frames).toHaveLength(1)
+    expect(state.newLayout).toEqual({ format: { pageSize: 'a5' } })
+    expect(storage.getItem(`${PIECES_STORAGE_KEY}.v37`)).not.toBeNull()
+    expect(historyPageBreaksBecomeFrames({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
       moments: { bz1: [{ at: 1, music: moved }] },
     })
   })

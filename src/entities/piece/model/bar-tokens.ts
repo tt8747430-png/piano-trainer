@@ -7,6 +7,7 @@ import {
 } from '@/shared/lib/music'
 
 export const NO_CHORD = '_'
+export const FRAME_BREAK_TOKEN = '{frame}'
 export const HIDDEN_CHORD = '_'
 
 export const JUMP_TOKENS: Readonly<Record<Jump, string>> = {
@@ -50,7 +51,7 @@ export const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   Segno: { segno: true },
   Reh: { rehearsalMark: true },
   Coda: { coda: true },
-  Page: { pageBreak: true },
+  [FRAME_BREAK_TOKEN]: { frameBreak: true },
   Mvt: { movement: true },
   Uncounted: { uncounted: true },
   '%': { barRepeat: 1 },
