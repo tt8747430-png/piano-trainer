@@ -39,6 +39,12 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
    generated from the declarations. Test: every declaration shows on the screen and in search.
 7. **Features' inner duplicates** (B3): three favourites become one, the removes with Undo one, the three sharing
    backends one `shares` table keyed by `ItemRef` (migration, backup first, apply as it lands).
+   Read 2026-12-20: the three sharing backends are `public_items` (the public library), `shared_playlists` (a
+   playlist shared with a learner group) and `shared_chord_sheets` (a chord sheet shared by link); `ItemRef` is still
+   unwritten (references are per-purpose strings such as progress's `StepId`), and it is born with the `shares`
+   table. Also found: two group models, `groups` + `group_members` (admin-made audiences for content) and
+   `learner_groups` + `learner_group_members` (learners' own groups). Joining them changes who can read what (RLS),
+   so it waits for the owner's word (security).
 8. **Fewer links between entities** (owner, 2026-12-20: "two-line files with nothing but exports"). The 37
    `entities/*/@x/*.ts` files are FSD's cross-import API, kept by the lint rule; each one is a link from one entity to
    another, and two-way links (`book` ↔ `piece`) mean the two are one model or a third owns what both need. Step:
