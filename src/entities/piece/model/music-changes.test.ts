@@ -144,6 +144,28 @@ describe('renumbering a version when the original gains or loses bars', () => {
     ])
   })
 
+  it('moves a changed staff with its staff when the original gains a staff above it', () => {
+    const changes = changesBetween(ORIGINAL, SIMPLER)
+    const voice = ORIGINAL.flows[0]?.music.staves?.[0]
+    const withFlute = {
+      ...ORIGINAL,
+      flows: [
+        flow({
+          ...ORIGINAL.flows[0]?.music,
+          staves: [
+            { name: 'Flute', notes: 'E5/4 | E5/4 | E5/4 | E5/4' },
+            ...(voice ? [voice] : []),
+          ],
+        }),
+      ],
+    }
+    const renumbered = changesRenumbered(changes, barPrints(ORIGINAL), barPrints(withFlute))
+    expect(Object.keys(renumbered.flows?.f1?.staves?.at ?? {})).toEqual(['1'])
+    expect(changesApplied(withFlute, renumbered).flows).toMatchObject([
+      { music: { staves: [{ name: 'Flute' }, { notes: expect.stringContaining('G4/2 G4/2') }] } },
+    ])
+  })
+
   it('reads the music’s bars as short prints, one per bar of each text, and reads them back', () => {
     const prints = barPrints(ORIGINAL)
     expect(prints.f1?.staves[0]).toHaveLength(4)

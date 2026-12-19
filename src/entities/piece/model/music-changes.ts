@@ -442,16 +442,26 @@ function stavesMoved(
   after: readonly BarPrints[],
 ): StavesChanges | undefined {
   if (!changes) return undefined
+  const staffMoved = barsMoved(
+    before.map((bars) => bars.join(' ')),
+    after.map((bars) => bars.join(' ')),
+  )
   const at: Record<number, StaffChanges> = {}
   for (const [index, staff] of Object.entries(changes.at ?? {})) {
     const place = Number(index)
-    const notes = textMoved(staff.notes, before[place] ?? [], after[place] ?? [])
+    const to = staffMoved(place)
+    if (to === undefined) continue
+    const notes = textMoved(staff.notes, before[place] ?? [], after[to] ?? [])
     const { notes: _notes, ...fields } = staff
     const kept = { ...fields, ...(notes ? { notes } : {}) }
-    if (!isEmpty(kept)) at[place] = kept
+    if (!isEmpty(kept)) at[to] = kept
   }
+  const length =
+    changes.length === undefined
+      ? undefined
+      : Math.max(0, changes.length + after.length - before.length)
   const moved = {
-    ...(changes.length === undefined ? {} : { length: changes.length }),
+    ...(length === undefined ? {} : { length }),
     ...(isEmpty(at) ? {} : { at }),
   }
   return isEmpty(moved) ? undefined : moved
