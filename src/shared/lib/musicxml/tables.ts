@@ -90,7 +90,10 @@ export const ORNAMENT_XML: Readonly<Partial<Record<Ornament, string>>> = {
   'lower-mordent': 'mordent',
   turn: 'turn',
   'inverted-turn': 'inverted-turn',
+  'delayed-turn': 'delayed-turn',
+  'delayed-inverted-turn': 'delayed-inverted-turn',
   haydn: 'haydn',
+  schleifer: 'schleifer',
 }
 export const ORNAMENT_OF = inverse(ORNAMENTS, ORNAMENT_XML)
 

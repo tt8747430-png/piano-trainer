@@ -84,7 +84,9 @@ const expected = (parts: readonly (readonly Played[])[], meter: Meter) => {
 }
 
 const imported = (bytes: Uint8Array, quantize: (typeof MIDI_QUANTIZE)[number]) => {
-  const read = readSong(songOfMidi(bytes, 'random.mid', { split: midi(60), quantize }))
+  const read = readSong(
+    songOfMidi(bytes, 'random.mid', { split: midi(60), quantize, chords: false }),
+  )
   const draft = readDraft(read.song.music)
   return {
     leftOut: read.leftOut,

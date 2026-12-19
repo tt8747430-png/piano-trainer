@@ -1,5 +1,5 @@
 import playback from './data/playback.json'
-import type { PerformanceNote } from '@/shared/lib/arrangement'
+import { fullPlayback, type FullPlayback, type PerformanceNote } from '@/shared/lib/arrangement'
 import {
   breathOf,
   caesuraOf,
@@ -97,6 +97,7 @@ interface MarkTiming {
   readonly glissTo?: Midi
   readonly tremoloWith?: { readonly midi: Midi; readonly full: number }
   readonly spelled?: SpelledNote
+  readonly playback?: FullPlayback
 }
 
 const ALTER = { sharp: 1, flat: -1, natural: 0 } as const
@@ -113,19 +114,24 @@ function neighbour(key: Key, from: Midi, step: 1 | -1): Midi {
   for (let m = from + step; ; m += step) if (inKey.has(pitchClass(m))) return midi(m)
 }
 
-export const stressOf = (marks: NoteMarks | undefined): number =>
+export const stressOf = (marks: NoteMarks | undefined, playback?: FullPlayback): number =>
   ((marks?.level ?? 100) / 100) *
-  (marks?.articulations?.includes('accent') ? ACCENT : 1) *
+  (marks?.articulations?.includes('accent')
+    ? playback
+      ? playback.accentStress / 100
+      : ACCENT
+    : 1) *
   (marks?.articulations?.includes('marcato') ? MARCATO : 1) *
   (marks?.articulations?.includes('stress') ? STRESS : 1) *
   (marks?.articulations?.includes('unstress') ? UNSTRESS : 1)
 
-export function heldShare(marks: NoteMarks | undefined): number {
+export function heldShare(marks: NoteMarks | undefined, playback?: FullPlayback): number {
   const has = (articulation: NonNullable<NoteMarks['articulations']>[number]) =>
     marks?.articulations?.includes(articulation) ?? false
+  const { staccatoLength, staccatissimoLength } = playback ?? fullPlayback(undefined)
   return (
-    (has('staccato') ? 1 / 2 : 1) *
-    (has('staccatissimo') ? 1 / 4 : 1) *
+    (has('staccato') ? staccatoLength / 100 : 1) *
+    (has('staccatissimo') ? staccatissimoLength / 100 : 1) *
     (has('marcato') ? 0.75 : 1) *
     (has('portato') ? 0.75 : 1)
   )
@@ -141,14 +147,14 @@ export function markedSounds(
     marks.articulations?.includes(articulation) ?? false
   let { duration } = sound
   if (has('tenuto')) duration = timing.full
-  duration *= heldShare(marks)
+  duration *= heldShare(marks, timing.playback)
   if (breathOf(marks.articulations)) duration -= 2 * timing.thirtySecond
   if (caesuraOf(marks.articulations)) duration /= 2
   if (marks.laissezVibrer) duration = Math.max(duration, LET_RING)
   const main: NoteSound = {
     ...sound,
     duration: Math.max(SHORTEST, duration),
-    velocity: sound.velocity * stressOf(marks),
+    velocity: sound.velocity * stressOf(marks, timing.playback),
   }
 
   const leaning = marks.grace?.every((g) => g.appoggiatura) && timing.written
@@ -238,7 +244,23 @@ function ornamented(main: NoteSound, marks: NoteMarks, timing: MarkTiming): Note
               ? [main.midi, below, main.midi]
               : ornament === 'inverted-turn' || ornament === 'slashed-turn'
                 ? [below, main.midi, above, main.midi]
-                : [above, main.midi, below, main.midi]
+                : ornament === 'delayed-turn'
+                  ? [main.midi, above, main.midi, below, main.midi]
+                  : ornament === 'delayed-inverted-turn'
+                    ? [main.midi, below, main.midi, above, main.midi]
+                    : ornament === 'schleifer'
+                      ? [neighbour(key, below, -1), below, main.midi]
+                      : [above, main.midi, below, main.midi]
+  if (ornament === 'delayed-turn' || ornament === 'delayed-inverted-turn') {
+    const held = main.duration / 2
+    const each = held / (keys.length - 1)
+    return keys.map((m, i) => ({
+      ...main,
+      midi: m,
+      at: i === 0 ? main.at : main.at + held + (i - 1) * each,
+      duration: i === 0 ? held : each,
+    }))
+  }
   const figure = ornament !== 'trill' && !tremolo
   const step = figure && keys.length > strokes ? main.duration / keys.length : stroke
   const fits = keys.filter((_, i) => i * step < main.duration)
@@ -263,6 +285,11 @@ interface Struck {
   readonly index?: number
 }
 
+const dynamicOnly = (marks: NoteMarks | undefined): NoteMarks => ({
+  ...(marks?.dynamic ? { dynamic: marks.dynamic } : {}),
+  ...(marks?.dynamicQualifier ? { dynamicQualifier: marks.dynamicQualifier } : {}),
+})
+
 export function loudness(
   notes: readonly PerformanceNote[],
   spans: readonly PlacedSpan[] = [],
@@ -271,16 +298,35 @@ export function loudness(
   const levels = notes.map(() => 1)
   const parts = new Set(notes.map(partOf))
   const hairpins = spans.filter((span): span is HairpinSpan & PlacedSpan => span.kind === 'hairpin')
-  for (const part of parts) {
+  const voiceOf = (each: { readonly voice?: number | undefined }) => each.voice ?? 1
+  const lines = [...parts].flatMap((part) =>
+    [...new Set(notes.filter((n) => partOf(n) === part).map(voiceOf))].map((voice) => ({
+      part,
+      voice,
+    })),
+  )
+  for (const { part, voice } of lines) {
+    const heard = (marks: NoteMarks | undefined, own: number) =>
+      own === voice || (marks?.dynamic !== undefined && !marks.dynamicVoice)
     const order: Struck[] = [
       ...rests
-        .filter((rest) => partOf(rest) === part && rest.marks.dynamic)
+        .filter(
+          (rest) => partOf(rest) === part && rest.marks.dynamic && heard(rest.marks, voiceOf(rest)),
+        )
         .map((rest) => ({ tick: rest.startTick, marks: rest.marks })),
       ...notes.flatMap((n, index) =>
-        partOf(n) === part ? [{ tick: n.startTick, marks: n.marks, index }] : [],
+        partOf(n) === part && heard(n.marks, voiceOf(n))
+          ? [
+              voiceOf(n) === voice
+                ? { tick: n.startTick, marks: n.marks, index }
+                : { tick: n.startTick, marks: dynamicOnly(n.marks) },
+            ]
+          : [],
       ),
     ].sort((a, b) => a.tick - b.tick)
-    const waiting = hairpins.filter((span) => partOf(span) === part).sort((a, b) => a.from - b.from)
+    const waiting = hairpins
+      .filter((span) => partOf(span) === part && (span.voice === undefined || span.voice === voice))
+      .sort((a, b) => a.from - b.from)
     let level = 1
     let ramp: Ramp | null = null
     const swell = (before: number, k: number): Ramp | null => {

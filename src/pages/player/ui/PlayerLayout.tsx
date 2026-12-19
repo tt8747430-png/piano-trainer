@@ -30,11 +30,11 @@ import {
 import {
   NotationStyleShown,
   ChordPrintStyle,
-  LabelShiftsShown,
+  MovesShown,
   ChordsBetween,
   TempoLookShown,
   TranslatedVerses,
-  NO_LABEL_SHIFTS,
+  NO_MOVES,
 } from '@/shared/ui/score'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
@@ -57,7 +57,7 @@ import {
   ViewIcon,
   PianoHands,
 } from '@/shared/ui'
-import { RailActs } from '@/features/shortcuts-help'
+import { RailActions } from '@/features/shortcuts-help'
 import {
   PhoneScoreBand,
   ScoreBand,
@@ -584,7 +584,7 @@ export function PlayerLayout({
           <Rail
             label={t('common:panels')}
             value={panel === 'none' ? null : panel}
-            foot={<RailActs acts={acts} />}
+            foot={<RailActions actions={acts} />}
             panel={panelBody}
           >
             {RAIL.map((each) => (
@@ -610,7 +610,7 @@ export function PlayerLayout({
                     <PageStyles value={[styles, fullLayout(format).styles]}>
                       <NotationStyleShown value={notationStyleOf(notation, format)}>
                         <ChordPrintStyle value={fullLayout(format).chordPrint}>
-                          <LabelShiftsShown value={format?.labelShifts ?? NO_LABEL_SHIFTS}>
+                          <MovesShown value={format?.moves ?? NO_MOVES}>
                             <ChordsBetween value={fullLayout(format).chordPlace === 'between'}>
                               <TempoLookShown value={fullLayout(format).tempoLook}>
                                 <TranslatedVerses value={fullLayout(format).translations}>
@@ -638,7 +638,7 @@ export function PlayerLayout({
                                 </TranslatedVerses>
                               </TempoLookShown>
                             </ChordsBetween>
-                          </LabelShiftsShown>
+                          </MovesShown>
                         </ChordPrintStyle>
                       </NotationStyleShown>
                     </PageStyles>
@@ -708,7 +708,7 @@ export function PlayerLayout({
               <PageStyles value={[styles, fullLayout(layout).styles]}>
                 <NotationStyleShown value={notationStyleOf(notation, layout)}>
                   <ChordPrintStyle value={fullLayout(layout).chordPrint}>
-                    <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
+                    <MovesShown value={layout?.moves ?? NO_MOVES}>
                       <ChordsBetween value={fullLayout(layout).chordPlace === 'between'}>
                         <TempoLookShown value={fullLayout(layout).tempoLook}>
                           <TranslatedVerses value={fullLayout(layout).translations}>
@@ -731,7 +731,7 @@ export function PlayerLayout({
                           </TranslatedVerses>
                         </TempoLookShown>
                       </ChordsBetween>
-                    </LabelShiftsShown>
+                    </MovesShown>
                   </ChordPrintStyle>
                 </NotationStyleShown>
               </PageStyles>

@@ -1,15 +1,20 @@
 import type { SoundGain, SoundPan } from '@/shared/api/audio'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Audible } from '@/shared/lib/schedule'
-import { noteStaff } from './staves'
+import type { NoteVoice } from '@/shared/lib/music'
+import { noteStaff } from '@/entities/piece'
+import { voiceTrack, type VoiceTrackId } from './staves'
 
-export type MixPart = StaffId | 'recording' | 'click'
+export type MixPart = StaffId | VoiceTrackId | 'recording' | 'click'
 
 export interface Mix extends Readonly<Partial<Record<MixPart | 'master', number>>> {
   readonly pans?: Readonly<Partial<Record<StaffId, number>>>
 }
 
 export const partGain = (mix: Mix, part: MixPart): number => (mix[part] ?? 1) * (mix.master ?? 1)
+
+const noteGain = (mix: Mix, staff: StaffId, voice: NoteVoice): number =>
+  partGain(mix, staff) * (mix[voiceTrack(staff, voice)] ?? 1)
 
 export const heardIn = (hands: Audible, mix: Mix): Audible => ({
   rh: hands.rh && partGain(mix, 'treble') > 0,
@@ -23,7 +28,7 @@ export const mixGain =
     sound.kind === 'click'
       ? partGain(mix(), 'click')
       : sound.kind === 'note' && sound.part
-        ? partGain(mix(), noteStaff({ hand: sound.part, staff: sound.staff }))
+        ? noteGain(mix(), noteStaff({ hand: sound.part, staff: sound.staff }), sound.voice ?? 1)
         : 1
 
 export const mixPan =

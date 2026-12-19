@@ -1,5 +1,5 @@
 import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
-import { ArrowUpDown, Highlighter } from 'lucide-react'
+import { ArrowUpDown, Highlighter, ListMusic } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,6 +24,10 @@ import {
   type Piece,
   pieceKey,
   isSingleStaff,
+  flowCasts,
+  flowOf,
+  focusPiece,
+  playedRecording,
 } from '@/entities/piece'
 import { clearAnnotations, setAnnotation, useDuplicateSong } from '@/features/manage-items'
 import {
@@ -34,6 +38,7 @@ import {
   withTrack,
   writtenBarAt,
   useScoreTracks,
+  voicesByStaff,
 } from '@/features/playback'
 import { PieceInversions } from '@/features/preferences'
 import { singleStaff } from '@/shared/lib/notation'
@@ -61,6 +66,8 @@ import { PieceSetup } from './PieceSetup'
 import { PlayerLayout } from './PlayerLayout'
 import { ClefChoice } from './ClefChoice'
 import { TransposePage } from './TransposePage'
+import { MovementPage } from './MovementPage'
+import { movementName } from '../model/movement-name'
 import { type VersionChoice } from './PlayCards'
 import { AnnotateBar } from './AnnotateBar'
 import { useSongHistory } from '@/widgets/score-view'
@@ -84,8 +91,8 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     simplifies,
     changeSetup,
     changeTrack,
-    recordingSync,
-    syncRecording,
+    recordingOffset,
+    offsetRecording,
     bestBefore,
     live,
     mine,
@@ -114,15 +121,19 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       staves: group === 'own' ? search.staves : stavesParam(next),
     })
   }
+  const voicesOfPlay = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
   const tracks = useScoreTracks({
     staves: (performance.staves ?? []).map(({ clef }, place) => ({
       clef,
       name: isDegreePiece(piece) ? undefined : piece.staves?.[place]?.name,
     })),
     piano: !isLeadSheet(piece),
-    recording: piece.recording !== undefined,
+    recording: playedRecording(piece) !== undefined,
+    voices: voicesOfPlay,
   })
   const title = entryTitles(piece, locale).primary
+  const movements = isDegreePiece(piece) ? [] : flowCasts(piece)
+  const shownFlow = isDegreePiece(piece) ? '' : flowOf(piece).id
   const navigate = useNavigate()
   const bar = writtenBarAt(performance, player.practice.state.beatGroup)
   const { jumpToBeatGroup } = player.practice
@@ -261,7 +272,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             params: { pieceId: piece.id },
             search: {
               ...(bar > 0 ? { bar: bar + 1 } : {}),
-              ...(versions.list.some((each) => each.id === openVersion && each.music)
+              ...(versions.list.some((each) => each.id === openVersion && each.changes)
                 ? { ver: openVersion }
                 : {}),
             },
@@ -281,7 +292,11 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             staves={staves}
             onChange={changeSetup}
             onStaves={changeTrack}
-            sync={piece.recording ? { ms: recordingSync, onChange: syncRecording } : undefined}
+            offset={
+              playedRecording(piece)
+                ? { ms: recordingOffset, onChange: offsetRecording }
+                : undefined
+            }
             onSwing={player.setSwing}
             arrangement={
               controls.has('simplify')
@@ -297,6 +312,25 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           />
         }
         pages={[
+          ...(movements.length > 1
+            ? [
+                {
+                  id: 'movement',
+                  label: t('player:movement.title'),
+                  icon: ListMusic,
+                  value: movementName(movements, shownFlow, (n) =>
+                    t('player:movement.untitled', { n }),
+                  ),
+                  content: (
+                    <MovementPage
+                      casts={movements}
+                      shown={shownFlow}
+                      onChoose={(id) => setSearch({ flow: id, bar: undefined, loop: undefined })}
+                    />
+                  ),
+                },
+              ]
+            : []),
           {
             id: 'transpose',
             label: t('player:transpose.title'),
@@ -388,13 +422,18 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
 export function PlayerPage() {
   const { pieceId } = useParams({ from: '/full-screen/play/$pieceId' })
   const { t } = useTranslation('common')
-  const { app, ver } = useSearch({ from: '/full-screen/play/$pieceId' })
+  const { app, ver, flow } = useSearch({ from: '/full-screen/play/$pieceId' })
   const repertoire = useRepertoire()
   const own = usePieces((state) => selectHasVersion(state, pieceId))
   const music = usePieces((state) => selectVersionMusic(state, pieceId, ver))
   const original = own && app ? repertoire.original(pieceId) : undefined
   const main = original && isPiece(original) ? original : repertoire.piece(pieceId)
-  const piece = useMemo(() => main && pieceInVersion(main, music), [main, music])
+  const piece = useMemo(() => {
+    const shown = main && pieceInVersion(main, music)
+    if (!shown || isDegreePiece(shown)) return shown
+    const id = flow ?? flowCasts(shown)[0]?.id
+    return id ? focusPiece(shown, id) : shown
+  }, [main, music, flow])
   if (!piece) {
     return (
       <NotFound>
@@ -402,5 +441,6 @@ export function PlayerPage() {
       </NotFound>
     )
   }
-  return <PiecePlayer key={piece.id} piece={piece} own={own} />
+  const shownFlow = isDegreePiece(piece) ? '' : flowOf(piece).id
+  return <PiecePlayer key={`${piece.id}:${shownFlow}`} piece={piece} own={own} />
 }

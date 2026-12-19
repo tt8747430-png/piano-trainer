@@ -9,13 +9,13 @@ const LEAST_MEASURE = 95
 const CHORD_CHAR = 10
 const CHORD_GAP = 8
 const CHORD_SLACK = 1.4
-const LINE_LEAD = 70
+const SYSTEM_LEAD = 70
 const PER_KEY_ACCIDENTAL = 14
 
 export function measureWidths(
   score: Score,
   scale = 1,
-  chordNames = true,
+  chordSymbols = true,
   labels: StaffLabels = {},
 ): number[] {
   return score.measures.map((measure, index) => {
@@ -34,7 +34,7 @@ export function measureWidths(
       (sum, accidental) => sum + PER_ONSET + (accidental ? PER_ACCIDENTAL_COLUMN : 0),
       MEASURE_BASE,
     )
-    const names = !chordNames
+    const names = !chordSymbols
       ? 0
       : measure.chords.reduce(
           (sum, chord) => sum + chord.symbol.length * CHORD_CHAR + CHORD_GAP,
@@ -44,8 +44,8 @@ export function measureWidths(
   })
 }
 
-export const lineLead = (score: Pick<Score, 'key'>): number =>
-  LINE_LEAD + Math.abs(keySignature(score.key)) * PER_KEY_ACCIDENTAL
+export const systemLead = (score: Pick<Score, 'key'>): number =>
+  SYSTEM_LEAD + Math.abs(keySignature(score.key)) * PER_KEY_ACCIDENTAL
 
 const LABEL_CHAR = 10.5
 const LABEL_GAP = { single: 10, piano: 22 } as const

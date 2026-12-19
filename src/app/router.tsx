@@ -9,6 +9,8 @@ import {
   type AnyRoute,
   type RouterHistory,
 } from '@tanstack/react-router'
+import type { Namespace } from 'i18next'
+import { preloadWords } from '@/shared/i18n'
 import type { Patterns, PersonalPatternsStore } from '@/entities/pattern'
 import type { Progressions } from '@/entities/progression-library'
 import type { LibraryStore } from '@/entities/library'
@@ -82,11 +84,12 @@ import { searchSearch } from './routes/search-search'
 import {
   songsHomeSearch,
   allSongsSearch,
-  folderSearch,
+  playlistSearch,
   validateJoinGroupSearch,
   validateSharedSongSearch,
 } from './routes/songs-search'
 import { remembered, restoreView } from './routes/remember'
+import { toPlaylistPath } from './routes/moved-paths'
 import {
   CHORD_FINDER_KEPT,
   chordFinderSearch,
@@ -97,20 +100,27 @@ import { voicingSearch, voicingsSearch } from './routes/voicing-search'
 import { chordPlayerSearch, readChordPlayerSearch } from './routes/chord-player-search'
 import { ShellLayout } from './ShellLayout'
 
-const homeScreens = () => import('./routes/home-screens')
-const settingsScreens = () => import('./routes/settings-screens')
-const adminScreens = () => import('./routes/admin-screens')
-const searchScreens = () => import('./routes/search-screens')
-const songsScreens = () => import('./routes/songs-screens')
-const groupsScreens = () => import('./routes/groups-screens')
-const playerScreens = () => import('./routes/player-screens')
-const learnScreens = () => import('./routes/learn-screens')
-const lessonEditorScreens = () => import('./routes/lesson-editor-screens')
-const explorerScreens = () => import('./routes/explorer-screens')
-const toolScreens = () => import('./routes/tool-screens')
-const chordPlayerScreens = () => import('./routes/chord-player-screens')
-const accompanimentScreens = () => import('./routes/accompaniment-screens')
-const practiceScreens = () => import('./routes/practice-screens')
+const homeScreens = () => withWords(import('@/pages/learn'), ['learn'])
+const settingsScreens = () => withWords(import('./routes/settings-screens'), ['account'])
+const adminScreens = () => withWords(import('@/pages/admin'), ['admin'])
+const searchScreens = () => withWords(import('@/pages/search'), ['search', 'songs'])
+const songsScreens = () => withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music'])
+const groupsScreens = () => withWords(import('@/pages/groups'), ['songs'])
+const playerScreens = () =>
+  withWords(import('./routes/player-screens'), ['player', 'music', 'piece'])
+const learnScreens = () => withWords(import('./routes/learn-screens'), ['learn'])
+const lessonEditorScreens = () => withWords(import('@/pages/lesson-editor'), ['learn'])
+const explorerScreens = () => withWords(import('./routes/explorer-screens'), ['practice', 'music'])
+const toolScreens = () => withWords(import('./routes/tool-screens'), ['practice', 'music'])
+const chordPlayerScreens = () => withWords(import('@/pages/chord-player'), ['practice'])
+const accompanimentScreens = () => withWords(import('./routes/accompaniment-screens'), ['practice'])
+const practiceScreens = () => withWords(import('./routes/practice-screens'), ['practice', 'quiz'])
+
+function withWords<M>(code: Promise<M>, namespaces: readonly Namespace[]): Promise<M> {
+  return Promise.all([code, preloadWords(namespaces).catch(() => undefined)]).then(
+    ([module]) => module,
+  )
+}
 
 function NotFoundScreen() {
   return (
@@ -426,10 +436,10 @@ const groupRoute = createRoute({
   path: '/songs/groups/$groupId',
   component: lazyRouteComponent(groupsScreens, 'GroupPage'),
 })
-const sharedFolderRoute = createRoute({
+const sharedPlaylistRoute = createRoute({
   getParentRoute: () => shellRoute,
-  path: '/songs/shared-folders/$sharedId',
-  component: lazyRouteComponent(groupsScreens, 'SharedFolderPage'),
+  path: '/songs/shared-playlists/$sharedId',
+  component: lazyRouteComponent(groupsScreens, 'SharedPlaylistPage'),
 })
 const sharedSongRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -449,28 +459,38 @@ const pieceRoute = createRoute({
   },
   component: lazyRouteComponent(songsScreens, 'PiecePage'),
 })
-const folderRoute = createRoute({
+const movedPlaylistRoute = createRoute({
   getParentRoute: () => shellRoute,
-  path: '/songs/folders/$folderId',
-  notFoundComponent: notFoundIn('songs'),
-  ...folderSearch,
-  beforeLoad: async ({ params, context }) => {
-    const { folderIn } = await songsScreens()
-    const { songs, library } = context
-    if (!folderIn(songs, library.getState(), params.folderId)) throw notFound()
-  },
-  component: lazyRouteComponent(songsScreens, 'FolderPage'),
+  path: '/songs/folders/$',
+  beforeLoad: toPlaylistPath,
 })
-const folderArchivedRoute = createRoute({
+const movedSharedPlaylistRoute = createRoute({
   getParentRoute: () => shellRoute,
-  path: '/songs/folders/$folderId/archived',
+  path: '/songs/shared-folders/$',
+  beforeLoad: toPlaylistPath,
+})
+const playlistRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/songs/playlists/$playlistId',
+  notFoundComponent: notFoundIn('songs'),
+  ...playlistSearch,
+  beforeLoad: async ({ params, context }) => {
+    const { playlistIn } = await songsScreens()
+    const { songs, library } = context
+    if (!playlistIn(songs, library.getState(), params.playlistId)) throw notFound()
+  },
+  component: lazyRouteComponent(songsScreens, 'PlaylistPage'),
+})
+const playlistArchivedRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/songs/playlists/$playlistId/archived',
   notFoundComponent: notFoundIn('songs'),
   beforeLoad: async ({ params, context }) => {
-    const { folderIn } = await songsScreens()
+    const { playlistIn } = await songsScreens()
     const { songs, library } = context
-    if (!folderIn(songs, library.getState(), params.folderId)) throw notFound()
+    if (!playlistIn(songs, library.getState(), params.playlistId)) throw notFound()
   },
-  component: lazyRouteComponent(songsScreens, 'FolderArchivedPage'),
+  component: lazyRouteComponent(songsScreens, 'PlaylistArchivedPage'),
 })
 const allSongsRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -717,6 +737,11 @@ const lessonRoute = createRoute({
   beforeLoad: ({ params, context }) => findLesson(context, params.lessonId),
   component: lazyRouteComponent(learnScreens, 'LessonPage'),
 })
+const glossaryRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/glossary',
+  component: lazyRouteComponent(learnScreens, 'GlossaryPage'),
+})
 const courseRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/courses/$courseId',
@@ -939,14 +964,16 @@ const routeTree = rootRoute.addChildren([
     groupsRoute,
     joinGroupRoute,
     groupRoute,
-    sharedFolderRoute,
+    sharedPlaylistRoute,
     publicSongRoute,
     pieceRoute,
-    folderRoute,
+    playlistRoute,
+    movedPlaylistRoute,
+    movedSharedPlaylistRoute,
     allSongsRoute,
     archiveRoute,
     trashRoute,
-    folderArchivedRoute,
+    playlistArchivedRoute,
     sectionRoute,
     courseRoute,
     chordsRoute,
@@ -963,6 +990,7 @@ const routeTree = rootRoute.addChildren([
     patternRoute,
     editPatternRoute,
     lessonRoute,
+    glossaryRoute,
     courseLessonRoute,
     lessonEditRoute,
     courseLessonEditRoute,

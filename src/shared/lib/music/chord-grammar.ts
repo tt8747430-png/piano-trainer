@@ -1,6 +1,8 @@
 import {
   ADDED_TONES,
+  addedNumber,
   ALTERATIONS,
+  alterationSign,
   fitParts,
   type AddedTone,
   type Alteration,
@@ -50,24 +52,13 @@ const ALTERED_DEGREES: ReadonlyMap<string, string> = new Map([
   ['b6', 'b13'],
 ])
 
-const ADDED_BY_NUMBER: ReadonlyMap<string, AddedTone> = new Map([
-  ['2', 'add2'],
-  ['4', 'add4'],
-  ['6', 'add6'],
-  ['9', 'add9'],
-  ['11', 'add11'],
-  ['#11', 'addS11'],
-  ['13', 'add13'],
-])
+const ADDED_BY_NUMBER: ReadonlyMap<string, AddedTone> = new Map(
+  ADDED_TONES.map((tone) => [addedNumber(tone), tone]),
+)
 
-const ALTERATION_OF: ReadonlyMap<string, Alteration> = new Map([
-  ['b5', 'b5'],
-  ['#5', 's5'],
-  ['b9', 'b9'],
-  ['#9', 's9'],
-  ['#11', 's11'],
-  ['b13', 'b13'],
-])
+const ALTERATION_OF: ReadonlyMap<string, Alteration> = new Map(
+  ALTERATIONS.map((alteration) => [alterationSign(alteration).replace('♭', 'b'), alteration]),
+)
 
 interface Word {
   readonly pattern: RegExp

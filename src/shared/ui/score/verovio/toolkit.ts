@@ -1,9 +1,15 @@
 import type { VerovioToolkit } from 'verovio/esm'
 import type { ChordPrint } from '@/shared/lib/music'
-import { pageTextOf, textScale, type NotationStyle, type StyleLayers } from '@/shared/lib/notation'
+import {
+  NOTATION_STYLE,
+  pageTextOf,
+  textScale,
+  type NotationStyle,
+  type StyleLayers,
+} from '@/shared/lib/notation'
 import { GAP_SPACES } from '../size'
 
-const MNUM_INTERVAL = { every: 1, five: 5, ten: 10, system: 0, none: 0 } as const
+const BAR_NUMBER_INTERVAL = { every: 1, five: 5, ten: 10, system: 0, none: 0 } as const
 
 export interface PageSetup {
   readonly width: number
@@ -18,38 +24,94 @@ export interface PageSetup {
   readonly staffSpace: number
   readonly systemSpace: number
   readonly noteSpacing: number
-  readonly measureNumbers: 'every' | 'five' | 'ten' | 'system' | 'none'
+  readonly barNumbers: 'every' | 'five' | 'ten' | 'system' | 'none'
   readonly hideEmpty: 'never' | 'afterFirst' | 'always'
   readonly stretchLastPast: number
-  readonly pageNumbers: boolean
   readonly chordPrint: ChordPrint
   readonly style: NotationStyle
   readonly styles: StyleLayers
   readonly font: 'Bravura' | 'Petaluma' | 'Leland'
-  readonly systemBars?: number | undefined
 }
 
 const PER_MM = 10
 const LYRIC_SIZE = 4.5
 
-const LINES = { staffLineWidth: 0.26, ledgerLineThickness: 0.29 } as const
-
 const HALF_SPACES = 2
 const CROTCHET_FOUR_SPACES = 0.41
 
 const ENGRAVING = {
-  spacingNonLinear: 0.5,
-  slurEndpointThickness: 0.083 * HALF_SPACES,
-  slurMidpointThickness: 0.2 * HALF_SPACES,
-  tieEndpointThickness: 0.125 * HALF_SPACES,
-  tieMidpointThickness: 0.25 * HALF_SPACES,
   tieMinLength: 1.5 * HALF_SPACES,
-  stemWidth: 0.12 * HALF_SPACES,
-  topMarginArtic: 0.5 * HALF_SPACES,
-  bottomMarginArtic: 0.5 * HALF_SPACES,
-  hairpinThickness: HALF_SPACES / 6,
-  dynamDist: 3 * HALF_SPACES,
 } as const
+
+function engravingOf(style: NotationStyle | undefined): Record<string, unknown> {
+  const {
+    stemThickness,
+    beamSlant,
+    tieThickness,
+    slurThickness,
+    slurCurvature,
+    graceScale,
+    ledgerThickness,
+    ledgerLength,
+    articulationDistance,
+    dynamicsDistance,
+    hairpinThickness,
+    hairpinOpening,
+    multiRestStyle,
+    chordDistance,
+    lyricsDistance,
+    verseGap,
+    extenderThickness,
+    wordGap,
+    fingeringSize,
+    barlineThickness,
+    endingLineThickness,
+    durationSpacing,
+    staffLineThickness,
+    bracketThickness,
+  } = style ?? NOTATION_STYLE
+  const flat = slurCurvature === 'flat'
+  return {
+    ...ENGRAVING,
+    stemWidth: stemThickness * HALF_SPACES,
+    tieMidpointThickness: tieThickness * HALF_SPACES,
+    tieEndpointThickness: Math.min(THICKEST_END, (tieThickness / 2) * HALF_SPACES),
+    slurMidpointThickness: Math.max(
+      THINNEST_SLUR,
+      slurThickness * (flat ? 5 / 6 : 1) * HALF_SPACES,
+    ),
+    slurEndpointThickness: Math.min(THICKEST_END, slurThickness * SLUR_END_SHARE * HALF_SPACES),
+    slurCurveFactor: flat ? FLAT_SLUR_CURVE : 1,
+    beamMaxSlope: beamSlant === 'flat' ? 0 : BEAM_SLOPE,
+    graceFactor: graceScale / 100,
+    ledgerLineThickness: ledgerThickness * HALF_SPACES,
+    ledgerLineExtension: ledgerLength * HALF_SPACES,
+    topMarginArtic: articulationDistance * HALF_SPACES,
+    bottomMarginArtic: articulationDistance * HALF_SPACES,
+    dynamDist: dynamicsDistance * HALF_SPACES,
+    svgAdditionalAttribute: ['dynam@vo', 'dynam@ho', 'hairpin@vo', 'hairpin@ho'],
+    hairpinThickness: hairpinThickness * HALF_SPACES,
+    hairpinSize: hairpinOpening * HALF_SPACES,
+    multiRestStyle: multiRestStyle === 'symbols' ? 'symbols' : 'default',
+    harmDist: chordDistance * HALF_SPACES,
+    lyricTopMinMargin: lyricsDistance * HALF_SPACES,
+    lyricHeightFactor: verseGap / 100,
+    lyricLineThickness: extenderThickness * HALF_SPACES,
+    lyricWordSpace: wordGap * HALF_SPACES,
+    fingeringScale: fingeringSize / 100,
+    barLineWidth: barlineThickness * HALF_SPACES,
+    repeatEndingLineThickness: endingLineThickness * HALF_SPACES,
+    spacingNonLinear: durationSpacing / 100,
+    staffLineWidth: staffLineThickness * HALF_SPACES,
+    bracketThickness: bracketThickness * HALF_SPACES,
+  }
+}
+
+const SLUR_END_SHARE = 5 / 12
+const THICKEST_END = 0.25
+const THINNEST_SLUR = 0.2
+const FLAT_SLUR_CURVE = 0.4
+const BEAM_SLOPE = 10
 
 function pageOptions(page: PageSetup): Record<string, unknown> {
   const mm = (value: number) => Math.round(value * PER_MM)
@@ -68,19 +130,18 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     spacingStaff: Math.round(page.staffSpace * 2),
     spacingSystem: Math.round(page.systemSpace * 2),
     spacingLinear: CROTCHET_FOUR_SPACES * (0.5 + page.noteSpacing),
-    breaks: page.systemBars ? 'line' : 'auto',
-    condense: page.hideEmpty === 'never' ? 'none' : 'auto',
-    condenseFirstPage: page.hideEmpty === 'always',
-    mnumInterval: MNUM_INTERVAL[page.measureNumbers],
+    breaks: 'auto',
+    condense: page.hideEmpty === 'never' ? 'encoded' : 'auto',
+    condenseFirstPage: page.hideEmpty !== 'afterFirst',
+    mnumInterval: BAR_NUMBER_INTERVAL[page.barNumbers],
     minLastJustification: page.stretchLastPast,
-    header: 'auto',
-    footer: page.pageNumbers ? 'auto' : 'none',
+    header: 'encoded',
+    footer: 'encoded',
     svgViewBox: true,
     svgRemoveXlink: true,
     font: page.font,
     lyricSize: LYRIC_SIZE * textScale(pageTextOf(page.styles), 'words'),
-    ...LINES,
-    ...ENGRAVING,
+    ...engravingOf(page.style),
   }
 }
 
@@ -97,6 +158,7 @@ export interface EngraveOptions {
   readonly natural?: boolean | undefined
   readonly lines?: boolean | undefined
   readonly tall?: boolean | undefined
+  readonly style?: NotationStyle | undefined
 }
 
 const SCALE_PER_ONE = 1000 / 18
@@ -112,6 +174,7 @@ function verovioOptions({
   words = 1,
   numbered = false,
   font = 'Bravura',
+  style,
 }: EngraveOptions): Record<string, unknown> {
   const verovioScale = Math.max(1, Math.round(scale * SCALE_PER_ONE))
   const units = (css: number) => (css * 100) / verovioScale
@@ -140,8 +203,7 @@ function verovioOptions({
     condense: 'auto',
     condenseFirstPage: false,
     lyricSize: LYRIC_SIZE * words,
-    ...LINES,
-    ...ENGRAVING,
+    ...engravingOf(style),
   }
 }
 
@@ -169,22 +231,5 @@ export async function engraveMei(mei: string, options: EngraveOptions): Promise<
   )
   if (!verovio.loadData(mei))
     throw new Error(`Verovio could not read the score: ${verovio.getLog()}`)
-  const pages = Array.from({ length: verovio.getPageCount() }, (_, page) =>
-    verovio.renderToSVG(page + 1),
-  )
-  return options.page?.pageNumbers ? pages.map(footless) : pages
-}
-
-function footless(svg: string): string {
-  const foot = svg.indexOf('class="pgFoot')
-  const start = foot < 0 ? -1 : svg.lastIndexOf('<g', foot)
-  if (start < 0) return svg
-  const tags = /<g[\s>]|<\/g>/g
-  tags.lastIndex = start
-  let open = 0
-  for (let tag = tags.exec(svg); tag; tag = tags.exec(svg)) {
-    open += tag[0] === '</g>' ? -1 : 1
-    if (open === 0) return svg.slice(0, start) + svg.slice(tags.lastIndex)
-  }
-  return svg
+  return Array.from({ length: verovio.getPageCount() }, (_, page) => verovio.renderToSVG(page + 1))
 }

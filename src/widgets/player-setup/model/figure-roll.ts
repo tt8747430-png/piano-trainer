@@ -12,7 +12,7 @@ export interface RollNote {
 const C_BAR: Chart = {
   key: C_MAJOR,
   meter: '4/4',
-  sections: [{ lines: [[wholeBar({ root: note('C'), quality: 'maj' })]] }],
+  sections: [{ systems: [[wholeBar({ root: note('C'), quality: 'maj' })]] }],
 }
 
 const BASE = figurePattern('roll', 'b1', 'o')

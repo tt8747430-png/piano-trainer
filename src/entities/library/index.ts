@@ -1,25 +1,19 @@
 export {
-  DEFAULT_FOLDER_LOOK,
-  FOLDER_NAME_MAX,
-  FOLDER_PAINTS,
-  FOLDER_PICTURES,
-  isFolderPicture,
-  folderName,
+  DEFAULT_PLAYLIST_LOOK,
+  PLAYLIST_NAME_MAX,
+  playlistName,
   LIBRARY_SORTS,
   SORT_DIRECTIONS,
   sortStarts,
-  MOST_FOLDERS,
+  MOST_PLAYLISTS,
   MOST_PIECES,
-  type FolderLook,
-  type FolderPaint,
-  type FolderPicture,
   type LibrarySort,
   type SortDirection,
   type SongCollection,
   type SongPlace,
 } from './model/types'
 export {
-  folderId,
+  madeCollectionId,
   type Collection,
   type CollectionId,
   type CollectionKind,
@@ -49,30 +43,30 @@ export {
 export {
   arrangeLibrary,
   archivedSongs,
-  folderArchive,
+  playlistArchive,
   placeIn,
   savedLayout,
   type LibraryCatalog,
   type LibraryLayout,
   type ShelvedEntry,
-  type ShelvedFolder,
+  type ShelvedPlaylist,
 } from './model/arrangement'
 export { catalogSongCollections, libraryCatalog } from './model/catalog'
 export {
-  canMoveFolder,
-  childFolders,
-  folderPath,
+  canMovePlaylist,
+  childPlaylists,
+  playlistPath,
   subtreeIds,
   withoutDescendants,
 } from './model/tree'
 export { type LibraryAct } from './model/permissions'
 export { useCan, usePermissions } from './model/use-can'
 export { LibraryStoreProvider, useLibrary, useLibraryStoreApi } from './model/context'
-export { selectDirection, selectFavourites, selectIsFavourite, selectSort } from './model/selectors'
+export { selectDirection, selectFavourites, selectSort } from './model/selectors'
 export { useLibraryLayout } from './model/use-library-layout'
-export { FolderTile } from './ui/FolderTile'
-export { FOLDER_PICTURE_ICONS } from './ui/folder-pictures'
-export { useFolderName } from './ui/use-folder-name'
+export { CoverTile } from './ui/CoverTile'
+export { COVER_PICTURE_ICONS } from './ui/cover-pictures'
+export { usePlaylistName } from './ui/use-playlist-name'
 export {
   NO_DETAILS,
   SONG_GENRES,

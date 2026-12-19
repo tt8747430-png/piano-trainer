@@ -40,8 +40,8 @@ export function setKey(draft: Draft, key: Key): Draft {
       key,
       sections: draft.sections.map((section) => ({
         ...section,
-        lines: section.lines.map((line) =>
-          line.map((bar) => ({
+        systems: section.systems.map((system) =>
+          system.map((bar) => ({
             ...bar,
             ...(bar.keyChange ? { keyChange: barKey(bar.keyChange) } : {}),
             chords: bar.chords.map((placed) => ({
@@ -71,9 +71,9 @@ const keepingFrom = (
     if (!was) return section
     return {
       mark: section.mark,
-      lines: section.lines.map((line, l) =>
-        line.map((bar, b) => {
-          const before = was.lines[l]?.[b]
+      systems: section.systems.map((system, l) =>
+        system.map((bar, b) => {
+          const before = was.systems[l]?.[b]
           const { keyChange: _moved, ...rest } = bar
           const kept =
             applies.key || !before

@@ -7,9 +7,9 @@ import {
   type SongCollection,
 } from '@/entities/library'
 import { editableSongs, type Songs } from '@/entities/piece'
-import { deleteFolder } from './delete-folder'
-import { editFolder } from './edit-folder'
-import { makeFolder } from './make-folder'
+import { deletePlaylist } from './delete-playlist'
+import { editPlaylist } from './edit-playlist'
+import { makePlaylist } from './make-playlist'
 import { moveTo } from './move-to'
 
 export function songCollectionSource(store: LibraryStore, songs: Songs): CollectionSource<'songs'> {
@@ -30,8 +30,8 @@ export function songCollectionSource(store: LibraryStore, songs: Songs): Collect
         all: [
           ...collections,
           ...archive.flatMap((entry) =>
-            entry.kind === 'folder'
-              ? [entry.folder, ...entry.subfolders].flatMap((record) =>
+            entry.kind === 'playlist'
+              ? [entry.playlist, ...entry.subplaylists].flatMap((record) =>
                   'name' in record ? [record] : [],
                 )
               : [],
@@ -50,15 +50,20 @@ export function songCollectionSource(store: LibraryStore, songs: Songs): Collect
     items: savedCollectionItems(saved),
     subscribe: (listener) => store.subscribe(listener),
     editing: {
-      rename: (id, name) => edit(id, () => editFolder(store, catalog(), id, { name })),
-      setLook: (id, look) => edit(id, () => editFolder(store, catalog(), id, { look })),
-      remove: (id) => edit(id, () => deleteFolder(store, catalog(), id)),
+      rename: (id, name) => edit(id, () => editPlaylist(store, catalog(), id, { name })),
+      setLook: (id, look) => edit(id, () => editPlaylist(store, catalog(), id, { look })),
+      remove: (id) => edit(id, () => deletePlaylist(store, catalog(), id)),
       hold: (id, items) =>
-        edit(id, () => moveTo(store, catalog(), { songs: items, folders: [] }, id)),
+        edit(id, () => moveTo(store, catalog(), { songs: items, playlists: [] }, id)),
     },
     making: {
       create: ({ name, look, parent = null, items = [] }) =>
-        makeFolder(store, catalog(), { name, ...(look ? { look } : {}) }, { songs: items, parent }),
+        makePlaylist(
+          store,
+          catalog(),
+          { name, ...(look ? { look } : {}) },
+          { songs: items, parent },
+        ),
     },
   }
 }

@@ -108,7 +108,7 @@ export function JamResults({
         laptop ? 'max-w-190 gap-6 pt-6 pb-12' : 'gap-5 pt-2 pb-docked-8',
       )}
     >
-      <RunHero perfect={tally.accuracy === 100} title={title} />
+      <RunHero accuracy={tally.accuracy} title={title} />
       <dl className={cn('grid grid-cols-3', laptop ? 'gap-4' : 'gap-3')}>
         <StatTile
           figure={t('account:profile.history.accuracy', { percent: tally.accuracy })}

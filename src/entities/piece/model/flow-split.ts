@@ -1,0 +1,152 @@
+import { spanAt, type Tick } from '@/shared/lib/music'
+import {
+  readDraft,
+  spanOf,
+  writeDraft,
+  type Draft,
+  type DraftBar,
+  type DraftNote,
+  type DraftSection,
+} from './draft'
+import type { PieceMusic } from './music'
+import { barsOf, forcesOf } from './timeline'
+import type { HandId } from './parse-hands'
+
+interface Window {
+  readonly start: Tick
+  readonly end: Tick
+}
+
+const within = (tick: Tick, { start, end }: Window): boolean => tick >= start && tick < end
+
+const notesIn = (notes: readonly DraftNote[], window: Window): DraftNote[] =>
+  notes
+    .filter((n) => within(n.startTick, window))
+    .map((n) => ({
+      ...n,
+      startTick: n.startTick - window.start,
+      durationTicks: Math.min(n.durationTicks, window.end - n.startTick),
+    }))
+
+function sectionsIn(draft: Draft, from: number, to: number): DraftSection[] {
+  let index = 0
+  return draft.sections.flatMap((section) => {
+    const systems = section.systems.flatMap((system) => {
+      const kept = system.filter(() => {
+        const at = index++
+        return at >= from && at <= to
+      })
+      return kept.length > 0 ? [kept] : []
+    })
+    return systems.length > 0 ? [{ ...section, systems }] : []
+  })
+}
+
+function opening(bar: DraftBar): DraftBar {
+  const { meterChange: _meter, keyChange: _key, tempoChanges, ...rest } = bar
+  const later = (tempoChanges ?? []).filter((change) => (change.at ?? 0) > 0)
+  return later.length > 0 ? { ...rest, tempoChanges: later } : rest
+}
+
+function withOpening(sections: DraftSection[]): DraftSection[] {
+  const [first, ...others] = sections
+  const [system, ...systems] = first?.systems ?? []
+  const [bar, ...bars] = system ?? []
+  if (!first || !bar) return sections
+  return [{ ...first, systems: [[opening(bar), ...bars], ...systems] }, ...others]
+}
+
+function tempoAt(draft: Draft, from: number): Pick<Draft, 'tempo' | 'tempoUnit' | 'tempoText'> {
+  const changes = barsOf(draft)
+    .slice(0, from + 1)
+    .flatMap(({ index, bar }) =>
+      (bar.tempoChanges ?? []).filter((change) => index < from || (change.at ?? 0) === 0),
+    )
+  const last = changes.at(-1)
+  if (!last)
+    return {
+      tempo: draft.tempo,
+      ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
+      ...(draft.tempoText ? { tempoText: draft.tempoText } : {}),
+    }
+  return {
+    tempo: last.tempo,
+    ...(last.unit ? { tempoUnit: last.unit } : {}),
+    ...(last.text ? { tempoText: last.text } : {}),
+  }
+}
+
+function barsBetween(draft: Draft, from: number, to: number): Draft {
+  const placed = barsOf(draft)
+  const first = placed[from]
+  const last = placed[to]
+  if (from === 0 || !first || !last) {
+    const window = { start: 0, end: last ? last.start + last.bar.ticks : 0 }
+    return cut(draft, window, sectionsIn(draft, 0, to))
+  }
+  const force = forcesOf(draft)[from]
+  const symbol = first.bar.meterChange?.symbol
+  const {
+    timeSymbol: _symbol,
+    timeHidden: _hidden,
+    grouping: _grouping,
+    tempoTo: _tempoTo,
+    tempoUnit: _unit,
+    tempoText: _text,
+    ...rest
+  } = draft
+  return cut(
+    {
+      ...rest,
+      key: force?.key ?? draft.key,
+      meter: force?.meter ?? draft.meter,
+      ...(force?.grouping ? { grouping: force.grouping } : {}),
+      ...(symbol ? { timeSymbol: true } : {}),
+      ...tempoAt(draft, from),
+    },
+    { start: first.start, end: last.start + last.bar.ticks },
+    withOpening(sectionsIn(draft, from, to)),
+  )
+}
+
+function cut(draft: Draft, window: Window, sections: DraftSection[]): Draft {
+  const handNotes = (hands: Readonly<Partial<Record<HandId, readonly DraftNote[]>>>) => ({
+    ...(hands.rh ? { rh: notesIn(hands.rh, window) } : {}),
+    ...(hands.lh ? { lh: notesIn(hands.lh, window) } : {}),
+  })
+  const ossia = draft.ossia ? handNotes(draft.ossia) : undefined
+  return {
+    ...draft,
+    sections,
+    staves: draft.staves.map((staff) => ({ ...staff, notes: notesIn(staff.notes, window) })),
+    hands: { rh: notesIn(draft.hands.rh, window), lh: notesIn(draft.hands.lh, window) },
+    ...(ossia ? { ossia } : {}),
+    spans: draft.spans
+      .filter((span) => within(span.from, window))
+      .map((span) => ({
+        ...spanAt(
+          spanOf(span),
+          span.from - window.start,
+          Math.min(span.to, window.end) - window.start,
+        ),
+        layer: span.layer,
+        ...(span.ossia ? { ossia: true } : {}),
+      })),
+    rests: draft.rests
+      .filter((rest) => within(rest.startTick, window))
+      .map((rest) => ({ ...rest, startTick: rest.startTick - window.start })),
+    pedal: draft.pedal
+      .filter((event) => within(event.tick, window))
+      .map((event) => ({ ...event, tick: event.tick - window.start })),
+  }
+}
+
+export function musicSplitAt(music: PieceMusic, starts: readonly number[]): PieceMusic[] {
+  const draft = readDraft(music)
+  const count = barsOf(draft).length
+  const firsts = [0, ...starts.filter((bar) => bar > 0 && bar < count)]
+  return firsts.map((from, i) => {
+    const to = (firsts[i + 1] ?? count) - 1
+    return writeDraft(barsBetween(draft, from, to))
+  })
+}

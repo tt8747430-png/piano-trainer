@@ -52,12 +52,12 @@ function Part({ label, value, children }: { label: string; value?: string; child
 export function NewSongSheet({
   open,
   onOpenChange,
-  folder,
+  playlist,
   collection,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  folder: CollectionId | null
+  playlist: CollectionId | null
   collection?: string | undefined
 }) {
   const { t } = useTranslation('songs')
@@ -98,8 +98,13 @@ export function NewSongSheet({
   const make = () => {
     const id = songs.making && makeSong(songs.making, { title, key, meter, ...start })
     if (!id) return
-    if (folder)
-      moveTo(library, libraryCatalog(editableSongs(songs)), { songs: [id], folders: [] }, folder)
+    if (playlist)
+      moveTo(
+        library,
+        libraryCatalog(editableSongs(songs)),
+        { songs: [id], playlists: [] },
+        playlist,
+      )
     void navigate({ to: '/edit/$pieceId', params: { pieceId: id }, search: { record: false } })
   }
   const submit = (event: FormEvent) => {
@@ -230,11 +235,11 @@ export function NewSongSheet({
             )}
           />
         </Part>
-        <Part label={t('making.meter')}>
+        <Part label={t('making.timeSignature')}>
           <Choice
             look="tiles"
             again
-            label={t('making.meter')}
+            label={t('making.timeSignature')}
             value={meter}
             options={METERS.map((each) => ({ value: each, label: each }))}
             onChange={setMeter}

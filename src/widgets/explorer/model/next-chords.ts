@@ -1,15 +1,20 @@
 import { partsFromParams, partsParams } from '@/shared/lib'
 import {
+  borrowedChords,
   buildChord,
   chordInversions,
+  diatonicChords,
+  likelyAfter,
   noteFromParam,
   noteParam,
   partsOf,
   pitchClass,
   pitchClassOf,
+  numeralText,
   qualityRootSpelling,
-  spellScale,
   type ChordQuality,
+  type ChordSize,
+  type DiatonicChord,
   type Key,
 } from '@/shared/lib/music'
 import {
@@ -21,7 +26,8 @@ import {
   type ChordView,
 } from './chord-view'
 
-export type NextWay = 'diatonic' | 'chromatic'
+export const NEXT_WAYS = ['diatonic', 'borrowed', 'chromatic'] as const
+export type NextWay = (typeof NEXT_WAYS)[number]
 
 export interface NextChord {
   readonly step: ChordStep
@@ -29,39 +35,6 @@ export interface NextChord {
   readonly move?: Move
 }
 
-const QUALITIES: Readonly<Record<'major' | 'minor', Record<'triad' | 'seventh', ChordQuality[]>>> =
-  {
-    major: {
-      triad: ['maj', 'min', 'min', 'maj', 'maj', 'min', 'dim'],
-      seventh: ['maj7', 'm7', 'm7', 'maj7', 'd7', 'm7', 'hd'],
-    },
-    minor: {
-      triad: ['min', 'dim', 'maj', 'min', 'maj', 'maj', 'maj'],
-      seventh: ['m7', 'hd', 'maj7', 'm7', 'd7', 'maj7', 'd7'],
-    },
-  }
-const NUMERALS: Readonly<Record<'major' | 'minor', Record<'triad' | 'seventh', string[]>>> = {
-  major: {
-    triad: ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'],
-    seventh: ['Imaj7', 'ii7', 'iii7', 'IVmaj7', 'V7', 'vi7', 'viiø7'],
-  },
-  minor: {
-    triad: ['i', 'ii°', 'III', 'iv', 'V', 'VI', 'VII'],
-    seventh: ['i7', 'iiø7', 'IIImaj7', 'iv7', 'V7', 'VImaj7', 'VII7'],
-  },
-}
-const LIKELY: Readonly<Record<'major' | 'minor', readonly (readonly number[])[]>> = {
-  major: [[3, 4, 5, 1], [4, 6], [5, 3], [4, 0, 1], [0, 5], [3, 1, 4], [0]],
-  minor: [
-    [3, 4, 5, 6],
-    [4, 0],
-    [5, 3],
-    [4, 0, 6],
-    [0, 5],
-    [3, 1, 4],
-    [2, 0],
-  ],
-}
 const MOVES = [1, -1, 2, -2, 3, -3] as const
 type Move = (typeof MOVES)[number]
 const OFFERED = 6
@@ -112,31 +85,25 @@ export function nextChords(view: ChordView, way: NextWay): NextChord[] {
       .map((each) => ({ ...each, step: nearest(view, each.step) }))
   }
   const key = staffKey(view)
-  const mode = key.minor ? 'minor' : 'major'
-  const size = view.size >= 7 ? 'seventh' : 'triad'
-  const scale = spellScale(key.tonic, key.minor ? 'natural' : 'major')
-  const tonic = pitchClassOf(key.tonic)
-  const degree = scale.findIndex(
-    (tone) =>
-      (pitchClassOf(tone.note) - tonic + 12) % 12 === (pitchClassOf(chosen.root) - tonic + 12) % 12,
-  )
-  const order = [...(LIKELY[mode][degree] ?? LIKELY[mode][0] ?? []), 0, 1, 2, 3, 4, 5, 6].filter(
-    (each, i, all) => all.indexOf(each) === i && each !== degree,
-  )
-  return order
-    .map((each): NextChord | null => {
-      const tone = scale[each]
-      const quality = QUALITIES[mode][size][each]
-      if (!tone || !quality) return null
-      return { step: stepFor(tone.note, quality), numeral: NUMERALS[mode][size][each] ?? '' }
-    })
-    .filter((each): each is NextChord => each !== null)
-    .filter(fresh)
+  const size: ChordSize = view.size >= 7 ? 'sevenths' : 'triads'
+  const offer = (chord: DiatonicChord): NextChord => ({
+    step: stepFor(chord.root, chord.quality),
+    numeral: numeralText(chord.numeral),
+  })
+  if (way === 'borrowed')
+    return borrowedChords(key, size)
+      .map(offer)
+      .filter(fresh)
+      .map((each) => ({ ...each, step: nearest(view, each.step) }))
+  const chords = diatonicChords(key, size)
+  const degree =
+    chords.find((chord) => pitchClassOf(chord.root) === pitchClassOf(chosen.root))?.degree ?? -1
+  return [...likelyAfter(key, degree), ...chords.map((chord) => chord.degree)]
+    .filter((each, i, all) => all.indexOf(each) === i && each !== degree)
+    .flatMap((each) => chords.filter((chord) => chord.degree === each))
+    .map((chord) => ({ degree: chord.degree, next: offer(chord) }))
+    .filter(({ next }) => fresh(next))
     .slice(0, OFFERED)
-    .sort(
-      (a, b) =>
-        NUMERALS[mode][size].indexOf(a.numeral ?? '') -
-        NUMERALS[mode][size].indexOf(b.numeral ?? ''),
-    )
-    .map((each) => ({ ...each, step: nearest(view, each.step) }))
+    .toSorted((a, b) => a.degree - b.degree)
+    .map(({ next }) => ({ ...next, step: nearest(view, next.step) }))
 }

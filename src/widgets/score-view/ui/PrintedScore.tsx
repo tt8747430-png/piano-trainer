@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { Performance } from '@/shared/lib/arrangement'
 import { PAGE, PRINT_SCALE } from '@/shared/lib'
-import { lineLead, measureWidths } from '@/shared/lib/notation'
+import { systemLead, measureWidths } from '@/shared/lib/notation'
 import { labelRow, ScoreView, scoreHeight } from '@/shared/ui/score'
-import { scoreLines } from '../model/score-lines'
+import { scoreSystems } from '../model/score-systems'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './SheetMusic'
 import { SheetPages } from './SheetPages'
@@ -44,33 +44,33 @@ export function PrintedScore({
     { lyrics: view.lyrics, piano, hidden: view.hidden },
     staffNames,
   )
-  const chordNames = view.chordNames && score.plain !== true
-  const row = labelRow(chordNames)
-  const lines = useMemo(() => {
-    const widths = measureWidths(score, PRINT_SCALE, chordNames, labels)
-    return scoreLines(score, performance, {
-      room: PAGE_LINE / PRINT_SCALE - lineLead(score),
+  const chordSymbols = view.chordSymbols && score.plain !== true
+  const row = labelRow(chordSymbols)
+  const systems = useMemo(() => {
+    const widths = measureWidths(score, PRINT_SCALE, chordSymbols, labels)
+    return scoreSystems(score, performance, {
+      room: PAGE_LINE / PRINT_SCALE - systemLead(score),
       widths,
     })
-  }, [score, performance, chordNames, labels])
+  }, [score, performance, chordSymbols, labels])
   const engraved = useRef(new Set<number>())
   const told = useRef(false)
   const onEngraved = useCallback(
     (first: number) => {
       engraved.current.add(first)
-      if (told.current || engraved.current.size < lines.length) return
+      if (told.current || engraved.current.size < systems.length) return
       told.current = true
       onReady()
     },
-    [lines, onReady],
+    [systems, onReady],
   )
   return (
     <div data-slot="printed-score" className="flex flex-col">
       <SheetPages
-        lines={lines}
+        systems={systems}
         height={(each) => row + scoreHeight(each.score, staves) * PRINT_SCALE}
         title={title}
-        line={(each) => (
+        system={(each) => (
           <div className="relative" style={{ paddingTop: row }}>
             <ScoreView
               score={each.score}
@@ -90,7 +90,7 @@ export function PrintedScore({
                     performance={performance}
                     headings={headings}
                     positions={positions}
-                    chordNames={chordNames}
+                    chordSymbols={chordSymbols}
                     tempos={tempos}
                     firstBar={each.first}
                   />

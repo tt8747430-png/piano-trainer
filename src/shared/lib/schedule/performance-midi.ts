@@ -1,10 +1,18 @@
-import type { Performance, PerformanceNote } from '@/shared/lib/arrangement'
 import {
+  fullPlayback,
+  widenedLevel,
+  type Performance,
+  type PerformanceNote,
+} from '@/shared/lib/arrangement'
+import {
+  GM_PROGRAMS,
   isCompound,
+  keySignature,
   meterBeats,
   TICKS_PER_BEAT,
   timeSignature,
   type Meter,
+  type PitchedInstrument,
   type Tick,
 } from '@/shared/lib/music'
 import {
@@ -110,9 +118,19 @@ export function performanceMidi(
     const beat = ((meterBeats(meter)[0] ?? TICKS_PER_BEAT) / TICKS_PER_BEAT) * click
     signatures.push({ tick: markTick(bar.startTick), kind: 'time', count, unit, click: beat })
   }
+  const keys: TimedMidiEvent[] = []
+  for (const bar of performance.bars) {
+    const key = bar.key ?? performance.key
+    const fifths = keySignature(key)
+    const last = keys.at(-1)
+    if (key.open || Math.abs(fifths) > 7) continue
+    if (last?.kind === 'key' && last.fifths === fifths && last.minor === key.minor) continue
+    keys.push({ tick: markTick(bar.startTick), kind: 'key', fifths, minor: key.minor })
+  }
   const music: TimedMidiEvent[] = [
     { tick: 0, kind: 'name', text: options.title },
     ...signatures,
+    ...keys,
     ...steps.map((step): TimedMidiEvent => ({
       tick: markTick(step.tick),
       kind: 'tempo',
@@ -120,14 +138,17 @@ export function performanceMidi(
     })),
   ]
 
-  const levels = loudness(performance.notes, performance.spans, performance.rests)
+  const playback = fullPlayback(performance.playback)
+  const levels = loudness(performance.notes, performance.spans, performance.rests).map((level) =>
+    widenedLevel(level, playback),
+  )
   const placed = placement(performance, undefined, tempo)
   const heldOff = (n: PerformanceNote) => {
     const on = fileTick(placed(n.startTick))
     const written = fileTick(
       placed(Math.min(n.startTick + n.durationTicks, performance.totalTicks)),
     )
-    return on + Math.max(1, Math.round((written - on) * heldShare(n.marks)))
+    return on + Math.max(1, Math.round((written - on) * heldShare(n.marks, playback)))
   }
   const notesOf = (part: Part): MidiNote[] => {
     const struck = new Map<string, MidiNote>()
@@ -138,7 +159,7 @@ export function performanceMidi(
         key: n.midi,
         on: fileTick(placed(n.startTick)),
         off: heldOff(n),
-        velocity: gainVelocity(n.velocity * (levels[i] ?? 1) * stressOf(n.marks)),
+        velocity: gainVelocity(n.velocity * (levels[i] ?? 1) * stressOf(n.marks, playback)),
       }
       const place = `${note.key} ${note.on}`
       const there = struck.get(place)
@@ -154,6 +175,23 @@ export function performanceMidi(
       )
     }
     return [...struck.values()]
+  }
+  const programs = (part: Part): TimedMidiEvent[] => {
+    const changes: TimedMidiEvent[] = []
+    let sounding: PitchedInstrument = 'piano'
+    part.notes.forEach((i, at) => {
+      const n = performance.notes[i]
+      const instrument = n?.instrument ?? 'piano'
+      if (!n || instrument === sounding) return
+      sounding = instrument
+      changes.push({
+        tick: at === 0 ? 0 : fileTick(placed(n.startTick)),
+        kind: 'program',
+        channel: part.channel,
+        program: GM_PROGRAMS[instrument],
+      })
+    })
+    return changes
   }
   const pedal = (channel: number): TimedMidiEvent[] =>
     pedalSpans(performance.pedal).flatMap(({ from, to, level }): TimedMidiEvent[] => [
@@ -178,6 +216,7 @@ export function performanceMidi(
     ...partsOf(performance, options.names).map((part) => ({
       events: [
         { tick: 0, kind: 'name', text: part.name } satisfies TimedMidiEvent,
+        ...programs(part),
         ...noteEvents(notesOf(part), part.channel),
         ...(part.pedal ? pedal(part.channel) : []),
       ],

@@ -16,6 +16,7 @@ import type { StaffId } from '@/shared/lib/notation'
 import {
   audibleHands,
   beatGroupSounds,
+  sampledSounds,
   untilNextBeatGroup,
   type ClickVoicing,
   type Hands,
@@ -315,12 +316,19 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
       )
     } else if (state.mode === 'listen') setPassRequest((request) => request + 1)
   }
+  const asked = useRef(0)
   const actions = {
     play() {
       void audio.unlock()
-      dispatch({ type: 'play' })
+      const sampled = sampledSounds(state.performance)
+      if (sampled.length === 0) return dispatch({ type: 'play' })
+      const ask = ++asked.current
+      void audio.need(sampled).then(() => {
+        if (asked.current === ask) dispatch({ type: 'play' })
+      })
     },
     stop() {
+      asked.current++
       if (waitsForNotes(state.mode)) audio.stop()
       dispatch({ type: 'stop' })
     },

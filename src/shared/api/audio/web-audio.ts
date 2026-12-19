@@ -652,25 +652,25 @@ export function createWebAudioOutput({
       const string = `${instrument}:${sound.midi}`
       const ringing = strings.get(string)
       if (ringing && ringing.end > at && voices.has(ringing.voice)) dampedAt(ringing.voice, at)
+      const through = pannerOf(context, pan)
       const sampled =
+        instruments?.note(instrument, sound.midi, sound.velocity, at, gain, through, sound.cents) ??
         (instrument === 'piano'
           ? null
-          : instruments?.bass(instrument, sound.midi, sound.velocity, at, gain, sound.cents)) ??
-        instruments?.piano(
-          sound.midi,
-          sound.velocity,
-          at,
-          gain,
-          pannerOf(context, pan),
-          sound.cents,
-        )
+          : instruments?.note('piano', sound.midi, sound.velocity, at, gain, through, sound.cents))
       if (sampled) {
         sampled.release(at + sound.duration)
         voice = recordedVoice(sampled, ended)
       } else voice = playNote(context, sound, at, gain, ended)
       strings.set(string, { voice, end: at + sound.duration })
     } else if (sound.kind === 'drum') {
-      const sampled = instruments?.drum(sound.piece, sound.velocity, at, gain)
+      const sampled = instruments?.drum(
+        sound.kit ?? 'sticks',
+        sound.piece,
+        sound.velocity,
+        at,
+        gain,
+      )
       if (sampled) voice = recordedVoice(sampled, ended)
       else {
         const click = drumStandIn(sound)
@@ -715,7 +715,7 @@ export function createWebAudioOutput({
       if (heldBack(audio)) void audio.resume().catch(none)
       const level = soft ? SOFT_GAIN : 1
       const out = soft ? softTone(audio, key) : outputOf(audio)
-      const sampled = instruments?.piano(key, gain, audio.currentTime, level, out)
+      const sampled = instruments?.note('piano', key, gain, audio.currentTime, level, out)
       held.set(
         key,
         sampled ? recordedVoice(sampled, none) : holdNote(audio, key, gain * level, out),
@@ -761,16 +761,20 @@ export function createWebAudioOutput({
         const level = gain(sound)
         if (level <= 0) return
         if (sound.kind === 'note') {
-          const instrument = sound.instrument ?? 'piano'
-          const voice =
-            instrument === 'piano'
-              ? band.piano(sound.midi, sound.velocity, sound.at, level, undefined, sound.cents)
-              : band.bass(instrument, sound.midi, sound.velocity, sound.at, level, sound.cents)
+          const voice = band.note(
+            sound.instrument ?? 'piano',
+            sound.midi,
+            sound.velocity,
+            sound.at,
+            level,
+            undefined,
+            sound.cents,
+          )
           if (voice) voice.release(sound.at + sound.duration)
           else missed++
         } else if (
           sound.kind === 'drum' &&
-          !band.drum(sound.piece, sound.velocity, sound.at, level)
+          !band.drum(sound.kit ?? 'sticks', sound.piece, sound.velocity, sound.at, level)
         )
           missed++
       }
@@ -815,6 +819,11 @@ export function createWebAudioOutput({
       void instruments?.need(sounds)
       lookahead.add(sounds, start, gain, pan)
       return keys.add(sounds, start)
+    },
+    async need(sounds) {
+      if (sounds.length === 0) return
+      startContext()
+      if (instruments) await within(instruments.need(sounds), SOUNDS_WAIT)
     },
     stop() {
       recordings.stop()

@@ -3,13 +3,7 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  BAND_PARTS,
-  COUNT_INS,
-  SHEET_PLAYS,
-  SHEET_TEMPO,
-  TRANSPOSE_RANGE,
-} from '@/entities/chord-sheet'
+import { BAND_PARTS, BAND_PLAYS, BAND_TEMPO, COUNT_INS, TRANSPOSE_RANGE } from '@/entities/piece'
 import { useShelfName, type Style, type StyleBook } from '@/entities/pattern'
 import {
   PROGRESSION_NAMES,
@@ -23,11 +17,11 @@ import { setChordPlayer } from '@/features/preferences'
 import { formatPercent, localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@/shared/lib/arrangement'
-import { pitchClassOf, tempoWord, tempoWordName } from '@/shared/lib/music'
+import { KEYBOARD_SOUNDS, pitchClassOf, tempoWord, tempoWordName } from '@/shared/lib/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
 import { Group, Choice, RootGrid, Row, sayUndo, Stepper, TempoSteps } from '@/shared/ui'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
-import type { ChordSheetInHand } from '../model/use-chord-sheet'
+import type { ChordTrackInHand } from '../model/use-chord-track'
 
 const PERCENT = { style: 'unit', unit: 'percent' } as const
 const STEP = 5
@@ -80,15 +74,19 @@ function Level({
   )
 }
 
-export function AudioBody({ hand, style }: { hand: ChordSheetInHand; style: Style }) {
+export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Style }) {
   const { t } = useTranslation('practice')
   const prefs = useSettings(selectChordPlayer)
   const settingsStore = useSettingsStoreApi()
-  const { settings } = hand.entry
+  const settings = hand.band
   const drawn = BAND_PARTS.filter(
     (part) => part === 'piano' || (part === 'bass' ? style.hasBass : style.hasDrums),
   )
   const onCount = drawn.filter((part) => settings[part].on).length
+  const partName = (part: (typeof BAND_PARTS)[number]) =>
+    part === 'piano'
+      ? t(`chordPlayer.settings.sounds.${settings.sound}`)
+      : t(`chordPlayer.settings.${part}`)
   return (
     <div className="flex flex-col gap-6">
       <Group>
@@ -98,30 +96,42 @@ export function AudioBody({ hand, style }: { hand: ChordSheetInHand; style: Styl
             <Row
               key={part}
               as="switch"
-              title={t(`chordPlayer.settings.${part}`)}
+              title={partName(part)}
               checked={settings[part].on}
               disabled={last}
               reason={last ? t('chordPlayer.settings.lastOn') : undefined}
-              onCheckedChange={(on) => hand.setSettings({ [part]: { ...settings[part], on } })}
+              onCheckedChange={(on) => hand.setBand({ [part]: { ...settings[part], on } })}
             />
           )
         })}
       </Group>
+      <PanelSection title={t('chordPlayer.settings.keyboard')}>
+        <Choice
+          look="rows"
+          label={t('chordPlayer.settings.keyboard')}
+          value={settings.sound}
+          options={KEYBOARD_SOUNDS.map((value) => ({
+            value,
+            label: t(`chordPlayer.settings.sounds.${value}`),
+          }))}
+          onChange={(sound) => hand.setBand({ sound })}
+        />
+      </PanelSection>
       <PanelSection title={t('chordPlayer.settings.volume')}>
         <div className="flex flex-col gap-4">
           <Level
             label={t('chordPlayer.settings.master')}
             value={settings.volume}
-            onChange={(next) => hand.setSettings({ volume: next })}
+            onChange={(next) => hand.setBand({ volume: next })}
           />
           {drawn
             .filter((part) => settings[part].on)
             .map((part) => (
               <Level
                 key={part}
-                label={t(`chordPlayer.settings.${part}`)}
+                label={partName(part)}
                 value={settings[part].level}
-                onChange={(level) => hand.setSettings({ [part]: { ...settings[part], level } })}
+                onChange={(level) => hand.setBand({ [part]: { ...settings[part], level } })}
               />
             ))}
         </div>
@@ -146,7 +156,7 @@ export function ChartBody({
   show,
   onShow,
 }: {
-  hand: ChordSheetInHand
+  hand: ChordTrackInHand
   show: ChordShow
   onShow(show: ChordShow): void
 }) {
@@ -323,11 +333,11 @@ export function PlaybackBody({
   hand,
   metronome = false,
 }: {
-  hand: ChordSheetInHand
+  hand: ChordTrackInHand
   metronome?: boolean
 }) {
   const { t } = useTranslation(['practice', 'common'])
-  const { settings } = hand.entry
+  const settings = hand.band
   return (
     <Group label={t('common:playbackOptions')}>
       <Row
@@ -339,7 +349,7 @@ export function PlaybackBody({
               label={t('chordPlayer.playback.plays')}
               value={settings.plays}
               min={0}
-              max={SHEET_PLAYS}
+              max={BAND_PLAYS}
               format={(count) =>
                 count === 0
                   ? t('chordPlayer.playback.untilStop')
@@ -347,7 +357,7 @@ export function PlaybackBody({
               }
               decrease={t('chordPlayer.fewer')}
               increase={t('chordPlayer.moreTimes')}
-              onChange={(plays) => hand.setSettings({ plays })}
+              onChange={(plays) => hand.setBand({ plays })}
             />
           </span>
         }
@@ -360,21 +370,21 @@ export function PlaybackBody({
           value: bars,
           label: t(`chordPlayer.settings.countIns.${bars}`),
         }))}
-        onChange={(countIn) => hand.setSettings({ countIn })}
+        onChange={(countIn) => hand.setBand({ countIn })}
       />
       {metronome ? (
         <Row
           as="switch"
           title={t('chordPlayer.metronome.label')}
           checked={settings.click}
-          onCheckedChange={(click) => hand.setSettings({ click })}
+          onCheckedChange={(click) => hand.setBand({ click })}
         />
       ) : null}
     </Group>
   )
 }
 
-export function KeyBody({ hand }: { hand: ChordSheetInHand }) {
+export function KeyBody({ hand }: { hand: ChordTrackInHand }) {
   const { t } = useTranslation('practice')
   return (
     <RootGrid
@@ -383,18 +393,18 @@ export function KeyBody({ hand }: { hand: ChordSheetInHand }) {
       keyOf={hand.shown.key.minor ? 'minor' : 'major'}
       onChange={(root) => {
         const up = (pitchClassOf(root) - pitchClassOf(hand.sheet.key.tonic) + 12) % 12
-        hand.setSettings({ transpose: up > TRANSPOSE_RANGE.max ? up - 12 : up })
+        hand.setBand({ transpose: up > TRANSPOSE_RANGE.max ? up - 12 : up })
       }}
     />
   )
 }
 
-export function TempoBody({ hand }: { hand: ChordSheetInHand }) {
+export function TempoBody({ hand }: { hand: ChordTrackInHand }) {
   const { t } = useTranslation(['practice', 'music'])
   const locale = useLocale()
-  const tempo = hand.entry.tempo
+  const tempo = hand.tempo
   const to = (next: number) =>
-    hand.setEntry({ tempo: Math.min(SHEET_TEMPO.max, Math.max(SHEET_TEMPO.min, next)) })
+    hand.setTempo(Math.min(BAND_TEMPO.max, Math.max(BAND_TEMPO.min, next)))
   return (
     <div className="flex flex-col gap-3 py-1">
       <TempoSteps
@@ -404,17 +414,17 @@ export function TempoBody({ hand }: { hand: ChordSheetInHand }) {
         onStep={(by) => to(tempo + by)}
       />
       <div className="flex h-7 w-full items-center gap-3 text-xs text-muted-foreground tabular-nums">
-        <span aria-hidden>{SHEET_TEMPO.min}</span>
+        <span aria-hidden>{BAND_TEMPO.min}</span>
         <Slider
           value={tempo}
-          min={SHEET_TEMPO.min}
-          max={SHEET_TEMPO.max}
+          min={BAND_TEMPO.min}
+          max={BAND_TEMPO.max}
           onValueChange={to}
           className="min-w-24 flex-1"
         >
           <SliderLabel className="sr-only">{t('chordPlayer.tempo')}</SliderLabel>
         </Slider>
-        <span aria-hidden>{SHEET_TEMPO.max}</span>
+        <span aria-hidden>{BAND_TEMPO.max}</span>
       </div>
     </div>
   )

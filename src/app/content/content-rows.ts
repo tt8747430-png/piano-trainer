@@ -1,4 +1,4 @@
-import { parseCollection, type Collection } from '@/entities/book'
+import { parseCollection, type CollectionRow } from '@/entities/book'
 import { parseCourseOrder, parseCourseRecord } from '@/entities/course'
 import { parseDocument } from '@/entities/document'
 import { parseExercise } from '@/entities/exercise'
@@ -112,7 +112,7 @@ function pieceLinks(piece: PieceRecord | CollectionSong): Link[] {
   ]
 }
 
-function collectionLinks(collection: Collection): Link[] {
+function collectionLinks(collection: CollectionRow): Link[] {
   if (collection.kind === 'shelf' && collection.book)
     return [{ field: 'book', to: `collection ${collection.book}` }]
   if (collection.kind !== 'songs') return []

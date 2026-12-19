@@ -9,6 +9,8 @@ import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { PRECACHE_ENGRAVER_LIMIT } from './src/shared/config/precache.ts'
 import {
+  CHOSEN_SAMPLE_SETS,
+  CHOSEN_SAMPLES_CACHE,
   PIANO_SAMPLES_CACHE,
   SAMPLE_MANIFEST,
   SAMPLE_MANIFESTS_CACHE,
@@ -159,11 +161,16 @@ function contentSnapshot(): Plugin {
 
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const PIANO_SAMPLES = `${SAMPLES_BASE}${SAMPLE_SETS.piano}/`
+const CHOSEN_SAMPLES = CHOSEN_SAMPLE_SETS.map((set) => `${SAMPLES_BASE}${set}/`)
 
 export const workbox = {
   globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,m4a,wav,glb}'],
   maximumFileSizeToCacheInBytes: PRECACHE_ENGRAVER_LIMIT,
-  globIgnores: ['**/apple-splash-*.png', '**/SourceEditor-*.js', `${PIANO_SAMPLES.slice(1)}**`],
+  globIgnores: [
+    '**/apple-splash-*.png',
+    '**/SourceEditor-*.js',
+    ...[PIANO_SAMPLES, ...CHOSEN_SAMPLES].map((folder) => `${folder.slice(1)}**`),
+  ],
   runtimeCaching: [
     {
       urlPattern: new RegExp(`${literal(SAMPLES_BASE)}[^/]+/${literal(SAMPLE_MANIFEST)}$`),
@@ -184,6 +191,15 @@ export const workbox = {
       handler: 'CacheFirst',
       options: {
         cacheName: PIANO_SAMPLES_CACHE,
+        cacheableResponse: { statuses: [200] },
+        rangeRequests: true,
+      },
+    },
+    {
+      urlPattern: new RegExp(CHOSEN_SAMPLES.map(literal).join('|')),
+      handler: 'CacheFirst',
+      options: {
+        cacheName: CHOSEN_SAMPLES_CACHE,
         cacheableResponse: { statuses: [200] },
         rangeRequests: true,
       },

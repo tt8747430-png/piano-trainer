@@ -21,7 +21,7 @@ describe('styleBook', () => {
 
   it('reads what a row leaves out as the band’s defaults', () => {
     const pop = book.get('pop-1')
-    expect(pop).toMatchObject({ meter: '4/4', swing: false, bass: 'bassElectric' })
+    expect(pop).toMatchObject({ meter: '4/4', swing: false, bass: 'bassElectric', kit: 'sticks' })
     expect(pop).toMatchObject({ hasBass: true, hasDrums: true })
     expect(book.get('waltz')).toMatchObject({ meter: '3/4', hasBass: false, hasDrums: false })
     expect(book.get('slow-blues')).toMatchObject({ swing: true, bass: 'bassUpright' })

@@ -1,28 +1,31 @@
-export interface TreeFolder<Id extends string = string> {
+export interface TreePlaylist<Id extends string = string> {
   readonly id: Id
   readonly parent: Id | null
 }
 
-export const childFolders = <F extends TreeFolder>(
-  folders: readonly F[],
+export const childPlaylists = <F extends TreePlaylist>(
+  playlists: readonly F[],
   parent: F['id'] | null,
-): F[] => folders.filter((folder) => folder.parent === parent)
+): F[] => playlists.filter((playlist) => playlist.parent === parent)
 
-export function subtreeIds<Id extends string>(folders: readonly TreeFolder<Id>[], root: Id): Id[] {
+export function subtreeIds<Id extends string>(
+  playlists: readonly TreePlaylist<Id>[],
+  root: Id,
+): Id[] {
   const ids: Id[] = []
   const seen = new Set<Id>()
   const walk = (id: Id) => {
     if (seen.has(id)) return
     seen.add(id)
     ids.push(id)
-    for (const child of childFolders(folders, id)) walk(child.id)
+    for (const child of childPlaylists(playlists, id)) walk(child.id)
   }
   walk(root)
   return ids
 }
 
-export function folderPath<F extends TreeFolder>(folders: readonly F[], id: F['id']): F[] {
-  const byId = new Map(folders.map((folder) => [folder.id, folder]))
+export function playlistPath<F extends TreePlaylist>(playlists: readonly F[], id: F['id']): F[] {
+  const byId = new Map(playlists.map((playlist) => [playlist.id, playlist]))
   const path: F[] = []
   const seen = new Set<string>()
   for (
@@ -36,38 +39,38 @@ export function folderPath<F extends TreeFolder>(folders: readonly F[], id: F['i
   return path
 }
 
-export const canMoveFolder = <Id extends string>(
-  folders: readonly TreeFolder<Id>[],
+export const canMovePlaylist = <Id extends string>(
+  playlists: readonly TreePlaylist<Id>[],
   id: Id,
   to: Id | null,
-): boolean => to === null || !subtreeIds(folders, id).includes(to)
+): boolean => to === null || !subtreeIds(playlists, id).includes(to)
 
 export function withoutDescendants<Id extends string>(
-  folders: readonly TreeFolder<Id>[],
+  playlists: readonly TreePlaylist<Id>[],
   ids: readonly Id[],
 ): Id[] {
   const chosen = new Set(ids)
   return ids.filter((id) =>
-    folderPath(folders, id)
+    playlistPath(playlists, id)
       .slice(0, -1)
       .every((above) => !chosen.has(above.id)),
   )
 }
 
-export function reachableFolders<F extends TreeFolder>(folders: readonly F[]): F[] {
-  const byId = new Map(folders.map((folder) => [folder.id, folder]))
-  const onLoop = (folder: F): boolean => {
+export function reachablePlaylists<F extends TreePlaylist>(playlists: readonly F[]): F[] {
+  const byId = new Map(playlists.map((playlist) => [playlist.id, playlist]))
+  const onLoop = (playlist: F): boolean => {
     const seen = new Set<string>()
-    for (let up = folder.parent; up !== null; up = byId.get(up)?.parent ?? null) {
-      if (up === folder.id) return true
+    for (let up = playlist.parent; up !== null; up = byId.get(up)?.parent ?? null) {
+      if (up === playlist.id) return true
       if (seen.has(up)) return false
       seen.add(up)
     }
     return false
   }
-  return folders.map((folder) =>
-    folder.parent !== null && (!byId.has(folder.parent) || onLoop(folder))
-      ? { ...folder, parent: null }
-      : folder,
+  return playlists.map((playlist) =>
+    playlist.parent !== null && (!byId.has(playlist.parent) || onLoop(playlist))
+      ? { ...playlist, parent: null }
+      : playlist,
   )
 }

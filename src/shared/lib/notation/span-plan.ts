@@ -105,32 +105,44 @@ export const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind
     kind,
   )
 
-export function spanElement(planned: PlannedSpan, staff: number, ends: string): string {
+export function spanElement(
+  planned: PlannedSpan,
+  staff: number,
+  ends: string,
+  above = false,
+): string {
+  const side = above ? 'above' : 'below'
   const { span } = planned
   const id = spanXmlId(planned)
-  const offsets = span.offsets ?? {}
+  const offset = span.offset ?? {}
   if (span.kind === 'slur') {
     const side = span.side ? ` curvedir="${span.side}"` : ''
-    const vo = offsets.slur ?? 0
-    const head = offsets.slurHead ?? 0
-    const tail = offsets.slurTail ?? 0
-    const ho = span.shifts?.slur
-    const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${ho ? ` startho="${ho}" endho="${ho}"` : ''}${offsets.arch ? ` bulge="${offsets.arch} 50"` : ''}`
+    const vo = offset.slur?.y ?? 0
+    const head = offset.slurHead?.y ?? 0
+    const tail = offset.slurTail?.y ?? 0
+    const ho = offset.slur?.x
+    const arch = offset.arch?.y
+    const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${ho ? ` startho="${ho}" endho="${ho}"` : ''}${arch ? ` bulge="${arch} 50"` : ''}`
     return `<slur xml:id="${id}" staff="${staff}" ${ends}${side}${place}${span.dashed ? ' lform="dashed"' : ''}/>`
   }
   if (span.words)
-    return `<dir xml:id="${id}" type="hairpin-words" staff="${staff}" place="below" ${ends} extender="true" lform="dashed"><rend fontstyle="italic">${escapeXml(hairpinWords(span))}</rend></dir>`
-  const vo = offsets.hairpin
-  const ho = span.shifts?.hairpin
-  return `<hairpin xml:id="${id}" staff="${staff}" form="${span.form === 'cresc' ? 'cres' : 'dim'}"${span.niente ? ' niente="true"' : ''} ${ends}${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
+    return `<dir xml:id="${id}" type="hairpin-words" staff="${staff}" place="${side}" ${ends} extender="true" lform="dashed"><rend fontstyle="italic">${escapeXml(hairpinWords(span))}</rend></dir>`
+  const vo = offset.hairpin?.y
+  const ho = offset.hairpin?.x
+  return `<hairpin xml:id="${id}" staff="${staff}" form="${span.form === 'cresc' ? 'cres' : 'dim'}"${span.niente ? ' niente="true"' : ''}${above ? ' place="above"' : ''} ${ends}${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
 }
 
-export function qualifierElement(planned: PlannedSpan, staff: number, ref: string): string | null {
+export function qualifierElement(
+  planned: PlannedSpan,
+  staff: number,
+  ref: string,
+  above = false,
+): string | null {
   const { span } = planned
   if (span.kind !== 'hairpin' || span.words || !hairpinQualifier(span)) return null
-  const vo = span.offsets?.hairpinQualifier
-  const ho = span.shifts?.hairpinQualifier
-  return `<dir xml:id="${spanXmlId(planned, 'hairpinQualifier')}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} staff="${staff}" ${ref} place="below"><rend fontstyle="italic">${hairpinQualifier(span)}</rend></dir>`
+  const vo = span.offset?.hairpinQualifier?.y
+  const ho = span.offset?.hairpinQualifier?.x
+  return `<dir xml:id="${spanXmlId(planned, 'hairpinQualifier')}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} staff="${staff}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="italic">${hairpinQualifier(span)}</rend></dir>`
 }
 
 export function looseEnds(score: Score, planned: PlannedSpan): string {

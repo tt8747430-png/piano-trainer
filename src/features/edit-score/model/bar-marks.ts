@@ -10,7 +10,7 @@ import {
   type Jump,
   type BarRepeat,
 } from '@/shared/lib/music'
-import { draftPickup, newLine, type BarRange } from './bars'
+import { draftPickup, withSystemBreak, type BarRange } from './bars'
 import {
   barsOf,
   byTime,
@@ -20,6 +20,7 @@ import {
   type DraftNote,
 } from '@/entities/piece'
 import { withBar } from './notes'
+import { editMovements } from './movements'
 
 export const BARLINE_CHOICES = [
   'repeatStart',
@@ -33,15 +34,19 @@ export const BARLINE_CHOICES = [
   'double',
   'final',
   'heavy',
+  'heavyDouble',
   'dashed',
   'dotted',
+  'tick',
+  'short',
+  'invisible',
   'plain',
 ] as const
 export const JUMP_CHOICES = ['segno', 'coda', 'toCoda', 'fine', ...JUMPS] as const
 export const REPEAT_BAR_CHOICES = ['barRepeat1', 'barRepeat2', 'barRepeat4', 'multiRest'] as const
 export type BarMarkChoice =
   | (typeof BARLINE_CHOICES | typeof JUMP_CHOICES | typeof REPEAT_BAR_CHOICES)[number]
-  | 'pageBreak'
+  | 'frameBreak'
   | 'movement'
   | 'uncounted'
   | 'rehearsalMark'
@@ -52,8 +57,12 @@ const BARLINE_OF: Partial<Record<BarMarkChoice, Barline>> = {
   double: 'double',
   final: 'final',
   heavy: 'heavy',
+  heavyDouble: 'heavyDouble',
   dashed: 'dashed',
   dotted: 'dotted',
+  tick: 'tick',
+  short: 'short',
+  invisible: 'invisible',
 }
 const ENDING_OF: Partial<Record<BarMarkChoice, Ending>> = {
   ending1: 1,
@@ -66,7 +75,7 @@ const AT_START = [
   'segno',
   'rehearsalMark',
   'coda',
-  'pageBreak',
+  'frameBreak',
   'uncounted',
 ] as const
 const AT_END = ['fine', 'toCoda', 'barFermata'] as const
@@ -113,20 +122,12 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
   if (choice === 'multiRest') return multiRest(draft, { from, to })
   const barline = BARLINE_OF[choice]
   const ending = ENDING_OF[choice]
-  if (choice === 'movement') {
-    if (from === 0) return draft
-    const marked = withBar(draft, from, (bar) => toggled(bar, 'movement', true))
-    if (!barMarkOn(marked, from, 'movement')) return marked
-    return newLine(
-      withBar(marked, from - 1, (bar) => withMark(bar, 'barline', 'final')),
-      from,
-    )
-  }
-  if (choice === 'pageBreak') {
+  if (choice === 'movement') return editMovements(draft, { kind: 'split', bar: from })
+  if (choice === 'frameBreak') {
     const marked = withBar(draft, from, (bar) => toggled(bar, choice, true))
-    return marked.sections === draft.sections || !barMarkOn(marked, from, 'pageBreak')
+    return marked.sections === draft.sections || !barMarkOn(marked, from, 'frameBreak')
       ? marked
-      : newLine(marked, from)
+      : withSystemBreak(marked, from)
   }
   if (choice === 'repeatBoth') {
     const next = barsOf(draft)[to + 1]
@@ -172,9 +173,13 @@ export function stretchedEnding(draft: Draft, bar: number, to: number): Draft | 
   for (let index = first + 1; index <= Math.max(last, until); index += 1)
     marked = withBar(marked, index, (each) =>
       withMark(
-        withMark(each, 'ending', index <= until ? ending : undefined),
-        'endingTo',
-        index <= until ? own?.endingTo : undefined,
+        withMark(
+          withMark(each, 'ending', index <= until ? ending : undefined),
+          'endingTo',
+          index <= until ? own?.endingTo : undefined,
+        ),
+        'endingPasses',
+        index <= until ? own?.endingPasses : undefined,
       ),
     )
   return marked

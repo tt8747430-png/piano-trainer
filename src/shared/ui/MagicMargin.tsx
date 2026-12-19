@@ -15,10 +15,10 @@ function offsetIn(element: HTMLElement, root: Element): number {
   return left
 }
 
-export function MagicMargin({ line }: { line: RefObject<HTMLDivElement | null> }) {
+export function MagicMargin({ system }: { system: RefObject<HTMLDivElement | null> }) {
   const margin = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const host = line.current
+    const host = system.current
     const box = margin.current
     if (!host || !box) return
     const copy = () => {
@@ -37,7 +37,7 @@ export function MagicMargin({ line }: { line: RefObject<HTMLDivElement | null> }
       drawn.style.width = `${placed.width / ratio}px`
       drawn.style.height = `${placed.height / ratio}px`
       const canvas = host.closest(`${SLOT_HOOK.is('page-canvas')} > div`)
-      box.style.setProperty('--line-left', String(canvas ? offsetIn(host, canvas) : 0))
+      box.style.setProperty('--system-left', String(canvas ? offsetIn(host, canvas) : 0))
       box.style.width = `${Math.max(0, lead)}px`
       box.replaceChildren(drawn)
     }
@@ -47,7 +47,7 @@ export function MagicMargin({ line }: { line: RefObject<HTMLDivElement | null> }
     })
     watch.observe(host, { childList: true, subtree: true })
     return () => watch.disconnect()
-  }, [line])
+  }, [system])
   return (
     <div
       ref={margin}
@@ -55,8 +55,8 @@ export function MagicMargin({ line }: { line: RefObject<HTMLDivElement | null> }
       data-slot="magic-margin"
       className="pointer-events-none absolute inset-y-0 z-50 overflow-hidden border-r border-(--p-sky)/50 bg-card text-(--p-sky) shadow-[-16px_0_0_var(--card)] [&_svg]:[color:inherit] [&_:is(use,path,polygon,rect,ellipse,text,tspan)]:fill-current [&_[stroke]]:stroke-current"
       style={{
-        left: 'max(0px, calc((var(--canvas-left, 0) - var(--line-left, 0)) * 1px))',
-        opacity: `clamp(0, (var(--canvas-left, 0) - var(--line-left, 0)) / ${FADE}, 1)`,
+        left: 'max(0px, calc((var(--canvas-left, 0) - var(--system-left, 0)) * 1px))',
+        opacity: `clamp(0, (var(--canvas-left, 0) - var(--system-left, 0)) / ${FADE}, 1)`,
       }}
     />
   )

@@ -1,6 +1,6 @@
+import type { CoverLook } from '@/shared/ui'
 import type { LocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
-import type { FolderLook } from './types'
 
 export const COLLECTION_KINDS = [
   'songs',
@@ -12,13 +12,13 @@ export const COLLECTION_KINDS = [
 export type CollectionKind = (typeof COLLECTION_KINDS)[number]
 
 export type CollectionId = string
-export type FolderId = `folder-${number}`
+export type MadeCollectionId = `folder-${number}`
 
 export interface Collection<K extends CollectionKind = CollectionKind> {
   readonly id: CollectionId
   readonly kind: K
   readonly name: LocalText
-  readonly look?: FolderLook
+  readonly look?: CoverLook
   readonly parent: CollectionId | null
   readonly items: readonly string[]
 }
@@ -27,19 +27,19 @@ export interface SavedCollection<K extends CollectionKind = CollectionKind> {
   readonly id: CollectionId
   readonly kind: K
   readonly name: string
-  readonly look?: FolderLook
+  readonly look?: CoverLook
   readonly parent: CollectionId | null
   readonly items: readonly string[]
 }
 
-const FOLDER_ID = /^folder-[1-9]\d*$/
+const MADE_COLLECTION_ID = /^folder-[1-9]\d*$/
 
-export const isFolderId = (value: unknown): value is FolderId =>
-  typeof value === 'string' && FOLDER_ID.test(value)
+export const isMadeCollectionId = (value: unknown): value is MadeCollectionId =>
+  typeof value === 'string' && MADE_COLLECTION_ID.test(value)
 
-export const folderId = (number: number): FolderId => `folder-${number}`
+export const madeCollectionId = (number: number): MadeCollectionId => `folder-${number}`
 
-export const nextFolderNumber = (
+export const nextCollectionNumber = (
   collections: readonly Pick<SavedCollection, 'id'>[],
   saved: unknown,
 ): number =>
@@ -62,7 +62,7 @@ export function readCollection<K extends CollectionKind>(
   rules: CollectionRules,
   taken: Set<string>,
 ): SavedCollection<K> | null {
-  if (!isRecord(saved) || saved.kind !== kind || !isFolderId(saved.id)) return null
+  if (!isRecord(saved) || saved.kind !== kind || !isMadeCollectionId(saved.id)) return null
   const name = rules.name(saved.name)
   if (name === null) return null
   const parent = rules.isParent?.(saved.parent) && saved.parent !== saved.id ? saved.parent : null

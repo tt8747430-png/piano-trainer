@@ -6,6 +6,7 @@ import { Said } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import {
   ALL,
+  LIBRARY_FILTERS_OFF,
   FAVOURITES,
   PERSONAL,
   RECENT,
@@ -40,7 +41,7 @@ export function LibraryEmpty({
             : t('library.noneFiltered')
         }
         action={
-          <Button onClick={() => set({ q: '', stage: 'any', mode: 'any' })}>
+          <Button onClick={() => set({ q: '', ...LIBRARY_FILTERS_OFF })}>
             {searched ? t('common:clearSearch') : t('common:library.clearFilters')}
           </Button>
         }

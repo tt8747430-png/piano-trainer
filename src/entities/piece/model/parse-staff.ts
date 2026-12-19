@@ -58,18 +58,18 @@ function readStaff(
     const { voice, token } = splitVoice(written)
     const [, pitches = '', beatsText = '', atText, marksText] =
       NOTE_TOKEN.exec(token) ?? unreadable()
-    if (voice !== undefined && (atText === undefined || pitches === 'r')) unreadable()
     const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
+    if (voice !== undefined && (atText === undefined || (pitches === 'r' && !marks))) unreadable()
     const beats = readBeats(beatsText, Infinity)
     const durationTicks = (beats === null ? null : ticksIn(beats)) ?? unreadable()
     const at = atText === undefined ? null : readBeats(atText, Infinity)
     const atTicks = at === null || at < 1 ? null : ticksIn(at - 1)
     if (atText !== undefined && atTicks === null) unreadable()
     const startTick = atTicks ?? running
-    if (pitches === 'r' && marks) rests.push({ startTick, durationTicks, marks })
+    if (pitches === 'r' && marks)
+      rests.push({ startTick, durationTicks, marks, ...(voice === undefined ? {} : { voice }) })
     if (pitches !== 'r') {
-      const played = readPitches(pitches) ?? unreadable()
-      if (played.some((pitch) => pitch.cross)) unreadable()
+      const played = readPitches(pitches, 'below', true) ?? unreadable()
       notes.push(
         ...played.map((pitch) => ({
           ...pitch,

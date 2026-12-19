@@ -12,7 +12,6 @@ export {
   hiddenStaves,
   isSolo,
   isStavesParam,
-  noteStaff,
   readStaves,
   stavesParam,
   trackOf,
@@ -110,4 +109,5 @@ export { setKeyboard } from './set-keyboard'
 export { setLatency, setMidi } from './set-midi'
 export { patternSample, type PatternSample } from './model/pattern-sample'
 export { usePatternSample } from './model/use-pattern-sample'
-export { useScoreTracks, type ScoreTrack } from './model/score-tracks'
+export { useScoreTracks, voicesByStaff, type ScoreTrack } from './model/score-tracks'
+export { voiceTrack, type VoiceTrackId } from './staves'

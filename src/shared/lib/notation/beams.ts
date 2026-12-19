@@ -14,10 +14,10 @@ import {
   type Tick,
   type TimeSignature,
 } from '@/shared/lib/music'
-import type { ScoreEvent } from './types'
+import type { ScoreEvent, StaffId } from './types'
 import { ticksOf } from './values'
 
-export const BEAM_GROUPINGS = ['meter', 'beat'] as const
+export const BEAM_GROUPINGS = ['timeSignature', 'beat'] as const
 export type BeamGrouping = (typeof BEAM_GROUPINGS)[number]
 export const BEAM_RESTS = ['break', 'over', 'stemlets'] as const
 export type BeamRests = (typeof BEAM_RESTS)[number]
@@ -38,10 +38,102 @@ export interface NotationStyle {
   readonly courtesy: CourtesyRule
   readonly quarterTones: QuarterToneSigns
   readonly lyricsPlace: LyricsPlace
+  readonly stemThickness: number
+  readonly beamSlant: BeamSlant
+  readonly tieThickness: number
+  readonly slurThickness: number
+  readonly slurCurvature: SlurCurvature
+  readonly graceScale: number
+  readonly ledgerThickness: number
+  readonly ledgerLength: number
+  readonly articulationDistance: number
+  readonly dynamicsDistance: number
+  readonly hairpinThickness: number
+  readonly hairpinOpening: number
+  readonly chordDistance: number
+  readonly chordAlign: ChordAlign
+  readonly lyricsDistance: number
+  readonly verseGap: number
+  readonly extenderThickness: number
+  readonly wordGap: number
+  readonly fingeringSize: number
+  readonly multiRestStyle: MultiRestStyle
+  readonly keyCancellation: KeyCancellation
+  readonly barlineThickness: number
+  readonly endingLineThickness: number
+  readonly durationSpacing: number
+  readonly staffLineThickness: number
+  readonly bracketThickness: number
+  readonly staffScales?: Readonly<Partial<Record<StaffId, number>>>
 }
 
+export const CHORD_ALIGNS = ['left', 'center', 'right'] as const
+export type ChordAlign = (typeof CHORD_ALIGNS)[number]
+export const BEAM_SLANTS = ['slanted', 'flat'] as const
+export type BeamSlant = (typeof BEAM_SLANTS)[number]
+export const SLUR_CURVATURES = ['curved', 'flat'] as const
+export type SlurCurvature = (typeof SLUR_CURVATURES)[number]
+
+export const ENGRAVING_RANGE = {
+  stemThickness: { min: 0.06, max: 0.24, step: 0.02, standard: 0.12 },
+  tieThickness: { min: 0.1, max: 0.5, step: 0.05, standard: 0.25 },
+  slurThickness: { min: 0.1, max: 0.5, step: 0.05, standard: 0.2 },
+  graceScale: { min: 50, max: 100, step: 5, standard: 75 },
+  ledgerThickness: { min: 0.06, max: 0.24, step: 0.01, standard: 0.15 },
+  ledgerLength: { min: 0.1, max: 0.5, step: 0.01, standard: 0.27 },
+  articulationDistance: { min: 0, max: 2, step: 0.25, standard: 0.5 },
+  dynamicsDistance: { min: 0.5, max: 8, step: 0.5, standard: 3 },
+  hairpinThickness: { min: 0.05, max: 0.4, step: 0.01, standard: 0.17 },
+  hairpinOpening: { min: 0.5, max: 4, step: 0.25, standard: 1.5 },
+  chordDistance: { min: 0.25, max: 8, step: 0.25, standard: 0.5 },
+  lyricsDistance: { min: 0, max: 4, step: 0.25, standard: 1 },
+  verseGap: { min: 100, max: 300, step: 10, standard: 100 },
+  extenderThickness: { min: 0.05, max: 0.25, step: 0.01, standard: 0.13 },
+  wordGap: { min: 0, max: 3, step: 0.1, standard: 0.6 },
+  fingeringSize: { min: 25, max: 100, step: 5, standard: 75 },
+  barlineThickness: { min: 0.08, max: 0.4, step: 0.01, standard: 0.15 },
+  endingLineThickness: { min: 0.05, max: 0.5, step: 0.01, standard: 0.08 },
+  durationSpacing: { min: 20, max: 90, step: 5, standard: 50 },
+  staffLineThickness: { min: 0.05, max: 0.15, step: 0.01, standard: 0.13 },
+  bracketThickness: { min: 0.25, max: 1, step: 0.05, standard: 0.5 },
+} as const
+export const PERCENT_MEASURES: readonly EngravingMeasure[] = [
+  'graceScale',
+  'verseGap',
+  'fingeringSize',
+  'durationSpacing',
+]
+export type EngravingMeasure = keyof typeof ENGRAVING_RANGE
+export const ENGRAVING_MEASURES = [
+  'stemThickness',
+  'tieThickness',
+  'slurThickness',
+  'graceScale',
+  'ledgerThickness',
+  'ledgerLength',
+  'articulationDistance',
+  'dynamicsDistance',
+  'hairpinThickness',
+  'hairpinOpening',
+  'chordDistance',
+  'lyricsDistance',
+  'verseGap',
+  'extenderThickness',
+  'wordGap',
+  'fingeringSize',
+  'barlineThickness',
+  'endingLineThickness',
+  'durationSpacing',
+  'staffLineThickness',
+  'bracketThickness',
+] satisfies readonly EngravingMeasure[]
+export const KEY_CANCELLATIONS = ['toOpen', 'always', 'never'] as const
+export type KeyCancellation = (typeof KEY_CANCELLATIONS)[number]
+export const MULTI_REST_STYLES = ['hBar', 'symbols'] as const
+export type MultiRestStyle = (typeof MULTI_REST_STYLES)[number]
+
 export const NOTATION_STYLE: NotationStyle = {
-  beams: 'meter',
+  beams: 'timeSignature',
   beamRests: 'break',
   tupletNumber: 'number',
   tupletBracket: 'auto',
@@ -49,6 +141,32 @@ export const NOTATION_STYLE: NotationStyle = {
   courtesy: 'show',
   quarterTones: 'stein',
   lyricsPlace: 'below',
+  stemThickness: ENGRAVING_RANGE.stemThickness.standard,
+  beamSlant: 'slanted',
+  tieThickness: ENGRAVING_RANGE.tieThickness.standard,
+  slurThickness: ENGRAVING_RANGE.slurThickness.standard,
+  slurCurvature: 'curved',
+  graceScale: ENGRAVING_RANGE.graceScale.standard,
+  ledgerThickness: ENGRAVING_RANGE.ledgerThickness.standard,
+  ledgerLength: ENGRAVING_RANGE.ledgerLength.standard,
+  articulationDistance: ENGRAVING_RANGE.articulationDistance.standard,
+  dynamicsDistance: ENGRAVING_RANGE.dynamicsDistance.standard,
+  hairpinThickness: ENGRAVING_RANGE.hairpinThickness.standard,
+  hairpinOpening: ENGRAVING_RANGE.hairpinOpening.standard,
+  chordDistance: ENGRAVING_RANGE.chordDistance.standard,
+  chordAlign: 'left',
+  lyricsDistance: ENGRAVING_RANGE.lyricsDistance.standard,
+  verseGap: ENGRAVING_RANGE.verseGap.standard,
+  extenderThickness: ENGRAVING_RANGE.extenderThickness.standard,
+  wordGap: ENGRAVING_RANGE.wordGap.standard,
+  fingeringSize: ENGRAVING_RANGE.fingeringSize.standard,
+  multiRestStyle: 'hBar',
+  keyCancellation: 'toOpen',
+  barlineThickness: ENGRAVING_RANGE.barlineThickness.standard,
+  endingLineThickness: ENGRAVING_RANGE.endingLineThickness.standard,
+  durationSpacing: ENGRAVING_RANGE.durationSpacing.standard,
+  staffLineThickness: ENGRAVING_RANGE.staffLineThickness.standard,
+  bracketThickness: ENGRAVING_RANGE.bracketThickness.standard,
 }
 
 interface BeamPlan {
@@ -59,7 +177,7 @@ interface BeamPlan {
 function eighthsGroups(time: TimeSignature, meter: Meter, grouping: BeamGrouping): Tick[] {
   const own = (time.parts && additiveMeter(time.parts, time.unit)) ?? meterOf(time.count, time.unit)
   if (!own || isCompound(meter) !== isCompound(own)) return [TICKS_PER_BEAT]
-  if (time.grouping && grouping === 'meter')
+  if (time.grouping && grouping === 'timeSignature')
     return time.grouping.map((each) => (each * 8 * eighthTicks(own)) / time.unit)
   if (grouping === 'beat') return time.unit === 4 ? [TICKS_PER_BEAT] : meterBeats(own)
   if (time.parts) return meterBeats(own)
@@ -102,7 +220,7 @@ export function beamPlan(
   meter: Meter,
   time: TimeSignature,
   barStart: Tick,
-  grouping: BeamGrouping = 'meter',
+  grouping: BeamGrouping = 'timeSignature',
   rests: BeamRests = 'break',
 ): BeamPlan {
   const at = (index: number) => (events[index]?.tick ?? 0) - barStart
@@ -173,7 +291,7 @@ export function beamPlan(
 export const beamGroupAt = (
   meter: Meter,
   tick: Tick,
-  grouping: BeamGrouping = 'meter',
+  grouping: BeamGrouping = 'timeSignature',
   beats?: readonly number[],
 ): number =>
   groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter, beats), meter, grouping), tick)

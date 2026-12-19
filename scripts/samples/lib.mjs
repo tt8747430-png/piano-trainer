@@ -32,7 +32,7 @@ export function duration(path) {
   )
 }
 
-function graph(inputs, { seconds, rate = 1, gainDb = 0 }) {
+function graph(inputs, { seconds, rate = 1, gainDb = 0, volume = 0, fade = FADE }) {
   const length = Math.min(seconds, Math.min(...inputs.map((input) => duration(input.path))) / rate)
   const mix =
     inputs.length === 1
@@ -41,7 +41,8 @@ function graph(inputs, { seconds, rate = 1, gainDb = 0 }) {
           .map((input) => input.weight)
           .join(' ')}:normalize=0,aformat=channel_layouts=mono`
   const tuned = rate === 1 ? '' : `,asetrate=44100*${rate},aresample=44100`
-  return `${mix},aresample=44100${tuned},atrim=0:${length},afade=t=out:st=${Math.max(0, length - FADE)}:d=${FADE},volume=${gainDb}dB`
+  const faded = fade > 0 ? `,afade=t=out:st=${Math.max(0, length - fade)}:d=${fade}` : ''
+  return `${mix},aresample=44100${tuned},atrim=0:${length}${faded},volume=${gainDb + volume}dB`
 }
 
 const inputArgs = (inputs) => inputs.flatMap((input) => ['-i', input.path])
@@ -105,7 +106,7 @@ export function makeSet(folder, { instrument, set, licence, layers, bitrate, ent
   const gainDb = -1 - loudest
   const samples = entries.map((entry) => {
     const bytes = encode(entry.inputs, join(dir, entry.file), { ...entry, bitrate, gainDb })
-    const { file, midi, voice, layer, tune } = entry
+    const { file, midi, voice, layer, tune, loop } = entry
     return {
       file,
       ...(midi === undefined ? {} : { midi }),
@@ -113,6 +114,7 @@ export function makeSet(folder, { instrument, set, licence, layers, bitrate, ent
       layer,
       bytes,
       ...(tune ? { tune } : {}),
+      ...(loop ? { loop } : {}),
     }
   })
   writeFileSync(

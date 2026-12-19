@@ -1,3 +1,4 @@
+export { defaultStyleId } from '../model/styles'
 export type { PatternFit } from '../model/fit'
 export { isMethodCode, type MethodCode, type PatternId } from '../model/types'
 export {

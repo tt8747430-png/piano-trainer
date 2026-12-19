@@ -1,3 +1,4 @@
+import type { CoverLook } from '@/shared/ui'
 import type { About, Lesson } from '@/entities/lesson/@x/course'
 import type { PieceId } from '@/entities/piece/@x/course'
 import {
@@ -6,7 +7,7 @@ import {
   type Stage,
   type StepId,
 } from '@/entities/step/@x/course'
-import type { FolderLook } from '@/entities/library/@x/course'
+
 import type { LocalText } from '@/shared/i18n'
 import type { CourseRecord } from './course-schema'
 
@@ -17,7 +18,7 @@ type CourseLessonsAre = 'contained' | 'gathered'
 export interface CourseShelf {
   readonly key: string
   readonly name: LocalText
-  readonly look: FolderLook
+  readonly look: CoverLook
 }
 
 export interface Course {
@@ -25,7 +26,7 @@ export interface Course {
   readonly lessonsAre: CourseLessonsAre
   readonly shelf?: string
   readonly stage?: Stage
-  readonly look: FolderLook
+  readonly look: CoverLook
   readonly title: LocalText
   readonly line: LocalText
   readonly summary: LocalText

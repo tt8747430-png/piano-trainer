@@ -10,66 +10,78 @@ import {
   SheetPage,
   SheetTitle,
 } from '@/shared/ui'
-import type { ScoreLine } from '../model/score-lines'
+import { laidPages, type LayoutPages, type StyleLayers } from '@/shared/lib/notation'
+import type { ScoreSystem } from '../model/score-systems'
+import { headerFacts, pageFrames, titledPage } from '../model/page-frames'
 
-export const LINE_GAP = 16
+export const SYSTEM_GAP = 16
 
 type PageItem =
-  | { readonly kind: 'line'; readonly line: ScoreLine }
+  | { readonly kind: 'system'; readonly system: ScoreSystem }
   | { readonly kind: 'end'; readonly text: string }
 
 export function SheetPages({
-  lines,
+  systems: systems,
   height,
   title,
   credits,
-  line,
+  pages,
+  styles = [],
+  system: drawSystem,
 }: {
-  lines: readonly ScoreLine[]
-  height: (line: ScoreLine) => number
+  systems: readonly ScoreSystem[]
+  height: (system: ScoreSystem) => number
   title: string
   credits?: ScoreHeader | undefined
-  line: (line: ScoreLine) => ReactNode
+  pages?: LayoutPages | undefined
+  styles?: StyleLayers | undefined
+  system: (system: ScoreSystem) => ReactNode
 }) {
   const endText = credits?.endText
   const items: readonly PageItem[] = [
-    ...lines.map((each) => ({ kind: 'line', line: each }) as const),
+    ...systems.map((each) => ({ kind: 'system', system: each }) as const),
     ...(endText ? [{ kind: 'end', text: endText } as const] : []),
   ]
   const dealt = paginate(
     items,
     (item) =>
-      (item.kind === 'line'
-        ? height(item.line)
-        : endTextHeight(item.text, PAGE.width - 2 * PAGE.margin)) + LINE_GAP,
-    PAGE.height - 2 * PAGE.margin - pageHeadRoom(credits) - LINE_GAP,
+      (item.kind === 'system'
+        ? height(item.system)
+        : endTextHeight(item.text, PAGE.width - 2 * PAGE.margin)) + SYSTEM_GAP,
+    PAGE.height - 2 * PAGE.margin - pageHeadRoom(credits) - SYSTEM_GAP,
     undefined,
-    (item) => item.kind === 'line' && item.line.score.measures[0]?.pageBreak === true,
+    (item) => item.kind === 'system' && item.system.score.measures[0]?.frameBreak === true,
   )
   const shown = (item: PageItem) =>
-    item.kind === 'line' ? line(item.line) : <SheetEndText text={item.text} />
-  return dealt.map((page, number) => (
-    <SheetPage
-      key={number}
-      number={number + 1}
-      filled={number < dealt.length - 1}
-      foot={number === 0 ? credits?.copyright : undefined}
-      gap={LINE_GAP}
-      blocks={page.map((item, at) => ({
-        key: item.kind === 'line' ? String(item.line.first) : 'end',
-        content:
-          number === 0 && at === 0 ? (
-            <div className="flex flex-col" style={{ gap: LINE_GAP }}>
-              <div>
-                <SheetTitle title={title} place="page" />
-                {hasCredits(credits) ? <PageCredits credits={credits} /> : null}
+    item.kind === 'system' ? drawSystem(item.system) : <SheetEndText text={item.text} />
+  const laid = laidPages(dealt, pages)
+  const opening = laid.findIndex((page) => page.items.length > 0)
+  const facts = headerFacts(title, credits)
+  return laid.map((page, at) => {
+    const titled = titledPage(page, at === opening)
+    return (
+      <SheetPage
+        key={page.number}
+        number={page.number}
+        filled={at < laid.length - 1}
+        frames={pageFrames(page, titled, facts, styles)}
+        gap={SYSTEM_GAP}
+        blocks={page.items.map((item, index) => ({
+          key: item.kind === 'system' ? String(item.system.first) : 'end',
+          content:
+            titled && index === 0 ? (
+              <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
+                <div>
+                  <SheetTitle title={title} place="page" />
+                  {hasCredits(credits) ? <PageCredits credits={credits} /> : null}
+                </div>
+                {shown(item)}
               </div>
-              {shown(item)}
-            </div>
-          ) : (
-            shown(item)
-          ),
-      }))}
-    />
-  ))
+            ) : (
+              shown(item)
+            ),
+        }))}
+      />
+    )
+  })
 }

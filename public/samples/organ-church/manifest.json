@@ -1,0 +1,223 @@
+{
+  "instrument": "churchOrgan",
+  "set": "MS Basic, Church Organ",
+  "licence": "MIT",
+  "layers": [
+    {
+      "name": "normal",
+      "upTo": 1
+    }
+  ],
+  "samples": [
+    {
+      "file": "normal/C2.m4a",
+      "midi": 36,
+      "layer": "normal",
+      "bytes": 55530,
+      "loop": {
+        "start": 1.112109,
+        "end": 2.777687
+      }
+    },
+    {
+      "file": "normal/Ds2.m4a",
+      "midi": 39,
+      "layer": "normal",
+      "bytes": 69109,
+      "loop": {
+        "start": 1.979773,
+        "end": 3.773923
+      }
+    },
+    {
+      "file": "normal/Fs2.m4a",
+      "midi": 42,
+      "layer": "normal",
+      "bytes": 76878,
+      "loop": {
+        "start": 2.09805,
+        "end": 4.16059
+      }
+    },
+    {
+      "file": "normal/A2.m4a",
+      "midi": 45,
+      "layer": "normal",
+      "bytes": 85898,
+      "loop": {
+        "start": 1.437324,
+        "end": 4.182494
+      }
+    },
+    {
+      "file": "normal/C3.m4a",
+      "midi": 48,
+      "layer": "normal",
+      "bytes": 91246,
+      "loop": {
+        "start": 2.600272,
+        "end": 4.987256
+      }
+    },
+    {
+      "file": "normal/Ds3.m4a",
+      "midi": 51,
+      "layer": "normal",
+      "bytes": 83581,
+      "loop": {
+        "start": 2.133605,
+        "end": 4.439274
+      }
+    },
+    {
+      "file": "normal/Fs3.m4a",
+      "midi": 54,
+      "layer": "normal",
+      "bytes": 87878,
+      "loop": {
+        "start": 1.392925,
+        "end": 4.243492
+      }
+    },
+    {
+      "file": "normal/A3.m4a",
+      "midi": 57,
+      "layer": "normal",
+      "bytes": 75949,
+      "loop": {
+        "start": 2.215556,
+        "end": 4.163265
+      }
+    },
+    {
+      "file": "normal/C4.m4a",
+      "midi": 60,
+      "layer": "normal",
+      "bytes": 76170,
+      "loop": {
+        "start": 2.062222,
+        "end": 4.098866
+      }
+    },
+    {
+      "file": "normal/Ds4.m4a",
+      "midi": 63,
+      "layer": "normal",
+      "bytes": 65283,
+      "loop": {
+        "start": 1.030476,
+        "end": 3.134694
+      }
+    },
+    {
+      "file": "normal/Fs4.m4a",
+      "midi": 66,
+      "layer": "normal",
+      "bytes": 50850,
+      "loop": {
+        "start": 0.957732,
+        "end": 2.508163
+      }
+    },
+    {
+      "file": "normal/A4.m4a",
+      "midi": 69,
+      "layer": "normal",
+      "bytes": 62087,
+      "loop": {
+        "start": 2.172925,
+        "end": 3.572744
+      }
+    },
+    {
+      "file": "normal/C5.m4a",
+      "midi": 72,
+      "layer": "normal",
+      "bytes": 57831,
+      "loop": {
+        "start": 0.623447,
+        "end": 2.62966
+      }
+    },
+    {
+      "file": "normal/Ds5.m4a",
+      "midi": 75,
+      "layer": "normal",
+      "bytes": 51092,
+      "loop": {
+        "start": 1.5839,
+        "end": 2.830794
+      }
+    },
+    {
+      "file": "normal/Fs5.m4a",
+      "midi": 78,
+      "layer": "normal",
+      "bytes": 54197,
+      "loop": {
+        "start": 1.2639,
+        "end": 2.794694
+      }
+    },
+    {
+      "file": "normal/A5.m4a",
+      "midi": 81,
+      "layer": "normal",
+      "bytes": 56703,
+      "loop": {
+        "start": 1.182086,
+        "end": 2.864762
+      }
+    },
+    {
+      "file": "normal/C6.m4a",
+      "midi": 84,
+      "layer": "normal",
+      "bytes": 54457,
+      "loop": {
+        "start": 0.618277,
+        "end": 2.493243
+      }
+    },
+    {
+      "file": "normal/Ds6.m4a",
+      "midi": 87,
+      "layer": "normal",
+      "bytes": 62339,
+      "loop": {
+        "start": 1.447211,
+        "end": 3.220272
+      }
+    },
+    {
+      "file": "normal/Fs6.m4a",
+      "midi": 90,
+      "layer": "normal",
+      "bytes": 40572,
+      "loop": {
+        "start": 0.685261,
+        "end": 1.946077
+      }
+    },
+    {
+      "file": "normal/A6.m4a",
+      "midi": 93,
+      "layer": "normal",
+      "bytes": 70965,
+      "loop": {
+        "start": 0.641995,
+        "end": 3.174921
+      }
+    },
+    {
+      "file": "normal/C7.m4a",
+      "midi": 96,
+      "layer": "normal",
+      "bytes": 48191,
+      "loop": {
+        "start": 0.811519,
+        "end": 2.326032
+      }
+    }
+  ]
+}

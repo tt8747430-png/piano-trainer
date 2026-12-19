@@ -1,11 +1,11 @@
-import { Play } from 'lucide-react'
+import { Play, Book } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PieceLink, pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { StepLink } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
-import { LessonIcon, ProgressBar } from '@/shared/ui'
+import { ProgressBar } from '@/shared/ui'
 import { useStepTitle } from '@/entities/course'
 import {
   continuePlace,
@@ -26,7 +26,7 @@ export function ContinueAction() {
   if (!next) return null
   const { step } = next
   const read = step.kind === 'lesson' || step.kind === 'course-lesson'
-  const Icon = read ? LessonIcon : Play
+  const Icon = read ? Book : Play
   const title = stepTitle(step).primary
   const track = 'course' in next ? next.course : next.journey
   const place = continuePlace(next, learned)

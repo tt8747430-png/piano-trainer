@@ -1,10 +1,10 @@
 import type { ChartBar, ChartChord } from '@/shared/lib/arrangement'
 import { beatsText } from './beats'
-import { HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-tokens'
+import { FRAME_BREAK_TOKEN, HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-tokens'
 import { changeTokens } from './change-marks'
 import { wordsToken } from './section-mark'
 import {
-  endingPasses,
+  endingToken,
   beatsPerBar,
   beatsToTicks,
   chordSymbol,
@@ -58,8 +58,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
   const chords = chordsText(bar, meter)
   return [
     ...changeTokens(bar),
-    ...(bar.pageBreak ? ['Page'] : []),
-    ...(bar.movement ? ['Mvt'] : []),
+    ...(bar.frameBreak ? [FRAME_BREAK_TOKEN] : []),
     ...(bar.uncounted ? ['Uncounted'] : []),
     ...(bar.numberFrom ? [`No${bar.numberFrom}`] : []),
     ...(bar.rehearsalMark ? ['Reh'] : []),
@@ -68,7 +67,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
     ...(bar.repeatStart ? ['|:'] : []),
     ...(bar.barRepeat ? ['%'.repeat(bar.barRepeat)] : []),
     ...(bar.multiRest ? [`Rest${bar.multiRest}`] : []),
-    ...(bar.ending ? [`[${endingPasses(bar)}`] : []),
+    ...(bar.ending ? [`[${endingToken(bar)}`] : []),
     chords,
     ...wordsText(bar),
     ...(bar.barline
@@ -88,4 +87,8 @@ const END_TOKEN: Readonly<Record<Barline, string>> = {
   dashed: 'Dashed',
   dotted: 'Dotted',
   heavy: 'Heavy',
+  heavyDouble: 'HeavyDouble',
+  tick: 'Tick',
+  short: 'Short',
+  invisible: 'Invisible',
 }

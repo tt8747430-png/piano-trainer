@@ -84,7 +84,7 @@ export function createdVoice(notes: readonly DraftNote[]): NoteVoice | null {
 
 const inVoice = (voice: NoteVoice) => (n: DraftNote) => voiceOf(n) === voice
 
-function writtenIn(n: DraftNote, voice: NoteVoice): DraftNote {
+export function writtenIn(n: DraftNote, voice: NoteVoice): DraftNote {
   if (voiceOf(n) === voice) return n
   const { voice: _was, ...first } = n
   return { ...first, ...voiceField(voice) }

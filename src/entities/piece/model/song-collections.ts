@@ -1,5 +1,6 @@
+import { COVER_PAINTS, COVER_PICTURES } from '@/shared/ui'
 import * as v from 'valibot'
-import { FOLDER_PAINTS, FOLDER_PICTURES } from '@/entities/library/@x/piece'
+
 import { contentOrder, filledText, list, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 import { entryFields } from './piece-schema'
 import type { Listing } from './types'
@@ -15,7 +16,7 @@ export function songCollectionsSchemaFor(published: boolean) {
     id: filledText,
     name: textFor(published),
     look: v.optional(
-      v.strictObject({ picture: v.picklist(FOLDER_PICTURES), paint: v.picklist(FOLDER_PAINTS) }),
+      v.strictObject({ picture: v.picklist(COVER_PICTURES), paint: v.picklist(COVER_PAINTS) }),
     ),
     book: v.optional(filledText),
     studies: v.optional(v.literal(true)),

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { playerStaves } from './types'
 import {
   changedGroup,
   changedPlayer,
@@ -56,12 +57,12 @@ describe('the cast as Dorico Setup edits it', () => {
     expect(nextJoinable(choir, 'staff3')).toBeUndefined()
     const joined = joinedPlayer(choir, 'staff0')
     const both = joined.players[0]
-    expect(both?.staves).toEqual(['staff0', 'staff1'])
+    expect(both && playerStaves(both)).toEqual(['staff0', 'staff1'])
     expect(joined.players.map((player) => player.id)).not.toContain('staff1')
     expect(joined.groups[0]?.players).toEqual(['staff0', 'staff2', 'staff3'])
     expect(both && isSplittable(both)).toBe(true)
     const split = splitPlayer({ ...choir, ...joined }, 'staff0')
-    expect(split.players.map((player) => player.staves)).toEqual([
+    expect(split.players.map(playerStaves)).toEqual([
       ['staff0'],
       ['staff1'],
       ['staff2'],

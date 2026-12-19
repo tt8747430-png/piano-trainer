@@ -6,7 +6,7 @@ import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
-import type { SheetLineBars } from '../model/line-music'
+import type { SystemBars } from '../model/system-music'
 
 const REACH = 10
 const LIFT = 6
@@ -15,13 +15,13 @@ const CATCH = 14
 
 export function ArcGrip({
   layout,
-  line,
+  system,
   caret,
   staff,
   onArc,
 }: {
   layout: ScoreLayout
-  line: SheetLineBars
+  system: SystemBars
   caret: Tick
   staff: StaffId
   onArc: (layer: NoteLayer, from: Tick, to: Tick, tie: boolean) => void
@@ -70,7 +70,7 @@ export function ArcGrip({
           onto.tick === next &&
           here.some((head) => head.midi !== undefined && head.midi === onto.midi)
         const [from, to] = onto.tick > caret ? [caret, onto.tick] : [onto.tick, caret]
-        arcNow(staffLayer(staff), line.start + from, line.start + to, tie)
+        arcNow(staffLayer(staff), system.start + from, system.start + to, tie)
       },
       () => setPen(null),
     )

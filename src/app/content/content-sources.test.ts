@@ -5,12 +5,13 @@ import { compileText, contentSources } from '@/features/edit-text'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { readPo, writePo } from '@/shared/lib/content-source'
 
-const sources = contentSources(SNAPSHOT_FIXTURE)
+const { sources, refused } = contentSources(SNAPSHOT_FIXTURE)
 
 const TEXT_KINDS: readonly string[] = ['lesson', 'course', 'journey']
 
 describe('content sources', () => {
   it('holds every lesson, course and journey row, and no row of another kind', () => {
+    expect(refused).toStrictEqual([])
     expect(sources.map(({ kind, id }) => `${kind} ${id}`)).toStrictEqual(
       SNAPSHOT_FIXTURE.filter(({ kind }) => TEXT_KINDS.includes(kind)).map(
         ({ kind, id }) => `${kind} ${id}`,

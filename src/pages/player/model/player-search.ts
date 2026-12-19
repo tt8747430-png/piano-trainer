@@ -7,6 +7,7 @@ import {
   pieceKey,
   type Piece,
   ownChoice,
+  type FlowId,
   type LayoutRef,
   type PlayerId,
   type PracticeChoice,
@@ -34,6 +35,7 @@ export interface PlayerSearch extends PracticeView, SetupParams {
   readonly layout?: LayoutRef
   readonly beside?: LayoutRef
   readonly part?: PlayerId
+  readonly flow?: FlowId
 }
 
 export function resolveChoice(

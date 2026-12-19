@@ -394,5 +394,206 @@
       "en": "bebop dominant",
       "ru": "доминантовая бибоп-гамма"
     }
+  },
+  {
+    "id": "sixthDiminished",
+    "family": "other",
+    "intervals": ["r", "M2", "M3", "P4", "P5", "m6", "M6", "M7"],
+    "minor": false,
+    "name": {
+      "en": "Major 6th diminished",
+      "ru": "Мажорная шестая уменьшённая"
+    },
+    "nameAfterRoot": {
+      "en": "major 6th diminished",
+      "ru": "мажорная шестая уменьшённая гамма"
+    }
+  },
+  {
+    "id": "minorSixthDiminished",
+    "family": "other",
+    "intervals": ["r", "M2", "m3", "P4", "P5", "m6", "M6", "M7"],
+    "minor": true,
+    "name": {
+      "en": "Minor 6th diminished",
+      "ru": "Минорная шестая уменьшённая"
+    },
+    "nameAfterRoot": {
+      "en": "minor 6th diminished",
+      "ru": "минорная шестая уменьшённая гамма"
+    }
+  },
+  {
+    "id": "dorianFlat2",
+    "family": "other",
+    "intervals": ["r", "m2", "m3", "P4", "P5", "M6", "m7"],
+    "minor": true,
+    "name": {
+      "en": "Dorian ♭2",
+      "ru": "Дорийский ♭2"
+    },
+    "nameAfterRoot": {
+      "en": "Dorian ♭2",
+      "ru": "дорийский ♭2"
+    }
+  },
+  {
+    "id": "lydianAugmented",
+    "family": "other",
+    "intervals": ["r", "M2", "M3", "A4", "A5", "M6", "M7"],
+    "minor": false,
+    "name": {
+      "en": "Lydian augmented",
+      "ru": "Лидийский увеличенный"
+    },
+    "nameAfterRoot": {
+      "en": "Lydian augmented",
+      "ru": "лидийский увеличенный"
+    }
+  },
+  {
+    "id": "lydianDominant",
+    "family": "other",
+    "intervals": ["r", "M2", "M3", "A4", "P5", "M6", "m7"],
+    "minor": false,
+    "name": {
+      "en": "Lydian dominant",
+      "ru": "Лидийский доминантовый"
+    },
+    "nameAfterRoot": {
+      "en": "Lydian dominant",
+      "ru": "лидийский доминантовый"
+    }
+  },
+  {
+    "id": "mixolydianFlat6",
+    "family": "other",
+    "intervals": ["r", "M2", "M3", "P4", "P5", "m6", "m7"],
+    "minor": false,
+    "name": {
+      "en": "Mixolydian ♭6",
+      "ru": "Миксолидийский ♭6"
+    },
+    "nameAfterRoot": {
+      "en": "Mixolydian ♭6",
+      "ru": "миксолидийский ♭6"
+    }
+  },
+  {
+    "id": "locrianNatural2",
+    "family": "other",
+    "intervals": ["r", "M2", "m3", "P4", "d5", "m6", "m7"],
+    "minor": true,
+    "name": {
+      "en": "Locrian ♮2",
+      "ru": "Локрийский ♮2"
+    },
+    "nameAfterRoot": {
+      "en": "Locrian ♮2",
+      "ru": "локрийский ♮2"
+    }
+  },
+  {
+    "id": "altered",
+    "family": "other",
+    "intervals": ["r", "m2", "m3", "M3", "d5", "m6", "m7"],
+    "minor": false,
+    "noChords": true,
+    "name": {
+      "en": "Altered",
+      "ru": "Альтерированный"
+    },
+    "nameAfterRoot": {
+      "en": "Altered",
+      "ru": "альтерированный"
+    }
+  },
+  {
+    "id": "phrygianDominant",
+    "family": "other",
+    "intervals": ["r", "m2", "M3", "P4", "P5", "m6", "m7"],
+    "minor": false,
+    "name": {
+      "en": "Phrygian dominant",
+      "ru": "Фригийский доминантовый"
+    },
+    "nameAfterRoot": {
+      "en": "Phrygian dominant",
+      "ru": "фригийский доминантовый"
+    }
+  },
+  {
+    "id": "doubleHarmonic",
+    "family": "other",
+    "intervals": ["r", "m2", "M3", "P4", "P5", "m6", "M7"],
+    "minor": false,
+    "noChords": true,
+    "name": {
+      "en": "Double harmonic major",
+      "ru": "Двойной гармонический мажор"
+    },
+    "nameAfterRoot": {
+      "en": "Double harmonic major",
+      "ru": "двойной гармонический мажор"
+    }
+  },
+  {
+    "id": "bebopDorian",
+    "family": "other",
+    "intervals": ["r", "M2", "m3", "M3", "P4", "P5", "M6", "m7"],
+    "minor": true,
+    "name": {
+      "en": "Bebop Dorian",
+      "ru": "Бибоп-дорийский"
+    },
+    "nameAfterRoot": {
+      "en": "Bebop Dorian",
+      "ru": "бибоп-дорийский"
+    }
+  },
+  {
+    "id": "hirajoshi",
+    "family": "other",
+    "intervals": ["r", "M2", "m3", "P5", "m6"],
+    "minor": true,
+    "noChords": true,
+    "name": {
+      "en": "Hirajoshi",
+      "ru": "Хирадзёси"
+    },
+    "nameAfterRoot": {
+      "en": "Hirajoshi",
+      "ru": "хирадзёси"
+    }
+  },
+  {
+    "id": "in",
+    "family": "other",
+    "intervals": ["r", "m2", "P4", "P5", "m6"],
+    "minor": true,
+    "noChords": true,
+    "name": {
+      "en": "In",
+      "ru": "Ин"
+    },
+    "nameAfterRoot": {
+      "en": "In",
+      "ru": "ин"
+    }
+  },
+  {
+    "id": "augmentedScale",
+    "family": "symmetric",
+    "intervals": ["r", "m3", "M3", "P5", "A5", "M7"],
+    "minor": false,
+    "noChords": true,
+    "name": {
+      "en": "Augmented scale",
+      "ru": "Увеличенный лад"
+    },
+    "nameAfterRoot": {
+      "en": "Augmented scale",
+      "ru": "увеличенный лад"
+    }
   }
 ]

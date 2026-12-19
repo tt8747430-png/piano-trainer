@@ -1,39 +1,40 @@
+import type { CoverLook } from '@/shared/ui'
 import type { PieceId } from '@/entities/piece/@x/library'
 import type { CatalogSongCollection } from './catalog'
 import type { CollectionId } from './collection'
 import type { LibraryState } from './store'
-import { reachableFolders } from './tree'
-import type { ArchiveEntry, FolderLook, ShelfRecord, SongPlace, TrashedSong } from './types'
+import { reachablePlaylists } from './tree'
+import type { ArchiveEntry, ShelfRecord, SongPlace, TrashedSong } from './types'
 
 export interface LibraryCatalog {
   readonly collections: readonly CatalogSongCollection[]
   readonly keptSongs: readonly PieceId[]
 }
 
-export interface ShelvedFolder {
+export interface ShelvedPlaylist {
   readonly id: CollectionId
   readonly name: string
-  readonly look: FolderLook
+  readonly look: CoverLook
   readonly parent: CollectionId | null
   readonly items: readonly PieceId[]
 }
 
-interface Shelving extends ShelvedFolder {
+interface Shelving extends ShelvedPlaylist {
   items: PieceId[]
 }
 
 export type ShelvedEntry =
   | { readonly kind: 'song'; readonly id: PieceId; readonly from: SongPlace; readonly at: number }
   | {
-      readonly kind: 'folder'
-      readonly folder: ShelvedFolder
-      readonly subfolders: readonly ShelvedFolder[]
+      readonly kind: 'playlist'
+      readonly playlist: ShelvedPlaylist
+      readonly subplaylists: readonly ShelvedPlaylist[]
       readonly index: number
       readonly at: number
     }
 
 export interface LibraryLayout {
-  readonly folders: readonly ShelvedFolder[]
+  readonly playlists: readonly ShelvedPlaylist[]
   readonly home: readonly PieceId[]
   readonly archive: readonly ShelvedEntry[]
   readonly trash: readonly TrashedSong[]
@@ -41,12 +42,12 @@ export interface LibraryLayout {
 
 type ShelfState = Pick<
   LibraryState,
-  'collections' | 'placements' | 'folderOrder' | 'home' | 'archive' | 'trash'
+  'collections' | 'placements' | 'playlistOrder' | 'home' | 'archive' | 'trash'
 >
 
 export function arrangeLibrary(state: ShelfState, catalog: LibraryCatalog): LibraryLayout {
   const collectionOf = new Map<PieceId, CollectionId>()
-  const catalogLook = new Map<CollectionId, FolderLook>()
+  const catalogLook = new Map<CollectionId, CoverLook>()
   for (const collection of catalog.collections) {
     catalogLook.set(collection.id, collection.look)
     for (const song of collection.items) collectionOf.set(song, collection.id)
@@ -76,10 +77,10 @@ export function arrangeLibrary(state: ShelfState, catalog: LibraryCatalog): Libr
 
   const trash = state.trash.filter((entry) => kept.has(entry.id) && take([entry.id]).length > 0)
   const rank = (id: CollectionId) => {
-    const at = state.folderOrder.indexOf(id)
-    return at < 0 ? state.folderOrder.length : at
+    const at = state.playlistOrder.indexOf(id)
+    return at < 0 ? state.playlistOrder.length : at
   }
-  const folders = reachableFolders(
+  const playlists = reachablePlaylists(
     [...state.collections, ...state.placements]
       .flatMap(shelve)
       .toSorted((a, b) => rank(a.id) - rank(b.id)),
@@ -88,42 +89,48 @@ export function arrangeLibrary(state: ShelfState, catalog: LibraryCatalog): Libr
   const archived: Shelving[] = []
   const archive = state.archive.flatMap((entry): ShelvedEntry[] => {
     if (entry.kind === 'song') return take([entry.id]).length > 0 ? [entry] : []
-    const [folder] = shelve(entry.folder)
-    if (!folder) return []
-    const subfolders = reachableFolders([
-      { ...folder, parent: null },
-      ...entry.subfolders.flatMap(shelve),
+    const [playlist] = shelve(entry.playlist)
+    if (!playlist) return []
+    const subplaylists = reachablePlaylists([
+      { ...playlist, parent: null },
+      ...entry.subplaylists.flatMap(shelve),
     ])
       .slice(1)
-      .map((each) => (each.parent === null ? { ...each, parent: folder.id } : each))
-    archived.push(folder, ...subfolders)
-    return [{ ...entry, folder, subfolders }]
+      .map((each) => (each.parent === null ? { ...each, parent: playlist.id } : each))
+    archived.push(playlist, ...subplaylists)
+    return [{ ...entry, playlist, subplaylists }]
   })
-  const held = new Set([...folders, ...archived].map((folder) => folder.id))
+  const held = new Set([...playlists, ...archived].map((playlist) => playlist.id))
   for (const collection of catalog.collections)
     if (!held.has(collection.id))
-      folders.push({ id: collection.id, name: '', look: collection.look, parent: null, items: [] })
+      playlists.push({
+        id: collection.id,
+        name: '',
+        look: collection.look,
+        parent: null,
+        items: [],
+      })
 
-  const folderOf = new Map([...folders, ...archived].map((folder) => [folder.id, folder]))
+  const playlistOf = new Map([...playlists, ...archived].map((playlist) => [playlist.id, playlist]))
   for (const collection of catalog.collections)
     for (const song of collection.items)
       if (!placed.has(song)) {
         placed.add(song)
-        folderOf.get(collection.id)?.items.push(song)
+        playlistOf.get(collection.id)?.items.push(song)
       }
   home.push(...catalog.keptSongs.filter((id) => !placed.has(id)))
-  return { folders, home, archive, trash }
+  return { playlists, home, archive, trash }
 }
 
 export function savedLayout(layout: LibraryLayout, catalog: LibraryCatalog): ShelfState {
   const fromCatalog = new Set(catalog.collections.map((collection) => collection.id))
-  const recordOf = ({ id, name, look, parent, items }: ShelvedFolder): ShelfRecord =>
+  const recordOf = ({ id, name, look, parent, items }: ShelvedPlaylist): ShelfRecord =>
     fromCatalog.has(id) ? { id, parent, items } : { id, kind: 'songs', name, look, parent, items }
-  const records = layout.folders.map(recordOf)
+  const records = layout.playlists.map(recordOf)
   return {
     collections: records.flatMap((record) => ('name' in record ? [record] : [])),
     placements: records.flatMap((record) => ('name' in record ? [] : [record])),
-    folderOrder: layout.folders.map((folder) => folder.id),
+    playlistOrder: layout.playlists.map((playlist) => playlist.id),
     home: layout.home,
     trash: layout.trash,
     archive: layout.archive.map((entry): ArchiveEntry =>
@@ -131,8 +138,8 @@ export function savedLayout(layout: LibraryLayout, catalog: LibraryCatalog): She
         ? entry
         : {
             ...entry,
-            folder: recordOf(entry.folder),
-            subfolders: entry.subfolders.map(recordOf),
+            playlist: recordOf(entry.playlist),
+            subplaylists: entry.subplaylists.map(recordOf),
           },
     ),
   }
@@ -140,10 +147,10 @@ export function savedLayout(layout: LibraryLayout, catalog: LibraryCatalog): She
 
 export function placeIn(layout: LibraryLayout, id: PieceId): SongPlace | 'archived' | null {
   const atHome = layout.home.indexOf(id)
-  if (atHome >= 0) return { folder: null, index: atHome }
-  for (const folder of layout.folders) {
-    const index = folder.items.indexOf(id)
-    if (index >= 0) return { folder: folder.id, index }
+  if (atHome >= 0) return { playlist: null, index: atHome }
+  for (const playlist of layout.playlists) {
+    const index = playlist.items.indexOf(id)
+    if (index >= 0) return { playlist: playlist.id, index }
   }
   const archived = layout.archive.some((entry) =>
     entry.kind === 'song' ? entry.id === id : archivedSongs(entry).includes(id),
@@ -152,14 +159,14 @@ export function placeIn(layout: LibraryLayout, id: PieceId): SongPlace | 'archiv
 }
 
 export const archivedSongs = (
-  entry: Pick<Extract<ShelvedEntry, { kind: 'folder' }>, 'folder' | 'subfolders'>,
-): PieceId[] => [entry.folder, ...entry.subfolders].flatMap((folder) => folder.items)
+  entry: Pick<Extract<ShelvedEntry, { kind: 'playlist' }>, 'playlist' | 'subplaylists'>,
+): PieceId[] => [entry.playlist, ...entry.subplaylists].flatMap((playlist) => playlist.items)
 
-export const folderArchive = (
+export const playlistArchive = (
   layout: LibraryLayout,
-  folder: CollectionId,
+  playlist: CollectionId,
 ): Extract<ShelvedEntry, { kind: 'song' }>[] =>
   layout.archive.filter(
     (entry): entry is Extract<ShelvedEntry, { kind: 'song' }> =>
-      entry.kind === 'song' && entry.from.folder === folder,
+      entry.kind === 'song' && entry.from.playlist === playlist,
   )

@@ -3,7 +3,6 @@ import { CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  selectIsFavourite,
   selectIsHidden,
   usePattern,
   usePatternEditing,
@@ -18,7 +17,12 @@ import {
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { PinnedKeyboard, useShownKeys, PROGRESSION, usePatternSample } from '@/features/playback'
 import { PianoButton, EntryRow } from '@/widgets/collection'
-import { togglePatternFavourite, toggleHidden, useMarkPracticeUsed } from '@/features/manage-items'
+import {
+  FavouriteButton,
+  toggleHidden,
+  useMarkPracticeUsed,
+  usePatternFavourites,
+} from '@/features/manage-items'
 import { Button } from '@/shared/ui/primitives/button'
 import { localText, useLocale } from '@/shared/i18n'
 import {
@@ -28,7 +32,6 @@ import {
   Group,
   type MenuAction,
   MoreMenu,
-  NameHeart,
   NotFound,
   PlayTile,
   Row,
@@ -42,19 +45,6 @@ import { ProgressionPractice } from '@/widgets/explorer'
 import { PatternPublishWindow } from './PatternPublishWindow'
 
 const FOLDED = 5
-
-function FavouriteButton({ pattern }: { pattern: BookPattern }) {
-  const { t } = useTranslation('practice')
-  const store = usePatternsStateApi()
-  const favourite = usePatternsState(selectIsFavourite(pattern.id))
-  return (
-    <NameHeart
-      pressed={favourite}
-      label={t('patterns.favourite')}
-      onToggle={() => togglePatternFavourite(store, pattern.id)}
-    />
-  )
-}
 
 function usePatternActions(pattern: BookPattern, name: string, onPublish: () => void) {
   const { t } = useTranslation(['practice', 'songs', 'editor'])
@@ -71,8 +61,7 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
       search: { place: 'personal' },
       replace: true,
     }).then(() => {
-      const undo = removing.remove(pattern.id)
-      if (undo) sayUndo(t('patterns.deleted', { name }), undo)
+      sayUndo(t('patterns.deleted', { name }), removing.remove(pattern.id))
     })
   }
   const actions: MenuAction[] =
@@ -138,6 +127,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
   const locale = useLocale()
   useMarkPracticeUsed('accompaniment', `pattern:${pattern.id}`)
   const partName = usePartName()
+  const favourites = usePatternFavourites()
   const pieces = piecesPlaying(pattern.id)
   const tune = pattern.pattern.rh.kind === 'tune'
   const [overId, setOverId] = useState<string | null>(tune ? (pieces[0]?.id ?? null) : null)
@@ -176,7 +166,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-0.5">
               <h2 className="subject-title">{name}</h2>
-              <FavouriteButton pattern={pattern} />
+              <FavouriteButton favourites={favourites} id={pattern.id} />
             </div>
             <p className="ms-0.5 text-subhead/[normal] text-muted-foreground">
               {editable ? t('patterns.personal') : partName(partOfShelf(pattern.group))}

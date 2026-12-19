@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { PlayHandle } from '@/shared/api/audio'
-import type { Sound } from '@/shared/lib/schedule'
+import { sampledNotes, type Sound } from '@/shared/lib/schedule'
 import { usePlay } from './use-play'
 import { useServices } from './use-services'
 
@@ -21,13 +21,14 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
     started !== null && audio.isPlaying(started.play) ? started.id : null,
   )
   const latest = useRef<PlayHandle | null>(null)
+  const asked = useRef(0)
   useEffect(
     () => () => {
       if (latest.current && audio.isPlaying(latest.current)) audio.stop()
     },
     [audio],
   )
-  const start = useCallback(
+  const begin = useCallback(
     (id: Id, sounds: readonly Sound[]) => {
       const started = play(sounds)
       latest.current = started
@@ -35,9 +36,21 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
     },
     [play],
   )
+  const start = useCallback(
+    (id: Id, sounds: readonly Sound[]) => {
+      const ask = ++asked.current
+      const sampled = sampledNotes(sounds)
+      if (sampled.length === 0) return begin(id, sounds)
+      void audio.need(sampled).then(() => {
+        if (asked.current === ask) begin(id, sounds)
+      })
+    },
+    [audio, begin],
+  )
   const toggle = useCallback(
     (id: Id, sounds: () => readonly Sound[]) => {
       if (playing !== id) return start(id, sounds())
+      asked.current++
       audio.stop()
       latest.current = null
       setStarted(null)

@@ -38,46 +38,58 @@ import {
 } from '@/shared/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutTools } from '@/widgets/player-setup'
-import { ScoreEditorContext, useScoreEditorContext } from '../model/editor-context'
-import { useStavesFollowDraft } from '../model/use-editor-staves'
+import {
+  ScoreEditorContext,
+  useScoreEditorContext,
+  type EditorTarget,
+  usePalettePanel,
+  useCommentShortcuts,
+  type EditSearch,
+  type EditorPanel as RailPlace,
+  EditActions,
+  DOCKED_FIELD_HOOK,
+} from '@/features/edit-score'
+import {
+  useStavesFollowDraft,
+  PointerTools,
+  CommentDialog,
+  CreditsForm,
+  GridMenu,
+  GoToBar,
+  MapPitchesDialog,
+  TransformScaleDialog,
+  NotationsZone,
+  PaletteSheet,
+  NotesZone,
+  LowerZoneTabs,
+  PropertiesPanel,
+  RecordingBar,
+  TakesPage,
+} from '@/widgets/score-panels'
 import { useFingerTaps } from '@/shared/lib/finger-taps'
 import { useEditorMusicView } from '../model/use-editor-music-view'
-import type { EditorTarget } from '../model/editor-target'
-import { useEditorShortcutList } from '../model/use-editor-shortcut-list'
-import { usePalettePanel } from '../model/use-palette-panel'
+import { useCommandShortcuts } from '../model/use-command-shortcuts'
 import { useScoreEditor } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/files'
-import { CaretLine } from './CaretLine'
-import { CaretClock } from './CaretClock'
-import { PointerTools } from './PointerTools'
-import { CommentDialog } from './CommentKeys'
-import { useCommentShortcuts } from '../model/use-comments'
-import { CreditsForm } from './CreditsForm'
-import { GridMenu } from './GridMenu'
+import {
+  CaretLine,
+  CaretClock,
+  EditorPrint,
+  EditorChordView,
+  EditorSheet,
+  LassoLayer,
+  FieldDocked,
+  OpenField,
+} from '@/widgets/score-view'
 import { EditorBand } from './EditorBand'
 import { EditorBeside } from './EditorBeside'
 import { EditorRail, PANEL_WIDTH } from './EditorRail'
-import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
-import { EditorPrint } from './EditorPrint'
 import { EditorToolbar, ZoomKeys } from './EditorToolbar'
 import type { EditorDraft } from '../model/editor-draft'
-import { EditActs } from './EditActs'
-import { EditorChordView } from './EditorChordView'
-import { GoToBar } from './GoToBar'
 import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
-import { NotationsZone, PaletteSheet } from './EditorPalette'
-import { NotesZone } from './NotesZone'
-import { LowerZoneTabs, PropertiesPanel } from './PropertiesPanel'
-import { EditorSheet } from './EditorSheet'
-import { LassoLayer } from './LassoLayer'
-import { FieldDocked } from './field-docked'
-import { OpenField } from './OpenField'
-import { RecordingBar } from './RecordingBar'
-import { TakesPage } from './TakesPage'
 import { UnsavedNotice } from './UnsavedNotice'
-import { DOCKED_FIELD_HOOK } from '../model/dom-hooks'
 
 const KEYS_LEAST = 96
 const KEYS_MOST = 260
@@ -147,13 +159,7 @@ function EditorScreen({
   const [printing, setPrinting] = useState(false)
   const [zoom, setZoom] = useState<CanvasZoom | null>(null)
   const [hand, setHand] = useState(false)
-  useEditorShortcutList({
-    tool: editor.actions.runTool,
-    play: editor.actions.togglePlay,
-    replay: editor.actions.replay,
-    zoom,
-    hand: () => setHand((on) => !on),
-  })
+  useCommandShortcuts(editor.actions.run, { zoom, hand: () => setHand((on) => !on) })
   const panel = usePalettePanel()
   const idle = editor.takes.stage === 'idle'
   const settings = useSettingsStoreApi()
@@ -232,7 +238,7 @@ function EditorScreen({
               />
               {laptop ? null : (
                 <div className="-mx-gutter">
-                  <EditActs phone />
+                  <EditActions phone />
                 </div>
               )}
             </div>
@@ -245,13 +251,13 @@ function EditorScreen({
                 onPrint={() => setPrinting(true)}
               />
               {!laptop ? (
-                <EditActs phone />
+                <EditActions phone />
               ) : chords ? (
                 <Toolbar
-                  label={t('editor:editActs')}
+                  label={t('editor:editActions')}
                   className="flex h-14 shrink-0 items-center justify-end gap-2 bg-muted px-6 line-b"
                 >
-                  <EditActs />
+                  <EditActions />
                 </Toolbar>
               ) : (
                 <EditorToolbar
@@ -331,6 +337,12 @@ function EditorScreen({
                 )}
                 <div className="pointer-events-none absolute inset-0 z-30">
                   <GoToBar />
+                  {editor.view.dialog === 'transformScale' ? (
+                    <TransformScaleDialog onClose={() => editor.view.setDialog(null)} />
+                  ) : null}
+                  {editor.view.dialog === 'mapPitches' ? (
+                    <MapPitchesDialog onClose={() => editor.view.setDialog(null)} />
+                  ) : null}
                   <div className="absolute inset-x-0 top-2 flex justify-center px-2">
                     <div className="pointer-events-auto w-full max-w-md">
                       <UnsavedNotice />

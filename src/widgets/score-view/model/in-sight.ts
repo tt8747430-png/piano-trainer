@@ -10,7 +10,7 @@ export function inSight(element: Element, scroller: Element): boolean {
 const THIRD = 1 / 3
 const KEPT_AT = 1 / 4
 
-export function lineScroll({
+export function systemScroll({
   top,
   height,
   held,

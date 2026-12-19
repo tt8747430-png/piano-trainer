@@ -13,8 +13,11 @@ export {
 export { passTickAt } from './playhead'
 export {
   audibleHands,
+  DRUM_KITS,
   isAudible,
   beatGroupSounds,
+  sampledNotes,
+  sampledSounds,
   HANDS,
   schedule,
   secondsAt,
@@ -23,8 +26,8 @@ export {
   type Audible,
   type ClickSound,
   type DrumSound,
+  type DrumKit,
   type KitPiece,
-  type PitchedInstrument,
   type ClickVoice,
   type Hands,
   type NoteSound,
@@ -53,6 +56,7 @@ export { voicingKeys, voicingsMusic, type WrittenVoicing } from './voicings'
 export { keysSoundingAt, keysStruckAt, keyWindows, type KeyWindow } from './sounding'
 export {
   recordingPlay,
+  recordingShifted,
   STANDARD_TUNING,
   tuningOf,
   type Recording,

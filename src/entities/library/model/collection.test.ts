@@ -3,7 +3,7 @@ import {
   collectionHolding,
   collectionOf,
   itemsMoved,
-  nextFolderNumber,
+  nextCollectionNumber,
   readCollection,
   type CollectionRules,
   type SavedCollection,
@@ -15,7 +15,7 @@ const rules: CollectionRules = {
   isItem: (value): value is string => typeof value === 'string' && value.startsWith('v-'),
 }
 
-const folder = (id: string, items: string[]): SavedCollection<'voicings'> => ({
+const playlist = (id: string, items: string[]): SavedCollection<'voicings'> => ({
   id,
   kind: 'voicings',
   name: id,
@@ -42,7 +42,7 @@ describe('readCollection', () => {
     ).toEqual({ id: 'folder-2', kind: 'voicings', name: 'Jazz', parent: null, items: ['v-2'] })
   })
 
-  it('drops one of another kind, without a name, or not a learner’s folder', () => {
+  it('drops one of another kind, without a name, or not a learner’s playlist', () => {
     const read = (saved: unknown) => readCollection(saved, 'voicings', rules, new Set())
     expect(read({ id: 'folder-1', kind: 'songs', name: 'A' })).toBe(null)
     expect(read({ id: 'folder-1', kind: 'voicings', name: ' ' })).toBe(null)
@@ -53,29 +53,33 @@ describe('readCollection', () => {
 describe('itemsMoved', () => {
   it('takes the items out of every collection and puts them at the end of one', () => {
     expect(
-      itemsMoved([folder('folder-1', ['a', 'b']), folder('folder-2', ['c'])], ['a'], 'folder-2'),
-    ).toEqual([folder('folder-1', ['b']), folder('folder-2', ['c', 'a'])])
+      itemsMoved(
+        [playlist('folder-1', ['a', 'b']), playlist('folder-2', ['c'])],
+        ['a'],
+        'folder-2',
+      ),
+    ).toEqual([playlist('folder-1', ['b']), playlist('folder-2', ['c', 'a'])])
   })
 
   it('takes them out of all with no target', () => {
-    expect(itemsMoved([folder('folder-1', ['a', 'b'])], ['b'], null)).toEqual([
-      folder('folder-1', ['a']),
+    expect(itemsMoved([playlist('folder-1', ['a', 'b'])], ['b'], null)).toEqual([
+      playlist('folder-1', ['a']),
     ])
   })
 })
 
 describe('collections', () => {
-  it('numbers the next folder past the saved counter and every id', () => {
-    expect(nextFolderNumber([{ id: 'folder-4' }], 2)).toBe(5)
-    expect(nextFolderNumber([], 'x')).toBe(1)
+  it('numbers the next playlist past the saved counter and every id', () => {
+    expect(nextCollectionNumber([{ id: 'folder-4' }], 2)).toBe(5)
+    expect(nextCollectionNumber([], 'x')).toBe(1)
   })
 
   it('finds the collection holding an item', () => {
-    expect(collectionHolding([folder('folder-1', ['a'])], 'a')?.id).toBe('folder-1')
+    expect(collectionHolding([playlist('folder-1', ['a'])], 'a')?.id).toBe('folder-1')
   })
 
   it('reads a saved collection named in both languages', () => {
-    expect(collectionOf(folder('folder-1', [])).name).toEqual({ en: 'folder-1', ru: 'folder-1' })
+    expect(collectionOf(playlist('folder-1', [])).name).toEqual({ en: 'folder-1', ru: 'folder-1' })
   })
 
   it('lists catalog collections first and lets only the learner’s be edited', () => {
@@ -94,7 +98,7 @@ describe('collections', () => {
       remove: () => true,
       hold: () => true,
     }
-    const mine = [collectionOf(folder('folder-1', ['v-1']))]
+    const mine = [collectionOf(playlist('folder-1', ['v-1']))]
     const repository = composeCollections([
       catalog,
       { items: () => mine, subscribe: () => () => undefined, editing },

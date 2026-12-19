@@ -1,0 +1,182 @@
+{
+  "instrument": "electricPiano",
+  "set": "Wurlitzer EP200",
+  "licence": "CC-BY-3.0",
+  "layers": [
+    {
+      "name": "mp",
+      "upTo": 0.6
+    },
+    {
+      "name": "f",
+      "upTo": 1
+    }
+  ],
+  "samples": [
+    {
+      "file": "mp/A1.m4a",
+      "midi": 33,
+      "layer": "mp",
+      "bytes": 35198,
+      "tune": -5
+    },
+    {
+      "file": "mp/E2.m4a",
+      "midi": 40,
+      "layer": "mp",
+      "bytes": 27913,
+      "tune": -4
+    },
+    {
+      "file": "mp/A2.m4a",
+      "midi": 45,
+      "layer": "mp",
+      "bytes": 29726,
+      "tune": -2
+    },
+    {
+      "file": "mp/Ds3.m4a",
+      "midi": 51,
+      "layer": "mp",
+      "bytes": 27486,
+      "tune": -9
+    },
+    {
+      "file": "mp/Gs3.m4a",
+      "midi": 56,
+      "layer": "mp",
+      "bytes": 33190,
+      "tune": -8
+    },
+    {
+      "file": "mp/Cs4.m4a",
+      "midi": 61,
+      "layer": "mp",
+      "bytes": 26325,
+      "tune": 4
+    },
+    {
+      "file": "mp/Fs4.m4a",
+      "midi": 66,
+      "layer": "mp",
+      "bytes": 19070,
+      "tune": 7
+    },
+    {
+      "file": "mp/B4.m4a",
+      "midi": 71,
+      "layer": "mp",
+      "bytes": 10457,
+      "tune": -5
+    },
+    {
+      "file": "mp/Cs5.m4a",
+      "midi": 73,
+      "layer": "mp",
+      "bytes": 13833,
+      "tune": 3
+    },
+    {
+      "file": "mp/G5.m4a",
+      "midi": 79,
+      "layer": "mp",
+      "bytes": 9109,
+      "tune": -8
+    },
+    {
+      "file": "mp/Cs6.m4a",
+      "midi": 85,
+      "layer": "mp",
+      "bytes": 15916,
+      "tune": 6
+    },
+    {
+      "file": "mp/Gs6.m4a",
+      "midi": 92,
+      "layer": "mp",
+      "bytes": 10784,
+      "tune": 2
+    },
+    {
+      "file": "f/A1.m4a",
+      "midi": 33,
+      "layer": "f",
+      "bytes": 36431,
+      "tune": -5
+    },
+    {
+      "file": "f/C2.m4a",
+      "midi": 36,
+      "layer": "f",
+      "bytes": 37206,
+      "tune": -7
+    },
+    {
+      "file": "f/F2.m4a",
+      "midi": 41,
+      "layer": "f",
+      "bytes": 37713,
+      "tune": -6
+    },
+    {
+      "file": "f/B2.m4a",
+      "midi": 47,
+      "layer": "f",
+      "bytes": 37690,
+      "tune": -8
+    },
+    {
+      "file": "f/E3.m4a",
+      "midi": 52,
+      "layer": "f",
+      "bytes": 29827,
+      "tune": -4
+    },
+    {
+      "file": "f/Gs3.m4a",
+      "midi": 56,
+      "layer": "f",
+      "bytes": 31267,
+      "tune": -11
+    },
+    {
+      "file": "f/Cs4.m4a",
+      "midi": 61,
+      "layer": "f",
+      "bytes": 27913,
+      "tune": -2
+    },
+    {
+      "file": "f/Gs4.m4a",
+      "midi": 68,
+      "layer": "f",
+      "bytes": 33737
+    },
+    {
+      "file": "f/Cs5.m4a",
+      "midi": 73,
+      "layer": "f",
+      "bytes": 22996,
+      "tune": 3
+    },
+    {
+      "file": "f/G5.m4a",
+      "midi": 79,
+      "layer": "f",
+      "bytes": 12625,
+      "tune": -7
+    },
+    {
+      "file": "f/Cs6.m4a",
+      "midi": 85,
+      "layer": "f",
+      "bytes": 14265
+    },
+    {
+      "file": "f/Gs6.m4a",
+      "midi": 92,
+      "layer": "f",
+      "bytes": 13323
+    }
+  ]
+}

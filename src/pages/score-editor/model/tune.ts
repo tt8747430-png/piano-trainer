@@ -1,7 +1,6 @@
-import { tuneFrom } from '@/features/edit-score'
+import { tuneFrom, arrangeDraft } from '@/features/edit-score'
 import { barsOf, type Draft } from '@/entities/piece'
 import type { NoteSound } from '@/shared/lib/schedule'
-import { arrangeDraft } from './arrange-draft'
 
 export const hasTune = (draft: Pick<Draft, 'staves'>): boolean =>
   draft.staves.some(({ notes }) => notes.length > 0)

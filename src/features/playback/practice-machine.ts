@@ -1,10 +1,10 @@
+import { noteStaff } from '@/entities/piece'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Midi } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import { audibleHands, type Audible, type Hands } from '@/shared/lib/schedule'
 import type { BeatGroupRange } from './loop'
 import { waitsForNotes, type PracticeMode } from './practice-mode'
-import { noteStaff } from './staves'
 
 type Outcome = 'waiting' | 'correct' | 'wrong' | 'finished'
 

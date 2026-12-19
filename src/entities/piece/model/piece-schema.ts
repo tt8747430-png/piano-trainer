@@ -1,3 +1,4 @@
+import { playbackOptionsSchema } from './playback-options'
 import * as v from 'valibot'
 import {
   chordSize,
@@ -14,7 +15,7 @@ import {
   type Parsed,
 } from '@/shared/lib/schema'
 import type { Recording } from '@/shared/lib/schedule'
-import { isStaffId } from '@/shared/lib/notation'
+import { isSingleStaff, isStaffId } from '@/shared/lib/notation'
 import { layoutFormatSchema, notationRulesSchema } from './piece-layout'
 import { scoreHeaderSchema } from './score-header'
 import type { PieceMusic } from './music'
@@ -23,8 +24,13 @@ import { sharedMusicInBars } from './sections-step'
 import { KEY_TEXTS } from './key-text'
 import { spansSchema } from './spans'
 import { textStylesSchema } from './text-styles-schema'
+import { FLOW_TITLE_MAX, MOST_FLOWS, musicOfFlows } from './flows'
+import { versionBodies } from './music-changes'
 import {
   CREDIT_ROLES,
+  ERAS,
+  LICENCES,
+  FLOW_FIELDS,
   INSTRUMENTS,
   PLAYER_KINDS,
   type ChartPiece,
@@ -34,7 +40,7 @@ import {
 export type RecordedFile = Omit<Recording, 'src'> & { readonly file?: string }
 
 type Unrecorded<P> = P extends unknown
-  ? Omit<P, 'recording'> & { readonly recording?: RecordedFile }
+  ? Omit<P, 'recordings'> & { readonly recordings?: readonly RecordedFile[] }
   : never
 
 export type PieceRecord = Unrecorded<Piece>
@@ -43,34 +49,64 @@ export interface CollectionSong extends ChartPiece {
   readonly collection: string
 }
 
-const MUSIC_FIELDS = [
-  'key',
-  'meter',
-  'timeSymbol',
-  'grouping',
-  'tempoUnit',
-  'tempoText',
-  'tempo',
-  'tempoTo',
-  'pattern',
-  'lines',
-  'staves',
+const SONG_MUSIC_FIELDS = [
   'leadSheet',
-  'hands',
-  'ossia',
-  'handSpans',
-  'ossiaSpans',
-  'lyrics',
   'lyricsOn',
-  'words',
-  'pedal',
-  'header',
-  'notation',
   'players',
   'groups',
   'layouts',
   'styles',
 ] as const satisfies readonly (keyof PieceMusic)[]
+
+const barKey = v.pipe(v.string(), v.regex(/^\d+$/))
+const fieldChanges = {
+  set: v.optional(v.record(v.string(), v.unknown())),
+  cleared: v.optional(list(v.string())),
+}
+const textChanges = v.optional(
+  v.strictObject({
+    length: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+    at: v.optional(v.record(barKey, v.string())),
+  }),
+)
+const handsChanges = v.optional(
+  v.strictObject({
+    cleared: v.optional(list(v.picklist(['rh', 'lh']))),
+    rh: textChanges,
+    lh: textChanges,
+  }),
+)
+const musicChangesSchema = v.strictObject({
+  ...fieldChanges,
+  movements: v.optional(
+    list(
+      v.strictObject({
+        id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
+        title: v.optional(v.pipe(v.string(), v.regex(/\S/), v.maxLength(FLOW_TITLE_MAX))),
+        players: v.optional(list(v.string())),
+      }),
+    ),
+  ),
+  flows: v.optional(
+    v.record(
+      v.string(),
+      v.strictObject({
+        ...fieldChanges,
+        lines: textChanges,
+        staves: v.optional(
+          v.strictObject({
+            length: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+            at: v.optional(
+              v.record(barKey, v.strictObject({ ...fieldChanges, notes: textChanges })),
+            ),
+          }),
+        ),
+        hands: handsChanges,
+        ossia: handsChanges,
+      }),
+    ),
+  ),
+})
 
 const keyText = v.picklist(KEY_TEXTS)
 const patternId = filledText
@@ -94,6 +130,8 @@ export function entryFields(published: boolean) {
         ]),
       ),
     ),
+    era: v.optional(v.picklist(ERAS)),
+    licence: v.optional(v.picklist(LICENCES)),
     source: v.optional(
       v.strictObject({
         book: filledText,
@@ -107,12 +145,25 @@ export function entryFields(published: boolean) {
   }
 }
 
+const RECORDED_ONCE = 'Each recording has its own id, and the default is one of them'
+
+function recordedOnce({
+  recordings = [],
+  defaultRecording,
+}: Pick<PieceRecord, 'recordings' | 'defaultRecording'>): boolean {
+  const ids = new Set(recordings.map(({ id }) => id))
+  return (
+    ids.size === recordings.length && (defaultRecording === undefined || ids.has(defaultRecording))
+  )
+}
+
 function pieceSchemas(published: boolean) {
   const text = textFor(published)
   const entry = entryFields(published)
   const played = {
     ...entry,
     timeSymbol: v.optional(v.literal(true)),
+    timeHidden: v.optional(v.literal(true)),
     grouping: v.optional(list(v.pipe(v.number(), v.integer(), v.minValue(1)))),
     tempoUnit: v.optional(tempoUnit),
     tempoText: v.optional(v.string()),
@@ -120,14 +171,30 @@ function pieceSchemas(published: boolean) {
     tempoTo: v.optional(v.number()),
     pattern: patternId,
   }
-  const recording = v.optional(
-    v.strictObject({
-      start: v.number(),
-      tempo: v.number(),
-      tuning: v.optional(v.number()),
-      file: v.optional(v.pipe(v.string(), v.regex(/\S/))),
-    }),
-  )
+  const recordingId = v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/))
+  const recorded = {
+    recordings: v.optional(
+      list(
+        v.strictObject({
+          id: recordingId,
+          name: v.optional(v.pipe(v.string(), v.regex(/\S/))),
+          sync: v.pipe(
+            list(
+              v.strictObject({
+                bar: v.pipe(v.number(), v.integer(), v.minValue(1)),
+                beat: v.optional(v.pipe(v.number(), v.minValue(0))),
+                at: v.pipe(v.number(), v.minValue(0)),
+              }),
+            ),
+            v.minLength(1),
+          ),
+          tuning: v.optional(v.number()),
+          file: v.optional(v.pipe(v.string(), v.regex(/\S/))),
+        }),
+      ),
+    ),
+    defaultRecording: v.optional(recordingId),
+  }
   const chart = {
     ...played,
     kind: v.picklist(['song', 'study']),
@@ -171,6 +238,7 @@ function pieceSchemas(published: boolean) {
     pedal: v.optional(v.string()),
     header: v.optional(scoreHeaderSchema),
     notation: v.optional(notationRulesSchema),
+    playback: v.optional(playbackOptionsSchema),
     players: v.optional(
       list(
         v.strictObject({
@@ -178,8 +246,27 @@ function pieceSchemas(published: boolean) {
           name: v.optional(v.union([v.string(), text])),
           short: v.optional(v.string()),
           kind: v.picklist(PLAYER_KINDS),
-          instrument: v.picklist(INSTRUMENTS),
-          staves: list(v.pipe(v.string(), v.guard(isStaffId))),
+          instruments: v.pipe(
+            list(
+              v.strictObject({
+                instrument: v.picklist(INSTRUMENTS),
+                staves: list(v.pipe(v.string(), v.guard(isStaffId))),
+                name: v.optional(v.union([v.string(), text])),
+                divisi: v.optional(
+                  v.strictObject({
+                    staves: list(v.pipe(v.string(), v.guard(isSingleStaff))),
+                    changes: list(
+                      v.strictObject({
+                        bar: v.pipe(v.number(), v.integer(), v.minValue(1)),
+                        parts: v.pipe(v.number(), v.integer(), v.minValue(1)),
+                      }),
+                    ),
+                  }),
+                ),
+              }),
+            ),
+            v.minLength(1),
+          ),
           chords: v.optional(v.literal(true)),
         }),
       ),
@@ -212,32 +299,79 @@ function pieceSchemas(published: boolean) {
       }),
     ),
   }
-  const music = v.pick(v.strictObject(chart), MUSIC_FIELDS).entries
-  const chartRecord: v.GenericSchema<unknown, Unrecorded<ChartPiece>> = v.strictObject({
-    ...chart,
-    versions: v.optional(
-      list(
-        v.strictObject({
-          id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
-          name: text,
-          music: v.strictObject({ ...music, title: v.optional(v.string()) }),
-        }),
-      ),
+  const {
+    id: _id,
+    title: _title,
+    titleEn: _titleEn,
+    titleRu: _titleRu,
+    credits: _credits,
+    source: _source,
+    era: _era,
+    licence: _licence,
+    note: _note,
+    kind: _kind,
+    harmonies: _harmonies,
+    ...flat
+  } = chart
+  const flowMusic = v.pick(v.strictObject(flat), FLOW_FIELDS)
+  const flows = v.pipe(
+    list(
+      v.strictObject({
+        id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
+        title: v.optional(v.pipe(v.string(), v.regex(/\S/), v.maxLength(FLOW_TITLE_MAX))),
+        players: v.optional(list(v.string())),
+        music: flowMusic,
+      }),
     ),
-    recording,
-  })
-  const degreeRecord: v.GenericSchema<unknown, Unrecorded<DegreePiece>> = v.strictObject({
-    ...played,
-    recording,
-    kind: v.literal('song'),
-    chordSize: v.strictObject({ default: chordSize, choosable: v.boolean() }),
-    progression: v.union([v.string(), list(v.string())]),
-  })
-  const collectionSong: v.GenericSchema<unknown, CollectionSong> = v.strictObject({
-    ...chart,
-    kind: v.literal('song'),
-    collection: filledText,
-  })
+    v.minLength(1),
+    v.maxLength(MOST_FLOWS),
+  )
+  const songMusic = v.pick(v.strictObject(flat), SONG_MUSIC_FIELDS).entries
+  const versionMusic = v.strictObject({ ...songMusic, title: v.optional(v.string()), flows })
+  const versionId = v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/))
+  const song = v.omit(v.strictObject(chart), FLOW_FIELDS).entries
+  const chartRecord: v.GenericSchema<unknown, Unrecorded<ChartPiece>> = v.pipe(
+    v.strictObject({
+      ...song,
+      flows,
+      versions: v.optional(
+        list(
+          v.strictObject({
+            id: versionId,
+            name: text,
+            from: v.optional(versionId),
+            changes: musicChangesSchema,
+          }),
+        ),
+      ),
+      ...recorded,
+    }),
+    v.check((body) => recordedOnce(body), RECORDED_ONCE),
+    v.check(({ versions, ...body }) => {
+      const read = versionBodies(body, versions ?? [])
+      return [...read.values()].every((music) => v.is(versionMusic, music))
+    }, 'Each version applies to the music it comes from'),
+    v.transform(({ flows: written, ...rest }) => ({ ...rest, ...musicOfFlows(rest, written) })),
+  )
+  const degreeRecord: v.GenericSchema<unknown, Unrecorded<DegreePiece>> = v.pipe(
+    v.strictObject({
+      ...played,
+      ...recorded,
+      kind: v.literal('song'),
+      chordSize: v.strictObject({ default: chordSize, choosable: v.boolean() }),
+      progression: v.union([v.string(), list(v.string())]),
+    }),
+    v.check((body) => recordedOnce(body), RECORDED_ONCE),
+  )
+  const collectionSong: v.GenericSchema<unknown, CollectionSong> = v.pipe(
+    v.strictObject({
+      ...song,
+      flows,
+      kind: v.literal('song'),
+      collection: filledText,
+    }),
+    v.transform(({ flows: written, ...rest }) => ({ ...rest, ...musicOfFlows(rest, written) })),
+  )
   return { chartRecord, degreeRecord, collectionSong }
 }
 
@@ -256,11 +390,15 @@ export function parsePieceRecord(body: unknown): Parsed<PieceRecord> {
     : parseWith(published.chartRecord, songBody(body))
 }
 
-function withOwnRecording(entry: Piece, record: PieceRecord): Piece {
-  const file = entry.recording?.src
-  const { recording, ...rest } = record
-  if (!recording || !file) return rest
-  return { ...rest, recording: { ...recording, src: file } }
+function withOwnRecordings(entry: Piece, record: PieceRecord): Piece {
+  const { recordings, defaultRecording, ...rest } = record
+  const kept = (recordings ?? []).flatMap(({ file: _file, ...recording }) => {
+    const src = entry.recordings?.find(({ id }) => id === recording.id)?.src
+    return src ? [{ ...recording, src }] : []
+  })
+  if (kept.length === 0) return rest
+  const chosen = kept.some(({ id }) => id === defaultRecording) ? { defaultRecording } : {}
+  return { ...rest, recordings: kept, ...chosen }
 }
 
 export function parsePieceUpdate(entry: Piece, body: unknown): Parsed<Piece> {
@@ -271,7 +409,7 @@ export function parsePieceUpdate(entry: Piece, body: unknown): Parsed<Piece> {
     return refused('id', `Expected "${entry.id}" but received "${record.id}"`)
   if (record.kind !== entry.kind)
     return refused('kind', `Expected "${entry.kind}" but received "${record.kind}"`)
-  return { ok: true, value: withOwnRecording(entry, record) }
+  return { ok: true, value: withOwnRecordings(entry, record) }
 }
 
 export const parseCollectionSong = (id: string, body: unknown): Parsed<CollectionSong> =>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { instrumentNamed, soundOfInstrument } from '@/entities/piece'
 import { lowerClefOf, transpositionOf, INSTRUMENT_IDS, instrumentInfo } from './make-song'
 
 describe('the instruments a new song offers', () => {
@@ -15,5 +16,15 @@ describe('the instruments a new song offers', () => {
     expect(transpositionOf('clarinet')).toBe(2)
     expect(lowerClefOf('organ')).toBe('bass')
     expect(lowerClefOf('flute')).toBeUndefined()
+  })
+})
+
+describe('the sound of each instrument a new song offers', () => {
+  it('plays the Organ as a church organ and, until they have samples, the rest as a piano', () => {
+    const sounds = Object.fromEntries(
+      INSTRUMENT_IDS.map((id) => [id, soundOfInstrument(instrumentNamed(instrumentInfo(id).name))]),
+    )
+    for (const id of INSTRUMENT_IDS)
+      expect(sounds[id]).toBe(id === 'organ' ? 'churchOrgan' : 'piano')
   })
 })

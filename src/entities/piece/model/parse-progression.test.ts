@@ -39,8 +39,8 @@ const song = (progression: DegreePiece['progression'], key: KeyText = 'C'): Degr
 
 const symbols = (piece: DegreePiece) =>
   parseProgression(piece, 'sevenths').sections.map((section) =>
-    section.lines.map((line) =>
-      line.map((bar) =>
+    section.systems.map((system) =>
+      system.map((bar) =>
         bar.chords.map((chord) => `${chordSymbol(chord)}:${chord.beats}`).join(' '),
       ),
     ),
@@ -58,7 +58,9 @@ describe('parseProgression', () => {
     const walk = song(['{verse} I:2 V7:2', '{verse} {key=D} I:2 V7:2', '{verse} {key=Am} i:2 V7:2'])
     expect(symbols(walk)).toStrictEqual([[['Cmaj7:2 G7:2']], [['Dmaj7:2 A7:2']], [['Am7:2 E7:2']]])
     expect(
-      parseProgression(walk, 'triads').sections.map((section) => section.lines[0]?.[0]?.keyChange),
+      parseProgression(walk, 'triads').sections.map(
+        (section) => section.systems[0]?.[0]?.keyChange,
+      ),
     ).toStrictEqual([
       undefined,
       { tonic: { letter: 'D', accidental: 0 }, minor: false },

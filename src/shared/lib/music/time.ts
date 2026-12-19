@@ -277,10 +277,12 @@ export const unitNote = (unit: TempoUnit): string => UNIT_NOTES[unit]
 
 export interface TimeSignature {
   readonly count: number
-  readonly unit: 1 | 2 | 4 | 8 | 16
+  readonly unit: 1 | 2 | 4 | 8 | 16 | 32 | 64
   readonly parts?: readonly number[]
   readonly grouping?: readonly number[]
 }
+
+const ROUNDED_UNITS: readonly TimeSignature['unit'][] = [4, 8, 16, 32]
 
 const isWhole = (n: number) => Math.abs(n - Math.round(n)) < 1e-9
 
@@ -296,7 +298,10 @@ export function timeSignature(
   const eighths = (beats * TICKS_PER_BEAT) / eighthTicks(meter)
   if (isWhole(eighths)) return { count: Math.round(eighths), unit: 8 }
   if (isWhole(eighths * 2)) return { count: Math.round(eighths * 2), unit: 16 }
-  throw new RangeError(`No time signature writes a bar of ${beats} beats in ${meter}`)
+  if (isWhole(eighths * 4)) return { count: Math.round(eighths * 4), unit: 32 }
+  const thirtySeconds = Math.max(1, Math.round(beats * 8))
+  const unit = ROUNDED_UNITS.find((each) => isWhole((thirtySeconds * each) / 32)) ?? 32
+  return { count: (thirtySeconds * unit) / 32, unit }
 }
 
 export const timeSignatureText = ({ count, unit, parts }: TimeSignature): string =>

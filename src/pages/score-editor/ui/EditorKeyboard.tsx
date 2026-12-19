@@ -1,12 +1,16 @@
 import { useEffect, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { keysRange, LiveKeyboard, useFoldKeys } from '@/features/playback'
-import { notesAt, type EditorState } from '@/features/edit-score'
+import {
+  notesAt,
+  type EditorState,
+  useEditorState,
+  useScoreEditorContext,
+  useEditorKeys,
+} from '@/features/edit-score'
 import { selectKeyboard, useSettings } from '@/entities/settings'
 import { cn, hasFinePointer } from '@/shared/lib'
 import { midi, rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'
-import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { useEditorKeys } from '../model/use-editor-keys'
 import { AREA_HOOK } from '@/shared/ui'
 
 const MIDDLE: KeyRange = { from: midi(48), to: midi(72) }

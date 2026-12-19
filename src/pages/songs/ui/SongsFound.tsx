@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { Search, SearchX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useFolderName } from '@/entities/library'
+import { usePlaylistName } from '@/entities/library'
 import { useSetSearch } from '@/shared/lib'
 import { Group, OpensMark, Said } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { FolderFace } from '@/widgets/collection'
+import { PlaylistFace } from '@/widgets/collection'
 import type { SongsHome } from '../model/explore-view'
 import type { LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
@@ -27,15 +27,15 @@ export function SongsFound({
 }) {
   const { t } = useTranslation('songs')
   const show = useSetSearch<SongsHome>()
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   const wanted = query.toLocaleLowerCase()
-  const folders = page.view.folders.filter(({ folder }) =>
-    nameOf(folder).toLocaleLowerCase().includes(wanted),
+  const playlists = page.view.playlists.filter(({ playlist }) =>
+    nameOf(playlist).toLocaleLowerCase().includes(wanted),
   )
   const songs = page.view.groups.some((group) => group.entries.length > 0)
   return (
     <div className="flex flex-col gap-6">
-      {!songs && folders.length === 0 ? (
+      {!songs && playlists.length === 0 ? (
         <Said
           quiet
           icon={SearchX}
@@ -47,25 +47,25 @@ export function SongsFound({
       {songs ? (
         <Group level="section" surface="bare" title={t('found.songs')}>
           {page.select.on ? (
-            <LibrarySelect page={page} folder={null}>
-              <SelectionBar page={page} folder={null} />
+            <LibrarySelect page={page} playlist={null}>
+              <SelectionBar page={page} playlist={null} />
             </LibrarySelect>
           ) : (
-            <LibraryBrowse page={page} noFolders onClear={onClear} />
+            <LibraryBrowse page={page} noPlaylists onClear={onClear} />
           )}
         </Group>
       ) : null}
-      {folders.length > 0 ? (
-        <Group level="section" surface="bare" title={t('folder.list')}>
+      {playlists.length > 0 ? (
+        <Group level="section" surface="bare" title={t('playlist.list')}>
           <ul className="grid gap-3 lg:grid-cols-3">
-            {folders.map(({ folder, ...holds }) => (
-              <li key={folder.id} className="flex min-w-0">
+            {playlists.map(({ playlist, ...holds }) => (
+              <li key={playlist.id} className="flex min-w-0">
                 <Link
-                  to="/songs/folders/$folderId"
-                  params={{ folderId: folder.id }}
+                  to="/songs/playlists/$playlistId"
+                  params={{ playlistId: playlist.id }}
                   className={`${ROW} flex-1`}
                 >
-                  <FolderFace folder={folder} holds={holds} />
+                  <PlaylistFace playlist={playlist} holds={holds} />
                   <OpensMark />
                 </Link>
               </li>

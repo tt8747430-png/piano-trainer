@@ -1,0 +1,226 @@
+import type { CommandId, EditorText } from './commands'
+
+export type MenuEntry =
+  | { readonly command: CommandId; readonly check?: true; readonly destructive?: true }
+  | { readonly sub: EditorText; readonly entries: readonly MenuEntry[] }
+  | { readonly list: 'paragraphStyles' }
+
+type MenuGroups = readonly (readonly MenuEntry[])[]
+
+const run = (...ids: readonly CommandId[]): readonly MenuEntry[] =>
+  ids.map((command) => ({ command }))
+
+const PASTES: readonly CommandId[] = [
+  'score/clip-pasteHalf',
+  'score/clip-pasteDouble',
+  'score/clip-pasteVoice1',
+  'score/clip-pasteVoice2',
+  'score/clip-pasteVoice3',
+  'score/clip-pasteVoice4',
+  'score/clip-pasteOssia',
+  'score/clip-pasteArticulations',
+]
+
+const NOTE_INPUT: MenuGroups = [
+  [
+    {
+      sub: 'scoreMenu.noteInput',
+      entries: [
+        { command: 'score/lock-caret', check: true },
+        { command: 'score/both-staves', check: true },
+      ],
+    },
+  ],
+]
+
+export const CHOSEN_MENU: MenuGroups = [
+  [
+    ...run('score/cut', 'score/copy', 'score/paste'),
+    { sub: 'scoreMenu.pasteSpecial', entries: run(...PASTES, 'score/clip-swap') },
+  ],
+  [
+    {
+      sub: 'scoreMenu.notes',
+      entries: run(
+        'score/semitone-up',
+        'score/semitone-down',
+        'score/octave-up',
+        'score/octave-down',
+        'score/tie',
+        'score/flag-mute',
+        'score/into-key',
+        'score/cross-up',
+        'score/cross-down',
+        'score/flag-cue',
+        'score/flag-laissezVibrer',
+      ),
+    },
+    {
+      sub: 'scoreMenu.accidentals',
+      entries: run(
+        'score/respell',
+        'score/courtesy',
+        'score/flag-uncautioned',
+        'score/accidental-doubleSharp',
+        'score/accidental-doubleFlat',
+        'score/remove-accidentals',
+      ),
+    },
+    {
+      sub: 'scoreMenu.stemsBeams',
+      entries: run(
+        'score/stem-up',
+        'score/stem-down',
+        'score/beam-join',
+        'score/beam-break',
+        'score/beam-start',
+        'score/beam-secondary',
+        'score/flag-featherAccel',
+        'score/flag-featherRit',
+        'score/flag-beamCentred',
+        'score/flag-beamletLeft',
+        'score/flag-beamletRight',
+        'score/beam-auto',
+      ),
+    },
+    {
+      sub: 'scoreMenu.rhythm',
+      entries: run(
+        'score/halve',
+        'score/double',
+        'score/regroup',
+        'score/requantize',
+        'score/flag-forced',
+        'score/extend-to-next',
+        'score/shorten-to-next',
+        'score/scissors-every',
+        'score/rhythm-slash',
+      ),
+    },
+    {
+      sub: 'scoreMenu.transformations',
+      entries: run(
+        'score/step-up',
+        'score/step-down',
+        'score/invert',
+        'score/retrograde',
+        'score/rotate-left',
+        'score/rotate-right',
+        'score/transform-scale',
+        'score/map-pitches',
+        'score/explode',
+        'score/implode',
+      ),
+    },
+    {
+      sub: 'noteheads.label',
+      entries: run(
+        'score/notehead-normal',
+        'score/notehead-cross',
+        'score/notehead-slash',
+        'score/notehead-diamond',
+        'score/notehead-triangle',
+        'score/notehead-square',
+      ),
+    },
+  ],
+  [
+    {
+      sub: 'scoreMenu.chordSymbols',
+      entries: run(
+        'score/rename-chord',
+        'score/chord-brackets',
+        'score/hide-chord',
+        'score/numeral',
+        'score/nashville',
+        'score/realize',
+        'score/name-chords',
+        'score/name-chords-every-bar',
+      ),
+    },
+    {
+      sub: 'scoreMenu.text',
+      entries: [
+        ...run('score/field-text', 'score/text-box', 'score/text-system'),
+        { list: 'paragraphStyles' },
+        ...run(
+          'score/bold',
+          'score/italic',
+          'score/underline',
+          'score/strikethrough',
+          'score/text-erase',
+          'score/text-below',
+          'score/field-figures',
+        ),
+      ],
+    },
+    {
+      sub: 'scoreMenu.voices',
+      entries: run(
+        'score/next-voice',
+        'score/exchange-voices-1-2',
+        'score/exchange-voices-1-3',
+        'score/exchange-voices-1-4',
+        'score/exchange-voices-2-3',
+        'score/exchange-voices-2-4',
+        'score/exchange-voices-3-4',
+        'score/voice-1',
+        'score/voice-2',
+        'score/voice-3',
+        'score/voice-4',
+        'score/swap-staves',
+        'score/to-staff-above',
+        'score/to-staff-below',
+      ),
+    },
+  ],
+  [
+    ...run('score/flip', 'score/hide'),
+    {
+      sub: 'scoreMenu.dynamics',
+      entries: run('score/intensity-up', 'score/intensity-down', 'score/align-dynamics'),
+    },
+    ...run('score/properties'),
+    {
+      sub: 'scoreMenu.position',
+      entries: run('score/nudge-up', 'score/nudge-down', 'score/reset-position'),
+    },
+    {
+      sub: 'bars.menu',
+      entries: run('score/system-break', 'score/frame-break', 'score/one-system'),
+    },
+    {
+      sub: 'divisi.menu',
+      entries: run('score/divisi-2', 'score/divisi-3', 'score/divisi-4', 'score/unison'),
+    },
+  ],
+  [
+    { command: 'score/remove-time', destructive: true },
+    { command: 'score/delete', destructive: true },
+  ],
+  ...NOTE_INPUT,
+]
+
+export const PLACE_MENU: MenuGroups = [
+  run('score/paste', ...PASTES),
+  [
+    ...run('score/field-chord', 'score/field-lyrics'),
+    { sub: 'lyrics.verses', entries: run('score/verse-down', 'score/verse-up') },
+    ...run('score/field-dynamic', 'score/field-text', 'score/rehearsal-mark'),
+  ],
+  run(
+    'score/bar-after',
+    'score/bar-end',
+    'score/system-break',
+    'score/frame-break',
+    'score/one-system',
+  ),
+  run('score/repeat-start', 'score/repeat-end'),
+  ...NOTE_INPUT,
+]
+
+export const menuCommands = (groups: MenuGroups): readonly CommandId[] => {
+  const of = (entry: MenuEntry): readonly CommandId[] =>
+    'command' in entry ? [entry.command] : 'sub' in entry ? entry.entries.flatMap(of) : []
+  return groups.flat().flatMap(of)
+}

@@ -27,10 +27,10 @@ import {
   type ScaleKind,
   type SpelledNote,
   type Tick,
+  type Crossing,
 } from '@/shared/lib/music'
 import {
   HAND_IDS,
-  type HandId,
   byTime,
   everyNote,
   isHandLayer,
@@ -43,6 +43,8 @@ import {
   barsOf,
   keyAt,
   totalTicks,
+  layerStaff,
+  playersOf,
 } from '@/entities/piece'
 import { staffPlace } from '@/shared/lib/notation'
 import { insertBar } from './bars'
@@ -79,7 +81,9 @@ export function withBar(draft: Draft, index: number, change: (bar: DraftBar) => 
     ...draft,
     sections: draft.sections.map((section) => ({
       ...section,
-      lines: section.lines.map((line) => line.map((other) => (other === bar ? changed : other))),
+      systems: section.systems.map((system) =>
+        system.map((other) => (other === bar ? changed : other)),
+      ),
     })),
   }
 }
@@ -109,8 +113,8 @@ function chordsMoved(draft: Draft, move: (tick: Tick) => Tick | null): Draft {
     ...draft,
     sections: draft.sections.map((section) => ({
       ...section,
-      lines: section.lines.map((line) =>
-        line.map((bar) => {
+      systems: section.systems.map((system) =>
+        system.map((bar) => {
           const from = start
           start += bar.ticks
           return {
@@ -929,17 +933,21 @@ export function courtesyNotes(draft: Draft, layer: NoteLayer, where: Where): Dra
   })
 }
 
-export type CrossTo = 'upper' | 'lower'
-
-export const crossNotes = (draft: Draft, hand: HandId, where: Where, to: CrossTo): Draft =>
-  changeAt(draft, hand, where, (n) => {
-    if ((to === 'lower') === (hand === 'lh')) {
-      if (!n.cross) return n
+export function crossNotes(draft: Draft, layer: NoteLayer, where: Where, to: Crossing): Draft {
+  const staff = layerStaff(layer)
+  const owner = playersOf(draft)
+    .flatMap((player) => player.instruments)
+    .find((each) => each.staves.includes(staff))
+  const at = owner?.staves.indexOf(staff) ?? -1
+  const target = owner?.staves[at + (to === 'below' ? 1 : -1)]
+  return changeAt(draft, layer, where, (n) => {
+    if (n.cross !== undefined && n.cross !== to) {
       const { cross: _crossed, ...home } = n
       return home
     }
-    return n.cross ? n : { ...n, cross: true }
+    return n.cross !== undefined || target === undefined ? n : { ...n, cross: to }
   })
+}
 
 export function startNear(notes: readonly DraftNote[], tick: Tick, direction: -1 | 1): Tick | null {
   const next =

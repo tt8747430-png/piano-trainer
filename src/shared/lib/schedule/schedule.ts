@@ -1,4 +1,10 @@
-import type { NoteHand, Performance, PerformanceNote } from '@/shared/lib/arrangement'
+import {
+  fullPlayback,
+  widenedLevel,
+  type NoteHand,
+  type Performance,
+  type PerformanceNote,
+} from '@/shared/lib/arrangement'
 import {
   isCompound,
   QUARTER_TONE_CENTS,
@@ -7,6 +13,8 @@ import {
   TICKS_PER_BEAT,
   type Midi,
   type Tick,
+  type OtherVoice,
+  type PitchedInstrument,
 } from '@/shared/lib/music'
 import {
   barClicks,
@@ -54,11 +62,13 @@ export interface NoteSound {
   readonly held?: number
   readonly part?: NoteHand
   readonly staff?: number
+  readonly voice?: OtherVoice
   readonly instrument?: PitchedInstrument
   readonly cents?: number
 }
 
-export type PitchedInstrument = 'piano' | 'bassElectric' | 'bassUpright'
+export const DRUM_KITS = ['sticks', 'brushes'] as const
+export type DrumKit = (typeof DRUM_KITS)[number]
 export type KitPiece =
   | 'kick'
   | 'snare'
@@ -78,6 +88,7 @@ export interface DrumSound {
   readonly at: number
   readonly piece: KitPiece
   readonly velocity: number
+  readonly kit?: DrumKit
 }
 export type ClickVoice = 'click' | 'beep' | 'kick' | 'snare' | 'hat'
 
@@ -253,7 +264,10 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
 
   const heard = (n: PerformanceNote) =>
     inPass(n.startTick) || (n.startTick < fromTick && n.startTick + n.durationTicks > fromTick)
-  const levels = loudness(performance.notes, performance.spans, performance.rests)
+  const playback = fullPlayback(performance.playback)
+  const levels = loudness(performance.notes, performance.spans, performance.rests).map((level) =>
+    widenedLevel(level, playback),
+  )
   const emphasis = emphasised(espressivo) ? metricEmphasis(performance) : () => 1
   const shaped = espressivoLevels(performance, espressivo)
   const balanced = options.balance ? voiceBalance(performance.notes) : []
@@ -288,12 +302,15 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
         (balanced[i] ?? 1),
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
+      ...(n.instrument ? { instrument: n.instrument } : {}),
+      ...(n.voice ? { voice: n.voice } : {}),
       ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
       ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
     }
     const marks = n.startTick >= fromTick ? n.marks : undefined
     const to = glissTo[i]
     return markedSounds(sound, marks, {
+      playback,
       key: keyAt(performance, n.startTick),
       spelled: n.spelled,
       thirtySecond,
@@ -348,9 +365,12 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
 
 function oneVoiceAKey(sounds: readonly Sound[]): Sound[] {
   const next = new Map<NoteSound, number>()
-  const byKey = new Map<Midi, NoteSound[]>()
-  for (const sound of sounds)
-    if (sound.kind === 'note') byKey.set(sound.midi, [...(byKey.get(sound.midi) ?? []), sound])
+  const byKey = new Map<string, NoteSound[]>()
+  for (const sound of sounds) {
+    if (sound.kind !== 'note') continue
+    const key = `${sound.instrument ?? 'piano'}:${sound.midi}`
+    byKey.set(key, [...(byKey.get(key) ?? []), sound])
+  }
   for (const struck of byKey.values()) {
     struck.sort((a, b) => a.at - b.at)
     struck.forEach((sound, i) => {
@@ -407,12 +427,38 @@ export function beatGroupSounds(
         velocity: n.velocity,
         part: n.hand,
         ...(n.staff === undefined ? {} : { staff: n.staff }),
+        ...(n.instrument ? { instrument: n.instrument } : {}),
+        ...(n.voice ? { voice: n.voice } : {}),
         ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
         ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
       },
     ]
   })
 }
+
+export function sampledSounds(performance: Pick<Performance, 'notes'>): NoteSound[] {
+  const sounds = new Map<string, NoteSound>()
+  for (const n of performance.notes) {
+    if (!n.instrument || n.instrument === 'piano' || n.silent) continue
+    const key = `${n.instrument}:${n.midi}:${n.velocity}`
+    if (!sounds.has(key))
+      sounds.set(key, {
+        kind: 'note',
+        midi: n.midi,
+        at: 0,
+        duration: 0,
+        velocity: n.velocity,
+        instrument: n.instrument,
+      })
+  }
+  return [...sounds.values()]
+}
+
+export const sampledNotes = (sounds: readonly Sound[]): NoteSound[] =>
+  sounds.filter(
+    (sound): sound is NoteSound =>
+      sound.kind === 'note' && sound.instrument !== undefined && sound.instrument !== 'piano',
+  )
 
 export function untilNextBeatGroup(
   performance: Performance,

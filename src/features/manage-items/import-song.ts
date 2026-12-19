@@ -6,11 +6,11 @@ export function importSong(
   songs: Songs,
   library: LibraryStore,
   song: SharedSong,
-  folder: CollectionId | null,
+  playlist: CollectionId | null,
 ): string | null {
   const id = songs.making?.add(song)
   if (id === undefined) return null
-  if (folder)
-    moveTo(library, libraryCatalog(editableSongs(songs)), { songs: [id], folders: [] }, folder)
+  if (playlist)
+    moveTo(library, libraryCatalog(editableSongs(songs)), { songs: [id], playlists: [] }, playlist)
   return id
 }

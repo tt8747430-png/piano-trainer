@@ -1,4 +1,8 @@
-import { PracticeFavouriteButton, useMarkPracticeUsed } from '@/features/manage-items'
+import {
+  FavouriteButton,
+  useMarkPracticeUsed,
+  usePracticeFavourites,
+} from '@/features/manage-items'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { Volume2 } from 'lucide-react'
 import { useMemo, useRef } from 'react'
@@ -58,6 +62,7 @@ export function ExercisePage() {
 
 function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   const { t } = useTranslation(['practice', 'player'])
+  const favourites = usePracticeFavourites('exercises')
   const handsOptions = useHandsOptions()
   const locale = useLocale()
   const column = useRef<HTMLDivElement>(null)
@@ -129,7 +134,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-0.5">
               <h2 className="subject-title">{name}</h2>
-              <PracticeFavouriteButton kind="exercises" id={exercise.id} />
+              <FavouriteButton favourites={favourites} id={exercise.id} />
             </div>
             <p className="ms-0.5 text-subhead/[normal] text-muted-foreground">{source}</p>
           </div>

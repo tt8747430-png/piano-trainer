@@ -34,7 +34,7 @@ import {
   type ScaleKind,
   SEVENTHS,
   TRIADS,
-  VOICINGS,
+  isVoicing,
   voicingBar,
 } from '@/shared/lib/music'
 import {
@@ -85,7 +85,6 @@ const isTriad = isOneOf(TRIADS)
 const isBuiltSize = isOneOf(BUILT_SIZES)
 const isSeventh = isOneOf(SEVENTHS)
 const isChordHands = isOneOf<ChordView['hands']>(['rh', 'lh', 'both'])
-const isVoicing = isOneOf(VOICINGS)
 const isChordsStep = (value: unknown): value is ChordsStepId =>
   isStepId(value) && value.startsWith('chords:')
 function readChordStep(raw: Raw): ChordStep {

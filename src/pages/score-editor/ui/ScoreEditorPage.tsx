@@ -19,13 +19,14 @@ import {
   useDraftActs,
   useCollectionSongDraft,
   useOriginalDraft,
+  editorTarget,
+  originalTarget,
 } from '@/features/edit-score'
 import { useLocale } from '@/shared/i18n'
 import { OPEN_PUBLISH } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { ButtonLink, NotFound, NotOpen } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { editorTarget, originalTarget } from '../model/editor-target'
 import { ScoreEditor } from './ScoreEditor'
 import { EditorGate } from './EditorGate'
 

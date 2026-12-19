@@ -4,7 +4,7 @@ import type { Draft, DraftBar, DraftChord } from './draft'
 export interface PlacedBar {
   readonly index: number
   readonly section: number
-  readonly line: number
+  readonly system: number
   readonly start: Tick
   readonly bar: DraftBar
 }
@@ -13,9 +13,9 @@ export function barsOf(draft: Draft): PlacedBar[] {
   const placed: PlacedBar[] = []
   let start = 0
   draft.sections.forEach((section, s) =>
-    section.lines.forEach((line, l) =>
-      line.forEach((bar) => {
-        placed.push({ index: placed.length, section: s, line: l, start, bar })
+    section.systems.forEach((system, l) =>
+      system.forEach((bar) => {
+        placed.push({ index: placed.length, section: s, system: l, start, bar })
         start += bar.ticks
       }),
     ),
@@ -28,7 +28,7 @@ export const startsIn = (tick: Tick, { start, bar }: PlacedBar): boolean =>
 
 export const totalTicks = (draft: Draft): Tick =>
   draft.sections.reduce(
-    (sum, section) => sum + section.lines.flat().reduce((ticks, bar) => ticks + bar.ticks, 0),
+    (sum, section) => sum + section.systems.flat().reduce((ticks, bar) => ticks + bar.ticks, 0),
     0,
   )
 

@@ -7,8 +7,8 @@ import { followScroll, playheadSpan, playheadX } from './playhead-place'
 import { MARK_CLASS } from './selection'
 import { soundingHeads } from './sounding'
 
-const firstLine = (line: Element): boolean =>
-  line.parentElement?.querySelector(SLOT_HOOK.is('sheet-line')) === line
+const firstSystem = (line: Element): boolean =>
+  line.parentElement?.querySelector(SLOT_HOOK.is('sheet-system')) === line
 
 function scrollerOf(element: Element): Element | null {
   for (let box = element.parentElement; box; box = box.parentElement)
@@ -42,6 +42,7 @@ export function Playhead({
     return at === null || at < start ? null : Math.min(at, end)
   })
   const lit = useRef('')
+  const litHeads = useRef<readonly Element[]>([])
   useLayoutEffect(() => {
     const element = line.current
     if (!element) return
@@ -50,14 +51,15 @@ export function Playhead({
       if (!score) return
       const ids = lights && !hidden ? soundingHeads(layout, at) : []
       const key = ids.join(' ')
-      if (key === lit.current && (ids.length === 0 || score.querySelector('.note-sounding'))) return
+      const stillLit = litHeads.current.every((head) => head.classList.contains('note-sounding'))
+      if (key === lit.current && stillLit) return
       lit.current = key
-      for (const head of score.querySelectorAll('.note-sounding'))
-        head.classList.remove('note-sounding')
-      for (const id of ids) score.querySelector(`[id="${id}"]`)?.classList.add('note-sounding')
+      for (const head of litHeads.current) head.classList.remove('note-sounding')
+      litHeads.current = ids.flatMap((id) => score.querySelector(`[id="${id}"]`) ?? [])
+      for (const head of litHeads.current) head.classList.add('note-sounding')
     }
     const place = (at: Tick) => {
-      element.style.left = `${playheadX(layout, at)}px`
+      element.style.translate = `${playheadX(layout, at)}px 0`
       light(at)
     }
     place(heard() ?? tick)
@@ -75,6 +77,7 @@ export function Playhead({
       lit.current = ''
       for (const head of score?.querySelectorAll('.note-sounding') ?? [])
         head.classList.remove('note-sounding')
+      litHeads.current = []
     }
   }, [])
 
@@ -83,10 +86,10 @@ export function Playhead({
   const motion = useScrollMotion()
   const bring = useEffectEvent(() => {
     if (!follow) return
-    const shown = line.current?.closest(SLOT_HOOK.is('sheet-line'))
+    const shown = line.current?.closest(SLOT_HOOK.is('sheet-system'))
     if (!shown) return
     if (reveal) reveal(shown)
-    else if (firstLine(shown)) scrollerOf(shown)?.scrollTo({ top: 0, behavior: motion })
+    else if (firstSystem(shown)) scrollerOf(shown)?.scrollTo({ top: 0, behavior: motion })
     else shown.scrollIntoView({ block: 'nearest', behavior: motion })
   })
   useEffect(() => bring(), [])
@@ -104,7 +107,7 @@ export function Playhead({
   useEffect(() => {
     const element = line.current
     const canvas = element?.closest(SLOT_HOOK.is('page-canvas'))
-    const shown = element?.closest(SLOT_HOOK.is('sheet-line'))
+    const shown = element?.closest(SLOT_HOOK.is('sheet-system'))
     if (!follow || !reveal || !element || !canvas || !shown) return
     const view = canvas.getBoundingClientRect()
     const box = element.getBoundingClientRect()
@@ -126,9 +129,9 @@ export function Playhead({
       aria-hidden
       data-slot="playhead"
       className={cn(
-        'pointer-events-none absolute z-0',
+        'pointer-events-none absolute left-0 z-0',
         MARK_CLASS.playhead,
-        !moving && 'transition-[left] duration-quick ease-out motion-reduce:transition-none',
+        !moving && 'transition-[translate] duration-quick ease-out motion-reduce:transition-none',
         hidden && 'invisible',
       )}
       style={playheadSpan(layout)}

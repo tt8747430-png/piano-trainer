@@ -27,11 +27,11 @@ import { Button } from '@/shared/ui/primitives/button'
 export function RecordSheet({
   open,
   onOpenChange,
-  folder,
+  playlist,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  folder: CollectionId | null
+  playlist: CollectionId | null
 }) {
   const { t } = useTranslation('songs')
   const { t: common } = useTranslation('common')
@@ -63,8 +63,13 @@ export function RecordSheet({
         pickup: 0,
       })
     if (!id) return
-    if (folder)
-      moveTo(library, libraryCatalog(editableSongs(songs)), { songs: [id], folders: [] }, folder)
+    if (playlist)
+      moveTo(
+        library,
+        libraryCatalog(editableSongs(songs)),
+        { songs: [id], playlists: [] },
+        playlist,
+      )
     void navigate({ to: '/edit/$pieceId', params: { pieceId: id }, search: { record: true } })
   }
   return (

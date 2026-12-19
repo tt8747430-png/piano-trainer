@@ -1,18 +1,44 @@
-import type { Midi } from '@/shared/lib/music'
-import type { KitPiece, PitchedInstrument, Sound } from '@/shared/lib/schedule'
+import type { Midi, PitchedInstrument } from '@/shared/lib/music'
+import type { DrumKit, KitPiece, Sound } from '@/shared/lib/schedule'
 import type { SampleLoader } from './sample-loader'
 import { createSampler, pianoRelease, type Sampler, type SamplerVoice } from './sampler'
 import { SAMPLE_SETS } from './sample-files'
 
-const LEVEL = { piano: 1, pianoLight: 0.5, bass: 0.8, drums: 0.7 } as const
+type SampledInstrument = Exclude<PitchedInstrument, 'piano'>
+
+const LEVEL: Readonly<Record<PitchedInstrument | 'pianoLight', number>> = {
+  piano: 1,
+  pianoLight: 0.5,
+  electricPiano: 0.5,
+  organ: 0.35,
+  churchOrgan: 0.5,
+  bassElectric: 0.8,
+  bassUpright: 0.8,
+}
+const DRUMS_LEVEL = 0.7
 
 const BASS_RELEASE = 0.12
+const ORGAN_RELEASE = 0.08
+
+const RELEASE: Readonly<Record<SampledInstrument, (key: Midi) => number>> = {
+  electricPiano: pianoRelease,
+  organ: () => ORGAN_RELEASE,
+  churchOrgan: () => ORGAN_RELEASE,
+  bassElectric: () => BASS_RELEASE,
+  bassUpright: () => BASS_RELEASE,
+}
+
+const KIT_SETS: Readonly<Record<DrumKit, string>> = {
+  sticks: SAMPLE_SETS.drums,
+  brushes: SAMPLE_SETS.brushes,
+}
 
 const WARM_RANGE = { low: 36, high: 96 } as const
 const MIDDLE_C = 60
 
 export interface Instruments {
-  piano(
+  note(
+    instrument: PitchedInstrument,
     key: Midi,
     velocity: number,
     at: number,
@@ -20,15 +46,13 @@ export interface Instruments {
     through?: AudioNode,
     cents?: number,
   ): SamplerVoice | null
-  bass(
-    instrument: Exclude<PitchedInstrument, 'piano'>,
-    key: Midi,
+  drum(
+    kit: DrumKit,
+    piece: KitPiece,
     velocity: number,
     at: number,
     gain: number,
-    cents?: number,
   ): SamplerVoice | null
-  drum(piece: KitPiece, velocity: number, at: number, gain: number): SamplerVoice | null
   need(sounds: readonly Sound[]): Promise<void>
   warm(): Promise<void>
 }
@@ -47,39 +71,37 @@ export function createInstruments(
     release: pianoRelease,
     tuning,
   })
-  const basses: Record<Exclude<PitchedInstrument, 'piano'>, Sampler | undefined> = {
-    bassElectric: undefined,
-    bassUpright: undefined,
-  }
-  let kit: Sampler | undefined
+  const sampled: Partial<Record<SampledInstrument, Sampler>> = {}
+  const kits: Partial<Record<DrumKit, Sampler>> = {}
   let warmed: Promise<void> | undefined
-  const bassOf = (instrument: Exclude<PitchedInstrument, 'piano'>) =>
-    (basses[instrument] ??= createSampler(context, loader, SAMPLE_SETS[instrument], {
-      release: () => BASS_RELEASE,
+  const samplerOf = (instrument: SampledInstrument) =>
+    (sampled[instrument] ??= createSampler(context, loader, SAMPLE_SETS[instrument], {
+      release: RELEASE[instrument],
       tuning,
     }))
-  const kitOf = () =>
-    (kit ??= createSampler(context, loader, SAMPLE_SETS.drums, {
+  const kitOf = (kit: DrumKit) =>
+    (kits[kit] ??= createSampler(context, loader, KIT_SETS[kit], {
       oneVoiceAKey: false,
       chokes: { hatClosed: ['hatOpen'], hatPedal: ['hatOpen'] },
     }))
 
   return {
-    piano: (key, velocity, at, gain, through = destination, cents = 0) =>
-      grand.start(key, velocity, at, gain * LEVEL.piano, through, cents) ??
-      light.start(key, velocity, at, gain * LEVEL.pianoLight, through, cents),
-    bass: (instrument, key, velocity, at, gain, cents = 0) =>
-      bassOf(instrument).start(key, velocity, at, gain * LEVEL.bass, destination, cents),
-    drum: (piece, velocity, at, gain) =>
-      kitOf().start(piece, velocity, at, gain * LEVEL.drums, destination),
+    note: (instrument, key, velocity, at, gain, through = destination, cents = 0) =>
+      instrument === 'piano'
+        ? (grand.start(key, velocity, at, gain * LEVEL.piano, through, cents) ??
+          light.start(key, velocity, at, gain * LEVEL.pianoLight, through, cents))
+        : samplerOf(instrument).start(key, velocity, at, gain * LEVEL[instrument], through, cents),
+    drum: (kit, piece, velocity, at, gain) =>
+      kitOf(kit).start(piece, velocity, at, gain * DRUMS_LEVEL, destination),
     async need(sounds) {
       const loads: Promise<void>[] = []
       for (const sound of sounds) {
-        if (sound.kind === 'drum') loads.push(kitOf().need(sound.piece, sound.velocity))
+        if (sound.kind === 'drum')
+          loads.push(kitOf(sound.kit ?? 'sticks').need(sound.piece, sound.velocity))
         if (sound.kind !== 'note') continue
         const instrument = sound.instrument ?? 'piano'
         loads.push(
-          (instrument === 'piano' ? grand : bassOf(instrument)).need(sound.midi, sound.velocity),
+          (instrument === 'piano' ? grand : samplerOf(instrument)).need(sound.midi, sound.velocity),
         )
       }
       await Promise.all(loads)

@@ -1,0 +1,49 @@
+export function breakSystems(
+  widths: readonly number[],
+  room: number,
+  most: number = Infinity,
+): number[] {
+  const n = widths.length
+  if (n === 0) return []
+  if (!Number.isFinite(room) && n <= most) return [n]
+  const sum = (from: number, to: number) => {
+    let total = 0
+    for (let i = from; i < to; i++) total += widths[i] ?? 0
+    return total
+  }
+  const fits = (from: number, to: number) =>
+    to - from === 1 || (to - from <= most && sum(from, to) <= room)
+  let count = 0
+  for (let at = 0; at < n; count++) {
+    let to = at + 1
+    while (to < n && fits(at, to + 1)) to++
+    at = to
+  }
+  const best = Array.from({ length: count + 1 }, (_, j) =>
+    Array.from({ length: n + 1 }, (_, i) => (j === 0 && i === 0 ? 0 : Infinity)),
+  )
+  const cut = Array.from({ length: count + 1 }, () => new Array<number>(n + 1).fill(0))
+  for (let j = 1; j <= count; j++) {
+    const row = best[j]
+    const before = best[j - 1]
+    const cuts = cut[j]
+    if (!row || !before || !cuts) continue
+    for (let i = 1; i <= n; i++) {
+      for (let from = i - 1; from >= j - 1; from--) {
+        if (!fits(from, i)) continue
+        const worst = Math.max(before[from] ?? Infinity, sum(from, i))
+        if (worst < (row[i] ?? Infinity)) {
+          row[i] = worst
+          cuts[i] = from
+        }
+      }
+    }
+  }
+  const sizes: number[] = []
+  for (let j = count, i = n; j > 0; j--) {
+    const from = cut[j]?.[i] ?? 0
+    sizes.unshift(i - from)
+    i = from
+  }
+  return sizes
+}

@@ -127,6 +127,12 @@ export function createSampler(
 
       const source = context.createBufferSource()
       source.buffer = chosen.buffer
+      const { loop } = chosen.sample
+      if (loop && loop.end <= chosen.buffer.duration) {
+        source.loop = true
+        source.loopStart = loop.start
+        source.loopEnd = loop.end
+      }
       const semitones =
         typeof key === 'number' && chosen.sample.midi !== undefined ? key - chosen.sample.midi : 0
       source.playbackRate.value =

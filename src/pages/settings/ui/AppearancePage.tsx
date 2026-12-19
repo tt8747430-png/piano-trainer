@@ -1,6 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { selectTheme, THEMES, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setTheme } from '@/features/preferences'
+import {
+  selectSystemTextSize,
+  selectTheme,
+  THEMES,
+  useSettings,
+  useSettingsStoreApi,
+} from '@/entities/settings'
+import { setSystemTextSize, setTheme } from '@/features/preferences'
 import { Group, Row } from '@/shared/ui'
 import { SettingsScreen, useSettingsDialog } from '@/widgets/settings-screen'
 import { AppearanceChoice } from './GeneralChoices'
@@ -9,6 +15,7 @@ export function AppearancePage() {
   const { t } = useTranslation('settings')
   const settings = useSettingsStoreApi()
   const theme = useSettings(selectTheme)
+  const systemTextSize = useSettings(selectSystemTextSize)
   const inDialog = useSettingsDialog() !== null
   const choice = (
     <AppearanceChoice
@@ -28,6 +35,15 @@ export function AppearancePage() {
       ) : (
         <div data-setting="theme">{choice}</div>
       )}
+      <Group>
+        <Row
+          as="switch"
+          title={t('textSize.system')}
+          description={t('textSize.systemHow')}
+          checked={systemTextSize}
+          onCheckedChange={(on) => setSystemTextSize(settings, on)}
+        />
+      </Group>
     </SettingsScreen>
   )
 }

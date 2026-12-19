@@ -36,6 +36,12 @@ describe('a section mark', () => {
       { kind: 'ending', detail: { en: 'and ending', ru: 'и окончание' } },
     ],
     ['{part label="say \\"hi\\" {x}"}', { kind: 'part', label: 'say "hi" {x}' }],
+    ['{preChorus}', { kind: 'preChorus' }],
+    [
+      '{verse v=2 i=1 m=A-B into=fill e=3}',
+      { kind: 'verse', variation: 2, intro: 1, mains: ['A', null, 'B'], into: 'fill', ending: 3 },
+    ],
+    ['{chorus into=break}', { kind: 'chorus', into: 'break' }],
   ])('reads %s and writes it back', (token, mark) => {
     expect(readSectionMark(token)).toStrictEqual(mark)
     expect(sectionToken(mark)).toBe(token)
@@ -51,6 +57,12 @@ describe('a section mark', () => {
     '{verse colour=red}',
     '{verse n=1 n=2}',
     '{n=1}',
+    '{verse v=1}',
+    '{verse v=5}',
+    '{verse i=4}',
+    '{verse m=--}',
+    '{verse m=E}',
+    '{verse into=stop}',
     'verse',
   ])('reads no mark from %s', (token) => {
     expect(readSectionMark(token)).toBeNull()
@@ -84,17 +96,16 @@ describe('a section mark', () => {
 describe('a chart of marked lines', () => {
   it('groups its bars into the sections the marks start', () => {
     const chart = chartOf(song(['{verse} C G', 'F C', '{chorus} {key=G} {meter=3/4} G D']))
-    expect(chart.sections.map((section) => section.lines.map((line) => line.length))).toEqual([
-      [2, 2],
-      [2],
-    ])
-    const [first] = chart.sections[1]?.lines[0] ?? []
+    expect(chart.sections.map((section) => section.systems.map((system) => system.length))).toEqual(
+      [[2, 2], [2]],
+    )
+    const [first] = chart.sections[1]?.systems[0] ?? []
     expect(first?.meterChange).toEqual({ meter: '3/4' })
     expect(first?.keyChange).toMatchObject({ tonic: { letter: 'G' } })
   })
 
   it('sings the words after a bar on its chords in turn', () => {
-    const [bar] = chartOf(song(['{verse} C-G "" "Hel-" F "lo"'])).sections[0]?.lines[0] ?? []
+    const [bar] = chartOf(song(['{verse} C-G "" "Hel-" F "lo"'])).sections[0]?.systems[0] ?? []
     expect(bar?.chords.map((chord) => chord.words)).toEqual([
       undefined,
       { text: 'Hel', hyphen: true, held: 0 },

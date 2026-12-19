@@ -13,12 +13,22 @@ export function LibraryEmpty({
   onClear,
 }: {
   page: LibraryPage
-  place: 'folder' | 'favourites' | 'home'
+  place: 'playlist' | 'favourites' | 'home'
   filter: SongsFilter
   onClear: () => void
 }) {
   const { t } = useTranslation('songs')
   const { t: common } = useTranslation('common')
+  if (page.view.filtering && filter.key !== 'any')
+    return (
+      <Said
+        quiet
+        icon={SearchX}
+        title={t('filter.empty')}
+        description={t('filter.emptyLine')}
+        action={<Button onClick={onClear}>{common('library.clearFilters')}</Button>}
+      />
+    )
   if (page.view.filtering)
     return (
       <Said
@@ -32,12 +42,12 @@ export function LibraryEmpty({
   if (place !== 'home')
     return (
       <Said
-        icon={place === 'folder' ? Music : Heart}
-        title={t(place === 'folder' ? 'folder.emptyTitle' : 'places.emptyFavourites')}
+        icon={place === 'playlist' ? Music : Heart}
+        title={t(place === 'playlist' ? 'playlist.emptyTitle' : 'places.emptyFavourites')}
         description={t(
-          place === 'folder' ? 'folder.emptyDescription' : 'places.emptyFavouritesLine',
+          place === 'playlist' ? 'playlist.emptyDescription' : 'places.emptyFavouritesLine',
         )}
-        action={<Link to="/songs/all">{t('folder.addSongs')}</Link>}
+        action={<Link to="/songs/all">{t('playlist.addSongs')}</Link>}
       />
     )
   return (

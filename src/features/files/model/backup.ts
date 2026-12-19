@@ -1,4 +1,3 @@
-import { CHORD_SHEETS_STORAGE_KEY, CHORD_SHEETS_VERSION } from '@/entities/chord-sheet'
 import { LIBRARY_STORAGE_KEY, LIBRARY_VERSION } from '@/entities/library'
 import {
   DIAGRAM_INVERSIONS_STORAGE_KEY,
@@ -6,7 +5,7 @@ import {
 } from '@/entities/diagram-inversion'
 import { PERSONAL_STORAGE_KEY, PERSONAL_VERSION } from '@/entities/course'
 import { PATTERNS_STORAGE_KEY, PATTERNS_VERSION } from '@/entities/pattern'
-import { PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
+import { CHORD_SHEETS_STORAGE_KEY, PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
 import { PRACTICE_LIBRARY_STORAGE_KEY, PRACTICE_LIBRARY_VERSION } from '@/entities/practice-library'
 import { PROGRESS_STORAGE_KEY, PROGRESS_VERSION } from '@/entities/progress'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from '@/entities/settings'
@@ -18,7 +17,6 @@ const STORES = {
   [SETTINGS_STORAGE_KEY]: SETTINGS_VERSION,
   [PROGRESS_STORAGE_KEY]: PROGRESS_VERSION,
   [PIECES_STORAGE_KEY]: PIECES_VERSION,
-  [CHORD_SHEETS_STORAGE_KEY]: CHORD_SHEETS_VERSION,
   [PATTERNS_STORAGE_KEY]: PATTERNS_VERSION,
   [TAKES_STORAGE_KEY]: TAKES_VERSION,
   [VIEWS_STORAGE_KEY]: VIEWS_VERSION,
@@ -29,6 +27,8 @@ const STORES = {
 } as const
 type SaveKey = keyof typeof STORES
 const SAVE_KEYS = Object.keys(STORES).filter((key): key is SaveKey => key in STORES)
+const TAKEN_KEYS = [CHORD_SHEETS_STORAGE_KEY] as const
+const RESTORED_KEYS = [...SAVE_KEYS, ...TAKEN_KEYS]
 
 const KIND = 'piano-trainer-backup'
 const FORMAT = 1
@@ -40,7 +40,7 @@ interface Save {
 
 export interface Backup {
   readonly made: string
-  readonly saves: Readonly<Partial<Record<(typeof SAVE_KEYS)[number], Save>>>
+  readonly saves: Readonly<Partial<Record<(typeof RESTORED_KEYS)[number], Save>>>
 }
 
 const isSave = (value: unknown): value is Save =>
@@ -80,7 +80,7 @@ function readBackup(text: string): Backup | null {
     return null
   const { saves } = file
   const kept = Object.fromEntries(
-    SAVE_KEYS.flatMap((key) => {
+    RESTORED_KEYS.flatMap((key) => {
       const save = saves[key]
       return isSave(save) ? [[key, save]] : []
     }),
@@ -108,6 +108,7 @@ export async function openBackup(file: {
 }
 
 export const hasOtherVersions = (backup: Backup): boolean =>
+  TAKEN_KEYS.some((key) => backup.saves[key] !== undefined) ||
   SAVE_KEYS.some((key) => {
     const save = backup.saves[key]
     return save !== undefined && save.version !== STORES[key]
@@ -129,15 +130,15 @@ export function restoreBackup(storage: Storage, backup: Backup): boolean {
   }
   const put = (key: string, json: string | null) =>
     attempt(() => (json === null ? raw.removeItem(key) : raw.setItem(key, json)))
-  const before = SAVE_KEYS.map((key) => [key, read(key)] as const)
-  const held = SAVE_KEYS.every((key) => {
+  const before = RESTORED_KEYS.map((key) => [key, read(key)] as const)
+  const held = RESTORED_KEYS.every((key) => {
     const save = backup.saves[key]
     const json = save ? JSON.stringify(save) : null
     put(key, json)
     return read(key) === json
   })
   if (held) return true
-  for (const key of SAVE_KEYS) put(key, null)
+  for (const key of RESTORED_KEYS) put(key, null)
   for (const [key, json] of before) put(key, json)
   return false
 }

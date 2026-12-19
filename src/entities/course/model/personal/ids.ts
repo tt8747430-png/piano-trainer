@@ -1,4 +1,5 @@
-import { FOLDER_PAINTS, isFolderPicture, type FolderLook } from '@/entities/library/@x/course'
+import { COVER_PAINTS, type CoverLook, isCoverPicture } from '@/shared/ui'
+
 import type { Locale, LocalText } from '@/shared/i18n'
 import { isOneOf, isRecord } from '@/shared/lib'
 
@@ -9,7 +10,7 @@ export interface PersonalCourse {
   readonly id: PersonalCourseId
   readonly title: LocalText
   readonly summary: LocalText
-  readonly look: FolderLook
+  readonly look: CoverLook
   readonly shelf: string | null
   readonly lessons: readonly string[]
 }
@@ -18,7 +19,7 @@ export const ITEM_NAME_MAX = 80
 const COURSE_SUMMARY_MAX = 200
 export const MOST_PERSONAL_ITEMS = 200
 
-export const DEFAULT_COURSE_LOOK: FolderLook = { picture: 'book', paint: 'sky' }
+export const DEFAULT_COURSE_LOOK: CoverLook = { picture: 'book', paint: 'sky' }
 
 const PERSONAL_LESSON = /^lesson-[1-9]\d*$/
 const PERSONAL_COURSE = /^course-[1-9]\d*$/
@@ -51,12 +52,12 @@ export function keptName(name: string): string | null {
   return kept.length > 0 && kept.length <= ITEM_NAME_MAX ? kept : null
 }
 
-const isPaint = isOneOf(FOLDER_PAINTS)
+const isPaint = isOneOf(COVER_PAINTS)
 
-export function courseLook(value: unknown): FolderLook {
+export function courseLook(value: unknown): CoverLook {
   if (!isRecord(value)) return DEFAULT_COURSE_LOOK
   const { picture, paint } = value
-  return isFolderPicture(picture) && isPaint(paint) ? { picture, paint } : DEFAULT_COURSE_LOOK
+  return isCoverPicture(picture) && isPaint(paint) ? { picture, paint } : DEFAULT_COURSE_LOOK
 }
 
 export const bothLanguages = (name: string): LocalText => ({ en: name, ru: name })
