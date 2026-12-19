@@ -45,9 +45,14 @@ export interface ContentEditingPort {
     draft: Pick<ContentDraft, 'body' | 'meta'>,
   ): Promise<NetResult<void>>
   discardDraft(kind: ContentKind, id: string): Promise<NetResult<void>>
-  publish(kind: ContentKind, id: string): Promise<NetResult<string>>
+  publish(kind: ContentKind, id: string, sourceRev?: number): Promise<NetResult<string>>
   versions(kind: ContentKind, id: string): Promise<NetResult<readonly KeptVersion[]>>
-  restore(kind: ContentKind, id: string, version: string): Promise<NetResult<void>>
+  restore(
+    kind: ContentKind,
+    id: string,
+    version: string,
+    sourceRev?: number,
+  ): Promise<NetResult<void>>
   unpublish(kind: ContentKind, id: string): Promise<NetResult<void>>
   remove(kind: ContentKind, id: string): Promise<NetResult<void>>
 }

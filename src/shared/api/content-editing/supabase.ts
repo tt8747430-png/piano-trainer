@@ -116,7 +116,7 @@ export function createSupabaseContentEditing(
       ask(async (client) => {
         check(await client.from('content_drafts').delete().eq('kind', kind).eq('id', id))
       }),
-    publish: (kind, id) =>
+    publish: (kind, id, sourceRev) =>
       ask(async (client) => {
         const { data, error, status } = await client
           .from('content_drafts')
@@ -131,6 +131,7 @@ export function createSupabaseContentEditing(
           p_kind: kind,
           p_id: id,
           p_version: version,
+          ...(sourceRev === undefined ? {} : { p_source_rev: sourceRev }),
         })
         check(published)
         await client.from('content_drafts').delete().eq('kind', kind).eq('id', id)
@@ -147,7 +148,7 @@ export function createSupabaseContentEditing(
         if (error) throw serverError(error, status)
         return data.map((row) => ({ version: row.version, publishedAt: row.published_at }))
       }),
-    restore: (kind, id, version) =>
+    restore: (kind, id, version, sourceRev) =>
       ask(async (client) => {
         check(
           await client.rpc('publish_content', {
@@ -155,6 +156,7 @@ export function createSupabaseContentEditing(
             p_id: id,
             p_version: version,
             p_from_version: version,
+            ...(sourceRev === undefined ? {} : { p_source_rev: sourceRev }),
           }),
         )
       }),

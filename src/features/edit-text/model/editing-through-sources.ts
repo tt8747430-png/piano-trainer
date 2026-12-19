@@ -54,7 +54,7 @@ export function editingThroughSources(
     id: string,
     body: unknown,
     rev: number | null,
-  ): Promise<NetResult<void>> {
+  ): Promise<NetResult<number>> {
     const written = decompileText(kind, id, body)
     if (!written.ok) return refused(SOURCE_UNWRITABLE)
     const { source, catalog } = written.value
@@ -63,15 +63,19 @@ export function editingThroughSources(
     const saved = await sources.save(kind, id, { source, rev, catalogs: { ru: catalog } })
     if (!saved.ok) return saved
     await sources.remember('ru', rememberedOf(catalog))
-    return OK
+    return saved
   }
 
-  async function sourceFirst(kind: SourcedKind, id: string): Promise<NetResult<void>> {
+  async function sourceFirst(
+    kind: SourcedKind,
+    id: string,
+  ): Promise<NetResult<number | undefined>> {
     const draft = await editing.draft(kind, id)
-    if (!draft.ok || draft.value === null) return draft.ok ? OK : draft
+    if (!draft.ok || draft.value === null) return draft.ok ? { ok: true, value: undefined } : draft
     const kept = await keptSource(kind, id)
     if (!kept.ok) return kept
-    if (kept.value !== null && !firstDifference(draft.value.body, kept.value.body)) return OK
+    if (kept.value !== null && !firstDifference(draft.value.body, kept.value.body))
+      return { ok: true, value: kept.value.rev }
     const rev = await standsFor(kind, id)
     if (!rev.ok) return rev
     return writeSource(kind, id, draft.value.body, rev.value)
@@ -82,16 +86,18 @@ export function editingThroughSources(
     async publish(kind, id) {
       if (!isSourced(kind)) return editing.publish(kind, id)
       const written = await sourceFirst(kind, id)
-      return written.ok ? editing.publish(kind, id) : written
+      return written.ok ? editing.publish(kind, id, written.value) : written
     },
     async restore(kind, id, version) {
       if (!isSourced(kind)) return editing.restore(kind, id, version)
       const rev = await standsFor(kind, id)
       if (!rev.ok) return rev
-      const restored = await editing.restore(kind, id, version)
+      const restored = await editing.restore(kind, id, version, rev.value ?? undefined)
       if (!restored.ok) return restored
       const body = await editing.published(kind, id)
-      return body.ok ? writeSource(kind, id, body.value, rev.value) : body
+      if (!body.ok) return body
+      const written = await writeSource(kind, id, body.value, rev.value)
+      return written.ok ? OK : written
     },
   }
 }
