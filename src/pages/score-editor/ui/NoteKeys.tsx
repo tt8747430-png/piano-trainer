@@ -1347,6 +1347,7 @@ const FLAG_LABEL = {
   tupletNoNumber: 'tupletNoNumber',
   dynamicEditorial: 'dynamicEditorial',
   dynamicLinked: 'dynamicLinked',
+  dynamicVoice: 'dynamicVoice',
   tupletNoBracket: 'tupletNoBracket',
   featherAccel: 'beams.featherAccel',
   beamCentred: 'beams.centred',
@@ -1373,6 +1374,19 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
       strokeWidth="1.5"
       strokeLinecap="round"
     />
+  ),
+  dynamicVoice: (
+    <text
+      x="12"
+      y="16"
+      textAnchor="middle"
+      fontSize="11"
+      fontStyle="italic"
+      fontWeight="700"
+      fill="currentColor"
+    >
+      p²
+    </text>
   ),
   dynamicEditorial: (
     <text

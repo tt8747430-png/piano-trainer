@@ -250,6 +250,7 @@ export type NoteFlag =
   | 'tupletNoNumber'
   | 'dynamicEditorial'
   | 'dynamicLinked'
+  | 'dynamicVoice'
   | 'beamCentred'
   | 'beamletLeft'
   | 'beamletRight'
@@ -326,6 +327,7 @@ const inTuplet = (n: DraftNote) => n.marks?.ratio !== undefined
 const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: DraftNote) => boolean>>> = {
   dynamicEditorial: hasDynamic,
   dynamicLinked: hasDynamic,
+  dynamicVoice: hasDynamic,
   fingerCautionary: (n) => n.finger !== undefined,
   tupletNoNumber: inTuplet,
   tupletNoBracket: inTuplet,
