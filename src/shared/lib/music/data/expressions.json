@@ -822,6 +822,76 @@
     }
   },
   {
+    "id": "lh",
+    "group": "technique",
+    "text": "l.h.",
+    "code": "lh",
+    "name": {
+      "en": "Left hand",
+      "ru": "Левая рука"
+    },
+    "meaning": {
+      "en": "Play with the left hand",
+      "ru": "Играть левой рукой"
+    }
+  },
+  {
+    "id": "rh",
+    "group": "technique",
+    "text": "r.h.",
+    "code": "rh",
+    "name": {
+      "en": "Right hand",
+      "ru": "Правая рука"
+    },
+    "meaning": {
+      "en": "Play with the right hand",
+      "ru": "Играть правой рукой"
+    }
+  },
+  {
+    "id": "con-ped",
+    "group": "technique",
+    "text": "con ped.",
+    "code": "conped",
+    "name": {
+      "en": "Con pedale",
+      "ru": "Con pedale"
+    },
+    "meaning": {
+      "en": "With the sustain pedal",
+      "ru": "С правой педалью"
+    }
+  },
+  {
+    "id": "senza-ped",
+    "group": "technique",
+    "text": "senza ped.",
+    "code": "senzaped",
+    "name": {
+      "en": "Senza pedale",
+      "ru": "Senza pedale"
+    },
+    "meaning": {
+      "en": "Without the sustain pedal",
+      "ru": "Без педали"
+    }
+  },
+  {
+    "id": "secco",
+    "group": "technique",
+    "text": "secco",
+    "code": "secco",
+    "name": {
+      "en": "Secco",
+      "ru": "Secco"
+    },
+    "meaning": {
+      "en": "Dry, short and without pedal",
+      "ru": "Сухо, коротко, без педали"
+    }
+  },
+  {
     "id": "cond-2",
     "group": "conductor",
     "glyph": "conductorBeat2Simple",

@@ -100,15 +100,7 @@ export async function drawScore(
     if (!element) throw new Error('Verovio drew no score')
     if (options.numbered && score.pickup) element.querySelector('[id="m-0"] g.mNum')?.remove()
     if (options.styles) sizeMusicText(element, pageTextOf(options.styles))
-    if (options.style?.beamRests === 'stemlets') drawStemlets(element)
-    drawJazzMarks(element, score)
-    drawSmuflDirs(element)
-    centreFourBarRepeats(element)
-    restyleLines(element)
-    featherBeams(element)
-    liftBeams(element)
-    liftTies(element)
-    placeBarMarks(element, score.measures)
+    finishMusic(element, score, options.style)
     const systems = element.querySelectorAll('g.system').length
     return { sheet, element, systems, layout: layoutOf(element, score.measures, options.staves) }
   }
@@ -200,6 +192,18 @@ function numberPage(element: SVGSVGElement, page: number) {
   }
 }
 
+function finishMusic(element: SVGSVGElement, score: Score, style: NotationStyle | undefined) {
+  if (style?.beamRests === 'stemlets') drawStemlets(element)
+  drawJazzMarks(element, score)
+  drawSmuflDirs(element)
+  centreFourBarRepeats(element)
+  restyleLines(element)
+  featherBeams(element)
+  liftBeams(element)
+  liftTies(element)
+  placeBarMarks(element, score.measures)
+}
+
 function scaleFontSizes(element: SVGSVGElement, selector: string, factor: number) {
   if (factor === 1) return
   for (const text of element.querySelectorAll(selector)) {
@@ -220,15 +224,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, 
   const { page } = options
   numberPage(element, number)
   sizeMusicText(element, pageTextOf(page.styles))
-  if (page.style.beamRests === 'stemlets') drawStemlets(element)
-  drawJazzMarks(element, score)
-  drawSmuflDirs(element)
-  centreFourBarRepeats(element)
-  restyleLines(element)
-  featherBeams(element)
-  liftBeams(element)
-  liftTies(element)
-  placeBarMarks(element, score.measures)
+  finishMusic(element, score, page.style)
   markPitchClasses(element, score)
   shapeHeads(element, score)
   turnBeamlets(element, score)
