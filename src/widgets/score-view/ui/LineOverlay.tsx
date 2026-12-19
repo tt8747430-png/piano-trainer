@@ -513,7 +513,7 @@ export function LineOverlay({
     applied: number
     axis: 'pitch' | 'time' | null
     stepped: boolean
-    crossing: 'upper' | 'lower' | null
+    crossing: 'above' | 'below' | null
     adding?: Midi | null
   } | null>(null)
   const addOnDrag = use(AddOnDragShown)
@@ -546,7 +546,7 @@ export function LineOverlay({
   }
   const otherHand = (
     event: PointerEvent<HTMLDivElement>,
-  ): { staff: StaffId; to: 'upper' | 'lower' } | null => {
+  ): { staff: StaffId; to: 'above' | 'below' } | null => {
     if (!onCross || !caretStaff || !isHandLayer(layer)) return null
     const sheet = event.currentTarget.offsetParent
     if (!(sheet instanceof HTMLElement)) return null
@@ -555,7 +555,7 @@ export function LineOverlay({
     const other: StaffId = caretStaff.staff === 'treble' ? 'bass' : 'treble'
     const lines = layout.staves[other]
     if (!lines || y < lines.top - spaceOf(layout) || y > lines.bottom + spaceOf(layout)) return null
-    return { staff: other, to: other === 'bass' ? 'lower' : 'upper' }
+    return { staff: other, to: other === 'bass' ? 'below' : 'above' }
   }
   const grip = {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {

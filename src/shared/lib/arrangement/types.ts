@@ -22,6 +22,7 @@ import type {
   PlacedSpan,
   PlacedRest,
   RestMarks,
+  Crossing,
 } from '@/shared/lib/music'
 
 export interface ChartChord extends Chord {
@@ -39,7 +40,7 @@ export interface HandNote {
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
 }
 export interface WrittenHands {
@@ -175,7 +176,7 @@ export interface PerformanceNote {
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
 }
 export interface BeatGroup {

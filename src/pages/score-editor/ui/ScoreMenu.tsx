@@ -324,8 +324,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('shortcuts.tie'), act({ type: 'tie' }), toolKeys('tie')),
                   item(t('suppressPlayback'), act({ type: 'flag', flag: 'mute' })),
                   item(t('intoKey'), act({ type: 'intoKey' })),
-                  item(t('crossUp'), act({ type: 'cross', to: 'upper' }), toolKeys('crossUp')),
-                  item(t('crossDown'), act({ type: 'cross', to: 'lower' }), toolKeys('crossDown')),
+                  item(t('crossUp'), act({ type: 'cross', to: 'above' }), toolKeys('crossUp')),
+                  item(t('crossDown'), act({ type: 'cross', to: 'below' }), toolKeys('crossDown')),
                   item(t('cueSize'), act({ type: 'flag', flag: 'cue' })),
                   item(t('laissezVibrer'), act({ type: 'flag', flag: 'laissezVibrer' })),
                 ])}

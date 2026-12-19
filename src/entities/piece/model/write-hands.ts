@@ -7,13 +7,13 @@ import {
   type RestMarks,
   type Tick,
 } from '@/shared/lib/music'
-import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, voiceToken } from './parse-hands'
+import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, CROSS_UP_MARK, voiceToken } from './parse-hands'
 import { writeMarks } from './note-marks'
 import { beatsText } from './beats'
 import { pitchText } from './note-text'
 
-export const noteText = (n: HandNote) =>
-  `${pitchText(n)}${n.courtesy ? COURTESY_MARK : ''}${n.cross ? CROSS_MARK : ''}${n.finger === undefined ? '' : `^${n.finger}`}`
+export const noteText = (n: HandNote, onStaff = false) =>
+  `${pitchText(n)}${n.courtesy ? COURTESY_MARK : ''}${n.cross === undefined ? '' : onStaff && n.cross === 'above' ? CROSS_UP_MARK : CROSS_MARK}${n.finger === undefined ? '' : `^${n.finger}`}`
 
 export const marksText = (n: { readonly marks?: NoteMarks | undefined }): string => {
   const written = n.marks ? writeMarks(n.marks) : ''
@@ -51,7 +51,7 @@ export function chordsOf(notes: readonly HandNote[]): HandNote[][] {
 }
 
 const chordText = (chord: readonly HandNote[], first: HandNote, at: boolean): string =>
-  `${chord.map(noteText).join('+')}/${beatsText(first.durationTicks)}` +
+  `${chord.map((n) => noteText(n)).join('+')}/${beatsText(first.durationTicks)}` +
   (at ? `@${beatsText(first.startTick + TICKS_PER_BEAT)}` : '') +
   marksText(first)
 

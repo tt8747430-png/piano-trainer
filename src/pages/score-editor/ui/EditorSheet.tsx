@@ -366,7 +366,7 @@ export function EditorSheet({
     [dispatch, store],
   )
   const onCross = useCallback(
-    (to: 'upper' | 'lower', joins: boolean) => dispatch({ type: 'cross', to, joins }),
+    (to: 'above' | 'below', joins: boolean) => dispatch({ type: 'cross', to, joins }),
     [dispatch],
   )
   const onLineEnd = useCallback(

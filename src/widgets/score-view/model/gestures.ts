@@ -30,7 +30,7 @@ export interface SheetGestures {
   readonly onArc?: ((layer: NoteLayer, from: Tick, to: Tick, tie: boolean) => void) | undefined
   readonly onAccidOff?: ((layer: NoteLayer, at: Tick, key: Midi) => void) | undefined
   readonly onSwap?: ((direction: -1 | 1, joins: boolean) => void) | undefined
-  readonly onCross?: ((to: 'upper' | 'lower', joins: boolean) => void) | undefined
+  readonly onCross?: ((to: 'above' | 'below', joins: boolean) => void) | undefined
   readonly onLineEnd?: ((move: 'push' | 'pull', tick: Tick, end: Tick) => void) | undefined
   readonly onStem?: ((layer: NoteLayer, at: Tick, side: StemSide, last?: Tick) => void) | undefined
   readonly onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined

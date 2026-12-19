@@ -58,7 +58,6 @@ import {
   type ChosenValue,
   type GraceKind,
 } from '@/features/edit-score'
-import { isHandLayer } from '@/entities/piece'
 import {
   BEAM_MARKS,
   isCompound,
@@ -1203,16 +1202,16 @@ function StemKeys() {
 function CrossKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const piano = useEditorState((state) => isHandLayer(state.layer))
-  return (['upper', 'lower'] as const).map((to) => (
+  const chords = useEditorState((state) => state.layer === 'chords')
+  return (['above', 'below'] as const).map((to) => (
     <PaletteKey
       key={to}
-      label={t(to === 'upper' ? 'crossUp' : 'crossDown')}
-      disabled={!piano}
-      reason={t('reason.onPianoStaff')}
+      label={t(to === 'above' ? 'crossUp' : 'crossDown')}
+      disabled={chords}
+      reason={t('reason.onStaff')}
       onClick={() => actions.dispatch({ type: 'cross', to })}
     >
-      <CrossIcon up={to === 'upper'} />
+      <CrossIcon up={to === 'above'} />
     </PaletteKey>
   ))
 }

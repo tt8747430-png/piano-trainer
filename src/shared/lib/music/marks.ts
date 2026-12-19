@@ -625,3 +625,6 @@ export const NOTE_VELOCITY = { min: 1, max: 127 } as const
 
 export const isNoteVelocity = (value: number): boolean =>
   Number.isInteger(value) && value >= NOTE_VELOCITY.min && value <= NOTE_VELOCITY.max
+
+export const CROSSINGS = ['above', 'below'] as const
+export type Crossing = (typeof CROSSINGS)[number]

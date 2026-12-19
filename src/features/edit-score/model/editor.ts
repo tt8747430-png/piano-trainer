@@ -1303,14 +1303,14 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'retrograde':
       return noteEdit(state, retrogradeNotes)
     case 'cross':
-      return isHandLayer(layer)
-        ? commit(
+      return layer === 'chords'
+        ? state
+        : commit(
             state,
             crossNotes(draft, layer, spellSpan(state), action.to),
             { struck: null, selection: state.selection },
             action.joins ?? false,
           )
-        : state
     case 'fingers':
       return layer !== 'chords'
         ? commit(

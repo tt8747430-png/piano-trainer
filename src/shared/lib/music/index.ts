@@ -415,6 +415,8 @@ export {
   type FinalSpeed,
   NOTE_VELOCITY,
   isNoteVelocity,
+  CROSSINGS,
+  type Crossing,
 } from './marks'
 export {
   SPAN_KINDS,

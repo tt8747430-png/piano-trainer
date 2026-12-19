@@ -69,8 +69,7 @@ function readStaff(
     if (pitches === 'r' && marks)
       rests.push({ startTick, durationTicks, marks, ...(voice === undefined ? {} : { voice }) })
     if (pitches !== 'r') {
-      const played = readPitches(pitches) ?? unreadable()
-      if (played.some((pitch) => pitch.cross)) unreadable()
+      const played = readPitches(pitches, 'below', true) ?? unreadable()
       notes.push(
         ...played.map((pitch) => ({
           ...pitch,

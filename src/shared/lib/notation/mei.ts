@@ -53,11 +53,14 @@ import {
   writtenOctave,
   writtenShift,
   tempoTermOf,
+  type Crossing,
 } from '@/shared/lib/music'
 import {
   clefIn,
   type Duration,
   isSingleStaff,
+  singleStaff,
+  staffPlace,
   type Measure,
   type Score,
   type ScoreEvent,
@@ -185,6 +188,11 @@ function tupletLook(
         ? ' bracket.visible="false"'
         : ''
   return number + bracket
+}
+
+function crossedTo(staff: StaffId, cross: Crossing): StaffId {
+  if (!isSingleStaff(staff)) return staff === 'treble' ? 'bass' : 'treble'
+  return singleStaff(staffPlace(staff) + (cross === 'below' ? 1 : -1))
 }
 
 export function scoreToMei(written: Score, options: MeiOptions = {}): string {
@@ -1007,7 +1015,7 @@ class Writer {
         marks?.slash
           ? `head.shape="slash" loc="4"${marks.slash === 'beat' ? ' stem.visible="false"' : ''}`
           : '',
-        written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',
+        written.cross ? `staff="${this.number(crossedTo(staff, written.cross))}"` : '',
         written.role || marks?.ink
           ? `type="${[written.role && `role-${written.role}`, marks?.ink && `ink-${marks.ink}`].filter(Boolean).join(' ')}"${written.role ? ' head.fill="solid"' : ''}`
           : '',

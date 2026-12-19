@@ -32,6 +32,7 @@ import {
   type RestMarks,
   type Span,
   spanAt,
+  type Crossing,
 } from '@/shared/lib/music'
 import {
   isSingleStaff,
@@ -83,7 +84,7 @@ export interface DraftNote {
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
 }
 

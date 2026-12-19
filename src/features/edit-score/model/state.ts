@@ -15,9 +15,10 @@ import type {
   StemSide,
   TempoWord,
   NoteVoice,
+  Crossing,
 } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
-import type { CrossTo, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
+import type { NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
 import type { VoicePair } from './voices'
 import type { DurationScale } from './scale'
 import type { PitchFrom } from './letter-pitch'
@@ -212,7 +213,7 @@ export type EditorAction =
   | { readonly type: 'intoKey' }
   | { readonly type: 'lyricVerse'; readonly by: -1 | 1 }
   | { readonly type: 'voice'; readonly create?: 'voice' | 'slash' }
-  | { readonly type: 'cross'; readonly to: CrossTo; readonly joins?: boolean }
+  | { readonly type: 'cross'; readonly to: Crossing; readonly joins?: boolean }
   | {
       readonly type: 'move'
       readonly by: CaretMove

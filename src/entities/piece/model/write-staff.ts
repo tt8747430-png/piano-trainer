@@ -27,7 +27,7 @@ function rests(
 }
 
 const chordText = (chord: readonly StaffNote[], first: StaffNote, at: boolean): string =>
-  `${chord.map(noteText).join('+')}/${beatsText(first.durationTicks)}` +
+  `${chord.map((n) => noteText(n, true)).join('+')}/${beatsText(first.durationTicks)}` +
   (at ? `@${beatsText(first.startTick + TICKS_PER_BEAT)}` : '') +
   marksText(first)
 

@@ -107,7 +107,7 @@ function barChords(
       tiedTo: noteEnd > end,
       start: n.startTick,
       ...(n.finger ? { finger: n.finger } : {}),
-      ...(n.cross ? { cross: true } : {}),
+      ...(n.cross ? { cross: n.cross } : {}),
       ...(n.courtesy ? { courtesy: true } : {}),
       ...(n.role ? { role: n.role } : {}),
       ...(n.marks ? { marks: n.marks } : {}),
@@ -243,7 +243,7 @@ function writeVoice(
           ...(n.finger && n.marks?.fingerTo && i === 0 && !n.tiedFrom
             ? { fingerTo: n.marks.fingerTo }
             : {}),
-          ...(n.cross ? { cross: true } : {}),
+          ...(n.cross ? { cross: n.cross } : {}),
           ...(n.courtesy && i === 0 && !n.tiedFrom ? { courtesy: true } : {}),
           ...(n.marks?.uncautioned ? { uncautioned: true } : {}),
           ...(n.role ? { role: n.role } : {}),
@@ -292,7 +292,7 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
                 tie: draft.tie,
                 ...(draft.finger ? { finger: draft.finger } : {}),
                 ...(draft.fingerTo ? { fingerTo: draft.fingerTo } : {}),
-                ...(draft.cross ? { cross: true } : {}),
+                ...(draft.cross ? { cross: draft.cross } : {}),
                 ...(draft.courtesy && accidental !== null ? { courtesy: true } : {}),
                 ...(draft.uncautioned ? { uncautioned: true } : {}),
                 ...(draft.role ? { role: draft.role } : {}),

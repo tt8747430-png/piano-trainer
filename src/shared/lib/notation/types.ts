@@ -23,6 +23,7 @@ import type {
   PlacedRest,
   PlacedSpan,
   Span,
+  Crossing,
 } from '@/shared/lib/music'
 
 export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128
@@ -50,7 +51,7 @@ export interface TimedNote {
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
 }
 
@@ -98,7 +99,7 @@ export interface WrittenNote {
   readonly tie: boolean
   readonly finger?: Finger
   readonly fingerTo?: Finger
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
   readonly reminder?: true
   readonly uncautioned?: true

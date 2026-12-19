@@ -332,13 +332,13 @@ export const TOOL_SHORTCUTS = {
   crossUp: {
     code: 'KeyN',
     cap: 'N',
-    does: { type: 'cross', to: 'upper' },
+    does: { type: 'cross', to: 'above' },
     piano: { code: 'ArrowUp', cap: '↑', mod: true, shift: true },
   },
   crossDown: {
     code: 'KeyM',
     cap: 'M',
-    does: { type: 'cross', to: 'lower' },
+    does: { type: 'cross', to: 'below' },
     piano: { code: 'ArrowDown', cap: '↓', mod: true, shift: true },
   },
   play: { code: 'KeyP', cap: 'P', does: { type: 'play' }, piano: null },
