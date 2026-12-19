@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [consolidation-T30] Lessons and courses to Markdown sources (`.claude/loop/consolidation/tasks.md` T30) (done 2026-12-20: all 217 lessons and 20 courses have their source, checked by compiling back; migration 20261220080000 applied, backup 2026-12-20-content-sources; lessons and courses publish only through their source (editing-through-sources). whole-and-half-steps' stray unpublished m3 (under 'E to F is a half step') set back to m2. Left: a database guard in publish_content (owner); DraftBar shows a generic message for the two refusals (after T12 step 3))
 - [x] (owner, 2026-12-18; local session) "Why is there something like this? route /your-lessons" (Answer: it is the "Made by you" screen, a page of only the learner's own lessons and courses: the split again, at screen level. Plan: draw on the canvas one Learn where personal courses sit on the Courses shelves ("Your courses") and personal lessons beside the levels, with no separate route; port after the board, then delete /your-lessons, PersonalLibrary's page, YoursPage and learn-search's YOURS_* names. Queued as [consolidation-T6b].)
 - [x] [consolidation-T5b] The `group` kind: progression styles, style families, exercise shelves and groups, figure groups as rows, so a new one is a row, not code (`.claude/loop/consolidation/tasks.md` T5b)
 - [x] [consolidation-T5] Music data out of TypeScript into JSON (`.claude/loop/consolidation/tasks.md` T5)
