@@ -1,8 +1,8 @@
 import { savedMusic } from './flows'
 import type { PieceMusic } from './music'
 import { musicOfSaved } from './saved-music'
-import { checkedChanges, changesApplied, changesRenumbered } from './music-changes'
-import type { ChartPiece, MusicChanges, PublishedVersion } from './types'
+import { barPrints, checkedChanges, changesApplied, changesRenumbered } from './music-changes'
+import type { ChartPiece, MusicChanges, MusicPrints, PublishedVersion } from './types'
 
 export const NO_CHANGES: MusicChanges = {}
 
@@ -48,8 +48,18 @@ function publishedIn(
 export const publishedMusic = (piece: Published, version: PublishedVersion): PieceMusic | null =>
   publishedIn(piece, version, new Set())
 
+const printed = new WeakMap<PieceMusic, MusicPrints>()
+
+export function musicPrints(music: PieceMusic): MusicPrints {
+  const known = printed.get(music)
+  if (known) return known
+  const prints = barPrints(savedMusic(music))
+  printed.set(music, prints)
+  return prints
+}
+
 export const versionRenumbered = (
   changes: MusicChanges,
   before: PieceMusic,
   after: PieceMusic,
-): MusicChanges => changesRenumbered(changes, savedMusic(before), savedMusic(after))
+): MusicChanges => changesRenumbered(changes, musicPrints(before), musicPrints(after))

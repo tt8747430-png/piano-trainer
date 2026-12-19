@@ -4,6 +4,7 @@ import type { PieceMusic } from '../music'
 import { catalogEntries } from '../selectors'
 import { catalogSongSource, composeSongs, songMusic } from '../songs'
 import { createPiecesStore } from '../store'
+import { versionChanges } from '../version-changes'
 import { personalSongSource } from './sources'
 
 const music: PieceMusic = {
@@ -50,5 +51,38 @@ describe('the songs repository', () => {
     undo?.()
     const kept = songs.items().filter((item) => songs.editing(item.id))
     expect(kept.map((item) => item.id)).toEqual([first, second])
+  })
+})
+
+describe('a learner’s own song', () => {
+  it('moves the changes of its versions with the bars when the song gains bars', () => {
+    const store = createPiecesStore({
+      storage: createMemoryStorage(),
+      otherTabs: new EventTarget(),
+    })
+    const songs = composeSongs([catalogSongSource, personalSongSource(store)])
+    const bars = ['C4/1', 'D4/1', 'E4/1', 'F4/1']
+    const notes = (each: readonly string[]): PieceMusic => ({
+      ...music,
+      staves: [{ name: 'Voice', notes: each.join(' | ') }],
+    })
+    const id = songs.making?.create('Evening', notes(bars))
+    if (!id) throw new Error('Evening is a title')
+    const changes = versionChanges(notes(bars), notes(bars.with(3, 'F4/2 F4/2')))
+    store.setState({
+      songVersions: {
+        [id]: {
+          list: [{ id: 'v1', name: 'Mine', params: {}, changes }],
+          opens: 'v1',
+          next: 2,
+          names: {},
+        },
+      },
+    })
+    songs.editing(id)?.saveMusic(id, notes(bars.toSpliced(1, 0, 'B3/1', 'B3/1')))
+    const moved = store.getState().songVersions[id]?.list[0]?.changes?.flows ?? {}
+    expect(
+      Object.values(moved).map((flow) => Object.keys(flow.staves?.at?.[0]?.notes?.at ?? {})),
+    ).toEqual([['5']])
   })
 })

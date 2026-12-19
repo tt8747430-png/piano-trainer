@@ -56,6 +56,7 @@ export {
   versionChanges,
   versionRenumbered,
 } from './model/version-changes'
+export { keepCatalogVersionsOnMusic } from './model/catalog-versions'
 export type { MusicChanges } from './model/types'
 export {
   addFlow,
