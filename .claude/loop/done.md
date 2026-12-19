@@ -447,3 +447,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [t8-step7] Instrument changes within a player; divisi (agent running)
 - [x] [t8-step8] Flows as movements (`.claude/loop/consolidation/t8-plan.md` › Step 8)
 - [x] [consolidation-T16] MIDI import: key over time (chord symbols done, 650663c95) (`.claude/loop/consolidation/tasks.md` T16)
+- [x] [t8-step9] Versions that share their music (`.claude/loop/consolidation/t8-step9.md`)

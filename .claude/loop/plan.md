@@ -129,12 +129,12 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' still breaks the page; no movement-heading frame; movement players not yet applied; progress, annotations and loops per movement; MIDI and audio export of every movement; MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement; later movements' credits
-- [ ] [after-step8] Left: T10 recording sync points (Performance and player reshape); needs pieces 43→44, so after T8 step 9 merges. Done: endings 1.,3. (7b13d3087), senza misura (653f79087), playback options (2a205eb2c), Key.mode (e410b7637)
+- [ ] [after-step8] Left: T10 recording sync points (Performance and player reshape); now pieces 43→44 (step 9 merged). Done: endings 1.,3. (7b13d3087), senza misura (653f79087), playback options (2a205eb2c), Key.mode (e410b7637)
 - [ ] [senza-misura-mid] A hidden time signature that starts mid-song (MeterChange.hidden), and MEI for it
-- [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too; MusicXML export of instrument changes. (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
+- [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes both ways (score-instruments per part, <instrument id> on notes, <instrument-change> in <sound>), read and write together. (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [t8-step9] Versions that share their music (`.claude/loop/consolidation/t8-step9.md`)
+- [ ] [t8-step9-leftovers] Step 9 gaps: mark changed bars on the score in Compare; renumber a learner's catalog-song changes when the catalog song changes; staves inserted/removed in the original; slurs and hairpins per bar; New version from a version (`from`) in the editor
 - [ ] [consolidation-T8b] Chord sheets become songs, on T8's bar marks (`.claude/loop/consolidation/t7-plan.md` step 3)
 - [ ] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9)
 - [ ] [consolidation-T10] Recording sync by bar (`.claude/loop/consolidation/tasks.md` T10)
