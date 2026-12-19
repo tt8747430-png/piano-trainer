@@ -443,3 +443,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T13] Chords named in the song's key, spelled by the key (done c7a01cb39 and the leading-tone dim7; Key.mode moved to [after-step8]) (`.claude/loop/consolidation/tasks.md` T13)
 - [x] [consolidation-T17] The missing Roman numerals (`.claude/loop/consolidation/tasks.md` T17)
 - [x] [consolidation-T14] All the readings (`.claude/loop/consolidation/tasks.md` T14) (dyads, tritone shell, C9sus4 done; rootless 13ths and level-aware ranking left)
+- [x] [consolidation-T15] "Name chords" as a windowed analysis (`.claude/loop/consolidation/tasks.md` T15)
