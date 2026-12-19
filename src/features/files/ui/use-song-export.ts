@@ -12,11 +12,15 @@ import {
   type ChartPiece,
   type Piece,
   arrangePiece,
+  flowCasts,
+  focusFlow,
+  hasFlows,
+  originalWith,
   ownChoice,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { exportLyrics } from '../model/export-lyrics'
-import { exportMidi } from '../model/export-midi'
+import { exportMidi, exportMovementsMidi } from '../model/export-midi'
 import { useAudioExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
 import { instrumentCount, type GraphicsFormat } from '../model/export-graphics'
@@ -102,20 +106,39 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
         chart.lyrics === undefined
           ? undefined
           : () => exportLyrics(arrangePiece(chart, ownChoice(chart), catalogPatterns), title),
-      midi: () =>
-        exportMidi(
-          {
-            performance: arrangePiece(chart, ownChoice(chart), catalogPatterns),
-            title,
-            tempo: chart.tempo,
-            names: {
-              staff: (place) => staffTitle(staffNames[place], place),
-              rh: t('common:hands.rh'),
-              lh: t('common:hands.lh'),
+      midi: () => {
+        const names = {
+          staff: (place: number) => staffTitle(staffNames[place], place),
+          rh: t('common:hands.rh'),
+          lh: t('common:hands.lh'),
+        }
+        const fileName = t('songs:export.files.midi', { title, tempo: chart.tempo })
+        const music = musicOf(chart)
+        if (!hasFlows(music)) {
+          exportMidi(
+            {
+              performance: arrangePiece(chart, ownChoice(chart), catalogPatterns),
+              title,
+              tempo: chart.tempo,
+              names,
             },
-          },
-          t('songs:export.files.midi', { title, tempo: chart.tempo }),
-        ),
+            fileName,
+          )
+          return
+        }
+        exportMovementsMidi(
+          flowCasts(music).map((cast) => {
+            const movement = originalWith(chart, focusFlow(music, cast.id))
+            return {
+              performance: arrangePiece(movement, ownChoice(movement), catalogPatterns),
+              title: cast.title ? `${title}: ${cast.title}` : title,
+              tempo: movement.tempo,
+              names,
+            }
+          }),
+          fileName,
+        )
+      },
     }
   }
 }
