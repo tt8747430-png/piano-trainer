@@ -54,3 +54,13 @@ describe('readMusicXml', () => {
     expect(read.leftOut?.notes ?? 0).toBe(0)
   })
 })
+
+describe('a key in a church mode', () => {
+  it('keeps D as the tonic of <mode>dorian</mode> with no sharps or flats', () => {
+    const dorian = CHORD_WITHOUT_ITS_VOICE.replace(
+      '<divisions>1</divisions>',
+      '<divisions>1</divisions><key><fifths>0</fifths><mode>dorian</mode></key>',
+    )
+    expect(readMusicXml(dorian).key).toMatchObject({ tonic: { letter: 'D' }, mode: 'dorian' })
+  })
+})

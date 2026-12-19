@@ -12,7 +12,7 @@ import { spellAbove } from './interval'
 import type { Key } from './key'
 import { letterIndex, pitchClassOf, plainRoot, type SpelledNote } from './note'
 import { pitchClass } from './pitch'
-import type { ChurchMode } from './modal'
+import type { ChurchMode } from './key'
 import { keyScale, spellScale, type ScaleKind } from './scale'
 import {
   CHORD_SIZES,

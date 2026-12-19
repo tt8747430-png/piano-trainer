@@ -10,7 +10,7 @@ import {
   type Entry,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
-import { keySymbol, printedSymbol } from '@/shared/lib/music'
+import { keyShown } from '@/shared/lib/music'
 import { ScaleLink } from './PieceAbout'
 
 export function PieceFacts({ entry }: { entry: Entry }) {
@@ -25,7 +25,7 @@ export function PieceFacts({ entry }: { entry: Entry }) {
       <dl className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <dt className="sr-only">{t('music:key.label')}</dt>
         <dd className="relative font-display font-semibold text-foreground tabular-nums">
-          <ScaleLink entry={entry}>{printedSymbol(keySymbol(pieceKey(entry)))}</ScaleLink>
+          <ScaleLink entry={entry}>{keyShown(pieceKey(entry), locale)}</ScaleLink>
         </dd>
         <dd aria-hidden>·</dd>
         <dt className="sr-only">{t('timeSignature')}</dt>

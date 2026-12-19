@@ -672,7 +672,7 @@ class PartWriter {
             'key',
             {},
             text('fifths', keySignature(key)),
-            text('mode', key.open ? 'none' : key.minor ? 'minor' : 'major'),
+            text('mode', key.open ? 'none' : (key.mode ?? (key.minor ? 'minor' : 'major'))),
           )
         : ''
     const time = this.times[index] ?? measure.time

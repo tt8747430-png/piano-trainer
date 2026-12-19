@@ -34,6 +34,7 @@ import {
   SWING_MARKS,
   SWING_TEXT,
   signatureKey,
+  isChurchMode,
   C_MAJOR,
   transposedKey,
   transposeNote,
@@ -1172,7 +1173,9 @@ function keyOf(element: XmlElement): Key | undefined {
   if (fifths === undefined || Math.abs(fifths) > 7) return undefined
   const mode = textAt(element, 'mode')
   if (mode === 'none' && fifths === 0) return OPEN_KEY
-  return signatureKey(fifths, mode === 'minor')
+  return isChurchMode(mode)
+    ? signatureKey(fifths, false, mode)
+    : signatureKey(fifths, mode === 'minor')
 }
 
 function readBarline(

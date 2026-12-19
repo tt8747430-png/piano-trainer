@@ -11,7 +11,7 @@ import { PLACE_COLUMN, PlaceBar, SongTable } from '@/widgets/collection'
 import { useLocale } from '@/shared/i18n'
 import { cn, isOneOf, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
-import { keySymbol, printedSymbol } from '@/shared/lib/music'
+import { keyShown } from '@/shared/lib/music'
 import {
   BackButton,
   ButtonLink,
@@ -182,7 +182,7 @@ export function SharedFolderPage() {
                 as="link"
                 title={titles.primary}
                 detail={titles.secondary || undefined}
-                value={printedSymbol(keySymbol(pieceKey(piece)))}
+                value={keyShown(pieceKey(piece), locale)}
                 render={<Link to="/songs/$pieceId" params={{ pieceId: piece.id }} />}
               />
             )

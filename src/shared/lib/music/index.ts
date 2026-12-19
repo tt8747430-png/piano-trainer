@@ -103,6 +103,11 @@ export {
   OPEN_KEY_TEXT,
   keyFromParam,
   keySymbol,
+  CHURCH_MODES,
+  isChurchMode,
+  isMinorMode,
+  modeKey,
+  type ChurchMode,
   keyParam,
   keySignature,
   signatureKey,
@@ -486,7 +491,7 @@ export {
   type TempoWord,
 } from './tempo-words'
 export { neighbourKeys } from './key-relations'
-export { CHURCH_MODES, isChurchMode, isMinorMode, readInMode, type ChurchMode } from './modal'
+export { readInMode } from './modal'
 export { nashvilleNumber } from './nashville'
 export { randomProgression } from './progression-random'
 export { fingerPart } from './part-fingering'
@@ -505,3 +510,4 @@ export {
   type TypedDynamicLine,
 } from './typed'
 export { harmonyIn, type HarmonyWindow, type SoundingNote } from './harmony-window'
+export { keyShown } from './key-shown'

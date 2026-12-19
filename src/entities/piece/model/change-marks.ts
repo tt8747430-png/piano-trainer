@@ -128,7 +128,7 @@ export const tempoChangeToken = ({
   ].join(' ')}}`
 
 export const changeTokens = (marks: ChangeMarks): string[] => [
-  ...(marks.keyChange ? [`{key=${keyText(marks.keyChange)}}`] : []),
+  ...(marks.keyChange ? [`{key=${valueText(keyText(marks.keyChange))}}`] : []),
   ...(marks.meterChange ? [meterChangeToken(marks.meterChange)] : []),
   ...(marks.tempoChanges ?? []).map(tempoChangeToken),
 ]
