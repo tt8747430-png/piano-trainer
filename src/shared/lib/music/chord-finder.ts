@@ -303,9 +303,29 @@ function dyadChords(keys: readonly Midi[], pcs: readonly PitchClass[], key?: Key
   return first ? [{ ...first, leftOut: ['5th'] }] : []
 }
 
+function clusterChords(keys: readonly Midi[], key?: Key): FoundChord[] {
+  if (Math.max(...keys) > 120) return []
+  for (const each of [...keys].sort((a, b) => a - b)) {
+    const [first] = namedChords([...keys, midi(each + 7)], key)
+    if (
+      first &&
+      pitchClassOf(first.chord.root) === pitchClass(each) &&
+      first.parts.added.length > 0
+    )
+      return [{ ...first, leftOut: ['5th'] }]
+  }
+  return []
+}
+
 export function nameChords(keys: readonly Midi[], key?: Key): FoundChord[] {
   const pcs = [...new Set(keys.map((each) => pitchClass(each)))]
   if (pcs.length === 2) return dyadChords(keys, pcs, key)
+  const named = namedChords(keys, key)
+  return named.length === 0 && pcs.length === FEWEST_TONES ? clusterChords(keys, key) : named
+}
+
+function namedChords(keys: readonly Midi[], key?: Key): FoundChord[] {
+  const pcs = [...new Set(keys.map((each) => pitchClass(each)))]
   if (pcs.length < FEWEST_TONES) return []
   const found = [
     ...pcs.flatMap((rootPc) => readingsOn(rootPc, keys, key)),

@@ -87,6 +87,11 @@ describe('the chord namer, golden table', () => {
     expect(read).toContain('C13')
   })
 
+  it('names a cluster by the triad it fills: C D E is Cadd2, C D E♭ is Cm(add2)', () => {
+    expect(named('C4 D4 E4')[0]).toBe('Cadd2')
+    expect(named('C4 D4 Eb4')[0]).toBe('Cm(add2)')
+  })
+
   it('names nothing for one note, a second or a seventh', () => {
     expect(named('C4')).toEqual([])
     expect(named('C4 D4')).toEqual([])
