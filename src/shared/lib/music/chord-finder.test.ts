@@ -81,6 +81,12 @@ describe('the chord namer, golden table', () => {
     expect(named('C3 Bb3 D4 F4')).toEqual(['B♭/C', 'C9sus4'])
   })
 
+  it('offers the rootless reading a pianist means: B♭ D E A is also C13', () => {
+    const read = named('Bb3 D4 E4 A4')
+    expect(read[0]).not.toBe('C13')
+    expect(read).toContain('C13')
+  })
+
   it('names nothing for one note, a second or a seventh', () => {
     expect(named('C4')).toEqual([])
     expect(named('C4 D4')).toEqual([])

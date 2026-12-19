@@ -144,6 +144,31 @@ const MOST_INVERSIONS = 3
 interface Reading extends FoundChord {
   readonly voicedAs: number
   readonly foreign: boolean
+  readonly rootless?: true
+}
+
+const FEWEST_ROOTLESS_TONES = 4
+const EXTENDED_FROM = 9
+
+function rootlessReadings(keys: readonly Midi[], key: Key | undefined): Reading[] {
+  const pcs = new Set(keys.map((each) => pitchClass(each)))
+  if (pcs.size < FEWEST_ROOTLESS_TONES) return []
+  const lowest = Math.min(...keys)
+  return Array.from({ length: 12 }, (_, at) => pitchClass(at))
+    .filter((rootPc) => !pcs.has(rootPc))
+    .flatMap((rootPc) => {
+      const below = lowest - (pitchClass(pitchClass(lowest) - rootPc) || 12)
+      if (below < 0) return []
+      return readingsOn(rootPc, [midi(below), ...keys], key)
+        .filter(
+          (reading) =>
+            reading.leftOut.every((role) => role === '5th') &&
+            !reading.bass &&
+            reading.parts.size >= EXTENDED_FROM &&
+            alterationCount(reading.parts) === 0,
+        )
+        .map((reading): Reading => ({ ...reading, rootless: true }))
+    })
 }
 
 function readingsOn(rootPc: PitchClass, keys: readonly Midi[], key: Key | undefined): Reading[] {
@@ -227,7 +252,7 @@ const suspendedWithoutFifth = ({ parts, leftOut }: Reading): boolean =>
   (parts.triad === 'sus4' || parts.triad === 'sus2') && leftOut.length === 1 && leftOut[0] === '5th'
 
 const worthShowing = (reading: Reading): boolean =>
-  (reading.leftOut.length === 0 || suspendedWithoutFifth(reading)) &&
+  (reading.leftOut.length === 0 || suspendedWithoutFifth(reading) || reading.rootless === true) &&
   alterationCount(reading.parts) <= 1
 
 const MOST_READINGS = 3
@@ -285,6 +310,7 @@ export function nameChords(keys: readonly Midi[], key?: Key): FoundChord[] {
   const found = [
     ...pcs.flatMap((rootPc) => readingsOn(rootPc, keys, key)),
     ...foreignReadings(keys, key),
+    ...rootlessReadings(keys, key),
   ]
   const rank = (each: Reading) => [
     flatFiveOverTensions(each.parts) ? 1 : 0,
@@ -299,9 +325,10 @@ export function nameChords(keys: readonly Midi[], key?: Key): FoundChord[] {
     const at = ra.findIndex((value, i) => value !== rb[i])
     return at < 0 ? 0 : (ra[at] ?? 0) - (rb[at] ?? 0)
   })
-  const best = ranked.find((each) => !each.bass)
+  const best = ranked.find((each) => !each.bass && !each.rootless)
   const foreignFirst = best !== undefined && isWeak(best)
-  const group = (each: Reading) => (each.foreign ? (foreignFirst ? 0 : 3) : each.bass ? 2 : 1)
+  const group = (each: Reading) =>
+    each.rootless ? 4 : each.foreign ? (foreignFirst ? 0 : 3) : each.bass ? 2 : 1
   const placed = ranked.toSorted(
     (a, b) =>
       group(a) - group(b) ||
@@ -319,13 +346,15 @@ export function nameChords(keys: readonly Midi[], key?: Key): FoundChord[] {
   const leading = key && leadingSeventh(placed, key)
   if (leading) placed.splice(placed.indexOf(leading.from), 1, leading.reading)
   if (leading) placed.unshift(...placed.splice(placed.indexOf(leading.reading), 1))
-  const [first, ...others] = placed.filter(
-    (each, i) => placed.findIndex((other) => sameChord(other, each)) === i,
-  )
+  const plain = placed.find((each) => !each.rootless)
+  const altered = plain !== undefined && alterationCount(plain.parts) > 0
+  const [first, ...others] = placed
+    .filter((each) => altered || !each.rootless)
+    .filter((each, i) => placed.findIndex((other) => sameChord(other, each)) === i)
   if (!first) return []
   return [first, ...others.filter(worthShowing)]
     .slice(0, MOST_READINGS)
-    .map(({ voicedAs: _voicedAs, foreign: _foreign, ...chord }) => chord)
+    .map(({ voicedAs: _voicedAs, foreign: _foreign, rootless: _rootless, ...chord }) => chord)
 }
 
 const OCTAVE_OF: Readonly<Record<AddedTone, AddedTone>> = {
