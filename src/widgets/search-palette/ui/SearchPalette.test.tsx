@@ -38,12 +38,12 @@ import {
 import {
   createPracticeLibraryStore,
   PracticeLibraryStoreProvider,
+  personalProgressionSource,
 } from '@/entities/practice-library'
 import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
 import {
   catalogProgressionSource,
   composeProgressions,
-  personalProgressionSource,
   ProgressionsProvider,
 } from '@/entities/progression-library'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'

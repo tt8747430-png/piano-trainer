@@ -36,3 +36,4 @@ export {
   usePracticeLibrary,
   usePracticeLibraryStoreApi,
 } from './model/context'
+export { personalProgressionSource } from './model/progression-source'
