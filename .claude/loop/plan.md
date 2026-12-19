@@ -113,7 +113,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-3] Write rests in voices 2-4 so they can be hidden, deleted, moved and marked (13, 11/89, 40) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-4] Implode staves into voices and explode voices onto staves (18, 19, 17) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
+- [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-8] Expose engraving options 1: stems, beams, ties, slurs (45, 46, 47, 48) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-9] Expose engraving options 2: rests, notes, articulations, dynamics, ornaments (12, 43, 44, 50, 51, 58) (`.claude/loop/consolidation/score-parity.md`)
