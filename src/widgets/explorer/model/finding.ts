@@ -1,6 +1,8 @@
 import {
   C_MAJOR,
   nameChords,
+  readingsFor,
+  type NamingLevel,
   noteName,
   pitchClass,
   spanInterval,
@@ -34,7 +36,11 @@ const COMPOUND: ReadonlyMap<number, ReferenceInterval> = new Map([
   [21, 'M13'],
 ])
 
-export function findChord(keys: readonly Midi[], key: Key): Finding {
+export function findChord(
+  keys: readonly Midi[],
+  key: Key,
+  level: NamingLevel = 'advanced',
+): Finding {
   const lowest = keys.length === 0 ? null : Math.min(...keys)
   if (lowest === null) return { kind: 'empty' }
   const classes = new Set(keys.map((each) => pitchClass(each)))
@@ -47,7 +53,7 @@ export function findChord(keys: readonly Midi[], key: Key): Finding {
       ? { kind: 'interval', interval, power: `${noteName(spellInKey(pitchClass(lowest), key))}5` }
       : { kind: 'interval', interval }
   }
-  const [best, ...others] = nameChords(keys, key)
+  const [best, ...others] = readingsFor(nameChords(keys, key), level)
   return best ? { kind: 'chord', readings: [best, ...others] } : { kind: 'none' }
 }
 

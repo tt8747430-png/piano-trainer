@@ -39,11 +39,11 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
       <Group label={t('metronome.group')}>
         <Row
           as="static"
-          title={t('metronome.meter')}
+          title={t('metronome.timeSignature')}
           setting="metronome.meter"
           control={
             <Stepper
-              label={t('metronome.meter')}
+              label={t('metronome.timeSignature')}
               value={meter}
               min={0}
               max={METRONOME_METERS.length - 1}

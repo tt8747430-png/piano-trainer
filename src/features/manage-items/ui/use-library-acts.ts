@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next'
 import {
   arrangeLibrary,
   libraryCatalog,
-  useFolderName,
+  usePlaylistName,
   useLibraryStoreApi,
   type CollectionId,
   type LibraryCatalog,
-  type ShelvedFolder,
+  type ShelvedPlaylist,
 } from '@/entities/library'
 import {
   editableSongs,
@@ -17,7 +17,7 @@ import {
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { say } from '@/shared/ui'
-import { archiveFolder, restoreFolder } from '../archive-folder'
+import { archivePlaylist, restorePlaylist } from '../archive-playlist'
 import { archiveSongs, restoreSongs } from '../archive-songs'
 import { moveTo, undoMove, type Moving } from '../move-to'
 import { restoreTrashed } from '../restore-song'
@@ -30,30 +30,30 @@ export function useLibraryActs() {
   const repertoire = useRepertoire()
   const songs = useSongsRepository()
   const locale = useLocale()
-  const folderName = useFolderName()
+  const playlistName = usePlaylistName()
   const catalog = (): LibraryCatalog => libraryCatalog(editableSongs(songs))
   const undo = (run: () => void) => ({ label: t('library.undo'), onClick: run })
   const titleOf = (id: PieceId) => {
     const entry = repertoire.entry(id)
     return entry ? entryTitles(entry, locale).primary : id
   }
-  const folderNameOf = (id: CollectionId) => {
-    const { folders } = arrangeLibrary(store.getState(), catalog())
-    const folder = folders.find((each) => each.id === id)
-    return folder ? folderName(folder) : ''
+  const playlistNameOf = (id: CollectionId) => {
+    const { playlists } = arrangeLibrary(store.getState(), catalog())
+    const playlist = playlists.find((each) => each.id === id)
+    return playlist ? playlistName(playlist) : ''
   }
   const placeName = (to: CollectionId | null) =>
-    to === null ? t('library.home') : folderNameOf(to)
+    to === null ? t('library.home') : playlistNameOf(to)
   return {
     move: (what: Moving, to: CollectionId | null) => {
       const moves = moveTo(store, catalog(), what, to)
-      const count = moves.songs.length + moves.folders.length
+      const count = moves.songs.length + moves.playlists.length
       if (count === 0) return
       const place = placeName(to)
       const [song] = moves.songs
-      const [folder] = moves.folders
+      const [playlist] = moves.playlists
       const named =
-        count > 1 ? null : song ? titleOf(song.id) : folder ? folderNameOf(folder.id) : null
+        count > 1 ? null : song ? titleOf(song.id) : playlist ? playlistNameOf(playlist.id) : null
       say(
         named
           ? t('library.moved', { title: named, place })
@@ -72,22 +72,22 @@ export function useLibraryActs() {
         undo(() => restoreSongs(store, catalog(), archived)),
       )
     },
-    archiveChosen: (ids: readonly PieceId[], folders: readonly ShelvedFolder[]) => {
+    archiveChosen: (ids: readonly PieceId[], playlists: readonly ShelvedPlaylist[]) => {
       const archived = archiveSongs(store, catalog(), ids)
-      for (const folder of folders) archiveFolder(store, catalog(), folder.id)
+      for (const playlist of playlists) archivePlaylist(store, catalog(), playlist.id)
       const [song] = archived
-      const [first] = folders
-      const count = archived.length + folders.length
+      const [first] = playlists
+      const count = archived.length + playlists.length
       if (count === 0) return
       say(
         count > 1
           ? t('library.archivedMany', { count })
           : song
             ? t('library.archived', { title: titleOf(song) })
-            : t('library.folderArchived', { name: first ? folderName(first) : '' }),
+            : t('library.playlistArchived', { name: first ? playlistName(first) : '' }),
         undo(() => {
-          for (const folder of folders.toReversed())
-            restoreFolder(store, catalog(), folder.id, true)
+          for (const playlist of playlists.toReversed())
+            restorePlaylist(store, catalog(), playlist.id, true)
           restoreSongs(store, catalog(), archived)
         }),
       )
@@ -123,16 +123,16 @@ export function useLibraryActs() {
             : t('library.restoredMany', { count: ids.length }),
         )
     },
-    archiveFolder: (folder: { id: CollectionId; name?: string }) => {
-      archiveFolder(store, catalog(), folder.id)
+    archivePlaylist: (playlist: { id: CollectionId; name?: string }) => {
+      archivePlaylist(store, catalog(), playlist.id)
       say(
-        t('library.folderArchived', { name: folderName(folder) }),
-        undo(() => restoreFolder(store, catalog(), folder.id, true)),
+        t('library.playlistArchived', { name: playlistName(playlist) }),
+        undo(() => restorePlaylist(store, catalog(), playlist.id, true)),
       )
     },
-    restoreFolder: (folder: { id: CollectionId; name?: string }) => {
-      restoreFolder(store, catalog(), folder.id)
-      say(t('library.restored', { title: folderName(folder) }))
+    restorePlaylist: (playlist: { id: CollectionId; name?: string }) => {
+      restorePlaylist(store, catalog(), playlist.id)
+      say(t('library.restored', { title: playlistName(playlist) }))
     },
     toggleFavourite: (id: PieceId) => {
       const on = !store.getState().favourites.includes(id)

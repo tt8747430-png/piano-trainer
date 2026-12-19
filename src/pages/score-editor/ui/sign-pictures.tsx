@@ -89,6 +89,25 @@ const BARLINES = {
     </>
   ),
   heavy: thick(MID),
+  heavyDouble: (
+    <>
+      {thick(MID - 2.5)}
+      {thick(MID + 2.5)}
+    </>
+  ),
+  tick: <line x1={MID} x2={MID} y1={TOP - SPACE / 2} y2={TOP + SPACE / 2} strokeWidth="1" />,
+  short: <line x1={MID} x2={MID} y1={TOP + SPACE} y2={TOP + 3 * SPACE} strokeWidth="1" />,
+  invisible: (
+    <line
+      x1={MID}
+      x2={MID}
+      y1={TOP}
+      y2={TOP + 4 * SPACE}
+      strokeWidth="1"
+      strokeDasharray="1 3"
+      opacity="0.4"
+    />
+  ),
   dashed: (
     <line x1={MID} x2={MID} y1={TOP} y2={TOP + 4 * SPACE} strokeWidth="1.2" strokeDasharray="3 2" />
   ),

@@ -1,5 +1,6 @@
+import { COVER_PAINTS, COVER_PICTURES } from '@/shared/ui'
 import * as v from 'valibot'
-import { FOLDER_PAINTS, FOLDER_PICTURES } from '@/entities/library/@x/course'
+
 import { parseLesson, type Lesson } from '@/entities/lesson/@x/course'
 import {
   bundledContent,
@@ -16,8 +17,8 @@ function templateSchemas(published: boolean) {
     title: text,
     line: text,
     look: v.strictObject({
-      picture: v.picklist(FOLDER_PICTURES),
-      paint: v.picklist(FOLDER_PAINTS),
+      picture: v.picklist(COVER_PICTURES),
+      paint: v.picklist(COVER_PAINTS),
     }),
     lessons: list(filledText),
   })

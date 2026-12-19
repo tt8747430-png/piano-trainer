@@ -4,7 +4,8 @@ import {
   hasWrittenStaves,
   keyShift,
   pieceFit,
-  selectRecordingSync,
+  selectRecordingOffset,
+  playedRecording,
   usePieceHeadings,
   usePieces,
   usePiecesStoreApi,
@@ -15,6 +16,7 @@ import {
   simplifies,
   type SongVersion,
   type PracticeChoice,
+  playerStaves,
 } from '@/entities/piece'
 import type { StaffId } from '@/shared/lib/notation'
 import { selectPlayback, useSettings } from '@/entities/settings'
@@ -34,7 +36,8 @@ import {
   useLiveTempo,
   type LiveTempoControls,
 } from '@/features/playback'
-import { syncRecording } from '@/features/edit-score'
+import { offsetRecording } from '@/features/edit-score'
+import { recordingShifted } from '@/shared/lib/schedule'
 import {
   recordPass,
   recordPractised,
@@ -55,10 +58,10 @@ interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   readonly simplifies: boolean
   setVersion(version: SongVersion): void
   changeTrack(id: TrackId, change: Partial<TrackChoice>): void
-  readonly recordingSync: number
+  readonly recordingOffset: number
   readonly live: LiveTempoControls
   readonly mine: readonly StaffId[] | null
-  syncRecording(ms: number): void
+  offsetRecording(ms: number): void
   readonly bestBefore: number | null
 }
 
@@ -99,24 +102,29 @@ export function usePlayer(
   const semitones = keyShift(piece, choice.tonic)
   const playsRecording = trackOf(staves, 'recording').play
   const pieces = usePiecesStoreApi()
-  const sync = usePieces((state) => selectRecordingSync(state, piece.id))
+  const played = playedRecording(piece)
+  const offset = usePieces((state) =>
+    played ? selectRecordingOffset(state, piece.id, played.id) : 0,
+  )
   const recording = useMemo(
     () =>
-      playsRecording && piece.recording
+      playsRecording && played
         ? {
-            recording: { ...piece.recording, start: piece.recording.start - sync / 1000 },
+            recording: recordingShifted(played, offset / 1000),
             semitones,
+            tempo: piece.tempo,
+            bars: performance.bars.map((bar) => bar.startTick),
           }
         : null,
-    [playsRecording, piece.recording, semitones, sync],
+    [playsRecording, played, semitones, offset, piece.tempo, performance.bars],
   )
   const live = useLiveTempo(piece.id, performance, search.tempo ?? piece.tempo)
-  const mine = useMemo(
-    () =>
-      (isDegreePiece(piece) ? [] : playersOf(piece)).find((each) => each.id === search.part)
-        ?.staves ?? null,
-    [piece, search.part],
-  )
+  const mine = useMemo(() => {
+    const part = (isDegreePiece(piece) ? [] : playersOf(piece)).find(
+      (each) => each.id === search.part,
+    )
+    return part ? playerStaves(part) : null
+  }, [piece, search.part])
   const player = usePracticePlayer(
     live.performance,
     search,
@@ -184,9 +192,11 @@ export function usePlayer(
     changeSetup: (change) => setSearch(searchPatch(piece, change)),
     setVersion: (next) => setSearch({ version: next }),
     changeTrack: (id, change) => setSearch({ staves: stavesParam(withTrack(staves, id, change)) }),
-    recordingSync: sync,
+    recordingOffset: offset,
     live,
-    syncRecording: (ms) => syncRecording(pieces, piece.id, ms),
+    offsetRecording: (ms) => {
+      if (played) offsetRecording(pieces, piece.id, played.id, ms)
+    },
     mine,
   }
 }

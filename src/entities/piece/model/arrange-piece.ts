@@ -56,7 +56,9 @@ export function arrangePiece(
     ...(unfold ? { unfold } : {}),
     ...(unfold && again ? { again } : {}),
   })
-  return choice.clef && isSingleStaff(piece) ? withClef(performance, 0, choice.clef) : performance
+  const playback = isDegreePiece(piece) ? undefined : piece.playback
+  const heard = playback ? { ...performance, playback } : performance
+  return choice.clef && isSingleStaff(piece) ? withClef(heard, 0, choice.clef) : heard
 }
 
 export const simplifies = (piece: Piece, chordSize: ChordSize | null): boolean =>

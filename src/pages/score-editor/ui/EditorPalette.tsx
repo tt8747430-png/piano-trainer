@@ -172,7 +172,7 @@ function Tools({ category }: { category: PaletteCategory }) {
       )
     case 'dynamics':
       return <DynamicKeys />
-    case 'measures':
+    case 'bars':
       return (
         <BarSections
           after={
@@ -314,7 +314,7 @@ const CATEGORY_SIGN: Record<
   articulations: { sign: '>', face: 'serif' },
   ornaments: { sign: <SmuflGlyph names={['ornamentTrill']} />, face: 'glyph' },
   dynamics: { sign: <SmuflGlyph names={['dynamicForte']} />, face: 'glyph' },
-  measures: { sign: '\u{1D101}', face: 'music' },
+  bars: { sign: '\u{1D101}', face: 'music' },
   tempo: { sign: '♩=', face: 'music' },
   clef: { sign: <SmuflGlyph names={['gClef']} em={20} />, face: 'glyph' },
   key: { sign: <KeySignGlyph />, face: 'glyph' },

@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { entryById, type CollectionSong } from '@/entities/piece'
+import { entryById, savedPiece, type CollectionSong } from '@/entities/piece'
 import type { NetResult } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { slug } from '@/shared/lib'
@@ -32,7 +32,10 @@ export function useCreateBuiltInSong() {
         collection,
         ...chartStart(key, meter, start),
       }
-      const made = await editing.create('piece', id, { body: song, meta: { title: name } })
+      const made = await editing.create('piece', id, {
+        body: savedPiece(song),
+        meta: { title: name },
+      })
       return made.ok ? { ok: true, value: id } : made
     },
     [editing],

@@ -1,4 +1,4 @@
-export { shiftedLayout } from './model/shifted-layout'
+export { movedLayout } from './model/moved-layout'
 export { shownRows, topStaff } from './model/rows'
 export { clefAt, movedClef } from './model/clefs'
 export { moveSection } from './model/sections'
@@ -15,11 +15,26 @@ export { chordSuggestions, movedChord, movesChordAlone } from './model/chords'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
 export { noteRows, selectedStaves } from './model/chord-note'
 export { GRID_STEPS, GRID_VALUES } from './model/grid'
-export { chosenBars, MOST_BARS } from './model/form-edits'
-export { barLength, draftPickup } from './model/bars'
+export {
+  chosenBars,
+  systemBreaksScope,
+  MOST_BARS,
+  chordToLook,
+  chordToRename,
+  chordToRespell,
+} from './model/form-edits'
+export {
+  barLength,
+  draftPickup,
+  emptyTrailingBars,
+  hasRepeats,
+  systemBreaksIn,
+  startsSystem,
+} from './model/bars'
 export {
   SELECT_FILTERS,
   MARK_FILTERS,
+  LEFT_OUT_FILTERS,
   INSERT_SCOPES,
   type BarEdit,
   type CaretMove,
@@ -28,6 +43,7 @@ export {
   type EditorAction,
   type EditorState,
 } from './model/state'
+export type { MovementEdit } from './model/movements'
 export {
   carriesQuarterTone,
   carriesMicrotone,
@@ -70,9 +86,10 @@ export {
   isHidden,
   markPlacement,
   nudgeable,
-  offsetOf,
+  markOffsetOf,
+  movedLocally,
   tieEndKey,
-  markShiftOf,
+  type MoveScope,
   moveMark,
   movesAlong,
   sameMark,
@@ -99,7 +116,7 @@ export { passesLimited, playedOnPass } from './model/passes'
 
 export { transpose } from './model/settings'
 export { firstLine } from './model/first-line'
-export { recordMoment } from './model/moments'
+export { draftChanges, recordMoment } from './model/moments'
 export { ACCOMPANY_SCOPES, scopeSpan, type AccompanyScope } from './model/accompany'
 export { type OssiaEdit } from './model/ossia'
 export { undoSteps, type UndoStep } from './model/history'
@@ -119,7 +136,7 @@ export {
 } from './make-song'
 export { resetVersion } from './reset-version'
 export { saveMusic, type MusicTarget } from './save-music'
-export { syncRecording } from './sync-recording'
+export { offsetRecording } from './offset-recording'
 export { useCreateBuiltInSong } from './create-built-in-song'
 export { restoreMoment } from './restore-moment'
 export { setNewLayout } from './set-new-layout'
@@ -163,6 +180,9 @@ export {
 export { setRecorderClick, setRecorderCountIn } from './set-recorder-click'
 export { DraftGate } from './ui/DraftGate'
 export { NewCourseSheet } from './ui/NewCourseSheet'
+export { VOICE_PAIRS, type VoicePair } from './model/voices'
+export { chosenVelocity } from './model/velocity'
+export { canDivide, DIVISIONS_MOST } from './model/instruments'
 export {
   COMMAND_LIST,
   commandDoes,

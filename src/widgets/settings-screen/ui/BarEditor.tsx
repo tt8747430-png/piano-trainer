@@ -7,7 +7,7 @@ import {
   barAvailable,
   barCanShrink,
   barHasRoom,
-  type BarAct,
+  type BarAction,
   type BarSurface,
 } from '@/entities/settings'
 import { cn, useSortableList, useSortableItem } from '@/shared/lib'
@@ -50,8 +50,16 @@ function EditMark({
   )
 }
 
-function ActFace({ act, label, muted = false }: { act: BarAct; label: string; muted?: boolean }) {
-  const Icon = BAR_ICONS[act]
+function ActionFace({
+  action,
+  label,
+  muted = false,
+}: {
+  action: BarAction
+  label: string
+  muted?: boolean
+}) {
+  const Icon = BAR_ICONS[action]
   return (
     <>
       <span
@@ -71,19 +79,19 @@ function ActFace({ act, label, muted = false }: { act: BarAct; label: string; mu
 }
 
 function OnRow({
-  act,
+  action,
   label,
   canRemove,
   onRemove,
 }: {
-  act: BarAct
+  action: BarAction
   label: string
   canRemove: boolean
   onRemove: () => void
 }) {
   const { t } = useTranslation('settings')
   const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem({
-    id: act,
+    id: action,
   })
   return (
     <li
@@ -96,13 +104,13 @@ function OnRow({
     >
       <EditMark
         kind="remove"
-        label={t('bars.remove', { act: label })}
+        label={t('bars.remove', { action: label })}
         title={canRemove ? undefined : t('bars.keepOne')}
         disabled={!canRemove}
         onClick={onRemove}
       />
-      <ActFace act={act} label={label} />
-      <DragHandle label={t('bars.move', { act: label })} {...attributes} {...listeners} />
+      <ActionFace action={action} label={label} />
+      <DragHandle label={t('bars.move', { action: label })} {...attributes} {...listeners} />
     </li>
   )
 }
@@ -114,18 +122,18 @@ export function BarEditor({
   onChange,
 }: {
   surface: BarSurface
-  bar: readonly BarAct[]
+  bar: readonly BarAction[]
   label: string
-  onChange: (acts: readonly BarAct[] | null) => void
+  onChange: (actions: readonly BarAction[] | null) => void
 }) {
   const { t } = useTranslation('settings')
-  const sortable = useSortableList<BarAct>({ ids: bar, onDrop: (next) => onChange(next) })
+  const sortable = useSortableList<BarAction>({ ids: bar, onDrop: (next) => onChange(next) })
   const available = barAvailable(surface, bar)
   const room = barHasRoom(surface, bar)
-  const name = (act: BarAct) => t(`bars.act.${act}`)
+  const name = (action: BarAction) => t(`bars.action.${action}`)
   const words = useDragWords((id) => {
-    const act = sortable.items.find((each) => each === id)
-    return act ? { name: name(act), ...placeIn(sortable.items, act) } : undefined
+    const action = sortable.items.find((each) => each === id)
+    return action ? { name: name(action), ...placeIn(sortable.items, action) } : undefined
   })
   return (
     <div data-setting={`bars.${surface}`} className="flex flex-col gap-4">
@@ -136,13 +144,13 @@ export function BarEditor({
             data-slot="group-body"
             className="card overflow-hidden has-focus-visible:overflow-visible"
           >
-            {sortable.items.map((act) => (
+            {sortable.items.map((action) => (
               <OnRow
-                key={act}
-                act={act}
-                label={name(act)}
+                key={action}
+                action={action}
+                label={name(action)}
                 canRemove={barCanShrink(surface, bar)}
-                onRemove={() => onChange(bar.filter((each) => each !== act))}
+                onRemove={() => onChange(bar.filter((each) => each !== action))}
               />
             ))}
             {sortable.items.length === 0 ? (
@@ -166,18 +174,18 @@ export function BarEditor({
             data-slot="group-body"
             className="card overflow-hidden has-focus-visible:overflow-visible"
           >
-            {available.map((act) => (
+            {available.map((action) => (
               <li
-                key={act}
+                key={action}
                 className="flex min-h-13 items-center gap-2 py-1 ps-2 pe-4 not-last:border-b not-last:border-hairline"
               >
                 <EditMark
                   kind="add"
-                  label={t('bars.add', { act: name(act) })}
+                  label={t('bars.add', { action: name(action) })}
                   disabled={!room}
-                  onClick={() => onChange([...bar, act])}
+                  onClick={() => onChange([...bar, action])}
                 />
-                <ActFace act={act} label={name(act)} muted={!room} />
+                <ActionFace action={action} label={name(action)} muted={!room} />
               </li>
             ))}
           </ul>
@@ -190,9 +198,9 @@ export function BarEditor({
   )
 }
 
-const LOSSES: ReadonlySet<BarAct> = new Set(['archive', 'delete'])
+const LOSSES: ReadonlySet<BarAction> = new Set(['archive', 'delete'])
 
-export function BarPreview({ bar }: { bar: readonly BarAct[] }) {
+export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
   const { t } = useTranslation('settings')
   return (
     <div role="img" aria-label={t('bars.previewToolbar')} className="flex py-2">
@@ -200,19 +208,19 @@ export function BarPreview({ bar }: { bar: readonly BarAct[] }) {
         <span className="px-3 text-subhead font-bold whitespace-nowrap">
           {t('bars.previewSelected')}
         </span>
-        {bar.map((act) => {
-          const Icon = BAR_ICONS[act]
+        {bar.map((action) => {
+          const Icon = BAR_ICONS[action]
           return (
             <span
-              key={act}
+              key={action}
               className={cn(
                 'flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5',
-                LOSSES.has(act) && 'text-destructive',
+                LOSSES.has(action) && 'text-destructive',
               )}
             >
               <Icon aria-hidden className="size-5" />
               <span className="text-xs font-semibold whitespace-nowrap">
-                {t(`bars.act.${act}`)}
+                {t(`bars.action.${action}`)}
               </span>
             </span>
           )

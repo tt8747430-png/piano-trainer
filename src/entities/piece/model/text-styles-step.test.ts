@@ -74,7 +74,9 @@ describe('the step that turns text flags into character styles', () => {
 
   it('runs in the read-side step for shared music', () => {
     const shared = sharedMusicInBars({ ...SONG, staves: [{ notes: 'C5/4[txt:a,tbold]' }] })
-    expect(shared).toMatchObject({ staves: [{ notes: 'C5/4[txt:a,tchar:character.bold]' }] })
+    expect(shared).toMatchObject({
+      flows: [{ music: { staves: [{ notes: 'C5/4[txt:a,tchar:character.bold]' }] } }],
+    })
   })
 
   it('leaves music without flags as it was', () => {

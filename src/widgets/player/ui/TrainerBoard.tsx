@@ -122,7 +122,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     answered.current = result
   }, [question, result])
   const goOn = trainer.next
-  const act = result
+  const action = result
     ? goOn
     : card
       ? trainer.reveal
@@ -130,7 +130,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         ? trainer.check
         : null
   useRoundShortcuts({
-    act,
+    action,
     answers:
       choices && !result
         ? choices.map(
@@ -313,13 +313,13 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
               {t('quiz:clear')}
             </Button>
           ) : null}
-          {act === null && isChoice(question) ? null : (
+          {action === null && isChoice(question) ? null : (
             <Button
               ref={primary}
               className={cn(FOOT, choosing && WAITING)}
-              disabled={act === null}
+              disabled={action === null}
               aria-describedby={choosing && selected.length === 0 ? checkHint : undefined}
-              onClick={act ?? undefined}
+              onClick={action ?? undefined}
             >
               {primaryLabel}
             </Button>

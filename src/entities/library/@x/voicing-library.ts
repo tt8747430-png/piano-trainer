@@ -1,8 +1,8 @@
 export {
   collectionHolding,
-  folderId,
+  madeCollectionId,
   itemsMoved,
-  nextFolderNumber,
+  nextCollectionNumber,
   readCollection,
   type CollectionId,
   type SavedCollection,

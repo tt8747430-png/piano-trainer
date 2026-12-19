@@ -1,3 +1,4 @@
+import type { LayoutWords } from '@/entities/piece'
 import { readDraft, type Draft } from '@/entities/piece'
 import {
   isMscx,
@@ -91,6 +92,14 @@ function scoreLosses(score: ReturnType<typeof readMusicXml>, draft: Draft): stri
   return losses
 }
 
+const CHECK_WORDS: LayoutWords = {
+  name: (name) => (typeof name === 'string' ? name : name.en),
+  kind: (instrument) => instrument,
+  to: (name) => `To ${name}`,
+  divisi: 'div.',
+  unison: 'unis.',
+}
+
 export async function importLosses(bytes: Uint8Array, name: string): Promise<string[]> {
   const read = await importedSong(bytes, name)
   if (read.ok !== true) return [`does not import: ${JSON.stringify(read).slice(0, 200)}`]
@@ -100,7 +109,13 @@ export async function importLosses(bytes: Uint8Array, name: string): Promise<str
   const draft = readDraft(read.song.music)
   if (!isMidi(bytes)) losses.push(...scoreLosses(readMusicXml(await scoreText(bytes)), draft))
 
-  const names = { title: read.song.title, headings: [], staffNames: [], piano: 'Piano' }
+  const names = {
+    title: read.song.title,
+    headings: [],
+    staffNames: [],
+    piano: 'Piano',
+    words: CHECK_WORDS,
+  }
   const again = songOfMusicXml(musicXmlOf(read.song.music, names), name)
   if (!again.ok) return [...losses, `its export does not import: ${again.problem}`]
   if (Object.keys(again.leftOut).length)

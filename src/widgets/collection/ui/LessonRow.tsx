@@ -1,9 +1,9 @@
 import { useRender } from '@base-ui/react/use-render'
-import { Check } from 'lucide-react'
+import { Check, Book } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
-import { LessonIcon, OpensMark, PAINT, ProgressRing } from '@/shared/ui'
+import { OpensMark, PAINT, ProgressRing } from '@/shared/ui'
 import { NextMark } from './NextMark'
 
 export function LessonRow({
@@ -54,7 +54,7 @@ export function LessonRow({
           {done ? (
             <Check strokeWidth={2.6} />
           ) : current && !square ? (
-            <LessonIcon />
+            <Book />
           ) : square ? (
             mark
           ) : (

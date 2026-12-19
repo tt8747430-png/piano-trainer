@@ -131,3 +131,76 @@ describe('a save that moved to a new key', () => {
     expect(opened(storage).getState()).toEqual({ items: ['new'] })
   })
 })
+
+describe('a save taken into another', () => {
+  interface Kept {
+    readonly items: readonly string[]
+  }
+  const read = (saved: unknown): Kept =>
+    isRecord(saved) && Array.isArray(saved['items'])
+      ? { items: saved['items'].map(String) }
+      : { items: [] }
+  const takenIn = (saved: unknown): unknown => {
+    if (!isRecord(saved)) return saved
+    const { notes, ...rest } = saved
+    const taken = isRecord(notes) && Array.isArray(notes['list']) ? notes['list'].map(String) : []
+    const items = Array.isArray(rest['items']) ? rest['items'].map(String) : []
+    return { ...rest, items: [...items, ...taken] }
+  }
+  const opened = (storage: Storage) =>
+    createSavedStore<Kept>(
+      {
+        key: 'pt-songs',
+        version: 3,
+        initial: { items: [] },
+        read,
+        steps: {
+          1: (saved) => (isRecord(saved) ? { ...saved, items: saved['songs'] } : saved),
+          2: takenIn,
+        },
+        takes: {
+          key: 'pt-notes',
+          version: 2,
+          steps: { 1: (saved) => (isRecord(saved) ? { list: saved['mine'] } : saved) },
+          field: 'notes',
+          at: 2,
+        },
+      },
+      { storage, otherTabs: new EventTarget() },
+    )
+  const NOTES_1 = JSON.stringify({ state: { mine: ['psalm'] }, version: 1 })
+
+  it('is read into the save at its step, and both old saves are kept', () => {
+    const storage = createMemoryStorage()
+    const songs = JSON.stringify({ state: { songs: ['hymn'] }, version: 1 })
+    storage.setItem('pt-songs', songs)
+    storage.setItem('pt-notes', NOTES_1)
+    expect(opened(storage).getState()).toEqual({ items: ['hymn', 'psalm'] })
+    expect(storage.getItem('pt-notes')).toBeNull()
+    expect(storage.getItem('pt-notes.v1')).toBe(NOTES_1)
+    expect(storage.getItem('pt-songs.v1')).toBe(songs)
+  })
+
+  it('is read in when there is no save to take it', () => {
+    const storage = createMemoryStorage()
+    storage.setItem('pt-notes', NOTES_1)
+    expect(opened(storage).getState()).toEqual({ items: ['psalm'] })
+  })
+
+  it('is read into a save already past its step by the step itself', () => {
+    const storage = createMemoryStorage()
+    storage.setItem('pt-songs', JSON.stringify({ state: { items: ['hymn'] }, version: 3 }))
+    storage.setItem('pt-notes', JSON.stringify({ state: { list: ['carol'] }, version: 2 }))
+    expect(opened(storage).getState()).toEqual({ items: ['hymn', 'carol'] })
+    expect(opened(storage).getState()).toEqual({ items: ['hymn', 'carol'] })
+  })
+
+  it('leaves both alone when the save is newer than the app', () => {
+    const storage = createMemoryStorage()
+    const newer = JSON.stringify({ state: { items: ['later'] }, version: 4 })
+    storage.setItem('pt-songs', newer)
+    storage.setItem('pt-notes', NOTES_1)
+    opened(storage)
+    expect(storage.getItem('pt-notes')).toBe(NOTES_1)
+  })
+})

@@ -53,7 +53,28 @@ export const personalIdsPerKind = (saved: unknown): unknown =>
       }
     : saved
 
+const PLAYLIST_PATHS: readonly (readonly [string, string])[] = [
+  ['/songs/folders/', '/songs/playlists/'],
+  ['/songs/shared-folders/', '/songs/shared-playlists/'],
+]
+
+export function playlistPathMoved(path: string): string {
+  const moved = PLAYLIST_PATHS.find(([from]) => path.startsWith(from))
+  return moved ? `${moved[1]}${path.slice(moved[0].length)}` : path
+}
+
+export const playlistPathsMoved = (saved: unknown): unknown =>
+  isRecord(saved) && isRecord(saved.views)
+    ? {
+        ...saved,
+        views: Object.fromEntries(
+          Object.entries(saved.views).map(([path, view]) => [playlistPathMoved(path), view]),
+        ),
+      }
+    : saved
+
 export const VIEWS_STEPS = {
   1: practicePathsMoved,
   2: personalIdsPerKind,
+  3: playlistPathsMoved,
 } as const

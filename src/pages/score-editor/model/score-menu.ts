@@ -169,6 +169,8 @@ export const CHOSEN_MENU: MenuGroups = [
         'score/voice-3',
         'score/voice-4',
         'score/swap-staves',
+        'score/to-staff-above',
+        'score/to-staff-below',
       ),
     },
   ],
@@ -183,7 +185,14 @@ export const CHOSEN_MENU: MenuGroups = [
       sub: 'scoreMenu.position',
       entries: run('score/nudge-up', 'score/nudge-down', 'score/reset-position'),
     },
-    { sub: 'bars.menu', entries: run('score/new-line', 'score/one-line') },
+    {
+      sub: 'bars.menu',
+      entries: run('score/system-break', 'score/frame-break', 'score/one-system'),
+    },
+    {
+      sub: 'divisi.menu',
+      entries: run('score/divisi-2', 'score/divisi-3', 'score/divisi-4', 'score/unison'),
+    },
   ],
   [
     { command: 'score/remove-time', destructive: true },
@@ -199,7 +208,13 @@ export const PLACE_MENU: MenuGroups = [
     { sub: 'lyrics.verses', entries: run('score/verse-down', 'score/verse-up') },
     ...run('score/field-dynamic', 'score/field-text', 'score/rehearsal-mark'),
   ],
-  run('score/bar-after', 'score/bar-end', 'score/new-line', 'score/one-line'),
+  run(
+    'score/bar-after',
+    'score/bar-end',
+    'score/system-break',
+    'score/frame-break',
+    'score/one-system',
+  ),
   run('score/repeat-start', 'score/repeat-end'),
   ...NOTE_INPUT,
 ]

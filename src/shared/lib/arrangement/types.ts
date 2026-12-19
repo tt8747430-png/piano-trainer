@@ -1,3 +1,4 @@
+import type { PlaybackOptions } from './playback-options'
 import type {
   BarMarks,
   Chord,
@@ -22,6 +23,7 @@ import type {
   PlacedSpan,
   PlacedRest,
   RestMarks,
+  Crossing,
 } from '@/shared/lib/music'
 
 export interface ChartChord extends Chord {
@@ -39,7 +41,7 @@ export interface HandNote {
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
 }
 export interface WrittenHands {
@@ -60,6 +62,7 @@ export interface Chart {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly grouping?: readonly number[]
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
@@ -175,7 +178,7 @@ export interface PerformanceNote {
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
 }
 export interface BeatGroup {
@@ -193,6 +196,7 @@ export interface Performance {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly plain?: true
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
@@ -215,4 +219,5 @@ export interface Performance {
     readonly tempo?: number
   }[]
   readonly liveTempo?: readonly LiveBeat[]
+  readonly playback?: PlaybackOptions
 }

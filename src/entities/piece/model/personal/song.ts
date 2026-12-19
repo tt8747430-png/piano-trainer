@@ -1,5 +1,6 @@
 import type { LocalText } from '@/shared/i18n'
 import type { PieceMusic } from '../music'
+import type { SongBand } from '../song-band'
 
 export type PersonalSongId = `song-${number}`
 
@@ -9,6 +10,7 @@ export interface PersonalSong extends PieceMusic {
   readonly author?: string
   readonly publicId?: string
   readonly note?: LocalText
+  readonly band?: SongBand
   readonly added: string
 }
 

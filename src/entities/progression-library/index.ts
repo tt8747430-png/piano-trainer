@@ -34,4 +34,3 @@ export {
   type Progressions,
 } from './model/progressions'
 export { PROGRESSION_NAME_MAX } from './model/personal/ids'
-export { personalProgressionSource } from './model/personal/sources'

@@ -1,5 +1,4 @@
-import { sheetSets } from '@/entities/book'
-import type { ChordSheetSong } from '@/entities/chord-sheet'
+import { sheetSets, type ChordSheetSong } from '@/entities/book'
 import {
   chartOf,
   harmoniesOf,

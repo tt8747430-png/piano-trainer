@@ -1,0 +1,374 @@
+{
+  "trainers": {
+    "chords": "Chords",
+    "intervals": "Intervals",
+    "build-scale": "Scale building",
+    "gaps": "Weak spots",
+    "scales-by-ear": "Scales by ear",
+    "progressions-by-ear": "Progressions by ear",
+    "cadences": "Cadences",
+    "reading-notes": "Note reading",
+    "key-signatures": "Key signatures",
+    "key-degrees": "Scale degrees",
+    "chord-role": "Chord roles"
+  },
+  "how": {
+    "chords": {
+      "flashcards": "A chord is shown by its name, keys or staff. Reveal it to see the rest.",
+      "quiz": "A chord is shown on the keys and the staff. Choose its name from four on the same root.",
+      "entry": "A chord is named. Play it on the keys or a MIDI keyboard, then Check.",
+      "ear": "A chord is played. Choose what you hear from four on the same root."
+    },
+    "intervals": {
+      "flashcards": "An interval is shown by its name, keys or staff. Reveal it to see the rest.",
+      "quiz": "An interval is shown on the keys and the staff. Choose its name from four.",
+      "entry": "An interval and its lower note are named. Play the upper note.",
+      "ear": "An interval is played. Choose what you hear from four."
+    },
+    "cadences": {
+      "flashcards": "A cadence is shown by its name or its staff. Reveal it to see and hear the rest.",
+      "quiz": "A cadence’s two chords are shown on the staff. Choose which cadence they make.",
+      "entry": "A cadence and its key are named. Play the chord that makes it, then Check.",
+      "ear": "A key’s tonic, then a cadence, is played. Choose which cadence you hear."
+    },
+    "build-scale": "A scale is named. Play its notes on the keys, then Check.",
+    "gaps": "The chords and scales you miss most are asked again, to build on the keys.",
+    "scales-by-ear": "A scale is played. Choose its kind.",
+    "progressions-by-ear": "A key’s tonic and then a progression are played. Choose its numerals.",
+    "reading-notes": "A note is shown on the staff. Play it on the keys.",
+    "key-signatures": "Name the key from its signature, or count the sharps or flats of a key.",
+    "key-degrees": "A key is named. Play its scale degrees, 1 to 7.",
+    "chord-role": "A key’s tonic and then a chord are played. Choose the chord’s numeral."
+  },
+  "drill": {
+    "label": "Drill",
+    "flashcards": "Flashcards",
+    "quiz": "Name it",
+    "entry": "Play it",
+    "ear": "By ear"
+  },
+  "show": {
+    "label": "Shown",
+    "name": "Name",
+    "keys": "Keys",
+    "staff": "Staff"
+  },
+  "setup": {
+    "options": "Options",
+    "timing": "Timing",
+    "start": "Start"
+  },
+  "timing": {
+    "limit": "Time limit",
+    "limitInfo": "When the time runs out, the answer is shown and the round counts as missed.",
+    "off": "Off",
+    "left": "Time left",
+    "autoNextInfo": "After a correct answer or a revealed card, the next question follows without a tap."
+  },
+  "about": {
+    "chords": "Cards, a quiz, on the keys or by ear",
+    "intervals": "Cards, a quiz, on the keys or by ear",
+    "build-scale": "Play the scale named, note by note",
+    "gaps": "The skills you miss most, asked again",
+    "scales-by-ear": "Hear a scale, name its kind",
+    "progressions-by-ear": "Hear a progression, name it",
+    "cadences": "Hear or read how a phrase ends",
+    "reading-notes": "Read a note on the staff, play it",
+    "key-signatures": "Name the key from its key signature",
+    "key-degrees": "Play a key’s scale degrees, 1 to 7",
+    "chord-role": "Say what a chord does in its key"
+  },
+  "prompt": {
+    "buildChord": "Build {{symbol}}",
+    "buildChordIn": "Build {{symbol}}, {{position}}",
+    "signatureOf": "{{key}}: {{signature}}",
+    "inPosition_third": "{{prompt}}, 3rd inversion",
+    "inPosition_second": "{{prompt}}, 2nd inversion",
+    "inPosition_first": "{{prompt}}, 1st inversion",
+    "inPosition_root": "{{prompt}}, root position",
+    "nameChord": "Which chord is this?",
+    "buildScale": "Build {{scale}}",
+    "hearChord": "Which chord do you hear?",
+    "nameInterval": "Which interval is this?",
+    "hearInterval": "Which interval do you hear?",
+    "buildInterval": "Play the {{interval}} up from {{note}}",
+    "nameScale": "Which scale is this?",
+    "readNote": "Play this note",
+    "signatureCount": "How many sharps or flats does {{key}} have?",
+    "signatureMajor": "Which major key has this signature?",
+    "signatureMinor": "Which minor key has this signature?",
+    "keyDegrees": "Play the scale degrees of {{key}}",
+    "chordRole": "In {{key}}: which chord is this?",
+    "nameProgression": "In {{key}}: which progression is this?",
+    "nameCadence": "In {{key}}: which cadence is this?",
+    "hearCadence": "In {{key}}: which cadence do you hear?",
+    "playCadenceBefore": "{{cadence}} cadence in {{key}}: play the chord before the last",
+    "playCadenceLast": "{{cadence}} cadence in {{key}}: play the last chord"
+  },
+  "cadence": {
+    "authentic": "Authentic",
+    "perfect": "Perfect authentic",
+    "imperfect": "Imperfect authentic",
+    "plagal": "Plagal",
+    "half": "Half",
+    "deceptive": "Deceptive",
+    "phrygian": "Phrygian half"
+  },
+  "signature": {
+    "none": "None",
+    "sharps": "{{count}} ♯",
+    "flats": "{{count}} ♭"
+  },
+  "degrees": "Degrees",
+  "shortcuts": {
+    "group": "Quiz",
+    "action": "Check, then the next round",
+    "answer": "Choose answer 1–9",
+    "hear": "Hear it again",
+    "close": "Close the check"
+  },
+  "playAgain": "Play again",
+  "answers": "Answers",
+  "check": "Check",
+  "checkHint": "Choose the keys on the on-screen piano, then Check.",
+  "clear": "Clear",
+  "showAnswer": "Show answer",
+  "reveal": "Reveal",
+  "next": "Next",
+  "results": "Results",
+  "done": "Done",
+  "right": "Correct",
+  "itWas": "Not quite: it’s {{answer}}",
+  "itIs": "The answer: {{answer}}",
+  "intervalAnswer": "{{interval}}, {{low}} up to {{high}}",
+  "theAnswer": "The answer",
+  "yourAnswer": "Your answer",
+  "wrongBass": "Not quite: it’s {{answer}}, with {{bass}} lowest",
+  "level": "Level",
+  "custom": "Custom",
+  "rounds": {
+    "label": "Rounds",
+    "untilStopped": "Until stopped"
+  },
+  "round": "Round: {{n}}",
+  "roundOf": "Round {{n}} of {{total}}",
+  "stop": "End the run",
+  "autoNext": "Advance automatically",
+  "record": {
+    "runs": "Runs: {{count}}",
+    "best": "Best: {{percent}}",
+    "last": "Last: {{percent}}"
+  },
+  "summary": {
+    "title": "Results",
+    "right": "Correct",
+    "averageTime": "Average time",
+    "seconds": "{{seconds}} s",
+    "bestStreak": "Best run",
+    "noneMissed": "None missed",
+    "again": "Again",
+    "cards": "Cards",
+    "review": "What to review",
+    "reviewMissed": "Review the missed ones",
+    "opens": {
+      "chords": "Open in Chords",
+      "intervals": "Open in Intervals",
+      "scales": "Open in Scales",
+      "progressions": "Open in Progressions"
+    }
+  },
+  "choice": {
+    "chords": "Chord qualities",
+    "keys": "Keys",
+    "inversions": "Inversions",
+    "inversionsInfo": "Each chord is asked in root position and in each of its inversions.",
+    "chosen": "{{count}} of {{total}}",
+    "scales": "Scales",
+    "intervals": "Intervals",
+    "ways": "Presentation",
+    "arpeggio": "Arpeggiated",
+    "kinds": "Scale types",
+    "descending": "Descending",
+    "from": "Lowest note",
+    "to": "Highest note",
+    "accidentals": "Accidentals",
+    "included": "{{count}} of {{total}} included",
+    "recommended": "Recommended set",
+    "custom": "Custom selection",
+    "selectAll": "Select all",
+    "clear": "Clear",
+    "restore": "Restore recommended",
+    "all": "All",
+    "none": "None",
+    "groupCount": "{{group}} · {{count}} of {{total}}",
+    "includeGroup": "Include all of {{group}}",
+    "excludeGroup": "Exclude all of {{group}}",
+    "semitones_one": "{{short}} · {{count}} semitone",
+    "semitones_other": "{{short}} · {{count}} semitones",
+    "lastStays": "At least one stays included"
+  },
+  "ways": {
+    "up": "Up",
+    "down": "Down",
+    "together": "Together"
+  },
+  "intervalGroups": {
+    "simple": "Within the octave",
+    "compound": "Past the octave"
+  },
+  "levels": {
+    "chords": {
+      "c-main": "The main chords of C",
+      "c-all": "All chords of C",
+      "c-first": "1st inversion in C",
+      "c-second": "2nd inversion in C",
+      "c-positions": "All inversions in C",
+      "c-sevenths": "7th chords of C",
+      "a-minor-main": "The main chords of A minor",
+      "a-minor-all": "All chords of A minor",
+      "g-f-main": "The main chords of G and F",
+      "g-f-all": "All chords of G and F",
+      "g-f-positions": "All inversions in G and F",
+      "major-triads": "Major triads",
+      "minor-triads": "Minor triads",
+      "triad-positions": "Major and minor, all inversions",
+      "sevenths": "All 7th chords",
+      "diminished-augmented": "Diminished and augmented"
+    },
+    "scales": {
+      "major": "Major",
+      "minors": "The minor scales",
+      "modes": "The modes",
+      "pentatonic-blues": "Pentatonic and blues",
+      "all": "All scales"
+    },
+    "intervals": {
+      "seconds-thirds": "2nds and 3rds",
+      "fourths-fifths": "With 4ths and 5ths",
+      "tritone-sixths": "With the tritone and 6ths",
+      "within-octave": "All within the octave",
+      "down": "Descending",
+      "together": "Together",
+      "compound": "Past the octave"
+    },
+    "scalesByEar": {
+      "major-minor": "Major and minor",
+      "harmonic": "With harmonic minor",
+      "modes": "With the modes",
+      "descending": "Descending"
+    },
+    "notes": {
+      "anchors": "The three landmarks",
+      "anchors-everywhere": "Landmarks everywhere",
+      "treble-five": "Treble: five fingers",
+      "treble-lines": "Treble: lines",
+      "treble-spaces": "Treble: spaces",
+      "treble": "The treble clef",
+      "bass-five": "Bass: five fingers",
+      "bass-lines": "Bass: lines",
+      "bass-spaces": "Bass: spaces",
+      "bass": "The bass clef",
+      "both": "Both staves",
+      "both-wider": "Both staves, wider",
+      "accidentals": "With sharps and flats",
+      "ledger-lines": "Ledger lines",
+      "full-range": "The whole piano"
+    },
+    "signatures": {
+      "up-to-two": "Up to 2 sharps or flats",
+      "up-to-four": "Up to 4",
+      "majors": "All major keys",
+      "minors": "All minor keys",
+      "all": "Every key"
+    },
+    "degrees": {
+      "c-g-f": "C, G and F",
+      "up-to-three": "Up to 3 sharps or flats",
+      "majors": "All major keys",
+      "minors": "Minor keys",
+      "all": "Every key"
+    },
+    "roles": {
+      "primary": "I, IV and V",
+      "with-vi": "With vi",
+      "with-ii-iii": "With ii and iii",
+      "all-major": "All seven, major",
+      "minor": "In minor"
+    },
+    "progressions": {
+      "primary": "I, IV and V",
+      "pop": "Pop: with vi",
+      "jazz": "Jazz: ii–V",
+      "minor": "In minor"
+    },
+    "cadences": {
+      "four": "The four kinds",
+      "perfect-imperfect": "Perfect and imperfect authentic",
+      "minor": "In minor, with the Phrygian",
+      "all": "All, major and minor"
+    }
+  },
+  "checkTitle": "Check: {{title}}",
+  "progress": "Round {{n}} of {{total}}",
+  "score": "{{correct}} of {{total}}",
+  "marked": "{{title}} is now marked as learned.",
+  "skills": "Skills",
+  "chordsFirst_one": "One chord to practise first, then check again.",
+  "chordsFirst_other": "{{count}} chords to practise first, then check again.",
+  "scaleFirst": "The scale to practise first, then check again.",
+  "again": "Again",
+  "openChords": "Open in Chords",
+  "openScales": "Open in Scales",
+  "hint": "Hint",
+  "hintNotes": "Its notes: {{notes}}",
+  "tally": {
+    "right": "{{count}} correct",
+    "wrong": "{{count}} wrong",
+    "run": "Run {{count}}"
+  },
+  "why": {
+    "chord": "{{notes}} is the {{quality}} on {{root}}: {{formula}}",
+    "inversion": "{{notes}} is the {{quality}} on {{root}}; in {{position}}, {{bass}} is lowest",
+    "interval_one": "{{interval}}: {{low}} up to {{high}} spans {{number}} letter names and {{count}} semitone",
+    "interval_other": "{{interval}}: {{low}} up to {{high}} spans {{number}} letter names and {{count}} semitones",
+    "scale": "{{scale}}: {{notes}}, in steps {{steps}}",
+    "step": {
+      "1": "S",
+      "2": "T",
+      "3": "T+S",
+      "4": "2T"
+    },
+    "note": "In the {{clef}} clef, {{note}} is written {{place}}",
+    "clef": {
+      "treble": "treble",
+      "bass": "bass"
+    },
+    "place": {
+      "line": "on line {{n}}, counting from the bottom",
+      "space": "in space {{n}}, counting from the bottom",
+      "under": "just under the staff",
+      "over": "just over the staff",
+      "ledgerBelow": "on ledger line {{n}} below the staff",
+      "byLedgerBelow": "under ledger line {{n}} below the staff",
+      "ledgerAbove": "on ledger line {{n}} above the staff",
+      "byLedgerAbove": "over ledger line {{n}} above the staff"
+    },
+    "sharps_one": "{{key}} has {{count}} sharp: {{notes}}",
+    "sharps_other": "{{key}} has {{count}} sharps, written in this order: {{notes}}",
+    "flats_one": "{{key}} has {{count}} flat: {{notes}}",
+    "flats_other": "{{key}} has {{count}} flats, written in this order: {{notes}}",
+    "noSignature": "{{key}} has no sharps or flats",
+    "degrees": "The scale degrees of {{key}}, 1 to 7: {{notes}}",
+    "role": "In {{key}}, {{numeral}} is the chord on degree {{degree}}, {{root}}: {{notes}}",
+    "progression": "In {{key}}, {{numerals}} is {{chords}}",
+    "cadence": {
+      "authentic": "{{numerals}}: the dominant resolves to the tonic",
+      "perfect": "{{numerals}}: both chords in root position, the tonic’s root in the top voice",
+      "imperfect": "{{numerals}}: the dominant is inverted and the tonic’s 3rd is on top, so it closes less firmly",
+      "plagal": "{{numerals}}: the subdominant goes to the tonic, the Amen cadence",
+      "half": "{{numerals}}: the phrase stops on the dominant",
+      "deceptive": "{{numerals}}: the dominant moves to the submediant instead of the tonic",
+      "phrygian": "{{numerals}}: iv in 1st inversion, its bass falling a semitone to the dominant"
+    }
+  }
+}

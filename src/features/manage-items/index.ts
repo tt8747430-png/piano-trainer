@@ -3,17 +3,17 @@ export { songCollectionSource } from './song-collections'
 export { setSongDetails } from './set-song-details'
 
 export { moveTo, type Moving } from './move-to'
-export { orderFolders, orderSongs } from './order'
+export { orderPlaylists, orderSongs } from './order'
 
 export { setSongLook } from './set-song-look'
 export { setSort, setSortDirection } from './set-sort'
 export { toggleFavourite } from './toggle-favourite'
 export { trashSongs } from './trash-song'
-export { DeleteFolderAsk } from './ui/DeleteFolderAsk'
+export { DeletePlaylistAsk } from './ui/DeletePlaylistAsk'
 export { FavouriteButton } from './ui/FavouriteButton'
 export { LookFields } from './ui/LookFields'
-export { FolderEditPanel, type FolderEdit } from './ui/FolderEditPanel'
-export { FolderSheet, NewFolderPage, type FolderSheetTarget } from './ui/FolderSheet'
+export { PlaylistEditPanel, type PlaylistEdit } from './ui/PlaylistEditPanel'
+export { PlaylistSheet, NewPlaylistPage, type PlaylistSheetTarget } from './ui/PlaylistSheet'
 export { MovePlaces, MoveSheet } from './ui/MoveSheet'
 export { useLibraryActs } from './ui/use-library-acts'
 export { useSongActions } from './ui/use-song-actions'
@@ -24,16 +24,22 @@ export { PracticeFavouriteButton } from './ui/PracticeFavouriteButton'
 
 export { togglePatternFavourite } from './toggle-pattern-favourite'
 export { toggleHidden } from './toggle-hidden'
-export { editSheet, holdSheet } from './edit-sheet'
 export {
-  deleteSheet,
-  duplicateSheet,
+  deleteTrack,
+  discardDraft,
+  duplicateTrack,
+  editTrack,
+  holdTrack,
   markOpened,
-  renameSheet,
-  saveScratchAs,
+  renameTrack,
+  restoreDraft,
+  saveDraft,
+  saveInHandAs,
+  setTrackBand,
+  setTrackLink,
+  setTrackTempo,
   startNew,
-} from './sheets'
-export { discardDraft, restoreDraft, saveDraft } from './draft'
+} from './chord-tracks'
 export { deleteTake } from './delete-take'
 export { keepTakeBars } from './keep-take-bars'
 export { renameTake } from './rename-take'

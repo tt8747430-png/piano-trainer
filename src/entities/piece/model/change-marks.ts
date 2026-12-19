@@ -54,6 +54,7 @@ function meterChangeOf(fields: ReadonlyMap<string, string | null>): MeterChange 
       change.grouping = grouping
     } else if (name === 'symbol' && value !== null && value === meterSymbol(meter))
       change.symbol = value
+    else if (name === 'hidden' && value === null) change.hidden = true
     else return null
   }
   return change
@@ -101,11 +102,12 @@ export function readChangeMark(token: string): ChangeMarks | null {
   return null
 }
 
-export const meterChangeToken = ({ meter, grouping, symbol }: MeterChange): string =>
+export const meterChangeToken = ({ meter, grouping, symbol, hidden }: MeterChange): string =>
   `{${[
     `meter=${meter}`,
     ...(grouping ? [`group=${grouping.join('+')}`] : []),
     ...(symbol ? [`symbol=${symbol}`] : []),
+    ...(hidden ? ['hidden'] : []),
   ].join(' ')}}`
 
 export const tempoChangeToken = ({
@@ -128,7 +130,7 @@ export const tempoChangeToken = ({
   ].join(' ')}}`
 
 export const changeTokens = (marks: ChangeMarks): string[] => [
-  ...(marks.keyChange ? [`{key=${keyText(marks.keyChange)}}`] : []),
+  ...(marks.keyChange ? [`{key=${valueText(keyText(marks.keyChange))}}`] : []),
   ...(marks.meterChange ? [meterChangeToken(marks.meterChange)] : []),
   ...(marks.tempoChanges ?? []).map(tempoChangeToken),
 ]

@@ -1,3 +1,4 @@
+import { alignChordSymbols } from './svg-chord-align'
 import type { Midi, NoteSpeller, TimeSignature } from '@/shared/lib/music'
 import {
   layerNumber,
@@ -13,6 +14,17 @@ import {
   type StaffId,
   type StaffLabels,
   type HeadCredits,
+  DEFAULT_TEMPLATE,
+  frameTexts,
+  holdsMusic,
+  OUTSIDE_FRAME,
+  PAGES_MOST,
+  pageTemplateOf,
+  templateById,
+  templateIdOf,
+  type FrameFacts,
+  type LayoutPages,
+  type PageHeads,
 } from '@/shared/lib/notation'
 import type { ScoreLayout } from '../layout'
 import { balancedStarts, justifiable, pageFills } from './balance'
@@ -81,6 +93,7 @@ export async function drawScore(
       font: options.font,
       words: options.styles && textScale(pageTextOf(options.styles), 'words'),
       numbered: options.numbered,
+      style: options.style,
     })
     const sheet = host.ownerDocument.createElement('div')
     sheet.innerHTML = svg
@@ -88,15 +101,7 @@ export async function drawScore(
     if (!element) throw new Error('Verovio drew no score')
     if (options.numbered && score.pickup) element.querySelector('[id="m-0"] g.mNum')?.remove()
     if (options.styles) sizeMusicText(element, pageTextOf(options.styles))
-    if (options.style?.beamRests === 'stemlets') drawStemlets(element)
-    drawJazzMarks(element, score)
-    drawSmuflDirs(element)
-    centreFourBarRepeats(element)
-    restyleLines(element)
-    featherBeams(element)
-    liftBeams(element)
-    liftTies(element)
-    placeBarMarks(element, score.measures)
+    finishMusic(element, score, options.style)
     const systems = element.querySelectorAll('g.system').length
     return { sheet, element, systems, layout: layoutOf(element, score.measures, options.staves) }
   }
@@ -142,34 +147,63 @@ interface PageDrawing {
   readonly title: string
   readonly labels?: StaffLabels | undefined
   readonly credits?: HeadCredits | undefined
+  readonly copyright?: string | undefined
+  readonly layoutName?: string | undefined
+  readonly pages?: LayoutPages | undefined
+  readonly frameBreaks: boolean
+  readonly firstPage?: number
 }
 
-const pageMei = (score: Score, options: PageDrawing, systemStarts?: readonly number[]): string =>
+interface Run {
+  readonly bars: { readonly from: number; readonly to: number }
+  readonly heads: PageHeads
+}
+
+const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: readonly number[]) =>
   scoreToMei(score, {
     systemStarts,
+    bars: run.bars,
+    heads: run.heads,
     staves: options.staves,
     title: options.title,
     labels: options.labels,
-    systemBars: options.page.systemBars,
     chordPrint: options.page.chordPrint,
     style: options.page.style,
     credits: options.credits,
     styles: options.page.styles,
   })
 
-function creditsAside(element: SVGSVGElement, credits: HeadCredits | undefined) {
-  const words = credits?.words.length ?? 0
-  if (words === 0) return
-  const rows = [...element.querySelectorAll('g.pgHead tspan.rend[text-anchor="end"]')]
-  const heights = rows.map((row) => row.getAttribute('y') ?? '0')
-  rows.forEach((row, at) => {
-    const side = at < words ? at : at - words
-    row.setAttribute('y', heights[side] ?? '0')
-    if (at < words) {
-      row.setAttribute('x', '0')
-      row.setAttribute('text-anchor', 'start')
-    }
-  })
+const factsOf = (options: PageDrawing): FrameFacts => ({
+  flowTitle: options.title,
+  composer: options.credits?.music ?? [],
+  lyricist: options.credits?.words ?? [],
+  arranger: options.credits?.arranger ? [options.credits.arranger] : [],
+  copyright: options.copyright,
+  layoutName: options.layoutName,
+})
+
+function numberPage(element: SVGSVGElement, page: number) {
+  for (const number of element.querySelectorAll('g.pgHead tspan.num, g.pgFoot tspan.num'))
+    for (const text of number.querySelectorAll('tspan.text > tspan'))
+      text.textContent = String(page)
+  if (page % 2 === 1) return
+  for (const outside of element.querySelectorAll(`tspan.rend[id$="${OUTSIDE_FRAME}"]`)) {
+    outside.setAttribute('x', '0')
+    outside.setAttribute('text-anchor', 'start')
+  }
+}
+
+function finishMusic(element: SVGSVGElement, score: Score, style: NotationStyle | undefined) {
+  if (style?.beamRests === 'stemlets') drawStemlets(element)
+  drawJazzMarks(element, score)
+  drawSmuflDirs(element)
+  centreFourBarRepeats(element)
+  restyleLines(element)
+  featherBeams(element)
+  liftBeams(element)
+  liftTies(element)
+  placeBarMarks(element, score.measures)
+  alignChordSymbols(element, style?.chordAlign)
 }
 
 function scaleFontSizes(element: SVGSVGElement, selector: string, factor: number) {
@@ -188,27 +222,17 @@ function sizeMusicText(element: SVGSVGElement, text: PageText) {
   scaleFontSizes(element, 'g.dir [font-size]', textScale(text, 'text'))
 }
 
-function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) {
+function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, number: number) {
   const { page } = options
-  creditsAside(element, options.credits)
-  const text = pageTextOf(page.styles)
-  scaleFontSizes(element, 'g.pgHead [font-size]', textScale(text, 'title'))
-  sizeMusicText(element, text)
-  if (page.style.beamRests === 'stemlets') drawStemlets(element)
-  drawJazzMarks(element, score)
-  drawSmuflDirs(element)
-  centreFourBarRepeats(element)
-  restyleLines(element)
-  featherBeams(element)
-  liftBeams(element)
-  liftTies(element)
-  placeBarMarks(element, score.measures)
+  numberPage(element, number)
+  sizeMusicText(element, pageTextOf(page.styles))
+  finishMusic(element, score, page.style)
   markPitchClasses(element, score)
   shapeHeads(element, score)
   turnBeamlets(element, score)
   drawStresses(element)
   giveMarkLooks(element)
-  if (page.measureNumbers === 'none')
+  if (page.barNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
 }
 
@@ -222,15 +246,14 @@ function pageElement(svg: string, document: Document): SVGSVGElement {
 
 const PER_MM = 100
 
-async function engraveBalanced(score: Score, options: PageDrawing): Promise<string[]> {
-  const mei = pageMei(score, options)
+async function engraveBalanced(score: Score, options: PageDrawing, run: Run): Promise<string[]> {
+  const mei = pageMei(score, options, run)
   const { page } = options
-  if (page.systemBars) return engraveFilled(mei, { scale: 1, page })
   const natural = await engrave(mei, { scale: 1, page, natural: true })
   const available = (page.width - page.margins.left - page.margins.right) * PER_MM
   const starts = balancedStarts(natural, available)
   return starts
-    ? engraveFilled(pageMei(score, options, starts), { scale: 1, page, lines: true })
+    ? engraveFilled(pageMei(score, options, run, starts), { scale: 1, page, lines: true })
     : engraveFilled(mei, { scale: 1, page })
 }
 
@@ -246,12 +269,58 @@ async function engraveFilled(mei: string, options: EngraveOptions): Promise<stri
     : pages
 }
 
+const firstBar = (svg: string): number | undefined => {
+  const found = /id="m-(\d+)" class="measure/.exec(svg)?.[1]
+  return found === undefined ? undefined : Number(found)
+}
+
+function stripMusic(svg: string): string {
+  const element = pageElement(svg, document)
+  for (const system of element.querySelectorAll('g.system')) system.remove()
+  return new XMLSerializer().serializeToString(element)
+}
+
+async function engravedPages(score: Score, options: PageDrawing): Promise<string[]> {
+  const total = score.measures.length
+  const facts = factsOf(options)
+  const heads = (page: number): PageHeads => ({
+    first: frameTexts(pageTemplateOf(options.pages, page), facts, options.page.styles),
+    later: frameTexts(templateById(options.pages, DEFAULT_TEMPLATE), facts, options.page.styles),
+  })
+  const breaks = options.frameBreaks
+    ? score.measures.flatMap((measure, at) => (at > 0 && measure.frameBreak ? [at] : []))
+    : []
+  const pages: string[] = []
+  let from = 0
+  while (from < total && pages.length < PAGES_MOST) {
+    const number = pages.length + 1
+    if (!holdsMusic(pageTemplateOf(options.pages, number))) {
+      const [blank = ''] = await engrave(
+        pageMei(score, options, { bars: { from, to: from + 1 }, heads: heads(number) }),
+        { scale: 1, page: options.page },
+      )
+      pages.push(stripMusic(blank))
+      continue
+    }
+    const to = breaks.find((at) => at > from) ?? total
+    const run = await engraveBalanced(score, options, { bars: { from, to }, heads: heads(number) })
+    const own = run.findIndex(
+      (_, at) => at > 0 && templateIdOf(options.pages, number + at) !== DEFAULT_TEMPLATE,
+    )
+    const kept = own < 0 ? run : run.slice(0, own)
+    pages.push(...kept)
+    const next = own < 0 ? undefined : firstBar(run[own] ?? '')
+    from = next !== undefined && next > from ? next : to
+  }
+  return pages
+}
+
 export async function pageGraphics(score: Score, options: PageDrawing): Promise<string[]> {
-  const pages = await engraveBalanced(score, options)
+  const pages = await engravedPages(score, options)
   const serializer = new XMLSerializer()
-  return pages.map((svg) => {
+  return pages.map((svg, at) => {
     const element = pageElement(svg, document)
-    finishPage(element, score, options)
+    finishPage(element, score, options, (options.firstPage ?? 1) + at)
     markHidden(element, score, false)
     for (const mark of element.querySelectorAll('.mark-not-printed, .note-shape')) mark.remove()
     element.setAttribute('xmlns', SVG)

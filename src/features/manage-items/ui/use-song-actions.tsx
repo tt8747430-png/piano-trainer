@@ -21,12 +21,12 @@ export function useSongActions(entry: Entry): {
   const [moving, setMoving] = useState(false)
   const place = placeIn(layout, entry.id)
   const archived = place === 'archived'
-  const folder =
-    place && place !== 'archived' && place.folder
-      ? layout.folders.find((each) => each.id === place.folder)
+  const playlist =
+    place && place !== 'archived' && place.playlist
+      ? layout.playlists.find((each) => each.id === place.playlist)
       : undefined
   const movable = permits('moveOut', {
-    editable: folder === undefined || collections.editing(folder.id) !== undefined,
+    editable: playlist === undefined || collections.editing(playlist.id) !== undefined,
   })
   const actions: MenuAction[] = archived
     ? [
@@ -59,7 +59,7 @@ export function useSongActions(entry: Entry): {
     actions,
     sheet: (
       <MoveSheet
-        moving={moving ? { songs: [entry.id], folders: [] } : null}
+        moving={moving ? { songs: [entry.id], playlists: [] } : null}
         what={entryTitles(entry, locale).primary}
         onOpenChange={setMoving}
       />

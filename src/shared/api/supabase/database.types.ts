@@ -463,10 +463,10 @@ export interface Database {
           },
         ]
       }
-      shared_folders: {
+      shared_playlists: {
         Row: {
           can_edit: boolean
-          folder_key: string
+          playlist_key: string
           group_id: string
           id: string
           name: string
@@ -479,7 +479,7 @@ export interface Database {
         }
         Insert: {
           can_edit?: boolean
-          folder_key: string
+          playlist_key: string
           group_id: string
           id?: string
           name: string
@@ -499,7 +499,7 @@ export interface Database {
         }
         Relationships: [
           {
-            foreignKeyName: 'shared_folders_group_id_fkey'
+            foreignKeyName: 'shared_playlists_group_id_fkey'
             columns: ['group_id']
             isOneToOne: false
             referencedRelation: 'learner_groups'

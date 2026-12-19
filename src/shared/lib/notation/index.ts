@@ -10,6 +10,7 @@ export {
 export { withClef } from './clef'
 export { drawnAs } from './drawn'
 export { notate, staffClefAt, staffOf } from './notate'
+export { instrumentsPlaying } from './instrument-changes'
 export { openingOf } from './opening'
 export {
   clefIn,
@@ -19,8 +20,11 @@ export {
   PIANO_STAVES,
   singleStaff,
   staffPlace,
+  type DividedStaff,
+  type DivisiWords,
   type Duration,
   type Measure,
+  type SwitchingPlayer,
   type NoteValue,
   type Score,
   type ScoreSpan,
@@ -59,6 +63,7 @@ export {
 export { escapeXml } from './escape'
 export {
   scoreToMei,
+  timeHiddenFrom,
   type NextLine,
   type PrintedName,
   type StaffLabels,
@@ -81,6 +86,20 @@ export {
   type NotationStyle,
   type TupletBracket,
   type TupletNumber,
+  BEAM_SLANTS,
+  SLUR_CURVATURES,
+  CHORD_ALIGNS,
+  type ChordAlign,
+  ENGRAVING_RANGE,
+  ENGRAVING_MEASURES,
+  PERCENT_MEASURES,
+  MULTI_REST_STYLES,
+  KEY_CANCELLATIONS,
+  type KeyCancellation,
+  type MultiRestStyle,
+  type EngravingMeasure,
+  type BeamSlant,
+  type SlurCurvature,
 } from './beams'
 export { beatGrid, snapRange, type BeatMark } from './beats'
 export { noteIds } from './note-ids'
@@ -95,19 +114,36 @@ export {
   type StaffNaming,
 } from './short-names'
 export {
-  barMarkKey,
-  restKey,
+  barRef,
+  chordRef,
+  CHORD_ROW_REF,
+  CREDITS_REF,
+  ITEM_REF,
+  LABEL,
+  labelRef,
+  MOVE_REACH,
+  moveOf,
+  moveReach,
+  movedTo,
+  noteRef,
+  PART,
+  pedalRef,
+  REST,
   REST_PLACE,
-  CHORD_ROW,
-  chordKey,
-  LABEL_REACH,
-  labelReach,
-  labelKey,
-  type LabelShift,
-  type LabelShifts,
+  restPlace,
+  ROW,
+  sectionRef,
+  SYMBOL,
+  TEXT,
+  TITLE_REF,
+  verseRef,
   type MarkPlaces,
-} from './label-shift'
+  type Moves,
+  type MoveTarget,
+} from './moves'
+export { musicMoved } from './music-moved'
 export { spellSpan as spellRhythm, voiceGrid } from './rhythm'
+export { SYNCOPATIONS, type Syncopations } from './types'
 export {
   CHARACTER_FLAGS,
   CHARACTER_STYLE_IDS,
@@ -150,3 +186,33 @@ export {
   type TextSizing,
   type TextStyles,
 } from './text-styles'
+export {
+  BOX_MM,
+  isBuiltInTemplate,
+  DEFAULT_TEMPLATE,
+  FRAME_KINDS,
+  frameTexts,
+  holdsMusic,
+  holdsTitles,
+  laidPages,
+  withoutTitles,
+  type LaidPage,
+  isTemplateId,
+  knownTemplates,
+  ownTemplateOf,
+  PAGE_TOKEN,
+  pageNumbered,
+  PAGES_MOST,
+  pageTemplateOf,
+  savedLayoutPages,
+  TEMPLATE_KINDS,
+  templateById,
+  templateIdOf,
+  withOverride,
+  type FrameFacts,
+  type FrameText,
+  type LayoutPages,
+  type PageFrame,
+  type PageTemplate,
+} from './page-templates'
+export { OUTSIDE_FRAME, type PageHeads } from './running-heads'

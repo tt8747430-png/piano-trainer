@@ -17,6 +17,7 @@ export interface PieceMusic extends Pick<
   | 'key'
   | 'meter'
   | 'timeSymbol'
+  | 'timeHidden'
   | 'grouping'
   | 'tempoUnit'
   | 'tempoText'
@@ -36,10 +37,12 @@ export interface PieceMusic extends Pick<
   | 'pedal'
   | 'header'
   | 'notation'
+  | 'playback'
   | 'players'
   | 'groups'
   | 'layouts'
   | 'styles'
+  | 'flow'
 > {
   readonly title?: string
 }
@@ -53,6 +56,7 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     key: piece.key,
     meter: piece.meter,
     ...(piece.timeSymbol ? { timeSymbol: true } : {}),
+    ...(piece.timeHidden ? { timeHidden: true } : {}),
     ...(piece.grouping ? { grouping: piece.grouping } : {}),
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),
@@ -72,10 +76,12 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     ...(piece.pedal ? { pedal: piece.pedal } : {}),
     ...(header ? { header } : {}),
     ...(piece.notation ? { notation: piece.notation } : {}),
+    ...(piece.playback ? { playback: piece.playback } : {}),
     ...(piece.players ? { players: piece.players } : {}),
     ...(piece.groups ? { groups: piece.groups } : {}),
     ...(piece.layouts ? { layouts: piece.layouts } : {}),
     ...(piece.styles ? { styles: piece.styles } : {}),
+    ...(piece.flow ? { flow: piece.flow } : {}),
   }
 }
 
@@ -112,6 +118,7 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
       groups: music.groups,
       layouts: music.layouts,
       styles: music.styles,
+      flow: music.flow,
     },
     title,
   )
@@ -141,9 +148,11 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   JSON.stringify(a.groups ?? []) === JSON.stringify(b.groups ?? []) &&
   JSON.stringify(a.layouts ?? {}) === JSON.stringify(b.layouts ?? {}) &&
   JSON.stringify(a.styles ?? {}) === JSON.stringify(b.styles ?? {}) &&
+  JSON.stringify(a.flow ?? {}) === JSON.stringify(b.flow ?? {}) &&
   a.key === b.key &&
   a.meter === b.meter &&
   (a.timeSymbol ?? false) === (b.timeSymbol ?? false) &&
+  (a.timeHidden ?? false) === (b.timeHidden ?? false) &&
   (a.grouping ?? []).join('+') === (b.grouping ?? []).join('+') &&
   a.tempoUnit === b.tempoUnit &&
   a.tempoText === b.tempoText &&

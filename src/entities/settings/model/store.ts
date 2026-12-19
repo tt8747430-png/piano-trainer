@@ -1,3 +1,4 @@
+import { NAMING_LEVELS } from '@/shared/lib/music'
 import { BAR_SURFACES, DEFAULT_BARS, normaliseBar, type Bars } from './bars'
 import { SETTINGS_STEPS } from './steps'
 import type { StoreApi } from 'zustand/vanilla'
@@ -120,6 +121,7 @@ export function createSettingsStore({
       version: SETTINGS_VERSION,
       initial: {
         theme: 'system',
+        systemTextSize: true,
         locale: detectLocale(languages),
         practice: DEFAULT_PRACTICE,
         sound: DEFAULT_SOUND,
@@ -337,6 +339,7 @@ function chordFinderSettings(value: unknown): ChordFinderSettings {
     inKeys: typeof saved.inKeys === 'boolean' ? saved.inKeys : DEFAULT_CHORD_FINDER.inKeys,
     slash: typeof saved.slash === 'boolean' ? saved.slash : DEFAULT_CHORD_FINDER.slash,
     scale: saved.scale === true,
+    naming: NAMING_LEVELS.find((level) => level === saved.naming) ?? DEFAULT_CHORD_FINDER.naming,
     chords: Array.isArray(chords)
       ? chords
           .map(rememberedChord)
@@ -396,7 +399,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
   const saved = savedObject<ScoreViewSettings>(value)
   const switched = (
     key:
-      | 'chordNames'
+      | 'chordSymbols'
       | 'lyrics'
       | 'pinned'
       | 'keys'
@@ -419,7 +422,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     music: isMusicView(saved.music) ? saved.music : DEFAULT_SCORE_VIEW.music,
     diagramsStrip: switched('diagramsStrip'),
     gridBars: isGridBars(saved.gridBars) ? saved.gridBars : DEFAULT_SCORE_VIEW.gridBars,
-    chordNames: switched('chordNames'),
+    chordSymbols: switched('chordSymbols'),
     lyrics: switched('lyrics'),
     pinned: switched('pinned'),
     lyricsStrip: switched('lyricsStrip'),
@@ -515,6 +518,8 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
   const saved = savedObject<SettingsState>(persisted)
   return {
     theme: isTheme(saved.theme) ? saved.theme : current.theme,
+    systemTextSize:
+      typeof saved.systemTextSize === 'boolean' ? saved.systemTextSize : current.systemTextSize,
     locale: isLocale(saved.locale) ? saved.locale : current.locale,
     practice: practiceToggles(saved.practice),
     sound: soundSettings(saved.sound),

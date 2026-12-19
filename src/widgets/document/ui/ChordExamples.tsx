@@ -22,7 +22,7 @@ export function ChordExamples({
 }) {
   const { t } = useTranslation('music')
   const playback = usePlayback<number>()
-  const [chordNames, setChordNames] = useState(true)
+  const [chordSymbols, setChordSymbols] = useState(true)
   const [names, setNames] = useState(false)
   const examples = useMemo(
     () => symbols.map((symbol) => (melody ? placeUnder(symbol, melody) : placeExample(symbol))),
@@ -48,7 +48,7 @@ export function ChordExamples({
             score={staff.score}
             tempo={STAFF_TEMPO}
             names={names}
-            symbols={chordNames}
+            symbols={chordSymbols}
             barShown={(bar) => examples[bar]}
             onShow={onShow}
           />
@@ -59,15 +59,15 @@ export function ChordExamples({
           label={t('sheet.shown')}
           className="shrink-0 flex-col gap-1"
           value={[
-            ...(chordNames ? (['chords'] as const) : []),
+            ...(chordSymbols ? (['chords'] as const) : []),
             ...(names ? (['notes'] as const) : []),
           ]}
           options={[
-            { value: 'chords', label: t('sheet.chordNames'), icon: <SheetGlyph glyph="C7" /> },
+            { value: 'chords', label: t('sheet.chordSymbols'), icon: <SheetGlyph glyph="C7" /> },
             { value: 'notes', label: t('sheet.noteNames'), icon: <SheetGlyph glyph="C E" /> },
           ]}
           onChange={(shown) => {
-            setChordNames(shown.includes('chords'))
+            setChordSymbols(shown.includes('chords'))
             setNames(shown.includes('notes'))
           }}
         />

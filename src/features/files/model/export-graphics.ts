@@ -1,4 +1,7 @@
 import {
+  flowCasts,
+  focusFlow,
+  hasFlows,
   layoutOf,
   notationLayoutOf,
   partRef,
@@ -6,6 +9,8 @@ import {
   readDraft,
   type LayoutRef,
   type PieceMusic,
+  playerStaves,
+  type LayoutWords,
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileNamed, fileTitle } from '@/shared/lib'
 import {
@@ -48,6 +53,7 @@ export interface GraphicsNames {
   readonly pianoShort: string
   readonly credits: HeadCredits
   readonly files: GraphicsFileNames
+  readonly words: LayoutWords
 }
 
 interface GraphicsFileNames {
@@ -190,21 +196,78 @@ function labelsOf(score: Score, names: GraphicsNames): StaffLabels {
   }
 }
 
+interface FlowHead {
+  readonly title: string
+  readonly credits?: HeadCredits | undefined
+  readonly copyright?: string | undefined
+  readonly firstPage: number
+}
+
+async function flowPages(
+  music: PieceMusic,
+  names: GraphicsNames,
+  ref: LayoutRef,
+  head: FlowHead,
+): Promise<string[]> {
+  const draft = readDraft(music)
+  const layout = layoutOf(music, ref)
+  const score = notate(draftMusic(draft), notationLayoutOf(layout, names.words))
+  return pageGraphics(score, {
+    page: pageSetup(layout.format, music.notation, layout.kind, music.styles),
+    staves: score.staves,
+    title: head.title,
+    credits: head.credits,
+    copyright: head.copyright,
+    pages: layout.full.pages,
+    frameBreaks: layout.kind !== 'part',
+    labels: pageLabels(labelsOf(score, names), layout.full.staffNames),
+    firstPage: head.firstPage,
+  })
+}
+
+export const movementCredits = (flow: PieceMusic): HeadCredits | undefined => {
+  const { composer, lyricist, arranger } = flow.header ?? {}
+  return composer || lyricist || arranger
+    ? {
+        words: lyricist ? [lyricist] : [],
+        music: composer ? [composer] : [],
+        arranger: arranger ?? '',
+      }
+    : undefined
+}
+
 async function laidOutPages(
   music: PieceMusic,
   names: GraphicsNames,
   ref: LayoutRef,
 ): Promise<string[]> {
-  const draft = readDraft(music)
-  const layout = layoutOf(music, ref)
-  const score = notate(draftMusic(draft), notationLayoutOf(layout))
-  return pageGraphics(score, {
-    page: pageSetup(layout.format, music.notation, layout.kind, music.styles),
-    staves: score.staves,
+  const opening: FlowHead = {
     title: names.title,
     credits: names.credits,
-    labels: pageLabels(labelsOf(score, names), layout.full.staffNames),
-  })
+    copyright: music.header?.copyright,
+    firstPage: 1,
+  }
+  if (!hasFlows(music)) return flowPages(music, names, ref, opening)
+  const { format } = layoutOf(music, ref)
+  const shown = flowCasts(music).filter(
+    (cast) => format?.flows === undefined || format.flows.includes(cast.id),
+  )
+  const pages: string[] = []
+  for (const [at, cast] of shown.entries()) {
+    const flow = focusFlow(music, cast.id)
+    const heading = format?.flowHeading === false ? '' : (cast.title ?? '')
+    pages.push(
+      ...(await flowPages(
+        flow,
+        names,
+        ref,
+        at === 0
+          ? { ...opening, copyright: flow.header?.copyright }
+          : { title: heading, credits: movementCredits(flow), firstPage: pages.length + 1 },
+      )),
+    )
+  }
+  return pages
 }
 
 export async function exportGraphics(
@@ -216,7 +279,7 @@ export async function exportGraphics(
   if (format === 'parts') {
     const parts = await Promise.all(
       playersOf(music).map(async (player) => {
-        const [first] = player.staves
+        const [first] = playerStaves(player)
         const name =
           first !== undefined && isSingleStaff(first)
             ? (names.staffNames[staffPlace(first)] ?? names.piano)

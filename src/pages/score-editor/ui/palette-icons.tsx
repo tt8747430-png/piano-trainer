@@ -25,10 +25,10 @@ const STAFF = (
 
 export type BarKeyEdit = Exclude<
   BarEdit,
-  'insertEnd' | 'unroll' | 'trimEnd' | 'removeLines' | 'oneLine'
+  'insertEnd' | 'unroll' | 'trimEnd' | 'removeSystemBreaks' | 'oneSystem'
 >
 
-const BAR_ICONS: Readonly<Record<Exclude<BarKeyEdit, 'insert' | 'newLine'>, ReactNode>> = {
+const BAR_ICONS: Readonly<Record<Exclude<BarKeyEdit, 'insert' | 'systemBreak'>, ReactNode>> = {
   insertBefore: (
     <Icon>
       {STAFF}
@@ -78,7 +78,7 @@ const BAR_ICONS: Readonly<Record<Exclude<BarKeyEdit, 'insert' | 'newLine'>, Reac
   ),
 }
 
-export function BarIcon({ edit }: { edit: Exclude<BarKeyEdit, 'insert' | 'newLine'> }) {
+export function BarIcon({ edit }: { edit: Exclude<BarKeyEdit, 'insert' | 'systemBreak'> }) {
   return BAR_ICONS[edit]
 }
 

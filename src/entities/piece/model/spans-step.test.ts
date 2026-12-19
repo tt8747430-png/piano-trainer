@@ -37,7 +37,7 @@ describe('the step that turns slur and hairpin flags into spans', () => {
               to: { bar: 1, beat: '2' },
               side: 'above',
               dashed: true,
-              offsets: { slur: 3 },
+              offset: { slur: { x: 0, y: 3 } },
             },
             {
               kind: 'hairpin',

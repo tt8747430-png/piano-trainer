@@ -9,7 +9,7 @@ import { localeReady } from '@/shared/i18n'
 import type { SpelledNote } from '@/shared/lib/music'
 import '@/styles/index.css'
 import { ActionMenu } from './ActionMenu'
-import { ActSearch } from './ActSearch'
+import { ActionSearch } from './ActionSearch'
 import { BandModes, ModePanel, ModeScreen } from './Band'
 import { Choice } from './Choice'
 import { OctaveGrid } from './pickers/OctaveGrid'
@@ -172,10 +172,10 @@ function Search_() {
       <button type="button" onClick={() => setOpen(true)}>
         Find an action
       </button>
-      <ActSearch
+      <ActionSearch
         open={open}
         onOpenChange={setOpen}
-        acts={[
+        actions={[
           { id: 'copy', label: 'Copy', icon: Copy, run: () => {} },
           { id: 'print', label: 'Print', icon: Printer, run: () => {} },
           { id: 'search', label: 'Search the library', icon: Search, run: () => {} },

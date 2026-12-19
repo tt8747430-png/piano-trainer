@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, type PieceMusic } from '@/entities/piece'
 import { EDITOR_LETTERS } from '@/entities/settings'
-import { en } from '@/shared/i18n/locales/en'
-import { ru } from '@/shared/i18n/locales/ru'
+import enEditor from '@/shared/i18n/locales/en/editor.json'
+import enMusic from '@/shared/i18n/locales/en/music.json'
+import ruEditor from '@/shared/i18n/locales/ru/editor.json'
+import ruMusic from '@/shared/i18n/locales/ru/music.json'
 import { HELP_ROWS } from './command-help'
 import { capsOf, comboOf, combosOf } from './command-keys'
 import {
@@ -36,6 +38,9 @@ const wordIn = (words: object, text: EditorText): unknown => {
     return Object.entries(at).find(([name]) => name === part)?.[1]
   }, start)
 }
+
+const en = { editor: enEditor, music: enMusic }
+const ru = { editor: ruEditor, music: ruMusic }
 
 const MUSIC: PieceMusic = {
   key: 'C',

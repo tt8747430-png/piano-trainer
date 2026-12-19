@@ -200,12 +200,14 @@ export function scaleDifferences(
 export const kindComingDown = (kind: ScaleKind): ScaleKind =>
   kind === 'melodic' ? 'natural' : kind
 
-export const keyScale = (key: Key): ScaleKind => (key.minor ? 'natural' : 'major')
+export const keyScale = (key: Key): ScaleKind => key.mode ?? (key.minor ? 'natural' : 'major')
 
 export const keyTones = (key: Key): Tone[] =>
-  key.minor
-    ? [...spellScale(key.tonic, 'natural'), ...spellScale(key.tonic, 'melodic')]
-    : spellScale(key.tonic, 'major')
+  key.mode
+    ? spellScale(key.tonic, key.mode)
+    : key.minor
+      ? [...spellScale(key.tonic, 'natural'), ...spellScale(key.tonic, 'melodic')]
+      : spellScale(key.tonic, 'major')
 
 export function tonesInKey(tones: readonly Tone[], key: Key): boolean {
   const notes = keyTones(key)

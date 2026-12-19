@@ -53,6 +53,7 @@ import {
   hairpinQualifier,
   hairpinWords,
   spanVoice,
+  type Barline,
 } from '@/shared/lib/music'
 import {
   barStartOf,
@@ -78,6 +79,7 @@ import {
   wholeRun,
   type StyleLayers,
   type TextLook,
+  timeHiddenFrom,
 } from '@/shared/lib/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import {
@@ -94,9 +96,21 @@ import {
 } from './tables'
 import { tag, text } from './xml'
 
+interface MusicXmlInstrument {
+  readonly name: string
+  readonly change: string
+  readonly program?: number
+}
+
+interface MusicXmlDoubling {
+  readonly instruments: readonly MusicXmlInstrument[]
+  readonly playing: readonly number[]
+}
+
 interface MusicXmlPart {
   readonly staves: readonly StaffId[]
   readonly name: string
+  readonly doubling?: MusicXmlDoubling
 }
 
 interface MusicXmlGroup {
@@ -107,6 +121,8 @@ interface MusicXmlGroup {
 
 export interface MusicXmlOptions {
   readonly title?: string
+  readonly movement?: string
+  readonly opus?: string
   readonly composer?: string
   readonly lyricist?: string
   readonly arranger?: string
@@ -202,6 +218,42 @@ interface Part {
   readonly staves: readonly StaffId[]
   readonly name: string
   readonly printed: boolean
+  readonly doubling?: MusicXmlDoubling
+}
+
+const instrumentId = (part: Pick<Part, 'id'>, at: number) => `${part.id}-I${at + 1}`
+
+function scoreInstruments(part: Part): string {
+  if (part.doubling)
+    return part.doubling.instruments
+      .map((instrument, at) =>
+        tag(
+          'score-instrument',
+          { id: instrumentId(part, at) },
+          text('instrument-name', instrument.name),
+        ),
+      )
+      .concat(
+        part.doubling.instruments.map((instrument, at) =>
+          tag(
+            'midi-instrument',
+            { id: instrumentId(part, at) },
+            text('midi-channel', at + 1),
+            instrument.program === undefined ? '' : text('midi-program', instrument.program),
+          ),
+        ),
+      )
+      .join('')
+  if (part.staves.length < 2) return ''
+  return (
+    tag('score-instrument', { id: instrumentId(part, 0) }, text('instrument-name', part.name)) +
+    tag(
+      'midi-instrument',
+      { id: instrumentId(part, 0) },
+      text('midi-channel', 1),
+      text('midi-program', 1),
+    )
+  )
 }
 
 const stemsSet = (score: Score): boolean =>
@@ -248,7 +300,16 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
   })
   const given = options.parts?.flatMap((part) => {
     const staves = part.staves.filter((staff) => score.staves.includes(staff))
-    return staves.length > 0 ? [{ staves, name: part.name, printed: part.name !== '' }] : []
+    return staves.length > 0
+      ? [
+          {
+            staves,
+            name: part.name,
+            printed: part.name !== '',
+            ...(part.doubling ? { doubling: part.doubling } : {}),
+          },
+        ]
+      : []
   })
   const parts: Part[] = given
     ? given.map((part, i) => ({ id: `P${i + 1}`, ...part }))
@@ -288,15 +349,7 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
           part.printed
             ? text('part-name', part.name)
             : text('part-name', part.name, { 'print-object': 'no' }),
-          part.staves.length > 1
-            ? tag('score-instrument', { id: `${part.id}-I1` }, text('instrument-name', part.name)) +
-                tag(
-                  'midi-instrument',
-                  { id: `${part.id}-I1` },
-                  text('midi-channel', 1),
-                  text('midi-program', 1),
-                )
-            : '',
+          scoreInstruments(part),
         ) +
         groups.flatMap((group, n) => (group.to === at ? [groupTag(n + 1, 'stop')] : [])).join(''),
     )
@@ -332,8 +385,17 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
     '<?xml version="1.0" encoding="UTF-8" standalone="no"?>',
     '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">',
     '<score-partwise version="4.0">',
-    options.title ? tag('work', {}, text('work-title', options.title)) : '',
-    options.title ? text('movement-title', options.title) : '',
+    options.title || options.opus
+      ? tag(
+          'work',
+          {},
+          options.opus ? text('work-number', options.opus) : '',
+          options.title ? text('work-title', options.title) : '',
+        )
+      : '',
+    options.movement || options.title
+      ? text('movement-title', options.movement || options.title || '')
+      : '',
     identification,
     defaultsOf(options.page, score.concert !== undefined),
     tag('part-list', {}, partList),
@@ -453,6 +515,19 @@ const writtenTimes = (measures: readonly Measure[]): readonly TimeSignature[] =>
     [],
   )
 
+const BAR_STYLE: Readonly<Record<Barline, string>> = {
+  repeat: 'light-heavy',
+  final: 'light-heavy',
+  double: 'light-light',
+  dashed: 'dashed',
+  dotted: 'dotted',
+  heavy: 'heavy',
+  heavyDouble: 'heavy-heavy',
+  tick: 'tick',
+  short: 'short',
+  invisible: 'none',
+}
+
 class PartWriter {
   private readonly tied = new Map<StaffId, Map<number, Set<number>>>()
   private readonly carried = new Map<StaffId, Map<number, Set<number>>>()
@@ -467,6 +542,7 @@ class PartWriter {
   private readonly divisions: number
   private readonly rehearsals: ReadonlyMap<number, string>
   private readonly times: readonly TimeSignature[]
+  private readonly hiddenTimes: readonly boolean[]
 
   private readonly score: Score
   private readonly part: Part
@@ -483,6 +559,7 @@ class PartWriter {
     this.divisions = ticksOf({ value: 4, dots: 0 }, score.meter)
     this.rehearsals = rehearsalLetters(score.measures)
     this.times = writtenTimes(score.measures)
+    this.hiddenTimes = timeHiddenFrom(score)
     this.edges = spanEdges(score, part.staves)
   }
 
@@ -504,13 +581,37 @@ class PartWriter {
     return ticksOf({ value: time.unit, dots: 0 }, this.score.meter)
   }
 
+  private instrumentChange(measure: Measure, index: number): string[] {
+    const doubling = this.part.doubling
+    const now = doubling?.playing[index]
+    if (!doubling || index === 0 || now === undefined || now === doubling.playing[index - 1])
+      return []
+    const label = measure.labels?.find(
+      (each) => each.kind === 'instrument' && this.part.staves.includes(each.staff),
+    )
+    const offset = (label?.tick ?? measure.startTick) - measure.startTick
+    return [
+      direction(
+        'above',
+        text('words', doubling.instruments[now]?.change ?? ''),
+        offset > 0 ? text('offset', offset) : '',
+        tag('sound', {}, tag('instrument-change', { id: instrumentId(this.part, now) })),
+      ),
+    ]
+  }
+
+  private instrumentOf(measure: Measure): string {
+    const now = this.part.doubling?.playing[this.score.measures.indexOf(measure)]
+    return now === undefined ? '' : tag('instrument', { id: instrumentId(this.part, now) })
+  }
+
   private staffNumber(staff: StaffId) {
     return this.part.staves.length > 1 ? this.part.staves.indexOf(staff) + 1 : undefined
   }
 
   private measure(measure: Measure, index: number, number: number): string {
     const out: string[] = []
-    if (measure.pageBreak && index > 0) out.push(tag('print', { 'new-page': 'yes' }))
+    if (measure.frameBreak && index > 0) out.push(tag('print', { 'new-page': 'yes' }))
     else if (this.options.lineStarts?.includes(index) && index > 0)
       out.push(tag('print', { 'new-system': 'yes' }))
     const before = this.score.measures[index - 1]
@@ -524,6 +625,7 @@ class PartWriter {
     if (left) out.push(tag('barline', { location: 'left' }, left))
     out.push(this.attributes(measure, index))
     if (this.top) out.push(...this.headDirections(measure, index))
+    out.push(...this.instrumentChange(measure, index))
     const staves = this.part.staves
     const voices = staves.flatMap((staff, s) =>
       (measure.staves[staff] ?? []).map((voice, v) => ({
@@ -550,13 +652,7 @@ class PartWriter {
     if (index === this.score.measures.length - 1) out.push(...this.closeAll())
     const next = this.score.measures[index + 1]
     const right = [
-      measure.barline === 'repeat' || measure.barline === 'final'
-        ? tag('bar-style', {}, 'light-heavy')
-        : measure.barline === 'double'
-          ? tag('bar-style', {}, 'light-light')
-          : measure.barline
-            ? tag('bar-style', {}, measure.barline)
-            : '',
+      measure.barline ? tag('bar-style', {}, BAR_STYLE[measure.barline]) : '',
       measure.barFermata ? tag('fermata', { type: 'upright' }, '') : '',
       measure.ending !== undefined && !sameEnding(next, measure)
         ? tag('ending', {
@@ -669,7 +765,7 @@ class PartWriter {
             'key',
             {},
             text('fifths', keySignature(key)),
-            text('mode', key.open ? 'none' : key.minor ? 'minor' : 'major'),
+            text('mode', key.open ? 'none' : (key.mode ?? (key.minor ? 'minor' : 'major'))),
           )
         : ''
     const time = this.times[index] ?? measure.time
@@ -689,13 +785,19 @@ class PartWriter {
     const figures = time.grouping
       ? time.grouping.flatMap((beats) => [text('beats', beats), text('beat-type', time.unit)])
       : [text('beats', time.parts?.join('+') ?? time.count), text('beat-type', time.unit)]
-    const timeXml = timeChanged
-      ? tag(
-          'time',
-          { symbol: symbol === 'common' ? 'common' : symbol === 'cut' ? 'cut' : undefined },
-          ...figures,
-        )
-      : ''
+    const timeHidden = this.hiddenTimes[index] === true
+    const hides = timeHidden && (!before || this.hiddenTimes[index - 1] !== true)
+    const timeXml = timeHidden
+      ? hides
+        ? tag('time', {}, tag('senza-misura', {}))
+        : ''
+      : timeChanged || (before !== undefined && this.hiddenTimes[index - 1] === true)
+        ? tag(
+            'time',
+            { symbol: symbol === 'common' ? 'common' : symbol === 'cut' ? 'cut' : undefined },
+            ...figures,
+          )
+        : ''
     const clefs = this.part.staves
       .filter((staff) => !before || clefIn(before, staff) !== clefIn(measure, staff))
       .map((staff) => clefXml(clefIn(measure, staff), this.staffNumber(staff)))
@@ -929,6 +1031,7 @@ class PartWriter {
           normal: normalOf(index),
           whole,
           opening: event.tick === measure.startTick,
+          instrument: this.instrumentOf(measure),
         }),
       )
       const open = this.open.get(voice)
@@ -960,12 +1063,14 @@ class PartWriter {
       normal,
       whole,
       opening,
+      instrument,
     }: {
       beam: string | undefined
       tuplet: 'start' | 'stop' | undefined
       normal: string | undefined
       whole: boolean
       opening: boolean
+      instrument: string
     },
   ): string[] {
     const number = this.staffNumber(staff)
@@ -1029,6 +1134,7 @@ class PartWriter {
           {},
           tag('grace', grace.appoggiatura ? {} : { slash: 'yes' }),
           pitchXml(grace.midi, grace.spelled),
+          instrument,
           text('voice', voice),
           text('type', 'eighth'),
           grace.spelled.accidental === 0 ? '' : accidentalXml(grace.spelled.accidental),
@@ -1085,13 +1191,18 @@ class PartWriter {
           {
             'time-only': marks?.passes?.join(','),
             color: marks?.ink && INK_HEX[marks.ink],
-            dynamics: marks?.mute ? '0' : undefined,
+            dynamics: marks?.mute
+              ? '0'
+              : marks?.velocity === undefined
+                ? undefined
+                : String(Math.round((marks.velocity / FORTE_VELOCITY) * 100)),
           },
           first ? '' : '<chord/>',
           pitchXml(written.midi, written.spelled, marks?.quarter, marks?.microtone),
           text('duration', length),
           ends ? tag('tie', { type: 'stop' }) : '',
           written.tie ? tag('tie', { type: 'start' }) : '',
+          instrument,
           text('voice', voice),
           tag('type', marks?.cue ? { size: 'cue' } : {}, type),
           dots,
@@ -1169,8 +1280,8 @@ class PartWriter {
     }
     if (!marks) return out
     const shown = (kind: string) => {
-      const by = marks.offsets?.[kind]
-      const along = marks.shifts?.[kind]
+      const by = marks.offset?.[kind]?.y
+      const along = marks.offset?.[kind]?.x
       return {
         ...(along ? { 'relative-x': String(along * TENTHS_PER_HALF_SPACE) } : {}),
         ...(marks.hidden?.includes(kind) ? { 'print-object': 'no' } : {}),
@@ -1291,13 +1402,13 @@ class PartWriter {
       if (span.kind !== 'slur' || !stop) continue
       const number = this.slurNumbers.get(span)
       if (number === undefined) continue
-      const at = (span.offsets?.slur ?? 0) + (span.offsets?.slurTail ?? 0)
+      const at = (span.offset?.slur?.y ?? 0) + (span.offset?.slurTail?.y ?? 0)
       out.push(
         tag('slur', {
           type: 'stop',
           number,
           'relative-y': tenths(at),
-          'relative-x': tenths(span.shifts?.slur),
+          'relative-x': tenths(span.offset?.slur?.x),
         }),
       )
       this.slurNumbers.delete(span)
@@ -1313,9 +1424,9 @@ class PartWriter {
           placement: span.side,
           'line-type': span.dashed && 'dashed',
           'print-object': span.hidden && 'no',
-          'relative-y': tenths((span.offsets?.slur ?? 0) + (span.offsets?.slurHead ?? 0)),
-          'relative-x': tenths(span.shifts?.slur),
-          'bezier-y': tenths(span.offsets?.arch),
+          'relative-y': tenths((span.offset?.slur?.y ?? 0) + (span.offset?.slurHead?.y ?? 0)),
+          'relative-x': tenths(span.offset?.slur?.x),
+          'bezier-y': tenths(span.offset?.arch?.y),
         }),
       )
     }
@@ -1340,8 +1451,8 @@ class PartWriter {
             tag(span.words ? 'dashes' : 'wedge', {
               type: 'stop',
               number,
-              'relative-y': tenths(span.offsets?.hairpin),
-              'relative-x': tenths(span.shifts?.hairpin),
+              'relative-y': tenths(span.offset?.hairpin?.y),
+              'relative-x': tenths(span.offset?.hairpin?.x),
             }),
             placed(offset),
           ),
@@ -1373,8 +1484,8 @@ class PartWriter {
               number,
               niente: span.niente && 'yes',
               'print-object': span.hidden && 'no',
-              'relative-y': tenths(span.offsets?.hairpin),
-              'relative-x': tenths(span.shifts?.hairpin),
+              'relative-y': tenths(span.offset?.hairpin?.y),
+              'relative-x': tenths(span.offset?.hairpin?.x),
             }),
             placed(offset),
           ),
@@ -1584,6 +1695,8 @@ const ELEMENT_DYNAMICS: ReadonlySet<Dynamic> = new Set<Dynamic>([
   'fp',
   'pf',
 ])
+
+const FORTE_VELOCITY = 90
 
 const tenths = (halfSpaces: number | undefined): string | undefined =>
   halfSpaces ? String(halfSpaces * TENTHS_PER_HALF_SPACE) : undefined

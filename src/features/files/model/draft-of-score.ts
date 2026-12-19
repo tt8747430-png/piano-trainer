@@ -15,6 +15,9 @@ import {
   type DraftRest,
   type DraftSpan,
   type NoteLayer,
+  type Player,
+  instrumentNamed,
+  staffName,
 } from '@/entities/piece'
 import { SONG_SECTION_KINDS, sectionKindNamed } from '@/shared/lib/arrangement'
 import {
@@ -39,8 +42,9 @@ import {
   type Key,
   type Meter,
   type Tick,
+  type MeterChange,
 } from '@/shared/lib/music'
-import { singleStaff } from '@/shared/lib/notation'
+import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
 import { readSongFileData } from './app-data'
 
 export const LEFT_KINDS = [...LEFT_OUT, 'voices', 'clefs', 'lyrics', 'staves', 'tempo'] as const
@@ -232,6 +236,33 @@ function restsOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): D
   })
 }
 
+function playersOfParts(score: ReadScore, single: readonly number[]): Player[] {
+  return score.parts.flatMap((part): Player[] => {
+    const instruments = (part.instruments ?? []).flatMap((held) => {
+      const staves = held.staves.flatMap((staff) => {
+        const place = single.indexOf(staff)
+        return place < 0 ? [] : [singleStaff(place)]
+      })
+      const name = staves.length > 1 ? staffName(held.name) : undefined
+      return staves.length > 0
+        ? [{ instrument: instrumentNamed(held.name), staves, ...(name ? { name } : {}) }]
+        : []
+    })
+    const [first] = instruments
+    const [opening] = first?.staves ?? []
+    if (opening === undefined || instruments.length < 2) return []
+    const name = part.name === undefined ? undefined : staffName(part.name)
+    return [
+      {
+        id: `staff${isSingleStaff(opening) ? staffPlace(opening) : 0}`,
+        ...(name ? { name } : {}),
+        kind: 'solo',
+        instruments,
+      },
+    ]
+  })
+}
+
 export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCounts } {
   const leftOut: Partial<Record<LeftKind, number>> = { ...score.leftOut }
   const { form, pattern, methods, voiced } = formOf(score)
@@ -241,7 +272,9 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     const bars = voiced?.[hand]
     return bars ? (tick: Tick) => bars.has(barAt(tick)) : null
   }
-  const pianoPart = score.parts.findLast((part) => part.staves.length >= 2)
+  const pianoPart = score.parts.findLast(
+    (part) => part.staves.length >= 2 && part.instruments === undefined,
+  )
   const [rhStaff, lhStaff, ...more] = pianoPart?.staves ?? []
   const single = score.parts.flatMap((part) => (part === pianoPart ? more : part.staves))
   const end = score.bars.reduce((sum, bar) => sum + bar.ticks, 0)
@@ -260,9 +293,14 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const staves: DraftStaff[] = single.map((staff) => {
     const read = notesOn(staff)
     const placed = score.staves[staff]
-    const name =
-      score.parts[placed?.part ?? -1]?.staves.length === 1
-        ? score.parts[placed?.part ?? -1]?.name
+    const part = score.parts[placed?.part ?? -1]
+    const held = part?.instruments?.find((each) => each.staves.includes(staff))
+    const name = held
+      ? held.staves.length === 1
+        ? held.name
+        : undefined
+      : part?.staves.length === 1
+        ? part.name
         : undefined
     return {
       ...(name ? { name } : {}),
@@ -274,6 +312,8 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
       ),
     }
   })
+
+  const players = playersOfParts(score, single)
 
   const handClef = (staff: number | undefined, bar: ReadBar, index: number): Clef | undefined =>
     staff === undefined
@@ -304,8 +344,10 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         })
         const keyChange = bar.key && !sameKey(bar.key, key) ? bar.key : undefined
         const written = bar.grouping?.join('+')
-        const meterChange =
-          bar.meter && (bar.meter !== meter || written !== grouping)
+        const hiddenChange: MeterChange = { meter, hidden: true }
+        const meterChange = bar.timeHidden
+          ? hiddenChange
+          : bar.meter && (bar.meter !== meter || written !== grouping)
             ? {
                 meter: bar.meter,
                 ...(bar.grouping ? { grouping: bar.grouping } : {}),
@@ -362,6 +404,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     key: score.key,
     meter: score.meter,
     ...(score.timeSymbol ? { timeSymbol: true } : {}),
+    ...(score.timeHidden ? { timeHidden: true } : {}),
     ...(score.grouping ? { grouping: score.grouping } : {}),
     ...(score.tempoUnit ? { tempoUnit: score.tempoUnit } : {}),
     tempo: opening,
@@ -378,6 +421,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     spans,
     rests,
     pedal: score.pedal.filter(({ tick }) => tick <= end),
+    ...(players.length > 0 ? { players } : {}),
   }
   return { draft: choirSplit(draft), leftOut }
 }

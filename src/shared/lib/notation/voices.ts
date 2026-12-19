@@ -11,6 +11,7 @@ import {
   type OtherVoice,
   type SpelledNote,
   type Tick,
+  type Crossing,
 } from '@/shared/lib/music'
 import type { Stem } from './types'
 
@@ -18,7 +19,7 @@ export interface BarNote {
   readonly midi: Midi
   readonly spelled: SpelledNote
   readonly finger?: Finger
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
   readonly role?: ChordRole
   readonly marks?: NoteMarks

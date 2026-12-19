@@ -1,3 +1,4 @@
+import { COVER_PAINTS, COVER_PICTURES, type CoverLook } from '@/shared/ui'
 import type { StoreApi } from 'zustand/vanilla'
 import { isSongCollectionId, type PieceId } from '@/entities/piece/@x/library'
 import {
@@ -8,21 +9,23 @@ import {
   unionById,
   type SavingOptions,
 } from '@/shared/lib'
-import { isFolderId, nextFolderNumber, readCollection, type CollectionId } from './collection'
+import {
+  isMadeCollectionId,
+  nextCollectionNumber,
+  readCollection,
+  type CollectionId,
+} from './collection'
 import { LIBRARY_STEPS } from './steps'
 import {
-  FOLDER_PAINTS,
-  FOLDER_PICTURES,
-  folderName,
+  playlistName,
   isPieceIdText,
   LIBRARY_SORTS,
   SORT_DIRECTIONS,
-  MOST_FOLDERS,
+  MOST_PLAYLISTS,
   MOST_PIECES,
-  DEFAULT_FOLDER_LOOK,
+  DEFAULT_PLAYLIST_LOOK,
   type ArchiveEntry,
   type TrashedSong,
-  type FolderLook,
   type LibrarySort,
   type SortDirection,
   type Placement,
@@ -33,20 +36,20 @@ import {
 import { isEmptyDetails, sanitiseSongDetails, type SongDetails } from './song-details'
 
 export const LIBRARY_STORAGE_KEY = 'pt-library'
-export const LIBRARY_VERSION = 11
+export const LIBRARY_VERSION = 12
 
 export interface LibraryState {
   readonly collections: readonly SongCollection[]
   readonly placements: readonly Placement[]
-  readonly folderOrder: readonly CollectionId[]
+  readonly playlistOrder: readonly CollectionId[]
   readonly home: readonly PieceId[]
   readonly favourites: readonly PieceId[]
   readonly archive: readonly ArchiveEntry[]
   readonly trash: readonly TrashedSong[]
   readonly sort: LibrarySort
   readonly direction: SortDirection
-  readonly nextFolder: number
-  readonly songLooks: Partial<Record<PieceId, FolderLook>>
+  readonly nextPlaylist: number
+  readonly songLooks: Partial<Record<PieceId, CoverLook>>
   readonly songDetails: Partial<Record<PieceId, SongDetails>>
 }
 
@@ -55,14 +58,14 @@ export type LibraryStore = StoreApi<LibraryState>
 const INITIAL_LIBRARY: LibraryState = {
   collections: [],
   placements: [],
-  folderOrder: [],
+  playlistOrder: [],
   home: [],
   favourites: [],
   archive: [],
   trash: [],
   sort: 'played',
   direction: 'descending',
-  nextFolder: 1,
+  nextPlaylist: 1,
   songLooks: {},
   songDetails: {},
 }
@@ -81,13 +84,14 @@ export const createLibraryStore = (saving: SavingOptions = {}): LibraryStore =>
   )
 
 function songsIn(library: LibraryState): Set<PieceId> {
-  const folderSongs = (records: readonly ShelfRecord[]) => records.flatMap((record) => record.items)
+  const playlistSongs = (records: readonly ShelfRecord[]) =>
+    records.flatMap((record) => record.items)
   return new Set([
-    ...folderSongs(library.collections),
-    ...folderSongs(library.placements),
+    ...playlistSongs(library.collections),
+    ...playlistSongs(library.placements),
     ...library.home,
     ...library.archive.flatMap((entry) =>
-      entry.kind === 'song' ? [entry.id] : folderSongs([entry.folder, ...entry.subfolders]),
+      entry.kind === 'song' ? [entry.id] : playlistSongs([entry.playlist, ...entry.subplaylists]),
     ),
     ...library.trash.map((song) => song.id),
   ])
@@ -112,24 +116,24 @@ function mergeLibrary(recovered: LibraryState, current: LibraryState): LibrarySt
       recovered.placements.map(unplacedIn),
       (placement) => placement.id,
     ),
-    folderOrder: [...current.folderOrder, ...recovered.folderOrder],
+    playlistOrder: [...current.playlistOrder, ...recovered.playlistOrder],
     home: [...current.home, ...unplaced(recovered.home)],
     favourites: [...current.favourites, ...recovered.favourites],
     archive: [
       ...current.archive,
-      ...recovered.archive.filter((entry) => entry.kind === 'folder' || !placed.has(entry.id)),
+      ...recovered.archive.filter((entry) => entry.kind === 'playlist' || !placed.has(entry.id)),
     ],
     trash: [...current.trash, ...recovered.trash.filter((song) => !placed.has(song.id))],
-    nextFolder: Math.max(current.nextFolder, recovered.nextFolder),
+    nextPlaylist: Math.max(current.nextPlaylist, recovered.nextPlaylist),
     songLooks: { ...recovered.songLooks, ...current.songLooks },
     songDetails: { ...recovered.songDetails, ...current.songDetails },
   })
 }
 
 const isShelfId = (value: unknown): value is CollectionId =>
-  isFolderId(value) || isSongCollectionId(value)
-const isPicture = isOneOf(FOLDER_PICTURES)
-const isPaint = isOneOf(FOLDER_PAINTS)
+  isMadeCollectionId(value) || isSongCollectionId(value)
+const isPicture = isOneOf(COVER_PICTURES)
+const isPaint = isOneOf(COVER_PAINTS)
 const isSort = isOneOf(LIBRARY_SORTS)
 const isDirection = isOneOf(SORT_DIRECTIONS)
 
@@ -139,7 +143,7 @@ const songsOf = (saved: unknown, taken: Set<PieceId>): PieceId[] =>
     .slice(0, MOST_PIECES)
 
 const SONG_COLLECTION_RULES = {
-  name: (value: unknown) => (typeof value === 'string' ? folderName(value) : null),
+  name: (value: unknown) => (typeof value === 'string' ? playlistName(value) : null),
   isItem: isPieceIdText,
   isParent: isShelfId,
   most: MOST_PIECES,
@@ -152,8 +156,8 @@ function collectionOf(saved: unknown, taken: Set<PieceId>): SongCollection | nul
   return {
     ...collection,
     look: {
-      picture: isPicture(look.picture) ? look.picture : DEFAULT_FOLDER_LOOK.picture,
-      paint: isPaint(look.paint) ? look.paint : DEFAULT_FOLDER_LOOK.paint,
+      picture: isPicture(look.picture) ? look.picture : DEFAULT_PLAYLIST_LOOK.picture,
+      paint: isPaint(look.paint) ? look.paint : DEFAULT_PLAYLIST_LOOK.paint,
     },
   }
 }
@@ -174,7 +178,10 @@ const indexOf = (value: unknown): number =>
 
 function placeOf(saved: unknown): SongPlace {
   const place = savedObject<SongPlace>(saved)
-  return { folder: isShelfId(place.folder) ? place.folder : null, index: indexOf(place.index) }
+  return {
+    playlist: isShelfId(place.playlist) ? place.playlist : null,
+    index: indexOf(place.index),
+  }
 }
 
 function songDetailsOf(saved: unknown): Partial<Record<PieceId, SongDetails>> {
@@ -187,9 +194,9 @@ function songDetailsOf(saved: unknown): Partial<Record<PieceId, SongDetails>> {
   return kept
 }
 
-function songLooksOf(saved: unknown): Partial<Record<PieceId, FolderLook>> {
+function songLooksOf(saved: unknown): Partial<Record<PieceId, CoverLook>> {
   if (!isRecord(saved)) return {}
-  const looks: Partial<Record<PieceId, FolderLook>> = {}
+  const looks: Partial<Record<PieceId, CoverLook>> = {}
   for (const [id, look] of Object.entries(saved))
     if (isPieceIdText(id) && isRecord(look) && isPicture(look.picture) && isPaint(look.paint))
       looks[id] = { picture: look.picture, paint: look.paint }
@@ -205,7 +212,7 @@ function sanitize(persisted: unknown): LibraryState {
   const kept: ShelfRecord[] = []
   const once = <R extends ShelfRecord>(record: R | null): record is R =>
     record !== null &&
-    kept.length < MOST_FOLDERS &&
+    kept.length < MOST_PLAYLISTS &&
     !kept.some((each) => each.id === record.id) &&
     kept.push(record) > 0
   const collections = (Array.isArray(saved.collections) ? saved.collections : [])
@@ -222,13 +229,19 @@ function sanitize(persisted: unknown): LibraryState {
         const [id] = songsOf([value.id], songs)
         return id ? [{ kind: 'song', id, from: placeOf(value.from), at: timeOf(value.at) }] : []
       }
-      const folder = value.kind === 'folder' ? recordOf(value.folder, songs) : null
-      if (!once(folder)) return []
-      const subfolders = (Array.isArray(value.subfolders) ? value.subfolders : [])
+      const playlist = value.kind === 'playlist' ? recordOf(value.playlist, songs) : null
+      if (!once(playlist)) return []
+      const subplaylists = (Array.isArray(value.subplaylists) ? value.subplaylists : [])
         .map((each) => recordOf(each, songs))
         .filter(once)
       return [
-        { kind: 'folder', folder, subfolders, index: indexOf(value.index), at: timeOf(value.at) },
+        {
+          kind: 'playlist',
+          playlist,
+          subplaylists,
+          index: indexOf(value.index),
+          at: timeOf(value.at),
+        },
       ]
     },
   )
@@ -238,22 +251,22 @@ function sanitize(persisted: unknown): LibraryState {
     return id ? [{ id, from: placeOf(value.from), at: timeOf(value.at) }] : []
   })
   const shelved = new Set(kept.map((record) => record.id))
-  const folderOrder = (Array.isArray(saved.folderOrder) ? saved.folderOrder : []).filter(
+  const playlistOrder = (Array.isArray(saved.playlistOrder) ? saved.playlistOrder : []).filter(
     (id, at, all): id is CollectionId => isShelfId(id) && shelved.has(id) && all.indexOf(id) === at,
   )
   return {
     collections,
     placements,
-    folderOrder,
+    playlistOrder,
     home,
     favourites: songsOf(saved.favourites, new Set()),
     archive: archive.slice(0, MOST_PIECES),
     trash: trash.slice(0, MOST_PIECES),
     sort: isSort(saved.sort) ? saved.sort : INITIAL_LIBRARY.sort,
     direction: isDirection(saved.direction) ? saved.direction : INITIAL_LIBRARY.direction,
-    nextFolder: nextFolderNumber(
-      kept.filter((record) => isFolderId(record.id)),
-      saved.nextFolder,
+    nextPlaylist: nextCollectionNumber(
+      kept.filter((record) => isMadeCollectionId(record.id)),
+      saved.nextPlaylist,
     ),
     songLooks: songLooksOf(saved.songLooks),
     songDetails: songDetailsOf(saved.songDetails),

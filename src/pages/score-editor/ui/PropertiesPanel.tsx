@@ -12,9 +12,9 @@ import {
   hideable,
   isHidden,
   markPlacement,
-  markShiftOf,
   nudgeable,
-  offsetOf,
+  markOffsetOf,
+  movedLocally,
   spellNotesAcross,
   tempoChangeAt,
   type EditorAction,
@@ -41,6 +41,7 @@ import {
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
 import { COARSE_REACH, ControlsPanel, Choice } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
@@ -74,6 +75,7 @@ interface Row {
   readonly value?: string | null
   readonly note?: string
   readonly shown?: boolean
+  readonly acts?: readonly { readonly label: string; readonly act: EditorAction }[]
 }
 
 const PANEL_FLAGS = [
@@ -91,6 +93,7 @@ const PANEL_FLAGS = [
   'tupletNoNumber',
   'dynamicEditorial',
   'dynamicLinked',
+  'dynamicVoice',
   'tupletNoBracket',
   'beamCentred',
   'beamletLeft',
@@ -188,8 +191,10 @@ const read = (state: EditorState) => {
     hideable: hideable(mark),
     hidden: mark !== null && isHidden(state.draft, mark),
     nudgeable: nudgeable(mark),
-    offset: mark === null ? 0 : offsetOf(state.draft, mark),
-    shift: mark === null ? 0 : markShiftOf(state.draft, mark),
+    offset: mark === null ? 0 : markOffsetOf(state.draft, mark).y,
+    shift: mark === null ? 0 : markOffsetOf(state.draft, mark).x,
+    scope: state.moveScope,
+    local: mark !== null && movedLocally(state.draft, mark),
     stemSet: notes.some((n) => n.marks?.stem !== undefined),
     stem: stems.size === 1 ? [...stems][0] : null,
     headSet: notes.some((n) => n.marks?.head !== undefined),
@@ -207,6 +212,7 @@ const read = (state: EditorState) => {
     tupletNoNumber: flaggedAs('tupletNoNumber')(state),
     dynamicEditorial: flaggedAs('dynamicEditorial')(state),
     dynamicLinked: flaggedAs('dynamicLinked')(state),
+    dynamicVoice: flaggedAs('dynamicVoice')(state),
     tupletNoBracket: flaggedAs('tupletNoBracket')(state),
     pocoAPoco: spanFlaggedAs('pocoAPoco')(state),
     speedSet: notes.some((n) => n.marks?.finalSpeed !== undefined),
@@ -313,12 +319,26 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
             id: 'offset',
             group: 'common' as const,
             label: t('properties.offset'),
-            active: now.offset !== 0 || now.shift !== 0,
+            active: now.offset !== 0 || now.shift !== 0 || now.local,
             clear: { type: 'resetPosition' } as const,
-            note: t('properties.offsetValue', {
+            note: t(now.local ? 'properties.offsetLocal' : 'properties.offsetValue', {
               x: formatSpaces(now.shift),
               y: formatSpaces(now.offset),
             }),
+            acts: [
+              ...(now.local
+                ? [
+                    {
+                      label: t('properties.applyToAllLayouts'),
+                      act: { type: 'moveToAllLayouts' } as const,
+                    },
+                  ]
+                : []),
+              {
+                label: t('properties.resetInAllLayouts'),
+                act: { type: 'resetPosition', everywhere: true } as const,
+              },
+            ],
           },
         ]
       : []),
@@ -444,6 +464,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     tempoFlag('wordOnly', now.tempoWordOnly, t('tempoWordOnly')),
     flag('dynamicEditorial', 'dynamics', t('dynamicEditorial')),
     flag('dynamicLinked', 'dynamics', t('dynamicLinked')),
+    flag('dynamicVoice', 'dynamics', t('dynamicVoice')),
     spanFlag('niente', 'dynamics', t('niente')),
     spanFlag('words', 'dynamics', t('hairpinWords')),
     spanFlag('pocoAPoco', 'dynamics', t('pocoAPoco')),
@@ -532,6 +553,18 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
           ]}
           onChange={(value) => setActiveOnly(value === 'active')}
         />
+        <Choice
+          size="dense"
+          label={t('properties.scope')}
+          value={now.scope}
+          options={[
+            { value: 'local', label: t('properties.local') },
+            { value: 'global', label: t('properties.global') },
+          ]}
+          onChange={(value) =>
+            actions.dispatch({ type: 'moveScope', scope: value === 'local' ? 'local' : 'global' })
+          }
+        />
       </div>
       {now.chosen ? (
         <div className={cn('flex min-w-0 flex-1 overflow-auto', stacked && 'flex-col')}>
@@ -573,6 +606,18 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
                         }}
                       />
                     ) : null}
+                    {row.active
+                      ? row.acts?.map((each) => (
+                          <Button
+                            key={each.label}
+                            variant="quiet"
+                            className="lg:h-10"
+                            onClick={() => actions.dispatch(each.act)}
+                          >
+                            {each.label}
+                          </Button>
+                        ))
+                      : null}
                   </div>
                 ))}
               </section>

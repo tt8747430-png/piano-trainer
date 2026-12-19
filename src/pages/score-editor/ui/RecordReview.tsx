@@ -44,7 +44,7 @@ export function RecordReview({ take }: { take: Take }) {
   const grids = useMemo(() => reviewGrids(take.meter), [take.meter])
   const [chosen, setChosen] = useState(EIGHTH)
   const grid = grids.find((each) => gridKey(each) === chosen) ?? grids[0]
-  const [raw, setRaw] = useState(true)
+  const [played, setPlayed] = useState(true)
   const [notateChoice, setNotateChoice] = useState<Required<QuantiseChoice>>({
     fillGaps: true,
     graces: true,
@@ -96,7 +96,7 @@ export function RecordReview({ take }: { take: Take }) {
           playing={play.playing}
           onPlayFrom={(bar) => play.playFrom(take, bar)}
           quantised={handed}
-          raw={raw}
+          played={played}
           split={piano && !automatic ? { key: split, onChange: setSplit } : undefined}
         />
       </section>
@@ -124,9 +124,9 @@ export function RecordReview({ take }: { take: Take }) {
         ))}
         <Row
           as="switch"
-          title={t('review.hideRaw')}
-          checked={!raw}
-          onCheckedChange={(on) => setRaw(!on)}
+          title={t('review.hidePlayed')}
+          checked={!played}
+          onCheckedChange={(on) => setPlayed(!on)}
         />
         <Row
           as="switch"

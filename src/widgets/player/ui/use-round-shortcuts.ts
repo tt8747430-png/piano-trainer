@@ -14,11 +14,11 @@ const PLACES = [
 ]
 
 export function useRoundShortcuts({
-  act,
+  action,
   answers,
   hear,
 }: {
-  act: (() => void) | null
+  action: (() => void) | null
   answers: readonly (() => void)[]
   hear: (() => void) | null
 }): void {
@@ -30,7 +30,7 @@ export function useRoundShortcuts({
       : []
   })
   useShortcuts(t('shortcuts.group'), [
-    ...(act ? [{ label: t('shortcuts.act'), combo: { key: 'Enter' }, run: act }] : []),
+    ...(action ? [{ label: t('shortcuts.action'), combo: { key: 'Enter' }, run: action }] : []),
     ...chosen,
     ...(chosen.length > 0 ? [{ label: t('shortcuts.answer'), shown: ['1', '–', '9'] }] : []),
     ...(hear ? [{ label: t('shortcuts.hear'), combo: { code: 'KeyR' }, run: hear }] : []),

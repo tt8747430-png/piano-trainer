@@ -31,7 +31,7 @@ const BAR_COMMANDS = {
   delete: 'score/bar-delete',
   split: 'score/bar-split',
   join: 'score/bar-join',
-  newLine: 'score/new-line',
+  systemBreak: 'score/system-break',
   newSection: 'score/new-section',
 } as const satisfies Readonly<Record<BarKeyEdit, CommandId>>
 
@@ -137,7 +137,7 @@ function BarKeys() {
         <span aria-hidden className="text-sm font-semibold">
           {t('bars.insertSign')}
         </span>
-      ) : edit === 'newLine' ? (
+      ) : edit === 'systemBreak' ? (
         <span aria-hidden className="text-[1.0625rem] font-semibold">
           ↵
         </span>
@@ -157,13 +157,13 @@ function BarKeys() {
           <path d="M3 6v12 M10 6v12 M21 6v12 M13.5 9.5l5 5 M18.5 9.5l-5 5" />
         </Drawn>
       </CommandKey>
-      {barKey('newLine')}
-      <CommandKey command="score/remove-lines">
+      {barKey('systemBreak')}
+      <CommandKey command="score/remove-system-breaks">
         <Drawn width={1.5}>
           <path d="M19 6v5a3 3 0 0 1-3 3H6 M9 11l-3 3 3 3 M4 20L20 4" />
         </Drawn>
       </CommandKey>
-      <CommandKey command="score/page-break">
+      <CommandKey command="score/frame-break">
         <Drawn width={1.5}>
           <path d="M6 3h8l4 4v14H6z M14 3v4h4" />
           <path d="M15 11v4h-6 M11 13l-2 2 2 2" />

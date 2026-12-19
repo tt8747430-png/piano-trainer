@@ -12,6 +12,6 @@ export function SongsPage() {
 export function AllSongsPage() {
   const search = useSearch({ from: '/shell/songs/all' })
   return (
-    <LibraryScreen folder={null} filter={search} all={search.favourites ? 'favourites' : 'all'} />
+    <LibraryScreen playlist={null} filter={search} all={search.favourites ? 'favourites' : 'all'} />
   )
 }

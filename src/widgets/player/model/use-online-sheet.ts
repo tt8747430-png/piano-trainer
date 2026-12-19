@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { selectSaved, useChordSheets, useChordSheetsStoreApi } from '@/entities/chord-sheet'
+import { usePieces, usePiecesStoreApi } from '@/entities/piece'
 import { sendUnsent, takeOnline } from '@/features/share'
 import type { LivePlace, SheetLine } from '@/shared/api/chord-share'
 import { useChordShare } from '@/shared/lib/chord-share'
@@ -18,15 +18,16 @@ export function useOnlineSheet(
   beat: number | null,
 ): OnlineSheetState {
   const port = useChordShare()
-  const store = useChordSheetsStoreApi()
-  const linkId = useChordSheets(selectSaved(sheetId))?.online?.id
+  const store = usePiecesStoreApi()
+  const linkId = usePieces((state) =>
+    sheetId === undefined ? undefined : state.chordTracks.links[sheetId]?.id,
+  )
   const [remote, setRemote] = useState<LivePlace | null>(null)
   const line = useRef<SheetLine | null>(null)
 
   useEffect(() => {
     if (sheetId === undefined || linkId === undefined) return
-    const revision = () =>
-      store.getState().sheets.find((sheet) => sheet.id === sheetId)?.online?.revision ?? 0
+    const revision = () => store.getState().chordTracks.links[sheetId]?.revision ?? 0
     let reading = false
     let again = false
     const catchUp = async (): Promise<void> => {

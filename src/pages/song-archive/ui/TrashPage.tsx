@@ -45,7 +45,7 @@ export function TrashPage() {
         when={t('table.deleted')}
         search={t('trash.search')}
         items={items}
-        count={t('folder.songCount', { count: items.length })}
+        count={t('playlist.songCount', { count: items.length })}
         empty={<TrashEmpty />}
         acts={{
           restoreIcon: RotateCcw,

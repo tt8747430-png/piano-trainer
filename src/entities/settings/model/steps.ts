@@ -116,6 +116,37 @@ export const personalLibraryFoldRenamed = (saved: unknown): unknown =>
       }
     : saved
 
+const RENAMED_FOLDS: Readonly<Record<string, string>> = { 'palette.measures': 'palette.bars' }
+
+export function barsAndChordSymbolsRenamed(saved: unknown): unknown {
+  if (!isRecord(saved)) return saved
+  const { scoreView, paletteCategory, foldedSections } = saved
+  const view =
+    isRecord(scoreView) && 'chordNames' in scoreView
+      ? (({ chordNames, ...rest }) => ({ ...rest, chordSymbols: chordNames }))(scoreView)
+      : scoreView
+  return {
+    ...saved,
+    ...(scoreView === undefined ? {} : { scoreView: view }),
+    ...(paletteCategory === 'measures' ? { paletteCategory: 'bars' } : {}),
+    ...(Array.isArray(foldedSections)
+      ? {
+          foldedSections: foldedSections.map((id: unknown) =>
+            typeof id === 'string' ? (RENAMED_FOLDS[id] ?? id) : id,
+          ),
+        }
+      : {}),
+  }
+}
+
+const PLAYLIST_BARS: Readonly<Record<string, string>> = {
+  'swipe.folders.leading': 'swipe.playlists.leading',
+  'swipe.folders.trailing': 'swipe.playlists.trailing',
+}
+
+export const playlistBarsRenamed = withGroup('bars', (bars) =>
+  Object.fromEntries(Object.entries(bars).map(([key, bar]) => [PLAYLIST_BARS[key] ?? key, bar])),
+)
 const PALETTE_NAMES_AS_COMMANDS: Readonly<Record<string, string>> = {
   hundredTwentyEighth: 'score/value-hundredTwentyEighth',
   sixtyFourth: 'score/value-sixtyFourth',
@@ -176,7 +207,8 @@ const PALETTE_NAMES_AS_COMMANDS: Readonly<Record<string, string>> = {
   barEnd: 'score/bar-end',
   barDelete: 'score/bar-delete',
   removeTime: 'score/remove-time',
-  newLine: 'score/new-line',
+  newLine: 'score/system-break',
+  systemBreak: 'score/system-break',
   repeatStart: 'score/repeat-start',
   repeatEnd: 'score/repeat-end',
   rehearsalMark: 'score/rehearsal-mark',
@@ -338,5 +370,9 @@ export const SETTINGS_STEPS = {
   79: latencyAdded,
   80: transposingFoldedIntoLayouts,
   81: personalLibraryFoldRenamed,
-  82: paletteNamesBecomeCommands,
+  82: barsAndChordSymbolsRenamed,
+  83: unchangedSave,
+  84: unchangedSave,
+  85: playlistBarsRenamed,
+  86: paletteNamesBecomeCommands,
 } as const

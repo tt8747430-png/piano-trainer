@@ -129,7 +129,7 @@
     {
       "combo": "mod+alt+KeyS",
       "caps": ["⌘", "⌥", "S"],
-      "does": { "type": "bars", "edit": "newLine" }
+      "does": { "type": "bars", "edit": "systemBreak" }
     },
     {
       "combo": "alt+shift+BracketLeft",
@@ -179,8 +179,8 @@
       "caps": ["⌥", "⇧", "V"],
       "does": { "type": "voice", "create": "slash" }
     },
-    { "combo": "KeyN", "caps": ["N"], "does": { "type": "cross", "to": "upper" } },
-    { "combo": "KeyM", "caps": ["M"], "does": { "type": "cross", "to": "lower" } },
+    { "combo": "KeyN", "caps": ["N"], "does": { "type": "cross", "to": "above" } },
+    { "combo": "KeyM", "caps": ["M"], "does": { "type": "cross", "to": "below" } },
     { "combo": "KeyP", "caps": ["P"], "does": { "type": "play" } },
     { "combo": "shift+Space", "caps": ["⇧", "Space"], "does": { "type": "replay" } },
     {
@@ -365,7 +365,7 @@
     {
       "combo": "mod+alt+KeyS",
       "caps": ["Ctrl", "Alt", "S"],
-      "does": { "type": "bars", "edit": "newLine" }
+      "does": { "type": "bars", "edit": "systemBreak" }
     },
     {
       "combo": "alt+shift+BracketLeft",
@@ -423,8 +423,8 @@
       "caps": ["Alt", "Shift", "V"],
       "does": { "type": "voice", "create": "slash" }
     },
-    { "combo": "KeyN", "caps": ["N"], "does": { "type": "cross", "to": "upper" } },
-    { "combo": "KeyM", "caps": ["M"], "does": { "type": "cross", "to": "lower" } },
+    { "combo": "KeyN", "caps": ["N"], "does": { "type": "cross", "to": "above" } },
+    { "combo": "KeyM", "caps": ["M"], "does": { "type": "cross", "to": "below" } },
     { "combo": "KeyP", "caps": ["P"], "does": { "type": "play" } },
     { "combo": "shift+Space", "caps": ["Shift", "Space"], "does": { "type": "replay" } },
     {
@@ -631,7 +631,7 @@
     {
       "combo": "mod+alt+KeyS",
       "caps": ["⌘", "⌥", "S"],
-      "does": { "type": "bars", "edit": "newLine" }
+      "does": { "type": "bars", "edit": "systemBreak" }
     },
     {
       "combo": "alt+shift+BracketLeft",
@@ -678,12 +678,12 @@
     {
       "combo": "mod+shift+ArrowUp",
       "caps": ["⌘", "⇧", "↑"],
-      "does": { "type": "cross", "to": "upper" }
+      "does": { "type": "cross", "to": "above" }
     },
     {
       "combo": "mod+shift+ArrowDown",
       "caps": ["⌘", "⇧", "↓"],
-      "does": { "type": "cross", "to": "lower" }
+      "does": { "type": "cross", "to": "below" }
     },
     { "combo": "shift+Space", "caps": ["⇧", "Space"], "does": { "type": "replay" } },
     {
@@ -870,7 +870,7 @@
     {
       "combo": "mod+alt+KeyS",
       "caps": ["Ctrl", "Alt", "S"],
-      "does": { "type": "bars", "edit": "newLine" }
+      "does": { "type": "bars", "edit": "systemBreak" }
     },
     {
       "combo": "alt+shift+BracketLeft",
@@ -921,12 +921,12 @@
     {
       "combo": "mod+shift+ArrowUp",
       "caps": ["Ctrl", "Shift", "↑"],
-      "does": { "type": "cross", "to": "upper" }
+      "does": { "type": "cross", "to": "above" }
     },
     {
       "combo": "mod+shift+ArrowDown",
       "caps": ["Ctrl", "Shift", "↓"],
-      "does": { "type": "cross", "to": "lower" }
+      "does": { "type": "cross", "to": "below" }
     },
     { "combo": "shift+Space", "caps": ["Shift", "Space"], "does": { "type": "replay" } },
     {

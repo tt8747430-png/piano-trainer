@@ -15,9 +15,9 @@ import {
   type Chord,
 } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { wizardOf } from '../model/chord-wizard'
+import { builderOf } from '../model/chord-builder'
 import { useFieldText } from '../model/use-field-text'
-import { ChordWizard } from './ChordWizard'
+import { ChordBuilder } from './ChordBuilder'
 import { SheetField } from './SheetField'
 
 const SHOWN = 6
@@ -58,12 +58,12 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
     dispatch({ type: 'move', by: 'step', direction: 1 })
   }
   const offered = chordSuggestions(draft, caret, text === shown ? '' : text).slice(0, SHOWN)
-  const [wizard, setWizard] = useState(false)
+  const [builder, setBuilder] = useState(false)
   const [active, setActive] = useState<number | null>(null)
   const list = useId()
   const optionId = (index: number) => `${list}-${index}`
   const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
-    if (!wizard && (key === 'ArrowDown' || key === 'ArrowUp') && offered.length > 0) {
+    if (!builder && (key === 'ArrowDown' || key === 'ArrowUp') && offered.length > 0) {
       const step = key === 'ArrowDown' ? 1 : -1
       setActive((was) =>
         was === null
@@ -72,7 +72,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
             : offered.length - 1
           : (was + step + offered.length) % offered.length,
       )
-    } else if (!wizard && key === 'Enter' && active !== null && offered[active]) {
+    } else if (!builder && key === 'Enter' && active !== null && offered[active]) {
       choose(offered[active])
       setActive(null)
     } else if (key === ' ') go(shiftKey ? -1 : 1)
@@ -96,7 +96,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
       onGo={go}
       onKey={onKey}
       suggested={
-        wizard
+        builder
           ? undefined
           : {
               list,
@@ -108,9 +108,9 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
         else view.openField(null)
       }}
     >
-      {wizard ? (
-        <ChordWizard
-          from={wizardOf(readChordSymbol(rootsInCapitals(typed)))}
+      {builder ? (
+        <ChordBuilder
+          from={builderOf(readChordSymbol(rootsInCapitals(typed)))}
           onChord={(chord) => setText(chordSymbol(chord))}
           onAdd={() => go(1)}
         />
@@ -149,16 +149,16 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
       <div aria-hidden className="mx-2.5 my-1 h-px shrink-0 bg-hairline" />
       <button
         type="button"
-        aria-pressed={wizard}
+        aria-pressed={builder}
         onPointerDown={(event) => event.preventDefault()}
         onClick={() => {
           setActive(null)
-          setWizard(!wizard)
+          setBuilder(!builder)
         }}
         className="flex h-10 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-sm text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 hover:text-foreground aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
       >
         <WandSparkles aria-hidden className="size-4" />
-        {wizard ? t('chord.suggestedBack') : t('chord.build')}
+        {builder ? t('chord.suggestedBack') : t('chord.build')}
       </button>
     </SheetField>
   )

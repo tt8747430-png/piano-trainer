@@ -88,10 +88,46 @@ deploy. This file is the plan's start; the end state is written in full before a
    `PieceMusic`, read by `musicOfSaved`, which needs `sections` and keeps no `progression`; duplicating,
    editing and publishing refuse a degree piece).
    2b. `songOfProgression(progression, key, chordSize, walk)` gives a degree song; the progression player plays it
-       through `arrangePiece`; `arrangeProgression` goes; the sound test in progression.test.ts holds.
+   through `arrangePiece`; `arrangeProgression` goes; the sound test in progression.test.ts holds.
 3. (Moved after T8's bar-level marks, decided 2026-12-18.) A chord sheet's bars carry marks a song cannot hold yet
    (variation, fill, break, ending, section repeats); T8 makes sections optional labels on bars and gives bars
    marks. Moving sheets into songs before that would add sheet-only fields to the song and reshape them again in
    T8. The two-way conversion already exists (`chartToSheet`, `sheetToChart`; the chord player lists built-in
    songs as sheets through `widgets/player/model/app-songs.ts`). After T8: Chord sheets: the chord-track song model, the text notation reading and writing it, pt-chord-sheets → pt-pieces
    step, the chord player on songs; `ChordSheetEntry` deleted.
+
+## T8b done (2026-12-19)
+
+- **The model.** A chord sheet is one of the learner's songs (`PersonalSong`, pt-pieces) whose music is a chord
+  track: no staves, hands or words, one movement, and lines the chord-sheet notation reads back exactly
+  (`entities/piece/model/chord-track.ts`: `chordTrackOf(sheet)`, `sheetOfTrack(track)`, `chordTrackOfSong`).
+  A sheet section is a section mark on its first bar, its arranger marks as the mark's fields in the sheet
+  notation's own letters (`{verse v=2 i=1 m=AB- into=fill e=2}`), its repeats as repeat barlines (`|: … :|x3`),
+  an empty section a bar of no chord (`{verse} _`), four bars to a line; a bar's chords `D@2-Em@1`. The text
+  notation stays the way to type and read it; the online body stays sheet text.
+- **Band and tempo.** The sheet's tempo is the song's `tempo`. Its style and band settings (parts and levels,
+  count-in, click, plays, volume, transpose) are a new song-level field `band` on the learner's song
+  (`SongBand`, `song-band.ts`), not in `playback`: `playback` is the score's Dorico-style interpretation, part of
+  the music that versions, history and the content schema carry; the band is the accompaniment the learner chose
+  to play the chords with, so it sits beside `author` and `note` and needs no content-schema change.
+- **The chord player's own state** is `chordTracks` in pt-pieces: the track in hand (name, track, tempo, band),
+  unsaved edits per song (`drafts`, each a track), online links per song (`links`) and the recent list.
+- **Saved data.** pt-pieces 45 → 46, step 45 `chordSheetsBecomeSongs`: the pt-chord-sheets save (carried to its
+  version 5 by its own steps, now `chord-sheets-save.ts`) is read into the pieces save by `createSavedStore`'s
+  new `takes` option and becomes songs numbered after the learner's songs, their drafts, links, the track in
+  hand and the recent list. pt-chord-sheets is removed and kept as `pt-chord-sheets.v<n>`, pt-pieces kept as
+  `pt-pieces.v45`. A chord-sheets save that turns up later (an old tab, an older backup) is read in by the
+  same step. Older backups' chord sheets are restored and read in; new backups no longer hold them.
+- **Online sheets.** `shared_chord_sheets` unchanged: rows are read and written as sheet text. A song shared for
+  the first time is keyed `sheet-<100000000 + n>` so it can never meet an older sheet's `sheet-n` key under the
+  table's check; no migration.
+- **Proof.** `band-of-sheets.test.ts` (written first, on the old code): the band (piano, bass, drums, MIDI) and
+  the written piano of every built-in and hand-written sheet and of a saved sheet read through the step are
+  unchanged; on the real content snapshot all 93 built-in sheets × 84 styles gave identical MIDI before and
+  after.
+- **The cloud `chord_sheets` row.** No longer synced as a save (pt-pieces carries the songs), but read in: on
+  every sync the runner's `taken` saves fetch the learner's row; `cloudChordSheetsTakenIn` carries it through the
+  chord-sheets steps and step 45 into pt-pieces, leaving out sheets already a song (same name, key, meter and
+  lines). Once every sheet in the row is a song, the row is pushed back marked deleted through `push_documents`
+  (its data stays in the row); no migration, RLS unchanged.
+- **Not done.** Engine end state 2 (one `arrange`/band engine for songs) and the browser check of the chord player.

@@ -3,13 +3,13 @@ import {
   formatOf,
   savedLayout,
   savedNotation,
+  savedPlayback,
   withCustomLayout,
   withLayoutFormat,
   songTitle,
   withEndText,
   withHeaderLine,
   isHandLayer,
-  layerStaff,
   type Draft,
   type Layer,
   type NoteLayer,
@@ -23,7 +23,7 @@ import { markBars, numberBar, stretchedEnding } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { scaleNotes } from './scale'
-import { chordSpan, explodeNotes, implodeNotes } from './explode'
+import { chordSpan, explodeNotes, implodeNotes, movedToStaff } from './explode'
 import { isGridStep, movedByGrid, nextGrid, requantized } from './grid'
 import {
   chosenNotes,
@@ -38,7 +38,9 @@ import { versesMoved } from './lyric-verses'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
 import {
-  restKey,
+  moveOf,
+  noteRef,
+  REST,
   singleStaff,
   spellRhythm,
   staffPlace,
@@ -54,8 +56,8 @@ import {
   voiceStep,
 } from './chord-note'
 import { deleteChord, movedChord } from './chords'
-import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
-import { shiftedLayout } from './shifted-layout'
+import { midi, NO_OFFSET, PIANO, type Midi, type Tick } from '@/shared/lib/music'
+import { movedLayout } from './moved-layout'
 import {
   barsCounted,
   barsBy,
@@ -66,7 +68,7 @@ import {
   chordSet,
   chosenBars,
 } from './form-edits'
-import { lineEndMoved, setBarLengths } from './bars'
+import { systemEndMoved, setBarLengths } from './bars'
 import { fillSlashes } from './slashes'
 import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
@@ -102,6 +104,7 @@ import {
   setParagraphStyle,
   toggleNumeral,
   toggleNashville,
+  hideRest,
 } from './marks'
 import {
   copyMark,
@@ -119,6 +122,9 @@ import {
   stretchMark,
   nudgeable,
   nudged,
+  positionReset,
+  positionResetEverywhere,
+  movedInAllLayouts,
   placedMark,
   arched,
   slurEndRaised,
@@ -188,6 +194,8 @@ import {
 } from './staves'
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
+import { addInstrument, divide, moveInstrumentUp, removeInstrument, unison } from './instruments'
+import { editMovements, movesCaret } from './movements'
 import {
   INSERT_SCOPES,
   type EditorAction,
@@ -213,6 +221,7 @@ import {
   stemsTo,
 } from './stems'
 import { passNotes } from './passes'
+import { velocityNotes } from './velocity'
 import { swapped } from './swap'
 import { overdubVoice, writeTake } from './take-edits'
 import { withRatio } from './ratios'
@@ -305,7 +314,10 @@ function markNudged(
   by: number | null,
 ): EditorState {
   if (!nudgeable(mark)) return noted({ ...state, mark: null }, action)
-  const moved = nudged(state.draft, mark, by)
+  const moved =
+    by === null
+      ? positionReset(state.draft, mark, state.moveScope)
+      : nudged(state.draft, mark, by, state.moveScope)
   return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
 }
 
@@ -426,10 +438,10 @@ function printedRestAt(draft: Draft, layer: NoteLayer, at: Tick): Tick {
 }
 
 function restLifted(state: EditorState, layer: NoteLayer, steps: number): EditorState {
-  const key = restKey(layerStaff(layer), printedRestAt(state.draft, layer, state.caret))
+  const ref = noteRef(layer, printedRestAt(state.draft, layer, state.caret))
   const format = state.draft.layouts.score
-  const was = format?.labelShifts?.[key]
-  const next = shiftedLayout(format, key, was?.x ?? 0, (was?.y ?? 0) - steps)
+  const was = moveOf(format?.moves, ref, REST) ?? NO_OFFSET
+  const next = movedLayout(format, ref, REST, { x: was.x, y: was.y + steps })
   return commit(
     state,
     { ...state.draft, layouts: withLayoutFormat(state.draft.layouts, 'score', next) },
@@ -528,7 +540,8 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     state.moreMarks.length > 0 &&
     action.type !== 'delete' &&
     action.type !== 'selectMore' &&
-    action.type !== 'offsets'
+    action.type !== 'offsets' &&
+    action.type !== 'moveScope'
   )
     return reduceChosen({ ...state, moreMarks: [] }, action)
   if (!mark)
@@ -581,15 +594,15 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
       )
     }
     case 'arch': {
-      const shaped = arched(state.draft, mark, action.depth)
+      const shaped = arched(state.draft, mark, action.depth, state.moveScope)
       return shaped === state.draft && !action.joins
         ? state
         : commit(state, shaped, { mark, struck: null }, action.joins ?? false)
     }
     case 'slurEnd': {
       const raised = mark.kind.startsWith('tie')
-        ? tieEndRaised(state.draft, mark, action.end, action.by)
-        : slurEndRaised(state.draft, mark, action.end, action.by)
+        ? tieEndRaised(state.draft, mark, action.end, action.by, state.moveScope)
+        : slurEndRaised(state.draft, mark, action.end, action.by, state.moveScope)
       return raised === state.draft && !action.joins
         ? state
         : commit(state, raised, { mark, struck: null }, action.joins ?? false)
@@ -597,14 +610,23 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     case 'placeMark': {
       const joins = action.joins ?? false
       const before = dragBase(state, joins)
-      const moved = placedMark(before, mark, action.along, action.by)
+      const moved = placedMark(before, mark, action.along, action.by, state.moveScope)
       if (moved === before && !joins) return state
       return commit(state, moved, { mark, struck: null }, joins)
     }
     case 'nudge':
       return markNudged(state, mark, action, action.by)
-    case 'resetPosition':
-      return markNudged(state, mark, action, null)
+    case 'resetPosition': {
+      if (!action.everywhere) return markNudged(state, mark, action, null)
+      const reset = positionResetEverywhere(state.draft, mark)
+      return reset === state.draft ? state : commit(state, reset, { mark, struck: null })
+    }
+    case 'moveScope':
+      return noted(state, action)
+    case 'moveToAllLayouts': {
+      const moved = movedInAllLayouts(state.draft, mark)
+      return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
+    }
     case 'step':
       return markNudged(state, mark, action, action.steps)
     case 'shift':
@@ -616,7 +638,7 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
       )
     case 'offsets': {
       const moved = action.moves.reduce(
-        (draft, { mark: each, by }) => nudged(draft, each, by),
+        (draft, { mark: each, by }) => nudged(draft, each, by, state.moveScope),
         state.draft,
       )
       return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
@@ -805,6 +827,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
           : toggledTuplet(shown, action.num, draft.meter, action.numbase)
       return value === shown ? state : valueChosen(state, value)
     }
+    case 'moveScope':
+      return {
+        ...state,
+        moveScope: action.scope ?? (state.moveScope === 'global' ? 'local' : 'global'),
+      }
     case 'insertScope':
       return {
         ...state,
@@ -815,7 +842,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       }
     case 'noteInput':
       if (!state.caretShown) return action.on === false ? state : { ...state, caretShown: true }
-      if (action.line !== undefined) return moveCaret(state, 'line', action.line, false)
+      if (action.system !== undefined) return moveCaret(state, 'system', action.system, false)
       return action.on === true ? state : { ...state, caretShown: false, waiting: [], struck: null }
     case 'mouseInput':
       return { ...state, mouseInput: !state.mouseInput }
@@ -905,6 +932,18 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         (edge === 'top' ? n.midi > held.midi : n.midi < held.midi) ? n : held,
       )
       return { ...state, chordNote: kept.midi }
+    }
+    case 'leaveOut': {
+      if (!state.selection) return state
+      const was = state.selection.without ?? []
+      const without = was.includes(action.kind)
+        ? was.filter((kind) => kind !== action.kind)
+        : [...was, action.kind]
+      const { without: _was, ...selection } = state.selection
+      return {
+        ...state,
+        selection: without.length > 0 ? { ...selection, without } : selection,
+      }
     }
     case 'selectMore': {
       if (state.chordNote !== null) return { ...state, chordNote: null }
@@ -1065,6 +1104,44 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const next = withCast(draft, action.cast)
       return next === draft ? state : commit(state, next)
     }
+    case 'addInstrument': {
+      const { type: _type, player, ...added } = action
+      const next = addInstrument(draft, player, added)
+      return next === draft ? state : commit(state, next)
+    }
+    case 'moveInstrumentUp': {
+      const next = moveInstrumentUp(draft, action.player, action.at)
+      return next === draft ? state : commit(state, next)
+    }
+    case 'removeInstrument': {
+      const next = removeInstrument(draft, action.player, action.at)
+      if (next === draft) return state
+      return commit(state, next, {
+        layer: isHandLayer(layer) || layer === 'chords' ? layer : singleStaff(0),
+        selection: null,
+        chordNote: null,
+        struck: null,
+      })
+    }
+    case 'movement': {
+      const next = editMovements(draft, action.edit)
+      if (next === draft) return state
+      return commit(
+        state,
+        next,
+        movesCaret(action.edit) ? { caret: 0, selection: null, chordNote: null, struck: null } : {},
+      )
+    }
+    case 'divisi':
+    case 'unison': {
+      if (layer === 'chords' || isHandLayer(layer)) return state
+      const bars = chosenBars(state)
+      const next =
+        action.type === 'divisi'
+          ? divide(draft, layer, bars, action.parts)
+          : unison(draft, layer, bars.from)
+      return next === draft ? state : commit(state, next)
+    }
     case 'moveStaff': {
       const next = moveStaff(draft, action.from, action.to)
       if (next === draft) return state
@@ -1145,7 +1222,16 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'courtesy':
       return noteEdit(state, courtesyNotes)
     case 'hide':
-      return layer === 'chords' ? chordLooked(state, 'hidden') : state
+      return layer === 'chords'
+        ? chordLooked(state, 'hidden')
+        : noteEdit(
+            state,
+            (d, l, w) => {
+              const tick = typeof w === 'number' ? w : 'from' in w ? w.from : null
+              return tick === null ? d : hideRest(d, l, tick, state.voice)
+            },
+            chosenSpan,
+          )
     case 'nudge':
     case 'placement':
     case 'placeMark':
@@ -1163,7 +1249,14 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'tupletSide':
       return noteEdit(state, (d, l) => tupletSided(d, l, caret, action.side))
     case 'beamEnd': {
-      const raised = beamEndRaised(draft, action.layer, action.tick, action.end, action.by)
+      const raised = beamEndRaised(
+        draft,
+        action.layer,
+        action.tick,
+        action.end,
+        action.by,
+        state.moveScope,
+      )
       return raised === draft && !action.joins
         ? state
         : commit(state, raised, { struck: null, selection: state.selection }, action.joins ?? false)
@@ -1171,7 +1264,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'stemLength':
       return noteEdit(
         state,
-        (d, l) => stemLengthened(d, l, caret, action.by),
+        (d, l) => stemLengthened(d, l, caret, action.by, state.moveScope),
         spellSpan,
         action.joins ?? false,
       )
@@ -1215,6 +1308,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(state, (d, l, w) => inkNotes(d, l, w, action.ink))
     case 'pass':
       return noteEdit(state, (d, l, w) => passNotes(d, l, w, action.pass))
+    case 'velocity':
+      return noteEdit(state, (d, l, w) => velocityNotes(d, l, w, action.velocity))
     case 'flag':
       return noteEdit(state, (d, l, w) => flagNotes(d, l, w, action.flag, action.turnsOn))
     case 'spanFlag': {
@@ -1249,6 +1344,10 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return timeRemoved(state)
     case 'changeVoice':
       return changedVoice(state, action.to)
+    case 'moveToStaff':
+      return layer !== 'chords'
+        ? commit(state, movedToStaff(draft, layer, chordSpan(state), action.by), { struck: null })
+        : state
     case 'exchangeVoices':
       return layer !== 'chords'
         ? commit(state, exchangeVoices(draft, layer, chosenBars(state), action.pair), {
@@ -1286,14 +1385,14 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'retrograde':
       return noteEdit(state, retrogradeNotes)
     case 'cross':
-      return isHandLayer(layer)
-        ? commit(
+      return layer === 'chords'
+        ? state
+        : commit(
             state,
             crossNotes(draft, layer, spellSpan(state), action.to),
             { struck: null, selection: state.selection },
             action.joins ?? false,
           )
-        : state
     case 'fingers':
       return layer !== 'chords'
         ? commit(
@@ -1307,7 +1406,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'mark':
       return noteEdit(
         state,
-        (d, l, w) => markNotes(d, l, w, action.mark, action.turnsOn),
+        (d, l, w) => markNotes(d, l, w, action.mark, action.turnsOn, state.voice),
         chosenSpan,
       )
     case 'clearArticulations':
@@ -1435,8 +1534,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return barsEdited(state, action.edit)
     case 'barsBy':
       return action.count === 0 ? state : barsBy(state, action.count)
-    case 'lineEnd': {
-      const moved = lineEndMoved(draft, action.move, action.from, action.next)
+    case 'systemEnd': {
+      const moved = systemEndMoved(draft, action.move, action.from, action.next)
       return moved === draft ? state : commit(state, moved, { selection: null })
     }
     case 'barCount':
@@ -1565,6 +1664,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       if (JSON.stringify(notation) === JSON.stringify(draft.notation)) return state
       return commit(state, { ...draft, notation }, {}, action.joins ?? false)
     }
+    case 'playback': {
+      const playback = savedPlayback(action.playback)
+      if (JSON.stringify(playback) === JSON.stringify(draft.playback)) return state
+      const { playback: _was, ...rest } = draft
+      return commit(state, playback ? { ...rest, playback } : rest, {}, action.joins ?? false)
+    }
     case 'undo':
     case 'redo':
       return undone(state, action.type)
@@ -1577,6 +1682,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'stretchMark':
     case 'intensity':
     case 'offsets':
+    case 'moveToAllLayouts':
       return state
   }
 }

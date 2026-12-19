@@ -911,9 +911,9 @@ function StemKeys() {
 }
 
 function CrossKeys() {
-  return (['upper', 'lower'] as const).map((to) => (
-    <CommandKey key={to} command={to === 'upper' ? 'score/cross-up' : 'score/cross-down'}>
-      <CrossIcon up={to === 'upper'} />
+  return (['above', 'below'] as const).map((to) => (
+    <CommandKey key={to} command={to === 'above' ? 'score/cross-up' : 'score/cross-down'}>
+      <CrossIcon up={to === 'above'} />
     </CommandKey>
   ))
 }
@@ -1005,6 +1005,19 @@ function HeadGlyph({ head }: { head: Notehead | null }) {
 }
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  dynamicVoice: (
+    <text
+      x="12"
+      y="16"
+      textAnchor="middle"
+      fontSize="11"
+      fontStyle="italic"
+      fontWeight="700"
+      fill="currentColor"
+    >
+      p²
+    </text>
+  ),
   dynamicLinked: (
     <path
       d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"

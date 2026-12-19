@@ -6,6 +6,6 @@ export interface AllSongsSearch extends SongsFilter {
   readonly favourites: boolean
 }
 
-export interface FolderSearch extends SongsFilter {
+export interface PlaylistSearch extends SongsFilter {
   readonly edit: boolean
 }

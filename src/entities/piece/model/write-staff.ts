@@ -27,7 +27,7 @@ function rests(
 }
 
 const chordText = (chord: readonly StaffNote[], first: StaffNote, at: boolean): string =>
-  `${chord.map(noteText).join('+')}/${beatsText(first.durationTicks)}` +
+  `${chord.map((n) => noteText(n, true)).join('+')}/${beatsText(first.durationTicks)}` +
   (at ? `@${beatsText(first.startTick + TICKS_PER_BEAT)}` : '') +
   marksText(first)
 
@@ -35,8 +35,9 @@ export function writeStaff(
   notes: readonly StaffNote[],
   bars: readonly BarSpan[],
   clefs: readonly (Clef | undefined)[] = [],
-  marked: readonly RestMarks[] = [],
+  allMarked: readonly RestMarks[] = [],
 ): string {
+  const marked = allMarked.filter((rest) => rest.voice === undefined)
   const starts = new Set(bars.map((bar) => bar.startTick).filter((start) => start > 0))
   const placed: Placed[] = bars.flatMap((bar, i) => {
     const clef = clefs[i]
@@ -72,6 +73,13 @@ export function writeStaff(
   if (running > 0 && marked.some((rest) => rest.startTick >= running))
     for (const rest of rests(running, end, bars, marked))
       placed.push({ tick: rest.at, order: 1, text: rest.text })
+  for (const rest of allMarked)
+    if (rest.voice !== undefined)
+      placed.push({
+        tick: rest.startTick,
+        order: 2,
+        text: `${voiceToken(rest.voice)}r/${beatsText(rest.durationTicks)}@${beatsText(rest.startTick + TICKS_PER_BEAT)}${marksText(rest)}`,
+      })
   for (const chord of chordsOf(notes.filter((n) => n.voice !== undefined))) {
     const [first] = chord
     if (!first?.voice) continue

@@ -8,7 +8,7 @@ import type { EditSearch } from '../model/edit-search'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
 const NO_HEADINGS: readonly string[] = []
-const PART_VIEW: SheetViewChoice = { layout: 'page', chordNames: true, lyrics: true, hidden: [] }
+const PART_VIEW: SheetViewChoice = { layout: 'page', chordSymbols: true, lyrics: true, hidden: [] }
 const still = () => {}
 
 function Beside({ beside, children }: { beside: LayoutRef; children: ReactNode }) {

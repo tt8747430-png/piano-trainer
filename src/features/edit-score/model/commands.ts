@@ -3,7 +3,7 @@ import { isHandLayer } from '@/entities/piece'
 import type { EditorLetters } from '@/entities/settings'
 import { BEAM_MARKS, NOTEHEADS, type Articulation, type BeamMark } from '@/shared/lib/music'
 import { NOTE_VOICES, type NoteVoice } from '@/shared/lib/music/voice'
-import { ticksOf, type CharacterFlag, type TupletCount } from '@/shared/lib/notation'
+import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@/shared/lib/notation'
 import type { ShortcutScope } from '@/shared/lib/shortcuts'
 import { selectionSpan } from './caret-moves'
 import { chosenNotes, shownValue, spellNotes, spellNotesAcross } from './chosen'
@@ -15,7 +15,7 @@ import {
   copyTarget,
   whyNoPaste,
 } from './clip-edits'
-import { emptyTrailingBars, hasRepeats, linesIn, startsLine } from './bars'
+import { emptyTrailingBars, hasRepeats, startsSystem, systemBreaksIn } from './bars'
 import { chosenMarks } from './chosen-marks'
 import { canExplode, canImplode } from './explode'
 import { canNameChords } from './named-chords'
@@ -24,9 +24,15 @@ import { canRealizeChords } from './realize'
 import { canResetPositions } from './reset-positions'
 import { canFillSlashes } from './slashes'
 import { fieldClosedBy, type FieldKind, type FieldsShown } from './fields'
-import { chordToLook, chordToRename, chordToRespell, chosenBars, linesScope } from './form-edits'
+import {
+  chordToLook,
+  chordToRename,
+  chordToRespell,
+  chosenBars,
+  systemBreaksScope,
+} from './form-edits'
 import { lineDrawn, type Line } from './lines'
-import { hideable, isHidden, nudgeable, offsetOf } from './mark-edits'
+import { hideable, isHidden, markOffsetOf, nudgeable } from './mark-edits'
 import { markOn } from './mark-on'
 import { characterFlagsOf, type MarkChoice, type TextFlag } from './marks'
 import {
@@ -41,7 +47,14 @@ import { canRemoveTime } from './remove-time'
 import { canScale } from './scale'
 import { SPAN_FLAGS, type SpanFlag } from './spans'
 import { spanFlagApplies, spanFlaggedAs } from './span-flags'
-import { MARK_FILTERS, SELECT_FILTERS, type EditorAction, type EditorState } from './state'
+import {
+  LEFT_OUT_FILTERS,
+  MARK_FILTERS,
+  SELECT_FILTERS,
+  type EditorAction,
+  type EditorState,
+} from './state'
+import { canDivide, DIVISIONS_MOST } from './instruments'
 import {
   beamedAs,
   beamMarked,
@@ -339,6 +352,7 @@ const FLAGS = [
   { flag: 'tupletNoNumber', label: 'tupletNoNumber' },
   { flag: 'dynamicEditorial', label: 'dynamicEditorial' },
   { flag: 'dynamicLinked', label: 'dynamicLinked' },
+  { flag: 'dynamicVoice', label: 'dynamicVoice' },
   { flag: 'tupletNoBracket', label: 'tupletNoBracket' },
   { flag: 'featherAccel', label: 'beams.featherAccel' },
   { flag: 'beamCentred', label: 'beams.centred' },
@@ -535,6 +549,11 @@ const chordLooks = (look: 'bracketed' | 'hidden') => (editor: EditorState) => {
   const chosen = chordToLook(editor)
   return when(chosen !== undefined, 'reason.noChordSymbol', chosen?.look === look)
 }
+
+const DIVISIONS = Array.from({ length: DIVISIONS_MOST - 1 }, (_, at) => at + 2)
+
+const divides = (editor: EditorState) =>
+  editor.layer !== 'chords' && isSingleStaff(editor.layer) && canDivide(editor.draft, editor.layer)
 
 const respellable = (editor: EditorState) =>
   when(spelt(editor) || chordToRespell(editor) !== undefined, 'reason.chooseNote')
@@ -796,7 +815,7 @@ export const COMMAND_LIST = [
       keys: key('KeyP', 'P', { shift: true, mod: true }),
       state: (editor) =>
         when(
-          editor.mark !== null && offsetOf(editor.draft, editor.mark) !== 0,
+          editor.mark !== null && markOffsetOf(editor.draft, editor.mark).y !== 0,
           nudgeable(editor.mark) ? 'reason.notMoved' : 'reason.noMove',
         ),
     },
@@ -890,7 +909,6 @@ export const COMMAND_LIST = [
       state: (editor) => when(editor.selection !== null, 'reason.chooseBars'),
     },
   ),
-  edit('score/page-break', 'barline.pageBreak', { type: 'barMarks', choice: 'pageBreak' }),
   edit('score/movement', 'barline.movement', { type: 'barMarks', choice: 'movement' }),
   edit('score/uncounted', 'barline.uncounted', { type: 'barMarks', choice: 'uncounted' }),
   ...OSSIAS.map(({ edit: ossia, label, reason }) =>
@@ -922,22 +940,24 @@ export const COMMAND_LIST = [
     },
   ),
   edit(
-    'score/new-line',
-    'bars.newLine',
-    { type: 'bars', edit: 'newLine' },
+    'score/system-break',
+    'bars.systemBreak',
+    { type: 'bars', edit: 'systemBreak' },
     {
-      description: 'shortcuts.newLine',
+      description: 'shortcuts.systemBreak',
       keys: key('KeyS', 'S', { mod: true, alt: true }),
-      state: (editor) => toggled(startsLine(editor.draft, chosenBars(editor).from)),
+      state: (editor) => toggled(startsSystem(editor.draft, chosenBars(editor).from)),
     },
   ),
-  edit('score/one-line', 'bars.oneLine', { type: 'bars', edit: 'oneLine' }),
+  edit('score/one-system', 'bars.oneSystem', { type: 'bars', edit: 'oneSystem' }),
+  edit('score/frame-break', 'barline.frameBreak', { type: 'barMarks', choice: 'frameBreak' }),
   edit(
-    'score/remove-lines',
-    'bars.removeLines',
-    { type: 'bars', edit: 'removeLines' },
+    'score/remove-system-breaks',
+    'bars.removeSystemBreaks',
+    { type: 'bars', edit: 'removeSystemBreaks' },
     {
-      state: (editor) => when(linesIn(editor.draft, linesScope(editor)), 'reason.noSystemBreaks'),
+      state: (editor) =>
+        when(systemBreaksIn(editor.draft, systemBreaksScope(editor)), 'reason.noSystemBreaks'),
     },
   ),
   edit(
@@ -1155,19 +1175,19 @@ export const COMMAND_LIST = [
   edit(
     'score/cross-up',
     'crossUp',
-    { type: 'cross', to: 'upper' },
+    { type: 'cross', to: 'above' },
     {
       keys: key('KeyN', 'N', { piano: key('ArrowUp', '↑', { mod: true, shift: true }) }),
-      state: (editor) => when(isHandLayer(editor.layer), 'reason.onPianoStaff'),
+      state: (editor) => when(editor.layer !== 'chords', 'reason.onStaff'),
     },
   ),
   edit(
     'score/cross-down',
     'crossDown',
-    { type: 'cross', to: 'lower' },
+    { type: 'cross', to: 'below' },
     {
       keys: key('KeyM', 'M', { piano: key('ArrowDown', '↓', { mod: true, shift: true }) }),
-      state: (editor) => when(isHandLayer(editor.layer), 'reason.onPianoStaff'),
+      state: (editor) => when(editor.layer !== 'chords', 'reason.onStaff'),
     },
   ),
   page(
@@ -1292,8 +1312,11 @@ export const COMMAND_LIST = [
   ...SELECT_FILTERS.map((keep) =>
     edit(`score/filter-${keep}`, `select.${keep}`, { type: 'filter', keep }),
   ),
-  ...MARK_FILTERS.map((kind) =>
-    edit(`score/only-${kind}`, `select.${kind}`, { type: 'marksOnly', kind }),
+  ...MARK_FILTERS.map(
+    (kind) => edit(`score/only-${kind}`, `select.${kind}`, { type: 'marksOnly', kind }),
+    ...LEFT_OUT_FILTERS.map((kind) =>
+      edit(`score/leave-out-${kind}`, `select.leaveOut.${kind}`, { type: 'leaveOut', kind }),
+    ),
   ),
   page('score/go-to', 'goToBar.title', { type: 'goTo' }, { keys: key('KeyG', 'G', { mod: true }) }),
   edit(
@@ -1341,16 +1364,16 @@ export const COMMAND_LIST = [
   page('score/escape', 'shortcuts.escape', { type: 'escape' }, { keys: key('Escape', 'Esc') }),
   edit(
     'score/next-system',
-    'shortcuts.line',
-    { type: 'noteInput', line: 1 },
+    'shortcuts.nextSystem',
+    { type: 'noteInput', system: 1 },
     {
       keys: key('Enter', 'Enter'),
     },
   ),
   edit(
-    'score/system-back',
-    'shortcuts.lineBack',
-    { type: 'noteInput', line: -1 },
+    'score/previous-system',
+    'shortcuts.previousSystem',
+    { type: 'noteInput', system: -1 },
     {
       keys: key('Enter', 'Enter', { shift: true }),
     },
@@ -1606,6 +1629,27 @@ export const COMMAND_LIST = [
   ...exchangeCommands,
   ...moveToVoiceCommands,
   edit('score/swap-staves', 'voice.swapStaves', { type: 'swapHands' }),
+  edit('score/to-staff-above', 'voice.toStaffAbove', { type: 'moveToStaff', by: -1 }),
+  edit('score/to-staff-below', 'voice.toStaffBelow', { type: 'moveToStaff', by: 1 }),
+  ...DIVISIONS.map((parts) =>
+    edit(
+      `score/divisi-${parts}`,
+      'divisi.divide',
+      { type: 'divisi', parts },
+      {
+        values: { count: parts },
+        state: (editor) => shownIf(divides(editor)),
+      },
+    ),
+  ),
+  edit(
+    'score/unison',
+    'divisi.unison',
+    { type: 'unison' },
+    {
+      state: (editor) => shownIf(divides(editor)),
+    },
+  ),
   edit(
     'score/intensity-up',
     'intensity.up',

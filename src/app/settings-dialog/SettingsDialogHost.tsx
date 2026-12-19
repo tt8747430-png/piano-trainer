@@ -5,7 +5,7 @@ import { opensInDialog, settingsPageAt } from '@/widgets/settings-screen'
 import { backgroundHref, rememberBackground } from './background'
 
 const screens = () => import('../routes/settings-screens')
-const adminScreens = () => import('../routes/admin-screens')
+const adminScreens = () => import('@/pages/admin')
 
 type Screens = Awaited<ReturnType<typeof screens>>
 type AdminScreens = Awaited<ReturnType<typeof adminScreens>>
