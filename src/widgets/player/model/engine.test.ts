@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defaultBand } from '@/entities/piece'
 import { catalogPatterns, styleBook } from '@/entities/pattern'
 import { textToSheet } from '@/shared/lib/arrangement'
-import { bandMidi, writtenPiano } from './engine'
+import { bandMidi, bandSounds, writtenPiano } from './engine'
 
 const sheet = textToSheet('C 4/4; verse: C | Am | F | G; chorus x2: F | G | C | C')
 if (!sheet) throw new Error('no sheet')
@@ -27,5 +27,55 @@ describe('a chord sheet played by the band', () => {
       drums: 'Drums',
     })
     expect(Array.from(midi)).toMatchSnapshot()
+  })
+})
+
+describe('the band’s sounds', () => {
+  const played = (sound: 'piano' | 'organ', kit: 'sticks' | 'brushes' = 'sticks') =>
+    bandSounds({
+      sheet,
+      style: { ...style, kit },
+      tempo: 100,
+      settings: { ...defaultBand(), sound, piano: { on: true, level: 40 } },
+    })
+
+  it('plays the keyboard part on the sound the learner chose, at the keyboard’s level', () => {
+    const { sounds, gain } = played('organ')
+    const keys = sounds.filter((sound) => sound.kind === 'note' && sound.instrument === 'organ')
+    expect(keys.length).toBeGreaterThan(0)
+    expect(keys.every((sound) => gain(sound) === 0.4 * 0.8)).toBe(true)
+    expect(sounds.some((sound) => sound.kind === 'note' && sound.instrument === 'piano')).toBe(
+      false,
+    )
+  })
+
+  it('plays the drums on the style’s kit', () => {
+    const drums = played('piano', 'brushes').sounds.filter((sound) => sound.kind === 'drum')
+    expect(drums.length).toBeGreaterThan(0)
+    expect(drums.every((sound) => sound.kit === 'brushes')).toBe(true)
+  })
+
+  it('names the keyboard sound and the kit in a MIDI file as General MIDI programs', () => {
+    const midi = Array.from(
+      bandMidi(
+        {
+          sheet,
+          style: { ...style, kit: 'brushes' },
+          tempo: 100,
+          settings: { ...defaultBand(), sound: 'organ' },
+        },
+        'Checked',
+        { piano: 'Organ', bass: 'Bass', drums: 'Drums' },
+      ),
+    )
+    const programs = midi.flatMap((byte, at) =>
+      byte >= 0xc0 && byte <= 0xcf ? [[byte & 0x0f, midi[at + 1]]] : [],
+    )
+    expect(programs).toEqual(
+      expect.arrayContaining([
+        [0, 17],
+        [9, 40],
+      ]),
+    )
   })
 })

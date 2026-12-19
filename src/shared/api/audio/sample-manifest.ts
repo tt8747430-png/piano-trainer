@@ -1,4 +1,19 @@
-import { isRecord } from '@/shared/lib'
+import { isOneOf, isRecord } from '@/shared/lib'
+
+export const SAMPLE_LICENCES = [
+  'CC0-1.0',
+  'public-domain',
+  'CC-BY-3.0',
+  'CC-BY-4.0',
+  'MIT',
+] as const
+export type SampleLicence = (typeof SAMPLE_LICENCES)[number]
+const isSampleLicence = isOneOf(SAMPLE_LICENCES)
+
+export interface SampleLoop {
+  readonly start: number
+  readonly end: number
+}
 
 export interface SampleLayer {
   readonly name: string
@@ -12,12 +27,13 @@ export interface SampleFile {
   readonly layer: string
   readonly bytes: number
   readonly tune: number
+  readonly loop?: SampleLoop
 }
 
 export interface SampleManifest {
   readonly instrument: string
   readonly set: string
-  readonly licence: string
+  readonly licence: SampleLicence
   readonly layers: readonly SampleLayer[]
   readonly samples: readonly SampleFile[]
 }
@@ -28,12 +44,20 @@ function layerOf(value: unknown): SampleLayer | null {
   return { name: value.name, upTo: value.upTo }
 }
 
+function loopOf(value: unknown): SampleLoop | null {
+  if (!isRecord(value) || typeof value.start !== 'number' || typeof value.end !== 'number')
+    return null
+  return value.start >= 0 && value.end > value.start ? { start: value.start, end: value.end } : null
+}
+
 function fileOf(value: unknown, layers: ReadonlySet<string>): SampleFile | null {
   if (!isRecord(value)) return null
   const { file, midi, voice, layer, bytes, tune } = value
   if (typeof file !== 'string' || typeof layer !== 'string' || !layers.has(layer)) return null
   if (typeof bytes !== 'number') return null
   if (typeof midi !== 'number' && typeof voice !== 'string') return null
+  const loop = value.loop === undefined ? undefined : loopOf(value.loop)
+  if (loop === null) return null
   return {
     file,
     layer,
@@ -41,13 +65,14 @@ function fileOf(value: unknown, layers: ReadonlySet<string>): SampleFile | null 
     tune: typeof tune === 'number' ? tune : 0,
     ...(typeof midi === 'number' ? { midi } : {}),
     ...(typeof voice === 'string' ? { voice } : {}),
+    ...(loop ? { loop } : {}),
   }
 }
 
 export function parseManifest(value: unknown): SampleManifest | null {
   if (!isRecord(value)) return null
   const { instrument, set, licence, layers, samples } = value
-  if (typeof instrument !== 'string' || typeof set !== 'string' || typeof licence !== 'string')
+  if (typeof instrument !== 'string' || typeof set !== 'string' || !isSampleLicence(licence))
     return null
   if (!Array.isArray(layers) || !Array.isArray(samples)) return null
   const named = layers.map(layerOf).filter((layer) => layer !== null)

@@ -1,0 +1,213 @@
+{
+  "instrument": "organ",
+  "set": "MS Basic, Percussive Organ",
+  "licence": "MIT",
+  "layers": [
+    {
+      "name": "normal",
+      "upTo": 1
+    }
+  ],
+  "samples": [
+    {
+      "file": "normal/Ds2.m4a",
+      "midi": 39,
+      "layer": "normal",
+      "bytes": 48511,
+      "loop": {
+        "start": 0.708073,
+        "end": 2.288027
+      }
+    },
+    {
+      "file": "normal/G2.m4a",
+      "midi": 43,
+      "layer": "normal",
+      "bytes": 45085,
+      "loop": {
+        "start": 0.572562,
+        "end": 2.081769
+      }
+    },
+    {
+      "file": "normal/A2.m4a",
+      "midi": 45,
+      "layer": "normal",
+      "bytes": 39653,
+      "loop": {
+        "start": 0.535193,
+        "end": 1.843197
+      }
+    },
+    {
+      "file": "normal/C3.m4a",
+      "midi": 48,
+      "layer": "normal",
+      "bytes": 40226,
+      "loop": {
+        "start": 0.282472,
+        "end": 1.733741
+      }
+    },
+    {
+      "file": "normal/Cs3.m4a",
+      "midi": 49,
+      "layer": "normal",
+      "bytes": 42231,
+      "loop": {
+        "start": 0.44737,
+        "end": 1.903651
+      }
+    },
+    {
+      "file": "normal/D3.m4a",
+      "midi": 50,
+      "layer": "normal",
+      "bytes": 58741,
+      "loop": {
+        "start": 1.613787,
+        "end": 3.165261
+      }
+    },
+    {
+      "file": "normal/E3.m4a",
+      "midi": 52,
+      "layer": "normal",
+      "bytes": 45149,
+      "loop": {
+        "start": 0.557868,
+        "end": 2.073379
+      }
+    },
+    {
+      "file": "normal/F3.m4a",
+      "midi": 53,
+      "layer": "normal",
+      "bytes": 44382,
+      "loop": {
+        "start": 0.546644,
+        "end": 2.045782
+      }
+    },
+    {
+      "file": "normal/Gs3.m4a",
+      "midi": 56,
+      "layer": "normal",
+      "bytes": 51856,
+      "loop": {
+        "start": 1.050068,
+        "end": 2.599388
+      }
+    },
+    {
+      "file": "normal/B3.m4a",
+      "midi": 59,
+      "layer": "normal",
+      "bytes": 41936,
+      "loop": {
+        "start": 0.464603,
+        "end": 1.896916
+      }
+    },
+    {
+      "file": "normal/D4.m4a",
+      "midi": 62,
+      "layer": "normal",
+      "bytes": 46736,
+      "loop": {
+        "start": 0.748866,
+        "end": 2.239433
+      }
+    },
+    {
+      "file": "normal/Ds4.m4a",
+      "midi": 63,
+      "layer": "normal",
+      "bytes": 39890,
+      "loop": {
+        "start": 0.3678,
+        "end": 1.773968
+      }
+    },
+    {
+      "file": "normal/Gs4.m4a",
+      "midi": 68,
+      "layer": "normal",
+      "bytes": 41339,
+      "loop": {
+        "start": 0.454082,
+        "end": 1.874036
+      }
+    },
+    {
+      "file": "normal/C5.m4a",
+      "midi": 72,
+      "layer": "normal",
+      "bytes": 55259,
+      "loop": {
+        "start": 1.40771,
+        "end": 2.919932
+      }
+    },
+    {
+      "file": "normal/Ds5.m4a",
+      "midi": 75,
+      "layer": "normal",
+      "bytes": 71613,
+      "loop": {
+        "start": 0.305238,
+        "end": 3.041361
+      }
+    },
+    {
+      "file": "normal/Gs5.m4a",
+      "midi": 80,
+      "layer": "normal",
+      "bytes": 45832,
+      "loop": {
+        "start": 0.847982,
+        "end": 2.252313
+      }
+    },
+    {
+      "file": "normal/C6.m4a",
+      "midi": 84,
+      "layer": "normal",
+      "bytes": 48809,
+      "loop": {
+        "start": 0.441655,
+        "end": 2.171655
+      }
+    },
+    {
+      "file": "normal/Ds6.m4a",
+      "midi": 87,
+      "layer": "normal",
+      "bytes": 52769,
+      "loop": {
+        "start": 0.477596,
+        "end": 2.344603
+      }
+    },
+    {
+      "file": "normal/F6.m4a",
+      "midi": 89,
+      "layer": "normal",
+      "bytes": 73126,
+      "loop": {
+        "start": 1.311633,
+        "end": 3.597959
+      }
+    },
+    {
+      "file": "normal/G6.m4a",
+      "midi": 91,
+      "layer": "normal",
+      "bytes": 43451,
+      "loop": {
+        "start": 0.766259,
+        "end": 2.113039
+      }
+    }
+  ]
+}
