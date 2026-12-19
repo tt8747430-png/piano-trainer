@@ -138,14 +138,21 @@ function homeClefs(
   return { bars, staves }
 }
 
+export function instrumentsPlaying(
+  music: TimedMusic,
+  player: SwitchingPlayer,
+): readonly number[] | null {
+  if (!switchable(music, player)) return null
+  const sounding = soundingIn(music, player)
+  return sounding && sourcesOf(sounding)
+}
+
 function switchOne(
   music: TimedMusic,
   player: SwitchingPlayer,
 ): { music: TimedMusic; absorbed: number[]; labels: ChangeLabel[] } | null {
-  if (!switchable(music, player)) return null
-  const sounding = soundingIn(music, player)
-  if (!sounding) return null
-  const sources = sourcesOf(sounding)
+  const sources = instrumentsPlaying(music, player)
+  if (!sources) return null
   const [home] = player.instruments
   if (!home) return null
   const into = new Map<number, number>()

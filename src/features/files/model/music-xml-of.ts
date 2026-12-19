@@ -14,9 +14,21 @@ import {
   barsOf,
   readDraft,
   playerStaves,
+  instrumentStaves,
+  type PlayerInstrument,
+  type LayoutWords,
+  type Player,
 } from '@/entities/piece'
 import { scoreToMusicXml } from '@/shared/lib/musicxml'
-import { isSingleStaff, notate, staffPlace, type StaffId } from '@/shared/lib/notation'
+import {
+  instrumentsPlaying,
+  isSingleStaff,
+  notate,
+  staffPlace,
+  type StaffId,
+  type SwitchingPlayer,
+  type TimedMusic,
+} from '@/shared/lib/notation'
 import { songFileData, writeSongFileData } from './app-data'
 import { draftMusic } from './draft-music'
 
@@ -33,6 +45,7 @@ export interface SongFileNames {
   readonly headings: readonly string[]
   readonly staffNames: readonly (string | undefined)[]
   readonly piano: string
+  readonly words?: LayoutWords
 }
 
 function pageOf(layout: LayoutFormat | undefined, kind: LayoutKind) {
@@ -52,7 +65,19 @@ function pageOf(layout: LayoutFormat | undefined, kind: LayoutKind) {
 
 const SOFTWARE = 'Piano Trainer'
 
-function partsOf(music: PieceMusic, names: SongFileNames, layout: ResolvedLayout) {
+const PROGRAMS: Readonly<Partial<Record<PlayerInstrument['instrument'], number>>> = {
+  piano: 1,
+  organ: 20,
+  voice: 54,
+}
+
+function partsOf(
+  music: PieceMusic,
+  names: SongFileNames,
+  layout: ResolvedLayout,
+  timed: TimedMusic,
+  switching: readonly SwitchingPlayer[],
+) {
   const players = layout.players
   const nameOf = (staves: readonly StaffId[]) => {
     const [first] = staves
@@ -60,15 +85,39 @@ function partsOf(music: PieceMusic, names: SongFileNames, layout: ResolvedLayout
       ? (names.staffNames[staffPlace(first)] ?? '')
       : names.piano
   }
-  const parts = players.map((player) => ({
-    staves: playerStaves(player),
-    name: nameOf(playerStaves(player)),
-  }))
+  const partsOfPlayer = (player: Player) => {
+    const staves = playerStaves(player)
+    if (player.instruments.length < 2) return [{ staves, name: nameOf(staves) }]
+    const [opening] = player.instruments[0]?.staves ?? []
+    const switched = switching.find((each) => each.instruments[0]?.staves[0] === opening)
+    const playing = switched ? instrumentsPlaying(timed, switched) : null
+    if (!switched || !playing)
+      return player.instruments.map((instrument) => ({
+        staves: instrumentStaves(instrument),
+        name: nameOf(instrumentStaves(instrument)),
+      }))
+    const instruments = switched.instruments.map((each, at) => {
+      const known = player.instruments[at]
+      const program = known && PROGRAMS[known.instrument]
+      return {
+        name: each.name,
+        change: each.warning,
+        ...(program === undefined ? {} : { program }),
+      }
+    })
+    return [{ staves, name: nameOf(staves), doubling: { instruments, playing } }]
+  }
+  const byPlayer = players.map(partsOfPlayer)
+  const firstPart = (at: number) =>
+    byPlayer.slice(0, at).reduce((sum, each) => sum + each.length, 0)
+  const parts = byPlayer.flat()
   const groups = groupsOf(music).flatMap((group) => {
     const at = group.players.map((id) => players.findIndex((player) => player.id === id))
     const from = Math.min(...at)
     const to = Math.max(...at)
-    return at.length >= 2 && from >= 0 && to - from + 1 === at.length ? [{ from, to }] : []
+    return at.length >= 2 && from >= 0 && to - from + 1 === at.length
+      ? [{ from: firstPart(from), to: firstPart(to + 1) - 1 }]
+      : []
   })
   return { parts, groups }
 }
@@ -90,13 +139,16 @@ export function musicXmlOf(
         (bar.line !== placed[index - 1]?.line || bar.section !== placed[index - 1]?.section),
     )
     .map((bar) => bar.index)
-  const score = notate(draftMusic(draft), {
+  const timed = draftMusic(draft)
+  const switching = names.words ? (notationLayoutOf(layout, names.words).switching ?? []) : []
+  const score = notate(timed, {
     ...notationLayoutOf(layout),
     multiRests: false,
     condensed: [],
+    switching,
   })
   return scoreToMusicXml(score, {
-    ...partsOf(music, names, layout),
+    ...partsOf(music, names, layout, timed, switching),
     title: names.title,
     ...(names.movement ? { movement: names.movement } : {}),
     ...(names.opus ? { opus: names.opus } : {}),

@@ -10,6 +10,7 @@ export {
 export { withClef } from './clef'
 export { drawnAs } from './drawn'
 export { notate, staffClefAt, staffOf } from './notate'
+export { instrumentsPlaying } from './instrument-changes'
 export { openingOf } from './opening'
 export {
   clefIn,

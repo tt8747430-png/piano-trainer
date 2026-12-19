@@ -96,9 +96,21 @@ import {
 } from './tables'
 import { tag, text } from './xml'
 
+interface MusicXmlInstrument {
+  readonly name: string
+  readonly change: string
+  readonly program?: number
+}
+
+interface MusicXmlDoubling {
+  readonly instruments: readonly MusicXmlInstrument[]
+  readonly playing: readonly number[]
+}
+
 interface MusicXmlPart {
   readonly staves: readonly StaffId[]
   readonly name: string
+  readonly doubling?: MusicXmlDoubling
 }
 
 interface MusicXmlGroup {
@@ -206,6 +218,42 @@ interface Part {
   readonly staves: readonly StaffId[]
   readonly name: string
   readonly printed: boolean
+  readonly doubling?: MusicXmlDoubling
+}
+
+const instrumentId = (part: Pick<Part, 'id'>, at: number) => `${part.id}-I${at + 1}`
+
+function scoreInstruments(part: Part): string {
+  if (part.doubling)
+    return part.doubling.instruments
+      .map((instrument, at) =>
+        tag(
+          'score-instrument',
+          { id: instrumentId(part, at) },
+          text('instrument-name', instrument.name),
+        ),
+      )
+      .concat(
+        part.doubling.instruments.map((instrument, at) =>
+          tag(
+            'midi-instrument',
+            { id: instrumentId(part, at) },
+            text('midi-channel', at + 1),
+            instrument.program === undefined ? '' : text('midi-program', instrument.program),
+          ),
+        ),
+      )
+      .join('')
+  if (part.staves.length < 2) return ''
+  return (
+    tag('score-instrument', { id: instrumentId(part, 0) }, text('instrument-name', part.name)) +
+    tag(
+      'midi-instrument',
+      { id: instrumentId(part, 0) },
+      text('midi-channel', 1),
+      text('midi-program', 1),
+    )
+  )
 }
 
 const stemsSet = (score: Score): boolean =>
@@ -252,7 +300,16 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
   })
   const given = options.parts?.flatMap((part) => {
     const staves = part.staves.filter((staff) => score.staves.includes(staff))
-    return staves.length > 0 ? [{ staves, name: part.name, printed: part.name !== '' }] : []
+    return staves.length > 0
+      ? [
+          {
+            staves,
+            name: part.name,
+            printed: part.name !== '',
+            ...(part.doubling ? { doubling: part.doubling } : {}),
+          },
+        ]
+      : []
   })
   const parts: Part[] = given
     ? given.map((part, i) => ({ id: `P${i + 1}`, ...part }))
@@ -292,15 +349,7 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
           part.printed
             ? text('part-name', part.name)
             : text('part-name', part.name, { 'print-object': 'no' }),
-          part.staves.length > 1
-            ? tag('score-instrument', { id: `${part.id}-I1` }, text('instrument-name', part.name)) +
-                tag(
-                  'midi-instrument',
-                  { id: `${part.id}-I1` },
-                  text('midi-channel', 1),
-                  text('midi-program', 1),
-                )
-            : '',
+          scoreInstruments(part),
         ) +
         groups.flatMap((group, n) => (group.to === at ? [groupTag(n + 1, 'stop')] : [])).join(''),
     )
@@ -532,6 +581,30 @@ class PartWriter {
     return ticksOf({ value: time.unit, dots: 0 }, this.score.meter)
   }
 
+  private instrumentChange(measure: Measure, index: number): string[] {
+    const doubling = this.part.doubling
+    const now = doubling?.playing[index]
+    if (!doubling || index === 0 || now === undefined || now === doubling.playing[index - 1])
+      return []
+    const label = measure.labels?.find(
+      (each) => each.kind === 'instrument' && this.part.staves.includes(each.staff),
+    )
+    const offset = (label?.tick ?? measure.startTick) - measure.startTick
+    return [
+      direction(
+        'above',
+        text('words', doubling.instruments[now]?.change ?? ''),
+        offset > 0 ? text('offset', offset) : '',
+        tag('sound', {}, tag('instrument-change', { id: instrumentId(this.part, now) })),
+      ),
+    ]
+  }
+
+  private instrumentOf(measure: Measure): string {
+    const now = this.part.doubling?.playing[this.score.measures.indexOf(measure)]
+    return now === undefined ? '' : tag('instrument', { id: instrumentId(this.part, now) })
+  }
+
   private staffNumber(staff: StaffId) {
     return this.part.staves.length > 1 ? this.part.staves.indexOf(staff) + 1 : undefined
   }
@@ -552,6 +625,7 @@ class PartWriter {
     if (left) out.push(tag('barline', { location: 'left' }, left))
     out.push(this.attributes(measure, index))
     if (this.top) out.push(...this.headDirections(measure, index))
+    out.push(...this.instrumentChange(measure, index))
     const staves = this.part.staves
     const voices = staves.flatMap((staff, s) =>
       (measure.staves[staff] ?? []).map((voice, v) => ({
@@ -957,6 +1031,7 @@ class PartWriter {
           normal: normalOf(index),
           whole,
           opening: event.tick === measure.startTick,
+          instrument: this.instrumentOf(measure),
         }),
       )
       const open = this.open.get(voice)
@@ -988,12 +1063,14 @@ class PartWriter {
       normal,
       whole,
       opening,
+      instrument,
     }: {
       beam: string | undefined
       tuplet: 'start' | 'stop' | undefined
       normal: string | undefined
       whole: boolean
       opening: boolean
+      instrument: string
     },
   ): string[] {
     const number = this.staffNumber(staff)
@@ -1057,6 +1134,7 @@ class PartWriter {
           {},
           tag('grace', grace.appoggiatura ? {} : { slash: 'yes' }),
           pitchXml(grace.midi, grace.spelled),
+          instrument,
           text('voice', voice),
           text('type', 'eighth'),
           grace.spelled.accidental === 0 ? '' : accidentalXml(grace.spelled.accidental),
@@ -1124,6 +1202,7 @@ class PartWriter {
           text('duration', length),
           ends ? tag('tie', { type: 'stop' }) : '',
           written.tie ? tag('tie', { type: 'start' }) : '',
+          instrument,
           text('voice', voice),
           tag('type', marks?.cue ? { size: 'cue' } : {}, type),
           dots,

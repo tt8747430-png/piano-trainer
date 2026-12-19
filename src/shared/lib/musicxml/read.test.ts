@@ -84,3 +84,79 @@ describe('senza misura', () => {
     expect(read.bars.map((bar) => bar.ticks)).toEqual([3 * HALF, HALF])
   })
 })
+
+const pitched = (step: string, instrument: string) =>
+  `<note><pitch><step>${step}</step><octave>5</octave></pitch><duration>4</duration><instrument id="${instrument}"/><voice>1</voice><type>whole</type></note>`
+
+const FLUTE_TO_PICCOLO = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>Flute</part-name>
+      <score-instrument id="P1-I1"><instrument-name>Flute</instrument-name></score-instrument>
+      <score-instrument id="P1-I2"><instrument-name>Piccolo</instrument-name></score-instrument>
+      <midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>74</midi-program></midi-instrument>
+      <midi-instrument id="P1-I2"><midi-channel>2</midi-channel><midi-program>73</midi-program></midi-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+      ${pitched('C', 'P1-I1')}
+    </measure>
+    <measure number="2">
+      <direction placement="above">
+        <direction-type><words>To Piccolo</words></direction-type>
+        <sound><instrument-change id="P1-I2"><instrument-sound>wind.flutes.flute.piccolo</instrument-sound></instrument-change></sound>
+      </direction>
+      ${pitched('D', 'P1-I2')}
+    </measure>
+    <measure number="3">
+      ${pitched('E', 'P1-I2')}
+    </measure>
+  </part>
+</score-partwise>`
+
+const DRUM_KIT = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>Drumset</part-name>
+      <score-instrument id="P1-I36"><instrument-name>Bass Drum</instrument-name></score-instrument>
+      <score-instrument id="P1-I39"><instrument-name>Snare</instrument-name></score-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>percussion</sign></clef></attributes>
+      <note><unpitched><display-step>F</display-step><display-octave>4</display-octave></unpitched><duration>2</duration><instrument id="P1-I36"/><voice>1</voice><type>half</type></note>
+      <note><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>2</duration><instrument id="P1-I39"/><voice>1</voice><type>half</type></note>
+    </measure>
+  </part>
+</score-partwise>`
+
+describe('readMusicXml instrument changes', () => {
+  it('reads a part whose notes change instrument as one player with a staff per instrument', () => {
+    const score = readMusicXml(FLUTE_TO_PICCOLO)
+    expect(score.parts).toEqual([
+      {
+        name: 'Flute',
+        staves: [0, 1],
+        instruments: [
+          { name: 'Flute', staves: [0] },
+          { name: 'Piccolo', staves: [1] },
+        ],
+      },
+    ])
+    expect(score.notes.map((n) => [n.staff, n.midi])).toEqual([
+      [0, 72],
+      [1, 74],
+      [1, 76],
+    ])
+    expect(JSON.stringify(score)).not.toContain('To Piccolo')
+  })
+
+  it('keeps a drum kit, whose instruments sound together, as one instrument', () => {
+    expect(readMusicXml(DRUM_KIT).parts).toEqual([{ name: 'Drumset', staves: [0] }])
+  })
+})
