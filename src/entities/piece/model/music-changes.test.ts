@@ -146,7 +146,6 @@ describe('renumbering a version when the original gains or loses bars', () => {
 
   it('moves a changed staff with its staff when the original gains a staff above it', () => {
     const changes = changesBetween(ORIGINAL, SIMPLER)
-    const voice = ORIGINAL.flows[0]?.music.staves?.[0]
     const withFlute = {
       ...ORIGINAL,
       flows: [
@@ -154,7 +153,7 @@ describe('renumbering a version when the original gains or loses bars', () => {
           ...ORIGINAL.flows[0]?.music,
           staves: [
             { name: 'Flute', notes: 'E5/4 | E5/4 | E5/4 | E5/4' },
-            ...(voice ? [voice] : []),
+            { name: 'Voice', notes: 'C5/4 | F4/4 | G4/4 | C5/4' },
           ],
         }),
       ],
