@@ -17,9 +17,23 @@ apply on top; a global switch, one per type, one per item.
 - Dynamics are placed one by one: a crescendo and the dynamic that ends it can sit at two heights in one system.
 - The owner's drags are kept as offsets on each mark (moves), applied after engraving.
 
+## Baseline (2026-12-20, step 1)
+
+All 96 catalog songs engraved as the printed score (153 pages), boxes compared in Chrome:
+
+| Pair | Overlaps |
+| --- | --- |
+| lyrics × notes | 13 |
+| dynamics × lyrics | 4 |
+| slur × tempo | 1 |
+
+Marks seen: 477 lyric syllables, 385 bar numbers, 180 pedal marks, 95 tempos, 21 dynamics, a few hairpins,
+fermatas and arpeggios. (romashki, written as a progression, was fed raw by the probe; read as the app reads it, it engraves). The catalog is light on marks, so
+step 2 is measured again on the corpus of imported scores (`npm run corpus`) before it is built.
+
 ## Steps
 
-1. **Measure.** A corpus script (scripts/content.mjs `corpus` pattern, headless Chrome) engraves every catalog song
+1. **Measure.** (done, above) A corpus script (scripts/content.mjs `corpus` pattern, headless Chrome) engraves every catalog song
    and counts overlapping bounding boxes per pair of mark types. Gives the baseline and shows which of our passes
    collide. Check: a table in this plan.
 2. **One collision pass for our own marks** (`shared/ui/score/verovio/svg-magnetic.ts`): after the finishing passes,
