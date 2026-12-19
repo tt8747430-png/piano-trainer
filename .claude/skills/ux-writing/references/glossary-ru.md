@@ -6,42 +6,42 @@ a term changes here first, then everywhere it is used.
 
 ## Notation
 
-| English              | Russian                                           | Note                                                                                           |
-| -------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| staff, staves        | нотный стан, нотные станы                         | Never «нотоносец», never «стан» alone. With 2–4: «два нотных стана»                            |
-| grand staff          | фортепианный нотный стан; нотные станы фортепиано |                                                                                                |
-| system               | система                                           | A line of the score; «разрыв системы» for a system break                                       |
-| bar, measure         | такт                                              |                                                                                                |
-| barline              | тактовая черта                                    | final barline: конечная черта; double: двойная черта                                           |
-| time signature       | размер                                            | «Размер 3/4», never «тактовый размер» on its own line                                          |
-| pickup               | затакт                                            |                                                                                                |
-| key                  | тональность                                       |                                                                                                |
-| key signature        | ключевые знаки                                    | «Без ключевых знаков»                                                                          |
-| clef                 | ключ                                              | treble: скрипичный, bass: басовый, alto: альтовый                                              |
-| accidental           | знак альтерации; случайный знак                   | «случайный знак» when it stands before a note, not in the key                                  |
-| courtesy accidental  | предупредительный знак                            | Not «напоминающий»                                                                             |
-| note value, duration | длительность                                      | whole: целая, half: половинная, quarter: четвертная (четверть in tempo marks), eighth: восьмая |
-| rest                 | пауза                                             | multibar rest: многотактовая пауза                                                             |
-| dot                  | точка                                             | «с точкой»                                                                                     |
-| stem                 | штиль                                             |                                                                                                |
-| notehead             | головка ноты                                      |                                                                                                |
-| beam                 | вязка                                             | The stroke and the group alike; never «ребро». secondary beam: внутренняя вязка                |
-| tie                  | связующая лига                                    | Verb: залиговать. Never plain «лига» for a tie                                                 |
-| slur                 | лига; фразировочная лига                          | «фразировочная» only beside a tie, to tell them apart                                          |
-| laissez vibrer       | лига laissez vibrer; «не глушить»                 |                                                                                                |
-| hairpin              | вилка                                             | crescendo, diminuendo in the name: «крещендо», «диминуэндо»                                    |
-| dynamics             | динамика                                          | p: пиано, f: форте, mf: меццо-форте                                                            |
-| articulation         | артикуляция; штрихи (palette)                     | staccato: стаккато, accent: акцент, tenuto: тенуто                                             |
-| ornament             | мелизм                                            | Never «украшение». trill: трель, turn: группетто, mordent: мордент                             |
-| fermata              | фермата                                           |                                                                                                |
-| breath mark          | знак дыхания                                      | caesura: цезура                                                                                |
-| tuplet               | иррациональная группа                             | duplet: дуоль, triplet: триоль, quintuplet: квинтоль                                           |
-| grace note           | форшлаг                                           | acciaccatura: короткий (перечёркнутый) форшлаг                                                 |
-| octave line          | октавная линия                                    | 8va: «На октаву выше (8va)», never «Оттава»                                                    |
-| chord symbol         | обозначение аккорда                               | Plural «обозначения аккордов»; never «аккордовый символ», «буквенно-цифровое…»                 |
-| rehearsal mark       | репетиционная цифра                               | Even when the mark is a letter                                                                 |
-| lyrics               | текст песни                                       | «слова» only in credits: «Слова: …», «Автор слов»                                              |
-| staff space          | промежуток (пром.)                                | The unit; «на полпромежутка»                                                                   |
+| English              | Russian                                           | Note                                                                                                            |
+| -------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| staff, staves        | нотный стан, нотные станы                         | Never «нотоносец», never «стан» alone. With 2–4: «два нотных стана»                                             |
+| grand staff          | фортепианный нотный стан; нотные станы фортепиано |                                                                                                                 |
+| system               | строка (нотная строка)                            | A line of the score; «разрыв строки» for a system break. Not «система»: the owner found it unclear (2026-12-19) |
+| bar, measure         | такт                                              |                                                                                                                 |
+| barline              | тактовая черта                                    | final barline: конечная черта; double: двойная черта                                                            |
+| time signature       | размер                                            | «Размер 3/4», never «тактовый размер» on its own line                                                           |
+| pickup               | затакт                                            |                                                                                                                 |
+| key                  | тональность                                       |                                                                                                                 |
+| key signature        | ключевые знаки                                    | «Без ключевых знаков»                                                                                           |
+| clef                 | ключ                                              | treble: скрипичный, bass: басовый, alto: альтовый                                                               |
+| accidental           | знак альтерации; случайный знак                   | «случайный знак» when it stands before a note, not in the key                                                   |
+| courtesy accidental  | предупредительный знак                            | Not «напоминающий»                                                                                              |
+| note value, duration | длительность                                      | whole: целая, half: половинная, quarter: четвертная (четверть in tempo marks), eighth: восьмая                  |
+| rest                 | пауза                                             | multibar rest: многотактовая пауза                                                                              |
+| dot                  | точка                                             | «с точкой»                                                                                                      |
+| stem                 | штиль                                             |                                                                                                                 |
+| notehead             | головка ноты                                      |                                                                                                                 |
+| beam                 | вязка                                             | The stroke and the group alike; never «ребро». secondary beam: внутренняя вязка                                 |
+| tie                  | связующая лига                                    | Verb: залиговать. Never plain «лига» for a tie                                                                  |
+| slur                 | лига; фразировочная лига                          | «фразировочная» only beside a tie, to tell them apart                                                           |
+| laissez vibrer       | лига laissez vibrer; «не глушить»                 |                                                                                                                 |
+| hairpin              | вилка                                             | crescendo, diminuendo in the name: «крещендо», «диминуэндо»                                                     |
+| dynamics             | динамика                                          | p: пиано, f: форте, mf: меццо-форте                                                                             |
+| articulation         | артикуляция; штрихи (palette)                     | staccato: стаккато, accent: акцент, tenuto: тенуто                                                              |
+| ornament             | мелизм                                            | Never «украшение». trill: трель, turn: группетто, mordent: мордент                                              |
+| fermata              | фермата                                           |                                                                                                                 |
+| breath mark          | знак дыхания                                      | caesura: цезура                                                                                                 |
+| tuplet               | иррациональная группа                             | duplet: дуоль, triplet: триоль, quintuplet: квинтоль                                                            |
+| grace note           | форшлаг                                           | acciaccatura: короткий (перечёркнутый) форшлаг                                                                  |
+| octave line          | октавная линия                                    | 8va: «На октаву выше (8va)», never «Оттава»                                                                     |
+| chord symbol         | обозначение аккорда                               | Plural «обозначения аккордов»; never «аккордовый символ», «буквенно-цифровое…»                                  |
+| rehearsal mark       | репетиционная цифра                               | Even when the mark is a letter                                                                                  |
+| lyrics               | текст песни                                       | «слова» only in credits: «Слова: …», «Автор слов»                                                               |
+| staff space          | промежуток (пром.)                                | The unit; «на полпромежутка»                                                                                    |
 
 ## Performance
 

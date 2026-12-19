@@ -8,9 +8,18 @@ import {
   type NoteLayer,
   totalTicks,
 } from '@/entities/piece'
-import { voiceField, voiceOf, type NoteVoice, type Tick } from '@/shared/lib/music'
+import {
+  spanAt,
+  voiceField,
+  voiceOf,
+  type NoteMarks,
+  type NoteVoice,
+  type Span,
+  type Tick,
+} from '@/shared/lib/music'
 import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
-import type { InsertScope, TickSpan } from './state'
+import type { InsertScope, MarkFilter, TickSpan } from './state'
+import { spansOn, withSpans } from './spans'
 import { withOssia } from './ossia'
 
 export interface BarsClip {
@@ -24,8 +33,51 @@ export interface NotesClip {
   readonly kind: 'notes'
   readonly layer: NoteLayer
   readonly notes: readonly DraftNote[]
+  readonly spans?: readonly Span[]
   readonly ticks: Tick
   readonly below?: readonly (readonly DraftNote[])[]
+}
+
+const LEFT_OUT_MARKS: Readonly<Record<MarkFilter, readonly (keyof NoteMarks)[]>> = {
+  dynamics: [
+    'dynamic',
+    'dynamicQualifier',
+    'dynamicWords',
+    'dynamicEditorial',
+    'dynamicLinked',
+    'dynamicVoice',
+  ],
+  slurs: [],
+  articulations: ['articulations', 'articSide'],
+  words: [
+    'text',
+    'textStyle',
+    'textRuns',
+    'textBox',
+    'textErase',
+    'textBelow',
+    'textSystem',
+    'expression',
+    'tempoQualifier',
+    'tempoEquation',
+  ],
+  pedal: [],
+}
+
+const LEFT_OUT_SPANS: Readonly<Record<MarkFilter, Span['kind'] | null>> = {
+  dynamics: 'hairpin',
+  slurs: 'slur',
+  articulations: null,
+  words: null,
+  pedal: null,
+}
+
+function leftOut(n: DraftNote, without: readonly MarkFilter[]): DraftNote {
+  if (!n.marks || without.length === 0) return n
+  const gone = new Set<string>(without.flatMap((filter) => LEFT_OUT_MARKS[filter]))
+  const marks = Object.fromEntries(Object.entries(n.marks).filter(([key]) => !gone.has(key)))
+  const { marks: _marks, ...plain } = n
+  return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
 }
 
 export type Clip = BarsClip | NotesClip
@@ -33,11 +85,34 @@ export type Clip = BarsClip | NotesClip
 export const clipFits = (clip: Clip, layer: Layer): boolean =>
   (clip.kind === 'bars') === (layer === 'chords')
 
-export function copyNotes(draft: Draft, layer: NoteLayer, { from, to }: TickSpan): NotesClip {
+export function copyNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  { from, to }: TickSpan,
+  without: readonly MarkFilter[] = [],
+): NotesClip {
   const notes = notesOf(draft, layer)
     .filter((n) => n.startTick >= from && n.startTick < to)
-    .map((n) => ({ ...n, startTick: n.startTick - from }))
-  return { kind: 'notes', layer, notes, ticks: to - from }
+    .map((n) => leftOut({ ...n, startTick: n.startTick - from }, without))
+  const kinds = new Set(without.map((filter) => LEFT_OUT_SPANS[filter]))
+  const spans = spansOn(draft, layer)
+    .filter((span) => span.from >= from && span.to <= to && !kinds.has(span.kind))
+    .map(({ layer: _layer, ...span }) => spanAt(span, span.from - from, span.to - from))
+  return { kind: 'notes', layer, notes, ...(spans.length > 0 ? { spans } : {}), ticks: to - from }
+}
+
+function withClipSpans(draft: Draft, layer: NoteLayer, at: Tick, clip: NotesClip): Draft {
+  const end = at + clip.ticks
+  const kept = draft.spans.filter(
+    (span) => span.layer !== layer || span.ossia || span.from < at || span.from >= end,
+  )
+  const placed = (clip.spans ?? []).map((span) => ({
+    ...spanAt(span, span.from + at, span.to + at),
+    layer,
+  }))
+  return placed.length === 0 && kept.length === draft.spans.length
+    ? draft
+    : withSpans(draft, [...kept, ...placed])
 }
 
 function fitTo({ notes }: NotesClip, layer: NoteLayer): DraftNote[] {
@@ -58,7 +133,8 @@ export function pasteNotes(
   const roomy = insert ? makeRoom(draft, layer, at, clip.ticks, scope) : draft
   const grown = last > totalTicks(roomy) ? reaching(roomy, last - 1) : roomy
   const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
-  return { draft: withNotes(grown, layer, [...clearUnder(grown, layer, at, end), ...written]), end }
+  const notes = withNotes(grown, layer, [...clearUnder(grown, layer, at, end), ...written])
+  return { draft: withClipSpans(notes, layer, at, clip), end }
 }
 
 export function pasteAsOssia(

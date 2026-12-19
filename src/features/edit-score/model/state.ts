@@ -85,11 +85,18 @@ type SelectFilter = (typeof SELECT_FILTERS)[number]
 
 export const MARK_FILTERS = ['dynamics', 'slurs', 'articulations', 'words', 'pedal'] as const
 export type MarkFilter = (typeof MARK_FILTERS)[number]
+export const LEFT_OUT_FILTERS = [
+  'dynamics',
+  'slurs',
+  'articulations',
+  'words',
+] as const satisfies readonly MarkFilter[]
 
 export interface Selection {
   readonly anchor: TickSpan
   readonly head: TickSpan
   readonly keep?: SelectFilter
+  readonly without?: readonly MarkFilter[]
   readonly staffHead?: NoteLayer
 }
 
@@ -206,6 +213,7 @@ export type EditorAction =
   | { readonly type: 'bothStaves' }
   | { readonly type: 'markHere'; readonly direction: -1 | 1 }
   | { readonly type: 'marksOnly'; readonly kind: MarkFilter }
+  | { readonly type: 'leaveOut'; readonly kind: MarkFilter }
   | { readonly type: 'undoTo'; readonly steps: number }
   | { readonly type: 'mergePedals' }
   | { readonly type: 'splitPedals' }
