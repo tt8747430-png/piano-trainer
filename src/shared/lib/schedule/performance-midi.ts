@@ -6,6 +6,7 @@ import {
 } from '@/shared/lib/arrangement'
 import {
   isCompound,
+  keySignature,
   meterBeats,
   TICKS_PER_BEAT,
   timeSignature,
@@ -115,9 +116,19 @@ export function performanceMidi(
     const beat = ((meterBeats(meter)[0] ?? TICKS_PER_BEAT) / TICKS_PER_BEAT) * click
     signatures.push({ tick: markTick(bar.startTick), kind: 'time', count, unit, click: beat })
   }
+  const keys: TimedMidiEvent[] = []
+  for (const bar of performance.bars) {
+    const key = bar.key ?? performance.key
+    const fifths = keySignature(key)
+    const last = keys.at(-1)
+    if (key.open || Math.abs(fifths) > 7) continue
+    if (last?.kind === 'key' && last.fifths === fifths && last.minor === key.minor) continue
+    keys.push({ tick: markTick(bar.startTick), kind: 'key', fifths, minor: key.minor })
+  }
   const music: TimedMidiEvent[] = [
     { tick: 0, kind: 'name', text: options.title },
     ...signatures,
+    ...keys,
     ...steps.map((step): TimedMidiEvent => ({
       tick: markTick(step.tick),
       kind: 'tempo',

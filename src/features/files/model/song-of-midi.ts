@@ -15,6 +15,8 @@ import {
   harmonyIn,
   isCompound,
   keyOfNotes,
+  keysOverTime,
+  keySymbol,
   meterOf,
   midi,
   onThePiano,
@@ -24,6 +26,7 @@ import {
   signatureKey,
   spellInKey,
   TICKS_PER_BEAT,
+  type Key,
   type Meter,
   type Midi,
   type PedalEvent,
@@ -177,37 +180,6 @@ export function songOfMidi(
     lh: [...notesOf(lh), ...both.filter((n) => n.midi < at)],
   }
   const single = staves.map((part) => ({ part, notes: notesOf([part]) }))
-  const spelled = (n: QuantisedNote): DraftNote => ({
-    midi: n.midi,
-    spelled: spellInKey(pitchClass(n.midi), key),
-    startTick: n.startTick,
-    durationTicks: n.durationTicks,
-  })
-  const handNotes = { rh: hands.rh.map(spelled), lh: hands.lh.map(spelled) }
-  const staffNotes = single.map(({ notes }) => notes.map(spelled))
-  const sounding = [...handNotes.rh, ...handNotes.lh, ...staffNotes.flat()].map((n) => ({
-    midi: n.midi,
-    start: n.startTick,
-    duration: n.durationTicks,
-  }))
-  let lastSymbol: string | null = null
-  const chordsOf = (barStart: Tick, length: Tick): DraftChord[] => {
-    if (!withChords) return []
-    const placedChords: DraftChord[] = []
-    for (let at = 0; at < length; at += TICKS_PER_BEAT) {
-      const found = harmonyIn(
-        sounding,
-        { from: barStart + at, to: barStart + Math.min(length, at + TICKS_PER_BEAT) },
-        key,
-      )
-      const chord = found && readChordSymbol(found.symbol)
-      if (!chord || found.symbol === lastSymbol) continue
-      lastSymbol = found.symbol
-      placedChords.push({ at, chord })
-    }
-    return placedChords
-  }
-
   const end = [...hands.rh, ...hands.lh, ...single.flatMap((each) => each.notes)].reduce(
     (latest, n) => Math.max(latest, n.startTick + n.durationTicks),
     0,
@@ -230,6 +202,57 @@ export function songOfMidi(
     for (let bar = 0; bar < section.bars; bar += 1) barStarts.push(tick + bar * fullBar(section))
     return tick + sectionTicks(section)
   }, 0)
+  const everyNote = [...hands.rh, ...hands.lh, ...single.flatMap((each) => each.notes)]
+  const signed = file.keys.filter((each) => Math.abs(each.fifths) <= 7)
+  const barKeys: readonly Key[] =
+    signed.length > 0
+      ? barStarts.map((start) => {
+          const inForce = signed.findLast((each) => tickOf(each.tick) <= start) ?? signed[0]
+          return inForce ? signatureKey(inForce.fifths, inForce.minor) : key
+        })
+      : keysOverTime(
+          everyNote.map((n) => ({ key: n.midi, start: n.startTick, length: n.durationTicks })),
+          barStarts,
+          end,
+        )
+  const keyChangeAt = (bar: number) => {
+    const own = barKeys[bar]
+    const before = bar === 0 ? undefined : barKeys[bar - 1]
+    return own && before && keySymbol(own) !== keySymbol(before) ? { keyChange: own } : {}
+  }
+  const keyAt = (tick: Tick): Key =>
+    barKeys[barStarts.findLastIndex((start) => start <= tick)] ?? key
+  const spelled = (n: QuantisedNote): DraftNote => ({
+    midi: n.midi,
+    spelled: spellInKey(pitchClass(n.midi), keyAt(n.startTick)),
+    startTick: n.startTick,
+    durationTicks: n.durationTicks,
+  })
+  const handNotes = { rh: hands.rh.map(spelled), lh: hands.lh.map(spelled) }
+  const staffNotes = single.map(({ notes }) => notes.map(spelled))
+  const sounding = [...handNotes.rh, ...handNotes.lh, ...staffNotes.flat()].map((n) => ({
+    midi: n.midi,
+    start: n.startTick,
+    duration: n.durationTicks,
+  }))
+  let lastSymbol: string | null = null
+  const chordsOf = (barStart: Tick, length: Tick): DraftChord[] => {
+    if (!withChords) return []
+    const placedChords: DraftChord[] = []
+    for (let at = 0; at < length; at += TICKS_PER_BEAT) {
+      const found = harmonyIn(
+        sounding,
+        { from: barStart + at, to: barStart + Math.min(length, at + TICKS_PER_BEAT) },
+        keyAt(barStart),
+      )
+      const chord = found && readChordSymbol(found.symbol)
+      if (!chord || found.symbol === lastSymbol) continue
+      lastSymbol = found.symbol
+      placedChords.push({ at, chord })
+    }
+    return placedChords
+  }
+
   const barTempos = new Map<number, TempoChange[]>()
   let heard = quarters
   for (const change of tempos) {
@@ -249,7 +272,7 @@ export function songOfMidi(
   const draft: Draft = {
     notation: {},
     layouts: {},
-    key,
+    key: barKeys[0] ?? key,
     meter,
     tempo: Math.round(tempo * TICKS_PER_BEAT) / TICKS_PER_BEAT,
     pattern: defaultPattern('song'),
@@ -261,6 +284,7 @@ export function songOfMidi(
         return {
           ticks: barTicksIn(section, at),
           chords: chordsOf(barStarts[first + at] ?? 0, barTicksIn(section, at)),
+          ...keyChangeAt(first + at),
           ...(at === 0 && changed ? { meterChange: { meter: section.meter } } : {}),
           ...(tempoChanges ? { tempoChanges } : {}),
         }

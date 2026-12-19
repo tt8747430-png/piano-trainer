@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft } from '@/entities/piece'
-import { chordSymbol, midi, TICKS_PER_BEAT } from '@/shared/lib/music'
+import { chordSymbol, keySymbol, midi, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
   MIDI_DIVISION,
   noteEvents,
@@ -211,6 +211,57 @@ describe('a MIDI import', () => {
       '4/4',
     ])
     expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
+  })
+
+  it('places a key change where the notes move to a new key, when the file names no key', () => {
+    const chords = (roots: number[][], from: number) =>
+      roots.flatMap((keys, bar) =>
+        keys.map((key): [number, number, number] => [
+          key,
+          at(from + bar * 4),
+          at(from + bar * 4 + 4),
+        ]),
+      )
+    const inC = [
+      [48, 64, 67, 72],
+      [53, 65, 69, 72],
+      [55, 62, 67, 71],
+      [48, 64, 67, 72],
+    ]
+    const inAb = [
+      [44, 63, 68, 72],
+      [49, 65, 68, 73],
+      [51, 63, 67, 70],
+      [44, 63, 68, 72],
+    ]
+    const { draft } = imported([
+      track('Piano', [...chords([...inC, ...inC], 0), ...chords([...inAb, ...inAb], 32)]),
+    ])
+    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    expect(keySymbol(draft.key)).toBe('C')
+    expect(
+      bars.flatMap((bar, i) => (bar.keyChange ? [[i, keySymbol(bar.keyChange)]] : [])),
+    ).toEqual([[8, 'A♭']])
+  })
+
+  it('places the file’s own key signatures at their bars', () => {
+    const { draft } = imported([
+      track(
+        'Piano',
+        [
+          [60, 0, at(4)],
+          [62, at(4), at(8)],
+        ],
+        {
+          events: [
+            { kind: 'key', fifths: 0, minor: false, tick: 0 },
+            { kind: 'key', fifths: 2, minor: false, tick: at(4) },
+          ],
+        },
+      ),
+    ])
+    const bars = draft.sections.flatMap((section) => section.lines.flat())
+    expect(bars[1]?.keyChange && keySymbol(bars[1].keyChange)).toBe('D')
   })
 
   it('writes chord symbols from the notes when asked, one per change', () => {
