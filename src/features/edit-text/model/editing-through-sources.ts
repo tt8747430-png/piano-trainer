@@ -1,13 +1,14 @@
 import type { ContentKind } from '@/shared/api/content'
-import type { ContentEditingPort } from '@/shared/api/content-editing'
+import {
+  SOURCE_UNPUBLISHED,
+  SOURCE_UNWRITABLE,
+  type ContentEditingPort,
+} from '@/shared/api/content-editing'
 import type { ContentSourcesPort } from '@/shared/api/content-sources'
 import type { NetResult } from '@/shared/api/network'
 import { rememberedOf } from '@/shared/lib/content-source'
 import { firstDifference } from './first-difference'
 import { compileText, decompileText } from './text-kinds'
-
-export const SOURCE_UNPUBLISHED = 'source-unpublished'
-export const SOURCE_UNWRITABLE = 'source-unwritable'
 
 const THROUGH_SOURCES = ['lesson', 'course'] as const
 type SourcedKind = (typeof THROUGH_SOURCES)[number]

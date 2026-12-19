@@ -51,3 +51,6 @@ export interface ContentEditingPort {
   unpublish(kind: ContentKind, id: string): Promise<NetResult<void>>
   remove(kind: ContentKind, id: string): Promise<NetResult<void>>
 }
+
+export const SOURCE_UNPUBLISHED = 'source-unpublished'
+export const SOURCE_UNWRITABLE = 'source-unwritable'

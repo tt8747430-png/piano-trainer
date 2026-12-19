@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { ContentEditingPort } from '@/shared/api/content-editing'
-import type { ContentSourcesPort } from '@/shared/api/content-sources'
-import type { Catalogs } from '@/shared/lib/content-source'
 import {
-  editingThroughSources,
   SOURCE_UNPUBLISHED,
   SOURCE_UNWRITABLE,
-} from './editing-through-sources'
+  type ContentEditingPort,
+} from '@/shared/api/content-editing'
+import type { ContentSourcesPort } from '@/shared/api/content-sources'
+import type { Catalogs } from '@/shared/lib/content-source'
+import { editingThroughSources } from './editing-through-sources'
 import { compileText, contentSources } from './text-kinds'
 import { editedLesson as edited, LESSON, LESSON_ROW } from '../testing/rows'
 

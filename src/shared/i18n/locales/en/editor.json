@@ -1745,6 +1745,8 @@
     "discarded": "Changes discarded",
     "cancel": "Cancel",
     "actionOffline": "You’re offline. Try again when you reconnect.",
+    "sourceUnpublished": "This lesson has saved changes in Texts and translations that are not published yet. Publish or discard them there first.",
+    "sourceUnwritable": "This can’t be written as its text source, so nothing was published.",
     "actionFailed": "That didn’t go through. Check your connection and try again."
   },
   "scoreSettings": {
