@@ -26,6 +26,7 @@ import {
   type NotationRules,
   type ScoreHeader,
   type StaffName,
+  type LayoutRef,
 } from '@/entities/piece'
 import {
   NotationStyleShown,
@@ -101,7 +102,12 @@ import {
 import { useChordKeys } from '../model/use-chord-keys'
 import { PlayerExport } from './PlayerExport'
 import { usePlayerFiles } from '../model/use-player-files'
-import { useExportItems, type GraphicsFormat, type MusicXmlFormat } from '@/features/files'
+import {
+  useExportItems,
+  type ExportLayout,
+  type GraphicsFormat,
+  type MusicXmlFormat,
+} from '@/features/files'
 import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
 import type { ScoreAnnotation, TextStyles } from '@/shared/lib/notation'
@@ -146,6 +152,7 @@ export function PlayerLayout({
   record,
   musicXml,
   graphics,
+  layoutFiles,
   share,
   duplicate,
   display,
@@ -195,7 +202,8 @@ export function PlayerLayout({
   pages?: readonly SettingsPageRow[]
   onEdit?: (() => void) | undefined
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
-  graphics?: ((format: GraphicsFormat) => void) | undefined
+  graphics?: ((format: GraphicsFormat, ref?: LayoutRef) => void) | undefined
+  layoutFiles?: readonly ExportLayout[] | undefined
   share?: { readonly onSelect: () => void } | undefined
   duplicate?: (() => void) | undefined
   display?: ReactNode
@@ -263,6 +271,7 @@ export function PlayerLayout({
     staves: names,
     musicXml,
     graphics,
+    layouts: layoutFiles,
     piano,
   })
   const exportItems = useExportItems()(files)

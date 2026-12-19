@@ -211,6 +211,7 @@ export async function exportGraphics(
   music: PieceMusic,
   names: GraphicsNames,
   format: GraphicsFormat,
+  ref: LayoutRef = 'score',
 ): Promise<void> {
   const file = fileTitle(names.title)
   if (format === 'parts') {
@@ -231,7 +232,7 @@ export async function exportGraphics(
     downloadFile(writeZip(parts), fileTitle(names.files.parts(names.title)), FILE_FORMATS.zip)
     return
   }
-  const pages = await laidOutPages(music, names, 'score')
+  const pages = await laidOutPages(music, names, ref)
   if (format === 'twoUp' || format === 'booklet') {
     const name = fileTitle(
       (format === 'booklet' ? names.files.booklet : names.files.twoUp)(names.title),

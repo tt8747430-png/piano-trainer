@@ -545,6 +545,7 @@ export const songs: LocaleResources['songs'] = {
     saidAudio: 'Аудио сохранено',
     audioFailed: 'Не удалось записать аудио. Попробуйте ещё раз.',
     pdf: 'PDF для печати (.pdf)',
+    layoutPdf: '{{name}} (.pdf)',
     makingPdf: 'Готовим PDF…',
     saidPdf: 'Экспортировано в PDF',
     pdfFailed: 'Не удалось сделать PDF. Попробуйте ещё раз.',

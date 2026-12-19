@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { useStaffTitle } from '@/entities/piece'
+import { useStaffTitle, type LayoutRef } from '@/entities/piece'
 import {
   exportMidi,
   instrumentCount,
   useAudioExport,
   type ExportFiles,
+  type ExportLayout,
   type GraphicsFormat,
   type MusicXmlFormat,
   type PlayedMusic,
@@ -14,7 +15,8 @@ interface PlayerMusic {
   readonly music: Omit<PlayedMusic, 'names' | 'lead'>
   readonly staves: readonly (string | undefined)[]
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
-  readonly graphics?: ((format: GraphicsFormat) => void) | undefined
+  readonly graphics?: ((format: GraphicsFormat, ref?: LayoutRef) => void) | undefined
+  readonly layouts?: readonly ExportLayout[] | undefined
   readonly piano: boolean
 }
 
@@ -23,6 +25,7 @@ export function usePlayerFiles({
   staves,
   musicXml,
   graphics,
+  layouts,
   piano,
 }: PlayerMusic): ExportFiles {
   const { t } = useTranslation(['common', 'songs'])
@@ -42,6 +45,7 @@ export function usePlayerFiles({
       ),
     audio: audioOf(music),
     graphics,
+    layouts,
     parts: instrumentCount(staves, piano) > 1,
   }
 }
