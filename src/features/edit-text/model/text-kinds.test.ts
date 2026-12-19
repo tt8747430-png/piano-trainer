@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LessonBlock } from '@/entities/lesson'
 import { compileText, contentSources } from './text-kinds'
-import ROWS from './text-rows.fixture.json'
-
-const [LESSON, COURSE] = ROWS
+import { COURSE_ROW as COURSE, editedLesson, LESSON_ROW as LESSON, ROWS } from '../testing/rows'
 
 const BLOCK_KINDS = Object.keys({
   text: true,
@@ -29,13 +27,13 @@ describe('contentSources', () => {
   it('keeps the lesson and the course, refusing neither', () => {
     expect(refused).toStrictEqual([])
     expect(sources.map(({ kind, id }) => `${kind} ${id}`)).toStrictEqual([
-      `lesson ${LESSON?.id}`,
-      `course ${COURSE?.id}`,
+      `lesson ${LESSON.id}`,
+      `course ${COURSE.id}`,
     ])
   })
 
   it('has a fixture lesson with every block kind', () => {
-    const kinds = new Set(LESSON?.body.sections?.flatMap(({ blocks }) => blocks.map((b) => b.kind)))
+    const kinds = new Set(LESSON.body.sections?.flatMap(({ blocks }) => blocks.map((b) => b.kind)))
     expect([...kinds].sort()).toStrictEqual(BLOCK_KINDS.sort())
   })
 
@@ -53,10 +51,7 @@ describe('contentSources', () => {
   })
 
   it('refuses a row whose source compiles back otherwise, naming where it parts', () => {
-    const body = structuredClone(LESSON?.body)
-    const first = body?.sections[0]?.blocks[0]
-    if (first?.kind !== 'text') throw new Error('The fixture starts with a text')
-    first.text.en = `${first.text.en}  `
+    const body = editedLesson('Spaces after.  ')
     const read = contentSources([{ kind: 'lesson', id: 'every-block', body }])
     expect(read.sources).toStrictEqual([])
     expect(read.refused).toMatchObject([{ kind: 'lesson', id: 'every-block' }])
