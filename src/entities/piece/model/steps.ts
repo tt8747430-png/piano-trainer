@@ -9,6 +9,7 @@ import { sectionsIntoLines } from './sections-step'
 import { layoutStyled, textStylesOfFlags } from './text-styles-step'
 import { framesOfPageBreaks, layoutPaged } from './frame-breaks-step'
 import { instrumentsOfPlayers } from './instruments-step'
+import { notationWithoutUnisons } from './unisons-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
@@ -259,6 +260,18 @@ export const playersHoldInstruments = (saved: unknown): unknown =>
 export const historyPlayersHoldInstruments = (saved: unknown): unknown =>
   everyMomentBy(saved, instrumentsOfPlayers)
 
+export function unisonRuleDropped(saved: unknown): unknown {
+  const moved = everySongBy(saved, notationWithoutUnisons)
+  if (!isRecord(moved) || !isRecord(moved.newLayout) || !isRecord(moved.newLayout.notation))
+    return moved
+  const { notation, ...newLayout } = moved.newLayout
+  const { versions: _none, ...rules } = notationWithoutUnisons({ notation })
+  return { ...moved, newLayout: { ...newLayout, ...rules } }
+}
+
+export const historyUnisonRuleDropped = (saved: unknown): unknown =>
+  everyMomentBy(saved, notationWithoutUnisons)
+
 export const PIECES_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -299,6 +312,7 @@ export const PIECES_STEPS = {
   37: frameBreaksBecomeFrames,
   38: layoutsInBarsAndSystems,
   39: playersHoldInstruments,
+  40: unisonRuleDropped,
 } as const
 
 export const HISTORY_STEPS = {
@@ -313,4 +327,5 @@ export const HISTORY_STEPS = {
   9: historyPageBreaksBecomeFrames,
   10: historyLayoutsInBarsAndSystems,
   11: historyPlayersHoldInstruments,
+  12: historyUnisonRuleDropped,
 } as const

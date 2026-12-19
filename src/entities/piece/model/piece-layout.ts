@@ -143,7 +143,6 @@ export interface NotationRules {
   readonly accidentals?: AccidentalRule
   readonly courtesy?: CourtesyRule
   readonly quarterTones?: QuarterToneSigns
-  readonly unisons?: Unisons
   readonly voiceStems?: VoiceStems
   readonly voiceRests?: VoiceRests
   readonly syncopations?: Syncopations
@@ -177,9 +176,6 @@ export interface NotationRules {
 export const VOICE_RESTS = ['shown', 'hidden'] as const
 export type VoiceRests = (typeof VOICE_RESTS)[number]
 
-const UNISONS = ['shared', 'apart'] as const
-type Unisons = (typeof UNISONS)[number]
-
 type FullNotation = Required<Omit<NotationRules, 'voiceStems'>>
 
 const STANDARD_NOTATION: FullNotation = {
@@ -190,7 +186,6 @@ const STANDARD_NOTATION: FullNotation = {
   accidentals: NOTATION_STYLE.accidentals,
   courtesy: NOTATION_STYLE.courtesy,
   quarterTones: NOTATION_STYLE.quarterTones,
-  unisons: 'shared',
   voiceRests: 'shown',
   syncopations: 'simple',
   stemThickness: NOTATION_STYLE.stemThickness,
@@ -228,7 +223,6 @@ export const NOTATION_RULES = [
   'accidentals',
   'courtesy',
   'quarterTones',
-  'unisons',
   'voiceRests',
   'syncopations',
   'stemThickness',
@@ -367,7 +361,6 @@ export function savedNotation(saved: unknown): NotationRules | undefined {
   keep('accidentals', oneOf(ACCIDENTAL_RULES, saved.accidentals))
   keep('courtesy', oneOf(COURTESY_RULES, saved.courtesy))
   keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
-  keep('unisons', oneOf(UNISONS, saved.unisons))
   keep('voiceRests', oneOf(VOICE_RESTS, saved.voiceRests))
   keep('syncopations', oneOf(SYNCOPATIONS, saved.syncopations))
   for (const measure of ENGRAVING_MEASURES)
@@ -528,12 +521,7 @@ export const notationStyleOf = (
   notation: NotationRules | undefined,
   layout: LayoutFormat | undefined,
 ): NotationStyle => {
-  const {
-    unisons: _unisons,
-    voiceRests: _rests,
-    syncopations: _syncopations,
-    ...rules
-  } = fullNotation(notation)
+  const { voiceRests: _rests, syncopations: _syncopations, ...rules } = fullNotation(notation)
   return { ...rules, lyricsPlace: fullLayout(layout).lyricsPlace }
 }
 
@@ -554,7 +542,6 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   accidentals: v.optional(v.picklist(ACCIDENTAL_RULES)),
   courtesy: v.optional(v.picklist(COURTESY_RULES)),
   quarterTones: v.optional(v.picklist(QUARTER_TONE_SIGNS)),
-  unisons: v.optional(v.picklist(UNISONS)),
   voiceRests: v.optional(v.picklist(VOICE_RESTS)),
   syncopations: v.optional(v.picklist(SYNCOPATIONS)),
   stemThickness: v.optional(within(ENGRAVING_RANGE.stemThickness)),
