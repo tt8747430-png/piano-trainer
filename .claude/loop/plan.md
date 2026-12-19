@@ -143,7 +143,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [t10-leftovers] T10 gaps: the editor's Recordings sheet (add, rename, delete, default) and sync mode (tap bars, drag markers on a waveform, Reset sync), audio upload; choosing among recordings in the player; tempo marks and rubato applied to the recording's timing
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
-- [ ] [rename-lines] "Line" meaning a system deeper in code (Draft.sections[].lines, line-music, LineOverlay, lineEnds) → system; with T12
 - [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
 - [ ] [consolidation-T18] Engraver speed (`.claude/loop/consolidation/tasks.md` T18)

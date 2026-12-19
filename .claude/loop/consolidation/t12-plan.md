@@ -27,7 +27,7 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
    streak, missed questions): two data shapes. `SheetLine` (player) and `EditSheetLine` (editor) share only the
    wrapper and the score view; the overlay, caret, selection and scrolling differ. A mode prop would join them
    without removing duplication, so they stay apart (ruling 6 is met: each is one implementation of its own job).
-3. **The editor's panels leave the page** (ruling 7): properties, notation, layout, players and movements panels to
+3. **The editor's panels leave the page** (ruling 7): properties, notation, layout, players and movements panels to — done 2026-12-20 (dfb04ec3a): pages/score-editor/ui 87 → 13 files; panels in widgets/score-panels (properties, layout, players, palette, takes, dialogs); canvas and on-score input in widgets/score-view; editor context in features/edit-score. Line → system renamed in code (dd30cea69).
    `widgets/score-panels/*`; canvas and on-score input to `widgets/score-view`; state and commands stay in
    `features/edit-score`. `pages/score-editor/ui` keeps only composition (target under 15 files). Check: cycles and
    boundaries clean, the editor's browser tests pass on phone and laptop.
