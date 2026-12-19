@@ -105,7 +105,7 @@ const settingsScreens = () => withWords(import('./routes/settings-screens'), ['a
 const adminScreens = () => withWords(import('@/pages/admin'), ['admin'])
 const searchScreens = () => withWords(import('@/pages/search'), ['search', 'songs'])
 const songsScreens = () => withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music'])
-const groupsScreens = () => withWords(import('./routes/groups-screens'), ['songs'])
+const groupsScreens = () => withWords(import('@/pages/groups'), ['songs'])
 const playerScreens = () =>
   withWords(import('./routes/player-screens'), ['player', 'music', 'piece'])
 const learnScreens = () => withWords(import('./routes/learn-screens'), ['learn'])
