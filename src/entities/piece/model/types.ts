@@ -46,6 +46,28 @@ type CreditRole = (typeof CREDIT_ROLES)[number]
 export type Credit =
   { readonly role: CreditRole; readonly names: string } | { readonly role: 'unknown' }
 
+export const ERAS = [
+  'medieval',
+  'renaissance',
+  'baroque',
+  'classical',
+  'romantic',
+  'modern',
+  'contemporary',
+] as const
+export type Era = (typeof ERAS)[number]
+
+export const LICENCES = [
+  'public-domain',
+  'cc0',
+  'cc-by',
+  'cc-by-sa',
+  'cc-by-nc',
+  'cc-by-nc-sa',
+  'all-rights-reserved',
+] as const
+export type Licence = (typeof LICENCES)[number]
+
 interface EntryCommon {
   readonly id: PieceId
   readonly title: string
@@ -53,6 +75,8 @@ interface EntryCommon {
   readonly titleRu?: string
   readonly credits?: readonly Credit[]
   readonly source?: Source
+  readonly era?: Era
+  readonly licence?: Licence
   readonly key: KeyText
   readonly meter: Meter
   readonly note?: LocalText

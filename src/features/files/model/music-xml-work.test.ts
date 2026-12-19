@@ -26,3 +26,12 @@ describe('senza misura through MusicXML', () => {
     expect(song.music).toMatchObject({ timeHidden: true })
   })
 })
+
+describe('the opus number through MusicXML', () => {
+  it('writes it as the work number and reads it back into the credits', () => {
+    const xml = musicXmlOf({ ...FREE, header: { opus: 'BWV 846' } }, { ...names, opus: 'BWV 846' })
+    expect(xml).toContain('<work-number>BWV 846</work-number>')
+    const { song } = readSong(songOfMusicXml(xml, 'prelude.musicxml'))
+    expect(song.music).toMatchObject({ header: { opus: 'BWV 846' } })
+  })
+})

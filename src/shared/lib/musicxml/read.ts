@@ -190,6 +190,7 @@ export interface ReadSpan {
 export interface ReadScore {
   readonly title?: string
   readonly movement?: string
+  readonly opus?: string
   readonly composer?: string
   readonly lyricist?: string
   readonly arranger?: string
@@ -1051,6 +1052,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       .join('')
       .trim() || undefined
   const composer = creator('composer')
+  const opus = textAt(root, 'work', 'work-number')?.trim()
   const lyricist = creator('lyricist')
   const arranger = creator('arranger')
   const translator = creator('translator')
@@ -1074,6 +1076,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     ...(title ? { title: title.trim() } : {}),
     ...(movement ? { movement } : {}),
     ...(composer ? { composer } : {}),
+    ...(opus ? { opus } : {}),
     ...(lyricist ? { lyricist } : {}),
     ...(arranger ? { arranger } : {}),
     ...(translator ? { translator } : {}),

@@ -141,6 +141,27 @@
       "de": "German",
       "la": "Latin",
       "other": "Another language"
+    },
+    "opus": "Opus",
+    "era": "Era",
+    "licence": "Licence",
+    "eras": {
+      "medieval": "Medieval",
+      "renaissance": "Renaissance",
+      "baroque": "Baroque",
+      "classical": "Classical",
+      "romantic": "Romantic",
+      "modern": "20th century",
+      "contemporary": "Contemporary"
+    },
+    "licences": {
+      "public-domain": "Public domain",
+      "cc0": "CC0",
+      "cc-by": "CC BY",
+      "cc-by-sa": "CC BY-SA",
+      "cc-by-nc": "CC BY-NC",
+      "cc-by-nc-sa": "CC BY-NC-SA",
+      "all-rights-reserved": "All rights reserved"
     }
   },
   "place": {

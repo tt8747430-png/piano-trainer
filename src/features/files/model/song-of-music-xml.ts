@@ -61,6 +61,7 @@ export function songOfMusicXml(
   const title = titleOf(score.title, fileName)
   const header = savedHeader({
     composer: score.composer,
+    opus: score.opus,
     lyricist: score.lyricist,
     arranger: score.arranger,
     translator: score.translator,

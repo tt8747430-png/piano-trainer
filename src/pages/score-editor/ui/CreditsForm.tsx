@@ -6,7 +6,7 @@ import { DialogField, FormDialog, PhonePage } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-const FIELDS = ['subtitle', 'lyricist', 'composer', 'arranger', 'copyright'] as const
+const FIELDS = ['subtitle', 'lyricist', 'composer', 'opus', 'arranger', 'copyright'] as const
 type Typed = Readonly<Record<'title' | 'endText' | (typeof FIELDS)[number], string>>
 
 export function CreditsForm() {
@@ -25,6 +25,7 @@ function CreditsLayer() {
     subtitle: header?.subtitle ?? '',
     lyricist: header?.lyricist ?? '',
     composer: header?.composer ?? '',
+    opus: header?.opus ?? '',
     arranger: header?.arranger ?? '',
     copyright: header?.copyright ?? '',
     endText: header?.endText ?? '',
@@ -68,7 +69,10 @@ function CreditsLayer() {
         {field('lyricist')}
         {field('composer')}
       </div>
-      {field('arranger')}
+      <div className="grid gap-x-6 gap-y-4 md:grid-cols-2">
+        {field('opus')}
+        {field('arranger')}
+      </div>
       {field('copyright', 3)}
       {field('endText', 4)}
     </>

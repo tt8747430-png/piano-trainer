@@ -70,6 +70,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
             ...(chart.header?.translator ? { translator: chart.header.translator } : {}),
             ...(chart.header?.copyright ? { rights: chart.header.copyright } : {}),
             ...(chart.header?.source ? { source: chart.header.source } : {}),
+            ...(chart.header?.opus ? { opus: chart.header.opus } : {}),
             headings: headingsOf(chart),
             staffNames,
             piano: t('music:sheet.staves.piano'),

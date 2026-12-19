@@ -27,6 +27,8 @@ import { textStylesSchema } from './text-styles-schema'
 import { FLOW_TITLE_MAX, MOST_FLOWS, musicOfFlows, readSavedMusic } from './flows'
 import {
   CREDIT_ROLES,
+  ERAS,
+  LICENCES,
   FLOW_FIELDS,
   INSTRUMENTS,
   PLAYER_KINDS,
@@ -77,6 +79,8 @@ export function entryFields(published: boolean) {
         ]),
       ),
     ),
+    era: v.optional(v.picklist(ERAS)),
+    licence: v.optional(v.picklist(LICENCES)),
     source: v.optional(
       v.strictObject({
         book: filledText,
@@ -223,6 +227,8 @@ function pieceSchemas(published: boolean) {
     titleRu: _titleRu,
     credits: _credits,
     source: _source,
+    era: _era,
+    licence: _licence,
     note: _note,
     kind: _kind,
     harmonies: _harmonies,

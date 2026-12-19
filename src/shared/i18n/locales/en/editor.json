@@ -1744,7 +1744,8 @@
       "tune": "Tune name",
       "source": "Source or collection",
       "year": "Year",
-      "copyright": "Copyright"
+      "copyright": "Copyright",
+      "opus": "Opus"
     },
     "staff": "Staff"
   },

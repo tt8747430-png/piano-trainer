@@ -145,6 +145,27 @@
       "de": "Немецкий",
       "la": "Латынь",
       "other": "Другой язык"
+    },
+    "opus": "Опус",
+    "era": "Эпоха",
+    "licence": "Лицензия",
+    "eras": {
+      "medieval": "Средневековье",
+      "renaissance": "Возрождение",
+      "baroque": "Барокко",
+      "classical": "Классицизм",
+      "romantic": "Романтизм",
+      "modern": "XX век",
+      "contemporary": "Современность"
+    },
+    "licences": {
+      "public-domain": "Общественное достояние",
+      "cc0": "CC0",
+      "cc-by": "CC BY",
+      "cc-by-sa": "CC BY-SA",
+      "cc-by-nc": "CC BY-NC",
+      "cc-by-nc-sa": "CC BY-NC-SA",
+      "all-rights-reserved": "Все права защищены"
     }
   },
   "place": {
