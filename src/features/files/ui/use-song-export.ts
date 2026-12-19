@@ -17,6 +17,7 @@ import {
   hasFlows,
   originalWith,
   ownChoice,
+  useLayoutWords,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { exportLyrics } from '../model/export-lyrics'
@@ -66,6 +67,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
   const staffTitle = useStaffTitle()
   const audioOf = useAudioExport()
   const graphicsOf = useGraphicsExport()
+  const words = useLayoutWords()
   return (piece) => {
     const chart = chartOf(piece)
     const title = entryTitles(piece, locale).primary
@@ -91,6 +93,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
             headings: headingsOf(chart),
             staffNames,
             piano: t('music:sheet.staves.piano'),
+            words,
           },
           format,
         ),
