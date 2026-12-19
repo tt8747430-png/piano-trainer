@@ -452,3 +452,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T23] Piece facts (`.claude/loop/consolidation/tasks.md` T23)
 - [x] [chord-level] Level-aware chord naming (T14 G17): a learner level or naming profile in Settings (Piano Companion's profiles), then alternatives ranked by it
 - [x] [consolidation-T11] Fix every import (`.claude/loop/consolidation/tasks.md` T11)
+- [x] [senza-misura-mid] A hidden time signature that starts mid-song (MeterChange.hidden), and MEI for it
