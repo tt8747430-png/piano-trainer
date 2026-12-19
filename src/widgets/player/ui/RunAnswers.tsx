@@ -67,7 +67,6 @@ function AnswerStrip({
     <Toolbar
       ref={strip}
       label={label}
-      orientation="horizontal"
       className="-mx-gutter flex overflow-x-auto overscroll-x-contain px-gutter text-foreground [scrollbar-width:none]"
     >
       <svg
