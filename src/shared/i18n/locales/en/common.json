@@ -87,7 +87,7 @@
     "restarting": "Restarting…"
   },
   "storageFull": {
-    "message": "This device is out of room: your last change was not saved.",
+    "message": "This device is out of room: your last change wasn’t saved.",
     "help": "Download a backup in Settings, then delete recordings you no longer need.",
     "settings": "Settings"
   },
@@ -247,7 +247,7 @@
     "connecting": "Connecting…",
     "retry": "Try again",
     "connected": "Connected: {{devices, list(style: narrow)}}",
-    "away": "{{device}} is not connected.",
+    "away": "{{device}} isn’t connected.",
     "noDevice": "No MIDI keyboard found.",
     "denied": "MIDI access was blocked.",
     "failed": "The MIDI keyboard didn’t connect.",
