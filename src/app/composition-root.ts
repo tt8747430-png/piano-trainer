@@ -67,6 +67,8 @@ import {
   createPiecesStore,
   personalSongSource,
   PIECES_STORAGE_KEY,
+  PIECES_VERSION,
+  cloudChordSheetsTakenIn,
   type HistoryStore,
   type PiecesStore,
   type Songs,
@@ -107,7 +109,12 @@ import { EXPLORE_SAMPLES } from '@/shared/config'
 import { createSamplePublicLibrary } from './explore-samples'
 import { createSupabaseCloud, type CloudSync } from '@/shared/api/sync'
 import { safeLocalStorage, type SavingOptions } from '@/shared/lib'
-import { createSyncRunner, type SyncedSave, type SyncRunner } from '@/shared/lib/sync'
+import {
+  createSyncRunner,
+  type SyncedSave,
+  type SyncRunner,
+  type TakenSyncSave,
+} from '@/shared/lib/sync'
 import type { Services } from '@/shared/lib/services'
 
 export function createServices(): Services {
@@ -279,6 +286,14 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
   { table: 'personal_library', key: PERSONAL_STORAGE_KEY },
 ]
 
+const TAKEN_SAVES: readonly TakenSyncSave[] = [
+  {
+    table: 'chord_sheets',
+    into: PIECES_STORAGE_KEY,
+    take: (pieces, sheets) => cloudChordSheetsTakenIn(pieces, sheets, PIECES_VERSION),
+  },
+]
+
 export function createSync(
   cloud: CloudSync,
   storage: Storage = safeLocalStorage(),
@@ -287,6 +302,7 @@ export function createSync(
   return createSyncRunner({
     cloud,
     saves: SYNCED_SAVES,
+    taken: TAKEN_SAVES,
     storage,
     announce: (key) =>
       tabs.dispatchEvent(new StorageEvent('storage', { key, newValue: storage.getItem(key) })),

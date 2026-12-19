@@ -125,7 +125,9 @@ deploy. This file is the plan's start; the end state is written in full before a
   the written piano of every built-in and hand-written sheet and of a saved sheet read through the step are
   unchanged; on the real content snapshot all 93 built-in sheets × 84 styles gave identical MIDI before and
   after.
-- **Not done.** The cloud `chord_sheets` sync row is no longer synced (pt-pieces carries the songs); sheets that
-  exist only in that row, never on any upgraded device, are not read in (owner's call: read the row once on
-  sign-in, or drop the table). Engine end state 2 (one `arrange`/band engine for songs) and the browser check of
-  the chord player are still open.
+- **The cloud `chord_sheets` row.** No longer synced as a save (pt-pieces carries the songs), but read in: on
+  every sync the runner's `taken` saves fetch the learner's row; `cloudChordSheetsTakenIn` carries it through the
+  chord-sheets steps and step 45 into pt-pieces, leaving out sheets already a song (same name, key, meter and
+  lines). Once every sheet in the row is a song, the row is pushed back marked deleted through `push_documents`
+  (its data stays in the row); no migration, RLS unchanged.
+- **Not done.** Engine end state 2 (one `arrange`/band engine for songs) and the browser check of the chord player.
