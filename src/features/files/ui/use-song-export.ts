@@ -21,6 +21,7 @@ import {
 import { useLocale } from '@/shared/i18n'
 import { exportLyrics } from '../model/export-lyrics'
 import { exportMidi, exportMovementsMidi } from '../model/export-midi'
+import type { HeardMusic } from '../model/export-audio'
 import { useAudioExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
 import { instrumentCount, type GraphicsFormat } from '../model/export-graphics'
@@ -33,6 +34,18 @@ function creditNames(credits: readonly Credit[] | undefined, roles: readonly str
     credit.role !== 'unknown' && roles.includes(credit.role) ? [credit.names] : [],
   )
   return names.length > 0 ? names.join(', ') : undefined
+}
+
+function heardSong(chart: ChartPiece, title: string): HeardMusic {
+  const music = musicOf(chart)
+  const [first, ...rest] = hasFlows(music)
+    ? flowCasts(music).map((cast) => originalWith(chart, focusFlow(music, cast.id)))
+    : [chart]
+  const heard = (movement: ChartPiece) => ({
+    performance: arrangePiece(movement, ownChoice(movement), catalogPatterns),
+    tempo: movement.tempo,
+  })
+  return { ...heard(first ?? chart), title, followedBy: rest.map(heard) }
 }
 
 const chartOf = (piece: Piece): ChartPiece => (isDegreePiece(piece) ? asChartPiece(piece) : piece)
@@ -97,11 +110,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           },
           format,
         )(),
-      audio: audioOf({
-        performance: arrangePiece(chart, ownChoice(chart), catalogPatterns),
-        title,
-        tempo: chart.tempo,
-      }),
+      audio: audioOf(heardSong(chart, title)),
       lyrics:
         chart.lyrics === undefined
           ? undefined
