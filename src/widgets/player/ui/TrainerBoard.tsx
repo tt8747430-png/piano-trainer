@@ -202,28 +202,11 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
               >
                 {heading}
               </h2>
-              {building && !result ? (
-                <ChordHint key={trainer.number} tones={building.tones} />
+              {building ? (
+                <div className={cn(result && 'invisible')} aria-hidden={result ? true : undefined}>
+                  <ChordHint key={trainer.number} tones={building.tones} />
+                </div>
               ) : null}
-              <div aria-live="polite" className="flex flex-col items-center gap-2 empty:-mt-2">
-                {verdict ? (
-                  <p
-                    className={cn(
-                      'flex min-h-11 items-center text-lg font-bold landscape-phone:min-h-0 landscape-phone:text-base',
-                      result?.correct
-                        ? 'text-learned'
-                        : result?.kind === 'shown'
-                          ? 'text-foreground'
-                          : 'text-destructive',
-                    )}
-                  >
-                    {verdict}
-                  </p>
-                ) : null}
-                {result && !builds ? (
-                  <p className="text-balance text-muted-foreground">{words.why(question)}</p>
-                ) : null}
-              </div>
             </div>
             {hears ? (
               <RoundButton
@@ -231,6 +214,8 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 icon={trainer.hearing ? Square : Volume2}
                 onClick={trainer.hear}
               />
+            ) : seenFirst ? (
+              <span aria-hidden className="size-11 shrink-0" />
             ) : null}
           </div>
 
@@ -268,6 +253,29 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
               </div>
             )
           ) : null}
+
+          <div
+            aria-live="polite"
+            className="flex min-h-29 flex-col items-center gap-1 text-center landscape-phone:min-h-0"
+          >
+            {verdict ? (
+              <p
+                className={cn(
+                  'flex min-h-11 items-center text-lg font-bold landscape-phone:min-h-0 landscape-phone:text-base',
+                  result?.correct
+                    ? 'text-learned'
+                    : result?.kind === 'shown'
+                      ? 'text-foreground'
+                      : 'text-destructive',
+                )}
+              >
+                {verdict}
+              </p>
+            ) : null}
+            {result && !builds ? (
+              <p className="text-balance text-muted-foreground">{words.why(question)}</p>
+            ) : null}
+          </div>
         </div>
       </div>
 

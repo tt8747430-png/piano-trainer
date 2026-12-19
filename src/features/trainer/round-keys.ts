@@ -10,6 +10,7 @@ import {
   type KeyRange,
   type Midi,
   type PlacedTone,
+  type SpelledNote,
 } from '@/shared/lib/music'
 import { chordSounds, intervalSounds, walkSounds, type NoteSound } from '@/shared/lib/schedule'
 import type { KeyMark } from '@/shared/ui'
@@ -61,6 +62,22 @@ export function targetKeys(question: Question): Midi[] {
   }
 }
 
+export function spelledTargets(question: Question): { midi: Midi; note: SpelledNote }[] {
+  switch (question.mode) {
+    case 'name-interval':
+    case 'build-interval':
+    case 'interval-card':
+      return [
+        { midi: question.low, note: question.lowNote },
+        { midi: question.high, note: question.highNote },
+      ]
+    case 'read-note':
+      return [{ midi: question.key, note: question.spelled }]
+    default:
+      return placed(question).map((key) => ({ midi: key.midi, note: key.tone.note }))
+  }
+}
+
 export function answerMarks(question: Question): Map<Midi, KeyMark> {
   if (
     question.mode === 'name-interval' ||
@@ -95,7 +112,7 @@ const READING_LEAST: KeyRange = { from: midi(48), to: midi(71) }
 export function roundRange(asks: Asks, question: Question, least?: KeyRange): KeyRange {
   if (asks.kind === 'notes')
     return keyboardRange(
-      asks.notes.map((n) => n.key),
+      [...asks.notes.map((n) => n.key), ...targetKeys(question)],
       least ?? READING_LEAST,
     )
   const cadence = cadenceOf(question)

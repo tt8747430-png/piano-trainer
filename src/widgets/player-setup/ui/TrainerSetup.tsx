@@ -80,6 +80,7 @@ export function TrainerSetup({
   levels,
   onChange,
   onStart,
+  lead,
   footer,
 }: {
   trainer: Trainer
@@ -88,6 +89,7 @@ export function TrainerSetup({
   levels: readonly { value: string; label: string }[]
   onChange: (patch: Partial<TrainerView>) => void
   onStart: () => void
+  lead?: ReactNode
   footer?: ReactNode
 }) {
   const { t } = useTranslation(['quiz', 'music'])
@@ -112,6 +114,7 @@ export function TrainerSetup({
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-6">
+      {lead}
       {drill ? (
         <Choice
           label={t('quiz:drill.label')}
