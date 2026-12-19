@@ -717,7 +717,9 @@
     "syncopationChoices": {
       "simple": "Off-beat quarter notes as one note",
       "atBeats": "Split at every beat with a tie"
-    }
+    },
+    "copyFrom": "Copy layout from another song",
+    "copiedFrom": "Layout copied from {{title}}"
   },
   "panel": {
     "label": "Editor panel"

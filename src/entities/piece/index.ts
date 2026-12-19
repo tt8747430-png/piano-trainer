@@ -108,6 +108,7 @@ export type { CustomLayout, Player, PlayerId } from './model/types'
 export {
   condenseGroupsOf,
   formatOf,
+  houseStyleOf,
   isLayoutRef,
   layoutOf,
   newCustomId,

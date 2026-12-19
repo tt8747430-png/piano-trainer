@@ -315,3 +315,11 @@ export const notationLayoutOf = (layout: ResolvedLayout): NotationLayout => ({
   ...(layout.voiceRests ? { voiceRests: layout.voiceRests } : {}),
   ...(layout.syncopations ? { syncopations: layout.syncopations } : {}),
 })
+
+export const houseStyleOf = (music: {
+  readonly layouts?: SongLayouts
+  readonly notation?: NotationRules
+}): { readonly format: LayoutFormat; readonly notation: NotationRules } => {
+  const { labelShifts: _shifts, ...format } = music.layouts?.score ?? {}
+  return { format, notation: music.notation ?? {} }
+}

@@ -26,6 +26,7 @@ import {
   fullNotation,
   condenseGroupsOf,
   formatOf,
+  houseStyleOf,
   layoutOf,
   newCustomId,
   newCustomName,
@@ -98,7 +99,7 @@ import {
   TUPLET_NUMBERS,
   LYRICS_PLACES,
 } from '@/shared/lib/notation'
-import { Choice, Picker, Group, sayUndo, Stepper } from '@/shared/ui'
+import { Choice, Picker, PickerList, Group, sayUndo, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -685,6 +686,21 @@ export function LayoutPanel() {
       notation: Object.keys(stems).length > 0 ? { ...rules, voiceStems: stems } : rules,
     })
   }
+  const songs = usePieces((state) => state.songs)
+  const current = JSON.stringify({ format: shared, notation: draft.notation ?? {} })
+  const styled = songs.filter((song) => JSON.stringify(houseStyleOf(song)) !== current)
+  const copyFrom = (id: string) => {
+    const song = songs.find((each) => each.id === id)
+    if (!song) return
+    const was = { format: format ?? {}, notation: draft.notation }
+    const style = houseStyleOf(song)
+    actions.dispatch({ type: 'layout', layout: style.format })
+    actions.dispatch({ type: 'notation', notation: style.notation, joins: true })
+    sayUndo(t('layout.copiedFrom', { title: song.title }), () => {
+      actions.dispatch({ type: 'layout', layout: was.format })
+      actions.dispatch({ type: 'notation', notation: was.notation, joins: true })
+    })
+  }
   const reset = () => {
     const was = { format: format ?? {}, notation: draft.notation }
     actions.dispatch({ type: 'layout', layout: newLayout?.format ?? {} })
@@ -1223,6 +1239,30 @@ export function LayoutPanel() {
           {t('layout.reset')}
         </Button>
       </div>
+      {shown.kind === 'score' && styled.length > 0 && (
+        <Picker
+          look="quiet"
+          label={t('layout.copyFrom')}
+          face={t('layout.copyFrom')}
+          spoken={t('layout.copyFrom')}
+        >
+          {({ close, start }) => (
+            <div {...start}>
+              <PickerList
+                label={t('layout.copyFrom')}
+                groups={[
+                  { options: styled.map((song) => ({ value: song.id, label: song.title })) },
+                ]}
+                chosen={() => false}
+                onChoose={(id) => {
+                  close()
+                  copyFrom(id)
+                }}
+              />
+            </div>
+          )}
+        </Picker>
+      )}
     </div>
   )
 }
