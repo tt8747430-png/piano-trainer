@@ -15,3 +15,4 @@ export {
   type MinorKeyRule,
 } from './diatonic'
 export { borrowedChords } from './borrowed'
+export { COMMONEST_DEGREES, likelyAfter, moveWeight } from './moves'

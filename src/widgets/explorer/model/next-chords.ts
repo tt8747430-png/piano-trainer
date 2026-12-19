@@ -4,6 +4,7 @@ import {
   buildChord,
   chordInversions,
   diatonicChords,
+  likelyAfter,
   noteFromParam,
   noteParam,
   partsOf,
@@ -34,18 +35,6 @@ export interface NextChord {
   readonly move?: Move
 }
 
-const LIKELY: Readonly<Record<'major' | 'minor', readonly (readonly number[])[]>> = {
-  major: [[3, 4, 5, 1], [4, 6], [5, 3], [4, 0, 1], [0, 5], [3, 1, 4], [0]],
-  minor: [
-    [3, 4, 5, 6],
-    [4, 0],
-    [5, 3],
-    [4, 0, 6],
-    [0, 5],
-    [3, 1, 4],
-    [2, 0],
-  ],
-}
 const MOVES = [1, -1, 2, -2, 3, -3] as const
 type Move = (typeof MOVES)[number]
 const OFFERED = 6
@@ -107,11 +96,9 @@ export function nextChords(view: ChordView, way: NextWay): NextChord[] {
       .filter(fresh)
       .map((each) => ({ ...each, step: nearest(view, each.step) }))
   const chords = diatonicChords(key, size)
-  const mode = key.minor ? 'minor' : 'major'
   const degree =
     chords.find((chord) => pitchClassOf(chord.root) === pitchClassOf(chosen.root))?.degree ?? -1
-  const likely = LIKELY[mode][degree] ?? LIKELY[mode][0] ?? []
-  return [...likely, ...chords.map((chord) => chord.degree)]
+  return [...likelyAfter(key, degree), ...chords.map((chord) => chord.degree)]
     .filter((each, i, all) => all.indexOf(each) === i && each !== degree)
     .flatMap((each) => chords.filter((chord) => chord.degree === each))
     .map((chord) => ({ degree: chord.degree, next: offer(chord) }))

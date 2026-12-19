@@ -235,6 +235,7 @@ export {
   chordRole,
   diatonicChords,
   keyDegrees,
+  likelyAfter,
   rootMove,
   type DiatonicChord,
   type KeyRole,
