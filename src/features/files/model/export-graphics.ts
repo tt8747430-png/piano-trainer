@@ -1,4 +1,7 @@
 import {
+  flowCasts,
+  focusFlow,
+  hasFlows,
   layoutOf,
   notationLayoutOf,
   partRef,
@@ -193,10 +196,18 @@ function labelsOf(score: Score, names: GraphicsNames): StaffLabels {
   }
 }
 
-async function laidOutPages(
+interface FlowHead {
+  readonly title: string
+  readonly credits?: HeadCredits | undefined
+  readonly copyright?: string | undefined
+  readonly firstPage: number
+}
+
+async function flowPages(
   music: PieceMusic,
   names: GraphicsNames,
   ref: LayoutRef,
+  head: FlowHead,
 ): Promise<string[]> {
   const draft = readDraft(music)
   const layout = layoutOf(music, ref)
@@ -204,13 +215,48 @@ async function laidOutPages(
   return pageGraphics(score, {
     page: pageSetup(layout.format, music.notation, layout.kind, music.styles),
     staves: score.staves,
-    title: names.title,
-    credits: names.credits,
-    copyright: music.header?.copyright,
+    title: head.title,
+    credits: head.credits,
+    copyright: head.copyright,
     pages: layout.full.pages,
     frameBreaks: layout.kind !== 'part',
     labels: pageLabels(labelsOf(score, names), layout.full.staffNames),
+    firstPage: head.firstPage,
   })
+}
+
+async function laidOutPages(
+  music: PieceMusic,
+  names: GraphicsNames,
+  ref: LayoutRef,
+): Promise<string[]> {
+  const opening: FlowHead = {
+    title: names.title,
+    credits: names.credits,
+    copyright: music.header?.copyright,
+    firstPage: 1,
+  }
+  if (!hasFlows(music)) return flowPages(music, names, ref, opening)
+  const { format } = layoutOf(music, ref)
+  const shown = flowCasts(music).filter(
+    (cast) => format?.flows === undefined || format.flows.includes(cast.id),
+  )
+  const pages: string[] = []
+  for (const [at, cast] of shown.entries()) {
+    const flow = focusFlow(music, cast.id)
+    const heading = format?.flowHeading === false ? '' : (cast.title ?? '')
+    pages.push(
+      ...(await flowPages(
+        flow,
+        names,
+        ref,
+        at === 0
+          ? { ...opening, copyright: flow.header?.copyright }
+          : { title: heading, firstPage: pages.length + 1 },
+      )),
+    )
+  }
+  return pages
 }
 
 export async function exportGraphics(

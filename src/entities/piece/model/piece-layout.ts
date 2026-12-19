@@ -112,6 +112,9 @@ export const BAR_NUMBERINGS = ['every', 'five', 'ten', 'system', 'none'] as cons
 type BarNumbering = (typeof BAR_NUMBERINGS)[number]
 
 export const INSTRUMENT_CHANGES = ['allow', 'ownStaff'] as const
+export const FLOW_BREAKS = ['page', 'none'] as const
+export type FlowBreak = (typeof FLOW_BREAKS)[number]
+const FLOW_ID = /^[a-z0-9-]{1,40}$/
 type InstrumentChanges = (typeof INSTRUMENT_CHANGES)[number]
 export const CHORD_PLACES = ['above', 'between'] as const
 export const TEMPO_LOOKS = ['mark', 'approx', 'words'] as const
@@ -281,12 +284,18 @@ export interface LayoutFormat {
   readonly condense?: boolean
   readonly condenseGroups?: CondenseGroups
   readonly voices?: VoicesShown
+  readonly flows?: readonly string[]
+  readonly flowBreak?: FlowBreak
+  readonly flowHeading?: boolean
 }
 
 export type VoicesShown = Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
 
 export type FullLayout = Required<
-  Omit<LayoutFormat, 'labelShifts' | 'condense' | 'condenseGroups' | 'voices'>
+  Omit<
+    LayoutFormat,
+    'labelShifts' | 'condense' | 'condenseGroups' | 'voices' | 'flows' | 'flowBreak' | 'flowHeading'
+  >
 >
 
 const STANDARD_MARGINS: PageMargins = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 }
@@ -486,6 +495,15 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   }
   keep('pitch', oneOf(PITCHES, saved.pitch))
   if (typeof saved.multiRests === 'boolean') keep('multiRests', saved.multiRests)
+  if (Array.isArray(saved.flows)) {
+    const flows = [...new Set(saved.flows)].filter(
+      (flow): flow is string => typeof flow === 'string' && FLOW_ID.test(flow),
+    )
+    if (flows.length > 0) kept.flows = flows
+  }
+  const flowBreak = oneOf(FLOW_BREAKS, saved.flowBreak)
+  if (flowBreak) kept.flowBreak = flowBreak
+  if (typeof saved.flowHeading === 'boolean') kept.flowHeading = saved.flowHeading
   if (saved.condense === true) kept.condense = true
   const groups = savedGroups(saved.condenseGroups)
   if (groups) kept.condenseGroups = groups
@@ -628,6 +646,9 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
     ),
   ),
   pitch: v.optional(v.picklist(PITCHES)),
+  flows: v.optional(v.pipe(list(v.pipe(v.string(), v.regex(FLOW_ID))), v.minLength(1))),
+  flowBreak: v.optional(v.picklist(FLOW_BREAKS)),
+  flowHeading: v.optional(v.boolean()),
   multiRests: v.optional(v.boolean()),
   condense: v.optional(v.boolean()),
   condenseGroups: v.optional(list(list(v.pipe(v.string(), v.guard(isPlayerId))))),
