@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: flowBreak none in export (9c5037411). Agents: T12 step 3 + rename-lines; T30 sources. Next: flow layout controls after the panels merge
+- Reached: T30 merged + migration applied; drop 2 and 4, quartal voicings; flowBreak none in export. Agents: T12 step 3 + rename-lines; catalog-change renumbering
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
@@ -153,7 +153,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T26] Pattern Texture and Feel filters; Practice history kept per answer (`.claude/loop/consolidation/tasks.md` T26) (read 2026-12-20: the filters change the accompaniment library's Sort and filter page and no current spec covers it, so canvas first; per-answer history needs a storable question form in entities/progress (Question lives in features/trainer, ~10 modes), a pt-progress step, and the run-on-the-staff and Practise-mistakes screens, canvas first)
 - [ ] [consolidation-T27] The 3D piano (`.claude/loop/consolidation/tasks.md` T27) (read 2026-12-20: load only when chosen and draw only when moving are already true — stage.ts, a 663 KB chunk, is imported when the 3D view opens, and its loop stops when settled; left: the MakeHuman hand needs its model file downloaded, which waits for the owner's yes)
 - [ ] [consolidation-T29] One inline editor on free Tiptap (`.claude/loop/consolidation/tasks.md` T29)
-- [ ] [consolidation-T30] Lessons and courses to Markdown sources (`.claude/loop/consolidation/tasks.md` T30) (done 2026-12-20: all 217 lessons and 20 courses have their source, checked by compiling back; migration 20261220080000 applied, backup 2026-12-20-content-sources; lessons and courses publish only through their source (editing-through-sources). Left: whole-and-half-steps' source holds an unpublished m3 edit (owner); a database guard in publish_content (owner); DraftBar shows a generic message for the two refusals (after T12 step 3))
+- [ ] [consolidation-T30] Lessons and courses to Markdown sources (`.claude/loop/consolidation/tasks.md` T30) (done 2026-12-20: all 217 lessons and 20 courses have their source, checked by compiling back; migration 20261220080000 applied, backup 2026-12-20-content-sources; lessons and courses publish only through their source (editing-through-sources). whole-and-half-steps' stray unpublished m3 (under 'E to F is a half step') set back to m2. Left: a database guard in publish_content (owner); DraftBar shows a generic message for the two refusals (after T12 step 3))
 - [ ] [consolidation-T31] Worksheets with an answer sheet (`.claude/loop/consolidation/tasks.md` T31)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 - [ ] [consolidation-T33] Rhythm by taps, a Player mode that judges timing only (`.claude/loop/consolidation/tasks.md` T33)
