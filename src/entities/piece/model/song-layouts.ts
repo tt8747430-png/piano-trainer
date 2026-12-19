@@ -47,6 +47,13 @@ export const isLayoutRef = (value: unknown): value is LayoutRef =>
 export interface LaidOut extends Cast {
   readonly layouts?: SongLayouts
   readonly notation?: NotationRules
+  readonly flow?: { readonly players?: readonly PlayerId[] }
+}
+
+const playingIn = (music: LaidOut, players: readonly Player[]): readonly Player[] => {
+  const playing = music.flow?.players
+  const kept = playing ? players.filter((player) => playing.includes(player.id)) : players
+  return kept.length > 0 ? kept : players
 }
 
 export interface ResolvedLayout {
@@ -187,7 +194,8 @@ function scopeOf(
 }
 
 export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayout {
-  const scope = scopeOf(music, ref)
+  const scoped = scopeOf(music, ref)
+  const scope = { ...scoped, players: playingIn(music, scoped.players) }
   const all = castStaves(music)
   const staves = all.filter((staff) =>
     scope.players.some((each) => playerStaves(each).includes(staff)),
