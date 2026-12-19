@@ -225,6 +225,17 @@ async function flowPages(
   })
 }
 
+export const movementCredits = (flow: PieceMusic): HeadCredits | undefined => {
+  const { composer, lyricist, arranger } = flow.header ?? {}
+  return composer || lyricist || arranger
+    ? {
+        words: lyricist ? [lyricist] : [],
+        music: composer ? [composer] : [],
+        arranger: arranger ?? '',
+      }
+    : undefined
+}
+
 async function laidOutPages(
   music: PieceMusic,
   names: GraphicsNames,
@@ -252,7 +263,7 @@ async function laidOutPages(
         ref,
         at === 0
           ? { ...opening, copyright: flow.header?.copyright }
-          : { title: heading, firstPage: pages.length + 1 },
+          : { title: heading, credits: movementCredits(flow), firstPage: pages.length + 1 },
       )),
     )
   }
