@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: usage limit: agents stopped (step 7 in worktree agent-a105…, key renames in agent-a3df…, both uncommitted, resume via SendMessage); T11 #4 #6 done; T9-T11 plans written
+- Reached: parity-8 engraving options done (150000 live); next parity-9; step 7 agent running
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
 - Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (100%); Parity 3: rests in voices 2-4 as items (100%); Parity 4-7: implode, cross-staff, voice playback (100%); T8 steps 6-9: pages, instruments, flows (35%); Parity 8-18: engraving and notation options (0%)
 
@@ -128,7 +128,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [parity-8] Expose engraving options 1: stems, beams, ties, slurs (45, 46, 47, 48) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-9] Expose engraving options 2: rests, notes, articulations, dynamics, ornaments (12, 43, 44, 50, 51, 58) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-10] Add bar number, chord symbol and lyric style options (54, 55, 56) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-11] Add clef, key, time and repeat options (59, 60, 61, 62) (`.claude/loop/consolidation/score-parity.md`)
