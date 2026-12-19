@@ -8,6 +8,7 @@ export const VOICINGS = [
   'close',
   'drop2',
   'drop3',
+  'drop24',
   'shell',
   'rootlessA',
   'rootlessB',
@@ -18,7 +19,7 @@ export type Voicing = (typeof VOICINGS)[number]
 
 export type VoicingBar = 'fourNotes' | 'noThird' | 'noSeventh' | 'notDorian'
 
-const FROM_CLOSE: readonly Voicing[] = ['close', 'drop2', 'drop3', 'locked']
+const FROM_CLOSE: readonly Voicing[] = ['close', 'drop2', 'drop3', 'drop24', 'locked']
 export const voicingTakesInversion = (voicing: Voicing): boolean => FROM_CLOSE.includes(voicing)
 
 const OCTAVE = 12
@@ -39,6 +40,7 @@ export function voicingBar(tones: readonly Tone[], voicing: Voicing): VoicingBar
       return undefined
     case 'drop2':
     case 'drop3':
+    case 'drop24':
     case 'locked':
       return tones.length === FOUR ? undefined : 'fourNotes'
     case 'shell':
@@ -68,13 +70,16 @@ function closeFour(tones: readonly Tone[], inversion: number): PlacedTone[] {
   return closeAbove(tones, bass, RIGHT_LOWEST)
 }
 
-function dropped(close: readonly PlacedTone[], fromTop: 2 | 3): PlacedChord {
-  const at = close.length - fromTop
-  const voice = close[at]
-  if (!voice) throw new RangeError('A drop voicing needs a close chord of four notes')
+function dropped(close: readonly PlacedTone[], fromTop: readonly number[]): PlacedChord {
+  const at = new Set(fromTop.map((voice) => close.length - voice))
+  if (close.length !== FOUR)
+    throw new RangeError('A drop voicing needs a close chord of four notes')
   return {
-    lh: [{ ...voice, midi: midi(voice.midi - OCTAVE) }],
-    rh: close.filter((_, i) => i !== at),
+    lh: close
+      .filter((_, i) => at.has(i))
+      .map((voice) => ({ ...voice, midi: midi(voice.midi - OCTAVE) }))
+      .sort((a, b) => a.midi - b.midi),
+    rh: close.filter((_, i) => !at.has(i)),
   }
 }
 
@@ -124,9 +129,11 @@ export function voiceChord(
     case 'close':
       return placeChord(tones, { inversion, bothHands: false })
     case 'drop2':
-      return dropped(closeFour(tones, inversion), 2)
+      return dropped(closeFour(tones, inversion), [2])
     case 'drop3':
-      return dropped(closeFour(tones, inversion), 3)
+      return dropped(closeFour(tones, inversion), [3])
+    case 'drop24':
+      return dropped(closeFour(tones, inversion), [2, 4])
     case 'locked': {
       const close = closeFour(tones, inversion)
       const top = close.at(-1)
