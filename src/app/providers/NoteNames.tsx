@@ -2,7 +2,8 @@ import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectKeyboard, useSettings } from '@/entities/settings'
 import { noteSpeller, octaveShift } from '@/shared/lib/music'
-import { NoteSpelling, OctaveShift } from '@/shared/ui'
+import { NoteSpelling } from '@/shared/i18n'
+import { OctaveShift } from '@/shared/ui'
 
 export function NoteNames({ children }: { children: ReactNode }) {
   const { t } = useTranslation('common')

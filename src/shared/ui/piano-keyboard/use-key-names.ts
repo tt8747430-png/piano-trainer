@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PIANO_LAYOUT } from '@/shared/lib'
 import { useOctaveShift } from '../octave-shift'
-import { useNoteSpelling } from '../note-spelling'
+import { useNoteSpelling } from '@/shared/i18n'
 import { isBlackKey, pitchClass, plainSpelling, writtenOctave, type Midi } from '@/shared/lib/music'
 
 export function useKeyNames(): ReadonlyMap<Midi, string> {
