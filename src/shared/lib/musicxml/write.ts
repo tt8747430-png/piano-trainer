@@ -78,6 +78,7 @@ import {
   wholeRun,
   type StyleLayers,
   type TextLook,
+  timeHiddenFrom,
 } from '@/shared/lib/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import {
@@ -478,6 +479,7 @@ class PartWriter {
   private readonly divisions: number
   private readonly rehearsals: ReadonlyMap<number, string>
   private readonly times: readonly TimeSignature[]
+  private readonly hiddenTimes: readonly boolean[]
 
   private readonly score: Score
   private readonly part: Part
@@ -494,6 +496,7 @@ class PartWriter {
     this.divisions = ticksOf({ value: 4, dots: 0 }, score.meter)
     this.rehearsals = rehearsalLetters(score.measures)
     this.times = writtenTimes(score.measures)
+    this.hiddenTimes = timeHiddenFrom(score)
     this.edges = spanEdges(score, part.staves)
   }
 
@@ -700,11 +703,13 @@ class PartWriter {
     const figures = time.grouping
       ? time.grouping.flatMap((beats) => [text('beats', beats), text('beat-type', time.unit)])
       : [text('beats', time.parts?.join('+') ?? time.count), text('beat-type', time.unit)]
-    const timeXml = this.score.timeHidden
-      ? before
-        ? ''
-        : tag('time', {}, tag('senza-misura', {}))
-      : timeChanged
+    const timeHidden = this.hiddenTimes[index] === true
+    const hides = timeHidden && (!before || this.hiddenTimes[index - 1] !== true)
+    const timeXml = timeHidden
+      ? hides
+        ? tag('time', {}, tag('senza-misura', {}))
+        : ''
+      : timeChanged || (before !== undefined && this.hiddenTimes[index - 1] === true)
         ? tag(
             'time',
             { symbol: symbol === 'common' ? 'common' : symbol === 'cut' ? 'cut' : undefined },

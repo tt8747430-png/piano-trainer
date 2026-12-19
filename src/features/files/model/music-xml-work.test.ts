@@ -35,3 +35,21 @@ describe('the opus number through MusicXML', () => {
     expect(song.music).toMatchObject({ header: { opus: 'BWV 846' } })
   })
 })
+
+describe('senza misura from the middle of a song', () => {
+  it('writes senza-misura where the time is hidden and reads it back as a hidden change', () => {
+    const music: PieceMusic = {
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C {meter=4/4 hidden} G'],
+      staves: [{ notes: 'C5/4 | G4/4 |' }],
+    }
+    const xml = musicXmlOf(music, names)
+    const parts = xml.match(/<part id=/g)?.length ?? 0
+    expect(xml.match(/<senza-misura\/>/g)).toHaveLength(parts)
+    const { song } = readSong(songOfMusicXml(xml, 'free.musicxml'))
+    expect(JSON.stringify(song.music)).toContain('{meter=4/4 hidden}')
+  })
+})

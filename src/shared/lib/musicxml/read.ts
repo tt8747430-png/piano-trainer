@@ -176,6 +176,7 @@ export interface ReadBar extends BarMarks {
   readonly meter?: Meter
   readonly grouping?: readonly number[]
   readonly symbol?: MeterSymbol
+  readonly timeHidden?: true
   readonly clefs?: Readonly<Record<number, Clef>>
   readonly lineStart?: true
   readonly rehearsal?: string
@@ -726,7 +727,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (time && p === 0 && index > 0) {
               const changed = meterOfTime(time)
               const before = meterAt[index - 1] ?? meter
-              if (!changed) leave('timeSignatures')
+              if (childOf(time, 'senza-misura')) bar.timeHidden = true
+              else if (!changed) leave('timeSignatures')
               else {
                 bar.meter = changed
                 const grouped = groupingOfTime(time)

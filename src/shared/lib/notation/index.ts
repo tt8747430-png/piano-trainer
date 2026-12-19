@@ -62,6 +62,7 @@ export {
 export { escapeXml } from './escape'
 export {
   scoreToMei,
+  timeHiddenFrom,
   type NextLine,
   type PrintedName,
   type StaffLabels,

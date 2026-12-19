@@ -14,6 +14,7 @@ export interface MeterChange {
   readonly meter: Meter
   readonly grouping?: readonly number[]
   readonly symbol?: MeterSymbol
+  readonly hidden?: true
 }
 
 export interface TempoChange {

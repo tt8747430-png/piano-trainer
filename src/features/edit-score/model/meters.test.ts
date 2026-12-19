@@ -17,4 +17,9 @@ describe('senza misura', () => {
     const shown = setTime(hidden, 0, { meter: '4/4', timeHidden: false })
     expect(writeDraft(shown).timeHidden).toBeUndefined()
   })
+
+  it('hides the time from a later bar with the same meter', () => {
+    const hidden = setTime(readDraft(MUSIC), 1, { meter: '4/4', timeHidden: true })
+    expect(writeDraft(hidden).lines).toEqual(['{verse} C {meter=4/4 hidden} F'])
+  })
 })

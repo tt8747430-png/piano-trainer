@@ -124,7 +124,8 @@ function setMeter(draft: Draft, meter: Meter): Draft {
 const sameChange = (a: MeterChange | undefined, b: MeterChange | undefined): boolean =>
   a?.meter === b?.meter &&
   (a?.grouping ?? []).join('+') === (b?.grouping ?? []).join('+') &&
-  a?.symbol === b?.symbol
+  a?.symbol === b?.symbol &&
+  (a?.hidden ?? false) === (b?.hidden ?? false)
 
 const inForceChange = (draft: Draft, index: number): MeterChange => {
   const force = forcesOf(draft)[index]
@@ -138,6 +139,7 @@ const inForceChange = (draft: Draft, index: number): MeterChange => {
       meter,
       ...(force?.grouping ? { grouping: force.grouping } : {}),
       ...(symbol && draft.timeSymbol ? { symbol } : {}),
+      ...(draft.timeHidden ? { hidden: true } : {}),
     }
   )
 }
@@ -197,6 +199,7 @@ export function setTime(draft: Draft, bar: number, choice: TimeChoice): Draft {
     meter: choice.meter,
     ...(grouping && isGrouping(grouping, choice.meter) ? { grouping } : {}),
     ...(symbol && shown ? { symbol } : {}),
+    ...((choice.timeHidden ?? was.hidden === true) ? { hidden: true } : {}),
   }
   return setBarTime(draft, bar, change)
 }

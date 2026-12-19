@@ -235,7 +235,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const ahead = timeBefore ?? score.measures[from - 1]?.time
   const continues =
     ahead !== undefined && time !== null && ahead.count === time.count && ahead.unit === time.unit
-  const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${continues || score.timeHidden ? ' meter.visible="false"' : ''} key.sig="${keySig(
+  const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${continues || timeHiddenFrom(score)[from] === true ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
   )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${singleDefs.join('')}${
     piano.length > 1
@@ -248,6 +248,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   }</staffGrp></scoreDef>`
 
   const writer = new Writer(score, staves, options)
+  const hiddenAt = timeHiddenFrom(score)
   const body: (string | (() => string))[] = []
   let ending: Measure | undefined
   for (let index = from; index < to; index += 1) {
@@ -262,7 +263,9 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
       ending = measure
     }
     const before = index > from ? score.measures[index - 1] : undefined
-    const changes = before ? changedAttrs(score, measure, before, options.style) : ''
+    const changes = before
+      ? changedAttrs(score, measure, before, options.style, hiddenAt[index] === true)
+      : ''
     const keys = before && changes.includes('key.sig') ? staffKeys(score, measure, staves) : ''
     if (changes)
       body.push(
@@ -277,7 +280,8 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   }
   if (ending !== undefined) body.push('</ending>')
   const last = score.measures.at(-1)
-  if (options.next && last) body.push(courtesy(score, last, options.next, staves, options.style))
+  if (options.next && last)
+    body.push(courtesy(score, last, options.next, staves, options.style, hiddenAt[to - 1] === true))
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -435,15 +439,26 @@ const cancels = (style: NotationStyle | undefined, from: number, to: number): bo
   return from !== 0 && (rule === 'always' || (rule === 'toOpen' && to === 0))
 }
 
+export function timeHiddenFrom(score: Score): boolean[] {
+  let hidden = score.timeHidden === true
+  return score.measures.map((measure) => {
+    if (measure.meterChange) hidden = measure.meterChange.hidden === true
+    return hidden
+  })
+}
+
 function changedAttrs(
   score: Score,
   measure: NextLine,
   before: NextLine,
   style: NotationStyle | undefined,
+  hidden: boolean,
 ): string {
   const time =
-    before.time.count !== measure.time.count || before.time.unit !== measure.time.unit
-      ? ` ${meterAttrs(measure.time, score, measure.meterChange)}`
+    before.time.count !== measure.time.count ||
+    before.time.unit !== measure.time.unit ||
+    measure.meterChange?.hidden !== undefined
+      ? ` ${meterAttrs(measure.time, score, measure.meterChange)}${hidden ? ' meter.visible="false"' : ''}`
       : ''
   const keyOf = (m: NextLine) => keySignature(m.key ?? score.key)
   const [from, to] = [keyOf(before), keyOf(measure)]
@@ -471,8 +486,15 @@ function courtesy(
   next: NextLine,
   staves: readonly StaffId[],
   style: NotationStyle | undefined,
+  hidden: boolean,
 ): string {
-  const attrs = changedAttrs(score, next, last, style)
+  const attrs = changedAttrs(
+    score,
+    next,
+    last,
+    style,
+    next.meterChange ? next.meterChange.hidden === true : hidden,
+  )
   const keyed = attrs.includes('key.sig')
   const clefs = staves
     .map((staff, index) => {
