@@ -10,7 +10,7 @@ import {
   type Piece,
 } from '@/entities/piece'
 import { pieceStepId } from '@/entities/step'
-import { FavouriteButton } from '@/features/manage-items'
+import { FavouriteButton, useSongFavourites } from '@/features/manage-items'
 import { LearnedButton } from '@/features/progress'
 import { writtenBarMarks } from '@/features/playback'
 import { editsContent, useAccount } from '@/shared/lib/account'
@@ -47,6 +47,7 @@ export function PieceView({ piece }: { piece: Piece }) {
   const marks = writtenBarMarks(performance)
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const settings = useSettingsWindow()
+  const favourites = useSongFavourites()
   return (
     <div className="flex flex-col gap-1 pb-24 lg:mx-auto lg:w-full lg:max-w-[55rem] lg:**:data-[slot=screen-bar]:mx-0 lg:**:data-[slot=screen-bar]:px-0 lg:**:data-[slot=screen-bar]:pt-0">
       <PieceHeader
@@ -54,7 +55,9 @@ export function PieceView({ piece }: { piece: Piece }) {
         tools={
           <>
             <LearnedButton step={step} bar worded />
-            {piece.kind === 'study' ? null : <FavouriteButton piece={piece.id} />}
+            {piece.kind === 'study' ? null : (
+              <FavouriteButton favourites={favourites} id={piece.id} round />
+            )}
           </>
         }
         titleOnPage

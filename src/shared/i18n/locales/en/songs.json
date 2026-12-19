@@ -136,7 +136,6 @@
     "archive": "Archive",
     "restore": "Restore",
     "delete": "Delete",
-    "undo": "Undo",
     "moved": "“{{title}}” moved to {{place}}",
     "movedMany": "Moved to {{place}}: {{count}}",
     "archived": "“{{title}}” archived",

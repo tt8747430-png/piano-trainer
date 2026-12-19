@@ -155,7 +155,7 @@ function LessonSettings({
           onDelete: () => {
             void navigate({ to: '/', replace: true })
             const deleted = deleteItems({ lessons: [lesson.id] })
-            if (deleted) sayUndo(t('common:item.deleted', { title }), deleted.undo)
+            sayUndo(t('common:item.deleted', { title }), deleted?.undo)
           },
         }
       : removable
@@ -228,7 +228,6 @@ function LessonSettings({
           words={{
             row: t('settings.reset'),
             done: t('settings.resetDone'),
-            undo: t('settings.undo'),
           }}
         />
         {deletion ? <DeleteGroup label={t('personal.deleteLesson')} {...deletion} /> : null}

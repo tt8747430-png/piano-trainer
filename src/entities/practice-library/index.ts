@@ -28,7 +28,6 @@ export {
   selectArrangement,
   selectRecent,
   selectFavouritesOf,
-  selectIsFavouriteOf,
   usePracticeShelf,
 } from './model/selectors'
 export {

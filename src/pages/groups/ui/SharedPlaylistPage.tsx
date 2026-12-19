@@ -11,11 +11,10 @@ import {
   ScreenHeader,
 } from '@/shared/ui'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { Folder, Heart, HeartOff, Lock, PencilLine, Play, Users } from 'lucide-react'
+import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLibrary, useLibraryStoreApi } from '@/entities/library'
-import { MoveSheet, toggleFavourite } from '@/features/manage-items'
+import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
 import { entryTitles, pieceKey, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
 import { readSharedEntries, useGroupsData, songLinkData } from '@/features/share'
 import { PlaylistCover } from '@/widgets/item-head'
@@ -39,8 +38,7 @@ export function SharedPlaylistPage() {
   const [asking, setAsking] = useState(false)
   const [failed, setFailed] = useState(false)
   const [adding, setAdding] = useState<{ id: PieceId; title: string } | null>(null)
-  const library = useLibraryStoreApi()
-  const favourites = useLibrary((state) => state.favourites)
+  const favourites = useSongFavourites()
   const laptop = useMediaQuery(LAPTOP)
   const playlist =
     data.kind === 'ready' ? data.shared.find((each) => each.id === sharedId) : undefined
@@ -100,13 +98,7 @@ export function SharedPlaylistPage() {
       paint: 'sky',
       onSelect: () => setAdding({ id: entry.id, title: entryTitles(entry, locale).primary }),
     },
-    {
-      key: 'favourite',
-      label: t(favourites.includes(entry.id) ? 'select.unfavourite' : 'select.favourite'),
-      icon: favourites.includes(entry.id) ? HeartOff : Heart,
-      paint: 'sand',
-      onSelect: () => toggleFavourite(library, entry.id),
-    },
+    favouriteAction(favourites.list.includes(entry.id), () => favourites.toggle(entry.id)),
   ]
   const head = (
     <div className="flex items-center gap-4">

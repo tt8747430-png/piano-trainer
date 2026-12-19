@@ -38,10 +38,13 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
    collapse to about 15 would move routing into switches inside pages, change every URL and lose the router's types,
    for no duplicate removed, so the B1 target is withdrawn. The one-page route files that only re-exported a page are
    deleted (2026-12-20).
-6. **Settings declared beside their slice** (ruling 11): key, type, default, scope; the settings screen and its search
+6. **Settings declared beside their slice** (ruling 11; read 2026-12-20: the settings screens are hand-built and there is no settings search, so
+   this generates screens and adds a search: canvas first, like step 4): key, type, default, scope; the settings screen and its search
    generated from the declarations. Test: every declaration shows on the screen and in search.
 7. **Features' inner duplicates** (B3): three favourites become one, the removes with Undo one, the three sharing
    backends one `shares` table keyed by `ItemRef` (migration, backup first, apply as it lands).
+   Done 2026-12-20 (a4535405a): one favourites model (`shared/lib/favourites.ts`, one heart control, one row action)
+   for songs, exercises, progressions and patterns; every remove with Undo goes through `sayUndo` with `common:undo`.
    Read 2026-12-20: the three sharing backends are `public_items` (the public library), `shared_playlists` (a
    playlist shared with a learner group) and `shared_chord_sheets` (a chord sheet shared by link); `ItemRef` is still
    unwritten (references are per-purpose strings such as progress's `StepId`), and it is born with the `shares`

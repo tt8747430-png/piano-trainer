@@ -1,3 +1,4 @@
+import { joinArpeggios } from './arpeggios'
 import {
   endingLabel,
   endingToken,
@@ -856,7 +857,7 @@ class Writer {
         if (open.bracket) this.closeBracket(open)
       }
     return () =>
-      `<measure ${attrs.join(' ')}>${staves.join('')}${controls.join('')}${(this.spans.get(index) ?? []).join('')}</measure>`
+      `<measure ${attrs.join(' ')}>${staves.join('')}${joinArpeggios(controls).join('')}${(this.spans.get(index) ?? []).join('')}</measure>`
   }
 
   private ossia(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {

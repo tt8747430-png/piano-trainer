@@ -61,10 +61,7 @@ export function ChordFinderSettings({
           tone="link"
           title={t('practice:chordFinder.forget')}
           disabled={!canForget}
-          onClick={() => {
-            const undo = onForget()
-            sayUndo(t('practice:chordFinder.forgotten'), undo)
-          }}
+          onClick={() => sayUndo(t('practice:chordFinder.forgotten'), onForget())}
         />
       </Group>
       <Group surface="fill">
