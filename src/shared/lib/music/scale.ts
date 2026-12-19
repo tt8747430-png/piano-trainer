@@ -3,7 +3,7 @@ import rows from './data/scales.json'
 import { INTERVALS, isIntervalName, type IntervalName, type Interval } from './interval'
 import { keyPrefersSharps, keySignature, type Key } from './key'
 import { note, plainSpelling, rootSpelling, sameNote, type SpelledNote } from './note'
-import type { PitchClass } from './pitch'
+import { pitchClass, type PitchClass } from './pitch'
 import { toneAbove, type Tone } from './tone'
 
 export const SCALE_FAMILIES = ['keys', 'modes', 'blues', 'symmetric', 'other'] as const
@@ -128,6 +128,12 @@ const plainInterval = (interval: ScaleInterval): IntervalName =>
 export const scaleIntervals = (kind: ScaleKind): readonly Interval[] =>
   entry(kind).intervals.map((interval) => INTERVALS[plainInterval(interval)])
 
+const MAJOR_STEPS: ReadonlySet<number> = new Set(
+  scaleIntervals('major').map((each) => each.semitones),
+)
+
+export const inMajor = (semitones: number): boolean => MAJOR_STEPS.has(pitchClass(semitones))
+
 export const isMode = (kind: ScaleKind): boolean => entry(kind).related?.relation === 'parent'
 
 export const isHeptatonic = (kind: ScaleKind): boolean => scaleIntervals(kind).length === 7
@@ -200,12 +206,14 @@ export function scaleDifferences(
 export const kindComingDown = (kind: ScaleKind): ScaleKind =>
   kind === 'melodic' ? 'natural' : kind
 
-export const keyScale = (key: Key): ScaleKind => (key.minor ? 'natural' : 'major')
+export const keyScale = (key: Key): ScaleKind => key.mode ?? (key.minor ? 'natural' : 'major')
 
 export const keyTones = (key: Key): Tone[] =>
-  key.minor
-    ? [...spellScale(key.tonic, 'natural'), ...spellScale(key.tonic, 'melodic')]
-    : spellScale(key.tonic, 'major')
+  key.mode
+    ? spellScale(key.tonic, key.mode)
+    : key.minor
+      ? [...spellScale(key.tonic, 'natural'), ...spellScale(key.tonic, 'melodic')]
+      : spellScale(key.tonic, 'major')
 
 export function tonesInKey(tones: readonly Tone[], key: Key): boolean {
   const notes = keyTones(key)

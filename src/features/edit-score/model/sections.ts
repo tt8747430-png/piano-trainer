@@ -107,7 +107,9 @@ export function newSection(draft: Draft, index: number): Draft {
   }
   const split = withSlots(
     draft,
-    slots.map((other, i) => (i === index ? { ...other, newLine: true, newSection: mark } : other)),
+    slots.map((other, i) =>
+      i === index ? { ...other, systemBreak: true, newSection: mark } : other,
+    ),
   )
   return withVerse(split, containing + 1, mark)
 }
@@ -124,8 +126,8 @@ export function moveSection(draft: Draft, index: number, to: number): Draft {
   return withSlots(
     draft,
     slots.map((slot, i) => {
-      if (i === from) return { ...slot, newSection: null, newLine: true }
-      if (i === to) return { ...slot, newSection: mark, newLine: true }
+      if (i === from) return { ...slot, newSection: null, systemBreak: true }
+      if (i === to) return { ...slot, newSection: mark, systemBreak: true }
       return slot
     }),
   )
@@ -141,7 +143,7 @@ export function joinSection(draft: Draft, index: number): Draft {
     slots.map((slot) => {
       if (!slot.newSection) return slot
       seen += 1
-      return seen === index ? { ...slot, newSection: null, newLine: true } : slot
+      return seen === index ? { ...slot, newSection: null, systemBreak: true } : slot
     }),
   )
   return withoutVerse(merged, index - 1, joined.mark)

@@ -53,8 +53,8 @@ function rescaled(draft: Draft, meter: Meter): Draft | null {
       tempoUnit: draft.tempoUnit ?? beatUnit(draft.meter),
       sections: draft.sections.map((section) => ({
         ...section,
-        lines: section.lines.map((line) =>
-          line.map((bar) => ({
+        systems: section.systems.map((system) =>
+          system.map((bar) => ({
             ...bar,
             ticks: scale(bar.ticks),
             chords: bar.chords.map((chord) => ({ ...chord, at: scale(chord.at) })),
@@ -106,7 +106,7 @@ function withBarMarks(draft: Draft, change: (bar: DraftBar, index: number) => Dr
     ...draft,
     sections: draft.sections.map((section) => ({
       ...section,
-      lines: section.lines.map((line) => line.map((bar) => change(bar, index++))),
+      systems: section.systems.map((system) => system.map((bar) => change(bar, index++))),
     })),
   }
 }
@@ -124,7 +124,8 @@ function setMeter(draft: Draft, meter: Meter): Draft {
 const sameChange = (a: MeterChange | undefined, b: MeterChange | undefined): boolean =>
   a?.meter === b?.meter &&
   (a?.grouping ?? []).join('+') === (b?.grouping ?? []).join('+') &&
-  a?.symbol === b?.symbol
+  a?.symbol === b?.symbol &&
+  (a?.hidden ?? false) === (b?.hidden ?? false)
 
 const inForceChange = (draft: Draft, index: number): MeterChange => {
   const force = forcesOf(draft)[index]
@@ -138,6 +139,7 @@ const inForceChange = (draft: Draft, index: number): MeterChange => {
       meter,
       ...(force?.grouping ? { grouping: force.grouping } : {}),
       ...(symbol && draft.timeSymbol ? { symbol } : {}),
+      ...(draft.timeHidden ? { hidden: true } : {}),
     }
   )
 }
@@ -160,6 +162,7 @@ export interface TimeChoice {
   readonly meter: Meter
   readonly grouping?: readonly number[] | null
   readonly timeSymbol?: boolean
+  readonly timeHidden?: boolean
   readonly pickup?: Tick
 }
 
@@ -175,6 +178,10 @@ function songTime(draft: Draft, choice: TimeChoice): Draft {
   if (choice.timeSymbol !== undefined && choice.timeSymbol !== (next.timeSymbol ?? false)) {
     const { timeSymbol: _was, ...rest } = next
     next = choice.timeSymbol ? { ...rest, timeSymbol: true } : rest
+  }
+  if (choice.timeHidden !== undefined && choice.timeHidden !== (next.timeHidden ?? false)) {
+    const { timeHidden: _was, ...rest } = next
+    next = choice.timeHidden ? { ...rest, timeHidden: true } : rest
   }
   if (choice.pickup !== undefined) next = setPickup(next, choice.pickup)
   return next
@@ -192,6 +199,7 @@ export function setTime(draft: Draft, bar: number, choice: TimeChoice): Draft {
     meter: choice.meter,
     ...(grouping && isGrouping(grouping, choice.meter) ? { grouping } : {}),
     ...(symbol && shown ? { symbol } : {}),
+    ...((choice.timeHidden ?? was.hidden === true) ? { hidden: true } : {}),
   }
   return setBarTime(draft, bar, change)
 }

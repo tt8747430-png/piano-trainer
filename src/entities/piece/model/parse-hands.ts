@@ -10,6 +10,7 @@ import {
   type PlacedRest,
   type RestMarks,
   type Tick,
+  type Crossing,
 } from '@/shared/lib/music'
 import { readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'
@@ -57,7 +58,7 @@ export function splitVoice(written: string): {
 }
 
 export const CROSS_MARK = '*'
-const CROSSED: Pick<HandNote, 'cross'> = { cross: true }
+export const CROSS_UP_MARK = '*u'
 
 export const COURTESY_MARK = '?'
 const BRACKETED: Pick<HandNote, 'courtesy'> = { courtesy: true }
@@ -71,11 +72,20 @@ function splitClef(entry: string): { readonly clef: string | null; readonly rest
     : { clef: null, rest: entry }
 }
 
-export function readPitches(text: string): Omit<HandNote, 'startTick' | 'durationTicks'>[] | null {
+export function readPitches(
+  text: string,
+  crossing: Crossing,
+  upward = false,
+): Omit<HandNote, 'startTick' | 'durationTicks'>[] | null {
   const pitches = text.split('+').map((written) => {
     const [marked = '', finger, ...extra] = written.split('^')
-    const crossed = marked.endsWith(CROSS_MARK)
-    const placed = crossed ? marked.slice(0, -CROSS_MARK.length) : marked
+    const up = upward && marked.endsWith(CROSS_UP_MARK)
+    const crossed = up || marked.endsWith(CROSS_MARK)
+    const placed = up
+      ? marked.slice(0, -CROSS_UP_MARK.length)
+      : crossed
+        ? marked.slice(0, -CROSS_MARK.length)
+        : marked
     const bracketed = placed.endsWith(COURTESY_MARK)
     const read = readPitch(bracketed ? placed.slice(0, -COURTESY_MARK.length) : placed)
     const pitch = read && read.midi >= PIANO.from && read.midi <= PIANO.to ? read : null
@@ -83,7 +93,7 @@ export function readPitches(text: string): Omit<HandNote, 'startTick' | 'duratio
     if (!pitch || extra.length > 0 || (finger !== undefined && fingered === undefined)) return null
     const note = {
       ...pitch,
-      ...(crossed ? CROSSED : {}),
+      ...(crossed ? { cross: up ? 'above' : crossing } : {}),
       ...(bracketed ? BRACKETED : {}),
     }
     return fingered === undefined ? note : { ...note, finger: fingered }
@@ -119,7 +129,7 @@ function readBar(
     if (startTick >= bar.ticks) fail(`${HAND_NAMES[hand]}'s "${token}" starts past its bar's end`)
     if (pitches === 'r' && marks) rests.push({ startTick, durationTicks, marks })
     if (pitches !== 'r') {
-      const played = readPitches(pitches) ?? unreadable()
+      const played = readPitches(pitches, hand === 'rh' ? 'below' : 'above') ?? unreadable()
       notes.push(
         ...played.map((pitch) => ({
           ...pitch,

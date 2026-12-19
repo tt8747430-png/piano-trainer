@@ -13,7 +13,12 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type DraftAct } from '@/features/edit-score'
+import {
+  type DraftAct,
+  useEditorState,
+  useScoreEditorContext,
+  TAKES_PAGE,
+} from '@/features/edit-score'
 import { useDuplicateSong } from '@/features/manage-items'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { selectTakesOf, useTakes } from '@/entities/take'
@@ -44,14 +49,10 @@ import {
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { useVersionName } from '@/widgets/player-setup'
 import { HistoryPill, useSongHistory } from '@/widgets/score-view'
-import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import type { EditorDraft } from '../model/editor-draft'
-import { TAKES_PAGE } from '../model/use-editor-takes'
 import { useRecordTake } from '../model/use-record-take'
 import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
-import { PlayersPanel } from './PlayersPanel'
-import { LayoutPanel } from './LayoutPanel'
-import { PropertiesPanel } from './PropertiesPanel'
+import { PlayersPanel, LayoutPanel, PropertiesPanel } from '@/widgets/score-panels'
 
 const DRAFT_ICONS: Readonly<Record<DraftAct['key'], LucideIcon>> = {
   publish: Globe,

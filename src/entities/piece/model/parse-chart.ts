@@ -173,6 +173,14 @@ export function parseChart(piece: ChartPiece): Chart {
       const words: string[][] = []
       let before: BarMarks = {}
       tokens.forEach((token, t) => {
+        const start =
+          START_TOKENS[token] ?? endingRun(token) ?? multiRest(token) ?? numberFrom(token)
+        if (start) {
+          if (Object.keys(start).some((mark) => mark in before))
+            fail(`two of a kind before one bar: "${token}"`)
+          before = { ...before, ...start }
+          return
+        }
         if (isSectionToken(token)) {
           const change = readChangeMark(token)
           if (change) {
@@ -203,14 +211,6 @@ export function parseChart(piece: ChartPiece): Chart {
           if (Object.keys(end).some((mark) => mark in last))
             fail(`two of a kind after one bar: "${token}"`)
           bars[bars.length - 1] = { ...last, ...end }
-          return
-        }
-        const start =
-          START_TOKENS[token] ?? endingRun(token) ?? multiRest(token) ?? numberFrom(token)
-        if (start) {
-          if (Object.keys(start).some((mark) => mark in before))
-            fail(`two of a kind before one bar: "${token}"`)
-          before = { ...before, ...start }
           return
         }
         const position = { section: s + 1, line: l + 1, bar: bars.length + 1 }
@@ -247,6 +247,7 @@ export function parseChart(piece: ChartPiece): Chart {
     key: pieceKey(piece),
     meter: piece.meter,
     ...(piece.timeSymbol ? { timeSymbol: true } : {}),
+    ...(piece.timeHidden ? { timeHidden: true } : {}),
     ...(piece.grouping ? { grouping: piece.grouping } : {}),
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),
@@ -255,8 +256,8 @@ export function parseChart(piece: ChartPiece): Chart {
     ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
     ...(rests.length > 0 ? { rests } : {}),
     sections: sections.map((section) => ({
-      lines: section.lines.map((line) =>
-        line.map((bar) => {
+      systems: section.lines.map((system) =>
+        system.map((bar) => {
           const clef = clefs[index]
           const over = barHands(ossia, index)
           const written = barHands(hands, index++)

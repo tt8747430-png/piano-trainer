@@ -1,4 +1,5 @@
 import type { CurveSide, NoteMarks } from './marks'
+import type { PartOffsets } from './offset'
 import type { Hand } from './fingering'
 import type { Tick } from './time'
 import type { OtherVoice } from './voice'
@@ -17,8 +18,7 @@ interface SpanCommon<At> {
   readonly to: At
   readonly hidden?: true
   readonly answer?: true
-  readonly offsets?: Readonly<Record<string, number>>
-  readonly shifts?: Readonly<Record<string, number>>
+  readonly offset?: PartOffsets
 }
 
 export interface SlurSpan<At = Tick> extends SpanCommon<At> {

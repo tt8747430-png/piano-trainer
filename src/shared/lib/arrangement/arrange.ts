@@ -95,6 +95,11 @@ const VELOCITY = {
   staff: 0.17,
 } as const
 
+const USUAL_NOTE_VELOCITY = 64
+
+const played = (velocity: number | undefined, usual: number): number =>
+  velocity === undefined ? usual : (velocity / USUAL_NOTE_VELOCITY) * usual
+
 interface PlacedChord {
   readonly chord: ChartChord
   readonly startTick: Tick
@@ -108,7 +113,7 @@ interface Layout {
   readonly bars: readonly PerformanceBar[]
   readonly hands: readonly (WrittenHands | undefined)[]
   readonly ossia: readonly (WrittenHands | undefined)[]
-  readonly lineEnds: ReadonlySet<number>
+  readonly systemEnds: ReadonlySet<number>
   readonly totalTicks: Tick
   readonly pickup: Tick
   readonly forced: readonly InForce[]
@@ -117,18 +122,18 @@ interface Layout {
 interface WrittenBar {
   readonly bar: ChartBar
   readonly section: number
-  readonly line: number
-  readonly lineEnd: boolean
+  readonly system: number
+  readonly systemEnd: boolean
 }
 
 const writtenBars = (chart: Chart): WrittenBar[] =>
   chart.sections.flatMap((section, sectionIndex) =>
-    section.lines.flatMap((line, lineIndex) =>
-      line.map((bar, barInLine) => ({
+    section.systems.flatMap((system, systemIndex) =>
+      system.map((bar, barInSystem) => ({
         bar,
         section: sectionIndex,
-        line: lineIndex,
-        lineEnd: barInLine === 0 || barInLine === line.length - 1,
+        system: systemIndex,
+        systemEnd: barInSystem === 0 || barInSystem === system.length - 1,
       })),
     ),
   )
@@ -264,8 +269,8 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
   const bars: PerformanceBar[] = []
   const hands: (WrittenHands | undefined)[] = []
   const ossia: (WrittenHands | undefined)[] = []
-  const lineEnds = new Set<number>()
-  const written = chart.sections.flatMap((section) => section.lines.flat())
+  const systemEnds = new Set<number>()
+  const written = chart.sections.flatMap((section) => section.systems.flat())
   const forces = inForce(chart)
   const forced: InForce[] = []
   const pickup = beatsToTicks(beatsBefore(written, 0, forces[0]?.meter ?? chart.meter))
@@ -275,11 +280,11 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
   for (const played of playedBars(chart, unfold, again)) {
     const jumped = played.written !== previous + 1
     previous = played.written
-    const { bar, section: sectionIndex, line: lineIndex, lineEnd } = played.bar
+    const { bar, section: sectionIndex, system: systemIndex, systemEnd: systemEnd } = played.bar
     const index = bars.length
     const barStart = tick
     const gridStart = tick - (index === 0 ? pickup : 0)
-    if (lineEnd) lineEnds.add(index)
+    if (systemEnd) systemEnds.add(index)
     const chordIndexes = bar.chords.map((chord) => {
       const durationTicks = beatsToTicks(chord.beats)
       chords.push({
@@ -302,7 +307,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
       startTick: barStart,
       beats: bar.beats,
       section: sectionIndex,
-      line: lineIndex,
+      system: systemIndex,
       chords: chordIndexes,
       ...(meter ? { meter } : {}),
       ...(force.grouping ? { grouping: force.grouping } : {}),
@@ -315,7 +320,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
       ...(unfold ? { written: played.written } : {}),
     })
   }
-  return { chords, bars, hands, ossia, lineEnds, totalTicks: tick, pickup, forced }
+  return { chords, bars, hands, ossia, systemEnds, totalTicks: tick, pickup, forced }
 }
 
 function sounding(starts: readonly Tick[], tick: Tick): number {
@@ -389,8 +394,8 @@ function patternFor(
 const playable = (figure: Figure, hasTune: boolean): Figure =>
   figure.kind === 'tune' && !hasTune ? figure.withoutTune : figure
 
-const inBar = (figure: Figure, atLineEnd: boolean): Figure =>
-  figure.kind === 'tune' && figure.use === 'ends' && !atLineEnd ? figure.between : figure
+const inBar = (figure: Figure, atSystemEnd: boolean): Figure =>
+  figure.kind === 'tune' && figure.use === 'ends' && !atSystemEnd ? figure.between : figure
 
 interface Window {
   readonly from: Tick
@@ -571,7 +576,7 @@ function playWritten(
       ...(n.courtesy ? { courtesy: n.courtesy } : {}),
       startTick,
       durationTicks: n.durationTicks,
-      velocity: hand === 'lh' ? VELOCITY.left : VELOCITY.right,
+      velocity: played(marks?.velocity, hand === 'lh' ? VELOCITY.left : VELOCITY.right),
       ...(chord === undefined ? {} : { chord }),
     }
   })
@@ -713,7 +718,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     const pattern: EventPattern | TunePattern = patternFor(method, section, options, tune !== null)
     const rh = inBar(
       playable(options.rh ?? pattern.rh, tune !== null),
-      layout.lineEnds.has(placed.bar),
+      layout.systemEnds.has(placed.bar),
     )
     const lh = options.lh ?? pattern.lh
     const written = layout.hands[placed.bar]
@@ -794,7 +799,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
         ...(silent ? { silent } : {}),
         startTick: n.startTick,
         durationTicks: n.durationTicks,
-        velocity: VELOCITY.staff,
+        velocity: played(n.marks?.velocity, VELOCITY.staff),
         ...(chord === undefined ? {} : { chord }),
         ...(n.marks ? { marks: n.marks } : {}),
         ...(n.lyrics ? { lyrics: n.lyrics } : {}),
@@ -852,6 +857,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     key: options.keepSignature ? chart.key : key,
     meter: chart.meter,
     ...(chart.timeSymbol ? { timeSymbol: true } : {}),
+    ...(chart.timeHidden ? { timeHidden: true } : {}),
     ...(chart.tempoUnit ? { tempoUnit: chart.tempoUnit } : {}),
     ...(chart.tempoText ? { tempoText: chart.tempoText } : {}),
     ...(chart.tempoTo ? { tempoTo: chart.tempoTo } : {}),

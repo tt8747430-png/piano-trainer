@@ -358,17 +358,17 @@ Ordered by what a pianist reading and editing piano and choir scores meets first
 5. **Cross notes and beams between any staves of one player.** Covers 15, 16.
 6. **Give dynamics a voice: one voice or all voices, placed by voice.** Covers 22.
 7. **Play voices on their own: mute, solo and sound per voice.** Covers 27, 99, 98.
-8. **Expose the fixed engraving values as options, part 1: stems, beams, ties, slurs.** Covers 45, 46, 47, 48.
+8. **Expose the fixed engraving values as options, part 1: stems, beams, ties, slurs.** Covers 45, 46, 47, 48. **Done** (5a3498e66).
 9. **Expose engraving options, part 2: rests, notes, articulations, dynamics, ornaments.** Covers 12, 43, 44, 50,
-   51, 58.
-10. **Add the bar number, chord symbol and lyric style options.** Covers 54, 55, 56.
-11. **Add the clef, key, time and repeat options.** Covers 59, 60, 61, 62.
-12. **Add notation options for note and rest grouping, rests in voices and unisons.** Covers 67, 68, 23, 70.
-13. **Set spacing per bar and spacers between staves.** Covers 52, 88, 77, 53, 76.
-14. **Show hidden objects greyed, and let an item opt out of auto-place.** Covers 94, 90.
+   51, 58. **Done** (parity-9) except rest offset between voices (12) and ornament size: Verovio limits, T20.
+10. **Add the bar number, chord symbol and lyric style options.** Covers 54, 55, 56. **Done** for spacing (chord, lyric, verse, word gaps; fingering size); bar-number boxes and chord superscripts: T20.
+11. **Add the clef, key, time and repeat options.** Covers 59, 60, 61, 62. **Done**: cancellation naturals, barline and ending thickness; courtesy switches, large time signatures, ending hooks: T20.
+12. **Add notation options for note and rest grouping, rests in voices and unisons.** Covers 67, 68, 23, 70. **Done**: simple syncopations (5910103ef); unisons follow Verovio as Dorico's default, the dead rule removed (884240ea0).
+13. **Set spacing per bar and spacers between staves.** Covers 52, 88, 77, 53, 76. **Done** for duration spacing, staff line and bracket thickness; per-bar width, spacers and per-staff size: T20.
+14. **Show hidden objects greyed, and let an item opt out of auto-place.** Covers 94, 90. **Covered**: 94 existed; 90 is a Verovio limit (T19/T20).
 15. **Fill the editing gaps: swap with the clipboard, select similar, exclude kinds, velocity per note.** Covers 34,
-    35, 36, 87.
-16. **Order voice columns and make slash voices a voice.** Covers 24, 25.
-17. **Save and load a house style across songs.** Covers 63.
-18. **Scope note and span overrides to one layout.** Covers 78. This is L, several days, and is best done after T8
-    step 6.
+    35, 36, 87. **Done**.
+16. **Order voice columns and make slash voices a voice.** Covers 24, 25. **Covered/moved**: 25 via Select › Voice then Rhythm slashes; 24 to T20.
+17. **Save and load a house style across songs.** Covers 63. **Done**: Use for new songs (Dorico) plus Copy layout from another song (Sibelius) (41c75897d).
+18. **Scope note and span overrides to one layout.** Covers 78. **Done** in T9 (see t9-plan.md, "T9 done"): the
+    editor's Local/Global switch, Apply to all layouts, Reset in all layouts; local moves live on the layout.

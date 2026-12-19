@@ -154,7 +154,7 @@ export function lyricLines(performance: Performance): LyricLine[] {
   for (const bar of beatCells(performance)) {
     const line = lines.at(-1)
     const previous = line?.at(-1)
-    if (line && previous && previous.section === bar.section && previous.line === bar.line)
+    if (line && previous && previous.section === bar.section && previous.system === bar.system)
       line.push(bar)
     else lines.push([bar])
   }

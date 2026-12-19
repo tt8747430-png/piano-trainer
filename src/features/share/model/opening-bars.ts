@@ -17,10 +17,10 @@ export function openingBars(entry: Pick<PublicEntry, 'opening' | 'meta'>): strin
   })
   if (!song) return null
   try {
-    const [line] =
+    const [system] =
       chartOf({ id: 'opening', kind: 'song', ...song.music, title: song.title }).sections[0]
-        ?.lines ?? []
-    const bars = (line ?? []).slice(0, CARD_BARS).map((bar) => bar.chords.map(chordSymbol))
+        ?.systems ?? []
+    const bars = (system ?? []).slice(0, CARD_BARS).map((bar) => bar.chords.map(chordSymbol))
     return bars.length > 0 ? bars : null
   } catch {
     return null

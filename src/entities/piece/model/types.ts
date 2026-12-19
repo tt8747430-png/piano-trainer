@@ -1,4 +1,6 @@
-import type { FolderLook } from '@/entities/library/@x/piece'
+import type { CoverLook } from '@/shared/ui'
+import type { PlaybackOptions } from '@/shared/lib/arrangement'
+
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
 import {
@@ -11,8 +13,7 @@ import {
   type TempoUnit,
 } from '@/shared/lib/music'
 import type { Recording } from '@/shared/lib/schedule'
-import type { StaffId, TextStyles } from '@/shared/lib/notation'
-import type { PieceMusic } from './music'
+import type { SingleStaff, StaffId, TextStyles } from '@/shared/lib/notation'
 import type { LayoutFormat, NotationRules } from './piece-layout'
 import type { ScoreHeader } from './score-header'
 import type { KeyText } from './key-text'
@@ -45,6 +46,28 @@ type CreditRole = (typeof CREDIT_ROLES)[number]
 export type Credit =
   { readonly role: CreditRole; readonly names: string } | { readonly role: 'unknown' }
 
+export const ERAS = [
+  'medieval',
+  'renaissance',
+  'baroque',
+  'classical',
+  'romantic',
+  'modern',
+  'contemporary',
+] as const
+export type Era = (typeof ERAS)[number]
+
+export const LICENCES = [
+  'public-domain',
+  'cc0',
+  'cc-by',
+  'cc-by-sa',
+  'cc-by-nc',
+  'cc-by-nc-sa',
+  'all-rights-reserved',
+] as const
+export type Licence = (typeof LICENCES)[number]
+
 interface EntryCommon {
   readonly id: PieceId
   readonly title: string
@@ -52,6 +75,8 @@ interface EntryCommon {
   readonly titleRu?: string
   readonly credits?: readonly Credit[]
   readonly source?: Source
+  readonly era?: Era
+  readonly licence?: Licence
   readonly key: KeyText
   readonly meter: Meter
   readonly note?: LocalText
@@ -60,13 +85,15 @@ interface EntryCommon {
 
 interface PieceCommon extends EntryCommon {
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly grouping?: readonly number[]
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
   readonly tempo: number
   readonly tempoTo?: number
   readonly pattern: PatternId
-  readonly recording?: Recording
+  readonly recordings?: readonly Recording[]
+  readonly defaultRecording?: string
 }
 
 export interface Hands {
@@ -101,10 +128,68 @@ export interface PieceStaff {
   readonly spans?: readonly SavedSpan[]
 }
 
+export type BarTexts = Readonly<Record<number, string>>
+
+export interface TextChanges {
+  readonly length?: number
+  readonly at?: BarTexts
+}
+
+export interface FieldChanges {
+  readonly set?: Readonly<Record<string, unknown>>
+  readonly cleared?: readonly string[]
+}
+
+export interface StaffChanges extends FieldChanges {
+  readonly notes?: TextChanges
+}
+
+export interface StavesChanges {
+  readonly length?: number
+  readonly at?: Readonly<Record<number, StaffChanges>>
+}
+
+export type Hand = 'rh' | 'lh'
+
+export interface HandsChanges {
+  readonly cleared?: readonly Hand[]
+  readonly rh?: TextChanges
+  readonly lh?: TextChanges
+}
+
+export interface FlowChanges extends FieldChanges {
+  readonly lines?: TextChanges
+  readonly staves?: StavesChanges
+  readonly hands?: HandsChanges
+  readonly ossia?: HandsChanges
+}
+
+export interface MusicChanges extends FieldChanges {
+  readonly movements?: readonly FlowCast[]
+  readonly flows?: Readonly<Record<FlowId, FlowChanges>>
+}
+
+export type BarPrints = readonly string[]
+
+export interface HandPrints {
+  readonly rh: BarPrints
+  readonly lh: BarPrints
+}
+
+export interface FlowPrints {
+  readonly lines: BarPrints
+  readonly staves: readonly BarPrints[]
+  readonly hands: HandPrints
+  readonly ossia: HandPrints
+}
+
+export type MusicPrints = Readonly<Record<FlowId, FlowPrints>>
+
 export interface PublishedVersion {
   readonly id: string
   readonly name: LocalText
-  readonly music: PieceMusic
+  readonly from?: string
+  readonly changes: MusicChanges
 }
 
 export interface ChartPiece extends PieceCommon {
@@ -124,10 +209,55 @@ export interface ChartPiece extends PieceCommon {
   readonly pedal?: string
   readonly header?: ScoreHeader
   readonly notation?: NotationRules
+  readonly playback?: PlaybackOptions
   readonly players?: readonly Player[]
   readonly groups?: readonly PlayerGroup[]
   readonly layouts?: SongLayouts
   readonly styles?: TextStyles
+  readonly flow?: FlowFocus
+}
+
+export const FLOW_FIELDS = [
+  'key',
+  'meter',
+  'timeSymbol',
+  'timeHidden',
+  'grouping',
+  'tempoUnit',
+  'tempoText',
+  'tempo',
+  'tempoTo',
+  'pattern',
+  'lines',
+  'staves',
+  'hands',
+  'ossia',
+  'handSpans',
+  'ossiaSpans',
+  'lyrics',
+  'words',
+  'pedal',
+  'header',
+  'notation',
+] as const satisfies readonly (keyof ChartPiece)[]
+
+export type FlowMusic = Pick<ChartPiece, (typeof FLOW_FIELDS)[number]>
+
+export type FlowId = string
+
+export interface FlowCast {
+  readonly id: FlowId
+  readonly title?: string
+  readonly players?: readonly PlayerId[]
+}
+
+export interface Flow extends FlowCast {
+  readonly music: FlowMusic
+}
+
+export interface FlowFocus extends FlowCast {
+  readonly before: readonly Flow[]
+  readonly after: readonly Flow[]
 }
 
 export type LyricsStaff = number | 'rh'
@@ -156,10 +286,10 @@ export interface Listing extends EntryCommon {
 }
 
 export type Entry = Piece | Listing
-export interface Collection {
+export interface SongCollectionSource {
   readonly id: string
   readonly name: LocalText
-  readonly look?: FolderLook
+  readonly look?: CoverLook
   readonly entries: readonly Entry[]
 }
 
@@ -179,15 +309,42 @@ export type Instrument = (typeof INSTRUMENTS)[number]
 
 export type PlayerId = string
 
+export interface DivisiChange {
+  readonly bar: number
+  readonly parts: number
+}
+
+export interface Divisi {
+  readonly staves: readonly SingleStaff[]
+  readonly changes: readonly DivisiChange[]
+}
+
+export interface PlayerInstrument {
+  readonly instrument: Instrument
+  readonly staves: readonly StaffId[]
+  readonly name?: StaffName
+  readonly divisi?: Divisi
+}
+
 export interface Player {
   readonly id: PlayerId
   readonly name?: StaffName
   readonly short?: string
   readonly kind: PlayerKind
-  readonly instrument: Instrument
-  readonly staves: readonly StaffId[]
+  readonly instruments: readonly PlayerInstrument[]
   readonly chords?: true
 }
+
+export const instrumentStaves = (instrument: PlayerInstrument): readonly StaffId[] => [
+  ...instrument.staves,
+  ...(instrument.divisi?.staves ?? []),
+]
+
+export const playerStaves = (player: Pick<Player, 'instruments'>): readonly StaffId[] =>
+  player.instruments.flatMap(instrumentStaves)
+
+export const openingInstrument = (player: Pick<Player, 'instruments'>): Instrument =>
+  player.instruments[0]?.instrument ?? 'other'
 
 export interface PlayerGroup {
   readonly id: string

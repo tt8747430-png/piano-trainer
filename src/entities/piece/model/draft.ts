@@ -1,5 +1,5 @@
+import type { PlaybackOptions } from '@/shared/lib/arrangement'
 import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
-import { isOneOf } from '@/shared/lib'
 import type { HandNote, Performance } from '@/shared/lib/arrangement'
 import type { Syllable } from '@/shared/lib/music'
 import {
@@ -32,19 +32,14 @@ import {
   type RestMarks,
   type Span,
   spanAt,
+  type Crossing,
 } from '@/shared/lib/music'
-import {
-  isSingleStaff,
-  singleStaff,
-  staffPlace,
-  type SingleStaff,
-  type StaffId,
-  type TextStyles,
-} from '@/shared/lib/notation'
+import { singleStaff, staffPlace, type TextStyles } from '@/shared/lib/notation'
 import {
   defaultLyricsStaff,
   lyricsStaff,
   type ChartPiece,
+  type FlowFocus,
   type Player,
   type PlayerGroup,
   type SongLayouts,
@@ -55,6 +50,7 @@ import {
 } from './types'
 import { gatherLyrics, lineNotes, sungLine, writeLyrics } from './lyrics'
 import { HAND_IDS, type HandId } from './parse-hands'
+import { isHandLayer, type Layer, type NoteLayer } from './layers'
 import { readMusic, type PieceMusic } from './music'
 import { keyText } from './key-text'
 import { markedSections, sectionToken, type SectionMark } from './section-mark'
@@ -70,10 +66,6 @@ import { arrangePiece, ownChoice } from './arrange-piece'
 import { clefFor } from './clef-for'
 import { barsOf, chordsAt, forcesOf, startsIn, type PlacedBar } from './timeline'
 
-export type Layer = 'chords' | SingleStaff | HandId
-export type NoteLayer = Exclude<Layer, 'chords'>
-export const isHandLayer = isOneOf<HandId>(HAND_IDS)
-
 export interface DraftNote {
   readonly midi: Midi
   readonly spelled: SpelledNote
@@ -83,7 +75,7 @@ export interface DraftNote {
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
 }
 
@@ -158,7 +150,7 @@ export interface DraftBar extends BarMarks {
 
 export interface DraftSection {
   readonly mark: SectionMark
-  readonly lines: readonly (readonly DraftBar[])[]
+  readonly systems: readonly (readonly DraftBar[])[]
 }
 
 export interface DraftStaff {
@@ -173,6 +165,7 @@ export interface Draft {
   readonly title?: string
   readonly header?: ScoreHeader
   readonly notation: NotationRules
+  readonly playback?: PlaybackOptions
   readonly players?: readonly Player[]
   readonly groups?: readonly PlayerGroup[]
   readonly layouts: SongLayouts
@@ -180,6 +173,7 @@ export interface Draft {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly grouping?: readonly number[]
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
@@ -195,6 +189,7 @@ export interface Draft {
   readonly spans: readonly DraftSpan[]
   readonly rests: readonly DraftRest[]
   readonly pedal: readonly PedalEvent[]
+  readonly flow?: FlowFocus
 }
 
 export const playedNote = (n: Performance['notes'][number], end: Tick): DraftNote => ({
@@ -231,8 +226,8 @@ export function readDraft(music: PieceMusic): Draft {
   const sections = markedSections(music.lines).map(({ mark }, s) => {
     return {
       mark,
-      lines: (chart.sections[s]?.lines ?? []).map((line) =>
-        line.map((bar): DraftBar => {
+      systems: (chart.sections[s]?.systems ?? []).map((system) =>
+        system.map((bar): DraftBar => {
           const start = tick
           const ticks = beatsToTicks(bar.beats)
           tick += ticks
@@ -275,25 +270,26 @@ export function readDraft(music: PieceMusic): Draft {
       }
     }
   }
-  const firstLine = sections[0]?.lines[0]
-  const first = firstLine?.[0]
-  if (firstLine && first) {
+  const firstSystem = sections[0]?.systems[0]
+  const first = firstSystem?.[0]
+  if (firstSystem && first) {
     const clefs = { ...first.clefs }
     for (const hand of HAND_IDS) {
       const whole = !sections.some((section) =>
-        section.lines.some((line) => line.some((bar) => bar.clefs?.[hand] !== undefined)),
+        section.systems.some((system) => system.some((bar) => bar.clefs?.[hand] !== undefined)),
       )
       const played = left.filter((each) => each.hand === hand).length === barCount(sections)
       if (!whole || !played) continue
       const clef = clefFor(hands[hand], hand === 'rh' ? 'upper' : 'lower')
       if (clef !== HOME_CLEF[hand]) clefs[hand] = clef
     }
-    if (Object.keys(clefs).length > 0) firstLine[0] = { ...first, clefs }
+    if (Object.keys(clefs).length > 0) firstSystem[0] = { ...first, clefs }
   }
   return {
     ...(music.title === undefined ? {} : { title: music.title }),
     ...(music.header ? { header: music.header } : {}),
     notation: music.notation ?? {},
+    ...(music.playback ? { playback: music.playback } : {}),
     ...(music.players ? { players: music.players } : {}),
     ...(music.groups ? { groups: music.groups } : {}),
     layouts: music.layouts ?? {},
@@ -301,6 +297,7 @@ export function readDraft(music: PieceMusic): Draft {
     key,
     meter: music.meter,
     ...(music.timeSymbol ? { timeSymbol: true } : {}),
+    ...(music.timeHidden ? { timeHidden: true } : {}),
     ...(music.grouping ? { grouping: music.grouping } : {}),
     ...(music.tempoUnit ? { tempoUnit: music.tempoUnit } : {}),
     ...(music.tempoText ? { tempoText: music.tempoText } : {}),
@@ -339,11 +336,15 @@ export function readDraft(music: PieceMusic): Draft {
       ),
     ],
     pedal: [...(chart.pedal ?? [])],
+    ...(music.flow ? { flow: music.flow } : {}),
   }
 }
 
-const barCount = (sections: readonly { readonly lines: readonly (readonly DraftBar[])[] }[]) =>
-  sections.reduce((sum, section) => sum + section.lines.reduce((n, line) => n + line.length, 0), 0)
+const barCount = (sections: readonly { readonly systems: readonly (readonly DraftBar[])[] }[]) =>
+  sections.reduce(
+    (sum, section) => sum + section.systems.reduce((n, system) => n + system.length, 0),
+    0,
+  )
 
 function chartBar(bar: DraftBar) {
   return {
@@ -446,6 +447,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(draft.title === undefined ? {} : { title: draft.title }),
     ...(draft.header && Object.keys(draft.header).length > 0 ? { header: draft.header } : {}),
     ...(Object.keys(draft.notation).length > 0 ? { notation: draft.notation } : {}),
+    ...(draft.playback ? { playback: draft.playback } : {}),
     ...(draft.players ? { players: draft.players } : {}),
     ...(draft.groups ? { groups: draft.groups } : {}),
     ...optionalLayouts(layoutsKept(draft.layouts)),
@@ -453,6 +455,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     key: keyText(draft.key),
     meter: draft.meter,
     ...(draft.timeSymbol ? { timeSymbol: true } : {}),
+    ...(draft.timeHidden ? { timeHidden: true } : {}),
     ...(draft.grouping ? { grouping: draft.grouping } : {}),
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
     ...(draft.tempoText ? { tempoText: draft.tempoText } : {}),
@@ -460,8 +463,8 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
     pattern: draft.pattern,
     lines: draft.sections.flatMap((section) =>
-      section.lines.map((line, l) => {
-        const bars = line
+      section.systems.map((system, l) => {
+        const bars = system
           .map((bar) => writeBar(chartBar(bar), forces[written++]?.meter ?? draft.meter))
           .join(' ')
         return l === 0 ? `${sectionToken(section.mark)} ${bars}` : bars
@@ -482,6 +485,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(Object.keys(handsSpanned).length > 0 ? { handSpans: handsSpanned } : {}),
     ...(Object.keys(ossiaSpanned).length > 0 ? { ossiaSpans: ossiaSpanned } : {}),
     ...(draft.pedal.length > 0 ? { pedal: writePedalLine(draft.pedal) } : {}),
+    ...(draft.flow ? { flow: draft.flow } : {}),
   }
 }
 
@@ -547,9 +551,3 @@ export const singleStaffOf = (
   layer: Layer,
 ): DraftStaff | undefined =>
   layer === 'chords' || isHandLayer(layer) ? undefined : draft.staves[staffPlace(layer)]
-
-export const layerStaff = (layer: NoteLayer): StaffId =>
-  isHandLayer(layer) ? (layer === 'lh' ? 'bass' : 'treble') : layer
-
-export const staffLayer = (staff: StaffId): NoteLayer =>
-  isSingleStaff(staff) ? staff : staff === 'bass' ? 'lh' : 'rh'

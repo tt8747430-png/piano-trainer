@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { PIANO_STAVES } from '@/shared/lib/notation'
 import type { ScoreLayout } from '@/shared/ui/score'
 import type { EditPrinted } from '../model/printed'
-import { useSheetLayerName } from '../model/use-layer-name'
+import { useSheetLayerName } from '@/features/edit-score'
 import { ScoreTarget } from './ScoreTarget'
 import { useTouchTarget } from './use-touch-target'
 

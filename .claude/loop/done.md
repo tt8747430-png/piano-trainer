@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [consolidation-T30] Lessons and courses to Markdown sources (`.claude/loop/consolidation/tasks.md` T30) (done 2026-12-20: all 217 lessons and 20 courses have their source, checked by compiling back; migration 20261220080000 applied, backup 2026-12-20-content-sources; lessons and courses publish only through their source (editing-through-sources). whole-and-half-steps' stray unpublished m3 (under 'E to F is a half step') set back to m2. Left: a database guard in publish_content (owner); DraftBar shows a generic message for the two refusals (after T12 step 3))
 - [x] (owner, 2026-12-18; local session) "Why is there something like this? route /your-lessons" (Answer: it is the "Made by you" screen, a page of only the learner's own lessons and courses: the split again, at screen level. Plan: draw on the canvas one Learn where personal courses sit on the Courses shelves ("Your courses") and personal lessons beside the levels, with no separate route; port after the board, then delete /your-lessons, PersonalLibrary's page, YoursPage and learn-search's YOURS_* names. Queued as [consolidation-T6b].)
 - [x] [consolidation-T5b] The `group` kind: progression styles, style families, exercise shelves and groups, figure groups as rows, so a new one is a row, not code (`.claude/loop/consolidation/tasks.md` T5b)
 - [x] [consolidation-T5] Music data out of TypeScript into JSON (`.claude/loop/consolidation/tasks.md` T5)
@@ -440,3 +441,23 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T6b] No separate "Made by you" screen: personal courses on the Courses shelves, personal lessons beside the levels; canvas board first, then port; /your-lessons, YoursPage, YOURS_* go. Done 2026-12-18 (080225983, canvas v1162).
 - [x] [consolidation-T6] One model for built-in and own, told apart by where it is saved — done 2026-12-18: repositories per kind, per-kind ids, one Collection with collection repositories, two reviews fixed, migrations applied, main at ed6ff56a4 (Vercel production build waits on its daily limit)
 - [x] [consolidation-T7] Progressions become songs — done 2026-12-18: the band takes a chart (c041adeb6), one numeral notation with Romashki checked chord for chord (c750f3448; its migration ships with the next main push), a progression plays as a song (9ad748fd5); chord sheets moved to T8b after T8's bar marks
+- [x] [consolidation-T13] Chords named in the song's key, spelled by the key (done c7a01cb39 and the leading-tone dim7; Key.mode moved to [after-step8]) (`.claude/loop/consolidation/tasks.md` T13)
+- [x] [consolidation-T17] The missing Roman numerals (`.claude/loop/consolidation/tasks.md` T17)
+- [x] [consolidation-T14] All the readings (`.claude/loop/consolidation/tasks.md` T14) (dyads, tritone shell, C9sus4 done; rootless 13ths and level-aware ranking left)
+- [x] [consolidation-T15] "Name chords" as a windowed analysis (`.claude/loop/consolidation/tasks.md` T15)
+- [x] [t8-step7] Instrument changes within a player; divisi (agent running)
+- [x] [t8-step8] Flows as movements (`.claude/loop/consolidation/t8-plan.md` › Step 8)
+- [x] [consolidation-T16] MIDI import: key over time (chord symbols done, 650663c95) (`.claude/loop/consolidation/tasks.md` T16)
+- [x] [t8-step9] Versions that share their music (`.claude/loop/consolidation/t8-step9.md`)
+- [x] [consolidation-T28] Follow the system's text size (`.claude/loop/consolidation/tasks.md` T28)
+- [x] [consolidation-T23] Piece facts (`.claude/loop/consolidation/tasks.md` T23)
+- [x] [chord-level] Level-aware chord naming (T14 G17): a learner level or naming profile in Settings (Piano Companion's profiles), then alternatives ranked by it
+- [x] [consolidation-T11] Fix every import (`.claude/loop/consolidation/tasks.md` T11)
+- [x] [senza-misura-mid] A hidden time signature that starts mid-song (MeterChange.hidden), and MEI for it
+- [x] [consolidation-T10] Recording sync by bar (`.claude/loop/consolidation/tasks.md` T10)
+- [x] [consolidation-T9] One way to save a move (`.claude/loop/consolidation/tasks.md` T9) (merged 26d150301, 2026-12-20)
+- [x] [parity-18] Scope note and span overrides to one layout (78), after T8 step 6 (`.claude/loop/consolidation/score-parity.md`) (merged 26d150301, 2026-12-20)
+- [x] [consolidation-T8b] Chord sheets become songs, on T8's bar marks (`.claude/loop/consolidation/t7-plan.md` step 3) (merged 2026-12-20; cloud chord_sheets row read into songs on sync)
+- [x] [rename-folders] Folder → Playlist in the library's code model (entities/library, pt-library v11 step, routes /songs/folders, table shared_folders, search kind), ~120 files; with T12 (merged 2026-12-20; library 12, settings 86, views 4; migration 060000 live; open: ids folder-N → playlist-N, playlist icon)
+- [x] [consolidation-T34] Songs filter by key (573a71f38) and borrowed chords in the Next chord sheet (0cc4d9479), 2026-12-20
+- [x] [consolidation-T26] Pattern Texture and Feel filters (fcecc6c98); answers kept (65b95cc4c); Practise mistakes and the run drawn on a staff (7421e796e), 2026-12-20

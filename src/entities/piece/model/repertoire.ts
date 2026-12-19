@@ -23,10 +23,10 @@ function sameTimeline(original: ChartPiece, version: ChartPiece): boolean {
 
 function versionOf(original: ChartPiece | Listing, music: PieceMusic): ChartPiece {
   if (original.kind === 'listing') return withMusic({ ...original, ...music, kind: 'song' }, music)
-  const { recording, ...piece } = withMusic(original, music)
-  return recording && sameTimeline(original, { ...piece, recording })
-    ? { ...piece, recording }
-    : piece
+  const version = withMusic(original, music)
+  if (!version.recordings || sameTimeline(original, version)) return version
+  const { recordings: _recordings, defaultRecording: _default, ...piece } = version
+  return piece
 }
 
 const played = new WeakMap<PieceMusic, ChartPiece>()

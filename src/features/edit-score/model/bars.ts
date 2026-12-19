@@ -29,7 +29,7 @@ export interface BarRange {
   readonly to: number
 }
 
-const plain = (bar: DraftBar): Slot => ({ bar, newLine: false, newSection: null })
+const plain = (bar: DraftBar): Slot => ({ bar, systemBreak: false, newSection: null })
 
 const endOf = (draft: Draft, index: number): Tick => {
   const placed = barsOf(draft)[index]
@@ -85,7 +85,7 @@ export function insertBarBefore(draft: Draft, index: number): Draft {
     withSlots(draft, [
       ...slots.slice(0, index),
       { ...slot, bar },
-      { bar: withoutChanges(slot.bar), newLine: false, newSection: null },
+      { bar: withoutChanges(slot.bar), systemBreak: false, newSection: null },
       ...slots.slice(index + 1),
     ]),
     placed.start,
@@ -98,7 +98,7 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   const slots = slotsOf(draft)
   if (from < 0 || to >= slots.length || from > to || to - from + 1 >= slots.length) return draft
   const removed = slots.slice(from, to + 1)
-  const startsLine = removed.some((slot) => slot.newLine)
+  const startsSystem = removed.some((slot) => slot.systemBreak)
   const section = removed.findLast((slot) => slot.newSection)?.newSection ?? null
   const changes = removed.reduce<Partial<DraftBar>>(
     (carried, slot) => ({ ...carried, ...changesOf(slot.bar) }),
@@ -109,7 +109,7 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
       ? {
           ...slot,
           bar: { ...changes, ...slot.bar },
-          newLine: slot.newLine || startsLine,
+          systemBreak: slot.systemBreak || startsSystem,
           newSection: slot.newSection ?? section,
         }
       : slot,
@@ -163,7 +163,7 @@ const isPickup = (draft: Draft, index: number, ticks: Tick): boolean =>
   index === 0 && ticks < firstBar(draft)
 
 export const draftPickup = (draft: Draft): boolean => {
-  const first = draft.sections[0]?.lines[0]?.[0]
+  const first = draft.sections[0]?.systems[0]?.[0]
   return first !== undefined && isPickup(draft, 0, first.ticks)
 }
 
@@ -217,67 +217,68 @@ export function setBarTicks(draft: Draft, index: number, ticks: Tick): Draft {
     : spliceAll(resized, placed.start + old, 0, ticks - old)
 }
 
-export function newLine(draft: Draft, index: number): Draft {
+export function withSystemBreak(draft: Draft, index: number): Draft {
   const slots = slotsOf(draft)
   const slot = slots[index]
-  if (!slot || slot.newLine) return draft
+  if (!slot || slot.systemBreak) return draft
   return withSlots(
     draft,
-    slots.map((other, i) => (i === index ? { ...other, newLine: true } : other)),
+    slots.map((other, i) => (i === index ? { ...other, systemBreak: true } : other)),
   )
 }
 
-export function startsLine(draft: Draft, index: number): boolean {
-  return index > 0 && slotsOf(draft)[index]?.newLine === true
+export function startsSystem(draft: Draft, index: number): boolean {
+  return index > 0 && slotsOf(draft)[index]?.systemBreak === true
 }
 
-export function lineEndMoved(
+export function systemEndMoved(
   draft: Draft,
   move: 'push' | 'pull',
   from: number,
   next: number,
 ): Draft {
-  if (move === 'pull') return startsLine(draft, next) ? toggleLine(draft, next) : draft
-  if (startsLine(draft, from)) return draft
-  const broken = toggleLine(draft, from)
-  return startsLine(broken, next) ? toggleLine(broken, next) : broken
+  if (move === 'pull') return startsSystem(draft, next) ? toggleSystemBreak(draft, next) : draft
+  if (startsSystem(draft, from)) return draft
+  const broken = toggleSystemBreak(draft, from)
+  return startsSystem(broken, next) ? toggleSystemBreak(broken, next) : broken
 }
 
 const broken = (draft: Draft, { from, to }: BarRange) =>
   slotsOf(draft).flatMap((slot, i) =>
-    i > 0 && i >= from && i <= to && slot.newLine && !slot.newSection ? [i] : [],
+    i > 0 && i >= from && i <= to && slot.systemBreak && !slot.newSection ? [i] : [],
   )
 
-export const linesIn = (draft: Draft, range: BarRange): boolean => broken(draft, range).length > 0
+export const systemBreaksIn = (draft: Draft, range: BarRange): boolean =>
+  broken(draft, range).length > 0
 
-export function removeLines(draft: Draft, range: BarRange): Draft {
+export function removeSystemBreaks(draft: Draft, range: BarRange): Draft {
   const joined = new Set(broken(draft, range))
   if (joined.size === 0) return draft
   return withSlots(
     draft,
-    slotsOf(draft).map((slot, i) => (joined.has(i) ? { ...slot, newLine: false } : slot)),
+    slotsOf(draft).map((slot, i) => (joined.has(i) ? { ...slot, systemBreak: false } : slot)),
   )
 }
 
-export function toggleLine(draft: Draft, index: number): Draft {
+export function toggleSystemBreak(draft: Draft, index: number): Draft {
   const slots = slotsOf(draft)
   const slot = slots[index]
   if (!slot || index === 0 || slot.newSection) return draft
   return withSlots(
     draft,
-    slots.map((other, i) => (i === index ? { ...other, newLine: !slot.newLine } : other)),
+    slots.map((other, i) => (i === index ? { ...other, systemBreak: !slot.systemBreak } : other)),
   )
 }
 
-export function intoOneLine(draft: Draft, { from, to }: BarRange): Draft {
+export function intoOneSystem(draft: Draft, { from, to }: BarRange): Draft {
   const slots = slotsOf(draft)
   const starts = (i: number) => i > 0 && (i === from || i === to + 1)
   return withSlots(
     draft,
     slots.map((slot, i) => {
       if (slot.newSection) return slot
-      if (starts(i)) return slot.newLine ? slot : { ...slot, newLine: true }
-      if (i > from && i <= to && slot.newLine) return { ...slot, newLine: false }
+      if (starts(i)) return slot.systemBreak ? slot : { ...slot, systemBreak: true }
+      if (i > from && i <= to && slot.systemBreak) return { ...slot, systemBreak: false }
       return slot
     }),
   )
@@ -349,6 +350,7 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
     ...endMarksOf(placed.bar),
     ...(placed.bar.ending === undefined ? {} : { ending: placed.bar.ending }),
     ...(placed.bar.endingTo === undefined ? {} : { endingTo: placed.bar.endingTo }),
+    ...(placed.bar.endingPasses === undefined ? {} : { endingPasses: placed.bar.endingPasses }),
     ...(placed.bar.clefs === undefined ? {} : { clefs: placed.bar.clefs }),
     ticks: placed.bar.ticks - cut,
     chords: after[0]?.at === 0 || !held ? after : [{ ...held, at: 0 }, ...after],
@@ -356,7 +358,7 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
   return withSlots(draft, [
     ...slots.slice(0, placed.index),
     { ...slot, bar: head },
-    { bar: tail, newLine: false, newSection: null },
+    { bar: tail, systemBreak: false, newSection: null },
     ...slots.slice(placed.index + 1),
   ])
 }
@@ -383,6 +385,7 @@ function playedBar(bar: DraftBar, pass: number): DraftBar {
     times: _times,
     ending: _ending,
     endingTo: _endingTo,
+    endingPasses: _endingPasses,
     segno: _segno,
     coda: _coda,
     jump: _jump,
@@ -390,8 +393,7 @@ function playedBar(bar: DraftBar, pass: number): DraftBar {
     toCoda: _toCoda,
     barline,
     rehearsalMark,
-    pageBreak,
-    movement,
+    frameBreak,
     ...rest
   } = bar
   const kept = barline === 'repeat' || barline === 'final' ? undefined : barline
@@ -399,8 +401,7 @@ function playedBar(bar: DraftBar, pass: number): DraftBar {
     ...rest,
     ...(kept && { barline: kept }),
     ...(pass === 1 && rehearsalMark !== undefined && { rehearsalMark }),
-    ...(pass === 1 && pageBreak && { pageBreak }),
-    ...(pass === 1 && movement && { movement }),
+    ...(pass === 1 && frameBreak && { frameBreak }),
     chords: rest.chords.map((chord) => ({ ...chord })),
   }
 }
@@ -424,13 +425,13 @@ export function unrollRepeats(draft: Draft): Draft {
     if (!slot || !from) return []
     const pass = (passes.get(written) ?? 0) + 1
     passes.set(written, pass)
-    const newLine = i === 0 || slot.newLine
+    const systemBreak = i === 0 || slot.systemBreak
     return [
       {
         written,
         pass,
         from: from.start,
-        slot: { ...slot, newLine, bar: playedBar(slot.bar, pass) },
+        slot: { ...slot, systemBreak, bar: playedBar(slot.bar, pass) },
       },
     ]
   })

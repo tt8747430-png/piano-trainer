@@ -1,0 +1,142 @@
+import { Link } from '@tanstack/react-router'
+import { Download, Ellipsis, NotebookPen, Trash2 } from 'lucide-react'
+import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { Take } from '@/entities/take'
+import { ActionMenu, CheckMark, PlayButton, sayUndo } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
+import { cn } from '@/shared/lib/cn'
+import { useScoreEditorContext } from '@/features/edit-score'
+import { useTakeTitle } from './use-take-title'
+import { TakeName } from './TakeName'
+
+export function TakeRow({
+  take,
+  playing,
+  onPlay,
+  chosen,
+  onChoose,
+  current,
+  onPick,
+}: {
+  take: Take
+  playing: boolean
+  onPlay: () => void
+  chosen?: boolean
+  onChoose: () => void
+  current?: boolean
+  onPick?: () => void
+}) {
+  const { t } = useTranslation('editor')
+  const { takes } = useScoreEditorContext()
+  const name = useId()
+  const title = useTakeTitle(take)
+  if (chosen !== undefined)
+    return (
+      <li className="relative">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={chosen}
+          onClick={onChoose}
+          className="flex min-h-16 w-full items-center gap-3 py-2 pr-1 pl-3 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
+        >
+          <span className="grid size-11 shrink-0 place-items-center">
+            <CheckMark checked={chosen} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <TakeName take={take} />
+          </span>
+        </button>
+      </li>
+    )
+  return (
+    <li
+      aria-labelledby={name}
+      className={cn(
+        'flex min-h-16 items-center gap-3 py-2 pr-1 pl-3',
+        onPick && 'card',
+        current && 'bg-muted',
+      )}
+    >
+      <PlayButton
+        label={t('recorder.play')}
+        playing={playing}
+        onClick={onPlay}
+        className={cn(
+          'border-0 [&_svg]:size-4.5',
+          current ? 'bg-card hover:bg-card/70' : 'bg-muted hover:bg-muted/70',
+        )}
+      />
+      <div className="min-w-0 flex-1">
+        <TakeName
+          take={take}
+          title={
+            onPick ? (
+              <button
+                type="button"
+                id={name}
+                aria-current={current}
+                onClick={onPick}
+                className="flex min-h-11 w-full items-center truncate text-left lg:min-h-10"
+              >
+                {title}
+              </button>
+            ) : (
+              <Link
+                id={name}
+                to="/edit/$pieceId/takes/$takeId"
+                params={{ pieceId: take.pieceId, takeId: take.id }}
+                className="flex min-h-11 items-center truncate lg:min-h-10"
+              >
+                {title}
+              </Link>
+            )
+          }
+        />
+      </div>
+      <ActionMenu
+        label={title}
+        align="end"
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('recorder.more')}
+            title={t('recorder.more')}
+            className="shrink-0"
+          />
+        }
+        trigger={<Ellipsis aria-hidden />}
+        actions={[
+          ...(onPick
+            ? []
+            : [
+                {
+                  key: 'write',
+                  label: t('review.open'),
+                  icon: NotebookPen,
+                  onSelect: () => takes.show({ kind: 'write', id: take.id }),
+                },
+              ]),
+          {
+            key: 'download',
+            label: t('recorder.download'),
+            icon: Download,
+            onSelect: () => takes.download(take),
+          },
+          {
+            key: 'delete',
+            label: t('recorder.delete'),
+            icon: Trash2,
+            destructive: true,
+            onSelect: () => {
+              const undo = takes.remove(take.id)
+              sayUndo(t('recorder.deleted'), undo)
+            },
+          },
+        ]}
+      />
+    </li>
+  )
+}

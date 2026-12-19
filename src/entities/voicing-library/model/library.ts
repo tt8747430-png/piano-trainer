@@ -1,6 +1,6 @@
 import {
   collectionHolding,
-  folderId,
+  madeCollectionId,
   itemsMoved,
   type CollectionId,
   type SavedCollection,
@@ -109,7 +109,7 @@ export function withCollection(
   const found = collectionNamed(library, kept)
   if (found) return { library: filed(library, ids, found.id), id: found.id }
   const made: VoicingCollection = {
-    id: folderId(library.nextFolder),
+    id: madeCollectionId(library.nextFolder),
     kind: 'voicings',
     name: kept,
     parent: null,

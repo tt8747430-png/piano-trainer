@@ -40,7 +40,6 @@ export { ScaleIcon } from './icons/ScaleIcon'
 export { KeysIcon } from './icons/KeysIcon'
 export { SoloIcon } from './icons/SoloIcon'
 export { FilterIcon } from './icons/FilterIcon'
-export { LessonIcon } from './icons/LessonIcon'
 export { SelectionBarIcon } from './icons/SelectionBarIcon'
 export { ViewIcon } from './icons/ViewIcon'
 export { PAGE_PICTURE_IDS, PAGE_PICTURES } from './page-pictures'
@@ -140,7 +139,6 @@ export { LINES_HEAD, SheetTitle, type TitlePlace } from './SheetTitle'
 export { PageCredits, SheetCredits, type CreditEdit } from './SheetCredits'
 export { PageStyles, useTextScale } from './page-text'
 export { OctaveShift, useOctaveShift } from './octave-shift'
-export { NoteSpelling } from './note-spelling'
 export { useCreditSidesOf } from './use-credit-line'
 export { InlineText } from './InlineText'
 export { endTextHeight, hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
@@ -176,7 +174,7 @@ export { PageSection, PhonePage } from './PhonePage'
 export { FormDialog } from './FormDialog'
 export { PhoneMenuRule, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'
 export { DialogField } from './DialogField'
-export { ActSearch, type SearchedAct } from './ActSearch'
+export { ActionSearch, type SearchedAction } from './ActionSearch'
 export { Rail, RailButton, RailPanel } from './Rail'
 export { ControlsPanel } from './ControlsPanel'
 export { RailPanelWindow, RailPanelWidth, type PanelMode, type PanelWindow } from './rail-panel'
@@ -203,3 +201,11 @@ export { DeleteGroup, type DeleteConfirm } from './DeleteGroup'
 export { ItemRows } from './ItemRows'
 export { SeeAll } from './SeeAll'
 export { ROW_CONTROL } from './row-control'
+export {
+  COVER_PAINTS,
+  COVER_PICTURES,
+  isCoverPicture,
+  type CoverLook,
+  type CoverPaint,
+  type CoverPicture,
+} from './cover-look'

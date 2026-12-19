@@ -14,15 +14,13 @@ export { barLabels, type BarLabel, type LabelledBar } from './bar-labels'
 export { labelRow, labelScale } from './label-row'
 export { ChordPrintStyle } from './chord-print'
 export {
-  CREDITS_SHIFT,
   HEAD_STEP,
-  LabelShiftsShown,
+  MovesShown,
   ChordsBetween,
   TempoLookShown,
   TranslatedVerses,
-  NO_LABEL_SHIFTS,
-  TITLE_SHIFT,
-} from './label-shifts'
+  NO_MOVES,
+} from './score-shown'
 export { NoteRangesShown } from './note-ranges'
 export { AnswersHidden, HiddenMarksShown } from './hidden-marks'
 export { MusicFontShown, NotationStyleShown } from './notation-style'

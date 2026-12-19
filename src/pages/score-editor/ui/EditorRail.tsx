@@ -15,11 +15,12 @@ import {
 import { useTranslation } from 'react-i18next'
 import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
-import { useLiveTempo, useScoreTracks } from '@/features/playback'
+import { useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
-import { RailActs } from '@/features/shortcuts-help'
-import { useSectionKeys } from './use-section-keys'
-import { keysSaid, modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { RailActions } from '@/features/shortcuts-help'
+import { useSectionKeys, useEditorStaves, PlayersPanel, LayoutPanel } from '@/widgets/score-panels'
+import { NotationPanel } from './NotationPanel'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { cn, elementIn, SLOT_HOOK, useSetSearch } from '@/shared/lib'
 import {
   Rail,
@@ -30,7 +31,7 @@ import {
   type PanelWindow,
   RailPanelWidth,
   ResizeGrip,
-  type SearchedAct,
+  type SearchedAction,
   ViewIcon,
 } from '@/shared/ui'
 import {
@@ -42,15 +43,19 @@ import {
   ViewPanel,
 } from '@/widgets/player-setup'
 import { controlsFor } from '@/widgets/player'
-import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { arrangeDraft } from '../model/arrange-draft'
+import {
+  type CommandId,
+  commandKeysSaid,
+  useCommandLabel,
+  useEditorKeys,
+  useEditorState,
+  useScoreEditorContext,
+  arrangeDraft,
+  type EditorPanel,
+  type EditSearch,
+  isNotationCategory,
+} from '@/features/edit-score'
 import { useEditorMusicView } from '../model/use-editor-music-view'
-import type { EditorPanel, EditSearch } from '../model/edit-search'
-import { useEditorStaves } from '../model/use-editor-staves'
-import { isNotationCategory } from '../model/palette-categories'
-import { NotationPanel } from './NotationPanel'
-import { PlayersPanel } from './PlayersPanel'
-import { LayoutPanel } from './LayoutPanel'
 
 const PANEL_LEAST = 280
 const PANEL_MOST = 520
@@ -67,6 +72,13 @@ const PLACES: readonly {
   { panel: 'layout', icon: PanelsTopLeft },
   { panel: 'audio', icon: Volume2 },
 ]
+
+const RAIL_EDITS = [
+  { command: 'score/undo', icon: Undo2 },
+  { command: 'score/redo', icon: Redo2 },
+  { command: 'score/copy', icon: Copy },
+  { command: 'score/paste', icon: Clipboard },
+] as const satisfies readonly { command: CommandId; icon: LucideIcon }[]
 
 const FLOAT_AT = { right: 32, top: 152 }
 const FLOAT_HEIGHT = 640
@@ -89,10 +101,7 @@ export function EditorRail({
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
   const { actions, takes } = useScoreEditorContext()
-  const mac = useShortcutsPlatform()
-  const caps = modifierCaps(mac)
   const recording = takes.stage !== 'idle'
-  const keys = (...each: string[]) => keysSaid(each, mac)
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const toggle = (place: Exclude<EditorPanel, 'none'>) => onPanel(panel === place ? 'none' : place)
   useSectionKeys((category) => {
@@ -114,38 +123,18 @@ export function EditorRail({
       run: () => onPanel(panel === 'none' ? 'notation' : 'none'),
     },
   ])
-  const clip = (edit: 'copy' | 'paste') => () => actions.dispatch({ type: 'clip', edit })
-  const edits: SearchedAct[] = [
-    {
-      id: 'undo',
-      label: t('editor:undo'),
-      icon: Undo2,
-      keys: keys(caps.mod, 'Z'),
-      run: () => actions.dispatch({ type: 'undo' }),
+  const labelOf = useCommandLabel()
+  const editorKeys = useEditorKeys()
+  const edits: SearchedAction[] = RAIL_EDITS.map(({ command, icon }) => ({
+    id: command,
+    label: labelOf(command),
+    icon,
+    keys: commandKeysSaid(command, editorKeys),
+    run: () => {
+      actions.run(command, 'pointer')
     },
-    {
-      id: 'redo',
-      label: t('editor:redo'),
-      icon: Redo2,
-      keys: keys(caps.shift, caps.mod, 'Z'),
-      run: () => actions.dispatch({ type: 'redo' }),
-    },
-    {
-      id: 'copy',
-      label: t('editor:copy'),
-      icon: Copy,
-      keys: keys(caps.mod, 'C'),
-      run: clip('copy'),
-    },
-    {
-      id: 'paste',
-      label: t('editor:paste'),
-      icon: Clipboard,
-      keys: keys(caps.mod, 'V'),
-      run: clip('paste'),
-    },
-  ]
-  const acts: SearchedAct[] = [
+  }))
+  const acts: SearchedAction[] = [
     ...(recording ? [] : edits),
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },
   ]
@@ -170,7 +159,7 @@ export function EditorRail({
       <Rail
         label={t('common:panels')}
         value={panel === 'none' ? null : panel}
-        foot={<RailActs acts={acts} slash={false} />}
+        foot={<RailActions actions={acts} slash={false} />}
         panel={
           <RailPanelWindow value={win}>
             <RailPanelWidth value={width}>
@@ -286,9 +275,15 @@ export function EditorView() {
 export function EditorAudio() {
   const { meta } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
-  const tracks = useScoreTracks({ staves: draft.staves, piano: !draft.leadSheet, recording: false })
-  const [staves, setStaves] = useEditorStaves()
   const performance = useMemo(() => arrangeDraft(draft), [draft])
+  const voices = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
+  const tracks = useScoreTracks({
+    staves: draft.staves,
+    piano: !draft.leadSheet,
+    recording: false,
+    voices,
+  })
+  const [staves, setStaves] = useEditorStaves()
   const live = useLiveTempo(meta.id, performance, draft.tempo)
   return <AudioPanel tracks={tracks} staves={staves} onStaves={setStaves} live={live} />
 }

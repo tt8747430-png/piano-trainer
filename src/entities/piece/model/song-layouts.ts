@@ -1,8 +1,12 @@
 import { isLocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
+import type { Syncopations } from '@/shared/lib/notation'
 import {
   isSingleStaff,
+  staffPlace,
+  type DividedStaff,
   type NotationLayout,
+  type SwitchingPlayer,
   type SingleStaff,
   type StaffId,
   type VoiceStems,
@@ -16,10 +20,19 @@ import {
   type LayoutFormat,
   type LayoutKind,
   type NotationRules,
+  type VoiceRests,
   type VoicesShown,
 } from './piece-layout'
 import { castStaves, choirVoiceOf, CHOIR_VOICES, groupsOf, playersOf, type Cast } from './players'
-import type { CustomLayout, Player, PlayerId, SongLayouts, StaffName } from './types'
+import {
+  playerStaves,
+  type CustomLayout,
+  type Instrument,
+  type Player,
+  type PlayerId,
+  type SongLayouts,
+  type StaffName,
+} from './types'
 
 export type LayoutRef = 'score' | `part:${string}` | `custom:${string}`
 
@@ -34,6 +47,13 @@ export const isLayoutRef = (value: unknown): value is LayoutRef =>
 export interface LaidOut extends Cast {
   readonly layouts?: SongLayouts
   readonly notation?: NotationRules
+  readonly flow?: { readonly players?: readonly PlayerId[] }
+}
+
+const playingIn = (music: LaidOut, players: readonly Player[]): readonly Player[] => {
+  const playing = music.flow?.players
+  const kept = playing ? players.filter((player) => playing.includes(player.id)) : players
+  return kept.length > 0 ? kept : players
 }
 
 export interface ResolvedLayout {
@@ -42,12 +62,15 @@ export interface ResolvedLayout {
   readonly name?: StaffName
   readonly players: readonly Player[]
   readonly staves: readonly StaffId[]
+  readonly staffNames: readonly (StaffName | undefined)[]
   readonly format: LayoutFormat | undefined
   readonly full: FullLayout
   readonly condensed: readonly (readonly StaffId[])[]
   readonly chords: boolean
   readonly voices?: VoicesShown
   readonly stems?: VoiceStems
+  readonly voiceRests?: VoiceRests
+  readonly syncopations?: Syncopations
 }
 
 const CUSTOM_MAX = 16
@@ -100,7 +123,7 @@ export function savedSongLayouts(saved: unknown): SongLayouts | undefined {
 }
 
 const soleStaff = (player: Player): StaffId | undefined => {
-  const [only, more] = player.staves
+  const [only, more] = playerStaves(player)
   return only !== undefined && more === undefined && isSingleStaff(only) ? only : undefined
 }
 
@@ -171,21 +194,27 @@ function scopeOf(
 }
 
 export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayout {
-  const scope = scopeOf(music, ref)
+  const scoped = scopeOf(music, ref)
+  const scope = { ...scoped, players: playingIn(music, scoped.players) }
   const all = castStaves(music)
-  const staves = all.filter((staff) => scope.players.some((each) => each.staves.includes(staff)))
+  const staves = all.filter((staff) =>
+    scope.players.some((each) => playerStaves(each).includes(staff)),
+  )
   return {
     ref: scope.kind === 'score' ? 'score' : ref,
     kind: scope.kind,
     ...(scope.name === undefined ? {} : { name: scope.name }),
     players: scope.players,
     staves,
+    staffNames: (music.staves ?? []).map((staff) => staff.name),
     format: scope.format,
     full: fullLayout(scope.format, scope.kind),
     condensed: condensedStaves(music, scope.players, scope.format, scope.kind),
     chords: scope.kind !== 'part' || scope.players.some((player) => player.chords),
     ...(scope.format?.voices ? { voices: scope.format.voices } : {}),
     ...(music.notation?.voiceStems ? { stems: music.notation.voiceStems } : {}),
+    ...(music.notation?.voiceRests ? { voiceRests: music.notation.voiceRests } : {}),
+    ...(music.notation?.syncopations ? { syncopations: music.notation.syncopations } : {}),
   }
 }
 
@@ -311,13 +340,71 @@ export function withLayoutFormat(
 
 const singleOnly = (staves: readonly StaffId[]): SingleStaff[] => staves.filter(isSingleStaff)
 
-export const notationLayoutOf = (layout: ResolvedLayout): NotationLayout => ({
+export interface LayoutWords {
+  readonly name: (name: StaffName) => string
+  readonly kind: (instrument: Instrument) => string
+  readonly to: (name: string) => string
+  readonly divisi: string
+  readonly unison: string
+}
+
+function switchingOf(layout: ResolvedLayout, words: LayoutWords): SwitchingPlayer[] {
+  if (layout.full.instrumentChanges !== 'allow') return []
+  return layout.players.flatMap((player) => {
+    if (player.instruments.length < 2) return []
+    const instruments = player.instruments.map((instrument) => {
+      const [first] = instrument.staves
+      const own =
+        instrument.name ??
+        (first !== undefined && isSingleStaff(first)
+          ? layout.staffNames[staffPlace(first)]
+          : undefined)
+      const name = own === undefined ? words.kind(instrument.instrument) : words.name(own)
+      return { staves: singleOnly(instrument.staves), name, warning: words.to(name) }
+    })
+    return instruments.every(
+      (each, at) => each.staves.length === player.instruments[at]?.staves.length,
+    )
+      ? [{ instruments }]
+      : []
+  })
+}
+
+const dividedOf = (layout: ResolvedLayout): DividedStaff[] =>
+  layout.players.flatMap((player) =>
+    player.instruments.flatMap((instrument) => {
+      const [staff, more] = instrument.staves
+      return instrument.divisi && staff !== undefined && more === undefined && isSingleStaff(staff)
+        ? [{ staff, staves: instrument.divisi.staves, changes: instrument.divisi.changes }]
+        : []
+    }),
+  )
+
+export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): NotationLayout => ({
   staves: layout.staves,
   pitch: layout.full.pitch,
   multiRests: layout.full.multiRests,
   chords: layout.chords,
   ...(layout.full.answers === 'hidden' ? { answersHidden: true } : {}),
   condensed: layout.condensed.map(singleOnly),
+  ...(words
+    ? {
+        switching: switchingOf(layout, words),
+        divided: dividedOf(layout),
+        divisiWords: { divisi: words.divisi, unison: words.unison },
+      }
+    : {}),
   ...(layout.voices ? { voices: layout.voices } : {}),
   ...(layout.stems ? { stems: layout.stems } : {}),
+  ...(layout.voiceRests ? { voiceRests: layout.voiceRests } : {}),
+  ...(layout.syncopations ? { syncopations: layout.syncopations } : {}),
+  ...(layout.format?.moves ? { moves: layout.format.moves } : {}),
 })
+
+export const houseStyleOf = (music: {
+  readonly layouts?: SongLayouts
+  readonly notation?: NotationRules
+}): { readonly format: LayoutFormat; readonly notation: NotationRules } => {
+  const { moves: _moves, ...format } = music.layouts?.score ?? {}
+  return { format, notation: music.notation ?? {} }
+}

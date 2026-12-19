@@ -6,7 +6,14 @@ import {
   type PatternFit,
   requirePattern,
 } from '@/entities/pattern'
-import { ACCOMPANY_SCOPES, barNumber, scopeSpan, type AccompanyScope } from '@/features/edit-score'
+import {
+  ACCOMPANY_SCOPES,
+  barNumber,
+  scopeSpan,
+  type AccompanyScope,
+  useEditorState,
+  useScoreEditorContext,
+} from '@/features/edit-score'
 import { barAt, barsOf } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { isCompound } from '@/shared/lib/music'
@@ -17,7 +24,6 @@ import {
   SettingsPanelContext,
   type FigureChange,
 } from '@/widgets/player-setup'
-import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
 export function NotationPanel({ title, onFold }: { title: string; onFold: () => void }) {
   const { t } = useTranslation(['editor', 'player'])

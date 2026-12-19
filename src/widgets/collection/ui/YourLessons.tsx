@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Check } from 'lucide-react'
+import { Check, Book } from 'lucide-react'
 import { useRender } from '@base-ui/react/use-render'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,7 @@ import { lessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { useFold } from '@/features/preferences'
-import { Group, LessonIcon, OpensMark, PAINT } from '@/shared/ui'
+import { Group, OpensMark, PAINT } from '@/shared/ui'
 
 function ItemTile({ learned }: { learned: boolean }) {
   return (
@@ -23,7 +23,7 @@ function ItemTile({ learned }: { learned: boolean }) {
             : 'bg-card text-foreground ring-1 ring-border ring-inset',
         )}
       >
-        {learned ? <Check strokeWidth={2.6} /> : <LessonIcon />}
+        {learned ? <Check strokeWidth={2.6} /> : <Book />}
       </span>
     </span>
   )

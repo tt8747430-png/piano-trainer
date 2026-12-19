@@ -20,7 +20,7 @@ import {
   FIGURE_IDS,
   OCTAVES,
   TONALITIES,
-  VOICINGS,
+  EXERCISE_VOICINGS,
 } from './choice'
 import { EXERCISE_DRILLS } from './types'
 
@@ -78,7 +78,7 @@ const own = v.strictObject({
   quality: v.optional(v.picklist(ARPEGGIO_QUALITIES)),
   inversion: v.optional(inversion),
   figure: v.optional(figure),
-  voicing: v.optional(v.picklist(VOICINGS)),
+  voicing: v.optional(v.picklist(EXERCISE_VOICINGS)),
   from: v.optional(v.picklist(CHORD_TONES)),
   tonality: v.optional(v.picklist(TONALITIES)),
   hanon: v.optional(v.picklist(HANON_NUMBERS)),

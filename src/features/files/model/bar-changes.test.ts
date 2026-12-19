@@ -42,7 +42,7 @@ const beamRuns = (xml: string): number[] => {
 
 const againBars = (xml: string): DraftBar[] =>
   readDraft(readSong(songOfMusicXml(xml, 'again.musicxml')).song.music).sections.flatMap(
-    (section) => section.lines.flat(),
+    (section) => section.systems.flat(),
   )
 
 const song = (music: PieceMusic): Piece => ({

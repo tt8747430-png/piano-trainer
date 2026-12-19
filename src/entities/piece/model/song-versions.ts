@@ -1,5 +1,6 @@
 import { isRecord } from '@/shared/lib'
-import type { PieceMusic } from './music'
+import { musicPrintsOf } from './music-changes'
+import type { MusicChanges, MusicPrints } from './types'
 
 const BUILT_IN_VERSIONS = ['original', 'simple', 'easy'] as const
 export type BuiltInVersion = (typeof BUILT_IN_VERSIONS)[number]
@@ -10,16 +11,17 @@ export interface SavedVersion {
   readonly id: string
   readonly name: string
   readonly params: VersionParams
-  readonly music?: PieceMusic
+  readonly changes?: MusicChanges
 }
 
-export type MusicReader = (saved: unknown) => PieceMusic | null
+export type ChangesReader = (saved: unknown) => MusicChanges | null
 
 export interface SongVersions {
   readonly list: readonly SavedVersion[]
   readonly opens: string
   readonly next: number
   readonly names: Readonly<Record<string, string>>
+  readonly madeOn?: Readonly<Record<string, MusicPrints>>
 }
 
 export const VERSION_NAME_MAX = 60
@@ -47,6 +49,13 @@ export function publishedOfVersion(id: string): string | null {
   return PUBLISHED_VERSION.exec(id)?.[1] ?? null
 }
 
+export const ORIGINAL_BASE = 'original'
+
+export const baseOfVersion = (id: string): string =>
+  PUBLISHED_VERSION.test(id) ? id : ORIGINAL_BASE
+
+const isBase = (value: string): boolean => value === ORIGINAL_BASE || PUBLISHED_VERSION.test(value)
+
 export const isVersionRef = (value: unknown): value is string =>
   typeof value === 'string' && (SAVED_ID.test(value) || PUBLISHED_VERSION.test(value))
 
@@ -70,21 +79,21 @@ function paramsOf(value: unknown): VersionParams {
   return kept
 }
 
-function savedVersionOf(value: unknown, readMusic: MusicReader): SavedVersion | null {
+function savedVersionOf(value: unknown, readChanges: ChangesReader): SavedVersion | null {
   if (!isRecord(value) || !isVersionRef(value.id)) return null
-  if (PUBLISHED_VERSION.test(value.id) && value.music === undefined) return null
+  if (PUBLISHED_VERSION.test(value.id) && value.changes === undefined) return null
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, VERSION_NAME_MAX) : ''
   if (!name) return null
-  if (value.music === undefined) return { id: value.id, name, params: paramsOf(value.params) }
-  const music = readMusic(value.music)
-  return music ? { id: value.id, name, params: {}, music } : null
+  if (value.changes === undefined) return { id: value.id, name, params: paramsOf(value.params) }
+  const changes = readChanges(value.changes)
+  return changes ? { id: value.id, name, params: {}, changes } : null
 }
 
-export function songVersionsOf(value: unknown, readMusic: MusicReader): SongVersions | null {
+export function songVersionsOf(value: unknown, readChanges: ChangesReader): SongVersions | null {
   if (!isRecord(value)) return null
   const seen = new Set<string>()
   const list = (Array.isArray(value.list) ? value.list : []).flatMap((each) => {
-    const version = savedVersionOf(each, readMusic)
+    const version = savedVersionOf(each, readChanges)
     if (!version || seen.has(version.id)) return []
     seen.add(version.id)
     return [version]
@@ -107,7 +116,20 @@ export function songVersionsOf(value: unknown, readMusic: MusicReader): SongVers
     }
   }
   if (list.length === 0 && opens === 'original' && Object.keys(names).length === 0) return null
-  return { list, opens, next: Math.max(next, past), names }
+  const madeOn: Record<string, MusicPrints> = {}
+  if (isRecord(value.madeOn)) {
+    for (const [base, prints] of Object.entries(value.madeOn)) {
+      const read = musicPrintsOf(prints)
+      if (isBase(base) && read) madeOn[base] = read
+    }
+  }
+  return {
+    list,
+    opens,
+    next: Math.max(next, past),
+    names,
+    ...(Object.keys(madeOn).length > 0 ? { madeOn } : {}),
+  }
 }
 
 export const isBuiltInVersion = isBuiltIn

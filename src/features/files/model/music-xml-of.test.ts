@@ -109,6 +109,6 @@ describe('musicXmlOf', () => {
   it('starts a new line of music where each line and each section of the song starts', () => {
     const file = readMusicXml(musicXmlOf(verseThenChorus(), names()))
 
-    expect(file.bars.flatMap((bar, index) => (bar.lineStart ? [index] : []))).toEqual([4, 6])
+    expect(file.bars.flatMap((bar, index) => (bar.systemStart ? [index] : []))).toEqual([4, 6])
   })
 })

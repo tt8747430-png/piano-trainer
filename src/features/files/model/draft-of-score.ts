@@ -15,6 +15,9 @@ import {
   type DraftRest,
   type DraftSpan,
   type NoteLayer,
+  type Player,
+  instrumentNamed,
+  staffName,
 } from '@/entities/piece'
 import { SONG_SECTION_KINDS, sectionKindNamed } from '@/shared/lib/arrangement'
 import {
@@ -39,8 +42,9 @@ import {
   type Key,
   type Meter,
   type Tick,
+  type MeterChange,
 } from '@/shared/lib/music'
-import { singleStaff } from '@/shared/lib/notation'
+import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
 import { readSongFileData } from './app-data'
 
 export const LEFT_KINDS = [...LEFT_OUT, 'voices', 'clefs', 'lyrics', 'staves', 'tempo'] as const
@@ -48,14 +52,14 @@ export type LeftKind = (typeof LEFT_KINDS)[number]
 export type LeftCounts = Readonly<Partial<Record<LeftKind, number>>>
 
 const NEW_SONG_TEMPO = 90
-const BARS_PER_LINE = 4
+const BARS_PER_SYSTEM = 4
 
 const LABEL_MAX = 12
 
 const sameKey = (a: Key, b: Key) => keySignature(a) === keySignature(b) && a.minor === b.minor
 
 interface Form {
-  readonly sections: readonly { readonly start: number; readonly lines: readonly number[] }[]
+  readonly sections: readonly { readonly start: number; readonly systems: readonly number[] }[]
   readonly marks: readonly SectionMark[]
 }
 
@@ -72,7 +76,7 @@ function formOf(score: ReadScore): {
     const sections = data.sections.map((section) => {
       const at = start
       start += section.lines.reduce((a, b) => a + b, 0)
-      return { start: at, lines: section.lines }
+      return { start: at, systems: section.lines }
     })
     return {
       form: { sections, marks: data.sections.map((section) => section.heading) },
@@ -110,21 +114,21 @@ function foundForm(score: ReadScore): Form {
     if (newSection)
       starts.push({ start: index, ...(bar.rehearsal ? { rehearsal: bar.rehearsal } : {}) })
   })
-  const systems = bars.some((bar) => bar.lineStart)
+  const broken = bars.some((bar) => bar.systemStart)
   const sections = starts.map(({ start }, s) => {
     const end = starts[s + 1]?.start ?? bars.length
-    const lines: number[] = []
-    let line = 0
+    const systems: number[] = []
+    let count = 0
     for (let index = start; index < end; index += 1) {
-      const breaks = systems ? bars[index]?.lineStart === true : line === BARS_PER_LINE
-      if (line > 0 && breaks) {
-        lines.push(line)
-        line = 0
+      const breaks = broken ? bars[index]?.systemStart === true : count === BARS_PER_SYSTEM
+      if (count > 0 && breaks) {
+        systems.push(count)
+        count = 0
       }
-      line += 1
+      count += 1
     }
-    lines.push(line)
-    return { start, lines }
+    systems.push(count)
+    return { start, systems }
   })
   let letter = 0
   const marks = starts.map(({ rehearsal }): SectionMark => {
@@ -232,6 +236,33 @@ function restsOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): D
   })
 }
 
+function playersOfParts(score: ReadScore, single: readonly number[]): Player[] {
+  return score.parts.flatMap((part): Player[] => {
+    const instruments = (part.instruments ?? []).flatMap((held) => {
+      const staves = held.staves.flatMap((staff) => {
+        const place = single.indexOf(staff)
+        return place < 0 ? [] : [singleStaff(place)]
+      })
+      const name = staves.length > 1 ? staffName(held.name) : undefined
+      return staves.length > 0
+        ? [{ instrument: instrumentNamed(held.name), staves, ...(name ? { name } : {}) }]
+        : []
+    })
+    const [first] = instruments
+    const [opening] = first?.staves ?? []
+    if (opening === undefined || instruments.length < 2) return []
+    const name = part.name === undefined ? undefined : staffName(part.name)
+    return [
+      {
+        id: `staff${isSingleStaff(opening) ? staffPlace(opening) : 0}`,
+        ...(name ? { name } : {}),
+        kind: 'solo',
+        instruments,
+      },
+    ]
+  })
+}
+
 export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCounts } {
   const leftOut: Partial<Record<LeftKind, number>> = { ...score.leftOut }
   const { form, pattern, methods, voiced } = formOf(score)
@@ -241,7 +272,9 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     const bars = voiced?.[hand]
     return bars ? (tick: Tick) => bars.has(barAt(tick)) : null
   }
-  const pianoPart = score.parts.findLast((part) => part.staves.length >= 2)
+  const pianoPart = score.parts.findLast(
+    (part) => part.staves.length >= 2 && part.instruments === undefined,
+  )
   const [rhStaff, lhStaff, ...more] = pianoPart?.staves ?? []
   const single = score.parts.flatMap((part) => (part === pianoPart ? more : part.staves))
   const end = score.bars.reduce((sum, bar) => sum + bar.ticks, 0)
@@ -260,9 +293,14 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const staves: DraftStaff[] = single.map((staff) => {
     const read = notesOn(staff)
     const placed = score.staves[staff]
-    const name =
-      score.parts[placed?.part ?? -1]?.staves.length === 1
-        ? score.parts[placed?.part ?? -1]?.name
+    const part = score.parts[placed?.part ?? -1]
+    const held = part?.instruments?.find((each) => each.staves.includes(staff))
+    const name = held
+      ? held.staves.length === 1
+        ? held.name
+        : undefined
+      : part?.staves.length === 1
+        ? part.name
         : undefined
     return {
       ...(name ? { name } : {}),
@@ -275,6 +313,8 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     }
   })
 
+  const players = playersOfParts(score, single)
+
   const handClef = (staff: number | undefined, bar: ReadBar, index: number): Clef | undefined =>
     staff === undefined
       ? undefined
@@ -286,7 +326,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const sections: DraftSection[] = form.sections.map((section, s) => {
     const mark = form.marks[s] ?? { kind: 'verse' }
     let index = section.start
-    const lines = section.lines.map((count) =>
+    const systems = section.systems.map((count) =>
       Array.from({ length: count }, (): DraftBar => {
         const bar = score.bars[index]
         const at = index
@@ -304,8 +344,10 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         })
         const keyChange = bar.key && !sameKey(bar.key, key) ? bar.key : undefined
         const written = bar.grouping?.join('+')
-        const meterChange =
-          bar.meter && (bar.meter !== meter || written !== grouping)
+        const hiddenChange: MeterChange = { meter, hidden: true }
+        const meterChange = bar.timeHidden
+          ? hiddenChange
+          : bar.meter && (bar.meter !== meter || written !== grouping)
             ? {
                 meter: bar.meter,
                 ...(bar.grouping ? { grouping: bar.grouping } : {}),
@@ -327,7 +369,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         }
       }),
     )
-    return { mark, lines }
+    return { mark, systems }
   })
 
   const tempo = score.tempo ?? NEW_SONG_TEMPO
@@ -362,6 +404,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     key: score.key,
     meter: score.meter,
     ...(score.timeSymbol ? { timeSymbol: true } : {}),
+    ...(score.timeHidden ? { timeHidden: true } : {}),
     ...(score.grouping ? { grouping: score.grouping } : {}),
     ...(score.tempoUnit ? { tempoUnit: score.tempoUnit } : {}),
     tempo: opening,
@@ -378,6 +421,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     spans,
     rests,
     pedal: score.pedal.filter(({ tick }) => tick <= end),
+    ...(players.length > 0 ? { players } : {}),
   }
   return { draft: choirSplit(draft), leftOut }
 }

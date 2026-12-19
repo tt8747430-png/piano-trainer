@@ -1,5 +1,6 @@
 import {
   choirPairOf,
+  restaffedPlayers,
   withLayoutFormat,
   type ChoirVoice,
   type Draft,
@@ -115,8 +116,8 @@ export function choirSplit(draft: Draft): Draft {
   })
   const sections = draft.sections.map((section) => ({
     ...section,
-    lines: section.lines.map((line) =>
-      line.map((bar) => {
+    systems: section.systems.map((system) =>
+      system.map((bar) => {
         if (!bar.clefs) return bar
         const kept = Object.fromEntries(
           Object.entries(bar.clefs).filter(([key]) => !split.has(Number(key))),
@@ -140,12 +141,14 @@ export function choirSplit(draft: Draft): Draft {
       layer: singleStaff(low ? moved + 1 : moved),
     }
   })
+  const players = restaffedPlayers(draft.players, placeOf)
   return {
     ...draft,
     staves,
     sections,
     spans,
     lyricsOn: typeof draft.lyricsOn === 'number' ? placeOf(draft.lyricsOn) : draft.lyricsOn,
+    ...(players ? { players } : {}),
     layouts: withLayoutFormat(draft.layouts, 'score', { ...draft.layouts.score, condense: true }),
   }
 }

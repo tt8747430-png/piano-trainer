@@ -1,4 +1,4 @@
-import type { MarkPlaces } from './label-shift'
+import type { MarkPlaces, Moves } from './moves'
 import type {
   Accidental,
   NoteVoice,
@@ -23,6 +23,7 @@ import type {
   PlacedRest,
   PlacedSpan,
   Span,
+  Crossing,
 } from '@/shared/lib/music'
 
 export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128
@@ -50,7 +51,7 @@ export interface TimedNote {
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
-  readonly cross?: true
+  readonly cross?: Crossing
   readonly courtesy?: true
 }
 
@@ -98,7 +99,8 @@ export interface WrittenNote {
   readonly tie: boolean
   readonly finger?: Finger
   readonly fingerTo?: Finger
-  readonly cross?: true
+  readonly cross?: Crossing
+  readonly continues?: true
   readonly courtesy?: true
   readonly reminder?: true
   readonly uncautioned?: true
@@ -146,6 +148,12 @@ export type StaffId = SingleStaff | PianoStaff
 export const singleStaff = (place: number): SingleStaff => `staff${place}`
 export const isSingleStaff = (staff: string): staff is SingleStaff => /^staff\d+$/.test(staff)
 export const staffPlace = (staff: SingleStaff): number => Number(staff.slice('staff'.length))
+export const crossedStaff = (staff: StaffId, cross: Crossing): StaffId =>
+  isSingleStaff(staff)
+    ? singleStaff(staffPlace(staff) + (cross === 'below' ? 1 : -1))
+    : staff === 'treble'
+      ? 'bass'
+      : 'treble'
 export const isStaffId = (value: unknown): value is StaffId =>
   typeof value === 'string' && (isSingleStaff(value) || value === 'treble' || value === 'bass')
 export const clefOf = (staff: StaffId): Clef => (staff === 'bass' ? 'bass' : 'treble')
@@ -172,6 +180,37 @@ export interface Measure extends BarMarks {
   readonly pedal?: readonly PedalEvent[]
   readonly drawn?: DrawnAs
   readonly places?: MarkPlaces
+  readonly labels?: readonly MeasureLabel[]
+}
+
+export interface SwitchedInstrument {
+  readonly staves: readonly SingleStaff[]
+  readonly name: string
+  readonly warning: string
+}
+
+export interface SwitchingPlayer {
+  readonly instruments: readonly SwitchedInstrument[]
+}
+
+export interface DividedStaff {
+  readonly staff: SingleStaff
+  readonly staves: readonly SingleStaff[]
+  readonly changes: readonly { readonly bar: number; readonly parts: number }[]
+}
+
+export interface DivisiWords {
+  readonly divisi: string
+  readonly unison: string
+}
+
+export type ChangeLabelKind = 'instrument' | 'warning' | 'divisi' | 'unison'
+
+export interface MeasureLabel {
+  readonly staff: StaffId
+  readonly tick: Tick
+  readonly text: string
+  readonly kind: ChangeLabelKind
 }
 
 export type DrawnAs = 'repeat' | 'repeat2' | 'repeat4' | 'rest' | 'restOn'
@@ -190,9 +229,18 @@ export interface NotationLayout {
   readonly chords?: boolean
   readonly answersHidden?: true
   readonly condensed?: Condensed
+  readonly switching?: readonly SwitchingPlayer[]
+  readonly divided?: readonly DividedStaff[]
+  readonly divisiWords?: DivisiWords
   readonly voices?: Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
   readonly stems?: VoiceStems
+  readonly voiceRests?: 'shown' | 'hidden'
+  readonly syncopations?: Syncopations
+  readonly moves?: Moves
 }
+
+export const SYNCOPATIONS = ['simple', 'atBeats'] as const
+export type Syncopations = (typeof SYNCOPATIONS)[number]
 
 export type VoiceStems = Readonly<Partial<Record<NoteVoice, 'up' | 'down'>>>
 
@@ -213,6 +261,7 @@ export interface Score {
   readonly measures: readonly Measure[]
   readonly pickup?: true
   readonly condensed?: Readonly<Partial<Record<SingleStaff, readonly SingleStaff[]>>>
+  readonly optimize?: true
   readonly spans?: readonly ScoreSpan[]
   readonly ossiaSpans?: readonly ScoreSpan[]
   readonly answersHidden?: true

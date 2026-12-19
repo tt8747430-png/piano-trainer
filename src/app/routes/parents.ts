@@ -123,29 +123,35 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/auth/callback': accountUp,
 
   '/shell/songs/$pieceId': async (from) => {
-    const { folderOf } = await songs()
+    const { playlistOf } = await songs()
     const { library } = from.context
-    const folderId = folderOf(from.context.songs, library.getState(), param(from, 'pieceId'))
-    return folderId
-      ? up({ to: '/songs/folders/$folderId', params: { folderId } })
+    const playlistId = playlistOf(from.context.songs, library.getState(), param(from, 'pieceId'))
+    return playlistId
+      ? up({ to: '/songs/playlists/$playlistId', params: { playlistId } })
       : up({ to: '/songs' })
   },
   '/shell/songs/groups': toSongs,
   '/shell/songs/groups/join': () => up({ to: '/songs/groups' }),
   '/shell/songs/groups/$groupId': () => up({ to: '/songs/groups' }),
-  '/shell/songs/shared-folders/$sharedId': toSongs,
+  '/shell/songs/shared-playlists/$sharedId': toSongs,
   '/shell/songs/$pieceId/sections/$section': (from) =>
     up({ to: '/songs/$pieceId', params: { pieceId: param(from, 'pieceId') } }),
-  '/shell/songs/folders/$folderId': async (from) => {
-    const { folderAbove } = await songs()
+  '/shell/songs/playlists/$playlistId': async (from) => {
+    const { playlistAbove } = await songs()
     const { library } = from.context
-    const folderId = folderAbove(from.context.songs, library.getState(), param(from, 'folderId'))
-    return folderId
-      ? up({ to: '/songs/folders/$folderId', params: { folderId } })
+    const playlistId = playlistAbove(
+      from.context.songs,
+      library.getState(),
+      param(from, 'playlistId'),
+    )
+    return playlistId
+      ? up({ to: '/songs/playlists/$playlistId', params: { playlistId } })
       : up({ to: '/songs' })
   },
-  '/shell/songs/folders/$folderId/archived': (from) =>
-    up({ to: '/songs/folders/$folderId', params: { folderId: param(from, 'folderId') } }),
+  '/shell/songs/playlists/$playlistId/archived': (from) =>
+    up({ to: '/songs/playlists/$playlistId', params: { playlistId: param(from, 'playlistId') } }),
+  '/shell/songs/folders/$': toSongs,
+  '/shell/songs/shared-folders/$': toSongs,
   '/shell/songs/all': toSongs,
   '/shell/songs/archive': toSongs,
   '/shell/songs/trash': toSongs,
@@ -210,6 +216,7 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
 
   '/shell/levels/$levelId': toLearn,
   '/shell/courses': toLearn,
+  '/shell/glossary': toLearn,
   '/shell/lessons/$lessonId': async (from) => {
     const { lessonPlace } = await import('./learn-screens')
     const course = text(from.search.course)

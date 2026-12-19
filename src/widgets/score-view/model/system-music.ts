@@ -1,0 +1,370 @@
+import {
+  HAND_IDS,
+  isHandLayer,
+  barMeter,
+  barsOf,
+  forcesOf,
+  isNoteLayer,
+  layerStaff,
+  staffLayer,
+  type Draft,
+  type DraftSection,
+  type DraftNote,
+  type Layer,
+  type NoteLayer,
+  type PlacedBar,
+  totalTicks,
+  placedRest,
+  placedSpan,
+} from '@/entities/piece'
+import { draftPickup } from '@/features/edit-score'
+import { breakSystems } from '@/shared/lib'
+import { barLabels, type BarLabel, type LabelledBar, type ScoreLayout } from '@/shared/ui/score'
+import {
+  clefsInForce,
+  HOME_CLEF,
+  barMarksOf,
+  printedBarNumber,
+  sameKey,
+  beatsPerBar,
+  chordSymbol,
+  TICKS_PER_BEAT,
+  timeSignature,
+  type PedalEvent,
+  type Tick,
+  type TimeSignature,
+} from '@/shared/lib/music'
+import {
+  BAR_MARK_KINDS,
+  barRef,
+  moveOf,
+  musicMoved,
+  REST,
+  restPlace,
+  TEXT,
+  isSingleStaff,
+  isStaffId,
+  PIANO_STAVES,
+  singleStaff,
+  staffOf,
+  staffPlace,
+  type StaffId,
+  type TimedMusic,
+  type TimedNote,
+} from '@/shared/lib/notation'
+
+export interface SystemBars {
+  readonly section: number
+  readonly system: number
+  readonly bars: readonly PlacedBar[]
+  readonly start: number
+  readonly labels: readonly BarLabel[]
+  readonly pickup: boolean
+  readonly numbers: readonly number[]
+}
+
+type UnlabelledSystem = Omit<SystemBars, 'labels' | 'pickup' | 'numbers'>
+
+const named = ({ pattern: _pattern, ...mark }: DraftSection['mark']) => JSON.stringify(mark)
+
+const sameMark =
+  (draft: Draft) =>
+  (before: number, now: number): boolean => {
+    const a = draft.sections[before]?.mark
+    const b = draft.sections[now]?.mark
+    return before === now || (a !== undefined && b !== undefined && named(a) === named(b))
+  }
+
+function labelled(draft: Draft, systems: readonly UnlabelledSystem[]): SystemBars[] {
+  const bars: LabelledBar[] = barsOf(draft).map((placed) => ({
+    section: placed.section,
+    ...(placed.index === 0 ? { tempo: draft.tempo } : {}),
+    ...(placed.bar.uncounted ? { uncounted: true } : {}),
+    ...(placed.bar.numberFrom ? { numberFrom: placed.bar.numberFrom } : {}),
+  }))
+  const pickup = draftPickup(draft)
+  const numbers = bars.map((_, index) => printedBarNumber(bars, index, pickup))
+  return systems.map((system) => {
+    const first = system.bars[0]?.index ?? 0
+    return {
+      ...system,
+      labels: barLabels(bars, first, first + system.bars.length, pickup, sameMark(draft)),
+      pickup,
+      numbers,
+    }
+  })
+}
+
+export function systemsOf(
+  draft: Draft,
+  fit?: { readonly room: number; readonly widths: readonly number[]; readonly most?: number },
+): SystemBars[] {
+  const cut = draftSystems(draft).flatMap((system) => {
+    if (!fit) return [system]
+    const sizes = breakSystems(
+      system.bars.map((placed) => fit.widths[placed.index] ?? 0),
+      fit.room,
+      fit.most,
+    )
+    let at = 0
+    return sizes.map((size) => {
+      const bars = system.bars.slice(at, at + size)
+      at += size
+      return { ...system, bars, start: bars[0]?.start ?? system.start }
+    })
+  })
+  return labelled(draft, cut)
+}
+
+function draftSystems(draft: Draft): UnlabelledSystem[] {
+  const systems: UnlabelledSystem[] = []
+  for (const placed of barsOf(draft)) {
+    const current = systems.at(-1)
+    if (current && current.section === placed.section && current.system === placed.system) {
+      systems[systems.length - 1] = { ...current, bars: [...current.bars, placed] }
+    } else {
+      systems.push({
+        section: placed.section,
+        system: placed.system,
+        bars: [placed],
+        start: placed.start,
+      })
+    }
+  }
+  return systems
+}
+
+export function oneSystem(draft: Draft): SystemBars[] {
+  const bars = barsOf(draft)
+  return bars.length === 0 ? [] : labelled(draft, [{ section: 0, system: 0, bars, start: 0 }])
+}
+
+const endOf = (system: SystemBars) => {
+  const last = system.bars.at(-1)
+  return last ? last.start + last.bar.ticks : system.start
+}
+
+const playedBy = (layer: NoteLayer): Pick<TimedNote, 'hand' | 'staff'> =>
+  isSingleStaff(layer) ? { hand: 'staff', staff: staffPlace(layer) } : { hand: layer }
+
+function sounding(
+  notes: readonly DraftNote[],
+  layer: NoteLayer,
+  from: number,
+  to: number,
+  lyrics: boolean,
+): TimedNote[] {
+  return notes
+    .filter((n) => n.startTick < to && n.startTick + n.durationTicks > from)
+    .map((n) => ({
+      midi: n.midi,
+      spelled: n.spelled,
+      ...playedBy(layer),
+      startTick: n.startTick - from,
+      durationTicks: n.durationTicks,
+      ...(n.finger === undefined ? {} : { finger: n.finger }),
+      ...(n.marks ? { marks: n.marks } : {}),
+      ...(lyrics && n.lyrics ? { lyrics: n.lyrics } : {}),
+      ...(n.voice ? { voice: n.voice } : {}),
+      ...(n.cross ? { cross: n.cross } : {}),
+      ...(n.courtesy ? { courtesy: n.courtesy } : {}),
+    }))
+}
+
+export const layerOfNote = (n: Pick<TimedNote, 'hand' | 'staff'>): NoteLayer =>
+  staffLayer(staffOf(n))
+
+export function layerAt(y: number, layout: ScoreLayout, chordSymbols: boolean): Layer {
+  if (y < 0 && chordSymbols) return 'chords'
+  const drawn = Object.entries(layout.staves)
+    .flatMap(([staff, box]) => (box && isStaffId(staff) ? [{ staff, ...box }] : []))
+    .sort((a, b) => a.top - b.top)
+  const at = drawn.findLast((each, index) => {
+    const above = drawn[index - 1]
+    return !above || y >= (above.bottom + each.top) / 2
+  })
+  return staffLayer(at?.staff ?? 'treble')
+}
+
+export function staffOfLayer(staves: ScoreLayout['staves'], layer: Layer): StaffBox | undefined {
+  if (layer === 'chords') return undefined
+  const staff = layerStaff(layer)
+  const box = staves[staff]
+  return box ? { staff, ...box } : undefined
+}
+
+interface StaffBox {
+  readonly staff: StaffId
+  readonly top: number
+  readonly bottom: number
+}
+
+export function stavesSpan(boxes: readonly StaffBox[]): StaffBox | undefined {
+  const [first, ...rest] = boxes
+  return rest.reduce<StaffBox | undefined>(
+    (all, box) =>
+      all && {
+        staff: all.staff,
+        top: Math.min(all.top, box.top),
+        bottom: Math.max(all.bottom, box.bottom),
+      },
+    first,
+  )
+}
+
+function systemPedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[] } {
+  const last = to >= totalTicks(draft)
+  const pedal = draft.pedal
+    .filter(({ tick }) => tick >= from && (tick < to || (last && tick === to)))
+    .map(({ tick, ...rest }) => ({ ...rest, tick: tick - from }))
+  return pedal.length > 0 ? { pedal } : {}
+}
+
+export function systemMusic(
+  draft: Draft,
+  system: SystemBars,
+  lyrics = true,
+  transposing = false,
+): TimedMusic {
+  const from = system.start
+  const to = endOf(system)
+  const piano = !draft.leadSheet
+  const notes = [
+    ...draft.staves.flatMap((staff, place) =>
+      sounding(staff.notes, singleStaff(place), from, to, lyrics),
+    ),
+    ...(piano
+      ? HAND_IDS.flatMap((hand) => sounding(draft.hands[hand], hand, from, to, lyrics))
+      : []),
+  ]
+  const ossia = piano
+    ? HAND_IDS.flatMap((hand) => sounding(draft.ossia?.[hand] ?? [], hand, from, to, false))
+    : []
+  const shown = (layer: NoteLayer) => piano || !isHandLayer(layer)
+  const systemSpans = (ossia: boolean) =>
+    draft.spans
+      .filter(
+        (span) =>
+          (span.ossia === true) === ossia &&
+          shown(span.layer) &&
+          span.from >= from &&
+          span.to <= to,
+      )
+      .map((span) => placedSpan(span, from))
+  const spans = systemSpans(false)
+  const ossiaSpans = systemSpans(true)
+  const rests = draft.rests
+    .filter((rest) => shown(rest.layer) && rest.startTick >= from && rest.startTick < to)
+    .map((rest) => placedRest(rest, from))
+  const staves: StaffId[] = [
+    ...draft.staves.map((_, place) => singleStaff(place)),
+    ...(piano ? PIANO_STAVES : []),
+  ]
+  const [first] = system.bars
+  const inForce = first
+    ? clefsInForce(barsOf(draft).map((placed) => placed.bar))[first.index]
+    : undefined
+  const moves = draft.layouts.score?.moves ?? {}
+  const verses = Object.entries(moves).flatMap(([ref, parts]) => {
+    const verse = /^verse@(\d+)$/.exec(ref)?.[1]
+    return verse !== undefined && parts[TEXT] ? [[`verse${verse}`, parts[TEXT]] as const] : []
+  })
+  const restMoves = Object.entries(moves).flatMap(([ref, parts]) => {
+    const [, layer, tick] = /^(\w+)@(\d+)$/.exec(ref) ?? []
+    return layer !== undefined && isNoteLayer(layer) && parts[REST]
+      ? [{ staff: layerStaff(layer), tick: Number(tick), offset: parts[REST] }]
+      : []
+  })
+  const forces = forcesOf(draft)
+  const bars = system.bars.map(({ start, bar, index: at }, index) => {
+    const startTick = start - from
+    const force = forces[at]
+    const key = force && !sameKey(force.key, draft.key) ? force.key : null
+    const meter = force && force.meter !== draft.meter ? force.meter : null
+    const holds = (staff: StaffId) =>
+      notes.some(
+        (n) =>
+          staffOf(n) === staff &&
+          n.startTick < startTick + bar.ticks &&
+          n.startTick + n.durationTicks > startTick,
+      )
+    const blank = staves.filter((staff) => !holds(staff))
+    const places = Object.fromEntries([
+      ...BAR_MARK_KINDS.flatMap((kind) => {
+        const place = moveOf(moves, barRef(at), kind)
+        return place ? [[kind, place]] : []
+      }),
+      ...verses,
+      ...restMoves.flatMap(({ staff, tick, offset }) =>
+        tick >= start && tick < start + bar.ticks ? [[restPlace(staff, tick - from), offset]] : [],
+      ),
+    ])
+    return {
+      startTick,
+      beats: bar.ticks / TICKS_PER_BEAT,
+      ...(blank.length > 0 ? { blank } : {}),
+      ...(index === 0 && start === 0 ? { tempo: draft.tempo } : {}),
+      ...barMarksOf(bar),
+      ...(Object.keys(places).length > 0 ? { places } : {}),
+      ...(key ? { key } : {}),
+      ...(meter ? { meter } : {}),
+      ...(force?.grouping ? { grouping: force.grouping } : {}),
+      ...(index === 0 && inForce && inForce !== HOME_CLEF
+        ? { clefs: inForce }
+        : bar.clefs
+          ? { clefs: bar.clefs }
+          : {}),
+    }
+  })
+  const chords = system.bars.flatMap(({ start, bar }) =>
+    bar.chords.map(({ at, chord, look }) => ({
+      startTick: start - from + at,
+      symbol: chordSymbol(chord),
+      ...(look ? { look } : {}),
+    })),
+  )
+  const opening = system.bars[0]?.index ?? 0
+  const marked = barsOf(draft)
+    .slice(0, opening + 1)
+    .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
+  const symbolShown = marked ? marked.symbol !== undefined : draft.timeSymbol === true
+  return musicMoved(
+    {
+      key: draft.key,
+      meter: draft.meter,
+      ...(symbolShown ? { timeSymbol: true } : {}),
+      ...(draft.timeHidden ? { timeHidden: true } : {}),
+      ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
+      ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
+      bars,
+      notes,
+      ...(ossia.length > 0 ? { ossia } : {}),
+      ...(spans.length > 0 ? { spans } : {}),
+      ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
+      ...(rests.length > 0 ? { rests } : {}),
+      chords,
+      ...(draft.staves.length > 0
+        ? {
+            staves: draft.staves.map(({ clef, transposition }) =>
+              transposing && transposition ? { clef, transposition } : { clef },
+            ),
+          }
+        : {}),
+      ...(piano ? {} : { piano: false }),
+      ...systemPedal(draft, from, to),
+      ...(from > 0 ? { continued: true } : {}),
+    },
+    moves,
+    from,
+  )
+}
+
+export function timeBeforeSystem(draft: Draft, system: SystemBars): TimeSignature | undefined {
+  const index = system.bars[0]?.index ?? 0
+  const before = barsOf(draft)[index - 1]
+  if (!before) return undefined
+  const meter = barMeter(draft, before.index)
+  const full = beatsPerBar(meter)
+  const beats = before.bar.ticks / TICKS_PER_BEAT
+  return timeSignature(before.index === 0 && beats < full ? full : beats, meter)
+}

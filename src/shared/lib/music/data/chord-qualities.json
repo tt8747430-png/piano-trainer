@@ -513,5 +513,115 @@
       "en": "Altered dominant",
       "ru": "Альтерированный доминантсептаккорд"
     }
+  },
+  {
+    "id": "n9s11",
+    "family": "alt",
+    "suffix": "9#11",
+    "aliases": ["9(+11)"],
+    "intervals": ["r", "M3", "P5", "m7", "M9", "A11"],
+    "name": {
+      "en": "9th sharp 11",
+      "ru": "Нонаккорд с повышенной ундецимой"
+    }
+  },
+  {
+    "id": "n13s11",
+    "family": "alt",
+    "suffix": "13#11",
+    "aliases": ["13(+11)"],
+    "intervals": ["r", "M3", "P5", "m7", "M9", "A11", "M13"],
+    "name": {
+      "en": "13th sharp 11",
+      "ru": "Терцдецимаккорд с повышенной ундецимой"
+    }
+  },
+  {
+    "id": "maj9s11",
+    "family": "alt",
+    "suffix": "maj9#11",
+    "aliases": ["Maj9#11", "Δ9(+11)"],
+    "intervals": ["r", "M3", "P5", "M7", "M9", "A11"],
+    "name": {
+      "en": "Major 9th sharp 11",
+      "ru": "Большой мажорный нонаккорд с повышенной ундецимой"
+    }
+  },
+  {
+    "id": "maj7b5",
+    "family": "alt",
+    "suffix": "maj7♭5",
+    "aliases": ["Maj7b5", "Δ(−5)"],
+    "intervals": ["r", "M3", "d5", "M7"],
+    "name": {
+      "en": "Major 7th flat 5",
+      "ru": "Большой мажорный септаккорд с пониженной квинтой"
+    }
+  },
+  {
+    "id": "s5s9",
+    "family": "alt",
+    "suffix": "7(#5,#9)",
+    "aliases": ["7#5#9", "7#9#5", "7(+5/+9)"],
+    "intervals": ["r", "M3", "A5", "m7", "A9"],
+    "name": {
+      "en": "7th sharp 5 sharp 9",
+      "ru": "Септаккорд с повышенными квинтой и ноной"
+    }
+  },
+  {
+    "id": "b5b9",
+    "family": "alt",
+    "suffix": "7(♭5,♭9)",
+    "aliases": ["7b5b9", "7♭9♭5", "7(−5/−9)"],
+    "intervals": ["r", "M3", "d5", "m7", "m9"],
+    "name": {
+      "en": "7th flat 5 flat 9",
+      "ru": "Септаккорд с пониженными квинтой и ноной"
+    }
+  },
+  {
+    "id": "s9b13",
+    "family": "alt",
+    "suffix": "7(#9,♭13)",
+    "aliases": ["7#9b13", "7#9♭13"],
+    "intervals": ["r", "M3", "P5", "m7", "A9", "m13"],
+    "name": {
+      "en": "7th sharp 9 flat 13",
+      "ru": "Септаккорд с повышенной ноной и пониженной терцдецимой"
+    }
+  },
+  {
+    "id": "M7sus4",
+    "family": "sev",
+    "suffix": "maj7sus4",
+    "aliases": ["Maj7sus4", "Δsus4", "maj7sus"],
+    "intervals": ["r", "P4", "P5", "M7"],
+    "name": {
+      "en": "Major 7th sus4",
+      "ru": "Большой мажорный септаккорд с квартой"
+    }
+  },
+  {
+    "id": "sus27",
+    "family": "sev",
+    "suffix": "7sus2",
+    "aliases": ["7(sus2)"],
+    "intervals": ["r", "M2", "P5", "m7"],
+    "name": {
+      "en": "Dominant 7th sus2",
+      "ru": "Доминантсептаккорд с секундой"
+    }
+  },
+  {
+    "id": "m7b9",
+    "family": "alt",
+    "suffix": "m7♭9",
+    "aliases": ["m7b9", "-7b9", "m7(♭9)"],
+    "intervals": ["r", "m3", "P5", "m7", "m9"],
+    "name": {
+      "en": "Minor 7th flat 9",
+      "ru": "Малый минорный септаккорд с пониженной ноной"
+    }
   }
 ]

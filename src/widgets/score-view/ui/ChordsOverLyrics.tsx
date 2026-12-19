@@ -16,7 +16,7 @@ import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import { ChordSummary } from './ChordSummary'
 import { loopedBars } from '../model/beat-span'
-import { footRoom, inSight, lineScroll } from '../model/in-sight'
+import { footRoom, inSight, systemScroll } from '../model/in-sight'
 import { useFollow } from '../model/use-follow'
 import { BackToPlayhead } from './BackToPlayhead'
 import { lyricLines, shownLines, soundingChip, type Span } from '../model/lyric-lines'
@@ -90,7 +90,7 @@ export function ChordsOverLyrics({
     if (opening && inSight(line, box)) return
     const held = strip.current?.offsetHeight ?? 0
     const { top, height } = line.getBoundingClientRect()
-    const by = lineScroll({
+    const by = systemScroll({
       top: top - box.getBoundingClientRect().top,
       height,
       held,

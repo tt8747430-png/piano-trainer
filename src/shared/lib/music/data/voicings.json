@@ -1,0 +1,42 @@
+{
+  "$comment": "How each voicing is built. 'build': close (the chord stacked from its bass above middle C), dropped (a close four-note chord from middle C with the voices 'drop', counted from the top, an octave down in the left hand), doubled (that close chord with its top doubled an octave down), chordTones (the 'tones' close above the root from 'lowest'), rootless (3rd, 5th or 13th, 7th and 9th from 'lowest', starting on the 3rd or the 7th), stack (the 'intervals' above the root at the key 'steps' from 'lowest', the first 'leftHand' in the left hand, or a 'bass' root under them). 'needs': what the chord must have; 'takesInversion': whether the voicing turns with the chord's inversion. Mark Levine, The Jazz Piano Book, chs. 2-5 and 11.",
+  "close": { "build": "close", "takesInversion": true },
+  "drop2": { "build": "dropped", "needs": ["fourNotes"], "drop": [2], "takesInversion": true },
+  "drop3": { "build": "dropped", "needs": ["fourNotes"], "drop": [3], "takesInversion": true },
+  "drop24": { "build": "dropped", "needs": ["fourNotes"], "drop": [2, 4], "takesInversion": true },
+  "shell": {
+    "build": "chordTones",
+    "needs": ["third", "seventh"],
+    "tones": ["root", "3rd", "7th"],
+    "lowest": 48
+  },
+  "rootlessA": {
+    "build": "rootless",
+    "needs": ["third", "seventh"],
+    "startsOn": "3rd",
+    "lowest": 50
+  },
+  "rootlessB": {
+    "build": "rootless",
+    "needs": ["third", "seventh"],
+    "startsOn": "7th",
+    "lowest": 50
+  },
+  "locked": { "build": "doubled", "needs": ["fourNotes"], "takesInversion": true },
+  "soWhat": {
+    "build": "stack",
+    "needs": ["dorian"],
+    "intervals": { "any": ["M9", "P5", "r", "P11", "M13"] },
+    "steps": [0, 5, 10, 15, 19],
+    "leftHand": 2,
+    "lowest": 50
+  },
+  "quartal": {
+    "build": "stack",
+    "needs": ["third", "quartal"],
+    "intervals": { "major": ["M3", "M13", "M9"], "minor": ["P11", "m7", "m3"] },
+    "steps": [0, 5, 10],
+    "bass": 48,
+    "lowest": 60
+  }
+}

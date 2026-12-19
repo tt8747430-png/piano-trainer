@@ -1,13 +1,6 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useState } from 'react'
-import {
-  useSongsRepository,
-  type PieceId,
-  barAt,
-  barsOf,
-  forcesOf,
-  type Draft,
-} from '@/entities/piece'
+import { useSongsRepository, barAt, barsOf, forcesOf, type Draft } from '@/entities/piece'
 import { useProgressStoreApi } from '@/entities/progress'
 import {
   selectRecorder,
@@ -23,66 +16,28 @@ import {
   useTakesStoreApi,
   type Take,
   type TakeId,
-  type HandSplit,
-  type QuantiseChoice,
 } from '@/entities/take'
 import { deleteTake, saveTake } from '@/features/manage-items'
 import { recordTakeAccuracy } from '@/features/progress'
 import {
   useRecorder,
   type Along,
-  type RecorderProgressSource,
-  type RecorderStage,
   takeParts,
   type EditorStore,
-  type TakeInto,
+  type EditSearch,
+  TAKES_PAGE,
+  type EditorTakes,
+  type TakesPage,
+  type WriteChoice,
+  type WrittenBars,
+  type EditorTarget,
+  arrangeDraft,
 } from '@/features/edit-score'
 import { useSetSearch } from '@/shared/lib'
 import { TICKS_PER_BEAT } from '@/shared/lib/music'
-import type { Duration } from '@/shared/lib/notation'
 import type { GridBar } from '@/shared/lib/schedule'
-import type { EditSearch } from './edit-search'
-import type { EditorTarget } from './editor-target'
-import { arrangeDraft } from './arrange-draft'
 import { hasTune, tuneOf } from './tune'
 import { downloadTake } from './use-take-download'
-
-interface WriteChoice {
-  readonly into: TakeInto
-  readonly split: HandSplit
-  readonly grid: Duration
-  readonly notate: QuantiseChoice
-  readonly overdub: boolean
-}
-
-interface WrittenBars {
-  readonly first: number
-  readonly last: number
-}
-
-export type TakesPage =
-  | { readonly kind: 'takes'; readonly nothingPlayed: boolean }
-  | { readonly kind: 'write'; readonly id: TakeId }
-
-export const TAKES_PAGE: TakesPage = { kind: 'takes', nothingPlayed: false }
-
-export interface EditorTakes {
-  readonly pieceId: PieceId
-  readonly stage: RecorderStage
-  readonly progress: RecorderProgressSource
-  readonly fromBar: number
-  readonly open: boolean
-  readonly page: TakesPage
-  readonly show: (page: TakesPage | null) => void
-  readonly asked: boolean
-  readonly answered: () => void
-  readonly record: () => void
-  readonly recall: () => void
-  readonly stop: () => void
-  readonly write: (take: Take, choice: WriteChoice) => WrittenBars | null
-  readonly download: (take: Take) => void
-  readonly remove: (id: TakeId) => () => void
-}
 
 const gridBars = (draft: Draft): GridBar[] => {
   const forces = forcesOf(draft)

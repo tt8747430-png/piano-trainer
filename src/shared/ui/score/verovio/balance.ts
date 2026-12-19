@@ -57,7 +57,7 @@ function evenly(widths: readonly number[], lines: number, available: number): nu
   return counts.length === lines ? counts : null
 }
 
-function balancedLines(
+function balancedSystems(
   widths: readonly (readonly number[])[],
   available: number,
 ): readonly number[] | null {
@@ -84,7 +84,7 @@ export function balancedStarts(
   const widths = systems.map(({ rights }) =>
     rights.map((right, at) => right - (at === 0 ? 0 : (rights[at - 1] ?? 0))),
   )
-  const counts = balancedLines(widths, available)
+  const counts = balancedSystems(widths, available)
   if (!counts) return null
   const bars = systems.flatMap((system) => system.bars)
   const starts: number[] = []
@@ -102,11 +102,13 @@ const FULL = 1
 
 export const justifiable = (fill: number): boolean => fill >= JUSTIFY_FROM && fill < FULL
 
+export function lowestStaffLine(svg: string): number {
+  const lows = [...svg.matchAll(/<path d="M\d+(?:\.\d+)? (\d+(?:\.\d+)?) L\d+(?:\.\d+)? \1"/g)].map(
+    (line) => Number(line[1]),
+  )
+  return lows.length > 0 ? Math.max(...lows) : 0
+}
+
 export function pageFills(svgs: readonly string[], height: number): number[] {
-  return svgs.map((svg) => {
-    const lows = [
-      ...svg.matchAll(/<path d="M\d+(?:\.\d+)? (\d+(?:\.\d+)?) L\d+(?:\.\d+)? \1"/g),
-    ].map((line) => Number(line[1]))
-    return lows.length > 0 && height > 0 ? Math.max(...lows) / height : 0
-  })
+  return svgs.map((svg) => (height > 0 ? lowestStaffLine(svg) / height : 0))
 }

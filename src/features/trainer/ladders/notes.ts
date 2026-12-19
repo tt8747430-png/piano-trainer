@@ -1,4 +1,5 @@
 import {
+  isBlackKey,
   noteName,
   parseNoteInOctave,
   PIANO,
@@ -22,13 +23,11 @@ const read = (text: string, clef?: ReadNote['clef']): ReadNote => {
 const notes = (texts: string, clef?: ReadNote['clef']) =>
   texts.split(' ').map((text) => read(text, clef))
 
-const WHITE = new Set([0, 2, 4, 5, 7, 9, 11])
-
 export function rangeNotes(from: Midi, to: Midi, accidentals: boolean): ReadNote[] {
   const all: ReadNote[] = []
   for (let key = from; key <= to; key++) {
     const pc = pitchClass(key)
-    const spellings = WHITE.has(pc)
+    const spellings = !isBlackKey(key)
       ? [plainSpelling(pc, true)]
       : accidentals
         ? [plainSpelling(pc, true), plainSpelling(pc, false)]

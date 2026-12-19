@@ -1,6 +1,6 @@
 import { Autocomplete } from '@base-ui/react/autocomplete'
 import { useRouter } from '@tanstack/react-router'
-import { Search, X } from 'lucide-react'
+import { Search, X, Book } from 'lucide-react'
 import { useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
@@ -13,7 +13,6 @@ import { localText, useLocale } from '@/shared/i18n'
 import { cn, LAPTOP, useMediaQuery, type Up } from '@/shared/lib'
 import { printedSymbol } from '@/shared/lib/music'
 import {
-  LessonIcon,
   OpensMark,
   PAGE_TILES,
   Said,
@@ -61,7 +60,7 @@ const LESSON_TILE = (
     aria-hidden
     className="grid size-11 shrink-0 place-items-center rounded-pill bg-card text-foreground ring-1 ring-border ring-inset"
   >
-    <LessonIcon className="size-5" />
+    <Book className="size-5" />
   </span>
 )
 
@@ -71,8 +70,8 @@ function pictureOf(target: IndexTarget): ReactNode {
   switch (target.opens) {
     case 'piece':
       return <PieceMark entry={target.entry} />
-    case 'folder':
-      return <TileMark large {...PAGE_TILES.folder} />
+    case 'playlist':
+      return <TileMark large {...PAGE_TILES.playlist} />
     case 'lesson':
     case 'course-lesson':
       return LESSON_TILE

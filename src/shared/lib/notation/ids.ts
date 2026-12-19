@@ -36,6 +36,8 @@ export const BAR_MARK_KINDS = [
   'tempo',
 ] as const
 export type BarMarkKind = (typeof BAR_MARK_KINDS)[number]
+export const changeLabelId = (measure: number, kind: string, nth: number): string =>
+  `cl-${measure}-${kind}-${nth}`
 export const barMarkId = (measure: number, kind: BarMarkKind, nth = 0): string =>
   `bm-${measure}-${kind}${nth > 0 ? `-${nth}` : ''}`
 

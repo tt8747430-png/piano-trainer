@@ -33,3 +33,4 @@ export { useFold } from './use-fold'
 
 export { usePieceInversions, type PieceInversionChoice } from './model/use-piece-inversions'
 export { PieceInversions } from './ui/PieceInversions'
+export { setSystemTextSize } from './set-system-text-size'

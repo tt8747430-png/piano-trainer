@@ -1,4 +1,10 @@
-import type { NoteHand, Performance, PerformanceNote } from '@/shared/lib/arrangement'
+import {
+  fullPlayback,
+  widenedLevel,
+  type NoteHand,
+  type Performance,
+  type PerformanceNote,
+} from '@/shared/lib/arrangement'
 import {
   isCompound,
   QUARTER_TONE_CENTS,
@@ -7,6 +13,7 @@ import {
   TICKS_PER_BEAT,
   type Midi,
   type Tick,
+  type OtherVoice,
 } from '@/shared/lib/music'
 import {
   barClicks,
@@ -54,11 +61,20 @@ export interface NoteSound {
   readonly held?: number
   readonly part?: NoteHand
   readonly staff?: number
+  readonly voice?: OtherVoice
   readonly instrument?: PitchedInstrument
   readonly cents?: number
 }
 
-export type PitchedInstrument = 'piano' | 'bassElectric' | 'bassUpright'
+export const KEYBOARD_SOUNDS = ['piano', 'electricPiano', 'organ', 'churchOrgan'] as const
+export type KeyboardSound = (typeof KEYBOARD_SOUNDS)[number]
+export const BASS_SOUNDS = ['bassElectric', 'bassUpright'] as const
+export type BassSound = (typeof BASS_SOUNDS)[number]
+export type PitchedInstrument = KeyboardSound | BassSound
+export const isBassSound = (instrument: PitchedInstrument): instrument is BassSound =>
+  BASS_SOUNDS.some((each) => each === instrument)
+export const DRUM_KITS = ['sticks', 'brushes'] as const
+export type DrumKit = (typeof DRUM_KITS)[number]
 export type KitPiece =
   | 'kick'
   | 'snare'
@@ -78,6 +94,7 @@ export interface DrumSound {
   readonly at: number
   readonly piece: KitPiece
   readonly velocity: number
+  readonly kit?: DrumKit
 }
 export type ClickVoice = 'click' | 'beep' | 'kick' | 'snare' | 'hat'
 
@@ -253,7 +270,10 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
 
   const heard = (n: PerformanceNote) =>
     inPass(n.startTick) || (n.startTick < fromTick && n.startTick + n.durationTicks > fromTick)
-  const levels = loudness(performance.notes, performance.spans, performance.rests)
+  const playback = fullPlayback(performance.playback)
+  const levels = loudness(performance.notes, performance.spans, performance.rests).map((level) =>
+    widenedLevel(level, playback),
+  )
   const emphasis = emphasised(espressivo) ? metricEmphasis(performance) : () => 1
   const shaped = espressivoLevels(performance, espressivo)
   const balanced = options.balance ? voiceBalance(performance.notes) : []
@@ -288,12 +308,14 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
         (balanced[i] ?? 1),
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
+      ...(n.voice ? { voice: n.voice } : {}),
       ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
       ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
     }
     const marks = n.startTick >= fromTick ? n.marks : undefined
     const to = glissTo[i]
     return markedSounds(sound, marks, {
+      playback,
       key: keyAt(performance, n.startTick),
       spelled: n.spelled,
       thirtySecond,
@@ -407,6 +429,7 @@ export function beatGroupSounds(
         velocity: n.velocity,
         part: n.hand,
         ...(n.staff === undefined ? {} : { staff: n.staff }),
+        ...(n.voice ? { voice: n.voice } : {}),
         ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
         ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
       },

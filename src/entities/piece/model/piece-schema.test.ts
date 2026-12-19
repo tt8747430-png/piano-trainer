@@ -41,13 +41,13 @@ describe('parsePieceRecord', () => {
   })
 
   it.each([
-    ['a key that is no key', 'key', { ...song, key: 'H' }],
-    ['a meter that is no meter', 'meter', { ...song, meter: '4/5' }],
-    ['a pattern with no id', 'pattern', { ...song, pattern: '' }],
-    ['a line that is no text', 'lines.0', { ...song, lines: [3] }],
+    ['a key that is no key', 'flows.0.music.key', { ...song, key: 'H' }],
+    ['a meter that is no meter', 'flows.0.music.meter', { ...song, meter: '4/5' }],
+    ['a pattern with no id', 'flows.0.music.pattern', { ...song, pattern: '' }],
+    ['a line that is no text', 'flows.0.music.lines.0', { ...song, lines: [3] }],
     [
       'a staff in an unknown clef',
-      'staves.0.clef',
+      'flows.0.music.staves.0.clef',
       { ...song, staves: [{ clef: 'alto-8va', notes: '' }] },
     ],
     ['a book with no id', 'source.book', { ...song, source: { book: ' ' } }],

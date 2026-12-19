@@ -1,7 +1,9 @@
+import { Link } from '@tanstack/react-router'
+import { BookA } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectLearned, useProgress } from '@/entities/progress'
-import { NewDial, ScreenHeader } from '@/shared/ui'
+import { Group, NewDial, Row, ScreenHeader } from '@/shared/ui'
 import { PlaceActions } from '@/widgets/app-nav'
 import { ContinueAction } from '@/widgets/item-head'
 import {
@@ -26,6 +28,16 @@ export function LearnPage() {
         <LevelRows />
         <CourseCovers />
         <YourLessons />
+        <Group title={t('glossary.group')}>
+          <Row
+            as="link"
+            title={t('glossary.title')}
+            detail={t('glossary.detail')}
+            icon={BookA}
+            paint="lilac"
+            render={<Link to="/glossary" />}
+          />
+        </Group>
       </div>
       <NewDial label={t('personal.new')} actions={newActions} quiet={firstVisit} />
       <NewLearnItemSheet kind={making} onClose={() => setMaking(null)} />

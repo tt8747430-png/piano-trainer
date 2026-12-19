@@ -46,8 +46,8 @@ export const FIGURES = {
   '3212': [2, 1, 0, 1],
 } as const satisfies Readonly<Record<FigureId, readonly number[]>>
 
-export const VOICINGS = ['close', 'drop2'] as const
-type Voicing = (typeof VOICINGS)[number]
+export const EXERCISE_VOICINGS = ['close', 'drop2'] as const
+type ExerciseVoicing = (typeof EXERCISE_VOICINGS)[number]
 
 export const CHORD_TONES = [
   'root',
@@ -68,7 +68,7 @@ export interface ExerciseChoice {
   readonly quality: ArpeggioQuality
   readonly inversion: Inversion
   readonly figure: FigureId
-  readonly voicing: Voicing
+  readonly voicing: ExerciseVoicing
   readonly from: ChordToneFrom
   readonly tonality: Tonality
   readonly hanon: HanonNumber
@@ -80,7 +80,7 @@ export interface ExerciseChoice {
 export const isOctaves = isOneOf(OCTAVES)
 export const isArpeggioQuality = isOneOf(ARPEGGIO_QUALITIES)
 export const isFigureId = isOneOf(FIGURE_IDS)
-export const isVoicing = isOneOf(VOICINGS)
+export const isExerciseVoicing = isOneOf(EXERCISE_VOICINGS)
 export const isChordTone = isOneOf(CHORD_TONES)
 export const isTonality = isOneOf(TONALITIES)
 export const isFingering = isOneOf(FINGERINGS)

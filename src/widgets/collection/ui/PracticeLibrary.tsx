@@ -18,6 +18,7 @@ import {
   libraryFoldId,
   type GroupWord,
   type LibraryKind,
+  LIBRARY_FILTERS_OFF,
   useArrangedLibrary,
   type ArrangeSheet,
 } from '@/features/manage-items'
@@ -135,6 +136,7 @@ export function PracticeLibrary({
     groupWord,
     levels,
     modes: items.some((item) => item.modes !== undefined),
+    facts: items.some((item) => item.feel !== undefined),
     screen,
     names,
     personal: personal !== undefined,
@@ -167,7 +169,7 @@ export function PracticeLibrary({
       <FilteredNotice
         shown={shown.items.length}
         hidden={shown.filtering ? shown.scope - shown.items.length : 0}
-        onClear={() => set({ q: '', stage: 'any', mode: 'any' })}
+        onClear={() => set({ q: '', ...LIBRARY_FILTERS_OFF })}
       />
       {editing ? (
         <ArrangeList

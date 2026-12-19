@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
 import { isSingleStaff, shortStaffName, staffPlace, type PrintedName } from '@/shared/lib/notation'
 import { playersOf, type Cast } from '../model/players'
-import type { PlayerId, StaffName } from '../model/types'
+import type { LayoutWords } from '../model/song-layouts'
+import { playerStaves, type PlayerId, type StaffName } from '../model/types'
 
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []
 
@@ -58,7 +59,7 @@ export function usePlayerNames(cast: Cast): ReadonlyMap<PlayerId, string> {
   return new Map(
     playersOf(cast).map((player) => {
       const own = staffNamesOf([player], locale)[0]
-      const [first] = player.staves
+      const [first] = playerStaves(player)
       const name =
         own ??
         (first !== undefined && isSingleStaff(first)
@@ -66,5 +67,20 @@ export function usePlayerNames(cast: Cast): ReadonlyMap<PlayerId, string> {
           : t('sheet.staves.piano'))
       return [player.id, name]
     }),
+  )
+}
+
+export function useLayoutWords(): LayoutWords {
+  const { t } = useTranslation(['music', 'editor'])
+  const locale = useLocale()
+  return useMemo(
+    () => ({
+      name: (name) => (typeof name === 'string' ? name : localText(name, locale)),
+      kind: (instrument) => t(`editor:instruments.instrumentNames.${instrument}`),
+      to: (name) => t('music:sheet.instrumentTo', { name }),
+      divisi: t('music:sheet.divisi'),
+      unison: t('music:sheet.unison'),
+    }),
+    [locale, t],
   )
 }

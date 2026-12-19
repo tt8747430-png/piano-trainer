@@ -2,6 +2,8 @@ import {
   isFixedVersion,
   publishedOfVersion,
   selectSongVersions,
+  selectVersionSource,
+  versionChanges,
   VERSION_NAME_MAX,
   type PieceMusic,
   type PiecesStore,
@@ -13,6 +15,9 @@ const write = (store: PiecesStore, song: string, versions: SongVersions): void =
   store.setState({ songVersions: { ...store.getState().songVersions, [song]: versions } })
 
 const named = (name: string): string => name.trim().slice(0, VERSION_NAME_MAX)
+
+const changesFor = (store: PiecesStore, song: string, id: string, music: PieceMusic) =>
+  versionChanges(selectVersionSource(store.getState(), song, id), music)
 
 export function addSongVersion(
   store: PiecesStore,
@@ -44,7 +49,10 @@ export function addMusicVersion(
   const id = `v${versions.next}`
   write(store, song, {
     ...versions,
-    list: [...versions.list, { id, name: kept, params: {}, music }],
+    list: [
+      ...versions.list,
+      { id, name: kept, params: {}, changes: changesFor(store, song, id, music) },
+    ],
     next: versions.next + 1,
   })
   return id
@@ -58,17 +66,18 @@ export function saveVersionMusic(
 ): void {
   const versions = selectSongVersions(store.getState(), song)
   const published = publishedOfVersion(id)
+  const changes = changesFor(store, song, id, music)
   if (published !== null && !versions.list.some((each) => each.id === id)) {
     write(store, song, {
       ...versions,
-      list: [...versions.list, { id, name: published, params: {}, music }],
+      list: [...versions.list, { id, name: published, params: {}, changes }],
     })
     return
   }
-  if (!versions.list.some((each) => each.id === id && each.music)) return
+  if (!versions.list.some((each) => each.id === id && each.changes)) return
   write(store, song, {
     ...versions,
-    list: versions.list.map((each) => (each.id === id ? { ...each, music } : each)),
+    list: versions.list.map((each) => (each.id === id ? { ...each, changes } : each)),
   })
 }
 

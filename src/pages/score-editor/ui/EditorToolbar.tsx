@@ -21,8 +21,8 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/shared/ui/primitives/dropdown-menu'
-import { NoteInputKeys } from './NoteInputKeys'
-import { ACT, EditActs, Sep } from './EditActs'
+import { NoteInputKeys } from '@/widgets/score-panels'
+import { ACTION_BUTTON, EditActions, Sep } from '@/features/edit-score'
 
 export function EditorToolbar({
   zoom,
@@ -66,7 +66,7 @@ export function EditorToolbar({
       disabled={disabled?.when}
       reason={disabled?.reason}
       onClick={onClick}
-      className={cn(ACT, 'text-foreground')}
+      className={cn(ACTION_BUTTON, 'text-foreground')}
     >
       {icon}
     </ToolKey>
@@ -78,7 +78,7 @@ export function EditorToolbar({
     >
       {notes ? <NoteInputKeys form="toolbar" /> : null}
       <span className="flex-1" />
-      <EditActs />
+      <EditActions />
       {zoom ? (
         <>
           <Sep />
@@ -91,7 +91,7 @@ export function EditorToolbar({
           tip={tipWithKeys(full.on ? t('exitFullScreen') : t('fullScreen'), [shift, mod, 'F'], mac)}
           tipSide="bottom"
           onClick={full.toggle}
-          className={cn(ACT, 'text-foreground')}
+          className={cn(ACTION_BUTTON, 'text-foreground')}
         >
           {full.on ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
         </ToolKey>
@@ -103,7 +103,7 @@ export function EditorToolbar({
         tipSide="bottom"
         pressed={!folded}
         onClick={() => fold(!folded)}
-        className={cn(ACT, 'text-foreground')}
+        className={cn(ACTION_BUTTON, 'text-foreground')}
       >
         <KeysIcon aria-hidden />
       </ToolKey>
@@ -132,7 +132,7 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
       disabled={disabled.when}
       reason={disabled.reason}
       onClick={onClick}
-      className={cn(ACT, 'text-foreground')}
+      className={cn(ACTION_BUTTON, 'text-foreground')}
     >
       {icon}
     </ToolKey>

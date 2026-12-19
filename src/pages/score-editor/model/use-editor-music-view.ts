@@ -3,8 +3,7 @@ import { selectScoreView, useSettings, type MusicView } from '@/entities/setting
 import { musicToSave } from '@/entities/piece'
 import type { Performance } from '@/shared/lib/arrangement'
 import { shownView, viewNeeds, type ViewNeeds } from '@/widgets/score-view'
-import { arrangeDraft } from './arrange-draft'
-import { useEditorState } from './editor-context'
+import { arrangeDraft, useEditorState } from '@/features/edit-score'
 
 interface EditorMusicView {
   readonly shown: MusicView

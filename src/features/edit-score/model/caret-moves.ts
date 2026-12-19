@@ -69,11 +69,11 @@ function barReach(state: EditorState, direction: -1 | 1): Tick {
   return placesOfBar(draft, layer, bar.index - 1)[0] ?? head.from
 }
 
-function lineStart(bars: ReturnType<typeof barsOf>, caret: Tick, direction: -1 | 1): Tick {
+function systemStart(bars: ReturnType<typeof barsOf>, caret: Tick, direction: -1 | 1): Tick {
   const starts = bars
     .filter((bar, i) => {
       const before = bars[i - 1]
-      return !before || before.section !== bar.section || before.line !== bar.line
+      return !before || before.section !== bar.section || before.system !== bar.system
     })
     .map((bar) => bar.start)
   if (direction > 0) return starts.find((start) => start > caret) ?? caret
@@ -87,7 +87,7 @@ export function moveCaret(
   extend: boolean,
 ): EditorState {
   const { draft, layer, caret } = state
-  if (extend && by !== 'line') {
+  if (extend && by !== 'system') {
     const target =
       by === 'bar'
         ? barReach(state, direction)
@@ -104,8 +104,8 @@ export function moveCaret(
     target = nextCaret(draft, layer, caret, gridOf(state), direction)
   } else if (by === 'end') {
     target = direction < 0 ? 0 : totalTicks(draft)
-  } else if (by === 'line') {
-    target = lineStart(bars, caret, direction)
+  } else if (by === 'system') {
+    target = systemStart(bars, caret, direction)
   } else {
     const here = barAt(draft, caret)
     target =

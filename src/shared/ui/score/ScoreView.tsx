@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useReportError } from '@/shared/lib/error-reports'
 import type { Midi, Tick, TimeSignature } from '@/shared/lib/music'
-import type { NextLine, Score, StaffId, StaffLabels } from '@/shared/lib/notation'
+import type { NextSystem, Score, StaffId, StaffLabels } from '@/shared/lib/notation'
 import { PageStyles, usePageText } from '../page-text'
 import { useSameWhileEqual } from '../use-same-while-equal'
 import { drawnStaves } from './drawn-staves'
@@ -15,8 +15,8 @@ import { markRanges } from './verovio/svg-range'
 import { NoteRangesShown } from './note-ranges'
 import { AnswersHidden, HiddenMarksShown, markHidden } from './hidden-marks'
 import { MusicFontShown, NotationStyleShown } from './notation-style'
-import { NoteSpelling } from '../note-spelling'
-import { TranslatedVerses } from './label-shifts'
+import { NoteSpelling } from '@/shared/i18n'
+import { TranslatedVerses } from './score-shown'
 import './score.css'
 import { SLOT_HOOK } from '@/shared/lib'
 
@@ -54,7 +54,7 @@ export function ScoreView({
   staff?: StaffId | undefined
   staves?: readonly StaffId[] | undefined
   timeBefore?: TimeSignature | undefined
-  next?: NextLine | undefined
+  next?: NextSystem | undefined
   labels?: StaffLabels | undefined
   fill?: number | undefined
   selected?:
@@ -76,7 +76,7 @@ export function ScoreView({
   const [engraving, setEngraving] = useState<Engraving>({ status: 'loading' })
   const beforeCount = timeBefore?.count
   const beforeUnit = timeBefore?.unit
-  const nextLine = useSameWhileEqual<NextLine | undefined>(
+  const nextSystem = useSameWhileEqual<NextSystem | undefined>(
     next ? { key: next.key, time: next.time, clefs: next.clefs } : undefined,
   )
   const shownLabels = useSameWhileEqual(labels)
@@ -85,16 +85,7 @@ export function ScoreView({
   const ranges = useContext(NoteRangesShown)
   const hiddenShown = useContext(HiddenMarksShown)
   const answersHidden = useContext(AnswersHidden)
-  const {
-    beams,
-    beamRests,
-    tupletNumber,
-    tupletBracket,
-    accidentals,
-    courtesy,
-    quarterTones,
-    lyricsPlace,
-  } = useContext(NotationStyleShown)
+  const notationStyle = useSameWhileEqual(useContext(NotationStyleShown))
   const text = usePageText()
   const spell = useContext(NoteSpelling)
   const font = useContext(MusicFontShown)
@@ -117,23 +108,14 @@ export function ScoreView({
           beforeCount === undefined || beforeUnit === undefined
             ? undefined
             : { count: beforeCount, unit: beforeUnit },
-        next: nextLine,
+        next: nextSystem,
         labels: shownLabels,
         fill,
         gap,
         numbered,
         styles,
         font,
-        style: {
-          beams,
-          beamRests,
-          tupletNumber,
-          tupletBracket,
-          accidentals,
-          courtesy,
-          quarterTones,
-          lyricsPlace,
-        },
+        style: notationStyle,
       },
       stopped.signal,
     )
@@ -155,20 +137,13 @@ export function ScoreView({
     drawn,
     beforeCount,
     beforeUnit,
-    nextLine,
+    nextSystem,
     shownLabels,
     fill,
     gap,
     numbered,
     styles,
-    beams,
-    beamRests,
-    tupletNumber,
-    tupletBracket,
-    accidentals,
-    courtesy,
-    quarterTones,
-    lyricsPlace,
+    notationStyle,
     font,
     report,
   ])

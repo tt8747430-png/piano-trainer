@@ -1,9 +1,9 @@
+import { SourceLine } from './SourceLine'
 import { useTranslation } from 'react-i18next'
 import {
   Credits,
   entryTitles,
   selectHasVersion,
-  SourceLine,
   usePieces,
   type Piece,
   shownCredits,

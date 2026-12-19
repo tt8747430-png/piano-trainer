@@ -40,6 +40,6 @@ describe('marking answers for a student copy', () => {
     store.dispatch({ type: 'place', tick: 0, layer: 'chords' })
     store.dispatch({ type: 'answer' })
     expect(written(store).lines).toEqual(['{verse} ?C F'])
-    expect(readDraft(written(store)).sections[0]?.lines[0]?.[0]?.chords[0]?.look).toBe('answer')
+    expect(writeDraft(readDraft(written(store))).lines).toEqual(['{verse} ?C F'])
   })
 })

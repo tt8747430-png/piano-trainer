@@ -1,4 +1,5 @@
-import { intervalBetween, spellAbove } from './interval'
+import scaleRows from './data/scales.json'
+import { intervalBetween, INTERVALS, isIntervalName, spellAbove } from './interval'
 import {
   LETTERS,
   note,
@@ -13,24 +14,77 @@ import {
 } from './note'
 import { pitchClass, type PitchClass } from './pitch'
 
+export const CHURCH_MODES = ['lydian', 'mixolydian', 'dorian', 'phrygian', 'locrian'] as const
+export type ChurchMode = (typeof CHURCH_MODES)[number]
+export const isChurchMode = (value: unknown): value is ChurchMode =>
+  CHURCH_MODES.some((mode) => mode === value)
+
+const scaleRow = (mode: ChurchMode) => {
+  const row = scaleRows.find((each) => each.id === mode)
+  if (!row) throw new Error(`scales.json has no ${mode}`)
+  return row
+}
+
+const MODE_ABOVE_PARENT: ReadonlyMap<ChurchMode, number> = new Map(
+  CHURCH_MODES.map((mode) => {
+    const { intervals, related } = scaleRow(mode)
+    const parent = related && intervals[related.degree]
+    if (typeof parent !== 'string' || !isIntervalName(parent))
+      throw new Error(`scales.json: ${mode} has no parent major`)
+    return [mode, pitchClass(-INTERVALS[parent].semitones)]
+  }),
+)
+
+export const modeAbove = (semitones: number): ChurchMode | undefined =>
+  CHURCH_MODES.find((mode) => MODE_ABOVE_PARENT.get(mode) === pitchClass(semitones))
+
+const fifthsOf = (semitones: number): number => {
+  const fifths = pitchClass(7 * semitones)
+  return fifths > 6 ? fifths - 12 : fifths
+}
+
+export const isMinorMode = (mode: ChurchMode): boolean => scaleRow(mode).minor
+
 export interface Key {
   readonly tonic: SpelledNote
   readonly minor: boolean
+  readonly mode?: ChurchMode
   readonly open?: true
 }
+
+export const modeKey = (tonic: SpelledNote, mode: ChurchMode): Key => ({
+  tonic,
+  minor: isMinorMode(mode),
+  mode,
+})
+
+const fifthsBelowMajor = (key: Pick<Key, 'minor' | 'mode'>): number =>
+  key.mode ? fifthsOf(MODE_ABOVE_PARENT.get(key.mode) ?? 0) : key.minor ? 3 : 0
+
+const sameMode = (key: Key, tonic: SpelledNote): Key =>
+  key.mode ? modeKey(tonic, key.mode) : { tonic, minor: key.minor }
 
 export const C_MAJOR: Key = { tonic: note('C'), minor: false }
 export const OPEN_KEY: Key = { tonic: note('C'), minor: false, open: true }
 export const OPEN_KEY_TEXT = 'open'
 export function parseKey(text: string): Key | null {
   if (text === OPEN_KEY_TEXT) return OPEN_KEY
+  const [name, mode] = text.split(' ')
+  if (mode !== undefined) {
+    const tonic = name === undefined ? null : parseNoteName(name)
+    return tonic && isChurchMode(mode) ? modeKey(tonic, mode) : null
+  }
   const minor = text.endsWith('m')
   const tonic = parseNoteName(minor ? text.slice(0, -1) : text)
   return tonic ? { tonic, minor } : null
 }
 
 export const keySymbol = (key: Key): string =>
-  key.open ? OPEN_KEY_TEXT : noteName(key.tonic) + (key.minor ? 'm' : '')
+  key.open
+    ? OPEN_KEY_TEXT
+    : key.mode
+      ? `${noteName(key.tonic)} ${key.mode}`
+      : noteName(key.tonic) + (key.minor ? 'm' : '')
 
 const LETTER_FIFTHS: Readonly<Record<Letter, number>> = {
   F: -1,
@@ -43,13 +97,16 @@ const LETTER_FIFTHS: Readonly<Record<Letter, number>> = {
 }
 
 export const keySignature = (key: Key): number =>
-  LETTER_FIFTHS[key.tonic.letter] + 7 * key.tonic.accidental - (key.minor ? 3 : 0)
+  LETTER_FIFTHS[key.tonic.letter] + 7 * key.tonic.accidental - fifthsBelowMajor(key)
 
-export function signatureKey(count: number, minor: boolean): Key {
-  const fifths = count + (minor ? 3 : 0)
+export function signatureKey(count: number, minor: boolean, mode?: ChurchMode): Key {
+  const fifths = count + fifthsBelowMajor({ minor, ...(mode ? { mode } : {}) })
   for (const accidental of [0, 1, -1] as const) {
     const letter = LETTERS.find((each) => LETTER_FIFTHS[each] + 7 * accidental === fifths)
-    if (letter) return { tonic: note(letter, accidental), minor }
+    if (letter)
+      return mode
+        ? modeKey(note(letter, accidental), mode)
+        : { tonic: note(letter, accidental), minor }
   }
   throw new RangeError(`No key signature writes ${count}`)
 }
@@ -63,22 +120,23 @@ export const isWrittenKey = (key: Key): boolean => Math.abs(keySignature(key)) <
 export const writtenKey = (key: Key): Key =>
   isWrittenKey(key)
     ? key
-    : { tonic: tonicSpelling(pitchClassOf(key.tonic), key.minor), minor: key.minor }
+    : sameMode(key, tonicSpelling(pitchClassOf(key.tonic), key.minor, key.mode))
 
-export function tonicSpelling(pc: PitchClass, minor: boolean): SpelledNote {
+export function tonicSpelling(pc: PitchClass, minor: boolean, mode?: ChurchMode): SpelledNote {
   const sharp = rootSpelling(pc, true)
   const flat = rootSpelling(pc, false)
-  const accidentals = (tonic: SpelledNote) => Math.abs(keySignature({ tonic, minor }))
+  const accidentals = (tonic: SpelledNote) =>
+    Math.abs(keySignature(mode ? modeKey(tonic, mode) : { tonic, minor }))
   return accidentals(sharp) < accidentals(flat) ? sharp : flat
 }
 
 export const transposedKey = (key: Key, semitones: number): Key =>
   key.open || pitchClass(semitones) === 0
     ? key
-    : {
-        tonic: tonicSpelling(pitchClass(pitchClassOf(key.tonic) + semitones), key.minor),
-        minor: key.minor,
-      }
+    : sameMode(
+        key,
+        tonicSpelling(pitchClass(pitchClassOf(key.tonic) + semitones), key.minor, key.mode),
+      )
 
 export const TRANSPOSITION_RANGE = { min: -5, max: 6 } as const
 

@@ -5,7 +5,7 @@ import { staffLayer, type NoteLayer } from '@/entities/piece'
 import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { spaceOf, xAtTick, type Marked, type ScoreLayout } from '@/shared/ui/score'
-import type { SheetLineBars } from '../model/line-music'
+import type { SystemBars } from '../model/system-music'
 
 export type Wedge = 'cresc' | 'dim'
 
@@ -13,12 +13,12 @@ const RING = 4
 
 export function HairpinGrip({
   layout,
-  line,
+  system,
   dynamic,
   onWedge,
 }: {
   layout: ScoreLayout
-  line: SheetLineBars
+  system: SystemBars
   dynamic: Marked
   onWedge: (layer: NoteLayer, from: Tick, to: Tick, wedge: Wedge) => void
 }) {
@@ -51,8 +51,8 @@ export function HairpinGrip({
         if (!onto) return
         wedgeNow(
           staffLayer(dynamic.staff),
-          line.start + dynamic.tick,
-          line.start + onto.tick,
+          system.start + dynamic.tick,
+          system.start + onto.tick,
           wedgeOf(ended),
         )
       },

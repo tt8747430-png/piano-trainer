@@ -4,7 +4,7 @@
     "meter": "4/4",
     "sections": [
       {
-        "lines": [
+        "systems": [
           [
             {
               "chords": [
@@ -89,7 +89,7 @@
         ]
       },
       {
-        "lines": [
+        "systems": [
           [
             {
               "chords": [
@@ -133,7 +133,7 @@
         ]
       },
       {
-        "lines": [
+        "systems": [
           [
             {
               "chords": [
@@ -183,7 +183,7 @@
     "meter": "4/4",
     "sections": [
       {
-        "lines": [
+        "systems": [
           [
             {
               "chords": [
@@ -268,7 +268,7 @@
         ]
       },
       {
-        "lines": [
+        "systems": [
           [
             {
               "chords": [
@@ -312,7 +312,7 @@
         ]
       },
       {
-        "lines": [
+        "systems": [
           [
             {
               "chords": [
@@ -362,7 +362,7 @@
     "meter": "4/4",
     "sections": [
       {
-        "lines": [
+        "systems": [
           [
             {
               "chords": [
@@ -447,7 +447,7 @@
         ]
       },
       {
-        "lines": [
+        "systems": [
           [
             {
               "chords": [
@@ -491,7 +491,7 @@
         ]
       },
       {
-        "lines": [
+        "systems": [
           [
             {
               "chords": [

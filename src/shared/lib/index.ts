@@ -132,6 +132,7 @@ export { BAR_HOOK, GRIP_HOOK, SLOT_HOOK, type HookedSlot } from './dom-hooks'
 export { useElementSize } from './use-element-size'
 export { useFitZoom } from './use-fit-zoom'
 export { flipped, toggled } from './toggled'
+export { favouritesIn, withFavourites, type Favourites } from './favourites'
 export { tapTempo } from './tap-tempo'
 export {
   CALIBRATION_TAPS,
@@ -162,7 +163,7 @@ export { useShallowStable } from './use-shallow-stable'
 export { morph } from './morph'
 export { useOnline } from './use-online'
 
-export { breakLine } from './line-breaks'
+export { breakSystems } from './system-breaks'
 export {
   PAGE,
   PAGE_STRETCH,
@@ -171,6 +172,7 @@ export {
   PANORAMA_STAFF_SPACE,
   PRINT_SCALE,
   SHEET_VIEWS,
+  type OwnLayout,
   type SheetLayout,
   type SheetView,
 } from './sheet-views'

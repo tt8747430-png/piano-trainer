@@ -1,4 +1,4 @@
-export { shiftedLayout } from './model/shifted-layout'
+export { movedLayout } from './model/moved-layout'
 export { shownRows, topStaff } from './model/rows'
 export { clefAt, movedClef } from './model/clefs'
 export { moveSection } from './model/sections'
@@ -11,21 +11,13 @@ export {
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
 } from './model/bar-marks'
-export {
-  canPasteArticulations,
-  canPasteIntoVoice,
-  canPasteScaled,
-  canSwapClip,
-  copyTarget,
-  whyNoPaste,
-} from './model/clip-edits'
 export { chordSuggestions, movedChord, movesChordAlone } from './model/chords'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
 export { noteRows, selectedStaves } from './model/chord-note'
 export { GRID_STEPS, GRID_VALUES } from './model/grid'
 export {
   chosenBars,
-  linesScope,
+  systemBreaksScope,
   MOST_BARS,
   chordToLook,
   chordToRename,
@@ -36,12 +28,13 @@ export {
   draftPickup,
   emptyTrailingBars,
   hasRepeats,
-  linesIn,
-  startsLine,
+  systemBreaksIn,
+  startsSystem,
 } from './model/bars'
 export {
   SELECT_FILTERS,
   MARK_FILTERS,
+  LEFT_OUT_FILTERS,
   INSERT_SCOPES,
   type BarEdit,
   type CaretMove,
@@ -50,21 +43,16 @@ export {
   type EditorAction,
   type EditorState,
 } from './model/state'
+export type { MovementEdit } from './model/movements'
 export {
-  canTie,
-  carriesAccidental,
   carriesQuarterTone,
   carriesMicrotone,
   carriesNaturalSign,
-  carriesAccidentals,
-  canSplit,
-  canMeetNext,
   type NaturalSign,
   type PitchMap,
   type ScaleOf,
   type AnswerPart,
   notesAt,
-  rotatable,
   notesOf,
   startNear,
 } from './model/notes'
@@ -73,7 +61,6 @@ export { tempoChangeAt, type TempoFlag } from './model/bar-changes'
 export { createEditorStore, type EditorStore } from './model/store'
 export { overdubVoice, takeParts, type TakeInto } from './model/take-edits'
 export {
-  takesDot,
   takesTuplet,
   tupletChosen,
   TUPLET_WORDS,
@@ -92,11 +79,7 @@ export {
 export {
   canMergePedalLines,
   canSplitPedalLines,
-  hasMark,
-  hasPedal,
-  hasPedalLevel,
   type MarkChoice,
-  characterFlagsOf,
   type TextFlag,
 } from './model/marks'
 export {
@@ -105,9 +88,10 @@ export {
   type MarkSet,
   markPlacement,
   nudgeable,
-  offsetOf,
+  markOffsetOf,
+  movedLocally,
   tieEndKey,
-  markShiftOf,
+  type MoveScope,
   moveMark,
   movesAlong,
   sameMark,
@@ -119,7 +103,6 @@ export {
 export {
   caretLine,
   movedSyllable,
-  singsHere,
   sungAt,
   sungFrom,
   sungNear,
@@ -127,33 +110,18 @@ export {
   verseCount,
   verseText,
 } from './model/lyrics'
-export { lineDrawn, type Line } from './model/lines'
-export {
-  beamedAs,
-  beamMarked,
-  flagApplies,
-  flaggedAs,
-  headOf,
-  flippable,
-  type NoteFlag,
-} from './model/stems'
+export { type Line } from './model/lines'
+export { beamedAs, beamMarked, flagApplies, flaggedAs, headOf, type NoteFlag } from './model/stems'
 export { chosenSpans, spanFlagApplies, spanFlaggedAs } from './model/span-flags'
 export { SPAN_FLAGS, type SpanFlag } from './model/spans'
 export { passesLimited, playedOnPass } from './model/passes'
-export { canScale } from './model/scale'
-export { canExplode, canImplode } from './model/explode'
-export { canFillSlashes } from './model/slashes'
-export { canRealizeChords } from './model/realize'
-export { canRemoveTime } from './model/remove-time'
 
 export { transpose } from './model/settings'
-export { firstLine } from './model/first-line'
-export { recordMoment } from './model/moments'
+export { firstSystem } from './model/first-system'
+export { draftChanges, recordMoment } from './model/moments'
 export { ACCOMPANY_SCOPES, scopeSpan, type AccompanyScope } from './model/accompany'
-export { canNameChords } from './model/named-chords'
-export { canResetPositions } from './model/reset-positions'
-export { canEditOssia, type OssiaEdit } from './model/ossia'
-export { undoSteps } from './model/history'
+export { type OssiaEdit } from './model/ossia'
+export { undoSteps, type UndoStep } from './model/history'
 
 export {
   chartStart,
@@ -170,7 +138,7 @@ export {
 } from './make-song'
 export { resetVersion } from './reset-version'
 export { saveMusic, type MusicTarget } from './save-music'
-export { syncRecording } from './sync-recording'
+export { offsetRecording } from './offset-recording'
 export { useCreateBuiltInSong } from './create-built-in-song'
 export { restoreMoment } from './restore-moment'
 export { setNewLayout } from './set-new-layout'
@@ -215,4 +183,116 @@ export { setRecorderClick, setRecorderCountIn } from './set-recorder-click'
 export { DraftGate } from './ui/DraftGate'
 export { NewCourseSheet } from './ui/NewCourseSheet'
 export { VOICE_PAIRS, type VoicePair } from './model/voices'
+export { chosenVelocity } from './model/velocity'
+export { canDivide, DIVISIONS_MOST } from './model/instruments'
+export {
+  COMMAND_LIST,
+  commandDoes,
+  commandFor,
+  commandOf,
+  commandState,
+  scopeOf,
+  type Command,
+  type CommandId,
+  type CommandState,
+  type CommandVia,
+  type EditorKeys,
+  type EditorText,
+  type KeyCombo,
+  type PageAct,
+  type PageState,
+} from './model/commands'
+export { combosOf, comboOf, commandAt, commandCaps } from './model/command-keys'
+export { HELP_ROWS, type HelpCaps, type HelpRow } from './model/command-help'
+export { fieldClosedBy, type FieldKind, type FieldsShown } from './model/fields'
+export { markOn } from './model/mark-on'
+export { chosenMarks } from './model/chosen-marks'
+export type { SheetField } from './model/sheet-field'
+export {
+  editorTarget,
+  type EditorTarget,
+  savedMusic,
+  savingTo,
+  exampleTarget,
+  originalTarget,
+} from './model/editor-target'
+export {
+  EDITOR_PANELS,
+  type EditSearch,
+  type EditorPanel,
+  type ExampleSearch,
+} from './model/edit-search'
+export { arrangeDraft } from './model/arrange-draft'
+export {
+  helpShortcuts,
+  commandKeysSaid,
+  boundShortcuts,
+  commandLabel,
+  sayText,
+} from './model/command-shortcuts'
+export { useEditorKeys } from './model/use-editor-keys'
+export { useValueWord } from './model/use-value-word'
+export { VALUE_GLYPHS, VALUE_WORDS } from './model/value-words'
+export {
+  useEditorState,
+  type Heard,
+  useScoreEditorContext,
+  type EditorDialog,
+  type ScoreEditorValue,
+  type CreditsFrom,
+  ScoreEditorContext,
+} from './model/editor-context'
+export {
+  TAKES_PAGE,
+  type EditorTakes,
+  type TakesPage,
+  type WriteChoice,
+  type WrittenBars,
+} from './model/editor-takes'
+export { usePalettePanel } from './model/use-palette-panel'
+export { printedBarStart, caretSaid, barBeatOf } from './model/caret-said'
+export { layerInSight, rowsInSight, EVERY_STAFF } from './model/rows-in-sight'
+export { clockTime } from './model/clock-time'
+export { useLayerName, useSheetLayerName, LayerNames } from './model/use-layer-name'
+export { useStaffHeads } from './model/use-staff-heads'
+export { useCommentForm } from './model/comment-form'
+export { useComments, useCurrentComment, useCommentShortcuts } from './model/use-comments'
+export { ACTION_BUTTON, UndoKeys, EditActions, Sep } from './ui/EditActions'
+export { useCommand, useCommandLabel, useCommandView } from './model/use-command'
+export {
+  isPaletteCategory,
+  isNotationCategory,
+  categoryWait,
+  NOTATION_CATEGORIES,
+  PALETTE_CATEGORIES,
+  RECENT_FROM,
+  type PaletteCategory,
+  isJumpWords,
+  JUMP_SIGNS,
+  JUMP_WORDS,
+} from './model/palette-categories'
+export { CATEGORY_HOOK, CATEGORY_TAB_HOOK, DOCKED_FIELD_HOOK } from './model/dom-hooks'
+export {
+  noteRanges,
+  instrumentCount,
+  NEW_INSTRUMENTS,
+  instrumentNamed,
+} from './model/instrument-ranges'
+export { useKeyAt } from './model/use-key-at'
+export { useSignatureFrom } from './model/use-signature-from'
+export {
+  lassoHits,
+  type LassoBox,
+  type LassoHit,
+  chooseNoteAt,
+  lassoTarget,
+  nearestInBar,
+  noteDropTarget,
+} from './model/note-drop'
+export { useRemoveStaff } from './model/use-remove-staff'
+export { TempoChangePopover, TempoPopover } from './ui/TempoPopover'
+export { tempoAtCaret } from './model/caret-marks'
+export { useClefAt } from './model/use-clef-at'
+export { PickerActions, SignPicker } from './ui/SignPicker'
+export { CHOSEN_MENU, PLACE_MENU, type MenuEntry } from './model/score-menu'
 export { answerState, type MarkSetState } from './model/answers'

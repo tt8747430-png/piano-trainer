@@ -44,7 +44,7 @@ export interface Easing {
 type Phrased = Pick<Performance, 'bars' | 'notes' | 'totalTicks'>
 
 function phrasesOf({ bars, totalTicks }: Phrased): Phrase[] {
-  const starts = bars.filter((bar, i) => i === 0 || bar.line !== bars[i - 1]?.line)
+  const starts = bars.filter((bar, i) => i === 0 || bar.system !== bars[i - 1]?.system)
   return starts.map((bar, i) => ({
     from: bar.startTick,
     to: starts[i + 1]?.startTick ?? totalTicks,

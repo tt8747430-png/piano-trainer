@@ -1,4 +1,5 @@
 import { writtenSymbol } from './chord'
+import { keyDegrees } from './harmony'
 import { MIDDLE_C } from './keyboard'
 import { pitchClassOf, type SpelledNote } from './note'
 import { midi, pitchClass, type Midi } from './pitch'
@@ -180,13 +181,15 @@ export function placeMinorKeyChords(
   notes: ChordNotes,
   inversion: number,
 ): PlacedScaleChord[] {
-  const harmonic = placeScaleChords(tonic, 'harmonic', notes, inversion)
-  return placeScaleChords(tonic, 'natural', notes, inversion).flatMap((placed) => {
-    const usual = MINOR_DOMINANTS.includes(placed.chord.degree)
-      ? harmonic[placed.chord.degree]
-      : undefined
-    return usual ? [usual, placed] : [placed]
+  const degrees = keyDegrees({ tonic, minor: true }, 'natural-and-raised')
+  const placed = new Map(
+    [...new Set(degrees.map(({ scale }) => scale))].map((scale) => [
+      scale,
+      placeScaleChords(tonic, scale, notes, inversion),
+    ]),
+  )
+  return degrees.flatMap(({ degree, scale }) => {
+    const chord = placed.get(scale)?.[degree]
+    return chord ? [chord] : []
   })
 }
-
-const MINOR_DOMINANTS: readonly number[] = [4, 6]

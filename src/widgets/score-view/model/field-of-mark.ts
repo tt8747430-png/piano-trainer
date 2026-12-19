@@ -1,5 +1,5 @@
 import { CAESURAS, FERMATAS, JAZZ_MARKS, TECHNIQUE_ARTICULATIONS } from '@/shared/lib/music'
-import type { SheetField } from './field-place'
+import type { SheetField } from '@/features/edit-score'
 
 const HOLDS: readonly string[] = [...FERMATAS, ...CAESURAS]
 const TECHNIQUE_MARKS: readonly string[] = [...TECHNIQUE_ARTICULATIONS, 'expression', 'pedal']

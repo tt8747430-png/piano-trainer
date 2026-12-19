@@ -76,6 +76,10 @@ const VERSION_11 = {
   },
 }
 const VERSION_12 = { ...VERSION_11, history: [{ ...QUIZ_RUN, kind: 'quiz' }] }
+const VERSION_14 = {
+  ...VERSION_12,
+  songs: { bz1: { ...VERSION_11.songs.bz1, pickup: false } },
+}
 
 describe('the progress store’s steps', () => {
   it('keeps a tempo kept per exercise in each key practised, else in C', () => {
@@ -127,11 +131,18 @@ describe('the progress store’s steps', () => {
     [10, VERSION_10, 16],
     [11, VERSION_11, 16],
     [12, VERSION_12, 16],
+    [14, VERSION_14, 16],
   ])('reads a version-%i save’s song play forward', (version, saved, bars) => {
     const state = opened(savedAt(version, saved)).getState()
     expect(state.songs.bz1).toMatchObject({ played: [0, 1, 2], at: 3, times: 2, bars })
     expect(state.songs.bz1?.pickup).toBe(false)
     expect(state.history.map((run) => run.kind)).toEqual(['quiz'])
+  })
+
+  it('reads a version-14 quiz run forward without its answers', () => {
+    const [run] = opened(savedAt(14, VERSION_14)).getState().history
+    expect(run).toMatchObject({ kind: 'quiz', key: 'intervals:1', answered: 10 })
+    expect(run).not.toHaveProperty('answers')
   })
 
   it('merges a discarded save into the progress kept since, and renames it', () => {

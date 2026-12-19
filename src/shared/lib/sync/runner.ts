@@ -9,6 +9,17 @@ export interface SyncedSave {
   readonly key: string
 }
 
+export interface Versioned {
+  readonly state: unknown
+  readonly version: number
+}
+
+export interface TakenSyncSave {
+  readonly table: DocumentTableName
+  readonly into: string
+  take(into: Versioned | null, taken: Versioned): Versioned | null
+}
+
 export type SyncOutcome = 'synced' | NetFailure
 
 export interface SyncStatus {
@@ -62,12 +73,14 @@ const sameDocument = (a: SyncDocument, b: SyncDocument) => JSON.stringify(a) ===
 export function createSyncRunner({
   cloud,
   saves,
+  taken = [],
   storage,
   announce,
   now = () => new Date().toISOString(),
 }: {
   cloud: CloudSync
   saves: readonly SyncedSave[]
+  taken?: readonly TakenSyncSave[]
   storage: Storage
   announce: (key: string) => void
   now?: () => string
@@ -194,13 +207,33 @@ export function createSyncRunner({
     return 'failed'
   }
 
+  async function takeSave({ table, into, take }: TakenSyncSave): Promise<SyncOutcome> {
+    const fetched = await cloud.fetch(table)
+    if (!fetched.ok) return fetched.reason
+    const theirs = fetched.value
+    if (!theirs || theirs.deleted) return 'synced'
+    const { [VERSION_FIELD]: _version, ...state } = theirs.data
+    const read = take(saveOf(storage.getItem(into)), { state, version: versionOf(theirs) })
+    if (read) {
+      watched.setItem(into, JSON.stringify(read))
+      announce(into)
+      return 'synced'
+    }
+    const pushed = await cloud.push(table, { ...theirs, updatedAt: now(), deleted: true }, theirs)
+    return pushed.ok ? 'synced' : pushed.reason
+  }
+
   let running: Promise<SyncOutcome> | null = null
   async function run(): Promise<SyncOutcome> {
     state = 'syncing'
     refresh()
     let outcome: SyncOutcome = 'synced'
-    for (const save of saves) {
-      const result = await syncSave(save)
+    const steps = [
+      ...taken.map((save) => () => takeSave(save)),
+      ...saves.map((save) => () => syncSave(save)),
+    ]
+    for (const step of steps) {
+      const result = await step()
       if (result === 'offline') {
         outcome = 'offline'
         break

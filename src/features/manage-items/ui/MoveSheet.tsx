@@ -2,23 +2,23 @@ import { Check, ChevronDown, FolderPlus, House } from 'lucide-react'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  childFolders,
-  FolderTile,
+  childPlaylists,
+  CoverTile,
   placeIn,
   subtreeIds,
-  useFolderName,
+  usePlaylistName,
   useLibraryLayout,
   useCollections,
   usePermissions,
   type CollectionId,
   type LibraryLayout,
-  type ShelvedFolder,
+  type ShelvedPlaylist,
 } from '@/entities/library'
 import { cn, elementsIn, hasFinePointer } from '@/shared/lib'
 import { say, Sheet, SheetContent } from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
 import type { Moving } from '../move-to'
-import { FolderSheet } from './FolderSheet'
+import { PlaylistSheet } from './PlaylistSheet'
 import { useLibraryActs } from './use-library-acts'
 
 type Place = CollectionId | null
@@ -61,7 +61,7 @@ export function MoveSheet({
                 onOpenChange(false)
                 acts.move(moving, to)
               }}
-              onNewFolder={() => {
+              onNewPlaylist={() => {
                 onOpenChange(false)
                 setMaking(moving)
               }}
@@ -69,7 +69,7 @@ export function MoveSheet({
           </SheetContent>
         ) : null}
       </Sheet>
-      <NewFolderFor making={making} onDone={() => setMaking(null)} />
+      <NewPlaylistFor making={making} onDone={() => setMaking(null)} />
     </>
   )
 }
@@ -91,16 +91,16 @@ export function MovePlaces({
         onDone()
         acts.move(moving, to)
       }}
-      onNewFolder={onNew}
+      onNewPlaylist={onNew}
     />
   )
 }
 
-function NewFolderFor({ making, onDone }: { making: Moving | null; onDone: () => void }) {
+function NewPlaylistFor({ making, onDone }: { making: Moving | null; onDone: () => void }) {
   const acts = useLibraryActs()
   return (
     <>
-      <FolderSheet
+      <PlaylistSheet
         target={making ? { kind: 'new', parent: null } : null}
         onOpenChange={(open) => {
           if (!open) onDone()
@@ -113,13 +113,13 @@ function NewFolderFor({ making, onDone }: { making: Moving | null; onDone: () =>
   )
 }
 
-function hereOf(layout: LibraryLayout, { songs, folders }: Moving): Place | undefined {
+function hereOf(layout: LibraryLayout, { songs, playlists }: Moving): Place | undefined {
   const places = new Set<Place | undefined>([
     ...songs.map((id) => {
       const place = placeIn(layout, id)
-      return place && place !== 'archived' ? place.folder : undefined
+      return place && place !== 'archived' ? place.playlist : undefined
     }),
-    ...folders.map((id) => layout.folders.find((folder) => folder.id === id)?.parent),
+    ...playlists.map((id) => layout.playlists.find((playlist) => playlist.id === id)?.parent),
   ])
   const [here] = places
   return places.size === 1 ? here : undefined
@@ -128,33 +128,33 @@ function hereOf(layout: LibraryLayout, { songs, folders }: Moving): Place | unde
 function MovePicker({
   moving,
   onPick,
-  onNewFolder,
+  onNewPlaylist,
 }: {
   moving: Moving
   onPick: (to: Place) => void
-  onNewFolder: () => void
+  onNewPlaylist: () => void
 }) {
   const { t } = useTranslation('songs')
   const layout = useLibraryLayout()
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   const permits = usePermissions()
   const collections = useCollections('songs')
   const here = hereOf(layout, moving)
-  const barred = new Set(moving.folders.flatMap((id) => subtreeIds(layout.folders, id)))
-  const barredWhy = (folder: ShelvedFolder) =>
-    barred.has(folder.id)
+  const barred = new Set(moving.playlists.flatMap((id) => subtreeIds(layout.playlists, id)))
+  const barredWhy = (playlist: ShelvedPlaylist) =>
+    barred.has(playlist.id)
       ? t('move.intoItself')
-      : here !== folder.id &&
-          !permits('moveIn', { editable: collections.editing(folder.id) !== undefined })
-        ? t('move.appsFolder')
+      : here !== playlist.id &&
+          !permits('moveIn', { editable: collections.editing(playlist.id) !== undefined })
+        ? t('move.builtInPlaylist')
         : null
   const [shut, setShut] = useState<ReadonlySet<CollectionId>>(new Set())
   const [query, setQuery] = useState('')
   const [focusFirst] = useState(hasFinePointer)
-  const filtering = layout.folders.length >= FILTER_FROM
+  const filtering = layout.playlists.length >= FILTER_FROM
   const wanted = query.trim().toLocaleLowerCase()
   const found = wanted
-    ? layout.folders.filter((folder) => nameOf(folder).toLocaleLowerCase().includes(wanted))
+    ? layout.playlists.filter((playlist) => nameOf(playlist).toLocaleLowerCase().includes(wanted))
     : []
   const toggle = (id: CollectionId) =>
     setShut((was) => {
@@ -164,42 +164,44 @@ function MovePicker({
       return next
     })
 
-  const folderRows = (parent: Place, depth: number): ReactNode[] =>
-    childFolders(layout.folders, parent).map((folder) => {
-      const inside = barred.has(folder.id) ? [] : childFolders(layout.folders, folder.id)
-      const open = !shut.has(folder.id)
+  const playlistRows = (parent: Place, depth: number): ReactNode[] =>
+    childPlaylists(layout.playlists, parent).map((playlist) => {
+      const inside = barred.has(playlist.id) ? [] : childPlaylists(layout.playlists, playlist.id)
+      const open = !shut.has(playlist.id)
       return (
-        <li key={folder.id}>
+        <li key={playlist.id}>
           <PlaceRow
             depth={depth}
-            tile={<FolderTile look={folder.look} />}
-            name={nameOf(folder)}
-            here={here === folder.id}
-            barred={barredWhy(folder)}
-            onPick={() => onPick(folder.id)}
+            tile={<CoverTile look={playlist.look} />}
+            name={nameOf(playlist)}
+            here={here === playlist.id}
+            barred={barredWhy(playlist)}
+            onPick={() => onPick(playlist.id)}
             toggle={
-              inside.length > 0 ? { open, onToggle: () => toggle(folder.id), folder } : undefined
+              inside.length > 0
+                ? { open, onToggle: () => toggle(playlist.id), playlist }
+                : undefined
             }
           />
-          {inside.length > 0 && open ? <ul>{folderRows(folder.id, depth + 1)}</ul> : null}
+          {inside.length > 0 && open ? <ul>{playlistRows(playlist.id, depth + 1)}</ul> : null}
         </li>
       )
     })
 
-  const foundRows = found.map((folder) => (
-    <li key={folder.id}>
+  const foundRows = found.map((playlist) => (
+    <li key={playlist.id}>
       <PlaceRow
         depth={0}
-        tile={<FolderTile look={folder.look} />}
-        name={nameOf(folder)}
-        here={here === folder.id}
-        barred={barredWhy(folder)}
-        onPick={() => onPick(folder.id)}
+        tile={<CoverTile look={playlist.look} />}
+        name={nameOf(playlist)}
+        here={here === playlist.id}
+        barred={barredWhy(playlist)}
+        onPick={() => onPick(playlist.id)}
       />
     </li>
   ))
   const pickFirst = () => {
-    const first = found.find((folder) => here !== folder.id && barredWhy(folder) === null)
+    const first = found.find((playlist) => here !== playlist.id && barredWhy(playlist) === null)
     if (first) onPick(first.id)
   }
 
@@ -246,19 +248,19 @@ function MovePicker({
                 onPick={() => onPick(null)}
               />
             </li>
-            {folderRows(null, 0)}
+            {playlistRows(null, 0)}
           </>
         )}
         <li>
           <div className="flex items-center">
-            <button type="button" data-row onClick={onNewFolder} className={cn(ROW, 'text-link')}>
+            <button type="button" data-row onClick={onNewPlaylist} className={cn(ROW, 'text-link')}>
               <span
                 aria-hidden
                 className="grid size-12 shrink-0 place-items-center rounded-control border border-dashed border-border [&_svg]:size-5"
               >
                 <FolderPlus />
               </span>
-              <span className="min-w-0 flex-1 break-words">{t('move.newFolder')}</span>
+              <span className="min-w-0 flex-1 break-words">{t('move.newPlaylist')}</span>
             </button>
           </div>
         </li>
@@ -282,10 +284,10 @@ function PlaceRow({
   here: boolean
   barred: string | null
   onPick: () => void
-  toggle?: { open: boolean; onToggle: () => void; folder: ShelvedFolder }
+  toggle?: { open: boolean; onToggle: () => void; playlist: ShelvedPlaylist }
 }) {
   const { t } = useTranslation('songs')
-  const nameOf = useFolderName()
+  const nameOf = usePlaylistName()
   return (
     <div className="flex items-center" style={{ paddingLeft: `${Math.min(depth, 4) * 1.25}rem` }}>
       <button
@@ -314,7 +316,7 @@ function PlaceRow({
           type="button"
           aria-expanded={toggle.open}
           aria-label={t(toggle.open ? 'move.collapse' : 'move.expand', {
-            name: nameOf(toggle.folder),
+            name: nameOf(toggle.playlist),
           })}
           onClick={toggle.onToggle}
           className="grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground [&_svg]:size-5"

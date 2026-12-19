@@ -16,6 +16,7 @@ import {
   runAnswered,
   runShown,
   runSummary,
+  savedAnswers,
   startRun,
   stopRun,
   type RunState,
@@ -51,6 +52,7 @@ interface TrainerRecord {
 export interface TrainerOptions {
   readonly record: TrainerRecord
   readonly rounds: number
+  readonly questions?: readonly Question[] | undefined
   readonly runKey?: RunKey
   readonly autoNext?: boolean
   readonly limit?: number
@@ -66,12 +68,14 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
   const { audio } = useServices()
   const play = usePlay()
   const playback = usePlayback<'round'>()
-  const first = () => startRound(drawRound(asks, { index: 0, random }))
+  const asked = options.questions?.length ? options.questions : null
+  const rounds = asked ? asked.length : options.rounds
+  const first = () => startRound(asked?.[0] ?? drawRound(asks, { index: 0, random }))
   const [round, setRound] = useState<RoundState>(first)
-  const [run, setRun] = useState<RunState>(() => startRun(options.rounds, now()))
+  const [run, setRun] = useState<RunState>(() => startRun(rounds, now()))
   const [summed, setSummed] = useState(false)
   const current = useRef({ round, run })
-  const reviewing = useRef<readonly Question[] | null>(null)
+  const reviewing = useRef<readonly Question[] | null>(asked)
   const { question, result } = round
 
   const { start } = playback
@@ -94,9 +98,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     const answered = !before.round.result && after.result
     commit({
       round: after,
-      run: answered
-        ? runAnswered(before.run, after.question, after.result.correct, now())
-        : before.run,
+      run: answered ? runAnswered(before.run, after, now()) : before.run,
     })
     if (!answered) return
     options.record.answered(answerOf(after), new Date())
@@ -109,7 +111,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
       const { accuracy, bestStreak, answered, averageMs } = summary
       options.record.ran(
         options.runKey,
-        { accuracy, streak: bestStreak, answered, averageMs },
+        { accuracy, streak: bestStreak, answered, averageMs, answers: savedAnswers(ended) },
         new Date(),
       )
     }
@@ -165,8 +167,8 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     },
     again() {
       audio.stop()
-      reviewing.current = null
-      commit({ round: first(), run: startRun(options.rounds, now()) })
+      reviewing.current = asked
+      commit({ round: first(), run: startRun(rounds, now()) })
       setSummed(false)
     },
     review() {

@@ -1,6 +1,7 @@
 import { CloudCheck, CloudOff, Ellipsis, History, LoaderCircle, Trash2 } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SOURCE_UNPUBLISHED, SOURCE_UNWRITABLE } from '@/shared/api/content-editing'
 import { cn } from '@/shared/lib'
 import { ActionMenu, ButtonLink, Group, type MenuAction, RoundButton, Row, say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -142,13 +143,17 @@ export function DraftActions({
 function usePublishNow(draft: DraftActing, unreadable: string, onReset: () => void) {
   const { t } = useTranslation('editor')
   const [busy, setBusy] = useState(false)
-  const failed = (reason: string) =>
+  const failed = (reason: string, code?: string) =>
     say(
       reason === 'unreadable'
         ? unreadable
         : reason === 'offline'
           ? t('original.actionOffline')
-          : t('original.actionFailed'),
+          : code === SOURCE_UNPUBLISHED
+            ? t('original.sourceUnpublished')
+            : code === SOURCE_UNWRITABLE
+              ? t('original.sourceUnwritable')
+              : t('original.actionFailed'),
     )
   const publish = async () => {
     setBusy(true)
@@ -156,7 +161,7 @@ function usePublishNow(draft: DraftActing, unreadable: string, onReset: () => vo
     const before = kept.ok ? kept.value[0] : undefined
     const result = await draft.publish()
     setBusy(false)
-    if (!result.ok) return failed(result.reason)
+    if (!result.ok) return failed(result.reason, 'code' in result ? result.code : undefined)
     say(
       t('original.published'),
       before

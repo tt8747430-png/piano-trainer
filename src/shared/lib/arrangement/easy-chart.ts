@@ -39,6 +39,6 @@ export const easyChart = (chart: Chart): Chart => ({
   ...chart,
   sections: chart.sections.map((section) => ({
     ...section,
-    lines: section.lines.map((line) => line.map(easyBar)),
+    systems: section.systems.map((system) => system.map(easyBar)),
   })),
 })

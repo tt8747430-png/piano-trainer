@@ -1,4 +1,4 @@
-import { readSharedSong, type SharedSong } from '@/entities/piece'
+import { readSharedSong, savedMusic, type SharedSong } from '@/entities/piece'
 import { type AppPath, isRecord } from '@/shared/lib'
 
 const FORMAT = 3
@@ -31,7 +31,7 @@ const fromBase64Url = (text: string) =>
   )
 
 export async function songLinkData(song: SharedSong): Promise<string | null> {
-  const json = JSON.stringify({ v: FORMAT, t: song.title, m: song.music })
+  const json = JSON.stringify({ v: FORMAT, t: song.title, m: savedMusic(song.music) })
   const deflated = streamOf(new TextEncoder().encode(json)).pipeThrough(
     new CompressionStream('deflate-raw'),
   )

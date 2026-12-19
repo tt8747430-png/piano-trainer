@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import { PATTERN_FAMILY } from './style-types'
 import { DRUM_VOICES, SHEET_METERS } from '@/shared/lib/arrangement'
+import { BASS_SOUNDS, DRUM_KITS } from '@/shared/lib/schedule'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 
 const drumLine = v.pipe(
@@ -36,7 +37,8 @@ export const styleSchema = v.strictObject({
   tempo: v.pipe(v.number(), v.integer(), v.minValue(1)),
   meter: v.optional(v.picklist(SHEET_METERS)),
   swing: v.optional(v.boolean()),
-  bass: v.optional(v.picklist(['bassElectric', 'bassUpright'])),
+  bass: v.optional(v.picklist(BASS_SOUNDS)),
+  kit: v.optional(v.picklist(DRUM_KITS)),
   variations: v.pipe(v.array(variation), v.minLength(1)),
 })
 

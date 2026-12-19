@@ -7,6 +7,7 @@ import {
 } from '@/shared/lib/music'
 
 export const NO_CHORD = '_'
+export const FRAME_BREAK_TOKEN = '{frame}'
 export const HIDDEN_CHORD = '_'
 export const ANSWER_CHORD = '?'
 
@@ -26,6 +27,10 @@ export const END_TOKENS: Readonly<Record<string, BarMarks>> = {
   Dashed: { barline: 'dashed' },
   Dotted: { barline: 'dotted' },
   Heavy: { barline: 'heavy' },
+  HeavyDouble: { barline: 'heavyDouble' },
+  Tick: { barline: 'tick' },
+  Short: { barline: 'short' },
+  Invisible: { barline: 'invisible' },
   ...Object.fromEntries(Object.entries(JUMP_TOKENS).map(([jump, token]) => [token, { jump }])),
   Fine: { fine: true },
   ToCoda: { toCoda: true },
@@ -37,8 +42,8 @@ export function repeatTimes(token: string): BarMarks | undefined {
 }
 
 export function endingRun(token: string): BarMarks | undefined {
-  const run = /^\[(\d)-(\d)$/.exec(token)
-  const read = run ? endingOfNumbers(`${run[1]}-${run[2]}`) : null
+  const run = /^\[(\d(?:[-,]\d)+)$/.exec(token)
+  const read = run?.[1] ? endingOfNumbers(run[1]) : null
   return read?.endingTo === undefined ? undefined : read
 }
 
@@ -51,8 +56,7 @@ export const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   Segno: { segno: true },
   Reh: { rehearsalMark: true },
   Coda: { coda: true },
-  Page: { pageBreak: true },
-  Mvt: { movement: true },
+  [FRAME_BREAK_TOKEN]: { frameBreak: true },
   Uncounted: { uncounted: true },
   '%': { barRepeat: 1 },
   '%%': { barRepeat: 2 },

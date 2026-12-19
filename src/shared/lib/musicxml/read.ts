@@ -34,6 +34,7 @@ import {
   SWING_MARKS,
   SWING_TEXT,
   signatureKey,
+  isChurchMode,
   C_MAJOR,
   transposedKey,
   transposeNote,
@@ -60,6 +61,7 @@ import {
   PEDAL_LEVELS,
   type PedalLevel,
   type Fermata,
+  isNoteVelocity,
   type CurveSide,
   type HairpinSpan,
   type SlurSpan,
@@ -85,6 +87,7 @@ import {
   type TempoEquation,
   QUALIFIER_TEXT,
   TRILL_ACCIDENTALS,
+  type Barline,
 } from '@/shared/lib/music'
 import {
   CHARACTER_FLAGS,
@@ -125,7 +128,7 @@ import {
 export const LEFT_OUT = [
   'rhythms',
   'notes',
-  'meters',
+  'timeSignatures',
   'keys',
   'tempos',
   'chords',
@@ -162,9 +165,15 @@ interface ReadStaff {
   readonly transposition?: number
 }
 
+export interface ReadInstrument {
+  readonly name: string
+  readonly staves: readonly number[]
+}
+
 interface ReadPart {
   readonly name?: string
   readonly staves: readonly number[]
+  readonly instruments?: readonly ReadInstrument[]
 }
 
 export interface ReadBar extends BarMarks {
@@ -174,8 +183,9 @@ export interface ReadBar extends BarMarks {
   readonly meter?: Meter
   readonly grouping?: readonly number[]
   readonly symbol?: MeterSymbol
+  readonly timeHidden?: true
   readonly clefs?: Readonly<Record<number, Clef>>
-  readonly lineStart?: true
+  readonly systemStart?: true
   readonly rehearsal?: string
 }
 
@@ -187,6 +197,8 @@ export interface ReadSpan {
 
 export interface ReadScore {
   readonly title?: string
+  readonly movement?: string
+  readonly opus?: string
   readonly composer?: string
   readonly lyricist?: string
   readonly arranger?: string
@@ -196,6 +208,7 @@ export interface ReadScore {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly timeHidden?: true
   readonly grouping?: readonly number[]
   readonly tempo?: number
   readonly tempoTo?: number
@@ -252,6 +265,8 @@ interface SlurFlag {
   readonly arch?: number
 }
 
+const FORTE_VELOCITY = 90
+
 const halfSpaces = (tenths: string | undefined): number | undefined => {
   const value = Math.round(Number(tenths ?? 0) / TENTHS_PER_HALF_SPACE)
   return value === 0 || !Number.isFinite(value) ? undefined : value
@@ -274,11 +289,9 @@ function slurFlagOf(attrs: Readonly<Record<string, string>>): SlurFlag | null {
   }
 }
 
-function wedgePlace(
-  attrs: Readonly<Record<string, string>>,
-): Pick<HairpinSpan, 'offsets' | 'shifts'> {
+function wedgePlace(attrs: Readonly<Record<string, string>>): Pick<HairpinSpan, 'offset'> {
   const { y, x } = placedAt(attrs)
-  return { ...(y ? { offsets: { hairpin: y } } : {}), ...(x ? { shifts: { hairpin: x } } : {}) }
+  return y || x ? { offset: { hairpin: { x: x ?? 0, y: y ?? 0 } } } : {}
 }
 
 function placedAt(attrs: Readonly<Record<string, string>>): { y?: number; x?: number } {
@@ -287,19 +300,18 @@ function placedAt(attrs: Readonly<Record<string, string>>): { y?: number; x?: nu
   return { ...(y ? { y } : {}), ...(x ? { x } : {}) }
 }
 
-function slurPlace(start: SlurFlag, stop: SlurFlag): Pick<SlurSpan, 'offsets' | 'shifts'> {
+function slurPlace(start: SlurFlag, stop: SlurFlag): Pick<SlurSpan, 'offset'> {
   const head = start.y ?? 0
   const tail = stop.y ?? 0
-  const lifted =
-    head === tail
-      ? { ...(head ? { slur: head } : {}) }
-      : { ...(head ? { slurHead: head } : {}), ...(tail ? { slurTail: tail } : {}) }
-  const offsets = { ...lifted, ...(start.arch ? { arch: start.arch } : {}) }
-  const along = start.x ?? stop.x
-  return {
-    ...(Object.keys(offsets).length > 0 ? { offsets } : {}),
-    ...(along ? { shifts: { slur: along } } : {}),
+  const along = start.x ?? stop.x ?? 0
+  const lifted = head === tail ? head : 0
+  const offset = {
+    ...(lifted || along ? { slur: { x: along, y: lifted } } : {}),
+    ...(head !== tail && head ? { slurHead: { x: 0, y: head } } : {}),
+    ...(head !== tail && tail ? { slurTail: { x: 0, y: tail } } : {}),
+    ...(start.arch ? { arch: { x: 0, y: start.arch } } : {}),
   }
+  return Object.keys(offset).length > 0 ? { offset } : {}
 }
 
 type HairpinOpening = Omit<HairpinSpan, 'from' | 'to' | 'voice'>
@@ -394,6 +406,55 @@ function normalWords(text: string): string {
 const JUMP_BY_WORDS = new Map<string, Jump>(
   JUMPS.map((jump) => [normalWords(JUMP_TEXT[jump]), jump]),
 )
+
+interface Doubling {
+  readonly ids: readonly string[]
+  readonly names: readonly string[]
+  readonly playing: readonly number[]
+}
+
+function measureInstrument(measure: XmlElement, ids: readonly string[]): number | null | undefined {
+  const used = new Set<number>()
+  let changed: number | undefined
+  for (const child of measure.children) {
+    if (typeof child === 'string') continue
+    if (child.name === 'note') {
+      if (childOf(child, 'unpitched')) return null
+      const at = ids.indexOf(childOf(child, 'instrument')?.attrs.id ?? '')
+      if (at >= 0) used.add(at)
+    } else if (child.name === 'direction') {
+      const at = ids.indexOf(childAt(child, 'sound', 'instrument-change')?.attrs.id ?? '')
+      if (at >= 0) changed ??= at
+    }
+  }
+  const [only, more] = [...used]
+  if (more !== undefined) return null
+  return only ?? changed
+}
+
+function doublingOf(
+  measures: readonly XmlElement[],
+  part: XmlElement | undefined,
+  partName: string,
+): Doubling | null {
+  const declared = part ? childrenOf(part, 'score-instrument') : []
+  if (declared.length < 2) return null
+  const ids = declared.map((each) => each.attrs.id ?? '')
+  const each = measures.map((measure) => measureInstrument(measure, ids))
+  if (each.includes(null)) return null
+  const opening = each.find((at) => at !== undefined && at !== null) ?? 0
+  let now = opening
+  const playing = each.map((at) => {
+    if (at !== undefined && at !== null) now = at
+    return now
+  })
+  if (new Set(playing).size < 2) return null
+  return {
+    ids,
+    names: declared.map((each) => textAt(each, 'instrument-name')?.trim() || partName),
+    playing,
+  }
+}
 
 function partsOf(root: XmlElement): { id: string; measures: XmlElement[] }[] {
   if (root.name === 'score-partwise')
@@ -539,8 +600,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     .flatMap((measure) => childrenOf(measure, 'attributes'))
     .map((attributes) => childOf(attributes, 'time'))
     .find((time) => time !== undefined)
+  const timeHidden = firstTime !== undefined && childOf(firstTime, 'senza-misura') !== undefined
   const firstMeter = firstTime && meterOfTime(firstTime)
-  if (firstTime && !firstMeter) leave('meters')
+  if (firstTime && !firstMeter && !timeHidden) leave('timeSignatures')
   const meter: Meter = firstMeter ?? '4/4'
   const meterAt: Meter[] = []
   {
@@ -640,17 +702,30 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const nameElement = scorePart && childOf(scorePart, 'part-name')
     const printed = nameElement && nameElement.attrs['print-object'] !== 'no'
     const name = printed ? textOf(nameElement) : ''
-    const own: number[] = []
-    const staffOf = (number: number) => {
-      while (own.length < number) {
-        own.push(staves.length)
-        staves.push({ part: p, clef: own.length === 2 ? 'bass' : 'treble', hidden: false })
-      }
-      return own[number - 1] ?? 0
-    }
-    staffOf(1)
-    const divisions = { value: 1 }
     const fullName = nameElement ? textOf(nameElement) : ''
+    const doubling = doublingOf(raw.measures, scorePart, fullName)
+    const own: number[] = []
+    const owns: number[][] = (doubling?.names ?? ['']).map(() => [])
+    let playing = 0
+    const begun = new Set<number>()
+    const lineClefs = new Map<number, Clef>()
+    const clefsNow = new Map<number, Clef>()
+    const clefNow = (staff: number) => clefsNow.get(staff) ?? staves[staff]?.clef
+    const staffOf = (number: number, instrument = playing) => {
+      const list = owns[instrument] ?? own
+      while (list.length < number) {
+        list.push(staves.length)
+        own.push(staves.length)
+        staves.push({ part: p, clef: list.length === 2 ? 'bass' : 'treble', hidden: false })
+      }
+      return list[number - 1] ?? 0
+    }
+    owns.forEach((_, instrument) => staffOf(1, instrument))
+    const noteInstrument = (note: XmlElement) => {
+      const at = doubling?.ids.indexOf(childOf(note, 'instrument')?.attrs.id ?? '') ?? -1
+      return at >= 0 ? at : playing
+    }
+    const divisions = { value: 1 }
     const shifted = raw.measures.some((measure) =>
       measure.children.some(
         (child) =>
@@ -683,6 +758,15 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       let at = 0
       const bar = barAt(index)
       awaiting.length = 0
+      playing = doubling?.playing[index] ?? 0
+      const starting = doubling !== null && !begun.has(playing)
+      if (starting) {
+        begun.add(playing)
+        for (const [number, clef] of lineClefs) {
+          const known = staves[staffOf(number)]
+          if (known) known.clef = clef
+        }
+      }
       for (const child of measure.children) {
         if (typeof child === 'string') continue
         switch (child.name) {
@@ -718,7 +802,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (time && p === 0 && index > 0) {
               const changed = meterOfTime(time)
               const before = meterAt[index - 1] ?? meter
-              if (!changed) leave('meters')
+              if (childOf(time, 'senza-misura')) bar.timeHidden = true
+              else if (!changed) leave('timeSignatures')
               else {
                 bar.meter = changed
                 const grouped = groupingOfTime(time)
@@ -738,8 +823,13 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 leave('notes')
                 continue
               }
-              if (index === 0 && at === 0) known.clef = clef
-              else bar.clefs = { ...bar.clefs, [staff]: clef }
+              lineClefs.set(Number(clefElement.attrs.number ?? 1), clef)
+              if ((index === 0 || starting) && at === 0) known.clef = clef
+              else if (!doubling) bar.clefs = { ...bar.clefs, [staff]: clef }
+              else if (clefNow(staff) !== clef) {
+                clefsNow.set(staff, clef)
+                bar.clefs = { ...bar.clefs, [staff]: clef }
+              }
             }
             for (const details of childrenOf(child, 'staff-details')) {
               const known = staves[staffOf(Number(details.attrs.number ?? 1))]
@@ -763,8 +853,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             break
           case 'print':
             if (child.attrs['new-system'] === 'yes' || child.attrs['new-page'] === 'yes')
-              bar.lineStart = true
-            if (child.attrs['new-page'] === 'yes') bar.pageBreak = true
+              bar.systemStart = true
+            if (child.attrs['new-page'] === 'yes') bar.frameBreak = true
             break
           case 'barline':
             readBarline(child, bar, leave)
@@ -783,6 +873,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             break
           }
           case 'direction': {
+            if (doubling && childAt(child, 'sound', 'instrument-change')) break
             const tick =
               start + Math.round(at + exact(numberAt(child, 'offset') ?? 0, divisions.value))
             const staff = staffOf(numberAt(child, 'staff') ?? 1)
@@ -914,7 +1005,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             }
             const joins = read.kind === 'note' && read.chord ? lastStruck : undefined
             const staff =
-              joins && numberAt(child, 'staff') === undefined ? joins.staff : staffOf(read.staff)
+              joins && numberAt(child, 'staff') === undefined
+                ? joins.staff
+                : staffOf(read.staff, noteInstrument(child))
             const voice =
               joins && textAt(child, 'voice') === undefined ? joins.voice : `${staff}:${read.voice}`
             for (const entry of awaiting.filter((each) => each.staff === staff)) {
@@ -1002,7 +1095,18 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
         const staff = staves[place]
         if (staff) staves[place] = { ...staff, transposition: -byName.chromatic }
       }
-    parts.push({ ...(name ? { name } : {}), staves: own })
+    parts.push({
+      ...(name ? { name } : {}),
+      staves: own,
+      ...(doubling
+        ? {
+            instruments: doubling.names.map((each, at) => ({
+              name: each,
+              staves: owns[at] ?? [],
+            })),
+          }
+        : {}),
+    })
   })
   if (rounded > 0) leave('rhythms', rounded)
 
@@ -1034,6 +1138,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       ?.children.map((each) => (typeof each === 'string' ? each : textOf(each)))
       .join('') ||
     undefined
+  const work = textAt(root, 'work', 'work-title')?.trim()
+  const movementTitle = textAt(root, 'movement-title')?.trim()
+  const movement = work && movementTitle && movementTitle !== work ? movementTitle : undefined
   const creator = (type: string) =>
     childrenOf(childAt(root, 'identification') ?? root, 'creator')
       .find((each) => each.attrs.type === type)
@@ -1041,6 +1148,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       .join('')
       .trim() || undefined
   const composer = creator('composer')
+  const opus = textAt(root, 'work', 'work-number')?.trim()
   const lyricist = creator('lyricist')
   const arranger = creator('arranger')
   const translator = creator('translator')
@@ -1062,7 +1170,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
         )
   return {
     ...(title ? { title: title.trim() } : {}),
+    ...(movement ? { movement } : {}),
     ...(composer ? { composer } : {}),
+    ...(opus ? { opus } : {}),
     ...(lyricist ? { lyricist } : {}),
     ...(arranger ? { arranger } : {}),
     ...(translator ? { translator } : {}),
@@ -1071,6 +1181,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     key: keyRead ?? signatureKey(0, false),
     meter,
     ...(timeSymbol ? { timeSymbol: true } : {}),
+    ...(timeHidden ? { timeHidden: true } : {}),
     ...(grouping ? { grouping } : {}),
     ...tempoOf(tempo, meter),
     ...(tempoText ? { tempoText } : {}),
@@ -1164,7 +1275,19 @@ function keyOf(element: XmlElement): Key | undefined {
   if (fifths === undefined || Math.abs(fifths) > 7) return undefined
   const mode = textAt(element, 'mode')
   if (mode === 'none' && fifths === 0) return OPEN_KEY
-  return signatureKey(fifths, mode === 'minor')
+  return isChurchMode(mode)
+    ? signatureKey(fifths, false, mode)
+    : signatureKey(fifths, mode === 'minor')
+}
+
+const BARLINE_OF_STYLE: Readonly<Record<string, Barline>> = {
+  heavy: 'heavy',
+  dashed: 'dashed',
+  dotted: 'dotted',
+  'heavy-heavy': 'heavyDouble',
+  tick: 'tick',
+  short: 'short',
+  none: 'invisible',
 }
 
 function readBarline(
@@ -1183,8 +1306,8 @@ function readBarline(
     if (times >= 3 && times <= 9) bar.times = times
   } else if (!left && style === 'light-heavy') bar.barline ??= 'final'
   else if (!left && style === 'light-light') bar.barline ??= 'double'
-  else if (!left && (style === 'heavy' || style === 'dashed' || style === 'dotted'))
-    bar.barline ??= style
+  else if (!left && style !== undefined && style in BARLINE_OF_STYLE)
+    bar.barline ??= BARLINE_OF_STYLE[style]
   const ending = childOf(barline, 'ending')
   if (ending && ending.attrs.type === 'start') {
     const found = endingOfNumbers(ending.attrs.number ?? '')
@@ -1250,10 +1373,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
       const unseen = (kind: string): NoteMarks => {
         const by = Math.round(Number(child.attrs['relative-y'] ?? 0) / TENTHS_PER_HALF_SPACE)
         const along = Math.round(Number(child.attrs['relative-x'] ?? 0) / TENTHS_PER_HALF_SPACE)
+        const x = Number.isFinite(along) ? along : 0
+        const y = Number.isFinite(by) ? by : 0
         return {
-          ...(Number.isFinite(along) && along !== 0 ? { shifts: { [kind]: along } } : {}),
           ...(child.attrs['print-object'] === 'no' ? { hidden: [kind] } : {}),
-          ...(Number.isFinite(by) && by !== 0 ? { offsets: { [kind]: by } } : {}),
+          ...(x !== 0 || y !== 0 ? { offset: { [kind]: { x, y } } } : {}),
         }
       }
       switch (child.name) {
@@ -1512,8 +1636,7 @@ function readNote(
   const ticks = grace ? 0 : noteTicks(note, toTicks, quarter)
   const staff = numberAt(note, 'staff') ?? 1
   const voice = textAt(note, 'voice') ?? '1'
-  if (childOf(note, 'cue') || childOf(note, 'unpitched'))
-    return { kind: 'skip', ticks, chord, grace }
+  if (childOf(note, 'unpitched')) return { kind: 'skip', ticks, chord, grace }
   const slurs = childrenOf(note, 'notations').flatMap((notations) =>
     childrenOf(notations, 'slur').flatMap((slur) => slurFlagOf(slur.attrs) ?? []),
   )
@@ -1559,9 +1682,18 @@ function readNote(
   if (/^natural-(sharp|flat)$/.test(textAt(note, 'accidental') ?? '')) marks.natural = true
   else if (head) marks.head = head
   if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true
+  if (childOf(note, 'cue')) {
+    marks.cue = true
+    marks.mute = true
+  }
   const ink = INKS.find((each) => INK_HEX[each] === note.attrs.color?.toUpperCase())
   if (ink) marks.ink = ink
-  if (note.attrs.dynamics !== undefined && Number(note.attrs.dynamics) === 0) marks.mute = true
+  const loudness = note.attrs.dynamics === undefined ? undefined : Number(note.attrs.dynamics)
+  if (loudness === 0) marks.mute = true
+  else if (loudness !== undefined && Number.isFinite(loudness)) {
+    const velocity = Math.round((loudness / 100) * FORTE_VELOCITY)
+    if (isNoteVelocity(velocity)) marks.velocity = velocity
+  }
   const passes = PLAY_PASSES.filter((pass) =>
     (note.attrs['time-only'] ?? '')
       .split(',')
@@ -1877,14 +2009,12 @@ function applyDirections(
     for (const n of onStaff)
       if (n.startTick === first.startTick && n.voice === first.voice) {
         const hidden = [...new Set([...(n.marks.hidden ?? []), ...(marks.hidden ?? [])])]
-        const offsets = { ...n.marks.offsets, ...marks.offsets }
-        const shifts = { ...n.marks.shifts, ...marks.shifts }
+        const offset = { ...n.marks.offset, ...marks.offset }
         Object.assign(
           n.marks,
           marks,
           hidden.length > 0 ? { hidden } : {},
-          Object.keys(offsets).length > 0 ? { offsets } : {},
-          Object.keys(shifts).length > 0 ? { shifts } : {},
+          Object.keys(offset).length > 0 ? { offset } : {},
         )
       }
   }

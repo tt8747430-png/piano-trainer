@@ -78,6 +78,7 @@ export function draftMusic(draft: Draft): TimedMusic {
     key: draft.key,
     meter: draft.meter,
     ...(draft.timeSymbol ? { timeSymbol: true } : {}),
+    ...(draft.timeHidden ? { timeHidden: true } : {}),
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
     ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
     ...(draft.tempoText ? { tempoText: draft.tempoText } : {}),

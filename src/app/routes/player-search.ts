@@ -1,4 +1,11 @@
-import { isLayoutRef, isPlayerId } from '@/entities/piece'
+import {
+  isFlowId,
+  isLayoutRef,
+  isPlayerId,
+  isHarmonyId,
+  isVersionRef,
+  SONG_VERSIONS,
+} from '@/entities/piece'
 import { isLeftFigureId, isPatternChoice, isRightFigureId } from '@/entities/pattern'
 import {
   CHROMATIC,
@@ -19,7 +26,7 @@ import {
   isHanonRhythm,
   isOctaves,
   isTonality,
-  isVoicing,
+  isExerciseVoicing,
 } from '@/entities/exercise'
 import {
   familiesOf,
@@ -38,8 +45,7 @@ import {
   type EditSearch,
   type EditorPanel,
   type ExampleSearch,
-} from '@/pages/score-editor'
-import { isHarmonyId, isVersionRef, SONG_VERSIONS } from '@/entities/piece'
+} from '@/features/edit-score'
 import { isOneOf, readNote, valueOr, wholeIn } from '@/shared/lib'
 import { isInversion, keyParam, note, noteParam, TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { SWING_FEELS, TEMPO_RANGE, type SwingFeel } from '@/shared/lib/schedule'
@@ -121,6 +127,7 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     layout: isLayoutRef(raw.layout) && raw.layout !== 'score' ? raw.layout : undefined,
     beside: isLayoutRef(raw.beside) ? raw.beside : undefined,
     part: isPlayerId(raw.part) ? raw.part : undefined,
+    flow: isFlowId(raw.flow) ? raw.flow : undefined,
   }
 }
 export const playerSearch = routeSearch(readPlayerSearch, PLAYER_DEFAULTS)
@@ -151,6 +158,7 @@ export const PLAYER_KEPT: readonly (keyof PlayerSearch & string)[] = [
   'layout',
   'beside',
   'part',
+  'flow',
   ...PLAYING,
 ]
 
@@ -237,7 +245,7 @@ export function readExerciseSearch(raw: Raw): ExerciseSearch {
     quality: when(isArpeggioQuality, raw.quality),
     inversion: when(isInversion, raw.inversion),
     figure: when(isFigureId, raw.figure),
-    voicing: when(isVoicing, raw.voicing),
+    voicing: when(isExerciseVoicing, raw.voicing),
     from: when(isChordTone, raw.from),
     tonality: when(isTonality, raw.tonality),
     hanon: when(isHanonNumber, raw.hanon),

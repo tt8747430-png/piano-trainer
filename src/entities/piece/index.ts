@@ -1,14 +1,26 @@
 export {
+  isHandLayer,
+  isNoteLayer,
+  layerStaff,
+  staffLayer,
+  type Layer,
+  type NoteLayer,
+} from './model/layers'
+export {
   isDegreePiece,
   isPiece,
   pieceKey,
   type ChartPiece,
   type Entry,
+  type Source,
+  type Flow,
+  type FlowCast,
+  type FlowId,
   type Listing,
   type Piece,
   type PieceId,
 } from './model/types'
-export { keyText } from './model/key-text'
+export { isKeyText, keyText, type KeyText } from './model/key-text'
 export { isGrouping, changeTokens } from './model/change-marks'
 export {
   lineMark,
@@ -38,6 +50,33 @@ export {
   sectionCount,
 } from './model/chart'
 export { musicOf, pieceInVersion, readMusic, sameMusic, type PieceMusic } from './model/music'
+export {
+  hasChanges,
+  musicWithChanges,
+  versionChanges,
+  versionRenumbered,
+} from './model/version-changes'
+export { keepCatalogVersionsOnMusic } from './model/catalog-versions'
+export type { MusicChanges } from './model/types'
+export {
+  addFlow,
+  deleteFlow,
+  FIRST_FLOW,
+  FLOW_TITLE_MAX,
+  flowCasts,
+  flowOf,
+  focusFlow,
+  hasFlows,
+  isFlowId,
+  moveFlow,
+  renameFlow,
+  setFlowPlayers,
+  savedMusic,
+  savedPiece,
+  songFlows,
+  type SavedMusic,
+} from './model/flows'
+export { focusPiece, splitFlow } from './model/flow-edits'
 export { MOST_BARS_IN_AN_ODD_BAR } from './model/parse-chart'
 export { HAND_IDS, type HandId } from './model/parse-hands'
 export {
@@ -51,20 +90,19 @@ export {
   type ScoreHeader,
 } from './model/score-header'
 export {
-  BARS_PER_LINE,
   fullLayout,
   notationStyleOf,
   HIDE_EMPTY,
+  INSTRUMENT_CHANGES,
   MARGIN_CM,
   MARGIN_SIDES,
-  LAST_LINES,
-  PAGE_NUMBERS,
+  LAST_SYSTEMS,
   CHORD_PLACES,
   TEMPO_LOOKS,
   type TempoLook,
   staffGapOf,
-  type LastLine,
-  MEASURE_NUMBERS,
+  type LastSystem,
+  BAR_NUMBERINGS,
   MUSIC_FONTS,
   NOTE_SPACING,
   ORIENTATIONS,
@@ -78,11 +116,14 @@ export {
   savedNotation,
   fullNotation,
   STAFF_MM,
+  STAFF_SCALE,
   STAFF_SPACE,
   staffScale,
   SYSTEM_SPACE,
   type LayoutFormat,
+  type StaffScales,
   type VoicesShown,
+  VOICE_RESTS,
   type LayoutKind,
   type NotationRules,
 } from './model/piece-layout'
@@ -90,6 +131,7 @@ export {
   choirPairOf,
   groupsOf,
   instrumentNamed,
+  INSTRUMENTS_MAX,
   playersOf,
   restaffedPlayers,
   type ChoirVoice,
@@ -107,10 +149,21 @@ export {
   withoutGroup,
   type CastEdit,
 } from './model/cast'
-export type { CustomLayout, Player, PlayerId } from './model/types'
+export {
+  instrumentStaves,
+  openingInstrument,
+  playerStaves,
+  type CustomLayout,
+  type Divisi,
+  type DivisiChange,
+  type Player,
+  type PlayerId,
+  type PlayerInstrument,
+} from './model/types'
 export {
   condenseGroupsOf,
   formatOf,
+  houseStyleOf,
   isLayoutRef,
   layoutOf,
   newCustomId,
@@ -122,6 +175,7 @@ export {
   type CustomLayoutEdit,
   type LaidOut,
   type LayoutRef,
+  type LayoutWords,
   type ResolvedLayout,
 } from './model/song-layouts'
 export { PIECE_TEMPO, tempoUpTo, songTitle, TITLE_MAX } from './model/song-limits'
@@ -141,6 +195,7 @@ export {
   type Songs,
 } from './model/songs'
 export { personalSongSource } from './model/personal/sources'
+export { personalSongId, type PersonalSong } from './model/personal/song'
 export {
   SONG_CREDITS,
   printedHeader,
@@ -159,8 +214,8 @@ export {
   readSharedSong,
   SHARED_GRID,
   SHARED_LAYOUTS,
-  RECORDING_SYNC,
-  syncOf,
+  RECORDING_OFFSET,
+  offsetOf,
   type NewLayout,
   type PiecesState,
   type PiecesStore,
@@ -188,7 +243,7 @@ export { writeBar } from './model/write-chart'
 export { writeHand } from './model/write-hands'
 export { writeStaff } from './model/write-staff'
 export { gatherLyrics, lineNotes, readLyrics, sungLine, writeLyrics } from './model/lyrics'
-export { fourToALine, wholeBar } from './model/chart-layout'
+export { fourToASystem as fourToALine, wholeBar } from './model/chart-layout'
 
 export { factsOf } from './model/facts'
 export { pieceChords } from './model/piece-chords'
@@ -204,10 +259,13 @@ export {
   piecesPlaying,
   plannedSongCollections,
   selectHasVersion,
-  selectRecordingSync,
+  selectRecordingOffset,
   selectSongVersions,
   selectVersionMusic,
   publishedVersionOf,
+  publishedVersionMusic,
+  selectVersionSource,
+  catalogChanges,
   selectVersion,
   versionableEntry,
 } from './model/selectors'
@@ -232,7 +290,6 @@ export { Credits } from './ui/Credits'
 export { useCreditNames } from './ui/use-credit-names'
 export { PieceFactLine } from './ui/PieceFactLine'
 export { PieceLink } from './ui/PieceLink'
-export { SourceLine } from './ui/SourceLine'
 export { usePieceHeadings, usePieceHeadingsOf, useSectionHeading } from './ui/use-section-heading'
 export { useLayoutGroups, useLayoutNames } from './ui/use-layout-names'
 export {
@@ -241,6 +298,7 @@ export {
   usePrintedNames,
   useStaffNames,
   useStaffTitle,
+  useLayoutWords,
 } from './ui/use-staff-names'
 export { TempoText } from './ui/TempoText'
 export { useTempoText } from './ui/use-tempo-text'
@@ -290,14 +348,11 @@ export {
 export {
   byTime,
   everyNote,
-  isHandLayer,
-  layerStaff,
   lyricsLayer,
   musicToSave,
   playedNote,
   readDraft,
   singleStaffOf,
-  staffLayer,
   withEveryStaff,
   writeDraft,
   type Draft,
@@ -314,8 +369,6 @@ export {
   layerPart,
   type DraftSection,
   type DraftStaff,
-  type Layer,
-  type NoteLayer,
 } from './model/draft'
 export {
   barAt,
@@ -335,3 +388,45 @@ export {
 } from './model/timeline'
 export { IncipitStaff } from './ui/IncipitStaff'
 export { incipitScore, incipitSteps, openingScore } from './model/incipit'
+export { savedPlayback } from './model/playback-options'
+export { playedRecording } from './model/recordings'
+export {
+  BAND_PARTS,
+  BAND_PLAYS,
+  bandTempo,
+  COUNT_INS,
+  defaultBand,
+  TRANSPOSE_RANGE,
+  type BandPart,
+  type CountIn,
+  type PartLevel,
+  type SongBand,
+} from './model/song-band'
+export { BAND_TEMPO } from './model/band-tempo'
+export {
+  chordTrackOf,
+  chordTrackOfSong,
+  sheetOfSong,
+  sheetOfTrack,
+  type ChordTrack,
+} from './model/chord-track'
+export {
+  IN_HAND,
+  MOST_CHORD_TRACKS,
+  MOST_RECENT_TRACKS,
+  newTrackInHand,
+  sameTrack,
+  TRACK_NAME_MAX,
+  trackName,
+  type ChordTracks,
+  type OnlineLink,
+  type TrackInHand,
+} from './model/chord-tracks'
+export {
+  chordTrackSong,
+  selectChordTracks,
+  selectChordTrackSongs,
+  type ChordTrackSong,
+} from './model/chord-track-selectors'
+export { CHORD_SHEETS_STORAGE_KEY } from './model/chord-sheets-save'
+export { cloudChordSheetsTakenIn } from './model/cloud-chord-sheets'

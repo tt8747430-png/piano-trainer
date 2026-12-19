@@ -284,6 +284,22 @@ export function roundReducer(state: RoundState, event: RoundEvent): RoundState {
   }
 }
 
+export function givenOf(state: RoundState): string | readonly Midi[] | undefined {
+  const { result } = state
+  switch (result?.kind) {
+    case 'choice':
+      return result.chosen
+    case 'note':
+      return [result.played]
+    case 'degrees':
+      return result.played
+    case 'keys':
+      return state.selected
+    default:
+      return undefined
+  }
+}
+
 export function answerOf(state: RoundState): QuizAnswer | null {
   const { question, result } = state
   const skill = 'skill' in question ? question.skill : undefined

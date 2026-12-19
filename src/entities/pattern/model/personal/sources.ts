@@ -1,3 +1,4 @@
+import { withFavourites } from '@/shared/lib'
 import type { LocalText } from '@/shared/i18n'
 import type { BookPattern } from '../book'
 import { figureBook, isLeftFigureId, isRightFigureId, type FigureBook } from '../figure-book'
@@ -76,7 +77,7 @@ export function personalPatternSource(store: PersonalPatternsStore): PatternSour
       const favourite = favourites.includes(id)
       store.setState((state) => ({
         patterns: state.patterns.filter((each) => each.id !== id),
-        favourites: state.favourites.filter((each) => each !== id),
+        favourites: withFavourites(state.favourites, [id], false),
       }))
       return () =>
         store.setState((state) =>
@@ -84,7 +85,7 @@ export function personalPatternSource(store: PersonalPatternsStore): PatternSour
             ? state
             : {
                 patterns: state.patterns.toSpliced(Math.min(at, state.patterns.length), 0, record),
-                favourites: favourite ? [...state.favourites, id] : state.favourites,
+                favourites: withFavourites(state.favourites, [id], favourite),
               },
         )
     },

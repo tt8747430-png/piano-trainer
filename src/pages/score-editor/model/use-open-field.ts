@@ -1,8 +1,13 @@
 import { useCallback, useRef, useState } from 'react'
-import { caretLine, sungFrom, type EditorStore } from '@/features/edit-score'
+import {
+  caretLine,
+  fieldClosedBy,
+  sungFrom,
+  type EditorStore,
+  type FieldsShown,
+  type SheetField,
+} from '@/features/edit-score'
 import { type Layer } from '@/entities/piece'
-import type { SheetField } from '@/widgets/score-view'
-import { fieldClosedBy, type FieldsShown } from './fields'
 
 export function useOpenField(store: EditorStore, shown: FieldsShown) {
   const [field, setField] = useState<SheetField | null>(null)

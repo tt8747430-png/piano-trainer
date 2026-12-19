@@ -481,7 +481,7 @@ export function sheetToChart(
     ])
   }
   const sections = [...rounds.values()].map((bars): ChartSection => ({
-    lines: Array.from({ length: Math.ceil(bars.length / 4) }, (_, line) =>
+    systems: Array.from({ length: Math.ceil(bars.length / 4) }, (_, line) =>
       bars.slice(line * 4, line * 4 + 4),
     ),
   }))
@@ -518,9 +518,9 @@ export function chartToSheet(chart: Chart, kinds: readonly SectionKind[]): Chord
   const written = chart.sections.slice(0, MOST_SECTIONS)
   let held: Chord | null = null
   const sections = written.map((section, index): SheetSection => {
-    const lines = section.lines.flat()
-    const bars = lines.map((bar, place): WrittenBar => {
-      const ending = index === written.length - 1 && place === lines.length - 1
+    const systems = section.systems.flat()
+    const bars = systems.map((bar, place): WrittenBar => {
+      const ending = index === written.length - 1 && place === systems.length - 1
       const length = Math.max(
         CHORD_BEATS.min,
         Math.round(ending ? Math.max(bar.beats, perBar) : bar.beats),
@@ -551,7 +551,7 @@ export function chartToSheet(chart: Chart, kinds: readonly SectionKind[]): Chord
       variation: 1,
       marks: NO_MARKS,
       bars: joinShort(
-        (index === 0 && pickup(lines, perBar) ? bars.slice(1) : bars).filter(
+        (index === 0 && pickup(systems, perBar) ? bars.slice(1) : bars).filter(
           (bar) => bar.chords.length > 0,
         ),
         perBar,

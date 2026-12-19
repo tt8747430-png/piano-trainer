@@ -26,6 +26,7 @@ import type {
 } from './types'
 
 export const selectTheme = (state: SettingsState): Theme => state.theme
+export const selectSystemTextSize = (state: SettingsState): boolean => state.systemTextSize
 export const selectErrorReports = (state: SettingsState): boolean => state.errorReports
 export const selectDailyGoal = (state: SettingsState): DailyGoal => state.dailyGoal
 export const selectLocale = (state: SettingsState): Locale => state.locale

@@ -30,13 +30,13 @@ export const simplifyChart = (chart: Chart): Chart => ({
   ...chart,
   sections: chart.sections.map((section) => ({
     ...section,
-    lines: section.lines.map((line) =>
-      line.map((bar) => ({ ...bar, chords: simplifiedBar(bar.chords) })),
+    systems: section.systems.map((system) =>
+      system.map((bar) => ({ ...bar, chords: simplifiedBar(bar.chords) })),
     ),
   })),
 })
 
 export const isSimpleChart = (chart: Chart): boolean =>
   chart.sections.every((section) =>
-    section.lines.every((line) => line.every((bar) => bar.chords.every(isSimpleChord))),
+    section.systems.every((system) => system.every((bar) => bar.chords.every(isSimpleChord))),
   )

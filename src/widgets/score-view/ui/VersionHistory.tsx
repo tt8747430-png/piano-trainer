@@ -16,7 +16,7 @@ import { useMomentSaid } from '../model/use-moment-said'
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/primitives/dialog'
 import { SheetMusic } from './SheetMusic'
 
-const PAGE_VIEW = { layout: 'page', chordNames: true, lyrics: true, hidden: [] } as const
+const PAGE_VIEW = { layout: 'page', chordSymbols: true, lyrics: true, hidden: [] } as const
 
 function useChanges(): (moment: Moment) => string[] {
   const { t } = useTranslation('player')

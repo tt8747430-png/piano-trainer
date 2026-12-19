@@ -1,3 +1,6 @@
+import type { PlaybackOptions } from '@/shared/lib/arrangement'
+import type { MovementEdit } from './movements'
+import type { CommandId } from './commands'
 import type {
   ChordLook,
   CurveSide,
@@ -15,15 +18,17 @@ import type {
   StemSide,
   TempoWord,
   NoteVoice,
+  Crossing,
 } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
-import type { AnswerPart, CrossTo, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
+import type { AnswerPart, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
 import type { VoicePair } from './voices'
 import type { DurationScale } from './scale'
 import type { PitchFrom } from './letter-pitch'
 import type { OssiaEdit } from './ossia'
 import type { NoteFlag } from './stems'
 import type { SpanFlag } from './spans'
+import type { NewInstrument } from './instruments'
 import {
   type CastEdit,
   type HeaderField,
@@ -36,6 +41,7 @@ import {
   type Draft,
   type Layer,
   type NoteLayer,
+  type PlayerId,
 } from '@/entities/piece'
 import type { SectionKind } from '@/shared/lib/arrangement'
 import type {
@@ -57,7 +63,7 @@ import { topStaff } from './rows'
 import type { TakePart } from './take-edits'
 import type { Line } from './lines'
 import type { MarkChoice, TextFlag } from './marks'
-import type { MarkEnd, MarkRef } from './mark-edits'
+import type { MarkEnd, MarkRef, MoveScope } from './mark-edits'
 import type { TransposeApplies } from './settings'
 import type { CharacterFlag, TupletCount } from '@/shared/lib/notation'
 import type { ChosenValue, Dots } from './values'
@@ -66,6 +72,7 @@ import type { TempoFlag } from './bar-changes'
 import { DEFAULT_GRID } from './grid'
 
 export interface Snapshot {
+  readonly command: CommandId | null
   readonly draft: Draft
   readonly caret: Tick
   readonly layer: Layer
@@ -84,11 +91,18 @@ type SelectFilter = (typeof SELECT_FILTERS)[number]
 
 export const MARK_FILTERS = ['dynamics', 'slurs', 'articulations', 'words', 'pedal'] as const
 export type MarkFilter = (typeof MARK_FILTERS)[number]
+export const LEFT_OUT_FILTERS = [
+  'dynamics',
+  'slurs',
+  'articulations',
+  'words',
+] as const satisfies readonly MarkFilter[]
 
 export interface Selection {
   readonly anchor: TickSpan
   readonly head: TickSpan
   readonly keep?: SelectFilter
+  readonly without?: readonly MarkFilter[]
   readonly staffHead?: NoteLayer
 }
 
@@ -134,6 +148,7 @@ export interface EditorState extends Snapshot {
   readonly clip: Clip | null
   readonly mark: MarkRef | null
   readonly moreMarks: readonly MarkRef[]
+  readonly moveScope: MoveScope
   readonly growing: GrowingLine | null
   readonly past: readonly Snapshot[]
   readonly future: readonly Snapshot[]
@@ -150,9 +165,9 @@ export type BarEdit =
   | 'join'
   | 'unroll'
   | 'trimEnd'
-  | 'newLine'
-  | 'oneLine'
-  | 'removeLines'
+  | 'systemBreak'
+  | 'oneSystem'
+  | 'removeSystemBreaks'
   | 'newSection'
 
 export type ClipEdit =
@@ -169,7 +184,7 @@ export type ClipEdit =
   | 'pasteArticulations'
   | 'swap'
 
-export type CaretMove = 'step' | 'bar' | 'line' | 'end'
+export type CaretMove = 'step' | 'bar' | 'system' | 'end'
 
 export type EditorAction =
   | { readonly type: 'layer'; readonly layer: Layer }
@@ -193,7 +208,7 @@ export type EditorAction =
   | { readonly type: 'mode'; readonly mode: Exclude<EditMode, 'replace'> }
   | { readonly type: 'insert' }
   | { readonly type: 'insertScope'; readonly scope?: InsertScope }
-  | { readonly type: 'noteInput'; readonly on?: boolean; readonly line?: -1 | 1 }
+  | { readonly type: 'noteInput'; readonly on?: boolean; readonly system?: -1 | 1 }
   | { readonly type: 'mouseInput' }
   | { readonly type: 'pitchFirst' }
   | { readonly type: 'restInput' }
@@ -205,6 +220,7 @@ export type EditorAction =
   | { readonly type: 'bothStaves' }
   | { readonly type: 'markHere'; readonly direction: -1 | 1 }
   | { readonly type: 'marksOnly'; readonly kind: MarkFilter }
+  | { readonly type: 'leaveOut'; readonly kind: MarkFilter }
   | { readonly type: 'undoTo'; readonly steps: number }
   | { readonly type: 'mergePedals' }
   | { readonly type: 'splitPedals' }
@@ -212,7 +228,7 @@ export type EditorAction =
   | { readonly type: 'intoKey' }
   | { readonly type: 'lyricVerse'; readonly by: -1 | 1 }
   | { readonly type: 'voice'; readonly create?: 'voice' | 'slash' }
-  | { readonly type: 'cross'; readonly to: CrossTo; readonly joins?: boolean }
+  | { readonly type: 'cross'; readonly to: Crossing; readonly joins?: boolean }
   | {
       readonly type: 'move'
       readonly by: CaretMove
@@ -261,6 +277,12 @@ export type EditorAction =
   | { readonly type: 'renameStaff'; readonly place: number; readonly name: string }
   | { readonly type: 'renamePlayer'; readonly id: string; readonly name: string }
   | { readonly type: 'cast'; readonly cast: CastEdit }
+  | ({ readonly type: 'addInstrument'; readonly player: PlayerId } & NewInstrument)
+  | { readonly type: 'moveInstrumentUp'; readonly player: PlayerId; readonly at: number }
+  | { readonly type: 'removeInstrument'; readonly player: PlayerId; readonly at: number }
+  | { readonly type: 'divisi'; readonly parts: number }
+  | { readonly type: 'movement'; readonly edit: MovementEdit }
+  | { readonly type: 'unison' }
   | { readonly type: 'moveStaff'; readonly from: number; readonly to: number }
   | { readonly type: 'orderStaves'; readonly order: readonly number[] }
   | {
@@ -320,7 +342,9 @@ export type EditorAction =
       readonly by: number
       readonly joins?: boolean
     }
-  | { readonly type: 'resetPosition' }
+  | { readonly type: 'resetPosition'; readonly everywhere?: true }
+  | { readonly type: 'moveToAllLayouts' }
+  | { readonly type: 'moveScope'; readonly scope?: MoveScope }
   | { readonly type: 'arch'; readonly depth: number; readonly joins?: boolean }
   | {
       readonly type: 'beamEnd'
@@ -384,6 +408,7 @@ export type EditorAction =
   | { readonly type: 'realize' }
   | { readonly type: 'nameChords'; readonly everyBar?: true }
   | { readonly type: 'exchangeVoices'; readonly pair: VoicePair }
+  | { readonly type: 'moveToStaff'; readonly by: 1 | -1 }
   | { readonly type: 'changeVoice'; readonly to: NoteVoice }
   | { readonly type: 'swapHands' }
   | { readonly type: 'ossia'; readonly edit: OssiaEdit }
@@ -408,6 +433,7 @@ export type EditorAction =
   | { readonly type: 'noteLevel'; readonly level: NoteLevel | null }
   | { readonly type: 'markSize'; readonly size: MarkSize | null }
   | { readonly type: 'pass'; readonly pass: PlayPass }
+  | { readonly type: 'velocity'; readonly velocity: number | null; readonly joins?: boolean }
   | { readonly type: 'flag'; readonly flag: NoteFlag; readonly turnsOn?: boolean }
   | { readonly type: 'spanFlag'; readonly flag: SpanFlag }
   | { readonly type: 'chord'; readonly chord: Chord }
@@ -419,7 +445,7 @@ export type EditorAction =
     }
   | { readonly type: 'bars'; readonly edit: BarEdit }
   | {
-      readonly type: 'lineEnd'
+      readonly type: 'systemEnd'
       readonly move: 'push' | 'pull'
       readonly from: number
       readonly next: number
@@ -485,6 +511,7 @@ export type EditorAction =
     }
   | { readonly type: 'customLayout'; readonly edit: CustomLayoutEdit }
   | { readonly type: 'notation'; readonly notation: NotationRules; readonly joins?: boolean }
+  | { readonly type: 'playback'; readonly playback: PlaybackOptions; readonly joins?: boolean }
   | {
       readonly type: 'lengthen'
       readonly steps: number
@@ -497,6 +524,7 @@ export type EditorAction =
   | { readonly type: 'redo' }
 
 export const initialEditor = (draft: Draft, insert = false): EditorState => ({
+  command: null,
   draft,
   caret: 0,
   layer: topStaff(draft),
@@ -526,6 +554,7 @@ export const initialEditor = (draft: Draft, insert = false): EditorState => ({
   clip: null,
   mark: null,
   moreMarks: [],
+  moveScope: 'global',
   growing: null,
   past: [],
   future: [],

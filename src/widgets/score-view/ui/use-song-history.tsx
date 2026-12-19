@@ -8,7 +8,7 @@ import {
   useSongsRepository,
 } from '@/entities/piece'
 import { restoreMoment } from '@/features/edit-score'
-import { say } from '@/shared/ui'
+import { sayUndo } from '@/shared/ui'
 import { useMomentSaid } from '../model/use-moment-said'
 import { VersionHistory } from './VersionHistory'
 
@@ -40,10 +40,7 @@ export function useSongHistory(pieceId: string, title: string): SongHistory | nu
         onRestore={(moment) => {
           const undo = restoreMoment({ songs, pieces, history }, pieceId, moment, Date.now())
           setShown(false)
-          say(t('history.said', { when: said(moment.at, true) }), {
-            label: t('common:undo'),
-            onClick: undo,
-          })
+          sayUndo(t('history.said', { when: said(moment.at, true) }), undo)
         }}
       />
     ),

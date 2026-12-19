@@ -1,4 +1,4 @@
-import type { ChordSheetSettings } from '@/entities/chord-sheet'
+import type { SongBand } from '@/entities/piece'
 import { variationParts, type Style } from '@/entities/pattern'
 import { PLAY_DELAY, type AudioOutput, type PlayHandle } from '@/shared/api/audio'
 import {
@@ -36,14 +36,23 @@ import {
   TICKS_PER_BEAT,
   type Tick,
 } from '@/shared/lib/music'
-import { gainVelocity, SWING_SHARE, type KitPiece, type Sound } from '@/shared/lib/schedule'
+import {
+  gainVelocity,
+  isBassSound,
+  SWING_SHARE,
+  type BassSound,
+  type DrumKit,
+  type KeyboardSound,
+  type KitPiece,
+  type Sound,
+} from '@/shared/lib/schedule'
 import type { Ticker } from '@/shared/lib/ticker'
 
 export interface PlayPlan {
   readonly sheet: ChordSheet
   readonly style: Style
   readonly tempo: number
-  readonly settings: ChordSheetSettings
+  readonly settings: SongBand
   readonly block?: boolean
   readonly silent?: boolean
   readonly arranger?: ArrangerTake
@@ -72,6 +81,8 @@ const TAIL = 3
 const LEGATO = 0.95
 
 const kitPiece = (voice: DrumVoice): KitPiece => voice
+
+type VoicedBand = Band & { readonly bassSound: BassSound; readonly kit: DrumKit }
 
 function swung(tick: Tick): number {
   const beat = Math.floor(tick / TICKS_PER_BEAT) * TICKS_PER_BEAT
@@ -125,7 +136,8 @@ function windowClicks(
 }
 
 function windowSounds(
-  band: Band & { readonly bassInstrument: Style['bass'] },
+  band: VoicedBand,
+  keys: KeyboardSound,
   window: Window,
   seconds: (ticks: Tick) => number,
   swing: boolean,
@@ -146,7 +158,7 @@ function windowSounds(
             at: place(note.startTick),
             duration: length(note.startTick, note.durationTicks),
             velocity: note.velocity,
-            instrument: 'piano' as const,
+            instrument: keys,
           },
         ]
       : [],
@@ -162,7 +174,7 @@ function windowSounds(
                 at: seconds(note.startTick - window.from),
                 duration: length(note.startTick, note.durationTicks),
                 velocity: note.velocity,
-                instrument: band.bassInstrument,
+                instrument: band.bassSound,
               },
             ]
           : [],
@@ -177,6 +189,7 @@ function windowSounds(
                 at: seconds(hit.tick - window.from),
                 piece: kitPiece(hit.voice),
                 velocity: hit.velocity,
+                kit: band.kit,
               },
             ]
           : [],
@@ -190,7 +203,7 @@ interface Arranged {
   readonly style: Style
   readonly block: boolean
   readonly take: ArrangerTake | undefined
-  readonly band: Band & { readonly bassInstrument: Style['bass'] }
+  readonly band: VoicedBand
   readonly windows: readonly Window[]
   readonly marks: readonly ImitatedBar[] | null
   readonly intro: number
@@ -239,7 +252,7 @@ function arranged(plan: PlayPlan, last: Arranged | null): Arranged {
     style,
     block,
     take,
-    band: { ...band, bassInstrument: style.bass },
+    band: { ...band, bassSound: style.bass, kit: style.kit },
     windows: windowsOf(band.bars),
     marks: order?.marks ?? null,
     intro: order?.intro ?? 0,
@@ -257,6 +270,7 @@ export function bandSounds(plan: PlayPlan): {
     const from = seconds(window.from)
     return windowSounds(
       band,
+      plan.settings.sound,
       window,
       seconds,
       style.swing,
@@ -284,10 +298,17 @@ const DRUM_KEYS: Readonly<Record<DrumVoice, number>> = {
   tomMid: 47,
   tomFloor: 43,
 }
-const BASS_PROGRAMS: Readonly<Record<Style['bass'], number>> = {
+const BASS_PROGRAMS: Readonly<Record<BassSound, number>> = {
   bassUpright: 32,
   bassElectric: 33,
 }
+const KEYS_PROGRAMS: Readonly<Record<KeyboardSound, number>> = {
+  piano: 0,
+  electricPiano: 4,
+  organ: 17,
+  churchOrgan: 19,
+}
+const KIT_PROGRAMS: Readonly<Record<DrumKit, number>> = { sticks: 0, brushes: 40 }
 const PIANO_CHANNEL = 0
 const BASS_CHANNEL = 1
 const DRUM_CHANNEL = 9
@@ -306,7 +327,7 @@ export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8
   const fileTick = (tick: number) => Math.round((tick * MIDI_DIVISION * click) / TICKS_PER_BEAT)
   const end = fileTick(band.totalTicks)
   const { count, unit } = meterParts(plan.sheet.meter)
-  const playing = (part: keyof Pick<ChordSheetSettings, 'piano' | 'bass' | 'drums'>) =>
+  const playing = (part: keyof Pick<SongBand, 'piano' | 'bass' | 'drums'>) =>
     plan.settings[part].on && plan.settings[part].level > 0
   const track = (name: string, events: readonly TimedMidiEvent[]): MidiTrack => ({
     events: [{ tick: 0, kind: 'name', text: name }, ...events],
@@ -344,7 +365,19 @@ export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8
       { tick: 0, kind: 'time', count, unit, click },
       { tick: 0, kind: 'tempo', quarters: plan.tempo * click },
     ]),
-    ...(playing('piano') ? [track(names.piano, noteEvents(piano, PIANO_CHANNEL))] : []),
+    ...(playing('piano')
+      ? [
+          track(names.piano, [
+            {
+              tick: 0,
+              kind: 'program',
+              channel: PIANO_CHANNEL,
+              program: KEYS_PROGRAMS[plan.settings.sound],
+            },
+            ...noteEvents(piano, PIANO_CHANNEL),
+          ]),
+        ]
+      : []),
     ...(playing('bass')
       ? [
           track(names.bass, [
@@ -353,15 +386,22 @@ export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8
           ]),
         ]
       : []),
-    ...(playing('drums') ? [track(names.drums, noteEvents(drums, DRUM_CHANNEL))] : []),
+    ...(playing('drums')
+      ? [
+          track(names.drums, [
+            { tick: 0, kind: 'program', channel: DRUM_CHANNEL, program: KIT_PROGRAMS[style.kit] },
+            ...noteEvents(drums, DRUM_CHANNEL),
+          ]),
+        ]
+      : []),
   ])
 }
 
-function mixGain(settings: ChordSheetSettings, sound: Sound): number {
+function mixGain(settings: SongBand, sound: Sound): number {
   const part =
     sound.kind === 'drum'
       ? settings.drums
-      : sound.kind === 'note' && sound.instrument !== undefined && sound.instrument !== 'piano'
+      : sound.kind === 'note' && sound.instrument !== undefined && isBassSound(sound.instrument)
         ? settings.bass
         : sound.kind === 'note'
           ? settings.piano
@@ -466,7 +506,14 @@ export function createChordEngine({
       const following = windows[windows.indexOf(window) + 1]
       const ended = marks?.[window.bar]?.ending === true && following?.bar !== window.bar
       const ringing = ended || (isLast && plays > 0 && pass >= plays - 1)
-      const sounds = windowSounds(band, window, seconds, current.style.swing, ringing ? TAIL : 0)
+      const sounds = windowSounds(
+        band,
+        current.settings.sound,
+        window,
+        seconds,
+        current.style.swing,
+        ringing ? TAIL : 0,
+      )
       if (current.settings.click)
         sounds.push(
           ...windowClicks(

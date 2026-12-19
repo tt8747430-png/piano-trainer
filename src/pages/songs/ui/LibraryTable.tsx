@@ -8,11 +8,11 @@ import { songActions } from './row-actions'
 
 export function LibraryTable({
   page,
-  noFolders,
+  noPlaylists,
   onClear,
 }: {
   page: LibraryPage
-  noFolders: boolean
+  noPlaylists: boolean
   onClear: () => void
 }) {
   const { t } = useTranslation(['songs', 'common'])
@@ -20,8 +20,8 @@ export function LibraryTable({
   const songs = view.groups.flatMap((group) => group.entries)
   return (
     <div className="flex flex-col gap-6">
-      {noFolders || view.folders.length === 0 || select.on ? null : (
-        <LibraryBrowse page={page} moreFolders={null} onClear={onClear} foldersOnly />
+      {noPlaylists || view.playlists.length === 0 || select.on ? null : (
+        <LibraryBrowse page={page} morePlaylists={null} onClear={onClear} playlistsOnly />
       )}
       {songs.length > 0 ? (
         <SongTable

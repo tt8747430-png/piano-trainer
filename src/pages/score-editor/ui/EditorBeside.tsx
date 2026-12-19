@@ -3,12 +3,15 @@ import { useMemo, type ReactNode } from 'react'
 import { useStaffNames, type LayoutRef } from '@/entities/piece'
 import { useSetSearch } from '@/shared/lib'
 import { LaidSheets, SheetMusic, type SheetViewChoice } from '@/widgets/score-view'
-import { arrangeDraft } from '../model/arrange-draft'
-import type { EditSearch } from '../model/edit-search'
-import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import {
+  arrangeDraft,
+  type EditSearch,
+  useEditorState,
+  useScoreEditorContext,
+} from '@/features/edit-score'
 
 const NO_HEADINGS: readonly string[] = []
-const PART_VIEW: SheetViewChoice = { layout: 'page', chordNames: true, lyrics: true, hidden: [] }
+const PART_VIEW: SheetViewChoice = { layout: 'page', chordSymbols: true, lyrics: true, hidden: [] }
 const still = () => {}
 
 function Beside({ beside, children }: { beside: LayoutRef; children: ReactNode }) {

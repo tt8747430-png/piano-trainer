@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { midi, TICKS_PER_BEAT, type OtherVoice, type SpelledNote } from '@/shared/lib/music'
+import { NOTATION_STYLE } from './beams'
 import { scoreToMei } from './mei'
 import { notate } from './notate'
 import type { TimedMusic, TimedNote } from './types'
@@ -124,5 +125,102 @@ describe('four voices on a staff', () => {
       [3, 'down'],
       [4, 'down'],
     ])
+  })
+
+  it('puts a voice-specific dynamic of an up-stem voice above the staff, any other below', () => {
+    const marked = music([
+      {
+        ...note(81, { letter: 'A', accidental: 0 }, 0, 4),
+        marks: { dynamic: 'f', dynamicVoice: true },
+      },
+      { ...note(64, { letter: 'E', accidental: 0 }, 0, 4, 2), marks: { dynamic: 'p' } },
+    ])
+    const mei = scoreToMei(notate(marked))
+    expect(mei).toMatch(/<dynam[^>]*place="above">f</)
+    const shared = scoreToMei(
+      notate(
+        music([
+          { ...note(81, { letter: 'A', accidental: 0 }, 0, 4), marks: { dynamic: 'f' } },
+          note(64, { letter: 'E', accidental: 0 }, 0, 4, 2),
+        ]),
+      ),
+    )
+    expect(shared).toMatch(/<dynam[^>]*place="below">f</)
+    expect(mei).toMatch(/<dynam[^>]*place="below">p</)
+    const alone = scoreToMei(
+      notate(
+        music([{ ...note(81, { letter: 'A', accidental: 0 }, 0, 4), marks: { dynamic: 'f' } }]),
+      ),
+    )
+    expect(alone).toMatch(/<dynam[^>]*place="below">f</)
+  })
+
+  it('puts the dynamics of a staff with lyrics above it, as Dorico and Sibelius do', () => {
+    const sung = scoreToMei(
+      notate(
+        music([
+          {
+            ...note(64, { letter: 'E', accidental: 0 }, 0, 4),
+            marks: { dynamic: 'p' },
+            lyrics: [{ text: 'Glo', hyphen: true, held: 0 }],
+          },
+        ]),
+      ),
+    )
+    expect(sung).toMatch(/<dynam[^>]*place="above">p</)
+  })
+
+  it('draws a staff at the size its layout gives it', () => {
+    const mei = scoreToMei(notate(music([note(64, { letter: 'E', accidental: 0 }, 0, 4)])), {
+      style: { ...NOTATION_STYLE, staffScales: { treble: 75 } },
+    })
+    expect(mei).toMatch(/<staffDef n="1"[^>]* scale="75%"/)
+  })
+
+  it('hides the other voices’ rests when the song asks, as Dorico’s option does', () => {
+    const shown = notate(FOUR).measures[0]?.staves.treble ?? []
+    const hidden = notate(FOUR, { voiceRests: 'hidden' }).measures[0]?.staves.treble ?? []
+    const rests = (voices: typeof shown) =>
+      voices.slice(1).flatMap((voice) => voice.events.filter((event) => event.kind === 'rest'))
+    expect(rests(shown).every((rest) => rest.kind === 'rest' && !rest.hidden)).toBe(true)
+    expect(rests(hidden).length).toBeGreaterThan(0)
+    expect(rests(hidden).every((rest) => rest.kind === 'rest' && rest.hidden)).toBe(true)
+  })
+
+  it('draws a hidden voice rest as a hidden rest, as a deleted rest in Dorico', () => {
+    const two = music([
+      note(72, { letter: 'C', accidental: 0 }, 0, 4),
+      note(64, { letter: 'E', accidental: 0 }, 0, 2, 2),
+    ])
+    const rests = notate({
+      ...two,
+      rests: [
+        {
+          hand: 'rh',
+          startTick: 2 * BEAT,
+          durationTicks: 2 * BEAT,
+          voice: 2,
+          marks: { hidden: ['rest'] },
+        },
+      ],
+    }).measures[0]?.staves.treble?.[1]?.events.filter((event) => event.kind === 'rest')
+    expect(rests?.map((rest) => rest.kind === 'rest' && rest.hidden)).toEqual([true])
+  })
+
+  it('counts a crossed note’s accidental on the staff it is drawn on, as Sibelius’s cross-staff rule', () => {
+    const sharp = { letter: 'F', accidental: 1 } as const
+    const score = notate(
+      music([
+        { ...note(66, sharp, 0, 1), cross: 'below' },
+        { ...note(66, sharp, 1, 1), hand: 'lh' },
+        note(66, sharp, 2, 1),
+      ]),
+    )
+    const accidentals = (staff: 'treble' | 'bass') =>
+      (score.measures[0]?.staves[staff]?.[0]?.events ?? []).flatMap((event) =>
+        event.kind === 'notes' ? event.notes.map((n) => n.accidental) : [],
+      )
+    expect(accidentals('treble')).toEqual([1, 1])
+    expect(accidentals('bass')).toEqual([null])
   })
 })

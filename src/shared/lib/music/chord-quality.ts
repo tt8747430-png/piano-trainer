@@ -81,8 +81,11 @@ export const qualitySpellings = (quality: ChordQuality): readonly string[] => [
 export const qualitiesIn = (family: ChordFamily): readonly ChordQuality[] =>
   CHORD_QUALITIES.filter((quality) => chordFamily(quality) === family)
 
+export const tableIntervalNames = (quality: ChordQuality): readonly IntervalName[] =>
+  entry(quality).intervals
+
 export const tableIntervals = (quality: ChordQuality): readonly LabelledInterval[] =>
-  entry(quality).intervals.map((name) => INTERVALS[name])
+  tableIntervalNames(quality).map((name) => INTERVALS[name])
 
 export const qualityWithIntervals = (
   intervals: readonly { readonly semitones: number }[],

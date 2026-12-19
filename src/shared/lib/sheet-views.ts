@@ -3,6 +3,11 @@ export type SheetView = (typeof SHEET_VIEWS)[number]
 
 export type SheetLayout = SheetView | 'lines'
 
+export interface OwnLayout {
+  readonly layout: SheetView
+  readonly onLayout: (layout: SheetView) => void
+}
+
 export const PAGE = { width: 794, height: 1123, margin: 65 } as const
 
 export const PRINT_SCALE = 26.5 / 40
