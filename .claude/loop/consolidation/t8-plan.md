@@ -425,3 +425,79 @@ draws a system divider; the staff label shows the player's first instrument, not
 start; no section labels "1." on the home staff, no custom section names, no nested divisi; labels are drawn in
 Verovio's italic for `dir`; no command to insert an instrument change by hand (not needed, as Dorico); a song with
 instrument changes exports to MusicXML one staff per instrument.
+
+## Step 8 saved shape (written 2026-12-19, before code)
+
+Dorico (research/dorico/data-model/DATA_MODEL.md §4; options/LAYOUT_OPTIONS.md): a project holds flows, each "a
+complete section of music for a number of instruments" with its own time and key signatures, tempo, bar numbering and
+notation options (`flow.notationOptions`); `flowInfo` holds a flow's title and credits (`{@flowTitle@}`);
+`flowPlayers[]` says who plays. Players, instruments, layouts and the library stay at the project level. Layout
+options: `flowBreakBehaviour` (`kStartNewPageForFlows` in scores and parts, `kNoFlowBreaks` in custom layouts),
+`flowHeadingBehaviour` (`kAlwaysInsertHeadings`), `firstPageBehaviour` (`kUseFirstPageForFirstFlowOnly`),
+`flowFirstSystemIndent`. Bar numbers restart in each flow. Our word: "Movement", ru «часть»; the code name is `Flow`.
+
+- **Song level:** `players`, `groups`, `layouts`, `styles`, credits and title, `recording`, `lyricsOn`, `leadSheet`,
+  `harmonies`, `versions`. **Flow level:** `key`, `meter`, `timeSymbol`, `grouping`, the tempo fields, `pattern`,
+  `lines`, `staves`, `hands`, `ossia`, `handSpans`, `ossiaSpans`, `lyrics`, `words`, `pedal`, `header`, `notation`.
+- `Flow { id ('f1', 'f2'…), title?, players? (omitted = every player), music }`; a song body is `{ …song-level,
+  flows: Flow[] }`, at least one flow.
+- Layouts gain `flows?` (omitted = every flow), `flowBreak?: 'page' | 'none'`, `flowHeading?: boolean`.
+- Step (pieces +1, history +1): today's body moves into `flows: [{ id: 'f1', music }]`; the `movement` bar mark
+  splits a song into flows at that bar, each taking the bar's section label as its title.
+
+## Step 8 done 2026-12-20 (branch worktree-agent-a1b7fbc7544114bd4): songs hold movements, as Dorico's flows
+
+Saved: every song body, saved song, saved version, published version, history moment, shared link and folder song
+is `{ …song-level fields, flows: [{ id, title?, players?, music }] }` (`FLOW_FIELDS` in `types.ts` list the
+flow-level fields; `savedMusic`, `savedPiece`, `readSavedMusic` in `flows.ts`). `LayoutFormat` gains `flows`,
+`flowBreak`, `flowHeading`. The `Mvt` token and `BarMarks.movement` are gone: a movement is a flow, not a bar mark.
+
+In memory a song shows one movement at a time (`ChartPiece.flow?: FlowFocus { id, title?, players?, before: Flow[],
+after: Flow[] }`): the flat fields are the movement shown, the others wait in `before`/`after`, nothing held twice. A
+song of one untitled movement `f1` holds no `flow` at all, so every reader, the engraver, playback and the editor see
+it exactly as before. `focusFlow`/`focusPiece` show another movement; `songFlows`/`flowCasts` list them.
+
+Step `songsHoldFlows` = pieces 41→42 and history 13→14 (`flowsOfMusic` wraps, light, in the read-side
+`sharedMusicInBars` too; `movementsSplit` splits at `Mvt` with the editor's own draft (`flow-split.ts`: bars between,
+key, meter and tempo in force at the split become the movement's), run in the stores' steps and in `readSharedSong`;
+the split stays out of `sharedMusicInBars` because the draft reader would close a cycle through the pattern book).
+Versions inside songs move too. `newLayout` holds no song: nothing to move. The stores now write through
+`write: savedPieces` / `savedHistory`; `musicOfSaved` reads only the flows shape (old saves reach it by the steps).
+
+Catalog: no song held `Mvt`; all 95 chart songs (and `silent`'s Choir version) move into one movement. Migrations:
+`20261220010000_content_schemas_flows.sql` (generated after develop's 240000 French clef schema) and
+`20261220010100_content_flows.sql` (bodies from `flowsOfMusic` on the snapshot, each guarded by its version, `silent`
+by its body as develop's 230000 ru-word migration leaves it; batch `t8-flows` in `private.content_rollback`; stops if
+any non-progression piece lacks `flows`); backup `piano-data/archive/backups/database/2026-12-20-flows/`. ajv: all
+635 snapshot bodies pass with the 95 migrated (the 95 old bodies are refused), a two-movement body with layout
+options passes, empty `flows` and an unknown `flowBreak` are refused. Not applied.
+
+Proof: catalog MEI (96: 95 songs + `silent/choir`; parse → musicOf → readDraft → draftMusic → notate(score layout)
+→ scoreToMei), develop 26116ab1e vs this branch: 96/96 byte-identical, no errors; with the migrated bodies: 96/96
+identical, and each migrated body parses to the same piece as the old one. Tests: `flows-step.test.ts` (the step,
+the split, the store and history carry-forward, the write), `flows.test.ts` (focus, add, rename, move, delete,
+split, saved catalog body), `layout-flows.test.ts`, `files/model/movements-files.test.ts` (MusicXML per movement,
+movement titles read). Checks: tsc -b clean, lint on the changed files clean, cycles clean, unit 1234 passed (2
+expected fails). Browser suites not run (the owner's rule: once before main).
+
+Built, as Dorico:
+- **Player:** a Movement page in the player's settings when a song has several (the `flow` search param, kept with
+  the others; choosing one clears `bar` and `loop`); the player opens the first movement when none is chosen, and
+  everything in it (score, playback, practice, loops) is that movement.
+- **Editor:** Players › Movements list (show, New movement, Rename, Move earlier/later, Delete), the caret in the
+  movement shown (switching puts it at the start); New movement in the bar palette now splits the
+  movement at the chosen bar into a new one. Undo crosses movements (the draft holds the focus).
+- **Export:** PDF/pictures engrave each movement on its own (bar numbers afresh), each later movement from a new page
+  with its title as the First page's heading (none when `flowHeading` is false), page numbers running on; a layout's
+  `flows` chooses which. MusicXML: one file per movement in a zip, `work-title` the song, `movement-title` the
+  movement. Import: a file whose `movement-title` differs from its `work-title` gives the movement its title.
+- Strings: en "Movements", "New movement", "Movement {{n}}", "Movement title"; ru «Части», «Новая часть», «Часть
+  {{n}}», «Название части».
+
+Left: `flowBreak: 'none'` still breaks the page (movements are engraved apart, so two cannot share a page yet); no
+flow-heading page template frame of its own (a later movement's heading is the First template's title); a movement's
+`players` is saved and read but no layout or engraving leaves non-playing players out yet, and the editor has no
+control for it; practice progress, annotations and loops are still counted per song, not per movement; MIDI and audio
+export the movement shown, not every movement in order; a MusicXML opus or several files do not import as one song of
+movements; the page view and the player's score show one movement (no joined view); a lesson example edits only its
+one movement; per-movement credits (`header`) show only the first movement's in the title block.
