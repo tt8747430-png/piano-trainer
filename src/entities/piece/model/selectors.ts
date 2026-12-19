@@ -3,7 +3,7 @@ import { transposition, type ChordSize, type SpelledNote } from '@/shared/lib/mu
 import type { Parsed } from '@/shared/lib/schema'
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import { parseCollectionSong, parsePieceRecord, type CollectionSong } from './piece-schema'
-import { recordingOf } from './recording-file'
+import { recordingsOf } from './recording-file'
 import { asChartPiece } from './degree-chart'
 import { factsOf } from './facts'
 import type { PieceMusic } from './music'
@@ -35,11 +35,13 @@ const entryIdOf = (entry: SongCollectionPlan['entries'][number]): string =>
 function parseCollectionPiece(id: string, body: unknown): Parsed<Piece> {
   const parsed = parsePieceRecord(body)
   if (!parsed.ok) return parsed
-  const { recording, ...record } = parsed.value
+  const { recordings, defaultRecording, ...record } = parsed.value
   if (record.id !== id)
     return { ok: false, field: 'id', problem: `Expected "${id}" but received "${record.id}"` }
-  const played = recordingOf(recording)
-  return { ok: true, value: played ? { ...record, recording: played } : record }
+  const played = recordingsOf(recordings)
+  if (played.length === 0) return { ok: true, value: record }
+  const chosen = played.some((each) => each.id === defaultRecording) ? { defaultRecording } : {}
+  return { ok: true, value: { ...record, recordings: played, ...chosen } }
 }
 
 function parseCollectionSongIn(
@@ -250,10 +252,11 @@ export function publishedVersionOf(pieceId: string, version: string): PublishedV
     : undefined
 }
 
-export const selectRecordingSync = (
-  state: Pick<PiecesState, 'recordingSync'>,
-  id: string,
-): number => state.recordingSync[id] ?? 0
+export const selectRecordingOffset = (
+  state: Pick<PiecesState, 'recordingOffsets'>,
+  pieceId: string,
+  recordingId: string,
+): number => state.recordingOffsets[pieceId]?.[recordingId] ?? 0
 
 export const choosableChordSize = (piece: Piece): ChordSize | null =>
   isDegreePiece(piece) && piece.chordSize.choosable ? piece.chordSize.default : null

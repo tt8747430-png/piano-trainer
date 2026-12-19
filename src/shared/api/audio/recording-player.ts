@@ -50,13 +50,18 @@ export function createRecordingPlayer({
     return made
   }
   const schedule = (target: RecordingVoice, play: Queued) => {
-    const output = Math.max(play.at, now())
+    const [first] = play.legs
+    if (!first) return
+    const output = Math.max(first.at, now())
+    const current = play.legs.findLast((leg) => leg.at <= output) ?? first
     target.play({
       output,
-      input: play.offset + (output - play.at) * play.rate,
-      rate: play.rate,
+      input: current.offset + (output - current.at) * current.rate,
+      rate: current.rate,
       semitones: play.semitones,
     })
+    for (const leg of play.legs.filter((each) => each.at > output))
+      target.play({ output: leg.at, input: leg.offset, rate: leg.rate, semitones: play.semitones })
     target.volume(volumeOf(play))
   }
   const tick = () => {
@@ -79,7 +84,7 @@ export function createRecordingPlayer({
       const queued: Queued = { ...play, src, volume }
       const before = latest
       latest = queued
-      if (before && before.src !== src) ready.get(before.src)?.pause(play.at)
+      if (before && before.src !== src) ready.get(before.src)?.pause(play.legs[0]?.at ?? now())
       void voice(src).then((target) => {
         if (target && latest === queued) schedule(target, queued)
       })
