@@ -33,8 +33,25 @@ describe('Roman numerals of chromatic chords', () => {
   it('names an applied half-diminished chord: C♯ø7 to Dm in C is viiø7/ii', () => {
     expect(numerals('C C#m7b5 Dm', 'C')).toBe('I viiø7/ii ii')
   })
+  it('names the augmented sixths before V: German, French, Italian', () => {
+    expect(numerals('Ab7 G Cm', 'Cm')).toBe('Ger+6 V i')
+    expect(numerals('Ab7b5 G C', 'C')).toBe('Fr+6 V I')
+  })
+  it('names a tritone substitute: D♭7 to C is subV7, A♭7 to G in C is subV7/V', () => {
+    expect(numerals('Dm7 Db7 Cmaj7', 'C')).toBe('ii7 subV7 Imaj7')
+    expect(numerals('C Ab7 G', 'C')).toBe('I subV7/V V')
+  })
   it('names the Neapolitan sixth: D♭/F in C minor is N6', () => {
     expect(numerals('Db/F G7 Cm', 'Cm')).toBe('N6 V7 i')
+  })
+})
+
+describe('a written tritone substitute', () => {
+  it('reads subV7 and subV7/V and writes them back the same', () => {
+    for (const written of ['subV7', 'subV7/V']) {
+      const numeral = parseNumeral(written)
+      expect(numeral && numeralText(numeral)).toBe(written)
+    }
   })
 })
 

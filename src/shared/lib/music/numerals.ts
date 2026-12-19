@@ -25,6 +25,9 @@ import {
 import { availableTensions } from './chord-quality'
 import type { Tone } from './tone'
 
+export const NAMED_NUMERALS = ['it', 'fr', 'ger', 'subV'] as const
+export type NamedNumeral = (typeof NAMED_NUMERALS)[number]
+
 export interface Numeral {
   readonly degree: number
   readonly shift: -1 | 0 | 1
@@ -32,6 +35,13 @@ export interface Numeral {
   readonly of?: AppliedDegree
   readonly bass?: NumeralBass
   readonly upTo?: GrowthStop
+  readonly named?: NamedNumeral
+}
+
+const SIXTH_NAMES: Readonly<Record<Exclude<NamedNumeral, 'subV'>, string>> = {
+  it: 'It+6',
+  fr: 'Fr+6',
+  ger: 'Ger+6',
 }
 
 type GrowthStop = Exclude<ChordSize, 'ninths'>
@@ -144,6 +154,11 @@ function readDegree(
 }
 
 export function parseNumeral(written: string): Numeral | null {
+  const read = parsedNumeral(written)
+  return read && /^subV/.test(written) ? { ...read, named: 'subV' } : read
+}
+
+function parsedNumeral(written: string): Numeral | null {
   const token = unaliased(written)
   const applied = APPLIED.exec(token)
   if (applied) {
@@ -214,6 +229,11 @@ const isNeapolitan = (numeral: Numeral): boolean =>
 
 export function numeralText(numeral: Numeral): string {
   if (isNeapolitan(numeral)) return numeral.bass ? 'N6' : 'N'
+  if (numeral.named && numeral.named !== 'subV') return SIXTH_NAMES[numeral.named]
+  if (numeral.named === 'subV') {
+    const own = `subV${qualitySuffix(numeral.quality)}`
+    return numeral.of ? `${own}/${appliedText(numeral.of)}` : own
+  }
   const sign = numeral.shift < 0 ? '♭' : numeral.shift > 0 ? '♯' : ''
   const roman = ROMAN_NUMERALS[numeral.degree] ?? ''
   const tail = isTableQuality(numeral.quality) ? LOWER_TAILS.get(numeral.quality) : undefined
