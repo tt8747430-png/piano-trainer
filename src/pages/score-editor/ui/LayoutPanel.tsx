@@ -59,6 +59,8 @@ import {
   BEAM_SLANTS,
   SLUR_CURVATURES,
   ENGRAVING_RANGE,
+  MULTI_REST_STYLES,
+  type EngravingMeasure,
   type TextFont,
   isBuiltInTemplate,
   knownTemplates,
@@ -121,12 +123,28 @@ type Group =
   | 'beams'
   | 'tuplets'
   | 'engraving'
+  | 'markPlacement'
   | 'accidentals'
   | 'barNumbers'
   | 'chords'
   | 'lyrics'
   | 'text'
   | 'font'
+
+const LINE_MEASURES = [
+  'stemThickness',
+  'tieThickness',
+  'slurThickness',
+  'graceScale',
+  'ledgerThickness',
+  'ledgerLength',
+] satisfies readonly EngravingMeasure[]
+const MARK_MEASURES = [
+  'articulationDistance',
+  'dynamicsDistance',
+  'hairpinThickness',
+  'hairpinOpening',
+] satisfies readonly EngravingMeasure[]
 
 const useNumber = () => {
   const locale = useLocale()
@@ -955,27 +973,16 @@ export function LayoutPanel() {
           'engraving',
           `${t(`layout.beamSlantChoices.${layout.beamSlant}`)} · ${t(`layout.slurCurvatureChoices.${layout.slurCurvature}`)}`,
           <>
-            <NumberSlider
-              label={t('layout.stemThickness')}
-              unit={t('layout.units.spaces')}
-              range={ENGRAVING_RANGE.stemThickness}
-              value={layout.stemThickness}
-              onChange={(stemThickness) => setRule({ stemThickness })}
-            />
-            <NumberSlider
-              label={t('layout.tieThickness')}
-              unit={t('layout.units.spaces')}
-              range={ENGRAVING_RANGE.tieThickness}
-              value={layout.tieThickness}
-              onChange={(tieThickness) => setRule({ tieThickness })}
-            />
-            <NumberSlider
-              label={t('layout.slurThickness')}
-              unit={t('layout.units.spaces')}
-              range={ENGRAVING_RANGE.slurThickness}
-              value={layout.slurThickness}
-              onChange={(slurThickness) => setRule({ slurThickness })}
-            />
+            {LINE_MEASURES.map((measure) => (
+              <NumberSlider
+                key={measure}
+                label={t(`layout.engravingMeasures.${measure}`)}
+                unit={t(measure === 'graceScale' ? 'layout.units.percent' : 'layout.units.spaces')}
+                range={ENGRAVING_RANGE[measure]}
+                value={layout[measure]}
+                onChange={(value) => setRule({ [measure]: value })}
+              />
+            ))}
             <span>{t('layout.beamSlant')}</span>
             <Choice
               look="rows"
@@ -998,6 +1005,33 @@ export function LayoutPanel() {
               }))}
               onChange={(slurCurvature) => setRule({ slurCurvature })}
             />
+            <span>{t('layout.multiRestStyle')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.multiRestStyle')}
+              value={layout.multiRestStyle}
+              options={MULTI_REST_STYLES.map((each) => ({
+                value: each,
+                label: t(`layout.multiRestStyleChoices.${each}`),
+              }))}
+              onChange={(multiRestStyle) => setRule({ multiRestStyle })}
+            />
+          </>,
+        )}
+        {fold(
+          'markPlacement',
+          `${number(layout.dynamicsDistance)} ${t('layout.units.spaces')}`,
+          <>
+            {MARK_MEASURES.map((measure) => (
+              <NumberSlider
+                key={measure}
+                label={t(`layout.engravingMeasures.${measure}`)}
+                unit={t('layout.units.spaces')}
+                range={ENGRAVING_RANGE[measure]}
+                value={layout[measure]}
+                onChange={(value) => setRule({ [measure]: value })}
+              />
+            ))}
           </>,
         )}
         {fold(

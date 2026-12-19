@@ -29,4 +29,24 @@ describe('engraving options, as Dorico’s Engraving Options', () => {
     })
     expect(notationStyleOf(undefined, undefined).tieThickness).toBe(NOTATION_STYLE.tieThickness)
   })
+
+  it('keeps notes, rests and marks: grace size, ledger lines, multi-bar rests, dynamics', () => {
+    const rules = savedNotation({
+      graceScale: 60,
+      ledgerThickness: 0.2,
+      multiRestStyle: 'symbols',
+      dynamicsDistance: 2,
+      hairpinOpening: 2,
+      articulationDistance: 5,
+    })
+    expect(rules).toEqual({
+      graceScale: 60,
+      ledgerThickness: 0.2,
+      multiRestStyle: 'symbols',
+      dynamicsDistance: 2,
+      hairpinOpening: 2,
+      articulationDistance: 2,
+    })
+    expect(v.is(notationRulesSchema, rules)).toBe(true)
+  })
 })

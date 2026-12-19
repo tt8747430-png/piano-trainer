@@ -491,6 +491,7 @@
       "beams": "Beam groups",
       "tuplets": "Tuplets",
       "engraving": "Engraving",
+      "markPlacement": "Dynamics and articulations",
       "accidentals": "Accidentals",
       "barNumbers": "Bar numbers",
       "chords": "Chord symbols",
@@ -547,7 +548,8 @@
     "units": {
       "mm": "mm",
       "spaces": "spaces",
-      "points": "pt"
+      "points": "pt",
+      "percent": "%"
     },
     "chordPrint": {
       "majorSeventh": "Major seventh",
@@ -667,9 +669,6 @@
     "resetDone": "Layout reset",
     "useForNew": "Use for new songs",
     "usedForNew": "New songs will use this layout",
-    "stemThickness": "Stem thickness",
-    "tieThickness": "Tie thickness",
-    "slurThickness": "Slur thickness",
     "beamSlant": "Beams",
     "beamSlantChoices": {
       "slanted": "Slanted",
@@ -679,6 +678,23 @@
     "slurCurvatureChoices": {
       "curved": "Curved",
       "flat": "Flatter"
+    },
+    "engravingMeasures": {
+      "stemThickness": "Stem thickness",
+      "tieThickness": "Tie thickness",
+      "slurThickness": "Slur thickness",
+      "graceScale": "Grace note size",
+      "ledgerThickness": "Ledger line thickness",
+      "ledgerLength": "Ledger line extension",
+      "articulationDistance": "Articulation distance from the note",
+      "dynamicsDistance": "Dynamics distance from the staff",
+      "hairpinThickness": "Hairpin thickness",
+      "hairpinOpening": "Hairpin opening"
+    },
+    "multiRestStyle": "Multi-bar rests",
+    "multiRestStyleChoices": {
+      "hBar": "H-bar",
+      "symbols": "Rest symbols"
     }
   },
   "panel": {

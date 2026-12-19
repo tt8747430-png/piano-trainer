@@ -499,6 +499,7 @@
       "beams": "Группировка вязок",
       "tuplets": "Иррациональные группы",
       "engraving": "Гравировка",
+      "markPlacement": "Динамика и штрихи",
       "accidentals": "Знаки альтерации",
       "barNumbers": "Номера тактов",
       "chords": "Обозначения аккордов",
@@ -555,7 +556,8 @@
     "units": {
       "mm": "мм",
       "spaces": "пром.",
-      "points": "пт"
+      "points": "пт",
+      "percent": "%"
     },
     "chordPrint": {
       "majorSeventh": "Большой мажорный септаккорд",
@@ -675,9 +677,6 @@
     "resetDone": "Макет сброшен",
     "useForNew": "Для новых песен",
     "usedForNew": "Новые песни получат этот макет",
-    "stemThickness": "Толщина штиля",
-    "tieThickness": "Толщина связующей лиги",
-    "slurThickness": "Толщина лиги",
     "beamSlant": "Вязки",
     "beamSlantChoices": {
       "slanted": "С наклоном",
@@ -687,6 +686,23 @@
     "slurCurvatureChoices": {
       "curved": "Изогнутые",
       "flat": "Пологие"
+    },
+    "engravingMeasures": {
+      "stemThickness": "Толщина штиля",
+      "tieThickness": "Толщина связующей лиги",
+      "slurThickness": "Толщина лиги",
+      "graceScale": "Размер форшлагов",
+      "ledgerThickness": "Толщина добавочных линеек",
+      "ledgerLength": "Выступ добавочных линеек",
+      "articulationDistance": "Расстояние штрихов от ноты",
+      "dynamicsDistance": "Расстояние динамики от нотного стана",
+      "hairpinThickness": "Толщина вилок",
+      "hairpinOpening": "Раствор вилок"
+    },
+    "multiRestStyle": "Многотактовые паузы",
+    "multiRestStyleChoices": {
+      "hBar": "Горизонтальная черта",
+      "symbols": "Знаками пауз"
     }
   },
   "panel": {

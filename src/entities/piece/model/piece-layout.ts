@@ -47,6 +47,9 @@ import {
   BEAM_SLANTS,
   SLUR_CURVATURES,
   ENGRAVING_RANGE,
+  ENGRAVING_MEASURES,
+  MULTI_REST_STYLES,
+  type MultiRestStyle,
   type BeamSlant,
   type SlurCurvature,
 } from '@/shared/lib/notation'
@@ -141,6 +144,14 @@ export interface NotationRules {
   readonly tieThickness?: number
   readonly slurThickness?: number
   readonly slurCurvature?: SlurCurvature
+  readonly graceScale?: number
+  readonly ledgerThickness?: number
+  readonly ledgerLength?: number
+  readonly articulationDistance?: number
+  readonly dynamicsDistance?: number
+  readonly hairpinThickness?: number
+  readonly hairpinOpening?: number
+  readonly multiRestStyle?: MultiRestStyle
 }
 
 export const VOICE_RESTS = ['shown', 'hidden'] as const
@@ -166,6 +177,14 @@ const STANDARD_NOTATION: FullNotation = {
   tieThickness: NOTATION_STYLE.tieThickness,
   slurThickness: NOTATION_STYLE.slurThickness,
   slurCurvature: NOTATION_STYLE.slurCurvature,
+  graceScale: NOTATION_STYLE.graceScale,
+  ledgerThickness: NOTATION_STYLE.ledgerThickness,
+  ledgerLength: NOTATION_STYLE.ledgerLength,
+  articulationDistance: NOTATION_STYLE.articulationDistance,
+  dynamicsDistance: NOTATION_STYLE.dynamicsDistance,
+  hairpinThickness: NOTATION_STYLE.hairpinThickness,
+  hairpinOpening: NOTATION_STYLE.hairpinOpening,
+  multiRestStyle: NOTATION_STYLE.multiRestStyle,
 }
 
 export const NOTATION_RULES = [
@@ -183,6 +202,14 @@ export const NOTATION_RULES = [
   'tieThickness',
   'slurThickness',
   'slurCurvature',
+  'graceScale',
+  'ledgerThickness',
+  'ledgerLength',
+  'articulationDistance',
+  'dynamicsDistance',
+  'hairpinThickness',
+  'hairpinOpening',
+  'multiRestStyle',
 ] as const satisfies readonly (keyof NotationRules)[]
 
 export type CondenseGroups = readonly (readonly string[])[]
@@ -294,11 +321,11 @@ export function savedNotation(saved: unknown): NotationRules | undefined {
   keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
   keep('unisons', oneOf(UNISONS, saved.unisons))
   keep('voiceRests', oneOf(VOICE_RESTS, saved.voiceRests))
-  keep('stemThickness', inRange(saved.stemThickness, ENGRAVING_RANGE.stemThickness))
+  for (const measure of ENGRAVING_MEASURES)
+    keep(measure, inRange(saved[measure], ENGRAVING_RANGE[measure]))
   keep('beamSlant', oneOf(BEAM_SLANTS, saved.beamSlant))
-  keep('tieThickness', inRange(saved.tieThickness, ENGRAVING_RANGE.tieThickness))
-  keep('slurThickness', inRange(saved.slurThickness, ENGRAVING_RANGE.slurThickness))
   keep('slurCurvature', oneOf(SLUR_CURVATURES, saved.slurCurvature))
+  keep('multiRestStyle', oneOf(MULTI_REST_STYLES, saved.multiRestStyle))
   const stems = savedVoiceStems(saved.voiceStems)
   if (stems) kept.voiceStems = stems
   return Object.keys(kept).length > 0 ? kept : undefined
@@ -478,6 +505,14 @@ export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.st
   tieThickness: v.optional(within(ENGRAVING_RANGE.tieThickness)),
   slurThickness: v.optional(within(ENGRAVING_RANGE.slurThickness)),
   slurCurvature: v.optional(v.picklist(SLUR_CURVATURES)),
+  graceScale: v.optional(within(ENGRAVING_RANGE.graceScale)),
+  ledgerThickness: v.optional(within(ENGRAVING_RANGE.ledgerThickness)),
+  ledgerLength: v.optional(within(ENGRAVING_RANGE.ledgerLength)),
+  articulationDistance: v.optional(within(ENGRAVING_RANGE.articulationDistance)),
+  dynamicsDistance: v.optional(within(ENGRAVING_RANGE.dynamicsDistance)),
+  hairpinThickness: v.optional(within(ENGRAVING_RANGE.hairpinThickness)),
+  hairpinOpening: v.optional(within(ENGRAVING_RANGE.hairpinOpening)),
+  multiRestStyle: v.optional(v.picklist(MULTI_REST_STYLES)),
   voiceStems: v.optional(
     v.strictObject({
       1: v.optional(v.picklist(STEM_WAYS)),

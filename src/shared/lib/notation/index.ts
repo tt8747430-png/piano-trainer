@@ -84,6 +84,10 @@ export {
   BEAM_SLANTS,
   SLUR_CURVATURES,
   ENGRAVING_RANGE,
+  ENGRAVING_MEASURES,
+  MULTI_REST_STYLES,
+  type MultiRestStyle,
+  type EngravingMeasure,
   type BeamSlant,
   type SlurCurvature,
 } from './beams'

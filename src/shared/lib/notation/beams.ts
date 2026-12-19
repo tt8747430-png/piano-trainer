@@ -43,6 +43,14 @@ export interface NotationStyle {
   readonly tieThickness: number
   readonly slurThickness: number
   readonly slurCurvature: SlurCurvature
+  readonly graceScale: number
+  readonly ledgerThickness: number
+  readonly ledgerLength: number
+  readonly articulationDistance: number
+  readonly dynamicsDistance: number
+  readonly hairpinThickness: number
+  readonly hairpinOpening: number
+  readonly multiRestStyle: MultiRestStyle
 }
 
 export const BEAM_SLANTS = ['slanted', 'flat'] as const
@@ -54,7 +62,29 @@ export const ENGRAVING_RANGE = {
   stemThickness: { min: 0.06, max: 0.24, step: 0.02, standard: 0.12 },
   tieThickness: { min: 0.1, max: 0.5, step: 0.05, standard: 0.25 },
   slurThickness: { min: 0.1, max: 0.5, step: 0.05, standard: 0.2 },
+  graceScale: { min: 50, max: 100, step: 5, standard: 75 },
+  ledgerThickness: { min: 0.06, max: 0.24, step: 0.01, standard: 0.15 },
+  ledgerLength: { min: 0.1, max: 0.5, step: 0.01, standard: 0.27 },
+  articulationDistance: { min: 0, max: 2, step: 0.25, standard: 0.5 },
+  dynamicsDistance: { min: 0.5, max: 8, step: 0.5, standard: 3 },
+  hairpinThickness: { min: 0.05, max: 0.4, step: 0.01, standard: 0.17 },
+  hairpinOpening: { min: 0.5, max: 4, step: 0.25, standard: 1.5 },
 } as const
+export type EngravingMeasure = keyof typeof ENGRAVING_RANGE
+export const ENGRAVING_MEASURES = [
+  'stemThickness',
+  'tieThickness',
+  'slurThickness',
+  'graceScale',
+  'ledgerThickness',
+  'ledgerLength',
+  'articulationDistance',
+  'dynamicsDistance',
+  'hairpinThickness',
+  'hairpinOpening',
+] satisfies readonly EngravingMeasure[]
+export const MULTI_REST_STYLES = ['hBar', 'symbols'] as const
+export type MultiRestStyle = (typeof MULTI_REST_STYLES)[number]
 
 export const NOTATION_STYLE: NotationStyle = {
   beams: 'timeSignature',
@@ -70,6 +100,14 @@ export const NOTATION_STYLE: NotationStyle = {
   tieThickness: ENGRAVING_RANGE.tieThickness.standard,
   slurThickness: ENGRAVING_RANGE.slurThickness.standard,
   slurCurvature: 'curved',
+  graceScale: ENGRAVING_RANGE.graceScale.standard,
+  ledgerThickness: ENGRAVING_RANGE.ledgerThickness.standard,
+  ledgerLength: ENGRAVING_RANGE.ledgerLength.standard,
+  articulationDistance: ENGRAVING_RANGE.articulationDistance.standard,
+  dynamicsDistance: ENGRAVING_RANGE.dynamicsDistance.standard,
+  hairpinThickness: ENGRAVING_RANGE.hairpinThickness.standard,
+  hairpinOpening: ENGRAVING_RANGE.hairpinOpening.standard,
+  multiRestStyle: 'hBar',
 }
 
 interface BeamPlan {

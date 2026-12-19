@@ -36,7 +36,7 @@ export interface PageSetup {
 const PER_MM = 10
 const LYRIC_SIZE = 4.5
 
-const LINES = { staffLineWidth: 0.26, ledgerLineThickness: 0.29 } as const
+const LINES = { staffLineWidth: 0.26 } as const
 
 const HALF_SPACES = 2
 const CROTCHET_FOUR_SPACES = 0.41
@@ -44,15 +44,24 @@ const CROTCHET_FOUR_SPACES = 0.41
 const ENGRAVING = {
   spacingNonLinear: 0.5,
   tieMinLength: 1.5 * HALF_SPACES,
-  topMarginArtic: 0.5 * HALF_SPACES,
-  bottomMarginArtic: 0.5 * HALF_SPACES,
-  hairpinThickness: HALF_SPACES / 6,
-  dynamDist: 3 * HALF_SPACES,
 } as const
 
 function engravingOf(style: NotationStyle | undefined): Record<string, unknown> {
-  const { stemThickness, beamSlant, tieThickness, slurThickness, slurCurvature } =
-    style ?? NOTATION_STYLE
+  const {
+    stemThickness,
+    beamSlant,
+    tieThickness,
+    slurThickness,
+    slurCurvature,
+    graceScale,
+    ledgerThickness,
+    ledgerLength,
+    articulationDistance,
+    dynamicsDistance,
+    hairpinThickness,
+    hairpinOpening,
+    multiRestStyle,
+  } = style ?? NOTATION_STYLE
   const flat = slurCurvature === 'flat'
   return {
     ...ENGRAVING,
@@ -66,6 +75,15 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
     slurEndpointThickness: Math.min(THICKEST_END, slurThickness * SLUR_END_SHARE * HALF_SPACES),
     slurCurveFactor: flat ? FLAT_SLUR_CURVE : 1,
     beamMaxSlope: beamSlant === 'flat' ? 0 : BEAM_SLOPE,
+    graceFactor: graceScale / 100,
+    ledgerLineThickness: ledgerThickness * HALF_SPACES,
+    ledgerLineExtension: ledgerLength * HALF_SPACES,
+    topMarginArtic: articulationDistance * HALF_SPACES,
+    bottomMarginArtic: articulationDistance * HALF_SPACES,
+    dynamDist: dynamicsDistance * HALF_SPACES,
+    hairpinThickness: hairpinThickness * HALF_SPACES,
+    hairpinSize: hairpinOpening * HALF_SPACES,
+    multiRestStyle: multiRestStyle === 'symbols' ? 'symbols' : 'default',
   }
 }
 
