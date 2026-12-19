@@ -329,3 +329,99 @@ own header height; frame text boxes place frames (head or foot, side, row) but V
 the engraver does not honour written lines as systems (it balances systems itself, as before; changing that
 changes every catalog song's MEI); a tie, slur or ottava crossing a frame break or overridden page is cut there;
 the phone page (one scrolling page) still shows only the copyright at its foot.
+## Step 7 saved shape (written 2026-12-19, before code)
+
+Read: Dorico `DATA_MODEL.md` §3 (a player's `instruments[]`; a section player can divide; Dorico inserts instrument
+change labels when the player switches), §4.1 (`flowPlayerInstruments[].staveStreamInfos[]`: each instrument owns its
+own stave streams, a divided staff's extra streams carry a `divisiIndex`); `LAYOUT_OPTIONS.md`
+`playerInstrumentTransitionOptions` (`shouldInsertTransitions` true, `instrumentChangeLabelType` kTo,
+`showWarningLabels` true, `showInstrumentChangeLabelAtStartOfFlows` false in the full score) and `divisiLayoutOptions`
+(`showDivisiLabels` true, section names and numbers shown in the score, not in parts, `divisiStaveGapType` kStave);
+`paragraph.instrumentchangelabels` (Academico, 12 staff-relative, left); `Edit.AddDivisi`. Sibelius
+(`EDITING_BY_OBJECT.md` 4.17, `NOTATIONS.md`): an instrument change is an object placed at a note that changes sound,
+name and clef, with a warning "To …" at the last note of the previous instrument (`text.staff.instrumentchange` and
+`…warning`). MuseScore 4 (from its source, `engraving/dom/instrchange.*`, `part.h`): a Part keeps
+`InstrumentList`, a map tick → Instrument, and an InstrumentChange element at the tick switches it; divisi is done
+with extra (hidden-when-empty) staves. Chosen: Dorico's model (each instrument owns its staves, the switch follows the
+music, no saved change mark), not MuseScore's (one staff whose instrument changes by a mark).
+
+1. **Instruments.** `Player.instruments: readonly PlayerInstrument[]` (1 to 8) replaces `Player.instrument` and
+   `Player.staves`: `PlayerInstrument { instrument: Instrument, staves: readonly StaffId[], name?: StaffName,
+   divisi?: Divisi }`. The first is the player's opening instrument (today's instrument and staves). Each
+   instrument's staves are ordinary staves of the song (`staves[n]`, Dorico's instrument stave streams) holding that
+   instrument's music. `playerStaves(player)` lists all of them (instruments in order, each with its division staves).
+   No bar mark for the switch (the plan's `instrument?: { player, index }` is dropped, as Dorico saves none): in a
+   layout that allows instrument changes, a player whose instruments each have the same number of single staves at
+   the same transposition is drawn on its first instrument's staves; from each bar where another instrument's music
+   starts, that instrument's music is drawn there with its clef, its name above the staff at the change and
+   "To <name>" above the previous instrument's last note (Dorico's kTo label and warning). If two instruments sound
+   in the same bar, the player keeps a staff per instrument in that layout. Layout option
+   `LayoutFormat.instrumentChanges?: 'allow' | 'ownStaff'` (Dorico's Layout Options › Players › Instrument changes:
+   allow instrument changes, the default, or show each instrument on its own staff).
+2. **Divisi.** `PlayerInstrument.divisi?: { staves: readonly SingleStaff[], changes: readonly { bar: number,
+   parts: number }[] }` on a section player's one-staff instrument: `staves` are the extra division staves 2..N
+   (ordinary staves of the song right after the home staff, Dorico's extra stave streams with divisiIndex 1..);
+   `changes` are Dorico's divisi changes in bar order: from `bar` (1-based written bar, as spans' `BarBeat.bar`) the
+   staff is divided into `parts` (2..N) or back in unison (`parts: 1`). Song text: each division staff is a staff's
+   notes text over the whole song like any other (rests outside the divided bars); the changes are fields of the
+   player, not tokens. Engraving (Dorico's divisiLayoutOptions defaults): division staves are drawn only in systems
+   where divided (MEI `scoreDef@optimize`, Verovio hides the staves with nothing to play), the home staff shows
+   "div." at a divisi change and "unis." where it returns, the division staves are labelled "2.", "3."… (section
+   numbers); outside divided bars a division staff's music is not drawn. Playback plays every staff.
+3. **Step** `instrumentsOfPlayers` (pieces 38→39, history 10→11, the read-side `sharedMusicInBars`, versions inside
+   songs): each saved player `{ instrument, staves }` becomes `{ instruments: [{ instrument, staves }] }`. newLayout
+   holds no players: nothing to move there.
+4. **Catalog:** one body holds players (`silent`, its Choir version): a content migration rewrites it by the same
+   step, guarded by the row's version, backed up in `private.content_rollback` and under
+   `piano-data/archive/backups/database/2026-12-19-player-instruments/`.
+## Step 7 done 2026-12-19 (branch worktree-agent-a105ba06038f60281): instrument changes and divisi as Dorico's
+
+Saved (as the step-7 saved shape above): `Player.instruments: PlayerInstrument[]` (`{ instrument, staves, name?,
+divisi? }`, 1 to 8) replaces `instrument` and `staves`; `divisi: { staves, changes: { bar, parts }[] }` on a one-staff
+instrument; `LayoutFormat.instrumentChanges?: 'allow' | 'ownStaff'` (default allow). `playerStaves(player)` lists a
+player's staves (each instrument's, then its division staves). Step `instrumentsOfPlayers` = pieces 39→40
+(`playersHoldInstruments`) and history 11→12, after develop's key-rename step 38→39 / 10→11; also in the read-side
+`sharedMusicInBars` and versions inside songs (newLayout holds no players).
+
+Catalog: one body held players (`silent`, its Choir version). Migrations: `20261219200000_content_schemas_instruments.sql`
+(generated; numbered after develop's 150000-190000 schema migrations, which replace the whole schema table, so it must
+run last) and `20261219200100_content_player_instruments.sql` (the step's output for `silent`, guarded by version
+`398c4d272018e99c`, batch `t8-instruments` in `private.content_rollback`, fails if any piece still holds player
+`staves`); backup `piano-data/archive/backups/database/2026-12-19-player-instruments/`. ajv: all 635 snapshot bodies
+pass with `silent` migrated (634 + the old `silent` refused before), a body with divisi, a second instrument and
+`instrumentChanges` passes, `instrumentChanges: 'never'` is refused. Not applied.
+
+Proof: catalog MEI (96 songs and versions; parsePieceRecord → readDraft → draftMusic → notate(score layout) →
+scoreToMei, catalog content kept), base 92dddb21a (and again e244230a7 after the last rebase) vs this branch with the layout words passed: 96/96 byte-identical, no
+errors; with `silent` migrated by the step: 96/96 identical. Tests: the step and its store carry-forward
+(`instruments-step.test.ts`, `steps.test.ts`), reading players with instruments and divisi (`players.test.ts`), the
+engraving of an instrument change and of a divisi passage, MEI included (`files/model/instrument-changes.test.ts`),
+playback of each instrument's and division's staff (`arrange-piece.test.ts`), the editor's instrument and divisi
+edits (`edit-score/model/instruments.test.ts`). Seen in Verovio: the division staff is hidden in systems where the
+staff is not divided, "To Piccolo" over the flute's last note, "div." at the change. Checks: tsc -b clean, lint (two literal-string errors in develop's `MarkKeys.tsx`,
+not this step's; cycles clean), unit 1183 passed (10 expected fails), laptop + phone 166 passed.
+
+Decided, as Dorico does:
+- The switch follows the music, no saved mark: in a layout that allows changes, a player whose instruments have the
+  same number of single staves at the same transposition is drawn on its first instrument's staves; from each bar
+  where another instrument's music starts, that music is drawn there with that instrument's clef, its name above the
+  staff at its first note ("Piccolo", `paragraph.instrumentchangelabels`) and "To Piccolo" over the previous
+  instrument's last note. If two instruments sound in one bar, or staff counts or transpositions differ, the player
+  keeps a staff per instrument in that layout. No label at the start of the flow (Dorico's full-score default).
+  MusicXML export keeps a staff per instrument (no `<instrument-change>` yet).
+- Divisi: a section player's one-staff instrument divides by divisi changes; division staves are ordinary staves
+  right after the home staff, named "2.", "3."…; outside divided bars a division staff is blank, and the MEI asks
+  Verovio to hide staves with nothing to play (`scoreDef optimize`, toolkit `condense: encoded` + first page when
+  hide-empty is Never: unchanged for songs without divisi). "div." at a divisi change, "unis." where it returns.
+- Playback: every instrument's and division's staff plays from its own music (the app has only the piano sound for
+  staves, so each instrument sounds as piano; per-instrument sounds wait for samples).
+- Editor: Players › a player's menu › Add instrument (the instrument list; a new staff after the player's staves),
+  Move instrument earlier, Remove instrument (its staves go); Score menu › Divisi (on a section player's staff, for
+  the chosen bars): Divide into 2, 3, 4, and Unison. Layout › Instrument changes: Allow instrument changes / Each
+  instrument on its own staff. Strings in en and ru (ru: «Взять: Piccolo», div., unis., «Divisi», «Унисон»).
+
+Left: with divisi in a song, Verovio's optimisation also hides any other staff with nothing to play in a system, and
+draws a system divider; the staff label shows the player's first instrument, not the one in force at the system
+start; no section labels "1." on the home staff, no custom section names, no nested divisi; labels are drawn in
+Verovio's italic for `dir`; no command to insert an instrument change by hand (not needed, as Dorico); a song with
+instrument changes exports to MusicXML one staff per instrument.

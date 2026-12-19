@@ -9,7 +9,13 @@ const ORGAN: PieceMusic = {
   pattern: 'r1',
   lines: ['{verse} C'],
   staves: [{ notes: 'C4/4' }, { notes: 'C3/4' }],
-  players: [{ id: 'organ', kind: 'solo', instrument: 'organ', staves: ['staff0', 'staff1'] }],
+  players: [
+    {
+      id: 'organ',
+      kind: 'solo',
+      instruments: [{ instrument: 'organ', staves: ['staff0', 'staff1'] }],
+    },
+  ],
   leadSheet: true,
 }
 

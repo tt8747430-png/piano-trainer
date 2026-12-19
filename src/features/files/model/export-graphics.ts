@@ -6,6 +6,8 @@ import {
   readDraft,
   type LayoutRef,
   type PieceMusic,
+  playerStaves,
+  type LayoutWords,
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileNamed, fileTitle } from '@/shared/lib'
 import {
@@ -48,6 +50,7 @@ export interface GraphicsNames {
   readonly pianoShort: string
   readonly credits: HeadCredits
   readonly files: GraphicsFileNames
+  readonly words: LayoutWords
 }
 
 interface GraphicsFileNames {
@@ -197,7 +200,7 @@ async function laidOutPages(
 ): Promise<string[]> {
   const draft = readDraft(music)
   const layout = layoutOf(music, ref)
-  const score = notate(draftMusic(draft), notationLayoutOf(layout))
+  const score = notate(draftMusic(draft), notationLayoutOf(layout, names.words))
   return pageGraphics(score, {
     page: pageSetup(layout.format, music.notation, layout.kind, music.styles),
     staves: score.staves,
@@ -219,7 +222,7 @@ export async function exportGraphics(
   if (format === 'parts') {
     const parts = await Promise.all(
       playersOf(music).map(async (player) => {
-        const [first] = player.staves
+        const [first] = playerStaves(player)
         const name =
           first !== undefined && isSingleStaff(first)
             ? (names.staffNames[staffPlace(first)] ?? names.piano)

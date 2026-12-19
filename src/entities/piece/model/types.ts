@@ -11,7 +11,7 @@ import {
   type TempoUnit,
 } from '@/shared/lib/music'
 import type { Recording } from '@/shared/lib/schedule'
-import type { StaffId, TextStyles } from '@/shared/lib/notation'
+import type { SingleStaff, StaffId, TextStyles } from '@/shared/lib/notation'
 import type { PieceMusic } from './music'
 import type { LayoutFormat, NotationRules } from './piece-layout'
 import type { ScoreHeader } from './score-header'
@@ -179,15 +179,42 @@ export type Instrument = (typeof INSTRUMENTS)[number]
 
 export type PlayerId = string
 
+export interface DivisiChange {
+  readonly bar: number
+  readonly parts: number
+}
+
+export interface Divisi {
+  readonly staves: readonly SingleStaff[]
+  readonly changes: readonly DivisiChange[]
+}
+
+export interface PlayerInstrument {
+  readonly instrument: Instrument
+  readonly staves: readonly StaffId[]
+  readonly name?: StaffName
+  readonly divisi?: Divisi
+}
+
 export interface Player {
   readonly id: PlayerId
   readonly name?: StaffName
   readonly short?: string
   readonly kind: PlayerKind
-  readonly instrument: Instrument
-  readonly staves: readonly StaffId[]
+  readonly instruments: readonly PlayerInstrument[]
   readonly chords?: true
 }
+
+export const instrumentStaves = (instrument: PlayerInstrument): readonly StaffId[] => [
+  ...instrument.staves,
+  ...(instrument.divisi?.staves ?? []),
+]
+
+export const playerStaves = (player: Pick<Player, 'instruments'>): readonly StaffId[] =>
+  player.instruments.flatMap(instrumentStaves)
+
+export const openingInstrument = (player: Pick<Player, 'instruments'>): Instrument =>
+  player.instruments[0]?.instrument ?? 'other'
 
 export interface PlayerGroup {
   readonly id: string

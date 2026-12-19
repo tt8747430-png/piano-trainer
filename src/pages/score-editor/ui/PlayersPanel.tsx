@@ -5,11 +5,14 @@ import {
   changedGroup,
   changedPlayer,
   groupsOf,
+  INSTRUMENTS_MAX,
   isSplittable,
   joinedPlayer,
   nextJoinable,
+  openingInstrument,
   playerInGroup,
   playerInNewGroup,
+  playerStaves,
   playersOf,
   splitPlayer,
   staffOrderFor,
@@ -19,7 +22,7 @@ import {
   type CastEdit,
   type Player,
 } from '@/entities/piece'
-import { INSTRUMENT_IDS, instrumentInfo } from '@/features/edit-score'
+import { INSTRUMENT_IDS, instrumentInfo, lowerClefOf, transpositionOf } from '@/features/edit-score'
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
@@ -42,9 +45,9 @@ import { useRemoveStaff } from '../model/use-remove-staff'
 const KEYBOARDS = ['piano', 'organ'] as const
 
 const glyphOf = (player: Player): StaffRow['glyph'] =>
-  player.instrument === 'voice'
+  openingInstrument(player) === 'voice'
     ? 'voice'
-    : player.instrument === 'piano' || player.instrument === 'organ'
+    : openingInstrument(player) === 'piano' || openingInstrument(player) === 'organ'
       ? 'piano'
       : 'staff'
 
@@ -59,7 +62,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
   const [staves, setStaves] = useEditorStaves()
   const [picking, setPicking] = useState(false)
   const remove = useRemoveStaff()
-  const tracks: TrackId[] = players.flatMap((player) => player.staves)
+  const tracks: TrackId[] = players.flatMap((player) => playerStaves(player))
   const playingAll = allPlay(staves, tracks)
   const castTo = (cast: CastEdit) => actions.dispatch({ type: 'cast', cast })
   const instrumentName = (instrument: (typeof NEW_INSTRUMENTS)[number]) =>
@@ -80,12 +83,12 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
   const detailOf = (player: Player, name: string): string =>
     [
       ...(player.kind === 'section' ? [t('instruments.section')] : []),
-      ...(player.staves.every(isSingleStaff) ||
-      t(`instruments.instrumentNames.${player.instrument}`) === name
+      ...(playerStaves(player).every(isSingleStaff) ||
+      t(`instruments.instrumentNames.${openingInstrument(player)}`) === name
         ? []
-        : [t(`instruments.instrumentNames.${player.instrument}`)]),
-      ...(player.staves.length > 1
-        ? [t('instruments.staves', { count: player.staves.length })]
+        : [t(`instruments.instrumentNames.${openingInstrument(player)}`)]),
+      ...(playerStaves(player).length > 1
+        ? [t('instruments.staves', { count: playerStaves(player).length })]
         : []),
     ].join(' · ')
   const undone = (message: string, cast: CastEdit) => {
@@ -94,7 +97,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
     sayUndo(message, () => castTo(was))
   }
   const instrumentItems = (player: Player): MenuAction[] => {
-    const [only, more] = player.staves
+    const [only, more] = playerStaves(player)
     if (only !== undefined && more === undefined && isSingleStaff(only)) {
       const place = staffPlace(only)
       const head = draft.staves[place]
@@ -119,10 +122,42 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
     return KEYBOARDS.map((instrument) => ({
       key: `instrument-${instrument}`,
       label: t(`instruments.instrumentNames.${instrument}`),
-      checked: player.instrument === instrument,
+      checked: openingInstrument(player) === instrument,
       onSelect: () => castTo(changedPlayer(draft, player.id, { instrument })),
     }))
   }
+  const heldName = (player: Player, at: number): string => {
+    const held = player.instruments[at]
+    const [first] = held?.staves ?? []
+    const own =
+      held?.name ??
+      (first && isSingleStaff(first) ? draft.staves[staffPlace(first)]?.name : undefined)
+    if (own !== undefined) return typeof own === 'string' ? own : localText(own, locale)
+    return t(`instruments.instrumentNames.${held?.instrument ?? 'other'}`)
+  }
+  const addItems = (player: Player): MenuAction[] =>
+    INSTRUMENT_IDS.map((instrument) => {
+      const info = instrumentInfo(instrument)
+      const lower = lowerClefOf(instrument)
+      const shift = transpositionOf(instrument)
+      return {
+        key: `add-${instrument}`,
+        label: instrumentName(instrument),
+        onSelect: () =>
+          actions.dispatch({
+            type: 'addInstrument',
+            player: player.id,
+            name: info.name,
+            clef: info.clef,
+            ...(lower === undefined ? {} : { lower }),
+            ...(shift ? { transposition: shift } : {}),
+          }),
+      }
+    })
+  const laterItems = (player: Player, act: (at: number) => void): MenuAction[] =>
+    player.instruments.flatMap((_, at) =>
+      at === 0 ? [] : [{ key: `held-${at}`, label: heldName(player, at), onSelect: () => act(at) }],
+    )
   const groupItems = (player: Player): MenuAction[] => {
     const inGroup = groups.find((group) => group.players.includes(player.id))
     return [
@@ -148,7 +183,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
     ]
   }
   const removePlayer = (player: Player, name: string) => {
-    const places = player.staves.filter(isSingleStaff).map(staffPlace)
+    const places = playerStaves(player).filter(isSingleStaff).map(staffPlace)
     if (places.length === 0) {
       remove({ piano: name })
       return
@@ -192,7 +227,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         unnamed: true,
         value:
           instrumentItems(player).find((each) => each.checked)?.label ??
-          t(`instruments.instrumentNames.${player.instrument}`),
+          t(`instruments.instrumentNames.${openingInstrument(player)}`),
         items: instrumentItems(player),
       },
       {
@@ -202,6 +237,36 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         unnamed: true,
         value: inGroup ? groupName(groups.indexOf(inGroup)) : t('instruments.noGroup'),
         items: groupItems(player),
+      },
+      {
+        key: 'add-instrument',
+        label: t('instruments.addInstrument'),
+        group: 'instruments',
+        unnamed: true,
+        hidden: player.instruments.length >= INSTRUMENTS_MAX,
+        items: addItems(player),
+      },
+      {
+        key: 'move-instrument',
+        label: t('instruments.moveInstrumentUp'),
+        group: 'instruments',
+        unnamed: true,
+        hidden: player.instruments.length < 2,
+        items: laterItems(player, (at) =>
+          actions.dispatch({ type: 'moveInstrumentUp', player: player.id, at }),
+        ),
+      },
+      {
+        key: 'remove-instrument',
+        label: t('instruments.removeInstrument'),
+        group: 'instruments',
+        unnamed: true,
+        hidden: player.instruments.length < 2,
+        items: player.instruments.map((_, at) => ({
+          key: `remove-${at}`,
+          label: heldName(player, at),
+          onSelect: () => actions.dispatch({ type: 'removeInstrument', player: player.id, at }),
+        })),
       },
       {
         key: 'chords',
@@ -232,18 +297,19 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         label: t('instruments.delete'),
         icon: Trash2,
         destructive: true,
-        hidden: lastStaff || (!player.staves.some(isSingleStaff) && draft.staves.length === 0),
+        hidden:
+          lastStaff || (!playerStaves(player).some(isSingleStaff) && draft.staves.length === 0),
         onSelect: () => removePlayer(player, name),
       },
     ]
-    const own = player.staves
+    const own = playerStaves(player)
     return {
       key: player.id,
       name,
       detail: detailOf(player, name),
       ...(inGroup ? { group: inGroup.id } : {}),
       glyph: glyphOf(player),
-      movable: player.staves.every(isSingleStaff),
+      movable: playerStaves(player).every(isSingleStaff),
       solo: !playingAll && isSolo(staves, own, tracks),
       shown: own.every((id) => trackOf(staves, id).show),
       onSolo: () => setStaves(withSolo(staves, own, tracks)),

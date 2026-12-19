@@ -1,6 +1,14 @@
-import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
+import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
 import { castStaves, groupsOf, playersOf, type Cast } from './players'
-import type { Instrument, Player, PlayerGroup, PlayerId, PlayerKind, StaffName } from './types'
+import {
+  playerStaves,
+  type Instrument,
+  type Player,
+  type PlayerGroup,
+  type PlayerId,
+  type PlayerKind,
+  type StaffName,
+} from './types'
 
 export interface CastEdit {
   readonly players: readonly Player[]
@@ -29,7 +37,13 @@ function changed(player: Player, change: PlayerChange): Player {
     ...rest,
     ...(name === undefined ? {} : { name }),
     ...(change.kind ? { kind: change.kind } : {}),
-    ...(change.instrument ? { instrument: change.instrument } : {}),
+    ...(change.instrument
+      ? {
+          instruments: player.instruments.map((each, at) =>
+            at === 0 && change.instrument ? { ...each, instrument: change.instrument } : each,
+          ),
+        }
+      : {}),
     ...(chords ? { chords: true } : {}),
   }
 }
@@ -101,27 +115,32 @@ export function withoutGroup(music: Cast, id: string): CastEdit {
   return { players, groups: groups.filter((group) => group.id !== id) }
 }
 
-const singleOnly = (player: Player): boolean => player.staves.every(isSingleStaff)
+const singleOnly = (player: Player): boolean => playerStaves(player).every(isSingleStaff)
 
 const placesOf = (player: Player): number[] =>
-  player.staves.flatMap((staff) => (isSingleStaff(staff) ? [staffPlace(staff)] : []))
+  playerStaves(player).flatMap((staff) => (isSingleStaff(staff) ? [staffPlace(staff)] : []))
+
+const plainOnly = (player: Player): boolean =>
+  player.instruments.length === 1 && player.instruments.every((each) => !each.divisi)
 
 export const isSplittable = (player: Player): boolean =>
-  player.staves.length > 1 && singleOnly(player)
+  playerStaves(player).length > 1 && singleOnly(player) && plainOnly(player)
 
 export function splitPlayer(music: Cast, id: PlayerId): CastEdit {
   const { players, groups } = castOf(music)
   const player = players.find((each) => each.id === id)
-  if (!player || !isSplittable(player)) return { players, groups }
+  const [held] = player?.instruments ?? []
+  if (!player || !held || !isSplittable(player)) return { players, groups }
   const taken = new Set(players.map((each) => each.id))
-  const parts = player.staves.map((staff, at): Player => {
-    const { staves: _staves, chords: _chords, name: _name, ...rest } = player
-    if (at === 0) return { ...player, staves: [staff] }
+  const parts = held.staves.map((staff, at): Player => {
+    const { instruments: _instruments, chords: _chords, name: _name, ...rest } = player
+    const instruments = [{ ...held, staves: [staff] }]
+    if (at === 0) return { ...player, instruments }
     const name = isSingleStaff(staff) ? music.staves?.[staffPlace(staff)]?.name : undefined
     let partId = `${id}-${staff}`
     while (taken.has(partId)) partId = `${partId}x`
     taken.add(partId)
-    return { ...rest, id: partId, ...(name === undefined ? {} : { name }), staves: [staff] }
+    return { ...rest, id: partId, ...(name === undefined ? {} : { name }), instruments }
   })
   return {
     players: players.flatMap((each) => (each.id === id ? parts : [each])),
@@ -144,6 +163,7 @@ export function nextJoinable(music: Cast, id: PlayerId): Player | undefined {
   const player = players[at]
   const next = players[at + 1]
   if (!player || !next || !singleOnly(player) || !singleOnly(next)) return undefined
+  if (!plainOnly(player) || !plainOnly(next)) return undefined
   const last = Math.max(...placesOf(player))
   const first = Math.min(...placesOf(next))
   return first === last + 1 ? next : undefined
@@ -156,11 +176,12 @@ export function joinedPlayer(music: Cast, id: PlayerId): CastEdit {
   return {
     players: players.flatMap((player) => {
       if (player.id === next.id) return []
-      if (player.id !== id) return [player]
+      const [held] = player.instruments
+      if (player.id !== id || !held) return [player]
       return [
         {
           ...player,
-          staves: [...player.staves, ...next.staves],
+          instruments: [{ ...held, staves: [...held.staves, ...playerStaves(next)] }],
           ...(next.chords ? { chords: true } : {}),
         },
       ]
@@ -175,8 +196,6 @@ export function staffOrderFor(music: Cast, order: readonly PlayerId[]): number[]
   const byId = new Map(players.map((player) => [player.id, player]))
   return order.flatMap((id) => {
     const player = byId.get(id)
-    return player
-      ? placesOf({ ...player, staves: player.staves.filter((staff) => all.includes(staff)) })
-      : []
+    return player ? placesOf(player).filter((place) => all.includes(singleStaff(place))) : []
   })
 }

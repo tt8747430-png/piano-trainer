@@ -15,6 +15,8 @@ import {
   undoSteps,
   spellNotes,
   VOICE_PAIRS,
+  canDivide,
+  DIVISIONS_MOST,
   type EditorAction,
   type MarkRef,
   type EditorState,
@@ -22,7 +24,7 @@ import {
 import { layerStaff } from '@/entities/piece'
 import { cn, SLOT_HOOK, useLongPress, useSetSearch } from '@/shared/lib'
 import { NOTE_VOICES } from '@/shared/lib/music'
-import { knownParagraphs, markIdsAt } from '@/shared/lib/notation'
+import { isSingleStaff, knownParagraphs, markIdsAt } from '@/shared/lib/notation'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
   DropdownMenu,
@@ -122,6 +124,10 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   }
   const halves = useEditorState((state) => canPasteScaled(state, 'pasteHalf'))
   const pitched = useEditorState((state) => spellNotes(state).length > 0)
+  const dividable = useEditorState(
+    (state) =>
+      state.layer !== 'chords' && isSingleStaff(state.layer) && canDivide(state.draft, state.layer),
+  )
   const undoable = useEditorState((state) => state.past.length)
   const draft = useEditorState((state) => state.draft)
   const doubles = useEditorState((state) => canPasteScaled(state, 'pasteDouble'))
@@ -461,6 +467,17 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('barline.frameBreak'), act({ type: 'barMarks', choice: 'frameBreak' })),
                   item(t('bars.oneSystem'), act({ type: 'bars', edit: 'oneSystem' })),
                 ])}
+                {dividable
+                  ? sub(t('divisi.menu'), [
+                      ...Array.from({ length: DIVISIONS_MOST - 1 }, (_, at) =>
+                        item(
+                          t('divisi.divide', { count: at + 2 }),
+                          act({ type: 'divisi', parts: at + 2 }),
+                        ),
+                      ),
+                      item(t('divisi.unison'), act({ type: 'unison' })),
+                    ])
+                  : null}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem

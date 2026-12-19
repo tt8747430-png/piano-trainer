@@ -62,6 +62,7 @@ import {
   isStaffId,
 } from './types'
 import { condensedMusic } from './condense'
+import { dividedStaves, switchedMusic } from './instrument-changes'
 import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
 
 interface Bar {
@@ -598,10 +599,16 @@ function voicesShown(music: TimedMusic, voices: NotationLayout['voices']): Timed
 }
 
 export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE): Score {
-  const condensing = condensedMusic(voicesShown(whole, layout.voices), layout.condensed ?? [])
+  const switching = switchedMusic(voicesShown(whole, layout.voices), layout.switching ?? [])
+  const condensing = condensedMusic(switching.music, layout.condensed ?? [])
   const music = condensing.music
   const condensed = condensedOf(condensing.groups)
-  const absorbed = new Set(condensing.groups.flatMap((group) => group.slice(1)))
+  const absorbed = new Set([
+    ...condensing.groups.flatMap((group) => group.slice(1)),
+    ...[...switching.absorbed].map(singleStaff),
+  ])
+  const divided = dividedStaves(music, layout.divided ?? [], layout.divisiWords)
+  const labels = [...switching.labels, ...divided.labels]
   const single = music.staves ?? []
   const shifts = single.map(({ transposition }) =>
     layout.pitch === 'concert' ? 0 : (transposition ?? 0),
@@ -642,6 +649,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     const staff = (id: StaffId): ScoreVoice[] => {
       if (!written.includes(id)) return []
       if (placed.blank?.includes(id)) return blankStaff(bar)
+      if (isSingleStaff(id) && divided.blank.get(index)?.includes(id)) return blankStaff(bar)
       const keyed = { ...bar, key: transposedKey(bar.key, shiftOf(id)) }
       const marked = (music.rests ?? []).filter(
         (rest) =>
@@ -678,6 +686,9 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       }),
     )
     ossiaTiedOn = tiedOut({ treble: [], bass: [], ...ossiaStaves }, written)
+    const marked = labels
+      .filter((label) => label.bar === index && written.includes(singleStaff(label.place)))
+      .map(({ place, tick, text, kind }) => ({ staff: singleStaff(place), tick, text, kind }))
     return {
       startTick: placed.startTick,
       ticks,
@@ -701,6 +712,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
           ...(look ? { look } : {}),
         })),
       ...pedalIn(music.pedal, placed.startTick, ticks, index === music.bars.length - 1),
+      ...(marked.length > 0 ? { labels: marked } : {}),
     }
   })
   return {
@@ -733,5 +745,6 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     ...scoreSpans(music, written),
     ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
     ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),
+    ...(divided.any ? { optimize: true } : {}),
   }
 }

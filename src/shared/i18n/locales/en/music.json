@@ -259,7 +259,10 @@
       "zoomMenu": "Zoom",
       "zoom": "{{percent}}%",
       "keys": "Zoom"
-    }
+    },
+    "instrumentTo": "To {{name}}",
+    "divisi": "div.",
+    "unison": "unis."
   },
   "view": {
     "upper": "Upper staff",

@@ -180,6 +180,37 @@ export interface Measure extends BarMarks {
   readonly pedal?: readonly PedalEvent[]
   readonly drawn?: DrawnAs
   readonly places?: MarkPlaces
+  readonly labels?: readonly MeasureLabel[]
+}
+
+export interface SwitchedInstrument {
+  readonly staves: readonly SingleStaff[]
+  readonly name: string
+  readonly warning: string
+}
+
+export interface SwitchingPlayer {
+  readonly instruments: readonly SwitchedInstrument[]
+}
+
+export interface DividedStaff {
+  readonly staff: SingleStaff
+  readonly staves: readonly SingleStaff[]
+  readonly changes: readonly { readonly bar: number; readonly parts: number }[]
+}
+
+export interface DivisiWords {
+  readonly divisi: string
+  readonly unison: string
+}
+
+export type ChangeLabelKind = 'instrument' | 'warning' | 'divisi' | 'unison'
+
+export interface MeasureLabel {
+  readonly staff: StaffId
+  readonly tick: Tick
+  readonly text: string
+  readonly kind: ChangeLabelKind
 }
 
 export type DrawnAs = 'repeat' | 'repeat2' | 'repeat4' | 'rest' | 'restOn'
@@ -197,6 +228,9 @@ export interface NotationLayout {
   readonly multiRests?: boolean
   readonly chords?: boolean
   readonly condensed?: Condensed
+  readonly switching?: readonly SwitchingPlayer[]
+  readonly divided?: readonly DividedStaff[]
+  readonly divisiWords?: DivisiWords
   readonly voices?: Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
   readonly stems?: VoiceStems
   readonly voiceRests?: 'shown' | 'hidden'
@@ -225,6 +259,7 @@ export interface Score {
   readonly measures: readonly Measure[]
   readonly pickup?: true
   readonly condensed?: Readonly<Partial<Record<SingleStaff, readonly SingleStaff[]>>>
+  readonly optimize?: true
   readonly spans?: readonly ScoreSpan[]
   readonly ossiaSpans?: readonly ScoreSpan[]
 }

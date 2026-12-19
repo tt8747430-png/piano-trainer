@@ -8,6 +8,7 @@ import {
   historyFlagsBecomeSpans,
   historyTextFlagsBecomeStyles,
   historyPageBreaksBecomeFrames,
+  historyPlayersHoldInstruments,
   commonTimeBecomesTimeSymbol,
   leadSheetForHiddenPiano,
   historyOfPersonalSongIds,
@@ -172,7 +173,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(39)
+    expect(PIECES_VERSION).toBe(40)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 
@@ -443,6 +444,39 @@ describe('the pieces store’s steps', () => {
     expect(storage.getItem(`${PIECES_STORAGE_KEY}.v37`)).not.toBeNull()
     expect(historyPageBreaksBecomeFrames({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
       moments: { bz1: [{ at: 1, music: moved }] },
+    })
+  })
+
+  it('reads a version-39 song whose players hold one instrument each into players with instruments', () => {
+    const players = [
+      { id: 'soprano', kind: 'section', staves: ['staff0'], instrument: 'voice', chords: true },
+      { id: 'organ', name: 'Organ', kind: 'solo', staves: ['staff1', 'staff2'] },
+    ]
+    const held = [
+      {
+        id: 'soprano',
+        kind: 'section',
+        instruments: [{ instrument: 'voice', staves: ['staff0'] }],
+        chords: true,
+      },
+      { id: 'organ', name: 'Organ', kind: 'solo', instruments: [{ staves: ['staff1', 'staff2'] }] },
+    ]
+    const music = {
+      ...PLAIN,
+      lines: ['{verse} Bm'],
+      staves: [{ notes: 'B4/4' }, { notes: 'B3/4' }, { notes: 'B2/4' }],
+      leadSheet: true,
+      players,
+    }
+    const storage = savedAt(39, { versions: { bz1: music }, songs: [], nextSong: 1 })
+    const state = opened(storage).getState()
+    expect(state.versions.bz1?.players).toEqual([
+      held[0],
+      { ...held[1], instruments: [{ instrument: 'organ', staves: ['staff1', 'staff2'] }] },
+    ])
+    expect(storage.getItem(`${PIECES_STORAGE_KEY}.v39`)).not.toBeNull()
+    expect(historyPlayersHoldInstruments({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
+      moments: { bz1: [{ at: 1, music: { ...music, players: held } }] },
     })
   })
 

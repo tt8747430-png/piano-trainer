@@ -14,7 +14,7 @@ import {
   type Parsed,
 } from '@/shared/lib/schema'
 import type { Recording } from '@/shared/lib/schedule'
-import { isStaffId } from '@/shared/lib/notation'
+import { isSingleStaff, isStaffId } from '@/shared/lib/notation'
 import { layoutFormatSchema, notationRulesSchema } from './piece-layout'
 import { scoreHeaderSchema } from './score-header'
 import type { PieceMusic } from './music'
@@ -178,8 +178,27 @@ function pieceSchemas(published: boolean) {
           name: v.optional(v.union([v.string(), text])),
           short: v.optional(v.string()),
           kind: v.picklist(PLAYER_KINDS),
-          instrument: v.picklist(INSTRUMENTS),
-          staves: list(v.pipe(v.string(), v.guard(isStaffId))),
+          instruments: v.pipe(
+            list(
+              v.strictObject({
+                instrument: v.picklist(INSTRUMENTS),
+                staves: list(v.pipe(v.string(), v.guard(isStaffId))),
+                name: v.optional(v.union([v.string(), text])),
+                divisi: v.optional(
+                  v.strictObject({
+                    staves: list(v.pipe(v.string(), v.guard(isSingleStaff))),
+                    changes: list(
+                      v.strictObject({
+                        bar: v.pipe(v.number(), v.integer(), v.minValue(1)),
+                        parts: v.pipe(v.number(), v.integer(), v.minValue(1)),
+                      }),
+                    ),
+                  }),
+                ),
+              }),
+            ),
+            v.minLength(1),
+          ),
           chords: v.optional(v.literal(true)),
         }),
       ),

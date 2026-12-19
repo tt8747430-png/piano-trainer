@@ -8,6 +8,7 @@ import { spansOfFlags } from './spans-step'
 import { sectionsIntoLines } from './sections-step'
 import { layoutStyled, textStylesOfFlags } from './text-styles-step'
 import { framesOfPageBreaks, layoutPaged } from './frame-breaks-step'
+import { instrumentsOfPlayers } from './instruments-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
@@ -252,6 +253,12 @@ export function layoutsInBarsAndSystems(saved: unknown): unknown {
 export const historyLayoutsInBarsAndSystems = (saved: unknown): unknown =>
   everyMomentBy(saved, layoutWordsOfMusic)
 
+export const playersHoldInstruments = (saved: unknown): unknown =>
+  everySongBy(saved, instrumentsOfPlayers)
+
+export const historyPlayersHoldInstruments = (saved: unknown): unknown =>
+  everyMomentBy(saved, instrumentsOfPlayers)
+
 export const PIECES_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -291,6 +298,7 @@ export const PIECES_STEPS = {
   36: textFlagsBecomeStyles,
   37: frameBreaksBecomeFrames,
   38: layoutsInBarsAndSystems,
+  39: playersHoldInstruments,
 } as const
 
 export const HISTORY_STEPS = {
@@ -304,4 +312,5 @@ export const HISTORY_STEPS = {
   8: historyTextFlagsBecomeStyles,
   9: historyPageBreaksBecomeFrames,
   10: historyLayoutsInBarsAndSystems,
+  11: historyPlayersHoldInstruments,
 } as const

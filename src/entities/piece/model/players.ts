@@ -5,6 +5,7 @@ import {
   PIANO_STAVES,
   singleStaff,
   staffPlace,
+  type SingleStaff,
   type StaffId,
 } from '@/shared/lib/notation'
 import { isPlayerId } from './piece-layout'
@@ -12,12 +13,16 @@ import {
   INSTRUMENTS,
   PLAYER_KINDS,
   STAFF_NAME_MAX,
+  playerStaves,
   staffName,
+  type Divisi,
+  type DivisiChange,
   type Instrument,
   type PieceStaff,
   type Player,
   type PlayerGroup,
   type PlayerId,
+  type PlayerInstrument,
   type StaffName,
 } from './types'
 
@@ -125,19 +130,21 @@ function derivedPlayers(cast: Cast, free: readonly StaffId[]): Player[] {
       return
     }
     const last = open
-    if (last && sameName(last.name, staff.name)) {
-      const player: Player = { ...last.player, staves: [...last.player.staves, id] }
+    const [held] = last?.player.instruments ?? []
+    if (last && held && sameName(last.name, staff.name)) {
+      const player: Player = {
+        ...last.player,
+        instruments: [{ ...held, staves: [...held.staves, id] }],
+      }
       players[players.length - 1] = player
       open = { player, name: staff.name }
       return
     }
-    const instrument = instrumentNamed(staff.name)
     const player: Player = {
       id: staffPlayerId(place),
       ...(staff.name === undefined ? {} : { name: staff.name }),
       kind: choirVoiceOf(staff.name) ? 'section' : 'solo',
-      instrument,
-      staves: [id],
+      instruments: [{ instrument: instrumentNamed(staff.name), staves: [id] }],
     }
     players.push(player)
     open = { player, name: staff.name }
@@ -146,8 +153,7 @@ function derivedPlayers(cast: Cast, free: readonly StaffId[]): Player[] {
     players.push({
       id: PIANO_PLAYER,
       kind: 'solo',
-      instrument: 'piano',
-      staves: PIANO_STAVES,
+      instruments: [{ instrument: 'piano', staves: PIANO_STAVES }],
       chords: true,
     })
   const chordsShown = players.some((player) => player.chords)
@@ -160,19 +166,44 @@ export function castStaves(cast: Cast): readonly StaffId[] {
   return hasPiano(cast) ? [...single, ...PIANO_STAVES] : single
 }
 
+function keptDivisi(
+  divisi: Divisi | undefined,
+  free: (staff: StaffId) => boolean,
+): Divisi | undefined {
+  if (!divisi) return undefined
+  const staves = divisi.staves.filter(free)
+  return staves.length > 0 ? { ...divisi, staves } : undefined
+}
+
+function withStaves(
+  instrument: PlayerInstrument,
+  keep: (staff: StaffId) => boolean,
+): PlayerInstrument | null {
+  const staves = instrument.staves.filter(keep)
+  if (staves.length === 0) return null
+  const { divisi: _was, ...rest } = instrument
+  const divisi = staves.length === 1 ? keptDivisi(instrument.divisi, keep) : undefined
+  return { ...rest, staves, ...(divisi ? { divisi } : {}) }
+}
+
 export function playersOf(cast: Cast): readonly Player[] {
   const all = castStaves(cast)
   const taken = new Set<StaffId>()
   const kept = (cast.players ?? []).flatMap((player) => {
-    const staves = player.staves.filter((staff) => all.includes(staff) && !taken.has(staff))
-    for (const staff of staves) taken.add(staff)
-    return staves.length > 0 ? [{ ...player, staves }] : []
+    const instruments = player.instruments.flatMap((instrument) => {
+      const own = withStaves(instrument, (staff) => all.includes(staff) && !taken.has(staff))
+      if (!own) return []
+      for (const staff of [...own.staves, ...(own.divisi?.staves ?? [])]) taken.add(staff)
+      return [own]
+    })
+    return instruments.length > 0 ? [{ ...player, instruments }] : []
   })
   const derived = derivedPlayers(
     cast,
     all.filter((staff) => !taken.has(staff)),
   ).filter((player) => !kept.some((each) => each.id === player.id))
-  const order = (player: Player) => Math.min(...player.staves.map((staff) => all.indexOf(staff)))
+  const order = (player: Player) =>
+    Math.min(...playerStaves(player).map((staff) => all.indexOf(staff)))
   return [...kept, ...derived].sort((a, b) => order(a) - order(b))
 }
 
@@ -191,6 +222,9 @@ export function groupsOf(cast: Cast): readonly PlayerGroup[] {
 }
 
 const PLAYERS_MAX = 64
+export const INSTRUMENTS_MAX = 8
+const DIVISIONS_MAX = 8
+const BARS_MAX = 10_000
 
 function savedName(saved: unknown): StaffName | undefined {
   if (typeof saved === 'string') return staffName(saved)
@@ -199,19 +233,72 @@ function savedName(saved: unknown): StaffName | undefined {
   return undefined
 }
 
-function savedPlayer(saved: unknown): Player | null {
-  if (!isRecord(saved) || !isPlayerId(saved.id) || !Array.isArray(saved.staves)) return null
-  const staves = [...new Set(saved.staves.filter(isStaffId))]
+const isBar = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= BARS_MAX
+
+function savedChanges(saved: unknown, most: number): DivisiChange[] {
+  if (!Array.isArray(saved)) return []
+  const changes: DivisiChange[] = []
+  for (const each of saved) {
+    if (!isRecord(each) || !isBar(each.bar)) continue
+    const { parts } = each
+    if (typeof parts !== 'number' || !Number.isInteger(parts) || parts < 1 || parts > most) continue
+    const last = changes.at(-1)
+    if (last && each.bar <= last.bar) continue
+    changes.push({ bar: each.bar, parts })
+  }
+  return changes
+}
+
+function savedDivisi(saved: unknown, taken: Set<StaffId>): Divisi | undefined {
+  if (!isRecord(saved) || !Array.isArray(saved.staves)) return undefined
+  const staves = saved.staves
+    .filter((staff): staff is SingleStaff => isStaffId(staff) && isSingleStaff(staff))
+    .filter((staff) => !taken.has(staff))
+    .slice(0, DIVISIONS_MAX - 1)
+  for (const staff of staves) taken.add(staff)
+  const changes = savedChanges(saved.changes, staves.length + 1)
+  return staves.length > 0 && changes.length > 0 ? { staves, changes } : undefined
+}
+
+function savedInstrument(
+  saved: unknown,
+  taken: Set<StaffId>,
+  fallback: Instrument,
+): PlayerInstrument | null {
+  if (!isRecord(saved) || !Array.isArray(saved.staves)) return null
+  const staves = [...new Set(saved.staves.filter(isStaffId))].filter((staff) => !taken.has(staff))
   if (staves.length === 0) return null
+  for (const staff of staves) taken.add(staff)
   const name = savedName(saved.name)
+  const [only, more] = staves
+  const divisi =
+    only !== undefined && more === undefined && isSingleStaff(only)
+      ? savedDivisi(saved.divisi, taken)
+      : undefined
+  return {
+    instrument: isInstrument(saved.instrument) ? saved.instrument : fallback,
+    staves,
+    ...(name === undefined ? {} : { name }),
+    ...(divisi ? { divisi } : {}),
+  }
+}
+
+function savedPlayer(saved: unknown): Player | null {
+  if (!isRecord(saved) || !isPlayerId(saved.id) || !Array.isArray(saved.instruments)) return null
+  const name = savedName(saved.name)
+  const taken = new Set<StaffId>()
+  const instruments = saved.instruments
+    .slice(0, INSTRUMENTS_MAX)
+    .flatMap((each) => savedInstrument(each, taken, instrumentNamed(name)) ?? [])
+  if (instruments.length === 0) return null
   const short = typeof saved.short === 'string' ? staffName(saved.short) : undefined
   return {
     id: saved.id,
     ...(name === undefined ? {} : { name }),
     ...(short === undefined ? {} : { short }),
     kind: isPlayerKind(saved.kind) ? saved.kind : 'solo',
-    instrument: isInstrument(saved.instrument) ? saved.instrument : instrumentNamed(name),
-    staves,
+    instruments,
     ...(saved.chords === true ? { chords: true } : {}),
   }
 }
@@ -252,13 +339,30 @@ export function restaffedPlayers(
   placeOf: (place: number) => number | null,
 ): readonly Player[] | undefined {
   if (players === undefined) return undefined
+  const movedStaff = (staff: StaffId): StaffId[] => {
+    if (!isSingleStaff(staff)) return [staff]
+    const place = placeOf(staffPlace(staff))
+    return place === null ? [] : [singleStaff(place)]
+  }
+  const movedDivision = (staff: SingleStaff): SingleStaff[] => {
+    const place = placeOf(staffPlace(staff))
+    return place === null ? [] : [singleStaff(place)]
+  }
   const moved = players.flatMap((player) => {
-    const staves = player.staves.flatMap((staff) => {
-      if (!isSingleStaff(staff)) return [staff]
-      const place = placeOf(staffPlace(staff))
-      return place === null ? [] : [singleStaff(place)]
+    const instruments = player.instruments.flatMap((instrument): PlayerInstrument[] => {
+      const staves = instrument.staves.flatMap(movedStaff)
+      if (staves.length === 0) return []
+      const { divisi, ...rest } = instrument
+      const divisions = divisi?.staves.flatMap(movedDivision) ?? []
+      return [
+        {
+          ...rest,
+          staves,
+          ...(divisi && divisions.length > 0 ? { divisi: { ...divisi, staves: divisions } } : {}),
+        },
+      ]
     })
-    return staves.length > 0 ? [{ ...player, staves }] : []
+    return instruments.length > 0 ? [{ ...player, instruments }] : []
   })
   return moved.length > 0 ? moved : undefined
 }

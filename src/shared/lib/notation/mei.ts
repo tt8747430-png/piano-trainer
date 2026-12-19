@@ -56,6 +56,7 @@ import {
 } from '@/shared/lib/music'
 import {
   clefIn,
+  type ChangeLabelKind,
   type Duration,
   crossedStaff,
   isSingleStaff,
@@ -75,6 +76,7 @@ import { paragraphLook, type StyleLayers, type TextLook } from './text-styles'
 import { runningHeads, type PageHeads } from './running-heads'
 import {
   barMarkId,
+  changeLabelId,
   chordId,
   featherBeamId,
   graceId,
@@ -237,7 +239,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     time !== null &&
     ahead.count === time.count &&
     ahead.unit === time.unit
-  const scoreDef = `<scoreDef ${meterAttrs(time, score)}${continues || score.timeHidden ? ' meter.visible="false"' : ''} key.sig="${keySig(
+  const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${continues || score.timeHidden ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
   )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${singleDefs.join('')}${
     piano.length > 1
@@ -652,6 +654,13 @@ function beamOpen(
   return `<beam xml:id="${featherBeamId(layer.staff, tick, layer.n, form)}" form="${form}"${place}>`
 }
 
+const CHANGE_LABEL_STYLE: Readonly<Record<ChangeLabelKind, string | undefined>> = {
+  instrument: 'paragraph.instrumentchangelabels',
+  warning: 'paragraph.instrumentchangelabels',
+  divisi: undefined,
+  unison: undefined,
+}
+
 const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/
 
 class Writer {
@@ -783,6 +792,20 @@ class Writer {
       controls.push(
         `<reh xml:id="${barMarkId(index, 'rehearsal')}" staff="${top}" tstamp="0" place="above">${rendOf(letter, `${this.looks.rehearsal.border ? ' rend="box"' : ''}${faceAttrs(this.looks.rehearsal)}`)}</reh>`,
       )
+    for (const [nth, label] of (measure.labels ?? []).entries())
+      if (this.staves.includes(label.staff))
+        controls.push(
+          `<dir xml:id="${changeLabelId(index, label.kind, nth)}" staff="${this.number(label.staff)}" tstamp="${at(label.tick)}" place="above">${
+            styledStaffText(
+              {
+                text: label.text,
+                textStyle: CHANGE_LABEL_STYLE[label.kind],
+              },
+              this.options.styles ?? [],
+              changeLabelId(index, label.kind, nth),
+            ).xml
+          }</dir>`,
+        )
     if (measure.segno)
       controls.push(
         `<dir xml:id="${barMarkId(index, 'segno')}" staff="${top}" tstamp="1" place="above">𝄋</dir>`,

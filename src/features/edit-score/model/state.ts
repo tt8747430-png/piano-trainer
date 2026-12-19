@@ -25,6 +25,7 @@ import type { PitchFrom } from './letter-pitch'
 import type { OssiaEdit } from './ossia'
 import type { NoteFlag } from './stems'
 import type { SpanFlag } from './spans'
+import type { NewInstrument } from './instruments'
 import {
   type CastEdit,
   type HeaderField,
@@ -37,6 +38,7 @@ import {
   type Draft,
   type Layer,
   type NoteLayer,
+  type PlayerId,
 } from '@/entities/piece'
 import type { SectionKind } from '@/shared/lib/arrangement'
 import type {
@@ -270,6 +272,11 @@ export type EditorAction =
   | { readonly type: 'renameStaff'; readonly place: number; readonly name: string }
   | { readonly type: 'renamePlayer'; readonly id: string; readonly name: string }
   | { readonly type: 'cast'; readonly cast: CastEdit }
+  | ({ readonly type: 'addInstrument'; readonly player: PlayerId } & NewInstrument)
+  | { readonly type: 'moveInstrumentUp'; readonly player: PlayerId; readonly at: number }
+  | { readonly type: 'removeInstrument'; readonly player: PlayerId; readonly at: number }
+  | { readonly type: 'divisi'; readonly parts: number }
+  | { readonly type: 'unison' }
   | { readonly type: 'moveStaff'; readonly from: number; readonly to: number }
   | { readonly type: 'orderStaves'; readonly order: readonly number[] }
   | {

@@ -54,6 +54,7 @@ export {
   fullLayout,
   notationStyleOf,
   HIDE_EMPTY,
+  INSTRUMENT_CHANGES,
   MARGIN_CM,
   MARGIN_SIDES,
   LAST_SYSTEMS,
@@ -87,6 +88,7 @@ export {
   choirPairOf,
   groupsOf,
   instrumentNamed,
+  INSTRUMENTS_MAX,
   playersOf,
   restaffedPlayers,
   type ChoirVoice,
@@ -104,7 +106,17 @@ export {
   withoutGroup,
   type CastEdit,
 } from './model/cast'
-export type { CustomLayout, Player, PlayerId } from './model/types'
+export {
+  instrumentStaves,
+  openingInstrument,
+  playerStaves,
+  type CustomLayout,
+  type Divisi,
+  type DivisiChange,
+  type Player,
+  type PlayerId,
+  type PlayerInstrument,
+} from './model/types'
 export {
   condenseGroupsOf,
   formatOf,
@@ -120,6 +132,7 @@ export {
   type CustomLayoutEdit,
   type LaidOut,
   type LayoutRef,
+  type LayoutWords,
   type ResolvedLayout,
 } from './model/song-layouts'
 export { PIECE_TEMPO, tempoUpTo, songTitle, TITLE_MAX } from './model/song-limits'
@@ -239,6 +252,7 @@ export {
   usePrintedNames,
   useStaffNames,
   useStaffTitle,
+  useLayoutWords,
 } from './ui/use-staff-names'
 export { TempoText } from './ui/TempoText'
 export { useTempoText } from './ui/use-tempo-text'
