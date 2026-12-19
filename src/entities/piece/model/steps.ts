@@ -323,7 +323,8 @@ export const PIECES_STEPS = {
   40: unisonRuleDropped,
   41: songsHoldFlows,
   42: versionsShareMusic,
-  43: offsetsPerRecording,
+  43: unchangedSave,
+  44: offsetsPerRecording,
 } as const
 
 export const HISTORY_STEPS = {

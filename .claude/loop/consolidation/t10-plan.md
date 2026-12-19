@@ -64,3 +64,66 @@ pt-pieces +1 and pt-history +1:
 - `defaultRecording` is 'r1'.
 
 Proof: the recording schedule is identical for every catalog song with a recording.
+
+## T10 done (2026-12-20)
+
+**Built**
+
+- **Song data:** `recordings?: Recording[]` and `defaultRecording?` on a song, with
+  `Recording { id, name?, src, sync: SyncPoint[], tuning? }` and `SyncPoint { bar, beat?, at }`.
+  - `bar` is the played bar, counted from 1, with repeats unfolded as the player plays them.
+  - `beat` is in quarter beats from the barline.
+  - Content rows hold `file` in place of `src`.
+  - The schema checks that ids are unique and that the default is one of them.
+- **Sync map** (`shared/lib/schedule/recording.ts`):
+  - `syncMarks` places the points on ticks and drops any point that goes backward.
+  - `syncMap` is linear between two points.
+  - Before the first point it runs at the song's tempo; after the last, at the pace of the last two.
+  - `recordingPlay` returns legs `{ at, offset, rate }`, one per change of pace. The player's tempo scales the rate.
+  - The recording player schedules each leg on Signalsmith's time map.
+- **Player:** plays `playedRecording(piece)`, the default recording or else the first.
+- **Listener's offset:** the nudge is now kept per recording as `recordingOffsets[piece][recording]`; it was
+  `recordingSync[piece]`. Code renamed to match: `offsetRecording`, `selectRecordingOffset`, `RECORDING_OFFSET`.
+
+**Saved data**
+
+- **pt-pieces 44→45** (`offsetsPerRecording`): `recordingSync: { piece: ms }` becomes
+  `recordingOffsets: { piece: { r1: ms } }`. The old save is kept under `pt-pieces.v44`.
+  - Step 43→44 is `unchangedSave` in this branch, a placeholder for T9's step. Take T9's step for key 43 when its
+    branch merges.
+- **pt-history:** no step. Moments hold `PieceMusic`, which never carries a recording.
+
+**Content**
+
+- **Schema migration** `20261220030000_content_schemas_recordings.sql`: generated, not applied.
+- **Content migration** `20261220030100_content_recordings.sql`: not applied.
+  - It moves `romashki`, the one catalog song with a recording (start 3.26, tempo 73, song 72).
+  - New sync: `[{ bar 1, at 3.26 }, { bar 1, beat 1, at 3.26 + 60/73 }]`.
+  - It applies only if the row's version is still `22a590321853c9a2`.
+  - Rollback batch: `t10-recordings`. A final check stops the migration if any piece still has `recording`.
+- **Backup:** piano-data `archive/backups/database/2026-12-20-recordings/`.
+- The pulled snapshot holds the old `recording` until the migrations are applied and the content is pulled again.
+
+**Proof**
+
+- Every pass of romashki gives the same schedule as the old start-and-tempo formula, to 1e-9 s, in one leg at the
+  old rate. Checked: every bar as a start × tempos 40, 72, 73, 100 and 140 × lead-ins 0, 1, 2.5 and 8 s, 360
+  passes in all.
+- `recording.test.ts` covers:
+  - before the first point, between points, after the last;
+  - a single point;
+  - a beat inside a bar;
+  - points that cannot be placed;
+  - the old timing kept, with one point and with two;
+  - rubato legs, the tempo slider, and the offset.
+- `recording-player.test.ts` covers both legs scheduled, and joining a play inside the leg it has reached.
+- `recordings-step.test.ts` covers the step, the save read forward, and the default recording.
+
+**Not done** (needs recordings to become editable song data, and an upload path for audio)
+
+- The editor's Recordings sheet: add, rename, delete, choose the default.
+- Sync mode: tap each bar, or drag a bar's marker on a waveform; Reset sync.
+- A listener's choice between several recordings in the player. It plays the default; no catalog song has two.
+- Loops, the cursor and scoring follow the score's own time. The recording follows them; they do not follow the
+  recording's map. The score side of the map stays linear at the pass tempo, as before: tempo marks and rubato
+  warp are not applied to the recording.

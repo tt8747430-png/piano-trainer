@@ -28,7 +28,7 @@ import {
 } from './steps'
 import { versionsShareMusic } from './versions-step'
 
-const RECORDINGS_STEP = 44
+const RECORDINGS_STEP = 45
 
 const opened = (storage: Storage) => createPiecesStore({ storage, otherTabs: new EventTarget() })
 
@@ -190,7 +190,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(44)
+    expect(PIECES_VERSION).toBe(45)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 

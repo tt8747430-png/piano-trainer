@@ -4,7 +4,7 @@ import { createPiecesStore, PIECES_STORAGE_KEY } from './store'
 import { offsetsPerRecording } from './recordings-step'
 import { playedRecording } from './recordings'
 
-const BEFORE = 43
+const BEFORE = 44
 
 const SYNC = [{ bar: 1, at: 0 }]
 
