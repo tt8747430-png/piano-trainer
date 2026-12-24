@@ -58,7 +58,13 @@ export function planSpans(
   staves: readonly StaffId[],
   voicesOf: VoicesOf,
 ): SpanPlan {
-  const spans = written.filter((span) => span.to >= startOf(score) && span.from < endOf(score))
+  const spans = written.filter(
+    (span) =>
+      span.from < endOf(score) &&
+      (span.kind === 'hairpin' && span.from < startOf(score)
+        ? span.to > startOf(score)
+        : span.to >= startOf(score)),
+  )
   const starts = new Map<ScoreSpan, { readonly id: string; readonly layer: number }>()
   const ends = new Map<ScoreSpan, string>()
   score.measures.forEach((measure) => {

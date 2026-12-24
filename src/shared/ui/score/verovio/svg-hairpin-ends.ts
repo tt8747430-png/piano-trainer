@@ -1,0 +1,26 @@
+import { numbers, staffSpace } from './svg-glyphs'
+
+const LEAST_SPACES = 4
+
+const pointsAcross = (hairpin: Element): readonly number[] =>
+  [...hairpin.querySelectorAll('polyline')].flatMap((line) =>
+    numbers(line.getAttribute('points')).filter((_, at) => at % 2 === 0),
+  )
+
+const firstEvent = (system: Element): number =>
+  Math.min(
+    ...[...system.querySelectorAll('g.notehead use, g.rest use, g.mRest use')].flatMap((use) =>
+      numbers(use.getAttribute('transform')).slice(0, 1),
+    ),
+  )
+
+export function dropHairpinStubs(svg: SVGSVGElement, space = staffSpace(svg)) {
+  for (const system of svg.querySelectorAll('g.system')) {
+    const from = firstEvent(system)
+    for (const hairpin of system.querySelectorAll('g.hairpin')) {
+      const xs = pointsAcross(hairpin)
+      const left = Math.min(...xs)
+      if (left < from && Math.max(...xs) - left < LEAST_SPACES * space) hairpin.remove()
+    }
+  }
+}

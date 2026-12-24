@@ -44,6 +44,32 @@ describe('readMusicXml', () => {
     expect(read.leftOut?.notes ?? 0).toBe(0)
   })
 
+  const dynamics = (software: string, places: readonly number[]) => {
+    const marks = places.map(
+      (y) =>
+        `<direction placement="below"><direction-type><dynamics relative-y="${y}"><p/></dynamics></direction-type><staff>1</staff></direction>${note(
+          'C',
+          5,
+          '<voice>1</voice><staff>1</staff>',
+        )
+          .replace(/2<\/duration>/, '1</duration>')
+          .replace('half', 'quarter')}`,
+    )
+    return readMusicXml(`<score-partwise version="4.0">
+      <identification><encoding><software>${software}</software></encoding></identification>
+      <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+      <part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${marks.join('')}</measure></part>
+    </score-partwise>`).notes.map((n) => n.marks?.offset?.dynamic?.y ?? 0)
+  }
+
+  it('takes the place MuseScore gives every dynamic as its style, and keeps a real move', () => {
+    expect(dynamics('MuseScore 3.6.2', [-25, -25, -25, -45])).toEqual([0, 0, 0, -4])
+  })
+
+  it('keeps the moves another program wrote', () => {
+    expect(dynamics('Piano Trainer', [-25, -25, -25, -45])).toEqual([-5, -5, -5, -9])
+  })
+
   it('reads a French violin clef, G on the first line', () => {
     const french = CHORD_WITHOUT_ITS_VOICE.replace(
       '<staves>2</staves>',

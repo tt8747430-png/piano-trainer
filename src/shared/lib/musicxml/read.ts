@@ -124,6 +124,7 @@ import {
   textOf,
   type XmlElement,
 } from './xml'
+import { withoutStylePlaces } from './style-places'
 
 export const LEFT_OUT = [
   'rhythms',
@@ -582,7 +583,7 @@ function verseNumbered(number: string): number | undefined {
 }
 
 export function readMusicXml(source: string, concert: ReadonlySet<number> = new Set()): ReadScore {
-  const root = parseXml(source)
+  const root = withoutStylePlaces(parseXml(source))
   if (root.name !== 'score-partwise' && root.name !== 'score-timewise')
     throw new NotAScoreError(`<${root.name}> is no score`)
   const leftOut: Partial<Record<LeftOut, number>> = {}

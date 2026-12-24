@@ -1,5 +1,6 @@
 import { alignChordSymbols } from './svg-chord-align'
 import { alignDynamicsLines } from './svg-dynamics-line'
+import { dropHairpinStubs } from './svg-hairpin-ends'
 import { nameSystemsByInstrument } from './svg-labels'
 import type { Midi, NoteSpeller, TimeSignature } from '@/shared/lib/music'
 import {
@@ -207,6 +208,7 @@ function finishMusic(element: SVGSVGElement, score: Score, style: NotationStyle 
   liftTies(element)
   placeBarMarks(element, score.measures)
   alignChordSymbols(element, style?.chordAlign)
+  dropHairpinStubs(element)
   alignDynamicsLines(element)
   nameSystemsByInstrument(element, score)
 }
