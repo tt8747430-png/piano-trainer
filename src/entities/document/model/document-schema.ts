@@ -11,6 +11,7 @@ const section = v.strictObject({
   heading: text,
   text: v.optional(text),
   steps: v.optional(list(text)),
+  everydayWordIn: v.optional(list(v.picklist(['en', 'ru']))),
 })
 
 const credit = v.strictObject({

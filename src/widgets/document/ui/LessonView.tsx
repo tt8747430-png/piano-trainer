@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
 import { localText, useLocale } from '@/shared/i18n'
 import { questionAnswers } from '../model/lesson-question'
+import { Glossed, glossedTexts } from './glossary-words-context'
 import { LessonBlock, StyledBlock } from './LessonBlock'
 import { SectionHeading, Takeaway } from './SectionParts'
 import { QuestionBlock } from './QuestionBlock'
@@ -235,18 +236,22 @@ export function LessonView({
     if (seen.current.has(section) && sectionAnswered(lesson, section, done.current))
       onRead?.(section)
   }
+  const locale = useLocale()
+  const glossed = useMemo(() => glossedTexts(lesson, locale), [lesson, locale])
   return (
-    <div className="mx-auto flex w-full max-w-190 min-w-0 flex-col gap-8">
-      {head}
-      <LessonSections lesson={lesson} listening={at} onDone={answered} />
-      <FloatingActions className="lg:hidden">
-        <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
-      </FloatingActions>
-      <div className="pointer-events-none fixed inset-x-0 bottom-docked z-40 mb-8 hidden justify-center pr-floating pl-sidebar group-data-[sidebar=collapsed]/main:pl-sidebar-collapsed group-data-[sidebar=focus]/main:pl-focus lg:flex print:hidden">
-        <div className="pointer-events-auto flex w-130">
+    <Glossed value={glossed}>
+      <div className="mx-auto flex w-full max-w-190 min-w-0 flex-col gap-8">
+        {head}
+        <LessonSections lesson={lesson} listening={at} onDone={answered} />
+        <FloatingActions className="lg:hidden">
           <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
+        </FloatingActions>
+        <div className="pointer-events-none fixed inset-x-0 bottom-docked z-40 mb-8 hidden justify-center pr-floating pl-sidebar group-data-[sidebar=collapsed]/main:pl-sidebar-collapsed group-data-[sidebar=focus]/main:pl-focus lg:flex print:hidden">
+          <div className="pointer-events-auto flex w-130">
+            <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
+          </div>
         </div>
       </div>
-    </div>
+    </Glossed>
   )
 }

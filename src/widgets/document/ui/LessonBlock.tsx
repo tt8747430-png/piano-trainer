@@ -32,6 +32,7 @@ import { gridSymbols } from '../model/chord-grid'
 import { isHeardFirst } from '../model/listen-sounds'
 import { ChordExamples } from './ChordExamples'
 import { LessonLinkRow } from './LessonLinkRow'
+import { LessonText } from './LessonText'
 import { ListenFirst } from './ListenFirst'
 import { PatternExample } from './PatternExample'
 import { ButtonLink, Choice, NO_KEYS, type ShownKeys } from '@/shared/ui'
@@ -131,7 +132,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       return (
         <p>
           {block.lead ? <strong>{localText(block.lead, locale)} </strong> : null}
-          {localText(block.text, locale)}
+          <LessonText text={block.text} />
         </p>
       )
     case 'steps':
@@ -142,7 +143,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
               key={step.en}
               className="grid max-w-[65ch] grid-cols-[1.75rem_minmax(0,1fr)] text-pretty [counter-increment:step] before:pe-2 before:text-right before:text-muted-foreground before:tabular-nums before:content-[counter(step)'.']"
             >
-              {localText(step, locale)}
+              <LessonText text={step} />
             </li>
           ))}
         </ol>
@@ -153,14 +154,18 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
           <p className="font-display text-xl font-semibold text-balance">
             {localText(block.rule, locale)}
           </p>
-          <p className="text-base text-muted-foreground">{localText(block.text, locale)}</p>
+          <p className="text-base text-muted-foreground">
+            <LessonText text={block.text} />
+          </p>
         </div>
       ) : (
         <aside className="flex max-w-[65ch] flex-col gap-0.5 self-start rounded-control bg-muted px-4 py-3">
           <span className="text-xs font-bold tracking-caps text-muted-foreground uppercase">
             {t('example.note')}
           </span>
-          <span className="text-base/[1.45]">{localText(block.text, locale)}</span>
+          <span className="text-base/[1.45]">
+            <LessonText text={block.text} />
+          </span>
         </aside>
       )
     case 'variants':

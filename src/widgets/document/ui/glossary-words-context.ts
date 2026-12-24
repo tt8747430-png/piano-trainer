@@ -1,0 +1,35 @@
+import { createContext } from 'react'
+import {
+  glossaryEntries,
+  glossarySections,
+  withGlossaryWords,
+  type TextPart,
+} from '@/entities/document'
+import type { Lesson } from '@/entities/lesson'
+import { localText, type Locale, type LocalText } from '@/shared/i18n'
+
+export type GlossedTexts = ReadonlyMap<string, readonly TextPart[]>
+
+export const Glossed = createContext<GlossedTexts>(new Map())
+
+const textsOf = (lesson: Lesson): readonly LocalText[] =>
+  lesson.sections.flatMap(({ blocks }) =>
+    blocks.flatMap((block): readonly LocalText[] =>
+      block.kind === 'text' || block.kind === 'note'
+        ? [block.text]
+        : block.kind === 'steps'
+          ? block.steps
+          : [],
+    ),
+  )
+
+export function glossedTexts(lesson: Lesson, locale: Locale): GlossedTexts {
+  const entries = glossaryEntries(glossarySections(), locale)
+  const told = new Set<string>()
+  return new Map(
+    textsOf(lesson).map((text) => {
+      const words = localText(text, locale)
+      return [words, withGlossaryWords(words, entries, locale, told)]
+    }),
+  )
+}
