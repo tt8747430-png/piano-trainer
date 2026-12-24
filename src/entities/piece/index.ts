@@ -65,6 +65,8 @@ export {
   FLOW_TITLE_MAX,
   flowCasts,
   flowOf,
+  isMovementOf,
+  movementKey,
   focusFlow,
   hasFlows,
   isFlowId,

@@ -1,7 +1,6 @@
 import { AudioLines, Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Piece } from '@/entities/piece'
 import {
   allRecordings,
   chosenRecording,
@@ -16,6 +15,7 @@ import {
   useRecordingsStoreApi,
   withoutRecording,
   withRecording,
+  type Recorded,
   type SongRecordings,
 } from '@/entities/recording'
 import { deviceRecording, keepRecordingFile, waveformOf } from '@/shared/api/audio'
@@ -70,7 +70,7 @@ export function AudioRecordings({
   bars,
 }: {
   songId: string
-  piece: Pick<Piece, 'recordings' | 'defaultRecording'>
+  piece: Recorded
   bars: readonly number[]
 }) {
   const { t } = useTranslation('player')

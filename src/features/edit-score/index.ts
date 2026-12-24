@@ -256,7 +256,12 @@ export { clockTime } from './model/clock-time'
 export { useLayerName, useSheetLayerName, LayerNames } from './model/use-layer-name'
 export { useStaffHeads } from './model/use-staff-heads'
 export { useCommentForm } from './model/comment-form'
-export { useComments, useCurrentComment, useCommentShortcuts } from './model/use-comments'
+export {
+  useComments,
+  useCurrentComment,
+  useCommentShortcuts,
+  useMovementKey,
+} from './model/use-comments'
 export { ACTION_BUTTON, UndoKeys, EditActions, Sep } from './ui/EditActions'
 export { useCommand, useCommandLabel, useCommandView } from './model/use-command'
 export {

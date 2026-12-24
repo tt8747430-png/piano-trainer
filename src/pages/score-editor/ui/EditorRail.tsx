@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { hasWrittenStaves, useRepertoire, type Piece } from '@/entities/piece'
+import { recordedMovement } from '@/entities/recording'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { printedBars, useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
@@ -50,6 +51,7 @@ import {
   useCommandLabel,
   useEditorKeys,
   useEditorState,
+  useMovementKey,
   useScoreEditorContext,
   arrangeDraft,
   type EditorPanel,
@@ -285,7 +287,8 @@ export function EditorAudio() {
     voices,
   })
   const [staves, setStaves] = useEditorStaves()
-  const live = useLiveTempo(meta.id, performance, draft.tempo)
+  const movement = useMovementKey()
+  const live = useLiveTempo(movement, performance, draft.tempo)
   const syncBars = useMemo(() => printedBars(arrangeDraft(draft, { unfold: true })), [draft])
   const original = useRepertoire().piece(meta.id)
   return (
@@ -294,7 +297,13 @@ export function EditorAudio() {
       staves={staves}
       onStaves={setStaves}
       live={live}
-      recordings={<AudioRecordings songId={meta.id} piece={original ?? {}} bars={syncBars} />}
+      recordings={
+        <AudioRecordings
+          songId={movement}
+          piece={recordedMovement(original, movement)}
+          bars={syncBars}
+        />
+      }
     />
   )
 }

@@ -1,14 +1,25 @@
 import { useTranslation } from 'react-i18next'
-import { usePieces, type ScoreComment, layerStaff } from '@/entities/piece'
+import {
+  movementKey,
+  usePieces,
+  type PieceId,
+  type ScoreComment,
+  layerStaff,
+} from '@/entities/piece'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { useCommentForm } from './comment-form'
 import { useEditorState, useScoreEditorContext } from './editor-context'
 
 const EMPTY: readonly ScoreComment[] = []
 
-export function useComments(): readonly ScoreComment[] {
+export function useMovementKey(): PieceId {
   const { meta } = useScoreEditorContext()
-  return usePieces((state) => state.comments?.[meta.id] ?? EMPTY)
+  return useEditorState((state) => movementKey(meta.id, state.draft))
+}
+
+export function useComments(): readonly ScoreComment[] {
+  const movement = useMovementKey()
+  return usePieces((state) => state.comments?.[movement] ?? EMPTY)
 }
 
 export function useCurrentComment(comments: readonly ScoreComment[]): ScoreComment | undefined {

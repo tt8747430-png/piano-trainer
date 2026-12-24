@@ -2,7 +2,12 @@ import { playedRecording, type Piece } from '@/entities/piece/@x/recording'
 import type { Recording } from '@/shared/lib/schedule'
 import type { SongRecordings } from './types'
 
-type Recorded = Pick<Piece, 'recordings' | 'defaultRecording'>
+export type Recorded = Pick<Piece, 'recordings' | 'defaultRecording'>
+
+const NOT_RECORDED: Recorded = {}
+
+export const recordedMovement = (piece: Piece | undefined, movement: string): Recorded =>
+  piece?.id === movement ? piece : NOT_RECORDED
 
 export const allRecordings = (piece: Recorded, song: SongRecordings): readonly Recording[] => [
   ...(piece.recordings ?? []),

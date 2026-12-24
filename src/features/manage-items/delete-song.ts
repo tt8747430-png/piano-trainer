@@ -1,4 +1,4 @@
-import type { PieceId, Songs } from '@/entities/piece'
+import { isMovementOf, type PieceId, type Songs } from '@/entities/piece'
 import type { RecordingsStore } from '@/entities/recording'
 import type { TakesStore } from '@/entities/take'
 
@@ -11,8 +11,9 @@ export interface SongStores {
 export function deleteSong({ songs, takes, recordings }: SongStores, id: PieceId): void {
   if (!songs.editing(id)?.remove(id)) return
   takes.setState((state) => ({ takes: state.takes.filter((take) => take.pieceId !== id) }))
-  recordings.setState((state) => {
-    const { [id]: _gone, ...others } = state.songs
-    return { songs: others }
-  })
+  recordings.setState((state) => ({
+    songs: Object.fromEntries(
+      Object.entries(state.songs).filter(([key]) => !isMovementOf(key, id)),
+    ),
+  }))
 }

@@ -10,7 +10,9 @@ import {
   usePiecesStoreApi,
   playersOf,
   isDegreePiece,
+  movementKey,
   type Piece,
+  type PieceId,
   arrangePiece,
   simplifies,
   type SongVersion,
@@ -36,7 +38,7 @@ import {
   useLiveTempo,
   type LiveTempoControls,
 } from '@/features/playback'
-import { playedOf, recordingsOfSong, useRecordings } from '@/entities/recording'
+import { playedOf, recordedMovement, recordingsOfSong, useRecordings } from '@/entities/recording'
 import { offsetRecording } from '@/features/edit-score'
 import { recordingShifted, type Recording } from '@/shared/lib/schedule'
 import {
@@ -59,6 +61,7 @@ interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   readonly simplifies: boolean
   setVersion(version: SongVersion): void
   changeTrack(id: TrackId, change: Partial<TrackChoice>): void
+  readonly movementKey: PieceId
   readonly played: Recording | undefined
   readonly syncBars: readonly number[]
   readonly recordingOffset: number
@@ -111,10 +114,11 @@ export function usePlayer(
   const semitones = keyShift(piece, choice.tonic)
   const playsRecording = trackOf(staves, 'recording').play
   const pieces = usePiecesStoreApi()
-  const played = useRecordings((state) => playedOf(piece, recordingsOfSong(state, piece.id)))
-  const offset = usePieces((state) =>
-    played ? selectRecordingOffset(state, piece.id, played.id) : 0,
+  const key = isDegreePiece(piece) ? piece.id : movementKey(piece.id, piece)
+  const played = useRecordings((state) =>
+    playedOf(recordedMovement(piece, key), recordingsOfSong(state, key)),
   )
+  const offset = usePieces((state) => (played ? selectRecordingOffset(state, key, played.id) : 0))
   const recording = useMemo(
     () =>
       playsRecording && played
@@ -127,7 +131,7 @@ export function usePlayer(
         : null,
     [playsRecording, played, semitones, offset, piece.tempo, performance.bars],
   )
-  const live = useLiveTempo(piece.id, performance, search.tempo ?? piece.tempo)
+  const live = useLiveTempo(key, performance, search.tempo ?? piece.tempo)
   const mine = useMemo(() => {
     const part = (isDegreePiece(piece) ? [] : playersOf(piece)).find(
       (each) => each.id === search.part,
@@ -158,13 +162,13 @@ export function usePlayer(
   const lastBar = writtenBarOf(performance, performance.bars.length - 1)
   const pickup = opensOnPickup(performance.bars, performance.meter)
   useSongPlayRecord(
-    piece.id,
+    key,
     atTheKeys,
     writtenBarAt(performance, player.practice.state.beatGroup),
     lastBar,
     pickup,
   )
-  const bestNow = useProgress((now) => now.songs[piece.id]?.best[state.hands] ?? null)
+  const bestNow = useProgress((now) => now.songs[key]?.best[state.hands] ?? null)
   const [before, setBefore] = useState<{ passes: number; best: number | null }>({
     passes,
     best: null,
@@ -177,10 +181,10 @@ export function usePlayer(
     if (lastPassSlips === null) return
     const { score } = passReport(performance, hands, lastPassSlips, loop)
     const whole = { first: 0, last: performance.bars.length - 1 }
-    if (score >= GOOD_PASS) recordPass(progress, piece.id, player.loop ?? whole, new Date())
+    if (score >= GOOD_PASS) recordPass(progress, key, player.loop ?? whole, new Date())
     if (loop) return
     const { songs } = progress.getState()
-    const next = withWaitScore(songs, piece.id, hands, score, lastBar + 1, pickup, new Date())
+    const next = withWaitScore(songs, key, hands, score, lastBar + 1, pickup, new Date())
     if (next !== songs) progress.setState({ songs: next })
   })
   useEffect(() => {
@@ -201,12 +205,13 @@ export function usePlayer(
     changeSetup: (change) => setSearch(searchPatch(piece, change)),
     setVersion: (next) => setSearch({ version: next }),
     changeTrack: (id, change) => setSearch({ staves: stavesParam(withTrack(staves, id, change)) }),
+    movementKey: key,
     played,
     syncBars,
     recordingOffset: offset,
     live,
     offsetRecording: (ms) => {
-      if (played) offsetRecording(pieces, piece.id, played.id, ms)
+      if (played) offsetRecording(pieces, key, played.id, ms)
     },
     mine,
   }

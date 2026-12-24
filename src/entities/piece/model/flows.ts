@@ -11,6 +11,7 @@ import {
   type FlowFocus,
   type FlowId,
   type FlowMusic,
+  type PieceId,
   type PlayerId,
 } from './types'
 
@@ -99,6 +100,16 @@ const castOf = (cast: FlowCast | undefined): FlowCast => ({
 })
 
 export const flowOf = (music: Pick<PieceMusic, 'flow'>): FlowCast => castOf(music.flow)
+
+const BETWEEN_SONG_AND_MOVEMENT = '/'
+
+export function movementKey(songId: PieceId, music: Pick<PieceMusic, 'flow'>): PieceId {
+  const { id } = flowOf(music)
+  return id === FIRST_FLOW ? songId : `${songId}${BETWEEN_SONG_AND_MOVEMENT}${id}`
+}
+
+export const isMovementOf = (key: PieceId, songId: PieceId): boolean =>
+  key === songId || key.startsWith(`${songId}${BETWEEN_SONG_AND_MOVEMENT}`)
 
 export const songFlows = (music: PieceMusic): readonly Flow[] => [
   ...(music.flow?.before ?? []),

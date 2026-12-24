@@ -8,7 +8,7 @@ export {
   withRecording,
   withSyncPoint,
 } from './model/edits'
-export { allRecordings, playedOf } from './model/played'
+export { allRecordings, playedOf, recordedMovement, type Recorded } from './model/played'
 export {
   createRecordingsStore,
   editRecordings,

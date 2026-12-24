@@ -13,6 +13,7 @@ import {
   barBeatOf,
   useCommentForm,
   useComments,
+  useMovementKey,
   useCurrentComment,
   useEditorState,
   useScoreEditorContext,
@@ -47,6 +48,7 @@ function KeyWord({ children }: { children: string }) {
 export function CommentKeys() {
   const { t, i18n } = useTranslation('editor')
   const { meta, actions } = useScoreEditorContext()
+  const movement = useMovementKey()
   const store = usePiecesStoreApi()
   const comments = useComments()
   const current = useCurrentComment(comments)
@@ -57,11 +59,11 @@ export function CommentKeys() {
   const inRecent = use(RecentTools) !== null
   const remove = () => {
     if (!current) return
-    deleteComments(store, meta.id, [current.id])
+    deleteComments(store, movement, [current.id])
     choose(null)
     say(t('comments.deleted'), {
       label: t('undo'),
-      onClick: () => restoreComments(store, meta.id, [current]),
+      onClick: () => restoreComments(store, movement, [current]),
     })
   }
   const exportAll = () => {
@@ -168,7 +170,8 @@ function placeOf(state: Pick<EditorState, 'caret' | 'layer' | 'draft'>) {
 
 function CommentLayer() {
   const { t } = useTranslation('editor')
-  const { meta, store: editor } = useScoreEditorContext()
+  const { store: editor } = useScoreEditorContext()
+  const movement = useMovementKey()
   const store = usePiecesStoreApi()
   const laptop = useMediaQuery(LAPTOP)
   const comments = useComments()
@@ -185,9 +188,9 @@ function CommentLayer() {
   const save = () => {
     const typed = text.trim()
     if (!form || typed === '') return shut()
-    if (form.kind === 'edit') editComment(store, meta.id, form.id, typed)
-    else if (form.kind === 'reply') replyToComment(store, meta.id, form.id, typed)
-    else choose(createComment(store, meta.id, placeOf(editor.getState()), typed))
+    if (form.kind === 'edit') editComment(store, movement, form.id, typed)
+    else if (form.kind === 'reply') replyToComment(store, movement, form.id, typed)
+    else choose(createComment(store, movement, placeOf(editor.getState()), typed))
     shut()
   }
   const field = (

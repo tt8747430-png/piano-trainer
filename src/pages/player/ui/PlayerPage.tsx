@@ -66,6 +66,7 @@ import { PieceSetup } from './PieceSetup'
 import { PlayerLayout } from './PlayerLayout'
 import { ClefChoice } from './ClefChoice'
 import { TransposePage } from './TransposePage'
+import { recordedMovement } from '@/entities/recording'
 import { MovementPage } from './MovementPage'
 import { movementName } from '../model/movement-name'
 import { type VersionChoice } from './PlayCards'
@@ -91,6 +92,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     simplifies,
     changeSetup,
     changeTrack,
+    movementKey,
     played,
     syncBars,
     recordingOffset,
@@ -101,7 +103,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
   } = usePlayer(piece, search, setSearch)
   const keyName = useKeyName()
   const pieces = usePiecesStoreApi()
-  const marks = usePieces((state) => state.annotations[piece.id]) ?? NO_MARKS
+  const marks = usePieces((state) => state.annotations[movementKey]) ?? NO_MARKS
   const [annotating, setAnnotating] = useState(false)
   const singles = (performance.staves ?? []).map((_, place) => singleStaff(place))
   const solo =
@@ -389,7 +391,13 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             staves={staves}
             onStaves={(next) => setSearch({ staves: stavesParam(next) })}
             live={live}
-            recordings={<AudioRecordings songId={piece.id} piece={piece} bars={syncBars} />}
+            recordings={
+              <AudioRecordings
+                songId={movementKey}
+                piece={recordedMovement(piece, movementKey)}
+                bars={syncBars}
+              />
+            }
           />
         }
         playback={
@@ -403,8 +411,8 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             <AnnotateBar
               at={performance.beatGroups[player.practice.state.beatGroup]?.tick ?? 0}
               staves={isLeadSheet(piece) ? singles : ['treble', 'bass']}
-              onMark={(mark) => setAnnotation(pieces, piece.id, mark)}
-              onClear={(at, staff) => clearAnnotations(pieces, piece.id, at, staff)}
+              onMark={(mark) => setAnnotation(pieces, movementKey, mark)}
+              onClear={(at, staff) => clearAnnotations(pieces, movementKey, at, staff)}
               onDone={() => setAnnotating(false)}
             />
           ) : null
