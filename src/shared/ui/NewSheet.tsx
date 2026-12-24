@@ -65,14 +65,31 @@ export function NewSheet({
 }) {
   const named = name.trim() !== ''
   const nameId = useId()
+  const formId = useId()
   return (
     <MakeSheet
       open={open}
       onOpenChange={onOpenChange}
       title={title}
+      footer={
+        <div className="flex flex-col gap-2">
+          <Button
+            type="submit"
+            form={formId}
+            size="lg"
+            disabled={!named || creating}
+            className="rounded-pill font-bold"
+          >
+            {creating ? <Spinner data-icon="inline-start" /> : createIcon}
+            {creating && creatingLabel ? creatingLabel : createLabel}
+          </Button>
+          {failed ? <Problem>{failed}</Problem> : null}
+        </div>
+      }
       initialFocus={() => document.getElementById(nameId) ?? true}
     >
       <form
+        id={formId}
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
@@ -90,18 +107,6 @@ export function NewSheet({
         />
         {hint ? <p className="-mt-2 text-sm text-muted-foreground">{hint}</p> : null}
         {children}
-        <div className="sticky bottom-0 flex flex-col gap-2">
-          <Button
-            type="submit"
-            size="lg"
-            disabled={!named || creating}
-            className="rounded-pill font-bold shadow-[0_0_0_6px_var(--color-background)]"
-          >
-            {creating ? <Spinner data-icon="inline-start" /> : createIcon}
-            {creating && creatingLabel ? creatingLabel : createLabel}
-          </Button>
-          {failed ? <Problem>{failed}</Problem> : null}
-        </div>
       </form>
     </MakeSheet>
   )

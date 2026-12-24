@@ -66,7 +66,6 @@
     "shelf": "Shelf",
     "yourCourse": "Your course",
     "coverIs": "Cover: {{cover}}",
-    "coverValue": "{{picture}} · {{paint}}",
     "renameLesson": "Rename lesson",
     "renameCourse": "Rename course",
     "deleteLesson": "Delete lesson",

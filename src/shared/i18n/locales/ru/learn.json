@@ -76,7 +76,6 @@
     "shelf": "Полка",
     "yourCourse": "Ваш курс",
     "coverIs": "Обложка: {{cover}}",
-    "coverValue": "{{picture}} · {{paint}}",
     "renameLesson": "Переименовать урок",
     "renameCourse": "Переименовать курс",
     "deleteLesson": "Удалить урок",

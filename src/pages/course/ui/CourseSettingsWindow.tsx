@@ -75,7 +75,7 @@ export function CourseSettingsWindow({
     <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
         <ThingHead
-          mark={<CourseMark />}
+          mark={<CourseMark look={course.look} />}
           name={title}
           line={t(editing ? 'personal.courseLine' : 'settings.courseLine', {
             count: course.lessons.length,

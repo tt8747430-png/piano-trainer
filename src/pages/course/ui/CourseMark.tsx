@@ -1,8 +1,15 @@
 import { Folder } from 'lucide-react'
+import { cn } from '@/shared/lib'
+import { type CoverLook, PAINT } from '@/shared/ui'
 
-export function CourseMark() {
+export function CourseMark({ look }: { look: CoverLook }) {
   return (
-    <span className="grid size-16 shrink-0 place-items-center rounded-card bg-paint-grass picture-edge">
+    <span
+      className={cn(
+        'grid size-16 shrink-0 place-items-center rounded-card picture-edge',
+        PAINT[look.paint].fill,
+      )}
+    >
       <Folder aria-hidden className="size-6.5" />
     </span>
   )

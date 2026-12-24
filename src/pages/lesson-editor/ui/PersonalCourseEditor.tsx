@@ -49,10 +49,7 @@ interface Written {
 
 function CoverChoice({ course, onChange }: { course: Written; onChange: (next: Written) => void }) {
   const { t } = useTranslation(['learn', 'songs'])
-  const value = t('learn:personal.coverValue', {
-    picture: t(`songs:playlist.pictures.${course.look.picture}`),
-    paint: t(`songs:playlist.paints.${course.look.paint}`),
-  })
+  const value = t(`songs:playlist.paints.${course.look.paint}`)
   const [open, setOpen] = useState(false)
   return (
     <PanelPopover
@@ -73,7 +70,13 @@ function CoverChoice({ course, onChange }: { course: Written; onChange: (next: W
         </Button>
       }
     >
-      <LookFields look={course.look} onChange={(look) => onChange({ ...course, look })} />
+      <LookFields
+        pictures={false}
+        paintLabel={false}
+        covers
+        look={course.look}
+        onChange={(look) => onChange({ ...course, look })}
+      />
     </PanelPopover>
   )
 }
