@@ -568,14 +568,14 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
       aria-label={t('properties.label')}
       className={cn('flex h-full min-h-0 bg-card', stacked && 'flex-col')}
     >
-      <div className={cn('flex shrink-0 flex-col gap-3 px-4 py-3', !stacked && 'w-50 line-e')}>
+      <div className={cn('flex shrink-0 flex-col gap-3 px-4 py-3', !stacked && 'w-64 overflow-y-auto line-e')}>
         <input
           type="search"
           aria-label={t('properties.search')}
           placeholder={t('properties.search')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="h-11 rounded-control bg-muted px-3 focus-visible:-outline-offset-3 lg:h-10 text-base text-foreground placeholder:text-muted-foreground"
+          className="h-11 shrink-0 rounded-control bg-muted px-3 focus-visible:-outline-offset-3 lg:h-10 text-base text-foreground placeholder:text-muted-foreground"
         />
         <Choice
           size="dense"

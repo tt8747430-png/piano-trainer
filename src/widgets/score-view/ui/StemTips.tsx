@@ -7,6 +7,7 @@ import type { StaffId } from '@/shared/lib/notation'
 import { say } from '@/shared/ui'
 import { spaceOf, type Column, type ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
+import { isTap, tapThrough } from '../model/tap-through'
 
 const TIP = 20
 const CATCH = 16
@@ -83,6 +84,7 @@ export function StemTips({
     followDrag(
       (moved) => setPen({ from, ...at(moved) }),
       (ended) => {
+        if (isTap({ clientX: x, clientY: y }, ended)) return tapThrough(ended)
         const end = at(ended)
         const beamed = tips
           .filter((other) => other.staff === from.staff && other.tip.beam === from.tip.beam)
