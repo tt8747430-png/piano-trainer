@@ -7,6 +7,7 @@ import {
   usePrintedNames,
   useStaffNames,
   staffGapOf,
+  sheetHeader,
   barAt,
   barsOf,
   type Draft,
@@ -267,7 +268,7 @@ export function ScoreSheet({
         ? lineHeight(item.sheet)
         : item.kind === 'end'
           ? endTextHeight(item.text, PAGE.width - 2 * PAGE.margin) + SYSTEM_GAP
-          : pageHeadRoom(draft.header) + SYSTEM_GAP
+          : pageHeadRoom(sheetHeader(draft, draft.header)) + SYSTEM_GAP
     const room = PAGE.height - 2 * PAGE.margin
     const dealt = paginate(
       items,
@@ -278,7 +279,7 @@ export function ScoreSheet({
     )
     const laid = laidPages(dealt, draft.layouts.score?.pages)
     const opening = laid.findIndex((page) => page.items.length > 0)
-    const facts = headerFacts(draft.title ?? '', draft.header)
+    const facts = headerFacts(draft.title ?? '', sheetHeader(draft, draft.header))
     return (
       <LayerNames value={layerName}>
         <PageCanvas column={PAGE.width} covered={covered} leastZoom={leastZoom}>

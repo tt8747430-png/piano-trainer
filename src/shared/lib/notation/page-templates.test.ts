@@ -16,6 +16,7 @@ import { runningHeads } from './running-heads'
 
 const FACTS: FrameFacts = {
   flowTitle: 'Romashki',
+  flowSubtitle: ['for piano', 'Allegro'],
   composer: ['Music: A'],
   lyricist: ['Words: B', 'Translation: C'],
   arranger: [],
@@ -33,6 +34,7 @@ describe('page templates as Dorico has them', () => {
     const texts = frameTexts(pageTemplateOf(undefined, 1), FACTS, [])
     expect(texts.map(({ id, place, align, lines }) => ({ id, place, align, lines }))).toEqual([
       { id: 'title', place: 'head', align: 'centre', lines: ['Romashki'] },
+      { id: 'subtitle', place: 'head', align: 'centre', lines: ['for piano', 'Allegro'] },
       { id: 'lyricist', place: 'head', align: 'left', lines: ['Words: B', 'Translation: C'] },
       { id: 'composer', place: 'head', align: 'right', lines: ['Music: A'] },
       { id: 'copyright', place: 'foot', align: 'centre', lines: ['© 2026'] },
@@ -107,7 +109,7 @@ describe('page templates as Dorico has them', () => {
       '<pgHead func="first"><rend xml:id="pf-first-title" halign="center" valign="top" fontsize="231%">Romashki</rend>',
     )
     expect(written).toContain(
-      '<rend xml:id="pf-first-lyricist" halign="left" valign="middle" fontsize="100%">Words: B<lb/>Translation: C</rend>',
+      '<rend xml:id="pf-first-lyricist" halign="left" valign="bottom" fontsize="100%">Words: B<lb/>Translation: C</rend>',
     )
     expect(written).toContain(
       '<pgHead func="all"><rend xml:id="pf-all-page-outside" halign="right" valign="top" fontsize="77%"><num label="page">1</num></rend></pgHead>',

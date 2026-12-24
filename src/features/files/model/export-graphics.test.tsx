@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { splitFlow, type PieceMusic } from '@/entities/piece'
+import { focusFlow, renameFlow, splitFlow, type PieceMusic } from '@/entities/piece'
 import { laidOutPages, type GraphicsNames } from './export-graphics'
 
 const SUITE: PieceMusic = {
@@ -54,5 +54,16 @@ describe('movements on the printed pages', () => {
     const joined = new DOMParser().parseFromString(page, 'image/svg+xml').querySelector('g.joined')
     expect(joined).not.toBeNull()
     expect(joined?.querySelectorAll('tspan.num')).toHaveLength(0)
+  })
+
+  it('prints the subtitle and the first movement’s title under the song’s, as Dorico does', async () => {
+    const music = focusFlow(renameFlow(withBreak('page'), 'f1', 'Allegro'), 'f1')
+    const [first = ''] = await laidOutPages(
+      { ...music, header: { subtitle: 'for piano' } },
+      NAMES,
+      'score',
+    )
+    expect(first).toContain('Allegro')
+    expect(first).toContain('for piano')
   })
 })

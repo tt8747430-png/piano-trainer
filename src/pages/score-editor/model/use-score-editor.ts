@@ -18,6 +18,8 @@ import {
   barsOf,
   readDraft,
   musicToSave,
+  focusFlow,
+  flowOf,
 } from '@/entities/piece'
 import {
   selectEditorMode,
@@ -119,10 +121,11 @@ function useCloseTo(target: EditorTarget): () => void {
   return target.kind === 'example' ? target.close : up
 }
 
+export type EditorOpening = Pick<EditSearch, 'bar' | 'flow' | 'credits'>
+
 export function useScoreEditor(
   target: EditorTarget,
-  bar?: number,
-  credits = false,
+  { bar, flow, credits = false }: EditorOpening = {},
 ): ScoreEditorValue {
   useWakeLock()
   const pieces = usePiecesStoreApi()
@@ -147,7 +150,7 @@ export function useScoreEditor(
   const [startMode] = useState(() => selectEditorMode(settings.getState()))
   const [store] = useState(() =>
     createEditorStore(
-      readDraft(target.music),
+      readDraft(flow ? focusFlow(target.music, flow) : target.music),
       (draft) => {
         const music = musicToSave(draft)
         setUnsaved(music === null)
@@ -173,9 +176,12 @@ export function useScoreEditor(
     () =>
       pieces.subscribe((state) => {
         const now = savedMusic(songs, state, target)
-        if (!now || sameMusic(now, saved.music)) return
+        if (!now) return
+        const { id } = flowOf(store.getState().draft)
+        const here = focusFlow(now, id)
+        if (sameMusic(here, focusFlow(saved.music, id))) return
         saved.music = now
-        store.replace(readDraft(now))
+        store.replace(readDraft(here))
       }),
     [pieces, songs, store, target, saved],
   )
@@ -197,6 +203,9 @@ export function useScoreEditor(
   useEffect(() => {
     if (bar !== undefined) openAt(bar)
   }, [bar])
+  useEffect(() => {
+    if (flow) setSearch({ flow: undefined })
+  }, [flow, setSearch])
   const playback = usePlayback<'piece'>()
   const { audio } = useServices()
   const [staves] = useEditorStaves()

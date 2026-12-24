@@ -24,7 +24,7 @@ import {
   useStaffNames,
   type LayoutFormat,
   type NotationRules,
-  type ScoreHeader,
+  type SheetHeader,
   type StaffName,
   type LayoutRef,
 } from '@/entities/piece'
@@ -194,7 +194,7 @@ export function PlayerLayout({
   record: BandRecord
   title: string
   about?: readonly string[] | undefined
-  credits?: ScoreHeader | undefined
+  credits?: SheetHeader | undefined
   layout?: LayoutFormat | undefined
   notation?: NotationRules | undefined
   styles?: TextStyles | undefined

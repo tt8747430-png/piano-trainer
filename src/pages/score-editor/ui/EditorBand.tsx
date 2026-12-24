@@ -38,6 +38,8 @@ import {
   type Piece,
   barAt,
   type Draft,
+  FIRST_FLOW,
+  flowOf,
 } from '@/entities/piece'
 import {
   PhoneScoreBand,
@@ -90,6 +92,7 @@ export function EditorBand({
   const keyName = useKeyName()
   const draftKey = useEditorState((state) => state.draft.key)
   const bar = useEditorState((state) => barAt(state.draft, state.caret).index + 1)
+  const movement = useEditorState((state) => flowOf(state.draft).id)
   const count = useTakes((state) => selectTakesOf(state, takes.pieceId).length)
   const instruments = useEditorState((state) => playersOf(state.draft).length)
   const pageSize = useEditorState((state) => fullLayout(state.draft.layouts.score).pageSize)
@@ -119,7 +122,11 @@ export function EditorBand({
     void navigate({
       to: '/play/$pieceId',
       params: { pieceId: meta.id },
-      search: bar > 1 ? { bar } : {},
+      search: {
+        ...(bar > 1 ? { bar } : {}),
+        ...(movement === FIRST_FLOW ? {} : { flow: movement }),
+        ...(meta.ver ? { ver: meta.ver } : {}),
+      },
       replace: true,
     })
   const acts: MenuItem[] = (

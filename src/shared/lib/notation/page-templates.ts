@@ -66,6 +66,13 @@ const titleFrame: PageFrame = {
   text: '{@flowTitle@}',
   style: 'paragraph.title',
 }
+const subtitleFrame: PageFrame = {
+  id: 'subtitle',
+  kind: 'text',
+  box: { left: 0, right: 0, top: mm(30), height: mm(24) },
+  text: '{@flowSubtitle@}',
+  style: 'paragraph.flowtitle',
+}
 const lyricistFrame: PageFrame = {
   id: 'lyricist',
   kind: 'text',
@@ -112,7 +119,14 @@ const BUILT_IN_TEMPLATES: readonly PageTemplate[] = [
   {
     id: FIRST_TEMPLATE,
     kind: 'first',
-    frames: [titleFrame, lyricistFrame, composerFrame, copyrightFrame, musicFrame(60, 20)],
+    frames: [
+      titleFrame,
+      subtitleFrame,
+      lyricistFrame,
+      composerFrame,
+      copyrightFrame,
+      musicFrame(60, 20),
+    ],
   },
   DEFAULT_PAGE,
   {
@@ -120,6 +134,7 @@ const BUILT_IN_TEMPLATES: readonly PageTemplate[] = [
     kind: 'custom',
     frames: [
       { ...titleFrame, box: { left: 0, right: 0, top: mm(240), height: mm(48) } },
+      { ...subtitleFrame, box: { left: 0, right: 0, top: mm(276), height: mm(24) } },
       { ...lyricistFrame, box: { left: 0, top: mm(300), width: mm(255), height: mm(36) } },
       { ...composerFrame, box: { right: 0, top: mm(300), width: mm(255), height: mm(36) } },
       copyrightFrame,
@@ -262,7 +277,7 @@ export function withOverride(
 
 export interface FrameFacts {
   readonly flowTitle: string
-  readonly flowSubtitle?: string | undefined
+  readonly flowSubtitle: readonly string[]
   readonly composer: readonly string[]
   readonly lyricist: readonly string[]
   readonly arranger: readonly string[]
@@ -282,7 +297,6 @@ function tokenText(token: FrameToken, facts: FrameFacts): string {
     case 'projectTitle':
       return facts.flowTitle
     case 'flowSubtitle':
-      return facts.flowSubtitle ?? ''
     case 'composer':
     case 'lyricist':
     case 'arranger':

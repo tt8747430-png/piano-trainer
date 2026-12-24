@@ -1,4 +1,4 @@
-import type { ScoreHeader } from '@/entities/piece'
+import type { SheetHeader } from '@/entities/piece'
 import { AREA_HOOK, hasCredits, SheetCredits, SheetTitle } from '@/shared/ui'
 
 export function ViewTitle({
@@ -6,7 +6,7 @@ export function ViewTitle({
   credits,
 }: {
   title: string
-  credits?: ScoreHeader | undefined
+  credits?: SheetHeader | undefined
 }) {
   return (
     <div {...AREA_HOOK.on('title')} className="flex flex-col items-center gap-2">

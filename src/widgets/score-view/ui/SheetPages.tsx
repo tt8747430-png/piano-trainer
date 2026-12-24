@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { PAGE, paginate } from '@/shared/lib'
-import type { ScoreHeader } from '@/entities/piece'
+import type { SheetHeader } from '@/entities/piece'
 import {
   endTextHeight,
   hasCredits,
@@ -32,7 +32,7 @@ export function SheetPages({
   systems: readonly ScoreSystem[]
   height: (system: ScoreSystem) => number
   title: string
-  credits?: ScoreHeader | undefined
+  credits?: SheetHeader | undefined
   pages?: LayoutPages | undefined
   styles?: StyleLayers | undefined
   system: (system: ScoreSystem) => ReactNode

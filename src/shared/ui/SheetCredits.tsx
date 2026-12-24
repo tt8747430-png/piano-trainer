@@ -13,7 +13,7 @@ import {
   type CreditPart,
 } from './use-credit-line'
 
-export type CreditEdit = (field: CreditField | 'subtitle', text: string) => void
+export type CreditEdit = (field: CreditField | 'subtitle' | 'movement', text: string) => void
 
 function Part({ part, edit }: { part: CreditPart; edit?: CreditEdit }) {
   if (!edit) return printedPart(part)
@@ -30,11 +30,24 @@ function Part({ part, edit }: { part: CreditPart; edit?: CreditEdit }) {
   )
 }
 
-function Subtitle({ text, edit }: { text: string; edit?: CreditEdit }) {
-  return edit ? (
-    <InlineText value={text} label={text} onCommit={(typed) => edit('subtitle', typed)} />
-  ) : (
-    text
+function SheetSubtitles({ credits, edit }: { credits: SheetCreditLines; edit?: CreditEdit }) {
+  const lines = (['subtitle', 'movement'] as const).flatMap((field) => {
+    const text = credits[field]
+    return text ? [{ field, text }] : []
+  })
+  if (lines.length === 0) return null
+  return (
+    <div className="text-center font-(family-name:--credits-font) text-lg leading-6 text-balance wrap-break-word">
+      {lines.map(({ field, text }) => (
+        <p key={field} data-slot={`sheet-${field}`}>
+          {edit ? (
+            <InlineText value={text} label={text} onCommit={(typed) => edit(field, typed)} />
+          ) : (
+            text
+          )}
+        </p>
+      ))}
+    </div>
   )
 }
 
@@ -47,7 +60,6 @@ export function SheetCredits({
   className?: string
   edit?: CreditEdit
 }): ReactNode {
-  const { subtitle } = credits
   const all = useCreditLinePartsOf()(credits)
   const line = all.map(printedPart).join(' · ')
   const text = usePageText()
@@ -58,11 +70,7 @@ export function SheetCredits({
       style={{ ...text, ...shift, paddingTop: CREDITS_GAP }}
       className={cn('flex flex-col gap-0.5', className)}
     >
-      {subtitle ? (
-        <p className="text-center font-(family-name:--credits-font) text-lg leading-6 text-balance wrap-break-word">
-          <Subtitle text={subtitle} edit={edit} />
-        </p>
-      ) : null}
+      <SheetSubtitles credits={credits} edit={edit} />
       {line ? (
         <p className="text-center font-sans text-footnote/[normal] text-pretty wrap-break-word text-muted-foreground sm:text-subhead/[normal]">
           {edit
@@ -89,19 +97,13 @@ export function PageCredits({
   edit?: CreditEdit
 }): ReactNode {
   const { words, music, arranger } = useCreditPartsOf()(credits)
-  const { subtitle } = credits
   const text = usePageText()
   const shift = useHeadMove(CREDITS_REF)
   return (
     <div data-slot="sheet-credits" style={{ ...text, ...shift }} className="flex flex-col">
-      {subtitle ? (
-        <p
-          className="text-center font-(family-name:--credits-font) text-lg leading-6 text-balance wrap-break-word"
-          style={{ paddingTop: CREDITS_GAP }}
-        >
-          <Subtitle text={subtitle} edit={edit} />
-        </p>
-      ) : null}
+      <div style={{ paddingTop: CREDITS_GAP }} className="empty:hidden">
+        <SheetSubtitles credits={credits} edit={edit} />
+      </div>
       {words.length + music.length > 0 || arranger ? (
         <div
           className={cn(

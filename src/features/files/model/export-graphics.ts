@@ -3,6 +3,7 @@ import {
   focusFlow,
   hasFlows,
   layoutOf,
+  movementTitle,
   notationLayoutOf,
   partRef,
   playersOf,
@@ -198,6 +199,7 @@ function labelsOf(score: Score, names: GraphicsNames): StaffLabels {
 
 interface FlowHead {
   readonly title: string
+  readonly subtitles: readonly string[]
   readonly credits?: HeadCredits | undefined
   readonly copyright?: string | undefined
   readonly firstPage: number
@@ -219,6 +221,7 @@ async function flowPages(
       page: pageSetup(layout.format, music.notation, layout.kind, music.styles),
       staves: score.staves,
       title: head.title,
+      subtitles: head.subtitles,
       credits: head.credits,
       copyright: head.copyright,
       pages: layout.full.pages,
@@ -241,6 +244,9 @@ export const movementCredits = (flow: PieceMusic): HeadCredits | undefined => {
     : undefined
 }
 
+const linesOf = (...lines: readonly (string | undefined)[]): string[] =>
+  lines.filter((line) => line !== undefined)
+
 export async function laidOutPages(
   music: PieceMusic,
   names: GraphicsNames,
@@ -248,6 +254,7 @@ export async function laidOutPages(
 ): Promise<string[]> {
   const opening: FlowHead = {
     title: names.title,
+    subtitles: linesOf(music.header?.subtitle, movementTitle(music, ref)),
     credits: names.credits,
     copyright: music.header?.copyright,
     firstPage: 1,
@@ -260,15 +267,24 @@ export async function laidOutPages(
   const pages: string[] = []
   for (const [at, cast] of shown.entries()) {
     const flow = focusFlow(music, cast.id)
-    const heading = format?.flowHeading === false ? '' : (cast.title ?? '')
+    const heading = movementTitle(flow, ref)
     const above = at > 0 && format?.flowBreak === 'none' ? pages.at(-1) : undefined
     const drawn = await flowPages(
       flow,
       names,
       ref,
       at === 0
-        ? { ...opening, copyright: flow.header?.copyright }
-        : { title: heading, credits: movementCredits(flow), firstPage: pages.length + 1 },
+        ? {
+            ...opening,
+            subtitles: linesOf(flow.header?.subtitle, heading),
+            copyright: flow.header?.copyright,
+          }
+        : {
+            title: heading ?? '',
+            subtitles: linesOf(flow.header?.subtitle),
+            credits: movementCredits(flow),
+            firstPage: pages.length + 1,
+          },
       above,
     )
     if (above !== undefined) pages.pop()

@@ -150,6 +150,7 @@ interface PageDrawing {
   readonly staves: readonly StaffId[]
   readonly title: string
   readonly labels?: StaffLabels | undefined
+  readonly subtitles?: readonly string[] | undefined
   readonly credits?: HeadCredits | undefined
   readonly copyright?: string | undefined
   readonly layoutName?: string | undefined
@@ -179,6 +180,7 @@ const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: re
 
 const factsOf = (options: PageDrawing): FrameFacts => ({
   flowTitle: options.title,
+  flowSubtitle: options.subtitles ?? [],
   composer: options.credits?.music ?? [],
   lyricist: options.credits?.words ?? [],
   arranger: options.credits?.arranger ? [options.credits.arranger] : [],

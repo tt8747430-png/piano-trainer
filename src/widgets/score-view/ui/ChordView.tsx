@@ -1,4 +1,4 @@
-import type { ScoreHeader } from '@/entities/piece'
+import type { SheetHeader } from '@/entities/piece'
 import { useMemo } from 'react'
 import type { MusicView, TextSize } from '@/entities/settings'
 import { beatGroupFrom, playedBeatCells, useBeat, type BarRange } from '@/features/playback'
@@ -30,7 +30,7 @@ export function ChordView({
 }: {
   view: Exclude<MusicView, 'sheet'>
   title: string
-  credits?: ScoreHeader | undefined
+  credits?: SheetHeader | undefined
   performance: Performance
   headings: readonly string[]
   beatGroup: number

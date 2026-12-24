@@ -69,7 +69,7 @@ import {
 import { useFingerTaps } from '@/shared/lib/finger-taps'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 import { useCommandShortcuts } from '../model/use-command-shortcuts'
-import { useScoreEditor } from '../model/use-score-editor'
+import { useScoreEditor, type EditorOpening } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/files'
 import {
@@ -103,18 +103,16 @@ const PANEL_EDGE =
 
 export function ScoreEditor({
   target,
-  bar,
-  credits = false,
+  opening,
   draft,
   done,
 }: {
   target: EditorTarget
-  bar?: number | undefined
-  credits?: boolean | undefined
+  opening?: EditorOpening
   draft?: EditorDraft
   done?: ReactNode
 }) {
-  const editor = useScoreEditor(target, bar, credits)
+  const editor = useScoreEditor(target, opening)
   const repertoire = useRepertoire()
   const own =
     target.kind === 'song' || target.kind === 'version' ? repertoire.piece(target.id) : undefined

@@ -11,7 +11,7 @@ import {
   useElementSize,
   useMediaQuery,
 } from '@/shared/lib'
-import { staffScale, type LayoutFormat, type ScoreHeader, staffGapOf } from '@/entities/piece'
+import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
 import {
   hasCredits,
   LINES_HEAD,
@@ -103,7 +103,7 @@ export function SheetSystems({
   staffNames: StaffLabels
   pages: boolean
   title: string
-  credits?: ScoreHeader | undefined
+  credits?: SheetHeader | undefined
   layout?: LayoutFormat | undefined
   headings: readonly string[]
   current: number

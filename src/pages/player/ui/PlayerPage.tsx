@@ -10,6 +10,7 @@ import {
   isPiece,
   musicOf,
   printedHeader,
+  sheetHeader,
   harmonyOfVersion,
   pieceInVersion,
   selectVersionMusic,
@@ -241,7 +242,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           home: keyName(pieceKey(piece)),
           onBy: (by) => changeSetup({ transpose: by }),
         }}
-        credits={isDegreePiece(piece) ? undefined : printedHeader(piece)}
+        credits={isDegreePiece(piece) ? undefined : sheetHeader(piece, printedHeader(piece))}
         layout={isDegreePiece(piece) ? undefined : piece.layouts?.score}
         layouts={
           isDegreePiece(piece)
@@ -278,6 +279,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             params: { pieceId: piece.id },
             search: {
               ...(bar > 0 ? { bar: bar + 1 } : {}),
+              ...(movements.length > 1 ? { flow: shownFlow } : {}),
               ...(versions.list.some((each) => each.id === openVersion && each.changes)
                 ? { ver: openVersion }
                 : {}),

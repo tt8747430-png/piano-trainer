@@ -1,4 +1,4 @@
-import type { ScoreHeader } from '@/entities/piece'
+import type { SheetHeader } from '@/entities/piece'
 import { useGridBars } from '@/entities/settings'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -26,7 +26,7 @@ export function GridView({
   onLoop,
 }: {
   title: string
-  credits?: ScoreHeader | undefined
+  credits?: SheetHeader | undefined
   performance: Performance
   headings: readonly string[]
   beat: PlayedBeat

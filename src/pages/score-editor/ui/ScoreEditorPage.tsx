@@ -32,7 +32,7 @@ import { EditorGate } from './EditorGate'
 
 function Editing({ id }: { id: string }) {
   const { t } = useTranslation('common')
-  const { bar, credits, ver } = useSearch({ from: '/full-screen/edit/$pieceId' })
+  const { ver, ...opening } = useSearch({ from: '/full-screen/edit/$pieceId' })
   const pieces = usePiecesStoreApi()
   const songs = useSongsRepository()
   const [target] = useState(() => editorTarget(songs, pieces.getState(), id, ver))
@@ -43,13 +43,13 @@ function Editing({ id }: { id: string }) {
         <ButtonLink render={<Link to="/songs" />}>{t('notFound.toSongs')}</ButtonLink>
       </NotFound>
     )
-  return <ScoreEditor target={target} bar={bar} credits={credits} />
+  return <ScoreEditor target={target} opening={opening} />
 }
 
 function EditingOriginal({ piece }: { piece: ChartPiece }) {
   const { t } = useTranslation('editor')
   const locale = useLocale()
-  const { bar, credits } = useSearch({ from: '/full-screen/edit/$pieceId' })
+  const opening = useSearch({ from: '/full-screen/edit/$pieceId' })
   const draft = useOriginalDraft(piece)
   const navigate = useNavigate()
   const { load, save } = draft
@@ -102,8 +102,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
     <ScoreEditor
       key={draft.opened}
       target={target}
-      bar={bar}
-      credits={credits}
+      opening={opening}
       draft={{ status: <DraftSaid draft={draft} />, acts, dialogs }}
     />
   )

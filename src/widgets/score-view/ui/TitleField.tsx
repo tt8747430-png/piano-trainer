@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, followDrag, swallowClick, zoomOf } from '@/shared/lib'
-import { TITLE_MAX } from '@/entities/piece'
+import { flowOf, sheetHeader, TITLE_MAX } from '@/entities/piece'
 import {
   hasCredits,
   InlineText,
@@ -57,18 +57,25 @@ function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => v
 export function TitleField({ place }: { place: TitlePlace }) {
   const { t } = useTranslation('editor')
   const { meta, actions } = useScoreEditorContext()
-  const credits = useEditorState((state) => state.draft.header)
+  const draft = useEditorState((state) => state.draft)
+  const credits = sheetHeader(draft, draft.header)
   const example = meta.kind === 'example'
   const headGrab = useHeadGrab()
   const rename = (title: string) => {
     if (title) actions.dispatch({ type: 'credits', title, header: {} })
   }
-  const edit: CreditEdit = (field, text) =>
+  const edit: CreditEdit = (field, text) => {
+    if (field === 'movement')
+      return actions.dispatch({
+        type: 'movement',
+        edit: { kind: 'rename', id: flowOf(draft).id, title: text },
+      })
     actions.dispatch({
       type: 'credits',
       title: '',
       header: field === 'both' ? { lyricist: text, composer: text } : { [field]: text },
     })
+  }
   const shown = example ? undefined : edit
   const name = example ? (
     meta.title

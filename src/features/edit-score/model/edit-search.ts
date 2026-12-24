@@ -1,4 +1,4 @@
-import type { LayoutRef } from '@/entities/piece'
+import type { FlowId, LayoutRef } from '@/entities/piece'
 export const EDITOR_PANELS = [
   'versions',
   'view',
@@ -14,6 +14,7 @@ export interface EditSearch {
   readonly takes: boolean
   readonly record: boolean
   readonly bar?: number
+  readonly flow?: FlowId
   readonly credits?: boolean
   readonly staves?: string
   readonly panel?: Exclude<EditorPanel, 'notation'>

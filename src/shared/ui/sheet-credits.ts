@@ -1,5 +1,6 @@
 export interface SheetCreditLines {
   readonly subtitle?: string
+  readonly movement?: string
   readonly composer?: string
   readonly lyricist?: string
   readonly arranger?: string
@@ -7,7 +8,15 @@ export interface SheetCreditLines {
   readonly tune?: string
 }
 
-const PRINTED = ['subtitle', 'composer', 'lyricist', 'arranger', 'translator', 'tune'] as const
+const PRINTED = [
+  'subtitle',
+  'movement',
+  'composer',
+  'lyricist',
+  'arranger',
+  'translator',
+  'tune',
+] as const
 
 const ROW = 24
 export const CREDITS_GAP = 4
@@ -22,7 +31,8 @@ const PAGE_CREDIT_ROW = 18
 
 export function pageHeadRoom(credits: SheetCreditLines | undefined): number {
   if (!hasCredits(credits)) return PAGE_TITLE
-  const subtitle = credits.subtitle === undefined ? 0 : CREDITS_GAP + ROW
+  const lines = [credits.subtitle, credits.movement].filter((line) => line !== undefined).length
+  const titles = lines === 0 ? 0 : CREDITS_GAP + ROW * lines
   const words =
     Number(credits.lyricist !== undefined && credits.lyricist !== credits.composer) +
     Number(credits.translator !== undefined)
@@ -31,7 +41,7 @@ export function pageHeadRoom(credits: SheetCreditLines | undefined): number {
     Number(credits.tune !== undefined) +
     Number(credits.arranger !== undefined)
   const rows = Math.max(words, music)
-  return PAGE_TITLE + subtitle + (rows > 0 ? PAGE_HEAD_GAP + PAGE_CREDIT_ROW * rows : 0)
+  return PAGE_TITLE + titles + (rows > 0 ? PAGE_HEAD_GAP + PAGE_CREDIT_ROW * rows : 0)
 }
 
 const END_TEXT_ROW = 22

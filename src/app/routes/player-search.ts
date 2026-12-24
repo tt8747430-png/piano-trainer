@@ -276,6 +276,7 @@ const readEditSearch = (raw: Raw): EditSearch => ({
   takes: raw.takes === true,
   record: raw.record === true,
   bar: bar(raw),
+  ...(isFlowId(raw.flow) ? { flow: raw.flow } : {}),
   ...(raw.credits === true ? { credits: true } : {}),
   ...(isStavesParam(raw.staves) ? { staves: raw.staves } : {}),
   ...withPanel(editorPanelOf(raw.panel)),

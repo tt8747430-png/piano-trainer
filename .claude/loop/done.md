@@ -480,3 +480,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [t10-leftovers] Audio recordings: add, rename, delete, choose, sync by tapping bars or dragging markers on the waveform, in the player and the editor; kept on the device, 2026-12-24. Tempo marks and rubato inside a pass went to [t10-rubato]
 - [x] [t10-rubato] A recording follows the score's real clock beat by beat: tempo marks, rubato, the pause after a final barline (was up to 0.39 s off at molto rubato; now under 1 ms over the whole catalog), 2026-12-24
 - [x] [t8-step8-leftovers, part] Each movement has its own annotations, comments, live tempo, audio recordings, scores and last bar played (they were shared by position), 2026-12-24
+- [x] [t8-step8-leftovers, part] Movement titles on the sheet and in the PDF, song subtitle in the PDF, Edit and Practice keep the movement, 2026-12-24

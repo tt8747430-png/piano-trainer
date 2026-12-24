@@ -1,4 +1,4 @@
-import type { ScoreHeader } from '@/entities/piece'
+import type { SheetHeader } from '@/entities/piece'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
@@ -26,7 +26,7 @@ export function ChordDiagrams({
   onLoop,
 }: {
   title: string
-  credits?: ScoreHeader | undefined
+  credits?: SheetHeader | undefined
   performance: Performance
   bars: readonly CellBar[]
   beat: PlayedBeat
