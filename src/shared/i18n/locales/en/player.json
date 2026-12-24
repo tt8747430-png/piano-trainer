@@ -92,6 +92,7 @@
     "renamed": "Renamed to {{name}}",
     "differ_one": "{{count}} bar differs",
     "differ_other": "{{count}} bars differ",
+    "showChanged": "Mark changed bars",
     "noDifference": "No bars differ"
   },
   "tuner": {

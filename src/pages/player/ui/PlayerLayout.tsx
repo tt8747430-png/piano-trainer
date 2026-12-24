@@ -149,6 +149,7 @@ export function PlayerLayout({
   headings = NO_HEADINGS,
   setup,
   versions,
+  changedBars,
   pages: musicPages = NO_PAGES,
   onEdit,
   piano = true,
@@ -204,6 +205,7 @@ export function PlayerLayout({
   headings?: readonly string[]
   setup: ReactNode
   versions?: ReactNode
+  changedBars?: readonly number[] | undefined
   pages?: readonly SettingsPageRow[]
   onEdit?: (() => void) | undefined
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
@@ -219,6 +221,14 @@ export function PlayerLayout({
   const scoreView = useSettings(selectScoreView)
   const held = useHeldKeys()
   const { hidden } = player
+  const washed = useMemo(
+    () =>
+      changedBars &&
+      player.performance.bars.flatMap((bar, index) =>
+        changedBars.includes(bar.written ?? index) ? [index] : [],
+      ),
+    [changedBars, player.performance],
+  )
   const sheetView = useMemo(() => ({ ...scoreView, hidden }), [scoreView, hidden])
   const names = useStaffNames(staves)
   const needs = useMemo(() => viewNeeds(performance), [performance])
@@ -694,6 +704,7 @@ export function PlayerLayout({
                                       headings={headings}
                                       current={practice.state.beatGroup}
                                       loop={player.loop}
+                                      washed={washed}
                                       fingers={player.fingers}
                                       names={player.names}
                                       positions={player.positions}

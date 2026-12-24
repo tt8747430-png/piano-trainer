@@ -96,6 +96,7 @@
     "differ_few": "{{count}} такта отличаются",
     "differ_many": "{{count}} тактов отличаются",
     "differ_other": "{{count}} такта отличаются",
+    "showChanged": "Отметить изменённые такты",
     "noDifference": "Все такты совпадают"
   },
   "tuner": {

@@ -210,6 +210,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     player.practice.stop,
     mine,
   )
+  const [changedShown, setChangedShown] = useState(false)
   const versionsPanel = (
     <SongVersions
       piece={piece}
@@ -217,6 +218,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       current={openVersion}
       kept={versionParams(search)}
       onOpen={openOne}
+      marking={{ shown: changedShown, onShown: setChangedShown }}
     />
   )
   return (
@@ -280,6 +282,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           })
         }
         versions={versionsPanel}
+        changedBars={changedShown ? versions.changedIn(openVersion) : undefined}
         setup={
           <PieceSetup
             piece={piece}

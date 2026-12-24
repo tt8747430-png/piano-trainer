@@ -12,12 +12,12 @@ const ORIGINAL: PieceMusic = {
 }
 
 describe('Compare, as Sibelius’s', () => {
-  it('counts the bars where a version differs from its source', () => {
+  it('names the bars where a version differs from its source', () => {
     const simpler = { ...ORIGINAL, staves: [{ notes: 'C5/4 | F4/4 | G4/2 G4/2 | C5/4' }] }
-    expect(barsDiffering(ORIGINAL, simpler)).toBe(1)
+    expect(barsDiffering(ORIGINAL, simpler)).toEqual([2])
     const ended = { ...ORIGINAL, staves: [{ notes: 'C5/4 | F4/4 | G4/2 G4/2 | C5/2 E5/2' }] }
-    expect(barsDiffering(ORIGINAL, ended)).toBe(2)
-    expect(barsDiffering(ORIGINAL, { ...ORIGINAL })).toBe(0)
+    expect(barsDiffering(ORIGINAL, ended)).toEqual([2, 3])
+    expect(barsDiffering(ORIGINAL, { ...ORIGINAL })).toEqual([])
     expect(barsDiffering(undefined, simpler)).toBeUndefined()
   })
 })

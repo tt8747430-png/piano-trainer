@@ -53,10 +53,13 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
   const songs = usePieces((state) => state.songs)
   const held = { songs, songVersions: { [piece.id]: versions } }
   const differ = (sub: string, source: PieceMusic | undefined, music: PieceMusic | undefined) => {
-    const bars = barsDiffering(source, music)
-    if (bars === undefined) return sub
-    const compare = bars === 0 ? t('versions.noDifference') : t('versions.differ', { count: bars })
-    return sub ? `${sub} · ${compare}` : compare
+    const changed = barsDiffering(source, music)
+    if (changed === undefined) return { sub }
+    const compare =
+      changed.length === 0
+        ? t('versions.noDifference')
+        : t('versions.differ', { count: changed.length })
+    return { sub: sub ? `${sub} · ${compare}` : compare, changed }
   }
   const original = selectVersionSource(held, piece.id, 'original')
   const published: SavedVersion[] = publishedVersionsOf(piece).map((each) => {
@@ -99,7 +102,7 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
     ...published.map((saved) => ({
       id: saved.id,
       name: versions.names[saved.id] ?? saved.name,
-      sub: edited.has(saved.id)
+      ...(edited.has(saved.id)
         ? differ(
             t('versions.edited'),
             publishedVersionMusic(piece.id, saved.id),
@@ -114,7 +117,7 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
             ),
             original,
             publishedVersionMusic(piece.id, saved.id),
-          ),
+          )),
       builtIn: true,
       ...(edited.has(saved.id) ? { edited: true } : {}),
     })),
@@ -123,17 +126,19 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
       return {
         id: saved.id,
         name: saved.name,
-        sub: saved.changes
+        ...(saved.changes
           ? differ(
               t('versions.yourScore'),
               selectVersionSource(held, piece.id, saved.id),
               selectVersionMusic(held, piece.id, saved.id),
             )
-          : harmony
-            ? localText(harmony.name, locale)
-            : saved.params.pattern === undefined
-              ? t(`version.level.${levelOf(saved)}`)
-              : t('versions.withAccompaniment'),
+          : {
+              sub: harmony
+                ? localText(harmony.name, locale)
+                : saved.params.pattern === undefined
+                  ? t(`version.level.${levelOf(saved)}`)
+                  : t('versions.withAccompaniment'),
+            }),
         builtIn: false,
       }
     }),
@@ -142,6 +147,7 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
     rows,
     list: [...published, ...yours],
     opens: versions.opens,
+    changedIn: (id: string) => rows.find((row) => row.id === id)?.changed,
     nameOf: (id: string) => rows.find((row) => row.id === id)?.name ?? '',
   }
 }

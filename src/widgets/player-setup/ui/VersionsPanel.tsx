@@ -4,7 +4,7 @@ import { Check, FileUp, MoreHorizontal, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
-import { ActionMenu, NewSheet } from '@/shared/ui'
+import { ActionMenu, Group, NewSheet, Row } from '@/shared/ui'
 
 export interface VersionRow {
   readonly id: string
@@ -12,6 +12,12 @@ export interface VersionRow {
   readonly sub: string
   readonly builtIn: boolean
   readonly edited?: boolean
+  readonly changed?: readonly number[]
+}
+
+export interface ChangedMarking {
+  readonly shown: boolean
+  readonly onShown: (shown: boolean) => void
 }
 
 const ROW =
@@ -37,6 +43,7 @@ export function VersionsPanel({
   onSetDefault,
   onDelete,
   onRestore,
+  marking,
 }: {
   rows: readonly VersionRow[]
   current: string
@@ -49,10 +56,12 @@ export function VersionsPanel({
   onSetDefault: (id: string) => void
   onDelete: (id: string) => void
   onRestore: (id: string) => void
+  marking?: ChangedMarking | undefined
 }) {
   const { t } = useTranslation('player')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const laptop = useMediaQuery(LAPTOP)
+  const changed = rows.find((row) => row.id === current)?.changed ?? []
   const rowLook = cn(ROW, laptop ? 'text-subhead' : 'text-base')
   return (
     <>
@@ -143,6 +152,16 @@ export function VersionsPanel({
           <span className="flex-1">{t('versions.importFile')}</span>
         </button>
       </RadioGroup>
+      {marking && changed.length > 0 ? (
+        <Group className="mt-4">
+          <Row
+            as="switch"
+            title={t('versions.showChanged')}
+            checked={marking.shown}
+            onCheckedChange={marking.onShown}
+          />
+        </Group>
+      ) : null}
       <NewSheet
         open={renaming !== null}
         onOpenChange={(next) => (next ? null : setRenaming(null))}
