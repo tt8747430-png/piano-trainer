@@ -1487,7 +1487,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           else if (words === 'to coda') read.bar({ toCoda: true })
           else if (namesTempo) {
             if (words === APPROX_WORDS) approx = true
-            else {
+            else if (Number(written) !== Number(sound?.attrs.tempo)) {
               said ??= tempoTermWritten(words)?.id
               phrase ??= written
             }

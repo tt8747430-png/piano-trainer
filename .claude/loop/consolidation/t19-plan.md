@@ -31,6 +31,23 @@ Marks seen: 477 lyric syllables, 385 bar numbers, 180 pedal marks, 95 tempos, 21
 fermatas and arpeggios. (romashki, written as a progression, was fed raw by the probe; read as the app reads it, it engraves). The catalog is light on marks, so
 step 2 is measured again on the corpus of imported scores (`npm run corpus`) before it is built.
 
+## Closed 2026-12-24, measured on real scores
+
+Counted in Chrome on the printed page: every kind of mark against every other and against the notes.
+
+| Score | Before | After |
+| --- | --- | --- |
+| Catalog songs with words (954 syllables) | 0 | 0 |
+| Two choir arrangements (2,270 syllables) | 0 | 0 |
+| Chopin, Fantaisie-Impromptu (MusicXML) | 150 | 52 |
+| Debussy, Clair de lune (MusicXML) | 14 | 6 |
+| Pachelbel, Canon in D; Joys of Beethoven | 0 | 0 |
+
+The cause was not missing avoidance but moves read by mistake: MuseScore writes its style's place on every dynamic and
+word (77e19ea03). What remains in the Chopin is in the file itself: two hairpins and "dim." on the same notes. So the
+collision pass of our own (step 2) and the switches (steps 5 and 6) are not built: nothing the app draws needs them.
+Steps 1, 3 and 4 are done.
+
 ## Steps
 
 1. **Measure.** (done, above) A corpus script (scripts/content.mjs `corpus` pattern, headless Chrome) engraves every catalog song

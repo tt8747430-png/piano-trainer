@@ -70,6 +70,18 @@ describe('readMusicXml', () => {
     expect(dynamics('Piano Trainer', [-25, -25, -25, -45])).toEqual([-5, -5, -5, -9])
   })
 
+  it('reads a bare number that repeats the tempo as the tempo, not as its words', () => {
+    const slow = (words: string) =>
+      readMusicXml(
+        CHORD_WITHOUT_ITS_VOICE.replace(
+          '</attributes>',
+          `</attributes><direction placement="above"><direction-type><words>${words}</words></direction-type><sound tempo="53"/></direction>`,
+        ),
+      )
+    expect(JSON.stringify(slow('53'))).not.toContain('"text":"53"')
+    expect(JSON.stringify(slow('Più calmo'))).toContain('Più calmo')
+  })
+
   it('reads a French violin clef, G on the first line', () => {
     const french = CHORD_WITHOUT_ITS_VOICE.replace(
       '<staves>2</staves>',
