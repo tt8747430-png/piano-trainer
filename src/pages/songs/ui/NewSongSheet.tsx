@@ -13,16 +13,9 @@ import {
 } from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
 import { useKeyName } from '@/shared/i18n'
-import {
-  beatUnit,
-  C_MAJOR,
-  keySignature,
-  printedNote,
-  signatureKey,
-  type Key,
-  type Meter,
-} from '@/shared/lib/music'
+import { beatUnit, C_MAJOR, keySignature, unitNote, type Key, type Meter } from '@/shared/lib/music'
 import { Choice, Group, MakeSheet, Problem, Row, Spinner, Stepper } from '@/shared/ui'
+import { KeySignaturePicker } from '@/shared/ui/pickers/KeySignaturePicker'
 import { Button } from '@/shared/ui/primitives/button'
 
 const STAVES = [
@@ -31,9 +24,6 @@ const STAVES = [
   { id: 'voicePiano', staves: { piano: true, instruments: ['voice'] } },
 ] as const satisfies readonly { id: string; staves: ScoreStaves }[]
 type StavesId = (typeof STAVES)[number]['id']
-
-const SHARPS = [1, 2, 3, 4, 5, 6, 7] as const
-const FLATS = [-1, -2, -3, -4, -5, -6, -7] as const
 
 const METERS = ['2/4', '3/4', '4/4', '6/8', '3/8', '12/8'] as const satisfies readonly Meter[]
 
@@ -136,7 +126,9 @@ export function NewSongSheet({
     >
       <form id={newSongId} onSubmit={submit} className="flex flex-col gap-5">
         <label className="flex flex-col gap-2">
-          <span className="mx-1 caps">{t('making.name')}</span>
+          <span className="mx-1 text-footnote font-semibold text-muted-foreground">
+            {t('making.name')}
+          </span>
           <input
             autoFocus
             value={title}
@@ -178,7 +170,7 @@ export function NewSongSheet({
                 min={30}
                 max={240}
                 step={4}
-                format={(bpm) => `♩ = ${bpm}`}
+                format={(bpm) => `${unitNote(beatUnit(meter))} = ${bpm}`}
                 onChange={setTempo}
                 decrease={t('making.slower')}
                 increase={t('making.faster')}
@@ -203,37 +195,9 @@ export function NewSongSheet({
         </Group>
         <Part
           label={t('making.key')}
-          value={
-            signature === 0
-              ? t('making.keyNone', { key: keyName(C_MAJOR) })
-              : keyName(signatureKey(signature, false))
-          }
+          value={signature === 0 ? t('making.keyNone', { key: keyName(key) }) : keyName(key)}
         >
-          <Choice
-            look="tiles"
-            again
-            label={t('making.key')}
-            value={signature === 0 ? null : signature}
-            options={[...SHARPS, ...FLATS].map((count) => ({
-              value: count,
-              label: keyName(signatureKey(count, false)),
-            }))}
-            onChange={(count) => setKey(signature === count ? C_MAJOR : signatureKey(count, false))}
-            columns={7}
-            className="gap-1"
-            tileClassName="flex h-14 flex-col items-center justify-center gap-0.5"
-            tile={({ value: count }) => (
-              <>
-                <span className="text-base/[1.1] font-semibold">
-                  {printedNote(signatureKey(count, false).tonic)}
-                </span>
-                <span className="text-xs/none opacity-70">
-                  {Math.abs(count)}
-                  {count > 0 ? '♯' : '♭'}
-                </span>
-              </>
-            )}
-          />
+          <KeySignaturePicker value={key} onChange={setKey} />
         </Part>
         <Part label={t('making.timeSignature')}>
           <Choice
