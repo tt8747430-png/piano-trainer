@@ -32,16 +32,19 @@ pass (CLAUDE.md). One commit per step, its own tests, Prettier on touched files.
    `features/edit-score`. `pages/score-editor/ui` keeps only composition (target under 15 files). Check: cycles and
    boundaries clean, the editor's browser tests pass on phone and laptop.
 4. **Properties built from the selection** (ruling 8): sections chosen by what is selected; a row is a switch plus a
-   control; off stores nothing. Through the canvas first (piano-way), so this step starts with its board.
+   control; off stores nothing. — met, read 2026-12-24: `PropertiesPanel` picks its groups from the chosen notes,
+   mark or span, each row is a switch plus a control, and off dispatches the clear action, so nothing is stored.
 5. **Routes: no collapse** (read 2026-12-20). 96 routes lead to 92 different screens: each route is already one
    kind of screen. The two shared components (`PiecePage`, `SectionPage`) serve two item kinds, each with one home:
    a song under `/songs/…`, a study under `/practice/accompaniment/studies/…` (its route refuses anything else). A
    collapse to about 15 would move routing into switches inside pages, change every URL and lose the router's types,
    for no duplicate removed, so the B1 target is withdrawn. The one-page route files that only re-exported a page are
    deleted (2026-12-20).
-6. **Settings declared beside their slice** (ruling 11; read 2026-12-20: the settings screens are hand-built and there is no settings search, so
-   this generates screens and adds a search: canvas first, like step 4): key, type, default, scope; the settings screen and its search
-   generated from the declarations. Test: every declaration shows on the screen and in search.
+6. **Settings declared beside their slice** (ruling 11) — done 2026-12-24: every setting is declared once, typed, in
+   `widgets/settings-screen/model/find-settings.ts` (its words, its choices, its page, whether it needs an account);
+   the search on the laptop's dialog and on the phone's Settings page is generated from it and finds a setting by its
+   name, its choices or its group. The pages themselves stay hand-built: 9 pages of 1 to 8 rows with different
+   controls, where a generator would need an escape hatch for most rows.
 7. **Features' inner duplicates** (B3): three favourites become one, the removes with Undo one, the three sharing
    backends one `shares` table keyed by `ItemRef` (migration, backup first, apply as it lands).
    Done 2026-12-20 (a4535405a): one favourites model (`shared/lib/favourites.ts`, one heart control, one row action)

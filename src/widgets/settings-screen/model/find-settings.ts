@@ -1,0 +1,132 @@
+import type { ParseKeys } from 'i18next'
+import { UserRound, type LucideIcon } from 'lucide-react'
+import { matchesQuery } from '@/shared/lib'
+import type { Paint } from '@/shared/ui'
+import { SETTINGS_GROUPS, type SettingsPageEntry } from './sections'
+
+export type SettingText = ParseKeys<['settings', 'common', 'account']>
+
+type AccountPath =
+  | '/settings/account'
+  | '/settings/account/profile'
+  | '/settings/account/email'
+  | '/settings/account/password'
+  | '/settings/privacy'
+
+export interface SettingEntry {
+  readonly label: SettingText
+  readonly also?: readonly SettingText[]
+  readonly to?: AccountPath | '/settings/connect-piano/bluetooth'
+  readonly signedIn?: true
+}
+
+export const SETTINGS_ON: Readonly<
+  Record<SettingsPageEntry['to'] | '/settings/account', readonly SettingEntry[]>
+> = {
+  '/settings/general': [
+    { label: 'settings:language.app', also: ['settings:language.en', 'settings:language.ru'] },
+    { label: 'settings:notes.middleC', also: ['settings:notes.label'] },
+    {
+      label: 'settings:notes.naming',
+      also: [
+        'settings:notes.namings.letters',
+        'settings:notes.namings.syllables',
+        'settings:notes.namings.german',
+      ],
+    },
+    { label: 'settings:goal.row', also: ['settings:goal.label'] },
+    { label: 'settings:pages.computerKeys' },
+    { label: 'settings:about.update.label' },
+  ],
+  '/settings/appearance': [
+    {
+      label: 'settings:theme.row',
+      also: ['settings:theme.system', 'settings:theme.light', 'settings:theme.dark'],
+    },
+    { label: 'settings:textSize.system' },
+  ],
+  '/settings/storage': [
+    { label: 'settings:backup.save', also: ['settings:backup.label'] },
+    { label: 'settings:backup.restore', also: ['settings:backup.label'] },
+    { label: 'settings:pianoSound.download' },
+    { label: 'settings:sync.now', also: ['settings:sync.label'], signedIn: true },
+    { label: 'settings:progress.reset' },
+  ],
+  '/settings/connect-piano': [
+    { label: 'common:midiSettings.timing.label' },
+    { label: 'common:midiSettings.input.suspend' },
+    { label: 'common:midiSettings.input.controllers' },
+    { label: 'common:midiSettings.input.softest' },
+    { label: 'common:midi.soundFromApp' },
+    { label: 'common:midiSettings.chordWindow.label' },
+    { label: 'common:midiSettings.commands.label' },
+    { label: 'common:midiSettings.bluetooth.connect', to: '/settings/connect-piano/bluetooth' },
+  ],
+  '/settings/select-toolbar': [],
+  '/settings/swipe-actions': [
+    { label: 'settings:bars.swipeRight' },
+    { label: 'settings:bars.swipeLeft' },
+  ],
+  '/settings/how-to-use': [],
+  '/settings/feedback': [],
+  '/settings/about': [
+    { label: 'settings:help.privacy' },
+    { label: 'settings:help.terms' },
+    { label: 'settings:aboutPage.credits' },
+  ],
+  '/settings/account': [
+    {
+      label: 'settings:accountPage.editProfile',
+      to: '/settings/account/profile',
+      signedIn: true,
+    },
+    { label: 'settings:accountPage.email', to: '/settings/account/email', signedIn: true },
+    { label: 'settings:accountPage.password', to: '/settings/account/password', signedIn: true },
+    { label: 'account:privacy.show', to: '/settings/privacy', signedIn: true },
+    { label: 'account:privacy.errorReports', to: '/settings/privacy' },
+  ],
+}
+
+interface SearchedPage {
+  readonly to: keyof typeof SETTINGS_ON
+  readonly title: SettingText
+  readonly icon: LucideIcon
+  readonly paint: Paint
+}
+
+const SEARCHED: readonly SearchedPage[] = [
+  ...SETTINGS_GROUPS.flatMap(({ pages }) =>
+    pages.map(({ to, title, icon, paint }) => ({
+      to,
+      title: `settings:${title}` as const,
+      icon,
+      paint,
+    })),
+  ),
+  {
+    to: '/settings/account',
+    title: 'settings:accountPage.title',
+    icon: UserRound,
+    paint: 'yellow',
+  },
+]
+
+export interface FoundPage extends SearchedPage {
+  readonly settings: readonly SettingEntry[]
+}
+
+export function findSettings(
+  query: string,
+  signedIn: boolean,
+  read: (text: SettingText) => string,
+): readonly FoundPage[] {
+  return SEARCHED.flatMap((page) => {
+    const settings = SETTINGS_ON[page.to].filter(
+      ({ label, also = [], signedIn: needsAccount }) =>
+        (signedIn || !needsAccount) && matchesQuery([label, ...also].map(read), query),
+    )
+    return settings.length > 0 || matchesQuery([read(page.title)], query)
+      ? [{ ...page, settings }]
+      : []
+  })
+}

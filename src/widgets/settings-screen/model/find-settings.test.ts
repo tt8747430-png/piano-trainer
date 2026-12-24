@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import en from '@/shared/i18n/locales/en/settings.json'
+import ru from '@/shared/i18n/locales/ru/settings.json'
+import { isRecord } from '@/shared/lib'
+import { findSettings } from './find-settings'
+
+const reader = (words: unknown) => (text: string) => {
+  const [space, path = ''] = text.split(':')
+  if (space !== 'settings') return text
+  const word = path
+    .split('.')
+    .reduce<unknown>((at, key) => (isRecord(at) ? at[key] : undefined), words)
+  if (typeof word !== 'string') throw new Error(`No words for ${text}`)
+  return word
+}
+const found = (query: string, words: unknown = en, signedIn = true) =>
+  findSettings(query, signedIn, reader(words)).map(({ to, settings }) => [
+    to,
+    ...settings.map(({ label }) => label),
+  ])
+
+describe('searching the settings', () => {
+  it('finds a setting by its own name, with the page it is on', () => {
+    expect(found('daily goal')).toEqual([['/settings/general', 'settings:goal.row']])
+    expect(found('цель', ru)).toEqual([['/settings/general', 'settings:goal.row']])
+  })
+
+  it('finds a setting by one of its choices', () => {
+    expect(found('dark')).toEqual([['/settings/appearance', 'settings:theme.row']])
+    expect(found('тёмная', ru)).toEqual([['/settings/appearance', 'settings:theme.row']])
+  })
+
+  it('finds a setting by the group it stands in', () => {
+    expect(found('notes')).toEqual([['/settings/general', 'settings:notes.middleC']])
+  })
+
+  it('finds a page by its title', () => {
+    expect(found('selection')).toEqual([['/settings/select-toolbar']])
+  })
+
+  it('leaves out what needs an account while signed out', () => {
+    expect(found('password')).toEqual([['/settings/account', 'settings:accountPage.password']])
+    expect(found('password', en, false)).toEqual([])
+  })
+})
