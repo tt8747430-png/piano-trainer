@@ -53,7 +53,9 @@ export function ToolKey({
         <span aria-hidden className="contents">
           {children}
         </span>
-        <span className="sr-only">{label}</span>
+        <span data-slot="tool-name" className="sr-only">
+          {label}
+        </span>
         {description ? (
           <span id={about} hidden>
             {description}

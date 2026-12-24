@@ -1,7 +1,7 @@
 import { ArrowLeftRight, Minus, Plus } from 'lucide-react'
 import { FieldKey } from './FieldKey'
 import { PaletteGlyph } from './palette-glyph'
-import { useState, type ReactNode } from 'react'
+import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   canMergePedalLines,
@@ -39,7 +39,7 @@ import {
   type Pedal,
   type SwingUnit,
 } from '@/shared/lib/music'
-import { PaletteFormContext } from './palette-form'
+import { PaletteFormContext, RecentTools } from './palette-form'
 import { useNotesChosen } from './use-notes-chosen'
 import { CommandKey, KeyGrid, PaletteKey, PanelGroup, PopoverKey, SERIF_SIGN } from './palette-keys'
 import { SpanFlagKey } from './NoteKeys'
@@ -751,17 +751,20 @@ function PairBuilder({ qualifier }: { qualifier: DynamicQualifier | null }) {
   const [second, setSecond] = useState<Level>('p')
   const name = useDynamicName()
   const pair = pairOf(first, second)
+  const inRecent = use(RecentTools) !== null
+  const pairKey = pair ? (
+    <MarkKey mark={dynamicMark(pair, qualifier)} label={name(pair)}>
+      <span aria-hidden className={PRINTED}>
+        {pair}
+      </span>
+    </MarkKey>
+  ) : null
+  if (inRecent) return pairKey
   return (
     <div className="flex items-center justify-center gap-2">
       <LevelStepper level={first} onChange={setFirst} place="first" />
       <div className="flex flex-col items-center gap-1">
-        {pair ? (
-          <MarkKey mark={dynamicMark(pair, qualifier)} label={name(pair)}>
-            <span aria-hidden className={PRINTED}>
-              {pair}
-            </span>
-          </MarkKey>
-        ) : null}
+        {pairKey}
         <PaletteKey
           label={t('pair.swap')}
           onClick={() => {

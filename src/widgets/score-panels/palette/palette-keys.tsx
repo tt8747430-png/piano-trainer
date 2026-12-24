@@ -42,7 +42,7 @@ const WIDE = 'min-w-24 px-3'
 const FREE_COLUMNS = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' } as const
 
 const NAMED =
-  'grid-cols-2 [&_button]:grid! [&_button]:h-auto! [&_button]:min-h-11 [&_button]:grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] [&_button]:items-center [&_button]:justify-items-center [&_button]:gap-2 [&_button]:py-1 [&_button]:ps-2! [&_button]:pe-3! [&_button]:after:min-w-0 [&_button]:after:max-w-full [&_button]:after:justify-self-start [&_button]:after:text-left [&_button]:after:leading-tight [&_button]:after:text-pretty [&_button]:after:hyphens-auto [&_button]:after:wrap-anywhere [&_button]:after:font-sans [&_button]:after:text-sm [&_button]:after:font-normal [&_button]:after:not-italic [&_button]:after:text-foreground [&_button]:after:content-[attr(aria-label)]'
+  'grid-cols-2 [&_button]:grid! [&_button]:h-auto! [&_button]:min-h-11 [&_button]:grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] [&_button]:items-center [&_button]:justify-items-center [&_button]:gap-2 [&_button]:py-1 [&_button]:ps-2! [&_button]:pe-3! [&_[data-slot=tool-name]]:not-sr-only [&_[data-slot=tool-name]]:min-w-0! [&_[data-slot=tool-name]]:max-w-full [&_[data-slot=tool-name]]:justify-self-start [&_[data-slot=tool-name]]:text-left [&_[data-slot=tool-name]]:leading-tight [&_[data-slot=tool-name]]:text-pretty [&_[data-slot=tool-name]]:hyphens-auto [&_[data-slot=tool-name]]:wrap-anywhere [&_[data-slot=tool-name]]:whitespace-normal [&_[data-slot=tool-name]]:font-sans [&_[data-slot=tool-name]]:text-sm [&_[data-slot=tool-name]]:font-normal [&_[data-slot=tool-name]]:not-italic [&_[data-slot=tool-name]]:text-foreground'
 
 export const SERIF_SIGN = 'font-display text-lg font-bold leading-none'
 

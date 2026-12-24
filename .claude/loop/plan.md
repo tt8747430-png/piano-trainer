@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [fresh-look-3] The score editor's panels and dialogs, both sizes
-- Reached: 34/35 (97%). 138 menus and sheets checked. Next: the score editor's panels and dialogs. Waiting for the owner: merge to main, T32 scores, admin proposal.
-- Checklist: Look over the score editor
-- Steps: Open every panel, palette and dialog|Fix what looks wrong|Check again, then commit (0%)
+- Item: [fresh-look-4] The learner's own lessons and courses: create, edit, read, both sizes
+- Reached: 34/35 (97%). Score editor walked and fixed. Next: lesson and course editors. Waiting for the owner: merge to main, T32 scores, admin proposal.
+- Checklist: Look over the lesson and course editors
+- Steps: Create a course and a lesson and open every menu|Fix what looks wrong|Check again, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

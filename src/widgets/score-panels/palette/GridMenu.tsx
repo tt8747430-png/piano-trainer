@@ -43,7 +43,7 @@ export function GridMenu() {
       <DropdownMenuContent
         side={side === 'bottom' ? 'bottom' : 'top'}
         align="start"
-        className="w-56"
+        className="w-max min-w-56 whitespace-nowrap"
       >
         <DropdownMenuRadioGroup
           value={String(grid)}
