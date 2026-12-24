@@ -414,23 +414,56 @@ interface Doubling {
   readonly playing: readonly number[]
 }
 
-function measureInstrument(measure: XmlElement, ids: readonly string[]): number | null | undefined {
-  const used = new Set<number>()
+interface MeasureInstruments {
+  readonly first: number
+  readonly last: number
+}
+
+interface Sounding {
+  readonly instrument: number
+  readonly from: number
+  readonly to: number
+}
+
+function measureInstruments(
+  measure: XmlElement,
+  ids: readonly string[],
+): MeasureInstruments | null | undefined {
+  const sounding: Sounding[] = []
   let changed: number | undefined
+  let at = 0
+  let struck = 0
   for (const child of measure.children) {
     if (typeof child === 'string') continue
-    if (child.name === 'note') {
+    const duration = numberAt(child, 'duration') ?? 0
+    if (child.name === 'backup') at -= duration
+    else if (child.name === 'forward') at += duration
+    else if (child.name === 'note') {
       if (childOf(child, 'unpitched')) return null
-      const at = ids.indexOf(childOf(child, 'instrument')?.attrs.id ?? '')
-      if (at >= 0) used.add(at)
+      const together = childOf(child, 'chord') !== undefined
+      if (!together) {
+        struck = at
+        at += duration
+      }
+      const instrument = ids.indexOf(childOf(child, 'instrument')?.attrs.id ?? '')
+      if (instrument >= 0 && !childOf(child, 'rest'))
+        sounding.push({ instrument, from: struck, to: struck + duration })
     } else if (child.name === 'direction') {
-      const at = ids.indexOf(childAt(child, 'sound', 'instrument-change')?.attrs.id ?? '')
-      if (at >= 0) changed ??= at
+      const instrument = ids.indexOf(childAt(child, 'sound', 'instrument-change')?.attrs.id ?? '')
+      if (instrument >= 0) changed ??= instrument
     }
   }
-  const [only, more] = [...used]
-  if (more !== undefined) return null
-  return only ?? changed
+  const inTime = sounding.toSorted((a, b) => a.from - b.from)
+  const first = inTime[0]?.instrument ?? changed
+  if (first === undefined) return undefined
+  let last = first
+  const until = new Map<number, number>()
+  for (const { instrument, from, to } of inTime) {
+    for (const [other, end] of until) if (other !== instrument && end > from) return null
+    until.set(instrument, Math.max(until.get(instrument) ?? 0, to))
+    last = instrument
+  }
+  return { first, last }
 }
 
 function doublingOf(
@@ -441,15 +474,17 @@ function doublingOf(
   const declared = part ? childrenOf(part, 'score-instrument') : []
   if (declared.length < 2) return null
   const ids = declared.map((each) => each.attrs.id ?? '')
-  const each = measures.map((measure) => measureInstrument(measure, ids))
+  const each = measures.map((measure) => measureInstruments(measure, ids))
   if (each.includes(null)) return null
-  const opening = each.find((at) => at !== undefined && at !== null) ?? 0
-  let now = opening
-  const playing = each.map((at) => {
-    if (at !== undefined && at !== null) now = at
-    return now
+  let now = each.find((used) => used)?.first ?? 0
+  const heard = new Set([now])
+  const playing = each.map((used) => {
+    const opening = used?.first ?? now
+    now = used?.last ?? now
+    heard.add(opening).add(now)
+    return opening
   })
-  if (new Set(playing).size < 2) return null
+  if (heard.size < 2) return null
   return {
     ids,
     names: declared.map((each) => textAt(each, 'instrument-name')?.trim() || partName),
@@ -722,6 +757,16 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       return list[number - 1] ?? 0
     }
     owns.forEach((_, instrument) => staffOf(1, instrument))
+    const playedBy = (instrument: number): boolean => {
+      playing = instrument
+      if (!doubling || begun.has(instrument)) return false
+      begun.add(instrument)
+      for (const [number, clef] of lineClefs) {
+        const known = staves[staffOf(number)]
+        if (known) known.clef = clef
+      }
+      return true
+    }
     const noteInstrument = (note: XmlElement) => {
       const at = doubling?.ids.indexOf(childOf(note, 'instrument')?.attrs.id ?? '') ?? -1
       return at >= 0 ? at : playing
@@ -759,15 +804,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       let at = 0
       const bar = barAt(index)
       awaiting.length = 0
-      playing = doubling?.playing[index] ?? 0
-      const starting = doubling !== null && !begun.has(playing)
-      if (starting) {
-        begun.add(playing)
-        for (const [number, clef] of lineClefs) {
-          const known = staves[staffOf(number)]
-          if (known) known.clef = clef
-        }
-      }
+      const starting = playedBy(doubling?.playing[index] ?? 0)
       for (const child of measure.children) {
         if (typeof child === 'string') continue
         switch (child.name) {
@@ -1004,11 +1041,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               if (!read.chord && !read.grace) at += read.ticks
               break
             }
+            playedBy(noteInstrument(child))
             const joins = read.kind === 'note' && read.chord ? lastStruck : undefined
             const staff =
-              joins && numberAt(child, 'staff') === undefined
-                ? joins.staff
-                : staffOf(read.staff, noteInstrument(child))
+              joins && numberAt(child, 'staff') === undefined ? joins.staff : staffOf(read.staff)
             const voice =
               joins && textAt(child, 'voice') === undefined ? joins.voice : `${staff}:${read.voice}`
             for (const entry of awaiting.filter((each) => each.staff === staff)) {

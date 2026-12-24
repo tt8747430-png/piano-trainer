@@ -90,4 +90,22 @@ describe('MusicXML instrument changes', () => {
     ])
     expect(JSON.stringify(draft)).not.toContain('To Piccolo')
   })
+
+  const twoInOneBar = (second: string) =>
+    '<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Flute</part-name><score-instrument id="P1-I1"><instrument-name>Flute</instrument-name></score-instrument><score-instrument id="P1-I2"><instrument-name>Piccolo</instrument-name></score-instrument></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>' +
+    '<note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><instrument id="P1-I1"/><voice>1</voice><type>half</type></note>' +
+    second +
+    '<note><pitch><step>G</step><octave>5</octave></pitch><duration>2</duration><instrument id="P1-I2"/><voice>1</voice><type>half</type></note></measure>' +
+    '<measure number="2"><note><pitch><step>A</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>'
+
+  it('reads a change in the middle of a bar at the note it falls on', () => {
+    const draft = readBack(twoInOneBar(''))
+    expect(draft.staves.map((staff) => staff.name)).toEqual(['Flute', 'Piccolo'])
+    expect(draft.staves.map((staff) => staff.notes.map((n) => n.midi))).toEqual([[72], [79, 81]])
+  })
+
+  it('keeps instruments that sound at once on the part’s one staff', () => {
+    const draft = readBack(twoInOneBar('<backup><duration>2</duration></backup>'))
+    expect(draft.staves).toHaveLength(1)
+  })
 })
