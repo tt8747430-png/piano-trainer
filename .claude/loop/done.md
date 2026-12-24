@@ -492,3 +492,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [clair-tempos] Imported playback tempos are hidden, tempo words shown, Clair de lune in D flat major, 2026-12-24
 - [x] [import-part-names] Imported scores get sections only at the file's own rehearsal marks; no heading over a lone verse, 2026-12-24
 - [x] [last-barline] The barline at the end of a line is no longer cut off at the page's edge, 2026-12-24
+- [x] [words-over-hairpin] Words under a hairpin move down with it when the dynamics are lined up, 2026-12-24

@@ -27,6 +27,21 @@ describe('alignDynamicsLines', () => {
     expect(svg.querySelector('#f')?.getAttribute('transform')).toBe('translate(0, 131)')
   })
 
+  it('moves the words under a hairpin down with it, and leaves words clear of it alone', () => {
+    const words = (id: string, x: number) =>
+      `<g class="dir" id="${id}"><text x="${x}" y="2600" font-size="0px"><tspan font-size="405px">dim.</tspan></text></g>`
+    const svg = page(
+      `<g class="hairpin" id="h"><polyline points="400,2200 2000,2100 400,2000"/></g>` +
+        `<g class="dynam" id="f"><use xlink:href="#E522" transform="translate(2100, 2381) scale(0.72, 0.72)"/></g>` +
+        words('under', 300) +
+        words('clear', 3000),
+    )
+    alignDynamicsLines(svg)
+    expect(svg.querySelector('#h')?.getAttribute('transform')).toBe('translate(0, 200)')
+    expect(svg.querySelector('#under')?.getAttribute('transform')).toBe('translate(0, 200)')
+    expect(svg.querySelector('#clear')?.getAttribute('transform')).toBeNull()
+  })
+
   it('leaves a dynamic the owner dragged where it was put', () => {
     const svg = page(
       `<g class="dynam" id="p" data-vo="-2"><use xlink:href="#E520" transform="translate(100, 2100) scale(0.72, 0.72)"/></g>` +

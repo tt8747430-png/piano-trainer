@@ -1,7 +1,8 @@
-import { numbers, staffSpace } from './svg-glyphs'
+import { numbers, staffSpace, textBox } from './svg-glyphs'
 
 const GROUP_GAP_SPACES = 16
 const HAIRPIN_TO_BASELINE_SPACES = 0.45
+const WORDS_REACH_SPACES = 3
 
 export interface DynamicMark {
   readonly left: number
@@ -75,6 +76,13 @@ function staffBottoms(system: Element): readonly number[] {
   )
 }
 
+const movedByHand = (element: Element) =>
+  element.hasAttribute('data-vo') || element.hasAttribute('data-ho')
+
+function shiftDown(element: Element, shift: number) {
+  if (shift !== 0) element.setAttribute('transform', `translate(0, ${Math.round(shift)})`)
+}
+
 export function alignDynamicsLines(svg: SVGSVGElement) {
   const space = staffSpace(svg)
   if (space <= 0) return
@@ -87,19 +95,29 @@ export function alignDynamicsLines(svg: SVGSVGElement) {
       ...[...system.querySelectorAll('g.hairpin')].map((each) => placedHairpin(each, space)),
     ]
     for (const mark of marks) {
-      if (!mark || mark.element.hasAttribute('data-vo') || mark.element.hasAttribute('data-ho'))
-        continue
+      if (!mark || movedByHand(mark.element)) continue
       const band = bottoms.filter((bottom) => bottom < mark.baseline).length - 1
       if (band < 0) continue
       bands.set(band, [...(bands.get(band) ?? []), mark])
     }
+    const words = [...system.querySelectorAll('g.dir')].flatMap((element) => {
+      const box = textBox(element.querySelector('text'), 'start')
+      return box && !movedByHand(element) ? [{ element, ...box }] : []
+    })
     for (const placed of bands.values()) {
       const shifts = dynamicsLineShifts(placed, space)
-      placed.forEach((mark, at) => {
-        const shift = shifts[at] ?? 0
-        if (shift !== 0)
-          mark.element.setAttribute('transform', `translate(0, ${Math.round(shift)})`)
-      })
+      placed.forEach(({ element }, at) => shiftDown(element, shifts[at] ?? 0))
+      for (const word of words) {
+        const over = placed.flatMap((mark, at) =>
+          mark.left < word.right &&
+          mark.right > word.left &&
+          mark.baseline < word.bottom &&
+          word.top - mark.baseline < WORDS_REACH_SPACES * space
+            ? [shifts[at] ?? 0]
+            : [],
+        )
+        shiftDown(word.element, Math.max(0, ...over))
+      }
     }
   }
 }

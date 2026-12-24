@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [words-over-hairpin] dim. drawn across its hairpin
-- Reached: 34/35 (97%). Last barlines drawn whole on every line. Next: words clear of hairpins. Waiting for the owner: merge to main, T32 scores, admin proposal.
+- Item: [fresh-look] A hymn, Hit the Road Jack and later pages of Clair de lune at both sizes
+- Reached: 34/35 (97%). Words clear of hairpins, last barlines whole. Next: hymn, Hit the Road Jack, later Clair pages. Waiting for the owner: merge to main, T32 scores, admin proposal.
 - Checklist: Play on into the next movement
 - Steps: Read how playback ends and Dorico's rule (0%); Go on to the next movement when one ends (0%); Check on phone and laptop, then commit (0%)
 
@@ -142,7 +142,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
-- [ ] [words-over-hairpin] A "dim." or "cresc." that starts where a hairpin starts is drawn across it (Fantaisie-Impromptu bar 12, right hand); put the word clear of the hairpin
 - [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
 - [x] [i18n-en] Rewrite and improve every English string (agent)
 - [x] [i18n-load] Words load faster: routes preload their namespaces with their code (and on link intent), the saved language's shell words bundled, no English loaded beside Russian (research/_shared/TRANSLATIONS.md)
