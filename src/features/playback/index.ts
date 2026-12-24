@@ -1,8 +1,8 @@
 export {
   initialPractice,
   practiceReducer,
-  practisedBy,
   practisedHands,
+  tappedBy,
   type PracticeState,
 } from './practice-machine'
 export {

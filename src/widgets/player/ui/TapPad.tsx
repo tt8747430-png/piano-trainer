@@ -3,10 +3,10 @@ import type { TapVerdict } from '@/features/playback'
 import { cn } from '@/shared/lib'
 
 const TINT: Readonly<Record<TapVerdict, string>> = {
-  onTime: 'bg-paint-tile-grass',
-  close: 'bg-paint-tile-grass',
-  early: 'bg-paint-tile-yellow',
-  late: 'bg-paint-tile-yellow',
+  onTime: 'bg-paint-grass text-on-paint-grass',
+  close: 'bg-paint-grass text-on-paint-grass',
+  early: 'bg-paint-yellow text-on-paint-yellow',
+  late: 'bg-paint-yellow text-on-paint-yellow',
   missed: 'bg-muted',
 }
 
@@ -41,9 +41,7 @@ export function TapPad({
       }}
     >
       <span className="font-display text-long-title tracking-title">{t('rhythm.pad')}</span>
-      {keysHint ? (
-        <span className="text-footnote text-muted-foreground">{t('rhythm.keysHint')}</span>
-      ) : null}
+      {keysHint ? <span className="text-footnote opacity-70">{t('rhythm.keysHint')}</span> : null}
     </button>
   )
 }

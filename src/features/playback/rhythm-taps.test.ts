@@ -41,3 +41,10 @@ describe('rhythm taps: the onsets judged', () => {
     ])
   })
 })
+
+describe('rhythm taps: the needle', () => {
+  it('keeps the last judged tap when a later tap is extra', () => {
+    const onsets = rhythmOnsets(SONG, () => true, CUES, 0)
+    expect(rhythmSoFar(onsets, [1.02, 1.05], 1.1).last?.offset).toBeCloseTo(0.02)
+  })
+})

@@ -7,6 +7,8 @@ import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
 import {
+  CountInBeat,
+  Docked,
   FloatingPiece,
   FloatingPlayPiece,
   Group,
@@ -220,14 +222,14 @@ export function RunLayout({
         </div>
       </div>
       {rhythm ? (
-        <div className="sticky bottom-0 lg:shadow-[0_-1px_0_var(--color-hairline)]">
+        <Docked bleed className="lg:shadow-[0_-1px_0_var(--color-hairline)]">
           <TapPad
             height={laptop ? LAPTOP_KEYS_PX : PHONE_KEYS_PX}
             verdict={practice.rhythm?.last?.verdict ?? null}
             keysHint={laptop}
             onTap={(pageTime) => (playing ? practice.tap(pageTime, null) : practice.play())}
           />
-        </div>
+        </Docked>
       ) : (
         <PinnedKeyboard
           shown={{ keys: sounding.keys, marks }}
@@ -265,6 +267,7 @@ export function RunLayout({
           <Gauge aria-hidden />
         </FloatingPiece>
       </Toolbar>
+      <CountInBeat count={practice.counting} />
       <Sheet hung="header" open={setupOpen} onOpenChange={setSetupOpen}>
         <SheetContent title={t('player:setup')} rising dismiss="close">
           <div className="flex flex-col gap-6">

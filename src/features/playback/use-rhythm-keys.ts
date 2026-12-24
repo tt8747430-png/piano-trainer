@@ -21,13 +21,13 @@ export function useRhythmKeys(active: boolean, onTap: (pageTime: number) => void
     const down = (event: KeyboardEvent) => {
       if (!isRhythmKey(event)) return
       event.preventDefault()
-      event.stopPropagation()
+      event.stopImmediatePropagation()
       if (!event.repeat) tapped(event.timeStamp)
     }
     const up = (event: KeyboardEvent) => {
       if (!isRhythmKey(event)) return
       event.preventDefault()
-      event.stopPropagation()
+      event.stopImmediatePropagation()
     }
     window.addEventListener('keydown', down, true)
     window.addEventListener('keyup', up, true)

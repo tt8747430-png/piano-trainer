@@ -24,6 +24,14 @@ function arc(fromDeg: number, toDeg: number, radius = R) {
   return `M ${from.x} ${from.y} A ${radius} ${radius} 0 0 1 ${to.x} ${to.y}`
 }
 
+const WORD: Readonly<Record<TapVerdict, string>> = {
+  onTime: 'var(--on-paint-grass)',
+  close: 'var(--on-paint-grass)',
+  early: 'var(--on-paint-yellow)',
+  late: 'var(--on-paint-yellow)',
+  missed: 'var(--muted-foreground)',
+}
+
 const INK: Readonly<Record<TapVerdict, string>> = {
   onTime: 'var(--paint-full-grass)',
   close: 'var(--paint-full-grass)',
@@ -137,7 +145,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
       >
         {last && offsetMs !== null ? (
           <>
-            <span style={{ color: INK[last.verdict] }}>{t(`rhythm.verdict.${last.verdict}`)}</span>
+            <span style={{ color: WORD[last.verdict] }}>{t(`rhythm.verdict.${last.verdict}`)}</span>
             <span className="text-subhead text-muted-foreground">
               {signedMs(offsetMs)} {t('rhythm.ms')}
             </span>

@@ -8,8 +8,6 @@ import {
   type TapVerdict,
 } from './rhythm-judge'
 
-const SAME_TAP = 1e-6
-
 export interface RhythmOnset {
   readonly beatGroup: number
   readonly at: number
@@ -62,16 +60,11 @@ export function rhythmSoFar(
   const settled = judged.onsets.map((onset) =>
     onset.verdict === 'missed' && onset.at > now - TAP_REACH ? null : onset,
   )
-  const lastTap = taps.at(-1)
   const last =
-    lastTap === undefined
-      ? null
-      : (judged.onsets
-          .filter(
-            (onset) =>
-              onset.offset !== null && Math.abs(onset.at + onset.offset - lastTap) < SAME_TAP,
-          )
-          .at(-1) ?? null)
+    judged.onsets
+      .filter((onset) => onset.offset !== null)
+      .toSorted((one, other) => one.at + (one.offset ?? 0) - (other.at + (other.offset ?? 0)))
+      .at(-1) ?? null
   return {
     onsets: due.filter((_, index) => settled[index] !== null),
     judgement: {

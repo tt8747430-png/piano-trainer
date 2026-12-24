@@ -717,9 +717,8 @@
       "missed": "Missed"
     },
     "lean": {
-      "rush": "You rush",
-      "drag": "You drag",
-      "steady": "Steady"
+      "rush": "You rush: on average {{ms}} ms early",
+      "drag": "You drag: on average {{ms}} ms late"
     },
     "meter": "Last tap",
     "ready": "Tap each note as the cursor reaches it",

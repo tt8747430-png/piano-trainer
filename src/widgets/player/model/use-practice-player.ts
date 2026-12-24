@@ -17,10 +17,10 @@ import {
   pedalKeys,
   songRange,
   practiceMarks,
-  practisedBy,
   practisedHands,
   readLoop,
   rhythmMarks,
+  tappedBy,
   tapsRhythm,
   useRhythmKeys,
   waitsForNotes,
@@ -222,7 +222,7 @@ export function usePracticePlayer(
   const run = practice.rhythm
   const verdicts = useMemo(
     () =>
-      run ? rhythmMarks(performance, practisedBy({ hands: practisedHand, mine }), run) : undefined,
+      run ? rhythmMarks(performance, tappedBy({ hands: practisedHand, mine }), run) : undefined,
     [run, performance, practisedHand, mine],
   )
   const bar = performance.beatGroups[state.beatGroup]?.bar ?? 0

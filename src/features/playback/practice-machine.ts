@@ -60,14 +60,14 @@ export function accompanyingHands(hands: Hands): Audible {
 
 type Practised = Pick<PracticeState, 'hands' | 'mine'>
 
-export function practisedBy({
-  hands,
-  mine,
-}: Practised): (note: Performance['notes'][number]) => boolean {
+function practisedBy({ hands, mine }: Practised): (note: Performance['notes'][number]) => boolean {
   if (mine) return (note) => mine.includes(noteStaff(note))
   const practised = practisedHands(hands)
   return (note) => practised[note.hand]
 }
+
+export const tappedBy = (by: Practised): ((note: Performance['notes'][number]) => boolean) =>
+  by.mine === null && by.hands === 'both' ? () => true : practisedBy(by)
 
 function expectedAt(performance: Performance, beatGroup: number, by: Practised): Midi[] {
   const practised = practisedBy(by)

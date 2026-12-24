@@ -139,6 +139,7 @@ export function RunResults({
           </>
         )}
       </dl>
+      {run.rhythm ? <RhythmLean offsetMs={run.rhythm.offsetMs} /> : null}
       {chords.length > 0 ? (
         <section aria-label={t(`${r}.run`)} className="flex flex-col gap-2">
           <h2 className="font-sans text-sm leading-natural font-semibold">{t(`${r}.run`)}</h2>
@@ -189,26 +190,35 @@ export function RunResults({
 function RhythmTiles({ rhythm, accuracy }: { rhythm: PlayedRhythm; accuracy: number }) {
   const { t } = useTranslation(['account', 'player'])
   const r = 'profile.history.result'
-  const lean = timingLean(rhythm.offsetMs)
   return (
     <>
       <StatTile
         figure={t('profile.history.accuracy', { percent: accuracy })}
-        sub={t(`${r}.ofNotes`, { right: rhythm.hit, count: rhythm.notes })}
+        sub={t(`${r}.ofAll`, { right: rhythm.hit, count: rhythm.notes })}
         label={t(`${r}.accuracy`)}
       />
       <StatTile
         figure={String(rhythm.missed)}
-        sub={t(`${r}.extraTaps`, { count: rhythm.extra })}
+        sub={t(`${r}.extra`, { count: rhythm.extra })}
         label={t(`${r}.missed`)}
       />
       <StatTile
         figure={rhythm.offsetMs === null ? '—' : signedMs(rhythm.offsetMs)}
         {...(rhythm.offsetMs === null ? {} : { unit: t('player:rhythm.ms') })}
-        {...(lean ? { sub: t(`player:rhythm.lean.${lean}`) } : {})}
         label={t(`${r}.onAverage`)}
       />
     </>
+  )
+}
+
+function RhythmLean({ offsetMs }: { offsetMs: number | null }) {
+  const { t } = useTranslation('player')
+  const lean = timingLean(offsetMs)
+  if (offsetMs === null || lean === null || lean === 'steady') return null
+  return (
+    <p className="text-center text-lg leading-natural font-semibold text-on-paint-yellow">
+      {t(`rhythm.lean.${lean}`, { ms: Math.abs(offsetMs) })}
+    </p>
   )
 }
 

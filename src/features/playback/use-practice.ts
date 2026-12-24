@@ -32,7 +32,7 @@ import {
   accompanyingHands,
   initialPractice,
   practiceReducer,
-  practisedBy,
+  tappedBy,
   type PracticeEvent,
   type PracticeState,
 } from './practice-machine'
@@ -156,7 +156,9 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
   const rhythm = tapsRhythm(state.mode)
   const heard = heardIn(
     rhythm && mine === null
-      ? accompanyingHands(state.hands)
+      ? state.hands === 'both'
+        ? { rh: false, lh: false, staff: false }
+        : accompanyingHands(state.hands)
       : audibleHands(setup.accompany === false && mine === null ? state.hands : 'both'),
     mix,
   )
@@ -188,7 +190,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
   })
   const scheduled = useEffectEvent((pass: Pass) => {
     if (!rhythm) return
-    const practised = practisedBy(state)
+    const practised = tappedBy(state)
     onsets.current.push(...rhythmOnsets(state.performance, practised, pass.cues, pass.start))
   })
   const ended = useEffectEvent(() => {
