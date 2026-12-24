@@ -89,6 +89,7 @@ export function stavesOf(piece: Piece): StaffMusic[] {
     ]
     return {
       clef: staff.clef ?? 'treble',
+      ...(staff.transposition ? { transposition: staff.transposition } : {}),
       notes: lines.reduce(
         (sung, { voice, verses }) =>
           withStaffLyrics(sung, parseVerses(piece, verses, lineNotes(sung, voice).length), voice),

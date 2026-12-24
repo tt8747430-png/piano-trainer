@@ -78,6 +78,7 @@ export interface Chart {
 export type StaffNote = Omit<HandNote, 'cross'>
 export interface StaffMusic {
   readonly clef: Clef
+  readonly transposition?: number
   readonly notes: readonly StaffNote[]
   readonly spans?: readonly Span[]
   readonly rests?: readonly RestMarks[]
@@ -204,7 +205,7 @@ export interface Performance {
   readonly tempoText?: string
   readonly tempoTo?: number
   readonly totalTicks: Tick
-  readonly staves?: readonly { readonly clef: Clef }[]
+  readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
   readonly bars: readonly PerformanceBar[]
   readonly chords: readonly PerformedChord[]
   readonly notes: readonly PerformanceNote[]

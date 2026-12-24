@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useStaffNames } from '@/entities/piece'
 import { useHeadings } from './use-headings'
+import { useLaidOut } from './use-laid-out'
 import { SongPrint } from './SongPrint'
 import { arrangeDraft, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { ScoreLayoutShown } from './ScoreLayoutShown'
@@ -11,6 +12,7 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
   const performance = useMemo(() => arrangeDraft(draft), [draft])
   const staffNames = useStaffNames(draft.staves)
   const headings = useHeadings(draft)
+  const { laidOut } = useLaidOut(draft, 'score')
   return (
     <ScoreLayoutShown layout={draft.layouts.score} notation={draft.notation} styles={draft.styles}>
       <SongPrint
@@ -27,6 +29,7 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
           },
           piano: !draft.leadSheet,
           staffNames,
+          laidOut,
           fingers: view.fingers,
           names: false,
           positions: false,

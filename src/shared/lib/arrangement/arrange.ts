@@ -864,7 +864,13 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     ...(chart.tempoText ? { tempoText: chart.tempoText } : {}),
     ...(chart.tempoTo ? { tempoTo: chart.tempoTo } : {}),
     totalTicks: layout.totalTicks,
-    ...(staves.length > 0 ? { staves: (options.staves ?? []).map(({ clef }) => ({ clef })) } : {}),
+    ...(staves.length > 0
+      ? {
+          staves: (options.staves ?? []).map(({ clef, transposition }) =>
+            transposition ? { clef, transposition } : { clef },
+          ),
+        }
+      : {}),
     ...(timing.length > 0 ? { timing } : {}),
     pedal,
     bars: layout.bars.map((bar, index) => {

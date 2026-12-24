@@ -10,7 +10,6 @@ import {
   tempoEquationSaid,
   keySignature,
   transposedKey,
-  type Key,
   additiveMeter,
   meterOf,
   meterSymbol,
@@ -57,6 +56,7 @@ import {
 } from '@/shared/lib/music'
 import {
   clefIn,
+  writtenTransposition,
   type ChangeLabelKind,
   type Duration,
   crossedStaff,
@@ -169,7 +169,7 @@ const typed = (...kinds: readonly (string | false | undefined)[]): string => {
   return kept.length > 0 ? ` type="${kept.join(' ')}"` : ''
 }
 
-export type NextSystem = Pick<Measure, 'key' | 'time' | 'clefs' | 'meterChange'>
+export type NextSystem = Pick<Measure, 'key' | 'time' | 'clefs' | 'meterChange' | 'transpositions'>
 
 function tupletLook(
   style: NotationStyle | undefined,
@@ -207,7 +207,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const staffDef = (staff: StaffId, named = true) => {
     const scale = options.style?.staffScales?.[staff]
     const space = options.style?.staffSpaces?.[staff]
-    const attrs = `n="${number(staff)}" lines="5" ${clefAttrs(clefIn(first ?? {}, staff))}${staffKey(score, first?.key ?? score.key, staff)}${scale ? ` scale="${scale}%"` : ''}${space ? ` spacing="${space * 2}vu"` : ''}`
+    const attrs = `n="${number(staff)}" lines="5" ${clefAttrs(clefIn(first ?? {}, staff))}${staffKey(score, first ?? {}, staff)}${scale ? ` scale="${scale}%"` : ''}${space ? ` spacing="${space * 2}vu"` : ''}`
     const name = named ? nameOf(staff) : undefined
     return name === undefined
       ? `<staffDef ${attrs}/>`
@@ -270,8 +270,10 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     const changes = before
       ? changedAttrs(score, measure, before, options.style, hiddenAt[index] === true)
       : ''
-    const keys = before && changes.includes('key.sig') ? staffKeys(score, measure, staves) : ''
-    if (changes)
+    const keys = before
+      ? staffKeys(score, measure, before, staves, changes.includes('key.sig'))
+      : ''
+    if (changes || keys)
       body.push(
         keys
           ? `<scoreDef${changes}><staffGrp>${keys}</staffGrp></scoreDef>`
@@ -479,15 +481,36 @@ function changedAttrs(
   return `${time}${key}`
 }
 
-const staffKey = (score: Score, key: Key, staff: StaffId): string => {
-  const shift = isSingleStaff(staff) ? (score.transposed?.[staff] ?? 0) : 0
-  return shift === 0 ? '' : ` key.sig="${keySig(keySignature(transposedKey(key, shift)))}"`
+type KeyPlace = Pick<Measure, 'key' | 'transpositions'>
+
+const staffKey = (score: Score, measure: KeyPlace, staff: StaffId, always = false): string => {
+  const shift = writtenTransposition(score, measure, staff)
+  if (shift === 0 && !always) return ''
+  return ` key.sig="${keySig(keySignature(transposedKey(measure.key ?? score.key, shift)))}"`
 }
 
-const staffKeys = (score: Score, measure: NextSystem, staves: readonly StaffId[]): string =>
+const changedStaffKey = (
+  score: Score,
+  measure: KeyPlace,
+  before: KeyPlace,
+  staff: StaffId,
+  keyed: boolean,
+): string => {
+  const switched =
+    writtenTransposition(score, measure, staff) !== writtenTransposition(score, before, staff)
+  return keyed || switched ? staffKey(score, measure, staff, switched) : ''
+}
+
+const staffKeys = (
+  score: Score,
+  measure: KeyPlace,
+  before: KeyPlace,
+  staves: readonly StaffId[],
+  keyed: boolean,
+): string =>
   staves
     .map((staff, index) => {
-      const key = staffKey(score, measure.key ?? score.key, staff)
+      const key = changedStaffKey(score, measure, before, staff, keyed)
       return key ? `<staffDef n="${index + 1}"${key}/>` : ''
     })
     .join('')
@@ -512,7 +535,7 @@ function courtesy(
     .map((staff, index) => {
       const clef =
         clefIn(last, staff) === clefIn(next, staff) ? '' : ` ${clefAttrs(clefIn(next, staff))}`
-      const key = keyed ? staffKey(score, next.key ?? score.key, staff) : ''
+      const key = changedStaffKey(score, next, last, staff, keyed)
       return clef || key ? `<staffDef n="${index + 1}"${clef}${key}/>` : ''
     })
     .join('')

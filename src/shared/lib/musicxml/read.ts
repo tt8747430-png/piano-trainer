@@ -821,10 +821,13 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (shift) {
               transpose =
                 (numberAt(shift, 'chromatic') ?? 0) + 12 * (numberAt(shift, 'octave-change') ?? 0)
-              if (index === 0 && transpose !== 0)
-                for (const place of own) {
+              const switched = doubling !== null && index > 0
+              if (index === 0 || switched)
+                for (const place of (switched ? owns[playing] : own) ?? []) {
                   const staff = staves[place]
-                  if (staff) staves[place] = { ...staff, transposition: -transpose }
+                  if (!staff) continue
+                  const { transposition: _was, ...plain } = staff
+                  staves[place] = transpose === 0 ? plain : { ...plain, transposition: -transpose }
                 }
             }
             const keyElement = childOf(child, 'key')

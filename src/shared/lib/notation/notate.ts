@@ -523,10 +523,12 @@ function keyAt(music: TimedMusic, tick: Tick): Key {
   return key
 }
 
-function writtenNotes(music: TimedMusic, shifts: readonly number[]): readonly TimedNote[] {
-  if (shifts.every((shift) => shift === 0)) return music.notes
+function writtenNotes(
+  music: TimedMusic,
+  shiftAt: (place: number, tick: Tick) => number,
+): readonly TimedNote[] {
   return music.notes.map((n) => {
-    const shift = n.hand === 'staff' ? (shifts[n.staff ?? 0] ?? 0) : 0
+    const shift = n.hand === 'staff' ? shiftAt(n.staff ?? 0, n.startTick) : 0
     if (shift === 0) return n
     const key = keyAt(music, n.startTick)
     return {
@@ -617,9 +619,17 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
   const shifts = single.map(({ transposition }) =>
     layout.pitch === 'concert' ? 0 : (transposition ?? 0),
   )
-  const notes = writtenNotes(music, shifts)
-  const ossia = writtenNotes({ ...music, notes: music.ossia ?? [] }, shifts)
-  const shiftOf = (id: StaffId) => (isSingleStaff(id) ? (shifts[staffPlace(id)] ?? 0) : 0)
+  const changing = layout.pitch === 'concert' ? null : switching.transpositions
+  const shiftIn = (place: number, bar: number) => changing?.get(place)?.[bar] ?? shifts[place] ?? 0
+  const shiftAt = (place: number, tick: Tick) =>
+    changing?.has(place)
+      ? shiftIn(
+          place,
+          music.bars.findLastIndex((bar) => bar.startTick <= tick),
+        )
+      : (shifts[place] ?? 0)
+  const notes = writtenNotes(music, shiftAt)
+  const ossia = writtenNotes({ ...music, notes: music.ossia ?? [] }, shiftAt)
   const shown = layout.staves
   const written: readonly StaffId[] = [
     ...single.map((_, place) => singleStaff(place)),
@@ -636,6 +646,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
   let ossiaTiedOn = new Set<string>()
   const clefs = clefsInForce(music.bars)
   const measures = music.bars.map((placed, index): Measure => {
+    const shiftOf = (id: StaffId) => (isSingleStaff(id) ? shiftIn(staffPlace(id), index) : 0)
     const meter = placed.meter ?? music.meter
     const before = music.continued ? 0 : beatsBefore(music.bars, index, music.meter)
     const pickup = before > 0
@@ -703,6 +714,16 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       ...barMarksOf(placed),
       ...(placed.places ? { places: placed.places } : {}),
       ...staffClefs(clefs[index] ?? HOME_CLEF, single),
+      ...(switching.transpositions.size > 0
+        ? {
+            transpositions: Object.fromEntries(
+              [...switching.transpositions].map(([place, inForce]) => [
+                singleStaff(place),
+                inForce[index] ?? 0,
+              ]),
+            ),
+          }
+        : {}),
       staves,
       ...(Object.keys(ossiaStaves).length > 0 ? { ossia: ossiaStaves } : {}),
       chords: (music.plain || layout.chords === false ? [] : music.chords)

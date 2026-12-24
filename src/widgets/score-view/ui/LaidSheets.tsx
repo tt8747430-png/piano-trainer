@@ -1,12 +1,9 @@
 import { X } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  layoutOf,
-  notationLayoutOf,
   useLayoutGroups,
   useLayoutNames,
-  useLayoutWords,
   type LaidOut,
   type LayoutFormat,
   type LayoutRef,
@@ -14,6 +11,7 @@ import {
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { NotationLayout } from '@/shared/lib/notation'
 import { Picker, Choice } from '@/shared/ui'
+import { useLaidOut } from './use-laid-out'
 
 export interface SheetLayouts {
   readonly music: LaidOut
@@ -24,14 +22,6 @@ export interface SheetLayouts {
 }
 
 type Sheet = (format: LayoutFormat | undefined, laidOut: NotationLayout) => ReactNode
-
-function useLaid(music: LaidOut, ref: LayoutRef) {
-  const words = useLayoutWords()
-  return useMemo(() => {
-    const resolved = layoutOf(music, ref)
-    return { format: resolved.format, laidOut: notationLayoutOf(resolved, words) }
-  }, [music, ref, words])
-}
 
 function Beside({
   layouts,
@@ -44,7 +34,7 @@ function Beside({
 }) {
   const { t } = useTranslation('player')
   const groups = useLayoutGroups(layouts.music, layouts.main)
-  const laid = useLaid(layouts.music, beside)
+  const laid = useLaidOut(layouts.music, beside)
   return (
     <section
       aria-label={t('parts.besideHead')}
@@ -94,7 +84,7 @@ function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
   const { t } = useTranslation('player')
   const laptop = useMediaQuery(LAPTOP)
   const nameOf = useLayoutNames(layouts.music)
-  const main = useLaid(layouts.music, layouts.main)
+  const main = useLaidOut(layouts.music, layouts.main)
   const [tab, setTab] = useState<'main' | 'beside'>('main')
   const { beside } = layouts
   const mainSheet = layouts.galley ?? sheet(main.format, main.laidOut)
@@ -137,6 +127,6 @@ function BesideTab({
   beside: LayoutRef
   sheet: Sheet
 }) {
-  const laid = useLaid(layouts.music, beside)
+  const laid = useLaidOut(layouts.music, beside)
   return <div className="relative min-h-0 flex-1">{sheet(laid.format, laid.laidOut)}</div>
 }

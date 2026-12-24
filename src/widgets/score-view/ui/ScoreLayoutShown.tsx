@@ -28,7 +28,7 @@ export function ScoreLayoutShown({
   children,
 }: {
   layout: LayoutFormat | undefined
-  notation: NotationRules
+  notation: NotationRules | undefined
   styles: TextStyles | undefined
   kind?: LayoutKind
   children: ReactNode

@@ -91,6 +91,29 @@ describe('MusicXML instrument changes', () => {
     expect(JSON.stringify(draft)).not.toContain('To Piccolo')
   })
 
+  it('writes and reads back instruments in different keys on one part', () => {
+    const clarinets: PieceMusic = {
+      ...flutes,
+      layouts: { score: { pitch: 'written' } },
+      staves: [
+        { name: 'Clarinet in B♭', transposition: 2, notes: 'C5/4 | D5/4 | r/4 | r/4 |' },
+        { name: 'Clarinet in A', transposition: 3, notes: 'r/4 | r/4 | C5/4 | A4/4 |' },
+      ],
+    }
+    const xml = musicXmlOf(clarinets, names)
+    expect(count(xml, 'score-part ')).toBe(1)
+    expect([...xml.matchAll(/<chromatic>(-?\d+)</g)].map(([, by]) => by)).toEqual(['-2', '-3'])
+    expect([...xml.matchAll(/<fifths>(-?\d+)</g)].map(([, fifths]) => fifths)).toEqual(['2', '-3'])
+    const draft = readBack(xml)
+    expect(
+      draft.staves.map((staff) => [staff.transposition, staff.notes.map((n) => n.midi)]),
+    ).toEqual([
+      [2, [72, 74]],
+      [3, [72, 69]],
+    ])
+    expect(draft.sections).toHaveLength(1)
+  })
+
   const twoInOneBar = (second: string) =>
     '<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Flute</part-name><score-instrument id="P1-I1"><instrument-name>Flute</instrument-name></score-instrument><score-instrument id="P1-I2"><instrument-name>Piccolo</instrument-name></score-instrument></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>' +
     '<note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><instrument id="P1-I1"/><voice>1</voice><type>half</type></note>' +

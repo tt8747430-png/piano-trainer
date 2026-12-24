@@ -6,6 +6,7 @@ import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/playback'
 import { useKeyName } from '@/shared/i18n'
 import type { PerformedChord, Performance } from '@/shared/lib/arrangement'
+import type { NotationLayout } from '@/shared/lib/notation'
 import { SheetTitle } from '@/shared/ui'
 import { ChordChart } from './ChordChart'
 import { PrintedDiagrams } from './PrintedDiagrams'
@@ -19,6 +20,7 @@ export interface PrintedSheet {
   readonly view: Omit<SheetViewChoice, 'layout'>
   readonly piano: boolean
   readonly staffNames: readonly (string | undefined)[]
+  readonly laidOut: NotationLayout | undefined
   readonly fingers: boolean
   readonly names: boolean
   readonly positions: boolean

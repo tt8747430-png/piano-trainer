@@ -15,6 +15,7 @@ function musicOf(measure: Measure): string {
     measure.time,
     measure.key,
     measure.clefs,
+    measure.transpositions,
     staves,
     measure.ossia,
   ])
@@ -41,6 +42,7 @@ const startsAnew = (measure: Measure, before: Measure) =>
   measure.multiRest !== undefined ||
   measure.key !== before.key ||
   JSON.stringify(measure.clefs) !== JSON.stringify(before.clefs) ||
+  JSON.stringify(measure.transpositions) !== JSON.stringify(before.transpositions) ||
   measure.time.count !== before.time.count ||
   measure.time.unit !== before.time.unit
 

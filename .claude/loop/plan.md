@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [t8-step7-leftovers] One staff for a player's instruments in different keys
-- Reached: 34/35 (97%). develop is ready to merge: 1,832 unit and 214 browser tests, lint, cycles and build pass (2026-12-24). Now: a clarinet in B-flat and A on one staff, the key changing with the instrument, as Dorico does; then MusicXML.
+- Item: Look over the app fresh (work-loop source 3), as every open item waits for the owner
+- Reached: 34/35 (97%). Instruments in different keys share one staff; print follows the layout. All checks pass on develop (1,835 unit, 214 browser, lint). Waiting for the owner: merge to main, T32 scores, admin proposal.
 - Checklist: One staff for clarinet in B♭ and A
 - Steps: Write the failing tests (0%); Change the key with the instrument on the score (0%); Write and read it in MusicXML (0%); Look at it in the browser, then commit (0%)
 
@@ -152,7 +152,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes done (merged 2026-12-20; left: doublings between differently transposing instruments stay separate parts). (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys

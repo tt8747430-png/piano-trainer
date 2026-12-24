@@ -21,6 +21,7 @@ export interface Switched {
   readonly music: TimedMusic
   readonly absorbed: ReadonlySet<number>
   readonly labels: readonly ChangeLabel[]
+  readonly transpositions: ReadonlyMap<number, readonly number[]>
 }
 
 interface Placed {
@@ -49,11 +50,7 @@ function switchable(music: TimedMusic, player: SwitchingPlayer): boolean {
   return player.instruments.every(
     (instrument) =>
       instrument.staves.length === rows &&
-      instrument.staves.every((staff, row) => {
-        const own = single[staffPlace(staff)]
-        const home = single[staffPlace(first.staves[row] ?? staff)]
-        return own !== undefined && (own.transposition ?? 0) === (home?.transposition ?? 0)
-      }),
+      instrument.staves.every((staff) => single[staffPlace(staff)] !== undefined),
   )
 }
 
@@ -138,6 +135,19 @@ function homeClefs(
   return { bars, staves }
 }
 
+function homeTranspositions(
+  music: TimedMusic,
+  player: SwitchingPlayer,
+  sources: readonly number[],
+): (readonly [number, readonly number[]])[] {
+  const of = (staff: SingleStaff) => music.staves?.[staffPlace(staff)]?.transposition ?? 0
+  const [home] = player.instruments
+  return (home?.staves ?? []).flatMap((staff, row) => {
+    const inForce = sources.map((source) => of(player.instruments[source]?.staves[row] ?? staff))
+    return inForce.some((shift) => shift !== of(staff)) ? [[staffPlace(staff), inForce]] : []
+  })
+}
+
 export function instrumentsPlaying(
   music: TimedMusic,
   player: SwitchingPlayer,
@@ -150,7 +160,7 @@ export function instrumentsPlaying(
 function switchOne(
   music: TimedMusic,
   player: SwitchingPlayer,
-): { music: TimedMusic; absorbed: number[]; labels: ChangeLabel[] } | null {
+): (Omit<Switched, 'absorbed'> & { readonly absorbed: readonly number[] }) | null {
   const sources = instrumentsPlaying(music, player)
   if (!sources) return null
   const [home] = player.instruments
@@ -199,6 +209,7 @@ function switchOne(
     },
     absorbed: [...into.keys()],
     labels,
+    transpositions: new Map(homeTranspositions(music, player, sources)),
   }
 }
 
@@ -206,14 +217,16 @@ export function switchedMusic(music: TimedMusic, players: readonly SwitchingPlay
   let now = music
   const absorbed = new Set<number>()
   const labels: ChangeLabel[] = []
+  const transpositions = new Map<number, readonly number[]>()
   for (const player of players) {
     const done = switchOne(now, player)
     if (!done) continue
     now = done.music
     for (const place of done.absorbed) absorbed.add(place)
     labels.push(...done.labels)
+    for (const [place, inForce] of done.transpositions) transpositions.set(place, inForce)
   }
-  return { music: now, absorbed, labels }
+  return { music: now, absorbed, labels, transpositions }
 }
 
 export interface Divided {

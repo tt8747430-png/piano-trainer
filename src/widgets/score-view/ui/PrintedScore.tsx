@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { Performance } from '@/shared/lib/arrangement'
 import { PAGE, PRINT_SCALE } from '@/shared/lib'
-import { systemLead, measureWidths } from '@/shared/lib/notation'
+import { systemLead, measureWidths, type NotationLayout } from '@/shared/lib/notation'
 import { labelRow, ScoreView, scoreHeight } from '@/shared/ui/score'
 import { scoreSystems } from '../model/score-systems'
 import { SheetLabels } from './SheetLabels'
@@ -21,6 +21,7 @@ export function PrintedScore({
   view,
   piano,
   staffNames,
+  laidOut,
   title,
   headings,
   fingers,
@@ -32,6 +33,7 @@ export function PrintedScore({
   view: Omit<SheetViewChoice, 'layout'>
   piano: boolean
   staffNames: readonly (string | undefined)[]
+  laidOut: NotationLayout | undefined
   title: string
   headings: readonly string[]
   fingers: boolean
@@ -43,6 +45,8 @@ export function PrintedScore({
     performance,
     { lyrics: view.lyrics, piano, hidden: view.hidden },
     staffNames,
+    undefined,
+    laidOut,
   )
   const chordSymbols = view.chordSymbols && score.plain !== true
   const row = labelRow(chordSymbols)

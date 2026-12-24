@@ -57,6 +57,8 @@ import {
 } from '@/shared/lib/music'
 import {
   barStartOf,
+  instrumentTransposition,
+  writtenTransposition,
   beamedStems,
   beamPlan,
   type NotationStyle,
@@ -722,23 +724,15 @@ class PartWriter {
       .join('')
   }
 
-  private shift(): number {
-    const [staff] = this.part.staves
-    return this.part.staves.length === 1 && staff !== undefined && isSingleStaff(staff)
-      ? (this.score.transposed?.[staff] ?? this.score.concert?.[staff] ?? 0)
-      : 0
+  private shiftOf(of: typeof instrumentTransposition, measure: Measure): number {
+    const [staff, more] = this.part.staves
+    return staff === undefined || more !== undefined ? 0 : of(this.score, measure, staff)
   }
 
-  private keyShift(): number {
-    const [staff] = this.part.staves
-    return this.part.staves.length === 1 && staff !== undefined && isSingleStaff(staff)
-      ? (this.score.transposed?.[staff] ?? 0)
-      : 0
-  }
-
-  private transposeXml(): string {
-    const shift = this.shift()
-    if (shift === 0) return ''
+  private transposeXml(measure: Measure, before: Measure | undefined): string {
+    const shift = this.shiftOf(instrumentTransposition, measure)
+    const was = before ? this.shiftOf(instrumentTransposition, before) : 0
+    if (shift === was) return ''
     const within = ((shift % 12) + 12) % 12
     const octaves = (shift - within) / 12
     const steps = letterIndex(transposedKey(C_MAJOR, within).tonic.letter)
@@ -754,7 +748,8 @@ class PartWriter {
   private attributes(measure: Measure, index: number): string {
     const before = this.score.measures[index - 1]
     const style = this.measureStyle(measure, index)
-    const keyOf = (m: Measure) => transposedKey(m.key ?? this.score.key, this.keyShift())
+    const keyOf = (m: Measure) =>
+      transposedKey(m.key ?? this.score.key, this.shiftOf(writtenTransposition, m))
     const key = keyOf(measure)
     const keyXml =
       !before ||
@@ -808,7 +803,8 @@ class PartWriter {
             .map((_, s) => tag('staff-details', { number: s + 1, 'print-object': 'no' }))
             .join('')
         : ''
-    if (!keyXml && !timeXml && !clefs && !style && before) return ''
+    const transposeXml = this.transposeXml(measure, before)
+    if (!keyXml && !timeXml && !clefs && !style && !transposeXml && before) return ''
     return tag(
       'attributes',
       {},
@@ -818,7 +814,7 @@ class PartWriter {
       !before && this.part.staves.length > 1 ? text('staves', this.part.staves.length) : '',
       clefs,
       hidden,
-      before ? '' : this.transposeXml(),
+      transposeXml,
       style,
     )
   }

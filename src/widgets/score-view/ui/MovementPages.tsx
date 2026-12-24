@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { usePatternsRepository } from '@/entities/pattern'
 import {
   arrangePiece,
-  layoutOf,
   ownChoice,
   staffScale,
   usePieceHeadings,
@@ -14,6 +13,7 @@ import { measureWidths, systemLead } from '@/shared/lib/notation'
 import { LazyScoreView } from '@/shared/ui'
 import { labelRow, scoreHeight } from '@/shared/ui/score'
 import { scoreSystems } from '../model/score-systems'
+import { useLaidOut } from './use-laid-out'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './SheetMusic'
 import { SheetPages } from './SheetPages'
@@ -33,7 +33,7 @@ export function MovementPages({
   const patterns = usePatternsRepository()
   const headings = usePieceHeadings(piece)
   const staffNames = useStaffNames(piece.staves ?? [])
-  const { format } = layoutOf(piece)
+  const { format, laidOut } = useLaidOut(piece, 'score')
   const performance = useMemo(
     () => arrangePiece(piece, { ...ownChoice(piece), tune: true }, patterns),
     [piece, patterns],
@@ -42,6 +42,8 @@ export function MovementPages({
     performance,
     { lyrics: view.lyrics, piano: !piece.leadSheet, hidden: view.hidden },
     staffNames,
+    undefined,
+    laidOut,
   )
   const chordSymbols = view.chordSymbols && score.plain !== true
   const scale = PRINT_SCALE * staffScale(format)

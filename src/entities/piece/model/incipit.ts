@@ -13,6 +13,7 @@ export function incipitScore(piece: Piece, bars: number = INCIPIT_BARS): Score {
 export function openingScore(piece: Piece, bars: number): Score {
   const score = notate(
     openingOf(arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns), bars + 1),
+    { pitch: 'concert' },
   )
   const staff = score.staves[0]
   return {

@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
+import { catalogPatterns } from '@/entities/pattern'
 import {
+  arrangePiece,
   layoutOf,
   notationLayoutOf,
+  ownChoice,
   readDraft,
   type LayoutWords,
+  type Piece,
   type PieceMusic,
 } from '@/entities/piece'
 import { notate, scoreToMei, type Score } from '@/shared/lib/notation'
@@ -37,6 +41,15 @@ const flutes: PieceMusic = {
         { instrument: 'other', name: 'Piccolo', staves: ['staff1'] },
       ],
     },
+  ],
+}
+
+const clarinets: PieceMusic = {
+  ...flutes,
+  layouts: { score: { pitch: 'written' } },
+  staves: [
+    { name: 'Clarinet in B♭', transposition: 2, notes: 'C5/4 | D5/4 | r/4 | r/4 |' },
+    { name: 'Clarinet in A', transposition: 3, notes: 'r/4 | r/4 | C5/4 | A4/4 |' },
   ],
 }
 
@@ -97,6 +110,29 @@ describe('an instrument change within one player, as Dorico draws it', () => {
     expect(mei).toMatch(
       /<dir xml:id="cl-1-warning-0"[^>]*><rend fontstyle="normal">To Piccolo<\/rend><\/dir>/,
     )
+  })
+
+  it('changes the key signature where the player takes an instrument in another key', () => {
+    const score = scoreOf(clarinets)
+    expect(score.staves).toEqual(['staff0'])
+    expect(heads(score, 'staff0', 0)).toEqual([74])
+    expect(heads(score, 'staff0', 2)).toEqual([75])
+    const mei = scoreToMei(score)
+    expect(mei).toMatch(/<staffDef n="1"[^>]*key\.sig="2s"/)
+    expect(mei.split('<scoreDef><staffGrp><staffDef n="1" key.sig="3f"/>')).toHaveLength(2)
+  })
+
+  it('draws the same transposed staff from what the player plays', () => {
+    const piece: Piece = { id: 'clarinets', kind: 'song', title: 'Clarinets', ...clarinets }
+    const played = arrangePiece(piece, ownChoice(piece), catalogPatterns)
+    const score = notate(played, notationLayoutOf(layoutOf(clarinets), WORDS))
+    expect([0, 2].map((bar) => heads(score, 'staff0', bar))).toEqual([[74], [75]])
+  })
+
+  it('keeps one key signature at concert pitch', () => {
+    const mei = scoreToMei(scoreOf({ ...clarinets, layouts: { score: { pitch: 'concert' } } }))
+    expect(mei).not.toContain('key.sig="3f"')
+    expect(mei).not.toContain('key.sig="2s"')
   })
 
   it('keeps a staff per instrument in a layout that asks for it, or when both play in one bar', () => {

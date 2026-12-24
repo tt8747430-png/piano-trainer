@@ -15,6 +15,7 @@ import { cn, LAPTOP, useListboxKeys, useMediaQuery } from '@/shared/lib'
 import { useMomentSaid } from '../model/use-moment-said'
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/primitives/dialog'
 import { SheetMusic } from './SheetMusic'
+import { useLaidOut } from './use-laid-out'
 
 const PAGE_VIEW = { layout: 'page', chordSymbols: true, lyrics: true, hidden: [] } as const
 
@@ -169,6 +170,7 @@ function MomentPage({ title, moment }: { title: string; moment: Moment }) {
     const piece: ChartPiece = { id: 'moment', kind: 'song', title, ...moment.music }
     return arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns)
   }, [moment, title])
+  const { format, laidOut } = useLaidOut(moment.music, 'score')
   const headings = useMemo(
     () => sectionMarks(moment.music.lines).map((mark) => named(mark)),
     [moment, named],
@@ -179,7 +181,8 @@ function MomentPage({ title, moment }: { title: string; moment: Moment }) {
         view={PAGE_VIEW}
         title={moment.music.title ?? title}
         credits={moment.music.header}
-        layout={moment.music.layouts?.score}
+        layout={format}
+        laidOut={laidOut}
         piano={!moment.music.leadSheet}
         staffNames={staffNames}
         performance={performance}

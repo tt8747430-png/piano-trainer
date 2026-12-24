@@ -15,6 +15,8 @@ export { instrumentsInForce } from './instrument-in-force'
 export { openingOf } from './opening'
 export {
   clefIn,
+  instrumentTransposition,
+  writtenTransposition,
   isSingleStaff,
   isStaffId,
   type VoiceStems,

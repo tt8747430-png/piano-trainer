@@ -166,6 +166,8 @@ interface ChordMark {
   readonly look?: ChordLook
 }
 
+export type Transpositions = Readonly<Partial<Record<SingleStaff, number>>>
+
 export interface Measure extends BarMarks {
   readonly tempo?: number
   readonly startTick: Tick
@@ -174,6 +176,7 @@ export interface Measure extends BarMarks {
   readonly irregular?: true
   readonly key?: Key
   readonly clefs?: Readonly<Partial<Record<StaffId, Clef>>>
+  readonly transpositions?: Transpositions
   readonly staves: StaffVoices
   readonly ossia?: Partial<StaffVoices>
   readonly chords: readonly ChordMark[]
@@ -244,6 +247,21 @@ export type Syncopations = (typeof SYNCOPATIONS)[number]
 
 export type VoiceStems = Readonly<Partial<Record<NoteVoice, 'up' | 'down'>>>
 
+export const instrumentTransposition = (
+  score: Score,
+  measure: Pick<Measure, 'transpositions'>,
+  staff: StaffId,
+): number =>
+  isSingleStaff(staff)
+    ? (measure.transpositions?.[staff] ?? score.transposed?.[staff] ?? score.concert?.[staff] ?? 0)
+    : 0
+
+export const writtenTransposition = (
+  score: Score,
+  measure: Pick<Measure, 'transpositions'>,
+  staff: StaffId,
+): number => (score.concert ? 0 : instrumentTransposition(score, measure, staff))
+
 export const WHOLE_SCORE: NotationLayout = {}
 
 export interface Score {
@@ -256,8 +274,8 @@ export interface Score {
   readonly tempoText?: string
   readonly tempoTo?: number
   readonly staves: readonly StaffId[]
-  readonly transposed?: Readonly<Partial<Record<SingleStaff, number>>>
-  readonly concert?: Readonly<Partial<Record<SingleStaff, number>>>
+  readonly transposed?: Transpositions
+  readonly concert?: Transpositions
   readonly measures: readonly Measure[]
   readonly pickup?: true
   readonly condensed?: Readonly<Partial<Record<SingleStaff, readonly SingleStaff[]>>>
