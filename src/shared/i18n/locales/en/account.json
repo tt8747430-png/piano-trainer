@@ -155,7 +155,13 @@
         "pause": "Paused",
         "bestAt": "Personal best {{percent}}% · Attempt {{attempt}}",
         "newBestAt": "New personal best · Attempt {{attempt}}",
-        "allPractice": "All practice in Profile"
+        "allPractice": "All practice in Profile",
+        "ofNotes_one": "{{right}} of {{count}} note",
+        "ofNotes_other": "{{right}} of {{count}} notes",
+        "missed": "Missed",
+        "extraTaps_one": "{{count}} extra tap",
+        "extraTaps_other": "{{count}} extra taps",
+        "onAverage": "On average"
       },
       "answers": {
         "title": "Answers",

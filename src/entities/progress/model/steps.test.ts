@@ -145,6 +145,35 @@ describe('the progress store’s steps', () => {
     expect(run).not.toHaveProperty('answers')
   })
 
+  it('reads a version-15 played run forward and keeps a rhythm run’s timing', () => {
+    const played = {
+      kind: 'played',
+      key: 'play:song-bz1:abc',
+      title: 'Bz',
+      href: '/play/bz1',
+      tempo: 80,
+      steps: ['clean', 'slip'],
+      chords: [],
+      accuracy: 75,
+      at: PLAYED_AT,
+    }
+    const rhythm = { notes: 8, hit: 6, missed: 1, extra: 2, offsetMs: -31 }
+    const [old] = opened(savedAt(15, { ...VERSION_14, history: [played] })).getState().history
+    expect(old).toMatchObject({ kind: 'played', accuracy: 75 })
+    expect(old).not.toHaveProperty('rhythm')
+    const [timed] = opened(
+      savedAt(PROGRESS_VERSION, { ...VERSION_14, history: [{ ...played, rhythm }] }),
+    ).getState().history
+    expect(timed).toMatchObject({ rhythm })
+    const [odd] = opened(
+      savedAt(PROGRESS_VERSION, {
+        ...VERSION_14,
+        history: [{ ...played, rhythm: { ...rhythm, hit: 9 } }],
+      }),
+    ).getState().history
+    expect(odd).not.toHaveProperty('rhythm')
+  })
+
   it('merges a discarded save into the progress kept since, and renames it', () => {
     const discarded = JSON.stringify({ state: VERSION_12, version: 12 })
     const storage = savedAt(PROGRESS_VERSION, {

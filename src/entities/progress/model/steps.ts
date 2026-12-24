@@ -110,4 +110,5 @@ export const PROGRESS_STEPS = {
   12: songsWithoutPickup,
   13: personalIdsPerKind,
   14: unchangedSave,
+  15: unchangedSave,
 } as const

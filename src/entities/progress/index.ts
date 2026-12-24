@@ -8,6 +8,7 @@ export {
   type SavedAnswer,
   type PracticeRun,
   type PlayedResult,
+  type PlayedRhythm,
   type PlayedRun,
   type QuizRun,
   type RunStep,

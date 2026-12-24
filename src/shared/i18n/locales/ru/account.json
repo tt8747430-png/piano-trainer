@@ -187,7 +187,17 @@
         "pause": "Пауза",
         "bestAt": "Личный рекорд {{percent}}% · попытка {{attempt}}",
         "newBestAt": "Новый личный рекорд · попытка {{attempt}}",
-        "allPractice": "Все занятия в профиле"
+        "allPractice": "Все занятия в профиле",
+        "ofNotes_one": "{{right}} из {{count}} ноты",
+        "ofNotes_few": "{{right}} из {{count}} нот",
+        "ofNotes_many": "{{right}} из {{count}} нот",
+        "ofNotes_other": "{{right}} из {{count}} ноты",
+        "missed": "Пропущено",
+        "extraTaps_one": "{{count}} лишний удар",
+        "extraTaps_few": "{{count}} лишних удара",
+        "extraTaps_many": "{{count}} лишних ударов",
+        "extraTaps_other": "{{count}} лишнего удара",
+        "onAverage": "В среднем"
       },
       "answers": {
         "title": "Ответы",

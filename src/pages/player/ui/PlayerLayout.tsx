@@ -73,6 +73,9 @@ import {
   usePlayerShortcuts,
   WaitLine,
   PlayedThrough,
+  RhythmMeter,
+  RunResults,
+  TapPad,
   speedTempo,
   type PracticePlayer,
   type PracticeView,
@@ -97,7 +100,9 @@ import {
   type SettingsExtras,
   type SettingsPageRow,
 } from '@/widgets/player-setup'
+import { rhythmResult } from '../model/rhythm-result'
 import { useChordKeys } from '../model/use-chord-keys'
+import { usePlayedRun } from '../model/use-played-run'
 import { PlayerExport } from './PlayerExport'
 import { usePlayerFiles } from '../model/use-player-files'
 import { useExportItems, type GraphicsFormat, type MusicXmlFormat } from '@/features/files'
@@ -346,7 +351,18 @@ export function PlayerLayout({
     shown !== 'sheet' && view.keys !== true,
   )
   const cursorTick = performance.beatGroups[practice.state.beatGroup]?.tick ?? 0
-  const keys = !player.keys ? null : (
+  const rhythm = view.mode === 'rhythm'
+  const tapped = practice.rhythm?.last?.verdict ?? null
+  const keys = rhythm ? (
+    <PlayerArea area="keys" className="-mx-gutter shadow-[0_-1px_0_var(--color-border)]">
+      <TapPad
+        height={keysPx}
+        verdict={tapped}
+        keysHint={laptop}
+        onTap={(pageTime) => (playing ? practice.tap(pageTime, null) : practice.play())}
+      />
+    </PlayerArea>
+  ) : !player.keys ? null : (
     <PlayerArea area="keys" className="-mx-gutter shadow-[0_-1px_0_var(--color-border)]">
       {scoreView.hands ? (
         <PianoHands
@@ -497,8 +513,14 @@ export function PlayerLayout({
         {
           value: 'wait',
           label: t('band.wait'),
-          chosen: view.mode !== 'listen',
+          chosen: view.mode === 'wait',
           pick: () => player.setMode('wait'),
+        },
+        {
+          value: 'rhythm',
+          label: t('band.rhythm'),
+          chosen: view.mode === 'rhythm',
+          pick: () => player.setMode('rhythm'),
         },
       ],
     },
@@ -518,11 +540,46 @@ export function PlayerLayout({
         ]
       : []),
   ]
+  const rhythmDone =
+    rhythm && practice.state.outcome === 'finished' && practice.rhythm !== null
+      ? practice.rhythm
+      : null
+  const rhythmPlayed = useMemo(
+    () =>
+      rhythmDone
+        ? {
+            title,
+            tempo: player.tempo,
+            chords: [],
+            ...rhythmResult(performance, rhythmDone),
+          }
+        : null,
+    [rhythmDone, title, player.tempo, performance],
+  )
+  const played = usePlayedRun(practice.state.passes, rhythmPlayed)
   const keysShown = player.keys ? (scoreView.hands ? 'hands' : 'keys') : 'off'
   const onKeysShown = (next: 'hands' | 'keys' | 'off') => {
     player.setKeys(next !== 'off')
     if (next !== 'off') setScoreView(settingsStore, { hands: next === 'hands' })
   }
+  const again = (then: () => void) => {
+    played.dismiss()
+    then()
+    practice.play()
+  }
+  if (played.shown)
+    return (
+      <div className="flex min-h-screen-free flex-col px-4 lg:px-14">
+        <RunResults
+          run={played.shown.run}
+          best={played.shown.best}
+          attempt={played.shown.attempt}
+          onMistakes={(bars) => again(() => player.setLoop(bars))}
+          onRetry={(tempo) => again(() => player.setTempo(tempo))}
+          done={played.dismiss}
+        />
+      </div>
+    )
   return (
     <ModeScreen mode="practice" data-player-screen="" className="flex min-h-0 flex-1 flex-col">
       {laptop ? (
@@ -634,6 +691,7 @@ export function PlayerLayout({
                                     playing={practice.state.playing}
                                     onLoopChange={player.setLoop}
                                     annotations={scoreView.annotations ? annotations : undefined}
+                                    verdicts={player.verdicts}
                                   />
                                 </TranslatedVerses>
                               </TempoLookShown>
@@ -673,7 +731,11 @@ export function PlayerLayout({
                   player.feedback !== null && 'py-1 landscape-phone:py-0',
                 )}
               >
-                <WaitLine feedback={player.feedback} />
+                {rhythm ? (
+                  <RhythmMeter run={practice.rhythm} />
+                ) : (
+                  <WaitLine feedback={player.feedback} />
+                )}
               </PlayerArea>
             ) : null}
             {keys}

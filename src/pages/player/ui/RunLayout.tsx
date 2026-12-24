@@ -1,10 +1,7 @@
 import { Gauge, SlidersHorizontal, SlidersVertical, X } from 'lucide-react'
-import { useLocation } from '@tanstack/react-router'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useProgress, useProgressStoreApi } from '@/entities/progress'
 import { PinnedKeyboard } from '@/features/playback'
-import { recordPlayedRun } from '@/features/progress'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
@@ -34,18 +31,15 @@ import {
   type PracticePlayer,
   type PracticeView,
   AllPractice,
+  RhythmMeter,
   RunResults,
   RunStaff,
+  TapPad,
 } from '@/widgets/player'
 import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
-import {
-  playedKey,
-  playedSteps,
-  runChords,
-  runPlace,
-  soundingKeys,
-  type RunPlace,
-} from '../model/run-music'
+import { playedSteps, runChords, runPlace, soundingKeys, type RunPlace } from '../model/run-music'
+import { rhythmResult } from '../model/rhythm-result'
+import { usePlayedRun } from '../model/use-played-run'
 import { SongHead } from './SongHead'
 
 const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
@@ -124,55 +118,35 @@ export function RunLayout({
     acts: [],
   }
   const finished = player.feedback?.kind === 'finished' ? player.feedback : null
-  const store = useProgressStoreApi()
-  const location = useLocation()
-  const key = playedKey(location.pathname, location.searchStr)
-  const pass = practice.state.passes
-  const [ended, setEnded] = useState<{
-    readonly pass: number
-    readonly before: { readonly best: number; readonly runs: number } | undefined
-  } | null>(null)
-  if (finished !== null && ended?.pass !== pass)
-    setEnded({ pass, before: store.getState().trainers[key] })
-  const [left, setLeft] = useState(-1)
-  const kept = useRef(-1)
-  useEffect(() => {
-    if (finished === null || ended === null || kept.current === ended.pass) return
-    kept.current = ended.pass
-    const steps = playedSteps(finished.bars, finished.slips, finished.pauses)
-    recordPlayedRun(
-      store,
-      key,
-      {
-        title,
-        href: location.href,
-        tempo: player.tempo,
-        steps,
-        chords:
-          music === undefined && chords.length === steps.length
-            ? chords.map((each) => each.notes)
-            : [],
-        accuracy: finished.score,
-      },
-      new Date(),
-    )
-  }, [finished, ended, store, key, location.href, title, player.tempo, music, chords])
-  const latest = useProgress((state) => state.history[0])
-  const runs = useProgress((state) => state.trainers[key]?.runs ?? 0)
-  const result =
-    ended !== null &&
-    left !== ended.pass &&
-    latest?.kind === 'played' &&
-    runs === (ended.before?.runs ?? 0) + 1
-      ? { run: latest, best: ended.before ? ended.before.best : null, attempt: runs }
+  const rhythm = view.mode === 'rhythm'
+  const rhythmDone =
+    rhythm && practice.state.outcome === 'finished' && practice.rhythm !== null
+      ? practice.rhythm
       : null
+  const played = useMemo(() => {
+    if (rhythmDone)
+      return { title, tempo: player.tempo, chords: [], ...rhythmResult(performance, rhythmDone) }
+    if (finished === null) return null
+    const steps = playedSteps(finished.bars, finished.slips, finished.pauses)
+    return {
+      title,
+      tempo: player.tempo,
+      steps,
+      chords:
+        music === undefined && chords.length === steps.length
+          ? chords.map((each) => each.notes)
+          : [],
+      accuracy: finished.score,
+    }
+  }, [rhythmDone, finished, title, player.tempo, performance, music, chords])
+  const { shown: result, dismiss } = usePlayedRun(practice.state.passes, played)
   const waits = view.mode === 'wait'
   const start = () => {
     setSetupOpen(false)
     practice.play()
   }
   const again = (then: () => void) => {
-    if (ended) setLeft(ended.pass)
+    dismiss()
     then()
     practice.play()
   }
@@ -197,11 +171,11 @@ export function RunLayout({
         back={<RoundButton label={t('common:close')} icon={X} onClick={onClose} />}
         settings={
           <div className="flex items-center gap-2">
-            {waits ? (
+            {view.mode === 'listen' ? null : (
               <span className="flex h-8 items-center rounded-pill bg-muted px-3 text-footnote font-semibold whitespace-nowrap">
-                {t('player:modes.wait.name')}
+                {t(`player:modes.${view.mode}.name`)}
               </span>
-            ) : null}
+            )}
             <div className="flex items-center rounded-pill glass">
               <SettingsExtrasContext value={extras}>{settings}</SettingsExtrasContext>
             </div>
@@ -224,6 +198,7 @@ export function RunLayout({
               </>
             ))}
           {waits ? <WaitLine feedback={player.feedback} /> : null}
+          {rhythm ? <RhythmMeter run={practice.rhythm} /> : null}
           {place === null ? null : (
             <div className="flex items-center gap-3">
               <ProgressBar
@@ -244,13 +219,24 @@ export function RunLayout({
           )}
         </div>
       </div>
-      <PinnedKeyboard
-        shown={{ keys: sounding.keys, marks }}
-        range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
-        sized={laptop ? LAPTOP_KEYS_PX : PHONE_KEYS_PX}
-        screen="playing"
-        className="lg:shadow-[0_-1px_0_var(--color-hairline)]"
-      />
+      {rhythm ? (
+        <div className="sticky bottom-0 lg:shadow-[0_-1px_0_var(--color-hairline)]">
+          <TapPad
+            height={laptop ? LAPTOP_KEYS_PX : PHONE_KEYS_PX}
+            verdict={practice.rhythm?.last?.verdict ?? null}
+            keysHint={laptop}
+            onTap={(pageTime) => (playing ? practice.tap(pageTime, null) : practice.play())}
+          />
+        </div>
+      ) : (
+        <PinnedKeyboard
+          shown={{ keys: sounding.keys, marks }}
+          range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
+          sized={laptop ? LAPTOP_KEYS_PX : PHONE_KEYS_PX}
+          screen="playing"
+          className="lg:shadow-[0_-1px_0_var(--color-hairline)]"
+        />
+      )}
       <Toolbar
         label={t('player:run.transport')}
         className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--nav-bar)+var(--docked,0px)+0.75rem)] z-20 flex items-center justify-center gap-3 *:pointer-events-auto print:hidden lg:right-0 lg:left-sidebar lg:bottom-[calc(var(--nav-bar)+var(--docked,0px)+1rem)] lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0"
@@ -289,9 +275,10 @@ export function RunLayout({
                 options={[
                   { value: 'listen', label: t('player:practiceSheet.play') },
                   { value: 'wait', label: t('player:modes.wait.name') },
+                  { value: 'rhythm', label: t('player:modes.rhythm.name') },
                 ]}
                 onChange={(mode) =>
-                  mode === 'wait' ? player.setMode('wait') : player.listenAt(player.tempo)
+                  mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
                 }
               />
             </Labelled>

@@ -136,6 +136,9 @@
   "modes": {
     "wait": {
       "name": "Wait mode"
+    },
+    "rhythm": {
+      "name": "Rhythm"
     }
   },
   "tools": "Tools",
@@ -553,7 +556,8 @@
     "pause": "Pause",
     "menu": "The song’s menu: {{name}}",
     "recordings": "Recordings",
-    "credits": "Credits"
+    "credits": "Credits",
+    "rhythm": "Rhythm"
   },
   "history": {
     "title": "Version history",
@@ -702,5 +706,24 @@
       "major": "Major",
       "minor": "Minor"
     }
+  },
+  "rhythm": {
+    "ms": "ms",
+    "verdict": {
+      "onTime": "On time",
+      "close": "Close",
+      "early": "Early",
+      "late": "Late",
+      "missed": "Missed"
+    },
+    "lean": {
+      "rush": "You rush",
+      "drag": "You drag",
+      "steady": "Steady"
+    },
+    "meter": "Last tap",
+    "ready": "Tap each note as the cursor reaches it",
+    "pad": "Tap the rhythm",
+    "keysHint": "Space or Enter"
   }
 }

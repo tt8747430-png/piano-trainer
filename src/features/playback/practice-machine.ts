@@ -4,7 +4,7 @@ import type { Midi } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import { audibleHands, type Audible, type Hands } from '@/shared/lib/schedule'
 import type { BeatGroupRange } from './loop'
-import { waitsForNotes, type PracticeMode } from './practice-mode'
+import { followsClock, tapsRhythm, waitsForNotes, type PracticeMode } from './practice-mode'
 
 type Outcome = 'waiting' | 'correct' | 'wrong' | 'finished'
 
@@ -42,6 +42,7 @@ export type PracticeEvent =
     }
   | { readonly type: 'play' }
   | { readonly type: 'stop' }
+  | { readonly type: 'end' }
   | { readonly type: 'reach'; readonly beatGroup: number }
   | { readonly type: 'next' }
   | { readonly type: 'advance' }
@@ -59,7 +60,10 @@ export function accompanyingHands(hands: Hands): Audible {
 
 type Practised = Pick<PracticeState, 'hands' | 'mine'>
 
-function practisedBy({ hands, mine }: Practised): (note: Performance['notes'][number]) => boolean {
+export function practisedBy({
+  hands,
+  mine,
+}: Practised): (note: Performance['notes'][number]) => boolean {
   if (mine) return (note) => mine.includes(noteStaff(note))
   const practised = practisedHands(hands)
   return (note) => practised[note.hand]
@@ -164,7 +168,7 @@ function next(state: PracticeState): PracticeState {
   const passes = played ? state.passes + 1 : state.passes
   const lastPassSlips = played ? state.slips : state.lastPassSlips
   const lastPassPauses = played ? state.pauses : state.lastPassPauses
-  if (state.mode === 'listen' || state.loop)
+  if (followsClock(state.mode) || state.loop)
     return { ...moveTo(state, first), passes, lastPassSlips, lastPassPauses }
   return {
     ...state,
@@ -243,12 +247,17 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
         : { ...state, playing: true }
     case 'stop':
       return state.playing ? { ...state, playing: false } : state
+    case 'end':
+      if (!tapsRhythm(state.mode)) return state.playing ? { ...state, playing: false } : state
+      return state.playing
+        ? { ...state, playing: false, outcome: 'finished', passes: state.passes + 1 }
+        : state
     case 'reach': {
       const moves =
         event.beatGroup !== state.beatGroup &&
         Number.isInteger(event.beatGroup) &&
         clamp(state, event.beatGroup) === event.beatGroup
-      return state.mode === 'listen' && state.playing && moves
+      return followsClock(state.mode) && state.playing && moves
         ? { ...state, beatGroup: event.beatGroup }
         : state
     }

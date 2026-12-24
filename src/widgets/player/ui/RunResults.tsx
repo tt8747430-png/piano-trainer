@@ -2,11 +2,12 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { PlayedRun, RunStep } from '@/entities/progress'
+import type { PlayedRhythm, PlayedRun, RunStep } from '@/entities/progress'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { Docked } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { mistakeBars } from '../model/mistakes'
+import { signedMs, timingLean } from '../model/timing-lean'
 import { RunHero } from './RunHero'
 import { RunStaff } from './RunStaff'
 import { StatTile } from './StatTile'
@@ -115,22 +116,28 @@ export function RunResults({
     >
       <RunHero accuracy={run.accuracy} title={run.title} />
       <dl className={cn('grid grid-cols-3', laptop ? 'gap-4' : 'gap-3')}>
-        <StatTile
-          figure={t('profile.history.accuracy', { percent: run.accuracy })}
-          sub={t(`${r}.ofAll`, { right, count: bars })}
-          label={t(`${r}.accuracy`)}
-        />
-        <StatTile
-          figure={String(pauses)}
-          sub={t(chords.length > 0 ? `${r}.ofChords` : `${r}.ofBars`, { count: bars })}
-          label={t(`${r}.pauses`)}
-        />
-        <StatTile
-          figure={String(run.tempo)}
-          unit={t('music:tempoField.bpm')}
-          sub={t(`${r}.inWait`)}
-          label={t(`${r}.tempo`)}
-        />
+        {run.rhythm ? (
+          <RhythmTiles rhythm={run.rhythm} accuracy={run.accuracy} />
+        ) : (
+          <>
+            <StatTile
+              figure={t('profile.history.accuracy', { percent: run.accuracy })}
+              sub={t(`${r}.ofAll`, { right, count: bars })}
+              label={t(`${r}.accuracy`)}
+            />
+            <StatTile
+              figure={String(pauses)}
+              sub={t(chords.length > 0 ? `${r}.ofChords` : `${r}.ofBars`, { count: bars })}
+              label={t(`${r}.pauses`)}
+            />
+            <StatTile
+              figure={String(run.tempo)}
+              unit={t('music:tempoField.bpm')}
+              sub={t(`${r}.inWait`)}
+              label={t(`${r}.tempo`)}
+            />
+          </>
+        )}
       </dl>
       {chords.length > 0 ? (
         <section aria-label={t(`${r}.run`)} className="flex flex-col gap-2">
@@ -176,6 +183,32 @@ export function RunResults({
         </>
       )}
     </div>
+  )
+}
+
+function RhythmTiles({ rhythm, accuracy }: { rhythm: PlayedRhythm; accuracy: number }) {
+  const { t } = useTranslation(['account', 'player'])
+  const r = 'profile.history.result'
+  const lean = timingLean(rhythm.offsetMs)
+  return (
+    <>
+      <StatTile
+        figure={t('profile.history.accuracy', { percent: accuracy })}
+        sub={t(`${r}.ofNotes`, { right: rhythm.hit, count: rhythm.notes })}
+        label={t(`${r}.accuracy`)}
+      />
+      <StatTile
+        figure={String(rhythm.missed)}
+        sub={t(`${r}.extraTaps`, { count: rhythm.extra })}
+        label={t(`${r}.missed`)}
+      />
+      <StatTile
+        figure={rhythm.offsetMs === null ? '—' : signedMs(rhythm.offsetMs)}
+        {...(rhythm.offsetMs === null ? {} : { unit: t('player:rhythm.ms') })}
+        {...(lean ? { sub: t(`player:rhythm.lean.${lean}`) } : {})}
+        label={t(`${r}.onAverage`)}
+      />
+    </>
   )
 }
 

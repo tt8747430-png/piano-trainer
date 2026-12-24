@@ -32,12 +32,21 @@ import {
   accompanyingHands,
   initialPractice,
   practiceReducer,
+  practisedBy,
   type PracticeEvent,
   type PracticeState,
 } from './practice-machine'
-import { waitsForNotes, type PracticeMode } from './practice-mode'
+import { followsClock, tapsRhythm, waitsForNotes, type PracticeMode } from './practice-mode'
+import {
+  rhythmOnsets,
+  rhythmOver,
+  rhythmSoFar,
+  type RhythmOnset,
+  type RhythmRun,
+} from './rhythm-taps'
 import { speedUp } from './speed'
 import { startTransport, type Transport } from './transport'
+import type { Pass } from '@/shared/lib/schedule'
 
 export interface PracticeSetup {
   readonly mode: PracticeMode
@@ -71,12 +80,14 @@ export interface Practice {
   readonly passTempo: number | null
   readonly clock: (() => Tick | null) | null
   readonly counting: number | null
+  readonly rhythm: RhythmRun | null
   play(): void
   stop(): void
   next(): void
   prev(): void
   jumpToBeatGroup(beatGroup: number): void
   press(midi: Midi, device: string | null): void
+  tap(pageTime: number, device: string | null): void
 }
 
 const CORRECT_PAUSE_MS = 150
@@ -142,17 +153,23 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
   })
   const gain = useCallback<SoundGain>((sound) => mixGain(() => mixed.current)(sound), [])
   const pan = useCallback<SoundPan>((sound) => mixPan(() => mixed.current)(sound), [])
+  const rhythm = tapsRhythm(state.mode)
   const heard = heardIn(
-    audibleHands(setup.accompany === false && mine === null ? state.hands : 'both'),
+    rhythm && mine === null
+      ? accompanyingHands(state.hands)
+      : audibleHands(setup.accompany === false && mine === null ? state.hands : 'both'),
     mix,
   )
   const { rh, lh, staff } = heard
   const clicks = partGain(mix, 'click') > 0
   const recording = partGain(mix, 'recording') > 0 ? setup.recording : null
-  const up = speedTraining ? speedUp(tempo, setup.ceiling ?? ownTempo, setup.speedStep) : undefined
+  const up =
+    speedTraining && !rhythm
+      ? speedUp(tempo, setup.ceiling ?? ownTempo, setup.speedStep)
+      : undefined
   const upStep = up?.step
   const upUntil = up?.until
-  const listening = state.mode === 'listen' && state.playing
+  const clocked = followsClock(state.mode) && state.playing
 
   const run = useRef<{ readonly tempo: number; readonly sounding: number | null } | null>(null)
   const transport = useRef<Transport | null>(null)
@@ -162,8 +179,25 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     voicing: setup.voicing,
   }))
 
+  const onsets = useRef<RhythmOnset[]>([])
+  const taps = useRef<number[]>([])
+  const [rhythmRun, setRhythmRun] = useState<RhythmRun | null>(null)
+  const heardNow = useCallback(() => audio.audioTimeAt(globalThis.performance.now()), [audio])
+  const judgeSoFar = useEffectEvent(() => {
+    if (rhythm) setRhythmRun(rhythmSoFar(onsets.current, taps.current, heardNow()))
+  })
+  const scheduled = useEffectEvent((pass: Pass) => {
+    if (!rhythm) return
+    const practised = practisedBy(state)
+    onsets.current.push(...rhythmOnsets(state.performance, practised, pass.cues, pass.start))
+  })
+  const ended = useEffectEvent(() => {
+    if (rhythm) setRhythmRun(rhythmOver(onsets.current, taps.current))
+    dispatch({ type: 'end' })
+  })
+
   useEffect(() => {
-    if (!listening) {
+    if (!clocked) {
       run.current = null
       return
     }
@@ -171,6 +205,8 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     const carried =
       run.current?.tempo === tempo && upStep !== undefined ? run.current.sounding : null
     run.current = { tempo, sounding: carried }
+    onsets.current = []
+    taps.current = []
     const from = passFrom()
     const started = startTransport(
       audio,
@@ -184,9 +220,9 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
           upStep === undefined || upUntil === undefined
             ? undefined
             : { step: upStep, until: upUntil },
-        countIn: first && from.countIn,
+        countIn: first && (rhythm || from.countIn),
         voicing: from.voicing,
-        metronome,
+        metronome: rhythm || metronome,
         clicks,
         swing,
         ...(espressivo ? { espressivo } : {}),
@@ -195,16 +231,20 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
         ...(finalGap ? { finalGap } : {}),
         rest: restBeats,
         ...(restSilent ? { restSilent } : {}),
-        ...(repeats === undefined ? {} : { passes: repeats }),
+        ...(rhythm ? { passes: 1 } : repeats === undefined ? {} : { passes: repeats }),
       },
       {
-        reach: (beatGroup) => dispatch({ type: 'reach', beatGroup }),
+        reach: (beatGroup) => {
+          dispatch({ type: 'reach', beatGroup })
+          judgeSoFar()
+        },
         tempo: (sounding) => {
           run.current = { tempo, sounding }
           setPassTempo(sounding)
         },
         count: setCounting,
-        end: () => dispatch({ type: 'stop' }),
+        end: ended,
+        pass: scheduled,
       },
       { recording, mix: () => mixed.current },
     )
@@ -217,7 +257,8 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     }
   }, [
     audio,
-    listening,
+    clocked,
+    rhythm,
     state.performance,
     rh,
     lh,
@@ -285,14 +326,29 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     armed.current = null
   }, [answered, audio, tempo])
 
+  const tapping = useRef(false)
+  useLayoutEffect(() => {
+    tapping.current = rhythm && state.playing
+  })
+  const tapAt = useCallback(
+    (pageTime: number, device: string | null) => {
+      if (!tapping.current) return
+      const heardAt = audio.audioTimeAt(pageTime)
+      taps.current.push(device === null ? heardAt : lessLatency(heardAt, device, latency.current))
+      setRhythmRun(rhythmSoFar(onsets.current, taps.current, heardNow()))
+    },
+    [audio, heardNow],
+  )
+
   useEffect(
     () =>
       midi?.onNote((event) => {
         if (!event.on) return
+        tapAt(event.time, event.device)
         playedAt.current = lessLatency(audio.audioTimeAt(event.time), event.device, latency.current)
         dispatch({ type: 'noteOn', midi: event.midi })
       }),
-    [midi, audio],
+    [midi, audio, tapAt],
   )
 
   const src = recording?.recording.src
@@ -314,12 +370,13 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
         gain,
         pan,
       )
-    } else if (state.mode === 'listen') setPassRequest((request) => request + 1)
+    } else if (followsClock(state.mode)) setPassRequest((request) => request + 1)
   }
   const asked = useRef(0)
   const actions = {
     play() {
       void audio.unlock()
+      setRhythmRun(null)
       const sampled = sampledSounds(state.performance)
       if (sampled.length === 0) return dispatch({ type: 'play' })
       const ask = ++asked.current
@@ -340,15 +397,17 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
         device === null ? audio.now() : lessLatency(audio.now(), device, latency.current)
       dispatch({ type: 'noteOn', midi: key })
     },
+    tap: tapAt,
   }
 
   const clock = useCallback(() => transport.current?.tickAt(audio.now()) ?? null, [audio])
 
   return {
     state,
-    passTempo: listening ? passTempo : null,
-    clock: listening ? clock : null,
-    counting: listening ? counting : null,
+    passTempo: clocked ? passTempo : null,
+    clock: clocked ? clock : null,
+    counting: clocked ? counting : null,
+    rhythm: rhythm ? rhythmRun : null,
     ...actions,
   }
 }
