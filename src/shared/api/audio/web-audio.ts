@@ -13,6 +13,7 @@ import {
 import { createInstruments, type Instruments } from './instruments'
 import { createLiveVoice } from './live-voice'
 import { createLookahead } from './lookahead'
+import { recordingBytes } from './recording-files'
 import { createRecordingPlayer, type RecordingVoice } from './recording-player'
 import { createSampleLoader, type SampleLoader } from './sample-loader'
 import type { SamplerVoice } from './sampler'
@@ -468,8 +469,7 @@ const recordingFiles = new Map<string, Promise<ArrayBuffer | null>>()
 const fetchRecording = (src: string): Promise<ArrayBuffer | null> => {
   const known = recordingFiles.get(src)
   if (known) return known
-  const fetched = fetch(src)
-    .then((response) => (response.ok ? response.arrayBuffer() : null))
+  const fetched = recordingBytes(src)
     .catch(() => null)
     .then((bytes) => {
       if (!bytes) recordingFiles.delete(src)

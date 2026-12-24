@@ -62,6 +62,7 @@ export {
   type Recording,
   type RecordingAlong,
   type RecordingPlay,
+  type SyncPoint,
 } from './recording'
 export { recorderClicks, type ClickPlan } from './recorder-clicks'
 export { ESPRESSIVO_LEVELS, RUBATO_LEVELS, type Espressivo, type Rubato } from './feel'

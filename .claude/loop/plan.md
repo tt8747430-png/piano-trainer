@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [consolidation-T32] Graded public-domain pieces
-- Reached: 34/35 (97%): T20 closed. T32 waits for the owner's yes to download; the merge to main waits for the owner. Meanwhile: the leftovers queue (t10 recordings sheet and sync, t8-step8 movements, admin-hidden).
+- Item: [t10-leftovers] The editor's Recordings sheet and sync
+- Reached: 34/35 (97%). Pre-merge checks all pass at da950b2b9 (tsc, lint, 1,796 unit, 208 browser, build, 23 screens phone ru + laptop en); the merge waits for the owner's word, T32 for the yes to download. Now: Recordings sheet.
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 

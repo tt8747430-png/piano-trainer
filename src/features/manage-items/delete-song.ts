@@ -1,7 +1,18 @@
 import type { PieceId, Songs } from '@/entities/piece'
+import type { RecordingsStore } from '@/entities/recording'
 import type { TakesStore } from '@/entities/take'
 
-export function deleteSong(songs: Songs, takes: TakesStore, id: PieceId): void {
+export interface SongStores {
+  readonly songs: Songs
+  readonly takes: TakesStore
+  readonly recordings: RecordingsStore
+}
+
+export function deleteSong({ songs, takes, recordings }: SongStores, id: PieceId): void {
   if (!songs.editing(id)?.remove(id)) return
   takes.setState((state) => ({ takes: state.takes.filter((take) => take.pieceId !== id) }))
+  recordings.setState((state) => {
+    const { [id]: _gone, ...others } = state.songs
+    return { songs: others }
+  })
 }

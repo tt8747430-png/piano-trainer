@@ -16,6 +16,7 @@ import { PRACTICE_LIBRARY_VERSION } from '@/entities/practice-library/model/stor
 import { PRACTICE_LIBRARY_STEPS } from '@/entities/practice-library/model/steps'
 import { PROGRESS_VERSION } from '@/entities/progress/model/store'
 import { PROGRESS_STEPS } from '@/entities/progress/model/steps'
+import { RECORDINGS_VERSION } from '@/entities/recording/model/store'
 import { SETTINGS_VERSION } from '@/entities/settings/model/saved-as'
 import { SETTINGS_STEPS } from '@/entities/settings/model/steps'
 import { TAKES_VERSION } from '@/entities/take/model/store'
@@ -49,6 +50,7 @@ const SAVED_STORES: Readonly<Record<string, readonly SavedStore[]>> = {
     { version: PRACTICE_LIBRARY_VERSION, steps: PRACTICE_LIBRARY_STEPS },
   ],
   '/src/entities/progress/model/store.ts': [{ version: PROGRESS_VERSION, steps: PROGRESS_STEPS }],
+  '/src/entities/recording/model/store.ts': [{ version: RECORDINGS_VERSION, steps: {} }],
   '/src/entities/settings/model/store.ts': [{ version: SETTINGS_VERSION, steps: SETTINGS_STEPS }],
   '/src/entities/take/model/store.ts': [{ version: TAKES_VERSION, steps: TAKES_STEPS }],
   '/src/entities/views/model/store.ts': [{ version: VIEWS_VERSION, steps: VIEWS_STEPS }],

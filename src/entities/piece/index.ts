@@ -392,7 +392,6 @@ export {
 export { IncipitStaff } from './ui/IncipitStaff'
 export { incipitScore, incipitSteps, openingScore } from './model/incipit'
 export { savedPlayback } from './model/playback-options'
-export { playedRecording } from './model/recordings'
 export {
   BAND_PARTS,
   BAND_PLAYS,

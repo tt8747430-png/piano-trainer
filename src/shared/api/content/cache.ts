@@ -1,4 +1,5 @@
 import { isRecord } from '@/shared/lib'
+import { answered, committed } from '@/shared/lib/indexed-db'
 import { isContentKind, type ContentKind } from './port'
 
 export interface ContentItem {
@@ -37,19 +38,6 @@ function createMemoryContentCache(items: readonly ContentItem[] = []): ContentCa
     },
   }
 }
-
-const answered = <T>(request: IDBRequest<T>) =>
-  new Promise<T>((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
-  })
-
-const committed = (transaction: IDBTransaction) =>
-  new Promise<void>((resolve, reject) => {
-    transaction.oncomplete = () => resolve()
-    transaction.onerror = () => reject(transaction.error)
-    transaction.onabort = () => reject(transaction.error)
-  })
 
 function open(factory: IDBFactory): Promise<IDBDatabase> {
   const request = factory.open(DATABASE, 1)

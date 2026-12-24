@@ -75,6 +75,7 @@ import {
   type Songs,
 } from '@/entities/piece'
 import { createProgressStore, PROGRESS_STORAGE_KEY, type ProgressStore } from '@/entities/progress'
+import { createRecordingsStore, type RecordingsStore } from '@/entities/recording'
 import { createSettingsStore, SETTINGS_STORAGE_KEY, type SettingsStore } from '@/entities/settings'
 import { createTakesStore, TAKES_STORAGE_KEY, type TakesStore } from '@/entities/take'
 import { createViewsStore, VIEWS_STORAGE_KEY, type ViewsStore } from '@/entities/views'
@@ -131,6 +132,7 @@ export interface Stores {
   readonly personalPatterns: PersonalPatternsStore
   readonly pieces: PiecesStore
   readonly takes: TakesStore
+  readonly recordings: RecordingsStore
   readonly moments: HistoryStore
   readonly views: ViewsStore
   readonly library: LibraryStore
@@ -154,6 +156,7 @@ export function createStores(
     personalPatterns: createPersonalPatternsStore(saving),
     pieces,
     takes: createTakesStore(saving),
+    recordings: createRecordingsStore(saving),
     moments: createHistoryStore(saving),
     views: createViewsStore(saving),
     library: createLibraryStore(saving),

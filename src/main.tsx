@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { localeReady } from '@/shared/i18n'
 import { selectErrorReports } from '@/entities/settings'
+import { keptRecordingFiles } from '@/entities/recording'
+import { sweepRecordingFiles } from '@/shared/api/audio'
 import { createErrorReports } from '@/shared/lib/error-reports'
 import { App } from './app/App'
 import {
@@ -62,6 +64,10 @@ const shown = router.subscribe('onResolved', () => {
   shown()
   setTimeout(firstScreenShown, AFTER_FIRST_SCREEN_MS)
 })
+
+void firstScreen
+  .then(() => sweepRecordingFiles(keptRecordingFiles(stores.recordings.getState())))
+  .catch(() => undefined)
 
 createRoot(rootElement).render(
   <StrictMode>

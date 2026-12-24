@@ -5,7 +5,6 @@ import {
   keyShift,
   pieceFit,
   selectRecordingOffset,
-  playedRecording,
   usePieceHeadings,
   usePieces,
   usePiecesStoreApi,
@@ -36,8 +35,9 @@ import {
   useLiveTempo,
   type LiveTempoControls,
 } from '@/features/playback'
+import { playedOf, recordingsOfSong, useRecordings } from '@/entities/recording'
 import { offsetRecording } from '@/features/edit-score'
-import { recordingShifted } from '@/shared/lib/schedule'
+import { recordingShifted, type Recording } from '@/shared/lib/schedule'
 import {
   recordPass,
   recordPractised,
@@ -58,6 +58,7 @@ interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   readonly simplifies: boolean
   setVersion(version: SongVersion): void
   changeTrack(id: TrackId, change: Partial<TrackChoice>): void
+  readonly played: Recording | undefined
   readonly recordingOffset: number
   readonly live: LiveTempoControls
   readonly mine: readonly StaffId[] | null
@@ -102,7 +103,7 @@ export function usePlayer(
   const semitones = keyShift(piece, choice.tonic)
   const playsRecording = trackOf(staves, 'recording').play
   const pieces = usePiecesStoreApi()
-  const played = playedRecording(piece)
+  const played = useRecordings((state) => playedOf(piece, recordingsOfSong(state, piece.id)))
   const offset = usePieces((state) =>
     played ? selectRecordingOffset(state, piece.id, played.id) : 0,
   )
@@ -192,6 +193,7 @@ export function usePlayer(
     changeSetup: (change) => setSearch(searchPatch(piece, change)),
     setVersion: (next) => setSearch({ version: next }),
     changeTrack: (id, change) => setSearch({ staves: stavesParam(withTrack(staves, id, change)) }),
+    played,
     recordingOffset: offset,
     live,
     offsetRecording: (ms) => {

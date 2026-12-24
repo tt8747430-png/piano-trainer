@@ -7,6 +7,7 @@ import {
   useSongsRepository,
   type PieceId,
 } from '@/entities/piece'
+import { useRecordingsStoreApi } from '@/entities/recording'
 import { useTakesStoreApi } from '@/entities/take'
 import { emptyTrash } from '@/features/manage-items'
 import { useLocale } from '@/shared/i18n'
@@ -28,6 +29,7 @@ export function DeleteSongAsk({
   const library = useLibraryStoreApi()
   const repository = useSongsRepository()
   const takes = useTakesStoreApi()
+  const recordings = useRecordingsStoreApi()
   const repertoire = useRepertoire()
   const all = songs === 'all'
   const one = songs !== null && !all && songs.length === 1 ? songs[0] : undefined
@@ -55,7 +57,7 @@ export function DeleteSongAsk({
       onConfirm={() => {
         if (songs === null) return
         emptyTrash(
-          { library, songs: repository, takes },
+          { library, songs: repository, takes, recordings },
           libraryCatalog(editableSongs(repository)),
           all ? undefined : songs,
         )

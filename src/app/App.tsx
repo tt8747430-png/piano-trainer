@@ -12,6 +12,7 @@ import { PracticeLibraryStoreProvider } from '@/entities/practice-library'
 import { HistoryStoreProvider, PiecesStoreProvider, SongsProvider } from '@/entities/piece'
 import { ProgressStoreProvider } from '@/entities/progress'
 import { SettingsStoreProvider } from '@/entities/settings'
+import { RecordingsStoreProvider } from '@/entities/recording'
 import { TakesStoreProvider } from '@/entities/take'
 import { VoicingsStoreProvider } from '@/entities/voicing-library'
 import type { AdminPort, FeaturesPort } from '@/shared/api/admin'
@@ -104,41 +105,45 @@ export function App({
                                           <SongsProvider repository={repositories.songs}>
                                             <HistoryStoreProvider store={stores.moments}>
                                               <TakesStoreProvider store={stores.takes}>
-                                                <LibraryStoreProvider store={stores.library}>
-                                                  <DiagramInversionsStoreProvider
-                                                    store={stores.diagramInversions}
-                                                  >
-                                                    <NotificationsStoreProvider
-                                                      store={stores.notifications}
+                                                <RecordingsStoreProvider store={stores.recordings}>
+                                                  <LibraryStoreProvider store={stores.library}>
+                                                    <DiagramInversionsStoreProvider
+                                                      store={stores.diagramInversions}
                                                     >
-                                                      <VoicingsStoreProvider
-                                                        store={stores.voicings}
+                                                      <NotificationsStoreProvider
+                                                        store={stores.notifications}
                                                       >
-                                                        <CollectionsProvider
-                                                          repositories={repositories.collections}
+                                                        <VoicingsStoreProvider
+                                                          store={stores.voicings}
                                                         >
-                                                          <ServicesProvider services={services}>
-                                                            <LocaleSync />
-                                                            <AudioUnlock />
-                                                            <AudioRoom />
-                                                            <MidiReconnect />
-                                                            <MidiSync />
-                                                            <ThemeProvider>
-                                                              <NoteNames>
-                                                                <ShortcutsProvider>
-                                                                  <RouterProvider router={router} />
-                                                                  <Toaster />
-                                                                  <Confirmer />
-                                                                  <SpeedInsights />
-                                                                </ShortcutsProvider>
-                                                              </NoteNames>
-                                                            </ThemeProvider>
-                                                          </ServicesProvider>
-                                                        </CollectionsProvider>
-                                                      </VoicingsStoreProvider>
-                                                    </NotificationsStoreProvider>
-                                                  </DiagramInversionsStoreProvider>
-                                                </LibraryStoreProvider>
+                                                          <CollectionsProvider
+                                                            repositories={repositories.collections}
+                                                          >
+                                                            <ServicesProvider services={services}>
+                                                              <LocaleSync />
+                                                              <AudioUnlock />
+                                                              <AudioRoom />
+                                                              <MidiReconnect />
+                                                              <MidiSync />
+                                                              <ThemeProvider>
+                                                                <NoteNames>
+                                                                  <ShortcutsProvider>
+                                                                    <RouterProvider
+                                                                      router={router}
+                                                                    />
+                                                                    <Toaster />
+                                                                    <Confirmer />
+                                                                    <SpeedInsights />
+                                                                  </ShortcutsProvider>
+                                                                </NoteNames>
+                                                              </ThemeProvider>
+                                                            </ServicesProvider>
+                                                          </CollectionsProvider>
+                                                        </VoicingsStoreProvider>
+                                                      </NotificationsStoreProvider>
+                                                    </DiagramInversionsStoreProvider>
+                                                  </LibraryStoreProvider>
+                                                </RecordingsStoreProvider>
                                               </TakesStoreProvider>
                                             </HistoryStoreProvider>
                                           </SongsProvider>
