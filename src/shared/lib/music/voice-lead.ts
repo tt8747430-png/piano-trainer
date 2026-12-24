@@ -105,6 +105,16 @@ function bassUnder(chord: Chord, hand: readonly number[]): number {
   return bass < Math.min(...hand) ? bass : bass - 12
 }
 
+const LOWER_ROLES: ReadonlySet<string> = new Set(['3rd', '7th'])
+
+function lowerChord(chord: Chord, bass: number, under: number): number[] {
+  if (!chord.bass || chord.bassQuality === undefined) return []
+  return spellChord(chord.bass, chord.bassQuality)
+    .filter((tone) => LOWER_ROLES.has(tone.role))
+    .map((tone) => bass + ((tone.pitchClass - (bass % 12) + 12) % 12))
+    .filter((key) => key < under)
+}
+
 export function voiceLead(chords: readonly Chord[], position?: RowPosition): Midi[][] {
   let before: Voicing | null = null
   return chords.map((chord) => {
@@ -121,6 +131,7 @@ export function voiceLead(chords: readonly Chord[], position?: RowPosition): Mid
     }
     if (!best) throw new RangeError(`No hand plays ${chord.root.letter} ${chord.quality}`)
     before = best
-    return [midi(best.bass), ...best.hand.map(midi)]
+    const lower = lowerChord(chord, best.bass, Math.min(...best.hand))
+    return [best.bass, ...lower, ...best.hand].map(midi)
   })
 }

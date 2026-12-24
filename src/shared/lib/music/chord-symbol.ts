@@ -110,16 +110,28 @@ export function readQualitySuffix(suffix: string): ChordKind | null {
 
 const ROOT_LENGTHS = [3, 2, 1]
 
+function rootAndQuality(text: string): Chord | null {
+  for (const length of ROOT_LENGTHS) {
+    const root = parseNoteName(text.slice(0, length))
+    const quality = readQualitySuffix(text.slice(length))
+    if (root && quality) return { root, quality }
+  }
+  return null
+}
+
+function overAnother(symbol: string, slash: number): Chord | null {
+  const upper = rootAndQuality(symbol.slice(0, slash))
+  const lower = rootAndQuality(symbol.slice(slash + 1))
+  return upper && lower ? { ...upper, bass: lower.root, bassQuality: lower.quality } : null
+}
+
 export function parseChordSymbol(symbol: string): Chord {
   const slash = symbol.lastIndexOf('/')
   const bass = slash > 0 ? parseNoteName(symbol.slice(slash + 1)) : null
-  const head = bass ? symbol.slice(0, slash) : symbol
-  for (const length of ROOT_LENGTHS) {
-    const root = parseNoteName(head.slice(0, length))
-    const quality = readQualitySuffix(head.slice(length))
-    if (!root || !quality) continue
-    return bass ? { root, quality, bass: chordBass(root, quality, bass) } : { root, quality }
-  }
+  const chord = rootAndQuality(bass ? symbol.slice(0, slash) : symbol)
+  if (chord) return bass ? { ...chord, bass: chordBass(chord.root, chord.quality, bass) } : chord
+  const stacked = slash > 0 && !bass ? overAnother(symbol, slash) : null
+  if (stacked) return stacked
   throw new ChordSymbolError(symbol)
 }
 

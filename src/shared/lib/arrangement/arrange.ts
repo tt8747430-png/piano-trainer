@@ -356,7 +356,9 @@ export function transposeChord(chord: Chord, from: SpelledNote, to: SpelledNote)
   return {
     root,
     quality: chord.quality,
-    bass: chordBass(root, chord.quality, transposeNote(chord.bass, from, to, 2)),
+    ...(chord.bassQuality === undefined
+      ? { bass: chordBass(root, chord.quality, transposeNote(chord.bass, from, to, 2)) }
+      : { bass: transposeNote(chord.bass, from, to, 2), bassQuality: chord.bassQuality }),
   }
 }
 
