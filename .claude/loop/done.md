@@ -466,3 +466,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T31] Worksheets: mark as answer, Answers Shown/Hidden, Student copy, a PDF per custom layout (c64dc5d2b); migration 20261220150000 applied, 2026-12-24
 - [x] [consolidation-T27] The hands at the keys: MakeHuman CC0 hands, left-hand fingering by anatomy, too-wide line (1872e7914); credits migration waits for main, 2026-12-24
 - [x] [consolidation-T18] Engraver speed: no redraws while playing (ea49067a0), system cache, worker; checked in Chrome: a tap on a note while playing jumps there within 30 ms on phone and laptop, typing or undoing a note redraws one system, 2026-12-24
+- [x] [consolidation-T12] One implementation each: command registry, panels out of the page, one-way entity links, one Collection, one favourites; settings searchable by setting on phone and laptop, 2026-12-24
