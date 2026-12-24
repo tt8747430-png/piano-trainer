@@ -177,6 +177,14 @@ describe('four voices on a staff', () => {
     expect(mei).toMatch(/<staffDef n="1"[^>]* scale="75%"/)
   })
 
+  it('gives a staff its own space above, in half spaces', () => {
+    const mei = scoreToMei(notate(music([note(64, { letter: 'E', accidental: 0 }, 0, 4)])), {
+      style: { ...NOTATION_STYLE, staffSpaces: { bass: 9 } },
+    })
+    expect(mei).toMatch(/<staffDef n="2"[^>]* spacing="18vu"/)
+    expect(mei).not.toMatch(/<staffDef n="1"[^>]* spacing/)
+  })
+
   it('hides the other voices’ rests when the song asks, as Dorico’s option does', () => {
     const shown = notate(FOUR).measures[0]?.staves.treble ?? []
     const hidden = notate(FOUR, { voiceRests: 'hidden' }).measures[0]?.staves.treble ?? []

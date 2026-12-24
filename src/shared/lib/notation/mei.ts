@@ -206,7 +206,8 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     isSingleStaff(staff) ? labels[staff] : piano.length === 1 ? labels.piano : undefined
   const staffDef = (staff: StaffId, named = true) => {
     const scale = options.style?.staffScales?.[staff]
-    const attrs = `n="${number(staff)}" lines="5" ${clefAttrs(clefIn(first ?? {}, staff))}${staffKey(score, first?.key ?? score.key, staff)}${scale ? ` scale="${scale}%"` : ''}`
+    const space = options.style?.staffSpaces?.[staff]
+    const attrs = `n="${number(staff)}" lines="5" ${clefAttrs(clefIn(first ?? {}, staff))}${staffKey(score, first?.key ?? score.key, staff)}${scale ? ` scale="${scale}%"` : ''}${space ? ` spacing="${space * 2}vu"` : ''}`
     const name = named ? nameOf(staff) : undefined
     return name === undefined
       ? `<staffDef ${attrs}/>`

@@ -288,14 +288,16 @@ export interface LayoutFormat {
   readonly condense?: boolean
   readonly condenseGroups?: CondenseGroups
   readonly voices?: VoicesShown
-  readonly staffScales?: StaffScales
+  readonly staffScales?: StaffNumbers
+  readonly staffRooms?: StaffNumbers
   readonly flows?: readonly string[]
   readonly flowBreak?: FlowBreak
   readonly flowHeading?: boolean
 }
 
 export type VoicesShown = Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
-export type StaffScales = Readonly<Partial<Record<StaffId, number>>>
+export type StaffNumbers = Readonly<Partial<Record<StaffId, number>>>
+export const STAFF_ROOM: Range = { min: 0, max: 12, step: 0.5, standard: 0 }
 export const STAFF_SCALE: Range = { min: 50, max: 100, step: 5, standard: 100 }
 
 export type FullLayout = Required<
@@ -306,6 +308,7 @@ export type FullLayout = Required<
     | 'condenseGroups'
     | 'voices'
     | 'staffScales'
+    | 'staffRooms'
     | 'flows'
     | 'flowBreak'
     | 'flowHeading'
@@ -421,12 +424,12 @@ function savedVoices(saved: unknown): VoicesShown | undefined {
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
-function savedStaffScales(saved: unknown): StaffScales | undefined {
+function savedStaffNumbers(saved: unknown, range: Range): StaffNumbers | undefined {
   if (!isRecord(saved)) return undefined
   const kept: Partial<Record<StaffId, number>> = {}
   for (const [staff, scale] of Object.entries(saved)) {
-    const sized = inRange(scale, STAFF_SCALE)
-    if (isStaffId(staff) && sized !== undefined && sized < STAFF_SCALE.standard) kept[staff] = sized
+    const sized = inRange(scale, range)
+    if (isStaffId(staff) && sized !== undefined && sized !== range.standard) kept[staff] = sized
   }
   return Object.keys(kept).length > 0 ? kept : undefined
 }
@@ -521,8 +524,10 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   if (groups) kept.condenseGroups = groups
   const voices = savedVoices(saved.voices)
   if (voices) kept.voices = voices
-  const staffScales = savedStaffScales(saved.staffScales)
+  const staffScales = savedStaffNumbers(saved.staffScales, STAFF_SCALE)
   if (staffScales) kept.staffScales = staffScales
+  const staffRooms = savedStaffNumbers(saved.staffRooms, STAFF_ROOM)
+  if (staffRooms) kept.staffRooms = staffRooms
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
@@ -536,6 +541,7 @@ export const fullLayout = (
     moves: _moves,
     voices: _voices,
     staffScales: _scales,
+    staffRooms: _rooms,
     ...format
   } = layout ?? {}
   return { ...standardOf(kind), ...format }
@@ -550,6 +556,14 @@ export function pageMm(layout: LayoutFormat | undefined): { width: number; heigh
 export const staffScale = (layout: LayoutFormat | undefined, kind: LayoutKind = 'score'): number =>
   fullLayout(layout, kind).staffSize / STAFF_MM.standard
 
+const staffSpacesOf = (layout: LayoutFormat, rooms: StaffNumbers): StaffNumbers =>
+  Object.fromEntries(
+    Object.entries(rooms).map(([staff, room]) => [
+      staff,
+      fullLayout(layout).staffSpace + (room ?? 0),
+    ]),
+  )
+
 export const notationStyleOf = (
   notation: NotationRules | undefined,
   layout: LayoutFormat | undefined,
@@ -559,6 +573,7 @@ export const notationStyleOf = (
     ...rules,
     lyricsPlace: fullLayout(layout).lyricsPlace,
     ...(layout?.staffScales ? { staffScales: layout.staffScales } : {}),
+    ...(layout?.staffRooms ? { staffSpaces: staffSpacesOf(layout, layout.staffRooms) } : {}),
   }
 }
 
@@ -673,6 +688,12 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
     v.record(
       v.pipe(v.string(), v.guard(isStaffId)),
       v.pipe(v.number(), v.minValue(STAFF_SCALE.min), v.maxValue(STAFF_SCALE.max)),
+    ),
+  ),
+  staffRooms: v.optional(
+    v.record(
+      v.pipe(v.string(), v.guard(isStaffId)),
+      v.pipe(v.number(), v.minValue(STAFF_ROOM.min), v.maxValue(STAFF_ROOM.max)),
     ),
   ),
 })

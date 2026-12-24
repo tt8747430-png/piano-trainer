@@ -65,6 +65,7 @@ export interface NotationStyle {
   readonly staffLineThickness: number
   readonly bracketThickness: number
   readonly staffScales?: Readonly<Partial<Record<StaffId, number>>>
+  readonly staffSpaces?: Readonly<Partial<Record<StaffId, number>>>
 }
 
 export const CHORD_ALIGNS = ['left', 'center', 'right'] as const

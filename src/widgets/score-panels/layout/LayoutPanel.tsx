@@ -21,6 +21,7 @@ import {
   ORIENTATIONS,
   PAGE_SIZE_GROUPS,
   STAFF_MM,
+  STAFF_ROOM,
   STAFF_SCALE,
   STAFF_SPACE,
   SYSTEM_SPACE,
@@ -43,7 +44,7 @@ import {
   type LayoutFormat,
   type LayoutRef,
   type Player,
-  type StaffScales,
+  type StaffNumbers,
   type VoicesShown,
   type NotationRules,
   VOICE_RESTS,
@@ -576,35 +577,40 @@ function useNamedStaves(
   )
 }
 
-function StaffSizeFields({
+function StaffSliders({
+  legend,
+  unit,
+  range,
   players,
   nameOf,
-  scales,
+  values,
   onChange,
 }: {
+  legend: string
+  unit: string
+  range: PointRange & { readonly standard: number }
   players: readonly Player[]
   nameOf: (id: string) => string
-  scales: StaffScales
-  onChange: (scales: StaffScales | undefined) => void
+  values: StaffNumbers
+  onChange: (values: StaffNumbers | undefined) => void
 }) {
-  const { t } = useTranslation('editor')
   const staves = useNamedStaves(players, nameOf)
-  const sized = (staff: StaffId, scale: number) => {
-    const { [staff]: _was, ...rest } = scales
-    const next = scale >= STAFF_SCALE.standard ? rest : { ...rest, [staff]: scale }
+  const set = (staff: StaffId, value: number) => {
+    const { [staff]: _was, ...rest } = values
+    const next = value === range.standard ? rest : { ...rest, [staff]: value }
     onChange(Object.keys(next).length > 0 ? next : undefined)
   }
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-2 font-semibold">{t('layout.staffScales')}</legend>
+      <legend className="mb-2 font-semibold">{legend}</legend>
       {staves.map(({ staff, name }) => (
         <NumberSlider
           key={staff}
           label={name}
-          unit="%"
-          range={STAFF_SCALE}
-          value={scales[staff] ?? STAFF_SCALE.standard}
-          onChange={(scale) => sized(staff, scale)}
+          unit={unit}
+          range={range}
+          value={values[staff] ?? range.standard}
+          onChange={(value) => set(staff, value)}
         />
       ))}
     </fieldset>
@@ -735,7 +741,8 @@ export function LayoutPanel() {
   const set = (
     change: LayoutFormat & {
       readonly voices?: VoicesShown | undefined
-      readonly staffScales?: StaffScales | undefined
+      readonly staffScales?: StaffNumbers | undefined
+      readonly staffRooms?: StaffNumbers | undefined
       readonly pages?: LayoutPages | undefined
     },
   ) => {
@@ -746,6 +753,7 @@ export function LayoutPanel() {
     if (next.pages === undefined) delete next.pages
     if (next.voices === undefined) delete next.voices
     if (next.staffScales === undefined) delete next.staffScales
+    if (next.staffRooms === undefined) delete next.staffRooms
     actions.dispatch({ type: 'layout', layout: next, of: ref })
   }
   const setRule = (change: NotationRules) =>
@@ -1027,12 +1035,26 @@ export function LayoutPanel() {
               onChange={(systemSpace) => set({ systemSpace })}
             />
             {shown.players.length > 0 ? (
-              <StaffSizeFields
-                players={shown.players}
-                nameOf={nameOf}
-                scales={format?.staffScales ?? {}}
-                onChange={(staffScales) => set({ staffScales })}
-              />
+              <>
+                <StaffSliders
+                  legend={t('layout.staffScales')}
+                  unit="%"
+                  range={STAFF_SCALE}
+                  players={shown.players}
+                  nameOf={nameOf}
+                  values={format?.staffScales ?? {}}
+                  onChange={(staffScales) => set({ staffScales })}
+                />
+                <StaffSliders
+                  legend={t('layout.staffRooms')}
+                  unit={t('layout.units.spaces')}
+                  range={STAFF_ROOM}
+                  players={shown.players}
+                  nameOf={nameOf}
+                  values={format?.staffRooms ?? {}}
+                  onChange={(staffRooms) => set({ staffRooms })}
+                />
+              </>
             ) : null}
           </>,
         )}

@@ -590,6 +590,7 @@
     },
     "movementOwnPage": "Start each movement on a new page",
     "movementHeadings": "Movement titles",
+    "staffRooms": "Extra space above a staff",
     "staffScales": "Staff sizes",
     "chordPrint": {
       "majorSeventh": "Major seventh",
