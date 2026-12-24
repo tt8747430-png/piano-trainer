@@ -471,3 +471,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T24] The content from other apps: scales, chord types, progressions, tempo words, glossary, gospel and Barry Harris voicings (voicings.json, sources cited), C7omit3, eight accompaniment styles (20261224100000 applied), 2026-12-24
 - [x] [consolidation-T8] The song in the Dorico format: steps 1-9 (t8-plan.md); movements' leftovers stay queued as t8-step8-leftovers, instruments' as t8-step7-leftovers, 2026-12-24
 - [x] [t8-step9-leftovers] Compare marks the changed bars; New version copies the open version, 2026-12-24
+- [x] [consolidation-T22] Lesson blocks where you play and the app checks (questions, microphone, counted sections) and Listen first (`listen` on chords, notes, interval, scale and progression examples; switch in the lesson editor; schema 20261224110000 applied), 2026-12-24

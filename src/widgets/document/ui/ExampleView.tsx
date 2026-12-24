@@ -45,9 +45,10 @@ import {
   blockReads,
   withBlockExample,
 } from '../model/block-examples'
+import { canBeHeard } from '../model/listen-sounds'
 import { carriedBlockOf, carriedStyleOf, inStyle } from '../model/carried'
 import { blockName } from './block-names'
-import { LinkFields, PatternFields, VoicingsFields } from './ExampleFields'
+import { LinkFields, ListenField, PatternFields, VoicingsFields } from './ExampleFields'
 import { DocLocale } from './doc-locale'
 import { blockActions } from './menus'
 import { OpenScore } from './open-score'
@@ -601,6 +602,7 @@ export function ExampleView({
             />
           ))}
           <KindFields block={block} onChange={change} />
+          {canBeHeard(block) ? <ListenField block={block} onChange={change} /> : null}
         </div>
       ) : null}
     </NodeViewWrapper>

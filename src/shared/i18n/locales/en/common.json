@@ -260,8 +260,8 @@
   "microphone": {
     "label": "Microphone",
     "singleNotes": "It hears one note at a time.",
-    "denied": "Allow the microphone in the browser to play in Wait mode.",
-    "missing": "Connect a microphone to play in Wait mode.",
+    "denied": "Allow the microphone for this app in the browser’s settings.",
+    "missing": "Connect a microphone, then try again.",
     "failed": "The microphone didn’t start. Close any other app using it, then try again."
   },
   "recorderSettings": {

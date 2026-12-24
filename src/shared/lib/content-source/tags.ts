@@ -23,6 +23,7 @@ const text = (required = false): Attribute => ({ role: 'text', type: 'string', r
 
 const STYLE = { style: data('object') }
 const KEY = { key: data('string') }
+const LISTEN = { listen: data('boolean') }
 
 const TAGS = {
   staff: {
@@ -32,6 +33,7 @@ const TAGS = {
       bass: data('string'),
       meter: data('string'),
       ...KEY,
+      ...LISTEN,
       ...STYLE,
     },
   },
@@ -40,18 +42,20 @@ const TAGS = {
       symbols: needed('array'),
       apart: data('boolean'),
       melody: data('string'),
+      ...LISTEN,
       ...STYLE,
     },
     inline: { primary: needed('string') },
   },
-  scale: { block: { root: needed('string'), scale: needed('string'), ...STYLE } },
-  interval: { block: { root: needed('string'), interval: needed('string'), ...STYLE } },
+  scale: { block: { root: needed('string'), scale: needed('string'), ...LISTEN, ...STYLE } },
+  interval: { block: { root: needed('string'), interval: needed('string'), ...LISTEN, ...STYLE } },
   progression: {
     block: {
       numerals: needed('string'),
       key: needed('string'),
       size: data('string'),
       show: data('string'),
+      ...LISTEN,
       ...STYLE,
     },
   },

@@ -13,8 +13,8 @@ import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { ChordButton, PlayButton, type ShownKeys, unmarked } from '@/shared/ui'
 import { satbShown, VOICES } from '../model/satb'
 import { TappableStaff } from './TappableStaff'
+import { ROW_TEMPO } from '../model/example-sounds'
 
-const ROW_TEMPO = 84
 const STAFF_TEMPO = 120
 
 export function VoicingsExample({

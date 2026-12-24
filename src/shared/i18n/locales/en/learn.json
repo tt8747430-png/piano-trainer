@@ -360,6 +360,13 @@
       "summary": "Summary"
     }
   },
+  "listen": {
+    "title": "Listen first",
+    "play": "Play",
+    "again": "Play again",
+    "think": "What did you hear?",
+    "show": "Show the notes"
+  },
   "glossary": {
     "title": "Glossary",
     "search": "Search terms",

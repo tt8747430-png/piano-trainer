@@ -6,9 +6,8 @@ import { noteFromParam, type NoteParam, type ScaleKind } from '@/shared/lib/musi
 import { runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { PlayButton } from '@/shared/ui'
+import { RUN_TEMPO } from '../model/example-sounds'
 import { scaleExample } from '../model/scale-example'
-
-const RUN_TEMPO = 96
 
 export function ScaleExample({ root, kind }: { root: NoteParam; kind: ScaleKind }) {
   const { t } = useTranslation('music')

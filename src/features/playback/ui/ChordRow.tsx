@@ -44,11 +44,11 @@ import {
 import { Button } from '@/shared/ui/primitives/button'
 import type { RowChord } from '../model/chord-row'
 import { chordsMusic } from '../model/chords-music'
+import { ROW_TEMPO } from '../model/example-sounds'
 import { voicedShown } from '../model/marks'
 import { fitStyle } from './fit-style'
 import { TappableStaff } from './TappableStaff'
 
-const ROW_TEMPO = 84
 const rowOnsets = (count: number): number[] =>
   Array.from({ length: count }, (_, place) => (place * 2 * 60) / ROW_TEMPO)
 

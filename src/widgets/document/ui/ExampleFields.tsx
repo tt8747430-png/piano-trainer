@@ -8,10 +8,30 @@ import { C_MAJOR, SCALE_KINDS } from '@/shared/lib/music'
 import { Picker, InfoTip, KeyPicker, NotePicker, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
+import type { HeardBlock } from '../model/listen-sounds'
 
 type Voicings = Extract<LessonBlock, { kind: 'voicings' }>
 type PatternBlock = Extract<LessonBlock, { kind: 'pattern' }>
 type LinkBlock = Extract<LessonBlock, { kind: 'link' }>
+
+export function ListenField({
+  block,
+  onChange,
+}: {
+  block: HeardBlock
+  onChange: (block: LessonBlock) => void
+}) {
+  const { t } = useTranslation('learn')
+  const { listen: _listen, ...shown } = block
+  return (
+    <Row
+      as="switch"
+      title={t('listen.title')}
+      checked={block.listen === true}
+      onCheckedChange={(on) => onChange(on ? { ...block, listen: true } : shown)}
+    />
+  )
+}
 
 export function VoicingsFields({
   block,

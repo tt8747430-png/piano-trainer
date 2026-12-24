@@ -29,8 +29,10 @@ import { C_MAJOR, keyParam, noteFromParam, noteParam, numeralsParam } from '@/sh
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
 import { isProgressionRow } from '../model/chord-example'
 import { gridSymbols } from '../model/chord-grid'
+import { isHeardFirst } from '../model/listen-sounds'
 import { ChordExamples } from './ChordExamples'
 import { LessonLinkRow } from './LessonLinkRow'
+import { ListenFirst } from './ListenFirst'
 import { PatternExample } from './PatternExample'
 import { ButtonLink, Choice, NO_KEYS, type ShownKeys } from '@/shared/ui'
 import { BLOCK_STYLE_HOOK } from '../model/dom-hooks'
@@ -115,7 +117,9 @@ function ImageBlock({ src, alt }: { src: string; alt: string }) {
 }
 
 export function LessonBlock(props: { block: Exclude<Block, { kind: 'question' }> }) {
-  const body = <BlockBody {...props} />
+  const { block } = props
+  const example = <BlockBody {...props} />
+  const body = isHeardFirst(block) ? <ListenFirst block={block}>{example}</ListenFirst> : example
   return props.block.style ? <StyledBlock style={props.block.style}>{body}</StyledBlock> : body
 }
 

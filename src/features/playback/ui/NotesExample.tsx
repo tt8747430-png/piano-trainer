@@ -3,16 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { useElementSize } from '@/shared/lib'
 import { keyFromParam, type KeyParam } from '@/shared/lib/music'
 import { notate, type StaffId } from '@/shared/lib/notation'
-import { noteLine, runSounds, twoHands, type NoteLineMeter } from '@/shared/lib/schedule'
+import { runSounds, type NoteLineMeter } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { PlayButton, type ShownKeys } from '@/shared/ui'
+import { leadLine, LINE_TEMPO, writtenLine } from '../model/example-sounds'
 import { barsOf, lineLetters, rowsOf } from '../model/notes-example'
 import { useStaffPlayhead } from '../model/use-staff-playhead'
 import { FittedRow } from './FittedRow'
 import { TappableStaff } from './TappableStaff'
-
-const LINE_TEMPO = 72
-const handOf = (staff: StaffId): 'rh' | 'lh' => (staff === 'bass' ? 'lh' : 'rh')
 
 const NOTE_ROOM = 34
 
@@ -35,11 +33,8 @@ export function NotesExample({
   const playback = usePlayback<'line'>()
   const { line, letters } = useMemo(() => {
     const key = keyFromParam(keyParam)
-    const lead = noteLine(notes, { hand: bass === undefined ? handOf(clef) : 'rh', meter, key })
-    return {
-      line: bass === undefined ? lead : twoHands(lead, noteLine(bass, { hand: 'lh', meter, key })),
-      letters: lineLetters(lead),
-    }
+    const written = { notes, bass, clef, meter, key }
+    return { line: writtenLine(written), letters: lineLetters(leadLine(written)) }
   }, [notes, bass, clef, meter, keyParam])
   const score = useMemo(() => notate(line), [line])
   const follow = playback.playing === 'line' ? playback.handle : null

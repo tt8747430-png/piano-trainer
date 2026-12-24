@@ -17,6 +17,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## The owner's asks, verbatim (open)
 
 - [ ] (owner, 2026-12-24; local session) "but if it is faster you can run agents though and keep im an eye on the usage" (Read as: agents allowed where faster; two at most.)
+- [ ] After the merge to main: mark the first ear examples `listen` through the lesson sources (Intervals: the two thirds; Major and minor chords; interval-quality). Not before: the live app's strict lesson schema refuses the field.
 - [ ] At the merge to main: apply migration 20261220160000_content_credits_makehuman_hands (backup in piano-data 2026-12-20-credits-hands).
 
 - [ ] (owner, 2026-12-24; local session) "i enabled the ultra code now but make sure you have enough usage at least for two three hours" (Read as: pace the usage. One agent at a time, no big fan-outs, commit each step.)
@@ -161,7 +162,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
 - [ ] [consolidation-T19] Magnetic Layout (`.claude/loop/consolidation/tasks.md` T19) (plan: `.claude/loop/consolidation/t19-plan.md`, 6 steps; step 5 needs the canvas)
-- [ ] [consolidation-T22] Lesson blocks where you play and the app checks, and listen (`.claude/loop/consolidation/tasks.md` T22) (plan: `.claude/loop/consolidation/t22-plan.md`, 6 steps; step 4 needs the lesson board)
 - [ ] [consolidation-T29] One inline editor on free Tiptap (`.claude/loop/consolidation/tasks.md` T29) (also: glossary terms linked from lesson text, from T24)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 - [ ] [consolidation-T35] Chords from the microphone (`.claude/loop/consolidation/tasks.md` T35)

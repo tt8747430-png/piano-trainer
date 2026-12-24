@@ -31,10 +31,12 @@ function lessonSchemas(published: boolean) {
     key,
     size: v.optional(chordSize),
   }
+  const listen = v.optional(v.literal(true))
   const progressionBlock = v.strictObject({
     kind: v.literal('progression'),
     show: v.optional(v.literal('motion')),
     ...progression,
+    listen,
     style,
   })
   const voicingsBlock = v.strictObject({
@@ -49,6 +51,7 @@ function lessonSchemas(published: boolean) {
     symbols: list(v.string()),
     apart: v.optional(v.literal(true)),
     melody: v.optional(spelledNote),
+    listen,
     style,
   })
   const example = v.variant('kind', [progressionBlock, voicingsBlock, chordsBlock])
@@ -125,11 +128,18 @@ function lessonSchemas(published: boolean) {
     v.strictObject({ kind: v.literal('note'), text, rule: v.optional(text), style }),
     chordsBlock,
     v.strictObject({ kind: v.literal('grid'), quality: chordQuality, style }),
-    v.strictObject({ kind: v.literal('scale'), root: spelledNote, scale: scaleKind, style }),
+    v.strictObject({
+      kind: v.literal('scale'),
+      root: spelledNote,
+      scale: scaleKind,
+      listen,
+      style,
+    }),
     v.strictObject({
       kind: v.literal('interval'),
       root: spelledNote,
       interval: referenceInterval,
+      listen,
       style,
     }),
     v.strictObject({
@@ -139,6 +149,7 @@ function lessonSchemas(published: boolean) {
       bass: v.optional(v.string()),
       meter: v.optional(noteLineMeter),
       key: v.optional(key),
+      listen,
       style,
     }),
     voicingsBlock,

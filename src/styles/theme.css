@@ -817,6 +817,11 @@
 .beat-flash {
   animation: beat-flash 320ms var(--ease-out) forwards;
 }
+@keyframes listen-ripple {
+  50% {
+    transform: translateY(0.25rem) scaleY(2.5);
+  }
+}
 @keyframes beat-flash {
   from {
     opacity: 1;
