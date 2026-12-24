@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T24] All the content found in other apps, in our own words
-- Reached: 27/35 (77%): T24 merged, full suite 1753 green. Mine: T35 chords from the microphone (prototype + eval in scratchpad/hear), then T8 leftovers, T21. No agents running.
+- Reached: 28/35 (80%): T8 steps all done and closed. T35 chord hearing being tuned (uncommitted: hear-chord.ts, steady-chord.ts, use-microphone*.ts, ChordFinderPage). Next: T21, T20 polychords.
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
@@ -141,7 +141,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
-- [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
 - [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
 - [ ] [consolidation-T20] (done: chord symbols share one height across a system (Verovio already does it); arpeggio through both hands as one line; chord symbols align left/centre/right 2b98bb707; keyboard techniques l.h., r.h., con ped., senza ped., secco; tick/short/invisible/thick-double barlines 922e0f26c; 8 fermatas and 4 breath marks were already in) (staff label per system after an instrument change done 456e5aabc; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
 - [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
@@ -155,10 +154,8 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' done in the PDF/image export (9c5037411: the next movement starts under the last one when 45 mm are free). Layout panel switches for both done; left: the on-screen page view joining movements; no movement-heading frame; movement players editor control done (e2a4e34ff); progress, annotations and loops per movement; MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement
-- [ ] [after-step8] All done (T10 merged 2026-12-20). Done: endings 1.,3. (7b13d3087), senza misura (653f79087), playback options (2a205eb2c), Key.mode (e410b7637)
 - [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes done (merged 2026-12-20; left: mid-bar changes read bar by bar; doublings between differently transposing instruments stay separate parts). (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [t8-step9-leftovers] Step 9 gaps: mark changed bars on the score in Compare (done 2026-12-24); renumber a learner's catalog-song changes when the catalog song changes (done dd9578cab: bar prints per version base, pieces 47; PiecesState.versions too, pieces 48); staves inserted/removed in the original (done: staves matched by their prints); slurs and hairpins per bar (done: spans follow their bars); New version from a version (`from`) in the editor
 - [ ] [t10-leftovers] T10 gaps: the editor's Recordings sheet (add, rename, delete, default) and sync mode (tap bars, drag markers on a waveform, Reset sync), audio upload; choosing among recordings in the player; tempo marks and rubato applied to the recording's timing
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys

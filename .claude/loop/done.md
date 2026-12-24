@@ -469,3 +469,5 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [consolidation-T12] One implementation each: command registry, panels out of the page, one-way entity links, one Collection, one favourites; settings searchable by setting on phone and laptop, 2026-12-24
 - [x] [consolidation-T33] Rhythm by taps: a Player mode judging timing only, tuner-style needle, tap pad, results with rush/drag (d002bce59); spec practice-rhythm.md, 2026-12-24
 - [x] [consolidation-T24] The content from other apps: scales, chord types, progressions, tempo words, glossary, gospel and Barry Harris voicings (voicings.json, sources cited), C7omit3, eight accompaniment styles (20261224100000 applied), 2026-12-24
+- [x] [consolidation-T8] The song in the Dorico format: steps 1-9 (t8-plan.md); movements' leftovers stay queued as t8-step8-leftovers, instruments' as t8-step7-leftovers, 2026-12-24
+- [x] [t8-step9-leftovers] Compare marks the changed bars; New version copies the open version, 2026-12-24
