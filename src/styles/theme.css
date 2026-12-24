@@ -638,6 +638,10 @@
 }
 @utility drawn-in-sight {
   content-visibility: auto;
+  margin-right: calc(-1 * --spacing(4));
+  margin-bottom: calc(-1 * --spacing(1.5));
+  padding-right: --spacing(4);
+  padding-bottom: --spacing(1.5);
 }
 @utility key-face-white {
   background-image: linear-gradient(

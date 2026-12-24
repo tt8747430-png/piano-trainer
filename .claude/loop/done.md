@@ -493,3 +493,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [import-part-names] Imported scores get sections only at the file's own rehearsal marks; no heading over a lone verse, 2026-12-24
 - [x] [last-barline] The barline at the end of a line is no longer cut off at the page's edge, 2026-12-24
 - [x] [words-over-hairpin] Words under a hairpin move down with it when the dynamics are lined up, 2026-12-24
+- [x] [line-bleed] Marks and words just outside a line's box are drawn whole in the player, 2026-12-24
