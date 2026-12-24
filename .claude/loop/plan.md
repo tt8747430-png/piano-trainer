@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T24] All the content found in other apps, in our own words
-- Reached: 28/35 (80%): T8 steps all done and closed. T35 chord hearing being tuned (uncommitted: hear-chord.ts, steady-chord.ts, use-microphone*.ts, ChordFinderPage). Next: T21, T20 polychords.
+- Reached: 29/35 (83%): T22 done. T35 in hand: chord hearing (scratchpad/hear, NMF + chord dictionary; mic-wip has the finder patch). Next: T21, T20 polychords last, T19 Magnetic Layout, T29 Tiptap, T32 needs the owner's yes to download scores.
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
