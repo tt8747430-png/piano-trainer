@@ -10,11 +10,16 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T24] All the content found in other apps, in our own words
-- Reached: 24/35 (69%). T31 worksheets merged (c64dc5d2b), migration 20261220150000 applied. Usage limit hit. On resume: check reported save bug (layout change drops a note edit in pt-pieces versions; fixture 'house'), merge T27 hand branch (credits migration 20261220090000, piano-data spec+backup), fix tap-on-note while playing, then T24. Agent running: T33 rhythm.
+- Reached: 25/35 (71%): T12, T18, T27 done; save bug and tap-ties bug fixed. T21 review under way (phone and laptop editor). Waiting: Compare marks changed bars (after T33 merges, SheetMusic 'washed' prop ready); polychords (after T24 merges). Agents: T33 rhythm, T24 voicings.
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
 ## The owner's asks, verbatim (open)
+
+- [ ] (owner, 2026-12-24; local session) "but if it is faster you can run agents though and keep im an eye on the usage" (Read as: agents allowed where faster; two at most.)
+- [ ] At the merge to main: apply migration 20261220160000_content_credits_makehuman_hands (backup in piano-data 2026-12-20-credits-hands).
+
+- [ ] (owner, 2026-12-24; local session) "i enabled the ultra code now but make sure you have enough usage at least for two three hours" (Read as: pace the usage. One agent at a time, no big fan-outs, commit each step.)
 
 - [ ] (owner, 2026-12-24; local session) "report how much progress did you make" (Answered: 24/35, 69%.)
 
@@ -138,9 +143,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 
 - [ ] [consolidation-T24] All the content found in other apps, in our own words (`.claude/loop/consolidation/tasks.md` T24) (done: 4 progressions as content (rock cadence, vi–IV–I–V, Aeolian cadence, Hey Joe; backup 2026-12-20-progressions); german-, italian- and french-sixth added (ee0e45b02, a3410901f); tempo words all 78 (57 with BPM + 21 changes as expressions); 10 chord types 736c802bb 1697159d7; 12 scales edde5050d, 7 chord types 736c802bb; drop 2 and 4 0248d5a0c; quartal 9e118222f; half-diminished prints as ø 1b2db76f4 (Layout row after T12 step 3); chord vocab checked: maj9#11, maj7♭5, halfdim, iReal ^ h o, add13, sus2/4, N.C. (typed) all read; glossary done 2026-12-20: 86 terms as the published document `glossary` (source piano-data/content/glossary.json), page Learn › Reference › Glossary (1c80f2abc); left: terms linked from lesson text (lesson text is plain today: inline `{% ref %}` exists in the source grammar but the body keeps no links; needs rich inline text in the lesson model), bare 'C7omit3', difficulty per quality, gospel and Barry Harris voicings as content (after the harmony refactor's voicings.json))
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
-- [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
-- [ ] [consolidation-T18] Engraver speed (`.claude/loop/consolidation/tasks.md` T18) — redraw-while-playing fixed ea49067a0 (1,245 draws/8 s → 0; blocked time 4.1 s → 0.7 s). Left: a tap on a note while playing hits the bar-overlay BUTTON (z-20) in SheetOverlay, not the note, and the selection doesn't change; T27 hand branch worktree-agent-aa41c38f96260e1e6 ready to merge (+ apply credits migration 20261220090000, commit piano-data spec/backup)
 - [ ] [consolidation-T20] (done: chord symbols share one height across a system (Verovio already does it); arpeggio through both hands as one line; chord symbols align left/centre/right 2b98bb707; keyboard techniques l.h., r.h., con ped., senza ped., secco; tick/short/invisible/thick-double barlines 922e0f26c; 8 fermatas and 4 breath marks were already in) (staff label per system after an instrument change done 456e5aabc; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
 - [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
 - [x] [i18n-en] Rewrite and improve every English string (agent)
@@ -163,7 +166,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
 - [ ] [consolidation-T19] Magnetic Layout (`.claude/loop/consolidation/tasks.md` T19) (plan: `.claude/loop/consolidation/t19-plan.md`, 6 steps; step 5 needs the canvas)
 - [ ] [consolidation-T22] Lesson blocks where you play and the app checks, and listen (`.claude/loop/consolidation/tasks.md` T22) (plan: `.claude/loop/consolidation/t22-plan.md`, 6 steps; step 4 needs the lesson board)
-- [ ] [consolidation-T27] The 3D piano (`.claude/loop/consolidation/tasks.md` T27) (read 2026-12-20: load only when chosen and draw only when moving are already true — stage.ts, a 663 KB chunk, is imported when the 3D view opens, and its loop stops when settled; left: the MakeHuman hand needs its model file downloaded, which waits for the owner's yes)
 - [ ] [consolidation-T29] One inline editor on free Tiptap (`.claude/loop/consolidation/tasks.md` T29)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 - [ ] [consolidation-T33] Rhythm by taps, a Player mode that judges timing only (`.claude/loop/consolidation/tasks.md` T33) (plan `t33-plan.md`; step 2 judge done; next: the `rhythm` mode in the Player (PlayerLayout band choice, RunLayout setup, use-player), the tap pad, results — next free agent)

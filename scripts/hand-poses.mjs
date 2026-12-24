@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { Matrix4 } from 'three'
+import { Matrix4, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { createServer } from 'vite'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -13,23 +14,43 @@ const vite = await createServer({
 })
 const load = (path) => vite.ssrLoadModule(path)
 const rig = await load('/src/shared/ui/piano-hands/rig.ts')
-const { KEY, PLAY_Z, whiteTop, blackTop, BLACK_FRONT, handIn } = await load(
-  '/src/shared/ui/piano-hands/keys.ts',
-)
+const { KEY, KEY_TILT, PLAY_Z, handIn } = await load('/src/shared/ui/piano-hands/keys.ts')
 const { FINGERS, restingPlace } = await load('/src/shared/ui/piano-hands/fingers.ts')
-const { POSE_TABLE, HOVER } = await load('/src/shared/ui/piano-hands/pose-table.ts')
+const { POSE_TABLE } = await load('/src/shared/ui/piano-hands/pose-table.ts')
 await vite.close()
+
+const HOVER = 0.004
+const BLACK_FRONT = -KEY.length + KEY.blackLength
+const whiteTop = (z, press) => -(z + KEY.length) * Math.sin(KEY_TILT * press)
+const blackTop = (z, press) => KEY.blackHeight - (z + KEY.length) * Math.sin(KEY_TILT * press)
+
+const chainPose = (hand, finger, angles) => {
+  rig.poseFinger(hand, finger, angles)
+  const { chain } = hand.fingers[finger]
+  return {
+    chain,
+    at: chain.map((joint) => hand.bones.get(joint).position.clone()),
+    turned: chain.map((joint) => hand.bones.get(joint).quaternion.clone()),
+  }
+}
+
+const worldMatrix = (hand, place) =>
+  new Matrix4()
+    .compose(place.p, place.q, new Vector3(1, 1, 1))
+    .multiply(new Matrix4().makeRotationFromQuaternion(hand.model.quaternion))
 
 const assets = `${root}src/shared/ui/piano-hands/assets`
 const parse = (file) =>
   new Promise((resolve, reject) => {
     const bytes = readFileSync(`${assets}/${file}`)
-    new GLTFLoader().parse(
-      bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
-      '',
-      resolve,
-      reject,
-    )
+    new GLTFLoader()
+      .setMeshoptDecoder(MeshoptDecoder)
+      .parse(
+        bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+        '',
+        resolve,
+        reject,
+      )
   })
 
 const GAP = 0.0005
@@ -72,7 +93,7 @@ function fingerSkin(hand, finger) {
 }
 
 function skinFinger(hand, finger, skin, angles, world) {
-  const posed = rig.chainPose(hand, finger, angles)
+  const posed = chainPose(hand, finger, angles)
   const e = world.elements
   const joints = posed.chain.map((joint, j) => ({
     m: new Matrix4().makeRotationFromQuaternion(
@@ -279,7 +300,7 @@ for (const side of ['rh', 'lh']) {
       const depth = black ? handIn(finger) : 0
       const place = rig.placeHand(hand)
       place.p.z += depth
-      const world = rig.worldMatrix(hand, place)
+      const world = worldMatrix(hand, place)
       const z0 = PLAY_Z[colour][finger] + depth
       const order = [
         middle,
@@ -299,6 +320,11 @@ for (const side of ['rh', 'lh']) {
           ...[-1, -0.75, -0.5, -0.25, 0.25, 0.5, 0.75, 1].map((by) =>
             ease.map((x, j) => (j === spreadAt ? x + by : x)),
           ),
+          ...(finger === 'thumb'
+            ? [-0.9, -0.6, -0.3, 0.3].flatMap((lift) =>
+                [-0.5, 0, 0.5].map((by) => [ease[0] + by, ease[1] + lift, ease[2] * 0.5]),
+              )
+            : []),
           ...(neighbour ? [neighbour] : []),
           ...(black && angles.white.up[k] ? [angles.white.up[k]] : []),
         ]

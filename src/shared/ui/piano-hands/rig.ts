@@ -4,16 +4,13 @@ import {
   Euler,
   Group,
   Matrix4,
-  Mesh,
   Quaternion,
   SkinnedMesh,
-  SphereGeometry,
   Vector3,
   type BufferGeometry,
-  type Material,
   type Object3D,
 } from 'three'
-import { FINGERS, type Angles, type FingerName, type Side } from './fingers'
+import type { Angles, FingerName, Side } from './fingers'
 import { PLAY_Z } from './keys'
 
 const chainOf = (finger: FingerName): readonly string[] =>
@@ -34,9 +31,9 @@ const MOUNT: Readonly<Record<Side, Quaternion>> = {
 const DIP_OF_PIP = 0.62
 const IP_OF_MCP = 0.7
 
-const PLACE = { height: 0.068, back: 0.042, yaw: 0.1, pitch: 0.18, roll: -0.05 } as const
+const PLACE = { height: 0.06, back: 0.042, yaw: 0.1, pitch: 0.18, roll: -0.05 } as const
 
-export interface Rest {
+interface Rest {
   readonly p: Vector3
   readonly q: Quaternion
 }
@@ -249,118 +246,4 @@ export function placeHand(hand: HandRig): { readonly p: Vector3; readonly q: Qua
     .applyQuaternion(q)
   const at = new Vector3(0, PLACE.height, PLACE_Z + PLACE.back)
   return { q, p: at.sub(knuckle) }
-}
-
-function padOf(hand: HandRig, finger: FingerName): Vector3[] {
-  const rig = hand.fingers[finger]
-  const ends = [rig.chain[rig.distal], rig.chain[rig.distal + 1]]
-  const position = attribute(hand.mesh.geometry, 'position')
-  const pad: Vector3[] = []
-  for (let v = 0; v < position.count; v += 1)
-    if (ends.includes(hand.main[v])) pad.push(new Vector3().fromBufferAttribute(position, v))
-  return pad
-}
-
-export function tint(hand: HandRig) {
-  const geometry = hand.mesh.geometry
-  const position = attribute(hand.mesh.geometry, 'position')
-  const colours = new Float32Array(position.count * 3)
-  const back = hand.palm.clone().negate()
-  const knuckles: Vector3[] = []
-  for (const finger of FINGERS) {
-    const { chain } = hand.fingers[finger]
-    for (const j of finger === 'thumb' ? [1, 2] : [1, 2, 3])
-      knuckles.push(restOf(hand.rest, chain[j] ?? '').p)
-  }
-  const v = new Vector3()
-  const off = new Vector3()
-  for (let i = 0; i < position.count; i += 1) {
-    v.fromBufferAttribute(position, i)
-    let r = 1
-    let g = 1
-    let b = 1
-    for (const finger of FINGERS) {
-      const rig = hand.fingers[finger]
-      const from = rig.chain[rig.distal] ?? ''
-      const to = rig.chain[rig.distal + 1] ?? ''
-      if (hand.main[i] !== from && hand.main[i] !== to) continue
-      const p3 = restOf(hand.rest, from).p
-      const p4 = restOf(hand.rest, to).p
-      const along = off.copy(v).sub(p3).dot(p4.clone().sub(p3).normalize()) / p3.distanceTo(p4)
-      const k = Math.max(0, Math.min(1, (along - 0.1) / 0.9))
-      r *= 1 - 0.03 * k
-      g *= 1 - 0.13 * k
-      b *= 1 - 0.12 * k
-    }
-    for (const knuckle of knuckles) {
-      off.copy(v).sub(knuckle)
-      const d = off.length()
-      if (d < 0.011 && off.dot(back) > 0) {
-        const k = 1 - d / 0.011
-        r *= 1 - 0.02 * k
-        g *= 1 - 0.08 * k
-        b *= 1 - 0.08 * k
-      }
-    }
-    colours[i * 3] = r
-    colours[i * 3 + 1] = g
-    colours[i * 3 + 2] = b
-  }
-  geometry.setAttribute('color', new BufferAttribute(colours, 3))
-}
-
-export function addNails(hand: HandRig, material: Material) {
-  for (const finger of FINGERS) {
-    const rig = hand.fingers[finger]
-    const p3 = restOf(hand.rest, rig.chain[rig.distal] ?? '').p
-    const p4 = restOf(hand.rest, rig.chain[rig.distal + 1] ?? '').p
-    const d = p4.clone().sub(p3).normalize()
-    const dorsal = across(hand.palm.clone().negate(), d)
-    const lateral = new Vector3().crossVectors(dorsal, d)
-    const pad = padOf(hand, finger).map((vertex) => {
-      const r = vertex.clone().sub(p3)
-      return { u: r.dot(d), t: r.dot(dorsal), l: r.dot(lateral) }
-    })
-    const end = Math.max(...pad.map((p) => p.u))
-    const u0 = end * (finger === 'thumb' ? 0.44 : finger === 'pinky' ? 0.46 : 0.4)
-    const u1 = end - 0.0018
-    const uc = (u0 + u1) / 2
-    const length = u1 - u0
-    const ring = pad.filter((p) => Math.abs(p.u - uc) < 0.0025)
-    const top = Math.max(...ring.map((p) => p.t))
-    const lMin = Math.min(...ring.map((p) => p.l))
-    const lMax = Math.max(...ring.map((p) => p.l))
-    const half = (lMax - lMin) / 2
-    const width = 2 * half * (finger === 'thumb' ? 0.72 : 0.76)
-    const curve = Math.max(0.004, half)
-    const geometry = new SphereGeometry(1, 32, 16)
-    const position = attribute(geometry, 'position')
-    const colours = new Float32Array(position.count * 3)
-    for (let i = 0; i < position.count; i += 1) {
-      const zn = position.getZ(i)
-      const x = (position.getX(i) * width) / 2
-      const z = (zn * length) / 2
-      position.setXYZ(i, x, position.getY(i) * 0.0006 - (x * x) / (2 * curve) - (z * z) / 0.06, z)
-      const free = Math.max(0, Math.min(1, (zn - 0.55) / 0.35))
-      colours[i * 3] = 1 + 0.1 * free
-      colours[i * 3 + 1] = 1 + 0.16 * free
-      colours[i * 3 + 2] = 1 + 0.18 * free
-    }
-    geometry.setAttribute('color', new BufferAttribute(colours, 3))
-    geometry.computeVertexNormals()
-    const nail = new Mesh(geometry, material)
-    const facing = basis(lateral, dorsal, d)
-    const at = p3
-      .clone()
-      .addScaledVector(d, uc)
-      .addScaledVector(dorsal, top - 0.0002)
-      .addScaledVector(lateral, (lMin + lMax) / 2)
-    const inverse = restOf(hand.rest, rig.chain[rig.distal] ?? '')
-      .q.clone()
-      .invert()
-    nail.position.copy(at.sub(p3).applyQuaternion(inverse))
-    nail.quaternion.copy(inverse.multiply(facing))
-    nail.castShadow = true
-    hand.bones.get(rig.chain[rig.distal] ?? '')?.add(nail)
-  }
 }

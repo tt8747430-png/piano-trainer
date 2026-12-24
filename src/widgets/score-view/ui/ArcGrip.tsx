@@ -7,6 +7,7 @@ import type { Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
+import { isTap, tapThrough } from '../model/tap-through'
 
 const REACH = 10
 const LIFT = 6
@@ -44,8 +45,7 @@ export function ArcGrip({
     event.stopPropagation()
     event.preventDefault()
     const zoom = zoomOf(event.currentTarget)
-    const x = event.clientX
-    const y = event.clientY
+    const { clientX: x, clientY: y } = event
     const at = (moved: globalThis.PointerEvent) => ({
       x: end.x + (moved.clientX - x) / zoom,
       y: end.y + (moved.clientY - y) / zoom,
@@ -53,6 +53,7 @@ export function ArcGrip({
     followDrag(
       (moved) => setPen(at(moved)),
       (ended) => {
+        if (isTap({ clientX: x, clientY: y }, ended)) return tapThrough(ended)
         const drop = at(ended)
         const onto = heads
           .filter((head) => head.tick !== caret)

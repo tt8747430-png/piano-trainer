@@ -1,4 +1,4 @@
-import { handFingers } from './chord-fingering'
+import { HAND_SPAN, handFingers } from './chord-fingering'
 import type { Finger, Hand } from './fingering'
 import { isBlackKey } from './keyboard'
 import type { Midi } from './pitch'
@@ -7,7 +7,7 @@ const REACH: Readonly<Record<string, readonly [number, number, number, number, n
   '1-2': [-5, -3, 1, 5, 8, 10],
   '1-3': [-4, -2, 3, 7, 10, 12],
   '1-4': [-3, -1, 5, 9, 12, 14],
-  '1-5': [-1, 1, 7, 10, 13, 15],
+  '1-5': [-1, 1, 7, 10, 13, HAND_SPAN],
   '2-3': [1, 1, 1, 2, 3, 5],
   '2-4': [1, 1, 3, 4, 5, 7],
   '2-5': [2, 2, 5, 6, 8, 10],
@@ -62,10 +62,9 @@ function shapesOf(notes: readonly PartNote[], seen: readonly number[], hand: Han
   const [one, two] = seen
   if (notes.length === 2 && one !== undefined && two !== undefined) {
     const shapes: Shape[] = []
-    for (const a of FINGERS)
-      for (const b of FINGERS) {
-        const [low, high] = one < two ? [a, b] : [b, a]
-        const fingers = [low, high]
+    for (const low of FINGERS)
+      for (const high of FINGERS) {
+        const fingers = one < two ? [low, high] : [high, low]
         if (
           low >= high ||
           written.some((finger, i) => finger !== undefined && finger !== fingers[i])

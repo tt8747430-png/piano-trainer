@@ -1,10 +1,10 @@
 import {
-  musicOf,
   pieceKey,
   selectVersion,
   selectVersionMusic,
   songMusic,
   versionableEntry,
+  writtenOriginal,
   type ChartPiece,
   type Listing,
   type PieceId,
@@ -60,9 +60,10 @@ function mainTarget(songs: Songs, state: PiecesState, id: string): EditorTarget 
   }
   const entry = versionableEntry(id)
   if (!entry) return undefined
-  const original = asWritten(
-    entry.kind === 'listing' ? chartStart(pieceKey(entry), entry.meter) : musicOf(entry),
-  )
+  const original =
+    entry.kind === 'listing'
+      ? asWritten(chartStart(pieceKey(entry), entry.meter))
+      : writtenOriginal(entry)
   return { kind: 'version', id, entry, music: selectVersion(state, id) ?? original, original }
 }
 

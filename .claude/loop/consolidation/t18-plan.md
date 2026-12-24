@@ -23,10 +23,7 @@ line and its neighbours when bars move between systems), engrave off the main th
 
 - The playhead moves with `translate` and no longer searches the score each frame (2026-12-20).
 
-## Next
-
-1. In the browser (phone and laptop), profile: typing a note in a long song; playing a long song (playhead frames);
-   clicking a note while it plays. Note what re-engraves and how long each frame takes.
-2. Done 2026-12-20: cache: key engraved SVG by the system's MEI string (LRU), so undo/redo and scrolling back cost nothing.
-3. Done: every engrave call goes through `engine.engrave`, which posts to the worker (tests run it in place).
-4. Re-measure the same three actions; record before/after here.
+- Playing no longer redraws the score: 1,245 draws in 8 s to 0 (ea49067a0).
+- Engraved systems are cached by their MEI; every engrave runs in the worker.
+- Checked 2026-12-24 in Chrome, development build, "wonderful" (96 bars): a tap on a note while playing jumps there
+  within 30 ms (phone and laptop); typing a note and undoing it each redraw one system (main thread about 250 ms).

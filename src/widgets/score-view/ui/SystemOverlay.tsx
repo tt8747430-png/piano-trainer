@@ -90,6 +90,7 @@ import { AlongTargets } from './AlongTargets'
 import { chordTop } from '../model/chord-top'
 import { ChordBoxes } from './ChordBoxes'
 import { StemTips } from './StemTips'
+import { tapThrough } from '../model/tap-through'
 import { AccidGrips } from './AccidGrips'
 import { ArcGrip } from './ArcGrip'
 import { SystemLabels } from './SystemLabels'
@@ -658,7 +659,7 @@ export function SystemOverlay({
       showLoupe(event, held.applied + direction)
       drag.current = { ...held, axis, applied: held.applied + direction }
     },
-    onPointerUp: () => {
+    onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
       const held = drag.current
       if (held?.adding !== undefined) {
         if (held.adding !== null && caret !== null && onWrite && layer !== 'chords') {
@@ -669,6 +670,7 @@ export function SystemOverlay({
         drag.current = null
         return
       }
+      if (held?.axis === null) tapThrough(event)
       if (held?.crossing) onCross?.(held.crossing, held.stepped)
       if (held && (held.stepped || held.applied !== 0)) doneTick()
       setCrossTo(null)

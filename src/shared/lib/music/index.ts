@@ -309,7 +309,13 @@ export {
   type Fingering,
   type Hand,
 } from './fingering'
-export { handFingers, placedFingering, type ChordFingers } from './chord-fingering'
+export {
+  handFingers,
+  handsReach,
+  HAND_SPAN,
+  placedFingering,
+  type ChordFingers,
+} from './chord-fingering'
 export {
   isVoicing,
   VOICINGS,
