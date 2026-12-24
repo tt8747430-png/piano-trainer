@@ -153,7 +153,8 @@
   "tools": "Инструменты",
   "movement": {
     "title": "Часть",
-    "untitled": "Часть {{n}}"
+    "untitled": "Часть {{n}}",
+    "open": "Перейти: {{name}}"
   },
   "transpose": {
     "title": "Транспонировать",

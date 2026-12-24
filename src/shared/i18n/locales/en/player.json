@@ -145,7 +145,8 @@
   "tools": "Tools",
   "movement": {
     "title": "Movement",
-    "untitled": "Movement {{n}}"
+    "untitled": "Movement {{n}}",
+    "open": "Go to {{name}}"
   },
   "transpose": {
     "title": "Transpose",

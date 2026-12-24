@@ -24,6 +24,7 @@ export { PatternStaff } from './ui/PatternStaff'
 export { PatternRoll } from './ui/PatternRoll'
 export { PatternTile } from './ui/PatternTile'
 export { SongPreview } from './ui/SongPreview'
+export { MovementPages } from './ui/MovementPages'
 export { SongPrint } from './ui/SongPrint'
 
 export { PreviewSystem } from './ui/PreviewSystem'

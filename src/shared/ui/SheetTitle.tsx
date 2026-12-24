@@ -14,6 +14,19 @@ const PLACES = {
 export const LINES_HEAD = 'flex flex-col gap-1 pt-[0.9375rem] sm:pt-7'
 export type TitlePlace = keyof typeof PLACES
 
+export function MovementHeading({ name }: { name: string }) {
+  const text = usePageText()
+  return (
+    <h2
+      data-slot="movement-heading"
+      style={text}
+      className="text-center font-(family-name:--title-font) text-[calc(1.5rem*var(--title-scale))]/[1.1] font-normal text-balance wrap-break-word"
+    >
+      {name}
+    </h2>
+  )
+}
+
 export function SheetTitle({
   title,
   place,

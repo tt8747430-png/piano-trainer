@@ -1,4 +1,4 @@
-import { useRef, useMemo } from 'react'
+import { useRef, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
@@ -95,7 +95,9 @@ export function SheetSystems({
   selected,
   playheadShown,
   verdicts,
+  after,
 }: {
+  after?: ReactNode
   verdicts: ReadonlyMap<string, VerdictMark> | undefined
   score: Score
   performance: Performance
@@ -214,6 +216,7 @@ export function SheetSystems({
             </div>
             {systems.map(drawSystem)}
             {credits?.endText ? <SheetEndText text={credits.endText} /> : null}
+            {after}
           </div>
         </PhoneScorePage>
       </section>
@@ -239,6 +242,7 @@ export function SheetSystems({
             <SheetEndText text={credits.endText} />
           </div>
         ) : null}
+        {after}
         <div aria-hidden className="h-(--float-room) shrink-0" style={{ marginTop: -SYSTEM_GAP }} />
       </section>
     )
@@ -255,6 +259,7 @@ export function SheetSystems({
           styles={[layout?.styles]}
           system={drawSystem}
         />
+        {after}
       </section>
     </PageCanvas>
   )

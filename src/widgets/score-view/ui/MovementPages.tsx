@@ -1,0 +1,92 @@
+import { useMemo } from 'react'
+import { usePatternsRepository } from '@/entities/pattern'
+import {
+  arrangePiece,
+  layoutOf,
+  ownChoice,
+  staffScale,
+  usePieceHeadings,
+  useStaffNames,
+  type ChartPiece,
+} from '@/entities/piece'
+import { PAGE, PRINT_SCALE } from '@/shared/lib'
+import { measureWidths, systemLead } from '@/shared/lib/notation'
+import { LazyScoreView } from '@/shared/ui'
+import { labelRow, scoreHeight } from '@/shared/ui/score'
+import { scoreSystems } from '../model/score-systems'
+import { SheetLabels } from './SheetLabels'
+import type { SheetViewChoice } from './SheetMusic'
+import { SheetPages } from './SheetPages'
+import { useSheetScore } from './use-sheet-score'
+
+const PAGE_LINE = PAGE.width - 2 * PAGE.margin
+
+export function MovementPages({
+  piece,
+  name,
+  view,
+}: {
+  piece: ChartPiece
+  name: string
+  view: Omit<SheetViewChoice, 'layout'>
+}) {
+  const patterns = usePatternsRepository()
+  const headings = usePieceHeadings(piece)
+  const staffNames = useStaffNames(piece.staves ?? [])
+  const { format } = layoutOf(piece)
+  const performance = useMemo(
+    () => arrangePiece(piece, { ...ownChoice(piece), tune: true }, patterns),
+    [piece, patterns],
+  )
+  const { score, tempos, staves, labels } = useSheetScore(
+    performance,
+    { lyrics: view.lyrics, piano: !piece.leadSheet, hidden: view.hidden },
+    staffNames,
+  )
+  const chordSymbols = view.chordSymbols && score.plain !== true
+  const scale = PRINT_SCALE * staffScale(format)
+  const row = labelRow(chordSymbols)
+  const systems = useMemo(
+    () =>
+      scoreSystems(score, performance, {
+        room: PAGE_LINE / scale - systemLead(score),
+        widths: measureWidths(score, scale, chordSymbols, labels),
+      }),
+    [score, performance, scale, chordSymbols, labels],
+  )
+  return (
+    <SheetPages
+      systems={systems}
+      height={(each) => row + scoreHeight(each.score, staves) * scale}
+      title={{ movement: name }}
+      credits={piece.header}
+      pages={format?.pages}
+      styles={[format?.styles]}
+      system={(each) => (
+        <div className="relative" style={{ paddingTop: row }}>
+          <LazyScoreView
+            score={each.score}
+            scale={scale}
+            staves={staves}
+            timeBefore={each.timeBefore}
+            next={each.next}
+            labels={each.first === 0 ? labels : undefined}
+            fill={PAGE_LINE}
+          >
+            {(layout) => (
+              <SheetLabels
+                layout={layout}
+                performance={performance}
+                headings={headings}
+                positions={false}
+                chordSymbols={chordSymbols}
+                tempos={tempos}
+                firstBar={each.first}
+              />
+            )}
+          </LazyScoreView>
+        </div>
+      )}
+    />
+  )
+}

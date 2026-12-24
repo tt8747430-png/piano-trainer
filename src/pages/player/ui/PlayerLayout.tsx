@@ -92,6 +92,7 @@ import {
   type SheetLayouts,
   type SongHistory,
   SongPrint,
+  type SheetViewChoice,
 } from '@/widgets/score-view'
 import {
   PlayerPlayback,
@@ -139,6 +140,7 @@ export function PlayerLayout({
   title,
   about,
   credits,
+  after,
   layout,
   notation,
   styles,
@@ -195,6 +197,7 @@ export function PlayerLayout({
   title: string
   about?: readonly string[] | undefined
   credits?: SheetHeader | undefined
+  after?: ((view: SheetViewChoice) => ReactNode) | undefined
   layout?: LayoutFormat | undefined
   notation?: NotationRules | undefined
   styles?: TextStyles | undefined
@@ -699,6 +702,7 @@ export function PlayerLayout({
                                       title={title}
                                       credits={credits}
                                       layout={format}
+                                      after={after?.(sheetView)}
                                       laidOut={laidOut}
                                       performance={player.performance}
                                       headings={headings}

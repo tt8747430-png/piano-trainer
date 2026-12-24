@@ -68,7 +68,9 @@ export function SheetMusic({
   piano = true,
   staffNames = NO_NAMES,
   laidOut,
+  after,
 }: {
+  after?: ReactNode
   laidOut?: NotationLayout | undefined
   view?: SheetViewChoice
   title: string
@@ -181,6 +183,7 @@ export function SheetMusic({
           selected={selected}
           playheadShown={playheadShown}
           verdicts={heads}
+          after={after}
         />
       </BlanksOf>
     )

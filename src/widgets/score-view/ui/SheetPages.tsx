@@ -8,6 +8,7 @@ import {
   pageHeadRoom,
   SheetEndText,
   SheetPage,
+  MovementHeading,
   SheetTitle,
 } from '@/shared/ui'
 import { laidPages, type LayoutPages, type StyleLayers } from '@/shared/lib/notation'
@@ -31,7 +32,7 @@ export function SheetPages({
 }: {
   systems: readonly ScoreSystem[]
   height: (system: ScoreSystem) => number
-  title: string
+  title: string | { readonly movement: string }
   credits?: SheetHeader | undefined
   pages?: LayoutPages | undefined
   styles?: StyleLayers | undefined
@@ -56,7 +57,7 @@ export function SheetPages({
     item.kind === 'system' ? drawSystem(item.system) : <SheetEndText text={item.text} />
   const laid = laidPages(dealt, pages)
   const opening = laid.findIndex((page) => page.items.length > 0)
-  const facts = headerFacts(title, credits)
+  const facts = headerFacts(typeof title === 'string' ? title : title.movement, credits)
   return laid.map((page, at) => {
     const titled = titledPage(page, at === opening)
     return (
@@ -72,7 +73,11 @@ export function SheetPages({
             titled && index === 0 ? (
               <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
                 <div>
-                  <SheetTitle title={title} place="page" />
+                  {typeof title === 'string' ? (
+                    <SheetTitle title={title} place="page" />
+                  ) : (
+                    <MovementHeading name={title.movement} />
+                  )}
                   {hasCredits(credits) ? <PageCredits credits={credits} /> : null}
                 </div>
                 {shown(item)}

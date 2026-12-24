@@ -26,6 +26,7 @@ import {
   pieceKey,
   isSingleStaff,
   flowCasts,
+  type FlowId,
   flowOf,
   focusPiece,
 } from '@/entities/piece'
@@ -68,6 +69,7 @@ import { PlayerLayout } from './PlayerLayout'
 import { ClefChoice } from './ClefChoice'
 import { TransposePage } from './TransposePage'
 import { recordedMovement } from '@/entities/recording'
+import { LaterMovements } from './LaterMovements'
 import { MovementPage } from './MovementPage'
 import { movementName } from '../model/movement-name'
 import { type VersionChoice } from './PlayCards'
@@ -139,6 +141,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
   const title = entryTitles(piece, locale).primary
   const movements = isDegreePiece(piece) ? [] : flowCasts(piece)
   const shownFlow = isDegreePiece(piece) ? '' : flowOf(piece).id
+  const openMovement = (id: FlowId) => setSearch({ flow: id, bar: undefined, loop: undefined })
   const navigate = useNavigate()
   const bar = writtenBarAt(performance, player.practice.state.beatGroup)
   const { jumpToBeatGroup } = player.practice
@@ -242,6 +245,11 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           home: keyName(pieceKey(piece)),
           onBy: (by) => changeSetup({ transpose: by }),
         }}
+        after={
+          isDegreePiece(piece) || movements.length < 2
+            ? undefined
+            : (view) => <LaterMovements piece={piece} view={view} onOpen={openMovement} />
+        }
         credits={isDegreePiece(piece) ? undefined : sheetHeader(piece, printedHeader(piece))}
         layout={isDegreePiece(piece) ? undefined : piece.layouts?.score}
         layouts={
@@ -327,11 +335,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
                     t('player:movement.untitled', { n }),
                   ),
                   content: (
-                    <MovementPage
-                      casts={movements}
-                      shown={shownFlow}
-                      onChoose={(id) => setSearch({ flow: id, bar: undefined, loop: undefined })}
-                    />
+                    <MovementPage casts={movements} shown={shownFlow} onChoose={openMovement} />
                   ),
                 },
               ]
