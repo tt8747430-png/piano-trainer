@@ -30,7 +30,7 @@ export function AnsweredChoices({
           <li
             key={value}
             className={cn(
-              'flex h-12 items-center justify-center gap-2 rounded-control border bg-card px-5 text-base font-semibold',
+              'flex min-h-12 items-center justify-center gap-2 rounded-control border bg-card px-5 py-2 text-center text-base font-semibold text-balance',
               MARK[mark],
             )}
           >

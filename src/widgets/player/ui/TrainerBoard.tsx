@@ -7,6 +7,7 @@ import {
   answerMarks,
   choiceAnswer,
   choosesKeys,
+  heardFirst,
   isCard,
   isChoice,
   pressesKeys,
@@ -42,13 +43,7 @@ const LAPTOP_KEYS_PX = 170
 
 function hides(question: Question, side: 'name' | 'keys' | 'staff'): boolean {
   if (isCard(question)) return question.show !== side
-  if (
-    question.mode === 'name-chord' ||
-    question.mode === 'name-interval' ||
-    question.mode === 'name-cadence'
-  )
-    return question.heard && side !== 'name'
-  return false
+  return heardFirst(question) && side !== 'name'
 }
 
 function ChordHint({ tones }: { tones: readonly Tone[] }) {
@@ -87,11 +82,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     else if (pressing) trainer.pressKey(key)
   })
   const choices = isChoice(question) ? words.options(question) : null
-  const heard =
-    (question.mode === 'name-chord' ||
-      question.mode === 'name-interval' ||
-      question.mode === 'name-cadence') &&
-    question.heard
+  const heard = heardFirst(question)
   const seenFirst =
     card ||
     question.mode === 'name-chord' ||

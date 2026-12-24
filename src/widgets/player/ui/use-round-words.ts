@@ -46,6 +46,8 @@ const idOf = <T extends string>(values: readonly T[], raw: string, none: T): T =
 
 const COUNT = /^(\d)(♯|♭)$/
 
+const unbroken = (line: string) => line.replaceAll('–', '\u2060–\u2060')
+
 const progressionLine = (line: string) => line.split(' ').join('–')
 
 export function useRoundWords() {
@@ -163,10 +165,10 @@ export function useRoundWords() {
     switch (question.mode) {
       case 'name-cadence':
       case 'cadence-card':
-        return `${t(`quiz:cadence.${question.cadence}`)} · ${cadenceNumerals(question.voicing)} · ${keyName(question.key)}`
+        return `${t(`quiz:cadence.${question.cadence}`)} · ${unbroken(cadenceNumerals(question.voicing))} · ${keyName(question.key)}`
       case 'build-chord':
         if (question.cadence)
-          return `${printedSymbol(question.symbol)} · ${cadenceNumerals(question.cadence.voicing)}`
+          return `${printedSymbol(question.symbol)} · ${unbroken(cadenceNumerals(question.cadence.voicing))}`
         return `${printedSymbol(question.symbol)} · ${nameQuality(question.quality)}`
       case 'name-chord':
       case 'chord-card':
@@ -276,7 +278,7 @@ export function useRoundWords() {
       case 'progression':
         return t('quiz:why.progression', {
           key: key(),
-          numerals: text('numerals'),
+          numerals: unbroken(text('numerals')),
           chords: text('chords'),
         })
       case 'cadence':

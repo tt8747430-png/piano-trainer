@@ -4,6 +4,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import common from './locales/en/common.json'
 import { inEveryLocale, type LocalText } from './local-text'
 import { isLocale, LOCALES, type Locale } from './locale'
+import { midSentence } from './mid-sentence'
 
 export const NAMESPACES = [
   'common',
@@ -57,10 +58,7 @@ void i18n
     initAsync: false,
   })
 
-i18n.services.formatter?.add(
-  'midSentence',
-  (words: string) => words.charAt(0).toLocaleLowerCase('ru') + words.slice(1),
-)
+i18n.services.formatter?.add('midSentence', midSentence)
 i18n.services.formatter?.add('lowercase', (value: string, lng) => value.toLocaleLowerCase(lng))
 
 const loading = new Map<string, Promise<void>>()

@@ -47,23 +47,26 @@ export function TrainerRunView({
   const { answered } = trainer.run
   const right = answered.filter((round) => round.correct).length
   const scored = answered.length === 0 || !answered.every((round) => isCard(round.question))
-  const tally = [
-    rounds > 0
-      ? t('roundOf', { n: trainer.number, total: rounds })
-      : t('round', { n: trainer.number }),
-    ...(scored && !isCard(trainer.round.question)
+  const tally =
+    scored && !isCard(trainer.round.question)
       ? [
           t('tally.right', { count: right }),
           t('tally.wrong', { count: answered.length - right }),
           t('tally.run', { count: trainer.run.streak }),
-        ]
-      : []),
-  ].join(' · ')
+        ].join(' · ')
+      : null
   return (
     <div className="flex flex-col gap-4 landscape-phone:gap-2">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <p className="text-sm text-muted-foreground tabular-nums">{tally}</p>
+          <p className="flex flex-col text-sm text-muted-foreground tabular-nums sm:flex-row sm:gap-3">
+            <span>
+              {rounds > 0
+                ? t('roundOf', { n: trainer.number, total: rounds })
+                : t('round', { n: trainer.number })}
+            </span>
+            {tally ? <span>{tally}</span> : null}
+          </p>
           {limit ? (
             <TimeLeft key={trainer.number} seconds={limit} running={!trainer.round.result} />
           ) : null}

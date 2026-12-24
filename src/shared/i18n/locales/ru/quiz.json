@@ -138,12 +138,12 @@
   "results": "Итоги",
   "done": "Готово",
   "right": "Верно",
-  "itWas": "Не совсем: это {{answer}}",
+  "itWas": "Не совсем: это {{answer, midSentence}}",
   "itIs": "Ответ: {{answer}}",
   "intervalAnswer": "{{interval}}: от {{low}} вверх до {{high}}",
   "theAnswer": "Правильный ответ",
   "yourAnswer": "Ваш ответ",
-  "wrongBass": "Не совсем: это {{answer}}, в басу {{bass}}",
+  "wrongBass": "Не совсем: это {{answer, midSentence}}, в басу {{bass}}",
   "level": "Уровень",
   "custom": "Свой",
   "rounds": {
@@ -350,14 +350,14 @@
       "bass": "басовом"
     },
     "place": {
-      "line": "на {{n}}-й линейке, считая снизу",
-      "space": "в {{n}}-м промежутке, считая снизу",
+      "line": "на {{n}}-\u2060й линейке, считая снизу",
+      "space": "в {{n}}-\u2060м промежутке, считая снизу",
       "under": "сразу под нотным станом",
       "over": "сразу над нотным станом",
-      "ledgerBelow": "на {{n}}-й добавочной линейке снизу",
-      "byLedgerBelow": "под {{n}}-й добавочной линейкой снизу",
-      "ledgerAbove": "на {{n}}-й добавочной линейке сверху",
-      "byLedgerAbove": "над {{n}}-й добавочной линейкой сверху"
+      "ledgerBelow": "на {{n}}-\u2060й добавочной линейке снизу",
+      "byLedgerBelow": "под {{n}}-\u2060й добавочной линейкой снизу",
+      "ledgerAbove": "на {{n}}-\u2060й добавочной линейке сверху",
+      "byLedgerAbove": "над {{n}}-\u2060й добавочной линейкой сверху"
     },
     "sharps_one": "{{key}}: {{count}} диез — {{notes}}",
     "sharps_few": "{{key}}: {{count}} диеза, по порядку — {{notes}}",
@@ -369,7 +369,7 @@
     "flats_other": "{{key}}: {{count}} бемолей, по порядку — {{notes}}",
     "noSignature": "{{key}}: ни диезов, ни бемолей",
     "degrees": "{{key}}, ступени с I по VII: {{notes}}",
-    "role": "{{key}}: {{numeral}} — аккорд на {{degree}}-й ступени, {{root, midSentence}}: {{notes}}",
+    "role": "{{key}}: {{numeral}} — аккорд на {{degree}}-\u2060й ступени, {{root, midSentence}}: {{notes}}",
     "progression": "{{key}}: {{numerals}} — это {{chords}}",
     "cadence": {
       "authentic": "{{numerals}}: доминанта разрешается в тонику",

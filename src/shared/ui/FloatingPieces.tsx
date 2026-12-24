@@ -169,7 +169,7 @@ export function FloatingPlaySplit({
           type="button"
           aria-pressed={playing}
           onClick={onPlay}
-          className="flex h-14 min-w-0 flex-1 items-center gap-2 rounded-l-pill ps-4 text-lg font-bold whitespace-nowrap"
+          className="flex h-14 min-w-0 flex-1 items-center gap-2 rounded-l-pill ps-4 pe-2 text-lg font-bold whitespace-nowrap"
         >
           {playing ? (
             <Square aria-hidden className="size-4.5 fill-current" />
@@ -185,7 +185,7 @@ export function FloatingPlaySplit({
           type="button"
           aria-label={menuLabel}
           title={menuLabel}
-          className="flex h-14 w-12 shrink-0 items-center justify-center rounded-r-pill"
+          className="flex h-14 w-11 shrink-0 items-center justify-center rounded-r-pill"
         >
           <ChevronDown aria-hidden className="size-5" />
         </button>,
