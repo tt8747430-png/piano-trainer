@@ -1,17 +1,44 @@
 import { ArrowRight } from 'lucide-react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePatternsRepository } from '@/entities/pattern'
 import { flowCasts, flowOf, focusPiece, type ChartPiece, type FlowId } from '@/entities/piece'
 import { PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
 import { Button } from '@/shared/ui/primitives/button'
 import { MovementPages, type SheetViewChoice } from '@/widgets/score-view'
 import { movementName } from '../model/movement-name'
+import { resolveChoice, type PlayerSearch } from '../model/player-search'
+
+function TransposedPages({
+  piece,
+  id,
+  transpose,
+  name,
+  view,
+}: {
+  piece: ChartPiece
+  id: FlowId
+  transpose: PlayerSearch['transpose']
+  name: string
+  view: SheetViewChoice
+}) {
+  const patterns = usePatternsRepository()
+  const movement = useMemo(() => focusPiece(piece, id), [piece, id])
+  const choice = useMemo(
+    () => resolveChoice(movement, transpose === undefined ? {} : { transpose }, patterns),
+    [movement, transpose, patterns],
+  )
+  return <MovementPages piece={movement} choice={choice} name={name} view={view} />
+}
 
 export function LaterMovements({
   piece,
+  transpose,
   view,
   onOpen,
 }: {
   piece: ChartPiece
+  transpose: PlayerSearch['transpose']
   view: SheetViewChoice
   onOpen: (id: FlowId) => void
 }) {
@@ -28,7 +55,9 @@ export function LaterMovements({
           <span className="truncate">{t('movement.open', { name })}</span>
           <ArrowRight data-icon="inline-end" aria-hidden />
         </Button>
-        {paged ? <MovementPages piece={focusPiece(piece, id)} name={name} view={view} /> : null}
+        {paged ? (
+          <TransposedPages piece={piece} id={id} transpose={transpose} name={name} view={view} />
+        ) : null}
       </div>
     )
   })

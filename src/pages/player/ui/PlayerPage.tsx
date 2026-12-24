@@ -289,7 +289,14 @@ function PiecePlayer({
         after={
           isDegreePiece(piece) || movements.length < 2
             ? undefined
-            : (view) => <LaterMovements piece={piece} view={view} onOpen={openMovement} />
+            : (view) => (
+                <LaterMovements
+                  piece={piece}
+                  transpose={search.transpose}
+                  view={view}
+                  onOpen={openMovement}
+                />
+              )
         }
         credits={isDegreePiece(piece) ? undefined : sheetHeader(piece, printedHeader(piece))}
         layout={isDegreePiece(piece) ? undefined : piece.layouts?.score}

@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [movements-transposed] Later movements follow the transposed key
-- Reached: 34/35 (97%). Listen plays on through the movements. Next: the later pages follow the player's key. Waiting for the owner: merge to main, T32 scores, admin proposal.
+- Item: [fresh-look] Songs with real scores at phone and laptop (work-loop source 3 and 5)
+- Reached: 34/35 (97%). Movements play on and follow the key. Next: open the real scores (Clair de lune first) in the player at both sizes and fix what looks wrong. Waiting for the owner: merge to main, T32 scores, admin proposal.
 - Checklist: Play on into the next movement
 - Steps: Read how playback ends and Dorico's rule (0%); Go on to the next movement when one ends (0%); Check on phone and laptop, then commit (0%)
 
@@ -155,7 +155,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
-- [ ] [movements-transposed] The later movements' pages follow the key the player is transposed to
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 

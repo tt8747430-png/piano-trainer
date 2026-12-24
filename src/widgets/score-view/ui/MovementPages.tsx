@@ -2,11 +2,11 @@ import { useMemo } from 'react'
 import { usePatternsRepository } from '@/entities/pattern'
 import {
   arrangePiece,
-  ownChoice,
   staffScale,
   usePieceHeadings,
   useStaffNames,
   type ChartPiece,
+  type PracticeChoice,
 } from '@/entities/piece'
 import { PAGE, PRINT_SCALE } from '@/shared/lib'
 import { measureWidths, systemLead } from '@/shared/lib/notation'
@@ -23,10 +23,12 @@ const PAGE_LINE = PAGE.width - 2 * PAGE.margin
 
 export function MovementPages({
   piece,
+  choice,
   name,
   view,
 }: {
   piece: ChartPiece
+  choice: PracticeChoice
   name: string
   view: Omit<SheetViewChoice, 'layout'>
 }) {
@@ -35,8 +37,8 @@ export function MovementPages({
   const staffNames = useStaffNames(piece.staves ?? [])
   const { format, laidOut } = useLaidOut(piece, 'score')
   const performance = useMemo(
-    () => arrangePiece(piece, { ...ownChoice(piece), tune: true }, patterns),
-    [piece, patterns],
+    () => arrangePiece(piece, choice, patterns),
+    [piece, choice, patterns],
   )
   const { score, tempos, staves, labels } = useSheetScore(
     performance,
