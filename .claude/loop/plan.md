@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T29] One inline editor on free Tiptap
-- Reached: 32/35 (91%): T19 closed. Left: T29 (Tiptap: Markdown in lessons, links to glossary), T20 (polychords, spacing), T32 (owner's yes to download).
+- Reached: 32/35 (91%): T29 first slice done (glossary words in lessons). Next: T29 bold/italic/links in the lesson model, then the ribbon; T20 polychords; T32 waits for the owner's yes.
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
