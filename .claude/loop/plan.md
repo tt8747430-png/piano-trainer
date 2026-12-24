@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [consolidation-T24] All the content found in other apps, in our own words
-- Reached: 30/35 (86%): T35 done. Left: T21 (review going on), T20 (polychords, spacing), T19 Magnetic Layout, T29 Tiptap editor, T32 graded pieces (needs the owner's yes to download). No agents running.
+- Item: [consolidation-T19] Magnetic Layout
+- Reached: 31/35 (89%): T21 done. T19 opened. Left after it: T20 (polychords, spacing), T29 Tiptap, T32 (owner's yes).
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
@@ -142,7 +142,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
-- [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
 - [ ] [consolidation-T20] (done: chord symbols share one height across a system (Verovio already does it); arpeggio through both hands as one line; chord symbols align left/centre/right 2b98bb707; keyboard techniques l.h., r.h., con ped., senza ped., secco; tick/short/invisible/thick-double barlines 922e0f26c; 8 fermatas and 4 breath marks were already in) (staff label per system after an instrument change done 456e5aabc; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
 - [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
 - [x] [i18n-en] Rewrite and improve every English string (agent)
