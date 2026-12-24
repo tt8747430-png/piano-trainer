@@ -85,6 +85,29 @@ describe('slurs and hairpins at their positions', () => {
     expect(hairpin).toContain('niente="true"')
   })
 
+  it('draws in one system only the spans that sound in it, cut at its edges', () => {
+    const whole = notate(
+      music(
+        [note(0), note(1), note(4), note(5)],
+        [
+          { kind: 'slur', hand: 'rh', from: 0, to: BEAT },
+          { kind: 'slur', hand: 'rh', from: 4 * BEAT, to: 5 * BEAT },
+          { kind: 'hairpin', hand: 'rh', form: 'cresc', from: BEAT, to: 5 * BEAT },
+        ],
+      ),
+    )
+    const [first, second] = [0, 1].map((bar) =>
+      scoreToMei({ ...whole, measures: whole.measures.slice(bar, bar + 1) }),
+    )
+    const slurs = (mei = '') => elements(mei, 'slur')
+    expect(slurs(first)).toHaveLength(1)
+    expect(slurs(first)[0]).toContain('startid="#n-treble-0-1-0"')
+    expect(slurs(second)).toHaveLength(1)
+    expect(slurs(second)[0]).toContain(`startid="#n-treble-${4 * BEAT}-1-0"`)
+    expect(elements(first ?? '', 'hairpin')[0]).toContain('tstamp2="0m+5"')
+    expect(elements(second ?? '', 'hairpin')[0]).toContain('tstamp="0"')
+  })
+
   it('ends a slur on a tied note at the last note of the tie', () => {
     const mei = meiOf([note(0), note(3, 2)], [{ kind: 'slur', hand: 'rh', from: 0, to: 3 * BEAT }])
     const [slur] = elements(mei, 'slur')

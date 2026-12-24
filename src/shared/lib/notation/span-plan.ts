@@ -45,12 +45,20 @@ function add<K>(map: Map<K, PlannedSpan[]>, key: K, planned: PlannedSpan) {
   map.set(key, [...(map.get(key) ?? []), planned])
 }
 
+const startOf = (score: Score): Tick => score.measures[0]?.startTick ?? 0
+
+const endOf = (score: Score): Tick => {
+  const last = score.measures.at(-1)
+  return last ? last.startTick + last.ticks : 0
+}
+
 export function planSpans(
   score: Score,
-  spans: readonly ScoreSpan[],
+  written: readonly ScoreSpan[],
   staves: readonly StaffId[],
   voicesOf: VoicesOf,
 ): SpanPlan {
+  const spans = written.filter((span) => span.to >= startOf(score) && span.from < endOf(score))
   const starts = new Map<ScoreSpan, { readonly id: string; readonly layer: number }>()
   const ends = new Map<ScoreSpan, string>()
   score.measures.forEach((measure) => {
@@ -147,7 +155,9 @@ export function qualifierElement(
 
 export function looseEnds(score: Score, planned: PlannedSpan): string {
   const { span, start, end, first, last } = planned
-  const from = start ? `startid="#${start.id}"` : `tstamp="${stampIn(score, first, span.from)}"`
-  const to = end ? `endid="#${end}"` : `tstamp2="${last - first}m+${stampIn(score, last, span.to)}"`
+  const opened = span.from < startOf(score) ? 0 : stampIn(score, first, span.from)
+  const from = start ? `startid="#${start.id}"` : `tstamp="${opened}"`
+  const until = Math.min(span.to, endOf(score))
+  const to = end ? `endid="#${end}"` : `tstamp2="${last - first}m+${stampIn(score, last, until)}"`
   return `${from} ${to}`
 }
