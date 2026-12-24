@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { useTranslation } from 'react-i18next'
 import type { About, Lesson } from '@/entities/lesson'
 import { i18n, useFixedT, type Locale } from '@/shared/i18n'
-import { cn, useKeyboardTop } from '@/shared/lib'
+import { cn, LAPTOP, useKeyboardTop, useMediaQuery } from '@/shared/lib'
 import { fromEditorJson, toEditorJson } from '../model/doc-json'
 import { docExtensions } from '../model/doc-schema'
 import {
@@ -15,6 +15,7 @@ import {
   lessonToDoc,
   type DocNode,
 } from '../model/lesson-doc'
+import { DocRibbon } from './DocRibbon'
 import { DocToolbar } from './DocToolbar'
 import { DocLocale } from './doc-locale'
 import { ExampleView } from './ExampleView'
@@ -138,11 +139,17 @@ function BlocksDocument({
     },
     onUpdate: ({ editor: each }) => onDoc(fromEditorJson(each.getJSON())),
   })
-  const toolbar = <DocToolbar editor={editor} locale={locale} frame={frame} />
+  const laptop = useMediaQuery(LAPTOP)
   return (
     <DocLocale value={locale}>
       <StyleBlock value={setStyling}>
-        <ToolbarDock editorDom={frame}>{toolbar}</ToolbarDock>
+        {laptop ? (
+          <DocRibbon editor={editor} locale={locale} frame={frame} />
+        ) : (
+          <ToolbarDock editorDom={frame}>
+            <DocToolbar editor={editor} locale={locale} frame={frame} />
+          </ToolbarDock>
+        )}
         <div
           ref={frame}
           className="relative pb-28"

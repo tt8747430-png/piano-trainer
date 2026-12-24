@@ -34,6 +34,30 @@ const opened = async () => {
   return () => onChange.mock.lastCall?.[0].sections[0]?.blocks[0]
 }
 
+describe('the tools around a lesson', () => {
+  it('turns the line into a list and adds a block after it', async () => {
+    const saved = await opened()
+    if (window.innerWidth < 1024) return
+    await page.getByRole('button', { name: 'Bulleted list' }).click()
+    await vi.waitFor(() =>
+      expect(saved()).toEqual({
+        kind: 'bullets',
+        bullets: [{ en: TEXT, ru: 'Основной тон внизу' }],
+      }),
+    )
+  })
+
+  it('keeps Insert in reach', async () => {
+    await opened()
+    const insert = page
+      .getByRole('tab', { name: 'Insert' })
+      .or(page.getByRole('button', { name: 'Insert' }))
+    const { left, right } = insert.element().getBoundingClientRect()
+    expect(left).toBeGreaterThanOrEqual(0)
+    expect(right).toBeLessThanOrEqual(window.innerWidth)
+  })
+})
+
 describe('marking words in a lesson’s text', () => {
   afterEach(() => document.getSelection()?.removeAllRanges())
 

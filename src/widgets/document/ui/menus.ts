@@ -115,6 +115,21 @@ const TURN_ICONS: Record<TurnInto, LucideIcon> = {
   takeaway: Quote,
 }
 
+export function turnActions(editor: Editor, index: number, t: TFunction<'learn'>): MenuAction[] {
+  const { doc } = editor.state
+  const node = doc.maybeChild(index)
+  const is = node && index >= fixedBlocks(doc) ? blockTurn(node) : null
+  if (is === null) return []
+  return TURN_INTO.map((into) => ({
+    key: `turn-${into}`,
+    group: t('edit.doc.turnInto'),
+    label: t(`edit.doc.turn.${into}`),
+    icon: TURN_ICONS[into],
+    checked: into === is,
+    onSelect: () => turnInto(editor, index, into),
+  }))
+}
+
 export function blockActions(
   editor: Editor,
   index: number,
@@ -124,18 +139,8 @@ export function blockActions(
   const { doc } = editor.state
   const node = doc.maybeChild(index)
   const fixed = index < fixedBlocks(doc) || !node
-  const is = node ? blockTurn(node) : null
   return [
-    ...(is === null || fixed
-      ? []
-      : TURN_INTO.map((into) => ({
-          key: `turn-${into}`,
-          group: t('edit.doc.turnInto'),
-          label: t(`edit.doc.turn.${into}`),
-          icon: TURN_ICONS[into],
-          checked: into === is,
-          onSelect: () => turnInto(editor, index, into),
-        }))),
+    ...turnActions(editor, index, t),
     ...(onStyle && !fixed
       ? [
           {

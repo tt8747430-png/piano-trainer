@@ -159,6 +159,15 @@
       "label": "The lesson",
       "language": "Written in",
       "toolbar": "Formatting",
+      "ribbon": {
+        "home": "Home",
+        "insert": "Insert",
+        "history": "History",
+        "text": "Text",
+        "paragraph": "Paragraph",
+        "up": "Move up",
+        "down": "Move down"
+      },
       "bold": "Bold",
       "italic": "Italic",
       "link": "Link",
