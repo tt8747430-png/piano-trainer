@@ -198,8 +198,8 @@
       "ru": "Госпел 9"
     },
     "inText": {
-      "en": "gospel 9th",
-      "ru": "госпел, нонаккорд"
+      "en": "gospel",
+      "ru": "госпел"
     },
     "build": "rootless",
     "needs": ["third", "seventh"],
@@ -218,8 +218,8 @@
       "ru": "Госпел 11"
     },
     "inText": {
-      "en": "gospel 11th",
-      "ru": "госпел, ундецимаккорд"
+      "en": "gospel",
+      "ru": "госпел"
     },
     "build": "stack",
     "needs": ["third", "seventh", "dorian"],
@@ -259,8 +259,8 @@
       "ru": "С заимствованным звуком, drop 2"
     },
     "caption": {
-      "en": "Borrowed, drop 2",
-      "ru": "Заимств., drop 2"
+      "en": "Borrowed",
+      "ru": "Заимств."
     },
     "inText": {
       "en": "borrowed note, drop 2",
