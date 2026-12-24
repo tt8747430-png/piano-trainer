@@ -159,6 +159,14 @@
       "label": "The lesson",
       "language": "Written in",
       "toolbar": "Formatting",
+      "table": {
+        "cell": "Row {{row}}, column {{column}}",
+        "head": "Heading",
+        "row": "Row",
+        "column": "Column",
+        "lastRow": "Last row",
+        "lastColumn": "Last column"
+      },
       "ribbon": {
         "home": "Home",
         "insert": "Insert",
@@ -288,6 +296,7 @@
       "numerals": "Roman numerals"
     },
     "blocks": {
+      "table": "Table",
       "subheading": "Subheading",
       "bullets": "Bulleted list",
       "text": "Text",

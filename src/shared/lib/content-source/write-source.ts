@@ -103,6 +103,8 @@ const annotation = (data: DataHash): string => {
   return written ? ` {% ${written} %}` : ''
 }
 
+const DASHED: ReadonlySet<string> = new Set(['bullets', 'row'])
+
 class Writer {
   readonly entries = new Map<string, CatalogEntry>()
 
@@ -159,7 +161,7 @@ class Writer {
         return block.items
           .map(
             (item, at) =>
-              `${parent === 'bullets' ? '-' : `${at + 1}.`} ${this.inline(item, parent ?? 'list', true)}`,
+              `${DASHED.has(parent ?? '') ? '-' : `${at + 1}.`} ${this.inline(item, parent ?? 'list', true)}`,
           )
           .join('\n')
       case 'tag': {

@@ -53,6 +53,7 @@ import { DocLocale } from './doc-locale'
 import { blockActions } from './menus'
 import { OpenScore } from './open-score'
 import { StyleBlock } from './style-block'
+import { TableFields } from './TableFields'
 
 class Drawn extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   override state = { failed: false }
@@ -566,6 +567,8 @@ export function ExampleView({
             </div>
           )}
         </InStyle>
+      ) : block.kind === 'table' && working ? (
+        <TableFields block={block} onChange={change} />
       ) : blockReads(block) ? (
         <Drawn
           key={JSON.stringify(shown)}

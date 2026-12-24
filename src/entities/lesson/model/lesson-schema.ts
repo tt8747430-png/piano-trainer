@@ -127,6 +127,7 @@ function lessonSchemas(published: boolean) {
     v.strictObject({ kind: v.literal('subheading'), text, style }),
     v.strictObject({ kind: v.literal('steps'), steps: list(text), style }),
     v.strictObject({ kind: v.literal('bullets'), bullets: list(text), style }),
+    v.strictObject({ kind: v.literal('table'), rows: list(list(textFor(false))), style }),
     v.strictObject({ kind: v.literal('note'), text, rule: v.optional(text), style }),
     chordsBlock,
     v.strictObject({ kind: v.literal('grid'), quality: chordQuality, style }),

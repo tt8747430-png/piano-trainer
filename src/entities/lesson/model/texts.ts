@@ -11,6 +11,7 @@ type LessonTextKind =
   | 'subheading'
   | 'step'
   | 'bullet'
+  | 'cell'
   | 'note'
   | 'rule'
   | 'ask'
@@ -39,6 +40,10 @@ function blockTexts(block: LessonBlock): (readonly [LessonTextKind, Path, LocalT
       return block.steps.map((step, i) => ['step', ['steps', i], step])
     case 'bullets':
       return block.bullets.map((bullet, i) => ['bullet', ['bullets', i], bullet])
+    case 'table':
+      return block.rows.flatMap((row, r) =>
+        row.map((cell, c) => ['cell', ['rows', r, c], cell] as const),
+      )
     case 'note':
       return [
         ['note', ['text'], block.text],

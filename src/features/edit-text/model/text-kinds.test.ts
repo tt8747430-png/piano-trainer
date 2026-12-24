@@ -8,6 +8,7 @@ const BLOCK_KINDS = Object.keys({
   subheading: true,
   steps: true,
   bullets: true,
+  table: true,
   note: true,
   chords: true,
   grid: true,

@@ -28,6 +28,7 @@ const KIND_OF_TAG: Readonly<Record<string, LessonBlock['kind']>> = {
   image: 'image',
   steps: 'steps',
   bullets: 'bullets',
+  'grid-table': 'table',
   voicings: 'voicings',
   variants: 'variants',
   question: 'question',
@@ -55,6 +56,12 @@ function blockSource(block: LessonBlock): SourceBlock {
       return tagOf('steps', { style: block.style }, [{ kind: 'list', items: block.steps }])
     case 'bullets':
       return tagOf('bullets', { style: block.style }, [{ kind: 'list', items: block.bullets }])
+    case 'table':
+      return tagOf(
+        'grid-table',
+        { style: block.style },
+        block.rows.map((row) => tagOf('row', {}, [{ kind: 'list', items: row }])),
+      )
     case 'note': {
       const { kind: _, text, ...rest } = block
       return tagOf('callout', rest, [paragraph(text)])
@@ -127,6 +134,12 @@ function tagBlock(tag: SourceTag): Parsed<unknown> {
     case 'bullets': {
       const list = tag.body.find((block) => block.kind === 'list')
       return withFields(tag, kind, { bullets: list?.items })
+    }
+    case 'table': {
+      const rows = tagsIn(tag.body, 'row').map(
+        (row) => row.body.find((block) => block.kind === 'list')?.items ?? [],
+      )
+      return withFields(tag, kind, { rows })
     }
     case 'note':
       return withFields(tag, kind, { text })

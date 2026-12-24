@@ -24,6 +24,7 @@ export const INSERTABLES: readonly Insertable[] = [
   'subheading',
   'steps',
   'bullets',
+  'table',
   'note',
   'rule',
   'chords',

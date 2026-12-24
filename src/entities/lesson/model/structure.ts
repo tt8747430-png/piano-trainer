@@ -6,6 +6,7 @@ export type InsertableBlock =
   | 'subheading'
   | 'steps'
   | 'bullets'
+  | 'table'
   | 'note'
   | 'rule'
   | 'chords'
@@ -35,6 +36,14 @@ export function blankBlock(
       return { kind: 'steps', steps: [blank] }
     case 'bullets':
       return { kind: 'bullets', bullets: [blank] }
+    case 'table':
+      return {
+        kind: 'table',
+        rows: [
+          [blank, blank],
+          [blank, blank],
+        ],
+      }
     case 'note':
       return { kind: 'note', text: blank }
     case 'rule':

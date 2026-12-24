@@ -32,6 +32,7 @@ import { gridSymbols } from '../model/chord-grid'
 import { isHeardFirst } from '../model/listen-sounds'
 import { ChordExamples } from './ChordExamples'
 import { LessonLinkRow } from './LessonLinkRow'
+import { LessonTable } from './LessonTable'
 import { LessonText } from './LessonText'
 import { ListenFirst } from './ListenFirst'
 import { PatternExample } from './PatternExample'
@@ -151,6 +152,8 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
           ))}
         </ul>
       )
+    case 'table':
+      return <LessonTable rows={block.rows} />
     case 'steps':
       return (
         <ol className="flex flex-col gap-2 ps-2 [counter-reset:step]">

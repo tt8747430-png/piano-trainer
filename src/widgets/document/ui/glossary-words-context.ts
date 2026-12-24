@@ -22,7 +22,9 @@ const textsOf = (lesson: Lesson): readonly LocalText[] =>
           ? block.steps
           : block.kind === 'bullets'
             ? block.bullets
-            : [],
+            : block.kind === 'table'
+              ? block.rows.flat()
+              : [],
     ),
   )
 
