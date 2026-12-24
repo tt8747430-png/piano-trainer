@@ -269,6 +269,7 @@ export {
   catalogChanges,
   selectVersion,
   versionableEntry,
+  writtenOriginal,
 } from './model/selectors'
 export { shelfOf } from './model/shelf'
 export {

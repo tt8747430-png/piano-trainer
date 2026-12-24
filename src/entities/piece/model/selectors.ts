@@ -6,7 +6,8 @@ import { parseCollectionSong, parsePieceRecord, type CollectionSong } from './pi
 import { recordingsOf } from './recording-file'
 import { asChartPiece } from './degree-chart'
 import { factsOf } from './facts'
-import type { PieceMusic } from './music'
+import { readDraft, writeDraft } from './draft'
+import { musicOf, type PieceMusic } from './music'
 import { publishedMusic, versionChanges, versionMusic } from './version-changes'
 import { publishedVersionsOf } from './chart'
 import { NO_VERSIONS, publishedOfVersion, type SongVersions } from './song-versions'
@@ -181,9 +182,22 @@ export function versionableEntry(id: string): ChartPiece | Listing | undefined {
 const catalogMusic = (entry: ChartPiece | Listing): PieceMusic | undefined =>
   entry.kind === 'listing' ? undefined : entry
 
+const written = new WeakMap<ChartPiece, PieceMusic>()
+
+export function writtenOriginal(entry: ChartPiece): PieceMusic {
+  const known = written.get(entry)
+  if (known) return known
+  const music = writeDraft(readDraft(musicOf(entry)))
+  written.set(entry, music)
+  return music
+}
+
+const editedMusic = (entry: ChartPiece | Listing): PieceMusic | undefined =>
+  entry.kind === 'listing' ? undefined : writtenOriginal(entry)
+
 export function catalogChanges(id: string, music: PieceMusic): MusicChanges | undefined {
   const entry = versionableEntry(id)
-  return entry && versionChanges(catalogMusic(entry), music)
+  return entry && versionChanges(editedMusic(entry), music)
 }
 
 export function selectVersion(
@@ -192,7 +206,7 @@ export function selectVersion(
 ): PieceMusic | undefined {
   const changes = Object.hasOwn(state.versions, id) ? state.versions[id] : undefined
   const entry = changes && versionableEntry(id)
-  return (entry && changes && versionMusic(entry, () => catalogMusic(entry), changes)) ?? undefined
+  return (entry && changes && versionMusic(entry, () => editedMusic(entry), changes)) ?? undefined
 }
 
 export const selectHasVersion = (state: Pick<PiecesState, 'versions'>, id: string): boolean =>
