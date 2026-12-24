@@ -41,6 +41,7 @@ import {
   type Clef,
   type Key,
   type Meter,
+  type NoteVoice,
   type Tick,
   type MeterChange,
 } from '@/shared/lib/music'
@@ -185,16 +186,41 @@ const draftNote = (n: ReadNote, end: Tick): DraftNote => ({
 
 const voiceNumber = (n: ReadNote) => Number(n.voice.split(':').at(-1)) || 0
 
+const overlap = (a: ReadNote, b: ReadNote): boolean =>
+  a.startTick < b.startTick + b.durationTicks && b.startTick < a.startTick + a.durationTicks
+
+function handVoices(read: readonly ReadNote[]): ReadonlyMap<number, NoteVoice> {
+  const byNumber = new Map<number, ReadNote[]>()
+  for (const n of read) {
+    const number = voiceNumber(n)
+    byNumber.set(number, [...(byNumber.get(number) ?? []), n])
+  }
+  const sounding = new Map<NoteVoice, ReadNote[]>()
+  const voices = new Map<number, NoteVoice>()
+  const fullestFirst = [...byNumber]
+    .filter(([number]) => number > 0)
+    .sort(([, a], [, b]) => b.length - a.length)
+  for (const [number, notes] of fullestFirst) {
+    const numbered = NOTE_VOICES[(number - 1) % NOTE_VOICES.length] ?? 1
+    const isFree = (voice: NoteVoice) =>
+      !sounding.get(voice)?.some((other) => notes.some((n) => overlap(n, other)))
+    const voice = [numbered, ...NOTE_VOICES].find(isFree) ?? numbered
+    voices.set(number, voice)
+    sounding.set(voice, [...(sounding.get(voice) ?? []), ...notes])
+  }
+  return voices
+}
+
 function inVoices(
   notes: readonly DraftNote[],
   read: readonly ReadNote[],
   voicedIn: ((tick: Tick) => boolean) | null,
 ): DraftNote[] {
+  const voices = handVoices(read)
   return notes.map((n, i): DraftNote => {
     const at = read[i]
-    const number = at ? voiceNumber(at) : 0
-    if (number < 1 || (voicedIn && !voicedIn(n.startTick))) return n
-    const voice = NOTE_VOICES[(number - 1) % NOTE_VOICES.length]
+    if (voicedIn && !voicedIn(n.startTick)) return n
+    const voice = at && voices.get(voiceNumber(at))
     return voice === undefined ? n : { ...n, ...voiceField(voice) }
   })
 }

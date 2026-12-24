@@ -11,8 +11,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Area: `consolidation`
 - Item: [clair-de-lune-export] Export changes the notes
 - Reached: 34/35 (97%). Mid-bar instrument changes read. Now: why exporting Clair de lune changes its notes. Owner: merge to main, T32 scores, admin proposal.
-- Checklist: Whole plan 15/56 (27%) · T12 consolidation
-- Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
+- Checklist: Keep Clair de lune whole on export
+- Steps: Find the notes that change (0%); Fix the cause with a failing test first (0%); Check every real score, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -152,7 +152,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [clair-de-lune-export] MusicXML export of clair-de-lune-debussy.mxl changes its notes (`npm run corpus -- ../piano-data/example-data/scores/pieces`; there before 2026-12-24)
 - [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes done (merged 2026-12-20; left: doublings between differently transposing instruments stay separate parts). (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)

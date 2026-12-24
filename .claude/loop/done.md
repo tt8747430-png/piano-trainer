@@ -485,3 +485,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [t8-step8-leftovers, part] The player's sheet goes on into the later movements, 2026-12-24
 - [x] [t8-step8-leftovers] Closed 2026-12-24. Decided: a lesson example stays one movement (it is a short excerpt); the editor shows one movement at a time, chosen in Players > Movements, while the player's page view and the PDF show them all
 - [x] [t8-step7-leftovers, part] A MusicXML instrument change in the middle of a bar is read at its note, 2026-12-24
+- [x] [clair-de-lune-export] Rounded tuplets no longer lengthen a bar, and a voice crossing onto the other staff keeps a voice of its own; all 8 pieces and 342 hymns survive import and export, 2026-12-24

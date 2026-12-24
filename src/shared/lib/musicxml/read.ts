@@ -703,8 +703,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
         if (value) divisions.value = value
       } else if (child.name === 'note') {
         if (childOf(child, 'grace') || childOf(child, 'chord')) continue
-        at += length(child)
-      } else if (child.name === 'backup') at -= length(child)
+        at += noteTicks(child, (duration) => exact(duration, divisions.value), quarter)
+      } else if (child.name === 'backup') at = backBy(at, length(child))
       else if (child.name === 'forward') at += length(child)
       longest = Math.max(longest, at)
     }
@@ -712,6 +712,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   }
   function exact(duration: number, divisions: number): number {
     return (duration * quarter) / divisions
+  }
+  const backBy = (at: number, length: number): number => {
+    const position = at - length
+    return Math.abs(position) < quarter / ROUNDING_IN_A_QUARTER ? 0 : position
   }
   const between = (position: number) => Math.abs(position - Math.round(position)) > 1e-6
   for (const part of rawParts) {
@@ -884,7 +888,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             break
           }
           case 'backup':
-            at -= exact(numberAt(child, 'duration') ?? 0, divisions.value)
+            at = backBy(at, exact(numberAt(child, 'duration') ?? 0, divisions.value))
             break
           case 'forward':
             at += exact(numberAt(child, 'duration') ?? 0, divisions.value)
@@ -1627,6 +1631,8 @@ const TYPE_QUARTERS: Readonly<Record<string, number>> = {
   '512th': 1 / 128,
   '1024th': 1 / 256,
 }
+
+const ROUNDING_IN_A_QUARTER = 64
 
 function noteTicks(
   note: XmlElement,

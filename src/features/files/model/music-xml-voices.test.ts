@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { catalogPatterns } from '@/entities/pattern'
-import { arrangePiece, ownChoice, readDraft, type Piece, type PieceMusic } from '@/entities/piece'
+import {
+  arrangePiece,
+  barsOf,
+  ownChoice,
+  readDraft,
+  type Piece,
+  type PieceMusic,
+} from '@/entities/piece'
+import { TICKS_PER_BEAT } from '@/shared/lib/music'
 import { performanceMidi } from '@/shared/lib/schedule'
 import { readSong } from '../testing/read-song'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
@@ -46,5 +54,57 @@ describe('voices 3 and 4', () => {
     const heard = readSong(songOfMidi(midi, 'four.mid')).song.music
     const draft = readDraft(heard)
     expect(keys([...draft.hands.rh, ...draft.hands.lh])).toEqual([48, 67, 72, 76, 79, 81])
+  })
+})
+
+const PIANO_BAR = (body: string) =>
+  `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>480</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>${body}</measure></part></score-partwise>`
+
+const noteXml = (
+  step: string,
+  octave: number,
+  duration: number,
+  type: string,
+  voice: number,
+  staff: number,
+  tuplet = '',
+) =>
+  `<note><pitch><step>${step}</step><octave>${octave}</octave></pitch><duration>${duration}</duration><voice>${voice}</voice><type>${type}</type>${tuplet}<staff>${staff}</staff></note>`
+
+const BACK = (duration: number) => `<backup><duration>${duration}</duration></backup>`
+
+describe('a left-hand voice that crosses onto the upper staff', () => {
+  const xml = PIANO_BAR(
+    noteXml('F', 4, 1920, 'whole', 1, 1) +
+      BACK(1920) +
+      noteXml('D', 3, 960, 'half', 5, 2) +
+      noteXml('F', 4, 960, 'half', 5, 1),
+  )
+
+  it('keeps a voice of its own while the upper voice sounds', () => {
+    const { rh } = readDraft(readSong(songOfMusicXml(xml, 'cross.musicxml')).song.music).hands
+    expect(rh.map((n) => [n.midi, n.voice ?? 1])).toEqual([
+      [65, 1],
+      [65, 2],
+    ])
+  })
+})
+
+describe('tuplets whose durations the file rounds', () => {
+  const SEVEN =
+    '<time-modification><actual-notes>7</actual-notes><normal-notes>4</normal-notes></time-modification>'
+  const xml = PIANO_BAR(
+    noteXml('C', 5, 1440, 'half', 1, 1).replace('</type>', '</type><dot/>') +
+      Array.from({ length: 7 }, () => noteXml('D', 5, 69, '16th', 1, 1, SEVEN)).join('') +
+      BACK(1923) +
+      noteXml('C', 3, 1920, 'whole', 5, 2),
+  )
+
+  it('fill the bar exactly, and the next voice starts on the barline', () => {
+    const draft = readDraft(readSong(songOfMusicXml(xml, 'seven.musicxml')).song.music)
+    expect(draft.hands.lh.map((n) => [n.startTick, n.durationTicks])).toEqual([
+      [0, 4 * TICKS_PER_BEAT],
+    ])
+    expect(barsOf(draft).map(({ bar }) => bar.ticks)).toEqual([4 * TICKS_PER_BEAT])
   })
 })
