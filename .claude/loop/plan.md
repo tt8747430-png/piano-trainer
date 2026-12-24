@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [clair-de-lune-export] Export changes the notes
-- Reached: 34/35 (97%). Mid-bar instrument changes read. Now: why exporting Clair de lune changes its notes. Owner: merge to main, T32 scores, admin proposal.
-- Checklist: Keep Clair de lune whole on export
-- Steps: Find the notes that change (0%); Fix the cause with a failing test first (0%); Check every real score, then commit (0%)
+- Item: [t8-step7-leftovers] One staff for a player's instruments in different keys
+- Reached: 34/35 (97%). develop is ready to merge: 1,832 unit and 214 browser tests, lint, cycles and build pass (2026-12-24). Now: a clarinet in B-flat and A on one staff, the key changing with the instrument, as Dorico does; then MusicXML.
+- Checklist: One staff for clarinet in B♭ and A
+- Steps: Write the failing tests (0%); Change the key with the instrument on the score (0%); Write and read it in MusicXML (0%); Look at it in the browser, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
