@@ -20,11 +20,12 @@ export function NotePicker({
   title?: boolean
   className?: string
 }) {
+  const face = name(value)
   return (
     <Picker
       label={label}
-      face={name(value)}
-      spoken={printedNote(value)}
+      face={face}
+      spoken={typeof face === 'string' ? face : printedNote(value)}
       look={title ? 'title' : bare ? 'bare' : 'field'}
       className={className}
     >

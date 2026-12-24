@@ -12,8 +12,8 @@ export function SpeedTrainerField({
   speed: Speed
   onChange: (change: Partial<Speed>) => void
 }) {
-  const { t } = useTranslation('practice')
-  const bpm = (value: number) => `${value} BPM`
+  const { t } = useTranslation(['practice', 'music'])
+  const bpm = (value: number) => t('music:bpm', { tempo: value })
   const rows = [
     ['from', BPM_RANGE.min, BPM_RANGE.max, bpm],
     ['to', BPM_RANGE.min, BPM_RANGE.max, bpm],

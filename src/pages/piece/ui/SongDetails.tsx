@@ -27,7 +27,7 @@ import { STAGES, StageMark, type Stage } from '@/entities/step'
 import { useOriginalDraft } from '@/features/edit-score'
 import { setSongDetails } from '@/features/manage-items'
 import { useLocale, useListFormat } from '@/shared/i18n'
-import { Group, InfoTip, RowFace } from '@/shared/ui'
+import { Group, RowFace } from '@/shared/ui'
 import { useSongDetails } from '../model/use-song-details'
 import { ChoiceEditor, TagsEditor, TextEditor } from './PropertyEditors'
 import { PropertyRow } from './PropertyPicker'
@@ -267,7 +267,7 @@ function ReadRow({ title, value, info }: { title: string; value: string; info?: 
       <RowFace
         title={title}
         value={value}
-        info={info ? <InfoTip name={title}>{info}</InfoTip> : undefined}
+        info={info}
         end={<span aria-hidden className="size-5 shrink-0" />}
       />
     </div>

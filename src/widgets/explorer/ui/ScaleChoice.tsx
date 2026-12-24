@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useScaleKindName, useScaleNameAfterRoot } from '@/shared/i18n'
+import { useScaleKindName, useScaleNameAfterRoot, useTonicName } from '@/shared/i18n'
 import { noteFromParam, noteParam, SCALE_FAMILIES, scaleKindsIn } from '@/shared/lib/music'
 import { Picker, NotePicker } from '@/shared/ui'
 import type { ScaleView } from '../model/scale-view'
@@ -16,11 +16,13 @@ export function ScaleChoice({
   const { t } = useTranslation(['practice', 'music'])
   const nameScaleAfterRoot = useScaleNameAfterRoot()
   const nameScale = useScaleKindName()
+  const nameTonic = useTonicName()
   return (
     <h2 aria-label={name} className="flex min-w-0 flex-wrap items-stretch gap-2">
       <NotePicker
         title
         label={t('practice:scales.tonic')}
+        name={nameTonic}
         value={noteFromParam(scale.root)}
         onChange={(root) => onChange({ root: noteParam(root) })}
       />
