@@ -541,6 +541,8 @@ export { randomProgression } from './progression-random'
 export { fingerPart } from './part-fingering'
 export { centsOff, detectPitch, nearestNote } from './pitch-detect'
 export { hear, levelOf, NOTHING_HEARD, type Hearing } from './hear-notes'
+export { CHORD_FRAMES, hearChord } from './hear-chord'
+export { NO_CHORD_HEARD, steadyChord, type ChordHearing } from './steady-chord'
 export {
   parseTempoChange,
   parseTempoEquation,

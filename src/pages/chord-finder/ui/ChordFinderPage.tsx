@@ -1,10 +1,10 @@
 import { Link, useSearch } from '@tanstack/react-router'
-import { Eraser, Music2 } from 'lucide-react'
+import { Eraser, Mic, Music2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PinnedKeyboard, useFoldKeys } from '@/features/playback'
+import { PinnedKeyboard, useFoldKeys, useMicrophoneChords } from '@/features/playback'
 import { useKeyName, useListFormat } from '@/shared/i18n'
-import { partsParams, useSetSearch } from '@/shared/lib'
+import { keyListParam, partsParams, useSetSearch } from '@/shared/lib'
 import { keyFromParam, keyParam, keysAround, noteParam, scalesHolding } from '@/shared/lib/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
@@ -18,6 +18,7 @@ import {
   SheetContent,
   usePlayKey,
 } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
 import { PianoButton, SettingsGear } from '@/widgets/collection'
 import { ToolPage } from '@/widgets/tool-page'
 import { scaleOverlay } from '../model/scale-overlay'
@@ -46,7 +47,7 @@ const TRY = [
 ] as const
 
 export function ChordFinderPage() {
-  const { t } = useTranslation(['practice', 'music'])
+  const { t } = useTranslation(['practice', 'music', 'common'])
   const list = useListFormat()
   const view = useSearch({ from: '/shell/practice/chord-finder' })
   const change = useSetSearch<ChordFinderView>()
@@ -63,6 +64,11 @@ export function ChordFinderPage() {
   const opensInChords = reading !== undefined && (!reading.bass || reading.inversion !== undefined)
   const play = () => playback.toggle('chord', () => chordSounds(keys, { arpeggio: false }))
   usePlayKey(play, keys.length > 0)
+  const microphone = useMicrophoneChords(playback.playing === null, (heard) =>
+    change({ keys: keyListParam(heard) }),
+  )
+  const { listening } = microphone
+  const listens = listening.kind === 'on'
   const { folded } = useFoldKeys('playing')
   const trail = finder.remember ? (
     <ChordTrail
@@ -180,16 +186,34 @@ export function ChordFinderPage() {
           slash={finder.slash}
           keysFolded={folded}
         />
-        <KeyPicker
-          className="self-start"
-          label={
-            numeral
-              ? t('practice:chordFinder.numeralPicker', { numeral })
-              : t('practice:chordFinder.spelledIn')
-          }
-          value={keyFromParam(view.key)}
-          onChange={(key) => change({ key: keyParam(key) })}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="quiet"
+            aria-pressed={listens}
+            className="aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            onClick={() => microphone.turn(!listens)}
+          >
+            <Mic aria-hidden />
+            {t(`practice:chordFinder.${listens ? 'listening' : 'listen'}`)}
+          </Button>
+          <KeyPicker
+            className="self-start"
+            label={
+              numeral
+                ? t('practice:chordFinder.numeralPicker', { numeral })
+                : t('practice:chordFinder.spelledIn')
+            }
+            value={keyFromParam(view.key)}
+            onChange={(key) => change({ key: keyParam(key) })}
+          />
+        </div>
+        {listening.kind === 'off' ? null : (
+          <p role="status" className="text-subhead text-pretty text-muted-foreground">
+            {listening.kind === 'refused'
+              ? t(`common:microphone.${listening.problem}`)
+              : t('practice:chordFinder.listeningHow')}
+          </p>
+        )}
       </div>
       {finding.kind === 'empty' ? (
         <ul aria-label={t('practice:chordFinder.tryLabel')} className="flex flex-wrap gap-2">

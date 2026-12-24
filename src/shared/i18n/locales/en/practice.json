@@ -441,6 +441,9 @@
   },
   "chordFinder": {
     "settings": "Chord finder settings",
+    "listen": "Listen",
+    "listening": "Listening",
+    "listeningHow": "Play a chord on your piano and hold it for a moment.",
     "promptTitle": "Play a chord",
     "prompt": "Hold three or more keys, here or on your piano",
     "promptFolded": "Play it on a connected piano, or show the keyboard to tap one.",
