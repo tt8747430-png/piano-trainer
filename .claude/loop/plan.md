@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [t10-leftovers] The editor's Recordings sheet and sync
-- Reached: 34/35 (97%). Pre-merge checks all pass at da950b2b9 (tsc, lint, 1,796 unit, 208 browser, build, 23 screens phone ru + laptop en); the merge waits for the owner's word, T32 for the yes to download. Now: Recordings sheet.
+- Item: [t10-rubato] Tempo marks and rubato on the recording
+- Reached: 34/35 (97%). Audio recordings done (add, choose, sync). The merge to main and T32 wait for the owner. Next: t10-rubato, then t8-step8-leftovers.
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
@@ -155,7 +155,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' done in the PDF/image export (9c5037411: the next movement starts under the last one when 45 mm are free). Layout panel switches for both done; left: the on-screen page view joining movements; no movement-heading frame; movement players editor control done (e2a4e34ff); progress, annotations and loops per movement; MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement
 - [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes done (merged 2026-12-20; left: mid-bar changes read bar by bar; doublings between differently transposing instruments stay separate parts). (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [t10-leftovers] T10 gaps: the editor's Recordings sheet (add, rename, delete, default) and sync mode (tap bars, drag markers on a waveform, Reset sync), audio upload; choosing among recordings in the player; tempo marks and rubato applied to the recording's timing
+- [ ] [t10-rubato] The recording follows the score at the pass tempo: tempo marks and rubato inside a pass are not applied to the recording's timing
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)

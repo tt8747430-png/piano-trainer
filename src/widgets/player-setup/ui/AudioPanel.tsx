@@ -1,4 +1,4 @@
-import { AudioWaveform, Gauge, Pointer, Volume1, Volume2, VolumeX } from 'lucide-react'
+import { AudioLines, AudioWaveform, Gauge, Pointer, Volume1, Volume2, VolumeX } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -95,17 +95,20 @@ export function AudioPanel({
   staves,
   onStaves,
   live,
+  recordings,
 }: {
   tracks: readonly ScoreTrack[]
   staves: PlayerStaves
   onStaves: (next: PlayerStaves) => void
   live?: LiveTempoControls | undefined
+  recordings?: ReactNode
 }) {
   const { t } = useTranslation('player')
   const settings = useSettingsStoreApi()
   const sound = useSettings(selectSound)
   const room = useFold('player.audio.room')
   const tuning = useFold('player.audio.tuning')
+  const recordingsFold = useFold('player.audio.recordings')
   const volume = useFold('player.audio.volume')
   const liveFold = useFold('player.audio.live')
   const laptop = useMediaQuery(LAPTOP)
@@ -156,6 +159,16 @@ export function AudioPanel({
           />
         </div>
       </AudioSection>
+      {recordings ? (
+        <AudioSection
+          laptop={laptop}
+          icon={AudioLines}
+          title={t('audio.recordings.title')}
+          fold={recordingsFold}
+        >
+          {recordings}
+        </AudioSection>
+      ) : null}
       {live && (
         <AudioSection laptop={laptop} icon={Pointer} title={t('audio.live.title')} fold={liveFold}>
           <Group surface="panel">

@@ -27,6 +27,7 @@ import {
   trackOf,
   withTrack,
   writtenBarAt,
+  printedBars,
   writtenBarOf,
   type PlayerStaves,
   type TrackChoice,
@@ -59,6 +60,7 @@ interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   setVersion(version: SongVersion): void
   changeTrack(id: TrackId, change: Partial<TrackChoice>): void
   readonly played: Recording | undefined
+  readonly syncBars: readonly number[]
   readonly recordingOffset: number
   readonly live: LiveTempoControls
   readonly mine: readonly StaffId[] | null
@@ -99,6 +101,12 @@ export function usePlayer(
     () => arrangePiece(piece, choice, patterns, { unfold: repeats, again }),
     [piece, choice, patterns, repeats, again],
   )
+  const syncBars = useMemo(() => {
+    const whole = repeats
+      ? performance
+      : arrangePiece(piece, choice, patterns, { unfold: true, again })
+    return printedBars(whole)
+  }, [piece, choice, patterns, repeats, again, performance])
   const headings = usePieceHeadings(piece)
   const semitones = keyShift(piece, choice.tonic)
   const playsRecording = trackOf(staves, 'recording').play
@@ -194,6 +202,7 @@ export function usePlayer(
     setVersion: (next) => setSearch({ version: next }),
     changeTrack: (id, change) => setSearch({ staves: stavesParam(withTrack(staves, id, change)) }),
     played,
+    syncBars,
     recordingOffset: offset,
     live,
     offsetRecording: (ms) => {

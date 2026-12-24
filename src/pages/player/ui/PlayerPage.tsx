@@ -51,6 +51,7 @@ import { ButtonLink, NotFound } from '@/shared/ui'
 import { SwingField } from '@/widgets/player'
 import {
   AudioPanel,
+  AudioRecordings,
   LayoutRows,
   PartsFold,
   SongVersions,
@@ -91,6 +92,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     changeSetup,
     changeTrack,
     played,
+    syncBars,
     recordingOffset,
     offsetRecording,
     bestBefore,
@@ -387,6 +389,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             staves={staves}
             onStaves={(next) => setSearch({ staves: stavesParam(next) })}
             live={live}
+            recordings={<AudioRecordings songId={piece.id} piece={piece} bars={syncBars} />}
           />
         }
         playback={

@@ -1,0 +1,140 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { UNSYNCED, withSyncPoint } from '@/entities/recording'
+import { clockTime } from '@/features/edit-score'
+import type { Recording, SyncPoint } from '@/shared/lib/schedule'
+import { FormDialog, PlayButton } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
+import { barToTap, tapped, type SyncTaps } from '../../model/sync-taps'
+import { useSyncPlayback } from './use-sync-playback'
+import { Waveform } from './Waveform'
+
+const WIDTH = 760
+
+const isUnsynced = ({ sync }: Recording): boolean =>
+  sync.length === 1 && sync[0]?.bar === 1 && sync[0].at === 0
+
+export function SyncDialog({
+  recording,
+  bars,
+  onSave,
+  onClose,
+}: {
+  recording: Recording
+  bars: readonly number[]
+  onSave: (sync: readonly SyncPoint[]) => void
+  onClose: () => void
+}) {
+  const { t } = useTranslation('player')
+  const playback = useSyncPlayback(recording.src)
+  const [taps, setTaps] = useState<SyncTaps>(() => ({
+    points: isUnsynced(recording) ? [] : recording.sync,
+    lastTapped: null,
+  }))
+  const [picked, setPicked] = useState<number | null>(null)
+  const { waveform, playing, time } = playback
+  const barName = (bar: number) => bars[bar - 1] ?? bar
+  const next = barToTap(taps, time)
+  const chosen = taps.points.find((point) => point.bar === picked)
+  const edited = (points: readonly SyncPoint[]) => setTaps({ points, lastTapped: null })
+  const tap = () => {
+    const at = playback.now()
+    setPicked(barToTap(taps, at))
+    setTaps(tapped(taps, at, bars.length))
+  }
+  const play = () => {
+    setTaps((now) => ({ ...now, lastTapped: null }))
+    playback.play()
+  }
+  return (
+    <FormDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+      title={t('audio.recordings.sync')}
+      width={WIDTH}
+      saveLabel={t('audio.recordings.save')}
+      onSave={() => {
+        onSave(taps.points.length > 0 ? taps.points : UNSYNCED)
+        onClose()
+      }}
+    >
+      {waveform === 'loading' ? (
+        <div className="h-36 rounded-control bg-card" />
+      ) : waveform === 'missing' ? (
+        <p className="flex h-36 items-center justify-center rounded-control bg-card px-6 text-center text-muted-foreground">
+          {t('audio.recordings.missing')}
+        </p>
+      ) : (
+        <Waveform
+          waveform={waveform}
+          points={taps.points}
+          picked={picked}
+          time={time}
+          playing={playing}
+          barName={barName}
+          onSeek={(at) => {
+            setTaps((now) => ({ ...now, lastTapped: null }))
+            playback.seek(at)
+          }}
+          onPick={setPicked}
+          onMove={(point, at) => edited(withSyncPoint(taps.points, { ...point, at }))}
+        />
+      )}
+      <div className="flex items-center gap-3">
+        <PlayButton
+          label={t('audio.recordings.play')}
+          playing={playing}
+          onClick={playing ? playback.pause : play}
+          className="size-13"
+        />
+        <Button
+          type="button"
+          variant="quiet"
+          disabled={!playing || next > bars.length}
+          className="h-13 min-w-0 flex-1 touch-manipulation tabular-nums"
+          onPointerDown={(event) => {
+            if (event.button === 0) tap()
+          }}
+          onKeyDown={(event) => {
+            if (event.repeat || (event.key !== ' ' && event.key !== 'Enter')) return
+            event.preventDefault()
+            tap()
+          }}
+        >
+          {t('audio.recordings.tap', { bar: barName(Math.min(next, bars.length)) })}
+        </Button>
+        <span className="w-12 text-end text-subhead text-muted-foreground tabular-nums">
+          {clockTime(time * 1000)}
+        </span>
+      </div>
+      <div className="flex min-h-11 flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="quiet"
+          disabled={!chosen}
+          onClick={() => {
+            edited(taps.points.filter((point) => point !== chosen))
+            setPicked(null)
+          }}
+        >
+          {chosen
+            ? t('audio.recordings.removeMarker', { bar: barName(chosen.bar) })
+            : t('audio.recordings.remove')}
+        </Button>
+        <Button
+          type="button"
+          variant="quiet"
+          disabled={taps.points.length === 0}
+          onClick={() => {
+            edited([])
+            setPicked(null)
+          }}
+        >
+          {t('audio.recordings.reset')}
+        </Button>
+      </div>
+    </FormDialog>
+  )
+}

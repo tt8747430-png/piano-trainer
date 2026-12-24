@@ -457,6 +457,28 @@
     "unmute": "Unmute {{part}}",
     "level": "{{part}} volume",
     "pan": "{{part}} pan",
+    "recordings": {
+      "title": "Audio recordings",
+      "add": "Add audio file",
+      "reading": "Reading the file…",
+      "untitled": "Recording",
+      "more": "{{name}}: more",
+      "sync": "Sync with the score",
+      "rename": "Rename",
+      "delete": "Delete",
+      "deleted": "Audio recording deleted",
+      "name": "Name",
+      "save": "Save",
+      "play": "Play the recording",
+      "tap": "Tap bar {{bar}}",
+      "marker": "Bar {{bar}}",
+      "remove": "Remove marker",
+      "removeMarker": "Remove marker {{bar}}",
+      "reset": "Reset sync",
+      "missing": "This audio file is not on this device.",
+      "unreadable": "This file can’t be read as audio",
+      "full": "Not enough storage on this device"
+    },
     "live": {
       "points": "Tap points",
       "pointsOf": {

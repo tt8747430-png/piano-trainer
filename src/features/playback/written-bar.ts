@@ -1,5 +1,5 @@
 import type { Performance } from '@/shared/lib/arrangement'
-import type { BarMarks } from '@/shared/lib/music'
+import { opensOnPickup, printedBarNumber, type BarMarks } from '@/shared/lib/music'
 
 export const writtenBarOf = (performance: Performance, played: number): number =>
   performance.bars[played]?.written ?? played
@@ -28,4 +28,12 @@ export function writtenBarMarks(performance: Performance): readonly BarMarks[] {
   })
   const length = Math.max(-1, ...marks.keys()) + 1
   return Array.from({ length }, (_, written) => marks.get(written) ?? {})
+}
+
+export function printedBars(performance: Performance): readonly number[] {
+  const marks = writtenBarMarks(performance)
+  const pickup = opensOnPickup(performance.bars, performance.meter)
+  return performance.bars.map((_, played) =>
+    printedBarNumber(marks, writtenBarOf(performance, played), pickup),
+  )
 }

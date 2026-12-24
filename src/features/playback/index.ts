@@ -49,6 +49,7 @@ export {
   firstPlayedBar,
   writtenBarAt,
   writtenBarMarks,
+  printedBars,
   writtenBarOf,
 } from './written-bar'
 export { chordSummary, DIAGRAM_KEYS, diagramChord, type DiagramChord } from './chord-diagram'

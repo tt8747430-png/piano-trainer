@@ -13,9 +13,9 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { hasWrittenStaves, type Piece } from '@/entities/piece'
+import { hasWrittenStaves, useRepertoire, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
-import { useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
+import { printedBars, useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
 import { RailActions } from '@/features/shortcuts-help'
 import { useSectionKeys, useEditorStaves, PlayersPanel, LayoutPanel } from '@/widgets/score-panels'
@@ -36,6 +36,7 @@ import {
 } from '@/shared/ui'
 import {
   AudioPanel,
+  AudioRecordings,
   SongVersions,
   EditingViewContext,
   LayoutRows,
@@ -285,5 +286,15 @@ export function EditorAudio() {
   })
   const [staves, setStaves] = useEditorStaves()
   const live = useLiveTempo(meta.id, performance, draft.tempo)
-  return <AudioPanel tracks={tracks} staves={staves} onStaves={setStaves} live={live} />
+  const syncBars = useMemo(() => printedBars(arrangeDraft(draft, { unfold: true })), [draft])
+  const original = useRepertoire().piece(meta.id)
+  return (
+    <AudioPanel
+      tracks={tracks}
+      staves={staves}
+      onStaves={setStaves}
+      live={live}
+      recordings={<AudioRecordings songId={meta.id} piece={original ?? {}} bars={syncBars} />}
+    />
+  )
 }
