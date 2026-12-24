@@ -20,9 +20,16 @@ export function useExportItems(): (files: ExportFiles) => MenuAction[] {
       label: t(`export.${GRAPHICS_WORDS[format]}`),
       onSelect: () => graphics(format),
     })
-  return ({ musicXml, midi, lyrics, audio, graphics, parts }) => [
+  return ({ musicXml, midi, lyrics, audio, graphics, parts, layouts }) => [
     ...(graphics
       ? PDF_FORMATS.filter((format) => parts || format !== 'parts').map(graphicsItem(graphics))
+      : []),
+    ...(graphics
+      ? (layouts ?? []).map(({ ref, name }) => ({
+          key: ref,
+          label: t('export.layoutPdf', { name }),
+          onSelect: () => graphics('pdf', ref),
+        }))
       : []),
     ...(musicXml
       ? [

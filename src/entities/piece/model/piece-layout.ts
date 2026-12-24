@@ -131,6 +131,9 @@ export const SYSTEM_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 10 }
 export const NOTE_SPACING: Range = { min: 0, max: 100, step: 5, standard: 50 }
 
 export const PITCHES = ['concert', 'written'] as const
+
+export const ANSWER_WAYS = ['shown', 'hidden'] as const
+export type AnswerWay = (typeof ANSWER_WAYS)[number]
 type Pitch = (typeof PITCHES)[number]
 
 export type LayoutKind = 'score' | 'part' | 'custom'
@@ -281,6 +284,7 @@ export interface LayoutFormat {
   readonly moves?: Moves
   readonly pitch?: Pitch
   readonly multiRests?: boolean
+  readonly answers?: AnswerWay
   readonly condense?: boolean
   readonly condenseGroups?: CondenseGroups
   readonly voices?: VoicesShown
@@ -333,6 +337,7 @@ const STANDARD_LAYOUT: FullLayout = {
   staffNames: STAFF_NAMING,
   pitch: 'concert',
   multiRests: false,
+  answers: 'shown',
 }
 
 const PART_STAFF_MM = 7.4
@@ -501,6 +506,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   if (moves) kept.moves = moves
   keep('pitch', oneOf(PITCHES, saved.pitch))
   if (typeof saved.multiRests === 'boolean') keep('multiRests', saved.multiRests)
+  keep('answers', oneOf(ANSWER_WAYS, saved.answers))
   if (Array.isArray(saved.flows)) {
     const flows = [...new Set(saved.flows)].filter(
       (flow): flow is string => typeof flow === 'string' && FLOW_ID.test(flow),
@@ -657,6 +663,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   flowBreak: v.optional(v.picklist(FLOW_BREAKS)),
   flowHeading: v.optional(v.boolean()),
   multiRests: v.optional(v.boolean()),
+  answers: v.optional(v.picklist(ANSWER_WAYS)),
   condense: v.optional(v.boolean()),
   condenseGroups: v.optional(list(list(v.pipe(v.string(), v.guard(isPlayerId))))),
   voices: v.optional(

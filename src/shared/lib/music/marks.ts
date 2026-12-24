@@ -609,6 +609,7 @@ export interface NoteMarks {
   readonly tieIn?: true
   readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]
+  readonly answers?: readonly string[]
   readonly offset?: PartOffsets
 }
 

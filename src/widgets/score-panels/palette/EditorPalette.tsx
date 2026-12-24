@@ -37,6 +37,7 @@ import { gripRelease } from './grip'
 import { BarSections } from './BarKeys'
 import { FieldKey } from './FieldKey'
 import { FlipKey } from './FlipKey'
+import { AnswerKey } from './AnswerKey'
 import { HideKey } from './HideKey'
 import { MoveMarkKeys } from './MoveMarkKeys'
 import { KeyPicker } from './KeyPicker'
@@ -119,6 +120,7 @@ function Tools({ category }: { category: PaletteCategory }) {
           <LineKeys lines={['slur']} />
           <FlipKey />
           <HideKey />
+          <AnswerKey />
           <MoveMarkKeys />
           <FieldKey field="fingering" />
         </KeyGrid>

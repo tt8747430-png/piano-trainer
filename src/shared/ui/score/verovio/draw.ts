@@ -378,7 +378,7 @@ export async function pageGraphics(
   const finished = [...(opening ? [opening.page] : []), ...pages].map((svg, at) => {
     const element = pageElement(svg, document)
     finishPage(element, score, options, (options.firstPage ?? 1) + at - (opening ? 1 : 0))
-    markHidden(element, score, false)
+    markHidden(element, score, { shown: false, answers: false })
     for (const mark of element.querySelectorAll('.mark-not-printed, .note-shape')) mark.remove()
     element.setAttribute('xmlns', SVG)
     element.setAttribute('width', `${options.page.width}mm`)

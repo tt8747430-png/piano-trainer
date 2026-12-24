@@ -24,7 +24,7 @@ export class ChordSymbolError extends Error {
 
 const normalise = (suffix: string): string =>
   suffix.replaceAll('♭', 'b').replaceAll('♯', '#').replaceAll('−', '-')
-export type ChordLook = 'bracketed' | 'hidden'
+export type ChordLook = 'bracketed' | 'hidden' | 'answer'
 
 export const lookedSymbol = (text: string, look: ChordLook | undefined): string =>
   look === 'bracketed' ? `(${text})` : text

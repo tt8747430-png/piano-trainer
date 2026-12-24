@@ -5,7 +5,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { Plus } from 'lucide-react'
+import { GraduationCap, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   hasFlows,
@@ -36,6 +36,7 @@ import {
   useLayoutGroups,
   type CustomLayout,
   PITCHES,
+  ANSWER_WAYS,
   playersOf,
   staffNamesOf,
   usePlayerNames,
@@ -120,6 +121,7 @@ const printedChords = (print: ChordPrint): string[] => [
 
 type Group =
   | 'pitch'
+  | 'answers'
   | 'condensing'
   | 'voices'
   | 'stems'
@@ -695,6 +697,24 @@ export function LayoutPanel() {
     })
     setOf(`custom:${newCustomId(draft.layouts)}`)
   }
+  const studentCopy = () => {
+    const id = newCustomId(draft.layouts)
+    const name = newCustomName(draft.layouts, t('layout.studentCopy'))
+    actions.dispatch({
+      type: 'customLayout',
+      edit: {
+        kind: 'add',
+        name,
+        players: shown.players.map((player) => player.id),
+        format: { ...format, answers: 'hidden' },
+      },
+    })
+    setOf(`custom:${id}`)
+    sayUndo(t('layout.studentCopyMade', { name }), () => {
+      actions.dispatch({ type: 'customLayout', edit: { kind: 'remove', id } })
+      setOf(ref)
+    })
+  }
   const layout = { ...shown.full, ...fullNotation(draft.notation) }
   const pageText = pageTextOf([draft.styles, layout.styles])
   const playerNames = usePlayerNames(draft)
@@ -810,6 +830,10 @@ export function LayoutPanel() {
         <Plus aria-hidden data-icon="inline-start" />
         {t('layout.custom.add')}
       </Button>
+      <Button variant="ghost" className="-my-1 -ms-3 h-10 self-start px-3" onClick={studentCopy}>
+        <GraduationCap aria-hidden data-icon="inline-start" />
+        {t('layout.studentCopy')}
+      </Button>
       {custom ? <CustomFields custom={custom} players={players} nameOf={nameOf} /> : null}
       <div className="flex flex-col">
         {fold(
@@ -892,6 +916,19 @@ export function LayoutPanel() {
               label: t(`layout.voiceRestChoices.${each}`),
             }))}
             onChange={(voiceRests) => setRule({ voiceRests })}
+          />,
+        )}
+        {fold(
+          'answers',
+          t(`layout.answerWays.${layout.answers}`),
+          <TitledSegmented
+            label={t('layout.answers')}
+            value={layout.answers}
+            options={ANSWER_WAYS.map((each) => ({
+              value: each,
+              label: t(`layout.answerWays.${each}`),
+            }))}
+            onChange={(answers) => set({ answers })}
           />,
         )}
         {fold(

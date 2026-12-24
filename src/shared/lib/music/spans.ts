@@ -17,6 +17,7 @@ interface SpanCommon<At> {
   readonly from: At
   readonly to: At
   readonly hidden?: true
+  readonly answer?: true
   readonly offset?: PartOffsets
 }
 

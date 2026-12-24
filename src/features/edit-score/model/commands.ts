@@ -1,6 +1,12 @@
 import type { ParseKeys } from 'i18next'
 import type { EditorLetters } from '@/entities/settings'
-import { BEAM_MARKS, NOTEHEADS, type Articulation, type BeamMark } from '@/shared/lib/music'
+import {
+  BEAM_MARKS,
+  NOTEHEADS,
+  type Articulation,
+  type BeamMark,
+  type ChordLook,
+} from '@/shared/lib/music'
 import { NOTE_VOICES, type NoteVoice } from '@/shared/lib/music/voice'
 import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@/shared/lib/notation'
 import type { ShortcutScope } from '@/shared/lib/shortcuts'
@@ -31,7 +37,8 @@ import {
   systemBreaksScope,
 } from './form-edits'
 import { lineDrawn, type Line } from './lines'
-import { hideable, isHidden, markOffsetOf, nudgeable } from './mark-edits'
+import { isMarkIn, markFlaggable, markOffsetOf, nudgeable } from './mark-edits'
+import { answerState } from './answers'
 import { markOn } from './mark-on'
 import { characterFlagsOf, type MarkChoice, type TextFlag } from './marks'
 import {
@@ -544,7 +551,7 @@ const TEXT_FLAGS = [
   { flag: 'textBelow', id: 'score/text-below', label: 'words.below' },
 ] as const satisfies readonly { flag: TextFlag; id: string; label: EditorText }[]
 
-const chordLooks = (look: 'bracketed' | 'hidden') => (editor: EditorState) => {
+const chordLooks = (look: ChordLook) => (editor: EditorState) => {
   const chosen = chordToLook(editor)
   return when(chosen !== undefined, 'reason.noChordSymbol', chosen?.look === look)
 }
@@ -576,10 +583,16 @@ const meets = (fit: 'extend' | 'shorten') => (editor: EditorState) =>
 
 const hiding = (editor: EditorState): CommandState => {
   const chord = editor.layer === 'chords' && editor.mark === null ? chordToLook(editor) : undefined
-  const can = hideable(editor.mark) || chord !== undefined
+  const can = markFlaggable(editor.mark) || chord !== undefined
   const hidden =
-    (editor.mark !== null && isHidden(editor.draft, editor.mark)) || chord?.look === 'hidden'
+    (editor.mark !== null && isMarkIn(editor.draft, editor.mark, 'hidden')) ||
+    chord?.look === 'hidden'
   return when(can, 'reason.noHide', hidden)
+}
+
+const answering = (editor: EditorState): CommandState => {
+  const { can, on } = answerState(editor)
+  return when(can, 'reason.noAnswer', on)
 }
 
 const dynamicsChosen = (editor: EditorState) =>
@@ -804,6 +817,22 @@ export const COMMAND_LIST = [
       keys: key('KeyH', 'H', { shift: true, mod: true }),
       state: hiding,
     },
+  ),
+  edit(
+    'score/answer',
+    'answer.mark',
+    { type: 'answer' },
+    {
+      description: 'shortcuts.answer',
+      keys: key('KeyH', 'H', { alt: true, mod: true }),
+      state: answering,
+    },
+  ),
+  edit(
+    'score/lyrics-answer',
+    'properties.lyricsAnswer',
+    { type: 'answer', of: 'lyrics' },
+    { state: (editor) => when(spelt(editor), 'reason.chooseNote') },
   ),
   edit(
     'score/reset-position',
@@ -1569,6 +1598,14 @@ export const COMMAND_LIST = [
     { type: 'chordLook', look: 'hidden' },
     {
       state: chordLooks('hidden'),
+    },
+  ),
+  edit(
+    'score/answer-chord',
+    'answer.mark',
+    { type: 'chordLook', look: 'answer' },
+    {
+      state: chordLooks('answer'),
     },
   ),
   edit(

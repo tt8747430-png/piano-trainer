@@ -132,7 +132,7 @@ import {
   beamEndRaised,
   stemLengthened,
   tupletSided,
-  toggleHidden,
+  markSetToggled,
   unmark,
   type MarkRef,
 } from './mark-edits'
@@ -148,6 +148,7 @@ import {
   notesAt,
   respellNotes,
   courtesyNotes,
+  answerNotes,
   removeAccidentals,
   splitNotes,
   meetNext,
@@ -465,6 +466,7 @@ const ACROSS_STAVES: ReadonlySet<EditorAction['type']> = new Set([
   'notehead',
   'stem',
   'hide',
+  'answer',
   'tie',
   'fingers',
   'transformScale',
@@ -647,9 +649,11 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
       const stepped = intensityStepped(state.draft, mark, action.direction)
       return stepped === state.draft ? state : commit(state, stepped, { mark, struck: null })
     }
-    case 'hide': {
-      const hidden = toggleHidden(state.draft, mark)
-      return hidden === state.draft ? state : commit(state, hidden, { mark, struck: null })
+    case 'hide':
+    case 'answer': {
+      const set = action.type === 'hide' ? 'hidden' : 'answers'
+      const flagged = markSetToggled(state.draft, mark, set)
+      return flagged === state.draft ? state : commit(state, flagged, { mark, struck: null })
     }
     case 'flip': {
       const side = mark.curve === 'above' ? 'below' : 'above'
@@ -1232,6 +1236,10 @@ function reduced(state: EditorState, action: Keyed): EditorState {
             },
             chosenSpan,
           )
+    case 'answer':
+      return layer === 'chords'
+        ? chordLooked(state, 'answer')
+        : noteEdit(state, (d, l, w) => answerNotes(d, l, w, action.of ?? 'notes'))
     case 'nudge':
     case 'placement':
     case 'placeMark':

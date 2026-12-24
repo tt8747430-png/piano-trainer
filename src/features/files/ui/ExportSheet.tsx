@@ -10,10 +10,10 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { entryTitles, type Piece } from '@/entities/piece'
+import { entryTitles, type LayoutRef, type Piece } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { type Paint, Row, Sheet, SheetContent } from '@/shared/ui'
-import { useSongExport } from './use-song-export'
+import { useSongExport, type ExportLayout } from './use-song-export'
 import type { MusicXmlFormat } from '../model/export-music-xml'
 import {
   GRAPHICS_FORMATS,
@@ -28,8 +28,9 @@ export interface ExportFiles {
   readonly midiAligned?: (() => void) | undefined
   readonly lyrics?: (() => void) | undefined
   readonly audio?: ((click?: boolean) => void) | undefined
-  readonly graphics?: ((format: GraphicsFormat) => void) | undefined
+  readonly graphics?: ((format: GraphicsFormat, ref?: LayoutRef) => void) | undefined
   readonly parts?: boolean | undefined
+  readonly layouts?: readonly ExportLayout[] | undefined
 }
 
 interface Row {
@@ -52,6 +53,15 @@ function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () => void 
   const rows: Row[] = [
     ...(files.graphics
       ? PDF_FORMATS.filter((format) => files.parts === true || format !== 'parts').map(graphicsRow)
+      : []),
+    ...(files.graphics
+      ? (files.layouts ?? []).map(({ ref, name }): Row => ({
+          key: ref,
+          title: t('export.layoutPdf', { name }),
+          icon: FileText,
+          paint: 'grass',
+          onSelect: () => files.graphics?.('pdf', ref),
+        }))
       : []),
     ...(files.musicXml
       ? [

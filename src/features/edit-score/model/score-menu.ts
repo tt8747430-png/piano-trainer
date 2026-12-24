@@ -131,6 +131,7 @@ export const CHOSEN_MENU: MenuGroups = [
         'score/rename-chord',
         'score/chord-brackets',
         'score/hide-chord',
+        'score/answer-chord',
         'score/numeral',
         'score/nashville',
         'score/realize',
@@ -175,7 +176,7 @@ export const CHOSEN_MENU: MenuGroups = [
     },
   ],
   [
-    ...run('score/flip', 'score/hide'),
+    ...run('score/flip', 'score/hide', 'score/answer'),
     {
       sub: 'scoreMenu.dynamics',
       entries: run('score/intensity-up', 'score/intensity-down', 'score/align-dynamics'),

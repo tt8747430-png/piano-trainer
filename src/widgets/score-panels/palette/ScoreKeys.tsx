@@ -41,6 +41,7 @@ import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { KeysWait } from '@/shared/ui'
 import { SMUFL, SmuflGlyph, type SmuflName } from '@/shared/ui/smufl'
+import { AnswerKey } from './AnswerKey'
 import { useNotesChosen } from './use-notes-chosen'
 import { FieldKey } from './FieldKey'
 import { CodaSign } from './palette-icons'
@@ -163,7 +164,7 @@ function RenameChordKey() {
   )
 }
 
-function ChordLookKey({ look }: { look: ChordLook }) {
+function ChordLookKey({ look }: { look: Exclude<ChordLook, 'answer'> }) {
   return (
     <CommandKey command={look === 'hidden' ? 'score/hide-chord' : 'score/chord-brackets'}>
       {look === 'hidden' ? (
@@ -569,6 +570,7 @@ export function TextKeys() {
       <RenameChordKey />
       <ChordLookKey look="bracketed" />
       <ChordLookKey look="hidden" />
+      <AnswerKey />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
         <NumeralKey />
         <NashvilleKey />
