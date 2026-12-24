@@ -248,7 +248,8 @@ const sameParts = (a: ChordParts, b: ChordParts): boolean =>
   a.seventh === b.seventh &&
   a.added.join() === b.added.join() &&
   a.alterations.join() === b.alterations.join() &&
-  a.noFifth === b.noFifth
+  a.noFifth === b.noFifth &&
+  a.noThird === b.noThird
 
 export function readSuffixParts(suffix: string): ChordParts | null {
   const said = wordsOf(suffix)
@@ -256,7 +257,8 @@ export function readSuffixParts(suffix: string): ChordParts | null {
   const alterations = new Set(said.alterations)
   const [first, ...more] = said.numbers
   const fifthAlone = first === 5 && more.length === 0
-  const marked = triadOf(said, alterations)
+  const noThird = said.power && !fifthAlone && first !== undefined
+  const marked = triadOf(noThird ? { ...said, power: false } : said, alterations)
   const triad = fifthAlone ? (marked === 'maj' && alterations.size === 0 ? 'power' : null) : marked
   if (!triad) return null
   let size: BuiltSize = 5
@@ -286,6 +288,7 @@ export function readSuffixParts(suffix: string): ChordParts | null {
       [...alterations].some((written) => ALTERATION_OF.get(written) === each),
     ),
     ...(said.noFifth ? { noFifth: true } : {}),
+    ...(noThird ? { noThird: true } : {}),
   }
   const readAll = [...alterations].every((written) => ALTERATION_OF.has(written))
   return readAll && sameParts(fitParts(parts), parts) ? parts : null

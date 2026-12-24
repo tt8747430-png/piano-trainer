@@ -114,31 +114,7 @@
     },
     "voicing": {
       "label": "Voicing",
-      "labelled": "Voicing: {{voicing}}",
-      "names": {
-        "close": "Close position",
-        "drop2": "Drop 2",
-        "drop3": "Drop 3",
-        "drop24": "Drop 2 and 4",
-        "shell": "Shell",
-        "rootlessA": "Rootless A",
-        "rootlessB": "Rootless B",
-        "locked": "Locked hands",
-        "soWhat": "So What",
-        "quartal": "Quartal"
-      },
-      "captions": {
-        "close": "Close",
-        "drop2": "Drop 2",
-        "drop3": "Drop 3",
-        "drop24": "Drop 2 and 4",
-        "shell": "Shell",
-        "rootlessA": "Rootless A",
-        "rootlessB": "Rootless B",
-        "locked": "Locked",
-        "soWhat": "So What",
-        "quartal": "Quartal"
-      }
+      "labelled": "Voicing: {{voicing}}"
     },
     "practiseIn": "Practise {{chord}} in the Player",
     "practiseThese": "Practise these chords in the Player",
@@ -426,18 +402,8 @@
       "save": "Save"
     },
     "kind": {
-      "quartal": "quartal",
-      "soWhat": "So What",
-      "shell": "shell",
-      "drop2": "drop 2",
-      "drop3": "drop 3",
-      "drop24": "drop 2 and 4",
-      "close": "close",
       "open": "open",
-      "rootless": "rootless",
-      "rootlessA": "rootless A",
-      "rootlessB": "rootless B",
-      "locked": "locked hands"
+      "rootless": "rootless"
     },
     "major": "Major",
     "unnamed": "Voicing",
@@ -529,19 +495,7 @@
     "scaleShownDetail": "Marks the key’s scale on every octave of the keyboard, each key with its note.",
     "slash": "Slash chords for inversions",
     "bass": "{{note}} in the bass",
-    "voicing": {
-      "quartal": "Stacked 4ths",
-      "soWhat": "So What voicing",
-      "shell": "Shell voicing",
-      "drop2": "Drop 2",
-      "drop3": "Drop 3",
-      "drop24": "Drop 2 and 4",
-      "close": "Close voicing",
-      "open": "Open voicing",
-      "rootlessA": "Rootless A",
-      "rootlessB": "Rootless B",
-      "locked": "Locked hands"
-    },
+    "openVoicing": "Open voicing",
     "altered": "Altered dominant: {{symbol}}",
     "simpleNames": "Simple chord names only",
     "simpleNamesHow": "Other names for the chord leave out slash chords and extended or altered readings"

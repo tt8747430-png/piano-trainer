@@ -33,6 +33,7 @@ export interface ChordParts {
   readonly added: readonly AddedTone[]
   readonly alterations: readonly Alteration[]
   readonly noFifth?: true
+  readonly noThird?: true
 }
 
 export interface BuiltChord {
@@ -169,6 +170,9 @@ const DEFAULT_SEVENTH: Seventh = 'minor'
 
 const OMITS_FIFTH: readonly Triad[] = ['maj', 'min', 'sus2', 'sus4']
 
+const omitsThird = (parts: ChordParts): boolean =>
+  parts.noThird === true && parts.noFifth !== true && parts.triad === 'maj' && parts.size > 5
+
 const WRITTEN_ADDS: Readonly<Partial<Record<Triad, readonly AddedTone[]>>> = {
   maj: ['add13'],
   min: ['add13'],
@@ -207,6 +211,7 @@ export function fitParts(parts: ChordParts): ChordParts {
     ...fitted,
     alterations: alterations.filter((each) => !added.some((tone) => crosses(tone, each))),
     ...(noFifth ? { noFifth: true } : {}),
+    ...(omitsThird(parts) ? { noThird: true } : {}),
   }
 }
 
@@ -227,6 +232,7 @@ export function builtIntervals(parts: ChordParts): LabelledInterval[] {
   }
   for (const tone of parts.added) names.add(ADDED_INTERVAL[tone])
   if (parts.noFifth) names.delete('P5')
+  if (parts.noThird) names.delete('M3')
   return [...names].map((name) => INTERVALS[name]).sort((a, b) => a.semitones - b.semitones)
 }
 
@@ -276,19 +282,18 @@ function alteredSuffix(parts: ChordParts, trail: string): { trail: string; alter
   return { trail: own, altered: `(${signs.join(',')})` }
 }
 
-const OMIT_FIFTH = 'omit5'
-
-function withoutFifth(suffix: string): string {
-  if (suffix === '') return OMIT_FIFTH
-  return suffix.endsWith(')') ? `${suffix.slice(0, -1)},${OMIT_FIFTH})` : `${suffix}(${OMIT_FIFTH})`
+function leavingOut(suffix: string, omitted: 'omit3' | 'omit5'): string {
+  if (suffix === '') return omitted
+  return suffix.endsWith(')') ? `${suffix.slice(0, -1)},${omitted})` : `${suffix}(${omitted})`
 }
 
 function ruleSuffix(parts: ChordParts): string {
-  const suffix = keptFifthSuffix(parts)
-  return parts.noFifth ? withoutFifth(suffix) : suffix
+  const suffix = fullSuffix(parts)
+  if (parts.noThird) return leavingOut(suffix, 'omit3')
+  return parts.noFifth ? leavingOut(suffix, 'omit5') : suffix
 }
 
-function keptFifthSuffix(parts: ChordParts): string {
+function fullSuffix(parts: ChordParts): string {
   if (parts.size === 5) return triadRuleSuffix(parts)
   const named = seventhName([
     ...triadSemitones(parts.triad),

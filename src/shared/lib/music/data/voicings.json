@@ -1,42 +1,279 @@
 {
-  "$comment": "How each voicing is built. 'build': close (the chord stacked from its bass above middle C), dropped (a close four-note chord from middle C with the voices 'drop', counted from the top, an octave down in the left hand), doubled (that close chord with its top doubled an octave down), chordTones (the 'tones' close above the root from 'lowest'), rootless (3rd, 5th or 13th, 7th and 9th from 'lowest', starting on the 3rd or the 7th), stack (the 'intervals' above the root at the key 'steps' from 'lowest', the first 'leftHand' in the left hand, or a 'bass' root under them). 'needs': what the chord must have; 'takesInversion': whether the voicing turns with the chord's inversion. Mark Levine, The Jazz Piano Book, chs. 2-5 and 11.",
-  "close": { "build": "close", "takesInversion": true },
-  "drop2": { "build": "dropped", "needs": ["fourNotes"], "drop": [2], "takesInversion": true },
-  "drop3": { "build": "dropped", "needs": ["fourNotes"], "drop": [3], "takesInversion": true },
-  "drop24": { "build": "dropped", "needs": ["fourNotes"], "drop": [2, 4], "takesInversion": true },
+  "$comment": "How each voicing is built. 'build': close (the chord stacked from its bass above middle C), dropped (a close chord of three or four notes from middle C: first the voices 'borrow', counted from the top, move a step up the chord's 'scale', then the voices 'drop' go an octave down in the left hand), doubled (that close chord with its top doubled an octave down), chordTones (the 'tones' close above the root from 'lowest'), rootless (3rd, 5th or 13th, 7th and 9th from 'lowest', starting on 'startsOn', on 'dominantStartsOn' for a dominant), stack (the 'intervals' above the root at the key 'steps' from 'lowest', the first 'leftHand' in the left hand). A 'bass' puts the root under a rootless or stack voicing, in the left hand. 'needs': what the chord must have; 'takesInversion': whether the voicing turns with the chord's inversion; 'name', 'caption' and 'inText': its name on its own, under its button and inside a line. Mark Levine, The Jazz Piano Book, chs. 2-5 and 11. gospel9 and gospel11: Hear and Play, 'Gospel pianists: don't leave home without these chords' and 'Eleven left hand voicings'. Drop 2 of a triad: Hear and Play, '16 ways to voice major chords for gospel', and Gospel Piano Coach, 'Master gospel drop 2 lead-in chords'. borrowed: The Barry Book, ch. 6.2, ex. 36; its drop 2: the same chord dropped as freejazzlessons.com's Barry Harris lesson drops C6.",
+  "close": {
+    "name": {
+      "en": "Close position",
+      "ru": "Тесное расположение"
+    },
+    "caption": {
+      "en": "Close",
+      "ru": "Тесное"
+    },
+    "inText": {
+      "en": "close",
+      "ru": "тесное"
+    },
+    "build": "close",
+    "takesInversion": true
+  },
+  "drop2": {
+    "name": {
+      "en": "Drop 2",
+      "ru": "Drop 2"
+    },
+    "caption": {
+      "en": "Drop 2",
+      "ru": "Drop 2"
+    },
+    "inText": {
+      "en": "drop 2",
+      "ru": "drop 2"
+    },
+    "build": "dropped",
+    "needs": ["upToFourNotes"],
+    "drop": [2],
+    "takesInversion": true
+  },
+  "drop3": {
+    "name": {
+      "en": "Drop 3",
+      "ru": "Drop 3"
+    },
+    "caption": {
+      "en": "Drop 3",
+      "ru": "Drop 3"
+    },
+    "inText": {
+      "en": "drop 3",
+      "ru": "drop 3"
+    },
+    "build": "dropped",
+    "needs": ["fourNotes"],
+    "drop": [3],
+    "takesInversion": true
+  },
+  "drop24": {
+    "name": {
+      "en": "Drop 2 and 4",
+      "ru": "Drop 2+4"
+    },
+    "caption": {
+      "en": "Drop 2 and 4",
+      "ru": "Drop 2+4"
+    },
+    "inText": {
+      "en": "drop 2 and 4",
+      "ru": "drop 2+4"
+    },
+    "build": "dropped",
+    "needs": ["fourNotes"],
+    "drop": [2, 4],
+    "takesInversion": true
+  },
   "shell": {
+    "name": {
+      "en": "Shell",
+      "ru": "Каркас"
+    },
+    "caption": {
+      "en": "Shell",
+      "ru": "Каркас"
+    },
+    "inText": {
+      "en": "shell",
+      "ru": "каркас"
+    },
     "build": "chordTones",
     "needs": ["third", "seventh"],
     "tones": ["root", "3rd", "7th"],
     "lowest": 48
   },
   "rootlessA": {
+    "name": {
+      "en": "Rootless A",
+      "ru": "Без основного тона, тип A"
+    },
+    "caption": {
+      "en": "Rootless A",
+      "ru": "Без осн. A"
+    },
+    "inText": {
+      "en": "rootless A",
+      "ru": "без основного тона, тип A"
+    },
     "build": "rootless",
     "needs": ["third", "seventh"],
     "startsOn": "3rd",
-    "lowest": 50
+    "lowest": 50,
+    "dominantStartsOn": "7th"
   },
   "rootlessB": {
+    "name": {
+      "en": "Rootless B",
+      "ru": "Без основного тона, тип B"
+    },
+    "caption": {
+      "en": "Rootless B",
+      "ru": "Без осн. B"
+    },
+    "inText": {
+      "en": "rootless B",
+      "ru": "без основного тона, тип B"
+    },
     "build": "rootless",
     "needs": ["third", "seventh"],
     "startsOn": "7th",
-    "lowest": 50
+    "lowest": 50,
+    "dominantStartsOn": "3rd"
   },
-  "locked": { "build": "doubled", "needs": ["fourNotes"], "takesInversion": true },
+  "locked": {
+    "name": {
+      "en": "Locked hands",
+      "ru": "Сомкнутые руки"
+    },
+    "caption": {
+      "en": "Locked",
+      "ru": "Сомкнутые"
+    },
+    "inText": {
+      "en": "locked hands",
+      "ru": "сомкнутые руки"
+    },
+    "build": "doubled",
+    "needs": ["fourNotes"],
+    "takesInversion": true
+  },
   "soWhat": {
+    "name": {
+      "en": "So What",
+      "ru": "So What"
+    },
+    "caption": {
+      "en": "So What",
+      "ru": "So What"
+    },
+    "inText": {
+      "en": "So What",
+      "ru": "So What"
+    },
     "build": "stack",
     "needs": ["dorian"],
-    "intervals": { "any": ["M9", "P5", "r", "P11", "M13"] },
+    "intervals": {
+      "any": ["M9", "P5", "r", "P11", "M13"]
+    },
     "steps": [0, 5, 10, 15, 19],
     "leftHand": 2,
     "lowest": 50
   },
   "quartal": {
+    "name": {
+      "en": "Quartal",
+      "ru": "Квартовое расположение"
+    },
+    "caption": {
+      "en": "Quartal",
+      "ru": "Квартовое"
+    },
+    "inText": {
+      "en": "quartal",
+      "ru": "квартовое"
+    },
     "build": "stack",
     "needs": ["third", "quartal"],
-    "intervals": { "major": ["M3", "M13", "M9"], "minor": ["P11", "m7", "m3"] },
+    "intervals": {
+      "major": ["M3", "M13", "M9"],
+      "minor": ["P11", "m7", "m3"]
+    },
     "steps": [0, 5, 10],
     "bass": 48,
     "lowest": 60
+  },
+  "gospel9": {
+    "name": {
+      "en": "Gospel 9th",
+      "ru": "Госпел, нонаккорд"
+    },
+    "caption": {
+      "en": "Gospel 9th",
+      "ru": "Госпел 9"
+    },
+    "inText": {
+      "en": "gospel",
+      "ru": "госпел"
+    },
+    "build": "rootless",
+    "needs": ["third", "seventh"],
+    "startsOn": "7th",
+    "dominantStartsOn": "7th",
+    "bass": 41,
+    "lowest": 55
+  },
+  "gospel11": {
+    "name": {
+      "en": "Gospel 11th",
+      "ru": "Госпел, ундецимаккорд"
+    },
+    "caption": {
+      "en": "Gospel 11th",
+      "ru": "Госпел 11"
+    },
+    "inText": {
+      "en": "gospel",
+      "ru": "госпел"
+    },
+    "build": "stack",
+    "needs": ["third", "seventh", "dorian"],
+    "intervals": {
+      "any": ["r", "P5", "M9", "m3", "m7", "M9", "P11"]
+    },
+    "steps": [0, 7, 14, 15, 22, 26, 29],
+    "leftHand": 3,
+    "lowest": 41
+  },
+  "borrowed": {
+    "name": {
+      "en": "Borrowed note",
+      "ru": "С заимствованным звуком"
+    },
+    "caption": {
+      "en": "Borrowed",
+      "ru": "Заимств."
+    },
+    "inText": {
+      "en": "borrowed note",
+      "ru": "с заимствованным звуком"
+    },
+    "build": "dropped",
+    "needs": ["sixth"],
+    "scale": {
+      "major": "sixthDiminished",
+      "minor": "minorSixthDiminished"
+    },
+    "borrow": [1],
+    "drop": [],
+    "takesInversion": true
+  },
+  "borrowedDrop2": {
+    "name": {
+      "en": "Borrowed note, drop 2",
+      "ru": "С заимствованным звуком, drop 2"
+    },
+    "caption": {
+      "en": "Borrowed",
+      "ru": "Заимств."
+    },
+    "inText": {
+      "en": "borrowed note, drop 2",
+      "ru": "с заимствованным звуком, drop 2"
+    },
+    "build": "dropped",
+    "needs": ["sixth"],
+    "scale": {
+      "major": "sixthDiminished",
+      "minor": "minorSixthDiminished"
+    },
+    "borrow": [1],
+    "drop": [2],
+    "takesInversion": true
   }
 }

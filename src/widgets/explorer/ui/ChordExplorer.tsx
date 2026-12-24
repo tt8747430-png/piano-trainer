@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { recordKeyPractised } from '@/features/progress'
 import { chordShown, useShownKeys } from '@/features/playback'
+import { useVoicingName } from '@/shared/i18n'
 import { printedSymbol, writtenSymbol, VOICINGS, voicingBar } from '@/shared/lib/music'
 import { HANDS, chordSounds, chordsInTurn, turnStarts } from '@/shared/lib/schedule'
 import { usePlay, usePlayback } from '@/shared/lib/services'
@@ -48,6 +49,7 @@ export function ChordExplorer({
   onChange: (view: ChordView) => void
 }) {
   const { t } = useTranslation(['music', 'practice', 'common'])
+  const voicingName = useVoicingName()
   const play = usePlay()
   const playback = usePlayback<string>()
   const { chord: built, placed, fingers } = useMemo(() => viewChord(chord), [chord])
@@ -190,9 +192,9 @@ export function ChordExplorer({
             render={
               <FloatingPiece
                 label={t('practice:chords.voicing.labelled', {
-                  voicing: t(`practice:chords.voicing.names.${chord.voicing}`),
+                  voicing: voicingName(chord.voicing),
                 })}
-                caption={t(`practice:chords.voicing.captions.${chord.voicing}`)}
+                caption={voicingName(chord.voicing, 'caption')}
               >
                 <VoicingPicture placed={placed} />
               </FloatingPiece>
@@ -201,7 +203,7 @@ export function ChordExplorer({
             actions={VOICINGS.filter((voicing) => !voicingBar(built.tones, voicing)).map(
               (voicing) => ({
                 key: voicing,
-                label: t(`practice:chords.voicing.names.${voicing}`),
+                label: voicingName(voicing),
                 checked: chord.voicing === voicing,
                 onSelect: () => change({ voicing }),
               }),

@@ -3,20 +3,35 @@ import { INTERVALS, isIntervalName, type IntervalName } from './interval'
 import { MIDDLE_C } from './keyboard'
 import { closeFrom, placeChord, type PlacedChord, type PlacedTone } from './place'
 import { midi, pitchClass, type Midi } from './pitch'
-import { scaleIntervals } from './scale'
+import type { InBothLanguages, Language } from './language'
+import { scaleIntervals, spellScale, type ScaleKind } from './scale'
 import { CHORD_ROLES, toneAbove, type ChordRole, type Tone } from './tone'
 
 const BUILDS = ['close', 'dropped', 'doubled', 'chordTones', 'rootless', 'stack'] as const
 type Build = (typeof BUILDS)[number]
 
-const NEEDS = ['fourNotes', 'third', 'seventh', 'dorian', 'quartal'] as const
+const NEEDS = [
+  'fourNotes',
+  'upToFourNotes',
+  'third',
+  'seventh',
+  'sixth',
+  'dorian',
+  'quartal',
+] as const
 type Need = (typeof NEEDS)[number]
 
-export type VoicingBar = 'fourNotes' | 'noThird' | 'noSeventh' | 'notDorian' | 'notQuartal'
+export type VoicingBar =
+  'fourNotes' | 'upToFourNotes' | 'noThird' | 'noSeventh' | 'notSixth' | 'notDorian' | 'notQuartal'
 
 interface Stack {
   readonly major: readonly IntervalName[]
   readonly minor: readonly IntervalName[]
+}
+
+interface BorrowedFrom {
+  readonly major: ScaleKind
+  readonly minor: ScaleKind
 }
 
 export interface VoicingRecipe {
@@ -24,8 +39,11 @@ export interface VoicingRecipe {
   readonly needs: readonly Need[]
   readonly takesInversion: boolean
   readonly drop: readonly number[]
+  readonly borrow: readonly number[]
+  readonly scale?: BorrowedFrom
   readonly tones: readonly ChordRole[]
   readonly startsOn: ChordRole
+  readonly dominantStartsOn: ChordRole
   readonly stack: Stack
   readonly steps: readonly number[]
   readonly leftHand: number
@@ -55,6 +73,23 @@ const intervalNames = (names: unknown, voicing: string): IntervalName[] =>
       : fail(voicing, `has no interval ${String(name)}`),
   )
 
+function scaleNamed(name: unknown, voicing: string): ScaleKind {
+  if (typeof name !== 'string') return fail(voicing, 'names no scale to borrow from')
+  scaleIntervals(name)
+  return name
+}
+
+function readScale(value: unknown, voicing: string): { scale?: BorrowedFrom } {
+  if (typeof value !== 'object' || value === null) return {}
+  const written: Readonly<Record<string, unknown>> = Object.fromEntries(Object.entries(value))
+  return {
+    scale: {
+      major: scaleNamed(written['major'], voicing),
+      minor: scaleNamed(written['minor'], voicing),
+    },
+  }
+}
+
 function readRecipe(voicing: string, row: Record<string, unknown>): VoicingRecipe {
   const list = (key: string): readonly unknown[] => {
     const value = row[key]
@@ -64,6 +99,16 @@ function readRecipe(voicing: string, row: Record<string, unknown>): VoicingRecip
     const value = row[key]
     return typeof value === 'number' ? value : otherwise
   }
+  const voices = (key: string): number[] =>
+    list(key).map((voice) =>
+      typeof voice === 'number' && voice >= 1 && voice <= 4
+        ? voice
+        : fail(voicing, `has no voice to ${key}`),
+    )
+  const borrow = voices('borrow')
+  const scale = readScale(row['scale'], voicing)
+  if (borrow.length > 0 && !scale.scale) fail(voicing, 'borrows from no scale')
+  const startsOn = oneOf(CHORD_ROLES, row['startsOn'] ?? 'root', voicing)
   const written = row['intervals']
   const intervals: Readonly<Record<string, unknown>> =
     typeof written === 'object' && written !== null
@@ -75,13 +120,12 @@ function readRecipe(voicing: string, row: Record<string, unknown>): VoicingRecip
     build: oneOf(BUILDS, row['build'], voicing),
     needs: list('needs').map((need) => oneOf(NEEDS, need, voicing)),
     takesInversion: row['takesInversion'] === true,
-    drop: list('drop').map((voice) =>
-      typeof voice === 'number' && voice >= 1 && voice <= 4
-        ? voice
-        : fail(voicing, 'drops no voice'),
-    ),
+    drop: voices('drop'),
+    borrow,
+    ...scale,
     tones: list('tones').map((role) => oneOf(CHORD_ROLES, role, voicing)),
-    startsOn: oneOf(CHORD_ROLES, row['startsOn'] ?? 'root', voicing),
+    startsOn,
+    dominantStartsOn: oneOf(CHORD_ROLES, row['dominantStartsOn'] ?? startsOn, voicing),
     stack: {
       major: any ?? intervalNames(intervals['major'], voicing),
       minor: any ?? intervalNames(intervals['minor'], voicing),
@@ -101,6 +145,17 @@ const RECIPES: ReadonlyMap<Voicing, VoicingRecipe> = new Map(
   ),
 )
 
+export type VoicingForm = 'name' | 'caption' | 'inText'
+
+export const voicingName = (
+  voicing: Voicing,
+  language: Language,
+  form: VoicingForm = 'name',
+): string => {
+  const written: InBothLanguages = recipeRows[voicing][form]
+  return written[language]
+}
+
 export const VOICINGS: readonly Voicing[] = [...RECIPES.keys()]
 
 export const isVoicing = (value: unknown): value is Voicing =>
@@ -116,6 +171,7 @@ export const voicingTakesInversion = (voicing: Voicing): boolean =>
 const OCTAVE = 12
 const FOUR = 4
 const MAJOR_THIRD = INTERVALS.M3.semitones
+const MAJOR_SIXTH = INTERVALS.M6.semitones
 const MINOR_SEVENTH = INTERVALS.m7.semitones
 const PERFECT_FIFTH = INTERVALS.P5.semitones
 const DORIAN: ReadonlySet<number> = new Set(scaleIntervals('dorian').map((each) => each.semitones))
@@ -142,10 +198,19 @@ function fitsDorian(tones: readonly Tone[]): boolean {
   )
 }
 
+const isSixthChord = (tones: readonly Tone[]): boolean =>
+  tones.length === FOUR &&
+  withRole(tones, '3rd') !== undefined &&
+  withRole(tones, '5th')?.semitones === PERFECT_FIFTH &&
+  tones.some((tone) => tone.semitones === MAJOR_SIXTH && tone.role === '13th')
+
 const NEED_BARS: Readonly<Record<Need, (tones: readonly Tone[]) => VoicingBar | undefined>> = {
   fourNotes: (tones) => (tones.length === FOUR ? undefined : 'fourNotes'),
+  upToFourNotes: (tones) =>
+    tones.length >= FOUR - 1 && tones.length <= FOUR ? undefined : 'upToFourNotes',
   third: (tones) => (withRole(tones, '3rd') ? undefined : 'noThird'),
   seventh: (tones) => (withRole(tones, '7th') ? undefined : 'noSeventh'),
+  sixth: (tones) => (isSixthChord(tones) ? undefined : 'notSixth'),
   dorian: (tones) => (fitsDorian(tones) ? undefined : 'notDorian'),
   quartal: (tones) => (quartalClash(tones) ? 'notQuartal' : undefined),
 }
@@ -163,7 +228,7 @@ const keyFrom = (lowest: number, pc: number): Midi => midi(lowest + pitchClass(p
 const closeAbove = (tones: readonly Tone[], start: Tone, lowest: number): PlacedTone[] =>
   closeFrom(tones, start, keyFrom(lowest, start.pitchClass))
 
-function closeFour(tones: readonly Tone[], inversion: number): PlacedTone[] {
+function closeFromMiddle(tones: readonly Tone[], inversion: number): PlacedTone[] {
   const bass = tones[inversion]
   if (!bass) throw new RangeError(`A chord of ${tones.length} notes has no inversion ${inversion}`)
   return closeAbove(tones, bass, MIDDLE_C)
@@ -173,6 +238,24 @@ const octaveDown = (placed: PlacedTone): PlacedTone => ({
   ...placed,
   midi: midi(placed.midi - OCTAVE),
 })
+
+function borrowed(
+  close: readonly PlacedTone[],
+  tones: readonly Tone[],
+  recipe: VoicingRecipe,
+): readonly PlacedTone[] {
+  const [root] = tones
+  if (!recipe.scale || !root) return close
+  const major = withRole(tones, '3rd')?.semitones === MAJOR_THIRD
+  const scale = spellScale(root.note, major ? recipe.scale.major : recipe.scale.minor)
+  return close.map((placed, i) => {
+    if (!recipe.borrow.includes(close.length - i)) return placed
+    const at = scale.findIndex((tone) => tone.pitchClass === placed.tone.pitchClass)
+    const tone = at < 0 ? undefined : scale[(at + 1) % scale.length]
+    if (!tone) throw new RangeError('A borrowed note is a step up from a note of the scale')
+    return { tone, midi: keyFrom(placed.midi, tone.pitchClass) }
+  })
+}
 
 function dropped(close: readonly PlacedTone[], fromTop: readonly number[]): PlacedChord {
   const at = new Set(fromTop.map((voice) => close.length - voice))
@@ -204,9 +287,16 @@ function rootless(tones: readonly Tone[], recipe: VoicingRecipe): PlacedTone[] {
     thirteenth ??
     (dominant && ninth.semitones === INTERVALS.M9.semitones ? above('M13') : fifths[0]) ??
     above('P5')
-  const fromThird = (recipe.startsOn === '3rd') !== dominant
-  return closeAbove([third, fifth, seventh, ninth], fromThird ? third : seventh, recipe.lowest)
+  const start = dominant ? recipe.dominantStartsOn : recipe.startsOn
+  return closeAbove(
+    [third, fifth, seventh, ninth],
+    start === '3rd' ? third : seventh,
+    recipe.lowest,
+  )
 }
+
+const bassUnder = (root: Tone, recipe: VoicingRecipe): PlacedTone[] =>
+  recipe.bass === undefined ? [] : [{ tone: root, midi: keyFrom(recipe.bass, root.pitchClass) }]
 
 function stacked(tones: readonly Tone[], recipe: VoicingRecipe): PlacedChord {
   const [root] = tones
@@ -219,9 +309,10 @@ function stacked(tones: readonly Tone[], recipe: VoicingRecipe): PlacedChord {
   if (!start) throw new RangeError('A stacked voicing has at least one note')
   const lowest = keyFrom(recipe.lowest, start.pitchClass)
   const keys = stack.map((tone, i) => ({ tone, midi: midi(lowest + (recipe.steps[i] ?? 0)) }))
-  const bass =
-    recipe.bass === undefined ? [] : [{ tone: root, midi: keyFrom(recipe.bass, root.pitchClass) }]
-  return { lh: [...bass, ...keys.slice(0, recipe.leftHand)], rh: keys.slice(recipe.leftHand) }
+  return {
+    lh: [...bassUnder(root, recipe), ...keys.slice(0, recipe.leftHand)],
+    rh: keys.slice(recipe.leftHand),
+  }
 }
 
 function chordTones(tones: readonly Tone[], recipe: VoicingRecipe): PlacedTone[] {
@@ -241,17 +332,22 @@ function built(tones: readonly Tone[], recipe: VoicingRecipe, inversion: number)
     case 'close':
       return placeChord(tones, { inversion, bothHands: false })
     case 'dropped':
-      return dropped(closeFour(tones, inversion), recipe.drop)
+      return dropped(borrowed(closeFromMiddle(tones, inversion), tones, recipe), recipe.drop)
     case 'doubled': {
-      const close = closeFour(tones, inversion)
+      const close = closeFromMiddle(tones, inversion)
       const top = close.at(-1)
       if (!top) throw new RangeError('Locked hands need a close chord')
       return { lh: [octaveDown(top)], rh: close }
     }
     case 'chordTones':
       return { lh: chordTones(tones, recipe), rh: [] }
-    case 'rootless':
-      return { lh: rootless(tones, recipe), rh: [] }
+    case 'rootless': {
+      const [root] = tones
+      const upper = rootless(tones, recipe)
+      return root && recipe.bass !== undefined
+        ? { lh: bassUnder(root, recipe), rh: upper }
+        : { lh: upper, rh: [] }
+    }
     case 'stack':
       return stacked(tones, recipe)
   }
