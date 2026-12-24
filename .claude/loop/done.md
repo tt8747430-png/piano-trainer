@@ -494,3 +494,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [last-barline] The barline at the end of a line is no longer cut off at the page's edge, 2026-12-24
 - [x] [words-over-hairpin] Words under a hairpin move down with it when the dynamics are lined up, 2026-12-24
 - [x] [line-bleed] Marks and words just outside a line's box are drawn whole in the player, 2026-12-24
+- [x] [screen-tour] 55 screens walked on laptop (en) and phone (ru): glossary letters are full-size targets, the app name is no longer cut in the sidebar, 2026-12-24

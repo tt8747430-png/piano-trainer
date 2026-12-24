@@ -225,7 +225,7 @@ export function AppNav({ keep = false }: { keep?: boolean }) {
       <div className="mt-6 hidden h-11 shrink-0 items-center gap-0.5 px-4 lg:flex lg:group-data-[sidebar=collapsed]/nav:h-auto lg:group-data-[sidebar=collapsed]/nav:flex-col lg:group-data-[sidebar=collapsed]/nav:py-4">
         <p
           aria-hidden
-          className="min-w-0 flex-1 truncate pl-3 font-display text-xl leading-tight font-normal group-data-[sidebar=collapsed]/nav:hidden"
+          className="mr-auto w-min pl-3 font-display text-lg leading-none font-normal group-data-[sidebar=collapsed]/nav:hidden"
         >
           {t('appName')}
         </p>
