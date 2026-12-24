@@ -73,6 +73,7 @@ a term changes here first, then everywhere it is used.
 | root position                | основной вид                    |                                                                                       |
 | inversion                    | обращение                       | «1-е обращение»                                                                       |
 | voicing                      | расположение                    | close: тесное, open: широкое, rootless: без основного тона                            |
+| borrowed note                | заимствованный звук             | Barry Harris: a note of the diminished chord in the 6th chord                         |
 | voice leading                | голосоведение                   | «плавное голосоведение»                                                               |
 | chord quality                | вид аккорда                     |                                                                                       |
 | degree, Roman numeral        | ступень, римская цифра          |                                                                                       |

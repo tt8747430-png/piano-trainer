@@ -321,6 +321,8 @@ export {
   VOICINGS,
   voiceChord,
   voicingBar,
+  voicingName,
+  type VoicingWords,
   voicingTakesInversion,
   type Voicing,
 } from './voicing'

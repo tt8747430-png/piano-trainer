@@ -1,7 +1,14 @@
 import type { FoundChord } from './chord-finder'
 import { noteName } from './note'
 import { pitchClass, type Midi } from './pitch'
-import { VOICINGS, voicingRecipe, type Voicing, type VoicingRecipe } from './voicing'
+import {
+  VOICINGS,
+  voiceChord,
+  voicingBar,
+  voicingRecipe,
+  type Voicing,
+  type VoicingRecipe,
+} from './voicing'
 
 const CLOSE_FOUR = 4
 export type VoicingKind = Voicing | 'open'
@@ -41,21 +48,47 @@ function undoesDrop(sorted: readonly number[], recipe: VoicingRecipe): boolean {
   )
 }
 
+function overRoot(
+  sorted: readonly Midi[],
+  found: FoundChord,
+  voicing: Voicing,
+  recipe: VoicingRecipe,
+): boolean {
+  if (recipe.build !== 'rootless' || recipe.bass === undefined || found.bass) return false
+  const { tones } = found.chord
+  const [bass, ...upper] = sorted
+  if (bass === undefined || pitchClass(bass) !== tones[0]?.pitchClass) return false
+  if (voicingBar(tones, voicing)) return false
+  const built = voiceChord(tones, voicing, 0).rh.map((placed) => placed.midi)
+  return (
+    built.length === upper.length &&
+    built.every((key, i) => (upper[i] ?? key) - (upper[0] ?? key) === key - (built[0] ?? key))
+  )
+}
+
 const RECIPES = VOICINGS.map((voicing) => [voicing, voicingRecipe(voicing)] as const)
 
 export function voicingKind(keys: readonly Midi[], found?: FoundChord): VoicingKind | undefined {
   const sorted = lowestFirst(keys)
   if (sorted.length < 3) return undefined
-  if (new Set(sorted.map((key) => pitchClass(key))).size !== sorted.length) return undefined
   const gaps = steps(sorted)
+  const [stack] =
+    RECIPES.find(([, recipe]) => recipe.build === 'stack' && stackFits(gaps, recipe)) ?? []
+  if (stack) return stack
+  if (new Set(sorted.map((key) => pitchClass(key))).size !== sorted.length) return undefined
   const [kind] =
-    RECIPES.find(([, recipe]) => recipe.build === 'stack' && stackFits(gaps, recipe)) ??
+    (found
+      ? RECIPES.find(([voicing, recipe]) => overRoot(sorted, found, voicing, recipe))
+      : undefined) ??
     (found
       ? RECIPES.find(
           ([, recipe]) => recipe.build === 'chordTones' && holdsTones(sorted, found, recipe),
         )
       : undefined) ??
-    RECIPES.find(([, recipe]) => recipe.build === 'dropped' && undoesDrop(sorted, recipe)) ??
+    RECIPES.find(
+      ([, recipe]) =>
+        recipe.borrow.length === 0 && recipe.build === 'dropped' && undoesDrop(sorted, recipe),
+    ) ??
     []
   return kind ?? (within(sorted) ? 'close' : 'open')
 }

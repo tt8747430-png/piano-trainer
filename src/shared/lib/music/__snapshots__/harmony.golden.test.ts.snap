@@ -115,6 +115,8 @@ exports[`random progressions, as drawn before harmony was computed by rule > in 
 
 exports[`voicings, as built before they became data > of Ab7#5 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | A♭68,C72,E76,G♭78 : close",
     " | C72,E76,G♭78,A♭80 : close",
@@ -139,6 +141,10 @@ exports[`voicings, as built before they became data > of Ab7#5 1`] = `
     "G♭54 | E64,A♭68,C72 : drop3",
     "A♭56 | G♭66,C72,E76 : drop3",
   ],
+  "gospel11": "notDorian",
+  "gospel9": [
+    "A♭44 | G♭66,B♭70,C72,E76 : open",
+  ],
   "locked": [
     "G♭66 | A♭68,C72,E76,G♭78 : -",
     "A♭56 | C60,E64,G♭66,A♭68 : -",
@@ -161,14 +167,22 @@ exports[`voicings, as built before they became data > of Ab7#5 1`] = `
 
 exports[`voicings, as built before they became data > of Am 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | A69,C72,E76 : close",
     " | C72,E76,A81 : close",
     " | E76,A81,C84 : close",
   ],
-  "drop2": "fourNotes",
+  "drop2": [
+    "C60 | A69,E76 : open",
+    "E52 | C60,A69 : open",
+    "A57 | E64,C72 : open",
+  ],
   "drop24": "fourNotes",
   "drop3": "fourNotes",
+  "gospel11": "noSeventh",
+  "gospel9": "noSeventh",
   "locked": "fourNotes",
   "quartal": [
     "A57 | D62,G67,C72 : quartal",
@@ -184,15 +198,21 @@ exports[`voicings, as built before they became data > of Am 1`] = `
 
 exports[`voicings, as built before they became data > of Bb7b9 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | B♭70,D74,F77,A♭80,C♭83 : open",
     " | D74,F77,A♭80,B♭82,C♭83 : close",
     " | F77,A♭80,B♭82,C♭83,D86 : close",
     " | A♭80,B♭82,C♭83,D86,F89 : close",
   ],
-  "drop2": "fourNotes",
+  "drop2": "upToFourNotes",
   "drop24": "fourNotes",
   "drop3": "fourNotes",
+  "gospel11": "notDorian",
+  "gospel9": [
+    "B♭46 | A♭56,C♭59,D62,F65 : open",
+  ],
   "locked": "fourNotes",
   "quartal": [
     "B♭58 | D62,G67,C72 : drop2",
@@ -212,6 +232,8 @@ exports[`voicings, as built before they became data > of Bb7b9 1`] = `
 
 exports[`voicings, as built before they became data > of Bm7b5 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | B71,D74,F77,A81 : close",
     " | D74,F77,A81,B83 : close",
@@ -236,6 +258,10 @@ exports[`voicings, as built before they became data > of Bm7b5 1`] = `
     "A57 | F65,B71,D74 : drop3",
     "B59 | A69,D74,F77 : drop3",
   ],
+  "gospel11": "notDorian",
+  "gospel9": [
+    "B47 | A57,C#61,D62,F65 : open",
+  ],
   "locked": [
     "A69 | B71,D74,F77,A81 : -",
     "B59 | D62,F65,A69,B71 : -",
@@ -258,14 +284,22 @@ exports[`voicings, as built before they became data > of Bm7b5 1`] = `
 
 exports[`voicings, as built before they became data > of C 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | C60,E64,G67 : close",
     " | E64,G67,C72 : close",
     " | G67,C72,E76 : close",
   ],
-  "drop2": "fourNotes",
+  "drop2": [
+    "E52 | C60,G67 : open",
+    "G55 | E64,C72 : open",
+    "C60 | G67,E76 : open",
+  ],
   "drop24": "fourNotes",
   "drop3": "fourNotes",
+  "gospel11": "noSeventh",
+  "gospel9": "noSeventh",
   "locked": "fourNotes",
   "quartal": [
     "C48 | E64,A69,D74 : open",
@@ -279,6 +313,8 @@ exports[`voicings, as built before they became data > of C 1`] = `
 
 exports[`voicings, as built before they became data > of C#m7 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | C#61,E64,G#68,B71 : close",
     " | E64,G#68,B71,C#73 : close",
@@ -302,6 +338,12 @@ exports[`voicings, as built before they became data > of C#m7 1`] = `
     "G#56 | E64,B71,C#73 : drop3",
     "B59 | G#68,C#73,E76 : drop3",
     "C#61 | B71,E76,G#80 : drop3",
+  ],
+  "gospel11": [
+    "C#49,G#56,D#63 | E64,B71,D#75,F#78 : gospel11",
+  ],
+  "gospel9": [
+    "C#49 | B59,D#63,E64,G#68 : open",
   ],
   "locked": [
     "B59 | C#61,E64,G#68,B71 : -",
@@ -329,6 +371,18 @@ exports[`voicings, as built before they became data > of C#m7 1`] = `
 
 exports[`voicings, as built before they became data > of C6 1`] = `
 {
+  "borrowed": [
+    " | C60,E64,G67,B71 : close",
+    " | E64,G67,A69,D74 : close",
+    " | G67,A69,C72,F77 : close",
+    " | A69,C72,E76,A♭80 : close",
+  ],
+  "borrowedDrop2": [
+    "G55 | C60,E64,B71 : drop2",
+    "A57 | E64,G67,D74 : drop2",
+    "C60 | G67,A69,F77 : drop2",
+    "E64 | A69,C72,A♭80 : drop2",
+  ],
   "close": [
     " | C60,E64,G67,A69 : close",
     " | E64,G67,A69,C72 : close",
@@ -353,6 +407,8 @@ exports[`voicings, as built before they became data > of C6 1`] = `
     "A57 | G67,C72,E76 : drop3",
     "C60 | A69,E76,G79 : drop3",
   ],
+  "gospel11": "noSeventh",
+  "gospel9": "noSeventh",
   "locked": [
     "A57 | C60,E64,G67,A69 : -",
     "C60 | E64,G67,A69,C72 : -",
@@ -371,6 +427,8 @@ exports[`voicings, as built before they became data > of C6 1`] = `
 
 exports[`voicings, as built before they became data > of C7sus4 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | C60,F65,G67,B♭70 : close",
     " | F65,G67,B♭70,C72 : close",
@@ -395,6 +453,8 @@ exports[`voicings, as built before they became data > of C7sus4 1`] = `
     "B♭58 | G67,C72,F77 : drop3",
     "C60 | B♭70,F77,G79 : drop3",
   ],
+  "gospel11": "noThird",
+  "gospel9": "noThird",
   "locked": [
     "B♭58 | C60,F65,G67,B♭70 : -",
     "C60 | F65,G67,B♭70,C72 : -",
@@ -413,6 +473,8 @@ exports[`voicings, as built before they became data > of C7sus4 1`] = `
 
 exports[`voicings, as built before they became data > of Cdim7 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | C60,E♭63,G♭66,B𝄫69 : close",
     " | E♭63,G♭66,B𝄫69,C72 : close",
@@ -437,6 +499,10 @@ exports[`voicings, as built before they became data > of Cdim7 1`] = `
     "B𝄫57 | G♭66,C72,E♭75 : drop3",
     "C60 | B𝄫69,E♭75,G♭78 : drop3",
   ],
+  "gospel11": "notDorian",
+  "gospel9": [
+    "C48 | B𝄫57,D62,E♭63,G♭66 : open",
+  ],
   "locked": [
     "B𝄫57 | C60,E♭63,G♭66,B𝄫69 : -",
     "C60 | E♭63,G♭66,B𝄫69,C72 : -",
@@ -459,6 +525,18 @@ exports[`voicings, as built before they became data > of Cdim7 1`] = `
 
 exports[`voicings, as built before they became data > of Cm6 1`] = `
 {
+  "borrowed": [
+    " | C60,E♭63,G67,B71 : close",
+    " | E♭63,G67,A69,D74 : close",
+    " | G67,A69,C72,F77 : close",
+    " | A69,C72,E♭75,A♭80 : close",
+  ],
+  "borrowedDrop2": [
+    "G55 | C60,E♭63,B71 : drop2",
+    "A57 | E♭63,G67,D74 : drop2",
+    "C60 | G67,A69,F77 : drop2",
+    "E♭63 | A69,C72,A♭80 : drop2",
+  ],
   "close": [
     " | C60,E♭63,G67,A69 : close",
     " | E♭63,G67,A69,C72 : close",
@@ -483,6 +561,8 @@ exports[`voicings, as built before they became data > of Cm6 1`] = `
     "A57 | G67,C72,E♭75 : drop3",
     "C60 | A69,E♭75,G79 : drop3",
   ],
+  "gospel11": "noSeventh",
+  "gospel9": "noSeventh",
   "locked": [
     "A57 | C60,E♭63,G67,A69 : -",
     "C60 | E♭63,G67,A69,C72 : -",
@@ -503,6 +583,8 @@ exports[`voicings, as built before they became data > of Cm6 1`] = `
 
 exports[`voicings, as built before they became data > of Cm7 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | C60,E♭63,G67,B♭70 : close",
     " | E♭63,G67,B♭70,C72 : close",
@@ -526,6 +608,12 @@ exports[`voicings, as built before they became data > of Cm7 1`] = `
     "G55 | E♭63,B♭70,C72 : drop3",
     "B♭58 | G67,C72,E♭75 : drop3",
     "C60 | B♭70,E♭75,G79 : drop3",
+  ],
+  "gospel11": [
+    "C48,G55,D62 | E♭63,B♭70,D74,F77 : gospel11",
+  ],
+  "gospel9": [
+    "C48 | B♭58,D62,E♭63,G67 : open",
   ],
   "locked": [
     "B♭58 | C60,E♭63,G67,B♭70 : -",
@@ -553,15 +641,23 @@ exports[`voicings, as built before they became data > of Cm7 1`] = `
 
 exports[`voicings, as built before they became data > of Cm11 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | C60,E♭63,G67,B♭70,D74,F77 : open",
     " | E♭63,G67,B♭70,C72,D74,F77 : open",
     " | G67,B♭70,C72,D74,E♭75,F77 : close",
     " | B♭70,C72,D74,E♭75,F77,G79 : close",
   ],
-  "drop2": "fourNotes",
+  "drop2": "upToFourNotes",
   "drop24": "fourNotes",
   "drop3": "fourNotes",
+  "gospel11": [
+    "C48,G55,D62 | E♭63,B♭70,D74,F77 : gospel11",
+  ],
+  "gospel9": [
+    "C48 | B♭58,D62,E♭63,G67 : open",
+  ],
   "locked": "fourNotes",
   "quartal": [
     "C48 | F65,B♭70,E♭75 : open",
@@ -583,6 +679,8 @@ exports[`voicings, as built before they became data > of Cm11 1`] = `
 
 exports[`voicings, as built before they became data > of CmMaj7 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | C60,E♭63,G67,B71 : close",
     " | E♭63,G67,B71,C72 : close",
@@ -607,6 +705,10 @@ exports[`voicings, as built before they became data > of CmMaj7 1`] = `
     "B59 | G67,C72,E♭75 : drop3",
     "C60 | B71,E♭75,G79 : drop3",
   ],
+  "gospel11": "notDorian",
+  "gospel9": [
+    "C48 | B59,D62,E♭63,G67 : open",
+  ],
   "locked": [
     "B59 | C60,E♭63,G67,B71 : -",
     "C60 | E♭63,G67,B71,C72 : -",
@@ -629,6 +731,8 @@ exports[`voicings, as built before they became data > of CmMaj7 1`] = `
 
 exports[`voicings, as built before they became data > of Cmaj7 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | C60,E64,G67,B71 : close",
     " | E64,G67,B71,C72 : close",
@@ -652,6 +756,10 @@ exports[`voicings, as built before they became data > of Cmaj7 1`] = `
     "G55 | E64,B71,C72 : drop3",
     "B59 | G67,C72,E76 : drop3",
     "C60 | B71,E76,G79 : drop3",
+  ],
+  "gospel11": "notDorian",
+  "gospel9": [
+    "C48 | B59,D62,E64,G67 : open",
   ],
   "locked": [
     "B59 | C60,E64,G67,B71 : -",
@@ -677,14 +785,22 @@ exports[`voicings, as built before they became data > of Cmaj7 1`] = `
 
 exports[`voicings, as built before they became data > of Csus4 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | C60,F65,G67 : close",
     " | F65,G67,C72 : close",
     " | G67,C72,F77 : quartal",
   ],
-  "drop2": "fourNotes",
+  "drop2": [
+    "F53 | C60,G67 : open",
+    "G55 | F65,C72 : open",
+    "C60 | G67,F77 : open",
+  ],
   "drop24": "fourNotes",
   "drop3": "fourNotes",
+  "gospel11": "noThird",
+  "gospel9": "noThird",
   "locked": "fourNotes",
   "quartal": "noThird",
   "rootlessA": "noThird",
@@ -698,6 +814,8 @@ exports[`voicings, as built before they became data > of Csus4 1`] = `
 
 exports[`voicings, as built before they became data > of Dm7 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | D62,F65,A69,C72 : close",
     " | F65,A69,C72,D74 : close",
@@ -721,6 +839,12 @@ exports[`voicings, as built before they became data > of Dm7 1`] = `
     "A57 | F65,C72,D74 : drop3",
     "C60 | A69,D74,F77 : drop3",
     "D50 | C60,F65,A69 : drop3",
+  ],
+  "gospel11": [
+    "D50,A57,E64 | F65,C72,E76,G79 : gospel11",
+  ],
+  "gospel9": [
+    "D50 | C60,E64,F65,A69 : open",
   ],
   "locked": [
     "C60 | D62,F65,A69,C72 : -",
@@ -748,15 +872,23 @@ exports[`voicings, as built before they became data > of Dm7 1`] = `
 
 exports[`voicings, as built before they became data > of Dm9 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | D62,F65,A69,C72,E76 : open",
     " | F65,A69,C72,D74,E76 : close",
     " | A69,C72,D74,E76,F77 : close",
     " | C72,D74,E76,F77,A81 : close",
   ],
-  "drop2": "fourNotes",
+  "drop2": "upToFourNotes",
   "drop24": "fourNotes",
   "drop3": "fourNotes",
+  "gospel11": [
+    "D50,A57,E64 | F65,C72,E76,G79 : gospel11",
+  ],
+  "gospel9": [
+    "D50 | C60,E64,F65,A69 : open",
+  ],
   "locked": "fourNotes",
   "quartal": [
     "D50 | G67,C72,F77 : open",
@@ -778,15 +910,21 @@ exports[`voicings, as built before they became data > of Dm9 1`] = `
 
 exports[`voicings, as built before they became data > of E7#9 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | E64,G#68,B71,D74,F𝄪79 : open",
     " | G#68,B71,D74,E76,F𝄪79 : close",
     " | B71,D74,E76,F𝄪79,G#80 : close",
     " | D74,E76,F𝄪79,G#80,B83 : close",
   ],
-  "drop2": "fourNotes",
+  "drop2": "upToFourNotes",
   "drop24": "fourNotes",
   "drop3": "fourNotes",
+  "gospel11": "notDorian",
+  "gospel9": [
+    "E52 | D62,F𝄪67,G#68,B71 : open",
+  ],
   "locked": "fourNotes",
   "quartal": [
     "E52 | G#68,C#73,F#78 : open",
@@ -806,15 +944,21 @@ exports[`voicings, as built before they became data > of E7#9 1`] = `
 
 exports[`voicings, as built before they became data > of Ebmaj9 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | E♭63,G67,B♭70,D74,F77 : open",
     " | G67,B♭70,D74,E♭75,F77 : close",
     " | B♭70,D74,E♭75,F77,G79 : close",
     " | D74,E♭75,F77,G79,B♭82 : close",
   ],
-  "drop2": "fourNotes",
+  "drop2": "upToFourNotes",
   "drop24": "fourNotes",
   "drop3": "fourNotes",
+  "gospel11": "notDorian",
+  "gospel9": [
+    "E♭51 | D62,F65,G67,B♭70 : open",
+  ],
   "locked": "fourNotes",
   "quartal": [
     "E♭51 | G67,C72,F77 : open",
@@ -834,6 +978,8 @@ exports[`voicings, as built before they became data > of Ebmaj9 1`] = `
 
 exports[`voicings, as built before they became data > of F#m7 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | F#66,A69,C#73,E76 : close",
     " | A69,C#73,E76,F#78 : close",
@@ -857,6 +1003,12 @@ exports[`voicings, as built before they became data > of F#m7 1`] = `
     "C#61 | A69,E76,F#78 : drop3",
     "E52 | C#61,F#66,A69 : drop3",
     "F#54 | E64,A69,C#73 : drop3",
+  ],
+  "gospel11": [
+    "F#42,C#49,G#56 | A57,E64,G#68,B71 : gospel11",
+  ],
+  "gospel9": [
+    "F#42 | E64,G#68,A69,C#73 : open",
   ],
   "locked": [
     "E64 | F#66,A69,C#73,E76 : -",
@@ -884,6 +1036,8 @@ exports[`voicings, as built before they became data > of F#m7 1`] = `
 
 exports[`voicings, as built before they became data > of G7 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | G67,B71,D74,F77 : close",
     " | B71,D74,F77,G79 : close",
@@ -907,6 +1061,10 @@ exports[`voicings, as built before they became data > of G7 1`] = `
     "D62 | B71,F77,G79 : drop3",
     "F53 | D62,G67,B71 : drop3",
     "G55 | F65,B71,D74 : drop3",
+  ],
+  "gospel11": "notDorian",
+  "gospel9": [
+    "G43 | F65,A69,B71,E76 : open",
   ],
   "locked": [
     "F65 | G67,B71,D74,F77 : -",
@@ -932,15 +1090,21 @@ exports[`voicings, as built before they became data > of G7 1`] = `
 
 exports[`voicings, as built before they became data > of G13 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | G67,B71,D74,F77,A81,E88 : open",
     " | B71,D74,F77,G79,A81,E88 : open",
     " | D74,F77,G79,A81,B83,E88 : open",
     " | F77,G79,A81,B83,D86,E88 : close",
   ],
-  "drop2": "fourNotes",
+  "drop2": "upToFourNotes",
   "drop24": "fourNotes",
   "drop3": "fourNotes",
+  "gospel11": "notDorian",
+  "gospel9": [
+    "G43 | F65,A69,B71,E76 : open",
+  ],
   "locked": "fourNotes",
   "quartal": [
     "G55 | B71,E76,A81 : open",
@@ -960,6 +1124,8 @@ exports[`voicings, as built before they became data > of G13 1`] = `
 
 exports[`voicings, as built before they became data > of Gb7 1`] = `
 {
+  "borrowed": "notSixth",
+  "borrowedDrop2": "notSixth",
   "close": [
     " | G♭66,B♭70,D♭73,F♭76 : close",
     " | B♭70,D♭73,F♭76,G♭78 : close",
@@ -983,6 +1149,10 @@ exports[`voicings, as built before they became data > of Gb7 1`] = `
     "D♭61 | B♭70,F♭76,G♭78 : drop3",
     "F♭52 | D♭61,G♭66,B♭70 : drop3",
     "G♭54 | F♭64,B♭70,D♭73 : drop3",
+  ],
+  "gospel11": "notDorian",
+  "gospel9": [
+    "G♭42 | F♭64,A♭68,B♭70,E♭75 : open",
   ],
   "locked": [
     "F♭64 | G♭66,B♭70,D♭73,F♭76 : -",
