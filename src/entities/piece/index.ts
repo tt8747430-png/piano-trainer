@@ -295,7 +295,12 @@ export { Credits } from './ui/Credits'
 export { useCreditNames } from './ui/use-credit-names'
 export { PieceFactLine } from './ui/PieceFactLine'
 export { PieceLink } from './ui/PieceLink'
-export { usePieceHeadings, usePieceHeadingsOf, useSectionHeading } from './ui/use-section-heading'
+export {
+  usePieceHeadings,
+  usePieceHeadingsOf,
+  useSectionHeading,
+  useSheetHeadings,
+} from './ui/use-section-heading'
 export { useLayoutGroups, useLayoutNames } from './ui/use-layout-names'
 export {
   staffNamesOf,

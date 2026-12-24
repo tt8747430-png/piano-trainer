@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useLocale } from '@/shared/i18n'
 import { sectionKindName } from '@/shared/lib/arrangement'
-import { sectionMarks, type SectionMark } from '../model/section-mark'
+import { hasLoneVerse, sectionMarks, type SectionMark } from '../model/section-mark'
 import { isDegreePiece, type Piece } from '../model/types'
 
 export function useSectionHeading(): (section: SectionMark) => string {
@@ -31,6 +31,13 @@ export function useSectionHeading(): (section: SectionMark) => string {
 export function usePieceHeadings(piece: Piece): readonly string[] {
   const headings = usePieceHeadingsOf()
   return useMemo(() => headings(piece), [piece, headings])
+}
+
+const NO_HEADINGS: readonly string[] = []
+
+export function useSheetHeadings(piece: Piece): readonly string[] {
+  const headings = usePieceHeadings(piece)
+  return !isDegreePiece(piece) && hasLoneVerse(piece.lines) ? NO_HEADINGS : headings
 }
 
 export function usePieceHeadingsOf(): (piece: Piece) => readonly string[] {

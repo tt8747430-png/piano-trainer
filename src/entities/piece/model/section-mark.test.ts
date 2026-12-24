@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { chartOf } from './chart'
 import { ContentError } from './content-error'
 import {
+  hasLoneVerse,
   lineTokens,
   markedLine,
   markedSections,
@@ -130,5 +131,17 @@ describe('a chart of marked lines', () => {
     ],
   ])('refuses %j', (lines, position, problem) => {
     expect(() => chartOf(song(lines))).toThrow(new ContentError('marks', position, problem))
+  })
+})
+
+describe('a lone plain verse', () => {
+  it.each([
+    [['{verse} C F', 'G C'], true],
+    [['C F'], true],
+    [['{chorus} C F'], false],
+    [['{verse n=1} C F'], false],
+    [['{verse} C F', '{chorus} G C'], false],
+  ])('%j → %s', (lines, lone) => {
+    expect(hasLoneVerse(lines)).toBe(lone)
   })
 })

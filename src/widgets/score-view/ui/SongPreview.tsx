@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { catalogPatterns } from '@/entities/pattern'
 import {
   pieceKey,
-  usePieceHeadings,
+  useSheetHeadings,
   useTempoText,
   type ChartPiece,
   type SharedSong,
@@ -23,7 +23,7 @@ export function SongPreview({ song }: { song: SharedSong }) {
     [song],
   )
   const performance = useMemo(() => arrangePiece(piece, ownChoice(piece), catalogPatterns), [piece])
-  const headings = usePieceHeadings(piece)
+  const headings = useSheetHeadings(piece)
   const tempo = useTempoText(piece)
   const keyName = useKeyName()
   const { playing, toggleBar, toggleAll } = useChartPlayback(performance, piece.tempo)

@@ -124,6 +124,11 @@ describe('a key, meter and tempo changed at a bar', () => {
     expect(length(5)).toBeCloseTo(1.5)
   })
 
+  it('starts a section only where the file names one, not at a new key or meter', () => {
+    const again = readSong(songOfMusicXml(musicXmlOf(CHANGING, NAMES), 'again.musicxml')).song.music
+    expect(readDraft(again).sections.map(({ mark }) => mark)).toEqual([{ kind: 'verse' }])
+  })
+
   it('reads the changes back from its MusicXML at their bars', () => {
     const bars = againBars(musicXmlOf(CHANGING, NAMES))
     expect(bars[2]?.keyChange).toMatchObject({ tonic: { letter: 'D' }, minor: false })

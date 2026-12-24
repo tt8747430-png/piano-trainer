@@ -1,7 +1,6 @@
 import { defaultPattern, type PatternId } from '@/entities/pattern'
 import { choirSplit } from './choir-split'
 import {
-  MOST_BARS_IN_AN_ODD_BAR,
   PIECE_TEMPO,
   tempoUpTo,
   type HandId,
@@ -30,8 +29,6 @@ import {
 } from '@/shared/lib/musicxml'
 import {
   barMarksOf,
-  barTicks,
-  isCompound,
   keySignature,
   NOTE_VOICES,
   TICKS_PER_BEAT,
@@ -92,29 +89,10 @@ function formOf(score: ReadScore): {
 }
 
 function foundForm(score: ReadScore): Form {
-  const starts: { start: number; rehearsal?: string }[] = [{ start: 0 }]
-  let key = score.key
-  let meter = score.meter
-  const bars = score.bars
-  bars.forEach((bar, index) => {
-    if (index === 0) {
-      if (bar.rehearsal) starts[0] = { start: 0, rehearsal: bar.rehearsal }
-      return
-    }
-    const keyChange = bar.key !== undefined && !sameKey(bar.key, key)
-    if (bar.key) key = bar.key
-    const next = bars[index + 1]
-    const holds = next === undefined || next.meter === undefined
-    const keepsOwnMeter =
-      bar.meter !== undefined &&
-      (isCompound(bar.meter) !== isCompound(meter) ||
-        barTicks(bar.meter) > MOST_BARS_IN_AN_ODD_BAR * barTicks(meter))
-    const lasting = bar.meter !== undefined && bar.meter !== meter && (holds || keepsOwnMeter)
-    const newSection = keyChange || lasting || (bar.rehearsal ?? '') !== ''
-    if (bar.meter && (holds || keepsOwnMeter || newSection)) meter = bar.meter
-    if (newSection)
-      starts.push({ start: index, ...(bar.rehearsal ? { rehearsal: bar.rehearsal } : {}) })
-  })
+  const { bars } = score
+  const starts = bars.flatMap(({ rehearsal }, start) =>
+    start === 0 || rehearsal ? [{ start, ...(rehearsal ? { rehearsal } : {}) }] : [],
+  )
   const broken = bars.some((bar) => bar.systemStart)
   const sections = starts.map(({ start }, s) => {
     const end = starts[s + 1]?.start ?? bars.length

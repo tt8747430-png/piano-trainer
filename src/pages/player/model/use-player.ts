@@ -5,7 +5,7 @@ import {
   keyShift,
   pieceFit,
   selectRecordingOffset,
-  usePieceHeadings,
+  useSheetHeadings,
   usePieces,
   usePiecesStoreApi,
   playersOf,
@@ -111,7 +111,7 @@ export function usePlayer(
       : arrangePiece(piece, choice, patterns, { unfold: true, again })
     return printedBars(whole)
   }, [piece, choice, patterns, repeats, again, performance])
-  const headings = usePieceHeadings(piece)
+  const headings = useSheetHeadings(piece)
   const semitones = keyShift(piece, choice.tonic)
   const playsRecording = trackOf(staves, 'recording').play
   const pieces = usePiecesStoreApi()

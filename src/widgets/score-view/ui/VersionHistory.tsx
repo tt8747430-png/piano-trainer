@@ -7,8 +7,7 @@ import {
   type ChartPiece,
   type Moment,
   ownChoice,
-  sectionMarks,
-  useSectionHeading,
+  useSheetHeadings,
   useStaffNames,
 } from '@/entities/piece'
 import { cn, LAPTOP, useListboxKeys, useMediaQuery } from '@/shared/lib'
@@ -164,17 +163,17 @@ export function VersionHistory({
 }
 
 function MomentPage({ title, moment }: { title: string; moment: Moment }) {
-  const named = useSectionHeading()
   const staffNames = useStaffNames(moment.music.staves ?? [])
-  const performance = useMemo(() => {
-    const piece: ChartPiece = { id: 'moment', kind: 'song', title, ...moment.music }
-    return arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns)
-  }, [moment, title])
-  const { format, laidOut } = useLaidOut(moment.music, 'score')
-  const headings = useMemo(
-    () => sectionMarks(moment.music.lines).map((mark) => named(mark)),
-    [moment, named],
+  const piece = useMemo<ChartPiece>(
+    () => ({ id: 'moment', kind: 'song', title, ...moment.music }),
+    [moment, title],
   )
+  const performance = useMemo(
+    () => arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns),
+    [piece],
+  )
+  const { format, laidOut } = useLaidOut(moment.music, 'score')
+  const headings = useSheetHeadings(piece)
   return (
     <div className="h-full w-full">
       <SheetMusic

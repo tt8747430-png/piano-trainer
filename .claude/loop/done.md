@@ -490,3 +490,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [movements-play-on] Listen goes on into the next movement after two seconds and stops after the last, 2026-12-24
 - [x] [movements-transposed] Later movements' pages follow the player's key and are not rebuilt while playing, 2026-12-24
 - [x] [clair-tempos] Imported playback tempos are hidden, tempo words shown, Clair de lune in D flat major, 2026-12-24
+- [x] [import-part-names] Imported scores get sections only at the file's own rehearsal marks; no heading over a lone verse, 2026-12-24

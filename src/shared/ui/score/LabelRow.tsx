@@ -81,7 +81,7 @@ function partsOf(
   const unit = tempoUnit ?? beatUnit(meter)
   return [
     ...(number === undefined ? [] : [{ key: 'number', node: <span aria-hidden>{number}</span> }]),
-    ...(section === undefined
+    ...(section === undefined || name === ''
       ? []
       : [
           {
