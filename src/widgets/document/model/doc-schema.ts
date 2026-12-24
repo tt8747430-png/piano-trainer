@@ -92,10 +92,18 @@ const LessonExample = Node.create<{ view: NodeViewRenderer | null }>({
 const Carried = Extension.create({
   name: 'carried',
   addGlobalAttributes: () => [
-    { types: [DOC.paragraph, DOC.steps], attributes: { block: carried } },
+    { types: [DOC.paragraph, DOC.steps, DOC.bullets], attributes: { block: carried } },
     { types: [DOC.heading, DOC.step], attributes: { text: carried } },
     {
-      types: [DOC.paragraph, DOC.steps, DOC.note, DOC.takeaway, DOC.example, DOC.heading],
+      types: [
+        DOC.paragraph,
+        DOC.steps,
+        DOC.bullets,
+        DOC.note,
+        DOC.takeaway,
+        DOC.example,
+        DOC.heading,
+      ],
       attributes: { style: blockStyle },
     },
   ],
@@ -103,13 +111,18 @@ const Carried = Extension.create({
 
 const MoveBlocks = Extension.create({
   name: 'moveBlocks',
+  priority: 200,
   addKeyboardShortcuts() {
     const move = (by: -1 | 1) => () => {
       const tr = moveBlock(this.editor.state, by)
       if (tr) this.editor.view.dispatch(tr)
       return true
     }
-    return { 'Alt-ArrowUp': move(-1), 'Alt-ArrowDown': move(1) }
+    return {
+      'Alt-ArrowUp': move(-1),
+      'Alt-ArrowDown': move(1),
+      Tab: () => this.editor.isActive(DOC.step),
+    }
   },
 })
 
@@ -126,7 +139,6 @@ export function docExtensions({
     StarterKit.configure({
       document: false,
       blockquote: false,
-      bulletList: false,
       code: false,
       codeBlock: false,
       hardBreak: false,
@@ -139,7 +151,7 @@ export function docExtensions({
       },
       strike: false,
       underline: false,
-      heading: { levels: [2] },
+      heading: { levels: [2, 3] },
       dropcursor: { width: 3, class: 'doc-drop-cursor' },
     }),
     about ? AboutDoc : LessonDoc,

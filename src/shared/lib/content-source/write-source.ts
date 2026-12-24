@@ -149,13 +149,18 @@ class Writer {
     switch (block.kind) {
       case 'heading':
         return `## ${this.inline(block.text, 'heading', false)}${annotation(block.data)}`
+      case 'subheading':
+        return `### ${this.inline(block.text, 'subheading', false)}${annotation(block.data)}`
       case 'paragraph': {
         const lead = block.lead ? `**${this.inline(block.lead, 'lead', false)}** ` : ''
         return `${lead}${this.inline(block.text, parent ?? 'text', true)}${annotation(block.data)}`
       }
       case 'list':
         return block.items
-          .map((item, at) => `${at + 1}. ${this.inline(item, parent ?? 'list', true)}`)
+          .map(
+            (item, at) =>
+              `${parent === 'bullets' ? '-' : `${at + 1}.`} ${this.inline(item, parent ?? 'list', true)}`,
+          )
           .join('\n')
       case 'tag': {
         const texts = Object.entries(block.texts).map(

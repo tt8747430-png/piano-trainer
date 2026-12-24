@@ -124,7 +124,9 @@ function lessonSchemas(published: boolean) {
   ])
   const block = v.variant('kind', [
     v.strictObject({ kind: v.literal('text'), lead: v.optional(text), text, style }),
+    v.strictObject({ kind: v.literal('subheading'), text, style }),
     v.strictObject({ kind: v.literal('steps'), steps: list(text), style }),
+    v.strictObject({ kind: v.literal('bullets'), bullets: list(text), style }),
     v.strictObject({ kind: v.literal('note'), text, rule: v.optional(text), style }),
     chordsBlock,
     v.strictObject({ kind: v.literal('grid'), quality: chordQuality, style }),

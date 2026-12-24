@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T29] One inline editor on free Tiptap
-- Reached: 32/35 (91%): T29: glossary words, bold/italic/links done. Left in T29: heading levels, nested lists, tables, ribbon, Properties panel, phone toolbar. T20 polychords. T32 waits for the owner's yes.
+- Reached: 32/35 (91%): T29: glossary words, bold/italic/links, subheadings, bullets done. Left in T29: tables, nested lists, ribbon, Properties panel, phone toolbar. T20 polychords. T32 and the merge to main wait for the owner.
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
@@ -160,7 +160,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [admin-hidden] Admin routes invisible to non-admins: no "you don't have access" page; research how apps hide admin panels (separate app/subdomain, server-side gate, 404 for non-admins, code not shipped in the learner bundle); proposal to the owner (security is the owner's call)
-- [ ] [consolidation-T29] One inline editor on free Tiptap (`.claude/loop/consolidation/tasks.md` T29) (done 2026-12-24: glossary words in lesson text explain themselves, first time each, en and ru; bold, italic and links in a line kept through editor, source and reader, 2026-12-24 — published lessons use them only after the merge to main, the live app would show the signs; left: heading levels, nested lists and tables, the ribbon, the Properties panel, the phone toolbar)
+- [ ] [consolidation-T29] One inline editor on free Tiptap (`.claude/loop/consolidation/tasks.md` T29) (done 2026-12-24: glossary words in lesson text explain themselves, first time each, en and ru; bold, italic and links in a line kept through editor, source and reader, 2026-12-24 — published lessons use them only after the merge to main, the live app would show the signs; subheadings (###) and bulleted lists done 2026-12-24, same rule; left: tables and nested lists, the ribbon, the Properties panel, the phone toolbar)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 
 ## Parked

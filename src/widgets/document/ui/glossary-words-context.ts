@@ -20,7 +20,9 @@ const textsOf = (lesson: Lesson): readonly LocalText[] =>
         ? [block.text]
         : block.kind === 'steps'
           ? block.steps
-          : [],
+          : block.kind === 'bullets'
+            ? block.bullets
+            : [],
     ),
   )
 

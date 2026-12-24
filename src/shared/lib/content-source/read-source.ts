@@ -181,13 +181,16 @@ class Reader {
     switch (node.type) {
       case 'heading': {
         const level: unknown = node.attributes.level
-        if (level !== 2) return refused(lineOf(node), 'A section starts with ## and its heading')
+        if (level !== 2 && level !== 3)
+          return refused(
+            lineOf(node),
+            'A section starts with ## and its heading, a part of it with ###',
+          )
+        const kind = level === 2 ? 'heading' : 'subheading'
         const data = dataOf(node.attributes, ['level'])
         if (!data.ok) return data
-        const text = this.text('heading', inlineChildren(node), false)
-        return text.ok
-          ? { ok: true, value: { kind: 'heading', text: text.value, data: data.value } }
-          : text
+        const text = this.text(kind, inlineChildren(node), false)
+        return text.ok ? { ok: true, value: { kind, text: text.value, data: data.value } } : text
       }
       case 'paragraph':
         return this.paragraph(node, parent)

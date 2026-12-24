@@ -46,6 +46,7 @@ function ToolButton({
 const MARKED_BLOCKS: ReadonlySet<string> = new Set([
   DOC.paragraph,
   DOC.steps,
+  DOC.bullets,
   DOC.note,
   DOC.takeaway,
 ])

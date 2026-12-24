@@ -24,6 +24,7 @@ export const DOC = {
   takeaway: 'takeaway',
   paragraph: 'paragraph',
   steps: 'orderedList',
+  bullets: 'bulletList',
   step: 'listItem',
   note: 'note',
   noteRule: 'noteRule',
@@ -46,6 +47,13 @@ const markedRuns = (text: string): DocNode[] =>
     return { type: 'text', text: part.text, ...(marks.length > 0 ? { marks } : {}) }
   })
 
+const itemNodes = (items: readonly LocalText[], locale: Locale): DocNode[] =>
+  items.map((item) => ({
+    type: DOC.step,
+    attrs: { text: item },
+    content: [{ type: DOC.paragraph, content: markedRuns(item[locale]) }],
+  }))
+
 export function blockNode(block: LessonBlock, locale: Locale): DocNode {
   const node = blockNodeOf(block, locale)
   return block.style ? { ...node, attrs: { ...node.attrs, style: block.style } } : node
@@ -62,16 +70,16 @@ function blockNodeOf(block: LessonBlock, locale: Locale): DocNode {
         content: [...run(lead, true), ...(lead && text ? run(' ') : []), ...markedRuns(text)],
       }
     }
-    case 'steps':
+    case 'subheading':
       return {
-        type: DOC.steps,
-        attrs: { block },
-        content: block.steps.map((step) => ({
-          type: DOC.step,
-          attrs: { text: step },
-          content: [{ type: DOC.paragraph, content: markedRuns(step[locale]) }],
-        })),
+        type: DOC.heading,
+        attrs: { level: 3, text: block.text },
+        content: run(block.text[locale]),
       }
+    case 'steps':
+      return { type: DOC.steps, attrs: { block }, content: itemNodes(block.steps, locale) }
+    case 'bullets':
+      return { type: DOC.bullets, attrs: { block }, content: itemNodes(block.bullets, locale) }
     case 'note':
       return {
         type: DOC.note,
@@ -191,6 +199,11 @@ function paragraphBlock(node: DocNode, locale: Locale): LessonBlock | null {
   }
 }
 
+const itemsOf = (node: DocNode, locale: Locale): LocalText[] =>
+  (node.content ?? []).map((item) =>
+    written(item.attrs?.['text'], locale, markedText(runsIn(item))),
+  )
+
 function blockOf(node: DocNode, locale: Locale): LessonBlock | null {
   const block = unstyledBlockOf(node, locale)
   return block ? withStyle(block, node) : null
@@ -200,13 +213,12 @@ function unstyledBlockOf(node: DocNode, locale: Locale): LessonBlock | null {
   switch (node.type) {
     case DOC.paragraph:
       return paragraphBlock(node, locale)
+    case DOC.heading:
+      return { kind: 'subheading', text: written(node.attrs?.['text'], locale, textOf(node)) }
     case DOC.steps:
-      return {
-        kind: 'steps',
-        steps: (node.content ?? []).map((item) =>
-          written(item.attrs?.['text'], locale, markedText(runsIn(item))),
-        ),
-      }
+      return { kind: 'steps', steps: itemsOf(node, locale) }
+    case DOC.bullets:
+      return { kind: 'bullets', bullets: itemsOf(node, locale) }
     case DOC.note: {
       const was = carriedBlock(node)
       const note = was?.kind === 'note' ? was : undefined
@@ -258,7 +270,7 @@ function nodeSections(nodes: readonly DocNode[], locale: Locale): LessonSection[
   }
   for (const node of nodes) {
     if (node.type === DOC.title || node.type === DOC.summary) continue
-    if (node.type === DOC.heading) {
+    if (node.type === DOC.heading && node.attrs?.['level'] !== 3) {
       const style = styleOf(node)
       sections.push({
         heading: written(node.attrs?.['text'], locale, textOf(node)),

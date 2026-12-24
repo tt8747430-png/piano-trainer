@@ -8,7 +8,9 @@ type LessonTextKind =
   | 'takeaway'
   | 'lead'
   | 'text'
+  | 'subheading'
   | 'step'
+  | 'bullet'
   | 'note'
   | 'rule'
   | 'ask'
@@ -31,8 +33,12 @@ function blockTexts(block: LessonBlock): (readonly [LessonTextKind, Path, LocalT
         ...(block.lead ? [['lead', ['lead'], block.lead] as const] : []),
         ['text', ['text'], block.text],
       ]
+    case 'subheading':
+      return [['subheading', ['text'], block.text]]
     case 'steps':
       return block.steps.map((step, i) => ['step', ['steps', i], step])
+    case 'bullets':
+      return block.bullets.map((bullet, i) => ['bullet', ['bullets', i], bullet])
     case 'note':
       return [
         ['note', ['text'], block.text],

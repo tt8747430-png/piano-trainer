@@ -15,6 +15,8 @@ describe('a lesson as an editor’s document', () => {
       { kind: 'text', text: both('Play **the *root*** low, as in [Triads](/lessons/triads).') },
       { kind: 'text', lead: both('A triad'), text: both('has *three* notes.') },
       { kind: 'steps', steps: [both('Find **C**.'), both('Add E and G.')] },
+      { kind: 'subheading', text: both('In a chord') },
+      { kind: 'bullets', bullets: [both('*Low* notes'), both('High notes')] },
       { kind: 'note', text: both('Count 1 \\* 2.') },
     )
     expect(kept(marked)).toEqual(marked)

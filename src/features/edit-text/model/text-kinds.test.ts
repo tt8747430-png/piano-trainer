@@ -5,7 +5,9 @@ import { COURSE_ROW as COURSE, editedLesson, LESSON_ROW as LESSON, ROWS } from '
 
 const BLOCK_KINDS = Object.keys({
   text: true,
+  subheading: true,
   steps: true,
+  bullets: true,
   note: true,
   chords: true,
   grid: true,

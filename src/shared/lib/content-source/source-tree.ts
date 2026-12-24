@@ -14,6 +14,12 @@ interface SourceHeading {
   readonly data: DataHash
 }
 
+interface SourceSubheading {
+  readonly kind: 'subheading'
+  readonly text: LocalText
+  readonly data: DataHash
+}
+
 interface SourceParagraph {
   readonly kind: 'paragraph'
   readonly lead?: LocalText
@@ -34,7 +40,8 @@ export interface SourceTag {
   readonly body: readonly SourceBlock[]
 }
 
-export type SourceBlock = SourceHeading | SourceParagraph | SourceList | SourceTag
+export type SourceBlock =
+  SourceHeading | SourceSubheading | SourceParagraph | SourceList | SourceTag
 
 export interface SourceDocument {
   readonly front: DataHash

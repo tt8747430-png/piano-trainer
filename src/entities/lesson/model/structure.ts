@@ -3,7 +3,9 @@ import { C_MAJOR } from '@/shared/lib/music'
 import type { LessonBlock } from './types'
 export type InsertableBlock =
   | 'text'
+  | 'subheading'
   | 'steps'
+  | 'bullets'
   | 'note'
   | 'rule'
   | 'chords'
@@ -27,8 +29,12 @@ export function blankBlock(
   switch (kind) {
     case 'text':
       return { kind: 'text', text: blank }
+    case 'subheading':
+      return { kind: 'subheading', text: blank }
     case 'steps':
       return { kind: 'steps', steps: [blank] }
+    case 'bullets':
+      return { kind: 'bullets', bullets: [blank] }
     case 'note':
       return { kind: 'note', text: blank }
     case 'rule':

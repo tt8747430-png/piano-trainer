@@ -177,6 +177,8 @@
       "block": "The block",
       "turnInto": "Turn into",
       "turn": {
+        "subheading": "Subheading",
+        "bullets": "Bulleted list",
         "text": "Text",
         "section": "Section heading",
         "steps": "Numbered steps",
@@ -193,6 +195,7 @@
       "noMatch": "Nothing of that name",
       "takeaway": "In short",
       "kinds": {
+        "bulletList": "Bulleted list",
         "lessonTitle": "Title",
         "lessonSummary": "Summary",
         "heading": "Section heading",
@@ -276,6 +279,8 @@
       "numerals": "Roman numerals"
     },
     "blocks": {
+      "subheading": "Subheading",
+      "bullets": "Bulleted list",
       "text": "Text",
       "steps": "Steps",
       "note": "Note",

@@ -7,10 +7,12 @@ import {
   Copy,
   Grid3x3,
   Heading2,
+  Heading3,
   Image,
   KeyboardMusic,
   Layers,
   Link2,
+  List,
   ListMusic,
   ListOrdered,
   MoveVertical,
@@ -41,7 +43,9 @@ import {
 
 const INSERT_ICONS: Record<Insertable, LucideIcon> = {
   text: Pilcrow,
+  subheading: Heading3,
   steps: ListOrdered,
+  bullets: List,
   note: StickyNote,
   rule: BookMarked,
   chords: Music,
@@ -60,7 +64,9 @@ const INSERT_ICONS: Record<Insertable, LucideIcon> = {
 
 const GROUP_OF: Record<Insertable, 'text' | 'music' | 'learner'> = {
   text: 'text',
+  subheading: 'text',
   steps: 'text',
+  bullets: 'text',
   note: 'text',
   rule: 'text',
   chords: 'music',
@@ -102,7 +108,9 @@ export function insertActions(
 const TURN_ICONS: Record<TurnInto, LucideIcon> = {
   text: Pilcrow,
   section: Heading2,
+  subheading: Heading3,
   steps: ListOrdered,
+  bullets: List,
   note: StickyNote,
   takeaway: Quote,
 }

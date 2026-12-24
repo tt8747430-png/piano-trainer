@@ -71,6 +71,7 @@ const TAGS = {
   grid: { block: { quality: needed('string'), ...STYLE } },
   pattern: { block: { pattern: needed('string'), piece: needed('string'), ...STYLE } },
   steps: { block: STYLE },
+  bullets: { block: STYLE },
   question: { block: STYLE },
   answer: {
     block: {

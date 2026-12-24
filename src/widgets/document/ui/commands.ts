@@ -21,7 +21,9 @@ export type Insertable = InsertableBlock | 'pattern'
 
 export const INSERTABLES: readonly Insertable[] = [
   'text',
+  'subheading',
   'steps',
+  'bullets',
   'note',
   'rule',
   'chords',

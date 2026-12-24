@@ -27,6 +27,7 @@ const KIND_OF_TAG: Readonly<Record<string, LessonBlock['kind']>> = {
   progression: 'progression',
   image: 'image',
   steps: 'steps',
+  bullets: 'bullets',
   voicings: 'voicings',
   variants: 'variants',
   question: 'question',
@@ -48,8 +49,12 @@ function blockSource(block: LessonBlock): SourceBlock {
   switch (block.kind) {
     case 'text':
       return paragraph(block.text, block.lead, block.style)
+    case 'subheading':
+      return { kind: 'subheading', text: block.text, data: fieldsOf({ style: block.style }).data }
     case 'steps':
       return tagOf('steps', { style: block.style }, [{ kind: 'list', items: block.steps }])
+    case 'bullets':
+      return tagOf('bullets', { style: block.style }, [{ kind: 'list', items: block.bullets }])
     case 'note': {
       const { kind: _, text, ...rest } = block
       return tagOf('callout', rest, [paragraph(text)])
@@ -119,6 +124,10 @@ function tagBlock(tag: SourceTag): Parsed<unknown> {
       const list = tag.body.find((block) => block.kind === 'list')
       return withFields(tag, kind, { steps: list?.items })
     }
+    case 'bullets': {
+      const list = tag.body.find((block) => block.kind === 'list')
+      return withFields(tag, kind, { bullets: list?.items })
+    }
     case 'note':
       return withFields(tag, kind, { text })
     case 'voicings': {
@@ -171,7 +180,14 @@ function blockOf(block: SourceBlock): Parsed<unknown> {
     }
   }
   if (block.kind === 'tag') return tagBlock(block)
-  return refused(block.kind, 'A list is written inside steps')
+  if (block.kind === 'subheading') {
+    const { style } = block.data
+    return {
+      ok: true,
+      value: { kind: 'subheading', text: block.text, ...(style ? { style } : {}) },
+    }
+  }
+  return refused(block.kind, 'A list is written inside steps or bullets')
 }
 
 interface Gathered {

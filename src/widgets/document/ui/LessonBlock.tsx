@@ -135,6 +135,22 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
           <LessonText text={block.text} />
         </p>
       )
+    case 'subheading':
+      return (
+        <h3 className="mt-2 font-sans text-lg/[normal] font-bold text-balance">
+          {localText(block.text, locale)}
+        </h3>
+      )
+    case 'bullets':
+      return (
+        <ul className="flex max-w-[65ch] list-disc flex-col gap-2 ps-6 text-pretty marker:text-muted-foreground">
+          {block.bullets.map((bullet) => (
+            <li key={bullet.en}>
+              <LessonText text={bullet} />
+            </li>
+          ))}
+        </ul>
+      )
     case 'steps':
       return (
         <ol className="flex flex-col gap-2 ps-2 [counter-reset:step]">

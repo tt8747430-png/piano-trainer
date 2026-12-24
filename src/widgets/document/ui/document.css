@@ -29,8 +29,19 @@
   padding-top: 2rem;
   margin-top: 1rem;
 }
+.lesson-doc h3 {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.lesson-doc ul {
+  list-style: disc;
+}
 .lesson-doc ol {
   list-style: decimal;
+}
+.lesson-doc :is(ol, ul) {
   padding-left: 1.25rem;
   display: flex;
   flex-direction: column;
