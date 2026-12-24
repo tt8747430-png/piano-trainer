@@ -2,6 +2,7 @@ import {
   isFixedVersion,
   publishedOfVersion,
   selectSongVersions,
+  selectVersionMusic,
   selectVersionSource,
   versionChanges,
   VERSION_NAME_MAX,
@@ -24,14 +25,17 @@ export function addSongVersion(
   song: string,
   name: string,
   params: VersionParams,
+  from: string,
 ): string | null {
   const kept = named(name)
   if (!kept) return null
   const versions = selectSongVersions(store.getState(), song)
   const id = `v${versions.next}`
+  const music = selectVersionMusic(store.getState(), song, from)
+  const changes = music && changesFor(store, song, id, music)
   write(store, song, {
     ...versions,
-    list: [...versions.list, { id, name: kept, params }],
+    list: [...versions.list, { id, name: kept, params, ...(changes ? { changes } : {}) }],
     next: versions.next + 1,
   })
   return id

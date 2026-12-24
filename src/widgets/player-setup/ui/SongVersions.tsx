@@ -70,6 +70,7 @@ export function SongVersions({
             piece.id,
             t('versions.copyName', { name: base, n }),
             kept,
+            current,
           )
           if (!id) return
           onOpen({

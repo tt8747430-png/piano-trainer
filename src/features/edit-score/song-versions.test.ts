@@ -6,7 +6,12 @@ import {
   type PieceMusic,
 } from '@/entities/piece'
 import { createMemoryStorage } from '@/shared/lib'
-import { deleteSongVersion, saveVersionMusic } from './song-versions'
+import {
+  addMusicVersion,
+  addSongVersion,
+  deleteSongVersion,
+  saveVersionMusic,
+} from './song-versions'
 
 const music: PieceMusic = {
   key: 'C',
@@ -37,5 +42,28 @@ describe('editing a published version', () => {
     })
     saveVersionMusic(store, 'silent', 'v4', music)
     expect(selectSongVersions(store.getState(), 'silent').list).toEqual([])
+  })
+})
+
+describe('a new version from the one that is open', () => {
+  const opened = () =>
+    createPiecesStore({ storage: createMemoryStorage(), otherTabs: new EventTarget() })
+
+  it('starts with the open version’s music, and leaves that version as it was', () => {
+    const store = opened()
+    const mine = addMusicVersion(store, 'silent', 'Mine', music)
+    if (!mine) throw new Error('The version was made')
+    const copy = addSongVersion(store, 'silent', 'Mine 2', {}, mine)
+    if (!copy) throw new Error('The copy was made')
+    expect(selectVersionMusic(store.getState(), 'silent', copy)?.lines).toEqual(music.lines)
+    saveVersionMusic(store, 'silent', copy, { ...music, lines: ['{verse} F F'] })
+    expect(selectVersionMusic(store.getState(), 'silent', mine)?.lines).toEqual(music.lines)
+  })
+
+  it('keeps only the choices when the open version has no music of its own', () => {
+    const store = opened()
+    const copy = addSongVersion(store, 'silent', 'Easy 2', { version: 'easy' }, 'easy')
+    const [kept] = selectSongVersions(store.getState(), 'silent').list
+    expect(kept).toEqual({ id: copy, name: 'Easy 2', params: { version: 'easy' } })
   })
 })
