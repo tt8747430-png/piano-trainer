@@ -128,6 +128,12 @@ interface Cue {
   readonly at: number
 }
 
+export interface BeatTime {
+  readonly tick: Tick
+  readonly reached: number
+  readonly at: number
+}
+
 export interface Scheduled {
   readonly sounds: readonly Sound[]
   readonly cues: readonly Cue[]
@@ -135,6 +141,7 @@ export interface Scheduled {
   readonly fromTick: Tick
   readonly toTick: Tick
   readonly musicStart: number
+  readonly beats: readonly BeatTime[]
   readonly counts: readonly number[]
 }
 
@@ -230,6 +237,15 @@ function placer(performance: Performance, { tempo, swing, rubato = 'meccanico' }
 
 export const secondsAt = (performance: Performance, tick: Tick, placing: Placing): number =>
   secondsFor(placer(performance, placing)(tick), checkedTempo(placing.tempo))
+
+function beatTicks({ bars }: Performance, fromTick: Tick, toTick: Tick): Tick[] {
+  const inside = bars.flatMap(({ startTick }, index) => {
+    const end = Math.min(bars[index + 1]?.startTick ?? toTick, toTick)
+    const beats = Math.max(0, Math.ceil((end - startTick) / TICKS_PER_BEAT))
+    return Array.from({ length: beats }, (_, beat) => startTick + beat * TICKS_PER_BEAT)
+  })
+  return [fromTick, ...inside.filter((tick) => tick > fromTick && tick < toTick), toTick]
+}
 
 export function schedule(performance: Performance, options: ScheduleOptions): Scheduled {
   const { hands, fromTick = 0, toTick = performance.totalTicks } = options
@@ -359,6 +375,11 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
     fromTick,
     toTick,
     musicStart,
+    beats: beatTicks(performance, fromTick, toTick).map((tick) => ({
+      tick,
+      reached: till(tick),
+      at: at(tick),
+    })),
     counts: counted.map(({ tick }) => at(tick)),
   }
 }

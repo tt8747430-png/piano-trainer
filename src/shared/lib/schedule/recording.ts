@@ -1,5 +1,6 @@
 import { TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
 import type { Pass } from './loop'
+import type { BeatTime } from './schedule'
 
 export interface SyncPoint {
   readonly bar: number
@@ -61,7 +62,6 @@ export function syncMarks(sync: readonly SyncPoint[], bars: readonly Tick[]): Sy
 
 export interface SyncMap {
   secondsAt(tick: Tick): number
-  pace(tick: Tick): number
   readonly ticks: readonly Tick[]
 }
 
@@ -76,53 +76,55 @@ export function syncMap(marks: readonly SyncMark[], tempo: number): SyncMap {
     if (from && before) return (from.at - before.at) / (from.tick - before.tick)
     return steady
   }
-  const legAt = (tick: Tick): number => marks.findLastIndex((mark) => mark.tick <= tick)
   return {
     secondsAt(tick) {
-      const index = legAt(tick)
+      const index = marks.findLastIndex((mark) => mark.tick <= tick)
       const from = marks[index]
       if (!from) return first.at - (first.tick - tick) * steady
       return from.at + (tick - from.tick) * paceAfter(index)
-    },
-    pace: (tick) => {
-      const index = legAt(tick)
-      return index < 0 ? steady : paceAfter(index)
     },
     ticks: marks.map((mark) => mark.tick),
   }
 }
 
-const SAME_RATE = 1e-9
+const SAME_RATE = 1e-6
+
+function withMarks(beats: readonly BeatTime[], ticks: readonly Tick[]): readonly BeatTime[] {
+  return beats.flatMap((beat, index) => {
+    const next = beats[index + 1]
+    if (!next) return [beat]
+    const each = (next.reached - beat.at) / (next.tick - beat.tick)
+    const between = ticks
+      .filter((tick) => tick > beat.tick && tick < next.tick)
+      .map((tick) => {
+        const at = beat.at + (tick - beat.tick) * each
+        return { tick, reached: at, at }
+      })
+    return [beat, ...between]
+  })
+}
 
 export function recordingPlay(
   { recording, semitones, tempo, bars }: RecordingAlong,
   pass: Pass,
 ): RecordingPlay {
   const map = syncMap(syncMarks(recording.sync, bars), tempo)
-  const perTick = 60 / (pass.tempo * TICKS_PER_BEAT)
-  const scoreAt = (tick: Tick) => pass.start + pass.musicStart + (tick - pass.fromTick) * perTick
-  const rateAt = (tick: Tick) => map.pace(tick) / perTick
-  const opening = map.secondsAt(pass.fromTick)
-  const rate = rateAt(pass.fromTick)
-  const lead = Math.min(pass.musicStart, opening / rate)
-  const first: RecordingLeg = {
-    at: pass.start + pass.musicStart - lead,
-    offset: opening - lead * rate,
-    rate,
-  }
-  const legs = map.ticks
-    .filter((tick) => tick > pass.fromTick && tick < pass.toTick)
-    .reduce<RecordingLeg[]>(
-      (played, tick) => {
-        const next = rateAt(tick)
-        const last = played.at(-1) ?? first
-        return Math.abs(next - last.rate) <= SAME_RATE * last.rate
-          ? played
-          : [...played, { at: scoreAt(tick), offset: map.secondsAt(tick), rate: next }]
-      },
-      [first],
-    )
-  return { legs, until: pass.start + pass.end, semitones }
+  const times = withMarks(pass.beats, map.ticks)
+  const legs = times.reduce<RecordingLeg[]>((played, { tick, reached, at }, index) => {
+    const next = times[index + 1]
+    if (!next || next.reached <= at) return played
+    const offset = map.secondsAt(tick)
+    const rate = (map.secondsAt(next.tick) - offset) / (next.reached - at)
+    const last = played.at(-1)
+    const goesOn = last && reached === at && Math.abs(rate - last.rate) <= SAME_RATE * last.rate
+    return goesOn ? played : [...played, { at: pass.start + at, offset, rate }]
+  }, [])
+  const until = pass.start + pass.end
+  const [first, ...later] = legs
+  if (!first) return { legs, until, semitones }
+  const lead = Math.min(pass.musicStart, first.offset / first.rate)
+  const opening = { ...first, at: first.at - lead, offset: first.offset - lead * first.rate }
+  return { legs: [opening, ...later], until, semitones }
 }
 
 export const recordingShifted = (recording: Recording, seconds: number): Recording =>

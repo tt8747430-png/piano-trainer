@@ -67,6 +67,7 @@ function rested(pass: Scheduled, beats: number, tempo: number, clicks: boolean):
     cues: pass.cues.map(later),
     end: pass.end + lead,
     musicStart: pass.musicStart + lead,
+    beats: pass.beats.map((beat) => ({ ...later(beat), reached: beat.reached + lead })),
     counts: [...counts, ...pass.counts.map((at) => at + lead)],
   }
 }

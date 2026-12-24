@@ -13,18 +13,29 @@ import {
 const BEAT = TICKS_PER_BEAT
 const BARS = [0, 4 * BEAT, 8 * BEAT, 12 * BEAT, 16 * BEAT]
 
-const pass = (change: Partial<Pass> = {}): Pass => ({
-  sounds: [],
-  cues: [],
-  counts: [],
-  end: 20,
-  fromTick: 0,
-  toTick: 20 * BEAT,
-  musicStart: 2,
-  start: 100,
-  tempo: 60,
-  ...change,
-})
+const pass = (change: Partial<Pass> = {}): Pass => {
+  const { fromTick = 0, toTick = 20 * BEAT, musicStart = 2, tempo = 60 } = change
+  const beats = Array.from({ length: (toTick - fromTick) / BEAT + 1 }, (_, beat) => {
+    const at = musicStart + (beat * 60) / tempo
+    return { tick: fromTick + beat * BEAT, reached: at, at }
+  })
+  return {
+    sounds: [],
+    cues: [],
+    counts: [],
+    end: beats.at(-1)?.reached ?? musicStart,
+    fromTick,
+    toTick,
+    musicStart,
+    start: 100,
+    tempo,
+    beats,
+    ...change,
+  }
+}
+
+const beatsAt = (times: readonly number[]) =>
+  times.map((at, beat) => ({ tick: beat * BEAT, reached: at, at }))
 
 function startAndTempo(start: number, tempo: number, played: Pass): RecordingPlay {
   const rate = played.tempo / tempo
@@ -141,6 +152,49 @@ describe('the recording synced by bars', () => {
       pass({ tempo: 90, musicStart: 0 }),
     )
     expect(play.legs[0]?.rate).toBeCloseTo(1.5)
+  })
+
+  it('slows with the score, so each beat of a ritardando still meets the recording', () => {
+    const play = recordingPlay(
+      { recording: recording([{ bar: 1, at: 0 }]), semitones: 0, tempo: 60, bars: BARS },
+      pass({ musicStart: 0, toTick: 4 * BEAT, beats: beatsAt([0, 1, 2, 4, 8]) }),
+    )
+    expect(play.legs).toEqual([
+      { at: 100, offset: 0, rate: 1 },
+      { at: 102, offset: 2, rate: 0.5 },
+      { at: 104, offset: 3, rate: 0.25 },
+    ])
+  })
+
+  it('plays on through the pause after a final barline, then takes the next bar up in time', () => {
+    const beats = [
+      { tick: 0, reached: 0, at: 0 },
+      { tick: 4 * BEAT, reached: 4, at: 7 },
+      { tick: 8 * BEAT, reached: 11, at: 11 },
+    ]
+    const play = recordingPlay(
+      { recording: recording([{ bar: 1, at: 0 }]), semitones: 0, tempo: 60, bars: BARS },
+      pass({ musicStart: 0, toTick: 8 * BEAT, beats }),
+    )
+    expect(play.legs).toEqual([
+      { at: 100, offset: 0, rate: 1 },
+      { at: 107, offset: 4, rate: 1 },
+    ])
+  })
+
+  it('meets a marker that falls between two beats', () => {
+    const sync = [
+      { bar: 1, at: 0 },
+      { bar: 1, beat: 1.5, at: 3 },
+    ]
+    const play = recordingPlay(
+      { recording: recording(sync), semitones: 0, tempo: 60, bars: BARS },
+      pass({ musicStart: 0, toTick: 2 * BEAT, beats: beatsAt([0, 1, 3]) }),
+    )
+    expect(play.legs).toEqual([
+      { at: 100, offset: 0, rate: 2 },
+      { at: 101, offset: 2, rate: 1 },
+    ])
   })
 
   it('moves every point by the listener’s nudge', () => {
