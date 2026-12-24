@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest'
+import type { PerformanceNote } from '@/shared/lib/arrangement'
+import {
+  buildChord,
+  CHORD_QUALITIES,
+  chordInversions,
+  handsReach,
+  midi,
+  note,
+  noteParam,
+  partsOfKind,
+  placeChord,
+  placedFingering,
+  TWO_HANDS_FROM_TONES,
+  voiceChord,
+  voicingBar,
+  VOICINGS,
+} from '@/shared/lib/music'
+import { choreograph, handPose } from './choreography'
+import { POSE_TABLE } from './pose-table'
+
+const ROOTS = [
+  note('C'),
+  note('D', -1),
+  note('D'),
+  note('E', -1),
+  note('E'),
+  note('F'),
+  note('F', 1),
+  note('G'),
+  note('A', -1),
+  note('A'),
+  note('B', -1),
+  note('B'),
+]
+const LONG = 1_000_000
+const REACHED = POSE_TABLE.from + POSE_TABLE.step * (POSE_TABLE.count - 1) + 1e-9
+
+function* everyPlacedChord() {
+  for (const quality of CHORD_QUALITIES)
+    for (const root of ROOTS) {
+      const { tones } = buildChord(root, partsOfKind(quality))
+      for (const voicing of VOICINGS) {
+        if (voicingBar(tones, voicing)) continue
+        for (const inversion of chordInversions(tones))
+          for (const bothHands of [false, true])
+            yield {
+              name: `${noteParam(root)}${quality} ${voicing} ${inversion} ${bothHands ? 'both' : 'one'}`,
+              placed:
+                voicing === 'close'
+                  ? placeChord(tones, {
+                      inversion,
+                      bothHands: bothHands || tones.length >= TWO_HANDS_FROM_TONES,
+                    })
+                  : voiceChord(tones, voicing, inversion),
+            }
+      }
+    }
+}
+
+describe('the hands at a held chord', () => {
+  it('stand so that every finger reaches its key, for every chord a hand can hold', () => {
+    const faults: string[] = []
+    for (const { name, placed } of everyPlacedChord()) {
+      const keys = { rh: placed.rh.map((key) => key.midi), lh: placed.lh.map((key) => key.midi) }
+      if (!handsReach(keys).fits) continue
+      const fingers = placedFingering(placed)
+      const notes: PerformanceNote[] = (['lh', 'rh'] as const).flatMap((hand) =>
+        placed[hand].map((key, at) => ({
+          midi: key.midi,
+          spelled: key.tone.note,
+          hand,
+          startTick: 0,
+          durationTicks: LONG,
+          velocity: 80,
+          finger: fingers[hand][at] ?? 3,
+        })),
+      )
+      const part = choreograph(notes)
+      for (const hand of ['rh', 'lh'] as const) {
+        const music = part[hand]
+        if (!music) continue
+        const pose = handPose(music, LONG / 2, 960)
+        const held = new Set(placed[hand].map((key) => key.midi))
+        for (const [i, finger] of pose.fingers.entries())
+          if (finger.key !== null && held.has(finger.key) && Math.abs(finger.dx) > REACHED)
+            faults.push(`${name} ${hand} finger ${i + 1}: ${(finger.dx * 1000).toFixed(0)} mm off`)
+        const pressed = [...pose.keys.keys()].sort((a, b) => a - b)
+        if (pressed.join() !== [...held].sort((a, b) => a - b).join())
+          faults.push(`${name} ${hand}: presses ${pressed.join()} not ${[...held].join()}`)
+      }
+    }
+    expect(faults.slice(0, 12)).toEqual([])
+  }, 300_000)
+
+  it('puts the left hand fifth finger on C and thumb on G in a C-G fifth', () => {
+    const notes: PerformanceNote[] = [48, 55].map((key) => ({
+      midi: midi(key),
+      spelled: note(key === 48 ? 'C' : 'G'),
+      hand: 'lh',
+      startTick: 0,
+      durationTicks: 480,
+      velocity: 80,
+    }))
+    const part = choreograph(notes).lh
+    expect(part?.notes.map((note) => [note.key, note.finger])).toEqual([
+      [48, expect.any(Number)],
+      [55, 1],
+    ])
+    expect(part?.notes[0]?.finger).toBeGreaterThan(2)
+  })
+})

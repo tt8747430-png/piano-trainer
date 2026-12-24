@@ -4,6 +4,38 @@ import type { Midi } from './pitch'
 
 export type ChordFingers = Readonly<Record<Hand, readonly Finger[]>>
 
+export const HAND_SPAN = 15
+const HAND_NOTES = 5
+
+const fits = (keys: readonly Midi[]) =>
+  keys.length <= HAND_NOTES &&
+  (keys.length === 0 || Math.max(...keys) - Math.min(...keys) <= HAND_SPAN)
+
+type HandReach =
+  | { readonly fits: true }
+  | {
+      readonly fits: false
+      readonly hand: Hand
+      readonly why: 'wide' | 'many'
+      readonly move: readonly Midi[]
+    }
+
+export function handsReach(keys: Readonly<Record<Hand, readonly Midi[]>>): HandReach {
+  for (const hand of ['rh', 'lh'] as const) {
+    const own = [...keys[hand]].sort((a, b) => a - b)
+    if (fits(own)) continue
+    const other = keys[hand === 'rh' ? 'lh' : 'rh']
+    const why = own.length > HAND_NOTES ? 'many' : 'wide'
+    for (let count = 1; count < own.length; count += 1) {
+      const move = hand === 'rh' ? own.slice(0, count) : own.slice(own.length - count)
+      const kept = hand === 'rh' ? own.slice(count) : own.slice(0, own.length - count)
+      if (fits(kept) && fits([...other, ...move])) return { fits: false, hand, why, move }
+    }
+    return { fits: false, hand, why, move: [] }
+  }
+  return { fits: true }
+}
+
 const FOURTH = 5
 const SECOND = 2
 

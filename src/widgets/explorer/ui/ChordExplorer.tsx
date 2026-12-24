@@ -33,6 +33,7 @@ import {
 } from '../model/chord-view'
 import { ChordName } from './ChordName'
 import { ChordPractice } from './ChordPractice'
+import { ChordReach } from './ChordReach'
 import { ChordSheet } from './ChordSheet'
 import { ChordStage } from './ChordStage'
 import { NextChordSheet } from './NextChordSheet'
@@ -163,6 +164,7 @@ export function ChordExplorer({
               chordSteps(chord).length < MOST_CHORDS ? () => setNext({ editing: null }) : undefined
             }
           />
+          <ChordReach placed={placed} />
         </section>
         {quality ? (
           <ChordPractice

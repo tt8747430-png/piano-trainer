@@ -49,6 +49,18 @@
   "transport": "Transport",
   "checkYourself": "Check yourself",
   "chords": {
+    "reach": {
+      "wide": {
+        "lh": "Too wide for one hand: take {{notes}} with the left hand",
+        "rh": "Too wide for one hand: take {{notes}} with the right hand",
+        "none": "Too wide for one hand: try another inversion or voicing"
+      },
+      "many": {
+        "lh": "More notes than fingers: take {{notes}} with the left hand",
+        "rh": "More notes than fingers: take {{notes}} with the right hand",
+        "none": "More notes than fingers: try another voicing"
+      }
+    },
     "next": {
       "add": "Add a chord",
       "title": "Next chord",
