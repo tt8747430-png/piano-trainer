@@ -66,30 +66,30 @@ a term changes here first, then everywhere it is used.
 
 ## Theory
 
-| English                      | Russian                         | Note                                                                                  |
-| ---------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- |
-| chord                        | аккорд                          |                                                                                       |
-| root                         | основной тон                    | Never «корень», never «тон» alone                                                     |
-| root position                | основной вид                    |                                                                                       |
-| inversion                    | обращение                       | «1-е обращение»                                                                       |
-| voicing                      | расположение                    | close: тесное, open: широкое, rootless: без основного тона                            |
-| borrowed note                | заимствованный звук             | Barry Harris: a note of the diminished chord in the 6th chord                         |
-| voice leading                | голосоведение                   | «плавное голосоведение»                                                               |
-| chord quality                | вид аккорда                     |                                                                                       |
-| degree, Roman numeral        | ступень, римская цифра          |                                                                                       |
-| Nashville number             | нэшвиллская цифра               |                                                                                       |
-| scale                        | гамма                           |                                                                                       |
-| mode                         | лад                             | church mode: натуральный лад                                                          |
-| tonic, subdominant, dominant | тоника, субдоминанта, доминанта | The chord's function, not «роль»                                                      |
-| secondary dominant           | побочная доминанта              | Never «вторичная доминанта»                                                           |
-| tonicization                 | отклонение                      |                                                                                       |
-| progression                  | последовательность аккордов     | «последовательность» alone when the screen is about chords                            |
-| cadence                      | каденция                        | authentic: автентическая, plagal: плагальная, deceptive: прерванная, half: половинная |
-| interval                     | интервал                        | m3: малая терция (м3), P5: чистая квинта (ч5), A4: тритон                             |
-| semitone, whole tone         | полутон, целый тон              | Т, П in scale formulas                                                                |
-| leading tone                 | вводный тон                     |                                                                                       |
-| accompaniment pattern        | фактура                         | Never «рисунок»                                                                       |
-| key names                    | до мажор, ля минор              | Syllables in fixed text; letters only for chord symbols                               |
+| English                      | Russian                         | Note                                                                                                                |
+| ---------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| chord                        | аккорд                          |                                                                                                                     |
+| root                         | основной тон                    | Never «корень», never «тон» alone                                                                                   |
+| root position                | основной вид                    |                                                                                                                     |
+| inversion                    | обращение                       | «1-е обращение»                                                                                                     |
+| voicing                      | расположение                    | close: тесное, open: широкое, rootless: без основного тона                                                          |
+| borrowed note                | заимствованный звук             | Barry Harris: a note of the diminished chord in the 6th chord                                                       |
+| voice leading                | голосоведение                   | «плавное голосоведение»                                                                                             |
+| chord quality                | вид аккорда                     |                                                                                                                     |
+| degree, Roman numeral        | ступень, римская цифра          |                                                                                                                     |
+| Nashville number             | нэшвиллская цифра               |                                                                                                                     |
+| scale                        | гамма                           |                                                                                                                     |
+| mode                         | лад                             | church mode: натуральный лад                                                                                        |
+| tonic, subdominant, dominant | тоника, субдоминанта, доминанта | The chord's function, not «роль»                                                                                    |
+| secondary dominant           | побочная доминанта              | Never «вторичная доминанта»                                                                                         |
+| tonicization                 | отклонение                      |                                                                                                                     |
+| progression                  | последовательность аккордов     | «последовательность» alone when the screen is about chords                                                          |
+| cadence                      | каденция                        | authentic: автентическая, plagal: плагальная, deceptive: прерванная, half: половинная                               |
+| interval                     | интервал                        | m3: малая терция (м3), P5: чистая квинта (ч5), A4: тритон                                                           |
+| semitone, whole tone         | полутон, целый тон              | Т, П in scale formulas                                                                                              |
+| leading tone                 | вводный тон                     |                                                                                                                     |
+| accompaniment pattern        | фактура                         | Never «рисунок»                                                                                                     |
+| key names                    | до мажор, ля минор              | Syllables always (`useTonicName`); letters only for chord symbols; small inside a sentence (`{{key, midSentence}}`) |
 
 ## Parts and players
 

@@ -1,21 +1,22 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  printedNote,
   scaleKindName,
   scaleNameAfterRoot,
   type ScaleKind,
   type SpelledNote,
 } from '@/shared/lib/music'
 import { useLocale } from './use-locale'
+import { useTonicName } from './use-tonic-name'
 
 export function useScaleName(): (root: SpelledNote, kind: ScaleKind) => string {
   const { t } = useTranslation('music')
+  const nameTonic = useTonicName()
   const locale = useLocale()
   return useCallback(
     (root, kind) =>
-      t('scaleOn', { root: printedNote(root), scale: scaleNameAfterRoot(kind, locale) }),
-    [t, locale],
+      t('scaleOn', { root: nameTonic(root), scale: scaleNameAfterRoot(kind, locale) }),
+    [t, locale, nameTonic],
   )
 }
 

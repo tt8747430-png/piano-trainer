@@ -70,7 +70,7 @@
         "borrowed": "Из одноимённой",
         "chromatic": "Хроматически"
       },
-      "inKey": "Тональность {{key}}",
+      "inKey": "Тональность {{key, midSentence}}",
       "from": "От {{chord}}",
       "moves": {
         "1": "на полутон вверх",
@@ -82,15 +82,15 @@
       },
       "addThis": "Добавить {{chord}}, {{what}}",
       "changeTo": "Заменить на {{chord}}, {{what}}",
-      "allInKey": "Все аккорды тональности {{key}} уже на нотном стане",
+      "allInKey": "Все аккорды тональности {{key, midSentence}} уже на нотном стане",
       "allMoves": "Все эти аккорды уже на нотном стане",
       "toChromatic": "Хроматические аккорды",
       "toDiatonic": "Диатонические аккорды",
       "all": "Все аккорды",
       "remove": "Убрать {{chord}}",
       "removed": "{{chord}} убран",
-      "borrowedFrom": "Заимствованные из тональности {{key}}",
-      "allBorrowed": "Все аккорды из тональности {{key}} уже на нотном стане"
+      "borrowedFrom": "Заимствованные из тональности {{key, midSentence}}",
+      "allBorrowed": "Все аккорды из тональности {{key, midSentence}} уже на нотном стане"
     },
     "playAs": {
       "label": "Как играть",
@@ -124,13 +124,13 @@
     "chromatic": "Хроматически",
     "fifths": "По квинтовому кругу",
     "overRoot": "Над басом",
-    "diatonically": "Диатонически: {{key}}",
+    "diatonically": "Диатонически: {{key, midSentence}}",
     "shuffle": "Вперемешку"
   },
   "scales": {
-    "chordsInScale": "Аккорды: {{scale}}",
+    "chordsInScale": "Аккорды: {{scale, midSentence}}",
     "onCircleOfFifths": "На квинтовом круге",
-    "practiseIn": "Отработать {{scale}} в плеере",
+    "practiseIn": "Отработать {{scale, midSentence}} в плеере",
     "jam": "Джем",
     "settings": "Настройки гаммы",
     "compare": {
@@ -273,9 +273,9 @@
     "unread": "Эту последовательность не удаётся распознать.",
     "majorLine": "Это ступени мажорной тональности.",
     "minorLine": "Это ступени минорной тональности.",
-    "playIn": "Сыграть в тональности {{key}}",
+    "playIn": "Сыграть в тональности {{key, midSentence}}",
     "practiseRows": "Отработать в плеере",
-    "inKeyRow": "В тональности {{key}}",
+    "inKeyRow": "В тональности {{key, midSentence}}",
     "roundAndRound": "{{chords}}, по кругу",
     "inChordPlayer": "Открыть в плеере аккордов",
     "personal": {
@@ -461,7 +461,7 @@
       "minor7": "Ля минорный септаккорд",
       "dominant7": "Ре доминантсептаккорд"
     },
-    "named": "{{quality}} от {{root}}",
+    "named": "{{quality}} от {{root, midSentence}}",
     "numeralPicker": "{{numeral}} в",
     "spelledIn": "Запись в тональности",
     "spelledInInfo": "Знаки альтерации следуют тональности: одна и та же чёрная клавиша — си-бемоль в фа мажоре и ля-диез в си мажоре; у каждого аккорда указана его ступень.",
@@ -586,7 +586,7 @@
     "how": "Как играть",
     "options": "Параметры",
     "key": "Тональность",
-    "keyIs": "Тональность: {{key}}",
+    "keyIs": "Тональность: {{key, midSentence}}",
     "hands": "Руки",
     "octaves": "Октавы",
     "tempo": "Темп",
@@ -930,7 +930,7 @@
     "live": "В сети",
     "unsaved": "Не сохранено",
     "saved": "Сохранено",
-    "keyChords": "Аккорды {{key}}",
+    "keyChords": "Аккорды в тональности {{key, midSentence}}",
     "keyChord": "{{chord}}: нажмите или перетащите в такт",
     "keyChordTip": "Нажмите или перетащите в такт",
     "arranger": {
@@ -1012,7 +1012,7 @@
       "action": "Импорт аккордов…",
       "failed": "В файле {{name}} не нашлось аккордов"
     },
-    "randomized": "Новые аккорды в {{key}}",
+    "randomized": "Новые аккорды в тональности {{key, midSentence}}",
     "play": "Играть",
     "stop": "Стоп",
     "inProgressions": "Открыть в последовательностях",

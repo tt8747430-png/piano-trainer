@@ -12,13 +12,14 @@ import {
   useScaleName,
   useQualityName,
   useScaleKindName,
-  useScaleNameAfterRoot,
+  useTonicName,
 } from '@/shared/i18n'
 import {
   CHORD_QUALITIES,
   INTERVAL_GROUPS,
   printedNote,
   parseKey,
+  parseNoteName,
   printedSymbol,
   SCALE_KINDS,
   writtenName,
@@ -49,11 +50,11 @@ const progressionLine = (line: string) => line.split(' ').join('–')
 
 export function useRoundWords() {
   const { t } = useTranslation(['quiz', 'music'])
-  const nameScaleAfterRoot = useScaleNameAfterRoot()
   const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   const scaleName = useScaleName()
   const keyName = useKeyName()
+  const nameTonic = useTonicName()
   const shift = useOctaveShift()
 
   const signatureCount = (option: string) => {
@@ -206,10 +207,12 @@ export function useRoundWords() {
     const { key: kind, values } = whyAnswer(question, shift)
     const text = (name: string) => String(values[name] ?? '')
     const count = Number(values.count ?? 0)
+    const root = parseNoteName(text('root'))
+    const rootName = root ? nameTonic(root) : text('root')
     const chord = {
       notes: text('notes'),
       formula: text('formula'),
-      root: text('root'),
+      root: rootName,
       quality: nameQuality(idOf(CHORD_QUALITIES, text('quality'), 'maj')).toLowerCase(),
     }
     const key = () => {
@@ -237,7 +240,7 @@ export function useRoundWords() {
         })
       case 'scale':
         return t('quiz:why.scale', {
-          scale: `${text('root')} ${nameScaleAfterRoot(idOf(SCALE_KINDS, text('kind'), 'major'))}`,
+          scale: root ? scaleName(root, idOf(SCALE_KINDS, text('kind'), 'major')) : rootName,
           notes: text('notes'),
           steps: text('steps')
             .split(' ')
@@ -267,7 +270,7 @@ export function useRoundWords() {
           key: key(),
           numeral: text('numeral'),
           degree: text('degree'),
-          root: text('root'),
+          root: rootName,
           notes: text('notes'),
         })
       case 'progression':

@@ -95,6 +95,8 @@
     "label": "Key",
     "major": "{{tonic}} major",
     "minor": "{{tonic}} minor",
+    "tonicSharp": "{{letter}}-sharp",
+    "tonicFlat": "{{letter}}-flat",
     "pair": "{{major}} major / {{minor}} minor",
     "mode": "Major or minor",
     "majorMode": "Major",

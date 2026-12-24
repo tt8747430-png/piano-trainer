@@ -87,23 +87,23 @@
     "inPosition_first": "{{prompt}}, 1-е обращение",
     "inPosition_root": "{{prompt}}, основной вид",
     "nameChord": "Какой это аккорд?",
-    "buildScale": "Постройте: {{scale}}",
+    "buildScale": "Постройте: {{scale, midSentence}}",
     "hearChord": "Какой аккорд звучит?",
     "nameInterval": "Какой это интервал?",
     "hearInterval": "Какой интервал звучит?",
     "buildInterval": "Сыграйте интервал «{{interval}}» вверх от {{note}}",
     "nameScale": "Какая это гамма?",
     "readNote": "Сыграйте эту ноту",
-    "signatureCount": "Сколько диезов или бемолей в тональности {{key}}?",
+    "signatureCount": "Сколько диезов или бемолей в тональности {{key, midSentence}}?",
     "signatureMajor": "У какой мажорной тональности эти знаки?",
     "signatureMinor": "У какой минорной тональности эти знаки?",
-    "keyDegrees": "Сыграйте ступени: {{key}}",
+    "keyDegrees": "Сыграйте ступени: {{key, midSentence}}",
     "chordRole": "{{key}}: какой это аккорд?",
     "nameProgression": "{{key}}: что это за последовательность?",
     "nameCadence": "{{key}}: что это за каденция?",
     "hearCadence": "{{key}}: какую каденцию вы слышите?",
-    "playCadenceBefore": "{{cadence}} каденция, {{key}}: сыграйте предпоследний аккорд",
-    "playCadenceLast": "{{cadence}} каденция, {{key}}: сыграйте последний аккорд"
+    "playCadenceBefore": "{{cadence}} каденция, {{key, midSentence}}: сыграйте предпоследний аккорд",
+    "playCadenceLast": "{{cadence}} каденция, {{key, midSentence}}: сыграйте последний аккорд"
   },
   "cadence": {
     "authentic": "Автентическая",
@@ -331,8 +331,8 @@
     "run": "серия {{count}}"
   },
   "why": {
-    "chord": "{{notes}} — {{quality}} от {{root}}: {{formula}}",
-    "inversion": "{{notes}} — {{quality}} от {{root}}; {{position}}: в басу {{bass}}",
+    "chord": "{{notes}} — {{quality}} от {{root, midSentence}}: {{formula}}",
+    "inversion": "{{notes}} — {{quality}} от {{root, midSentence}}; {{position}}: в басу {{bass}}",
     "interval_one": "{{interval}}: от {{low}} вверх до {{high}} — ступеней: {{number}}, полутонов: {{count}}",
     "interval_few": "{{interval}}: от {{low}} вверх до {{high}} — ступеней: {{number}}, полутонов: {{count}}",
     "interval_many": "{{interval}}: от {{low}} вверх до {{high}} — ступеней: {{number}}, полутонов: {{count}}",
@@ -369,7 +369,7 @@
     "flats_other": "{{key}}: {{count}} бемолей, по порядку — {{notes}}",
     "noSignature": "{{key}}: ни диезов, ни бемолей",
     "degrees": "{{key}}, ступени с I по VII: {{notes}}",
-    "role": "{{key}}: {{numeral}} — аккорд на {{degree}}-й ступени, {{root}}: {{notes}}",
+    "role": "{{key}}: {{numeral}} — аккорд на {{degree}}-й ступени, {{root, midSentence}}: {{notes}}",
     "progression": "{{key}}: {{numerals}} — это {{chords}}",
     "cadence": {
       "authentic": "{{numerals}}: доминанта разрешается в тонику",

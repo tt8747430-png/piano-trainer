@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useListFormat, useQualityName, useVoicingName } from '@/shared/i18n'
+import { useListFormat, useQualityName, useTonicName, useVoicingName } from '@/shared/i18n'
 import {
   alteredSymbol,
   keysHolding,
@@ -36,6 +36,7 @@ export function useChordAbout(): (found: FoundChord, telling: Telling) => string
   const { t } = useTranslation(['music', 'practice'])
   const nameQuality = useQualityName()
   const nameVoicing = useVoicingName()
+  const nameTonic = useTonicName()
   const list = useListFormat()
   return useCallback(
     (found, { keys, slash }) => {
@@ -55,7 +56,7 @@ export function useChordAbout(): (found: FoundChord, telling: Telling) => string
       const { root, quality } = found.chord
       const named = quality
         ? t('practice:chordFinder.named', {
-            root: printedNote(root),
+            root: nameTonic(root),
             quality: nameQuality(quality),
           })
         : undefined
@@ -71,7 +72,7 @@ export function useChordAbout(): (found: FoundChord, telling: Telling) => string
         ...(altered ? [t('practice:chordFinder.altered', { symbol: printedSymbol(altered) })] : []),
       ]
     },
-    [t, list, nameQuality, nameVoicing],
+    [t, list, nameQuality, nameVoicing, nameTonic],
   )
 }
 

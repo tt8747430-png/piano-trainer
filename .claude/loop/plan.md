@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [fresh-look] Lessons, courses and song pages with content open, both sizes
-- Reached: 34/35 (97%). 55 screens clean at both sizes. Next: detail pages (lesson, course, song, chord, progression). Waiting for the owner: merge to main, T32 scores, admin proposal.
-- Checklist: Play on into the next movement
-- Steps: Read how playback ends and Dorico's rule (0%); Go on to the next movement when one ends (0%); Check on phone and laptop, then commit (0%)
+- Item: [words-past-the-line] Long words at the end of a line touch the phone page's edge
+- Reached: 34/35 (97%). 55 screens and 485 detail pages walked at both sizes, findings fixed. Next: words past the line's end. Waiting for the owner: merge to main, T32 scores, admin proposal.
+- Checklist: Keep long words inside the line
+- Steps: Measure words in their real font|Pull them back inside the line|Check on phone and laptop, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

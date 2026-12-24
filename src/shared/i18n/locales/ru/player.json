@@ -191,10 +191,10 @@
   "key": "Тональность",
   "root": "Основной тон",
   "walk": {
-    "title": "Аккорды по ступеням: {{scale}}"
+    "title": "Аккорды по ступеням: {{scale, midSentence}}"
   },
   "jam": {
-    "title": "Джем: {{key}}",
+    "title": "Джем: {{key, midSentence}}",
     "key": "Тональность",
     "major": "Мажор",
     "minor": "Минор",
@@ -220,7 +220,7 @@
     "ready": "Приготовьтесь",
     "next": "Дальше",
     "any": "Любой аккорд",
-    "inKey": "Тональность: {{key}}",
+    "inKey": "Тональность: {{key, midSentence}}",
     "notAgain": "Только не {{numeral}}",
     "beat": "Доля {{beat}} из 4",
     "played": "Сыгранные аккорды",
@@ -258,7 +258,7 @@
     }
   },
   "progression": {
-    "title": "{{numerals}}: {{key}}"
+    "title": "{{numerals}}: {{key, midSentence}}"
   },
   "chromatic": {
     "title": "Хроматически: {{chords}}",
@@ -593,7 +593,7 @@
     "down": "На полутон ниже",
     "up": "На полутон выше",
     "key": "Тональность",
-    "backTo": "Вернуть {{key}}",
+    "backTo": "Вернуть {{key, midSentence}}",
     "loop": "Цикл",
     "stopLoop": "Остановить цикл",
     "play": "Играть",

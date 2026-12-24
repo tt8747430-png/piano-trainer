@@ -56,6 +56,11 @@ void i18n
     interpolation: { escapeValue: false },
     initAsync: false,
   })
+
+i18n.services.formatter?.add(
+  'midSentence',
+  (words: string) => words.charAt(0).toLocaleLowerCase('ru') + words.slice(1),
+)
 i18n.services.formatter?.add('lowercase', (value: string, lng) => value.toLocaleLowerCase(lng))
 
 const loading = new Map<string, Promise<void>>()
@@ -121,6 +126,7 @@ export { LOCALES, type Locale } from './locale'
 export { useLocale } from './use-locale'
 export { useBarName } from './use-bar-name'
 export { useKeyName } from './use-key-name'
+export { useTonicName } from './use-tonic-name'
 export { NoteSpelling, useNoteSpelling } from './note-spelling'
 export { useQualityName } from './use-quality-name'
 export { useVoicingName } from './use-voicing-name'
