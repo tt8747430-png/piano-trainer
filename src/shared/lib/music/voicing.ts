@@ -145,14 +145,14 @@ const RECIPES: ReadonlyMap<Voicing, VoicingRecipe> = new Map(
   ),
 )
 
-export type VoicingWords = 'name' | 'caption' | 'inText'
+export type VoicingForm = 'name' | 'caption' | 'inText'
 
 export const voicingName = (
   voicing: Voicing,
   language: Language,
-  words: VoicingWords = 'name',
+  form: VoicingForm = 'name',
 ): string => {
-  const written: InBothLanguages = recipeRows[voicing][words]
+  const written: InBothLanguages = recipeRows[voicing][form]
   return written[language]
 }
 

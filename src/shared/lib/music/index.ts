@@ -322,7 +322,7 @@ export {
   voiceChord,
   voicingBar,
   voicingName,
-  type VoicingWords,
+  type VoicingForm,
   voicingTakesInversion,
   type Voicing,
 } from './voicing'

@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
-import { voicingName, type Voicing, type VoicingWords } from '@/shared/lib/music'
+import { voicingName, type Voicing, type VoicingForm } from '@/shared/lib/music'
 import { useLocale } from './use-locale'
 
-export function useVoicingName(): (voicing: Voicing, words?: VoicingWords) => string {
+export function useVoicingName(): (voicing: Voicing, form?: VoicingForm) => string {
   const locale = useLocale()
-  return useCallback((voicing, words) => voicingName(voicing, locale, words), [locale])
+  return useCallback((voicing, form) => voicingName(voicing, locale, form), [locale])
 }
