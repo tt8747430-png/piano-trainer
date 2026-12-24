@@ -26,6 +26,7 @@ export {
   type LessonExample,
 } from './model/examples'
 export { lessonTexts } from './model/texts'
+export { writtenLesson } from './model/written'
 export {
   allJourneys,
   isBundledLesson,

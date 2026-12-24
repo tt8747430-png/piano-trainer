@@ -499,3 +499,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [words-past-the-line] Words near the end of a line are measured in their own font and pulled back to its last barline; words moved by hand stay, 2026-12-24
 - [x] [fresh-look-2] 138 menus, sheets and dialogs opened at both sizes: the song level hint shows its text, Russian metronome says уд/мин, shortcuts print the key’s character, scale titles in syllables, 2026-12-24
 - [x] [fresh-look-3] Score editor walked button by button at both sizes (196 laptop states, about 89 on the phone): tool names show again beside their signs, no empty cell among recent tools, grid values on one line, 2026-12-24
+- [x] [fresh-look-4] Lesson editor walked with all 18 kinds of block, both sizes: progressions stay in a row while editing, block tools sit above the block, unwritten blocks and sections stay out of the reading view and the section count, the last button names where it goes, 2026-12-24

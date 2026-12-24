@@ -52,7 +52,9 @@ export function RoleTile({
           {printedSymbol(chord)}
         </span>
       </button>
-      <span className="max-w-full truncate text-xs leading-3.5 text-muted-foreground">{move}</span>
+      <span className="max-w-full text-center text-xs text-balance leading-3.5 text-muted-foreground">
+        {move}
+      </span>
     </li>
   )
 }

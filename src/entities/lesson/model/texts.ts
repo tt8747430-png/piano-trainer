@@ -27,7 +27,7 @@ export interface LessonText {
 
 type Path = readonly (string | number)[]
 
-function blockTexts(block: LessonBlock): (readonly [LessonTextKind, Path, LocalText])[] {
+export function blockTexts(block: LessonBlock): (readonly [LessonTextKind, Path, LocalText])[] {
   switch (block.kind) {
     case 'text':
       return [

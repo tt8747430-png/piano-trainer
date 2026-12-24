@@ -11,7 +11,8 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText, useLocale, type Locale } from '@/shared/i18n'
+import { cn } from '@/shared/lib'
 import { questionAnswers } from '../model/lesson-question'
 import { Glossed, glossedTexts } from './glossary-words-context'
 import { LessonBlock, StyledBlock } from './LessonBlock'
@@ -29,6 +30,9 @@ import {
 import { Button } from '@/shared/ui/primitives/button'
 
 const sectionId = (index: number) => `section-${index + 1}`
+
+const sectionName = (lesson: Lesson, at: number, locale: Locale): string =>
+  localText(lesson.sections[at]?.heading ?? lesson.title, locale) || localText(lesson.title, locale)
 
 export interface UpLink {
   readonly link: ReactElement
@@ -48,8 +52,8 @@ function SectionLinks({
   const locale = useLocale()
   return (
     <ol className="flex flex-col">
-      {lesson.sections.map((section, s) => (
-        <li key={section.heading.en}>
+      {lesson.sections.map((_, s) => (
+        <li key={sectionId(s)}>
           <Link
             to="."
             hash={sectionId(s)}
@@ -65,7 +69,7 @@ function SectionLinks({
             >
               {s + 1}
             </span>
-            {localText(section.heading, locale)}
+            {sectionName(lesson, s, locale)}
           </Link>
         </li>
       ))}
@@ -93,6 +97,7 @@ function UpRow({ up, onGo }: { up: UpLink; onGo: () => void }) {
 export interface Onward {
   readonly link: ReactElement
   readonly label: string
+  readonly ahead: boolean
   readonly onGo: () => void
 }
 
@@ -111,7 +116,6 @@ function LessonBar({
   const locale = useLocale()
   const [open, setOpen] = useState(false)
   const of = lesson.sections.length
-  const name = lesson.sections[at] ? localText(lesson.sections[at].heading, locale) : ''
   return (
     <FloatingBar label={t('lessonBar')} className="lg:max-w-130">
       <Sheet at={{ side: 'top', width: 'w-130' }} open={open} onOpenChange={setOpen}>
@@ -127,7 +131,9 @@ function LessonBar({
           <span className="text-footnote font-normal text-muted-foreground">
             {t('sectionOf', { at: at + 1, of })}
           </span>
-          <span className="max-w-full truncate text-subhead font-bold">{name}</span>
+          <span className="max-w-full truncate text-subhead font-bold">
+            {sectionName(lesson, at, locale)}
+          </span>
         </SheetTrigger>
         <SheetContent title={t('contents')} footer={<UpRow up={up} onGo={() => setOpen(false)} />}>
           <nav aria-label={t('contents')}>
@@ -137,12 +143,12 @@ function LessonBar({
       </Sheet>
       <ButtonLink
         size="lg"
-        className="shrink-0 gap-1 ps-5 pe-4"
+        className={cn('shrink-0 gap-1', onward.ahead ? 'ps-5 pe-4' : 'px-5')}
         render={onward.link}
         onClick={onward.onGo}
       >
         {onward.label}
-        <ChevronRight aria-hidden className="size-5" />
+        {onward.ahead ? <ChevronRight aria-hidden className="size-5" /> : null}
       </ButtonLink>
     </FloatingBar>
   )
@@ -162,16 +168,19 @@ export function LessonSections({
   listening: number
   onDone?: (question: string) => void
 }) {
+  const locale = useLocale()
   const answers = useMemo(() => questionAnswers(lesson), [lesson])
   return (
     <>
       {lesson.sections.map((section, s) => (
         <section
-          key={section.heading.en}
+          key={sectionId(s)}
           id={sectionId(s)}
           className="flex flex-col gap-3 text-lg/[1.55] *:[p]:max-w-[65ch] *:[p]:text-pretty"
         >
-          <SectionHeading text={section.heading} style={section.style} />
+          {localText(section.heading, locale) ? (
+            <SectionHeading text={section.heading} style={section.style} />
+          ) : null}
           {section.blocks.map((block, b) => {
             const id = `${s}.${b}`
             if (block.kind !== 'question') return <LessonBlock key={id} block={block} />
@@ -243,14 +252,18 @@ export function LessonView({
       <div className="mx-auto flex w-full max-w-190 min-w-0 flex-col gap-8">
         {head}
         <LessonSections lesson={lesson} listening={at} onDone={answered} />
-        <FloatingActions className="lg:hidden">
-          <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
-        </FloatingActions>
-        <div className="pointer-events-none fixed inset-x-0 bottom-docked z-40 mb-8 hidden justify-center pr-floating pl-sidebar group-data-[sidebar=collapsed]/main:pl-sidebar-collapsed group-data-[sidebar=focus]/main:pl-focus lg:flex print:hidden">
-          <div className="pointer-events-auto flex w-130">
-            <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
-          </div>
-        </div>
+        {lesson.sections.length > 0 ? (
+          <>
+            <FloatingActions className="lg:hidden">
+              <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
+            </FloatingActions>
+            <div className="pointer-events-none fixed inset-x-0 bottom-docked z-40 mb-8 hidden justify-center pr-floating pl-sidebar group-data-[sidebar=collapsed]/main:pl-sidebar-collapsed group-data-[sidebar=focus]/main:pl-focus lg:flex print:hidden">
+              <div className="pointer-events-auto flex w-130">
+                <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
+              </div>
+            </div>
+          </>
+        ) : null}
       </div>
     </Glossed>
   )

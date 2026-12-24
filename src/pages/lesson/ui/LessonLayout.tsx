@@ -15,6 +15,7 @@ interface WayLink {
   readonly link: ReactElement
   readonly label: string
   readonly title?: string
+  readonly ahead?: boolean
 }
 
 export interface LessonTrack {
@@ -76,7 +77,12 @@ export function LessonLayout({
         key={lesson.id}
         lesson={lesson}
         up={track.up}
-        onward={{ link: track.next.link, label: track.next.label, onGo: goOn }}
+        onward={{
+          link: track.next.link,
+          label: track.next.label,
+          ahead: track.next.ahead === true,
+          onGo: goOn,
+        }}
         onRead={(section) => recordSectionRead(progress, step, section)}
         head={
           <div className="flex flex-col gap-2">

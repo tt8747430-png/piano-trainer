@@ -78,6 +78,7 @@ export function CourseLessonPage() {
           ? {
               link: lessonLink(next.id),
               label: t('track.next'),
+              ahead: true,
               title: localText(next.title, locale),
             }
           : {

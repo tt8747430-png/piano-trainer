@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseLessonStep, type Course } from '@/entities/course'
-import { lessonPlace } from '@/entities/lesson'
+import { lessonPlace, writtenLesson } from '@/entities/lesson'
 import { selectLearned, selectRead, useProgress, isLearned } from '@/entities/progress'
 import type { StepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
@@ -32,7 +32,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
           const step = courseLessonStep(course, lesson.id)
           const done = isLearned(learned, step)
           const current = step === next
-          const share = lessonShare(lesson.sections.length, read[step], done)
+          const share = lessonShare(writtenLesson(lesson).sections.length, read[step], done)
           const after = afterWorthSaying(
             (lesson.after ?? []).map(numberOf).filter((n) => n > 0),
             i + 1,

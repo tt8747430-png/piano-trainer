@@ -4,7 +4,7 @@ import { useRender } from '@base-ui/react/use-render'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEditableCourses } from '@/entities/course'
-import { useEditableLessons } from '@/entities/lesson'
+import { useEditableLessons, writtenLesson } from '@/entities/lesson'
 import { selectLearned, useProgress, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
@@ -66,7 +66,7 @@ export function YourLessons() {
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="font-semibold text-pretty">{localText(lesson.title, locale)}</span>
                 <span className="text-sm text-muted-foreground">
-                  {t('personal.sectionCount', { count: lesson.sections.length })}
+                  {t('personal.sectionCount', { count: writtenLesson(lesson).sections.length })}
                 </span>
               </span>
               <span className="lg:hidden">

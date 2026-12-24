@@ -484,14 +484,14 @@ export function ExampleView({
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
       }}
       className={cn(
-        'relative my-5 flex cursor-pointer flex-col gap-3 rounded-card outline-offset-6 transition-[outline-color] duration-quick ease-out',
+        'relative mt-12 mb-5 flex cursor-pointer flex-col gap-3 rounded-card outline-offset-6 transition-[outline-color] duration-quick ease-out md:mt-10',
         working ? 'outline-2 outline-ring' : 'outline-2 outline-transparent hover:outline-border',
       )}
     >
       {working ? (
         <Toolbar
           label={name}
-          className="absolute -top-7 right-3 z-10 flex items-center gap-0.5 rounded-control border border-border bg-raised p-0.5 elevation-2"
+          className="absolute right-3 bottom-[calc(100%+0.625rem)] z-10 flex items-center gap-0.5 rounded-control border border-border bg-raised p-0.5 elevation-2"
         >
           {editable ? (
             <Button

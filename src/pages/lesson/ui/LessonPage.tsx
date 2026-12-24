@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   lessonById,
@@ -7,6 +7,7 @@ import {
   nextLessonId,
   useLesson,
   useLessonEditing,
+  writtenLesson,
   type Lesson,
 } from '@/entities/lesson'
 import { useCourse, type Course } from '@/entities/course'
@@ -44,10 +45,11 @@ function LessonScreen({
   course?: string
 }) {
   const locale = useLocale()
+  const written = useMemo(() => writtenLesson(lesson), [lesson])
   return (
     <LessonLayout
       key={lesson.id}
-      lesson={lesson}
+      lesson={written}
       step={lessonStepId(lesson.id)}
       edit={edit}
       settings={(win) => <LessonSettingsWindow lessonId={lesson.id} {...win} />}
@@ -114,6 +116,7 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
           ? {
               link: <Link to="/lessons/$lessonId" params={{ lessonId: next.id }} />,
               label: t('track.next'),
+              ahead: true,
               title: localText(next.title, locale),
             }
           : { link: <Link {...journey} />, label: t('track.toJourney'), title: journeyTitle },
@@ -133,7 +136,7 @@ function PersonalLesson({ lesson }: { lesson: Lesson }) {
       lesson={lesson}
       edit={edit}
       place={<PlaceLink {...library}>{title}</PlaceLink>}
-      track={{ up: back, next: back }}
+      track={{ up: back, next: { ...back, label: t('track.toLearn') } }}
     />
   )
 }
@@ -174,6 +177,7 @@ function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
           ? {
               link: <CourseLessonLink course={course} lessonId={next.id} />,
               label: t('track.next'),
+              ahead: true,
               title: localText(next.title, locale),
             }
           : back,

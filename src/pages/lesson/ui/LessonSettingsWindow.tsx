@@ -8,6 +8,7 @@ import {
   lessonPlace,
   useLesson,
   useLessonEditing,
+  writtenLesson,
   type Lesson,
   type LessonEditing,
 } from '@/entities/lesson'
@@ -171,7 +172,7 @@ function LessonSettings({
       ? `${t('place', { n: where.n, total: where.total })} · ${where.level}`
       : where.kind === 'course'
         ? where.course
-        : t('personal.lessonLine', { count: lesson.sections.length })
+        : t('personal.lessonLine', { count: writtenLesson(lesson).sections.length })
   return (
     <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
