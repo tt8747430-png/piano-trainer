@@ -1,4 +1,10 @@
 import type { LocalText } from '@/shared/i18n'
+import {
+  inlineParts,
+  literalInline,
+  writtenInline,
+  type InlinePart,
+} from '@/shared/lib/inline-markup'
 import { parseNoteName, readChordSymbol } from '@/shared/lib/music'
 import type { Catalog, CatalogEntry } from './catalog'
 import { segment } from './segment'
@@ -105,27 +111,32 @@ class Writer {
     this.entries.set(hash, { context, src, tgt, state: 'translated' })
   }
 
-  inline(text: LocalText, context: string): string {
-    const en = chordWords(text.en)
-    const ru = chordWords(text.ru)
-    const wrapped = sameWords(en, ru) ? en : []
-    const runs = runsOf(text.en, wrapped)
+  inline(text: LocalText, context: string, marked: boolean): string {
+    const parts = (words: string) => (marked ? inlineParts(words) : [{ text: words }])
+    const en = parts(text.en)
+    const ru = parts(text.ru)
+    const chords = (each: readonly InlinePart[]) => each.flatMap((part) => chordWords(part.text))
+    const wrapped = sameWords(chords(en), chords(ru))
+    const runs = (words: string) => runsOf(words, wrapped ? chordWords(words) : [])
     const numbers = new Map<string, number[]>()
     let n = 0
-    const markdown = runs
-      .map(({ text: run, chord }) => {
-        if (chord === null) return escaped(run)
-        n += 1
-        numbers.set(chord, [...(numbers.get(chord) ?? []), n])
-        return `{% ${tagFor(chord)} ${stringValue(chord)} /%}`
-      })
-      .join('')
-    const ownNumbers = new Map([...numbers].map(([chord, each]) => [chord, [...each]]))
-    this.add(
-      context,
-      placeholdersOf(runs, ownNumbers),
-      placeholdersOf(runsOf(text.ru, wrapped.length ? ru : []), numbers),
+    const markdown = writtenInline(en, (words) =>
+      runs(words)
+        .map(({ text: run, chord }) => {
+          if (chord === null) return escaped(run)
+          n += 1
+          numbers.set(chord, [...(numbers.get(chord) ?? []), n])
+          return `{% ${tagFor(chord)} ${stringValue(chord)} /%}`
+        })
+        .join(''),
     )
+    const written = (each: readonly InlinePart[]) => {
+      const left = new Map([...numbers].map(([chord, places]) => [chord, [...places]]))
+      const literal = (run: Run): Run =>
+        run.chord === null && marked ? { ...run, text: literalInline(run.text) } : run
+      return writtenInline(each, (words) => placeholdersOf(runs(words).map(literal), left))
+    }
+    this.add(context, written(en), written(ru))
     return markdown
   }
 
@@ -137,14 +148,14 @@ class Writer {
   block(block: SourceBlock, parent: string | null): string {
     switch (block.kind) {
       case 'heading':
-        return `## ${this.inline(block.text, 'heading')}${annotation(block.data)}`
+        return `## ${this.inline(block.text, 'heading', false)}${annotation(block.data)}`
       case 'paragraph': {
-        const lead = block.lead ? `**${this.inline(block.lead, 'lead')}** ` : ''
-        return `${lead}${this.inline(block.text, parent ?? 'text')}${annotation(block.data)}`
+        const lead = block.lead ? `**${this.inline(block.lead, 'lead', false)}** ` : ''
+        return `${lead}${this.inline(block.text, parent ?? 'text', true)}${annotation(block.data)}`
       }
       case 'list':
         return block.items
-          .map((item, at) => `${at + 1}. ${this.inline(item, parent ?? 'list')}`)
+          .map((item, at) => `${at + 1}. ${this.inline(item, parent ?? 'list', true)}`)
           .join('\n')
       case 'tag': {
         const texts = Object.entries(block.texts).map(

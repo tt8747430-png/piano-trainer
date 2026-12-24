@@ -1,5 +1,6 @@
 import { Extension, Node, type AnyExtension, type NodeViewRenderer } from '@tiptap/core'
 import { StarterKit } from '@tiptap/starter-kit'
+import { isSafeHref } from '@/shared/lib/inline-markup'
 import { sanitiseStyle, styleVars } from '@/shared/lib/style'
 import { carriedBlockOf } from './carried'
 import { moveBlock } from './doc-blocks'
@@ -30,23 +31,23 @@ const blockStyle = {
     attributes['style'] ? { ...BLOCK_STYLE_HOOK.on(), style: styleCss(attributes['style']) } : {},
 }
 
-const plainLine = (name: string, tag: string, data: DataHook<string>, group?: string) =>
+const line = (name: string, tag: string, data: DataHook<string>, group?: string, marks = '') =>
   Node.create({
     name,
     ...(group ? { group } : {}),
     content: 'text*',
-    marks: '',
+    marks,
     defining: true,
     parseHTML: () => [{ tag: `${tag}${data.any}` }],
     renderHTML: () => [tag, data.on(), 0],
   })
 
-const LessonTitle = plainLine(DOC.title, 'p', dataHook('lesson-title'))
-const LessonSummary = plainLine(DOC.summary, 'p', dataHook('lesson-summary'))
-const NoteRule = plainLine(DOC.noteRule, 'p', dataHook('note-rule'))
-const NoteText = plainLine(DOC.noteText, 'p', dataHook('note-text'))
+const LessonTitle = line(DOC.title, 'p', dataHook('lesson-title'))
+const LessonSummary = line(DOC.summary, 'p', dataHook('lesson-summary'))
+const NoteRule = line(DOC.noteRule, 'p', dataHook('note-rule'))
+const NoteText = line(DOC.noteText, 'p', dataHook('note-text'), undefined, '_')
 
-const Takeaway = plainLine(DOC.takeaway, 'aside', dataHook('takeaway'), 'block').extend({
+const Takeaway = line(DOC.takeaway, 'aside', dataHook('takeaway'), 'block', '_').extend({
   addAttributes: () => ({ text: carried }),
 })
 
@@ -130,8 +131,12 @@ export function docExtensions({
       codeBlock: false,
       hardBreak: false,
       horizontalRule: false,
-      italic: false,
-      link: false,
+      link: {
+        openOnClick: false,
+        autolink: false,
+        linkOnPaste: true,
+        isAllowedUri: (href) => isSafeHref(href),
+      },
       strike: false,
       underline: false,
       heading: { levels: [2] },

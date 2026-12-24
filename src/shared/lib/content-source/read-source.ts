@@ -1,5 +1,6 @@
 import Markdoc, { type Node } from '@markdoc/markdoc'
 import type { LocalText } from '@/shared/i18n'
+import { inlineText, isSafeHref, type InlinePart } from '@/shared/lib/inline-markup'
 import { refused, type Parsed } from '@/shared/lib/schema'
 import type { Catalog, Catalogs } from './catalog'
 import { filled, hasPlaceholder, placeholderProblem, segment, type ShownSegment } from './segment'
@@ -30,42 +31,69 @@ export function everyRead<T>(items: readonly Parsed<T>[]): Parsed<readonly T[]> 
   return { ok: true, value: values }
 }
 
-function inlineOf(nodes: readonly Node[]): Parsed<Inline> {
+type Marks = Omit<InlinePart, 'text'>
+
+function marksOf(node: Node, marks: Marks): Parsed<Marks> | null {
+  if (node.type === 'strong') return { ok: true, value: { ...marks, bold: true } }
+  if (node.type === 'em') return { ok: true, value: { ...marks, italic: true } }
+  if (node.type !== 'link') return null
+  const href: unknown = node.attributes.href
+  return typeof href === 'string' && isSafeHref(href)
+    ? { ok: true, value: { ...marks, href } }
+    : refused(lineOf(node), 'A link opens a page of the app (/…) or an https address')
+}
+
+function inlineOf(nodes: readonly Node[], marked: boolean): Parsed<Inline> {
   const shown = new Map<number, string>()
   let count = 0
-  const write = (each: readonly Node[]): Parsed<string> => {
-    let src = ''
+  const partsOf = (each: readonly Node[], marks: Marks): Parsed<readonly InlinePart[]> => {
+    const parts: InlinePart[] = []
     for (const node of each) {
-      if (node.type === 'text') {
+      const inner = marked ? marksOf(node, marks) : null
+      if (inner) {
+        const held = inner.ok ? partsOf(node.children, inner.value) : inner
+        if (!held.ok) return held
+        parts.push(...held.value)
+      } else if (node.type === 'text') {
         const content: unknown = node.attributes.content
         if (typeof content !== 'string') return refused(lineOf(node), 'Text without content')
         if (hasPlaceholder(content))
           return refused(lineOf(node), `"${content}" reads as a placeholder`)
-        src += content
+        parts.push({ ...marks, text: content })
       } else if (node.type === 'softbreak') {
-        src += ' '
+        parts.push({ ...marks, text: ' ' })
       } else if (node.type === 'tag' && node.tag) {
         const n = ++count
         if (isPairedTag(node.tag)) {
-          const inner = write(node.children)
-          if (!inner.ok) return inner
-          src += `<${n}>${inner.value}</${n}>`
+          const held = partsOf(node.children, marks)
+          if (!held.ok) return held
+          parts.push({ ...marks, text: `<${n}>` }, ...held.value, { ...marks, text: `</${n}>` })
         } else {
           const primary: unknown = node.attributes.primary
           if (typeof primary !== 'string')
             return refused(lineOf(node), `'${node.tag}' needs its value`)
           shown.set(n, primary)
-          src += `<${n}/>`
+          parts.push({ ...marks, text: `<${n}/>` })
         }
       } else {
-        return refused(lineOf(node), `A line holds only text and the tags chord, note and ref`)
+        return refused(
+          lineOf(node),
+          marked
+            ? 'A line holds text, bold, italic, links and the tags chord, note and ref'
+            : 'A line holds only text and the tags chord, note and ref',
+        )
       }
     }
-    return { ok: true, value: src }
+    return { ok: true, value: parts }
   }
-  const src = write(nodes)
-  return src.ok ? { ok: true, value: { src: src.value.trimEnd(), shown } } : src
+  const parts = partsOf(nodes, {})
+  if (!parts.ok) return parts
+  const src = marked ? inlineText(parts.value) : parts.value.map(({ text }) => text).join('')
+  return { ok: true, value: { src: src.trimEnd(), shown } }
 }
+
+const isPlain = (nodes: readonly Node[]): boolean =>
+  nodes.every(({ type }) => type === 'text' || type === 'softbreak' || type === 'tag')
 
 const inlineChildren = (node: Node): readonly Node[] =>
   node.children.flatMap((child) => (child.type === 'inline' ? child.children : []))
@@ -87,33 +115,32 @@ class Reader {
     this.translate = translate
   }
 
-  text(context: string, nodes: readonly Node[]): Parsed<LocalText> {
-    const inline = inlineOf(nodes)
+  text(context: string, nodes: readonly Node[], marked: boolean): Parsed<LocalText> {
+    const inline = inlineOf(nodes, marked)
     return inline.ok ? this.translate(context, inline.value) : inline
   }
 
   paragraph(node: Node, parent: string | null): Parsed<SourceBlock> {
     const data = dataOf(node.attributes, [])
     if (!data.ok) return data
-    const [first, ...rest] = inlineChildren(node)
-    if (first?.type === 'strong') {
-      const lead = this.text('lead', first.children)
-      if (!lead.ok) return lead
-      const inline = inlineOf(rest)
+    const nodes = inlineChildren(node)
+    const [first, ...rest] = nodes
+    if (parent === null && first?.type === 'strong' && isPlain(first.children)) {
+      const inline = inlineOf(rest, true)
       if (!inline.ok) return inline
-      if (!inline.value.src.startsWith(' ') || inline.value.src.length < 2)
-        return refused(lineOf(node), 'A bold lead is followed by the text it leads')
-      const text = this.translate(parent ?? 'text', {
-        src: inline.value.src.slice(1),
-        shown: inline.value.shown,
-      })
-      if (!text.ok) return text
-      return {
-        ok: true,
-        value: { kind: 'paragraph', lead: lead.value, text: text.value, data: data.value },
+      const { src, shown } = inline.value
+      if (src.startsWith(' ') && src.length > 1) {
+        const lead = this.text('lead', first.children, false)
+        if (!lead.ok) return lead
+        const text = this.translate('text', { src: src.slice(1), shown })
+        if (!text.ok) return text
+        return {
+          ok: true,
+          value: { kind: 'paragraph', lead: lead.value, text: text.value, data: data.value },
+        }
       }
     }
-    const text = this.text(parent ?? 'text', inlineChildren(node))
+    const text = this.text(parent ?? 'text', nodes, true)
     if (!text.ok) return text
     return { ok: true, value: { kind: 'paragraph', text: text.value, data: data.value } }
   }
@@ -126,7 +153,7 @@ class Reader {
           ? child.children
           : [],
     )
-    return this.text(parent ?? 'list', nodes)
+    return this.text(parent ?? 'list', nodes, true)
   }
 
   tag(node: Node, name: string): Parsed<SourceBlock> {
@@ -157,7 +184,7 @@ class Reader {
         if (level !== 2) return refused(lineOf(node), 'A section starts with ## and its heading')
         const data = dataOf(node.attributes, ['level'])
         if (!data.ok) return data
-        const text = this.text('heading', inlineChildren(node))
+        const text = this.text('heading', inlineChildren(node), false)
         return text.ok
           ? { ok: true, value: { kind: 'heading', text: text.value, data: data.value } }
           : text

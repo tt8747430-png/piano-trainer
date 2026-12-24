@@ -31,6 +31,7 @@ const baseUiParts = Object.keys(baseUiPackage.exports)
   .filter((path) => path.startsWith('./') && !path.includes('*') && !path.endsWith('.json'))
   .map((path) => `@base-ui/react/${path.slice(2)}`)
 const BROWSER_TEST_DEPS = [
+  '@tiptap/extensions',
   ...baseUiParts,
   '@dnd-kit/core',
   '@dnd-kit/sortable',

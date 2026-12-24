@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
-import { Bold, Redo2, Undo2 } from 'lucide-react'
+import { Bold, Italic, Redo2, Undo2 } from 'lucide-react'
 import type { ReactNode, RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Locale } from '@/shared/i18n'
@@ -10,6 +10,7 @@ import { selectedBlock } from '../model/doc-blocks'
 import { DOC } from '../model/lesson-doc'
 import { BlockTools } from './BlockTools'
 import { InsertSheet } from './InsertSheet'
+import { LinkTool } from './LinkTool'
 import { Toolbar } from '@/shared/ui'
 
 function ToolButton({
@@ -42,6 +43,13 @@ function ToolButton({
   )
 }
 
+const MARKED_BLOCKS: ReadonlySet<string> = new Set([
+  DOC.paragraph,
+  DOC.steps,
+  DOC.note,
+  DOC.takeaway,
+])
+
 export function DocToolbar({
   editor,
   locale,
@@ -62,7 +70,8 @@ export function DocToolbar({
         canUndo: each.can().undo(),
         canRedo: each.can().redo(),
         bold: each.isActive('bold'),
-        canBold: block === DOC.paragraph || block === DOC.steps,
+        italic: each.isActive('italic'),
+        canMark: MARKED_BLOCKS.has(block ?? ''),
       }
     },
   })
@@ -73,13 +82,22 @@ export function DocToolbar({
       className={cn('flex items-center gap-0.5 overflow-x-auto overscroll-x-contain', className)}
     >
       <ToolButton
-        label={t('edit.doc.lead')}
+        label={t('edit.doc.bold')}
         pressed={state.bold}
-        disabled={!state.canBold}
+        disabled={!state.canMark}
         onClick={() => chain().toggleBold().run()}
       >
         <Bold aria-hidden />
       </ToolButton>
+      <ToolButton
+        label={t('edit.doc.italic')}
+        pressed={state.italic}
+        disabled={!state.canMark}
+        onClick={() => chain().toggleItalic().run()}
+      >
+        <Italic aria-hidden />
+      </ToolButton>
+      <LinkTool editor={editor} disabled={!state.canMark} />
       <ToolButton
         label={t('edit.doc.undo')}
         disabled={!state.canUndo}

@@ -3,6 +3,7 @@ import { localText, useLocale, type LocalText } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import type { BlockStyle } from '@/shared/lib/style'
 import { StyledBlock } from './LessonBlock'
+import { LessonText } from './LessonText'
 
 export function SectionHeading({ text, style }: { text: LocalText; style?: BlockStyle }) {
   const locale = useLocale()
@@ -16,7 +17,6 @@ export function SectionHeading({ text, style }: { text: LocalText; style?: Block
 
 export function Takeaway({ text, style }: { text: LocalText; style?: BlockStyle }) {
   const { t } = useTranslation('learn')
-  const locale = useLocale()
   const words = (
     <div className="flex flex-col gap-0.5">
       <span
@@ -28,7 +28,9 @@ export function Takeaway({ text, style }: { text: LocalText; style?: BlockStyle 
       >
         {t('takeaway')}
       </span>
-      <p className="text-base font-semibold text-pretty">{localText(text, locale)}</p>
+      <p className="text-base font-semibold text-pretty">
+        <LessonText text={text} />
+      </p>
     </div>
   )
   return (

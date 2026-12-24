@@ -44,6 +44,22 @@ describe('contentSources', () => {
     },
   )
 
+  it('carries bold, italic, links and chords in a line through the source and back', () => {
+    const body = editedLesson(
+      'Play **the *root* C** low, as in [Triads](/lessons/triads), 2 \\* 4.',
+    )
+    const read = contentSources([{ kind: 'lesson', id: 'every-block', body }])
+    expect(read.refused).toStrictEqual([])
+    const [written] = read.sources
+    expect(written?.source).toContain('[Triads](/lessons/triads)')
+    expect(
+      compileText('lesson', written?.source ?? '', { ru: written?.catalog ?? {} }),
+    ).toStrictEqual({
+      ok: true,
+      value: body,
+    })
+  })
+
   it('writes Russian into the catalog, not the source', () => {
     const lesson = sources[0]
     expect(lesson?.source).not.toMatch(/[а-яё]/i)

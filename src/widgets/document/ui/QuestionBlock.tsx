@@ -3,7 +3,7 @@ import { useId, useReducer, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LessonAnswer } from '@/entities/lesson'
 import { useMicrophoneNotes, useMidiKeyDown, ExampleKeys } from '@/features/playback'
-import { localText, useLocale, type LocalText } from '@/shared/i18n'
+import { type LocalText } from '@/shared/i18n'
 import type { Midi } from '@/shared/lib/music'
 import { usePlay } from '@/shared/lib/services'
 import { Button } from '@/shared/ui/primitives/button'
@@ -15,6 +15,7 @@ import {
   questionReducer,
   type QuestionAnswer,
 } from '../model/lesson-question'
+import { LessonText } from './LessonText'
 
 export function QuestionBlock({
   ask,
@@ -30,7 +31,6 @@ export function QuestionBlock({
   onDone?: () => void
 }) {
   const { t } = useTranslation('learn')
-  const locale = useLocale()
   const id = useId()
   const play = usePlay()
   const [state, dispatch] = useReducer(questionReducer, FRESH_QUESTION)
@@ -66,7 +66,7 @@ export function QuestionBlock({
     <figure role="group" aria-labelledby={id} className="mt-2 flex flex-col gap-3">
       <div className="-mb-2 flex flex-col">
         <p id={id} className="flex min-h-11 items-center text-lg font-bold text-pretty">
-          {localText(ask, locale)}
+          <LessonText text={ask} />
         </p>
         <div className="flex items-center gap-2">
           <p className="flex-1 text-sm text-muted-foreground">

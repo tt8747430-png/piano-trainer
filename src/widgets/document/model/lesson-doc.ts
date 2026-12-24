@@ -1,10 +1,12 @@
 import type { About, Lesson, LessonBlock, LessonSection } from '@/entities/lesson'
 import { isLocalText, type Locale, type LocalText } from '@/shared/i18n'
+import { inlineParts, inlineText, isSafeHref, type InlinePart } from '@/shared/lib/inline-markup'
 import type { BlockStyle } from '@/shared/lib/style'
 import { carriedBlockOf, carriedStyleOf, inStyle } from './carried'
 
 interface DocMark {
   readonly type: string
+  readonly attrs?: Readonly<Record<string, unknown>>
 }
 
 export interface DocNode {
@@ -34,6 +36,16 @@ const BLANK: LocalText = { en: '', ru: '' }
 const run = (text: string, bold = false): DocNode[] =>
   text === '' ? [] : [{ type: 'text', text, ...(bold ? { marks: [{ type: 'bold' }] } : {}) }]
 
+const markedRuns = (text: string): DocNode[] =>
+  inlineParts(text).map((part) => {
+    const marks: DocMark[] = [
+      ...(part.bold ? [{ type: 'bold' }] : []),
+      ...(part.italic ? [{ type: 'italic' }] : []),
+      ...(part.href ? [{ type: 'link', attrs: { href: part.href } }] : []),
+    ]
+    return { type: 'text', text: part.text, ...(marks.length > 0 ? { marks } : {}) }
+  })
+
 export function blockNode(block: LessonBlock, locale: Locale): DocNode {
   const node = blockNodeOf(block, locale)
   return block.style ? { ...node, attrs: { ...node.attrs, style: block.style } } : node
@@ -47,7 +59,7 @@ function blockNodeOf(block: LessonBlock, locale: Locale): DocNode {
       return {
         type: DOC.paragraph,
         attrs: { block },
-        content: [...run(lead, true), ...run(lead && text ? ` ${text}` : text)],
+        content: [...run(lead, true), ...(lead && text ? run(' ') : []), ...markedRuns(text)],
       }
     }
     case 'steps':
@@ -57,7 +69,7 @@ function blockNodeOf(block: LessonBlock, locale: Locale): DocNode {
         content: block.steps.map((step) => ({
           type: DOC.step,
           attrs: { text: step },
-          content: [{ type: DOC.paragraph, content: run(step[locale]) }],
+          content: [{ type: DOC.paragraph, content: markedRuns(step[locale]) }],
         })),
       }
     case 'note':
@@ -66,7 +78,7 @@ function blockNodeOf(block: LessonBlock, locale: Locale): DocNode {
         attrs: { block },
         content: [
           ...(block.rule ? [{ type: DOC.noteRule, content: run(block.rule[locale]) }] : []),
-          { type: DOC.noteText, content: run(block.text[locale]) },
+          { type: DOC.noteText, content: markedRuns(block.text[locale]) },
         ],
       }
     default:
@@ -108,7 +120,7 @@ function sectionNodes(
               text: section.takeaway,
               ...(section.takeawayStyle ? { style: section.takeawayStyle } : {}),
             },
-            content: run(section.takeaway[locale]),
+            content: markedRuns(section.takeaway[locale]),
           },
         ]
       : []),
@@ -128,6 +140,22 @@ const headingNode = (section: LessonSection, locale: Locale): DocNode => ({
 const textOf = (node: DocNode | undefined): string =>
   node?.text ?? (node?.content ?? []).map(textOf).join('')
 
+const partOf = (node: DocNode): InlinePart => {
+  const has = (type: string) => node.marks?.some((mark) => mark.type === type) === true
+  const href = node.marks?.find((mark) => mark.type === 'link')?.attrs?.['href']
+  return {
+    text: textOf(node),
+    ...(has('bold') ? { bold: true as const } : {}),
+    ...(has('italic') ? { italic: true as const } : {}),
+    ...(typeof href === 'string' && isSafeHref(href) ? { href } : {}),
+  }
+}
+
+const runsIn = (node: DocNode | undefined): readonly DocNode[] =>
+  (node?.content ?? []).flatMap((each) => (each.text === undefined ? runsIn(each) : [each]))
+
+const markedText = (runs: readonly DocNode[]): string => inlineText(runs.map(partOf))
+
 const written = (carried: unknown, locale: Locale, text: string): LocalText => ({
   ...(isLocalText(carried) ? carried : BLANK),
   [locale]: text,
@@ -144,11 +172,15 @@ const carriedBlock = (node: DocNode): LessonBlock | null => carriedBlockOf(node.
 function paragraphBlock(node: DocNode, locale: Locale): LessonBlock | null {
   const carried = carriedBlock(node)
   const runs = node.content ?? []
-  const leadRuns = runs.findIndex((each) => !each.marks?.some((mark) => mark.type === 'bold'))
-  const split = leadRuns === -1 ? runs.length : leadRuns
-  const lead = runs.slice(0, split).map(textOf).join('')
-  const rest = runs.slice(split).map(textOf).join('')
-  const text = lead ? rest.replace(/^ /, '') : rest
+  const parts = runs.map(partOf)
+  const after = parts.findIndex((part) => !part.bold)
+  const leading = after === -1 ? parts : parts.slice(0, after)
+  const following = parts[leading.length]?.text
+  const leads =
+    leading.every((part) => !part.italic && part.href === undefined) &&
+    (following === undefined || following.startsWith(' '))
+  const lead = leads ? leading.map((part) => part.text).join('') : ''
+  const text = leads ? inlineText(parts.slice(leading.length)).replace(/^ /, '') : inlineText(parts)
   if (!carried && lead === '' && text === '') return null
   const was = carried?.kind === 'text' ? carried : undefined
   const leadText = written(was?.lead, locale, lead)
@@ -172,7 +204,7 @@ function unstyledBlockOf(node: DocNode, locale: Locale): LessonBlock | null {
       return {
         kind: 'steps',
         steps: (node.content ?? []).map((item) =>
-          written(item.attrs?.['text'], locale, textOf(item)),
+          written(item.attrs?.['text'], locale, markedText(runsIn(item))),
         ),
       }
     case DOC.note: {
@@ -182,7 +214,7 @@ function unstyledBlockOf(node: DocNode, locale: Locale): LessonBlock | null {
       const text = node.content?.find((each) => each.type === DOC.noteText)
       return {
         kind: 'note',
-        text: written(note?.text, locale, textOf(text)),
+        text: written(note?.text, locale, markedText(runsIn(text))),
         ...(rule ? { rule: written(note?.rule, locale, textOf(rule)) } : {}),
       }
     }
@@ -237,7 +269,7 @@ function nodeSections(nodes: readonly DocNode[], locale: Locale): LessonSection[
     }
     if (node.type === DOC.takeaway) {
       const section = current()
-      section.takeaway = written(node.attrs?.['text'], locale, textOf(node))
+      section.takeaway = written(node.attrs?.['text'], locale, markedText(runsIn(node)))
       const style = styleOf(node)
       if (style) section.takeawayStyle = style
       continue

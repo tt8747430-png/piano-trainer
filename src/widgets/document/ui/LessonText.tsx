@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
-import { use } from 'react'
+import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GlossaryEntry } from '@/entities/document'
 import { localText, useLocale, type LocalText } from '@/shared/i18n'
+import { inlineParts, type InlinePart } from '@/shared/lib/inline-markup'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { Glossed } from './glossary-words-context'
 
@@ -40,15 +41,35 @@ function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string })
   )
 }
 
+const LINKED = 'font-medium text-link underline underline-offset-4'
+
+function Marked({ part, children }: { part: InlinePart; children: ReactNode }) {
+  const slanted = part.italic ? <em>{children}</em> : children
+  const words = part.bold ? <strong>{slanted}</strong> : slanted
+  if (part.href === undefined) return words
+  return part.href.startsWith('/') ? (
+    <Link to={part.href} className={LINKED}>
+      {words}
+    </Link>
+  ) : (
+    <a href={part.href} target="_blank" rel="noreferrer" className={LINKED}>
+      {words}
+    </a>
+  )
+}
+
 export function LessonText({ text }: { text: LocalText }) {
   const words = localText(text, useLocale())
-  const parts = use(Glossed).get(words)
-  if (!parts) return words
-  return parts.map((part, at) =>
-    typeof part === 'string' ? (
-      part
-    ) : (
-      <GlossaryWord key={at} entry={part.entry} words={part.words} />
-    ),
-  )
+  const glossed = use(Glossed).get(words)
+  return inlineParts(words).map((part, at) => (
+    <Marked key={at} part={part}>
+      {(glossed?.[at] ?? [part.text]).map((each, n) =>
+        typeof each === 'string' ? (
+          each
+        ) : (
+          <GlossaryWord key={n} entry={each.entry} words={each.words} />
+        ),
+      )}
+    </Marked>
+  ))
 }

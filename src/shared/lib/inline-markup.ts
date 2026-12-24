@@ -1,0 +1,102 @@
+export interface InlinePart {
+  readonly text: string
+  readonly bold?: true
+  readonly italic?: true
+  readonly href?: string
+}
+
+type Marks = Omit<InlinePart, 'text'>
+
+const MARKED =
+  /\\([\\*[\]])|\*\*((?:\\.|[^\\*]|\*(?!\*)(?:\\.|[^\\*])+\*)+)\*\*|\*((?:\\.|[^\\*])+)\*|\[((?:\\.|[^\\[\]])+)\]\(([^\s()]+)\)/gu
+const SIGNS = /[\\*[\]]/g
+const APP_PATH = /^\/(?!\/)/
+
+export const isSafeHref = (href: string): boolean =>
+  APP_PATH.test(href) || (URL.canParse(href) && new URL(href).protocol === 'https:')
+
+const sameMarks = (a: InlinePart, b: InlinePart): boolean =>
+  a.bold === b.bold && a.italic === b.italic && a.href === b.href
+
+const joined = (parts: readonly InlinePart[]): InlinePart[] =>
+  parts.reduce<InlinePart[]>((all, part) => {
+    if (part.text === '') return all
+    const last = all.at(-1)
+    return last && sameMarks(last, part)
+      ? [...all.slice(0, -1), { ...last, text: last.text + part.text }]
+      : [...all, part]
+  }, [])
+
+function read(text: string, marks: Marks): InlinePart[] {
+  const parts: InlinePart[] = []
+  let from = 0
+  for (const found of text.matchAll(MARKED)) {
+    const [whole, sign, bold, italic, words, href] = found
+    parts.push({ ...marks, text: text.slice(from, found.index) })
+    if (sign !== undefined) parts.push({ ...marks, text: sign })
+    else if (bold !== undefined) parts.push(...read(bold, { ...marks, bold: true }))
+    else if (italic !== undefined) parts.push(...read(italic, { ...marks, italic: true }))
+    else if (words !== undefined && href !== undefined)
+      parts.push(...read(words, isSafeHref(href) ? { ...marks, href } : marks))
+    from = found.index + whole.length
+  }
+  parts.push({ ...marks, text: text.slice(from) })
+  return parts
+}
+
+export const inlineParts = (text: string): readonly InlinePart[] => joined(read(text, {}))
+
+export const plainInline = (text: string): string =>
+  inlineParts(text)
+    .map((part) => part.text)
+    .join('')
+
+export const literalInline = (text: string): string => text.replace(SIGNS, '\\$&')
+
+function grouped<K>(
+  parts: readonly InlinePart[],
+  keyOf: (part: InlinePart) => K,
+): readonly (readonly [K, readonly InlinePart[]])[] {
+  return parts.reduce<(readonly [K, readonly InlinePart[]])[]>((groups, part) => {
+    const last = groups.at(-1)
+    return last && last[0] === keyOf(part)
+      ? [...groups.slice(0, -1), [last[0], [...last[1], part]]]
+      : [...groups, [keyOf(part), [part]]]
+  }, [])
+}
+
+function around(sign: string, words: string): string {
+  const inner = words.trim()
+  if (inner === '') return words
+  const start = words.length - words.trimStart().length
+  return `${words.slice(0, start)}${sign}${inner}${sign}${words.slice(start + inner.length)}`
+}
+
+type Words = (text: string) => string
+
+const italicWritten = (parts: readonly InlinePart[], wordsOf: Words): string =>
+  grouped(parts, (part) => part.italic === true)
+    .map(([italic, run]) => {
+      const words = run.map((part) => wordsOf(part.text)).join('')
+      return italic ? around('*', words) : words
+    })
+    .join('')
+
+const boldWritten = (parts: readonly InlinePart[], wordsOf: Words): string =>
+  grouped(parts, (part) => part.bold === true)
+    .map(([bold, run]) => {
+      const words = italicWritten(run, wordsOf)
+      return bold ? around('**', words) : words
+    })
+    .join('')
+
+export const writtenInline = (parts: readonly InlinePart[], wordsOf: Words): string =>
+  grouped(joined(parts), (part) => part.href)
+    .map(([href, run]) => {
+      const words = boldWritten(run, wordsOf)
+      return href === undefined ? words : `[${words}](${href})`
+    })
+    .join('')
+
+export const inlineText = (parts: readonly InlinePart[]): string =>
+  writtenInline(parts, literalInline)

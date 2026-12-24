@@ -1,5 +1,6 @@
 import Markdoc from '@markdoc/markdoc'
 import { describe, expect, it } from 'vitest'
+import { inlineText } from '@/shared/lib/inline-markup'
 import { alignCatalog } from './align-catalog'
 import type { Catalog } from './catalog'
 import { readPo, writePo } from './po'
@@ -297,15 +298,14 @@ describe('writeSource', () => {
   })
 
   it('escapes Markdown so plain text reads back as written', () => {
-    const text = '# 1. *not* _bold_ [x] <b> {% y %} & | ~ \\ `code`'
-    const { source, catalog } = writeSource({
-      front: { id: 'x' },
-      texts: {},
-      body: [{ kind: 'paragraph', text: { en: text, ru: text }, data: {} }],
-    })
+    const plain = '# 1. *not* _bold_ [x] <b> {% y %} & | ~ \\ `code`'
+    const line = inlineText([{ text: plain }])
+    const body = [
+      { kind: 'heading', text: { en: plain, ru: plain }, data: {} },
+      { kind: 'paragraph', text: { en: line, ru: line }, data: {} },
+    ] as const
+    const { source, catalog } = writeSource({ front: { id: 'x' }, texts: {}, body })
     const read = readSource(source, { ru: catalog })
-    expect(read.ok && read.value.body).toEqual([
-      { kind: 'paragraph', text: { en: text, ru: text }, data: {} },
-    ])
+    expect(read.ok && read.value.body).toEqual(body)
   })
 })
