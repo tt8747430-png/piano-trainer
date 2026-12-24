@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T24] All the content found in other apps, in our own words
-- Reached: 22/35 (63%). Save bug found: version edits were measured against the written-out piece but rebuilt on the raw catalog piece; fix in selectors.ts writtenOriginal + save-music.ts, tests running, uncommitted. Next: merge T27 hand, tap-on-note while playing, T24. Agent: T33 only (pace usage, one agent at a time).
+- Reached: 24/35 (69%): T27, T18 done; save bug fixed 2026-12-24. Agents: T33 rhythm, T24 voicings (two at most, pace usage). Mine: T12 rest, then T8 leftovers.
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
@@ -145,7 +145,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
 - [ ] [consolidation-T12] Routes, widgets and features to one implementation each (`.claude/loop/consolidation/tasks.md` T12)
 - [ ] [consolidation-T21] The score editor's review pass 4 (`.claude/loop/consolidation/tasks.md` T21)
-- [ ] [consolidation-T18] Engraver speed (`.claude/loop/consolidation/tasks.md` T18) — redraw-while-playing fixed ea49067a0 (1,245 draws/8 s → 0; blocked time 4.1 s → 0.7 s). Left: a tap on a note while playing hits the bar-overlay BUTTON (z-20) in SheetOverlay, not the note, and the selection doesn't change; T27 hand branch worktree-agent-aa41c38f96260e1e6 ready to merge (+ apply credits migration 20261220090000, commit piano-data spec/backup)
 - [ ] [consolidation-T20] (done: chord symbols share one height across a system (Verovio already does it); arpeggio through both hands as one line; chord symbols align left/centre/right 2b98bb707; keyboard techniques l.h., r.h., con ped., senza ped., secco; tick/short/invisible/thick-double barlines 922e0f26c; 8 fermatas and 4 breath marks were already in) (staff label per system after an instrument change done 456e5aabc; also from parity-13: per-bar width and leading space, spacers between staves on one system, per-staff size; parity-16 voice column order) Engraver features and customisation from Dorico (`.claude/loop/consolidation/tasks.md` T20)
 - [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
 - [x] [i18n-en] Rewrite and improve every English string (agent)
