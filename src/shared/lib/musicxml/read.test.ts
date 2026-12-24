@@ -83,6 +83,46 @@ describe('readMusicXml', () => {
     expect(slow('Più calmo').tempoText).toBe('Più calmo')
   })
 
+  it('plays a tempo the file does not print, and leaves it off the page', () => {
+    const tempo = (type: string, bpm: number) =>
+      `<direction><direction-type>${type}</direction-type><sound tempo="${bpm}"/></direction>`
+    const read = readMusicXml(
+      CHORD_WITHOUT_ITS_VOICE.replace(
+        '</attributes>',
+        `</attributes>${tempo('<words>Andante cantabile</words>', 48)}`,
+      )
+        .replace('<backup>', `${tempo('<words>50</words>', 50)}<backup>`)
+        .replace(
+          '</part>',
+          `<measure number="2">${tempo('<words>Con moto ma calmo</words>', 60)}${note('C', 5, '<voice>1</voice>')}
+          ${tempo('<metronome print-object="no"><beat-unit>quarter</beat-unit><per-minute>70</per-minute></metronome>', 70)}</measure></part>`,
+        ),
+    )
+    expect(read).toMatchObject({
+      tempo: 48,
+      tempoText: 'Andante cantabile',
+      tempoTextOnly: true,
+    })
+    expect(read.bars.map((bar) => bar.tempoChanges)).toEqual([
+      [{ tempo: 50, at: 2 * HALF, hidden: true }],
+      [
+        { tempo: 60, text: 'Con moto ma calmo', wordOnly: true },
+        { tempo: 70, at: HALF, hidden: true },
+      ],
+    ])
+  })
+
+  it('plays a tempo written on its own, outside any direction', () => {
+    const read = readMusicXml(
+      CHORD_WITHOUT_ITS_VOICE.replace('<backup>', '<sound tempo="72"/><backup>').replace(
+        '</attributes>',
+        '</attributes><sound tempo="60"/>',
+      ),
+    )
+    expect(read.tempo).toBe(60)
+    expect(read.bars[0]?.tempoChanges).toEqual([{ tempo: 72, at: 2 * HALF, hidden: true }])
+  })
+
   it('reads a French violin clef, G on the first line', () => {
     const french = CHORD_WITHOUT_ITS_VOICE.replace(
       '<staves>2</staves>',

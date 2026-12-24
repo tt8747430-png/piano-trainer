@@ -101,6 +101,7 @@ function partsOf(
                   <b>{tempoText}</b>
                 ) : (
                   <>
+                    {tempoText ? <b>{tempoText} </b> : null}
                     {look === 'approx' ? 'c. ' : ''}
                     <span className="font-music">{unitNote(unit)}</span> ={' '}
                     {tempoRange(tempo, tempoTo, unit, meter)}

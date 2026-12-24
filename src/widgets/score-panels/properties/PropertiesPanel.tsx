@@ -155,6 +155,12 @@ const groupsOf = (marks: NoteMarks | undefined): readonly Group[] => [
   ...(fermataOf(marks?.articulations) ? (['pause'] as const) : []),
 ]
 
+const TEMPO_FLAG_ROWS = {
+  approx: 'tempoApprox',
+  wordOnly: 'tempoWordOnly',
+  hidden: 'tempoHidden',
+} as const satisfies Record<TempoFlag, string>
+
 const tempoHere = (state: EditorState) => tempoChangeAt(state.draft, chosenTick(state))
 
 const spanGroups = (state: EditorState): ReadonlySet<Group> =>
@@ -220,6 +226,7 @@ const read = (state: EditorState) => {
     tempoSet: tempoHere(state) !== undefined,
     tempoApprox: tempoHere(state)?.approx === true,
     tempoWordOnly: tempoHere(state)?.wordOnly === true,
+    tempoHidden: tempoHere(state)?.hidden === true,
     words: spanFlaggedAs('words')(state),
     tupletNoNumber: flaggedAs('tupletNoNumber')(state),
     dynamicEditorial: flaggedAs('dynamicEditorial')(state),
@@ -289,7 +296,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     shown: applies.has(id),
   })
   const tempoFlag = (id: TempoFlag, active: boolean, label: string): Row => ({
-    id: id === 'approx' ? 'tempoApprox' : 'tempoWordOnly',
+    id: TEMPO_FLAG_ROWS[id],
     group: 'tempo',
     label,
     active,
@@ -496,6 +503,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     },
     tempoFlag('approx', now.tempoApprox, t('tempoApprox')),
     tempoFlag('wordOnly', now.tempoWordOnly, t('tempoWordOnly')),
+    tempoFlag('hidden', now.tempoHidden, t('tempoHidden')),
     flag('dynamicEditorial', 'dynamics', t('dynamicEditorial')),
     flag('dynamicLinked', 'dynamics', t('dynamicLinked')),
     flag('dynamicVoice', 'dynamics', t('dynamicVoice')),
@@ -568,7 +576,12 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
       aria-label={t('properties.label')}
       className={cn('flex h-full min-h-0 bg-card', stacked && 'flex-col')}
     >
-      <div className={cn('flex shrink-0 flex-col gap-3 px-4 py-3', !stacked && 'w-64 overflow-y-auto line-e')}>
+      <div
+        className={cn(
+          'flex shrink-0 flex-col gap-3 px-4 py-3',
+          !stacked && 'w-64 overflow-y-auto line-e',
+        )}
+      >
         <input
           type="search"
           aria-label={t('properties.search')}

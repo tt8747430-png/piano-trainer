@@ -74,11 +74,12 @@ export const setTempoAt = (draft: Draft, tick: Tick, asked: TempoAsked | null): 
           ...(asked.text ? { text: asked.text } : {}),
           ...(asked.word ? { word: asked.word } : {}),
           ...(was?.approx ? { approx: true } : {}),
-          ...(was?.wordOnly && asked.word ? { wordOnly: true } : {}),
+          ...(was?.wordOnly && (asked.word || asked.text) ? { wordOnly: true } : {}),
+          ...(was?.hidden ? { hidden: true } : {}),
         },
   )
 
-export type TempoFlag = 'approx' | 'wordOnly'
+export type TempoFlag = 'approx' | 'wordOnly' | 'hidden'
 
 export const flagTempoAt = (draft: Draft, tick: Tick, flag: TempoFlag): Draft =>
   tempoChangeAt(draft, tick)

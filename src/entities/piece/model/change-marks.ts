@@ -76,6 +76,7 @@ function tempoChangeOf(fields: ReadonlyMap<string, string | null>): TempoChange 
     else if (name === 'word' && isTempoWord(value)) change.word = value
     else if (name === 'approx' && value === null) change.approx = true
     else if (name === 'wordonly' && value === null) change.wordOnly = true
+    else if (name === 'hidden' && value === null) change.hidden = true
     else return null
   }
   return change.wordOnly && !change.word && !change.text ? null : change
@@ -118,6 +119,7 @@ export const tempoChangeToken = ({
   word,
   approx,
   wordOnly,
+  hidden,
 }: TempoChange): string =>
   `{${[
     `tempo=${tempo}`,
@@ -127,6 +129,7 @@ export const tempoChangeToken = ({
     ...(word ? [`word=${word}`] : []),
     ...(approx ? ['approx'] : []),
     ...(wordOnly ? ['wordonly'] : []),
+    ...(hidden ? ['hidden'] : []),
   ].join(' ')}}`
 
 export const changeTokens = (marks: ChangeMarks): string[] => [

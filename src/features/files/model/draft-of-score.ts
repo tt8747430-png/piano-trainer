@@ -426,7 +426,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const rests = restsOf(score, placed, end)
   const draft: Draft = {
     notation: {},
-    layouts: {},
+    layouts: score.tempoTextOnly ? { score: { tempoLook: 'words' } } : {},
     key: score.key,
     meter: score.meter,
     ...(score.timeSymbol ? { timeSymbol: true } : {}),

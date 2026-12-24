@@ -215,6 +215,7 @@ export interface ReadScore {
   readonly tempoTo?: number
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
+  readonly tempoTextOnly?: true
   readonly parts: readonly ReadPart[]
   readonly staves: readonly ReadStaff[]
   readonly bars: readonly ReadBar[]
@@ -688,6 +689,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   let tempo: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   let current: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   let tempoText: string | undefined
+  let tempoTextOnly = false
   const firstKeyed = { done: false }
   const barAt = (index: number) => (bars[index] ??= {})
   let rounded = 0
@@ -809,8 +811,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       const bar = barAt(index)
       awaiting.length = 0
       const starting = playedBy(doubling?.playing[index] ?? 0)
-      for (const child of measure.children) {
-        if (typeof child === 'string') continue
+      for (const written of measure.children) {
+        if (typeof written === 'string') continue
+        const child = written.name === 'sound' ? directionOf(written) : written
         switch (child.name) {
           case 'attributes': {
             const value = numberAt(child, 'divisions')
@@ -1008,6 +1011,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                   tempo = read
                   current = read
                   tempoText = read.text
+                  tempoTextOnly = read.textOnly === true
                 } else if (quarters(current) === quarters(read)) {
                   if (current === tempo && read.unit) tempo = current = read
                 } else {
@@ -1028,7 +1032,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                         : {}),
                       ...(read.word ? { word: read.word } : {}),
                       ...(read.approx ? { approx: true } : {}),
-                      ...(read.word && read.textOnly ? { wordOnly: true } : {}),
+                      ...((read.word || read.text) && read.textOnly ? { wordOnly: true } : {}),
+                      ...(read.hidden ? { hidden: true } : {}),
                     })
                 }
               },
@@ -1228,7 +1233,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     ...(timeHidden ? { timeHidden: true } : {}),
     ...(grouping ? { grouping } : {}),
     ...tempoOf(tempo, meter),
-    ...(tempoText ? { tempoText } : {}),
+    ...(tempoText ? { tempoText, ...(tempoTextOnly ? { tempoTextOnly: true as const } : {}) } : {}),
     parts,
     staves,
     bars: lengths.map((ticks, index) => ({
@@ -1389,11 +1394,18 @@ interface DirectionReader {
     text?: string
     approx?: true
     textOnly?: true
+    hidden?: true
   }) => void
   readonly leave: (kind: LeftOut) => void
 }
 
 const APPROX_WORDS = 'c'
+
+const directionOf = (sound: XmlElement): XmlElement => ({
+  name: 'direction',
+  attrs: {},
+  children: [sound, ...childrenOf(sound, 'offset')],
+})
 
 function readDirection(direction: XmlElement, read: DirectionReader) {
   const sound = childOf(direction, 'sound')
@@ -1401,7 +1413,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   let said: TempoWord | undefined
   let phrase: string | undefined
   let approx = false
-  let pendingMetronome: { tempo: number; to?: number; unit: TempoUnit } | undefined
+  let pendingMetronome: { tempo: number; to?: number; unit: TempoUnit; hidden?: true } | undefined
   const namesTempo =
     sound?.attrs.tempo !== undefined ||
     childrenOf(direction, 'direction-type').some((type) => childOf(type, 'metronome'))
@@ -1567,7 +1579,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const perMinute = perMinuteOf(child)
           if (unit && perMinute) {
             tempoRead = true
-            pendingMetronome = { ...perMinute, unit }
+            pendingMetronome = {
+              ...perMinute,
+              unit,
+              ...(child.attrs['print-object'] === 'no' ? { hidden: true as const } : {}),
+            }
           }
           break
         }
@@ -1584,7 +1600,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   if (pendingMetronome) read.tempo({ ...pendingMetronome, ...word })
   const quarters = Number(sound?.attrs.tempo)
   if (!tempoRead && Number.isFinite(quarters) && quarters > 0)
-    read.tempo({ tempo: quarters, ...word, ...(said ? { textOnly: true as const } : {}) })
+    read.tempo({
+      tempo: quarters,
+      ...word,
+      ...(said || phrase ? { textOnly: true as const } : { hidden: true as const }),
+    })
 }
 
 type NoteRead =

@@ -852,7 +852,14 @@ class PartWriter {
       said && change.wordOnly
         ? ''
         : (change.approx ? type(text('words', 'c.')) : '') +
-          type(tag('metronome', {}, beatUnitXml(unit), text('per-minute', change.tempo)))
+          type(
+            tag(
+              'metronome',
+              change.hidden ? { 'print-object': 'no' } : {},
+              beatUnitXml(unit),
+              text('per-minute', change.tempo),
+            ),
+          )
     return tag(
       'direction',
       { placement: 'above' },

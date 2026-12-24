@@ -160,7 +160,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
               label:
                 each === 'words'
                   ? words
-                  : `${each === 'approx' ? 'c. ' : ''}${unitNote(value.unit)} = ${value.mark}${upTo === null ? '' : `–${upTo}`}`,
+                  : `${words ? `${words} ` : ''}${each === 'approx' ? 'c. ' : ''}${unitNote(value.unit)} = ${value.mark}${upTo === null ? '' : `–${upTo}`}`,
             }))}
             onChange={setLook}
           />

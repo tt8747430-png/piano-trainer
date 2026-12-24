@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [fresh-look] Songs with real scores at phone and laptop (work-loop source 3 and 5)
-- Reached: 34/35 (97%). Movements play on and follow the key. Next: open the real scores (Clair de lune first) in the player at both sizes and fix what looks wrong. Waiting for the owner: merge to main, T32 scores, admin proposal.
+- Item: [import-part-names] No invented Part A headings on an imported score
+- Reached: 34/35 (97%). Clair de lune: playback tempos hidden, tempo words shown, key right. Next: no invented part headings. Waiting for the owner: merge to main, T32 scores, admin proposal.
 - Checklist: Play on into the next movement
 - Steps: Read how playback ends and Dorico's rule (0%); Go on to the next movement when one ends (0%); Check on phone and laptop, then commit (0%)
 
@@ -142,6 +142,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
+- [ ] [import-part-names] An imported score with key or meter changes gets "Part A, Part B…" headings the file never had; draw none
 - [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
 - [x] [i18n-en] Rewrite and improve every English string (agent)
 - [x] [i18n-load] Words load faster: routes preload their namespaces with their code (and on link intent), the saved language's shell words bundled, no English loaded beside Russian (research/_shared/TRANSLATIONS.md)

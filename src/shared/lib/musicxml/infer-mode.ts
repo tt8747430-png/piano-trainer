@@ -20,6 +20,7 @@ export function inferMinor(
   }
   const first = lowest(0, firstBarEnd)
   const last = lowest(lastBarStart, Number.POSITIVE_INFINITY)
+  if (last === major) return false
   const signs = [
     first === minor || first === fifth,
     last === minor,

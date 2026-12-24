@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { midi, TICKS_PER_BEAT, type NoteMarks, type SpelledNote } from '@/shared/lib/music'
-import { notate, scoreToMei, type TimedMusic, type TimedNote } from '@/shared/lib/notation'
+import {
+  barMarkId,
+  notate,
+  scoreToMei,
+  type TimedMusic,
+  type TimedNote,
+} from '@/shared/lib/notation'
 import { unprintedIds } from './hidden-marks'
 
 const BEAT = TICKS_PER_BEAT
@@ -19,7 +25,16 @@ const note = (beat: number, marks?: NoteMarks): TimedNote => ({
 const music: TimedMusic = {
   key: { tonic: C, minor: false },
   meter: '4/4',
-  bars: [{ startTick: 0, beats: 4 }],
+  bars: [
+    {
+      startTick: 0,
+      beats: 4,
+      tempoChanges: [
+        { tempo: 90, at: BEAT },
+        { tempo: 80, at: 2 * BEAT, hidden: true },
+      ],
+    },
+  ],
   notes: [
     note(0, { dynamic: 'p', answers: ['notes', 'dynamic'] }),
     note(1, { answers: ['lyrics'] }),
@@ -36,7 +51,7 @@ const music: TimedMusic = {
 describe('answers left blank on a student copy', () => {
   it('prints answers when the layout shows them, and hidden marks never', () => {
     expect(unprintedIds(notate(music), false)).toEqual({
-      ids: [`k-treble-${2 * BEAT}-1-dynamic`],
+      ids: [`k-treble-${2 * BEAT}-1-dynamic`, barMarkId(0, 'tempo', 1)],
       events: [],
     })
   })

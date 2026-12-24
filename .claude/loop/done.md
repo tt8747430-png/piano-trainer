@@ -489,3 +489,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [t8-step7-leftovers] Closed 2026-12-24: instruments in different keys share the player's staff and one MusicXML part, the key signature changing with the instrument; the player, print, version history and later movements now follow the layout (transposition was dropped there). Verovio's two limits stay: divisi hides other empty staves, and the first instrument label repeats at later systems
 - [x] [movements-play-on] Listen goes on into the next movement after two seconds and stops after the last, 2026-12-24
 - [x] [movements-transposed] Later movements' pages follow the player's key and are not rebuilt while playing, 2026-12-24
+- [x] [clair-tempos] Imported playback tempos are hidden, tempo words shown, Clair de lune in D flat major, 2026-12-24

@@ -35,6 +35,7 @@ export interface TempoChange {
   readonly word?: TempoWord
   readonly approx?: true
   readonly wordOnly?: true
+  readonly hidden?: true
 }
 
 export interface BarMarks {

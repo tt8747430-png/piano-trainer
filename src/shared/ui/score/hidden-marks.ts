@@ -1,5 +1,6 @@
 import { createContext } from 'react'
 import {
+  barMarkId,
   eventId,
   harmId,
   layerNumber,
@@ -73,8 +74,13 @@ export function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
         measure.chords.flatMap((chord) => (chord.look === 'answer' ? [harmId(chord.tick)] : [])),
       )
     : []
+  const tempos = score.measures.flatMap((measure, index) =>
+    (measure.tempoChanges ?? []).flatMap(({ hidden }, nth) =>
+      hidden ? [barMarkId(index, 'tempo', nth)] : [],
+    ),
+  )
   return {
-    ids: [...found.flatMap((each) => each.ids), ...spanned, ...chords],
+    ids: [...found.flatMap((each) => each.ids), ...spanned, ...chords, ...tempos],
     events: found.flatMap((each) => each.events),
   }
 }
