@@ -9,7 +9,12 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { useMidiDevices } from '@/features/playback'
+import {
+  isMidiConnected,
+  MidiControl,
+  useMidiConnection,
+  useMidiDevices,
+} from '@/features/playback'
 import {
   makeSong,
   PIANO_ONLY,
@@ -40,6 +45,7 @@ export function RecordSheet({
   const settings = useSettingsStoreApi()
   const navigate = useNavigate()
   const devices = useMidiDevices()
+  const connected = isMidiConnected(useMidiConnection().connection)
   const { click, countIn } = useSettings(selectRecorder)
   const [tempo, setTempo] = useState(START_TEMPO)
   const input = devices.find((device) => device.input)?.name ?? common('midiSettings.devices.away')
@@ -78,7 +84,7 @@ export function RecordSheet({
       onOpenChange={onOpenChange}
       title={t('recording.title')}
       footer={
-        <Button size="lg" className="w-full gap-3" onClick={start}>
+        <Button size="lg" className="w-full gap-3" disabled={!connected} onClick={start}>
           <span aria-hidden className="size-3.5 rounded-pill bg-destructive" />
           {t('recording.start')}
         </Button>
@@ -88,11 +94,12 @@ export function RecordSheet({
         <Group>
           <Row
             as="select"
-            title={t('recording.input')}
+            title={common('midi.label')}
             value={input}
             onClick={() => void navigate({ to: '/settings/connect-piano' })}
           />
         </Group>
+        {connected ? null : <MidiControl />}
         <Group>
           <Row
             as="static"

@@ -227,6 +227,14 @@
       "cancel": "Cancel"
     }
   },
+  "adding": {
+    "title": "Add to “{{place}}”",
+    "none": "Choose songs",
+    "add_one": "Add {{count}} song",
+    "add_other": "Add {{count}} songs",
+    "now": "Now in “{{place}}”",
+    "allHere": "All your songs are already here."
+  },
   "select": {
     "more": "More",
     "start": "Select",
@@ -327,7 +335,6 @@
   "recording": {
     "title": "Record",
     "name": "Recording",
-    "input": "Input",
     "click": "Click",
     "countIn": "Count-in",
     "start": "Start recording"

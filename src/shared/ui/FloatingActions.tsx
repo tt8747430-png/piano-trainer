@@ -16,6 +16,7 @@ import { ButtonLink } from './ButtonLink'
 import { FloatingContext } from './floating-context'
 import { KindTile } from './KindTile'
 import { Button } from './primitives/button'
+import { useClearsToast } from './use-clears-toast'
 
 const filled = (Icon: LucideIcon) => (Icon === Play || Icon === Square ? 'fill-current' : undefined)
 
@@ -187,6 +188,7 @@ export function SpeedDial({
   const { t } = useTranslation('common')
   const [shown, setShown] = useState<'open' | 'closing' | 'closed'>('closed')
   const open = shown === 'open'
+  useClearsToast(open)
   const close = () => setShown((was) => (was === 'open' ? 'closing' : was))
   useEffect(() => {
     if (shown !== 'closing') return

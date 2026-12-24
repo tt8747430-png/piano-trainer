@@ -149,7 +149,7 @@ export function LibraryScreen({
       {empty ? (
         <LibraryEmpty
           page={page}
-          place={playlist ? 'playlist' : all === 'favourites' ? 'favourites' : 'home'}
+          place={playlist ? playlist.id : all === 'favourites' ? 'favourites' : 'home'}
           filter={filter}
           onClear={clear}
         />

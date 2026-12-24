@@ -115,6 +115,7 @@ export { useMidiSync } from './use-midi-sync'
 export { useMidiSummary } from './use-midi-summary'
 export { BluetoothSteps } from './ui/BluetoothSteps'
 export { MidiButton } from './ui/MidiButton'
+export { MidiControl } from './ui/MidiControl'
 export { MidiAccessNotice } from './ui/MidiAccessNotice'
 
 export { MidiDeviceList } from './ui/MidiDeviceList'

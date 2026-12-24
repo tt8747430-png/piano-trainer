@@ -1,4 +1,4 @@
-import { FileUp, ListPlus, Music, Mic } from 'lucide-react'
+import { FileUp, Library, ListPlus, Music, Mic } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CollectionId } from '@/entities/library'
 import { NewDial, type MenuAction } from '@/shared/ui'
@@ -13,6 +13,16 @@ interface Where {
 function useNewActions({ page, playlist, onImport }: Where): readonly MenuAction[] {
   const { t } = useTranslation('songs')
   return [
+    ...(playlist !== null && page.may('moveIn')
+      ? [
+          {
+            key: 'from-library',
+            label: t('playlist.addSongs'),
+            icon: Library,
+            onSelect: () => page.open({ kind: 'add-songs', to: playlist }),
+          },
+        ]
+      : []),
     ...(page.may('addSong')
       ? [
           {

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Said } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import type { SongsFilter } from '../model/songs-filter'
-import type { LibraryPage } from '../model/use-library-page'
+import type { AddTo, LibraryPage } from '../model/use-library-page'
 
 export function LibraryEmpty({
   page,
@@ -13,7 +13,7 @@ export function LibraryEmpty({
   onClear,
 }: {
   page: LibraryPage
-  place: 'playlist' | 'favourites' | 'home'
+  place: AddTo | 'home'
   filter: SongsFilter
   onClear: () => void
 }) {
@@ -42,12 +42,18 @@ export function LibraryEmpty({
   if (place !== 'home')
     return (
       <Said
-        icon={place === 'playlist' ? Music : Heart}
-        title={t(place === 'playlist' ? 'playlist.emptyTitle' : 'places.emptyFavourites')}
+        icon={place === 'favourites' ? Heart : Music}
+        title={t(place === 'favourites' ? 'places.emptyFavourites' : 'playlist.emptyTitle')}
         description={t(
-          place === 'playlist' ? 'playlist.emptyDescription' : 'places.emptyFavouritesLine',
+          place === 'favourites' ? 'places.emptyFavouritesLine' : 'playlist.emptyDescription',
         )}
-        action={<Link to="/songs/all">{t('playlist.addSongs')}</Link>}
+        action={
+          page.may('moveIn') ? (
+            <Button onClick={() => page.open({ kind: 'add-songs', to: place })}>
+              {t('playlist.addSongs')}
+            </Button>
+          ) : undefined
+        }
       />
     )
   return (

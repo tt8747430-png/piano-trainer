@@ -48,10 +48,13 @@ export const songKey = (id: PieceId): Chosen => `song:${id}`
 export const isChosen = (key: string): key is Chosen =>
   key.startsWith('song:') || key.startsWith('playlist:')
 
+export type AddTo = CollectionId | 'favourites'
+
 export type Pending =
   | { readonly kind: 'move'; readonly moving: Moving; readonly what: string }
   | { readonly kind: 'playlist'; readonly target: PlaylistSheetTarget }
   | { readonly kind: 'delete-playlist'; readonly playlist: ShelvedPlaylist }
+  | { readonly kind: 'add-songs'; readonly to: AddTo }
   | { readonly kind: 'delete-chosen' }
   | { readonly kind: 'new-song'; readonly record?: boolean }
   | { readonly kind: 'export-chosen'; readonly songs: readonly PieceId[]; readonly what: string }
