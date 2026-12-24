@@ -8,6 +8,7 @@ import {
   noteId,
   pageTextOf,
   scoreToMei,
+  textFamily,
   textScale,
   type NotationStyle,
   type PageText,
@@ -37,6 +38,7 @@ import type { EngraveOptions, PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
 import { glyphBox, numbers, staffSpace } from './svg-glyphs'
 import { drawSmuflDirs } from './svg-smufl-dirs'
+import { keepWordsInLine } from './svg-words-end'
 import { drawJazzMarks } from './svg-jazz'
 import { restyleLines } from './svg-lines'
 import { turnBeamlets } from './svg-beamlets'
@@ -105,7 +107,7 @@ export async function drawScore(
     if (!element) throw new Error('Verovio drew no score')
     if (options.numbered && score.pickup) element.querySelector('[id="m-0"] g.mNum')?.remove()
     if (options.styles) sizeMusicText(element, pageTextOf(options.styles))
-    finishMusic(element, score, options.style)
+    finishMusic(element, score, options.style, options.styles)
     const systems = element.querySelectorAll('g.system').length
     return { sheet, element, systems, layout: layoutOf(element, score.measures, options.staves) }
   }
@@ -199,7 +201,12 @@ function numberPage(element: SVGSVGElement, page: number) {
   }
 }
 
-function finishMusic(element: SVGSVGElement, score: Score, style: NotationStyle | undefined) {
+function finishMusic(
+  element: SVGSVGElement,
+  score: Score,
+  style: NotationStyle | undefined,
+  styles: StyleLayers = [],
+) {
   if (style?.beamRests === 'stemlets') drawStemlets(element)
   drawJazzMarks(element, score)
   drawSmuflDirs(element)
@@ -212,6 +219,7 @@ function finishMusic(element: SVGSVGElement, score: Score, style: NotationStyle 
   alignChordSymbols(element, style?.chordAlign)
   dropHairpinStubs(element)
   alignDynamicsLines(element)
+  keepWordsInLine(element, textFamily(pageTextOf(styles), 'text'))
   nameSystemsByInstrument(element, score)
 }
 
@@ -235,7 +243,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, 
   const { page } = options
   numberPage(element, number)
   sizeMusicText(element, pageTextOf(page.styles))
-  finishMusic(element, score, page.style)
+  finishMusic(element, score, page.style, page.styles)
   markPitchClasses(element, score)
   shapeHeads(element, score)
   turnBeamlets(element, score)

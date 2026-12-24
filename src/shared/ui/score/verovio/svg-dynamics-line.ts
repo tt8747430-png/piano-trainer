@@ -76,7 +76,7 @@ function staffBottoms(system: Element): readonly number[] {
   )
 }
 
-const movedByHand = (element: Element) =>
+export const movedByHand = (element: Element) =>
   element.hasAttribute('data-vo') || element.hasAttribute('data-ho')
 
 function shiftDown(element: Element, shift: number) {

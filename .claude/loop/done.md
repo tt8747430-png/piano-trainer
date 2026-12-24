@@ -496,3 +496,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [line-bleed] Marks and words just outside a line's box are drawn whole in the player, 2026-12-24
 - [x] [screen-tour] 55 screens walked on laptop (en) and phone (ru): glossary letters are full-size targets, the app name is no longer cut in the sidebar, 2026-12-24
 - [x] [fresh-look] 485 detail pages walked on phone (ru) and laptop (en): Russian key and scale names in syllables, crowded chord symbols stay on the sheet, long titles wrap, 2026-12-24
+- [x] [words-past-the-line] Words near the end of a line are measured in their own font and pulled back to its last barline; words moved by hand stay, 2026-12-24
