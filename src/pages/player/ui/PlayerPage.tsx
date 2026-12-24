@@ -72,18 +72,33 @@ import { recordedMovement } from '@/entities/recording'
 import { LaterMovements } from './LaterMovements'
 import { MovementPage } from './MovementPage'
 import { movementName } from '../model/movement-name'
+import { movementSearch } from '../model/movement-search'
 import { type VersionChoice } from './PlayCards'
 import { AnnotateBar } from './AnnotateBar'
 import { useSongHistory } from '@/widgets/score-view'
 
 const NO_MARKS: readonly Annotation[] = []
 
-function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
+const MOVEMENT_PAUSE_MS = 2000
+
+function PiecePlayer({
+  piece,
+  own,
+  playsOn,
+  onPlayOn,
+}: {
+  piece: Piece
+  own: boolean
+  playsOn: boolean
+  onPlayOn: (playsOn: boolean) => void
+}) {
   const { t } = useTranslation(['player', 'piece', 'songs', 'editor'])
   const locale = useLocale()
   const search = useSearch({ from: '/full-screen/play/$pieceId' })
   const close = useUp()
   const setSearch = useSetSearch<PlayerSearch>()
+  const movements = isDegreePiece(piece) ? [] : flowCasts(piece)
+  const [timesThrough, setTimesThrough] = useState(0)
   const {
     choice,
     performance,
@@ -103,7 +118,12 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     bestBefore,
     live,
     mine,
-  } = usePlayer(piece, search, setSearch)
+  } = usePlayer(
+    piece,
+    search,
+    setSearch,
+    movements.length < 2 ? undefined : () => setTimesThrough((times) => times + 1),
+  )
   const keyName = useKeyName()
   const pieces = usePiecesStoreApi()
   const marks = usePieces((state) => state.annotations[movementKey]) ?? NO_MARKS
@@ -139,12 +159,23 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     voices: voicesOfPlay,
   })
   const title = entryTitles(piece, locale).primary
-  const movements = isDegreePiece(piece) ? [] : flowCasts(piece)
   const shownFlow = isDegreePiece(piece) ? '' : flowOf(piece).id
-  const openMovement = (id: FlowId) => setSearch({ flow: id, bar: undefined, loop: undefined })
   const navigate = useNavigate()
   const bar = writtenBarAt(performance, player.practice.state.beatGroup)
-  const { jumpToBeatGroup } = player.practice
+  const { jumpToBeatGroup, play } = player.practice
+  const openMovement = (id: FlowId) => {
+    onPlayOn(false)
+    if (!isDegreePiece(piece)) setSearch(movementSearch(piece, search.tempo, id))
+  }
+  const goOn = useEffectEvent(() => {
+    onPlayOn(false)
+    if (!player.practice.state.playing) play()
+  })
+  useEffect(() => {
+    if (!playsOn) return
+    const pause = setTimeout(goOn, MOVEMENT_PAUSE_MS)
+    return () => clearTimeout(pause)
+  }, [playsOn])
   const goToBar = (written: number) => {
     const group = beatGroupInBar(performance, written)
     if (group !== null) jumpToBeatGroup(group)
@@ -218,6 +249,16 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     player.practice.stop,
     mine,
   )
+  const playedThrough = useEffectEvent(() => {
+    if (record.on) return
+    const next = movements[movements.findIndex(({ id }) => id === shownFlow) + 1]
+    if (!next || isDegreePiece(piece)) return jumpToBeatGroup(0)
+    onPlayOn(true)
+    setSearch(movementSearch(piece, search.tempo, next.id))
+  })
+  useEffect(() => {
+    if (timesThrough > 0) playedThrough()
+  }, [timesThrough])
   const [changedShown, setChangedShown] = useState(false)
   const versionsPanel = (
     <SongVersions
@@ -439,6 +480,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
 export function PlayerPage() {
   const { pieceId } = useParams({ from: '/full-screen/play/$pieceId' })
   const { t } = useTranslation('common')
+  const [playsOn, setPlaysOn] = useState(false)
   const { app, ver, flow } = useSearch({ from: '/full-screen/play/$pieceId' })
   const repertoire = useRepertoire()
   const own = usePieces((state) => selectHasVersion(state, pieceId))
@@ -459,5 +501,13 @@ export function PlayerPage() {
     )
   }
   const shownFlow = isDegreePiece(piece) ? '' : flowOf(piece).id
-  return <PiecePlayer key={`${piece.id}:${shownFlow}`} piece={piece} own={own} />
+  return (
+    <PiecePlayer
+      key={`${piece.id}:${shownFlow}`}
+      piece={piece}
+      own={own}
+      playsOn={playsOn}
+      onPlayOn={setPlaysOn}
+    />
+  )
 }

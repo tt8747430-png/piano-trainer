@@ -487,3 +487,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [t8-step7-leftovers, part] A MusicXML instrument change in the middle of a bar is read at its note, 2026-12-24
 - [x] [clair-de-lune-export] Rounded tuplets no longer lengthen a bar, and a voice crossing onto the other staff keeps a voice of its own; all 8 pieces and 342 hymns survive import and export, 2026-12-24
 - [x] [t8-step7-leftovers] Closed 2026-12-24: instruments in different keys share the player's staff and one MusicXML part, the key signature changing with the instrument; the player, print, version history and later movements now follow the layout (transposition was dropped there). Verovio's two limits stay: divisi hides other empty staves, and the first instrument label repeats at later systems
+- [x] [movements-play-on] Listen goes on into the next movement after two seconds and stops after the last, 2026-12-24

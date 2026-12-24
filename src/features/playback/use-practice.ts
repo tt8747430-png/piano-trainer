@@ -73,6 +73,7 @@ export interface PracticeSetup {
   readonly mix: Mix
   readonly latency: Latencies
   readonly accompany?: boolean
+  readonly onEnd?: () => void
 }
 
 export interface Practice {
@@ -196,6 +197,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
   const ended = useEffectEvent(() => {
     if (rhythm) setRhythmRun(rhythmOver(onsets.current, taps.current))
     dispatch({ type: 'end' })
+    setup.onEnd?.()
   })
 
   useEffect(() => {

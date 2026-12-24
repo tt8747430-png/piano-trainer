@@ -118,6 +118,7 @@ export function usePracticePlayer(
   recording: RecordingAlong | null = null,
   staves: PlayerStaves = NO_CHANGE,
   mine: readonly StaffId[] | null = null,
+  onPlayedThrough?: () => void,
 ): PracticePlayer {
   useWakeLock()
   const settings = useSettingsStoreApi()
@@ -155,6 +156,12 @@ export function usePracticePlayer(
     [view.loop, performance.bars.length],
   )
   const practisedHand = view.hands
+  const playsThrough =
+    onPlayedThrough !== undefined &&
+    view.mode === 'listen' &&
+    !loop &&
+    !view.speedTraining &&
+    view.rest === undefined
   const practice = usePractice(performance, {
     mode: view.mode,
     hands: practisedHand,
@@ -176,6 +183,7 @@ export function usePracticePlayer(
     rest: view.rest ?? 0,
     ...(view.restSilent ? { restSilent: true } : {}),
     ...(loop && view.repeats !== undefined ? { repeats: view.repeats } : {}),
+    ...(playsThrough ? { repeats: 1, onEnd: onPlayedThrough } : {}),
     recording,
     mix,
     latency,
