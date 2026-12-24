@@ -78,8 +78,9 @@ describe('readMusicXml', () => {
           `</attributes><direction placement="above"><direction-type><words>${words}</words></direction-type><sound tempo="53"/></direction>`,
         ),
       )
-    expect(JSON.stringify(slow('53'))).not.toContain('"text":"53"')
-    expect(JSON.stringify(slow('Più calmo'))).toContain('Più calmo')
+    expect(slow('53')).toMatchObject({ tempo: 53 })
+    expect(slow('53').tempoText).toBeUndefined()
+    expect(slow('Più calmo').tempoText).toBe('Più calmo')
   })
 
   it('reads a French violin clef, G on the first line', () => {
