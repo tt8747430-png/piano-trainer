@@ -1,0 +1,39 @@
+import { expect, it } from 'vitest'
+import { midi, TICKS_PER_BEAT } from '@/shared/lib/music'
+import { notate, scoreToMei } from '@/shared/lib/notation'
+import { engraveMei } from './toolkit'
+
+const line = scoreToMei(
+  notate({
+    key: { tonic: { letter: 'C', accidental: 0 }, minor: false },
+    meter: '4/4',
+    bars: [{ startTick: 0, beats: 4 }],
+    notes: [
+      {
+        midi: midi(72),
+        spelled: { letter: 'C', accidental: 0 },
+        hand: 'rh',
+        startTick: 0,
+        durationTicks: 4 * TICKS_PER_BEAT,
+      },
+    ],
+    chords: [],
+  }),
+)
+
+it.each([342, 343, 779, 780])('keeps the last barline inside a line %i px wide', async (width) => {
+  const [svg = ''] = await engraveMei(line, { width, scale: 1 })
+  const host = document.createElement('div')
+  host.innerHTML = svg
+  document.body.append(host)
+  const drawn = host.querySelector('svg')
+  drawn?.setAttribute('width', String(drawn.viewBox.baseVal.width))
+  const bars = [...host.querySelectorAll('g.barLine path')].map(
+    (bar) => bar.getBoundingClientRect().right,
+  )
+  const left = host.getBoundingClientRect().left
+  host.remove()
+  expect(bars.length).toBeGreaterThan(0)
+  expect(Math.max(...bars) - left).toBeGreaterThan(width - 4)
+  expect(Math.max(...bars) - left).toBeLessThan(width - 0.5)
+})

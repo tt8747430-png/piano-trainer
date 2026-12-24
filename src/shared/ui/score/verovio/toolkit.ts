@@ -162,6 +162,7 @@ export interface EngraveOptions {
 }
 
 const SCALE_PER_ONE = 1000 / 18
+const LAST_BARLINE = 1
 const BRACE_ROOM = 60
 const UNBOUNDED = 60_000
 
@@ -180,7 +181,7 @@ function verovioOptions({
   const units = (css: number) => (css * 100) / verovioScale
   return {
     scale: verovioScale,
-    pageWidth: width === undefined ? UNBOUNDED : Math.round(units(width)),
+    pageWidth: width === undefined ? UNBOUNDED : Math.floor(units(width - LAST_BARLINE)),
     pageHeight: pageHeight === undefined ? 60_000 : Math.round(units(pageHeight)),
     adjustPageHeight: pageHeight === undefined,
     adjustPageWidth: width === undefined,
