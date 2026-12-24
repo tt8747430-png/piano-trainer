@@ -89,10 +89,7 @@ export function ChordSheet({
         measures.flatMap((measure, i) => {
           const chord = chords[i]
           if (!chord) return []
-          const hands = [chord.fingers.rh, chord.fingers.lh].filter(
-            (_, side) => (side === 0 ? chord.placed.rh : chord.placed.lh).length,
-          )
-          return headMarks(staff, measure, `${i}`, hands)
+          return headMarks(staff, measure, `${i}`, [chord.fingers.rh, chord.fingers.lh])
         }),
       )
     }
