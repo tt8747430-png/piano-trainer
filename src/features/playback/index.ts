@@ -2,9 +2,26 @@ export {
   initialPractice,
   practiceReducer,
   practisedHands,
+  tappedBy,
   type PracticeState,
 } from './practice-machine'
-export { PRACTICE_MODES, waitsForNotes, type PracticeMode } from './practice-mode'
+export {
+  followsClock,
+  PRACTICE_MODES,
+  tapsRhythm,
+  waitsForNotes,
+  type PracticeMode,
+} from './practice-mode'
+export {
+  judgeTaps,
+  TAP_CLOSE,
+  TAP_ON_TIME,
+  type JudgedOnset,
+  type RhythmJudgement,
+  type TapVerdict,
+} from './rhythm-judge'
+export { isRhythmKey, useRhythmKeys } from './use-rhythm-keys'
+export { rhythmMarks, type RhythmOnset, type RhythmRun } from './rhythm-taps'
 export { usePractice, type Practice } from './use-practice'
 export { type Mix } from './mix'
 export {

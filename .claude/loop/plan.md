@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T24] All the content found in other apps, in our own words
-- Reached: 25/35 (71%): T12 done. Agents: T33 rhythm, T24 voicings (two at most, pace usage). Mine next: T8 leftovers (Compare marks changed bars; page view joins movements), then T21.
+- Reached: 25/35 (71%): T12, T18, T27 done; save bug and tap-ties bug fixed. T21 review under way (phone and laptop editor). Waiting: Compare marks changed bars (after T33 merges, SheetMusic 'washed' prop ready); polychords (after T24 merges). Agents: T33 rhythm, T24 voicings.
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 

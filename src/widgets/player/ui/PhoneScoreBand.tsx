@@ -1,13 +1,5 @@
 import { Tabs } from '@base-ui/react/tabs'
-import {
-  ArrowDownToLine,
-  ArrowUpDown,
-  Cable,
-  Link,
-  Printer,
-  Volume2,
-  type LucideIcon,
-} from 'lucide-react'
+import { ArrowUpDown, Cable, Volume2, type LucideIcon } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -57,6 +49,7 @@ import {
   type BandTranspose,
 } from './ScoreBand'
 import { RecordRow, type BandRecord } from './RecordRow'
+import { fileIcon } from './file-icons'
 
 export interface PhonePlace {
   readonly key: string
@@ -369,7 +362,7 @@ export function PhoneScoreBand({
             {fileActs.map((act) => (
               <PhoneMenuRow
                 key={act.key}
-                icon={FILE_ICONS[act.key] ?? Link}
+                icon={fileIcon(act.key)}
                 label={act.label}
                 opens={'items' in act}
                 onClick={() => {
@@ -404,12 +397,6 @@ export function PhoneScoreBand({
       </Sheet>
     </>
   )
-}
-
-const FILE_ICONS: Readonly<Record<string, LucideIcon>> = {
-  share: Link,
-  export: ArrowDownToLine,
-  print: Printer,
 }
 
 function PhoneModes(props: Parameters<typeof useModeTabs>[0]) {

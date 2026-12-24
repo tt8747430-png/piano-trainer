@@ -34,11 +34,13 @@ export function PhoneMenuRow({
       )}
     >
       <Icon aria-hidden className="size-6 shrink-0" strokeWidth={2} />
-      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <span className={cn('truncate', value ? 'max-w-3/4 shrink-0' : 'min-w-0 flex-1')}>
+        {label}
+      </span>
       {value ? (
         <span
           className={cn(
-            'shrink-0 text-muted-foreground tabular-nums',
+            'min-w-0 flex-1 truncate text-end text-muted-foreground tabular-nums',
             inCard ? 'text-base' : 'text-subhead',
           )}
         >

@@ -1,6 +1,6 @@
 export const TAP_ON_TIME = 0.04
 export const TAP_CLOSE = 0.1
-const TAP_REACH = 0.25
+export const TAP_REACH = 0.25
 
 export type TapVerdict = 'onTime' | 'close' | 'early' | 'late' | 'missed'
 

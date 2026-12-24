@@ -28,6 +28,7 @@ import {
   FIRSTS,
   HISTORY_KEPT,
   type Answer,
+  type PlayedRhythm,
   type PlayedRun,
   type PracticeRun,
   type QuizRun,
@@ -42,7 +43,7 @@ import { songPlay, SONGS_KEPT } from './songs'
 import { PROGRESS_STEPS } from './steps'
 
 export const PROGRESS_STORAGE_KEY = 'pt-progress'
-export const PROGRESS_VERSION = 15
+export const PROGRESS_VERSION = 16
 
 export type ProgressStore = StoreApi<ProgressState>
 
@@ -220,13 +221,26 @@ function practiceRun(value: unknown): PracticeRun | undefined {
   if (typeof at !== 'string' || Number.isNaN(Date.parse(at))) return undefined
   const id = `${key}@${at}`
   if (saved.kind === 'played') {
-    const { title, href, tempo, steps, chords } = savedObject<PlayedRun>(value)
+    const { title, href, tempo, steps, chords, rhythm } = savedObject<PlayedRun>(value)
     if (typeof title !== 'string' || typeof href !== 'string' || !href.startsWith('/'))
       return undefined
     if (!isTempo(tempo) || !Array.isArray(steps) || steps.length < 1 || !steps.every(isRunStep))
       return undefined
     if (!Array.isArray(chords) || !chords.every(isStaffChord)) return undefined
-    return { kind: 'played', id, key, title, href, tempo, steps, chords, accuracy, at }
+    const timed = playedRhythm(rhythm)
+    return {
+      kind: 'played',
+      id,
+      key,
+      title,
+      href,
+      tempo,
+      steps,
+      chords,
+      accuracy,
+      ...(timed ? { rhythm: timed } : {}),
+      at,
+    }
   }
   const { answered, streak, averageMs, answers } = savedObject<QuizRun>(value)
   if (!isCount(answered) || answered < 1 || !isCount(streak) || !isCount(averageMs))
@@ -243,6 +257,16 @@ function practiceRun(value: unknown): PracticeRun | undefined {
     ...(kept ? { answers: kept } : {}),
     at,
   }
+}
+
+function playedRhythm(value: unknown): PlayedRhythm | undefined {
+  if (!isRecord(value)) return undefined
+  const { notes, hit, missed, extra, offsetMs } = value
+  if (!isCount(notes) || !isCount(hit) || !isCount(missed) || !isCount(extra)) return undefined
+  if (hit + missed > notes) return undefined
+  if (offsetMs !== null && (typeof offsetMs !== 'number' || !Number.isFinite(offsetMs)))
+    return undefined
+  return { notes, hit, missed, extra, offsetMs: offsetMs === null ? null : Math.round(offsetMs) }
 }
 
 const isRunStep = (value: unknown): value is RunStep =>

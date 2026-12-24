@@ -19,6 +19,10 @@ import {
   practiceMarks,
   practisedHands,
   readLoop,
+  rhythmMarks,
+  tappedBy,
+  tapsRhythm,
+  useRhythmKeys,
   waitsForNotes,
   usePractice,
   HALF_GAIN,
@@ -47,12 +51,13 @@ import {
   type SwingFeel,
 } from '@/shared/lib/schedule'
 import { COMPUTER_KEYBOARD, useWakeLock } from '@/shared/lib'
-import type { KeyMark } from '@/shared/ui'
+import type { KeyMark, VerdictMark } from '@/shared/ui'
 import { reachLoop, type LoopReach } from './loop-reach'
 import type { Between, PracticeView } from './practice-view'
 import { waitFeedback, type WaitFeedback } from './wait-feedback'
 
 const NO_CHANGE: PlayerStaves = {}
+const MICROPHONE_LAG_MS = 50
 
 const MUTED: Readonly<Record<Hands, StaffId | undefined>> = {
   both: undefined,
@@ -83,6 +88,7 @@ export interface PracticePlayer {
   readonly keys: boolean
   readonly practised: Hands
   readonly microphone: MicrophoneInput
+  readonly verdicts: ReadonlyMap<string, VerdictMark> | undefined
   setClick(on: boolean): void
   setKeys(on: boolean): void
   setMode(mode: PracticeMode): void
@@ -174,8 +180,9 @@ export function usePracticePlayer(
     mix,
     latency,
   })
-  const { state, press } = practice
+  const { state, press, tap } = practice
   const waiting = waitsForNotes(state.mode)
+  const rhythm = tapsRhythm(state.mode)
   const received = waiting ? state.received : undefined
   const hands = useMemo(
     () => (waiting ? practisedHands(practisedHand) : audibleHands(practisedHand)),
@@ -196,14 +203,27 @@ export function usePracticePlayer(
     [state.wrong],
   )
   const { connection } = useMidiConnection()
-  const microphone = useMicrophoneNotes(waiting && !isMidiConnected(connection), (key) =>
-    press(heardAs(key, state.expected), null),
+  const microphone = useMicrophoneNotes(
+    (waiting || rhythm) && !isMidiConnected(connection),
+    (key) =>
+      rhythm
+        ? tap(globalThis.performance.now() - MICROPHONE_LAG_MS, null)
+        : press(heardAs(key, state.expected), null),
   )
   const tapKey = useCallback(
     (key: Midi, typed = false) => {
-      if (waiting) press(key, typed ? COMPUTER_KEYBOARD : null)
+      const device = typed ? COMPUTER_KEYBOARD : null
+      if (waiting) press(key, device)
+      else if (rhythm) tap(globalThis.performance.now(), device)
     },
-    [waiting, press],
+    [waiting, rhythm, press, tap],
+  )
+  useRhythmKeys(rhythm && state.playing, (pageTime) => tap(pageTime, COMPUTER_KEYBOARD))
+  const run = practice.rhythm
+  const verdicts = useMemo(
+    () =>
+      run ? rhythmMarks(performance, tappedBy({ hands: practisedHand, mine }), run) : undefined,
+    [run, performance, practisedHand, mine],
   )
   const bar = performance.beatGroups[state.beatGroup]?.bar ?? 0
   const heldByPedal = useMemo(
@@ -237,6 +257,7 @@ export function usePracticePlayer(
     keys: view.keys ?? savedKeys,
     practised: practisedHand,
     microphone,
+    verdicts,
     setClick: (on) =>
       view.click === undefined
         ? setPracticeToggle(settings, 'metronome', on)

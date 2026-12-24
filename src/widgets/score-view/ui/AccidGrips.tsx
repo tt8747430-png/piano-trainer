@@ -7,6 +7,7 @@ import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
+import { isTap, tapThrough } from '../model/tap-through'
 
 const OFF = 12
 
@@ -58,6 +59,7 @@ export function AccidGrips({
         setHeld({ id: head.id, ...by(moved) })
       },
       (ended) => {
+        if (isTap({ clientX: x, clientY: y }, ended)) return tapThrough(ended)
         const { dx, dy } = by(ended)
         if (Math.hypot(dx, dy) < OFF) return
         offNow(staffLayer(staff), system.start + caret, key)

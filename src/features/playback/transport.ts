@@ -29,6 +29,7 @@ interface TransportEvents {
   readonly tempo: (tempo: number) => void
   readonly count: (left: number | null) => void
   readonly end: () => void
+  readonly pass?: (pass: Pass) => void
 }
 
 interface Along {
@@ -47,6 +48,7 @@ export function startTransport(
   const pan = mixPan(mix)
   const play = (pass: Pass) => {
     audio.play(pass.sounds, pass.start, gain, pan)
+    on.pass?.(pass)
     if (along)
       audio.playRecording(along.recording.src, recordingPlay(along, pass), () =>
         partGain(mix(), 'recording'),

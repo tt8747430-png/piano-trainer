@@ -55,7 +55,16 @@ export interface PlayedRun {
   readonly steps: readonly RunStep[]
   readonly chords: readonly (readonly StaffNote[])[]
   readonly accuracy: number
+  readonly rhythm?: PlayedRhythm
   readonly at: string
+}
+
+export interface PlayedRhythm {
+  readonly notes: number
+  readonly hit: number
+  readonly missed: number
+  readonly extra: number
+  readonly offsetMs: number | null
 }
 
 export type PlayedResult = Omit<PlayedRun, 'kind' | 'id' | 'key' | 'at'>

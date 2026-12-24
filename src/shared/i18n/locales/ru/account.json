@@ -187,7 +187,10 @@
         "pause": "Пауза",
         "bestAt": "Личный рекорд {{percent}}% · попытка {{attempt}}",
         "newBestAt": "Новый личный рекорд · попытка {{attempt}}",
-        "allPractice": "Все занятия в профиле"
+        "allPractice": "Все занятия в профиле",
+        "missed": "Пропущено",
+        "onAverage": "В среднем",
+        "extra": "Лишних: {{count}}"
       },
       "answers": {
         "title": "Ответы",
