@@ -573,6 +573,7 @@
     "action": "Import",
     "choose": "Choose a file",
     "kinds": "MusicXML (.musicxml, .mxl), MuseScore (.mscz) or MIDI (.mid)",
+    "movements": "Choose several files, or a .zip, to make them the movements of one song",
     "whole": "Everything in the file was imported.",
     "reading": "Reading {{name}}…",
     "leftOut": "Left out",
@@ -583,7 +584,8 @@
       "not-read": "The file couldn’t be opened. Choose it again, or save it on this device first.",
       "not-a-score": "It isn’t a score. Import opens MusicXML (.musicxml, .mxl, .xml), MuseScore (.mscz, .mscx) and MIDI (.mid) files.",
       "too-large": "It’s too large to open as a song.",
-      "broken": "The file is damaged and can’t be read."
+      "broken": "The file is damaged and can’t be read.",
+      "different-players": "The files are for different instruments, so they can’t be movements of one song. Import them one at a time."
     },
     "again": "Choose another file",
     "paste": {

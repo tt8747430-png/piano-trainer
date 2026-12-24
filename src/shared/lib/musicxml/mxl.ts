@@ -106,6 +106,24 @@ export async function unzipScore(bytes: Uint8Array): Promise<string> {
   return decoder.decode(await contentOf(bytes, score))
 }
 
+const MUSIC_FILE = /\.(musicxml|xml|mxl|mscz|mscx|midi?)$/i
+const HIDDEN = /(^|\/)(\.|__MACOSX\/|META-INF\/)/
+
+export const isPackedScore = (bytes: Uint8Array): boolean =>
+  entriesOf(bytes).some((entry) => entry.name === CONTAINER)
+
+export interface MusicFile {
+  readonly name: string
+  readonly bytes: Uint8Array
+}
+
+export const unzipMusic = (bytes: Uint8Array): Promise<MusicFile[]> =>
+  Promise.all(
+    entriesOf(bytes)
+      .filter(({ name }) => MUSIC_FILE.test(name) && !HIDDEN.test(name))
+      .map(async (entry) => ({ name: entry.name, bytes: await contentOf(bytes, entry) })),
+  )
+
 const ROOT_SCORE = fileNamed('score', FILE_FORMATS.musicXml)
 
 const container = (path: string, type: string) => `<?xml version="1.0" encoding="UTF-8"?>

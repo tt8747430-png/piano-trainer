@@ -1,5 +1,15 @@
 export { isMscx, musicXmlToMscx, mscxToMusicXml } from './mscx'
-export { isZip, MxlError, unzipScore, writeMscz, writeMxl } from './mxl'
+export {
+  isPackedScore,
+  isZip,
+  MxlError,
+  unzipMusic,
+  unzipScore,
+  writeMscz,
+  writeMxl,
+  type MusicFile,
+} from './mxl'
+export { readOpus } from './opus'
 export {
   LEFT_OUT,
   NotAScoreError,

@@ -435,3 +435,4 @@ export {
 export { CHORD_SHEETS_STORAGE_KEY } from './model/chord-sheets-save'
 export { cloudChordSheetsTakenIn } from './model/cloud-chord-sheets'
 export { movementTitle, sheetHeader, type SheetHeader } from './model/movement-title'
+export { joinMovements } from './model/join-movements'

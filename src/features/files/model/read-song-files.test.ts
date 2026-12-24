@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readDraft } from '@/entities/piece'
 import { musicXmlToMscx, writeMscz, writeMxl } from '@/shared/lib/musicxml'
 import { noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
-import { readSongFile } from './read-song-file'
+import { readSongFiles } from './read-song-files'
 
 const encode = (text: string) => new TextEncoder().encode(text)
 
@@ -32,7 +32,7 @@ const score = ({
   '</part></score-partwise>'
 
 const importedSong = async (name: string, bytes: Uint8Array) => {
-  const read = await readSongFile(fileOf(name, bytes))
+  const read = await readSongFiles([fileOf(name, bytes)])
   if (read.ok !== true) throw new Error(`${name} did not import: ${JSON.stringify(read)}`)
   const draft = readDraft(read.song.music)
   const notes = [
@@ -43,7 +43,7 @@ const importedSong = async (name: string, bytes: Uint8Array) => {
   return { title: read.song.title, notes: notes.map((n) => n.midi) }
 }
 
-describe('readSongFile', () => {
+describe('readSongFiles', () => {
   it('refuses a file over 20 MB without reading it', async () => {
     const huge = {
       name: 'huge.musicxml',
@@ -51,7 +51,7 @@ describe('readSongFile', () => {
       arrayBuffer: () => Promise.reject(new Error('read')),
     }
 
-    expect(await readSongFile(huge)).toEqual({ ok: false, problem: 'too-large' })
+    expect(await readSongFiles([huge])).toEqual({ ok: false, problem: 'too-large' })
   })
 
   it('says a file the browser cannot read was not read', async () => {
@@ -61,17 +61,17 @@ describe('readSongFile', () => {
       arrayBuffer: () => Promise.reject(new DOMException('The file was moved', 'NotReadableError')),
     }
 
-    expect(await readSongFile(gone)).toEqual({ ok: false, problem: 'not-read' })
+    expect(await readSongFiles([gone])).toEqual({ ok: false, problem: 'not-read' })
   })
 
   it('names a broken archive as broken', async () => {
     const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3, 4])
 
-    expect(await readSongFile(fileOf('song.mxl', zip))).toEqual({ ok: false, problem: 'broken' })
+    expect(await readSongFiles([fileOf('song.mxl', zip)])).toEqual({ ok: false, problem: 'broken' })
   })
 
   it('names a file that holds no score', async () => {
-    expect(await readSongFile(fileOf('notes.txt', encode('Remember the milk')))).toEqual({
+    expect(await readSongFiles([fileOf('notes.txt', encode('Remember the milk'))])).toEqual({
       ok: false,
       problem: 'not-a-score',
     })
@@ -82,7 +82,7 @@ describe('readSongFile', () => {
       { events: noteEvents([{ key: 60, on: 0, off: 480, velocity: 80 }], 0), end: 480 },
     ])
 
-    expect(await readSongFile(fileOf('song.txt', bytes))).toEqual({ ok: 'midi', bytes })
+    expect(await readSongFiles([fileOf('song.txt', bytes)])).toEqual({ ok: 'midi', bytes })
   })
 
   it('reads MusicXML that starts with a byte-order mark and blank lines', async () => {
@@ -114,15 +114,17 @@ describe('readSongFile', () => {
   })
 
   it('asks how to read a part named for a transposing instrument', async () => {
-    const read = await readSongFile(
+    const read = await readSongFiles([
       fileOf('duet.musicxml', encode(score({ part: 'Clarinet in B♭' }))),
-    )
+    ])
 
     expect(read).toMatchObject({ ok: 'printed', named: [{ part: 0, name: 'Clarinet in B♭' }] })
   })
 
   it('refuses a score with more than 20,000 notes', async () => {
-    expect(await readSongFile(fileOf('long.musicxml', encode(score({ notes: 20_001 }))))).toEqual({
+    expect(
+      await readSongFiles([fileOf('long.musicxml', encode(score({ notes: 20_001 })))]),
+    ).toEqual({
       ok: false,
       problem: 'too-large',
     })

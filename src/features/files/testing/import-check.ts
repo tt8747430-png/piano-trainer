@@ -9,7 +9,7 @@ import {
   type ReadNote,
 } from '@/shared/lib/musicxml'
 import { musicXmlOf } from '../model/music-xml-of'
-import { readSongFile } from '../model/read-song-file'
+import { readSongFiles, songOfSources } from '../model/read-song-files'
 import { songOfMidi } from '../model/song-of-midi'
 import { songOfMusicXml } from '../model/song-of-music-xml'
 
@@ -68,8 +68,8 @@ const same = (a: readonly string[], b: readonly string[]) =>
 
 async function importedSong(bytes: Uint8Array, name: string) {
   const file = { name, size: bytes.length, arrayBuffer: async () => bytes.slice().buffer }
-  const first = await readSongFile(file)
-  if (first.ok === 'printed') return songOfMusicXml(first.source, name, new Set())
+  const first = await readSongFiles([file])
+  if (first.ok === 'printed') return songOfSources(first, new Set())
   return first.ok === 'midi' ? songOfMidi(first.bytes, name) : first
 }
 

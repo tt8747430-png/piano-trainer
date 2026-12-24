@@ -3,15 +3,15 @@ import { useRef, useState, type ReactNode } from 'react'
 import type { PieceId, SharedSong } from '@/entities/piece'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useReportError } from '@/shared/lib/error-reports'
-import { readSongFile, SONG_FILE_TYPES } from '../model/read-song-file'
+import { readSongFiles, songOfSources, SONG_FILE_TYPES } from '../model/read-song-files'
 import { MIDI_IMPORT, songOfMidi, type MidiImportChoice } from '../model/song-of-midi'
-import { songOfMusicXml, type SongFileResult } from '../model/song-of-music-xml'
+import type { SongFileResult } from '../model/song-of-music-xml'
 import { ImportSheet, type ImportState } from './ImportSheet'
 import { PasteSheet } from './PasteSheet'
 
 interface FileImport {
   readonly choose: () => void
-  readonly importFile: (file: File) => void
+  readonly importFiles: (files: readonly File[]) => void
   readonly view: ReactNode
 }
 
@@ -40,26 +40,29 @@ export function useFileImport(
   }>({ open: false, text: '', name: null })
   const laptop = useMediaQuery(LAPTOP)
   const reading = useRef(0)
-  const importFile = (file: File) => {
+  const importFiles = (files: readonly File[]) => {
+    if (files.length === 0) return
+    const name = files.map((file) => file.name).join(', ')
     const ticket = (reading.current += 1)
-    setState({ kind: 'reading', name: file.name })
-    void readSongFile(file).then((read) => {
+    setState({ kind: 'reading', name })
+    void readSongFiles(files).then((read) => {
       if (ticket !== reading.current) return
       if (read.ok === 'midi') {
-        setState({ kind: 'midi', name: file.name, bytes: read.bytes, choice: MIDI_IMPORT })
+        setState({ kind: 'midi', name, bytes: read.bytes, choice: MIDI_IMPORT })
         return
       }
       if (read.ok === 'printed') {
         setState({
           kind: 'printed',
-          name: file.name,
-          source: read.source,
+          name,
+          ...(read.title ? { title: read.title } : {}),
+          sources: read.sources,
           named: read.named,
           concert: new Set(),
         })
         return
       }
-      finish(file.name, read)
+      finish(name, read)
     })
   }
   const finish = (name: string, read: SongFileResult) => {
@@ -87,7 +90,7 @@ export function useFileImport(
     })
   const importPrinted = () => {
     if (state.kind !== 'printed') return
-    finish(state.name, songOfMusicXml(state.source, state.name, state.concert))
+    finish(state.name, songOfSources(state, state.concert))
   }
   const pick = () => picker.current?.click()
   const choose = () => setState({ kind: 'choosing' })
@@ -96,13 +99,14 @@ export function useFileImport(
       <input
         ref={picker}
         type="file"
+        multiple
         accept={SONG_FILE_TYPES}
         hidden
         tabIndex={-1}
         onChange={(event) => {
-          const [file] = event.target.files ?? []
+          const files = [...(event.target.files ?? [])]
           event.target.value = ''
-          if (file) importFile(file)
+          importFiles(files)
         }}
       />
       <ImportSheet
@@ -146,5 +150,5 @@ export function useFileImport(
       />
     </>
   )
-  return { choose, importFile, view }
+  return { choose, importFiles, view }
 }

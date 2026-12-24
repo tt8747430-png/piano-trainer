@@ -1,0 +1,175 @@
+import { joinMovements } from '@/entities/piece'
+import { dotExtension, FILE_FORMATS } from '@/shared/lib'
+import {
+  isMscx,
+  isPackedScore,
+  isZip,
+  mscxToMusicXml,
+  MxlError,
+  NotAScoreError,
+  readOpus,
+  unzipMusic,
+  unzipScore,
+  type MusicFile,
+  type NamedPart,
+} from '@/shared/lib/musicxml'
+import { isMidiFile } from '@/shared/lib/read-midi-file'
+import { LEFT_KINDS, type LeftKind } from './draft-of-score'
+import { movementTitles } from './movement-titles'
+import { songOfMidi } from './song-of-midi'
+import {
+  readingProblem,
+  songOfMusicXml,
+  titleOf,
+  type ReadSong,
+  type SongFileResult,
+} from './song-of-music-xml'
+
+const MOST_BYTES = 20 * 1024 * 1024
+
+export const SONG_FILE_TYPES = [
+  dotExtension(FILE_FORMATS.musicXml),
+  dotExtension(FILE_FORMATS.mxl),
+  '.xml',
+  dotExtension(FILE_FORMATS.mscz),
+  dotExtension(FILE_FORMATS.mscx),
+  dotExtension(FILE_FORMATS.midi),
+  '.midi',
+  FILE_FORMATS.musicXml.type,
+  FILE_FORMATS.mxl.type,
+  FILE_FORMATS.mscz.type,
+  'application/octet-stream',
+  FILE_FORMATS.midi.type,
+  'audio/x-midi',
+  dotExtension(FILE_FORMATS.zip),
+  FILE_FORMATS.zip.type,
+].join(',')
+
+export type ScoreSource =
+  | { readonly kind: 'score'; readonly name: string; readonly text: string }
+  | { readonly kind: 'midi'; readonly name: string; readonly bytes: Uint8Array }
+
+export interface ScoreSources {
+  readonly title?: string
+  readonly sources: readonly ScoreSource[]
+}
+
+type ReadFilesResult =
+  | SongFileResult
+  | { readonly ok: 'midi'; readonly bytes: Uint8Array }
+  | ({ readonly ok: 'printed'; readonly named: readonly NamedPart[] } & ScoreSources)
+
+interface SongFile {
+  readonly name: string
+  readonly size: number
+  arrayBuffer(): Promise<ArrayBuffer>
+}
+
+const looksLikeXml = (text: string) => /^\uFEFF?\s*</.test(text)
+const PACKED_SCORE = /\.(mxl|mscz)$/i
+const inOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
+const byName = (a: { readonly name: string }, b: { readonly name: string }) =>
+  inOrder.compare(a.name, b.name)
+const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
+
+function scoreSource(name: string, text: string): ScoreSource {
+  if (!looksLikeXml(text)) throw new NotAScoreError(`${name} is no XML`)
+  return { kind: 'score', name, text: isMscx(text) ? mscxToMusicXml(text) : text }
+}
+
+async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
+  const decoder = new TextDecoder()
+  for (const file of files) {
+    const opus = /xml$/i.test(file.name) ? readOpus(decoder.decode(file.bytes)) : null
+    if (!opus) continue
+    const folder = file.name.slice(0, file.name.lastIndexOf('/') + 1)
+    const scores = opus.files.map((path) => {
+      const score = files.find(({ name }) => name === folder + path || name === baseName(path))
+      if (!score) throw new MxlError(`${path} is named in the opus and missing`)
+      return score
+    })
+    const read = await Promise.all(scores.map(sourcesOf))
+    return {
+      ...(opus.title ? { title: opus.title } : {}),
+      sources: read.flatMap(({ sources }) => sources),
+    }
+  }
+  const read = await Promise.all(files.toSorted(byName).map(sourcesOf))
+  const [only] = read
+  return read.length === 1 && only ? only : { sources: read.flatMap(({ sources }) => sources) }
+}
+
+async function sourcesOf({ name, bytes }: MusicFile): Promise<ScoreSources> {
+  if (isMidiFile(bytes)) return { sources: [{ kind: 'midi', name: baseName(name), bytes }] }
+  if (!isZip(bytes))
+    return { sources: [scoreSource(baseName(name), new TextDecoder().decode(bytes))] }
+  if (!isPackedScore(bytes) && !PACKED_SCORE.test(name)) return sourcesIn(await unzipMusic(bytes))
+  const text = await unzipScore(bytes)
+  return readOpus(text)
+    ? sourcesIn(await unzipMusic(bytes))
+    : { sources: [scoreSource(baseName(name), text)] }
+}
+
+const songOfSource = (source: ScoreSource, concert?: ReadonlySet<number>): SongFileResult =>
+  source.kind === 'midi'
+    ? songOfMidi(source.bytes, source.name)
+    : songOfMusicXml(source.text, source.name, concert)
+
+export function songOfSources(
+  { title, sources }: ScoreSources,
+  concert?: ReadonlySet<number>,
+): SongFileResult {
+  const read: ReadSong[] = []
+  for (const source of sources) {
+    const result = songOfSource(source, concert)
+    if (!result.ok) return result
+    read.push(result)
+  }
+  const [first] = read
+  if (!first) return { ok: false, problem: 'not-a-score' }
+  if (read.length === 1) return { ok: true, ...first }
+  const titles = movementTitles(read.map(({ song }) => song.title))
+  const music = joinMovements(
+    read.map(({ song }, at) => {
+      const movement = titles.movements[at]
+      return { music: song.music, ...(movement ? { title: movement } : {}) }
+    }),
+  )
+  if (!music) return { ok: false, problem: 'different-players' }
+  const leftOut: Partial<Record<LeftKind, number>> = {}
+  for (const kind of LEFT_KINDS) {
+    const count = read.reduce((sum, each) => sum + (each.leftOut[kind] ?? 0), 0)
+    if (count > 0) leftOut[kind] = count
+  }
+  const named = read.find((each) => each.named && each.named.length > 0)?.named
+  return {
+    ok: true,
+    song: { title: titleOf(title ?? titles.song, first.song.title), music },
+    leftOut,
+    ...(named ? { named } : {}),
+  }
+}
+
+export async function readSongFiles(files: readonly SongFile[]): Promise<ReadFilesResult> {
+  if (files.some((file) => file.size > MOST_BYTES)) return { ok: false, problem: 'too-large' }
+  const opened = await Promise.all(
+    files.map(async (file) => {
+      const buffer = await file.arrayBuffer().catch(() => null)
+      return buffer && { name: file.name, bytes: new Uint8Array(buffer) }
+    }),
+  )
+  const read = opened.filter((file) => file !== null)
+  if (read.length < files.length) return { ok: false, problem: 'not-read' }
+  let found: ScoreSources
+  try {
+    found = await sourcesIn(read)
+  } catch (error) {
+    return { ok: false, problem: readingProblem(error) }
+  }
+  const [first, ...more] = found.sources
+  if (first?.kind === 'midi' && more.length === 0) return { ok: 'midi', bytes: first.bytes }
+  const song = songOfSources(found)
+  if (song.ok && song.named && song.named.length > 0)
+    return { ok: 'printed', ...found, named: song.named }
+  return song
+}

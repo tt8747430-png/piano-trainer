@@ -52,7 +52,7 @@ export function LibraryScreen({
     { tree: all !== false, favouritesOnly: all === 'favourites' },
   )
   const songImport = useImportInto(playlist?.id ?? null)
-  const drop = useSongDrop(songImport.importFile)
+  const drop = useSongDrop(songImport.importFiles)
   const groups = useGroupsData()
   useKeepSharesCurrent(groups.data, groups.reload)
   const clear = () =>

@@ -6,6 +6,7 @@ import type { NamedPart } from '@/shared/lib/musicxml'
 import { Group, Choice, MakeSheet, Row, Spinner, Stepper, useOctaveShift } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
+import type { ScoreSources } from '../model/read-song-files'
 import type { SongFileProblem } from '../model/song-of-music-xml'
 import { MIDI_QUANTIZE, type MidiImportChoice } from '../model/song-of-midi'
 
@@ -19,13 +20,12 @@ export type ImportState =
       readonly bytes: Uint8Array
       readonly choice: MidiImportChoice
     }
-  | {
+  | ({
       readonly kind: 'printed'
       readonly name: string
-      readonly source: string
       readonly named: readonly NamedPart[]
       readonly concert: ReadonlySet<number>
-    }
+    } & ScoreSources)
   | { readonly kind: 'done'; readonly title: string; readonly leftOut: LeftCounts }
   | { readonly kind: 'failed'; readonly name: string; readonly problem: SongFileProblem }
 
@@ -87,6 +87,7 @@ export function ImportSheet({
             icon={<FileUp aria-hidden className="size-5" />}
             title={t('import.choose')}
             kinds={t('import.kinds')}
+            more={t('import.movements')}
             onClick={onChoose}
           />
           <ImportTile
@@ -160,11 +161,13 @@ function ImportTile({
   icon,
   title,
   kinds,
+  more,
   onClick,
 }: {
   icon: ReactNode
   title: string
   kinds: string
+  more?: string
   onClick: () => void
 }) {
   return (
@@ -176,6 +179,7 @@ function ImportTile({
       <span className="flex size-12 items-center justify-center rounded-pill bg-muted">{icon}</span>
       <span className="text-base font-bold">{title}</span>
       <span className="text-sm text-muted-foreground">{kinds}</span>
+      {more ? <span className="text-sm text-pretty text-muted-foreground">{more}</span> : null}
     </button>
   )
 }

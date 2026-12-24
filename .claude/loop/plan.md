@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [t8-step8-leftovers] Movements
-- Reached: 34/35 (97%). Movement titles on the sheet and PDF; Edit and Practice keep the movement. Left in t8-step8: joined page view, MusicXML opus, lesson examples beyond one movement. The merge to main and T32 wait for the owner.
+- Reached: 34/35 (97%). Several files, a .zip or an opus import as movements. Left in t8-step8: joined page view on screen, lesson examples beyond one movement. The merge to main and T32 wait for the owner.
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
@@ -152,7 +152,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-6] Give dynamics a voice: one voice or all, placed by voice (22) (placement by voice done 6e91dd670; the all-voices choice left) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-7] Play voices on their own: mute, solo and sound per voice (27, 99, 98) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' done in the PDF/image export (9c5037411: the next movement starts under the last one when 45 mm are free). Layout panel switches for both done; left: the on-screen page view joining movements; movement players editor control done (e2a4e34ff); MusicXML opus/several files as movements; a joined view; lesson examples beyond one movement
+- [ ] [t8-step8-leftovers] Step 8 gaps: flowBreak 'none' done in the PDF/image export (9c5037411: the next movement starts under the last one when 45 mm are free). Layout panel switches for both done; left: the on-screen page view joining movements; movement players editor control done (e2a4e34ff); a joined view; lesson examples beyond one movement
 - [ ] [t8-step7-leftovers] Step 7 gaps: divisi hides other empty staves too (Verovio's optimize; T20); MusicXML instrument changes done (merged 2026-12-20; left: mid-bar changes read bar by bar; doublings between differently transposing instruments stay separate parts). (Labels upright: done. The label of the instrument in force at a system start: Verovio keeps the first label through any later scoreDef or staffDef, checked in Node; moved to T20.)
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)

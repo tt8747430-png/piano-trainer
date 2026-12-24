@@ -27,7 +27,8 @@ export interface ReadSong {
 
 export const MOST_NOTES = 20_000
 
-export type SongFileProblem = 'not-read' | 'not-a-score' | 'too-large' | 'broken'
+export type SongFileProblem =
+  'not-read' | 'not-a-score' | 'too-large' | 'broken' | 'different-players'
 
 export type SongFileResult =
   | ({ readonly ok: true } & ReadSong)

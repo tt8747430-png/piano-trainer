@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 const holdsFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files')
 
-export function useSongDrop(onFile: (file: File) => void) {
+export function useSongDrop(onFiles: (files: readonly File[]) => void) {
   const { t } = useTranslation('songs')
   const depth = useRef(0)
   const [over, setOver] = useState(false)
@@ -30,8 +30,7 @@ export function useSongDrop(onFile: (file: File) => void) {
       event.preventDefault()
       depth.current = 0
       setOver(false)
-      const [file] = event.dataTransfer.files
-      if (file) onFile(file)
+      onFiles([...event.dataTransfer.files])
     },
   }
   const panel = over ? (
