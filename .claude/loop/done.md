@@ -483,3 +483,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [t8-step8-leftovers, part] Movement titles on the sheet and in the PDF, song subtitle in the PDF, Edit and Practice keep the movement, 2026-12-24
 - [x] [t8-step8-leftovers, part] Several files, a .zip or a MusicXML opus import as movements; the app's own .zip comes back whole, 2026-12-24
 - [x] [t8-step8-leftovers, part] The player's sheet goes on into the later movements, 2026-12-24
+- [x] [t8-step8-leftovers] Closed 2026-12-24. Decided: a lesson example stays one movement (it is a short excerpt); the editor shows one movement at a time, chosen in Players > Movements, while the player's page view and the PDF show them all
