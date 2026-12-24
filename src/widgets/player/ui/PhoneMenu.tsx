@@ -1,18 +1,4 @@
-import {
-  ArrowDownToLine,
-  ArrowUpDown,
-  ArrowUpFromLine,
-  Cable,
-  Drum,
-  FileText,
-  Gauge,
-  Link,
-  ListMusic,
-  ListPlus,
-  Printer,
-  Shuffle,
-  type LucideIcon,
-} from 'lucide-react'
+import { ArrowUpDown, Cable, Drum, FileText, Gauge } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMidiSummary } from '@/features/playback'
@@ -25,20 +11,11 @@ import {
   SheetContent,
   type MenuItem,
 } from '@/shared/ui'
+import { fileIcon } from './file-icons'
 
 export type PhonePage = 'menu' | 'style' | 'key' | 'tempo' | 'repeats' | 'chart' | 'midi' | 'export'
 
 const PROGRESSION_ACTS = new Set(['to-progressions', 'progressions'])
-
-const FILE_ICONS: Readonly<Record<string, LucideIcon>> = {
-  share: Link,
-  export: ArrowDownToLine,
-  print: Printer,
-  'import-chart': ArrowUpFromLine,
-  randomize: Shuffle,
-  'to-progressions': ListPlus,
-  progressions: ListMusic,
-}
 
 export function PhoneMenu({
   page,
@@ -131,7 +108,7 @@ export function PhoneMenu({
                       {group.map((act) => (
                         <PhoneMenuRow
                           key={act.key}
-                          icon={FILE_ICONS[act.key] ?? FileText}
+                          icon={fileIcon(act.key)}
                           label={act.label}
                           opens={'items' in act || act.key === 'progressions'}
                           onClick={() => {
