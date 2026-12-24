@@ -10,11 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T24] All the content found in other apps, in our own words
-- Reached: 24/35 (69%). T31 worksheets merged (c64dc5d2b), migration 20261220150000 applied. Usage limit hit. On resume: check reported save bug (layout change drops a note edit in pt-pieces versions; fixture 'house'), merge T27 hand branch (credits migration 20261220090000, piano-data spec+backup), fix tap-on-note while playing, then T24. Agent running: T33 rhythm.
+- Reached: 22/35 (63%). Save bug found: version edits were measured against the written-out piece but rebuilt on the raw catalog piece; fix in selectors.ts writtenOriginal + save-music.ts, tests running, uncommitted. Next: merge T27 hand, tap-on-note while playing, T24. Agent: T33 only (pace usage, one agent at a time).
 - Checklist: Whole plan 15/56 (27%) · T12 consolidation
 - Steps: Merge T8b, MusicXML changes, playlist rename (0%); T12 step 8: no two-way entity links (0%); T12 step 9: one Collection type (0%); T12 step 1: one editor command registry (0%); T12 step 5: routes 38 to about 15 (0%); T12 step 7: one favourites, one undo-remove (0%); T12 step 3: editor panels leave the page (0%)
 
 ## The owner's asks, verbatim (open)
+
+- [ ] (owner, 2026-12-24; local session) "i enabled the ultra code now but make sure you have enough usage at least for two three hours" (Read as: pace the usage. One agent at a time, no big fan-outs, commit each step.)
 
 - [ ] (owner, 2026-12-24; local session) "report how much progress did you make" (Answered: 24/35, 69%.)
 
