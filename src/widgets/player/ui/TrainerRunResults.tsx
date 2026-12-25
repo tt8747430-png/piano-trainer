@@ -1,3 +1,4 @@
+import { cn } from '@/shared/lib'
 import { RotateCcw, Target } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -47,9 +48,17 @@ export function TrainerRunResults({
       <h2 id={runResultsId} ref={title} tabIndex={-1} className="text-4xl outline-none">
         {t('summary.title')}
       </h2>
-      <dl className={summary.cards ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-3 gap-3'}>
+      <dl
+        className={cn(
+          'grid gap-3 large-text:grid-cols-1',
+          summary.cards ? 'grid-cols-2' : 'grid-cols-3',
+        )}
+      >
         {facts.map(({ term, value }) => (
-          <div key={term} className="card flex flex-col gap-1 p-4">
+          <div
+            key={term}
+            className="card flex flex-col gap-1 p-4 large-text:flex-row large-text:items-baseline large-text:justify-between"
+          >
             <dt className="text-sm text-muted-foreground">{term}</dt>
             <dd className="font-display text-3xl font-semibold tabular-nums">{value}</dd>
           </div>

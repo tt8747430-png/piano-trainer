@@ -158,7 +158,10 @@ function KeyButton({
           )}
         >
           {look.label.caption ? (
-            <Glyph text={look.label.caption} className="text-xs font-semibold" />
+            <Glyph
+              text={look.label.caption}
+              className="text-xs font-semibold large-text:text-[3.2vw]"
+            />
           ) : null}
           <Glyph
             text={fitted ? fitted.text : look.label.text}
@@ -168,14 +171,19 @@ function KeyButton({
               look.label.kind === 'name' && !look.down && look.fill === 'white'
                 ? 'font-medium opacity-60'
                 : 'font-bold',
-              look.label.kind === 'name' || look.label.caption ? 'text-xs' : 'text-sm',
+              look.label.kind === 'name' || look.label.caption
+                ? 'text-xs large-text:text-[3.2vw]'
+                : 'text-sm large-text:text-[3.6vw]',
               slim && SLIM.text,
             )}
           />
           {look.label.note ? (
             <Glyph
               text={look.label.note}
-              className={cn('text-xs font-semibold opacity-80', slim && SLIM.gone)}
+              className={cn(
+                'text-xs font-semibold opacity-80 large-text:text-[3.2vw]',
+                slim && SLIM.gone,
+              )}
             />
           ) : null}
         </span>

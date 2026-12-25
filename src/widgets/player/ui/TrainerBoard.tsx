@@ -31,7 +31,7 @@ import { useRoundShortcuts } from './use-round-shortcuts'
 import { useRoundWords } from './use-round-words'
 
 const FOOT =
-  'h-12.5 min-w-0 flex-1 basis-0 landscape-phone:h-11 landscape-phone:flex-none rounded-pill px-5 text-base leading-tight font-bold whitespace-nowrap'
+  'h-12.5 min-w-0 flex-1 basis-0 landscape-phone:h-11 landscape-phone:flex-none rounded-pill px-5 text-base leading-tight font-bold whitespace-nowrap large-text:basis-auto large-text:px-3 large-text:text-[6vw]'
 const QUIET =
   'bg-muted text-foreground hover:bg-foreground/10 disabled:text-foreground/45 disabled:opacity-100'
 const BUILDING = 'basis-auto px-2 whitespace-normal'
@@ -207,8 +207,8 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 className={cn(
                   'text-balance hyphens-long-words wrap-break-word outline-none',
                   building
-                    ? 'text-5xl leading-[3.1875rem] landscape-phone:text-3xl'
-                    : 'text-3xl sm:text-4xl landscape-phone:text-2xl',
+                    ? 'text-5xl leading-[1.0625] large-text:text-[13vw] landscape-phone:text-3xl'
+                    : 'text-3xl sm:text-4xl large-text:text-[8.5vw] landscape-phone:text-2xl',
                 )}
               >
                 {heading}
@@ -314,7 +314,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             showsSound={!heard || result !== null}
           />
         </div>
-        <div className="mx-auto flex w-full max-w-190 gap-2 landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
+        <div className="mx-auto flex w-full max-w-190 gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
           {!result && !card && !isChoice(question) ? (
             <Button
               variant="ghost"

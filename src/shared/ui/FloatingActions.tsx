@@ -111,7 +111,7 @@ export function FloatingActions({
 const PRESS =
   'transition-[scale,box-shadow,background-color,filter] duration-quick ease-out active:scale-96'
 const FAB = `size-14 rounded-pill elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS}`
-const FAB_EXTENDED = `h-14 gap-2 rounded-pill px-5 pl-4 elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS}`
+const FAB_EXTENDED = `h-14 gap-2 rounded-pill px-5 pl-4 large-text:text-[5.5vw] elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS}`
 const MINI_FAB = `size-12 rounded-pill border-border bg-raised elevation-float hover:bg-muted [&_svg:not([class*=size-])]:size-5 ${PRESS}`
 
 export function Fab({

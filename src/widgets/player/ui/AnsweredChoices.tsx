@@ -39,7 +39,7 @@ export function AnsweredChoices({
               <Check aria-hidden className="size-4 shrink-0 text-learned" />
             ) : null}
             {mark === 'chosen' ? <X aria-hidden className="size-4 shrink-0" /> : null}
-            {label}
+            <span className="min-w-0">{label}</span>
             {mark === 'other' ? null : (
               <span className="sr-only">{t(mark === 'answer' ? 'theAnswer' : 'yourAnswer')}</span>
             )}

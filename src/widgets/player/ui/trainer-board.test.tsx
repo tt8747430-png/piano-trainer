@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
-import { render } from 'vitest-browser-react'
+import { cleanup, render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import type { Question, TrainerRun } from '@/features/trainer'
 import { createWebAudioOutput } from '@/shared/api/audio'
@@ -200,6 +200,26 @@ describe('in Russian', () => {
       await board(note)
       expectWordsInside(['Показать ответ', 'Дальше'])
     } finally {
+      await page.viewport(size.width, size.height)
+    }
+  })
+
+  it('keeps the question and every answer whole with letters twice as big', async () => {
+    const size = { width: window.innerWidth, height: window.innerHeight }
+    await page.viewport(201, 700)
+    document.documentElement.style.setProperty('--spacing', '2.5px')
+    try {
+      await board(scale)
+      expectWordsInside(['Мажор', 'Натуральный минор'])
+      await cleanup()
+      await board(building)
+      expectWordsInside(['Показать ответ', 'Сбросить', 'Проверить'])
+      const words = document.createRange()
+      words.selectNodeContents(page.getByRole('heading', { level: 2 }).element())
+      expect(words.getBoundingClientRect().left).toBeGreaterThanOrEqual(0)
+      expect(words.getBoundingClientRect().right).toBeLessThanOrEqual(201)
+    } finally {
+      document.documentElement.style.removeProperty('--spacing')
       await page.viewport(size.width, size.height)
     }
   })

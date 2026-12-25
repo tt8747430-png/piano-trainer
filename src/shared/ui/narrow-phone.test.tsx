@@ -12,6 +12,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { Choice } from './Choice'
+import { Fab } from './FloatingActions'
 import {
   FloatingPiece,
   FloatingPieces,
@@ -283,6 +284,14 @@ it('keeps five long choices apart when letters are twice as big', async () => {
       button.getBoundingClientRect().width,
     )
   }
+})
+
+it('keeps a long floating button on the screen when letters are twice as big', async () => {
+  await show(
+    LETTERS_TWICE_AS_BIG,
+    <Fab extended label="Review the missed ones" icon={Moon} onClick={nothing} />,
+  )
+  expect(outside(LETTERS_TWICE_AS_BIG)).toEqual([])
 })
 
 it('wraps a field with a long name when letters are twice as big', async () => {
