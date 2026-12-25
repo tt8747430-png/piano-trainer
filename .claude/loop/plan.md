@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [phone-practice] A song practised in the Player on a phone
-- Reached: Wait mode is a dead end on a phone: the 3D piano takes no taps (the flat one does); building keyUnder (ray to key) + onKeyPress on PianoHands
-- Checklist: Practise a song on a phone
-- Steps: Play, loop and slow a song by touch (100%); Open every Player sheet and setting (100%); Fix what gets in the way, then commit (75%)
+- Item: [phone-drills] Every kind of drill on a phone, by touch
+- Reached: all ten drills opened and answered; turning keeps the round; three faults noted in the queue item
+- Checklist: Walk the drills on a phone
+- Steps: Play every kind of drill by touch (100%); Turn the phone during a drill (100%); Fix what gets in the way, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

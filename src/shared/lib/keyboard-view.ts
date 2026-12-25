@@ -41,13 +41,9 @@ export function scrollToShow(
 
 export function keepCentre(
   { scrollLeft, clientWidth, scrollWidth }: ScrollMetrics,
-  nextWidth: number,
+  next: ScrollMetrics,
 ): number {
-  const middle = (scrollLeft + clientWidth / 2) / scrollWidth
-  return within(
-    { scrollLeft, clientWidth, scrollWidth: nextWidth },
-    middle * nextWidth - clientWidth / 2,
-  )
+  return scrollToCentre(next, (scrollLeft + clientWidth / 2) / scrollWidth)
 }
 
 export function onWhiteEdge(

@@ -126,6 +126,37 @@ describe('a question on the page', () => {
   })
 })
 
+describe('on a phone turned on its side', () => {
+  const size = { width: window.innerWidth, height: window.innerHeight }
+  const ROOM_UNDER_THE_BARS = 242
+  beforeEach(() => page.viewport(844, 390))
+  afterEach(() => page.viewport(size.width, size.height))
+
+  it.each([
+    ['a note to read', note, null],
+    ['a scale to build', building, null],
+    [
+      'an answered scale by ear',
+      scale,
+      { kind: 'choice', chosen: 'natural', correct: false } as const,
+    ],
+    [
+      'an answered key signature',
+      signature('G', '1♯'),
+      { kind: 'choice', chosen: '3♯', correct: false } as const,
+    ],
+  ])('keeps %s, its keys and its buttons on one screen', async (_, question, result) => {
+    await board(question, result)
+    if (question.mode === 'read-note')
+      await expect
+        .poll(() => document.querySelector('figure svg'), { timeout: 10_000 })
+        .not.toBeNull()
+    const shown = page.getByRole('heading', { level: 2 }).element().closest('section')
+    if (!shown) throw new Error('the board is shown')
+    expect(shown.getBoundingClientRect().height).toBeLessThanOrEqual(ROOM_UNDER_THE_BARS)
+  })
+})
+
 describe('the answer to a missed question', () => {
   const missed = { kind: 'choice', chosen: '3♯', correct: false } as const
 
@@ -146,15 +177,30 @@ describe('in Russian', () => {
   beforeEach(() => i18n.changeLanguage('ru'))
   afterEach(() => i18n.changeLanguage('en'))
 
-  it('fits every word inside its button', async () => {
-    await board(building)
-    for (const name of ['Показать ответ', 'Сбросить', 'Проверить']) {
+  const expectWordsInside = (names: readonly string[]) => {
+    for (const name of names) {
       const button = page.getByRole('button', { name }).element()
       const words = document.createRange()
       words.selectNodeContents(button)
       const [inner, outer] = [words.getBoundingClientRect(), button.getBoundingClientRect()]
       expect(inner.left).toBeGreaterThanOrEqual(outer.left + 6)
       expect(inner.right).toBeLessThanOrEqual(outer.right - 6)
+    }
+  }
+
+  it('fits every word inside its button', async () => {
+    await board(building)
+    expectWordsInside(['Показать ответ', 'Сбросить', 'Проверить'])
+  })
+
+  it('fits every word inside its button on a phone turned on its side', async () => {
+    const size = { width: window.innerWidth, height: window.innerHeight }
+    await page.viewport(844, 390)
+    try {
+      await board(note)
+      expectWordsInside(['Показать ответ', 'Дальше'])
+    } finally {
+      await page.viewport(size.width, size.height)
     }
   })
 

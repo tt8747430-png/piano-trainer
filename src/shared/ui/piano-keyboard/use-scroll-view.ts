@@ -3,7 +3,7 @@ import type { ScrollMetrics } from '@/shared/lib'
 
 const NOT_LAID_OUT: ScrollMetrics = { scrollLeft: 0, clientWidth: 0, scrollWidth: 0 }
 
-const metricsOf = (element: HTMLElement): ScrollMetrics => ({
+export const metricsOf = (element: HTMLElement): ScrollMetrics => ({
   scrollLeft: element.scrollLeft,
   clientWidth: element.clientWidth,
   scrollWidth: element.scrollWidth,

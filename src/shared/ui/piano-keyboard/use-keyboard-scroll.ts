@@ -10,9 +10,10 @@ import {
   type KeyGeometry,
   type KeySize,
   type KeySpan,
+  type ScrollMetrics,
 } from '@/shared/lib'
 import type { KeyRange } from '@/shared/lib/music'
-import { scrollStore } from './use-scroll-view'
+import { metricsOf, scrollStore } from './use-scroll-view'
 
 export function useKeyboardScroll(
   scroller: RefObject<HTMLElement | null>,
@@ -25,7 +26,23 @@ export function useKeyboardScroll(
   const motion = useScrollMotion()
   const opened = useRef(false)
   const metrics = useMemo(() => scrollStore(scroller), [scroller])
-  useEffect(() => metrics.subscribe(() => undefined), [metrics])
+  const settled = useRef<ScrollMetrics | null>(null)
+  const keepKeys = useEffectEvent((element: HTMLElement) => {
+    const before = settled.current
+    const now = metrics.read()
+    settled.current = now
+    if (!before || before.scrollWidth === 0 || before.clientWidth === now.clientWidth) return
+    const kept = { ...now, scrollLeft: keepCentre(before, now) }
+    const left = inView ? scrollToReveal(kept, spanOf(keys, inView)) : null
+    element.scrollTo({ left: left ?? kept.scrollLeft, behavior: 'instant' })
+  })
+  useEffect(() => {
+    const element = scroller.current
+    if (!element) return
+    const unsubscribe = metrics.subscribe(() => keepKeys(element))
+    settled.current = metrics.read()
+    return unsubscribe
+  }, [scroller, metrics])
   const centreOnRange = useEffectEvent((element: HTMLElement) => {
     const now = {
       scrollLeft: 0,
@@ -58,7 +75,7 @@ export function useKeyboardScroll(
     keptSpan.current = { left: spanLeft, right: spanRight }
     const before = metrics.read()
     if (before.scrollWidth > 0)
-      element.scrollTo({ left: keepCentre(before, element.scrollWidth), behavior: 'instant' })
+      element.scrollTo({ left: keepCentre(before, metricsOf(element)), behavior: 'instant' })
   }, [scroller, metrics, spanLeft, spanRight])
 
   const viewFrom = inView?.from

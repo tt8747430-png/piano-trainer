@@ -31,7 +31,7 @@ import { useRoundShortcuts } from './use-round-shortcuts'
 import { useRoundWords } from './use-round-words'
 
 const FOOT =
-  'h-12.5 min-w-0 flex-1 basis-0 rounded-pill px-5 text-base leading-tight font-bold whitespace-nowrap'
+  'h-12.5 min-w-0 flex-1 basis-0 landscape-phone:h-11 landscape-phone:flex-none rounded-pill px-5 text-base leading-tight font-bold whitespace-nowrap'
 const QUIET =
   'bg-muted text-foreground hover:bg-foreground/10 disabled:text-foreground/45 disabled:opacity-100'
 const BUILDING = 'basis-auto px-2 whitespace-normal'
@@ -116,6 +116,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     if (answered.current === null && result !== null && ours) primary.current?.focus()
     answered.current = result
   }, [question, result])
+  const staffed = showsStaff(question)
   const goOn = trainer.next
   const action = result
     ? goOn
@@ -180,12 +181,24 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         : t('quiz:next')
 
   return (
-    <section ref={board} className="flex min-h-0 flex-1 flex-col gap-3 landscape-phone:gap-2">
+    <section
+      ref={board}
+      className="flex min-h-0 flex-1 flex-col gap-3 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] landscape-phone:gap-x-4 landscape-phone:gap-y-2"
+    >
       <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
-        <div className="my-auto flex flex-col gap-3 py-2 landscape-phone:py-0">
-          <div className="flex items-start gap-3">
+        <div
+          className={cn(
+            'my-auto flex flex-col gap-3 py-2 landscape-phone:gap-2 landscape-phone:py-0',
+            staffed &&
+              'landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:content-center landscape-phone:gap-x-4',
+          )}
+        >
+          <div className="flex items-start gap-3 landscape-phone:items-center">
             {hears || seenFirst ? (
-              <span aria-hidden className="hidden size-11 shrink-0 lg:block" />
+              <span
+                aria-hidden
+                className="hidden size-11 shrink-0 lg:block landscape-phone:block"
+              />
             ) : null}
             <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
               <h2
@@ -217,8 +230,10 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             ) : null}
           </div>
 
-          {showsStaff(question) ? (
-            <RoundStaff question={question} hidden={!result && hides(question, 'staff')} />
+          {staffed ? (
+            <div className="grid landscape-phone:col-start-1 landscape-phone:row-span-3 landscape-phone:row-start-1 landscape-phone:self-center">
+              <RoundStaff question={question} hidden={!result && hides(question, 'staff')} />
+            </div>
           ) : null}
           {question.mode === 'key-degrees' ? (
             <DegreeSlots question={question} played={selected} answered={result !== null} />
@@ -250,7 +265,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
 
           <div
             aria-live="polite"
-            className="flex min-h-29 flex-col items-center gap-1 text-center landscape-phone:min-h-0"
+            className="flex min-h-29 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0"
           >
             {verdict ? (
               <p
@@ -279,8 +294,8 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         </span>
       ) : null}
 
-      <div className="mt-auto flex flex-col gap-3 lg:flex-col-reverse lg:gap-4 lg:pt-2">
-        <div className="-mx-gutter">
+      <div className="mt-auto flex flex-col gap-3 lg:flex-col-reverse lg:gap-4 lg:pt-2 landscape-phone:contents">
+        <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
           <LiveKeyboard
             range={round}
             inView={result ? rangeOf(targetKeys(question)) : undefined}
@@ -299,7 +314,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             showsSound={!heard || result !== null}
           />
         </div>
-        <div className="mx-auto flex w-full max-w-190 gap-2">
+        <div className="mx-auto flex w-full max-w-190 gap-2 landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
           {!result && !card && !isChoice(question) ? (
             <Button
               variant="ghost"

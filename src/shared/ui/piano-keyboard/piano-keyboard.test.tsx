@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import { allLocalesReady } from '@/shared/i18n'
+import { type KeyRange, midi } from '@/shared/lib/music'
+import '@/styles/index.css'
+import { PianoKeyboard } from './PianoKeyboard'
+
+await allLocalesReady()
+
+const TWO_OCTAVES: KeyRange = { from: midi(48), to: midi(72) }
+const TRIAD: KeyRange = { from: midi(65), to: midi(72) }
+
+const keyboard = (width: number, inView?: KeyRange) => (
+  <div style={{ width }}>
+    <PianoKeyboard range={TWO_OCTAVES} inView={inView} onKeyPress={() => undefined} />
+  </div>
+)
+
+const shows = (name: string) => {
+  const view = document.querySelector('[data-slot="keys-scroller"]')?.getBoundingClientRect()
+  const key = page.getByRole('button', { name, exact: true }).element().getBoundingClientRect()
+  return view !== undefined && key.left >= view.left - 1 && key.right <= view.right + 1
+}
+
+describe('the keys when the screen is turned', () => {
+  it('stay where they were', async () => {
+    const screen = await render(keyboard(300))
+    await expect.poll(() => shows('C4')).toBe(true)
+    await screen.rerender(keyboard(700))
+    await expect.poll(() => shows('C4')).toBe(true)
+    await screen.rerender(keyboard(300))
+    await expect.poll(() => shows('C4')).toBe(true)
+  })
+
+  it('keep the answer in sight', async () => {
+    const screen = await render(keyboard(390, TRIAD))
+    await expect.poll(() => shows('F4') && shows('C5')).toBe(true)
+    await screen.rerender(keyboard(844, TRIAD))
+    await expect.poll(() => shows('F4') && shows('C5')).toBe(true)
+    await screen.rerender(keyboard(390, TRIAD))
+    await expect.poll(() => shows('F4') && shows('C5')).toBe(true)
+  })
+})
