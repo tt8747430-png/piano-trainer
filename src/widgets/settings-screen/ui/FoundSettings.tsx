@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Group, Row } from '@/shared/ui'
-import { useFoundSettings } from '../model/use-found-settings'
+import { useFoundSettings } from '@/features/find-settings'
 
 export function NoSettingsFound() {
   const { t } = useTranslation('settings')

@@ -1,4 +1,5 @@
 import { allExercises, type ExerciseId } from '@/entities/exercise'
+import type { SearchedPage, SettingEntry, SettingText } from '@/features/find-settings'
 import type { Course } from '@/entities/course'
 import { lessonPlace } from '@/entities/lesson'
 import type { CollectionId } from '@/entities/library'
@@ -50,6 +51,7 @@ const INDEX_KINDS = [
   'progressions',
   'patterns',
   'exercises',
+  'settings',
 ] as const
 export type IndexKind = (typeof INDEX_KINDS)[number]
 
@@ -73,6 +75,7 @@ export type IndexTarget =
   | { readonly opens: 'progression'; readonly id: string }
   | { readonly opens: 'pattern'; readonly pattern: string }
   | { readonly opens: 'exercise'; readonly exercise: ExerciseId }
+  | { readonly opens: 'setting'; readonly page: SearchedPage; readonly setting?: SettingEntry }
   | { readonly opens: 'typed-line'; readonly key: KeyParam; readonly p: string }
 
 export interface IndexEntry {
@@ -83,6 +86,7 @@ export interface IndexEntry {
   readonly detailShownOnly?: true
   readonly words: readonly string[]
   readonly target: IndexTarget
+  readonly onRoot?: (root: SpelledNote) => Pick<IndexEntry, 'title' | 'detail' | 'target'>
 }
 
 export interface IndexNames {
@@ -96,6 +100,11 @@ export interface IndexNames {
     readonly short: string
     readonly names: readonly string[]
   }
+  readonly setting: (text: SettingText) => {
+    readonly title: string
+    readonly names: readonly string[]
+  }
+  readonly settings: string
   readonly key: (key: Key) => string
   readonly spell: NoteSpeller
   readonly songCount: (count: number) => string
@@ -115,9 +124,15 @@ export interface IndexSources {
   readonly progressions: readonly Progression[]
   readonly lessons: readonly Lesson[]
   readonly courses: readonly Course[]
+  readonly settings: readonly SearchedPage[]
 }
 
 const C = note('C')
+
+const scaleNotes = (root: SpelledNote, scale: ScaleKind, spell: NoteSpeller): string =>
+  scaleIntervals(scale)
+    .map((interval) => spell(spellAbove(root, interval)))
+    .join(' ')
 
 const named = (text: LocalText, locale: Locale) => ({
   title: localText(text, locale),
@@ -134,6 +149,7 @@ export function indexEntries({
   progressions,
   lessons,
   courses,
+  settings,
 }: IndexSources): IndexEntry[] {
   return [
     ...PRACTICE_PAGE_IDS.map((page): IndexEntry => {
@@ -206,19 +222,56 @@ export function indexEntries({
         detail: printedSymbol(symbol),
         words: others,
         target: { opens: 'chord', root: C, quality },
+        onRoot: (root) => ({
+          title: names.quality(quality),
+          detail: printedSymbol(chordSymbol({ root, quality })),
+          target: { opens: 'chord', root, quality },
+        }),
       }
     }),
     ...SCALE_KINDS.map((scale): IndexEntry => ({
       id: `scales:${scale}`,
       kind: 'scales',
       title: names.scale(scale),
-      detail: scaleIntervals(scale)
-        .map((interval) => names.spell(spellAbove(C, interval)))
-        .join(' '),
+      detail: scaleNotes(C, scale, names.spell),
       detailShownOnly: true,
       words: [],
       target: { opens: 'scale', scale },
+      onRoot: (root) => ({
+        title: names.scaleOn(root, scale),
+        detail: scaleNotes(root, scale, names.spell),
+        target: { opens: 'scale', scale, root },
+      }),
     })),
+    ...settings.flatMap((page): IndexEntry[] => {
+      const { title, names: said } = names.setting(page.title)
+      return [
+        {
+          id: `settings:${page.to}`,
+          kind: 'settings',
+          title,
+          detail: names.settings,
+          detailShownOnly: true,
+          words: said,
+          target: { opens: 'setting', page },
+        },
+        ...page.settings.map((setting): IndexEntry => {
+          const called = names.setting(setting.label)
+          return {
+            id: `settings:${page.to}:${setting.label}`,
+            kind: 'settings',
+            title: called.title,
+            detail: title,
+            detailShownOnly: true,
+            words: [
+              ...called.names,
+              ...(setting.also ?? []).flatMap((each) => names.setting(each).names),
+            ],
+            target: { opens: 'setting', page, setting },
+          }
+        }),
+      ]
+    }),
     ...SEARCHED_INTERVALS.map((interval): IndexEntry => {
       const { title, short, names: said } = names.interval(interval)
       return {
@@ -299,33 +352,42 @@ const SOLFEGE: Readonly<Record<string, string>> = {
   си: 'B',
 }
 
-function typedTonic(query: string): { readonly tonic: string; readonly said: string } | undefined {
+interface OnRoot {
+  readonly root: SpelledNote
+  readonly said: string
+}
+
+function onRoot(tonic: string, said: string): OnRoot | undefined {
+  const root = parseNoteName(tonic)
+  return root ? { root, said } : undefined
+}
+
+function typedOnRoot(query: string): OnRoot | undefined {
   const lettered = /^([a-g])([#♯b♭]{0,2})\s+(.+)$/iu.exec(query)
   if (lettered) {
     const [, letter = '', accidental = '', said = ''] = lettered
-    return { tonic: letter.toUpperCase() + accidental, said }
+    return onRoot(letter.toUpperCase() + accidental, said)
   }
   const sung = /^(до|ре|ми|фа|соль|ля|си)(?:[-\s](диез|бемоль))?\s+(.+)$/iu.exec(query)
   if (!sung) return undefined
   const [, syllable = '', accidental, said = ''] = sung
   const letter = SOLFEGE[syllable.toLocaleLowerCase()] ?? ''
   const sign = accidental === undefined ? '' : accidental.toLocaleLowerCase() === 'диез' ? '#' : 'b'
-  return { tonic: letter + sign, said }
+  return onRoot(letter + sign, said)
 }
 
 function typedScale(query: string, names: IndexNames): IndexEntry | undefined {
-  const typed = typedTonic(query.trim())
+  const typed = typedOnRoot(query.trim())
   if (!typed) return undefined
-  const { tonic, said } = typed
-  const root = parseNoteName(tonic)
+  const { root, said } = typed
   const wanted = foldText(said)
   const kind =
     wanted === foldText(names.scale('natural').split(' ').at(-1) ?? '')
       ? 'natural'
       : SCALE_KINDS.find((each) => each === wanted || foldText(names.scale(each)) === wanted)
-  if (!root || !kind) return undefined
+  if (!kind) return undefined
   return {
-    id: 'scales:typed',
+    id: `scales:${kind}`,
     kind: 'scales',
     title: names.scaleOn(root, kind),
     detail: names.page('scales').title,
@@ -364,10 +426,20 @@ interface Match {
 const fieldsOf = (entry: IndexEntry) => [entry.title, ...searchedNames(entry)]
 
 function matching(entries: readonly IndexEntry[], query: string, matches = matchesQuery): Match[] {
-  const wanted = foldText(query.trim())
+  const typed = typedOnRoot(query.trim())
   return entries
-    .filter((entry) => matches(fieldsOf(entry), query))
-    .map((entry) => ({ entry, near: wanted === '' ? 0 : nearness(entry, wanted) }))
+    .flatMap((entry) => {
+      const placed = typed && entry.onRoot?.(typed.root)
+      const asked = placed ? typed.said : query
+      if (!matches(fieldsOf(entry), asked)) return []
+      const wanted = foldText(asked.trim())
+      return [
+        {
+          entry: { ...entry, ...placed },
+          near: wanted === '' ? 0 : nearness(entry, wanted),
+        },
+      ]
+    })
     .toSorted((a, b) => a.near - b.near)
 }
 
@@ -416,7 +488,7 @@ export function searchIndex(
 ): IndexGroup[] {
   const found = typed ? matching(entries, query) : bestMatches(entries, query)
   return INDEX_KINDS.map((kind) => {
-    const ofKind = found.filter(({ entry }) => entry.kind === kind)
+    const ofKind = found.filter(({ entry }) => entry.kind === kind && entry.id !== typed?.id)
     return {
       kind,
       near: typed?.kind === kind ? -1 : (ofKind[0]?.near ?? Infinity),

@@ -23,10 +23,8 @@ import {
 } from '@/entities/piece'
 import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
 import { songCollectionSource } from '@/features/manage-items'
-import type { AuthGateway } from '@/shared/api/auth'
 import { allLocalesReady } from '@/shared/i18n'
-import { AccountProvider } from '@/shared/lib/account'
-import { createSyncRunner } from '@/shared/lib/sync'
+import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import '@/styles/index.css'
 import { AddSongsSheet } from './AddSongsSheet'
 
@@ -39,32 +37,6 @@ const MUSIC = {
   pattern: 'r1',
   lines: ['{verse} C F G C'],
 } as const
-
-const refused = () => Promise.resolve({ ok: false, reason: 'offline' } as const)
-
-const signedOut: AuthGateway = {
-  current: () => Promise.resolve(null),
-  signUp: refused,
-  signIn: refused,
-  signInWith: refused,
-  completeRedirect: refused,
-  requestPasswordReset: refused,
-  updatePassword: refused,
-  updateEmail: refused,
-  updateName: refused,
-  requestDeletion: refused,
-  pendingDeletion: refused,
-  cancelDeletion: refused,
-  signOut: () => Promise.resolve(),
-  onChange: () => () => undefined,
-}
-
-const unsynced = createSyncRunner({
-  cloud: { fetch: refused, push: refused },
-  saves: [],
-  storage: localStorage,
-  announce: () => undefined,
-})
 
 const opened = async () => {
   const library = createLibraryStore()
@@ -89,7 +61,7 @@ const opened = async () => {
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
   await render(
-    <AccountProvider auth={signedOut} sync={unsynced}>
+    <SignedOut>
       <ProgressStoreProvider store={createProgressStore()}>
         <PiecesStoreProvider store={pieces}>
           <SongsProvider repository={songs}>
@@ -109,7 +81,7 @@ const opened = async () => {
           </SongsProvider>
         </PiecesStoreProvider>
       </ProgressStoreProvider>
-    </AccountProvider>,
+    </SignedOut>,
   )
   const inIt = () => library.getState().collections.find(({ id }) => id === evening)?.items
   return { inIt, onClose, jingle, london }

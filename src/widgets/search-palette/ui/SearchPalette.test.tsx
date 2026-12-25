@@ -49,6 +49,7 @@ import {
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { createViewsStore, selectRecentSearches, type ViewsStore } from '@/entities/views'
 import { allLocalesReady } from '@/shared/i18n'
+import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import '@/styles/index.css'
 import { SearchPalette } from './SearchPalette'
 
@@ -67,29 +68,31 @@ async function shownInItsOwnRouter(onClose = () => {}) {
     context: { views },
   })
   await render(
-    <SettingsStoreProvider store={createSettingsStore()}>
-      <ProgressStoreProvider store={createProgressStore()}>
-        <PatternsStateProvider store={personalPatterns}>
-          <PatternsProvider repository={patterns}>
-            <PracticeLibraryStoreProvider store={practiceLibrary}>
-              <ProgressionsProvider repository={progressions}>
-                <LessonsProvider repository={lessons}>
-                  <CoursesProvider repository={courses}>
-                    <PiecesStoreProvider store={pieces}>
-                      <SongsProvider repository={songs}>
-                        <LibraryStoreProvider store={createLibraryStore()}>
-                          <RouterProvider router={router} />
-                        </LibraryStoreProvider>
-                      </SongsProvider>
-                    </PiecesStoreProvider>
-                  </CoursesProvider>
-                </LessonsProvider>
-              </ProgressionsProvider>
-            </PracticeLibraryStoreProvider>
-          </PatternsProvider>
-        </PatternsStateProvider>
-      </ProgressStoreProvider>
-    </SettingsStoreProvider>,
+    <SignedOut>
+      <SettingsStoreProvider store={createSettingsStore()}>
+        <ProgressStoreProvider store={createProgressStore()}>
+          <PatternsStateProvider store={personalPatterns}>
+            <PatternsProvider repository={patterns}>
+              <PracticeLibraryStoreProvider store={practiceLibrary}>
+                <ProgressionsProvider repository={progressions}>
+                  <LessonsProvider repository={lessons}>
+                    <CoursesProvider repository={courses}>
+                      <PiecesStoreProvider store={pieces}>
+                        <SongsProvider repository={songs}>
+                          <LibraryStoreProvider store={createLibraryStore()}>
+                            <RouterProvider router={router} />
+                          </LibraryStoreProvider>
+                        </SongsProvider>
+                      </PiecesStoreProvider>
+                    </CoursesProvider>
+                  </LessonsProvider>
+                </ProgressionsProvider>
+              </PracticeLibraryStoreProvider>
+            </PatternsProvider>
+          </PatternsStateProvider>
+        </ProgressStoreProvider>
+      </SettingsStoreProvider>
+    </SignedOut>,
   )
   const field = page.getByRole('combobox')
   await expect.element(field).toHaveFocus()
@@ -133,6 +136,20 @@ describe('the search palette', () => {
     expect(onClose).toHaveBeenCalledOnce()
     await expect.poll(() => router.state.location.pathname).toBe('/practice/metronome')
     expect(selectRecentSearches(views.getState())).toEqual(['metronome'])
+  })
+
+  it.each([
+    ['dark', 'Theme'],
+    ['тёмная', 'Theme'],
+    ['perfect fifth', 'Perfect fifth'],
+    ['metronme', 'Metronome'],
+    ['D minor', 'D natural minor'],
+  ])('finds by “%s” what is called %s', async (query, title) => {
+    const { field } = await shownInItsOwnRouter()
+    await field.fill(query)
+    await expect
+      .element(page.getByRole('option').getByText(title, { exact: true }))
+      .toBeInTheDocument()
   })
 
   it('highlights the result under the pointer', async () => {

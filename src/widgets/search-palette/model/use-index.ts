@@ -16,11 +16,14 @@ import {
   useQualityName,
   useScaleKindName,
 } from '@/shared/i18n'
+import { settingsOpenTo } from '@/features/find-settings'
+import { useAccount } from '@/shared/lib/account'
 import { usePageWords } from '@/shared/ui'
 import { indexEntries, type IndexEntry, type IndexNames } from './index-entries'
 
 export function useIndexNames(): IndexNames {
   const { t, i18n } = useTranslation(['music', 'songs', 'practice'])
+  const { t: settingText } = useTranslation(['settings', 'common', 'account'])
   const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   use(allLocalesReady())
@@ -50,10 +53,15 @@ export function useIndexNames(): IndexNames {
         ),
       }),
       key,
+      settings: settingText('settings:title'),
+      setting: (text) => ({
+        title: settingText(text),
+        names: LOCALES.map((locale) => settingText(text, { lng: locale })),
+      }),
       spell,
       songCount: (count) => t('songs:playlist.songCount', { count }),
     }),
-    [t, i18n, page, key, scaleOn, nameQuality, nameScale, spell],
+    [t, settingText, i18n, page, key, scaleOn, nameQuality, nameScale, spell],
   )
 }
 
@@ -66,6 +74,8 @@ export function useIndex(names: IndexNames): IndexEntry[] {
   const progressions = useProgressions()
   const lessons = useLessons()
   const courses = useCourses()
+  const { account } = useAccount()
+  const signedIn = Boolean(account)
   return useMemo(
     () =>
       indexEntries({
@@ -86,7 +96,19 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         progressions,
         lessons,
         courses,
+        settings: settingsOpenTo(signedIn),
       }),
-    [locale, names, repertoire, library, playlistName, patterns, progressions, lessons, courses],
+    [
+      locale,
+      names,
+      repertoire,
+      library,
+      playlistName,
+      patterns,
+      progressions,
+      lessons,
+      courses,
+      signedIn,
+    ],
   )
 }

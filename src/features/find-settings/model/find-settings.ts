@@ -2,7 +2,7 @@ import type { ParseKeys } from 'i18next'
 import { UserRound, type LucideIcon } from 'lucide-react'
 import { matchesQuery } from '@/shared/lib'
 import type { Paint } from '@/shared/ui'
-import { SETTINGS_GROUPS, type SettingsPageEntry } from './sections'
+import { SETTINGS_GROUPS, type SettingsPageEntry } from './settings-pages'
 
 export type SettingText = ParseKeys<['settings', 'common', 'account']>
 
@@ -87,11 +87,12 @@ export const SETTINGS_ON: Readonly<
   ],
 }
 
-interface SearchedPage {
+export interface SearchedPage {
   readonly to: keyof typeof SETTINGS_ON
   readonly title: SettingText
   readonly icon: LucideIcon
   readonly paint: Paint
+  readonly settings: readonly SettingEntry[]
 }
 
 const SEARCHED: readonly SearchedPage[] = [
@@ -101,6 +102,7 @@ const SEARCHED: readonly SearchedPage[] = [
       title: `settings:${title}` as const,
       icon,
       paint,
+      settings: SETTINGS_ON[to],
     })),
   ),
   {
@@ -108,22 +110,24 @@ const SEARCHED: readonly SearchedPage[] = [
     title: 'settings:accountPage.title',
     icon: UserRound,
     paint: 'yellow',
+    settings: SETTINGS_ON['/settings/account'],
   },
 ]
 
-export interface FoundPage extends SearchedPage {
-  readonly settings: readonly SettingEntry[]
-}
+export const settingsOpenTo = (signedIn: boolean): readonly SearchedPage[] =>
+  SEARCHED.map((page) => ({
+    ...page,
+    settings: page.settings.filter((setting) => signedIn || !setting.signedIn),
+  }))
 
 export function findSettings(
   query: string,
   signedIn: boolean,
   read: (text: SettingText) => string,
-): readonly FoundPage[] {
-  return SEARCHED.flatMap((page) => {
-    const settings = SETTINGS_ON[page.to].filter(
-      ({ label, also = [], signedIn: needsAccount }) =>
-        (signedIn || !needsAccount) && matchesQuery([label, ...also].map(read), query),
+): readonly SearchedPage[] {
+  return settingsOpenTo(signedIn).flatMap((page) => {
+    const settings = page.settings.filter(({ label, also = [] }) =>
+      matchesQuery([label, ...also].map(read), query),
     )
     return settings.length > 0 || matchesQuery([read(page.title)], query)
       ? [{ ...page, settings }]

@@ -7,14 +7,9 @@ import { useAccount } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
 import { cn } from '@/shared/lib'
 import { SearchField } from '@/shared/ui'
-import {
-  ADMIN_PICTURES,
-  ADMIN_SECTIONS,
-  SETTINGS_GROUPS,
-  type SettingsPlace,
-} from '../model/sections'
+import { ADMIN_PICTURES, ADMIN_SECTIONS, type SettingsPlace } from '../model/sections'
 import { AccountCard } from './AccountCard'
-import { useFoundSettings } from '../model/use-found-settings'
+import { SETTINGS_GROUPS, useFoundSettings } from '@/features/find-settings'
 import { NoSettingsFound } from './FoundSettings'
 
 const ROW =
