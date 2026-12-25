@@ -327,7 +327,7 @@
     },
     "bluetooth": {
       "label": "Bluetooth",
-      "connect": "Connect a Bluetooth MIDI keyboard",
+      "connect": "Connect by Bluetooth",
       "power": {
         "head": "Power.",
         "text": "Turn the keyboard on and put it in pairing mode (see its manual)."
@@ -350,7 +350,7 @@
       },
       "back": {
         "head": "Back here.",
-        "text": "Press a key: the keyboard appears under Keyboards."
+        "text": "Press a key: its name appears next to Keyboard."
       }
     },
     "summary": {
