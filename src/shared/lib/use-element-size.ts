@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
 export function useElementSize(element: RefObject<HTMLElement | null>): {
@@ -6,10 +6,10 @@ export function useElementSize(element: RefObject<HTMLElement | null>): {
   height: number
 } {
   const [size, setSize] = useState({ width: 0, height: 0 })
+  const observer = useRef<ResizeObserver | null>(null)
+  const watched = useRef<HTMLElement | null>(null)
   useLayoutEffect(() => {
-    const target = element.current
-    if (!target) return
-    const observer = new ResizeObserver(([entry]) =>
+    observer.current = new ResizeObserver(([entry]) =>
       flushSync(() =>
         setSize({
           width: entry?.contentBoxSize[0]?.inlineSize ?? 0,
@@ -17,8 +17,17 @@ export function useElementSize(element: RefObject<HTMLElement | null>): {
         }),
       ),
     )
-    observer.observe(target)
-    return () => observer.disconnect()
-  }, [element])
+    return () => {
+      observer.current?.disconnect()
+      watched.current = null
+    }
+  }, [])
+  useLayoutEffect(() => {
+    const target = element.current
+    if (target === watched.current) return
+    observer.current?.disconnect()
+    if (target) observer.current?.observe(target)
+    watched.current = target
+  })
   return size
 }
