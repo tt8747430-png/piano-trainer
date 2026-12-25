@@ -1,4 +1,5 @@
 {
+  "practiseInPlayer": "Отработать в плеере",
   "title": "Практика",
   "groups": {
     "theory": "Теория",
@@ -118,7 +119,6 @@
       "label": "Расположение",
       "labelled": "Расположение: {{voicing}}"
     },
-    "practiseIn": "Отработать {{chord}} в плеере",
     "practiseThese": "Отработать эти аккорды в плеере",
     "changes": "Смена аккордов",
     "chromatic": "Хроматически",
@@ -130,7 +130,6 @@
   "scales": {
     "chordsInScale": "Аккорды: {{scale, midSentence}}",
     "onCircleOfFifths": "На квинтовом круге",
-    "practiseIn": "Отработать {{scale, midSentence}} в плеере",
     "jam": "Джем",
     "settings": "Настройки гаммы",
     "compare": {

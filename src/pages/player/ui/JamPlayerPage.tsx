@@ -1,5 +1,5 @@
 import { useLocation, useSearch } from '@tanstack/react-router'
-import { Gauge, SlidersVertical, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
@@ -17,8 +17,6 @@ import {
   type Midi,
 } from '@/shared/lib/music'
 import {
-  FloatingPiece,
-  FloatingPlayPiece,
   type KeyMark,
   nameMark,
   ProgressBar,
@@ -26,7 +24,6 @@ import {
   ScreenHeader,
   Sheet,
   SheetContent,
-  Toolbar,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { jamSetupOf, type JamSearch } from '../model/jam-search'
@@ -36,6 +33,7 @@ import { JamCard } from './JamCard'
 import { JamResults } from './JamResults'
 import { JamFields } from './JamSetup'
 import { JamTiles } from './JamTiles'
+import { RunTransport } from './RunTransport'
 
 const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
 const LAPTOP_KEYS: KeyRange = { from: midi(36), to: midi(96) }
@@ -153,30 +151,12 @@ export function JamPlayerPage() {
         onKeyPress={(key) => jam.press(key, null)}
         className="lg:shadow-[0_-1px_0_var(--color-hairline)]"
       />
-      <Toolbar
-        label={t('player:run.transport')}
-        className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--nav-bar)+var(--docked,0px)+0.75rem)] z-20 flex items-center justify-center gap-3 *:pointer-events-auto print:hidden lg:right-0 lg:left-sidebar lg:bottom-[calc(var(--nav-bar)+var(--docked,0px)+1rem)] lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0"
-      >
-        <FloatingPiece
-          label={t('player:setup')}
-          caption={t('player:setup')}
-          onClick={() => setSetupOpen(true)}
-        >
-          <SlidersVertical aria-hidden />
-        </FloatingPiece>
-        <FloatingPlayPiece
-          label={t('player:run.play')}
-          playing={playing}
-          onClick={() => (playing ? jam.stop() : start())}
-        />
-        <FloatingPiece
-          label={t('player:run.tempo')}
-          caption={t('music:bpm', { tempo: setup.tempo })}
-          onClick={() => setSetupOpen(true)}
-        >
-          <Gauge aria-hidden />
-        </FloatingPiece>
-      </Toolbar>
+      <RunTransport
+        playing={playing}
+        tempo={setup.tempo}
+        onPlay={() => (playing ? jam.stop() : start())}
+        onSetup={() => setSetupOpen(true)}
+      />
       <Sheet hung="header" open={setupOpen} onOpenChange={setSetupOpen}>
         <SheetContent title={t('player:setup')} rising dismiss="close">
           <div className="flex flex-col gap-6">

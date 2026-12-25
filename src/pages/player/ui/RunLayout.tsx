@@ -1,4 +1,4 @@
-import { Gauge, SlidersHorizontal, SlidersVertical, X } from 'lucide-react'
+import { SlidersHorizontal, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PinnedKeyboard } from '@/features/playback'
@@ -9,8 +9,6 @@ import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
 import {
   CountInBeat,
   Docked,
-  FloatingPiece,
-  FloatingPlayPiece,
   Group,
   InfoTip,
   type KeyMark,
@@ -24,7 +22,6 @@ import {
   Sheet,
   SheetContent,
   Stepper,
-  Toolbar,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import {
@@ -43,6 +40,7 @@ import { playedSteps, runChords, runPlace, soundingKeys, type RunPlace } from '.
 import { rhythmResult } from '../model/rhythm-result'
 import { usePlayedRun } from '../model/use-played-run'
 import { SongHead } from './SongHead'
+import { RunTransport } from './RunTransport'
 
 const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
 const LAPTOP_KEYS: KeyRange = { from: midi(36), to: midi(96) }
@@ -239,34 +237,16 @@ export function RunLayout({
           className="lg:shadow-[0_-1px_0_var(--color-hairline)]"
         />
       )}
-      <Toolbar
-        label={t('player:run.transport')}
-        className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--nav-bar)+var(--docked,0px)+0.75rem)] z-20 flex items-center justify-center gap-3 *:pointer-events-auto print:hidden lg:right-0 lg:left-sidebar lg:bottom-[calc(var(--nav-bar)+var(--docked,0px)+1rem)] lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0"
-      >
-        <FloatingPiece
-          label={t('player:setup')}
-          caption={t('player:setup')}
-          onClick={() => setSetupOpen(true)}
-        >
-          <SlidersVertical aria-hidden />
-        </FloatingPiece>
-        <FloatingPlayPiece
-          label={t('player:run.play')}
-          playing={playing}
-          onClick={() => {
-            setSetupOpen(false)
-            if (playing) practice.stop()
-            else practice.play()
-          }}
-        />
-        <FloatingPiece
-          label={t('player:run.tempo')}
-          caption={t('music:bpm', { tempo: player.tempo })}
-          onClick={() => setSetupOpen(true)}
-        >
-          <Gauge aria-hidden />
-        </FloatingPiece>
-      </Toolbar>
+      <RunTransport
+        playing={playing}
+        tempo={player.tempo}
+        onPlay={() => {
+          setSetupOpen(false)
+          if (playing) practice.stop()
+          else practice.play()
+        }}
+        onSetup={() => setSetupOpen(true)}
+      />
       <CountInBeat count={practice.counting} />
       <Sheet hung="header" open={setupOpen} onOpenChange={setSetupOpen}>
         <SheetContent title={t('player:setup')} rising dismiss="close">

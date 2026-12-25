@@ -1,4 +1,5 @@
 {
+  "practiseInPlayer": "Practise in the Player",
   "title": "Practice",
   "groups": {
     "theory": "Theory",
@@ -116,7 +117,6 @@
       "label": "Voicing",
       "labelled": "Voicing: {{voicing}}"
     },
-    "practiseIn": "Practise {{chord}} in the Player",
     "practiseThese": "Practise these chords in the Player",
     "changes": "Chord changes",
     "chromatic": "Chromatically",
@@ -128,7 +128,6 @@
   "scales": {
     "chordsInScale": "Chords in {{scale}}",
     "onCircleOfFifths": "On the circle of fifths",
-    "practiseIn": "Practise {{scale}} in the Player",
     "jam": "Jam",
     "settings": "Scale settings",
     "compare": {

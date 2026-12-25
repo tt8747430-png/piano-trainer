@@ -7,9 +7,6 @@ import {
   isInversion,
   isTableQuality,
   noteParam,
-  printedNote,
-  printedSymbol,
-  qualitySuffix,
   spellChord,
   type Chord,
   type Key,
@@ -51,7 +48,6 @@ export function ChordPractice({
   const arpeggio = exerciseFor('arpeggio')
   const inversions = exerciseFor('inversions')
   const names = spellChord(root, quality).map((tone) => spell(tone.note))
-  const symbol = printedNote(root) + printedSymbol(qualitySuffix(quality))
   const several = chords.length > 1
   const changes = several ? chordChanges(chords, staffKey) : null
   const handWords: OverTheRootWords = {
@@ -65,11 +61,7 @@ export function ChordPractice({
   const home = several ? null : diatonically(chord)
   const shuffle = several ? shuffled(chords, staffKey) : null
   return (
-    <Group
-      tag="h3"
-      list
-      title={several ? t('chords.practiseThese') : t('chords.practiseIn', { chord: symbol })}
-    >
+    <Group tag="h3" list title={several ? t('chords.practiseThese') : t('practiseInPlayer')}>
       {changes ? (
         <li>
           <Row

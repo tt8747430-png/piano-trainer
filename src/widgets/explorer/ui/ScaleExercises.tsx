@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { exercisesIn, type Exercise } from '@/entities/exercise'
 import { jamPool } from '@/features/jam'
-import { localText, useLocale, useScaleName, useNoteSpelling } from '@/shared/i18n'
+import { localText, useLocale, useNoteSpelling } from '@/shared/i18n'
 import {
   keyParam,
   noteParam,
@@ -45,12 +45,11 @@ function opening(drill: Exercise['drill'], names: readonly string[]): string {
 export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleKind }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
-  const scaleName = useScaleName()
   const spell = useNoteSpelling()
   const names = spellScale(root, kind).map((tone) => spell(tone.note))
   const jam = jamKey(root, kind)
   return (
-    <Group tag="h3" list title={t('scales.practiseIn', { scale: scaleName(root, kind) })}>
+    <Group tag="h3" list title={t('practiseInPlayer')}>
       {exercisesIn('scales')
         .filter((exercise) => exercise.fields.kind?.includes(kind) !== false)
         .map((exercise) => (

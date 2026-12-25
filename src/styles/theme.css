@@ -895,7 +895,7 @@
       var(--floating-foot)
   );
   @variant lg {
-    bottom: calc(--spacing(7) + var(--docked, 0px));
+    bottom: calc(--spacing(7) + var(--docked, 0px) + var(--over-docked, 0px));
   }
 }
 @utility chord-fit {

@@ -1,4 +1,5 @@
 {
+  "soundStuck": "This device’s sound isn’t responding. Restart the browser, or the device if that doesn’t help.",
   "appName": "Piano Trainer",
   "skipToContent": "Skip to content",
   "progressGroup": "Your progress",

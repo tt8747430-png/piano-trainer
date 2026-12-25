@@ -521,6 +521,7 @@ export function createWebAudioOutput({
   loadSamples = (context) => createSampleLoader({ context }),
   page = browserPage,
   watcher = pageTicker(WATCH_MS),
+  onStuck = () => undefined,
 }: {
   createContext?: () => AudioContext | null
   frame?: (look: () => void) => void
@@ -531,6 +532,7 @@ export function createWebAudioOutput({
   loadSamples?: (context: AudioContext) => SampleLoader
   page?: AudioPage
   watcher?: Ticker
+  onStuck?: () => void
 } = {}): AudioOutput {
   let context: AudioContext | null | undefined
   let room: Room = 'off'
@@ -621,7 +623,10 @@ export function createWebAudioOutput({
         .suspend()
         .then(() => audio.resume())
         .catch(none)
-    else if (stillWatches >= RENEW_WATCHES) stalled = true
+    else if (stillWatches >= RENEW_WATCHES && !stalled) {
+      stalled = true
+      onStuck()
+    }
   }
   function watch() {
     if (!unwatch && context && busy()) unwatch = watcher(look)

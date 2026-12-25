@@ -89,6 +89,8 @@ import { createSupabaseContentEditing, type ContentEditingPort } from '@/shared/
 import { createSupabaseContentSources, type ContentSourcesPort } from '@/shared/api/content-sources'
 import { createSupabaseErrorReporter, type ErrorReporter } from '@/shared/api/errors'
 import { createWebAudioOutput } from '@/shared/api/audio'
+import { i18n } from '@/shared/i18n'
+import { say } from '@/shared/ui'
 import { createSupabaseAuth, type AuthGateway } from '@/shared/api/auth'
 import {
   createBrowserContentCache,
@@ -120,7 +122,7 @@ import type { Services } from '@/shared/lib/services'
 
 export function createServices(): Services {
   return {
-    audio: createWebAudioOutput(),
+    audio: createWebAudioOutput({ onStuck: () => say(i18n.t('common:soundStuck')) }),
     midi: hasWebMidi() ? createWebMidi() : null,
     arranger: createWebArranger(),
   }
