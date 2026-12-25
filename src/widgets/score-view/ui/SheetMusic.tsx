@@ -5,6 +5,7 @@ import type { Performance } from '@/shared/lib/arrangement'
 import {
   PANORAMA_STAFF_SPACE,
   PRINT_SCALE,
+  SLOT_HOOK,
   useLatestCallback,
   type SheetLayout,
 } from '@/shared/lib'
@@ -202,7 +203,12 @@ export function SheetMusic({
               {
                 key: 'across',
                 content: (
-                  <div ref={line} className="relative" style={{ paddingTop: rowAt(scale) }}>
+                  <div
+                    ref={line}
+                    {...SLOT_HOOK.on('sheet-system')}
+                    className="relative"
+                    style={{ paddingTop: rowAt(scale) }}
+                  >
                     <MagicMargin system={line} />
                     <ScoreView
                       score={score}

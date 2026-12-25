@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [phone-practice] A song practised in the Player on a phone
-- Reached: Annotate bar no longer covers the score; checking resize and turning the phone
+- Reached: score survives turning the phone (committed); turning in the other views, the editor and while playing
 - Checklist: Practise a song on a phone
-- Steps: Play, loop and slow a song by touch (100%); Open every Player sheet and setting (0%); Fix what gets in the way, then commit (0%)
+- Steps: Play, loop and slow a song by touch (100%); Open every Player sheet and setting (80%); Fix what gets in the way, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
