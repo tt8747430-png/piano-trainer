@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [phone-song] A short song written on a phone, by touch only
-- Reached: phone: score follows the caret (committed); left: caret under the clef margin, following a selected note, Go to start. Then [phone-fields], [movement-files]
+- Reached: reduced motion measured stale places: fixed in theme.css. Next [phone-fields]
 - Checklist: Write a short song on a phone
-- Steps: Write notes, chords and words by touch (60%); Play it, close it and open it again (0%); Fix what gets in the way, then commit (0%)
+- Steps: Write notes, chords and words by touch (70%); Play it, close it and open it again (0%); Fix what gets in the way, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
