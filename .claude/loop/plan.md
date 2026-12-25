@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [phone-practice] A song practised in the Player on a phone
-- Reached: Annotate marks: own fingering hidden when View's Fingering is off, the circle is invisible (glow in SVG units), Text opens without focus; fixing with failing tests first
+- Reached: Wait, Rhythm, one hand fine; Audio opens halfway down (inherits the scroll of Playback options); fixing in the sheet
 - Checklist: Practise a song on a phone
-- Steps: Play, loop and slow a song by touch (100%); Open every Player sheet and setting (95%); Fix what gets in the way, then commit (0%)
+- Steps: Play, loop and slow a song by touch (100%); Open every Player sheet and setting (98%); Fix what gets in the way, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

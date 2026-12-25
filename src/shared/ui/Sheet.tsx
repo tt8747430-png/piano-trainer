@@ -19,6 +19,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { holdTallestUnder } from './hold-tallest'
 import { useClearsToast } from './use-clears-toast'
+import { usePageScroll } from './use-page-scroll'
 
 const FLOATING_CARD = [
   'lg:max-w-110',
@@ -221,11 +222,12 @@ export function SheetContent({
   const hung = use(HungContext)
   const popped = use(PoppedContext)
   const floor = use(LayerFloor)
+  const pageScroll = usePageScroll(back ? title : null, popped ? holdTallestPopped : undefined)
   const foot = floor > 0 ? `calc(${floor}px + env(safe-area-inset-bottom))` : undefined
   if (popped)
     return (
       <PopoverContent
-        ref={holdTallestPopped}
+        {...pageScroll}
         side={popped.side}
         align={popped.align ?? 'start'}
         sideOffset={4}
@@ -336,6 +338,7 @@ export function SheetContent({
         </DrawerClose>
       </DrawerHeader>
       <div
+        {...pageScroll}
         className={cn(
           'flex min-h-0 flex-1 flex-col gap-4 scroll-pt-9 group-data-[swipe-axis=x]/drawer-popup:gap-3 -mt-0.5 overflow-y-auto px-4 pt-1.5 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-10 *:shrink-0',
           foot !== undefined && 'group-data-[swipe-axis=y]/drawer-popup:pb-4',
