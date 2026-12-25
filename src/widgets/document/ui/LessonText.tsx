@@ -4,6 +4,7 @@ import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GlossaryEntry } from '@/entities/document'
 import { localText, useLocale, type LocalText } from '@/shared/i18n'
+import { unbroken } from '@/shared/lib'
 import { inlineParts, type InlinePart } from '@/shared/lib/inline-markup'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { Glossed } from './glossary-words-context'
@@ -27,7 +28,7 @@ function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string })
         className="flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-1 p-4"
       >
         <span className="font-display text-lg font-semibold">{entry.term}</span>
-        <span className="text-base/[1.45] text-pretty">{entry.meaning}</span>
+        <span className="text-base/[1.45] text-pretty">{unbroken(entry.meaning)}</span>
         <Link
           to="/glossary"
           hash={entry.id}
@@ -65,7 +66,7 @@ export function LessonText({ text }: { text: LocalText }) {
     <Marked key={at} part={part}>
       {(glossed?.[at] ?? [part.text]).map((each, n) =>
         typeof each === 'string' ? (
-          each
+          unbroken(each)
         ) : (
           <GlossaryWord key={n} entry={each.entry} words={each.words} />
         ),

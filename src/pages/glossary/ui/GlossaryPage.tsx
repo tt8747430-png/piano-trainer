@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { useLocale } from '@/shared/i18n'
+import { unbroken } from '@/shared/lib'
 import { BackButton, ScreenHeader, SearchField } from '@/shared/ui'
 import { glossaryLetters } from '../model/glossary'
 
@@ -76,7 +77,9 @@ export function GlossaryPage() {
                           </span>
                         ) : null}
                       </dt>
-                      <dd className="max-w-[60ch] text-lg/[1.5] text-pretty">{term.meaning}</dd>
+                      <dd className="max-w-[60ch] text-lg/[1.5] text-pretty">
+                        {unbroken(term.meaning)}
+                      </dd>
                     </div>
                   ))}
                 </dl>

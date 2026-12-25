@@ -174,13 +174,12 @@ export function shownLines<Line extends LyricLine>(
 }
 
 export function lineWords(line: LyricLine, verse = 0): string {
-  return line.segments
-    .map(({ verses }) => {
-      const words = verses[verse]
-      return words ? `${words.text}${words.goesOn || words.text === '' ? '' : ' '}` : ''
-    })
-    .join('')
-    .trim()
+  const sung = line.segments.flatMap(({ verses }) => {
+    const words = verses[verse]
+    return words && words.text !== '' ? [words] : []
+  })
+  const text = sung.map((words) => `${words.text}${words.goesOn ? '' : ' '}`).join('')
+  return sung.at(-1)?.goesOn ? `${text}-` : text.trim()
 }
 
 export function soundingChip(
