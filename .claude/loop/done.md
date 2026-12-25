@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [unchecked-spots] Check the spots noted as unchecked: wheel traps on every route, the exercise player's own settings panel beside Setup, Escape from the Tuplets key
 - [x] [laptop-setup] Settings popups on the laptop: research how other apps show them, then redo them everywhere (owner, 2026-12-25)
 - [x] [laptop-popups] Every popup, menu and side sheet on a laptop, by Night
 - [x] [T32-list] Find the T32 scores online (CC0 or CC BY only) and send the owner a list: piece, source, licence, format, size. No downloads

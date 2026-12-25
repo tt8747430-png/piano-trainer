@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [chrome-check] The rest of the app by clicking in Chrome
-- Reached: Chrome check done but the Jam's result (Mac's sound); T32 list sent, waits for the yes
-- Checklist: Finish the click-through in Chrome
-- Steps: Play a drill to its result (100%); Check titles while scrolling (100%); Fix what is found, then commit (100%)
+- Item: [unchecked-spots] The spots noted as unchecked
+- Reached: exercise player's staff and the sideways run pages fixed; Tuplets key next
+- Checklist: Check the spots left unchecked
+- Steps: Scan every page for wheel traps (100%); Check the exercise player's panels (100%); Check Escape from the Tuplets key (0%); Fix what is found, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
