@@ -97,7 +97,6 @@
     "minor": "{{tonic}} минор",
     "tonicSharp": "{{letter}}-диез",
     "tonicFlat": "{{letter}}-бемоль",
-    "pair": "{{major}} мажор / {{minor}} минор",
     "mode": "Мажор или минор",
     "majorMode": "Мажор",
     "minorMode": "Минор",

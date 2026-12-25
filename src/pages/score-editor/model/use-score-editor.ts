@@ -215,11 +215,7 @@ export function useScoreEditor(
   useEffect(() => {
     if (credits) setSearch({ credits: undefined })
   }, [credits, setSearch])
-  const fieldsShown = useMemo(
-    () => ({ chordSymbols: shown.chordSymbols, lyrics: shown.lyrics, fingers }),
-    [shown.chordSymbols, shown.lyrics, fingers],
-  )
-  const { field, openField } = useOpenField(store, fieldsShown)
+  const { field, openField } = useOpenField(store, settings)
   const close = useCloseTo(target)
   const title =
     useStore(store, (state) => state.draft.title) ??

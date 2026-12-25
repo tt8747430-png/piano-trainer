@@ -213,9 +213,6 @@
     "noOssiaNotes": "Select bars with notes on a piano staff.",
     "noOssia": "Select bars with an ossia.",
     "staff": "Available on a staff only. Select a note on a staff.",
-    "chordsHidden": "Chord symbols are hidden. Show them in View.",
-    "lyricsHidden": "Lyrics are hidden. Show them in View.",
-    "fingersHidden": "Fingerings are hidden. Show them in View.",
     "noNotes": "Enter notes on this staff before adding lyrics."
   },
   "typedHint": {

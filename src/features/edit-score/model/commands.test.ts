@@ -146,7 +146,6 @@ describe('the undo history', () => {
     const page = {
       recording: false,
       lasso: false,
-      fields: { chordSymbols: true, lyrics: true, fingers: false },
     }
     const store = createEditorStore(readDraft(MUSIC), () => undefined)
     expect(commandState('score/undo', store.getState(), page).enabled).toBe(false)

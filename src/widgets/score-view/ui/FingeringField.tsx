@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
@@ -64,6 +65,12 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
     const next = startNear(notesOf(draft, layer), caret, direction)
     if (next !== null) dispatch({ type: 'place', tick: next, layer })
   }
+  const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
+    const typed = fingersOf(text).fingers.length
+    if (key !== ' ' || (typed > 0 && typed < notes.length)) return false
+    go(shiftKey ? -1 : 1)
+    return true
+  }
   return (
     <SheetField
       kind="fingering"
@@ -75,6 +82,7 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
       at={at}
       error={wrong ? t('tooManyFingers') : undefined}
       onGo={go}
+      onKey={onKey}
       onClose={() => {
         if (!write() && !wrong) markWrong()
         else view.openField(null)

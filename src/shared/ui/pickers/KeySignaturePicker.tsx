@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useKeyName } from '@/shared/i18n'
 import {
   keySignature,
   OPEN_KEY,
@@ -28,16 +29,16 @@ export function KeySignaturePicker({
   after?: ReactNode
   atonal?: boolean
 }) {
-  const { t } = useTranslation(['editor', 'music'])
+  const { t } = useTranslation(['editor', 'music', 'common'])
+  const name = useKeyName()
+  const pairOf = (major: Key, minor: Key) =>
+    t('common:picker.keyPair', { major: name(major), minor: name(minor) })
   const count = value.open ? null : keySignature(value)
   const layout = usePickerLayout()
   const cell = (each: number) => {
     const major = signatureKey(each, false)
     const minor = signatureKey(each, true)
-    const label = t('music:key.pair', {
-      major: printedNote(major.tonic),
-      minor: printedNote(minor.tonic),
-    })
+    const label = pairOf(major, minor)
     return (
       <PickerCell
         key={each}
@@ -67,10 +68,7 @@ export function KeySignaturePicker({
       return (
         <PickerCell
           key={each}
-          label={t('music:key.pair', {
-            major: printedNote(major.tonic),
-            minor: printedNote(minor.tonic),
-          })}
+          label={pairOf(major, minor)}
           pressed={each === count}
           onClick={() => onChange(value.minor ? minor : major)}
         >

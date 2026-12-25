@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [fresh-look-10] Learn and Songs looked at fresh: lessons read through as a learner, a song found, opened, filed and shared
-- Reached: fresh-look-9 done; starting with Learn
-- Checklist: Use Learn and Songs as a learner
-- Steps: Read lessons and a course start to finish (0%); Find, sort, filter and file songs (0%); Fix what is wrong, test first (0%); Check both sizes, then commit (0%)
+- Item: [fresh-look-11] The score editor used fresh: a new song written, edited, printed and exported, both sizes
+- Reached: Enter closes chord, lyric, fingering, text and figure fields; Shift+F shows fingerings; next: the PDF differs from the page
+- Checklist: Write a song in the editor as a learner
+- Steps: Start a new song and enter notes (0%); Add chords, lyrics and marks (0%); Print and export it (60%); Fix what is wrong, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

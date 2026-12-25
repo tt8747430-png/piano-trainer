@@ -31,8 +31,9 @@ export function TextField({ anchor }: { anchor: HTMLElement | null }) {
   const shown = useEditorState((state) => marksForField(state)?.text ?? '')
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
-  const write = () => {
+  const close = () => {
     if (text.trim() !== shown) markDispatch({ type: 'text', text })
+    view.openField(null)
   }
   return (
     <SheetField
@@ -44,11 +45,8 @@ export function TextField({ anchor }: { anchor: HTMLElement | null }) {
       onText={setText}
       at={at}
       maxLength={60}
-      onGo={write}
-      onClose={() => {
-        write()
-        view.openField(null)
-      }}
+      onGo={close}
+      onClose={close}
     />
   )
 }
@@ -60,8 +58,9 @@ export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
   const shown = useEditorState((state) => marksForField(state)?.figures ?? '')
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
-  const write = () => {
+  const close = () => {
     if (text.trim() !== shown) markDispatch({ type: 'figures', text })
+    view.openField(null)
   }
   return (
     <SheetField
@@ -72,11 +71,8 @@ export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
       onText={setText}
       at={at}
       maxLength={20}
-      onGo={write}
-      onClose={() => {
-        write()
-        view.openField(null)
-      }}
+      onGo={close}
+      onClose={close}
     />
   )
 }

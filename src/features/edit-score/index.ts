@@ -204,7 +204,7 @@ export {
 } from './model/commands'
 export { combosOf, comboOf, commandAt, commandCaps } from './model/command-keys'
 export { HELP_ROWS, type HelpCaps, type HelpRow } from './model/command-help'
-export { fieldClosedBy, type FieldKind, type FieldsShown } from './model/fields'
+export { fieldClosedBy, type FieldKind } from './model/fields'
 export { markOn } from './model/mark-on'
 export { chosenMarks } from './model/chosen-marks'
 export type { SheetField } from './model/sheet-field'

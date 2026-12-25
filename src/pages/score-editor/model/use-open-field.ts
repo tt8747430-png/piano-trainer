@@ -4,12 +4,19 @@ import {
   fieldClosedBy,
   sungFrom,
   type EditorStore,
-  type FieldsShown,
   type SheetField,
 } from '@/features/edit-score'
 import { type Layer } from '@/entities/piece'
+import type { SettingsStore } from '@/entities/settings'
+import { setPracticeToggle, setScoreView } from '@/features/preferences'
 
-export function useOpenField(store: EditorStore, shown: FieldsShown) {
+function show(settings: SettingsStore, kind: SheetField['kind']) {
+  if (kind === 'chord') setScoreView(settings, { chordSymbols: true })
+  else if (kind === 'lyrics') setScoreView(settings, { lyrics: true })
+  else if (kind === 'fingering') setPracticeToggle(settings, 'fingerNumbers', true)
+}
+
+export function useOpenField(store: EditorStore, settings: SettingsStore) {
   const [field, setField] = useState<SheetField | null>(null)
   const back = useRef<Layer | null>(null)
   const openField = useCallback(
@@ -22,7 +29,8 @@ export function useOpenField(store: EditorStore, shown: FieldsShown) {
         return
       }
       const state = store.getState()
-      if (fieldClosedBy(next.kind, state, shown) !== null) return
+      if (fieldClosedBy(next.kind, state) !== null) return
+      show(settings, next.kind)
       const { layer, selection, draft, caret, voice } = state
       if (next.kind === 'chord' && layer !== 'chords') {
         back.current = layer
@@ -33,7 +41,7 @@ export function useOpenField(store: EditorStore, shown: FieldsShown) {
       } else if (selection && next.kind !== 'dynamic') store.dispatch({ type: 'deselect' })
       setField(next)
     },
-    [store, shown],
+    [store, settings],
   )
   return { field, openField }
 }

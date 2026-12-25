@@ -28,7 +28,7 @@ import { canEditOssia, type OssiaEdit } from './ossia'
 import { canRealizeChords } from './realize'
 import { canResetPositions } from './reset-positions'
 import { canFillSlashes } from './slashes'
-import { fieldClosedBy, type FieldKind, type FieldsShown } from './fields'
+import { fieldClosedBy, type FieldKind } from './fields'
 import {
   chordToLook,
   chordToRename,
@@ -113,7 +113,6 @@ export type CommandVia = 'keys' | 'pointer' | 'touch'
 export interface PageState {
   readonly recording: boolean
   readonly lasso: boolean
-  readonly fields: FieldsShown
 }
 
 export interface CommandState {
@@ -522,8 +521,8 @@ const fieldCommands = FIELDS.map((each) =>
     {
       keys: each.keys,
       ...('description' in each ? { description: each.description } : {}),
-      state: (editor, at) => {
-        const why = fieldClosedBy(each.field, editor, at.fields)
+      state: (editor) => {
+        const why = fieldClosedBy(each.field, editor)
         return why === null ? OPEN : when(false, `reason.${why}`)
       },
     },

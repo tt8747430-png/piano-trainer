@@ -1,4 +1,3 @@
-import type { ScoreViewSettings } from '@/entities/settings'
 import { fingeredAt } from './chosen'
 import { caretLine, singsHere, sungFrom } from './lyrics'
 import { markTick } from './mark-place'
@@ -26,32 +25,20 @@ export type FieldKind =
   | 'techniques'
   | 'tuplet'
 
-type FieldReason =
-  'chordsHidden' | 'lyricsHidden' | 'fingersHidden' | 'noNotes' | 'staff' | 'chooseNote'
+type FieldReason = 'noNotes' | 'staff' | 'chooseNote'
 
-export interface FieldsShown extends Pick<ScoreViewSettings, 'chordSymbols' | 'lyrics'> {
-  readonly fingers: boolean
-}
-
-export function fieldClosedBy(
-  kind: FieldKind,
-  state: EditorState,
-  shown: FieldsShown,
-): FieldReason | null {
+export function fieldClosedBy(kind: FieldKind, state: EditorState): FieldReason | null {
   const { draft, layer, caret } = state
   switch (kind) {
-    case 'chord':
-      return shown.chordSymbols ? null : 'chordsHidden'
     case 'lyrics':
-      if (!shown.lyrics) return 'lyricsHidden'
       if (!singsHere(draft, layer)) return 'staff'
       return sungFrom(draft, caret, caretLine(draft, layer, state.voice)) === null
         ? 'noNotes'
         : null
     case 'fingering':
-      if (!shown.fingers) return 'fingersHidden'
       if (layer === 'chords') return 'staff'
       return fingeredAt(state).length > 0 ? null : 'chooseNote'
+    case 'chord':
     case 'tempo':
     case 'key':
     case 'time':

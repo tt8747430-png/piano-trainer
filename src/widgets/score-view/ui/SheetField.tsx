@@ -105,6 +105,8 @@ const INPUT_MODES = {
   staffName: 'text',
 } as const satisfies Readonly<Record<Kind, 'text' | 'numeric'>>
 
+const STEPS_ALONG: ReadonlySet<Kind> = new Set(['chord', 'lyrics', 'fingering'])
+
 function atEdge(input: HTMLInputElement, end: boolean): boolean {
   const from = input.selectionStart ?? 0
   const to = input.selectionEnd ?? 0
@@ -150,6 +152,7 @@ export function SheetField({
 }) {
   const id = useId()
   const docked = useFieldDocked()
+  const stepsAlong = STEPS_ALONG.has(kind)
   const input = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const opened = useCallback((element: HTMLInputElement | HTMLTextAreaElement | null) => {
     input.current = element
@@ -166,7 +169,8 @@ export function SheetField({
       return
     }
     const field = event.currentTarget
-    if (event.key === 'Enter' || (event.key === 'ArrowRight' && atEdge(field, true))) onGo(1)
+    if (event.key === 'Enter' && stepsAlong && !docked) onClose()
+    else if (event.key === 'Enter' || (event.key === 'ArrowRight' && atEdge(field, true))) onGo(1)
     else if (event.key === 'ArrowLeft' && atEdge(field, false)) onGo(-1)
     else return
     event.preventDefault()
@@ -242,7 +246,7 @@ export function SheetField({
               value={text}
               maxLength={maxLength}
               inputMode={INPUT_MODES[kind]}
-              enterKeyHint="next"
+              enterKeyHint={docked && stepsAlong ? 'next' : 'done'}
               autoCapitalize="off"
               autoComplete="off"
               autoCorrect="off"
