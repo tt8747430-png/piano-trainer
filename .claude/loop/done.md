@@ -544,3 +544,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [fresh-look-15] Profile, Settings, Search and Glossary used at both sizes, languages and themes: a MIDI keyboard turns on from Settings, lessons finished in Learn count towards their badge, one app icon, backup, reset and restore tried by use, Settings opens without a ring on Close, Russian dates and percentages read right, 2026-12-25
 - [x] [step-strip] The lesson step's strip on Practice pages: says what it is and how to go back, no alert blue (owner, 2026-12-25)
 - [x] [check-buttons] The check's and drills' answer buttons: one clear main action, the others quiet (owner, 2026-12-25)
+- [x] [sideways-sweep] Every kind of page on a phone turned on its side: nothing covered by floating buttons, no needless scroll (2026-12-25: 30 kinds of pages seen at 844x390; nothing further to fix)
