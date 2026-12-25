@@ -162,7 +162,9 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
               key={step.en}
               className="grid max-w-[65ch] grid-cols-[1.75rem_minmax(0,1fr)] text-pretty [counter-increment:step] before:pe-2 before:text-right before:text-muted-foreground before:tabular-nums before:content-[counter(step)'.']"
             >
-              <LessonText text={step} />
+              <span>
+                <LessonText text={step} />
+              </span>
             </li>
           ))}
         </ol>
