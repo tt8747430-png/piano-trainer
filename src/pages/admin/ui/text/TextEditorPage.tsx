@@ -418,7 +418,13 @@ export function TextEditorPage() {
   const { t } = useTranslation('admin')
   const { kind, textId } = useParams({ from: ROUTE })
   const { account } = useAccount()
-  if (!editsContent(account)) return <NotOpen line={t('notAdmin')} />
+  if (!editsContent(account))
+    return (
+      <>
+        <ScreenHeader title={t('sections.texts')} back={<BackButton label={t('texts.back')} />} />
+        <NotOpen line={t('notAdmin')} />
+      </>
+    )
   if (!isTextKind(kind)) return null
   return <TextScreen key={`${kind} ${textId}`} kind={kind} id={textId} />
 }

@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [phone-side] The rest of the app on a phone turned on its side
-- Reached: every screen opened sideways; to fix: play buttons over the staff on chords, scales, intervals; Profile title out of line; check Play on the song page
-- Checklist: Walk the app on its side
-- Steps: Open Learn, lessons and Songs sideways (100%); Open Practice, Search and Profile sideways (0%); Fix what gets in the way, then commit (0%)
+- Item: [bad-links] Every page opened from a wrong or old address
+- Reached: no address crashes a page; the lesson-example editor's messages have no Back button, fixing with EditorGate
+- Checklist: Open every page from a bad address
+- Steps: Sweep every route with bad values (100%); Fix each crash, test first (0%); Check again and commit (0%)
 
 ## The owner's asks, verbatim (open)
 

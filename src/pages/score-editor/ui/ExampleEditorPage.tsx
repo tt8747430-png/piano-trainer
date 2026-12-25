@@ -17,6 +17,7 @@ import {
   type ExampleRefusal,
   type NotesBlock,
 } from '../model/example-music'
+import { EditorGate } from './EditorGate'
 import { ScoreEditor } from './ScoreEditor'
 
 export function ExampleEditorPage() {
@@ -24,7 +25,12 @@ export function ExampleEditorPage() {
   const { account } = useAccount()
   const { lessonId } = useParams({ from: '/full-screen/lessons/$lessonId/example' })
   const { n, course } = useSearch({ from: '/full-screen/lessons/$lessonId/example' })
-  if (!editsContent(account)) return <NotOpen line={t('original.editorsOnly')} />
+  if (!editsContent(account))
+    return (
+      <EditorGate>
+        <NotOpen line={t('original.editorsOnly')} />
+      </EditorGate>
+    )
   const lesson =
     (course ? courseLesson(course, lessonId)?.lesson : lessonById(lessonId)) ??
     blankLesson(lessonId)
@@ -47,9 +53,19 @@ function ExampleOf({ lesson, draftId, at }: { lesson: Lesson; draftId: string; a
     await flush()
     up()
   }
-  if (load.state !== 'ready') return <DraftGate load={load} reopen={draft.reopen} />
+  if (load.state !== 'ready')
+    return (
+      <EditorGate>
+        <DraftGate load={load} reopen={draft.reopen} />
+      </EditorGate>
+    )
   const block = notesBlocks(load.value)[at]
-  if (!block) return <NotOpen kind="missing" line={t('example.missing')} />
+  if (!block)
+    return (
+      <EditorGate>
+        <NotOpen kind="missing" line={t('example.missing')} />
+      </EditorGate>
+    )
   return (
     <ExampleScore
       key={draft.opened}
