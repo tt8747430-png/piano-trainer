@@ -18,9 +18,12 @@ import { HANDS } from '@/shared/lib/schedule'
 export type Input<S> = Partial<S> & SearchSchemaInput
 export type Raw = Readonly<Record<string, unknown>>
 
+const withoutValues = (input: object): Readonly<Record<string, undefined>> =>
+  Object.fromEntries(Object.keys(input).map((param) => [param, undefined]))
+
 export function routeSearch<S extends object>(read: (raw: Raw) => S, defaults: S) {
   return {
-    validateSearch: (input: Input<S>): S => read(input),
+    validateSearch: (input: Input<S>): S => ({ ...withoutValues(input), ...read(input) }),
     search: { middlewares: [stripSearchParams<S>(defaults)] },
   }
 }
