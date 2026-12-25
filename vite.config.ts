@@ -18,6 +18,7 @@ import {
   SAMPLES_BASE,
 } from './src/shared/api/audio/sample-files.ts'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './src/entities/settings/model/saved-as.ts'
+import { reloadOnStaleCode } from './src/app/stale-code.ts'
 import { THEME_ATTRIBUTE, THEME_COLORS } from './src/shared/config/theme-colors.ts'
 import {
   CONTENT_SNAPSHOT_FILE,
@@ -88,6 +89,21 @@ function themeColorMeta(): Plugin {
         attrs: { id: 'theme-boot' },
         children: THEME_BOOT,
         injectTo: 'head' as const,
+      },
+    ],
+  }
+}
+
+function staleCodeReload(): Plugin {
+  return {
+    name: 'stale-code-reload',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'script',
+        attrs: { id: 'stale-code-reload' },
+        children: `(${reloadOnStaleCode.toString()})(window)`,
+        injectTo: 'head-prepend',
       },
     ],
   }
@@ -220,6 +236,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     themeColorMeta(),
+    staleCodeReload(),
     preloadFonts(),
     VitePWA({
       includeManifestIcons: false,

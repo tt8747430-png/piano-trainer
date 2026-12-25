@@ -1,18 +1,30 @@
-const RELOADED_KEY = 'pt-reloaded-for-stale-code'
-const ONCE_WITHIN_MS = 60_000
-
 export interface StaleCodePage {
-  addEventListener(type: 'vite:preloadError', listener: (event: Event) => void): void
+  addEventListener(type: string, listener: (event: Event) => void, capture?: boolean): void
   readonly sessionStorage: Pick<Storage, 'getItem' | 'setItem'>
   readonly location: Pick<Location, 'reload'>
 }
 
 export function reloadOnStaleCode(page: StaleCodePage, now: () => number = Date.now): void {
-  page.addEventListener('vite:preloadError', (event) => {
-    const last = Number(page.sessionStorage.getItem(RELOADED_KEY))
-    if (Number.isFinite(last) && now() - last < ONCE_WITHIN_MS) return
+  const key = 'pt-reloaded-for-stale-code'
+  const onceWithinMs = 60_000
+  const reloadOnce = (event: Event) => {
+    try {
+      const last = Number(page.sessionStorage.getItem(key))
+      if (now() - last < onceWithinMs) return
+      page.sessionStorage.setItem(key, String(now()))
+    } catch {
+      return
+    }
     event.preventDefault()
-    page.sessionStorage.setItem(RELOADED_KEY, String(now()))
     page.location.reload()
-  })
+  }
+  page.addEventListener('vite:preloadError', reloadOnce)
+  page.addEventListener(
+    'error',
+    (event) => {
+      if (event.target instanceof HTMLScriptElement && event.target.type === 'module')
+        reloadOnce(event)
+    },
+    true,
+  )
 }
