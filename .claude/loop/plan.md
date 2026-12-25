@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [chrome-check] The rest of the app by clicking in Chrome
-- Reached: laptop side panel, step line and answer buttons done; a drill to its result next
+- Reached: titles behave; the chord staff swallowed the wheel, fixing with a test
 - Checklist: Finish the click-through in Chrome
-- Steps: Play a drill to its result (0%); Check titles while scrolling (0%); Fix what is found, then commit (0%)
+- Steps: Play a drill to its result (100%); Check titles while scrolling (100%); Fix what is found, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

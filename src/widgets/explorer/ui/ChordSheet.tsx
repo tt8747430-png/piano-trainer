@@ -117,7 +117,10 @@ export function ChordSheet({
       data-chord-sheet
       className="relative w-full min-w-40 py-1"
     >
-      <div ref={scroller} className="relative overflow-x-auto overscroll-x-contain">
+      <div
+        ref={scroller}
+        className="relative overflow-x-auto overflow-y-hidden overscroll-x-contain"
+      >
         <div
           className="relative"
           style={{
