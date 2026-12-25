@@ -3,7 +3,6 @@ import { selectMidi, useSettings } from '@/entities/settings'
 import type { MidiDevice } from '@/shared/api/midi'
 import { KeysIcon } from '@/shared/ui'
 import { useMidiDevices } from '../use-midi-devices'
-import { useMidiInput } from '../use-midi-input'
 
 function Heard({ device }: { device: MidiDevice }) {
   const { t } = useTranslation('common')
@@ -32,11 +31,11 @@ function Heard({ device }: { device: MidiDevice }) {
   )
 }
 
-function Quiet({ name, state }: { name: string; state?: string }) {
+function Quiet({ name, state }: { name: string; state: string }) {
   return (
     <li className="flex min-h-13 items-center gap-3 px-4 py-1.5 text-muted-foreground">
       <span className="min-w-0 flex-1 truncate text-pretty">{name}</span>
-      {state ? <span className="shrink-0 text-subhead">{state}</span> : null}
+      <span className="shrink-0 text-subhead">{state}</span>
     </li>
   )
 }
@@ -44,18 +43,15 @@ function Quiet({ name, state }: { name: string; state?: string }) {
 export function MidiDeviceList() {
   const { t } = useTranslation('common')
   const chosen = useSettings((state) => selectMidi(state).device)
-  const { on } = useMidiInput()
   const keyboards = useMidiDevices().filter((device) => device.input)
   const away = chosen !== null && !keyboards.some((device) => device.name === chosen)
+  if (keyboards.length === 0 && !away) return null
   return (
     <ul aria-label={t('midiSettings.devices.label')} className="flex flex-col rows-hairline">
       {keyboards.map((device) => (
         <Heard key={device.name} device={device} />
       ))}
       {away ? <Quiet name={chosen} state={t('midiSettings.devices.away')} /> : null}
-      {keyboards.length === 0 && !away ? (
-        <Quiet name={on ? t('midiSettings.devices.none') : t('midiSettings.devices.inputOff')} />
-      ) : null}
     </ul>
   )
 }

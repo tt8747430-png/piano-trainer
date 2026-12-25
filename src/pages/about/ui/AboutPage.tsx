@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { localText, useLocale } from '@/shared/i18n'
 import { APP_BUILD, APP_VERSION } from '@/shared/config'
-import { Group, Row } from '@/shared/ui'
+import { AppIcon, Group, Row } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
 export function AboutPage() {
@@ -14,13 +14,7 @@ export function AboutPage() {
   return (
     <SettingsScreen title={t('aboutPage.title')}>
       <div className="flex items-center gap-4">
-        <img
-          src="/pwa-192x192.png"
-          alt=""
-          width={56}
-          height={56}
-          className="size-14 shrink-0 rounded-card"
-        />
+        <AppIcon />
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="text-xl font-bold">{t('common:appName')}</p>
           <p className="text-subhead text-muted-foreground tabular-nums">

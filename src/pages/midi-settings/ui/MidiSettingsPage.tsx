@@ -9,7 +9,13 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { MidiAccessNotice, MidiDeviceList, useMidiLearn, setMidi } from '@/features/playback'
+import {
+  MidiAccessNotice,
+  MidiDeviceList,
+  MidiKeyboardRows,
+  useMidiLearn,
+  setMidi,
+} from '@/features/playback'
 import { Group, Choice, Row, Stepper } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { TimingOffset } from './TimingOffset'
@@ -31,9 +37,9 @@ export function MidiSettingsPage() {
   return (
     <SettingsScreen title={t('settings:pages.connectPiano')}>
       <MidiAccessNotice />
-      <Group title={t('keyboard')} info={t('midiSettings.devices.info')}>
+      <MidiKeyboardRows>
         <MidiDeviceList />
-      </Group>
+      </MidiKeyboardRows>
       <Group title={t('midiSettings.input.label')}>
         <Row
           as="switch"

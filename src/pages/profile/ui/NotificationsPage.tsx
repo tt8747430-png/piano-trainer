@@ -59,6 +59,7 @@ export function NotificationsPage() {
   return (
     <div className="flex flex-col gap-6">
       <ScreenHeader
+        column
         title={t('profile.notifications.title')}
         back={<BackButton />}
         more={

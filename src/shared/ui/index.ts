@@ -1,4 +1,5 @@
 export { ThingHead } from './ThingHead'
+export { AppIcon } from './AppIcon'
 export { Avatar } from './Avatar'
 export { BUILT_IN_AVATARS, isBuiltInAvatar } from './avatars'
 export { BackButton } from './BackButton'

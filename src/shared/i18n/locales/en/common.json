@@ -320,10 +320,7 @@
     "failedNote": "Close other apps that use the keyboard, then try again.",
     "devices": {
       "label": "Keyboards",
-      "info": "Any MIDI keyboard works: plug it in by USB, or pair it by Bluetooth, then press a key.",
       "any": "Any MIDI keyboard",
-      "none": "No MIDI keyboard connected",
-      "inputOff": "Keyboard is set to None",
       "away": "Not connected",
       "keys": "Keys",
       "speaker": "Speaker"

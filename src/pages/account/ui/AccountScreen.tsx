@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AuthProblem } from '@/shared/lib/account'
-import { BackButton, Problem, ScreenHeader } from '@/shared/ui'
+import { AppIcon, BackButton, Problem, ScreenHeader } from '@/shared/ui'
 
 export function AccountScreen({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -18,12 +18,7 @@ export function AccountHead() {
   const { t } = useTranslation('account')
   return (
     <div className="flex flex-col items-center gap-3 py-2 text-center">
-      <span
-        aria-hidden
-        className="grid size-16 place-items-center rounded-menu bg-(--p-ink) font-display text-4xl text-(--p-honey)"
-      >
-        𝄞
-      </span>
+      <AppIcon />
       <p className="max-w-80 text-base/[1.45] text-balance text-muted-foreground">{t('why')}</p>
     </div>
   )

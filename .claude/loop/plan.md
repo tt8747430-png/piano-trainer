@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [fresh-look-15] Profile, Settings, Search and Glossary used fresh at both sizes and languages
-- Reached: opening every page
+- Reached: MIDI page can turn the keyboard on; next: deeper Settings, Profile with real practice, search results, dark theme
 - Checklist: Use Profile, Settings and Search fresh
-- Steps: Open every page at both sizes (0%); Fix what reads or works wrong (0%); Check the fixes, then commit (0%)
+- Steps: Open every page at both sizes (70%); Fix what reads or works wrong (0%); Check the fixes, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
