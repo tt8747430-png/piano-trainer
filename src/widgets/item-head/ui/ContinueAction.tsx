@@ -5,6 +5,7 @@ import { PieceLink, pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { StepLink } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
+import { cn } from '@/shared/lib'
 import { ProgressBar } from '@/shared/ui'
 import { useStepTitle } from '@/entities/course'
 import {
@@ -67,7 +68,7 @@ export function ContinueAction() {
       {firstVisit ? (
         <span
           aria-hidden
-          className="flex h-12.5 shrink-0 items-center gap-2 rounded-pill bg-primary pr-5 pl-4 text-base font-bold text-primary-foreground transition-[filter] duration-quick ease-out group-hover:brightness-97 [&_svg]:size-5.5"
+          className="flex h-12.5 shrink-0 items-center justify-center gap-2 rounded-pill bg-primary pr-5 pl-4 text-base font-bold text-primary-foreground transition-[filter] duration-quick ease-out group-hover:brightness-97 [&_svg]:size-5.5"
         >
           <Icon className={read ? undefined : 'fill-current'} />
           {t('startTrack')}
@@ -82,8 +83,10 @@ export function ContinueAction() {
       )}
     </>
   )
-  const className =
-    'group flex items-center gap-4 card p-4 transition-colors duration-quick hover:duration-0 ease-out hover:ring-input'
+  const className = cn(
+    'group flex items-center gap-4 card p-4 transition-colors duration-quick hover:duration-0 ease-out hover:ring-input',
+    firstVisit && 'small-phone:flex-col small-phone:items-stretch',
+  )
   return (
     <section aria-labelledby={id}>
       {step.kind === 'piece' ? (

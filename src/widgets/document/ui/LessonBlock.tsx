@@ -256,6 +256,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
             <RowPlay variant="soft" {...(motion ? { label: t('music:harmony.playChain') } : {})} />
             <ButtonLink
               variant="outline"
+              className="h-auto min-h-11 max-w-full shrink py-1.5 whitespace-normal"
               render={
                 <Link
                   to="/practice/progressions/line"

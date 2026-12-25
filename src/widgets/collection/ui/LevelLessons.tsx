@@ -12,7 +12,7 @@ import {
 } from '@/entities/progress'
 import { lessonStepId, skillsOfStep, StepLink, stepIdOf, type StepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
-import { ButtonLink, ProgressMeter, ScaleIcon } from '@/shared/ui'
+import { ProgressMeter, ScaleIcon, WideLink } from '@/shared/ui'
 import { continueStep, journeyProgress, lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
 import { useStepTitle } from '@/entities/course'
@@ -187,9 +187,11 @@ export function LevelLessons({ journey }: { journey: Journey }) {
           className="text-sm/[normal]"
         />
         {go ? (
-          <ButtonLink size="lg" className="mt-1 w-full" render={<StepLink step={go} />}>
-            {t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
-          </ButtonLink>
+          <WideLink
+            className="mt-1"
+            label={t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
+            render={<StepLink step={go} />}
+          />
         ) : null}
       </div>
       <div className="flex flex-col gap-8 lg:gap-10">

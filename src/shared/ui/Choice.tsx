@@ -59,7 +59,7 @@ const CHIP_TONES = {
 } as const
 
 const SEGMENT = {
-  row: 'min-h-11 min-w-11 rounded-thumb px-3 py-1 text-sm font-medium data-checked:font-semibold',
+  row: 'min-h-11 min-w-11 rounded-thumb px-3 narrow-phone:px-1 py-1 text-sm font-medium data-checked:font-semibold',
   dense: 'min-h-10 min-w-10 rounded-thumb px-3 text-footnote font-semibold',
 } as const
 
@@ -89,6 +89,8 @@ function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   if (options.length > 5) return 'grid-cols-4'
   if (options.length === 5 && letters > 20)
     return 'grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3'
+  if (options.length === 4 && letters > 30)
+    return 'grid-cols-2 sm:auto-cols-[minmax(max-content,1fr)] sm:grid-flow-col sm:grid-cols-none'
   return 'auto-cols-[minmax(max-content,1fr)] grid-flow-col'
 }
 

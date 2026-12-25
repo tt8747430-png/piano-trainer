@@ -8,7 +8,7 @@ import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
 import { localText, useLocale } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { BackButton, ButtonLink, PAINT, RoundButton, ScreenHeader, PageName } from '@/shared/ui'
+import { BackButton, PAINT, RoundButton, ScreenHeader, PageName, WideLink } from '@/shared/ui'
 import {
   CourseBanner,
   CourseLessonLink,
@@ -36,9 +36,8 @@ function CourseAction({ course }: { course: Course }) {
   const word = !open ? 'review' : progress.done === 0 ? 'start' : 'continue'
   const title = lesson ? localText(lesson.title, locale) : (pieceById(piece ?? '')?.title ?? '')
   return (
-    <ButtonLink
-      size="lg"
-      className="w-full"
+    <WideLink
+      label={t(`journey.${word}`, { title })}
       render={
         lesson ? (
           <CourseLessonLink course={course} lessonId={lesson.id} />
@@ -46,9 +45,7 @@ function CourseAction({ course }: { course: Course }) {
           <PieceLink entry={pieceById(piece ?? '') ?? { id: piece ?? '', kind: 'song' }} />
         )
       }
-    >
-      {t(`journey.${word}`, { title })}
-    </ButtonLink>
+    />
   )
 }
 

@@ -99,7 +99,10 @@ export function EditActions({ phone = false }: { phone?: boolean }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const labelOf = useCommandLabel()
-  const look = cn(ACTION_BUTTON, phone ? 'text-muted-foreground' : 'text-foreground')
+  const look = cn(
+    ACTION_BUTTON,
+    phone ? 'h-11 w-11 min-w-9 shrink text-muted-foreground' : 'text-foreground',
+  )
   const action = (command: CommandId, icon: ReactNode) => (
     <ActKey key={command} command={command} icon={icon} phone={phone} className={look} />
   )
@@ -132,7 +135,7 @@ export function EditActions({ phone = false }: { phone?: boolean }) {
     return (
       <Toolbar
         label={t('editActions')}
-        className="relative z-under-dock flex h-14 shrink-0 items-center justify-between bg-card px-3 elevation-float"
+        className="relative z-under-dock flex h-14 shrink-0 items-center justify-between bg-card px-3 small-phone:px-0 elevation-float"
       >
         {groups.flat()}
       </Toolbar>

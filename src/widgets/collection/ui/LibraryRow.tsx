@@ -28,7 +28,7 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
       (item.stage ? (
         <LevelMark stage={item.stage} short />
       ) : item.third ? (
-        <span className="shrink-0 text-sm whitespace-nowrap text-muted-foreground">
+        <span className="shrink-0 text-sm whitespace-nowrap text-muted-foreground small-phone:hidden">
           {item.third}
         </span>
       ) : undefined),

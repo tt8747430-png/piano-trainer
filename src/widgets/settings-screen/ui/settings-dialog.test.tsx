@@ -15,6 +15,7 @@ import { SettingsDialog } from './SettingsDialog'
 await allLocalesReady()
 
 it('opens with the focus on the window, not on Close', async () => {
+  await page.viewport(1440, 900)
   const router = createRouter({
     routeTree: createRootRoute({
       component: () => (

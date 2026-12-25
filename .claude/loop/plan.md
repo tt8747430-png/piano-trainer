@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [findings-1] Faults noted during the fresh looks and left
-- Reached: findings-1 fixed; next: a keyboard in a lesson makes a 320 px page scroll sideways
-- Checklist: Fix the faults noted earlier
-- Steps: Find where each fault comes from (100%); Fix the line breaks and cut names (0%); Settle the long check and the credit (0%); Check at both sizes, then commit (100%)
+- Item: [narrow-phone] Every screen on the narrowest phones
+- Reached: every page fits 320, 360 and 375 px; next: sheets and menus opened at 320
+- Checklist: Fit every screen on the narrowest phones
+- Steps: Measure every screen at 320 and 360 px (100%); Fix what is too wide or cut (100%); Check again, then commit (60%)
 
 ## The owner's asks, verbatim (open)
 
@@ -157,6 +157,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
+- [ ] [narrow-phone] Every screen on the narrowest phones (320 and 360 px): nothing scrolls sideways or is cut
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 
