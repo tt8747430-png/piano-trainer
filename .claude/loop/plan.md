@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [fresh-look-14] Learn, courses and lessons used fresh: open, read, play an example, finish a lesson
-- Reached: starting
+- Reached: all 217 lessons swept at both sizes: 3 scrolled sideways, fixed; next: read Learn, a course and lessons by eye
 - Checklist: Use the lessons as a learner would
-- Steps: Open Learn, courses and lessons at both sizes (0%); Fix what reads or works wrong (0%); Check the fixes, then commit (0%)
+- Steps: Open Learn, courses and lessons at both sizes (80%); Fix what reads or works wrong (0%); Check the fixes, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

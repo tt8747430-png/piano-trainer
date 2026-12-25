@@ -1,6 +1,8 @@
-import { useRef, type ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { useFitZoom } from '@/shared/lib'
-import { fitStyle } from './fit-style'
+
+const fitStyle = (zoom: number): (CSSProperties & { '--fit': number }) | undefined =>
+  zoom < 1 ? { zoom, '--fit': zoom } : undefined
 
 export function FittedRow({ children }: { children: ReactNode }) {
   const room = useRef<HTMLDivElement>(null)

@@ -22,7 +22,7 @@ import {
 import { notate } from '@/shared/lib/notation'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
-import { useElementSize, useFitZoom } from '@/shared/lib'
+import { useElementSize } from '@/shared/lib'
 import {
   FloatingActions,
   FloatingPiece,
@@ -46,7 +46,7 @@ import type { RowChord } from '../model/chord-row'
 import { chordsMusic } from '../model/chords-music'
 import { ROW_TEMPO } from '../model/example-sounds'
 import { voicedShown } from '../model/marks'
-import { fitStyle } from './fit-style'
+import { FittedRow } from './FittedRow'
 import { TappableStaff } from './TappableStaff'
 
 const rowOnsets = (count: number): number[] =>
@@ -165,8 +165,6 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
     })
   }, [chords, voiced, spans])
   const room = useRef<HTMLDivElement>(null)
-  const first = useRef<HTMLDivElement>(null)
-  const zoom = useFitZoom(room, first)
   const width = Math.min(useElementSize(room).width, SPAN_MOST_WIDTH)
   const barShown = (from: number) => (bar: number) => {
     const chord = chords[from + bar]?.chord
@@ -201,30 +199,23 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
       </div>
     )
   return (
-    <div
-      ref={room}
-      role="group"
-      aria-label={t('rowChords')}
-      className="flex max-w-full flex-col gap-2"
-    >
-      {lines.map(({ from, music, score }, line) => (
-        <div
-          key={line}
-          ref={line === 0 ? first : undefined}
-          className="w-max max-w-none"
-          style={fitStyle(zoom)}
-        >
-          <TappableStaff
-            music={music}
-            score={score}
-            firstBar={from + 1}
-            tempo={STAFF_TEMPO}
-            captions={chords.slice(from, from + BARS_A_LINE).map((chord) => chord.caption)}
-            barShown={barShown(from)}
-            onShow={onShow}
-          />
+    <div role="group" aria-label={t('rowChords')} className="max-w-full">
+      <FittedRow>
+        <div className="flex flex-col items-start gap-2">
+          {lines.map(({ from, music, score }, line) => (
+            <TappableStaff
+              key={line}
+              music={music}
+              score={score}
+              firstBar={from + 1}
+              tempo={STAFF_TEMPO}
+              captions={chords.slice(from, from + BARS_A_LINE).map((chord) => chord.caption)}
+              barShown={barShown(from)}
+              onShow={onShow}
+            />
+          ))}
         </div>
-      ))}
+      </FittedRow>
     </div>
   )
 }
