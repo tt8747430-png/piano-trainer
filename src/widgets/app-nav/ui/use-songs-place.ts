@@ -18,7 +18,3 @@ export function useSongsPlace(): SongsPlace {
   if (shared) return { kind: 'shared', id: decodeURIComponent(shared) }
   return { kind: 'none' }
 }
-
-export function useSongsPlaceShown(): boolean {
-  return useSongsPlace().kind !== 'none'
-}

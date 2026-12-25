@@ -9,13 +9,17 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [search-look] Search with large letters
-- Reached: [check-look] closed; Search next
-- Checklist: Make Search readable at large text
-- Steps: Photograph Search with every kind of result (0%); Let titles and second lines wrap (0%); Test, then commit (0%)
+- Item: [left-nav] The left navigation bar
+- Reached: built; clicking through it, tests and spec next
+- Checklist: Rebuild the left navigation bar
+- Steps: Click through today's bar and list its faults (100%); Study how other apps' sidebars work (100%); Decide the new behaviour and write the spec (0%); Build it with tests (0%); Click through it in Chrome, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-25; local session) "And also look how the navigation bar, the left navigation bar works. It's very inconvenient and works very bad. Refactor this. Good UI and good flows. Check other apps, check how they work, how their navigation works, and fix this."
+- [ ] (owner, 2026-12-25; local session) "and also i want you to not only text in headless browser but use the browser extension" + "to click and not just in headless browser." (Read as: test in the owner's Chrome through the Claude extension as well as in Playwright.)
+- [ ] (owner, 2026-12-25; local session) "i approve" (Read as: yes to searching online for the T32 scores and sending the list. Downloads, the merge to main, the microphone and the admin proposal still wait for their own yes.)
+- [ ] (owner, 2026-12-25; local session) "what scores" (Answered: the T32 pieces, CC0 and CC BY only; offered a list of sources, licences and sizes first; no download before the owner approves it.)
 - [ ] (owner, 2026-12-25; local session) "Report your progress." (Answered: 34/35, 97%; drills, Player, Jam, course check and steady tests done; Search in hand; four questions wait for the owner.)
 - [ ] (owner, 2026-12-25; local session) "report your progress" (Answered: 34/35, 97%; phone song in hand; movement exports next.)
 - [ ] (owner, 2026-12-24; local session) "but if it is faster you can run agents though and keep im an eye on the usage" (Read as: agents allowed where faster; two at most.)
@@ -160,6 +164,9 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
+- [ ] [laptop-popups] Every popup, menu and side sheet on a laptop, by Night
+- [ ] [T32-list] Find the T32 scores online (CC0 or CC BY only) and send the owner a list: piece, source, licence, format, size. No downloads
+- [ ] [chrome-check] Check this stretch's screens in the owner's Chrome through the extension
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 
 ## Parked

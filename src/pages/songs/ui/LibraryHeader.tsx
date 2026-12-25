@@ -1,4 +1,5 @@
-import { Archive, Palette, PencilLine, Users } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
+import { Archive, Palette, PencilLine, Trash2, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
@@ -28,7 +29,8 @@ export function LibraryHeader({
   const laptop = useMediaQuery(LAPTOP)
   const { t } = useTranslation('songs')
   const nameOf = usePlaylistName()
-  const { playlists } = useLibraryLayout()
+  const { playlists, archive, trash } = useLibraryLayout()
+  const navigate = useNavigate()
   const { select } = page
   const up = useUp()
   const leavePlaylist = useLeavePlaylist()
@@ -52,9 +54,35 @@ export function LibraryHeader({
       <ScreenHeader title={chosenTitle} tools={selectButton} />
     )
   if (all) {
+    const shelves: readonly MenuAction[] = [
+      {
+        key: 'archive',
+        label: t('archive.title'),
+        icon: Archive,
+        value: String(archive.length),
+        onSelect: () => void navigate({ to: '/songs/archive' }),
+      },
+      {
+        key: 'trash',
+        label: t('trash.title'),
+        icon: Trash2,
+        value: String(trash.length),
+        onSelect: () => void navigate({ to: '/songs/trash' }),
+      },
+    ]
     const title = all === 'favourites' ? t('places.favourites') : t('all.title')
     return laptop ? (
-      <PlaceBar title={title} count={count} acts={selectButton} search={search} />
+      <PlaceBar
+        title={title}
+        count={count}
+        acts={
+          <>
+            {all === 'all' ? <MoreMenu actions={shelves} /> : null}
+            {selectButton}
+          </>
+        }
+        search={search}
+      />
     ) : (
       <ScreenHeader
         title={title}

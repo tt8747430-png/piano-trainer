@@ -1,8 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronsUpDown, Globe, LogIn, LogOut, Settings, UserRound } from 'lucide-react'
+import { ChevronsUpDown, Globe, LogIn, LogOut, Maximize, Settings, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type AppPlace, cn, isAtOrUnder, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
+import {
+  type AppPlace,
+  cn,
+  isAtOrUnder,
+  OPEN_PLAINLY,
+  setFocusMode,
+  useShownLocation,
+} from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { Avatar, ConfirmDialog } from '@/shared/ui'
 import {
@@ -66,10 +73,10 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
     </DropdownMenuTrigger>
   )
   return (
-    <div className="mt-auto flex">
+    <div className="flex">
       <DropdownMenu>
         {collapsed ? <Tipped label={name}>{trigger}</Tipped> : trigger}
-        <DropdownMenuContent side="top" align="start" className="w-(--anchor-width) gap-0.5">
+        <DropdownMenuContent side="top" align="start" className="w-54 gap-0.5">
           <div className="truncate px-3 py-2 text-footnote text-muted-foreground">
             {account ? account.email : t('nav.notSignedIn')}
           </div>
@@ -90,6 +97,14 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
             <Globe aria-hidden className={ICON} />
             <span className="flex-1">{t('settings:language.label')}</span>
             <span className="text-muted-foreground">{t(`settings:language.${language}`)}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className={ITEM}
+            title={t('nav.focusTip')}
+            onClick={() => setFocusMode(true)}
+          >
+            <Maximize aria-hidden className={ICON} />
+            {t('nav.focus')}
           </DropdownMenuItem>
           <DropdownMenuSeparator className="mx-3 my-1" />
           {account ? (

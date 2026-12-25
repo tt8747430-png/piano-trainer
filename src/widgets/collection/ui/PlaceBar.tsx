@@ -6,12 +6,14 @@ export const PLACE_COLUMN = 'px-[calc(3.5rem-var(--gutter))]'
 
 export function PlaceBar({
   title,
+  back,
   count,
   acts,
   search,
   className,
 }: {
   title: string
+  back?: ReactNode
   count?: string | undefined
   acts?: ReactNode
   search?: ReactNode
@@ -24,6 +26,7 @@ export function PlaceBar({
     >
       <div className="flex h-14 items-center gap-3">
         <ExitFocus className="me-0 ms-0" />
+        {back}
         <h1 className="min-w-0 truncate font-sans text-place leading-tight font-bold tracking-title">
           {title}
         </h1>

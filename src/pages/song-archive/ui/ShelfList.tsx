@@ -248,6 +248,7 @@ export function ShelfList({
       {laptop ? (
         <PlaceBar
           title={heading}
+          back={back ?? <BackButton />}
           count={selecting ? undefined : count}
           acts={selectButton}
           search={field}
