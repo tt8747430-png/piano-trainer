@@ -17,6 +17,7 @@ import {
 } from './src/shared/api/audio/sample-files.ts'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './src/entities/settings/model/saved-as.ts'
 import { reloadOnStaleCode } from './src/app/stale-code.ts'
+import { ownFrame } from './src/shared/lib/testing/own-frame.ts'
 import { THEME_ATTRIBUTE, THEME_COLORS } from './src/shared/config/theme-colors.ts'
 import {
   CONTENT_SNAPSHOT_FILE,
@@ -259,10 +260,8 @@ export default defineConfig({
   },
   test: {
     passWithNoTests: true,
-    setupFiles: ['src/shared/i18n/testing/all-english.ts'],
+    setupFiles: ['src/shared/i18n/testing/all-english.ts', 'src/shared/lib/testing/own-globals.ts'],
     restoreMocks: true,
-    unstubEnvs: true,
-    unstubGlobals: true,
     coverage: { include: ['src'], exclude: ['src/**/testing/**', 'src/main.tsx'] },
     projects: [
       {
@@ -280,8 +279,10 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['src/**/*.test.tsx'],
+          setupFiles: ['src/shared/lib/testing/fresh-page.ts'],
           browser: {
             enabled: true,
+            commands: { ownFrame },
             headless: true,
             provider: playwright({
               launchOptions: { executablePath: process.env.CHROMIUM_PATH },

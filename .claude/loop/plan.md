@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [player-look] The Player's views, by Night and with large letters
-- Reached: [drills-look] closed; the Player's views next
-- Checklist: Check the Player's views
-- Steps: Photograph every view at Night (100%); Photograph them with letters twice as big (100%); Fix the Player's faults, then commit (0%)
+- Item: [test-storage] Browser tests start with empty storage
+- Reached: [player-look] closed; test storage next
+- Checklist: Make the browser tests steady
+- Steps: Empty the storage before every test (0%); Find why the phone run loses its frame (0%); Run both sizes, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -159,7 +159,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
-- [ ] [test-storage] Browser tests start with empty storage (a playlist left behind by an earlier run failed move-sheet.test.tsx), and find why the phone run sometimes loses its frame ("Frame was detached", 2 of 8 shard-1 runs)
 - [ ] [check-look] The course check and its result, by Night and with letters at 200% on a phone
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 
