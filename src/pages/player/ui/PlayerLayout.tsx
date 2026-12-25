@@ -668,61 +668,66 @@ export function PlayerLayout({
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:px-6">
           <PlayerScreen aside={shown === 'diagrams' && practice.state.playing} docked>
-            <PlayerArea area="sheet" className={cn('relative', laptop && '[--float-room:1rem]')}>
+            <PlayerArea
+              area="sheet"
+              className={cn('relative flex min-h-0 flex-col', laptop && '[--float-room:1rem]')}
+            >
               {annotating}
-              {shown === 'sheet' ? (
-                <LaidSheets
-                  layouts={layouts}
-                  format={layout}
-                  sheet={(format, laidOut) => (
-                    <ScoreLayoutShown layout={format} notation={notation} styles={styles}>
-                      <SheetMusic
-                        view={sheetView}
-                        piano={piano}
-                        staffNames={names}
-                        title={title}
-                        credits={credits}
-                        layout={format}
-                        after={after?.(sheetView)}
-                        laidOut={laidOut}
-                        performance={player.performance}
-                        headings={headings}
-                        current={practice.state.beatGroup}
-                        loop={player.loop}
-                        washed={washed}
-                        fingers={player.fingers}
-                        names={player.names}
-                        positions={player.positions}
-                        muted={player.muted}
-                        onJump={practice.jumpToBeatGroup}
-                        playing={practice.state.playing}
-                        onLoopChange={player.setLoop}
-                        annotations={scoreView.annotations ? annotations : undefined}
-                        verdicts={player.verdicts}
-                      />
-                    </ScoreLayoutShown>
-                  )}
-                />
-              ) : (
-                <ChordView
-                  view={shown}
-                  title={title}
-                  credits={credits}
-                  performance={performance}
-                  headings={headings}
-                  beatGroup={practice.state.beatGroup}
-                  clock={practice.clock}
-                  playing={practice.state.playing}
-                  onJump={practice.jumpToBeatGroup}
-                  loop={player.loop}
-                  onLoopChange={player.setLoop}
-                  words={scoreView.lyrics}
-                  diagramsStrip={scoreView.diagramsStrip}
-                  lyricsStrip={scoreView.lyricsStrip}
-                  pinned={scoreView.pinned}
-                  textSize={scoreView.textSize}
-                />
-              )}
+              <div className="min-h-0 min-w-0 flex-1">
+                {shown === 'sheet' ? (
+                  <LaidSheets
+                    layouts={layouts}
+                    format={layout}
+                    sheet={(format, laidOut) => (
+                      <ScoreLayoutShown layout={format} notation={notation} styles={styles}>
+                        <SheetMusic
+                          view={sheetView}
+                          piano={piano}
+                          staffNames={names}
+                          title={title}
+                          credits={credits}
+                          layout={format}
+                          after={after?.(sheetView)}
+                          laidOut={laidOut}
+                          performance={player.performance}
+                          headings={headings}
+                          current={practice.state.beatGroup}
+                          loop={player.loop}
+                          washed={washed}
+                          fingers={player.fingers}
+                          names={player.names}
+                          positions={player.positions}
+                          muted={player.muted}
+                          onJump={practice.jumpToBeatGroup}
+                          playing={practice.state.playing}
+                          onLoopChange={player.setLoop}
+                          annotations={scoreView.annotations ? annotations : undefined}
+                          verdicts={player.verdicts}
+                        />
+                      </ScoreLayoutShown>
+                    )}
+                  />
+                ) : (
+                  <ChordView
+                    view={shown}
+                    title={title}
+                    credits={credits}
+                    performance={performance}
+                    headings={headings}
+                    beatGroup={practice.state.beatGroup}
+                    clock={practice.clock}
+                    playing={practice.state.playing}
+                    onJump={practice.jumpToBeatGroup}
+                    loop={player.loop}
+                    onLoopChange={player.setLoop}
+                    words={scoreView.lyrics}
+                    diagramsStrip={scoreView.diagramsStrip}
+                    lyricsStrip={scoreView.lyricsStrip}
+                    pinned={scoreView.pinned}
+                    textSize={scoreView.textSize}
+                  />
+                )}
+              </div>
             </PlayerArea>
             {view.mode !== 'listen' ? (
               <PlayerArea

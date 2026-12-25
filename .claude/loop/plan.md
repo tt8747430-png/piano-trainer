@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [movement-files] Each movement's file carries its own title, headings and credits
-- Reached: tests first
-- Checklist: Give each movement's file its own words
-- Steps: Show the faults in failing tests (0%); Write each movement's own title and credits (0%); Export and import in the app, then commit (0%)
+- Item: [phone-practice] A song practised in the Player on a phone
+- Reached: Annotate bar no longer covers the score; checking resize and turning the phone
+- Checklist: Practise a song on a phone
+- Steps: Play, loop and slow a song by touch (100%); Open every Player sheet and setting (0%); Fix what gets in the way, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -158,6 +158,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
+- [ ] [phone-practice] A song practised in the Player on a phone, by touch only: play, loop, slower, one hand, every sheet; fix what gets in the way (own fresh look, 2026-12-25)
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 
