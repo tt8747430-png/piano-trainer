@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [left-nav] The left navigation bar
-- Reached: built; clicking through it, tests and spec next
-- Checklist: Rebuild the left navigation bar
-- Steps: Click through today's bar and list its faults (100%); Study how other apps' sidebars work (100%); Decide the new behaviour and write the spec (0%); Build it with tests (0%); Click through it in Chrome, then commit (0%)
+- Item: [T32-list] The list of T32 scores
+- Reached: searching Mutopia and others; nothing downloaded
+- Checklist: Find the scores and send the list
+- Steps: Find each set's scores (0%); Check each licence on its page (0%); Send the owner the list (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -165,9 +165,8 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
 - [ ] [laptop-popups] Every popup, menu and side sheet on a laptop, by Night
-- [ ] [T32-list] Find the T32 scores online (CC0 or CC BY only) and send the owner a list: piece, source, licence, format, size. No downloads
 - [ ] [chrome-check] Check this stretch's screens in the owner's Chrome through the extension
-- [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
+- [ ] [consolidation-T32] (waits for the owner's yes to download; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 
 ## Parked
 
