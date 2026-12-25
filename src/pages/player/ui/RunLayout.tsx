@@ -2,7 +2,7 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PinnedKeyboard } from '@/features/playback'
-import { LANDSCAPE_PHONE, LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
+import { LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
@@ -32,7 +32,6 @@ import {
   AllPractice,
   RhythmMeter,
   RunResults,
-  RunStaff,
   TapPad,
 } from '@/widgets/player'
 import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
@@ -40,6 +39,7 @@ import { playedSteps, runChords, runPlace, soundingKeys, type RunPlace } from '.
 import { rhythmResult } from '../model/rhythm-result'
 import { usePlayedRun } from '../model/use-played-run'
 import { SongHead } from './SongHead'
+import { RunChords } from './RunChords'
 import { RunTransport } from './RunTransport'
 
 const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
@@ -78,7 +78,6 @@ export function RunLayout({
 }) {
   const { t } = useTranslation(['player', 'music', 'common'])
   const laptop = useMediaQuery(LAPTOP)
-  const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const wide = useMediaQuery(WIDE)
   const { practice } = player
   const playing = practice.state.playing
@@ -184,23 +183,9 @@ export function RunLayout({
           </div>
         }
       />
-      <div className="flex flex-1 flex-col gap-4 pt-1 lg:-mb-8 lg:items-center lg:justify-center lg:pt-2">
+      <div className="flex flex-1 flex-col gap-4 pt-1 pb-[var(--over-docked,0px)] md:justify-center landscape-phone:justify-start lg:-mb-8 lg:items-center lg:pt-2">
         <div className="flex w-full flex-col gap-4 lg:max-w-[73.5625rem] lg:gap-2">
-          {music ??
-            (laptop ? (
-              <div className="[zoom:1.35]">
-                <RunStaff chords={shownNotes} cell={104} end />
-              </div>
-            ) : onSide ? (
-              <RunStaff chords={shownNotes} cell={56} end />
-            ) : (
-              <>
-                <RunStaff chords={shownNotes.slice(0, 4)} cell={76} end={false} />
-                {shownNotes.length > 4 ? (
-                  <RunStaff chords={shownNotes.slice(4)} cell={76} end />
-                ) : null}
-              </>
-            ))}
+          {music ?? <RunChords chords={shownNotes} />}
           {waits ? <WaitLine feedback={player.feedback} /> : null}
           {rhythm ? <RhythmMeter run={practice.rhythm} /> : null}
           {place === null ? null : (
