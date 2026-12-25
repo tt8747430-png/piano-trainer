@@ -1,4 +1,4 @@
-import { pitchClass, type Midi } from '@/shared/lib/music'
+import { isBlackKey, midi, pitchClass, type Midi } from '@/shared/lib/music'
 import type { FingerName } from './fingers'
 
 export const KEY = {
@@ -32,3 +32,37 @@ export const PLAY_Z = {
 const BLACK_PLAY = BLACK_FRONT - 0.004
 
 export const handIn = (finger: FingerName): number => Math.min(0, BLACK_PLAY - PLAY_Z.black[finger])
+
+interface Spot {
+  readonly x: number
+  readonly y: number
+  readonly z: number
+}
+
+const EVERY_KEY: readonly Midi[] = Array.from({ length: 88 }, (_, i) => midi(21 + i))
+const BLACK_KEYS = EVERY_KEY.filter((key) => isBlackKey(key))
+const WHITE_KEYS = EVERY_KEY.filter((key) => !isBlackKey(key))
+
+function crossing(eye: Spot, look: Spot, height: number): { x: number; z: number } | null {
+  const far = (height - eye.y) / look.y
+  return Number.isFinite(far) && far > 0
+    ? { x: eye.x + look.x * far, z: eye.z + look.z * far }
+    : null
+}
+
+const keyAcross = (keys: readonly Midi[], x: number, width: number): Midi | null =>
+  keys.find((key) => Math.abs(keyX(key) - x) <= width / 2) ?? null
+
+export function keyUnder(eye: Spot, look: Spot): Midi | null {
+  for (const height of [KEY.blackHeight, 0]) {
+    const at = crossing(eye, look, height)
+    if (!at || at.z < -KEY.length || at.z > BLACK_FRONT) continue
+    const black = keyAcross(BLACK_KEYS, at.x, KEY.blackWidth)
+    if (black !== null) return black
+  }
+  for (const height of [0, -KEY.height]) {
+    const at = crossing(eye, look, height)
+    if (at && at.z >= -KEY.length && at.z <= 0) return keyAcross(WHITE_KEYS, at.x, KEY.width)
+  }
+  return null
+}

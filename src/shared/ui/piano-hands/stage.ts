@@ -24,7 +24,7 @@ import type { CameraAngle } from '@/shared/lib'
 import { DARK_SCHEME, REDUCED_MOTION } from '@/shared/lib'
 import { keyFill, type KeyFill, type KeyMark } from '../piano-keyboard'
 import { followed, frame, PITCH, VIEW, type Framing } from './camera'
-import { KEY, keyX } from './keys'
+import { KEY, keyUnder, keyX } from './keys'
 import {
   choreograph,
   handPose,
@@ -60,6 +60,7 @@ export type KeyPlace = (key: Midi, black: boolean) => readonly [number, number]
 
 export interface Stage {
   update(input: StageInput): void
+  keyAt(x: number, y: number): Midi | null
   resize(width: number, height: number): void
   dispose(): void
 }
@@ -461,6 +462,11 @@ export function createStage(
       if (notesChanged || rangeChanged || angleChanged)
         framing = frame(size, next.range, apart, next.angle)
       wake()
+    },
+    keyAt: (x, y) => {
+      camera.updateMatrixWorld()
+      const look = new Vector3(2 * x - 1, 1 - 2 * y, 0.5).unproject(camera).sub(camera.position)
+      return keyUnder(camera.position, look)
     },
     resize: (width, height) => {
       size = { width: Math.max(1, width), height: Math.max(1, height) }

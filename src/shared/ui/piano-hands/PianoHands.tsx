@@ -1,9 +1,11 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib'
 import { Button } from '@/shared/ui/primitives/button'
 import { useReportError } from '@/shared/lib/error-reports'
 import type { Midi } from '@/shared/lib/music'
 import type { KeyPlace, Stage, StageInput } from './stage'
+import { usePointedKeys } from './use-pointed-keys'
 
 export interface KeyTag {
   readonly key: Midi
@@ -56,6 +58,8 @@ export interface PianoHandsProps extends StageInput {
   readonly tags?: readonly KeyTag[]
   readonly height: number | undefined
   readonly onShowKeys: () => void
+  readonly onKeyPress?: ((key: Midi) => void) | undefined
+  readonly onKeyRelease?: ((key: Midi) => void) | undefined
 }
 
 type Status = 'loading' | 'ready' | 'unsupported' | 'failed'
@@ -66,7 +70,14 @@ const drawsWebGl2 = () =>
 
 const OWN_HEIGHT = 'clamp(min(56px, var(--keys-most)), 12vw + 150px, var(--keys-most))'
 
-export function PianoHands({ height, onShowKeys, tags = [], ...input }: PianoHandsProps) {
+export function PianoHands({
+  height,
+  onShowKeys,
+  onKeyPress,
+  onKeyRelease,
+  tags = [],
+  ...input
+}: PianoHandsProps) {
   const { t } = useTranslation('player')
   const report = useReportError()
   const box = useRef<HTMLElement>(null)
@@ -78,6 +89,11 @@ export function PianoHands({ height, onShowKeys, tags = [], ...input }: PianoHan
   const current = useEffectEvent(() => input)
   const layer = useRef<HTMLDivElement>(null)
   const shownTags = useRef(tags)
+  const pointers = usePointedKeys({
+    keyAt: (x, y) => stage.current?.keyAt(x, y) ?? null,
+    onPress: onKeyPress,
+    onRelease: onKeyRelease,
+  })
 
   useEffect(() => {
     const node = canvas.current
@@ -140,7 +156,12 @@ export function PianoHands({ height, onShowKeys, tags = [], ...input }: PianoHan
       <span id={describedBy} className="sr-only">
         {status === 'loading' ? t('handsAtKeys.loading') : t('handsAtKeys.description')}
       </span>
-      <canvas ref={canvas} aria-hidden className="block size-full" />
+      <canvas
+        ref={canvas}
+        aria-hidden
+        className={cn('block size-full', onKeyPress && 'cursor-pointer touch-pan-y')}
+        {...(onKeyPress ? pointers : {})}
+      />
       <div ref={layer} aria-hidden className="pointer-events-none absolute inset-0" />
       {trouble ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/90 p-4 text-center">

@@ -91,8 +91,14 @@ it('puts the songs you check into the playlist you came from', async () => {
   const { inIt, onClose, jingle, london } = await opened()
   await expect.element(page.getByRole('button', { name: 'Choose songs' })).toBeDisabled()
   await page.getByRole('searchbox').fill('jingle')
+  await expect
+    .poll(() => page.getByRole('checkbox', { name: /Jingle Bells/ }).elements().length)
+    .toBe(1)
   await page.getByRole('checkbox', { name: /Jingle Bells/ }).click()
   await page.getByRole('searchbox').fill('london')
+  await expect
+    .poll(() => page.getByRole('checkbox', { name: /London Bridge/ }).elements().length)
+    .toBe(1)
   await page.getByRole('checkbox', { name: /London Bridge/ }).click()
   await page.getByRole('button', { name: 'Add 2 songs' }).click()
   expect(onClose).toHaveBeenCalledOnce()

@@ -30,7 +30,7 @@ import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/se
 import { setScoreView } from '@/features/preferences'
 import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useToday } from '@/widgets/practice-days'
-import { useHeldKeys, LiveKeyboard } from '@/features/playback'
+import { LiveHands, LiveKeyboard } from '@/features/playback'
 import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
@@ -44,7 +44,6 @@ import {
   type MenuAction,
   type MenuItem,
   ViewIcon,
-  PianoHands,
 } from '@/shared/ui'
 import { RailActions } from '@/features/shortcuts-help'
 import {
@@ -212,7 +211,6 @@ export function PlayerLayout({
   const { t } = useTranslation(['player', 'songs', 'settings', 'music', 'common', 'piece'])
   const { practice } = player
   const scoreView = useSettings(selectScoreView)
-  const held = useHeldKeys()
   const { hidden } = player
   const washed = useMemo(
     () =>
@@ -378,13 +376,14 @@ export function PlayerLayout({
   ) : !player.keys ? null : (
     <PlayerArea area="keys" className="-mx-gutter shadow-[0_-1px_0_var(--color-border)]">
       {scoreView.hands ? (
-        <PianoHands
+        <LiveHands
           height={keysPx}
           notes={performance.notes}
           perSecond={(player.shownTempo * TICKS_PER_BEAT) / 60}
           now={() => practice.clock?.() ?? cursorTick}
           playing={practice.clock !== null}
-          held={held}
+          onKeyPress={player.tapKey}
+          spacePedal={false}
           marks={player.marks}
           wrong={player.wrong}
           faded={player.practised === 'both' ? null : player.practised === 'rh' ? 'lh' : 'rh'}

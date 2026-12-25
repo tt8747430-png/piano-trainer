@@ -96,6 +96,7 @@ export { FittedRow } from './ui/FittedRow'
 export { useFoldKeys, type KeysScreen } from './model/use-fold-keys'
 export { PinnedKeyboard } from './ui/PinnedKeyboard'
 export { TypingSwitch } from './ui/TypingSwitch'
+export { LiveHands } from './ui/LiveHands'
 export { LiveKeyboard } from './ui/LiveKeyboard'
 export { ExampleKeys } from './ui/ExampleKeys'
 export {

@@ -6,11 +6,11 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
-import { PinnedKeyboard, useFoldKeys } from '@/features/playback'
+import { LiveHands, PinnedKeyboard, useFoldKeys } from '@/features/playback'
 import { useNoteSpelling } from '@/shared/i18n'
 import { PAST_PHONE, useMediaQuery } from '@/shared/lib'
 import { isBlackKey, type Midi } from '@/shared/lib/music'
-import { Pinned, type ShownKeys, PianoHands, type KeyTag } from '@/shared/ui'
+import { Pinned, type ShownKeys, type KeyTag } from '@/shared/ui'
 import { chordKeyLabels } from '../model/chord-labels'
 import { framedChord } from '../model/chord-range'
 import { chordPerformance, viewChord, type ChordView } from '../model/chord-view'
@@ -53,7 +53,7 @@ export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKey
     )
   return (
     <Pinned bleed className="vt-keys -mt-4">
-      <PianoHands
+      <LiveHands
         height={laptop ? STAGE_HEIGHT.laptop : STAGE_HEIGHT.phone}
         notes={notes}
         perSecond={1}
