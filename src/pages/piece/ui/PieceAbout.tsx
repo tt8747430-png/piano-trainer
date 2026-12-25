@@ -49,7 +49,7 @@ export function ScaleLink({ entry, children }: { entry: Entry; children: ReactNo
       aria-label={t('scaleOf', { scale: scaleName(key.tonic, keyScale(key)) })}
       to="/practice/scales"
       search={{ root: noteParam(key.tonic), kind: keyScale(key) }}
-      className="before:absolute before:inset-x-0 before:inset-y-0 before:rounded-pill focus-visible:outline-none pointer-coarse:before:-inset-y-1.5"
+      className="before:absolute before:inset-x-0 before:inset-y-0 before:rounded-pill focus-visible:rounded-mark pointer-coarse:before:-inset-y-1.5"
     >
       {children}
     </Link>

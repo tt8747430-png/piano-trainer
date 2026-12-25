@@ -96,7 +96,7 @@ export function LoopGrip({
       }}
       onClick={(event) => event.stopPropagation()}
       className={cn(
-        'absolute z-30 w-11 cursor-ew-resize touch-none rounded-control outline-none',
+        'absolute z-30 w-11 cursor-ew-resize touch-none rounded-control',
         end === 'start' ? '-translate-x-2' : '-translate-x-9',
         className,
       )}

@@ -2,6 +2,7 @@ import { Toolbar as ToolbarPrimitive } from '@base-ui/react/toolbar'
 import {
   createContext,
   use,
+  useRef,
   type FocusEvent,
   type KeyboardEvent,
   type ReactElement,
@@ -68,22 +69,28 @@ function itemsOf(bar: HTMLElement): HTMLElement[] {
 function ToolbarRoot({
   vertical = false,
   onKeyDown,
-  onFocus,
   children,
   ...props
-}: Omit<ToolbarPrimitive.Root.Props, 'orientation' | 'loopFocus' | 'onKeyDown' | 'onFocus'> & {
+}: Omit<
+  ToolbarPrimitive.Root.Props,
+  'orientation' | 'loopFocus' | 'onKeyDown' | 'onFocusCapture'
+> & {
   vertical?: boolean
   onKeyDown?: ((event: KeyboardEvent<HTMLDivElement>) => void) | undefined
-  onFocus?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined
 }) {
+  const inItsPopup = useRef(false)
   const enterOnTheKeyThatIsOn = (event: FocusEvent<HTMLDivElement>) => {
-    onFocus?.(event)
     const bar = event.currentTarget
     const from = event.relatedTarget
+    const backFromItsPopup = inItsPopup.current
+    inItsPopup.current = !bar.contains(event.target)
+    if (inItsPopup.current || backFromItsPopup) return
     if (from instanceof Node && bar.contains(from)) return
     if (!(event.target instanceof HTMLElement) || !event.target.matches(':focus-visible')) return
     const on = itemsOf(bar).find((item) => item.matches(ON_HOOK.any))
-    if (on && on !== event.target) on.focus()
+    if (!on || on === event.target) return
+    event.stopPropagation()
+    on.focus()
   }
   const keys = (event: Parameters<NonNullable<ToolbarPrimitive.Root.Props['onKeyDown']>>[0]) => {
     onKeyDown?.(event)
@@ -117,7 +124,7 @@ function ToolbarRoot({
         orientation={vertical ? 'vertical' : 'horizontal'}
         loopFocus={false}
         onKeyDown={keys}
-        onFocus={enterOnTheKeyThatIsOn}
+        onFocusCapture={enterOnTheKeyThatIsOn}
       >
         {children}
       </ToolbarPrimitive.Root>

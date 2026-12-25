@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [offline-walk] The app used without a connection
-- Reached: hands and sampled instruments fixed offline; checking sign-in, public songs and publishing offline
-- Checklist: Use the app without a connection
-- Steps: Read what is kept for offline use (0%); Open every main screen offline (0%); Fix what fails, then commit (50%)
+- Item: [keyboard-walk] The app used with the keyboard alone
+- Reached: rings, lesson bar, toolbar return and stuck tips fixed; area suites running, then commit
+- Checklist: Use the app with the keyboard alone
+- Steps: Tab through every main screen (0%); Open and leave menus, sheets and the Player (50%); Fix what fails, then commit (60%)
 
 ## The owner's asks, verbatim (open)
 

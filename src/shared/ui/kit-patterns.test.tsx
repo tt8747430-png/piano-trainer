@@ -24,6 +24,7 @@ import { Listbox } from './Listbox'
 import { NumberEntry } from './NumberEntry'
 import { Checkbox } from './primitives/checkbox'
 import { Switch } from './primitives/switch'
+import { TooltipProvider } from './primitives/tooltip'
 import { Picker, PickerList } from './Picker'
 import { VolumeSlider } from './VolumeSlider'
 
@@ -790,6 +791,54 @@ describe('the toolbar', () => {
     await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus()
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
     await expect.element(page.getByRole('button', { name: 'Pen' })).toHaveFocus()
+  })
+
+  it('shows no name for a key that Tab passes on the way to the pressed key', async () => {
+    await render(
+      <TooltipProvider>
+        <button type="button">Before</button>
+        <Toolbar label="Tools">
+          {['Select', 'Pen'].map((name) => (
+            <ToolKey key={name} label={name} pressed={name === 'Pen'} onClick={() => {}}>
+              <Search />
+            </ToolKey>
+          ))}
+        </Toolbar>
+        <button type="button">After</button>
+      </TooltipProvider>,
+    )
+    const names = () =>
+      [...document.querySelectorAll('[data-slot=tooltip-content]')].map((each) => each.textContent)
+    await userEvent.click(page.getByRole('button', { name: 'Before' }))
+    await userEvent.keyboard('{Tab}')
+    await expect.element(page.getByRole('button', { name: 'Pen' })).toHaveFocus()
+    await expect.poll(names).toEqual(['Pen'])
+    await userEvent.keyboard('{Tab}')
+    await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus()
+    await expect.poll(names).toEqual([])
+  })
+
+  it('comes back from a menu to the key that opened it, not to the pressed key', async () => {
+    await render(
+      <Toolbar label="Score">
+        <ToolKey label="Select" pressed onClick={() => {}}>
+          <Search />
+        </ToolKey>
+        <ActionMenu
+          label="Zoom"
+          trigger="Zoom"
+          actions={[{ key: 'fit', label: 'Fit the page', onSelect: () => {} }]}
+        />
+      </Toolbar>,
+    )
+    const zoom = page.getByRole('button', { name: 'Zoom' })
+    await userEvent.keyboard('{Tab}{ArrowRight}')
+    await expect.element(zoom).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await expect.element(page.getByRole('menuitem', { name: 'Fit the page' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    await expect.element(page.getByRole('menu')).not.toBeInTheDocument()
+    await expect.element(zoom).toHaveFocus()
   })
 
   it('leaves a clicked key focused', async () => {

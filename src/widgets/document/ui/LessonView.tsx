@@ -257,7 +257,10 @@ export function LessonView({
             <FloatingActions className="lg:hidden">
               <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
             </FloatingActions>
-            <div className="pointer-events-none fixed inset-x-0 bottom-docked z-40 mb-8 hidden justify-center pr-floating pl-sidebar group-data-[sidebar=collapsed]/main:pl-sidebar-collapsed group-data-[sidebar=focus]/main:pl-focus lg:flex print:hidden">
+            <div
+              data-slot="lesson-bar"
+              className="pointer-events-none fixed inset-x-0 bottom-docked z-40 mb-8 hidden justify-center pr-floating pl-sidebar group-data-[sidebar=collapsed]/main:pl-sidebar-collapsed group-data-[sidebar=focus]/main:pl-focus lg:flex print:hidden"
+            >
               <div className="pointer-events-auto flex w-130">
                 <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
               </div>

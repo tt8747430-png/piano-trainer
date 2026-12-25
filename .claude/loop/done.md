@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [keyboard-walk] The app used with the keyboard alone on a laptop: every main screen reached and left, nothing skipped or trapped, the focus always seen
 - [x] [offline-walk] The app used without a connection: every main screen, a song, a lesson, sounds, the editor; reopened offline; what needs the network says so
 - [x] [bad-links] Every page opened from a wrong or old address: bad ids, bad values, missing parts; each one opens or says what is wrong, none crashes
 - [x] [phone-side] The rest of the app on a phone turned on its side: Learn, a lesson, a course, Songs, a song's page, Practice, the chord, scale, interval and progression pages, Search, Profile, Settings; fix what gets in the way
