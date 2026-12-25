@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordsMusic, TappableStaff } from '@/features/playback'
+import { chordLines, FittedRow, TappableStaff } from '@/features/playback'
 import { parseChordSymbol, printedSymbol, type SpelledNote } from '@/shared/lib/music'
-import { notate } from '@/shared/lib/notation'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { Choice, PlayToggle, type ShownKeys } from '@/shared/ui'
@@ -28,36 +27,43 @@ export function ChordExamples({
     () => symbols.map((symbol) => (melody ? placeUnder(symbol, melody) : placeExample(symbol))),
     [symbols, melody],
   )
-  const staff = useMemo(() => {
+  const lines = useMemo(() => {
     if (symbols.length > ON_A_STAFF) return null
-    const music = chordsMusic(
+    return chordLines(
       symbols.map((symbol, place) => ({
         chord: parseChordSymbol(symbol),
         symbol,
         keys: examples[place]?.keys ?? [],
       })),
     )
-    return { music, score: notate(music) }
   }, [symbols, examples])
-  if (staff)
+  if (lines)
     return (
-      <figure className="flex w-fit max-w-full items-start gap-2">
-        <div className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain scrollbar-none">
-          <TappableStaff
-            music={staff.music}
-            score={staff.score}
-            tempo={STAFF_TEMPO}
-            names={names}
-            symbols={chordSymbols}
-            barShown={(bar) => examples[bar]}
-            onShow={onShow}
-          />
+      <figure className="flex max-w-full flex-col items-start gap-2 sm:w-fit sm:flex-row">
+        <div className="max-w-full min-w-0 self-stretch sm:flex-1">
+          <FittedRow>
+            <div className="flex flex-col items-start gap-2">
+              {lines.map(({ from, music, score }) => (
+                <TappableStaff
+                  key={from}
+                  music={music}
+                  score={score}
+                  firstBar={from + 1}
+                  tempo={STAFF_TEMPO}
+                  names={names}
+                  symbols={chordSymbols}
+                  barShown={(bar) => examples[from + bar]}
+                  onShow={onShow}
+                />
+              ))}
+            </div>
+          </FittedRow>
         </div>
         <Choice
           look="icons"
           multiple
           label={t('sheet.shown')}
-          className="shrink-0 flex-col gap-1"
+          className="shrink-0 gap-1 sm:flex-col"
           value={[
             ...(chordSymbols ? (['chords'] as const) : []),
             ...(names ? (['notes'] as const) : []),

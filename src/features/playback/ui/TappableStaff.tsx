@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useMemo, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
 import type { PlayHandle } from '@/shared/api/audio'
@@ -22,6 +22,12 @@ const REACH = 16
 const LETTER_GAP = 12
 const NOTE_STOP_HOOK = dataHook<number>('note')
 const BAR_BAND = 24
+const SIGN_RISE = 8
+
+function BandRoom({ px, onNeed }: { px: number; onNeed: (px: number) => void }) {
+  useLayoutEffect(() => onNeed(px), [px, onNeed])
+  return null
+}
 
 export function TappableStaff({
   music,
@@ -68,6 +74,7 @@ export function TappableStaff({
   const spell = useNoteSpelling()
   const playback = usePlayback<string>()
   const [stop, setStop] = useState<Tick | null>(null)
+  const [room, setRoom] = useState(0)
   const bars = useMemo(
     () =>
       music.bars.map((bar, i) => ({
@@ -115,128 +122,139 @@ export function TappableStaff({
   const inLine = useStaffPlayhead(follow, music, tempo)
   const marked = playingTick ?? inBar ?? playhead ?? inLine
   return (
-    <LazyScoreView
-      score={score}
-      {...(continues && score.measures[0]?.time ? { timeBefore: score.measures[0].time } : {})}
-      staff={staff}
-      muted={muted}
-      names={names}
-      {...(scale === undefined ? {} : { scale })}
-      fill={fill}
-      {...(fingers === undefined ? {} : { fingers })}
-      selected={
-        marked === null
-          ? undefined
-          : { staff: staff ?? staffAt(music, marked), from: marked, to: marked + 1 }
-      }
-    >
-      {(layout) => {
-        const lines = staff
-          ? layout.staves[staff]
-          : { top: layout.staffTop, bottom: layout.staffBottom }
-        if (!lines) return null
-        const columns = noteColumns(layout.onsets)
-        const ticks = columns.map((column) => column.tick)
-        const onsets = columns.filter((column) =>
-          music.notes.some((each) => each.startTick === column.tick),
-        )
-        const first = voices
-          ? (layout.heads ?? [])
-              .filter((head) => head.tick === (ticks[0] ?? 0))
-              .sort((a, b) => b.top + b.bottom - (a.top + a.bottom))
-          : []
-        const letterTops = first.reduce<number[]>((tops, head) => {
-          const own = (head.top + head.bottom) / 2 - 6
-          const under = tops.at(-1)
-          return [...tops, under === undefined ? own : Math.min(own, under - LETTER_GAP)]
-        }, [])
-        return (
-          <>
-            {first.length === voices?.length
-              ? first.map((head, voice) => (
-                  <span
-                    key={head.id}
-                    aria-hidden
-                    className="pointer-events-none absolute z-10 text-xs leading-none font-semibold text-muted-foreground"
-                    style={{ left: head.right + 3, top: letterTops[voice] }}
-                  >
-                    {voices[voice]}
-                  </span>
-                ))
-              : null}
-            {bands && !fingers && (bars.length > 1 || firstBar > 1 || bars[0]?.symbol !== undefined)
-              ? layout.measures.map((measure, i) => {
-                  const bar = bars[i]
-                  if (!bar) return null
-                  const id = `bar:${i}`
-                  const caption = captions?.[i]
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-label={
-                        bar.symbol
-                          ? caption
-                            ? t('playBarChordCaption', {
-                                n: firstBar + i,
-                                symbol: bar.symbol,
-                                caption: printedSymbol(caption),
-                              })
-                            : t('playBarChord', { n: firstBar + i, symbol: bar.symbol })
-                          : t('playBar', { n: firstBar + i })
-                      }
-                      aria-pressed={playback.playing === id}
-                      onClick={() => play(id, bar.from, bar.to, barShown?.(i))}
-                      className={cn(
-                        "absolute z-20 flex items-start rounded-control px-1 choice pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-[calc(100%-44px/var(--fit,1))] pointer-coarse:before:bottom-0 pointer-coarse:before:content-['']",
-                        bar.symbol
-                          ? 'font-display text-sm font-semibold text-foreground'
-                          : 'text-xs font-semibold text-muted-foreground tabular-nums',
-                      )}
-                      style={{
-                        left: measure.x,
-                        width: measure.width,
-                        top: Math.max(0, lines.top - REACH - BAR_BAND),
-                        height: BAR_BAND,
-                      }}
+    <div style={{ paddingTop: room }}>
+      <LazyScoreView
+        score={score}
+        {...(continues && score.measures[0]?.time ? { timeBefore: score.measures[0].time } : {})}
+        staff={staff}
+        muted={muted}
+        names={names}
+        {...(scale === undefined ? {} : { scale })}
+        fill={fill}
+        {...(fingers === undefined ? {} : { fingers })}
+        selected={
+          marked === null
+            ? undefined
+            : { staff: staff ?? staffAt(music, marked), from: marked, to: marked + 1 }
+        }
+      >
+        {(layout) => {
+          const lines = staff
+            ? layout.staves[staff]
+            : { top: layout.staffTop, bottom: layout.staffBottom }
+          if (!lines) return null
+          const named = bands && !fingers && bars.some((bar) => bar.symbol !== undefined)
+          const highest = Math.min(
+            lines.top - REACH,
+            ...(named ? (layout.heads ?? []).map((head) => head.top - SIGN_RISE) : []),
+          )
+          const bandTop = named ? highest - BAR_BAND : Math.max(0, highest - BAR_BAND)
+          const columns = noteColumns(layout.onsets)
+          const ticks = columns.map((column) => column.tick)
+          const onsets = columns.filter((column) =>
+            music.notes.some((each) => each.startTick === column.tick),
+          )
+          const first = voices
+            ? (layout.heads ?? [])
+                .filter((head) => head.tick === (ticks[0] ?? 0))
+                .sort((a, b) => b.top + b.bottom - (a.top + a.bottom))
+            : []
+          const letterTops = first.reduce<number[]>((tops, head) => {
+            const own = (head.top + head.bottom) / 2 - 6
+            const under = tops.at(-1)
+            return [...tops, under === undefined ? own : Math.min(own, under - LETTER_GAP)]
+          }, [])
+          return (
+            <>
+              <BandRoom px={Math.max(0, -bandTop)} onNeed={setRoom} />
+              {first.length === voices?.length
+                ? first.map((head, voice) => (
+                    <span
+                      key={head.id}
+                      aria-hidden
+                      className="pointer-events-none absolute z-10 text-xs leading-none font-semibold text-muted-foreground"
+                      style={{ left: head.right + 3, top: letterTops[voice] }}
                     >
-                      {bar.symbol ?? firstBar + i}
-                      {bar.symbol && caption ? (
-                        <span className="ml-1 font-sans text-xs font-medium text-muted-foreground">
-                          {printedSymbol(caption)}
-                        </span>
-                      ) : null}
-                    </button>
-                  )
-                })
-              : null}
-            {onsets.map((column) => {
-              const id = `note:${column.tick}`
-              const next = ticks[ticks.indexOf(column.tick) + 1]
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  {...NOTE_STOP_HOOK.on(column.tick)}
-                  tabIndex={(stop ?? onsets[0]?.tick) === column.tick ? 0 : -1}
-                  onKeyDown={step}
-                  onFocus={() => setStop(column.tick)}
-                  aria-label={t('playNotes', { notes: namesAt(music, column.tick, spell) })}
-                  aria-pressed={playback.playing === id}
-                  onClick={() => play(id, column.tick, next ?? Number.POSITIVE_INFINITY)}
-                  className="absolute z-20 rounded-control transition-colors hover:bg-muted/60 "
-                  style={{
-                    left: column.left,
-                    width: column.width,
-                    top: lines.top - REACH,
-                    height: lines.bottom - lines.top + 2 * REACH,
-                  }}
-                />
-              )
-            })}
-          </>
-        )
-      }}
-    </LazyScoreView>
+                      {voices[voice]}
+                    </span>
+                  ))
+                : null}
+              {bands &&
+              !fingers &&
+              (bars.length > 1 || firstBar > 1 || bars[0]?.symbol !== undefined)
+                ? layout.measures.map((measure, i) => {
+                    const bar = bars[i]
+                    if (!bar) return null
+                    const id = `bar:${i}`
+                    const caption = captions?.[i]
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-label={
+                          bar.symbol
+                            ? caption
+                              ? t('playBarChordCaption', {
+                                  n: firstBar + i,
+                                  symbol: bar.symbol,
+                                  caption: printedSymbol(caption),
+                                })
+                              : t('playBarChord', { n: firstBar + i, symbol: bar.symbol })
+                            : t('playBar', { n: firstBar + i })
+                        }
+                        aria-pressed={playback.playing === id}
+                        onClick={() => play(id, bar.from, bar.to, barShown?.(i))}
+                        className={cn(
+                          "absolute z-20 flex items-start rounded-control px-1 choice pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-[calc(100%-44px/var(--fit,1))] pointer-coarse:before:bottom-0 pointer-coarse:before:content-['']",
+                          bar.symbol
+                            ? 'font-display text-sm font-semibold text-foreground'
+                            : 'text-xs font-semibold text-muted-foreground tabular-nums',
+                        )}
+                        style={{
+                          left: measure.x,
+                          width: measure.width,
+                          top: bandTop,
+                          height: BAR_BAND,
+                        }}
+                      >
+                        {bar.symbol ?? firstBar + i}
+                        {bar.symbol && caption ? (
+                          <span className="ml-1 font-sans text-xs font-medium text-muted-foreground">
+                            {printedSymbol(caption)}
+                          </span>
+                        ) : null}
+                      </button>
+                    )
+                  })
+                : null}
+              {onsets.map((column) => {
+                const id = `note:${column.tick}`
+                const next = ticks[ticks.indexOf(column.tick) + 1]
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    {...NOTE_STOP_HOOK.on(column.tick)}
+                    tabIndex={(stop ?? onsets[0]?.tick) === column.tick ? 0 : -1}
+                    onKeyDown={step}
+                    onFocus={() => setStop(column.tick)}
+                    aria-label={t('playNotes', { notes: namesAt(music, column.tick, spell) })}
+                    aria-pressed={playback.playing === id}
+                    onClick={() => play(id, column.tick, next ?? Number.POSITIVE_INFINITY)}
+                    className="absolute z-20 rounded-control transition-colors hover:bg-muted/60 "
+                    style={{
+                      left: column.left,
+                      width: column.width,
+                      top: lines.top - REACH,
+                      height: lines.bottom - lines.top + 2 * REACH,
+                    }}
+                  />
+                )
+              })}
+            </>
+          )
+        }}
+      </LazyScoreView>
+    </div>
   )
 }

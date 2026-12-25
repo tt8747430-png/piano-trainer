@@ -19,7 +19,6 @@ import {
   type Midi,
   type RowPosition,
 } from '@/shared/lib/music'
-import { notate } from '@/shared/lib/notation'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { useElementSize } from '@/shared/lib'
@@ -43,7 +42,7 @@ import {
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import type { RowChord } from '../model/chord-row'
-import { chordsMusic } from '../model/chords-music'
+import { BARS_A_LINE, chordLines } from '../model/chord-lines'
 import { ROW_TEMPO } from '../model/example-sounds'
 import { voicedShown } from '../model/marks'
 import { FittedRow } from './FittedRow'
@@ -143,27 +142,24 @@ export function ChordRow({
 
 const STAFF_TEMPO = 120
 
-const BARS_A_LINE = 4
-
 const SPAN_UNITS_A_SCALE = 2460 / 7
 const SPAN_MOST_WIDTH = 560
 
 export function RowStaff({ spans = false }: { spans?: boolean }) {
   const { t } = useTranslation('music')
   const { chords, voiced, onShow } = useRow()
-  const lines = useMemo(() => {
-    const bars = chords.map(({ chord, symbol = chordSymbol(chord) }, place) => ({
-      chord,
-      symbol,
-      keys: voiced[place] ?? [],
-    }))
-    return Array.from({ length: Math.ceil(bars.length / BARS_A_LINE) }, (_, line) => {
-      const from = line * BARS_A_LINE
-      const shown = bars.slice(from, from + BARS_A_LINE)
-      const music = chordsMusic(shown, { symbols: !spans })
-      return { from, count: shown.length, music, score: notate(music) }
-    })
-  }, [chords, voiced, spans])
+  const lines = useMemo(
+    () =>
+      chordLines(
+        chords.map(({ chord, symbol = chordSymbol(chord) }, place) => ({
+          chord,
+          symbol,
+          keys: voiced[place] ?? [],
+        })),
+        { symbols: !spans },
+      ),
+    [chords, voiced, spans],
+  )
   const room = useRef<HTMLDivElement>(null)
   const width = Math.min(useElementSize(room).width, SPAN_MOST_WIDTH)
   const barShown = (from: number) => (bar: number) => {
