@@ -1,5 +1,6 @@
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import type { PlayHandle } from '@/shared/api/audio'
 import { printedSymbol, type Tick } from '@/shared/lib/music'
 import type { Score, StaffId, TimedMusic } from '@/shared/lib/notation'
@@ -64,6 +65,7 @@ export function TappableStaff({
   onShow?: (shown: ShownKeys) => void
 }) {
   const { t } = useTranslation('music')
+  const spell = useNoteSpelling()
   const playback = usePlayback<string>()
   const [stop, setStop] = useState<Tick | null>(null)
   const bars = useMemo(
@@ -135,7 +137,9 @@ export function TappableStaff({
         if (!lines) return null
         const columns = noteColumns(layout.onsets)
         const ticks = columns.map((column) => column.tick)
-        const onsets = columns.filter((column) => namesAt(music, column.tick) !== '')
+        const onsets = columns.filter((column) =>
+          music.notes.some((each) => each.startTick === column.tick),
+        )
         const first = voices
           ? (layout.heads ?? [])
               .filter((head) => head.tick === (ticks[0] ?? 0))
@@ -217,7 +221,7 @@ export function TappableStaff({
                   tabIndex={(stop ?? onsets[0]?.tick) === column.tick ? 0 : -1}
                   onKeyDown={step}
                   onFocus={() => setStop(column.tick)}
-                  aria-label={t('playNotes', { notes: namesAt(music, column.tick) })}
+                  aria-label={t('playNotes', { notes: namesAt(music, column.tick, spell) })}
                   aria-pressed={playback.playing === id}
                   onClick={() => play(id, column.tick, next ?? Number.POSITIVE_INFINITY)}
                   className="absolute z-20 rounded-control transition-colors hover:bg-muted/60 "

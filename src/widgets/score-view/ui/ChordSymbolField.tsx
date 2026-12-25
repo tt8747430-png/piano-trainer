@@ -1,12 +1,12 @@
 import { WandSparkles } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import { chordSuggestions, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { chordAt, chordWrittenAt } from '@/entities/piece'
 import {
   chordSymbol,
   NO_CHORD_ENTRY,
-  noteName,
   spellChord,
   printedSymbol,
   readChordEntry,
@@ -23,6 +23,7 @@ const SHOWN = 6
 
 export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
+  const spell = useNoteSpelling()
   const {
     actions: { dispatch },
     view,
@@ -122,7 +123,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
         >
           {offered.map((chord, index) => {
             const symbol = chordSymbol(chord)
-            const notes = spellChord(chord.root, chord.quality).map((tone) => noteName(tone.note))
+            const notes = spellChord(chord.root, chord.quality).map((tone) => spell(tone.note))
             return (
               <button
                 key={symbol}
@@ -138,7 +139,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
                   {printedSymbol(symbol)}
                 </span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {(chord.bass ? [noteName(chord.bass), ...notes] : notes).join(' ')}
+                  {(chord.bass ? [spell(chord.bass), ...notes] : notes).join(' ')}
                 </span>
               </button>
             )

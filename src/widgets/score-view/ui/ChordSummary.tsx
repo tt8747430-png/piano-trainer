@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import type { DiagramChord } from '@/features/playback'
 import { cn, elementIn, useScrollMotion } from '@/shared/lib'
-import { noteName, printedSymbol } from '@/shared/lib/music'
+import { printedSymbol } from '@/shared/lib/music'
 import { LeadSymbol, MiniKeys, RaisedSymbol } from '@/shared/ui'
 import { ChordDiagram } from './ChordDiagram'
 import { ChordSheet } from './ChordSheet'
@@ -17,6 +18,7 @@ export function ChordSummary({
   onChord?: (symbol: string) => void
 }) {
   const { t } = useTranslation('music')
+  const spell = useNoteSpelling()
   const [shown, setShown] = useState<{ symbol: string; open: boolean } | null>(null)
   const chord = shown ? chords.find(({ symbol }) => symbol === shown.symbol) : undefined
   const row = useRef<HTMLUListElement>(null)
@@ -59,7 +61,7 @@ export function ChordSummary({
                     ? undefined
                     : t('chordDiagram', {
                         symbol: printedSymbol(each.symbol),
-                        notes: each.notes.map(noteName).join(' '),
+                        notes: each.notes.map(spell).join(' '),
                       })
                 }
                 onClick={() =>

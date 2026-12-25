@@ -7,6 +7,7 @@ const GROUP_OF: Readonly<Record<IndexKind, PaletteGroupId>> = {
   pages: 'practice',
   chords: 'practice',
   scales: 'practice',
+  intervals: 'practice',
   progressions: 'practice',
   patterns: 'practice',
   exercises: 'practice',

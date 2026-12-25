@@ -51,7 +51,7 @@ export function ChordDiagrams({
       <ViewTitle title={title} credits={credits} />
       <ChordRow performance={performance} at={span.played.from} onGo={onGo} />
       {strip ? (
-        <div {...AREA_HOOK.on('strip')} className="-mx-gutter landscape-phone:mx-0">
+        <div {...AREA_HOOK.on('strip')} className="-mx-gutter landscape-phone:[--gutter:0px]">
           <BeatStrip
             performance={performance}
             bars={bars}

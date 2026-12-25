@@ -57,49 +57,53 @@ export function ChordView({
     const at = chord === null ? undefined : performance.chords[chord]?.startTick
     if (at !== undefined) go(at)
   }
-  return view === 'grid' ? (
-    <GridView
-      title={title}
-      credits={credits}
-      performance={performance}
-      headings={headings}
-      beat={beat}
-      loop={loop}
-      playing={playing}
-      onBeat={go}
-      onLoop={onLoopChange}
-    />
-  ) : view === 'lyrics' ? (
-    <ChordsOverLyrics
-      title={title}
-      credits={credits}
-      performance={performance}
-      headings={headings}
-      bars={bars}
-      beat={beat}
-      written={span.written}
-      loop={loop}
-      strip={lyricsStrip}
-      pinned={pinned}
-      textSize={textSize}
-      playing={playing}
-      onGo={go}
-      onLoop={onLoopChange}
-      onSymbol={goToChord}
-    />
-  ) : (
-    <ChordDiagrams
-      title={title}
-      credits={credits}
-      performance={performance}
-      bars={bars}
-      beat={beat}
-      span={span}
-      loop={loop}
-      words={words}
-      strip={diagramsStrip}
-      onGo={go}
-      onLoop={onLoopChange}
-    />
+  return (
+    <div className="h-full [--gutter:--spacing(4)] px-gutter-safe sm:[--gutter:--spacing(6)]">
+      {view === 'grid' ? (
+        <GridView
+          title={title}
+          credits={credits}
+          performance={performance}
+          headings={headings}
+          beat={beat}
+          loop={loop}
+          playing={playing}
+          onBeat={go}
+          onLoop={onLoopChange}
+        />
+      ) : view === 'lyrics' ? (
+        <ChordsOverLyrics
+          title={title}
+          credits={credits}
+          performance={performance}
+          headings={headings}
+          bars={bars}
+          beat={beat}
+          written={span.written}
+          loop={loop}
+          strip={lyricsStrip}
+          pinned={pinned}
+          textSize={textSize}
+          playing={playing}
+          onGo={go}
+          onLoop={onLoopChange}
+          onSymbol={goToChord}
+        />
+      ) : (
+        <ChordDiagrams
+          title={title}
+          credits={credits}
+          performance={performance}
+          bars={bars}
+          beat={beat}
+          span={span}
+          loop={loop}
+          words={words}
+          strip={diagramsStrip}
+          onGo={go}
+          onLoop={onLoopChange}
+        />
+      )}
+    </div>
   )
 }

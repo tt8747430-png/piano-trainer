@@ -20,7 +20,7 @@ import { usePageWords } from '@/shared/ui'
 import { indexEntries, type IndexEntry, type IndexNames } from './index-entries'
 
 export function useIndexNames(): IndexNames {
-  const { t, i18n } = useTranslation(['music', 'songs'])
+  const { t, i18n } = useTranslation(['music', 'songs', 'practice'])
   const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   use(allLocalesReady())
@@ -35,6 +35,20 @@ export function useIndexNames(): IndexNames {
       quality: (quality) => nameQuality(quality),
       scale: (kind) => nameScale(kind),
       scaleOn,
+      interval: (interval) => ({
+        ...(interval === 'A4' || interval === 'd5'
+          ? {
+              title: t(`practice:intervals.tritone.${interval}.name`),
+              short: t(`practice:intervals.tritone.${interval}.short`),
+            }
+          : {
+              title: t(`music:interval.${interval}.name`),
+              short: t(`music:interval.${interval}.short`),
+            }),
+        names: LOCALES.map((locale) =>
+          i18n.getFixedT(locale, 'music')(`interval.${interval === 'd5' ? 'A4' : interval}.name`),
+        ),
+      }),
       key,
       spell,
       songCount: (count) => t('songs:playlist.songCount', { count }),

@@ -1,5 +1,5 @@
 import type { SheetHeader } from '@/entities/piece'
-import { AREA_HOOK, hasCredits, SheetCredits, SheetTitle } from '@/shared/ui'
+import { AREA_HOOK, hasCredits, LINES_HEAD, SheetCredits, SheetTitle } from '@/shared/ui'
 
 export function ViewTitle({
   title,
@@ -9,7 +9,7 @@ export function ViewTitle({
   credits?: SheetHeader | undefined
 }) {
   return (
-    <div {...AREA_HOOK.on('title')} className="flex flex-col items-center gap-2">
+    <div {...AREA_HOOK.on('title')} className={LINES_HEAD}>
       <SheetTitle title={title} place="lines" />
       {credits && hasCredits(credits) ? <SheetCredits credits={credits} /> : null}
     </div>

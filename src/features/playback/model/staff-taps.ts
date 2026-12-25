@@ -1,4 +1,4 @@
-import { noteName, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import { TICKS_PER_BEAT, type Tick, type NoteSpeller } from '@/shared/lib/music'
 import type { StaffId, TimedMusic } from '@/shared/lib/notation'
 
 interface NoteColumn {
@@ -34,11 +34,11 @@ export function passage(music: TimedMusic, from: Tick, to: Tick): TimedMusic {
   }
 }
 
-export const namesAt = (music: TimedMusic, tick: Tick): string =>
+export const namesAt = (music: TimedMusic, tick: Tick, spell: NoteSpeller): string =>
   music.notes
     .filter((n) => n.startTick === tick)
     .toSorted((a, b) => a.midi - b.midi)
-    .map((n) => noteName(n.spelled))
+    .map((n) => spell(n.spelled))
     .join(' ')
 
 export function onsetsOf(

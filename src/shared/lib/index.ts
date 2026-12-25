@@ -17,7 +17,7 @@ export {
   readColour,
   type PartsParams,
 } from './chord-params'
-export { foldText, matchesQuery, WORD_BREAK } from './fold-text'
+export { almostMatchesQuery, foldText, matchesQuery, WORD_BREAK } from './fold-text'
 export { IN_PLACE } from './in-place'
 export { OPEN_PLAINLY } from './open-plainly'
 export {

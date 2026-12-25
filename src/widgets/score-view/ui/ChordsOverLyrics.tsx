@@ -108,7 +108,7 @@ export function ChordsOverLyrics({
       {stripShown || pinned ? (
         <div
           ref={strip}
-          className="sticky top-0 z-20 -mx-gutter bg-background py-2 landscape-phone:mx-0"
+          className="sticky top-0 z-20 -mx-gutter bg-background py-2 landscape-phone:[--gutter:0px]"
         >
           {stripShown ? (
             <BeatStrip
@@ -121,8 +121,10 @@ export function ChordsOverLyrics({
             />
           ) : null}
           {pinned ? (
-            <div className={cn('page-column px-gutter landscape-phone:px-0', stripShown && 'mt-1')}>
-              <ChordSummary chords={summary} sounding={sounding} onChord={onSymbol} />
+            <div className={cn('px-gutter', stripShown && 'mt-1')}>
+              <div className="page-column">
+                <ChordSummary chords={summary} sounding={sounding} onChord={onSymbol} />
+              </div>
             </div>
           ) : null}
         </div>

@@ -1,5 +1,5 @@
 import { CREDITS_REF } from '@/shared/lib/notation'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { usePageText } from './page-text'
 import { CREDITS_GAP, PAGE_HEAD_GAP, PHONE_HEAD_GAP, type SheetCreditLines } from './sheet-credits'
@@ -61,7 +61,6 @@ export function SheetCredits({
   edit?: CreditEdit
 }): ReactNode {
   const all = useCreditLinePartsOf()(credits)
-  const line = all.map(printedPart).join(' · ')
   const text = usePageText()
   const shift = useHeadMove(CREDITS_REF)
   return (
@@ -71,16 +70,16 @@ export function SheetCredits({
       className={cn('flex flex-col gap-0.5', className)}
     >
       <SheetSubtitles credits={credits} edit={edit} />
-      {line ? (
-        <p className="text-center font-sans text-footnote/[normal] text-pretty wrap-break-word text-muted-foreground sm:text-subhead/[normal]">
-          {edit
-            ? all.map((part, index) => (
-                <span key={part.field}>
-                  {index > 0 ? ' · ' : null}
-                  <Part part={part} edit={edit} />
-                </span>
-              ))
-            : line}
+      {all.length > 0 ? (
+        <p className="text-center font-sans text-footnote/[normal] text-balance wrap-break-word text-muted-foreground sm:text-subhead/[normal]">
+          {all.map((part, index) => (
+            <Fragment key={part.field}>
+              <span className="inline-block max-w-full">
+                <Part part={part} edit={edit} />
+                {index < all.length - 1 ? '\u00a0·' : null}
+              </span>{' '}
+            </Fragment>
+          ))}
         </p>
       ) : null}
     </div>

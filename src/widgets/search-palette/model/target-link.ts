@@ -73,6 +73,11 @@ export function targetLink(target: IndexTarget): { readonly link: Up; readonly t
         }),
         tile: PAGE_TILES.scales,
       }
+    case 'interval':
+      return {
+        link: opens({ to: '/practice/intervals', search: { iv: target.interval } }),
+        tile: PRACTICE_PAGES.intervals.tile,
+      }
     case 'progression':
       return {
         link: opens({

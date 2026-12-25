@@ -7,15 +7,17 @@ import type { BookPattern } from '@/entities/pattern'
 import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/piece'
 import { progressionLine, progressionMode, type Progression } from '@/entities/progression-library'
 import { localText, type Locale, type LocalText } from '@/shared/i18n'
-import { foldText, matchesQuery, WORD_BREAK, typedSearch } from '@/shared/lib'
+import { almostMatchesQuery, foldText, matchesQuery, WORD_BREAK, typedSearch } from '@/shared/lib'
 import {
   CHORD_QUALITIES,
   chordsOfLine,
   chordSymbol,
+  INTERVAL_GROUPS,
   isTableQuality,
   keyFromParam,
   note,
   parseNoteName,
+  parseNumerals,
   pitchClassOf,
   printedSymbol,
   qualitySpellings,
@@ -44,11 +46,19 @@ const INDEX_KINDS = [
   'courses',
   'chords',
   'scales',
+  'intervals',
   'progressions',
   'patterns',
   'exercises',
 ] as const
 export type IndexKind = (typeof INDEX_KINDS)[number]
+
+export const SEARCHED_INTERVALS = [
+  ...INTERVAL_GROUPS.simple,
+  'd5',
+  ...INTERVAL_GROUPS.compound,
+] as const
+export type SearchedInterval = (typeof SEARCHED_INTERVALS)[number]
 
 export type IndexTarget =
   | { readonly opens: 'page'; readonly page: PracticePageId }
@@ -59,6 +69,7 @@ export type IndexTarget =
   | { readonly opens: 'course-lesson'; readonly course: string; readonly lesson: string }
   | { readonly opens: 'chord'; readonly root: SpelledNote; readonly quality: ChordKind }
   | { readonly opens: 'scale'; readonly scale: ScaleKind; readonly root?: SpelledNote }
+  | { readonly opens: 'interval'; readonly interval: SearchedInterval }
   | { readonly opens: 'progression'; readonly id: string }
   | { readonly opens: 'pattern'; readonly pattern: string }
   | { readonly opens: 'exercise'; readonly exercise: ExerciseId }
@@ -80,6 +91,11 @@ export interface IndexNames {
   readonly quality: (quality: ChordQuality) => string
   readonly scale: (kind: ScaleKind) => string
   readonly scaleOn: (root: SpelledNote, kind: ScaleKind) => string
+  readonly interval: (interval: SearchedInterval) => {
+    readonly title: string
+    readonly short: string
+    readonly names: readonly string[]
+  }
   readonly key: (key: Key) => string
   readonly spell: NoteSpeller
   readonly songCount: (count: number) => string
@@ -203,6 +219,18 @@ export function indexEntries({
       words: [],
       target: { opens: 'scale', scale },
     })),
+    ...SEARCHED_INTERVALS.map((interval): IndexEntry => {
+      const { title, short, names: said } = names.interval(interval)
+      return {
+        id: `intervals:${interval}`,
+        kind: 'intervals',
+        title,
+        detail: `${short} · ${names.page('intervals').title}`,
+        detailShownOnly: true,
+        words: [short, ...said],
+        target: { opens: 'interval', interval },
+      }
+    }),
     ...progressions.map((progression): IndexEntry => ({
       id: `progressions:${progression.id}`,
       kind: 'progressions',
@@ -328,16 +356,65 @@ function nearness(entry: IndexEntry, wanted: string): number {
   return 4
 }
 
+interface Match {
+  readonly entry: IndexEntry
+  readonly near: number
+}
+
+const fieldsOf = (entry: IndexEntry) => [entry.title, ...searchedNames(entry)]
+
+function matching(entries: readonly IndexEntry[], query: string, matches = matchesQuery): Match[] {
+  const wanted = foldText(query.trim())
+  return entries
+    .filter((entry) => matches(fieldsOf(entry), query))
+    .map((entry) => ({ entry, near: wanted === '' ? 0 : nearness(entry, wanted) }))
+    .toSorted((a, b) => a.near - b.near)
+}
+
+const DEGREE = /^[#b♯♭]?[iv]+/i
+
+function lineHolds(line: string, asked: readonly string[], fold: (text: string) => string) {
+  const chords = line.split(WORD_BREAK).map(fold)
+  const wanted = asked.map(fold)
+  const at = chords.findIndex((_, from) =>
+    wanted.every((numeral, i) => {
+      const chord = chords[from + i]
+      return chord === numeral || chord?.match(DEGREE)?.[0] === numeral
+    }),
+  )
+  return at < 0 ? null : { at, more: chords.length - wanted.length }
+}
+
+function byNumerals(entries: readonly IndexEntry[], query: string): Match[] {
+  const asked = query.trim().split(WORD_BREAK)
+  if (asked.length < 2 || !parseNumerals(asked.join(' '))) return []
+  const holding = (fold: (text: string) => string) =>
+    entries
+      .filter((entry) => entry.kind === 'progressions')
+      .flatMap((entry) => {
+        const held = lineHolds(entry.detail ?? '', asked, fold)
+        return held ? [{ entry, near: held.at * 100 + held.more }] : []
+      })
+      .toSorted((a, b) => a.near - b.near)
+  const asWritten = holding((text) => text)
+  return asWritten.length > 0 ? asWritten : holding((text) => text.toLowerCase())
+}
+
+const bestMatches = (entries: readonly IndexEntry[], query: string): Match[] =>
+  [byNumerals, matching, misspelt].reduce<Match[]>(
+    (found, search) => (found.length > 0 ? found : search(entries, query)),
+    [],
+  )
+
+const misspelt = (entries: readonly IndexEntry[], query: string): Match[] =>
+  matching(entries, query, almostMatchesQuery)
+
 export function searchIndex(
   entries: readonly IndexEntry[],
   query: string,
   typed?: IndexEntry,
 ): IndexGroup[] {
-  const wanted = foldText(query.trim())
-  const found = entries
-    .filter((entry) => matchesQuery([entry.title, ...searchedNames(entry)], query))
-    .map((entry) => ({ entry, near: wanted === '' ? 0 : nearness(entry, wanted) }))
-    .toSorted((a, b) => a.near - b.near)
+  const found = typed ? matching(entries, query) : bestMatches(entries, query)
   return INDEX_KINDS.map((kind) => {
     const ofKind = found.filter(({ entry }) => entry.kind === kind)
     return {

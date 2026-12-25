@@ -2,7 +2,6 @@ import { chordShown, voicedUnder } from '@/features/playback'
 import {
   midi,
   MIDDLE_C,
-  noteName,
   parseChordSymbol,
   pitchClassOf,
   placeChord,
@@ -29,7 +28,7 @@ export function placeExample(symbol: string): ShownKeys {
   const below = midi(MIDDLE_C - 12 + pitchClassOf(bass))
   return {
     keys: [below, ...keys],
-    marks: new Map([[below, { tone: 'scale', label: noteName(bass) }], ...marks]),
+    marks: new Map([[below, { tone: 'scale', label: bass }], ...marks]),
   }
 }
 
@@ -41,5 +40,5 @@ export function placeUnder(symbol: string, melody: SpelledNote): ShownKeys {
   const tones = spellChord(chord.root, chord.quality)
   const pc = pitchClassOf(melody)
   const tone = tones.find((each) => each.pitchClass === pc)
-  return voicedUnder(tones, pc, tone ? toneMark(tone) : { tone: 'scale', label: noteName(melody) })
+  return voicedUnder(tones, pc, tone ? toneMark(tone) : { tone: 'scale', label: melody })
 }

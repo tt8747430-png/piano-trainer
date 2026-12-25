@@ -83,6 +83,8 @@ function pictureOf(target: IndexTarget): ReactNode {
       return pageTile('chords')
     case 'scale':
       return pageTile('scales')
+    case 'interval':
+      return pageTile('intervals')
     case 'progression':
     case 'typed-line':
       return pageTile('progressions')
