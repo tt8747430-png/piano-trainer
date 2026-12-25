@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [phone-song] A short song written on a phone from nothing, by touch only: notes, chords, words, playback, closed and opened again
 - [x] [phone-fields] Chord, lyric and fingering fields on a phone: Space, "-" and "_" from an Android keyboard are kept as text and the next words are lost; fingering has no way on to the next note nor a "-"; undo after a chord leaves the caret on the chord row; opening Chord symbols mid-bar moves the note caret to the bar's start; Back with a field open loses what was typed; "_" on a held note breaks the held line (review wf_5410b094-d54, all confirmed)
 - [x] [untried-1] Things built and never tried by use: selecting and dragging a bar rest in the editor, and a song with movements exported to PDF, MusicXML and MIDI and opened again
 - [x] [narrow-phone] Every screen on the narrowest phones (320 and 360 px): nothing scrolls sideways or is cut

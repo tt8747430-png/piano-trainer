@@ -10,12 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [phone-song] A short song written on a phone, by touch only
-- Reached: [phone-fields] fixed; left of [phone-song]: fingering and playback in the built app. Then [movement-files]
+- Reached: phone song: fingering and playback still to be seen in the song itself
 - Checklist: Write a short song on a phone
-- Steps: Write notes, chords and words by touch (100%); Play it, close it and open it again (0%); Fix what gets in the way, then commit (0%)
+- Steps: Write notes, chords and words by touch (100%); Play it, close it and open it again (70%); Fix what gets in the way, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-25; local session) "report your progress" (Answered: 34/35, 97%; phone song in hand; movement exports next.)
 - [ ] (owner, 2026-12-24; local session) "but if it is faster you can run agents though and keep im an eye on the usage" (Read as: agents allowed where faster; two at most.)
 - [ ] After the merge to main: mark the first ear examples `listen` through the lesson sources (and only then use bold, italic, links, subheadings, bullets and tables in published lessons) (Intervals: the two thirds; Major and minor chords; interval-quality). Not before: the live app's strict lesson schema refuses the field.
 - [ ] At the merge to main: apply migration 20261220160000_content_credits_makehuman_hands (backup in piano-data 2026-12-20-credits-hands).
@@ -157,7 +158,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
-- [ ] [phone-song] A short song written on a phone from nothing, by touch only: notes, chords, words, playback, closed and opened again
 - [ ] [movement-files] MusicXML, MuseScore, MIDI and lyrics: a song with one titled movement loses its title; every movement's file carries the open movement's section headings and credits (review wf_5410b094-d54, all confirmed)
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
