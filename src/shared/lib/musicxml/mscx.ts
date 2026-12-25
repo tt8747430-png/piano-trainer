@@ -253,6 +253,7 @@ export function mscxToMusicXml(source: string): string {
     return found ? markText(childOf(found, 'text')) : ''
   }
   const title = meta.get('workTitle') || frameText('title')
+  const movement = meta.get('movementTitle') || title
   const composer = meta.get('composer') || frameText('composer')
   const lyricist = meta.get('lyricist') || frameText('lyricist', 'poet')
   const rights = meta.get('copyright') ?? ''
@@ -292,7 +293,7 @@ export function mscxToMusicXml(source: string): string {
     '<?xml version="1.0" encoding="UTF-8" standalone="no"?>',
     '<score-partwise version="4.0">',
     title ? tag('work', {}, text('work-title', title)) : '',
-    title ? text('movement-title', title) : '',
+    movement ? text('movement-title', movement) : '',
     tag(
       'identification',
       {},
@@ -1116,7 +1117,9 @@ function valueOf(length: Frac): { type: string; dots: number } | undefined {
 
 export function musicXmlToMscx(musicXml: string): string {
   const root = parseXml(musicXml)
-  const title = textAt(root, 'work', 'work-title') ?? textAt(root, 'movement-title') ?? ''
+  const movementTitle = textAt(root, 'movement-title') ?? ''
+  const title = textAt(root, 'work', 'work-title') ?? movementTitle
+  const movement = movementTitle === title ? '' : movementTitle
   const creators = childrenOf(childOf(root, 'identification') ?? EMPTY, 'creator')
   const creator = (type: string) => textOf(creators.find((element) => element.attrs.type === type))
   const composer = creator('composer')
@@ -1183,6 +1186,7 @@ export function musicXmlToMscx(musicXml: string): string {
               {},
               text('height', 10),
               title ? tag('Text', {}, text('style', 'title'), text('text', title)) : '',
+              movement ? tag('Text', {}, text('style', 'subtitle'), text('text', movement)) : '',
               composer ? tag('Text', {}, text('style', 'composer'), text('text', composer)) : '',
               lyricist ? tag('Text', {}, text('style', 'poet'), text('text', lyricist)) : '',
             )
@@ -1205,6 +1209,7 @@ export function musicXmlToMscx(musicXml: string): string {
 
   const metas = [
     ['workTitle', title],
+    ['movementTitle', movement],
     ['composer', composer],
     ['lyricist', lyricist],
     ['copyright', rights],

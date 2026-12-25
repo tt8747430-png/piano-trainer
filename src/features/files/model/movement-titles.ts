@@ -2,6 +2,12 @@ const LETTER = /\p{L}/u
 const WORD = /[^\s,.:;_–—-]+[\s,.:;_–—-]*/gu
 const EDGES = /^[\s,.:;_–—-]+|[\s,.:;_–—-]+$/gu
 
+export const movementFileTitle = (
+  song: string,
+  at: number,
+  movement: string | undefined,
+): string => (movement ? `${song} ${at + 1} - ${movement}` : `${song} ${at + 1}`)
+
 interface TitledMovements {
   readonly song: string | undefined
   readonly movements: readonly (string | undefined)[]

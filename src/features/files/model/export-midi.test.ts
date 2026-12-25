@@ -36,11 +36,13 @@ describe('MIDI of a song in movements', () => {
           title: 'Suite',
           tempo: 80,
           names,
+          fileName: `Suite ${cast.id}`,
         }
       }),
-      'Suite',
     )
-    expect(files.map((file) => file.name)).toEqual(['Suite 1.mid', 'Suite 2.mid'])
+    expect(files.map((file) => file.name)).toEqual(
+      flowCasts(music).map((cast) => `Suite ${cast.id}.mid`),
+    )
     const melody = files.map((file) =>
       readMidiFile(file.data)
         .parts.filter((part) => part.name === 'Staff')

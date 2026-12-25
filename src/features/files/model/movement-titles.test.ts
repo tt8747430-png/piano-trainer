@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { movementTitles } from './movement-titles'
+import { movementFileTitle, movementTitles } from './movement-titles'
 
 it('takes the words the files share as the song and the rest as each movement', () => {
   expect(movementTitles(['Sonatina, Allegro', 'Sonatina, Andante con moto'])).toEqual({
@@ -20,4 +20,9 @@ it('keeps each title whole when the files share nothing', () => {
     song: undefined,
     movements: ['Prelude', 'Fugue'],
   })
+})
+
+it('names a movement’s file by its place and its title', () => {
+  expect(movementFileTitle('Sonata', 0, 'Allegro')).toBe('Sonata 1 - Allegro')
+  expect(movementFileTitle('Sonata', 1, undefined)).toBe('Sonata 2')
 })

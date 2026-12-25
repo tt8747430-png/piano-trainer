@@ -23,6 +23,7 @@ import {
 import { useLocale } from '@/shared/i18n'
 import { exportLyrics } from '../model/export-lyrics'
 import { exportMidi, exportMovementsMidi } from '../model/export-midi'
+import { movementFileTitle } from '../model/movement-titles'
 import type { HeardMusic } from '../model/export-audio'
 import { useAudioExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
@@ -38,16 +39,32 @@ function creditNames(credits: readonly Credit[] | undefined, roles: readonly str
   return names.length > 0 ? names.join(', ') : undefined
 }
 
-function heardSong(chart: ChartPiece, title: string): HeardMusic {
+interface Movement {
+  readonly title?: string
+  readonly chart: ChartPiece
+}
+
+function movementsOf(chart: ChartPiece): readonly Movement[] {
   const music = musicOf(chart)
-  const [first, ...rest] = hasFlows(music)
-    ? flowCasts(music).map((cast) => originalWith(chart, focusFlow(music, cast.id)))
-    : [chart]
-  const heard = (movement: ChartPiece) => ({
-    performance: arrangePiece(movement, ownChoice(movement), catalogPatterns),
-    tempo: movement.tempo,
-  })
-  return { ...heard(first ?? chart), title, followedBy: rest.map(heard) }
+  if (!hasFlows(music)) return [{ chart }]
+  return flowCasts(music).map(({ id, title }) => ({
+    ...(title ? { title } : {}),
+    chart: originalWith(chart, focusFlow(music, id)),
+  }))
+}
+
+const heard = (chart: ChartPiece) => ({
+  performance: arrangePiece(chart, ownChoice(chart), catalogPatterns),
+  tempo: chart.tempo,
+})
+
+function heardSong(chart: ChartPiece, title: string): HeardMusic {
+  const [first, ...rest] = movementsOf(chart)
+  return {
+    ...heard(first?.chart ?? chart),
+    title,
+    followedBy: rest.map((movement) => heard(movement.chart)),
+  }
 }
 
 const chartOf = (piece: Piece): ChartPiece => (isDegreePiece(piece) ? asChartPiece(piece) : piece)
@@ -79,6 +96,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
     const chart = chartOf(piece)
     const title = entryTitles(piece, locale).primary
     const staffNames = staffNamesOf(chart.staves ?? [], locale)
+    const movements = movementsOf(chart)
     const composer =
       chart.header?.composer ?? creditNames(chart.credits, ['music', 'words-and-music', 'authors'])
     const lyricist =
@@ -129,41 +147,36 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           ref,
         )(),
       audio: audioOf(heardSong(chart, title)),
-      lyrics:
-        chart.lyrics === undefined
-          ? undefined
-          : () => exportLyrics(arrangePiece(chart, ownChoice(chart), catalogPatterns), title),
+      lyrics: movements.every((movement) => movement.chart.lyrics === undefined)
+        ? undefined
+        : () =>
+            exportLyrics(
+              title,
+              movements.map((movement) => ({
+                ...(movement.title ? { title: movement.title } : {}),
+                performance: heard(movement.chart).performance,
+              })),
+            ),
       midi: () => {
         const names = {
           staff: (place: number) => staffTitle(staffNames[place], place),
           rh: t('common:hands.rh'),
           lh: t('common:hands.lh'),
         }
-        const fileName = t('songs:export.files.midi', { title, tempo: chart.tempo })
-        const music = musicOf(chart)
-        if (!hasFlows(music)) {
-          exportMidi(
-            {
-              performance: arrangePiece(chart, ownChoice(chart), catalogPatterns),
-              title,
-              tempo: chart.tempo,
-              names,
-            },
-            fileName,
-          )
+        const fileName = (song: string, tempo: number) =>
+          t('songs:export.files.midi', { title: song, tempo })
+        if (movements.length === 1) {
+          exportMidi({ ...heard(chart), title, names }, fileName(title, chart.tempo))
           return
         }
         exportMovementsMidi(
-          flowCasts(music).map((cast) => {
-            const movement = originalWith(chart, focusFlow(music, cast.id))
-            return {
-              performance: arrangePiece(movement, ownChoice(movement), catalogPatterns),
-              title: cast.title ? `${title}: ${cast.title}` : title,
-              tempo: movement.tempo,
-              names,
-            }
-          }),
-          fileName,
+          movements.map((movement, at) => ({
+            ...heard(movement.chart),
+            title: movement.title ? `${title}: ${movement.title}` : title,
+            names,
+            fileName: fileName(movementFileTitle(title, at, movement.title), movement.chart.tempo),
+          })),
+          title,
         )
       },
     }

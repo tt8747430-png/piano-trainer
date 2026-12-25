@@ -302,8 +302,8 @@ export async function laidOutPages(
             copyright: flow.header?.copyright,
           }
         : {
-            title: heading ?? '',
-            subtitles: linesOf(flow.header?.subtitle),
+            title: '',
+            subtitles: linesOf(heading, flow.header?.subtitle),
             credits: movementCredits(flow),
             firstPage: pages.length + 1,
           },

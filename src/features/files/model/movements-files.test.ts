@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { flowCasts, focusFlow, splitFlow, type PieceMusic } from '@/entities/piece'
-import { readMusicXml } from '@/shared/lib/musicxml'
+import { musicXmlToMscx, mscxToMusicXml, readMusicXml } from '@/shared/lib/musicxml'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
 import { readSong } from '../testing/read-song'
 import { songOfMusicXml } from './song-of-music-xml'
@@ -31,6 +31,14 @@ describe('movements in MusicXML', () => {
     const { song } = readSong(songOfMusicXml(xml, 'suite.musicxml'))
     expect(song.title).toBe('Suite')
     expect(flowCasts(song.music)).toEqual([{ id: 'f1', title: 'Allegro' }])
+  })
+
+  it('keeps the movement’s title through MuseScore', () => {
+    const mscx = musicXmlToMscx(musicXmlOf(SUITE, { ...names, movement: 'Allegro' }))
+    expect(readMusicXml(mscxToMusicXml(mscx))).toMatchObject({
+      title: 'Suite',
+      movement: 'Allegro',
+    })
   })
 
   it('reads a file whose movement title is its title as a song of one untitled movement', () => {

@@ -18,16 +18,16 @@ export function exportMidi(music: PlayedMusic, fileName: string): void {
   downloadFile(midiOf(music), midiFileTitle(fileName), FILE_FORMATS.midi)
 }
 
-export const movementMidiFiles = (movements: readonly PlayedMusic[], fileName: string) =>
-  movements.map((movement, at) => ({
-    name: fileNamed(fileTitle(`${fileName} ${at + 1}`), FILE_FORMATS.midi),
+export interface PlayedMovement extends PlayedMusic {
+  readonly fileName: string
+}
+
+export const movementMidiFiles = (movements: readonly PlayedMovement[]) =>
+  movements.map((movement) => ({
+    name: fileNamed(fileTitle(movement.fileName), FILE_FORMATS.midi),
     data: midiOf(movement),
   }))
 
-export function exportMovementsMidi(movements: readonly PlayedMusic[], fileName: string): void {
-  downloadFile(
-    writeZip(movementMidiFiles(movements, fileName)),
-    fileTitle(fileName),
-    FILE_FORMATS.zip,
-  )
+export function exportMovementsMidi(movements: readonly PlayedMovement[], title: string): void {
+  downloadFile(writeZip(movementMidiFiles(movements)), fileTitle(title), FILE_FORMATS.zip)
 }

@@ -70,6 +70,19 @@ describe('movements on the printed pages', () => {
     expect(first).toContain('Allegro')
     expect(first).toContain('for piano')
   })
+
+  it('prints every movement’s title in one size', async () => {
+    const named = renameFlow(renameFlow(withBreak('page'), 'f1', 'Allegro'), 'f2', 'Adagio')
+    const pages = await laidOutPages(focusFlow(named, 'f1'), NAMES, 'score')
+    const sizeOf = (title: string) =>
+      pages.flatMap((page) =>
+        [...drawn(page).querySelectorAll('tspan[font-size]')]
+          .filter((each) => each.textContent.trim() === title)
+          .map((each) => each.getAttribute('font-size')),
+      )
+    expect(sizeOf('Adagio')).toHaveLength(1)
+    expect(sizeOf('Adagio')).toEqual(sizeOf('Allegro'))
+  })
 })
 
 const drawn = (svg: string) => new DOMParser().parseFromString(svg, 'image/svg+xml')

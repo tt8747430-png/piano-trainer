@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [untried-1] Things built and never tried by use: selecting and dragging a bar rest in the editor, and a song with movements exported to PDF, MusicXML and MIDI and opened again
 - [x] [narrow-phone] Every screen on the narrowest phones (320 and 360 px): nothing scrolls sideways or is cut
 - [x] [findings-1] Faults noted during the fresh looks and left: a finger row breaking after a dash, a Russian dash opening a line, the 44-round sevenths check, long section names cut in the lesson's lower bar, the credit «Сэмплы фортепиано без сети», course song titles breaking before the key, a sung line ending in half a word under Diagrams
 - [x] [rests-in-three] Rests in 3/4 and dotted rests are spelled as Dorico does (bz8 prints a half rest on beats 2-3)

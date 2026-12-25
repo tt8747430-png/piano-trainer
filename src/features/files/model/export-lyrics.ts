@@ -1,9 +1,23 @@
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
 import { lyricsText, type Performance } from '@/shared/lib/arrangement'
 
-export function exportLyrics(performance: Performance, title: string): void {
+export interface SungMovement {
+  readonly title?: string
+  readonly performance: Pick<Performance, 'bars' | 'notes'>
+}
+
+export function lyricsFileText(title: string, movements: readonly SungMovement[]): string {
+  const sung = movements.flatMap((movement) => {
+    const words = lyricsText(movement.performance)
+    if (words === '') return []
+    return movement.title ? [movement.title, words] : [words]
+  })
+  return `${[title, ...sung].join('\n\n')}\n`
+}
+
+export function exportLyrics(title: string, movements: readonly SungMovement[]): void {
   downloadFile(
-    new TextEncoder().encode(`${title}\n\n${lyricsText(performance)}\n`),
+    new TextEncoder().encode(lyricsFileText(title, movements)),
     fileTitle(title),
     FILE_FORMATS.text,
   )
