@@ -44,7 +44,7 @@ export function CheckResult({
         <p
           ref={score}
           tabIndex={-1}
-          className="text-[3.5rem] leading-natural font-bold tabular-nums outline-none"
+          className="text-[3.5rem] leading-natural font-bold large-text:text-[18vw] tabular-nums outline-none"
         >
           {t('score', { correct, total: plan.length })}
         </p>
