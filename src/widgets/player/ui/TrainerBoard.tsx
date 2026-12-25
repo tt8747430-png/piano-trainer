@@ -188,7 +188,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 ref={prompt}
                 tabIndex={-1}
                 className={cn(
-                  'text-balance hyphens-auto wrap-break-word outline-none',
+                  'text-balance hyphens-long-words wrap-break-word outline-none',
                   building
                     ? 'text-5xl leading-[3.1875rem] landscape-phone:text-3xl'
                     : 'text-3xl sm:text-4xl landscape-phone:text-2xl',

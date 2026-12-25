@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [fresh-look-13] Rhythm, chords and theory trainers used fresh after the engraving changes
-- Reached: starting
+- Reached: blank page on failed entry script and hyphenated titles fixed; microphone header put to the owner; next: play each trainer
 - Checklist: Use the trainers as a learner would
-- Steps: Open the trainers at both sizes (0%); Fix what reads or works wrong (0%); Check the fixes, then commit (0%)
+- Steps: Open the trainers at both sizes (100%); Fix what reads or works wrong (80%); Check the fixes, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -128,6 +128,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-18; local session) "Since when do we have a separate screen for "Made by Me" lessons? And also, there are still leftovers from the refactoring, like this. const made = new Set(all.map((lesson) => lesson.id))" (Answer: it is in the repository's first commit, 486365648 of 2026-12-15, so older than the history; its removal is T6b. The made/own/mine locals in the personal store and sources are renamed in this pass, and a grep for made|own|mine|learner|device gates the commit.)
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
+
+- [ ] (2026-12-25) The microphone is blocked for the whole site: `vercel.ts` sends `Permissions-Policy: microphone=()`, on `main` too, since the first commit. Checked locally with that header: the browser refuses with NotAllowedError and the Tuner says "Allow the microphone in the browser"; with `microphone=(self)` it opens and listens. It would stop the Tuner, Chord Finder › Listen and recording by microphone on the deployed app. Not changed, since it is a security header. Recommendation: `microphone=(self)`, which lets only our own pages ask, and the browser still asks the learner.
 
 1. (T2, 2026-12-18) Delete the draft course `add` from the database? It is an empty placeholder (titled "add", no
    Russian title, no lessons, made 2026-10-29, nothing refers to it). The backup and `revert.sql` are ready in
