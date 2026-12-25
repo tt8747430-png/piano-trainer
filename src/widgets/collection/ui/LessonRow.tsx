@@ -69,7 +69,11 @@ export function LessonRow({
         </span>
         {detail ? <span className="text-sm text-muted-foreground">{detail}</span> : null}
       </span>
-      {current ? <NextMark /> : null}
+      {current ? (
+        <span className="narrow-phone:hidden">
+          <NextMark />
+        </span>
+      ) : null}
       {opens ? (
         <span className="lg:hidden">
           <OpensMark />

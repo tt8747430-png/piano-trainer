@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [narrow-phone] Every screen on the narrowest phones
-- Reached: every page fits 320, 360 and 375 px; next: sheets and menus opened at 320
+- Reached: sheets sweep at 320 running; breakpoints now follow the text size (rem); next: large system text checked with a raised default font
 - Checklist: Fit every screen on the narrowest phones
-- Steps: Measure every screen at 320 and 360 px (100%); Fix what is too wide or cut (100%); Check again, then commit (60%)
+- Steps: Measure every screen at 320 and 360 px (100%); Fix what is too wide or cut (100%); Check again, then commit (75%)
 
 ## The owner's asks, verbatim (open)
 

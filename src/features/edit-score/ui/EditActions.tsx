@@ -101,7 +101,7 @@ export function EditActions({ phone = false }: { phone?: boolean }) {
   const labelOf = useCommandLabel()
   const look = cn(
     ACTION_BUTTON,
-    phone ? 'h-11 w-11 min-w-9 shrink text-muted-foreground' : 'text-foreground',
+    phone ? 'h-11 w-11 min-w-6 shrink text-muted-foreground' : 'text-foreground',
   )
   const action = (command: CommandId, icon: ReactNode) => (
     <ActKey key={command} command={command} icon={icon} phone={phone} className={look} />

@@ -1,7 +1,7 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 @custom-variant landscape-phone (@media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px));
-@custom-variant small-phone (@media (max-width: 389.98px));
-@custom-variant narrow-phone (@media (max-width: 359.98px));
+@custom-variant small-phone (@media (max-width: 24.374rem));
+@custom-variant narrow-phone (@media (max-width: 22.499rem));
 @custom-variant focus-mode (&:is([data-sidebar=focus] *));
 @custom-variant hover {
   @media (hover: hover) and (pointer: fine) {
@@ -1092,7 +1092,7 @@
     grid-area: middle;
     justify-self: center;
   }
-  @media (width < 360px) {
+  @media (width < 22.5rem) {
     column-gap: --spacing(1);
     & > [data-area='actions'] {
       gap: 0;

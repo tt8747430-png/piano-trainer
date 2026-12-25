@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib'
 import { KeysWait } from '../keys-wait'
 import { PickerFree } from './picker-free'
 
-const COLUMNS = 'grid-cols-4 min-[380px]:grid-cols-7'
+const COLUMNS = 'grid-cols-4 min-[23.75rem]:grid-cols-7'
 
 export function PickerGrid({
   label,
@@ -40,7 +40,7 @@ export function PickerGrid({
             <span
               key={`wide-${at}`}
               aria-hidden
-              className={cn(!free && 'bg-card', columns === 7 && 'hidden min-[380px]:block')}
+              className={cn(!free && 'bg-card', columns === 7 && 'hidden min-[23.75rem]:block')}
             />
           ))}
           {columns === 7
@@ -48,7 +48,7 @@ export function PickerGrid({
                 <span
                   key={`narrow-${at}`}
                   aria-hidden
-                  className={cn(!free && 'bg-card', 'min-[380px]:hidden')}
+                  className={cn(!free && 'bg-card', 'min-[23.75rem]:hidden')}
                 />
               ))
             : null}
