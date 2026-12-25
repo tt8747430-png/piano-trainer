@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [bad-links] Every page opened from a wrong or old address
-- Reached: no address crashes a page; the lesson-example editor's messages have no Back button, fixing with EditorGate
-- Checklist: Open every page from a bad address
-- Steps: Sweep every route with bad values (100%); Fix each crash, test first (0%); Check again and commit (0%)
+- Item: [offline-walk] The app used without a connection
+- Reached: hands and sampled instruments fixed offline; checking sign-in, public songs and publishing offline
+- Checklist: Use the app without a connection
+- Steps: Read what is kept for offline use (0%); Open every main screen offline (0%); Fix what fails, then commit (50%)
 
 ## The owner's asks, verbatim (open)
 

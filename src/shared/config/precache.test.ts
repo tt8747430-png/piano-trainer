@@ -1,7 +1,7 @@
 import { matchesGlob } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CHOSEN_SAMPLE_SETS, SAMPLE_SETS } from '../api/audio/sample-files'
-import { PRECACHED_FILES } from './precache'
+import { CHOSEN_SAMPLE_SETS, SAMPLE_SETS } from '../api/audio/sample-files.ts'
+import { PRECACHED_FILES } from './precache.ts'
 
 const kept = (file: string) =>
   PRECACHED_FILES.globPatterns.some((pattern) => matchesGlob(file, pattern)) &&

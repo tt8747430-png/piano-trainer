@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [offline-walk] The app used without a connection: every main screen, a song, a lesson, sounds, the editor; reopened offline; what needs the network says so
 - [x] [bad-links] Every page opened from a wrong or old address: bad ids, bad values, missing parts; each one opens or says what is wrong, none crashes
 - [x] [phone-side] The rest of the app on a phone turned on its side: Learn, a lesson, a course, Songs, a song's page, Practice, the chord, scale, interval and progression pages, Search, Profile, Settings; fix what gets in the way
 - [x] [phone-tools] The practice tools on a phone, upright and on its side: chord player, metronome, tuner, chord finder, circle of fifths; fix what gets in the way. Found on its side: the circle of fifths is tiny and its centre text overflows; the metronome's Start covers the beats

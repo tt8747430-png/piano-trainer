@@ -46,7 +46,7 @@ export function KeepOnDeviceFields({
     )
   const used = kept.used ?? 0
   const pianoPart = Math.min(piano, used)
-  const songs = used - pianoPart
+  const appAndSongs = used - pianoPart
   const share = (bytes: number) => `${used > 0 ? (bytes / used) * 100 : 0}%`
   return (
     <Group
@@ -60,13 +60,13 @@ export function KeepOnDeviceFields({
             {t('storage.used', { size: megabytes(used, locale) })}
           </p>
           <span aria-hidden className="flex h-1.5 overflow-hidden rounded-pill bg-muted">
-            <span className="h-full bg-paint-tile-sky" style={{ width: share(songs) }} />
+            <span className="h-full bg-paint-tile-sky" style={{ width: share(appAndSongs) }} />
             <span className="h-full bg-learned" style={{ width: share(pianoPart) }} />
           </span>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-footnote text-muted-foreground tabular-nums">
             <span className="flex items-center gap-1.5">
               <span aria-hidden className="size-2 rounded-pill bg-paint-tile-sky" />
-              {t('storage.songs', { size: megabytes(songs, locale) })}
+              {t('storage.appAndSongs', { size: megabytes(appAndSongs, locale) })}
             </span>
             <span className="flex items-center gap-1.5">
               <span aria-hidden className="size-2 rounded-pill bg-learned" />

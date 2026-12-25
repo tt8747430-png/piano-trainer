@@ -86,7 +86,7 @@
     "info": "Your songs, progress and the app’s offline copy are stored by this browser. When a device runs low on space, a browser may clear an app’s data unless the app has asked it to keep the data.",
     "reading": "Calculating storage…",
     "used": "{{size}} used on this device",
-    "songs": "Songs and recordings {{size}}",
+    "appAndSongs": "App, songs and recordings {{size}}",
     "piano": "Piano {{size}}",
     "keepSafe": "Protect from clearing",
     "safe": "Protected: the browser won’t clear this data to free up space",
