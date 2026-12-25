@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [large-text] Every main screen with large letters
-- Reached: [night-walk] closed bcf97b28d; measuring large text
-- Checklist: Use the app with large text
-- Steps: Measure every screen with letters twice as big (0%); Look at the screens, phone and laptop (0%); Fix what fails, then commit (0%)
+- Item: [sheets-look] Every sheet and menu by Night and with large letters
+- Reached: [large-text] closed 252250942; opening every popup
+- Checklist: Check every sheet and menu
+- Steps: Open every sheet and menu at Night (0%); Open them again with letters twice as big (0%); Fix what fails, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

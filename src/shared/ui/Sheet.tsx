@@ -112,7 +112,8 @@ function sideBy(anchor: Anchor | null, tall = 160): 'top' | 'bottom' {
   return bottom + 4 + tall > window.innerHeight - 24 && top > under ? 'top' : 'bottom'
 }
 
-export const SHEET_HEAD = 'grid grid-cols-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] gap-2'
+export const SHEET_HEAD =
+  'grid grid-cols-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] gap-2 large-text:grid-cols-[auto_minmax(0,1fr)_auto]'
 
 export const SHEET_DISMISS =
   'col-start-3 row-start-1 justify-self-end px-1 text-lg font-semibold text-link hover:bg-transparent hover:underline'
@@ -307,7 +308,7 @@ export function SheetContent({
               !back && 'group-data-[swipe-axis=x]/drawer-popup:justify-start',
             )}
           >
-            <DrawerTitle className="font-sans text-lg/5 font-semibold text-balance break-words">
+            <DrawerTitle className="font-sans text-lg/5 font-semibold text-balance wrap-anywhere hyphens-long-words">
               {heading ?? title}
             </DrawerTitle>
             {info ? <InfoTip name={title}>{info}</InfoTip> : null}

@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [sheets-look] Every sheet and menu opened by Night and with letters at 200% on a phone: readable, nothing cut off or out of reach
 - [x] [large-text] Every main screen with the browser's letters at 150% and 200%, phone and laptop: nothing cut off, covered or out of reach
 - [x] [night-walk] Every main screen by Night, phone and laptop: contrast measured, nothing left in Day colours, the score and the 3D piano readable
 - [x] [keyboard-walk] The app used with the keyboard alone on a laptop: every main screen reached and left, nothing skipped or trapped, the focus always seen

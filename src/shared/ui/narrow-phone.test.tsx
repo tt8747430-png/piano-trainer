@@ -20,6 +20,12 @@ import {
 } from './FloatingPieces'
 import { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './PhoneBand'
 import { Row } from './Row'
+import { ActionMenu } from './ActionMenu'
+import { PhoneMenuRow } from './PhoneMenuPanel'
+import { Picker } from './Picker'
+import { FieldRow } from './pickers/tempo-field'
+import { Sheet, SheetContent } from './Sheet'
+import { Stepper } from './Stepper'
 import { TempoSteps } from './TempoSteps'
 import { WideLink } from './WideLink'
 
@@ -171,6 +177,142 @@ it.each(WIDTHS)('keeps a row with a long value on a screen %i px wide', async (w
   )
   const chevron = document.querySelector('[data-slot=row-chevron]')?.getBoundingClientRect()
   expect(chevron?.right).toBeLessThanOrEqual(width)
+})
+
+function cut(text: string): boolean {
+  const element = page.getByText(text, { exact: true }).element()
+  const { overflowX, overflowY } = getComputedStyle(element)
+  return (
+    (overflowX !== 'visible' && element.scrollWidth > element.clientWidth) ||
+    (overflowY !== 'visible' && element.scrollHeight > element.clientHeight + 3)
+  )
+}
+
+it('gives the name beside a stepper its whole width when letters are twice as big', async () => {
+  await show(
+    LETTERS_TWICE_AS_BIG,
+    <Row
+      as="static"
+      title="Начальный темп"
+      control={
+        <Stepper
+          label="Начальный темп"
+          value={120}
+          min={20}
+          max={300}
+          format={(value) => `${value} уд/мин`}
+          onChange={nothing}
+        />
+      }
+    />,
+  )
+  expect(cut('Начальный темп')).toBe(false)
+  expect(page.getByText('Начальный темп', { exact: true }).element().clientWidth).toBeGreaterThan(
+    120,
+  )
+  expect(outside(LETTERS_TWICE_AS_BIG)).toEqual([])
+})
+
+it('writes a phone menu row out in full when letters are twice as big', async () => {
+  await show(
+    LETTERS_TWICE_AS_BIG,
+    <PhoneMenuRow icon={Moon} label="Транспонировать" value="до мажор" onClick={nothing} />,
+  )
+  expect(cut('Транспонировать')).toBe(false)
+  expect(cut('до мажор')).toBe(false)
+  const row = page.getByRole('button').element()
+  expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth)
+})
+
+it('writes a menu action out in full when letters are twice as big', async () => {
+  await show(
+    LETTERS_TWICE_AS_BIG,
+    <ActionMenu
+      label="More"
+      trigger="More"
+      actions={[
+        { key: 'add', label: 'Добавить в избранное', icon: Moon, onSelect: nothing },
+        { key: 'edit', label: 'Редактировать ноты', icon: Moon, onSelect: nothing },
+      ]}
+    />,
+  )
+  await page.getByRole('button', { name: 'More' }).click()
+  await expect.element(page.getByRole('menuitem').first()).toBeVisible()
+  expect(cut('Добавить в избранное')).toBe(false)
+  expect(cut('Редактировать ноты')).toBe(false)
+})
+
+it("keeps a sheet's heading clear of its closing button when letters are twice as big", async () => {
+  await size(LETTERS_TWICE_AS_BIG)
+  await render(
+    <Sheet open>
+      <SheetContent title="Настройки определителя аккордов">
+        <p>…</p>
+      </SheetContent>
+    </Sheet>,
+  )
+  const heading = page.getByRole('heading', { name: 'Настройки определителя аккордов' })
+  await expect.element(heading).toBeVisible()
+  const text = document.createRange()
+  text.selectNodeContents(heading.element())
+  const close = page.getByRole('button').last().element().getBoundingClientRect()
+  expect(text.getBoundingClientRect().right).toBeLessThanOrEqual(close.left)
+  expect(close.right).toBeLessThanOrEqual(LETTERS_TWICE_AS_BIG)
+})
+
+it('keeps five long choices apart when letters are twice as big', async () => {
+  const names = ['Названия нот', 'Ступени', 'Интервалы', 'Аппликатура', 'Нет']
+  await show(
+    LETTERS_TWICE_AS_BIG,
+    <>
+      <button type="button">.</button>
+      <Choice
+        label="Подписи"
+        value="Нет"
+        options={names.map((name) => ({ value: name, label: name }))}
+        onChange={nothing}
+      />
+    </>,
+  )
+  for (const name of ['Ступени', 'Интервалы', 'Аппликатура', 'Нет']) {
+    const label = page.getByText(name, { exact: true }).element()
+    const words = document.createRange()
+    words.selectNodeContents(label)
+    const button = label.closest('[role=radio], label, button') ?? label
+    expect(words.getBoundingClientRect().width).toBeLessThanOrEqual(
+      button.getBoundingClientRect().width,
+    )
+  }
+})
+
+it('wraps a field with a long name when letters are twice as big', async () => {
+  await show(
+    LETTERS_TWICE_AS_BIG,
+    <Picker
+      look="field"
+      label="Запись в тональности"
+      value="C"
+      options={[{ value: 'C', label: 'До мажор' }]}
+      onChange={nothing}
+    />,
+  )
+  const field = page.getByRole('button').element()
+  expect(field.scrollWidth).toBeLessThanOrEqual(field.clientWidth)
+})
+
+it('puts a wide field under its name when letters are twice as big', async () => {
+  await show(
+    LETTERS_TWICE_AS_BIG,
+    <FieldRow name="Обозначение темпа">
+      <button type="button" className="w-[160px] shrink-0">
+        Нет
+      </button>
+    </FieldRow>,
+  )
+  const name = page.getByText('Обозначение темпа').element().getBoundingClientRect()
+  const field = page.getByRole('button').element().getBoundingClientRect()
+  expect(field.left).toBeGreaterThanOrEqual(0)
+  expect(field.top >= name.bottom || field.left >= name.right).toBe(true)
 })
 
 it('wraps a long title inside its button', async () => {

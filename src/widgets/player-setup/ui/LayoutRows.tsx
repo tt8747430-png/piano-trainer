@@ -15,8 +15,8 @@ const PIANO = 'piano'
 
 function LayoutRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-12 items-center gap-3">
-      <span className="min-w-0 flex-1 text-base">{label}</span>
+    <div className="flex min-h-12 items-center gap-3 large-text:flex-wrap large-text:gap-y-0">
+      <span className="min-w-0 flex-1 text-base large-text:flex-auto">{label}</span>
       {children}
     </div>
   )

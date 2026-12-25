@@ -301,6 +301,14 @@
     scroll-padding-top: calc(--spacing(20) + max(--spacing(4), env(safe-area-inset-top)));
   }
 }
+@utility button-wraps {
+  max-width: 100%;
+  height: auto;
+  min-height: calc(var(--spacing) * 11);
+  padding-block: calc(var(--spacing) * 2);
+  white-space: normal;
+}
+
 @utility hyphens-long-words {
   hyphens: auto;
   hyphenate-limit-chars: 12 4 4;

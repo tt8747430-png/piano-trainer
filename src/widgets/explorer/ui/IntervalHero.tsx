@@ -63,11 +63,11 @@ export function IntervalHero({
         <InfoTip name={title} className="ms-1.5 [&_svg]:size-5">
           <div className="flex flex-col gap-3">
             <p className="text-pretty">{t(`intervals.meaning.${name}`)}</p>
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 large-text:grid-cols-1 large-text:gap-y-0.5">
               {facts.map(({ label, value }) => (
                 <div key={label} className="contents">
                   <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="font-semibold">{value}</dd>
+                  <dd className="font-semibold wrap-break-word">{value}</dd>
                 </div>
               ))}
             </dl>

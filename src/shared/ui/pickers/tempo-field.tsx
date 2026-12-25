@@ -155,8 +155,8 @@ export function TempoField({
 
 export function FieldRow({ name, children }: { name: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-11 items-center gap-3">
-      <span aria-hidden className="w-24 shrink-0 text-sm">
+    <div className="flex min-h-11 items-center gap-3 large-text:flex-wrap large-text:gap-y-1">
+      <span aria-hidden className="w-24 shrink-0 text-sm large-text:w-full">
         {name}
       </span>
       <div className="flex min-w-0 flex-1 justify-end">{children}</div>

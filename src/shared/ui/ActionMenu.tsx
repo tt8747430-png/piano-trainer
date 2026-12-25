@@ -74,7 +74,9 @@ export function ActionMenu({
     const face = (
       <>
         {action.icon ? <action.icon aria-hidden /> : null}
-        <span className="min-w-0 flex-1 truncate">{action.label}</span>
+        <span className="min-w-0 flex-1 truncate large-text:py-1.5 large-text:leading-snug large-text:wrap-break-word large-text:whitespace-normal">
+          {action.label}
+        </span>
         {action.value === undefined ? null : (
           <span className="flex-none text-muted-foreground tabular-nums">{action.value}</span>
         )}

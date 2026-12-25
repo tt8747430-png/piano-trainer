@@ -47,6 +47,7 @@ function UpTo({
           type="button"
           variant="outline"
           disabled={mark >= high}
+          className="large-text:button-wraps"
           onClick={() => onChange(Math.min(high, mark + RANGE_STEP))}
         >
           <Plus aria-hidden />
@@ -147,10 +148,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
       >
         <UpTo mark={value.mark} upTo={upTo} high={high} onChange={setUpTo} />
       </TempoField>
-      <div className="flex min-h-11 items-center gap-3">
-        <span aria-hidden className="w-24 shrink-0 text-sm">
-          {t('tempo.shown')}
-        </span>
+      <FieldRow name={t('tempo.shown')}>
         <div className="min-w-0 flex-1">
           <Choice
             label={t('tempo.shown')}
@@ -165,7 +163,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
             onChange={setLook}
           />
         </div>
-      </div>
+      </FieldRow>
       <Actions
         changed={changed}
         onSave={() => {
