@@ -58,7 +58,11 @@ export function fitWidth(
     ),
   )
   const wide = content.width * zoom
-  return { x: wide > room ? FIT_MARGIN : (room - wide) / 2, y: FIT_MARGIN, zoom }
+  return {
+    x: column === undefined && wide > room ? FIT_MARGIN : (room - wide) / 2,
+    y: FIT_MARGIN,
+    zoom,
+  }
 }
 
 export function fitPage(

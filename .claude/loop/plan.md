@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [fresh-look-12] The Player used fresh after the engraving changes
-- Reached: rests and dynamics committed
+- Reached: page centred on the desk; next: modes, versions and panels in the Player
 - Checklist: Use the Player as a learner would
 - Steps: Open real songs at both sizes (0%); Fix what reads or works wrong (0%); Check the fixes, then commit (0%)
 
