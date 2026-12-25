@@ -7,13 +7,11 @@ import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
-import { PRECACHE_ENGRAVER_LIMIT } from './src/shared/config/precache.ts'
+import { PRECACHE_ENGRAVER_LIMIT, PRECACHED_FILES } from './src/shared/config/precache.ts'
 import {
   CHOSEN_SAMPLE_SETS,
   CHOSEN_SAMPLES_CACHE,
   PIANO_SAMPLES_CACHE,
-  SAMPLE_MANIFEST,
-  SAMPLE_MANIFESTS_CACHE,
   SAMPLE_SETS,
   SAMPLES_BASE,
 } from './src/shared/api/audio/sample-files.ts'
@@ -180,20 +178,10 @@ const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const PIANO_SAMPLES = `${SAMPLES_BASE}${SAMPLE_SETS.piano}/`
 const CHOSEN_SAMPLES = CHOSEN_SAMPLE_SETS.map((set) => `${SAMPLES_BASE}${set}/`)
 
-export const workbox = {
-  globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,m4a,wav,glb}'],
+const workbox = {
+  ...PRECACHED_FILES,
   maximumFileSizeToCacheInBytes: PRECACHE_ENGRAVER_LIMIT,
-  globIgnores: [
-    '**/apple-splash-*.png',
-    '**/SourceEditor-*.js',
-    ...[PIANO_SAMPLES, ...CHOSEN_SAMPLES].map((folder) => `${folder.slice(1)}**`),
-  ],
   runtimeCaching: [
-    {
-      urlPattern: new RegExp(`${literal(SAMPLES_BASE)}[^/]+/${literal(SAMPLE_MANIFEST)}$`),
-      handler: 'StaleWhileRevalidate',
-      options: { cacheName: SAMPLE_MANIFESTS_CACHE },
-    },
     {
       urlPattern: /\/storage\/v1\/object\/public\/content\//,
       handler: 'CacheFirst',

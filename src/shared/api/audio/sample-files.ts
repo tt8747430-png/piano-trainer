@@ -19,4 +19,3 @@ export const CHOSEN_SAMPLE_SETS = [
   SAMPLE_SETS.organ,
   SAMPLE_SETS.churchOrgan,
 ] as const
-export const SAMPLE_MANIFESTS_CACHE = 'samples-manifests'
