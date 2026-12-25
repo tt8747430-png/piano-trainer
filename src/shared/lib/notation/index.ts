@@ -150,7 +150,7 @@ export {
   type MoveTarget,
 } from './moves'
 export { musicMoved } from './music-moved'
-export { spellSpan as spellRhythm, voiceGrid } from './rhythm'
+export { spellRests, voiceGrid } from './rhythm'
 export { SYNCOPATIONS, type Syncopations } from './types'
 export {
   CHARACTER_FLAGS,

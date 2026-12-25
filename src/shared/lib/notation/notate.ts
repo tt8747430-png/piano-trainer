@@ -31,7 +31,7 @@ import {
   type Accidental,
 } from '@/shared/lib/music'
 import { printedAccidentals } from './accidentals'
-import { spellSpan, voiceGrid, type Span, type VoiceGrid } from './rhythm'
+import { spellRests, spellSpan, voiceGrid, type Span, type VoiceGrid } from './rhythm'
 import type {
   Condensed,
   Measure,
@@ -145,6 +145,9 @@ function inTuplet(grid: VoiceGrid, bar: Bar, tick: Tick): { tupletAt?: Tick } {
   return tuplet ? { tupletAt: bar.start + tuplet.start } : {}
 }
 
+const hides = ({ startTick, durationTicks, marks }: RestMarks, tick: Tick) =>
+  (marks.hidden?.includes('rest') ?? false) && startTick <= tick && tick < startTick + durationTicks
+
 function rests(
   span: Span,
   bar: Bar,
@@ -157,7 +160,7 @@ function rests(
     .filter((tick) => tick > span.start && tick < span.end)
   const edges = [...new Set([span.start, ...cuts, span.end])].sort((a, b) => a - b)
   return edges.slice(1).flatMap((end, i) =>
-    spellSpan(
+    spellRests(
       { start: edges[i] ?? span.start, end },
       { meter: bar.meter, barTicks: bar.ticks, grid },
     ).map((piece): RestEvent => {
@@ -168,7 +171,7 @@ function rests(
         tick,
         duration: piece.duration,
         ...inTuplet(grid, bar, piece.tick),
-        hidden: hidden || (marks?.hidden?.includes('rest') ?? false),
+        hidden: hidden || marked.some((rest) => hides(rest, tick)),
         ...(marks ? { marks } : {}),
       }
     }),

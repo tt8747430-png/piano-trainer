@@ -19,7 +19,7 @@ export const ticksOf = (duration: Duration, meter: Meter): number =>
   (8 * eighthTicks(meter) * DOTTED[duration.dots] * (duration.tuplet?.numbase ?? 1)) /
   (duration.value * 8 * (duration.tuplet?.num ?? 1))
 
-const isPowerOfTwo = (n: number) => Number.isInteger(Math.log2(n))
+export const isPowerOfTwo = (n: number) => Number.isInteger(Math.log2(n))
 
 export function tupletOf(num: number, meter: Meter): Tuplet | null {
   for (const value of NOTE_VALUES) {

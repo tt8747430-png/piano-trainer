@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [rests-in-three] Rests in 3/4 spelled as Dorico does
-- Reached: starting
-- Checklist: Spell rests as an engraver does
-- Steps: Read Dorico's rules for rests (0%); Write failing tests and fix the spelling (0%); Put PDF dynamics where the screen does (0%); Check real songs, then commit (0%)
+- Item: [fresh-look-12] The Player used fresh after the engraving changes
+- Reached: rests and dynamics committed
+- Checklist: Use the Player as a learner would
+- Steps: Open real songs at both sizes (0%); Fix what reads or works wrong (0%); Check the fixes, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -142,8 +142,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
-- [ ] [rests-in-three] Rests in 3/4 and dotted rests are spelled as Dorico does (bz8 prints a half rest on beats 2-3)
-- [ ] [pdf-dynamics] A PDF puts dynamics above the staff in every system once one system has lyrics, and prints a two-voice dynamic twice (cum-va-fi bar 1); the screen puts them between the staves, once
 - [x] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
 - [x] [i18n-en] Rewrite and improve every English string (agent)
 - [x] [i18n-load] Words load faster: routes preload their namespaces with their code (and on link intent), the saved language's shell words bundled, no English loaded beside Russian (research/_shared/TRANSLATIONS.md)

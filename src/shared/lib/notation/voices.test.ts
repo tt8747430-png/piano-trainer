@@ -170,6 +170,38 @@ describe('four voices on a staff', () => {
     expect(sung).toMatch(/<dynam[^>]*place="above">p</)
   })
 
+  it('keeps the dynamics of an introduction between the staves, away from the words', () => {
+    const loud = (bar: number): TimedNote => ({
+      ...note(64, { letter: 'E', accidental: 0 }, bar * 4, 4),
+      marks: { dynamic: 'f' },
+    })
+    const introduced = {
+      ...music([
+        loud(0),
+        loud(1),
+        loud(2),
+        { ...loud(3), lyrics: [{ text: 'Glo', hyphen: true, held: 0 }] },
+      ]),
+      bars: [0, 4, 8, 12].map((beat) => ({ startTick: beat * BEAT, beats: 4 })),
+    }
+    const places = [...scoreToMei(notate(introduced)).matchAll(/<dynam [^>]*place="(\w+)"/g)].map(
+      ([, place]) => place,
+    )
+    expect(places).toEqual(['below', 'below', 'above', 'above'])
+  })
+
+  it('writes a dynamic once where two voices share it', () => {
+    const shared = scoreToMei(
+      notate(
+        music([
+          { ...note(72, { letter: 'C', accidental: 0 }, 0, 4), marks: { dynamic: 'mf' } },
+          { ...note(64, { letter: 'E', accidental: 0 }, 0, 4, 2), marks: { dynamic: 'mf' } },
+        ]),
+      ),
+    )
+    expect(shared.match(/<dynam /g)).toHaveLength(1)
+  })
+
   it('draws a staff at the size its layout gives it', () => {
     const mei = scoreToMei(notate(music([note(64, { letter: 'E', accidental: 0 }, 0, 4)])), {
       style: { ...NOTATION_STYLE, staffScales: { treble: 75 } },

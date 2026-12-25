@@ -1,12 +1,22 @@
 import {
+  barTicks as ticksPerBar,
   isCompound,
+  meterBeats,
   TICKS_PER_BEAT,
   type Meter,
   type NoteMarks,
   type Tick,
 } from '@/shared/lib/music'
 import type { Duration, Syncopations, Tuplet } from './types'
-import { NOTE_VALUES, ratioWindow, finestValue, ticksOf, tupletOf, valuesOf } from './values'
+import {
+  NOTE_VALUES,
+  ratioWindow,
+  finestValue,
+  isPowerOfTwo,
+  ticksOf,
+  tupletOf,
+  valuesOf,
+} from './values'
 
 export interface Span {
   readonly start: Tick
@@ -220,6 +230,11 @@ function allowedIn(at: Tick, duration: Duration, window: TupletSpan, end: Tick, 
   return at + length <= end && (at - window.start) % (undotted / 2) === 0
 }
 
+export interface SpelledPiece {
+  readonly tick: Tick
+  readonly duration: Duration
+}
+
 export function spellSpan(
   span: Span,
   {
@@ -235,8 +250,8 @@ export function spellSpan(
     forced?: boolean
     syncopations?: Syncopations
   },
-): { tick: Tick; duration: Duration }[] {
-  const pieces: { tick: Tick; duration: Duration }[] = []
+): SpelledPiece[] {
+  const pieces: SpelledPiece[] = []
   let at = span.start
   while (at < span.end) {
     const window = grid.tupletAt(at)
@@ -254,6 +269,62 @@ export function spellSpan(
       continue
     }
     if (!duration) throw new RangeError(`No value writes ${at}–${span.end} in ${meter}`)
+    pieces.push({ tick: at, duration })
+    at += ticksOf(duration, meter)
+  }
+  return pieces
+}
+
+interface Beat extends Span {
+  readonly index: number
+}
+
+function beatAt(at: Tick, beats: readonly Tick[]): Beat {
+  let start = 0
+  for (let index = 0; ; index += 1) {
+    const end = start + (beats[index % beats.length] ?? BEAT)
+    if (at < end) return { index, start, end }
+    start = end
+  }
+}
+
+function restFits(at: Tick, duration: Duration, beat: Beat, joined: number, meter: Meter) {
+  const length = ticksOf(duration, meter)
+  const beatLength = beat.end - beat.start
+  const from = at - beat.start
+  if (length >= beatLength) {
+    const count = length / beatLength
+    return from === 0 && isPowerOfTwo(count) && count <= joined && beat.index % count === 0
+  }
+  if (at + length > beat.end) return false
+  const inThrees = !isPlainValue(beatLength, meter)
+  if (duration.dots > 0) return !inThrees && from === 0 && length < BEAT
+  return from % length === 0 && (from === 0 || !inThrees || length <= beatLength / 3)
+}
+
+export function spellRests(
+  span: Span,
+  { meter, barTicks, grid }: { meter: Meter; barTicks: Tick; grid: VoiceGrid },
+): SpelledPiece[] {
+  const beats = meterBeats(meter)
+  const even = beats.every((each) => each === beats[0]) && isPowerOfTwo(beats.length)
+  const joined = even && barTicks === ticksPerBar(meter) ? beats.length : 1
+  const values = valuesOf(meter).filter(({ dots }) => dots <= 1)
+  const pieces: SpelledPiece[] = []
+  let at = span.start
+  while (at < span.end) {
+    const window = grid.tupletAt(at)
+    const end = Math.min(span.end, window?.end ?? grid.nextTuplet(at) ?? span.end)
+    if (window) {
+      pieces.push(...spellSpan({ start: at, end }, { meter, barTicks, grid }))
+      at = end
+      continue
+    }
+    const beat = beatAt(at, beats)
+    const inside = values.filter((value) => at + ticksOf(value, meter) <= end)
+    const duration =
+      inside.find((value) => restFits(at, value, beat, joined, meter)) ?? inside.at(-1)
+    if (!duration) break
     pieces.push({ tick: at, duration })
     at += ticksOf(duration, meter)
   }

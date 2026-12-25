@@ -42,7 +42,7 @@ import {
   noteRef,
   REST,
   singleStaff,
-  spellRhythm,
+  spellRests,
   staffPlace,
   ticksOf,
   voiceGrid,
@@ -430,7 +430,7 @@ function printedRestAt(draft: Draft, layer: NoteLayer, at: Tick): Tick {
   const from = Math.max(0, ...spans.filter((s) => s.end <= at - start).map((s) => s.end))
   const to = Math.min(bar.ticks, ...spans.filter((s) => s.start > at - start).map((s) => s.start))
   const meter = meterAt(draft, at)
-  const pieces = spellRhythm(
+  const pieces = spellRests(
     { start: from, end: to },
     { meter, barTicks: bar.ticks, grid: voiceGrid(spans, meter, bar.ticks) },
   )

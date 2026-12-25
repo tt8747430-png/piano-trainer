@@ -53,6 +53,7 @@ import {
   writtenOctave,
   writtenShift,
   tempoTermOf,
+  type Tick,
 } from '@/shared/lib/music'
 import {
   clefIn,
@@ -771,7 +772,8 @@ class Writer {
   private readonly options: MeiOptions
 
   private readonly spanned: SpanPlan
-  private readonly sung: ReadonlySet<StaffId>
+  private readonly sung: ReadonlyMap<StaffId, ReadonlySet<number>>
+  private readonly dynamics = new Set<string>()
   private readonly looks: {
     readonly tempo: TextLook
     readonly rehearsal: TextLook
@@ -794,20 +796,31 @@ class Writer {
     this.spanned = ossia
       ? planSpans(score, score.ossiaSpans ?? [], staves, (measure, staff) => measure.ossia?.[staff])
       : planSpans(score, score.spans ?? [], staves, (measure, staff) => measure.staves[staff])
-    this.sung = this.sungStaves()
+    this.sung = this.sungBars()
   }
 
-  private sungStaves(): ReadonlySet<StaffId> {
-    if (this.options.style?.lyricsPlace === 'above') return new Set()
-    return new Set(
-      this.staves.filter((staff) =>
-        this.score.measures.some((measure) =>
+  private sungBars(): ReadonlyMap<StaffId, ReadonlySet<number>> {
+    if (this.options.style?.lyricsPlace === 'above') return new Map()
+    const { measures } = this.score
+    return new Map(
+      this.staves.map((staff) => {
+        const sung = measures.flatMap((measure, index) =>
           (measure.staves[staff] ?? []).some((voice) =>
             voice.events.some((event) => event.kind === 'notes' && event.lyrics?.length),
-          ),
-        ),
-      ),
+          )
+            ? [index - 1, index, index + 1]
+            : [],
+        )
+        return [staff, new Set(sung)]
+      }),
     )
+  }
+
+  private overWords(staff: StaffId, first: number, last = first): boolean {
+    const sung = this.sung.get(staff)
+    if (!sung) return false
+    for (let bar = first; bar <= last; bar += 1) if (sung.has(bar)) return true
+    return false
   }
 
   private number(staff: StaffId) {
@@ -1323,7 +1336,7 @@ class Writer {
         planned,
         n,
         `startid="#${planned.start?.id}" endid="#${id}"`,
-        this.sung.has(planned.span.staff),
+        this.overWords(planned.span.staff, planned.first, planned.last),
       )
     for (const planned of ending) if (planned.span.kind === 'slur') controls.push(at(planned))
     for (const planned of ending) if (planned.span.kind === 'hairpin') controls.push(at(planned))
@@ -1332,7 +1345,7 @@ class Writer {
         planned,
         n,
         `startid="#${id}"`,
-        this.sung.has(planned.span.staff),
+        this.overWords(planned.span.staff, planned.first, planned.last),
       )
       if (qualifier) controls.push(qualifier)
     }
@@ -1348,13 +1361,26 @@ class Writer {
             planned,
             n,
             `tstamp="${stampIn(this.score, index, planned.span.from)}"`,
-            this.sung.has(planned.span.staff),
+            this.overWords(planned.span.staff, planned.first, planned.last),
           )
       return [
-        spanElement(planned, n, ends, this.sung.has(planned.span.staff)),
+        spanElement(
+          planned,
+          n,
+          ends,
+          this.overWords(planned.span.staff, planned.first, planned.last),
+        ),
         ...(qualifier ? [qualifier] : []),
       ]
     })
+  }
+
+  private dynamicIsNew(marks: NoteMarks, staff: StaffId, tick: Tick): boolean {
+    if (marks.dynamicVoice) return true
+    const key = `${staff} ${tick} ${marks.dynamic} ${marks.dynamicQualifier ?? ''} ${marks.dynamicWords ?? ''}`
+    if (this.dynamics.has(key)) return false
+    this.dynamics.add(key)
+    return true
   }
 
   private drawn(marks: NoteMarks, at: Opened, layer: Layer, controls: string[], after: number) {
@@ -1368,9 +1394,9 @@ class Writer {
       return `xml:id="${markId(staff, at.tick, layer.n, kind)}"${by ? ` vo="${by}"` : ''}${along ? ` ho="${along}"` : ''}`
     }
     const above = staff !== 'bass'
-    if (marks.dynamic)
+    if (marks.dynamic && this.dynamicIsNew(marks, staff, tick))
       controls.push(
-        `<dynam ${own('dynamic')}${marks.markSize ? ` type="size-${marks.markSize}"` : ''} staff="${n}" ${ref} place="${(layer.up && marks.dynamicVoice) || this.sung.has(staff) ? 'above' : 'below'}">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}${marks.dynamicWords ? ` ${escapeXml(marks.dynamicWords)}` : ''}</dynam>`,
+        `<dynam ${own('dynamic')}${marks.markSize ? ` type="size-${marks.markSize}"` : ''} staff="${n}" ${ref} place="${(layer.up && marks.dynamicVoice) || this.overWords(staff, this.index) ? 'above' : 'below'}">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}${marks.dynamicWords ? ` ${escapeXml(marks.dynamicWords)}` : ''}</dynam>`,
       )
     const glyph = marks.expression && expressionGlyph(marks.expression)
     if (glyph)
