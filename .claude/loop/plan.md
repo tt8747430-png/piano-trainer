@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [narrow-phone] Every screen on the narrowest phones
-- Reached: narrow-phone closed; next: bar rests and movements in exports, tried by use
-- Checklist: Fit every screen on the narrowest phones
-- Steps: Measure every screen at 320 and 360 px (100%); Fix what is too wide or cut (100%); Check again, then commit (100%)
+- Item: [untried-1] Things built and never tried by use
+- Reached: bar rests fixed (screen hid them); next: export a two-movement song in every format and reopen it
+- Checklist: Try what was never tried by use
+- Steps: Select and drag a bar rest in the editor (100%); Export a song with movements and reopen it (0%); Fix what is wrong, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -157,6 +157,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
+- [ ] [untried-1] Things built and never tried by use: selecting and dragging a bar rest in the editor, and a song with movements exported to PDF, MusicXML and MIDI and opened again
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 

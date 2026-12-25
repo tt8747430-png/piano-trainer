@@ -44,7 +44,6 @@ import {
   TEXT,
   isSingleStaff,
   isStaffId,
-  PIANO_STAVES,
   singleStaff,
   staffOf,
   staffPlace,
@@ -256,10 +255,6 @@ export function systemMusic(
   const rests = draft.rests
     .filter((rest) => shown(rest.layer) && rest.startTick >= from && rest.startTick < to)
     .map((rest) => placedRest(rest, from))
-  const staves: StaffId[] = [
-    ...draft.staves.map((_, place) => singleStaff(place)),
-    ...(piano ? PIANO_STAVES : []),
-  ]
   const [first] = system.bars
   const inForce = first
     ? clefsInForce(barsOf(draft).map((placed) => placed.bar))[first.index]
@@ -281,14 +276,6 @@ export function systemMusic(
     const force = forces[at]
     const key = force && !sameKey(force.key, draft.key) ? force.key : null
     const meter = force && force.meter !== draft.meter ? force.meter : null
-    const holds = (staff: StaffId) =>
-      notes.some(
-        (n) =>
-          staffOf(n) === staff &&
-          n.startTick < startTick + bar.ticks &&
-          n.startTick + n.durationTicks > startTick,
-      )
-    const blank = staves.filter((staff) => !holds(staff))
     const places = Object.fromEntries([
       ...BAR_MARK_KINDS.flatMap((kind) => {
         const place = moveOf(moves, barRef(at), kind)
@@ -302,7 +289,6 @@ export function systemMusic(
     return {
       startTick,
       beats: bar.ticks / TICKS_PER_BEAT,
-      ...(blank.length > 0 ? { blank } : {}),
       ...(index === 0 && start === 0 ? { tempo: draft.tempo } : {}),
       ...barMarksOf(bar),
       ...(Object.keys(places).length > 0 ? { places } : {}),

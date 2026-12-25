@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Draft } from '@/entities/piece'
 import { barTicks, C_MAJOR, type Meter } from '@/shared/lib/music'
+import { notate, scoreToMei } from '@/shared/lib/notation'
 import { systemMusic, systemsOf, oneSystem } from './system-music'
 
 const bar = (meter: Meter) => ({ ticks: barTicks(meter), chords: [] })
@@ -62,5 +63,33 @@ describe('the time signature opening a later line', () => {
     const draft = { ...lines(), timeSymbol: true as const }
     const later = systemsOf(draft)[1]
     expect(later && systemMusic(draft, later).timeSymbol).toBeUndefined()
+  })
+})
+
+describe('the rest of an empty bar', () => {
+  const meiOf = (draft: Draft) =>
+    oneSystem(draft).map((system) => scoreToMei(notate(systemMusic(draft, system))))
+  const empty = draftOf([{ mark: { kind: 'verse' }, systems: [[bar('4/4'), bar('4/4')]] }])
+
+  it('shows on screen as it does on paper', () => {
+    const [mei = ''] = meiOf({ ...empty, meter: '4/4' })
+    expect(mei.split('<mRest ').length - 1).toBe(4)
+    expect(mei).not.toContain('"h-')
+  })
+
+  it('keeps the fermata put on it', () => {
+    const [mei = ''] = meiOf({
+      ...empty,
+      meter: '4/4',
+      rests: [
+        {
+          layer: 'rh',
+          startTick: 0,
+          durationTicks: barTicks('4/4'),
+          marks: { articulations: ['fermata'] },
+        },
+      ],
+    })
+    expect(mei).toContain('<fermata')
   })
 })
