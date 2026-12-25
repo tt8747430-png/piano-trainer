@@ -1138,7 +1138,7 @@
 @utility diagrams-view {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) max-content auto auto minmax(0, 1fr);
   grid-template-areas: 'title' '.' 'chords' 'strip' 'words' '.';
   & > [data-area='title'] {
     grid-area: title;

@@ -26,14 +26,20 @@ function StatRows<K>({
       <h2 className="font-sans text-sm leading-natural font-semibold">{title}</h2>
       <ul className="card flex flex-col overflow-hidden rows-hairline">
         {rows.map((row) => (
-          <li key={String(row.key)} className="flex min-h-12 items-center gap-3 px-4 py-2">
+          <li
+            key={String(row.key)}
+            className="flex min-h-12 items-center gap-3 px-4 py-2 large-text:flex-wrap large-text:gap-y-1"
+          >
             {name(row)}
             {row.key === weakest ? (
               <span className="flex h-6 shrink-0 items-center rounded-control bg-paint-yellow px-2 text-xs font-semibold text-on-paint-yellow">
                 {t('jam.result.weakest')}
               </span>
             ) : null}
-            <span aria-hidden className="h-1.5 w-16 shrink-0 overflow-hidden rounded-pill bg-muted">
+            <span
+              aria-hidden
+              className="h-1.5 w-16 shrink-0 overflow-hidden rounded-pill bg-muted large-text:hidden"
+            >
               <span
                 className={cn(
                   'block h-full',
@@ -86,7 +92,7 @@ export function JamResults({
   )
   const foot = (
     <div className="flex flex-col items-center">
-      <p className="text-subhead text-muted-foreground tabular-nums">
+      <p className="text-center text-subhead text-muted-foreground tabular-nums">
         {best !== null && best > tally.accuracy
           ? t(`${r}.bestAt`, { percent: best, attempt })
           : t(`${r}.newBestAt`, { attempt })}
@@ -109,7 +115,7 @@ export function JamResults({
       )}
     >
       <RunHero accuracy={tally.accuracy} title={title} />
-      <dl className={cn('grid grid-cols-3', laptop ? 'gap-4' : 'gap-3')}>
+      <dl className={cn('grid grid-cols-3 large-text:grid-cols-1', laptop ? 'gap-4' : 'gap-3')}>
         <StatTile
           figure={t('account:profile.history.accuracy', { percent: tally.accuracy })}
           sub={t('jam.result.ofAll', { right: tally.right, count: tally.count })}
@@ -131,7 +137,11 @@ export function JamResults({
         <StatRows
           title={t('jam.result.byQuality')}
           rows={tally.byQuality}
-          name={(row) => <span className="min-w-0 flex-1 truncate">{nameQuality(row.key)}</span>}
+          name={(row) => (
+            <span className="min-w-0 flex-1 truncate large-text:basis-full large-text:whitespace-normal large-text:hyphens-long-words">
+              {nameQuality(row.key)}
+            </span>
+          )}
         />
         <StatRows
           title={t('jam.result.byDegree')}
@@ -141,7 +151,7 @@ export function JamResults({
               <span className="min-w-10 shrink-0 font-display text-xl/[1.05] font-bold">
                 {degreeNumeral(row.key, setup.key)}
               </span>
-              <span className="min-w-0 flex-1 truncate text-subhead text-muted-foreground">
+              <span className="min-w-0 flex-1 truncate text-subhead text-muted-foreground large-text:min-w-fit">
                 {printedNote(row.chord.root)}
               </span>
             </>

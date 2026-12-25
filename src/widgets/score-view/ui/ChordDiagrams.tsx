@@ -46,7 +46,7 @@ export function ChordDiagrams({
   return (
     <section
       aria-label={t('views.diagrams')}
-      className="diagrams-view -mx-gutter h-full overflow-hidden px-gutter pb-(--float-room) landscape-phone:mx-0 landscape-phone:px-0"
+      className="diagrams-view -mx-gutter h-full overflow-x-hidden overflow-y-auto px-gutter pb-(--float-room) landscape-phone:mx-0 landscape-phone:px-0"
     >
       <ViewTitle title={title} credits={credits} />
       <ChordRow performance={performance} at={span.played.from} onGo={onGo} />

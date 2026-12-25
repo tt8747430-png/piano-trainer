@@ -67,7 +67,7 @@ const ITEM: Record<ChoiceLook, string> = {
   segmented:
     'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out data-checked:bg-card data-checked:elevation-thumb',
   chips:
-    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center rounded-pill border-x-0 border-transparent bg-clip-padding font-semibold',
+    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-pill border-x-0 border-transparent bg-clip-padding font-semibold',
   tiles:
     'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out hover:not-aria-checked:not-aria-pressed:bg-muted aria-checked:bg-foreground aria-checked:text-background aria-pressed:bg-foreground aria-pressed:text-background',
   cards: 'flex w-full items-center gap-3 py-2 pe-4 text-left',

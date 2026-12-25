@@ -27,7 +27,10 @@ export function JamTiles({
 }) {
   const { t } = useTranslation('player')
   return (
-    <ol aria-label={label ?? t('jam.played')} className={cn('grid gap-2', COLUMNS[columns])}>
+    <ol
+      aria-label={label ?? t('jam.played')}
+      className={cn('grid gap-2', COLUMNS[columns], 'large-text:grid-cols-3')}
+    >
       {bars.map((bar, index) => {
         const chord = bar.asked ?? bar.played
         const name = chord ? jamSymbol(chord) : '–'
@@ -40,10 +43,16 @@ export function JamTiles({
               grows && 'lg:h-20',
             )}
           >
-            <span aria-hidden className="max-w-full truncate px-1 text-lg font-bold">
+            <span
+              aria-hidden
+              className="max-w-full truncate px-1 text-lg font-bold large-text:text-[6.5vw]"
+            >
               {name}
             </span>
-            <span aria-hidden className={cn('text-footnote', MARK_INK[bar.mark])}>
+            <span
+              aria-hidden
+              className={cn('text-footnote large-text:text-[4.2vw]', MARK_INK[bar.mark])}
+            >
               {bar.mark === 'onTime' ? '✓' : t(`jam.marks.${bar.mark}`)}
             </span>
           </li>

@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [player-look] The Player in every view (Sheet, Diagrams, Grid, Lyrics), playing, with its results, by Night and with letters at 200% on a phone
 - [x] [drills-look] Every drill while it runs, answered right and wrong, and its result, by Night and with letters at 200% on a phone
 - [x] [sheets-look] Every sheet and menu opened by Night and with letters at 200% on a phone: readable, nothing cut off or out of reach
 - [x] [large-text] Every main screen with the browser's letters at 150% and 200%, phone and laptop: nothing cut off, covered or out of reach
