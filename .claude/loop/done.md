@@ -511,3 +511,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [fresh-look-11] The score editor used fresh, both sizes: Enter ends typing, Shift+F shows fingerings, Russian key buttons named in syllables (60818565b), 2026-12-25
 - [x] [pdf-like-the-page] Exported pages print chord symbols, fingerings, headings and the app's fonts; long titles fit; bar rests centred, 2026-12-25
 - [x] [pdf-dynamics] A PDF puts dynamics above the staff in every system once one system has lyrics, and prints a two-voice dynamic twice (cum-va-fi bar 1); the screen puts them between the staves, once, 2026-12-25
+- [x] [fresh-look-12] The Player used fresh on the laptop, its panels and menus opened: the page stands in the middle of the desk, Expression and Lighter playback in plain words, hidden rests no longer printed on exported pages, 2026-12-25

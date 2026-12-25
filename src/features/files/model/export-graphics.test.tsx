@@ -151,4 +151,19 @@ describe('what a page prints', () => {
     for (const row of systems)
       row.slice(1).forEach((box, at) => expect(box.left).toBeGreaterThan(row[at]?.right ?? 0))
   })
+
+  it('leaves out the rests the score on screen hides', async () => {
+    const [svg = ''] = await laidOutPages(
+      {
+        ...SUITE,
+        staves: [],
+        hands: { rh: 'C5/4 E4/1@1 | C5/4 | C5/4 | C5/4', lh: 'C3/4 | C3/4 | C3/4 | C3/4' },
+      },
+      NAMES,
+      'score',
+    )
+    const page = new DOMParser().parseFromString(svg, 'image/svg+xml')
+    expect(page.querySelectorAll('g.note').length).toBeGreaterThan(8)
+    expect(page.querySelectorAll('g.rest')).toHaveLength(0)
+  })
 })
