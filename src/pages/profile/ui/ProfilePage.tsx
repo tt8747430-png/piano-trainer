@@ -239,10 +239,10 @@ function TileFace({
   return (
     <>
       <span className="flex items-center justify-between gap-1">
-        <span className="text-2xl leading-tight font-bold tracking-title tabular-nums whitespace-nowrap">
+        <span className="text-2xl max-sm:text-xl leading-tight font-bold tracking-title tabular-nums whitespace-nowrap">
           {value}
         </span>
-        <Icon aria-hidden className={cn('size-4.5 shrink-0', tone)} />
+        <Icon aria-hidden className={cn('size-4.5 shrink-0 small-phone:hidden', tone)} />
       </span>
       <span className="text-footnote/[1.2] text-pretty text-muted-foreground">{label}</span>
     </>

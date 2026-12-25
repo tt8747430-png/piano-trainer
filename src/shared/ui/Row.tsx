@@ -65,7 +65,7 @@ export function RowFace({
     <span
       data-slot="row-title"
       className={cn(
-        'line-clamp-2 text-base text-pretty group-data-current/row:font-semibold',
+        'line-clamp-2 text-base text-pretty wrap-break-word hyphens-long-words group-data-current/row:font-semibold',
         place ? 'leading-tight font-semibold' : 'leading-snug',
         !place && (detail ? 'font-semibold' : 'font-normal'),
         tone === 'link' && 'text-link',

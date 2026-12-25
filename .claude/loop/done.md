@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [narrow-phone] Every screen on the narrowest phones (320 and 360 px): nothing scrolls sideways or is cut
 - [x] [findings-1] Faults noted during the fresh looks and left: a finger row breaking after a dash, a Russian dash opening a line, the 44-round sevenths check, long section names cut in the lesson's lower bar, the credit «Сэмплы фортепиано без сети», course song titles breaking before the key, a sung line ending in half a word under Diagrams
 - [x] [rests-in-three] Rests in 3/4 and dotted rests are spelled as Dorico does (bz8 prints a half rest on beats 2-3)
 - [x] [consolidation-T30] Lessons and courses to Markdown sources (`.claude/loop/consolidation/tasks.md` T30) (done 2026-12-20: all 217 lessons and 20 courses have their source, checked by compiling back; migration 20261220080000 applied, backup 2026-12-20-content-sources; lessons and courses publish only through their source (editing-through-sources). whole-and-half-steps' stray unpublished m3 (under 'E to F is a half step') set back to m2. Left: a database guard in publish_content (owner); DraftBar shows a generic message for the two refusals (after T12 step 3))

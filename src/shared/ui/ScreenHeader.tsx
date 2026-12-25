@@ -90,7 +90,7 @@ export function ScreenHeader({
             className={cn(
               'bar-title min-w-0 font-sans outline-none',
               large
-                ? 'line-clamp-2 text-3xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-long-words'
+                ? 'line-clamp-2 text-3xl small-phone:text-2xl narrow-phone:text-xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-long-words'
                 : 'truncate text-lg font-semibold lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',
               large && named && 'max-sm:text-long-title',
               titleOnPage === true && 'sr-only',
