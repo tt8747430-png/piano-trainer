@@ -4,6 +4,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
+import { Moon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
@@ -18,20 +19,31 @@ import {
   FloatingPlaySplit,
 } from './FloatingPieces'
 import { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './PhoneBand'
+import { Row } from './Row'
 import { TempoSteps } from './TempoSteps'
 import { WideLink } from './WideLink'
 
 await allLocalesReady()
 
 const HEIGHT = 700
-const WIDTHS = [360, 320]
+const LETTERS_TWICE_AS_BIG = 201
+const WIDTHS = [360, 320, LETTERS_TWICE_AS_BIG]
 const nothing = () => undefined
 const { innerWidth, innerHeight } = window
 
-afterEach(() => page.viewport(innerWidth, innerHeight))
+async function size(width: number) {
+  await page.viewport(width, HEIGHT)
+  if (width === LETTERS_TWICE_AS_BIG)
+    document.documentElement.style.setProperty('--spacing', '2.5px')
+}
+
+afterEach(async () => {
+  document.documentElement.style.removeProperty('--spacing')
+  await page.viewport(innerWidth, innerHeight)
+})
 
 async function show(width: number, children: ReactNode) {
-  await page.viewport(width, HEIGHT)
+  await size(width)
   const router = createRouter({
     routeTree: createRootRoute({ component: () => children }),
     history: createMemoryHistory({ initialEntries: ['/'] }),
@@ -120,7 +132,7 @@ it.each(WIDTHS)('keeps the tempo steps on a screen %i px wide', async (width) =>
 })
 
 it.each([402, ...WIDTHS])('keeps four long options on a screen %i px wide', async (width) => {
-  await page.viewport(width, HEIGHT)
+  await size(width)
   await render(
     <div className="px-gutter">
       <Choice
@@ -143,6 +155,22 @@ it.each([402, ...WIDTHS])('keeps four long options on a screen %i px wide', asyn
       .map((each) => each.getBoundingClientRect().right),
   )
   expect(right).toBeLessThanOrEqual(width)
+})
+
+it.each(WIDTHS)('keeps a row with a long value on a screen %i px wide', async (width) => {
+  await show(
+    width,
+    <Row
+      title="Appearance"
+      value="Match system"
+      icon={Moon}
+      paint="lilac"
+      opens
+      onClick={nothing}
+    />,
+  )
+  const chevron = document.querySelector('[data-slot=row-chevron]')?.getBoundingClientRect()
+  expect(chevron?.right).toBeLessThanOrEqual(width)
 })
 
 it('wraps a long title inside its button', async () => {

@@ -128,7 +128,7 @@ function LessonBar({
             />
           }
         >
-          <span className="text-footnote font-normal text-muted-foreground">
+          <span className="text-footnote font-normal text-muted-foreground large-text:hidden">
             {t('sectionOf', { at: at + 1, of })}
           </span>
           <span className="max-w-full truncate text-subhead font-bold">
@@ -143,7 +143,7 @@ function LessonBar({
       </Sheet>
       <ButtonLink
         size="lg"
-        className={cn('shrink-0 gap-1', onward.ahead ? 'ps-5 pe-4' : 'px-5')}
+        className={cn('shrink-0 gap-1 large-text:text-[5vw]', onward.ahead ? 'ps-5 pe-4' : 'px-5')}
         render={onward.link}
         onClick={onward.onGo}
       >

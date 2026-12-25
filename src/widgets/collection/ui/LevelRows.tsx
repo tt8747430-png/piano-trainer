@@ -46,10 +46,10 @@ export function LevelRows() {
           </span>
           <span className="text-sm leading-natural text-pretty text-muted-foreground">
             {localText(journey.title, locale)}
-            <span className="hidden lg:inline"> · {count}</span>
+            <span className="hidden large-text:inline lg:inline"> · {count}</span>
           </span>
         </span>
-        <span className="shrink-0 text-sm whitespace-nowrap text-muted-foreground tabular-nums lg:hidden">
+        <span className="shrink-0 text-sm whitespace-nowrap text-muted-foreground tabular-nums large-text:hidden lg:hidden">
           {count}
         </span>
         <span className="lg:hidden">

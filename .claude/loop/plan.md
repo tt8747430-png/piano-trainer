@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [keyboard-walk] The app used with the keyboard alone
-- Reached: rings, lesson bar, toolbar return and stuck tips fixed; area suites running, then commit
-- Checklist: Use the app with the keyboard alone
-- Steps: Tab through every main screen (0%); Open and leave menus, sheets and the Player (50%); Fix what fails, then commit (60%)
+- Item: [large-text] Every main screen with large letters
+- Reached: [night-walk] closed bcf97b28d; measuring large text
+- Checklist: Use the app with large text
+- Steps: Measure every screen with letters twice as big (0%); Look at the screens, phone and laptop (0%); Fix what fails, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

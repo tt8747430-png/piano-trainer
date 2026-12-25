@@ -40,11 +40,11 @@ export function PieceFactLine({
       ),
     })
   return (
-    <dl className="flex items-stretch">
+    <dl className="flex items-stretch large-text:flex-col">
       {facts.map((fact, at) => (
         <div
           key={fact.name}
-          className="relative flex min-w-0 flex-1 flex-col gap-0.5 border-l border-border pl-4 first:border-l-0 first:pl-0 has-[a:hover]:[&_dd]:underline"
+          className="relative flex min-w-0 flex-1 flex-col gap-0.5 border-l border-border pl-4 first:border-l-0 first:pl-0 large-text:flex-row large-text:items-baseline large-text:justify-between large-text:border-l-0 large-text:pl-0 has-[a:hover]:[&_dd]:underline"
         >
           <dt className="text-footnote text-muted-foreground">{fact.name}</dt>
           <dd className="text-lg font-semibold tabular-nums">

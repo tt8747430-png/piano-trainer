@@ -97,7 +97,7 @@ export function CountSort<Sort extends string, Way extends string = never>({
   readonly count: string
 }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-x-3">
       <span className="text-subhead font-semibold text-muted-foreground tabular-nums">{count}</span>
       <SortMenu {...sort} />
     </div>

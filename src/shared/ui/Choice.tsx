@@ -91,7 +91,11 @@ function segmentedGrid(options: readonly Option<OptionValue>[]): string {
     return 'grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3'
   if (options.length === 4 && letters > 30)
     return 'grid-cols-2 sm:auto-cols-[minmax(max-content,1fr)] sm:grid-flow-col sm:grid-cols-none'
-  return 'auto-cols-[minmax(max-content,1fr)] grid-flow-col'
+  return cn(
+    'auto-cols-[minmax(max-content,1fr)] grid-flow-col',
+    options.length === 4 && 'large-text:grid-flow-row large-text:grid-cols-2',
+    options.length < 4 && letters > 18 && 'large-text:grid-flow-row',
+  )
 }
 
 function Face<V extends OptionValue>({

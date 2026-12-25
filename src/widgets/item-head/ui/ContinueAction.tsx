@@ -53,7 +53,10 @@ export function ContinueAction() {
         <span className="text-footnote/4 font-semibold text-muted-foreground">
           {t(verb)} · {localText(track.title, locale)}
         </span>
-        <h2 id={id} className="font-display text-2xl/[1.2] font-normal text-balance">
+        <h2
+          id={id}
+          className="font-display text-2xl/[1.2] font-normal text-balance wrap-break-word hyphens-long-words"
+        >
           {title}
         </h2>
         <span className="flex flex-col gap-2.5 lg:hidden">

@@ -185,7 +185,10 @@ function Tiles() {
   const time = usePracticeTime()
   const run = useMemo(() => streak(days, today), [days, today])
   return (
-    <ul aria-label={t('profile.figures')} className="grid w-full grid-cols-3 gap-3">
+    <ul
+      aria-label={t('profile.figures')}
+      className="grid w-full grid-cols-3 gap-3 large-text:grid-cols-1"
+    >
       <li className="min-w-0">
         <Link to="/profile/streak" className={cn(TILE, TILE_LINK)}>
           <TileFace

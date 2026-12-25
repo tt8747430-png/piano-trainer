@@ -24,7 +24,7 @@ export function TempoSteps({
         aria-label={name}
         title={name}
         onClick={() => onStep(by)}
-        className="h-11 w-13 min-w-9 shrink rounded-pill bg-muted text-subhead font-semibold tabular-nums transition-colors hover:bg-muted-foreground/15"
+        className="h-11 w-13 min-w-9 large-text:w-auto large-text:flex-1 shrink rounded-pill bg-muted text-subhead font-semibold tabular-nums transition-colors hover:bg-muted-foreground/15"
       >
         {by < 0 ? `−${-by}` : `+${by}`}
       </button>
@@ -35,11 +35,11 @@ export function TempoSteps({
       <p aria-hidden className="text-subhead/[normal] text-muted-foreground">
         {mark ? `${mark} · ${t('metronome.bpm')}` : t('metronome.bpm')}
       </p>
-      <div className="flex w-full items-center justify-between gap-1.5 narrow-phone:gap-1 min-[25rem]:gap-2">
+      <div className="flex w-full items-center justify-between gap-1.5 narrow-phone:gap-1 large-text:flex-wrap min-[25rem]:gap-2">
         {STEPS.slice(0, 2).map(step)}
         <p
           className={cn(
-            'min-w-[1.75em] narrow-phone:min-w-0 shrink-0 text-center font-bold tracking-figures tabular-nums',
+            'min-w-[1.75em] narrow-phone:min-w-0 large-text:order-first large-text:basis-full shrink-0 text-center font-bold tracking-figures tabular-nums',
             size === 'large'
               ? 'text-[4.5rem]/natural narrow-phone:text-[3.75rem]/natural lg:text-[7.5rem]/natural'
               : 'text-[2.5rem]/natural',

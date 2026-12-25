@@ -25,7 +25,7 @@ const GOOGLE = (
   </svg>
 )
 
-const PILL = 'h-12.5 gap-2.5 rounded-pill border-border font-semibold'
+const PILL = 'h-12.5 gap-2.5 rounded-pill border-border font-semibold large-text:text-[5.5vw]'
 
 export function SocialButtons({
   online,

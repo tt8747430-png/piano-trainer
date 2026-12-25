@@ -5,6 +5,8 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [large-text] Every main screen with the browser's letters at 150% and 200%, phone and laptop: nothing cut off, covered or out of reach
+- [x] [night-walk] Every main screen by Night, phone and laptop: contrast measured, nothing left in Day colours, the score and the 3D piano readable
 - [x] [keyboard-walk] The app used with the keyboard alone on a laptop: every main screen reached and left, nothing skipped or trapped, the focus always seen
 - [x] [offline-walk] The app used without a connection: every main screen, a song, a lesson, sounds, the editor; reopened offline; what needs the network says so
 - [x] [bad-links] Every page opened from a wrong or old address: bad ids, bad values, missing parts; each one opens or says what is wrong, none crashes

@@ -2,6 +2,7 @@
 @custom-variant landscape-phone (@media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px));
 @custom-variant small-phone (@media (max-width: 24.374rem));
 @custom-variant narrow-phone (@media (max-width: 22.499rem));
+@custom-variant large-text (@media (max-width: 18rem));
 @custom-variant focus-mode (&:is([data-sidebar=focus] *));
 @custom-variant hover {
   @media (hover: hover) and (pointer: fine) {

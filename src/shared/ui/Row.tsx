@@ -86,7 +86,13 @@ export function RowFace({
           <TileMark numeral={numeral} paint={paint} large={place} className={tint} />
         )
       ) : null}
-      <span className={value ? 'max-w-[65%] min-w-min flex-[1_4_auto]' : 'min-w-0 flex-1'}>
+      <span
+        className={
+          value
+            ? 'max-w-[65%] min-w-min flex-[1_4_auto] large-text:max-w-none large-text:min-w-0 large-text:flex-1'
+            : 'min-w-0 flex-1'
+        }
+      >
         {info ? (
           <span className="flex items-center gap-1">
             {name}
@@ -130,7 +136,7 @@ export function RowFace({
           {' '}
           <span
             data-slot="row-value"
-            className="ms-auto line-clamp-2 min-w-min text-end text-muted-foreground"
+            className="ms-auto line-clamp-2 min-w-min text-end text-muted-foreground large-text:order-last large-text:basis-full large-text:text-start"
           >
             {value}
           </span>
@@ -211,7 +217,7 @@ function useRoom(size: RowSize) {
   const compact = surface === 'band' || surface === 'panel'
   return {
     room: cn(
-      'flex w-full min-w-0 items-center text-start text-foreground no-underline',
+      'flex w-full min-w-0 items-center text-start text-foreground no-underline large-text:gap-y-0 large-text:has-[>[data-slot=row-value]]:flex-wrap',
       ROOM[compact ? 'compact' : size],
       surface === 'page' || surface === 'grid' ? 'rounded-card' : 'rounded-none',
     ),

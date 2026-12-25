@@ -96,11 +96,11 @@ export function CircleOfFifthsPage() {
       >
         <h2
           aria-live="polite"
-          className="max-w-[27cqw] font-display text-2xl leading-[1.05] font-bold tracking-title text-balance landscape-phone:text-xl lg:text-[2.25rem]"
+          className="max-w-[27cqw] font-display text-2xl large-text:text-[7cqw] leading-[1.05] font-bold tracking-title text-balance landscape-phone:text-xl lg:text-[2.25rem]"
         >
           {name(key)}
         </h2>
-        <p className="text-footnote leading-natural text-muted-foreground landscape-phone:max-w-[30cqw] landscape-phone:text-xs landscape-phone:text-balance lg:text-subhead">
+        <p className="text-footnote leading-natural text-muted-foreground large-text:max-w-[30cqw] large-text:text-[4cqw] large-text:text-balance landscape-phone:max-w-[30cqw] landscape-phone:text-xs landscape-phone:text-balance lg:text-subhead">
           {signature}
         </p>
       </KeyWheel>
