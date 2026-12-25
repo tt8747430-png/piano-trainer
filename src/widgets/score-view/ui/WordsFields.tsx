@@ -20,21 +20,32 @@ import {
 } from '@/shared/lib/music'
 import { useMarkDispatch } from '../model/use-mark-dispatch'
 import { useFieldText } from '../model/use-field-text'
+import { useWriteOnLeave } from '../model/use-write-on-leave'
 import { SheetField } from './SheetField'
 
 const placeOf = (state: EditorState) => `${state.layer} ${state.caret}`
 
+function useWritingClose(at: string, write: () => void): () => void {
+  const { store, view } = useScoreEditorContext()
+  const closing = useWriteOnLeave(() => {
+    if (placeOf(store.getState()) === at) write()
+  })
+  return () => {
+    write()
+    closing()
+    view.openField(null)
+  }
+}
+
 export function TextField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
-  const { view } = useScoreEditorContext()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState((state) => marksForField(state)?.text ?? '')
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
-  const close = () => {
+  const close = useWritingClose(at, () => {
     if (text.trim() !== shown) markDispatch({ type: 'text', text })
-    view.openField(null)
-  }
+  })
   return (
     <SheetField
       kind="text"
@@ -53,15 +64,13 @@ export function TextField({ anchor }: { anchor: HTMLElement | null }) {
 
 export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
-  const { view } = useScoreEditorContext()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState((state) => marksForField(state)?.figures ?? '')
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
-  const close = () => {
+  const close = useWritingClose(at, () => {
     if (text.trim() !== shown) markDispatch({ type: 'figures', text })
-    view.openField(null)
-  }
+  })
   return (
     <SheetField
       kind="figures"
@@ -128,7 +137,6 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
   const {
     actions: { dispatch },
     store,
-    view,
   } = useScoreEditorContext()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(dynamicCode)
@@ -196,9 +204,9 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
         single.words !== marksForField(store.getState())?.dynamicWords
       )
         markDispatch({ type: 'mark', mark: { kind: 'dynamic', ...single } })
-      return
     }
   }
+  const close = useWritingClose(at, write)
   return (
     <SheetField
       kind="dynamic"
@@ -209,14 +217,8 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
       onText={setText}
       at={at}
       maxLength={40}
-      onGo={() => {
-        write()
-        view.openField(null)
-      }}
-      onClose={() => {
-        write()
-        view.openField(null)
-      }}
+      onGo={close}
+      onClose={close}
     />
   )
 }

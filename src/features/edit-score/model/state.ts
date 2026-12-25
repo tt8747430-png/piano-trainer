@@ -187,7 +187,7 @@ export type ClipEdit =
 export type CaretMove = 'step' | 'bar' | 'system' | 'end'
 
 export type EditorAction =
-  | { readonly type: 'layer'; readonly layer: Layer }
+  | { readonly type: 'layer'; readonly layer: Layer; readonly tick?: Tick }
   | { readonly type: 'value'; readonly value: ChosenValue['value']; readonly retime?: boolean }
   | { readonly type: 'dot'; readonly dots?: Dots }
   | { readonly type: 'cycleDots' }

@@ -1,0 +1,118 @@
+import { expect, it } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import { barsOf, readDraft } from '@/entities/piece'
+import {
+  createEditorStore,
+  ScoreEditorContext,
+  type SheetField,
+  verseText,
+} from '@/features/edit-score'
+import { editorValue } from '@/features/edit-score/testing/editor-value'
+import { allLocalesReady } from '@/shared/i18n'
+import '@/styles/index.css'
+import { FieldDocked } from './field-docked'
+import { OpenField } from './OpenField'
+
+await allLocalesReady()
+
+const opened = async (field: SheetField) => {
+  const store = createEditorStore(
+    readDraft({
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C'],
+      hands: { rh: 'C5/1 D5/1 E5/1 F5/1', lh: 'C3/4' },
+    }),
+    () => undefined,
+  )
+  store.dispatch({ type: 'place', tick: 0, layer: field.kind === 'chord' ? 'chords' : 'rh' })
+  const value = editorValue(store, { field, openField: () => undefined })
+  const screen = await render(
+    <ScoreEditorContext value={value}>
+      <FieldDocked value>
+        <OpenField anchor={null} />
+      </FieldDocked>
+    </ScoreEditorContext>,
+  )
+  const input = page.getByRole(field.kind === 'chord' ? 'combobox' : 'textbox')
+  await expect.element(input).toBeVisible()
+  await expect.element(input).toHaveFocus()
+  const inserted = (text: string) => document.execCommand('insertText', false, text)
+  return { store, screen, input, inserted }
+}
+
+type Entry = Awaited<ReturnType<typeof opened>>
+const words = ({ store }: Entry) => verseText(store.getState().draft, 0)
+const chords = ({ store }: Entry) =>
+  barsOf(store.getState().draft).flatMap(({ bar }) => bar.chords).length
+const fingers = ({ store }: Entry) =>
+  store.getState().draft.hands.rh.map((n) => [n.finger, n.marks?.fingerTo])
+
+it('goes on when a phone’s keyboard inserts the space, hyphen or underscore', async () => {
+  const entry = await opened({ kind: 'lyrics', verse: 0 })
+  for (const piece of ['Twin', '-', 'kle', ' ', 'star', '_']) {
+    entry.inserted(piece)
+    await new Promise((done) => setTimeout(done, 30))
+  }
+  expect(words(entry)).toBe('Twin- kle star_')
+})
+
+it('gives each word inserted at once its own note', async () => {
+  const entry = await opened({ kind: 'lyrics', verse: 0 })
+  entry.inserted('Twin-kle star')
+  await expect.element(entry.input).toHaveValue('star')
+  expect(words(entry)).toBe('Twin- kle')
+})
+
+it('keeps a chosen word when the space goes on from it', async () => {
+  const entry = await opened({ kind: 'lyrics', verse: 0 })
+  await userEvent.keyboard('la {ArrowLeft}')
+  await expect.element(entry.input).toHaveValue('la')
+  entry.inserted(' ')
+  await expect.element(entry.input).toHaveValue('')
+  expect(words(entry)).toBe('la')
+})
+
+it('goes on along the chord row when the space is inserted', async () => {
+  const entry = await opened({ kind: 'chord' })
+  entry.inserted('F ')
+  await expect.element(entry.input).toHaveValue('')
+  entry.inserted('G7 ')
+  await expect.element(entry.input).toHaveValue('')
+  expect(chords(entry)).toBe(2)
+})
+
+it('has the keys for fingering that a phone’s number pad lacks', async () => {
+  const entry = await opened({ kind: 'fingering' })
+  await userEvent.keyboard('2')
+  await page.getByRole('button', { name: 'Finger substitution' }).click()
+  await userEvent.keyboard('1')
+  await page.getByRole('button', { name: 'Next note' }).click()
+  await userEvent.keyboard('3')
+  await page.getByRole('button', { name: 'Previous note' }).click()
+  await expect.element(entry.input).toHaveValue('2-1')
+  expect(fingers(entry).slice(0, 2)).toEqual([
+    [2, 1],
+    [3, undefined],
+  ])
+})
+
+it.each([
+  { field: { kind: 'lyrics', verse: 0 }, typed: 'la', kept: words, is: 'la' },
+  { field: { kind: 'fingering' }, typed: '4', kept: (e: Entry) => fingers(e)[0]?.[0], is: 4 },
+  {
+    field: { kind: 'text' },
+    typed: 'dolce',
+    kept: (e: Entry) => e.store.getState().draft.hands.rh[0]?.marks?.text,
+    is: 'dolce',
+  },
+] as const)('keeps what was typed when the page is left: $field.kind', async (each) => {
+  const entry = await opened(each.field)
+  await userEvent.keyboard(each.typed)
+  await expect.element(entry.input).toHaveValue(each.typed)
+  await entry.screen.unmount()
+  expect(each.kept(entry)).toBe(each.is)
+})

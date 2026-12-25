@@ -17,6 +17,8 @@ import {
 import { builderOf } from '../model/chord-builder'
 import { useFieldText } from '../model/use-field-text'
 import { ChordBuilder } from './ChordBuilder'
+import { typedStops } from '../model/typed-stops'
+import { useWriteOnLeave } from '../model/use-write-on-leave'
 import { SheetField } from './SheetField'
 
 const SHOWN = 6
@@ -26,6 +28,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   const spell = useNoteSpelling()
   const {
     actions: { dispatch },
+    store,
     view,
   } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
@@ -36,12 +39,14 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const typed = text.trim()
 
-  const write = (): boolean => {
-    if (typed === shown) return true
-    const previous = caret > 0 ? chordAt(draft, caret - 1) : undefined
-    const chord = typed === '' ? NO_CHORD_ENTRY : readChordEntry(rootsInCapitals(typed), previous)
+  const write = (symbol = typed): boolean => {
+    const { draft: music, caret: tick } = store.getState()
+    const before = chordWrittenAt(music, tick)
+    if (symbol === (before ? chordSymbol(before) : '')) return true
+    const previous = tick > 0 ? chordAt(music, tick - 1) : undefined
+    const chord = symbol === '' ? NO_CHORD_ENTRY : readChordEntry(rootsInCapitals(symbol), previous)
     if (chord === NO_CHORD_ENTRY) {
-      if (written) dispatch({ type: 'delete' })
+      if (before) dispatch({ type: 'delete' })
       return true
     }
     if (!chord) return false
@@ -53,6 +58,10 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
     if (!write()) markWrong()
     else dispatch({ type: 'move', by, direction })
   }
+  const closing = useWriteOnLeave(() => {
+    const { layer, caret: tick } = store.getState()
+    if (layer === 'chords' && String(tick) === at) write()
+  })
   const choose = (chord: Chord) => {
     dispatch({ type: 'chord', chord })
     dispatch({ type: 'move', by: 'step', direction: 1 })
@@ -80,9 +89,26 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
     else return false
     return true
   }
+  const placeNow = () => {
+    const { draft: music, caret: tick } = store.getState()
+    const chord = chordWrittenAt(music, tick)
+    return { at: String(tick), shown: chord ? chordSymbol(chord) : '' }
+  }
   const typeText = (next: string) => {
     setActive(null)
-    setText(next)
+    const stops = typedStops(text, next, ' ')
+    if (!stops) {
+      setText(next)
+      return
+    }
+    for (const { text: symbol } of stops.entries) {
+      if (!write(symbol.trim())) {
+        markWrong({ ...placeNow(), text: symbol })
+        return
+      }
+      dispatch({ type: 'move', by: 'step', direction: 1 })
+    }
+    if (stops.rest !== '') setText(stops.rest, placeNow())
   }
   return (
     <SheetField
@@ -105,7 +131,10 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
       }
       onClose={() => {
         if (!write() && !wrong) markWrong()
-        else view.openField(null)
+        else {
+          closing()
+          view.openField(null)
+        }
       }}
     >
       {builder ? (

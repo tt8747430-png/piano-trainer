@@ -52,6 +52,16 @@ export function asOneStep(before: EditorState, after: EditorState): EditorState 
   return { ...after, past: [...before.past, snapshotOf(before)].slice(-HISTORY), future: [] }
 }
 
+const fromTheNotes = (state: EditorState, back: Snapshot): Partial<Snapshot> =>
+  back.layer === 'chords' && state.layer !== 'chords'
+    ? {
+        layer: state.layer,
+        caret: placed(back.draft, state.layer, state.caret),
+        selection: null,
+        chordNote: null,
+      }
+    : {}
+
 export const dragBase = (state: EditorState, joins: boolean): Draft =>
   joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
 
@@ -63,6 +73,7 @@ export function undone(state: EditorState, direction: 'undo' | 'redo'): EditorSt
   return {
     ...state,
     ...back,
+    ...fromTheNotes(state, back),
     past: direction === 'undo' ? state.past.slice(0, -1) : [...state.past, now],
     future: direction === 'undo' ? [now, ...state.future] : state.future.slice(1),
     struck: null,

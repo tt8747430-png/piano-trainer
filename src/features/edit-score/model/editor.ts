@@ -768,7 +768,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         ...state,
         slashInput: false,
         layer: action.layer,
-        caret: placed(draft, action.layer, caret),
+        caret: placed(draft, action.layer, action.tick ?? caret),
         selection: null,
         chordNote: null,
         struck: null,

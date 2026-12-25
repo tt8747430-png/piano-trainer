@@ -1326,6 +1326,7 @@
   "back": "Previous note",
   "on": "Next note",
   "fingering": "Fingering",
+  "fingerSubstitution": "Finger substitution",
   "tooManyFingers": "More fingerings than notes at this position.",
   "chord": {
     "symbol": "Chord symbol",

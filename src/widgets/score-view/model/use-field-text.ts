@@ -9,7 +9,9 @@ export function useFieldText(shown: string, at: string) {
   return {
     text: here.text,
     wrong: here.wrong,
-    setText: (text: string) => setTyped({ at, shown, text, wrong: false }),
-    markWrong: () => setTyped({ ...here, wrong: true }),
+    setText: (text: string, place: { at: string; shown: string } = { at, shown }) =>
+      setTyped({ ...place, text, wrong: false }),
+    markWrong: (typed: { at: string; shown: string; text: string } = here) =>
+      setTyped({ ...typed, wrong: true }),
   }
 }

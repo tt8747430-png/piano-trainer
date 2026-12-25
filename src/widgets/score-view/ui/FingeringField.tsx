@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, Minus } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
@@ -10,6 +11,10 @@ import {
 } from '@/features/edit-score'
 import { FINGERS, type Finger } from '@/shared/lib/music'
 import { useFieldText } from '../model/use-field-text'
+import { typedStops } from '../model/typed-stops'
+import { useWriteOnLeave } from '../model/use-write-on-leave'
+import { FieldButton } from './FieldButton'
+import { useFieldDocked } from './field-docked'
 import { SheetField } from './SheetField'
 
 const typedFingers = (text: string) => text.replace(/[^1-5 -]/g, '')
@@ -39,6 +44,7 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
     actions: { dispatch },
     view,
   } = useScoreEditorContext()
+  const docked = useFieldDocked()
   const notes = useEditorState(useShallow(fingeredAt))
   const at = useEditorState((state) => `${state.layer} ${state.caret} ${state.chordNote}`)
   const under = useEditorState((state) => state.layer === 'lh')
@@ -47,16 +53,16 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
     .join(' ')
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
 
-  const write = (): boolean => {
-    const { fingers, swaps } = fingersOf(text)
+  const write = (typed = text): boolean => {
+    const { fingers, swaps } = fingersOf(typed)
     if (fingers.map((finger, at) => fingerText(finger, swaps[at] ?? undefined)).join(' ') === shown)
       return true
     if (fingers.length > notes.length) return false
     dispatch({ type: 'fingers', fingers, swaps })
     return true
   }
-  const go = (direction: -1 | 1) => {
-    if (!write()) {
+  const go = (direction: -1 | 1, typed = text) => {
+    if (!write(typed)) {
       markWrong()
       return
     }
@@ -65,12 +71,24 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
     const next = startNear(notesOf(draft, layer), caret, direction)
     if (next !== null) dispatch({ type: 'place', tick: next, layer })
   }
+  const separates = (typed: string) => {
+    const { length } = fingersOf(typed).fingers
+    return length > 0 && length < notes.length
+  }
   const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
-    const typed = fingersOf(text).fingers.length
-    if (key !== ' ' || (typed > 0 && typed < notes.length)) return false
+    if (key !== ' ' || separates(text)) return false
     go(shiftKey ? -1 : 1)
     return true
   }
+  const onText = (next: string) => {
+    const [ended] = typedStops(text, next, ' ')?.entries ?? []
+    if (ended && !separates(ended.text)) go(1, ended.text)
+    else setText(typedFingers(next))
+  }
+  const closing = useWriteOnLeave(() => {
+    const { layer, caret, chordNote } = store.getState()
+    if (`${layer} ${caret} ${chordNote}` === at) write()
+  })
   return (
     <SheetField
       kind="fingering"
@@ -78,15 +96,37 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
       under={under}
       label={t('fingering')}
       text={text}
-      onText={(next) => setText(typedFingers(next))}
+      onText={onText}
       at={at}
       error={wrong ? t('tooManyFingers') : undefined}
       onGo={go}
       onKey={onKey}
       onClose={() => {
         if (!write() && !wrong) markWrong()
-        else view.openField(null)
+        else {
+          closing()
+          view.openField(null)
+        }
       }}
+      beside={
+        docked ? (
+          <>
+            <FieldButton
+              label={t('fingerSubstitution')}
+              disabled={!/(^|[^-])[1-5]$/.test(text)}
+              onClick={() => setText(`${text}-`)}
+            >
+              <Minus aria-hidden />
+            </FieldButton>
+            <FieldButton label={t('back')} onClick={() => go(-1)}>
+              <ChevronLeft aria-hidden />
+            </FieldButton>
+            <FieldButton label={t('on')} onClick={() => go(1)}>
+              <ChevronRight aria-hidden />
+            </FieldButton>
+          </>
+        ) : undefined
+      }
     />
   )
 }

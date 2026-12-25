@@ -1,0 +1,72 @@
+import type { ScoreEditorValue } from '../model/editor-context'
+import { TAKES_PAGE } from '../model/editor-takes'
+import type { EditorStore } from '../model/store'
+
+const nothing = () => undefined
+
+export function editorValue(
+  store: EditorStore,
+  view: Pick<ScoreEditorValue['view'], 'field' | 'openField'>,
+): ScoreEditorValue {
+  return {
+    store,
+    takes: {
+      pieceId: 'song',
+      stage: 'idle',
+      progress: { subscribe: () => nothing, current: () => null },
+      fromBar: 0,
+      open: false,
+      page: TAKES_PAGE,
+      show: nothing,
+      asked: false,
+      answered: nothing,
+      record: nothing,
+      recall: nothing,
+      stop: nothing,
+      write: () => null,
+      download: nothing,
+      remove: () => nothing,
+    },
+    heard: null,
+    transport: {
+      speed: 1,
+      setSpeed: nothing,
+      click: false,
+      setClick: nothing,
+      looping: false,
+      toggleLoop: nothing,
+    },
+    actions: {
+      dispatch: (action) => store.dispatch(action),
+      play: nothing,
+      togglePlay: nothing,
+      replay: nothing,
+      goToStart: nothing,
+      close: nothing,
+      dismissUnsaved: nothing,
+      goToBar: nothing,
+      run: () => false,
+      keysType: () => nothing,
+    },
+    view: {
+      chordSymbols: true,
+      lyrics: true,
+      fingers: true,
+      menu: false,
+      setMenu: nothing,
+      credits: null,
+      setCredits: nothing,
+      layout: 'panorama',
+      own: null,
+      hidden: [],
+      goingTo: false,
+      setGoingTo: nothing,
+      lasso: false,
+      setLasso: nothing,
+      dialog: null,
+      setDialog: nothing,
+      ...view,
+    },
+    meta: { id: 'song', title: 'Song', playing: false, kind: 'song', unsaved: false },
+  }
+}

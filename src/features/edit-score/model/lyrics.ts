@@ -132,6 +132,26 @@ function withLyrics(
       )
 }
 
+function heldTo(
+  sung: readonly DraftNote[],
+  verse: number,
+  index: number,
+  notes: number,
+): Map<number, NoteLyrics | undefined> {
+  const from = sung.slice(0, index).findLastIndex((n) => (n.lyrics?.[verse] ?? null) !== null)
+  const syllable = sung[from]?.lyrics?.[verse]
+  if (!syllable) return new Map()
+  const last = Math.min(index + notes, sung.length) - 1
+  return new Map(
+    sung
+      .slice(from, last + 1)
+      .map((n, i) => [
+        from + i,
+        withVerse(n.lyrics, verse, i === 0 ? { ...syllable, held: last - from } : null),
+      ]),
+  )
+}
+
 export function setSyllable(
   draft: Draft,
   tick: Tick,
@@ -142,6 +162,8 @@ export function setSyllable(
   const sung = sungOf(draft, line)
   const index = sung.findIndex((n) => n.startTick === tick)
   if (index < 0) return draft
+  if (/^_+$/.test(text.trim()))
+    return withLyrics(draft, line, heldTo(sung, verse, index, text.trim().length))
   const [syllable = null, ...held] = readLyrics(text)
   return withLyrics(
     draft,

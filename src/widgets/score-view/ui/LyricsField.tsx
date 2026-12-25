@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp, Languages, TextQuote } from 'lucide-react'
 import { fullLayout } from '@/entities/piece'
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   caretLine,
@@ -11,47 +11,20 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { Button } from '@/shared/ui/primitives/button'
 import { useFieldText } from '../model/use-field-text'
+import { typedStops } from '../model/typed-stops'
+import { useWriteOnLeave } from '../model/use-write-on-leave'
+import { FieldButton } from './FieldButton'
 import { SheetField } from './SheetField'
 import { VerseDialog } from './VerseDialog'
 
-const MARKS = new Set(['-', '_'])
-
-function VerseStep({
-  label,
-  disabled = false,
-  pressed,
-  onClick,
-  children,
-}: {
-  label: string
-  disabled?: boolean
-  pressed?: boolean
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      aria-pressed={pressed}
-      title={label}
-      disabled={disabled}
-      onPointerDown={(event) => event.preventDefault()}
-      onClick={onClick}
-      className="rounded-control"
-    >
-      {children}
-    </Button>
-  )
-}
+const STOPS = ' -_'
 
 export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; verse: number }) {
   const { t } = useTranslation('editor')
   const {
     actions: { dispatch },
+    store,
     view,
   } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
@@ -63,14 +36,28 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
   const count = verseCount(draft, line)
   const at = `${caret} ${verse}`
   const { text, setText } = useFieldText(shown, at)
+  const placeNow = () => {
+    const { draft: written, caret: tick } = store.getState()
+    return { at: `${tick} ${verse}`, shown: syllableAt(written, tick, verse, line) }
+  }
   const save = (typed = text) => {
-    if (sungAt(draft, caret, line) && typed.trim() !== shown)
+    const { draft: written, caret: tick } = store.getState()
+    if (sungAt(written, tick, line) && typed.trim() !== placeNow().shown)
       dispatch({ type: 'syllable', verse, text: typed })
   }
   const go = (direction: -1 | 1, typed = text) => {
     save(typed)
-    const next = sungNear(draft, caret, direction, line)
+    const { draft: written, caret: tick } = store.getState()
+    const next = sungNear(written, tick, direction, line)
     if (next !== null) dispatch({ type: 'place', tick: next, layer })
+  }
+  const closing = useWriteOnLeave(() => {
+    if (placeNow().at === at) save()
+  })
+  const close = () => {
+    save()
+    closing()
+    view.openField(null)
   }
   const [whole, setWhole] = useState(false)
   const translations = fullLayout(draft.layouts.score).translations
@@ -89,12 +76,35 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
     save()
     view.openField({ kind: 'lyrics', verse: Math.max(0, Math.min(next, count)) })
   }
+  const stopAt = (stop: string, typed: string): boolean => {
+    const word = typed.trim()
+    if (stop === ' ' || (stop === '-' && (word === '' || word.endsWith('-')))) go(1, typed)
+    else if (word.endsWith('_')) return false
+    else go(1, `${word}${stop}`)
+    return true
+  }
+  const onText = (next: string) => {
+    const typed = typedStops(text, next, STOPS)
+    if (!typed) {
+      setText(next)
+      return
+    }
+    for (const { text: word, stop } of typed.entries) {
+      const from = store.getState().caret
+      if (!stopAt(stop, word)) {
+        setText(next)
+        return
+      }
+      if (store.getState().caret === from) return
+    }
+    if (typed.rest !== '') setText(typed.rest, placeNow())
+  }
   const onKey = ({ key, shiftKey, altKey }: KeyboardEvent<HTMLInputElement>): boolean => {
     if (key === ' ' && altKey) return false
-    if (key === ' ') go(shiftKey ? -1 : 1)
+    if (key === ' ' && shiftKey) go(-1)
     else if (key === 'ArrowDown') toVerse(verse + 1)
     else if (key === 'ArrowUp') toVerse(verse - 1)
-    else if (MARKS.has(key) && text.trim() !== '' && !text.endsWith('_')) go(1, text + key)
+    else if (key.length === 1 && STOPS.includes(key)) return stopAt(key, text)
     else return false
     return true
   }
@@ -105,34 +115,31 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
         anchor={anchor}
         label={t('lyrics.field')}
         text={text}
-        onText={setText}
+        onText={onText}
         at={at}
         onGo={go}
         onKey={onKey}
-        onClose={() => {
-          save()
-          view.openField(null)
-        }}
+        onClose={close}
         beside={
           <>
-            <VerseStep
+            <FieldButton
               label={t('lyrics.previousVerse')}
               disabled={verse === 0}
               onClick={() => toVerse(verse - 1)}
             >
               <ChevronUp aria-hidden />
-            </VerseStep>
-            <VerseStep
+            </FieldButton>
+            <FieldButton
               label={t('lyrics.nextVerse')}
               disabled={verse >= count}
               onClick={() => toVerse(verse + 1)}
             >
               <ChevronDown aria-hidden />
-            </VerseStep>
-            <VerseStep label={t('lyrics.translation')} pressed={translated} onClick={translate}>
+            </FieldButton>
+            <FieldButton label={t('lyrics.translation')} pressed={translated} onClick={translate}>
               <Languages aria-hidden />
-            </VerseStep>
-            <VerseStep
+            </FieldButton>
+            <FieldButton
               label={t('lyrics.wholeVerse', { n: verse + 1 })}
               onClick={() => {
                 save()
@@ -140,7 +147,7 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
               }}
             >
               <TextQuote aria-hidden />
-            </VerseStep>
+            </FieldButton>
           </>
         }
       />
@@ -149,6 +156,7 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
           verse={verse}
           onClose={() => {
             setWhole(false)
+            closing()
             view.openField(null)
           }}
         />
