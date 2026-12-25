@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useClearsToast, WindowHeader } from '@/shared/ui'
 import { Dialog, DialogContent } from '@/shared/ui/primitives/dialog'
@@ -19,10 +19,13 @@ export function SettingsDialog({
   const place = settingsPlaceOf(settingsPageAt(path))
   const [counts, setCounts] = useState<AdminCounts>({})
   const dialog = useMemo(() => ({ path, showCounts: setCounts }), [path])
+  const popup = useRef<HTMLDivElement>(null)
   useClearsToast(true)
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent
+        ref={popup}
+        initialFocus={popup}
         showCloseButton={false}
         className="flex h-(--window-height) w-[min(60rem,calc(100vw-10rem))] max-w-none flex-col gap-0 overflow-hidden rounded-sheet bg-card p-0 text-base text-foreground window-shadow sm:max-w-none"
       >

@@ -22,7 +22,7 @@ export const weekdaySaid = (at: string | number | Date, locale: string): string 
   said(at, locale, { weekday: 'long', day: 'numeric', month: 'long' })
 
 export const dateSaid = (at: string | number | Date, locale: string): string =>
-  said(at, locale, { dateStyle: 'long' })
+  said(at, locale, { dateStyle: 'long' }).replace(/г\.$/, 'года')
 
 export const momentSaid = (at: string | number | Date, locale: string): string =>
   said(at, locale, { dateStyle: 'medium', timeStyle: 'short' })
