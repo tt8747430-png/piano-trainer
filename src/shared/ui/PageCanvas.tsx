@@ -123,10 +123,11 @@ export function PageCanvas({
     if (screen.width <= 0 || sheet.width <= 0) return
     const whole = fitWidth(sheet, column, screen, { right, line: tallestLine(content.current) })
     setFitted(whole.zoom)
-    show(leastZoom !== undefined && leastZoom > whole.zoom ? { ...whole, zoom: leastZoom } : whole)
-    const line = revealed.current?.isConnected
-      ? revealed.current
-      : content.current?.querySelector(SLOT_HOOK.is('sheet-system'))
+    const next = { ...whole, zoom: Math.max(leastZoom ?? 0, whole.zoom) }
+    const held = revealed.current?.isConnected ? revealed.current : null
+    const { x, zoom: was } = view.current
+    show(held && column === undefined ? { ...next, x: (x * next.zoom) / was } : next)
+    const line = held ?? content.current?.querySelector(SLOT_HOOK.is('sheet-system'))
     if (line) bring(line)
   }, [show, sheet, column, screen, right, bring, leastZoom])
 

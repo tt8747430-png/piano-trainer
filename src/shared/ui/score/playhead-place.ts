@@ -26,6 +26,32 @@ export function playheadSpan(layout: Pick<ScoreLayout, 'staffTop' | 'staffBottom
   return { top: layout.staffTop, height: layout.staffBottom - layout.staffTop }
 }
 
+interface Edges {
+  readonly left: number
+  readonly right: number
+  readonly top: number
+  readonly bottom: number
+}
+
+export function turnedTo(
+  mark: Edges,
+  view: Pick<Edges, 'left' | 'right'>,
+  system: Pick<Edges, 'left' | 'right'>,
+): Edges | null {
+  const quarter = (view.right - view.left) / 4
+  const near = {
+    late: mark.left > view.right - quarter && system.right > view.right,
+    early: mark.left < view.left + quarter / 2 && system.left < view.left,
+  }
+  if (!near.late && !near.early) return null
+  return {
+    left: Math.max(mark.left - quarter, system.left),
+    right: Math.min(mark.left + 3 * quarter, system.right),
+    top: mark.top,
+    bottom: mark.bottom,
+  }
+}
+
 export function followScroll(x: number, view: { left: number; width: number }): number | null {
   if (x >= view.left + view.width / 4 && x <= view.left + (view.width * 3) / 4) return null
   return Math.max(0, x - view.width / 4)

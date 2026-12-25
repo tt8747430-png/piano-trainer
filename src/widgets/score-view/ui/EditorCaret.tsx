@@ -1,7 +1,8 @@
 import { use, useEffect, useRef } from 'react'
 import { type Layer } from '@/entities/piece'
 import type { Tick } from '@/shared/lib/music'
-import { caretLine, ScoreMark, type ScoreLayout, type Span } from '@/shared/ui/score'
+import { useCanvasReveal } from '@/shared/ui'
+import { caretLine, ScoreMark, turnedTo, type ScoreLayout, type Span } from '@/shared/ui/score'
 import { CaretShown } from '../model/caret-shown'
 import { staffOfLayer } from '../model/system-music'
 import { closestOf, SLOT_HOOK } from '@/shared/lib'
@@ -45,22 +46,25 @@ export function EditorCaret({
   const staff = staffOfLayer(layout.staves, layer)
   const onStaff = layer !== 'chords' && staff
   const box = caretLine(layout, tick, onStaff ? [staff.staff] : [], onStaff ? staff : chords)
-  const { left } = box
+  const reveal = useCanvasReveal()
   const caret = useRef<HTMLDivElement>(null)
   const drawn = use(CaretShown)
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const line = closestOf(caret.current, SLOT_HOOK.is('sheet-system'), HTMLElement)
-      if (!line) return
-      const margin = line.clientWidth / 4
-      if (
-        left < line.scrollLeft + margin / 2 ||
-        left > line.scrollLeft + line.clientWidth - margin / 2
+      const mark = caret.current
+      const system = closestOf(mark, SLOT_HOOK.is('sheet-system'), HTMLElement)
+      const canvas = closestOf(mark, SLOT_HOOK.is('page-canvas'), HTMLElement)
+      if (!reveal || !mark || !system || !canvas) return
+      const turned = turnedTo(
+        mark.getBoundingClientRect(),
+        canvas.getBoundingClientRect(),
+        system.getBoundingClientRect(),
       )
-        line.scrollLeft = Math.max(0, left - margin)
+      if (turned) reveal(turned)
+      reveal(mark)
     })
     return () => cancelAnimationFrame(frame)
-  }, [left])
+  }, [reveal, box.left, box.top, box.height])
   const shown = useRef(false)
   useEffect(() => {
     const frame = requestAnimationFrame(() => {

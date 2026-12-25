@@ -3,7 +3,7 @@ import { cn, SLOT_HOOK, useScrollMotion } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { useCanvasReveal, useFollowPlayhead } from '../canvas-reveal'
 import type { ScoreLayout } from './layout'
-import { followScroll, playheadSpan, playheadX } from './playhead-place'
+import { followScroll, playheadSpan, playheadX, turnedTo } from './playhead-place'
 import { MARK_CLASS } from './selection'
 import { soundingHeads } from './sounding'
 
@@ -109,18 +109,12 @@ export function Playhead({
     const canvas = element?.closest(SLOT_HOOK.is('page-canvas'))
     const shown = element?.closest(SLOT_HOOK.is('sheet-system'))
     if (!follow || !reveal || !element || !canvas || !shown) return
-    const view = canvas.getBoundingClientRect()
-    const box = element.getBoundingClientRect()
-    const after = shown.getBoundingClientRect().right
-    const quarter = view.width / 4
-    if (box.left > view.right - quarter && after > view.right)
-      reveal({
-        left: box.left - quarter,
-        right: Math.min(box.left + 3 * quarter, after),
-        top: box.top,
-        bottom: box.bottom,
-      })
-    else if (box.right < view.left) reveal(element)
+    const turned = turnedTo(
+      element.getBoundingClientRect(),
+      canvas.getBoundingClientRect(),
+      shown.getBoundingClientRect(),
+    )
+    if (turned) reveal(turned)
   }, [follow, reveal, x])
 
   return (
