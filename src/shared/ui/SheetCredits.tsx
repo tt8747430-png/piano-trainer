@@ -113,14 +113,14 @@ export function PageCredits({
           )}
           style={{ paddingTop: phone ? PHONE_HEAD_GAP : PAGE_HEAD_GAP }}
         >
-          <p className="wrap-break-word">
+          <p className="wrap-break-word text-balance">
             {words.map((part) => (
               <span key={part.field} className="block">
                 <Part part={part} edit={edit} />
               </span>
             ))}
           </p>
-          <p className="text-end wrap-break-word">
+          <p className="text-end text-balance wrap-break-word">
             {music.map((part) => (
               <span key={part.field} className="block">
                 <Part part={part} edit={edit} />

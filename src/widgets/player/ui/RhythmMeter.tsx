@@ -151,7 +151,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
             </span>
           </>
         ) : (
-          <span className="text-subhead font-normal text-muted-foreground">
+          <span className="pb-1 text-center text-subhead font-normal text-balance text-muted-foreground">
             {t('rhythm.ready')}
           </span>
         )}

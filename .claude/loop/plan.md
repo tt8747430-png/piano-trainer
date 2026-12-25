@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [fresh-look-5] A learner's own course: add, order, read and delete lessons; playlists and recordings
-- Reached: 34/35 (97%). Lesson editor walked and fixed. Next: a course with lessons, playlists, recordings. Waiting for the owner: merge to main, T32 scores, admin proposal.
-- Checklist: Look over courses, playlists and recordings
-- Steps: Walk a course with lessons in it|Walk playlists and recordings|Fix, check, then commit (0%)
+- Item: [fresh-look-10] Learn and Songs looked at fresh: lessons read through as a learner, a song found, opened, filed and shared
+- Reached: fresh-look-9 done; starting with Learn
+- Checklist: Use Learn and Songs as a learner
+- Steps: Read lessons and a course start to finish (0%); Find, sort, filter and file songs (0%); Fix what is wrong, test first (0%); Check both sizes, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
