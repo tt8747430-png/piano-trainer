@@ -1,6 +1,12 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLayoutWords, type LayoutRef, type PieceMusic } from '@/entities/piece'
+import {
+  useLayoutWords,
+  useSheetHeadingsOf,
+  type LayoutRef,
+  type PieceMusic,
+} from '@/entities/piece'
+import { selectPractice, selectScoreView, useSettingsStoreApi } from '@/entities/settings'
 import { useReportError } from '@/shared/lib/error-reports'
 import { say, sayWhile, useCreditSidesOf, type SheetCreditLines } from '@/shared/ui'
 import { exportGraphics, type GraphicsFormat, type GraphicsNames } from '../model/export-graphics'
@@ -40,7 +46,10 @@ const SAID = {
 
 export function useGraphicsExport(): (
   music: PieceMusic,
-  names: Omit<GraphicsNames, 'piano' | 'pianoShort' | 'credits' | 'files' | 'words'> & {
+  names: Omit<
+    GraphicsNames,
+    'piano' | 'pianoShort' | 'credits' | 'files' | 'words' | 'headingsOf' | 'shown'
+  > & {
     readonly credits: SheetCreditLines
   },
   format: GraphicsFormat,
@@ -51,12 +60,15 @@ export function useGraphicsExport(): (
   const making = useRef(false)
   const creditSides = useCreditSidesOf()
   const words = useLayoutWords()
+  const headingsOf = useSheetHeadingsOf()
+  const settings = useSettingsStoreApi()
   return (music, names, format, ref) =>
     function make() {
       if (making.current) return
       making.current = true
       const said = SAID[format]
       sayWhile(t(said.making))
+      const view = selectScoreView(settings.getState())
       exportGraphics(
         music,
         {
@@ -65,6 +77,12 @@ export function useGraphicsExport(): (
           pianoShort: t('music:sheet.staves.pianoShort'),
           credits: creditSides(names.credits),
           words,
+          headingsOf,
+          shown: {
+            chordSymbols: view.chordSymbols,
+            lyrics: view.lyrics,
+            fingers: selectPractice(settings.getState()).fingerNumbers,
+          },
           files: {
             part: (title, part) => t('songs:export.files.part', { title, part }),
             parts: (title) => t('songs:export.files.parts', { title }),

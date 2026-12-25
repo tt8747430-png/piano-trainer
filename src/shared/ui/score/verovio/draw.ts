@@ -34,6 +34,7 @@ import type { ScoreLayout } from '../layout'
 import { balancedStarts, justifiable, pageFills } from './balance'
 import { joinPages, roomBelow } from './join-pages'
 import { engrave } from './engine'
+import { pageFontFaces, setPageText } from './page-fonts'
 import type { EngraveOptions, PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
 import { glyphBox, numbers, staffSpace } from './svg-glyphs'
@@ -159,6 +160,8 @@ interface PageDrawing {
   readonly pages?: LayoutPages | undefined
   readonly frameBreaks: boolean
   readonly firstPage?: number
+  readonly chordSymbols: boolean
+  readonly fingers: boolean
 }
 
 interface Run {
@@ -175,6 +178,8 @@ const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: re
     title: options.title,
     labels: options.labels,
     chordPrint: options.page.chordPrint,
+    chordSymbols: options.chordSymbols,
+    fingers: options.fingers,
     style: options.page.style,
     credits: options.credits,
     styles: options.page.styles,
@@ -262,13 +267,13 @@ function pageElement(svg: string, document: Document): SVGSVGElement {
 }
 
 const PER_MM = 100
+const lineWidth = ({ width, margins }: PageSetup) => (width - margins.left - margins.right) * PER_MM
 
 async function engraveBalanced(score: Score, options: PageDrawing, run: Run): Promise<string[]> {
   const mei = pageMei(score, options, run)
   const { page } = options
   const natural = await engrave(mei, { scale: 1, page, natural: true })
-  const available = (page.width - page.margins.left - page.margins.right) * PER_MM
-  const starts = balancedStarts(natural, available)
+  const starts = balancedStarts(natural, lineWidth(page))
   return starts
     ? engraveFilled(pageMei(score, options, run, starts), { scale: 1, page, lines: true })
     : engraveFilled(mei, { scale: 1, page })
@@ -387,16 +392,21 @@ export async function pageGraphics(
     opening ? { from: opening.to, before: 1 } : { from: 0, before: 0 },
   )
   const serializer = new XMLSerializer()
-  const finished = [...(opening ? [opening.page] : []), ...pages].map((svg, at) => {
+  const drawn = [...(opening ? [opening.page] : []), ...pages].map(async (svg, at) => {
     const element = pageElement(svg, document)
     finishPage(element, score, options, (options.firstPage ?? 1) + at - (opening ? 1 : 0))
     markHidden(element, score, { shown: false, answers: false })
     for (const mark of element.querySelectorAll('.mark-not-printed, .note-shape')) mark.remove()
+    await setPageText(element, { styles: options.page.styles, width: lineWidth(options.page) })
+    const faces = document.createElementNS(SVG, 'style')
+    faces.textContent = await pageFontFaces(element)
+    element.prepend(faces)
     element.setAttribute('xmlns', SVG)
     element.setAttribute('width', `${options.page.width}mm`)
     element.setAttribute('height', `${options.page.height}mm`)
     return serializer.serializeToString(element)
   })
+  const finished = await Promise.all(drawn)
   if (above === undefined) return finished
   if (!opening) return [above, ...finished]
   const [first = '', ...rest] = finished

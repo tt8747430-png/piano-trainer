@@ -73,7 +73,13 @@ import { barStartOf, beamedStems, beamPlan, NOTATION_STYLE, type NotationStyle }
 import { isUsualTuplet, ticksOf } from './values'
 import { escapeXml } from './escape'
 import { faceAttrs, facedText, rendOf, styledStaffText } from './text-mei'
-import { paragraphLook, type StyleLayers, type TextLook } from './text-styles'
+import {
+  pageTextOf,
+  paragraphLook,
+  textScale,
+  type StyleLayers,
+  type TextLook,
+} from './text-styles'
 import { runningHeads, type PageHeads } from './running-heads'
 import {
   barMarkId,
@@ -712,6 +718,36 @@ const CHANGE_LABEL_STYLE: Readonly<Record<ChangeLabelKind, string | undefined>> 
   unison: undefined,
 }
 
+function isBarRest(
+  events: readonly ScoreEvent[],
+  measure: Measure,
+  meter: Score['meter'],
+): boolean {
+  const [first] = events
+  if (!first || first.tick !== measure.startTick) return false
+  const full = measure.time.count * ticksOf({ value: measure.time.unit, dots: 0 }, meter)
+  return (
+    measure.ticks === full &&
+    events.every(
+      (event) =>
+        event.kind === 'rest' &&
+        !event.hidden &&
+        !event.consolidated &&
+        event.tupletAt === undefined &&
+        (events.length === 1 || !event.marks),
+    )
+  )
+}
+
+const NO_BREAK_SPACE = '\u00a0'
+
+interface TempoSaid {
+  readonly words?: string | undefined
+  readonly upTo?: number | undefined
+  readonly approx?: true | undefined
+  readonly textOnly?: true | undefined
+}
+
 const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/
 
 class Writer {
@@ -812,7 +848,9 @@ class Writer {
       const layers = (measure.staves[staff] ?? []).map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
         const layer = layerOf(staff, voice, v)
-        const events = this.layer(voice.events, measure, layer, stem, controls)
+        const events = isBarRest(voice.events, measure, this.score.meter)
+          ? this.barRest(voice.events, layer, controls)
+          : this.layer(voice.events, measure, layer, stem, controls)
         return `${layerOpen(layer.n)}${v === 0 ? clef : ''}${events}</layer>`
       })
       const written = `<staff n="${this.number(staff)}">${layers.join('') || '<layer n="1"/>'}</staff>`
@@ -826,7 +864,7 @@ class Writer {
       for (const chord of measure.chords)
         if (chord.look !== 'hidden')
           controls.push(
-            `<harm xml:id="${harmId(chord.tick)}" staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs(this.looks.chords))}</harm>`,
+            `<harm xml:id="${harmId(chord.tick)}" staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs({ ...this.looks.chords, bold: true }))}</harm>`,
           )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
     for (const { tick, kind, offset, level } of measure.pedal ?? []) {
@@ -838,13 +876,11 @@ class Writer {
           `<dir staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(offset?.x ?? 0) - 4}" vo="${(offset?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
         )
     }
-    if (measure.tempo !== undefined)
-      controls.push(
-        this.tempo(measure.tempo, `staff="${top}" tstamp="1"`, {
-          words: this.score.tempoText,
-          upTo: this.score.tempoTo,
-        }),
-      )
+    const aboveChords = this.options.chordSymbols === true
+    if (measure.tempo !== undefined && !aboveChords)
+      controls.push(this.tempo(measure.tempo, `staff="${top}" tstamp="1"`, this.openingTempo))
+    if (aboveChords && (measure.heading || measure.tempo !== undefined))
+      controls.push(this.openingLine(measure, index, top))
     for (const [nth, change] of (measure.tempoChanges ?? []).entries())
       controls.push(
         this.tempoChange(
@@ -857,6 +893,10 @@ class Writer {
     if (letter)
       controls.push(
         `<reh xml:id="${barMarkId(index, 'rehearsal')}" staff="${top}" tstamp="0" place="above">${rendOf(letter, `${this.looks.rehearsal.border ? ' rend="box"' : ''}${faceAttrs(this.looks.rehearsal)}`)}</reh>`,
+      )
+    if (measure.heading && !aboveChords)
+      controls.push(
+        `<dir xml:id="${changeLabelId(index, 'heading', 0)}" staff="${top}" tstamp="0" place="above"><rend fontweight="bold" fontstyle="normal">${escapeXml(measure.heading)}</rend></dir>`,
       )
     for (const [nth, label] of (measure.labels ?? []).entries())
       if (this.staves.includes(label.staff))
@@ -1001,6 +1041,16 @@ class Writer {
         ].join('')
       })
       .join('')
+  }
+
+  private barRest(events: readonly ScoreEvent[], layer: Layer, controls: string[]): string {
+    const [first] = events
+    return first
+      ? this.event(first, layer, '', controls).replace(
+          /<rest (xml:id="[^"]*")[^>]*>/,
+          '<mRest $1/>',
+        )
+      : ''
   }
 
   private startMeasureOf(start: string, controls: string[]): string[] {
@@ -1169,25 +1219,34 @@ class Writer {
       .join('')
   }
 
-  private tempo(
-    tempo: number,
-    placed: string,
-    said: {
-      readonly words?: string | undefined
-      readonly upTo?: number | undefined
-      readonly approx?: true | undefined
-      readonly textOnly?: true | undefined
-    },
-  ): string {
+  private get openingTempo() {
+    return { words: this.score.tempoText, upTo: this.score.tempoTo }
+  }
+
+  private openingLine(measure: Measure, index: number, top: number): string {
+    const scale = Math.round(textScale(pageTextOf(this.options.styles ?? []), 'tempo') * 100)
+    const said = [
+      measure.heading ? `<rend fontweight="bold">${escapeXml(measure.heading)}</rend>` : '',
+      measure.tempo === undefined
+        ? ''
+        : `<rend fontweight="normal" fontsize="${scale}%">${this.tempoWords(measure.tempo, this.openingTempo)}</rend>`,
+    ].filter(Boolean)
+    return `<reh xml:id="${changeLabelId(index, 'heading', 0)}" staff="${top}" tstamp="0" place="above"><rend halign="left">${said.join(NO_BREAK_SPACE)}</rend></reh>`
+  }
+
+  private tempoWords(tempo: number, said: TempoSaid): string {
+    const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
+    const metronome = `${said.approx ? 'c. ' : ''}${unitNote(unit)} = ${tempoRange(tempo, said.upTo, unit, this.score.meter)}`
+    return said.words && said.textOnly
+      ? facedText(said.words, this.looks.tempo)
+      : `${words(said.words, this.looks.tempo)}${metronome}`
+  }
+
+  private tempo(tempo: number, placed: string, said: TempoSaid): string {
     const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
     const mark = tempoMark(tempo, unit, this.score.meter)
     const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
-    const metronome = `${said.approx ? 'c. ' : ''}${unitNote(unit)} = ${tempoRange(tempo, said.upTo, unit, this.score.meter)}`
-    const inside =
-      said.words && said.textOnly
-        ? facedText(said.words, this.looks.tempo)
-        : `${words(said.words, this.looks.tempo)}${metronome}`
-    return `<tempo ${placed} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${inside}</tempo>`
+    return `<tempo ${placed} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${this.tempoWords(tempo, said)}</tempo>`
   }
 
   private tempoChange(change: TempoChange, time: TimeSignature, placed: string): string {

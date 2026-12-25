@@ -3,7 +3,7 @@ import type { StaffId } from '@/shared/lib/notation'
 import type { Tick } from '@/shared/lib/music'
 import type { Extent, ScoreLayout } from '../layout'
 import { headsOf } from './svg-heads'
-import { numbers, staffSpace } from './svg-glyphs'
+import { glyphBox, numbers, staffSpace, union } from './svg-glyphs'
 import { labelsOf } from './svg-labels'
 import { barMarksOf, marksOf, tupletsOf } from './svg-marks'
 import { signsOf } from './svg-signs'
@@ -22,6 +22,15 @@ const linesOf = (staff: Element | undefined) => {
 }
 const staffGroups = (measure: Element | null) =>
   [...(measure?.children ?? [])].filter((child) => child.classList.contains('staff'))
+
+const SIGN_GAP = 200
+
+function afterSigns(staff: Element): number {
+  const lines = linesOf(staff)
+  const space = (lines.bottom - lines.top) / 4
+  const signs = [...staff.querySelectorAll('g.clef use, g.keySig use, g.meterSig use')]
+  return Math.max(lines.from, union(signs.map((sign) => glyphBox(sign, space)))?.right ?? 0)
+}
 
 export function layoutOf(
   svg: SVGSVGElement,
@@ -46,6 +55,13 @@ export function layoutOf(
     const at = numbers(use?.getAttribute('transform') ?? use?.getAttribute('x') ?? null)[0]
     if (Number.isNaN(tick) || at === undefined) continue
     onsets.set(tick, Math.min(onsets.get(tick) ?? Infinity, x(at)))
+  }
+
+  for (const rest of svg.querySelectorAll('g.mRest[id^="r-"]')) {
+    const tick = Number(rest.id.split('-')[2])
+    const staff = rest.closest('g.staff')
+    if (Number.isNaN(tick) || !staff || onsets.has(tick)) continue
+    onsets.set(tick, x(afterSigns(staff) + SIGN_GAP))
   }
 
   const drawnAt = measures.map((_, index) => svg.querySelector(`#m-${index}`))
@@ -128,7 +144,7 @@ export function placeBarMarks(
     const place = measures[Number(measure)]?.places?.[kind]
     if (place) group.setAttribute('transform', `translate(${place.x * half} ${-place.y * half})`)
   }
-  for (const rest of svg.querySelectorAll('g.rest[id^="r-"]')) {
+  for (const rest of svg.querySelectorAll('g:is(.rest, .mRest)[id^="r-"]')) {
     const measure = rest.closest('g.measure')?.id.replace('m-', '')
     const [, staff = '', tick] = rest.id.split('-')
     const place = measures[Number(measure)]?.places?.[restPlace(staff, Number(tick))]

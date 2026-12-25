@@ -82,7 +82,7 @@ export function headsOf(
     } else columns.set(key, { ...before, ...(union([before, head]) ?? before) })
   }
   const rests: Rest[] = []
-  for (const rest of svg.querySelectorAll('g.rest[id^="r-"]')) {
+  for (const rest of svg.querySelectorAll('g:is(.rest, .mRest)[id^="r-"]')) {
     const [, staff, tick] = rest.id.split('-')
     const box = glyphBox(rest.querySelector('use'), space)
     if (isStaffId(staff) && box) rests.push({ staff, tick: Number(tick), ...at(box) })

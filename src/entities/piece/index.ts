@@ -300,6 +300,7 @@ export {
   usePieceHeadingsOf,
   useSectionHeading,
   useSheetHeadings,
+  useSheetHeadingsOf,
 } from './ui/use-section-heading'
 export { useLayoutGroups, useLayoutNames } from './ui/use-layout-names'
 export {

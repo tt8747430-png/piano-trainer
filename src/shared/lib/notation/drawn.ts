@@ -38,6 +38,7 @@ const startsAnew = (measure: Measure, before: Measure) =>
   measure.coda !== undefined ||
   measure.frameBreak !== undefined ||
   measure.tempo !== undefined ||
+  measure.heading !== undefined ||
   measure.barRepeat !== undefined ||
   measure.multiRest !== undefined ||
   measure.key !== before.key ||

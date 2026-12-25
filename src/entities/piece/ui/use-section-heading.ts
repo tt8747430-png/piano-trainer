@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useLocale } from '@/shared/i18n'
 import { sectionKindName } from '@/shared/lib/arrangement'
+import type { PieceMusic } from '../model/music'
 import { hasLoneVerse, sectionMarks, type SectionMark } from '../model/section-mark'
 import { isDegreePiece, type Piece } from '../model/types'
 
@@ -34,6 +35,14 @@ export function usePieceHeadings(piece: Piece): readonly string[] {
 }
 
 const NO_HEADINGS: readonly string[] = []
+
+export function useSheetHeadingsOf(): (music: Pick<PieceMusic, 'lines'>) => readonly string[] {
+  const heading = useSectionHeading()
+  return useCallback(
+    ({ lines }) => (hasLoneVerse(lines) ? NO_HEADINGS : sectionMarks(lines).map(heading)),
+    [heading],
+  )
+}
 
 export function useSheetHeadings(piece: Piece): readonly string[] {
   const headings = usePieceHeadings(piece)

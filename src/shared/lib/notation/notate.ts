@@ -713,6 +713,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       ...(placed.tempo ? { tempo: placed.tempo } : {}),
       ...barMarksOf(placed),
       ...(placed.places ? { places: placed.places } : {}),
+      ...(placed.heading ? { heading: placed.heading } : {}),
       ...staffClefs(clefs[index] ?? HOME_CLEF, single),
       ...(switching.transpositions.size > 0
         ? {

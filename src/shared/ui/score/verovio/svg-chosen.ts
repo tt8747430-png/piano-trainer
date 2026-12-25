@@ -77,7 +77,9 @@ export function chosenParts(
       .filter((child) => child.classList.contains('note'))
       .every((note) => marked.has(note)),
   )
-  const rests = keys ? [] : [...svg.querySelectorAll('g.rest[id^="r-"]')].filter(inChoice)
+  const rests = keys
+    ? []
+    : [...svg.querySelectorAll('g:is(.rest, .mRest)[id^="r-"]')].filter(inChoice)
   return [
     ...notes,
     ...whole,

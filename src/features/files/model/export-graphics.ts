@@ -24,6 +24,7 @@ import {
   staffPlace,
   type HeadCredits,
   type StaffLabels,
+  type TimedMusic,
 } from '@/shared/lib/notation'
 import { writePdf, type PdfPage } from '@/shared/lib/pdf'
 import { writeZip } from '@/shared/lib/zip'
@@ -55,6 +56,14 @@ export interface GraphicsNames {
   readonly credits: HeadCredits
   readonly files: GraphicsFileNames
   readonly words: LayoutWords
+  readonly headingsOf: (music: PieceMusic) => readonly string[]
+  readonly shown: ShownOnPage
+}
+
+export interface ShownOnPage {
+  readonly chordSymbols: boolean
+  readonly lyrics: boolean
+  readonly fingers: boolean
 }
 
 interface GraphicsFileNames {
@@ -197,6 +206,11 @@ function labelsOf(score: Score, names: GraphicsNames): StaffLabels {
   }
 }
 
+const withoutLyrics = (music: TimedMusic): TimedMusic => ({
+  ...music,
+  notes: music.notes.map(({ lyrics: _hidden, ...note }) => note),
+})
+
 interface FlowHead {
   readonly title: string
   readonly subtitles: readonly string[]
@@ -214,7 +228,12 @@ async function flowPages(
 ): Promise<string[]> {
   const draft = readDraft(music)
   const layout = layoutOf(music, ref)
-  const score = notate(draftMusic(draft), notationLayoutOf(layout, names.words))
+  const { shown } = names
+  const written = draftMusic(draft, names.headingsOf(music))
+  const score = notate(
+    shown.lyrics ? written : withoutLyrics(written),
+    notationLayoutOf(layout, names.words),
+  )
   return pageGraphics(
     score,
     {
@@ -228,6 +247,8 @@ async function flowPages(
       frameBreaks: layout.kind !== 'part',
       labels: pageLabels(labelsOf(score, names), layout.full.staffNames),
       firstPage: head.firstPage,
+      chordSymbols: shown.chordSymbols,
+      fingers: shown.fingers,
     },
     above,
   )

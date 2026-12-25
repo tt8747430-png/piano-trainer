@@ -78,6 +78,9 @@
 [data-slot='score'] g.tempo text {
   font-family: var(--tempo-font, var(--font-display));
 }
+[data-slot='score'] g.reh text {
+  font-family: var(--font-display);
+}
 [data-slot='score'] g.dir text {
   font-family: var(--text-font, var(--font-display));
 }

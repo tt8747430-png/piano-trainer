@@ -45,14 +45,17 @@ function spannedOf(draft: Draft): Pick<TimedMusic, 'spans' | 'ossiaSpans' | 'res
   }
 }
 
-export function draftMusic(draft: Draft): TimedMusic {
+export function draftMusic(draft: Draft, headings: readonly string[] = []): TimedMusic {
   const notes = [
     ...draft.staves.flatMap((staff, place) => timed(staff.notes, singleStaff(place))),
     ...HAND_IDS.flatMap((hand) => timed(draft.hands[hand], hand)),
   ]
   const placed = barsOf(draft)
   const forces = forcesOf(draft)
-  const bars = placed.map(({ start, bar, index }) => {
+  const bars = placed.map(({ start, bar, index, section }) => {
+    const before = placed[index - 1]
+    const heading = headings[section]
+    const opens = before === undefined || headings[before.section] !== heading
     const { key, meter, grouping } = forces[index] ?? draft
     return {
       startTick: start,
@@ -65,6 +68,7 @@ export function draftMusic(draft: Draft): TimedMusic {
       ...(meter === draft.meter ? {} : { meter }),
       ...(grouping ? { grouping } : {}),
       ...(bar.clefs ? { clefs: bar.clefs } : {}),
+      ...(heading && opens ? { heading } : {}),
     }
   })
   const chords = placed.flatMap(({ start, bar }) =>

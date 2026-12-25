@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { focusFlow, renameFlow, splitFlow, type PieceMusic } from '@/entities/piece'
+import '@/styles/index.css'
 import { laidOutPages, type GraphicsNames } from './export-graphics'
 
 const SUITE: PieceMusic = {
@@ -17,6 +18,8 @@ const NAMES: GraphicsNames = {
   piano: 'Piano',
   pianoShort: 'Pno.',
   credits: { words: [], music: [], arranger: '' },
+  shown: { chordSymbols: true, lyrics: true, fingers: true },
+  headingsOf: ({ lines }) => lines.map((_, at) => (at === 0 ? 'Verse' : 'Chorus')),
   files: {
     part: (title, part) => `${title} – ${part}`,
     parts: (title) => `${title} – parts`,
@@ -65,5 +68,87 @@ describe('movements on the printed pages', () => {
     )
     expect(first).toContain('Allegro')
     expect(first).toContain('for piano')
+  })
+})
+
+const drawn = (svg: string) => new DOMParser().parseFromString(svg, 'image/svg+xml')
+const said = (page: Document, selector: string) =>
+  [...page.querySelectorAll(selector)].map((each) => each.textContent.replace(/[^\w=]/g, ''))
+
+describe('what a page prints', () => {
+  const song: PieceMusic = {
+    ...SUITE,
+    hands: {
+      rh: 'C5^1/4 | G4^5/4 | E5/4 | D5/4',
+      lh: 'C3/4 | G2/4 | C3/4 | G2/4',
+    },
+    staves: [],
+  }
+
+  it('prints the chord symbols, the fingerings and the section headings the score shows', async () => {
+    const [svg = ''] = await laidOutPages(song, NAMES, 'score')
+    const page = drawn(svg)
+    expect(said(page, 'g.harm')).toEqual(['C', 'G', 'C', 'G'])
+    expect(said(page, 'g.fing')).toEqual(['1', '5'])
+    expect(said(page, 'g[id*="-heading-"]')).toEqual(['Verse=80', 'Chorus'])
+  })
+
+  it('leaves out what the view hides', async () => {
+    const shown = { chordSymbols: false, lyrics: false, fingers: false }
+    const [svg = ''] = await laidOutPages(song, { ...NAMES, shown }, 'score')
+    expect(drawn(svg).querySelectorAll('g.harm, g.fing')).toHaveLength(0)
+  })
+
+  it('names the fonts of its words, since a file has none of the app’s styles', async () => {
+    const [svg = ''] = await laidOutPages(song, NAMES, 'score')
+    expect(svg).not.toContain('var(--')
+    expect(svg).toContain('Iowan Old Style')
+    expect(svg).toContain('@font-face')
+  })
+
+  it('sizes a title of two lines by its longer line', async () => {
+    const lettering = async (title: string) => {
+      const [svg = ''] = await laidOutPages(song, { ...NAMES, title }, 'score')
+      return drawn(svg).querySelector('g.pgHead [font-size]:not([font-size="0px"])')
+    }
+    const one = await lettering('The universe is alive')
+    const two = await lettering('The universe is alive\nfor ever and ever and ever')
+    expect(two?.getAttribute('font-size')).toBe(one?.getAttribute('font-size'))
+  })
+
+  it('keeps a long title between the margins', async () => {
+    const title = 'There is One whose power keeps the universe alive for ever and ever'
+    const [svg = ''] = await laidOutPages(song, { ...NAMES, title }, 'score')
+    const holder = document.createElement('div')
+    holder.innerHTML = svg
+    document.body.append(holder)
+    const head = holder.querySelector('g.pgHead')?.getBoundingClientRect()
+    const page = holder.querySelector('svg')?.getBoundingClientRect()
+    holder.remove()
+    const margin = 15 / 210
+    expect(head?.left).toBeGreaterThanOrEqual((page?.width ?? 0) * margin - 1 + (page?.left ?? 0))
+    expect(head?.width).toBeGreaterThan((page?.width ?? 0) / 2)
+  })
+
+  it('keeps the chord symbols of a crowded bar apart', async () => {
+    const bar = 'Db/Ab@1-Db7/Cb@1-Gb/Bb@1-Gbm6/A@1'
+    const crowded: PieceMusic = {
+      ...SUITE,
+      lines: [`{verse} ${Array.from({ length: 8 }, () => bar).join(' ')}`],
+      staves: [],
+    }
+    const [svg = ''] = await laidOutPages(crowded, NAMES, 'score')
+    const holder = document.createElement('div')
+    holder.innerHTML = svg
+    document.body.append(holder)
+    const systems = [...holder.querySelectorAll('g.system')].map((system) =>
+      [...system.querySelectorAll('g.harm')]
+        .map((harm) => harm.getBoundingClientRect())
+        .toSorted((a, b) => a.left - b.left),
+    )
+    holder.remove()
+    expect(systems.flat().length).toBeGreaterThan(8)
+    for (const row of systems)
+      row.slice(1).forEach((box, at) => expect(box.left).toBeGreaterThan(row[at]?.right ?? 0))
   })
 })
