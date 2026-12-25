@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [export-kinds] Every kind of export looked at: Russian, booklet, 2-up, parts, PNG
+- Item: [fresh-look-13] Rhythm, chords and theory trainers used fresh after the engraving changes
 - Reached: starting
-- Checklist: Check every kind of export
-- Steps: Export each kind in English and Russian (0%); Fix what prints wrong (0%); Check the fixes, then commit (0%)
+- Checklist: Use the trainers as a learner would
+- Steps: Open the trainers at both sizes (0%); Fix what reads or works wrong (0%); Check the fixes, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

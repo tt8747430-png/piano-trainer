@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { focusFlow, renameFlow, splitFlow, type PieceMusic } from '@/entities/piece'
 import '@/styles/index.css'
-import { laidOutPages, type GraphicsNames } from './export-graphics'
+import { laidOutPages, partTitles, type GraphicsNames } from './export-graphics'
 
 const SUITE: PieceMusic = {
   key: 'C',
@@ -15,6 +15,7 @@ const SUITE: PieceMusic = {
 const NAMES: GraphicsNames = {
   title: 'Suite',
   staffNames: [],
+  staffTitle: (name, place) => name ?? (place === 0 ? 'Melody' : `Staff ${place + 1}`),
   piano: 'Piano',
   pianoShort: 'Pno.',
   credits: { words: [], music: [], arranger: '' },
@@ -165,5 +166,25 @@ describe('what a page prints', () => {
     const page = new DOMParser().parseFromString(svg, 'image/svg+xml')
     expect(page.querySelectorAll('g.note').length).toBeGreaterThan(8)
     expect(page.querySelectorAll('g.rest')).toHaveLength(0)
+  })
+})
+
+describe('the parts of a song', () => {
+  it('are each named, a staff without a name as the score names it', () => {
+    expect(partTitles(SUITE, NAMES)).toEqual(['Melody', 'Piano'])
+  })
+
+  it('never share a name, so no part replaces another', () => {
+    const twins: PieceMusic = {
+      ...SUITE,
+      staves: [
+        { name: 'Violin', notes: 'C5/4 | G4/4 | E5/4 | D5/4' },
+        { name: 'Flute', notes: 'G5/4 | G5/4 | G5/4 | G5/4' },
+        { name: 'Violin', notes: 'C4/4 | G4/4 | E4/4 | D4/4' },
+      ],
+    }
+    const titles = partTitles(twins, { ...NAMES, staffNames: ['Violin', 'Flute', 'Violin'] })
+    expect(new Set(titles).size).toBe(titles.length)
+    expect(titles).toContain('Violin 2')
   })
 })

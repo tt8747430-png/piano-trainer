@@ -117,6 +117,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           {
             title,
             staffNames,
+            staffTitle,
             credits: {
               ...(composer ? { composer } : {}),
               ...(lyricist ? { lyricist } : {}),

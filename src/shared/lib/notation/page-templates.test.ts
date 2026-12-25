@@ -106,7 +106,7 @@ describe('page templates as Dorico has them', () => {
     }
     const written = runningHeads(heads, [])
     expect(written).toContain(
-      '<pgHead func="first"><rend xml:id="pf-first-title" halign="center" valign="top" fontsize="231%">Romashki</rend>',
+      '<pgHead func="first"><rend xml:id="pf-first-title" halign="center" valign="top" fontsize="231%">Romashki<lb/><rend fontsize="40%">\u00a0</rend></rend>',
     )
     expect(written).toContain(
       '<rend xml:id="pf-first-lyricist" halign="left" valign="bottom" fontsize="100%">Words: B<lb/>Translation: C</rend>',

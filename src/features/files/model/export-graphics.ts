@@ -51,6 +51,7 @@ export const GRAPHICS_WORDS = {
 export interface GraphicsNames {
   readonly title: string
   readonly staffNames: readonly (string | undefined)[]
+  readonly staffTitle: (name: string | undefined, place: number) => string
   readonly piano: string
   readonly pianoShort: string
   readonly credits: HeadCredits
@@ -314,6 +315,23 @@ export async function laidOutPages(
   return pages
 }
 
+export function partTitles(
+  music: PieceMusic,
+  names: Pick<GraphicsNames, 'staffNames' | 'staffTitle' | 'piano' | 'words'>,
+): string[] {
+  const titles = playersOf(music).map((player) => {
+    if (player.name !== undefined) return names.words.name(player.name)
+    const [first] = playerStaves(player)
+    if (first === undefined || !isSingleStaff(first)) return names.piano
+    const place = staffPlace(first)
+    return names.staffTitle(names.staffNames[place], place)
+  })
+  return titles.map((title, at) => {
+    const before = titles.slice(0, at).filter((each) => each === title).length
+    return before === 0 ? title : `${title} ${before + 1}`
+  })
+}
+
 export async function exportGraphics(
   music: PieceMusic,
   names: GraphicsNames,
@@ -322,16 +340,15 @@ export async function exportGraphics(
 ): Promise<void> {
   const file = fileTitle(names.title)
   if (format === 'parts') {
+    const titles = partTitles(music, names)
     const parts = await Promise.all(
-      playersOf(music).map(async (player) => {
-        const [first] = playerStaves(player)
-        const name =
-          first !== undefined && isSingleStaff(first)
-            ? (names.staffNames[staffPlace(first)] ?? names.piano)
-            : names.piano
+      playersOf(music).map(async (player, at) => {
         const pages = await laidOutPages(music, names, partRef(player.id))
         return {
-          name: fileNamed(fileTitle(names.files.part(names.title, name)), FILE_FORMATS.pdf),
+          name: fileNamed(
+            fileTitle(names.files.part(names.title, titles[at] ?? names.piano)),
+            FILE_FORMATS.pdf,
+          ),
           data: writePdf(await Promise.all(pages.map(pdfPage))),
         }
       }),

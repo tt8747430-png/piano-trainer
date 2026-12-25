@@ -97,7 +97,7 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
     lyricTopMinMargin: lyricsDistance * HALF_SPACES,
     lyricHeightFactor: verseGap / 100,
     lyricLineThickness: extenderThickness * HALF_SPACES,
-    lyricWordSpace: wordGap * HALF_SPACES,
+    lyricWordSpace: (wordGap + TEXT_FONT_WIDER) * HALF_SPACES,
     fingeringScale: fingeringSize / 100,
     barLineWidth: barlineThickness * HALF_SPACES,
     repeatEndingLineThickness: endingLineThickness * HALF_SPACES,
@@ -107,6 +107,7 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
   }
 }
 
+const TEXT_FONT_WIDER = 0.7
 const SLUR_END_SHARE = 5 / 12
 const THICKEST_END = 0.25
 const THINNEST_SLUR = 0.2
