@@ -66,7 +66,7 @@ export function PieceView({ piece }: { piece: Piece }) {
       <div className="flex flex-col gap-4 lg:gap-5">
         <section
           aria-label={t('piece:song')}
-          className="flex min-w-0 flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-end lg:gap-8"
+          className="flex min-w-0 flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-2 landscape-phone:items-start lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-end lg:gap-8"
         >
           <PieceFirstPage piece={piece} />
           <div className="flex min-w-0 flex-col gap-4">

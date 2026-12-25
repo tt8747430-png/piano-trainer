@@ -40,7 +40,7 @@ export function RouteState({
       <div
         role={alert ? 'alert' : undefined}
         className={cn(
-          'flex flex-1 flex-col items-center justify-center p-6 text-center',
+          'flex flex-1 flex-col items-center justify-center p-6 text-center landscape-phone:py-2',
           shell
             ? '-mb-6 min-h-[calc(100dvh-env(safe-area-inset-top)-9.5rem)] lg:-mb-12 lg:min-h-[calc(100dvh-3.5rem)]'
             : 'min-h-[calc(100dvh-10rem)]',
@@ -48,23 +48,29 @@ export function RouteState({
       >
         <span
           aria-hidden
-          className="flex size-18 items-center justify-center rounded-card bg-paint-yellow text-foreground"
+          className="flex size-18 items-center justify-center rounded-card bg-paint-yellow text-foreground landscape-phone:size-12"
         >
           {glyph}
         </span>
         {shell ? (
-          <p aria-hidden className="mt-4 font-sans text-lg font-bold text-balance">
+          <p
+            aria-hidden
+            className="mt-4 landscape-phone:mt-2 font-sans text-lg font-bold text-balance"
+          >
             {title}
           </p>
         ) : (
-          <h1 {...heading} className="mt-4 font-sans text-lg font-bold text-balance outline-none">
+          <h1
+            {...heading}
+            className="mt-4 landscape-phone:mt-2 font-sans text-lg font-bold text-balance outline-none"
+          >
             {title}
           </h1>
         )}
-        <p className="mt-1 max-w-[340px] text-subhead/[1.45] text-pretty text-muted-foreground">
+        <p className="mt-1 max-w-[340px] landscape-phone:max-w-none text-subhead/[1.45] text-pretty text-muted-foreground">
           {line}
         </p>
-        <div className="mt-5 flex flex-wrap justify-center gap-2 *:h-12.5 *:rounded-pill *:px-5 *:text-base *:font-bold">
+        <div className="mt-5 landscape-phone:mt-3 flex flex-wrap justify-center gap-2 *:h-12.5 *:rounded-pill *:px-5 *:text-base *:font-bold">
           {children}
         </div>
       </div>

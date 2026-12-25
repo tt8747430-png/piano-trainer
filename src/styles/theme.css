@@ -17,7 +17,7 @@
     }
   }
   @media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px) {
-    :root:has([data-slot='tool-pieces']) & {
+    :root:has([data-slot='floating-pieces']) & {
       @slot;
     }
   }
@@ -198,7 +198,7 @@
       --floating-right: 0px;
     }
   }
-  :root:has([data-slot='tool-pieces']) {
+  :root:has([data-slot='floating-pieces']) {
     @variant landscape-phone {
       --floating-foot: 0px;
       --floating-right: var(--floating-inline, 0px);

@@ -18,12 +18,13 @@ export function FloatingPieces({
   return (
     <Toolbar
       label={label}
-      data-slot={tool ? 'tool-pieces' : undefined}
-      className={
+      data-slot="floating-pieces"
+      className={cn(
+        'landscape-phone:flex landscape-phone:w-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-3 landscape-phone:[&>span:empty]:hidden',
         tool
-          ? 'mx-auto flex items-center justify-center gap-3 small-phone:gap-1.5 lg:-mb-2 landscape-phone:flex-col landscape-phone:items-stretch'
-          : 'pointer-events-none! grid w-full lg:-mb-2 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-2 small-phone:gap-1.5 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start'
-      }
+          ? 'mx-auto flex items-center justify-center gap-3 small-phone:gap-1.5 lg:-mb-2'
+          : 'pointer-events-none! grid w-full lg:-mb-2 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-2 small-phone:gap-1.5 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
+      )}
     >
       {children}
     </Toolbar>

@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [phone-side] The rest of the app on a phone turned on its side: Learn, a lesson, a course, Songs, a song's page, Practice, the chord, scale, interval and progression pages, Search, Profile, Settings; fix what gets in the way
 - [x] [phone-tools] The practice tools on a phone, upright and on its side: chord player, metronome, tuner, chord finder, circle of fifths; fix what gets in the way. Found on its side: the circle of fifths is tiny and its centre text overflows; the metronome's Start covers the beats
 - [x] [phone-drills] Every kind of drill played on a phone by touch, and with the phone turned mid-drill; fix what gets in the way. Found: on its side the keys and Next/Reveal fall below the screen (reading, degrees, cards, by ear); the answer's top key is cut at the edge (F A C); the title is off centre where a question can be heard
 - [x] [phone-practice] A song practised in the Player on a phone, by touch only: play, loop, slower, one hand, every sheet; fix what gets in the way (own fresh look, 2026-12-25)

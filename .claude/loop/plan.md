@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [phone-tools] The practice tools on a phone, upright and on its side
-- Reached: all five tools opened at both turns; two faults noted in the queue item; tools not yet used by touch
-- Checklist: Walk the tools on a phone
-- Steps: Open and use every tool upright (60%); Use every tool with the phone on its side (0%); Fix what gets in the way, then commit (0%)
+- Item: [phone-side] The rest of the app on a phone turned on its side
+- Reached: every screen opened sideways; to fix: play buttons over the staff on chords, scales, intervals; Profile title out of line; check Play on the song page
+- Checklist: Walk the app on its side
+- Steps: Open Learn, lessons and Songs sideways (100%); Open Practice, Search and Profile sideways (0%); Fix what gets in the way, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

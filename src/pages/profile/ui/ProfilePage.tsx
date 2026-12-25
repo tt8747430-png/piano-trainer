@@ -32,7 +32,6 @@ export function ProfilePage() {
   return (
     <div className="flex flex-col gap-2 lg:gap-4">
       <ScreenHeader
-        column="until-laptop"
         title={account ? name || account.email : t('profile.title')}
         large
         tools={
