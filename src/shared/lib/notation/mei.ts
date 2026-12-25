@@ -1151,7 +1151,7 @@ class Writer {
         if (side) this.tieSides.set(headId, side)
         if (marks?.tieDashed) this.tieDashes.add(headId)
       }
-      if (this.options.fingers && written.finger !== undefined)
+      if ((this.options.fingers || written.fingerMarked) && written.finger !== undefined)
         controls.push(
           `<fing xml:id="${markId(staff, event.tick, inLayer, `finger${i}`)}" startid="#${headId}" place="${below ? 'below' : 'above'}">${fingered(written.finger, written.fingerTo, marks?.fingerCautionary)}</fing>`,
         )

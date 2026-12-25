@@ -1,10 +1,11 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { arrangePiece, ownChoice, type ChartPiece } from '@/entities/piece'
 import { catalogPatterns } from '@/entities/pattern'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
+import type { ScoreAnnotation, StaffId } from '@/shared/lib/notation'
 import '@/styles/index.css'
 import { SheetMusic } from './SheetMusic'
 
@@ -22,7 +23,15 @@ const SONG: ChartPiece = {
 }
 const performance = arrangePiece(SONG, ownChoice(SONG), catalogPatterns)
 
-const Panorama = ({ current }: { current: number }) => (
+const Panorama = ({
+  current,
+  annotations,
+  onStaff,
+}: {
+  current: number
+  annotations?: readonly ScoreAnnotation[]
+  onStaff?: (staff: StaffId) => void
+}) => (
   <SettingsStoreProvider store={createSettingsStore()}>
     <div style={{ position: 'fixed', inset: '0 0 auto', height: 200 }}>
       <SheetMusic
@@ -38,6 +47,8 @@ const Panorama = ({ current }: { current: number }) => (
         muted={undefined}
         onJump={() => {}}
         onLoopChange={() => {}}
+        annotations={annotations}
+        onStaff={onStaff}
       />
     </div>
   </SettingsStoreProvider>
@@ -60,4 +71,48 @@ it('follows the playhead along the panorama', async () => {
   await screen.rerender(<Panorama current={performance.beatGroups.length - 1} />)
   const last = () => staves().at(-1)?.left ?? Number.NaN
   await expect.poll(last).toBeLessThan(844)
+})
+
+it('prints a fingering the player marked, also with the score’s own fingering hidden', async () => {
+  await render(
+    <Panorama
+      current={0}
+      annotations={[{ at: 0, staff: 'treble', kind: 'fingering', value: 3 }]}
+    />,
+  )
+  await expect
+    .poll(() => document.querySelectorAll('[data-slot="score"] g.fing').length, { timeout: 10_000 })
+    .toBe(1)
+})
+
+it('draws a circle around every note of a circled chord', async () => {
+  await render(<Panorama current={0} annotations={[{ at: 0, staff: 'treble', kind: 'circle' }]} />)
+  const circles = () => [...document.querySelectorAll('[data-slot="circled-notes"] > *')]
+  await expect.poll(() => circles().length, { timeout: 10_000 }).toBe(1)
+  const ring = circles()[0]?.getBoundingClientRect()
+  const heads = [...document.querySelectorAll('[id^="n-treble-0-"] .notehead')].map((head) =>
+    head.getBoundingClientRect(),
+  )
+  expect(heads.length).toBeGreaterThan(0)
+  expect(ring?.top).toBeLessThan(Math.min(...heads.map((head) => head.top)))
+  expect(ring?.bottom).toBeGreaterThan(Math.max(...heads.map((head) => head.bottom)))
+  expect(ring?.left).toBeLessThan(Math.min(...heads.map((head) => head.left)))
+  expect(ring?.right).toBeGreaterThan(Math.max(...heads.map((head) => head.right)))
+})
+
+it('says which staff the chosen note is on', async () => {
+  await page.viewport(844, 390)
+  const onStaff = vi.fn<(staff: StaffId) => void>()
+  await render(<Panorama current={0} onStaff={onStaff} />)
+  const head = () => document.querySelector('[id^="n-bass-0-"] .notehead')
+  await expect.poll(head, { timeout: 10_000 }).not.toBeNull()
+  await expect.poll(() => head()?.getBoundingClientRect().bottom).toBeLessThan(200)
+  const box = head()?.getBoundingClientRect()
+  if (!box) throw new Error('No bass note is drawn')
+  const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }
+  const target = document.elementFromPoint(at.clientX, at.clientY)
+  for (const type of ['pointerdown', 'pointerup'])
+    target?.dispatchEvent(new PointerEvent(type, { ...at, bubbles: true, isPrimary: true }))
+  target?.dispatchEvent(new MouseEvent('click', { ...at, bubbles: true, detail: 1 }))
+  await expect.poll(() => onStaff.mock.lastCall).toEqual(['bass'])
 })

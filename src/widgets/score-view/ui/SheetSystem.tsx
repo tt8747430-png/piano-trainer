@@ -2,7 +2,7 @@ import { memo } from 'react'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Midi, Tick } from '@/shared/lib/music'
-import type { StaffId, StaffLabels } from '@/shared/lib/notation'
+import type { ScoreAnnotation, StaffId, StaffLabels } from '@/shared/lib/notation'
 import type { VerdictMark } from '@/shared/ui'
 import { ScoreView, type Picked } from '@/shared/ui/score'
 import type { ScoreSystem } from '../model/score-systems'
@@ -42,6 +42,7 @@ interface SheetSystemProps {
   readonly washed?: readonly number[] | undefined
   readonly playheadShown: boolean
   readonly verdicts?: ReadonlyMap<string, VerdictMark> | undefined
+  readonly annotations?: readonly ScoreAnnotation[] | undefined
   readonly onJump: (beatGroup: number) => void
   readonly onPick: (picked: Picked) => void
   readonly onLoopChange: (loop: BarRange) => void

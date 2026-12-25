@@ -25,7 +25,7 @@ import { keepsLoop } from '../model/keeps-loop'
 import { verdictHeads } from '../model/verdict-heads'
 import { SheetSystems } from './SheetSystems'
 import { PedalMarks } from './PedalMarks'
-import { CircledNotes, NoteVerdicts } from './NoteVerdicts'
+import { NoteVerdicts } from './NoteVerdicts'
 import { SheetOverlay } from './SheetOverlay'
 import { useSheetScore } from './use-sheet-score'
 
@@ -62,6 +62,7 @@ export function SheetMusic({
   onLoopChange,
   verdicts,
   annotations,
+  onStaff,
   view = ACROSS,
   title,
   credits,
@@ -95,6 +96,7 @@ export function SheetMusic({
   onLoopChange: (loop: BarRange | null) => void
   verdicts?: ReadonlyMap<string, VerdictMark> | undefined
   annotations?: readonly ScoreAnnotation[] | undefined
+  onStaff?: ((staff: StaffId) => void) | undefined
 }) {
   const { t } = useTranslation('music')
   const { score, tempos, staves, labels } = useSheetScore(
@@ -126,6 +128,7 @@ export function SheetMusic({
     if (loop && !keepsLoop(loop, performance.beatGroups[at]?.bar)) onLoopChange(null)
     onJump(at)
     setPicked({ picked: next, group: at })
+    onStaff?.(next.staff)
   })
   const jump = useLatestCallback(onJump)
   const loopChange = useLatestCallback(onLoopChange)
@@ -150,7 +153,6 @@ export function SheetMusic({
     <>
       <PedalMarks performance={performance} current={current} />
       {verdicts ? <NoteVerdicts score={score} verdicts={verdicts} /> : null}
-      {annotations ? <CircledNotes score={score} marks={annotations} /> : null}
     </>
   )
   if (view.layout !== 'panorama')
@@ -184,6 +186,7 @@ export function SheetMusic({
           selected={selected}
           playheadShown={playheadShown}
           verdicts={heads}
+          annotations={annotations}
           after={after}
         />
       </BlanksOf>
@@ -242,6 +245,7 @@ export function SheetMusic({
                             onLoopChange={onLoopChange}
                             onChoose={onChoose}
                             verdicts={heads}
+                            annotations={annotations}
                           />
                         </>
                       )}

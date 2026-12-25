@@ -42,7 +42,7 @@ import {
   voicesByStaff,
 } from '@/features/playback'
 import { PieceInversions } from '@/features/preferences'
-import { singleStaff } from '@/shared/lib/notation'
+import { PIANO_STAVES, singleStaff, type StaffId } from '@/shared/lib/notation'
 import { useShareSong, type SongToShare } from '@/features/share'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
@@ -128,7 +128,10 @@ function PiecePlayer({
   const pieces = usePiecesStoreApi()
   const marks = usePieces((state) => state.annotations[movementKey]) ?? NO_MARKS
   const [annotating, setAnnotating] = useState(false)
+  const [chosenStaff, setChosenStaff] = useState<StaffId | null>(null)
   const singles = (performance.staves ?? []).map((_, place) => singleStaff(place))
+  const markedStaves: readonly StaffId[] = isLeadSheet(piece) ? singles : PIANO_STAVES
+  const markedStaff = markedStaves.find((staff) => staff === chosenStaff) ?? markedStaves[0]
   const solo =
     singles.length > 0 &&
     singles.every((id) => !trackOf(staves, id).play && !trackOf(staves, id).show)
@@ -460,11 +463,14 @@ function PiecePlayer({
           ) : undefined
         }
         annotations={marks}
+        onStaff={setChosenStaff}
         annotating={
-          annotating ? (
+          annotating && markedStaff ? (
             <AnnotateBar
               at={performance.beatGroups[player.practice.state.beatGroup]?.tick ?? 0}
-              staves={isLeadSheet(piece) ? singles : ['treble', 'bass']}
+              staves={markedStaves}
+              staff={markedStaff}
+              onStaff={setChosenStaff}
               onMark={(mark) => setAnnotation(pieces, movementKey, mark)}
               onClear={(at, staff) => clearAnnotations(pieces, movementKey, at, staff)}
               onDone={() => setAnnotating(false)}

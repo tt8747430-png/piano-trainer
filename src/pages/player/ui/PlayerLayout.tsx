@@ -104,7 +104,7 @@ import {
 } from '@/features/files'
 import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
-import type { ScoreAnnotation, TextStyles } from '@/shared/lib/notation'
+import type { ScoreAnnotation, StaffId, TextStyles } from '@/shared/lib/notation'
 
 const NO_HEADINGS: readonly string[] = []
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []
@@ -158,6 +158,7 @@ export function PlayerLayout({
   moreActs = NO_ACTS_MORE,
   annotations,
   annotating,
+  onStaff,
   bestBefore = null,
   version,
   transpose,
@@ -175,6 +176,7 @@ export function PlayerLayout({
   bestBefore?: number | null
   annotations?: readonly ScoreAnnotation[] | undefined
   annotating?: ReactNode
+  onStaff?: ((staff: StaffId) => void) | undefined
   moreActs?: readonly MenuAction[]
   playback?: ReactNode
   audio?: ReactNode
@@ -702,6 +704,7 @@ export function PlayerLayout({
                           playing={practice.state.playing}
                           onLoopChange={player.setLoop}
                           annotations={scoreView.annotations ? annotations : undefined}
+                          onStaff={onStaff}
                           verdicts={player.verdicts}
                         />
                       </ScoreLayoutShown>

@@ -24,21 +24,25 @@ const FACE: Readonly<Record<AnnotationKind, string>> = {
 export function AnnotateBar({
   at,
   staves,
+  staff,
+  onStaff,
   onMark,
   onClear,
   onDone,
 }: {
   at: number
   staves: readonly StaffId[]
+  staff: StaffId
+  onStaff: (staff: StaffId) => void
   onMark: (mark: Annotation) => void
   onClear: (at: number, staff: StaffId) => void
   onDone: () => void
 }) {
   const { t } = useTranslation('player')
-  const [staff, setStaff] = useState<StaffId>(staves[0] ?? 'treble')
   const [text, setText] = useState('')
   const [open, setOpen] = useState<AnnotationKind | null>(null)
   const barRef = useRef<HTMLDivElement>(null)
+  const textRef = useRef<HTMLInputElement>(null)
   const mark = (made: Annotation) => {
     onMark(made)
     setOpen(null)
@@ -60,6 +64,7 @@ export function AnnotateBar({
         anchor={barRef}
         sideOffset={8}
         aria-label={t(`annotate.kind.${kind}`)}
+        {...(kind === 'text' ? { initialFocus: textRef } : {})}
         className={kind === 'text' ? 'w-64 p-2' : 'w-max p-2'}
       >
         {kind === 'text' ? (
@@ -73,6 +78,7 @@ export function AnnotateBar({
             }}
           >
             <Input
+              ref={textRef}
               aria-label={t('annotate.kind.text')}
               value={text}
               maxLength={ANNOTATION_TEXT_MAX}
@@ -115,7 +121,7 @@ export function AnnotateBar({
                 value,
                 label: t(place === 0 ? 'annotate.upper' : 'annotate.lower'),
               }))}
-              onChange={setStaff}
+              onChange={onStaff}
             />
           </div>
         ) : null}

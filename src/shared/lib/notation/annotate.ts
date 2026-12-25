@@ -36,7 +36,11 @@ function marked(event: NotesEvent, mark: ScoreAnnotation): NotesEvent {
       const finger = mark.value
       return {
         ...event,
-        notes: event.notes.map((each) => (each.midi === top ? { ...each, finger } : each)),
+        notes: event.notes.map((each) => {
+          if (each.midi !== top) return each
+          const { fingerTo: _, ...note } = each
+          return { ...note, finger, fingerMarked: true }
+        }),
       }
     }
     case 'circle':

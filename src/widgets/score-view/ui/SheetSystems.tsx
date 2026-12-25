@@ -29,6 +29,7 @@ import {
   systemLead,
   measureWidths,
   type Score,
+  type ScoreAnnotation,
   type StaffId,
   type StaffLabels,
 } from '@/shared/lib/notation'
@@ -95,10 +96,12 @@ export function SheetSystems({
   selected,
   playheadShown,
   verdicts,
+  annotations,
   after,
 }: {
   after?: ReactNode
   verdicts: ReadonlyMap<string, VerdictMark> | undefined
+  annotations: readonly ScoreAnnotation[] | undefined
   score: Score
   performance: Performance
   staves: readonly StaffId[]
@@ -193,6 +196,7 @@ export function SheetSystems({
         washed={washed}
         playheadShown={playheadShown}
         verdicts={verdicts}
+        annotations={annotations}
         onJump={onJump}
         onPick={onPick}
         onLoopChange={onLoopChange}

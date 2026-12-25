@@ -100,6 +100,7 @@ export interface WrittenNote {
   readonly tie: boolean
   readonly finger?: Finger
   readonly fingerTo?: Finger
+  readonly fingerMarked?: true
   readonly cross?: Crossing
   readonly continues?: true
   readonly courtesy?: true
