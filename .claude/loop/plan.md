@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [fresh-look-13] Rhythm, chords and theory trainers used fresh after the engraving changes
-- Reached: blank page on failed entry script and hyphenated titles fixed; microphone header put to the owner; next: play each trainer
+- Reached: trainer board centred, buttons fit in Russian; next: whole rounds played to the results at both sizes
 - Checklist: Use the trainers as a learner would
-- Steps: Open the trainers at both sizes (100%); Fix what reads or works wrong (80%); Check the fixes, then commit (0%)
+- Steps: Open the trainers at both sizes (100%); Fix what reads or works wrong (90%); Check the fixes, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

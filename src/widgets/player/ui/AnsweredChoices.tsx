@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
+import { ANSWERS_ROW } from './answers-row'
 
 type Mark = 'answer' | 'chosen' | 'other'
 
@@ -23,7 +24,7 @@ export function AnsweredChoices({
   const markOf = (value: string): Mark =>
     value === answer ? 'answer' : value === chosen ? 'chosen' : 'other'
   return (
-    <ul aria-label={t('answers')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <ul aria-label={t('answers')} className={ANSWERS_ROW}>
       {choices.map(({ value, label }) => {
         const mark = markOf(value)
         return (

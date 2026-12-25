@@ -23,6 +23,7 @@ import { type KeyRange, midi, type Midi, rangeOf, type Tone } from '@/shared/lib
 import { RoundButton, type KeyMark } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { AnsweredChoices } from './AnsweredChoices'
+import { ANSWERS_ROW } from './answers-row'
 import { DegreeSlots } from './DegreeSlots'
 import { RoundStaff } from './RoundStaff'
 import { showsStaff } from './staff-question'
@@ -33,8 +34,8 @@ const FOOT =
   'h-12.5 min-w-0 flex-1 basis-0 rounded-pill px-5 text-base leading-tight font-bold whitespace-nowrap'
 const QUIET =
   'bg-muted text-foreground hover:bg-foreground/10 disabled:text-foreground/45 disabled:opacity-100'
-const WAITING =
-  'flex-[1.4] px-1.5 disabled:bg-muted disabled:text-foreground/45 disabled:opacity-100'
+const BUILDING = 'basis-auto px-2 whitespace-normal'
+const WAITING = 'disabled:bg-muted disabled:text-foreground/45 disabled:opacity-100'
 
 const KEYS: Readonly<Record<'phone' | 'laptop', KeyRange>> = {
   phone: { from: midi(48), to: midi(72) },
@@ -183,6 +184,9 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
       <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
         <div className="my-auto flex flex-col gap-3 py-2 landscape-phone:py-0">
           <div className="flex items-start gap-3">
+            {hears || seenFirst ? (
+              <span aria-hidden className="hidden size-11 shrink-0 lg:block" />
+            ) : null}
             <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
               <h2
                 ref={prompt}
@@ -228,11 +232,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 chosen={result.kind === 'choice' ? result.chosen : null}
               />
             ) : (
-              <div
-                role="group"
-                aria-label={t('quiz:answers')}
-                className="grid grid-cols-2 gap-3 lg:grid-cols-4"
-              >
+              <div role="group" aria-label={t('quiz:answers')} className={ANSWERS_ROW}>
                 {choices.map(({ value, label }) => (
                   <Button
                     key={value}
@@ -301,14 +301,18 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         </div>
         <div className="mx-auto flex w-full max-w-190 gap-2">
           {!result && !card && !isChoice(question) ? (
-            <Button variant="ghost" className={cn(FOOT, QUIET)} onClick={trainer.reveal}>
+            <Button
+              variant="ghost"
+              className={cn(FOOT, QUIET, choosing && BUILDING)}
+              onClick={trainer.reveal}
+            >
               {t('quiz:showAnswer')}
             </Button>
           ) : null}
           {choosing ? (
             <Button
               variant="ghost"
-              className={cn(FOOT, QUIET)}
+              className={cn(FOOT, QUIET, BUILDING)}
               disabled={selected.length === 0}
               onClick={trainer.clear}
             >
@@ -318,7 +322,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
           {action === null && isChoice(question) ? null : (
             <Button
               ref={primary}
-              className={cn(FOOT, choosing && WAITING)}
+              className={cn(FOOT, choosing && [BUILDING, WAITING])}
               disabled={action === null}
               aria-describedby={choosing && selected.length === 0 ? checkHint : undefined}
               onClick={action ?? undefined}
