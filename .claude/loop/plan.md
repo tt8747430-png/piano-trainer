@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [chrome-check] The rest of the app by clicking in Chrome
-- Reached: titles behave; the chord staff swallowed the wheel, fixing with a test
+- Reached: Chrome check done but the Jam's result (Mac's sound); T32 list sent, waits for the yes
 - Checklist: Finish the click-through in Chrome
-- Steps: Play a drill to its result (100%); Check titles while scrolling (100%); Fix what is found, then commit (0%)
+- Steps: Play a drill to its result (100%); Check titles while scrolling (100%); Fix what is found, then commit (100%)
 
 ## The owner's asks, verbatim (open)
 
@@ -166,7 +166,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
-- [ ] [chrome-check] Check this stretch's screens in the owner's Chrome through the extension
+- [ ] [chrome-check] (waits for the Mac's restart: its sound is stuck) Play the Jam to its result in the owner's Chrome; the rest is checked
 - [ ] [consolidation-T32] (waits for the owner's yes to download; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 
 ## Parked
