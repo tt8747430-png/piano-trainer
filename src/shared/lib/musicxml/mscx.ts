@@ -254,6 +254,7 @@ export function mscxToMusicXml(source: string): string {
   }
   const title = meta.get('workTitle') || frameText('title')
   const movement = meta.get('movementTitle') || title
+  const opus = meta.get('workNumber') ?? ''
   const composer = meta.get('composer') || frameText('composer')
   const lyricist = meta.get('lyricist') || frameText('lyricist', 'poet')
   const rights = meta.get('copyright') ?? ''
@@ -292,7 +293,14 @@ export function mscxToMusicXml(source: string): string {
   return [
     '<?xml version="1.0" encoding="UTF-8" standalone="no"?>',
     '<score-partwise version="4.0">',
-    title ? tag('work', {}, text('work-title', title)) : '',
+    title || opus
+      ? tag(
+          'work',
+          {},
+          opus ? text('work-number', opus) : '',
+          title ? text('work-title', title) : '',
+        )
+      : '',
     movement ? text('movement-title', movement) : '',
     tag(
       'identification',
@@ -1209,6 +1217,7 @@ export function musicXmlToMscx(musicXml: string): string {
 
   const metas = [
     ['workTitle', title],
+    ['workNumber', textAt(root, 'work', 'work-number')],
     ['movementTitle', movement],
     ['composer', composer],
     ['lyricist', lyricist],

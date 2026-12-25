@@ -41,6 +41,12 @@ describe('movements in MusicXML', () => {
     })
   })
 
+  it('keeps the opus number through MuseScore', () => {
+    const mscx = musicXmlToMscx(musicXmlOf(SUITE, { ...names, opus: 'Hob. 1' }))
+    expect(mscx).toContain('<metaTag name="workNumber">Hob. 1</metaTag>')
+    expect(readMusicXml(mscxToMusicXml(mscx))).toMatchObject({ title: 'Suite', opus: 'Hob. 1' })
+  })
+
   it('reads a file whose movement title is its title as a song of one untitled movement', () => {
     const { song } = readSong(songOfMusicXml(musicXmlOf(SUITE, names), 'suite.musicxml'))
     expect(flowCasts(song.music)).toEqual([{ id: 'f1' }])

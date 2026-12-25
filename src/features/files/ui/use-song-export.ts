@@ -12,9 +12,6 @@ import {
   type ChartPiece,
   type Piece,
   arrangePiece,
-  flowCasts,
-  focusFlow,
-  hasFlows,
   originalWith,
   ownChoice,
   type LayoutRef,
@@ -24,6 +21,7 @@ import { useLocale } from '@/shared/i18n'
 import { exportLyrics } from '../model/export-lyrics'
 import { exportMidi, exportMovementsMidi } from '../model/export-midi'
 import { movementFileTitle } from '../model/movement-titles'
+import { songMovements } from '../model/song-movements'
 import type { HeardMusic } from '../model/export-audio'
 import { useAudioExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
@@ -39,27 +37,13 @@ function creditNames(credits: readonly Credit[] | undefined, roles: readonly str
   return names.length > 0 ? names.join(', ') : undefined
 }
 
-interface Movement {
-  readonly title?: string
-  readonly chart: ChartPiece
-}
-
-function movementsOf(chart: ChartPiece): readonly Movement[] {
-  const music = musicOf(chart)
-  if (!hasFlows(music)) return [{ chart }]
-  return flowCasts(music).map(({ id, title }) => ({
-    ...(title ? { title } : {}),
-    chart: originalWith(chart, focusFlow(music, id)),
-  }))
-}
-
 const heard = (chart: ChartPiece) => ({
   performance: arrangePiece(chart, ownChoice(chart), catalogPatterns),
   tempo: chart.tempo,
 })
 
 function heardSong(chart: ChartPiece, title: string): HeardMusic {
-  const [first, ...rest] = movementsOf(chart)
+  const [first, ...rest] = songMovements(chart)
   return {
     ...heard(first?.chart ?? chart),
     title,
@@ -96,26 +80,24 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
     const chart = chartOf(piece)
     const title = entryTitles(piece, locale).primary
     const staffNames = staffNamesOf(chart.staves ?? [], locale)
-    const movements = movementsOf(chart)
-    const composer =
-      chart.header?.composer ?? creditNames(chart.credits, ['music', 'words-and-music', 'authors'])
-    const lyricist =
-      chart.header?.lyricist ??
-      creditNames(chart.credits, ['words', 'words-and-music', 'authors', 'russian-text'])
+    const movements = songMovements(chart)
+    const composer = creditNames(chart.credits, ['music', 'words-and-music', 'authors'])
+    const lyricist = creditNames(chart.credits, [
+      'words',
+      'words-and-music',
+      'authors',
+      'russian-text',
+    ])
+    const credits = { ...(composer ? { composer } : {}), ...(lyricist ? { lyricist } : {}) }
+    const { header } = chart
     return {
       musicXml: (format) =>
         exportMusicXml(
           musicOf(chart),
           {
             title,
-            ...(composer ? { composer } : {}),
-            ...(lyricist ? { lyricist } : {}),
-            ...(chart.header?.arranger ? { arranger: chart.header.arranger } : {}),
-            ...(chart.header?.translator ? { translator: chart.header.translator } : {}),
-            ...(chart.header?.copyright ? { rights: chart.header.copyright } : {}),
-            ...(chart.header?.source ? { source: chart.header.source } : {}),
-            ...(chart.header?.opus ? { opus: chart.header.opus } : {}),
-            headings: headingsOf(chart),
+            credits,
+            headingsOf: (music) => headingsOf(originalWith(chart, music)),
             staffNames,
             piano: t('music:sheet.staves.piano'),
             words,
@@ -137,10 +119,11 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
             staffNames,
             staffTitle,
             credits: {
-              ...(composer ? { composer } : {}),
-              ...(lyricist ? { lyricist } : {}),
-              ...(chart.header?.arranger ? { arranger: chart.header.arranger } : {}),
-              ...(chart.header?.translator ? { translator: chart.header.translator } : {}),
+              ...credits,
+              ...(header?.composer ? { composer: header.composer } : {}),
+              ...(header?.lyricist ? { lyricist: header.lyricist } : {}),
+              ...(header?.arranger ? { arranger: header.arranger } : {}),
+              ...(header?.translator ? { translator: header.translator } : {}),
             },
           },
           format,
@@ -165,14 +148,20 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
         }
         const fileName = (song: string, tempo: number) =>
           t('songs:export.files.midi', { title: song, tempo })
-        if (movements.length === 1) {
-          exportMidi({ ...heard(chart), title, names }, fileName(title, chart.tempo))
+        const titled = (movement: string | undefined) =>
+          movement ? `${title}: ${movement}` : title
+        const [only] = movements
+        if (only && movements.length === 1) {
+          exportMidi(
+            { ...heard(only.chart), title: titled(only.title), names },
+            fileName(title, only.chart.tempo),
+          )
           return
         }
         exportMovementsMidi(
           movements.map((movement, at) => ({
             ...heard(movement.chart),
-            title: movement.title ? `${title}: ${movement.title}` : title,
+            title: titled(movement.title),
             names,
             fileName: fileName(movementFileTitle(title, at, movement.title), movement.chart.tempo),
           })),
