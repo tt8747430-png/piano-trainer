@@ -72,6 +72,11 @@ export function useRoundWords() {
       : t('quiz:signature.flats', { count })
   }
 
+  const signatureSaid = (key: Key) => {
+    const option = signatureOption(key)
+    return COUNT.test(option) ? signatureCount(option) : t('quiz:signature.noneSaid')
+  }
+
   const prompt = (question: Question): string => {
     switch (question.mode) {
       case 'build-chord':
@@ -183,11 +188,11 @@ export function useRoundWords() {
       case 'read-note':
         return `${spell(question.spelled)}${writtenOctave(question.key, question.spelled) + shift}`
       case 'key-degrees':
-        return question.notes.map((tone) => spell(tone.note)).join(' ')
+        return keyName(question.key)
       case 'key-signature':
         return t('quiz:prompt.signatureOf', {
           key: keyName(question.key),
-          signature: signatureCount(signatureOption(question.key)),
+          signature: signatureSaid(question.key),
         })
       case 'chord-role':
         return `${question.numeral} · ${keyName(question.key)}`
@@ -204,9 +209,26 @@ export function useRoundWords() {
     }
   }
 
-  function notes(question: Question): string {
-    const said = whyAnswer(question, shift, spell).values.notes
-    return typeof said === 'string' && said !== '' ? said : answer(question)
+  function correction(question: Question): string {
+    switch (question.mode) {
+      case 'build-chord':
+      case 'build-scale': {
+        const said = whyAnswer(question, shift, spell).values.notes
+        return typeof said === 'string' && said !== '' ? said : answer(question)
+      }
+      case 'key-degrees':
+        return question.notes.map((tone) => spell(tone.note)).join(' ')
+      case 'key-signature':
+        return question.ask === 'name' ? keyName(question.key) : signatureSaid(question.key)
+      case 'chord-role':
+        return question.numeral
+      case 'name-progression':
+        return progressionLine(question.line)
+      case 'name-cadence':
+        return `${t(`quiz:cadence.${question.cadence}`)} · ${unbroken(cadenceNumerals(question.voicing))}`
+      default:
+        return answer(question)
+    }
   }
 
   function why(question: Question): string {
@@ -292,5 +314,5 @@ export function useRoundWords() {
     }
   }
 
-  return { prompt, options, answer, notes, why }
+  return { prompt, options, answer, correction, why }
 }

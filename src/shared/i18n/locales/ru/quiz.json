@@ -116,6 +116,7 @@
   },
   "signature": {
     "none": "Нет",
+    "noneSaid": "без знаков",
     "sharps": "{{count}} ♯",
     "flats": "{{count}} ♭"
   },

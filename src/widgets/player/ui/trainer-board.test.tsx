@@ -7,6 +7,7 @@ import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady, i18n } from '@/shared/i18n'
 import { midi, parseNoteName } from '@/shared/lib/music'
+import { keyNamed } from '@/shared/lib/music/testing'
 import { ServicesProvider } from '@/shared/lib/services'
 import '@/styles/index.css'
 import { TrainerBoard } from './TrainerBoard'
@@ -31,6 +32,14 @@ const scale: Question = {
 const note: Question = { mode: 'read-note', key: midi(53), spelled: noteNamed('F'), clef: 'bass' }
 
 const building: Question = { mode: 'build-scale', root: noteNamed('Bb'), kind: 'major', notes: [] }
+
+const signature = (tonic: string, answer: string): Question => ({
+  mode: 'key-signature',
+  ask: 'count',
+  key: keyNamed(tonic),
+  options: ['none', '1♯', '2♯', '3♯'],
+  answer,
+})
 
 const nothing = () => undefined
 
@@ -114,6 +123,22 @@ describe('a question on the page', () => {
     const drawn = staff()
     if (!drawn) throw new Error('the staff is drawn')
     expect(Math.abs(middleOf([drawn]) - middleOfPage())).toBeLessThan(3)
+  })
+})
+
+describe('the answer to a missed question', () => {
+  const missed = { kind: 'choice', chosen: '3♯', correct: false } as const
+
+  it('says only what was asked, not the question again', async () => {
+    await board(signature('G', '1♯'), missed)
+    await expect.element(page.getByText('Not quite: it’s 1 ♯', { exact: true })).toBeVisible()
+  })
+
+  it('says a key without signs in words', async () => {
+    await board(signature('C', 'none'), missed)
+    await expect
+      .element(page.getByText('Not quite: it’s no sharps or flats', { exact: true }))
+      .toBeVisible()
   })
 })
 

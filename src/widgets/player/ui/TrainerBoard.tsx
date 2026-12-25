@@ -152,7 +152,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
       ? new Set(targetKeys(question))
       : undefined
   const builds = choosesKeys(question)
-  const answerSaid = builds ? words.notes(question) : words.answer(question)
+  const answerSaid = words.correction(question)
   const verdict = !result
     ? null
     : result.kind === 'revealed'
@@ -266,7 +266,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 {verdict}
               </p>
             ) : null}
-            {result && !builds ? (
+            {result && !builds && question.mode !== 'key-degrees' ? (
               <p className="text-balance text-muted-foreground">{words.why(question)}</p>
             ) : null}
           </div>

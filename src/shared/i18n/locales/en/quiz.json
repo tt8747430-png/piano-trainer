@@ -116,6 +116,7 @@
   },
   "signature": {
     "none": "None",
+    "noneSaid": "no sharps or flats",
     "sharps": "{{count}} ♯",
     "flats": "{{count}} ♭"
   },

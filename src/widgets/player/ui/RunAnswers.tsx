@@ -166,7 +166,7 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
                 : spell(note),
             )
             .join(' ')
-  const answerSaid = choosesKeys(question) ? words.notes(question) : words.answer(question)
+  const answerSaid = words.correction(question)
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
