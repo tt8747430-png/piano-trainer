@@ -125,6 +125,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
       sumUp(going)
       return
     }
+    audio.stop()
     const question =
       reviewing.current?.[going.answered.length] ??
       drawRound(asks, { index: going.answered.length, random, previous: shown.question })

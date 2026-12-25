@@ -12,7 +12,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Item: [fresh-look-14] Learn, courses and lessons used fresh: open, read, play an example, finish a lesson
 - Reached: voicing rows fit, course songs link lands on the songs; next: a check and an exam lesson at both sizes
 - Checklist: Use the lessons as a learner would
-- Steps: Open Learn, courses and lessons at both sizes (100%); Fix what reads or works wrong (90%); Check the fixes, then commit (0%)
+- Steps: Open Learn, courses and lessons at both sizes (100%); Fix what reads or works wrong (100%); Check the fixes, then commit (100%)
 
 ## The owner's asks, verbatim (open)
 

@@ -62,7 +62,7 @@ export function CheckResult({
           <p className="card p-4 leading-[1.45]">
             {scales ? t('scaleFirst') : t('chordsFirst', { count: gaps.length })}
           </p>
-          <Group title={t('skills')}>
+          <Group title={scales ? t('openScales') : t('openChords')}>
             {gaps.map((skillId) => {
               const skill = skillOf(skillId)
               return skill.kind === 'chord' ? (
@@ -70,7 +70,6 @@ export function CheckResult({
                   key={skillId}
                   as="select"
                   title={nameQuality(skill.quality)}
-                  value={t('openChords')}
                   render={<Link to="/practice/chords" search={qualityParams(skill.quality)} />}
                 />
               ) : (
@@ -78,7 +77,6 @@ export function CheckResult({
                   key={skillId}
                   as="select"
                   title={nameScale(skill.scale)}
-                  value={t('openScales')}
                   render={<Link to="/practice/scales" search={{ kind: skill.scale }} />}
                 />
               )
