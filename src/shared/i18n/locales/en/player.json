@@ -519,7 +519,7 @@
   },
   "band": {
     "espressivo": {
-      "label": "Espressivo",
+      "label": "Expression",
       "meccanico": "Meccanico",
       "senza": "Senza espressivo",
       "poco": "Poco espressivo",
@@ -538,7 +538,7 @@
     "balance": "Balance voices",
     "repeats": "Play repeats",
     "repeatsAfterJump": "Repeats after D.C. and D.S.",
-    "lowCpu": "Low-CPU playback",
+    "lowCpu": "Lighter playback",
     "finalGap": "Gap after final barlines",
     "seconds_one": "{{count}} s",
     "seconds_other": "{{count}} s",
