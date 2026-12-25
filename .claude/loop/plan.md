@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [phone-song] A short song written on a phone, by touch only
-- Reached: phone: the score does not follow the caret while writing notes; finding out why. Review workflow wf_5410b094-d54 running
+- Reached: phone: score follows the caret (committed); left: caret under the clef margin, following a selected note, Go to start. Then [phone-fields], [movement-files]
 - Checklist: Write a short song on a phone
-- Steps: Write notes, chords and words by touch (40%); Play it, close it and open it again (0%); Fix what gets in the way, then commit (0%)
+- Steps: Write notes, chords and words by touch (60%); Play it, close it and open it again (0%); Fix what gets in the way, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -158,6 +158,8 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [phone-song] A short song written on a phone from nothing, by touch only: notes, chords, words, playback, closed and opened again
+- [ ] [phone-fields] Chord, lyric and fingering fields on a phone: Space, "-" and "_" from an Android keyboard are kept as text and the next words are lost; fingering has no way on to the next note nor a "-"; undo after a chord leaves the caret on the chord row; opening Chord symbols mid-bar moves the note caret to the bar's start; Back with a field open loses what was typed; "_" on a held note breaks the held line (review wf_5410b094-d54, all confirmed)
+- [ ] [movement-files] MusicXML, MuseScore, MIDI and lyrics: a song with one titled movement loses its title; every movement's file carries the open movement's section headings and credits (review wf_5410b094-d54, all confirmed)
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 

@@ -1,3 +1,4 @@
+import { SLOT_HOOK } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { leftAt, xAmong, type ScoreLayout } from './layout'
 import { MARK, spaceOf } from './selection'
@@ -26,6 +27,9 @@ export function playheadSpan(layout: Pick<ScoreLayout, 'staffTop' | 'staffBottom
   return { top: layout.staffTop, height: layout.staffBottom - layout.staffTop }
 }
 
+export const marginOf = (system: Element): number =>
+  system.querySelector(SLOT_HOOK.is('magic-margin'))?.getBoundingClientRect().width ?? 0
+
 interface Edges {
   readonly left: number
   readonly right: number
@@ -37,15 +41,15 @@ export function turnedTo(
   mark: Edges,
   view: Pick<Edges, 'left' | 'right'>,
   system: Pick<Edges, 'left' | 'right'>,
+  { margin, ahead }: { readonly margin: number; readonly ahead: number },
 ): Edges | null {
-  const quarter = (view.right - view.left) / 4
-  const near = {
-    late: mark.left > view.right - quarter && system.right > view.right,
-    early: mark.left < view.left + quarter / 2 && system.left < view.left,
-  }
-  if (!near.late && !near.early) return null
+  const room = view.right - view.left - margin
+  const quarter = room / 4
+  const late = mark.left > view.right - room * ahead && system.right > view.right
+  const early = mark.left < view.left + margin + quarter / 2 && system.left < view.left
+  if (!late && !early) return null
   return {
-    left: Math.max(mark.left - quarter, system.left),
+    left: Math.max(mark.left - quarter - margin, system.left),
     right: Math.min(mark.left + 3 * quarter, system.right),
     top: mark.top,
     bottom: mark.bottom,

@@ -3,12 +3,14 @@ import { cn, SLOT_HOOK, useScrollMotion } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { useCanvasReveal, useFollowPlayhead } from '../canvas-reveal'
 import type { ScoreLayout } from './layout'
-import { followScroll, playheadSpan, playheadX, turnedTo } from './playhead-place'
+import { followScroll, marginOf, playheadSpan, playheadX, turnedTo } from './playhead-place'
 import { MARK_CLASS } from './selection'
 import { soundingHeads } from './sounding'
 
 const firstSystem = (line: Element): boolean =>
   line.parentElement?.querySelector(SLOT_HOOK.is('sheet-system')) === line
+
+const AHEAD = 1 / 4
 
 function scrollerOf(element: Element): Element | null {
   for (let box = element.parentElement; box; box = box.parentElement)
@@ -113,6 +115,7 @@ export function Playhead({
       element.getBoundingClientRect(),
       canvas.getBoundingClientRect(),
       shown.getBoundingClientRect(),
+      { margin: marginOf(shown), ahead: AHEAD },
     )
     if (turned) reveal(turned)
   }, [follow, reveal, x])

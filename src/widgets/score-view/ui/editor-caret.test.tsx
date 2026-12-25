@@ -30,7 +30,9 @@ const layoutOf = (bars: number): ScoreLayout => ({
   onsets: Array.from({ length: bars }, (_, at) => ({ tick: at * BAR, x: at * BAR_WIDTH + 20 })),
 })
 
-const Score = ({ bars, bar }: { bars: number; bar: number }) => {
+const LEAD = 90
+
+const Score = ({ bars, bar, shown = true }: { bars: number; bar: number; shown?: boolean }) => {
   const layout = layoutOf(bars)
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
@@ -44,6 +46,11 @@ const Score = ({ bars, bar }: { bars: number; bar: number }) => {
             layer="rh"
             tick={bar * BAR}
             chords={{ top: 0, bottom: 20 }}
+            shown={shown}
+          />
+          <div
+            {...SLOT_HOOK.on('magic-margin')}
+            style={{ position: 'absolute', left: 0, width: LEAD, height: 200 }}
           />
         </div>
       </PageCanvas>
@@ -51,9 +58,13 @@ const Score = ({ bars, bar }: { bars: number; bar: number }) => {
   )
 }
 
-const caretX = () =>
-  document.querySelector('[data-slot="caret"]')?.getBoundingClientRect().left ?? Number.NaN
-const inSight = () => caretX() > 0 && caretX() < 390
+const boxOf = (slot: 'caret-place' | 'sheet-system' | 'magic-margin') =>
+  document.querySelector(SLOT_HOOK.is(slot))?.getBoundingClientRect() ?? new DOMRect(Number.NaN)
+const caretX = () => boxOf('caret-place').left
+const inSight = () => {
+  const margin = boxOf('sheet-system').left < 0 ? boxOf('magic-margin').width : 0
+  return caretX() > margin && caretX() < 390
+}
 
 it('keeps the caret in sight as it moves along the music, and back', async () => {
   await page.viewport(390, 844)
@@ -61,6 +72,15 @@ it('keeps the caret in sight as it moves along the music, and back', async () =>
   await expect.poll(inSight).toBe(true)
   for (const bar of [1, 2, 3, 6, 11, 5, 0]) {
     await screen.rerender(<Score bars={12} bar={bar} />)
+    await expect.poll(inSight, { message: `bar ${bar + 1}` }).toBe(true)
+  }
+})
+
+it('follows a chosen note, whose caret is not drawn', async () => {
+  await page.viewport(390, 844)
+  const screen = await render(<Score bars={12} bar={0} shown={false} />)
+  for (const bar of [6, 0]) {
+    await screen.rerender(<Score bars={12} bar={bar} shown={false} />)
     await expect.poll(inSight, { message: `bar ${bar + 1}` }).toBe(true)
   }
 })

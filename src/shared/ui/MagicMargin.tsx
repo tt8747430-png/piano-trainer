@@ -52,7 +52,7 @@ export function MagicMargin({ system }: { system: RefObject<HTMLDivElement | nul
     <div
       ref={margin}
       aria-hidden
-      data-slot="magic-margin"
+      {...SLOT_HOOK.on('magic-margin')}
       className="pointer-events-none absolute inset-y-0 z-50 overflow-hidden border-r border-(--p-sky)/50 bg-card text-(--p-sky) shadow-[-16px_0_0_var(--card)] [&_svg]:[color:inherit] [&_:is(use,path,polygon,rect,ellipse,text,tspan)]:fill-current [&_[stroke]]:stroke-current"
       style={{
         left: 'max(0px, calc((var(--canvas-left, 0) - var(--system-left, 0)) * 1px))',

@@ -7,6 +7,8 @@ export type HookedSlot =
   | 'sheet-pill'
   | 'score'
   | 'caret'
+  | 'caret-place'
+  | 'magic-margin'
   | 'notes-chosen'
   | 'loop'
   | 'washed'

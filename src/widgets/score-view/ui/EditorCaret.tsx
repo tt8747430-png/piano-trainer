@@ -2,12 +2,20 @@ import { use, useEffect, useRef } from 'react'
 import { type Layer } from '@/entities/piece'
 import type { Tick } from '@/shared/lib/music'
 import { useCanvasReveal } from '@/shared/ui'
-import { caretLine, ScoreMark, turnedTo, type ScoreLayout, type Span } from '@/shared/ui/score'
+import {
+  caretLine,
+  marginOf,
+  ScoreMark,
+  turnedTo,
+  type ScoreLayout,
+  type Span,
+} from '@/shared/ui/score'
 import { CaretShown } from '../model/caret-shown'
 import { staffOfLayer } from '../model/system-music'
 import { closestOf, SLOT_HOOK } from '@/shared/lib'
 
 const CLEAR = 16
+const AHEAD = 1 / 8
 
 function scrollerOf(element: HTMLElement): HTMLElement | null {
   const line = element.closest(SLOT_HOOK.is('sheet-system'))
@@ -37,21 +45,23 @@ export function EditorCaret({
   layer,
   tick,
   chords,
+  shown,
 }: {
   layout: ScoreLayout
   layer: Layer
   tick: Tick
   chords: Span
+  shown: boolean
 }) {
   const staff = staffOfLayer(layout.staves, layer)
   const onStaff = layer !== 'chords' && staff
   const box = caretLine(layout, tick, onStaff ? [staff.staff] : [], onStaff ? staff : chords)
   const reveal = useCanvasReveal()
-  const caret = useRef<HTMLDivElement>(null)
-  const drawn = use(CaretShown)
+  const place = useRef<HTMLSpanElement>(null)
+  const drawn = use(CaretShown) && shown
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const mark = caret.current
+      const mark = place.current
       const system = closestOf(mark, SLOT_HOOK.is('sheet-system'), HTMLElement)
       const canvas = closestOf(mark, SLOT_HOOK.is('page-canvas'), HTMLElement)
       if (!reveal || !mark || !system || !canvas) return
@@ -59,19 +69,31 @@ export function EditorCaret({
         mark.getBoundingClientRect(),
         canvas.getBoundingClientRect(),
         system.getBoundingClientRect(),
+        { margin: marginOf(system), ahead: AHEAD },
       )
       if (turned) reveal(turned)
       reveal(mark)
     })
     return () => cancelAnimationFrame(frame)
   }, [reveal, box.left, box.top, box.height])
-  const shown = useRef(false)
+  const placed = useRef(false)
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      if (caret.current) revealUpright(caret.current, !shown.current)
-      shown.current = true
+      if (place.current) revealUpright(place.current, !placed.current)
+      placed.current = true
     })
     return () => cancelAnimationFrame(frame)
   }, [box.top, box.height])
-  return drawn ? <ScoreMark ref={caret} slot="caret" kind="line" box={box} /> : null
+  return (
+    <>
+      <span
+        ref={place}
+        aria-hidden
+        {...SLOT_HOOK.on('caret-place')}
+        className="pointer-events-none invisible absolute w-px"
+        style={{ left: box.left, top: box.top, height: box.height }}
+      />
+      {drawn ? <ScoreMark slot="caret" kind="line" box={box} /> : null}
+    </>
+  )
 }

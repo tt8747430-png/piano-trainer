@@ -732,12 +732,16 @@ export function SystemOverlay({
         data-slot="shadow-note"
         className="pointer-events-none absolute z-10 hidden -rotate-20 rounded-pill bg-foreground/30"
       />
-      {caret === null ||
-      selection ||
-      chordChosen !== null ||
-      field?.kind === 'chord' ||
-      marks?.chosen.length ? null : (
-        <EditorCaret layout={layout} layer={layer} tick={caret} chords={chordRow(layout, row)} />
+      {caret === null ? null : (
+        <EditorCaret
+          layout={layout}
+          layer={layer}
+          tick={caret}
+          chords={chordRow(layout, row)}
+          shown={
+            !selection && chordChosen === null && field?.kind !== 'chord' && !marks?.chosen.length
+          }
+        />
       )}
       {playhead ? (
         <Playhead
