@@ -119,9 +119,7 @@ export function FilterChoice({
         className="h-11 max-w-full min-w-14 text-muted-foreground aria-pressed:text-foreground"
       >
         <span className="truncate">{children}</span>
-        {count === undefined ? null : (
-          <span className="font-medium tabular-nums opacity-60">{count}</span>
-        )}
+        {count === undefined ? null : <span className="font-medium tabular-nums">{count}</span>}
       </Toggle>
     </li>
   )

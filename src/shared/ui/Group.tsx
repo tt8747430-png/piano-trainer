@@ -155,7 +155,7 @@ export function Group({
             data-slot="group-heading"
             className={cn('min-w-0 flex-1', HEADING[level])}
           >
-            <Collapsible.Trigger className="group/fold flex min-h-12 w-full items-center gap-2 rounded-control text-start focus-visible:-outline-offset-3">
+            <Collapsible.Trigger className="group/fold -mx-2 flex min-h-12 w-[calc(100%+1rem)] items-center gap-2 rounded-control px-2 text-start focus-visible:-outline-offset-3">
               {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : null}
               <span className={split ? 'min-w-0 flex-1 truncate' : undefined}>{title}</span>
               {extras}

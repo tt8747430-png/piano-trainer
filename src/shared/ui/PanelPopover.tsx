@@ -33,7 +33,7 @@ export function PanelPopover({
         {...place}
         aria-label={title}
         className={cn(
-          'max-h-[min(47.5rem,calc(var(--available-height)-11px))] overflow-y-auto rounded-menu',
+          'max-h-[min(47.5rem,calc(var(--available-height)-11px))] overflow-x-hidden overflow-y-auto rounded-menu',
           band ? 'gap-1 px-3 pt-3 pb-2' : 'gap-3 p-4',
           className,
         )}

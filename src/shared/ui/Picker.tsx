@@ -185,7 +185,7 @@ function Shell({
         align={align}
         initialFocus={focus}
         className={cn(
-          'max-h-(--available-height) overflow-y-auto',
+          'max-h-(--available-height) overflow-x-hidden overflow-y-auto',
           wide
             ? 'w-[min(24rem,calc(100vw-2rem))]'
             : look === 'quiet'

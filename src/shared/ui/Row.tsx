@@ -61,6 +61,7 @@ export function RowFace({
   end,
 }: RowFaceProps & { end?: ReactNode }) {
   const place = size === 'place'
+  const compact = useCompact()
   const name = (
     <span
       data-slot="row-title"
@@ -87,11 +88,12 @@ export function RowFace({
         )
       ) : null}
       <span
-        className={
+        className={cn(
+          compact && 'py-1',
           value
             ? 'max-w-[65%] min-w-min flex-[1_4_auto] large-text:max-w-none large-text:min-w-0 large-text:flex-1'
-            : 'min-w-0 flex-1'
-        }
+            : 'min-w-0 flex-1',
+        )}
       >
         {info ? (
           <span className="flex items-center gap-1">
@@ -212,9 +214,14 @@ const ROOM = {
 const PRESS =
   'group/row transition-colors duration-200 ease-out hover:bg-foreground/6 focus-visible:-outline-offset-3 data-current:bg-muted aria-[current=true]:bg-muted'
 
+function useCompact(): boolean {
+  const surface = useRowSurface()
+  return surface === 'band' || surface === 'panel'
+}
+
 function useRoom(size: RowSize) {
   const surface = useRowSurface()
-  const compact = surface === 'band' || surface === 'panel'
+  const compact = useCompact()
   return {
     room: cn(
       'flex w-full min-w-0 items-center text-start text-foreground no-underline large-text:gap-y-0 large-text:has-[>[data-slot=row-value]]:flex-wrap',

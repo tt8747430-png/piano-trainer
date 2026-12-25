@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [laptop-popups] Every popup, menu and side sheet on a laptop, by Night
 - [x] [T32-list] Find the T32 scores online (CC0 or CC BY only) and send the owner a list: piece, source, licence, format, size. No downloads
 - [x] [left-nav] The left navigation bar: find its faults by clicking, study other apps' sidebars, redesign its look and flows, build it
 - [x] [search-look] Search with letters at 200% on a phone: titles and their second lines are cut ("Как ориентиров…", "Продолжить ·…"); results of every kind, by Night too

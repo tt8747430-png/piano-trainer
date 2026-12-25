@@ -32,7 +32,7 @@ function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string })
         <Link
           to="/glossary"
           hash={entry.id}
-          className="-mb-2 flex min-h-11 items-center gap-1 self-start text-subhead font-semibold text-link"
+          className="-mx-2 -mb-2 flex min-h-11 items-center gap-1 self-start rounded-control px-2 text-subhead font-semibold text-link"
         >
           {t('glossary.title')}
           <ArrowUpRight aria-hidden className="size-4" />
