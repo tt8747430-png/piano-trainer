@@ -192,7 +192,7 @@
   @media (orientation: landscape) and (max-height: 520px), (width >= 64rem) {
     :root:has([data-slot='docked']) {
       --floating-foot: 0px;
-      --floating-right: var(--floating-inline, 0px);
+      --floating-right: var(--transport-inline, var(--floating-inline, 0px));
     }
     :root:has([data-slot='docked']):has([data-slot='floating-host'][data-place='left']) {
       --floating-left: var(--floating-inline, 0px);

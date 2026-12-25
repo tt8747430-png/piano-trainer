@@ -2,7 +2,7 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PinnedKeyboard } from '@/features/playback'
-import { LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
+import { LANDSCAPE_PHONE, LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
@@ -78,6 +78,7 @@ export function RunLayout({
 }) {
   const { t } = useTranslation(['player', 'music', 'common'])
   const laptop = useMediaQuery(LAPTOP)
+  const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const wide = useMediaQuery(WIDE)
   const { practice } = player
   const playing = practice.state.playing
@@ -190,6 +191,8 @@ export function RunLayout({
               <div className="[zoom:1.35]">
                 <RunStaff chords={shownNotes} cell={104} end />
               </div>
+            ) : onSide ? (
+              <RunStaff chords={shownNotes} cell={56} end />
             ) : (
               <>
                 <RunStaff chords={shownNotes.slice(0, 4)} cell={76} end={false} />

@@ -108,7 +108,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       place={place}
       tempoInfo={{ name: t('tempoLadder.label'), text: t('tempoLadder.info') }}
       music={
-        <div className="h-80 w-full [--float-room:0px] lg:h-68">
+        <div className="h-80 w-full [--float-room:0px] landscape-phone:h-[calc(100dvh-15.5rem)] lg:flex lg:h-auto lg:[--float-room:--spacing(1.5)] lg:max-h-[max(17rem,calc(100dvh-22.5rem))] lg:flex-col">
           <SheetMusic
             view={RUN_SHEET}
             title=""

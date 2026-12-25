@@ -27,7 +27,7 @@ export function JamCard({
     <section
       aria-label={t('jam.nextChord')}
       aria-live="polite"
-      className="flex h-58 large-text:h-auto large-text:min-h-58 flex-col items-center justify-center gap-2 rounded-keys bg-card px-4 py-6 text-center ring-1 ring-border lg:h-75"
+      className="flex h-58 large-text:h-auto large-text:min-h-58 flex-col items-center justify-center gap-2 rounded-keys bg-card px-4 py-6 text-center ring-1 ring-border landscape-phone:h-35 landscape-phone:gap-1 landscape-phone:py-2 lg:h-75"
     >
       <span className="text-subhead font-semibold text-muted-foreground">
         {first ? t('jam.ready') : t('jam.next')}
@@ -43,7 +43,7 @@ export function JamCard({
         </>
       ) : prompt ? (
         <>
-          <span className="font-display text-[4rem]/[1.05] large-text:text-[17vw]/[1.05] font-bold whitespace-nowrap lg:text-[6rem]/[1.05]">
+          <span className="font-display text-[4rem]/[1.05] landscape-phone:text-5xl/[1.05] large-text:text-[17vw]/[1.05] font-bold whitespace-nowrap lg:text-[6rem]/[1.05]">
             {jamSymbol(prompt)}
           </span>
           <span className="font-display text-2xl/[1.05] font-semibold text-muted-foreground lg:text-3xl/[1.05]">

@@ -115,9 +115,9 @@ export function JamPlayerPage() {
         title={title}
         back={<RoundButton label={t('common:close')} icon={X} onClick={close} />}
       />
-      <div className="flex flex-1 flex-col gap-4 px-4 pt-1 lg:items-center lg:px-14 lg:pt-2">
-        <span aria-hidden className="-mb-4 flex-1" />
-        <div className="flex w-full flex-col gap-4 lg:max-w-190">
+      <div className="flex flex-1 flex-col gap-4 px-4 pt-1 landscape-phone:gap-0 landscape-phone:pt-0 lg:items-center lg:px-14 lg:pt-2">
+        <span aria-hidden className="-mb-4 flex-1 landscape-phone:mb-0" />
+        <div className="flex w-full flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] landscape-phone:items-center landscape-phone:gap-x-3 landscape-phone:gap-y-2 lg:max-w-190">
           <JamCard
             setup={setup}
             prompt={jam.prompts[chord] ?? null}
@@ -126,7 +126,7 @@ export function JamPlayerPage() {
             beat={playing ? jam.place.beat : 0}
           />
           <JamTiles bars={trail} columns={laptop ? LAPTOP_TRAIL : PHONE_TRAIL} />
-          <div className="flex items-center gap-3">
+          <div className="col-span-full flex items-center gap-3">
             <ProgressBar
               done={jam.bars.length}
               total={setup.length}
