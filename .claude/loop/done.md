@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [search-look] Search with letters at 200% on a phone: titles and their second lines are cut ("Как ориентиров…", "Продолжить ·…"); results of every kind, by Night too
 - [x] [check-look] The course check and its result, by Night and with letters at 200% on a phone
 - [x] [test-storage] Browser tests start with empty storage (a playlist left behind by an earlier file failed move-sheet.test.tsx; a fake navigator left behind crashed saved-stores.test.ts), and find why the phone run sometimes loses its frame ("Frame was detached", 2 of 8 shard-1 runs)
 - [x] [player-look] The Player in every view (Sheet, Diagrams, Grid, Lyrics), playing, with its results, by Night and with letters at 200% on a phone

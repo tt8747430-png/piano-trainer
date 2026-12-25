@@ -9,13 +9,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [check-look] The course check and its result
-- Reached: [test-storage] closed; the course check next
-- Checklist: Check the course check
-- Steps: Photograph a check and its result at Night (0%); Photograph them with letters twice as big (0%); Fix the faults, then commit (0%)
+- Item: [search-look] Search with large letters
+- Reached: [check-look] closed; Search next
+- Checklist: Make Search readable at large text
+- Steps: Photograph Search with every kind of result (0%); Let titles and second lines wrap (0%); Test, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-25; local session) "Report your progress." (Answered: 34/35, 97%; drills, Player, Jam, course check and steady tests done; Search in hand; four questions wait for the owner.)
 - [ ] (owner, 2026-12-25; local session) "report your progress" (Answered: 34/35, 97%; phone song in hand; movement exports next.)
 - [ ] (owner, 2026-12-24; local session) "but if it is faster you can run agents though and keep im an eye on the usage" (Read as: agents allowed where faster; two at most.)
 - [ ] After the merge to main: mark the first ear examples `listen` through the lesson sources (and only then use bold, italic, links, subheadings, bullets and tables in published lessons) (Intervals: the two thirds; Major and minor chords; interval-quality). Not before: the live app's strict lesson schema refuses the field.
@@ -159,7 +160,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
-- [ ] [search-look] Search with letters at 200% on a phone: titles and their second lines are cut ("Как ориентиров…", "Продолжить ·…"); results of every kind, by Night too
 - [ ] [consolidation-T32] Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 
 ## Parked

@@ -350,11 +350,11 @@ function PaletteSection({
             >
               {option.picture}
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="line-clamp-2 text-base/[normal] font-semibold text-pretty">
+                <span className="line-clamp-2 text-base/[normal] font-semibold text-pretty large-text:line-clamp-5 large-text:hyphens-long-words">
                   {option.title}
                 </span>
                 {option.detail ? (
-                  <span className="line-clamp-1 text-footnote/[normal] text-muted-foreground">
+                  <span className="line-clamp-1 text-footnote/[normal] text-muted-foreground large-text:line-clamp-2 large-text:hyphens-long-words">
                     {option.detail}
                   </span>
                 ) : null}

@@ -38,6 +38,7 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/shared/ui'
+import { otherOrdinals } from './ordinals'
 
 const INDEX_KINDS = [
   'pages',
@@ -401,8 +402,10 @@ export interface IndexGroup {
   readonly entries: readonly IndexEntry[]
 }
 
-const searchedNames = (entry: IndexEntry): readonly string[] =>
-  entry.detailShownOnly ? entry.words : [entry.detail ?? '', ...entry.words]
+function searchedNames(entry: IndexEntry): readonly string[] {
+  const names = entry.detailShownOnly ? entry.words : [entry.detail ?? '', ...entry.words]
+  return [...names, ...[entry.title, ...names].map(otherOrdinals)]
+}
 
 function nearness(entry: IndexEntry, wanted: string): number {
   const title = foldText(entry.title)
