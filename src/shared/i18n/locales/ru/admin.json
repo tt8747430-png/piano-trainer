@@ -138,7 +138,7 @@
     "activeThisWeek": "Активные за неделю",
     "joined": "+{{count}} за неделю",
     "onLastWeek": "{{diff}} к прошлой неделе",
-    "share": "{{percent}}%",
+    "share": "{{percent}} %",
     "attention": "Требует внимания",
     "reportsOpen_one": "{{count}} открыта · самая давняя {{when}}",
     "reportsOpen_few": "{{count}} открыты · самая давняя {{when}}",

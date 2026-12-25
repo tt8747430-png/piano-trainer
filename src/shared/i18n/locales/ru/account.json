@@ -123,8 +123,8 @@
       "level": "Уровень",
       "longestStreak": "Самая длинная серия",
       "bestAccuracy": "Лучшая точность",
-      "daysPractised": "Дней занятий",
-      "percent": "{{percent}} %",
+      "daysPractised": "Дни занятий",
+      "percent": "{{percent}} %",
       "days_one": "{{count}} день",
       "days_few": "{{count}} дня",
       "days_many": "{{count}} дней",
@@ -146,7 +146,7 @@
       "yesterday": "Вчера",
       "row": "{{time}} · ответов: {{count}}",
       "runTitle": "{{day}}, {{time}}",
-      "accuracy": "{{percent}}%",
+      "accuracy": "{{percent}} %",
       "month": "Последние 30 дней",
       "more": "↑ на {{time}} больше, чем за 30 дней до этого",
       "less": "↓ на {{time}} меньше, чем за 30 дней до этого",
@@ -163,7 +163,7 @@
         "streak": "Подряд",
         "pace": "На ответ",
         "seconds": "{{s}} с",
-        "best": "Личный рекорд {{percent}}%",
+        "best": "Личный рекорд {{percent}} %",
         "newBest": "Ваш личный рекорд",
         "retry": "Ещё раз",
         "retryAt": "Ещё раз в темпе {{tempo}}",
@@ -185,7 +185,7 @@
         "clean": "Верно",
         "slip": "Не те ноты",
         "pause": "Пауза",
-        "bestAt": "Личный рекорд {{percent}}% · попытка {{attempt}}",
+        "bestAt": "Личный рекорд {{percent}} % · попытка {{attempt}}",
         "newBestAt": "Новый личный рекорд · попытка {{attempt}}",
         "allPractice": "Все занятия в профиле",
         "missed": "Пропущено",
@@ -212,7 +212,7 @@
     "handleJoined": "@{{handle}} · С нами с {{year}}",
     "loading": "Загружаем профиль…",
     "tiles": {
-      "streak": "Дней подряд",
+      "streak": "Дни подряд",
       "songs": "Выучено песен",
       "time": "Время занятий"
     },
@@ -275,7 +275,7 @@
       "streak_few": "Новая самая длинная серия: {{count}} дня",
       "streak_many": "Новая самая длинная серия: {{count}} дней",
       "streak_other": "Новая самая длинная серия: {{count}} дня",
-      "accuracy": "Лучшая точность: {{percent}}%"
+      "accuracy": "Лучшая точность: {{percent}} %"
     }
   },
   "editProfile": {

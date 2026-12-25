@@ -260,7 +260,7 @@
       "fitWidth": "По ширине",
       "fitPage": "Страница целиком",
       "zoomMenu": "Масштаб",
-      "zoom": "{{percent}} %",
+      "zoom": "{{percent}} %",
       "keys": "Масштаб"
     },
     "instrumentTo": "Взять: {{name}}",

@@ -15,6 +15,10 @@ export interface PracticeRecord {
   readonly skillsKnown: number
 }
 
+const learnedOf = (state: ProgressState, kinds: readonly string[]): number =>
+  Object.keys(state.learned).filter((step) => kinds.some((kind) => step.startsWith(`${kind}:`)))
+    .length
+
 const count = (record: Readonly<Partial<Record<string, unknown>>>) => Object.keys(record).length
 
 export function practiceRecord(state: ProgressState): PracticeRecord {
@@ -22,9 +26,9 @@ export function practiceRecord(state: ProgressState): PracticeRecord {
     daysPractised: state.days.length,
     bestStreak: streakOf(state.days, state.days.at(-1) ?? '').best,
     stepsLearned: count(state.learned),
-    lessonsDone: count(state.lessons),
+    lessonsDone: learnedOf(state, ['lesson', 'course']),
     songsPlayed: count(state.practised),
-    songsLearned: Object.keys(state.learned).filter((step) => step.startsWith('piece:')).length,
+    songsLearned: learnedOf(state, ['piece']),
     practiceSeconds: practiceSeconds(state),
     skillsKnown: Object.keys(state.answers)
       .filter(isSkillId)
