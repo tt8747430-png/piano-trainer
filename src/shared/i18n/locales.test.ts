@@ -70,4 +70,8 @@ describe('the locales', () => {
     })
     expect(wrong.map(([key]) => key)).toEqual([])
   })
+
+  it('keep a Russian dash on the line of the word before it', () => {
+    expect([...ru].filter(([, text]) => / [–—] /.test(text)).map(([key]) => key)).toEqual([])
+  })
 })
