@@ -117,6 +117,7 @@ export {
   WIDE,
   useMediaQuery,
 } from './use-media-query'
+export { useScrolled } from './use-scrolled'
 export { setFocusMode, useFocusMode } from './use-focus-mode'
 export { useWakeLock } from './use-wake-lock'
 export { useFullScreen } from './use-full-screen'

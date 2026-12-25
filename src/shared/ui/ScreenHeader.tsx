@@ -1,7 +1,7 @@
 import { Minimize } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, setFocusMode, SLOT_HOOK, useFocusMode } from '@/shared/lib'
+import { cn, setFocusMode, SLOT_HOOK, useFocusMode, useScrolled } from '@/shared/lib'
 import { Button } from './primitives/button'
 import { RoundButton } from './RoundButton'
 import { NO_BAR_SIZE, useScreenBar } from './screen-bar'
@@ -42,6 +42,7 @@ export function ScreenHeader({
   column = false,
 }: ScreenHeaderProps) {
   const { report } = useScreenBar()
+  const scrolled = useScrolled()
   const bar = useRef<HTMLElement>(null)
   const pageHeading = usePageHeading<HTMLHeadingElement>(title)
   useEffect(() => {
@@ -88,7 +89,9 @@ export function ScreenHeader({
           <h1
             {...pageHeading}
             className={cn(
-              'bar-title min-w-0 font-sans outline-none',
+              'min-w-0 font-sans outline-none transition-[opacity,translate] duration-quick ease-out motion-reduce:transition-[opacity]',
+              scrolled &&
+                'max-lg:-translate-y-1.5 max-lg:opacity-0 motion-reduce:translate-none print:opacity-100',
               large
                 ? 'line-clamp-2 text-3xl small-phone:text-2xl narrow-phone:text-xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-long-words'
                 : 'truncate text-lg font-semibold lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',

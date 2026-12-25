@@ -322,23 +322,6 @@
   --tw-duration: 250ms;
   transition-duration: 250ms;
 }
-@utility bar-title {
-  animation: bar-title linear both;
-  animation-timeline: scroll(root);
-  animation-range: 0 40px;
-  @variant lg {
-    animation: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-@keyframes bar-title {
-  to {
-    opacity: 0;
-    translate: 0 -6px;
-  }
-}
 @utility caps {
   font-family: var(--font-sans);
   font-size: 0.8125rem;
