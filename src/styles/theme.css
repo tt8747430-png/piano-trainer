@@ -891,6 +891,15 @@
     --foot-pad: --spacing(12);
   }
 }
+@utility board-screen {
+  &:has([data-slot='trainer-board']) {
+    @apply -mb-4.5 min-h-screen-free lg:-mb-12;
+    --foot-pad: --spacing(1.5) !important;
+    @variant lg {
+      --foot-pad: 0px !important;
+    }
+  }
+}
 @utility toast-foot {
   bottom: calc(
     --spacing(3) + var(--nav-bar) + var(--docked, 0px) + var(--over-docked, 0px) +

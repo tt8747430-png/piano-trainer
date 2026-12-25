@@ -56,7 +56,7 @@ export function TrainerRunView({
         ].join(' · ')
       : null
   return (
-    <div className="flex flex-col gap-4 landscape-phone:gap-2">
+    <div className="flex flex-1 flex-col gap-4 landscape-phone:gap-2">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <p className="flex flex-col text-sm large-text:text-[4.5vw] large-text:leading-snug text-muted-foreground tabular-nums sm:flex-row sm:gap-3">

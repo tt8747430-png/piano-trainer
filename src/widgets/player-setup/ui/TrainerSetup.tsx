@@ -1,6 +1,7 @@
 import { Ear, KeyboardMusic, Layers, ListChecks, Play, type LucideIcon } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useQualityName, useScaleKindName } from '@/shared/i18n'
 import {
   CUSTOM,
@@ -37,6 +38,7 @@ import {
 } from '@/shared/lib/music'
 import {
   Picker,
+  Fab,
   FloatingActions,
   KeysChecklist,
   Row,
@@ -93,6 +95,7 @@ export function TrainerSetup({
   footer?: ReactNode
 }) {
   const { t } = useTranslation(['quiz', 'music'])
+  const laptop = useMediaQuery(LAPTOP)
   const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   const store = useSettingsStoreApi()
@@ -355,16 +358,16 @@ export function TrainerSetup({
 
       {footer}
 
-      <FloatingActions>
-        <Button
-          size="lg"
-          className="min-h-14 px-7 elevation-float [&_svg]:fill-current"
-          onClick={onStart}
-        >
-          <Play aria-hidden data-icon="inline-start" className="fill-current" />
+      {laptop ? (
+        <Button size="lg" className="self-start px-10 [&_svg]:fill-current" onClick={onStart}>
+          <Play aria-hidden data-icon="inline-start" />
           {t('quiz:setup.start')}
         </Button>
-      </FloatingActions>
+      ) : (
+        <FloatingActions>
+          <Fab extended label={t('quiz:setup.start')} icon={Play} onClick={onStart} />
+        </FloatingActions>
+      )}
     </div>
   )
 }

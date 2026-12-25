@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [step-strip] [check-buttons] [laptop-setup] The strip, the answer buttons and the laptop popups
-- Reached: strip and buttons written, not yet tested; popups next
-- Checklist: Redesign strip, answer buttons and popups
-- Steps: Rebuild the lesson step's strip (0%); Rebuild the answer buttons (0%); See how other apps show Setup on a laptop (0%); Rebuild the laptop popups (0%); Check in Chrome, then commit (0%)
+- Item: [chrome-check] The rest of the app by clicking in Chrome
+- Reached: laptop side panel, step line and answer buttons done; a drill to its result next
+- Checklist: Finish the click-through in Chrome
+- Steps: Play a drill to its result (0%); Check titles while scrolling (0%); Fix what is found, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

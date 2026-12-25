@@ -31,7 +31,7 @@ function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {
   const progress = t('quiz:progress', { n: trainer.number, total: plan.length })
 
   return (
-    <div className="flex min-h-screen-free flex-col gap-3 [--foot-pad:--spacing(1.5)]! -mb-4.5 landscape-phone:gap-3 lg:gap-4 lg:[--foot-pad:0px]! lg:-mb-12">
+    <div className="board-screen flex min-h-screen-free flex-col gap-3 lg:gap-4">
       <ScreenHeader
         title={t('quiz:checkTitle', { title })}
         back={<RoundButton label={t('common:close')} icon={X} onClick={close} />}

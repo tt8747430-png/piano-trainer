@@ -178,6 +178,17 @@ describe('the answer to a missed question', () => {
 })
 
 describe('the answer buttons', () => {
+  it('leave the keyboard where it was when Next appears', async () => {
+    const heightOf = () =>
+      document.querySelector('[data-slot="trainer-board"]')?.getBoundingClientRect().height
+    await board(scale)
+    const before = heightOf()
+    await cleanup()
+    await board(scale, { kind: 'shown', correct: false })
+    await expect.element(page.getByRole('button', { name: 'Next' })).toBeVisible()
+    expect(heightOf()).toBe(before)
+  })
+
   it('offer the answer until a key is chosen, then Clear', async () => {
     await board(building)
     await expect.element(page.getByRole('button', { name: 'Check' })).toBeDisabled()

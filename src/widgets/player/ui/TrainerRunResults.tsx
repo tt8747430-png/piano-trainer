@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { RotateCcw, Target } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +22,7 @@ export function TrainerRunResults({
   onDone: () => void
 }) {
   const { t } = useTranslation('quiz')
+  const laptop = useMediaQuery(LAPTOP)
   const runResultsId = useId()
   const words = useRoundWords()
   const locale = useLocale()
@@ -43,6 +44,10 @@ export function TrainerRunResults({
     (question, i) =>
       missed.findIndex((other) => words.answer(other) === words.answer(question)) === i,
   )
+  const main =
+    missed.length > 0
+      ? { label: t('summary.reviewMissed'), icon: Target, act: onReview }
+      : { label: t('summary.again'), icon: RotateCcw, act: onAgain }
   return (
     <section aria-labelledby={runResultsId} className="flex flex-col gap-6">
       <h2 id={runResultsId} ref={title} tabIndex={-1} className="text-4xl outline-none">
@@ -88,23 +93,26 @@ export function TrainerRunResults({
         </Group>
       )}
       <div className="flex flex-wrap gap-3">
-        <Button variant="soft" size="lg" onClick={onDone}>
-          {t('done')}
-        </Button>
+        {laptop ? (
+          <Button size="lg" onClick={main.act}>
+            <main.icon data-icon="inline-start" aria-hidden />
+            {main.label}
+          </Button>
+        ) : (
+          <FloatingActions>
+            <Fab extended label={main.label} icon={main.icon} onClick={main.act} />
+          </FloatingActions>
+        )}
         {missed.length > 0 ? (
           <Button variant="soft" size="lg" onClick={onAgain}>
             <RotateCcw data-icon="inline-start" aria-hidden />
             {t('summary.again')}
           </Button>
         ) : null}
+        <Button variant="soft" size="lg" onClick={onDone}>
+          {t('done')}
+        </Button>
       </div>
-      <FloatingActions>
-        {missed.length > 0 ? (
-          <Fab extended label={t('summary.reviewMissed')} icon={Target} onClick={onReview} />
-        ) : (
-          <Fab extended label={t('summary.again')} icon={RotateCcw} onClick={onAgain} />
-        )}
-      </FloatingActions>
     </section>
   )
 }

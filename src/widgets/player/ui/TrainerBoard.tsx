@@ -182,6 +182,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
   return (
     <section
       ref={board}
+      data-slot="trainer-board"
       className="flex min-h-0 flex-1 flex-col gap-3 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] landscape-phone:gap-x-4 landscape-phone:gap-y-2"
     >
       <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
@@ -313,7 +314,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             showsSound={!heard || result !== null}
           />
         </div>
-        <div className="mx-auto flex w-full max-w-190 gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
+        <div className="mx-auto flex min-h-12.5 w-full max-w-190 gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
           {choosing && selected.length > 0 ? (
             <Button variant="ghost" className={cn(FOOT, QUIET)} onClick={trainer.clear}>
               {t('quiz:clear')}
