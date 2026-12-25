@@ -7,8 +7,8 @@ import { useEntryFace } from './use-entry-face'
 import { useSongStanding } from './use-song-status'
 
 const COLUMNS =
-  'grid grid-cols-[minmax(0,1fr)_8.75rem_7.5rem_2.75rem] items-center gap-4 pr-2 pl-3 2xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_8.75rem_7.5rem_2.75rem]'
-const COMPOSER = 'hidden 2xl:block'
+  'grid grid-cols-[minmax(0,1fr)_8.75rem_10rem_2.75rem] items-center gap-4 pr-2 pl-3 xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_8.75rem_10rem_2.75rem]'
+const COMPOSER = 'hidden xl:block'
 
 export interface TableSelect {
   readonly chosen: (id: Entry['id']) => boolean
@@ -25,7 +25,11 @@ function SongTableRow({
   select: TableSelect | undefined
 }) {
   const { t } = useTranslation(['common', 'songs'])
-  const { face } = useEntryFace(entry, { key: true, chords: false, progress: false })
+  const { face, composerAndKey } = useEntryFace(entry, {
+    key: true,
+    chords: false,
+    progress: false,
+  })
   const { status, when } = useSongStanding(entry)
   return (
     <div
@@ -57,7 +61,7 @@ function SongTableRow({
         )}
       </span>
       <span role="cell" className={`${COMPOSER} truncate text-subhead text-muted-foreground`}>
-        {face.detail}
+        {composerAndKey}
       </span>
       <span role="cell" className="truncate text-subhead text-muted-foreground tabular-nums">
         {status}

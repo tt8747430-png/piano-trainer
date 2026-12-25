@@ -51,7 +51,7 @@ export function SongsFound({
               <SelectionBar page={page} playlist={null} />
             </LibrarySelect>
           ) : (
-            <LibraryBrowse page={page} noPlaylists onClear={onClear} />
+            <LibraryBrowse page={page} noPlaylists />
           )}
         </Group>
       ) : null}

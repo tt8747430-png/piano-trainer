@@ -73,7 +73,7 @@ describe('libraryView by key', () => {
     const shown = view({ ...NO_FILTER, key: 'C' })
     expect(ids(shown)).toEqual(['let-it-be', 'my-first-song', 'twinkle'])
     expect(shown.filtering).toBe(true)
-    expect(shown.hidden).toBe(5)
+    expect(shown.shown).toBe(3)
   })
 
   it('keeps songs without a key only when no key is chosen', () => {

@@ -142,19 +142,26 @@ function MovePicker({
   const here = hereOf(layout, moving)
   const barred = new Set(moving.playlists.flatMap((id) => subtreeIds(layout.playlists, id)))
   const barredWhy = (playlist: ShelvedPlaylist) =>
-    barred.has(playlist.id)
-      ? t('move.intoItself')
-      : here !== playlist.id &&
-          !permits('moveIn', { editable: collections.editing(playlist.id) !== undefined })
-        ? t('move.builtInPlaylist')
-        : null
+    barred.has(playlist.id) ? t('move.intoItself') : null
+  const offered = layout.playlists.filter(
+    ({ id }) =>
+      here === id ||
+      barred.has(id) ||
+      permits('moveIn', { editable: collections.editing(id) !== undefined }),
+  )
+  const offeredIds = new Set(offered.map(({ id }) => id))
+  const places = offered.map((playlist) =>
+    playlist.parent === null || offeredIds.has(playlist.parent)
+      ? playlist
+      : { ...playlist, parent: null },
+  )
   const [shut, setShut] = useState<ReadonlySet<CollectionId>>(new Set())
   const [query, setQuery] = useState('')
   const [focusFirst] = useState(hasFinePointer)
-  const filtering = layout.playlists.length >= FILTER_FROM
+  const filtering = places.length >= FILTER_FROM
   const wanted = query.trim().toLocaleLowerCase()
   const found = wanted
-    ? layout.playlists.filter((playlist) => nameOf(playlist).toLocaleLowerCase().includes(wanted))
+    ? places.filter((playlist) => nameOf(playlist).toLocaleLowerCase().includes(wanted))
     : []
   const toggle = (id: CollectionId) =>
     setShut((was) => {
@@ -165,8 +172,8 @@ function MovePicker({
     })
 
   const playlistRows = (parent: Place, depth: number): ReactNode[] =>
-    childPlaylists(layout.playlists, parent).map((playlist) => {
-      const inside = barred.has(playlist.id) ? [] : childPlaylists(layout.playlists, playlist.id)
+    childPlaylists(places, parent).map((playlist) => {
+      const inside = barred.has(playlist.id) ? [] : childPlaylists(places, playlist.id)
       const open = !shut.has(playlist.id)
       return (
         <li key={playlist.id}>

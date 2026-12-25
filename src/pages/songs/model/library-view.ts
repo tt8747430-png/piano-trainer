@@ -37,7 +37,6 @@ interface LibraryView {
   readonly groups: readonly SongGroup[]
   readonly scope: readonly Entry[]
   readonly shown: number
-  readonly hidden: number
   readonly filtering: boolean
   readonly keys: readonly KeyCount[]
 }
@@ -207,7 +206,6 @@ export function libraryView(
       ? entries(heldHere)
       : [...nested.flatMap((playlist) => entries(playlist.items)), ...entries(heldHere)]
   const shown = groups.reduce((sum, group) => sum + group.entries.length, 0)
-  const total = filtering || tree ? scope.length : entries(heldHere).length
   const playlistView = (playlist: ShelvedPlaylist): PlaylistView => ({
     playlist,
     playlists: childPlaylists(layout.playlists, playlist.id).length,
@@ -232,7 +230,6 @@ export function libraryView(
     groups,
     scope,
     shown,
-    hidden: filtering ? total - shown : 0,
     filtering,
     keys: keyCounts(scope.filter(inPlace), lookups),
   }

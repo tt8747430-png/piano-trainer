@@ -6,22 +6,14 @@ import { songKey, type LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { songActions } from './row-actions'
 
-export function LibraryTable({
-  page,
-  noPlaylists,
-  onClear,
-}: {
-  page: LibraryPage
-  noPlaylists: boolean
-  onClear: () => void
-}) {
+export function LibraryTable({ page, noPlaylists }: { page: LibraryPage; noPlaylists: boolean }) {
   const { t } = useTranslation(['songs', 'common'])
   const { view, select } = page
   const songs = view.groups.flatMap((group) => group.entries)
   return (
     <div className="flex flex-col gap-6">
       {noPlaylists || view.playlists.length === 0 || select.on ? null : (
-        <LibraryBrowse page={page} morePlaylists={null} onClear={onClear} playlistsOnly />
+        <LibraryBrowse page={page} morePlaylists={null} playlistsOnly />
       )}
       {songs.length > 0 ? (
         <SongTable

@@ -163,7 +163,6 @@
     "newPlaylist": "New playlist",
     "here": "Here",
     "intoItself": "A playlist can’t be moved into itself or a playlist inside it",
-    "builtInPlaylist": "Only editors can add songs to built-in playlists",
     "expand": "Show the playlists in {{name}}",
     "collapse": "Hide the playlists in {{name}}",
     "find": "Find a playlist",

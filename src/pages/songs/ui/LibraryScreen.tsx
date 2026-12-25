@@ -154,18 +154,13 @@ export function LibraryScreen({
           onClear={clear}
         />
       ) : laptop ? (
-        <LibraryTable page={page} noPlaylists={all !== false} onClear={clear} />
+        <LibraryTable page={page} noPlaylists={all !== false} />
       ) : page.select.on ? (
         <LibrarySelect page={page} playlist={playlist}>
           <SelectionBar page={page} playlist={playlist} />
         </LibrarySelect>
       ) : (
-        <LibraryBrowse
-          page={page}
-          noPlaylists={all !== false}
-          morePlaylists={null}
-          onClear={clear}
-        />
+        <LibraryBrowse page={page} noPlaylists={all !== false} morePlaylists={null} />
       )}
       {playlist && archived > 0 && !page.select.on ? (
         <div className="card">

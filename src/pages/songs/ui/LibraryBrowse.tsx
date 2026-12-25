@@ -5,7 +5,7 @@ import { flipped } from '@/shared/lib'
 import { PlaylistRow, LibraryRows, SongRow } from '@/widgets/collection'
 import { playlistKey, songKey, type LibraryPage } from '../model/use-library-page'
 import { playlistActions, songActions } from './row-actions'
-import { FilteredNotice, type Fold, Group, ShowAll } from '@/shared/ui'
+import { type Fold, Group, ShowAll } from '@/shared/ui'
 
 const FOLDED = 10
 
@@ -14,13 +14,11 @@ export function LibraryBrowse({
   morePlaylists,
   noPlaylists = false,
   playlistsOnly = false,
-  onClear,
 }: {
   page: LibraryPage
   morePlaylists?: ReactNode
   noPlaylists?: boolean
   playlistsOnly?: boolean
-  onClear: () => void
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const nameOf = usePlaylistName()
@@ -49,7 +47,6 @@ export function LibraryBrowse({
   return (
     <>
       <div className="flex flex-col gap-6">
-        <FilteredNotice shown={view.shown} hidden={view.hidden} onClear={onClear} />
         {noPlaylists ? null : view.playlists.length > 0 || morePlaylists ? (
           headed ? (
             <Group

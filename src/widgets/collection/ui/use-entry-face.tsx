@@ -31,6 +31,7 @@ interface EntryFace {
     readonly trailing: ReactNode
     readonly children: ReactNode
   }
+  readonly composerAndKey: string
   readonly kind: { readonly icon: LucideIcon; readonly paint: Paint }
 }
 
@@ -51,11 +52,10 @@ export function useEntryFace(
   const credit = useCreditNames()
   const written = entryAuthor(entry)
   const author = written === undefined ? undefined : credit(written)
-  const said =
-    entry.kind === 'listing'
-      ? [t('noChart')]
-      : [secondary ?? author, show.key ? keyName(pieceKey(entry)) : undefined]
-  const detail = said.filter((part) => part !== undefined).join(' · ')
+  const key = keyName(pieceKey(entry))
+  const lineOf = (...parts: readonly (string | undefined)[]) =>
+    entry.kind === 'listing' ? t('noChart') : parts.filter((part) => part !== undefined).join(' · ')
+  const detail = lineOf(secondary ?? author, show.key ? key : undefined)
   return {
     face: {
       title: primary,
@@ -73,6 +73,7 @@ export function useEntryFace(
           </span>
         ) : null,
     },
+    composerAndKey: lineOf(author, key),
     kind: KIND_TILE[entry.kind],
   }
 }
