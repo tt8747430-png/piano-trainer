@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [phone-drills] Every kind of drill on a phone, by touch
-- Reached: all ten drills opened and answered; turning keeps the round; three faults noted in the queue item
-- Checklist: Walk the drills on a phone
-- Steps: Play every kind of drill by touch (100%); Turn the phone during a drill (100%); Fix what gets in the way, then commit (0%)
+- Item: [phone-tools] The practice tools on a phone, upright and on its side
+- Reached: all five tools opened at both turns; two faults noted in the queue item; tools not yet used by touch
+- Checklist: Walk the tools on a phone
+- Steps: Open and use every tool upright (60%); Use every tool with the phone on its side (0%); Fix what gets in the way, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 

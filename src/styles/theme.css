@@ -16,6 +16,11 @@
       @slot;
     }
   }
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px) {
+    :root:has([data-slot='tool-pieces']) & {
+      @slot;
+    }
+  }
 }
 
 @theme inline {
@@ -191,6 +196,12 @@
     :root:has([data-slot='docked']):has([data-slot='floating-host'][data-place='left']) {
       --floating-left: var(--floating-inline, 0px);
       --floating-right: 0px;
+    }
+  }
+  :root:has([data-slot='tool-pieces']) {
+    @variant landscape-phone {
+      --floating-foot: 0px;
+      --floating-right: var(--floating-inline, 0px);
     }
   }
   :root {

@@ -59,7 +59,7 @@ export function KeyWheel({
     return at === 'major' ? 'fill-card' : 'fill-background'
   }
   return (
-    <div className="@container relative mx-auto aspect-square w-full max-w-[min(40rem,calc(100dvh-12rem))]">
+    <div className="@container relative mx-auto aspect-square w-full max-w-[min(40rem,calc(100dvh-12rem))] landscape-phone:max-w-[calc(100dvh-7rem)]">
       <svg
         viewBox="0 0 400 400"
         role="group"
