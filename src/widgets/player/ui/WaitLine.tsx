@@ -1,14 +1,16 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
+import type { NoteSpeller } from '@/shared/lib/music'
 import type { WaitFeedback } from '../model/wait-feedback'
 
-function lineOf(feedback: WaitFeedback, t: TFunction<'player'>): string {
+function lineOf(feedback: WaitFeedback, t: TFunction<'player'>, spell: NoteSpeller): string {
   switch (feedback.kind) {
     case 'play':
-      return t('playThese', { notes: feedback.notes.join(' ') })
+      return t('playThese', { notes: feedback.notes.map(spell).join(' ') })
     case 'not':
-      return t('notThat', { note: feedback.note })
+      return t('notThat', { note: spell(feedback.note) })
     case 'octave':
       return t(feedback.way === 'lower' ? 'octaveLower' : 'octaveHigher')
     case 'right':
@@ -22,6 +24,7 @@ function lineOf(feedback: WaitFeedback, t: TFunction<'player'>): string {
 
 export function WaitLine({ feedback }: { feedback: WaitFeedback | null }) {
   const { t } = useTranslation('player')
+  const spell = useNoteSpelling()
   return (
     <div className={cn('flex items-center justify-center', feedback && 'min-h-11')}>
       <p
@@ -31,7 +34,7 @@ export function WaitLine({ feedback }: { feedback: WaitFeedback | null }) {
           (feedback?.kind === 'not' || feedback?.kind === 'octave') && 'text-destructive',
         )}
       >
-        {feedback ? lineOf(feedback, t) : null}
+        {feedback ? lineOf(feedback, t, spell) : null}
       </p>
     </div>
   )

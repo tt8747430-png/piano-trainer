@@ -7,6 +7,7 @@ import {
 } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
 import { PinnedKeyboard, useFoldKeys } from '@/features/playback'
+import { useNoteSpelling } from '@/shared/i18n'
 import { PAST_PHONE, useMediaQuery } from '@/shared/lib'
 import { isBlackKey, type Midi } from '@/shared/lib/music'
 import { Pinned, type ShownKeys, PianoHands, type KeyTag } from '@/shared/ui'
@@ -19,12 +20,13 @@ const STAGE_HEIGHT = { phone: 220, laptop: 286 } as const
 export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKeys }) {
   const { hands } = useSettings(selectScoreView)
   const settings = useSettingsStoreApi()
+  const spell = useNoteSpelling()
   const notes = useMemo(() => chordPerformance(chord), [chord])
   const { labels, range, rangeFrom, angle, handsOnKeys } = useSettings(selectChords)
   const { held, tags } = useMemo(() => {
     const { placed, fingers } = viewChord(chord)
     const keys = [...placed.lh, ...placed.rh]
-    const labelled = chordKeyLabels(placed, fingers, labels)
+    const labelled = chordKeyLabels(placed, fingers, labels, spell)
     return {
       held: new Set<Midi>(keys.map((key) => key.midi)),
       tags: keys
@@ -37,7 +39,7 @@ export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKey
           colour: `var(--role-${key.tone.role})`,
         })),
     }
-  }, [chord, labels])
+  }, [chord, labels, spell])
   const { folded } = useFoldKeys()
   const laptop = useMediaQuery(PAST_PHONE)
   const framed = framedChord(chord, range, rangeFrom)

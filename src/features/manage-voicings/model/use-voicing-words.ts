@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useVoicingName } from '@/shared/i18n'
+import { useVoicingName, useNoteSpelling } from '@/shared/i18n'
 import {
   nameSymbol,
   printedNote,
@@ -21,6 +21,7 @@ export interface VoicingWords {
 export function useVoicingWords(): VoicingWords {
   const { t } = useTranslation('practice')
   const nameVoicing = useVoicingName()
+  const spell = useNoteSpelling()
   return useMemo(
     () => ({
       suggest: (shape) => {
@@ -41,13 +42,13 @@ export function useVoicingWords(): VoicingWords {
         const found = shapeChord(shape)
         return found
           ? printedNote(found.chord.root) + printedSymbol(found.chord.suffix)
-          : printedNote(shapeRoot(shape))
+          : spell(shapeRoot(shape))
       },
       notes: (shape) =>
         shapeNotes(shape)
-          .map((each) => printedNote(each.note))
+          .map((each) => spell(each.note))
           .join(' '),
     }),
-    [t, nameVoicing],
+    [t, nameVoicing, spell],
   )
 }

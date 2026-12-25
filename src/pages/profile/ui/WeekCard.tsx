@@ -57,7 +57,7 @@ export function WeekCard() {
           </div>
           <div className="relative flex min-w-0 flex-1 flex-col gap-2">
             {played === 0 ? (
-              <p className="absolute inset-x-0 top-0 z-1 grid h-(--chart-h) place-items-center text-center text-sm text-pretty text-muted-foreground">
+              <p className="absolute inset-x-0 top-0 z-2 grid h-(--chart-h) place-items-center text-center text-sm text-pretty text-muted-foreground">
                 <span className="bg-card px-2">{t('profile.week.empty')}</span>
               </p>
             ) : null}

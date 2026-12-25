@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { exerciseFor, isArpeggioQuality } from '@/entities/exercise'
 import { chordsParam, walkOpening } from '@/features/playback'
-import { localText, useKeyName, useLocale } from '@/shared/i18n'
+import { localText, useKeyName, useLocale, useNoteSpelling } from '@/shared/i18n'
 import {
   isInversion,
   isTableQuality,
@@ -46,16 +46,18 @@ export function ChordPractice({
   const { t } = useTranslation('practice')
   const locale = useLocale()
   const keyName = useKeyName()
+  const spell = useNoteSpelling()
   const { root, quality } = chord
   const arpeggio = exerciseFor('arpeggio')
   const inversions = exerciseFor('inversions')
-  const names = spellChord(root, quality).map((tone) => printedNote(tone.note))
+  const names = spellChord(root, quality).map((tone) => spell(tone.note))
   const symbol = printedNote(root) + printedSymbol(qualitySuffix(quality))
   const several = chords.length > 1
   const changes = several ? chordChanges(chords, staffKey) : null
   const handWords: OverTheRootWords = {
     hands: (left, right) => t('overTheRoot.hands', { left, right }),
     next: (line, left) => t('overTheRoot.next', { line, left }),
+    spell,
   }
   const over = several
     ? overTheRootDrill(chords, staffKey, handWords)

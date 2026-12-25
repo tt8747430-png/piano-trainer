@@ -3,7 +3,8 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectIntervals, useSettings } from '@/entities/settings'
 import { PinnedKeyboard, intervalExample, writesInterval } from '@/features/playback'
-import { keysAround, noteFromParam, noteParam, pitchClassOf, printedNote } from '@/shared/lib/music'
+import { useNoteSpelling } from '@/shared/i18n'
+import { keysAround, noteFromParam, noteParam, pitchClassOf } from '@/shared/lib/music'
 import { notate } from '@/shared/lib/notation'
 import { usePlayback } from '@/shared/lib/services'
 import {
@@ -45,6 +46,7 @@ export function IntervalExplorer({
 }) {
   const { t } = useTranslation('practice')
   const said = useIntervalName()
+  const spell = useNoteSpelling()
   const { order, speed } = useSettings(selectIntervals)
   const playback = usePlayback<RowInterval | 'all'>()
   const root = noteFromParam(view.root)
@@ -69,7 +71,7 @@ export function IntervalExplorer({
         order === 'shuffled' ? shuffled(ROW_INTERVALS) : ROW_INTERVALS,
       ),
     )
-  const fromName = printedNote(usualName(pitchClassOf(root)))
+  const fromName = spell(usualName(pitchClassOf(root)))
   return (
     <div className="flex flex-col gap-4 lg:gap-7">
       <PinnedKeyboard shown={example.shown} place="top" least={least} fitInView />

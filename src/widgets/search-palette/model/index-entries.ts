@@ -17,7 +17,6 @@ import {
   note,
   parseNoteName,
   pitchClassOf,
-  printedNote,
   printedSymbol,
   qualitySpellings,
   readChordSymbol,
@@ -31,6 +30,7 @@ import {
   type ChordQuality,
   type Key,
   type KeyParam,
+  type NoteSpeller,
   type ScaleKind,
   type SpelledNote,
 } from '@/shared/lib/music'
@@ -81,6 +81,7 @@ export interface IndexNames {
   readonly scale: (kind: ScaleKind) => string
   readonly scaleOn: (root: SpelledNote, kind: ScaleKind) => string
   readonly key: (key: Key) => string
+  readonly spell: NoteSpeller
   readonly songCount: (count: number) => string
 }
 
@@ -196,7 +197,7 @@ export function indexEntries({
       kind: 'scales',
       title: names.scale(scale),
       detail: scaleIntervals(scale)
-        .map((interval) => printedNote(spellAbove(C, interval)))
+        .map((interval) => names.spell(spellAbove(C, interval)))
         .join(' '),
       detailShownOnly: true,
       words: [],
@@ -239,7 +240,7 @@ export function typedEntry(query: string, names: IndexNames): IndexEntry | undef
       detail: isTableQuality(quality)
         ? names.quality(quality)
         : spellChord(root, quality)
-            .map((tone) => printedNote(tone.note))
+            .map((tone) => names.spell(tone.note))
             .join(' '),
       words: [],
       target: { opens: 'chord', root, quality },

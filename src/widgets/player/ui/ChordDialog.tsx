@@ -1,6 +1,7 @@
 import { Copy, Play, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { CHORD_BEATS } from '@/shared/lib/arrangement'
 import { LayerFloor } from '@/shared/lib/safe-area'
@@ -9,7 +10,6 @@ import {
   chordSymbol,
   isTableQuality,
   printedChord,
-  printedNote,
   printedSymbol,
   qualitySuffix,
   NO_CHORD_ENTRY,
@@ -84,6 +84,7 @@ export function ChordDialog({
   aside?: 'start' | 'end'
 }) {
   const { t } = useTranslation('practice')
+  const spell = useNoteSpelling()
   const [typed, setTyped] = useState<string | null>(started ?? null)
   const field = useRef<HTMLInputElement>(null)
   const readTyped = (text: string) => {
@@ -181,8 +182,8 @@ export function ChordDialog({
                           value: role,
                           label:
                             role === 'root' || !tone
-                              ? t('chordPlayer.chord.bassRoot', { note: printedNote(chord.root) })
-                              : printedNote(tone.note),
+                              ? t('chordPlayer.chord.bassRoot', { note: spell(chord.root) })
+                              : spell(tone.note),
                         },
                       ]
                     })}

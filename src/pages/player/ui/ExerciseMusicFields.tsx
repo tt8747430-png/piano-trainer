@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useQualityName, useScaleKindName } from '@/shared/i18n'
+import { useNoteSpelling, useQualityName, useScaleKindName } from '@/shared/i18n'
 import {
   ARPEGGIO_QUALITIES,
   TONALITIES,
@@ -13,7 +13,6 @@ import {
   SCALE_FAMILIES,
   scaleKindsIn,
   spellScale,
-  printedNote,
 } from '@/shared/lib/music'
 import { Picker, Labelled, NotePicker, Choice } from '@/shared/ui'
 import type { ExerciseChange } from '../model/exercise-search'
@@ -33,6 +32,7 @@ export function ExerciseMusicFields({
   onChange: (change: ExerciseChange) => void
 }) {
   const { t } = useTranslation(['player', 'music'])
+  const spell = useNoteSpelling()
   const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   const { fields } = exercise
@@ -81,7 +81,7 @@ export function ExerciseMusicFields({
               value={choice.start}
               options={spellScale(choice.root, choice.kind).map((tone, i) => ({
                 value: i,
-                label: printedNote(tone.note),
+                label: spell(tone.note),
                 detail: tone.degree,
               }))}
               onChange={(start) => onChange({ start })}

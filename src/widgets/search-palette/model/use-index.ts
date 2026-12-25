@@ -11,6 +11,7 @@ import {
   LOCALES,
   useKeyName,
   useLocale,
+  useNoteSpelling,
   useScaleName,
   useQualityName,
   useScaleKindName,
@@ -26,6 +27,7 @@ export function useIndexNames(): IndexNames {
   const page = usePageWords()
   const key = useKeyName()
   const scaleOn = useScaleName()
+  const spell = useNoteSpelling()
   return useMemo(
     () => ({
       page,
@@ -34,9 +36,10 @@ export function useIndexNames(): IndexNames {
       scale: (kind) => nameScale(kind),
       scaleOn,
       key,
+      spell,
       songCount: (count) => t('songs:playlist.songCount', { count }),
     }),
-    [t, i18n, page, key, scaleOn, nameQuality, nameScale],
+    [t, i18n, page, key, scaleOn, nameQuality, nameScale, spell],
   )
 }
 

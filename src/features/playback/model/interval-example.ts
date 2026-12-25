@@ -3,7 +3,6 @@ import {
   midi,
   midiOf,
   note,
-  printedNote,
   spellAbove,
   spellsAbove,
   TICKS_PER_BEAT,
@@ -24,7 +23,7 @@ interface IntervalExample {
   readonly music: TimedMusic
 }
 
-const lowerMark = (root: SpelledNote): KeyMark => ({ tone: 'root', label: printedNote(root) })
+const lowerMark = (root: SpelledNote): KeyMark => ({ tone: 'root', label: root })
 
 export const writesInterval = (root: SpelledNote, name: IntervalName): boolean =>
   spellsAbove(root, INTERVALS[name])
@@ -35,7 +34,7 @@ export function intervalExample(root: SpelledNote, name: IntervalName): Interval
   const low = midiOf(root, LOWER_OCTAVE)
   const high = midi(low + interval.semitones)
   const marks = new Map<Midi, KeyMark>([
-    [high, { tone: '5th', label: printedNote(upper) }],
+    [high, { tone: '5th', label: upper }],
     [low, lowerMark(root)],
   ])
   return {

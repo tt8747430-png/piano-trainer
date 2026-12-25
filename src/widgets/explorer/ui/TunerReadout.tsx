@@ -1,6 +1,7 @@
 import { MicOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import { selectTuner, useSettings } from '@/entities/settings'
 import {
   openBrowserMicrophone,
@@ -8,14 +9,7 @@ import {
   type OpenMicrophone,
 } from '@/shared/api/audio'
 import { cn } from '@/shared/lib'
-import {
-  centsOff,
-  detectPitch,
-  nearestNote,
-  pitchClass,
-  plainSpelling,
-  printedNote,
-} from '@/shared/lib/music'
+import { centsOff, detectPitch, nearestNote, pitchClass, plainSpelling } from '@/shared/lib/music'
 import { Said } from '@/shared/ui'
 
 const EVERY_MS = 100
@@ -46,6 +40,7 @@ export function TunerReadout({
   microphone?: OpenMicrophone
 }) {
   const { t } = useTranslation('player')
+  const spell = useNoteSpelling()
   const { a4 } = useSettings(selectTuner)
   const [heard, setHeard] = useState<Heard>({ kind: 'listening' })
   const [attempt, setAttempt] = useState(0)
@@ -81,7 +76,7 @@ export function TunerReadout({
   const cents = pitch ? Math.max(-50, Math.min(50, pitch.cents)) : 0
   const off = pitch ? Math.round(pitch.cents) : 0
   const tuned = pitch !== null && Math.abs(pitch.cents) <= IN_TUNE
-  const name = pitch ? printedNote(plainSpelling(pitchClass(pitch.key), true)) : '–'
+  const name = pitch ? spell(plainSpelling(pitchClass(pitch.key), true)) : '–'
   const octave = pitch ? Math.floor(pitch.key / 12) - 1 : 4
   if (heard.kind === 'refused')
     return (

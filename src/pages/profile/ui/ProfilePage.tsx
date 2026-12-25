@@ -244,7 +244,7 @@ function TileFace({
         </span>
         <Icon aria-hidden className={cn('size-4.5 shrink-0', tone)} />
       </span>
-      <span className="truncate text-footnote/[1.375] text-muted-foreground">{label}</span>
+      <span className="text-footnote/[1.2] text-pretty text-muted-foreground">{label}</span>
     </>
   )
 }

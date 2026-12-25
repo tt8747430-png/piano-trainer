@@ -7,12 +7,12 @@ import {
 } from '@/features/playback'
 import { WEAK, weakestBars } from '@/entities/take'
 import type { Performance } from '@/shared/lib/arrangement'
-import { noteName, pitchClass } from '@/shared/lib/music'
+import { pitchClass, type SpelledNote } from '@/shared/lib/music'
 
 export type WaitFeedback =
-  | { readonly kind: 'play'; readonly notes: readonly string[] }
+  | { readonly kind: 'play'; readonly notes: readonly SpelledNote[] }
   | { readonly kind: 'right' }
-  | { readonly kind: 'not'; readonly note: string }
+  | { readonly kind: 'not'; readonly note: SpelledNote }
   | { readonly kind: 'octave'; readonly way: 'lower' | 'higher' }
   | {
       readonly kind: 'finished'
@@ -51,9 +51,7 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
     .filter((note) => practised[note.hand])
   const notes = state.expected.map((key) => {
     const written = played.find((note) => note.midi === key)
-    return written
-      ? noteName(written.spelled)
-      : spellPitchClass(performance, group.chord, pitchClass(key))
+    return written ? written.spelled : spellPitchClass(performance, group.chord, pitchClass(key))
   })
   return notes.length > 0 ? { kind: 'play', notes } : null
 }

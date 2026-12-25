@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import { printedNote, printedSymbol, type FoundChord, type Midi } from '@/shared/lib/music'
+import { printedSymbol, type FoundChord, type Midi } from '@/shared/lib/music'
 import { Group } from '@/shared/ui'
 import { readingAt, toneOfKey, type Finding } from '../model/finding'
 import { chordLabel, useChordAbout } from './use-chord-about'
@@ -43,6 +44,7 @@ export function FoundChordName({
 }) {
   const { t } = useTranslation(['practice', 'music'])
   const about = useChordAbout()
+  const spell = useNoteSpelling()
   switch (finding.kind) {
     case 'empty':
       return (
@@ -52,7 +54,7 @@ export function FoundChordName({
         />
       )
     case 'note':
-      return <Named name={printedNote(finding.note)} line={t('practice:chordFinder.note')} />
+      return <Named name={spell(finding.note)} line={t('practice:chordFinder.note')} />
     case 'interval':
       return finding.power ? (
         <Named
@@ -80,6 +82,7 @@ const TONE_WORDS = ['2', '3', '4', '5', '6', '7', '9', '11', '13'] as const
 
 export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly Midi[] }) {
   const { t } = useTranslation('practice')
+  const spell = useNoteSpelling()
   const seen = new Set<string>()
   const tiles = [...keys]
     .sort((a, b) => a - b)
@@ -96,7 +99,7 @@ export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly 
           : word
             ? t(`chordFinder.tone.${word}`)
             : tone.degree
-      return [{ note: printedNote(tone.note), degree: tone.degree, part, bass: place === 0 }]
+      return [{ note: spell(tone.note), degree: tone.degree, part, bass: place === 0 }]
     })
   return (
     <ul

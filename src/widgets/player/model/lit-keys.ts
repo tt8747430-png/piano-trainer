@@ -2,7 +2,6 @@ import {
   midi,
   pitchClassOf,
   printedChord,
-  printedNote,
   spellChord,
   type Chord,
   type KeyRange,
@@ -37,8 +36,8 @@ const SHOWN = new Map<string, ShownKeys>()
 function keysOf(chord: Chord): ShownKeys {
   const bass = chord.bass ?? chord.root
   const low = inOctave(bass, LEFT_FROM)
-  const marks = new Map<Midi, KeyMark>([[low, { tone: 'lh', label: printedNote(bass) }]])
+  const marks = new Map<Midi, KeyMark>([[low, { tone: 'lh', label: bass }]])
   for (const { note } of spellChord(chord.root, chord.quality))
-    marks.set(inOctave(note, low + 1), { tone: 'rh', label: printedNote(note) })
+    marks.set(inOctave(note, low + 1), { tone: 'rh', label: note })
   return { keys: [...marks.keys()].sort((x, y) => x - y), marks }
 }

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { Question } from '@/features/trainer'
-import { pitchClass, ROMAN_NUMERALS, type Midi, printedNote } from '@/shared/lib/music'
+import { useNoteSpelling } from '@/shared/i18n'
+import { pitchClass, ROMAN_NUMERALS, type Midi } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
 
 export function DegreeSlots({
@@ -13,6 +14,7 @@ export function DegreeSlots({
   answered: boolean
 }) {
   const { t } = useTranslation(['quiz', 'common'])
+  const spell = useNoteSpelling()
   return (
     <ol aria-label={t('quiz:degrees')} className="grid grid-cols-7 gap-2">
       {question.notes.map((tone, i) => {
@@ -29,7 +31,7 @@ export function DegreeSlots({
           >
             <span className="text-xs text-muted-foreground">{ROMAN_NUMERALS[i]}</span>
             <span className="font-display text-lg font-semibold">
-              {shown ? printedNote(tone.note) : ' '}
+              {shown ? spell(tone.note) : ' '}
             </span>
             {wrong ? <span className="sr-only">{t('common:keyState.wrong')}</span> : null}
           </li>

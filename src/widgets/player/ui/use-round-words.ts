@@ -9,6 +9,7 @@ import {
 } from '@/features/trainer'
 import {
   useKeyName,
+  useNoteSpelling,
   useScaleName,
   useQualityName,
   useScaleKindName,
@@ -17,12 +18,11 @@ import {
 import {
   CHORD_QUALITIES,
   INTERVAL_GROUPS,
-  printedNote,
   parseKey,
   parseNoteName,
   printedSymbol,
   SCALE_KINDS,
-  writtenName,
+  writtenOctave,
 } from '@/shared/lib/music'
 import { INVERSION_NAMES, useOctaveShift } from '@/shared/ui'
 
@@ -58,6 +58,7 @@ export function useRoundWords() {
   const keyName = useKeyName()
   const nameTonic = useTonicName()
   const shift = useOctaveShift()
+  const spell = useNoteSpelling()
 
   const signatureCount = (option: string) => {
     const match = COUNT.exec(option)
@@ -107,7 +108,7 @@ export function useRoundWords() {
       case 'build-interval':
         return t('quiz:prompt.buildInterval', {
           interval: t(`music:interval.${question.interval}.name`).toLowerCase(),
-          note: printedNote(question.lowNote),
+          note: spell(question.lowNote),
         })
       case 'name-scale':
         return t('quiz:prompt.nameScale')
@@ -177,9 +178,9 @@ export function useRoundWords() {
       case 'name-scale':
         return scaleName(question.root, question.kind)
       case 'read-note':
-        return printedSymbol(writtenName(question.key, question.spelled, shift))
+        return `${spell(question.spelled)}${writtenOctave(question.key, question.spelled) + shift}`
       case 'key-degrees':
-        return question.notes.map((tone) => printedNote(tone.note)).join(' ')
+        return question.notes.map((tone) => spell(tone.note)).join(' ')
       case 'key-signature':
         return t('quiz:prompt.signatureOf', {
           key: keyName(question.key),
@@ -194,19 +195,19 @@ export function useRoundWords() {
       case 'interval-card':
         return t('quiz:intervalAnswer', {
           interval: t(`music:interval.${question.interval}.name`),
-          low: printedNote(question.lowNote),
-          high: printedNote(question.highNote),
+          low: spell(question.lowNote),
+          high: spell(question.highNote),
         })
     }
   }
 
   function notes(question: Question): string {
-    const said = whyAnswer(question, shift).values.notes
+    const said = whyAnswer(question, shift, spell).values.notes
     return typeof said === 'string' && said !== '' ? said : answer(question)
   }
 
   function why(question: Question): string {
-    const { key: kind, values } = whyAnswer(question, shift)
+    const { key: kind, values } = whyAnswer(question, shift, spell)
     const text = (name: string) => String(values[name] ?? '')
     const count = Number(values.count ?? 0)
     const root = parseNoteName(text('root'))

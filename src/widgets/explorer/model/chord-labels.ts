@@ -1,11 +1,11 @@
 import type { ChordLabels } from '@/shared/lib'
 import {
   INTERVALS,
-  printedNote,
   type ChordFingers,
   type Midi,
   type PlacedChord,
   type PlacedTone,
+  type NoteSpeller,
 } from '@/shared/lib/music'
 
 const LETTERS = 'CDEFGAB'
@@ -25,6 +25,7 @@ export function chordKeyLabels(
   placed: PlacedChord,
   fingers: ChordFingers,
   labels: ChordLabels,
+  spell: NoteSpeller,
 ): ReadonlyMap<Midi, string> {
   const out = new Map<Midi, string>()
   if (labels === 'none') return out
@@ -33,7 +34,7 @@ export function chordKeyLabels(
       const below = placed[hand][at - 1]
       const label =
         labels === 'names'
-          ? printedNote(key.tone.note)
+          ? spell(key.tone.note)
           : labels === 'degrees'
             ? key.tone.degree === '1'
               ? 'R'
@@ -41,7 +42,7 @@ export function chordKeyLabels(
             : labels === 'intervals'
               ? below
                 ? intervalUp(below, key)
-                : printedNote(key.tone.note)
+                : spell(key.tone.note)
               : String(fingers[hand][at] ?? '')
       out.set(key.midi, label)
     })

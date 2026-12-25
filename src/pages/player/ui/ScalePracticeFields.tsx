@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import type { ExerciseChoice } from '@/entities/exercise'
-import { type Hand, printedNote } from '@/shared/lib/music'
+import { type Hand } from '@/shared/lib/music'
 import { handOctaves, ownHandOctaves } from '@/shared/lib/exercise'
 import { TEMPO_RANGE, type Hands } from '@/shared/lib/schedule'
 import { useHandsOptions, Labelled, Picker, Row, Choice } from '@/shared/ui'
@@ -26,6 +27,7 @@ export function ScalePracticeFields({
   onChange: (change: ExerciseChange) => void
 }) {
   const { t } = useTranslation(['player', 'common', 'music'])
+  const spell = useNoteSpelling()
   const paintedHands = useHandsOptions({ painted: true })
   const run = choice
   const own = ownHandOctaves(run)
@@ -53,7 +55,7 @@ export function ScalePracticeFields({
               value={asked !== undefined && fits ? asked : own[hand]}
               options={octaves.map(({ octave, out }) => ({
                 value: octave,
-                label: `${printedNote(choice.root)}${octave}`,
+                label: `${spell(choice.root)}${octave}`,
                 reason: out ? t(`player:scalePractice.out.${out}`) : undefined,
               }))}
               onChange={(octave) =>

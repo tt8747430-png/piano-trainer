@@ -17,9 +17,9 @@ import {
 type KeyTone = ChordRole | 'rh' | 'lh' | 'staff' | 'tonic' | 'scale'
 export interface KeyMark {
   readonly tone: KeyTone
-  readonly label?: string
+  readonly label?: string | SpelledNote
   readonly caption?: string
-  readonly note?: string
+  readonly note?: SpelledNote
   readonly ghost?: true
 }
 
@@ -89,17 +89,18 @@ function labelOf(
   wrong: boolean,
   text: KeyText,
 ): KeyLabel | undefined {
+  const spell = text.spell ?? printedNote
   if (mark?.label) {
     return {
       kind: 'mark',
-      text: mark.label,
+      text: typeof mark.label === 'string' ? mark.label : spell(mark.label),
       ...(mark.caption ? { caption: mark.caption } : {}),
-      ...(mark.note && text.markNotes ? { note: mark.note } : {}),
+      ...(mark.note && text.markNotes ? { note: spell(mark.note) } : {}),
       ...(mark.ghost ? { ghost: true as const } : {}),
     }
   }
   if (wrong) return { kind: 'mark', text: WRONG_MARK }
-  const name = nameOf(key, text.namedKeys, text.shift ?? 0, text.spell ?? printedNote)
+  const name = nameOf(key, text.namedKeys, text.shift ?? 0, spell)
   return name === undefined ? undefined : { kind: 'name', text: name }
 }
 
@@ -114,11 +115,11 @@ function atMostTwo(label: KeyLabel, lettered: boolean): KeyLabel {
 export const toneMark = (
   tone: Pick<Tone, 'role' | 'degree' | 'note'>,
   face: KeyTone = tone.role,
-): KeyMark => ({ tone: face, label: tone.degree, note: printedNote(tone.note) })
+): KeyMark => ({ tone: face, label: tone.degree, note: tone.note })
 
 export const nameMark = (tone: Pick<Tone, 'role' | 'note'>): KeyMark => ({
   tone: tone.role,
-  label: printedNote(tone.note),
+  label: tone.note,
 })
 
 export function keyLook(key: Midi, states: KeyStates, text: KeyText): KeyLook {

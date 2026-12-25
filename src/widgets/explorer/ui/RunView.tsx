@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useScaleName } from '@/shared/i18n'
+import { useScaleName, useNoteSpelling } from '@/shared/i18n'
 import { selectScaleStaff, useSettings } from '@/entities/settings'
 import { PinnedKeyboard, ScaleChordGrid } from '@/features/playback'
 import {
@@ -13,7 +13,6 @@ import {
   placeScaleChords,
   keysAround,
   spellScale,
-  printedNote,
 } from '@/shared/lib/music'
 import { HANDS, PRACTICE_RHYTHM_IDS, RUN_DIRECTIONS, runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
@@ -58,6 +57,7 @@ export function RunView({
   const { t } = useTranslation(['practice', 'common', 'music'])
   const { root, kind, start, octaves, fingering, rhythm, hands, direction, compare } = scale
   const scaleName = useScaleName()
+  const spell = useNoteSpelling()
   const run = useMemo(
     () => scaleRunOf({ root, kind, start, octaves, fingering, rhythm, hands, direction }),
     [root, kind, start, octaves, fingering, rhythm, hands, direction],
@@ -89,7 +89,7 @@ export function RunView({
       compare
         ? scaleDifferences(noteFromParam(root), kind, compare).flatMap(({ at: place, note }) => {
             const degree = own[place]?.degree
-            return degree ? [[degree, printedNote(note)] as const] : []
+            return degree ? [[degree, spell(note)] as const] : []
           })
         : [],
     )
@@ -112,9 +112,9 @@ export function RunView({
       at === undefined ? undefined : own[at]?.degree,
       compared,
     )
-  }, [music, placed, hands, layers, t, root, kind, compare])
+  }, [music, placed, hands, layers, t, root, kind, compare, spell])
   const startTone = tones[start - 1] ?? tones[0]
-  const startName = startTone ? printedNote(startTone.note) : ''
+  const startName = startTone ? spell(startTone.note) : ''
   const playback = usePlayback<'up-down'>()
   const play = () => playback.toggle('up-down', () => runSounds(run.music, scale.tempo))
   usePlayKey(play)
@@ -152,7 +152,7 @@ export function RunView({
             <Picker
               label={t('practice:scales.startOn')}
               value={start}
-              options={tones.map((tone, i) => ({ value: i + 1, label: printedNote(tone.note) }))}
+              options={tones.map((tone, i) => ({ value: i + 1, label: spell(tone.note) }))}
               onChange={(next) => onChange({ start: next })}
               trigger={<Row as="select" title={t('practice:scales.startOn')} value={startName} />}
             />

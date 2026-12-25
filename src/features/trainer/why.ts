@@ -14,6 +14,7 @@ import {
   writtenOctave,
   type Key,
   type Midi,
+  type NoteSpeller,
   type SpelledNote,
   type Tone,
 } from '@/shared/lib/music'
@@ -39,13 +40,20 @@ export interface LocalizedWhy {
   readonly values: Readonly<Record<string, string | number>>
 }
 
-const names = (notes: readonly SpelledNote[]) => notes.map(printedNote).join(' ')
-const tones = (notes: readonly Tone[]) => names(notes.map((tone) => tone.note))
+const names = (notes: readonly SpelledNote[], spell: NoteSpeller) => notes.map(spell).join(' ')
+const tones = (notes: readonly Tone[], spell: NoteSpeller) =>
+  names(
+    notes.map((tone) => tone.note),
+    spell,
+  )
 
-function chordWhy(question: Extract<Question, { root: SpelledNote; quality: unknown }>) {
+function chordWhy(
+  question: Extract<Question, { root: SpelledNote; quality: unknown }>,
+  spell: NoteSpeller,
+) {
   const { root, quality, tones: chord, inversion } = question
   const values = {
-    notes: tones(chord),
+    notes: tones(chord, spell),
     formula: chord.map((tone) => tone.degree).join(' '),
     quality,
     root: printedNote(root),
@@ -54,20 +62,23 @@ function chordWhy(question: Extract<Question, { root: SpelledNote; quality: unkn
   return bass
     ? {
         key: 'inversion' as const,
-        values: { ...values, position: inversion ?? 0, bass: printedNote(bass.note) },
+        values: { ...values, position: inversion ?? 0, bass: spell(bass.note) },
       }
     : { key: 'chord' as const, values }
 }
 
-function intervalWhy(question: Extract<Question, { interval: unknown; low: Midi }>): LocalizedWhy {
+function intervalWhy(
+  question: Extract<Question, { interval: unknown; low: Midi }>,
+  spell: NoteSpeller,
+): LocalizedWhy {
   const { steps } = INTERVALS[question.interval]
   const semitones = question.high - question.low
   const number = steps + 1 + (semitones >= 12 ? 7 : 0)
   return {
     key: 'interval',
     values: {
-      low: printedNote(question.lowNote),
-      high: printedNote(question.highNote),
+      low: spell(question.lowNote),
+      high: spell(question.highNote),
       number,
       count: semitones,
       interval: question.interval,
@@ -75,14 +86,18 @@ function intervalWhy(question: Extract<Question, { interval: unknown; low: Midi 
   }
 }
 
-function scaleWhy(root: SpelledNote, kind: Parameters<typeof spellScale>[1]): LocalizedWhy {
+function scaleWhy(
+  root: SpelledNote,
+  kind: Parameters<typeof spellScale>[1],
+  spell: NoteSpeller,
+): LocalizedWhy {
   const semitones = scaleIntervals(kind).map((interval) => interval.semitones)
   const steps = semitones.map((at, i) => (semitones[i + 1] ?? 12) - at)
   return {
     key: 'scale',
     values: {
       root: printedNote(root),
-      notes: tones(spellScale(root, kind)),
+      notes: tones(spellScale(root, kind), spell),
       kind,
       steps: steps.join(' '),
     },
@@ -114,7 +129,11 @@ function numeralTriad(numeral: string, key: Key) {
   return { chord, notes: spellChord(chord.root, chord.quality) }
 }
 
-export function whyAnswer(question: Question, shift = 0): LocalizedWhy {
+export function whyAnswer(
+  question: Question,
+  shift = 0,
+  spell: NoteSpeller = printedNote,
+): LocalizedWhy {
   switch (question.mode) {
     case 'build-chord':
       if (question.cadence) {
@@ -124,23 +143,23 @@ export function whyAnswer(question: Question, shift = 0): LocalizedWhy {
           values: { cadence, numerals: cadenceNumerals(voicing), key: keyParam(key) },
         }
       }
-      return chordWhy(question)
+      return chordWhy(question, spell)
     case 'name-chord':
     case 'chord-card':
-      return chordWhy(question)
+      return chordWhy(question, spell)
     case 'name-interval':
     case 'build-interval':
     case 'interval-card':
-      return intervalWhy(question)
+      return intervalWhy(question, spell)
     case 'build-scale':
-      return scaleWhy(question.root, question.kind)
+      return scaleWhy(question.root, question.kind, spell)
     case 'name-scale':
-      return scaleWhy(question.root, question.kind)
+      return scaleWhy(question.root, question.kind, spell)
     case 'read-note':
       return {
         key: 'note',
         values: {
-          note: `${printedNote(question.spelled)}${writtenOctave(question.key, question.spelled) + shift}`,
+          note: `${spell(question.spelled)}${writtenOctave(question.key, question.spelled) + shift}`,
           clef: question.clef === 'bass' ? 'bass' : 'treble',
           place: notePlace(question.key, question.spelled, question.clef),
         },
@@ -155,14 +174,14 @@ export function whyAnswer(question: Question, shift = 0): LocalizedWhy {
               key: keyParam(question.key),
               count: Math.abs(count),
               sign: count > 0 ? 'sharps' : 'flats',
-              notes: names(signatureNotes(question.key)),
+              notes: names(signatureNotes(question.key), spell),
             },
           }
     }
     case 'key-degrees':
       return {
         key: 'degrees',
-        values: { key: keyParam(question.key), notes: tones(question.notes) },
+        values: { key: keyParam(question.key), notes: tones(question.notes, spell) },
       }
     case 'chord-role': {
       const { chord, notes } = numeralTriad(question.numeral, question.key)
@@ -176,7 +195,7 @@ export function whyAnswer(question: Question, shift = 0): LocalizedWhy {
           numeral: question.numeral,
           degree,
           root: printedNote(root),
-          notes: tones(notes),
+          notes: tones(notes, spell),
         },
       }
     }

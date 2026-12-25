@@ -1,6 +1,7 @@
 import { Square, Volume2 } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import { useMidiKeyDown, LiveKeyboard } from '@/features/playback'
 import {
   answerKeys,
@@ -18,7 +19,7 @@ import {
   type TrainerRun,
 } from '@/features/trainer'
 import { cn, LAPTOP, useMediaQuery, useWakeLock } from '@/shared/lib'
-import { type KeyRange, midi, type Midi, printedNote, rangeOf, type Tone } from '@/shared/lib/music'
+import { type KeyRange, midi, type Midi, rangeOf, type Tone } from '@/shared/lib/music'
 import { RoundButton, type KeyMark } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { AnsweredChoices } from './AnsweredChoices'
@@ -48,6 +49,7 @@ function hides(question: Question, side: 'name' | 'keys' | 'staff'): boolean {
 
 function ChordHint({ tones }: { tones: readonly Tone[] }) {
   const { t } = useTranslation('quiz')
+  const spell = useNoteSpelling()
   const [shown, setShown] = useState(false)
   return (
     <Button
@@ -57,7 +59,7 @@ function ChordHint({ tones }: { tones: readonly Tone[] }) {
       onClick={() => setShown((was) => !was)}
     >
       {shown
-        ? t('hintNotes', { notes: tones.map((tone) => printedNote(tone.note)).join(' ') })
+        ? t('hintNotes', { notes: tones.map((tone) => spell(tone.note)).join(' ') })
         : t('hint')}
     </Button>
   )
@@ -68,6 +70,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
   const laptop = useMediaQuery(LAPTOP)
   const { t } = useTranslation(['quiz', 'common', 'music'])
   const words = useRoundWords()
+  const spell = useNoteSpelling()
   const { question, selected, result } = trainer.round
   const round = roundRange(asks, question, laptop ? KEYS.laptop : KEYS.phone)
   const prompt = useRef<HTMLHeadingElement>(null)
@@ -140,7 +143,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
   const marks: ReadonlyMap<Midi, KeyMark> | undefined = revealed
     ? answerMarks(question)
     : question.mode === 'build-interval'
-      ? new Map([[question.low, { tone: 'tonic', label: printedNote(question.lowNote) }]])
+      ? new Map([[question.low, { tone: 'tonic', label: question.lowNote }]])
       : checked?.marks
   const lit =
     !revealed &&
@@ -160,7 +163,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
           : result.kind === 'keys' && result.wrongBass && question.mode === 'build-chord'
             ? t('quiz:wrongBass', {
                 answer: answerSaid,
-                bass: printedNote(question.tones[question.inversion ?? 0]?.note ?? question.root),
+                bass: spell(question.tones[question.inversion ?? 0]?.note ?? question.root),
               })
             : t('quiz:itWas', { answer: answerSaid })
   const heading = card && result ? words.answer(question) : words.prompt(question)

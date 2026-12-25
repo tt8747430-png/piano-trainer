@@ -8,7 +8,6 @@ import {
   numeralsParam,
   pitchClass,
   pitchClassOf,
-  printedNote,
   printedSymbol,
   qualityRootSpelling,
   sameNote,
@@ -19,6 +18,7 @@ import {
   type ChordQuality,
   type Key,
   type KeyParam,
+  type NoteSpeller,
   type ScaleKind,
   type SpelledNote,
   upAndBack,
@@ -61,10 +61,11 @@ const lined = (drill: ChordDrill | null, line: string): ChordDrill | null =>
 export interface OverTheRootWords {
   readonly hands: (left: string, right: string) => string
   readonly next: (line: string, left: string) => string
+  readonly spell: NoteSpeller
 }
 
 const overTheRoot = (chord: Chord, words: OverTheRootWords): string => {
-  const names = spellChord(chord.root, chord.quality).map((tone) => printedNote(tone.note))
+  const names = spellChord(chord.root, chord.quality).map((tone) => words.spell(tone.note))
   return words.hands(names[0] ?? '', names.join(' '))
 }
 
@@ -95,7 +96,7 @@ export function overTheRootDrill(
   const [first, second] = chords
   if (!first) return null
   const line = second
-    ? words.next(overTheRoot(first, words), printedNote(second.root))
+    ? words.next(overTheRoot(first, words), words.spell(second.root))
     : overTheRoot(first, words)
   return lined(inKey(chords.length > 1 ? chords : [first, first, first, first], key), line)
 }

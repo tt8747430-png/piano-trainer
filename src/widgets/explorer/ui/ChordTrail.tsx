@@ -1,13 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  pitchClass,
-  printedSymbol,
-  spellInKey,
-  type Key,
-  type Midi,
-  printedNote,
-} from '@/shared/lib/music'
+import { useNoteSpelling } from '@/shared/i18n'
+import { pitchClass, printedSymbol, spellInKey, type Key, type Midi } from '@/shared/lib/music'
 import { keyListParam } from '@/shared/lib'
 import { Group } from '@/shared/ui'
 import { findChord, readingAt, type Finding } from '../model/finding'
@@ -34,6 +28,7 @@ export function ChordTrail({
   const chosenAt = chosen?.at ?? 0
   const { t } = useTranslation(['practice', 'music'])
   const about = useChordAbout()
+  const spell = useNoteSpelling()
   const shown = chords
   const names = useMemo(
     () =>
@@ -56,20 +51,18 @@ export function ChordTrail({
               heard: t(`music:interval.${finding.interval}.name`),
             }
           case 'note': {
-            const symbol = printedNote(finding.note)
+            const symbol = spell(finding.note)
             return { symbol, detail: '', heard: symbol }
           }
           default:
             return {
               symbol: '',
               detail: '',
-              heard: keys
-                .map((each) => printedNote(spellInKey(pitchClass(each), musicKey)))
-                .join(' '),
+              heard: keys.map((each) => spell(spellInKey(pitchClass(each), musicKey))).join(' '),
             }
         }
       }),
-    [shown, musicKey, t, about, slash, chosenKeys, chosenAt],
+    [shown, musicKey, t, about, slash, chosenKeys, chosenAt, spell],
   )
   const before = names.slice(0, -1).filter((name) => name.symbol !== '')
   if (before.length === 0) return null

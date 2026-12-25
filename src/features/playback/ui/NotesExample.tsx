@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import { useElementSize } from '@/shared/lib'
 import { keyFromParam, type KeyParam } from '@/shared/lib/music'
 import { notate, type StaffId } from '@/shared/lib/notation'
@@ -7,7 +8,7 @@ import { runSounds, type NoteLineMeter } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { PlayButton, type ShownKeys } from '@/shared/ui'
 import { leadLine, LINE_TEMPO, writtenLine } from '../model/example-sounds'
-import { barsOf, lineLetters, rowsOf } from '../model/notes-example'
+import { barsOf, lineNotes, rowsOf } from '../model/notes-example'
 import { useStaffPlayhead } from '../model/use-staff-playhead'
 import { FittedRow } from './FittedRow'
 import { TappableStaff } from './TappableStaff'
@@ -30,11 +31,12 @@ export function NotesExample({
   onShow: (shown: ShownKeys) => void
 }) {
   const { t } = useTranslation('music')
+  const spell = useNoteSpelling()
   const playback = usePlayback<'line'>()
-  const { line, letters } = useMemo(() => {
+  const { line, played } = useMemo(() => {
     const key = keyFromParam(keyParam)
     const written = { notes, bass, clef, meter, key }
-    return { line: writtenLine(written), letters: lineLetters(leadLine(written)) }
+    return { line: writtenLine(written), played: lineNotes(leadLine(written)) }
   }, [notes, bass, clef, meter, keyParam])
   const score = useMemo(() => notate(line), [line])
   const follow = playback.playing === 'line' ? playback.handle : null
@@ -57,7 +59,7 @@ export function NotesExample({
   return (
     <figure ref={space} className="mt-2 flex w-full flex-col gap-1">
       <div className="flex min-h-11 items-center gap-2">
-        <figcaption className="flex-1 text-lg font-bold">{letters}</figcaption>
+        <figcaption className="flex-1 text-lg font-bold">{played.map(spell).join(' ')}</figcaption>
         <PlayButton
           label={t('play')}
           playing={playback.playing === 'line'}

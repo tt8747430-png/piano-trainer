@@ -1,11 +1,4 @@
-import {
-  printedNote,
-  pitchClass,
-  spellChord,
-  type Chord,
-  type ChordRole,
-  type Midi,
-} from '@/shared/lib/music'
+import { pitchClass, spellChord, type Chord, type ChordRole, type Midi } from '@/shared/lib/music'
 import type { KeyMark, ShownKeys } from '@/shared/ui'
 
 export const VOICES = ['B', 'T', 'A', 'S'] as const
@@ -29,7 +22,7 @@ export function satbShown(
     if (was !== undefined && was !== key && !voiced.includes(was))
       marks.set(was, { tone, label, ghost: true })
     const spelled = tones.find((each) => each.pitchClass === pitchClass(key))?.note
-    marks.set(key, { tone, label, ...(spelled ? { note: printedNote(spelled) } : {}) })
+    marks.set(key, { tone, label, ...(spelled ? { note: spelled } : {}) })
   })
   return { keys, marks }
 }

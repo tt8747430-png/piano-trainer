@@ -205,7 +205,7 @@ export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
   return (
     <div role="img" aria-label={t('bars.previewToolbar')} className="flex py-2">
       <div className="flex h-17 min-w-0 flex-1 items-center gap-1 rounded-pill bg-card px-2 layer-shadow">
-        <span className="px-3 text-subhead font-bold whitespace-nowrap">
+        <span className="ps-3 pe-2 text-subhead font-bold whitespace-nowrap">
           {t('bars.previewSelected')}
         </span>
         {bar.map((action) => {
@@ -214,7 +214,7 @@ export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
             <span
               key={action}
               className={cn(
-                'flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5',
+                'flex h-13 min-w-0 flex-auto flex-col items-center justify-center gap-0.5',
                 LOSSES.has(action) && 'text-destructive',
               )}
             >

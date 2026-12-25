@@ -15,14 +15,7 @@ import {
 } from '@/features/trainer'
 import { formatDecimal, useLocale, useNoteSpelling } from '@/shared/i18n'
 import { cn, elementIn } from '@/shared/lib'
-import {
-  keyboardRange,
-  midi,
-  printedSymbol,
-  rangeOf,
-  writtenName,
-  type KeyRange,
-} from '@/shared/lib/music'
+import { keyboardRange, midi, rangeOf, writtenOctave, type KeyRange } from '@/shared/lib/music'
 import { Toolbar, ToolbarItem, useOctaveShift } from '@/shared/ui'
 import { AnsweredChoices } from './AnsweredChoices'
 import { AnswerHead, STAFF_HEIGHT, StaffLines, type AnswerVerdict } from './AnswerHead'
@@ -169,7 +162,7 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
         : givenNotes(question, given)
             .map((note, i) =>
               OCTAVED.has(question.mode)
-                ? printedSymbol(writtenName(given[i] ?? midi(60), note, shift))
+                ? `${spell(note)}${writtenOctave(given[i] ?? midi(60), note) + shift}`
                 : spell(note),
             )
             .join(' ')

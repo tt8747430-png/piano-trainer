@@ -3,7 +3,6 @@ import {
   keyScale,
   MIDDLE_C,
   midi,
-  printedNote,
   pitchClass,
   placeChord,
   placeScale,
@@ -85,15 +84,13 @@ export function answerMarks(question: Question): Map<Midi, KeyMark> {
     question.mode === 'interval-card'
   ) {
     return new Map<Midi, KeyMark>([
-      [question.low, { tone: 'tonic', label: printedNote(question.lowNote) }],
-      [question.high, { tone: 'scale', label: printedNote(question.highNote) }],
+      [question.low, { tone: 'tonic', label: question.lowNote }],
+      [question.high, { tone: 'scale', label: question.highNote }],
     ])
   }
   const keys = placed(question)
   if (keys.length > 0)
-    return new Map(
-      keys.map((key) => [key.midi, { tone: key.tone.role, label: printedNote(key.tone.note) }]),
-    )
+    return new Map(keys.map((key) => [key.midi, { tone: key.tone.role, label: key.tone.note }]))
   return new Map(targetKeys(question).map((key) => [key, { tone: 'scale', label: '' }]))
 }
 
