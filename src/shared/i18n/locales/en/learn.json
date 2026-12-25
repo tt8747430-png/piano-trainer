@@ -21,8 +21,6 @@
   "current": "You are here",
   "upNext": "Next",
   "coverDone": "Done",
-  "coverLessonsOf_one": "{{done}} of {{count}} lesson",
-  "coverLessonsOf_other": "{{done}} of {{count}} lessons",
   "continue": "Continue",
   "startTrack": "Start",
   "reviewTrack": "Review",
@@ -117,7 +115,7 @@
     "toCourseLessons": "The course",
     "toJourney": "Back to the level",
     "toLearn": "Back to Learn",
-    "toCourse": "On to the guided songs",
+    "toCourseSongs": "On to the guided songs",
     "courseDone": "Back to the course"
   },
   "question": {

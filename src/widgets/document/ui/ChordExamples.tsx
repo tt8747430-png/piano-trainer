@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordLines, FittedRow, TappableStaff } from '@/features/playback'
+import { chordsMusic, FittedRow, staffLines, TappableStaff } from '@/features/playback'
 import { parseChordSymbol, printedSymbol, type SpelledNote } from '@/shared/lib/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
@@ -29,12 +29,13 @@ export function ChordExamples({
   )
   const lines = useMemo(() => {
     if (symbols.length > ON_A_STAFF) return null
-    return chordLines(
+    return staffLines(
       symbols.map((symbol, place) => ({
         chord: parseChordSymbol(symbol),
         symbol,
         keys: examples[place]?.keys ?? [],
       })),
+      (shown) => chordsMusic(shown),
     )
   }, [symbols, examples])
   if (lines)

@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { cn } from '@/shared/lib'
 import { printedSymbol } from '@/shared/lib/music'
 import { PlayToggle } from './PlayToggle'
@@ -30,7 +31,14 @@ export function ChordButton({
           symbol.length > 7 ? 'text-base' : symbol.length > 5 ? 'text-lg' : 'text-xl',
         )}
       >
-        {printedSymbol(symbol)}
+        {printedSymbol(symbol)
+          .split(/(?=\()/)
+          .map((part, at) => (
+            <Fragment key={at}>
+              {at > 0 ? <wbr /> : null}
+              {part}
+            </Fragment>
+          ))}
       </span>
       {numeral ? (
         <span className="max-w-full text-sm text-balance text-muted-foreground">

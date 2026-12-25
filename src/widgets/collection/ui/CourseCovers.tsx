@@ -17,7 +17,7 @@ function useCoverState() {
   return (course: Course, learned: Parameters<typeof courseProgress>[1]) => {
     const { done, total } = courseProgress(course, learned)
     if (total > 0 && done === total) return t('coverDone')
-    if (done > 0) return t('coverLessonsOf', { done, count: total })
+    if (done > 0) return t('journey.of', { learned: done, total })
     return t('course.lessonCount', { count: total })
   }
 }

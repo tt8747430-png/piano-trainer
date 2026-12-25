@@ -1,7 +1,6 @@
 import { useEffect, useEffectEvent, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseChordSymbol, type Key, type Midi } from '@/shared/lib/music'
-import { notate } from '@/shared/lib/notation'
 import {
   chordSounds,
   voicingKeys,
@@ -12,6 +11,8 @@ import {
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { ChordButton, PlayButton, type ShownKeys, unmarked } from '@/shared/ui'
 import { satbShown, VOICES } from '../model/satb'
+import { staffLines } from '../model/staff-lines'
+import { FittedRow } from './FittedRow'
 import { TappableStaff } from './TappableStaff'
 import { ROW_TEMPO } from '../model/example-sounds'
 
@@ -33,8 +34,10 @@ export function VoicingsExample({
   const { t } = useTranslation('music')
   const playback = usePlayback<number | 'row'>()
   const keys = useMemo(() => voicings.map(({ hands }) => voicingKeys(hands)), [voicings])
-  const music = useMemo(() => voicingsMusic(voicings, musicKey), [voicings, musicKey])
-  const score = useMemo(() => notate(music), [music])
+  const lines = useMemo(
+    () => staffLines(voicings, (shown) => voicingsMusic(shown, musicKey)),
+    [voicings, musicKey],
+  )
   const shownAt = (place: number, before?: readonly Midi[]): ShownKeys => {
     const own = keys[place] ?? []
     const symbol = voicings[place]?.symbol
@@ -72,14 +75,22 @@ export function VoicingsExample({
         ))}
       </ul>
       <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain scrollbar-none">
-          <TappableStaff
-            music={music}
-            score={score}
-            tempo={STAFF_TEMPO}
-            voices={satb ? VOICES : undefined}
-            onShow={onShow}
-          />
+        <div className="min-w-0 flex-1">
+          <FittedRow>
+            <div className="flex flex-col items-start gap-2">
+              {lines.map(({ from, music, score }) => (
+                <TappableStaff
+                  key={from}
+                  music={music}
+                  score={score}
+                  firstBar={from + 1}
+                  tempo={STAFF_TEMPO}
+                  voices={satb ? VOICES : undefined}
+                  onShow={onShow}
+                />
+              ))}
+            </div>
+          </FittedRow>
         </div>
         <PlayButton label={t('play')} playing={playback.playing === 'row'} onClick={playRow} />
       </div>

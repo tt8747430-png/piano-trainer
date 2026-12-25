@@ -5,6 +5,7 @@ import { courseLessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { BackButton } from '@/shared/ui'
+import { COURSE_SONGS } from '@/widgets/collection'
 import { LessonLayout, PlaceLink } from './LessonLayout'
 import { CourseLessonSettingsWindow } from './LessonSettingsWindow'
 
@@ -81,11 +82,13 @@ export function CourseLessonPage() {
               ahead: true,
               title: localText(next.title, locale),
             }
-          : {
-              link: <Link {...course} />,
-              label: place.course.songs.length > 0 ? t('track.toCourse') : t('track.courseDone'),
-              title: courseTitle,
-            },
+          : place.course.songs.length > 0
+            ? {
+                link: <Link {...course} hash={COURSE_SONGS} />,
+                label: t('track.toCourseSongs'),
+                title: courseTitle,
+              }
+            : { link: <Link {...course} />, label: t('track.courseDone'), title: courseTitle },
       }}
     />
   )

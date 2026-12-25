@@ -21,10 +21,6 @@
   "current": "Вы здесь",
   "upNext": "Далее",
   "coverDone": "Пройден",
-  "coverLessonsOf_one": "{{done}} из {{count}} урока",
-  "coverLessonsOf_few": "{{done}} из {{count}} уроков",
-  "coverLessonsOf_many": "{{done}} из {{count}} уроков",
-  "coverLessonsOf_other": "{{done}} из {{count}} урока",
   "continue": "Продолжить",
   "startTrack": "Начать",
   "reviewTrack": "Повторить",
@@ -133,7 +129,7 @@
     "toCourseLessons": "Курс",
     "toJourney": "Вернуться к уровню",
     "toLearn": "К обучению",
-    "toCourse": "К песням курса",
+    "toCourseSongs": "К песням курса",
     "courseDone": "Вернуться к курсу"
   },
   "question": {

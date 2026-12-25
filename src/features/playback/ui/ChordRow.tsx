@@ -42,7 +42,8 @@ import {
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import type { RowChord } from '../model/chord-row'
-import { BARS_A_LINE, chordLines } from '../model/chord-lines'
+import { chordsMusic } from '../model/chords-music'
+import { BARS_A_LINE, staffLines } from '../model/staff-lines'
 import { ROW_TEMPO } from '../model/example-sounds'
 import { voicedShown } from '../model/marks'
 import { FittedRow } from './FittedRow'
@@ -150,13 +151,13 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
   const { chords, voiced, onShow } = useRow()
   const lines = useMemo(
     () =>
-      chordLines(
+      staffLines(
         chords.map(({ chord, symbol = chordSymbol(chord) }, place) => ({
           chord,
           symbol,
           keys: voiced[place] ?? [],
         })),
-        { symbols: !spans },
+        (shown) => chordsMusic(shown, { symbols: !spans }),
       ),
     [chords, voiced, spans],
   )
