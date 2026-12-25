@@ -1,14 +1,9 @@
-import { COVER_PAINTS } from '@/shared/ui'
+import { COVER_PAINTS, PAINT } from '@/shared/ui'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  usePlaylistName,
-  useLibraryLayout,
-  useCollectionMaking,
-  playlistPaint,
-} from '@/entities/library'
+import { usePlaylistName, useLibraryLayout, useCollectionMaking } from '@/entities/library'
 import { PlaylistSheet, type PlaylistSheetTarget } from '@/features/manage-items'
 import { useGroupsData } from '@/features/share'
 import { cn, isOneOf } from '@/shared/lib'
@@ -86,7 +81,7 @@ export function SongsPlaces() {
         ) : null}
       </div>
       <Link to="/songs/all" search={{ favourites: true }} {...item(is('favourites'), true)}>
-        <Face label={t('places.favourites')} swatch={playlistPaint('rose')} />
+        <Face label={t('places.favourites')} swatch="bg-destructive/15 dark:bg-heart" />
       </Link>
       {playlists.map((playlist) => (
         <Link
@@ -95,7 +90,7 @@ export function SongsPlaces() {
           params={{ playlistId: playlist.id }}
           {...item(is('playlist', playlist.id), true)}
         >
-          <Face label={nameOf(playlist)} swatch={playlistPaint(playlist.look.paint)} />
+          <Face label={nameOf(playlist)} swatch={PAINT[playlist.look.paint].mark} />
         </Link>
       ))}
       {shared.map((playlist) => (
@@ -107,7 +102,7 @@ export function SongsPlaces() {
         >
           <Face
             label={playlist.name}
-            swatch={playlistPaint(isCoverPaint(playlist.paint) ? playlist.paint : 'grass')}
+            swatch={PAINT[isCoverPaint(playlist.paint) ? playlist.paint : 'grass'].mark}
           />
         </Link>
       ))}

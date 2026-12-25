@@ -1,26 +1,28 @@
-import { type CoverPaint, Avatar } from '@/shared/ui'
+import { type CoverPaint, Avatar, PAINT } from '@/shared/ui'
 import { Heart } from 'lucide-react'
-import { playlistPaint } from '@/entities/library'
 import { type Entry, IncipitStaff } from '@/entities/piece'
 import { cn } from '@/shared/lib'
 
 export function PlaylistCover({
   paint,
   songs = [],
-  heart = false,
   face,
   className,
 }: {
-  paint: CoverPaint | 'rose'
+  paint: CoverPaint | 'heart'
   songs?: readonly Entry[]
-  heart?: boolean
   face?: string
   className?: string
 }) {
+  const heart = paint === 'heart'
   return (
     <span
       aria-hidden
-      className={cn('relative block shrink-0 rounded-thumb', playlistPaint(paint), className)}
+      className={cn(
+        'relative block shrink-0 rounded-thumb',
+        heart ? 'bg-destructive/15' : PAINT[paint].fill,
+        className,
+      )}
     >
       {heart ? (
         <Heart className="absolute top-1/2 left-1/2 size-1/2 -translate-1/2 fill-heart text-heart" />

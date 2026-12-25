@@ -81,8 +81,9 @@ export function LookFields({
               title={t(`playlist.paints.${each}`)}
               className={cn(
                 CHOICE,
-                covers ? 'size-13 rounded-card text-foreground [&_svg]:size-5' : 'rounded-pill',
-                PAINT[each].fill,
+                covers
+                  ? cn('size-13 rounded-card text-foreground [&_svg]:size-5', PAINT[each].fill)
+                  : cn('rounded-pill', PAINT[each].mark),
               )}
             >
               {covers ? <Folder aria-hidden /> : null}

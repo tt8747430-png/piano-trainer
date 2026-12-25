@@ -70,7 +70,7 @@ export function RoleLegend() {
               aria-hidden
               className={cn(
                 'size-2.5 rounded-pill ring-1 ring-border',
-                PAINT[ROLE_PAINT[role]].fill,
+                PAINT[ROLE_PAINT[role]].mark,
               )}
             />
             {t(`harmony.role.${role}`)}

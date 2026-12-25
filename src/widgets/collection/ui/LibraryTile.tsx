@@ -43,7 +43,7 @@ export function LibraryTile({
             key={i}
             className={cn(
               'min-w-0 flex-1 rounded-mark picture-edge',
-              PAINT[ROLE_PAINT[chordRole(numeral, picture.minor).role]].fill,
+              PAINT[ROLE_PAINT[chordRole(numeral, picture.minor).role]].mark,
             )}
           />
         ))}

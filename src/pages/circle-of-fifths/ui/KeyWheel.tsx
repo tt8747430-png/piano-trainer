@@ -58,6 +58,10 @@ export function KeyWheel({
     if (near) return at === 'major' ? 'fill-wheel-near' : 'fill-wheel-near-inner'
     return at === 'major' ? 'fill-card' : 'fill-background'
   }
+  const ink = (place: number, at: CircleRing) => {
+    if (place === chosen && (at === ring || at === 'minor')) return 'text-primary-foreground'
+    return at === 'major' ? 'text-foreground' : 'text-muted-foreground'
+  }
   return (
     <div className="@container relative mx-auto aspect-square w-full max-w-[min(40rem,calc(100dvh-12rem))] landscape-phone:max-w-[calc(100dvh-7rem)]">
       <svg
@@ -110,10 +114,8 @@ export function KeyWheel({
               aria-hidden
               className={cn(
                 'pointer-events-none absolute -translate-1/2 whitespace-nowrap',
-                at === 'major'
-                  ? 'text-[length:6cqw] font-bold text-foreground'
-                  : 'text-[length:3.75cqw] text-muted-foreground',
-                index === chosen && at === ring && 'text-foreground',
+                at === 'major' ? 'text-[length:6cqw] font-bold' : 'text-[length:3.75cqw]',
+                ink(index, at),
               )}
               style={{
                 left: `${(200 + LABEL[at] * Math.sin(angle)) / 4}%`,

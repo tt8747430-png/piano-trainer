@@ -89,7 +89,7 @@ export function Playlists({ page }: { page: LibraryPage }) {
       <li className="flex min-w-0">
         <Link to="/songs/all" search={{ favourites: true }} className={row}>
           <Face
-            cover={<PlaylistCover paint="rose" heart className={cover} />}
+            cover={<PlaylistCover paint="heart" className={cover} />}
             name={t('places.favourites')}
             line={favouritesLine}
           />
