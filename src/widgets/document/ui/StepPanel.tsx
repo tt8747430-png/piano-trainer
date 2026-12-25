@@ -1,23 +1,39 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { useStepTitle } from '@/entities/course'
+import { levelOfStep } from '@/entities/lesson'
 import { stepOf, type StepId } from '@/entities/step'
 import { LearnedButton } from '@/features/progress'
+import { localText, useLocale } from '@/shared/i18n'
 import { ButtonLink } from '@/shared/ui'
-import { useStepTitle } from '@/entities/course'
 
 export function StepPanel({ step }: { step: StepId }) {
   const { t } = useTranslation('practice')
   const stepTitle = useStepTitle()
+  const locale = useLocale()
   const placed = stepOf(step)
   if (!placed) return null
-  const title = stepTitle(placed).primary
+  const level = levelOfStep(step)
   return (
-    <section className="flex flex-wrap items-center gap-3 rounded-card bg-secondary p-4 text-secondary-foreground">
-      <h2 className="min-w-0 flex-1 text-lg">{title}</h2>
-      <ButtonLink render={<Link to="/check" search={{ of: step }} />}>
-        {t('checkYourself')}
-      </ButtonLink>
-      <LearnedButton step={step} />
+    <section className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-4">
+      <div className="min-w-40 flex-1">
+        {level ? (
+          <Link
+            to="/levels/$levelId"
+            params={{ levelId: level.id }}
+            className="rounded-tile text-sm text-muted-foreground hover:text-foreground"
+          >
+            {t('stepLevel', { level: localText(level.title, locale) })}
+          </Link>
+        ) : null}
+        <h2 className="font-sans text-lg leading-snug font-bold">{stepTitle(placed).primary}</h2>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <LearnedButton step={step} className="rounded-pill" />
+        <ButtonLink variant="outline" render={<Link to="/check" search={{ of: step }} />}>
+          {t('checkYourself')}
+        </ButtonLink>
+      </div>
     </section>
   )
 }

@@ -1,4 +1,4 @@
-import { STAGES } from '@/entities/step/@x/lesson'
+import { STAGES, stepIdOf, type StepId } from '@/entities/step/@x/lesson'
 import { bundledContent, keptContent } from '@/shared/api/content'
 import { parseJourney, type Chapter, type Journey } from './journey'
 import { parseLesson } from './lesson-schema'
@@ -120,6 +120,11 @@ export const bundledLessons = (): readonly Lesson[] =>
 
 export const lessonPlace = (lessonId: string): LessonPlace | undefined =>
   catalog().places.get(lessonId)
+
+export const levelOfStep = (id: StepId): Journey | undefined =>
+  catalog().journeys.find((journey) =>
+    journey.chapters.some((chapter) => chapter.steps.some((step) => stepIdOf(step) === id)),
+  )
 
 export function nextLessonId(lessonId: string): string | undefined {
   const place = lessonPlace(lessonId)

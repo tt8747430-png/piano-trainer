@@ -7,7 +7,7 @@ import { chordOfKeys, isRight, jamPool, useJam, type JamBar, type JamChord } fro
 import { PinnedKeyboard, useHeldKeys } from '@/features/playback'
 import { recordPlayedRun, useAnswerRecord } from '@/features/progress'
 import { useKeyName } from '@/shared/i18n'
-import { LAPTOP, useMediaQuery, useSetSearch, useUp } from '@/shared/lib'
+import { LAPTOP, useMediaQuery, useSetSearch, useUp, WIDE } from '@/shared/lib'
 import {
   chordSkill,
   midi,
@@ -49,6 +49,7 @@ export function JamPlayerPage() {
   const close = useUp()
   const keyName = useKeyName()
   const laptop = useMediaQuery(LAPTOP)
+  const wide = useMediaQuery(WIDE)
   const location = useLocation()
   const store = useProgressStoreApi()
   const record = useAnswerRecord()
@@ -62,7 +63,7 @@ export function JamPlayerPage() {
     )
   }
   const jam = useJam(setup, answered)
-  const [setupOpen, setSetupOpen] = useState(true)
+  const [setupOpen, setSetupOpen] = useState(wide || !laptop)
   const [shown, setShown] = useState<'run' | 'results'>('run')
   const runKey = playedKey(location.pathname, location.searchStr)
   const [before, setBefore] = useState<{ readonly best: number; readonly runs: number } | null>(
@@ -83,7 +84,7 @@ export function JamPlayerPage() {
   const playing = jam.phase === 'playing'
   const start = () => {
     kept.current = false
-    setSetupOpen(false)
+    if (!wide) setSetupOpen(false)
     setShown('run')
     jam.start()
   }
@@ -155,10 +156,11 @@ export function JamPlayerPage() {
         playing={playing}
         tempo={setup.tempo}
         onPlay={() => (playing ? jam.stop() : start())}
-        onSetup={() => setSetupOpen(true)}
+        setupOpen={setupOpen}
+        onSetupOpen={setSetupOpen}
       />
-      <Sheet hung="header" open={setupOpen} onOpenChange={setSetupOpen}>
-        <SheetContent title={t('player:setup')} rising dismiss="close">
+      <Sheet beside open={setupOpen} onOpenChange={setSetupOpen}>
+        <SheetContent title={t('player:setup')} dismiss="close">
           <div className="flex flex-col gap-6">
             <JamFields setup={setup} onChange={change} />
             {laptop ? null : (

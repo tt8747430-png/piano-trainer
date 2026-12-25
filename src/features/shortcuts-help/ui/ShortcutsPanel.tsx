@@ -123,7 +123,7 @@ export function ShortcutsPanel({
   return laptop ? (
     <ShortcutsCard open={open} onOpenChange={onOpenChange} />
   ) : (
-    <Sheet hung="header" open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent title={t('shortcuts.title')}>
         <ShortcutsList />
       </SheetContent>

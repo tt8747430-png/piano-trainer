@@ -5,11 +5,11 @@ import { RoundButton, Sheet, SheetContent } from '@/shared/ui'
 export function GearButton({
   title,
   open,
-  onOpen,
+  onToggle,
 }: {
   title: string
   open: boolean
-  onOpen: () => void
+  onToggle: () => void
 }) {
   return (
     <RoundButton
@@ -17,7 +17,7 @@ export function GearButton({
       icon={Settings}
       aria-haspopup="dialog"
       aria-expanded={open}
-      onClick={onOpen}
+      onClick={onToggle}
     />
   )
 }
@@ -26,8 +26,8 @@ export function SettingsGear({ title, children }: { title: string; children: Rea
   const [open, setOpen] = useState(false)
   return (
     <>
-      <GearButton title={title} open={open} onOpen={() => setOpen(true)} />
-      <Sheet hung="header" open={open} onOpenChange={setOpen}>
+      <GearButton title={title} open={open} onToggle={() => setOpen(!open)} />
+      <Sheet beside open={open} onOpenChange={setOpen}>
         <SheetContent title={title}>{children}</SheetContent>
       </Sheet>
     </>

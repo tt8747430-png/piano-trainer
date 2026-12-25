@@ -31,11 +31,10 @@ import { useRoundShortcuts } from './use-round-shortcuts'
 import { useRoundWords } from './use-round-words'
 
 const FOOT =
-  'h-12.5 min-w-0 flex-1 basis-0 landscape-phone:h-11 landscape-phone:flex-none rounded-pill px-5 text-base leading-tight font-bold whitespace-nowrap large-text:basis-auto large-text:px-3 large-text:text-[6vw]'
-const QUIET =
-  'bg-muted text-foreground hover:bg-foreground/10 disabled:text-foreground/45 disabled:opacity-100'
-const BUILDING = 'basis-auto px-2 whitespace-normal'
-const WAITING = 'disabled:bg-muted disabled:text-foreground/45 disabled:opacity-100'
+  'h-12.5 min-w-0 rounded-pill px-4 text-base leading-tight whitespace-nowrap landscape-phone:h-11 landscape-phone:flex-none large-text:h-auto large-text:min-h-12.5 large-text:px-3 large-text:text-[6vw] large-text:whitespace-normal'
+const QUIET = 'font-semibold text-foreground hover:bg-foreground/6 lg:-ms-4'
+const MAIN =
+  'flex-1 font-bold disabled:bg-muted disabled:text-foreground/45 disabled:opacity-100 lg:ms-auto lg:max-w-60'
 
 const KEYS: Readonly<Record<'phone' | 'laptop', KeyRange>> = {
   phone: { from: midi(48), to: midi(72) },
@@ -315,29 +314,19 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
           />
         </div>
         <div className="mx-auto flex w-full max-w-190 gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
-          {!result && !card && !isChoice(question) ? (
-            <Button
-              variant="ghost"
-              className={cn(FOOT, QUIET, choosing && BUILDING)}
-              onClick={trainer.reveal}
-            >
+          {choosing && selected.length > 0 ? (
+            <Button variant="ghost" className={cn(FOOT, QUIET)} onClick={trainer.clear}>
+              {t('quiz:clear')}
+            </Button>
+          ) : !result && !card && !isChoice(question) ? (
+            <Button variant="ghost" className={cn(FOOT, QUIET)} onClick={trainer.reveal}>
               {t('quiz:showAnswer')}
             </Button>
           ) : null}
-          {choosing ? (
-            <Button
-              variant="ghost"
-              className={cn(FOOT, QUIET, BUILDING)}
-              disabled={selected.length === 0}
-              onClick={trainer.clear}
-            >
-              {t('quiz:clear')}
-            </Button>
-          ) : null}
-          {action === null && isChoice(question) ? null : (
+          {action === null && !choosing ? null : (
             <Button
               ref={primary}
-              className={cn(FOOT, choosing && [BUILDING, WAITING])}
+              className={cn(FOOT, MAIN)}
               disabled={action === null}
               aria-describedby={choosing && selected.length === 0 ? checkHint : undefined}
               onClick={action ?? undefined}

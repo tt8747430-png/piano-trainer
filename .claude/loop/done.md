@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [laptop-setup] Settings popups on the laptop: research how other apps show them, then redo them everywhere (owner, 2026-12-25)
 - [x] [laptop-popups] Every popup, menu and side sheet on a laptop, by Night
 - [x] [T32-list] Find the T32 scores online (CC0 or CC BY only) and send the owner a list: piece, source, licence, format, size. No downloads
 - [x] [left-nav] The left navigation bar: find its faults by clicking, study other apps' sidebars, redesign its look and flows, build it
@@ -540,3 +541,5 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [fresh-look-13] Practice tools and all ten trainers used at both sizes and languages: an empty page after a failed script now reloads itself, titles break between words, trainer staff and answers stand in the middle, Russian buttons fit, verdicts say only what was asked, 2026-12-25
 - [x] [fresh-look-14] Learn, courses, lessons, exams and checks used at both sizes: chords and voicings fit a phone, symbols clear the notes, maj7 spelled one way in 24 lessons, a finished course opens at its songs, the next question starts in silence, 2026-12-25
 - [x] [fresh-look-15] Profile, Settings, Search and Glossary used at both sizes, languages and themes: a MIDI keyboard turns on from Settings, lessons finished in Learn count towards their badge, one app icon, backup, reset and restore tried by use, Settings opens without a ring on Close, Russian dates and percentages read right, 2026-12-25
+- [x] [step-strip] The lesson step's strip on Practice pages: says what it is and how to go back, no alert blue (owner, 2026-12-25)
+- [x] [check-buttons] The check's and drills' answer buttons: one clear main action, the others quiet (owner, 2026-12-25)

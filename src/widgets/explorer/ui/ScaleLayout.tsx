@@ -38,7 +38,7 @@ export function ScaleLayout({
       </div>
       {bar}
       <Sheet
-        hung="header"
+        beside
         open={sheet.open}
         onOpenChange={(open) => {
           if (!open) setOnStaff(false)

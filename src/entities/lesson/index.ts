@@ -34,6 +34,7 @@ export {
   lessonIds,
   lessonById,
   lessonPlace,
+  levelOfStep,
   nextLessonId,
 } from './model/selectors'
 export { hasAbout, imageSource, type About } from './model/about'

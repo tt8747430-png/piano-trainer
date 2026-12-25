@@ -22,7 +22,7 @@ export function ScalesPage() {
             <GearButton
               title={t('scales.settings')}
               open={settingsOpen}
-              onOpen={() => setSettingsOpen(true)}
+              onToggle={() => setSettingsOpen(!settingsOpen)}
             />
             <PianoButton />
           </>

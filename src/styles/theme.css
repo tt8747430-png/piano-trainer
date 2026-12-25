@@ -548,7 +548,9 @@
   padding-right: max(var(--gutter), env(safe-area-inset-right));
 }
 @utility pr-floating {
-  padding-right: calc(max(var(--gutter), env(safe-area-inset-right)) + var(--floating-right));
+  padding-right: calc(
+    max(var(--gutter), env(safe-area-inset-right)) + var(--floating-right) + var(--side-panel, 0px)
+  );
 }
 @utility page-column {
   margin-inline: auto;
@@ -915,6 +917,7 @@
   width: min(26rem, calc(100vw - 2 * var(--gutter)));
   @variant lg {
     left: --spacing(68);
+    right: var(--side-panel, 0px);
     width: --spacing(115);
   }
 }
@@ -1003,6 +1006,9 @@
 }
 @utility left-sidebar {
   left: --spacing(68);
+}
+@utility right-side-panel {
+  right: var(--side-panel, 0px);
 }
 @utility left-sidebar-collapsed {
   left: --spacing(18);

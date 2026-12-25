@@ -1,7 +1,8 @@
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
+import { X } from 'lucide-react'
 import { createContext, use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery, useRootSize, WIDE } from '@/shared/lib'
 import { LayerFloor } from '@/shared/lib/safe-area'
 import { InfoTip } from './InfoTip'
 import { justPressed, type Anchor } from './pressed-anchor'
@@ -19,6 +20,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { holdTallestUnder } from './hold-tallest'
 import { useClearsToast } from './use-clears-toast'
+import { useOneSidePanel } from './use-one-side-panel'
 import { usePageScroll } from './use-page-scroll'
 
 const FLOATING_CARD = [
@@ -31,49 +33,15 @@ const FLOATING_CARD = [
   'lg:layer-shadow',
 ].join(' ')
 
-const LAPTOP_CARD = [
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:mx-0',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:inset-y-auto',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:h-auto',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:w-95',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:max-w-[calc(100vw-5rem)]',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:max-h-[calc(var(--app-height,100dvh)-6.25rem)]',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:rounded-menu',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:border-0',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:pb-0',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:shadow-[0_0_0_1px_var(--color-hairline),var(--elevation-2)]',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:[--bleed:0px]',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:[--closed-transform:translate3d(0,-0.5rem,0)]',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:duration-quick',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:data-starting-style:opacity-0',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:data-ending-style:opacity-0',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:[&>[data-slot=drawer-swipe-handle]]:hidden',
-].join(' ')
+const SIDE_PANEL =
+  'bg-background text-base duration-quick data-[swipe-direction=right]:rounded-l-none data-[swipe-axis=x]:sm:[--drawer-content-width:22rem] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)] max-xl:layer-shadow'
 
-const HUNG_PLACE = {
-  header: [
-    'data-[swipe-axis=x]:data-[swipe-direction=right]:top-16',
-    'data-[swipe-axis=x]:data-[swipe-direction=right]:right-10',
-  ].join(' '),
-  'score-bar': [
-    'data-[swipe-axis=x]:data-[swipe-direction=right]:top-19',
-    'data-[swipe-axis=x]:data-[swipe-direction=right]:right-6',
-  ].join(' '),
-} as const
+const BOTTOM_SHEET =
+  'page-column rounded-t-sheet bg-background pb-sheet-keyboard text-base landscape-phone:max-h-[calc(100dvh-1rem)] data-[swipe-axis=y]:[--drawer-content-max-height:calc(var(--app-height,100dvh)*0.86)]'
 
-type Hung = keyof typeof HUNG_PLACE
+const BesideContext = createContext(false)
 
-const HungContext = createContext<Hung>('header')
-
-const RISING_CARD = [
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:top-auto',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:right-auto',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:bottom-62.5',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:left-[calc(50%+7.75rem-19.375rem)]',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:w-155',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:max-h-[calc(var(--app-height,100dvh)-16.625rem)]',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:[--closed-transform:translate3d(0,0.5rem,0)]',
-].join(' ')
+const PAGE_ROOM = { inline: '--side-panel' }
 
 interface SheetAt {
   readonly side?: 'top' | 'bottom' | 'left' | 'right'
@@ -131,7 +99,7 @@ const holdTallestPopped = holdTallestUnder('min(calc(var(--available-height) - 1
 
 export function Sheet({
   children,
-  hung,
+  beside = false,
   at,
   open,
   onOpenChange,
@@ -139,7 +107,7 @@ export function Sheet({
   children?: ReactNode
   open?: boolean
   onOpenChange?: (open: boolean, event: Event) => void
-  hung?: Hung
+  beside?: boolean
   at?: SheetAt
 }) {
   const laptop = useMediaQuery(LAPTOP)
@@ -148,6 +116,9 @@ export function Sheet({
   if (now !== null) setAnchor(now)
   if (open === false && anchor !== null) setAnchor(null)
   useClearsToast(open === true)
+  const wide = useMediaQuery(WIDE)
+  const panel = beside && laptop
+  useOneSidePanel(panel && open === true, () => onOpenChange?.(false, new Event('close')))
   if (at !== undefined && laptop)
     return (
       <Popover
@@ -166,20 +137,20 @@ export function Sheet({
         </PoppedContext>
       </Popover>
     )
-  const card = hung !== undefined && laptop
   return (
     <Drawer
-      showSwipeHandle
-      swipeDirection={card ? 'right' : 'down'}
-      modal={!card}
+      showSwipeHandle={!panel}
+      swipeDirection={panel ? 'right' : 'down'}
+      modal={!panel}
+      disablePointerDismissal={panel && wide}
       {...(open === undefined ? {} : { open })}
       onOpenChange={(next, details) => onOpenChange?.(next, details.event)}
     >
-      <HungContext value={hung ?? 'header'}>
+      <BesideContext value={panel}>
         <DrawerPrimitive.VirtualKeyboardProvider>
           {children}
         </DrawerPrimitive.VirtualKeyboardProvider>
-      </HungContext>
+      </BesideContext>
     </Drawer>
   )
 }
@@ -196,8 +167,6 @@ export function SheetContent({
   full = false,
   tall = false,
   floating = false,
-  wide = false,
-  rising = false,
   aside,
   initialFocus,
   dismiss = 'done',
@@ -213,14 +182,15 @@ export function SheetContent({
   full?: boolean
   tall?: boolean
   floating?: boolean
-  wide?: boolean
-  rising?: boolean
   aside?: 'start' | 'end'
   initialFocus?: () => HTMLElement | true
   dismiss?: 'done' | 'cancel' | 'close' | 'none'
 }) {
   const { t } = useTranslation('common')
-  const hung = use(HungContext)
+  const beside = use(BesideContext)
+  const wide = useMediaQuery(WIDE)
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null)
+  useRootSize(wide ? panel : null, PAGE_ROOM)
   const popped = use(PoppedContext)
   const floor = use(LayerFloor)
   const pageScroll = usePageScroll(back ? title : null, popped ? holdTallestPopped : undefined)
@@ -264,23 +234,19 @@ export function SheetContent({
     )
   return (
     <DrawerContent
-      ref={holdTallest}
+      ref={beside ? setPanel : holdTallest}
       {...(initialFocus ? { initialFocus } : {})}
-      style={foot === undefined ? undefined : { '--sheet-foot': foot }}
+      style={foot === undefined || beside ? undefined : { '--sheet-foot': foot }}
       className={cn(
-        'page-column rounded-t-sheet bg-background pb-sheet-keyboard text-base landscape-phone:max-h-[calc(100dvh-1rem)]',
-        foot !== undefined &&
+        beside ? SIDE_PANEL : BOTTOM_SHEET,
+        !beside &&
+          foot !== undefined &&
           'data-[swipe-direction=down]:bottom-(--sheet-foot) data-[swipe-direction=down]:after:hidden data-[swipe-direction=down]:[--drawer-content-max-height:min(calc((var(--app-height,100dvh)-var(--sheet-foot))*0.86),calc(var(--app-height,100dvh)-var(--sheet-foot)-env(safe-area-inset-top)-9.75rem))] landscape-phone:max-h-[calc(100dvh-1rem-var(--sheet-foot))]',
-        LAPTOP_CARD,
-        HUNG_PLACE[hung],
-        'data-[swipe-axis=y]:[--drawer-content-max-height:calc(var(--app-height,100dvh)*0.86)]',
         tall &&
           'h-[calc(var(--app-height,100dvh)*0.86)] landscape-phone:h-[calc(var(--app-height,100dvh)-1rem)]',
         full &&
           'h-[calc(var(--app-height,100dvh)-1rem)] max-h-[calc(var(--app-height,100dvh)-1rem)] max-w-5xl',
         floating && FLOATING_CARD,
-        wide && 'data-[swipe-axis=x]:data-[swipe-direction=right]:w-105',
-        rising && RISING_CARD,
         aside && 'landscape-phone:max-w-[min(26.25rem,50%)]',
         aside === 'start' && 'landscape-phone:ms-2 landscape-phone:me-auto',
         aside === 'end' && 'landscape-phone:ms-auto landscape-phone:me-2',
@@ -290,22 +256,22 @@ export function SheetContent({
         className={cn(
           SHEET_HEAD,
           'items-start px-4 pt-2.5 pb-2 text-center landscape-phone:pb-1 group-data-[swipe-axis=y]/drawer-popup:text-center',
-          !back &&
-            'group-data-[swipe-axis=x]/drawer-popup:grid-cols-1 group-data-[swipe-axis=x]/drawer-popup:pt-4 group-data-[swipe-axis=x]/drawer-popup:text-start',
+          beside &&
+            'min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-2 pr-2 text-start line-b',
+          beside && back && 'pl-2',
         )}
       >
         {back ? <div className="col-start-1 row-start-1 justify-self-start">{back}</div> : null}
         <div
           className={cn(
             'col-start-2 row-start-1 flex min-w-0 flex-col items-center gap-0.5 pt-3',
-            !back &&
-              'group-data-[swipe-axis=x]/drawer-popup:col-start-1 group-data-[swipe-axis=x]/drawer-popup:items-start group-data-[swipe-axis=x]/drawer-popup:pt-0',
+            beside && 'items-start pt-0',
           )}
         >
           <div
             className={cn(
               'flex min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-1',
-              !back && 'group-data-[swipe-axis=x]/drawer-popup:justify-start',
+              beside && 'justify-start',
             )}
           >
             <DrawerTitle className="font-sans text-lg/5 font-semibold text-balance wrap-anywhere hyphens-long-words large-text:text-[7vw]">
@@ -320,28 +286,42 @@ export function SheetContent({
             </DrawerDescription>
           ) : null}
         </div>
-        <DrawerClose
-          render={
-            <Button
-              variant="ghost"
-              className={cn(
-                SHEET_DISMISS,
-                dismiss === 'none' ? 'sr-only' : 'group-data-[swipe-axis=x]/drawer-popup:sr-only',
-              )}
-            />
-          }
-        >
-          {dismiss === 'cancel'
-            ? t('confirm.cancel')
-            : dismiss === 'close' || dismiss === 'none'
-              ? t('close')
-              : t('done')}
-        </DrawerClose>
+        {beside ? (
+          <DrawerClose
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('close')}
+                title={t('close')}
+                className="col-start-3 row-start-1"
+              />
+            }
+          >
+            <X aria-hidden />
+          </DrawerClose>
+        ) : (
+          <DrawerClose
+            render={
+              <Button
+                variant="ghost"
+                className={cn(SHEET_DISMISS, dismiss === 'none' && 'sr-only')}
+              />
+            }
+          >
+            {dismiss === 'cancel'
+              ? t('confirm.cancel')
+              : dismiss === 'close' || dismiss === 'none'
+                ? t('close')
+                : t('done')}
+          </DrawerClose>
+        )}
       </DrawerHeader>
       <div
         {...pageScroll}
         className={cn(
-          'flex min-h-0 flex-1 flex-col gap-4 scroll-pt-9 group-data-[swipe-axis=x]/drawer-popup:gap-3 -mt-0.5 overflow-y-auto px-4 pt-1.5 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-10 *:shrink-0',
+          'flex min-h-0 flex-1 flex-col gap-4 scroll-pt-9 -mt-0.5 overflow-y-auto px-4 pt-1.5 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-10 *:shrink-0',
+          beside && 'mt-0 pt-4',
           foot !== undefined && 'group-data-[swipe-axis=y]/drawer-popup:pb-4',
         )}
       >

@@ -9,13 +9,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [chrome-check] The rest of the app by clicking in Chrome
-- Reached: popups committed; a drill next
-- Checklist: Click through the app in Chrome
-- Steps: Play a drill to its result (0%); Play a Jam to its result (0%); Finish a course check (0%); Fix what is found, then commit (0%)
+- Item: [step-strip] [check-buttons] [laptop-setup] The strip, the answer buttons and the laptop popups
+- Reached: strip and buttons written, not yet tested; popups next
+- Checklist: Redesign strip, answer buttons and popups
+- Steps: Rebuild the lesson step's strip (0%); Rebuild the answer buttons (0%); See how other apps show Setup on a laptop (0%); Rebuild the laptop popups (0%); Check in Chrome, then commit (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-25; local session) "and also these popups are very strange, maybe on phone but i dont like it on laptop or look how the other apps do such things and refactor this" (With a screenshot of the Jam's Setup popup on the laptop, standing over the title and the card. Read as: every such settings popup on the laptop, not only the Jam's.)
 - [ ] (owner, 2026-12-25; local session) "refactor these: what is this blue banner and these how the show answer and other buttons are shown" (With screenshots of Chords opened from the Triads step and of Check: Triads. Answered: the strip is the lesson step the page was opened from. Redesign the strip and the check's Show answer / Clear / Check buttons.)
 - [ ] (owner, 2026-12-25; local session) "And also look how the navigation bar, the left navigation bar works. It's very inconvenient and works very bad. Refactor this. Good UI and good flows. Check other apps, check how they work, how their navigation works, and fix this."
 - [ ] (owner, 2026-12-25; local session) "and also i want you to not only text in headless browser but use the browser extension" + "to click and not just in headless browser." (Read as: test in the owner's Chrome through the Claude extension as well as in Playwright.)
@@ -164,8 +165,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
-- [ ] [step-strip] The lesson step's strip on Practice pages: says what it is and how to go back, no alert blue (owner, 2026-12-25)
-- [ ] [check-buttons] The check's and drills' answer buttons: one clear main action, the others quiet (owner, 2026-12-25)
 - [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
 - [ ] [chrome-check] Check this stretch's screens in the owner's Chrome through the extension
 - [ ] [consolidation-T32] (waits for the owner's yes to download; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)

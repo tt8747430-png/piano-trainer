@@ -44,7 +44,6 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
       >
         <SheetContent
           title={t('edit.doc.insert')}
-          wide
           {...(laptop
             ? { initialFocus: () => search.current?.querySelector('input') ?? true }
             : {})}

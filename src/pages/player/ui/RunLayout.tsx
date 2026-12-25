@@ -2,7 +2,7 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PinnedKeyboard } from '@/features/playback'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
@@ -78,10 +78,11 @@ export function RunLayout({
 }) {
   const { t } = useTranslation(['player', 'music', 'common'])
   const laptop = useMediaQuery(LAPTOP)
+  const wide = useMediaQuery(WIDE)
   const { practice } = player
   const playing = practice.state.playing
   usePlayerShortcuts(player, view, onClose)
-  const [setupOpen, setSetupOpen] = useState(true)
+  const [setupOpen, setSetupOpen] = useState(wide || !laptop)
   const chords = useMemo(() => runChords(performance), [performance])
   const current = performance.beatGroups[practice.state.beatGroup]?.chord ?? 0
   const place = placed === undefined ? runPlace(current, chords.length, keys) : placed
@@ -142,7 +143,7 @@ export function RunLayout({
   const { shown: result, dismiss } = usePlayedRun(practice.state.passes, played)
   const waits = view.mode === 'wait'
   const start = () => {
-    setSetupOpen(false)
+    if (!wide) setSetupOpen(false)
     practice.play()
   }
   const again = (then: () => void) => {
@@ -241,15 +242,16 @@ export function RunLayout({
         playing={playing}
         tempo={player.tempo}
         onPlay={() => {
-          setSetupOpen(false)
+          if (!wide) setSetupOpen(false)
           if (playing) practice.stop()
           else practice.play()
         }}
-        onSetup={() => setSetupOpen(true)}
+        setupOpen={setupOpen}
+        onSetupOpen={setSetupOpen}
       />
       <CountInBeat count={practice.counting} />
-      <Sheet hung="header" open={setupOpen} onOpenChange={setSetupOpen}>
-        <SheetContent title={t('player:setup')} rising dismiss="close">
+      <Sheet beside open={setupOpen} onOpenChange={setSetupOpen}>
+        <SheetContent title={t('player:setup')} dismiss="close">
           <div className="flex flex-col gap-6">
             <Labelled label={t('player:pace.title')}>
               <Choice

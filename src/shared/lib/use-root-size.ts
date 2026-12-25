@@ -8,6 +8,8 @@ export interface RootSizeNames {
 
 const pixels = (px: number) => `${px}px`
 
+const publishers = new Map<string, HTMLElement>()
+
 export function useRootSize(
   element: HTMLElement | null,
   { block, inline, write = pixels }: RootSizeNames,
@@ -15,9 +17,11 @@ export function useRootSize(
   useLayoutEffect(() => {
     if (!element) return
     const root = document.documentElement.style
+    const names = [block, inline].filter((name) => name !== undefined)
+    for (const name of names) publishers.set(name, element)
     const publish = (height: number, width: number) => {
-      if (block) root.setProperty(block, write(height))
-      if (inline) root.setProperty(inline, write(width))
+      if (block && publishers.get(block) === element) root.setProperty(block, write(height))
+      if (inline && publishers.get(inline) === element) root.setProperty(inline, write(width))
     }
     const box = element.getBoundingClientRect()
     publish(box.height, box.width)
@@ -28,8 +32,11 @@ export function useRootSize(
     observer.observe(element)
     return () => {
       observer.disconnect()
-      if (block) root.removeProperty(block)
-      if (inline) root.removeProperty(inline)
+      for (const name of names) {
+        if (publishers.get(name) !== element) continue
+        publishers.delete(name)
+        root.removeProperty(name)
+      }
     }
   }, [element, block, inline, write])
 }

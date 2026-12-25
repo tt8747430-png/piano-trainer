@@ -43,9 +43,13 @@ const signature = (tonic: string, answer: string): Question => ({
 
 const nothing = () => undefined
 
-const board = async (question: Question, result: TrainerRun['round']['result'] = null) => {
+const board = async (
+  question: Question,
+  result: TrainerRun['round']['result'] = null,
+  selected: TrainerRun['round']['selected'] = [],
+) => {
   const trainer: TrainerRun = {
-    round: { question, selected: [], result },
+    round: { question, selected, result },
     run: {
       rounds: 10,
       answered: [],
@@ -173,6 +177,19 @@ describe('the answer to a missed question', () => {
   })
 })
 
+describe('the answer buttons', () => {
+  it('offer the answer until a key is chosen, then Clear', async () => {
+    await board(building)
+    await expect.element(page.getByRole('button', { name: 'Check' })).toBeDisabled()
+    await expect.element(page.getByRole('button', { name: 'Clear' })).not.toBeInTheDocument()
+    await cleanup()
+    await board(building, null, [midi(58)])
+    await expect.element(page.getByRole('button', { name: 'Clear' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Show answer' })).not.toBeInTheDocument()
+    await expect.element(page.getByRole('button', { name: 'Check' })).toBeEnabled()
+  })
+})
+
 describe('in Russian', () => {
   beforeEach(() => i18n.changeLanguage('ru'))
   afterEach(() => i18n.changeLanguage('en'))
@@ -190,15 +207,21 @@ describe('in Russian', () => {
 
   it('fits every word inside its button', async () => {
     await board(building)
-    expectWordsInside(['Показать ответ', 'Сбросить', 'Проверить'])
+    expectWordsInside(['Показать ответ', 'Проверить'])
+    await cleanup()
+    await board(building, null, [midi(58)])
+    expectWordsInside(['Сбросить', 'Проверить'])
   })
 
   it('fits every word inside its button on a phone turned on its side', async () => {
     const size = { width: window.innerWidth, height: window.innerHeight }
     await page.viewport(844, 390)
     try {
-      await board(note)
-      expectWordsInside(['Показать ответ', 'Дальше'])
+      await board(building)
+      expectWordsInside(['Показать ответ', 'Проверить'])
+      await cleanup()
+      await board(building, null, [midi(58)])
+      expectWordsInside(['Сбросить', 'Проверить'])
     } finally {
       await page.viewport(size.width, size.height)
     }
@@ -213,7 +236,10 @@ describe('in Russian', () => {
       expectWordsInside(['Мажор', 'Натуральный минор'])
       await cleanup()
       await board(building)
-      expectWordsInside(['Показать ответ', 'Сбросить', 'Проверить'])
+      expectWordsInside(['Показать ответ', 'Проверить'])
+      await cleanup()
+      await board(building, null, [midi(58)])
+      expectWordsInside(['Сбросить', 'Проверить'])
       const words = document.createRange()
       words.selectNodeContents(page.getByRole('heading', { level: 2 }).element())
       expect(words.getBoundingClientRect().left).toBeGreaterThanOrEqual(0)

@@ -35,3 +35,82 @@ it('opens an inner page at its top and goes back to where the first page was', a
   await page.getByRole('button', { name: 'Back' }).click()
   await expect.element(open).toBeInViewport()
 })
+
+function PageWithPanels() {
+  const [shown, setShown] = useState<'setup' | 'piano' | null>(null)
+  const panel = (name: 'setup' | 'piano') => (
+    <Sheet beside open={shown === name} onOpenChange={(open) => setShown(open ? name : null)}>
+      <SheetContent title={name}>
+        <p>{`Inside ${name}`}</p>
+      </SheetContent>
+    </Sheet>
+  )
+  return (
+    <main className="pr-floating" style={{ height: 400 }}>
+      <button onClick={() => setShown('setup')}>Open setup</button>
+      <p data-testid="page">The page</p>
+      {panel('setup')}
+      {panel('piano')}
+    </main>
+  )
+}
+
+function TwoOwnPanels() {
+  const [setup, setSetup] = useState(true)
+  const [piano, setPiano] = useState(false)
+  return (
+    <>
+      <button onClick={() => setPiano(true)}>Open piano</button>
+      <Sheet beside open={setup} onOpenChange={setSetup}>
+        <SheetContent title="Setup">Inside setup</SheetContent>
+      </Sheet>
+      <Sheet beside open={piano} onOpenChange={setPiano}>
+        <SheetContent title="Piano">Inside piano</SheetContent>
+      </Sheet>
+    </>
+  )
+}
+
+const atSize = async (width: number, height: number, check: () => Promise<void>) => {
+  const was = { width: window.innerWidth, height: window.innerHeight }
+  await page.viewport(width, height)
+  try {
+    await check()
+  } finally {
+    await page.viewport(was.width, was.height)
+  }
+}
+
+it('stands beside the page on a wide laptop and stays while the page is used', () =>
+  atSize(1440, 900, async () => {
+    await render(<PageWithPanels />)
+    await page.getByRole('button', { name: 'Open setup' }).click()
+    const panel = page.getByRole('dialog', { name: 'setup' })
+    await expect.element(panel).toBeInViewport()
+    await expect
+      .poll(() => page.getByTestId('page').element().getBoundingClientRect().right)
+      .toBeLessThanOrEqual(1440 - 352)
+    await page.getByTestId('page').click()
+    await expect.element(panel).toBeInViewport()
+    await panel.getByRole('button', { name: 'Close' }).click()
+    await expect
+      .poll(() => page.getByTestId('page').element().getBoundingClientRect().right)
+      .toBeGreaterThan(1440 - 352)
+  }))
+
+it('shows one side panel at a time', () =>
+  atSize(1440, 900, async () => {
+    await render(<TwoOwnPanels />)
+    await page.getByRole('button', { name: 'Open piano' }).click()
+    await expect.element(page.getByText('Inside piano')).toBeInViewport()
+    await expect.element(page.getByText('Inside setup')).not.toBeInTheDocument()
+  }))
+
+it('rises from the bottom on a phone', () =>
+  atSize(390, 800, async () => {
+    await render(<PageWithPanels />)
+    await page.getByRole('button', { name: 'Open setup' }).click()
+    const panel = page.getByRole('dialog', { name: 'setup' })
+    await expect.poll(() => panel.element().getBoundingClientRect().width).toBe(390)
+    await expect.element(panel.getByRole('button', { name: 'Done' })).toBeInViewport()
+  }))

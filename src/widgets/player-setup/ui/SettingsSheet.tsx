@@ -135,7 +135,7 @@ export function SettingsSheet({
   }
   return (
     <Sheet
-      hung="score-bar"
+      beside
       open={open}
       onOpenChange={(next) => {
         setOpen(next)

@@ -48,6 +48,7 @@
   "handsAre": "Hands: {{hands}}",
   "arpeggio": "Arpeggio",
   "transport": "Transport",
+  "stepLevel": "{{level}} level",
   "checkYourself": "Check yourself",
   "chords": {
     "reach": {

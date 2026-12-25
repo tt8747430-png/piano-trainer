@@ -48,6 +48,7 @@
   "handsAre": "Руки: {{hands}}",
   "arpeggio": "Арпеджио",
   "transport": "Воспроизведение",
+  "stepLevel": "Уровень «{{level}}»",
   "checkYourself": "Проверить себя",
   "chords": {
     "reach": {

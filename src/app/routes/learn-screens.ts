@@ -1,5 +1,5 @@
 export { courseById, courseLesson } from '@/entities/course'
-export { journeyById, lessonById, lessonPlace } from '@/entities/lesson'
+export { journeyById, lessonById, lessonPlace, levelOfStep } from '@/entities/lesson'
 export { CoursePage } from '@/pages/course'
 export { CourseLessonPage, LessonPage } from '@/pages/lesson'
 export { GlossaryPage } from '@/pages/glossary'

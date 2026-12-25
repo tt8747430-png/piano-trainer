@@ -1,5 +1,6 @@
 import type { RegisteredRouter, RouteIds, ValidateNavigateOptions } from '@tanstack/react-router'
 import { exerciseOf, isExerciseId, shelfOf } from '@/entities/exercise'
+import { stepLink, stepOf } from '@/entities/step'
 import { isRecord, type Up } from '@/shared/lib'
 import type { RouterContext } from '../router'
 import { keyFromParam, keyScale, noteParam } from '@/shared/lib/music'
@@ -43,6 +44,12 @@ const accountUp: Parent = ({ signedIn }) =>
   signedIn ? up({ to: '/settings/account' }) : up({ to: '/profile' })
 
 const toPractice: Parent = () => up({ to: '/practice' })
+const toStepLevel: Parent = async (from) => {
+  const { step } = readChordsSearch({ step: from.search.step })
+  const { levelOfStep } = await import('./learn-screens')
+  const levelId = step ? levelOfStep(step)?.id : undefined
+  return levelId ? up({ to: '/levels/$levelId', params: { levelId } }) : toPractice(from)
+}
 const toSettings: Parent = () => up({ to: '/settings' })
 const settingsPage: Parent = ({ wide }) => (wide ? null : up({ to: '/settings' }))
 const toAbout: Parent = () => up({ to: '/settings/about' })
@@ -200,18 +207,8 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
       params: { exerciseId: param(from, 'exerciseId') },
     }),
   '/shell/check': (from) => {
-    const { search } = from
-    const of = text(search.of) ?? ''
-    if (of.startsWith('scale:')) {
-      return up({
-        to: '/practice/scales',
-        search: readScalesSearch({ kind: of.slice('scale:'.length), step: of }),
-      })
-    }
-    if (of.startsWith('chords:')) {
-      return up({ to: '/practice/chords', search: readChordsSearch({ step: of }) })
-    }
-    return toLearn(from)
+    const step = stepOf(from.search.of)
+    return step?.kind === 'chords' || step?.kind === 'scale' ? stepLink(step) : toLearn(from)
   },
 
   '/shell/levels/$levelId': toLearn,
@@ -237,10 +234,10 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/courses/$courseId/$lessonId': toCourse,
   '/shell/courses/$courseId/$lessonId/edit': toCourseLesson,
 
-  '/shell/practice/chords': toPractice,
+  '/shell/practice/chords': toStepLevel,
   '/shell/practice/chords/voicings': () => up({ to: '/practice/chords' }),
   '/shell/practice/chords/voicings/$voicingId': () => up({ to: '/practice/chords/voicings' }),
-  '/shell/practice/scales': toPractice,
+  '/shell/practice/scales': toStepLevel,
   '/shell/practice/intervals': toPractice,
   '/shell/practice/progressions': toPractice,
   '/shell/practice/progressions/line': () => up({ to: '/practice/progressions' }),
