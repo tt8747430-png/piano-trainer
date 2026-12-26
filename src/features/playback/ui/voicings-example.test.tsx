@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
@@ -19,7 +19,10 @@ const SIX = ['Dm9', 'G13', 'Cmaj9', 'Fmaj9', 'Bm7b5', 'E7b9'].map((symbol) => ({
   hands: 'C3 | E4 B4 D5',
 }))
 
-const show = async (voicings: ComponentProps<typeof VoicingsExample>['voicings']) => {
+const show = async (
+  voicings: ComponentProps<typeof VoicingsExample>['voicings'],
+  onShow: ComponentProps<typeof VoicingsExample>['onShow'] = () => undefined,
+) => {
   await page.viewport(390, 844)
   const { container } = await render(
     <ServicesProvider
@@ -27,7 +30,7 @@ const show = async (voicings: ComponentProps<typeof VoicingsExample>['voicings']
     >
       <SettingsStoreProvider store={createSettingsStore()}>
         <div style={{ width: ROOM }}>
-          <VoicingsExample voicings={voicings} onShow={() => undefined} />
+          <VoicingsExample voicings={voicings} onShow={onShow} />
         </div>
       </SettingsStoreProvider>
     </ServicesProvider>,
@@ -64,5 +67,19 @@ describe('voicings shown on a staff in a lesson', () => {
         if ('(maj9)'.includes(letter)) rows.push(range.getBoundingClientRect().top)
       }
     expect(new Set(rows.slice(-6)).size).toBe(1)
+  })
+
+  it('marks every key of the chord that is tapped, a note outside its symbol too', async () => {
+    const onShow = vi.fn<ComponentProps<typeof VoicingsExample>['onShow']>()
+    await show([{ symbol: 'G7', hands: 'F3 B3 | Eb4 G4' }], onShow)
+    await page.getByRole('listitem').getByRole('button').click()
+    const shown = onShow.mock.lastCall?.[0]
+    expect(shown?.keys).toEqual([53, 59, 63, 67])
+    expect([...(shown?.marks ?? [])].map(([key, { tone }]) => [key, tone])).toEqual([
+      [53, '7th'],
+      [59, '3rd'],
+      [63, 'scale'],
+      [67, 'root'],
+    ])
   })
 })

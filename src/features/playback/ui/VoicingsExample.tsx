@@ -10,7 +10,8 @@ import {
   type WrittenVoicing,
 } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
-import { ChordButton, PlayButton, type ShownKeys, unmarked } from '@/shared/ui'
+import { ChordButton, NO_KEYS, PlayButton, type ShownKeys } from '@/shared/ui'
+import { voicingShown } from '../model/marks'
 import { satbShown, VOICES } from '../model/satb'
 import { staffLines } from '../model/staff-lines'
 import { FittedRow } from './FittedRow'
@@ -42,9 +43,11 @@ export function VoicingsExample({
     [voicings, musicKey],
   )
   const shownAt = (place: number, before?: readonly Midi[]): ShownKeys => {
-    const own = keys[place] ?? []
-    const symbol = voicings[place]?.symbol
-    return satb && symbol ? satbShown(parseChordSymbol(symbol), own, before) : unmarked(own)
+    const voicing = voicings[place]
+    if (!voicing) return NO_KEYS
+    return satb
+      ? satbShown(parseChordSymbol(voicing.symbol), keys[place] ?? [], before)
+      : voicingShown(voicing, musicKey)
   }
   const onsets = useMemo(() => keys.map((_, place) => (place * 2 * 60) / ROW_TEMPO), [keys])
   const walking = usePlayhead(playback.playing === 'row' ? playback.handle : null, onsets)
@@ -52,10 +55,10 @@ export function VoicingsExample({
     onFollow(shownAt(place, place > 0 ? keys[place - 1] : undefined)),
   )
   useEffect(() => {
-    if (satb && walking !== null) follow(walking)
-  }, [satb, walking])
+    if (walking !== null) follow(walking)
+  }, [walking])
   const playRow = () => {
-    onShow(satb ? shownAt(0) : unmarked(keys.flat()))
+    onShow(shownAt(0))
     playback.toggle('row', () => walkSounds(keys, { arpeggio: false, tempo: ROW_TEMPO }))
   }
   return (
@@ -101,6 +104,7 @@ export function VoicingsExample({
                 firstBar={from + 1}
                 tempo={STAFF_TEMPO}
                 voices={satb ? VOICES : undefined}
+                barShown={(bar) => shownAt(from + bar)}
                 onShow={onShow}
               />
             ))}

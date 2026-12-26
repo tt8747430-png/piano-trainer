@@ -74,7 +74,7 @@ export { clickVoice } from './metronome-engine'
 export { useMetronome, type Metronome } from './use-metronome'
 export { BeatSquares } from './ui/BeatSquares'
 
-export { chordShown, firstChordShown, scaleShown } from './model/marks'
+export { chordShown, firstChordShown, scaleShown, voicingShown } from './model/marks'
 export { useShownKeys } from './model/use-shown-keys'
 export { intervalExample, writesInterval } from './model/interval-example'
 export { IntervalCard } from './ui/IntervalCard'

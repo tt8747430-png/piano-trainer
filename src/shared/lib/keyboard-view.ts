@@ -13,6 +13,7 @@ export const scrollToCentre = (metrics: ScrollMetrics, point: number): number =>
   within(metrics, point * metrics.scrollWidth - metrics.clientWidth / 2)
 
 const MARGIN = 1
+const ROUNDING_PX = 1
 
 export function scrollToReveal(
   metrics: ScrollMetrics,
@@ -20,11 +21,13 @@ export function scrollToReveal(
 ): number | null {
   const { scrollLeft, clientWidth, scrollWidth } = metrics
   if (scrollWidth <= clientWidth) return null
-  const margin = (MARGIN / 100) * scrollWidth
   const right = (span.right / 100) * scrollWidth
+  const spare = clientWidth - (right - (span.left / 100) * scrollWidth)
+  const wanted = (MARGIN / 100) * scrollWidth
+  const margin = spare < -ROUNDING_PX ? wanted : Math.min(wanted, Math.max(0, spare / 2))
   const left = Math.max((span.left / 100) * scrollWidth, right - clientWidth + 2 * margin)
   const viewRight = scrollLeft + clientWidth
-  if (left >= scrollLeft && right <= viewRight) return null
+  if (left >= scrollLeft - ROUNDING_PX && right <= viewRight + ROUNDING_PX) return null
   return within(metrics, left < scrollLeft ? left - margin : right + margin - clientWidth)
 }
 

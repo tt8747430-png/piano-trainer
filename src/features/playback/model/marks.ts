@@ -1,13 +1,17 @@
 import {
+  parseChordSymbol,
   pitchClass,
   spellChord,
   type Chord,
+  type Key,
   type Midi,
   type PlacedTone,
   type RowPosition,
   voiceLead,
 } from '@/shared/lib/music'
+import { voicingsMusic, type WrittenVoicing } from '@/shared/lib/schedule'
 import type { RowChord } from './chord-row'
+import { notesShown } from './notes-example'
 import { nameMark, NO_KEYS, toneMark, type KeyMark, type ShownKeys } from '@/shared/ui'
 
 export const chordShown = (placed: readonly PlacedTone[]): ShownKeys => ({
@@ -34,6 +38,12 @@ export function voicedShown(chord: Chord, keys: readonly Midi[]): ShownKeys {
     else if (chord.bass) marks.set(key, { tone: 'scale', label: chord.bass })
   }
   return { keys, marks }
+}
+
+export function voicingShown(voicing: WrittenVoicing, key?: Key): ShownKeys {
+  const { keys, marks } = notesShown(voicingsMusic([voicing], key))
+  const tones = voicedShown(parseChordSymbol(voicing.symbol), keys)
+  return { keys, marks: new Map([...marks, ...tones.marks]) }
 }
 
 export function firstChordShown(chords: readonly RowChord[], position?: RowPosition): ShownKeys {

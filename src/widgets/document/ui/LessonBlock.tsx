@@ -24,10 +24,19 @@ import {
   RowPlay,
   ScaleExample,
   VoicingsExample,
+  voicingShown,
 } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import { C_MAJOR, keyParam, noteFromParam, noteParam, numeralsParam } from '@/shared/lib/music'
+import {
+  C_MAJOR,
+  keyParam,
+  noteFromParam,
+  noteParam,
+  numeralsParam,
+  type Midi,
+} from '@/shared/lib/music'
+import { voicingKeys } from '@/shared/lib/schedule'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
 import { isProgressionRow } from '../model/chord-example'
 import { gridSymbols } from '../model/chord-grid'
@@ -45,16 +54,18 @@ const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}
 
 function OwnKeys({
   first = NO_KEYS,
+  within,
   children,
 }: {
   first?: ShownKeys
+  within?: readonly Midi[]
   children: (onShow: (shown: ShownKeys) => void) => ReactNode
 }) {
   const [shown, setShown] = useState(first)
   return (
     <div className="flex flex-col gap-3">
       {children(setShown)}
-      <ExampleKeys shown={shown} />
+      <ExampleKeys shown={shown} within={within} />
     </div>
   )
 }
@@ -230,9 +241,13 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
           onShow={SOUNDS_ONLY}
         />
       )
-    case 'voicings':
+    case 'voicings': {
+      const [first] = block.voicings
       return (
-        <OwnKeys>
+        <OwnKeys
+          {...(first ? { first: voicingShown(first, block.key) } : {})}
+          within={block.voicings.flatMap(({ hands }) => voicingKeys(hands))}
+        >
           {(onShow) => (
             <VoicingsExample
               voicings={block.voicings}
@@ -243,6 +258,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
           )}
         </OwnKeys>
       )
+    }
     case 'pattern': {
       const piece = pieceById(block.piece)
       if (!piece) throw new RangeError(`A lesson plays a pattern over "${block.piece}": no piece`)

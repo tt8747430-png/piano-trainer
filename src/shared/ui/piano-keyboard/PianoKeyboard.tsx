@@ -32,7 +32,7 @@ import { MIDI_HOOK } from '../dom-hooks'
 const MIN_WHITE_PX = 26
 const WHITES_IN_VIEW = 36
 const FIT_LENGTH = { least: 112, most: 132, perWhite: 3.6 } as const
-const NARROWEST_FIT_PX = 26
+const NARROWEST_SHOWN_PX = 16
 const MAX_WHITE_PX = 52
 const LARGE_WHITE_PX = 56
 const KEY_LENGTH = 4.4
@@ -48,8 +48,8 @@ const WHITE_WIDTH: Readonly<Record<KeySize, (whitesInRange: number) => string>> 
   piano: () => `calc(100cqw / ${PIANO_LAYOUT.whites})`,
 }
 
-const fitWidth = (whitesInRange: number, whitesAsked: number) =>
-  `clamp(max(${NARROWEST_FIT_PX}px, min(${MIN_WHITE_PX}px, 100cqw / ${whitesAsked})), max(100cqw / ${WHITES_IN_VIEW}, 100cqw / ${whitesInRange}), ${MAX_WHITE_PX}px)`
+const fitWidth = (whitesInRange: number, whitesAsked: number, narrowest: number) =>
+  `clamp(max(${narrowest}px, min(${MIN_WHITE_PX}px, 100cqw / ${whitesAsked})), max(100cqw / ${WHITES_IN_VIEW}, 100cqw / ${whitesInRange}), ${MAX_WHITE_PX}px)`
 
 const MOVES: Readonly<Partial<Record<string, (key: Midi) => Midi>>> = {
   ArrowLeft: (key) => midi(Math.max(PIANO.from, key - 1)),
@@ -75,7 +75,7 @@ export function PianoKeyboard({
 }: KeyStates & {
   range: KeyRange
   inView?: KeyRange | undefined
-  fitInView?: boolean
+  fitInView?: boolean | 'shown'
   keySize?: KeySize
   swipe?: Swipe
   namedKeys?: NamedKeys
@@ -141,7 +141,7 @@ export function PianoKeyboard({
   const asked = useWidestAsked(fitInView ? inView : undefined, range)
   const white =
     keySize === 'fit' && asked > 0
-      ? fitWidth(span.whites, asked)
+      ? fitWidth(span.whites, asked, fitInView === 'shown' ? NARROWEST_SHOWN_PX : MIN_WHITE_PX)
       : WHITE_WIDTH[keySize](span.whites)
   useKeyboardScroll(scroller, PIANO_LAYOUT.keys, span, inView, keySize, white)
 
