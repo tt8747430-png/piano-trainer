@@ -106,6 +106,21 @@ describe('slurs and hairpins at their positions', () => {
     expect(hairpin).toContain(`endid="#n-treble-${5 * BEAT}-1-0"`)
   })
 
+  it('writes a line that crosses the barline into the bar where it starts', () => {
+    const mei = meiOf(
+      [{ ...note(3), marks: { glissando: true } }, note(4), note(5, 3)],
+      [
+        { kind: 'slur', hand: 'rh', from: 3 * BEAT, to: 5 * BEAT },
+        { kind: 'hairpin', hand: 'rh', from: 3 * BEAT, to: 5 * BEAT, form: 'cresc' },
+      ],
+    )
+    const [first = '', second = ''] = mei.split('</measure>')
+    for (const name of ['slur', 'hairpin', 'gliss']) {
+      expect(elements(first, name)).toHaveLength(1)
+      expect(elements(second, name)).toHaveLength(0)
+    }
+  })
+
   it('places a hairpin that ends where no note starts by its beat', () => {
     const mei = meiOf(
       [note(0, 4), note(4, 4)],

@@ -605,7 +605,7 @@ interface Open {
     readonly ho?: number
     last: string
   }
-  gliss?: Opened
+  gliss?: Opened & { readonly measure: number }
 }
 
 const BRACKET_FORMS: Readonly<Record<BracketLine, string>> = {
@@ -1066,8 +1066,7 @@ class Writer {
       : ''
   }
 
-  private startMeasureOf(start: string, controls: string[]): string[] {
-    const at = this.tieStarts.get(start)
+  private controlsOf(at: number | undefined, controls: string[]): string[] {
     if (this.ossiaOnly || at === undefined || at === this.index) return controls
     const spans = this.spans.get(at) ?? []
     this.spans.set(at, spans)
@@ -1146,7 +1145,7 @@ class Writer {
       const tail = marks?.offset?.[`${lift}-t`]?.y ?? 0
       const raised = head || tail ? ` type="lift-${head}_${tail}"` : ''
       if (from)
-        this.startMeasureOf(from, controls).push(
+        this.controlsOf(this.tieStarts.get(from), controls).push(
           `<tie xml:id="${markId(staff, event.tick, inLayer, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${headId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}${raised}/>`,
         )
       else if (marks?.tieIn)
@@ -1298,12 +1297,12 @@ class Writer {
     if (open.octave && marks?.octave !== open.octave.line) this.closeOctave(open)
     if (open.bracket && marks?.bracket !== open.bracket.line) this.closeBracket(open)
     if (open.gliss) {
-      controls.push(
+      this.controlsOf(open.gliss.measure, controls).push(
         `<gliss xml:id="${markOf(open.gliss, 'glissando')}" staff="${n}" startid="#${open.gliss.id}" endid="#${id}"/>`,
       )
       open.gliss = undefined
     }
-    if (marks?.glissando) open.gliss = at
+    if (marks?.glissando) open.gliss = { ...at, measure: this.index }
     if (marks?.octave) {
       if (open.octave) open.octave.last = id
       else
@@ -1342,8 +1341,11 @@ class Writer {
         `startid="#${planned.start?.id}" endid="#${id}"`,
         this.overWords(planned.span.staff, planned.first, planned.last),
       )
-    for (const planned of ending) if (planned.span.kind === 'slur') controls.push(at(planned))
-    for (const planned of ending) if (planned.span.kind === 'hairpin') controls.push(at(planned))
+    for (const planned of ending)
+      if (planned.span.kind === 'slur') this.controlsOf(planned.first, controls).push(at(planned))
+    for (const planned of ending)
+      if (planned.span.kind === 'hairpin')
+        this.controlsOf(planned.first, controls).push(at(planned))
     for (const planned of this.spanned.byStart.get(id) ?? []) {
       const qualifier = qualifierElement(
         planned,
