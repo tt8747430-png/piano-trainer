@@ -1,14 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import {
-  selectScoreView,
-  useSettings,
-  useSettingsStoreApi,
-  type MusicView,
-} from '@/entities/settings'
-import { setScoreView } from '@/features/preferences'
+import { type MusicView } from '@/entities/settings'
 import { SHEET_VIEWS } from '@/shared/lib'
 import { Group, Choice } from '@/shared/ui'
-import { useOwnLayout } from '../model/layout-context'
+import { useSheetLayout } from '../model/use-sheet-layout'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'
 import { LyricsFields } from './LyricsFields'
@@ -17,10 +11,7 @@ import { ViewCards } from './ViewCards'
 
 function LayoutField() {
   const { t } = useTranslation('music')
-  const store = useSettingsStoreApi()
-  const saved = useSettings((state) => selectScoreView(state).layout)
-  const own = useOwnLayout()
-  const layout = own?.layout ?? saved
+  const { layout, onLayout } = useSheetLayout()
   const label = t('sheet.layout.label')
   return (
     <Group title={label} tag="h4" surface="bare">
@@ -28,9 +19,7 @@ function LayoutField() {
         label={label}
         value={layout}
         options={SHEET_VIEWS.map((each) => ({ value: each, label: t(`sheet.layout.${each}`) }))}
-        onChange={(chosen) =>
-          own ? own.onLayout(chosen) : setScoreView(store, { layout: chosen })
-        }
+        onChange={onLayout}
       />
     </Group>
   )

@@ -1,9 +1,8 @@
 import { FileText, GalleryHorizontalEnd, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setScoreView } from '@/features/preferences'
 import { SHEET_VIEWS, type SheetView } from '@/shared/lib'
 import { Choice } from '@/shared/ui'
+import { useSheetLayout } from '../model/use-sheet-layout'
 
 const ICONS: Readonly<Record<SheetView, LucideIcon>> = {
   page: FileText,
@@ -12,8 +11,7 @@ const ICONS: Readonly<Record<SheetView, LucideIcon>> = {
 
 export function SheetLayoutTools() {
   const { t } = useTranslation('music')
-  const store = useSettingsStoreApi()
-  const layout = useSettings((state) => selectScoreView(state).layout)
+  const { layout, onLayout } = useSheetLayout()
   return (
     <Choice
       look="icons"
@@ -32,7 +30,7 @@ export function SheetLayoutTools() {
           icon: <Icon aria-hidden />,
         }
       })}
-      onChange={(chosen) => setScoreView(store, { layout: chosen })}
+      onChange={onLayout}
     />
   )
 }

@@ -39,7 +39,7 @@ import {
   Toolbar,
 } from '@/shared/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
-import { SheetLayoutTools } from '@/widgets/player-setup'
+import { OwnLayoutContext, SheetLayoutTools } from '@/widgets/player-setup'
 import {
   ScoreEditorContext,
   useScoreEditorContext,
@@ -327,20 +327,26 @@ function EditorScreen({
             {rail ? <NotesZone /> : null}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="relative flex min-h-0 flex-1 flex-col">
-                <SheetToolsContext value={panel && !rail ? <SheetLayoutTools /> : null}>
-                  <div className="min-h-0 flex-1">
-                    <FollowPlayheadContext value={following}>
-                      <EditorBeside>
-                        <CanvasHand value={hand}>{music}</CanvasHand>
-                      </EditorBeside>
-                    </FollowPlayheadContext>
-                  </div>
-                </SheetToolsContext>
-                {editor.view.layout === 'page' || !panel || rail ? null : (
-                  <SheetPill covered={{ bottom: below + GAP }}>
-                    <SheetLayoutTools />
-                  </SheetPill>
-                )}
+                <OwnLayoutContext value={editor.view.own}>
+                  <SheetToolsContext
+                    value={
+                      panel && !rail && editor.view.layout === 'page' ? <SheetLayoutTools /> : null
+                    }
+                  >
+                    <div className="min-h-0 flex-1">
+                      <FollowPlayheadContext value={following}>
+                        <EditorBeside>
+                          <CanvasHand value={hand}>{music}</CanvasHand>
+                        </EditorBeside>
+                      </FollowPlayheadContext>
+                    </div>
+                  </SheetToolsContext>
+                  {editor.view.layout === 'page' || !panel || rail ? null : (
+                    <SheetPill covered={{ bottom: below + GAP }}>
+                      <SheetLayoutTools />
+                    </SheetPill>
+                  )}
+                </OwnLayoutContext>
                 <div className="pointer-events-none absolute inset-0 z-30">
                   <GoToBar />
                   {editor.view.dialog === 'transformScale' ? (
