@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [main-merge] waits for the owner's yes
-- Reached: Full suites passed on 341b17e4e (nothing in the app changed since); every written-out piece has fingers in both hands (live in the database), chord fingers stack in one column, the editor fits a phone sideways; only the owner's yes is missing
+- Reached: Sideways phone: the New menu fits, the palette is one row, barline pictures full size (2cc29c452, eecf6bf4a, 867956e6d); full suites passed on 341b17e4e, three app changes since; next a review of develop against main before the merge, which still waits for the owner's yes
 - Checklist: Fix what the videos show
 - Steps: Fix tooltips, 3D views and Explore (100%); Redo the left bar and All songs (100%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (100%); Check and improve every song's fingering (100%); Release everything to main (90%)
 
