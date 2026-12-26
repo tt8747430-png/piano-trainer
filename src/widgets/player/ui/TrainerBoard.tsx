@@ -195,10 +195,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         >
           <div className="flex items-start gap-3 landscape-phone:items-center">
             {hears || seenFirst ? (
-              <span
-                aria-hidden
-                className="hidden size-11 shrink-0 lg:block landscape-phone:block"
-              />
+              <span aria-hidden className="size-11 shrink-0 large-text:hidden" />
             ) : null}
             <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
               <h2
