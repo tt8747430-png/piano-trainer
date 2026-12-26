@@ -1,6 +1,6 @@
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
-import { ChevronsUpDown, Plus, Trash2 } from 'lucide-react'
+import { ChevronsUpDown, Copy, Plus, Trash2 } from 'lucide-react'
 import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
@@ -12,6 +12,7 @@ import {
   sectionBars,
   sectionChords,
   SECTION_REPEATS,
+  SHEET_SECTION_KINDS,
   type SheetMeter,
   type SheetSection as Section,
 } from '@/shared/lib/arrangement'
@@ -37,8 +38,8 @@ function PillValue({ label, value }: { label?: string; value: string }) {
   return (
     <>
       {label ? <span className="sr-only">{label} </span> : null}
-      {value}
-      <ChevronsUpDown aria-hidden className="-me-1 size-3.5 text-muted-foreground" />
+      <span className="truncate">{value}</span>
+      <ChevronsUpDown aria-hidden className="-me-1 size-3.5 shrink-0 text-muted-foreground" />
     </>
   )
 }
@@ -55,7 +56,7 @@ export const SheetSection = memo(function SheetSection({
   variations,
   layout,
   acts,
-  onOpen,
+  onDuplicate,
   onChange,
   onDelete,
   tag,
@@ -72,8 +73,8 @@ export const SheetSection = memo(function SheetSection({
   variations: number
   layout: SheetLayout
   acts: TileActs & { add(section: number, typed?: string): void }
-  onOpen(index: number): void
-  onChange(index: number, change: Partial<Pick<Section, 'repeats' | 'variation'>>): void
+  onDuplicate: ((index: number) => void) | null
+  onChange(index: number, change: Partial<Pick<Section, 'kind' | 'repeats' | 'variation'>>): void
   onDelete(index: number): void
   tag: string | null
   onTag(index: number): void
@@ -115,15 +116,39 @@ export const SheetSection = memo(function SheetSection({
     >
       <div className="flex min-h-11 items-center gap-2 narrow-phone:flex-wrap">
         <h2 className="flex max-w-40 min-w-0 flex-[0_1_10rem] font-sans narrow-phone:max-w-full narrow-phone:basis-full">
-          <button
-            type="button"
-            onClick={() => onOpen(index)}
-            aria-label={t('chordPlayer.sectionOpen', { name })}
-            title={t('chordPlayer.sectionOpen', { name })}
-            className={cn(PILL, 'min-w-0 flex-auto justify-start font-semibold')}
-          >
-            <span className="truncate">{name}</span>
-          </button>
+          <ActionMenu
+            label={t('chordPlayer.section')}
+            render={
+              <button
+                type="button"
+                className={cn(PILL, 'min-w-0 flex-auto justify-between font-semibold')}
+              />
+            }
+            trigger={<PillValue value={name} />}
+            actions={[
+              ...SHEET_SECTION_KINDS.map((kind) => ({
+                key: kind,
+                label: sectionKindName(kind, locale),
+                group: t('chordPlayer.section'),
+                checked: kind === section.kind,
+                onSelect: () => onChange(index, { kind }),
+              })),
+              {
+                key: 'duplicate',
+                label: t('chordPlayer.duplicateSection'),
+                icon: Copy,
+                hidden: onDuplicate === null,
+                onSelect: () => onDuplicate?.(index),
+              },
+              {
+                key: 'delete',
+                label: t('chordPlayer.deleteSection'),
+                icon: Trash2,
+                destructive: true,
+                onSelect: () => onDelete(index),
+              },
+            ]}
+          />
         </h2>
         <ActionMenu
           label={t('chordPlayer.repeat')}
@@ -156,15 +181,6 @@ export const SheetSection = memo(function SheetSection({
             }))}
           />
         ) : null}
-        <button
-          type="button"
-          onClick={() => onDelete(index)}
-          aria-label={t('chordPlayer.deleteNamed', { name })}
-          title={t('chordPlayer.deleteSection')}
-          className="grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
-        >
-          <Trash2 aria-hidden className="size-[18px]" />
-        </button>
         <span aria-hidden className="flex-1" />
         <DragHandle
           label={t('chordPlayer.drag', { name })}

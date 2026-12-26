@@ -340,10 +340,11 @@ export const randomSheet = (sheet: ChordSheet, random: () => number): ChordSheet
   })),
 })
 
-export const addSection = (sheet: ChordSheet, kind: SectionKind = 'verse'): ChordSheet =>
-  sheet.sections.length >= MOST_SECTIONS
-    ? sheet
-    : { ...sheet, sections: [...sheet.sections, emptySection(kind)] }
+export function addSection(sheet: ChordSheet): ChordSheet {
+  if (sheet.sections.length >= MOST_SECTIONS) return sheet
+  const next = sheet.sections.at(-1)?.kind === 'verse' ? 'chorus' : 'verse'
+  return { ...sheet, sections: [...sheet.sections, emptySection(next)] }
+}
 
 export function duplicateSection(sheet: ChordSheet, index: number): ChordSheet {
   const section = sheet.sections[index]

@@ -171,7 +171,6 @@ import { ChordFace, type TileActs } from './ChordTile'
 import { KeyChords } from './KeyChords'
 import { LibrarySheet } from './LibrarySheet'
 import { marksLine } from './marks-line'
-import { SectionSheet } from './SectionSheet'
 import { ChordSheetScore, type ChordSheetMusic } from './ChordSheetScore'
 import { SheetSection } from './SheetSection'
 import { PhoneMenu, type PhonePage } from './PhoneMenu'
@@ -331,7 +330,6 @@ export function ChordPlayer({
   const [inHand, setInHand] = useState<string | null>(null)
   const reduced = useMediaQuery(REDUCED_MOTION)
   const [library, setLibrary] = useState(false)
-  const [opened, setOpened] = useState<number | null>(null)
   const [popped, setPopped] = useState<Popped | null>(null)
   const [page, setPage] = useState<PhonePage | null>(null)
   const [phoneArranger, setPhoneArranger] = useState<ArrangerSize>('compact')
@@ -449,7 +447,7 @@ export function ChordPlayer({
     [openAt, setPicked, removeAt, resizeAt, playAt, moveBy, addTo],
   )
   const changeSection = useLatestCallback(
-    (index: number, change: Partial<Pick<Section, 'repeats' | 'variation'>>) =>
+    (index: number, change: Partial<Pick<Section, 'kind' | 'repeats' | 'variation'>>) =>
       inSection(index, (each) => ({ ...each, ...change })),
   )
 
@@ -562,14 +560,16 @@ export function ChordPlayer({
     held?.kind === 'chord' ? chordAt({ section: held.section, index: held.index }) : undefined
   const heldSection = held?.kind === 'section' ? shown.sections[held.section] : undefined
   const heldKey = held?.kind === 'key' ? tiles[held.index] : undefined
+  const duplicateAt = useLatestCallback((index: number) => {
+    hand.edit((sheet) => duplicateSection(sheet, index))
+    say(t('chordPlayer.sectionDuplicated'))
+  })
   const deleteSection = useLatestCallback((index: number) => {
     const section = shown.sections[index]
     if (!section) return
-    setOpened(null)
     hand.edit((sheet) => removeSection(sheet, index))
     undoable(t('chordPlayer.sectionDeleted', { name: sectionKindName(section.kind, locale) }))
   })
-  const openedSection = opened === null ? undefined : shown.sections[opened]
   const dialogChord = dialog ? chordAt(dialog.place) : undefined
   const dialogBar = useMemo(() => {
     const section = dialog ? shown.sections[dialog.place.section] : undefined
@@ -995,7 +995,7 @@ export function ChordPlayer({
                     variations={variations.length}
                     layout={layout}
                     acts={acts}
-                    onOpen={setOpened}
+                    onDuplicate={shown.sections.length < MOST_SECTIONS ? duplicateAt : null}
                     onChange={changeSection}
                     onDelete={deleteSection}
                   />
@@ -1027,7 +1027,7 @@ export function ChordPlayer({
                 <div className="w-full max-w-140">{arrangerStrip('compact', 'dock')}</div>
               </div>
             ) : null}
-            {arrangerFloats && dialog === null && opened === null && tagged === null ? (
+            {arrangerFloats && dialog === null && tagged === null ? (
               <div className="relative z-30 h-0 shrink-0">
                 <div ref={setOver} className="absolute inset-x-4 bottom-2">
                   {arrangerStrip('full', 'phone')}
@@ -1369,20 +1369,6 @@ export function ChordPlayer({
             setDialog(null)
           }}
           onRemove={() => acts.remove(dialog.place)}
-        />
-      ) : null}
-      {opened !== null && openedSection ? (
-        <SectionSheet
-          open
-          onOpenChange={(open) => (open ? null : setOpened(null))}
-          section={openedSection}
-          canDuplicate={shown.sections.length < MOST_SECTIONS}
-          onChange={(change) => inSection(opened, (each) => ({ ...each, ...change }))}
-          onDuplicate={() => {
-            hand.edit((sheet) => duplicateSection(sheet, opened))
-            setOpened(null)
-            say(t('chordPlayer.sectionDuplicated'))
-          }}
         />
       ) : null}
       {tagged !== null && shown.sections[tagged] ? (
