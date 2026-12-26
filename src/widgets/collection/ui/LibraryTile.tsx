@@ -10,7 +10,7 @@ export function LibraryTile({
   picture: LibraryPicture
   small?: boolean
 }) {
-  const size = small ? 'size-10 rounded-thumb' : 'size-11'
+  const size = cn('large-text:hidden', small ? 'size-10 rounded-thumb' : 'size-11')
   if ('icon' in picture)
     return (
       <TileMark

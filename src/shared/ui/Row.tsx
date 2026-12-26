@@ -493,13 +493,16 @@ function SwitchRow(props: RowFaceProps & RowSwitchKind & { room: string }) {
       data-slot="switch-row"
       data-setting={setting}
       title={why}
-      className={cn(room, 'relative isolate justify-between')}
+      className={cn(
+        room,
+        'relative isolate justify-between large-text:flex-wrap large-text:gap-y-1',
+      )}
     >
       {lead}
       <label
         htmlFor={id}
         className={cn(
-          "min-w-0 flex-1 after:absolute after:inset-0 after:content-['']",
+          "min-w-0 flex-1 large-text:flex-auto after:absolute after:inset-0 after:content-['']",
           disabled && 'text-muted-foreground',
         )}
       >

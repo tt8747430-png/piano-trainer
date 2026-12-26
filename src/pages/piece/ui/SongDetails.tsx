@@ -27,7 +27,7 @@ import { STAGES, StageMark, type Stage } from '@/entities/step'
 import { useOriginalDraft } from '@/features/edit-score'
 import { setSongDetails } from '@/features/manage-items'
 import { useLocale, useListFormat } from '@/shared/i18n'
-import { Group, RowFace } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 import { useSongDetails } from '../model/use-song-details'
 import { ChoiceEditor, TagsEditor, TextEditor } from './PropertyEditors'
 import { PropertyRow } from './PropertyPicker'
@@ -263,13 +263,12 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
 
 function ReadRow({ title, value, info }: { title: string; value: string; info?: string }) {
   return (
-    <div className="flex min-h-12 min-w-0 items-center gap-3 py-1.5 pr-3 pl-4">
-      <RowFace
-        title={title}
-        value={value}
-        info={info}
-        end={<span aria-hidden className="size-5 shrink-0" />}
-      />
-    </div>
+    <Row
+      as="static"
+      title={title}
+      value={value}
+      info={info}
+      control={<span aria-hidden className="size-5 shrink-0" />}
+    />
   )
 }
