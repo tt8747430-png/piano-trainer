@@ -2,9 +2,10 @@ import { useTranslation } from 'react-i18next'
 import type { DiagramChord } from '@/features/playback'
 import { cn } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
-import { printedBarNumber, opensOnPickup, printedSymbol, type Tick } from '@/shared/lib/music'
+import { printedBarNumber, opensOnPickup, type Tick } from '@/shared/lib/music'
 import { ChordDiagram } from './ChordDiagram'
 import type { ShownLine } from '../model/repeated-lines'
+import { RaisedSymbol } from '@/shared/ui'
 import { ChordChip } from './ChordChip'
 import { LineSegments } from './LineSegments'
 import { LYRIC_LINE_HOOK } from '../model/dom-hooks'
@@ -72,7 +73,7 @@ export function LyricRow({
                 <>
                   <ChordDiagram chord={drawn} className="h-14 w-auto" />
                   <span aria-hidden className="font-display text-base leading-tight font-semibold">
-                    {printedSymbol(drawn.symbol)}
+                    <RaisedSymbol symbol={drawn.symbol} />
                   </span>
                 </>
               ) : null

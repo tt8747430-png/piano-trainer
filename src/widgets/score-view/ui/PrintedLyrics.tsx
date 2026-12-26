@@ -1,6 +1,6 @@
 import { Fragment, useMemo } from 'react'
 import type { Performance } from '@/shared/lib/arrangement'
-import { printedSymbol } from '@/shared/lib/music'
+import { RaisedSymbol } from '@/shared/ui'
 import { lyricLines, shownLines } from '../model/lyric-lines'
 import { LineSegments } from './LineSegments'
 
@@ -28,7 +28,7 @@ export function PrintedLyrics({
               className="break-inside-avoid"
               chord={(chord) => (
                 <span className="font-display leading-tight font-semibold whitespace-nowrap">
-                  {printedSymbol(performance.chords[chord]?.symbol ?? '')}
+                  <RaisedSymbol symbol={performance.chords[chord]?.symbol ?? ''} />
                 </span>
               )}
             />

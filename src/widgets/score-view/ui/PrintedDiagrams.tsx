@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { DiagramChord } from '@/features/playback'
-import { printedSymbol } from '@/shared/lib/music'
+import { RaisedSymbol } from '@/shared/ui'
 import { ChordDiagram } from './ChordDiagram'
 
 export function PrintedDiagrams({ chords }: { chords: readonly DiagramChord[] }) {
@@ -17,7 +17,7 @@ export function PrintedDiagrams({ chords }: { chords: readonly DiagramChord[] })
           >
             <ChordDiagram chord={chord} />
             <figcaption className="font-display text-2xl leading-none font-semibold">
-              {printedSymbol(chord.symbol)}
+              <RaisedSymbol symbol={chord.symbol} />
             </figcaption>
           </figure>
         ))}
