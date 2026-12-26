@@ -103,6 +103,7 @@ export function SettingsSheet({
                   value={value}
                   icon={icon}
                   paint={PAGE_PAINT[id] ?? 'sky'}
+                  opens
                   onClick={() => onPage(id)}
                 />
               ))}
@@ -168,6 +169,7 @@ export function SettingsSheet({
                       value={value}
                       icon={icon}
                       paint={PAGE_PAINT[id] ?? 'sky'}
+                      opens
                       onClick={() => onPage(id)}
                     />
                   ),
