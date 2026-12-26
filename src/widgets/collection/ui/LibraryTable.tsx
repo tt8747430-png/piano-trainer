@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { useFold } from '@/features/preferences'
 import { useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useElementSize } from '@/shared/lib'
+import { cn, unbroken, useElementSize } from '@/shared/lib'
 import { HeartToggle, menuOf, MoreMenu } from '@/shared/ui'
 import {
   type LibraryItem,
@@ -43,8 +43,8 @@ function NameCell({ item, still }: { item: LibraryItem; still: boolean }) {
       children: (
         <>
           <LibraryTile small picture={item.picture} />
-          <span className="min-w-0 truncate text-subhead font-semibold text-foreground">
-            {item.name}
+          <span className="line-clamp-2 min-w-0 text-subhead/[1.3] font-semibold wrap-break-word text-foreground">
+            {unbroken(item.name)}
           </span>
         </>
       ),
@@ -126,8 +126,10 @@ export function ItemRow({
       <th scope="row" className={cn(CELL, 'font-normal')}>
         <NameCell item={item} still={arrange !== undefined} />
       </th>
-      <td className={cn(CELL, 'truncate text-sm text-muted-foreground')}>
-        {item.extra ?? item.detail}
+      <td className={cn(CELL, 'text-sm/[1.3] text-muted-foreground')}>
+        <span className="line-clamp-2 wrap-break-word">
+          {unbroken(item.extra ?? item.detail ?? '')}
+        </span>
       </td>
       {levels ? (
         <td className={cn(CELL, 'truncate text-sm text-muted-foreground')}>
