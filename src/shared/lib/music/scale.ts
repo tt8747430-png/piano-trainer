@@ -1,8 +1,8 @@
 import type { InBothLanguages, Language } from './language'
 import rows from './data/scales.json'
-import { INTERVALS, isIntervalName, type IntervalName, type Interval } from './interval'
+import { INTERVALS, isIntervalName, spellAbove, type IntervalName, type Interval } from './interval'
 import { keyPrefersSharps, keySignature, type Key } from './key'
-import { note, plainSpelling, rootSpelling, sameNote, type SpelledNote } from './note'
+import { note, pitchClassOf, plainSpelling, rootSpelling, sameNote, type SpelledNote } from './note'
 import { pitchClass, type PitchClass } from './pitch'
 import { toneAbove, type Tone } from './tone'
 
@@ -221,10 +221,12 @@ export function tonesInKey(tones: readonly Tone[], key: Key): boolean {
 }
 
 export function spellInKey(pc: PitchClass, key: Key): SpelledNote {
-  return (
-    keyTones(key).find((tone) => tone.pitchClass === pc)?.note ??
-    plainSpelling(pc, keyPrefersSharps(key))
-  )
+  const own = keyTones(key).find((tone) => tone.pitchClass === pc)?.note
+  if (own) return own
+  const raisedFourth = spellAbove(key.tonic, INTERVALS.A4)
+  return pitchClassOf(raisedFourth) === pc && Math.abs(raisedFourth.accidental) < 2
+    ? raisedFourth
+    : plainSpelling(pc, keyPrefersSharps(key))
 }
 
 export function relativeKey(key: Key): Key {

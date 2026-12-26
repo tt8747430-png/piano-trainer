@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { note, noteName } from './note'
-import { SCALE_KINDS, scaleKindName, scaleNameAfterRoot, spellScale } from './scale'
+import { pitchClass } from './pitch'
+import { SCALE_KINDS, scaleKindName, scaleNameAfterRoot, spellInKey, spellScale } from './scale'
+import { keyNamed } from './testing'
 
 describe('the scales', () => {
   it('holds each scale once, named in both languages both ways', () => {
@@ -24,5 +26,28 @@ describe('the scales', () => {
         .map((tone) => noteName(tone.note))
         .join(' '),
     ).toBe(notes)
+  })
+})
+
+describe('a note outside the key', () => {
+  it.each([
+    ['C', 6, 'F#'],
+    ['G', 1, 'C#'],
+    ['F', 11, 'B'],
+    ['Am', 3, 'D#'],
+    ['Dm', 8, 'G#'],
+    ['Cm', 6, 'F#'],
+    ['G#m', 2, 'D'],
+  ])('in %s, a tritone above the tonic is the raised fourth', (key, pc, name) => {
+    expect(noteName(spellInKey(pitchClass(pc), keyNamed(key)))).toBe(name)
+  })
+
+  it('keeps the other flats of C major', () => {
+    expect([1, 3, 8, 10].map((pc) => noteName(spellInKey(pitchClass(pc), keyNamed('C'))))).toEqual([
+      'D♭',
+      'E♭',
+      'A♭',
+      'B♭',
+    ])
   })
 })
