@@ -40,7 +40,8 @@ const KEYS: Readonly<Record<'phone' | 'laptop', KeyRange>> = {
   phone: { from: midi(48), to: midi(72) },
   laptop: { from: midi(36), to: midi(96) },
 }
-const LAPTOP_KEYS_PX = 170
+const LAPTOP_KEYS_PX = { tall: 170, short: 120 } as const
+const SHORT_WINDOW = '(max-height: 49.99rem)'
 
 function hides(question: Question, side: 'name' | 'keys' | 'staff'): boolean {
   if (isCard(question)) return question.show !== side
@@ -68,6 +69,7 @@ function ChordHint({ tones }: { tones: readonly Tone[] }) {
 export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Asks }) {
   useWakeLock()
   const laptop = useMediaQuery(LAPTOP)
+  const short = useMediaQuery(SHORT_WINDOW)
   const { t } = useTranslation(['quiz', 'common', 'music'])
   const words = useRoundWords()
   const spell = useNoteSpelling()
@@ -262,12 +264,12 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
 
           <div
             aria-live="polite"
-            className="flex min-h-29 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0"
+            className="flex min-h-29 lg:min-h-14 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0"
           >
             {verdict ? (
               <p
                 className={cn(
-                  'flex min-h-11 items-center text-lg font-bold landscape-phone:min-h-0 landscape-phone:text-base',
+                  'flex min-h-11 items-center text-lg font-bold lg:min-h-0 landscape-phone:min-h-0 landscape-phone:text-base',
                   result?.correct
                     ? 'text-learned'
                     : result?.kind === 'shown'
@@ -291,12 +293,12 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         </span>
       ) : null}
 
-      <div className="mt-auto flex flex-col gap-3 lg:flex-col-reverse lg:gap-4 lg:pt-2 landscape-phone:contents">
+      <div className="mt-auto flex flex-col gap-3 lg:flex-col-reverse landscape-phone:contents">
         <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
           <LiveKeyboard
             range={round}
             inView={result ? rangeOf(targetKeys(question)) : undefined}
-            height={laptop ? LAPTOP_KEYS_PX : undefined}
+            height={laptop ? LAPTOP_KEYS_PX[short ? 'short' : 'tall'] : undefined}
             selected={
               choosing || (pressing && question.mode === 'key-degrees')
                 ? new Set(selected)

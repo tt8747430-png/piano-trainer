@@ -166,13 +166,15 @@ describe('the answer to a missed question', () => {
 
   it('says only what was asked, not the question again', async () => {
     await board(signature('G', '1♯'), missed)
-    await expect.element(page.getByText('Not quite: it’s 1 ♯', { exact: true })).toBeVisible()
+    await expect
+      .element(page.getByText('Not quite. The answer: 1 ♯', { exact: true }))
+      .toBeVisible()
   })
 
   it('says a key without signs in words', async () => {
     await board(signature('C', 'none'), missed)
     await expect
-      .element(page.getByText('Not quite: it’s no sharps or flats', { exact: true }))
+      .element(page.getByText('Not quite. The answer: no sharps or flats', { exact: true }))
       .toBeVisible()
   })
 })
