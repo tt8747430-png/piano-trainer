@@ -269,7 +269,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             {verdict ? (
               <p
                 className={cn(
-                  'flex min-h-11 items-center text-lg font-bold lg:min-h-0 landscape-phone:min-h-0 landscape-phone:text-base',
+                  'flex min-h-11 items-center text-center text-lg font-bold text-balance lg:min-h-0 landscape-phone:min-h-0 landscape-phone:text-base',
                   result?.correct
                     ? 'text-learned'
                     : result?.kind === 'shown'
