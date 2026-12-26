@@ -134,6 +134,30 @@ function preloadFonts(): Plugin {
   }
 }
 
+const LAUNCH_MARK = /<img\s+id="launch-mark"[^>]*>/
+const STYLESHEETS = /\s*<link rel="stylesheet"[^>]*>/g
+
+function launchMarkFirst(): Plugin {
+  return {
+    name: 'launch-mark-first',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const icon = readFileSync(fromRoot('./public/favicon.svg')).toString('base64')
+        const sheets = html.match(STYLESHEETS) ?? []
+        if (!LAUNCH_MARK.test(html) || sheets.length === 0)
+          this.error('index.html has no #launch-mark or no stylesheet to draw it before')
+        return html
+          .replace(STYLESHEETS, '')
+          .replace(LAUNCH_MARK, (mark) =>
+            [mark.replace('/favicon.svg', `data:image/svg+xml;base64,${icon}`), ...sheets].join(''),
+          )
+      },
+    },
+  }
+}
+
 const BACKEND_ENV = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'] as const
 
 function requireBackendEnv(): Plugin {
@@ -227,6 +251,7 @@ export default defineConfig({
     themeColorMeta(),
     staleCodeReload(),
     preloadFonts(),
+    launchMarkFirst(),
     VitePWA({
       includeManifestIcons: false,
       manifest: {

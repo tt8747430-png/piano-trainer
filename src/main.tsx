@@ -64,6 +64,7 @@ const signedIn = () => {
 const router = createAppRouter({ ...stores, ...repositories, content, signedIn })
 const shown = router.subscribe('onResolved', () => {
   shown()
+  document.getElementById('launch-mark')?.remove()
   setTimeout(firstScreenShown, AFTER_FIRST_SCREEN_MS)
 })
 

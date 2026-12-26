@@ -303,8 +303,25 @@
         } catch (_) {}
       })()
     </script>
+    <style id="launch-boot">
+      #launch-mark {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        animation: launch-mark 200ms 300ms backwards;
+      }
+      body:has([data-slot='route-pending']) #launch-mark {
+        display: none;
+      }
+      @keyframes launch-mark {
+        from {
+          opacity: 0;
+        }
+      }
+    </style>
   </head>
   <body>
+    <img id="launch-mark" src="/favicon.svg" alt="Piano Trainer" width="96" height="96" />
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
