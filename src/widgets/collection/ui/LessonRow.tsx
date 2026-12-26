@@ -67,13 +67,13 @@ export function LessonRow({
           <span className="sr-only">{spoken}</span>
           <span aria-hidden>{title}</span>
         </span>
-        {detail ? <span className="text-sm text-muted-foreground">{detail}</span> : null}
+        {detail || current ? (
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            {detail}
+            {current ? <NextMark /> : null}
+          </span>
+        ) : null}
       </span>
-      {current ? (
-        <span className="narrow-phone:hidden">
-          <NextMark />
-        </span>
-      ) : null}
       {opens ? (
         <span className="lg:hidden">
           <OpensMark />
