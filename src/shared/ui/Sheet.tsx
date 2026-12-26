@@ -282,6 +282,7 @@ export function SheetContent({
           className={cn(
             'col-start-2 row-start-1 flex min-w-0 flex-col items-center gap-0.5 pt-3',
             beside && 'items-start pt-0',
+            !beside && !back && dismiss === 'none' && 'col-span-full col-start-1',
           )}
         >
           <div
