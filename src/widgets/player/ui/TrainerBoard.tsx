@@ -205,7 +205,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                   'text-balance hyphens-long-words wrap-break-word outline-none',
                   building
                     ? 'text-5xl leading-[1.0625] large-text:text-[13vw] landscape-phone:text-3xl'
-                    : 'text-3xl sm:text-4xl large-text:text-[8.5vw] landscape-phone:text-2xl',
+                    : 'text-2xl sm:text-4xl large-text:text-[8vw] landscape-phone:text-2xl',
                 )}
               >
                 {heading}

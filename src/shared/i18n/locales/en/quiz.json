@@ -100,6 +100,7 @@
     "keyDegrees": "Play the scale degrees of {{key}}",
     "chordRole": "In {{key}}: which chord is this?",
     "nameProgression": "In {{key}}: which progression is this?",
+    "cadenceCard": "{{cadence}} cadence in {{key}}: {{numerals}}",
     "nameCadence": "In {{key}}: which cadence is this?",
     "hearCadence": "In {{key}}: which cadence do you hear?",
     "playCadenceBefore": "{{cadence}} cadence in {{key}}: play the chord before the last",
