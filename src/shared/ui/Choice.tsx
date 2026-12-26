@@ -201,6 +201,9 @@ function itemClass<V extends OptionValue>(props: ChoiceBase<V>, option: Option<V
     !(look === 'tiles' && props.bare) && ITEM[look],
     look === 'segmented' && SEGMENT[props.size ?? 'row'],
     look === 'chips' && CHIP_TONES[props.tone ?? 'ink'],
+    look === 'chips' &&
+      !props.scroll &&
+      'large-text:h-auto large-text:min-h-11 large-text:py-1 large-text:text-start large-text:whitespace-normal large-text:[&>.truncate]:whitespace-normal',
     look === 'tiles' &&
       !props.tile &&
       'flex min-h-11 flex-col items-center gap-2 p-2 text-center text-sm leading-tight font-medium text-pretty',

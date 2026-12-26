@@ -338,6 +338,9 @@
   font-weight: 700;
   letter-spacing: var(--tracking-title);
   text-wrap: balance;
+  @media (max-width: 18rem) {
+    font-size: 11vw;
+  }
 }
 @utility section-head {
   font-family: var(--font-sans);

@@ -937,7 +937,7 @@ export function ChordPlayer({
                     />
                   }
                   trigger={
-                    <h1 className="line-clamp-2 font-sans text-2xl/7 font-semibold text-balance">
+                    <h1 className="line-clamp-2 large-text:line-clamp-3 font-sans text-2xl/7 font-semibold text-balance large-text:text-[7vw]/tight">
                       <NameRun name={name} chevron="ml-1 align-[1px]" />
                     </h1>
                   }
