@@ -30,6 +30,8 @@ import {
   type FlowId,
   flowOf,
   focusPiece,
+  asChartPiece,
+  originalWith,
 } from '@/entities/piece'
 import { clearAnnotations, setAnnotation, useDuplicateSong } from '@/features/manage-items'
 import {
@@ -45,6 +47,7 @@ import {
 import { PieceInversions } from '@/features/preferences'
 import { PIANO_STAVES, singleStaff, type StaffId } from '@/shared/lib/notation'
 import { useShareSong, type SongToShare } from '@/features/share'
+import { transposedMusic } from '@/features/edit-score'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
@@ -213,7 +216,14 @@ function PiecePlayer({
       }
     : undefined
   const duplicate = useDuplicateSong(piece, title)
-  const files = useSongExport(piece)
+  const { signature, chordSymbols } = choice
+  const inKey = useMemo(() => {
+    if (!search.transpose) return piece
+    const chart = isDegreePiece(piece) ? asChartPiece(piece) : piece
+    const applies = { key: signature, chords: chordSymbols }
+    return originalWith(chart, transposedMusic(musicOf(chart), search.transpose, applies))
+  }, [piece, search.transpose, signature, chordSymbols])
+  const files = useSongExport(inKey)
   const takes = useTakes(useShallow((state) => selectTakesOf(state, piece.id)))
   const versions = useSongVersions(piece)
   const openVersion =

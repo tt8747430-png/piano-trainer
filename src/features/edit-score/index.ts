@@ -126,6 +126,7 @@ export { SPAN_FLAGS, type SpanFlag } from './model/spans'
 export { passesLimited, playedOnPass } from './model/passes'
 
 export { transpose } from './model/settings'
+export { transposedMusic } from './model/transposed-music'
 export { firstSystem } from './model/first-system'
 export { draftChanges, recordMoment } from './model/moments'
 export { ACCOMPANY_SCOPES, scopeSpan, type AccompanyScope } from './model/accompany'
