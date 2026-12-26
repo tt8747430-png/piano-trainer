@@ -76,7 +76,7 @@ export function Stepper({
     <div
       role="group"
       aria-label={label}
-      className="flex shrink-0 items-center rounded-control bg-card ring-1 ring-border"
+      className="flex shrink-0 items-center rounded-control bg-card large-text:max-w-full ring-1 ring-border"
     >
       {button(-1)}
       <output
@@ -84,6 +84,7 @@ export function Stepper({
         className={cn(
           'text-center text-subhead font-semibold whitespace-nowrap tabular-nums',
           wide ? 'min-w-24' : 'min-w-16',
+          'large-text:min-w-0 large-text:flex-1',
         )}
       >
         {format(value)}

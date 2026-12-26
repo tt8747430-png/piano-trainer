@@ -74,7 +74,7 @@ export function ScreenHeader({
     >
       <div
         className={cn(
-          'group/head @container/head flex min-h-15 items-center lg:min-h-14',
+          'group/head @container/head flex min-h-15 items-center lg:min-h-14 large-text:has-[[data-slot=head-actions]>:nth-child(2)]:flex-wrap',
           large && (back ? 'gap-2 py-1 lg:gap-3' : 'gap-1.5 py-1 sm:gap-2'),
           column && 'page-column',
           column === 'until-laptop' && 'lg:mx-0 lg:max-w-none',
@@ -86,6 +86,8 @@ export function ScreenHeader({
           className={cn(
             'flex min-w-0 flex-1 items-center gap-0.5',
             !large && (back ? 'ms-2 lg:ms-3' : 'ms-1 lg:ms-0'),
+            back &&
+              'large-text:group-has-[[data-slot=head-actions]>:nth-child(2)]/head:order-last large-text:group-has-[[data-slot=head-actions]>:nth-child(2)]/head:basis-full',
           )}
         >
           <h1
@@ -95,7 +97,7 @@ export function ScreenHeader({
               scrolled &&
                 'max-lg:-translate-y-1.5 max-lg:opacity-0 motion-reduce:translate-none print:opacity-100',
               large
-                ? 'line-clamp-2 text-3xl small-phone:text-2xl narrow-phone:text-xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-long-words'
+                ? 'line-clamp-2 large-text:line-clamp-3 text-3xl small-phone:text-2xl narrow-phone:text-xl large-text:text-[7.5vw] lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-long-words'
                 : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:text-[5.5vw] narrow-phone:hyphens-auto lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',
               large && named && 'max-sm:text-long-title',
               large && back && !named && 'max-sm:text-lg',
@@ -116,9 +118,10 @@ export function ScreenHeader({
         />
         {large && !acts ? null : (
           <div
+            data-slot="head-actions"
             className={cn(
               '-me-1 flex shrink-0 items-center gap-2 lg:me-0 print:hidden',
-              large ? 'ms-auto lg:not-peer-empty/bar:ms-2' : 'ms-2',
+              large ? 'ms-auto lg:not-peer-empty/bar:ms-2' : 'ms-2 large-text:ms-auto',
             )}
           >
             {edit?.editing ? null : tools}

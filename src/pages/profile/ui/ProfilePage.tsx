@@ -123,7 +123,10 @@ function Hero() {
   const name = profile?.name || account?.name || account?.email || null
   const year = profile ? new Date(profile.joined).getFullYear() : null
   return (
-    <section aria-label={name ?? t('profile.guest')} className="flex items-center gap-4">
+    <section
+      aria-label={name ?? t('profile.guest')}
+      className="flex items-center gap-4 large-text:flex-col large-text:items-start"
+    >
       <div className="relative shrink-0">
         <Avatar name={account ? name : null} size="hero" picture={profile?.avatar ?? null} />
         {account ? (

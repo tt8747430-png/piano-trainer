@@ -28,6 +28,7 @@ export function CourseCard({ course, current }: { course: Course; current: boole
         className={cn(
           'grid size-11 shrink-0 place-items-center rounded-thumb text-foreground',
           paint.fill,
+          !complete && 'large-text:hidden',
           current && 'shadow-[0_0_0_2.5px_var(--color-primary)]',
         )}
       >
@@ -41,7 +42,7 @@ export function CourseCard({ course, current }: { course: Course; current: boole
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-base/snug font-semibold text-pretty">
+        <span className="text-base/snug font-semibold text-pretty wrap-break-word hyphens-long-words">
           {localText(course.title, locale)}
         </span>
         {line ? <span className="text-sm text-muted-foreground">{line}</span> : null}

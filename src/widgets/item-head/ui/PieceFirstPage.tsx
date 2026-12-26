@@ -8,6 +8,8 @@ import { LabelRow, labelRow, labelScale } from '@/shared/ui/score'
 
 const NARROW_WIDTH = 330
 
+const NARROWEST_WIDTH = 200
+
 const LINES = 3
 
 const OPENING = 8
@@ -20,7 +22,7 @@ export function PieceFirstPage({ piece }: { piece: Piece }) {
   const box = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(box)
   const score = useMemo(() => openingScore(piece, OPENING), [piece])
-  const barsALine = width < NARROW_WIDTH ? 2 : 3
+  const barsALine = width < NARROWEST_WIDTH ? 1 : width < NARROW_WIDTH ? 2 : 3
   const lines = Array.from({ length: LINES }, (_, index) => ({
     ...score,
     measures: score.measures.slice(index * barsALine, (index + 1) * barsALine),

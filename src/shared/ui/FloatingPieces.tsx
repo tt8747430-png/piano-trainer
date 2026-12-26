@@ -23,7 +23,7 @@ export function FloatingPieces({
         'landscape-phone:flex landscape-phone:w-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-3 landscape-phone:[&>span:empty]:hidden in-bar:mx-0 in-bar:flex in-bar:w-auto in-bar:gap-2 in-bar:[&>span:empty]:hidden',
         tool
           ? 'mx-auto flex items-center justify-center gap-3 small-phone:gap-1.5'
-          : 'pointer-events-none! grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-2 small-phone:gap-1.5 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
+          : 'pointer-events-none! grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-2 small-phone:gap-1.5 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto large-text:has-[>[data-slot=play-split]]:flex large-text:has-[>[data-slot=play-split]]:flex-wrap large-text:has-[>[data-slot=play-split]]:justify-center [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
       )}
     >
       {children}
@@ -32,7 +32,7 @@ export function FloatingPieces({
 }
 
 const PIECE =
-  'glass relative h-14 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 small-phone:min-w-14 small-phone:px-2 large-text:text-[4vw] text-foreground hover:bg-glass active:scale-96 [&_svg:not([class*=size-])]:size-5.5 in-bar:h-11 in-bar:min-w-11 in-bar:flex-row in-bar:gap-2 in-bar:px-4 in-bar:active:scale-100'
+  'glass relative h-14 large-text:in-[[data-slot=floating-pieces]:has([data-slot=play-split])]:h-11 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 small-phone:min-w-14 small-phone:px-2 large-text:text-[4vw] text-foreground hover:bg-glass active:scale-96 [&_svg:not([class*=size-])]:size-5.5 in-bar:h-11 in-bar:min-w-11 in-bar:flex-row in-bar:gap-2 in-bar:px-4 in-bar:active:scale-100'
 const CAPTION =
   'text-xs large-text:text-[3.5vw] leading-[1.05] font-semibold whitespace-nowrap in-bar:text-subhead in-bar:@max-4xl/head:hidden'
 
@@ -166,15 +166,16 @@ export function FloatingPlaySplit({
   return (
     <div
       role="group"
+      data-slot="play-split"
       aria-label={label}
-      className="glass-honey flex h-14 min-w-44 small-phone:min-w-0 shrink-0 items-center rounded-pill text-primary-foreground in-bar:h-11 in-bar:min-w-0"
+      className="glass-honey flex h-14 large-text:h-11 min-w-44 small-phone:min-w-0 large-text:order-first large-text:basis-full shrink-0 items-center rounded-pill text-primary-foreground in-bar:h-11 in-bar:min-w-0"
     >
       <ToolbarItem>
         <button
           type="button"
           aria-pressed={playing}
           onClick={onPlay}
-          className="flex h-14 min-w-0 flex-1 items-center gap-2 rounded-l-pill ps-4 pe-2 text-lg small-phone:text-base large-text:text-[5.5vw] font-bold whitespace-nowrap in-bar:h-11 in-bar:text-base"
+          className="flex h-14 large-text:h-11 min-w-0 flex-1 items-center gap-2 rounded-l-pill ps-4 pe-2 text-lg small-phone:text-base large-text:justify-center large-text:text-[7vw] font-bold whitespace-nowrap in-bar:h-11 in-bar:text-base"
         >
           {playing ? (
             <Square aria-hidden className="size-4.5 shrink-0 fill-current narrow-phone:hidden" />
@@ -190,7 +191,7 @@ export function FloatingPlaySplit({
           type="button"
           aria-label={menuLabel}
           title={menuLabel}
-          className="flex h-14 w-11 shrink-0 items-center justify-center rounded-r-pill in-bar:h-11"
+          className="flex h-14 large-text:h-11 w-11 shrink-0 items-center justify-center rounded-r-pill in-bar:h-11"
         >
           <ChevronDown aria-hidden className="size-5" />
         </button>,

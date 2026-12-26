@@ -67,11 +67,12 @@ function AccountCardFace({
         <Avatar
           name={account ? account.name || account.email : null}
           size={plain ? 'nav' : 'row'}
+          className="large-text:hidden"
         />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span
             className={cn(
-              'truncate',
+              'truncate large-text:wrap-break-word large-text:whitespace-normal',
               plain ? 'text-subhead font-semibold' : 'text-lg font-bold',
               !account && !plain && 'text-link',
             )}
@@ -80,7 +81,7 @@ function AccountCardFace({
           </span>
           <span
             className={cn(
-              'line-clamp-2 narrow-phone:line-clamp-4 text-pretty text-muted-foreground',
+              'line-clamp-2 narrow-phone:line-clamp-4 text-pretty wrap-break-word hyphens-long-words text-muted-foreground',
               plain ? 'text-footnote' : 'text-sm',
             )}
           >

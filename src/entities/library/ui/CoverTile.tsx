@@ -40,7 +40,7 @@ export function CoverTile({
       data-slot="row-tile"
       aria-hidden
       className={cn(
-        'grid shrink-0 place-items-center overflow-hidden',
+        'grid shrink-0 place-items-center overflow-hidden large-text:hidden',
         large ? 'size-11 rounded-control' : 'size-7.5 rounded-tile',
         PAINT[look.paint].fill,
         className,

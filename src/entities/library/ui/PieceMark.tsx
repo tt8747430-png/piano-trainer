@@ -1,4 +1,5 @@
 import { IncipitStaff, type Entry } from '@/entities/piece/@x/library'
+import { cn } from '@/shared/lib'
 import { TileMark } from '@/shared/ui'
 import { useLibrary } from '../model/context'
 import { COVER_PICTURE_ICONS } from './cover-pictures'
@@ -18,7 +19,7 @@ export function PieceMark({ entry, large = false }: { entry: Entry; large?: bool
     <IncipitStaff
       entry={entry}
       slot="row-tile"
-      className={large ? 'size-14 shrink-0 rounded-control' : 'size-11 shrink-0 rounded-control'}
+      className={cn('shrink-0 rounded-control large-text:hidden', large ? 'size-14' : 'size-11')}
     />
   )
 }

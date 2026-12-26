@@ -56,7 +56,9 @@ export function PhoneMenuRow({
           </span>
         ) : null}
       </span>
-      {opens ? <ArrowRight aria-hidden className="size-5.5 shrink-0" strokeWidth={2} /> : null}
+      {opens ? (
+        <ArrowRight aria-hidden className="size-5.5 shrink-0 large-text:hidden" strokeWidth={2} />
+      ) : null}
     </button>
   )
 }

@@ -89,6 +89,7 @@ const FOUR_OR_TWO =
 
 function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   const letters = options.reduce((sum, option) => sum + option.label.length, 0)
+  const widest = options.length * Math.max(...options.map((option) => option.label.length))
   if (options.length > 5) return 'grid-cols-4'
   if (options.length === 5 && letters > 20)
     return 'grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3 large-text:*:col-span-3 large-text:*:last:col-span-6'
@@ -96,7 +97,7 @@ function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   return cn(
     'auto-cols-[minmax(max-content,1fr)] grid-flow-col',
     options.length === 4 && 'large-text:grid-flow-row large-text:grid-cols-2',
-    options.length < 4 && letters > 18 && 'large-text:grid-flow-row',
+    options.length < 4 && widest > 18 && 'large-text:grid-flow-row',
   )
 }
 

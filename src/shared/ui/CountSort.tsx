@@ -63,7 +63,7 @@ export function SortMenu<Sort extends string, Way extends string = never>({
       <DropdownMenuTrigger
         aria-label={current ? t('labelled', { label, value: current.label }) : label}
         className={cn(
-          'flex min-h-11 items-center font-semibold whitespace-nowrap',
+          'flex min-h-11 items-center font-semibold whitespace-nowrap large-text:text-start large-text:whitespace-normal',
           field
             ? 'h-full gap-1 rounded-pill px-3 text-sm text-foreground hover:bg-(--hairline)'
             : 'rounded-control text-link',

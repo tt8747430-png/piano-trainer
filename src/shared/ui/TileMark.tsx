@@ -21,7 +21,7 @@ export function TileMark({
       data-slot="row-tile"
       aria-hidden
       className={cn(
-        'grid shrink-0 place-items-center font-semibold',
+        'grid shrink-0 place-items-center font-semibold large-text:hidden',
         large
           ? cn('size-11 rounded-control text-lg', PAINT[paint].fill, PAINT[paint].ink)
           : cn('size-7.5 rounded-tile text-base text-white', PAINT[paint].tile),
