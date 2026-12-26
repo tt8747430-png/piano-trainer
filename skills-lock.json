@@ -58,8 +58,8 @@
       "sourceType": "github"
     },
     "cdn-caching": {
-      "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
-      "computedHash": "5138d8e5460c1edeb64ab40911f9728faabb762d5924aff33819ca7bed0475d4",
+      "commit": "7f509c81e0de4819345313a8e216f57ad2e447a1",
+      "computedHash": "ab5de10134a0ec79a75286b28e7aa1e7758a2194628bfac30ccfdcf05cb379f8",
       "skillPath": "skills/cdn-caching/SKILL.md",
       "source": "vercel/vercel-plugin",
       "sourceType": "github"
@@ -93,8 +93,8 @@
       "sourceType": "github"
     },
     "client-side-security": {
-      "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
-      "computedHash": "07a83f14ab2f1b2775dae02e8888d592e181d8562aff74bc39d1471b86b8daa7",
+      "commit": "7f509c81e0de4819345313a8e216f57ad2e447a1",
+      "computedHash": "6eedadca8fd9240734511a90f360e7730b4b0055eb063a3120941d5d1c5470ef",
       "skillPath": "skills/client-side-security/SKILL.md",
       "source": "vercel/vercel-plugin",
       "sourceType": "github"
@@ -151,8 +151,8 @@
       "sourceType": "github"
     },
     "find-skills": {
-      "commit": "97dc068369c333513f644050f39315cb745d73d4",
-      "computedHash": "eef1286b68248a1e06278bc21833a44f61d0bc9bea17a3191cc2a254b15313c7",
+      "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+      "computedHash": "049631f8f56e3cab50f24a50e0f05aaa2ba8f0181e68e15b4566dad0e5c03883",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github"
@@ -349,8 +349,8 @@
       "sourceType": "github"
     },
     "ui-ux-pro-max": {
-      "commit": "b8120d26abb98dd435d8fdc47f780e44475b357b",
-      "computedHash": "ce5be8f67d4be2a977c880b20817f18adbb2fbcf362fac7428764c9cd95fd7dc",
+      "commit": "91feba57786a35c2b397ce060ed9075f0179b447",
+      "computedHash": "b6f6c042e68fab614d2a55f8a546eff6ee94cf3e577c29f1c075621c10260402",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github"

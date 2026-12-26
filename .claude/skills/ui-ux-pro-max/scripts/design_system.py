@@ -86,10 +86,14 @@ def _chinese_script(lang: str):
     parts = [p.lower() for p in str(lang or "").replace("_", "-").split("-") if p]
     if not parts or parts[0] != "zh":
         return None
-    if "hant" in parts or any(p in {"tw", "hk", "mo"} for p in parts[1:]):
-        return "hant"
-    if "hans" in parts or any(p in {"cn", "sg", "my"} for p in parts[1:]):
-        return "hans"
+    # In BCP 47 tags the explicit script precedes the region.
+    for subtag in parts[1:]:
+        if subtag in _CHINESE_TYPOGRAPHY:
+            return subtag
+        if subtag in {"tw", "hk", "mo"}:
+            return "hant"
+        if subtag in {"cn", "sg", "my"}:
+            return "hans"
     return None
 
 
@@ -526,6 +530,24 @@ def _button_outline_text_color(colors: dict) -> str:
     return colors.get("foreground") or primary
 
 
+class DataFileError(Exception):
+    """A data file the design system depends on is missing or unreadable."""
+
+
+def _read_csv_rows(filepath: Path) -> list:
+    """Read every row of a required CSV, raising DataFileError on failure."""
+    if not filepath.is_file():
+        raise DataFileError(f"Required data file not found: {filepath}")
+    try:
+        with open(filepath, 'r', encoding='utf-8', newline='') as f:
+            rows = list(csv.DictReader(f))
+    except (OSError, UnicodeDecodeError, csv.Error) as exc:
+        raise DataFileError(f"Unable to read required data file: {filepath}") from exc
+    if not rows:
+        raise DataFileError(f"Required data file is empty: {filepath}")
+    return rows
+
+
 # ============ DESIGN SYSTEM GENERATOR ============
 class DesignSystemGenerator:
     """Generates design system recommendations from aggregated searches."""
@@ -538,44 +560,28 @@ class DesignSystemGenerator:
 
     def _load_reasoning(self) -> list:
         """Load reasoning rules from CSV."""
-        filepath = DATA_DIR / REASONING_FILE
-        if not filepath.exists():
-            return []
-        with open(filepath, 'r', encoding='utf-8') as f:
-            return list(csv.DictReader(f))
+        return _read_csv_rows(DATA_DIR / REASONING_FILE)
 
     def _load_styles(self) -> list:
-        filepath = DATA_DIR / "styles.csv"
-        if not filepath.exists():
-            return []
-        with open(filepath, 'r', encoding='utf-8') as f:
-            return list(csv.DictReader(f))
+        return _read_csv_rows(DATA_DIR / "styles.csv")
 
     @staticmethod
     def _typography_row(pairing_name: str) -> dict:
         """Return the typography.csv row with this Font Pairing Name ({} if absent)."""
-        filepath = DATA_DIR / "typography.csv"
-        if not filepath.exists():
-            return {}
-        with open(filepath, 'r', encoding='utf-8') as f:
-            for row in csv.DictReader(f):
-                if row.get("Font Pairing Name", "").strip().casefold() == pairing_name.casefold():
-                    return row
+        for row in _read_csv_rows(DATA_DIR / "typography.csv"):
+            if row.get("Font Pairing Name", "").strip().casefold() == pairing_name.casefold():
+                return row
         return {}
 
     def _load_landing_patterns(self) -> dict:
-        filepath = DATA_DIR / "landing.csv"
-        if not filepath.exists():
-            return {}
-        with open(filepath, 'r', encoding='utf-8') as f:
-            lookup = {}
-            for row in csv.DictReader(f):
-                identities = [row.get("Pattern ID", ""), row.get("Pattern Name", "")]
-                identities.extend(row.get("Aliases", "").split("|"))
-                for identity in identities:
-                    if identity.strip():
-                        lookup[identity.strip().casefold()] = row
-            return lookup
+        lookup = {}
+        for row in _read_csv_rows(DATA_DIR / "landing.csv"):
+            identities = [row.get("Pattern ID", ""), row.get("Pattern Name", "")]
+            identities.extend(row.get("Aliases", "").split("|"))
+            for identity in identities:
+                if identity.strip():
+                    lookup[identity.strip().casefold()] = row
+        return lookup
 
     @staticmethod
     def _build_style_lookup(styles: list) -> dict:
@@ -636,6 +642,9 @@ class DesignSystemGenerator:
                     domain, config["max_results"])
             else:
                 results[domain] = search(query, domain, config["max_results"])
+        for result in results.values():
+            if result.get("error"):
+                raise DataFileError(result["error"])
         return results
 
     def _find_reasoning_rule(self, category: str) -> dict:
@@ -757,6 +766,8 @@ class DesignSystemGenerator:
 
         # Step 1: First search product to get category
         product_result = search(search_query, "product", 1)
+        if product_result.get("error"):
+            raise DataFileError(product_result["error"])
         product_results = product_result.get("results", [])
         category = "General"
         if product_results:
@@ -843,6 +854,8 @@ class DesignSystemGenerator:
         motion_snippet = {}
         if motion_info:
             motion_result = search(f"{query} {motion_info['tier']}", "gsap", 5)
+            if motion_result.get("error"):
+                raise DataFileError(motion_result["error"])
             motion_matches = motion_result.get("results", [])
             tiered = [m for m in motion_matches if m.get("Intensity Tier") == motion_info["tier"]]
             if tiered:
@@ -1560,17 +1573,25 @@ MAX_SLUG_LENGTH = 80
 def safe_slug(name, fallback: str = "default") -> str:
     """Slugify a name into a single safe path segment.
 
-    Only [a-z0-9_-] survives; every other character (including '/', '\\' and
-    '.') collapses into '-'. This makes path traversal via project/page names
+    Only letters, digits, combining marks, '_' and '-' survive (Unicode included,
+    so non-ASCII names stay distinct); every other character (including '/', '\\'
+    and '.') collapses into '-'. This makes path traversal via project/page names
     (e.g. "../../etc") impossible — the slug can never leave its parent dir.
 
-    Slugs longer than MAX_SLUG_LENGTH are cut and end with a short hash of
+    Slugs longer than MAX_SLUG_LENGTH bytes are cut and end with a short hash of
     the full slug, so long names still map to distinct, writable paths.
     """
-    slug = re.sub(r'[^a-z0-9_-]+', '-', str(name).lower()).strip('-')
-    if len(slug) > MAX_SLUG_LENGTH:
-        digest = hashlib.sha1(slug.encode("utf-8")).hexdigest()[:8]
-        slug = f"{slug[:MAX_SLUG_LENGTH - 9].rstrip('-')}-{digest}"
+    name = unicodedata.normalize("NFC", str(name).lower())
+    # \w drops combining marks (Devanagari, Thai, Arabic vowel signs), which would
+    # merge e.g. कि and की; keep them attached to their base letter
+    kept = "".join(c if c.isalnum() or c in "_-" or unicodedata.category(c).startswith("M") else "-"
+                   for c in name)
+    slug = re.sub(r'-+', '-', kept).strip('-')
+    # File name limits count bytes, and a non-ASCII character takes 2 to 4 of them
+    raw = slug.encode("utf-8")
+    if len(raw) > MAX_SLUG_LENGTH:
+        digest = hashlib.sha1(raw).hexdigest()[:8]
+        slug = f"{raw[:MAX_SLUG_LENGTH - 9].decode('utf-8', 'ignore').rstrip('-')}-{digest}"
     return slug or fallback
 
 
