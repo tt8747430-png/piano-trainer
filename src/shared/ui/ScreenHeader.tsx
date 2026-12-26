@@ -74,7 +74,7 @@ export function ScreenHeader({
     >
       <div
         className={cn(
-          'flex min-h-15 items-center lg:min-h-14',
+          'group/head flex min-h-15 items-center lg:min-h-14',
           large && (back ? 'gap-3 py-1' : 'gap-1.5 py-1 sm:gap-2'),
           column && 'page-column',
           column === 'until-laptop' && 'lg:mx-0 lg:max-w-none',
@@ -98,6 +98,8 @@ export function ScreenHeader({
                 ? 'line-clamp-2 text-3xl small-phone:text-2xl narrow-phone:text-xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-long-words'
                 : 'truncate text-lg font-semibold lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',
               large && named && 'max-sm:text-long-title',
+              titleOnPage !== true &&
+                'group-has-[[data-slot=bar-actions]>*]/head:lg:max-xl:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:max-xl:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:max-xl:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:max-xl:whitespace-normal',
               titleOnPage === true && 'sr-only',
               titleOnPage === 'phone' && 'max-lg:sr-only',
             )}

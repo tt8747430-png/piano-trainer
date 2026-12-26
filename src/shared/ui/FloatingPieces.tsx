@@ -34,7 +34,7 @@ export function FloatingPieces({
 const PIECE =
   'glass relative h-14 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 small-phone:min-w-14 small-phone:px-2 large-text:text-[4vw] text-foreground hover:bg-glass active:scale-96 [&_svg:not([class*=size-])]:size-5.5 in-bar:h-11 in-bar:min-w-11 in-bar:flex-row in-bar:gap-2 in-bar:px-4 in-bar:active:scale-100'
 const CAPTION =
-  'text-xs large-text:text-[3.5vw] leading-[1.05] font-semibold whitespace-nowrap in-bar:text-subhead'
+  'text-xs large-text:text-[3.5vw] leading-[1.05] font-semibold whitespace-nowrap in-bar:text-subhead in-bar:max-xl:hidden'
 
 const ROUND = 'min-w-14'
 
