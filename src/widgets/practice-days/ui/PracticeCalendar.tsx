@@ -47,7 +47,10 @@ export function PracticeCalendar({ title }: { title: string }) {
         >
           <ChevronLeft aria-hidden className="size-5.5" />
         </button>
-        <p aria-live="polite" className="text-lg font-bold first-letter:uppercase">
+        <p
+          aria-live="polite"
+          className="large-text:text-[5.2vw] whitespace-nowrap text-lg font-bold first-letter:uppercase"
+        >
           {month}
         </p>
         <button

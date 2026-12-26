@@ -28,7 +28,9 @@ export function AccountScreen({
         </div>
         <div className="mx-auto flex min-h-full w-full max-w-100 flex-col justify-center gap-5 pt-20 pb-12 lg:py-16">
           <header className="flex flex-col gap-2">
-            <h1 className="font-display text-4xl tracking-title text-balance">{title}</h1>
+            <h1 className="font-display text-4xl large-text:text-[11vw]/[1.1] tracking-title text-balance">
+              {title}
+            </h1>
             {lead === undefined ? null : (
               <p className="text-base/[1.45] text-pretty text-muted-foreground lg:hidden">{lead}</p>
             )}
