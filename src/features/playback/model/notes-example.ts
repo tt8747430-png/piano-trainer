@@ -16,20 +16,32 @@ interface BarRow {
   readonly to: number
 }
 
-export function rowsOf(line: TimedMusic, room: number): BarRow[] {
-  const struck = line.bars.map((bar, i) => {
-    const to = line.bars[i + 1]?.startTick ?? Number.POSITIVE_INFINITY
-    const onsets = new Set(
-      line.notes
-        .filter((n) => n.startTick >= bar.startTick && n.startTick < to)
-        .map((n) => n.startTick),
-    )
-    return Math.max(1, onsets.size)
+function symbolsIn(line: TimedMusic, start: Tick, end: Tick = Number.POSITIVE_INFINITY): number {
+  const ends = line.notes
+    .filter((n) => n.startTick < start)
+    .map((n) => n.startTick + n.durationTicks)
+  let sounded = Math.max(start, ...ends)
+  let symbols = 0
+  const own = line.notes
+    .filter((n) => n.startTick >= start && n.startTick < end)
+    .toSorted((a, b) => a.startTick - b.startTick)
+  own.forEach((n, i) => {
+    if (n.startTick > sounded) symbols += 1
+    if (n.startTick !== own[i - 1]?.startTick) symbols += 1
+    sounded = Math.max(sounded, n.startTick + n.durationTicks)
   })
+  if (Number.isFinite(end) && sounded < end) symbols += 1
+  return Math.max(1, symbols)
+}
+
+export function rowsOf(line: TimedMusic, room: number): BarRow[] {
+  const drawn = line.bars.map((bar, i) =>
+    symbolsIn(line, bar.startTick, line.bars[i + 1]?.startTick),
+  )
   const rows: BarRow[] = []
   let from = 0
   let used = 0
-  struck.forEach((count, bar) => {
+  drawn.forEach((count, bar) => {
     if (bar > from && used + count > room) {
       rows.push({ from, to: bar })
       from = bar
@@ -37,7 +49,7 @@ export function rowsOf(line: TimedMusic, room: number): BarRow[] {
     }
     used += count
   })
-  if (struck.length > 0) rows.push({ from, to: struck.length })
+  if (drawn.length > 0) rows.push({ from, to: drawn.length })
   return rows
 }
 

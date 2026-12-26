@@ -18,6 +18,7 @@ import { TappableStaff } from './TappableStaff'
 import { ROW_TEMPO } from '../model/example-sounds'
 
 const STAFF_TEMPO = 120
+const EMPTY_HAND = /^\s*\|\s*|\s*\|\s*$/g
 
 export function VoicingsExample({
   voicings,
@@ -64,7 +65,7 @@ export function VoicingsExample({
             <ChordButton
               symbol={symbol}
               numeral={caption}
-              detail={degrees}
+              detail={degrees?.replace(EMPTY_HAND, '')}
               playing={playback.playing === place}
               onClick={() => {
                 const own = keys[place] ?? []
