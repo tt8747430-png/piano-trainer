@@ -277,6 +277,7 @@ export {
   scaleKey,
   scaleKindsIn,
   scaleRootSpelling,
+  writtenScaleRoot,
   spellInKey,
   spellScale,
   type ScaleKind,

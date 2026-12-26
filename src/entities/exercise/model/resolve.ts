@@ -8,10 +8,10 @@ import {
   qualityIntervals,
   qualityRootSpelling,
   scaleIntervals,
-  scaleKey,
   scaleRootSpelling,
   tonicSpelling,
-  type Key,
+  writtenKey,
+  writtenScaleRoot,
   type NoteParam,
   type PitchClass,
   type SpelledNote,
@@ -62,21 +62,18 @@ export function usualRoot(exercise: Exercise, pc: PitchClass, sound: Sound): Spe
   }
 }
 
-function keyWrittenFor(exercise: Exercise, root: SpelledNote, sound: Sound): Key {
+function writtenRoot(exercise: Exercise, root: SpelledNote, sound: Sound): SpelledNote {
   switch (exercise.fields.root) {
     case 'scale':
-      return scaleKey(root, sound.kind)
+      return writtenScaleRoot(root, sound.kind)
     case 'chord':
-      return { tonic: root, minor: hasMinorThird(sound.quality) }
+      return isWrittenKey({ tonic: root, minor: hasMinorThird(sound.quality) })
+        ? root
+        : usualRoot(exercise, pitchClassOf(root), sound)
     case 'key':
-      return { tonic: root, minor: sound.tonality === 'minor' }
+      return writtenKey({ tonic: root, minor: sound.tonality === 'minor' }).tonic
   }
 }
-
-const writtenRoot = (exercise: Exercise, root: SpelledNote, sound: Sound): SpelledNote =>
-  isWrittenKey(keyWrittenFor(exercise, root, sound))
-    ? root
-    : usualRoot(exercise, pitchClassOf(root), sound)
 
 export function exerciseChoice(exercise: Exercise, params: ExerciseParams): ExerciseChoice {
   const { fields } = exercise

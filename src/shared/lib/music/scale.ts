@@ -1,7 +1,7 @@
 import type { InBothLanguages, Language } from './language'
 import rows from './data/scales.json'
 import { INTERVALS, isIntervalName, spellAbove, type IntervalName, type Interval } from './interval'
-import { keyPrefersSharps, keySignature, type Key } from './key'
+import { isWrittenKey, keyPrefersSharps, keySignature, type Key } from './key'
 import { note, pitchClassOf, plainSpelling, rootSpelling, sameNote, type SpelledNote } from './note'
 import { pitchClass, type PitchClass } from './pitch'
 import { toneAbove, type Tone } from './tone'
@@ -183,6 +183,9 @@ export function scaleRootSpelling(pc: PitchClass, kind: ScaleKind): SpelledNote 
   if (difference === 0) return rootSpelling(pc, isMinorScale(kind))
   return difference < 0 ? sharp : flat
 }
+
+export const writtenScaleRoot = (root: SpelledNote, kind: ScaleKind): SpelledNote =>
+  isWrittenKey(scaleKey(root, kind)) ? root : scaleRootSpelling(pitchClassOf(root), kind)
 
 export const characteristicDegree = (kind: ScaleKind): number | undefined =>
   entry(kind).characteristic

@@ -36,6 +36,7 @@ import {
   TRIADS,
   isVoicing,
   voicingBar,
+  writtenScaleRoot,
 } from '@/shared/lib/music'
 import {
   PRACTICE_RHYTHM_IDS,
@@ -163,7 +164,7 @@ export function readScalesSearch(raw: Raw): ScalesSearch {
   const root = readNote(raw.root)
   const start = wholeIn(raw.start, 1, scaleIntervals(kind).length, SCALES_DEFAULTS.start)
   return {
-    root: root ? noteParam(root) : SCALES_DEFAULTS.root,
+    root: root ? noteParam(writtenScaleRoot(root, kind)) : SCALES_DEFAULTS.root,
     kind,
     start,
     marks: valueOr(isOneOf(STAFF_MARKS), raw.marks, SCALES_DEFAULTS.marks),
