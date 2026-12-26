@@ -116,8 +116,6 @@
   },
   "panels": "Panels",
   "foldPanel": "Collapse the panel",
-  "popOutPanel": "Pop out the panel",
-  "dockPanel": "Dock the panel",
   "viewMode": "View mode",
   "dockLeft": "Dock left",
   "dockRight": "Dock right",

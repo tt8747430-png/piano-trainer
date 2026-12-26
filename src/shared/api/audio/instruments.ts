@@ -1,4 +1,4 @@
-import type { Midi, PitchedInstrument } from '@/shared/lib/music'
+import type { KeyboardSound, Midi, PitchedInstrument } from '@/shared/lib/music'
 import type { DrumKit, KitPiece, Sound } from '@/shared/lib/schedule'
 import type { SampleLoader } from './sample-loader'
 import { createSampler, pianoRelease, type Sampler, type SamplerVoice } from './sampler'
@@ -55,6 +55,7 @@ export interface Instruments {
   ): SamplerVoice | null
   need(sounds: readonly Sound[]): Promise<void>
   warm(): Promise<void>
+  warmKeyboard(): Promise<void>
 }
 
 export function createInstruments(
@@ -62,6 +63,7 @@ export function createInstruments(
   loader: SampleLoader,
   destination: AudioNode,
   tuning: () => number = () => 0,
+  keyboard: () => KeyboardSound = () => 'piano',
 ): Instruments {
   const grand = createSampler(context, loader, SAMPLE_SETS.piano, {
     release: pianoRelease,
@@ -99,7 +101,7 @@ export function createInstruments(
         if (sound.kind === 'drum')
           loads.push(kitOf(sound.kit ?? 'sticks').need(sound.piece, sound.velocity))
         if (sound.kind !== 'note') continue
-        const instrument = sound.instrument ?? 'piano'
+        const instrument = sound.instrument ?? keyboard()
         loads.push(
           (instrument === 'piano' ? grand : samplerOf(instrument)).need(sound.midi, sound.velocity),
         )
@@ -107,6 +109,18 @@ export function createInstruments(
       await Promise.all(loads)
     },
     warm: () => (warmed ??= warmUp()),
+    warmKeyboard,
+  }
+
+  async function warmKeyboard() {
+    const instrument = keyboard()
+    if (instrument === 'piano') return
+    const manifest = await loader.manifest(SAMPLE_SETS[instrument])
+    await Promise.all(
+      (manifest?.samples ?? []).map((sample) =>
+        loader.load(loader.urlOf(SAMPLE_SETS[instrument], sample.file)),
+      ),
+    )
   }
 
   async function warmUp() {

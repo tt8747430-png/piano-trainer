@@ -1,10 +1,4 @@
-import {
-  ChevronsLeft,
-  EllipsisVertical,
-  PictureInPicture2,
-  Square,
-  type LucideIcon,
-} from 'lucide-react'
+import { EllipsisVertical, X, type LucideIcon } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
 import { createContext, use, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,10 +7,8 @@ import { ControlsPanel } from './ControlsPanel'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './primitives/dropdown-menu'
 import {
@@ -42,7 +34,7 @@ export function Rail({
 }) {
   return (
     <Tabs.Root value={value} orientation="vertical" className="contents">
-      <nav aria-label={label} className="flex w-rail shrink-0 flex-col gap-1 py-3 line-e">
+      <nav aria-label={label} className="flex w-rail shrink-0 flex-col gap-1 py-2 line-e">
         <Tabs.List aria-label={label} className="flex flex-col gap-1">
           {children}
         </Tabs.List>
@@ -57,7 +49,7 @@ export function Rail({
 const RailOpen = createContext<string | null>(null)
 
 const RAIL_BUTTON =
-  'flex min-h-16 w-rail cursor-pointer flex-col items-center gap-1 rounded-control py-1.5 text-foreground focus-visible:-outline-offset-3'
+  'mx-1.5 flex min-h-15 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 data-active:bg-rail-chosen'
 
 function RailFace({
   label,
@@ -70,14 +62,7 @@ function RailFace({
 }) {
   return (
     <>
-      <span
-        className={cn(
-          'grid h-8 w-10 place-items-center rounded-thumb transition-colors duration-quick hover:duration-0 ease-out',
-          selected ? 'bg-rail-chosen' : 'hover:bg-muted',
-        )}
-      >
-        <Icon aria-hidden className="size-5.5" strokeWidth={2} />
-      </span>
+      <Icon aria-hidden className="size-5.5" strokeWidth={2} />
       <span className={cn('text-xs/[1.2]', selected ? 'font-semibold' : 'font-medium')}>
         {label}
       </span>
@@ -149,7 +134,7 @@ const PANEL_BODY = {
 const HEAD_BUTTON =
   'grid size-11 cursor-pointer place-items-center rounded-pill text-muted-foreground hover:bg-muted'
 
-function PanelModes({ win, onFold }: { win: PanelWindow; onFold(): void }) {
+function PanelModes({ win }: { win: PanelWindow }) {
   const { t } = useTranslation('common')
   return (
     <DropdownMenu>
@@ -167,10 +152,6 @@ function PanelModes({ win, onFold }: { win: PanelWindow; onFold(): void }) {
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem className="min-h-11" onClick={onFold}>
-          {t('hidePanel')}
-        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -263,7 +244,7 @@ export function RailPanel({
       <header
         onPointerDown={drag}
         className={cn(
-          'flex h-16 shrink-0 items-center gap-2 pr-2 line-b',
+          'flex h-14 shrink-0 items-center gap-1 pr-2',
           back ? 'pl-2' : 'pl-4',
           floating && 'cursor-grab touch-none active:cursor-grabbing',
         )}
@@ -271,40 +252,15 @@ export function RailPanel({
         {back}
         <h2 className="flex-1 truncate font-sans text-lg/5 font-semibold">{title}</h2>
         {acts}
-        {win ? (
-          <>
-            <button
-              type="button"
-              aria-pressed={floating}
-              aria-label={t(floating ? 'dockPanel' : 'popOutPanel')}
-              title={t(floating ? 'dockPanel' : 'popOutPanel')}
-              onClick={() => win.onMode(floating ? 'left' : 'float')}
-              className={HEAD_BUTTON}
-            >
-              <PictureInPicture2 aria-hidden className="size-5" strokeWidth={2} />
-            </button>
-            {floating ? (
-              <button
-                type="button"
-                aria-label={t('maximisePanel')}
-                title={t('maximisePanel')}
-                onClick={() => win.onMode('max')}
-                className={HEAD_BUTTON}
-              >
-                <Square aria-hidden className="size-4.5" strokeWidth={1.75} />
-              </button>
-            ) : null}
-            <PanelModes win={win} onFold={onFold} />
-          </>
-        ) : null}
+        {win ? <PanelModes win={win} /> : null}
         <button
           type="button"
-          aria-label={t('foldPanel')}
-          title={t('foldPanel')}
+          aria-label={t('hidePanel')}
+          title={t('hidePanel')}
           onClick={onFold}
           className={HEAD_BUTTON}
         >
-          <ChevronsLeft aria-hidden className="size-5" strokeWidth={2} />
+          <X aria-hidden className="size-5" strokeWidth={2} />
         </button>
       </header>
       <div className={cn('min-h-0 flex-1 px-4 pt-3 pb-6', PANEL_BODY[mode])}>{children}</div>

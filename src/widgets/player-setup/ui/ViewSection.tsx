@@ -1,4 +1,3 @@
-import { Eye, SlidersHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   selectScoreView,
@@ -6,7 +5,7 @@ import {
   useSettingsStoreApi,
   type MusicView,
 } from '@/entities/settings'
-import { useFold, setScoreView } from '@/features/preferences'
+import { setScoreView } from '@/features/preferences'
 import { SHEET_VIEWS } from '@/shared/lib'
 import { Group, Choice } from '@/shared/ui'
 import { useOwnLayout } from '../model/layout-context'
@@ -77,23 +76,10 @@ export function ViewPanel({
   reasons: Partial<Record<MusicView, string>>
   onPick: (view: MusicView) => void
 }) {
-  const { t } = useTranslation('player')
-  const views = useFold('player.view.views')
-  const options = useFold('player.view.options')
   return (
-    <div className="flex flex-col">
-      <Group surface="bare" ruled icon={Eye} title={t('views.title')} fold={views}>
-        <ViewCards value={view} reasons={reasons} onChange={onPick} />
-      </Group>
-      <Group
-        surface="bare"
-        ruled
-        icon={SlidersHorizontal}
-        title={t('views.options', { view: t(`views.short.${view}`) })}
-        fold={options}
-      >
-        <ViewOptions view={view} words={words} />
-      </Group>
+    <div className="flex flex-col gap-6">
+      <ViewCards value={view} reasons={reasons} onChange={onPick} />
+      <ViewOptions view={view} words={words} />
     </div>
   )
 }

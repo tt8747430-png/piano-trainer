@@ -65,6 +65,7 @@ export function VersionsPanel({
   const rowLook = cn(ROW, laptop ? 'text-subhead' : 'text-base')
   return (
     <>
+      <p className="text-subhead text-muted-foreground">{t('versions.about')}</p>
       <RadioGroup
         aria-label={t('rail.versions')}
         value={current}

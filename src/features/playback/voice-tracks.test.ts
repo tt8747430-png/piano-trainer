@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { midi } from '@/shared/lib/music'
 import type { NoteSound } from '@/shared/lib/schedule'
 import { mixGain } from './mix'
-import { readStaves, stavesParam, withNextSound, withSolo } from './staves'
+import { readStaves, stavesParam, withMute, withSolo } from './staves'
 
 const note = (voice?: 2 | 3 | 4): NoteSound => ({
   kind: 'note',
@@ -15,8 +15,8 @@ const note = (voice?: 2 | 3 | 4): NoteSound => ({
 })
 
 describe('a voice as its own track', () => {
-  it('mutes, halves and solos one voice of a staff, and keeps it in the link', () => {
-    const muted = withNextSound(withNextSound({}, 'treble:v2'), 'treble:v2')
+  it('mutes and solos one voice of a staff, and keeps it in the link', () => {
+    const muted = withMute({}, 'treble:v2', true)
     expect(stavesParam(muted)).toBe('uv20s1')
     expect(readStaves('uv20s1')).toEqual(muted)
     const gain = mixGain(() => ({ 'treble:v2': 0, 'treble:v1': 0.5 }))

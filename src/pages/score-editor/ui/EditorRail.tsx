@@ -256,12 +256,6 @@ export function EditorView() {
   return (
     <EditingViewContext value>
       <OwnLayoutContext value={view.own}>
-        <LayoutRows
-          music={draft}
-          layout="score"
-          beside={beside}
-          onBeside={(next) => setSearch({ beside: next })}
-        />
         <ViewPanel
           view={shown}
           words={needs.lyrics !== 'words'}
@@ -269,6 +263,12 @@ export function EditorView() {
             Object.entries(needs).map(([each, need]) => [each, t(`needs.${need}`)]),
           )}
           onPick={(music) => setScoreView(settings, { music })}
+        />
+        <LayoutRows
+          music={draft}
+          layout="score"
+          beside={beside}
+          onBeside={(next) => setSearch({ beside: next })}
         />
       </OwnLayoutContext>
     </EditingViewContext>

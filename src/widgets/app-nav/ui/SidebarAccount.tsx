@@ -1,8 +1,8 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronsUpDown, LogIn, LogOut, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type AppPlace, cn, isAtOrUnder, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
+import { type AppPlace, cn, isAtOrUnder, OPEN_PLAINLY } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { Avatar, ButtonLink, ConfirmDialog } from '@/shared/ui'
 import {
@@ -40,7 +40,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { account, auth } = useAccount()
   const { state } = useLearnerProfile()
   const [asking, setAsking] = useState(false)
-  const pathname = useShownLocation().pathname
+  const pathname = useLocation().pathname
   if (!account) return <SignIn collapsed={collapsed} />
   const picture = state.kind === 'ready' ? state.profile.avatar : null
   const name = account.name || account.email

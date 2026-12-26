@@ -1,4 +1,4 @@
-import { NAMING_LEVELS } from '@/shared/lib/music'
+import { NAMING_LEVELS, KEYBOARD_SOUNDS } from '@/shared/lib/music'
 import { BAR_SURFACES, DEFAULT_BARS, normaliseBar, type Bars } from './bars'
 import { SETTINGS_STEPS } from './steps'
 import type { StoreApi } from 'zustand/vanilla'
@@ -203,6 +203,7 @@ function soundSettings(value: unknown): SoundSettings {
     ),
     recording: isVolume(saved.recording) ? saved.recording : DEFAULT_SOUND.recording,
     click: isVolume(saved.click) ? saved.click : DEFAULT_SOUND.click,
+    keyboard: KEYBOARD_SOUNDS.find((each) => each === saved.keyboard) ?? DEFAULT_SOUND.keyboard,
     room: isRoom(saved.room) ? saved.room : DEFAULT_SOUND.room,
     tuning: isTuning(saved.tuning) ? saved.tuning : DEFAULT_SOUND.tuning,
   }

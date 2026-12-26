@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type AppPlace, cn, isAtOrUnder, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
@@ -41,9 +41,10 @@ const TABS: readonly Tab[] = [
 
 export function TabBar({ keep }: { keep: boolean }) {
   const { t } = useTranslation('common')
-  const { pathname, searchStr } = useShownLocation()
+  const { pathname } = useLocation()
+  const { pathname: shown, searchStr } = useShownLocation()
   const exploring = new URLSearchParams(searchStr).get('view') === 'explore'
-  const away = !keep && (exploring || !TABS.some(({ to }) => to === pathname))
+  const away = !keep && (exploring || !TABS.some(({ to }) => to === shown))
   return (
     <nav
       aria-label={t('nav.label')}

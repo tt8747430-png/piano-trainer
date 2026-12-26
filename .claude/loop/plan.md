@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [video2-slur-drag], then [video2-beam-drag] and [video2-toast]
-- Reached: Chords, its piano panel and the menus fixed; slur dragging next
+- Item: [video2-panels], [video-editor-tools], [video-editor-bottom]
+- Reached: sign-in, MIDI, settings done; the player's tabs and the editor's panels next
 - Checklist: Fix what the videos show
-- Steps: Fix tooltips, 3D views and Explore (0%); Redo the left bar and All songs (0%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (0%); Redo Sign in, MIDI and Settings (0%); Redo the Player's tabs and editor's panels (0%); Release everything to main (0%)
+- Steps: Fix tooltips, 3D views and Explore (0%); Redo the left bar and All songs (0%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (0%); Release everything to main (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -187,14 +187,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [video-explore] A song listed in Explore opens; "no longer in the Public library" only when it is true
 - [x] [video2-chord-buttons] Chords on the laptop: Spacing, Play chord and Hands leave the floating bar for a place beside the chord
 - [x] [video2-menu-hover] A menu's highlight fills its row: no white space left around it (Rename… in Versions)
-- [ ] [video2-panels] The player's Versions, View and Audio panels and all they hold, redone (contents and look)
-- [ ] [drag-handles] The round drag handles on the score (slur, tie, hairpin, stem, beam, text) replaced with one better family, after Dorico and MuseScore
-- [ ] [video2-toast] The large message at the bottom (the beam one) small and near its place
-- [ ] [video-metronome] The metronome button shows which state it is in (three clicks, one icon today)
 - [x] [video-songs] All songs on the laptop: New in the bar instead of a floating button, the order of controls, New song and Record windows made for a laptop
-- [ ] [video-sign-in] Sign in as other apps do it, not a page inside the app's shell
-- [ ] [video-midi] MIDI keyboard: the picker's hover and order, None that can be changed back, and settings a learner understands (background, controllers, softest note, app's sound, timing, commands)
-- [ ] [video-settings] Settings on the laptop: no phone-only pages (Selection toolbar, Swipe actions), clearer Computer keyboard, shortcuts, Notes and Appearance
 - [ ] [video-editor-tools] The editor's left side: three columns into one clear one; modes, switches and actions told apart
 - [ ] [video-editor-bottom] The editor's Keyboard and Properties row and the properties themselves, refactored after Dorico and others
 - [ ] [fingerings] Check and improve the fingering of every song: playable by a hand, by the fingering research, wrong ones fixed, missing ones added; as content data with a backup

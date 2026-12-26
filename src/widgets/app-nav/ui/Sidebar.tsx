@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import {
   Maximize,
   PanelLeftClose,
@@ -8,15 +8,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  cn,
-  isAt,
-  isAtOrUnder,
-  OPEN_PLAINLY,
-  setFocusMode,
-  useSearchPalette,
-  useShownLocation,
-} from '@/shared/lib'
+import { cn, isAt, isAtOrUnder, OPEN_PLAINLY, setFocusMode, useSearchPalette } from '@/shared/lib'
 import { comboKeys, keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
 import { Kbd } from '@/shared/ui/primitives/kbd'
 import {
@@ -79,7 +71,7 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
   const { t } = useTranslation(['common', 'songs'])
   const mac = useShortcutsPlatform()
   const palette = useSearchPalette()
-  const pathname = useShownLocation().pathname
+  const pathname = useLocation().pathname
   const exploring = useExploring()
   const toggleLabel = t(folded ? 'nav.open' : 'nav.collapse')
   const look = placeLook(folded)

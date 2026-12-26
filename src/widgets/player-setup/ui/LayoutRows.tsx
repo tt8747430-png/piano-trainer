@@ -47,7 +47,7 @@ export function LayoutRows({
   const hasPiano = players.some((player) => player.id === PIANO)
   const own = players.filter((player) => player.id !== PIANO)
   return (
-    <div className="flex flex-col border-b border-border pb-1">
+    <div className="flex flex-col">
       {onLayout ? (
         <LayoutRow label={t('parts.layout')}>
           <Picker

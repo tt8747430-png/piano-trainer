@@ -1,5 +1,5 @@
 import { hasFinePointer } from '@/shared/lib/pointers'
-import type { Midi } from '@/shared/lib/music'
+import type { KeyboardSound, Midi } from '@/shared/lib/music'
 import { pageTicker, steadyTicker, type Ticker } from '@/shared/lib/ticker'
 import {
   SOFT_GAIN,
@@ -550,6 +550,7 @@ export function createWebAudioOutput({
   let unwatch: (() => void) | null = null
 
   let cents = 0
+  let keyboard: KeyboardSound = 'piano'
   let lean = false
   const openContext = (): AudioContext | null => {
     if (context?.state === 'closed') renew()
@@ -559,7 +560,13 @@ export function createWebAudioOutput({
         context.onstatechange = wake
         void recorded.ready(context)
         samples = loadSamples(context)
-        instruments = createInstruments(context, samples, outputOf(context), () => cents)
+        instruments = createInstruments(
+          context,
+          samples,
+          outputOf(context),
+          () => cents,
+          () => keyboard,
+        )
         setRoom(context, lean ? 'off' : room)
       }
     }
@@ -653,7 +660,7 @@ export function createWebAudioOutput({
     const ended = () => voices.delete(voice)
     let voice: Voice
     if (sound.kind === 'note') {
-      const instrument = sound.instrument ?? 'piano'
+      const instrument = sound.instrument ?? keyboard
       const string = `${instrument}:${sound.midi}`
       const ringing = strings.get(string)
       if (ringing && ringing.end > at && voices.has(ringing.voice)) dampedAt(ringing.voice, at)
@@ -720,7 +727,9 @@ export function createWebAudioOutput({
       if (heldBack(audio)) void audio.resume().catch(none)
       const level = soft ? SOFT_GAIN : 1
       const out = soft ? softTone(audio, key) : outputOf(audio)
-      const sampled = instruments?.note('piano', key, gain, audio.currentTime, level, out)
+      const sampled =
+        instruments?.note(keyboard, key, gain, audio.currentTime, level, out) ??
+        instruments?.note('piano', key, gain, audio.currentTime, level, out)
       held.set(
         key,
         sampled ? recordedVoice(sampled, none) : holdNote(audio, key, gain * level, out),
@@ -749,6 +758,10 @@ export function createWebAudioOutput({
     tune(hz) {
       cents = centsFrom(hz)
     },
+    keyboard(next) {
+      keyboard = next
+      void instruments?.warmKeyboard()
+    },
     async bounce(sounds, seconds, gain = () => 1) {
       const live = openContext()
       const loader = samples
@@ -759,7 +772,13 @@ export function createWebAudioOutput({
         live.sampleRate,
       )
       setRoom(offline, room)
-      const band = createInstruments(offline, loader, outputOf(offline), () => cents)
+      const band = createInstruments(
+        offline,
+        loader,
+        outputOf(offline),
+        () => cents,
+        () => keyboard,
+      )
       await band.need(sounds)
       let missed = 0
       const strike = (sound: Sound) => {
@@ -767,7 +786,7 @@ export function createWebAudioOutput({
         if (level <= 0) return
         if (sound.kind === 'note') {
           const voice = band.note(
-            sound.instrument ?? 'piano',
+            sound.instrument ?? keyboard,
             sound.midi,
             sound.velocity,
             sound.at,
@@ -806,6 +825,7 @@ export function createWebAudioOutput({
         await audio.resume().catch(none)
       }
       void instruments?.warm()
+      void instruments?.warmKeyboard()
       if (audio) await within(recorded.ready(audio), SOUNDS_WAIT)
     },
     prime() {

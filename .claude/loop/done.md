@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [video2-panels] The player's Versions, View and Audio panels and all they hold, redone (contents and look)
 - [x] [video2-beam-drag] Pulling a beam or a stem to join notes: works or explains itself in place; Undo looks right; how to make eighths is plain
 - [x] [video2-slur-drag] A slur's ends and middle move freely, as in MuseScore; it looks right after Undo
 - [x] [video2-piano-panel] Chords: the piano button closes the panel it opened; the Seat/Above move quicker with more life; Sound never leads to Storage and backup
@@ -555,3 +556,9 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [step-strip] The lesson step's strip on Practice pages: says what it is and how to go back, no alert blue (owner, 2026-12-25)
 - [x] [check-buttons] The check's and drills' answer buttons: one clear main action, the others quiet (owner, 2026-12-25)
 - [x] [sideways-sweep] Every kind of page on a phone turned on its side: nothing covered by floating buttons, no needless scroll (2026-12-25: 30 kinds of pages seen at 844x390; nothing further to fix)
+- [x] [drag-handles] The round drag handles on the score (slur, tie, hairpin, stem, beam, text) replaced with one better family, after Dorico and MuseScore
+- [x] [video-metronome] The metronome button shows which state it is in (three clicks, one icon today)
+- [x] [video2-toast] The large message at the bottom (the beam one) small and near its place
+- [x] [video-sign-in] Sign in as other apps do it, not a page inside the app's shell
+- [x] [video-midi] MIDI keyboard: the picker's hover and order, None that can be changed back, and settings a learner understands (background, controllers, softest note, app's sound, timing, commands)
+- [x] [video-settings] Settings on the laptop: no phone-only pages (Selection toolbar, Swipe actions), clearer Computer keyboard, shortcuts, Notes and Appearance

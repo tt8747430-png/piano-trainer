@@ -1,4 +1,4 @@
-import type { Midi } from '@/shared/lib/music'
+import type { KeyboardSound, Midi } from '@/shared/lib/music'
 import type { PedalKind, RecordingPlay, Sound } from '@/shared/lib/schedule'
 
 export type SoundGain = (sound: Sound) => number
@@ -27,6 +27,7 @@ export interface AudioOutput {
   room(room: Room): void
   lean(on: boolean): void
   tune(hz: number): void
+  keyboard(sound: KeyboardSound): void
   loadRecording(src: string): void
   playRecording(src: string, play: RecordingPlay, volume?: () => number): void
   now(): number

@@ -1,4 +1,4 @@
-import type { NamingLevel } from '@/shared/lib/music'
+import type { KeyboardSound, NamingLevel } from '@/shared/lib/music'
 import type { Bars } from './bars'
 import { isLocale, type Locale } from '@/shared/i18n/locale'
 import type { Inversion, MiddleCName, NoteNaming } from '@/shared/lib/music'
@@ -46,6 +46,7 @@ export interface SoundSettings {
   readonly pans: Readonly<Partial<Record<StaffId, number>>>
   readonly recording: number
   readonly click: number
+  readonly keyboard: KeyboardSound
   readonly room: Room
   readonly tuning: number
 }
@@ -335,6 +336,7 @@ export const DEFAULT_SOUND: SoundSettings = {
   pans: {},
   recording: 100,
   click: 100,
+  keyboard: 'piano',
   room: 'off',
   tuning: TUNING.standard,
 }

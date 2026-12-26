@@ -14,8 +14,6 @@
   "print": "Print",
   "songMenu": "Song",
   "views": {
-    "title": "Views",
-    "options": "{{view}} options",
     "onThePage": "On the page",
     "whileEditing": "While editing",
     "backToPlayhead": "Back to the music",
@@ -93,7 +91,8 @@
     "differ_one": "{{count}} bar differs",
     "differ_other": "{{count}} bars differ",
     "showChanged": "Mark changed bars",
-    "noDifference": "No bars differ"
+    "noDifference": "No bars differ",
+    "about": "Keep several arrangements of one song: an easier one, another key, your own changes. The original stays as it is."
   },
   "tuner": {
     "title": "Tuner",
@@ -435,7 +434,6 @@
   "audio": {
     "test": "Test sound of {{part}}",
     "room": "Room",
-    "tuning": "Tuning",
     "concertPitch": "Concert pitch",
     "pitchA": "A = {{hz}} Hz",
     "lower": "Lower",
@@ -452,7 +450,6 @@
     "voiceOf": "{{part}}, voice {{n}}",
     "solo": "Solo {{part}}",
     "mute": "Mute {{part}}",
-    "halfMute": "Half mute {{part}}",
     "unmute": "Unmute {{part}}",
     "level": "{{part}} volume",
     "pan": "{{part}} pan",
@@ -502,7 +499,17 @@
       "kept_one": "Live tempo kept · bar {{count}}",
       "kept_other": "Live tempo kept · bars 1–{{count}}",
       "tooFew": "Tap at least two beats",
-      "cleared": "Live tempo cleared"
+      "cleared": "Live tempo cleared",
+      "info": "Tap Space along with the music, and it plays back at the tempo you tapped."
+    },
+    "sound": "Acoustics",
+    "more": "Pan and voices: {{part}}",
+    "keyboard": "Instrument",
+    "keyboards": {
+      "piano": "Piano",
+      "electricPiano": "Electric piano",
+      "organ": "Organ",
+      "churchOrgan": "Church organ"
     }
   },
   "rail": {
