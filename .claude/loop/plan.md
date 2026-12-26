@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Drills and Check in Russian at 320 and 360 px
-- Reached: Suite clean on 31a62ccc6 (2872 passed): ready for main, waits only for the owner's yes. Now sweeping drills and Check in Russian on narrow phones
-- Checklist: Engrave the drills' answer staff
-- Steps: See what the hand-drawn strip shows (100%); Draw it with the app's engraver (100%); Test it and try it in the browser (100%)
+- Item: [screens-afresh] Runs, tools and results in Russian at 320 px
+- Reached: Drills and Check fit in Russian at 320, 360 and 375 px (own tests, types, lint, build clean). Full suite last clean on 31a62ccc6; run it again before main, which waits for the owner's yes. Next: the runs, tools and results the same way
+- Checklist: Fit long Russian names on narrow phones
+- Steps: Find why the words don't wrap (0%); Fix the question and the answer buttons (0%); Check every scale name at 320 px (100%)
 
 ## The owner's asks, verbatim (open)
 
