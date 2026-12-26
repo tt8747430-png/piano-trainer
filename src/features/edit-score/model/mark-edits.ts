@@ -720,7 +720,6 @@ export function movedInAllLayouts(draft: Draft, ref: MarkRef): Draft {
 }
 
 const STEM_REACH = 20
-const DEEPEST = 16
 const LEAN = 40
 
 const heightSet = (draft: Draft, ref: MarkRef, y: number, scope: MoveScope): Draft =>
@@ -731,7 +730,7 @@ const within = (by: number, least: number, most: number): number =>
 
 export function arched(draft: Draft, ref: MarkRef, to: Offset, scope: MoveScope): Draft {
   if (ref.kind !== 'slur') return draft
-  const shape = { x: Math.round(within(to.x, -LEAN, LEAN)), y: within(to.y, 1, DEEPEST) }
+  const shape = { x: Math.round(within(to.x, -LEAN, LEAN)), y: within(to.y, 1, FARTHEST) }
   return setOffset(draft, { ...ref, kind: 'arch' }, shape, scope)
 }
 

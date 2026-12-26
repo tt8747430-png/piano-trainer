@@ -10,12 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [main-merge] waits for the owner's yes
-- Reached: MuseScore files checked in the real MuseScore 4; opening our MusicXML in Dorico 6 and Sibelius waits for macOS Screen Recording permission for the Claude app (the owner accepted, the switch is off); meanwhile reading scores saved by Dorico and Sibelius; the merge waits for the owner's yes
+- Reached: real-browser check: stem drag and undo work; pulling a slur's middle up on the first system pushes the system down, so the handle lags the pointer; fixing that; full suites still running
 - Checklist: Fix what the videos show
 - Steps: Fix tooltips, 3D views and Explore (100%); Redo the left bar and All songs (100%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (100%); Check and improve every song's fingering (100%); Release everything to main (93%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-26; local session) "and you didn't refactor the lower statatusbar, and not everything under the ties sections and articulations section is understandable and why does it or doesnt work, and the buttons in the right pallete also dont look right correct i dont know, it doesnt feel correct with these buttons just like floating there, refactor this also" (Queue: [editor-status-bar], [editor-notes-panel], [editor-right-palette].)
 - [ ] (owner, 2026-12-26; local session) "save this rule to use also the browser extensin adn maybe also record video or screen when needed" (Saved in CLAUDE.md, Learned rules, and in memory.)
 - [ ] (owner, 2026-12-26; local session) "why dont you use the browser extension when neeeded" (Read as: anything with a screen is checked in the owner's real Chrome through the extension, not only headless. First: the stem and slur dragging with two voices.)
 - [ ] (owner, 2026-12-26; local session) "continue" + "i accept" (Sent while the permission window for opening Dorico and Sibelius was up. Read as: yes to opening those two apps. Not read as the yes for the merge to main; asked again.)

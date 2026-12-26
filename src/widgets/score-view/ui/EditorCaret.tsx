@@ -12,23 +12,14 @@ import {
 } from '@/shared/ui/score'
 import { CaretShown } from '../model/caret-shown'
 import { staffOfLayer } from '../model/system-music'
+import { uprightScrollerOf } from '../model/upright-scroller'
 import { closestOf, SLOT_HOOK } from '@/shared/lib'
 
 const CLEAR = 16
 const AHEAD = 1 / 8
 
-function scrollerOf(element: HTMLElement): HTMLElement | null {
-  const line = element.closest(SLOT_HOOK.is('sheet-system'))
-  for (let box = line?.parentElement; box; box = box.parentElement) {
-    const { overflowY } = getComputedStyle(box)
-    if ((overflowY === 'auto' || overflowY === 'scroll') && box.scrollHeight > box.clientHeight)
-      return box
-  }
-  return null
-}
-
 function revealUpright(band: HTMLElement, opening: boolean) {
-  const scroller = scrollerOf(band)
+  const scroller = uprightScrollerOf(band)
   if (!scroller) return
   const box = band.getBoundingClientRect()
   const view = scroller.getBoundingClientRect()

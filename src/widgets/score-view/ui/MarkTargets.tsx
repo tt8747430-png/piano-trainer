@@ -19,6 +19,7 @@ import { DragHandle } from './DragHandle'
 import { HairpinGrip, type Wedge } from './HairpinGrip'
 import { ScoreTarget } from './ScoreTarget'
 import { around, reaching } from '../model/target-box'
+import { useHeldStaff } from '../model/use-held-staff'
 import { useTouchTarget } from './use-touch-target'
 
 export interface SheetMarks {
@@ -162,6 +163,7 @@ export function MarkTargets({
   const { t } = useTranslation('editor')
   const [guides, setGuides] = useState<TextGuides | null>(null)
   const least = useTouchTarget()
+  const { hold, release } = useHeldStaff(layout)
   const [touch] = useState(() => !hasFinePointer())
   const nameOf = (kind: string) => {
     const articulation = articulationOf(kind)
@@ -281,6 +283,7 @@ export function MarkTargets({
       const half = spaceOf(layout) / 2
       let held = false
       let joined = false
+      hold(event.currentTarget, mark.staff, zoom)
       followDrag(
         (event) => {
           const dx = (event.clientX - x) / zoom
@@ -290,6 +293,7 @@ export function MarkTargets({
           joined = placeNow(start.along + dx / half, start.by - dy / half, joined) || joined
         },
         () => undefined,
+        release,
       )
       return
     }
@@ -339,6 +343,7 @@ export function MarkTargets({
       const start = marks.slurEndOf(end)
       let at = start
       let joins = false
+      hold(event.currentTarget, mark.staff, zoom)
       followDrag(
         (event) => {
           const to = {
@@ -350,6 +355,7 @@ export function MarkTargets({
           at = to
         },
         () => undefined,
+        release,
       )
       return
     }
@@ -391,6 +397,7 @@ export function MarkTargets({
     const width = Math.max(1, mark.right - mark.left)
     let at: Offset = { x: start.x, y: moveStepped(depth) }
     let joins = false
+    hold(event.currentTarget, mark.staff, zoom)
     followDrag(
       (event) => {
         const to = {
@@ -402,6 +409,7 @@ export function MarkTargets({
         at = to
       },
       () => undefined,
+      release,
     )
   }
   const openField = (mark: Marked) => () => {

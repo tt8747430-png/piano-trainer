@@ -8,6 +8,10 @@ export const RevealContext = createContext<((revealed: Revealed) => void) | null
 
 export const useCanvasReveal = () => useContext(RevealContext)
 
+export const ShiftContext = createContext<((down: number) => void) | null>(null)
+
+export const useCanvasShift = () => useContext(ShiftContext)
+
 export const FollowPlayheadContext = createContext(true)
 
 export const useFollowPlayhead = () => useContext(FollowPlayheadContext)

@@ -29,7 +29,7 @@ import {
   zoomStop,
 } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
-import { RevealContext, type Revealed } from './canvas-reveal'
+import { RevealContext, type Revealed, ShiftContext } from './canvas-reveal'
 import { SheetPill } from './SheetPill'
 import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
@@ -109,6 +109,13 @@ export function PageCanvas({
       )
     },
     [show, screen.width, screen.height, right, bottom],
+  )
+  const shift = useCallback(
+    (down: number) => {
+      moved.current = true
+      show({ ...view.current, y: view.current.y + down })
+    },
+    [show],
   )
   const revealed = useRef<Element | null>(null)
   const revealElement = useCallback(
@@ -327,7 +334,9 @@ export function PageCanvas({
     >
       <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
         <RevealContext value={revealElement}>
-          <CanvasScale value={zoom}>{children}</CanvasScale>
+          <ShiftContext value={shift}>
+            <CanvasScale value={zoom}>{children}</CanvasScale>
+          </ShiftContext>
         </RevealContext>
       </div>
       {tools ? <SheetPill covered={covered}>{tools}</SheetPill> : null}
