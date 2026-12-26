@@ -53,7 +53,7 @@ export function GlossaryPage() {
               >
                 <h2
                   id={`${letterId(letter)}-heading`}
-                  className="mt-8 border-b border-(--hairline) pb-1 font-display text-5xl leading-none font-semibold text-muted-foreground/60"
+                  className="mt-8 border-b border-(--hairline) pb-1 font-display text-5xl leading-none font-semibold text-muted-foreground"
                 >
                   {letter}
                 </h2>

@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 const BOX =
-  'box-border w-full rounded-thumb border-0 bg-card px-3 text-base text-foreground line-out outline-none placeholder:text-muted-foreground/60'
+  'box-border w-full rounded-thumb border-0 bg-card px-3 text-base text-foreground line-out outline-none placeholder:text-muted-foreground'
 
 export function DialogField({
   label,
