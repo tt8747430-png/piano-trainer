@@ -45,7 +45,7 @@ export function PatternPieces({
   usePlayKey(play)
   return (
     <FloatingActions>
-      <FloatingPieces label={t('practice:transport')}>
+      <FloatingPieces label={t('practice:transport')} compact>
         <FloatingPiece
           label={t('player:loop')}
           caption={t('player:loop')}
@@ -63,7 +63,6 @@ export function PatternPieces({
           menuLabel={menuLabel}
           menu={menu}
         />
-        <span aria-hidden />
       </FloatingPieces>
     </FloatingActions>
   )

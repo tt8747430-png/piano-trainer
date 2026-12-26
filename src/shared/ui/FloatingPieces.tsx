@@ -8,11 +8,11 @@ import { Button } from './primitives/button'
 
 export function FloatingPieces({
   label,
-  tool = false,
+  compact = false,
   children,
 }: {
   label: string
-  tool?: boolean
+  compact?: boolean
   children: ReactNode
 }) {
   return (
@@ -20,8 +20,8 @@ export function FloatingPieces({
       label={label}
       data-slot="floating-pieces"
       className={cn(
-        'not-in-bar:glass not-in-bar:rounded-pill not-in-bar:p-1 not-in-bar:landscape-phone:rounded-sheet not-in-bar:large-text:rounded-sheet large-text:flex large-text:flex-wrap large-text:justify-center landscape-phone:flex landscape-phone:w-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-1 landscape-phone:[&>span:empty]:hidden in-bar:mx-0 in-bar:flex in-bar:w-auto in-bar:gap-2 in-bar:[&>span:empty]:hidden',
-        tool
+        'not-in-bar:glass not-in-bar:rounded-pill not-in-bar:p-1 not-in-bar:landscape-phone:rounded-sheet not-in-bar:large-text:rounded-sheet large-text:flex large-text:flex-wrap large-text:justify-center landscape-phone:flex landscape-phone:w-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-1 in-bar:mx-0 in-bar:flex in-bar:w-auto in-bar:gap-2',
+        compact
           ? 'mx-auto flex items-center justify-center gap-1'
           : 'pointer-events-none! grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
       )}

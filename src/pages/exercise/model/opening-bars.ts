@@ -1,5 +1,5 @@
 import type { Performance } from '@/shared/lib/arrangement'
-import type { TimedMusic } from '@/shared/lib/notation'
+import { notate, type Measure, type Score, type TimedMusic } from '@/shared/lib/notation'
 
 function barsBetween(performance: Performance, from: number, to: number): TimedMusic {
   const start = performance.bars[from]?.startTick ?? 0
@@ -26,17 +26,58 @@ function barsBetween(performance: Performance, from: number, to: number): TimedM
 
 interface OpeningSystem {
   readonly music: TimedMusic
+  readonly score: Score
   readonly from: number
+}
+
+type Staff = 'treble' | 'bass'
+
+const CLEF_ROOM = 40
+const NOTE_ROOM = 16
+const CHORD_FROM = 2
+const CHORD_ROOM = 28
+const SIGN_ROOM = 12
+
+function barRoom(bar: Measure, staff: Staff): number {
+  const places = new Map<number, number>()
+  for (const { events } of bar.staves[staff] ?? [])
+    for (const event of events) {
+      if (event.kind !== 'notes') continue
+      const signed = event.notes.some((each) => each.accidental !== null)
+      const wide =
+        (event.notes.length > CHORD_FROM ? CHORD_ROOM : NOTE_ROOM) + (signed ? SIGN_ROOM : 0)
+      places.set(event.tick, Math.max(places.get(event.tick) ?? 0, wide))
+    }
+  return [...places.values()].reduce((sum, wide) => sum + wide, 0)
 }
 
 export function openingSystems(
   performance: Performance,
-  count: number,
-  perSystem: number,
+  {
+    count,
+    perSystem,
+    room,
+    staff,
+  }: {
+    readonly count: number
+    readonly perSystem: number
+    readonly room: number
+    readonly staff: Staff
+  },
 ): readonly OpeningSystem[] {
   const last = Math.min(count, performance.bars.length)
-  const systems: OpeningSystem[] = []
-  for (let from = 0; from < last; from += perSystem)
-    systems.push({ music: barsBetween(performance, from, Math.min(from + perSystem, last)), from })
-  return systems
+  const systemsOf = (bars: number) => {
+    const systems: OpeningSystem[] = []
+    for (let from = 0; from < last; from += bars) {
+      const music = barsBetween(performance, from, Math.min(from + bars, last))
+      systems.push({ music, score: notate(music), from })
+    }
+    return systems
+  }
+  const together = systemsOf(perSystem)
+  const fits = together.every(
+    ({ score }) =>
+      score.measures.reduce((sum, bar) => sum + barRoom(bar, staff), CLEF_ROOM) <= room,
+  )
+  return fits ? together : systemsOf(1)
 }

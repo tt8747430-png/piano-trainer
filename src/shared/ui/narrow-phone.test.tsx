@@ -114,7 +114,7 @@ it.each(WIDTHS)('keeps the play dock on a screen %i px wide', async (width) => {
           H
         </FloatingPiece>
       </FloatingPieces>
-      <FloatingPieces label="Jam" tool>
+      <FloatingPieces label="Jam" compact>
         <FloatingPiece label="Options" caption="Параметры">
           O
         </FloatingPiece>

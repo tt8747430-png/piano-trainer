@@ -296,7 +296,7 @@ export function RowPlay({
   if (variant === 'pieces' && menu && menuLabel)
     return (
       <FloatingActions>
-        <FloatingPieces label={t('practice:transport')}>
+        <FloatingPieces label={t('practice:transport')} compact={!practise}>
           <FloatingPiece
             label={t('player:loop')}
             caption={t('player:loop')}
@@ -322,9 +322,7 @@ export function RowPlay({
             >
               <KeysIcon aria-hidden />
             </FloatingPieceLink>
-          ) : (
-            <span aria-hidden />
-          )}
+          ) : null}
         </FloatingPieces>
       </FloatingActions>
     )

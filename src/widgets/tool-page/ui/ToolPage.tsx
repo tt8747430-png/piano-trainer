@@ -116,7 +116,7 @@ export function ToolPage({
         <FloatingActions>
           {dial}
           {play ? (
-            <FloatingPieces label={title} tool>
+            <FloatingPieces label={title} compact>
               {bar}
               <FloatingPlayPiece
                 label={play.label}

@@ -25,7 +25,6 @@ import { localText, useLocale } from '@/shared/i18n'
 import { START_PLAYING, useElementSize, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { keysAround, midiOf, noteParam, printedNote, type Hand } from '@/shared/lib/music'
-import { notate } from '@/shared/lib/notation'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import {
   BackButton,
@@ -85,13 +84,13 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
     () => firstPosition(performance, shownHand, midiOf(choice.root, 4) % 12),
     [performance, shownHand, choice.root],
   )
+  const scale = Math.min(MAX_SCALE, width / STAFF_WIDTH)
+  const staff = shownHand === 'lh' ? 'bass' : 'treble'
+  const room = width > 0 ? width / scale : STAFF_WIDTH
   const systems = useMemo(
     () =>
-      openingSystems(performance, OPENING_BARS, BARS_A_SYSTEM).map((system) => ({
-        ...system,
-        score: notate(system.music),
-      })),
-    [performance],
+      openingSystems(performance, { count: OPENING_BARS, perSystem: BARS_A_SYSTEM, room, staff }),
+    [performance, room, staff],
   )
   const shownBars = Math.min(OPENING_BARS, performance.bars.length)
   const group = exerciseGroupName(exercise.group, locale)
@@ -150,8 +149,8 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                       <TappableStaff
                         music={system.music}
                         score={system.score}
-                        staff={shownHand === 'lh' ? 'bass' : 'treble'}
-                        scale={Math.min(MAX_SCALE, width / STAFF_WIDTH)}
+                        staff={staff}
+                        scale={scale}
                         fill={width}
                         firstBar={system.from + 1}
                         continues={system.from > 0}
@@ -300,10 +299,8 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
         </div>
       </div>
       <FloatingActions>
-        <FloatingPieces label={t('practice:transport')}>
-          {exercise.options.oneKey ? (
-            <span aria-hidden />
-          ) : (
+        <FloatingPieces label={t('practice:transport')} compact={exercise.options.oneKey}>
+          {exercise.options.oneKey ? null : (
             <KeyPicker
               label={t('practice:exercisePage.key')}
               value={musicKey}
