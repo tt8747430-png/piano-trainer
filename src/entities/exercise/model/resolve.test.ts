@@ -17,7 +17,7 @@ const exerciseIn = (root: Exercise['fields']['root']): Exercise => ({
   tempo: 60,
   swing: 'straight',
   options: {},
-  fields: { root, tonality: true, kind: ['major', 'natural'], quality: ['maj', 'min'] },
+  fields: { root, tonality: true, kind: ['major', 'natural'], quality: true },
   own: {},
 })
 
