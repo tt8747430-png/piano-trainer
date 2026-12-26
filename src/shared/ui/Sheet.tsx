@@ -146,7 +146,7 @@ export function Sheet({
     )
   return (
     <Drawer
-      showSwipeHandle={!panel}
+      showSwipeHandle={!laptop}
       swipeDirection={panel ? 'right' : 'down'}
       modal={!panel}
       {...(open === undefined ? {} : { open })}
