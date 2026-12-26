@@ -381,10 +381,9 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     play() {
       void audio.unlock()
       setRhythmRun(null)
-      const sampled = sampledSounds(state.performance)
-      if (sampled.length === 0) return dispatch({ type: 'play' })
       const ask = ++asked.current
-      void audio.need(sampled).then(() => {
+      const sampled = sampledSounds(state.performance)
+      void Promise.all([audio.soundsReady(), audio.need(sampled)]).then(() => {
         if (asked.current === ask) dispatch({ type: 'play' })
       })
     },

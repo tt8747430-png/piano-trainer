@@ -43,7 +43,7 @@ it('holds a Play for the small piano, and no longer than a moment', async () => 
       createSampleLoader({ context, fetchBytes: () => new Promise(() => undefined) }),
   })
   const asked = performance.now()
-  await output.pianoReady()
+  await output.soundsReady()
   expect(performance.now() - asked).toBeGreaterThan(250)
   expect(performance.now() - asked).toBeLessThan(1000)
 })

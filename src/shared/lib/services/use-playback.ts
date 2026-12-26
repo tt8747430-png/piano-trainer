@@ -40,7 +40,7 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
     (id: Id, sounds: readonly Sound[]) => {
       const ask = ++asked.current
       if (!sounds.some((sound) => sound.kind === 'note')) return begin(id, sounds)
-      void Promise.all([audio.pianoReady(), audio.need(sampledNotes(sounds))]).then(() => {
+      void Promise.all([audio.soundsReady(), audio.need(sampledNotes(sounds))]).then(() => {
         if (asked.current === ask) begin(id, sounds)
       })
     },

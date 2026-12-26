@@ -453,7 +453,7 @@ const RENEW_WATCHES = 4
 const WATCH_FULL = 0.75
 
 const SOUNDS_WAIT = 1500
-const LIGHT_PIANO_WAIT = 300
+const FIRST_SOUND_WAIT = 300
 
 function within(promise: Promise<void>, ms: number): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -847,9 +847,14 @@ export function createWebAudioOutput({
       lookahead.add(sounds, start, gain, pan)
       return keys.add(sounds, start)
     },
-    async pianoReady() {
-      startContext()
-      if (instruments) await within(instruments.warmLight(), LIGHT_PIANO_WAIT)
+    async soundsReady() {
+      const audio = startContext()
+      if (!audio || !instruments) return
+      const ready = Promise.all([recorded.ready(audio), instruments.warmLight()])
+      await within(
+        ready.then(() => undefined),
+        FIRST_SOUND_WAIT,
+      )
     },
     async need(sounds) {
       if (sounds.length === 0) return
