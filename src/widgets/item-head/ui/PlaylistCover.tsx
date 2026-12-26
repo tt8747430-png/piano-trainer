@@ -32,7 +32,7 @@ export function PlaylistCover({
             <IncipitStaff
               key={`${entry.id}-${index}`}
               entry={entry}
-              className="size-full rounded-mark"
+              className="h-auto w-full self-stretch rounded-mark"
             />
           ))}
         </span>
