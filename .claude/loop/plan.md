@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [same-start-slurs] two slurs from one note, each selectable; [main-merge] waits for the owner's yes
-- Reached: slurs from grace notes built, tested, pushed; next: [same-start-slurs]
+- Item: [main-merge] waits for the owner's yes
+- Reached: full suites and lint passed on 6ad77e1db (1,977 unit, every laptop and phone part); develop ready for main; only the owner's yes is missing
 - Checklist: Fix what the videos show
-- Steps: Fix tooltips, 3D views and Explore (100%); Redo the left bar and All songs (100%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (100%); Check and improve every song's fingering (100%); Release everything to main (80%)
+- Steps: Fix tooltips, 3D views and Explore (100%); Redo the left bar and All songs (100%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (100%); Check and improve every song's fingering (100%); Release everything to main (90%)
 
 ## The owner's asks, verbatim (open)
 
