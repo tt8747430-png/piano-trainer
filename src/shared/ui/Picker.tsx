@@ -148,7 +148,7 @@ function Shell({
         <ChevronsUpDown
           aria-hidden
           className={cn(
-            'size-4 shrink-0 text-muted-foreground',
+            'ms-auto size-4 shrink-0 text-muted-foreground',
             look === 'quiet' && 'text-foreground opacity-55',
           )}
         />
@@ -200,6 +200,18 @@ function Shell({
   )
 }
 
+function OptionFace<V extends OptionValue>({ option }: { option: Option<V> }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2 large-text:flex-wrap large-text:gap-y-0">
+      {option.icon}
+      <span>{option.label}</span>
+      {option.detail ? (
+        <span className="min-w-0 wrap-break-word text-muted-foreground">{option.detail}</span>
+      ) : null}
+    </span>
+  )
+}
+
 export function PickerList<V extends OptionValue>({
   label,
   groups,
@@ -225,19 +237,7 @@ export function PickerList<V extends OptionValue>({
             selected: chosen(option.value),
             ...(option.reason === undefined ? {} : { disabled: true }),
             name: optionName(option),
-            content: content ? (
-              content(option)
-            ) : (
-              <span className="flex min-w-0 items-center gap-2 large-text:flex-wrap large-text:gap-y-0">
-                {option.icon}
-                <span>{option.label}</span>
-                {option.detail ? (
-                  <span className="min-w-0 wrap-break-word text-muted-foreground">
-                    {option.detail}
-                  </span>
-                ) : null}
-              </span>
-            ),
+            content: content ? content(option) : <OptionFace option={option} />,
             onChoose: () => onChoose(option.value),
           })),
         }))}
@@ -256,7 +256,7 @@ export function Picker<V extends OptionValue>(props: PickerProps<V>) {
   if (props.multiple) {
     const { value, onChange, none } = props
     const picked = all.filter((option) => value.includes(option.value))
-    const said = picked.map((option) => option.short ?? option.label).join(' ')
+    const said = picked.map((option) => option.short ?? option.label).join(', ')
     return (
       <Shell {...props} face={said || none} spoken={said || (none ?? '')}>
         {({ start }) => (
@@ -272,7 +272,7 @@ export function Picker<V extends OptionValue>(props: PickerProps<V>) {
                     key: String(option.value),
                     selected: value.includes(option.value),
                     name: optionName(option),
-                    content: option.label,
+                    content: <OptionFace option={option} />,
                     onChoose: () =>
                       onChange(
                         all
