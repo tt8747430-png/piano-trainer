@@ -1,21 +1,11 @@
 import { X } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { catalogPatterns } from '@/entities/pattern'
-import {
-  arrangePiece,
-  type ChartPiece,
-  type Moment,
-  ownChoice,
-  useSaidHeader,
-  useSheetHeadings,
-  useStaffNames,
-} from '@/entities/piece'
+import { type Moment } from '@/entities/piece'
 import { cn, LAPTOP, useListboxKeys, useMediaQuery } from '@/shared/lib'
 import { useMomentSaid } from '../model/use-moment-said'
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/primitives/dialog'
-import { SheetMusic } from './SheetMusic'
-import { useLaidOut } from './use-laid-out'
+import { WrittenMusic } from './WrittenMusic'
 
 const PAGE_VIEW = { layout: 'page', chordSymbols: true, lyrics: true, hidden: [] } as const
 
@@ -97,7 +87,12 @@ export function VersionHistory({
         <div className="flex min-h-0 flex-1">
           {laptop && chosen ? (
             <main className="flex min-w-0 flex-1 justify-center overflow-y-auto bg-muted pt-6 pb-12">
-              <MomentPage title={title} moment={chosen} />
+              <WrittenMusic
+                view={PAGE_VIEW}
+                title={title}
+                music={chosen.music}
+                washed={chosen.bars}
+              />
             </main>
           ) : null}
           <aside
@@ -160,45 +155,5 @@ export function VersionHistory({
         </div>
       </DialogContent>
     </Dialog>
-  )
-}
-
-function MomentPage({ title, moment }: { title: string; moment: Moment }) {
-  const staffNames = useStaffNames(moment.music.staves ?? [])
-  const piece = useMemo<ChartPiece>(
-    () => ({ id: 'moment', kind: 'song', title, ...moment.music }),
-    [moment, title],
-  )
-  const performance = useMemo(
-    () => arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns),
-    [piece],
-  )
-  const { format, laidOut } = useLaidOut(moment.music, 'score')
-  const headings = useSheetHeadings(piece)
-  const credits = useSaidHeader(moment.music.header)
-  return (
-    <div className="h-full w-full">
-      <SheetMusic
-        view={PAGE_VIEW}
-        title={moment.music.title ?? title}
-        credits={credits}
-        layout={format}
-        laidOut={laidOut}
-        piano={!moment.music.leadSheet}
-        staffNames={staffNames}
-        performance={performance}
-        headings={headings}
-        current={0}
-        cursor={false}
-        fingers={false}
-        names={false}
-        positions={false}
-        muted={undefined}
-        loop={null}
-        washed={moment.bars}
-        onJump={() => {}}
-        onLoopChange={() => {}}
-      />
-    </div>
   )
 }

@@ -13,8 +13,12 @@ import {
 } from '@/entities/piece'
 import { useKeyName } from '@/shared/i18n'
 import { ChordChart } from './ChordChart'
+import type { SheetViewChoice } from './SheetMusic'
+import { WrittenMusic } from './WrittenMusic'
 import { useChartPlayback } from '../model/use-chart-playback'
 import { WHOLE_SONG } from '../model/use-chart-playback'
+
+const LINES: SheetViewChoice = { layout: 'lines', chordSymbols: false, lyrics: true, hidden: [] }
 
 export function SongPreview({ song }: { song: SharedSong }) {
   const { t } = useTranslation('songs')
@@ -48,12 +52,16 @@ export function SongPreview({ song }: { song: SharedSong }) {
           {whole ? t('public.stop') : t('public.play')}
         </button>
       </div>
-      <ChordChart
-        performance={performance}
-        headings={headings}
-        playing={whole ? null : playing}
-        onBar={toggleBar}
-      />
+      {performance.chords.length > 0 ? (
+        <ChordChart
+          performance={performance}
+          headings={headings}
+          playing={whole ? null : playing}
+          onBar={toggleBar}
+        />
+      ) : (
+        <WrittenMusic view={LINES} title={song.title} music={song.music} />
+      )}
     </div>
   )
 }
