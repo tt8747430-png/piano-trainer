@@ -1,4 +1,4 @@
-import { Minimize } from 'lucide-react'
+import { Minimize, Pencil } from 'lucide-react'
 import { useContext, useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, setFocusMode, SLOT_HOOK, useFocusMode, useScrolled } from '@/shared/lib'
@@ -151,8 +151,13 @@ function EditWord({ action }: { action: EditAction }) {
   const { t } = useTranslation('common')
   if (!action.editing)
     return (
-      <Button variant="bar" className="shrink-0 px-4" onClick={action.onEdit}>
-        {action.label ?? t('editMode.edit')}
+      <Button
+        variant="bar"
+        className="shrink-0 px-4 narrow-phone:size-11 narrow-phone:px-0"
+        onClick={action.onEdit}
+      >
+        <Pencil aria-hidden className="hidden size-5 narrow-phone:block" />
+        <span className="narrow-phone:sr-only">{action.label ?? t('editMode.edit')}</span>
       </Button>
     )
   return (

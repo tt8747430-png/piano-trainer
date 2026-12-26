@@ -4,12 +4,19 @@ import { noteFromParam, noteParam, SCALE_FAMILIES, scaleKindsIn } from '@/shared
 import { Picker, NotePicker } from '@/shared/ui'
 import type { ScaleView } from '../model/scale-view'
 
+const LONG_WORD = 10
+
+const fitting = (name: string) =>
+  name.split(/[ –-]/).some((word) => word.length >= LONG_WORD)
+    ? 'max-sm:text-[min(3rem,8.4vw)]'
+    : ''
+
 export function ScaleChoice({
   scale,
   name,
   onChange,
 }: {
-  scale: ScaleView
+  scale: Pick<ScaleView, 'root' | 'kind'>
   name: string
   onChange: (change: Partial<ScaleView>) => void
 }) {
@@ -17,6 +24,7 @@ export function ScaleChoice({
   const nameScaleAfterRoot = useScaleNameAfterRoot()
   const nameScale = useScaleKindName()
   const nameTonic = useTonicName()
+  const size = fitting(nameScaleAfterRoot(scale.kind))
   return (
     <h2 aria-label={name} className="flex min-w-0 flex-wrap items-stretch gap-2">
       <NotePicker
@@ -25,6 +33,7 @@ export function ScaleChoice({
         name={nameTonic}
         value={noteFromParam(scale.root)}
         onChange={(root) => onChange({ root: noteParam(root) })}
+        className={size}
       />
       <Picker
         look="title"
@@ -39,6 +48,7 @@ export function ScaleChoice({
         }))}
         face={(kind) => nameScaleAfterRoot(kind)}
         onChange={(kind) => onChange({ kind })}
+        className={size}
       />
     </h2>
   )

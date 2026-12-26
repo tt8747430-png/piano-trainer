@@ -6,6 +6,14 @@ import { degreeNumeral, jamNumeral, jamSymbol } from '../model/jam-names'
 
 const BEATS = [1, 2, 3, 4] as const
 
+const LONG_LINE = 10
+
+const lineClass = (line: string) =>
+  cn(
+    'font-display text-5xl/[1.05] large-text:text-[8.5vw]/[1.05] font-bold whitespace-nowrap lg:text-[4rem]/[1.05]',
+    line.length > LONG_LINE && 'max-sm:text-[min(3rem,8vw)]/[1.05]',
+  )
+
 export function JamCard({
   setup,
   prompt,
@@ -34,9 +42,7 @@ export function JamCard({
       </span>
       {ready ? (
         <>
-          <span className="font-display text-5xl/[1.05] large-text:text-[8.5vw]/[1.05] font-bold whitespace-nowrap lg:text-[4rem]/[1.05]">
-            {keyName(setup.key)}
-          </span>
+          <span className={lineClass(keyName(setup.key))}>{keyName(setup.key)}</span>
           <span className="text-lg text-muted-foreground">
             {t('jam.chordCount', { count: setup.length })}
           </span>
@@ -52,9 +58,7 @@ export function JamCard({
         </>
       ) : (
         <>
-          <span className="font-display text-5xl/[1.05] large-text:text-[8.5vw]/[1.05] font-bold whitespace-nowrap lg:text-[4rem]/[1.05]">
-            {t('jam.any')}
-          </span>
+          <span className={lineClass(t('jam.any'))}>{t('jam.any')}</span>
           <span className="text-lg text-muted-foreground">
             {played
               ? t('jam.notAgain', { numeral: degreeNumeral(played.degree, setup.key) })
