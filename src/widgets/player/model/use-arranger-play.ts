@@ -87,12 +87,22 @@ export function useArrangerPlay({
     ran.current = transport.playing
   }, [transport.playing, stopLink, endsOnEnding])
 
+  const asked = useRef(0)
+  useEffect(
+    () => () => {
+      asked.current++
+    },
+    [],
+  )
   const start = (from?: BoxPlace) => {
     if (!playable) return
     early.current = []
     started.current = false
     if (!connected) {
-      transport.play(transport.looped, from)
+      const ask = ++asked.current
+      void transport.ready().then(() => {
+        if (asked.current === ask) transport.play(transport.looped, from)
+      })
       return
     }
     const startLink = (at: number, main: (at: number) => void) => {
@@ -108,6 +118,7 @@ export function useArrangerPlay({
     startLink(transport.play(transport.looped, from), () => undefined)
   }
   const stop = () => {
+    asked.current++
     transport.stop()
     link.stop()
   }

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { defaultBand } from '@/entities/piece'
 import { catalogPatterns, styleBook } from '@/entities/pattern'
 import { textToSheet } from '@/shared/lib/arrangement'
-import { bandMidi, bandSounds, writtenPiano } from './engine'
+import type { Sound } from '@/shared/lib/schedule'
+import { bandMidi, bandSounds, createChordEngine, writtenPiano } from './engine'
 
 const sheet = textToSheet('C 4/4; verse: C | Am | F | G; chorus x2: F | G | C | C')
 if (!sheet) throw new Error('no sheet')
@@ -76,6 +77,34 @@ describe('the band’s sounds', () => {
         [0, 17],
         [9, 40],
       ]),
+    )
+  })
+})
+
+describe('the band before its first beat', () => {
+  it('has its drums and bass ready, and asks for no piano recording', async () => {
+    const needed: Sound[] = []
+    const engine = createChordEngine({
+      audio: {
+        play: () => ({ from: 0, until: 0 }),
+        stop: () => undefined,
+        now: () => 0,
+        isPlaying: () => false,
+        unlock: () => Promise.resolve(),
+        soundsReady: () => Promise.resolve(),
+        need: (sounds) => {
+          needed.push(...sounds)
+          return Promise.resolve()
+        },
+      },
+      ticker: () => () => undefined,
+      plan: () => ({ sheet, style, tempo: 100, settings: defaultBand() }),
+    })
+    await engine.ready()
+    expect(needed.some((sound) => sound.kind === 'drum')).toBe(true)
+    expect(needed.some((sound) => sound.kind === 'note')).toBe(true)
+    expect(needed.some((sound) => sound.kind === 'note' && sound.instrument === 'piano')).toBe(
+      false,
     )
   })
 })

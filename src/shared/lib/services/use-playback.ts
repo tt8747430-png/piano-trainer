@@ -24,6 +24,7 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
   const asked = useRef(0)
   useEffect(
     () => () => {
+      asked.current++
       if (latest.current && audio.isPlaying(latest.current)) audio.stop()
     },
     [audio],

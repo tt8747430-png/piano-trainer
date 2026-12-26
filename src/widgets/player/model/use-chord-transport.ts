@@ -4,6 +4,7 @@ import { steadyTicker } from '@/shared/lib/ticker'
 import { createChordEngine, type BoxPlace, type PlayPlan, type TransportState } from './engine'
 
 interface ChordTransport extends TransportState {
+  ready(): Promise<void>
   play(loop?: number | null, from?: BoxPlace, at?: number): number
   stop(): void
   readonly looped: number | null
@@ -45,6 +46,7 @@ export function useChordTransport(
   }, engine.state)
   return {
     ...state,
+    ready: engine.ready,
     play: (loop = looped, from, at) =>
       engine.play({ loop, ...(from ? { from } : {}), ...(at === undefined ? {} : { at }) }),
     stop: engine.stop,

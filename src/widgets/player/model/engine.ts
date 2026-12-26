@@ -42,6 +42,7 @@ import {
 } from '@/shared/lib/music'
 import {
   gainVelocity,
+  sampledNotes,
   SWING_SHARE,
   type DrumKit,
   type KitPiece,
@@ -401,6 +402,11 @@ function mixGain(settings: SongBand, sound: Sound): number {
   return level * (settings.volume / 100)
 }
 
+const recordedSounds = (sounds: readonly Sound[]): Sound[] => [
+  ...sampledNotes(sounds),
+  ...sounds.filter((sound) => sound.kind === 'drum'),
+]
+
 export function createChordEngine({
   audio,
   ticker,
@@ -408,7 +414,10 @@ export function createChordEngine({
   onChange = () => {},
   onBar = () => {},
 }: {
-  audio: Pick<AudioOutput, 'play' | 'stop' | 'now' | 'isPlaying' | 'unlock'>
+  audio: Pick<
+    AudioOutput,
+    'play' | 'stop' | 'now' | 'isPlaying' | 'unlock' | 'need' | 'soundsReady'
+  >
   ticker: Ticker
   plan: () => PlayPlan
   onChange?: () => void
@@ -577,6 +586,10 @@ export function createChordEngine({
   }
 
   return {
+    async ready(): Promise<void> {
+      const { sounds } = bandSounds(plan())
+      await Promise.all([audio.soundsReady(), audio.need(recordedSounds(sounds))])
+    },
     play({
       loop: section = null,
       from,
