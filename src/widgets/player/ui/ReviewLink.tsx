@@ -30,7 +30,11 @@ export function ReviewLink({
     case 'build-interval':
     case 'interval-card':
       return (
-        <Link to="/practice/intervals" search={{ root: noteParam(question.lowNote) }} {...props} />
+        <Link
+          to="/practice/intervals"
+          search={{ root: noteParam(question.lowNote), iv: question.interval, way: question.way }}
+          {...props}
+        />
       )
     case 'build-scale':
     case 'name-scale':
