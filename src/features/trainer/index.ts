@@ -18,7 +18,7 @@ export {
   type ChoiceQuestion,
   type Question,
 } from './round-machine'
-export type { RunSummary } from './run'
+export type { RunState, RunSummary } from './run'
 export { answeredOf, givenNotes, mistakesOf, type AnsweredQuestion } from './mistakes'
 export { askMistakes, forgetMistakesAsk, mistakesAsked } from './practise-mistakes'
 export { questionOf, savedOf } from './saved-question'

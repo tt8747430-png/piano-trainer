@@ -36,6 +36,7 @@ it('counts a review by the questions missed, not by the run before it', async ()
                 asks={plan.asks}
                 rounds={10}
                 runKey="trainer:chords"
+                onEnded={() => undefined}
                 onDone={() => undefined}
               />
             </FloatingHost>

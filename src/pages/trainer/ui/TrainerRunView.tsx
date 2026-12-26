@@ -1,8 +1,9 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RunKey } from '@/entities/progress'
 import { selectTrainer, useSettings } from '@/entities/settings'
 import { useAnswerRecord } from '@/features/progress'
-import { isCard, useTrainer, type Asks, type Question } from '@/features/trainer'
+import { isCard, useTrainer, type Asks, type Question, type RunState } from '@/features/trainer'
 import { Button } from '@/shared/ui/primitives/button'
 import { cn } from '@/shared/lib'
 import { ProgressBar } from '@/shared/ui'
@@ -14,6 +15,8 @@ export function TrainerRunView({
   rounds,
   limit,
   runKey,
+  ended,
+  onEnded,
   onDone,
 }: {
   asks: Asks
@@ -21,6 +24,8 @@ export function TrainerRunView({
   rounds: number
   limit?: number | undefined
   runKey: RunKey
+  ended?: RunState | undefined
+  onEnded: (run: RunState | null) => void
   onDone: () => void
 }) {
   const { t } = useTranslation('quiz')
@@ -30,10 +35,13 @@ export function TrainerRunView({
     record,
     rounds,
     questions,
+    ended,
     runKey,
     autoNext,
     ...(limit ? { limit } : {}),
   })
+  const over = trainer.summary ? trainer.run : null
+  useEffect(() => onEnded(over), [over, onEnded])
   if (trainer.summary) {
     return (
       <TrainerRunResults

@@ -54,6 +54,7 @@ export interface TrainerOptions {
   readonly record: TrainerRecord
   readonly rounds: number
   readonly questions?: readonly Question[] | undefined
+  readonly ended?: RunState | undefined
   readonly runKey?: RunKey
   readonly autoNext?: boolean
   readonly limit?: number
@@ -72,17 +73,21 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
   const asked = options.questions?.length ? options.questions : null
   const rounds = asked ? asked.length : options.rounds
   const first = () => startRound(asked?.[0] ?? drawRound(asks, { index: 0, random }))
-  const [round, setRound] = useState<RoundState>(first)
-  const [run, setRun] = useState<RunState>(() => startRun(rounds, now()))
-  const [summed, setSummed] = useState(false)
+  const { ended } = options
+  const [round, setRound] = useState<RoundState>(() => {
+    const last = ended?.answered.at(-1)
+    return last ? startRound(last.question) : first()
+  })
+  const [run, setRun] = useState<RunState>(() => ended ?? startRun(rounds, now()))
+  const [summed, setSummed] = useState(ended !== undefined)
   const current = useRef({ round, run })
   const reviewing = useRef<readonly Question[] | null>(asked)
   const { question, result } = round
 
   const { start } = playback
   useEffect(() => {
-    if (heardFirst(question)) start('round', roundSounds(question))
-  }, [question, start])
+    if (!summed && heardFirst(question)) start('round', roundSounds(question))
+  }, [question, start, summed])
 
   useEffect(() => () => audio.stop(), [audio])
 

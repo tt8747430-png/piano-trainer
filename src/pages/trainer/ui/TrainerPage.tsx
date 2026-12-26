@@ -1,6 +1,6 @@
-import { useParams, useSearch } from '@tanstack/react-router'
+import { useParams, useRouter, useSearch } from '@tanstack/react-router'
 import { X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectHistory, useProgress } from '@/entities/progress'
 import { MidiButton } from '@/features/playback'
@@ -12,10 +12,11 @@ import {
   mistakesOf,
   useLevelName,
   type Question,
+  type RunState,
   type TrainerId,
   type TrainerView,
 } from '@/features/trainer'
-import { useSetSearch } from '@/shared/lib'
+import { createVisitMemory, useSetSearch } from '@/shared/lib'
 import { BackButton, InfoTip, RoundButton, ScreenHeader } from '@/shared/ui'
 import { PractiseMistakes } from '@/widgets/player'
 import { TrainerSetup, useTrainerHow } from '@/widgets/player-setup'
@@ -24,8 +25,11 @@ import { TrainerRecordLine } from './TrainerRecordLine'
 import { TrainerRunView } from './TrainerRunView'
 
 interface Running {
-  readonly questions?: readonly Question[]
+  readonly questions?: readonly Question[] | undefined
+  readonly ended?: RunState
 }
+
+const endedRuns = createVisitMemory<Running | null>()
 
 export function TrainerPage() {
   const { trainerId } = useParams({ from: '/shell/practice/trainer/$trainerId' })
@@ -39,8 +43,12 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
   const { trainer, level, asks, runKey, runId, record } = useTrainerScreen(id, view)
   const history = useProgress(selectHistory)
   const mistakes = useMemo(() => mistakesOf(history, runKey), [history, runKey])
+  const { history: visits } = useRouter()
+  const visit = useCallback(() => `${runKey} ${visits.location.state.__TSR_key}`, [runKey, visits])
   const [running, setRunning] = useState<Running | null>(() =>
-    mistakesAsked(runKey) && mistakes.length > 0 ? { questions: mistakes } : null,
+    mistakesAsked(runKey) && mistakes.length > 0
+      ? { questions: mistakes }
+      : (endedRuns.read(visits, visit()) ?? null),
   )
   useEffect(forgetMistakesAsk, [])
   const levelName = useLevelName()
@@ -48,7 +56,15 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
     (value) => ({ value, label: levelName(id, value) }),
   )
   const how = useTrainerHow(trainer, view)
-  const close = () => setRunning(null)
+  const questions = running?.questions
+  const keepEnded = useCallback(
+    (ended: RunState | null) => endedRuns.keep(visits, visit(), ended && { questions, ended }),
+    [questions, visit, visits],
+  )
+  const close = () => {
+    endedRuns.keep(visits, visit(), null)
+    setRunning(null)
+  }
   const title = t(`trainers.${id}`)
   return (
     <div className="board-screen flex flex-col gap-6 landscape-phone:gap-0">
@@ -80,6 +96,8 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
           rounds={running.questions?.length ?? view.rounds}
           limit={view.limit}
           runKey={runKey}
+          ended={running.ended}
+          onEnded={keepEnded}
           onDone={close}
         />
       ) : (
