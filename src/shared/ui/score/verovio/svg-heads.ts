@@ -34,7 +34,9 @@ export function headsOf(
     const [, staff, tick, , index] = note.id.split('-')
     const head = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
     if (!isStaffId(staff) || !head) continue
-    const accid = glyphBox(note.querySelector(':scope > g.accid use'), space)
+    const accid = union(
+      [...note.querySelectorAll(':scope > g.accid use')].map((use) => glyphBox(use, space)),
+    )
     const dots = dotsRight(note)
     const box = union([head, accid, dots === null ? null : { ...head, right: dots }])
     if (!box) continue
