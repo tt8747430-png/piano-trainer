@@ -84,7 +84,7 @@ describe('answers left blank on a student copy', () => {
         'k-treble-0-1-tie72',
         `v-treble-${BEAT}-1-0`,
         `k-treble-${2 * BEAT}-1-dynamic`,
-        'k-treble-0-1-slur',
+        `k-treble-0-1-slur_${3 * BEAT}`,
         'harm-0',
       ]),
     )

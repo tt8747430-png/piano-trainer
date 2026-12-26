@@ -77,7 +77,12 @@ export const EditSheetSystem = memo(function EditSheetLine({
     .flatMap((mark) =>
       mark.kind === 'pedal'
         ? [pedalId(mark.tick - sheet.system.start)]
-        : markIdsAt(layerStaff(mark.layer), mark.tick - sheet.system.start, mark.kind),
+        : markIdsAt(
+            layerStaff(mark.layer),
+            mark.tick - sheet.system.start,
+            mark.kind,
+            mark.to === undefined ? undefined : mark.to - sheet.system.start,
+          ),
     )
   const markHere = marksHere.length > 0 ? { from: 0, to: 0, marks: marksHere } : undefined
   const selected =

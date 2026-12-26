@@ -473,12 +473,18 @@ export function EditorSheet({
         dispatch({ type: 'slurEnd', end, to, joins })
         return true
       },
-      onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => {
+      onStretch: (from: MarkRef, end: MarkEnd, to: Tick, joins: boolean) => {
         if (!mark) return false
         const current = store.getState().draft
-        if (!joins && stretchMark(current, { ...mark, tick: from }, end, to).draft === current)
-          return false
-        dispatch({ type: 'stretchMark', from, end, to, joins })
+        if (!joins && stretchMark(current, from, end, to).draft === current) return false
+        dispatch({
+          type: 'stretchMark',
+          from: from.tick,
+          ...(from.to === undefined ? {} : { until: from.to }),
+          end,
+          to,
+          joins,
+        })
         return true
       },
     }),

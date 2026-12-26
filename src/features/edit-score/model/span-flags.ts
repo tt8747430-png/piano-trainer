@@ -15,7 +15,7 @@ import type { EditorState } from './state'
 export function chosenSpans(state: EditorState): DraftSpan[] {
   const { mark } = state
   if (mark && isSpanKind(mark.kind)) {
-    const span = spanStarting(state.draft, mark.layer, mark.kind, mark.tick)
+    const span = spanStarting(state.draft, mark.layer, mark.kind, mark.tick, mark.to)
     return span ? [span] : []
   }
   if (state.layer === 'chords') return []

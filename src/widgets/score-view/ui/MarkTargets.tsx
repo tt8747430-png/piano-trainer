@@ -25,7 +25,7 @@ export interface SheetMarks {
   readonly chosen: readonly MarkRef[]
   readonly onChoose: (mark: MarkRef, more: boolean) => void
   readonly onMove: (from: MarkRef, to: Tick, layer: NoteLayer, joins: boolean) => boolean
-  readonly onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => boolean
+  readonly onStretch: (from: MarkRef, end: MarkEnd, to: Tick, joins: boolean) => boolean
   readonly placeOf: (mark: MarkRef) => { readonly along: number; readonly by: number } | null
   readonly onPlace: (along: number, by: number, joins: boolean) => boolean
   readonly onFlip: () => void
@@ -180,6 +180,7 @@ export function MarkTargets({
     layer: staffLayer(mark.staff),
     tick: system.start + tick,
     kind: mark.kind,
+    ...(mark.to === undefined ? {} : { to: system.start + mark.to }),
     ...(mark.curve ? { curve: mark.curve } : {}),
   })
   const nearest = (mark: Marked, x: number, staff: StaffId = mark.staff): Tick | undefined =>
@@ -329,7 +330,7 @@ export function MarkTargets({
   const grab = (mark: Marked, end: MarkEnd) => (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
-    const from = system.start + mark.tick
+    const from = refOf(mark, mark.tick)
     const x = event.clientX
     const y = event.clientY
     const zoom = zoomOf(event.currentTarget)

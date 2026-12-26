@@ -118,7 +118,7 @@ export function marksOf(
     const staff = pedal ? lowest : parts[1]
     const tick = Number(pedal ? parts[1] : parts[2])
     const layer = Number(parts[3])
-    const kind = pedal ? 'pedal' : parts.slice(4).join('-')
+    const [kind = '', to] = pedal ? ['pedal'] : parts.slice(4).join('-').split('_')
     const box = boxOf(group, space)
     if (!isStaffId(staff) || Number.isNaN(tick) || !kind || !box) return []
     const placed = at(box)
@@ -137,6 +137,7 @@ export function marksOf(
         staff,
         tick,
         kind,
+        ...(to === undefined ? {} : { to: Number(to) }),
         ...placed,
         ...(ends ? { ends: { start: heightOf(ends.start), end: heightOf(ends.end) } } : {}),
         ...(curve ? { curve } : {}),

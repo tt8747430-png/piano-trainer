@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [same-start-slurs] Two slurs that start on one note share an ID, so the editor selects, flags and drags only the first (spanStarting, spanXmlId, markIdsAt); give each its own
 - [x] [consolidation-T32] (download approved 2026-12-26; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 - [x] [fingerings] Check and improve the fingering of every song: playable by a hand, by the fingering research, wrong ones fixed, missing ones added; as content data with a backup
 - [x] [video-editor-tools] The editor's left side: three columns into one clear one; modes, switches and actions told apart

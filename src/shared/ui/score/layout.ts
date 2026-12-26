@@ -113,6 +113,7 @@ export interface Marked extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
   readonly kind: string
+  readonly to?: Tick
   readonly ends?: { readonly start: number; readonly end: number }
   readonly arc?: Arc
   readonly curve?: CurveSide

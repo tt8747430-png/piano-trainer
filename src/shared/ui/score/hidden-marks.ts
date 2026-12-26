@@ -66,7 +66,9 @@ export function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
     ),
   )
   const spanned = (score.spans ?? []).flatMap((span) =>
-    span.hidden || (answering && span.answer) ? markIdsAt(span.staff, span.from, span.kind) : [],
+    span.hidden || (answering && span.answer)
+      ? markIdsAt(span.staff, span.from, span.kind, span.to)
+      : [],
   )
   const chords = answering
     ? score.measures.flatMap((measure) =>

@@ -582,13 +582,26 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     case 'stretchMark': {
       const joins = action.joins ?? false
       const before = dragBase(state, joins)
-      const stretched = stretchMark(before, { ...mark, tick: action.from }, action.end, action.to)
+      const stretched = stretchMark(
+        before,
+        {
+          ...mark,
+          tick: action.from,
+          ...(action.until === undefined ? {} : { to: action.until }),
+        },
+        action.end,
+        action.to,
+      )
       if (stretched.draft === before && !joins) return state
       return commit(
         state,
         stretched.draft,
         {
-          mark: { ...mark, tick: stretched.tick },
+          mark: {
+            ...mark,
+            tick: stretched.tick,
+            ...(mark.to !== undefined && action.end === 'end' ? { to: action.to } : {}),
+          },
           caret: action.to,
           layer: mark.layer,
           struck: null,

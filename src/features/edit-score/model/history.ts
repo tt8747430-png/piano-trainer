@@ -4,7 +4,7 @@ import { type Draft, type Layer, barAt } from '@/entities/piece'
 import { draftChanges, type DraftChanges } from './moments'
 import { notesAt } from './notes'
 import type { CommandId } from './commands'
-import { marksAt, type MarkRef } from './mark-edits'
+import { marksAt, sameMark } from './mark-edits'
 import type { EditorState, Snapshot } from './state'
 
 const HISTORY = 200
@@ -64,10 +64,11 @@ const fromTheNotes = (state: EditorState, back: Snapshot): Partial<Snapshot> =>
     : {}
 
 function markInHand(state: EditorState, back: Snapshot): Partial<EditorState> {
-  const stands = (ref: MarkRef) =>
-    marksAt(back.draft, ref.layer, ref.tick).some((each) => each.kind === ref.kind)
-  if (state.mark === null) return {}
-  return stands(state.mark) ? { selection: null } : { mark: null, moreMarks: [] }
+  const { mark } = state
+  if (mark === null) return {}
+  const here = marksAt(back.draft, mark.layer, mark.tick).filter((each) => each.kind === mark.kind)
+  const stands = here.find((each) => sameMark(each, mark)) ?? here[0]
+  return stands ? { mark: { ...mark, ...stands }, selection: null } : { mark: null, moreMarks: [] }
 }
 
 export const dragBase = (state: EditorState, joins: boolean): Draft =>

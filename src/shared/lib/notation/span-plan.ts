@@ -9,7 +9,7 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 import { escapeXml } from './escape'
-import { chordId, graceId, layerNumber, markId, noteId, restId } from './ids'
+import { chordId, graceId, layerNumber, markId, noteId, restId, spanKindId } from './ids'
 import {
   clefIn,
   type Measure,
@@ -174,7 +174,7 @@ export const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind
     planned.span.staff,
     planned.span.from,
     planned.start?.layer ?? spanVoice(planned.span),
-    kind,
+    spanKindId(kind, planned.span.to),
   )
 
 export function spanElement(

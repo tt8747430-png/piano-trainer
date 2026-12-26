@@ -38,8 +38,11 @@ export const spanStarting = (
   layer: NoteLayer,
   kind: string,
   from: Tick,
-): DraftSpan | undefined =>
-  spansOn(draft, layer).find((span) => span.kind === kind && span.from === from)
+  to?: Tick,
+): DraftSpan | undefined => {
+  const begun = spansOn(draft, layer).filter((span) => span.kind === kind && span.from === from)
+  return begun.find((span) => span.to === to) ?? begun[0]
+}
 
 export const spanKindOf = (kind: string): SpanKind | null =>
   kind === 'slur' || kind === 'arch' || kind === 'slurHead' || kind === 'slurTail'

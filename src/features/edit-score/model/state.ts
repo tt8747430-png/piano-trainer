@@ -388,6 +388,7 @@ export type EditorAction =
   | {
       readonly type: 'stretchMark'
       readonly from: Tick
+      readonly until?: Tick
       readonly end: MarkEnd
       readonly to: Tick
       readonly joins?: boolean

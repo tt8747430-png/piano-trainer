@@ -16,8 +16,11 @@ export const verseId = (staff: StaffId, tick: number, layer: number, verse: numb
   `v-${staff}-${tick}-${layer}-${verse}`
 export const markId = (staff: StaffId, tick: number, layer: number, kind: string): string =>
   `k-${staff}-${tick}-${layer}-${kind}`
-export const markIdsAt = (staff: StaffId, tick: number, kind: string): string[] =>
-  NOTE_VOICES.map((layer) => markId(staff, tick, layer, kind))
+export const spanKindId = (kind: string, to: number): string => `${kind}_${to}`
+export const markIdsAt = (staff: StaffId, tick: number, kind: string, to?: number): string[] =>
+  NOTE_VOICES.map((layer) =>
+    markId(staff, tick, layer, to === undefined ? kind : spanKindId(kind, to)),
+  )
 
 export const pedalId = (tick: number): string => `ped-${tick}`
 export const harmId = (tick: number): string => `harm-${tick}`
