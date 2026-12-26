@@ -96,7 +96,7 @@ export function ScreenHeader({
                 'max-lg:-translate-y-1.5 max-lg:opacity-0 motion-reduce:translate-none print:opacity-100',
               large
                 ? 'line-clamp-2 text-3xl small-phone:text-2xl narrow-phone:text-xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-long-words'
-                : 'line-clamp-2 lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:text-[5.5vw] large-text:hyphens-auto lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',
+                : 'line-clamp-2 lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:text-[5.5vw] narrow-phone:hyphens-auto lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',
               large && named && 'max-sm:text-long-title',
               large && back && !named && 'max-sm:text-lg',
               large && back && 'large-text:text-[4.7vw]',

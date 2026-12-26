@@ -80,7 +80,7 @@ function AccountCardFace({
           </span>
           <span
             className={cn(
-              'line-clamp-2 large-text:line-clamp-4 text-pretty text-muted-foreground',
+              'line-clamp-2 narrow-phone:line-clamp-4 text-pretty text-muted-foreground',
               plain ? 'text-footnote' : 'text-sm',
             )}
           >
