@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Chords, exercise previews and progressions: no note, sign or number touches a barline or its neighbour (289 pages measured on the phone); specs updated. Full suite running on 41d7ec32b; then the release to main waits only for the owner's yes
+- Reached: Suite clean on 41d7ec32b (2,740 passed, lint clean): that commit is ready for main and waits only for the owner's yes. After it, only unused code removed (types, lint, build and its tests pass). Next: the rows of screens-afresh not yet looked at
 - Checklist: Rework bars, keyboard and loading
 - Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (85%)
 
@@ -181,8 +181,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
    the guide, legal and credits are `document` rows. Say if any of these should be rows the admin can edit.
 
 ## Queue (open)
-
-- [ ] [dead-code] Remove what nothing uses, once the suite on 41d7ec32b has ended: hasChanges, NO_CHANGES (piece/version-changes), movesOfMusic (moves-step), setTrackLink (chord-tracks; first check that a chord sheet's online link can still be set), REST_PLACE, PAGE_TEXT (notation), PageSection (PhonePage). use-chart-playback.ts stays until the owner says.
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
