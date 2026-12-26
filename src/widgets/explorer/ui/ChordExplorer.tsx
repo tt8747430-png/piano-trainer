@@ -204,14 +204,20 @@ export function ChordExplorer({
   )
   const playing = playback.playing === playAs
   const tools = (
-    <div role="group" aria-label={t('practice:transport')} className="flex items-center gap-2">
+    <div
+      role="group"
+      aria-label={t('practice:transport')}
+      className="flex flex-wrap items-center gap-2"
+    >
       <ActionMenu
         label={t('practice:chords.voicing.label')}
         align="end"
         render={<Button variant="outline" />}
         trigger={
           <>
-            <span className="text-muted-foreground">{t('practice:chords.voicing.label')}</span>
+            <span className="text-muted-foreground max-xl:sr-only">
+              {t('practice:chords.voicing.label')}
+            </span>
             {voicingName(chord.voicing)}
             <ChevronDown aria-hidden />
           </>
