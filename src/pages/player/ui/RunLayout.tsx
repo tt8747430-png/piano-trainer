@@ -15,7 +15,6 @@ import {
   type KeyMark,
   Labelled,
   nameMark,
-  ProgressBar,
   RoundButton,
   Row,
   ScreenHeader,
@@ -41,6 +40,7 @@ import { rhythmResult } from '../model/rhythm-result'
 import { usePlayedRun } from '../model/use-played-run'
 import { SongHead } from './SongHead'
 import { RunChords } from './RunChords'
+import { RunStatus } from './RunStatus'
 import { RunTransport } from './RunTransport'
 
 const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
@@ -192,31 +192,14 @@ export function RunLayout({
           </div>
         }
       />
-      <div className="mx-auto flex w-full max-w-[73.5625rem] shrink-0 flex-col gap-2 pt-1 pb-2">
-        <div className="flex min-h-9 items-center gap-4">
-          {waits ? <WaitLine feedback={player.feedback} className="min-w-0 flex-1" /> : null}
-          <div className="ms-auto flex shrink-0 items-center gap-3">
-            {place === null ? null : (
-              <span aria-hidden className="text-sm/[normal] text-muted-foreground tabular-nums">
-                {where}
-              </span>
-            )}
-            {next}
-          </div>
-        </div>
-        {place === null ? null : (
-          <div className="flex">
-            <ProgressBar
-              done={place.at}
-              total={place.of}
-              label={where}
-              said={where}
-              className="h-1 min-h-1"
-            />
-          </div>
-        )}
+      <RunStatus
+        place={place === null ? null : { done: place.at, of: place.of }}
+        where={where}
+        prompt={waits ? <WaitLine feedback={player.feedback} className="min-w-0 flex-1" /> : null}
+        next={next}
+      >
         {rhythm ? <RhythmMeter run={practice.rhythm} /> : null}
-      </div>
+      </RunStatus>
       {music ? (
         <div className="mx-auto -mb-(--foot-pad) min-h-0 w-full max-w-[73.5625rem] flex-1 [--float-room:calc(var(--over-docked,0px)+1.25rem)] landscape-phone:[--float-room:0px]">
           {music}

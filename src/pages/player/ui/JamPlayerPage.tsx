@@ -16,15 +16,7 @@ import {
   type KeyRange,
   type Midi,
 } from '@/shared/lib/music'
-import {
-  type KeyMark,
-  nameMark,
-  ProgressBar,
-  RoundButton,
-  ScreenHeader,
-  Sheet,
-  SheetContent,
-} from '@/shared/ui'
+import { type KeyMark, nameMark, RoundButton, ScreenHeader, Sheet, SheetContent } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { jamSetupOf, type JamSearch } from '../model/jam-search'
 import { jamRun } from '../model/jam-run'
@@ -33,6 +25,7 @@ import { JamCard } from './JamCard'
 import { JamResults } from './JamResults'
 import { JamFields } from './JamSetup'
 import { JamTiles } from './JamTiles'
+import { RunStatus } from './RunStatus'
 import { RunTransport } from './RunTransport'
 
 const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
@@ -115,6 +108,7 @@ export function JamPlayerPage() {
         title={title}
         back={<RoundButton label={t('common:close')} icon={X} onClick={close} />}
       />
+      <RunStatus place={{ done: jam.bars.length, of: setup.length }} where={where} />
       <div className="flex flex-1 flex-col gap-4 px-4 pt-1 landscape-phone:gap-0 landscape-phone:pt-0 lg:items-center lg:px-14 lg:pt-2">
         <span aria-hidden className="-mb-4 flex-1 landscape-phone:mb-0" />
         <div className="flex w-full flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] landscape-phone:items-center landscape-phone:gap-x-3 landscape-phone:gap-y-2 lg:max-w-190">
@@ -126,21 +120,6 @@ export function JamPlayerPage() {
             beat={playing ? jam.place.beat : 0}
           />
           <JamTiles bars={trail} columns={laptop ? LAPTOP_TRAIL : PHONE_TRAIL} />
-          <div className="col-span-full flex items-center gap-3">
-            <ProgressBar
-              done={jam.bars.length}
-              total={setup.length}
-              label={where}
-              said={where}
-              className="h-2 min-h-2"
-            />
-            <span
-              aria-hidden
-              className="shrink-0 text-sm/[normal] text-muted-foreground tabular-nums"
-            >
-              {where}
-            </span>
-          </div>
         </div>
         <span aria-hidden className="flex-[1.4]" />
       </div>
