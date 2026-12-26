@@ -18,7 +18,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { FieldKey } from './FieldKey'
-import { hasFinePointer, useLongPress } from '@/shared/lib'
+import { cn, hasFinePointer, useLongPress } from '@/shared/lib'
 import {
   type SpanFlag,
   type NoteFlag,
@@ -83,11 +83,18 @@ function useShown(): ChosenValue | null {
 }
 
 const PAST_TOOLBAR = [0.5, 32, 64, 128] as const
+const IN_GRID = '[&_[data-slot=note-value]]:text-2xl [&_[data-slot=note-value]]:translate-y-1.5'
 
-export function ValueKeys({ values = NOTE_VALUES }: { values?: readonly NoteValue[] }) {
+export function ValueKeys({
+  values = NOTE_VALUES,
+  className,
+}: {
+  values?: readonly NoteValue[]
+  className?: string
+}) {
   const { t } = useTranslation('editor')
   return (
-    <div role="group" aria-label={t('values.label')} className="contents">
+    <div role="group" aria-label={t('values.label')} className={cn('contents', className)}>
       {values.map((option) => (
         <CommandKey key={option} command={`score/value-${VALUE_WORDS[option]}`}>
           <span aria-hidden data-slot="note-value" className={GLYPH}>
@@ -535,7 +542,7 @@ function NoteBar() {
   const toolbar = use(ToolbarHere)
   return (
     <>
-      <ValueKeys values={toolbar ? PAST_TOOLBAR : NOTE_VALUES} />
+      <ValueKeys {...(toolbar ? { values: PAST_TOOLBAR, className: IN_GRID } : {})} />
       {onStaff ? <FlagKey flag="cue" /> : null}
       {onStaff ? <FlagKey flag="laissezVibrer" /> : null}
       {onStaff ? <FlagKey flag="forced" /> : null}
