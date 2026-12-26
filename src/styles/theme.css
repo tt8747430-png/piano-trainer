@@ -4,7 +4,7 @@
 @custom-variant small-phone (@media (max-width: 24.374rem));
 @custom-variant narrow-phone (@media (max-width: 22.499rem));
 @custom-variant large-text (@media (max-width: 18rem));
-@custom-variant over-pinned (&:is(:root:has([data-slot=pinned]) *));
+@custom-variant in-screen-bar (&:is([data-slot=screen-bar] *));
 @custom-variant in-bar (&:is([data-slot=bar-actions] *));
 @custom-variant focus-mode (&:is([data-sidebar=focus] *));
 @custom-variant hover {
@@ -281,6 +281,9 @@
     outline: 3px solid var(--color-ring);
     outline-offset: 2px;
     scroll-margin: 5px;
+  }
+  html:has([data-slot='screen-bar']) {
+    scroll-padding-top: calc(--spacing(18) + max(--spacing(4), env(safe-area-inset-top)));
   }
   html:has([data-slot='pinned']) {
     scroll-padding-top: calc(
@@ -579,9 +582,6 @@
 @utility top-screen-bar {
   top: var(--screen-bar, 0px);
 }
-@utility pt-pinned {
-  padding-top: calc(env(safe-area-inset-top) * var(--screen-bar-away, 0));
-}
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -801,48 +801,6 @@
 }
 @utility elevation-3 {
   box-shadow: var(--elevation-3);
-}
-@utility dial-card {
-  animation: dial-card-in 200ms var(--ease-out) both;
-  & > li {
-    animation: dial-row-in 220ms var(--ease-out) both;
-  }
-  & > li:nth-last-child(1) {
-    animation-delay: 40ms;
-  }
-  & > li:nth-last-child(2) {
-    animation-delay: 70ms;
-  }
-  & > li:nth-last-child(3) {
-    animation-delay: 100ms;
-  }
-  & > li:nth-last-child(n + 4) {
-    animation-delay: 130ms;
-  }
-  &[data-closing] {
-    animation: dial-card-out 120ms var(--ease-out) both;
-  }
-  &[data-closing] > li {
-    animation: none;
-  }
-}
-@keyframes dial-card-in {
-  from {
-    opacity: 0;
-    scale: 0.9;
-  }
-}
-@keyframes dial-card-out {
-  to {
-    opacity: 0;
-    scale: 0.95;
-  }
-}
-@keyframes dial-row-in {
-  from {
-    opacity: 0;
-    translate: 0 6px;
-  }
 }
 .beat-flash {
   animation: beat-flash 320ms var(--ease-out) forwards;
@@ -1243,5 +1201,18 @@
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@utility shown-late {
+  animation: shown-late 1ms 160ms both;
+}
+
+@keyframes shown-late {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
   }
 }

@@ -5,9 +5,11 @@ import type { DraftListing } from '@/shared/api/content-editing'
 import { isLocalText, localText, useLocale } from '@/shared/i18n'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { Group, OpensMark } from '@/shared/ui'
-import { useLoaded } from '@/shared/lib'
+import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
+
+const VISITS = createVisitMemory<readonly DraftListing[]>()
 
 function editorOf(
   { kind, id }: Pick<DraftListing, 'kind' | 'id'>,
@@ -49,7 +51,7 @@ export function DraftsTab() {
   const now = useNow()
   const editing = useContentEditing()
   const load = useCallback(() => editing.drafts(), [editing])
-  const { loaded, reload } = useLoaded(load)
+  const { loaded, reload } = useLoaded(load, { memory: VISITS, source: editing })
   const nameOf = (draft: DraftListing) => {
     const title = draft.title
     const name = isLocalText(title)

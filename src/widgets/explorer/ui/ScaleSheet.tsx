@@ -8,8 +8,6 @@ import { TappableStaff } from '@/features/playback'
 const NOTE_TEMPO = 96
 
 const UNITS_A_SCALE = 3600 / 7
-const MOST_WIDTH = 640
-const HEIGHT_A_WIDTH = 168 / 360
 
 const MUTED: Readonly<Record<Hands, StaffId | undefined>> = {
   both: undefined,
@@ -29,14 +27,12 @@ export function ScaleSheet({
   const { t } = useTranslation('music')
   const score = useMemo(() => notate(music), [music])
   const box = useRef<HTMLElement>(null)
-  const { width: room } = useElementSize(box)
-  const width = Math.min(room, MOST_WIDTH)
+  const { width } = useElementSize(box)
   return (
     <section
       ref={box}
       aria-label={t('sheet.label')}
-      className="flex items-center justify-center"
-      style={{ minHeight: width * HEIGHT_A_WIDTH }}
+      className="mx-auto flex aspect-[360/168] w-full max-w-160 items-center justify-center"
     >
       {width > 0 ? (
         <TappableStaff

@@ -3,9 +3,9 @@ import { ChevronDown, type LucideIcon } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { InfoTip } from './InfoTip'
+import { LoadingRows } from './LoadingRows'
 import type { RowSize } from './Row'
 import { Surface, type RowSurface } from './row-surface'
-import { Skeleton } from './Skeleton'
 
 export interface Fold {
   readonly open: boolean
@@ -41,8 +41,6 @@ const ROWS_ON: Record<GroupSurface, RowSurface> = {
   chips: 'page',
 }
 
-const SKELETON: Record<RowSize, string> = { row: 'h-12', place: 'h-16' }
-
 export function Group({
   title,
   label,
@@ -56,7 +54,7 @@ export function Group({
   list = false,
   loading,
   loadingRows = 3,
-  size = 'row',
+  size = 'place',
   fold,
   count,
   mark,
@@ -96,10 +94,8 @@ export function Group({
     level === 'list' && surface !== 'bare' && surface !== 'band' && surface !== 'chips' && !fold
   const Body = list ? 'ul' : 'div'
   const body = loading ? (
-    <div role="status" aria-label={loading} className="flex flex-col gap-2">
-      {Array.from({ length: loadingRows }, (_, row) => (
-        <Skeleton key={row} className={cn(SKELETON[size], 'rounded-card')} />
-      ))}
+    <div className="shown-late card overflow-hidden">
+      <LoadingRows label={loading} rows={loadingRows} size={size} />
     </div>
   ) : children === undefined ? null : (
     <Body

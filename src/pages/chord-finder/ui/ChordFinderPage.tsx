@@ -2,7 +2,7 @@ import { Link, useSearch } from '@tanstack/react-router'
 import { Eraser, Mic, Music2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PinnedKeyboard, useFoldKeys, useMicrophoneChords } from '@/features/playback'
+import { ScreenKeyboard, useFoldKeys, useMicrophoneChords } from '@/features/playback'
 import { useKeyName, useListFormat } from '@/shared/i18n'
 import { keyListParam, partsParams, useSetSearch } from '@/shared/lib'
 import { keyFromParam, keyParam, keysAround, noteParam, scalesHolding } from '@/shared/lib/music'
@@ -94,8 +94,8 @@ export function ChordFinderPage() {
         </SettingsGear>
       }
       keys={
-        <PinnedKeyboard
-          place="top"
+        <ScreenKeyboard
+          place="page"
           className="mt-2"
           least={FINDER_KEYS}
           screen="playing"

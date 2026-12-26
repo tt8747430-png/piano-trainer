@@ -24,6 +24,7 @@ export function ExploreSort({
   counted?: boolean
 }) {
   const { t } = useTranslation('songs')
+  if (feed.browse.kind === 'loading') return <div aria-hidden className="h-11 shrink-0" />
   if (feed.browse.kind !== 'found' || feed.entries.length === 0) return null
   const sort = home.shelf || 'new'
   const patterns = home.cat === 'patterns'
@@ -80,7 +81,7 @@ export function ExploreResults({
   return (
     <section className="flex flex-col gap-3">
       {browse.kind === 'loading' ? (
-        <ExploreLoading head={laptop ? head : undefined} rows={laptop ? 8 : 6} />
+        <ExploreLoading head={laptop ? head : undefined} rows={laptop ? 4 : 3} />
       ) : browse.kind === 'failed' ? (
         <ExploreFailed reason={browse.reason} onRetry={retry} />
       ) : home.kind === 'people' ? (

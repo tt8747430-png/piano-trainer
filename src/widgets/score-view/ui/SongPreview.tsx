@@ -3,22 +3,18 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { catalogPatterns } from '@/entities/pattern'
 import {
+  arrangePiece,
+  ownChoice,
   pieceKey,
-  useSheetHeadings,
   useTempoText,
   type ChartPiece,
   type SharedSong,
-  arrangePiece,
-  ownChoice,
 } from '@/entities/piece'
 import { useKeyName } from '@/shared/i18n'
-import { ChordChart } from './ChordChart'
-import type { SheetViewChoice } from './SheetMusic'
+import { audibleHands, schedule } from '@/shared/lib/schedule'
+import { usePlayback, usePlayhead } from '@/shared/lib/services'
+import { Button } from '@/shared/ui/primitives/button'
 import { WrittenMusic } from './WrittenMusic'
-import { useChartPlayback } from '../model/use-chart-playback'
-import { WHOLE_SONG } from '../model/use-chart-playback'
-
-const LINES: SheetViewChoice = { layout: 'lines', chordSymbols: false, lyrics: true, hidden: [] }
 
 export function SongPreview({ song }: { song: SharedSong }) {
   const { t } = useTranslation('songs')
@@ -26,42 +22,41 @@ export function SongPreview({ song }: { song: SharedSong }) {
     () => ({ id: 'shared', kind: 'song', title: song.title, ...song.music }),
     [song],
   )
-  const performance = useMemo(() => arrangePiece(piece, ownChoice(piece), catalogPatterns), [piece])
-  const headings = useSheetHeadings(piece)
+  const { sounds, cues, onsets } = useMemo(() => {
+    const performance = arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns)
+    const run = schedule(performance, { tempo: piece.tempo, hands: audibleHands('both') })
+    return { sounds: run.sounds, cues: run.cues, onsets: run.cues.map((cue) => cue.at) }
+  }, [piece])
   const tempo = useTempoText(piece)
   const keyName = useKeyName()
-  const { playing, toggleBar, toggleAll } = useChartPlayback(performance, piece.tempo)
-  const whole = playing === WHOLE_SONG
+  const playback = usePlayback<'song'>()
+  const playing = playback.playing !== null
+  const reached = usePlayhead(playback.handle, onsets)
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <span className="text-subhead text-muted-foreground tabular-nums">
           {keyName(pieceKey(piece))} · {piece.meter} · {tempo}
         </span>
-        <button
-          type="button"
-          aria-pressed={whole}
-          onClick={toggleAll}
-          className="flex h-11 shrink-0 items-center gap-2 rounded-pill bg-muted pr-[1.125rem] pl-3.5 text-subhead font-bold transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
+        <Button
+          variant="quiet"
+          aria-pressed={playing}
+          className="shrink-0 rounded-pill"
+          onClick={() => playback.toggle('song', () => sounds)}
         >
-          {whole ? (
+          {playing ? (
             <Square aria-hidden className="size-3 fill-current" />
           ) : (
             <Play aria-hidden className="size-3 fill-current" />
           )}
-          {whole ? t('public.stop') : t('public.play')}
-        </button>
+          {playing ? t('public.stop') : t('public.play')}
+        </Button>
       </div>
-      {performance.chords.length > 0 ? (
-        <ChordChart
-          performance={performance}
-          headings={headings}
-          playing={whole ? null : playing}
-          onBar={toggleBar}
-        />
-      ) : (
-        <WrittenMusic view={LINES} title={song.title} music={song.music} />
-      )}
+      <WrittenMusic
+        title={song.title}
+        piece={piece}
+        playing={playing ? (cues[reached ?? 0]?.beatGroup ?? 0) : null}
+      />
     </div>
   )
 }

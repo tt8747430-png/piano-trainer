@@ -3,12 +3,14 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SOURCE_TABLES_MISSING, type TextListing } from '@/shared/api/content-sources'
 import { isLocalText, localText, useLocale } from '@/shared/i18n'
-import { useLoaded } from '@/shared/lib'
+import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { catalogCounts } from '@/shared/lib/content-source'
 import { useContentSources } from '@/shared/lib/content-sources'
 import { Group, OpensMark } from '@/shared/ui'
 import { LoadedState } from './LoadedState'
 import { NotSetUp } from './NotSetUp'
+
+const VISITS = createVisitMemory<readonly TextListing[]>()
 
 function useStates() {
   const { t } = useTranslation('admin')
@@ -29,7 +31,7 @@ export function TextsTab() {
   const locale = useLocale()
   const sources = useContentSources()
   const load = useCallback(() => sources.list(), [sources])
-  const { loaded, reload } = useLoaded(load)
+  const { loaded, reload } = useLoaded(load, { memory: VISITS, source: sources })
   const statesOf = useStates()
   const nameOf = ({ title, id }: TextListing) => {
     const name = isLocalText(title)

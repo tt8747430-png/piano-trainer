@@ -50,7 +50,11 @@ function SongsPhone({ q }: { q: string }) {
   )
   return (
     <div className="flex flex-col gap-4 pb-24">
-      <ScreenHeader title={t('title')} large />
+      <ScreenHeader
+        title={t('title')}
+        large
+        tools={<NewActions page={page} playlist={null} onImport={songImport.choose} />}
+      />
       {search ? <div className="-mt-2">{search}</div> : null}
       {query ? (
         <SongsFound page={page} query={query} onClear={() => show({ q: '' })} />
@@ -82,7 +86,6 @@ function SongsPhone({ q }: { q: string }) {
           <ExploreShelf />
         </div>
       )}
-      <NewActions page={page} playlist={null} onImport={songImport.choose} />
       <LibraryDialogs page={page} playlist={null} />
       {songImport.view}
     </div>

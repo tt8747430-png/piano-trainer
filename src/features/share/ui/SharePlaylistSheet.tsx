@@ -83,7 +83,7 @@ function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () =
           }
         />
       ) : data.kind === 'loading' ? (
-        <Group surface="bare" loading={t('groups.loading')} loadingRows={2} />
+        <Group loading={t('groups.loading')} loadingRows={2} />
       ) : data.kind === 'failed' ? (
         <Problem>{t(data.reason === 'offline' ? 'groups.offline' : 'groups.failed')}</Problem>
       ) : data.groups.length === 0 ? (

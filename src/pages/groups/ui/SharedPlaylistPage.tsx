@@ -49,7 +49,7 @@ export function SharedPlaylistPage() {
       <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6 [&>*:not([data-slot=screen-bar])]:max-w-220">
         <ScreenHeader title={t('groups.sharedWithMe')} back={<BackButton />} />
         {data.kind === 'loading' ? (
-          <Group surface="bare" loading={t('groups.loading')} />
+          <Group loading={t('groups.loading')} />
         ) : data.kind === 'ready' ? (
           <Said icon={Users} title={t('groups.notFound')} />
         ) : data.kind === 'guest' ? (

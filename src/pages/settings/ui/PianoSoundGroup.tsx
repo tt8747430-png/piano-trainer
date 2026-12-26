@@ -19,76 +19,73 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
   const online = useOnline()
   const { sound } = piano
   if (sound.state === 'none') return null
+  const known = sound.state === 'known' ? sound : null
+  const downloading = known?.downloading ?? null
+  const kept =
+    known === null
+      ? 0
+      : downloading === null
+        ? known.kept
+        : Math.max(known.kept, downloading * known.total)
+  const whole = known !== null && known.kept >= known.total
+  const percent = (share: number) =>
+    new Intl.NumberFormat(locale, { style: 'percent' }).format(Math.floor(share * 100) / 100)
+  const state =
+    known === null
+      ? t('pianoSound.reading')
+      : downloading !== null
+        ? t('pianoSound.downloading')
+        : t(known.kept > 0 ? 'pianoSound.partly' : 'pianoSound.none')
   return (
     <Group title={t('piano.sound')} info={t('pianoSound.info')}>
-      {sound.state === 'reading' ? (
-        <div aria-busy className="flex flex-col gap-2 p-4">
-          <p className="flex items-baseline justify-between gap-3">
-            <span className="font-semibold">{t('player:pianoSheet.grand')}</span>
+      <div aria-busy={known === null} className="flex flex-col gap-2 p-4">
+        <p className="font-semibold">{t('player:pianoSheet.grand')}</p>
+        <span
+          role="progressbar"
+          aria-label={t('player:pianoSheet.grand')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={known ? Math.floor((kept / Math.max(1, known.total)) * 100) : undefined}
+          className="h-1.5 overflow-hidden rounded-pill bg-muted"
+        >
+          <span
+            className="block h-full origin-left rounded-pill bg-learned transition-transform duration-move ease-out"
+            style={{
+              transform: `scaleX(${known ? Math.min(1, kept / Math.max(1, known.total)) : 0})`,
+            }}
+          />
+        </span>
+        <div className="flex min-h-5 items-center justify-between gap-3 text-sm text-muted-foreground">
+          <p role="status" className="flex min-w-0 items-center gap-2 truncate">
+            {whole ? <CircleCheck aria-hidden className="size-4 shrink-0 text-learned" /> : null}
+            {whole ? t('pianoSound.ready') : state}
           </p>
-          <span aria-hidden className="h-1.5 rounded-pill bg-muted" />
-          <p className="text-sm text-muted-foreground">{t('pianoSound.reading')}</p>
-        </div>
-      ) : null}
-      {sound.state === 'reading' ? (
-        <Row tone="link" title={t('pianoSound.download')} disabled onClick={() => undefined} />
-      ) : (
-        <>
-          <div className="flex flex-col gap-2 p-4">
-            <p className="flex items-baseline flex-wrap justify-between gap-x-3 tabular-nums">
-              <span className="font-semibold">{t('player:pianoSheet.grand')}</span>
-              <span className="text-sm whitespace-nowrap text-muted-foreground">
-                {t('pianoSound.kept', {
-                  kept: megabytes(sound.kept, locale),
-                  total: megabytes(sound.total, locale),
-                })}
-              </span>
-            </p>
-            <span aria-hidden className="h-1.5 overflow-hidden rounded-pill bg-muted">
-              <span
-                className="block h-full rounded-pill bg-learned"
-                style={{
-                  width: `${Math.min(100, (sound.kept / Math.max(1, sound.total)) * 100)}%`,
-                }}
-              />
+          {known ? (
+            <span className="shrink-0 whitespace-nowrap tabular-nums">
+              {downloading === null
+                ? t('pianoSound.kept', {
+                    kept: megabytes(kept, locale),
+                    total: megabytes(known.total, locale),
+                  })
+                : percent(downloading)}
             </span>
-            {sound.kept >= sound.total ? (
-              <p role="status" className="flex items-center gap-2 text-sm font-medium">
-                <CircleCheck aria-hidden className="size-4 shrink-0 text-learned" />
-                {t('pianoSound.ready')}
-              </p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                {t(sound.kept > 0 ? 'pianoSound.partly' : 'pianoSound.none')}
-              </p>
-            )}
-          </div>
-          {sound.kept >= sound.total ? null : (
-            <>
-              <Row
-                tone="link"
-                title={t('pianoSound.download')}
-                value={
-                  sound.downloading !== null
-                    ? t('pianoSound.downloading', {
-                        percent: Math.floor(sound.downloading * 100),
-                      })
-                    : online
-                      ? undefined
-                      : t('pianoSound.needsInternet')
-                }
-                disabled={sound.downloading !== null || !online}
-                onClick={() => void piano.download()}
-              />
-              {sound.failed ? (
-                <p role="alert" className="px-4 pt-1 pb-3 text-sm text-muted-foreground">
-                  {t('pianoSound.failed')}
-                </p>
-              ) : null}
-            </>
-          )}
-        </>
+          ) : null}
+        </div>
+      </div>
+      {whole ? null : (
+        <Row
+          tone="link"
+          title={t('pianoSound.download')}
+          detail={online ? undefined : t('pianoSound.needsInternet')}
+          disabled={known === null || downloading !== null || !online}
+          onClick={() => void piano.download()}
+        />
       )}
+      {known?.failed ? (
+        <p role="alert" className="px-4 pt-1 pb-3 text-sm text-muted-foreground">
+          {t('pianoSound.failed')}
+        </p>
+      ) : null}
     </Group>
   )
 }

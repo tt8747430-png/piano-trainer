@@ -2,7 +2,7 @@ import { useLocation } from '@tanstack/react-router'
 import { SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PinnedKeyboard, useLaptopKeysPx } from '@/features/playback'
+import { ScreenKeyboard, useLaptopKeysPx } from '@/features/playback'
 import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
@@ -186,7 +186,7 @@ export function RunLayout({
                 {t(`player:modes.${view.mode}.name`)}
               </span>
             )}
-            <div className="flex items-center rounded-pill glass">
+            <div className="flex items-center rounded-pill glass max-lg:bg-transparent max-lg:shadow-none max-lg:backdrop-filter-none">
               <SettingsExtrasContext value={extras}>{settings}</SettingsExtrasContext>
             </div>
           </div>
@@ -219,7 +219,7 @@ export function RunLayout({
           />
         </Docked>
       ) : (
-        <PinnedKeyboard
+        <ScreenKeyboard
           shown={{ keys: sounding.keys, marks }}
           range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
           sized={laptopKeysPx ?? PHONE_KEYS_PX}

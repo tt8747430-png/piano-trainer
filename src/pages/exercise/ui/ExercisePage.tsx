@@ -19,7 +19,7 @@ import {
   type ExerciseChoice,
 } from '@/entities/exercise'
 import { selectTempo, useProgress } from '@/entities/progress'
-import { PinnedKeyboard, TappableStaff, arrangeExercise } from '@/features/playback'
+import { ScreenKeyboard, TappableStaff, arrangeExercise } from '@/features/playback'
 import { PianoButton } from '@/widgets/collection'
 import { localText, useLocale } from '@/shared/i18n'
 import { START_PLAYING, useElementSize, useSetSearch } from '@/shared/lib'
@@ -126,9 +126,9 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
         back={<BackButton />}
         settings={<PianoButton />}
       />
-      <PinnedKeyboard
+      <ScreenKeyboard
         shown={shown}
-        place="top"
+        place="page"
         least={keysAround(Math.min(...shown.keys, 60), [5, 19], [12, 36])}
       />
       <div className="mx-auto flex w-full flex-col gap-4 lg:max-w-220 lg:gap-6 lg:pt-3">

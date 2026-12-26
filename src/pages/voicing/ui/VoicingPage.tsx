@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectVoicing, useVoicings, type SavedVoicing } from '@/entities/voicing-library'
 import { shapeMarks, useVoicingWords } from '@/features/manage-voicings'
-import { PinnedKeyboard } from '@/features/playback'
+import { ScreenKeyboard } from '@/features/playback'
 import { cn, useSetSearch } from '@/shared/lib'
 import {
   DRILL_WAYS,
@@ -91,8 +91,8 @@ function Drill({
       start
       column={880}
       keys={
-        <PinnedKeyboard
-          place="top"
+        <ScreenKeyboard
+          place="page"
           className="mt-2"
           least={DRILL_KEYS}
           screen="playing"

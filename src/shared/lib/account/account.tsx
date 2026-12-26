@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Account, AuthGateway } from '@/shared/api/auth'
+import { forgetVisits } from '../visit-memory'
 import type { SyncRunner } from '../sync'
 import { AUTOSYNC_DELAY_MS } from './autosync'
 import { Context } from './context'
@@ -18,16 +19,21 @@ export function AccountProvider({
 
   useEffect(() => {
     let settled = false
+    let known: string | undefined
+    const enter = (next: Account | null) => {
+      if (known !== next?.id) forgetVisits()
+      known = next?.id
+      setAccount(next)
+      setReady(true)
+    }
     void auth.current().then((found) => {
       if (settled) return
       settled = true
-      setAccount(found)
-      setReady(true)
+      enter(found)
     })
     const stop = auth.onChange((changed) => {
       settled = true
-      setAccount(changed)
-      setReady(true)
+      enter(changed)
     })
     return () => {
       settled = true

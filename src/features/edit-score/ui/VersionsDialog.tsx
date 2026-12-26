@@ -63,7 +63,7 @@ export function VersionsDialog({
           <AlertDialogDescription>{t('original.versionsBody')}</AlertDialogDescription>
         </AlertDialogHeader>
         {listed.state === 'loading' ? (
-          <Group surface="bare" loading={t('original.versionsLoading')} loadingRows={2} />
+          <Group loading={t('original.versionsLoading')} loadingRows={2} />
         ) : listed.state === 'failed' ? (
           <Problem>
             {t(listed.offline ? 'original.actionOffline' : 'original.actionFailed')}

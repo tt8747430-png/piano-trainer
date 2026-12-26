@@ -23,17 +23,23 @@ function Screen({ height }: { height: number }) {
   )
 }
 
-const opacity = () =>
-  Number(getComputedStyle(page.getByRole('heading', { name: 'Intervals' }).element()).opacity)
+const bar = () => {
+  const header = document.querySelector('header')
+  if (!header) throw new Error('The page has no bar')
+  return header
+}
+const lined = () => getComputedStyle(bar()).borderBottomColor !== 'rgba(0, 0, 0, 0)'
 
-it('gives the page its title back when a scrolled page becomes short', async () => {
+it('keeps the title in a bar over the page while it scrolls, and lines it off', async () => {
   await page.viewport(402, 700)
   const screen = await render(<Screen height={2000} />)
-  expect(opacity()).toBe(1)
+  expect(lined()).toBe(false)
 
   scrollTo(0, 300)
-  await expect.poll(opacity).toBe(0)
+  await expect.poll(lined).toBe(true)
+  await expect.element(page.getByRole('heading', { name: 'Intervals' })).toBeInViewport()
+  expect(bar().getBoundingClientRect().width).toBeGreaterThanOrEqual(402)
 
   await screen.rerender(<Screen height={100} />)
-  await expect.poll(opacity).toBe(1)
+  await expect.poll(lined).toBe(false)
 })

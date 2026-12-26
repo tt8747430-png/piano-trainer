@@ -30,7 +30,7 @@ export function GroupPage() {
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <ScreenHeader title={t('groups.title')} back={<BackButton />} />
         {data.kind === 'loading' ? (
-          <Group surface="bare" loading={t('groups.loading')} />
+          <Group loading={t('groups.loading')} />
         ) : data.kind === 'ready' ? (
           <p className="text-muted-foreground">{t('groups.groupGone')}</p>
         ) : (

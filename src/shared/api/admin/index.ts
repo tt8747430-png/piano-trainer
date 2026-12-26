@@ -6,6 +6,7 @@ export type {
   FeatureSwitch,
   FeaturesPort,
   Group,
+  LogEntry,
   Report,
   SwitchState,
 } from './types'

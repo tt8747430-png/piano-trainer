@@ -25,7 +25,7 @@ export function LearnedButton({
         onPressedChange={toggle}
         title={t('learned.done')}
         className={cn(
-          'glass h-11 min-w-11 gap-2 rounded-pill border-0 px-4 text-subhead large-text:text-[4.5vw] font-semibold text-foreground hover:brightness-97 aria-pressed:bg-paint-grass! aria-pressed:text-on-paint-grass!',
+          'glass max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:shadow-none max-lg:in-screen-bar:backdrop-filter-none h-11 min-w-11 gap-2 rounded-pill border-0 px-4 text-subhead large-text:text-[4.5vw] font-semibold text-foreground hover:brightness-97 aria-pressed:bg-paint-grass! aria-pressed:text-on-paint-grass!',
           !worded && 'max-sm:px-0',
         )}
       >

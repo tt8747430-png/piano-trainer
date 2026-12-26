@@ -8,10 +8,12 @@ import { useAdmin } from '@/shared/lib/admin'
 import { Choice, ConfirmDialog, Group, Said, SearchField } from '@/shared/ui'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
-import { dateSaid, daySaid, useLoaded, useNow } from '@/shared/lib'
+import { dateSaid, daySaid, createVisitMemory, useLoaded, useNow } from '@/shared/lib'
 import { Button } from '@/shared/ui/primitives/button'
 import { Face } from './Face'
 import { nameOf } from '../model/name-of'
+
+const VISITS = createVisitMemory<readonly AdminAccount[]>()
 
 const ROLES = ['learner', 'editor', 'admin'] as const satisfies readonly AccountRole[]
 
@@ -27,7 +29,7 @@ export function AccountsTab() {
     return () => clearTimeout(timer)
   }, [query])
   const load = useCallback(() => admin.accounts(asked), [admin, asked])
-  const { loaded, reload } = useLoaded(load)
+  const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin, name: asked })
   const { problem, after } = useChangeProblem(reload)
   const [demoting, setDemoting] = useState<{ account: AdminAccount; role: AccountRole } | null>(
     null,

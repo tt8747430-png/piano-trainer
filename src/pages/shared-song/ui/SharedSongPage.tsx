@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSongMaking, type SharedSong } from '@/entities/piece'
 import { readSongLink } from '@/features/share'
-import { BackButton, ButtonLink, Fab, FloatingActions, Said, ScreenHeader } from '@/shared/ui'
-import { SongPreview } from '@/widgets/score-view'
+import { BackButton, ButtonLink, Said, ScreenHeader } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
+import { SongPreview, SongPreviewSkeleton } from '@/widgets/score-view'
 
 type Reading =
   | { readonly kind: 'reading' }
@@ -41,9 +42,12 @@ export function SharedSongPage() {
     <div className="flex flex-col gap-6">
       <ScreenHeader title={title} back={<BackButton />} />
       {reading.kind === 'reading' ? (
-        <p role="status" className="text-muted-foreground">
-          {t('shared.reading')}
-        </p>
+        <div aria-busy>
+          <p role="status" className="sr-only">
+            {t('shared.reading')}
+          </p>
+          <SongPreviewSkeleton />
+        </div>
       ) : reading.kind === 'none' ? (
         <Said
           icon={Music}
@@ -54,16 +58,16 @@ export function SharedSongPage() {
         />
       ) : (
         <>
+          <Button
+            size="lg"
+            className="sm:self-start"
+            disabled={adding}
+            onClick={() => add(reading.song)}
+          >
+            <Plus aria-hidden data-icon="inline-start" />
+            {t('shared.add')}
+          </Button>
           <SongPreview song={reading.song} />
-          <FloatingActions>
-            <Fab
-              label={t('shared.add')}
-              icon={Plus}
-              extended
-              disabled={adding}
-              onClick={() => add(reading.song)}
-            />
-          </FloatingActions>
         </>
       )}
     </div>

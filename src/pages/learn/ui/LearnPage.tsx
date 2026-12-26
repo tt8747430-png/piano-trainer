@@ -2,8 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { BookA } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectLearned, useProgress } from '@/entities/progress'
-import { Group, NewDial, NewMenu, Row, ScreenHeader } from '@/shared/ui'
+import { Group, NewMenu, Row, ScreenHeader } from '@/shared/ui'
 import { PlaceActions } from '@/widgets/app-nav'
 import { ContinueAction } from '@/widgets/item-head'
 import {
@@ -19,7 +18,6 @@ export function LearnPage() {
   const { t } = useTranslation('learn')
   const [making, setMaking] = useState<LearnItemKind | null>(null)
   const newActions = useNewLearnItemActions(setMaking)
-  const firstVisit = Object.keys(useProgress(selectLearned)).length === 0
   return (
     <div className="flex flex-col pb-8">
       <ScreenHeader
@@ -48,7 +46,6 @@ export function LearnPage() {
           />
         </Group>
       </div>
-      <NewDial label={t('personal.new')} actions={newActions} quiet={firstVisit} />
       <NewLearnItemSheet kind={making} onClose={() => setMaking(null)} />
     </div>
   )

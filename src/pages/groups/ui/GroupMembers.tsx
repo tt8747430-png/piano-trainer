@@ -2,9 +2,9 @@ import { Ellipsis } from 'lucide-react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupMember, LearnerGroup } from '@/shared/api/groups'
-import { useLoaded } from '@/shared/lib'
+import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
-import { ActionMenu, Group } from '@/shared/ui'
+import { ActionMenu, Group, LoadingRows } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 export interface MemberAsk {
@@ -14,6 +14,8 @@ export interface MemberAsk {
 
 const ordered = (members: readonly GroupMember[]) =>
   [...members].sort((a, b) => Number(b.owner) - Number(a.owner) || Number(b.me) - Number(a.me))
+
+const VISITS = createVisitMemory<readonly GroupMember[]>()
 
 export function GroupMembers({
   group,
@@ -26,14 +28,13 @@ export function GroupMembers({
   const port = useGroups()
   const { loaded: read, reload } = useLoaded(
     useCallback(() => port.members(group.id), [port, group.id]),
+    { memory: VISITS, source: port, name: group.id },
   )
   const count = read.kind === 'ready' ? read.value.length : group.members
   return (
     <Group title={t('groups.membersCount', { count })}>
       {read.kind === 'loading' ? (
-        <div className="p-3">
-          <Group surface="bare" loading={t('groups.loading')} loadingRows={2} />
-        </div>
+        <LoadingRows label={t('groups.loading')} rows={Math.max(1, group.members)} />
       ) : read.kind === 'failed' ? (
         <div className="flex flex-wrap items-center gap-3 px-4 py-3">
           <p role="alert" className="flex-1 text-muted-foreground">

@@ -1,11 +1,14 @@
+import type { LogEntry } from '@/shared/api/admin'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
-import { clockSaid, daySaid, isOneOf, useLoaded, useNow } from '@/shared/lib'
+import { clockSaid, daySaid, isOneOf, createVisitMemory, useLoaded, useNow } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
 import { LoadedState } from './LoadedState'
 import { Group } from '@/shared/ui'
 import { nameOf } from '../model/name-of'
+
+const VISITS = createVisitMemory<readonly (LogEntry & { who: string | null })[]>()
 
 const ACTIONS = [
   'set-role',
@@ -47,7 +50,7 @@ export function ActivityTab() {
       })),
     }
   }, [admin])
-  const { loaded, reload } = useLoaded(load)
+  const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin })
   return (
     <LoadedState loaded={loaded} reload={reload}>
       {(entries) =>

@@ -97,7 +97,16 @@ export function LibraryHeader({
         search={search}
       />
     ) : (
-      <ScreenHeader title={title} back={back} tools={selectButton} />
+      <ScreenHeader
+        title={title}
+        back={back}
+        tools={
+          <>
+            {selectButton}
+            {create}
+          </>
+        }
+      />
     )
   }
   if (!playlist) return null
@@ -111,7 +120,7 @@ export function LibraryHeader({
   )
   const leave = () => leavePlaylist(playlist.id, above)
   const actions: (MenuAction | false)[] = [
-    ...(laptop ? selecting : []),
+    ...selecting,
     edit !== undefined && {
       key: 'rename',
       label: t('playlist.rename'),
@@ -171,7 +180,7 @@ export function LibraryHeader({
             edit?.editing ? null : (
               <>
                 {more}
-                {selectButton}
+                {create}
               </>
             )
           }

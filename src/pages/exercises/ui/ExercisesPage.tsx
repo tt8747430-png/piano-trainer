@@ -37,7 +37,7 @@ export function ExercisesPage() {
         screen={title}
         editing={editing}
       />
-      {editing ? null : creating.dial}
+      {editing ? null : creating.sheet}
     </div>
   )
 }

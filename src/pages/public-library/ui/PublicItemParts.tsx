@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { Avatar, Skeleton } from '@/shared/ui'
+import { SongPreviewSkeleton } from '@/widgets/score-view'
 import { SavesCount, useAuthorName } from '@/widgets/collection'
 
 export function Byline({ entry }: { entry: PublicEntry }) {
@@ -42,18 +43,18 @@ export function ReadingItem({ label }: { label: string }) {
       <p role="status" className="sr-only">
         {label}
       </p>
-      <div aria-hidden className="card flex flex-col gap-4 p-4">
-        <Skeleton className="h-4 w-48 rounded-pill" />
+      <div aria-hidden className="flex flex-col gap-4 lg:max-w-75">
         <div className="flex items-center gap-3">
           <Skeleton className="size-11 rounded-pill" />
           <span className="flex flex-col gap-2">
             <Skeleton className="h-3 w-16 rounded-pill" />
-            <Skeleton className="h-4 w-28 rounded-pill" />
+            <Skeleton className="h-4 w-36 rounded-pill" />
           </span>
         </div>
-        <Skeleton className="h-8 w-40 rounded-pill" />
+        <Skeleton className="h-4 w-44 rounded-pill" />
+        <Skeleton className="h-12 rounded-pill" />
       </div>
-      <Skeleton className="h-48 rounded-card" />
+      <SongPreviewSkeleton />
     </div>
   )
 }

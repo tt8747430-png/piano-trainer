@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { chordOfKeys, isRight, jamPool, useJam, type JamBar, type JamChord } from '@/features/jam'
-import { PinnedKeyboard, useHeldKeys, useLaptopKeysPx } from '@/features/playback'
+import { ScreenKeyboard, useHeldKeys, useLaptopKeysPx } from '@/features/playback'
 import { recordPlayedRun, useAnswerRecord } from '@/features/progress'
 import { useKeyName } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery, useSetSearch, useUp, WIDE } from '@/shared/lib'
@@ -123,7 +123,7 @@ export function JamPlayerPage() {
         </div>
         <span aria-hidden className="flex-[1.4]" />
       </div>
-      <PinnedKeyboard
+      <ScreenKeyboard
         shown={{ keys: [...held], marks }}
         range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
         sized={laptopKeysPx ?? PHONE_KEYS_PX}

@@ -1,5 +1,5 @@
 import { Link, useSearch } from '@tanstack/react-router'
-import { Folder, Piano, Plus, SearchX, Tag, Trash2 } from 'lucide-react'
+import { Folder, Piano, SearchX, Tag, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -22,11 +22,10 @@ import {
   BackButton,
   CheckMark,
   Choice,
-  Fab,
-  FloatingActions,
   Group,
   MiniKeys,
   MoreMenu,
+  NewMenu,
   Row,
   Said,
   say,
@@ -167,7 +166,25 @@ export function VoicingsPage() {
         title={selectOn ? t('songs:select.count', { count: picked.length }) : t('voicings.title')}
         large
         back={<BackButton />}
-        tools={none ? null : selectButton}
+        tools={
+          none ? null : (
+            <>
+              {selectButton}
+              {selectOn ? null : (
+                <NewMenu
+                  label={t('voicings.new')}
+                  actions={[
+                    {
+                      key: 'new',
+                      label: t('voicings.new'),
+                      onSelect: () => show({ sheet: 'new' }),
+                    },
+                  ]}
+                />
+              )}
+            </>
+          )
+        }
       />
       <div className="mt-2 flex flex-col gap-4 lg:mt-6 lg:max-w-220">
         {none ? null : (
@@ -273,11 +290,7 @@ export function VoicingsPage() {
             destructive
           />
         </SelectDock>
-      ) : (
-        <FloatingActions>
-          <Fab label={t('voicings.new')} icon={Plus} onClick={() => show({ sheet: 'new' })} />
-        </FloatingActions>
-      )}
+      ) : null}
       <VoicingSheet
         key={round}
         open={open?.sheet === 'new' || open?.sheet === 'edit'}

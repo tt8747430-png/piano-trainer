@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { useAdmin } from '@/shared/lib/admin'
 import { splitReports } from '../model/group-errors'
-import { useLoaded } from '@/shared/lib'
+import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
 import { Group } from '@/shared/ui'
+
+const VISITS = createVisitMemory<ReturnType<typeof splitReports>['feedback']>()
 
 export function FeedbackTab() {
   const { t } = useTranslation('admin')
@@ -17,7 +19,7 @@ export function FeedbackTab() {
     const result = await admin.errors()
     return result.ok ? { ok: true as const, value: splitReports(result.value).feedback } : result
   }, [admin])
-  const { loaded, reload } = useLoaded(load)
+  const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin })
   return (
     <LoadedState loaded={loaded} reload={reload}>
       {(feedback) =>

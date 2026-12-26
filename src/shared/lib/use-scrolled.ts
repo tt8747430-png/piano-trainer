@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-const PAST_TOP_PX = 20
+const PAST_TOP_PX = 8
 
 function subscribe(onChange: () => void) {
   window.addEventListener('scroll', onChange, { passive: true })

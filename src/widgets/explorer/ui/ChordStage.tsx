@@ -6,11 +6,11 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setChords, setScoreView } from '@/features/preferences'
-import { LiveHands, PinnedKeyboard, useFoldKeys } from '@/features/playback'
+import { LiveHands, ScreenKeyboard, useFoldKeys } from '@/features/playback'
 import { useNoteSpelling } from '@/shared/i18n'
 import { PAST_PHONE, useMediaQuery } from '@/shared/lib'
 import { isBlackKey, type Midi } from '@/shared/lib/music'
-import { Pinned, type ShownKeys, type KeyTag } from '@/shared/ui'
+import { type ShownKeys, type KeyTag } from '@/shared/ui'
 import { chordKeyLabels } from '../model/chord-labels'
 import { framedChord } from '../model/chord-range'
 import { chordPerformance, viewChord, type ChordView } from '../model/chord-view'
@@ -46,13 +46,13 @@ export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKey
   if (folded) return null
   if (!hands)
     return (
-      <PinnedKeyboard
+      <ScreenKeyboard
         shown={{ ...shown, keys: [...shown.keys, framed.low, framed.high] }}
-        place="top"
+        place="page"
       />
     )
   return (
-    <Pinned bleed className="vt-keys -mt-4">
+    <div className="vt-keys -mx-gutter">
       <LiveHands
         height={laptop ? STAGE_HEIGHT.laptop : STAGE_HEIGHT.phone}
         notes={notes}
@@ -71,6 +71,6 @@ export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKey
         handsShown={handsOnKeys}
         onShowKeys={() => setScoreView(settings, { hands: false })}
       />
-    </Pinned>
+    </div>
   )
 }

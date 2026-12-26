@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScaleName, useNoteSpelling } from '@/shared/i18n'
 import { selectScaleStaff, useSettings } from '@/entities/settings'
-import { PinnedKeyboard, ScaleChordGrid } from '@/features/playback'
+import { ScreenKeyboard, ScaleChordGrid } from '@/features/playback'
 import {
   characteristicDegree,
   COMPARED_SCALES,
@@ -122,7 +122,7 @@ export function RunView({
   const standard = hasStandardFingering(kind)
   return (
     <ScaleLayout
-      keyboard={<PinnedKeyboard shown={shown} place="top" least={least} />}
+      keyboard={<ScreenKeyboard shown={shown} place="page" least={least} />}
       heading={choice}
       music={
         <section className="card flex flex-col gap-3 overflow-hidden px-3 py-4">

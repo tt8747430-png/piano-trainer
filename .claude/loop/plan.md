@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh]
-- Reached: b0b77c1bb live and checked; develop is ahead by the listen migration, row clicks, row hover
-- Checklist: Review the screens again
-- Steps: Try Accompaniment by clicks (50%); Try Exercises by clicks (0%); Look through the group and shared pages (0%); Fix what turns up (0%)
+- Item: Page bars, keyboards and loading states
+- Reached: ask logged; research first
+- Checklist: Rework bars, keyboard and loading
+- Steps: Research bars and keyboards in other apps (0%); Rebuild the page bar for scrolling (0%); Let the keyboard scroll with the page (0%); Steady the download and storage texts (0%); Add skeletons that match each page (0%); Sweep every page for jumps and flicker (0%); Check in Safari's engine and release (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -24,6 +24,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] (owner, 2026-12-26; local session) "and look at these place holders texts and also how like a text belongs to something on the score like look at this eroico text how it looks and works" (With two pictures of Dorico. Read as: grey placeholder texts for an empty lyricist, composer and title; and a chosen text on the score shows its dotted line to the beat it belongs to, for every kind of text. Queue: [score-placeholders], [text-attachment].)
 - [x] (owner, 2026-12-26; local session) "and you didn't refactor the lower statatusbar, and not everything under the ties sections and articulations section is understandable and why does it or doesnt work, and the buttons in the right pallete also dont look right correct i dont know, it doesnt feel correct with these buttons just like floating there, refactor this also" (Queue: [editor-status-bar], [editor-notes-panel], [editor-right-palette].)
 - [x] (owner, 2026-12-26; local session) "save this rule to use also the browser extensin adn maybe also record video or screen when needed" (Saved in CLAUDE.md, Learned rules, and in memory.)
+- [ ] (owner, 2026-12-26; local session) "and  also this page and skeletons and also it behaves very strangely, doesnt have the correct music engraver engine and look at this should be everywhere, we should use the same correct engraver and also" (With two iPhone pictures of Explore › Fantaisie-Impromptu: the skeleton, a card and a grey block unlike the page that follows; and the page, its score with a blue Ped., loose systems and the "Open in my library" button over the music.)
+- [ ] (owner, 2026-12-26; local session) "you fixed it wrong, why did you think that the keyboard should be pinned, refactor properly, research properly, check other apps and examples and so on and make proper refactor. and also are this groups hardcoded or properly made , and also these floating buttons workflow and design should be refactored, i dont like how they are floating like this although i scroll, propose a better solutions. and make proper skeletons like in this administrations pages and all other pages so that the pages dont flicker, and in this storage page can happen that the text excceds the widgh and then is wrapped while downloading ... and the text flickers then . and check all kinds of such bugs" (With four iPhone pictures: Settings at rest and scrolled, where the round Back button floats over the account card and the search field blurs under the clock; Feature flags, empty, with both "New flag" and a floating +; Storage and backup, "Download for offline use  Downloading… 83%". Groups: answered, ordinary database rows.)
 - [ ] (owner, 2026-12-26; local session) "report your progress" (Answered: chord player done; Accompaniment and Exercises in hand; asked again for the merge.)
 - [ ] (owner, 2026-12-26; local session) "why dont you use the browser extension when neeeded" (Read as: anything with a screen is checked in the owner's real Chrome through the extension, not only headless. First: the stem and slur dragging with two voices.)
 - [ ] (owner, 2026-12-26; local session) "continue" + "i accept" (Sent while the permission window for opening Dorico and Sibelius was up. Read as: yes to opening those two apps. Not read as the yes for the merge to main; asked again.)

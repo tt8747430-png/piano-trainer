@@ -1,16 +1,21 @@
-import { Flag, Plus } from 'lucide-react'
+import type { Group as AdminGroup } from '@/shared/api/admin'
+import { Flag } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FeatureSwitch, Group as LearnerGroup, SwitchState } from '@/shared/api/admin'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
-import { Fab, FloatingActions, Group, NewSheet, Said, Choice, SheetPart } from '@/shared/ui'
+import { Group, NewMenu, NewSheet, Said, Choice, SheetPart } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
-import { useLoaded } from '@/shared/lib'
+import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { FailureLine, LoadedState } from './LoadedState'
+
+const VISITS = createVisitMemory<{
+  switches: readonly FeatureSwitch[]
+  groups: readonly AdminGroup[]
+}>()
 
 const STATES = ['everyone', 'nobody', 'groups'] as const satisfies readonly SwitchState[]
 const KEY = /^[a-z][a-z0-9-]{1,40}$/
@@ -25,14 +30,13 @@ const slug = (words: string) =>
 export function SwitchesTab() {
   const { t } = useTranslation('admin')
   const admin = useAdmin()
-  const laptop = useMediaQuery(LAPTOP)
   const load = useCallback(async () => {
     const [switches, groups] = await Promise.all([admin.switches(), admin.groups()])
     if (!switches.ok) return switches
     if (!groups.ok) return groups
     return { ok: true as const, value: { switches: switches.value, groups: groups.value } }
   }, [admin])
-  const { loaded, reload } = useLoaded(load)
+  const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin })
   const { problem, after } = useChangeProblem(reload)
   const save = (feature: FeatureSwitch) => void admin.saveSwitch(feature).then(after)
   const [naming, setNaming] = useState<string | null>(null)
@@ -53,13 +57,15 @@ export function SwitchesTab() {
   return (
     <SettingsScreen
       title={t('sections.flags')}
-      actions={laptop ? <Button onClick={open}>{t('switches.new')}</Button> : null}
+      actions={
+        loaded.kind === 'ready' && loaded.value.switches.length > 0 ? (
+          <NewMenu
+            label={t('switches.new')}
+            actions={[{ key: 'new', label: t('switches.new'), onSelect: open }]}
+          />
+        ) : null
+      }
     >
-      {laptop ? null : (
-        <FloatingActions>
-          <Fab label={t('switches.new')} icon={Plus} onClick={open} />
-        </FloatingActions>
-      )}
       {problem ? <FailureLine reason={problem} /> : null}
       <LoadedState loaded={loaded} reload={reload}>
         {({ switches, groups }) =>

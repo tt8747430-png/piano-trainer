@@ -1,21 +1,79 @@
+import { useMatch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { LoadingRows, Skeleton } from '@/shared/ui'
 
-const BLOCKS = [
-  { height: 36, opacity: 0.9 },
-  { height: 96, opacity: 0.8 },
-  { height: 24, opacity: 0.7 },
-  { height: 56, opacity: 0.6 },
-  { height: 56, opacity: 0.5 },
-  { height: 56, opacity: 0.4 },
-] as const
+export type PendingShape = 'rows' | 'song' | 'text' | 'score'
+
+const TEXT = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-2/3'] as const
 
 export function RoutePending() {
   const { t } = useTranslation('common')
+  const { shape, inner } = useMatch({
+    strict: false,
+    select: ({ staticData, pathname }) => ({
+      shape: staticData.pending ?? 'rows',
+      inner: pathname.split('/').filter(Boolean).length > 1,
+    }),
+  })
   return (
-    <div role="status" aria-label={t('loading')} className="flex flex-col gap-3 py-2">
-      {BLOCKS.map(({ height, opacity }, index) => (
-        <span key={index} className="rounded-card bg-muted" style={{ height, opacity }} />
+    <div data-slot="route-pending" className="shown-late flex flex-col gap-4">
+      <div aria-hidden className="flex min-h-15 items-center gap-3">
+        {inner ? <Skeleton className="size-11 shrink-0 rounded-pill" /> : null}
+        <Skeleton className={inner ? 'h-5 w-40 rounded-pill' : 'h-8 w-36 rounded-pill'} />
+      </div>
+      {shape === 'rows' ? (
+        <div className="card">
+          <LoadingRows label={t('loading')} rows={5} />
+        </div>
+      ) : (
+        <div role="status" aria-label={t('loading')}>
+          {shape === 'text' ? (
+            <TextShape />
+          ) : shape === 'song' ? (
+            <SongShape />
+          ) : (
+            <SheetShape tall />
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TextShape() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Skeleton className="h-7 w-3/5 rounded-pill" />
+      {TEXT.map((width, line) => (
+        <Skeleton key={line} className={`h-4 rounded-pill ${width}`} />
       ))}
+      <Skeleton className="mt-2 h-40 w-full rounded-card" />
+    </div>
+  )
+}
+
+function SongShape() {
+  return (
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-end lg:gap-8">
+      <SheetShape />
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-9 w-3/5 rounded-pill" />
+        <Skeleton className="h-4 w-2/5 rounded-pill" />
+        <Skeleton className="h-12 w-full rounded-pill" />
+      </div>
+    </div>
+  )
+}
+
+function SheetShape({ tall = false }: { tall?: boolean }) {
+  return (
+    <div
+      className={`flex flex-col gap-10 rounded-card bg-card px-4 pt-8 shadow-(--elevation-page) ${tall ? 'h-[70dvh]' : 'h-112'}`}
+    >
+      <Skeleton className="mx-auto h-6 w-3/5 rounded-pill" />
+      <Skeleton className="h-16 w-full rounded-mark" />
+      <Skeleton className="h-16 w-full rounded-mark" />
+      {tall ? <Skeleton className="h-16 w-full rounded-mark" /> : null}
     </div>
   )
 }

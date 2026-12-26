@@ -1,5 +1,5 @@
 import { cn } from '@/shared/lib'
 
 export function Skeleton({ className }: { className?: string }) {
-  return <span aria-hidden className={cn('block bg-muted motion-safe:animate-pulse', className)} />
+  return <span aria-hidden className={cn('shown-late block bg-foreground/8', className)} />
 }

@@ -33,7 +33,7 @@ import { adminsOnly, forAdmins } from './admin-gate/admin-gate'
 import { RootLayout } from './RootLayout'
 import { opensAsDialog } from './settings-dialog/background'
 import { RouteError } from './RouteError'
-import { RoutePending } from './RoutePending'
+import { RoutePending, type PendingShape } from './RoutePending'
 import { callbackSearch } from './routes/account-search'
 import { ensureContent, onDevice } from './routes/content'
 import { validateNewPatternSearch } from './routes/accompaniment-search'
@@ -107,7 +107,7 @@ const homeScreens = () => withWords(import('@/pages/learn'), ['learn'])
 const settingsScreens = () => withWords(import('./routes/settings-screens'), ['account'])
 const adminScreens = () => withWords(import('@/pages/admin'), ['admin'])
 const searchScreens = () => withWords(import('@/pages/search'), ['search', 'songs'])
-const songsScreens = () => withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music'])
+const songsScreens = () => withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music', 'editor'])
 const groupsScreens = () => withWords(import('@/pages/groups'), ['songs'])
 const playerScreens = () =>
   withWords(import('./routes/player-screens'), ['player', 'music', 'piece'])
@@ -323,11 +323,13 @@ const storageRoute = createRoute({
 const privacyRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/legal/privacy',
+  staticData: { pending: 'text' },
   component: lazyRouteComponent(settingsScreens, 'PrivacyPage'),
 })
 const termsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/legal/terms',
+  staticData: { pending: 'text' },
   component: lazyRouteComponent(settingsScreens, 'TermsPage'),
 })
 const accountSettingsRoute = createRoute({
@@ -405,6 +407,7 @@ const songsRoute = createRoute({
 const publicSongRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/public/$itemId',
+  staticData: { pending: 'score' },
   component: lazyRouteComponent(songsScreens, 'PublicSongPage'),
 })
 const groupsRoute = createRoute({
@@ -431,12 +434,14 @@ const sharedPlaylistRoute = createRoute({
 const sharedSongRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/shared',
+  staticData: { pending: 'score' },
   validateSearch: validateSharedSongSearch,
   component: lazyRouteComponent(songsScreens, 'SharedSongPage'),
 })
 const pieceRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/$pieceId',
+  staticData: { pending: 'song' },
   notFoundComponent: notFoundIn('songs'),
   beforeLoad: async ({ params, context }) => {
     const { entryIn, shelfOf } = await songsScreens()
@@ -559,6 +564,7 @@ const trainerRoute = createRoute({
 const studyRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/accompaniment/studies/$pieceId',
+  staticData: { pending: 'song' },
   notFoundComponent: notFoundIn('accompaniment'),
   beforeLoad: async ({ params, context }) => {
     const { entryIn } = await songsScreens()
@@ -719,6 +725,7 @@ function findCourse({ courses }: RouterContext, courseId: string): void {
 const lessonRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/lessons/$lessonId',
+  staticData: { pending: 'text' },
   notFoundComponent: notFoundIn('learn'),
   ...lessonSearch,
   beforeLoad: ({ params, context }) => findLesson(context, params.lessonId),
@@ -727,6 +734,7 @@ const lessonRoute = createRoute({
 const glossaryRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/glossary',
+  staticData: { pending: 'text' },
   component: lazyRouteComponent(learnScreens, 'GlossaryPage'),
 })
 const courseRoute = createRoute({
@@ -739,6 +747,7 @@ const courseRoute = createRoute({
 const courseLessonRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/courses/$courseId/$lessonId',
+  staticData: { pending: 'text' },
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: async ({ params, context }) => {
     const { courseLesson } = await learnScreens()
@@ -824,7 +833,7 @@ const playerRoute = createRoute({
   path: '/play/$pieceId',
   notFoundComponent: notFoundIn('songs'),
   ...playerSearch,
-  staticData: { remembered: true },
+  staticData: { pending: 'score', remembered: true },
   beforeLoad: async (context) => {
     const { pieceIn } = await playerScreens()
     if (!pieceIn(context.context.songs, context.context.pieces.getState(), context.params.pieceId))
@@ -840,7 +849,7 @@ const walkRoute = createRoute({
   path: '/play/walk',
   notFoundComponent: notFoundIn('scales'),
   ...walkSearch,
-  staticData: { remembered: true },
+  staticData: { pending: 'score', remembered: true },
   beforeLoad: (context) => {
     if (!scaleHasChords(context.search.kind)) throw notFound()
     restoreWalk(context)
@@ -853,6 +862,7 @@ const chromaticRoute = createRoute({
   path: '/play/chromatic',
   ...chromaticSearch,
   ...remembered(readChromaticSearch, CHROMATIC_KEPT),
+  staticData: { pending: 'score', remembered: true },
   component: lazyRouteComponent(playerScreens, 'ChromaticPlayerPage'),
 })
 
@@ -861,6 +871,7 @@ const jamRoute = createRoute({
   path: '/play/jam',
   ...jamSearch,
   ...remembered(readJamSearch, JAM_KEPT),
+  staticData: { pending: 'score', remembered: true },
   component: lazyRouteComponent(playerScreens, 'JamPlayerPage'),
 })
 
@@ -869,6 +880,7 @@ const progressionPlayerRoute = createRoute({
   path: '/play/progression',
   ...progressionPlayerSearch,
   ...remembered(readProgressionPlayerSearch, PROGRESSION_KEPT),
+  staticData: { pending: 'score', remembered: true },
   component: lazyRouteComponent(playerScreens, 'ProgressionPlayerPage'),
 })
 
@@ -877,7 +889,7 @@ const exerciseRoute = createRoute({
   path: '/play/exercise/$exerciseId',
   notFoundComponent: notFoundIn('exercises'),
   ...exerciseSearch,
-  staticData: { remembered: true },
+  staticData: { pending: 'score', remembered: true },
   beforeLoad: async (context) => {
     const { isExerciseId } = await playerScreens()
     if (!isExerciseId(context.params.exerciseId)) throw notFound()
@@ -889,6 +901,7 @@ const exerciseRoute = createRoute({
 const exampleEditRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/lessons/$lessonId/example',
+  staticData: { pending: 'score' },
   notFoundComponent: notFoundIn('learn'),
   ...exampleSearch,
   beforeLoad: async ({ params, context }) => {
@@ -899,6 +912,7 @@ const exampleEditRoute = createRoute({
 const editRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/edit/$pieceId',
+  staticData: { pending: 'score' },
   notFoundComponent: notFoundIn('songs'),
   ...editSearch,
   beforeLoad: async ({ params, context }) => {
@@ -912,6 +926,7 @@ const editRoute = createRoute({
 const takeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/edit/$pieceId/takes/$takeId',
+  staticData: { pending: 'score' },
   notFoundComponent: TakeNotFound,
   beforeLoad: async ({ params, context }) => {
     const { editableIn, takeIn } = await playerScreens()
@@ -1126,6 +1141,7 @@ declare module '@tanstack/react-router' {
     router: AppRouter
   }
   interface StaticDataRouteOption {
+    pending?: PendingShape
     fullScreen?: true
     edgeToEdge?: true
     remembered?: true | readonly string[]

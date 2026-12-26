@@ -63,7 +63,7 @@ export function AccompanimentPage() {
         screen={t('pages.accompaniment')}
         editing={editing}
       />
-      {editing ? null : creating.dial}
+      {editing ? null : creating.sheet}
     </div>
   )
 }

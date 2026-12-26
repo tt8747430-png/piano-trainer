@@ -16,7 +16,8 @@ import { localText, useKeyName, useLocale } from '@/shared/i18n'
 import { dateSaid, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { BackButton, ButtonLink, Fab, FloatingActions, Said, ScreenHeader } from '@/shared/ui'
+import { BackButton, ButtonLink, Said, ScreenHeader } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
 import { SongPreview } from '@/widgets/score-view'
 import { ReportDialog, useAuthorName } from '@/widgets/collection'
 import { About, Byline, Facts, ReadingItem } from './PublicItemParts'
@@ -204,6 +205,14 @@ export function PublicSongPage() {
         <span aria-hidden className="size-2 rounded-pill bg-learned" />
         {owned ? t('explore.yours') : t('explore.notYours')}
       </p>
+      <Button size="lg" onClick={owned ? open : add}>
+        {owned ? (
+          <FolderOpen aria-hidden data-icon="inline-start" />
+        ) : (
+          <Plus aria-hidden data-icon="inline-start" />
+        )}
+        {owned ? t('explore.open') : t('explore.add')}
+      </Button>
     </>
   )
   const rule = <hr className="border-border" />
@@ -228,7 +237,7 @@ export function PublicSongPage() {
   )
   const music = reading.kind === 'song' ? <SongPreview song={reading.song} /> : null
   return (
-    <div className="flex flex-col gap-5 pb-24">
+    <div className="flex flex-col gap-5 pb-8">
       <ScreenHeader title={title} back={<BackButton />} />
       {laptop ? (
         <div className="grid grid-cols-[18.75rem_minmax(0,1fr)] items-start gap-12">
@@ -251,13 +260,6 @@ export function PublicSongPage() {
           {report}
         </div>
       )}
-      <FloatingActions>
-        {owned ? (
-          <Fab label={t('explore.open')} icon={FolderOpen} extended onClick={open} />
-        ) : (
-          <Fab label={t('explore.add')} icon={Plus} extended onClick={add} />
-        )}
-      </FloatingActions>
       <ReportDialog itemId={itemId} open={reporting} onOpenChange={setReporting} />
     </div>
   )

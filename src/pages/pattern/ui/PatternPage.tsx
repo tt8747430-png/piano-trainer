@@ -15,7 +15,7 @@ import {
   type BookPattern,
 } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
-import { PinnedKeyboard, useShownKeys, PROGRESSION, usePatternSample } from '@/features/playback'
+import { ScreenKeyboard, useShownKeys, PROGRESSION, usePatternSample } from '@/features/playback'
 import { PianoButton, EntryRow } from '@/widgets/collection'
 import {
   FavouriteButton,
@@ -160,7 +160,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           onOpenChange={publishWindow.onOpenChange}
         />
       ) : null}
-      <PinnedKeyboard shown={shown} place="top" least={PATTERN_KEYS} />
+      <ScreenKeyboard shown={shown} place="page" least={PATTERN_KEYS} />
       <div className="flex flex-col gap-4 lg:mx-auto lg:mt-2 lg:w-full lg:max-w-220 lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           <div className="flex flex-col gap-1">

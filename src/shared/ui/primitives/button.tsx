@@ -21,7 +21,7 @@ const buttonVariants = cva(
         soft: 'border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
         surface:
           'rounded-pill border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
-        bar: 'glass rounded-pill border-0 text-subhead large-text:text-[4.5vw] font-semibold text-foreground hover:brightness-97 aria-expanded:brightness-97 aria-pressed:bg-chosen [&_svg:not([class*=size-])]:size-5.5',
+        bar: 'glass max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:shadow-none max-lg:in-screen-bar:backdrop-filter-none max-lg:in-screen-bar:active:bg-muted rounded-pill border-0 text-subhead large-text:text-[4.5vw] font-semibold text-foreground hover:brightness-97 aria-expanded:brightness-97 aria-pressed:bg-chosen [&_svg:not([class*=size-])]:size-5.5',
         link: 'rounded-none text-base font-semibold text-link underline-offset-4 hover:underline',
         tool: 'rounded-pill font-semibold text-foreground hover:bg-muted aria-expanded:bg-muted aria-pressed:bg-chosen',
       },

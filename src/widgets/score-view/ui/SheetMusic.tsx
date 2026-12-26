@@ -158,7 +158,7 @@ export function SheetMusic({
   )
   const pedalMarks = (
     <>
-      <PedalMarks performance={performance} current={current} />
+      {cursor ? <PedalMarks performance={performance} current={current} /> : null}
       {verdicts ? <NoteVerdicts score={score} verdicts={verdicts} /> : null}
     </>
   )

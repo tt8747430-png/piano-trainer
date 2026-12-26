@@ -77,7 +77,7 @@ export function ProgressionsPage() {
         screen={t('pages.progressions')}
         editing={editing}
       />
-      {editing ? null : creating.dial}
+      {editing ? null : creating.sheet}
       {open === 'personal' ? (
         <KeepProgressionSheet
           open

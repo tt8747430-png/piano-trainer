@@ -122,7 +122,7 @@ export function LibraryScreen({
         playlist={playlist}
         all={all}
         search={laptop ? searchAt('bar') : undefined}
-        create={laptop ? create : undefined}
+        create={create}
         count={empty ? undefined : t('playlist.songCount', { count: view.shown })}
         edit={
           playlist && renames
@@ -197,11 +197,7 @@ export function LibraryScreen({
           />
         </div>
       ) : null}
-      {!page.select.on ? (
-        laptop ? null : (
-          create
-        )
-      ) : empty || laptop ? (
+      {page.select.on && (empty || laptop) ? (
         <SelectionBar page={page} playlist={playlist} />
       ) : null}
       <LibraryDialogs page={page} playlist={playlist} />

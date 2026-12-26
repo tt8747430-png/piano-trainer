@@ -1,13 +1,11 @@
 import { X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type Moment } from '@/entities/piece'
+import { type ChartPiece, type Moment } from '@/entities/piece'
 import { cn, LAPTOP, useListboxKeys, useMediaQuery } from '@/shared/lib'
 import { useMomentSaid } from '../model/use-moment-said'
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/primitives/dialog'
 import { WrittenMusic } from './WrittenMusic'
-
-const PAGE_VIEW = { layout: 'page', chordSymbols: true, lyrics: true, hidden: [] } as const
 
 function useChanges(): (moment: Moment) => string[] {
   const { t } = useTranslation('player')
@@ -45,6 +43,11 @@ export function VersionHistory({
   const momentList = useRef<HTMLDivElement>(null)
   const momentKeys = useListboxKeys(momentList)
   const chosen = moments.find((moment) => moment.at === chosenAt) ?? moments[0]
+  const music = chosen?.music
+  const shown = useMemo<ChartPiece | undefined>(
+    () => (music ? { id: 'moment', kind: 'song', title, ...music } : undefined),
+    [music, title],
+  )
   const old = chosen !== undefined && chosen !== moments[0]
   const restore = old ? (
     <button
@@ -85,14 +88,9 @@ export function VersionHistory({
           {laptop ? restore : null}
         </header>
         <div className="flex min-h-0 flex-1">
-          {laptop && chosen ? (
+          {laptop && chosen && shown ? (
             <main className="flex min-w-0 flex-1 justify-center overflow-y-auto bg-muted pt-6 pb-12">
-              <WrittenMusic
-                view={PAGE_VIEW}
-                title={title}
-                music={chosen.music}
-                washed={chosen.bars}
-              />
+              <WrittenMusic layout="page" title={title} piece={shown} washed={chosen.bars} />
             </main>
           ) : null}
           <aside

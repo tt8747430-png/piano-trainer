@@ -84,7 +84,8 @@ a component.
   as the `elevation-*` tokens (`tokens.css`), never Tailwind's `shadow-sm/md/lg`. No card in a card.
 - Glass (`glass`, `glass-menu`, `glass-honey` utilities in `theme.css`) goes only on what floats over moving content:
   bars, the tab bar, floating actions, the floating keyboard's frame. Never on a card, row, cover or a sheet's body.
-  Bars have no band or line and stay on screen while the page scrolls. Blur never animates.
+  The phone's page bar is one full-width bar: plain paper at
+  rest, frosted with a hairline once content passes under it, its buttons flat inside it. Blur never animates.
 - One honey (accent) control per screen; chosen states shown in neutrals. Grey first; the accent for data and what is
   switched on. No gradients, glow or trend textures (metal, neumorphism, parallax, particles, mascots).
 - The z-index scale is the `--z-index-*` tokens (`z-under-dock`, `z-dock`, `z-bar`, `z-layer`, `z-toast`); no

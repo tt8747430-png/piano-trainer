@@ -20,10 +20,10 @@ export function FloatingPieces({
       label={label}
       data-slot="floating-pieces"
       className={cn(
-        'landscape-phone:flex landscape-phone:w-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-3 landscape-phone:[&>span:empty]:hidden in-bar:mx-0 in-bar:flex in-bar:w-auto in-bar:gap-2 in-bar:[&>span:empty]:hidden',
+        'not-in-bar:glass not-in-bar:rounded-pill not-in-bar:p-1 landscape-phone:rounded-sheet large-text:rounded-sheet landscape-phone:flex landscape-phone:w-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-1 landscape-phone:[&>span:empty]:hidden in-bar:mx-0 in-bar:flex in-bar:w-auto in-bar:gap-2 in-bar:[&>span:empty]:hidden',
         tool
-          ? 'mx-auto flex items-center justify-center gap-3 small-phone:gap-1.5'
-          : 'pointer-events-none! grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-2 small-phone:gap-1.5 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto large-text:has-[>[data-slot=play-split]]:flex large-text:has-[>[data-slot=play-split]]:flex-wrap large-text:has-[>[data-slot=play-split]]:justify-center [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
+          ? 'mx-auto flex items-center justify-center gap-1'
+          : 'pointer-events-none! grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto large-text:has-[>[data-slot=play-split]]:flex large-text:has-[>[data-slot=play-split]]:flex-wrap large-text:has-[>[data-slot=play-split]]:justify-center [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
       )}
     >
       {children}
@@ -32,7 +32,7 @@ export function FloatingPieces({
 }
 
 const PIECE =
-  'glass relative h-14 large-text:in-[[data-slot=floating-pieces]:has([data-slot=play-split])]:h-11 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 small-phone:min-w-14 small-phone:px-2 large-text:text-[4vw] text-foreground hover:bg-glass active:scale-96 [&_svg:not([class*=size-])]:size-5.5 in-bar:h-11 in-bar:min-w-11 in-bar:flex-row in-bar:gap-2 in-bar:px-4 in-bar:active:scale-100'
+  'relative h-14 not-in-bar:bg-transparent in-bar:glass large-text:in-[[data-slot=floating-pieces]:has([data-slot=play-split])]:h-11 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 small-phone:min-w-14 small-phone:px-2 large-text:text-[4vw] text-foreground hover:bg-muted active:bg-muted [&_svg:not([class*=size-])]:size-5.5 in-bar:h-11 in-bar:min-w-11 in-bar:flex-row in-bar:gap-2 in-bar:px-4'
 const CAPTION =
   'text-xs large-text:text-[3.5vw] leading-[1.05] font-semibold whitespace-nowrap in-bar:text-subhead in-bar:@max-4xl/head:hidden'
 

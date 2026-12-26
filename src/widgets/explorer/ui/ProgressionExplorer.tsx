@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectProgressions, useSettings } from '@/entities/settings'
 import {
-  PinnedKeyboard,
+  ScreenKeyboard,
   ChordRow,
   progressionRow,
   RowPlay,
@@ -65,7 +65,7 @@ export function ProgressionExplorer({
   const lead = view.lead ?? 'none'
   return (
     <div className="flex flex-col gap-4 lg:gap-7">
-      <PinnedKeyboard shown={shown} place="top" least={PROGRESSION_KEYS} />
+      <ScreenKeyboard shown={shown} place="page" least={PROGRESSION_KEYS} />
       <div className="flex flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           <div className="flex flex-col gap-3">

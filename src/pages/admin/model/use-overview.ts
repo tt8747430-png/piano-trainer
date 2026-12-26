@@ -6,7 +6,9 @@ import { useContentEditing } from '@/shared/lib/content-editing'
 import { useContentSources } from '@/shared/lib/content-sources'
 import { splitReports } from './group-errors'
 import { overviewOf, type Overview } from './overview'
-import { useLoaded } from '@/shared/lib'
+import { createVisitMemory, useLoaded } from '@/shared/lib'
+
+const VISITS = createVisitMemory<Overview>()
 
 export function useOverview() {
   const admin = useAdmin()
@@ -42,5 +44,5 @@ export function useOverview() {
       ),
     }
   }, [admin, editing, sources])
-  return useLoaded(load)
+  return useLoaded(load, { memory: VISITS, source: admin })
 }

@@ -3,6 +3,7 @@ import type { LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
 import type { NetFailure } from '@/shared/api/network'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
+import { createVisitMemory } from '@/shared/lib'
 
 export type GroupsData =
   | { readonly kind: 'guest' }
@@ -14,10 +15,12 @@ export type GroupsData =
       readonly shared: readonly SharedPlaylist[]
     }
 
+const VISITS = createVisitMemory<GroupsData>()
+
 export function useGroupsData(): { data: GroupsData; reload: () => void } {
   const port = useGroups()
   const { account, ready } = useAccount()
-  const [held, setData] = useState<GroupsData>({ kind: 'loading' })
+  const [held, setData] = useState<GroupsData>(() => VISITS.read(port, '') ?? { kind: 'loading' })
   const [round, setRound] = useState(0)
   useEffect(() => {
     if (!account) return
@@ -26,7 +29,11 @@ export function useGroupsData(): { data: GroupsData; reload: () => void } {
       if (!current) return
       if (!groups.ok) setData({ kind: 'failed', reason: groups.reason })
       else if (!shared.ok) setData({ kind: 'failed', reason: shared.reason })
-      else setData({ kind: 'ready', groups: groups.value, shared: shared.value })
+      else {
+        const read: GroupsData = { kind: 'ready', groups: groups.value, shared: shared.value }
+        VISITS.keep(port, '', read)
+        setData(read)
+      }
     })
     return () => {
       current = false

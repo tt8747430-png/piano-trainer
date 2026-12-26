@@ -8,7 +8,6 @@ import {
   BackButton,
   Group,
   type MenuAction,
-  NewDial,
   NewMenu,
   RoundButton,
   Row,
@@ -51,17 +50,13 @@ export function GroupsPage() {
                   onClick={() => setOpen('join')}
                 />
               )}
-              {ready ? (
-                <span className="max-lg:hidden">
-                  <NewMenu label={t('groups.new')} actions={making} />
-                </span>
-              ) : null}
+              {ready ? <NewMenu label={t('groups.new')} actions={making} /> : null}
             </>
           ) : null
         }
       />
       {data.kind === 'loading' ? (
-        <Group surface="bare" loading={t('groups.loading')} />
+        <Group loading={t('groups.loading')} />
       ) : data.kind !== 'ready' ? (
         <GroupsState data={data} onRetry={reload} />
       ) : data.groups.length === 0 ? (
@@ -125,7 +120,6 @@ export function GroupsPage() {
               ))}
             </Group>
           ) : null}
-          <NewDial label={t('groups.new')} actions={making} />
         </>
       )}
       <NewGroupSheet

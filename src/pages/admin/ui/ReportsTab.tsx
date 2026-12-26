@@ -5,10 +5,12 @@ import type { Report } from '@/shared/api/admin'
 import { isOneOf } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
 import { ConfirmDialog, Group, Said, say } from '@/shared/ui'
-import { useLoaded } from '@/shared/lib'
+import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
 import { cn } from '@/shared/lib'
+
+const VISITS = createVisitMemory<readonly Report[]>()
 
 const REASONS = ['not-theirs', 'offensive', 'spam', 'broken'] as const
 const isReason = isOneOf<(typeof REASONS)[number]>(REASONS)
@@ -17,7 +19,7 @@ export function ReportsTab() {
   const { t } = useTranslation(['admin', 'songs'])
   const admin = useAdmin()
   const load = useCallback(() => admin.reports(), [admin])
-  const { loaded, reload } = useLoaded(load)
+  const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin })
   const { problem, after } = useChangeProblem(reload)
   const [blocking, setBlocking] = useState<Report | null>(null)
   return (

@@ -1,18 +1,18 @@
+import type { Group as AdminGroup, AdminAccount } from '@/shared/api/admin'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Ellipsis, Plus, Users } from 'lucide-react'
+import { Ellipsis, Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useListFormat } from '@/shared/i18n'
 import type { FeatureSwitch, Group as LearnerGroup } from '@/shared/api/admin'
-import { LAPTOP, useMediaQuery, useLoaded } from '@/shared/lib'
+import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
 import {
   ActionMenu,
   AddRow,
   ConfirmDialog,
-  Fab,
-  FloatingActions,
   Group,
+  NewMenu,
   NewSheet,
   Row,
   Said,
@@ -24,6 +24,12 @@ import { useChangeProblem } from '../model/use-change-problem'
 import { Face } from './Face'
 import { nameOf } from '../model/name-of'
 import { FailureLine, LoadedState } from './LoadedState'
+
+const VISITS = createVisitMemory<{
+  groups: readonly AdminGroup[]
+  accounts: readonly AdminAccount[]
+  switches: readonly FeatureSwitch[]
+}>()
 
 function useGroupsData() {
   const admin = useAdmin()
@@ -41,7 +47,7 @@ function useGroupsData() {
       value: { groups: groups.value, accounts: accounts.value, switches: switches.value },
     }
   }, [admin])
-  return useLoaded(load)
+  return useLoaded(load, { memory: VISITS, source: admin })
 }
 
 const FOLDED = 5
@@ -49,7 +55,6 @@ const FOLDED = 5
 export function GroupsTab() {
   const { t } = useTranslation('admin')
   const admin = useAdmin()
-  const laptop = useMediaQuery(LAPTOP)
   const { loaded, reload } = useGroupsData()
   const { problem, after } = useChangeProblem(reload)
   const [naming, setNaming] = useState<string | null>(null)
@@ -64,13 +69,15 @@ export function GroupsTab() {
   return (
     <SettingsScreen
       title={t('sections.groups')}
-      actions={laptop ? <Button onClick={() => setNaming('')}>{t('groups.new')}</Button> : null}
+      actions={
+        loaded.kind === 'ready' && loaded.value.groups.length > 0 ? (
+          <NewMenu
+            label={t('groups.new')}
+            actions={[{ key: 'new', label: t('groups.new'), onSelect: () => setNaming('') }]}
+          />
+        ) : null
+      }
     >
-      {laptop ? null : (
-        <FloatingActions>
-          <Fab label={t('groups.new')} icon={Plus} onClick={() => setNaming('')} />
-        </FloatingActions>
-      )}
       {problem ? <FailureLine reason={problem} /> : null}
       <LoadedState loaded={loaded} reload={reload}>
         {({ groups, accounts }) =>

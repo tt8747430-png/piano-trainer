@@ -68,7 +68,9 @@ export function ScreenHeader({
       ref={bar}
       {...SLOT_HOOK.on('screen-bar')}
       className={cn(
-        'pointer-events-none sticky top-0 z-bar -mx-gutter -mt-safe px-gutter pt-safe *:pointer-events-auto over-pinned:bg-background lg:bg-background print:static print:mx-0 print:px-0',
+        'sticky top-0 z-bar -mx-gutter -mt-safe border-b border-transparent bg-background px-gutter pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
+        scrolled &&
+          'max-lg:border-hairline max-lg:bg-background/85 max-lg:backdrop-blur-xl max-lg:backdrop-saturate-150',
         large && !back ? '' : column === true ? 'lg:pt-0' : 'lg:pr-7 lg:pl-11 lg:pt-0',
       )}
     >
@@ -93,9 +95,8 @@ export function ScreenHeader({
           <h1
             {...pageHeading}
             className={cn(
-              'min-w-0 font-sans outline-none transition-[opacity,translate] duration-quick ease-out motion-reduce:transition-[opacity]',
-              scrolled &&
-                'max-lg:not-over-pinned:-translate-y-1.5 max-lg:not-over-pinned:opacity-0 motion-reduce:translate-none print:opacity-100',
+              'min-w-0 origin-left font-sans outline-none transition-[scale] duration-quick ease-out',
+              scrolled && large && !back && 'max-lg:scale-65',
               large
                 ? 'line-clamp-2 large-text:line-clamp-3 text-3xl small-phone:text-2xl narrow-phone:text-xl large-text:text-[7.5vw] lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-long-words'
                 : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:text-[5.5vw] narrow-phone:hyphens-auto lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',

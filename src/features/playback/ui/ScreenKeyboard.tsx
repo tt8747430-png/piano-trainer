@@ -8,14 +8,14 @@ import {
   type Midi,
 } from '@/shared/lib/music'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
-import { Docked, Pinned, type ShownKeys } from '@/shared/ui'
+import { Docked, type ShownKeys } from '@/shared/ui'
 import { useFoldKeys, type KeysScreen } from '../model/use-fold-keys'
 import { LiveKeyboard } from './LiveKeyboard'
 
 const PHONE_KEYS_PX = 150
 const LAPTOP_KEYS_PX = 180
 
-export function PinnedKeyboard({
+export function ScreenKeyboard({
   shown,
   range,
   least,
@@ -25,7 +25,7 @@ export function PinnedKeyboard({
   wrong,
   onKeyPress,
   screen = 'reading',
-  place,
+  place = 'dock',
   fitInView = false,
   sized,
   className,
@@ -39,12 +39,11 @@ export function PinnedKeyboard({
   wrong?: ReadonlySet<Midi> | undefined
   onKeyPress?: ((key: Midi) => void) | undefined
   screen?: KeysScreen
-  place?: 'top' | undefined
+  place?: 'page' | 'dock'
   fitInView?: boolean
   sized?: number
   className?: string
 }) {
-  const dock = place ?? 'bottom'
   const { folded } = useFoldKeys(screen)
   const laptop = useMediaQuery(LAPTOP)
   const { keys, marks } = shown
@@ -76,15 +75,11 @@ export function PinnedKeyboard({
       height={sized ?? (laptop ? LAPTOP_KEYS_PX : PHONE_KEYS_PX)}
     />
   )
-  if (dock === 'bottom')
+  if (place === 'dock')
     return (
       <Docked bleed className="vt-keys">
         {body}
       </Docked>
     )
-  return (
-    <Pinned bleed className={cn('vt-keys -mt-2', className)}>
-      {body}
-    </Pinned>
-  )
+  return <div className={cn('vt-keys -mx-gutter', className)}>{body}</div>
 }
