@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: The three longest songs open in 3.7 s and play at about 50 frames a second at 4x slower: nothing to change. 470b3adcb is suite clean (2,789) and waits only for the owner's yes. Queue empty; speed sweeps done (first visit, taps, note entry, long songs)
+- Reached: Update from the live version rehearsed: nothing saved is lost; own courses first on Learn. All 2,791 tests pass on 39b8721c7 (group 14 run again after its browser closed): ready for main, waits only for the owner's yes. Queue empty. Left: the temporary worktree 'live' in the scratchpad (its removal was held)
 - Checklist: Load lesson texts later
 - Steps: Map who reads lesson texts (0%); Split titles from texts in the content (0%); Fetch texts where they are read (0%); Keep lessons readable offline (0%); Measure and test (100%)
 
