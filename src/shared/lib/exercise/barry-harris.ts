@@ -7,7 +7,7 @@ import {
   spellScale,
   scaleChordAt,
   spellAbove,
-  tonicSpelling,
+  writtenKey,
   type Chord,
   type Hand,
   type Key,
@@ -32,10 +32,7 @@ import { BAR, HALF, QUARTER } from './time'
 const sixthDiminished = (minor: boolean): ScaleKind =>
   minor ? 'minorSixthDiminished' : 'sixthDiminished'
 
-const keyOf = (root: SpelledNote, minor: boolean): Key => ({
-  tonic: tonicSpelling(pitchClassOf(root), minor),
-  minor,
-})
+const keyOf = (root: SpelledNote, minor: boolean): Key => writtenKey({ tonic: root, minor })
 
 const sixthChord = (root: SpelledNote, minor: boolean): Chord => ({
   root,

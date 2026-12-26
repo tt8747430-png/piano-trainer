@@ -7,7 +7,7 @@ import {
   PIANO,
   pitchClassOf,
   spellChord,
-  tonicSpelling,
+  writtenKey,
   type ChordQuality,
   type Hand,
   type SpelledNote,
@@ -53,7 +53,7 @@ export function arpeggioExercise(choice: {
   const minor = tones[1]?.degree === '♭3'
   const bass = tones[inversion]?.note
   return exercisePerformance({
-    key: { tonic: tonicSpelling(pitchClassOf(root), minor), minor },
+    key: writtenKey({ tonic: root, minor }),
     notes: inEighths({ rh: handRun('rh'), lh: handRun('lh') }),
     harmony: [
       {

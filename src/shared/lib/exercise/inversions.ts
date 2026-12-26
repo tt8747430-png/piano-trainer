@@ -5,7 +5,7 @@ import {
   midi,
   pitchClassOf,
   spellChord,
-  tonicSpelling,
+  writtenKey,
   type ChordQuality,
   type SpelledNote,
 } from '@/shared/lib/music'
@@ -60,7 +60,7 @@ export function inversionsExercise(choice: {
   })
   const minor = tones[1]?.degree === '♭3'
   return exercisePerformance({
-    key: { tonic: tonicSpelling(pc, minor), minor },
+    key: writtenKey({ tonic: root, minor }),
     notes,
     harmony: [{ chord: { root, quality }, startTick: 0 }],
   })

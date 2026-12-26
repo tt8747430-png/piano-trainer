@@ -71,7 +71,7 @@ export function IntervalExplorer({
         order === 'shuffled' ? shuffled(ROW_INTERVALS) : ROW_INTERVALS,
       ),
     )
-  const fromName = spell(usualName(pitchClassOf(root)))
+  const fromName = spell(root)
   return (
     <div className="flex flex-col gap-4 lg:gap-7">
       <ScreenKeyboard shown={example.shown} place="page" least={least} fitInView />
