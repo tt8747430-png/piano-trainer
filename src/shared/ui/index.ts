@@ -212,4 +212,5 @@ export {
   type CoverPaint,
   type CoverPicture,
 } from './cover-look'
+export { KEY_PLACES, KEY_SECTORS, placesApart } from './key-sectors'
 export { WHEEL_SIZE, wheelLabelAt, wheelSector } from './wheel-sector'

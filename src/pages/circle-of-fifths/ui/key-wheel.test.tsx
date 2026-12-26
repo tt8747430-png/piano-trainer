@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
-import { circleKey, pitchClass } from '@/shared/lib/music'
+import { circleKey, note, pitchClass } from '@/shared/lib/music'
 import '@/styles/index.css'
 import { KeyWheel } from './KeyWheel'
 
@@ -56,6 +56,17 @@ it.each([
       onChoose={() => {}}
     />,
   )
-  expect(container.querySelectorAll('path[role=button]')).toHaveLength(24)
+  expect(container.querySelectorAll('path[role=button]')).toHaveLength(30)
   expect(hardToRead(container)).toEqual([])
+})
+
+it('offers the keys at the bottom in both spellings and marks the one chosen', async () => {
+  const { container } = await render(
+    <KeyWheel label="Key" value={{ tonic: note('G', -1), minor: false }} onChoose={() => {}} />,
+  )
+  const wedge = (name: string) => container.querySelector(`path[aria-label="${name}"]`)
+  expect(wedge('F♯ major')?.getAttribute('aria-pressed')).toBe('false')
+  expect(wedge('G♭ major')?.getAttribute('aria-pressed')).toBe('true')
+  expect(wedge('D♯ minor')).not.toBeNull()
+  expect(wedge('E♭ minor')).not.toBeNull()
 })

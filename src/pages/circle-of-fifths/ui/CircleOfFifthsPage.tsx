@@ -13,6 +13,7 @@ import {
   noteParam,
   pitchClassOf,
   scaleChords,
+  writtenKey,
   type Key,
   type KeyParam,
 } from '@/shared/lib/music'
@@ -47,7 +48,7 @@ export function CircleOfFifthsPage() {
   const view = useSearch({ from: '/shell/practice/circle-of-fifths' })
   const change = useSetSearch<CircleView>()
   const playback = usePlayback<string>()
-  const key = view.key ? keyFromParam(view.key) : C_MAJOR
+  const key = view.key ? writtenKey(keyFromParam(view.key)) : C_MAJOR
   const title = t('practice:pages.circleOfFifths')
   const count = keySignature(key)
   const signature =

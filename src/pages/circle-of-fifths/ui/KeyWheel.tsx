@@ -4,26 +4,33 @@ import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import {
-  CIRCLE_OF_FIFTHS,
+  keySignature,
   keySymbol,
-  pitchClassOf,
   printedSymbol,
+  signatureKey,
   type CircleRing,
   type Key,
 } from '@/shared/lib/music'
-import { WHEEL_SIZE, wheelLabelAt, wheelSector } from '@/shared/ui'
+import {
+  KEY_PLACES,
+  KEY_SECTORS,
+  placesApart,
+  WHEEL_SIZE,
+  wheelLabelAt,
+  wheelSector,
+} from '@/shared/ui'
 
 const BAND: Readonly<Record<CircleRing, readonly [number, number]>> = {
-  major: [120, 196],
-  minor: [74, 120],
+  major: [128, 198],
+  minor: [74, 128],
 }
-const LABEL: Readonly<Record<CircleRing, number>> = { major: 160, minor: 97 }
+const LABEL: Readonly<Record<CircleRing, number>> = { major: 163, minor: 101 }
+const SHARED_LABEL: Readonly<Record<CircleRing, number>> = { major: 163, minor: 110 }
+const TEXT: Readonly<Record<CircleRing, readonly [whole: string, shared: string]>> = {
+  major: ['text-[length:6cqw] font-bold', 'text-[length:4.4cqw] font-bold'],
+  minor: ['text-[length:3.75cqw]', 'text-[length:3.1cqw]'],
+}
 const RINGS: readonly CircleRing[] = ['major', 'minor']
-
-const placeOf = (key: Key) =>
-  CIRCLE_OF_FIFTHS.findIndex(
-    (at) => pitchClassOf(at[key.minor ? 'minor' : 'major'].tonic) === pitchClassOf(key.tonic),
-  )
 
 export function KeyWheel({
   label,
@@ -38,19 +45,19 @@ export function KeyWheel({
 }) {
   const { t } = useTranslation('common')
   const name = useKeyName()
-  const chosen = placeOf(value)
+  const chosen = keySignature(value)
   const ring: CircleRing = value.minor ? 'minor' : 'major'
-  const fill = (place: number, at: CircleRing) => {
-    if (place === chosen) {
+  const fill = (count: number, at: CircleRing) => {
+    if (count === chosen) {
       if (at === ring) return 'fill-primary'
       return at === 'major' ? 'fill-wheel-near' : 'fill-wheel-relative'
     }
-    const near = place === (chosen + 1) % 12 || place === (chosen + 11) % 12
-    if (near) return at === 'major' ? 'fill-wheel-near' : 'fill-wheel-near-inner'
+    if (placesApart(count, chosen) === 1)
+      return at === 'major' ? 'fill-wheel-near' : 'fill-wheel-near-inner'
     return at === 'major' ? 'fill-card' : 'fill-background'
   }
-  const ink = (place: number, at: CircleRing) => {
-    if (place === chosen && (at === ring || at === 'minor')) return 'text-primary-foreground'
+  const ink = (count: number, at: CircleRing) => {
+    if (count === chosen && (at === ring || at === 'minor')) return 'text-primary-foreground'
     return at === 'major' ? 'text-foreground' : 'text-muted-foreground'
   }
   return (
@@ -62,13 +69,17 @@ export function KeyWheel({
         className="absolute inset-0 size-full"
       >
         {RINGS.flatMap((at) =>
-          CIRCLE_OF_FIFTHS.map((place, index) => {
-            const key = place[at]
-            const on = index === chosen && at === ring
+          KEY_SECTORS.map(({ count, at: place, reach }) => {
+            const key = signatureKey(count, at === 'minor')
+            const on = count === chosen && at === ring
             return (
               <path
-                key={`${at}${index}`}
-                d={wheelSector((index - 0.5) / 12, (index + 0.5) / 12, BAND[at])}
+                key={`${at}${count}`}
+                d={wheelSector(
+                  (place - reach) / KEY_PLACES,
+                  (place + reach) / KEY_PLACES,
+                  BAND[at],
+                )}
                 role="button"
                 tabIndex={0}
                 aria-label={name(key)}
@@ -76,7 +87,7 @@ export function KeyWheel({
                 strokeWidth={1.2}
                 className={cn(
                   'cursor-pointer stroke-border outline-none focus-visible:stroke-ring focus-visible:stroke-[3]',
-                  fill(index, at),
+                  fill(count, at),
                 )}
                 onClick={() => onChoose(key)}
                 onKeyDown={(event: KeyboardEvent) => {
@@ -97,19 +108,19 @@ export function KeyWheel({
         />
       </svg>
       {RINGS.flatMap((at) =>
-        CIRCLE_OF_FIFTHS.map((place, index) => {
+        KEY_SECTORS.map(({ count, at: place, shared }) => {
           return (
             <span
-              key={`${at}${index}`}
+              key={`${at}${count}`}
               aria-hidden
               className={cn(
                 'pointer-events-none absolute -translate-1/2 whitespace-nowrap',
-                at === 'major' ? 'text-[length:6cqw] font-bold' : 'text-[length:3.75cqw]',
-                ink(index, at),
+                TEXT[at][shared ? 1 : 0],
+                ink(count, at),
               )}
-              style={wheelLabelAt(LABEL[at], index / 12)}
+              style={wheelLabelAt((shared ? SHARED_LABEL : LABEL)[at], place / KEY_PLACES)}
             >
-              {printedSymbol(keySymbol(place[at]))}
+              {printedSymbol(keySymbol(signatureKey(count, at === 'minor')))}
             </span>
           )
         }),
