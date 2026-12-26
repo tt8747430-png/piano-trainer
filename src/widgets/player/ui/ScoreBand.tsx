@@ -13,6 +13,7 @@ import {
 } from '@/features/playback'
 import { setPlayback } from '@/features/preferences'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
+import { formatDecimal, useLocale } from '@/shared/i18n'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
 import { comboKeys, keysSaid, useShortcutsPlatform } from '@/shared/lib/shortcuts'
@@ -146,6 +147,7 @@ function SteppedRow({
 
 export function SpeedRow({ playback, label }: { playback: BandPlayback; label?: string }) {
   const { t } = useTranslation('player')
+  const locale = useLocale()
   return (
     <SteppedRow
       label={label ?? t('band.speed')}
@@ -153,7 +155,7 @@ export function SpeedRow({ playback, label }: { playback: BandPlayback; label?: 
       min={SPEED.min}
       max={SPEED.max}
       step={SPEED.step}
-      format={(speed) => `${speed.toFixed(1)}×`}
+      format={(speed) => `${formatDecimal(locale, speed)}×`}
       onChange={(next) =>
         playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
       }

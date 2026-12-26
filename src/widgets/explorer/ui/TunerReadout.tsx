@@ -1,7 +1,7 @@
 import { MicOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@/shared/i18n'
+import { formatDecimal, useLocale, useNoteSpelling } from '@/shared/i18n'
 import { selectTuner, useSettings } from '@/entities/settings'
 import {
   openBrowserMicrophone,
@@ -40,6 +40,7 @@ export function TunerReadout({
   microphone?: OpenMicrophone
 }) {
   const { t } = useTranslation('player')
+  const locale = useLocale()
   const spell = useNoteSpelling()
   const { a4 } = useSettings(selectTuner)
   const [heard, setHeard] = useState<Heard>({ kind: 'listening' })
@@ -136,7 +137,7 @@ export function TunerReadout({
             !pitch && 'invisible',
           )}
         >
-          {t('tuner.hz', { hz: pitch ? pitch.frequency.toFixed(1) : a4.toFixed(1) })}
+          {t('tuner.hz', { hz: formatDecimal(locale, pitch ? pitch.frequency : a4) })}
         </p>
       </div>
       <svg

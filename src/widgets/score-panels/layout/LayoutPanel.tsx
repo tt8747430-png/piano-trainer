@@ -216,6 +216,7 @@ function LayoutSlider({
 }
 
 function useTypedNumber(value: number, commit: (read: number) => void) {
+  const locale = useLocale()
   const [text, setText] = useState<string | null>(null)
   const keep = () => {
     if (text === null) return
@@ -226,7 +227,9 @@ function useTypedNumber(value: number, commit: (read: number) => void) {
   return {
     inputMode: 'decimal',
     enterKeyHint: 'done',
-    value: text ?? String(value),
+    value:
+      text ??
+      new Intl.NumberFormat(locale, { maximumFractionDigits: 3, useGrouping: false }).format(value),
     onChange: (event: ChangeEvent<HTMLInputElement>) => setText(event.target.value),
     onBlur: keep,
     onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
