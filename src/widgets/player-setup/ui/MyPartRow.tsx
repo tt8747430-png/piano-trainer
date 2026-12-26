@@ -1,13 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { playersOf, usePlayerNames, type LaidOut, type PlayerId } from '@/entities/piece'
 import { Picker, Row } from '@/shared/ui'
+import { besidePiano, PIANO } from '../model/my-part'
 
 const NONE = 'none'
-const PIANO = 'piano'
-
-const besidePiano = (music: LaidOut) => playersOf(music).filter((player) => player.id !== PIANO)
-
-export const choosesPart = (music: LaidOut): boolean => besidePiano(music).length > 0
 
 export function MyPartRow({
   music,
