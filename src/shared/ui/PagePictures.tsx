@@ -5,7 +5,7 @@ export type PagePicture = (props: { className?: string }) => ReactElement
 
 const INK = 'fill-foreground'
 const LINE = 'stroke-foreground'
-const WHITE = 'fill-card'
+const WHITE = 'fill-key-white'
 
 function Frame({ className, children }: { className?: string; children: ReactNode }) {
   return (
@@ -29,7 +29,7 @@ export const KeysPicture: PagePicture = ({ className }) => (
       />
     ))}
     {[0, 1, 3, 4, 5].map((i) => (
-      <rect key={i} x={9.5 + i * 5} y={12} width={3} height={12} className={INK} />
+      <rect key={i} x={9.5 + i * 5} y={12} width={3} height={12} className="fill-key-black" />
     ))}
   </Frame>
 )
@@ -196,6 +196,8 @@ export const LensPicture: PagePicture = ({ className }) => (
     {[0, 1, 2, 3, 4, 5].map((i) => (
       <rect key={i} x={7 + i * 5} y={20} width={4.6} height={16} rx={1} className={WHITE} />
     ))}
+    <path d="m30 22 5 5" strokeWidth={4.6} strokeLinecap="round" className="stroke-muted" />
+    <circle cx={25} cy={17} r={7} strokeWidth={4.4} className="fill-muted stroke-muted" />
     <circle cx={25} cy={17} r={7} fill="none" strokeWidth={1.6} className={LINE} />
     <path d="m30 22 5 5" strokeWidth={1.8} strokeLinecap="round" className={LINE} />
   </Frame>
@@ -203,7 +205,7 @@ export const LensPicture: PagePicture = ({ className }) => (
 
 export const CirclePicture: PagePicture = ({ className }) => (
   <Frame className={className}>
-    <circle cx={22} cy={22} r={14} strokeWidth={1.2} className={cn(WHITE, LINE)} />
+    <circle cx={22} cy={22} r={14} strokeWidth={1.2} className={cn('fill-card', LINE)} />
     <circle cx={22} cy={22} r={7} fill="none" strokeWidth={0.8} className={LINE} />
     <path d="M22 8 29 9.9 22 15z" strokeWidth={0.6} className={cn('fill-primary', LINE)} />
   </Frame>

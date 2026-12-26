@@ -30,12 +30,18 @@ const THUMBS: Record<MusicView, ReactNode> = {
             width="44"
             height="30"
             rx="3"
-            fill="none"
-            stroke="currentColor"
             strokeWidth="1.2"
+            className="fill-key-white stroke-key-black"
           />
           {[0, 1, 3, 4, 5].map((i) => (
-            <rect key={i} x={x + 5 + i * 7} y="8" width="4" height="17" fill="currentColor" />
+            <rect
+              key={i}
+              x={x + ((i + 1) * 44) / 7 - 2}
+              y="8"
+              width="4"
+              height="17"
+              className="fill-key-black"
+            />
           ))}
         </g>
       ))}
