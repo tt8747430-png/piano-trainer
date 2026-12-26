@@ -40,41 +40,39 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
     return <Icon aria-hidden className={className} />
   }
   return (
-    <Group surface="bare" title={title} info={info}>
-      <Group label={title}>
-        {([0, 1] as const).map((index) => {
-          const value: Slot = bar[index] ?? 'none'
-          const other = bar[index === 0 ? 1 : 0]
-          const label = t(index === 0 ? 'bars.first' : 'bars.second')
-          return (
-            <Picker<Slot>
-              key={index}
-              label={t('common:labelled', { label: title, value: label })}
-              value={value}
-              options={[
-                { value: 'none' as const, label: name('none'), icon: glyph('none', 'size-5') },
-                ...BAR_CATALOG[surface]
-                  .filter((action) => action !== other)
-                  .map((action) => ({
-                    value: action,
-                    label: name(action),
-                    icon: glyph(action, 'size-5'),
-                  })),
-              ]}
-              onChange={(next) => setBar(settings, surface, withSlot(bar, index, next))}
-              trigger={
-                <Row
-                  as="select"
-                  title={label}
-                  value={name(value)}
-                  mark={glyph(value, 'size-4.5 shrink-0')}
-                  setting={`bars.${surface}`}
-                />
-              }
-            />
-          )
-        })}
-      </Group>
+    <Group title={title} info={info}>
+      {([0, 1] as const).map((index) => {
+        const value: Slot = bar[index] ?? 'none'
+        const other = bar[index === 0 ? 1 : 0]
+        const label = t(index === 0 ? 'bars.first' : 'bars.second')
+        return (
+          <Picker<Slot>
+            key={index}
+            label={t('common:labelled', { label: title, value: label })}
+            value={value}
+            options={[
+              { value: 'none' as const, label: name('none'), icon: glyph('none', 'size-5') },
+              ...BAR_CATALOG[surface]
+                .filter((action) => action !== other)
+                .map((action) => ({
+                  value: action,
+                  label: name(action),
+                  icon: glyph(action, 'size-5'),
+                })),
+            ]}
+            onChange={(next) => setBar(settings, surface, withSlot(bar, index, next))}
+            trigger={
+              <Row
+                as="select"
+                title={label}
+                value={name(value)}
+                mark={glyph(value, 'size-4.5 shrink-0')}
+                setting={`bars.${surface}`}
+              />
+            }
+          />
+        )
+      })}
     </Group>
   )
 }

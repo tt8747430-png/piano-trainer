@@ -118,12 +118,12 @@ function OnRow({
 export function BarEditor({
   surface,
   bar,
-  label,
+  title,
   onChange,
 }: {
   surface: BarSurface
   bar: readonly BarAction[]
-  label: string
+  title: string
   onChange: (actions: readonly BarAction[] | null) => void
 }) {
   const { t } = useTranslation('settings')
@@ -137,28 +137,33 @@ export function BarEditor({
   })
   return (
     <div data-setting={`bars.${surface}`} className="flex flex-col gap-4">
-      <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
-        <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
-          <ul
-            aria-label={label}
-            data-slot="group-body"
-            className="card overflow-hidden has-focus-visible:overflow-visible"
-          >
-            {sortable.items.map((action) => (
-              <OnRow
-                key={action}
-                action={action}
-                label={name(action)}
-                canRemove={barCanShrink(surface, bar)}
-                onRemove={() => onChange(bar.filter((each) => each !== action))}
-              />
-            ))}
-            {sortable.items.length === 0 ? (
-              <li className="px-4 py-3 text-muted-foreground">{t('bars.none')}</li>
-            ) : null}
-          </ul>
-        </SortableContext>
-      </DndContext>
+      <section data-slot="group" className="flex flex-col gap-2">
+        <h2 data-slot="group-heading" className="caps px-4">
+          {title}
+        </h2>
+        <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
+          <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
+            <ul
+              aria-label={title}
+              data-slot="group-body"
+              className="card overflow-hidden has-focus-visible:overflow-visible"
+            >
+              {sortable.items.map((action) => (
+                <OnRow
+                  key={action}
+                  action={action}
+                  label={name(action)}
+                  canRemove={barCanShrink(surface, bar)}
+                  onRemove={() => onChange(bar.filter((each) => each !== action))}
+                />
+              ))}
+              {sortable.items.length === 0 ? (
+                <li className="px-4 py-3 text-muted-foreground">{t('bars.none')}</li>
+              ) : null}
+            </ul>
+          </SortableContext>
+        </DndContext>
+      </section>
       {available.length > 0 ? (
         <section data-slot="group" className="flex flex-col gap-2">
           <h2 data-slot="group-heading" className="caps px-4">

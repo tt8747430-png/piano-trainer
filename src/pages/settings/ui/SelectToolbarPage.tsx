@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { barOf, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setBar } from '@/features/preferences'
-import { Group } from '@/shared/ui'
 import { BarEditor, BarPreview, SettingsScreen } from '@/widgets/settings-screen'
 
 export function SelectToolbarPage() {
@@ -11,14 +10,12 @@ export function SelectToolbarPage() {
   return (
     <SettingsScreen title={t('pages.selectionToolbar')}>
       <BarPreview bar={bar} />
-      <Group surface="bare" title={t('bars.songs')}>
-        <BarEditor
-          surface="select.songs"
-          bar={bar}
-          label={t('pages.selectionToolbar')}
-          onChange={(actions) => setBar(settings, 'select.songs', actions)}
-        />
-      </Group>
+      <BarEditor
+        surface="select.songs"
+        bar={bar}
+        title={t('bars.songs')}
+        onChange={(actions) => setBar(settings, 'select.songs', actions)}
+      />
     </SettingsScreen>
   )
 }
