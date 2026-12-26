@@ -48,7 +48,7 @@ export function ContinueAction() {
   )
   const face = (
     <>
-      <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-none">
+      <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-initial">
         <span className="text-footnote/4 font-semibold text-muted-foreground">
           {t(verb)} · {localText(track.title, locale)}
         </span>
