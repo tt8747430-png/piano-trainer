@@ -1,12 +1,12 @@
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
-import { Plus, Trash2 } from 'lucide-react'
+import { ChevronsUpDown, Plus, Trash2 } from 'lucide-react'
 import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import type { ProgressionNames } from '@/entities/settings'
 import { cn, elementsIn, useMediaQuery, useSortableItem } from '@/shared/lib'
-import { DragHandle, standAt } from '@/shared/ui'
+import { ActionMenu, DragHandle, standAt } from '@/shared/ui'
 import {
   sectionKindName,
   sectionBars,
@@ -25,9 +25,23 @@ import { ARROWS, revealChord, tileToward } from './tile-focus'
 const STILL = () => null
 
 const VARIATIONS = [1, 2, 3, 4] as const
+const REPEATS = Array.from(
+  { length: SECTION_REPEATS.max - SECTION_REPEATS.min + 1 },
+  (_, at) => SECTION_REPEATS.min + at,
+)
 
 const PILL =
-  'relative flex h-9 min-w-0 shrink-0 items-center rounded-tile bg-muted px-3 text-subhead whitespace-nowrap tabular-nums transition-colors duration-quick hover:duration-0 ease-out before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""] hover:brightness-95'
+  'relative flex h-9 min-w-0 shrink-0 items-center gap-1 rounded-tile bg-muted px-3 text-subhead whitespace-nowrap tabular-nums transition-colors duration-quick hover:duration-0 ease-out before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""] hover:brightness-95'
+
+function PillValue({ label, value }: { label?: string; value: string }) {
+  return (
+    <>
+      {label ? <span className="sr-only">{label} </span> : null}
+      {value}
+      <ChevronsUpDown aria-hidden className="-me-1 size-3.5 text-muted-foreground" />
+    </>
+  )
+}
 
 export const SheetSection = memo(function SheetSection({
   section,
@@ -111,33 +125,36 @@ export const SheetSection = memo(function SheetSection({
             <span className="truncate">{name}</span>
           </button>
         </h2>
-        <button
-          type="button"
-          onClick={() =>
-            onChange(index, {
-              repeats:
-                section.repeats >= SECTION_REPEATS.max ? SECTION_REPEATS.min : section.repeats + 1,
-            })
+        <ActionMenu
+          label={t('chordPlayer.repeat')}
+          render={<button type="button" className={PILL} />}
+          trigger={
+            <PillValue
+              label={t('chordPlayer.repeat')}
+              value={t('chordPlayer.times', { count: section.repeats })}
+            />
           }
-          aria-label={t('chordPlayer.plays', { count: section.repeats })}
-          title={t('chordPlayer.repeat')}
-          className={PILL}
-        >
-          {t('chordPlayer.times', { count: section.repeats })}
-        </button>
+          actions={REPEATS.map((repeats) => ({
+            key: String(repeats),
+            label: t('chordPlayer.times', { count: repeats }),
+            group: t('chordPlayer.repeat'),
+            checked: repeats === section.repeats,
+            onSelect: () => onChange(index, { repeats }),
+          }))}
+        />
         {variations > 1 ? (
-          <button
-            type="button"
-            onClick={() => {
-              const order = VARIATIONS.filter((each) => each <= variations)
-              const next = order[(order.indexOf(section.variation) + 1) % order.length]
-              if (next !== undefined) onChange(index, { variation: next })
-            }}
-            title={t('chordPlayer.variation')}
-            className={PILL}
-          >
-            {t('chordPlayer.variationN', { n: section.variation })}
-          </button>
+          <ActionMenu
+            label={t('chordPlayer.variationOf')}
+            render={<button type="button" className={PILL} />}
+            trigger={<PillValue value={t('chordPlayer.variationN', { n: section.variation })} />}
+            actions={VARIATIONS.filter((each) => each <= variations).map((variation) => ({
+              key: String(variation),
+              label: t('chordPlayer.variationN', { n: variation }),
+              group: t('chordPlayer.variationOf'),
+              checked: variation === section.variation,
+              onSelect: () => onChange(index, { variation }),
+            }))}
+          />
         ) : null}
         <button
           type="button"

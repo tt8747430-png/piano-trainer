@@ -121,6 +121,7 @@ export function ActionMenu({
       <DropdownMenuCheckboxItem
         key={action.key}
         checked={action.checked}
+        closeOnClick
         className={cn(ITEM, 'pr-10')}
         onClick={action.onSelect}
       >
