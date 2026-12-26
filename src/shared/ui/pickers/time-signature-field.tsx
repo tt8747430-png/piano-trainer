@@ -11,7 +11,7 @@ import {
 } from '@/shared/lib/music'
 import { Choice } from '../Choice'
 import { TimeSignatureSign } from '../smufl'
-import { PickerCell } from './PickerGrid'
+import { PickerCell, TileGrid } from './PickerGrid'
 import { StaffWheel } from './StaffWheel'
 
 export interface TimeSignatureValue {
@@ -85,20 +85,6 @@ function useTileName() {
     value.symbol ? t(value.meter === '2/2' ? 'timeField.cut' : 'timeField.common') : value.meter
 }
 
-function TileGrid({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="overflow-hidden rounded-control border border-hairline bg-card has-focus-visible:overflow-visible">
-      <div
-        role="group"
-        aria-label={label}
-        className="-me-px -mb-px grid grid-cols-[repeat(auto-fit,minmax(2.75rem,1fr))] [&>button]:shadow-[inset_-1px_-1px_0_var(--color-hairline)]"
-      >
-        {children}
-      </div>
-    </div>
-  )
-}
-
 export function TimeSignatureTiles({
   value,
   onChange,
@@ -126,7 +112,12 @@ export function TimeSignatureTiles({
   ))
   return (
     <div className="flex flex-col gap-2">
-      <TileGrid label={t('timeField.label')}>{cells}</TileGrid>
+      <TileGrid
+        label={t('timeField.label')}
+        className="grid-cols-[repeat(auto-fit,minmax(2.75rem,1fr))]"
+      >
+        {cells}
+      </TileGrid>
       <GroupingChoice value={value} onChange={onChange} />
       {after ? (
         <div className="grid grid-cols-[auto_1fr] items-center gap-2">

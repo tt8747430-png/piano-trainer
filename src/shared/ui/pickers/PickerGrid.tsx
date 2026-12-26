@@ -5,6 +5,31 @@ import { PickerFree } from './picker-free'
 
 const COLUMNS = 'grid-cols-4 min-[23.75rem]:grid-cols-7'
 
+export function TileGrid({
+  label,
+  className,
+  children,
+}: {
+  label?: string
+  className: string
+  children: ReactNode
+}) {
+  return (
+    <div className="overflow-hidden rounded-control border border-hairline bg-card has-focus-visible:overflow-visible">
+      <div
+        role={label === undefined ? undefined : 'group'}
+        aria-label={label}
+        className={cn(
+          '-me-px -mb-px grid [&>button]:shadow-[inset_-1px_-1px_0_var(--color-hairline)]',
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export function PickerGrid({
   label,
   rows,
@@ -23,9 +48,9 @@ export function PickerGrid({
             <h4 aria-hidden className="pb-1.5 caps">
               {row.label}
             </h4>
-            <div className="grid grid-cols-4 overflow-hidden rounded-control border border-hairline bg-card has-focus-visible:overflow-visible *:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)] landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]">
+            <TileGrid className="grid-cols-4 landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]">
               {row.cells}
-            </div>
+            </TileGrid>
           </div>
         ))}
       </div>
