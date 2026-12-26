@@ -278,14 +278,7 @@ export function ShelfList({
           {rows}
         </div>
       ) : (
-        <ul
-          aria-label={title}
-          className={cn(
-            "card flex flex-col overflow-hidden [&>li+li]:relative [&>li+li]:before:absolute [&>li+li]:before:top-0 [&>li+li]:before:right-0 [&>li+li]:before:h-px [&>li+li]:before:bg-border [&>li+li]:before:content-['']",
-            selecting ? '[&>li+li]:before:left-29' : '[&>li+li]:before:left-19',
-            '-mt-2',
-          )}
-        >
+        <ul aria-label={title} className="-mt-2 card flex flex-col overflow-hidden rows-hairline">
           {rows}
         </ul>
       )}

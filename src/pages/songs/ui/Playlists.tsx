@@ -13,8 +13,7 @@ import type { LibraryPage } from '../model/use-library-page'
 
 const isCoverPaint = isOneOf(COVER_PAINTS)
 
-const ROW =
-  "relative min-h-18 gap-4 py-2 pr-3 hover:bg-muted/60 [li+li>&]:before:absolute [li+li>&]:before:top-0 [li+li>&]:before:right-0 [li+li>&]:before:left-18 [li+li>&]:before:h-px [li+li>&]:before:bg-border [li+li>&]:before:content-['']"
+const ROW = 'min-h-18 gap-4 px-3 py-2 hover:bg-muted/60'
 
 const CARD = 'card min-h-19 gap-3 p-2.5 hover:bg-muted/60 [&>svg]:hidden'
 
@@ -94,7 +93,7 @@ export function Playlists({ page, look = 'rows' }: { page: LibraryPage; look?: '
       className={
         look === 'grid'
           ? 'grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3'
-          : 'card flex flex-col overflow-hidden pl-3'
+          : 'card flex flex-col overflow-hidden rows-hairline'
       }
     >
       <li className="flex min-w-0">

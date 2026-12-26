@@ -109,7 +109,7 @@ export function ExploreResults({
       ) : (
         <ul
           aria-label={t('explore.views.explore')}
-          className="card flex flex-col overflow-hidden [&>li+li]:relative [&>li+li]:before:absolute [&>li+li]:before:top-0 [&>li+li]:before:right-0 [&>li+li]:before:left-21 [&>li+li]:before:h-px [&>li+li]:before:bg-border [&>li+li]:before:content-['']"
+          className="card flex flex-col overflow-hidden rows-hairline"
         >
           {entries.map((entry) => (
             <ExploreFeedCard key={entry.id} entry={entry} />
