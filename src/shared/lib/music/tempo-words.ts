@@ -1,4 +1,4 @@
-import type { InBothLanguages, Language } from './language'
+import type { InBothLanguages } from './language'
 import rows from './data/tempo-words.json'
 
 export type TempoWord = string
@@ -10,7 +10,6 @@ export interface TempoTerm {
   readonly from?: number
   readonly to?: number
   readonly ladder?: boolean
-  readonly name: InBothLanguages
   readonly meaning: InBothLanguages
 }
 
@@ -32,8 +31,7 @@ function termOf(word: TempoWord): TempoTerm {
   return term
 }
 
-export const tempoWordName = (word: TempoWord, locale: Language): string =>
-  termOf(word).name[locale]
+export const tempoWordText = (word: TempoWord): string => termOf(word).text
 
 const TEMPO_LADDER: readonly TempoTerm[] = TEMPO_TERMS.filter(
   (term) => term.ladder === true && term.from !== undefined,

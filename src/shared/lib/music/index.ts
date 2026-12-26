@@ -536,7 +536,7 @@ export {
   tempoTermOf,
   tempoTermWritten,
   tempoWord,
-  tempoWordName,
+  tempoWordText,
   type TempoWord,
 } from './tempo-words'
 export { neighbourKeys } from './key-relations'

@@ -17,7 +17,7 @@ import { setChordPlayer } from '@/features/preferences'
 import { formatPercent, localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@/shared/lib/arrangement'
-import { KEYBOARD_SOUNDS, pitchClassOf, tempoWord, tempoWordName } from '@/shared/lib/music'
+import { KEYBOARD_SOUNDS, pitchClassOf, tempoWord, tempoWordText } from '@/shared/lib/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
 import { Group, Choice, RootGrid, Row, sayUndo, Stepper, TempoSteps } from '@/shared/ui'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -401,7 +401,6 @@ export function KeyBody({ hand }: { hand: ChordTrackInHand }) {
 
 export function TempoBody({ hand }: { hand: ChordTrackInHand }) {
   const { t } = useTranslation(['practice', 'music'])
-  const locale = useLocale()
   const tempo = hand.tempo
   const to = (next: number) =>
     hand.setTempo(Math.min(BAND_TEMPO.max, Math.max(BAND_TEMPO.min, next)))
@@ -409,7 +408,7 @@ export function TempoBody({ hand }: { hand: ChordTrackInHand }) {
     <div className="flex flex-col gap-3 py-1">
       <TempoSteps
         bpm={tempo}
-        mark={tempoWordName(tempoWord(tempo), locale)}
+        mark={tempoWordText(tempoWord(tempo))}
         size="small"
         onStep={(by) => to(tempo + by)}
       />

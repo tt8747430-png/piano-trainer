@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import type { BarRange } from '@/features/playback'
 import { cn } from '@/shared/lib'
-import { useLocale } from '@/shared/i18n'
-import { printedBarNumber, tempoWord, tempoWordName } from '@/shared/lib/music'
+import { printedBarNumber, tempoWord, tempoWordText } from '@/shared/lib/music'
 import { Sheet, SheetContent } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
@@ -49,7 +48,6 @@ export function PlayedThrough({
   onTryPlay: () => void
 }) {
   const { t } = useTranslation('player')
-  const locale = useLocale()
   const lead = pickup ? 1 : 0
   const groups = Array.from({ length: Math.ceil((pass.bars - lead) / GROUP) }, (_, i) => {
     const first = i === 0 ? 0 : i * GROUP + lead
@@ -96,7 +94,7 @@ export function PlayedThrough({
                 {tempo}
               </span>
               <span className="text-sm text-foreground/80">
-                {t('done.bpm', { mark: tempoWordName(tempoWord(tempo), locale) })}
+                {t('done.bpm', { mark: tempoWordText(tempoWord(tempo)) })}
               </span>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {tempo === ownTempo
