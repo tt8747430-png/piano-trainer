@@ -72,7 +72,7 @@ export function TrainerRunResults({
       {summary.cards ? null : missed.length === 0 ? (
         <p className="text-muted-foreground">{t('summary.noneMissed')}</p>
       ) : (
-        <Group title={t('summary.review')} surface="grid" list>
+        <Group title={t('summary.review')} surface={toReview.length > 2 ? 'grid' : 'card'} list>
           {toReview.map((question, i) => {
             const page = reviewPage(question)
             return (

@@ -20,9 +20,11 @@ import {
   INTERVAL_GROUPS,
   parseKey,
   type Key,
+  type Midi,
   parseNoteName,
   printedSymbol,
   SCALE_KINDS,
+  type SpelledNote,
   writtenOctave,
 } from '@/shared/lib/music'
 import { INVERSION_NAMES, useOctaveShift } from '@/shared/ui'
@@ -63,6 +65,8 @@ export function useRoundWords() {
   const nameTonic = useTonicName()
   const shift = useOctaveShift()
   const spell = useNoteSpelling()
+  const pitchName = (key: Midi, note: SpelledNote) =>
+    `${spell(note)}${writtenOctave(key, note) + shift}`
 
   const signatureCount = (option: string) => {
     const match = COUNT.exec(option)
@@ -191,7 +195,7 @@ export function useRoundWords() {
       case 'name-scale':
         return scaleName(question.root, question.kind)
       case 'read-note':
-        return `${spell(question.spelled)}${writtenOctave(question.key, question.spelled) + shift}`
+        return pitchName(question.key, question.spelled)
       case 'key-degrees':
         return keyName(question.key)
       case 'key-signature':
@@ -219,7 +223,7 @@ export function useRoundWords() {
       case 'name-interval':
         return t(`music:interval.${question.interval}.name`).toLowerCase()
       case 'build-interval':
-        return spell(question.highNote)
+        return pitchName(question.high, question.highNote)
       case 'build-chord':
       case 'build-scale': {
         const said = whyAnswer(question, shift, spell).values.notes
@@ -323,5 +327,5 @@ export function useRoundWords() {
     }
   }
 
-  return { prompt, options, answer, correction, why }
+  return { prompt, options, answer, correction, why, pitchName }
 }

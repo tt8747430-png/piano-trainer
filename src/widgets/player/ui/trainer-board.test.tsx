@@ -196,7 +196,7 @@ describe('the answer to a missed question', () => {
       .toBeVisible()
   })
 
-  it('gives only the note to play when an interval was to be built', async () => {
+  it('gives only the note to play, with its octave, when an interval was to be built', async () => {
     await board(
       {
         mode: 'build-interval',
@@ -209,7 +209,7 @@ describe('the answer to a missed question', () => {
       },
       { kind: 'shown', correct: false },
     )
-    await expect.element(page.getByText('The answer: D♭', { exact: true })).toBeVisible()
+    await expect.element(page.getByText('The answer: D♭4', { exact: true })).toBeVisible()
   })
 
   it('says a key without signs in words', async () => {

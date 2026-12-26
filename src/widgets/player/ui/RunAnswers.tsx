@@ -15,8 +15,8 @@ import {
 } from '@/features/trainer'
 import { formatDecimal, useLocale, useNoteSpelling } from '@/shared/i18n'
 import { cn, elementIn } from '@/shared/lib'
-import { keyboardRange, midi, rangeOf, writtenOctave, type KeyRange } from '@/shared/lib/music'
-import { Toolbar, ToolbarItem, useOctaveShift } from '@/shared/ui'
+import { keyboardRange, midi, rangeOf, type KeyRange } from '@/shared/lib/music'
+import { Toolbar, ToolbarItem } from '@/shared/ui'
 import { AnsweredChoices } from './AnsweredChoices'
 import { AnswerHead, STAFF_HEIGHT, StaffLines, type AnswerVerdict } from './AnswerHead'
 import { RoundStaff } from './RoundStaff'
@@ -148,7 +148,6 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
   const { t } = useTranslation(['account', 'quiz'])
   const words = useRoundWords()
   const spell = useNoteSpelling()
-  const shift = useOctaveShift()
   const locale = useLocale()
   const { question, given } = answer
   const verdict = verdictOf(answer)
@@ -161,7 +160,7 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
         : givenNotes(question, given)
             .map((note, i) =>
               OCTAVED.has(question.mode)
-                ? `${spell(note)}${writtenOctave(given[i] ?? midi(60), note) + shift}`
+                ? words.pitchName(given[i] ?? midi(60), note)
                 : spell(note),
             )
             .join(' ')
