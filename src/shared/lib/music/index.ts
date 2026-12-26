@@ -5,6 +5,7 @@ export {
   beatGrouping,
   beatsPerBar,
   beatsBefore,
+  isSplitBar,
   beatStarts,
   meterGroupings,
   beatsToTicks,

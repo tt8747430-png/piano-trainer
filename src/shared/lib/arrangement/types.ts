@@ -158,6 +158,7 @@ export interface PerformanceBar extends BarMarks {
   readonly tempo?: number
   readonly startTick: Tick
   readonly beats: number
+  readonly split?: true
   readonly section: number
   readonly system: number
   readonly chords: readonly number[]

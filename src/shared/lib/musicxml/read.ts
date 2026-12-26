@@ -1538,14 +1538,17 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const swing = SWING_BY_TEXT.get(written)
           const numeral = parseNumeral(written)
           const nashville = readNashville(written)
-          if (expression) read.mark({ expression, ...unseen('expression') })
+          const term = namesTempo ? tempoTermWritten(words)?.id : undefined
+          if (term) {
+            said ??= term
+            phrase ??= written
+          } else if (expression) read.mark({ expression, ...unseen('expression') })
           else if (jump) read.bar({ jump })
           else if (words === 'fine') read.bar({ fine: true })
           else if (words === 'to coda') read.bar({ toCoda: true })
           else if (namesTempo) {
             if (words === APPROX_WORDS) approx = true
             else if (Number(written) !== Number(sound?.attrs.tempo)) {
-              said ??= tempoTermWritten(words)?.id
               phrase ??= written
             }
             break

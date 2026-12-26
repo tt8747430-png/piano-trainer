@@ -7,6 +7,7 @@ import {
   type ClefsInForce,
   barMarksOf,
   beatsBefore,
+  isSplitBar,
   beatsPerBar,
   beatsToTicks,
   opensOnPickup,
@@ -98,15 +99,16 @@ function barChords(
   tiedOn: ReadonlySet<string>,
   echoed: ReadonlySet<NoteLyrics>,
 ): ReadonlyMap<StaffId, BarChord[]> {
+  const opens = bar.start + bar.from
   const end = bar.start + bar.ticks
   const groups = new Map<string, { staff: StaffId; chord: BarChord }>()
   for (const n of notes) {
     const noteEnd = n.startTick + n.durationTicks
-    if (n.startTick >= end || noteEnd <= bar.start) continue
-    const start = Math.max(n.startTick, bar.start) - bar.start
+    if (n.startTick >= end || noteEnd <= opens) continue
+    const start = Math.max(n.startTick, opens) - bar.start
     const stop = Math.min(noteEnd, end) - bar.start
     const staff = staffOf(n)
-    const tiedFrom = n.startTick < bar.start && tiedOn.has(heldKey(staff, n.midi))
+    const tiedFrom = n.startTick < opens && tiedOn.has(heldKey(staff, n.midi))
     const written: BarNote = {
       midi: n.midi,
       spelled: n.spelled,
@@ -652,7 +654,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     const shiftOf = (id: StaffId) => (isSingleStaff(id) ? shiftIn(staffPlace(id), index) : 0)
     const meter = placed.meter ?? music.meter
     const before = music.continued ? 0 : beatsBefore(music.bars, index, music.meter)
-    const pickup = before > 0
+    const split = before > 0 || isSplitBar(music.bars, index, music.meter)
     const from = beatsToTicks(before)
     const ticks = beatsToTicks(placed.beats)
     const bar: Bar = {
@@ -710,8 +712,8 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     return {
       startTick: placed.startTick,
       ticks,
-      time: timeSignature(pickup ? beatsPerBar(meter) : placed.beats, meter, placed.grouping),
-      ...(!pickup && placed.beats !== beatsPerBar(meter) ? { irregular: true as const } : {}),
+      time: timeSignature(split ? beatsPerBar(meter) : placed.beats, meter, placed.grouping),
+      ...(!split && placed.beats !== beatsPerBar(meter) ? { irregular: true as const } : {}),
       ...(placed.key ? { key: placed.key } : {}),
       ...(placed.tempo ? { tempo: placed.tempo } : {}),
       ...barMarksOf(placed),

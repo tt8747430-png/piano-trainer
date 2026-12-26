@@ -4,6 +4,7 @@ import {
   HOME_CLEF,
   withoutBarMarks,
   beatsBefore,
+  isSplitBar,
   playOrder,
   barTicks,
   beatUnit,
@@ -272,6 +273,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
   const systemEnds = new Set<number>()
   const written = chart.sections.flatMap((section) => section.systems.flat())
   const forces = inForce(chart)
+  const counted = written.map((bar, index) => ({ ...bar, meter: forces[index]?.meter }))
   const forced: InForce[] = []
   const pickup = beatsToTicks(beatsBefore(written, 0, forces[0]?.meter ?? chart.meter))
   let tick = 0
@@ -306,6 +308,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
     bars.push({
       startTick: barStart,
       beats: bar.beats,
+      ...(isSplitBar(counted, played.written, chart.meter) ? { split: true as const } : {}),
       section: sectionIndex,
       system: systemIndex,
       chords: chordIndexes,

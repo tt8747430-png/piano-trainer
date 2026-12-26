@@ -178,22 +178,56 @@ export const beatGrouping = (meter: Meter): number[] => {
   return meterBeats(meter).map((ticks) => ticks / short)
 }
 
-export function beatsBefore(
-  bars: readonly { readonly beats: number; readonly meter?: Meter | undefined }[],
-  index: number,
-  meter: Meter,
-): number {
+interface CountedBar {
+  readonly beats: number
+  readonly meter?: Meter | undefined
+  readonly barline?: string | undefined
+  readonly repeatStart?: true | undefined
+  readonly split?: true | undefined
+}
+
+const ticksShort = (bars: readonly CountedBar[], index: number, meter: Meter): Tick => {
   const bar = bars[index]
-  const full = beatsPerBar(bar?.meter ?? meter)
-  return index === 0 && bar !== undefined && beatsToTicks(bar.beats) < beatsToTicks(full)
-    ? full - bar.beats
+  return bar ? beatsToTicks(beatsPerBar(bar.meter ?? meter)) - beatsToTicks(bar.beats) : 0
+}
+
+const completes = (
+  bars: readonly CountedBar[],
+  opening: number,
+  closing: number,
+  meter: Meter,
+): boolean => {
+  const missing = ticksShort(bars, closing, meter)
+  return (
+    missing > 0 &&
+    ticksShort(bars, opening, meter) > 0 &&
+    beatsToTicks(bars[opening]?.beats ?? 0) === missing
+  )
+}
+
+export function beatsBefore(bars: readonly CountedBar[], index: number, meter: Meter): number {
+  const short = ticksShort(bars, index, meter)
+  if (short <= 0) return 0
+  const atRepeat =
+    bars[index - 1]?.barline === 'repeat' ||
+    bars[index]?.repeatStart === true ||
+    bars[index]?.split === true
+  return index === 0 || (atRepeat && completes(bars, index, index - 1, meter))
+    ? short / TICKS_PER_BEAT
     : 0
 }
 
-export const opensOnPickup = (
-  bars: readonly { readonly beats: number; readonly meter?: Meter | undefined }[],
-  meter: Meter,
-): boolean => beatsBefore(bars, 0, meter) > 0
+export function isSplitBar(bars: readonly CountedBar[], index: number, meter: Meter): boolean {
+  if (ticksShort(bars, index, meter) <= 0) return false
+  if (bars[index]?.split) return true
+  if (beatsBefore(bars, index, meter) > 0 || beatsBefore(bars, index + 1, meter) > 0) return true
+  if (index < bars.length - 1 && bars[index]?.barline !== 'repeat') return false
+  const opening = bars.findLastIndex((_, at) => at < index && beatsBefore(bars, at, meter) > 0)
+  return opening >= 0 && completes(bars, opening, index, meter)
+}
+
+export const opensOnPickup = (bars: readonly CountedBar[], meter: Meter): boolean =>
+  beatsBefore(bars, 0, meter) > 0
 
 export const barsCounted = (count: number, pickup: boolean): number =>
   pickup ? Math.max(count - 1, 1) : count

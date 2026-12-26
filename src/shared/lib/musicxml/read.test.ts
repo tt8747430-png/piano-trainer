@@ -81,6 +81,8 @@ describe('readMusicXml', () => {
     expect(slow('53')).toMatchObject({ tempo: 53 })
     expect(slow('53').tempoText).toBeUndefined()
     expect(slow('Più calmo').tempoText).toBe('Più calmo')
+    expect(slow('Lento').tempoText).toBe('Lento')
+    expect(slow('Lento').notes.some((n) => n.marks?.expression)).toBe(false)
   })
 
   it('plays a tempo the file does not print, and leaves it off the page', () => {
