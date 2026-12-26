@@ -14,6 +14,7 @@ import {
   barTicks,
   harmonyIn,
   isCompound,
+  inferMinor,
   keyOfNotes,
   keysOverTime,
   keySymbol,
@@ -163,13 +164,9 @@ export function songOfMidi(
     return { ...n, startTick: start, durationTicks: place(n.startTick + n.durationTicks) - start }
   }
   const msPerTick = 60_000 / quarters / file.division
-  const [signature] = file.keys
-  const key =
-    signature && Math.abs(signature.fifths) <= 7
-      ? signatureKey(signature.fifths, signature.minor)
-      : keyOfNotes(
-          played.flatMap((part) => part.notes.map((n) => ({ key: n.key, length: n.off - n.on }))),
-        )
+  const key = keyOfNotes(
+    played.flatMap((part) => part.notes.map((n) => ({ key: n.key, length: n.off - n.on }))),
+  )
 
   const { rh, lh, split, staves } = placeParts(played)
   const notesOf = (parts: readonly MidiPart[]) =>
@@ -204,11 +201,25 @@ export function songOfMidi(
   }, 0)
   const everyNote = [...hands.rh, ...hands.lh, ...single.flatMap((each) => each.notes)]
   const signed = file.keys.filter((each) => Math.abs(each.fifths) <= 7)
+  const [opening] = signed
+  const opensMinor =
+    opening !== undefined &&
+    !signed.some((each) => each.minor) &&
+    inferMinor(opening.fifths, everyNote, {
+      firstBarEnd: barStarts[1] ?? length,
+      lastBarStart: barStarts.at(-1) ?? 0,
+      title: titleOf(file.title, fileName),
+    })
   const barKeys: readonly Key[] =
     signed.length > 0
       ? barStarts.map((start) => {
-          const inForce = signed.findLast((each) => tickOf(each.tick) <= start) ?? signed[0]
-          return inForce ? signatureKey(inForce.fifths, inForce.minor) : key
+          const inForce = signed.findLast((each) => tickOf(each.tick) <= start) ?? opening
+          return inForce
+            ? signatureKey(
+                inForce.fifths,
+                inForce.minor || (opensMinor && inForce.fifths === opening?.fifths),
+              )
+            : key
         })
       : keysOverTime(
           everyNote.map((n) => ({ key: n.midi, start: n.startTick, length: n.durationTicks })),

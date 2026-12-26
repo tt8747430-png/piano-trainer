@@ -3,6 +3,7 @@ import { catalogPatterns } from '@/entities/pattern'
 import { arrangePiece, ownChoice, readDraft, type Piece } from '@/entities/piece'
 import { keySymbol } from '@/shared/lib/music'
 import { performanceMidi } from '@/shared/lib/schedule'
+import { MIDI_DIVISION, noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
 import { readSong } from '../testing/read-song'
 import { songOfMidi } from './song-of-midi'
 
@@ -31,5 +32,23 @@ describe('key signatures in MIDI', () => {
     expect(
       bars.flatMap((bar, i) => (bar.keyChange ? [[i, keySymbol(bar.keyChange)]] : [])),
     ).toEqual([[2, 'E']])
+  })
+
+  const signed = (keys: readonly number[], minor = false, name = 'song.mid') => {
+    const bar = 4 * MIDI_DIVISION
+    const notes = keys.map((key, at) => ({ key, on: at * bar, off: (at + 1) * bar, velocity: 80 }))
+    const events = [{ kind: 'key' as const, fifths: 4, minor, tick: 0 }, ...noteEvents(notes, 0)]
+    const file = standardMidiFile([{ events, end: keys.length * bar }])
+    return keySymbol(readDraft(readSong(songOfMidi(file, name)).song.music).key)
+  }
+
+  it('reads a minor piece as minor when the file calls every key major', () => {
+    expect(signed([49, 56, 60, 49])).toBe('C#m')
+    expect(signed([52, 59, 54, 57], false, 'Impromptu in C♯ Minor.mid')).toBe('C#m')
+  })
+
+  it('keeps a major piece major, and a minor key the file names', () => {
+    expect(signed([52, 59, 63, 52])).toBe('E')
+    expect(signed([52, 59, 63, 52], true)).toBe('C#m')
   })
 })

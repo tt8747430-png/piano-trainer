@@ -1,5 +1,4 @@
 import { namedTransposition } from './named-transposition'
-import { inferMinor } from './infer-mode'
 import {
   tempoTermOf,
   tempoTermWritten,
@@ -33,6 +32,7 @@ import {
   pedalLine,
   SWING_MARKS,
   SWING_TEXT,
+  inferMinor,
   signatureKey,
   isChurchMode,
   C_MAJOR,
