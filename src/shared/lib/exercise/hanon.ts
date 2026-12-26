@@ -1,5 +1,13 @@
 import type { Performance } from '@/shared/lib/arrangement'
-import { midi, TICKS_PER_BEAT, type Finger, type SpelledNote } from '@/shared/lib/music'
+import {
+  MIDDLE_C,
+  midi,
+  pitchClassOf,
+  TICKS_PER_BEAT,
+  type Finger,
+  type Midi,
+  type SpelledNote,
+} from '@/shared/lib/music'
 import {
   fingered,
   inBeats,
@@ -7,7 +15,6 @@ import {
   leftHandBelow,
   scaleDegrees,
   tonicChord,
-  tonicKey,
   type Played,
 } from './line'
 import { exercisePerformance } from './performance'
@@ -70,6 +77,13 @@ function spanOctaves(hanon: HanonFigure): number {
   return Math.ceil((top + 1) / 7)
 }
 
+const TRITONE = 6
+
+function nearestToMiddleC(root: SpelledNote): Midi {
+  const above = pitchClassOf(root)
+  return midi(MIDDLE_C + (above > TRITONE ? above - 12 : above))
+}
+
 export function hanon(choice: {
   readonly root: SpelledNote
   readonly figure: HanonFigure
@@ -77,7 +91,7 @@ export function hanon(choice: {
 }): Performance {
   const exercise = choice.figure
   const octaves = spanOctaves(exercise)
-  const tonic = tonicKey(choice.root, octaves)
+  const tonic = nearestToMiddleC(choice.root)
   const end = exercise.end ?? HOME
   const placeOf = (side: 'rh' | 'lh') =>
     scaleDegrees(choice.root, 'major', side === 'rh' ? tonic : midi(tonic - leftHandBelow(octaves)))
