@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useLibrary } from '@/entities/library'
 import {
+  entryAuthor,
   entryTitles,
   isPiece,
   shownCredits,
@@ -24,7 +25,7 @@ export function PieceShelfCover({ entry }: { entry: Entry }) {
   const said = useCreditNames()
   const steps = useMemo(() => (isPiece(entry) ? incipitSteps(entry, 7) : []), [entry])
   if (look) return <PieceCover entry={entry} decorative className="aspect-150/96 w-full" />
-  const [writer] = isPiece(entry) ? shownCredits(entry) : []
+  const author = isPiece(entry) ? entryAuthor({ credits: shownCredits(entry) }) : undefined
   const title = entryTitles(entry, locale).primary
   const gap = steps.length > 0 ? (WIDTH - 44) / steps.length : 0
   return (
@@ -43,9 +44,9 @@ export function PieceShelfCover({ entry }: { entry: Entry }) {
       >
         {title}
       </text>
-      {writer && 'names' in writer ? (
+      {author ? (
         <text x={WIDTH / 2} y={32} textAnchor="middle" fontSize={7} className="fill-(--print-soft)">
-          {said(writer.names)}
+          {said(author)}
         </text>
       ) : null}
       {LINES.map((y) => (

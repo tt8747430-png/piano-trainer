@@ -37,13 +37,15 @@ function MonthChart() {
           <span className="text-2xl leading-tight font-bold">{time(total)}</span>
           <span className="text-sm text-muted-foreground">{t('profile.history.month')}</span>
         </p>
-        <p className="text-sm font-semibold text-muted-foreground">
-          {change === 0
-            ? t('profile.history.same')
-            : t(change > 0 ? 'profile.history.more' : 'profile.history.less', {
-                time: time(Math.abs(change)),
-              })}
-        </p>
+        {total + before > 0 ? (
+          <p className="text-sm font-semibold text-muted-foreground">
+            {change === 0
+              ? t('profile.history.same')
+              : t(change > 0 ? 'profile.history.more' : 'profile.history.less', {
+                  time: time(Math.abs(change)),
+                })}
+          </p>
+        ) : null}
       </div>
       <div className="flex gap-2">
         <div

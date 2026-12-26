@@ -22,7 +22,9 @@ function Face({ cover, name, line }: { cover: ReactNode; name: string; line: str
     <>
       {cover}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-base/[normal] font-semibold">{name}</span>
+        <span className="line-clamp-2 text-base/snug font-semibold wrap-break-word hyphens-long-words">
+          {name}
+        </span>
         <span className="truncate text-sm/[normal] text-muted-foreground">{line}</span>
       </span>
       <OpensMark />
