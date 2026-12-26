@@ -3,7 +3,7 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PinnedKeyboard } from '@/features/playback'
-import { LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
+import { LANDSCAPE_PHONE, LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
@@ -47,6 +47,7 @@ const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
 const LAPTOP_KEYS: KeyRange = { from: midi(36), to: midi(96) }
 const PHONE_KEYS_PX = 112
 const LAPTOP_KEYS_PX = 170
+const SIDE_PAD_PX = 72
 const TEMPO_STEP = 4
 const SHOWN = 8
 
@@ -80,6 +81,7 @@ export function RunLayout({
   const { t } = useTranslation(['player', 'music', 'common'])
   const laptop = useMediaQuery(LAPTOP)
   const wide = useMediaQuery(WIDE)
+  const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const { practice } = player
   const playing = practice.state.playing
   usePlayerShortcuts(player, view, onClose)
@@ -193,32 +195,34 @@ export function RunLayout({
       <div className="flex flex-1 flex-col gap-4 pt-1 pb-[var(--over-docked,0px)] md:justify-center landscape-phone:justify-start lg:-mb-8 lg:items-center lg:pt-2">
         <div className="flex w-full flex-col gap-4 lg:max-w-[73.5625rem] lg:gap-2">
           {music ?? <RunChords chords={shownNotes} />}
-          {waits ? <WaitLine feedback={player.feedback} /> : null}
-          {rhythm ? <RhythmMeter run={practice.rhythm} /> : null}
-          {place === null ? null : (
-            <div className="flex items-center gap-3">
-              <ProgressBar
-                done={place.at}
-                total={place.of}
-                label={where}
-                said={where}
-                className="h-2 min-h-2"
-              />
-              <span
-                aria-hidden
-                className="shrink-0 text-sm/[normal] text-muted-foreground tabular-nums"
-              >
-                {where}
-              </span>
-              {next}
-            </div>
-          )}
+          <div className="flex flex-col gap-4 lg:gap-2 landscape-phone:flex-row landscape-phone:items-center landscape-phone:*:min-w-0 landscape-phone:*:flex-1">
+            {waits ? <WaitLine feedback={player.feedback} /> : null}
+            {rhythm ? <RhythmMeter run={practice.rhythm} /> : null}
+            {place === null ? null : (
+              <div className="flex items-center gap-3">
+                <ProgressBar
+                  done={place.at}
+                  total={place.of}
+                  label={where}
+                  said={where}
+                  className="h-2 min-h-2"
+                />
+                <span
+                  aria-hidden
+                  className="shrink-0 text-sm/[normal] text-muted-foreground tabular-nums"
+                >
+                  {where}
+                </span>
+                {next}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       {rhythm ? (
         <Docked bleed className="lg:shadow-[0_-1px_0_var(--color-hairline)]">
           <TapPad
-            height={laptop ? LAPTOP_KEYS_PX : PHONE_KEYS_PX}
+            height={laptop ? LAPTOP_KEYS_PX : onSide ? SIDE_PAD_PX : PHONE_KEYS_PX}
             verdict={practice.rhythm?.last?.verdict ?? null}
             keysHint={laptop}
             onTap={(pageTime) => (playing ? practice.tap(pageTime, null) : practice.play())}

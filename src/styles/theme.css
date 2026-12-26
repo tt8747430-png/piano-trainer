@@ -1068,16 +1068,26 @@
       'transport';
   }
   @variant landscape-phone {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content) auto;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'bar bar bar bar'
-      'sheet sheet sheet sheet'
-      'keys keys keys keys';
+      'bar'
+      'sheet'
+      'keys';
     --float-room: 4rem;
     & > [data-area='status'] {
-      grid-area: 1 / 3;
-      z-index: 1;
+      grid-area: sheet;
+      z-index: 26;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: start;
+      justify-self: end;
+      height: 3.5rem;
+      max-width: calc(100vw - 28.75rem);
+      margin-top: -3.75rem;
+      margin-right: 7.75rem;
+      pointer-events: none;
     }
     & > [data-area='dock'] {
       margin-bottom: 0.25rem;
@@ -1085,10 +1095,10 @@
     &:has(> [data-area='transport']) {
       grid-template-rows: auto minmax(0, 1fr) auto auto;
       grid-template-areas:
-        'bar bar bar bar'
-        'sheet sheet sheet sheet'
-        'keys keys keys keys'
-        'transport transport transport transport';
+        'bar'
+        'sheet'
+        'keys'
+        'transport';
     }
   }
 }

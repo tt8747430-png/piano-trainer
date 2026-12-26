@@ -736,7 +736,7 @@ export function PlayerLayout({
               <PlayerArea
                 area="status"
                 className={cn(
-                  'text-center landscape-phone:max-w-[45vw] landscape-phone:self-center',
+                  'text-center',
                   player.feedback !== null && 'py-1 landscape-phone:py-0',
                 )}
               >

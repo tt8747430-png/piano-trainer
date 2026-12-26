@@ -35,7 +35,7 @@ export function WaitLine({ feedback }: { feedback: WaitFeedback | null }) {
       <p
         aria-live="polite"
         className={cn(
-          'text-center text-lg font-semibold text-balance',
+          'text-center text-lg font-semibold text-balance landscape-phone:text-base landscape-phone:leading-tight',
           (feedback?.kind === 'not' || feedback?.kind === 'octave') && 'text-destructive',
         )}
       >

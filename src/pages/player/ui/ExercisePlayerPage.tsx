@@ -112,7 +112,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           className={cn(
             'flex w-full flex-col [--float-room:--spacing(1.5)] landscape-phone:block landscape-phone:h-[calc(100dvh-15.5rem)] landscape-phone:[--float-room:0px]',
             view.mode === 'rhythm'
-              ? 'max-h-[max(10.5rem,calc(100dvh-29.5rem))]'
+              ? 'max-h-[max(10.5rem,calc(100dvh-29.5rem))] lg:max-h-[max(10.5rem,calc(100dvh-35.5rem))]'
               : 'max-h-[max(17rem,calc(100dvh-22.5rem))]',
           )}
         >
