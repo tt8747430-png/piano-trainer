@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Every Check page
-- Reached: All 40 Checks open and answer at both sizes. Drills and Check now paint a scale like the Scales page. Last full suite clean on e7e854280 (2871); src changed since, so run it again before main, which waits for the owner's yes. Next: try the scale drill by clicks in a real browser
-- Checklist: Sweep the Check pages
-- Steps: Find which steps have a Check (100%); Open every Check page (100%); Fix what fails (0%)
+- Item: [screens-afresh] The drills' answer staff drawn by the app's engraver
+- Reached: Answers strip stays: its heads mean right, wrong or shown, not pitches; real music there is engraved already. Full suite running on the newest src; main waits for the owner's yes
+- Checklist: Engrave the drills' answer staff
+- Steps: See what the hand-drawn strip shows (100%); Draw it with the app's engraver (100%); Test it and try it in the browser (0%)
 
 ## The owner's asks, verbatim (open)
 
