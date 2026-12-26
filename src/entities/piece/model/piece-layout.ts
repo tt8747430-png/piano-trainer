@@ -107,6 +107,8 @@ export const HIDE_EMPTY = ['never', 'afterFirst', 'always'] as const
 type HideEmpty = (typeof HIDE_EMPTY)[number]
 export const BAR_NUMBERINGS = ['every', 'five', 'ten', 'system', 'none'] as const
 type BarNumbering = (typeof BAR_NUMBERINGS)[number]
+export const BAR_NUMBER_FRAMES = ['none', 'box', 'circle'] as const
+type BarNumberFrame = (typeof BAR_NUMBER_FRAMES)[number]
 
 export const INSTRUMENT_CHANGES = ['allow', 'ownStaff'] as const
 export const FLOW_BREAKS = ['page', 'none'] as const
@@ -269,6 +271,7 @@ export interface LayoutFormat {
   readonly systemSpace?: number
   readonly noteSpacing?: number
   readonly barNumbers?: BarNumbering
+  readonly barNumberFrame?: BarNumberFrame
   readonly lastSystem?: LastSystem
   readonly lyricsPlace?: LyricsPlace
   readonly pages?: LayoutPages
@@ -326,6 +329,7 @@ const STANDARD_LAYOUT: FullLayout = {
   systemSpace: SYSTEM_SPACE.standard,
   noteSpacing: NOTE_SPACING.standard,
   barNumbers: 'system',
+  barNumberFrame: 'none',
   lastSystem: 'pastHalf',
   lyricsPlace: NOTATION_STYLE.lyricsPlace,
   pages: {},
@@ -468,6 +472,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   keep('systemSpace', inRange(saved.systemSpace, SYSTEM_SPACE))
   keep('noteSpacing', inRange(saved.noteSpacing, NOTE_SPACING))
   keep('barNumbers', oneOf(BAR_NUMBERINGS, saved.barNumbers))
+  keep('barNumberFrame', oneOf(BAR_NUMBER_FRAMES, saved.barNumberFrame))
   keep('lastSystem', oneOf(LAST_SYSTEMS, saved.lastSystem))
   keep('lyricsPlace', oneOf(LYRICS_PLACES, saved.lyricsPlace))
   keep('pages', savedLayoutPages(saved.pages))
@@ -651,6 +656,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   systemSpace: v.optional(within(SYSTEM_SPACE)),
   noteSpacing: v.optional(within(NOTE_SPACING)),
   barNumbers: v.optional(v.picklist(BAR_NUMBERINGS)),
+  barNumberFrame: v.optional(v.picklist(BAR_NUMBER_FRAMES)),
   lastSystem: v.optional(v.picklist(LAST_SYSTEMS)),
   lyricsPlace: v.optional(v.picklist(LYRICS_PLACES)),
   pages: v.optional(layoutPagesSchema),

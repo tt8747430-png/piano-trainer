@@ -15,6 +15,7 @@ import {
   MARGIN_SIDES,
   LAST_SYSTEMS,
   BAR_NUMBERINGS,
+  BAR_NUMBER_FRAMES,
   CHORD_PLACES,
   MUSIC_FONTS,
   NOTE_SPACING,
@@ -1326,16 +1327,27 @@ export function LayoutPanel() {
         {fold(
           'barNumbers',
           t(`layout.barNumberChoices.${layout.barNumbers}`),
-          <Choice
-            look="rows"
-            label={t('layout.groups.barNumbers')}
-            value={layout.barNumbers}
-            options={BAR_NUMBERINGS.map((each) => ({
-              value: each,
-              label: t(`layout.barNumberChoices.${each}`),
-            }))}
-            onChange={(barNumbers) => set({ barNumbers })}
-          />,
+          <>
+            <Choice
+              look="rows"
+              label={t('layout.groups.barNumbers')}
+              value={layout.barNumbers}
+              options={BAR_NUMBERINGS.map((each) => ({
+                value: each,
+                label: t(`layout.barNumberChoices.${each}`),
+              }))}
+              onChange={(barNumbers) => set({ barNumbers })}
+            />
+            <TitledSegmented
+              label={t('layout.barNumberFrame')}
+              value={layout.barNumberFrame}
+              options={BAR_NUMBER_FRAMES.map((each) => ({
+                value: each,
+                label: t(`layout.barNumberFrameChoices.${each}`),
+              }))}
+              onChange={(barNumberFrame) => set({ barNumberFrame })}
+            />
+          </>,
         )}
         {fold(
           'chords',

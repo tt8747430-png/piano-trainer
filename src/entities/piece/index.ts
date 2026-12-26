@@ -107,6 +107,7 @@ export {
   staffGapOf,
   type LastSystem,
   BAR_NUMBERINGS,
+  BAR_NUMBER_FRAMES,
   MUSIC_FONTS,
   NOTE_SPACING,
   ORIENTATIONS,

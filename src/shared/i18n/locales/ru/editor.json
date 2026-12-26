@@ -724,6 +724,12 @@
       "pastHalf": "Если заполнена больше чем наполовину",
       "always": "Всегда"
     },
+    "barNumberFrame": "Рамка",
+    "barNumberFrameChoices": {
+      "none": "Нет",
+      "box": "Прямоугольник",
+      "circle": "Круг"
+    },
     "barNumberChoices": {
       "every": "Каждый такт",
       "five": "Каждые 5 тактов",

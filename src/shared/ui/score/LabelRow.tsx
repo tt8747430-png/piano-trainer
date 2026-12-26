@@ -12,7 +12,8 @@ import {
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
 import { AnswersHidden, HiddenMarksShown } from './hidden-marks'
-import { ChordsBetween, MovesShown, TempoLookShown } from './score-shown'
+import { clearAbove } from './clear-above'
+import { BarNumbersShown, ChordsBetween, MovesShown, TempoLookShown } from './score-shown'
 import { staffGapMiddle } from './layout'
 import { spaceOf } from './selection'
 import {
@@ -120,6 +121,9 @@ const LABEL_LEADING = 1.5
 const NUMBER_LIFT = 1.5
 const NUMBER_SPACES = 1.8
 const LEAST_NUMBER_PX = 9
+const NUMBER_CLEARANCE = 0.5
+const DIGIT_EMS = 0.55
+const FRAMED_EMS = 1.4
 
 export function LabelRow({
   layout,
@@ -162,6 +166,7 @@ export function LabelRow({
   const shown = rowChords(layout, chords, size * useTextScale('chords'), hiddenShown)
   const moves = use(MovesShown)
   const look = use(TempoLookShown)
+  const { frame } = use(BarNumbersShown)
   const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
   const space = spaceOf(layout)
   const half = space / 2
@@ -190,16 +195,29 @@ export function LabelRow({
         if (label.number === undefined || !measure) return null
         const ref = labelRef({}, barOf(index))
         const moved = moveOf(moves, ref, LABEL)
+        const tall = numberPx * (frame === 'none' ? 1 : FRAMED_EMS)
+        const wide = Math.max(tall, String(label.number).length * DIGIT_EMS * numberPx)
+        const under = clearAbove(
+          layout,
+          { left: measure.x, right: measure.x + wide, height: tall },
+          staffTop - NUMBER_LIFT * space,
+          NUMBER_CLEARANCE * space,
+        )
         return (
           <span
             key={`number-${index}`}
             aria-hidden
             data-slot="bar-number"
             onPointerDown={onGrab ? (event) => onGrab({ ref, part: LABEL }, event) : undefined}
-            className="absolute font-display leading-none text-foreground italic"
+            className={cn(
+              'absolute font-display leading-none text-foreground italic',
+              frame !== 'none' &&
+                'grid -translate-x-[0.25em] place-items-center border border-current px-[0.25em] py-[0.12em]',
+              frame === 'circle' && 'aspect-square rounded-full',
+            )}
             style={{
               left: measure.x,
-              top: row + staffTop - NUMBER_LIFT * space - numberPx,
+              bottom: -under,
               fontSize: numberPx,
               ...(moved ? { translate: `${moved.x * half}px ${-moved.y * half}px` } : {}),
             }}

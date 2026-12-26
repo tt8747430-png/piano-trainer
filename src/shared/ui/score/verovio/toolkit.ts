@@ -1,3 +1,4 @@
+import type { BarNumberLook, BarNumbering } from '../bar-labels'
 import type { VerovioToolkit } from 'verovio/esm'
 import type { ChordPrint } from '@/shared/lib/music'
 import {
@@ -24,7 +25,8 @@ export interface PageSetup {
   readonly staffSpace: number
   readonly systemSpace: number
   readonly noteSpacing: number
-  readonly barNumbers: 'every' | 'five' | 'ten' | 'system' | 'none'
+  readonly barNumbers: BarNumbering
+  readonly barNumberFrame: BarNumberLook['frame']
   readonly hideEmpty: 'never' | 'afterFirst' | 'always'
   readonly stretchLastPast: number
   readonly chordPrint: ChordPrint

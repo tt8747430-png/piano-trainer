@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import {
   fullLayout,
   notationStyleOf,
@@ -16,6 +16,7 @@ import {
   MovesShown,
   NO_MOVES,
   NotationStyleShown,
+  BarNumbersShown,
   TempoLookShown,
   TranslatedVerses,
 } from '@/shared/ui/score'
@@ -34,6 +35,10 @@ export function ScoreLayoutShown({
   children: ReactNode
 }) {
   const full = fullLayout(layout, kind)
+  const numbers = useMemo(
+    () => ({ numbering: full.barNumbers, frame: full.barNumberFrame }),
+    [full.barNumbers, full.barNumberFrame],
+  )
   return (
     <PageStyles value={[styles, full.styles]}>
       <MusicFontShown value={full.font}>
@@ -43,7 +48,9 @@ export function ScoreLayoutShown({
               <ChordsBetween value={full.chordPlace === 'between'}>
                 <TempoLookShown value={full.tempoLook}>
                   <AnswersHidden value={full.answers === 'hidden'}>
-                    <TranslatedVerses value={full.translations}>{children}</TranslatedVerses>
+                    <TranslatedVerses value={full.translations}>
+                      <BarNumbersShown value={numbers}>{children}</BarNumbersShown>
+                    </TranslatedVerses>
                   </AnswersHidden>
                 </TempoLookShown>
               </ChordsBetween>

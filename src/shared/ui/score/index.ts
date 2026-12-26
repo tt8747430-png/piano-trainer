@@ -19,6 +19,7 @@ export {
   MovesShown,
   ChordsBetween,
   TempoLookShown,
+  BarNumbersShown,
   TranslatedVerses,
   NO_MOVES,
 } from './score-shown'

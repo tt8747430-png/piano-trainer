@@ -716,6 +716,12 @@
       "stein": "Stein-Zimmermann",
       "arrows": "Arrows"
     },
+    "barNumberFrame": "Frame",
+    "barNumberFrameChoices": {
+      "none": "None",
+      "box": "Box",
+      "circle": "Circle"
+    },
     "barNumberChoices": {
       "every": "Every bar",
       "five": "Every 5 bars",

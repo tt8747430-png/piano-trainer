@@ -4,6 +4,7 @@ import {
   barMeter,
   barsOf,
   forcesOf,
+  fullLayout,
   isNoteLayer,
   layerStaff,
   staffLayer,
@@ -83,12 +84,20 @@ function labelled(draft: Draft, systems: readonly UnlabelledSystem[]): SystemBar
     ...(placed.bar.numberFrom ? { numberFrom: placed.bar.numberFrom } : {}),
   }))
   const pickup = draftPickup(draft)
+  const numbering = fullLayout(draft.layouts.score).barNumbers
   const numbers = bars.map((_, index) => printedBarNumber(bars, index, pickup))
   return systems.map((system) => {
     const first = system.bars[0]?.index ?? 0
     return {
       ...system,
-      labels: barLabels(bars, first, first + system.bars.length, pickup, sameMark(draft)),
+      labels: barLabels(
+        bars,
+        first,
+        first + system.bars.length,
+        pickup,
+        sameMark(draft),
+        numbering,
+      ),
       pickup,
       numbers,
     }

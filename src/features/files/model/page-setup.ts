@@ -38,6 +38,7 @@ export function pageSetup(
     systemSpace: full.systemSpace,
     noteSpacing: (full.noteSpacing - NOTE_SPACING.min) / (NOTE_SPACING.max - NOTE_SPACING.min),
     barNumbers: full.barNumbers,
+    barNumberFrame: full.barNumberFrame,
     hideEmpty: full.hideEmpty,
     stretchLastPast: STRETCH_PAST[full.lastSystem],
     chordPrint: full.chordPrint,

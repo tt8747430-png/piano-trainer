@@ -113,6 +113,16 @@ describe('what a page prints', () => {
     expect(drawn(svg).querySelectorAll('g.harm, g.fing')).toHaveLength(0)
   })
 
+  it('frames the bar numbers as the layout asks', async () => {
+    const layouts = { score: { barNumbers: 'every', barNumberFrame: 'box' } } as const
+    const [svg = ''] = await laidOutPages({ ...song, layouts }, NAMES, 'score')
+    const page = drawn(svg)
+    expect(page.querySelectorAll('g.mNum').length).toBeGreaterThan(1)
+    expect(page.querySelectorAll('g.mNum rect')).toHaveLength(
+      page.querySelectorAll('g.mNum').length,
+    )
+  })
+
   it('names the fonts of its words, since a file has none of the app’s styles', async () => {
     const [svg = ''] = await laidOutPages(song, NAMES, 'score')
     expect(svg).not.toContain('var(--')
