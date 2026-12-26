@@ -212,7 +212,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
             </button>
           )}
         </label>
-        <div className="-mx-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 scrollbar-none">
+        <div className="-mx-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 scrollbar-none group-data-[swipe-axis=y]/drawer-popup:-mb-10 group-data-[swipe-axis=y]/drawer-popup:pb-10">
           {!typing && recent.length > 0 ? (
             <section className="mb-2 flex flex-col gap-2 pt-2">
               <div className="-my-2.5 flex items-center justify-between">

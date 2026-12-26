@@ -123,7 +123,9 @@ export function RowFace({
               data-slot="row-detail"
               className={cn(
                 'text-sm text-muted-foreground',
-                place ? 'mt-0.5 block truncate leading-natural' : 'line-clamp-2 text-pretty',
+                place
+                  ? 'mt-0.5 block truncate leading-natural'
+                  : 'line-clamp-2 text-pretty large-text:line-clamp-4',
               )}
             >
               {detail}
