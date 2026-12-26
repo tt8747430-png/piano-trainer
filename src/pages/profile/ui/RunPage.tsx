@@ -149,7 +149,7 @@ function QuizResult({
               : t('profile.history.result.correct', { right, count: run.answered })}
           </p>
         </RunHero>
-        <dl className="grid grid-cols-3 gap-3">
+        <dl className="grid grid-cols-3 gap-3 large-text:grid-cols-1">
           <StatTile
             figure={t('profile.history.accuracy', { percent: run.accuracy })}
             label={t('profile.history.result.accuracy')}

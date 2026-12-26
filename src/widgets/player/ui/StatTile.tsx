@@ -23,7 +23,7 @@ export function StatTile({
         ) : null}
       </dd>
       {sub ? (
-        <dd className="order-2 truncate text-footnote leading-natural text-muted-foreground tabular-nums">
+        <dd className="order-2 text-footnote leading-natural text-muted-foreground tabular-nums">
           {sub}
         </dd>
       ) : null}

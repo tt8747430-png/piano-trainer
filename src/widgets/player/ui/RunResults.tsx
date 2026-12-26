@@ -112,7 +112,7 @@ export function RunResults({
       )}
     >
       <RunHero accuracy={run.accuracy} title={run.title} />
-      <dl className={cn('grid grid-cols-3', laptop ? 'gap-4' : 'gap-3')}>
+      <dl className={cn('grid grid-cols-3 large-text:grid-cols-1', laptop ? 'gap-4' : 'gap-3')}>
         {run.rhythm ? (
           <RhythmTiles rhythm={run.rhythm} accuracy={run.accuracy} />
         ) : (

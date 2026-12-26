@@ -146,10 +146,11 @@ export function RunStaff({
           key={index}
           role={marks ? 'listitem' : undefined}
           className="flex shrink-0 flex-col items-center"
+          style={{ width: cell }}
         >
           <ChordCell chord={chord} width={cell} end={end && index === chords.length - 1} />
           {marks ? (
-            <span className="h-8 text-center text-xs leading-4 whitespace-nowrap">
+            <span className="min-h-8 text-center text-xs leading-4 whitespace-nowrap large-text:leading-tight large-text:whitespace-normal">
               {marks[index]}
             </span>
           ) : null}
