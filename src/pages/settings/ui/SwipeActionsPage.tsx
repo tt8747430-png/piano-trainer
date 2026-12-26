@@ -79,26 +79,29 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
 
 function SwipePreview({ kind }: { kind: Kind }) {
   const { t } = useTranslation('settings')
-  const first = useSettings((state) => barOf(state.bars, KINDS[kind].right))[0]
-  const Icon = first ? BAR_ICONS[first] : null
+  const actions = useSettings((state) => barOf(state.bars, KINDS[kind].right))
   const Tile = kind === 'songs' ? Music : Folder
   const tile = PAINT[kind === 'songs' ? 'sky' : 'yellow']
   return (
-    <div
-      role="img"
-      aria-label={t('bars.preview')}
-      className={cn(
-        'relative h-16 overflow-hidden rounded-control line-out',
-        first ? PAINT[BAR_PAINTS[first]].tile : 'bg-muted',
-      )}
-    >
-      {first && Icon ? (
-        <span className="absolute inset-y-0 start-0 flex w-24 flex-col items-center justify-center gap-1 px-1 text-center text-footnote large-text:text-[3.2vw] font-bold text-white">
-          <Icon aria-hidden className="size-5" />
-          {t(`bars.action.${first}`)}
-        </span>
-      ) : null}
-      <div className="absolute inset-y-0 start-24 -end-24 flex items-center gap-3 bg-card px-4 shadow-[-1px_0_0_var(--color-border)]">
+    <div role="img" aria-label={t('bars.preview')} className="flex h-16 overflow-x-clip">
+      {actions.map((action) => {
+        const Icon = BAR_ICONS[action]
+        const paint = PAINT[BAR_PAINTS[action]]
+        return (
+          <span key={action} className="grid w-16 shrink-0 place-items-center">
+            <span
+              className={cn(
+                'grid size-11 place-items-center rounded-pill elevation-1',
+                paint.fill,
+                paint.ink,
+              )}
+            >
+              <Icon aria-hidden className="size-5" />
+            </span>
+          </span>
+        )
+      })}
+      <div className="flex w-full shrink-0 items-center gap-3 card px-4">
         <span
           className={cn(
             'grid size-10 shrink-0 place-items-center rounded-control large-text:hidden',
@@ -109,7 +112,7 @@ function SwipePreview({ kind }: { kind: Kind }) {
           <Tile aria-hidden className="size-5" />
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="truncate large-text:text-[4.2vw] font-semibold">
+          <span className="truncate font-semibold large-text:text-[4.2vw]">
             {t(kind === 'songs' ? 'bars.previewSong' : 'bars.previewPlaylist')}
           </span>
           <span className="truncate text-footnote text-muted-foreground large-text:text-[3.4vw]">
