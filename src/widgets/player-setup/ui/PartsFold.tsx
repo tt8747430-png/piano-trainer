@@ -60,12 +60,12 @@ export function PartsFold({
               key={part.id}
               role="group"
               aria-label={part.label}
-              className="flex min-h-15 items-center gap-1 card ps-4 pe-1.5"
+              className="flex min-h-15 items-center gap-1 card ps-4 pe-1.5 large-text:flex-wrap large-text:gap-y-0 large-text:pt-1.5"
             >
               <PartGlyph id={part.id} />
               <span
                 className={cn(
-                  'min-w-0 flex-1 truncate text-base large-text:py-1.5 large-text:leading-snug large-text:whitespace-normal',
+                  'min-w-0 flex-1 truncate text-base large-text:py-1.5 large-text:leading-snug large-text:whitespace-normal large-text:basis-full',
                   !on && 'text-muted-foreground',
                 )}
               >

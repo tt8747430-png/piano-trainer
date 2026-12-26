@@ -13,7 +13,9 @@ import { KeysIcon } from '@/shared/ui'
 
 export function PartGlyph({ id }: { id: TrackId }) {
   const Glyph = id === 'recording' ? MicVocal : isSingleStaff(id) ? Mic : KeysIcon
-  return <Glyph aria-hidden className="me-2 size-5 shrink-0 text-muted-foreground" />
+  return (
+    <Glyph aria-hidden className="me-2 size-5 shrink-0 text-muted-foreground large-text:hidden" />
+  )
 }
 
 export function PartToggle({

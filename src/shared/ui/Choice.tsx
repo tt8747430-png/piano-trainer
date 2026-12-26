@@ -152,7 +152,7 @@ function Face<V extends OptionValue>({
         {option.icon === undefined ? null : look === 'cards' ? (
           <span
             aria-hidden
-            className="grid h-12 w-16 flex-none place-items-center rounded-control bg-card text-foreground ring-1 ring-border"
+            className="grid h-12 w-16 flex-none large-text:hidden place-items-center rounded-control bg-card text-foreground ring-1 ring-border"
           >
             {option.icon}
           </span>
