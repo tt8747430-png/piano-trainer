@@ -48,8 +48,8 @@ export interface RunPlace {
 }
 
 export function runPlace(chord: number, chords: number, keys: number): RunPlace {
-  if (keys <= 1) return { unit: 'chord', at: chord + 1, of: chords }
-  const perKey = Math.max(1, Math.round(chords / keys))
+  const perKey = Math.round(chords / Math.max(1, keys))
+  if (keys <= 1 || perKey <= 1) return { unit: 'chord', at: chord + 1, of: chords }
   return { unit: 'key', at: Math.min(keys, Math.floor(chord / perKey) + 1), of: keys }
 }
 

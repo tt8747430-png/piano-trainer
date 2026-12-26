@@ -26,25 +26,23 @@ export function ChromaticSetup({
   const nameQuality = useQualityName()
   return (
     <>
-      <Labelled label={t('player:qualities')}>
-        <Picker<ChordQuality>
-          multiple
-          label={t('player:qualities')}
-          value={choice.chords}
-          groups={CHORD_FAMILIES.map((family) => ({
-            label: t(`music:family.${family}`),
-            options: qualitiesIn(family).map((quality) => ({
-              value: quality,
-              label: printedSymbol(qualitySuffix(quality)) || t('music:major'),
-              title: nameQuality(quality),
-              detail: nameQuality(quality),
-            })),
-          }))}
-          onChange={([checked, ...others]) => {
-            if (checked) onChange({ chords: [checked, ...others] })
-          }}
-        />
-      </Labelled>
+      <Picker<ChordQuality>
+        multiple
+        label={t('player:qualities')}
+        value={choice.chords}
+        groups={CHORD_FAMILIES.map((family) => ({
+          label: t(`music:family.${family}`),
+          options: qualitiesIn(family).map((quality) => ({
+            value: quality,
+            label: printedSymbol(qualitySuffix(quality)) || t('music:major'),
+            title: nameQuality(quality),
+            detail: nameQuality(quality),
+          })),
+        }))}
+        onChange={([checked, ...others]) => {
+          if (checked) onChange({ chords: [checked, ...others] })
+        }}
+      />
       <Labelled label={t('player:root')}>
         <RootGrid
           label={t('player:root')}
