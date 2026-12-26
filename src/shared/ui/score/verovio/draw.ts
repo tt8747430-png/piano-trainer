@@ -1,4 +1,5 @@
 import { frameBarNumbers, liftBarNumbers } from './svg-bar-numbers'
+import { alignPedalMarks } from './svg-pedal-line'
 import { alignChordSymbols } from './svg-chord-align'
 import { alignDynamicsLines } from './svg-dynamics-line'
 import { dropHairpinStubs } from './svg-hairpin-ends'
@@ -222,6 +223,7 @@ function finishMusic(
   alignChordSymbols(element, style?.chordAlign)
   dropHairpinStubs(element)
   alignDynamicsLines(element)
+  alignPedalMarks(element)
   keepWordsInLine(element, textFamily(pageTextOf(styles), 'text'))
   nameSystemsByInstrument(element, score)
 }

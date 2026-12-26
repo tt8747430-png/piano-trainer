@@ -752,6 +752,8 @@ interface TempoSaid {
 
 const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/
 
+const AFTER_BARLINE = 0.01
+
 class Writer {
   private readonly tied = new Map<string, Map<number, string>>()
   private readonly carried = new Map<StaffId, Map<number, string>>()
@@ -910,7 +912,7 @@ class Writer {
     const letter = this.rehearsals.get(index)
     if (letter)
       controls.push(
-        `<reh xml:id="${barMarkId(index, 'rehearsal')}" staff="${top}" tstamp="0" place="above">${rendOf(letter, `${this.looks.rehearsal.border ? ' rend="box"' : ''}${faceAttrs(this.looks.rehearsal)}`)}</reh>`,
+        `<reh xml:id="${barMarkId(index, 'rehearsal')}" staff="${top}" tstamp="${AFTER_BARLINE}" place="above">${rendOf(letter, `${this.looks.rehearsal.border ? ' rend="box"' : ''}${faceAttrs(this.looks.rehearsal)}`)}</reh>`,
       )
     if (measure.heading && !aboveChords)
       controls.push(
@@ -1252,7 +1254,7 @@ class Writer {
         ? ''
         : `<rend fontweight="normal" fontsize="${scale}%">${this.tempoWords(measure.tempo, this.openingTempo)}</rend>`,
     ].filter(Boolean)
-    return `<reh xml:id="${changeLabelId(index, 'heading', 0)}" staff="${top}" tstamp="0" place="above"><rend halign="left">${said.join(NO_BREAK_SPACE)}</rend></reh>`
+    return `<reh xml:id="${changeLabelId(index, 'heading', 0)}" staff="${top}" tstamp="${AFTER_BARLINE}" place="above"><rend halign="left">${said.join(NO_BREAK_SPACE)}</rend></reh>`
   }
 
   private tempoWords(tempo: number, said: TempoSaid): string {
