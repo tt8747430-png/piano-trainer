@@ -92,6 +92,7 @@ export interface IndexEntry {
 
 export interface IndexNames {
   readonly page: (page: PracticePageId) => { readonly title: string; readonly about: string }
+  readonly credit: (names: string) => string
   readonly pageNames: (page: PracticePageId) => readonly string[]
   readonly quality: (quality: ChordQuality) => string
   readonly scale: (kind: ScaleKind) => string
@@ -166,13 +167,15 @@ export function indexEntries({
     }),
     ...pieces.map((entry): IndexEntry => {
       const { primary, secondary } = entryTitles(entry, locale)
-      const detail = secondary ?? entryAuthor(entry)
+      const author = entryAuthor(entry)
+      const said = author === undefined ? undefined : names.credit(author)
+      const detail = secondary ?? said
       return {
         id: `songs:${entry.id}`,
         kind: 'songs',
         title: primary,
         ...(detail ? { detail } : {}),
-        words: [entry.title, entry.titleEn ?? '', entry.titleRu ?? ''],
+        words: [entry.title, entry.titleEn ?? '', entry.titleRu ?? '', author ?? '', said ?? ''],
         target: { opens: 'piece', entry, archived: archived.has(entry.id) },
       }
     }),

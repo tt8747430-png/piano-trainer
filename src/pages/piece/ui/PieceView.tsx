@@ -108,7 +108,7 @@ export function PieceView({ piece }: { piece: Piece }) {
         <PieceChords performance={performance}>
           <PieceProgressions piece={piece} />
         </PieceChords>
-        {sections.length > 0 ? (
+        {sections.length > 1 ? (
           <SectionRows
             piece={piece}
             headings={headings}

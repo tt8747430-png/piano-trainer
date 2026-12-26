@@ -6,7 +6,7 @@ import { useCourses } from '@/entities/course'
 import { useLessons } from '@/entities/lesson'
 import { usePatterns } from '@/entities/pattern'
 import { useProgressions } from '@/entities/progression-library'
-import { useRepertoire } from '@/entities/piece'
+import { useCreditNames, useRepertoire } from '@/entities/piece'
 import {
   allLocalesReady,
   LOCALES,
@@ -32,9 +32,11 @@ export function useIndexNames(): IndexNames {
   const key = useKeyName()
   const scaleOn = useScaleName()
   const spell = useNoteSpelling()
+  const credit = useCreditNames()
   return useMemo(
     () => ({
       page,
+      credit,
       pageNames: (id) => LOCALES.map((locale) => i18n.getFixedT(locale, 'practice')(`pages.${id}`)),
       quality: (quality) => nameQuality(quality),
       scale: (kind) => nameScale(kind),
@@ -62,7 +64,7 @@ export function useIndexNames(): IndexNames {
       spell,
       songCount: (count) => t('songs:playlist.songCount', { count }),
     }),
-    [t, settingText, i18n, page, key, scaleOn, nameQuality, nameScale, spell],
+    [t, credit, settingText, i18n, page, key, scaleOn, nameQuality, nameScale, spell],
   )
 }
 

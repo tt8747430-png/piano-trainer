@@ -117,14 +117,17 @@ function LessonBar({
   const [open, setOpen] = useState(false)
   const of = lesson.sections.length
   return (
-    <FloatingBar label={t('lessonBar')} className="lg:max-w-130">
-      <Sheet at={{ side: 'top', width: 'w-130' }} open={open} onOpenChange={setOpen}>
+    <FloatingBar
+      label={t('lessonBar')}
+      className="in-bar:w-auto in-bar:bg-transparent in-bar:p-0 in-bar:shadow-none in-bar:backdrop-filter-none"
+    >
+      <Sheet at={{ side: 'bottom', width: 'w-130' }} open={open} onOpenChange={setOpen}>
         <SheetTrigger
           render={
             <Button
               variant="ghost"
               title={t('contents')}
-              className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight"
+              className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight in-bar:h-11 in-bar:max-w-80"
             />
           }
         >
@@ -143,7 +146,10 @@ function LessonBar({
       </Sheet>
       <ButtonLink
         size="lg"
-        className={cn('shrink-0 gap-1 large-text:text-[5vw]', onward.ahead ? 'ps-5 pe-4' : 'px-5')}
+        className={cn(
+          'shrink-0 gap-1 large-text:text-[5vw] in-bar:h-11',
+          onward.ahead ? 'ps-5 pe-4' : 'px-5',
+        )}
         render={onward.link}
         onClick={onward.onGo}
       >
@@ -253,19 +259,9 @@ export function LessonView({
         {head}
         <LessonSections lesson={lesson} listening={at} onDone={answered} />
         {lesson.sections.length > 0 ? (
-          <>
-            <FloatingActions className="lg:hidden">
-              <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
-            </FloatingActions>
-            <div
-              data-slot="lesson-bar"
-              className="pointer-events-none fixed inset-x-0 bottom-docked z-40 mb-8 hidden justify-center pr-floating pl-sidebar group-data-[sidebar=collapsed]/main:pl-sidebar-collapsed group-data-[sidebar=focus]/main:pl-focus lg:flex print:hidden"
-            >
-              <div className="pointer-events-auto flex w-130">
-                <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
-              </div>
-            </div>
-          </>
+          <FloatingActions>
+            <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
+          </FloatingActions>
         ) : null}
       </div>
     </Glossed>

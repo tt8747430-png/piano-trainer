@@ -82,8 +82,25 @@
     "line_words-and-music": "Words and music: {{names}}",
     "line_authors": "Authors: {{names}}",
     "said": {
-      "traditional": "Traditional",
-      "newBritain": "New Britain (American folk tune)"
+      "Traditional": "Traditional",
+      "New Britain (American folk tune)": "New Britain (American folk tune)",
+      "Carl Czerny": "Carl Czerny",
+      "Friedrich Burgmüller": "Friedrich Burgmüller",
+      "Christian Petzold": "Christian Petzold",
+      "Pyotr Ilyich Tchaikovsky": "Pyotr Ilyich Tchaikovsky",
+      "John Newton": "John Newton",
+      "Robert Burns": "Robert Burns",
+      "W. W. Fosdick": "W. W. Fosdick",
+      "George R. Poulton": "George R. Poulton",
+      "Johannes Brahms": "Johannes Brahms",
+      "Beethoven": "Beethoven",
+      "Stephen Foster": "Stephen Foster",
+      "James Lord Pierpont": "James Lord Pierpont",
+      "Sarah Josepha Hale": "Sarah Josepha Hale",
+      "Joseph Mohr": "Joseph Mohr",
+      "Franz Xaver Gruber": "Franz Xaver Gruber",
+      "Jane Taylor": "Jane Taylor",
+      "Thomas Kelly": "Thomas Kelly"
     }
   },
   "source": {

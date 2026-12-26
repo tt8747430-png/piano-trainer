@@ -22,6 +22,7 @@ import {
 import {
   editableSongs,
   entryTitles,
+  useCreditNames,
   useRepertoire,
   useSongsRepository,
   type PieceId,
@@ -86,13 +87,18 @@ export function useLibraryPage(
   const direction = order?.direction ?? savedDirection
   const details = useLibrary((state) => state.songDetails)
   const addedOf = useCallback((id: PieceId) => repertoire.entry(id)?.added ?? null, [repertoire])
+  const said = useCreditNames()
   const detailWords = useCallback(
     (id: PieceId) => {
+      const entry = repertoire.entry(id)
+      const authors = (entry?.credits ?? []).flatMap((credit) =>
+        credit.role === 'unknown' ? [] : [said(credit.names)],
+      )
       const own = details[id]
-      if (!own) return []
-      return [...own.tags, own.genre ? tPiece(`details.genres.${own.genre}`) : '']
+      if (!own) return authors
+      return [...authors, ...own.tags, own.genre ? tPiece(`details.genres.${own.genre}`) : '']
     },
-    [details, tPiece],
+    [details, repertoire, said, tPiece],
   )
   const nameOfKey = useKeyName()
   const keyName = useCallback(

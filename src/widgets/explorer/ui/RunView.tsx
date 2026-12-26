@@ -260,7 +260,7 @@ export function RunView({
               }))}
             />
           </FloatingPieces>
-          <Sheet at={{ side: 'top' }} open={tempoOpen} onOpenChange={setTempoOpen}>
+          <Sheet at={{ side: 'bottom' }} open={tempoOpen} onOpenChange={setTempoOpen}>
             <SheetContent title={t('practice:scales.tempo')}>
               <Stepper
                 label={t('practice:scales.tempo')}

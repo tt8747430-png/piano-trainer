@@ -17,6 +17,7 @@ import {
   harmonyVersionId,
   isBuiltInVersion,
   selectHasVersion,
+  useCreditNames,
   usePieces,
   usePiecesStoreApi,
   useRepertoire,
@@ -93,6 +94,7 @@ function PiecePlayer({
   onPlayOn: (playsOn: boolean) => void
 }) {
   const { t } = useTranslation(['player', 'piece', 'songs', 'editor'])
+  const said = useCreditNames()
   const locale = useLocale()
   const search = useSearch({ from: '/full-screen/play/$pieceId' })
   const close = useUp()
@@ -301,7 +303,7 @@ function PiecePlayer({
                 />
               )
         }
-        credits={isDegreePiece(piece) ? undefined : sheetHeader(piece, printedHeader(piece))}
+        credits={isDegreePiece(piece) ? undefined : sheetHeader(piece, printedHeader(piece, said))}
         layout={isDegreePiece(piece) ? undefined : piece.layouts?.score}
         layouts={
           isDegreePiece(piece)

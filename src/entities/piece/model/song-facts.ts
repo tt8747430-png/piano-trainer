@@ -112,11 +112,14 @@ export function readNote(value: unknown): LocalText | undefined {
     : undefined
 }
 
-export function printedHeader(piece: FactsOf): ScoreHeader | undefined {
+export function printedHeader(
+  piece: FactsOf,
+  said: (names: string) => string = (names) => names,
+): ScoreHeader | undefined {
   const named = Object.fromEntries(
     SONG_CREDITS.flatMap((field) => {
       const names = songCredit(piece, field)
-      return names === '' ? [] : [[field, names]]
+      return names === '' ? [] : [[field, said(names)]]
     }),
   )
   const header: ScoreHeader = { ...named, ...piece.header }

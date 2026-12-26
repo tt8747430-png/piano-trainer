@@ -291,11 +291,6 @@
       scroll-padding-bottom: calc(var(--docked, 0px) + var(--floating-foot) + --spacing(5));
     }
   }
-  html:has([data-slot='lesson-bar']) {
-    @variant lg {
-      scroll-padding-bottom: --spacing(28);
-    }
-  }
   html[data-keyboard] {
     scroll-padding-bottom: calc(var(--kb-inset) + --spacing(6));
   }

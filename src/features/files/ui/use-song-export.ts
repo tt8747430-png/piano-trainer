@@ -15,6 +15,7 @@ import {
   originalWith,
   ownChoice,
   type LayoutRef,
+  useCreditNames,
   useLayoutWords,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
@@ -30,9 +31,13 @@ import { exportMusicXml, type MusicXmlFormat } from '../model/export-music-xml'
 
 type Credit = NonNullable<Piece['credits']>[number]
 
-function creditNames(credits: readonly Credit[] | undefined, roles: readonly string[]) {
+function creditNames(
+  credits: readonly Credit[] | undefined,
+  roles: readonly string[],
+  said: (names: string) => string,
+) {
   const names = (credits ?? []).flatMap((credit) =>
-    credit.role !== 'unknown' && roles.includes(credit.role) ? [credit.names] : [],
+    credit.role !== 'unknown' && roles.includes(credit.role) ? [said(credit.names)] : [],
   )
   return names.length > 0 ? names.join(', ') : undefined
 }
@@ -76,18 +81,18 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
   const audioOf = useAudioExport()
   const graphicsOf = useGraphicsExport()
   const words = useLayoutWords()
+  const said = useCreditNames()
   return (piece) => {
     const chart = chartOf(piece)
     const title = entryTitles(piece, locale).primary
     const staffNames = staffNamesOf(chart.staves ?? [], locale)
     const movements = songMovements(chart)
-    const composer = creditNames(chart.credits, ['music', 'words-and-music', 'authors'])
-    const lyricist = creditNames(chart.credits, [
-      'words',
-      'words-and-music',
-      'authors',
-      'russian-text',
-    ])
+    const composer = creditNames(chart.credits, ['music', 'words-and-music', 'authors'], said)
+    const lyricist = creditNames(
+      chart.credits,
+      ['words', 'words-and-music', 'authors', 'russian-text'],
+      said,
+    )
     const credits = { ...(composer ? { composer } : {}), ...(lyricist ? { lyricist } : {}) }
     const { header } = chart
     return {

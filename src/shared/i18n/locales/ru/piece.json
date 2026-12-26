@@ -86,8 +86,25 @@
     "line_words-and-music": "Слова и музыка: {{names}}",
     "line_authors": "Авторы: {{names}}",
     "said": {
-      "traditional": "народная",
-      "newBritain": "New Britain (американская народная мелодия)"
+      "Traditional": "народная",
+      "New Britain (American folk tune)": "New Britain (американская народная мелодия)",
+      "Carl Czerny": "Карл Черни",
+      "Friedrich Burgmüller": "Фридрих Бургмюллер",
+      "Christian Petzold": "Кристиан Петцольд",
+      "Pyotr Ilyich Tchaikovsky": "Пётр Ильич Чайковский",
+      "John Newton": "Джон Ньютон",
+      "Robert Burns": "Роберт Бёрнс",
+      "W. W. Fosdick": "У. У. Фосдик",
+      "George R. Poulton": "Джордж Р. Поултон",
+      "Johannes Brahms": "Иоганнес Брамс",
+      "Beethoven": "Бетховен",
+      "Stephen Foster": "Стивен Фостер",
+      "James Lord Pierpont": "Джеймс Лорд Пирпонт",
+      "Sarah Josepha Hale": "Сара Джозефа Хейл",
+      "Joseph Mohr": "Йозеф Мор",
+      "Franz Xaver Gruber": "Франц Ксавер Грубер",
+      "Jane Taylor": "Джейн Тейлор",
+      "Thomas Kelly": "Томас Келли"
     }
   },
   "source": {
