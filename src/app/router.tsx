@@ -1121,6 +1121,7 @@ export function createAppRouter({
         const route = router.routesByPath[path]
         void router.loadRouteChunk(route)
       }
+      void songsScreens().then(({ readyMarks }) => readyMarks())
     }, WARM_AFTER_MS)
   })
   return router

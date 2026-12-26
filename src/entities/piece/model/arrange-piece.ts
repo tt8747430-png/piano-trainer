@@ -10,6 +10,7 @@ import {
   easyChart,
   simplifyChart,
   type ArrangeOptions,
+  type Chart,
   type Performance,
 } from '@/shared/lib/arrangement'
 import type { ChordSize } from '@/shared/lib/music'
@@ -39,11 +40,30 @@ export const ownChoice = (piece: Piece): PracticeChoice => ({
   clef: null,
 })
 
+function chartOpening(chart: Chart, bars: number): Chart {
+  let left = bars
+  return {
+    ...chart,
+    sections: chart.sections.map((section) => ({
+      ...section,
+      systems: section.systems.map((system) => {
+        const kept = system.slice(0, left)
+        left -= kept.length
+        return kept
+      }),
+    })),
+  }
+}
+
 export function arrangePiece(
   piece: Piece,
   choice: PracticeChoice,
   patterns: Patterns,
-  { unfold = false, again = false }: { unfold?: boolean; again?: boolean } = {},
+  {
+    unfold = false,
+    again = false,
+    firstBars,
+  }: { unfold?: boolean; again?: boolean; firstBars?: number } = {},
 ): Performance {
   const chart = harmonyChart(piece, chartOf(piece, choice.chordSize ?? undefined), choice.harmony)
   const played =
@@ -52,7 +72,7 @@ export function arrangePiece(
       : choice.version === 'easy'
         ? easyChart(chart)
         : chart
-  const performance = arrange(played, {
+  const performance = arrange(firstBars === undefined ? played : chartOpening(played, firstBars), {
     ...arrangeOptions(piece, choice, patterns),
     ...(unfold ? { unfold } : {}),
     ...(unfold && again ? { again } : {}),

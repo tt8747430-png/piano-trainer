@@ -47,3 +47,4 @@ export { ArchivePage, PlaylistArchivedPage, TrashPage } from '@/pages/song-archi
 export { SharedSongPage } from '@/pages/shared-song'
 export { PlaylistPage, SongsPage, AllSongsPage } from '@/pages/songs'
 export { PublicSongPage } from '@/pages/public-library'
+export { readyMarks } from '@/entities/piece'
