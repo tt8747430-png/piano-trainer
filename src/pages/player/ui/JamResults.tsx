@@ -111,7 +111,7 @@ export function JamResults({
       )}
     >
       <RunHero accuracy={tally.accuracy} title={title} />
-      <dl className={cn('grid grid-cols-3 large-text:grid-cols-1', laptop ? 'gap-4' : 'gap-3')}>
+      <dl className={cn('grid grid-cols-3 narrow-phone:grid-cols-1', laptop ? 'gap-4' : 'gap-3')}>
         <StatTile
           figure={t('account:profile.history.accuracy', { percent: tally.accuracy })}
           sub={t('jam.result.ofAll', { right: tally.right, count: tally.count })}

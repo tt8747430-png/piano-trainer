@@ -16,6 +16,7 @@ import { clockSaid, TABLET, useMediaQuery } from '@/shared/lib'
 import { BackButton, ButtonLink, Docked, Group, ScreenHeader } from '@/shared/ui'
 import { useToday } from '@/widgets/practice-days'
 import { PractiseMistakes, RunAnswers, RunHero, RunResults, StatTile } from '@/widgets/player'
+import { replayHref } from '../model/replay'
 import { useHistoryDay } from '../model/runs'
 
 function Retry({ run }: { run: QuizRun }) {
@@ -103,14 +104,15 @@ function PlayedResult({ run }: { run: PlayedRun }) {
   const later = useProgress(
     (state) => state.history.filter((each) => each.key === run.key && each.at > run.at).length,
   )
-  const again = () => void navigate({ href: run.href })
+  const again = (change: Parameters<typeof replayHref>[1]) =>
+    void navigate({ href: replayHref(run.href, change) })
   return (
     <RunResults
       run={run}
       best={record ? record.best : null}
       attempt={Math.max(1, (record?.runs ?? 1) - later)}
-      onMistakes={again}
-      onRetry={again}
+      onMistakes={(bars) => again({ bars })}
+      onRetry={(tempo) => again({ tempo })}
     />
   )
 }
@@ -149,7 +151,7 @@ function QuizResult({
               : t('profile.history.result.correct', { right, count: run.answered })}
           </p>
         </RunHero>
-        <dl className="grid grid-cols-3 gap-3 large-text:grid-cols-1">
+        <dl className="grid grid-cols-3 gap-3 narrow-phone:grid-cols-1">
           <StatTile
             figure={t('profile.history.accuracy', { percent: run.accuracy })}
             label={t('profile.history.result.accuracy')}
