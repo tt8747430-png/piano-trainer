@@ -3,9 +3,8 @@ import { useNoteSpelling } from '@/shared/i18n'
 import type { ExerciseChoice } from '@/entities/exercise'
 import { type Hand } from '@/shared/lib/music'
 import { handOctaves, ownHandOctaves } from '@/shared/lib/exercise'
-import { TEMPO_RANGE, type Hands } from '@/shared/lib/schedule'
-import { useHandsOptions, Labelled, Picker, Row, Choice } from '@/shared/ui'
-import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
+import type { Hands } from '@/shared/lib/schedule'
+import { Group, useHandsOptions, Labelled, Picker, Row, Choice } from '@/shared/ui'
 import type { PracticePlayer } from '@/widgets/player'
 import type { ExerciseChange } from '../model/exercise-search'
 
@@ -65,27 +64,14 @@ export function ScalePracticeFields({
           )
         })}
       </div>
-      <Slider
-        min={TEMPO_RANGE.min}
-        max={TEMPO_RANGE.max}
-        step={4}
-        value={player.tempo}
-        onValueChange={player.setTempo}
-        className="flex flex-col gap-3"
-      >
-        <div className="flex justify-between">
-          <SliderLabel>{t('player:scalePractice.tempo')}</SliderLabel>
-          <span className="font-semibold tabular-nums">
-            {t('music:bpm', { tempo: player.tempo })}
-          </span>
-        </div>
-      </Slider>
-      <Row
-        as="switch"
-        title={t('player:scalePractice.metronome')}
-        checked={player.click}
-        onCheckedChange={player.setClick}
-      />
+      <Group surface="fill">
+        <Row
+          as="switch"
+          title={t('player:scalePractice.metronome')}
+          checked={player.click}
+          onCheckedChange={player.setClick}
+        />
+      </Group>
       <Labelled
         label={t('player:scalePractice.rest.label')}
         info={t('player:scalePractice.rest.info')}

@@ -675,7 +675,6 @@
       "above": "Its run would go past the top of the piano",
       "below": "Its run would go below the bottom of the piano"
     },
-    "tempo": "Tempo",
     "metronome": "Metronome",
     "rest": {
       "label": "Clicks between loops",
