@@ -60,16 +60,18 @@ export function LevelRows() {
   }
   return (
     <Group level="section" surface="bare" title={t('learn:levels')} fold={fold}>
-      <ul
-        className={cn(
-          'flex flex-col rows-hairline overflow-hidden card',
-          'lg:grid lg:grid-cols-[repeat(auto-fit,minmax(13.75rem,1fr))] lg:gap-4 lg:overflow-visible lg:rounded-none lg:ring-0 lg:bg-transparent lg:[&>li]:after:hidden',
-        )}
-      >
-        {allJourneys().map((journey, i) => (
-          <li key={journey.id}>{row(journey, i)}</li>
-        ))}
-      </ul>
+      <div className="@container">
+        <ul
+          className={cn(
+            'flex flex-col rows-hairline overflow-hidden card',
+            'lg:grid lg:grid-cols-2 lg:@min-[58rem]:grid-cols-4 lg:gap-4 lg:overflow-visible lg:rounded-none lg:ring-0 lg:bg-transparent lg:[&>li]:after:hidden',
+          )}
+        >
+          {allJourneys().map((journey, i) => (
+            <li key={journey.id}>{row(journey, i)}</li>
+          ))}
+        </ul>
+      </div>
     </Group>
   )
 }
