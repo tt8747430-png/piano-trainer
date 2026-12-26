@@ -111,7 +111,7 @@ function ChapterGroup({
   const title = localText(chapter.title, locale)
   return (
     <section aria-labelledby={id} className="flex flex-col gap-0.5">
-      <h3 className="-mb-1 flex min-h-7 items-center justify-between gap-3 font-sans text-sm font-semibold text-muted-foreground lg:justify-start">
+      <h3 className="mb-1 flex min-h-7 items-center justify-between gap-3 font-sans text-sm font-semibold text-muted-foreground lg:justify-start">
         <span id={id} className="sr-only">
           {t('journey.chapter', { n, title })}
         </span>

@@ -3,7 +3,9 @@ import { Heart, MoreHorizontal } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
+import { useKeyName } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
+import { parseKey } from '@/shared/lib/music'
 import { Avatar } from '@/shared/ui'
 import { useAuthorName } from '../model/use-author-name'
 import { PublicCover } from '@/features/share'
@@ -20,9 +22,14 @@ export const EXPLORE_COLUMNS =
 export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; table?: boolean }) {
   const { t } = useTranslation('songs')
   const author = useAuthorName(entry)
+  const keyName = useKeyName()
+  const key = entry.meta.key ? parseKey(entry.meta.key) : null
   const [reporting, setReporting] = useState(false)
   const type = entry.meta.type === 'other' ? undefined : entry.meta.type
-  const what = [entry.meta.composer, type ? t(`public.types.${type}`) : entry.meta.key]
+  const what = [
+    entry.meta.composer,
+    type ? t(`public.types.${type}`) : key ? keyName(key) : undefined,
+  ]
     .filter(Boolean)
     .join(' · ')
   const saves = (
