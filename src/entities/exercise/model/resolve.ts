@@ -1,13 +1,17 @@
 import {
   fingeringsOf,
+  isWrittenKey,
   note,
   noteFromParam,
   ownFingering,
   pitchClassOf,
+  qualityIntervals,
   qualityRootSpelling,
   scaleIntervals,
+  scaleKey,
   scaleRootSpelling,
   tonicSpelling,
+  type Key,
   type NoteParam,
   type PitchClass,
   type SpelledNote,
@@ -38,20 +42,41 @@ const BASE: ExerciseChoice = {
 const allowed = <T>(value: T | undefined, allows: readonly T[] | true | undefined, own: T): T =>
   value !== undefined && (allows === true || allows?.includes(value)) ? value : own
 
-function exerciseRootSpelling(
-  exercise: Exercise,
-  pc: PitchClass,
-  choice: Pick<ExerciseChoice, 'kind' | 'quality' | 'tonality'>,
-): SpelledNote {
+type Sound = Pick<ExerciseChoice, 'kind' | 'quality' | 'tonality'>
+
+const MINOR_THIRD = { steps: 2, semitones: 3 }
+
+const hasMinorThird = (quality: ExerciseChoice['quality']): boolean =>
+  qualityIntervals(quality).some(
+    ({ steps, semitones }) => steps === MINOR_THIRD.steps && semitones === MINOR_THIRD.semitones,
+  )
+
+export function usualRoot(exercise: Exercise, pc: PitchClass, sound: Sound): SpelledNote {
   switch (exercise.fields.root) {
     case 'scale':
-      return scaleRootSpelling(pc, choice.kind)
+      return scaleRootSpelling(pc, sound.kind)
     case 'chord':
-      return qualityRootSpelling(pc, choice.quality)
+      return qualityRootSpelling(pc, sound.quality)
     case 'key':
-      return tonicSpelling(pc, choice.tonality === 'minor')
+      return tonicSpelling(pc, sound.tonality === 'minor')
   }
 }
+
+function keyWrittenFor(exercise: Exercise, root: SpelledNote, sound: Sound): Key {
+  switch (exercise.fields.root) {
+    case 'scale':
+      return scaleKey(root, sound.kind)
+    case 'chord':
+      return { tonic: root, minor: hasMinorThird(sound.quality) }
+    case 'key':
+      return { tonic: root, minor: sound.tonality === 'minor' }
+  }
+}
+
+const writtenRoot = (exercise: Exercise, root: SpelledNote, sound: Sound): SpelledNote =>
+  isWrittenKey(keyWrittenFor(exercise, root, sound))
+    ? root
+    : usualRoot(exercise, pitchClassOf(root), sound)
 
 export function exerciseChoice(exercise: Exercise, params: ExerciseParams): ExerciseChoice {
   const { fields } = exercise
@@ -81,5 +106,5 @@ export function exerciseChoice(exercise: Exercise, params: ExerciseParams): Exer
     ...(fields.handOctaves && params.lhOctave !== undefined ? { lhOctave: params.lhOctave } : {}),
   }
   const root = params.root ? noteFromParam(params.root) : own.root
-  return { root: exerciseRootSpelling(exercise, pitchClassOf(root), rest), ...rest }
+  return { root: writtenRoot(exercise, root, rest), ...rest }
 }

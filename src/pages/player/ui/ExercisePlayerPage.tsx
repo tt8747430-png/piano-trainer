@@ -84,9 +84,8 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
     passed && !playing && !exercise.options.oneKey
       ? () => {
           setPassed(false)
-          const minor = exercise.fields.tonality === true && choice.tonality === 'minor'
           setSearch({
-            ...exercisePatch(exercise, { root: nextKey(choice.root, minor, search.order) }),
+            ...exercisePatch(exercise, { root: nextKey(exercise, choice, search.order) }),
             tempo: undefined,
           })
         }

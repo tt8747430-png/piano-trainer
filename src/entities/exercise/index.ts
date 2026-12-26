@@ -19,7 +19,7 @@ export {
 } from './model/choice'
 export { type ExerciseDrill, type ExerciseId, type ExerciseShelf } from './model/types'
 export { exerciseSchema, parseExercise, type Exercise } from './model/exercise-schema'
-export { exerciseChoice, type ExerciseParams } from './model/resolve'
+export { exerciseChoice, usualRoot, type ExerciseParams } from './model/resolve'
 export {
   allExercises,
   exerciseFor,
