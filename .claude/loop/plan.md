@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] The editor's sheets and palettes at the largest text
-- Reached: Large text done: 64 pages, sheets on 12 pages, the editor's five top menus, both languages; tests and spec updated. Suite clean on 88ef7fa42 (2881); after it only layout for large text and two tests. main waits for the owner's yes. Next: the editor's palettes at the largest text
-- Checklist: Check the editor at large text
-- Steps: Write the large-text rules into the spec (100%); Open the editor's sheets at 200% text (100%); Fix what is cut off (100%)
+- Item: [screens-afresh] A palette category opens at once
+- Reached: The editor's 16 palettes fit at the largest text and open at once. Next: try this stretch's changes in a real browser, then the full suite
+- Checklist: Open a palette category at once
+- Steps: Jump without the glide (100%); Measure it at both sizes (100%); Record and commit it (100%)
 
 ## The owner's asks, verbatim (open)
 
