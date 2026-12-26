@@ -22,7 +22,7 @@ import { selectTempo, useProgress } from '@/entities/progress'
 import { PinnedKeyboard, TappableStaff, arrangeExercise } from '@/features/playback'
 import { PianoButton } from '@/widgets/collection'
 import { localText, useLocale } from '@/shared/i18n'
-import { useElementSize, useSetSearch } from '@/shared/lib'
+import { START_PLAYING, useElementSize, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { keysAround, midiOf, noteParam, printedNote, type Hand } from '@/shared/lib/music'
 import { notate } from '@/shared/lib/notation'
@@ -334,6 +334,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                 to="/play/exercise/$exerciseId"
                 params={{ exerciseId: exercise.id }}
                 search={{ ...playSearch, mode: 'wait' }}
+                state={START_PLAYING}
               />
             }
           />
@@ -346,6 +347,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                 to="/play/exercise/$exerciseId"
                 params={{ exerciseId: exercise.id }}
                 search={{ ...playSearch, mode: 'listen' }}
+                state={START_PLAYING}
               />
             }
           >

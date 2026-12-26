@@ -22,6 +22,7 @@ export {
 export { almostMatchesQuery, foldText, matchesQuery, WORD_BREAK } from './fold-text'
 export { IN_PLACE } from './in-place'
 export { OPEN_PLAINLY } from './open-plainly'
+export { START_PLAYING } from './start-playing'
 export {
   OPEN_PUBLISH,
   OPEN_SETTINGS,

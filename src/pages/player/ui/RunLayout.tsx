@@ -1,5 +1,6 @@
+import { useLocation } from '@tanstack/react-router'
 import { SlidersHorizontal, X } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PinnedKeyboard } from '@/features/playback'
 import { LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
@@ -82,7 +83,13 @@ export function RunLayout({
   const { practice } = player
   const playing = practice.state.playing
   usePlayerShortcuts(player, view, onClose)
-  const [setupOpen, setSetupOpen] = useState(wide || !laptop)
+  const asked = useLocation({ select: (location) => location.state.starts === true })
+  const [starts] = useState(asked && navigator.userActivation?.hasBeenActive !== false)
+  const [setupOpen, setSetupOpen] = useState(wide || (!laptop && !starts))
+  const startNow = useEffectEvent(() => practice.play())
+  useEffect(() => {
+    if (starts) startNow()
+  }, [starts])
   const chords = useMemo(() => runChords(performance), [performance])
   const current = performance.beatGroups[practice.state.beatGroup]?.chord ?? 0
   const place = placed === undefined ? runPlace(current, chords.length, keys) : placed
