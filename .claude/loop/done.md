@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [video-tooltips] Tooltips appear fast, with the right motion, and never stay while dragging (seen on the selection toolbar's drag handle)
 - [x] (owner, 2026-12-19; local session) "And also record the thing with the user typing a URL, like something like an admin root, and then you give the pop-up with \"Admin, you don't have access to this.\" Why do you even give this? The user doesn't need it, can't, and is not allowed to have access to this, completely. Make a more secure way, or research how other apps do this with these admin panels and something like this. Record this as later refactoring or improvement. so that it doesn't block our plan" (Queued [admin-hidden] after T12; owner decides security, so research + proposal first.)
 - [x] [mic-self] (approved 2026-12-26) `Permissions-Policy: microphone=(self)` in `vercel.ts`, with its test
 - [x] [tablet-sheets] Every sheet, menu and panel opened on a tablet, upright and on its side, in Russian: nothing covered, cut or stretched

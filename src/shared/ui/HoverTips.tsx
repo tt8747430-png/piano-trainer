@@ -7,8 +7,8 @@ const TIP_HOOK = dataHook('tip')
 const PLACED_HOOK = dataHook('placed')
 
 const CONTROL = 'button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="switch"]'
-const NAME_FIRST_MS = 400
-const HINT_FIRST_MS = 900
+const FIRST_MS = 100
+const HINT_FIRST_MS = 400
 const STILL_WARM_MS = 400
 const GAP = 8
 const EDGE = 8
@@ -64,10 +64,10 @@ export function HoverTips() {
         setShown({ text: found.text, control, warm, id: count.current })
       }
       if (warm) show()
-      else timer.current = window.setTimeout(show, found.name ? NAME_FIRST_MS : HINT_FIRST_MS)
+      else timer.current = window.setTimeout(show, found.name ? FIRST_MS : HINT_FIRST_MS)
     }
     const over = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return
+      if (event.pointerType !== 'mouse' || event.buttons !== 0) return
       if (!(event.target instanceof Element)) return
       consider(event.target.closest(CONTROL))
     }
@@ -114,7 +114,6 @@ export function HoverTips() {
       window.innerWidth - own.width - EDGE,
     )
     element.style.translate = `${left}px ${top}px`
-    element.style.transformOrigin = `${centre - left}px ${above ? own.height : 0}px`
     element.setAttribute(PLACED_HOOK.attribute, '')
   }, [shown])
 
@@ -127,7 +126,7 @@ export function HoverTips() {
       className={
         shown.warm
           ? 'pointer-events-none invisible fixed top-0 left-0 z-layer max-w-xs rounded-tile bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible print:hidden'
-          : 'pointer-events-none invisible fixed top-0 left-0 z-layer max-w-xs rounded-tile bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible data-placed:animate-in data-placed:fade-in-0 data-placed:zoom-in-[0.96] data-placed:duration-quick data-placed:ease-(--ease-out) motion-reduce:animate-none print:hidden'
+          : 'pointer-events-none invisible fixed top-0 left-0 z-layer max-w-xs rounded-tile bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible opacity-0 transition-opacity duration-100 ease-out data-placed:opacity-100 print:hidden'
       }
     >
       {shown.text}

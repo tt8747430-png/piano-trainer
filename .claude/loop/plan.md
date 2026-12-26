@@ -9,13 +9,25 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [admin-hidden] Admin pages hidden from non-admins
-- Reached: approved; reading the admin route and page
-- Checklist: Hide the admin pages
-- Steps: Answer non-admins with page not found (0%); Keep admin code out of the offline cache (0%); Test and commit (0%)
+- Item: [main-merge] Full suites, then develop to main; T32 scores downloading beside it
+- Reached: admin, microphone and tablet pushed; full suites running
+- Checklist: Release develop to main
+- Steps: Run every test and check (0%); Merge develop to main (0%); Check the live app (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-26; local session) "And also fix all the fingerings on all my whole songs that are in the codebase. And improve them."
+- [ ] (owner, 2026-12-26; local session) "And fix all the tooltips. They appear very slowly and with the wrong animation. And also, why can't I change the 3D piano views, like from above or from the seat that we had earlier? Also, check this video of mine and my prompt to it." (`~/Desktop/Screen Recording 2026-12-26 at 01.59.14.mov`)
+  Pasted with it: "Look at my mouse. I don't like these three rows and how they look, and it's not very intuitive. Also, it's not very understandable that these three buttons are selectable, or what the difference is between other buttons, like this or this or this. What does this button do?
+  Also, I don't like this row and these properties and how they look. It's not very intuitive. What does this keyboard do? This is also not very intuitive. We should also refactor this, and this also should be refactored. Look at how other apps do this, or how they do this.
+  Also, with this button, this matter number button, it's also not very understandable what it does. I click it, and the icon doesn't change, but the function changes. I click three times, but actually, what happens, I don't know. It's not very understandable.
+  Also, this MIDI keyboard, for example, when I set it here to none. Also, I don't like how this hover animation is so small compared to how big this box is. It doesn't change the order when I set it to none, for example, but it doesn't look very great. When I set it to none and then I go to the settings, it says, "to MIDI keyboard," like, "oh, now it's fixed." We had a problem that we couldn't change this here, and these are not very intuitive.
+  What does this do, for example? What is this? This is also not very intuitive. It's not understandable what it does, and this sound from the episode is not very understandable. It's also not very understandable how that works.
+  "Ignore notes for softer than" is also not very understandable. "Filter out controllers suspending background" is also not very understandable. I don't like how, when we click to sign in, we go to this page. Should look at how other apps do the sign-in pages, how they look, and how they should behave like this, and touch them.
+  I also don't like how this computer keyboard is here and these shortcuts. What do they do here in general? These notes, I don't know. It doesn't look very good, and these appearances, I also don't like how this looks. Also, tell something like why these select toolbars are in the computer settings, when these toolbars are only in the phone. Here, look at this tool tip: it's a bug. Also, these swipe actions, and this page looks very bad.
+  Can you refactor this also? Look at these two things: when I click on it, it says, for example, "Fantasy." It says, "This song is no longer in the public library." This doesn't look right. These playlists actually belong to the songs page. Why are they shown always?
+  Refactor this page completely, and this navigation toolbar completely. I don't like how this sign-in button looks. When I hover it, how this looks. When I don't hover, it looks like this whole thing is a button, but not like this. It doesn't make sense that when I click on this search toolbar, it opened this. I don't have this beam for this cursor here, and it's not very understandable.
+  The order here is also not very understandable for these things. This button here doesn't look very good. This new floating toolbar is good on the phone, but it doesn't look very great on the laptop. How these things appear, like these pop-up windows on the computer, doesn't look professional."
 - [ ] (owner, 2026-12-26; local session) "And I approve everything." (Read as: yes to the five points of the last report: download the 61 Mutopia scores; microphone for our own pages; the admin access proposal; merge develop to main after the full suites. The Mac's restart is the owner's own step.)
 - [ ] (owner, 2026-12-25; local session) "and also these popups are very strange, maybe on phone but i dont like it on laptop or look how the other apps do such things and refactor this" (With a screenshot of the Jam's Setup popup on the laptop, standing over the title and the card. Read as: every such settings popup on the laptop, not only the Jam's.)
 - [ ] (owner, 2026-12-25; local session) "refactor these: what is this blue banner and these how the show answer and other buttons are shown" (With screenshots of Chords opened from the Triads step and of Check: Triads. Answered: the strip is the lesson step the page was opened from. Redesign the strip and the check's Show answer / Clear / Check buttons.)
@@ -165,7 +177,18 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
-- [ ] [admin-hidden] Approved 2026-12-26: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
+- [x] [admin-hidden] Approved 2026-12-26: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
+- [ ] [video-piano-views] The 3D piano's views can be chosen again: from above, from the seat
+- [ ] [video-explore] A song listed in Explore opens; "no longer in the Public library" only when it is true
+- [ ] [video-metronome] The metronome button shows which state it is in (three clicks, one icon today)
+- [ ] [video-nav] Left bar refactored: playlists belong to Songs; search field, hover sizes, order and the Sign in button
+- [ ] [video-songs] All songs on the laptop: New in the bar instead of a floating button, the order of controls, New song and Record windows made for a laptop
+- [ ] [video-sign-in] Sign in as other apps do it, not a page inside the app's shell
+- [ ] [video-midi] MIDI keyboard: the picker's hover and order, None that can be changed back, and settings a learner understands (background, controllers, softest note, app's sound, timing, commands)
+- [ ] [video-settings] Settings on the laptop: no phone-only pages (Selection toolbar, Swipe actions), clearer Computer keyboard, shortcuts, Notes and Appearance
+- [ ] [video-editor-tools] The editor's left side: three columns into one clear one; modes, switches and actions told apart
+- [ ] [video-editor-bottom] The editor's Keyboard and Properties row and the properties themselves, refactored after Dorico and others
+- [ ] [fingerings] Check and improve the fingering of every song: playable by a hand, by the fingering research, wrong ones fixed, missing ones added; as content data with a backup
 - [ ] [main-merge] (approved 2026-12-26) After [tablet-sheets], [mic-self], [admin-hidden] and T32: full suites, lint, types and build, then merge develop to main; then migration 20261220160000
 - [ ] [chrome-check] (waits for the Mac's restart: its sound is stuck) Play the Jam to its result in the owner's Chrome; the rest is checked
 - [ ] [consolidation-T32] (download approved 2026-12-26; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)

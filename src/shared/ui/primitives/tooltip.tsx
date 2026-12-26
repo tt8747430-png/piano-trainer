@@ -4,7 +4,7 @@ import { useLayerPadding } from '@/shared/lib/safe-area'
 import { OWN_TIP_HOOK } from '../dom-hooks'
 
 function TooltipProvider({
-  delay = 400,
+  delay = 100,
   timeout = 400,
   ...props
 }: TooltipPrimitive.Provider.Props) {
@@ -59,7 +59,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            'z-layer inline-flex w-fit max-w-xs origin-(--transform-origin) items-center rounded-tile bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background duration-quick data-closed:duration-quick ease-(--ease-out) motion-reduce:animate-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.96]',
+            'z-layer inline-flex w-fit max-w-xs items-center rounded-tile bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background transition-opacity duration-100 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none',
             className,
           )}
           {...props}
