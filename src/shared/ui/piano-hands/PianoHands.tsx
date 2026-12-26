@@ -169,7 +169,7 @@ export function PianoHands({
         <div
           role="group"
           aria-label={t('pianoSheet.angle')}
-          className="absolute right-2 bottom-[calc(var(--keys-under,0px)+0.375rem)] flex rounded-pill bg-black/55 p-0.5 ring-1 ring-white/25"
+          className="absolute top-1.5 right-2 flex rounded-pill bg-black/55 p-0.5 ring-1 ring-white/25"
         >
           {CAMERA_ANGLES.map((each) => (
             <button
