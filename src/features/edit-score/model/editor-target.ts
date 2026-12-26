@@ -1,5 +1,6 @@
 import {
   pieceKey,
+  selectSongVersions,
   selectVersion,
   selectVersionMusic,
   songMusic,
@@ -74,10 +75,12 @@ export function editorTarget(
   ver?: string,
 ): EditorTarget | undefined {
   const main = mainTarget(songs, state, id)
-  const saved = selectVersionMusic(state, id, ver)
-  if (!main || !saved || !ver) return main
-  if (main.kind === 'song') return { ...main, music: { ...saved, title: main.music.title }, ver }
-  if (main.kind === 'version') return { ...main, music: saved, ver }
+  if (!main || !ver) return main
+  const kept = selectSongVersions(state, id).list.some((each) => each.id === ver)
+  const music = selectVersionMusic(state, id, ver) ?? (kept ? main.music : undefined)
+  if (!music) return main
+  if (main.kind === 'song') return { ...main, music: { ...music, title: main.music.title }, ver }
+  if (main.kind === 'version') return { ...main, music, ver }
   return main
 }
 

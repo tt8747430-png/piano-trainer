@@ -4,7 +4,6 @@ import {
   isBuiltInVersion,
   usePiecesStoreApi,
   VERSION_NAME_MAX,
-  type BuiltInVersion,
   type Piece,
   type VersionParams,
 } from '@/entities/piece'
@@ -22,14 +21,12 @@ import { useSongVersions, type OpenedVersion } from './use-song-versions'
 
 export function SongVersions({
   piece,
-  levels,
   current,
   kept,
   onOpen,
   marking,
 }: {
   piece: Piece
-  levels: readonly BuiltInVersion[]
   current: string
   kept: VersionParams
   onOpen: (version: OpenedVersion) => void
@@ -37,7 +34,7 @@ export function SongVersions({
 }) {
   const { t } = useTranslation('player')
   const pieces = usePiecesStoreApi()
-  const { rows, list, opens, nameOf } = useSongVersions(piece, levels)
+  const { rows, list, opens, nameOf } = useSongVersions(piece)
   const fromFile = useFileImport('version', (song) => {
     const id = addMusicVersion(pieces, piece.id, song.title, song.music)
     if (!id) return () => undefined

@@ -66,4 +66,14 @@ describe('a new version from the one that is open', () => {
     const [kept] = selectSongVersions(store.getState(), 'silent').list
     expect(kept).toEqual({ id: copy, name: 'Easy 2', params: { version: 'easy' } })
   })
+
+  it('takes its first notes when the open version had no music of its own', () => {
+    const store = opened()
+    const copy = addSongVersion(store, 'silent', 'Easy 2', { version: 'easy' }, 'easy')
+    if (!copy) throw new Error('The copy was made')
+    saveVersionMusic(store, 'silent', copy, music)
+    expect(selectVersionMusic(store.getState(), 'silent', copy)?.lines).toEqual(music.lines)
+    const [kept] = selectSongVersions(store.getState(), 'silent').list
+    expect(kept?.params).toEqual({ version: 'easy' })
+  })
 })

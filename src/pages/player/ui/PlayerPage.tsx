@@ -217,10 +217,7 @@ function PiecePlayer({
   const duplicate = useDuplicateSong(piece, title)
   const files = useSongExport(piece)
   const takes = useTakes(useShallow((state) => selectTakesOf(state, piece.id)))
-  const levels = controls.has('simplify')
-    ? (['original', 'simple', 'easy'] as const)
-    : (['original'] as const)
-  const versions = useSongVersions(piece, levels)
+  const versions = useSongVersions(piece)
   const openVersion =
     search.ver && versions.list.some((saved) => saved.id === search.ver)
       ? search.ver
@@ -236,8 +233,9 @@ function PiecePlayer({
           : { ...AS_WRITTEN, version: opened.id, ver: undefined },
     )
   const openDefault = useEffectEvent(() => {
-    if (search.ver !== undefined || Object.keys(versionParams(search)).length > 0) return
-    const saved = versions.list.find((each) => each.id === versions.opens)
+    if (Object.keys(versionParams(search)).length > 0) return
+    const saved = versions.list.find((each) => each.id === (search.ver ?? versions.opens))
+    if (search.ver !== undefined && Object.keys(saved?.params ?? {}).length === 0) return
     const harmony = harmonyOfVersion(versions.opens)
     if (saved) openOne({ id: saved.id, saved, harmony: null })
     else if (harmony) openOne({ id: versions.opens, saved: null, harmony })
@@ -268,7 +266,6 @@ function PiecePlayer({
   const versionsPanel = (
     <SongVersions
       piece={piece}
-      levels={levels}
       current={openVersion}
       kept={versionParams(search)}
       onOpen={openOne}
@@ -341,7 +338,7 @@ function PiecePlayer({
             search: {
               ...(bar > 0 ? { bar: bar + 1 } : {}),
               ...(movements.length > 1 ? { flow: shownFlow } : {}),
-              ...(versions.list.some((each) => each.id === openVersion && each.changes)
+              ...(versions.list.some((each) => each.id === openVersion)
                 ? { ver: openVersion }
                 : {}),
             },

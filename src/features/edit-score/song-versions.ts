@@ -78,7 +78,7 @@ export function saveVersionMusic(
     })
     return
   }
-  if (!versions.list.some((each) => each.id === id && each.changes)) return
+  if (!versions.list.some((each) => each.id === id)) return
   write(store, song, {
     ...versions,
     list: versions.list.map((each) => (each.id === id ? { ...each, changes } : each)),

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import {
   harmoniesOf,
   harmonyVersionId,
+  hasWrittenStaves,
   isBuiltInVersion,
   isLeadSheet,
   playersOf,
@@ -14,6 +15,7 @@ import {
   selectVersionMusic,
   selectVersionSource,
   usePieces,
+  useRepertoire,
   type BuiltInVersion,
   type Piece,
   type PieceMusic,
@@ -24,6 +26,9 @@ import { localText, useListFormat, useLocale } from '@/shared/i18n'
 import type { VersionRow } from './VersionsPanel'
 
 const isName = (name: string | undefined): name is string => name !== undefined
+
+const levelsOf = (song: Piece): readonly BuiltInVersion[] =>
+  hasWrittenStaves(song) ? ['original'] : ['original', 'simple', 'easy']
 
 const levelOf = (saved: SavedVersion): BuiltInVersion =>
   isBuiltInVersion(saved.params.version) ? saved.params.version : 'original'
@@ -45,10 +50,11 @@ export function useVersionName(pieceId: string, version: string | undefined) {
   return versions.list.find((each) => each.id === version)?.name ?? t('version.level.original')
 }
 
-export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[]) {
+export function useSongVersions(piece: Piece) {
   const { t } = useTranslation('player')
   const locale = useLocale()
   const list = useListFormat()
+  const levels = levelsOf(useRepertoire().piece(piece.id) ?? piece)
   const versions = usePieces((state) => selectSongVersions(state, piece.id))
   const songs = usePieces((state) => state.songs)
   const held = { songs, songVersions: { [piece.id]: versions } }
