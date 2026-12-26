@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [score-missing]
-- Reached: editor bars, bar numbers, Properties checked by Day and Night, phone and laptop; exported page left, then a fresh look at the other screens
-- Checklist: Refactor the editor's bars
-- Steps: Redo the lower status bar (100%); Make ties and articulations clear (100%); Redo the right palette (100%); Show placeholders for title and credits (100%); Show what a text belongs to (100%); Match bar numbers and gaps to Sibelius (100%); Find and build missing score features (100%); Check it all in a real browser (90%)
+- Item: [screens-afresh]
+- Reached: printed pages checked on 12 pieces, all faults fixed; now: fresh look at the main screens
+- Checklist: Look over the main screens afresh
+- Steps: Photograph the main screens at both sizes (0%); Fix what looks wrong on the laptop (0%); Fix what looks wrong on the phone (0%); Check the fixed screens again (0%)
 
 ## The owner's asks, verbatim (open)
 
