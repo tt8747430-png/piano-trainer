@@ -86,34 +86,61 @@ export function SheetCredits({
   )
 }
 
+function EmptyCredit({
+  field,
+  label,
+  edit,
+}: {
+  field: 'lyricist' | 'composer'
+  label: string
+  edit: CreditEdit
+}) {
+  return (
+    <InlineText
+      value=""
+      label={label}
+      placeholder={label}
+      onCommit={(text) => edit(field, text)}
+      className="inline-block min-w-11"
+    />
+  )
+}
+
 export function PageCredits({
   credits,
   phone = false,
   edit,
+  empty,
 }: {
   credits: SheetCreditLines
   phone?: boolean
   edit?: CreditEdit
+  empty?: { readonly lyricist: string; readonly composer: string } | undefined
 }): ReactNode {
   const { words, music, arranger } = useCreditPartsOf()(credits)
   const text = usePageText()
   const shift = useHeadMove(CREDITS_REF)
+  const printed = words.length + music.length > 0 || arranger !== null
   return (
-    <div data-slot="sheet-credits" style={{ ...text, ...shift }} className="flex flex-col">
+    <div data-slot="sheet-credits" style={{ ...text, ...shift }} className="relative flex flex-col">
       <div style={{ paddingTop: CREDITS_GAP }} className="empty:hidden">
         <SheetSubtitles credits={credits} edit={edit} />
       </div>
-      {words.length + music.length > 0 || arranger ? (
+      {printed || (edit && empty) ? (
         <div
           className={cn(
             'flex justify-between font-(family-name:--credits-font) text-foreground',
+            !printed && 'absolute inset-x-0 top-full',
             phone
               ? 'gap-4 text-[calc(0.75rem*var(--credits-scale))]/[1.33]'
               : 'gap-6 text-[calc(0.8125rem*var(--credits-scale))]/[1.385]',
           )}
           style={{ paddingTop: phone ? PHONE_HEAD_GAP : PAGE_HEAD_GAP }}
         >
-          <p className="wrap-break-word text-balance">
+          <p className="text-start text-balance wrap-break-word">
+            {edit && empty && !credits.lyricist ? (
+              <EmptyCredit field="lyricist" label={empty.lyricist} edit={edit} />
+            ) : null}
             {words.map((part) => (
               <span key={part.field} className="block">
                 <Part part={part} edit={edit} />
@@ -121,6 +148,9 @@ export function PageCredits({
             ))}
           </p>
           <p className="text-end text-balance wrap-break-word">
+            {edit && empty && !credits.composer ? (
+              <EmptyCredit field="composer" label={empty.composer} edit={edit} />
+            ) : null}
             {music.map((part) => (
               <span key={part.field} className="block">
                 <Part part={part} edit={edit} />

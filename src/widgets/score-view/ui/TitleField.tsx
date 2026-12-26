@@ -89,6 +89,7 @@ export function TitleField({ place }: { place: TitlePlace }) {
     />
   )
   const grab = example ? undefined : headGrab
+  const paged = place === 'page' || place === 'phone'
   return (
     <div className={cn('text-center', place === 'lines' && LINES_HEAD)}>
       <div data-slot="title-target" onPointerDown={grab?.(TITLE_REF)}>
@@ -96,15 +97,23 @@ export function TitleField({ place }: { place: TitlePlace }) {
           {name}
         </SheetTitle>
       </div>
-      {!hasCredits(credits) ? null : (
+      {hasCredits(credits) || (paged && !example) ? (
         <div data-slot="credits-target" onPointerDown={grab?.(CREDITS_REF)}>
-          {place === 'page' || place === 'phone' ? (
-            <PageCredits credits={credits} phone={place === 'phone'} edit={shown} />
+          {paged ? (
+            <PageCredits
+              credits={credits ?? {}}
+              phone={place === 'phone'}
+              edit={shown}
+              empty={{
+                lyricist: t('scoreSettings.names.lyricist'),
+                composer: t('scoreSettings.names.composer'),
+              }}
+            />
           ) : (
-            <SheetCredits credits={credits} edit={shown} />
+            <SheetCredits credits={credits ?? {}} edit={shown} />
           )}
         </div>
-      )}
+      ) : null}
     </div>
   )
 }

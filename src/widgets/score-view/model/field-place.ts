@@ -5,6 +5,7 @@ import {
   spaceOf,
   VERSE,
   xAtTick,
+  type Extent,
   type Lyric,
   type PrintedChord,
   type ScoreLayout,
@@ -111,5 +112,24 @@ export function syllableBox(layout: Pick<ScoreLayout, 'staves'>, syllable: Lyric
     top: syllable.top - grab,
     width: syllable.right - syllable.left + 2 * grab,
     height: syllable.bottom - syllable.top + 2 * grab,
+  }
+}
+
+export function attachmentBox(
+  layout: Pick<ScoreLayout, 'measures' | 'onsets' | 'staves' | 'heads' | 'rests' | 'columns'>,
+  staff: StaffId,
+  tick: Tick,
+): Extent {
+  const columns = layout.columns ?? []
+  const drawn =
+    columns.find((column) => column.staff === staff && column.tick === tick) ??
+    columns.find((column) => column.tick === tick)
+  if (drawn) return drawn
+  const place = fingeringFieldBox(layout, staff, tick)
+  return {
+    left: place.left,
+    right: place.left,
+    top: place.top,
+    bottom: place.top + place.height,
   }
 }

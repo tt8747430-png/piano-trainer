@@ -14,6 +14,7 @@ import { ARTICULATIONS, printedBarNumber, type Offset, type Tick } from '@/share
 import { isStaffId, moveStepped, type StaffId } from '@/shared/lib/notation'
 import { arcPoint, spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import { fieldOfMark } from '../model/field-of-mark'
+import { attachmentBox } from '../model/field-place'
 import type { SystemBars } from '../model/system-music'
 import { DragHandle } from './DragHandle'
 import { HairpinGrip, type Wedge } from './HairpinGrip'
@@ -86,8 +87,8 @@ function snapTo(edges: readonly number[], lines: readonly number[], within: numb
 }
 
 function AttachmentLine({ mark, to }: { mark: Extent; to: Extent }) {
-  const x1 = centre(mark)
   const x2 = centre(to)
+  const x1 = Math.min(mark.right, Math.max(mark.left, x2))
   const below = mark.top >= to.bottom
   const y1 = below ? mark.top : mark.bottom
   const y2 = below ? to.bottom : to.top
@@ -109,6 +110,7 @@ function AttachmentLine({ mark, to }: { mark: Extent; to: Extent }) {
         strokeWidth={1}
         strokeDasharray="3 2"
       />
+      <rect x={x2 - left - 2} y={y2 - top - 2} width={4} height={4} fill="currentColor" />
     </svg>
   )
 }
@@ -429,7 +431,10 @@ export function MarkTargets({
         }
         drags
         aria-pressed={chosen}
-        className={text || curved(mark.kind) ? 'hover:bg-transparent' : undefined}
+        className={cn(
+          !curved(mark.kind) && 'z-50',
+          (text || curved(mark.kind)) && 'hover:bg-transparent',
+        )}
         data-slot="mark-target"
         onPointerDown={down(mark)}
         onClick={(event) => event.stopPropagation()}
@@ -493,11 +498,7 @@ export function MarkTargets({
         </span>
       ) : null
     const attached =
-      chosen && marks.chosen.length === 1 && movesAlong(mark.kind)
-        ? (layout.columns ?? []).find(
-            (column) => column.staff === mark.staff && column.tick === mark.tick,
-          )
-        : undefined
+      chosen && movesAlong(mark.kind) ? attachmentBox(layout, mark.staff, mark.tick) : undefined
     return (
       <Fragment key={mark.id}>
         {target}

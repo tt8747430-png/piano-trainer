@@ -6,12 +6,14 @@ export function InlineText({
   label,
   onCommit,
   max,
+  placeholder,
   className,
 }: {
   value: string
   label: string
   onCommit: (text: string) => void
   max?: number
+  placeholder?: string
   className?: string
 }) {
   const field = useRef<HTMLSpanElement>(null)
@@ -40,6 +42,7 @@ export function InlineText({
       ref={field}
       role="textbox"
       aria-label={label}
+      data-placeholder={placeholder}
       contentEditable="plaintext-only"
       suppressContentEditableWarning
       spellCheck={false}
@@ -47,6 +50,8 @@ export function InlineText({
       onKeyDown={onKeyDown}
       className={cn(
         'cursor-text rounded-tile outline-none transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 focus:bg-transparent focus:shadow-[0_0_0_2px_var(--key-down)]',
+        placeholder !== undefined &&
+          'empty:before:text-muted-foreground/60 empty:before:content-[attr(data-placeholder)]',
         className,
       )}
     >
