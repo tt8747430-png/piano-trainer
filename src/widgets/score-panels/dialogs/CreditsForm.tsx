@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { END_TEXT_MAX, HEADER_MAX, TITLE_MAX, type HeaderField } from '@/entities/piece'
+import {
+  END_TEXT_MAX,
+  HEADER_MAX,
+  TITLE_MAX,
+  useSaidHeader,
+  type HeaderField,
+} from '@/entities/piece'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { DialogField, FormDialog, PhonePage } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -20,14 +26,15 @@ function CreditsLayer() {
   const { actions, meta, view } = useScoreEditorContext()
   const laptop = useMediaQuery(LAPTOP)
   const header = useEditorState((state) => state.draft.header)
+  const shown = useSaidHeader(header)
   const [typed, setTyped] = useState<Typed>(() => ({
     title: meta.title,
-    subtitle: header?.subtitle ?? '',
-    lyricist: header?.lyricist ?? '',
-    composer: header?.composer ?? '',
-    opus: header?.opus ?? '',
-    arranger: header?.arranger ?? '',
-    copyright: header?.copyright ?? '',
+    subtitle: shown?.subtitle ?? '',
+    lyricist: shown?.lyricist ?? '',
+    composer: shown?.composer ?? '',
+    opus: shown?.opus ?? '',
+    arranger: shown?.arranger ?? '',
+    copyright: shown?.copyright ?? '',
     endText: header?.endText ?? '',
   }))
   const shut = () => view.setCredits(null)
@@ -38,7 +45,8 @@ function CreditsLayer() {
   }
   const save = () => {
     const lines: Partial<Record<HeaderField, string>> = {}
-    for (const field of FIELDS) lines[field] = typed[field]
+    for (const field of FIELDS)
+      lines[field] = typed[field] === shown?.[field] ? header?.[field] : typed[field]
     const renamed = typed.title === meta.title ? '' : typed.title
     actions.dispatch({ type: 'credits', title: renamed, header: lines, endText: typed.endText })
     shut()
