@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh]
-- Reached: printed pages checked on 12 pieces, all faults fixed; now: fresh look at the main screens
-- Checklist: Look over the main screens afresh
-- Steps: Photograph the main screens at both sizes (0%); Fix what looks wrong on the laptop (0%); Fix what looks wrong on the phone (0%); Check the fixed screens again (0%)
+- Reached: b0b77c1bb live and checked; develop is ahead by the listen migration, row clicks, row hover
+- Checklist: Review the screens again
+- Steps: Try Accompaniment by clicks (50%); Try Exercises by clicks (0%); Look through the group and shared pages (0%); Fix what turns up (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -24,6 +24,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] (owner, 2026-12-26; local session) "and look at these place holders texts and also how like a text belongs to something on the score like look at this eroico text how it looks and works" (With two pictures of Dorico. Read as: grey placeholder texts for an empty lyricist, composer and title; and a chosen text on the score shows its dotted line to the beat it belongs to, for every kind of text. Queue: [score-placeholders], [text-attachment].)
 - [x] (owner, 2026-12-26; local session) "and you didn't refactor the lower statatusbar, and not everything under the ties sections and articulations section is understandable and why does it or doesnt work, and the buttons in the right pallete also dont look right correct i dont know, it doesnt feel correct with these buttons just like floating there, refactor this also" (Queue: [editor-status-bar], [editor-notes-panel], [editor-right-palette].)
 - [x] (owner, 2026-12-26; local session) "save this rule to use also the browser extensin adn maybe also record video or screen when needed" (Saved in CLAUDE.md, Learned rules, and in memory.)
+- [ ] (owner, 2026-12-26; local session) "report your progress" (Answered: chord player done; Accompaniment and Exercises in hand; asked again for the merge.)
 - [ ] (owner, 2026-12-26; local session) "why dont you use the browser extension when neeeded" (Read as: anything with a screen is checked in the owner's real Chrome through the extension, not only headless. First: the stem and slur dragging with two voices.)
 - [ ] (owner, 2026-12-26; local session) "continue" + "i accept" (Sent while the permission window for opening Dorico and Sibelius was up. Read as: yes to opening those two apps. Not read as the yes for the merge to main; asked again.)
 - [ ] (owner, 2026-12-26; local session) "you can check also the dorico or Sibelius also" (Sent while the MuseScore and MusicXML files were being compared. Read as: check our exported files, and how these things are done, against Dorico and Sibelius too.)
@@ -56,9 +57,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-25; local session) "Report your progress." (Answered: 34/35, 97%; drills, Player, Jam, course check and steady tests done; Search in hand; four questions wait for the owner.)
 - [ ] (owner, 2026-12-25; local session) "report your progress" (Answered: 34/35, 97%; phone song in hand; movement exports next.)
 - [ ] (owner, 2026-12-24; local session) "but if it is faster you can run agents though and keep im an eye on the usage" (Read as: agents allowed where faster; two at most.)
-- [ ] After the merge to main: mark the first ear examples `listen` through the lesson sources (and only then use bold, italic, links, subheadings, bullets and tables in published lessons) (Intervals: the two thirds; Major and minor chords; interval-quality). Not before: the live app's strict lesson schema refuses the field.
-- [ ] After the merge to main, once the deployment is live: publish the 34 slurs from grace notes (8 graded pieces; `grace` in a slur). First the content schemas with the new fields (`grace`, and `barNumberFrame` in a layout), then the pieces. Not before: the app on main refuses a slur with `grace`.
-- [ ] At the merge to main: apply migration 20261220160000_content_credits_makehuman_hands (backup in piano-data 2026-12-20-credits-hands).
 
 - [ ] (owner, 2026-12-24; local session) "i enabled the ultra code now but make sure you have enough usage at least for two three hours" (Read as: pace the usage. One agent at a time, no big fan-outs, commit each step.)
 
@@ -168,6 +166,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 
+- [ ] (2026-12-26) Sixteen songs keep their English names in Russian because no Russian original is confirmed: `came`, `face`, `fellow`, `glory`, `heaven`, `house`, `lift`, `mercy`, `nojs`, `soon`, `together`, `wander`, `wonder` (Called to Play, level 1), `wonderful`, `swing-low`, `michael-row`. Which Russian names do you sing them under? Recommendation: keep the English until you name them.
 - [ ] (2026-12-25) The microphone is blocked for the whole site: `vercel.ts` sends `Permissions-Policy: microphone=()`, on `main` too, since the first commit. Checked locally with that header: the browser refuses with NotAllowedError and the Tuner says "Allow the microphone in the browser"; with `microphone=(self)` it opens and listens. It would stop the Tuner, Chord Finder › Listen and recording by microphone on the deployed app. Not changed, since it is a security header. Recommendation: `microphone=(self)`, which lets only our own pages ask, and the browser still asks the learner.
 
 1. (T2, 2026-12-18) Delete the draft course `add` from the database? It is an empty placeholder (titled "add", no
