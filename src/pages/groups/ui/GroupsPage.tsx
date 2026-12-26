@@ -14,6 +14,7 @@ import {
   ScreenHeader,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
+import { useSharer } from '../model/use-sharer'
 import { GroupsState } from './GroupsState'
 import { JoinLinkSheet } from './JoinLinkSheet'
 
@@ -22,6 +23,7 @@ type Open = 'new' | 'join' | null
 export function GroupsPage() {
   const { t } = useTranslation('songs')
   const navigate = useNavigate()
+  const sharer = useSharer()
   const { data, reload } = useGroupsData()
   const [open, setOpen] = useState<Open>(null)
   const signedIn = data.kind !== 'guest'
@@ -105,10 +107,10 @@ export function GroupsPage() {
                   title={playlist.name}
                   detail={[
                     t('playlist.songCount', { count: playlist.songs.length }),
-                    t('groups.sharedBy', {
-                      name: playlist.ownerName,
-                      group: data.groups.find((each) => each.id === playlist.groupId)?.name ?? '',
-                    }),
+                    sharer(
+                      playlist,
+                      data.groups.find((each) => each.id === playlist.groupId)?.name ?? '',
+                    ),
                   ].join(' · ')}
                   render={
                     <Link

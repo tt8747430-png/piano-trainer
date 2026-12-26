@@ -22,6 +22,7 @@ import { PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 import { useLocale } from '@/shared/i18n'
 import { cn, isOneOf, LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
+import { useSharer } from '../model/use-sharer'
 import { GroupsState } from './GroupsState'
 import { SharedSongs } from './SharedSongs'
 
@@ -29,6 +30,7 @@ const isCoverPaint = isOneOf(COVER_PAINTS)
 
 export function SharedPlaylistPage() {
   const { t } = useTranslation('songs')
+  const sharer = useSharer()
   const locale = useLocale()
   const repertoire = useRepertoire()
   const navigate = useNavigate()
@@ -110,11 +112,7 @@ export function SharedPlaylistPage() {
         className="size-24 lg:size-40"
       />
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-pretty">
-          {playlist.mine
-            ? t('groups.yours', { group: groupName })
-            : t('groups.sharedBy', { name: playlist.ownerName, group: groupName })}
-        </p>
+        <p className="text-pretty">{sharer(playlist, groupName)}</p>
         <p className="inline-flex items-center gap-1.5 text-muted-foreground">
           {playlist.canEdit ? (
             <PencilLine aria-hidden className="size-4" />

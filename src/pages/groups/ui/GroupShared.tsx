@@ -11,6 +11,7 @@ import {
 import { groupTile, SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import type { LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
 import { Group, Row, Sheet, SheetContent } from '@/shared/ui'
+import { useSharer } from '../model/use-sharer'
 
 export function GroupShared({
   group,
@@ -25,6 +26,7 @@ export function GroupShared({
   const [choosing, setChoosing] = useState(false)
   const [sharing, setSharing] = useState<ShelvedPlaylist | null>(null)
   const shareOf = usePlaylistShare()
+  const sharer = useSharer()
   return (
     <Group title={t('groups.sharedHere')}>
       {shared.length === 0 ? (
@@ -39,9 +41,7 @@ export function GroupShared({
             detail={[
               t(playlist.canEdit ? 'groups.mayEdit' : 'groups.viewOnly'),
               t('playlist.songCount', { count: playlist.songs.length }),
-              playlist.mine
-                ? t('groups.yours', { group: group.name })
-                : t('groups.sharedBy', { name: playlist.ownerName, group: group.name }),
+              sharer(playlist, group.name),
             ].join(' · ')}
             render={
               <Link to="/songs/shared-playlists/$sharedId" params={{ sharedId: playlist.id }} />

@@ -22,6 +22,7 @@ export function JoinGroupPage() {
   const navigate = useNavigate()
   const [read, setRead] = useState<Read>({ kind: 'loading' })
   const [joining, setJoining] = useState(false)
+  const [round, setRound] = useState(0)
   useEffect(() => {
     if (!account) return
     let current = true
@@ -33,7 +34,11 @@ export function JoinGroupPage() {
     return () => {
       current = false
     }
-  }, [port, code, account])
+  }, [port, code, account, round])
+  const retry = () => {
+    setRead({ kind: 'loading' })
+    setRound((was) => was + 1)
+  }
   const join = async () => {
     setJoining(true)
     const joined = await port.join(code)
@@ -79,6 +84,8 @@ export function JoinGroupPage() {
           icon={shown.offline ? CloudOff : TriangleAlert}
           title={t(shown.offline ? 'groups.offlineTitle' : 'groups.failedTitle')}
           description={t(shown.offline ? 'groups.offlineLine' : 'groups.failedLine')}
+          primary
+          action={<Button onClick={retry}>{t('groups.retry')}</Button>}
         />
       ) : (
         <Said

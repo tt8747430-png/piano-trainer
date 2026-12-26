@@ -126,6 +126,7 @@
     "sharedWithMe": "Доступно мне",
     "yourGroups": "Ваши группы",
     "sharedBy": "От {{name}} · {{group}}",
+    "sharedByMember": "От участника группы · {{group}}",
     "yours": "Вы поделились · {{group}}",
     "viewOnly": "Только просмотр",
     "mayEdit": "Редактирование",

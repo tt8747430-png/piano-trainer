@@ -120,6 +120,7 @@
     "sharedWithMe": "Shared with me",
     "yourGroups": "Your groups",
     "sharedBy": "Shared by {{name}} · {{group}}",
+    "sharedByMember": "Shared by a member · {{group}}",
     "yours": "Shared by you · {{group}}",
     "viewOnly": "View only",
     "mayEdit": "Can edit",
