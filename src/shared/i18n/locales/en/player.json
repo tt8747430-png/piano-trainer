@@ -91,8 +91,8 @@
     "opensFirst": "{{name}} opens first now",
     "deleted": "{{name}} deleted",
     "renamed": "Renamed to {{name}}",
-    "differ_one": "{{count}} bar differs",
-    "differ_other": "{{count}} bars differ",
+    "differ_one": "{{count}} bar differs",
+    "differ_other": "{{count}} bars differ",
     "showChanged": "Mark changed bars",
     "noDifference": "No bars differ",
     "about": "Keep several arrangements of one song: an easier one, another key, your own changes. The original stays as it is."
