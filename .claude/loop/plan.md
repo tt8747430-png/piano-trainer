@@ -16,6 +16,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-26; local session) "does it move the middle? … freely … like all directions?" (Answered: yes, after a fix it follows the pointer in every direction.)
+- [ ] (owner, 2026-12-26; local session) "Also refactor these tokens for, I mean, the circles, like for dragging. I don't like how these round circles look. Refactor this, make something else, something better. Like look at other examples how they do."
 - [ ] (owner, 2026-12-26; local session) "check teh extension" (Answered: connected; tests run at 127.0.0.1:5199 so the owner's saved songs stay as they are.) + "and cleanup git and macbook"
 - [ ] (owner, 2026-12-26; local session) "and can you also record videos when you need for better understanding and animations and workflows and so on" + "try the extension more" (Read as: record animations and flows and look at the frames; keep trying the owner's Chrome through the extension.)
 - [ ] (owner, 2026-12-26; local session) "And use the brother extension when you need it." (Read as: the browser extension, for checking in the owner's real Chrome.)
@@ -186,7 +188,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [video2-chord-buttons] Chords on the laptop: Spacing, Play chord and Hands leave the floating bar for a place beside the chord
 - [x] [video2-menu-hover] A menu's highlight fills its row: no white space left around it (Rename… in Versions)
 - [ ] [video2-panels] The player's Versions, View and Audio panels and all they hold, redone (contents and look)
-- [ ] [video2-beam-drag] Pulling a beam or a stem to join notes: works or explains itself in place; Undo looks right; how to make eighths is plain
+- [ ] [drag-handles] The round drag handles on the score (slur, tie, hairpin, stem, beam, text) replaced with one better family, after Dorico and MuseScore
 - [ ] [video2-toast] The large message at the bottom (the beam one) small and near its place
 - [ ] [video-metronome] The metronome button shows which state it is in (three clicks, one icon today)
 - [x] [video-songs] All songs on the laptop: New in the bar instead of a floating button, the order of controls, New song and Record windows made for a laptop

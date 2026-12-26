@@ -12,9 +12,10 @@ import { staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
 import { cn, followDrag, hasFinePointer, isOneOf, useLatestCallback, zoomOf } from '@/shared/lib'
 import { ARTICULATIONS, printedBarNumber, type Offset, type Tick } from '@/shared/lib/music'
 import { isStaffId, moveStepped, type StaffId } from '@/shared/lib/notation'
-import { spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
+import { arcPoint, spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import { fieldOfMark } from '../model/field-of-mark'
 import type { SystemBars } from '../model/system-music'
+import { DragHandle } from './DragHandle'
 import { HairpinGrip, type Wedge } from './HairpinGrip'
 import { ScoreTarget } from './ScoreTarget'
 import { around, reaching } from '../model/target-box'
@@ -39,7 +40,6 @@ export interface SheetMarks {
 const REACH = 6
 const SLIP = 8
 const GRIP = 44
-const KNOB = 8
 
 const SNAP = 6
 const PAD = 3
@@ -373,7 +373,9 @@ export function MarkTargets({
     )
   }
   const middleOf = (mark: Marked) =>
-    mark.middle ?? { x: centre(mark), y: mark.curve === 'below' ? mark.bottom : mark.top }
+    mark.arc
+      ? arcPoint(mark.arc, 0.5 + marks.archOf().x / 100)
+      : { x: centre(mark), y: mark.curve === 'below' ? mark.bottom : mark.top }
   const bend = (mark: Marked) => (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
@@ -418,7 +420,7 @@ export function MarkTargets({
         }
         drags
         aria-pressed={chosen}
-        className={text ? 'hover:bg-transparent' : undefined}
+        className={text || curved(mark.kind) ? 'hover:bg-transparent' : undefined}
         data-slot="mark-target"
         onPointerDown={down(mark)}
         onClick={(event) => event.stopPropagation()}
@@ -441,7 +443,7 @@ export function MarkTargets({
                 onPointerDown={grab(mark, end)}
                 onClick={(event) => event.stopPropagation()}
                 className={cn(
-                  'group/end absolute z-40 grid touch-none place-items-center',
+                  'group/handle absolute z-40 grid touch-none place-items-center',
                   mark.kind === 'slur'
                     ? 'cursor-move'
                     : curved(mark.kind)
@@ -455,11 +457,7 @@ export function MarkTargets({
                   height: GRIP,
                 }}
               >
-                <span
-                  aria-hidden
-                  className="rounded-pill border-[1.5px] border-ring bg-background group-active/end:bg-ring"
-                  style={{ width: KNOB, height: KNOB }}
-                />
+                <DragHandle kind={curved(mark.kind) ? 'end' : 'edge'} />
               </span>
             )
           })
@@ -474,7 +472,7 @@ export function MarkTargets({
           data-slot="mark-arch"
           onPointerDown={bend(mark)}
           onClick={(event) => event.stopPropagation()}
-          className="group/end absolute z-40 grid cursor-move touch-none place-items-center"
+          className="group/handle absolute z-40 grid cursor-move touch-none place-items-center"
           style={{
             left: middleOf(mark).x - GRIP / 2,
             top: middleOf(mark).y - GRIP / 2,
@@ -482,11 +480,7 @@ export function MarkTargets({
             height: GRIP,
           }}
         >
-          <span
-            aria-hidden
-            className="rounded-pill border-[1.5px] border-ring bg-background group-active/end:bg-ring"
-            style={{ width: KNOB, height: KNOB }}
-          />
+          <DragHandle kind="bend" />
         </span>
       ) : null
     const attached =

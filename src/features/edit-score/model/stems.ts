@@ -23,6 +23,7 @@ import {
 import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes, spellNotesAcross } from './chosen'
 import { clefAt } from './clefs'
+import { movedByGrid } from './grid'
 import {
   type Draft,
   type DraftNote,
@@ -191,6 +192,21 @@ export function beamNotes(
     layer,
     notes.map((n) => (chosen.has(n) ? withNoteMark(n, 'beam', on ? null : beam) : n)),
   )
+}
+
+const EIGHTH = TICKS_PER_BEAT / 2
+
+export function beamedAsEighths(draft: Draft, layer: NoteLayer, first: Tick, last: Tick): Draft {
+  const second = first + EIGHTH
+  const pulled =
+    last === second ? draft : movedByGrid(draft, layer, { from: last, to: last + 1 }, second - last)
+  if (pulled === null) return draft
+  const eighths = notesOf(pulled, layer).map((n) => {
+    if (n.startTick !== first && n.startTick !== second) return n
+    const short = { ...n, durationTicks: Math.min(n.durationTicks, EIGHTH) }
+    return n.startTick === second ? withNoteMark(short, 'beam', 'join') : short
+  })
+  return withNotes(pulled, layer, eighths)
 }
 
 export function slashNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {

@@ -9,7 +9,7 @@ import {
   type BarMarkKind,
   type StaffId,
 } from '@/shared/lib/notation'
-import type { BarMarked, Extent, Marked, Tupleted } from '../layout'
+import type { Arc, BarMarked, Extent, Marked, Tupleted } from '../layout'
 import { glyphBox, numbers, textBox, union } from './svg-glyphs'
 
 function inkOf(path: Element): Extent | null {
@@ -58,13 +58,16 @@ function endsOf(group: Element): { readonly start: number; readonly end: number 
   return start === undefined || end === undefined ? null : { start, end }
 }
 
-function middleOf(group: Element): { readonly x: number; readonly y: number } | null {
-  const [x0, y0, x1, y1, x2, y2, x3, y3] = numbers(
-    group.querySelector('path')?.getAttribute('d') ?? null,
-  )
-  if (x0 === undefined || y0 === undefined || x1 === undefined || y1 === undefined) return null
-  if (x2 === undefined || y2 === undefined || x3 === undefined || y3 === undefined) return null
-  return { x: (x0 + 3 * x1 + 3 * x2 + x3) / 8, y: (y0 + 3 * y1 + 3 * y2 + y3) / 8 }
+function arcOf(group: Element, at: (box: Extent) => Extent): Arc | null {
+  const values = numbers(group.querySelector('path')?.getAttribute('d') ?? null)
+  const [a, b, c, d] = [0, 2, 4, 6].map((i) => {
+    const x = values[i]
+    const y = values[i + 1]
+    if (x === undefined || y === undefined) return undefined
+    const placed = at({ left: x, right: x, top: y, bottom: y })
+    return { x: placed.left, y: placed.top }
+  })
+  return a && b && c && d ? [a, b, c, d] : null
 }
 
 function sideOf(
@@ -120,10 +123,7 @@ export function marksOf(
     if (!isStaffId(staff) || Number.isNaN(tick) || !kind || !box) return []
     const placed = at(box)
     const ends = endsOf(group)
-    const middle = kind === 'slur' ? middleOf(group) : null
-    const on = middle
-      ? at({ left: middle.x, right: middle.x, top: middle.y, bottom: middle.y })
-      : null
+    const arc = kind === 'slur' ? arcOf(group, at) : null
     const heightOf = (y: number) => at({ left: box.left, right: box.left, top: y, bottom: y }).top
     const curve =
       (kind === 'slur' || /^tie\d+$/.test(kind)) && ends
@@ -140,7 +140,7 @@ export function marksOf(
         ...placed,
         ...(ends ? { ends: { start: heightOf(ends.start), end: heightOf(ends.end) } } : {}),
         ...(curve ? { curve } : {}),
-        ...(on ? { middle: { x: on.left, y: on.top } } : {}),
+        ...(arc ? { arc } : {}),
       },
     ]
   })

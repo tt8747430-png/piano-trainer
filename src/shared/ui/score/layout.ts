@@ -82,13 +82,39 @@ export interface Lyric extends Extent {
   readonly verse: number
 }
 
+export interface Point {
+  readonly x: number
+  readonly y: number
+}
+
+export type Arc = readonly [Point, Point, Point, Point]
+
+const arcAt = ([a, b, c, d]: Arc, t: number, axis: 'x' | 'y'): number => {
+  const u = 1 - t
+  return (
+    u * u * u * a[axis] + 3 * u * u * t * b[axis] + 3 * u * t * t * c[axis] + t * t * t * d[axis]
+  )
+}
+
+export function arcPoint(arc: Arc, across: number): Point {
+  const x = arc[0].x + (arc[3].x - arc[0].x) * across
+  let low = 0
+  let high = 1
+  for (let step = 0; step < 24; step += 1) {
+    const t = (low + high) / 2
+    if (arcAt(arc, t, 'x') < x) low = t
+    else high = t
+  }
+  return { x, y: arcAt(arc, low, 'y') }
+}
+
 export interface Marked extends Extent {
   readonly id: string
   readonly staff: StaffId
   readonly tick: Tick
   readonly kind: string
   readonly ends?: { readonly start: number; readonly end: number }
-  readonly middle?: { readonly x: number; readonly y: number }
+  readonly arc?: Arc
   readonly curve?: CurveSide
 }
 

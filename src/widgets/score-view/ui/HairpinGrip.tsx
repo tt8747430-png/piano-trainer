@@ -6,10 +6,9 @@ import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { spaceOf, xAtTick, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
+import { HandleShape } from './DragHandle'
 
 export type Wedge = 'cresc' | 'dim'
-
-const RING = 4
 
 export function HairpinGrip({
   layout,
@@ -81,14 +80,7 @@ export function HairpinGrip({
             strokeLinejoin="round"
           />
         ) : null}
-        <circle
-          cx={pen ? pen.x : start}
-          cy={y}
-          r={RING}
-          className={pen ? 'fill-ring' : 'fill-background'}
-          stroke="currentColor"
-          strokeWidth={1.5}
-        />
+        <HandleShape kind="hairpin" x={pen ? pen.x : start} y={y} />
       </svg>
       <span
         role="presentation"

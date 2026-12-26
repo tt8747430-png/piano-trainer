@@ -205,6 +205,7 @@ import {
   type TickSpan,
 } from './state'
 import {
+  beamedAsEighths,
   beamNotes,
   flagNotes,
   flagTurnsOn,
@@ -1283,6 +1284,13 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       )
     case 'flip':
       return noteEdit(state, flipStems)
+    case 'beamAsEighths':
+      return commit(state, beamedAsEighths(draft, action.layer, action.first, action.last), {
+        layer: action.layer,
+        caret: action.first,
+        selection: null,
+        struck: null,
+      })
     case 'beam':
       return noteEdit(state, (d, l, w) => beamNotes(d, l, w, action.beam))
     case 'intoKey':

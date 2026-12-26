@@ -31,7 +31,6 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { useCallback, useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
 import {
   barAt,
   fullLayout,
@@ -65,7 +64,7 @@ import { SheetCommentsShown, type SheetComments } from '../model/sheet-comments'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { CaretShown } from '../model/caret-shown'
 import { type SheetMarks } from './MarkTargets'
-import { say, type TitlePlace } from '@/shared/ui'
+import { type TitlePlace } from '@/shared/ui'
 import { useGestureList } from '../model/use-gesture-list'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 import { PrintedEdit } from './PrintedEdit'
@@ -121,7 +120,6 @@ export function EditorSheet({
   } = useScoreEditorContext()
   const playhead = useHeardPlayhead(heard)
   const draft = useEditorState((state) => state.draft)
-  const { t } = useTranslation('editor')
   const caret = useEditorState((state) => state.caret)
   const addOnDrag = useEditorState((state) => state.addOnDrag)
   const caretShown = useEditorState((state) => state.caretShown)
@@ -304,15 +302,22 @@ export function EditorSheet({
   )
   const onBeam = useCallback(
     (to: NoteLayer, from: Tick, last: Tick | null) => {
-      if (last !== null && !notesOf(store.getState().draft, to).some((n) => n.startTick === last)) {
-        say(t('beamTiedHalf'))
-        return
-      }
-      dispatch({ type: 'place', tick: from, layer: to, extend: false })
-      if (last !== null) dispatch({ type: 'place', tick: last, layer: to, extend: true })
+      const notes = notesOf(store.getState().draft, to)
+      const heardAt = (tick: Tick) =>
+        notes.find((n) => n.startTick <= tick && tick < n.startTick + n.durationTicks)?.startTick ??
+        tick
+      const first = heardAt(from)
+      dispatch({ type: 'place', tick: first, layer: to, extend: false })
+      if (last !== null && heardAt(last) !== first)
+        dispatch({ type: 'place', tick: heardAt(last), layer: to, extend: true })
       dispatch({ type: 'beam', beam: last === null ? 'break' : 'join' })
     },
-    [dispatch, store, t],
+    [dispatch, store],
+  )
+  const onEighths = useCallback(
+    (to: NoteLayer, first: Tick, last: Tick) =>
+      dispatch({ type: 'beamAsEighths', layer: to, first, last }),
+    [dispatch],
   )
   const onAccidOff = useCallback(
     (layer: NoteLayer, at: Tick, shown: Midi) => {
@@ -544,6 +549,7 @@ export function EditorSheet({
                     onItemMove={onItemMove}
                     onCopyTo={onCopyTo}
                     onBeam={onBeam}
+                    onEighths={onEighths}
                     onArc={onArc}
                     onAccidOff={onAccidOff}
                     onSwap={onSwap}

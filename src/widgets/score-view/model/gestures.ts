@@ -27,6 +27,7 @@ export interface SheetGestures {
   readonly onEndingStretch?: ((bar: number, to: number, joins: boolean) => boolean) | undefined
   readonly onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
   readonly onBeam?: ((layer: NoteLayer, from: Tick, to: Tick | null) => void) | undefined
+  readonly onEighths?: ((layer: NoteLayer, first: Tick, last: Tick) => void) | undefined
   readonly onArc?: ((layer: NoteLayer, from: Tick, to: Tick, tie: boolean) => void) | undefined
   readonly onAccidOff?: ((layer: NoteLayer, at: Tick, key: Midi) => void) | undefined
   readonly onSwap?: ((direction: -1 | 1, joins: boolean) => void) | undefined

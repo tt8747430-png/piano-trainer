@@ -400,6 +400,12 @@ export type EditorAction =
   | { readonly type: 'tie' }
   | { readonly type: 'interval'; readonly steps: number }
   | { readonly type: 'beam'; readonly beam: BeamMark | null }
+  | {
+      readonly type: 'beamAsEighths'
+      readonly layer: NoteLayer
+      readonly first: Tick
+      readonly last: Tick
+    }
   | { readonly type: 'invert' }
   | { readonly type: 'retrograde' }
   | { readonly type: 'rotate'; readonly by: 1 | -1 }

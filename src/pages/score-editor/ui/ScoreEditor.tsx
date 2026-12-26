@@ -20,6 +20,7 @@ import {
   useKeyboardTop,
   useMediaQuery,
   useSetSearch,
+  useRootSize,
 } from '@/shared/lib'
 import {
   AREA_HOOK,
@@ -101,6 +102,8 @@ const DOCKED_GAP = 6
 const PANEL_EDGE =
   'ml-[calc(-1*max(var(--gutter),env(safe-area-inset-left)))] pl-[env(safe-area-inset-left)]'
 
+const STATUS_ROOM = { block: '--over-docked' }
+
 export function ScoreEditor({
   target,
   opening,
@@ -154,6 +157,8 @@ function EditorScreen({
   }
   const [keysHeight, setKeysHeight] = useState(KEYS_HEIGHT)
   const [exporting, setExporting] = useState(false)
+  const [statusBar, setStatusBar] = useState<HTMLDivElement | null>(null)
+  useRootSize(statusBar, STATUS_ROOM)
   const [printing, setPrinting] = useState(false)
   const [zoom, setZoom] = useState<CanvasZoom | null>(null)
   const [hand, setHand] = useState(false)
@@ -269,19 +274,21 @@ function EditorScreen({
           )}
           <PlayerArea area="status">
             {rail ? (
-              <Toolbar
-                label={t('editor:statusBar')}
-                className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 line-t"
-              >
-                <div className="min-w-0 flex-1">{idle ? <CaretLine shown /> : null}</div>
-                {idle ? (
-                  <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
-                ) : null}
-                <PointerTools hand={hand} onHand={setHand} />
-                <GridMenu />
-                <SheetLayoutTools />
-                {zoom ? <ZoomKeys zoom={zoom} /> : null}
-              </Toolbar>
+              <div ref={setStatusBar}>
+                <Toolbar
+                  label={t('editor:statusBar')}
+                  className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 line-t"
+                >
+                  <div className="min-w-0 flex-1">{idle ? <CaretLine shown /> : null}</div>
+                  {idle ? (
+                    <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
+                  ) : null}
+                  <PointerTools hand={hand} onHand={setHand} />
+                  <GridMenu />
+                  <SheetLayoutTools />
+                  {zoom ? <ZoomKeys zoom={zoom} /> : null}
+                </Toolbar>
+              </div>
             ) : idle ? (
               <CaretLine />
             ) : null}

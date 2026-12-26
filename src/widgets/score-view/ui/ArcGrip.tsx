@@ -8,10 +8,10 @@ import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
 import { isTap, tapThrough } from '../model/tap-through'
+import { HandleShape } from './DragHandle'
 
 const REACH = 10
 const LIFT = 6
-const RING = 4
 const CATCH = 14
 
 export function ArcGrip({
@@ -94,14 +94,7 @@ export function ArcGrip({
             strokeLinecap="round"
           />
         ) : null}
-        <circle
-          cx={(pen ?? end).x}
-          cy={(pen ?? end).y}
-          r={RING}
-          className={pen ? 'fill-ring' : 'fill-background'}
-          stroke="currentColor"
-          strokeWidth={1.5}
-        />
+        <HandleShape kind="arc" x={(pen ?? end).x} y={(pen ?? end).y} />
       </svg>
       <span
         role="presentation"

@@ -1,12 +1,12 @@
-import { useState, type PointerEvent } from 'react'
+import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/entities/piece'
 import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { StemSide, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
-import { say } from '@/shared/ui'
 import { spaceOf, type Column, type ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
+import { DragHandle } from './DragHandle'
 import { isTap, tapThrough } from '../model/tap-through'
 
 const TIP = 20
@@ -15,6 +15,7 @@ const AWAY = 24
 const ALONG = 8
 const BAND = 6
 const STEM_LENGTH = 7
+const HINT_MS = 2600
 
 interface Tipped extends Column {
   readonly tip: NonNullable<Column['tip']>
@@ -26,6 +27,7 @@ export function StemTips({
   layout,
   system,
   onBeam,
+  onEighths,
   onStem,
   onStemLength,
   onBeamEnd,
@@ -34,6 +36,7 @@ export function StemTips({
   layout: ScoreLayout
   system: SystemBars
   onBeam: (layer: NoteLayer, from: Tick, to: Tick | null) => void
+  onEighths?: ((layer: NoteLayer, first: Tick, last: Tick) => void) | undefined
   onStem: (layer: NoteLayer, at: Tick, side: StemSide, last?: Tick) => void
   onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined
   onBeamEnd?:
@@ -42,6 +45,9 @@ export function StemTips({
 }) {
   const { t } = useTranslation('editor')
   const beamNow = useLatestCallback(onBeam)
+  const eighthsNow = useLatestCallback((layer: NoteLayer, first: Tick, last: Tick) =>
+    onEighths?.(layer, first, last),
+  )
   const stemNow = useLatestCallback(onStem)
   const lengthNow = useLatestCallback((layer: NoteLayer, at: Tick, by: number) =>
     onStemLength?.(layer, at, by),
@@ -53,6 +59,12 @@ export function StemTips({
   const half = spaceOf(layout) / 2
   const [pen, setPen] = useState<{ from: Tipped; x: number; y: number } | null>(null)
   const [lifted, setLifted] = useState<{ beam: string; y: number } | null>(null)
+  const [hint, setHint] = useState<{ x: number; y: number; line: string } | null>(null)
+  useEffect(() => {
+    if (!hint) return
+    const gone = setTimeout(() => setHint(null), HINT_MS)
+    return () => clearTimeout(gone)
+  }, [hint])
   const tips = (layout.columns ?? []).filter(tipped)
   const baseOf = (from: Tipped) => {
     const heads = (layout.heads ?? []).filter(
@@ -79,6 +91,7 @@ export function StemTips({
       x: from.tip.x + (moved.clientX - x) / zoom,
       y: from.tip.y + (moved.clientY - y) / zoom,
     })
+    setHint(null)
     const layer = staffLayer(from.staff)
     const base = baseOf(from)
     followDrag(
@@ -117,13 +130,7 @@ export function StemTips({
           return
         }
         const to = tips
-          .filter(
-            (other) =>
-              other.staff === from.staff &&
-              other.tick !== from.tick &&
-              from.tip.beams &&
-              other.tip.beams,
-          )
+          .filter((other) => other.staff === from.staff && other.tick !== from.tick)
           .map((other) => ({ other, far: Math.hypot(other.tip.x - end.x, other.tip.y - end.y) }))
           .filter(({ far }) => far <= CATCH)
           .toSorted((a, b) => a.far - b.far)[0]?.other
@@ -145,7 +152,16 @@ export function StemTips({
             !column.tip?.beams,
         )
         if (blocked) {
-          say(t('beamBlocked'))
+          setHint({ x: end.x, y: end.y, line: t('beamBlocked') })
+          return
+        }
+        if (!from.tip.beams || !to.tip.beams) {
+          const between = (layout.columns ?? []).some(
+            (column) =>
+              column.staff === from.staff && column.tick > first.tick && column.tick < last.tick,
+          )
+          if (between) setHint({ x: end.x, y: end.y, line: t('beamBlocked') })
+          else eighthsNow(layer, system.start + first.tick, system.start + last.tick)
           return
         }
         beamNow(staffLayer(from.staff), system.start + first.tick, system.start + last.tick)
@@ -245,7 +261,7 @@ export function StemTips({
           title={t('stemTip')}
           data-slot="stem-tip"
           onPointerDown={grab(column)}
-          className="absolute z-40 cursor-crosshair touch-none rounded-pill after:absolute after:inset-[7px] after:rounded-pill after:bg-ring after:opacity-0 after:transition-opacity hover:after:opacity-100"
+          className="group/handle absolute z-40 grid cursor-crosshair touch-none place-items-center"
           style={{
             left: column.tip.x - TIP / 2,
             top: column.tip.y - TIP / 2,
@@ -253,14 +269,25 @@ export function StemTips({
             height: TIP,
           }}
         >
-          {chosen && chosen.tick === column.tick && chosen.staff === column.staff ? (
-            <span
-              aria-hidden
-              className="absolute inset-[6px] rounded-pill border-[1.5px] border-ring bg-background"
-            />
-          ) : null}
+          <DragHandle
+            kind="stem"
+            className={
+              chosen?.tick === column.tick && chosen.staff === column.staff
+                ? undefined
+                : 'opacity-0 group-hover/handle:opacity-100'
+            }
+          />
         </span>
       ))}
+      {hint ? (
+        <span
+          role="status"
+          className="pointer-events-none absolute z-40 w-max max-w-56 -translate-x-1/2 -translate-y-full rounded-control bg-foreground px-2.5 py-1.5 text-sm leading-snug text-background"
+          style={{ left: hint.x, top: hint.y - TIP }}
+        >
+          {hint.line}
+        </span>
+      ) : null}
       {pen ? (
         <svg
           aria-hidden

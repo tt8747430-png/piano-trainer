@@ -160,6 +160,7 @@ export function SystemOverlay({
   onItemMove,
   onCopyTo,
   onBeam,
+  onEighths,
   onArc,
   onAccidOff,
   onSwap,
@@ -1104,6 +1105,7 @@ export function SystemOverlay({
           layout={layout}
           system={system}
           onBeam={onBeam}
+          onEighths={onEighths}
           onStem={onStem}
           onStemLength={onStemLength}
           onBeamEnd={onBeamEnd}

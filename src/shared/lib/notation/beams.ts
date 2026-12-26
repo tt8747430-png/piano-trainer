@@ -237,9 +237,12 @@ export function beamPlan(
     const last = run.findLastIndex(isNote)
     return first < 0 ? [] : run.slice(first, last + 1)
   }
-  const joined = (index: number) => {
+  const joined = (index: number): boolean => {
     const event = events[index]
-    return event?.kind === 'notes' && event.marks?.beam === 'join'
+    if (event?.kind !== 'notes') return false
+    return (
+      event.marks?.beam === 'join' || (event.notes.some((n) => n.continues) && joined(index - 1))
+    )
   }
   const indices = events.map((_, index) => index)
 
