@@ -3,7 +3,6 @@ import {
   renamedRecording,
   syncedRecording,
   withoutRecording,
-  withoutSyncPoint,
   withRecording,
   withSyncPoint,
 } from './edits'
@@ -59,9 +58,5 @@ describe('sync points', () => {
       { bar: 2, at: 0.5 },
       { bar: 3, at: 5 },
     ])
-  })
-
-  it('never run out: the last one taken away leaves the start', () => {
-    expect(withoutSyncPoint([{ bar: 4, at: 9 }], { bar: 4, at: 9 })).toEqual(UNSYNCED)
   })
 })

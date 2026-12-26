@@ -141,7 +141,6 @@ export {
   PART,
   pedalRef,
   REST,
-  REST_PLACE,
   restPlace,
   ROW,
   sectionRef,
@@ -158,7 +157,6 @@ export { spellRests, voiceGrid } from './rhythm'
 export { SYNCOPATIONS, type Syncopations } from './types'
 export {
   CHARACTER_FLAGS,
-  CHARACTER_STYLE_IDS,
   characterFlags,
   characterStyleWith,
   DEFAULT_TEXT,
@@ -166,7 +164,6 @@ export {
   isCharacterId,
   isParagraphId,
   knownParagraphs,
-  PAGE_TEXT,
   pageTextOf,
   paragraphLook,
   PARAGRAPH_STYLE_IDS,

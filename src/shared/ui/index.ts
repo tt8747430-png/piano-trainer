@@ -173,7 +173,7 @@ export {
   type TransportKeys,
 } from './Band'
 export { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './PhoneBand'
-export { PageSection, PhonePage } from './PhonePage'
+export { PhonePage } from './PhonePage'
 export { FormDialog } from './FormDialog'
 export { PhoneMenuRule, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'
 export { DialogField } from './DialogField'

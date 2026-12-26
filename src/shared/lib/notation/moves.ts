@@ -52,8 +52,6 @@ export function movedTo(
 
 export const restPlace = (staff: string, tick: number): string => `rest-${staff}-${tick}`
 
-export const REST_PLACE = /^rest-(\w+)-(\d+)$/
-
 export interface MoveTarget {
   readonly ref: string
   readonly part: string

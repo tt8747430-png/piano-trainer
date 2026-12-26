@@ -1,5 +1,5 @@
 import type { Recording, SyncPoint } from '@/shared/lib/schedule'
-import { RECORDING_NAME_MAX, UNSYNCED, type SongRecordings } from './types'
+import { RECORDING_NAME_MAX, type SongRecordings } from './types'
 
 const changed = (
   song: SongRecordings,
@@ -41,11 +41,6 @@ export function withSyncPoint(sync: readonly SyncPoint[], point: SyncPoint): rea
   const placed = inOrder([...sync.filter((each) => !samePlace(each, point)), { ...point, at }])
   const index = placed.findIndex((each) => samePlace(each, point))
   return placed.filter((each, i) => i === index || (i < index ? each.at < at : each.at > at))
-}
-
-export function withoutSyncPoint(sync: readonly SyncPoint[], point: SyncPoint) {
-  const left = sync.filter((each) => !samePlace(each, point))
-  return left.length > 0 ? left : UNSYNCED
 }
 
 export const syncedRecording = (

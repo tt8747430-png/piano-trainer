@@ -337,8 +337,6 @@ export const pageTextOf = (layers: StyleLayers): PageText => ({
   text: paragraphLook(PART_STYLES.text, layers),
 })
 
-export const PAGE_TEXT: PageText = pageTextOf([])
-
 export const textScale = (text: PageText, part: TextPart): number =>
   text[part].size / TEXT_POINTS[part].standard
 

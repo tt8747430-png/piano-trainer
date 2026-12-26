@@ -34,7 +34,6 @@ export {
   saveDraft,
   saveInHandAs,
   setTrackBand,
-  setTrackLink,
   setTrackTempo,
   startNew,
 } from './chord-tracks'

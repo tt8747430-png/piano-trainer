@@ -51,12 +51,7 @@ export {
   sectionCount,
 } from './model/chart'
 export { musicOf, pieceInVersion, readMusic, sameMusic, type PieceMusic } from './model/music'
-export {
-  hasChanges,
-  musicWithChanges,
-  versionChanges,
-  versionRenumbered,
-} from './model/version-changes'
+export { musicWithChanges, versionChanges, versionRenumbered } from './model/version-changes'
 export { keepCatalogVersionsOnMusic } from './model/catalog-versions'
 export type { MusicChanges } from './model/types'
 export {

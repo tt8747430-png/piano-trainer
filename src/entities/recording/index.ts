@@ -4,7 +4,6 @@ export {
   renamedRecording,
   syncedRecording,
   withoutRecording,
-  withoutSyncPoint,
   withRecording,
   withSyncPoint,
 } from './model/edits'

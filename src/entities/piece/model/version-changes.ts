@@ -4,10 +4,6 @@ import { musicOfSaved } from './saved-music'
 import { barPrints, checkedChanges, changesApplied, changesRenumbered } from './music-changes'
 import type { ChartPiece, MusicChanges, MusicPrints, PublishedVersion } from './types'
 
-export const NO_CHANGES: MusicChanges = {}
-
-export const hasChanges = (changes: MusicChanges): boolean => Object.keys(changes).length > 0
-
 export const versionChanges = (source: PieceMusic | undefined, music: PieceMusic): MusicChanges =>
   checkedChanges(source ? savedMusic(source) : {}, savedMusic(music))
 

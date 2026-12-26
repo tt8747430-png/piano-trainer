@@ -9,7 +9,6 @@ import {
   selectChordTrackSongs,
   trackName,
   type ChordTrack,
-  type OnlineLink,
   type PersonalSong,
   type PiecesState,
   type PiecesStore,
@@ -64,12 +63,6 @@ export function setTrackTempo(store: PiecesStore, id: string | undefined, tempo:
     return
   }
   withSong(store, id, (song) => ({ ...song, tempo }))
-}
-
-export function setTrackLink(store: PiecesStore, id: string, link: OnlineLink | null): void {
-  withTracks(store, ({ links }) => ({
-    links: link === null ? without(links, id) : { ...links, [id]: link },
-  }))
 }
 
 export function saveDraft(store: PiecesStore, id: string): void {

@@ -148,8 +148,3 @@ export function movesUnified(value: unknown): unknown {
       : walked
   return 'labelShifts' in spanned ? layoutMoved(spanned) : spanned
 }
-
-export const movesOfMusic = (music: Record<string, unknown>): Record<string, unknown> => {
-  const moved = movesUnified(music)
-  return isRecord(moved) ? moved : music
-}
