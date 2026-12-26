@@ -6,6 +6,7 @@ import {
   beatsBefore,
   isSplitBar,
   playOrder,
+  writtenOutCloses,
   barTicks,
   beatUnit,
   beatsPerBar,
@@ -170,19 +171,21 @@ function playedBars(
   again: boolean,
 ): { written: number; bar: WrittenBar }[] {
   const all = writtenBars(chart)
-  const order = unfold
-    ? playOrder(
-        all.map(({ bar }) => bar),
-        again,
-      )
-    : all.map((_, i) => i)
-  return order.flatMap((written) => {
+  const marks = all.map(({ bar }) => bar)
+  const order = unfold ? playOrder(marks, again) : all.map((_, i) => i)
+  const closes = writtenOutCloses(marks, order)
+  return order.flatMap((written, i) => {
     const place = all[written]
     if (!place) return []
     if (!unfold) return [{ written, bar: place }]
     const { barline } = place.bar
     const plain = withoutBarMarks(place.bar)
-    const kept = barline === 'repeat' || barline === undefined ? plain : { ...plain, barline }
+    const kept =
+      closes && i === order.length - 1
+        ? { ...plain, barline: 'final' as const }
+        : barline === 'repeat' || barline === undefined
+          ? plain
+          : { ...plain, barline }
     return [{ written, bar: { ...place, bar: kept } }]
   })
 }

@@ -190,6 +190,16 @@ function lastEnding(bars: readonly BarMarks[], index: number): number {
   return last
 }
 
+export function writtenOutCloses(bars: readonly BarMarks[], order: readonly number[]): boolean {
+  const closing = bars.at(-1)?.barline
+  const stopsAt = bars[order.at(-1) ?? -1]
+  return (
+    closing === 'final' ||
+    closing === 'repeat' ||
+    (stopsAt?.fine === true && bars.some((bar) => bar.jump?.endsWith('fine')))
+  )
+}
+
 export function playOrder(bars: readonly BarMarks[], again = false): number[] {
   const order: number[] = []
   let start = 0

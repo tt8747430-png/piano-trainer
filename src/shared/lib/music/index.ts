@@ -505,6 +505,7 @@ export {
   MULTI_REST,
   BAR_NUMBERS,
   playOrder,
+  writtenOutCloses,
   withoutBarMarks,
   type BarMarks,
   type BarRepeat,

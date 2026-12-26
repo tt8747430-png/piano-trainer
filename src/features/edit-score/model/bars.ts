@@ -2,6 +2,7 @@ import {
   beatsPerBar,
   meterParts,
   playOrder,
+  writtenOutCloses,
   TICKS_PER_BEAT,
   type Meter,
   type Tick,
@@ -417,7 +418,8 @@ export function unrollRepeats(draft: Draft): Draft {
   if (!hasRepeats(draft)) return draft
   const placed = barsOf(draft)
   const slots = slotsOf(draft)
-  const order = playOrder(placed.map(({ bar }) => bar))
+  const marks = placed.map(({ bar }) => bar)
+  const order = playOrder(marks)
   const passes = new Map<number, number>()
   const played = order.flatMap((written, i) => {
     const slot = slots[written]
@@ -435,9 +437,9 @@ export function unrollRepeats(draft: Draft): Draft {
       },
     ]
   })
-  const ended = placed.at(-1)?.bar.barline === 'final'
+  const closes = writtenOutCloses(marks, order)
   const unrolled = played.map((each, i) =>
-    ended && i === played.length - 1
+    closes && i === played.length - 1
       ? { ...each, slot: { ...each.slot, bar: { ...each.slot.bar, barline: 'final' as const } } }
       : each,
   )
