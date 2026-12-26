@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { barLabels, type BarNumbering } from './bar-labels'
+import { acrossOneSystem, barLabels, type BarNumbering } from './bar-labels'
 
 const TWELVE = Array.from({ length: 12 }, () => ({ section: 0 }))
 const same = () => true
@@ -19,6 +19,12 @@ describe('the bar numbers of a system', () => {
   it('number each fifth or tenth bar, wherever the systems start', () => {
     expect(numbers('five', 3, 10)).toEqual([undefined, 5, ...Array(4), 10])
     expect(numbers('ten', 3, 10)).toEqual([...Array(6), 10])
+  })
+
+  it('count every bar where the whole piece is one long system, unless told otherwise', () => {
+    expect(acrossOneSystem('system')).toBe('every')
+    expect(acrossOneSystem('ten')).toBe('ten')
+    expect(acrossOneSystem('none')).toBe('none')
   })
 
   it('leave them all out, a new count too', () => {

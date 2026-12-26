@@ -20,7 +20,14 @@ import {
 } from '@/entities/piece'
 import { draftPickup } from '@/features/edit-score'
 import { breakSystems } from '@/shared/lib'
-import { barLabels, type BarLabel, type LabelledBar, type ScoreLayout } from '@/shared/ui/score'
+import {
+  acrossOneSystem,
+  barLabels,
+  type BarLabel,
+  type BarNumbering,
+  type LabelledBar,
+  type ScoreLayout,
+} from '@/shared/ui/score'
 import {
   clefsInForce,
   HOME_CLEF,
@@ -76,7 +83,11 @@ const sameMark =
     return before === now || (a !== undefined && b !== undefined && named(a) === named(b))
   }
 
-function labelled(draft: Draft, systems: readonly UnlabelledSystem[]): SystemBars[] {
+function labelled(
+  draft: Draft,
+  systems: readonly UnlabelledSystem[],
+  numbering: BarNumbering = fullLayout(draft.layouts.score).barNumbers,
+): SystemBars[] {
   const bars: LabelledBar[] = barsOf(draft).map((placed) => ({
     section: placed.section,
     ...(placed.index === 0 ? { tempo: draft.tempo } : {}),
@@ -84,7 +95,6 @@ function labelled(draft: Draft, systems: readonly UnlabelledSystem[]): SystemBar
     ...(placed.bar.numberFrom ? { numberFrom: placed.bar.numberFrom } : {}),
   }))
   const pickup = draftPickup(draft)
-  const numbering = fullLayout(draft.layouts.score).barNumbers
   const numbers = bars.map((_, index) => printedBarNumber(bars, index, pickup))
   return systems.map((system) => {
     const first = system.bars[0]?.index ?? 0
@@ -145,7 +155,10 @@ function draftSystems(draft: Draft): UnlabelledSystem[] {
 
 export function oneSystem(draft: Draft): SystemBars[] {
   const bars = barsOf(draft)
-  return bars.length === 0 ? [] : labelled(draft, [{ section: 0, system: 0, bars, start: 0 }])
+  const numbering = acrossOneSystem(fullLayout(draft.layouts.score).barNumbers)
+  return bars.length === 0
+    ? []
+    : labelled(draft, [{ section: 0, system: 0, bars, start: 0 }], numbering)
 }
 
 const endOf = (system: SystemBars) => {

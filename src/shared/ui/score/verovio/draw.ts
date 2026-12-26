@@ -65,7 +65,6 @@ export interface DrawOptions {
   readonly font?: PageSetup['font'] | undefined
   readonly styles?: StyleLayers | undefined
   readonly style?: NotationStyle | undefined
-  readonly numbered?: boolean | undefined
 }
 
 const SHRINK = 0.97
@@ -100,14 +99,12 @@ export async function drawScore(
       gap: options.gap,
       font: options.font,
       words: options.styles && textScale(pageTextOf(options.styles), 'words'),
-      numbered: options.numbered,
       style: options.style,
     })
     const sheet = host.ownerDocument.createElement('div')
     sheet.innerHTML = svg
     const element = sheet.querySelector('svg')
     if (!element) throw new Error('Verovio drew no score')
-    if (options.numbered && score.pickup) element.querySelector('[id="m-0"] g.mNum')?.remove()
     if (options.styles) sizeMusicText(element, pageTextOf(options.styles))
     finishMusic(element, score, options.style, options.styles)
     const systems = element.querySelectorAll('g.system').length

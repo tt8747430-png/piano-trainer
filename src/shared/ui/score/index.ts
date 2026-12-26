@@ -11,7 +11,13 @@ export {
   staffGapMiddle,
 } from './layout'
 export { arcPoint, leftAt, xAtTick } from './layout'
-export { barLabels, type BarLabel, type LabelledBar } from './bar-labels'
+export {
+  acrossOneSystem,
+  barLabels,
+  type BarLabel,
+  type BarNumbering,
+  type LabelledBar,
+} from './bar-labels'
 export { labelRow, labelScale } from './label-row'
 export { ChordPrintStyle } from './chord-print'
 export {

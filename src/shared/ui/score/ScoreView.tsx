@@ -40,10 +40,8 @@ export function ScoreView({
   fill,
   gap,
   bars,
-  numbered = false,
   children,
 }: {
-  numbered?: boolean
   gap?: number | undefined
   bars?: SkeletonBars | undefined
   score: Score
@@ -112,7 +110,6 @@ export function ScoreView({
         labels: shownLabels,
         fill,
         gap,
-        numbered,
         styles,
         font,
         style: notationStyle,
@@ -141,7 +138,6 @@ export function ScoreView({
     shownLabels,
     fill,
     gap,
-    numbered,
     styles,
     notationStyle,
     font,
@@ -231,7 +227,6 @@ export function ScoreView({
         ref={host}
         {...SLOT_HOOK.on('score')}
         data-muted={muted}
-        data-numbered={numbered || undefined}
         data-translated={translated.length > 0 ? translated.join(' ') : undefined}
         aria-hidden
         style={text}

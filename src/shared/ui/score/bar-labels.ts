@@ -20,6 +20,9 @@ export interface BarNumberLook {
   readonly frame: 'none' | 'box' | 'circle'
 }
 
+export const acrossOneSystem = (numbering: BarNumbering): BarNumbering =>
+  numbering === 'system' ? 'every' : numbering
+
 const NUMBERED_EACH = { every: 1, five: 5, ten: 10 } as const
 
 export function barLabels(

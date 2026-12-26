@@ -19,7 +19,14 @@ import {
 } from '@/shared/lib/notation'
 import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
 import { MagicMargin, PageCanvas, SheetPage, type VerdictMark } from '@/shared/ui'
-import { AnswersHidden, labelRow, ScoreView, type Picked } from '@/shared/ui/score'
+import {
+  acrossOneSystem,
+  AnswersHidden,
+  BarNumbersShown,
+  labelRow,
+  ScoreView,
+  type Picked,
+} from '@/shared/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
 import { keepsLoop } from '../model/keeps-loop'
 import { verdictHeads } from '../model/verdict-heads'
@@ -223,10 +230,9 @@ export function SheetMusic({
                       labels={labels}
                       selected={selected}
                       gap={gap}
-                      numbered
                     >
                       {(layout) => (
-                        <>
+                        <NumbersAcross>
                           <SheetOverlay
                             layout={layout}
                             labelSize={scale}
@@ -247,7 +253,7 @@ export function SheetMusic({
                             verdicts={heads}
                             annotations={annotations}
                           />
-                        </>
+                        </NumbersAcross>
                       )}
                     </ScoreView>
                   </div>
@@ -264,4 +270,13 @@ export function SheetMusic({
 function BlanksOf({ score, children }: { score: Score; children: ReactNode }) {
   const outer = use(AnswersHidden)
   return <AnswersHidden value={outer || score.answersHidden === true}>{children}</AnswersHidden>
+}
+
+function NumbersAcross({ children }: { children: ReactNode }) {
+  const { numbering, frame } = use(BarNumbersShown)
+  const across = useMemo(
+    () => ({ numbering: acrossOneSystem(numbering), frame }),
+    [numbering, frame],
+  )
+  return <BarNumbersShown value={across}>{children}</BarNumbersShown>
 }

@@ -137,7 +137,6 @@ export const EditSheetSystem = memo(function EditSheetLine({
         selected={selected}
         gap={gap}
         fill={!across && width > 0 ? width : undefined}
-        numbered={across}
         bars={
           barsInAll > 0 ? { at: (sheet.system.bars[0]?.index ?? 0) + 1, of: barsInAll } : undefined
         }

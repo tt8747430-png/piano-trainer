@@ -157,7 +157,6 @@ export interface EngraveOptions {
   readonly font?: PageSetup['font'] | undefined
   readonly words?: number | undefined
   readonly page?: PageSetup | undefined
-  readonly numbered?: boolean | undefined
   readonly natural?: boolean | undefined
   readonly lines?: boolean | undefined
   readonly tall?: boolean | undefined
@@ -176,7 +175,6 @@ function verovioOptions({
   braced = true,
   gap = GAP_SPACES,
   words = 1,
-  numbered = false,
   font = 'Bravura',
   style,
 }: EngraveOptions): Record<string, unknown> {
@@ -198,7 +196,7 @@ function verovioOptions({
     footer: 'none',
     svgViewBox: true,
     svgRemoveXlink: true,
-    mnumInterval: numbered ? 1 : 0,
+    mnumInterval: 0,
     font,
     unit: 9,
     spacingStaff: Math.round(gap * 2),
