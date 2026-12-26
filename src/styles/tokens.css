@@ -189,8 +189,8 @@
     0 6px 14px -4px color-mix(in oklab, var(--shade) var(--shade-far), transparent),
     0 14px 28px -8px color-mix(in oklab, var(--shade) var(--shade-far), transparent);
   --elevation-thumb:
-    0 1px 2px color-mix(in oklab, var(--shade) 18%, transparent),
-    0 0 0 0.5px color-mix(in oklab, var(--shade) 8%, transparent);
+    0 1px 3px color-mix(in oklab, var(--shade) 24%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--shade) 14%, transparent);
   --elevation-menu:
     0 0 0 1px color-mix(in oklab, var(--shade) 6%, transparent),
     0 18px 48px -12px color-mix(in oklab, var(--shade) 38%, transparent);

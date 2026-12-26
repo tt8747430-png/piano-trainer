@@ -60,7 +60,10 @@
       "simple": "Simplified",
       "easy": "Easy"
     },
-    "difficulty": "Difficulty {{n}} of 3",
+    "plays": {
+      "simple": "Major and minor triads only",
+      "easy": "Melody and single bass notes"
+    },
     "levels": "Level",
     "alreadySimple": "Its chords are already simple"
   },

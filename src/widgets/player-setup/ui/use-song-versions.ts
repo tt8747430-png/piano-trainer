@@ -90,7 +90,7 @@ export function useSongVersions(piece: Piece) {
       name: versions.names[level] ?? t(`version.level.${level}`),
       sub:
         level !== 'original'
-          ? t('version.difficulty', { n: level === 'simple' ? 2 : 1 })
+          ? t(`version.plays.${level}`)
           : isLeadSheet(piece)
             ? t('versions.lead')
             : t('versions.asWritten'),
