@@ -6,7 +6,7 @@ import { useElementSize } from '@/shared/lib'
 import { LazyScoreView } from '@/shared/ui'
 import { LabelRow, labelRow, labelScale } from '@/shared/ui/score'
 
-const BARS_A_LINE = 3
+const NARROW_WIDTH = 330
 
 const LINES = 3
 
@@ -20,9 +20,10 @@ export function PieceFirstPage({ piece }: { piece: Piece }) {
   const box = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(box)
   const score = useMemo(() => openingScore(piece, OPENING), [piece])
+  const barsALine = width < NARROW_WIDTH ? 2 : 3
   const lines = Array.from({ length: LINES }, (_, index) => ({
     ...score,
-    measures: score.measures.slice(index * BARS_A_LINE, (index + 1) * BARS_A_LINE),
+    measures: score.measures.slice(index * barsALine, (index + 1) * barsALine),
   })).filter((line) => line.measures.length > 0)
   const time = score.measures[0]?.time
   const credits = shownCredits(piece)
