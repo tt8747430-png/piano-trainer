@@ -22,7 +22,11 @@ import {
 import type { NoteRange } from '@/shared/lib/notation'
 import instruments from './data/instruments.json'
 
+const FAMILIES = ['keyboards', 'woodwinds', 'plucked', 'voices', 'strings'] as const
+export type InstrumentFamily = (typeof FAMILIES)[number]
+
 export interface Instrument {
+  readonly family: InstrumentFamily
   readonly clef: Clef
   readonly lower?: Clef
   readonly range: NoteRange
@@ -38,6 +42,12 @@ function clefOf(instrument: string, value: string): Clef {
   return clef
 }
 
+function familyOf(instrument: string, value: string): InstrumentFamily {
+  const family = FAMILIES.find((each) => each === value)
+  if (!family) throw new Error(`Instrument "${instrument}": no family "${value}"`)
+  return family
+}
+
 function rangeOf(instrument: string, [low, high]: readonly number[]): readonly [number, number] {
   if (low === undefined || high === undefined || low > high)
     throw new Error(`Instrument "${instrument}": its range runs backwards`)
@@ -48,6 +58,7 @@ const INSTRUMENTS_BY_ID: Readonly<Record<InstrumentId, Instrument>> = Object.fro
   instruments.map((row) => [
     row.id,
     {
+      family: familyOf(row.id, row.family),
       clef: clefOf(row.id, row.clef),
       ...('lower' in row && row.lower ? { lower: clefOf(row.id, row.lower) } : {}),
       range: {
@@ -60,6 +71,11 @@ const INSTRUMENTS_BY_ID: Readonly<Record<InstrumentId, Instrument>> = Object.fro
   ]),
 )
 export const INSTRUMENT_IDS: readonly InstrumentId[] = instruments.map((row) => row.id)
+
+export const INSTRUMENT_FAMILIES = FAMILIES.map((family) => ({
+  family,
+  instruments: instruments.filter((row) => row.family === family).map((row) => row.id),
+}))
 
 export function instrumentInfo(instrument: InstrumentId): Instrument {
   const found = INSTRUMENTS_BY_ID[instrument]

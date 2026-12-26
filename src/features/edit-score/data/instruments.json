@@ -1,6 +1,7 @@
 [
   {
     "id": "flute",
+    "family": "woodwinds",
     "clef": "treble",
     "range": {
       "comfortable": [60, 93],
@@ -13,6 +14,7 @@
   },
   {
     "id": "clarinet",
+    "family": "woodwinds",
     "clef": "treble",
     "range": {
       "comfortable": [50, 89],
@@ -26,6 +28,7 @@
   },
   {
     "id": "voice",
+    "family": "voices",
     "clef": "treble",
     "range": {
       "comfortable": [43, 81],
@@ -38,6 +41,7 @@
   },
   {
     "id": "soprano",
+    "family": "voices",
     "clef": "treble",
     "range": {
       "comfortable": [60, 81],
@@ -50,6 +54,7 @@
   },
   {
     "id": "alto",
+    "family": "voices",
     "clef": "treble",
     "range": {
       "comfortable": [55, 72],
@@ -62,6 +67,7 @@
   },
   {
     "id": "tenor",
+    "family": "voices",
     "clef": "treble-8vb",
     "range": {
       "comfortable": [48, 67],
@@ -74,6 +80,7 @@
   },
   {
     "id": "baritone",
+    "family": "voices",
     "clef": "bass",
     "range": {
       "comfortable": [43, 65],
@@ -86,6 +93,7 @@
   },
   {
     "id": "bass",
+    "family": "voices",
     "clef": "bass",
     "range": {
       "comfortable": [40, 64],
@@ -98,6 +106,7 @@
   },
   {
     "id": "guitar",
+    "family": "plucked",
     "clef": "treble-8vb",
     "range": {
       "comfortable": [40, 88],
@@ -110,6 +119,7 @@
   },
   {
     "id": "organ",
+    "family": "keyboards",
     "clef": "treble",
     "lower": "bass",
     "range": {
@@ -123,6 +133,7 @@
   },
   {
     "id": "violin",
+    "family": "strings",
     "clef": "treble",
     "range": {
       "comfortable": [55, 91],
@@ -135,6 +146,7 @@
   },
   {
     "id": "viola",
+    "family": "strings",
     "clef": "alto",
     "range": {
       "comfortable": [48, 84],
@@ -147,6 +159,7 @@
   },
   {
     "id": "cello",
+    "family": "strings",
     "clef": "bass",
     "range": {
       "comfortable": [36, 79],

@@ -17,7 +17,7 @@ import {
 
 const MOST_STAVES = 8
 
-type ScoreInstrument = 'piano' | InstrumentId | 'staff'
+export type ScoreInstrument = 'piano' | InstrumentId | 'staff'
 
 export function instrumentNamed(name: StaffName | undefined): InstrumentId | undefined {
   if (name === undefined) return undefined
@@ -73,8 +73,6 @@ export function instrumentCount(draft: Draft, instrument: ScoreInstrument): Inst
     },
   }
 }
-
-export const NEW_INSTRUMENTS: readonly ScoreInstrument[] = ['piano', ...INSTRUMENT_IDS, 'staff']
 
 export function noteRanges(draft: Pick<Draft, 'staves' | 'leadSheet'>): NoteRanges {
   const ranges: Partial<Record<StaffId, NoteRange>> = draft.leadSheet

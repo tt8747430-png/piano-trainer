@@ -45,6 +45,21 @@ interface MenuSubmenu extends MenuEntry {
 
 export type MenuItem = MenuAction | MenuSubmenu
 
+interface MenuGroup<Item> {
+  readonly name: string | undefined
+  readonly actions: Item[]
+}
+
+function groupsOf<Item extends MenuEntry>(actions: readonly Item[]): MenuGroup<Item>[] {
+  const groups: MenuGroup<Item>[] = []
+  for (const action of actions) {
+    const last = groups.at(-1)
+    if (last && last.name === action.group) last.actions.push(action)
+    else groups.push({ name: action.group, actions: [action] })
+  }
+  return groups
+}
+
 const ITEM = '[&_svg:not([class*=size-])]:size-5'
 
 export function ActionMenu({
@@ -89,7 +104,7 @@ export function ActionMenu({
             {face}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent aria-label={action.label} className="min-w-50">
-            {action.items.filter((each) => !each.hidden).map(item)}
+            {grouped(action.items.filter((each) => !each.hidden))}
           </DropdownMenuSubContent>
         </DropdownMenuSub>
       )
@@ -113,12 +128,18 @@ export function ActionMenu({
       </DropdownMenuCheckboxItem>
     )
   }
-  const groups: { name: string | undefined; actions: MenuItem[] }[] = []
-  for (const action of kept) {
-    const last = groups.at(-1)
-    if (last && last.name === action.group) last.actions.push(action)
-    else groups.push({ name: action.group, actions: [action] })
-  }
+  const grouped = (entries: readonly MenuItem[]): ReactNode =>
+    groupsOf(entries).map((group, at) => (
+      <Fragment key={`${group.name ?? ''}-${at}`}>
+        {at > 0 ? <DropdownMenuSeparator /> : null}
+        <DropdownMenuGroup>
+          {group.name && !group.actions[0]?.unnamed ? (
+            <DropdownMenuLabel className="px-4 pt-2.5 pb-0.5">{group.name}</DropdownMenuLabel>
+          ) : null}
+          {group.actions.map(item)}
+        </DropdownMenuGroup>
+      </Fragment>
+    ))
   if (shown.length === 0) return null
   return (
     <DropdownMenu
@@ -154,17 +175,7 @@ export function ActionMenu({
           wide ? 'min-w-70' : 'min-w-60',
         )}
       >
-        {groups.map((group, at) => (
-          <Fragment key={`${group.name ?? ''}-${at}`}>
-            {at > 0 ? <DropdownMenuSeparator /> : null}
-            <DropdownMenuGroup>
-              {group.name && !group.actions[0]?.unnamed ? (
-                <DropdownMenuLabel className="px-4 pt-2.5 pb-0.5">{group.name}</DropdownMenuLabel>
-              ) : null}
-              {group.actions.map(item)}
-            </DropdownMenuGroup>
-          </Fragment>
-        ))}
+        {grouped(kept)}
         {destructive.length > 0 ? (
           <>
             {kept.length > 0 ? <DropdownMenuSeparator /> : null}

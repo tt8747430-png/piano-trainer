@@ -23,15 +23,15 @@ import {
   type Player,
 } from '@/entities/piece'
 import {
-  INSTRUMENT_IDS,
+  INSTRUMENT_FAMILIES,
   instrumentInfo,
   lowerClefOf,
   transpositionOf,
   useEditorState,
   useScoreEditorContext,
   instrumentCount,
-  NEW_INSTRUMENTS,
   instrumentNamed,
+  type ScoreInstrument,
   useRemoveStaff,
 } from '@/features/edit-score'
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
@@ -74,12 +74,16 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
   const tracks: TrackId[] = players.flatMap((player) => playerStaves(player))
   const playingAll = allPlay(staves, tracks)
   const castTo = (cast: CastEdit) => actions.dispatch({ type: 'cast', cast })
-  const instrumentName = (instrument: (typeof NEW_INSTRUMENTS)[number]) =>
+  const instrumentName = (instrument: ScoreInstrument) =>
     instrument === 'piano'
       ? t('songs:setup.piano')
       : instrument === 'staff'
         ? t('scoreSettings.staff')
         : localText(instrumentInfo(instrument).name, locale)
+  const families = INSTRUMENT_FAMILIES.map(({ family, instruments }) => ({
+    name: t(`instruments.families.${family}`),
+    instruments,
+  }))
   const playerNames = usePlayerNames(draft)
   const names = players.map((player) => playerNames.get(player.id) ?? '')
   const groupName = (at: number) => {
@@ -111,9 +115,16 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
       const place = staffPlace(only)
       const head = draft.staves[place]
       const kind = instrumentNamed(head?.name) ?? 'staff'
-      return [...INSTRUMENT_IDS, 'staff' as const].map((instrument) => ({
+      const choices = [
+        ...families.flatMap(({ name, instruments }) =>
+          instruments.map((instrument) => ({ instrument, group: name })),
+        ),
+        { instrument: 'staff', group: t('instruments.families.other') },
+      ]
+      return choices.map(({ instrument, group }) => ({
         key: `instrument-${instrument}`,
         label: instrumentName(instrument),
+        group,
         checked: kind === instrument,
         onSelect: () =>
           actions.dispatch(
@@ -145,24 +156,27 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
     return t(`instruments.instrumentNames.${held?.instrument ?? 'other'}`)
   }
   const addItems = (player: Player): MenuAction[] =>
-    INSTRUMENT_IDS.map((instrument) => {
-      const info = instrumentInfo(instrument)
-      const lower = lowerClefOf(instrument)
-      const shift = transpositionOf(instrument)
-      return {
-        key: `add-${instrument}`,
-        label: instrumentName(instrument),
-        onSelect: () =>
-          actions.dispatch({
-            type: 'addInstrument',
-            player: player.id,
-            name: info.name,
-            clef: info.clef,
-            ...(lower === undefined ? {} : { lower }),
-            ...(shift ? { transposition: shift } : {}),
-          }),
-      }
-    })
+    families.flatMap(({ name, instruments }) =>
+      instruments.map((instrument) => {
+        const info = instrumentInfo(instrument)
+        const lower = lowerClefOf(instrument)
+        const shift = transpositionOf(instrument)
+        return {
+          key: `add-${instrument}`,
+          label: instrumentName(instrument),
+          group: name,
+          onSelect: () =>
+            actions.dispatch({
+              type: 'addInstrument',
+              player: player.id,
+              name: info.name,
+              clef: info.clef,
+              ...(lower === undefined ? {} : { lower }),
+              ...(shift ? { transposition: shift } : {}),
+            }),
+        }
+      }),
+    )
   const laterItems = (player: Player, act: (at: number) => void): MenuAction[] =>
     player.instruments.flatMap((_, at) =>
       at === 0 ? [] : [{ key: `held-${at}`, label: heldName(player, at), onSelect: () => act(at) }],
@@ -355,13 +369,26 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
     if (places.length !== draft.staves.length || places.every((at, i) => at === i)) return
     actions.dispatch({ type: 'orderStaves', order: places })
   }
-  const offered = NEW_INSTRUMENTS.flatMap((instrument) => {
-    const more = instrumentCount(draft, instrument).more
-    return more ? [{ key: instrument, label: instrumentName(instrument), more }] : []
-  })
-  const pick = (
-    <Group label={t('instruments.new')}>
-      {offered.map((each) => (
+  const offeredOf = (instruments: readonly ScoreInstrument[]) =>
+    instruments.flatMap((instrument) => {
+      const more = instrumentCount(draft, instrument).more
+      return more ? [{ key: instrument, label: instrumentName(instrument), more }] : []
+    })
+  const offered = [
+    ...INSTRUMENT_FAMILIES.map(({ family, instruments }) => ({
+      key: family,
+      name: t(`instruments.families.${family}`),
+      choices: offeredOf(family === 'keyboards' ? ['piano', ...instruments] : instruments),
+    })),
+    {
+      key: 'other',
+      name: t('instruments.families.other'),
+      choices: offeredOf(['staff']),
+    },
+  ].filter(({ choices }) => choices.length > 0)
+  const pick = offered.map(({ key, name, choices }) => (
+    <Group key={key} title={name}>
+      {choices.map((each) => (
         <Row
           key={each.key}
           title={each.label}
@@ -372,7 +399,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         />
       ))}
     </Group>
-  )
+  ))
   const list = (
     <>
       <StaffList

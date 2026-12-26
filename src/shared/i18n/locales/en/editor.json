@@ -450,6 +450,14 @@
       "section": "Section player"
     },
     "instrument": "Instrument",
+    "families": {
+      "keyboards": "Keyboards",
+      "woodwinds": "Woodwinds",
+      "plucked": "Plucked strings",
+      "voices": "Voices",
+      "strings": "Strings",
+      "other": "Other"
+    },
     "instrumentNames": {
       "piano": "Piano",
       "organ": "Organ",

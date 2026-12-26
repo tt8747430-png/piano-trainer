@@ -140,7 +140,7 @@ export {
   START_BARS,
   START_TEMPO,
   transpositionOf,
-  INSTRUMENT_IDS,
+  INSTRUMENT_FAMILIES,
   lowerClefOf,
   instrumentInfo,
   type ScoreStaves,
@@ -290,8 +290,8 @@ export { CATEGORY_HOOK, CATEGORY_TAB_HOOK, DOCKED_FIELD_HOOK } from './model/dom
 export {
   noteRanges,
   instrumentCount,
-  NEW_INSTRUMENTS,
   instrumentNamed,
+  type ScoreInstrument,
 } from './model/instrument-ranges'
 export { useKeyAt } from './model/use-key-at'
 export { useSignatureFrom } from './model/use-signature-from'

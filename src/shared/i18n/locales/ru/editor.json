@@ -453,9 +453,17 @@
     "staves_other": "{{count}} нотного стана",
     "kinds": {
       "solo": "Солист",
-      "section": "Группа исполнителей"
+      "section": "Секция"
     },
     "instrument": "Инструмент",
+    "families": {
+      "keyboards": "Клавишные",
+      "woodwinds": "Деревянные духовые",
+      "plucked": "Щипковые",
+      "voices": "Голоса",
+      "strings": "Струнные смычковые",
+      "other": "Другое"
+    },
     "instrumentNames": {
       "piano": "Фортепиано",
       "organ": "Орган",
