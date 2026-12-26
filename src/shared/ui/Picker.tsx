@@ -70,7 +70,7 @@ const TRIGGER: Record<PickerLook, string> = {
   quiet:
     'h-10 gap-1 rounded-control ps-3 pe-2 text-subhead hover:bg-muted data-popup-open:bg-muted pointer-coarse:h-11',
   title:
-    'h-auto min-h-12 max-w-full gap-2 rounded-card bg-muted pt-0.5 pe-2 pb-1 ps-3 font-display text-5xl large-text:text-[14vw] leading-[1.1] font-bold whitespace-normal hover:bg-muted md:text-[3.5rem] [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:text-left [&>span]:text-balance [&>span]:font-bold',
+    'h-auto min-h-12 max-w-full gap-2 rounded-card bg-muted pt-1 pe-2 pb-2.5 ps-3 font-display text-5xl large-text:text-[14vw] leading-[1.1] font-bold whitespace-normal hover:bg-muted md:text-[3.5rem] [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:text-left [&>span]:text-balance [&>span]:font-bold',
 }
 
 const VALUE: Record<PickerLook, string> = {
@@ -139,7 +139,7 @@ function Shell({
           {label}
         </span>
       ) : null}
-      <span aria-hidden className={cn('min-w-0 truncate', VALUE[look])}>
+      <span aria-hidden className={cn('min-w-0 -mb-[0.2em] truncate pb-[0.2em]', VALUE[look])}>
         {value}
       </span>
       {look === 'title' ? (
