@@ -14,11 +14,9 @@ function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string })
   return (
     <Popover>
       <PopoverTrigger
+        nativeButton={false}
         render={
-          <button
-            type="button"
-            className="cursor-help rounded-tile underline decoration-honey-ink/60 decoration-dotted decoration-2 underline-offset-4 transition-colors duration-quick hover:bg-honey-wash data-popup-open:bg-honey-wash"
-          />
+          <span className="cursor-help rounded-tile underline decoration-honey-ink/60 decoration-dotted decoration-2 underline-offset-4 transition-colors duration-quick hover:bg-honey-wash data-popup-open:bg-honey-wash" />
         }
       >
         {words}
