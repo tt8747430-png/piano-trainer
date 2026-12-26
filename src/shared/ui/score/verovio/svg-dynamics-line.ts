@@ -3,6 +3,9 @@ import { numbers, staffSpace, textBox } from './svg-glyphs'
 const GROUP_GAP_SPACES = 16
 const HAIRPIN_TO_BASELINE_SPACES = 0.45
 const WORDS_REACH_SPACES = 3
+const WORD_TO_HAIRPIN_SPACES = 0.7
+const LEAST_HAIRPIN_SPACES = 4
+const DYNAMIC_WIDTH_SPACES = 3
 
 export interface DynamicMark {
   readonly left: number
@@ -83,6 +86,38 @@ function shiftDown(element: Element, shift: number) {
   if (shift !== 0) element.setAttribute('transform', `translate(0, ${Math.round(shift)})`)
 }
 
+function opensUnder(
+  hairpin: Placed,
+  word: Placed & { readonly top: number },
+  line: readonly Placed[],
+  space: number,
+): boolean {
+  return (
+    hairpin.element.matches('.hairpin') &&
+    !hairpin.element.querySelector('circle, ellipse') &&
+    Math.abs(hairpin.left - word.left) <= space &&
+    hairpin.right - word.right >= (WORD_TO_HAIRPIN_SPACES + LEAST_HAIRPIN_SPACES) * space &&
+    hairpin.baseline < word.baseline &&
+    word.top - hairpin.baseline < WORDS_REACH_SPACES * space &&
+    !line.some(
+      (mark) =>
+        mark !== hairpin &&
+        mark.left < word.right + space &&
+        mark.right > word.left - DYNAMIC_WIDTH_SPACES * space,
+    )
+  )
+}
+
+function startHairpinAt(hairpin: Placed, left: number) {
+  const scale = (hairpin.right - left) / (hairpin.right - hairpin.left)
+  for (const line of hairpin.element.querySelectorAll('polyline')) {
+    const points = numbers(line.getAttribute('points')).map((value, at) =>
+      at % 2 === 0 ? Math.round(hairpin.right - (hairpin.right - value) * scale) : value,
+    )
+    line.setAttribute('points', points.join(' '))
+  }
+}
+
 export function alignDynamicsLines(svg: SVGSVGElement) {
   const space = staffSpace(svg)
   if (space <= 0) return
@@ -102,12 +137,22 @@ export function alignDynamicsLines(svg: SVGSVGElement) {
     }
     const words = [...system.querySelectorAll('g.dir')].flatMap((element) => {
       const box = textBox(element.querySelector('text'), 'start')
-      return box && !movedByHand(element) ? [{ element, ...box }] : []
+      const [baseline] = numbers(element.querySelector('text')?.getAttribute('y') ?? null)
+      return box && baseline !== undefined && !movedByHand(element)
+        ? [{ element, baseline, ...box }]
+        : []
     })
     for (const placed of bands.values()) {
       const shifts = dynamicsLineShifts(placed, space)
       placed.forEach(({ element }, at) => shiftDown(element, shifts[at] ?? 0))
       for (const word of words) {
+        const opened = placed.findIndex((mark) => opensUnder(mark, word, placed, space))
+        const hairpin = placed[opened]
+        if (hairpin) {
+          startHairpinAt(hairpin, word.right + WORD_TO_HAIRPIN_SPACES * space)
+          shiftDown(word.element, hairpin.baseline + (shifts[opened] ?? 0) - word.baseline)
+          continue
+        }
         const over = placed.flatMap((mark, at) =>
           mark.left < word.right &&
           mark.right > word.left &&

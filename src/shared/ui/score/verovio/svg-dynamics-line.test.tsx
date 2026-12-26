@@ -33,13 +33,33 @@ describe('alignDynamicsLines', () => {
     const svg = page(
       `<g class="hairpin" id="h"><polyline points="400,2200 2000,2100 400,2000"/></g>` +
         `<g class="dynam" id="f"><use xlink:href="#E522" transform="translate(2100, 2381) scale(0.72, 0.72)"/></g>` +
-        words('under', 300) +
+        words('under', 900) +
         words('clear', 3000),
     )
     alignDynamicsLines(svg)
     expect(svg.querySelector('#h')?.getAttribute('transform')).toBe('translate(0, 200)')
     expect(svg.querySelector('#under')?.getAttribute('transform')).toBe('translate(0, 200)')
     expect(svg.querySelector('#clear')?.getAttribute('transform')).toBeNull()
+  })
+
+  it('starts a hairpin after the word at its beginning, on one line, as Dorico does', () => {
+    const cresc = `<g class="dir" id="cresc"><text x="400" y="2600" font-size="0px"><tspan font-size="400px">cresc.</tspan></text></g>`
+    const hairpin = `<g class="hairpin" id="h"><polyline points="4000,2200 400,2100 4000,2000"/></g>`
+    const start = (svg: SVGSVGElement) =>
+      Number(svg.querySelector('#h polyline')?.getAttribute('points')?.split(/[ ,]/)[2])
+    const svg = page(hairpin + cresc)
+    alignDynamicsLines(svg)
+    expect(svg.querySelector('#cresc')?.getAttribute('transform')).toBe('translate(0, -419)')
+    expect(start(svg)).toBeGreaterThan(1000)
+    expect(start(svg)).toBeLessThan(2000)
+    const behindP = page(
+      `<g class="dynam"><use xlink:href="#E520" transform="translate(400, 2181) scale(0.72, 0.72)"/></g>` +
+        hairpin +
+        cresc,
+    )
+    alignDynamicsLines(behindP)
+    expect(start(behindP)).toBe(400)
+    expect(behindP.querySelector('#cresc')?.getAttribute('transform')).toBeNull()
   })
 
   it('leaves a dynamic the owner dragged where it was put', () => {
