@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [run-chord-staff] The chord staff of walking and chromatic runs, properly engraved
-- Reached: 555 combinations of progressions, runs and tools open, none fails. Found by zooming in: the runs' chord staff cuts accidentals off
-- Checklist: Engrave the runs' chord staff properly
-- Steps: Find what draws the staff and where (100%); Draw it with the app's engraver (100%); Test every accidental shows (0%); Check phone and laptop in the browser (0%)
+- Item: [screens-afresh] Setting combinations on the drills and Check
+- Reached: Suite clean on e7e854280 (2871 passed): ready for main, waits only for the owner's yes. LIVE BUGS fixed only on develop: the Scale exercise's crash, Scales without a score in some keys, accidentals cut off in walking, chromatic and progression runs. Now sweeping the drills
+- Checklist: Sweep the drills' settings
+- Steps: List every drill's settings (0%); Open the combinations (0%); Fix what fails (0%)
 
 ## The owner's asks, verbatim (open)
 
