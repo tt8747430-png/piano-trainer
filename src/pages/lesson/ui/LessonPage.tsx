@@ -57,7 +57,7 @@ function LessonScreen({
       lesson={written}
       step={lessonStepId(lesson.id)}
       edit={edit}
-      settings={(win) => <LessonSettingsWindow lessonId={lesson.id} {...win} />}
+      settings={(win) => <LessonSettingsWindow lessonId={lesson.id} courseId={course} {...win} />}
       back={<BackButton />}
       after={(lesson.after ?? []).flatMap((id) => {
         const before = lessonById(id)

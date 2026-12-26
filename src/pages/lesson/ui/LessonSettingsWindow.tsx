@@ -44,12 +44,17 @@ type Where =
       readonly manage: ReactElement
     }
   | { readonly kind: 'course'; readonly course: string; readonly link: ReactElement }
-  | { readonly kind: 'personal'; readonly editing: LessonEditing }
+  | {
+      readonly kind: 'personal'
+      readonly editing: LessonEditing
+      readonly courseId: string | undefined
+    }
 
 export function LessonSettingsWindow({
   lessonId,
+  courseId,
   ...win
-}: { lessonId: string } & SettingsWindowOpen) {
+}: { lessonId: string; courseId: string | undefined } & SettingsWindowOpen) {
   const locale = useLocale()
   const personal = useLesson(lessonId)
   const editing = useLessonEditing(lessonId)
@@ -62,7 +67,7 @@ export function LessonSettingsWindow({
         step={lessonStepId(lessonId)}
         path={pathTo('/lessons/$lessonId', { lessonId })}
         {...win}
-        where={{ kind: 'personal', editing }}
+        where={{ kind: 'personal', editing, courseId }}
       />
     )
   const lesson = lessonById(lessonId)
@@ -154,7 +159,11 @@ function LessonSettings({
     where.kind === 'personal'
       ? {
           onDelete: () => {
-            void navigate({ to: '/', replace: true })
+            void navigate(
+              where.courseId === undefined
+                ? { to: '/', replace: true }
+                : { to: '/courses/$courseId', params: { courseId: where.courseId }, replace: true },
+            )
             const deleted = deleteItems({ lessons: [lesson.id] })
             sayUndo(t('common:item.deleted', { title }), deleted?.undo)
           },
