@@ -419,6 +419,7 @@ function PiecePlayer({
           },
         ]}
         musicXml={files.musicXml}
+        lyrics={files.lyrics}
         graphics={files.graphics}
         layoutFiles={files.layouts}
         share={share}

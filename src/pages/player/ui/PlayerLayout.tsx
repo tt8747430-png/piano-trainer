@@ -146,6 +146,7 @@ export function PlayerLayout({
   recordings,
   record,
   musicXml,
+  lyrics,
   graphics,
   layoutFiles,
   share,
@@ -202,6 +203,7 @@ export function PlayerLayout({
   pages?: readonly SettingsPageRow[]
   onEdit?: (() => void) | undefined
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
+  lyrics?: (() => void) | undefined
   graphics?: ((format: GraphicsFormat, ref?: LayoutRef) => void) | undefined
   layoutFiles?: readonly ExportLayout[] | undefined
   share?: { readonly onSelect: () => void } | undefined
@@ -278,6 +280,7 @@ export function PlayerLayout({
     music: { performance, title, tempo: player.tempo },
     staves: names,
     musicXml,
+    lyrics,
     graphics,
     layouts: layoutFiles,
     piano,

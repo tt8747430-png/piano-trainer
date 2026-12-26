@@ -15,6 +15,7 @@ interface PlayerMusic {
   readonly music: Omit<PlayedMusic, 'names' | 'lead'>
   readonly staves: readonly (string | undefined)[]
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
+  readonly lyrics?: (() => void) | undefined
   readonly graphics?: ((format: GraphicsFormat, ref?: LayoutRef) => void) | undefined
   readonly layouts?: readonly ExportLayout[] | undefined
   readonly piano: boolean
@@ -24,6 +25,7 @@ export function usePlayerFiles({
   music,
   staves,
   musicXml,
+  lyrics,
   graphics,
   layouts,
   piano,
@@ -43,6 +45,7 @@ export function usePlayerFiles({
         { ...music, names },
         t('songs:export.files.midi', { title: music.title, tempo: music.tempo }),
       ),
+    lyrics,
     audio: audioOf(music),
     graphics,
     layouts,
