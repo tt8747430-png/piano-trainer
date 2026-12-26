@@ -12,7 +12,7 @@ import {
 import { selectIsLearned, useProgress } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { useKeyName, useLocale } from '@/shared/i18n'
-import { sentenceStart } from '@/shared/lib'
+import { sentenceStart, unbroken } from '@/shared/lib'
 import { printedSymbol } from '@/shared/lib/music'
 import { LearnedBadge, type Paint } from '@/shared/ui'
 
@@ -60,7 +60,7 @@ export function useEntryFace(
   const detail = lineOf(show.key ? key : undefined, secondary ?? author)
   return {
     face: {
-      title: primary,
+      title: unbroken(primary),
       detail: detail === '' ? undefined : detail,
       count: undefined,
       trailing: show.progress && learned ? <LearnedBadge label={t('common:learned.done')} /> : null,

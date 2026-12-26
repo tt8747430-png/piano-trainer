@@ -1,7 +1,7 @@
 import { barOf, useSettings } from '@/entities/settings'
 import { useTranslation } from 'react-i18next'
 import { PieceLink, type Entry } from '@/entities/piece'
-import { unbroken, useLongPress } from '@/shared/lib'
+import { useLongPress } from '@/shared/lib'
 import {
   menuOf,
   MoreMenu,
@@ -22,7 +22,6 @@ function useSongFace(entry: Entry): RowFaceProps & { title: string } {
   const status = useSongStatus(entry)
   return {
     ...face,
-    title: unbroken(face.title),
     size: 'place',
     lead: <PieceMark entry={entry} large />,
     children: (
