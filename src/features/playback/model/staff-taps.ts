@@ -7,8 +7,7 @@ interface NoteColumn {
   readonly width: number
 }
 
-const EDGE = 20
-const LEAST = 44
+const EDGE = 22
 
 export function noteColumns(
   onsets: readonly { readonly tick: Tick; readonly x: number }[],
@@ -18,8 +17,7 @@ export function noteColumns(
     const after = onsets[i + 1]
     const left = before ? (before.x + onset.x) / 2 : onset.x - EDGE
     const right = after ? (onset.x + after.x) / 2 : onset.x + EDGE
-    const width = Math.max(LEAST, right - left)
-    return { tick: onset.tick, left: right - left < LEAST ? onset.x - LEAST / 2 : left, width }
+    return { tick: onset.tick, left, width: right - left }
   })
 }
 

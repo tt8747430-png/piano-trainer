@@ -32,8 +32,8 @@ export function JamTiles({
       className={cn(
         'grid gap-2',
         COLUMNS[columns],
-        'large-text:grid-cols-3',
-        grows && 'large-text:[&>:nth-last-child(n+4)]:hidden',
+        'narrow-phone:grid-cols-3',
+        grows && 'narrow-phone:[&>:nth-last-child(n+4)]:hidden',
       )}
     >
       {bars.map((bar, index) => {
