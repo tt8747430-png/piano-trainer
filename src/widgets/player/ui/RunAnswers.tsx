@@ -70,7 +70,7 @@ function AnswerStrip({
         className="block shrink-0"
       >
         <StaffLines width={CLEF} />
-        <text x={2} y={54} fontFamily="Noto Music, serif" fontSize={40} fill="currentColor">
+        <text x={2} y={54} className="font-music" fontSize={40} fill="currentColor">
           𝄞
         </text>
       </svg>
