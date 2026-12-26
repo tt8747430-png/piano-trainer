@@ -10,6 +10,8 @@ import { byDay, useHistoryDay, useRunLines } from '../model/runs'
 import { NoHistory, RunRow } from './HistoryPreview'
 
 const DAYS = 30
+const MINUTE = 60
+const wholeMinutes = (seconds: number) => Math.floor(seconds / MINUTE)
 
 function MonthChart() {
   const { t } = useTranslation('account')
@@ -27,7 +29,7 @@ function MonthChart() {
     (sum, s) => sum + s,
     0,
   )
-  const change = total - before
+  const change = wholeMinutes(total) - wholeMinutes(before)
   const most = Math.max(...month.map((day) => day.seconds))
   const top = Math.max(30, Math.ceil(most / 60 / 30) * 30)
   return (
@@ -37,12 +39,12 @@ function MonthChart() {
           <span className="text-2xl leading-tight font-bold">{time(total)}</span>
           <span className="text-sm text-muted-foreground">{t('profile.history.month')}</span>
         </p>
-        {total + before > 0 ? (
+        {Math.max(total, before) >= MINUTE ? (
           <p className="text-sm font-semibold text-muted-foreground">
             {change === 0
               ? t('profile.history.same')
               : t(change > 0 ? 'profile.history.more' : 'profile.history.less', {
-                  time: time(Math.abs(change)),
+                  time: time(Math.abs(change) * MINUTE),
                 })}
           </p>
         ) : null}
