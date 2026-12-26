@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { JAM_FAMILIES, JAM_LENGTHS, type JamFamily, type JamSetup } from '@/features/jam'
 import { keyParam } from '@/shared/lib/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
-import { Group, Labelled, RootGrid, Row, Choice, Stepper } from '@/shared/ui'
+import { Group, KeyPicker, Labelled, Row, Choice, Stepper } from '@/shared/ui'
 import { familiesParam, type JamSearch } from '../model/jam-search'
 
 const TEMPO_STEP = 4
@@ -24,27 +24,12 @@ export function JamFields({
   }
   return (
     <>
-      <Labelled label={t('player:jam.key')}>
-        <div className="flex flex-col gap-2">
-          <RootGrid
-            label={t('player:jam.key')}
-            value={key.tonic}
-            keyOf={key.minor ? 'minor' : 'major'}
-            onChange={(tonic) => onChange({ key: keyParam({ tonic, minor: key.minor }) })}
-          />
-          <Choice
-            label={t('player:jam.key')}
-            value={key.minor ? 'minor' : 'major'}
-            options={[
-              { value: 'major', label: t('player:jam.major') },
-              { value: 'minor', label: t('player:jam.minor') },
-            ]}
-            onChange={(mode) =>
-              onChange({ key: keyParam({ tonic: key.tonic, minor: mode === 'minor' }) })
-            }
-          />
-        </div>
-      </Labelled>
+      <KeyPicker
+        label={t('player:jam.key')}
+        value={key}
+        onChange={(chosen) => onChange({ key: keyParam(chosen) })}
+        className="self-start"
+      />
       <Labelled label={t('player:jam.way')}>
         <Choice
           label={t('player:jam.way')}

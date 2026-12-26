@@ -14,7 +14,7 @@ import {
   scaleKindsIn,
   spellScale,
 } from '@/shared/lib/music'
-import { Picker, Labelled, NotePicker, Choice } from '@/shared/ui'
+import { KeyPicker, Picker, Labelled, NotePicker, Choice } from '@/shared/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
 const ARPEGGIO_GROUPS = [
@@ -36,14 +36,33 @@ export function ExerciseMusicFields({
   const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   const { fields } = exercise
+  const asksKey = fields.root === 'key'
   return (
     <>
-      <NotePicker
-        label={fields.root === 'key' ? t('player:key') : t('player:root')}
-        value={choice.root}
-        onChange={(root) => onChange({ root })}
-        className="self-start"
-      />
+      {asksKey ? (
+        <KeyPicker
+          label={t('player:key')}
+          value={{
+            tonic: choice.root,
+            minor: fields.tonality === true && choice.tonality === 'minor',
+          }}
+          oneMode={fields.tonality !== true}
+          onChange={(key) =>
+            onChange({
+              root: key.tonic,
+              ...(fields.tonality ? { tonality: key.minor ? 'minor' : 'major' } : {}),
+            })
+          }
+          className="self-start"
+        />
+      ) : (
+        <NotePicker
+          label={t('player:root')}
+          value={choice.root}
+          onChange={(root) => onChange({ root })}
+          className="self-start"
+        />
+      )}
       {fields.kind || fields.quality || fields.start ? (
         <div className="flex flex-wrap gap-2">
           {fields.kind ? (
@@ -89,7 +108,7 @@ export function ExerciseMusicFields({
           ) : null}
         </div>
       ) : null}
-      {fields.tonality ? (
+      {fields.tonality && !asksKey ? (
         <Labelled label={t('player:exercise.tonality')}>
           <Choice
             label={t('player:exercise.tonality')}

@@ -183,8 +183,6 @@
   "jam": {
     "title": "Jam in {{key}}",
     "key": "Key",
-    "major": "Major",
-    "minor": "Minor",
     "way": "How to play",
     "ways": {
       "follow": "Follow the chords",
