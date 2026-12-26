@@ -967,9 +967,11 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             readDirection(child, {
               mark: later,
               wedge: (number, opening) => {
-                const id = `wedge ${number}`
-                closeWedge(id)
-                if (opening) openWedges.set(id, { staff, voice, from: tick, opening })
+                const kind = `wedge ${number} `
+                const own = `${kind}${staff}`
+                const elsewhere = [...openWedges.keys()].find((each) => each.startsWith(kind))
+                closeWedge(opening || openWedges.has(own) ? own : (elsewhere ?? own))
+                if (opening) openWedges.set(own, { staff, voice, from: tick, opening })
               },
               gradual: (opening) => {
                 closeWedge(`words ${staff}`)

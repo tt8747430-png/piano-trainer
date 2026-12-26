@@ -49,6 +49,31 @@ describe('slurs and hairpins in MusicXML', () => {
     expect(spansOf(again)).toEqual(spansOf(SPANNED))
   })
 
+  it('reads a hairpin in each hand at once when the file numbers neither', () => {
+    const wedge = (type: string, staff: number) =>
+      `<direction><direction-type><wedge type="${type}"/></direction-type><staff>${staff}</staff></direction>`
+    const half = (step: string, staff: number) =>
+      `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>2</duration><voice>${staff}</voice><type>half</type><staff>${staff}</staff></note>`
+    const quarter = (step: string, staff: number) =>
+      half(step, staff).replace('<duration>2', '<duration>1').replace('half', 'quarter')
+    const back = '<backup><duration>4</duration></backup>'
+    const read = readMusicXml(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves></attributes>${half('C', 1)}${wedge('crescendo', 1)}${half('D', 1)}${back}${half('E', 2)}${wedge('crescendo', 2)}${half('F', 2)}</measure><measure number="2">${half('C', 1)}${wedge('stop', 1)}${half('D', 1)}${back}${quarter('E', 2)}${wedge('stop', 2)}${wedge('diminuendo', 2)}${quarter('F', 2)}${half('G', 2)}${wedge('stop', 2)}</measure></part></score-partwise>`,
+    )
+    expect(
+      read.spans.map(({ staff, span }) => [
+        staff,
+        span.kind === 'hairpin' && span.form,
+        span.from / TICKS_PER_BEAT,
+        span.to / TICKS_PER_BEAT,
+      ]),
+    ).toEqual([
+      [0, 'cresc', 2, 6],
+      [1, 'cresc', 2, 5],
+      [1, 'dim', 5, 8],
+    ])
+  })
+
   it('keeps a hairpin that ends where no note starts', () => {
     const xml = musicXmlOf(
       {
