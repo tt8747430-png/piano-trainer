@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [main-merge] waits for the owner's yes
-- Reached: every practice page seen by Night and with large text; full suites, lint, types and build pass on e54d4d4e1; only the owner's yes is missing
+- Item: [chrome-check] done; [main-merge] waits for the owner's yes
+- Reached: Chrome's sound works again without a restart, the Jam played to its result; fixing: Weakest is shown when all rows are equal; full suites again before the merge
 - Checklist: Fix what the videos show
 - Steps: Fix tooltips, 3D views and Explore (100%); Redo the left bar and All songs (100%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (100%); Check and improve every song's fingering (100%); Release everything to main (90%)
 
@@ -190,7 +190,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [video2-menu-hover] A menu's highlight fills its row: no white space left around it (Rename… in Versions)
 - [x] [video-songs] All songs on the laptop: New in the bar instead of a floating button, the order of controls, New song and Record windows made for a laptop
 - [x] [main-merge] (approved 2026-12-26) After [tablet-sheets], [mic-self], [admin-hidden] and T32: full suites, lint, types and build, then merge develop to main; then migration 20261220160000
-- [ ] [chrome-check] (waits for the Mac's restart: its sound is stuck) Play the Jam to its result in the owner's Chrome; the rest is checked
 
 ## Parked
 

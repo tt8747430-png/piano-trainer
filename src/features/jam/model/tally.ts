@@ -41,8 +41,9 @@ function countBy<K>(
 }
 
 export function weakestOf<K>(rows: readonly JamCount<K>[]): K | null {
-  const missed = rows.filter((row) => row.right < row.count)
   const share = (row: JamCount<K>) => row.right / row.count
+  if (new Set(rows.map(share)).size < 2) return null
+  const missed = rows.filter((row) => row.right < row.count)
   const weakest = missed.reduce<JamCount<K> | null>(
     (worst, row) =>
       worst === null ||
