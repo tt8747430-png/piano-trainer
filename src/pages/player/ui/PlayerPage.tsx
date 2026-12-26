@@ -51,8 +51,8 @@ import { transposedMusic } from '@/features/edit-score'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
-import { useUp, useSetSearch } from '@/shared/lib'
-import { isCompound, transposition } from '@/shared/lib/music'
+import { useSetSearch, useShallowStable, useUp } from '@/shared/lib'
+import { isCompound, noteFromParam, noteParam, transposition } from '@/shared/lib/music'
 import { ButtonLink, NotFound } from '@/shared/ui'
 import { SwingField } from '@/widgets/player'
 import {
@@ -205,7 +205,7 @@ function PiecePlayer({
         kind: 'piece',
         id: piece.id,
         title,
-        played: { transpose: search.transpose ?? 0, version: choice.version },
+        played: { transpose: search.transpose ?? 0, tonic: search.tonic, version: choice.version },
       }
     : isDegreePiece(piece)
       ? null
@@ -217,12 +217,21 @@ function PiecePlayer({
     : undefined
   const duplicate = useDuplicateSong(piece, title)
   const { signature, chordSymbols } = choice
+  const movedTo = useShallowStable({ transpose: search.transpose, tonic: search.tonic })
   const inKey = useMemo(() => {
-    if (!search.transpose) return piece
+    if (!movedTo.transpose && !movedTo.tonic) return piece
     const chart = isDegreePiece(piece) ? asChartPiece(piece) : piece
     const applies = { key: signature, chords: chordSymbols }
-    return originalWith(chart, transposedMusic(musicOf(chart), search.transpose, applies))
-  }, [piece, search.transpose, signature, chordSymbols])
+    return originalWith(
+      chart,
+      transposedMusic(
+        musicOf(chart),
+        movedTo.transpose ?? 0,
+        applies,
+        movedTo.tonic && noteFromParam(movedTo.tonic),
+      ),
+    )
+  }, [piece, movedTo, signature, chordSymbols])
   const files = useSongExport(inKey)
   const takes = useTakes(useShallow((state) => selectTakesOf(state, piece.id)))
   const versions = useSongVersions(piece)
@@ -298,18 +307,14 @@ function PiecePlayer({
           by: transposition(pieceKey(piece).tonic, choice.tonic),
           landing: { ...pieceKey(piece), tonic: choice.tonic },
           home: pieceKey(piece),
-          onBy: (by) => changeSetup({ transpose: by }),
+          onBy: (by, chosen) =>
+            changeSetup({ transpose: by, ...(chosen ? { tonic: noteParam(chosen) } : {}) }),
         }}
         after={
           isDegreePiece(piece) || movements.length < 2
             ? undefined
             : (view) => (
-                <LaterMovements
-                  piece={piece}
-                  transpose={search.transpose}
-                  view={view}
-                  onOpen={openMovement}
-                />
+                <LaterMovements piece={piece} inKey={movedTo} view={view} onOpen={openMovement} />
               )
         }
         credits={isDegreePiece(piece) ? undefined : sheetHeader(piece, printedHeader(piece, said))}

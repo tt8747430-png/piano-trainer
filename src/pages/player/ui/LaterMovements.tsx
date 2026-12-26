@@ -9,36 +9,38 @@ import { MovementPages, type SheetViewChoice } from '@/widgets/score-view'
 import { movementName } from '../model/movement-name'
 import { resolveChoice, type PlayerSearch } from '../model/player-search'
 
+type InKey = Pick<PlayerSearch, 'transpose' | 'tonic'>
+
 function TransposedPages({
   piece,
   id,
-  transpose,
+  inKey,
   name,
   view,
 }: {
   piece: ChartPiece
   id: FlowId
-  transpose: PlayerSearch['transpose']
+  inKey: InKey
   name: string
   view: SheetViewChoice
 }) {
   const patterns = usePatternsRepository()
   const movement = useMemo(() => focusPiece(piece, id), [piece, id])
   const choice = useMemo(
-    () => resolveChoice(movement, transpose === undefined ? {} : { transpose }, patterns),
-    [movement, transpose, patterns],
+    () => resolveChoice(movement, inKey, patterns),
+    [movement, inKey, patterns],
   )
   return <MovementPages piece={movement} choice={choice} name={name} view={view} />
 }
 
 export function LaterMovements({
   piece,
-  transpose,
+  inKey,
   view,
   onOpen,
 }: {
   piece: ChartPiece
-  transpose: PlayerSearch['transpose']
+  inKey: InKey
   view: SheetViewChoice
   onOpen: (id: FlowId) => void
 }) {
@@ -56,7 +58,7 @@ export function LaterMovements({
           <ArrowRight data-icon="inline-end" aria-hidden />
         </Button>
         {paged ? (
-          <TransposedPages piece={piece} id={id} transpose={transpose} name={name} view={view} />
+          <TransposedPages piece={piece} id={id} inKey={inKey} name={name} view={view} />
         ) : null}
       </div>
     )

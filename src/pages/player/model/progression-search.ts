@@ -13,7 +13,7 @@ import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
 
 export interface ProgressionSearch
-  extends PracticeView, Omit<SetupParams, 'transpose' | 'tkey' | 'tchords' | 'clef'> {
+  extends PracticeView, Omit<SetupParams, 'transpose' | 'tonic' | 'tkey' | 'tchords' | 'clef'> {
   readonly p: string
   readonly key: KeyParam
 }

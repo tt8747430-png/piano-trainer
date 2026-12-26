@@ -12,7 +12,9 @@ import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
 
 export interface WalkSearch
-  extends PracticeView, Omit<SetupParams, 'transpose' | 'tkey' | 'tchords' | 'clef' | 'walk'> {
+  extends
+    PracticeView,
+    Omit<SetupParams, 'transpose' | 'tonic' | 'tkey' | 'tchords' | 'clef' | 'walk'> {
   readonly root: NoteParam
   readonly kind: ScaleKind
 }

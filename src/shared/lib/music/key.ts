@@ -130,13 +130,17 @@ export function tonicSpelling(pc: PitchClass, minor: boolean, mode?: ChurchMode)
   return accidentals(sharp) < accidentals(flat) ? sharp : flat
 }
 
-export const transposedKey = (key: Key, semitones: number): Key =>
-  key.open || pitchClass(semitones) === 0
+export function transposedKey(key: Key, semitones: number, chosen?: SpelledNote): Key {
+  if (key.open) return key
+  const landing = pitchClass(pitchClassOf(key.tonic) + semitones)
+  if (chosen && pitchClassOf(chosen) === landing) {
+    const named = sameMode(key, chosen)
+    if (isWrittenKey(named)) return named
+  }
+  return pitchClass(semitones) === 0
     ? key
-    : sameMode(
-        key,
-        tonicSpelling(pitchClass(pitchClassOf(key.tonic) + semitones), key.minor, key.mode),
-      )
+    : sameMode(key, tonicSpelling(landing, key.minor, key.mode))
+}
 
 export const TRANSPOSITION_RANGE = { min: -5, max: 6 } as const
 

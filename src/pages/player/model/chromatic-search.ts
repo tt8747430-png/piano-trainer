@@ -21,7 +21,7 @@ import { ownLeftOut } from './own-left-out'
 export interface ChromaticSearch
   extends
     PracticeView,
-    Omit<SetupParams, 'transpose' | 'tkey' | 'tchords' | 'clef' | 'chordSize' | 'walk'> {
+    Omit<SetupParams, 'transpose' | 'tonic' | 'tkey' | 'tchords' | 'clef' | 'chordSize' | 'walk'> {
   readonly chords: string
   readonly root: NoteParam
   readonly direction: ChromaticDirection

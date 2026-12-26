@@ -18,6 +18,7 @@ import {
   transposeNote,
   writtenKey,
   type Key,
+  type SpelledNote,
   type TempoUnit,
 } from '@/shared/lib/music'
 
@@ -85,9 +86,14 @@ const keepingFrom = (
     }
   })
 
-export function transpose(draft: Draft, semitones: number, applies: TransposeApplies): Draft {
-  if (semitones === 0) return draft
-  const moved = setKey(draft, transposedKey(draft.key, semitones))
+export function transpose(
+  draft: Draft,
+  semitones: number,
+  applies: TransposeApplies,
+  chosen?: SpelledNote,
+): Draft {
+  const moved = setKey(draft, transposedKey(draft.key, semitones, chosen))
+  if (moved === draft) return draft
   if (applies.key && applies.chords) return moved
   return {
     ...moved,

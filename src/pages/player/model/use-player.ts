@@ -86,6 +86,7 @@ export function usePlayer(
   const patterns = usePatternsRepository()
   const params = useShallowStable({
     transpose: search.transpose,
+    tonic: search.tonic,
     tkey: search.tkey,
     tchords: search.tchords,
     clef: search.clef,

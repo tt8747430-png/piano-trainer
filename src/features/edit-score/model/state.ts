@@ -54,6 +54,7 @@ import type {
   Key,
   Letter,
   Midi,
+  SpelledNote,
   TempoUnit,
   Tick,
   Offset,
@@ -503,6 +504,7 @@ export type EditorAction =
       readonly type: 'transpose'
       readonly semitones: number
       readonly applies: TransposeApplies
+      readonly chosen?: SpelledNote
     }
   | {
       readonly type: 'credits'

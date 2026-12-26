@@ -14,7 +14,7 @@ import {
 import { setPlayback } from '@/features/preferences'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
 import { formatDecimal, useKeyName, useLocale } from '@/shared/i18n'
-import { transposition, TRANSPOSITION_RANGE, type Key } from '@/shared/lib/music'
+import { transposition, TRANSPOSITION_RANGE, type Key, type SpelledNote } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
 import { comboKeys, keysSaid, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
@@ -70,7 +70,7 @@ export interface BandTranspose {
   readonly by: number
   readonly landing: Key
   readonly home: Key
-  onBy(by: number): void
+  onBy(by: number, chosen?: SpelledNote): void
 }
 
 function SteppedRow({
@@ -334,7 +334,7 @@ export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
         min={TRANSPOSITION_RANGE.min}
         max={TRANSPOSITION_RANGE.max}
         format={(by) => `${by > 0 ? '+' : by < 0 ? '−' : ''}${Math.abs(by)}`}
-        onChange={onBy}
+        onChange={(by) => onBy(by)}
         decrease={t('band.down')}
         increase={t('band.up')}
       />
@@ -348,7 +348,7 @@ export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
               oneMode
               label={t('band.key')}
               value={landing}
-              onChange={(key) => onBy(transposition(home.tonic, key.tonic))}
+              onChange={(key) => onBy(transposition(home.tonic, key.tonic), key.tonic)}
             />
           ) : (
             <span className={cn('text-muted-foreground', !phone && 'me-2')}>

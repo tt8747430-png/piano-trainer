@@ -1670,7 +1670,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return looked === draft ? state : commit(state, looked)
     }
     case 'transpose':
-      return commit(state, transpose(draft, action.semitones, action.applies))
+      return commit(state, transpose(draft, action.semitones, action.applies, action.chosen))
     case 'accompany':
       return commit(state, accompany(draft, action.from, action.to, action.choice, action.patterns))
     case 'credits': {

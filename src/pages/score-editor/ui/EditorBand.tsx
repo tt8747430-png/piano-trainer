@@ -28,7 +28,7 @@ import { songToShare, useShareSong } from '@/features/share'
 import { useExportItems, useSongFiles } from '@/features/files'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { transposedKey } from '@/shared/lib/music'
+import { transposedKey, type Key } from '@/shared/lib/music'
 import type { MenuItem } from '@/shared/ui'
 import {
   fullLayout,
@@ -101,20 +101,23 @@ export function EditorBand({
   const exportItemsOf = useExportItems()
   const sharing = played ? songToShare(songs, played, meta.title, undefined) : null
   const duplicate = useDuplicateSong(played, meta.title)
-  const [moves, setMoves] = useState<readonly { by: number; draft: Draft }[]>([])
-  const by = useEditorState((state) => {
+  const [moves, setMoves] = useState<readonly { by: number; home: Key; draft: Draft }[]>([])
+  const move = useEditorState((state) => {
     const kept = new Set([state.draft, ...state.past.map((each) => each.draft)])
-    return moves.findLast((each) => kept.has(each.draft))?.by ?? 0
+    return moves.findLast((each) => kept.has(each.draft))
   })
-  const moveBy = (next: number) => {
+  const by = move?.by ?? 0
+  const home = transposedKey(draftKey, -by, move?.home.tonic)
+  const moveBy = (next: number, chosen = next === 0 ? home.tonic : undefined) => {
     const before = store.getState().draft
     actions.dispatch({
       type: 'transpose',
       semitones: next - by,
       applies: { key: true, chords: true },
+      ...(chosen ? { chosen } : {}),
     })
     const after = store.getState().draft
-    if (after !== before) setMoves((was) => [...was, { by: next, draft: after }])
+    if (after !== before) setMoves((was) => [...was, { by: next, home, draft: after }])
   }
   const practice = () =>
     void navigate({
@@ -198,7 +201,7 @@ export function EditorBand({
   const transpose = {
     by,
     landing: draftKey,
-    home: transposedKey(draftKey, -by),
+    home,
     onBy: moveBy,
   }
   const waiting = takes.stage === 'idle' ? undefined : t('editor:recordingBar.label')

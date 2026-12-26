@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { flowCasts, focusFlow, flowOf, type PieceMusic } from '@/entities/piece'
+import { note } from '@/shared/lib/music'
 import { transposedMusic } from './transposed-music'
 
 const WHOLE = { key: true, chords: true }
@@ -34,6 +35,17 @@ describe('a song in the key it is played in', () => {
     const music = transposedMusic(focusFlow(SUITE, 'f2'), 2, WHOLE)
     expect(flowOf(music).id).toBe('f2')
     expect(flowCasts(music).map(({ id }) => focusFlow(music, id).key)).toEqual(['D', 'A'])
+  })
+
+  it('writes the key under the name chosen for it', () => {
+    const music = transposedMusic(
+      { ...SONG, key: 'G', lines: ['{verse} G D'] },
+      -1,
+      WHOLE,
+      note('G', -1),
+    )
+    expect(music.key).toBe('Gb')
+    expect(music.lines).toEqual(['{verse} G♭ D♭'])
   })
 
   it('leaves the chord symbols where the learner keeps them', () => {

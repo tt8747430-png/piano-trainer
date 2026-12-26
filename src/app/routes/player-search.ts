@@ -108,9 +108,11 @@ const bar = (raw: Raw): number | undefined => wholeIn(raw.bar, 1, BAR_MAX, undef
 
 export function readPlayerSearch(raw: Raw): PlayerSearch {
   const transpose = wholeIn(raw.transpose, TRANSPOSITION_RANGE.min, TRANSPOSITION_RANGE.max, 0)
+  const tonic = readNote(raw.tonic)
   return {
     ...practiceView(raw),
     transpose: transpose === 0 ? undefined : transpose,
+    tonic: tonic ? noteParam(tonic) : undefined,
     tkey: raw.tkey === false ? false : undefined,
     tchords: raw.tchords === false ? false : undefined,
     clef: raw.clef === 'treble' || raw.clef === 'bass' ? raw.clef : undefined,
@@ -146,6 +148,7 @@ const PLAYING = [
 ] as const
 export const PLAYER_KEPT: readonly (keyof PlayerSearch & string)[] = [
   'transpose',
+  'tonic',
   'tkey',
   'tchords',
   'clef',

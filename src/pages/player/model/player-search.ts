@@ -13,7 +13,7 @@ import {
   type PracticeChoice,
   type SongVersion,
 } from '@/entities/piece'
-import { transposedKey } from '@/shared/lib/music'
+import { noteFromParam, transposedKey, type Key, type SpelledNote } from '@/shared/lib/music'
 import type { SetupChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
@@ -38,6 +38,11 @@ export interface PlayerSearch extends PracticeView, SetupParams {
   readonly flow?: FlowId
 }
 
+const transposedTo = (key: Key, { transpose = 0, tonic }: PieceParams): SpelledNote | undefined =>
+  transpose !== 0 || tonic
+    ? transposedKey(key, transpose, tonic && noteFromParam(tonic)).tonic
+    : undefined
+
 export function resolveChoice(
   piece: Piece,
   search: PieceParams,
@@ -47,7 +52,7 @@ export function resolveChoice(
   const fit = pieceFit(piece)
   const key = pieceKey(piece)
   return {
-    tonic: search.transpose ? transposedKey(key, search.transpose).tonic : own.tonic,
+    tonic: transposedTo(key, search) ?? own.tonic,
     pattern: playablePattern(patterns, search.pattern, own.pattern, fit),
     rh: playableFigure(search.rh, figureBook().rh, fit),
     lh: playableFigure(search.lh, figureBook().lh, fit),
@@ -72,6 +77,10 @@ export function searchPatch(piece: Piece, change: SetupChange): SetupChange {
     chordSize: isDegreePiece(piece) ? piece.chordSize.default : undefined,
   })
   return 'transpose' in change
-    ? { ...written, transpose: change.transpose === 0 ? undefined : change.transpose }
+    ? {
+        ...written,
+        transpose: change.transpose === 0 ? undefined : change.transpose,
+        tonic: change.tonic,
+      }
     : written
 }

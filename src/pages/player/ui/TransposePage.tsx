@@ -2,13 +2,20 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { asChartPiece, isDegreePiece, pieceKey, type Piece, readDraft } from '@/entities/piece'
 import { firstSystem, transpose } from '@/features/edit-score'
-import { transposedKey, transposition, type SpelledNote } from '@/shared/lib/music'
+import {
+  noteParam,
+  transposedKey,
+  transposition,
+  type NoteParam,
+  type SpelledNote,
+} from '@/shared/lib/music'
 import { Button } from '@/shared/ui/primitives/button'
 import { TransposeFields } from '@/widgets/player'
 import { PreviewSystem } from '@/widgets/score-view'
 
 interface TransposeChange {
   transpose?: number
+  tonic?: NoteParam | undefined
   tkey?: false | undefined
   tchords?: false | undefined
 }
@@ -36,13 +43,15 @@ export function TransposePage({
     [piece],
   )
   const preview = useMemo(
-    () => firstSystem(transpose(written, by, applies)),
-    [written, by, applies],
+    () => firstSystem(transpose(written, by, applies, tonic)),
+    [written, by, applies, tonic],
   )
+  const kept = by === played ? tonic : undefined
   const changed = by !== played || applies.key !== signature || applies.chords !== chordSymbols
   const apply = () => {
     onChange({
       transpose: by,
+      tonic: kept && noteParam(kept),
       tkey: applies.key ? undefined : false,
       tchords: applies.chords ? undefined : false,
     })
@@ -50,7 +59,7 @@ export function TransposePage({
   return (
     <div className="flex flex-col gap-4">
       <TransposeFields
-        landing={transposedKey(own, by)}
+        landing={transposedKey(own, by, tonic)}
         by={by}
         home={t(`transpose.own.${piece.kind}`)}
         onBy={setBy}

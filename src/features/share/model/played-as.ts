@@ -8,7 +8,7 @@ import {
 } from '@/entities/piece'
 import type { RememberedView } from '@/entities/views'
 import { isOneOf } from '@/shared/lib'
-import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
+import { noteParam, parseNoteName, TRANSPOSITION_RANGE } from '@/shared/lib/music'
 
 const isSongVersion: (value: unknown) => value is SongVersion = isOneOf(SONG_VERSIONS)
 import type { PlayedAs } from './piece-link'
@@ -21,8 +21,10 @@ function playedAs(_piece: Piece, remembered: RememberedView | undefined): Played
     Number.isInteger(transpose) &&
     transpose >= TRANSPOSITION_RANGE.min &&
     transpose <= TRANSPOSITION_RANGE.max
+  const tonic = typeof remembered?.tonic === 'string' ? parseNoteName(remembered.tonic) : null
   return {
     transpose: read ? transpose : 0,
+    tonic: tonic ? noteParam(tonic) : undefined,
     version: isSongVersion(remembered?.version) ? remembered.version : 'original',
   }
 }
