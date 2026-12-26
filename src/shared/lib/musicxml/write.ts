@@ -465,17 +465,19 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
   for (const span of score.spans ?? []) {
     const s = staves.indexOf(span.staff)
     if (s < 0) continue
-    const events: Layered[] = score.measures.flatMap((measure) =>
-      (measure.staves[span.staff] ?? []).flatMap((voice, v) =>
-        (voice.voice ?? 1) === spanVoice(span)
-          ? voice.events.map((event) => ({
-              number: s * 4 + layerNumber(voice, v),
-              event,
-              length: ticksOf(event.duration, score.meter),
-            }))
-          : [],
-      ),
-    )
+    const layered = (own: boolean): Layered[] =>
+      score.measures.flatMap((measure) =>
+        (measure.staves[span.staff] ?? []).flatMap((voice, v) =>
+          ((voice.voice ?? 1) === spanVoice(span)) === own
+            ? voice.events.map((event) => ({
+                number: s * 4 + layerNumber(voice, v),
+                event,
+                length: ticksOf(event.duration, score.meter),
+              }))
+            : [],
+        ),
+      )
+    const events = layered(true)
     const around = (at: Tick) =>
       events.find(({ event, length }) => event.tick <= at && at < event.tick + length) ??
       events.findLast(({ event }) => event.tick <= at)
@@ -497,6 +499,7 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
       events.find(({ event }) => event.tick >= span.from)
     const end =
       events.find(({ event }) => slurCloses(event, span.to)) ??
+      layered(false).find(({ event }) => event.kind !== 'rest' && slurCloses(event, span.to)) ??
       events.findLast(({ event }) => event.tick <= span.to)
     if (!start || !end || !spanReaches(span, start.event.tick, end.event.tick)) continue
     addEdge(edges, edgeKey(start.number, start.event.tick), { span, stop: false, offset: 0 })
@@ -1410,8 +1413,9 @@ class PartWriter {
     const out: string[] = []
     for (const { span, stop } of edges) {
       if (span.kind !== 'slur' || !stop) continue
-      const number = this.slurNumbers.get(span)
-      if (number === undefined) continue
+      const number = this.slurNumbers.get(span) ?? lowestFree(this.slurNumbers)
+      if (this.slurred.has(span)) this.slurNumbers.delete(span)
+      else this.slurNumbers.set(span, number)
       const at = (span.offset?.slur?.y ?? 0) + (span.offset?.slurTail?.y ?? 0)
       out.push(
         tag('slur', {
@@ -1421,7 +1425,6 @@ class PartWriter {
           'relative-x': tenths((span.offset?.slur?.x ?? 0) + (span.offset?.slurTail?.x ?? 0)),
         }),
       )
-      this.slurNumbers.delete(span)
     }
     return out.join('') + this.slurStarts(edges)
   }
@@ -1431,8 +1434,10 @@ class PartWriter {
     for (const { span, stop } of edges) {
       if (span.kind !== 'slur' || stop || this.slurred.has(span)) continue
       this.slurred.add(span)
-      const number = lowestFree(this.slurNumbers)
-      this.slurNumbers.set(span, number)
+      const reserved = this.slurNumbers.get(span)
+      const number = reserved ?? lowestFree(this.slurNumbers)
+      if (reserved === undefined) this.slurNumbers.set(span, number)
+      else this.slurNumbers.delete(span)
       out.push(
         tag('slur', {
           type: 'start',

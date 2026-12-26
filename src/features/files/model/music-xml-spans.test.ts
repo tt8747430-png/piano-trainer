@@ -58,6 +58,24 @@ describe('slurs and hairpins in MusicXML', () => {
     expect(spansOf(writeDraft(draftOfScore(readMusicXml(again)).draft))).toMatchObject(wanted)
   })
 
+  it('keeps a second voice’s slur that ends on the first voice’s note, in its bar and past it', () => {
+    const music: PieceMusic = {
+      ...SPANNED,
+      staves: [
+        {
+          notes: 'C5/1 D5/1 E5/1 F5/1 v2:E4/1@1 v2:F4/1@2 | G5/4 v2:B4/2@5 v2:C5/2@7 | C5/4',
+          spans: [
+            { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '1' } },
+            { kind: 'slur', voice: 2, from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '3' } },
+            { kind: 'slur', voice: 2, from: { bar: 2, beat: '0' }, to: { bar: 3, beat: '0' } },
+          ],
+        },
+      ],
+    }
+    const again = writeDraft(draftOfScore(readMusicXml(musicXmlOf(music, NAMES))).draft)
+    expect(spansOf(again)).toEqual(spansOf(music))
+  })
+
   it('writes nested slurs, a slur to a rest and hairpins across a barline, and reads them back', () => {
     const xml = musicXmlOf(SPANNED, NAMES)
     expect(xml.match(/<slur type="start"/g)).toHaveLength(3)
