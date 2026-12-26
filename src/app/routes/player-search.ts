@@ -266,10 +266,10 @@ export const EXERCISE_KEPT: readonly (keyof ExerciseSearch & string)[] = [
 ]
 
 const isEditorPanel = isOneOf(EDITOR_PANELS)
-const editorPanelOf = (raw: unknown): Exclude<EditorPanel, 'notation'> | undefined =>
-  isEditorPanel(raw) && raw !== 'notation' ? raw : undefined
+const editorPanelOf = (raw: unknown): Exclude<EditorPanel, 'none'> | undefined =>
+  isEditorPanel(raw) && raw !== 'none' ? raw : undefined
 
-const withPanel = (panel: Exclude<EditorPanel, 'notation'> | undefined) => (panel ? { panel } : {})
+const withPanel = (panel: Exclude<EditorPanel, 'none'> | undefined) => (panel ? { panel } : {})
 
 const EDIT_DEFAULTS: EditSearch = { takes: false, record: false }
 const readEditSearch = (raw: Raw): EditSearch => ({

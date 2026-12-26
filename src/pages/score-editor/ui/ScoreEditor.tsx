@@ -152,13 +152,13 @@ function EditorScreen({
   const roomy = useMediaQuery(ROOMY)
   const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
-  const railPanel: RailPlace = shownPanel ?? 'notation'
+  const railPanel: RailPlace = shownPanel ?? 'none'
   const rail = laptop && !done
   const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH)
-  const [notationsOpen, setNotationsOpen] = useState(roomy || shownPanel === 'none')
+  const [notationsOpen, setNotationsOpen] = useState(roomy || !shownPanel)
   const openNotations = (open: boolean) => {
     setNotationsOpen(open)
-    if (open && !roomy) setSearch({ panel: 'none' })
+    if (open && !roomy) setSearch({ panel: undefined })
   }
   const { folded: keysFolded } = useFoldKeys()
   const [keysHeight, setKeysHeight] = useState(KEYS_HEIGHT)
@@ -296,7 +296,7 @@ function EditorScreen({
                     onClick={() => {
                       const open = shownPanel !== 'properties'
                       if (open && !roomy) setNotationsOpen(false)
-                      setSearch({ panel: open ? 'properties' : 'none' })
+                      setSearch({ panel: open ? 'properties' : undefined })
                     }}
                     className="h-10 shrink-0 gap-1.5 rounded-control border-0 bg-transparent px-2.5 text-sm font-semibold text-foreground shadow-none hover:bg-muted active:scale-100 aria-pressed:bg-chosen aria-pressed:text-foreground [&_svg]:size-4.5"
                   >
@@ -335,7 +335,7 @@ function EditorScreen({
                 panel={railPanel}
                 onPanel={(next) => {
                   if (next !== 'none' && !roomy) setNotationsOpen(false)
-                  setSearch({ panel: next === 'notation' ? undefined : next })
+                  setSearch({ panel: next === 'none' ? undefined : next })
                 }}
                 onNotations={() => openNotations(true)}
                 width={panelWidth}

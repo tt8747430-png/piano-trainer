@@ -18,7 +18,7 @@ export interface EditSearch {
   readonly flow?: FlowId
   readonly credits?: boolean
   readonly staves?: string
-  readonly panel?: Exclude<EditorPanel, 'notation'>
+  readonly panel?: Exclude<EditorPanel, 'none'>
   readonly beside?: LayoutRef
   readonly ver?: string
 }
