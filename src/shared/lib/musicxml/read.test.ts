@@ -241,3 +241,27 @@ describe('readMusicXml instrument changes', () => {
     expect(readMusicXml(DRUM_KIT).parts).toEqual([{ name: 'Drumset', staves: [0] }])
   })
 })
+
+describe('a piece whose file says major and whose title says minor', () => {
+  const bar = (n: number, fifths: number | null, step: string) =>
+    `<measure number="${n}"><attributes><divisions>1</divisions>${
+      fifths === null ? '' : `<key><fifths>${fifths}</fifths><mode>major</mode></key>`
+    }</attributes>${note(step, 3, '')}</measure>`
+  const piece = (title: string) => `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>${title}</work-title></work>
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1">${bar(1, 0, 'E')}${bar(2, 3, 'A')}${bar(3, 0, 'A')}</part>
+</score-partwise>`
+
+  it('opens in the minor, and comes back to it after another key', () => {
+    const read = readMusicXml(piece('Waltz in A minor'))
+    expect(read.key).toMatchObject({ tonic: { letter: 'A' }, minor: true })
+    expect(read.bars[1]?.key).toMatchObject({ tonic: { letter: 'A' }, minor: false })
+    expect(read.bars[2]?.key).toMatchObject({ tonic: { letter: 'A' }, minor: true })
+  })
+
+  it('stays in the major the file states under any other title', () => {
+    expect(readMusicXml(piece('Waltz')).key).toMatchObject({ tonic: { letter: 'C' }, minor: false })
+  })
+})

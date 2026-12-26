@@ -33,6 +33,8 @@ import {
   SWING_MARKS,
   SWING_TEXT,
   inferMinor,
+  keySignature,
+  minorByTitle,
   signatureKey,
   isChurchMode,
   C_MAJOR,
@@ -689,7 +691,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const chords = new Map<Tick, { readonly chord: Chord; readonly look?: ChordLook } | null>()
   const bars: { -readonly [K in keyof ReadBar]?: ReadBar[K] }[] = []
   let key: Key | undefined
-  let modeless: number | undefined
+  let modeless = false
   let tempo: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   let current: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   let tempoText: string | undefined
@@ -846,7 +848,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               else if (!firstKeyed.done) {
                 key = read
                 firstKeyed.done = true
-                if (!textAt(keyElement, 'mode')) modeless = numberAt(keyElement, 'fifths')
+                modeless = !textAt(keyElement, 'mode')
               } else if (p === 0 && index > 0) bar.key = read
               else if (p === 0 && index === 0) key = read
             }
@@ -1228,13 +1230,17 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
 
   const firstBarEnd = (starts[0] ?? 0) + (lengths[0] ?? 0)
   const lastBarStart = starts.at(-1) ?? 0
-  const keyRead =
-    modeless === undefined
-      ? key
-      : signatureKey(
-          modeless,
-          inferMinor(modeless, read, { firstBarEnd, lastBarStart, title: title?.trim() }),
-        )
+  const plainMajor = key && !key.minor && !key.mode && !key.open ? keySignature(key) : undefined
+  const opensMinor =
+    plainMajor !== undefined &&
+    (modeless
+      ? inferMinor(plainMajor, read, { firstBarEnd, lastBarStart, title: title?.trim() })
+      : minorByTitle(plainMajor, title?.trim() ?? '', { notes: read, lastBarStart }))
+  const keyRead = opensMinor ? signatureKey(plainMajor, true) : key
+  if (opensMinor)
+    for (const bar of bars)
+      if (bar?.key && !bar.key.minor && !bar.key.mode && keySignature(bar.key) === plainMajor)
+        bar.key = signatureKey(plainMajor, true)
   return {
     ...(title ? { title: title.trim() } : {}),
     ...(movement ? { movement } : {}),
