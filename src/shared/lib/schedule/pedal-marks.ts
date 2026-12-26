@@ -12,11 +12,12 @@ export function pedalSpans(events: readonly PedalEvent[]): PedalSpan[] {
   const span = (from: NonNullable<typeof down>, to: Tick): PedalSpan =>
     from.level === undefined ? { from: from.tick, to } : { from: from.tick, to, level: from.level }
   for (const { tick, kind, level } of events.toSorted((a, b) => a.tick - b.tick)) {
-    if (kind === 'down' && down === null) down = { tick, level }
-    else if ((kind === 'up' || kind === 'change') && down !== null && tick > down.tick) {
+    if (down === null) {
+      if (kind !== 'up') down = { tick, level }
+    } else if (tick > down.tick) {
       spans.push(span(down, tick))
-      down = kind === 'change' ? { tick, level } : null
-    } else if (kind === 'change' && down === null) down = { tick, level }
+      down = kind === 'up' ? null : { tick, level }
+    }
   }
   if (down !== null) spans.push(span(down, Infinity))
   return spans
