@@ -4,6 +4,7 @@ import { localeReady } from '@/shared/i18n'
 import { selectErrorReports } from '@/entities/settings'
 import { keptRecordingFiles } from '@/entities/recording'
 import { sweepRecordingFiles } from '@/shared/api/audio'
+import { lessonTextsReady } from '@/shared/api/content'
 import { createErrorReports } from '@/shared/lib/error-reports'
 import { App } from './app/App'
 import {
@@ -95,3 +96,4 @@ createRoot(rootElement).render(
 )
 
 void firstScreen.then(() => startContentUpdates(contentUpdates))
+void firstScreen.then(lessonTextsReady).catch(() => undefined)

@@ -10,3 +10,8 @@ declare module 'virtual:content-snapshot' {
   const rows: unknown
   export default rows
 }
+
+declare module 'virtual:lesson-texts' {
+  const rows: unknown
+  export default rows
+}

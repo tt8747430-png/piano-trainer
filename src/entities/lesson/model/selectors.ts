@@ -46,6 +46,7 @@ export const isBundledLesson = (id: string): boolean => BUNDLED_LESSON_IDS.inclu
 
 interface Catalog {
   readonly revision: number
+  readonly bundled: ReturnType<typeof bundledContent>
   readonly lessons: ReadonlyMap<string, Lesson>
   readonly list: readonly Lesson[]
   readonly journeys: readonly Journey[]
@@ -57,8 +58,8 @@ let built: Catalog | undefined
 
 function catalog(): Catalog {
   const kept = keptContent()
-  if (built?.revision === kept.revision) return built
   const bundled = bundledContent()
+  if (built?.revision === kept.revision && built.bundled === bundled) return built
   const read = (id: string) => {
     const parse = (body: unknown) => parseLesson(id, body)
     return kept.read('lesson', id, parse) ?? bundled.read('lesson', id, parse)
@@ -96,6 +97,7 @@ function catalog(): Catalog {
     .sort(byStage)
   built = {
     revision: kept.revision,
+    bundled,
     lessons,
     list: [...lessons.values()],
     journeys,

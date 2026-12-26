@@ -30,6 +30,25 @@ export function bundledContentOf(items: readonly ContentItem[]): BundledContent 
   }
 }
 
-const BUNDLED = bundledContentOf(Array.isArray(snapshot) ? snapshot.filter(isContentItem) : [])
+const itemsOf = (rows: unknown): readonly ContentItem[] =>
+  Array.isArray(rows) ? rows.filter(isContentItem) : []
 
-export const bundledContent = (): BundledContent => BUNDLED
+const FIRST = itemsOf(snapshot)
+let bundled = bundledContentOf(FIRST)
+let arriving: Promise<void> | undefined
+
+export const bundledContent = (): BundledContent => bundled
+
+async function bringLessonTexts(): Promise<void> {
+  const { default: rows } = await import('virtual:lesson-texts')
+  const texts = new Map(itemsOf(rows).map((item) => [keyOf(item.kind, item.id), item]))
+  bundled = bundledContentOf(FIRST.map((item) => texts.get(keyOf(item.kind, item.id)) ?? item))
+}
+
+export function lessonTextsReady(): Promise<void> {
+  arriving ??= bringLessonTexts().catch((thrown: unknown) => {
+    arriving = undefined
+    throw thrown
+  })
+  return arriving
+}

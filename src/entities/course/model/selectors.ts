@@ -32,6 +32,7 @@ export const isBundledCourse = (id: string): boolean => BUNDLED_COURSE_IDS.inclu
 
 interface Catalog {
   readonly revision: number
+  readonly bundled: ReturnType<typeof bundledContent>
   readonly courses: readonly Course[]
   readonly index: ReadonlyMap<string, Course>
   readonly stageOfPiece: ReadonlyMap<PieceId, Stage>
@@ -45,8 +46,8 @@ const readOrder = (): CourseOrder | undefined =>
 
 function catalog(): Catalog {
   const kept = keptContent()
-  if (built?.revision === kept.revision) return built
   const bundled = bundledContent()
+  if (built?.revision === kept.revision && built.bundled === bundled) return built
   const lessonOf = (courseId: string, id: string): Lesson | undefined => {
     const parse = (body: unknown) => parseLesson(id, body)
     const rowId = `${courseId}/${id}`
@@ -86,6 +87,7 @@ function catalog(): Catalog {
   const courses = inCourseOrder(listed, readOrder())
   built = {
     revision: kept.revision,
+    bundled,
     courses,
     index: new Map(courses.map((course) => [course.id, course])),
     stageOfPiece: new Map(

@@ -1,4 +1,5 @@
 import { type NetResult } from '../network'
+import { lessonTextsReady } from './bundled'
 
 const CONTENT_KINDS = [
   'piece',
@@ -29,5 +30,16 @@ export interface ContentPort {
 const ON_DEVICE: NetResult<void> = { ok: true, value: undefined }
 
 export function filesContent(): ContentPort {
-  return { has: () => true, ensure: async () => ON_DEVICE }
+  return {
+    has: () => true,
+    ensure: async (kind) => {
+      if (kind !== 'lesson') return ON_DEVICE
+      try {
+        await lessonTextsReady()
+        return ON_DEVICE
+      } catch {
+        return { ok: false, reason: 'offline' }
+      }
+    },
+  }
 }

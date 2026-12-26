@@ -1,4 +1,4 @@
-export { bundledContent } from './bundled'
+export { bundledContent, lessonTextsReady } from './bundled'
 export { contentOfKind, perContentRevision } from './catalog'
 export {
   createBrowserContentCache,

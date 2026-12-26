@@ -23,7 +23,9 @@ import {
   CONTENT_SNAPSHOT_FILE,
   CONTENT_SNAPSHOT_FIXTURE,
   CONTENT_SNAPSHOT_MODULE,
+  LESSON_TEXTS_MODULE,
 } from './src/shared/api/content/snapshot-file.ts'
+import { splitSnapshot } from './src/shared/api/content/split-snapshot.ts'
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
@@ -174,8 +176,9 @@ function requireBackendEnv(): Plugin {
   }
 }
 
+const CONTENT_MODULES = [CONTENT_SNAPSHOT_MODULE, LESSON_TEXTS_MODULE]
+
 function contentSnapshot(): Plugin {
-  const loaded = `\0${CONTENT_SNAPSHOT_MODULE}`
   const file = fromRoot(`./${CONTENT_SNAPSHOT_FILE}`)
   let test = false
   return {
@@ -184,17 +187,19 @@ function contentSnapshot(): Plugin {
       test = mode === 'test'
     },
     resolveId(id) {
-      if (id !== CONTENT_SNAPSHOT_MODULE) return undefined
-      return test ? fromRoot(`./${CONTENT_SNAPSHOT_FIXTURE}`) : loaded
+      if (!CONTENT_MODULES.includes(id)) return undefined
+      return test ? fromRoot(`./${CONTENT_SNAPSHOT_FIXTURE}`) : `\0${id}`
     },
     load(id) {
-      if (id !== loaded) return undefined
+      if (!CONTENT_MODULES.some((name) => id === `\0${name}`)) return undefined
       if (!existsSync(file))
         this.error(
           `${CONTENT_SNAPSHOT_FILE} is missing: run npm run content to pull the published content.`,
         )
       this.addWatchFile(file)
-      return `export default JSON.parse(${JSON.stringify(readFileSync(file, 'utf8'))})`
+      const { first, lessonTexts } = splitSnapshot(JSON.parse(readFileSync(file, 'utf8')))
+      const rows = id === `\0${LESSON_TEXTS_MODULE}` ? lessonTexts : first
+      return `export default JSON.parse(${JSON.stringify(JSON.stringify(rows))})`
     },
   }
 }
