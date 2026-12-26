@@ -235,6 +235,35 @@ function markText(element: XmlElement | undefined): string {
 const BEAT_MARK = /[\uE000-\uF8FF♩♪=]|\uD834[\uDD5D-\uDD61]/
 const PRINTED_SPEED = /=\s*(c\.\s*)?(\d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?)/
 
+const SHOWN_NUMBERS = ['actual', 'both', 'none']
+const TUPLET_SIDES = ['above', 'below']
+
+const BRACKETED_ACCIDENTALS: Readonly<Record<string, string>> = {
+  'flat-flat': 'accidentalDoubleFlat',
+  flat: 'accidentalFlat',
+  natural: 'accidentalNatural',
+  sharp: 'accidentalSharp',
+  'double-sharp': 'accidentalDoubleSharp',
+}
+
+function tupletLookOf(start: XmlElement | undefined): string {
+  const number = SHOWN_NUMBERS.indexOf(start?.attrs['show-number'] ?? '')
+  const side = TUPLET_SIDES.indexOf(start?.attrs.placement ?? '')
+  return [
+    side < 0 ? '' : text('direction', side + 1),
+    number > 0 ? text('numberType', number) : '',
+    start?.attrs.bracket === 'no' ? text('bracketType', 2) : '',
+  ].join('')
+}
+
+function bracketedAccidental(note: XmlElement): string {
+  const accidental = childOf(note, 'Accidental')
+  if (!accidental || textAt(accidental, 'bracket') !== '1' || isHidden(accidental)) return ''
+  const subtype = textAt(accidental, 'subtype')
+  const name = Object.entries(BRACKETED_ACCIDENTALS).find(([, each]) => each === subtype)?.[0]
+  return name ? text('accidental', name, { parentheses: 'yes' }) : ''
+}
+
 function tempoSaid(element: XmlElement | undefined) {
   const walk = (node: XmlElement | string): string =>
     typeof node === 'string' ? node : node.name === 'sym' ? '=' : node.children.map(walk).join('')
@@ -734,6 +763,7 @@ function voiceEvents(
       ({ from, to }) => !before({ bar, at: moment }, from) && before({ bar, at: moment }, to),
     )?.shift ?? 0
   let twoNoteTremolo: string | undefined
+  let tupletStart = ''
   const events: VoiceEvent[] = []
   let at = ZERO
   let tuplet: { actual: number; normal: number; base: string | undefined } | undefined
@@ -767,6 +797,12 @@ function voiceEvents(
           normal: numberAt(element, 'normalNotes') ?? 2,
           base: textAt(element, 'baseNote'),
         }
+        tupletStart = tag('tuplet', {
+          type: 'start',
+          'show-number': SHOWN_NUMBERS[numberAt(element, 'numberType') ?? 0],
+          bracket: textAt(element, 'bracketType') === '2' ? 'no' : undefined,
+          placement: TUPLET_SIDES[(numberAt(element, 'direction') ?? 0) - 1],
+        })
         break
       case 'endTuplet':
         tuplet = undefined
@@ -945,13 +981,15 @@ function voiceEvents(
               tuplet.base ? text('normal-type', tuplet.base) : '',
             )
           : ''
-        const tail = [
-          text('voice', number),
-          measureRest ? '' : text('type', type),
-          ...Array.from({ length: measureRest ? 0 : dots }, () => '<dot/>'),
-          timeModification,
-          text('staff', staff),
-        ].join('')
+        const tailWith = (accidental: string) =>
+          [
+            text('voice', number),
+            measureRest ? '' : text('type', type),
+            ...Array.from({ length: measureRest ? 0 : dots }, () => '<dot/>'),
+            accidental,
+            timeModification,
+            text('staff', staff),
+          ].join('')
         if (element.name === 'Rest') {
           stopsHere(false)
           events.push({
@@ -962,9 +1000,11 @@ function voiceEvents(
               {},
               tag('rest', { measure: measureRest ? 'yes' : undefined }),
               text('duration', divisionsOf(length)),
-              tail,
+              tailWith(''),
+              tupletStart ? tag('notations', {}, tupletStart) : '',
             ),
           })
+          tupletStart = ''
         } else {
           const notes = childrenOf(element, 'Note')
           const lyrics = childrenOf(element, 'Lyrics')
@@ -1006,6 +1046,7 @@ function voiceEvents(
               return [tag('slur', { type, number: slurNumber })]
             })
           const chordMarks = [
+            tupletStart,
             ...slurTags('stop'),
             ...slurTags('start'),
             articulations.length > 0 ? tag('articulations', {}, ...articulations) : '',
@@ -1041,6 +1082,7 @@ function voiceEvents(
           }
           const ornamentXml = ornaments.length > 0 ? tag('ornaments', {}, ...ornaments) : ''
           fermata = false
+          tupletStart = ''
           const xml = notes
             .map((note, index) => {
               const pitch = numberAt(note, 'pitch') ?? 60
@@ -1070,7 +1112,7 @@ function voiceEvents(
                 text('duration', divisionsOf(length)),
                 ties.stop ? tag('tie', { type: 'stop' }) : '',
                 ties.start ? tag('tie', { type: 'start' }) : '',
-                tail,
+                tailWith(bracketedAccidental(note)),
                 notations ? tag('notations', {}, notations) : '',
                 index === 0 ? lyrics.map(lyricXml).join('') + stops : '',
               )
@@ -1153,7 +1195,15 @@ interface MscxEvent {
   rest: boolean
   measureRest: boolean
   tuplet?: { actual: number; normal: number }
-  notes: { pitch: number; tpc: number; tieStart: boolean; tieStop: boolean; finger?: string }[]
+  tupletLook: string
+  notes: {
+    pitch: number
+    tpc: number
+    tieStart: boolean
+    tieStop: boolean
+    finger?: string
+    bracketed?: string
+  }[]
   articulations: string[]
   fermata: boolean
 
@@ -1626,6 +1676,11 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
           const finger = textOf(
             inNotations('technical').flatMap((holder) => childrenOf(holder, 'fingering'))[0],
           )
+          const accidental = childOf(element, 'accidental')
+          const bracketed =
+            accidental?.attrs.parentheses === 'yes' && accidental.attrs.cautionary !== 'yes'
+              ? BRACKETED_ACCIDENTALS[textOf(accidental)]
+              : undefined
           const note = pitch
             ? {
                 pitch:
@@ -1637,6 +1692,7 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
                 tieStart: ties.some((tie) => tie.attrs.type === 'start'),
                 tieStop: ties.some((tie) => tie.attrs.type === 'stop'),
                 ...(finger ? { finger } : {}),
+                ...(bracketed ? { bracketed } : {}),
               }
             : undefined
           if (childOf(element, 'grace')) {
@@ -1677,6 +1733,9 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
             rest: !note,
             measureRest,
             ...(tuplet ? { tuplet } : {}),
+            tupletLook: tupletLookOf(
+              inNotations('tuplet').find((each) => each.attrs.type === 'start'),
+            ),
             notes: note ? [note] : [],
             articulations: inNotations('articulations').flatMap((holder) =>
               holder.children.flatMap((child) =>
@@ -2038,6 +2097,7 @@ function barMscx(
             text('normalNotes', event.tuplet.normal),
             text('actualNotes', event.tuplet.actual),
             text('baseNote', event.type),
+            event.tupletLook,
             tag('Number', {}, text('style', 'tuplet'), text('text', event.tuplet.actual)),
           ),
         )
@@ -2171,6 +2231,15 @@ function eventMscx(event: MscxEvent, voice: number): string {
         {},
         to ? tag('Spanner', { type: 'Tie' }, '<Tie/>', tag('next', {}, location(here, to))) : '',
         from ? tag('Spanner', { type: 'Tie' }, tag('prev', {}, location(here, from))) : '',
+        note.bracketed
+          ? tag(
+              'Accidental',
+              {},
+              text('bracket', 1),
+              text('role', 1),
+              text('subtype', note.bracketed),
+            )
+          : '',
         note.finger ? tag('Fingering', {}, text('text', note.finger)) : '',
         text('pitch', note.pitch),
         text('tpc', note.tpc),

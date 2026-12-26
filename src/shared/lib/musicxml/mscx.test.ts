@@ -389,3 +389,27 @@ describe('text, fermatas and slurs through MuseScore', () => {
     expect(again.spans).toEqual(first.spans)
   })
 })
+
+describe('tuplets and accidentals through MuseScore', () => {
+  it('leaves an automatic reminder accidental to the program that opens the file', () => {
+    const { again } = throughMuseScore(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>1</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${quarter('F', '<accidental cautionary="yes" parentheses="yes">natural</accidental>')}</measure></part></score-partwise>`,
+    )
+    expect(again.notes[0]?.courtesy).toBeUndefined()
+  })
+
+  it('keeps an unusual tuplet’s ratio and sides, and an accidental in brackets', () => {
+    const five = (step: string, at: 'start' | 'stop' | '') =>
+      `<note><pitch><step>${step}</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>16th</type>${step === 'F' ? '<accidental parentheses="yes">natural</accidental>' : ''}<time-modification><actual-notes>5</actual-notes><normal-notes>2</normal-notes><normal-type>16th</normal-type></time-modification>${at ? `<notations><tuplet type="${at}"${at === 'start' ? ' show-number="both" bracket="no" placement="below"' : ''}/></notations>` : ''}</note>`
+    const { first, again } = throughMuseScore(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>40</divisions><time><beats>1</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${five('C', 'start')}${five('D', '')}${five('F', '')}${five('G', '')}${five('A', 'stop')}</measure></part></score-partwise>`,
+    )
+    expect(first.notes[0]?.marks).toMatchObject({
+      ratio: { num: 5, numbase: 2 },
+      tupletNoBracket: true,
+      tupletSide: 'below',
+    })
+    expect(first.notes[2]?.courtesy).toBe(true)
+    expect(again.notes).toEqual(first.notes)
+  })
+})
