@@ -6,7 +6,7 @@ import { isExerciseId, exerciseOf, type ExerciseChoice, type Exercise } from '@/
 import { useProgressStoreApi } from '@/entities/progress'
 import { recordExercised } from '@/features/progress'
 import { localText, useKeyName, useLocale, useScaleName } from '@/shared/i18n'
-import { cn, useUp, useSetSearch } from '@/shared/lib'
+import { useUp, useSetSearch } from '@/shared/lib'
 import { pitchClassOf, printedChord, type SpelledNote } from '@/shared/lib/music'
 import { exercisePatch, type ExerciseSearch } from '../model/exercise-search'
 import { nextKey } from '../model/next-key'
@@ -108,33 +108,21 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       place={place}
       tempoInfo={{ name: t('tempoLadder.label'), text: t('tempoLadder.info') }}
       music={
-        <div
-          className={cn(
-            'score-fades flex w-full flex-col [--float-room:--spacing(1.5)] landscape-phone:block landscape-phone:h-[calc(100dvh-15.5rem)] landscape-phone:[--float-room:0px]',
-            view.mode === 'rhythm' &&
-              'max-h-[max(10.5rem,calc(100dvh-29.5rem))] lg:max-h-[max(10.5rem,calc(100dvh-35.5rem))] short-window:max-h-[max(8rem,calc(100dvh-27.25rem))]',
-            view.mode === 'wait' &&
-              'max-h-[max(17rem,calc(100dvh-26.25rem))] short-window:max-h-[max(8rem,calc(100dvh-21.25rem))]',
-            view.mode === 'listen' &&
-              'max-h-[max(17rem,calc(100dvh-22.5rem))] short-window:max-h-[max(8rem,calc(100dvh-20rem))]',
-          )}
-        >
-          <SheetMusic
-            view={RUN_SHEET}
-            title=""
-            performance={performance}
-            headings={NO_HEADINGS}
-            current={player.practice.state.beatGroup}
-            loop={player.loop}
-            playing={playing}
-            fingers={player.fingers}
-            names={player.names}
-            positions={player.positions}
-            muted={player.muted}
-            onJump={player.practice.jumpToBeatGroup}
-            onLoopChange={player.setLoop}
-          />
-        </div>
+        <SheetMusic
+          view={RUN_SHEET}
+          title=""
+          performance={performance}
+          headings={NO_HEADINGS}
+          current={player.practice.state.beatGroup}
+          loop={player.loop}
+          playing={playing}
+          fingers={player.fingers}
+          names={player.names}
+          positions={player.positions}
+          muted={player.muted}
+          onJump={player.practice.jumpToBeatGroup}
+          onLoopChange={player.setLoop}
+        />
       }
       next={
         goOn ? (

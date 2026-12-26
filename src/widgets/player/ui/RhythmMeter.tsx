@@ -53,14 +53,14 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
   return (
     <figure
       className={cn(
-        'flex flex-col items-center gap-1 landscape-phone:flex-row landscape-phone:justify-center landscape-phone:gap-3',
+        'flex flex-col items-center gap-1 landscape-phone:flex-row short-window:flex-row landscape-phone:justify-center short-window:justify-center landscape-phone:gap-3 short-window:gap-3',
         className,
       )}
       aria-label={t('rhythm.meter')}
     >
       <svg
         viewBox="0 0 240 124"
-        className="h-auto w-56 landscape-phone:w-28 landscape-phone:shrink-0 lg:w-64"
+        className="h-auto w-56 landscape-phone:w-28 short-window:w-28 landscape-phone:shrink-0 short-window:shrink-0 lg:w-64"
         aria-hidden
       >
         <path
@@ -133,7 +133,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
           x={point(-SWING_DEG, R).x}
           y={CY + 10}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px] font-semibold landscape-phone:hidden"
+          className="fill-muted-foreground text-[11px] font-semibold landscape-phone:hidden short-window:hidden"
         >
           {t('rhythm.verdict.early')}
         </text>
@@ -141,7 +141,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
           x={point(SWING_DEG, R).x}
           y={CY + 10}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px] font-semibold landscape-phone:hidden"
+          className="fill-muted-foreground text-[11px] font-semibold landscape-phone:hidden short-window:hidden"
         >
           {t('rhythm.verdict.late')}
         </text>
@@ -158,7 +158,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
             </span>
           </>
         ) : (
-          <span className="pb-1 text-center text-subhead font-normal text-balance text-muted-foreground landscape-phone:pb-0 landscape-phone:text-footnote landscape-phone:leading-tight">
+          <span className="pb-1 text-center text-subhead font-normal text-balance text-muted-foreground landscape-phone:pb-0 short-window:pb-0 landscape-phone:text-footnote short-window:text-footnote landscape-phone:leading-tight short-window:leading-tight">
             {t('rhythm.ready')}
           </span>
         )}

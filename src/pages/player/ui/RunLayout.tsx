@@ -3,7 +3,7 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PinnedKeyboard, useLaptopKeysPx } from '@/features/playback'
-import { LANDSCAPE_PHONE, LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
+import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
@@ -175,7 +175,7 @@ export function RunLayout({
       </div>
     )
   return (
-    <div className="flex min-h-screen-free flex-col">
+    <div className={cn('flex flex-col', music ? 'h-screen-free' : 'min-h-screen-free')}>
       <ScreenHeader
         title={title}
         back={<RoundButton label={t('common:close')} icon={X} onClick={onClose} />}
@@ -192,33 +192,40 @@ export function RunLayout({
           </div>
         }
       />
-      <div className="flex flex-1 flex-col gap-4 pt-1 pb-[var(--over-docked,0px)] md:justify-center landscape-phone:justify-start lg:-mb-8 lg:items-center lg:pt-2">
-        <div className="flex w-full flex-col gap-4 lg:max-w-[73.5625rem] lg:gap-2">
-          {music ?? <RunChords chords={shownNotes} />}
-          <div className="flex flex-col gap-4 lg:gap-2 landscape-phone:flex-row landscape-phone:items-center landscape-phone:*:min-w-0 landscape-phone:*:flex-1 short-window:flex-row short-window:items-center short-window:gap-6 short-window:*:min-w-0 short-window:*:flex-1">
-            {waits ? <WaitLine feedback={player.feedback} /> : null}
-            {rhythm ? <RhythmMeter run={practice.rhythm} /> : null}
+      <div className="mx-auto flex w-full max-w-[73.5625rem] shrink-0 flex-col gap-2 pt-1 pb-2">
+        <div className="flex min-h-9 items-center gap-4">
+          {waits ? <WaitLine feedback={player.feedback} className="min-w-0 flex-1" /> : null}
+          <div className="ms-auto flex shrink-0 items-center gap-3">
             {place === null ? null : (
-              <div className="flex items-center gap-3">
-                <ProgressBar
-                  done={place.at}
-                  total={place.of}
-                  label={where}
-                  said={where}
-                  className="h-2 min-h-2"
-                />
-                <span
-                  aria-hidden
-                  className="shrink-0 text-sm/[normal] text-muted-foreground tabular-nums"
-                >
-                  {where}
-                </span>
-                {next}
-              </div>
+              <span aria-hidden className="text-sm/[normal] text-muted-foreground tabular-nums">
+                {where}
+              </span>
             )}
+            {next}
           </div>
         </div>
+        {place === null ? null : (
+          <div className="flex">
+            <ProgressBar
+              done={place.at}
+              total={place.of}
+              label={where}
+              said={where}
+              className="h-1 min-h-1"
+            />
+          </div>
+        )}
+        {rhythm ? <RhythmMeter run={practice.rhythm} /> : null}
       </div>
+      {music ? (
+        <div className="mx-auto -mb-(--foot-pad) min-h-0 w-full max-w-[73.5625rem] flex-1 [--float-room:calc(var(--over-docked,0px)+1.25rem)] landscape-phone:[--float-room:0px]">
+          {music}
+        </div>
+      ) : (
+        <div className="mx-auto flex w-full max-w-[73.5625rem] flex-1 flex-col justify-center pb-(--over-docked,0px)">
+          <RunChords chords={shownNotes} />
+        </div>
+      )}
       {rhythm ? (
         <Docked bleed className="lg:shadow-[0_-1px_0_var(--color-hairline)]">
           <TapPad

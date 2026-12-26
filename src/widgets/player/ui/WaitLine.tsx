@@ -27,15 +27,23 @@ function lineOf(feedback: WaitFeedback, t: TFunction<'player'>, spell: NoteSpell
   }
 }
 
-export function WaitLine({ feedback }: { feedback: WaitFeedback | null }) {
+export function WaitLine({
+  feedback,
+  className,
+}: {
+  feedback: WaitFeedback | null
+  className?: string
+}) {
   const { t } = useTranslation('player')
   const spell = useNoteSpelling()
   return (
-    <div className={cn('flex items-center justify-center', feedback && 'min-h-11')}>
+    <div
+      className={cn('flex items-center', className ?? cn('justify-center', feedback && 'min-h-11'))}
+    >
       <p
         aria-live="polite"
         className={cn(
-          'text-center text-lg font-semibold text-balance landscape-phone:text-base landscape-phone:leading-tight',
+          'text-lg font-semibold text-balance landscape-phone:text-base landscape-phone:leading-tight',
           (feedback?.kind === 'not' || feedback?.kind === 'octave') && 'text-destructive',
         )}
       >

@@ -881,10 +881,11 @@
 }
 @utility min-h-screen-free {
   --foot-pad: --spacing(6);
-  min-height: calc(
+  --screen-free: calc(
     100dvh - max(--spacing(4), env(safe-area-inset-top)) - var(--foot-pad) - var(--nav-bar) -
       var(--docked, 0px) - var(--floating-foot)
   );
+  min-height: var(--screen-free);
   @variant landscape-phone {
     --foot-pad: --spacing(4);
   }
@@ -892,25 +893,9 @@
     --foot-pad: --spacing(12);
   }
 }
-@property --fade-below {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-@keyframes fade-below {
-  from {
-    --fade-below: 2rem;
-  }
-}
-@utility score-fades {
-  & [data-slot='score-lines'] {
-    @supports (animation-timeline: scroll()) {
-      mask-image: linear-gradient(to top, transparent, black var(--fade-below));
-      animation: fade-below linear both;
-      animation-timeline: scroll(self);
-      animation-range: calc(100% - 2rem) 100%;
-    }
-  }
+@utility h-screen-free {
+  @apply min-h-screen-free;
+  height: var(--screen-free);
 }
 @utility board-screen {
   &:has([data-slot='trainer-board']) {
