@@ -180,7 +180,7 @@ export function RunLayout({
         settings={
           <div className="flex items-center gap-2">
             {view.mode === 'listen' ? null : (
-              <span className="flex h-8 items-center rounded-pill bg-muted px-3 text-footnote font-semibold whitespace-nowrap">
+              <span className="flex h-8 items-center rounded-pill bg-muted px-3 text-footnote font-semibold whitespace-nowrap narrow-phone:sr-only">
                 {t(`player:modes.${view.mode}.name`)}
               </span>
             )}
