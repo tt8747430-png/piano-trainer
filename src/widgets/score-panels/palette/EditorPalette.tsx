@@ -619,7 +619,8 @@ function PopoverKey({
 const ZONE_KEY =
   'relative flex h-15 w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1 leading-none whitespace-nowrap text-foreground transition-colors duration-quick ease-out select-none hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3'
 
-const ZONE_FACE = 'grid h-7 w-full place-items-center leading-none'
+const ZONE_FACE =
+  'grid h-7 w-full grid-rows-[--spacing(7)] place-items-center leading-none *:data-[slot=smufl-glyph]:size-11'
 const ZONE_NAME = 'font-sans text-xs/[1.2] font-medium'
 
 const STARTS_GROUP: readonly PaletteCategory[] = ['dynamics', 'repeats', 'techniques', 'comments']
