@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] The same 64 pages in Russian at the largest text
-- Reached: Both languages fit at the largest text on 64 pages; running the full suite on this version
-- Checklist: Fit Russian pages at the largest text
-- Steps: Sweep all pages in Russian at 200% text (100%); Fix what is cut off (100%); Run the full suite once (0%)
+- Item: [screens-afresh] Sheets and menus at the largest text, both languages
+- Reached: Suite clean on 88ef7fa42 (2881 passed): ready for main, waits only for the owner's yes
+- Checklist: Check sheets and menus at large text
+- Steps: Open every sheet and menu at 200% text (0%); Fix what is cut off (0%); Look at them again (0%)
 
 ## The owner's asks, verbatim (open)
 
