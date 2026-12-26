@@ -56,8 +56,8 @@ export function TrainerRunView({
         ].join(' · ')
       : null
   return (
-    <div className="flex flex-1 flex-col gap-4 landscape-phone:gap-2">
-      <div className="flex min-h-11 items-center justify-between gap-3 landscape-phone:-mt-2 landscape-phone:min-h-8">
+    <div className="flex flex-1 flex-col gap-4 landscape-phone:gap-2 short-window:gap-2">
+      <div className="flex min-h-11 items-center justify-between gap-3 landscape-phone:-mt-2 landscape-phone:min-h-8 short-window:-mt-2 short-window:min-h-8">
         <div className="flex min-w-0 items-center gap-3">
           <p className="flex flex-col text-sm large-text:text-[4.5vw] large-text:leading-snug text-muted-foreground tabular-nums sm:flex-row sm:gap-3">
             <span>
@@ -74,7 +74,7 @@ export function TrainerRunView({
         <Button
           variant="link"
           className={cn(
-            'px-0 large-text:text-[5vw] landscape-phone:-my-1.5',
+            'px-0 large-text:text-[5vw] landscape-phone:-my-1.5 short-window:-my-1.5',
             answered.length === 0 && 'invisible',
           )}
           aria-hidden={answered.length === 0 ? true : undefined}
@@ -90,7 +90,7 @@ export function TrainerRunView({
           total={rounds}
           label={t('progress', { n: trainer.number, total: rounds })}
           said={t('progress', { n: trainer.number, total: rounds })}
-          className="-mt-2 h-2 min-h-2 flex-none"
+          className="-mt-2 short-window:mt-0 h-2 min-h-2 flex-none"
         />
       ) : null}
       <TrainerBoard trainer={trainer} asks={asks} />

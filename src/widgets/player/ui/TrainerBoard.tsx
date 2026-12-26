@@ -185,12 +185,12 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     <section
       ref={board}
       data-slot="trainer-board"
-      className="flex min-h-0 flex-1 flex-col gap-3 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] landscape-phone:gap-x-4 landscape-phone:gap-y-2"
+      className="flex min-h-0 flex-1 flex-col gap-3 short-window:gap-2 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] landscape-phone:gap-x-4 landscape-phone:gap-y-2"
     >
       <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
         <div
           className={cn(
-            'my-auto flex flex-col gap-3 py-2 landscape-phone:gap-2 landscape-phone:py-0',
+            'my-auto flex flex-col gap-3 py-2 short-window:gap-2 short-window:py-0 landscape-phone:gap-2 landscape-phone:py-0',
             staffed &&
               'landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:content-center landscape-phone:gap-x-4',
           )}
@@ -219,7 +219,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                   verdictAtop && 'landscape-phone:opacity-0',
                   building
                     ? 'text-5xl leading-[1.0625] large-text:text-[13vw] landscape-phone:text-3xl'
-                    : 'text-2xl sm:text-4xl large-text:text-[8vw] landscape-phone:text-xl',
+                    : 'text-2xl sm:text-4xl short-window:text-2xl large-text:text-[8vw] landscape-phone:text-xl',
                 )}
               >
                 {heading}
@@ -282,7 +282,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
           <div
             aria-live="polite"
             className={cn(
-              'flex min-h-29 lg:min-h-14 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
+              'flex min-h-29 lg:min-h-14 short-window:min-h-7 short-window:flex-row short-window:flex-wrap short-window:justify-center short-window:gap-x-3 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
               verdictAtop && 'landscape-phone:contents',
             )}
           >
@@ -322,7 +322,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         </span>
       ) : null}
 
-      <div className="mt-auto flex flex-col gap-3 lg:flex-col-reverse landscape-phone:contents">
+      <div className="mt-auto flex flex-col gap-3 short-window:gap-2 lg:flex-col-reverse landscape-phone:contents">
         <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
           <LiveKeyboard
             range={round}
@@ -355,7 +355,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
           {action === null && !choosing ? null : (
             <Button
               ref={primary}
-              className={cn(FOOT, MAIN)}
+              className={cn(FOOT, MAIN, !builds && 'lg:me-auto')}
               disabled={action === null}
               aria-describedby={choosing && selected.length === 0 ? checkHint : undefined}
               onClick={action ?? undefined}

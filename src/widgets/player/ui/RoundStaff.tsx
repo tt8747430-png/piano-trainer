@@ -4,12 +4,12 @@ import type { StaffQuestion } from './staff-question'
 import { C_MAJOR, placeChord, TICKS_PER_BEAT, writtenName } from '@/shared/lib/music'
 import { notate, singleStaff, type StaffId, type TimedMusic } from '@/shared/lib/notation'
 import { chordBars, noteLine } from '@/shared/lib/schedule'
-import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { cn, LANDSCAPE_PHONE, LAPTOP, SHORT_WINDOW, useMediaQuery } from '@/shared/lib'
 import { LazyScoreView } from '@/shared/ui'
 
 const WHOLE_BAR = 4 * TICKS_PER_BEAT
 const LAPTOP_SCALE = 1.5
-const SIDEWAYS_GRAND_SCALE = 0.6
+const LOW_GRAND_SCALE = 0.6
 
 function staffOf(question: StaffQuestion): { clef: StaffId | undefined; music: TimedMusic } {
   switch (question.mode) {
@@ -99,6 +99,7 @@ export function RoundStaff({
 }) {
   const { t } = useTranslation('music')
   const laptop = useMediaQuery(LAPTOP)
+  const short = useMediaQuery(SHORT_WINDOW)
   const sideways = useMediaQuery(LANDSCAPE_PHONE)
   const { clef, score } = useMemo(() => {
     const staff = staffOf(question)
@@ -107,13 +108,16 @@ export function RoundStaff({
   return (
     <figure
       aria-label={hidden ? undefined : t('sheet.label')}
-      className="relative card self-stretch px-4 py-2 sm:self-center landscape-phone:py-1"
+      className="relative card self-stretch px-4 py-2 sm:self-center landscape-phone:py-1 short-window:py-1"
     >
       <div aria-hidden={hidden} className={cn('flex justify-center', hidden && 'invisible')}>
         <LazyScoreView
           score={score}
           staff={clef}
-          scale={(clef ? 1 : sideways ? SIDEWAYS_GRAND_SCALE : 0.8) * (laptop ? LAPTOP_SCALE : 1)}
+          scale={
+            (clef ? 1 : sideways || (laptop && short) ? LOW_GRAND_SCALE : 0.8) *
+            (laptop && !short ? LAPTOP_SCALE : 1)
+          }
         />
       </div>
       {hidden ? (
