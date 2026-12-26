@@ -29,7 +29,12 @@ export function JamTiles({
   return (
     <ol
       aria-label={label ?? t('jam.played')}
-      className={cn('grid gap-2', COLUMNS[columns], 'large-text:grid-cols-3')}
+      className={cn(
+        'grid gap-2',
+        COLUMNS[columns],
+        'large-text:grid-cols-3',
+        grows && 'large-text:[&>:nth-last-child(n+4)]:hidden',
+      )}
     >
       {bars.map((bar, index) => {
         const chord = bar.asked ?? bar.played
