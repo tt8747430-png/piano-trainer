@@ -10,7 +10,13 @@ import { NextMark } from './NextMark'
 import { continueStep, courseProgress } from '@/features/progress'
 import { useCourseLine } from './use-course-line'
 
-const SHOWN = 5
+const FILLS_ONE_ROW = [
+  'flex',
+  'flex',
+  'flex',
+  'flex lg:@max-[47rem]:hidden',
+  'flex lg:@max-[59rem]:hidden',
+] as const
 
 function useCoverState() {
   const { t } = useTranslation('learn')
@@ -73,7 +79,7 @@ export function CourseCovers() {
   const first = all.find((course) => course.id === current)
   const shown = [...(first ? [first] : []), ...all.filter((course) => course !== first)].slice(
     0,
-    SHOWN,
+    FILLS_ONE_ROW.length,
   )
   return (
     <Group
@@ -84,17 +90,19 @@ export function CourseCovers() {
       className="min-w-0"
       action={<SeeAll label={t('seeAll')} render={<Link to="/courses" />} />}
     >
-      <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] lg:gap-4 lg:overflow-visible lg:px-0">
-        {shown.map((course) => (
-          <li key={course.id} className="flex">
-            <CourseCover
-              course={course}
-              current={course.id === current}
-              state={stateOf(course, learned)}
-            />
-          </li>
-        ))}
-      </ul>
+      <div className="@container min-w-0">
+        <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] lg:gap-4 lg:overflow-visible lg:px-0">
+          {shown.map((course, index) => (
+            <li key={course.id} className={FILLS_ONE_ROW[index]}>
+              <CourseCover
+                course={course}
+                current={course.id === current}
+                state={stateOf(course, learned)}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
     </Group>
   )
 }
