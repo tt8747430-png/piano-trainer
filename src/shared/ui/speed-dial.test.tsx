@@ -21,8 +21,8 @@ it('clears the message that would lie over its actions', async () => {
       <Toaster />
     </>,
   )
-  toast.add({ title: 'Moved to Evening: 2' })
-  const message = page.getByText('Moved to Evening: 2').first()
+  toast.add({ title: '2 moved to Evening' })
+  const message = page.getByText('2 moved to Evening').first()
   await expect.element(message).toBeVisible()
   await page.getByRole('button', { name: 'New', exact: true }).click()
   await expect.element(message, { timeout: 1500 }).not.toBeInTheDocument()
