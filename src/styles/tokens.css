@@ -395,7 +395,7 @@
   --radius-tile: calc(var(--radius) - 4px);
   --radius-thumb: calc(var(--radius) - 2px);
   --radius-keys: calc(var(--radius) + 8px);
-  --radius-mark: calc(var(--radius) - 8px);
+  --radius-mark: calc(var(--radius) / 3);
   --radius-xs: var(--radius-control);
   --radius-sm: var(--radius-control);
   --radius-md: var(--radius-control);

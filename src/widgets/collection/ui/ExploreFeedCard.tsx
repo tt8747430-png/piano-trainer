@@ -116,7 +116,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
         <>
           <PublicCover entry={entry} tile className="w-14 shrink-0 rounded-control" />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="line-clamp-2 text-base leading-tight font-semibold text-pretty">
+            <span className="line-clamp-2 large-text:line-clamp-4 text-base leading-tight font-semibold text-pretty">
               {entry.title}
             </span>
             <span className="truncate text-sm text-muted-foreground">{what}</span>

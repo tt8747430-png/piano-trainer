@@ -28,9 +28,9 @@ export function ExploreSort({
   const sort = home.shelf || 'new'
   const patterns = home.cat === 'patterns'
   return (
-    <div className="flex shrink-0 items-center justify-end gap-4 px-1">
+    <div className="flex shrink-0 items-center justify-end gap-4 px-1 large-text:flex-wrap large-text:gap-y-0">
       {counted ? (
-        <span className="text-subhead font-semibold text-muted-foreground tabular-nums">
+        <span className="text-subhead font-semibold text-muted-foreground tabular-nums whitespace-nowrap">
           {t(patterns ? 'explore.patternCount' : 'explore.songCount', {
             count: feed.entries.length,
           })}
