@@ -49,7 +49,7 @@ export function PrintedScore({
     laidOut,
   )
   const chordSymbols = view.chordSymbols && score.plain !== true
-  const row = labelRow(chordSymbols)
+  const row = labelRow(chordSymbols && performance.chords.length > 0)
   const systems = useMemo(() => {
     const widths = measureWidths(score, PRINT_SCALE, chordSymbols, labels)
     return scoreSystems(score, performance, {

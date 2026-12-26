@@ -284,10 +284,11 @@ async function engraveFilled(mei: string, options: EngraveOptions): Promise<stri
   const { page } = options
   if (!page) return pages
   const fills = pageFills(pages, (page.height - page.margins.top - page.margins.bottom) * PER_MM)
-  if (!fills.some(justifiable)) return pages
+  const spread = fills.map((fill, at) => at < pages.length - 1 && justifiable(fill))
+  if (!spread.includes(true)) return pages
   const tall = await engrave(mei, { ...options, tall: true })
   return tall.length === pages.length
-    ? pages.map((each, at) => (justifiable(fills[at] ?? 0) ? (tall[at] ?? each) : each))
+    ? pages.map((each, at) => (spread[at] ? (tall[at] ?? each) : each))
     : pages
 }
 

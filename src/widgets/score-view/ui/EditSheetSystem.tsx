@@ -39,6 +39,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   print = false,
   across = false,
   gap,
+  chordRow,
   field = null,
   marks,
   ...gestures
@@ -46,6 +47,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   marks?: SheetMarks | undefined
   field?: SheetField | null
   gap: number
+  chordRow: boolean
   scale?: number
   print?: boolean
   across?: boolean
@@ -68,7 +70,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   const ref = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(ref)
   const holdsCaret = caret !== null
-  const row = labelRow(chordSymbols, scale, print)
+  const row = labelRow(chordRow, scale, print)
   const staff = layer === 'chords' ? null : layerStaff(layer)
   const end =
     sheet.system.start + sheet.system.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)

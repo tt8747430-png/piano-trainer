@@ -108,7 +108,7 @@ export function SheetMusic({
   )
   const chordSymbols = view.chordSymbols && score.plain !== true
   const line = useRef<HTMLDivElement>(null)
-  const rowAt = (size: number) => labelRow(chordSymbols, size)
+  const rowAt = (size: number) => labelRow(chordSymbols && performance.chords.length > 0, size)
   const scale = PRINT_SCALE * staffScale(layout)
   const gap = staffGapOf(layout, chordSymbols) * PANORAMA_STAFF_SPACE
   const anchor = useRef<number | null>(null)

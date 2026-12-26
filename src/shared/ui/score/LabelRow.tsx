@@ -76,11 +76,10 @@ function partsOf(
     print: PrintLabel
   },
 ): { readonly key: string; readonly node: ReactNode }[] {
-  const { number, section, tempo } = label
+  const { section, tempo } = label
   const name = section === undefined ? '' : (headings[section] ?? '')
   const unit = tempoUnit ?? beatUnit(meter)
   return [
-    ...(number === undefined ? [] : [{ key: 'number', node: <span aria-hidden>{number}</span> }]),
     ...(section === undefined || name === ''
       ? []
       : [
@@ -118,6 +117,9 @@ const CHORD_CLEARANCE = 1.5
 const LEAST_CHORD_LIFT = 2
 const REM_PX = 16
 const LABEL_LEADING = 1.5
+const NUMBER_LIFT = 1.5
+const NUMBER_SPACES = 1.8
+const LEAST_NUMBER_PX = 9
 
 export function LabelRow({
   layout,
@@ -161,7 +163,11 @@ export function LabelRow({
   const moves = use(MovesShown)
   const look = use(TempoLookShown)
   const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
-  const half = spaceOf(layout) / 2
+  const space = spaceOf(layout)
+  const half = space / 2
+  const staffTop = layout.staffTop
+  const numberPx = Math.max(LEAST_NUMBER_PX, NUMBER_SPACES * space)
+  const timeAt = layout.signs?.find((sign) => sign.kind === 'time' && sign.measure === 0)?.left
   const labelPx =
     labels.some(Boolean) || headings.length > 0
       ? Math.max(PHONE_LABEL_REM, labelRem * size) * REM_PX * LABEL_LEADING
@@ -179,10 +185,34 @@ export function LabelRow({
       className="absolute inset-x-0 bottom-full"
       style={{ ...text, height: row }}
     >
+      {labels.map((label, index) => {
+        const measure = layout.measures[index]
+        if (label.number === undefined || !measure) return null
+        const ref = labelRef({}, barOf(index))
+        const moved = moveOf(moves, ref, LABEL)
+        return (
+          <span
+            key={`number-${index}`}
+            aria-hidden
+            data-slot="bar-number"
+            onPointerDown={onGrab ? (event) => onGrab({ ref, part: LABEL }, event) : undefined}
+            className="absolute font-display leading-none text-foreground italic"
+            style={{
+              left: measure.x,
+              top: row + staffTop - NUMBER_LIFT * space - numberPx,
+              fontSize: numberPx,
+              ...(moved ? { translate: `${moved.x * half}px ${-moved.y * half}px` } : {}),
+            }}
+          >
+            {label.number}
+          </span>
+        )
+      })}
       {said.map(({ measure, parts }, index) => {
         if (parts.length === 0) return null
         const next = said.find((other, at) => at > index && other.parts.length > 0)
         const until = next?.measure.x ?? end
+        const left = index === 0 ? (timeAt ?? measure.x) : measure.x + LABEL_INSET_PX
         const label = labels[index]
         const ref = label ? labelRef(label, barOf(index)) : undefined
         const moved = ref ? moveOf(moves, ref, LABEL) : undefined
@@ -195,11 +225,8 @@ export function LabelRow({
             }
             className="absolute top-0 truncate font-display text-xs text-foreground has-focus-visible:overflow-visible"
             style={{
-              left: index === 0 ? 'var(--line-edge, 0px)' : measure.x + LABEL_INSET_PX,
-              maxWidth:
-                index === 0
-                  ? `calc(${until - LABEL_INSET_PX}px - var(--line-edge, 0px))`
-                  : Math.max(0, until - measure.x - 2 * LABEL_INSET_PX),
+              left,
+              maxWidth: Math.max(0, until - left - LABEL_INSET_PX),
               fontSize: `${Math.max(PHONE_LABEL_REM, labelRem * size)}rem`,
               ...(moved ? { translate: `${moved.x * half}px ${-moved.y * half}px` } : {}),
             }}

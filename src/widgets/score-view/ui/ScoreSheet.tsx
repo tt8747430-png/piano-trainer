@@ -49,13 +49,13 @@ import { type SheetField, LayerNames, useLayerName } from '@/features/edit-score
 import { createSystemSheets, untimed, type SystemSheet } from '../model/system-sheets'
 import { systemMusic, oneSystem } from '../model/system-music'
 import type { EditPrinted } from '../model/printed'
+import { SYSTEM_GAP, systemGap } from '../model/system-gap'
 import type { SheetMarks } from './MarkTargets'
 import { EditSheetSystem } from './EditSheetSystem'
 import { useHeadings } from './use-headings'
 import { headerFacts, pageFrames, titledPage } from '../model/page-frames'
 
 const NO_STAVES: readonly StaffId[] = []
-const SYSTEM_GAP = 16
 const FULL_WIDTH = 760
 const LEAST_SCALE = 0.62
 const TOUCH_SPACE = 12
@@ -193,6 +193,12 @@ export function ScoreSheet({
       ),
     [sheetsOf, draft, across, phonePage, roomAcross, widths, lyrics, transposing],
   )
+  const chordRow =
+    chordSymbols &&
+    (field?.kind === 'chord' ||
+      layer === 'chords' ||
+      sheets.some((sheet) => sheet.music.chords.length > 0))
+  const between = systemGap(draft.layouts.score)
   const caretBar = caret === null ? null : barAt(draft, caret).index
   const barsInAll = barsOf(draft).length
   const playBar = playhead ? barAt(draft, playhead.tick).index : null
@@ -215,6 +221,7 @@ export function ScoreSheet({
         grace={grace}
         selection={selection}
         chordSymbols={chordSymbols}
+        chordRow={chordRow}
         fingers={fingers}
         names={names}
         headings={headings}
@@ -256,8 +263,7 @@ export function ScoreSheet({
   if (pages) {
     const scale = sized
     const lineHeight = (sheet: SystemSheet) =>
-      labelRow(chordSymbols, scale, true) +
-      (scoreHeight(sheet.score, drawn, gap) + SYSTEM_GAP) * scale
+      labelRow(chordRow, scale, true) + (scoreHeight(sheet.score, drawn, gap) + between) * scale
     const items: PageItem[] = [
       { kind: 'title' },
       ...sheets.map((sheet) => ({ kind: 'system', sheet }) as const),
@@ -267,8 +273,8 @@ export function ScoreSheet({
       item.kind === 'system'
         ? lineHeight(item.sheet)
         : item.kind === 'end'
-          ? endTextHeight(item.text, PAGE.width - 2 * PAGE.margin) + SYSTEM_GAP
-          : pageHeadRoom(sheetHeader(draft, draft.header)) + SYSTEM_GAP
+          ? endTextHeight(item.text, PAGE.width - 2 * PAGE.margin) + between
+          : pageHeadRoom(sheetHeader(draft, draft.header)) + between
     const room = PAGE.height - 2 * PAGE.margin
     const dealt = paginate(
       items,
@@ -292,18 +298,19 @@ export function ScoreSheet({
                   key={page.number}
                   number={page.number}
                   label={t('music:sheet.page', { n: page.number, of: laid.length })}
-                  filled={justifiedPage(
-                    shown.reduce((sum, item) => sum + heightOf(item), 0) / room,
-                  )}
+                  filled={
+                    at < laid.length - 1 &&
+                    justifiedPage(shown.reduce((sum, item) => sum + heightOf(item), 0) / room)
+                  }
                   frames={pageFrames(page, titled, facts, [
                     draft.styles,
                     draft.layouts.score?.styles,
                   ])}
-                  gap={SYSTEM_GAP * scale}
+                  gap={between * scale}
                   blocks={blocksOf(shown).map((block) => ({
                     key: block.map(itemKey).join(' '),
                     content: (
-                      <div className="flex flex-col" style={{ gap: SYSTEM_GAP * scale }}>
+                      <div className="flex flex-col" style={{ gap: between * scale }}>
                         {block.map((item) =>
                           item.kind === 'title' ? (
                             <div
@@ -348,12 +355,12 @@ export function ScoreSheet({
             label={t('music:sheet.page', { n: 1, of: 1 })}
             filled={false}
             across
-            gap={SYSTEM_GAP * sized}
+            gap={between * sized}
             blocks={[
               {
                 key: 'across',
                 content: (
-                  <div className="flex flex-col" style={{ gap: SYSTEM_GAP * sized }}>
+                  <div className="flex flex-col" style={{ gap: between * sized }}>
                     {sheets.map((sheet) => drawSystem(sheet, sized, true))}
                   </div>
                 ),

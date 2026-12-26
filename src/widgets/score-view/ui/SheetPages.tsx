@@ -13,9 +13,8 @@ import {
 } from '@/shared/ui'
 import { laidPages, type LayoutPages, type StyleLayers } from '@/shared/lib/notation'
 import type { ScoreSystem } from '../model/score-systems'
+import { SYSTEM_GAP } from '../model/system-gap'
 import { headerFacts, pageFrames, titledPage } from '../model/page-frames'
-
-export const SYSTEM_GAP = 16
 
 type PageItem =
   | { readonly kind: 'system'; readonly system: ScoreSystem }
@@ -28,6 +27,7 @@ export function SheetPages({
   credits,
   pages,
   styles = [],
+  between = SYSTEM_GAP,
   system: drawSystem,
 }: {
   systems: readonly ScoreSystem[]
@@ -36,6 +36,7 @@ export function SheetPages({
   credits?: SheetHeader | undefined
   pages?: LayoutPages | undefined
   styles?: StyleLayers | undefined
+  between?: number
   system: (system: ScoreSystem) => ReactNode
 }) {
   const endText = credits?.endText
@@ -48,8 +49,8 @@ export function SheetPages({
     (item) =>
       (item.kind === 'system'
         ? height(item.system)
-        : endTextHeight(item.text, PAGE.width - 2 * PAGE.margin)) + SYSTEM_GAP,
-    PAGE.height - 2 * PAGE.margin - pageHeadRoom(credits) - SYSTEM_GAP,
+        : endTextHeight(item.text, PAGE.width - 2 * PAGE.margin)) + between,
+    PAGE.height - 2 * PAGE.margin - pageHeadRoom(credits) - between,
     undefined,
     (item) => item.kind === 'system' && item.system.score.measures[0]?.frameBreak === true,
   )
@@ -66,12 +67,12 @@ export function SheetPages({
         number={page.number}
         filled={at < laid.length - 1}
         frames={pageFrames(page, titled, facts, styles)}
-        gap={SYSTEM_GAP}
+        gap={between}
         blocks={page.items.map((item, index) => ({
           key: item.kind === 'system' ? String(item.system.first) : 'end',
           content:
             titled && index === 0 ? (
-              <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
+              <div className="flex flex-col" style={{ gap: between }}>
                 <div>
                   {typeof title === 'string' ? (
                     <SheetTitle title={title} place="page" />

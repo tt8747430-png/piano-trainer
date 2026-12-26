@@ -13,6 +13,7 @@ import { measureWidths, systemLead } from '@/shared/lib/notation'
 import { LazyScoreView } from '@/shared/ui'
 import { labelRow, scoreHeight } from '@/shared/ui/score'
 import { scoreSystems } from '../model/score-systems'
+import { systemGap } from '../model/system-gap'
 import { useLaidOut } from './use-laid-out'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './SheetMusic'
@@ -49,7 +50,7 @@ export function MovementPages({
   )
   const chordSymbols = view.chordSymbols && score.plain !== true
   const scale = PRINT_SCALE * staffScale(format)
-  const row = labelRow(chordSymbols)
+  const row = labelRow(chordSymbols && performance.chords.length > 0)
   const systems = useMemo(
     () =>
       scoreSystems(score, performance, {
@@ -65,6 +66,7 @@ export function MovementPages({
       title={{ movement: name }}
       credits={piece.header}
       pages={format?.pages}
+      between={systemGap(format)}
       styles={[format?.styles]}
       system={(each) => (
         <div className="relative" style={{ paddingTop: row }}>

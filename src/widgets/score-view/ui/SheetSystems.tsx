@@ -37,7 +37,8 @@ import { labelRow, scoreHeight, type Picked } from '@/shared/ui/score'
 import { FINGERS, systemFit } from '../model/fit-scale'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
 import { ELSEWHERE, SheetSystem } from './SheetSystem'
-import { SYSTEM_GAP, SheetPages } from './SheetPages'
+import { SYSTEM_GAP, systemGap } from '../model/system-gap'
+import { SheetPages } from './SheetPages'
 
 const FULL_WIDTH = 760
 const LEAST_SCALE = 0.62
@@ -141,7 +142,7 @@ export function SheetSystems({
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const upright = useMediaQuery(PHONE_UPRIGHT)
   const phonePage = pages && upright
-  const labels = labelRow(chordSymbols)
+  const labels = labelRow(chordSymbols && performance.chords.length > 0)
   const gap = staffGapOf(layout, chordSymbols)
   const seen = phonePage ? width - PHONE_PAGE_INSET : width
   const across = Math.min(1, Math.max(LEAST_SCALE, seen / FULL_WIDTH)) * staffScale(layout)
@@ -260,6 +261,7 @@ export function SheetSystems({
           title={title}
           credits={credits}
           pages={layout?.pages}
+          between={systemGap(layout)}
           styles={[layout?.styles]}
           system={drawSystem}
         />
