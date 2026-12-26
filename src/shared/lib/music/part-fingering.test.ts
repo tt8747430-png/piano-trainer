@@ -120,4 +120,18 @@ describe('fingerPart', () => {
     const written = notes.map((note, i) => (i === 1 ? { ...note, finger: 3 as const } : note))
     expect(fingerPart(written, 'rh')).toEqual([2, 3, 4])
   })
+
+  it('moves the hand over a wide leap and plays the line after it in one position', () => {
+    const line = [74, 67, 69, 71, 72, 74, 67, 67, 76, 72, 74, 76, 78, 79, 67, 67]
+    const played = line.flatMap((key, i) => together([key], i * EIGHTH))
+    expect(fingerPart(played, 'rh')).toEqual([5, 1, 2, 3, 4, 5, 1, 1, 3, 1, 2, 3, 4, 5, 1, 1])
+  })
+
+  it('gives the note after a chord a finger of its own, not one that slides from inside the chord', () => {
+    const played = [
+      together([55, 59, 62]),
+      ...[57, 59, 60, 59].map((key, i) => together([key], (i + 1) * EIGHTH)),
+    ]
+    expect(fingerPart(played.flat(), 'lh').slice(0, 4)).toEqual([5, 3, 1, 4])
+  })
 })

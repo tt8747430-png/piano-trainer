@@ -28,6 +28,10 @@ const SWAP = 4
 const BOOK_SHAPE = -2
 const BREATH = TICKS_PER_BEAT / 2
 const PATHS_KEPT = 3
+const LEAP = 7
+const SLIDE = 4
+const EASE_AFTER_REST = 4
+const EASE_OVER_LEAP = 2
 
 type Limits = readonly [number, number, number, number, number, number]
 const NO_REACH: Limits = [0, 0, 0, 0, 0, 0]
@@ -182,8 +186,19 @@ function moving(before: Onset, from: Shape, now: Onset, to: Shape): number {
   const again =
     before.seen.length === now.seen.length && now.seen.every((seen, i) => seen === before.seen[i])
   if (again) return SWAP * to.fingers.filter((finger, i) => finger !== from.fingers[i]).length
-  return (between(0, 0) + between(-1, -1)) / 2
+  const slides = chords
+    ? 0
+    : to.fingers.filter((finger, i) => {
+        const at = from.fingers.indexOf(finger)
+        return at > 0 && at < from.fingers.length - 1 && before.seen[at] !== now.seen[i]
+      }).length
+  return (between(0, 0) + between(-1, -1)) / 2 + SLIDE * slides
 }
+
+const leaps = (before: Onset, now: Onset): boolean =>
+  before.seen.length === 1 &&
+  now.seen.length === 1 &&
+  Math.abs((now.seen[0] ?? 0) - (before.seen[0] ?? 0)) >= LEAP
 
 function holding(held: readonly HeldKey[], now: Onset, shape: Shape): number {
   let cost = 0
@@ -235,6 +250,7 @@ export function fingerPart(notes: readonly PartNote[], hand: Hand): Finger[] {
     const now = onsets[o]
     if (!before || !now) break
     const breathes = now.start - Math.max(...before.ends) >= BREATH
+    const ease = breathes ? EASE_AFTER_REST : leaps(before, now) ? EASE_OVER_LEAP : 1
     const standing = paths.map((path) => path.held.filter(({ end }) => end > now.start))
     paths = now.shapes.flatMap((shape) =>
       paths
@@ -244,8 +260,7 @@ export function fingerPart(notes: readonly PartNote[], hand: Hand): Finger[] {
             moving(before, path.shape, now, shape) +
             (breathes ? 0 : keepingPlace(onsets[o - 2], before, path, now, shape))
           return {
-            cost:
-              path.cost + shape.cost + (breathes ? moved / 4 : moved) + holding(held, now, shape),
+            cost: path.cost + shape.cost + moved / ease + holding(held, now, shape),
             shape,
             before: path,
             held,
