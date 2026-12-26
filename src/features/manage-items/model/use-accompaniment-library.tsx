@@ -58,7 +58,7 @@ export function useAccompanimentLibrary(): {
     stage: LibraryItem['stage'],
   ): LibraryItem => {
     const favourite = favourites.list.includes(pattern.id)
-    const editable = repository.editing(pattern.id) !== undefined
+    const editing = repository.editing(pattern.id)
     const { texture, feel } = patternFacts(pattern.pattern)
     return {
       id: patternItemId(pattern.id),
@@ -70,7 +70,7 @@ export function useAccompanimentLibrary(): {
       ...(texture ? { texture } : {}),
       feel,
       words: [shelf],
-      picture: editable
+      picture: editing
         ? { icon: UserRound, paint: 'sand' }
         : { icon: AudioWaveform, paint: 'lilac' },
       link: (
@@ -78,8 +78,8 @@ export function useAccompanimentLibrary(): {
       ),
       favourite,
       actions: [favouriteAction(favourite, () => favourites.toggle(pattern.id))],
-      ...(editable
-        ? {}
+      ...(editing
+        ? { remove: () => editing.remove(pattern.id) }
         : {
             hide: {
               hidden: hidden.includes(pattern.id),

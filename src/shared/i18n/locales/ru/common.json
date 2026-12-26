@@ -78,6 +78,7 @@
     "duplicate": "Дублировать",
     "duplicated": "Копия создана",
     "copyName": "{{name}} (копия)",
+    "delete": "Удалить",
     "deleted": "Удалено: «{{title}}»"
   },
   "confirm": {

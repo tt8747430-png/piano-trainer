@@ -73,6 +73,7 @@
     "duplicate": "Duplicate",
     "duplicated": "Duplicated",
     "copyName": "{{name}} copy",
+    "delete": "Delete",
     "deleted": "“{{title}}” deleted"
   },
   "confirm": {

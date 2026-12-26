@@ -1,4 +1,4 @@
-import { Eye, EyeOff, FolderInput, PencilLine, RotateCcw } from 'lucide-react'
+import { Eye, EyeOff, FolderInput, PencilLine, RotateCcw, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   arrangedItems,
@@ -75,7 +75,7 @@ export function useArrangedLibrary({
   groups: readonly LibraryGroup[]
   onSheet: (sheet: ArrangeSheet) => void
 }): ArrangedLibraryView {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'common'])
   const store = usePracticeLibraryStoreApi()
   const arranged = useLibraryArrangement({ kind, items, groups })
   const change = (apply: (shelf: PracticeShelf) => PracticeShelf) => shelve(store, kind, apply)
@@ -138,6 +138,20 @@ export function useArrangedLibrary({
                 paint: 'sky' as const,
                 group: 'arrange',
                 onSelect: () => change((each) => renameItem(each, item.id, '')),
+              },
+            ]
+          : []),
+        ...(item.remove
+          ? [
+              {
+                key: 'delete',
+                label: t('common:item.delete'),
+                icon: Trash2,
+                paint: 'plain' as const,
+                group: 'delete',
+                destructive: true,
+                onSelect: () =>
+                  sayUndo(t('common:item.deleted', { title: item.name }), item.remove?.()),
               },
             ]
           : []),

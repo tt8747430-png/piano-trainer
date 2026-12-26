@@ -6,6 +6,7 @@ import {
   progressionNumerals,
   progressionStyles,
   useProgressions,
+  useProgressionsRepository,
 } from '@/entities/progression-library'
 import {
   favouriteAction,
@@ -24,12 +25,14 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
   const locale = useLocale()
   const favourites = usePracticeFavourites('progressions')
   const progressions = useProgressions()
+  const repository = useProgressionsRepository()
   const styles = progressionStyles().filter(({ key }) =>
     progressions.some((progression) => progression.style === key),
   )
   const items = progressions.map((progression): LibraryItem => {
     const minor = progressionMode(progression, mode === 'minor')
     const numerals = progressionLine(progression, minor)
+    const editing = repository.editing(progression.id)
     const favourite = favourites.list.includes(progression.id)
     return {
       id: progression.id,
@@ -56,6 +59,7 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
       ),
       favourite,
       actions: [favouriteAction(favourite, () => favourites.toggle(progression.id))],
+      ...(editing ? { remove: () => editing.remove(progression.id) } : {}),
     }
   })
   return {

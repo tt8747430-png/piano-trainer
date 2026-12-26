@@ -72,6 +72,7 @@ export interface LibraryItem {
   readonly actions: readonly RowAction[]
   readonly trailing?: ReactNode
   readonly hide?: { readonly hidden: boolean; toggle(): void }
+  readonly remove?: () => (() => void) | null
 }
 
 export interface ShownSection extends LibrarySection {
