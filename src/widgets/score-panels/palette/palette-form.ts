@@ -17,6 +17,8 @@ export type FreeColumns = 2 | 3 | 4
 
 export const FreeTiles = createContext<FreeColumns | null>(null)
 
+export const TypedOnTop = createContext(false)
+
 export const RecentTools = createContext<readonly string[] | null>(null)
 
 export const PaletteTipSide = createContext<'top' | 'bottom' | 'right'>('top')

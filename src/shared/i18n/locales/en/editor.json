@@ -261,7 +261,7 @@
     "bars": "Add or remove bars, or a barline",
     "interval": "Add an interval, or t to transpose",
     "tempo": "Type a tempo",
-    "key": "Type a key",
+    "key": "Type a key signature",
     "time": "Type a time signature",
     "section": "Section words",
     "notKnown": "Not recognised"

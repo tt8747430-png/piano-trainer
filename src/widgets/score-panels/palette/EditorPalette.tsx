@@ -35,7 +35,8 @@ import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
 import { COARSE_REACH, ControlsPanel, KeysWait, Toolbar, ToolbarItem } from '@/shared/ui'
 import { gripRelease } from './grip'
 import { BarSections } from './BarKeys'
-import { FieldKey } from './FieldKey'
+import { FieldKey, FieldRow } from './FieldKey'
+import type { FieldKey as Field } from './field-keys'
 import { FlipKey } from './FlipKey'
 import { AnswerKey } from './AnswerKey'
 import { HideKey } from './HideKey'
@@ -64,6 +65,7 @@ import {
   PaletteFormContext,
   RecentTools,
   ToolbarHere,
+  TypedOnTop,
   InZone,
 } from './palette-form'
 import { NamesKey } from './NamesKey'
@@ -97,10 +99,36 @@ function Category({ category }: { category: PaletteCategory }) {
       <FoldHead fold={fold} title={title} />
       {shut ? null : (
         <KeysWait value={waits ? t(`reason.${waits}`) : null}>
-          <Tools category={category} />
+          <TypedTools category={category} />
         </KeysWait>
       )}
     </PaletteSection>
+  )
+}
+
+const TYPED_IN: Partial<Record<PaletteCategory, Field>> = {
+  clef: 'clef',
+  key: 'key',
+  time: 'time',
+  tempo: 'tempo',
+  dynamics: 'dynamic',
+  ornaments: 'ornaments',
+  repeats: 'repeats',
+  bars: 'bars',
+  holds: 'holds',
+  techniques: 'techniques',
+}
+
+function TypedTools({ category }: { category: PaletteCategory }) {
+  const field = TYPED_IN[category]
+  if (!field) return <Tools category={category} />
+  return (
+    <>
+      <FieldRow field={field} />
+      <TypedOnTop value>
+        <Tools category={category} />
+      </TypedOnTop>
+    </>
   )
 }
 
@@ -689,7 +717,7 @@ export function NotationsZone({
                     <Laid>
                       <PaletteSection category={category} title={title}>
                         <KeysWait value={waits ? t(`reason.${waits}`) : null}>
-                          <Tools category={category} />
+                          <TypedTools category={category} />
                         </KeysWait>
                         {category === 'clef' ? (
                           <KeyGrid label={t('palette.octaveLines')}>
