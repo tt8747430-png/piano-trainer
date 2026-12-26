@@ -13,9 +13,6 @@ function Asked() {
   const ask = asking ?? 'Leave'
   return (
     <>
-      <style>
-        {'[data-slot=alert-dialog-content][data-closed] { animation-duration: 5s !important }'}
-      </style>
       <button type="button" onClick={() => setAsking('Delete')}>
         Open
       </button>
@@ -34,12 +31,23 @@ function Asked() {
 }
 
 it('keeps its words while it closes', async () => {
+  const said: string[] = []
+  const closing = new MutationObserver(() => {
+    const dialog = document.querySelector('[data-slot=alert-dialog-content][data-closed]')
+    if (dialog) said.push(dialog.textContent)
+  })
+  closing.observe(document.body, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributeFilter: ['data-closed'],
+  })
   await render(<Asked />)
   await page.getByRole('button', { name: 'Open' }).click()
   await page.getByRole('button', { name: 'Delete' }).click()
-  const closing = () =>
-    document.querySelector('[data-slot=alert-dialog-content][data-closed]')?.textContent ?? ''
-  await expect.poll(closing).toContain('the group?')
-  expect(closing()).toContain('Delete the group?')
-  expect(closing()).not.toContain('Leave')
+  await expect.poll(() => said.length).toBeGreaterThan(0)
+  await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
+  closing.disconnect()
+  expect(said.filter((words) => !words.includes('Delete the group?'))).toEqual([])
+  expect(said.filter((words) => words.includes('Leave'))).toEqual([])
 })
