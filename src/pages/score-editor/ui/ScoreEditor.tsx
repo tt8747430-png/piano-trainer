@@ -14,6 +14,7 @@ import { setPaletteFolded } from '@/features/preferences'
 import {
   cn,
   LANDSCAPE_PHONE,
+  LARGE_TEXT,
   LAPTOP,
   ROOMY,
   SLOT_HOOK,
@@ -149,6 +150,7 @@ function EditorScreen({
   useStavesFollowDraft()
   const laptop = useMediaQuery(LAPTOP)
   const sideways = useMediaQuery(LANDSCAPE_PHONE)
+  const largeText = useMediaQuery(LARGE_TEXT)
   const roomy = useMediaQuery(ROOMY)
   const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
@@ -413,7 +415,7 @@ function EditorScreen({
             </div>
             {rail ? <NotationsZone open={notationsOpen} onOpen={openNotations} /> : null}
             {panel || typing || chords ? null : (
-              <PaletteSheet folded={folded} onFold={fold} oneRow={sideways} />
+              <PaletteSheet folded={folded} onFold={fold} oneRow={sideways || largeText} />
             )}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
           </ModePanel>

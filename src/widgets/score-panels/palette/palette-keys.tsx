@@ -387,7 +387,7 @@ export function FoldHead({
         aria-expanded={!shut}
         onClick={() => setSectionFolded(settings, fold, !shut)}
         className={cn(
-          'flex min-h-11 items-center justify-between font-sans text-subhead leading-tight font-semibold text-foreground focus-visible:-outline-offset-3',
+          'flex min-h-11 items-center justify-between gap-2 text-start large-text:py-1.5 font-sans text-subhead leading-tight font-semibold text-foreground focus-visible:-outline-offset-3',
           zone
             ? '-mx-4 w-[calc(100%+--spacing(8))] px-4'
             : '-mx-(--edge) w-[calc(100%+2*var(--edge))] px-(--edge)',
@@ -398,7 +398,7 @@ export function FoldHead({
         <ChevronDown
           aria-hidden
           className={cn(
-            'size-5 text-muted-foreground transition-transform duration-quick ease-out motion-reduce:transition-none',
+            'size-5 shrink-0 text-muted-foreground transition-transform duration-quick ease-out motion-reduce:transition-none',
             shut && '-rotate-90',
           )}
         />

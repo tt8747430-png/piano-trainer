@@ -486,7 +486,7 @@ function OpenKey({ open, label, onPress }: { open: boolean; label: string; onPre
       title={label}
       aria-expanded={open}
       onClick={onPress}
-      className="grid size-11 shrink-0 place-items-center rounded-pill bg-muted text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
+      className="grid size-11 shrink-0 large-text:size-9 place-items-center rounded-pill bg-muted text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
     >
       <ChevronUp
         aria-hidden
@@ -530,7 +530,7 @@ export function PaletteSheet({
         className={
           docked
             ? 'flex min-h-0 flex-1 flex-col px-(--edge) [--edge:--spacing(4)]'
-            : 'flex max-h-[50dvh] min-h-0 shrink-0 flex-col overflow-clip rounded-t-sheet border-t border-hairline bg-card px-[max(var(--edge),env(safe-area-inset-left))] [--edge:--spacing(4)] sm:[--edge:--spacing(6)] pb-[max(--spacing(3),env(safe-area-inset-bottom))] elevation-float [:has(>[data-area=keys])_&]:pb-3'
+            : 'flex max-h-[50dvh] large-text:max-h-[60dvh] min-h-0 shrink-0 flex-col overflow-clip rounded-t-sheet border-t border-hairline bg-card px-[max(var(--edge),env(safe-area-inset-left))] [--edge:--spacing(4)] sm:[--edge:--spacing(6)] pb-[max(--spacing(3),env(safe-area-inset-bottom))] elevation-float [:has(>[data-area=keys])_&]:pb-3'
         }
       >
         <fieldset disabled={takes.stage !== 'idle'} className="contents">
@@ -567,7 +567,7 @@ export function PaletteSheet({
             </motion.div>
           ) : null}
           {strip ? (
-            <div className="flex shrink-0 items-center gap-2 pb-2">
+            <div className="flex shrink-0 items-center gap-2 pb-2 large-text:gap-1">
               <CategoryStrip
                 current={category}
                 onChoose={(next) => {
@@ -575,7 +575,7 @@ export function PaletteSheet({
                   onFold(false)
                 }}
               />
-              {oneRow ? <NamesKey className="h-12 w-11 rounded-control" /> : null}
+              {oneRow ? <NamesKey className="h-12 w-11 rounded-control large-text:w-8" /> : null}
               {openKey}
             </div>
           ) : null}

@@ -14,6 +14,7 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
+import { cn } from '@/shared/lib'
 import {
   COMBINED,
   FORCES,
@@ -593,7 +594,7 @@ export function MergePedalsKey() {
       reason={t('reason.noPedalGap')}
       onClick={() => actions.dispatch({ type: 'mergePedals' })}
     >
-      <span aria-hidden className={MUSIC}>
+      <span aria-hidden className={cn(MUSIC, 'large-text:text-xs')}>
         𝆮⌒𝆮
       </span>
     </PaletteKey>
