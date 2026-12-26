@@ -101,7 +101,7 @@ function SwipePreview({ kind }: { kind: Kind }) {
       <div className="absolute inset-y-0 start-24 -end-24 flex items-center gap-3 bg-card px-4 shadow-[-1px_0_0_var(--color-border)]">
         <span
           className={cn(
-            'grid size-10 shrink-0 place-items-center rounded-control',
+            'grid size-10 shrink-0 place-items-center rounded-control large-text:hidden',
             tile.fill,
             tile.ink,
           )}
