@@ -16,4 +16,12 @@ describe('what Wait says after a wrong key', () => {
       notes: [parseNoteName('C')],
     })
   })
+  it.each([
+    [72, 'lower'],
+    [48, 'higher'],
+  ])('says which way the octave lies and still what to play (key %i)', (key, way) => {
+    const playing = practiceReducer(initialPractice(SONG, 'wait', 'both'), { type: 'play' })
+    const wrong = practiceReducer(playing, { type: 'noteOn', midi: midi(key) })
+    expect(waitFeedback(SONG, wrong)).toEqual({ kind: 'octave', way, notes: [parseNoteName('C')] })
+  })
 })

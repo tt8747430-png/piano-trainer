@@ -15,7 +15,9 @@ function lineOf(feedback: WaitFeedback, t: TFunction<'player'>, spell: NoteSpell
         notes: feedback.notes.map(spell).join(' '),
       })
     case 'octave':
-      return t(feedback.way === 'lower' ? 'octaveLower' : 'octaveHigher')
+      return t(feedback.way === 'lower' ? 'octaveLower' : 'octaveHigher', {
+        notes: feedback.notes.map(spell).join(' '),
+      })
     case 'right':
       return t('right')
     case 'finished':

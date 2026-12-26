@@ -17,7 +17,11 @@ export type WaitFeedback =
       readonly note: SpelledNote
       readonly notes: readonly SpelledNote[]
     }
-  | { readonly kind: 'octave'; readonly way: 'lower' | 'higher' }
+  | {
+      readonly kind: 'octave'
+      readonly way: 'lower' | 'higher'
+      readonly notes: readonly SpelledNote[]
+    }
   | {
       readonly kind: 'finished'
       readonly score: number
@@ -54,7 +58,8 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
     const named = state.expected
       .filter((key) => pitchClass(key) === pitchClass(wrong))
       .toSorted((a, b) => Math.abs(a - wrong) - Math.abs(b - wrong))[0]
-    if (named !== undefined) return { kind: 'octave', way: named < wrong ? 'lower' : 'higher' }
+    if (named !== undefined)
+      return { kind: 'octave', way: named < wrong ? 'lower' : 'higher', notes }
     return {
       kind: 'not',
       note: spellPitchClass(performance, group.chord, pitchClass(wrong)),
