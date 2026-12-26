@@ -35,9 +35,11 @@ export function BadgeMark({
       aria-hidden
       data-tier={tier ?? undefined}
       className={cn(
-        'grid shrink-0 place-items-center rounded-pill text-white',
+        'grid shrink-0 place-items-center rounded-pill',
         SIZE[size],
-        tier ? MEDAL[tier] : 'bg-medal-none',
+        tier
+          ? cn('text-white', MEDAL[tier])
+          : 'bg-muted text-muted-foreground shadow-none ring-2 ring-border ring-inset',
         locked && 'opacity-45',
       )}
     >

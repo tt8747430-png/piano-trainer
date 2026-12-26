@@ -53,7 +53,6 @@
   --p-medal-silver: #a9a39b;
   --p-medal-gold: #d9a93e;
   --p-medal-platinum: #8fb3b8;
-  --p-medal-none: #dad1c8;
   --p-crimson: #b3261e;
   --p-night-shade: #0a0705;
   --p-dusk-950: #191512;
@@ -115,7 +114,6 @@
   --medal-silver: var(--p-medal-silver);
   --medal-gold: var(--p-medal-gold);
   --medal-platinum: var(--p-medal-platinum);
-  --medal-none: var(--p-medal-none);
   --scrim: rgb(51 41 33 / 0.32);
   --wheel-near: color-mix(in oklab, var(--primary) 43%, var(--card));
   --wheel-relative: color-mix(in oklab, var(--primary) 70%, var(--card));
