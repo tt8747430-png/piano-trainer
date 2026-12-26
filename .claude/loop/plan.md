@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Suite clean on 41d7ec32b (2,740 passed, lint clean): that commit is ready for main and waits only for the owner's yes. After it, only unused code removed (types, lint, build and its tests pass). Next: the rows of screens-afresh not yet looked at
+- Reached: Suite clean on 41d7ec32b: ready for main, waits only for the owner's yes. All 157 built-in songs measured on the phone, fingers on: no collision. Now: the recording sync dialog by clicks
 - Checklist: Rework bars, keyboard and loading
 - Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (85%)
 
