@@ -84,13 +84,15 @@ const GROUP: Record<ChoiceLook, string> = {
   icons: 'flex items-center',
 }
 
+const FOUR_OR_TWO =
+  'grid-cols-[repeat(auto-fit,minmax(max(25%-2px,min(50%-2px,(42rem-100%)*999)),1fr))]'
+
 function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   const letters = options.reduce((sum, option) => sum + option.label.length, 0)
   if (options.length > 5) return 'grid-cols-4'
   if (options.length === 5 && letters > 20)
     return 'grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3 large-text:*:col-span-3 large-text:*:last:col-span-6'
-  if (options.length === 4 && letters > 30)
-    return 'grid-cols-2 sm:auto-cols-[minmax(max-content,1fr)] sm:grid-flow-col sm:grid-cols-none'
+  if (options.length === 4 && letters > 30) return FOUR_OR_TWO
   return cn(
     'auto-cols-[minmax(max-content,1fr)] grid-flow-col',
     options.length === 4 && 'large-text:grid-flow-row large-text:grid-cols-2',

@@ -9,9 +9,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [sideways-sweep] Every page on a phone turned on its side
-- Reached: sideways sweep clean; every open queue item waits for the owner
-- Checklist: Sweep the app on a sideways phone
+- Item: [tablet-sweep] Every page on a tablet
+- Reached: tablet seen; run pages fixed; chromatic Direction choice cut in the panel
+- Checklist: Sweep the app on a tablet
 - Steps: Photograph every kind of page (100%); Fix what is covered or cut (0%); Commit the fixes (0%)
 
 ## The owner's asks, verbatim (open)
