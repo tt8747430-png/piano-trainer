@@ -43,14 +43,14 @@ export function ScalePracticeFields({
           onChange={player.setHands}
         />
       </Labelled>
-      {playing.map((hand) => {
-        const asked = choice[OCTAVE_FIELD[hand]]
-        const fits = octaves.find((each) => each.octave === asked)?.out === undefined
-        const label = t(`player:scalePractice.startsOn.${hand}`)
-        return (
-          <Labelled key={hand} label={label}>
+      <div className="flex flex-wrap gap-2">
+        {playing.map((hand) => {
+          const asked = choice[OCTAVE_FIELD[hand]]
+          const fits = octaves.find((each) => each.octave === asked)?.out === undefined
+          const label = t(`player:scalePractice.startsOn.${hand}`)
+          return (
             <Picker
-              look="bare"
+              key={hand}
               label={label}
               value={asked !== undefined && fits ? asked : own[hand]}
               options={octaves.map(({ octave, out }) => ({
@@ -62,9 +62,9 @@ export function ScalePracticeFields({
                 onChange({ [OCTAVE_FIELD[hand]]: octave === own[hand] ? undefined : octave })
               }
             />
-          </Labelled>
-        )
-      })}
+          )
+        })}
+      </div>
       <Slider
         min={TEMPO_RANGE.min}
         max={TEMPO_RANGE.max}

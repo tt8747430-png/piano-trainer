@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { PatternFit } from '@/entities/pattern'
 import type { ProgressionChoice } from '@/features/playback'
 import { KEY_WALKS, type KeyWalk } from '@/shared/lib/music'
-import { Choice, useChordSizeOptions, Labelled } from '@/shared/ui'
+import { Choice, Labelled, Picker, useChordSizeOptions } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { ProgressionChange } from '../model/progression-search'
@@ -29,9 +29,8 @@ export function ProgressionSetup({
           onChange={(chordSize) => onChange({ chordSize })}
         />
       </Labelled>
-      <Labelled label={t('player:keyWalk.label')}>
-        <Choice<KeyWalk | typeof ONE_KEY>
-          look="chips"
+      <div className="flex flex-wrap gap-2">
+        <Picker<KeyWalk | typeof ONE_KEY>
           label={t('player:keyWalk.label')}
           value={choice.walk ?? ONE_KEY}
           options={[
@@ -40,7 +39,7 @@ export function ProgressionSetup({
           ]}
           onChange={(next) => onChange({ walk: next === ONE_KEY ? undefined : next })}
         />
-      </Labelled>
+      </div>
     </>
   )
 }
