@@ -52,12 +52,14 @@ const nameWords = (name: StaffName | undefined): readonly string[] =>
 
 const firstWord = (text: string) => text.split(/[\s\d]+/)[0] ?? ''
 
+const voiceSaid = (text: string): ChoirVoice | undefined =>
+  CHOIR_VOICES.find(
+    (voice) => CHOIR_NAMES[voice].includes(text) || CHOIR_NAMES[voice].includes(firstWord(text)),
+  )
+
 export function choirVoiceOf(name: StaffName | undefined): ChoirVoice | undefined {
-  for (const text of nameWords(name))
-    for (const voice of CHOIR_VOICES)
-      if (CHOIR_NAMES[voice].includes(text) || CHOIR_NAMES[voice].includes(firstWord(text)))
-        return voice
-  return undefined
+  const [voice, ...others] = nameWords(name).map(voiceSaid)
+  return others.every((other) => other === voice) ? voice : undefined
 }
 
 const LETTER_VOICES: Readonly<Record<string, ChoirVoice>> = {

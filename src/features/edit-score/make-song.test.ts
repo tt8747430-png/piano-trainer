@@ -19,6 +19,14 @@ describe('the instruments a new song offers', () => {
   })
 })
 
+describe('the player of each instrument a new song offers', () => {
+  it('is a singer only for the voices, though «Альт» is both the alto and the viola', () => {
+    const sung = INSTRUMENT_IDS.filter((id) => instrumentNamed(instrumentInfo(id).name) === 'voice')
+    const voices = INSTRUMENT_IDS.filter((id) => instrumentInfo(id).family === 'voices')
+    expect(sung).toEqual(voices)
+  })
+})
+
 describe('the sound of each instrument a new song offers', () => {
   it('plays the Organ as a church organ and, until they have samples, the rest as a piano', () => {
     const sounds = Object.fromEntries(
