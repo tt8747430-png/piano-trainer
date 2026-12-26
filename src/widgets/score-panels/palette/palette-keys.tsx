@@ -100,7 +100,7 @@ export function KeyGrid({
         inRecent
           ? 'contents'
           : cn(
-              'grid overflow-hidden has-focus-visible:overflow-visible rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*,&_div.contents>*]:rounded-none! [&>*,&_div.contents>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
+              'grid empty:hidden overflow-hidden has-focus-visible:overflow-visible rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*,&_div.contents>*]:rounded-none! [&>*,&_div.contents>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
               names
                 ? NAMED
                 : free !== null
