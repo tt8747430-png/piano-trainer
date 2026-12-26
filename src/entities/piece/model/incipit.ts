@@ -5,6 +5,7 @@ import { type Piece } from './types'
 import { arrangePiece, ownChoice } from './arrange-piece'
 
 const INCIPIT_BARS = 2
+const ENTRY_BARS = 8
 
 export function incipitScore(piece: Piece, bars: number = INCIPIT_BARS): Score {
   return { ...openingScore(piece, bars), plain: true }
@@ -32,15 +33,16 @@ const REACH = 6
 export function incipitSteps(piece: Piece, count: number = MARK_NOTES): readonly number[] {
   const kept = STEPS.get(piece)?.get(count)
   if (kept) return kept
-  const steps = stepsOf(piece, count)
+  const opening = stepsOf(piece, count, INCIPIT_BARS)
+  const steps = opening.length > 0 ? opening : stepsOf(piece, count, ENTRY_BARS)
   STEPS.set(piece, (STEPS.get(piece) ?? new Map()).set(count, steps))
   return steps
 }
 
 const STEPS = new WeakMap<Piece, Map<number, readonly number[]>>()
 
-function stepsOf(piece: Piece, count: number): readonly number[] {
-  const score = incipitScore(piece)
+function stepsOf(piece: Piece, count: number, bars: number): readonly number[] {
+  const score = incipitScore(piece, bars)
   const staff = score.staves[0]
   if (!staff) return []
   return score.measures

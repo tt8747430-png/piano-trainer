@@ -31,7 +31,8 @@ interface EntryFace {
     readonly trailing: ReactNode
     readonly children: ReactNode
   }
-  readonly composerAndKey: string
+  readonly composer: string | undefined
+  readonly keyIs: string | undefined
   readonly kind: { readonly icon: LucideIcon; readonly paint: Paint }
 }
 
@@ -73,7 +74,8 @@ export function useEntryFace(
           </span>
         ) : null,
     },
-    composerAndKey: lineOf(author, key),
+    composer: entry.kind === 'listing' ? t('noChart') : author,
+    keyIs: entry.kind === 'listing' ? undefined : key,
     kind: KIND_TILE[entry.kind],
   }
 }
