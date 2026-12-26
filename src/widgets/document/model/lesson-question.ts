@@ -33,7 +33,7 @@ function nextKey(last: number, pc: number, order: 'rising' | 'falling' | null): 
   return near >= LOWEST_NEAR && near <= HIGHEST_NEAR ? near : far
 }
 
-function questionAnswer(answer: LessonAnswer): QuestionAnswer {
+export function questionAnswer(answer: LessonAnswer): QuestionAnswer {
   if ('chord' in answer) {
     const { bass } = parseChordSymbol(answer.chord)
     const placed = { ...placeExample(answer.chord), inOrder: false }
@@ -120,11 +120,20 @@ type QuestionEvent =
   | { readonly type: 'reveal' }
   | { readonly type: 'retry' }
 
+function corrected(chosen: readonly Midi[], key: Midi, answer: QuestionAnswer): readonly Midi[] {
+  const { wrong } = checkedOf(chosen, answer)
+  if (wrong.has(key)) return toggled(chosen, key)
+  return [...new Set([...chosen.filter((each) => !wrong.has(each)), key])]
+}
+
 export function questionReducer(state: QuestionState, event: QuestionEvent): QuestionState {
   switch (event.type) {
     case 'toggle': {
       if (state.stage === 'answer') return state
-      const chosen = toggled(state.chosen, event.key)
+      const chosen =
+        state.stage === 'choosing'
+          ? toggled(state.chosen, event.key)
+          : corrected(state.chosen, event.key, event.answer)
       const { chosen: count, total } = chosenOf(chosen, event.answer)
       const stage = count < total ? 'choosing' : isRight(chosen, event.answer) ? 'right' : 'wrong'
       return { chosen, stage }
@@ -161,15 +170,20 @@ function placedKeys(
   return { marks, wrong }
 }
 
+const checkedOf = (chosen: readonly Midi[], answer: QuestionAnswer) =>
+  answer.inOrder ? placedKeys(chosen, answer) : checkedKeys(chosen, answer)
+
+const ROOM: readonly Midi[] = [midi(MIDDLE_C), midi(MIDDLE_C + 16)]
+
+export const questionRoom = (answer: QuestionAnswer): readonly Midi[] => [...ROOM, ...answer.keys]
+
 export function questionKeys(state: QuestionState, answer: QuestionAnswer): QuestionKeys {
   switch (state.stage) {
     case 'choosing':
       return { keys: state.chosen, marks: new Map(), selected: new Set(state.chosen) }
     case 'right':
     case 'wrong': {
-      const { marks, wrong } = answer.inOrder
-        ? placedKeys(state.chosen, answer)
-        : checkedKeys(state.chosen, answer)
+      const { marks, wrong } = checkedOf(state.chosen, answer)
       const bass = wrongBass(state.chosen, answer)
       if (bass === undefined) return { keys: state.chosen, marks, wrong }
       const notBass = new Map(marks)

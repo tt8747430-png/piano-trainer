@@ -14,6 +14,7 @@ import {
   FRESH_QUESTION,
   questionKeys,
   questionReducer,
+  questionRoom,
   type QuestionAnswer,
 } from '../model/lesson-question'
 import { LessonText } from './LessonText'
@@ -94,6 +95,7 @@ export function QuestionBlock({
       </div>
       <ExampleKeys
         shown={keys}
+        within={questionRoom(answer)}
         selected={keys.selected}
         wrong={keys.wrong}
         onKeyPress={state.stage === 'answer' ? undefined : choose}
