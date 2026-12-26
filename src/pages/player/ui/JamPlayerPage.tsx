@@ -139,14 +139,19 @@ export function JamPlayerPage() {
         onSetupOpen={setSetupOpen}
       />
       <Sheet beside open={setupOpen} onOpenChange={setSetupOpen}>
-        <SheetContent title={t('player:setup')} dismiss="close">
-          <div className="flex flex-col gap-6">
-            <JamFields setup={setup} onChange={change} />
-            {laptop ? null : (
-              <Button size="lg" className="-mt-2 h-13 w-full text-lg" onClick={start}>
+        <SheetContent
+          title={t('player:setup')}
+          dismiss="close"
+          footer={
+            laptop ? null : (
+              <Button size="lg" className="h-13 w-full text-lg" onClick={start}>
                 {t('player:run.start')}
               </Button>
-            )}
+            )
+          }
+        >
+          <div className="flex flex-col gap-6">
+            <JamFields setup={setup} onChange={change} />
           </div>
         </SheetContent>
       </Sheet>

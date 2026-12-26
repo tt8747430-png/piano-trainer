@@ -695,8 +695,8 @@
     },
     "hanon": {
       "label": "Exercise",
-      "number": "No. {{number}}",
-      "name": "Hanon No. {{number}}"
+      "number": "No. {{number}}",
+      "name": "Hanon No. {{number}}"
     },
     "scale": "Scale",
     "chord": "Chord",

@@ -725,8 +725,8 @@
     },
     "hanon": {
       "label": "Упражнение",
-      "number": "№ {{number}}",
-      "name": "Ганон № {{number}}"
+      "number": "№ {{number}}",
+      "name": "Ганон № {{number}}"
     },
     "scale": "Гамма",
     "chord": "Аккорд",

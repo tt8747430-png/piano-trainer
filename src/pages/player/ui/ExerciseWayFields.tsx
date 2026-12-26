@@ -5,14 +5,13 @@ import {
   type ExerciseChoice,
   type Exercise,
 } from '@/entities/exercise'
-import { localText, useLocale } from '@/shared/i18n'
-import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
+import { HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { fingeringsOf, isInversion, spellChord } from '@/shared/lib/music'
-import { Picker, useInversionOptions, Labelled, Choice } from '@/shared/ui'
+import { useInversionOptions, Labelled, Choice } from '@/shared/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
 export function ExerciseWayFields({
-  exercise: { fields, numbers },
+  exercise: { fields },
   choice,
   onChange,
 }: {
@@ -29,26 +28,9 @@ export function ExerciseWayFields({
         ? fields.inversion.length
         : 0,
   )
-  const locale = useLocale()
   const fingerings = fingeringsOf(choice.kind, choice.start)
   return (
     <>
-      {fields.hanon ? (
-        <Picker
-          label={t('exercise.hanon.label')}
-          className="self-start"
-          value={choice.hanon}
-          options={HANON_NUMBERS.map((number) => {
-            const trains = numbers?.[number - 1]
-            return {
-              value: number,
-              label: t('exercise.hanon.number', { number }),
-              ...(trains ? { detail: localText(trains, locale) } : {}),
-            }
-          })}
-          onChange={(hanon) => onChange({ hanon })}
-        />
-      ) : null}
       {fields.rhythm ? (
         <Labelled label={t('exercise.rhythm.label')}>
           <Choice

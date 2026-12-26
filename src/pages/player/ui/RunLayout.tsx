@@ -240,7 +240,17 @@ export function RunLayout({
       />
       <CountInBeat count={practice.counting} />
       <Sheet beside open={setupOpen} onOpenChange={setSetupOpen}>
-        <SheetContent title={t('player:setup')} dismiss="close">
+        <SheetContent
+          title={t('player:setup')}
+          dismiss="close"
+          footer={
+            laptop ? null : (
+              <Button size="lg" className="h-13 w-full text-lg" onClick={start}>
+                {t('player:run.start')}
+              </Button>
+            )
+          }
+        >
           <div className="flex flex-col gap-6">
             <Labelled label={t('player:pace.title')}>
               <Choice
@@ -286,11 +296,6 @@ export function RunLayout({
                 }
               />
             </Group>
-            {laptop ? null : (
-              <Button size="lg" className="-mt-2 h-13 w-full text-lg" onClick={start}>
-                {t('player:run.start')}
-              </Button>
-            )}
           </div>
         </SheetContent>
       </Sheet>

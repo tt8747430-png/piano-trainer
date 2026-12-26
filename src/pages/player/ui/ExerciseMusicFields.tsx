@@ -1,5 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling, useQualityName, useScaleKindName } from '@/shared/i18n'
+import {
+  localText,
+  useLocale,
+  useNoteSpelling,
+  useQualityName,
+  useScaleKindName,
+} from '@/shared/i18n'
+import { HANON_NUMBERS } from '@/shared/lib/exercise'
 import {
   ARPEGGIO_QUALITIES,
   TONALITIES,
@@ -35,79 +42,91 @@ export function ExerciseMusicFields({
   const spell = useNoteSpelling()
   const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
-  const { fields } = exercise
+  const locale = useLocale()
+  const { fields, numbers } = exercise
   const asksKey = fields.root === 'key'
   return (
     <>
-      {asksKey ? (
-        <KeyPicker
-          label={t('player:key')}
-          value={{
-            tonic: choice.root,
-            minor: fields.tonality === true && choice.tonality === 'minor',
-          }}
-          oneMode={fields.tonality !== true}
-          onChange={(key) =>
-            onChange({
-              root: key.tonic,
-              ...(fields.tonality ? { tonality: key.minor ? 'minor' : 'major' } : {}),
-            })
-          }
-          className="self-start"
-        />
-      ) : (
-        <NotePicker
-          label={t('player:root')}
-          value={choice.root}
-          onChange={(root) => onChange({ root })}
-          className="self-start"
-        />
-      )}
-      {fields.kind || fields.quality || fields.start ? (
-        <div className="flex flex-wrap gap-2">
-          {fields.kind ? (
-            <Picker
-              label={t('player:exercise.scale')}
-              value={choice.kind}
-              groups={SCALE_FAMILIES.map((family) => ({
-                label: t(`music:scaleFamily.${family}`),
-                options: scaleKindsIn(family)
-                  .filter((kind) => fields.kind?.includes(kind))
-                  .map((kind) => ({ value: kind, label: nameScale(kind) })),
-              })).filter((group) => group.options.length > 0)}
-              onChange={(kind) => onChange({ kind })}
-            />
-          ) : null}
-          {fields.quality ? (
-            <Picker
-              label={t('player:exercise.chord')}
-              value={choice.quality}
-              groups={ARPEGGIO_GROUPS.map(({ family, qualities }) => ({
-                label: t(`music:family.${family}`),
-                options: qualities.map((quality) => ({
-                  value: quality,
-                  label: printedSymbol(qualitySuffix(quality)) || t('music:major'),
-                  title: nameQuality(quality),
-                  detail: nameQuality(quality),
-                })),
-              }))}
-              onChange={(quality) => onChange({ quality })}
-            />
-          ) : null}
-          {fields.start ? (
-            <Picker
-              label={t('player:exercise.startOn')}
-              value={choice.start}
-              options={spellScale(choice.root, choice.kind).map((tone, i) => ({
-                value: i,
-                label: spell(tone.note),
-                detail: tone.degree,
-              }))}
-              onChange={(start) => onChange({ start })}
-            />
-          ) : null}
-        </div>
-      ) : null}
+      <div className="flex flex-wrap gap-2">
+        {asksKey ? (
+          <KeyPicker
+            label={t('player:key')}
+            value={{
+              tonic: choice.root,
+              minor: fields.tonality === true && choice.tonality === 'minor',
+            }}
+            oneMode={fields.tonality !== true}
+            onChange={(key) =>
+              onChange({
+                root: key.tonic,
+                ...(fields.tonality ? { tonality: key.minor ? 'minor' : 'major' } : {}),
+              })
+            }
+          />
+        ) : (
+          <NotePicker
+            label={t('player:root')}
+            value={choice.root}
+            onChange={(root) => onChange({ root })}
+          />
+        )}
+        {fields.kind ? (
+          <Picker
+            label={t('player:exercise.scale')}
+            value={choice.kind}
+            groups={SCALE_FAMILIES.map((family) => ({
+              label: t(`music:scaleFamily.${family}`),
+              options: scaleKindsIn(family)
+                .filter((kind) => fields.kind?.includes(kind))
+                .map((kind) => ({ value: kind, label: nameScale(kind) })),
+            })).filter((group) => group.options.length > 0)}
+            onChange={(kind) => onChange({ kind })}
+          />
+        ) : null}
+        {fields.quality ? (
+          <Picker
+            label={t('player:exercise.chord')}
+            value={choice.quality}
+            groups={ARPEGGIO_GROUPS.map(({ family, qualities }) => ({
+              label: t(`music:family.${family}`),
+              options: qualities.map((quality) => ({
+                value: quality,
+                label: printedSymbol(qualitySuffix(quality)) || t('music:major'),
+                title: nameQuality(quality),
+                detail: nameQuality(quality),
+              })),
+            }))}
+            onChange={(quality) => onChange({ quality })}
+          />
+        ) : null}
+        {fields.start ? (
+          <Picker
+            label={t('player:exercise.startOn')}
+            value={choice.start}
+            options={spellScale(choice.root, choice.kind).map((tone, i) => ({
+              value: i,
+              label: spell(tone.note),
+              detail: tone.degree,
+            }))}
+            onChange={(start) => onChange({ start })}
+          />
+        ) : null}
+        {fields.hanon ? (
+          <Picker
+            label={t('player:exercise.hanon.label')}
+            value={choice.hanon}
+            options={HANON_NUMBERS.map((number) => {
+              const trains = numbers?.[number - 1]
+              return {
+                value: number,
+                label: t('player:exercise.hanon.number', { number }),
+                ...(trains ? { detail: localText(trains, locale) } : {}),
+              }
+            })}
+            onChange={(hanon) => onChange({ hanon })}
+          />
+        ) : null}
+      </div>
       {fields.tonality && !asksKey ? (
         <Labelled label={t('player:exercise.tonality')}>
           <Choice
