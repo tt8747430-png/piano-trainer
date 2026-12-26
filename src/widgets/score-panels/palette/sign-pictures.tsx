@@ -14,7 +14,7 @@ function Staff({ children }: { children: ReactNode }) {
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       fill="currentColor"
       stroke="currentColor"
-      className="h-full w-full max-w-28"
+      className="size-auto h-full"
     >
       <g strokeWidth="0.7" opacity="0.45">
         {LINES.map((y) => (
