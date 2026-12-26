@@ -21,6 +21,7 @@ import {
   InZone,
   PaletteTipSide,
   RecentTools,
+  WrittenTools,
   useKeyTip,
   usePaletteForm,
 } from './palette-form'
@@ -36,6 +37,9 @@ const TOOLBAR_TILE =
 
 const BAR_TILE =
   'h-11 min-w-11 shrink-0 rounded-control border-0 bg-transparent px-1.5 text-foreground shadow-none hover:bg-accent active:scale-100 aria-pressed:bg-transparent aria-pressed:text-bar-on focus-visible:-outline-offset-3'
+
+const WRITTEN_TILE =
+  'flex h-auto min-h-10 w-full items-center justify-start gap-2 rounded-none border-0 bg-transparent px-2 py-1 text-foreground shadow-none hover:bg-muted active:scale-100 aria-pressed:hover:bg-muted focus-visible:-outline-offset-3 [&>span:first-child]:grid [&>span:first-child]:w-7 [&>span:first-child]:shrink-0 [&>span:first-child]:place-items-center'
 
 const WIDE = 'min-w-24 px-3'
 
@@ -95,19 +99,16 @@ export function KeyGrid({
       className={
         inRecent
           ? 'contents'
-          : free !== null && !names
-            ? cn(
-                'grid gap-1 [&_button]:min-w-0! [&>[data-span=wide]]:col-span-2',
-                FREE_COLUMNS[free],
-              )
-            : cn(
-                'grid overflow-hidden has-focus-visible:overflow-visible rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*]:rounded-none! [&>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
-                names
-                  ? NAMED
+          : cn(
+              'grid overflow-hidden has-focus-visible:overflow-visible rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*]:rounded-none! [&>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
+              names
+                ? NAMED
+                : free !== null
+                  ? FREE_COLUMNS[free]
                   : fit
                     ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]'
                     : 'grid-cols-8 pointer-coarse:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]',
-              )
+            )
       }
     >
       {children}
@@ -134,6 +135,7 @@ export function PaletteKey({
   const tip = useKeyTip(label, command)
   const tipSide = use(PaletteTipSide)
   const form = usePaletteForm()
+  const written = use(WrittenTools)
   const drag = useTileDrag(children)
   const name = recentName ?? command
   const place = recent === null || name === undefined ? -1 : recent.indexOf(name)
@@ -145,8 +147,15 @@ export function PaletteKey({
         data-span={span}
         tip={tip}
         tipSide={tipSide}
+        written={written}
         className={cn(
-          form === 'toolbar' ? TOOLBAR_TILE : form === 'bar' ? BAR_TILE : cn(TILE, PRESSED),
+          written
+            ? WRITTEN_TILE
+            : form === 'toolbar'
+              ? TOOLBAR_TILE
+              : form === 'bar'
+                ? BAR_TILE
+                : cn(TILE, PRESSED),
           span === 'wide' && WIDE,
           className,
         )}

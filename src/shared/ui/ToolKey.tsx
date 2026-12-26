@@ -12,6 +12,7 @@ export function ToolKey({
   tipSide = 'top',
   disabled,
   reason,
+  written,
   className,
   onClick,
   children,
@@ -23,6 +24,7 @@ export function ToolKey({
   pressed?: boolean
   tipSide?: 'top' | 'bottom' | 'right'
   reason?: string | undefined
+  written?: 'name' | 'reason' | undefined
 } & Omit<
   ComponentProps<typeof Button>,
   'variant' | 'size' | 'aria-label' | 'aria-pressed' | 'render' | 'nativeButton' | 'title'
@@ -53,8 +55,20 @@ export function ToolKey({
         <span aria-hidden className="contents">
           {children}
         </span>
-        <span data-slot="tool-name" className="sr-only">
+        <span
+          data-slot="tool-name"
+          className={
+            written
+              ? 'flex min-w-0 flex-1 flex-col text-left font-sans text-sm/tight font-normal text-pretty wrap-break-word hyphens-auto whitespace-normal not-italic'
+              : 'sr-only'
+          }
+        >
           {label}
+          {written === 'reason' && off && why ? (
+            <span aria-hidden className="text-xs/tight text-muted-foreground">
+              {why}
+            </span>
+          ) : null}
         </span>
         {description ? (
           <span id={about} hidden>

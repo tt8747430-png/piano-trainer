@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -34,11 +35,12 @@ export function GridMenu() {
       <DropdownMenuTrigger
         title={tipWithKeys(t('grid.title'), [modifierCaps(mac).alt, '[', ']'], mac)}
         className={cn(
-          'h-11 shrink-0 cursor-pointer rounded-control px-2 text-sm font-semibold whitespace-nowrap focus-visible:-outline-offset-3',
+          'flex h-11 shrink-0 cursor-pointer items-center gap-1 rounded-control px-2 text-sm font-semibold whitespace-nowrap focus-visible:-outline-offset-3',
           form === 'toolbar' ? 'hover:bg-card/60' : 'hover:bg-muted',
         )}
       >
         {t('grid.short', { value: word(grid) })}
+        <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side={side === 'bottom' ? 'bottom' : 'top'}

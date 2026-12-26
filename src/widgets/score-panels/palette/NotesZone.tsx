@@ -16,7 +16,38 @@ import {
   TupletsKey,
   ValueKeys,
 } from './NoteKeys'
-import { PaletteFormContext, PaletteTipSide } from './palette-form'
+import { PaletteFormContext, PaletteTipSide, WrittenTools } from './palette-form'
+import { useNotesChosen } from './use-notes-chosen'
+
+function NamedKeys({
+  title,
+  about,
+  written,
+  children,
+}: {
+  title: string
+  about?: string | undefined
+  written: 'name' | 'reason'
+  children: ReactNode
+}) {
+  return (
+    <section aria-label={title}>
+      <h3 aria-hidden className="px-1.5 pb-1 caps">
+        {title}
+      </h3>
+      {about ? <p className="px-1.5 pb-1.5 text-footnote text-muted-foreground">{about}</p> : null}
+      <div
+        className={cn(
+          'grid gap-px overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible *:bg-card!',
+          written === 'name' &&
+            'grid-cols-2 *:gap-1.5 *:px-1.5 *:last:odd:col-span-2 [&_[data-slot=tool-name]]:text-footnote/tight',
+        )}
+      >
+        <WrittenTools value={written}>{children}</WrittenTools>
+      </div>
+    </section>
+  )
+}
 
 function Keys({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -24,13 +55,14 @@ function Keys({ title, children }: { title: string; children: ReactNode }) {
       <h3 aria-hidden className="px-1.5 pb-1 caps">
         {title}
       </h3>
-      <div className="grid grid-cols-[repeat(4,2.75rem)] justify-center gap-y-1">{children}</div>
+      <div className="grid grid-cols-4 overflow-hidden rounded-control border border-hairline has-focus-visible:overflow-visible [&_button]:h-11 [&_button]:w-full [&_button]:rounded-none [&_button]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)] [&_button]:hover:not-aria-pressed:bg-muted">
+        {children}
+      </div>
     </section>
   )
 }
 
-const PRESSED_BLUE =
-  '[&_[aria-pressed=true]]:bg-link! [&_[aria-pressed=true]]:text-background! [&_[aria-pressed=true]]:shadow-none!'
+const PRESSED_BLUE = '[&_[aria-pressed=true]]:bg-link! [&_[aria-pressed=true]]:text-background!'
 
 const VERTICAL = { ArrowDown: 1, ArrowUp: -1 } as const
 const isVertical = (key: string): key is keyof typeof VERTICAL => Object.hasOwn(VERTICAL, key)
@@ -61,6 +93,7 @@ function keyBelow(
 export function NotesZone() {
   const { t } = useTranslation('editor')
   const { takes } = useScoreEditorContext()
+  const chosen = useNotesChosen()
   const panel = useRef<HTMLDivElement>(null)
   const onPanelKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const grid = panel.current
@@ -89,7 +122,7 @@ export function NotesZone() {
             onKeyDown={onPanelKey}
             className={cn(
               PRESSED_BLUE,
-              'flex w-49 min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-hairline)] scrollbar-none',
+              'flex w-72 min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-hairline)] scrollbar-none',
             )}
           >
             <EntryMode />
@@ -102,15 +135,19 @@ export function NotesZone() {
             <Keys title={t('entry.accidentals')}>
               <AccidentalKeys />
             </Keys>
-            <Keys title={t('entry.joins')}>
+            <NamedKeys title={t('entry.joins')} written="reason">
               <TieKey />
               <LineKeys lines={['slur']} />
               <GraceKey />
               <ScissorsKey />
-            </Keys>
-            <Keys title={t('entry.articulations')}>
+            </NamedKeys>
+            <NamedKeys
+              title={t('entry.articulations')}
+              about={chosen ? undefined : t('reason.chooseNote')}
+              written="name"
+            >
               <ArticulationKeys />
-            </Keys>
+            </NamedKeys>
           </Toolbar>
         </fieldset>
       </PaletteTipSide>

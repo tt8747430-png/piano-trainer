@@ -9,12 +9,14 @@ const ICONS: Readonly<Record<SheetView, LucideIcon>> = {
   panorama: GalleryHorizontalEnd,
 }
 
-export function SheetLayoutTools() {
+export function SheetLayoutTools({ written = false }: { written?: boolean }) {
   const { t } = useTranslation('music')
   const { layout, onLayout } = useSheetLayout()
   return (
     <Choice
-      look="icons"
+      look={written ? 'segmented' : 'icons'}
+      size="dense"
+      {...(written ? { className: 'w-auto shrink-0' } : {})}
       label={t('sheet.layout.label')}
       setting="scoreView.layout"
       value={layout}
@@ -23,11 +25,15 @@ export function SheetLayoutTools() {
         return {
           value: each,
           label: t(`sheet.layout.${each}`),
-          detail: t('sheet.layout.described', {
-            layout: t(`sheet.layout.${each}`),
-            description: t(`sheet.layout.describe.${each}`),
-          }),
-          icon: <Icon aria-hidden />,
+          ...(written
+            ? {}
+            : {
+                detail: t('sheet.layout.described', {
+                  layout: t(`sheet.layout.${each}`),
+                  description: t(`sheet.layout.describe.${each}`),
+                }),
+                icon: <Icon aria-hidden />,
+              }),
         }
       })}
       onChange={onLayout}

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Minus, Plus } from 'lucide-react'
+import { ArrowLeftRight, Minus, Plus, X } from 'lucide-react'
 import { FieldKey } from './FieldKey'
 import { PaletteGlyph } from './palette-glyph'
 import { use, useState, type ReactNode } from 'react'
@@ -137,10 +137,7 @@ function CatalogueMarkKey({
 function RemoveArticulationsKey() {
   return (
     <CommandKey command="score/clear-articulations">
-      <Drawn>
-        <path d="M7 9h2v2H7z" fill="currentColor" stroke="none" />
-        <path d="M13 7l4 3-4 3M4 20L20 4" />
-      </Drawn>
+      <OnHead mark={<X className="size-3" strokeWidth={3} />} />
     </CommandKey>
   )
 }

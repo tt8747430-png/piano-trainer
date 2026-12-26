@@ -49,8 +49,6 @@
     "apply": "Transpose"
   },
   "status": {
-    "pointer": "Pointer",
-    "select": "Select",
     "hand": "Hand tool",
     "time": "Time at the caret, {{time}}"
   },
@@ -146,6 +144,26 @@
       "function": "Function symbols",
       "notation": "Notation",
       "tuplets": "Tuplets"
+    },
+    "short": {
+      "clef": "Clefs",
+      "key": "Key",
+      "time": "Time",
+      "tempo": "Tempo",
+      "dynamics": "Dynamics",
+      "ornaments": "Ornaments",
+      "repeats": "Repeats",
+      "bars": "Bars",
+      "holds": "Holds",
+      "techniques": "Techniques",
+      "lines": "Lines",
+      "comments": "Comments",
+      "text": "Text",
+      "lyrics": "Lyrics",
+      "chord": "Chords",
+      "fingering": "Fingering",
+      "figures": "Figures",
+      "rehearsal": "Rehearsal"
     },
     "category": {
       "recent": "Recent",

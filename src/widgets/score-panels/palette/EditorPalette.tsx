@@ -309,6 +309,16 @@ function useSectionInSight(
   return { onScroll, onScrollEnd }
 }
 
+function BowSigns() {
+  return (
+    <svg viewBox="0 0 28 16" className="h-4 w-7" fill="none" stroke="currentColor">
+      <path d="M2 14V3M10 14V3" strokeWidth="1.5" />
+      <path d="M1.25 4h9.5" strokeWidth="4" />
+      <path d="M18 2l4 12 4-12" strokeWidth="1.75" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 const CATEGORY_SIGN: Record<
   Exclude<PaletteCategory, 'recent'>,
   { sign: ReactNode; face: keyof typeof FACE }
@@ -320,12 +330,12 @@ const CATEGORY_SIGN: Record<
   dynamics: { sign: <SmuflGlyph names={['dynamicForte']} />, face: 'glyph' },
   bars: { sign: '\u{1D101}', face: 'music' },
   tempo: { sign: '♩=', face: 'music' },
-  clef: { sign: <SmuflGlyph names={['gClef']} em={20} />, face: 'glyph' },
+  clef: { sign: <SmuflGlyph names={['gClef']} em={15} />, face: 'glyph' },
   key: { sign: <KeySignGlyph />, face: 'glyph' },
   time: { sign: '4/4', face: 'serif' },
   repeats: { sign: '\u{1D106}', face: 'music' },
   holds: { sign: <SmuflGlyph names={['fermataAbove']} />, face: 'glyph' },
-  techniques: { sign: '\u{1D1AB}\u{1D1AA}', face: 'music' },
+  techniques: { sign: <BowSigns />, face: 'glyph' },
   lines: { sign: '↗', face: 'sans' },
   comments: { sign: 'T', face: 'serif' },
   text: { sign: 'Aa', face: 'sans' },
@@ -578,6 +588,7 @@ function PopoverKey({
   sign: string
   face: keyof typeof FACE
 }) {
+  const { t } = useTranslation('editor')
   const { label: name, state, reason, run } = useCommand(`score/field-${field}`)
   const why = state.enabled ? undefined : reason
   return (
@@ -592,8 +603,11 @@ function PopoverKey({
           'aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent',
         )}
       >
-        <span aria-hidden className={FACE[face]}>
+        <span aria-hidden className={cn(FACE[face], ZONE_FACE)}>
           {sign}
+        </span>
+        <span aria-hidden className={ZONE_NAME}>
+          {t(`palette.short.${POPOVER_SHORT[field]}`)}
         </span>
         <span className="sr-only">{name}</span>
         {why ? <span className="sr-only">{why}</span> : null}
@@ -603,7 +617,30 @@ function PopoverKey({
 }
 
 const ZONE_KEY =
-  'relative grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3'
+  'relative flex h-15 w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1 leading-none whitespace-nowrap text-foreground transition-colors duration-quick ease-out select-none hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3'
+
+const ZONE_FACE = 'grid h-7 w-full place-items-center leading-none'
+const ZONE_NAME = 'font-sans text-xs/[1.2] font-medium'
+
+const STARTS_GROUP: readonly PaletteCategory[] = ['dynamics', 'repeats', 'techniques', 'comments']
+
+const POPOVER_SHORT = {
+  clef: 'clef',
+  key: 'key',
+  time: 'time',
+  tempo: 'tempo',
+  dynamic: 'dynamics',
+  ornaments: 'ornaments',
+  techniques: 'techniques',
+  holds: 'holds',
+  bars: 'bars',
+  repeats: 'repeats',
+  text: 'text',
+  lyrics: 'lyrics',
+  chord: 'chord',
+  fingering: 'fingering',
+  figures: 'figures',
+} as const satisfies Readonly<Record<(typeof POPOVERS)[number]['field'], string>>
 
 const FREE_COLUMNS_OF: Partial<Record<PaletteCategory, FreeColumns>> = {
   dynamics: 3,
@@ -671,11 +708,11 @@ export function NotationsZone({
           </fieldset>
         </ControlsPanel>
       ) : null}
-      <div className="flex min-h-0 w-14 shrink-0 flex-col bg-zone line-s">
+      <div className="flex min-h-0 w-rail shrink-0 flex-col line-s">
         <div
           role="group"
           aria-label={t('palette.panelsOrPopovers')}
-          className="m-1.5 mb-1 flex shrink-0 flex-col items-center gap-0.5 rounded-control bg-border p-0.5"
+          className="grid h-11 shrink-0 grid-cols-2 line-b"
         >
           {(
             [
@@ -692,7 +729,7 @@ export function NotationsZone({
               onClick={() => setPopovers(Icon === Keyboard)}
               className={cn(
                 COARSE_REACH,
-                'relative grid size-10 place-items-center rounded-thumb text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3 aria-pressed:bg-link aria-pressed:text-background',
+                'relative grid cursor-pointer place-items-center text-muted-foreground transition-colors duration-quick ease-out hover:bg-muted hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 aria-pressed:bg-rail-chosen aria-pressed:text-foreground',
               )}
             >
               <Icon aria-hidden className="size-5" />
@@ -704,7 +741,7 @@ export function NotationsZone({
             <Toolbar
               vertical
               label={t('palette.popovers')}
-              className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none"
             >
               {POPOVERS.map(({ field, sign, face }) => (
                 <PopoverKey key={field} field={field} sign={sign} face={face} />
@@ -716,8 +753,11 @@ export function NotationsZone({
                   onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
                   className={ZONE_KEY}
                 >
-                  <span aria-hidden className={FACE.sans}>
+                  <span aria-hidden className={cn(FACE.sans, ZONE_FACE)}>
                     A
+                  </span>
+                  <span aria-hidden className={ZONE_NAME}>
+                    {t('palette.short.rehearsal')}
                   </span>
                   <span className="sr-only">{t('barline.rehearsalMark')}</span>
                 </button>
@@ -726,7 +766,7 @@ export function NotationsZone({
           ) : (
             <Tabs.List
               aria-label={t('palette.notationsToolbox')}
-              className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none"
             >
               {NOTATION_CATEGORIES.map((each) => {
                 const name = t(`palette.category.${each}`)
@@ -742,10 +782,20 @@ export function NotationsZone({
                       setPaletteCategory(settings, each)
                       onOpen(true)
                     }}
-                    className={cn(ZONE_KEY, 'aria-selected:bg-link aria-selected:text-background')}
+                    className={cn(
+                      ZONE_KEY,
+                      STARTS_GROUP.includes(each) && 'line-t',
+                      'aria-selected:bg-rail-chosen',
+                    )}
                   >
-                    <span aria-hidden className={FACE[face]}>
+                    <span aria-hidden className={cn(FACE[face], ZONE_FACE)}>
                       {sign}
+                    </span>
+                    <span
+                      aria-hidden
+                      className={cn(ZONE_NAME, chosen ? 'font-semibold' : 'font-medium')}
+                    >
+                      {t(`palette.short.${each}`)}
                     </span>
                     <span className="sr-only">{name}</span>
                   </Tabs.Tab>

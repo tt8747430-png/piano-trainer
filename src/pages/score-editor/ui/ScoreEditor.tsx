@@ -50,6 +50,7 @@ import {
   type EditSearch,
   type EditorPanel as RailPlace,
   EditActions,
+  Sep,
   DOCKED_FIELD_HOOK,
 } from '@/features/edit-score'
 import {
@@ -280,15 +281,18 @@ function EditorScreen({
               <div ref={setStatusBar}>
                 <Toolbar
                   label={t('editor:statusBar')}
-                  className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 line-t"
+                  className="-mx-gutter flex h-12 items-center gap-1 bg-card px-3 line-t"
                 >
-                  <div className="min-w-0 flex-1">{idle ? <CaretLine shown /> : null}</div>
+                  <GridMenu />
+                  <Sep />
+                  <div className="min-w-0 flex-1 px-1">{idle ? <CaretLine shown /> : null}</div>
                   {idle ? (
                     <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
                   ) : null}
+                  <Sep />
                   <PointerTools hand={hand} onHand={setHand} />
-                  <GridMenu />
-                  <SheetLayoutTools />
+                  <SheetLayoutTools written />
+                  <Sep />
                   {zoom ? <ZoomKeys zoom={zoom} /> : null}
                 </Toolbar>
               </div>
