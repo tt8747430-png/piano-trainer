@@ -25,6 +25,7 @@
 }
 
 @theme inline {
+  --spacing-rail: calc(var(--spacing) * 21);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -943,11 +944,11 @@
 @media (width >= 64rem) {
   :root:has([data-toast-over='rail'])
     :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
-    left: --spacing(19);
+    left: var(--spacing-rail);
   }
   :root:has([data-toast-over='panel'])
     :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
-    left: --spacing(107);
+    left: calc(var(--spacing-rail) + --spacing(88));
   }
 }
 @utility vt-keys {

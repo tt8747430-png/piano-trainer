@@ -9,13 +9,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [tablet-sweep] Every page on a tablet
-- Reached: tablet seen; run pages fixed; chromatic Direction choice cut in the panel
-- Checklist: Sweep the app on a tablet
-- Steps: Photograph every kind of page (100%); Fix what is covered or cut (0%); Commit the fixes (0%)
+- Item: [tablet-sheets] Every sheet and menu on a tablet
+- Reached: tablet sweep pushed; next: open every sheet and menu
+- Checklist: Open every sheet on a tablet
+- Steps: Open and photograph every sheet (0%); Fix what is covered or cut (0%); Commit the fixes (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-26; local session) "And I approve everything." (Read as: yes to the five points of the last report: download the 61 Mutopia scores; microphone for our own pages; the admin access proposal; merge develop to main after the full suites. The Mac's restart is the owner's own step.)
 - [ ] (owner, 2026-12-25; local session) "and also these popups are very strange, maybe on phone but i dont like it on laptop or look how the other apps do such things and refactor this" (With a screenshot of the Jam's Setup popup on the laptop, standing over the title and the card. Read as: every such settings popup on the laptop, not only the Jam's.)
 - [ ] (owner, 2026-12-25; local session) "refactor these: what is this blue banner and these how the show answer and other buttons are shown" (With screenshots of Chords opened from the Triads step and of Check: Triads. Answered: the strip is the lesson step the page was opened from. Redesign the strip and the check's Show answer / Clear / Check buttons.)
 - [ ] (owner, 2026-12-25; local session) "And also look how the navigation bar, the left navigation bar works. It's very inconvenient and works very bad. Refactor this. Good UI and good flows. Check other apps, check how they work, how their navigation works, and fix this."
@@ -165,9 +166,11 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [parity-15] Fill editing gaps: swap with clipboard, select similar, exclude kinds, velocity per note (34, 35, 36, 87) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
-- [ ] [admin-hidden] Waiting for the owner's yes: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
+- [ ] [admin-hidden] Approved 2026-12-26: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
+- [ ] [mic-self] (approved 2026-12-26) `Permissions-Policy: microphone=(self)` in `vercel.ts`, with its test
+- [ ] [main-merge] (approved 2026-12-26) After [tablet-sheets], [mic-self], [admin-hidden] and T32: full suites, lint, types and build, then merge develop to main; then migration 20261220160000
 - [ ] [chrome-check] (waits for the Mac's restart: its sound is stuck) Play the Jam to its result in the owner's Chrome; the rest is checked
-- [ ] [consolidation-T32] (waits for the owner's yes to download; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
+- [ ] [consolidation-T32] (download approved 2026-12-26; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 
 ## Parked
 

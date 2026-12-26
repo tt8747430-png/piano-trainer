@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [tablet-sheets] Every sheet, menu and panel opened on a tablet, upright and on its side, in Russian: nothing covered, cut or stretched
 - [x] [tablet-sweep] Every kind of page on a tablet, upright (820x1180) and on its side (1180x820): nothing covered, cut or stretched
 - [x] [unchecked-spots] Check the spots noted as unchecked: wheel traps on every route, the exercise player's own settings panel beside Setup, Escape from the Tuplets key
 - [x] [laptop-setup] Settings popups on the laptop: research how other apps show them, then redo them everywhere (owner, 2026-12-25)

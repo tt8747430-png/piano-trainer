@@ -42,7 +42,7 @@ export function Rail({
 }) {
   return (
     <Tabs.Root value={value} orientation="vertical" className="contents">
-      <nav aria-label={label} className="flex w-19 shrink-0 flex-col gap-1 py-3 line-e">
+      <nav aria-label={label} className="flex w-rail shrink-0 flex-col gap-1 py-3 line-e">
         <Tabs.List aria-label={label} className="flex flex-col gap-1">
           {children}
         </Tabs.List>
@@ -57,7 +57,7 @@ export function Rail({
 const RailOpen = createContext<string | null>(null)
 
 const RAIL_BUTTON =
-  'flex min-h-16 w-19 cursor-pointer flex-col items-center gap-1 rounded-control py-1.5 text-foreground focus-visible:-outline-offset-3'
+  'flex min-h-16 w-rail cursor-pointer flex-col items-center gap-1 rounded-control py-1.5 text-foreground focus-visible:-outline-offset-3'
 
 function RailFace({
   label,
@@ -131,8 +131,8 @@ const PANEL_PLACE = {
   left: 'line-e',
   right: 'order-3 line-s',
   bottom:
-    'absolute inset-x-0 bottom-0 left-19 z-30 h-90 bg-card shadow-[0_-1px_0_var(--color-border),var(--elevation-float)]',
-  max: 'absolute inset-y-0 right-0 left-19 z-30 bg-card',
+    'absolute inset-x-0 bottom-0 left-rail z-30 h-90 bg-card shadow-[0_-1px_0_var(--color-border),var(--elevation-float)]',
+  max: 'absolute inset-y-0 right-0 left-rail z-30 bg-card',
   float:
     'fixed z-30 overflow-hidden rounded-card bg-card shadow-[0_0_0_1px_var(--color-border),var(--elevation-float)]',
 } as const

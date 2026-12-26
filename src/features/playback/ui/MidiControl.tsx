@@ -45,7 +45,7 @@ export function MidiControl() {
           variant="soft"
           onClick={() => turn(true)}
           disabled={connection.kind === 'connecting'}
-          className="large-text:button-wraps self-start"
+          className="button-wraps self-start"
         >
           {connection.kind === 'connecting' ? <Spinner data-icon="inline-start" /> : null}
           {connection.kind === 'connecting'
