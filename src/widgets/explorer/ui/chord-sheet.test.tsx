@@ -37,3 +37,35 @@ it('lets the wheel scroll the page over the staff', async () => {
   await userEvent.wheel(staff, { delta: { y: 200 } })
   await expect.poll(() => window.scrollY).toBeGreaterThan(100)
 })
+
+it.each([note('C'), note('F', 1)])(
+  'keeps the finger numbers of $letter$accidental maj7 clear of the barline for both hands',
+  async (root) => {
+    await i18n.changeLanguage('en')
+    const { chord, placed, fingers } = viewChord({
+      root: noteParam(root),
+      ...qualityParams('maj7'),
+      voicing: 'close',
+      inversion: 0,
+      hands: 'both',
+    })
+    await render(
+      <ChordSheet
+        chords={[{ placed, fingers, symbol: writtenSymbol(chord) }]}
+        at={0}
+        onPick={nothing}
+        onName={nothing}
+        onAdd={nothing}
+      />,
+    )
+    const clearance = () => {
+      const staff = page.getByRole('region').element()
+      const numbers = [...staff.querySelectorAll('span.font-bold')].map(
+        (number) => number.getBoundingClientRect().right,
+      )
+      const bar = staff.querySelector('g.measure g.staff > path')?.getBoundingClientRect().right
+      return bar === undefined || numbers.length === 0 ? null : bar - Math.max(...numbers)
+    }
+    await expect.poll(clearance, { timeout: 8000 }).toBeGreaterThan(6)
+  },
+)

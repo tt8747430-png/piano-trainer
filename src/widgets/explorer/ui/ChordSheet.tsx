@@ -11,6 +11,8 @@ import { elementIn, elementsIn, LAPTOP } from '@/shared/lib'
 const INSET = 14
 const CLEF = 54
 const SLOT = 86
+const BRACE = 20
+const NUMBER_ROOM = 1.9
 const ADD_AT = 28
 const NAME_INSET = 3
 const ADD_ROOM = 56
@@ -72,7 +74,8 @@ export function ChordSheet({
   const [marks, setMarks] = useState<readonly HeadMark[]>([])
   const [bars, setBars] = useState<readonly BarPlace[]>([])
   const [empty, setEmpty] = useState<EmptyBar | null>(null)
-  const engraved = (CLEF + chords.length * SLOT) * unit
+  const braced = chords.some(({ placed }) => placed.lh.length > 0)
+  const engraved = ((braced ? BRACE : 0) + CLEF + chords.length * SLOT) * unit
   const width = Math.max(room, engraved + (onAdd ? ADD_ROOM : END_ROOM) * unit)
   useLayoutEffect(() => {
     const box = section.current
@@ -82,7 +85,11 @@ export function ChordSheet({
       setRoom(box.clientWidth - 2 * INSET * unit)
       const measures = elementsIn(staff, 'g.measure', SVGGElement)
       measures.forEach((measure, i) => measure.toggleAttribute('data-chosen', i === at))
-      measures.forEach((measure) => centred(measure, CLEF * unit))
+      measures.forEach((measure, i) => {
+        const { rh = [], lh = [] } = chords[i]?.fingers ?? {}
+        const numbered = [...rh, ...lh].some((finger) => finger !== undefined)
+        centred(measure, CLEF * unit, numbered ? NUMBER_ROOM : 0)
+      })
       setEmpty(emptyBar(staff, measures[measures.length - 1]))
       setBars(measures.map((measure) => barPlace(staff, measure)))
       setMarks(
@@ -234,7 +241,7 @@ export function ChordSheet({
   )
 }
 
-function centred(measure: SVGGElement, clef: number): void {
+function centred(measure: SVGGElement, clef: number, numberRoom: number): void {
   const moved = elementsIn(measure, 'g.layer, g.ledgerLines', SVGGElement)
   moved.forEach((part) => (part.style.transform = ''))
   const line = elementIn(measure, 'g.staff > path', SVGPathElement)
@@ -247,10 +254,13 @@ function centred(measure: SVGGElement, clef: number): void {
     (part) => part.getBoundingClientRect().right,
   )
   const start = signs.length ? Math.max(span.left + clef, ...signs) : span.left
-  const middle =
-    (Math.min(...heads.map((h) => h.left)) + Math.max(...heads.map((h) => h.right))) / 2
+  const space = measure.querySelector('g.note .notehead')?.getBoundingClientRect().height ?? 0
+  const left = Math.min(...heads.map((h) => h.left))
+  const right = Math.max(...heads.map((h) => h.right)) + numberRoom * space
   const units = line.getBBox().width / Math.max(1, span.width)
-  const shift = ((start + span.right) / 2 - middle) * units
+  const toCentre = (start + span.right - left - right) / 2
+  const toBarline = span.right - space - right
+  const shift = Math.min(toCentre, toBarline) * units
   moved.forEach((part) => (part.style.transform = `translateX(${shift}px)`))
 }
 
