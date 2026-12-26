@@ -3,6 +3,8 @@ import { Heart } from 'lucide-react'
 import { type Entry, IncipitStaff } from '@/entities/piece'
 import { cn } from '@/shared/lib'
 
+const MOSAIC = 4
+
 export function PlaylistCover({
   paint,
   songs = [],
@@ -15,6 +17,7 @@ export function PlaylistCover({
   className?: string
 }) {
   const heart = paint === 'heart'
+  const mosaic = songs.length >= MOSAIC
   return (
     <span
       aria-hidden
@@ -27,8 +30,10 @@ export function PlaylistCover({
       {heart ? (
         <Heart className="absolute top-1/2 left-1/2 size-1/2 -translate-1/2 fill-heart text-heart" />
       ) : songs.length > 0 ? (
-        <span className="absolute inset-[9%] grid grid-cols-2 grid-rows-2 gap-[5%]">
-          {songs.slice(0, 4).map((entry, index) => (
+        <span
+          className={cn('absolute inset-[9%] grid gap-[5%]', mosaic && 'grid-cols-2 grid-rows-2')}
+        >
+          {songs.slice(0, mosaic ? MOSAIC : 1).map((entry, index) => (
             <IncipitStaff
               key={`${entry.id}-${index}`}
               entry={entry}
