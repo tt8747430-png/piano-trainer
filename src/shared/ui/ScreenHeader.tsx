@@ -75,7 +75,7 @@ export function ScreenHeader({
       <div
         className={cn(
           'group/head @container/head flex min-h-15 items-center lg:min-h-14',
-          large && (back ? 'gap-3 py-1' : 'gap-1.5 py-1 sm:gap-2'),
+          large && (back ? 'gap-2 py-1 lg:gap-3' : 'gap-1.5 py-1 sm:gap-2'),
           column && 'page-column',
           column === 'until-laptop' && 'lg:mx-0 lg:max-w-none',
         )}

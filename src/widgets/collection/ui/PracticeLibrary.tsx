@@ -3,7 +3,7 @@ import { useFold } from '@/features/preferences'
 import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
-import { cn, useMediaQuery, useSetSearch, LAPTOP } from '@/shared/lib'
+import { cn, useMediaQuery, useSetSearch, LAPTOP, WIDE } from '@/shared/lib'
 import { FilteredNotice, Group, ScreenHeader, type ScreenHeaderProps, ShowAll } from '@/shared/ui'
 import {
   FAVOURITES,
@@ -94,7 +94,8 @@ export function PracticeLibrary({
 }) {
   const { t } = useTranslation(['practice', 'common'])
   const locale = useLocale()
-  const wide = useMediaQuery(LAPTOP)
+  const laptop = useMediaQuery(LAPTOP)
+  const wide = useMediaQuery(WIDE)
   const set = useSetSearch<PracticeLibraryView>()
   const q = useDeferredValue(view.q)
   const recent = usePracticeLibrary(selectRecent(kind))
@@ -177,7 +178,7 @@ export function PracticeLibrary({
           places={arranged.places}
           items={arranged.items}
           onSheet={setSheet}
-          table={wide ? { levels, columns } : undefined}
+          table={laptop ? { levels, columns } : undefined}
         />
       ) : shown.items.length === 0 ? (
         <LibraryEmpty
@@ -187,7 +188,7 @@ export function PracticeLibrary({
           filtering={shown.filtering}
           personal={personal?.empty}
         />
-      ) : wide ? (
+      ) : laptop ? (
         <LibraryTable kind={kind} sections={shown.sections} levels={levels} columns={columns} />
       ) : (
         <div className="flex flex-col gap-4">

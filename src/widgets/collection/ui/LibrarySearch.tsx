@@ -116,7 +116,7 @@ export function LibrarySearch({
   const kept = shown.filtering ? shown.items.length : shown.scope
   const box = (
     <div className="flex items-center gap-2">
-      <div className={at === 'bar' ? 'w-72' : 'min-w-0 flex-1'}>
+      <div className={at === 'bar' ? 'w-48 @5xl/head:w-72' : 'min-w-0 flex-1'}>
         <SearchField
           value={view.q}
           onChange={(q) => set({ q })}

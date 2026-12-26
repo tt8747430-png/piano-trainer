@@ -21,10 +21,14 @@ export interface TableColumns {
   readonly shares: readonly [number, number, number]
 }
 
+const LEAST_THIRD = 112
+
 function widths(shares: TableColumns['shares'], width: number) {
   const total = shares[0] + shares[1] + shares[2]
   const part = (share: number) => ((width - 208) * share) / total
-  return width > 0 ? { name: 72 + part(shares[0]), third: 28 + part(shares[2]) } : undefined
+  return width > 0
+    ? { name: 72 + part(shares[0]), third: Math.max(LEAST_THIRD, 28 + part(shares[2])) }
+    : undefined
 }
 
 const CELL = 'px-3 text-start align-middle'
