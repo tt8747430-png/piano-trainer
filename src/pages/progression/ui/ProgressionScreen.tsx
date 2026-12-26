@@ -86,18 +86,9 @@ export function ProgressionScreen({
     <div className="flex flex-col gap-4">
       <ScreenHeader
         title={t('progressions.title')}
+        titleOnPage="phone"
         back={<BackButton />}
         tools={tools}
-        {...(editing
-          ? {
-              edit: {
-                editing: false,
-                label: t('progressions.personal.edit'),
-                onEdit: () => setOpen('keep'),
-                onDone: () => setOpen('none'),
-              },
-            }
-          : {})}
         settings={
           <>
             <SettingsGear title={t('progressions.settings')}>
@@ -111,6 +102,12 @@ export function ProgressionScreen({
             <MoreMenu
               label={t('progressions.personal.more')}
               actions={[
+                {
+                  key: 'edit',
+                  label: t('progressions.personal.edit'),
+                  icon: PencilLine,
+                  onSelect: () => setOpen('keep'),
+                },
                 {
                   key: 'delete',
                   label: t('progressions.personal.delete'),
