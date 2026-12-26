@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Setting combinations on the drills and Check
-- Reached: Suite clean on e7e854280 (2871 passed): ready for main, waits only for the owner's yes. LIVE BUGS fixed only on develop: the Scale exercise's crash, Scales without a score in some keys, accidentals cut off in walking, chromatic and progression runs. Now sweeping the drills
+- Reached: Suite clean on e7e854280 (2871 passed): ready for main, waits only for the owner's yes. LIVE BUGS fixed only on develop: the Scale exercise's crash, Scales without a score in some keys, accidentals cut off in walking, chromatic and progression runs. Setting sweeps done: exercises, scales, chords, progressions, runs, tools and 498 drills, no page fails. Queue empty
 - Checklist: Sweep the drills' settings
-- Steps: List every drill's settings (0%); Open the combinations (0%); Fix what fails (0%)
+- Steps: List every drill's settings (100%); Open the combinations (100%); Fix what fails (100%)
 
 ## The owner's asks, verbatim (open)
 
