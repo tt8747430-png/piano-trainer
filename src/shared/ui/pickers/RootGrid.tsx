@@ -56,7 +56,7 @@ export function RootGrid({
             <Radio.Root
               key={printedNote(root)}
               value={printedNote(root)}
-              className="inline-flex h-11 min-w-0 cursor-default items-center justify-center rounded-thumb text-lg font-medium text-foreground select-none focus-visible:-outline-offset-3 data-checked:bg-card data-checked:font-bold data-checked:elevation-thumb"
+              className="inline-flex h-11 min-w-0 cursor-default items-center justify-center rounded-thumb text-lg font-medium text-foreground select-none focus-visible:-outline-offset-3 data-checked:bg-chosen-segment data-checked:font-bold data-checked:elevation-thumb"
             >
               {printedNote(root)}
             </Radio.Root>

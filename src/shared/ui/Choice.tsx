@@ -65,7 +65,7 @@ const SEGMENT = {
 
 const ITEM: Record<ChoiceLook, string> = {
   segmented:
-    'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out data-checked:bg-card data-checked:elevation-thumb',
+    'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out data-checked:bg-chosen-segment data-checked:elevation-thumb',
   chips:
     'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-pill border-x-0 border-transparent bg-clip-padding font-semibold',
   tiles:

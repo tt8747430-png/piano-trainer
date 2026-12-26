@@ -94,6 +94,7 @@
   --color-paint-tile-lilac: var(--paint-tile-lilac);
   --color-thumb: var(--thumb);
   --color-raised: var(--raised);
+  --color-chosen-segment: var(--chosen-segment);
   --color-glass: var(--glass);
 
   --color-hand-rh: var(--hand-rh);
