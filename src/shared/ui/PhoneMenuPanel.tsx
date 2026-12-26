@@ -34,11 +34,13 @@ export function PhoneMenuRow({
       )}
     >
       <Icon aria-hidden className="size-6 shrink-0" strokeWidth={2} />
-      <span className="flex min-w-0 flex-1 items-center gap-3 large-text:flex-col large-text:items-start large-text:gap-0 large-text:py-1.5 large-text:leading-snug">
+      <span className="flex min-w-0 flex-1 items-center gap-3 narrow-phone:flex-wrap narrow-phone:gap-y-0 narrow-phone:py-1.5 large-text:flex-col large-text:items-start large-text:gap-0 large-text:py-1.5 large-text:leading-snug">
         <span
           className={cn(
             'truncate large-text:max-w-full large-text:hyphens-long-words large-text:wrap-break-word large-text:whitespace-normal',
-            value ? 'max-w-3/4 shrink-0' : 'min-w-0 flex-1',
+            value
+              ? 'max-w-3/4 shrink-0 narrow-phone:max-w-full narrow-phone:flex-auto'
+              : 'min-w-0 flex-1',
           )}
         >
           {label}
@@ -46,7 +48,7 @@ export function PhoneMenuRow({
         {value ? (
           <span
             className={cn(
-              'min-w-0 flex-1 truncate text-end text-muted-foreground tabular-nums large-text:text-start large-text:whitespace-normal',
+              'min-w-0 flex-1 truncate text-end text-muted-foreground tabular-nums narrow-phone:max-w-full narrow-phone:flex-none large-text:text-start large-text:whitespace-normal',
               inCard ? 'text-base' : 'text-subhead',
             )}
           >

@@ -66,17 +66,19 @@ type PickerProps<V extends OptionValue> = PanelPicker | OnePicker<V> | ManyPicke
 const TRIGGER: Record<PickerLook, string> = {
   field:
     'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
-  bare: 'h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
+  bare: 'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
   quiet:
     'h-10 gap-1 rounded-control ps-3 pe-2 text-subhead hover:bg-muted data-popup-open:bg-muted pointer-coarse:h-11',
   title:
     'h-auto min-h-12 max-w-full gap-2 rounded-card bg-muted pt-1 pe-2 pb-2.5 ps-3 font-display text-5xl large-text:text-[14vw] leading-[1.1] font-bold whitespace-normal hover:bg-muted md:text-[3.5rem] [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:text-left [&>span]:text-balance [&>span]:font-bold',
 }
 
+const WHOLE_WHEN_NARROW =
+  'font-semibold narrow-phone:overflow-visible narrow-phone:text-left narrow-phone:whitespace-normal'
+
 const VALUE: Record<PickerLook, string> = {
-  field:
-    'font-semibold narrow-phone:overflow-visible narrow-phone:text-left narrow-phone:whitespace-normal',
-  bare: 'font-semibold',
+  field: WHOLE_WHEN_NARROW,
+  bare: WHOLE_WHEN_NARROW,
   quiet: 'font-normal',
   title: 'font-bold',
 }
