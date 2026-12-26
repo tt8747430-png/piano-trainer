@@ -1,4 +1,4 @@
-import { Folder } from 'lucide-react'
+import { Library } from 'lucide-react'
 import { cn } from '@/shared/lib'
 import { type CoverLook, PAINT } from '@/shared/ui'
 
@@ -10,7 +10,7 @@ export function CourseMark({ look }: { look: CoverLook }) {
         PAINT[look.paint].fill,
       )}
     >
-      <Folder aria-hidden className="size-6.5" />
+      <Library aria-hidden className="size-6.5" />
     </span>
   )
 }

@@ -8,7 +8,7 @@ import {
 } from '@/shared/ui'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { Folder } from 'lucide-react'
+import { Library } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { COVER_PICTURE_ICONS } from '@/entities/library'
 import { cn } from '@/shared/lib'
@@ -86,7 +86,7 @@ export function LookFields({
                   : cn('rounded-pill', PAINT[each].mark),
               )}
             >
-              {covers ? <Folder aria-hidden /> : null}
+              {covers ? <Library aria-hidden /> : null}
             </Radio.Root>
           ))}
         </RadioGroup>
