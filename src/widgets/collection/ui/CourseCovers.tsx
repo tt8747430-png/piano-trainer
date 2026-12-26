@@ -8,6 +8,7 @@ import { useFold } from '@/features/preferences'
 import { Group, PAINT, SeeAll } from '@/shared/ui'
 import { NextMark } from './NextMark'
 import { continueStep, courseProgress } from '@/features/progress'
+import { coursesInFront } from '../model/courses-in-front'
 import { useCourseLine } from './use-course-line'
 
 const FILLS_ONE_ROW = [
@@ -76,11 +77,7 @@ export function CourseCovers() {
   const next = continueStep(learned)
   const current = next && 'course' in next ? next.course.id : undefined
   const all = useShelvedCourses().flatMap((shelved) => shelved.courses)
-  const first = all.find((course) => course.id === current)
-  const shown = [...(first ? [first] : []), ...all.filter((course) => course !== first)].slice(
-    0,
-    FILLS_ONE_ROW.length,
-  )
+  const shown = coursesInFront(all, current).slice(0, FILLS_ONE_ROW.length)
   return (
     <Group
       level="section"
