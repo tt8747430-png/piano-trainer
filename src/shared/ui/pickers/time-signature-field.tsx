@@ -55,14 +55,26 @@ function GroupingChoice({
   )
 }
 
-const PALETTE_TILES: readonly TimeSignatureValue[] = [
-  { meter: '2/4', symbol: false },
-  { meter: '3/4', symbol: false },
-  { meter: '4/4', symbol: false },
-  { meter: '4/4', symbol: true },
-  { meter: '2/2', symbol: true },
-  { meter: '6/8', symbol: false },
-]
+const COMMON_METERS = [
+  '2/4',
+  '3/4',
+  '4/4',
+  '2/2',
+  '3/2',
+  '5/4',
+  '6/4',
+  '3/8',
+  '5/8',
+  '6/8',
+  '7/8',
+  '9/8',
+  '12/8',
+] as const satisfies readonly Meter[]
+
+const PALETTE_TILES: readonly TimeSignatureValue[] = COMMON_METERS.flatMap((meter) => [
+  { meter, symbol: false },
+  ...(meterSymbol(meter) === null ? [] : [{ meter, symbol: true }]),
+])
 
 const sameValue = (a: TimeSignatureValue, b: TimeSignatureValue) =>
   a.meter === b.meter &&
@@ -114,13 +126,13 @@ export function TimeSignatureTiles({
     <div className="flex flex-col gap-2">
       <TileGrid
         label={t('timeField.label')}
-        className="grid-cols-[repeat(auto-fit,minmax(2.75rem,1fr))]"
+        className="grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))]"
       >
         {cells}
       </TileGrid>
       <GroupingChoice value={value} onChange={onChange} />
       {after ? (
-        <div className="grid grid-cols-[auto_1fr] items-center gap-2">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-2 *:only:col-span-2">
           {after}
           {customize}
         </div>
