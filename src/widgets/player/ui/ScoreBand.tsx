@@ -36,7 +36,6 @@ import {
 } from '@/shared/ui'
 import { RecordRow, type BandRecord } from './RecordRow'
 import { chosenOf, pickOf, type BandChoice, type BandPlayback } from '../model/band'
-import { useMetronome } from '../model/use-metronome'
 
 const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] = { side: 'none' }
 
@@ -226,6 +225,21 @@ export function BalanceRow() {
   )
 }
 
+export function CountInRow() {
+  const { t } = useTranslation('player')
+  const store = useSettingsStoreApi()
+  const countdown = useSettings((state) => selectPlayback(state).countdown)
+  return (
+    <Row
+      as="switch"
+      setting="playback.countdown"
+      title={t('band.countIn')}
+      checked={countdown !== 'none'}
+      onCheckedChange={(next) => setPlayback(store, { countdown: next ? 'audible' : 'none' })}
+    />
+  )
+}
+
 export function RepeatsRow() {
   const { t } = useTranslation('player')
   const store = useSettingsStoreApi()
@@ -379,7 +393,6 @@ export function ScoreBand({
   onPopped: (popped: Popped | null) => void
 }) {
   const { t } = useTranslation(['player', 'common'])
-  const { metronome, cycleMetronome } = useMetronome(playback)
   const notesOff = useAllNotesOff(() => {
     if (playback.playing) playback.onPlay()
   })
@@ -444,6 +457,7 @@ export function ScoreBand({
               ))}
               <FeelRows />
               <BalanceRow />
+              <CountInRow />
               <RepeatsRow />
               <RepeatsAfterJumpRow />
               <FinalGapRow />
@@ -452,9 +466,9 @@ export function ScoreBand({
             </Group>
           </PanelPopover>
         }
-        metronome={metronome !== 'off'}
-        metronomeLabel={t(`band.metronome.${metronome}`)}
-        onMetronome={cycleMetronome}
+        metronome={playback.click}
+        metronomeLabel={t('band.metronome')}
+        onMetronome={() => playback.onClick(!playback.click)}
         loop={playback.loop}
         loopLabel={playback.loopLabel}
         onLoop={playback.onLoop}

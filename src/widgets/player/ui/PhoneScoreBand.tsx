@@ -34,8 +34,7 @@ import {
   useModeTabs,
   ViewIcon,
 } from '@/shared/ui'
-import { chosenOf, pickOf, type BandChoice, type BandPlayback, type Metronome } from '../model/band'
-import { useMetronome } from '../model/use-metronome'
+import { chosenOf, pickOf, type BandChoice, type BandPlayback } from '../model/band'
 import {
   FeelRows,
   BalanceRow,
@@ -43,6 +42,7 @@ import {
   FinalGapRow,
   LowCpuRow,
   NotesOffRow,
+  CountInRow,
   RepeatsRow,
   SpeedRow,
   TransposeRows,
@@ -66,8 +66,6 @@ type OwnPage = 'view' | 'options' | 'audio' | 'keys' | 'transpose' | 'midi' | 'e
 type Page = OwnPage | `place:${string}`
 const isOwn = (page: Page): page is OwnPage => !page.startsWith('place:')
 const DRAWN: ReadonlySet<Page> = new Set<Page>(['options', 'audio', 'keys', 'transpose', 'midi'])
-
-const METRONOMES: readonly Metronome[] = ['countIn', 'on', 'off']
 
 export function PhoneScoreBand({
   title,
@@ -121,7 +119,6 @@ export function PhoneScoreBand({
   const setMenuOpen = menu ? menu.onOpenChange : setOwnMenu
   const [page, setPage] = useState<Page | null>(null)
   const [from, setFrom] = useState<'menu' | 'options' | null>(null)
-  const { metronome, setMetronome } = useMetronome(playback)
   const notesOff = useAllNotesOff(() => {
     if (playback.playing) playback.onPlay()
   })
@@ -191,16 +188,13 @@ export function PhoneScoreBand({
                   onChange={pickOf(choice)}
                 />
               ))}
-              <Choice<Metronome>
-                field="under"
-                label={t('band.metronomeRow')}
-                value={metronome}
-                options={METRONOMES.map((each) => ({
-                  value: each,
-                  label: t(`band.metronomeIs.${each}`),
-                }))}
-                onChange={setMetronome}
+              <Row
+                as="switch"
+                title={t('band.metronome')}
+                checked={playback.click}
+                onCheckedChange={playback.onClick}
               />
+              <CountInRow />
               <FeelRows />
               <BalanceRow />
               <RepeatsRow />

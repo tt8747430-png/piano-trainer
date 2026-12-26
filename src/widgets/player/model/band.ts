@@ -1,13 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { TransportKeys } from '@/shared/ui'
 
-export type Metronome = 'countIn' | 'on' | 'off'
-export const NEXT_METRONOME: Readonly<Record<Metronome, Metronome>> = {
-  countIn: 'on',
-  on: 'off',
-  off: 'countIn',
-}
-
 export interface BandPlayback {
   readonly playing: boolean
   onStart(): void
