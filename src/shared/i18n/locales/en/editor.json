@@ -1197,8 +1197,8 @@
     },
     "grace": {
       "label": "Grace notes",
-      "acciaccatura": "Slashed",
-      "appoggiatura": "Unslashed"
+      "acciaccatura": "Slashed grace note",
+      "appoggiatura": "Unslashed grace note"
     },
     "waiting": "Pitch {{pitch}}, waiting for a duration"
   },

@@ -865,14 +865,13 @@ const GRACE_GLYPHS = {
 const GRACE_KINDS = ['acciaccatura', 'appoggiatura'] as const satisfies readonly GraceKind[]
 
 export function GraceKey() {
-  const { t } = useTranslation(['editor', 'common'])
+  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const { label } = useCommand('score/grace')
   const kind = useEditorState((state) => state.graceKind)
   return (
     <CornerKey
       command="score/grace"
-      label={t('common:withNote', { label, note: t(`toolbox.grace.${kind}`) })}
+      label={t(`toolbox.grace.${kind}`)}
       options={GRACE_KINDS.map((each) => ({ key: each, label: t(`toolbox.grace.${each}`) }))}
       chosen={kind}
       onChoose={(each) => actions.dispatch({ type: 'graceKind', kind: each })}
