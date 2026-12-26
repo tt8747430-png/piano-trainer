@@ -57,7 +57,7 @@ export function TrainerRunView({
       : null
   return (
     <div className="flex flex-1 flex-col gap-4 landscape-phone:gap-2">
-      <div className="flex min-h-11 items-center justify-between gap-3">
+      <div className="flex min-h-11 items-center justify-between gap-3 landscape-phone:-mt-2 landscape-phone:min-h-8">
         <div className="flex min-w-0 items-center gap-3">
           <p className="flex flex-col text-sm large-text:text-[4.5vw] large-text:leading-snug text-muted-foreground tabular-nums sm:flex-row sm:gap-3">
             <span>
@@ -73,7 +73,10 @@ export function TrainerRunView({
         </div>
         <Button
           variant="link"
-          className={cn('px-0 large-text:text-[5vw]', answered.length === 0 && 'invisible')}
+          className={cn(
+            'px-0 large-text:text-[5vw] landscape-phone:-my-1.5',
+            answered.length === 0 && 'invisible',
+          )}
           aria-hidden={answered.length === 0 ? true : undefined}
           tabIndex={answered.length === 0 ? -1 : undefined}
           onClick={trainer.stop}

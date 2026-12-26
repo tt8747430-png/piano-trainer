@@ -216,6 +216,8 @@ export function useRoundWords() {
 
   function correction(question: Question): string {
     switch (question.mode) {
+      case 'name-interval':
+        return t(`music:interval.${question.interval}.name`).toLowerCase()
       case 'build-chord':
       case 'build-scale': {
         const said = whyAnswer(question, shift, spell).values.notes

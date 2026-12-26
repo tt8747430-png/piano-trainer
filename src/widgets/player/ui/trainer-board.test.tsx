@@ -176,6 +176,26 @@ describe('the answer to a missed question', () => {
       .toBeVisible()
   })
 
+  it('names an interval without its notes, which the line below gives', async () => {
+    await board(
+      {
+        mode: 'name-interval',
+        interval: 'm2',
+        low: midi(60),
+        high: midi(61),
+        lowNote: noteNamed('C'),
+        highNote: noteNamed('Db'),
+        way: 'up',
+        heard: false,
+        options: ['m2', 'M3'],
+      },
+      { kind: 'choice', chosen: 'M3', correct: false },
+    )
+    await expect
+      .element(page.getByText('Not quite. The answer: minor second', { exact: true }))
+      .toBeVisible()
+  })
+
   it('says a key without signs in words', async () => {
     await board(signature('C', 'none'), missed)
     await expect

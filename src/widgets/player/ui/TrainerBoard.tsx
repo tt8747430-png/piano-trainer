@@ -181,6 +181,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         ? t('quiz:check')
         : t('quiz:next')
 
+  const answers = choices !== null && choices !== undefined && isChoice(question)
   return (
     <section
       ref={board}
@@ -207,7 +208,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                   'text-balance hyphens-long-words wrap-break-word outline-none',
                   building
                     ? 'text-5xl leading-[1.0625] large-text:text-[13vw] landscape-phone:text-3xl'
-                    : 'text-2xl sm:text-4xl large-text:text-[8vw] landscape-phone:text-2xl',
+                    : 'text-2xl sm:text-4xl large-text:text-[8vw] landscape-phone:text-xl',
                 )}
               >
                 {heading}
@@ -230,7 +231,12 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
           </div>
 
           {staffed ? (
-            <div className="grid landscape-phone:col-start-1 landscape-phone:row-span-3 landscape-phone:row-start-1 landscape-phone:self-center">
+            <div
+              className={cn(
+                'grid landscape-phone:col-start-1 landscape-phone:row-start-1 landscape-phone:self-center',
+                answers ? 'landscape-phone:row-span-2' : 'landscape-phone:row-span-3',
+              )}
+            >
               <RoundStaff question={question} hidden={!result && hides(question, 'staff')} />
             </div>
           ) : null}
@@ -264,7 +270,10 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
 
           <div
             aria-live="polite"
-            className="flex min-h-29 lg:min-h-14 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0"
+            className={cn(
+              'flex min-h-29 lg:min-h-14 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
+              staffed && answers && 'landscape-phone:col-span-2',
+            )}
           >
             {verdict ? (
               <p
@@ -281,7 +290,9 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
               </p>
             ) : null}
             {result && !builds && question.mode !== 'key-degrees' ? (
-              <p className="text-balance text-muted-foreground">{words.why(question)}</p>
+              <p className="text-balance text-muted-foreground landscape-phone:text-sm">
+                {words.why(question)}
+              </p>
             ) : null}
           </div>
         </div>

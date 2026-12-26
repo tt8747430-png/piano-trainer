@@ -51,7 +51,7 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
   const close = () => setRunning(null)
   const title = t(`trainers.${id}`)
   return (
-    <div className="board-screen flex flex-col gap-6 landscape-phone:gap-3">
+    <div className="board-screen flex flex-col gap-6 landscape-phone:gap-0">
       <ScreenHeader
         title={title}
         back={
