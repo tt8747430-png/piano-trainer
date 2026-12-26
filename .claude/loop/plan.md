@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Setting combinations on the drills and Check
-- Reached: Suite clean on e7e854280 (2871 passed): ready for main, waits only for the owner's yes. LIVE BUGS fixed only on develop: the Scale exercise's crash, Scales without a score in some keys, accidentals cut off in walking, chromatic and progression runs. Setting sweeps done: exercises, scales, chords, progressions, runs, tools and 498 drills, no page fails. Queue empty
-- Checklist: Sweep the drills' settings
-- Steps: List every drill's settings (100%); Open the combinations (100%); Fix what fails (100%)
+- Item: [screens-afresh] Every Check page
+- Reached: All 40 Checks open and answer at both sizes. Drills and Check now paint a scale like the Scales page. Last full suite clean on e7e854280 (2871); src changed since, so run it again before main, which waits for the owner's yes. Next: try the scale drill by clicks in a real browser
+- Checklist: Sweep the Check pages
+- Steps: Find which steps have a Check (100%); Open every Check page (100%); Fix what fails (0%)
 
 ## The owner's asks, verbatim (open)
 
