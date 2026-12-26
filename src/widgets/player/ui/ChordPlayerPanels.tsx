@@ -298,7 +298,12 @@ export function StyleRows({
                           aria-hidden
                           className={cn('size-5 shrink-0', chosen ? 'opacity-100' : 'opacity-0')}
                         />
-                        <span className={cn('min-w-0 flex-1 truncate', chosen && 'font-semibold')}>
+                        <span
+                          className={cn(
+                            'line-clamp-2 min-w-0 flex-1 py-1.5 leading-snug text-pretty',
+                            chosen && 'font-semibold',
+                          )}
+                        >
                           {localText(style.name, locale)}
                         </span>
                         {said ? (
