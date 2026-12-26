@@ -407,10 +407,12 @@ function NoteInputRow({
   recent,
   open,
   onRecent,
+  children,
 }: {
   recent: boolean
   open: boolean
   onRecent: () => void
+  children?: ReactNode
 }) {
   const { t } = useTranslation('editor')
   const label = t('palette.recentlyUsed')
@@ -433,7 +435,29 @@ function NoteInputRow({
         <History aria-hidden className="size-5.5" strokeWidth={1.75} />
       </button>
       {open ? <NamesKey className="h-12 w-11 rounded-control" /> : null}
+      {children}
     </div>
+  )
+}
+
+function OpenKey({ open, label, onPress }: { open: boolean; label: string; onPress: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-expanded={open}
+      onClick={onPress}
+      className="grid size-11 shrink-0 place-items-center rounded-pill bg-muted text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
+    >
+      <ChevronUp
+        aria-hidden
+        className={cn(
+          'size-5 transition-transform duration-quick ease-out motion-reduce:transition-none',
+          open && 'rotate-180',
+        )}
+      />
+    </button>
   )
 }
 
@@ -441,10 +465,12 @@ export function PaletteSheet({
   folded,
   onFold,
   docked = false,
+  oneRow = false,
 }: {
   folded: boolean
   onFold: (folded: boolean) => void
   docked?: boolean
+  oneRow?: boolean
 }) {
   const { t } = useTranslation('editor')
   const { takes } = useScoreEditorContext()
@@ -454,6 +480,10 @@ export function PaletteSheet({
   const { onScroll, onScrollEnd } = useSectionInSight(box, category, choose, open)
   const openLabel = t(open ? 'palette.close' : 'palette.open')
   const recent = open && category === 'recent'
+  const openKey = docked ? null : (
+    <OpenKey open={open} label={openLabel} onPress={() => onFold(open)} />
+  )
+  const strip = open || !oneRow
   useSectionKeys(() => onFold(false))
   return (
     <MotionConfig reducedMotion="user">
@@ -462,20 +492,24 @@ export function PaletteSheet({
         className={
           docked
             ? 'flex min-h-0 flex-1 flex-col px-4'
-            : 'flex max-h-[50dvh] min-h-0 shrink-0 flex-col rounded-t-sheet border-t border-hairline bg-card px-[max(--spacing(4),env(safe-area-inset-left))] sm:px-[max(--spacing(6),env(safe-area-inset-left))] pb-[max(--spacing(3),env(safe-area-inset-bottom))] elevation-float [:has(>[data-area=keys])_&]:pb-3'
+            : 'flex max-h-[50dvh] min-h-0 shrink-0 flex-col overflow-clip rounded-t-sheet border-t border-hairline bg-card px-[max(--spacing(4),env(safe-area-inset-left))] sm:px-[max(--spacing(6),env(safe-area-inset-left))] pb-[max(--spacing(3),env(safe-area-inset-bottom))] elevation-float [:has(>[data-area=keys])_&]:pb-3'
         }
       >
         <fieldset disabled={takes.stage !== 'idle'} className="contents">
           {docked ? null : <Grip folded={folded} label={openLabel} onFold={onFold} />}
-          <NoteInputRow
-            recent={recent}
-            open={open}
-            onRecent={() => {
-              if (recent) return onFold(true)
-              choose('recent')
-              onFold(false)
-            }}
-          />
+          {open && oneRow ? null : (
+            <NoteInputRow
+              recent={recent}
+              open={open}
+              onRecent={() => {
+                if (recent) return onFold(true)
+                choose('recent')
+                onFold(false)
+              }}
+            >
+              {strip ? null : openKey}
+            </NoteInputRow>
+          )}
           {open ? (
             <motion.div
               key="sections"
@@ -494,33 +528,19 @@ export function PaletteSheet({
               </ToolbarHere>
             </motion.div>
           ) : null}
-          <div className="flex shrink-0 items-center gap-2 pb-2">
-            <CategoryStrip
-              current={category}
-              onChoose={(next) => {
-                choose(next)
-                onFold(false)
-              }}
-            />
-            {docked ? null : (
-              <button
-                type="button"
-                aria-label={openLabel}
-                title={openLabel}
-                aria-expanded={open}
-                onClick={() => onFold(open)}
-                className="grid size-11 shrink-0 place-items-center rounded-pill bg-muted text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
-              >
-                <ChevronUp
-                  aria-hidden
-                  className={cn(
-                    'size-5 transition-transform duration-quick ease-out motion-reduce:transition-none',
-                    open && 'rotate-180',
-                  )}
-                />
-              </button>
-            )}
-          </div>
+          {strip ? (
+            <div className="flex shrink-0 items-center gap-2 pb-2">
+              <CategoryStrip
+                current={category}
+                onChoose={(next) => {
+                  choose(next)
+                  onFold(false)
+                }}
+              />
+              {oneRow ? <NamesKey className="h-12 w-11 rounded-control" /> : null}
+              {openKey}
+            </div>
+          ) : null}
         </fieldset>
       </section>
     </MotionConfig>

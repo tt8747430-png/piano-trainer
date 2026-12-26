@@ -390,7 +390,9 @@ function EditorScreen({
               ) : null}
             </div>
             {rail ? <NotationsZone open={notationsOpen} onOpen={openNotations} /> : null}
-            {panel || typing || chords ? null : <PaletteSheet folded={folded} onFold={fold} />}
+            {panel || typing || chords ? null : (
+              <PaletteSheet folded={folded} onFold={fold} oneRow={sideways} />
+            )}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
           </ModePanel>
           {panel ? null : <EditorKeyboard stepAside={!typing && !folded} />}

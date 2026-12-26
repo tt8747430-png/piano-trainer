@@ -39,7 +39,12 @@ const BAR_TILE =
 
 const WIDE = 'min-w-24 px-3'
 
-const FREE_COLUMNS = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' } as const
+const WIDE_TILES = 'landscape-phone:grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))]'
+const FREE_COLUMNS = {
+  2: `grid-cols-2 ${WIDE_TILES}`,
+  3: `grid-cols-3 ${WIDE_TILES}`,
+  4: 'grid-cols-4 landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]',
+} as const
 
 const NAMED =
   'grid-cols-2 [&_button]:grid! [&_button]:h-auto! [&_button]:min-h-11 [&_button]:grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] [&_button]:items-center [&_button]:justify-items-center [&_button]:gap-2 [&_button]:py-1 [&_button]:ps-2! [&_button]:pe-3! [&_[data-slot=tool-name]]:not-sr-only [&_[data-slot=tool-name]]:min-w-0! [&_[data-slot=tool-name]]:max-w-full [&_[data-slot=tool-name]]:justify-self-start [&_[data-slot=tool-name]]:text-left [&_[data-slot=tool-name]]:leading-tight [&_[data-slot=tool-name]]:text-pretty [&_[data-slot=tool-name]]:hyphens-auto [&_[data-slot=tool-name]]:wrap-anywhere [&_[data-slot=tool-name]]:whitespace-normal [&_[data-slot=tool-name]]:font-sans [&_[data-slot=tool-name]]:text-sm [&_[data-slot=tool-name]]:font-normal [&_[data-slot=tool-name]]:not-italic [&_[data-slot=tool-name]]:text-foreground'
