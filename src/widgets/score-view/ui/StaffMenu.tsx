@@ -45,7 +45,7 @@ export function StaffMenu({
         actions={[
           {
             key: 'add',
-            label: t('printed.addStaffOverPiano'),
+            label: t('printed.addStaffOver'),
             icon: Plus,
             onSelect: () => dispatch({ type: 'addStaff', place: heads.length }),
           },

@@ -296,7 +296,7 @@
   "select": {
     "label": "Select",
     "all": "All of the staff",
-    "more": "More",
+    "more": "Select more",
     "staffAbove": "Into the staff above",
     "staffBelow": "Into the staff below",
     "top": "Top note",
@@ -1658,7 +1658,6 @@
     "addStaffOver": "Add staff above",
     "addStaffUnder": "Add staff below",
     "removeStaff": "Remove",
-    "addStaffOverPiano": "Add staff above the piano",
     "hidePiano": "Hide piano",
     "showPiano": "Show piano",
     "barMark": {
