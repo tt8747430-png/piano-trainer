@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useReducer, useState } from 'react'
 import type { SavedVoicing } from '@/entities/voicing-library'
-import { initialPractice, practiceReducer, useMidiKeyDown } from '@/features/playback'
+import {
+  initialPractice,
+  practiceReducer,
+  useMidiKeyDown,
+  type PracticeState,
+} from '@/features/playback'
 import { voicingDrill } from '@/shared/lib/exercise'
 import { drillShapes, type DrillWay, type Midi, type Shape } from '@/shared/lib/music'
 
@@ -21,11 +26,12 @@ export interface VoicingDrill {
   skip(): void
 }
 
+export const startDrill = (shapes: readonly Shape[]): PracticeState =>
+  practiceReducer(initialPractice(voicingDrill(shapes), 'wait', 'both'), { type: 'play' })
+
 export function useVoicingDrill(voicing: SavedVoicing, way: DrillWay): VoicingDrill {
   const shapes = useMemo(() => drillShapes(voicing, way), [voicing, way])
-  const [state, dispatch] = useReducer(practiceReducer, shapes, (from) =>
-    initialPractice(voicingDrill(from), 'wait', 'both'),
-  )
+  const [state, dispatch] = useReducer(practiceReducer, shapes, startDrill)
   const [skipped, setSkipped] = useState<ReadonlySet<number>>(new Set())
   const [started, setStarted] = useState<number | null>(null)
   const [ended, setEnded] = useState<number | null>(null)

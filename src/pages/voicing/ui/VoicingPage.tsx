@@ -25,7 +25,7 @@ import type { VoicingView } from '../model/voicing-view'
 const DRILL_KEYS = keysAround(60, [12, 12], [24, 24])
 
 const TILE: Readonly<Record<KeyState, string>> = {
-  done: 'bg-paint-green font-bold text-foreground',
+  done: 'bg-paint-grass font-bold text-foreground',
   missed: 'bg-paint-yellow font-bold text-foreground',
   now: 'bg-foreground font-bold text-background',
   todo: 'font-medium text-muted-foreground ring-1 ring-border ring-inset',
