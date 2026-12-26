@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Setup at 1024 px follows its rule (over the page, closes on Play). 64df080e7 is suite clean (2,787) and waits only for the owner's yes. Queue empty, noted findings closed
+- Reached: First visit shows the mark at 0.6 s. Now: less to load before the first page (969 kB zipped in 148 files; page at 6-10 s on 1.6 Mbit/s)
 - Checklist: Rework bars, keyboard and loading
 - Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (95%)
 
