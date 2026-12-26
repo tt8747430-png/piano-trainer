@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: All 20 exercises opened and started by clicks at 402 and 1296: clean. Search, scales, intervals, chords clean. Full suite running on 9e9578b85; the release to main waits for its result and the owner's yes
+- Reached: Full suite on 9e9578b85: 2,732 passed, one failed under load (screen-header laptop, the line clears late); that file then passed 8 of 8 runs and the bar is right in WebKit. No src change since. Practice tools checked by clicks. Ready for main: waits only for the owner's yes
 - Checklist: Rework bars, keyboard and loading
 - Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (85%)
 
