@@ -152,6 +152,7 @@ export function PlayerLayout({
   duplicate,
   display,
   parts,
+  myPart,
   playback,
   audio,
   moreActs = NO_ACTS_MORE,
@@ -207,6 +208,7 @@ export function PlayerLayout({
   duplicate?: (() => void) | undefined
   display?: ReactNode
   parts?: ReactNode
+  myPart?: ReactNode
 }) {
   const { t } = useTranslation(['player', 'songs', 'settings', 'music', 'common', 'piece'])
   const { practice } = player
@@ -349,7 +351,7 @@ export function PlayerLayout({
         content: (
           <>
             <ViewSection view={shown} words={needs.lyrics !== 'words'} />
-            {display}
+            {shown === 'sheet' ? display : null}
           </>
         ),
       },
@@ -475,8 +477,14 @@ export function PlayerLayout({
         )}
         onPick={(music) => setScoreView(settingsStore, { music })}
       />
-      {display}
-      {parts}
+      {shown === 'sheet' ? (
+        <>
+          {display}
+          {parts}
+        </>
+      ) : (
+        myPart
+      )}
     </>
   )
   const fold = () => onPanel('none')

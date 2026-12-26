@@ -50,13 +50,15 @@ import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
 import { useUp, useSetSearch } from '@/shared/lib'
 import { isCompound, transposition } from '@/shared/lib/music'
-import { ButtonLink, NotFound } from '@/shared/ui'
+import { ButtonLink, Group, NotFound } from '@/shared/ui'
 import { SwingField } from '@/widgets/player'
 import {
   AudioPanel,
   AudioRecordings,
   LayoutRows,
+  MyPartRow,
   PartsFold,
+  choosesPart,
   SongVersions,
   useSongVersions,
   type OpenedVersion,
@@ -267,6 +269,10 @@ function PiecePlayer({
       marking={{ shown: changedShown, onShown: setChangedShown }}
     />
   )
+  const myPart =
+    !isDegreePiece(piece) && choosesPart(piece) ? (
+      <MyPartRow music={piece} mine={search.part} onMine={(part) => setSearch({ part })} />
+    ) : undefined
   return (
     <PieceInversions pieceId={piece.id}>
       <PlayerLayout
@@ -411,6 +417,13 @@ function PiecePlayer({
             <ClefChoice value={choice.clef} onChange={(clef) => changeSetup({ clef })} />
           ) : undefined
         }
+        myPart={
+          myPart ? (
+            <Group surface="panel" label={t('player:parts.mine')}>
+              {myPart}
+            </Group>
+          ) : undefined
+        }
         parts={
           <PartsFold
             tracks={tracks}
@@ -418,20 +431,21 @@ function PiecePlayer({
             onStaves={(next) => setSearch({ staves: stavesParam(next) })}
             head={
               isDegreePiece(piece) ? undefined : (
-                <LayoutRows
-                  music={piece}
-                  layout={search.layout ?? 'score'}
-                  onLayout={(layout) =>
-                    setSearch({
-                      layout: layout === 'score' ? undefined : layout,
-                      ...(search.beside === layout ? { beside: undefined } : {}),
-                    })
-                  }
-                  beside={search.beside}
-                  onBeside={(beside) => setSearch({ beside })}
-                  mine={search.part}
-                  onMine={(part) => setSearch({ part })}
-                />
+                <>
+                  <LayoutRows
+                    music={piece}
+                    layout={search.layout ?? 'score'}
+                    onLayout={(layout) =>
+                      setSearch({
+                        layout: layout === 'score' ? undefined : layout,
+                        ...(search.beside === layout ? { beside: undefined } : {}),
+                      })
+                    }
+                    beside={search.beside}
+                    onBeside={(beside) => setSearch({ beside })}
+                  />
+                  {myPart}
+                </>
               )
             }
           />

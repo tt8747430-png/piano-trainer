@@ -1,16 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import {
-  playersOf,
-  useLayoutGroups,
-  usePlayerNames,
-  type LaidOut,
-  type LayoutRef,
-  type PlayerId,
-} from '@/entities/piece'
+import { useLayoutGroups, type LaidOut, type LayoutRef } from '@/entities/piece'
 import { Picker, Row } from '@/shared/ui'
 
 const NONE = 'none'
-const PIANO = 'piano'
 
 export function LayoutRows({
   music,
@@ -18,24 +10,16 @@ export function LayoutRows({
   onLayout,
   beside,
   onBeside,
-  mine,
-  onMine,
 }: {
   music: LaidOut
   layout: LayoutRef
   onLayout?: ((ref: LayoutRef) => void) | undefined
   beside: LayoutRef | undefined
   onBeside: (ref: LayoutRef | undefined) => void
-  mine?: PlayerId | undefined
-  onMine?: ((player: PlayerId | undefined) => void) | undefined
 }) {
   const { t } = useTranslation('player')
-  const names = usePlayerNames(music)
   const main = useLayoutGroups(music)
   const others = useLayoutGroups(music, layout)
-  const players = playersOf(music)
-  const hasPiano = players.some((player) => player.id === PIANO)
-  const own = players.filter((player) => player.id !== PIANO)
   return (
     <>
       {onLayout ? (
@@ -76,29 +60,6 @@ export function LayoutRows({
           />
         }
       />
-      {onMine && own.length > 0 ? (
-        <Row
-          as="static"
-          title={t('parts.mine')}
-          control={
-            <Picker<string>
-              look="quiet"
-              label={t('parts.mine')}
-              value={mine ?? (hasPiano ? PIANO : NONE)}
-              options={[
-                ...(hasPiano
-                  ? [{ value: PIANO, label: names.get(PIANO) ?? PIANO }]
-                  : [{ value: NONE, label: t('parts.none') }]),
-                ...own.map((player) => ({
-                  value: player.id,
-                  label: names.get(player.id) ?? player.id,
-                })),
-              ]}
-              onChange={(next) => onMine(next === PIANO || next === NONE ? undefined : next)}
-            />
-          }
-        />
-      ) : null}
     </>
   )
 }
