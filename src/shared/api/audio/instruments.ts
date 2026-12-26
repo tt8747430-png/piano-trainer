@@ -54,6 +54,7 @@ export interface Instruments {
     gain: number,
   ): SamplerVoice | null
   need(sounds: readonly Sound[]): Promise<void>
+  warmLight(): Promise<void>
   warm(): Promise<void>
   warmKeyboard(): Promise<void>
 }
@@ -76,6 +77,7 @@ export function createInstruments(
   const sampled: Partial<Record<SampledInstrument, Sampler>> = {}
   const kits: Partial<Record<DrumKit, Sampler>> = {}
   let warmed: Promise<void> | undefined
+  let lightWarmed: Promise<void> | undefined
   const samplerOf = (instrument: SampledInstrument) =>
     (sampled[instrument] ??= createSampler(context, loader, SAMPLE_SETS[instrument], {
       release: RELEASE[instrument],
@@ -108,6 +110,7 @@ export function createInstruments(
       }
       await Promise.all(loads)
     },
+    warmLight,
     warm: () => (warmed ??= warmUp()),
     warmKeyboard,
   }
@@ -123,13 +126,22 @@ export function createInstruments(
     )
   }
 
-  async function warmUp() {
+  function warmLight() {
+    lightWarmed ??= loadLight()
+    return lightWarmed
+  }
+
+  async function loadLight() {
     const manifest = await loader.manifest(SAMPLE_SETS.pianoLight)
     await Promise.all(
       (manifest?.samples ?? []).map((sample) =>
         loader.load(loader.urlOf(SAMPLE_SETS.pianoLight, sample.file)),
       ),
     )
+  }
+
+  async function warmUp() {
+    await warmLight()
     const grandSet = await loader.manifest(SAMPLE_SETS.piano)
     if (!grandSet) return
     const fromMiddle = grandSet.samples.toSorted(

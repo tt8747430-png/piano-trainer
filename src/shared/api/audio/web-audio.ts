@@ -831,6 +831,7 @@ export function createWebAudioOutput({
     prime() {
       const audio = startContext()
       if (audio && !ran && heldBack(audio) && activated()) void audio.resume().catch(none)
+      void instruments?.warmLight()
     },
     play(sounds, at, gain, pan) {
       const audio = openContext()
