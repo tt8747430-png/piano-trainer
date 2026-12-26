@@ -43,3 +43,20 @@ it('keeps the title in a bar over the page while it scrolls, and lines it off', 
   await screen.rerender(<Screen height={100} />)
   await expect.poll(lined).toBe(false)
 })
+
+it.each([375, 360, 320])(
+  'never sets a page title larger on a phone %i wide than on a wider one',
+  async (width) => {
+    await page.viewport(402, 874)
+    await render(
+      <ScreenHeader large title="Progressions" back={<button type="button">Back</button>} />,
+    )
+    const size = () => {
+      const title = page.getByRole('heading', { name: 'Progressions' }).element()
+      return parseFloat(getComputedStyle(title).fontSize)
+    }
+    const wide = size()
+    await page.viewport(width, 780)
+    expect(size()).toBeLessThanOrEqual(wide)
+  },
+)
