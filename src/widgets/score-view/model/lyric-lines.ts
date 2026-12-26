@@ -75,27 +75,77 @@ function timedWords(syllables: readonly TimedSyllable[]): SungWord[] {
   return words
 }
 
+const ENDS_PHRASE = /[,.;:!?…][»”"’']?$/u
+const CAPITAL = /^[«“"„‘(]?\p{Lu}/u
+const barSpan = (performance: Performance, played: number): Span => {
+  const bar = performance.bars[played]
+  const from = bar?.startTick ?? 0
+  return { from, to: from + (bar ? beatsToTicks(bar.beats) : 0) }
+}
+
+function startsPhrase(sung: readonly PerformanceNote[], index: number): boolean {
+  const word = sung[index]?.lyrics?.[0]
+  if (!word || !CAPITAL.test(word.text)) return false
+  const previous = sung.slice(0, index).findLast((note) => note.lyrics?.[0])?.lyrics?.[0]
+  return !previous || (!previous.hyphen && ENDS_PHRASE.test(previous.text))
+}
+
+function phraseStartNear(
+  performance: Performance,
+  line: readonly CellBar[],
+  before: readonly CellBar[] | undefined,
+  sung: readonly PerformanceNote[],
+): Tick | null {
+  const first = line[0]
+  const last = before?.at(-1)
+  if (!first || !last) return null
+  const ahead = barSpan(performance, first.played)
+  const behind = barSpan(performance, last.played)
+  if (behind.to !== ahead.from) return null
+  const opening = sung.findIndex((note) => note.startTick >= ahead.from)
+  const word = sung[opening]?.lyrics?.[0]
+  if (!word) return null
+  const after = sung[opening + 1]
+  const ends = ENDS_PHRASE.test(word.text) && (!after || startsPhrase(sung, opening + 1))
+  if (CAPITAL.test(word.text) && !ends) return null
+  if (ends && (!after || after.startTick >= ahead.to)) return ahead.to
+  const starts = sung.flatMap(({ startTick }, index) =>
+    startTick >= behind.from && startTick < ahead.to && startsPhrase(sung, index)
+      ? [startTick]
+      : [],
+  )
+  const away = (tick: Tick) => Math.abs(tick - ahead.from)
+  return starts.toSorted((a, b) => away(a) - away(b))[0] ?? null
+}
+
 function lineOf(
   performance: Performance,
   bars: readonly CellBar[],
   sung: readonly PerformanceNote[],
   verses: number,
+  { from, to }: Span,
 ): LyricLine {
   const segments: Building[] = []
   const open = (chord: number | null, span: Span) =>
     segments.push({ chord, ...span, sung: Array.from({ length: verses }, () => []) })
   const timed: TimedSyllable[][] = Array.from({ length: verses }, () => [])
   let held: string | null = null
-  const starts = bars.map((each) => performance.bars[each.played]?.startTick ?? 0)
-  bars.forEach((each, index) => {
-    const bar = performance.bars[each.played]
-    const start = starts[index] ?? 0
-    if (!bar) return
-    const end = start + beatsToTicks(bar.beats)
+  const first = bars[0]
+  const last = bars.at(-1)
+  const upbeat = first && from < barSpan(performance, first.played).from ? [first.played - 1] : []
+  const ending = last && to > barSpan(performance, last.played).to ? [last.played + 1] : []
+  for (const played of [...upbeat, ...bars.map((each) => each.played), ...ending]) {
+    const bar = performance.bars[played]
+    const within = barSpan(performance, played)
+    if (!bar || within.to <= from) continue
+    const start = Math.max(from, within.from)
+    const end = Math.min(to, within.to)
     if (bar.chords.length === 0) held = null
     const chords = bar.chords.flatMap((chord) => {
       const performed = performance.chords[chord]
-      return performed ? [{ chord, ...performed }] : []
+      return performed && performed.startTick >= start && performed.startTick < end
+        ? [{ chord, ...performed }]
+        : []
     })
     const notes = sung.filter((note) => note.startTick >= start && note.startTick < end)
     let next = 0
@@ -112,7 +162,7 @@ function lineOf(
       })
     }
     while (next < chords.length) showChord(chords[next++])
-  })
+  }
 
   function showChord(
     performed: { chord: number; symbol: string; startTick: Tick; durationTicks: Tick } | undefined,
@@ -128,10 +178,6 @@ function lineOf(
     open(performed.chord, span)
   }
 
-  const first = bars[0]
-  const last = bars.at(-1)
-  const lastBar = last ? performance.bars[last.played] : undefined
-  const from = starts[0] ?? 0
   const shown = segments.map(({ sung: syllables, ...segment }) => ({
     ...segment,
     verses: syllables.map(wordsOf),
@@ -140,7 +186,7 @@ function lineOf(
     section: first?.section ?? 0,
     bars: bars.map((each) => each.written),
     from,
-    to: (starts.at(-1) ?? from) + (lastBar ? beatsToTicks(lastBar.beats) : 0),
+    to,
     segments: shown,
     words: timed.map(timedWords),
     sung: shown.some(({ verses: words }) => words.some(({ text }) => text !== '')),
@@ -158,7 +204,25 @@ export function lyricLines(performance: Performance): LyricLine[] {
       line.push(bar)
     else lines.push([bar])
   }
-  return lines.map((bars) => lineOf(performance, bars, sung, verses))
+  const spans = lines.map((bars, index): Span => {
+    const first = bars[0]
+    const last = bars.at(-1)
+    return {
+      from:
+        phraseStartNear(performance, bars, lines[index - 1], sung) ??
+        (first ? barSpan(performance, first.played).from : 0),
+      to: last ? barSpan(performance, last.played).to : 0,
+    }
+  })
+  return lines.map((bars, index) => {
+    const { from, to } = spans[index] ?? { from: 0, to: 0 }
+    const next = lines[index + 1]?.[0]
+    const adjoins = next !== undefined && barSpan(performance, next.played).from === to
+    return lineOf(performance, bars, sung, verses, {
+      from,
+      to: adjoins ? (spans[index + 1]?.from ?? to) : to,
+    })
+  })
 }
 
 export function shownLines<Line extends LyricLine>(
@@ -182,8 +246,15 @@ export function lineWords(line: LyricLine, verse = 0): string {
   return sung.at(-1)?.goesOn ? `${text}-` : text.trim()
 }
 
+type CopiedLine = LyricLine & { readonly copies?: readonly Tick[] }
+
+export const soundingLine = (lines: readonly CopiedLine[], beat: Span): number =>
+  lines.findIndex(({ from, to, copies = [0] }) =>
+    copies.some((by) => from + by <= beat.from && beat.from < to + by),
+  )
+
 export function soundingChip(
-  lines: readonly (LyricLine & { readonly copies?: readonly Tick[] })[],
+  lines: readonly CopiedLine[],
   beat: Span,
 ): { readonly line: number; readonly segment: number } | null {
   let found: { line: number; segment: number } | null = null

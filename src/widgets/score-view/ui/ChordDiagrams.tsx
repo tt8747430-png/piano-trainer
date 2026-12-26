@@ -41,9 +41,7 @@ export function ChordDiagrams({
   const { t } = useTranslation('player')
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const lines = useMemo(() => lyricLines(performance), [performance])
-  const place = words
-    ? sungPlace(performance, lines, { bar: beat.bar, played: span.played }, loop)
-    : null
+  const place = words ? sungPlace(performance, lines, { bar: beat.bar, ...span }, loop) : null
   const sung = place ? <SungLines place={place} written={span.written} /> : null
   return (
     <section

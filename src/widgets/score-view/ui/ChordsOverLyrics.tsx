@@ -6,7 +6,6 @@ import { usePieceInversions } from '@/features/preferences'
 import {
   chordSummary,
   diagramChord,
-  writtenBarOf,
   type BarRange,
   type CellBar,
   type PlayedBeat,
@@ -19,7 +18,7 @@ import { loopedBars } from '../model/beat-span'
 import { footRoom, inSight, systemScroll } from '../model/in-sight'
 import { useFollow } from '../model/use-follow'
 import { BackToPlayhead } from './BackToPlayhead'
-import { lyricLines, shownLines, soundingChip, type Span } from '../model/lyric-lines'
+import { lyricLines, shownLines, soundingChip, soundingLine, type Span } from '../model/lyric-lines'
 import { foldRepeats } from '../model/repeated-lines'
 import { BeatStrip } from './BeatStrip'
 import { ViewTitle } from './ViewTitle'
@@ -64,8 +63,7 @@ export function ChordsOverLyrics({
   const shown = useMemo(() => shownLines(lines), [lines])
   const chosen = usePieceInversions()?.chosen
   const summary = useMemo(() => chordSummary(performance, chosen), [performance, chosen])
-  const bar = writtenBarOf(performance, beat.bar)
-  const soundingLine = lines.findIndex((line) => line.bars.includes(bar))
+  const playingLine = soundingLine(lines, written)
   const chip = soundingChip(lines, written)
   const soundingChord = chip ? lines[chip.line]?.segments[chip.segment]?.chord : null
   const sounding =
@@ -82,8 +80,8 @@ export function ChordsOverLyrics({
   const { following, returns } = follow
   useEffect(() => {
     const box = scroller.current
-    const line = box?.querySelector(LYRIC_LINE_HOOK.is(soundingLine))
-    const place = `${soundingLine}:${returns}`
+    const line = box?.querySelector(LYRIC_LINE_HOOK.is(playingLine))
+    const place = `${playingLine}:${returns}`
     if (!box || !line || !following || kept.current === place) return
     const opening = kept.current === null
     kept.current = place
@@ -97,7 +95,7 @@ export function ChordsOverLyrics({
       room: box.clientHeight - held - footRoom(box),
     })
     if (by !== null) box.scrollTo({ top: Math.max(0, box.scrollTop + by), behavior: motion })
-  }, [soundingLine, motion, following, returns])
+  }, [playingLine, motion, following, returns])
   return (
     <section
       ref={scroller}
@@ -143,7 +141,7 @@ export function ChordsOverLyrics({
                 line={line}
                 index={index}
                 performance={performance}
-                playing={index === soundingLine}
+                playing={index === playingLine}
                 sounding={chip?.line === index ? chip.segment : null}
                 looped={line.bars.some((each) => looped.has(each))}
                 diagramOf={diagramOf}

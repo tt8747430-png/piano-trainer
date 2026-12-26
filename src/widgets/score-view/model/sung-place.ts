@@ -1,6 +1,6 @@
 import { firstPlayedBar, loopTicks, writtenBarOf, type BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
-import type { LyricLine, Span } from './lyric-lines'
+import { soundingLine, type LyricLine, type Span } from './lyric-lines'
 
 export type SungPlace =
   | { readonly kind: 'line'; readonly line: LyricLine; readonly coming: LyricLine | undefined }
@@ -28,7 +28,7 @@ function comingAfter(
 export function sungPlace(
   performance: Performance,
   lines: readonly LyricLine[],
-  at: { readonly bar: number; readonly played: Span },
+  at: { readonly bar: number; readonly played: Span; readonly written: Span },
   loop: BarRange | null,
 ): SungPlace | null {
   const lineOf = new Map<number, LyricLine>()
@@ -36,6 +36,10 @@ export function sungPlace(
   const lineAt = (played: number) => lineOf.get(writtenBarOf(performance, played))
   const next = comingAfter(performance, lineOf, at.bar, loop)
   const here = lineAt(at.bar)
+  if (next && next.line !== here && soundingLine([next.line], at.written) === 0) {
+    const coming = comingAfter(performance, lineOf, next.bar, loop)
+    return { kind: 'line', line: next.line, coming: coming?.line }
+  }
   if (here?.sung) return { kind: 'line', line: here, coming: next?.line }
   if (!next) return null
   let start = at.bar
