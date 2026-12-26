@@ -653,7 +653,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
   const measures = music.bars.map((placed, index): Measure => {
     const shiftOf = (id: StaffId) => (isSingleStaff(id) ? shiftIn(staffPlace(id), index) : 0)
     const meter = placed.meter ?? music.meter
-    const before = music.continued ? 0 : beatsBefore(music.bars, index, music.meter)
+    const before = music.continued && index === 0 ? 0 : beatsBefore(music.bars, index, music.meter)
     const split = before > 0 || isSplitBar(music.bars, index, music.meter)
     const from = beatsToTicks(before)
     const ticks = beatsToTicks(placed.beats)

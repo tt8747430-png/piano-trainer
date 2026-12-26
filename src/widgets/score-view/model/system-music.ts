@@ -23,6 +23,7 @@ import { barLabels, type BarLabel, type LabelledBar, type ScoreLayout } from '@/
 import {
   clefsInForce,
   HOME_CLEF,
+  isSplitBar,
   barMarksOf,
   printedBarNumber,
   sameKey,
@@ -219,6 +220,17 @@ function systemPedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[]
   return pedal.length > 0 ? { pedal } : {}
 }
 
+function splitBarsOf(draft: Draft): (index: number) => boolean {
+  const forces = forcesOf(draft)
+  const counted = barsOf(draft).map(({ bar, index: at }) => ({
+    beats: bar.ticks / TICKS_PER_BEAT,
+    meter: forces[at]?.meter,
+    barline: bar.barline,
+    repeatStart: bar.repeatStart,
+  }))
+  return (index) => isSplitBar(counted, index, draft.meter)
+}
+
 export function systemMusic(
   draft: Draft,
   system: SystemBars,
@@ -271,6 +283,7 @@ export function systemMusic(
       : []
   })
   const forces = forcesOf(draft)
+  const isSplit = splitBarsOf(draft)
   const bars = system.bars.map(({ start, bar, index: at }, index) => {
     const startTick = start - from
     const force = forces[at]
@@ -289,6 +302,7 @@ export function systemMusic(
     return {
       startTick,
       beats: bar.ticks / TICKS_PER_BEAT,
+      ...(isSplit(at) ? { split: true as const } : {}),
       ...(index === 0 && start === 0 ? { tempo: draft.tempo } : {}),
       ...barMarksOf(bar),
       ...(Object.keys(places).length > 0 ? { places } : {}),
@@ -321,6 +335,7 @@ export function systemMusic(
       ...(symbolShown ? { timeSymbol: true } : {}),
       ...(draft.timeHidden ? { timeHidden: true } : {}),
       ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
+      ...(draft.tempoText ? { tempoText: draft.tempoText } : {}),
       ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
       bars,
       notes,
@@ -352,5 +367,5 @@ export function timeBeforeSystem(draft: Draft, system: SystemBars): TimeSignatur
   const meter = barMeter(draft, before.index)
   const full = beatsPerBar(meter)
   const beats = before.bar.ticks / TICKS_PER_BEAT
-  return timeSignature(before.index === 0 && beats < full ? full : beats, meter)
+  return timeSignature(splitBarsOf(draft)(before.index) ? full : beats, meter)
 }

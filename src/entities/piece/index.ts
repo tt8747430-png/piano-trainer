@@ -23,6 +23,7 @@ export {
 export { isKeyText, keyText, type KeyText } from './model/key-text'
 export { isGrouping, changeTokens } from './model/change-marks'
 export {
+  isLoneVerse,
   lineMark,
   markedLine,
   markedSections,

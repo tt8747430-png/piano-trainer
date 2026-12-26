@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Draft } from '@/entities/piece'
-import { barTicks, C_MAJOR, type Meter } from '@/shared/lib/music'
+import { barTicks, C_MAJOR, timeSignature, type Meter } from '@/shared/lib/music'
 import { notate, scoreToMei } from '@/shared/lib/notation'
-import { systemMusic, systemsOf, oneSystem } from './system-music'
+import { systemMusic, systemsOf, oneSystem, timeBeforeSystem } from './system-music'
 
 const bar = (meter: Meter) => ({ ticks: barTicks(meter), chords: [] })
 
@@ -35,6 +35,43 @@ describe('section headings on the score', () => {
     ])
 
     expect(headed(draft)).toEqual([0, undefined, undefined, 2])
+  })
+})
+
+describe('a bar split at a repeat between two lines', () => {
+  const half = { ticks: barTicks('3/4') / 2, chords: [] }
+  const draft = draftOf([
+    {
+      mark: { kind: 'verse' },
+      systems: [[bar('3/4'), half], [{ ...half, repeatStart: true }, bar('3/4')], [bar('3/4')]],
+    },
+  ])
+
+  it('prints no time signature of its own on either line', () => {
+    const systems = systemsOf(draft)
+    const times = systems.flatMap((system) =>
+      notate({ ...systemMusic(draft, system), continued: system.start > 0 }).measures.map(
+        ({ time }) => `${time.count}/${time.unit}`,
+      ),
+    )
+    expect(times).toEqual(['3/4', '3/4', '3/4', '3/4', '3/4'])
+    expect(systems.map((system) => timeBeforeSystem(draft, system))).toEqual([
+      undefined,
+      timeSignature(3, '3/4'),
+      timeSignature(3, '3/4'),
+    ])
+  })
+})
+
+describe('the tempo on the score', () => {
+  it('keeps its word beside the number', () => {
+    const draft = {
+      ...draftOf([{ mark: { kind: 'verse' }, systems: [[bar('3/4')]] }]),
+      tempoText: 'Allegro scherzando',
+    }
+    expect(oneSystem(draft).map((system) => systemMusic(draft, system).tempoText)).toEqual([
+      'Allegro scherzando',
+    ])
   })
 })
 

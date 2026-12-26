@@ -186,8 +186,9 @@ export function markedSections(lines: readonly string[]): MarkedSection[] {
 export const sectionMarks = (lines: readonly string[]): SectionMark[] =>
   markedSections(lines).map(({ mark }) => mark)
 
-export function hasLoneVerse(lines: readonly string[]): boolean {
-  const marks = sectionMarks(lines)
+export const hasLoneVerse = (lines: readonly string[]): boolean => isLoneVerse(sectionMarks(lines))
+
+export function isLoneVerse(marks: readonly SectionMark[]): boolean {
   const [only] = marks
   return (
     marks.length === 1 &&
