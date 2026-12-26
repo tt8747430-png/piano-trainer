@@ -324,18 +324,18 @@
     "chip": "{{numeral}}, {{what}}",
     "move": {
       "fifth": {
-        "down": "5th down →",
-        "up": "5th up →"
+        "down": "5th ↓",
+        "up": "5th ↑"
       },
       "third": {
-        "down": "3rd down →",
-        "up": "3rd up →"
+        "down": "3rd ↓",
+        "up": "3rd ↑"
       },
       "second": {
-        "down": "2nd down →",
-        "up": "2nd up →"
+        "down": "2nd ↓",
+        "up": "2nd ↑"
       },
-      "same": "Root stays →"
+      "same": "same root"
     },
     "playChain": "Play the chain"
   },
@@ -359,8 +359,8 @@
   "intervalCard": {
     "semitones": "Semitones: {{n}}",
     "semitone": "Size: a semitone",
-    "tones_one": "Size: {{n}} tone",
-    "tones_other": "Size: {{n}} tones",
+    "tones_one": "Size: {{n}} whole tone",
+    "tones_other": "Size: {{n}} whole tones",
     "inChords": "In chords: {{degree}}",
     "up": "Up",
     "down": "Down",

@@ -10,6 +10,7 @@ import {
   incipitSteps,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
+import { sentenceStart } from '@/shared/lib'
 import { PieceCover } from './PieceCover'
 
 const WIDTH = 150
@@ -46,7 +47,7 @@ export function PieceShelfCover({ entry }: { entry: Entry }) {
       </text>
       {author ? (
         <text x={WIDTH / 2} y={32} textAnchor="middle" fontSize={7} className="fill-(--print-soft)">
-          {said(author)}
+          {sentenceStart(said(author), locale)}
         </text>
       ) : null}
       {LINES.map((y) => (

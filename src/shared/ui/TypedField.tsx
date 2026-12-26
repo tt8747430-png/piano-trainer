@@ -22,8 +22,8 @@ export function TypedField({
   const errorId = useId()
   const shown = value.trim() === '' ? null : error
   return (
-    <label className={cn('flex flex-col gap-1', className)}>
-      <span className="text-sm text-muted-foreground">{label}</span>
+    <label className={cn('flex flex-col gap-2', className)}>
+      <span className="caps mx-4 flex min-h-5 items-center">{label}</span>
       <InputGroup className="h-12 rounded-control bg-card">
         <InputGroupInput
           ref={ref}

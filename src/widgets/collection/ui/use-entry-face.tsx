@@ -12,6 +12,7 @@ import {
 import { selectIsLearned, useProgress } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { useKeyName, useLocale } from '@/shared/i18n'
+import { sentenceStart } from '@/shared/lib'
 import { printedSymbol } from '@/shared/lib/music'
 import { LearnedBadge, type Paint } from '@/shared/ui'
 
@@ -52,11 +53,11 @@ export function useEntryFace(
   const chords = pieceChords(entry)
   const credit = useCreditNames()
   const written = entryAuthor(entry)
-  const author = written === undefined ? undefined : credit(written)
+  const author = written === undefined ? undefined : sentenceStart(credit(written), locale)
   const key = keyName(pieceKey(entry))
   const lineOf = (...parts: readonly (string | undefined)[]) =>
     entry.kind === 'listing' ? t('noChart') : parts.filter((part) => part !== undefined).join(' · ')
-  const detail = lineOf(secondary ?? author, show.key ? key : undefined)
+  const detail = lineOf(show.key ? key : undefined, secondary ?? author)
   return {
     face: {
       title: primary,

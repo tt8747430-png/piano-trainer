@@ -1,3 +1,4 @@
+import { sentenceStart } from './sentence-start'
 import { formatLocale } from './format-locale'
 const DAY = 86_400_000
 
@@ -26,7 +27,7 @@ const TWO_LETTERS = 2
 export function weekdayMark(at: string | number | Date, locale: string): string {
   const short = said(at, locale, { weekday: 'short' })
   return short.length === TWO_LETTERS
-    ? short.charAt(0).toLocaleUpperCase(locale) + short.slice(1)
+    ? sentenceStart(short, locale)
     : said(at, locale, { weekday: 'narrow' })
 }
 
@@ -48,5 +49,5 @@ export function daySaid(at: string | number, locale: string, now: number, opens 
     days < 7
       ? new Intl.RelativeTimeFormat(formatLocale(locale), { numeric: 'auto' }).format(-days, 'day')
       : shortDateSaid(then, locale)
-  return opens ? text.charAt(0).toLocaleUpperCase(locale) + text.slice(1) : text
+  return opens ? sentenceStart(text, locale) : text
 }

@@ -42,5 +42,5 @@ it('names the composer, not the original title, under Composer and key', async (
     </SettingsStoreProvider>,
   )
   await expect.element(page.getByText('By the Light of the Moon')).toBeVisible()
-  await expect.element(page.getByText('A. Composer · C major')).toBeVisible()
+  await expect.element(page.getByRole('cell', { name: 'A. Composer · C major' })).toBeVisible()
 })
