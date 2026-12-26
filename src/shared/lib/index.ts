@@ -117,6 +117,7 @@ export {
   motionReduced,
   REDUCED_MOTION,
   ROOMY,
+  SHORT_WINDOW,
   WIDE,
   useMediaQuery,
   LARGE_TEXT,

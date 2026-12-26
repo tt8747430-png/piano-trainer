@@ -17,6 +17,8 @@ export const WIDE = '(min-width: 80rem)'
 
 export const ROOMY = '(min-width: 100rem)'
 
+export const SHORT_WINDOW = '(max-height: 49.99rem)'
+
 export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
 export const DARK_SCHEME = '(prefers-color-scheme: dark)'

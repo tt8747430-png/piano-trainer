@@ -1,5 +1,6 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 @custom-variant landscape-phone (@media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px));
+@custom-variant short-window (@media (min-width: 64rem) and (max-height: 49.99rem));
 @custom-variant small-phone (@media (max-width: 24.374rem));
 @custom-variant narrow-phone (@media (max-width: 22.499rem));
 @custom-variant large-text (@media (max-width: 18rem));
@@ -889,6 +890,26 @@
   }
   @variant lg {
     --foot-pad: --spacing(12);
+  }
+}
+@property --fade-below {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes fade-below {
+  from {
+    --fade-below: 2rem;
+  }
+}
+@utility score-fades {
+  & [data-slot='score-lines'] {
+    @supports (animation-timeline: scroll()) {
+      mask-image: linear-gradient(to top, transparent, black var(--fade-below));
+      animation: fade-below linear both;
+      animation-timeline: scroll(self);
+      animation-range: calc(100% - 2rem) 100%;
+    }
   }
 }
 @utility board-screen {

@@ -110,11 +110,13 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       music={
         <div
           className={cn(
-            'flex w-full flex-col [--float-room:--spacing(1.5)] landscape-phone:block landscape-phone:h-[calc(100dvh-15.5rem)] landscape-phone:[--float-room:0px]',
+            'score-fades flex w-full flex-col [--float-room:--spacing(1.5)] landscape-phone:block landscape-phone:h-[calc(100dvh-15.5rem)] landscape-phone:[--float-room:0px]',
             view.mode === 'rhythm' &&
-              'max-h-[max(10.5rem,calc(100dvh-29.5rem))] lg:max-h-[max(10.5rem,calc(100dvh-35.5rem))]',
-            view.mode === 'wait' && 'max-h-[max(17rem,calc(100dvh-26.25rem))]',
-            view.mode === 'listen' && 'max-h-[max(17rem,calc(100dvh-22.5rem))]',
+              'max-h-[max(10.5rem,calc(100dvh-29.5rem))] lg:max-h-[max(10.5rem,calc(100dvh-35.5rem))] short-window:max-h-[max(8rem,calc(100dvh-27.25rem))]',
+            view.mode === 'wait' &&
+              'max-h-[max(17rem,calc(100dvh-26.25rem))] short-window:max-h-[max(8rem,calc(100dvh-21.25rem))]',
+            view.mode === 'listen' &&
+              'max-h-[max(17rem,calc(100dvh-22.5rem))] short-window:max-h-[max(8rem,calc(100dvh-20rem))]',
           )}
         >
           <SheetMusic

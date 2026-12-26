@@ -235,6 +235,7 @@ export function SheetSystems({
       <section
         ref={box}
         aria-label={t('sheet.label')}
+        data-slot="score-lines"
         className="-mx-3 flex h-full scroll-pb-(--float-room) flex-col overflow-y-auto overscroll-contain px-3"
         style={{ gap: SYSTEM_GAP }}
       >

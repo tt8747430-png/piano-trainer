@@ -2,7 +2,7 @@ import { Square, Volume2 } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
-import { useMidiKeyDown, LiveKeyboard } from '@/features/playback'
+import { LiveKeyboard, useLaptopKeysPx, useMidiKeyDown } from '@/features/playback'
 import {
   answerKeys,
   answerMarks,
@@ -40,8 +40,6 @@ const KEYS: Readonly<Record<'phone' | 'laptop', KeyRange>> = {
   phone: { from: midi(48), to: midi(72) },
   laptop: { from: midi(36), to: midi(96) },
 }
-const LAPTOP_KEYS_PX = { tall: 170, short: 120 } as const
-const SHORT_WINDOW = '(max-height: 49.99rem)'
 
 function hides(question: Question, side: 'name' | 'keys' | 'staff'): boolean {
   if (isCard(question)) return question.show !== side
@@ -69,7 +67,7 @@ function ChordHint({ tones }: { tones: readonly Tone[] }) {
 export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Asks }) {
   useWakeLock()
   const laptop = useMediaQuery(LAPTOP)
-  const short = useMediaQuery(SHORT_WINDOW)
+  const laptopKeysPx = useLaptopKeysPx()
   const { t } = useTranslation(['quiz', 'common', 'music'])
   const words = useRoundWords()
   const spell = useNoteSpelling()
@@ -329,7 +327,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
           <LiveKeyboard
             range={round}
             inView={rangeOf(result ? targetKeys(question) : [...(lit ?? marks?.keys() ?? [])])}
-            height={laptop ? LAPTOP_KEYS_PX[short ? 'short' : 'tall'] : undefined}
+            height={laptopKeysPx}
             selected={
               choosing || (pressing && question.mode === 'key-degrees')
                 ? new Set(selected)

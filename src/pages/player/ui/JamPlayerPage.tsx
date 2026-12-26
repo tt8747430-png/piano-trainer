@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { chordOfKeys, isRight, jamPool, useJam, type JamBar, type JamChord } from '@/features/jam'
-import { PinnedKeyboard, useHeldKeys } from '@/features/playback'
+import { PinnedKeyboard, useHeldKeys, useLaptopKeysPx } from '@/features/playback'
 import { recordPlayedRun, useAnswerRecord } from '@/features/progress'
 import { useKeyName } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery, useSetSearch, useUp, WIDE } from '@/shared/lib'
@@ -38,7 +38,6 @@ import { RunTransport } from './RunTransport'
 const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
 const LAPTOP_KEYS: KeyRange = { from: midi(36), to: midi(96) }
 const PHONE_KEYS_PX = 112
-const LAPTOP_KEYS_PX = 170
 const PHONE_TRAIL = 4
 const LAPTOP_TRAIL = 8
 
@@ -49,6 +48,7 @@ export function JamPlayerPage() {
   const close = useUp()
   const keyName = useKeyName()
   const laptop = useMediaQuery(LAPTOP)
+  const laptopKeysPx = useLaptopKeysPx()
   const wide = useMediaQuery(WIDE)
   const location = useLocation()
   const store = useProgressStoreApi()
@@ -147,7 +147,7 @@ export function JamPlayerPage() {
       <PinnedKeyboard
         shown={{ keys: [...held], marks }}
         range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
-        sized={laptop ? LAPTOP_KEYS_PX : PHONE_KEYS_PX}
+        sized={laptopKeysPx ?? PHONE_KEYS_PX}
         screen="playing"
         onKeyPress={(key) => jam.press(key, null)}
         className="lg:shadow-[0_-1px_0_var(--color-hairline)]"
