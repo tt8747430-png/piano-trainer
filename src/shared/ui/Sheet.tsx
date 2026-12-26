@@ -273,7 +273,11 @@ export function SheetContent({
           beside && back && 'pl-2',
         )}
       >
-        {back ? <div className="col-start-1 row-start-1 justify-self-start">{back}</div> : null}
+        {back ? (
+          <div className={cn('col-start-1 row-start-1 justify-self-start', beside && 'me-2')}>
+            {back}
+          </div>
+        ) : null}
         <div
           className={cn(
             'col-start-2 row-start-1 flex min-w-0 flex-col items-center gap-0.5 pt-3',
