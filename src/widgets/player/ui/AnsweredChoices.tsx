@@ -31,7 +31,7 @@ export function AnsweredChoices({
           <li
             key={value}
             className={cn(
-              'flex min-h-12 items-center justify-center gap-2 rounded-control border bg-card px-5 py-2 text-center text-base font-semibold text-balance',
+              'flex min-h-12 items-center justify-center gap-2 rounded-control border bg-card px-5 py-2 text-center text-base font-semibold text-balance narrow-phone:gap-1 narrow-phone:px-1.5 narrow-phone:text-sm',
               MARK[mark],
             )}
           >
@@ -39,7 +39,7 @@ export function AnsweredChoices({
               <Check aria-hidden className="size-4 shrink-0 text-learned" />
             ) : null}
             {mark === 'chosen' ? <X aria-hidden className="size-4 shrink-0" /> : null}
-            <span className="min-w-0">{label}</span>
+            <span className="min-w-0 wrap-break-word hyphens-long-words">{label}</span>
             {mark === 'other' ? null : (
               <span className="sr-only">{t(mark === 'answer' ? 'theAnswer' : 'yourAnswer')}</span>
             )}

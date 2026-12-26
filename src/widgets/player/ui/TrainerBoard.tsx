@@ -207,7 +207,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
               <span
                 aria-hidden
                 className={cn(
-                  'size-11 shrink-0 large-text:hidden',
+                  'size-11 shrink-0 narrow-phone:hidden large-text:hidden',
                   staffed && 'landscape-phone:hidden',
                 )}
               />
@@ -217,11 +217,14 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 ref={prompt}
                 tabIndex={-1}
                 className={cn(
-                  'text-balance hyphens-long-words wrap-break-word outline-none landscape-phone:hyphens-none',
+                  'text-balance wrap-break-word outline-none landscape-phone:hyphens-none',
+                  question.mode === 'build-scale'
+                    ? 'large-text:hyphens-long-words'
+                    : 'hyphens-long-words',
                   verdictAtop && 'landscape-phone:opacity-0',
                   building
                     ? 'text-5xl leading-[1.0625] large-text:text-[13vw] landscape-phone:text-3xl'
-                    : 'text-2xl sm:text-4xl short-window:text-2xl large-text:text-[8vw] landscape-phone:text-xl',
+                    : 'text-2xl narrow-phone:text-xl sm:text-4xl short-window:text-2xl large-text:text-[8vw] landscape-phone:text-xl',
                 )}
               >
                 {heading}
@@ -271,7 +274,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                     key={value}
                     variant="outline"
                     size="lg"
-                    className="h-auto min-h-12 py-2 text-balance whitespace-normal"
+                    className="h-auto min-h-12 py-2 text-balance wrap-break-word hyphens-long-words whitespace-normal narrow-phone:px-1.5 narrow-phone:text-sm"
                     onClick={() => trainer.choose(value)}
                   >
                     {label}

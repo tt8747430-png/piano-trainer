@@ -28,6 +28,7 @@ import {
   writtenOctave,
 } from '@/shared/lib/music'
 import { INVERSION_NAMES, useOctaveShift } from '@/shared/ui'
+import { unbroken, wholeName } from '../model/whole-name'
 
 const STEPS = ['1', '2', '3', '4'] as const
 const PLACES = [
@@ -49,9 +50,6 @@ const idOf = <T extends string>(values: readonly T[], raw: string, none: T): T =
 
 const COUNT = /^(\d)(♯|♭)$/
 
-const unbroken = (line: string) =>
-  line.replaceAll(' ', '\u00a0').replaceAll(/[–-]/g, '\u2060$&\u2060')
-
 const progressionLine = (line: string) => line.split(' ').join('–')
 
 export function useRoundWords() {
@@ -60,7 +58,7 @@ export function useRoundWords() {
   const nameQuality = useQualityName()
   const nameScaleOn = useScaleName()
   const nameKey = useKeyName()
-  const scaleName = (...on: Parameters<typeof nameScaleOn>) => unbroken(nameScaleOn(...on))
+  const scaleName = (...on: Parameters<typeof nameScaleOn>) => wholeName(nameScaleOn(...on))
   const keyName = (key: Key) => unbroken(nameKey(key))
   const nameTonic = useTonicName()
   const shift = useOctaveShift()
