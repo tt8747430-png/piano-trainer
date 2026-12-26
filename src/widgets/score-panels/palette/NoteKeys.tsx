@@ -90,7 +90,7 @@ export function ValueKeys({ values = NOTE_VALUES }: { values?: readonly NoteValu
     <div role="group" aria-label={t('values.label')} className="contents">
       {values.map((option) => (
         <CommandKey key={option} command={`score/value-${VALUE_WORDS[option]}`}>
-          <span aria-hidden className={GLYPH}>
+          <span aria-hidden data-slot="note-value" className={GLYPH}>
             {VALUE_GLYPHS[option]}
           </span>
         </CommandKey>
@@ -657,7 +657,7 @@ export function DotKey() {
         actions.dispatch({ type: 'dot', dots })
       }}
     >
-      <span aria-hidden className={GLYPH}>
+      <span aria-hidden data-slot="note-value" className={GLYPH}>
         {VALUE_GLYPHS[4]}
         {'.'.repeat(dotting)}
       </span>

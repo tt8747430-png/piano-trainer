@@ -49,13 +49,28 @@ function NamedKeys({
   )
 }
 
-function Keys({ title, children }: { title: string; children: ReactNode }) {
+function Keys({
+  title,
+  tall = false,
+  children,
+}: {
+  title: string
+  tall?: boolean
+  children: ReactNode
+}) {
   return (
     <section aria-label={title}>
       <h3 aria-hidden className="px-1.5 pb-1 caps">
         {title}
       </h3>
-      <div className="grid grid-cols-4 overflow-hidden rounded-control border border-hairline has-focus-visible:overflow-visible [&_button]:h-11 [&_button]:w-full [&_button]:rounded-none [&_button]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)] [&_button]:hover:not-aria-pressed:bg-muted">
+      <div
+        className={cn(
+          'grid grid-cols-4 overflow-hidden rounded-control border border-hairline has-focus-visible:overflow-visible [&_button]:w-full [&_button]:rounded-none [&_button]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)] [&_button]:hover:not-aria-pressed:bg-muted',
+          tall
+            ? '[&_button]:h-12 [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-[1.5rem]'
+            : '[&_button]:h-11',
+        )}
+      >
         {children}
       </div>
     </section>
@@ -126,7 +141,7 @@ export function NotesZone() {
             )}
           >
             <EntryMode />
-            <Keys title={t('entry.lengths')}>
+            <Keys title={t('entry.lengths')} tall>
               <ValueKeys />
               <DotKey />
               <RestKey />

@@ -222,7 +222,7 @@ export function ChordSheet({
             <span
               key={mark.key}
               aria-hidden
-              className="pointer-events-none absolute -translate-y-1/2 font-sans leading-none font-bold text-foreground italic"
+              className="pointer-events-none absolute -translate-y-1/2 bg-card px-0.5 font-sans leading-none font-bold text-foreground"
               style={{ left: mark.left, top: mark.top, fontSize: mark.size }}
             >
               {mark.text}
@@ -326,7 +326,7 @@ function headMarks(
           text: String(finger),
           left: fingerAt,
           top: fingerTop,
-          size: space * 1.1,
+          size: space,
         })
       }
       return out
