@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Drills: Back returns to the results, a reviewed ear question sounds. src changed since the suite on 773240200: run it again before main, which waits for the owner's yes. Next noted and left: New song's Time offers only six signatures
+- Reached: New song's Time holds twelve signatures. Full suite running on develop's head; then main waits only for the owner's yes
 - Checklist: Rework bars, keyboard and loading
 - Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (85%)
 
