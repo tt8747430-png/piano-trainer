@@ -76,7 +76,7 @@ export function ChordsPage() {
       />
       {step ? <StepPanel step={step} /> : null}
       <ChordExplorer chord={chord} onChange={onChange} />
-      <div className="mx-auto w-full lg:max-w-140">
+      <div className="md:mx-auto md:w-full md:max-w-[55rem]">
         <Group>
           <Row
             as="link"
