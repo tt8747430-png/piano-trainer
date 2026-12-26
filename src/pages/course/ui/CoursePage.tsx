@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from '@tanstack/react-router'
+import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { courseStepIds, useCourse, useCourseEditing, type Course } from '@/entities/course'
@@ -19,7 +19,7 @@ import {
 import { courseProgress, openCourseStep } from '@/features/progress'
 import { CourseSettingsWindow } from './CourseSettingsWindow'
 
-function CourseAction({ course }: { course: Course }) {
+function CourseAction({ course, editable }: { course: Course; editable: boolean }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const learned = useProgress(selectLearned)
@@ -32,7 +32,13 @@ function CourseAction({ course }: { course: Course }) {
       ? course.lessons.find((each) => each.id === step.lessonId)
       : undefined
   const piece = step?.kind === 'piece' ? step.pieceId : undefined
-  if (!lesson && !piece) return null
+  if (!lesson && !piece)
+    return editable ? (
+      <WideLink
+        label={t('edit.order.addLesson')}
+        render={<Link to="/courses/$courseId/edit" params={{ courseId: course.id }} replace />}
+      />
+    ) : null
   const word = !open ? 'review' : progress.done === 0 ? 'start' : 'continue'
   const title = lesson ? localText(lesson.title, locale) : (pieceById(piece ?? '')?.title ?? '')
   return (
@@ -110,9 +116,9 @@ function CourseScreen({ course }: { course: Course }) {
             ...(course.weeks ? [t('course.weekCount', { count: course.weeks })] : []),
           ]}
           progress={progress}
-          action={<CourseAction course={course} />}
+          action={<CourseAction course={course} editable={editable} />}
         />
-        <CourseLessons course={course} next={next} />
+        {course.lessons.length > 0 ? <CourseLessons course={course} next={next} /> : null}
         <GuidedSongs course={course} />
       </div>
       <CourseSettingsWindow courseId={courseId} {...settingsWindow} />
