@@ -40,6 +40,24 @@ const spansOf = (music: PieceMusic) =>
     .toSorted((a, b) => a.from - b.from || a.to - b.to)
 
 describe('slurs and hairpins in MusicXML', () => {
+  it('keeps slurs that start at a grace note, to its own note and past it', () => {
+    const pitch = (step: string) => `<pitch><step>${step}</step><octave>5</octave></pitch>`
+    const slur = (type: string, number: number) => `<slur type="${type}" number="${number}"/>`
+    const grace = (step: string, slurs: string) =>
+      `<note><grace/>${pitch(step)}<voice>1</voice><type>eighth</type><notations>${slurs}</notations></note>`
+    const quarter = (step: string, slurs: string) =>
+      `<note>${pitch(step)}<duration>1</duration><voice>1</voice><type>quarter</type><notations>${slurs}</notations></note>`
+    const xml = `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${grace('D', slur('start', 1))}${quarter('C', slur('stop', 1))}${grace('E', '')}${grace('F', slur('start', 1))}${quarter('E', '')}${quarter('D', slur('stop', 1))}${quarter('C', '')}</measure></part></score-partwise>`
+    const { draft } = draftOfScore(readMusicXml(xml))
+    const wanted = [
+      { kind: 'slur', from: 0, to: 0, grace: 0 },
+      { kind: 'slur', from: TICKS_PER_BEAT, to: 2 * TICKS_PER_BEAT, grace: 1 },
+    ]
+    expect(spansOf(writeDraft(draft))).toMatchObject(wanted)
+    const again = musicXmlOf(writeDraft(draft), NAMES)
+    expect(spansOf(writeDraft(draftOfScore(readMusicXml(again)).draft))).toMatchObject(wanted)
+  })
+
   it('writes nested slurs, a slur to a rest and hairpins across a barline, and reads them back', () => {
     const xml = musicXmlOf(SPANNED, NAMES)
     expect(xml.match(/<slur type="start"/g)).toHaveLength(3)

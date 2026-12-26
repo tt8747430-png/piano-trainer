@@ -599,11 +599,12 @@ interface Building {
   slurs: SlurFlag[]
 }
 
-interface RestSlurs {
+interface PlacedSlurs {
   readonly staff: number
   readonly voice: string
   readonly tick: Tick
   readonly slurs: readonly SlurFlag[]
+  readonly grace?: number
 }
 
 interface OpenWedge {
@@ -674,7 +675,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const notes: Building[] = []
   const pending: Pending[] = []
   const wedges: ReadSpan[] = []
-  const restSlurs: RestSlurs[] = []
+  const restSlurs: PlacedSlurs[] = []
+  const graceSlurs: PlacedSlurs[] = []
   const restsRead: {
     staff: number
     voice: string
@@ -802,7 +804,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const openLines = new Map<string, LineSpan>()
     const awaiting: Pending[] = []
     const openWedges = new Map<string, OpenWedge>()
-    const graces = new Map<string, GraceNote[]>()
+    const graces = new Map<string, { note: GraceNote; slurs: readonly SlurFlag[] }[]>()
     const verses = new Map<string, number>()
     const last = new Map<string, Building>()
     let lastStruck: Building | undefined
@@ -1086,9 +1088,12 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               graces.set(voice, [
                 ...(graces.get(voice) ?? []),
                 {
-                  midi,
-                  spelled: read.spelled,
-                  ...(read.appoggiatura ? { appoggiatura: true as const } : {}),
+                  note: {
+                    midi,
+                    spelled: read.spelled,
+                    ...(read.appoggiatura ? { appoggiatura: true as const } : {}),
+                  },
+                  slurs: read.slurs,
                 },
               ])
               break
@@ -1104,7 +1109,16 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             const marks: Building['marks'] = { ...read.marks }
             const grace = graces.get(voice)
             if (grace && !read.chord) {
-              marks.grace = grace
+              marks.grace = grace.map((each) => each.note)
+              grace.forEach(({ slurs }, at) =>
+                graceSlurs.push({
+                  staff,
+                  voice,
+                  tick: onset,
+                  slurs: slurs.filter((slur) => slur.type === 'start'),
+                  grace: at,
+                }),
+              )
               graces.delete(voice)
             }
             const building: Building = {
@@ -1166,7 +1180,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   applyLines(notes, lines)
   const joined = joinTies(notes)
   applyDirections(joined, pending, restsRead)
-  const slurred = slursOf(joined, restSlurs, staves)
+  const slurred = slursOf(joined, [...graceSlurs, ...restSlurs], staves)
   const spans = [...slurred.spans, ...wedges.map((each) => voicedSpan(each, joined))]
   const read: ReadNote[] = joined.map((n) => {
     const { lyrics: _lyrics, tieStart: _start, tieStop: _stop, marks, finger, ...rest } = n
@@ -1982,18 +1996,19 @@ function joinTies(notes: readonly Building[]): Building[] {
 
 function slursOf(
   notes: readonly Building[],
-  rests: readonly RestSlurs[],
+  placed: readonly PlacedSlurs[],
   staves: readonly { readonly part: number }[],
 ): { readonly spans: ReadSpan[]; readonly ends: Set<Building> } {
   const events = [
+    ...placed.map((each) => ({ ...each, note: undefined })),
     ...notes.map((n) => ({
       staff: n.staff,
       voice: n.voice,
       tick: n.startTick,
       slurs: n.slurs,
+      grace: undefined,
       note: n,
     })),
-    ...rests.map((rest) => ({ ...rest, note: undefined })),
   ]
     .filter((event) => event.slurs.length > 0)
     .sort((a, b) => a.tick - b.tick)
@@ -2008,8 +2023,8 @@ function slursOf(
     for (const flag of event.slurs.filter((each) => each.type === 'stop')) {
       const kind = `${part} ${flag.number} `
       const own = [`${kind}${event.staff} ${event.voice} `, `${kind}${event.staff} `, kind]
-      const begun = [...open.keys()].filter(
-        (each) => (open.get(each)?.event.tick ?? 0) < event.tick,
+      const begun = [...open].flatMap(([each, { event: from }]) =>
+        from.tick < event.tick || from.grace !== undefined ? [each] : [],
       )
       const id = own
         .map((start) => begun.findLast((each) => each.startsWith(start)))
@@ -2028,6 +2043,7 @@ function slursOf(
           ...(from.flag.side ? { side: from.flag.side } : {}),
           ...(from.flag.dashed ? { dashed: true } : {}),
           ...(from.flag.hidden ? { hidden: true } : {}),
+          ...(from.event.grace === undefined ? {} : { grace: from.event.grace }),
           ...slurPlace(from.flag, flag),
         },
       })

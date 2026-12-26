@@ -54,6 +54,7 @@ import {
   hairpinWords,
   spanVoice,
   type Barline,
+  spanReaches,
 } from '@/shared/lib/music'
 import {
   barStartOf,
@@ -497,7 +498,7 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
     const end =
       events.find(({ event }) => slurCloses(event, span.to)) ??
       events.findLast(({ event }) => event.tick <= span.to)
-    if (!start || !end || end.event.tick <= start.event.tick) continue
+    if (!start || !end || !spanReaches(span, start.event.tick, end.event.tick)) continue
     addEdge(edges, edgeKey(start.number, start.event.tick), { span, stop: false, offset: 0 })
     addEdge(edges, edgeKey(end.number, end.event.tick), { span, stop: true, offset: 0 })
   }
@@ -537,6 +538,7 @@ class PartWriter {
   private readonly open = new Map<number, Open>()
   private readonly edges: ReadonlyMap<string, readonly SpanEdge[]>
   private readonly slurNumbers = new Map<ScoreSpan, number>()
+  private readonly slurred = new Set<ScoreSpan>()
   private readonly wedgeNumbers = new Map<ScoreSpan, number>()
   private readonly held = new Map<number, number>()
   private readonly words = new Map<number, boolean>()
@@ -1098,6 +1100,9 @@ class PartWriter {
       : ''
     const spanned = this.edges.get(edgeKey(voice, event.tick)) ?? []
     const wedges = this.wedges(spanned, this.openOf(staff, voice))
+    const graceSlurs = (event.marks?.grace ?? []).map((_grace, i) =>
+      this.slurStarts(spanned.filter(({ span }) => span.kind === 'slur' && span.grace === i)),
+    )
     const slurs = this.slurs(spanned)
     if (event.kind === 'rest') {
       tied.clear()
@@ -1130,7 +1135,7 @@ class PartWriter {
     const fermata = fermataOf(marks?.articulations)
     const open = this.openOf(staff, voice)
     const out: string[] = [...this.directions(marks, open), ...wedges]
-    for (const grace of marks?.grace ?? [])
+    for (const [i, grace] of (marks?.grace ?? []).entries()) {
       out.push(
         tag(
           'note',
@@ -1142,8 +1147,10 @@ class PartWriter {
           text('type', 'eighth'),
           grace.spelled.accidental === 0 ? '' : accidentalXml(grace.spelled.accidental),
           number === undefined ? '' : text('staff', number),
+          graceSlurs[i] ? tag('notations', {}, graceSlurs[i]) : '',
         ),
       )
+    }
     const continued = event.notes.every(
       (written) => tied.has(written.midi) || carried.has(written.midi),
     )
@@ -1416,8 +1423,14 @@ class PartWriter {
       )
       this.slurNumbers.delete(span)
     }
+    return out.join('') + this.slurStarts(edges)
+  }
+
+  private slurStarts(edges: readonly SpanEdge[]): string {
+    const out: string[] = []
     for (const { span, stop } of edges) {
-      if (span.kind !== 'slur' || stop) continue
+      if (span.kind !== 'slur' || stop || this.slurred.has(span)) continue
+      this.slurred.add(span)
       const number = lowestFree(this.slurNumbers)
       this.slurNumbers.set(span, number)
       out.push(

@@ -17,7 +17,7 @@ export function joinedNotes(
   spans: readonly PlacedSpan[] = [],
 ): Set<number> {
   const joined = new Set<number>()
-  const slurs = spans.filter((span) => span.kind === 'slur')
+  const slurs = spans.filter((span) => span.kind === 'slur' && span.to > span.from)
   notes.forEach((note, index) => {
     if (
       slurs.some(

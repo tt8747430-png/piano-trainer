@@ -837,6 +837,19 @@ const isKind = (grace: readonly GraceNote[] | undefined, kind: GraceKind): boole
   grace.length > 0 &&
   grace.every((g) => (g.appoggiatura === true) === (kind === 'appoggiatura'))
 
+function slursOnGraces(draft: Draft, layer: NoteLayer): Draft {
+  const lost = (span: Draft['spans'][number]) =>
+    span.kind === 'slur' &&
+    span.layer === layer &&
+    span.grace !== undefined &&
+    !notesOf(draft, layer).some(
+      (n) => n.startTick === span.from && n.marks?.grace?.[span.grace ?? 0] !== undefined,
+    )
+  return draft.spans.some(lost)
+    ? { ...draft, spans: draft.spans.filter((span) => !lost(span)) }
+    : draft
+}
+
 export function graceNotes(
   draft: Draft,
   layer: NoteLayer,
@@ -856,22 +869,25 @@ export function graceNotes(
     const above = steppedKey(keyAt(draft, n.startTick), n.midi, 1)
     return withGrace(n, [ofKind(spelledIn(draft, above, n.startTick), kind)])
   })
-  return { draft: next, on: !off && taken.length > 0 }
+  return { draft: slursOnGraces(next, layer), on: !off && taken.length > 0 }
 }
 
 export type GraceEdit = (grace: GraceNote, at: Tick) => GraceNote | null
 
 export const editGraces = (draft: Draft, layer: NoteLayer, where: Where, edit: GraceEdit): Draft =>
-  changeAt(draft, layer, where, (n) => {
-    const grace = n.marks?.grace
-    if (!grace) return n
-    const edited = grace.flatMap((g) => {
-      const next = edit(g, n.startTick)
-      if (next === null) return []
-      return [g.appoggiatura ? { ...next, appoggiatura: true as const } : next]
-    })
-    return withGrace(n, edited)
-  })
+  slursOnGraces(
+    changeAt(draft, layer, where, (n) => {
+      const grace = n.marks?.grace
+      if (!grace) return n
+      const edited = grace.flatMap((g) => {
+        const next = edit(g, n.startTick)
+        if (next === null) return []
+        return [g.appoggiatura ? { ...next, appoggiatura: true as const } : next]
+      })
+      return withGrace(n, edited)
+    }),
+    layer,
+  )
 
 function respelt(spelled: SpelledNote, direction: -1 | 1): SpelledNote {
   const letter = LETTERS[(LETTERS.indexOf(spelled.letter) + direction + 7) % 7] ?? spelled.letter

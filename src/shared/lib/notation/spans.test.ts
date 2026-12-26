@@ -44,6 +44,38 @@ describe('slurs and hairpins at their positions', () => {
     expect(slur).toContain(`endid="#r-treble-${2 * BEAT}-1"`)
   })
 
+  it('starts a slur at a grace note and ends it on the note it leans on', () => {
+    const graced: TimedNote = {
+      ...note(0),
+      marks: { grace: [{ midi: midi(74), spelled: { letter: 'D', accidental: 0 } }] },
+    }
+    const slur = { kind: 'slur', hand: 'rh', from: 0, to: 0, grace: 0 } as const
+    const [drawn] = elements(meiOf([graced, note(1)], [slur]), 'slur')
+    expect(drawn).toContain('startid="#g-treble-0-1-0"')
+    expect(drawn).toContain('endid="#n-treble-0-1-0"')
+    expect(elements(meiOf([note(0), note(1)], [slur]), 'slur')).toEqual([])
+  })
+
+  it('curves a phrase begun at a grace note above when its notes have stems down', () => {
+    const phrase = (key: number, octaves: SpelledNote): string | undefined => {
+      const sung = (beat: number): TimedNote => ({
+        ...note(beat),
+        midi: midi(key),
+        spelled: octaves,
+      })
+      const graced: TimedNote = {
+        ...sung(0),
+        marks: { grace: [{ midi: midi(key), spelled: octaves }] },
+      }
+      return elements(
+        meiOf([graced, sung(1)], [{ kind: 'slur', hand: 'rh', from: 0, to: BEAT, grace: 0 }]),
+        'slur',
+      )[0]
+    }
+    expect(phrase(76, { letter: 'E', accidental: 0 })).toContain('curvedir="above"')
+    expect(phrase(64, { letter: 'E', accidental: 0 })).toContain('curvedir="below"')
+  })
+
   it('draws nested slurs, each between its own notes', () => {
     const mei = meiOf(
       [note(0), note(1), note(2), note(3)],

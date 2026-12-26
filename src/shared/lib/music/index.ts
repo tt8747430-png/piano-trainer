@@ -468,6 +468,7 @@ export {
   hairpinQualifier,
   hairpinWords,
   bySpanStart,
+  spanReaches,
   spanVoice,
   samePart,
   type RestMarks,

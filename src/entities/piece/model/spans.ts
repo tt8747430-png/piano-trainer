@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { HAIRPIN_FORMS, spanAt, type Span, type Tick } from '@/shared/lib/music'
+import { HAIRPIN_FORMS, spanAt, spanReaches, type Span, type Tick } from '@/shared/lib/music'
 import { list, otherVoice } from '@/shared/lib/schema'
 import { beatsText, readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'
@@ -46,7 +46,9 @@ export const savedSpan = (span: Span, bars: readonly SpanBar[]): SavedSpan =>
 export function readSpan(span: SavedSpan, bars: readonly SpanBar[]): Span | null {
   const from = tickOfBarBeat(span.from, bars)
   const to = tickOfBarBeat(span.to, bars)
-  return from === null || to === null || to <= from ? null : spanAt(span, from, to)
+  return from === null || to === null || !spanReaches(span, from, to)
+    ? null
+    : spanAt(span, from, to)
 }
 
 export const barsFrom = (ticks: readonly Tick[]): SpanBar[] => {
@@ -95,6 +97,7 @@ export const spansSchema = list(
       ...spanCommon,
       side: v.optional(v.picklist(['above', 'below'])),
       dashed: v.optional(v.literal(true)),
+      grace: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
     }),
     v.strictObject({
       kind: v.literal('hairpin'),

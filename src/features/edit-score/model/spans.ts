@@ -5,6 +5,7 @@ import {
   type OtherVoice,
   type SpanKind,
   type Tick,
+  spanReaches,
 } from '@/shared/lib/music'
 import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
 
@@ -69,7 +70,11 @@ export function slurOver(
   voice: OtherVoice | undefined,
 ): DraftSpan {
   const kept = spansOn(draft, layer).find(
-    (span) => span.kind === 'slur' && span.from === from && spanVoice(span) === (voice ?? 1),
+    (span) =>
+      span.kind === 'slur' &&
+      span.grace === undefined &&
+      span.from === from &&
+      spanVoice(span) === (voice ?? 1),
   )
   return kept?.kind === 'slur'
     ? { ...kept, to }
@@ -122,7 +127,9 @@ export function timeMoved(
     const from = move(span.from)
     const to = move(span.to)
     if (from === span.from && to === span.to) return [span]
-    return from === null || to === null || to <= from ? [] : [{ ...span, from, to }]
+    return from === null || to === null || !spanReaches(span, from, to)
+      ? []
+      : [{ ...span, from, to }]
   })
   const rests = draft.rests.flatMap((rest) => {
     if (!on(rest.layer)) return [rest]

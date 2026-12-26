@@ -25,6 +25,7 @@ export interface SlurSpan<At = Tick> extends SpanCommon<At> {
   readonly kind: 'slur'
   readonly side?: CurveSide
   readonly dashed?: true
+  readonly grace?: number
 }
 
 export interface HairpinSpan<At = Tick> extends SpanCommon<At> {
@@ -53,6 +54,9 @@ export const hairpinWords = (span: HairpinSpan<unknown>): string =>
   ]
     .filter(Boolean)
     .join(' ')
+
+export const spanReaches = (span: Span<unknown>, from: number, to: number): boolean =>
+  to > from || (to === from && span.kind === 'slur' && span.grace !== undefined)
 
 export const bySpanStart = <At extends number>(a: Span<At>, b: Span<At>): number =>
   a.from - b.from || b.to - a.to

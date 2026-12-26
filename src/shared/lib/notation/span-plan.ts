@@ -1,7 +1,24 @@
-import { hairpinQualifier, hairpinWords, spanVoice, type Tick } from '@/shared/lib/music'
+import {
+  hairpinQualifier,
+  hairpinWords,
+  LETTERS,
+  spanVoice,
+  topLineStep,
+  voiceStem,
+  type CurveSide,
+  type Tick,
+} from '@/shared/lib/music'
 import { escapeXml } from './escape'
-import { chordId, layerNumber, markId, noteId, restId } from './ids'
-import type { Measure, Score, ScoreEvent, ScoreSpan, ScoreVoice, StaffId } from './types'
+import { chordId, graceId, layerNumber, markId, noteId, restId } from './ids'
+import {
+  clefIn,
+  type Measure,
+  type Score,
+  type ScoreEvent,
+  type ScoreSpan,
+  type ScoreVoice,
+  type StaffId,
+} from './types'
 import { ticksOf } from './values'
 
 export interface PlannedSpan {
@@ -10,6 +27,7 @@ export interface PlannedSpan {
   readonly end?: string
   readonly first: number
   readonly last: number
+  readonly side?: CurveSide
 }
 
 export interface SpanPlan {
@@ -26,6 +44,11 @@ export const eventId = (staff: StaffId, event: ScoreEvent, layer: number): strin
     : event.notes.length === 1
       ? noteId(staff, event.tick, layer, 0)
       : chordId(staff, event.tick, layer)
+
+const startId = (staff: StaffId, event: ScoreEvent, layer: number, span: ScoreSpan): string =>
+  span.kind === 'slur' && span.grace !== undefined && event.marks?.grace?.[span.grace]
+    ? graceId(staff, event.tick, layer, span.grace)
+    : eventId(staff, event, layer)
 
 const opens = (event: ScoreEvent, at: Tick): boolean =>
   event.tick === at && (event.kind === 'rest' || event.notes.some((n) => !n.into))
@@ -50,6 +73,38 @@ const startOf = (score: Score): Tick => score.measures[0]?.startTick ?? 0
 const endOf = (score: Score): Tick => {
   const last = score.measures.at(-1)
   return last ? last.startTick + last.ticks : 0
+}
+
+function stemsDown(event: ScoreEvent, middle: number): boolean {
+  if (event.kind !== 'notes') return false
+  if (event.marks?.stem) return event.marks.stem === 'down'
+  const steps = event.notes.map((n) => n.octave * 7 + LETTERS.indexOf(n.spelled.letter))
+  return Math.max(...steps) + Math.min(...steps) >= 2 * middle
+}
+
+function gracedPhraseSide(
+  score: Score,
+  span: ScoreSpan,
+  voicesOf: VoicesOf,
+): CurveSide | undefined {
+  if (span.kind !== 'slur' || span.grace === undefined || span.to === span.from) return undefined
+  const under = score.measures
+    .slice(measureAt(score.measures, span.from), measureAt(score.measures, span.to) + 1)
+    .map((measure) => ({
+      middle: topLineStep(clefIn(measure, span.staff)) - 4,
+      voices: voicesOf(measure, span.staff) ?? [],
+    }))
+  if (under.some(({ voices }) => voices.length > 1))
+    return voiceStem(span.voice ?? 1) === 'up' ? 'above' : 'below'
+  return under.some(({ middle, voices }) =>
+    voices.some(({ events }) =>
+      events.some(
+        (event) => event.tick >= span.from && event.tick <= span.to && stemsDown(event, middle),
+      ),
+    ),
+  )
+    ? 'above'
+    : 'below'
 }
 
 export function planSpans(
@@ -77,7 +132,7 @@ export function planSpans(
         for (const event of voice.events) {
           for (const span of sung) {
             if (!starts.has(span) && opens(event, span.from))
-              starts.set(span, { id: eventId(staff, event, layer), layer })
+              starts.set(span, { id: startId(staff, event, layer, span), layer })
             if (!ends.has(span) && closes(event, span)) ends.set(span, eventId(staff, event, layer))
           }
         }
@@ -90,8 +145,11 @@ export function planSpans(
   for (const span of spans) {
     const start = starts.get(span)
     const end = ends.get(span)
+    if (start && start.id === end) continue
+    const side = gracedPhraseSide(score, span, voicesOf)
     const planned: PlannedSpan = {
       span,
+      ...(side ? { side } : {}),
       ...(start ? { start } : {}),
       ...(end ? { end } : {}),
       first: measureAt(score.measures, span.from),
@@ -130,7 +188,8 @@ export function spanElement(
   const id = spanXmlId(planned)
   const offset = span.offset ?? {}
   if (span.kind === 'slur') {
-    const side = span.side ? ` curvedir="${span.side}"` : ''
+    const curve = span.side ?? planned.side
+    const side = curve ? ` curvedir="${curve}"` : ''
     const vo = offset.slur?.y ?? 0
     const head = offset.slurHead?.y ?? 0
     const tail = offset.slurTail?.y ?? 0
