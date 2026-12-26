@@ -1,6 +1,6 @@
 import { useSearch } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
-import { useStaffNames, type LayoutRef } from '@/entities/piece'
+import { useSaidHeader, useStaffNames, type LayoutRef } from '@/entities/piece'
 import { useSetSearch } from '@/shared/lib'
 import { LaidSheets, SheetMusic, type SheetViewChoice } from '@/widgets/score-view'
 import {
@@ -20,6 +20,7 @@ function Beside({ beside, children }: { beside: LayoutRef; children: ReactNode }
   const draft = useEditorState((state) => state.draft)
   const performance = useMemo(() => arrangeDraft(draft), [draft])
   const names = useStaffNames(draft.staves)
+  const credits = useSaidHeader(draft.header)
   return (
     <LaidSheets
       layouts={{
@@ -38,7 +39,7 @@ function Beside({ beside, children }: { beside: LayoutRef; children: ReactNode }
             laidOut={laidOut}
             layout={format}
             title={meta.title}
-            credits={draft.header}
+            credits={credits}
             piano={!draft.leadSheet}
             staffNames={names}
             headings={NO_HEADINGS}

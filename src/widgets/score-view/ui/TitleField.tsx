@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, followDrag, swallowClick, zoomOf } from '@/shared/lib'
-import { flowOf, sheetHeader, TITLE_MAX } from '@/entities/piece'
+import { flowOf, sheetHeader, TITLE_MAX, useSaidHeader } from '@/entities/piece'
 import {
   hasCredits,
   InlineText,
@@ -58,7 +58,7 @@ export function TitleField({ place }: { place: TitlePlace }) {
   const { t } = useTranslation('editor')
   const { meta, actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
-  const credits = sheetHeader(draft, draft.header)
+  const credits = sheetHeader(draft, useSaidHeader(draft.header))
   const example = meta.kind === 'example'
   const headGrab = useHeadGrab()
   const rename = (title: string) => {

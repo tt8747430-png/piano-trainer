@@ -295,7 +295,7 @@ export {
 } from './model/piece-schema'
 export { entryAuthor, entryTitles, entryWords } from './model/titles'
 export { Credits } from './ui/Credits'
-export { useCreditNames } from './ui/use-credit-names'
+export { useCreditNames, useSaidHeader } from './ui/use-credit-names'
 export { PieceFactLine } from './ui/PieceFactLine'
 export { PieceLink } from './ui/PieceLink'
 export {

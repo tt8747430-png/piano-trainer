@@ -1,5 +1,5 @@
 import type { Locale, LocalText } from '@/shared/i18n'
-import { withHeaderLine, type ScoreHeader } from './score-header'
+import { saidHeader, withHeaderLine, type ScoreHeader } from './score-header'
 import type { Credit } from './types'
 
 export interface SongFacts {
@@ -119,9 +119,9 @@ export function printedHeader(
   const named = Object.fromEntries(
     SONG_CREDITS.flatMap((field) => {
       const names = songCredit(piece, field)
-      return names === '' ? [] : [[field, said(names)]]
+      return names === '' ? [] : [[field, names]]
     }),
   )
-  const header: ScoreHeader = { ...named, ...piece.header }
+  const header = saidHeader({ ...named, ...piece.header }, said)
   return Object.keys(header).length > 0 ? header : undefined
 }

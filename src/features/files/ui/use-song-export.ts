@@ -15,6 +15,7 @@ import {
   originalWith,
   ownChoice,
   type LayoutRef,
+  printedHeader,
   useCreditNames,
   useLayoutWords,
 } from '@/entities/piece'
@@ -94,7 +95,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
       said,
     )
     const credits = { ...(composer ? { composer } : {}), ...(lyricist ? { lyricist } : {}) }
-    const { header } = chart
+    const header = printedHeader(chart, said)
     return {
       musicXml: (format) =>
         exportMusicXml(

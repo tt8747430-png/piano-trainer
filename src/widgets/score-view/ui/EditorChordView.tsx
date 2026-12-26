@@ -1,3 +1,4 @@
+import { useSaidHeader } from '@/entities/piece'
 import { selectScoreView, useSettings, type MusicView } from '@/entities/settings'
 import { beatGroupFrom } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
@@ -18,6 +19,7 @@ export function EditorChordView({
   const draft = useEditorState((state) => state.draft)
   const caret = useEditorState((state) => state.caret)
   const headings = useHeadings(draft)
+  const credits = useSaidHeader(draft.header)
   const playhead = useHeardPlayhead(heard)
   const beatGroup = beatGroupFrom(performance, playhead?.tick ?? caret) ?? 0
   const place = (group: number) => {
@@ -28,7 +30,7 @@ export function EditorChordView({
     <ChordView
       view={view}
       title={meta.title}
-      credits={draft.header}
+      credits={credits}
       performance={performance}
       headings={headings}
       beatGroup={beatGroup}

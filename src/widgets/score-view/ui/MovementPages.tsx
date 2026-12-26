@@ -4,6 +4,7 @@ import {
   arrangePiece,
   staffScale,
   usePieceHeadings,
+  useSaidHeader,
   useStaffNames,
   type ChartPiece,
   type PracticeChoice,
@@ -35,6 +36,7 @@ export function MovementPages({
 }) {
   const patterns = usePatternsRepository()
   const headings = usePieceHeadings(piece)
+  const credits = useSaidHeader(piece.header)
   const staffNames = useStaffNames(piece.staves ?? [])
   const { format, laidOut } = useLaidOut(piece, 'score')
   const performance = useMemo(
@@ -64,7 +66,7 @@ export function MovementPages({
       systems={systems}
       height={(each) => row + scoreHeight(each.score, staves) * scale}
       title={{ movement: name }}
-      credits={piece.header}
+      credits={credits}
       pages={format?.pages}
       between={systemGap(format)}
       styles={[format?.styles]}

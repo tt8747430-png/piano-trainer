@@ -19,6 +19,16 @@ export interface ScoreHeader extends Readonly<Partial<Record<HeaderField, string
   readonly endText?: string
 }
 
+const PEOPLE = ['composer', 'lyricist', 'arranger', 'translator'] as const satisfies HeaderField[]
+
+export function saidHeader(header: ScoreHeader, said: (names: string) => string): ScoreHeader {
+  const people = PEOPLE.flatMap((field) => {
+    const names = header[field]
+    return names === undefined ? [] : [[field, said(names)]]
+  })
+  return { ...header, ...Object.fromEntries(people) }
+}
+
 export const HEADER_MAX = 80
 
 function headerLine(text: string): string | undefined {

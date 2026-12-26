@@ -7,6 +7,7 @@ import {
   useStaffNames,
   staffGapOf,
   sheetHeader,
+  useSaidHeader,
   barAt,
   barsOf,
   type Draft,
@@ -137,6 +138,7 @@ export function ScoreSheet({
   const endText = draft.header?.endText
   const desk = useRef<HTMLElement>(null)
   const { width: deskWidth } = useElementSize(desk)
+  const header = useSaidHeader(draft.header)
   const whole = useMemo(() => {
     const [all] = oneSystem(draft)
     return all ? notate(untimed(systemMusic(draft, all, lyrics, transposing))) : undefined
@@ -265,7 +267,7 @@ export function ScoreSheet({
         ? lineHeight(item.sheet)
         : item.kind === 'end'
           ? endTextHeight(item.text, PAGE.width - 2 * PAGE.margin) + between
-          : pageHeadRoom(sheetHeader(draft, draft.header)) + between
+          : pageHeadRoom(sheetHeader(draft, header)) + between
     const room = PAGE.height - 2 * PAGE.margin
     const dealt = paginate(
       items,
@@ -276,7 +278,7 @@ export function ScoreSheet({
     )
     const laid = laidPages(dealt, draft.layouts.score?.pages)
     const opening = laid.findIndex((page) => page.items.length > 0)
-    const facts = headerFacts(draft.title ?? '', sheetHeader(draft, draft.header))
+    const facts = headerFacts(draft.title ?? '', sheetHeader(draft, header))
     return (
       <LayerNames value={layerName}>
         <PageCanvas column={PAGE.width} covered={covered} leastZoom={leastZoom}>

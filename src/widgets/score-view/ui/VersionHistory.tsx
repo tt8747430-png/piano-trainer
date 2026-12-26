@@ -7,6 +7,7 @@ import {
   type ChartPiece,
   type Moment,
   ownChoice,
+  useSaidHeader,
   useSheetHeadings,
   useStaffNames,
 } from '@/entities/piece'
@@ -174,12 +175,13 @@ function MomentPage({ title, moment }: { title: string; moment: Moment }) {
   )
   const { format, laidOut } = useLaidOut(moment.music, 'score')
   const headings = useSheetHeadings(piece)
+  const credits = useSaidHeader(moment.music.header)
   return (
     <div className="h-full w-full">
       <SheetMusic
         view={PAGE_VIEW}
         title={moment.music.title ?? title}
-        credits={moment.music.header}
+        credits={credits}
         layout={format}
         laidOut={laidOut}
         piano={!moment.music.leadSheet}
