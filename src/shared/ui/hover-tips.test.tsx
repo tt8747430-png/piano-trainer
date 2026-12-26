@@ -8,7 +8,7 @@ const open = () =>
   render(
     <>
       <HoverTips />
-      <button type="button" aria-label="Reorder" className="size-11" />
+      <button type="button" aria-label="Reorder" className="pointer-events-none size-11" />
     </>,
   )
 
