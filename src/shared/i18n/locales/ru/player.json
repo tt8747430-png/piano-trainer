@@ -656,7 +656,7 @@
   "transport": "Воспроизведение",
   "playThese": "Сыграйте {{notes}}",
   "right": "Верно",
-  "notThat": "Не {{note}}",
+  "notThat": "Не {{note}}. Сыграйте {{notes}}",
   "octaveLower": "На октаву ниже",
   "octaveHigher": "На октаву выше",
   "finishedClean": "Сыграно без единой ошибки",

@@ -10,7 +10,10 @@ function lineOf(feedback: WaitFeedback, t: TFunction<'player'>, spell: NoteSpell
     case 'play':
       return t('playThese', { notes: feedback.notes.map(spell).join(' ') })
     case 'not':
-      return t('notThat', { note: spell(feedback.note) })
+      return t('notThat', {
+        note: spell(feedback.note),
+        notes: feedback.notes.map(spell).join(' '),
+      })
     case 'octave':
       return t(feedback.way === 'lower' ? 'octaveLower' : 'octaveHigher')
     case 'right':
@@ -30,7 +33,7 @@ export function WaitLine({ feedback }: { feedback: WaitFeedback | null }) {
       <p
         aria-live="polite"
         className={cn(
-          'text-lg font-semibold',
+          'text-center text-lg font-semibold text-balance',
           (feedback?.kind === 'not' || feedback?.kind === 'octave') && 'text-destructive',
         )}
       >

@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest'
+import { initialPractice, practiceReducer } from '@/features/playback'
+import { tappedLine } from '@/shared/lib/exercise/testing'
+import { midi, parseNoteName } from '@/shared/lib/music'
+import { waitFeedback } from './wait-feedback'
+
+const SONG = tappedLine('C4@0 D4@1')
+
+describe('what Wait says after a wrong key', () => {
+  it('names the wrong note and still says what to play', () => {
+    const playing = practiceReducer(initialPractice(SONG, 'wait', 'both'), { type: 'play' })
+    const wrong = practiceReducer(playing, { type: 'noteOn', midi: midi(65) })
+    expect(waitFeedback(SONG, wrong)).toEqual({
+      kind: 'not',
+      note: parseNoteName('F'),
+      notes: [parseNoteName('C')],
+    })
+  })
+})

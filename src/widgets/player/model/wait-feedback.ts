@@ -12,7 +12,11 @@ import { pitchClass, type SpelledNote } from '@/shared/lib/music'
 export type WaitFeedback =
   | { readonly kind: 'play'; readonly notes: readonly SpelledNote[] }
   | { readonly kind: 'right' }
-  | { readonly kind: 'not'; readonly note: SpelledNote }
+  | {
+      readonly kind: 'not'
+      readonly note: SpelledNote
+      readonly notes: readonly SpelledNote[]
+    }
   | { readonly kind: 'octave'; readonly way: 'lower' | 'higher' }
   | {
       readonly kind: 'finished'
@@ -37,14 +41,6 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
   if (state.outcome === 'correct') return { kind: 'right' }
   const group = performance.beatGroups[state.beatGroup]
   if (!group) return null
-  if (state.outcome === 'wrong' && state.wrong !== null) {
-    const wrong = state.wrong
-    const named = state.expected
-      .filter((key) => pitchClass(key) === pitchClass(wrong))
-      .toSorted((a, b) => Math.abs(a - wrong) - Math.abs(b - wrong))[0]
-    if (named !== undefined) return { kind: 'octave', way: named < wrong ? 'lower' : 'higher' }
-    return { kind: 'not', note: spellPitchClass(performance, group.chord, pitchClass(wrong)) }
-  }
   const practised = practisedHands(state.hands)
   const played = group.notes
     .flatMap((index) => performance.notes[index] ?? [])
@@ -53,6 +49,18 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
     const written = played.find((note) => note.midi === key)
     return written ? written.spelled : spellPitchClass(performance, group.chord, pitchClass(key))
   })
+  if (state.outcome === 'wrong' && state.wrong !== null) {
+    const wrong = state.wrong
+    const named = state.expected
+      .filter((key) => pitchClass(key) === pitchClass(wrong))
+      .toSorted((a, b) => Math.abs(a - wrong) - Math.abs(b - wrong))[0]
+    if (named !== undefined) return { kind: 'octave', way: named < wrong ? 'lower' : 'higher' }
+    return {
+      kind: 'not',
+      note: spellPitchClass(performance, group.chord, pitchClass(wrong)),
+      notes,
+    }
+  }
   return notes.length > 0 ? { kind: 'play', notes } : null
 }
 

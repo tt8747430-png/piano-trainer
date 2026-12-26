@@ -632,7 +632,7 @@
   "transport": "Playback",
   "playThese": "Play {{notes}}",
   "right": "Correct",
-  "notThat": "Not {{note}}",
+  "notThat": "Not {{note}}. Play {{notes}}",
   "octaveLower": "Play it an octave lower",
   "octaveHigher": "Play it an octave higher",
   "finishedClean": "Played through without a slip",
