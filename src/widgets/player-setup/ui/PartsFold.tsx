@@ -40,13 +40,15 @@ export function PartsFold({
   const first = parts[0]?.id
   return (
     <Group surface="bare" ruled icon={Piano} title={t('parts.title')} fold={fold}>
-      {head}
-      <Row
-        as="switch"
-        title={t('parts.all')}
-        checked={inSight === parts.length}
-        onCheckedChange={(on) => showOnly((id) => on || id === first)}
-      />
+      <Group surface="panel" label={t('parts.title')}>
+        {head}
+        <Row
+          as="switch"
+          title={t('parts.all')}
+          checked={inSight === parts.length}
+          onCheckedChange={(on) => showOnly((id) => on || id === first)}
+        />
+      </Group>
       <div className="flex flex-col gap-2">
         {parts.map((part) => {
           const on = shown(part.id)

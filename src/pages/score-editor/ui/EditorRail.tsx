@@ -31,6 +31,7 @@ import { NotationPanel } from './NotationPanel'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { cn, elementIn, SLOT_HOOK, useSetSearch } from '@/shared/lib'
 import {
+  Group,
   Rail,
   RailButton,
   RailPanel,
@@ -275,12 +276,14 @@ export function EditorView() {
           )}
           onPick={(music) => setScoreView(settings, { music })}
         />
-        <LayoutRows
-          music={draft}
-          layout="score"
-          beside={beside}
-          onBeside={(next) => setSearch({ beside: next })}
-        />
+        <Group surface="panel" label={t('parts.title')}>
+          <LayoutRows
+            music={draft}
+            layout="score"
+            beside={beside}
+            onBeside={(next) => setSearch({ beside: next })}
+          />
+        </Group>
       </OwnLayoutContext>
     </EditingViewContext>
   )
