@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [text-over-fingers] A word over the staff keeps clear of the finger numbers beside it: on Scales, "Characteristic" touches a finger in C♯ Phrygian, G Dorian and B♭ Locrian (12 px of overlapping boxes, 5-6 px elsewhere; `$S/char.mjs` measures it)
 - [x] [chrome-check] (waits for the Mac's restart: its sound is stuck) Play the Jam to its result in the owner's Chrome; the rest is checked
 - [x] [same-start-slurs] Two slurs that start on one note share an ID, so the editor selects, flags and drags only the first (spanStarting, spanXmlId, markIdsAt); give each its own
 - [x] [consolidation-T32] (download approved 2026-12-26; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)

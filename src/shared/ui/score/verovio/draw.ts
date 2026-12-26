@@ -41,6 +41,7 @@ import type { EngraveOptions, PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
 import { glyphBox, numbers, staffSpace } from './svg-glyphs'
 import { drawSmuflDirs } from './svg-smufl-dirs'
+import { keepWordsOffFingers } from './svg-words-clear'
 import { keepWordsInLine } from './svg-words-end'
 import { drawJazzMarks } from './svg-jazz'
 import { restyleLines } from './svg-lines'
@@ -224,7 +225,9 @@ function finishMusic(
   dropHairpinStubs(element)
   alignDynamicsLines(element)
   alignPedalMarks(element)
-  keepWordsInLine(element, textFamily(pageTextOf(styles), 'text'))
+  const wordsFamily = textFamily(pageTextOf(styles), 'text')
+  keepWordsInLine(element, wordsFamily)
+  keepWordsOffFingers(element, wordsFamily)
   nameSystemsByInstrument(element, score)
 }
 

@@ -11,8 +11,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Area: `consolidation`
 - Item: [text-over-fingers] Words over the staff keep clear of finger numbers
 - Reached: Suite clean on d6a503b5c (2857 passed): ready for main, waits only for the owner's yes. LIVE BUGS fixed only on develop: the Scale exercise's crash, and Scales without a score in some keys. Sweep of 1,100+ setting combinations: no page fails
-- Checklist: Load lesson texts later
-- Steps: Map who reads lesson texts (0%); Split titles from texts in the content (0%); Fetch texts where they are read (0%); Keep lessons readable offline (0%); Measure and test (100%)
+- Checklist: Keep words clear of finger numbers
+- Steps: Find why the word touches the fingers (100%); Write a failing test (100%); Give the word its own room (100%); Check modes and songs in the browser (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -206,7 +206,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 
 - [x] [lesson-texts] Load lesson texts after the first page: lessons are 192 kB zipped of the 969 kB loaded first, 20 kB without their sections. Keep titles, summaries and section counts in the first load; fetch the sections with the lesson, search and editors through `ContentPort.ensure`; stay readable offline. About 20 files read whole lessons today. After the release to main
 - [x] [song-key-name] A song transposed on the key circle keeps the name chosen (G♭ major, not F♯): the Player stores semitones only (`transpose`), so the name must travel with it through the address, later movements, sharing, exports and the editor's Transpose; seen in Minuet in G on 2026-12-26. Exercises already do this (`writtenRoot` in `src/entities/exercise/model/resolve.ts`)
-- [ ] [text-over-fingers] A word over the staff keeps clear of the finger numbers beside it: on Scales, "Characteristic" touches a finger in C♯ Phrygian, G Dorian and B♭ Locrian (12 px of overlapping boxes, 5-6 px elsewhere; `$S/char.mjs` measures it)
 
 ## Parked
 
