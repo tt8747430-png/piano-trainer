@@ -37,7 +37,7 @@ export function Said({
       {action ? (
         <div
           className={cn(
-            'mt-2 flex flex-wrap justify-center gap-3',
+            'mt-2 flex max-w-full flex-wrap justify-center gap-3 large-text:*:h-auto large-text:*:min-h-12.5 large-text:*:max-w-full large-text:*:py-2 large-text:*:whitespace-normal',
             pair
               ? ''
               : primary

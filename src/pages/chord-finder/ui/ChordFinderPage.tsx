@@ -222,7 +222,7 @@ export function ChordFinderPage() {
               <button
                 type="button"
                 onClick={() => change({ keys: chord })}
-                className="h-11 rounded-pill bg-muted px-4 text-subhead font-semibold transition-colors hover:bg-muted-foreground/15"
+                className="min-h-11 rounded-pill bg-muted px-4 py-1.5 text-start text-subhead font-semibold large-text:rounded-card transition-colors hover:bg-muted-foreground/15"
               >
                 {t(`practice:chordFinder.try.${name}`)}
               </button>

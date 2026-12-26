@@ -29,7 +29,7 @@ export function IntervalTiles({
             <h3 id={`interval-group-${group}`} className="caps">
               {t(`intervals.group.${group}`)}
             </h3>
-            <div className="grid grid-cols-7 gap-2">
+            <div className="grid grid-cols-7 gap-2 large-text:grid-cols-4">
               {shown.map((name) => {
                 const { title, short } = said(name)
                 const on = name === chosen
@@ -41,7 +41,7 @@ export function IntervalTiles({
                     title={title}
                     onClick={() => onPick(name)}
                     className={cn(
-                      'relative flex h-13 w-full flex-col items-center justify-center gap-px rounded-control bg-card leading-natural ring-1 ring-border transition-colors hover:bg-muted',
+                      'relative flex min-h-13 w-full flex-col items-center justify-center gap-px rounded-control bg-card leading-natural ring-1 ring-border transition-colors hover:bg-muted',
                       on && 'bg-selected text-selected-foreground hover:bg-selected',
                     )}
                   >
