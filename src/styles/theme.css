@@ -748,7 +748,7 @@
     linear-gradient(var(--background) 0 0) bottom / 100% 1.5rem no-repeat local,
     radial-gradient(
         farthest-side at 50% 100%,
-        color-mix(in oklab, var(--foreground) 30%, transparent),
+        color-mix(in oklab, var(--shade) 30%, transparent),
         transparent
       )
       bottom / 100% 1.25rem no-repeat scroll,
