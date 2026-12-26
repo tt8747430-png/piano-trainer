@@ -82,4 +82,11 @@ describe('voicings shown on a staff in a lesson', () => {
       [67, 'root'],
     ])
   })
+
+  it('marks the keys of an example that is named by its interval, not a chord', async () => {
+    const onShow = vi.fn<ComponentProps<typeof VoicingsExample>['onShow']>()
+    await show([{ symbol: 'C–F', hands: '| C4 F4' }], onShow)
+    await page.getByRole('listitem').getByRole('button').click()
+    expect([...(onShow.mock.lastCall?.[0].marks.keys() ?? [])]).toEqual([60, 65])
+  })
 })

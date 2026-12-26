@@ -1,6 +1,6 @@
 import {
-  parseChordSymbol,
   pitchClass,
+  readChordSymbol,
   spellChord,
   type Chord,
   type Key,
@@ -42,8 +42,11 @@ export function voicedShown(chord: Chord, keys: readonly Midi[]): ShownKeys {
 
 export function voicingShown(voicing: WrittenVoicing, key?: Key): ShownKeys {
   const { keys, marks } = notesShown(voicingsMusic([voicing], key))
-  const tones = voicedShown(parseChordSymbol(voicing.symbol), keys)
-  return { keys, marks: new Map([...marks, ...tones.marks]) }
+  const chord = readChordSymbol(voicing.symbol)
+  return {
+    keys,
+    marks: chord ? new Map([...marks, ...voicedShown(chord, keys).marks]) : marks,
+  }
 }
 
 export function firstChordShown(chords: readonly RowChord[], position?: RowPosition): ShownKeys {
