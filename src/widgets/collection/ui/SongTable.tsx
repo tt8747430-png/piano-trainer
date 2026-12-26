@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { PieceLink, type Entry } from '@/entities/piece'
 import { CheckMark, menuOf, MoreMenu, type RowAction } from '@/shared/ui'
 import { PieceMark } from '@/entities/library'
+import { unbroken } from '@/shared/lib'
 import { useEntryFace } from './use-entry-face'
 import { useSongStanding } from './use-song-status'
 
@@ -18,7 +19,9 @@ export interface TableSelect {
 function SongName({ title, credit }: { title: string; credit: string }) {
   return (
     <span className="flex min-w-0 flex-col">
-      <span className="truncate text-subhead/[normal] font-semibold">{title}</span>
+      <span className="line-clamp-2 text-subhead/[1.3] font-semibold break-words">
+        {unbroken(title)}
+      </span>
       {credit ? (
         <span className="truncate text-footnote text-muted-foreground xl:hidden">{credit}</span>
       ) : null}
