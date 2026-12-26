@@ -55,8 +55,11 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
             }}
           />
         </span>
-        <div className="flex min-h-5 items-center justify-between gap-3 text-sm text-muted-foreground">
-          <p role="status" className="flex min-w-0 items-center gap-2 truncate">
+        <div className="flex min-h-5 items-center justify-between gap-3 text-sm text-muted-foreground large-text:flex-col large-text:items-start large-text:gap-0">
+          <p
+            role="status"
+            className="flex max-w-full min-w-0 items-center gap-2 truncate large-text:whitespace-normal"
+          >
             {whole ? <CircleCheck aria-hidden className="size-4 shrink-0 text-learned" /> : null}
             {whole ? t('pianoSound.ready') : state}
           </p>

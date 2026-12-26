@@ -65,7 +65,7 @@ function ActionFace({
       <span
         aria-hidden
         className={cn(
-          'grid size-9 flex-none place-items-center rounded-thumb bg-muted',
+          'grid size-9 flex-none place-items-center rounded-thumb bg-muted large-text:hidden',
           muted && 'opacity-50',
         )}
       >
@@ -73,7 +73,7 @@ function ActionFace({
       </span>
       <span
         className={cn(
-          'min-w-0 flex-1 truncate large-text:text-[6vw] large-text:whitespace-normal',
+          'min-w-0 flex-1 truncate large-text:text-[6vw] large-text:wrap-break-word large-text:whitespace-normal hyphens-long-words',
           muted && 'text-muted-foreground',
         )}
       >
@@ -215,7 +215,7 @@ export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
   return (
     <div role="img" aria-label={t('bars.previewToolbar')} className="flex py-2">
       <div className="flex h-17 min-w-0 flex-1 items-center gap-1 rounded-pill bg-card px-2 layer-shadow">
-        <span className="ps-3 pe-2 text-subhead large-text:text-[3.7vw] font-bold whitespace-nowrap">
+        <span className="ps-3 pe-2 text-subhead font-bold whitespace-nowrap large-text:hidden">
           {t('bars.previewSelected')}
         </span>
         {bar.map((action) => {
