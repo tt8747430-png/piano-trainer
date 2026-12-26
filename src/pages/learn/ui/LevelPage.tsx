@@ -47,7 +47,7 @@ function Level({ journey }: { journey: Journey }) {
   return (
     <div className="flex flex-col pb-8">
       {bar(null)}
-      <div className="mt-1 flex min-w-0 flex-col gap-4 lg:mt-6 lg:ps-10">
+      <div className="mt-1 flex min-w-0 flex-col gap-4 lg:mt-6">
         <PageName className="lg:hidden">{title}</PageName>
         <LevelLessons journey={journey} />
       </div>
