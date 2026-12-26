@@ -68,6 +68,24 @@ export function SignatureSigns({ count }: { count: number }) {
   )
 }
 
+const STAFF_CLEF = CLEF_FORMS.treble
+const STAFF_WIDTH = 104
+const STAFF_TOP = 14
+
+export function KeyStaff({ count }: { count: number }) {
+  return (
+    <ShortStaff width={STAFF_WIDTH} height={54} top={STAFF_TOP} className="h-auto w-[34cqw]">
+      <SmuflPath
+        name={clefSmufl('treble')}
+        x={6}
+        y={STAFF_TOP + (5 - STAFF_CLEF.line) * SPACE}
+        space={SPACE}
+      />
+      <SignatureGlyphs count={count} x={30} top={STAFF_TOP} />
+    </ShortStaff>
+  )
+}
+
 const CLEF_TOP = 14
 const CLEF_WIDTH = 40
 const CLEF_HEIGHT = 56

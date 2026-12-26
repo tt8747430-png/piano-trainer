@@ -11,6 +11,7 @@ import {
   type CircleRing,
   type Key,
 } from '@/shared/lib/music'
+import { WHEEL_SIZE, wheelLabelAt, wheelSector } from '@/shared/ui'
 
 const BAND: Readonly<Record<CircleRing, readonly [number, number]>> = {
   major: [120, 196],
@@ -18,16 +19,6 @@ const BAND: Readonly<Record<CircleRing, readonly [number, number]>> = {
 }
 const LABEL: Readonly<Record<CircleRing, number>> = { major: 160, minor: 97 }
 const RINGS: readonly CircleRing[] = ['major', 'minor']
-
-const point = (radius: number, angle: number) =>
-  `${(200 + radius * Math.sin(angle)).toFixed(1)} ${(200 - radius * Math.cos(angle)).toFixed(1)}`
-
-function wedgePath(place: number, ring: CircleRing): string {
-  const [inner, outer] = BAND[ring]
-  const from = ((place - 0.5) * Math.PI) / 6
-  const to = ((place + 0.5) * Math.PI) / 6
-  return `M${point(outer, from)}A${outer} ${outer} 0 0 1 ${point(outer, to)}L${point(inner, to)}A${inner} ${inner} 0 0 0 ${point(inner, from)}Z`
-}
 
 const placeOf = (key: Key) =>
   CIRCLE_OF_FIFTHS.findIndex(
@@ -65,7 +56,7 @@ export function KeyWheel({
   return (
     <div className="@container relative mx-auto aspect-square w-full max-w-[min(40rem,calc(100dvh-12rem))] landscape-phone:max-w-[calc(100dvh-7rem)]">
       <svg
-        viewBox="0 0 400 400"
+        viewBox={`0 0 ${WHEEL_SIZE} ${WHEEL_SIZE}`}
         role="group"
         aria-label={t('labelled', { label, value: name(value) })}
         className="absolute inset-0 size-full"
@@ -77,7 +68,7 @@ export function KeyWheel({
             return (
               <path
                 key={`${at}${index}`}
-                d={wedgePath(index, at)}
+                d={wheelSector((index - 0.5) / 12, (index + 0.5) / 12, BAND[at])}
                 role="button"
                 tabIndex={0}
                 aria-label={name(key)}
@@ -107,7 +98,6 @@ export function KeyWheel({
       </svg>
       {RINGS.flatMap((at) =>
         CIRCLE_OF_FIFTHS.map((place, index) => {
-          const angle = (index * Math.PI) / 6
           return (
             <span
               key={`${at}${index}`}
@@ -117,10 +107,7 @@ export function KeyWheel({
                 at === 'major' ? 'text-[length:6cqw] font-bold' : 'text-[length:3.75cqw]',
                 ink(index, at),
               )}
-              style={{
-                left: `${(200 + LABEL[at] * Math.sin(angle)) / 4}%`,
-                top: `${(200 - LABEL[at] * Math.cos(angle)) / 4}%`,
-              }}
+              style={wheelLabelAt(LABEL[at], index / 12)}
             >
               {printedSymbol(keySymbol(place[at]))}
             </span>

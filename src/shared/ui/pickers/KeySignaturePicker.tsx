@@ -1,15 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
-import {
-  keySignature,
-  OPEN_KEY,
-  signatureKey,
-  writtenKey,
-  type Key,
-  printedNote,
-} from '@/shared/lib/music'
+import { keySignature, OPEN_KEY, signatureKey, writtenKey, type Key } from '@/shared/lib/music'
 import { Choice } from '../Choice'
+import { KeyRing } from './KeyRing'
 import { PickerCell, PickerGrid } from './PickerGrid'
 import { usePickerLayout } from './picker-layout'
 import { SignatureSigns } from './picker-pictures'
@@ -36,27 +30,6 @@ export function KeySignaturePicker({
     t('common:picker.keyPair', { major: name(major), minor: name(minor) })
   const count = value.open ? null : keySignature(value)
   const layout = usePickerLayout()
-  const keyOf = (each: number) => signatureKey(each, value.minor)
-  const natural = keyOf(0)
-  const cell = (each: number) => {
-    const key = keyOf(each)
-    return (
-      <PickerCell
-        key={each}
-        label={name(key)}
-        pressed={each === count}
-        onClick={() => onChange(key)}
-      >
-        <span className="flex w-full flex-col items-center gap-1 pt-1 pb-1.5" aria-hidden>
-          <SignatureSigns count={each} />
-          <span className="text-sm leading-none font-semibold whitespace-nowrap">
-            {printedNote(key.tonic)}
-            {key.minor ? 'm' : null}
-          </span>
-        </span>
-      </PickerCell>
-    )
-  }
   if (layout === 'palette') {
     const bare = (each: number) => {
       const major = signatureKey(each, false)
@@ -98,39 +71,25 @@ export function KeySignaturePicker({
     )
   }
   return (
-    <>
-      {oneMode ? null : (
-        <Choice
-          label={t('music:key.mode')}
-          value={value.minor ? 'minor' : 'major'}
-          options={(['major', 'minor'] as const).map((mode) => ({
-            value: mode,
-            label: t(`music:key.${mode}Mode`),
-          }))}
-          onChange={(mode) => onChange(writtenKey({ tonic: value.tonic, minor: mode === 'minor' }))}
-        />
-      )}
-      <div className="flex flex-col gap-2">
-        <div className="overflow-hidden rounded-control border border-hairline *:w-full has-focus-visible:overflow-visible">
-          <PickerCell label={name(natural)} pressed={count === 0} onClick={() => onChange(natural)}>
-            <span className="flex items-center gap-3 px-2" aria-hidden>
-              <span className="w-12">
-                <SignatureSigns count={0} />
-              </span>
-              <span className="text-sm font-semibold whitespace-nowrap">{name(natural)}</span>
-            </span>
-          </PickerCell>
-        </div>
-        <PickerGrid
-          label={t('music:key.label')}
-          rows={[
-            { label: t('music:key.sharps'), cells: SHARPS.map(cell) },
-            { label: t('music:key.flats'), cells: FLATS.map(cell) },
-          ]}
-        />
-      </div>
+    <div className="flex flex-col gap-3">
+      <KeyRing value={value} onChoose={onChange}>
+        {oneMode ? null : (
+          <Choice
+            size="dense"
+            label={t('music:key.mode')}
+            value={value.minor ? 'minor' : 'major'}
+            options={(['major', 'minor'] as const).map((mode) => ({
+              value: mode,
+              label: t(`music:key.${mode}Mode`),
+            }))}
+            onChange={(mode) =>
+              onChange(writtenKey({ tonic: value.tonic, minor: mode === 'minor' }))
+            }
+          />
+        )}
+      </KeyRing>
       {atonal ? <OpenKeyCell value={value} onChange={onChange} /> : null}
-    </>
+    </div>
   )
 }
 

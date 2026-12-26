@@ -41,7 +41,7 @@ export function KeyPicker({
             value={value}
             oneMode={oneMode}
             onChange={(key) => {
-              if (key.minor !== value.minor && sameKey({ ...key, minor: value.minor }, value)) {
+              if (key.minor !== value.minor) {
                 onChange(key)
                 return
               }
