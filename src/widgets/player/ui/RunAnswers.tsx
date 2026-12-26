@@ -134,7 +134,6 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
         height={DRAWN_KEYS_PX}
         marks={checked ? checked.marks : choice ? undefined : answerMarks(question)}
         wrong={checked?.wrong}
-        outlined={checked?.outlined}
         lit={!checked && choice ? new Set(target) : undefined}
         namesKeys={!choosesKeys(question)}
         showsSound={false}

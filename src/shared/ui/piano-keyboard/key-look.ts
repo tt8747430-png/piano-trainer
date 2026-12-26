@@ -21,6 +21,7 @@ export interface KeyMark {
   readonly caption?: string
   readonly note?: SpelledNote
   readonly ghost?: true
+  readonly missing?: true
 }
 
 export interface KeyStates {
@@ -54,6 +55,7 @@ export interface KeyLook {
   readonly fill: KeyFill
   readonly down: boolean
   readonly outlined: boolean
+  readonly missing: boolean
   readonly label?: KeyLabel
   readonly letter?: string
 }
@@ -61,7 +63,7 @@ export interface KeyLook {
 export function keyFill(key: Midi, states: KeyStates, mark = states.marks?.get(key)): KeyFill {
   if (states.wrong?.has(key)) return 'wrong'
   if (states.lit?.has(key)) return 'lit'
-  if (mark && !mark.ghost) return mark.tone
+  if (mark && !mark.ghost && !mark.missing) return mark.tone
   if (states.selected?.has(key)) return 'selected'
   return isBlackKey(key) ? 'black' : 'white'
 }
@@ -124,13 +126,15 @@ export const nameMark = (tone: Pick<Tone, 'role' | 'note'>): KeyMark => ({
 
 export function keyLook(key: Midi, states: KeyStates, text: KeyText): KeyLook {
   const mark = states.marks?.get(key)
+  const missing = mark?.missing ?? false
   const label = labelOf(key, mark, states.wrong?.has(key) ?? false, text)
   const letter = text.letters?.get(key)
   const shown = label ? atMostTwo(label, letter !== undefined) : undefined
   return {
     fill: keyFill(key, states, mark),
     down: states.down?.has(key) ?? false,
-    outlined: states.outlined?.has(key) ?? false,
+    outlined: missing || (states.outlined?.has(key) ?? false),
+    missing,
     ...(shown ? { label: shown } : {}),
     ...(letter ? { letter } : {}),
   }
@@ -153,7 +157,7 @@ export function keyDescription(look: KeyLook, words: KeyStateWords): string {
   const states = [
     ...(look.fill === 'wrong' ? [words.wrong] : []),
     ...(look.fill === 'lit' ? [words.lit] : []),
-    ...(look.outlined ? [words.missing] : []),
+    ...(look.missing ? [words.missing] : []),
   ]
   return words.list([...role, ...printed, ...states])
 }
@@ -162,6 +166,7 @@ export const sameLook = (a: KeyLook, b: KeyLook): boolean =>
   a.fill === b.fill &&
   a.down === b.down &&
   a.outlined === b.outlined &&
+  a.missing === b.missing &&
   a.label?.kind === b.label?.kind &&
   a.label?.text === b.label?.text &&
   a.label?.caption === b.label?.caption &&

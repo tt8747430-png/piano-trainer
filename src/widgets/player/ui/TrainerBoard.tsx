@@ -143,9 +143,11 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
       : null
   const marks: ReadonlyMap<Midi, KeyMark> | undefined = revealed
     ? answerMarks(question)
-    : question.mode === 'build-interval'
-      ? new Map([[question.low, { tone: 'tonic', label: question.lowNote }]])
-      : checked?.marks
+    : checked
+      ? checked.marks
+      : question.mode === 'build-interval'
+        ? new Map([[question.low, { tone: 'tonic', label: question.lowNote }]])
+        : undefined
   const lit =
     !revealed &&
     (result ? isChoice(question) : !hides(question, 'keys') && (card || isChoice(question)))
@@ -335,7 +337,6 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             }
             lit={lit}
             marks={marks}
-            outlined={checked?.outlined}
             wrong={checked?.wrong}
             onKeyPress={choosing ? trainer.toggleKey : pressing ? trainer.pressKey : undefined}
             namesKeys={!choosesKeys(question) && !pressesKeys(question)}
