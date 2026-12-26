@@ -37,7 +37,9 @@ it('keeps its words while it closes', async () => {
   await render(<Asked />)
   await page.getByRole('button', { name: 'Open' }).click()
   await page.getByRole('button', { name: 'Delete' }).click()
-  const closing = document.querySelector('[data-slot=alert-dialog-content][data-closed]')
-  expect(closing?.textContent).toContain('Delete the group?')
-  expect(closing?.textContent).not.toContain('Leave')
+  const closing = () =>
+    document.querySelector('[data-slot=alert-dialog-content][data-closed]')?.textContent ?? ''
+  await expect.poll(closing).toContain('the group?')
+  expect(closing()).toContain('Delete the group?')
+  expect(closing()).not.toContain('Leave')
 })
