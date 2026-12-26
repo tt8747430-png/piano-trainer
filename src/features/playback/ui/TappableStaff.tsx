@@ -237,7 +237,7 @@ export function TappableStaff({
                     aria-label={t('playNotes', { notes: namesAt(music, column.tick, spell) })}
                     aria-pressed={playback.playing === id}
                     onClick={() => play(id, column.tick, next ?? Number.POSITIVE_INFINITY)}
-                    className="absolute z-20 rounded-control transition-colors hover:bg-muted/60 "
+                    className="absolute z-20 rounded-control transition-colors hover:bg-foreground/8"
                     style={{
                       left: column.left,
                       width: column.width,

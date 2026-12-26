@@ -33,11 +33,14 @@ export function passage(music: TimedMusic, from: Tick, to: Tick): TimedMusic {
 }
 
 export const namesAt = (music: TimedMusic, tick: Tick, spell: NoteSpeller): string =>
-  music.notes
-    .filter((n) => n.startTick === tick)
-    .toSorted((a, b) => a.midi - b.midi)
-    .map((n) => spell(n.spelled))
-    .join(' ')
+  [
+    ...new Set(
+      music.notes
+        .filter((n) => n.startTick === tick)
+        .toSorted((a, b) => a.midi - b.midi)
+        .map((n) => spell(n.spelled)),
+    ),
+  ].join(' ')
 
 export function onsetsOf(
   music: TimedMusic,
