@@ -1,9 +1,14 @@
 import * as v from 'valibot'
 import { isRecord } from '@/shared/lib'
 import type { Offset, PartOffsets } from '@/shared/lib/music'
-import { ITEM_REF, MOVE_REACH, PART, type Moves } from '@/shared/lib/notation'
+import { ITEM_REF, MOVE_REACH, MOVE_STEP, PART, type Moves } from '@/shared/lib/notation'
 
-const reach = v.pipe(v.number(), v.integer(), v.minValue(-MOVE_REACH), v.maxValue(MOVE_REACH))
+const reach = v.pipe(
+  v.number(),
+  v.multipleOf(MOVE_STEP),
+  v.minValue(-MOVE_REACH),
+  v.maxValue(MOVE_REACH),
+)
 
 export const offsetSchema = v.strictObject({ x: reach, y: reach })
 
@@ -12,7 +17,7 @@ export const partOffsetsSchema = v.record(v.pipe(v.string(), v.regex(PART)), off
 export const movesSchema = v.record(v.pipe(v.string(), v.regex(ITEM_REF)), partOffsetsSchema)
 
 const fits = (by: unknown): by is number =>
-  typeof by === 'number' && Number.isInteger(by) && Math.abs(by) <= MOVE_REACH
+  typeof by === 'number' && by % MOVE_STEP === 0 && Math.abs(by) <= MOVE_REACH
 
 const savedOffset = (saved: unknown): Offset | undefined =>
   isRecord(saved) && fits(saved.x) && fits(saved.y) ? { x: saved.x, y: saved.y } : undefined

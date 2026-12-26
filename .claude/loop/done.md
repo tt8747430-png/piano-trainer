@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [video2-slur-drag] A slur's ends and middle move freely, as in MuseScore; it looks right after Undo
 - [x] [video2-piano-panel] Chords: the piano button closes the panel it opened; the Seat/Above move quicker with more life; Sound never leads to Storage and backup
 - [x] [video-nav] Left bar refactored: playlists belong to Songs; search field, hover sizes, order and the Sign in button
 - [x] [video-piano-views] The 3D piano's views can be chosen again: from above, from the seat

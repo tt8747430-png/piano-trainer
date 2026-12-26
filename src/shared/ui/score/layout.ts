@@ -88,6 +88,7 @@ export interface Marked extends Extent {
   readonly tick: Tick
   readonly kind: string
   readonly ends?: { readonly start: number; readonly end: number }
+  readonly middle?: { readonly x: number; readonly y: number }
   readonly curve?: CurveSide
 }
 

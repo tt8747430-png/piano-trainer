@@ -130,6 +130,8 @@ export {
   LABEL,
   labelRef,
   MOVE_REACH,
+  MOVE_STEP,
+  moveStepped,
   moveOf,
   moveReach,
   movedTo,

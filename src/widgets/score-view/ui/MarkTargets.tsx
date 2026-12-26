@@ -10,8 +10,8 @@ import {
 } from '@/features/edit-score'
 import { staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
 import { cn, followDrag, hasFinePointer, isOneOf, useLatestCallback, zoomOf } from '@/shared/lib'
-import { ARTICULATIONS, printedBarNumber, type Tick } from '@/shared/lib/music'
-import { isStaffId, type StaffId } from '@/shared/lib/notation'
+import { ARTICULATIONS, printedBarNumber, type Offset, type Tick } from '@/shared/lib/music'
+import { isStaffId, moveStepped, type StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import { fieldOfMark } from '../model/field-of-mark'
 import type { SystemBars } from '../model/system-music'
@@ -28,9 +28,10 @@ export interface SheetMarks {
   readonly placeOf: (mark: MarkRef) => { readonly along: number; readonly by: number } | null
   readonly onPlace: (along: number, by: number, joins: boolean) => boolean
   readonly onFlip: () => void
-  readonly onArch: (depth: number, joins: boolean) => boolean
-  readonly slurEndOf: (end: MarkEnd) => number
-  readonly onSlurEnd: (end: MarkEnd, by: number, joins: boolean) => boolean
+  readonly archOf: () => Offset
+  readonly onArch: (to: Offset, joins: boolean) => boolean
+  readonly slurEndOf: (end: MarkEnd) => Offset
+  readonly onSlurEnd: (end: MarkEnd, to: Offset, joins: boolean) => boolean
   readonly onCopy: (tick: Tick, layer: NoteLayer) => void
   readonly onRemove: () => void
 }
@@ -112,6 +113,9 @@ function AttachmentLine({ mark, to }: { mark: Extent; to: Extent }) {
 }
 
 const curved = (kind: string) => kind.startsWith('tie') || kind === 'slur'
+
+const attaches = (mark: Marked, event: PointerEvent): boolean =>
+  stretches(mark.kind) && (event.shiftKey || event.pointerType === 'touch')
 
 const centre = (box: { readonly left: number; readonly right: number }) =>
   (box.left + box.right) / 2
@@ -330,27 +334,35 @@ export function MarkTargets({
     const y = event.clientY
     const zoom = zoomOf(event.currentTarget)
     const half = spaceOf(layout) / 2
-    const raised = curved(mark.kind) ? marks.slurEndOf(end) : null
+    if (curved(mark.kind) && !attaches(mark, event)) {
+      const start = marks.slurEndOf(end)
+      let at = start
+      let joins = false
+      followDrag(
+        (event) => {
+          const to = {
+            x: moveStepped(start.x + (event.clientX - x) / zoom / half),
+            y: moveStepped(start.y - (event.clientY - y) / zoom / half),
+          }
+          if (to.x === at.x && to.y === at.y) return
+          joins = slurEndNow(end, to, joins) || joins
+          at = to
+        },
+        () => undefined,
+      )
+      return
+    }
+    if (!stretches(mark.kind)) return
     let at = nearest(mark, edgeOf(mark, end))
-    let height = raised
     let joins = false
     followDrag(
       (event) => {
-        if (raised !== null) {
-          const next = Math.round(raised - (event.clientY - y) / zoom / half)
-          if (next !== height) {
-            joins = slurEndNow(end, next, joins) || joins
-            height = next
-          }
-        }
-        if (!stretches(mark.kind)) return
         const tick = nearestNow(mark, edgeOf(mark, end) + (event.clientX - x) / zoom)
         if (tick === undefined || tick === at) return
         joins = stretchNow(from, end, system.start + tick, joins) || joins
         at = tick
       },
       (event) => {
-        if (!stretches(mark.kind)) return
         const other = edgeOf(mark, end === 'start' ? 'end' : 'start')
         const dropped = edgeOf(mark, end) + (event.clientX - x) / zoom
         if (
@@ -360,24 +372,31 @@ export function MarkTargets({
       },
     )
   }
-  const apexOf = (mark: Marked) => (mark.curve === 'below' ? mark.bottom : mark.top)
+  const middleOf = (mark: Marked) =>
+    mark.middle ?? { x: centre(mark), y: mark.curve === 'below' ? mark.bottom : mark.top }
   const bend = (mark: Marked) => (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
+    const x = event.clientX
     const y = event.clientY
     const zoom = zoomOf(event.currentTarget)
     const half = spaceOf(layout) / 2
     const chord = mark.ends ? (mark.ends.start + mark.ends.end) / 2 : (mark.top + mark.bottom) / 2
-    const depth = Math.abs(apexOf(mark) - chord)
+    const start = marks.archOf()
+    const depth = start.y || Math.abs(middleOf(mark).y - chord) / half
     const sign = mark.curve === 'below' ? 1 : -1
-    let at = Math.round(depth / half)
+    const width = Math.max(1, mark.right - mark.left)
+    let at: Offset = { x: start.x, y: moveStepped(depth) }
     let joins = false
     followDrag(
       (event) => {
-        const next = Math.round((depth + (sign * (event.clientY - y)) / zoom) / half)
-        if (next === at || next < 1) return
-        joins = archNow(next, joins) || joins
-        at = next
+        const to = {
+          x: Math.round(start.x + ((event.clientX - x) / zoom / width) * 100),
+          y: Math.max(1, moveStepped(depth + (sign * (event.clientY - y)) / zoom / half)),
+        }
+        if (to.x === at.x && to.y === at.y) return
+        joins = archNow(to, joins) || joins
+        at = to
       },
       () => undefined,
     )
@@ -455,10 +474,10 @@ export function MarkTargets({
           data-slot="mark-arch"
           onPointerDown={bend(mark)}
           onClick={(event) => event.stopPropagation()}
-          className="group/end absolute z-40 grid cursor-ns-resize touch-none place-items-center"
+          className="group/end absolute z-40 grid cursor-move touch-none place-items-center"
           style={{
-            left: (mark.left + mark.right) / 2 - GRIP / 2,
-            top: apexOf(mark) - GRIP / 2,
+            left: middleOf(mark).x - GRIP / 2,
+            top: middleOf(mark).y - GRIP / 2,
             width: GRIP,
             height: GRIP,
           }}

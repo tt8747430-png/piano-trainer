@@ -127,7 +127,7 @@ import {
   movedInAllLayouts,
   placedMark,
   arched,
-  slurEndRaised,
+  slurEndMoved,
   tieEndRaised,
   beamEndRaised,
   stemLengthened,
@@ -596,15 +596,15 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
       )
     }
     case 'arch': {
-      const shaped = arched(state.draft, mark, action.depth, state.moveScope)
+      const shaped = arched(state.draft, mark, action.to, state.moveScope)
       return shaped === state.draft && !action.joins
         ? state
         : commit(state, shaped, { mark, struck: null }, action.joins ?? false)
     }
     case 'slurEnd': {
       const raised = mark.kind.startsWith('tie')
-        ? tieEndRaised(state.draft, mark, action.end, action.by, state.moveScope)
-        : slurEndRaised(state.draft, mark, action.end, action.by, state.moveScope)
+        ? tieEndRaised(state.draft, mark, action.end, action.to.y, state.moveScope)
+        : slurEndMoved(state.draft, mark, action.end, action.to, state.moveScope)
       return raised === state.draft && !action.joins
         ? state
         : commit(state, raised, { mark, struck: null }, action.joins ?? false)
@@ -698,6 +698,11 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
       return chordNoteStep(state, action.direction)
     case 'deselect':
       return { ...state, mark: null }
+    case 'undo':
+    case 'redo':
+      return undone(state, action.type)
+    case 'undoTo':
+      return undoneTo(state, action.steps)
     default:
       return noted({ ...state, mark: null }, action)
   }

@@ -1411,7 +1411,7 @@ class PartWriter {
           type: 'stop',
           number,
           'relative-y': tenths(at),
-          'relative-x': tenths(span.offset?.slur?.x),
+          'relative-x': tenths((span.offset?.slur?.x ?? 0) + (span.offset?.slurTail?.x ?? 0)),
         }),
       )
       this.slurNumbers.delete(span)
@@ -1428,7 +1428,7 @@ class PartWriter {
           'line-type': span.dashed && 'dashed',
           'print-object': span.hidden && 'no',
           'relative-y': tenths((span.offset?.slur?.y ?? 0) + (span.offset?.slurHead?.y ?? 0)),
-          'relative-x': tenths(span.offset?.slur?.x),
+          'relative-x': tenths((span.offset?.slur?.x ?? 0) + (span.offset?.slurHead?.x ?? 0)),
           'bezier-y': tenths(span.offset?.arch?.y),
         }),
       )

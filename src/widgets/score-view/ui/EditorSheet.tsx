@@ -10,6 +10,7 @@ import {
   moveMark,
   nudgeable,
   markOffsetOf,
+  slurEndKey,
   tieEndKey,
   moveSection,
   stretchMark,
@@ -43,9 +44,10 @@ import {
   midi,
   type CurveSide,
   type Midi,
-  type Offset,
   type StemSide,
   type Tick,
+  type Offset,
+  NO_OFFSET,
 } from '@/shared/lib/music'
 import {
   chordRef,
@@ -446,23 +448,24 @@ export function EditorSheet({
         if (mark) run('score/delete', 'pointer')
       },
       onCopy: (tick: Tick, layer: NoteLayer) => dispatch({ type: 'copyTo', tick, layer }),
-      onArch: (depth: number, joins: boolean) => {
+      archOf: () =>
+        mark ? markOffsetOf(store.getState().draft, { ...mark, kind: 'arch' }) : NO_OFFSET,
+      onArch: (to: Offset, joins: boolean) => {
         if (!mark) return false
-        dispatch({ type: 'arch', depth, joins })
+        dispatch({ type: 'arch', to, joins })
         return true
       },
       slurEndOf: (end: MarkEnd) => {
-        if (!mark) return 0
+        if (!mark) return NO_OFFSET
         const current = store.getState().draft
-        if (!mark.kind.startsWith('tie'))
-          return markOffsetOf(current, { ...mark, kind: end === 'start' ? 'slurHead' : 'slurTail' })
-            .y
-        const key = tieEndKey(current, mark, end)
-        return key ? markOffsetOf(current, key).y : 0
+        const key = mark.kind.startsWith('tie')
+          ? tieEndKey(current, mark, end)
+          : slurEndKey(mark, end)
+        return key ? markOffsetOf(current, key) : NO_OFFSET
       },
-      onSlurEnd: (end: MarkEnd, by: number, joins: boolean) => {
+      onSlurEnd: (end: MarkEnd, to: Offset, joins: boolean) => {
         if (!mark) return false
-        dispatch({ type: 'slurEnd', end, by, joins })
+        dispatch({ type: 'slurEnd', end, to, joins })
         return true
       },
       onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => {

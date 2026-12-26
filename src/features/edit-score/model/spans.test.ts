@@ -30,6 +30,24 @@ const chosen = (store: Store, from: number, to: number) =>
 const spans = (store: Store) => writeDraft(store.getState().draft).staves?.[0]?.spans
 
 describe('slurs and hairpins in the editor', () => {
+  it('moves a slur’s end and middle anywhere, and keeps the slur in hand after undo', () => {
+    const store = opened()
+    chosen(store, 0, 2)
+    store.dispatch({ type: 'line', line: 'slur' })
+    const slur = { layer: 'staff0', tick: 0, kind: 'slur' } as const
+    store.dispatch({ type: 'chooseMark', mark: slur })
+    store.dispatch({ type: 'slurEnd', end: 'end', to: { x: 3.25, y: -1.5 } })
+    store.dispatch({ type: 'arch', to: { x: -12, y: 4.75 } })
+    expect(spans(store)?.[0]?.offset).toEqual({
+      slurTail: { x: 3.25, y: -1.5 },
+      arch: { x: -12, y: 4.75 },
+    })
+    store.dispatch({ type: 'undo' })
+    store.dispatch({ type: 'undo' })
+    expect(spans(store)?.[0]?.offset).toBeUndefined()
+    expect(store.getState()).toMatchObject({ mark: slur, selection: null })
+  })
+
   it('draws a slur over the chosen notes, drags its end to a rest, and undoes both', () => {
     const store = opened()
     chosen(store, 0, 2)

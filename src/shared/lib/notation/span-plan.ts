@@ -134,9 +134,11 @@ export function spanElement(
     const vo = offset.slur?.y ?? 0
     const head = offset.slurHead?.y ?? 0
     const tail = offset.slurTail?.y ?? 0
-    const ho = offset.slur?.x
-    const arch = offset.arch?.y
-    const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${ho ? ` startho="${ho}" endho="${ho}"` : ''}${arch ? ` bulge="${arch} 50"` : ''}`
+    const ho = offset.slur?.x ?? 0
+    const headX = ho + (offset.slurHead?.x ?? 0)
+    const tailX = ho + (offset.slurTail?.x ?? 0)
+    const arch = offset.arch
+    const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${headX || tailX ? ` startho="${headX}" endho="${tailX}"` : ''}${arch?.y ? ` bulge="${arch.y} ${50 + arch.x}"` : ''}`
     return `<slur xml:id="${id}" staff="${staff}" ${ends}${side}${place}${span.dashed ? ' lform="dashed"' : ''}/>`
   }
   if (span.words)

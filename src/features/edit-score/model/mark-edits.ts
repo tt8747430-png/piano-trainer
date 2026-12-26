@@ -14,7 +14,7 @@ import {
   offsetOfPart,
   offsetsWith,
 } from '@/shared/lib/music'
-import { moveOf, movedTo, noteRef, pedalRef } from '@/shared/lib/notation'
+import { moveOf, movedTo, noteRef, pedalRef, moveStepped } from '@/shared/lib/notation'
 import {
   formatOf,
   withLayoutFormat,
@@ -675,10 +675,19 @@ export function nudged(draft: Draft, ref: MarkRef, by: number, scope: MoveScope)
   return y === was.y ? draft : setOffset(draft, ref, { x: was.x, y }, scope)
 }
 
-export function positionReset(draft: Draft, ref: MarkRef, scope: MoveScope): Draft {
-  if (scope === 'local') return movedLocally(draft, ref) ? withLocalOffset(draft, ref, null) : draft
+const partsOf = (ref: MarkRef): readonly MarkRef[] =>
+  ref.kind === 'slur'
+    ? [ref, slurEndKey(ref, 'start'), slurEndKey(ref, 'end'), { ...ref, kind: 'arch' }]
+    : [ref]
+
+function partReset(draft: Draft, ref: MarkRef, scope: MoveScope): Draft {
+  if (scope === 'local')
+    return localOffsetOf(draft, ref) === undefined ? draft : withLocalOffset(draft, ref, null)
   return isNoOffset(globalOffsetOf(draft, ref)) ? draft : withGlobalOffset(draft, ref, null)
 }
+
+export const positionReset = (draft: Draft, ref: MarkRef, scope: MoveScope): Draft =>
+  partsOf(ref).reduce((each, part) => partReset(each, part, scope), draft)
 
 const layoutsOf = (draft: Draft): readonly LayoutRef[] => [
   'score',
@@ -686,15 +695,20 @@ const layoutsOf = (draft: Draft): readonly LayoutRef[] => [
   ...(draft.layouts.custom ?? []).map((custom): LayoutRef => `custom:${custom.id}`),
 ]
 
-export function positionResetEverywhere(draft: Draft, ref: MarkRef): Draft {
-  return layoutsOf(draft).reduce(
+const partResetEverywhere = (draft: Draft, ref: MarkRef): Draft =>
+  layoutsOf(draft).reduce(
     (each, layout) =>
       localOffsetOf(each, ref, layout) === undefined
         ? each
         : withLocalOffset(each, ref, null, layout),
-    isNoOffset(globalOffsetOf(draft, ref)) ? draft : withGlobalOffset(draft, ref, null),
+    partReset(draft, ref, 'global'),
   )
-}
+
+export const positionResetEverywhere = (draft: Draft, ref: MarkRef): Draft =>
+  partsOf(ref).reduce(partResetEverywhere, draft)
+
+export const markMoved = (draft: Draft, ref: MarkRef): boolean =>
+  partsOf(ref).some((part) => !isNoOffset(markOffsetOf(draft, part)))
 
 export function movedInAllLayouts(draft: Draft, ref: MarkRef): Draft {
   const local = localOffsetOf(draft, ref)
@@ -704,26 +718,35 @@ export function movedInAllLayouts(draft: Draft, ref: MarkRef): Draft {
 
 const STEM_REACH = 20
 const DEEPEST = 16
+const LEAN = 40
 
 const heightSet = (draft: Draft, ref: MarkRef, y: number, scope: MoveScope): Draft =>
   setOffset(draft, ref, { x: offsetIn(draft, ref, scope).x, y }, scope)
 
-export function arched(draft: Draft, ref: MarkRef, depth: number, scope: MoveScope): Draft {
+const within = (by: number, least: number, most: number): number =>
+  moveStepped(Math.max(least, Math.min(most, by)))
+
+export function arched(draft: Draft, ref: MarkRef, to: Offset, scope: MoveScope): Draft {
   if (ref.kind !== 'slur') return draft
-  const arch = { ...ref, kind: 'arch' }
-  return heightSet(draft, arch, Math.round(Math.max(1, Math.min(DEEPEST, depth))), scope)
+  const shape = { x: Math.round(within(to.x, -LEAN, LEAN)), y: within(to.y, 1, DEEPEST) }
+  return setOffset(draft, { ...ref, kind: 'arch' }, shape, scope)
 }
 
-export function slurEndRaised(
+export const slurEndKey = (ref: MarkRef, end: MarkEnd): MarkRef => ({
+  ...ref,
+  kind: end === 'start' ? 'slurHead' : 'slurTail',
+})
+
+export function slurEndMoved(
   draft: Draft,
   ref: MarkRef,
   end: MarkEnd,
-  by: number,
+  to: Offset,
   scope: MoveScope,
 ): Draft {
   if (ref.kind !== 'slur') return draft
-  const height = { ...ref, kind: end === 'start' ? 'slurHead' : 'slurTail' }
-  return heightSet(draft, height, Math.round(Math.max(-FARTHEST, Math.min(FARTHEST, by))), scope)
+  const place = { x: within(to.x, -ACROSS, ACROSS), y: within(to.y, -FARTHEST, FARTHEST) }
+  return setOffset(draft, slurEndKey(ref, end), place, scope)
 }
 
 export function tieEndKey(draft: Draft, ref: MarkRef, end: MarkEnd): MarkRef | null {

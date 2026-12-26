@@ -89,6 +89,7 @@ export {
   markPlacement,
   nudgeable,
   markOffsetOf,
+  slurEndKey,
   movedLocally,
   tieEndKey,
   type MoveScope,

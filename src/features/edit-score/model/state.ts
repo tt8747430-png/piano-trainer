@@ -56,6 +56,7 @@ import type {
   Midi,
   TempoUnit,
   Tick,
+  Offset,
 } from '@/shared/lib/music'
 import type { AccompanimentChoice, Patterns } from '@/entities/pattern'
 import type { Clip } from './clip'
@@ -345,7 +346,7 @@ export type EditorAction =
   | { readonly type: 'resetPosition'; readonly everywhere?: true }
   | { readonly type: 'moveToAllLayouts' }
   | { readonly type: 'moveScope'; readonly scope?: MoveScope }
-  | { readonly type: 'arch'; readonly depth: number; readonly joins?: boolean }
+  | { readonly type: 'arch'; readonly to: Offset; readonly joins?: boolean }
   | {
       readonly type: 'beamEnd'
       readonly layer: NoteLayer
@@ -357,7 +358,7 @@ export type EditorAction =
   | {
       readonly type: 'slurEnd'
       readonly end: MarkEnd
-      readonly by: number
+      readonly to: Offset
       readonly joins?: boolean
     }
   | {

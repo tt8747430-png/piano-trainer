@@ -3,6 +3,9 @@ import { offsetsWith, type Offset, type PartOffsets, type Tick } from '@/shared/
 export type Moves = Readonly<Record<string, PartOffsets>>
 
 export const MOVE_REACH = 80
+export const MOVE_STEP = 0.25
+
+export const moveStepped = (by: number): number => Math.round(by / MOVE_STEP) * MOVE_STEP
 
 export const moveReach = (by: number): number =>
   Math.max(-MOVE_REACH, Math.min(MOVE_REACH, Math.round(by)))

@@ -37,7 +37,7 @@ import {
   systemBreaksScope,
 } from './form-edits'
 import { lineDrawn, type Line } from './lines'
-import { isMarkIn, markFlaggable, markOffsetOf, nudgeable } from './mark-edits'
+import { isMarkIn, markFlaggable, markMoved, nudgeable } from './mark-edits'
 import { answerState } from './answers'
 import { markOn } from './mark-on'
 import { characterFlagsOf, type MarkChoice, type TextFlag } from './marks'
@@ -842,7 +842,7 @@ export const COMMAND_LIST = [
       keys: key('KeyP', 'P', { shift: true, mod: true }),
       state: (editor) =>
         when(
-          editor.mark !== null && markOffsetOf(editor.draft, editor.mark).y !== 0,
+          editor.mark !== null && markMoved(editor.draft, editor.mark),
           nudgeable(editor.mark) ? 'reason.notMoved' : 'reason.noMove',
         ),
     },

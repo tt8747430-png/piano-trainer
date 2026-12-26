@@ -100,6 +100,7 @@ import {
   STAFF_TEXT_POINTS,
   type CharacterFlag,
   type TextAlign,
+  moveStepped,
 } from '@/shared/lib/notation'
 import { harmonyLook, readHarmony } from './harmony'
 import {
@@ -270,7 +271,7 @@ interface SlurFlag {
 const FORTE_VELOCITY = 90
 
 const halfSpaces = (tenths: string | undefined): number | undefined => {
-  const value = Math.round(Number(tenths ?? 0) / TENTHS_PER_HALF_SPACE)
+  const value = moveStepped(Number(tenths ?? 0) / TENTHS_PER_HALF_SPACE)
   return value === 0 || !Number.isFinite(value) ? undefined : value
 }
 
@@ -305,12 +306,13 @@ function placedAt(attrs: Readonly<Record<string, string>>): { y?: number; x?: nu
 function slurPlace(start: SlurFlag, stop: SlurFlag): Pick<SlurSpan, 'offset'> {
   const head = start.y ?? 0
   const tail = stop.y ?? 0
-  const along = start.x ?? stop.x ?? 0
-  const lifted = head === tail ? head : 0
+  const headX = start.x ?? 0
+  const tailX = stop.x ?? 0
+  const whole = head === tail && headX === tailX
   const offset = {
-    ...(lifted || along ? { slur: { x: along, y: lifted } } : {}),
-    ...(head !== tail && head ? { slurHead: { x: 0, y: head } } : {}),
-    ...(head !== tail && tail ? { slurTail: { x: 0, y: tail } } : {}),
+    ...(whole && (head || headX) ? { slur: { x: headX, y: head } } : {}),
+    ...(!whole && (head || headX) ? { slurHead: { x: headX, y: head } } : {}),
+    ...(!whole && (tail || tailX) ? { slurTail: { x: tailX, y: tail } } : {}),
     ...(start.arch ? { arch: { x: 0, y: start.arch } } : {}),
   }
   return Object.keys(offset).length > 0 ? { offset } : {}
