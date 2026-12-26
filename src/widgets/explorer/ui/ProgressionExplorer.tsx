@@ -15,6 +15,7 @@ import {
 import { useScaleName } from '@/shared/i18n'
 import {
   keyFromParam,
+  modeKey,
   keyParam,
   keysAround,
   numeralChord,
@@ -104,6 +105,7 @@ export function ProgressionExplorer({
           <ChordRow
             key={context}
             chords={row}
+            musicKey={view.mode ? modeKey(key.tonic, view.mode) : key}
             position={rowPosition(settings)}
             onShow={setShown}
             chooses

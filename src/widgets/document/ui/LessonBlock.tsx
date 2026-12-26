@@ -274,7 +274,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       const { numerals, key, size } = readProgression(block)
       const motion = block.show === 'motion'
       return (
-        <ChordRow chords={progressionRow(numerals, key, size)} onShow={SOUNDS_ONLY}>
+        <ChordRow chords={progressionRow(numerals, key, size)} musicKey={key} onShow={SOUNDS_ONLY}>
           <RowStaff />
           <RowRoles />
           <div className={cn('flex items-center gap-2', motion && 'flex-wrap')}>

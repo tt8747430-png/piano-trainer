@@ -16,6 +16,7 @@ import {
   printedSymbol,
   rootMove,
   voiceLead,
+  type Key,
   type Midi,
   type RowPosition,
 } from '@/shared/lib/music'
@@ -53,6 +54,7 @@ const rowOnsets = (count: number): number[] =>
   Array.from({ length: count }, (_, place) => (place * 2 * 60) / ROW_TEMPO)
 
 interface RowPlayback {
+  readonly musicKey: Key | undefined
   readonly chords: readonly RowChord[]
   readonly voiced: readonly (readonly Midi[])[]
   readonly onShow: (shown: ShownKeys) => void
@@ -74,12 +76,14 @@ function useRow(): RowPlayback {
 
 export function ChordRow({
   chords,
+  musicKey,
   position,
   onShow,
   chooses = false,
   children,
 }: {
   chords: readonly RowChord[]
+  musicKey?: Key
   position?: RowPosition | undefined
   onShow: (shown: ShownKeys) => void
   chooses?: boolean
@@ -112,6 +116,7 @@ export function ChordRow({
   }, [playing, looping, start, voiced])
   const row: RowPlayback = {
     chords,
+    musicKey,
     voiced,
     onShow,
     playing: playback.playing,
@@ -148,7 +153,7 @@ const SPAN_MOST_WIDTH = 560
 
 export function RowStaff({ spans = false }: { spans?: boolean }) {
   const { t } = useTranslation('music')
-  const { chords, voiced, onShow } = useRow()
+  const { chords, musicKey, voiced, onShow } = useRow()
   const lines = useMemo(
     () =>
       staffLines(
@@ -157,9 +162,9 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
           symbol,
           keys: voiced[place] ?? [],
         })),
-        (shown) => chordsMusic(shown, { symbols: !spans }),
+        (shown) => chordsMusic(shown, { symbols: !spans, ...(musicKey ? { key: musicKey } : {}) }),
       ),
-    [chords, voiced, spans],
+    [chords, musicKey, voiced, spans],
   )
   const room = useRef<HTMLDivElement>(null)
   const width = Math.min(useElementSize(room).width, SPAN_MOST_WIDTH)
