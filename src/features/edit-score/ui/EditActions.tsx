@@ -95,7 +95,13 @@ const SELECT_COMMANDS: readonly SelectCommand[] = [
   })),
 ]
 
-export function EditActions({ phone = false }: { phone?: boolean }) {
+export function EditActions({
+  phone = false,
+  inBar = false,
+}: {
+  phone?: boolean
+  inBar?: boolean
+}) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const labelOf = useCommandLabel()
@@ -135,7 +141,12 @@ export function EditActions({ phone = false }: { phone?: boolean }) {
     return (
       <Toolbar
         label={t('editActions')}
-        className="relative z-under-dock flex h-14 shrink-0 items-center justify-between bg-card px-3 small-phone:px-0 elevation-float"
+        className={cn(
+          'relative flex h-14 shrink-0 items-center justify-between',
+          inBar
+            ? 'z-dock -mt-15 mr-[7.75rem] ml-auto w-[calc(100vw-28.75rem)] max-w-96'
+            : 'z-under-dock bg-card px-3 small-phone:px-0 elevation-float',
+        )}
       >
         {groups.flat()}
       </Toolbar>

@@ -12,6 +12,7 @@ import { useRepertoire, type Piece } from '@/entities/piece'
 import { setPaletteFolded } from '@/features/preferences'
 import {
   cn,
+  LANDSCAPE_PHONE,
   LAPTOP,
   ROOMY,
   SLOT_HOOK,
@@ -144,6 +145,7 @@ function EditorScreen({
   useAnswerRecord()
   useStavesFollowDraft()
   const laptop = useMediaQuery(LAPTOP)
+  const sideways = useMediaQuery(LANDSCAPE_PHONE)
   const roomy = useMediaQuery(ROOMY)
   const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
@@ -255,7 +257,7 @@ function EditorScreen({
                 onPrint={() => setPrinting(true)}
               />
               {!laptop ? (
-                <EditActions phone />
+                <EditActions phone inBar={sideways} />
               ) : chords ? (
                 <Toolbar
                   label={t('editor:editActions')}

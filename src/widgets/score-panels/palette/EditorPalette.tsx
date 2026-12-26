@@ -416,7 +416,7 @@ function NoteInputRow({
   const label = t('palette.recentlyUsed')
   const used = useSettings(selectPaletteRecent).length > 0
   return (
-    <div className="-me-2 flex shrink-0 items-center py-2">
+    <div className="-me-2 flex shrink-0 items-center py-2 landscape-phone:py-1">
       <div className="flex min-w-0 flex-1 overflow-x-auto scrollbar-none">
         <NoteInputKeys form="bar" />
       </div>
@@ -786,7 +786,7 @@ function Grip({
         if (!dragged) onFold(!folded)
       }}
       className={cn(
-        'group relative -mt-1 flex h-9 w-22 shrink-0 cursor-grab touch-none items-center justify-center self-center select-none data-dragging:cursor-grabbing',
+        'group relative -mt-1 flex landscape-phone:hidden h-9 w-22 shrink-0 cursor-grab touch-none items-center justify-center self-center select-none data-dragging:cursor-grabbing',
         'before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""]',
       )}
     >
