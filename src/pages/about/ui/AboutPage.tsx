@@ -16,7 +16,9 @@ export function AboutPage() {
       <div className="flex items-center gap-4">
         <AppIcon />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-xl font-bold">{t('common:appName')}</p>
+          <p className="text-xl font-bold wrap-break-word hyphens-long-words">
+            {t('common:appName')}
+          </p>
           <p className="text-subhead text-muted-foreground tabular-nums">
             {t('aboutPage.version', { version: APP_VERSION, build: APP_BUILD })}
           </p>

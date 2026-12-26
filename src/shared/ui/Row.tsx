@@ -421,7 +421,7 @@ function SelectRow(props: RowFaceProps & RowSelectKind & { room: string }) {
       className: cn(room, PRESS),
       children: (
         <>
-          <span className="shrink-0 small-phone:min-w-0 small-phone:flex-1 small-phone:text-pretty">
+          <span className="shrink-0 small-phone:min-w-0 small-phone:flex-1 small-phone:text-pretty large-text:text-wrap large-text:wrap-break-word large-text:hyphens-long-words large-text:[hyphenate-limit-chars:12_4_4]">
             {title}
           </span>
           {mark ? (

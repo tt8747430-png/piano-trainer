@@ -111,12 +111,18 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
       {link(
         'min-h-20 flex-1 gap-4 py-3 pl-3 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60',
         <>
-          <PublicCover entry={entry} tile className="w-14 shrink-0 rounded-control" />
+          <PublicCover
+            entry={entry}
+            tile
+            className="w-14 shrink-0 rounded-control large-text:hidden"
+          />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="line-clamp-2 large-text:line-clamp-4 text-base leading-tight font-semibold text-pretty">
+            <span className="line-clamp-2 large-text:line-clamp-4 text-base leading-tight font-semibold text-pretty wrap-break-word hyphens-long-words">
               {entry.title}
             </span>
-            <span className="truncate text-sm text-muted-foreground">{what}</span>
+            <span className="truncate text-sm text-muted-foreground large-text:whitespace-normal">
+              {what}
+            </span>
             <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-footnote text-muted-foreground">
               <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="feed" />
               <span className="min-w-0 truncate">{author}</span>

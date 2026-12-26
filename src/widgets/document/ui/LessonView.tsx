@@ -132,7 +132,7 @@ function LessonBar({
                 of,
                 name: sectionName(lesson, at, locale),
               })}
-              className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight in-bar:h-11 in-bar:max-w-80"
+              className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight large-text:min-w-fit large-text:px-1.5 in-bar:h-11 in-bar:max-w-80"
             />
           }
         >
@@ -158,8 +158,8 @@ function LessonBar({
       <ButtonLink
         size="lg"
         className={cn(
-          'shrink-0 gap-1 large-text:text-[5vw] in-bar:h-11',
-          onward.ahead ? 'ps-5 pe-4' : 'px-5',
+          'shrink-0 gap-1 large-text:shrink large-text:text-[5vw]/[1.2] large-text:whitespace-normal in-bar:h-11',
+          onward.ahead ? 'ps-5 pe-4 large-text:ps-3 large-text:pe-1' : 'px-5 large-text:px-3',
         )}
         render={onward.link}
         onClick={onward.onGo}

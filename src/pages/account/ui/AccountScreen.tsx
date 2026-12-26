@@ -31,7 +31,7 @@ export function AccountScreen({
           <header className="flex flex-col gap-2">
             <h1
               {...heading}
-              className="outline-none font-display text-4xl large-text:text-[11vw]/[1.1] tracking-title text-balance"
+              className="outline-none font-display text-4xl large-text:text-[10vw]/[1.1] tracking-title text-balance"
             >
               {title}
             </h1>

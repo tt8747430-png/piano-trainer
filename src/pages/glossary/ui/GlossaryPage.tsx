@@ -62,10 +62,10 @@ export function GlossaryPage() {
                     <div
                       key={term.id}
                       id={term.id}
-                      className="grid scroll-mt-20 gap-1 border-b border-(--hairline) py-4 target:bg-muted/60 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6"
+                      className="grid scroll-mt-20 grid-cols-[minmax(0,1fr)] gap-1 border-b border-(--hairline) py-4 target:bg-muted/60 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6"
                     >
-                      <dt className="flex flex-col">
-                        <span className="font-display text-xl font-semibold text-balance">
+                      <dt className="flex min-w-0 flex-col">
+                        <span className="font-display text-xl font-semibold text-balance wrap-break-word hyphens-long-words">
                           {term.term}
                         </span>
                         {term.other !== term.term ? (

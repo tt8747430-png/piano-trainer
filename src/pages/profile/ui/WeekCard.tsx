@@ -48,7 +48,7 @@ export function WeekCard() {
         <div className="relative flex gap-2 [--chart-h:4.5rem] [--chart-top:calc(var(--chart-h)-0.5rem)] lg:[--chart-h:9.375rem] lg:[--chart-top:calc(var(--chart-h)-0.375rem)]">
           <div
             aria-hidden
-            className="relative h-(--chart-h) w-5 shrink-0 text-right text-xs leading-3 text-muted-foreground tabular-nums"
+            className="relative h-(--chart-h) w-5 shrink-0 large-text:hidden text-right text-xs leading-3 text-muted-foreground tabular-nums"
           >
             <span className="absolute right-0 bottom-[calc(var(--chart-top)-6px)]">{step * 2}</span>
             <span className="absolute right-0 bottom-[calc(var(--chart-top)/2-6px)]">{step}</span>
@@ -60,7 +60,7 @@ export function WeekCard() {
                 <span className="bg-card px-2">{t('profile.week.empty')}</span>
               </p>
             ) : null}
-            <ol className="relative flex h-(--chart-h) items-end gap-2 line-b">
+            <ol className="relative flex h-(--chart-h) items-end gap-2 large-text:gap-0.5 line-b">
               <span
                 aria-hidden
                 className="absolute inset-x-0 bottom-[calc(var(--chart-top)/2)] h-px bg-muted"
@@ -109,7 +109,10 @@ export function WeekCard() {
                 </li>
               ))}
             </ol>
-            <ol aria-hidden className="flex gap-2 text-center text-xs text-muted-foreground">
+            <ol
+              aria-hidden
+              className="flex gap-2 text-center text-xs text-muted-foreground large-text:gap-0.5"
+            >
               {week.map((day) => (
                 <li
                   key={day.day}
