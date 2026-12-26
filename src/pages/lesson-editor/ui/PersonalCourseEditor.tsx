@@ -166,7 +166,11 @@ export function PersonalCourseEditor({
     setValue(next)
     saving.save(next)
     saving.flush()
-    await navigate({ to: '/lessons/$lessonId/edit', params: { lessonId: id } })
+    await navigate({
+      to: '/lessons/$lessonId/edit',
+      params: { lessonId: id },
+      search: { course: course.id },
+    })
     return true
   }
   const done: EditAction = {

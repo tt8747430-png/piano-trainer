@@ -68,7 +68,11 @@ export function NewLearnItemSheet({
       const course = courses.find((each) => each.id === into)
       if (course) coursesRepository.editing(course.id)?.holdLesson(course.id, created, true)
       close(false)
-      void navigate({ to: '/lessons/$lessonId/edit', params: { lessonId: created } })
+      void navigate({
+        to: '/lessons/$lessonId/edit',
+        params: { lessonId: created },
+        search: course ? { course: course.id } : {},
+      })
       return
     }
     if (shelfKey === undefined) return setFailed(true)
@@ -106,7 +110,6 @@ export function NewLearnItemSheet({
               })),
             ]}
             onChange={setInto}
-            scroll
           />
         </SheetPart>
       ) : null}
@@ -138,7 +141,6 @@ export function NewLearnItemSheet({
               label: localText(each.name, locale),
             }))}
             onChange={setShelf}
-            scroll
           />
         </SheetPart>
       ) : null}

@@ -39,3 +39,12 @@ describe('Back from a lesson step', () => {
     })
   })
 })
+
+describe('Back from the lesson editor', () => {
+  it('keeps the course the lesson was opened from', async () => {
+    expect(await above('/shell/lessons/$lessonId/edit', { course: 'course-1' })).toMatchObject({
+      to: '/lessons/$lessonId',
+      search: { course: 'course-1' },
+    })
+  })
+})

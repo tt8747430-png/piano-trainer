@@ -21,13 +21,18 @@ import { LessonSettingsWindow } from './LessonSettingsWindow'
 
 const ROUTE = '/shell/lessons/$lessonId'
 
-function useEdit(lessonId: string): EditAction {
+function useEdit(lessonId: string, course?: string): EditAction {
   const navigate = useNavigate()
   return {
     editing: false,
     onDone: () => undefined,
     onEdit: () =>
-      void navigate({ to: '/lessons/$lessonId/edit', params: { lessonId }, replace: true }),
+      void navigate({
+        to: '/lessons/$lessonId/edit',
+        params: { lessonId },
+        search: course ? { course } : {},
+        replace: true,
+      }),
   }
 }
 
@@ -145,7 +150,7 @@ function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const { account } = useAccount()
-  const edit = useEdit(lesson.id)
+  const edit = useEdit(lesson.id, course.id)
   const editable = useLessonEditing(lesson.id) !== undefined
   const { lessons } = course
   const at = lessons.findIndex((each) => each.id === lesson.id)

@@ -55,8 +55,14 @@ const settingsPage: Parent = ({ wide }) => (wide ? null : up({ to: '/settings' }
 const toAbout: Parent = () => up({ to: '/settings/about' })
 const toSongs: Parent = () => up({ to: '/songs' })
 const toLearn: Parent = () => up({ to: '/' })
-const toLesson: Parent = (from) =>
-  up({ to: '/lessons/$lessonId', params: { lessonId: param(from, 'lessonId') } })
+const toLesson: Parent = (from) => {
+  const course = text(from.search.course)
+  return up({
+    to: '/lessons/$lessonId',
+    params: { lessonId: param(from, 'lessonId') },
+    search: course ? { course } : {},
+  })
+}
 const toCourse: Parent = (from) =>
   up({ to: '/courses/$courseId', params: { courseId: param(from, 'courseId') } })
 const toCourseLesson: Parent = (from) =>

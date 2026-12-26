@@ -761,6 +761,7 @@ const lessonEditRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/lessons/$lessonId/edit',
   notFoundComponent: notFoundIn('learn'),
+  ...lessonSearch,
   beforeLoad: async ({ params, context }) => {
     if (context.lessons.missing(params.lessonId)) throw notFound()
     if (context.lessons.item(params.lessonId)) await findLesson(context, params.lessonId)
