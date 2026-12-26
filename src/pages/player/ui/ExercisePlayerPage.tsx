@@ -6,7 +6,7 @@ import { isExerciseId, exerciseOf, type ExerciseChoice, type Exercise } from '@/
 import { useProgressStoreApi } from '@/entities/progress'
 import { recordExercised } from '@/features/progress'
 import { localText, useKeyName, useLocale, useScaleName } from '@/shared/i18n'
-import { useUp, useSetSearch } from '@/shared/lib'
+import { cn, useUp, useSetSearch } from '@/shared/lib'
 import { pitchClassOf, printedChord, type SpelledNote } from '@/shared/lib/music'
 import { exercisePatch, type ExerciseSearch } from '../model/exercise-search'
 import { nextKey } from '../model/next-key'
@@ -108,7 +108,14 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       place={place}
       tempoInfo={{ name: t('tempoLadder.label'), text: t('tempoLadder.info') }}
       music={
-        <div className="flex max-h-[max(17rem,calc(100dvh-22.5rem))] w-full flex-col [--float-room:--spacing(1.5)] landscape-phone:block landscape-phone:h-[calc(100dvh-15.5rem)] landscape-phone:[--float-room:0px]">
+        <div
+          className={cn(
+            'flex w-full flex-col [--float-room:--spacing(1.5)] landscape-phone:block landscape-phone:h-[calc(100dvh-15.5rem)] landscape-phone:[--float-room:0px]',
+            view.mode === 'rhythm'
+              ? 'max-h-[max(10.5rem,calc(100dvh-29.5rem))]'
+              : 'max-h-[max(17rem,calc(100dvh-22.5rem))]',
+          )}
+        >
           <SheetMusic
             view={RUN_SHEET}
             title=""
