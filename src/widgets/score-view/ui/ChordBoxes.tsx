@@ -2,7 +2,6 @@ import { useState, type PointerEvent } from 'react'
 import { followDrag, swallowClick, useLatestCallback, zoomOf } from '@/shared/lib'
 import { NO_OFFSET, type Offset, type Tick } from '@/shared/lib/music'
 import { moveReach } from '@/shared/lib/notation'
-import { chordTop } from '../model/chord-top'
 import { nearestPlace } from '../model/nearest'
 import { ScoreTarget } from './ScoreTarget'
 import type { TargetBox } from '../model/target-box'
@@ -31,10 +30,10 @@ interface Guides {
   readonly place: string
 }
 
-function frameOf(item: ChordBox, left: number, lift: number, middle: number | null) {
+function frameOf(item: ChordBox, left: number, top: number) {
   return {
     left: left - PAD,
-    top: chordTop(item.size, middle) - PAD + lift,
+    top: top - PAD,
     width: item.width + 2 * PAD,
     height: item.size + 2 * PAD,
   }
@@ -47,7 +46,7 @@ export function ChordBoxes({
   xOf,
   half,
   rowLift,
-  middle,
+  topOf,
   movedBy,
   placeName,
   takes,
@@ -62,7 +61,7 @@ export function ChordBoxes({
   xOf: (tick: Tick) => number
   half: number
   rowLift: number
-  middle: number | null
+  topOf: (size: number) => number
   movedBy: (from: Tick) => Offset | undefined
   placeName: (tick: Tick) => string
   takes: (from: Tick, to: Tick) => boolean
@@ -177,8 +176,7 @@ export function ChordBoxes({
           style={frameOf(
             chosenItem,
             chosenItem.x + (chosenMove?.x ?? 0) * half,
-            rowLift - (chosenMove?.y ?? 0) * half,
-            middle,
+            topOf(chosenItem.size) + rowLift - (chosenMove?.y ?? 0) * half,
           )}
         />
       ) : null}
@@ -189,7 +187,7 @@ export function ChordBoxes({
               aria-hidden
               data-slot="text-guide"
               className="pointer-events-none absolute inset-x-0 z-20 border-t border-dashed border-ring"
-              style={{ top: (middle === null ? -2 : middle + guides.item.size / 2) + rowLift }}
+              style={{ top: topOf(guides.item.size) + guides.item.size + rowLift }}
             />
           ) : null}
           {guides.at === null ? null : (
@@ -199,7 +197,7 @@ export function ChordBoxes({
               className="pointer-events-none absolute z-20 border-l border-dashed border-ring"
               style={{
                 left: guides.at,
-                top: chordTop(guides.item.size, middle) - 8 + rowLift,
+                top: topOf(guides.item.size) - 8 + rowLift,
                 height: 64,
               }}
             />
@@ -213,7 +211,7 @@ export function ChordBoxes({
               style={{
                 left: from + 2,
                 width: Math.max(0, to - from - 4),
-                top: chordTop(guides.item.size, middle) - 14 + rowLift + guides.lift,
+                top: topOf(guides.item.size) - 14 + rowLift + guides.lift,
               }}
             />
           ))}
@@ -221,14 +219,18 @@ export function ChordBoxes({
             aria-hidden
             data-slot="chord-chosen"
             className="pointer-events-none absolute z-20 rounded-mark ring-[1.5px] ring-ring"
-            style={frameOf(guides.item, guides.left, rowLift + guides.lift, middle)}
+            style={frameOf(
+              guides.item,
+              guides.left,
+              topOf(guides.item.size) + rowLift + guides.lift,
+            )}
           />
           <span
             aria-hidden
             className="pointer-events-none absolute z-40 -translate-y-full rounded-control bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background"
             style={{
               left: guides.left - PAD,
-              top: chordTop(guides.item.size, middle) - PAD - 6 + rowLift + guides.lift,
+              top: topOf(guides.item.size) - PAD - 6 + rowLift + guides.lift,
             }}
           >
             {guides.place}

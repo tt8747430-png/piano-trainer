@@ -32,6 +32,7 @@ export {
 export { NoteRangesShown } from './note-ranges'
 export { AnswersHidden, HiddenMarksShown } from './hidden-marks'
 export { MusicFontShown, NotationStyleShown } from './notation-style'
+export { useChordLift } from './chord-lift'
 export { LabelRow, type PrintLabel } from './LabelRow'
 export { rowChords, type PrintedChord } from './row-chords'
 export { Playhead } from './Playhead'

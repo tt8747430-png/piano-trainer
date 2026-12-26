@@ -1,5 +1,5 @@
 import { Fragment, use, type PointerEvent, type ReactNode } from 'react'
-import { cn, PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
+import { cn } from '@/shared/lib'
 import {
   beatUnit,
   printedParts,
@@ -12,6 +12,7 @@ import {
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
 import { AnswersHidden, HiddenMarksShown } from './hidden-marks'
+import { PHONE_LABEL_REM, useChordLift, useLabelRem } from './chord-lift'
 import { clearAbove } from './clear-above'
 import { BarNumbersShown, ChordsBetween, MovesShown, TempoLookShown } from './score-shown'
 import { staffGapMiddle } from './layout'
@@ -30,9 +31,6 @@ import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
 import { usePageText, useTextScale } from '../page-text'
-
-const PHONE_LABEL_REM = 0.75
-const LABEL_REM = 0.875
 
 type PrintedPart =
   | { readonly kind: 'section'; readonly section: number; readonly name: string }
@@ -114,10 +112,6 @@ function partsOf(
   ]
 }
 
-const CHORD_CLEARANCE = 1.5
-const LEAST_CHORD_LIFT = 2
-const REM_PX = 16
-const LABEL_LEADING = 1.5
 const NUMBER_LIFT = 1.5
 const NUMBER_SPACES = 1.8
 const LEAST_NUMBER_PX = 9
@@ -157,7 +151,7 @@ export function LabelRow({
   onGrab?: ((target: MoveTarget, event: PointerEvent<HTMLSpanElement>) => void) | undefined
 }) {
   const barOf = (index: number) => bars?.[index] ?? index
-  const labelRem = useMediaQuery(PHONE_UPRIGHT) ? PHONE_LABEL_REM : LABEL_REM
+  const labelRem = useLabelRem()
   const last = layout.measures.at(-1)
   const end = last ? last.x + last.width : layout.width
   const text = usePageText()
@@ -173,10 +167,11 @@ export function LabelRow({
   const staffTop = layout.staffTop
   const numberPx = Math.max(LEAST_NUMBER_PX, NUMBER_SPACES * space)
   const timeAt = layout.signs?.find((sign) => sign.kind === 'time' && sign.measure === 0)?.left
-  const labelPx =
-    labels.some(Boolean) || headings.length > 0
-      ? Math.max(PHONE_LABEL_REM, labelRem * size) * REM_PX * LABEL_LEADING
-      : 0
+  const chordLift = useChordLift(layout, {
+    row,
+    size,
+    labelled: labels.length > 0 || headings.length > 0,
+  })
   const said = layout.measures.map((measure, index) => {
     const label = labels[index]
     const parts = label
@@ -274,14 +269,7 @@ export function LabelRow({
             )}
             style={{
               left: x,
-              ...(middle === null
-                ? {
-                    bottom: Math.max(
-                      LEAST_CHORD_LIFT,
-                      Math.min(CHORD_CLEARANCE * 2 * half, row - labelPx - px),
-                    ),
-                  }
-                : { top: row + middle - px / 2 }),
+              ...(middle === null ? { bottom: chordLift(px) } : { top: row + middle - px / 2 }),
               fontSize: px,
               ...(x1 !== 0 || y1 !== 0 ? { translate: `${x1}px ${y1}px` } : {}),
             }}

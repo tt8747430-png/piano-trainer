@@ -54,6 +54,7 @@ import {
   pickAt,
   Playhead,
   rowChords,
+  useChordLift,
   ScoreMark,
   MovesShown,
   spaceOf,
@@ -87,7 +88,6 @@ import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted, Printed } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
 import { AlongTargets } from './AlongTargets'
-import { chordTop } from '../model/chord-top'
 import { ChordBoxes } from './ChordBoxes'
 import { StemTips } from './StemTips'
 import { tapThrough } from '../model/tap-through'
@@ -212,6 +212,8 @@ export function SystemOverlay({
   const comments = use(SheetCommentsShown)
   const chordScale = useTextScale('chords')
   const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
+  const chordLift = useChordLift(layout, { row, size: labels, labelled: true })
+  const chordTop = (size: number) => (middle === null ? -chordLift(size) - size : middle - size / 2)
   const hiddenShown = use(HiddenMarksShown)
   const printed = chordSymbols
     ? rowChords(layout, music.chords, labels * chordScale, hiddenShown)
@@ -227,7 +229,7 @@ export function SystemOverlay({
       const box = chordFieldBox(layout, printed, at, row)
       return {
         left: box.left + (own?.x ?? 0) * half,
-        top: chordTop(size, middle) - (rowY + (own?.y ?? 0)) * half,
+        top: chordTop(size) - (rowY + (own?.y ?? 0)) * half,
         width: box.width,
         height: size,
       }
@@ -269,9 +271,7 @@ export function SystemOverlay({
       size: chord.size,
       box: {
         left: left + (own?.x ?? 0) * half,
-        top:
-          (middle === null ? -row - (height - row) / 2 : middle - height / 2) -
-          (rowY + (own?.y ?? 0)) * half,
+        top: chordTop(chord.size) + (chord.size - height) / 2 - (rowY + (own?.y ?? 0)) * half,
         width: right - left,
         height,
       },
@@ -1018,7 +1018,7 @@ export function SystemOverlay({
           xOf={xOfTick}
           half={spaceOf(layout) / 2}
           rowLift={-rowY * (spaceOf(layout) / 2)}
-          middle={middle}
+          topOf={chordTop}
           movedBy={(from) => moveOf(moves, chordRef(from), SYMBOL)}
           placeName={placeAt}
           takes={(from, to) => canChordPlace?.(from, to) ?? false}
