@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { useKeyName } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn, unbroken } from '@/shared/lib'
 import { parseKey } from '@/shared/lib/music'
 import { Avatar } from '@/shared/ui'
 import { useAuthorName } from '../model/use-author-name'
@@ -75,7 +75,9 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
             'gap-3.5 rounded-control',
             <>
               <PublicCover entry={entry} tile cell className="w-10 shrink-0 rounded-thumb" />
-              <span className="truncate text-subhead font-semibold">{entry.title}</span>
+              <span className="line-clamp-2 text-subhead/[1.3] font-semibold wrap-break-word">
+                {unbroken(entry.title)}
+              </span>
             </>,
           )}
         </span>

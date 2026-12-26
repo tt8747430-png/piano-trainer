@@ -59,6 +59,7 @@ const opened = async ({ folded = false, at = '/songs' } = {}) => {
       '/',
       '/songs',
       '/songs/playlists/$playlistId',
+      '/songs/public/$itemId',
       '/practice',
       '/play/jam',
       '/play/exercise/$exerciseId',
@@ -123,6 +124,12 @@ it('marks Songs while a playlist is open', async () => {
   await page.viewport(1200, 700)
   await opened({ at: '/songs/playlists/INSIDE' })
   expect(currents()).toEqual(['Songs'])
+})
+
+it('marks Explore while a song found there is open', async () => {
+  await page.viewport(1200, 700)
+  await opened({ at: '/songs/public/found' })
+  expect(currents()).toEqual(['Explore'])
 })
 
 it('marks Profile while a guest is on it', async () => {
