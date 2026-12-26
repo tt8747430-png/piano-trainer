@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Every main page swept in en and ru at both sizes: clean. The queue is empty; the release to main waits for the owner's yes (suite passed on a3e6f6545; only words changed since)
+- Reached: Search looked at afresh; Chords' finger numbers clear the barline; next chord edge cases, then exercises by clicks. The release to main waits for the owner's yes; src changed since the suite's run on a3e6f6545, so run it again first
 - Checklist: Rework bars, keyboard and loading
 - Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (85%)
 
