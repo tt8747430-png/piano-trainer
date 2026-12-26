@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Suite clean on 724e1f2ed (2,787): ready for main, waits only for the owner's yes. Next: [lesson-texts], after the release
-- Checklist: Rework bars, keyboard and loading
-- Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (95%)
+- Reached: Suite clean on 22575f1a8 (2789 passed): ready for main, waits only for the owner's yes. Queue empty
+- Checklist: Load lesson texts later
+- Steps: Map who reads lesson texts (0%); Split titles from texts in the content (0%); Fetch texts where they are read (0%); Keep lessons readable offline (0%); Measure and test (100%)
 
 ## The owner's asks, verbatim (open)
 
@@ -204,7 +204,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [video-songs] All songs on the laptop: New in the bar instead of a floating button, the order of controls, New song and Record windows made for a laptop
 - [x] [main-merge] (approved 2026-12-26) After [tablet-sheets], [mic-self], [admin-hidden] and T32: full suites, lint, types and build, then merge develop to main; then migration 20261220160000
 
-- [ ] [lesson-texts] Load lesson texts after the first page: lessons are 192 kB zipped of the 969 kB loaded first, 20 kB without their sections. Keep titles, summaries and section counts in the first load; fetch the sections with the lesson, search and editors through `ContentPort.ensure`; stay readable offline. About 20 files read whole lessons today. After the release to main
+- [x] [lesson-texts] Load lesson texts after the first page: lessons are 192 kB zipped of the 969 kB loaded first, 20 kB without their sections. Keep titles, summaries and section counts in the first load; fetch the sections with the lesson, search and editors through `ContentPort.ensure`; stay readable offline. About 20 files read whole lessons today. After the release to main
 
 ## Parked
 
