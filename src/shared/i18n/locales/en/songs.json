@@ -134,7 +134,7 @@
   "library": {
     "label": "Library",
     "showAll": "Show all {{count}}",
-    "home": "Home",
+    "home": "Library",
     "practise": "Practise",
     "addToPlaylist": "Add to a playlist",
     "editScore": "Edit score",

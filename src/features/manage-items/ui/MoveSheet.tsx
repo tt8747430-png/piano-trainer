@@ -1,4 +1,4 @@
-import { Check, ChevronDown, FolderPlus, House } from 'lucide-react'
+import { Check, ChevronDown, FolderPlus, Library } from 'lucide-react'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -246,7 +246,7 @@ function MovePicker({
                     aria-hidden
                     className="grid size-12 shrink-0 place-items-center rounded-control bg-muted text-foreground [&_svg]:size-5"
                   >
-                    <House />
+                    <Library />
                   </span>
                 }
                 name={t('library.home')}

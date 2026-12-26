@@ -81,7 +81,7 @@ export function SongSettingsWindow({
         ? playlistName(
             layout.playlists.find((each) => each.id === place.playlist) ?? { id: place.playlist },
           )
-        : t('settings.home')
+        : t('songs:library.home')
   const shareable = !(editing && isDegreePiece(piece))
   const share = () => {
     const what = songToShare(
