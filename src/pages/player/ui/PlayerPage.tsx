@@ -50,13 +50,14 @@ import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
 import { useUp, useSetSearch } from '@/shared/lib'
 import { isCompound, transposition } from '@/shared/lib/music'
-import { ButtonLink, Group, NotFound } from '@/shared/ui'
+import { ButtonLink, NotFound } from '@/shared/ui'
 import { SwingField } from '@/widgets/player'
 import {
   AudioPanel,
   AudioRecordings,
   LayoutRows,
   MyPartRow,
+  PartRows,
   PartsFold,
   choosesPart,
   SongVersions,
@@ -417,13 +418,7 @@ function PiecePlayer({
             <ClefChoice value={choice.clef} onChange={(clef) => changeSetup({ clef })} />
           ) : undefined
         }
-        myPart={
-          myPart ? (
-            <Group surface="panel" label={t('player:parts.mine')}>
-              {myPart}
-            </Group>
-          ) : undefined
-        }
+        myPart={myPart ? <PartRows label={t('player:parts.mine')}>{myPart}</PartRows> : undefined}
         parts={
           <PartsFold
             tracks={tracks}

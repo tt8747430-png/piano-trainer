@@ -28,7 +28,11 @@ export function PartRow({
   )
 }
 
-export function PartRows({ children }: { children: ReactNode }) {
+export function PartRows({ label, children }: { label?: string; children: ReactNode }) {
   const laptop = useMediaQuery(LAPTOP)
-  return <Group surface={laptop ? 'panel' : 'card'}>{children}</Group>
+  return (
+    <Group surface={laptop ? 'panel' : 'card'} label={label}>
+      {children}
+    </Group>
+  )
 }

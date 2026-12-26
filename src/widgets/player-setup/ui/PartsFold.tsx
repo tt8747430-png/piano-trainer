@@ -13,6 +13,7 @@ import {
 } from '@/features/playback'
 import { cn } from '@/shared/lib'
 import { Group, Row, SoloIcon } from '@/shared/ui'
+import { PartRows } from './PartRows'
 import { PartGlyph, PartToggle } from './PartControls'
 
 export function PartsFold({
@@ -40,7 +41,7 @@ export function PartsFold({
   const first = parts[0]?.id
   return (
     <Group surface="bare" ruled icon={Piano} title={t('parts.title')} fold={fold}>
-      <Group surface="panel" label={t('parts.title')}>
+      <PartRows label={t('parts.title')}>
         {head}
         <Row
           as="switch"
@@ -48,7 +49,7 @@ export function PartsFold({
           checked={inSight === parts.length}
           onCheckedChange={(on) => showOnly((id) => on || id === first)}
         />
-      </Group>
+      </PartRows>
       <div className="flex flex-col gap-2">
         {parts.map((part) => {
           const on = shown(part.id)
