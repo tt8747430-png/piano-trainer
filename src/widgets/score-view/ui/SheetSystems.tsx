@@ -34,15 +34,12 @@ import {
   type StaffLabels,
 } from '@/shared/lib/notation'
 import { labelRow, scoreHeight, type Picked } from '@/shared/ui/score'
-import { FINGERS, systemFit } from '../model/fit-scale'
+import { FINGERS, systemFit, widthScale } from '../model/fit-scale'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
 import { ELSEWHERE, SheetSystem } from './SheetSystem'
 import { SYSTEM_GAP, systemGap } from '../model/system-gap'
 import { SheetPages } from './SheetPages'
 import type { SystemNames } from './use-system-names'
-
-const FULL_WIDTH = 760
-const LEAST_SCALE = 0.62
 
 function useSystems({
   score,
@@ -148,7 +145,7 @@ export function SheetSystems({
   const labels = labelRow(chordSymbols && performance.chords.length > 0)
   const gap = staffGapOf(layout, chordSymbols)
   const seen = phonePage ? width - PHONE_PAGE_INSET : width
-  const across = Math.min(1, Math.max(LEAST_SCALE, seen / FULL_WIDTH)) * staffScale(layout)
+  const across = widthScale(seen) * staffScale(layout)
   const scale = phonePage
     ? across
     : pages

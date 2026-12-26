@@ -49,9 +49,9 @@ import { useHeadings } from './use-headings'
 import { useSystemNames } from './use-system-names'
 import { headerFacts, pageFrames, titledPage } from '../model/page-frames'
 
+import { widthScale } from '../model/fit-scale'
+
 const NO_STAVES: readonly StaffId[] = []
-const FULL_WIDTH = 760
-const LEAST_SCALE = 0.62
 const TOUCH_SPACE = 12
 const MOST_TOUCH_ZOOM = 3
 
@@ -157,7 +157,7 @@ export function ScoreSheet({
   const gap = staffGapOf(draft.layouts.score, chordSymbols)
   const paper = deskWidth - PHONE_PAGE_INSET
   const fitted = phonePage
-    ? Math.min(1, Math.max(LEAST_SCALE, paper / FULL_WIDTH)) * staffScale(draft.layouts.score)
+    ? widthScale(paper) * staffScale(draft.layouts.score)
     : PRINT_SCALE * staffScale(draft.layouts.score)
   const sized =
     phonePage && touchRoom
