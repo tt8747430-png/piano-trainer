@@ -249,7 +249,11 @@ export function ChordExplorer({
           label={t('practice:chords.playAs.label')}
           align="end"
           render={
-            <Button size="icon" className="w-9 rounded-l-none border-s border-s-current/20" />
+            <Button
+              size="icon"
+              aria-label={t('practice:chords.playAs.label')}
+              className="w-9 rounded-l-none border-s border-s-current/20"
+            />
           }
           trigger={<ChevronDown aria-hidden />}
           actions={playWays}

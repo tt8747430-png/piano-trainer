@@ -926,23 +926,25 @@ export function ChordPlayer({
           >
             {laptop ? null : (
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-2">
-                <ActionMenu
-                  label={t('chordPlayer.sheets.menu')}
-                  wide
-                  render={
-                    <button
-                      type="button"
-                      aria-label={t('chordPlayer.sheets.open', { name, state })}
-                      className="-my-2 min-h-11 min-w-0 rounded-control py-2 text-left text-foreground"
-                    />
-                  }
-                  trigger={
-                    <h1 className="line-clamp-2 large-text:line-clamp-3 font-sans text-2xl/7 font-semibold text-balance large-text:text-[7vw]/tight">
-                      <NameRun name={name} chevron="ml-1 align-[1px]" />
-                    </h1>
-                  }
-                  actions={[...sheetActs, saveAsAct, ...draftActs]}
-                />
+                <h1 className="contents font-sans font-normal tracking-normal">
+                  <ActionMenu
+                    label={t('chordPlayer.sheets.menu')}
+                    wide
+                    render={
+                      <button
+                        type="button"
+                        aria-label={t('chordPlayer.sheets.open', { name, state })}
+                        className="-my-2 min-h-11 min-w-0 rounded-control py-2 text-left text-foreground"
+                      />
+                    }
+                    trigger={
+                      <span className="line-clamp-2 large-text:line-clamp-3 font-sans text-2xl/7 font-semibold text-balance large-text:text-[7vw]/tight">
+                        <NameRun name={name} chevron="ml-1 align-[1px]" />
+                      </span>
+                    }
+                    actions={[...sheetActs, saveAsAct, ...draftActs]}
+                  />
+                </h1>
                 <span
                   className={cn(
                     'flex shrink-0 items-center gap-2 text-footnote font-semibold',
@@ -1102,30 +1104,32 @@ export function ChordPlayer({
       {laptop ? (
         <Band label={t('pages.chordPlayer')}>
           <BandClose />
-          <ActionMenu
-            label={t('chordPlayer.sheets.menu')}
-            wide
-            render={
-              <button
-                type="button"
-                aria-label={t('chordPlayer.sheets.open', { name, state })}
-                className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-on-band hover:bg-on-band/10 focus-visible:-outline-offset-3 data-popup-open:bg-on-band/14"
-              />
-            }
-            trigger={
-              <>
-                <span className="flex min-w-0 flex-col">
-                  <h1 className="line-clamp-2 font-sans text-lg/5 font-semibold">
-                    <NameRun name={name} chevron="ml-1 align-[-2px] text-on-band-soft" />
-                  </h1>{' '}
-                  <span className="text-footnote/4 whitespace-nowrap text-on-band-soft">
-                    {state}
+          <h1 className="contents font-sans font-normal tracking-normal">
+            <ActionMenu
+              label={t('chordPlayer.sheets.menu')}
+              wide
+              render={
+                <button
+                  type="button"
+                  aria-label={t('chordPlayer.sheets.open', { name, state })}
+                  className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-on-band hover:bg-on-band/10 focus-visible:-outline-offset-3 data-popup-open:bg-on-band/14"
+                />
+              }
+              trigger={
+                <>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="line-clamp-2 font-sans text-lg/5 font-semibold">
+                      <NameRun name={name} chevron="ml-1 align-[-2px] text-on-band-soft" />
+                    </span>{' '}
+                    <span className="text-footnote/4 whitespace-nowrap text-on-band-soft">
+                      {state}
+                    </span>
                   </span>
-                </span>
-              </>
-            }
-            actions={[...sheetActs, saveAsAct, ...fileActs, ...draftActs]}
-          />
+                </>
+              }
+              actions={[...sheetActs, saveAsAct, ...fileActs, ...draftActs]}
+            />
+          </h1>
           <BandTransport
             keys={{ play: { key: ' ' } }}
             playing={playing}
