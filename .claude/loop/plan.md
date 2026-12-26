@@ -10,12 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [main-merge] waits for the owner's yes
-- Reached: Sideways phone: the New menu fits, the palette is one row, barline pictures full size (2cc29c452, eecf6bf4a, 867956e6d); full suites passed on 341b17e4e, three app changes since; next a review of develop against main before the merge, which still waits for the owner's yes
+- Reached: The review of develop against main is done: 7 findings, 6 fixed (staves, tab titles, voicings search, two-voice beaming twice, short slur), the seventh is the grace-slur schema planned right after the merge; full suites last passed on 341b17e4e and run again right before the merge; checking slurs through a MusicXML round trip; the merge waits for the owner's yes
 - Checklist: Fix what the videos show
 - Steps: Fix tooltips, 3D views and Explore (100%); Redo the left bar and All songs (100%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (100%); Check and improve every song's fingering (100%); Release everything to main (90%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-26; local session) "report what have you done the last 8 hours" (Answered: 161 commits, by area; the review under way; asked again for the merge.)
 - [ ] (owner, 2026-12-26; local session) "does it move the middle? … freely … like all directions?" (Answered: yes, after a fix it follows the pointer in every direction.)
 - [ ] (owner, 2026-12-26; local session) "Also refactor these tokens for, I mean, the circles, like for dragging. I don't like how these round circles look. Refactor this, make something else, something better. Like look at other examples how they do."
 - [ ] (owner, 2026-12-26; local session) "check teh extension" (Answered: connected; tests run at 127.0.0.1:5199 so the owner's saved songs stay as they are.) + "and cleanup git and macbook"
