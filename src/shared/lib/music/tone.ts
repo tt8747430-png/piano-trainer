@@ -1,5 +1,5 @@
 import { spellAbove, type LabelledInterval } from './interval'
-import { pitchClassOf, type SpelledNote } from './note'
+import { letterIndex, pitchClassOf, type SpelledNote } from './note'
 import type { PitchClass } from './pitch'
 
 export const CHORD_ROLES = ['root', '3rd', '5th', '7th', '9th', '11th', '13th'] as const
@@ -16,6 +16,9 @@ export interface Tone {
 }
 
 const ROLE_BY_STEPS: readonly ChordRole[] = ['root', '9th', '3rd', '11th', '5th', '13th', '7th']
+
+export const roleAbove = (root: SpelledNote, above: SpelledNote): ChordRole =>
+  ROLE_BY_STEPS[(letterIndex(above.letter) - letterIndex(root.letter) + 7) % 7] ?? 'root'
 
 export function toneAbove(root: SpelledNote, interval: LabelledInterval): Tone {
   const spelled = spellAbove(root, interval)

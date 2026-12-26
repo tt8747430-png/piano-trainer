@@ -21,7 +21,7 @@ export function NoteTiles({ shape }: { shape: Shape }) {
         >
           <span className="text-xl/tight font-bold">{spell(each.note)}</span>
           <span className="text-xs text-muted-foreground">
-            {each.role ? t(`common:role.${each.role}`).toLowerCase() : '·'}
+            {t(`common:role.${each.role}`).toLowerCase()}
           </span>
         </li>
       ))}

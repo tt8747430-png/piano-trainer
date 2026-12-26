@@ -3,7 +3,7 @@ import { tonicSpelling } from './key'
 import { pitchClassOf, type SpelledNote } from './note'
 import { midi, pitchClass, type Midi, type PitchClass } from './pitch'
 import { spellInKey } from './scale'
-import type { ChordRole } from './tone'
+import { roleAbove, type ChordRole } from './tone'
 import { lowestFirst, voicingKind, type VoicingKind } from './voicing-kind'
 
 export interface Shape {
@@ -24,7 +24,7 @@ export interface ShapeName {
 export interface ShapeNote {
   readonly key: Midi
   readonly note: SpelledNote
-  readonly role: ChordRole | undefined
+  readonly role: ChordRole
 }
 
 const KEYS = 12
@@ -75,11 +75,9 @@ export function shapeNotes(shape: Shape): ShapeNote[] {
   const home = { tonic: shapeRoot(shape), minor: false }
   return lowestFirst(shape.keys).map((key) => {
     const tone = found?.chord.tones.find((each) => each.pitchClass === pitchClass(key))
-    return {
-      key,
-      note: tone?.note ?? spellInKey(pitchClass(key), home),
-      role: tone?.role ?? (pitchClass(key) === shape.root ? 'root' : undefined),
-    }
+    if (tone) return { key, note: tone.note, role: tone.role }
+    const note = spellInKey(pitchClass(key), home)
+    return { key, note, role: roleAbove(home.tonic, note) }
   })
 }
 

@@ -54,6 +54,22 @@ describe('naming a captured shape', () => {
       ['D', '9th'],
     ])
   })
+
+  it('gives every note its role when the shape is no chord', () => {
+    expect(
+      shapeNotes(shape([49, 56, 61, 63], 1)).map((each) => [printedNote(each.note), each.role]),
+    ).toEqual([
+      ['D♭', 'root'],
+      ['A♭', '5th'],
+      ['D♭', 'root'],
+      ['E♭', '9th'],
+    ])
+    expect(shapeNotes(shape([49, 56, 61], 1)).map((each) => each.role)).toEqual([
+      'root',
+      '5th',
+      'root',
+    ])
+  })
 })
 
 describe('transposing a shape through the 12 keys', () => {

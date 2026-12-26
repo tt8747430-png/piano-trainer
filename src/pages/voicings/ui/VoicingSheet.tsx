@@ -22,7 +22,7 @@ import {
   midi,
   pitchClass,
   pitchClassOf,
-  tonicSpelling,
+  shapeRoot,
   type Midi,
   type PitchClass,
 } from '@/shared/lib/music'
@@ -105,7 +105,7 @@ export function VoicingSheet({
       <Labelled label={t('voicings.capture.root')}>
         <RootGrid
           label={t('voicings.capture.root')}
-          value={tonicSpelling(root, false)}
+          value={shapeRoot(shape)}
           onChange={(next) => setRoot(pitchClassOf(next))}
         />
       </Labelled>

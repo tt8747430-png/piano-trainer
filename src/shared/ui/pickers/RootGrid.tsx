@@ -37,7 +37,7 @@ export function RootGrid({
 }) {
   const roots =
     keyOf === undefined
-      ? ROOTS
+      ? ROOTS.map((root) => (pitchClassOf(root) === pitchClassOf(value) ? value : root))
       : ROOTS.map((root) => tonicSpelling(pitchClassOf(root), keyOf === 'minor'))
   const chosen = roots.find((root) => pitchClassOf(root) === pitchClassOf(value)) ?? roots[0]
   return (
