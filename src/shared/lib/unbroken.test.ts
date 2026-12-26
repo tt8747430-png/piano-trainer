@@ -12,6 +12,16 @@ describe('text kept from breaking badly', () => {
     )
   })
 
+  it('keeps a note name and its accidental together', () => {
+    expect(unbroken('фа-диез, си-бемоль и C-sharp')).toBe(
+      'фа\u2060-\u2060диез, си\u2060-\u2060бемоль и C\u2060-\u2060sharp',
+    )
+  })
+
+  it('keeps initials with the surname', () => {
+    expect(unbroken('у Н. В. Бобровой')).toBe('у Н.\u00a0В.\u00a0Бобровой')
+  })
+
   it('leaves hyphenated words and chord names alone', () => {
     expect(unbroken('двух-трёх нот, C-dur')).toBe('двух-трёх нот, C-dur')
   })

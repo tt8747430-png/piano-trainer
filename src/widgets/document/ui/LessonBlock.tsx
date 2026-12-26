@@ -20,11 +20,13 @@ import {
   symbolsRow,
   progressionRow,
   RowStaff,
+  StaffAndPlay,
   RowPlay,
   ScaleExample,
   VoicingsExample,
 } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
+import { cn } from '@/shared/lib'
 import { C_MAJOR, keyParam, noteFromParam, noteParam, numeralsParam } from '@/shared/lib/music'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
 import { isProgressionRow } from '../model/chord-example'
@@ -194,8 +196,9 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
     case 'chords':
       return !block.melody && isProgressionRow(block.symbols, block.apart) ? (
         <ChordRow chords={symbolsRow(block.symbols)} onShow={SOUNDS_ONLY}>
-          <RowStaff />
-          <RowPlay variant="soft" />
+          <StaffAndPlay play={<RowPlay variant="soft" />}>
+            <RowStaff />
+          </StaffAndPlay>
         </ChordRow>
       ) : (
         <ChordExamples symbols={block.symbols} melody={block.melody} onShow={SOUNDS_ONLY} />
@@ -252,11 +255,11 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
         <ChordRow chords={progressionRow(numerals, key, size)} onShow={SOUNDS_ONLY}>
           <RowStaff />
           <RowRoles />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={cn('flex items-center gap-2', motion && 'flex-wrap')}>
             <RowPlay variant="soft" {...(motion ? { label: t('music:harmony.playChain') } : {})} />
             <ButtonLink
               variant="outline"
-              className="h-auto min-h-11 max-w-full shrink py-1.5 whitespace-normal"
+              className="h-auto min-h-11 min-w-0 shrink px-4 py-1.5 whitespace-normal"
               render={
                 <Link
                   to="/practice/progressions/line"

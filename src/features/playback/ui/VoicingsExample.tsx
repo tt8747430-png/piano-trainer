@@ -13,6 +13,7 @@ import { ChordButton, PlayButton, type ShownKeys, unmarked } from '@/shared/ui'
 import { satbShown, VOICES } from '../model/satb'
 import { staffLines } from '../model/staff-lines'
 import { FittedRow } from './FittedRow'
+import { StaffAndPlay } from './StaffAndPlay'
 import { TappableStaff } from './TappableStaff'
 import { ROW_TEMPO } from '../model/example-sounds'
 
@@ -74,26 +75,27 @@ export function VoicingsExample({
           </li>
         ))}
       </ul>
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <FittedRow>
-            <div className="flex flex-col items-start gap-2">
-              {lines.map(({ from, music, score }) => (
-                <TappableStaff
-                  key={from}
-                  music={music}
-                  score={score}
-                  firstBar={from + 1}
-                  tempo={STAFF_TEMPO}
-                  voices={satb ? VOICES : undefined}
-                  onShow={onShow}
-                />
-              ))}
-            </div>
-          </FittedRow>
-        </div>
-        <PlayButton label={t('play')} playing={playback.playing === 'row'} onClick={playRow} />
-      </div>
+      <StaffAndPlay
+        play={
+          <PlayButton label={t('play')} playing={playback.playing === 'row'} onClick={playRow} />
+        }
+      >
+        <FittedRow>
+          <div className="flex flex-col items-start gap-2">
+            {lines.map(({ from, music, score }) => (
+              <TappableStaff
+                key={from}
+                music={music}
+                score={score}
+                firstBar={from + 1}
+                tempo={STAFF_TEMPO}
+                voices={satb ? VOICES : undefined}
+                onShow={onShow}
+              />
+            ))}
+          </div>
+        </FittedRow>
+      </StaffAndPlay>
     </div>
   )
 }

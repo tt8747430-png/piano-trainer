@@ -7,7 +7,7 @@ import type { StepId } from '@/entities/step'
 import { selectIsLearned, useProgress, useProgressStoreApi } from '@/entities/progress'
 import { markLearned, unmarkLearned, recordSectionRead } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
-import { useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
+import { unbroken, useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
 import { RoundButton, sayUndo, ScreenHeader, type EditAction, PageName } from '@/shared/ui'
 import { LessonView, type UpLink } from '@/widgets/document'
 
@@ -51,7 +51,7 @@ export function LessonLayout({
   const settingsWindow = useSettingsWindow()
   const progress = useProgressStoreApi()
   const learned = useProgress(selectIsLearned(step))
-  const summary = localText(lesson.summary, locale)
+  const summary = unbroken(localText(lesson.summary, locale))
   const title = localText(lesson.title, locale)
   const goOn = () => {
     if (learned) return

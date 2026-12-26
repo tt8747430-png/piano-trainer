@@ -5,6 +5,7 @@ import { catalogPatterns, requirePattern, type PatternId } from '@/entities/patt
 import { entryTitles, type Piece } from '@/entities/piece'
 
 import { localText, useLocale } from '@/shared/i18n'
+import { unbroken } from '@/shared/lib'
 import { usePlayback } from '@/shared/lib/services'
 import { ButtonLink, PlayButton, type ShownKeys } from '@/shared/ui'
 import { patternOpening } from '../model/pattern-example'
@@ -28,7 +29,7 @@ export function PatternExample({
       <h3 id={titleId} className="font-sans text-lg font-bold">
         {localText(name, locale)}
       </h3>
-      {description ? <p className="text-base">{localText(description, locale)}</p> : null}
+      {description ? <p className="text-base">{unbroken(localText(description, locale))}</p> : null}
       <p className="text-sm text-muted-foreground">
         {t('learn:example.over', { piece: entryTitles(piece, locale).primary })}
       </p>

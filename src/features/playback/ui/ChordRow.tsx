@@ -325,19 +325,12 @@ export function RowPlay({
     )
   if (label)
     return (
-      <Button variant="soft" onClick={playRow} className="self-start">
+      <Button variant="soft" onClick={playRow}>
         <PlayLabel playing={playing === 'row'}>
           <Play aria-hidden data-icon="inline-start" className="fill-current" />
           {label}
         </PlayLabel>
       </Button>
     )
-  return (
-    <PlayButton
-      label={t('play')}
-      playing={playing === 'row'}
-      onClick={playRow}
-      className="self-start"
-    />
-  )
+  return <PlayButton label={t('play')} playing={playing === 'row'} onClick={playRow} />
 }
