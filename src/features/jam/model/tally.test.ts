@@ -80,7 +80,7 @@ describe('weakestOf', () => {
     expect(weakestOf([{ key: 'a', right: 2, count: 2, chord: at(0, 3) }])).toBeNull()
   })
 
-  it('names none when every row went equally badly', () => {
+  it('names none when nothing was right', () => {
     const rows = [
       { key: 'a', right: 0, count: 2, chord: at(0, 3) },
       { key: 'b', right: 0, count: 1, chord: at(0, 3) },
