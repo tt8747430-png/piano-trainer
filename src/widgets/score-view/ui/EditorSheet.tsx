@@ -123,7 +123,7 @@ export function EditorSheet({
   const caret = useEditorState((state) => state.caret)
   const addOnDrag = useEditorState((state) => state.addOnDrag)
   const caretShown = useEditorState((state) => state.caretShown)
-  const writes = useEditorState((state) => state.caretShown && state.mouseInput)
+  const writes = useEditorState((state) => state.caretShown)
   const layer = useEditorState((state) => state.layer)
   const selection = useEditorState((state) => state.selection)
   const chordNote = useEditorState((state) => state.chordNote)

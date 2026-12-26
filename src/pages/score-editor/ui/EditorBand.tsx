@@ -240,7 +240,7 @@ export function EditorBand({
         key: 'properties',
         icon: SlidersHorizontal,
         label: t('editor:properties.label'),
-        page: <PropertiesPanel stacked />,
+        page: <PropertiesPanel />,
       },
     ]
     const more: PhonePlace[] = [

@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [video-editor-tools] The editor's left side: three columns into one clear one; modes, switches and actions told apart
 - [x] [video2-panels] The player's Versions, View and Audio panels and all they hold, redone (contents and look)
 - [x] [video2-beam-drag] Pulling a beam or a stem to join notes: works or explains itself in place; Undo looks right; how to make eighths is plain
 - [x] [video2-slur-drag] A slur's ends and middle move freely, as in MuseScore; it looks right after Undo

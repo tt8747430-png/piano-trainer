@@ -1,5 +1,5 @@
-import { Tabs } from '@base-ui/react/tabs'
-import { useState, type ReactNode } from 'react'
+import { MousePointerClick } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
@@ -31,7 +31,6 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import type { DraftNote } from '@/entities/piece'
-import { cn } from '@/shared/lib'
 import { movesTempo } from '@/shared/lib/schedule'
 import {
   expressionsIn,
@@ -44,11 +43,10 @@ import {
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
-import { COARSE_REACH, ControlsPanel, Choice } from '@/shared/ui'
+import { Choice, Group, Picker, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { Switch } from '@/shared/ui/primitives/switch'
 
-type Group =
+type PropertyGroup =
   | 'common'
   | 'notes'
   | 'accidentals'
@@ -62,19 +60,19 @@ type Group =
   | 'tempo'
   | 'pause'
 
-interface Choice {
+interface PropertyChoice {
   readonly value: string
   readonly label: string
   readonly act: EditorAction
 }
 
-interface Row {
+interface PropertyLine {
   readonly id: string
-  readonly group: Group
+  readonly group: PropertyGroup
   readonly label: string
   readonly active: boolean
   readonly clear: EditorAction
-  readonly choices?: readonly Choice[]
+  readonly choices?: readonly PropertyChoice[]
   readonly value?: string | null
   readonly note?: string
   readonly shown?: boolean
@@ -103,7 +101,7 @@ const PANEL_FLAGS = [
   'beamletRight',
 ] as const satisfies readonly NoteFlag[]
 
-const MARK_GROUPS: Readonly<Record<string, Group>> = {
+const MARK_GROUPS: Readonly<Record<string, PropertyGroup>> = {
   dynamic: 'dynamics',
   hairpin: 'dynamics',
   slur: 'slurs',
@@ -113,7 +111,7 @@ const MARK_GROUPS: Readonly<Record<string, Group>> = {
   ornament: 'trills',
 }
 
-const groupOfMark = (kind: string): Group | undefined =>
+const groupOfMark = (kind: string): PropertyGroup | undefined =>
   kind.startsWith('fermata') ? 'pause' : MARK_GROUPS[kind]
 
 const WORDED: ReadonlySet<string> = new Set(['dynamic', 'text', 'expression'])
@@ -133,9 +131,9 @@ const GROUPS = [
   'trills',
   'tempo',
   'pause',
-] as const satisfies readonly Group[]
+] as const satisfies readonly PropertyGroup[]
 
-const ON_EVERY_NOTE: ReadonlySet<Group> = new Set([
+const ON_EVERY_NOTE: ReadonlySet<PropertyGroup> = new Set([
   'common',
   'notes',
   'accidentals',
@@ -147,7 +145,7 @@ const ON_EVERY_NOTE: ReadonlySet<Group> = new Set([
 
 const TEMPO_EXPRESSIONS: ReadonlySet<string> = new Set(expressionsIn('tempo'))
 
-const groupsOf = (marks: NoteMarks | undefined): readonly Group[] => [
+const groupsOf = (marks: NoteMarks | undefined): readonly PropertyGroup[] => [
   ...ON_EVERY_NOTE,
   ...(marks?.dynamic ? (['dynamics'] as const) : []),
   ...(marks?.ornament === 'trill' ? (['trills'] as const) : []),
@@ -163,7 +161,7 @@ const TEMPO_FLAG_ROWS = {
 
 const tempoHere = (state: EditorState) => tempoChangeAt(state.draft, chosenTick(state))
 
-const spanGroups = (state: EditorState): ReadonlySet<Group> =>
+const spanGroups = (state: EditorState): ReadonlySet<PropertyGroup> =>
   new Set(chosenSpans(state).map((span) => (span.kind === 'slur' ? 'slurs' : 'dynamics')))
 
 const sharedGroups = (state: EditorState): string =>
@@ -271,7 +269,7 @@ const read = (state: EditorState) => {
   }
 }
 
-export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
+export function PropertiesPanel() {
   const { t, i18n } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const now = useEditorState(useShallow(read))
@@ -279,7 +277,11 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
   const applies = new Set(now.applies.split(' '))
   const [query, setQuery] = useState('')
   const [activeOnly, setActiveOnly] = useState(false)
-  const flag = (id: (typeof PANEL_FLAGS)[number], group: Group, label: string): Row => ({
+  const flag = (
+    id: (typeof PANEL_FLAGS)[number],
+    group: PropertyGroup,
+    label: string,
+  ): PropertyLine => ({
     id,
     group,
     label,
@@ -287,7 +289,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     clear: { type: 'flag', flag: id },
     shown: applies.has(id),
   })
-  const spanFlag = (id: SpanFlag, group: Group, label: string): Row => ({
+  const spanFlag = (id: SpanFlag, group: PropertyGroup, label: string): PropertyLine => ({
     id,
     group,
     label,
@@ -295,7 +297,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     clear: { type: 'spanFlag', flag: id },
     shown: applies.has(id),
   })
-  const tempoFlag = (id: TempoFlag, active: boolean, label: string): Row => ({
+  const tempoFlag = (id: TempoFlag, active: boolean, label: string): PropertyLine => ({
     id: TEMPO_FLAG_ROWS[id],
     group: 'tempo',
     label,
@@ -303,7 +305,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     clear: { type: 'tempoFlag', flag: id },
     shown: now.tempoSet,
   })
-  const common: readonly Row[] = [
+  const common: readonly PropertyLine[] = [
     ...(now.placed
       ? [
           {
@@ -369,7 +371,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         ]
       : []),
   ]
-  const noteRows: readonly Row[] = [
+  const noteRows: readonly PropertyLine[] = [
     {
       id: 'stem',
       group: 'notes',
@@ -547,7 +549,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     flag('beamletRight', 'beams', t('beams.beamletRight')),
   ]
   const markGroup = now.markKind === null ? undefined : groupOfMark(now.markKind)
-  const rows: readonly Row[] = now.marked
+  const rows: readonly PropertyLine[] = now.marked
     ? [
         ...common,
         ...noteRows.filter(
@@ -566,29 +568,23 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         t(`properties.groups.${row.group}`).toLowerCase().includes(asked)) &&
       (!activeOnly || row.active),
   )
-  const turn = (row: Row, on: boolean) => {
-    if (!on) return actions.dispatch(row.clear)
-    const first = row.choices?.[0]
-    actions.dispatch(first ? first.act : row.clear)
-  }
+  if (!now.chosen)
+    return (
+      <div className="flex flex-col items-center gap-3 px-4 pt-16 text-center text-muted-foreground">
+        <MousePointerClick aria-hidden className="size-8" strokeWidth={1.5} />
+        <p className="text-base text-pretty">{t('properties.none')}</p>
+      </div>
+    )
   return (
-    <section
-      aria-label={t('properties.label')}
-      className={cn('flex h-full min-h-0 bg-card', stacked && 'flex-col')}
-    >
-      <div
-        className={cn(
-          'flex shrink-0 flex-col gap-3 px-4 py-3',
-          !stacked && 'w-64 overflow-y-auto line-e',
-        )}
-      >
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
         <input
           type="search"
           aria-label={t('properties.search')}
           placeholder={t('properties.search')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="h-11 shrink-0 rounded-control bg-muted px-3 focus-visible:-outline-offset-3 lg:h-10 text-base text-foreground placeholder:text-muted-foreground"
+          className="h-11 shrink-0 rounded-control bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:-outline-offset-3"
         />
         <Choice
           size="dense"
@@ -600,129 +596,109 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
           ]}
           onChange={(value) => setActiveOnly(value === 'active')}
         />
-        <Choice
-          size="dense"
-          label={t('properties.scope')}
-          value={now.scope}
-          options={[
-            { value: 'local', label: t('properties.local') },
-            { value: 'global', label: t('properties.global') },
-          ]}
-          onChange={(value) =>
-            actions.dispatch({ type: 'moveScope', scope: value === 'local' ? 'local' : 'global' })
-          }
-        />
       </div>
-      {now.chosen ? (
-        <div className={cn('flex min-w-0 flex-1 overflow-auto', stacked && 'flex-col')}>
-          {GROUPS.map((group) => {
-            const own = shown.filter((row) => row.group === group)
-            if (own.length === 0) return null
-            const title = t(`properties.groups.${group}`)
-            return (
-              <section
-                key={group}
-                aria-label={title}
-                className={cn('shrink-0 px-4 pb-4', stacked ? 'w-full' : 'w-100 line-e')}
-              >
-                <h3 className="-mx-4 mb-1 flex h-9 items-center bg-muted px-4 font-sans text-sm font-semibold text-muted-foreground">
-                  {title}
-                </h3>
-                {own.map((row) => (
-                  <div
-                    key={row.id}
-                    className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-1"
-                  >
-                    <label className="flex min-h-11 min-w-24 flex-1 cursor-pointer items-center gap-x-3">
-                      <Switch checked={row.active} onCheckedChange={(on) => turn(row, on)} />
-                      <span className="text-sm text-foreground">{row.label}</span>
-                    </label>
-                    {row.note && row.active ? (
-                      <span className="text-sm text-muted-foreground tabular-nums">{row.note}</span>
-                    ) : null}
-                    {row.choices ? (
-                      <Choice
-                        size="dense"
-                        label={row.label}
-                        value={row.active ? (row.value ?? null) : null}
-                        options={row.choices.map(({ value, label }) => ({ value, label }))}
-                        onChange={(value) => {
-                          const choice = row.choices?.find((each) => each.value === value)
-                          if (choice && value !== (row.active ? row.value : null))
-                            actions.dispatch(choice.act)
-                        }}
-                      />
-                    ) : null}
-                    {row.active
-                      ? row.acts?.map((each) => (
-                          <Button
-                            key={each.label}
-                            variant="quiet"
-                            className="lg:h-10"
-                            onClick={() => actions.dispatch(each.act)}
-                          >
-                            {each.label}
-                          </Button>
-                        ))
-                      : null}
-                  </div>
-                ))}
-              </section>
-            )
-          })}
-        </div>
-      ) : (
-        <p className="flex flex-1 items-center justify-center px-6 text-center text-base text-pretty text-muted-foreground">
-          {t('properties.none')}
+      {shown.length === 0 ? (
+        <p className="px-1 text-base text-muted-foreground">
+          {t(activeOnly && !asked ? 'properties.noneActive' : 'properties.noneFound')}
         </p>
-      )}
-    </section>
+      ) : null}
+      {GROUPS.map((group) => {
+        const own = shown.filter((row) => row.group === group)
+        if (own.length === 0) return null
+        return (
+          <Group key={group} surface="bare" title={t(`properties.groups.${group}`)}>
+            <Group surface="panel">
+              {own.map((row) => (
+                <PropertyRow
+                  key={row.id}
+                  row={row}
+                  onAct={actions.dispatch}
+                  onClear={() => actions.dispatch(row.clear)}
+                />
+              ))}
+            </Group>
+          </Group>
+        )
+      })}
+      {now.marked && now.nudgeable ? (
+        <Group surface="bare" title={t('properties.scope')}>
+          <Choice
+            size="dense"
+            label={t('properties.scope')}
+            value={now.scope}
+            options={[
+              { value: 'local', label: t('properties.local') },
+              { value: 'global', label: t('properties.global') },
+            ]}
+            onChange={(value) =>
+              actions.dispatch({ type: 'moveScope', scope: value === 'local' ? 'local' : 'global' })
+            }
+          />
+        </Group>
+      ) : null}
+    </div>
   )
 }
 
-export function LowerZoneTabs({
-  properties,
-  onProperties,
-  children,
+const STANDARD = 'standard'
+
+function PropertyRow({
+  row,
+  onAct,
+  onClear,
 }: {
-  properties: boolean
-  onProperties: (on: boolean) => void
-  children: ReactNode
+  row: PropertyLine
+  onAct: (act: EditorAction) => void
+  onClear: () => void
 }) {
   const { t } = useTranslation('editor')
-  const tabs = [
-    { value: 'keyboard', label: t('properties.keyboard') },
-    { value: 'properties', label: t('properties.label') },
-  ] as const
-  const shown = properties ? 'properties' : 'keyboard'
-  return (
-    <Tabs.Root
-      value={shown}
-      onValueChange={(next) => onProperties(next === 'properties')}
-      className="contents"
-    >
-      <div className="flex h-12 shrink-0 items-center bg-zone px-8 shadow-[inset_0_1px_0_var(--color-border),inset_0_-1px_0_var(--color-border)]">
-        <Tabs.List
-          aria-label={t('properties.lowerZone')}
-          className="flex gap-0.5 rounded-control bg-border p-0.5"
-        >
-          {tabs.map(({ value, label }) => (
-            <Tabs.Tab
-              key={value}
-              value={value}
-              className={cn(
-                COARSE_REACH,
-                'relative h-10 rounded-thumb px-4 text-sm font-semibold text-foreground focus-visible:-outline-offset-3 aria-selected:bg-card aria-selected:elevation-thumb',
-              )}
-            >
-              {label}
-            </Tabs.Tab>
-          ))}
-        </Tabs.List>
+  if (row.choices)
+    return (
+      <Row
+        as="static"
+        title={row.label}
+        control={
+          <Picker<string>
+            look="quiet"
+            align="end"
+            label={row.label}
+            value={row.active ? (row.value ?? '') : STANDARD}
+            options={[
+              { value: STANDARD, label: t('properties.standard') },
+              ...row.choices.map(({ value, label }) => ({ value, label })),
+            ]}
+            onChange={(value) => {
+              if (value === STANDARD) {
+                if (row.active) onClear()
+                return
+              }
+              const choice = row.choices?.find((each) => each.value === value)
+              if (choice && !(row.active && value === row.value)) onAct(choice.act)
+            }}
+          />
+        }
+      />
+    )
+  if (row.note !== undefined)
+    return (
+      <div className="flex flex-col gap-1 px-3 py-2">
+        <div className="flex min-h-7 items-center justify-between gap-3 text-base">
+          <span>{row.label}</span>
+          <span className="text-sm text-muted-foreground tabular-nums">{row.note}</span>
+        </div>
+        {row.active ? (
+          <div className="flex flex-wrap gap-2 pb-1">
+            <Button variant="quiet" onClick={onClear}>
+              {t('properties.reset')}
+            </Button>
+            {row.acts?.map((each) => (
+              <Button key={each.label} variant="quiet" onClick={() => onAct(each.act)}>
+                {each.label}
+              </Button>
+            ))}
+          </div>
+        ) : null}
       </div>
-      <ControlsPanel value={shown} className="contents">
-        {children}
-      </ControlsPanel>
-    </Tabs.Root>
-  )
+    )
+  return <Row as="switch" title={row.label} checked={row.active} onCheckedChange={onClear} />
 }

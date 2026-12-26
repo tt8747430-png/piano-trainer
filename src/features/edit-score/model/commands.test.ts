@@ -154,6 +154,26 @@ describe('the undo history', () => {
     expect(commandState('score/undo', store.getState(), page).enabled).toBe(true)
   })
 
+  it('lights either Select or Write, never both', () => {
+    const store = createEditorStore(readDraft(MUSIC), () => undefined)
+    const modes = ['score/select-tool', 'score/note-input'] as const
+    const page = {
+      recording: false,
+      lasso: false,
+    }
+    const lit = () => modes.filter((id) => commandState(id, store.getState(), page).checked)
+    const press = (id: (typeof modes)[number]) => {
+      const command = COMMAND_LIST.find((each) => each.id === id)
+      const does = command && commandDoes(command, 'pointer')
+      if (does && 'edit' in does) store.dispatch(does.edit)
+    }
+    expect(lit()).toEqual(['score/note-input'])
+    press('score/select-tool')
+    expect(lit()).toEqual(['score/select-tool'])
+    press('score/note-input')
+    expect(lit()).toEqual(['score/note-input'])
+  })
+
   it('keeps the labels through undo and redo', () => {
     const store = createEditorStore(readDraft(MUSIC), () => undefined)
     store.dispatch({ type: 'place', tick: 0, layer: 'rh' })

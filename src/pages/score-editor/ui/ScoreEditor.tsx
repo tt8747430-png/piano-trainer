@@ -1,3 +1,4 @@
+import { useFoldKeys } from '@/features/playback'
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -62,7 +63,6 @@ import {
   NotationsZone,
   PaletteSheet,
   NotesZone,
-  LowerZoneTabs,
   PropertiesPanel,
   RecordingBar,
   TakesPage,
@@ -145,7 +145,7 @@ function EditorScreen({
   useStavesFollowDraft()
   const laptop = useMediaQuery(LAPTOP)
   const roomy = useMediaQuery(ROOMY)
-  const { panel: shownPanel, lower }: Partial<EditSearch> = useSearch({ strict: false })
+  const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
   const railPanel: RailPlace = shownPanel ?? 'notation'
   const rail = laptop && !done
@@ -155,6 +155,7 @@ function EditorScreen({
     setNotationsOpen(open)
     if (open && !roomy) setSearch({ panel: 'none' })
   }
+  const { folded: keysFolded } = useFoldKeys()
   const [keysHeight, setKeysHeight] = useState(KEYS_HEIGHT)
   const [exporting, setExporting] = useState(false)
   const [statusBar, setStatusBar] = useState<HTMLDivElement | null>(null)
@@ -364,26 +365,17 @@ function EditorScreen({
               </div>
               {rail ? (
                 <>
-                  <ResizeGrip
-                    orientation="horizontal"
-                    label={t('editor:resize.keys')}
-                    value={keysHeight}
-                    min={KEYS_LEAST}
-                    max={KEYS_MOST}
-                    onChange={setKeysHeight}
-                  />
-                  <LowerZoneTabs
-                    properties={lower === 'properties'}
-                    onProperties={(on) => setSearch({ lower: on ? 'properties' : undefined })}
-                  >
-                    {lower === 'properties' ? (
-                      <div style={{ height: keysHeight }} className="shrink-0">
-                        <PropertiesPanel />
-                      </div>
-                    ) : (
-                      <EditorKeyboard edge="inside" height={keysHeight} />
-                    )}
-                  </LowerZoneTabs>
+                  {keysFolded ? null : (
+                    <ResizeGrip
+                      orientation="horizontal"
+                      label={t('editor:resize.keys')}
+                      value={keysHeight}
+                      min={KEYS_LEAST}
+                      max={KEYS_MOST}
+                      onChange={setKeysHeight}
+                    />
+                  )}
+                  <EditorKeyboard edge="inside" height={keysHeight} />
                 </>
               ) : panel ? (
                 <EditorKeyboard edge="right" />
@@ -404,13 +396,13 @@ function EditorScreen({
       <CommentDialog />
       {rail ? null : (
         <Sheet
-          open={lower === 'properties'}
+          open={shownPanel === 'properties'}
           onOpenChange={(open) => {
-            if (!open) setSearch({ lower: undefined })
+            if (!open) setSearch({ panel: undefined })
           }}
         >
           <SheetContent title={t('editor:properties.label')}>
-            <PropertiesPanel stacked />
+            <PropertiesPanel />
           </SheetContent>
         </Sheet>
       )}

@@ -538,7 +538,8 @@
     "view": "Вид",
     "audio": "Звук",
     "search": "Поиск",
-    "shortcuts": "Клавиши"
+    "shortcuts": "Клавиши",
+    "properties": "Свойства"
   },
   "band": {
     "espressivo": {

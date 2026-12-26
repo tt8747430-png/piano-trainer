@@ -520,7 +520,8 @@
     "view": "View",
     "audio": "Audio",
     "search": "Search",
-    "shortcuts": "Shortcuts"
+    "shortcuts": "Shortcuts",
+    "properties": "Properties"
   },
   "band": {
     "espressivo": {

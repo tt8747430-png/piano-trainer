@@ -854,8 +854,6 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       if (!state.caretShown) return action.on === false ? state : { ...state, caretShown: true }
       if (action.system !== undefined) return moveCaret(state, 'system', action.system, false)
       return action.on === true ? state : { ...state, caretShown: false, waiting: [], struck: null }
-    case 'mouseInput':
-      return { ...state, mouseInput: !state.mouseInput }
     case 'pitchFirst':
       return { ...state, pitchFirst: !state.pitchFirst, waiting: [] }
     case 'restInput':

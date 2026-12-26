@@ -404,7 +404,7 @@ export function useScoreEditor(
         setLasso((on) => !on)
         return true
       case 'properties':
-        setSearch({ lower: 'properties' })
+        setSearch({ panel: 'properties' })
         return true
       case 'transformScale':
       case 'mapPitches':

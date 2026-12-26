@@ -1,14 +1,33 @@
-import { useRef, type KeyboardEvent } from 'react'
+import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, elementsIn, SLOT_HOOK } from '@/shared/lib'
 import { Toolbar } from '@/shared/ui'
 import { useScoreEditorContext } from '@/features/edit-score'
+import { EntryMode } from './EntryMode'
 import { LineKeys } from './LineKeys'
 import { ArticulationKeys } from './MarkKeys'
-import { AccidentalKeys, ToolboxKeys, ValueKeys } from './NoteKeys'
+import {
+  AccidentalKeys,
+  DotKey,
+  GraceKey,
+  RestKey,
+  ScissorsKey,
+  TieKey,
+  TupletsKey,
+  ValueKeys,
+} from './NoteKeys'
 import { PaletteFormContext, PaletteTipSide } from './palette-form'
 
-const RULE = 'col-span-full my-1 h-px bg-hairline'
+function Keys({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h3 aria-hidden className="px-1.5 pb-1 caps">
+        {title}
+      </h3>
+      <div className="grid grid-cols-[repeat(4,2.75rem)] justify-center gap-y-1">{children}</div>
+    </section>
+  )
+}
 
 const PRESSED_BLUE =
   '[&_[aria-pressed=true]]:bg-link! [&_[aria-pressed=true]]:text-background! [&_[aria-pressed=true]]:shadow-none!'
@@ -63,16 +82,6 @@ export function NotesZone() {
       <PaletteTipSide value="right">
         <fieldset disabled={takes.stage !== 'idle'} className="flex min-h-0 shrink-0">
           <Toolbar
-            vertical
-            label={t('palette.notesToolbox')}
-            className={cn(
-              PRESSED_BLUE,
-              'flex w-14 min-h-0 flex-col items-center gap-0.5 overflow-y-auto bg-zone px-1.5 py-2 shadow-[inset_-1px_0_0_var(--color-hairline)] scrollbar-none',
-            )}
-          >
-            <ToolboxKeys />
-          </Toolbar>
-          <Toolbar
             ref={panel}
             {...SLOT_HOOK.on('notes-zone')}
             vertical
@@ -80,18 +89,28 @@ export function NotesZone() {
             onKeyDown={onPanelKey}
             className={cn(
               PRESSED_BLUE,
-              'grid w-30 min-h-0 auto-rows-min grid-cols-[repeat(2,2.75rem)] content-start justify-center gap-0.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-hairline)] scrollbar-none',
+              'flex w-49 min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-hairline)] scrollbar-none',
             )}
           >
-            <ValueKeys />
-            <span aria-hidden className={RULE} />
-            <AccidentalKeys />
-            <span aria-hidden className={RULE} />
-            <div className="col-span-full flex justify-center">
+            <EntryMode />
+            <Keys title={t('entry.lengths')}>
+              <ValueKeys />
+              <DotKey />
+              <RestKey />
+              <TupletsKey upright />
+            </Keys>
+            <Keys title={t('entry.accidentals')}>
+              <AccidentalKeys />
+            </Keys>
+            <Keys title={t('entry.joins')}>
+              <TieKey />
               <LineKeys lines={['slur']} />
-            </div>
-            <span aria-hidden className={RULE} />
-            <ArticulationKeys />
+              <GraceKey />
+              <ScissorsKey />
+            </Keys>
+            <Keys title={t('entry.articulations')}>
+              <ArticulationKeys />
+            </Keys>
           </Toolbar>
         </fieldset>
       </PaletteTipSide>

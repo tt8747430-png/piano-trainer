@@ -280,7 +280,6 @@ const readEditSearch = (raw: Raw): EditSearch => ({
   ...(raw.credits === true ? { credits: true } : {}),
   ...(isStavesParam(raw.staves) ? { staves: raw.staves } : {}),
   ...withPanel(editorPanelOf(raw.panel)),
-  ...(raw.lower === 'properties' ? { lower: 'properties' as const } : {}),
   ...(isLayoutRef(raw.beside) ? { beside: raw.beside } : {}),
   ...(isVersionRef(raw.ver) ? { ver: raw.ver } : {}),
 })

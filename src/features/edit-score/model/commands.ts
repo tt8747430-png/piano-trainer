@@ -1093,7 +1093,7 @@ export const COMMAND_LIST = [
   edit(
     'score/note-input',
     'toolbox.startInput',
-    { type: 'noteInput' },
+    { type: 'noteInput', on: true },
     {
       keysOf: ['score/start-input', 'score/escape'],
       state: (editor) => toggled(editor.caretShown),
@@ -1102,9 +1102,9 @@ export const COMMAND_LIST = [
   edit(
     'score/select-tool',
     'toolbox.select',
-    { type: 'mouseInput' },
+    { type: 'noteInput', on: false },
     {
-      state: (editor) => toggled(!editor.mouseInput),
+      state: (editor) => toggled(!editor.caretShown),
     },
   ),
   edit(

@@ -5,6 +5,7 @@ export const EDITOR_PANELS = [
   'notation',
   'instruments',
   'layout',
+  'properties',
   'audio',
   'none',
 ] as const
@@ -18,7 +19,6 @@ export interface EditSearch {
   readonly credits?: boolean
   readonly staves?: string
   readonly panel?: Exclude<EditorPanel, 'notation'>
-  readonly lower?: 'properties'
   readonly beside?: LayoutRef
   readonly ver?: string
 }

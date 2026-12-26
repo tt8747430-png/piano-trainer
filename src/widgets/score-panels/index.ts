@@ -1,7 +1,7 @@
 export { useEditorStaves, useStavesFollowDraft } from './players/use-editor-staves'
 export { PlayersPanel } from './players/PlayersPanel'
 export { LayoutPanel } from './layout/LayoutPanel'
-export { PropertiesPanel, LowerZoneTabs } from './properties/PropertiesPanel'
+export { PropertiesPanel } from './properties/PropertiesPanel'
 export { useSectionKeys } from './palette/use-section-keys'
 export { NoteInputKeys } from './palette/NoteInputKeys'
 export { PointerTools } from './palette/PointerTools'

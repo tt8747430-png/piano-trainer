@@ -475,7 +475,7 @@ function CreateVoiceKey() {
   )
 }
 
-export function ToolboxKeys() {
+function ToolboxKeys() {
   const bar = use(ToolbarHere)
   return (
     <>
@@ -583,7 +583,7 @@ function CourtesyKey() {
   )
 }
 
-function ScissorsKey() {
+export function ScissorsKey() {
   return (
     <CommandKey command="score/scissors">
       <Scissors aria-hidden className="size-6" />
@@ -710,7 +710,7 @@ export function TupletKey({ num }: { num: TupletCount }) {
   )
 }
 
-function TupletsKey({ upright = false }: { upright?: boolean }) {
+export function TupletsKey({ upright = false }: { upright?: boolean }) {
   const { t } = useTranslation('editor')
   const compound = useEditorState((state) => isCompound(state.draft.meter))
   const on = useShown()?.tuplet !== undefined
@@ -864,7 +864,7 @@ const GRACE_GLYPHS = {
 
 const GRACE_KINDS = ['acciaccatura', 'appoggiatura'] as const satisfies readonly GraceKind[]
 
-function GraceKey() {
+export function GraceKey() {
   const { t } = useTranslation(['editor', 'common'])
   const { actions } = useScoreEditorContext()
   const { label } = useCommand('score/grace')

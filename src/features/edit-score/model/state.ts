@@ -132,7 +132,6 @@ export interface EditorState extends Snapshot {
   readonly insert: boolean
   readonly insertScope: InsertScope
   readonly caretShown: boolean
-  readonly mouseInput: boolean
   readonly pitchFirst: boolean
   readonly waiting: readonly Midi[]
   readonly waitingSince: number
@@ -210,7 +209,6 @@ export type EditorAction =
   | { readonly type: 'insert' }
   | { readonly type: 'insertScope'; readonly scope?: InsertScope }
   | { readonly type: 'noteInput'; readonly on?: boolean; readonly system?: -1 | 1 }
-  | { readonly type: 'mouseInput' }
   | { readonly type: 'pitchFirst' }
   | { readonly type: 'restInput' }
   | { readonly type: 'forceInput' }
@@ -541,7 +539,6 @@ export const initialEditor = (draft: Draft, insert = false): EditorState => ({
   insert,
   insertScope: 'voice',
   caretShown: true,
-  mouseInput: true,
   pitchFirst: false,
   waiting: [],
   waitingSince: 0,

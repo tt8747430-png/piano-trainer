@@ -56,12 +56,10 @@
   },
   "properties": {
     "label": "Properties",
-    "keyboard": "Keyboard",
-    "lowerZone": "Lower zone",
     "search": "Search properties",
     "show": "Show",
     "all": "All",
-    "active": "Active",
+    "active": "Changed",
     "none": "Select a note or a mark to see its properties.",
     "stem": "Stem direction",
     "up": "Up",
@@ -103,11 +101,14 @@
       "accidentals": "Accidentals",
       "beams": "Beams",
       "ties": "Ties"
-    }
+    },
+    "standard": "Standard",
+    "reset": "Reset",
+    "noneActive": "Nothing on this selection is changed yet.",
+    "noneFound": "No property matches."
   },
   "palette": {
     "notationsToolbox": "Notations toolbox",
-    "notesToolbox": "Notes toolbox",
     "notesPanel": "Notes panel",
     "panels": "Panels",
     "popovers": "Popovers",
@@ -1821,5 +1822,25 @@
     "menu": "Divisi",
     "divide": "Divide into {{count}}",
     "unison": "Unison"
+  },
+  "entry": {
+    "mode": "What a click does",
+    "select": "Select",
+    "write": "Write",
+    "options": "Note entry options",
+    "insertInto": "Insert into",
+    "voices": "Voices",
+    "lengths": "Lengths",
+    "accidentals": "Accidentals",
+    "joins": "Ties, slurs, graces",
+    "articulations": "Articulations",
+    "about": {
+      "chords": "Each new note is added to the same chord",
+      "insert": "New notes push the music after them along",
+      "pitchFirst": "Choose the pitch, then its length",
+      "lock": "Notes you re-enter keep their written lengths",
+      "force": "Lengths stay as entered, without splitting into ties",
+      "drag": "Drag along the staff to add notes"
+    }
   }
 }
