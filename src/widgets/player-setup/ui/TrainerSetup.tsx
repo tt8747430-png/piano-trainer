@@ -113,7 +113,7 @@ export function TrainerSetup({
   }
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-6">
+    <div className="flex w-full lg:max-w-2xl flex-col gap-6">
       {lead}
       {drill ? (
         <Choice
