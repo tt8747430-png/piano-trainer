@@ -41,6 +41,7 @@ export function Waveform({
   onSeek,
   onPick,
   onMove,
+  onRemove,
 }: {
   waveform: RecordingWaveform
   points: readonly SyncPoint[]
@@ -51,6 +52,7 @@ export function Waveform({
   onSeek: (at: number) => void
   onPick: (bar: number) => void
   onMove: (point: SyncPoint, at: number) => void
+  onRemove: (point: SyncPoint) => void
 }) {
   const { t } = useTranslation('player')
   const scroller = useRef<HTMLDivElement>(null)
@@ -123,6 +125,10 @@ export function Waveform({
                   onMove(point, timeAt(event.clientX))
               }}
               onKeyDown={(event) => {
+                if (event.key === 'Delete' || event.key === 'Backspace') {
+                  event.preventDefault()
+                  return onRemove(point)
+                }
                 const way = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
                 if (way === 0) return
                 event.preventDefault()

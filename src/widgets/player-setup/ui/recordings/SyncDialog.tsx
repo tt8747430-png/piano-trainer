@@ -37,6 +37,10 @@ export function SyncDialog({
   const next = barToTap(taps, time)
   const chosen = taps.points.find((point) => point.bar === picked)
   const edited = (points: readonly SyncPoint[]) => setTaps({ points, lastTapped: null })
+  const remove = (point: SyncPoint) => {
+    edited(taps.points.filter((each) => each !== point))
+    setPicked(null)
+  }
   const tap = () => {
     const at = playback.now()
     setPicked(barToTap(taps, at))
@@ -80,6 +84,7 @@ export function SyncDialog({
           }}
           onPick={setPicked}
           onMove={(point, at) => edited(withSyncPoint(taps.points, { ...point, at }))}
+          onRemove={remove}
         />
       )}
       <div className="flex items-center gap-3">
@@ -114,10 +119,7 @@ export function SyncDialog({
           type="button"
           variant="quiet"
           disabled={!chosen}
-          onClick={() => {
-            edited(taps.points.filter((point) => point !== chosen))
-            setPicked(null)
-          }}
+          onClick={() => chosen && remove(chosen)}
         >
           {chosen
             ? t('audio.recordings.removeMarker', { bar: barName(chosen.bar) })
