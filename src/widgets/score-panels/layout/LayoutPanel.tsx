@@ -521,17 +521,13 @@ function PageTemplateFields({
         />
       </div>
       <Picker
+        look="bare"
         label={t('layout.pageTemplate')}
         value={templateIdOf(pages, page)}
-        groups={[
-          {
-            label: t('layout.pageTemplate'),
-            options: knownTemplates(pages).map((template) => ({
-              value: template.id,
-              label: nameOf(template),
-            })),
-          },
-        ]}
+        options={knownTemplates(pages).map((template) => ({
+          value: template.id,
+          label: nameOf(template),
+        }))}
         onChange={(template) => onChange(withOverride(pages, page, template))}
       />
       {overrides.length === 0 ? (
@@ -843,7 +839,13 @@ export function LayoutPanel() {
   const spacing = (value: number) => spacingEnd(value) ?? number(value)
   return (
     <div className="flex flex-col gap-4">
-      <Picker label={t('layout.layouts.label')} value={ref} groups={groups} onChange={setOf} />
+      <Picker
+        look="bare"
+        label={t('layout.layouts.label')}
+        value={ref}
+        groups={groups}
+        onChange={setOf}
+      />
       <Group label={t('layout.layouts.label')}>
         <Row
           lead={<Plus aria-hidden className="size-4" />}

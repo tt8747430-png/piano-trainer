@@ -1458,7 +1458,7 @@
     "full": "Recording storage is full. Delete a recording to record another.",
     "nothing": "No notes were played.",
     "none": "No recordings yet",
-    "noneLine": "In the editor, press Record, play your MIDI keyboard, then press Stop. Your recordings appear here.",
+    "noneLine": "Press Record on the MIDI keyboard panel, play, then press Stop. Your recordings appear here.",
     "select": "Select",
     "cancel": "Cancel",
     "selectTitle": "Select recordings",

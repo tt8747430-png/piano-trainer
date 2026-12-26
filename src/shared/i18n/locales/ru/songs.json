@@ -564,10 +564,10 @@
       "twoUp": "{{title}} - 2 на листе",
       "midi": "{{title}} ({{tempo}} уд/мин)"
     },
-    "musicXml": "MusicXML",
+    "musicXml": "MusicXML (.musicxml)",
     "mxl": "Сжатый MusicXML (.mxl)",
     "mscz": "MuseScore (.mscz)",
-    "midi": "MIDI",
+    "midi": "MIDI (.mid)",
     "lyrics": "Текст песни (.txt)",
     "midiAligned": "MIDI по записи",
     "audio": "Аудио (.wav)",

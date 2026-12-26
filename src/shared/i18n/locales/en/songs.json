@@ -536,10 +536,10 @@
       "twoUp": "{{title}} - 2-up",
       "midi": "{{title}} ({{tempo}} BPM)"
     },
-    "musicXml": "MusicXML",
+    "musicXml": "MusicXML (.musicxml)",
     "mxl": "Compressed MusicXML (.mxl)",
     "mscz": "MuseScore (.mscz)",
-    "midi": "MIDI",
+    "midi": "MIDI (.mid)",
     "lyrics": "Lyrics (.txt)",
     "midiAligned": "MIDI, time aligned",
     "audio": "Audio (.wav)",
