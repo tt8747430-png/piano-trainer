@@ -35,3 +35,29 @@ it('stays away while something is dragged', async () => {
   await rests(700)
   expect(page.getByRole('tooltip').query()).toBeNull()
 })
+
+it('stays away when the button already shows every word of it', async () => {
+  await render(
+    <>
+      <HoverTips />
+      <button type="button" title="Key: C">
+        <span>Key</span>
+        <span>C</span>
+        <span className="sr-only">Key: C</span>
+      </button>
+      <button type="button" title="Tempo: 72">
+        <span>72</span>
+        <span className="sr-only">Tempo: 72</span>
+      </button>
+    </>,
+  )
+  const [key, tempo] = page.getByRole('button').elements()
+  const rest = (button: Element | undefined) =>
+    button?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }))
+  rest(key)
+  await rests(600)
+  expect(page.getByRole('tooltip').query()).toBeNull()
+  rest(tempo)
+  await rests(600)
+  expect(page.getByRole('tooltip').query()?.textContent).toBe('Tempo: 72')
+})

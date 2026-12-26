@@ -20,6 +20,27 @@ interface Shown {
   readonly id: number
 }
 
+const wordsOf = (text: string) => text.toLocaleLowerCase().match(/[\p{L}\p{N}\p{M}♭♮♯]+/gu) ?? []
+
+function wordsSeen(control: Element): Set<string> {
+  const seen = new Set<string>()
+  const walk = document.createTreeWalker(control, NodeFilter.SHOW_TEXT)
+  while (walk.nextNode()) {
+    const holder = walk.currentNode.parentElement
+    if (!holder?.checkVisibility() || holder.getBoundingClientRect().width <= 1) continue
+    if (holder.clientWidth > 0 && holder.scrollWidth > holder.clientWidth) continue
+    for (const word of wordsOf(walk.currentNode.textContent ?? '')) seen.add(word)
+  }
+  return seen
+}
+
+function repeats(hint: string, control: Element): boolean {
+  const said = wordsOf(hint)
+  if (said.length === 0) return false
+  const seen = wordsSeen(control)
+  return said.every((word) => seen.has(word))
+}
+
 function tipOf(control: Element): { text: string; name: boolean } | null {
   if (control.closest(OWN_TIP_HOOK.any)) return null
   const title = control.getAttribute('title')
@@ -29,7 +50,7 @@ function tipOf(control: Element): { text: string; name: boolean } | null {
   }
   const hint = TIP_HOOK.read(control)
   const unnamed = !control.textContent.trim()
-  if (hint) return { text: hint, name: unnamed }
+  if (hint) return repeats(hint, control) ? null : { text: hint, name: unnamed }
   const label = control.getAttribute('aria-label')
   return label && unnamed ? { text: label, name: true } : null
 }
