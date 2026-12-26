@@ -114,74 +114,75 @@ export const SheetSection = memo(function SheetSection({
       style={style}
       className={cn('flex min-w-0 flex-col gap-2', isDragging && 'opacity-0')}
     >
-      <div className="flex min-h-11 items-center gap-2 narrow-phone:flex-wrap">
-        <h2 className="flex max-w-40 min-w-0 flex-[0_1_10rem] font-sans narrow-phone:max-w-full narrow-phone:basis-full">
+      <div className="flex items-start gap-2">
+        <div className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-2">
+          <h2 className="flex max-w-full min-w-0 font-sans sm:min-w-40">
+            <ActionMenu
+              label={t('chordPlayer.section')}
+              render={
+                <button
+                  type="button"
+                  className={cn(PILL, 'min-w-0 flex-auto justify-between font-semibold')}
+                />
+              }
+              trigger={<PillValue value={name} />}
+              actions={[
+                ...SHEET_SECTION_KINDS.map((kind) => ({
+                  key: kind,
+                  label: sectionKindName(kind, locale),
+                  group: t('chordPlayer.section'),
+                  checked: kind === section.kind,
+                  onSelect: () => onChange(index, { kind }),
+                })),
+                {
+                  key: 'duplicate',
+                  label: t('chordPlayer.duplicateSection'),
+                  icon: Copy,
+                  hidden: onDuplicate === null,
+                  onSelect: () => onDuplicate?.(index),
+                },
+                {
+                  key: 'delete',
+                  label: t('chordPlayer.deleteSection'),
+                  icon: Trash2,
+                  destructive: true,
+                  onSelect: () => onDelete(index),
+                },
+              ]}
+            />
+          </h2>
           <ActionMenu
-            label={t('chordPlayer.section')}
-            render={
-              <button
-                type="button"
-                className={cn(PILL, 'min-w-0 flex-auto justify-between font-semibold')}
+            label={t('chordPlayer.repeat')}
+            render={<button type="button" className={PILL} />}
+            trigger={
+              <PillValue
+                label={t('chordPlayer.repeat')}
+                value={t('chordPlayer.times', { count: section.repeats })}
               />
             }
-            trigger={<PillValue value={name} />}
-            actions={[
-              ...SHEET_SECTION_KINDS.map((kind) => ({
-                key: kind,
-                label: sectionKindName(kind, locale),
-                group: t('chordPlayer.section'),
-                checked: kind === section.kind,
-                onSelect: () => onChange(index, { kind }),
-              })),
-              {
-                key: 'duplicate',
-                label: t('chordPlayer.duplicateSection'),
-                icon: Copy,
-                hidden: onDuplicate === null,
-                onSelect: () => onDuplicate?.(index),
-              },
-              {
-                key: 'delete',
-                label: t('chordPlayer.deleteSection'),
-                icon: Trash2,
-                destructive: true,
-                onSelect: () => onDelete(index),
-              },
-            ]}
-          />
-        </h2>
-        <ActionMenu
-          label={t('chordPlayer.repeat')}
-          render={<button type="button" className={PILL} />}
-          trigger={
-            <PillValue
-              label={t('chordPlayer.repeat')}
-              value={t('chordPlayer.times', { count: section.repeats })}
-            />
-          }
-          actions={REPEATS.map((repeats) => ({
-            key: String(repeats),
-            label: t('chordPlayer.times', { count: repeats }),
-            group: t('chordPlayer.repeat'),
-            checked: repeats === section.repeats,
-            onSelect: () => onChange(index, { repeats }),
-          }))}
-        />
-        {variations > 1 ? (
-          <ActionMenu
-            label={t('chordPlayer.variationOf')}
-            render={<button type="button" className={PILL} />}
-            trigger={<PillValue value={t('chordPlayer.variationN', { n: section.variation })} />}
-            actions={VARIATIONS.filter((each) => each <= variations).map((variation) => ({
-              key: String(variation),
-              label: t('chordPlayer.variationN', { n: variation }),
-              group: t('chordPlayer.variationOf'),
-              checked: variation === section.variation,
-              onSelect: () => onChange(index, { variation }),
+            actions={REPEATS.map((repeats) => ({
+              key: String(repeats),
+              label: t('chordPlayer.times', { count: repeats }),
+              group: t('chordPlayer.repeat'),
+              checked: repeats === section.repeats,
+              onSelect: () => onChange(index, { repeats }),
             }))}
           />
-        ) : null}
-        <span aria-hidden className="flex-1" />
+          {variations > 1 ? (
+            <ActionMenu
+              label={t('chordPlayer.variationOf')}
+              render={<button type="button" className={PILL} />}
+              trigger={<PillValue value={t('chordPlayer.variationN', { n: section.variation })} />}
+              actions={VARIATIONS.filter((each) => each <= variations).map((variation) => ({
+                key: String(variation),
+                label: t('chordPlayer.variationN', { n: variation }),
+                group: t('chordPlayer.variationOf'),
+                checked: variation === section.variation,
+                onSelect: () => onChange(index, { variation }),
+              }))}
+            />
+          ) : null}
+        </div>
         <DragHandle
           label={t('chordPlayer.drag', { name })}
           ref={setActivatorNodeRef}
