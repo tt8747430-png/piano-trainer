@@ -166,7 +166,7 @@
     "right": "Correct",
     "averageTime": "Average time",
     "seconds": "{{seconds}} s",
-    "bestStreak": "Best run",
+    "bestStreak": "Most in a row",
     "noneMissed": "None missed",
     "again": "Again",
     "cards": "Cards",
@@ -325,7 +325,7 @@
   "tally": {
     "right": "{{count}} correct",
     "wrong": "{{count}} wrong",
-    "run": "Run {{count}}"
+    "run": "{{count}} in a row"
   },
   "why": {
     "chord": "{{notes}} is the {{quality}} on {{root}}: {{formula}}",

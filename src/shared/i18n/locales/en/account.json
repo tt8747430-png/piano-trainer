@@ -54,7 +54,7 @@
       "lockedTier": "Locked",
       "you": "You: {{have}}",
       "ways": {
-        "streak": "Practise on days in a row. Your longest run counts.",
+        "streak": "Practise on days in a row. Your longest streak counts.",
         "repertoire": "Mark a song Learned on its page in Songs.",
         "lessons": "Finish lessons in Learn.",
         "scales": "Play a key’s chords in the Player: each of the 24 keys counts once.",
