@@ -40,10 +40,11 @@ export function PlayingSection({
   children?: ReactNode
 }) {
   const { t } = useTranslation('player')
-  if (swing === null && Children.toArray(children).length === 0) return null
+  const field = swing === null ? null : <SwingField swing={swing} onSwing={onSwing} />
+  if (Children.toArray(children).length === 0) return field
   return (
     <Group surface="bare" title={t('playing')} className="gap-5">
-      {swing === null ? null : <SwingField swing={swing} onSwing={onSwing} />}
+      {field}
       {children}
     </Group>
   )
