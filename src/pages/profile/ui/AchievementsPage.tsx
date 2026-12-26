@@ -52,7 +52,7 @@ export function AchievementsPage() {
           </dl>
         </section>
         <section aria-labelledby={milestonesId} className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-baseline justify-between gap-x-3 large-text:flex-wrap">
             <h2 id={milestonesId} className="font-sans text-xl font-bold">
               {t('profile.achievements.milestones')}
             </h2>

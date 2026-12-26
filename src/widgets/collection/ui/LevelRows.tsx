@@ -12,7 +12,7 @@ function LevelRing({ n, share }: { n: number; share: number }) {
   return (
     <span
       aria-hidden
-      className="grid size-11 shrink-0 place-items-center rounded-pill"
+      className="grid size-11 shrink-0 place-items-center rounded-pill large-text:hidden"
       style={{
         background: `conic-gradient(var(--color-learned) ${Math.round(share * 100)}%, var(--color-hairline) 0)`,
       }}

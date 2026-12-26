@@ -13,7 +13,9 @@ export function Byline({ entry }: { entry: PublicEntry }) {
       <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="byline" />
       <span className="flex min-w-0 flex-col">
         <span className="text-sm text-muted-foreground">{t('explore.sharedBy')}</span>
-        <span className="truncate font-semibold">{author}</span>
+        <span className="truncate font-semibold large-text:wrap-break-word large-text:whitespace-normal">
+          {author}
+        </span>
       </span>
       <span className="ml-auto flex shrink-0 items-center gap-3 text-sm font-semibold text-muted-foreground">
         <SavesCount count={entry.saves} />

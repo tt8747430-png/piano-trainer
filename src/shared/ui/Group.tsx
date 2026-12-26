@@ -147,11 +147,11 @@ export function Group({
         className={root}
         data-setting={setting}
       >
-        <div data-slot="group-head" className="flex items-center gap-2">
+        <div data-slot="group-head" className="flex items-center gap-2 large-text:flex-wrap">
           <Heading
             id={headingId}
             data-slot="group-heading"
-            className={cn('min-w-0 flex-1', HEADING[level])}
+            className={cn('min-w-0 flex-1 large-text:flex-auto', HEADING[level])}
           >
             <Collapsible.Trigger className="group/fold -mx-2 flex min-h-12 w-[calc(100%+1rem)] items-center gap-2 rounded-control px-2 text-start focus-visible:-outline-offset-3">
               {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : null}

@@ -11,13 +11,13 @@ const MEDAL: Readonly<Record<Tier, string>> = {
 }
 
 const SIZE = {
-  row: 'size-11 shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)] [&_svg]:size-5',
+  row: 'size-11 large-text:hidden shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)] [&_svg]:size-5',
   tier: 'size-9 shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)] [&_svg]:size-4',
   hero: 'size-22 shadow-[inset_0_0_0_5px_rgb(255_255_255/0.45)] [&_svg]:size-10',
 } as const
 
 const TILE = {
-  row: 'size-11 rounded-control [&_svg]:size-5',
+  row: 'size-11 large-text:hidden rounded-control [&_svg]:size-5',
   hero: 'size-22 rounded-sheet [&_svg]:size-10',
 } as const
 

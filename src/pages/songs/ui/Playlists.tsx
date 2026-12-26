@@ -15,6 +15,8 @@ const isCoverPaint = isOneOf(COVER_PAINTS)
 
 const ROW = 'min-h-18 gap-4 px-3 py-2 hover:bg-muted/60'
 
+const COVER = 'size-14 large-text:hidden'
+
 const CARD = 'card min-h-19 gap-3 p-2.5 hover:bg-muted/60 [&>svg]:hidden'
 
 function Face({ cover, name, line }: { cover: ReactNode; name: string; line: string }) {
@@ -25,7 +27,9 @@ function Face({ cover, name, line }: { cover: ReactNode; name: string; line: str
         <span className="line-clamp-2 text-base/snug font-semibold wrap-break-word hyphens-long-words">
           {name}
         </span>
-        <span className="truncate text-sm/[normal] text-muted-foreground">{line}</span>
+        <span className="truncate text-sm/[normal] text-muted-foreground large-text:whitespace-normal">
+          {line}
+        </span>
       </span>
       <OpensMark />
     </>
@@ -64,7 +68,7 @@ function PlaylistRow({
             <PlaylistCover
               paint={playlist.look.paint}
               songs={useFirstSongs(playlist.items)}
-              className="size-14"
+              className={COVER}
             />
           }
           name={nameOf(playlist)}
@@ -87,7 +91,6 @@ export function Playlists({ page, look = 'rows' }: { page: LibraryPage; look?: '
     'flex min-w-0 flex-1 items-center text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3',
     look === 'grid' ? CARD : ROW,
   )
-  const cover = 'size-14'
   return (
     <ul
       className={
@@ -99,7 +102,7 @@ export function Playlists({ page, look = 'rows' }: { page: LibraryPage; look?: '
       <li className="flex min-w-0">
         <Link to="/songs/all" search={{ favourites: true }} className={row}>
           <Face
-            cover={<PlaylistCover paint="heart" className={cover} />}
+            cover={<PlaylistCover paint="heart" className={COVER} />}
             name={t('places.favourites')}
             line={favouritesLine}
           />
@@ -126,7 +129,7 @@ export function Playlists({ page, look = 'rows' }: { page: LibraryPage; look?: '
                     paint={isCoverPaint(playlist.paint) ? playlist.paint : 'grass'}
                     songs={songs}
                     face={playlist.ownerName}
-                    className={cover}
+                    className={COVER}
                   />
                 }
                 name={playlist.name}
@@ -149,7 +152,7 @@ export function Playlists({ page, look = 'rows' }: { page: LibraryPage; look?: '
                   'grid shrink-0 place-items-center rounded-thumb',
                   PAINT.sky.fill,
                   PAINT.sky.ink,
-                  cover,
+                  COVER,
                 )}
               >
                 <Users className="size-7" />
