@@ -8,14 +8,18 @@ import { useMediaQuery } from '@/shared/lib/use-media-query'
 import { LazyScoreView } from '@/shared/ui'
 import { elementIn, elementsIn, LAPTOP } from '@/shared/lib'
 
+const LAPTOP_UNIT = 1.75
+const PHONE_UNIT = 1.5
+const LEAST_UNIT = 1.3
 const INSET = 14
+const PHONE_END = 2
 const CLEF = 54
 const SLOT = 86
 const BRACE = 20
 const NUMBER_ROOM = 1.9
 const ADD_AT = 28
 const NAME_INSET = 3
-const ADD_ROOM = 56
+const ADD_ROOM = 46
 const END_ROOM = 20
 const VEROVIO_FOOT = 6
 const VEROVIO_HEAD = 12
@@ -67,22 +71,30 @@ export function ChordSheet({
     [chords],
   )
   const several = chords.length > 1
-  const unit = useMediaQuery(LAPTOP) ? 1.75 : 1.5
+  const laptop = useMediaQuery(LAPTOP)
   const section = useRef<HTMLElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  const [room, setRoom] = useState(0)
+  const [across, setAcross] = useState(0)
   const [marks, setMarks] = useState<readonly HeadMark[]>([])
   const [bars, setBars] = useState<readonly BarPlace[]>([])
   const [empty, setEmpty] = useState<EmptyBar | null>(null)
   const braced = chords.some(({ placed }) => placed.lh.length > 0)
-  const engraved = ((braced ? BRACE : 0) + CLEF + chords.length * SLOT) * unit
-  const width = Math.max(room, engraved + (onAdd ? ADD_ROOM : END_ROOM) * unit)
+  const opening = (braced ? BRACE : 0) + CLEF
+  const after = onAdd ? ADD_ROOM : END_ROOM
+  const before = braced && !laptop ? 0 : INSET
+  const end = laptop ? INSET : PHONE_END
+  const oneChord = before + opening + SLOT + after + end
+  const unit = laptop
+    ? LAPTOP_UNIT
+    : Math.max(LEAST_UNIT, Math.min(PHONE_UNIT, (across || Infinity) / oneChord))
+  const engraved = (opening + chords.length * SLOT) * unit
+  const width = Math.max(across - (before + end) * unit, engraved + after * unit)
   useLayoutEffect(() => {
     const box = section.current
     const staff = scroller.current
     if (!box || !staff) return
     const place = () => {
-      setRoom(box.clientWidth - 2 * INSET * unit)
+      setAcross(box.clientWidth)
       const measures = elementsIn(staff, 'g.measure', SVGGElement)
       measures.forEach((measure, i) => measure.toggleAttribute('data-chosen', i === at))
       measures.forEach((measure, i) => {
@@ -131,12 +143,12 @@ export function ChordSheet({
         <div
           className="relative"
           style={{
-            width: width + 2 * INSET * unit,
-            paddingInline: INSET * unit,
+            width: width + (before + end) * unit,
+            paddingInline: `${before * unit}px ${end * unit}px`,
             paddingTop: NAMES_ROW - VEROVIO_HEAD * unit,
           }}
         >
-          {room > 0 ? (
+          {across > 0 ? (
             <div style={{ marginBottom: -VEROVIO_FOOT * unit }}>
               <LazyScoreView score={score} scale={unit} fill={engraved} />
             </div>
@@ -144,7 +156,7 @@ export function ChordSheet({
           {empty ? (
             <div
               className="absolute inset-y-0"
-              style={{ left: empty.left, width: width + INSET * unit - empty.left }}
+              style={{ left: empty.left, width: width + before * unit - empty.left }}
             >
               {empty.staves.map((lines, s) => (
                 <span key={s}>

@@ -69,3 +69,36 @@ it.each([note('C'), note('F', 1)])(
     await expect.poll(clearance, { timeout: 8000 }).toBeGreaterThan(6)
   },
 )
+
+it.each([304, 319, 346])(
+  'shows one chord and its + whole in a phone card %i wide',
+  async (width) => {
+    await i18n.changeLanguage('en')
+    await page.viewport(402, 874)
+    const { chord, placed, fingers } = viewChord({
+      root: noteParam(note('F', 1)),
+      ...qualityParams('maj7'),
+      voicing: 'close',
+      inversion: 0,
+      hands: 'both',
+    })
+    await render(
+      <div style={{ width }}>
+        <ChordSheet
+          chords={[{ placed, fingers, symbol: writtenSymbol(chord) }]}
+          at={0}
+          onPick={nothing}
+          onName={nothing}
+          onAdd={nothing}
+        />
+      </div>,
+    )
+    const staff = page.getByRole('region')
+    await expect.element(staff.getByRole('button', { name: 'Add a chord' })).toBeVisible()
+    const beyond = () => {
+      const scroller = staff.element().firstElementChild
+      return scroller ? scroller.scrollWidth - scroller.clientWidth : null
+    }
+    await expect.poll(beyond).toBe(0)
+  },
+)
