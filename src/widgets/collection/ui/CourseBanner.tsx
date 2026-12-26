@@ -1,14 +1,15 @@
 import { cn } from '@/shared/lib'
 
 const NOTES = [0, 1, 2, 3, 4, 5, 6] as const
+const LINES_REACH = 2000
 
 export function CourseBanner({ fill, ink }: { fill: string; ink: string }) {
   return (
     <div aria-hidden className={cn('h-33 overflow-hidden rounded-card picture-edge', fill, ink)}>
-      <svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice" className="size-full">
+      <svg viewBox="42 26 340 80" className="size-full overflow-visible">
         <g className="stroke-current opacity-45" strokeWidth={1.6}>
           {[0, 1, 2, 3, 4].map((i) => (
-            <line key={i} x1={0} x2={400} y1={44 + i * 11} y2={44 + i * 11} />
+            <line key={i} x1={-LINES_REACH} x2={LINES_REACH} y1={44 + i * 11} y2={44 + i * 11} />
           ))}
         </g>
         {NOTES.map((i) => {
