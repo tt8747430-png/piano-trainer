@@ -10,7 +10,7 @@ import {
   Said,
   ScreenHeader,
 } from '@/shared/ui'
-import { Link, useNavigate, useParams } from '@tanstack/react-router'
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +20,7 @@ import { readSharedEntries, useGroupsData } from '@/features/share'
 import { PlaylistCover } from '@/widgets/item-head'
 import { PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 import { useLocale } from '@/shared/i18n'
-import { cn, isOneOf, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { cn, isOneOf, LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { GroupsState } from './GroupsState'
 import { SharedSongs } from './SharedSongs'
@@ -34,6 +34,8 @@ export function SharedPlaylistPage() {
   const navigate = useNavigate()
   const port = useGroups()
   const { sharedId } = useParams({ from: '/shell/songs/shared-playlists/$sharedId' })
+  const { q } = useSearch({ from: '/shell/songs/shared-playlists/$sharedId' })
+  const setSearch = useSetSearch<{ readonly q: string }>()
   const { data, reload } = useGroupsData()
   const [asking, setAsking] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -124,6 +126,15 @@ export function SharedPlaylistPage() {
       </div>
     </div>
   )
+  const songs = (
+    <SharedSongs
+      label={playlist.name}
+      entries={entries}
+      actionsOf={viewerActions}
+      query={q}
+      onQuery={(next) => setSearch({ q: next })}
+    />
+  )
   const stopping = (
     <>
       {playlist.mine ? (
@@ -150,7 +161,7 @@ export function SharedPlaylistPage() {
       />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
-      <SharedSongs label={playlist.name} entries={entries} actionsOf={viewerActions} />
+      {songs}
       {stopping}
       <MoveSheet
         moving={adding ? { songs: [adding.id], playlists: [] } : null}
@@ -163,7 +174,7 @@ export function SharedPlaylistPage() {
       <ScreenHeader title={playlist.name} large back={<BackButton />} />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
-      <SharedSongs label={playlist.name} entries={entries} actionsOf={viewerActions} />
+      {songs}
       {stopping}
     </div>
   )

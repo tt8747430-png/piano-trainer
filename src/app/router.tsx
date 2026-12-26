@@ -430,6 +430,7 @@ const groupRoute = createRoute({
 const sharedPlaylistRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/shared-playlists/$sharedId',
+  ...searchSearch,
   component: lazyRouteComponent(groupsScreens, 'SharedPlaylistPage'),
 })
 const sharedSongRoute = createRoute({
