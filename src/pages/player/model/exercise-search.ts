@@ -20,6 +20,26 @@ export const exerciseView = (exercise: Exercise, search: ExerciseSearch): Practi
   swing: search.swing ?? exercise.swing,
 })
 
+type EveryParam = { readonly [K in keyof Required<ExerciseParams>]: ExerciseParams[K] }
+
+export const exerciseParams = (search: ExerciseSearch): EveryParam => ({
+  root: search.root,
+  kind: search.kind,
+  octaves: search.octaves,
+  start: search.start,
+  fingering: search.fingering,
+  quality: search.quality,
+  inversion: search.inversion,
+  figure: search.figure,
+  voicing: search.voicing,
+  from: search.from,
+  tonality: search.tonality,
+  hanon: search.hanon,
+  rhythm: search.rhythm,
+  rhOctave: search.rhOctave,
+  lhOctave: search.lhOctave,
+})
+
 export const viewPatch = (
   exercise: Exercise,
   patch: Partial<PracticeView>,
@@ -49,6 +69,7 @@ export function exercisePatch(exercise: Exercise, change: ExerciseChange): Parti
     ...('from' in change && { from: unlessOwn(change.from, own.from) }),
     ...('tonality' in change && { tonality: unlessOwn(change.tonality, own.tonality) }),
     ...('hanon' in change && { hanon: unlessOwn(change.hanon, own.hanon) }),
+    ...('rhythm' in change && { rhythm: unlessOwn(change.rhythm, own.rhythm) }),
     ...('rhOctave' in change && { rhOctave: change.rhOctave }),
     ...('lhOctave' in change && { lhOctave: change.lhOctave }),
   }

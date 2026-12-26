@@ -13,6 +13,7 @@ import { keepTempo, arrangeExercise } from '@/features/playback'
 import { useShallowStable } from '@/shared/lib'
 import { usePracticePlayer, type PracticeView } from '@/widgets/player'
 import {
+  exerciseParams,
   exercisePatch,
   exerciseView,
   viewPatch,
@@ -26,20 +27,7 @@ export function useExercisePlayer(
   search: ExerciseSearch,
   setSearch: (patch: Partial<ExerciseSearch>) => void,
 ): PlayerOf<ExerciseChoice, ExerciseChange> & { readonly view: PracticeView } {
-  const params = useShallowStable({
-    root: search.root,
-    kind: search.kind,
-    octaves: search.octaves,
-    start: search.start,
-    fingering: search.fingering,
-    quality: search.quality,
-    inversion: search.inversion,
-    figure: search.figure,
-    voicing: search.voicing,
-    from: search.from,
-    tonality: search.tonality,
-    hanon: search.hanon,
-  })
+  const params = useShallowStable(exerciseParams(search))
   const choice = useMemo(() => exerciseChoice(exercise, params), [exercise, params])
   const performance = useMemo(
     () => arrangeExercise(exercise.drill, choice),
