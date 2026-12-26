@@ -79,6 +79,7 @@ export function IntervalExplorer({
         <IntervalHero
           name={chosen}
           score={score}
+          highest={low + (compound ? 24 : 12)}
           playing={playback.playing === chosen}
           onPlay={() => play(chosen)}
         />
