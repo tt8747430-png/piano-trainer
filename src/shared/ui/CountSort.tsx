@@ -77,7 +77,7 @@ export function SortMenu<Sort extends string, Way extends string = never>({
           <ArrowUpDown aria-hidden className={head ? 'size-3.5' : 'size-4.5'} />
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-57.5">
+      <DropdownMenuContent align="end" className="w-57.5 max-w-[calc(100vw-2rem)]">
         <SortChoices value={sort} options={sorts} onChoose={onSort} />
         {ways ? (
           <>

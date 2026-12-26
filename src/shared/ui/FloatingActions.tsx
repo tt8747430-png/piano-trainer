@@ -265,7 +265,7 @@ export function SpeedDial({
             inert={!open}
             data-closing={!open || undefined}
             className={cn(
-              'dial-card absolute bottom-full mb-4 flex w-max min-w-50 max-w-[calc(100vw-2*var(--gutter))] flex-col gap-0.5 glass-menu rounded-menu p-1.5',
+              'dial-card absolute bottom-full mb-4 flex w-max min-w-[min(12.5rem,calc(100vw-2*var(--gutter)))] max-w-[calc(100vw-2*var(--gutter))] flex-col gap-0.5 glass-menu rounded-menu p-1.5',
               DIAL_ALIGN,
               DIAL_SIDEWAYS,
               DIAL_ASIDE,
@@ -299,7 +299,7 @@ export function SpeedDialAction({
   const named = { 'aria-label': label, 'aria-describedby': detail ? detailId : undefined }
   const look = cn(
     'w-full justify-start gap-3 rounded-thumb pr-4 pl-2 text-left text-base font-medium text-foreground transition-colors active:bg-muted',
-    detail ? 'h-auto min-h-14 py-2' : 'h-12',
+    detail ? 'h-auto min-h-14 py-2' : 'h-12 large-text:h-auto large-text:min-h-12 large-text:py-1',
   )
   const choose = () => {
     onClick?.()
@@ -309,7 +309,9 @@ export function SpeedDialAction({
     <>
       <KindTile icon={Icon} />
       <span className="flex min-w-0 flex-col">
-        <span className="truncate">{label}</span>
+        <span className="truncate large-text:leading-snug large-text:whitespace-normal">
+          {label}
+        </span>
         {detail ? (
           <span id={detailId} className="truncate text-sm font-normal text-muted-foreground">
             {detail}

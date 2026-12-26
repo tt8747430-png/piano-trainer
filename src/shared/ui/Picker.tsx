@@ -65,7 +65,7 @@ type PickerProps<V extends OptionValue> = PanelPicker | OnePicker<V> | ManyPicke
 
 const TRIGGER: Record<PickerLook, string> = {
   field:
-    'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
+    'narrow-phone:button-wraps large-text:flex-wrap large-text:gap-y-0 h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
   bare: 'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
   quiet:
     'h-10 gap-1 rounded-control ps-3 pe-2 text-subhead hover:bg-muted data-popup-open:bg-muted pointer-coarse:h-11',
@@ -137,7 +137,10 @@ function Shell({
   const face = (
     <>
       {shown ? (
-        <span aria-hidden className="text-muted-foreground">
+        <span
+          aria-hidden
+          className="text-muted-foreground large-text:basis-full large-text:text-start"
+        >
           {label}
         </span>
       ) : null}

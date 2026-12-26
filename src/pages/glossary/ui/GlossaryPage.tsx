@@ -27,7 +27,7 @@ export function GlossaryPage() {
           {t('glossary.none')}
         </p>
       ) : (
-        <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_2.5rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 lg:grid-cols-[minmax(0,1fr)_2.5rem]">
           <nav
             aria-label={t('glossary.letters')}
             className="sticky top-0 z-10 -mx-gutter flex overflow-x-auto bg-background/90 px-gutter py-2 backdrop-blur [scroll-target-group:auto] [scrollbar-width:none] lg:order-2 lg:mx-0 lg:h-fit lg:max-h-[calc(100dvh-11rem)] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:px-0 lg:top-24"
@@ -77,7 +77,7 @@ export function GlossaryPage() {
                           </span>
                         ) : null}
                       </dt>
-                      <dd className="max-w-[60ch] text-lg/[1.5] text-pretty">
+                      <dd className="max-w-[60ch] text-lg/[1.5] text-pretty wrap-break-word hyphens-long-words">
                         {unbroken(term.meaning)}
                       </dd>
                     </div>

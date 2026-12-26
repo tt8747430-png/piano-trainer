@@ -172,7 +172,7 @@ export function ActionMenu({
         align={align}
         className={cn(
           'w-auto max-w-[min(20rem,calc(100vw-2rem))] overscroll-contain',
-          wide ? 'min-w-70' : 'min-w-60',
+          wide ? 'min-w-[min(17.5rem,calc(100vw-2rem))]' : 'min-w-[min(15rem,calc(100vw-2rem))]',
         )}
       >
         {grouped(kept)}

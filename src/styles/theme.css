@@ -334,7 +334,7 @@
 }
 @utility subject-title {
   min-width: 0;
-  hyphens: auto;
+  @apply hyphens-long-words;
   overflow-wrap: break-word;
   font-family: var(--font-display);
   font-size: 2.25rem;
