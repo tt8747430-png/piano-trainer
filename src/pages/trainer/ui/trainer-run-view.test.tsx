@@ -13,6 +13,7 @@ import { checkPlan } from '@/features/trainer'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { ServicesProvider } from '@/shared/lib/services'
+import { FloatingHost } from '@/shared/ui'
 import '@/styles/index.css'
 import { TrainerRunView } from './TrainerRunView'
 
@@ -30,12 +31,14 @@ it('counts a review by the questions missed, not by the run before it', async ()
       >
         <SettingsStoreProvider store={createSettingsStore()}>
           <ProgressStoreProvider store={createProgressStore()}>
-            <TrainerRunView
-              asks={plan.asks}
-              rounds={10}
-              runKey="trainer:chords"
-              onDone={() => undefined}
-            />
+            <FloatingHost screen="trainer">
+              <TrainerRunView
+                asks={plan.asks}
+                rounds={10}
+                runKey="trainer:chords"
+                onDone={() => undefined}
+              />
+            </FloatingHost>
           </ProgressStoreProvider>
         </SettingsStoreProvider>
       </ServicesProvider>
