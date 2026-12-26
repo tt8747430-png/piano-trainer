@@ -28,7 +28,9 @@ const SIGN_GAP = 200
 function afterSigns(staff: Element): number {
   const lines = linesOf(staff)
   const space = (lines.bottom - lines.top) / 4
-  const signs = [...staff.querySelectorAll('g.clef use, g.keySig use, g.meterSig use')]
+  const signs = [
+    ...staff.querySelectorAll('g.clef:not([id^="clef-"]) use, g.keySig use, g.meterSig use'),
+  ]
   return Math.max(lines.from, union(signs.map((sign) => glyphBox(sign, space)))?.right ?? 0)
 }
 

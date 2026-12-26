@@ -1,4 +1,4 @@
-import type { StaffId } from '@/shared/lib/notation'
+import { clefBarOf, type StaffId } from '@/shared/lib/notation'
 import type { Extent, Sign, SignKind } from '../layout'
 import { glyphBox, union } from './svg-glyphs'
 
@@ -26,11 +26,16 @@ export function signsOf(
       const found = KINDS.flatMap(([kind, name]) =>
         [...group.querySelectorAll(`g.${name}`)].flatMap((sign) => {
           const box = union([...sign.querySelectorAll('use')].map((use) => glyphBox(use, space)))
-          return box ? [{ kind, staff, measure: index, ...at(box) }] : []
+          if (!box) return []
+          const changed = clefBarOf(sign.id)
+          return [{ kind, staff, measure: changed ?? index, change: changed !== null, ...at(box) }]
         }),
       )
       signs.push(
-        ...found.filter((sign) => sign.left < notesAt(index)).sort((a, b) => a.left - b.left),
+        ...found
+          .filter((sign) => sign.change || sign.left < notesAt(index))
+          .sort((a, b) => a.left - b.left)
+          .map(({ change: _, ...sign }) => sign),
       )
     })
   }

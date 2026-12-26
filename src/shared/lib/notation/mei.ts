@@ -84,6 +84,7 @@ import {
 import { runningHeads, type PageHeads } from './running-heads'
 import {
   barMarkId,
+  clefId,
   changeLabelId,
   chordId,
   featherBeamId,
@@ -829,7 +830,11 @@ class Writer {
 
   measure(measure: Measure, index: number, resting = 0): () => string {
     this.index = index
-    const before = this.score.measures[index - 1]
+    const next = index + Math.max(resting, 1)
+    const after =
+      next < (this.options.bars?.to ?? this.score.measures.length)
+        ? this.score.measures[next]
+        : undefined
     const last = (resting > 1 && this.score.measures[index + resting - 1]) || measure
     const sign: BarSign | null =
       resting > 1
@@ -847,16 +852,16 @@ class Writer {
     this.stamp = at
     const ossia = sign ? new Map<StaffId, string>() : this.ossia(measure, index, controls)
     const staves = this.staves.map((staff) => {
+      const n = this.number(staff)
       const clef =
-        before && clefIn(before, staff) !== clefIn(measure, staff)
-          ? `<clef ${clefAttrs(clefIn(measure, staff), '')}/>`
+        after && clefIn(last, staff) !== clefIn(after, staff)
+          ? `<clef xml:id="${clefId(next, n)}" ${clefAttrs(clefIn(after, staff), '')}/>`
           : ''
       if (sign) {
-        const n = this.number(staff)
         const drawn = sign.element
           ? `<${sign.element} xml:id="${barMarkId(index, sign.kind)}-${n}"/>`
           : ''
-        return `<staff n="${n}"><layer n="1">${clef}${drawn}</layer></staff>`
+        return `<staff n="${n}"><layer n="1">${drawn}${clef}</layer></staff>`
       }
       const layers = (measure.staves[staff] ?? []).map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
@@ -864,9 +869,9 @@ class Writer {
         const events = isBarRest(voice.events, measure, this.score.meter)
           ? this.barRest(voice.events, layer, controls)
           : this.layer(voice.events, measure, layer, stem, controls)
-        return `${layerOpen(layer.n)}${v === 0 ? clef : ''}${events}</layer>`
+        return `${layerOpen(layer.n)}${events}${v === 0 ? clef : ''}</layer>`
       })
-      const written = `<staff n="${this.number(staff)}">${layers.join('') || '<layer n="1"/>'}</staff>`
+      const written = `<staff n="${n}">${layers.join('') || `<layer n="1">${clef}</layer>`}</staff>`
       const over = ossia.get(staff)
       return over ? `<ossia>${over}${written}</ossia>` : written
     })

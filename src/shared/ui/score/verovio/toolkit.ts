@@ -116,6 +116,9 @@ const THINNEST_SLUR = 0.2
 const FLAT_SLUR_CURVE = 0.4
 const BEAM_SLOPE = 10
 
+const UNDER_HEAD = 6
+const OVER_CHORDS = 2
+
 function pageOptions(page: PageSetup): Record<string, unknown> {
   const mm = (value: number) => Math.round(value * PER_MM)
   const unit = (page.staffMm * PER_MM) / 8
@@ -139,6 +142,8 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     mnumInterval: BAR_NUMBER_INTERVAL[page.barNumbers],
     minLastJustification: page.stretchLastPast,
     header: 'encoded',
+    bottomMarginHeader: UNDER_HEAD,
+    topMarginHarm: OVER_CHORDS,
     footer: 'encoded',
     svgViewBox: true,
     svgRemoveXlink: true,

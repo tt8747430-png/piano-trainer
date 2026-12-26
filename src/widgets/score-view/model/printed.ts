@@ -77,7 +77,7 @@ export function signTargets(
     const after = signs[index + 1]
     const left = beside(before)
       ? (before.right + sign.left) / 2
-      : Math.max(measure.x, sign.left - REACH)
+      : Math.max(Math.min(measure.x, sign.left), sign.left - REACH)
     const right = beside(after)
       ? (sign.right + after.left) / 2
       : Math.max(sign.right, Math.min(sign.right + REACH, measure.notes - REACH))

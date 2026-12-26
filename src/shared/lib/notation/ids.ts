@@ -44,6 +44,13 @@ export const changeLabelId = (measure: number, kind: string, nth: number): strin
 export const barMarkId = (measure: number, kind: BarMarkKind, nth = 0): string =>
   `bm-${measure}-${kind}${nth > 0 ? `-${nth}` : ''}`
 
+const CLEF_PREFIX = 'clef'
+export const clefId = (bar: number, staff: number): string => `${CLEF_PREFIX}-${bar}-${staff}`
+export const clefBarOf = (id: string): number | null => {
+  const [prefix, bar] = id.split('-')
+  return prefix === CLEF_PREFIX && bar !== undefined ? Number(bar) : null
+}
+
 export const TUPLET_PREFIX = 'tu'
 export const tupletId = (staff: StaffId, tick: number, layer: number, num: number): string =>
   `${TUPLET_PREFIX}-${staff}-${layer}-${tick}-${num}`

@@ -1,0 +1,36 @@
+import { expect, it } from 'vitest'
+import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { scoreToMei } from './mei'
+import { notate } from './notate'
+import type { Score } from './types'
+
+const BAR = 4 * TICKS_PER_BEAT
+
+const threeBars = (): Score => {
+  const score = notate({
+    key: { tonic: { letter: 'C', accidental: 0 }, minor: false },
+    meter: '4/4',
+    bars: [0, 1, 2].map((bar) => ({ startTick: bar * BAR, beats: 4 })),
+    notes: [],
+    chords: [],
+  })
+  return {
+    ...score,
+    measures: score.measures.map((measure, bar) =>
+      bar > 0 ? { ...measure, clefs: { bass: 'treble' as const } } : measure,
+    ),
+  }
+}
+
+const barOf = (mei: string, bar: number) =>
+  new RegExp(`<measure xml:id="m-${bar}".*?</measure>`, 's').exec(mei)?.[0] ?? ''
+
+it('writes a clef change at the end of the bar before it, so a new line opens in the new clef', () => {
+  const mei = scoreToMei(threeBars(), { systemStarts: [1] })
+  expect(barOf(mei, 0)).toMatch(/<clef xml:id="clef-1-2"[^>]*\/><\/layer>/)
+  expect(barOf(mei, 1)).not.toContain('<clef')
+})
+
+it('leaves out a change that comes after the last bar drawn', () => {
+  expect(scoreToMei(threeBars(), { bars: { from: 0, to: 1 } })).not.toContain('<clef ')
+})
