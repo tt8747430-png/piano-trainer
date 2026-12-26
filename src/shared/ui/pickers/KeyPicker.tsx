@@ -12,6 +12,7 @@ export function KeyPicker({
   bare,
   trigger,
   className,
+  oneMode = false,
 }: {
   value: Key
   onChange: (key: Key) => void
@@ -19,6 +20,7 @@ export function KeyPicker({
   bare?: boolean
   trigger?: ReactElement
   className?: string
+  oneMode?: boolean
 }) {
   const { t } = useTranslation('music')
   const name = useKeyName()
@@ -37,6 +39,7 @@ export function KeyPicker({
         <div className="flex flex-col gap-3" {...start}>
           <KeySignaturePicker
             value={value}
+            oneMode={oneMode}
             onChange={(key) => {
               if (key.minor !== value.minor && sameKey({ ...key, minor: value.minor }, value)) {
                 onChange(key)

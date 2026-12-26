@@ -14,7 +14,6 @@ import { PickerCell, PickerGrid } from './PickerGrid'
 import { usePickerLayout } from './picker-layout'
 import { SignatureSigns } from './picker-pictures'
 
-const SIGNATURES = [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7] as const
 const SHARPS = [1, 2, 3, 4, 5, 6, 7] as const
 const FLATS = [-1, -2, -3, -4, -5, -6, -7] as const
 
@@ -23,11 +22,13 @@ export function KeySignaturePicker({
   onChange,
   after,
   atonal = false,
+  oneMode = false,
 }: {
   value: Key
   onChange: (key: Key) => void
   after?: ReactNode
   atonal?: boolean
+  oneMode?: boolean
 }) {
   const { t } = useTranslation(['music', 'common'])
   const name = useKeyName()
@@ -35,27 +36,22 @@ export function KeySignaturePicker({
     t('common:picker.keyPair', { major: name(major), minor: name(minor) })
   const count = value.open ? null : keySignature(value)
   const layout = usePickerLayout()
+  const keyOf = (each: number) => signatureKey(each, value.minor)
+  const natural = keyOf(0)
   const cell = (each: number) => {
-    const major = signatureKey(each, false)
-    const minor = signatureKey(each, true)
-    const label = pairOf(major, minor)
+    const key = keyOf(each)
     return (
       <PickerCell
         key={each}
-        label={label}
+        label={name(key)}
         pressed={each === count}
-        onClick={() => onChange(value.minor ? minor : major)}
+        onClick={() => onChange(key)}
       >
-        <span className="flex flex-col items-center gap-0.5 py-1" aria-hidden>
+        <span className="flex w-full flex-col items-center gap-1 pt-1 pb-1.5" aria-hidden>
           <SignatureSigns count={each} />
-          <span className="text-sm leading-none whitespace-nowrap">
-            <span className={value.minor ? undefined : 'font-semibold'}>
-              {printedNote(major.tonic)}
-            </span>
-            <span className="text-muted-foreground"> / </span>
-            <span className={value.minor ? 'font-semibold' : undefined}>
-              {printedNote(minor.tonic)}m
-            </span>
+          <span className="text-sm leading-none font-semibold whitespace-nowrap">
+            {printedNote(key.tonic)}
+            {key.minor ? 'm' : null}
           </span>
         </span>
       </PickerCell>
@@ -103,21 +99,35 @@ export function KeySignaturePicker({
   }
   return (
     <>
-      <Choice
-        label={t('music:key.mode')}
-        value={value.minor ? 'minor' : 'major'}
-        options={(['major', 'minor'] as const).map((mode) => ({
-          value: mode,
-          label: t(`music:key.${mode}Mode`),
-        }))}
-        onChange={(mode) => onChange(writtenKey({ tonic: value.tonic, minor: mode === 'minor' }))}
-      />
-      <div
-        role="group"
-        aria-label={t('music:key.label')}
-        className="grid grid-cols-3 gap-px overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible min-[23.75rem]:grid-cols-5"
-      >
-        {SIGNATURES.map(cell)}
+      {oneMode ? null : (
+        <Choice
+          label={t('music:key.mode')}
+          value={value.minor ? 'minor' : 'major'}
+          options={(['major', 'minor'] as const).map((mode) => ({
+            value: mode,
+            label: t(`music:key.${mode}Mode`),
+          }))}
+          onChange={(mode) => onChange(writtenKey({ tonic: value.tonic, minor: mode === 'minor' }))}
+        />
+      )}
+      <div className="flex flex-col gap-2">
+        <div className="overflow-hidden rounded-control border border-hairline *:w-full has-focus-visible:overflow-visible">
+          <PickerCell label={name(natural)} pressed={count === 0} onClick={() => onChange(natural)}>
+            <span className="flex items-center gap-3 px-2" aria-hidden>
+              <span className="w-12">
+                <SignatureSigns count={0} />
+              </span>
+              <span className="text-sm font-semibold whitespace-nowrap">{name(natural)}</span>
+            </span>
+          </PickerCell>
+        </div>
+        <PickerGrid
+          label={t('music:key.label')}
+          rows={[
+            { label: t('music:key.sharps'), cells: SHARPS.map(cell) },
+            { label: t('music:key.flats'), cells: FLATS.map(cell) },
+          ]}
+        />
       </div>
       {atonal ? <OpenKeyCell value={value} onChange={onChange} /> : null}
     </>

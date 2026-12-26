@@ -307,6 +307,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
             <KeyPicker
               label={t('practice:exercisePage.key')}
               value={musicKey}
+              oneMode={exercise.fields.tonality !== true}
               onChange={(key) =>
                 setSearch({
                   root: noteParam(key.tonic),

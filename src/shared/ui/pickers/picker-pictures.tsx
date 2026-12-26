@@ -57,12 +57,12 @@ function SignatureGlyphs({ count, x, top }: { count: number; x: number; top: num
 }
 
 export function SignatureSigns({ count }: { count: number }) {
-  const width = 52
+  const width = 60
   const top = 10
   const signs = Math.abs(count)
   const x = width / 2 - (signs * SPACE * 1.15) / 2 + 0.6
   return (
-    <ShortStaff width={width} height={38} top={top} className="h-9 w-full max-w-16">
+    <ShortStaff width={width} height={38} top={top} className="h-9 w-full max-w-15">
       <SignatureGlyphs count={count} x={x} top={top} />
     </ShortStaff>
   )
