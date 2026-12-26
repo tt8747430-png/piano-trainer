@@ -27,7 +27,7 @@ import { useNoteSpelling } from '@/shared/i18n'
 import { useKeyNames } from './use-key-names'
 import { useKeyPointers } from './use-key-pointers'
 import { useKeyboardScroll } from './use-keyboard-scroll'
-import { MIDI_HOOK } from '../dom-hooks'
+import { MIDI_HOOK, OWN_TIP_HOOK } from '../dom-hooks'
 
 const MIN_WHITE_PX = 26
 const WHITES_IN_VIEW = 36
@@ -222,6 +222,7 @@ export function PianoKeyboard({
       <div
         ref={keys}
         role="group"
+        {...OWN_TIP_HOOK.on('')}
         aria-label={t('keyboard')}
         onKeyDown={onKeyDown}
         onFocus={onFocus}
