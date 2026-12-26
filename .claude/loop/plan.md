@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: 41d7ec32b (suite clean) is ready for main and waits only for the owner's yes. Since then: unused code removed, Delete key on sync markers. Next: how a synced recording plays and is renamed, deleted and undone, by clicks
+- Reached: Recordings by clicks done (add, sync, move and remove markers, rename, play, delete). 41d7ec32b (suite clean) waits for the owner's yes for main. Next: Review the missed ones by clicks
 - Checklist: Rework bars, keyboard and loading
 - Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (85%)
 
