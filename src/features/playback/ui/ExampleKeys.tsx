@@ -1,9 +1,11 @@
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { midi, type Midi } from '@/shared/lib/music'
+import { isBlackKey, midi, type Midi } from '@/shared/lib/music'
 import type { ShownKeys } from '@/shared/ui'
 import { LiveKeyboard } from './LiveKeyboard'
 
 const MIDDLE_C = 60
+const LAPTOP_SPAN = 35
+const PHONE_SPAN = 16
 
 export function ExampleKeys({
   shown,
@@ -19,10 +21,13 @@ export function ExampleKeys({
   onKeyPress?: ((key: Midi) => void) | undefined
 }) {
   const laptop = useMediaQuery(LAPTOP)
-  const low = within.length > 0 ? Math.min(...within) : MIDDLE_C
-  const high = Math.max(low, ...within)
-  const from = midi(laptop ? low - 12 : low)
-  const to = midi(Math.max(high, laptop ? low + 23 : low + 16))
+  const lowest = midi(within.length > 0 ? Math.min(...within) : MIDDLE_C)
+  const highest = midi(Math.max(lowest, ...within))
+  const low = isBlackKey(lowest) ? lowest - 1 : lowest
+  const high = isBlackKey(highest) ? highest + 1 : highest
+  const beside = Math.max(0, Math.ceil((LAPTOP_SPAN - (high - low)) / 2))
+  const from = midi(laptop ? low - beside : low)
+  const to = midi(laptop ? high + beside : Math.max(high, low + PHONE_SPAN))
   const inView = within.length > 0 ? { from: midi(low), to: midi(high) } : undefined
   return (
     <div className="overflow-hidden rounded-keys bg-key-black elevation-1">

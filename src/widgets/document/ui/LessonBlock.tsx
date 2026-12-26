@@ -38,7 +38,7 @@ import {
 } from '@/shared/lib/music'
 import { voicingKeys } from '@/shared/lib/schedule'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
-import { isProgressionRow } from '../model/chord-example'
+import { isProgressionRow, placeExample } from '../model/chord-example'
 import { gridSymbols } from '../model/chord-grid'
 import { isHeardFirst } from '../model/listen-sounds'
 import { ChordExamples } from './ChordExamples'
@@ -214,12 +214,18 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       ) : (
         <ChordExamples symbols={block.symbols} melody={block.melody} onShow={SOUNDS_ONLY} />
       )
-    case 'grid':
+    case 'grid': {
+      const symbols = gridSymbols(block.quality)
+      const [first] = symbols
       return (
-        <OwnKeys>
-          {(onShow) => <ChordExamples symbols={gridSymbols(block.quality)} onShow={onShow} />}
+        <OwnKeys
+          {...(first ? { first: placeExample(first) } : {})}
+          within={symbols.flatMap((symbol) => placeExample(symbol).keys)}
+        >
+          {(onShow) => <ChordExamples symbols={symbols} onShow={onShow} />}
         </OwnKeys>
       )
+    }
     case 'scale':
       return <ScaleExample root={noteParam(block.root)} kind={block.scale} />
     case 'interval': {
