@@ -20,6 +20,7 @@ import {
   TempoLookShown,
   TranslatedVerses,
 } from '@/shared/ui/score'
+import { StaffNamesShown } from './use-system-names'
 
 export function ScoreLayoutShown({
   layout,
@@ -49,7 +50,9 @@ export function ScoreLayoutShown({
                 <TempoLookShown value={full.tempoLook}>
                   <AnswersHidden value={full.answers === 'hidden'}>
                     <TranslatedVerses value={full.translations}>
-                      <BarNumbersShown value={numbers}>{children}</BarNumbersShown>
+                      <BarNumbersShown value={numbers}>
+                        <StaffNamesShown value={layout?.staffNames}>{children}</StaffNamesShown>
+                      </BarNumbersShown>
                     </TranslatedVerses>
                   </AnswersHidden>
                 </TempoLookShown>

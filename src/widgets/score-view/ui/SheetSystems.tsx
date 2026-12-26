@@ -39,6 +39,7 @@ import { scoreSystems, type ScoreSystem } from '../model/score-systems'
 import { ELSEWHERE, SheetSystem } from './SheetSystem'
 import { SYSTEM_GAP, systemGap } from '../model/system-gap'
 import { SheetPages } from './SheetPages'
+import type { SystemNames } from './use-system-names'
 
 const FULL_WIDTH = 760
 const LEAST_SCALE = 0.62
@@ -75,6 +76,7 @@ export function SheetSystems({
   performance,
   staves,
   staffNames,
+  systemNames,
   pages,
   title,
   credits,
@@ -107,6 +109,7 @@ export function SheetSystems({
   performance: Performance
   staves: readonly StaffId[]
   staffNames: StaffLabels
+  systemNames: SystemNames
   pages: boolean
   title: string
   credits?: SheetHeader | undefined
@@ -182,7 +185,7 @@ export function SheetSystems({
         names={names}
         muted={muted}
         staves={staves}
-        staffNames={each.first === 0 ? staffNames : undefined}
+        staffNames={each.first === 0 ? systemNames.first : systemNames.later}
         fill={inner > 0 ? inner : undefined}
         gap={gap}
         selected={selected}

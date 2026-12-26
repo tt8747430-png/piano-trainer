@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { use, useMemo } from 'react'
 import { usePrintedNames } from '@/entities/piece'
 import type { Performance } from '@/shared/lib/arrangement'
 import {
@@ -12,6 +12,7 @@ import {
   type StaffLabels,
 } from '@/shared/lib/notation'
 import { useStaffLabels } from '@/shared/ui/score'
+import { StaffNamesShown, useSystemNames } from './use-system-names'
 import { playedMusic } from '../model/played-music'
 
 const NO_MARKS: readonly ScoreAnnotation[] = []
@@ -57,5 +58,6 @@ export function useSheetScore(
   )
   const named = useStaffLabels(staves, usePrintedNames(together))
   const labels = score.plain ? NO_LABELS : named
-  return { score, tempos, staves, labels }
+  const systemNames = useSystemNames(labels, use(StaffNamesShown))
+  return { score, tempos, staves, labels, systemNames }
 }

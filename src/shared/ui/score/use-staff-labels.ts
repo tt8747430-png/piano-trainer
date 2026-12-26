@@ -14,11 +14,10 @@ const NO_NAMES: readonly (PrintedName | undefined)[] = []
 export function useStaffLabels(
   staves: readonly StaffId[],
   names: readonly (PrintedName | undefined)[] = NO_NAMES,
-  pianoAlone = false,
 ): StaffLabels {
   const { t } = useTranslation('music')
   const single = staves.filter(isSingleStaff)
-  const piano = staves.some((staff) => !isSingleStaff(staff)) && (pianoAlone || single.length > 0)
+  const piano = staves.some((staff) => !isSingleStaff(staff))
   const named = single.flatMap((staff) => {
     const name = names[staffPlace(staff)]
     return name ? [[staff, name] as const] : []

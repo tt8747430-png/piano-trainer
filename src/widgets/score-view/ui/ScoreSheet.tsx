@@ -2,7 +2,6 @@ import type { SheetGestures } from '../model/gestures'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  staffNamingOf,
   staffScale,
   usePrintedNames,
   useStaffNames,
@@ -35,14 +34,7 @@ import {
   useSameWhileEqual,
   type TitlePlace,
 } from '@/shared/ui'
-import {
-  laidPages,
-  systemLead,
-  measureWidths,
-  systemLabels,
-  notate,
-  type StaffId,
-} from '@/shared/lib/notation'
+import { laidPages, systemLead, measureWidths, notate, type StaffId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { labelRow, scoreHeight, SPACE_PX, useStaffLabels } from '@/shared/ui/score'
 import { type SheetField, LayerNames, useLayerName } from '@/features/edit-score'
@@ -53,6 +45,7 @@ import { SYSTEM_GAP, systemGap } from '../model/system-gap'
 import type { SheetMarks } from './MarkTargets'
 import { EditSheetSystem } from './EditSheetSystem'
 import { useHeadings } from './use-headings'
+import { useSystemNames } from './use-system-names'
 import { headerFacts, pageFrames, titledPage } from '../model/page-frames'
 
 const NO_STAVES: readonly StaffId[] = []
@@ -155,10 +148,8 @@ export function ScoreSheet({
     return kept.length > 0 ? kept : written
   }, [written, hiding])
   const printed = usePrintedNames(useStaffNames(draft.staves))
-  const labels = useStaffLabels(drawn, printed, true)
-  const naming = staffNamingOf(draft.layouts.score, Object.keys(labels).length)
-  const firstLabels = useMemo(() => systemLabels(labels, naming.first), [labels, naming.first])
-  const laterLabels = useMemo(() => systemLabels(labels, naming.later), [labels, naming.later])
+  const labels = useStaffLabels(drawn, printed)
+  const systemNames = useSystemNames(labels, draft.layouts.score?.staffNames)
   const layerName = useLayerName(draft.staves)
   const headings = useHeadings(draft)
   const gap = staffGapOf(draft.layouts.score, chordSymbols)
@@ -226,7 +217,7 @@ export function ScoreSheet({
         names={names}
         headings={headings}
         edit={edit}
-        labels={sheet.system.bars[0]?.index === 0 ? firstLabels : laterLabels}
+        labels={sheet.system.bars[0]?.index === 0 ? systemNames.first : systemNames.later}
         barsInAll={barsInAll}
         staves={drawn}
         across={across}

@@ -106,7 +106,7 @@ export function SheetMusic({
   onStaff?: ((staff: StaffId) => void) | undefined
 }) {
   const { t } = useTranslation('music')
-  const { score, tempos, staves, labels } = useSheetScore(
+  const { score, tempos, staves, labels, systemNames } = useSheetScore(
     performance,
     { lyrics: view.lyrics, piano, hidden: view.hidden },
     staffNames,
@@ -171,6 +171,7 @@ export function SheetMusic({
           performance={performance}
           staves={staves}
           staffNames={labels}
+          systemNames={systemNames}
           pages={view.layout === 'page'}
           title={title}
           credits={credits}
@@ -227,7 +228,7 @@ export function SheetMusic({
                       names={names}
                       muted={muted}
                       staves={staves}
-                      labels={labels}
+                      labels={systemNames.first}
                       selected={selected}
                       gap={gap}
                     >

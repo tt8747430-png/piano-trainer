@@ -202,7 +202,7 @@ function labelsOf(score: Score, names: GraphicsNames): StaffLabels {
         return [[staff, { text: texts.join(', '), short: shorts.join(', ') }]]
       }),
     ),
-    ...(single.length > 0 && score.staves.some((staff) => !isSingleStaff(staff))
+    ...(!score.plain && score.staves.some((staff) => !isSingleStaff(staff))
       ? { piano: { text: names.piano, short: names.pianoShort } }
       : {}),
   }

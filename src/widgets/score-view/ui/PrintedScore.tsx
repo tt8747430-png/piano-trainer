@@ -41,7 +41,7 @@ export function PrintedScore({
   positions: boolean
   onReady: () => void
 }) {
-  const { score, tempos, staves, labels } = useSheetScore(
+  const { score, tempos, staves, labels, systemNames } = useSheetScore(
     performance,
     { lyrics: view.lyrics, piano, hidden: view.hidden },
     staffNames,
@@ -84,7 +84,7 @@ export function PrintedScore({
               staves={staves}
               timeBefore={each.timeBefore}
               next={each.next}
-              labels={each.first === 0 ? labels : undefined}
+              labels={each.first === 0 ? systemNames.first : systemNames.later}
               fill={PAGE_LINE}
             >
               {(layout) => (

@@ -107,6 +107,13 @@ describe('what a page prints', () => {
     expect(said(page, 'g[id*="-heading-"]')).toEqual(['Verse=80', 'Chorus'])
   })
 
+  it('names a piano on its own at the first system only', async () => {
+    const [svg = ''] = await laidOutPages(song, NAMES, 'score')
+    const page = drawn(svg)
+    expect(said(page, 'g.label')).toEqual(['Piano'])
+    expect(said(page, 'g.labelAbbr').filter(Boolean)).toEqual([])
+  })
+
   it('leaves out what the view hides', async () => {
     const shown = { chordSymbols: false, lyrics: false, fingers: false }
     const [svg = ''] = await laidOutPages(song, { ...NAMES, shown }, 'score')
