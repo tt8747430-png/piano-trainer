@@ -34,7 +34,7 @@ const quizRun = (
   ...(answers ? { answers } : {}),
 })
 
-const RESULT = { accuracy: 50, streak: 1, answered: 2, averageMs: 1200 }
+const RESULT = { accuracy: 50, streak: 1, answered: 2, averageMs: 1200, whole: true }
 
 describe('a quiz run’s answers', () => {
   it('are kept with the run, the latest ones only', () => {
@@ -139,5 +139,22 @@ describe('missedAnswers', () => {
 
   it('gives nothing for runs kept without answers', () => {
     expect(missedAnswers([quizRun('2026-12-19T10:00:00.000Z')])).toEqual([])
+  })
+})
+
+describe('a trainer’s best', () => {
+  const ran = (whole: boolean, accuracy: number, before = EMPTY_PROGRESS) =>
+    withRun(before, 'intervals:1', { ...RESULT, whole, accuracy }, new Date())
+
+  it('is raised by a whole run', () => {
+    expect(ran(true, 80, ran(true, 60)).trainers['intervals:1']?.best).toBe(80)
+  })
+
+  it('is left alone by a review or a run ended early, which still count as runs', () => {
+    expect(ran(false, 100, ran(true, 60)).trainers['intervals:1']).toMatchObject({
+      runs: 2,
+      last: 100,
+      best: 60,
+    })
   })
 })

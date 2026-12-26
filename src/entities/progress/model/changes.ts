@@ -10,7 +10,7 @@ import {
   type ProgressState,
   type QuizAnswer,
   type RunKey,
-  type RunResult,
+  type FinishedRun,
 } from './types'
 import type { StepId } from '@/entities/step/@x/progress'
 
@@ -33,7 +33,7 @@ export function withAnswer(state: ProgressState, answer: QuizAnswer, at: string)
 export function withRun(
   state: ProgressState,
   key: RunKey,
-  run: RunResult,
+  run: FinishedRun,
   at: Date,
 ): ProgressState {
   const before = state.trainers[key]
@@ -57,7 +57,7 @@ export function withRun(
       [key]: {
         runs: (before?.runs ?? 0) + 1,
         last: run.accuracy,
-        best: Math.max(before?.best ?? 0, run.accuracy),
+        best: Math.max(before?.best ?? 0, run.whole ? run.accuracy : 0),
         bestStreak: Math.max(before?.bestStreak ?? 0, run.streak),
       },
     },

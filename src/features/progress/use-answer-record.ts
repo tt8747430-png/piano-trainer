@@ -2,7 +2,7 @@ import {
   useProgressStoreApi,
   type QuizAnswer,
   type RunKey,
-  type RunResult,
+  type FinishedRun,
 } from '@/entities/progress'
 import { recordAnswer } from './record-answer'
 import { recordDay } from './record-day'
@@ -18,7 +18,7 @@ export function useAnswerRecord() {
       practiceClock.touch()
       if (answer) recordAnswer(store, answer, at)
     },
-    ran(key: RunKey, run: RunResult, at: Date) {
+    ran(key: RunKey, run: FinishedRun, at: Date) {
       recordRun(store, key, run, at)
     },
   }

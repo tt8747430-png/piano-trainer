@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import type { QuizAnswer, RunKey, RunResult } from '@/entities/progress'
+import type { QuizAnswer, RunKey, FinishedRun } from '@/entities/progress'
 import type { Midi } from '@/shared/lib/music'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { drawRound, type Asks } from './draw'
@@ -13,6 +13,7 @@ import {
   type RoundState,
 } from './round-machine'
 import {
+  isWhole,
   runAnswered,
   runShown,
   runSummary,
@@ -46,7 +47,7 @@ export interface TrainerRun {
 
 interface TrainerRecord {
   answered(answer: QuizAnswer | null, at: Date): void
-  ran(key: RunKey, run: RunResult, at: Date): void
+  ran(key: RunKey, run: FinishedRun, at: Date): void
 }
 
 export interface TrainerOptions {
@@ -111,7 +112,14 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
       const { accuracy, bestStreak, answered, averageMs } = summary
       options.record.ran(
         options.runKey,
-        { accuracy, streak: bestStreak, answered, averageMs, answers: savedAnswers(ended) },
+        {
+          accuracy,
+          streak: bestStreak,
+          answered,
+          averageMs,
+          answers: savedAnswers(ended),
+          whole: reviewing.current === null && isWhole(ended),
+        },
         new Date(),
       )
     }

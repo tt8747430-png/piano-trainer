@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { midi, note } from '@/shared/lib/music'
 import { keySignatureQuestion } from './draw'
 import { roundReducer, startRound, type Question, type RoundEvent } from './round-machine'
-import { runAnswered, savedAnswers, startRun } from './run'
+import { isWhole, runAnswered, savedAnswers, startRun, stopRun } from './run'
 import { questionOf, savedOf } from './saved-question'
 
 const READ_C: Question = {
@@ -42,5 +42,23 @@ describe('a run’s answers', () => {
   it('count only a round that is answered', () => {
     const run = startRun(10, 0)
     expect(runAnswered(run, startRound(READ_C), 10)).toBe(run)
+  })
+})
+
+describe('a whole run', () => {
+  const after = (rounds: number, count: number) =>
+    Array.from({ length: count }).reduce<ReturnType<typeof startRun>>(
+      (run) => runAnswered(run, answered(READ_C, { type: 'pressKey', midi: midi(60) }), 0),
+      startRun(rounds, 0),
+    )
+
+  it('has answered every round it set out to', () => {
+    expect(isWhole(after(10, 10))).toBe(true)
+    expect(isWhole(stopRun(after(10, 1)))).toBe(false)
+  })
+
+  it('has at least ten answers when it has no end', () => {
+    expect(isWhole(stopRun(after(0, 10)))).toBe(true)
+    expect(isWhole(stopRun(after(0, 9)))).toBe(false)
   })
 })

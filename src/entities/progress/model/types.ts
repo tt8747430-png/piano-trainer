@@ -29,6 +29,10 @@ export interface RunResult {
   readonly answers?: readonly SavedAnswer[]
 }
 
+export interface FinishedRun extends RunResult {
+  readonly whole: boolean
+}
+
 export type PracticeRun = QuizRun | PlayedRun
 
 export interface QuizRun extends RunResult {

@@ -4,7 +4,7 @@ export {
   type ProgressState,
   type QuizAnswer,
   type RunKey,
-  type RunResult,
+  type FinishedRun,
   type SavedAnswer,
   type PracticeRun,
   type PlayedResult,

@@ -139,7 +139,7 @@ function QuizResult({
     )
   const perfect = run.accuracy === 100
   const right = Math.round((run.accuracy / 100) * run.answered)
-  const best = record && record.best > run.accuracy
+  const isBest = record?.best === run.accuracy
   return (
     <div className="flex flex-col">
       {header(run.at)}
@@ -168,9 +168,9 @@ function QuizResult({
         </dl>
         {record && record.best > 0 ? (
           <p className="text-center text-subhead text-muted-foreground tabular-nums">
-            {best
-              ? t('profile.history.result.best', { percent: record.best })
-              : t('profile.history.result.newBest')}
+            {isBest
+              ? t('profile.history.result.newBest')
+              : t('profile.history.result.best', { percent: record.best })}
           </p>
         ) : null}
         <RunAnswers answers={run.answers} />

@@ -4,10 +4,10 @@ import {
   type PlayedResult,
   type ProgressStore,
   type RunKey,
-  type RunResult,
+  type FinishedRun,
 } from '@/entities/progress'
 
-export function recordRun(store: ProgressStore, key: RunKey, run: RunResult, at: Date): void {
+export function recordRun(store: ProgressStore, key: RunKey, run: FinishedRun, at: Date): void {
   store.setState((state) => withRun(state, key, run, at))
 }
 

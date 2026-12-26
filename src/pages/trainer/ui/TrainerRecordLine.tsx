@@ -9,7 +9,9 @@ export function TrainerRecordLine({ record }: { record: TrainerRecord | undefine
   return (
     <p className="flex flex-wrap gap-x-5 text-sm text-muted-foreground tabular-nums">
       <span>{t('record.runs', { count: record.runs })}</span>
-      <span>{t('record.best', { percent: formatPercent(locale, record.best) })}</span>
+      {record.best > 0 ? (
+        <span>{t('record.best', { percent: formatPercent(locale, record.best) })}</span>
+      ) : null}
       <span>{t('record.last', { percent: formatPercent(locale, record.last) })}</span>
     </p>
   )

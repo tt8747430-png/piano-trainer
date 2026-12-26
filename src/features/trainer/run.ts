@@ -61,6 +61,11 @@ export const savedAnswers = (run: RunState): SavedAnswer[] =>
     ...(given === undefined ? {} : { given }),
   }))
 
+const SHORTEST_RUN = 10
+
+export const isWhole = ({ rounds, answered }: RunState): boolean =>
+  answered.length >= (rounds || SHORTEST_RUN)
+
 export const stopRun = (run: RunState): RunState => ({ ...run, over: true })
 
 export interface RunSummary {
