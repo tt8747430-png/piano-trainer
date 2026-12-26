@@ -303,7 +303,6 @@ function useSectionInSight(
   choose: (category: PaletteCategory) => void,
   open: boolean,
 ) {
-  const motionOf = useScrollMotion()
   const spied = useRef<PaletteCategory | null>(null)
   const jumping = useRef(false)
   const categories = PALETTE_CATEGORIES
@@ -317,8 +316,8 @@ function useSectionInSight(
     const target = Math.min(Math.max(top, 0), element.scrollHeight - element.clientHeight)
     if (Math.abs(element.scrollTop - target) < 1) return
     jumping.current = true
-    element.scrollTo({ top: target, behavior: motionOf })
-  }, [box, category, motionOf, open])
+    element.scrollTo({ top: target, behavior: 'instant' })
+  }, [box, category, open])
   const onScrollEnd = () => {
     jumping.current = false
   }
