@@ -112,8 +112,8 @@ export function ScreenHeader({
           >
             {edit?.editing ? null : tools}
             {edit?.editing ? null : settings}
-            {edit?.editing ? null : more}
             {edit ? <EditWord action={edit} /> : null}
+            {edit?.editing ? null : more}
           </div>
         )}
       </div>

@@ -12,7 +12,7 @@ export function ExercisesPage() {
   const { groups, items } = useExerciseLibrary(shelf)
   const title = exerciseShelfName(shelf, useLocale())
   const { editing, edit } = useArrangeMode()
-  const newDial = useLibraryNew('exercises', [])
+  const creating = useLibraryNew('exercises', [])
   return (
     <div className="flex flex-col gap-4 pb-4">
       <PracticeLibrary
@@ -21,6 +21,7 @@ export function ExercisesPage() {
           title,
           back: <BackButton />,
           edit,
+          more: creating.menu,
         }}
         kind="exercises"
         view={view}
@@ -36,7 +37,7 @@ export function ExercisesPage() {
         screen={title}
         editing={editing}
       />
-      {editing ? null : newDial}
+      {editing ? null : creating.dial}
     </div>
   )
 }

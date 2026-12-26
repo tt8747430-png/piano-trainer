@@ -1,6 +1,7 @@
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useLibraryLayout } from '@/entities/library'
+import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useImportInto } from '../model/use-import-into'
 import { LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
 import { Group, Row, ScreenHeader, SearchField } from '@/shared/ui'
@@ -35,6 +36,8 @@ function SongsPhone({ q }: { q: string }) {
   const page = useLibraryPage(null, { ...NO_FILTER, q })
   const recent = useLibraryPage(null, NO_FILTER, { tree: true, order: LATEST })
   const layout = useLibraryLayout()
+  const groups = useGroupsData()
+  useKeepSharesCurrent(groups.data, groups.reload)
   const songImport = useImportInto(null)
   const empty = !query && page.view.playlists.length === 0 && page.view.scope.length === 0
   const search = empty ? null : (

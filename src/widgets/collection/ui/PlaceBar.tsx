@@ -36,8 +36,8 @@ export function PlaceBar({
           </span>
         ) : null}
         <span className="flex-1" />
-        {acts ? <div className="flex shrink-0 items-center gap-2">{acts}</div> : null}
         {search ? <div className="w-80 min-w-52 shrink-[9999]">{search}</div> : null}
+        {acts ? <div className="flex shrink-0 items-center gap-2">{acts}</div> : null}
       </div>
     </header>
   )

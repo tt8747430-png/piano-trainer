@@ -147,7 +147,11 @@ export function SharedPlaylistPage() {
   )
   return laptop ? (
     <div className={cn('flex flex-col gap-6 pb-8', PLACE_COLUMN)}>
-      <PlaceBar title={playlist.name} count={t('playlist.songCount', { count: entries.length })} />
+      <PlaceBar
+        title={playlist.name}
+        back={<BackButton />}
+        count={t('playlist.songCount', { count: entries.length })}
+      />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
       <SongTable label={playlist.name} entries={pieces} actionsOf={viewerActions} sort={null} />

@@ -2,7 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Archive } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CountSort, Row } from '@/shared/ui'
+import { CountSort, Group, Row } from '@/shared/ui'
 import {
   playlistArchive,
   LIBRARY_SORTS,
@@ -18,7 +18,7 @@ import { useSongDrop } from '@/features/files'
 import { useImportInto } from '../model/use-import-into'
 import { cn, useMediaQuery, useSetSearch, LAPTOP } from '@/shared/lib'
 import { PLACE_COLUMN } from '@/widgets/collection'
-import type { PlaylistSearch, SongsFilter } from '../model/songs-filter'
+import { NO_FILTER, type PlaylistSearch, type SongsFilter } from '../model/songs-filter'
 import { useLibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { LibraryDialogs } from './LibraryDialogs'
@@ -28,6 +28,7 @@ import { LibrarySearch } from './LibrarySearch'
 import { LibrarySelect } from './LibrarySelect'
 import { LibraryTable } from './LibraryTable'
 import { NewActions } from './NewActions'
+import { Playlists } from './Playlists'
 import { SelectionBar } from './SelectionBar'
 
 export function LibraryScreen({
@@ -51,6 +52,7 @@ export function LibraryScreen({
     { ...filter, q },
     { tree: all !== false, favouritesOnly: all === 'favourites' },
   )
+  const shelf = useLibraryPage(null, NO_FILTER)
   const songImport = useImportInto(playlist?.id ?? null)
   const drop = useSongDrop(songImport.importFiles)
   const groups = useGroupsData()
@@ -58,6 +60,9 @@ export function LibraryScreen({
   const clear = () =>
     void navigate({ to: '.', search: (was) => ({ ...was, q: '', key: 'any' }), replace: true })
   const { view } = page
+  const create = (
+    <NewActions page={page} playlist={playlist?.id ?? null} onImport={songImport.choose} />
+  )
   const collections = useCollections('songs')
   const permits = usePermissions()
   const setSearch = useSetSearch<PlaylistSearch>()
@@ -117,6 +122,7 @@ export function LibraryScreen({
         playlist={playlist}
         all={all}
         search={laptop ? searchAt('bar') : undefined}
+        create={laptop ? create : undefined}
         count={empty ? undefined : t('playlist.songCount', { count: view.shown })}
         edit={
           playlist && renames
@@ -154,7 +160,20 @@ export function LibraryScreen({
           onClear={clear}
         />
       ) : laptop ? (
-        <LibraryTable page={page} noPlaylists={all !== false} />
+        <div className="flex flex-col gap-8">
+          {all === 'all' && !view.filtering && !page.select.on ? (
+            <Group level="section" surface="bare" title={t('playlist.list')}>
+              <Playlists page={shelf} look="grid" />
+            </Group>
+          ) : null}
+          {all === 'all' && !view.filtering && !page.select.on ? (
+            <Group level="section" surface="bare" title={t('all.title')}>
+              <LibraryTable page={page} noPlaylists />
+            </Group>
+          ) : (
+            <LibraryTable page={page} noPlaylists={all !== false} />
+          )}
+        </div>
       ) : page.select.on ? (
         <LibrarySelect page={page} playlist={playlist}>
           <SelectionBar page={page} playlist={playlist} />
@@ -179,7 +198,9 @@ export function LibraryScreen({
         </div>
       ) : null}
       {!page.select.on ? (
-        <NewActions page={page} playlist={playlist?.id ?? null} onImport={songImport.choose} />
+        laptop ? null : (
+          create
+        )
       ) : empty || laptop ? (
         <SelectionBar page={page} playlist={playlist} />
       ) : null}

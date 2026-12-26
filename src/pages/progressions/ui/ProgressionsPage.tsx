@@ -43,7 +43,7 @@ export function ProgressionsPage() {
       onSelect: () => setOpen('library'),
     },
   ]
-  const newDial = useLibraryNew('progressions', creates)
+  const creating = useLibraryNew('progressions', creates)
   return (
     <div className="flex flex-col gap-4 pb-4">
       <PracticeLibrary
@@ -52,6 +52,7 @@ export function ProgressionsPage() {
           title: t('pages.progressions'),
           back: <BackButton />,
           edit,
+          more: creating.menu,
         }}
         kind="progressions"
         view={view}
@@ -76,7 +77,7 @@ export function ProgressionsPage() {
         screen={t('pages.progressions')}
         editing={editing}
       />
-      {editing ? null : newDial}
+      {editing ? null : creating.dial}
       {open === 'personal' ? (
         <KeepProgressionSheet
           open

@@ -1,7 +1,7 @@
 import { FileUp, Library, ListPlus, Music, Mic } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CollectionId } from '@/entities/library'
-import { NewDial, type MenuAction } from '@/shared/ui'
+import { NewDial, NewMenu, type MenuAction } from '@/shared/ui'
 import type { LibraryPage } from '../model/use-library-page'
 
 interface Where {
@@ -59,6 +59,10 @@ function useNewActions({ page, playlist, onImport }: Where): readonly MenuAction
 export function NewActions(where: Where) {
   const { t } = useTranslation('songs')
   const actions = useNewActions(where)
-  if (actions.length === 0) return null
-  return <NewDial label={t('new')} actions={actions} />
+  return (
+    <>
+      <NewDial label={t('new')} actions={actions} />
+      <NewMenu label={t('new')} actions={actions} />
+    </>
+  )
 }

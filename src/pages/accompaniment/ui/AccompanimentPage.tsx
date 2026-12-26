@@ -16,7 +16,7 @@ export function AccompanimentPage() {
   })
   const { editing, edit } = useArrangeMode()
   const navigate = useNavigate()
-  const newDial = useLibraryNew('accompaniment', [
+  const creating = useLibraryNew('accompaniment', [
     {
       key: 'pattern',
       label: t('patterns.new'),
@@ -32,6 +32,7 @@ export function AccompanimentPage() {
           title: t('pages.accompaniment'),
           back: <BackButton />,
           edit,
+          more: creating.menu,
         }}
         kind="accompaniment"
         view={view}
@@ -62,7 +63,7 @@ export function AccompanimentPage() {
         screen={t('pages.accompaniment')}
         editing={editing}
       />
-      {editing ? null : newDial}
+      {editing ? null : creating.dial}
     </div>
   )
 }

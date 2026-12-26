@@ -103,47 +103,25 @@ const currents = () =>
     .filter((link) => link.getAttribute('aria-current') === 'page')
     .map((link) => link.textContent)
 
-it('keeps every place in sight however many playlists there are', async () => {
+it('holds the places, Settings and Sign in, and no playlists', async () => {
   await page.viewport(1200, 700)
   await opened()
-  const lists = document.querySelector('[data-slot=sidebar-lists]')
-  if (!lists) throw new Error('The lists are shown')
-  expect(lists.scrollHeight).toBeGreaterThan(lists.clientHeight)
-  lists.scrollTop = lists.scrollHeight
-  for (const name of ['Learn', 'Songs', 'Explore', 'Practice'])
+  for (const name of ['Learn', 'Songs', 'Explore', 'Practice', 'Settings', 'Sign in'])
     await expect.element(page.getByRole('link', { name, exact: true })).toBeInViewport()
-  await expect.element(page.getByRole('button', { name: 'Sign in' })).toBeInViewport()
-})
-
-it('shows the playlists outside Songs too', async () => {
-  await page.viewport(1200, 700)
-  await opened({ at: '/practice' })
-  await expect.element(page.getByRole('link', { name: 'Evening 1', exact: true })).toBeVisible()
-  expect(currents()).toEqual(['Practice'])
-})
-
-it('marks one place: the open playlist, or Songs when its list is folded', async () => {
-  await page.viewport(1200, 700)
-  await opened({ at: '/songs/playlists/FIRST' })
-  expect(currents()).toEqual(['Evening 1'])
-  await page.getByRole('button', { name: 'Playlists', exact: true }).click()
-  await expect.poll(currents).toEqual(['Songs'])
-})
-
-it('marks the playlist around the one that is open', async () => {
-  await page.viewport(1200, 700)
-  await opened({ at: '/songs/playlists/INSIDE' })
-  expect(currents()).toEqual(['Evening 1'])
-})
-
-it('opens the same playlists from the folded sidebar, and closes them on the way', async () => {
-  await page.viewport(1200, 700)
-  const router = await opened({ folded: true })
   await expect
     .element(page.getByRole('link', { name: 'Evening 1', exact: true }))
     .not.toBeInTheDocument()
-  await page.getByRole('button', { name: 'Recents and playlists' }).click()
-  await page.getByRole('link', { name: 'Evening 1', exact: true }).click()
-  await expect.poll(() => router.state.location.pathname).toMatch(/^\/songs\/playlists\//)
-  await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('marks Songs while a playlist is open', async () => {
+  await page.viewport(1200, 700)
+  await opened({ at: '/songs/playlists/INSIDE' })
+  expect(currents()).toEqual(['Songs'])
+})
+
+it('names its places when folded', async () => {
+  await page.viewport(1200, 700)
+  await opened({ folded: true, at: '/practice' })
+  expect(currents()).toEqual(['Practice'])
+  await expect.element(page.getByRole('link', { name: 'Sign in' })).toBeInViewport()
 })

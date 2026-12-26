@@ -108,6 +108,7 @@ export function NewSongSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={t('making.title')}
+      wide
       footer={
         <div className="flex flex-col gap-2">
           <Button
@@ -124,100 +125,104 @@ export function NewSongSheet({
         </div>
       }
     >
-      <form id={newSongId} onSubmit={submit} className="flex flex-col gap-5">
-        <label className="flex flex-col gap-2">
-          <span className="mx-1 text-footnote font-semibold text-muted-foreground">
-            {t('making.name')}
-          </span>
-          <input
-            autoFocus
-            value={title}
-            maxLength={TITLE_MAX}
-            placeholder={t('making.namePlaceholder')}
-            enterKeyHint="done"
-            onChange={(event) => setTitle(event.target.value)}
-            className="h-13 rounded-card bg-card px-4 text-base text-foreground ring-1 ring-border outline-none placeholder:text-muted-foreground"
-          />
-        </label>
-        <Part label={t('making.staves')}>
-          <Choice
-            look="tiles"
-            again
-            label={t('making.staves')}
-            value={stavesId}
-            options={STAVES.map(({ id }) => ({ value: id, label: t(`making.stavesOf.${id}`) }))}
-            onChange={setStavesId}
-            columns={3}
-            tileClassName="flex min-h-16 flex-col items-start justify-center gap-0.5 px-3 py-2 text-start"
-            tile={({ value: id }) => (
-              <>
-                <span className="text-subhead font-semibold">{t(`making.stavesOf.${id}`)}</span>
-                <span className="text-footnote text-muted-foreground group-aria-checked:text-background/75">
-                  {t(`making.stavesLine.${id}`)}
-                </span>
-              </>
-            )}
-          />
-        </Part>
-        <Group>
-          <Row
-            as="static"
-            title={t('making.tempo')}
-            control={
-              <Stepper
-                label={t('making.tempo')}
-                value={tempo}
-                min={30}
-                max={240}
-                step={4}
-                format={(bpm) => `${unitNote(beatUnit(meter))} = ${bpm}`}
-                onChange={setTempo}
-                decrease={t('making.slower')}
-                increase={t('making.faster')}
-              />
-            }
-          />
-          <Row
-            as="static"
-            title={t('making.bars')}
-            control={
-              <Stepper
-                label={t('making.bars')}
-                value={bars}
-                min={1}
-                max={200}
-                onChange={setBars}
-                decrease={t('making.fewerBars')}
-                increase={t('making.moreBars')}
-              />
-            }
-          />
-        </Group>
-        <Part
-          label={t('making.key')}
-          value={signature === 0 ? t('making.keyNone', { key: keyName(key) }) : keyName(key)}
-        >
-          <KeySignaturePicker value={key} onChange={setKey} />
-        </Part>
-        <Part label={t('making.timeSignature')}>
-          <Choice
-            look="tiles"
-            again
-            label={t('making.timeSignature')}
-            value={meter}
-            options={METERS.map((each) => ({ value: each, label: each }))}
-            onChange={setMeter}
-            columns={6}
-            className="gap-1"
-            tileClassName="flex h-15 flex-col items-center justify-center font-display text-[1.1875rem]/[0.95] font-bold"
-            tile={({ value: each }) => (
-              <>
-                <span>{each.split('/')[0]}</span>
-                <span>{each.split('/')[1]}</span>
-              </>
-            )}
-          />
-        </Part>
+      <form id={newSongId} onSubmit={submit} className="grid gap-5 lg:grid-cols-2 lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-5">
+          <label className="flex flex-col gap-2">
+            <span className="mx-1 text-footnote font-semibold text-muted-foreground">
+              {t('making.name')}
+            </span>
+            <input
+              autoFocus
+              value={title}
+              maxLength={TITLE_MAX}
+              placeholder={t('making.namePlaceholder')}
+              enterKeyHint="done"
+              onChange={(event) => setTitle(event.target.value)}
+              className="h-13 rounded-card bg-card px-4 text-base text-foreground ring-1 ring-border outline-none placeholder:text-muted-foreground"
+            />
+          </label>
+          <Part label={t('making.staves')}>
+            <Choice
+              look="tiles"
+              again
+              label={t('making.staves')}
+              value={stavesId}
+              options={STAVES.map(({ id }) => ({ value: id, label: t(`making.stavesOf.${id}`) }))}
+              onChange={setStavesId}
+              columns={3}
+              tileClassName="flex min-h-16 flex-col items-start justify-center gap-0.5 px-3 py-2 text-start"
+              tile={({ value: id }) => (
+                <>
+                  <span className="text-subhead font-semibold">{t(`making.stavesOf.${id}`)}</span>
+                  <span className="text-footnote text-muted-foreground group-aria-checked:text-background/75">
+                    {t(`making.stavesLine.${id}`)}
+                  </span>
+                </>
+              )}
+            />
+          </Part>
+          <Group>
+            <Row
+              as="static"
+              title={t('making.tempo')}
+              control={
+                <Stepper
+                  label={t('making.tempo')}
+                  value={tempo}
+                  min={30}
+                  max={240}
+                  step={4}
+                  format={(bpm) => `${unitNote(beatUnit(meter))} = ${bpm}`}
+                  onChange={setTempo}
+                  decrease={t('making.slower')}
+                  increase={t('making.faster')}
+                />
+              }
+            />
+            <Row
+              as="static"
+              title={t('making.bars')}
+              control={
+                <Stepper
+                  label={t('making.bars')}
+                  value={bars}
+                  min={1}
+                  max={200}
+                  onChange={setBars}
+                  decrease={t('making.fewerBars')}
+                  increase={t('making.moreBars')}
+                />
+              }
+            />
+          </Group>
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
+          <Part
+            label={t('making.key')}
+            value={signature === 0 ? t('making.keyNone', { key: keyName(key) }) : keyName(key)}
+          >
+            <KeySignaturePicker value={key} onChange={setKey} />
+          </Part>
+          <Part label={t('making.timeSignature')}>
+            <Choice
+              look="tiles"
+              again
+              label={t('making.timeSignature')}
+              value={meter}
+              options={METERS.map((each) => ({ value: each, label: each }))}
+              onChange={setMeter}
+              columns={6}
+              className="gap-1"
+              tileClassName="flex h-15 flex-col items-center justify-center font-display text-[1.1875rem]/[0.95] font-bold"
+              tile={({ value: each }) => (
+                <>
+                  <span>{each.split('/')[0]}</span>
+                  <span>{each.split('/')[1]}</span>
+                </>
+              )}
+            />
+          </Part>
+        </div>
       </form>
     </MakeSheet>
   )

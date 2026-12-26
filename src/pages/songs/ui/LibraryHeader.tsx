@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { Archive, Palette, PencilLine, Trash2, Users } from 'lucide-react'
+import { Archive, CircleCheck, Palette, PencilLine, Trash2, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
@@ -18,6 +18,7 @@ export function LibraryHeader({
   edit,
   search,
   count,
+  create,
 }: {
   page: LibraryPage
   playlist: ShelvedPlaylist | null
@@ -25,6 +26,7 @@ export function LibraryHeader({
   edit?: EditAction
   search?: ReactNode
   count?: string | undefined
+  create?: ReactNode
 }) {
   const laptop = useMediaQuery(LAPTOP)
   const { t } = useTranslation('songs')
@@ -46,6 +48,15 @@ export function LibraryHeader({
       {t('select.start')}
     </Button>
   ) : null
+  const selecting: readonly MenuAction[] = [
+    {
+      key: 'select',
+      label: t('select.start'),
+      icon: CircleCheck,
+      hidden: !chooses,
+      onSelect: () => select.start(),
+    },
+  ]
   const chosenTitle = t('select.count', { count: select.count })
   if (select.on)
     return laptop ? (
@@ -70,32 +81,37 @@ export function LibraryHeader({
         onSelect: () => void navigate({ to: '/songs/trash' }),
       },
     ]
-    const title = all === 'favourites' ? t('places.favourites') : t('all.title')
+    const title = all === 'favourites' ? t('places.favourites') : t(laptop ? 'title' : 'all.title')
+    const back = <BackButton label={t('playlist.up', { name: t('title') })} onClick={up} />
     return laptop ? (
       <PlaceBar
         title={title}
+        back={all === 'favourites' ? back : undefined}
         count={count}
         acts={
           <>
-            {all === 'all' ? <MoreMenu actions={shelves} /> : null}
-            {selectButton}
+            <MoreMenu actions={all === 'all' ? [...selecting, ...shelves] : selecting} />
+            {create}
           </>
         }
         search={search}
       />
     ) : (
-      <ScreenHeader
-        title={title}
-        back={<BackButton label={t('playlist.up', { name: t('title') })} onClick={up} />}
-        tools={selectButton}
-      />
+      <ScreenHeader title={title} back={back} tools={selectButton} />
     )
   }
   if (!playlist) return null
   const name = nameOf(playlist)
   const above = playlist.parent ? playlists.find((each) => each.id === playlist.parent) : undefined
+  const back = (
+    <BackButton
+      label={t('playlist.up', { name: above ? nameOf(above) : t('title') })}
+      onClick={up}
+    />
+  )
   const leave = () => leavePlaylist(playlist.id, above)
   const actions: (MenuAction | false)[] = [
+    ...(laptop ? selecting : []),
     edit !== undefined && {
       key: 'rename',
       label: t('playlist.rename'),
@@ -131,6 +147,7 @@ export function LibraryHeader({
       {laptop ? (
         <PlaceBar
           title={name}
+          back={back}
           count={count}
           acts={
             edit?.editing ? (
@@ -140,7 +157,7 @@ export function LibraryHeader({
             ) : (
               <>
                 {more}
-                {selectButton}
+                {create}
               </>
             )
           }
@@ -149,12 +166,7 @@ export function LibraryHeader({
       ) : (
         <ScreenHeader
           title={name}
-          back={
-            <BackButton
-              label={t('playlist.up', { name: above ? nameOf(above) : t('title') })}
-              onClick={up}
-            />
-          }
+          back={back}
           tools={
             edit?.editing ? null : (
               <>

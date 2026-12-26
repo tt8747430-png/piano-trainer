@@ -1,4 +1,5 @@
 import { ChevronDown, Plus } from 'lucide-react'
+import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { ActionMenu, type MenuAction } from './ActionMenu'
 import { Fab, FloatingActions, SpeedDial, SpeedDialAction } from './FloatingActions'
 import { Button } from './primitives/button'
@@ -12,12 +13,13 @@ export function NewDial({
   label,
   actions,
   quiet = false,
-  className,
-}: NewProps & { readonly quiet?: boolean; readonly className?: string }) {
+}: NewProps & { readonly quiet?: boolean }) {
+  const laptop = useMediaQuery(LAPTOP)
   const shown = actions.filter((action) => !action.hidden)
   const only = shown.length === 1 ? shown[0] : undefined
+  if (laptop || shown.length === 0) return null
   return (
-    <FloatingActions className={className}>
+    <FloatingActions>
       {only ? (
         <Fab
           label={only.label}
@@ -42,13 +44,20 @@ export function NewDial({
   )
 }
 
-export function NewMenu({ label, actions }: NewProps) {
+export function NewMenu({
+  label,
+  actions,
+  quiet = false,
+}: NewProps & { readonly quiet?: boolean }) {
+  const variant = quiet ? 'bar' : 'default'
+  const laptop = useMediaQuery(LAPTOP)
   const shown = actions.filter((action) => !action.hidden)
   const only = shown.length === 1 ? shown[0] : undefined
+  if (!laptop || shown.length === 0) return null
   if (only) {
     const Icon = only.icon ?? Plus
     return (
-      <Button onClick={only.onSelect}>
+      <Button variant={variant} onClick={only.onSelect}>
         <Icon aria-hidden data-icon="inline-start" />
         {only.label}
       </Button>
@@ -65,7 +74,7 @@ export function NewMenu({ label, actions }: NewProps) {
           <ChevronDown aria-hidden />
         </>
       }
-      render={<Button />}
+      render={<Button variant={variant} />}
       actions={actions}
     />
   )

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibrary, type ShelvedPlaylist } from '@/entities/library'
 import { useRepertoire, type Entry, type PieceId } from '@/entities/piece'
-import { readSharedEntries, useGroupsData, useKeepSharesCurrent } from '@/features/share'
+import { readSharedEntries, useGroupsData } from '@/features/share'
 import { cn, isOneOf } from '@/shared/lib'
 import { PlaylistCover } from '@/widgets/item-head'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
@@ -14,6 +14,8 @@ const isCoverPaint = isOneOf(COVER_PAINTS)
 
 const ROW =
   "relative min-h-18 gap-4 py-2 pr-3 hover:bg-muted/60 [li+li>&]:before:absolute [li+li>&]:before:top-0 [li+li>&]:before:right-0 [li+li>&]:before:left-18 [li+li>&]:before:h-px [li+li>&]:before:bg-border [li+li>&]:before:content-['']"
+
+const CARD = 'card min-h-19 gap-3 p-2.5 hover:bg-muted/60 [&>svg]:hidden'
 
 function Face({ cover, name, line }: { cover: ReactNode; name: string; line: string }) {
   return (
@@ -71,21 +73,26 @@ function PlaylistRow({
   )
 }
 
-export function Playlists({ page }: { page: LibraryPage }) {
+export function Playlists({ page, look = 'rows' }: { page: LibraryPage; look?: 'rows' | 'grid' }) {
   const { t } = useTranslation('songs')
   const repertoire = useRepertoire()
   const favourites = useLibrary((state) => state.favourites)
   const favouritesLine = useHoldsLine({ playlists: 0, songs: favourites.length })
-  const { data, reload } = useGroupsData()
-  useKeepSharesCurrent(data, reload)
+  const { data } = useGroupsData()
   const shared = data.kind === 'ready' ? data.shared.filter((playlist) => !playlist.mine) : []
   const row = cn(
     'flex min-w-0 flex-1 items-center text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3',
-    ROW,
+    look === 'grid' ? CARD : ROW,
   )
   const cover = 'size-14'
   return (
-    <ul className="card flex flex-col overflow-hidden pl-3">
+    <ul
+      className={
+        look === 'grid'
+          ? 'grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3'
+          : 'card flex flex-col overflow-hidden pl-3'
+      }
+    >
       <li className="flex min-w-0">
         <Link to="/songs/all" search={{ favourites: true }} className={row}>
           <Face

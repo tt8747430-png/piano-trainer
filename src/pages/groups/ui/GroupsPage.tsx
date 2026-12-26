@@ -125,7 +125,7 @@ export function GroupsPage() {
               ))}
             </Group>
           ) : null}
-          <NewDial className="lg:hidden" label={t('groups.new')} actions={making} />
+          <NewDial label={t('groups.new')} actions={making} />
         </>
       )}
       <NewGroupSheet

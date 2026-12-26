@@ -1,9 +1,10 @@
+import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useMediaQuery, LAPTOP } from '@/shared/lib'
 import { Button } from './primitives/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
-import { Sheet, SheetContent, SHEET_DISMISS, SHEET_HEAD } from './Sheet'
+import { Sheet, SheetContent } from './Sheet'
 import { useClearsToast } from './use-clears-toast'
 
 export function MakeSheet({
@@ -54,23 +55,34 @@ export function MakeSheet({
           wide ? 'w-220' : 'w-110',
         )}
       >
-        <div className={cn(SHEET_HEAD, 'items-center px-5 pt-4 pb-2')}>
-          {back ? <div className="col-start-1 row-start-1 justify-self-start">{back}</div> : null}
-          <DialogTitle className="col-start-2 row-start-1 text-center font-sans text-lg/5 font-semibold text-balance">
+        <div className="flex items-center gap-2 py-4 pr-4 pl-6">
+          {back}
+          <DialogTitle className="min-w-0 flex-1 font-sans text-xl/6 font-semibold text-balance">
             {title}
           </DialogTitle>
-          <DialogClose render={<Button variant="ghost" className={SHEET_DISMISS} />}>
-            {dismiss === 'close'
-              ? t('close')
-              : dismiss === 'done'
-                ? t('done')
-                : t('confirm.cancel')}
+          <DialogClose
+            render={
+              <Button variant="ghost" size="icon" aria-label={t('close')} title={t('close')} />
+            }
+          >
+            <X aria-hidden />
           </DialogClose>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-5 pt-1 pb-5 *:shrink-0">
+        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-6 pt-1 pb-6 *:shrink-0">
           {children}
         </div>
-        {footer ? <div className="border-t border-hairline px-5 pt-4 pb-5">{footer}</div> : null}
+        {footer || dismiss === 'done' ? (
+          <div className="flex items-center justify-end gap-2 border-t border-hairline px-6 py-4 [&_[data-slot=button]]:w-auto">
+            {dismiss === 'close' ? null : (
+              <DialogClose
+                render={<Button variant={dismiss === 'done' ? 'default' : 'ghost'} size="lg" />}
+              >
+                {t(dismiss === 'done' ? 'done' : 'confirm.cancel')}
+              </DialogClose>
+            )}
+            {footer}
+          </div>
+        ) : null}
       </DialogContent>
     </Dialog>
   )
