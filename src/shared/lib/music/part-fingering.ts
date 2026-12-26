@@ -2,6 +2,7 @@ import { HAND_SPAN, handFingers } from './chord-fingering'
 import type { Finger, Hand } from './fingering'
 import { isBlackKey } from './keyboard'
 import type { Midi } from './pitch'
+import { TICKS_PER_BEAT } from './time'
 
 const REACH: Readonly<Record<string, readonly [number, number, number, number, number, number]>> = {
   '1-2': [-5, -3, 1, 5, 8, 10],
@@ -19,27 +20,56 @@ const REACH: Readonly<Record<string, readonly [number, number, number, number, n
 const FINGERS: readonly Finger[] = [1, 2, 3, 4, 5]
 
 const OUT_OF_REACH = 40
+const HOP = 6
+const HOP_WITHIN_REACH = 16
+const OCTAVE = 12
+const THUMB_PASS = 1.5
+const SWAP = 4
+const BOOK_SHAPE = -2
+const BREATH = TICKS_PER_BEAT / 2
+const PATHS_KEPT = 3
 
-function step(from: number, a: Finger, to: number, b: Finger): number {
-  const d = to - from
-  if (d === 0) return a === b ? 0 : 2
-  if (a === b) return 12
-  const [low, high, reach] = a < b ? [a, b, d] : [b, a, -d]
-  const [minPrac, minComf, minRel, maxRel, maxComf, maxPrac] = REACH[`${low}-${high}`] ?? [
-    0, 0, 0, 0, 0, 0,
-  ]
-  if (reach < 0 && low !== 1) return OUT_OF_REACH
-  if (reach < minPrac || reach > maxPrac) return OUT_OF_REACH
-  let cost = 0
-  if (reach > maxComf) cost += 2 * (reach - maxComf)
-  if (reach < minComf) cost += 2 * (minComf - reach)
-  if (reach > maxRel) cost += reach - maxRel
-  if (reach < minRel) cost += minRel - reach
-  return cost
+type Limits = readonly [number, number, number, number, number, number]
+const NO_REACH: Limits = [0, 0, 0, 0, 0, 0]
+
+function reachOf(distance: number, a: Finger, b: Finger) {
+  const [low, high, reach] = a < b ? [a, b, distance] : [b, a, -distance]
+  return { low, reach, limits: REACH[`${low}-${high}`] ?? NO_REACH }
 }
 
-const place = (key: Midi, finger: Finger) =>
-  isBlackKey(key) ? (finger === 1 ? 3 : finger === 5 ? 1 : 0) : 0
+const hopOver = (distance: number) => (Math.abs(distance) <= OCTAVE ? HOP_WITHIN_REACH : HOP)
+
+function step(from: number, a: Finger, to: number, b: Finger): number {
+  const distance = to - from
+  if (distance === 0) return a === b ? 0 : 2
+  if (a === b) return hopOver(distance)
+  const { low, reach, limits } = reachOf(distance, a, b)
+  const [minPrac, minComf, minRel, maxRel, maxComf, maxPrac] = limits
+  if (reach < 0 && low !== 1) return OUT_OF_REACH
+  if (reach < minPrac || reach > maxPrac) return OUT_OF_REACH
+  if (reach < 0) return THUMB_PASS - 0.15 * reach + 0.8 * (Math.max(a, b) - 2)
+  const weakPair = a + b === 7 && Math.abs(a - b) === 1 ? 0.7 : 0
+  return (
+    weakPair +
+    0.8 * Math.max(0, reach - maxComf, minComf - reach) +
+    Math.max(0, reach - maxRel, minRel - reach)
+  )
+}
+
+function shiftOver(from: number, a: Finger, to: number, b: Finger): number {
+  const distance = to - from
+  if (distance === 0) return a === b ? 0 : 2
+  if (a === b) return 4
+  const { reach, limits } = reachOf(distance, a, b)
+  const [, minComf, , , maxComf] = limits
+  const past = Math.max(0, reach - maxComf, minComf - reach)
+  return past === 0 ? 0 : 1.2 + 0.9 * Math.min(4, past)
+}
+
+const place = (key: Midi, finger: Finger) => {
+  const weak = finger === 4 ? 0.45 : finger === 5 ? 0.2 : 0
+  return weak + (isBlackKey(key) ? (finger === 1 ? 6 : finger === 5 ? 3 : 0) : 0)
+}
 
 export interface PartNote {
   readonly key: Midi
@@ -53,132 +83,187 @@ interface Shape {
   readonly cost: number
 }
 
-function shapesOf(notes: readonly PartNote[], seen: readonly number[], hand: Hand): Shape[] {
-  const written = notes.map((note) => note.finger)
-  if (written.every((finger) => finger !== undefined)) return [{ fingers: written, cost: 0 }]
-  const [only] = notes
-  if (notes.length === 1 && only)
-    return FINGERS.map((finger) => ({ fingers: [finger], cost: place(only.key, finger) }))
-  const [one, two] = seen
-  if (notes.length === 2 && one !== undefined && two !== undefined) {
-    const shapes: Shape[] = []
-    for (const low of FINGERS)
-      for (const high of FINGERS) {
-        const fingers = one < two ? [low, high] : [high, low]
-        if (
-          low >= high ||
-          written.some((finger, i) => finger !== undefined && finger !== fingers[i])
-        )
-          continue
-        const cost =
-          step(Math.min(one, two), low, Math.max(one, two), high) +
-          notes.reduce((sum, note, i) => sum + place(note.key, fingers[i] ?? 1), 0)
-        if (cost < OUT_OF_REACH) shapes.push({ fingers, cost })
-      }
-    if (shapes.length > 0) return shapes
-  }
-  const books = handFingers(
-    notes.map((note) => note.key),
-    hand,
-  )
-  const outer: Finger = hand === 'rh' ? 5 : 1
-  return [
-    {
-      fingers: notes.map((_, i) => written[i] ?? books[i] ?? outer),
-      cost: 0,
-    },
-  ]
-}
-
-function nearest(
-  from: readonly number[],
-  to: readonly number[],
-): { readonly i: number; readonly j: number } {
-  let best = { i: 0, j: 0, d: Infinity }
-  from.forEach((a, i) =>
-    to.forEach((b, j) => {
-      const d = Math.abs(b - a)
-      if (d < best.d) best = { i, j, d }
-    }),
-  )
-  return best
-}
-
 interface Onset {
-  readonly notes: readonly PartNote[]
-  readonly at: readonly number[]
+  readonly keys: readonly Midi[]
   readonly seen: readonly number[]
+  readonly members: readonly (readonly number[])[]
   readonly start: number
+  readonly ends: readonly number[]
   readonly shapes: readonly Shape[]
 }
 
-export function fingerPart(notes: readonly PartNote[], hand: Hand): Finger[] {
-  const read = (key: number) => (hand === 'rh' ? key : -key)
-  const byStart = new Map<number, number[]>()
-  notes.forEach((note, i) => byStart.set(note.start, [...(byStart.get(note.start) ?? []), i]))
-  const onsets: Onset[] = [...byStart]
-    .sort(([a], [b]) => a - b)
-    .map(([start, at]) => {
-      const sorted = at.toSorted((a, b) => (notes[a]?.key ?? 0) - (notes[b]?.key ?? 0))
-      const group = sorted.flatMap((i) => notes[i] ?? [])
-      const seen = group.map((note) => read(note.key))
-      return { notes: group, at: sorted, seen, start, shapes: shapesOf(group, seen, hand) }
+interface HeldKey {
+  readonly seen: number
+  readonly finger: Finger
+  readonly end: number
+}
+
+interface Path {
+  readonly cost: number
+  readonly shape: Shape
+  readonly before: Path | null
+  readonly held: readonly HeldKey[]
+}
+
+const fingerSets = (count: number, from = 0): Finger[][] =>
+  count === 0
+    ? [[]]
+    : FINGERS.slice(from).flatMap((finger) =>
+        fingerSets(count - 1, finger).map((rest) => [finger, ...rest]),
+      )
+
+const FINGER_SETS = FINGERS.map((count) => fingerSets(count))
+
+function shapesOf(
+  keys: readonly Midi[],
+  seen: readonly number[],
+  written: readonly (Finger | undefined)[],
+  hand: Hand,
+): Shape[] {
+  const books = hand === 'rh' ? handFingers(keys, hand) : handFingers(keys, hand).toReversed()
+  const priced = (fingers: readonly Finger[]): Shape => {
+    let cost = fingers.every((finger, i) => finger === books[i])
+      ? BOOK_SHAPE * (keys.length - 1)
+      : 0
+    fingers.forEach((finger, i) => {
+      const key = keys[i]
+      const next = fingers[i + 1]
+      if (key !== undefined) cost += place(key, finger) / keys.length
+      if (next !== undefined) cost += step(seen[i] ?? 0, finger, seen[i + 1] ?? 0, next)
     })
+    const [first] = fingers
+    const last = fingers.at(-1)
+    if (fingers.length > 2 && first && last)
+      cost += step(seen[0] ?? 0, first, seen.at(-1) ?? 0, last)
+    return { fingers, cost }
+  }
+  const agreeing = (FINGER_SETS[keys.length - 1] ?? []).filter((fingers) =>
+    fingers.every((finger, i) => written[i] === undefined || written[i] === finger),
+  )
+  if (agreeing.length > 0) return agreeing.map(priced)
+  return [{ fingers: keys.map((_, i) => written[i] ?? books[i] ?? 5), cost: 0 }]
+}
+
+function onsetsOf(notes: readonly PartNote[], hand: Hand): Onset[] {
+  const byStart = new Map<number, Map<Midi, number[]>>()
+  notes.forEach((note, i) => {
+    const keys = byStart.get(note.start) ?? new Map<Midi, number[]>()
+    keys.set(note.key, [...(keys.get(note.key) ?? []), i])
+    byStart.set(note.start, keys)
+  })
+  return [...byStart]
+    .sort(([a], [b]) => a - b)
+    .map(([start, byKey]) => {
+      const fromThumb = [...byKey].sort(([a], [b]) => (hand === 'rh' ? a - b : b - a))
+      const keys = fromThumb.map(([key]) => key)
+      const members = fromThumb.map(([, at]) => at)
+      const seen = keys.map((key) => (hand === 'rh' ? key : -key))
+      const written = members.map((at) => at.flatMap((i) => notes[i]?.finger ?? [])[0])
+      return {
+        keys,
+        seen,
+        members,
+        start,
+        ends: members.map((at) => Math.max(...at.map((i) => notes[i]?.end ?? start))),
+        shapes: shapesOf(keys, seen, written, hand),
+      }
+    })
+}
+
+function moving(before: Onset, from: Shape, now: Onset, to: Shape): number {
+  const chords = before.seen.length > 1 && now.seen.length > 1
+  const between = (i: number, j: number) => {
+    const [a, b] = [from.fingers.at(i) ?? 1, to.fingers.at(j) ?? 1]
+    const [here, there] = [before.seen.at(i) ?? 0, now.seen.at(j) ?? 0]
+    if (chords && a === b) return Math.min(HOP, 2 + Math.abs(there - here) / 4)
+    return Math.min(hopOver(there - here), step(here, a, there, b))
+  }
+  if (before.seen.length === 1 && now.seen.length === 1) return between(0, 0)
+  const again =
+    before.seen.length === now.seen.length && now.seen.every((seen, i) => seen === before.seen[i])
+  if (again) return SWAP * to.fingers.filter((finger, i) => finger !== from.fingers[i]).length
+  return (between(0, 0) + between(-1, -1)) / 2
+}
+
+function holding(held: readonly HeldKey[], now: Onset, shape: Shape): number {
+  let cost = 0
+  for (const { seen, finger } of held)
+    shape.fingers.forEach((other, i) => {
+      const at = now.seen[i] ?? seen
+      if (at === seen) return
+      cost += other === finger ? OUT_OF_REACH : step(seen, finger, at, other)
+    })
+  return cost
+}
+
+function keepingPlace(
+  earlier: Onset | undefined,
+  before: Onset,
+  path: Path,
+  now: Onset,
+  shape: Shape,
+): number {
+  if (!earlier || !path.before) return 0
+  if ([earlier, before, now].some((onset) => onset.seen.length > 1)) return 0
+  const [from = 0, between = 0, to = 0] = [earlier, before, now].map((onset) => onset.seen[0])
+  const [a = 1, b = 1, c = 1] = [path.before.shape, path.shape, shape].map((at) => at.fingers[0])
+  const hops = step(from, a, between, b) >= HOP || step(between, b, to, c) >= HOP
+  return hops ? 0 : shiftOver(from, a, to, c)
+}
+
+const heldAfter = (held: readonly HeldKey[], onset: Onset, shape: Shape): HeldKey[] => [
+  ...held,
+  ...onset.seen.map((seen, i) => ({
+    seen,
+    finger: shape.fingers[i] ?? 1,
+    end: onset.ends[i] ?? onset.start,
+  })),
+]
+
+export function fingerPart(notes: readonly PartNote[], hand: Hand): Finger[] {
+  const onsets = onsetsOf(notes, hand)
   const [first] = onsets
   if (!first) return []
-  interface Path {
-    readonly cost: number
-    readonly shapes: readonly Shape[]
-  }
   let paths: Path[] = first.shapes.map((shape) => ({
-    cost: shape.cost + (shape.fingers.length === 1 && shape.fingers[0] === 3 ? -0.5 : 0),
-    shapes: [shape],
+    cost: shape.cost,
+    shape,
+    before: null,
+    held: heldAfter([], first, shape),
   }))
   for (let o = 1; o < onsets.length; o += 1) {
     const before = onsets[o - 1]
     const now = onsets[o]
     if (!before || !now) break
-    const lead = nearest(before.seen, now.seen)
-    paths = now.shapes.map((shape) => {
-      let chosen: Path | null = null
-      for (const path of paths) {
-        const last = path.shapes.at(-1)
-        const a = last?.fingers[lead.i] ?? 1
-        const b = shape.fingers[lead.j] ?? 1
-        const cost =
-          path.cost +
-          step(before.seen[lead.i] ?? 0, a, now.seen[lead.j] ?? 0, b) +
-          shape.cost +
-          held(onsets, path.shapes, o, shape)
-        if (chosen === null || cost < chosen.cost)
-          chosen = { cost, shapes: [...path.shapes, shape] }
-      }
-      return chosen ?? { cost: Infinity, shapes: [] }
-    })
+    const breathes = now.start - Math.max(...before.ends) >= BREATH
+    const standing = paths.map((path) => path.held.filter(({ end }) => end > now.start))
+    paths = now.shapes.flatMap((shape) =>
+      paths
+        .map((path, i): Path => {
+          const held = standing[i] ?? []
+          const moved =
+            moving(before, path.shape, now, shape) +
+            (breathes ? 0 : keepingPlace(onsets[o - 2], before, path, now, shape))
+          return {
+            cost:
+              path.cost + shape.cost + (breathes ? moved / 4 : moved) + holding(held, now, shape),
+            shape,
+            before: path,
+            held,
+          }
+        })
+        .sort((a, b) => a.cost - b.cost)
+        .slice(0, PATHS_KEPT)
+        .map((path) => ({ ...path, held: heldAfter(path.held, now, shape) })),
+    )
   }
-  const best = paths.reduce((chosen, path) => (path.cost < chosen.cost ? path : chosen))
   const fingers: Finger[] = notes.map(() => 1)
-  onsets.forEach((onset, o) =>
-    onset.at.forEach((i, n) => {
-      fingers[i] = best.shapes[o]?.fingers[n] ?? 1
-    }),
-  )
-  return fingers
-}
-
-function held(onsets: readonly Onset[], shapes: readonly Shape[], o: number, shape: Shape): number {
-  const now = onsets[o]
-  if (!now) return 0
-  for (let earlier = 0; earlier < o; earlier += 1) {
-    const onset = onsets[earlier]
-    const fingers = shapes[earlier]?.fingers
-    if (!onset || !fingers) continue
-    for (const [n, note] of onset.notes.entries())
-      if (note.end > now.start) {
-        const finger = fingers[n]
-        const on = shape.fingers.indexOf(finger ?? 1)
-        if (on >= 0 && now.notes[on]?.key !== note.key) return OUT_OF_REACH
-      }
+  let path: Path | null = paths.reduce((best, each) => (each.cost < best.cost ? each : best))
+  for (let o = onsets.length - 1; o >= 0 && path; o -= 1) {
+    const { shape }: Path = path
+    onsets[o]?.members.forEach((at, n) => {
+      for (const i of at) fingers[i] = shape.fingers[n] ?? 1
+    })
+    path = path.before
   }
-  return 0
+  return fingers
 }

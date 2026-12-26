@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [fingerings] Check and improve the fingering of every song: playable by a hand, by the fingering research, wrong ones fixed, missing ones added; as content data with a backup
 - [x] [video-editor-tools] The editor's left side: three columns into one clear one; modes, switches and actions told apart
 - [x] [video2-panels] The player's Versions, View and Audio panels and all they hold, redone (contents and look)
 - [x] [video2-beam-drag] Pulling a beam or a stem to join notes: works or explains itself in place; Undo looks right; how to make eighths is plain
@@ -563,3 +564,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] [video-sign-in] Sign in as other apps do it, not a page inside the app's shell
 - [x] [video-midi] MIDI keyboard: the picker's hover and order, None that can be changed back, and settings a learner understands (background, controllers, softest note, app's sound, timing, commands)
 - [x] [video-settings] Settings on the laptop: no phone-only pages (Selection toolbar, Swipe actions), clearer Computer keyboard, shortcuts, Notes and Appearance
+- [x] [video-editor-bottom] The editor's Keyboard and Properties row and the properties themselves, refactored after Dorico and others (2026-12-26)

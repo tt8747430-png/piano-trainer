@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [video2-panels], [video-editor-tools], [video-editor-bottom]
-- Reached: panels done; the editor's left tools and the bottom row next
+- Item: [fingerings]
+- Reached: one fingering pass for whole songs built; auditing all 96 songs; then content fingers for the written-out ones
 - Checklist: Fix what the videos show
-- Steps: Fix tooltips, 3D views and Explore (0%); Redo the left bar and All songs (0%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (45%); Release everything to main (0%)
+- Steps: Fix tooltips, 3D views and Explore (100%); Redo the left bar and All songs (100%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (100%); Check and improve every song's fingering (60%); Release everything to main (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -188,8 +188,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [video2-chord-buttons] Chords on the laptop: Spacing, Play chord and Hands leave the floating bar for a place beside the chord
 - [x] [video2-menu-hover] A menu's highlight fills its row: no white space left around it (Rename… in Versions)
 - [x] [video-songs] All songs on the laptop: New in the bar instead of a floating button, the order of controls, New song and Record windows made for a laptop
-- [ ] [video-editor-bottom] The editor's Keyboard and Properties row and the properties themselves, refactored after Dorico and others
-- [ ] [fingerings] Check and improve the fingering of every song: playable by a hand, by the fingering research, wrong ones fixed, missing ones added; as content data with a backup
 - [x] [main-merge] (approved 2026-12-26) After [tablet-sheets], [mic-self], [admin-hidden] and T32: full suites, lint, types and build, then merge develop to main; then migration 20261220160000
 - [ ] [chrome-check] (waits for the Mac's restart: its sound is stuck) Play the Jam to its result in the owner's Chrome; the rest is checked
 - [ ] [consolidation-T32] (download approved 2026-12-26; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)

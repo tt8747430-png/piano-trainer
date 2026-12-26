@@ -33,13 +33,13 @@ import {
   type SpelledNote,
   type Tick,
   FERMATAS,
+  fingerPart,
   type NoteMarks,
   playsOnPass,
   type PlacedRest,
   type PlacedSpan,
 } from '@/shared/lib/music'
 import {
-  autoFingers,
   chordContext,
   type RightHandPosition,
   spellInChord,
@@ -458,15 +458,8 @@ function playFigure(
     const played = event.tones.flatMap((tone) =>
       tokenNotes(tone.token, context).map((sounded) => ({ ...sounded, finger: tone.finger })),
     )
-    const written = played.some((p) => p.finger !== undefined)
-    const fingers = written
-      ? played.map((p) => p.finger)
-      : autoFingers(
-          played.map((p) => p.midi),
-          hand,
-        )
-    return played.map((p, i): PerformanceNote => {
-      const finger = fingers[i]
+    return played.map((p): PerformanceNote => {
+      const { finger } = p
       return {
         midi: p.midi,
         spelled: p.spelled,
@@ -618,6 +611,26 @@ function keepUnder(notes: PerformanceNote[], left: ReadonlySet<PerformanceNote>)
   })
 }
 
+function fingerFigures(notes: PerformanceNote[], figured: number) {
+  if (figured === 0) return
+  for (const hand of HANDS) {
+    const played = notes.flatMap((n, i) => (n.hand === hand && !n.silent ? [{ n, i }] : []))
+    const fingers = fingerPart(
+      played.map(({ n }) => ({
+        key: n.midi,
+        start: n.startTick,
+        end: n.startTick + n.durationTicks,
+        finger: n.finger,
+      })),
+      hand,
+    )
+    played.forEach(({ n, i }, at) => {
+      const finger = fingers[at]
+      if (i < figured && finger !== undefined) notes[i] = { ...n, finger }
+    })
+  }
+}
+
 function positionOf({ inversion, nearest }: ArrangeOptions, index: number): RightHandPosition {
   if (inversion === undefined) return null
   return index === 0 || !nearest ? inversion : 'nearest'
@@ -767,6 +780,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     }
   })
 
+  const figured = notes.length
   const chordStarts = layout.chords.map((placed) => placed.startTick)
   const chordOf = (tick: Tick) => chordAt(layout.chords, chordStarts, tick)
   layout.hands.forEach((written, bar) => {
@@ -813,6 +827,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   })
 
   keepUnder(notes, leftFigure)
+  fingerFigures(notes, figured)
   notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi)
   singChordWords(notes, layout.chords)
   const barStarts = layout.bars.map((bar) => bar.startTick)

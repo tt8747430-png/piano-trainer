@@ -7,8 +7,6 @@ import {
   spellChord,
   spellInKey,
   type ChordQuality,
-  type Finger,
-  type Hand,
   type Inversion,
   type Key,
   type Midi,
@@ -241,33 +239,4 @@ export function tokenNotes(token: FigureToken, context: ChordContext): TokenNote
         ),
       ]
   }
-}
-
-const RIGHT_FINGERS: Readonly<Record<number, readonly Finger[]>> = {
-  3: [1, 3, 5],
-  4: [1, 2, 3, 5],
-}
-const LEFT_FINGERS: Readonly<Record<number, readonly Finger[]>> = {
-  2: [5, 1],
-  3: [5, 3, 1],
-  4: [5, 4, 2, 1],
-}
-
-const rightPair = (span: number): readonly Finger[] =>
-  span <= 4 ? [3, 5] : span <= 7 ? [2, 5] : [1, 5]
-
-export function autoFingers(midis: readonly Midi[], hand: Hand): (Finger | undefined)[] {
-  const byPitch = midis.map((m, i) => ({ m, i })).sort((a, b) => a.m - b.m)
-  const span = (byPitch.at(-1)?.m ?? 0) - (byPitch[0]?.m ?? 0)
-  const fingers =
-    hand === 'lh'
-      ? LEFT_FINGERS[midis.length]
-      : midis.length === 2
-        ? rightPair(span)
-        : RIGHT_FINGERS[midis.length]
-  const assigned: (Finger | undefined)[] = midis.map(() => undefined)
-  byPitch.forEach(({ i }, rank) => {
-    assigned[i] = fingers?.[rank]
-  })
-  return assigned
 }
