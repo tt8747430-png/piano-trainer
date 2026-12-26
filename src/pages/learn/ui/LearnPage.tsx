@@ -3,7 +3,7 @@ import { BookA } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectLearned, useProgress } from '@/entities/progress'
-import { Group, NewDial, Row, ScreenHeader } from '@/shared/ui'
+import { Group, NewDial, NewMenu, Row, ScreenHeader } from '@/shared/ui'
 import { PlaceActions } from '@/widgets/app-nav'
 import { ContinueAction } from '@/widgets/item-head'
 import {
@@ -22,7 +22,16 @@ export function LearnPage() {
   const firstVisit = Object.keys(useProgress(selectLearned)).length === 0
   return (
     <div className="flex flex-col pb-8">
-      <ScreenHeader title={t('title')} large tools={<PlaceActions />} />
+      <ScreenHeader
+        title={t('title')}
+        large
+        tools={
+          <>
+            <PlaceActions />
+            <NewMenu label={t('personal.new')} actions={newActions} quiet />
+          </>
+        }
+      />
       <div className="mt-2 flex min-w-0 flex-col gap-8 lg:mt-4">
         <ContinueAction />
         <LevelRows />
