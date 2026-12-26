@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Sheets and menus at the largest text, both languages
-- Reached: Suite clean on 88ef7fa42 (2881 passed): ready for main, waits only for the owner's yes
+- Reached: Sheets and menus fit at the largest text on 12 pages (first 7 openers each), both languages. Suite clean on 88ef7fa42 (2881); looks-only commits since. Next: the editor's sheets and palettes at the largest text
 - Checklist: Check sheets and menus at large text
-- Steps: Open every sheet and menu at 200% text (0%); Fix what is cut off (0%); Look at them again (0%)
+- Steps: Open every sheet and menu at 200% text (100%); Fix what is cut off (100%); Look at them again (100%)
 
 ## The owner's asks, verbatim (open)
 
