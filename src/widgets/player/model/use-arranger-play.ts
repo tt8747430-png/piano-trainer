@@ -50,10 +50,10 @@ export function useArrangerPlay({
   styleName: string
 }): ArrangerPlay {
   const link = useArrangerFollow(sheet, follow, tempo)
-  const genos = follow && link.status?.state === 'connected'
-  const standIn = follow && !genos
+  const connected = follow && link.status?.state === 'connected'
+  const standIn = follow && !connected
   const [take, setTake] = useState<ArrangerTake>(NO_TAKE)
-  const genosIntro = genos && sheet.sections[0]?.marks.intro != null
+  const arrangerIntro = connected && sheet.sections[0]?.marks.intro != null
   const started = useRef(false)
   const early = useRef<{ bar: number; at: number }[]>([])
   const transport = useChordTransport(
@@ -61,13 +61,13 @@ export function useArrangerPlay({
       sheet,
       style,
       tempo,
-      settings: genosIntro ? { ...settings, countIn: 0 } : settings,
+      settings: arrangerIntro ? { ...settings, countIn: 0 } : settings,
       block,
-      ...(genos ? { silent: true } : {}),
+      ...(connected ? { silent: true } : {}),
       ...(standIn ? { arranger: take } : {}),
     },
     (bar, at) => {
-      if (!genos) return
+      if (!connected) return
       if (started.current) link.bar(bar, at)
       else early.current.push({ bar, at })
     },
@@ -91,7 +91,7 @@ export function useArrangerPlay({
     if (!playable) return
     early.current = []
     started.current = false
-    if (!genos) {
+    if (!connected) {
       transport.play(transport.looped, from)
       return
     }
@@ -101,7 +101,7 @@ export function useArrangerPlay({
       early.current.forEach((each) => link.bar(each.bar, each.at))
       early.current = []
     }
-    if (genosIntro && !from && transport.looped === null) {
+    if (arrangerIntro && !from && transport.looped === null) {
       startLink(link.soon(), (at) => transport.play(transport.looped, undefined, at))
       return
     }
@@ -122,13 +122,13 @@ export function useArrangerPlay({
   }, [sheet, take.start])
   const panel: ArrangerPanel = {
     status: link.status,
-    section: genos ? link.section : playing ? transport.lamp : stoppedLamp,
+    section: connected ? link.section : playing ? transport.lamp : stoppedLamp,
     running: playing,
     playable,
     toggle: () => (playing ? stop() : start()),
     press: (ss) => {
       const ending = Object.values(SECTION.ending).some((each) => each === ss)
-      if (genos) {
+      if (connected) {
         link.press(ss)
         if (ending && playing) {
           transport.stop()
@@ -136,7 +136,7 @@ export function useArrangerPlay({
         }
       }
       setTake((each) =>
-        playing && !genos
+        playing && !connected
           ? { ...each, presses: [...each.presses, { bar: transport.nextBar(), section: ss }] }
           : playing
             ? each

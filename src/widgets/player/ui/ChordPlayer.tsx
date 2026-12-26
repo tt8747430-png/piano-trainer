@@ -155,7 +155,7 @@ import type { ChordTrackInHand } from '../model/use-chord-track'
 import { useOnlineSheet } from '../model/use-online-sheet'
 import type { ChordPanel, ChordShow } from '../model/view'
 import { ArrangerSheet } from './ArrangerSheet'
-import { ArrangerStrip, type GenosSize } from './ArrangerStrip'
+import { ArrangerStrip, type ArrangerSize } from './ArrangerStrip'
 import { ChordDialog } from './ChordDialog'
 import {
   AudioBody,
@@ -233,7 +233,7 @@ const RAIL: readonly {
 }[] = [
   { panel: 'chords', icon: Music },
   { panel: 'styles', icon: Drum },
-  { panel: 'genos', icon: KeyboardMusic },
+  { panel: 'arranger', icon: KeyboardMusic },
   { panel: 'chart', icon: FileText },
 ]
 
@@ -325,6 +325,7 @@ export function ChordPlayer({
   } | null>(null)
   const standsOnKeys = keysShown && !laptop && dialog !== null
   const [picked, setPicked] = useState<BoxPlace | null>(null)
+  const [added, setAdded] = useState<BoxPlace | null>(null)
   if (playing && ownLit && (ownLit.section !== picked?.section || ownLit.index !== picked.index))
     setPicked(ownLit)
   const [inHand, setInHand] = useState<string | null>(null)
@@ -333,7 +334,7 @@ export function ChordPlayer({
   const [opened, setOpened] = useState<number | null>(null)
   const [popped, setPopped] = useState<Popped | null>(null)
   const [page, setPage] = useState<PhonePage | null>(null)
-  const [phoneGenos, setPhoneGenos] = useState<GenosSize>('compact')
+  const [phoneArranger, setPhoneArranger] = useState<ArrangerSize>('compact')
   const meter = shown.meter
   const chartBox = useRef<HTMLDivElement>(null)
   const { width: chartWidth } = useElementSize(chartBox)
@@ -360,7 +361,8 @@ export function ChordPlayer({
     const section = shown.sections[place.section]
     return section ? sectionChords(section)[place.index] : undefined
   }
-  const shownKeys = litKeys(chordAt(lit ?? picked ?? FIRST_CHORD)?.chord)
+  const shownChord = chordAt(lit ?? picked ?? added ?? FIRST_CHORD) ?? chordAt(FIRST_CHORD)
+  const shownKeys = litKeys(shownChord?.chord)
   const sounds = lit !== null
   const shownSounding = useMemo(() => new Set(sounds ? shownKeys.keys : []), [sounds, shownKeys])
   const voice = useLiveVoice()
@@ -550,7 +552,9 @@ export function ChordPlayer({
       return
     }
     const last = shown.sections.length - 1
-    if (!shown.sections[last]) return
+    const section = shown.sections[last]
+    if (!section) return
+    setAdded({ section: last, index: sectionChords(section).length })
     inSection(last, (each) => insertChord(each, sectionChords(each).length, chord, meter))
   }
   const held = readDragId(inHand)
@@ -826,21 +830,21 @@ export function ChordPlayer({
     routes.openChart(chart, chart.title ?? file.name.replace(/\.[^.]+$/, ''))
   }
 
-  const genosOn = prefs.follow
-  const genosInHeader = genosOn && !laptop && side && phoneGenos !== 'full'
-  const genosFloats = genosOn && !laptop && side && phoneGenos === 'full'
+  const arrangerOn = prefs.follow
+  const arrangerInHeader = arrangerOn && !laptop && side && phoneArranger !== 'full'
+  const arrangerFloats = arrangerOn && !laptop && side && phoneArranger === 'full'
   const arranger = { ...band.panel, toggle }
-  const genosStrip = (size: GenosSize, where: 'panel' | 'dock' | 'phone' | 'header') => (
+  const arrangerStrip = (size: ArrangerSize, where: 'panel' | 'dock' | 'phone' | 'header') => (
     <ArrangerStrip
       panel={arranger}
       device={band.device}
       size={size}
-      wide={where === 'dock' || (where === 'phone' && genosFloats)}
+      wide={where === 'dock' || (where === 'phone' && arrangerFloats)}
       flat={where === 'panel'}
       noStart={where === 'header'}
       onSize={(next) => {
-        if (where === 'phone' || where === 'header') return setPhoneGenos(next)
-        if (next === 'full') onPanel('genos')
+        if (where === 'phone' || where === 'header') return setPhoneArranger(next)
+        if (next === 'full') onPanel('arranger')
       }}
     />
   )
@@ -872,10 +876,10 @@ export function ChordPlayer({
                     <KeyChords chords={tiles} onAdd={addKeyChord} />
                   ) : panel === 'styles' ? (
                     <StyleRows book={book} value={style.id} onChoose={chooseStyle} />
-                  ) : panel === 'genos' ? (
+                  ) : panel === 'arranger' ? (
                     <>
                       <FollowRow />
-                      {genosOn ? genosStrip('full', 'panel') : null}
+                      {arrangerOn ? arrangerStrip('full', 'panel') : null}
                     </>
                   ) : (
                     <ChartBody hand={hand} show={show} onShow={onShow} />
@@ -921,7 +925,7 @@ export function ChordPlayer({
             className={cn(
               'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto *:shrink-0',
               laptop ? 'px-10 pt-2.5 pb-6' : 'px-4 pt-4 pb-6',
-              genosFloats && 'pb-[calc(var(--over-docked)+32px)]',
+              arrangerFloats && 'pb-[calc(var(--over-docked)+32px)]',
             )}
           >
             {laptop ? null : (
@@ -1018,26 +1022,26 @@ export function ChordPlayer({
             {dialog !== null && !laptop ? <div aria-hidden className="h-[70dvh]" /> : null}
           </div>
           <div ref={setFoot} className="shrink-0">
-            {genosOn && laptop && panel !== 'genos' ? (
+            {arrangerOn && laptop && panel !== 'arranger' ? (
               <div className="flex shrink-0 justify-center px-4 pb-3">
-                <div className="w-full max-w-140">{genosStrip('compact', 'dock')}</div>
+                <div className="w-full max-w-140">{arrangerStrip('compact', 'dock')}</div>
               </div>
             ) : null}
-            {genosFloats && dialog === null && opened === null && tagged === null ? (
+            {arrangerFloats && dialog === null && opened === null && tagged === null ? (
               <div className="relative z-30 h-0 shrink-0">
                 <div ref={setOver} className="absolute inset-x-4 bottom-2">
-                  {genosStrip('full', 'phone')}
+                  {arrangerStrip('full', 'phone')}
                 </div>
               </div>
             ) : null}
-            {genosOn && !laptop && !side ? (
+            {arrangerOn && !laptop && !side ? (
               <div
                 className={cn(
                   'mx-4 my-2 shrink-0 sm:mx-auto sm:w-full sm:max-w-140',
-                  phoneGenos === 'minimized' && 'flex',
+                  phoneArranger === 'minimized' && 'flex',
                 )}
               >
-                {genosStrip(phoneGenos, 'phone')}
+                {arrangerStrip(phoneArranger, 'phone')}
               </div>
             ) : null}
             {keysShown ? (
@@ -1255,9 +1259,9 @@ export function ChordPlayer({
             optionsOpen={page === 'repeats'}
             onOptions={() => setPage('repeats')}
           />
-          {genosInHeader ? (
+          {arrangerInHeader ? (
             <div className="mx-2 min-w-0 flex-1 [&_[role=toolbar]]:h-12 [&_[role=toolbar]]:shadow-none">
-              {genosStrip(phoneGenos, 'header')}
+              {arrangerStrip(phoneArranger, 'header')}
             </div>
           ) : null}
           <PhoneBandButton

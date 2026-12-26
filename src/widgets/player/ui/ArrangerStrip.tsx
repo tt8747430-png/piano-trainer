@@ -8,7 +8,7 @@ import type { ArrangerPanel } from '../model/use-arranger-play'
 
 const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const
 
-export type GenosSize = 'full' | 'compact' | 'minimized'
+export type ArrangerSize = 'full' | 'compact' | 'minimized'
 
 const CARD = 'rounded-card bg-card layer-shadow'
 const FLAT_CARD = 'card'
@@ -93,11 +93,11 @@ export function ArrangerStrip({
 }: {
   panel: ArrangerPanel
   device: string
-  size: GenosSize
+  size: ArrangerSize
   wide?: boolean
   flat?: boolean
   noStart?: boolean
-  onSize(size: GenosSize): void
+  onSize(size: ArrangerSize): void
 }) {
   const { t } = useTranslation(['practice', 'common'])
   const section = panel.section

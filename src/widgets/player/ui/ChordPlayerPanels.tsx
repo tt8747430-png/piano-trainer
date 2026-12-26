@@ -210,21 +210,11 @@ export function MidiBody({
   follow?: boolean
   surface?: 'sheet' | 'band'
 }) {
-  const { t } = useTranslation('practice')
-  const prefs = useSettings(selectChordPlayer)
-  const settingsStore = useSettingsStoreApi()
   return (
-    <MidiKeyboardRows surface={surface}>
-      {follow ? (
-        <Row
-          as="switch"
-          title={t('chordPlayer.settings.follow')}
-          setting="chordPlayer.follow"
-          checked={prefs.follow}
-          onCheckedChange={(on) => setChordPlayer(settingsStore, { follow: on })}
-        />
-      ) : null}
-    </MidiKeyboardRows>
+    <>
+      <MidiKeyboardRows surface={surface} />
+      {follow ? <FollowRow /> : null}
+    </>
   )
 }
 
@@ -233,7 +223,7 @@ export function FollowRow() {
   const prefs = useSettings(selectChordPlayer)
   const settingsStore = useSettingsStoreApi()
   return (
-    <Group>
+    <Group footnote={t('chordPlayer.settings.followAbout')}>
       <Row
         as="switch"
         title={t('chordPlayer.settings.follow')}

@@ -873,7 +873,7 @@
     "rail": {
       "chords": "Chords",
       "styles": "Styles",
-      "genos": "Genos",
+      "arranger": "Arranger",
       "chart": "Chart",
       "search": "Search",
       "shortcuts": "Shortcuts"
@@ -901,9 +901,9 @@
     "keyChord": "{{chord}}: tap or drag into a bar",
     "keyChordTip": "Tap or drag into a bar",
     "arranger": {
-      "title": "{{name}} on the Genos",
-      "tag": "{{marks}}, {{name}} on the Genos",
-      "unset": "Genos",
+      "title": "{{name}} on the arranger",
+      "tag": "{{marks}}, {{name}} on the arranger",
+      "unset": "Arranger",
       "none": "None",
       "intro": "Intro {{n}}",
       "main": "Main {{main}}",
@@ -922,10 +922,10 @@
       "strip": "{{device}}: style controls",
       "stopped": "{{device}} · stopped",
       "alone": {
-        "noDevice": "No Genos found. The app’s band plays the style’s sections.",
+        "noDevice": "No arranger keyboard found. The app’s band plays the style’s sections.",
         "denied": "MIDI access was blocked. The app’s band plays the style’s sections.",
-        "failed": "The Genos didn’t connect: close other apps that use it, then try again. The app’s band plays the style’s sections.",
-        "unsupported": "This browser can’t connect a Genos: Chrome or Edge can. The app’s band plays the style’s sections."
+        "failed": "The arranger didn’t connect: close other apps that use it, then try again. The app’s band plays the style’s sections.",
+        "unsupported": "This browser can’t connect an arranger: Chrome or Edge can. The app’s band plays the style’s sections."
       },
       "playing": "{{device}} · playing",
       "playingMain": "{{device}} · playing Main {{main}}",
@@ -1014,7 +1014,7 @@
       "midi": "MIDI",
       "showAs": "Show as",
       "shows": {
-        "chords": "Chords",
+        "chords": "Chord grid",
         "sheet": "Sheet music"
       },
       "scorePart": "Piano · {{style}}",
@@ -1034,7 +1034,8 @@
         "block": "Block"
       },
       "relaid": "Laid out in {{meter}}",
-      "follow": "Follow a MIDI arranger"
+      "follow": "Play on an arranger keyboard",
+      "followAbout": "Your Yamaha arranger (Genos, Tyros, PSR) plays the style instead of the app. It starts, changes its variation and ends with the chord sheet."
     }
   }
 }

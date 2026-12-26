@@ -3,7 +3,7 @@ import type { KeyParam } from '@/shared/lib/music'
 export const CHORD_SHOWS = ['chords', 'sheet'] as const
 export type ChordShow = (typeof CHORD_SHOWS)[number]
 
-export const CHORD_PANELS = ['chords', 'styles', 'genos', 'chart', 'none'] as const
+export const CHORD_PANELS = ['chords', 'styles', 'arranger', 'chart', 'none'] as const
 export type ChordPanel = (typeof CHORD_PANELS)[number]
 
 export interface ChordPlayerView {
