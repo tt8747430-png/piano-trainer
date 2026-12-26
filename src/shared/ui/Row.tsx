@@ -423,11 +423,13 @@ function SelectRow(props: RowFaceProps & RowSelectKind & { room: string }) {
       className: cn(room, PRESS),
       children: (
         <>
-          <span className="shrink-0 large-text:min-w-0 large-text:flex-1">{title}</span>
+          <span className="shrink-0 small-phone:min-w-0 small-phone:flex-1 small-phone:text-pretty">
+            {title}
+          </span>
           {mark ? (
             <span
               data-slot="row-value"
-              className="flex min-w-0 flex-1 items-center justify-end gap-3 text-muted-foreground large-text:order-last large-text:basis-full large-text:justify-start"
+              className="flex min-w-0 flex-1 items-center justify-end gap-3 text-muted-foreground small-phone:max-w-[70%] small-phone:flex-none large-text:max-w-none large-text:order-last large-text:basis-full large-text:justify-start"
             >
               {mark}
               <span className="truncate">{value}</span>
@@ -435,7 +437,7 @@ function SelectRow(props: RowFaceProps & RowSelectKind & { room: string }) {
           ) : (
             <span
               data-slot="row-value"
-              className="min-w-0 flex-1 truncate text-end text-muted-foreground tabular-nums large-text:order-last large-text:basis-full large-text:text-start"
+              className="min-w-0 flex-1 truncate text-end text-muted-foreground tabular-nums small-phone:max-w-[60%] small-phone:flex-none large-text:max-w-none large-text:order-last large-text:basis-full large-text:text-start"
             >
               {value}
             </span>
@@ -455,7 +457,7 @@ function StaticRow(props: RowFaceProps & RowStaticKind & { room: string }) {
       data-slot="row"
       className={cn(
         room,
-        'large-text:has-[>:is(div,[aria-haspopup=dialog])]:flex-wrap large-text:has-[>:is(div,[aria-haspopup=dialog])]:[&>span:has([data-slot=row-title])]:basis-full large-text:[&>div:not([role=group])]:w-full',
+        'small-phone:has-[>:is(div,[aria-haspopup=dialog])]:flex-wrap small-phone:has-[>:is(div,[aria-haspopup=dialog])]:[&>span:has([data-slot=row-title])]:basis-auto large-text:has-[>:is(div,[aria-haspopup=dialog])]:[&>span:has([data-slot=row-title])]:basis-full large-text:[&>div:not([role=group])]:w-full',
       )}
     >
       <RowFace {...faceOf(props)} end={control} />

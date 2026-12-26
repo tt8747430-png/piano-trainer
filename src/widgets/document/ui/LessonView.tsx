@@ -136,15 +136,15 @@ function LessonBar({
             />
           }
         >
-          <span className="text-footnote font-normal text-muted-foreground large-text:hidden">
+          <span className="text-footnote font-normal text-muted-foreground narrow-phone:hidden">
             {t('sectionOf', { at: at + 1, of })}
           </span>
-          <span className="max-w-full truncate text-subhead font-bold large-text:hidden">
+          <span className="max-w-full truncate text-subhead font-bold narrow-phone:hidden">
             {sectionName(lesson, at, locale)}
           </span>
           <span
             aria-hidden
-            className="hidden text-subhead font-bold whitespace-nowrap tabular-nums large-text:inline"
+            className="hidden text-subhead font-bold whitespace-nowrap tabular-nums narrow-phone:inline"
           >
             {at + 1}/{of}
           </span>

@@ -65,7 +65,7 @@ type PickerProps<V extends OptionValue> = PanelPicker | OnePicker<V> | ManyPicke
 
 const TRIGGER: Record<PickerLook, string> = {
   field:
-    'large-text:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
+    'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
   bare: 'h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
   quiet:
     'h-10 gap-1 rounded-control ps-3 pe-2 text-subhead hover:bg-muted data-popup-open:bg-muted pointer-coarse:h-11',
@@ -75,7 +75,7 @@ const TRIGGER: Record<PickerLook, string> = {
 
 const VALUE: Record<PickerLook, string> = {
   field:
-    'font-semibold large-text:overflow-visible large-text:text-left large-text:whitespace-normal',
+    'font-semibold narrow-phone:overflow-visible narrow-phone:text-left narrow-phone:whitespace-normal',
   bare: 'font-semibold',
   quiet: 'font-normal',
   title: 'font-bold',
