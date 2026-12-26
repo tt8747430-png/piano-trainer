@@ -49,7 +49,7 @@ export function Rail({
 const RailOpen = createContext<string | null>(null)
 
 const RAIL_BUTTON =
-  'mx-1.5 flex min-h-15 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 data-active:bg-rail-chosen'
+  'mx-1 flex min-h-15 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 data-active:bg-rail-chosen'
 
 function RailFace({
   label,

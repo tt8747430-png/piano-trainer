@@ -66,7 +66,7 @@ export function KeyboardCards() {
           key={each}
           value={each}
           className={cn(
-            'flex min-h-14 cursor-pointer items-center gap-2 rounded-control bg-card px-2.5 text-start text-subhead/tight',
+            'flex min-h-14 cursor-pointer flex-col items-start gap-1 rounded-control bg-card px-3 py-2.5 text-start text-subhead/tight',
             each === value
               ? 'font-semibold shadow-[inset_0_0_0_2px_var(--color-foreground)]'
               : 'font-medium line-in hover:bg-muted',

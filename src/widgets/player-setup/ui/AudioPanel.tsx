@@ -308,7 +308,7 @@ function Channel({
   return (
     <div role="group" aria-label={track.label} className="px-3 py-1">
       <div className="flex min-h-11 items-center gap-1">
-        <span className="min-w-0 flex-1 truncate">{track.label}</span>
+        <span className="line-clamp-2 min-w-0 flex-1 leading-snug text-pretty">{track.label}</span>
         <PartToggle label={t('audio.solo', { part: track.label })} on={soloed} onPress={onSolo}>
           <SoloIcon aria-hidden className="size-5" strokeWidth={1.8} />
         </PartToggle>

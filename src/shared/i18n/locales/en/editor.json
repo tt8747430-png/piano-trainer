@@ -505,7 +505,7 @@
       "shown": "Show",
       "hidden": "Hide"
     },
-    "stemsStandard": "Odd voices up, even down",
+    "stemsStandard": "Standard",
     "stemsChanged": "Set by voice",
     "groups": {
       "pitch": "Pitch",

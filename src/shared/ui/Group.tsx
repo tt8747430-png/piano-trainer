@@ -160,7 +160,7 @@ export function Group({
               <span className={split ? 'min-w-0 flex-1 truncate' : undefined}>{title}</span>
               {extras}
               {value ? (
-                <span className="shrink-0 font-sans text-sm font-normal tracking-normal whitespace-nowrap text-muted-foreground normal-case tabular-nums">
+                <span className="max-w-3/5 shrink-0 truncate font-sans text-sm font-normal tracking-normal text-muted-foreground normal-case tabular-nums">
                   {value}
                 </span>
               ) : null}
