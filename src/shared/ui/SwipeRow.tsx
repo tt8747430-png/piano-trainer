@@ -164,6 +164,7 @@ export function SwipeRow({
       target: dragRef,
       axis: 'x',
       filterTaps: true,
+      pointer: { buttons: [0, 1] },
       from: (): [number, number] => [x.get(), 0],
     },
   )
