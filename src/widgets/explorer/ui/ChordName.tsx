@@ -54,6 +54,7 @@ export function ChordName({
       />
       <Picker
         look="title"
+        wide
         label={t('practice:chords.builder.chord')}
         value={quality ?? 'maj'}
         groups={types}

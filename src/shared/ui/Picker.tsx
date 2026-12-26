@@ -200,11 +200,33 @@ function Shell({
   )
 }
 
-function OptionFace<V extends OptionValue>({ option }: { option: Option<V> }) {
+const LONGEST_SYMBOL = 10
+const SYMBOL_WIDTH = 0.85
+
+const symbolColumn = <V extends OptionValue>(groups: readonly PickerGroup<V>[]) => {
+  const longest = Math.max(
+    0,
+    ...groups.flatMap(({ options }) => options.map((o) => (o.detail ? o.label.length : 0))),
+  )
+  return longest <= LONGEST_SYMBOL ? longest : 0
+}
+
+function OptionFace<V extends OptionValue>({
+  option,
+  column,
+}: {
+  option: Option<V>
+  column: number
+}) {
   return (
     <span className="flex min-w-0 items-center gap-2 large-text:flex-wrap large-text:gap-y-0">
       {option.icon}
-      <span>{option.label}</span>
+      <span
+        className="shrink-0"
+        style={option.detail && column > 0 ? { minWidth: `${column * SYMBOL_WIDTH}ch` } : undefined}
+      >
+        {option.label}
+      </span>
       {option.detail ? (
         <span className="min-w-0 wrap-break-word text-muted-foreground">{option.detail}</span>
       ) : null}
@@ -225,6 +247,7 @@ export function PickerList<V extends OptionValue>({
   onChoose: (value: V) => void
   content?: (option: Option<V>) => ReactNode
 }) {
+  const column = symbolColumn(groups)
   return (
     <Listbox
       label={label}
@@ -237,7 +260,7 @@ export function PickerList<V extends OptionValue>({
             selected: chosen(option.value),
             ...(option.reason === undefined ? {} : { disabled: true }),
             name: optionName(option),
-            content: content ? content(option) : <OptionFace option={option} />,
+            content: content ? content(option) : <OptionFace option={option} column={column} />,
             onChoose: () => onChoose(option.value),
           })),
         }))}
@@ -255,6 +278,7 @@ export function Picker<V extends OptionValue>(props: PickerProps<V>) {
   }))
   if (props.multiple) {
     const { value, onChange, none } = props
+    const column = symbolColumn(shown)
     const picked = all.filter((option) => value.includes(option.value))
     const said = picked.map((option) => option.short ?? option.label).join(', ')
     return (
@@ -272,7 +296,7 @@ export function Picker<V extends OptionValue>(props: PickerProps<V>) {
                     key: String(option.value),
                     selected: value.includes(option.value),
                     name: optionName(option),
-                    content: <OptionFace option={option} />,
+                    content: <OptionFace option={option} column={column} />,
                     onChoose: () =>
                       onChange(
                         all

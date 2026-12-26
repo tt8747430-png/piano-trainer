@@ -85,6 +85,7 @@ export function ExerciseMusicFields({
         ) : null}
         {fields.quality ? (
           <Picker
+            wide
             label={t('player:exercise.chord')}
             value={choice.quality}
             groups={ARPEGGIO_GROUPS.map(({ family, qualities }) => ({
