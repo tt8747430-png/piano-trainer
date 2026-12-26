@@ -44,7 +44,7 @@ export function TrainerRunView({
       />
     )
   }
-  const { answered } = trainer.run
+  const { answered, rounds: asked } = trainer.run
   const right = answered.filter((round) => round.correct).length
   const scored = answered.length === 0 || !answered.every((round) => isCard(round.question))
   const tally =
@@ -61,8 +61,8 @@ export function TrainerRunView({
         <div className="flex min-w-0 items-center gap-3">
           <p className="flex flex-col text-sm large-text:text-[4.5vw] large-text:leading-snug text-muted-foreground tabular-nums sm:flex-row sm:gap-3">
             <span>
-              {rounds > 0
-                ? t('roundOf', { n: trainer.number, total: rounds })
+              {asked > 0
+                ? t('roundOf', { n: trainer.number, total: asked })
                 : t('round', { n: trainer.number })}
             </span>
             {tally ? <span>{tally}</span> : null}
@@ -84,12 +84,12 @@ export function TrainerRunView({
           {t('stop')}
         </Button>
       </div>
-      {rounds > 0 ? (
+      {asked > 0 ? (
         <ProgressBar
           done={trainer.run.answered.length}
-          total={rounds}
-          label={t('progress', { n: trainer.number, total: rounds })}
-          said={t('progress', { n: trainer.number, total: rounds })}
+          total={asked}
+          label={t('progress', { n: trainer.number, total: asked })}
+          said={t('progress', { n: trainer.number, total: asked })}
           className="-mt-2 short-window:mt-0 h-2 min-h-2 flex-none"
         />
       ) : null}
