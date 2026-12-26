@@ -4,7 +4,7 @@ import type { AuthProblem } from '@/shared/lib/account'
 import { LiveKeyboard } from '@/features/playback'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { midi, type KeyRange } from '@/shared/lib/music'
-import { AppIcon, BackButton, Problem } from '@/shared/ui'
+import { AppIcon, BackButton, Problem, usePageHeading } from '@/shared/ui'
 
 const PLAYED: KeyRange = { from: midi(48), to: midi(71) }
 const KEYS_PX = 260
@@ -19,6 +19,7 @@ export function AccountScreen({
   children: ReactNode
 }) {
   const laptop = useMediaQuery(LAPTOP)
+  const heading = usePageHeading<HTMLHeadingElement>(title)
   return (
     <div className="grid h-full lg:grid-cols-2">
       {laptop ? <AccountStage /> : null}
@@ -28,7 +29,10 @@ export function AccountScreen({
         </div>
         <div className="mx-auto flex min-h-full w-full max-w-100 flex-col justify-center gap-5 pt-20 pb-12 lg:py-16">
           <header className="flex flex-col gap-2">
-            <h1 className="font-display text-4xl large-text:text-[11vw]/[1.1] tracking-title text-balance">
+            <h1
+              {...heading}
+              className="outline-none font-display text-4xl large-text:text-[11vw]/[1.1] tracking-title text-balance"
+            >
               {title}
             </h1>
             {lead === undefined ? null : (

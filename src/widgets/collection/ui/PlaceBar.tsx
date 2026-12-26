@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn, SLOT_HOOK } from '@/shared/lib'
-import { ExitFocus } from '@/shared/ui'
+import { ExitFocus, usePageHeading } from '@/shared/ui'
 
 export const PLACE_COLUMN = 'px-[calc(3.5rem-var(--gutter))]'
 
@@ -19,6 +19,7 @@ export function PlaceBar({
   search?: ReactNode
   className?: string
 }) {
+  const heading = usePageHeading<HTMLHeadingElement>(title)
   return (
     <header
       {...SLOT_HOOK.on('screen-bar')}
@@ -27,7 +28,10 @@ export function PlaceBar({
       <div className="flex h-14 items-center gap-3">
         <ExitFocus className="me-0 ms-0" />
         {back}
-        <h1 className="min-w-0 truncate font-sans text-place leading-tight font-bold tracking-title">
+        <h1
+          {...heading}
+          className="outline-none min-w-0 truncate font-sans text-place leading-tight font-bold tracking-title"
+        >
           {title}
         </h1>
         {count ? (

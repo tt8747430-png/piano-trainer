@@ -190,6 +190,7 @@ export {
   practicePageAt,
   type PracticePageId,
 } from './practice-pages'
+export { usePageHeading } from './use-page-heading'
 export { usePageWords } from './use-page-words'
 export { AddRow, type AddGroup } from './AddRow'
 export { DocText, Properties, PropertyRow } from './DocFields'
