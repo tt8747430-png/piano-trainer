@@ -7,9 +7,9 @@ import { useProgressStoreApi } from '@/entities/progress'
 import { recordExercised } from '@/features/progress'
 import { localText, useKeyName, useLocale, useScaleName } from '@/shared/i18n'
 import { useUp, useSetSearch } from '@/shared/lib'
-import { pitchClassOf, printedChord, type SpelledNote } from '@/shared/lib/music'
-import { exercisePatch, type ExerciseSearch } from '../model/exercise-search'
-import { nextKey } from '../model/next-key'
+import { printedChord } from '@/shared/lib/music'
+import { exercisePatch, type ExerciseChange, type ExerciseSearch } from '../model/exercise-search'
+import { keyPlace, nextKey } from '../model/next-key'
 import { useExercisePlayer } from '../model/use-exercise-player'
 import { useHandsOptions, Labelled, Choice } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -42,9 +42,6 @@ const RUN_SHEET: SheetViewChoice = {
 }
 const NO_HEADINGS: readonly string[] = []
 
-const keyPlace = (root: SpelledNote, order?: 'chromatic') =>
-  ((pitchClassOf(root) * (order === 'chromatic' ? 1 : 7)) % 12) + 1
-
 export function ExercisePlayerPage() {
   const { exerciseId } = useParams({ from: '/shell/play/exercise/$exerciseId' })
   return isExerciseId(exerciseId) ? (
@@ -68,6 +65,11 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   )
   const of = useExerciseOf(exercise, choice)
   const { playing } = player.practice.state
+  const [firstKey, setFirstKey] = useState(choice.root)
+  const changeMusic = (change: ExerciseChange) => {
+    if (change.root) setFirstKey(change.root)
+    changeSetup(change)
+  }
   const [passed, setPassed] = useState(false)
   const [wasPlaying, setWasPlaying] = useState(playing)
   if (wasPlaying !== playing) {
@@ -91,7 +93,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       : null
   const place = exercise.options.oneKey
     ? null
-    : { unit: 'key' as const, at: keyPlace(choice.root, search.order), of: 12 }
+    : { unit: 'key' as const, at: keyPlace(choice.root, firstKey, search.order), of: 12 }
   return (
     <RunLayout
       title={t('exercise.title', {
@@ -134,7 +136,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       }
       setup={
         <>
-          <ExerciseMusicFields exercise={exercise} choice={choice} onChange={changeSetup} />
+          <ExerciseMusicFields exercise={exercise} choice={choice} onChange={changeMusic} />
           <ExerciseWayFields exercise={exercise} choice={choice} onChange={changeSetup} />
           {exercise.fields.handOctaves ? (
             <ScalePracticeFields

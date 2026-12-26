@@ -1,5 +1,6 @@
 import { defaultStringifySearch, redirect } from '@tanstack/react-router'
 import { sameView, selectView, type RememberedView, type ViewsStore } from '@/entities/views'
+import { START_PLAYING } from '@/shared/lib'
 import type { Raw } from './read-search'
 
 const BOUND_TO: Readonly<Record<string, readonly string[]>> = {
@@ -8,15 +9,25 @@ const BOUND_TO: Readonly<Record<string, readonly string[]>> = {
   keys: ['mode'],
 }
 
+interface OpenedBy {
+  readonly plain?: true
+  readonly starts?: true
+}
+
+const SET_BEFORE_THE_START = ['mode', 'hands', 'speedTraining']
+
 function viewToOpen(
   url: Raw,
   remembered: RememberedView | undefined,
   kept: readonly string[],
-  plain: boolean,
+  { plain, starts }: OpenedBy,
 ): Raw {
   if (!remembered) return url
   if (plain && Object.keys(url).length === 0) return remembered
-  const bound = new Set(Object.keys(url).flatMap((param) => BOUND_TO[param] ?? []))
+  const bound = new Set([
+    ...Object.keys(url).flatMap((param) => BOUND_TO[param] ?? []),
+    ...(starts ? SET_BEFORE_THE_START : []),
+  ])
   const filled = kept.flatMap((param) => {
     if (bound.has(param)) return []
     const value = remembered[param]
@@ -30,7 +41,7 @@ interface RestoreContext {
   readonly location: {
     readonly pathname: string
     readonly search: Raw
-    readonly state: { readonly plain?: true }
+    readonly state: OpenedBy
   }
   readonly context: { readonly views: ViewsStore }
   readonly search: object
@@ -45,9 +56,13 @@ export function restoreView<S extends object>(
     const reopened = plain && Object.keys(location.search).length === 0
     if (cause === 'preload' || (cause === 'stay' && !reopened)) return
     const remembered = selectView(context.views.getState(), location.pathname)
-    const opened = viewToOpen(location.search, remembered, kept, plain)
+    const opened = viewToOpen(location.search, remembered, kept, location.state)
     if (opened === location.search || sameView(read(opened), search)) return
-    throw redirect({ href: `${location.pathname}${defaultStringifySearch(opened)}`, replace: true })
+    throw redirect({
+      href: `${location.pathname}${defaultStringifySearch(opened)}`,
+      replace: true,
+      ...(location.state.starts && { state: START_PLAYING }),
+    })
   }
 }
 
