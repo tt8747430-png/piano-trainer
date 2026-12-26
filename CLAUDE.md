@@ -74,5 +74,8 @@ The commands are in `package.json`. `npm run build` pulls the content snapshot f
 - Never stop to wait for the owner. An interrupted command or an unanswered question is not a stop: decide and
   continue. Only the owner's word "stop" ends the work. Ask only what is truly the owner's (security, secrets,
   accounts, hosting); build everything else and list open questions at the end.
+- Try every changed screen, drag and animation in a real browser before calling it done: the owner's Chrome through
+  the Claude in Chrome extension, or the brain browser while the extension is not connected. Headless Chrome is for the
+  test suites and wide sweeps. Record a video or the screen when motion or a flow is in question.
 
 <!-- end claude-reflect -->
