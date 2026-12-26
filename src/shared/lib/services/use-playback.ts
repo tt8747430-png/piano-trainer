@@ -39,9 +39,8 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
   const start = useCallback(
     (id: Id, sounds: readonly Sound[]) => {
       const ask = ++asked.current
-      const sampled = sampledNotes(sounds)
-      if (sampled.length === 0) return begin(id, sounds)
-      void audio.need(sampled).then(() => {
+      if (!sounds.some((sound) => sound.kind === 'note')) return begin(id, sounds)
+      void Promise.all([audio.pianoReady(), audio.need(sampledNotes(sounds))]).then(() => {
         if (asked.current === ask) begin(id, sounds)
       })
     },
