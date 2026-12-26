@@ -98,6 +98,7 @@ export function ScreenHeader({
                 ? 'line-clamp-2 text-3xl small-phone:text-2xl narrow-phone:text-xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-long-words'
                 : 'line-clamp-2 lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:text-[5.5vw] large-text:hyphens-auto lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',
               large && named && 'max-sm:text-long-title',
+              large && back && !named && 'max-sm:text-lg',
               large && back && 'large-text:text-[4.7vw]',
               titleOnPage !== true &&
                 'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-subhead group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal',
