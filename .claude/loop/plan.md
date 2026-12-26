@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Review the missed ones by clicks: the count was the old run's, fixed with a test. 41d7ec32b (suite clean) waits for the owner's yes for main; three app commits since (unused code, Delete on sync markers, review count) need the suite before they go
+- Reached: Best score: only a whole run sets it (review of one question gave 100%). Full suite running on this commit; the one failure before it was my test lacking FloatingHost, fixed. Then main waits only for the owner's yes
 - Checklist: Rework bars, keyboard and loading
 - Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (85%)
 
