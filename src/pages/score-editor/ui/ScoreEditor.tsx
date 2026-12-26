@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from 'lucide-react'
 import { useFoldKeys } from '@/features/playback'
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
@@ -39,6 +40,7 @@ import {
   SheetToolsContext,
   Toolbar,
 } from '@/shared/ui'
+import { ToolKey } from '@/shared/ui/ToolKey'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { OwnLayoutContext, SheetLayoutTools } from '@/widgets/player-setup'
 import {
@@ -285,7 +287,23 @@ function EditorScreen({
                 >
                   <GridMenu />
                   <Sep />
-                  <div className="min-w-0 flex-1 px-1">{idle ? <CaretLine shown /> : null}</div>
+                  <div className="min-w-0 px-1">{idle ? <CaretLine shown /> : null}</div>
+                  <ToolKey
+                    label={t('editor:properties.label')}
+                    tip={t('editor:properties.ofSelection')}
+                    tipSide="top"
+                    pressed={shownPanel === 'properties'}
+                    onClick={() => {
+                      const open = shownPanel !== 'properties'
+                      if (open && !roomy) setNotationsOpen(false)
+                      setSearch({ panel: open ? 'properties' : 'none' })
+                    }}
+                    className="h-10 shrink-0 gap-1.5 rounded-control border-0 bg-transparent px-2.5 text-sm font-semibold text-foreground shadow-none hover:bg-muted active:scale-100 aria-pressed:bg-chosen aria-pressed:text-foreground [&_svg]:size-4.5"
+                  >
+                    <SlidersHorizontal aria-hidden />
+                    {t('editor:properties.label')}
+                  </ToolKey>
+                  <span className="flex-1" />
                   {idle ? (
                     <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
                   ) : null}

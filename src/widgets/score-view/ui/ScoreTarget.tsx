@@ -7,6 +7,7 @@ export function ScoreTarget({
   box,
   drags = false,
   ring,
+  band,
   className,
   ...button
 }: Omit<ComponentProps<'button'>, 'style' | 'type' | 'children'> & {
@@ -14,6 +15,7 @@ export function ScoreTarget({
   box: TargetBox
   drags?: boolean
   ring?: TargetBox | undefined
+  band?: string | undefined
 }) {
   return (
     <button
@@ -28,7 +30,7 @@ export function ScoreTarget({
         ring && 'group outline-none focus-visible:outline-none',
         className,
       )}
-      style={{ ...box }}
+      style={{ ...box, clipPath: band }}
     >
       {ring ? (
         <span

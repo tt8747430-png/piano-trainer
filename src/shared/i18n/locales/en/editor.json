@@ -54,6 +54,7 @@
   },
   "properties": {
     "label": "Properties",
+    "ofSelection": "Properties of the selection",
     "search": "Search properties",
     "show": "Show",
     "all": "All",

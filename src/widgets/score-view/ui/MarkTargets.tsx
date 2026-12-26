@@ -7,13 +7,15 @@ import {
   type MarkEnd,
   type MarkRef,
   type SheetField,
+  useMarkName,
 } from '@/features/edit-score'
 import { staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
-import { cn, followDrag, hasFinePointer, isOneOf, useLatestCallback, zoomOf } from '@/shared/lib'
-import { ARTICULATIONS, printedBarNumber, type Offset, type Tick } from '@/shared/lib/music'
+import { cn, followDrag, hasFinePointer, useLatestCallback, zoomOf } from '@/shared/lib'
+import { printedBarNumber, type Offset, type Tick } from '@/shared/lib/music'
 import { isStaffId, moveStepped, type StaffId } from '@/shared/lib/notation'
 import { arcPoint, spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import { fieldOfMark } from '../model/field-of-mark'
+import { curveBand } from '../model/curve-band'
 import { attachmentBox } from '../model/field-place'
 import type { SystemBars } from '../model/system-music'
 import { DragHandle } from './DragHandle'
@@ -40,6 +42,7 @@ export interface SheetMarks {
 }
 
 const REACH = 6
+const TOUCH_REACH = 14
 const SLIP = 8
 const GRIP = 44
 
@@ -123,28 +126,6 @@ const attaches = (mark: Marked, event: PointerEvent): boolean =>
 const centre = (box: { readonly left: number; readonly right: number }) =>
   (box.left + box.right) / 2
 
-const articulationOf = (kind: string) => ARTICULATIONS.find((each) => each === kind)
-
-const PRINTED_MARKS = [
-  'dynamic',
-  'expression',
-  'swing',
-  'numeral',
-  'nashville',
-  'text',
-  'figures',
-  'ornament',
-  'arpeggio',
-  'glissando',
-  'octave',
-  'bracket',
-  'slur',
-  'hairpin',
-  'pedal',
-  'lv',
-] as const
-const isPrintedMark = isOneOf(PRINTED_MARKS)
-
 const staffOf = (name: string, fallback: StaffId): StaffId => (isStaffId(name) ? name : fallback)
 
 export function MarkTargets({
@@ -167,13 +148,7 @@ export function MarkTargets({
   const least = useTouchTarget()
   const { hold, release } = useHeldStaff(layout)
   const [touch] = useState(() => !hasFinePointer())
-  const nameOf = (kind: string) => {
-    const articulation = articulationOf(kind)
-    if (articulation) return t(`marks.${articulation}`)
-    if (kind.startsWith('finger')) return t('printed.mark.fingering')
-    if (kind.startsWith('tie')) return t('printed.mark.tie')
-    return isPrintedMark(kind) ? t(`printed.mark.${kind}`) : t('printed.mark.other')
-  }
+  const nameOf = useMarkName()
   const barOf = (tick: Tick) => {
     const at = system.start + tick
     const placed = system.bars.find((each) => at >= each.start && at < each.start + each.bar.ticks)
@@ -423,12 +398,13 @@ export function MarkTargets({
     const chosen = marks.chosen.some((each) => sameMark(each, ref))
     const text = TEXT_MARKS.has(mark.kind)
     const name = t('printed.markAt', { mark: nameOf(mark.kind), bar: barOf(mark.tick) })
+    const reach = touch && mark.arc ? TOUCH_REACH : REACH
+    const box = around(mark, reach)
     const target = (
       <ScoreTarget
         name={name}
-        box={
-          touch && !curved(mark.kind) ? reaching(around(mark, REACH), least) : around(mark, REACH)
-        }
+        box={touch && !curved(mark.kind) ? reaching(box, least) : box}
+        band={mark.arc ? curveBand(mark.arc, box, reach) : undefined}
         drags
         aria-pressed={chosen}
         className={cn(

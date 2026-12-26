@@ -78,6 +78,7 @@ interface PropertyLine {
   readonly shown?: boolean
   readonly acts?: readonly { readonly label: string; readonly act: EditorAction }[]
 }
+import { SelectionCard } from './SelectionCard'
 
 const PANEL_FLAGS = [
   'cue',
@@ -268,6 +269,8 @@ const read = (state: EditorState) => {
     moving: notes.some((n) => movesTempo(n.marks?.expression)),
   }
 }
+
+const SEARCH_FROM = 8
 
 export function PropertiesPanel() {
   const { t, i18n } = useTranslation('editor')
@@ -558,15 +561,17 @@ export function PropertiesPanel() {
         ),
       ]
     : noteRows
-  const asked = query.trim().toLowerCase()
-  const shown = rows.filter(
+  const offered = rows.filter(
+    (row) => row.shown !== false && (now.marked || shared.includes(row.group)),
+  )
+  const searchable = offered.length > SEARCH_FROM
+  const asked = searchable ? query.trim().toLowerCase() : ''
+  const shown = offered.filter(
     (row) =>
-      row.shown !== false &&
-      (now.marked || shared.includes(row.group)) &&
       (!asked ||
         row.label.toLowerCase().includes(asked) ||
         t(`properties.groups.${row.group}`).toLowerCase().includes(asked)) &&
-      (!activeOnly || row.active),
+      (!searchable || !activeOnly || row.active),
   )
   if (!now.chosen)
     return (
@@ -577,26 +582,29 @@ export function PropertiesPanel() {
     )
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <input
-          type="search"
-          aria-label={t('properties.search')}
-          placeholder={t('properties.search')}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="h-11 shrink-0 rounded-control bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:-outline-offset-3"
-        />
-        <Choice
-          size="dense"
-          label={t('properties.show')}
-          value={activeOnly ? 'active' : 'all'}
-          options={[
-            { value: 'all', label: t('properties.all') },
-            { value: 'active', label: t('properties.active') },
-          ]}
-          onChange={(value) => setActiveOnly(value === 'active')}
-        />
-      </div>
+      <SelectionCard />
+      {searchable ? (
+        <div className="flex flex-col gap-2">
+          <input
+            type="search"
+            aria-label={t('properties.search')}
+            placeholder={t('properties.search')}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="h-11 shrink-0 rounded-control bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:-outline-offset-3"
+          />
+          <Choice
+            size="dense"
+            label={t('properties.show')}
+            value={activeOnly ? 'active' : 'all'}
+            options={[
+              { value: 'all', label: t('properties.all') },
+              { value: 'active', label: t('properties.active') },
+            ]}
+            onChange={(value) => setActiveOnly(value === 'active')}
+          />
+        </div>
+      ) : null}
       {shown.length === 0 ? (
         <p className="px-1 text-base text-muted-foreground">
           {t(activeOnly && !asked ? 'properties.noneActive' : 'properties.noneFound')}

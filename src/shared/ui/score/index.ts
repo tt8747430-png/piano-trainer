@@ -1,5 +1,6 @@
 export {
   type Column,
+  type Arc,
   type Extent,
   type Head,
   type Lyric,
