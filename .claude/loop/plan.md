@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [text-over-fingers] Words over the staff keep clear of finger numbers
-- Reached: Suite on  NOT clean, see scratchpad suite/. LIVE BUGS fixed only on develop: the Scale exercise's crash, and Scales without a score in some keys. Sweep of 1,100+ setting combinations: no page fails
+- Reached: Suite clean on d6a503b5c (2857 passed): ready for main, waits only for the owner's yes. LIVE BUGS fixed only on develop: the Scale exercise's crash, and Scales without a score in some keys. Sweep of 1,100+ setting combinations: no page fails
 - Checklist: Load lesson texts later
 - Steps: Map who reads lesson texts (0%); Split titles from texts in the content (0%); Fetch texts where they are read (0%); Keep lessons readable offline (0%); Measure and test (100%)
 
