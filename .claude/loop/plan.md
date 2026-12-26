@@ -9,13 +9,19 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [main-merge] waits for the owner's yes
-- Reached: real-browser check: stem drag and undo work; pulling a slur's middle up on the first system pushes the system down, so the handle lags the pointer; fixing that; full suites still running
-- Checklist: Fix what the videos show
-- Steps: Fix tooltips, 3D views and Explore (100%); Redo the left bar and All songs (100%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (100%); Check and improve every song's fingering (100%); Release everything to main (93%)
+- Item: [score-missing]
+- Reached: bar numbers on screen, framed, clear of notes; next chord suffixes raised, then the real-browser check
+- Checklist: Refactor the editor's bars
+- Steps: Redo the lower status bar (100%); Make ties and articulations clear (100%); Redo the right palette (100%); Show placeholders for title and credits (100%); Show what a text belongs to (100%); Match bar numbers and gaps to Sibelius (100%); Find and build missing score features (50%); Check it all in a real browser (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-26; local session) "And where are the properties of the node fee selector? What were these properties? Not we select. Notes we select." (Read as: where are the properties of the notes we select? They are behind Properties in the left bar; make them easy to find. Queue: [note-properties].) + "It's not very understandable though that this properties panel belongs to the note we select. I don't know, refactor this."
+- [ ] (owner, 2026-12-26; local session) "Can you use the Dorico in headless mode?" (Answered: no documented way known, and this copy isn't activated; MuseScore runs that way.)
+- [ ] (owner, 2026-12-26; local session) "Can't you directly open the Dorico app and load our score?" + "But I didn't see how you loaded the piece. Why didn't you make any photos? I didn't see." + "Check the Sibelius then." + "But I didn't see how you open the Sibelius." + "Check other possibilities how you can open this with Sibelius." (Dorico waits for its activation, the owner's to do. Sibelius opened our Czerny exercise; compared there.)
+- [ ] (owner, 2026-12-26; local session) "refactor the remove articulations icon, and also look at these scores. It doesn't look right, like these bar numbers, how they look, and the spacings between the stuffs, or how are they called, also is not like correct. Check how the Doric or Muse score looks, and we should do the same." (Read as: a clear sign for Remove articulations; bar numbers and the gaps between staves and systems as Dorico and MuseScore engrave them. Queue: [remove-articulations-icon], [bar-numbers-and-staff-gaps].)
+- [ ] (owner, 2026-12-26; local session) "and all other missing features for the score" (Read as: compare the score and its editor with Dorico again, list what is missing, and build it. Queue: [score-missing].)
+- [ ] (owner, 2026-12-26; local session) "and look at these place holders texts and also how like a text belongs to something on the score like look at this eroico text how it looks and works" (With two pictures of Dorico. Read as: grey placeholder texts for an empty lyricist, composer and title; and a chosen text on the score shows its dotted line to the beat it belongs to, for every kind of text. Queue: [score-placeholders], [text-attachment].)
 - [ ] (owner, 2026-12-26; local session) "and you didn't refactor the lower statatusbar, and not everything under the ties sections and articulations section is understandable and why does it or doesnt work, and the buttons in the right pallete also dont look right correct i dont know, it doesnt feel correct with these buttons just like floating there, refactor this also" (Queue: [editor-status-bar], [editor-notes-panel], [editor-right-palette].)
 - [ ] (owner, 2026-12-26; local session) "save this rule to use also the browser extensin adn maybe also record video or screen when needed" (Saved in CLAUDE.md, Learned rules, and in memory.)
 - [ ] (owner, 2026-12-26; local session) "why dont you use the browser extension when neeeded" (Read as: anything with a screen is checked in the owner's real Chrome through the extension, not only headless. First: the stem and slur dragging with two voices.)
@@ -51,7 +57,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-25; local session) "report your progress" (Answered: 34/35, 97%; phone song in hand; movement exports next.)
 - [ ] (owner, 2026-12-24; local session) "but if it is faster you can run agents though and keep im an eye on the usage" (Read as: agents allowed where faster; two at most.)
 - [ ] After the merge to main: mark the first ear examples `listen` through the lesson sources (and only then use bold, italic, links, subheadings, bullets and tables in published lessons) (Intervals: the two thirds; Major and minor chords; interval-quality). Not before: the live app's strict lesson schema refuses the field.
-- [ ] After the merge to main, once the deployment is live: publish the 34 slurs from grace notes (8 graded pieces; `grace` in a slur). First the content schemas with the new field, then the pieces. Not before: the app on main refuses a slur with `grace`.
+- [ ] After the merge to main, once the deployment is live: publish the 34 slurs from grace notes (8 graded pieces; `grace` in a slur). First the content schemas with the new fields (`grace`, and `barNumberFrame` in a layout), then the pieces. Not before: the app on main refuses a slur with `grace`.
 - [ ] At the merge to main: apply migration 20261220160000_content_credits_makehuman_hands (backup in piano-data 2026-12-20-credits-hands).
 
 - [ ] (owner, 2026-12-24; local session) "i enabled the ultra code now but make sure you have enough usage at least for two three hours" (Read as: pace the usage. One agent at a time, no big fan-outs, commit each step.)

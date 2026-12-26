@@ -348,6 +348,12 @@ Three features are listed in two areas: 89 is 11, 93 is 6, and 99 is 27. Without
 
 ## Build order
 
+Checked against the code 2026-12-26: items 1–7 are **Done** too (voices shown per layout, swap any pair, default stems,
+rests in voices, implode and explode, crossing between any staves, voice-specific dynamics, mute and solo per voice).
+Added the same day: bar numbers follow the layout on screen, in a box or a circle, clear of the notes (54); a single
+player's name prints once. Chord suffixes are raised already (55). Left are Verovio's limits: a bar's own width,
+switching auto-place off, the offset of rests between voices.
+
 Ordered by what a pianist reading and editing piano and choir scores meets first. Each item is about a day.
 
 1. **Show one voice alone in a view or a layout.** Covers 6, 93. The owner's example; the choir part that shows
