@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/primitives/button'
 import { mistakeBars } from '../model/mistakes'
 import { signedMs, timingLean } from '../model/timing-lean'
 import { RunHero } from './RunHero'
+import { RunRecord } from './RunRecord'
 import { RunStaff } from './RunStaff'
 import { StatTile } from './StatTile'
 
@@ -99,11 +100,7 @@ export function RunResults({
   )
   const foot = (
     <div className="flex flex-col items-center">
-      <p className="text-subhead text-muted-foreground tabular-nums">
-        {best !== null && best > run.accuracy
-          ? t(`${r}.bestAt`, { percent: best, attempt })
-          : t(`${r}.newBestAt`, { attempt })}
-      </p>
+      <RunRecord accuracy={run.accuracy} best={best} attempt={attempt} />
       {profile}
     </div>
   )

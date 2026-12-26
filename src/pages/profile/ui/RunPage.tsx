@@ -164,7 +164,7 @@ function QuizResult({
             label={t('profile.history.result.pace')}
           />
         </dl>
-        {record ? (
+        {record && record.best > 0 ? (
           <p className="text-center text-subhead text-muted-foreground tabular-nums">
             {best
               ? t('profile.history.result.best', { percent: record.best })

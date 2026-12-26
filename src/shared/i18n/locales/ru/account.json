@@ -190,6 +190,7 @@
         "slip": "Не те ноты",
         "pause": "Пауза",
         "bestAt": "Личный рекорд {{percent}} % · попытка {{attempt}}",
+        "attempt": "Попытка {{attempt}}",
         "newBestAt": "Новый личный рекорд · попытка {{attempt}}",
         "allPractice": "Все занятия в профиле",
         "missed": "Пропущено",

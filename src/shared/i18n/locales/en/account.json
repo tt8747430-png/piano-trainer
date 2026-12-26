@@ -158,6 +158,7 @@
         "slip": "Wrong notes",
         "pause": "Paused",
         "bestAt": "Personal best {{percent}}% · Attempt {{attempt}}",
+        "attempt": "Attempt {{attempt}}",
         "newBestAt": "New personal best · Attempt {{attempt}}",
         "allPractice": "All practice in Profile",
         "missed": "Missed",

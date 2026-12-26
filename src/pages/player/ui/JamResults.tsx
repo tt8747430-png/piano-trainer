@@ -6,7 +6,7 @@ import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { printedNote } from '@/shared/lib/music'
 import { Docked } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { AllPractice, RunHero, StatTile } from '@/widgets/player'
+import { AllPractice, RunHero, RunRecord, StatTile } from '@/widgets/player'
 import { degreeNumeral } from '../model/jam-names'
 import { JamTiles } from './JamTiles'
 
@@ -92,11 +92,7 @@ export function JamResults({
   )
   const foot = (
     <div className="flex flex-col items-center">
-      <p className="text-center text-subhead text-muted-foreground tabular-nums">
-        {best !== null && best > tally.accuracy
-          ? t(`${r}.bestAt`, { percent: best, attempt })
-          : t(`${r}.newBestAt`, { attempt })}
-      </p>
+      <RunRecord accuracy={tally.accuracy} best={best} attempt={attempt} />
       <AllPractice />
     </div>
   )
@@ -138,7 +134,7 @@ export function JamResults({
           title={t('jam.result.byQuality')}
           rows={tally.byQuality}
           name={(row) => (
-            <span className="min-w-0 flex-1 truncate large-text:basis-full large-text:whitespace-normal large-text:hyphens-long-words">
+            <span className="min-w-0 flex-1 large-text:basis-full large-text:hyphens-long-words">
               {nameQuality(row.key)}
             </span>
           )}

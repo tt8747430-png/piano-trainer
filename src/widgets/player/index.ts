@@ -29,6 +29,7 @@ export type { BandRecord } from './ui/RecordRow'
 export { RECALL_COMBO } from './ui/recall-combo'
 export { TransposeFields } from './ui/TransposeTool'
 
+export { RunRecord } from './ui/RunRecord'
 export { AllPractice, RunResults } from './ui/RunResults'
 export { RunHero } from './ui/RunHero'
 export { RunStaff } from './ui/RunStaff'
