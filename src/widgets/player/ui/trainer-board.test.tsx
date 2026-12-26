@@ -196,6 +196,22 @@ describe('the answer to a missed question', () => {
       .toBeVisible()
   })
 
+  it('gives only the note to play when an interval was to be built', async () => {
+    await board(
+      {
+        mode: 'build-interval',
+        interval: 'm2',
+        low: midi(60),
+        high: midi(61),
+        lowNote: noteNamed('C'),
+        highNote: noteNamed('Db'),
+        way: 'up',
+      },
+      { kind: 'shown', correct: false },
+    )
+    await expect.element(page.getByText('The answer: D♭', { exact: true })).toBeVisible()
+  })
+
   it('says a key without signs in words', async () => {
     await board(signature('C', 'none'), missed)
     await expect

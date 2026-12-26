@@ -182,6 +182,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         : t('quiz:next')
 
   const answers = choices !== null && choices !== undefined && isChoice(question)
+  const verdictAtop = staffed && answers && result !== null
   return (
     <section
       ref={board}
@@ -196,7 +197,12 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
               'landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:content-center landscape-phone:gap-x-4',
           )}
         >
-          <div className="flex items-start gap-3 landscape-phone:items-center">
+          <div
+            className={cn(
+              'flex items-start gap-3 landscape-phone:items-center',
+              staffed && 'landscape-phone:col-start-2 landscape-phone:row-start-1',
+            )}
+          >
             {hears || seenFirst ? (
               <span aria-hidden className="size-11 shrink-0 large-text:hidden" />
             ) : null}
@@ -205,7 +211,8 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 ref={prompt}
                 tabIndex={-1}
                 className={cn(
-                  'text-balance hyphens-long-words wrap-break-word outline-none',
+                  'text-balance hyphens-long-words wrap-break-word outline-none landscape-phone:hyphens-none',
+                  verdictAtop && 'landscape-phone:opacity-0',
                   building
                     ? 'text-5xl leading-[1.0625] large-text:text-[13vw] landscape-phone:text-3xl'
                     : 'text-2xl sm:text-4xl large-text:text-[8vw] landscape-phone:text-xl',
@@ -272,13 +279,15 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             aria-live="polite"
             className={cn(
               'flex min-h-29 lg:min-h-14 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
-              staffed && answers && 'landscape-phone:col-span-2',
+              verdictAtop && 'landscape-phone:contents',
             )}
           >
             {verdict ? (
               <p
                 className={cn(
                   'flex min-h-11 items-center text-center text-lg font-bold text-balance lg:min-h-0 landscape-phone:min-h-0 landscape-phone:text-base',
+                  verdictAtop &&
+                    'landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:mx-13 landscape-phone:justify-center landscape-phone:self-center landscape-phone:leading-tight',
                   result?.correct
                     ? 'text-learned'
                     : result?.kind === 'shown'
@@ -290,7 +299,12 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
               </p>
             ) : null}
             {result && !builds && question.mode !== 'key-degrees' ? (
-              <p className="text-balance text-muted-foreground landscape-phone:text-sm">
+              <p
+                className={cn(
+                  'text-balance text-muted-foreground landscape-phone:text-sm',
+                  verdictAtop && 'landscape-phone:col-span-2',
+                )}
+              >
                 {words.why(question)}
               </p>
             ) : null}
