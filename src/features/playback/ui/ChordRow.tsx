@@ -150,6 +150,10 @@ const STAFF_TEMPO = 120
 
 const SPAN_UNITS_A_SCALE = 2460 / 7
 const SPAN_MOST_WIDTH = 560
+const SPAN_OPENING_SHARE = 0.45
+
+const spanShare = (bars: number) =>
+  SPAN_OPENING_SHARE + ((1 - SPAN_OPENING_SHARE) * bars) / BARS_A_LINE
 
 export function RowStaff({ spans = false }: { spans?: boolean }) {
   const { t } = useTranslation('music')
@@ -190,7 +194,7 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
                 firstBar={from + 1}
                 tempo={STAFF_TEMPO}
                 scale={width / SPAN_UNITS_A_SCALE}
-                fill={(width * count) / BARS_A_LINE}
+                fill={width * spanShare(count)}
                 bands={false}
                 continues={line > 0}
                 barShown={barShown(from)}
