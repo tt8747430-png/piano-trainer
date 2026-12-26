@@ -55,7 +55,7 @@ export function GridMenu() {
         >
           {GRID_STEPS.map((step) => (
             <DropdownMenuRadioItem key={step} value={String(step)}>
-              {word(step)}
+              <span className="block first-letter:uppercase">{word(step)}</span>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

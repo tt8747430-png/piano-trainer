@@ -495,20 +495,15 @@ function TempoWordKeys() {
   const chosen = useNotesChosen()
   return (
     <KeysWait value={chosen ? null : t('reason.chooseNote')}>
-      {TEMPO_TERMS.map((term) => {
-        const name = localText(term.name, locale)
-        return (
-          <TermKey
-            key={term.id}
-            label={name}
-            term={name}
-            meaning={`${localText(term.meaning, locale)} · ♩ = ${term.bpm}`}
-            onClick={() =>
-              actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.id })
-            }
-          />
-        )
-      })}
+      {TEMPO_TERMS.map((term) => (
+        <TermKey
+          key={term.id}
+          label={term.text}
+          term={term.text}
+          meaning={`${localText(term.meaning, locale)} · ♩ = ${term.bpm}`}
+          onClick={() => actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.id })}
+        />
+      ))}
     </KeysWait>
   )
 }
