@@ -129,7 +129,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       }
       next={
         goOn ? (
-          <Button variant="link" className="shrink-0 px-0 text-sm" onClick={goOn}>
+          <Button variant="link" className="-my-1 shrink-0 px-0 text-sm" onClick={goOn}>
             {t('exercise.nextKey')}
             <ChevronRight data-icon="inline-end" aria-hidden />
           </Button>
@@ -165,7 +165,10 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                   value: each,
                   label: tp(`exercisePage.orders.${each}`),
                 }))}
-                onChange={(each) => setSearch({ order: each === 'chromatic' ? each : undefined })}
+                onChange={(each) => {
+                  setFirstKey(choice.root)
+                  setSearch({ order: each === 'chromatic' ? each : undefined })
+                }}
               />
             </Labelled>
           )}
