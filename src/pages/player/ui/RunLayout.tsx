@@ -193,7 +193,7 @@ export function RunLayout({
         }
       />
       <RunStatus
-        place={place === null ? null : { done: place.at, of: place.of }}
+        place={place === null ? null : { done: place.at - 1, of: place.of }}
         where={where}
         prompt={waits ? <WaitLine feedback={player.feedback} className="min-w-0 flex-1" /> : null}
         next={next}
