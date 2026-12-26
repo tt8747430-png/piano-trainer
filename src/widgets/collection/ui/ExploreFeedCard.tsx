@@ -103,7 +103,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           className="flex min-w-0 items-center gap-2 text-subhead text-muted-foreground"
         >
           <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="feed" />
-          <span className="min-w-0 truncate">{author}</span>
+          <span className="line-clamp-2 min-w-0 leading-snug wrap-break-word">{author}</span>
         </span>
         <span role="cell" className="flex items-center gap-1.5 text-subhead text-muted-foreground">
           {saves}
