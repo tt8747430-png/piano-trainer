@@ -16,6 +16,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-26; local session) "why dont you use the browser extension when neeeded" (Read as: anything with a screen is checked in the owner's real Chrome through the extension, not only headless. First: the stem and slur dragging with two voices.)
 - [ ] (owner, 2026-12-26; local session) "continue" + "i accept" (Sent while the permission window for opening Dorico and Sibelius was up. Read as: yes to opening those two apps. Not read as the yes for the merge to main; asked again.)
 - [ ] (owner, 2026-12-26; local session) "you can check also the dorico or Sibelius also" (Sent while the MuseScore and MusicXML files were being compared. Read as: check our exported files, and how these things are done, against Dorico and Sibelius too.)
 - [ ] (owner, 2026-12-26; local session) "report what have you done the last 8 hours" (Answered: 161 commits, by area; the review under way; asked again for the merge.)
