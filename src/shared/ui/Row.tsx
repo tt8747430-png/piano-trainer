@@ -242,7 +242,7 @@ function Frame({
     <div
       data-slot="row-frame"
       className={cn(
-        'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-200 ease-out has-[>[data-slot=row-main]:hover]:bg-foreground/6',
+        'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-200 ease-out *:data-[slot=row-main]:hover:bg-transparent has-[>[data-slot=row-main]:hover]:bg-foreground/6',
         flush ? 'rounded-none' : 'rounded-card',
       )}
     >
