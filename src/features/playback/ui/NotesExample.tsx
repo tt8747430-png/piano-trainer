@@ -58,7 +58,7 @@ export function NotesExample({
   }, [line, score, width])
   return (
     <figure ref={space} className="mt-2 flex w-full flex-col gap-1">
-      <div className="flex min-h-11 items-center gap-2">
+      <div className="relative z-30 flex min-h-11 items-center gap-2">
         <figcaption className="flex-1 text-lg font-bold text-balance [word-spacing:0.2em]">
           {played.map(spell).join(' ')}
         </figcaption>
