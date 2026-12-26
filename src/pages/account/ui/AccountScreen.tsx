@@ -24,7 +24,7 @@ export function AccountScreen({
     <div className="grid h-full lg:grid-cols-2">
       {laptop ? <AccountStage /> : null}
       <div className="relative overflow-y-auto overscroll-contain px-gutter">
-        <div className="sticky top-3 z-10 flex h-0 lg:justify-end">
+        <div className="sticky top-6 z-10 flex h-0 lg:top-3 lg:justify-end">
           <BackButton close />
         </div>
         <div className="mx-auto flex min-h-full w-full max-w-100 flex-col justify-center gap-5 pt-20 pb-12 lg:py-16">

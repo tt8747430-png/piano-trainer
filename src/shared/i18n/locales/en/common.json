@@ -143,7 +143,6 @@
   },
   "infoTip": "About {{name}}",
   "loading": "Loading",
-  "levelNumber": "Level {{number}}",
   "stage": {
     "beginner": "Beginner",
     "intermediate": "Intermediate",

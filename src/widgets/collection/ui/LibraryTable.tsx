@@ -11,7 +11,6 @@ import {
   libraryFoldId,
   type LibraryKind,
 } from '@/features/manage-items'
-import { LevelMark } from './LevelMark'
 import { LibraryTile } from './LibraryTile'
 import { spanOf } from './span-of'
 
@@ -109,6 +108,7 @@ export function ItemRow({
   trailing: ReactNode
   arrange?: { node: Ref<HTMLTableRowElement>; style: CSSProperties; lifted: boolean }
 }) {
+  const { t } = useTranslation('common')
   return (
     <tr
       ref={arrange?.node}
@@ -126,8 +126,8 @@ export function ItemRow({
         {item.extra ?? item.detail}
       </td>
       {levels ? (
-        <td className={cn(CELL, 'truncate')}>
-          {item.stage ? <LevelMark stage={item.stage} /> : null}
+        <td className={cn(CELL, 'truncate text-sm text-muted-foreground')}>
+          {item.stage ? t(`stage.${item.stage}`) : null}
         </td>
       ) : columns.third ? (
         <td className={cn(CELL, 'truncate text-sm text-muted-foreground')}>{item.third}</td>

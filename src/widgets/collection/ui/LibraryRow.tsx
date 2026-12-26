@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { HeartToggle, menuOf, MoreMenu, Row, swipeOf } from '@/shared/ui'
 import { type LibraryItem } from '@/features/manage-items'
-import { LevelMark } from './LevelMark'
 import { LibraryTile } from './LibraryTile'
 
 const LEADING = ['favourite'] as const
@@ -20,14 +19,12 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
   const favourite = item.actions.find((action) => action.key === 'favourite')
   const face = {
     title: item.name,
-    detail: item.detail,
+    detail: [item.stage && t(`stage.${item.stage}`), item.detail].filter(Boolean).join(' · '),
     size: 'place',
     lead: <LibraryTile picture={item.picture} />,
     trailing:
       item.trailing ??
-      (item.stage ? (
-        <LevelMark stage={item.stage} short />
-      ) : item.third ? (
+      (item.third && !item.stage ? (
         <span className="shrink-0 text-sm whitespace-nowrap text-muted-foreground small-phone:hidden">
           {item.third}
         </span>
