@@ -42,6 +42,12 @@ describe('the practice machine in rhythm mode', () => {
       passes: 0,
     })
   })
+
+  it('goes back to the start when a listening pass ends, so Play begins again there', () => {
+    const listening = practiceReducer(initialPractice(SONG, 'listen', 'both'), { type: 'play' })
+    const atLast = practiceReducer(listening, { type: 'reach', beatGroup: 2 })
+    expect(practiceReducer(atLast, { type: 'end' }).beatGroup).toBe(0)
+  })
 })
 
 describe('the part a rhythm run judges', () => {

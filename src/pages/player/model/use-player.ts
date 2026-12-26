@@ -77,7 +77,7 @@ export function usePlayer(
   piece: Piece,
   search: PlayerSearch,
   setSearch: (patch: Partial<PlayerSearch>) => void,
-  onPlayedThrough?: () => void,
+  onPlayedThrough: () => void,
 ): PiecePlayerOf {
   const fit = useMemo(() => pieceFit(piece), [piece])
   const controls = useMemo(() => controlsFor(hasWrittenStaves(piece) ? 'score' : 'chart'), [piece])

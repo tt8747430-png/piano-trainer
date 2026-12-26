@@ -248,7 +248,8 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
     case 'stop':
       return state.playing ? { ...state, playing: false } : state
     case 'end':
-      if (!tapsRhythm(state.mode)) return state.playing ? { ...state, playing: false } : state
+      if (!tapsRhythm(state.mode))
+        return state.playing ? { ...moveTo(state, bounds(state).first), playing: false } : state
       return state.playing
         ? { ...state, playing: false, outcome: 'finished', passes: state.passes + 1 }
         : state

@@ -120,12 +120,7 @@ function PiecePlayer({
     bestBefore,
     live,
     mine,
-  } = usePlayer(
-    piece,
-    search,
-    setSearch,
-    movements.length < 2 ? undefined : () => setTimesThrough((times) => times + 1),
-  )
+  } = usePlayer(piece, search, setSearch, () => setTimesThrough((times) => times + 1))
   const keyName = useKeyName()
   const pieces = usePiecesStoreApi()
   const marks = usePieces((state) => state.annotations[movementKey]) ?? NO_MARKS
@@ -255,7 +250,7 @@ function PiecePlayer({
   const playedThrough = useEffectEvent(() => {
     if (record.on) return
     const next = movements[movements.findIndex(({ id }) => id === shownFlow) + 1]
-    if (!next || isDegreePiece(piece)) return jumpToBeatGroup(0)
+    if (!next || isDegreePiece(piece)) return
     onPlayOn(true)
     setSearch(movementSearch(piece, search.tempo, next.id))
   })
