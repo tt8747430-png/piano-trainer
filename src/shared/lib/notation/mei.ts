@@ -1127,6 +1127,14 @@ class Writer {
       ? this.verses(event.lyrics, layer, (verse) => verseId(staff, event.tick, inLayer, verse))
       : ''
     const inside = artics + verses
+    const fingerings = event.notes.flatMap((written, i) =>
+      (this.options.fingers || written.fingerMarked) && written.finger !== undefined
+        ? [
+            `<fing xml:id="${markId(staff, event.tick, inLayer, `finger${i}`)}" startid="#${id}" place="${below ? 'below' : 'above'}">${fingered(written.finger, written.fingerTo, marks?.fingerCautionary)}</fing>`,
+          ]
+        : [],
+    )
+    controls.push(...(below ? fingerings.toReversed() : fingerings))
     const notes = event.notes.map((written, i) => {
       const headId = noteId(staff, event.tick, inLayer, i)
       const from = tied.get(written.midi) ?? carried.get(written.midi)
@@ -1151,10 +1159,6 @@ class Writer {
         if (side) this.tieSides.set(headId, side)
         if (marks?.tieDashed) this.tieDashes.add(headId)
       }
-      if ((this.options.fingers || written.fingerMarked) && written.finger !== undefined)
-        controls.push(
-          `<fing xml:id="${markId(staff, event.tick, inLayer, `finger${i}`)}" startid="#${headId}" place="${below ? 'below' : 'above'}">${fingered(written.finger, written.fingerTo, marks?.fingerCautionary)}</fing>`,
-        )
       const bracketedAccid = written.courtesy && written.accidental !== null && !marks?.noAccid
       const attrs = [
         `xml:id="${headId}"`,
