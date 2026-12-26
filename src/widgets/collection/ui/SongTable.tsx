@@ -15,6 +15,17 @@ export interface TableSelect {
   readonly toggle: (id: Entry['id']) => void
 }
 
+function SongName({ title, credit }: { title: string; credit: string }) {
+  return (
+    <span className="flex min-w-0 flex-col">
+      <span className="truncate text-subhead/[normal] font-semibold">{title}</span>
+      {credit ? (
+        <span className="truncate text-footnote text-muted-foreground xl:hidden">{credit}</span>
+      ) : null}
+    </span>
+  )
+}
+
 function SongTableRow({
   entry,
   actions,
@@ -31,6 +42,7 @@ function SongTableRow({
     progress: false,
   })
   const { status, when } = useSongStanding(entry)
+  const credit = [keyIs, composer].filter(Boolean).join(' · ')
   return (
     <div
       role="row"
@@ -48,7 +60,7 @@ function SongTableRow({
           >
             <CheckMark checked={select.chosen(entry.id)} />
             <PieceMark entry={entry} />
-            <span className="truncate text-subhead/[normal] font-semibold">{face.title}</span>
+            <SongName title={face.title} credit={credit} />
           </button>
         ) : (
           <PieceLink
@@ -56,7 +68,7 @@ function SongTableRow({
             className="flex min-h-10 pointer-coarse:min-h-11 min-w-0 items-center gap-4 rounded-control text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
           >
             <PieceMark entry={entry} />
-            <span className="truncate text-subhead/[normal] font-semibold">{face.title}</span>
+            <SongName title={face.title} credit={credit} />
           </PieceLink>
         )}
       </span>
