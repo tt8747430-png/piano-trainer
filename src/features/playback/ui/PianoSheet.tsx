@@ -3,9 +3,7 @@ import { useState, type ComponentProps, type ReactElement } from 'react'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setKeyboard } from '../set-keyboard'
 import {
-  CAMERA_ANGLES,
   CHORD_LABELS,
-  type CameraAngle,
   type ChordLabels,
   NAMED_KEYS,
   LAPTOP,
@@ -61,8 +59,6 @@ export function PianoSheet<R extends string>({
     readonly move?: { readonly whites: number; readonly onMove: (from: Midi) => void }
   }
   stage?: {
-    readonly angle: CameraAngle
-    readonly onAngle: (angle: CameraAngle) => void
     readonly handsOnKeys: boolean
     readonly onHandsOnKeys: (shown: boolean) => void
   }
@@ -93,31 +89,12 @@ export function PianoSheet<R extends string>({
               label: t('pianoSheet.hands'),
               icon: <Piano3DPicture />,
               more: stage ? (
-                <>
-                  <Row
-                    as="static"
-                    title={t('pianoSheet.angle')}
-                    control={
-                      <div className="w-42 flex-none">
-                        <Choice
-                          label={t('pianoSheet.angle')}
-                          value={stage.angle}
-                          options={CAMERA_ANGLES.map((each) => ({
-                            value: each,
-                            label: t(`pianoSheet.angles.${each}`),
-                          }))}
-                          onChange={stage.onAngle}
-                        />
-                      </div>
-                    }
-                  />
-                  <Row
-                    as="switch"
-                    title={t('pianoSheet.handsOnKeys')}
-                    checked={stage.handsOnKeys}
-                    onCheckedChange={stage.onHandsOnKeys}
-                  />
-                </>
+                <Row
+                  as="switch"
+                  title={t('pianoSheet.handsOnKeys')}
+                  checked={stage.handsOnKeys}
+                  onCheckedChange={stage.onHandsOnKeys}
+                />
               ) : undefined,
             },
             { value: 'keys', label: t('pianoSheet.keys'), icon: <Piano2DPicture /> },

@@ -5,7 +5,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { setScoreView } from '@/features/preferences'
+import { setChords, setScoreView } from '@/features/preferences'
 import { LiveHands, PinnedKeyboard, useFoldKeys } from '@/features/playback'
 import { useNoteSpelling } from '@/shared/i18n'
 import { PAST_PHONE, useMediaQuery } from '@/shared/lib'
@@ -67,6 +67,7 @@ export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKey
         faded={null}
         range={framed}
         angle={angle}
+        onAngle={(next) => setChords(settings, { angle: next })}
         handsShown={handsOnKeys}
         onShowKeys={() => setScoreView(settings, { hands: false })}
       />

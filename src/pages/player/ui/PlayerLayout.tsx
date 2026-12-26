@@ -389,6 +389,7 @@ export function PlayerLayout({
           faded={player.practised === 'both' ? null : player.practised === 'rh' ? 'lh' : 'rh'}
           range={{ low: player.range.from, high: player.range.to }}
           angle={scoreView.angle}
+          onAngle={(angle) => setScoreView(settingsStore, { angle })}
           handsShown={scoreView.handsOnKeys}
           onShowKeys={() => setScoreView(settingsStore, { hands: false })}
         />

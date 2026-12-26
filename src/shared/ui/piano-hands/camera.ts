@@ -3,8 +3,8 @@ import { midi, type Midi } from '@/shared/lib/music'
 import { KEY, keyX } from './keys'
 
 export const PITCH: Readonly<Record<CameraAngle, number>> = {
-  seat: (62 * Math.PI) / 180,
-  above: (78 * Math.PI) / 180,
+  seat: (52 * Math.PI) / 180,
+  above: (90 * Math.PI) / 180,
 }
 
 export const VIEW = {

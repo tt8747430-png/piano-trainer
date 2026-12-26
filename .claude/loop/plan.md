@@ -178,7 +178,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [x] [admin-hidden] Approved 2026-12-26: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
-- [ ] [video-piano-views] The 3D piano's views can be chosen again: from above, from the seat
 - [ ] [video-explore] A song listed in Explore opens; "no longer in the Public library" only when it is true
 - [ ] [video-metronome] The metronome button shows which state it is in (three clicks, one icon today)
 - [ ] [video-nav] Left bar refactored: playlists belong to Songs; search field, hover sizes, order and the Sign in button

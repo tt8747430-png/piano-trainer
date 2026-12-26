@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { CAMERA_ANGLES, cn, type CameraAngle } from '@/shared/lib'
 import { Button } from '@/shared/ui/primitives/button'
 import { useReportError } from '@/shared/lib/error-reports'
 import type { Midi } from '@/shared/lib/music'
@@ -58,6 +58,7 @@ export interface PianoHandsProps extends StageInput {
   readonly tags?: readonly KeyTag[]
   readonly height: number | undefined
   readonly onShowKeys: () => void
+  readonly onAngle: (angle: CameraAngle) => void
   readonly onKeyPress?: ((key: Midi) => void) | undefined
   readonly onKeyRelease?: ((key: Midi) => void) | undefined
 }
@@ -73,6 +74,7 @@ const OWN_HEIGHT = 'clamp(min(56px, var(--keys-most)), 12vw + 150px, var(--keys-
 export function PianoHands({
   height,
   onShowKeys,
+  onAngle,
   onKeyPress,
   onKeyRelease,
   tags = [],
@@ -163,6 +165,25 @@ export function PianoHands({
         {...(onKeyPress ? pointers : {})}
       />
       <div ref={layer} aria-hidden className="pointer-events-none absolute inset-0" />
+      {status === 'ready' ? (
+        <div
+          role="group"
+          aria-label={t('pianoSheet.angle')}
+          className="absolute right-2 bottom-[calc(var(--keys-under,0px)+0.375rem)] flex rounded-pill bg-black/55 p-0.5"
+        >
+          {CAMERA_ANGLES.map((each) => (
+            <button
+              key={each}
+              type="button"
+              aria-pressed={each === (input.angle ?? 'seat')}
+              onClick={() => onAngle(each)}
+              className="relative h-7 rounded-pill px-3 font-sans text-footnote font-medium text-white/85 after:absolute after:inset-x-0 after:-inset-y-2 hover:text-white aria-pressed:bg-white aria-pressed:text-black"
+            >
+              {t(`pianoSheet.angles.${each}`)}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {trouble ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/90 p-4 text-center">
           <p className="text-sm text-muted-foreground">

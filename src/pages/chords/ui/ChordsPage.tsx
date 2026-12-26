@@ -20,7 +20,7 @@ export function ChordsPage() {
   const onChange = useSetSearch<ChordView>()
   const { folded, fold } = useFoldKeys()
   const { hands } = useSettings(selectScoreView)
-  const { labels, range, rangeFrom, angle, handsOnKeys } = useSettings(selectChords)
+  const { labels, range, rangeFrom, handsOnKeys } = useSettings(selectChords)
   const framed = framedChord(chord, range, rangeFrom)
   const settings = useSettingsStoreApi()
   const midi = useMidiSummary()
@@ -39,8 +39,6 @@ export function ChordsPage() {
             onHands={(shown) => setScoreView(settings, { hands: shown })}
             labels={{ value: labels, onChange: (next) => setChords(settings, { labels: next }) }}
             stage={{
-              angle,
-              onAngle: (next) => setChords(settings, { angle: next }),
               handsOnKeys,
               onHandsOnKeys: (shown) => setChords(settings, { handsOnKeys: shown }),
             }}
