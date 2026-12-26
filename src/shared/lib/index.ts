@@ -7,6 +7,7 @@ export {
   momentSaid,
   monthDaySaid,
   shortDateSaid,
+  weekdayMark,
   weekdaySaid,
 } from './day-said'
 export { formatLocale } from './format-locale'

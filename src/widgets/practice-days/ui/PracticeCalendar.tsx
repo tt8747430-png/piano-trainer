@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { dateOfDay, monthOf, selectDays, useProgress } from '@/entities/progress'
 import { useLocale } from '@/shared/i18n'
-import { cn, formatLocale } from '@/shared/lib'
+import { cn, formatLocale, weekdayMark } from '@/shared/lib'
 import { useToday } from '../model/use-today'
 
 const ARROW =
@@ -29,8 +29,9 @@ export function PracticeCalendar({ title }: { title: string }) {
     day: 'numeric',
     month: 'long',
   })
-  const narrow = new Intl.DateTimeFormat(formatLocale(locale), { weekday: 'narrow' })
-  const weekdays = Array.from({ length: 7 }, (_, i) => narrow.format(new Date(2026, 0, 5 + i, 12)))
+  const weekdays = Array.from({ length: 7 }, (_, i) =>
+    weekdayMark(new Date(2026, 0, 5 + i, 12), locale),
+  )
   return (
     <section aria-labelledby={headingId} className="card px-3 pt-2 pb-1">
       <h2 id={headingId} className="sr-only">

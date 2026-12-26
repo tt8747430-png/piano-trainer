@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { dateOfDay, lastWeek, selectDays, useProgress } from '@/entities/progress'
 import { selectDailyGoal, useSettings } from '@/entities/settings'
 import { useLocale } from '@/shared/i18n'
-import { cn, formatLocale } from '@/shared/lib'
+import { cn, formatLocale, weekdayMark } from '@/shared/lib'
 import { useToday } from '@/widgets/practice-days'
 import { usePracticeTime } from '../model/format'
 import { ProfileSection } from './ProfileSection'
@@ -33,7 +33,6 @@ export function WeekCard() {
   const played = week.filter((day) => day.practised).length
   const most = Math.max(goal, ...week.map((day) => day.minutes))
   const step = STEPS.find((each) => each * 2 >= most) ?? STEPS.at(-1) ?? 240
-  const letter = new Intl.DateTimeFormat(formatLocale(locale), { weekday: 'narrow' })
   const named = new Intl.DateTimeFormat(formatLocale(locale), { weekday: 'long' })
   return (
     <ProfileSection
@@ -116,7 +115,7 @@ export function WeekCard() {
                   key={day.day}
                   className={cn('flex-1', day.day === today && 'font-semibold text-foreground')}
                 >
-                  {letter.format(dateOfDay(day.day))}
+                  {weekdayMark(dateOfDay(day.day), locale)}
                 </li>
               ))}
             </ol>

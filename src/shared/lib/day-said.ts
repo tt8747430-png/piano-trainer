@@ -21,6 +21,15 @@ export const monthDaySaid = (at: string | number | Date, locale: string): string
 export const weekdaySaid = (at: string | number | Date, locale: string): string =>
   said(at, locale, { weekday: 'long', day: 'numeric', month: 'long' })
 
+const TWO_LETTERS = 2
+
+export function weekdayMark(at: string | number | Date, locale: string): string {
+  const short = said(at, locale, { weekday: 'short' })
+  return short.length === TWO_LETTERS
+    ? short.charAt(0).toLocaleUpperCase(locale) + short.slice(1)
+    : said(at, locale, { weekday: 'narrow' })
+}
+
 export const dateSaid = (at: string | number | Date, locale: string): string =>
   said(at, locale, { dateStyle: 'long' }).replace(/г\.$/, 'года')
 
