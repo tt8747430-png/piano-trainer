@@ -53,14 +53,13 @@ export function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
     score.staves.flatMap((staff) =>
       (measure.staves[staff] ?? []).flatMap((voice, v) =>
         voice.events.flatMap((event): Unprinted[] => {
-          if (event.kind !== 'notes') return []
           const layer = layerNumber(voice, v)
           const hidden = (event.marks?.hidden ?? []).map((kind) =>
             markId(staff, event.tick, layer, kind),
           )
           return [
             { ids: hidden, events: [] },
-            ...(answering ? [answerIds(staff, event, layer)] : []),
+            ...(answering && event.kind === 'notes' ? [answerIds(staff, event, layer)] : []),
           ]
         }),
       ),

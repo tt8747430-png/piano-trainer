@@ -33,7 +33,7 @@ describe('alignDynamicsLines', () => {
     const svg = page(
       `<g class="hairpin" id="h"><polyline points="400,2200 2000,2100 400,2000"/></g>` +
         `<g class="dynam" id="f"><use xlink:href="#E522" transform="translate(2100, 2381) scale(0.72, 0.72)"/></g>` +
-        words('under', 900) +
+        words('under', 1500) +
         words('clear', 3000),
     )
     alignDynamicsLines(svg)
@@ -52,14 +52,35 @@ describe('alignDynamicsLines', () => {
     expect(svg.querySelector('#cresc')?.getAttribute('transform')).toBe('translate(0, -419)')
     expect(start(svg)).toBeGreaterThan(1000)
     expect(start(svg)).toBeLessThan(2000)
+    const later = page(hairpin + cresc.replace('x="400"', 'x="1200"'))
+    alignDynamicsLines(later)
+    expect(later.querySelector('#cresc')?.getAttribute('transform')).toBe('translate(0, -419)')
+    expect(start(later)).toBeGreaterThan(1900)
     const behindP = page(
       `<g class="dynam"><use xlink:href="#E520" transform="translate(400, 2181) scale(0.72, 0.72)"/></g>` +
         hairpin +
         cresc,
     )
     alignDynamicsLines(behindP)
-    expect(start(behindP)).toBe(400)
+    expect(start(behindP)).toBe(736)
     expect(behindP.querySelector('#cresc')?.getAttribute('transform')).toBeNull()
+  })
+
+  it('keeps a hairpin clear of the letters it runs into, at either end', () => {
+    const svg = page(
+      `<g class="hairpin" id="cresc"><polyline points="2100,2200 400,2100 2100,2000"/></g>` +
+        `<g class="dynam"><use xlink:href="#E536" transform="translate(2000, 2181) scale(0.72, 0.72)"/></g>` +
+        `<g class="hairpin" id="dim"><polyline points="2150,2200 3900,2100 2150,2000"/></g>`,
+    )
+    alignDynamicsLines(svg)
+    const across = (id: string) =>
+      [
+        ...(svg.querySelector(`#${id} polyline`)?.getAttribute('points') ?? '').matchAll(
+          /(\d+)[ ,]\d+/g,
+        ),
+      ].map((each) => Number(each[1]))
+    expect(across('cresc')).toEqual([1928, 400, 1928])
+    expect(across('dim')).toEqual([2508, 3900, 2508])
   })
 
   it('leaves a dynamic the owner dragged where it was put', () => {

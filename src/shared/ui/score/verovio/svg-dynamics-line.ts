@@ -1,10 +1,13 @@
-import { numbers, staffSpace, textBox } from './svg-glyphs'
+import { glyphBox, numbers, staffSpace, textBox } from './svg-glyphs'
 
 const GROUP_GAP_SPACES = 16
 const HAIRPIN_TO_BASELINE_SPACES = 0.45
 const WORDS_REACH_SPACES = 3
 const WORD_TO_HAIRPIN_SPACES = 0.7
 const LEAST_HAIRPIN_SPACES = 4
+const WORD_AFTER_START_SPACES = 6
+const DYNAMIC_TO_HAIRPIN_SPACES = 0.4
+const SHORTEST_HAIRPIN_SPACES = 1.5
 const DYNAMIC_WIDTH_SPACES = 3
 
 export interface DynamicMark {
@@ -95,7 +98,8 @@ function opensUnder(
   return (
     hairpin.element.matches('.hairpin') &&
     !hairpin.element.querySelector('circle, ellipse') &&
-    Math.abs(hairpin.left - word.left) <= space &&
+    hairpin.left - word.left <= space &&
+    word.left - hairpin.left <= WORD_AFTER_START_SPACES * space &&
     hairpin.right - word.right >= (WORD_TO_HAIRPIN_SPACES + LEAST_HAIRPIN_SPACES) * space &&
     hairpin.baseline < word.baseline &&
     word.top - hairpin.baseline < WORDS_REACH_SPACES * space &&
@@ -108,14 +112,33 @@ function opensUnder(
   )
 }
 
-function startHairpinAt(hairpin: Placed, left: number) {
-  const scale = (hairpin.right - left) / (hairpin.right - hairpin.left)
+function drawHairpin(hairpin: Placed, left: number, right: number): Placed {
+  const scale = (right - left) / (hairpin.right - hairpin.left)
   for (const line of hairpin.element.querySelectorAll('polyline')) {
     const points = numbers(line.getAttribute('points')).map((value, at) =>
-      at % 2 === 0 ? Math.round(hairpin.right - (hairpin.right - value) * scale) : value,
+      at % 2 === 0 ? Math.round(left + (value - hairpin.left) * scale) : value,
     )
     line.setAttribute('points', points.join(' '))
   }
+  return { ...hairpin, left, right }
+}
+
+function clearOfDynamics(mark: Placed, line: readonly Placed[], space: number): Placed {
+  if (!mark.element.matches('.hairpin') || mark.element.querySelector('circle, ellipse'))
+    return mark
+  const gap = DYNAMIC_TO_HAIRPIN_SPACES * space
+  const boxes = line.flatMap(({ element }) => {
+    const use = element.matches('.dynam') ? element.querySelector('use') : null
+    const box = glyphBox(use, space)
+    return box ? [{ left: box.left - gap, right: box.right + gap }] : []
+  })
+  const inside = (x: number) => boxes.find((box) => box.left < x && x < box.right)
+  const left = inside(mark.left)?.right ?? mark.left
+  const right = inside(mark.right)?.left ?? mark.right
+  const moved = left !== mark.left || right !== mark.right
+  return moved && right - left >= SHORTEST_HAIRPIN_SPACES * space
+    ? drawHairpin(mark, left, right)
+    : mark
 }
 
 export function alignDynamicsLines(svg: SVGSVGElement) {
@@ -142,14 +165,15 @@ export function alignDynamicsLines(svg: SVGSVGElement) {
         ? [{ element, baseline, ...box }]
         : []
     })
-    for (const placed of bands.values()) {
-      const shifts = dynamicsLineShifts(placed, space)
+    for (const band of bands.values()) {
+      const shifts = dynamicsLineShifts(band, space)
+      const placed = band.map((mark) => clearOfDynamics(mark, band, space))
       placed.forEach(({ element }, at) => shiftDown(element, shifts[at] ?? 0))
       for (const word of words) {
         const opened = placed.findIndex((mark) => opensUnder(mark, word, placed, space))
         const hairpin = placed[opened]
         if (hairpin) {
-          startHairpinAt(hairpin, word.right + WORD_TO_HAIRPIN_SPACES * space)
+          drawHairpin(hairpin, word.right + WORD_TO_HAIRPIN_SPACES * space, hairpin.right)
           shiftDown(word.element, hairpin.baseline + (shifts[opened] ?? 0) - word.baseline)
           continue
         }

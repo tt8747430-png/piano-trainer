@@ -56,6 +56,23 @@ describe('answers left blank on a student copy', () => {
     })
   })
 
+  it('hides a hidden dynamic written at a rest', () => {
+    const atRest: TimedMusic = {
+      ...music,
+      notes: [note(1)],
+      rests: [
+        {
+          hand: 'rh',
+          startTick: 0,
+          durationTicks: BEAT,
+          marks: { dynamic: 'p', hidden: ['dynamic'] },
+        },
+      ],
+      spans: [],
+    }
+    expect(unprintedIds(notate(atRest), false).ids).toContain('k-treble-0-1-dynamic')
+  })
+
   it('leaves blanks for answered notes, marks, lyrics, slurs and chord symbols', () => {
     const score = notate(music, { answersHidden: true })
     expect(score.answersHidden).toBe(true)
