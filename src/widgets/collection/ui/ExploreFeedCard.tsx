@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Heart, MoreHorizontal } from 'lucide-react'
+import { MoreHorizontal } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
@@ -10,6 +10,7 @@ import { Avatar } from '@/shared/ui'
 import { useAuthorName } from '../model/use-author-name'
 import { PublicCover } from '@/features/share'
 import { ReportDialog } from './ReportDialog'
+import { SavesCount } from './SavesCount'
 
 const TYPE_BADGE = {
   original: 'bg-paint-sky text-on-paint-sky',
@@ -32,15 +33,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
   ]
     .filter(Boolean)
     .join(' · ')
-  const saves = (
-    <>
-      <Heart aria-hidden className="size-3.5 shrink-0 lg:size-4" />
-      <span aria-hidden className="tabular-nums">
-        {entry.saves}
-      </span>
-      <span className="sr-only">{t('explore.saves', { count: entry.saves })}</span>
-    </>
-  )
+  const saves = <SavesCount count={entry.saves} />
   const more = (
     <>
       <button
