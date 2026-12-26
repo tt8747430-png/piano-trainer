@@ -29,7 +29,7 @@ export function KeySignaturePicker({
   after?: ReactNode
   atonal?: boolean
 }) {
-  const { t } = useTranslation(['editor', 'music', 'common'])
+  const { t } = useTranslation(['music', 'common'])
   const name = useKeyName()
   const pairOf = (major: Key, minor: Key) =>
     t('common:picker.keyPair', { major: name(major), minor: name(minor) })
