@@ -19,6 +19,6 @@ const layout: ScoreLayout = {
 it('covers a clef change that stands before its bar line', () => {
   const [target] = signTargets(layout, [11, 12])
   expect(target?.printed).toEqual({ kind: 'clef', bar: 12, staff: 'bass' })
-  expect(target?.box.left).toBeLessThanOrEqual(84)
-  expect(target?.box.right).toBeGreaterThanOrEqual(96)
+  expect(target?.box.left).toBeLessThan(84)
+  expect(target?.box.right).toBe(96)
 })

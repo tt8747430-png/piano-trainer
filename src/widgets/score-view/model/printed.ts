@@ -72,15 +72,23 @@ export function signTargets(
     const measure = layout.measures[sign.measure]
     if (bar === undefined || !lines || !measure) return []
     const beside = (other: Sign | undefined): other is Sign =>
-      other !== undefined && other.staff === sign.staff && other.measure === sign.measure
+      other !== undefined &&
+      other.staff === sign.staff &&
+      other.measure === sign.measure &&
+      other.left < measure.x === sign.left < measure.x
     const before = signs[index - 1]
     const after = signs[index + 1]
-    const left = beside(before)
-      ? (before.right + sign.left) / 2
-      : Math.max(Math.min(measure.x, sign.left), sign.left - REACH)
-    const right = beside(after)
-      ? (sign.right + after.left) / 2
-      : Math.max(sign.right, Math.min(sign.right + REACH, measure.notes - REACH))
+    const beforeBarline = sign.left < measure.x
+    const left = beforeBarline
+      ? sign.left - REACH
+      : beside(before)
+        ? (before.right + sign.left) / 2
+        : Math.max(measure.x, sign.left - REACH)
+    const right = beforeBarline
+      ? sign.right
+      : beside(after)
+        ? (sign.right + after.left) / 2
+        : Math.max(sign.right, Math.min(sign.right + REACH, measure.notes - REACH))
     return [
       {
         printed: printedOf(sign, bar),
