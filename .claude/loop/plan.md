@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] The same 64 pages in Russian at the largest text
-- Reached: English at the largest text done: 64 pages fit. Full suite last clean on a362eb19f; f04cda3d6 and later changed looks only, run it once more before main (waits for the owner's yes)
+- Reached: Both languages fit at the largest text on 64 pages; running the full suite on this version
 - Checklist: Fit Russian pages at the largest text
-- Steps: Sweep all pages in Russian at 200% text (0%); Fix what is cut off (0%); Run the full suite once (0%)
+- Steps: Sweep all pages in Russian at 200% text (100%); Fix what is cut off (100%); Run the full suite once (0%)
 
 ## The owner's asks, verbatim (open)
 
