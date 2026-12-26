@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Menus compared, live against new, laptop and phone: nothing missing. 39b8721c7 passes all 2,791 tests and waits only for the owner's yes. Queue empty
+- Item: [song-key-name] A transposed song keeps the key name chosen
+- Reached: Suite clean on 835006bc8 (2799 passed): ready for main, waits only for the owner's yes. An exercise keeps the key chosen (G flat stays G flat). Next: the same for songs
 - Checklist: Load lesson texts later
 - Steps: Map who reads lesson texts (0%); Split titles from texts in the content (0%); Fetch texts where they are read (0%); Keep lessons readable offline (0%); Measure and test (100%)
 
@@ -205,6 +205,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [main-merge] (approved 2026-12-26) After [tablet-sheets], [mic-self], [admin-hidden] and T32: full suites, lint, types and build, then merge develop to main; then migration 20261220160000
 
 - [x] [lesson-texts] Load lesson texts after the first page: lessons are 192 kB zipped of the 969 kB loaded first, 20 kB without their sections. Keep titles, summaries and section counts in the first load; fetch the sections with the lesson, search and editors through `ContentPort.ensure`; stay readable offline. About 20 files read whole lessons today. After the release to main
+- [ ] [song-key-name] A song transposed on the key circle keeps the name chosen (G♭ major, not F♯): the Player stores semitones only (`transpose`), so the name must travel with it through the address, later movements, sharing, exports and the editor's Transpose; seen in Minuet in G on 2026-12-26. Exercises already do this (`writtenRoot` in `src/entities/exercise/model/resolve.ts`)
 
 ## Parked
 
