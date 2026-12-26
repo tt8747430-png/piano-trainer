@@ -387,8 +387,10 @@ export function FoldHead({
         aria-expanded={!shut}
         onClick={() => setSectionFolded(settings, fold, !shut)}
         className={cn(
-          'flex min-h-11 w-[calc(100%+--spacing(8))] -mx-4 items-center justify-between px-4 font-sans text-subhead leading-tight font-semibold text-foreground focus-visible:-outline-offset-3',
-          !zone && 'sm:-mx-6 sm:w-[calc(100%+--spacing(12))] sm:px-6',
+          'flex min-h-11 items-center justify-between font-sans text-subhead leading-tight font-semibold text-foreground focus-visible:-outline-offset-3',
+          zone
+            ? '-mx-4 w-[calc(100%+--spacing(8))] px-4'
+            : '-mx-(--edge) w-[calc(100%+2*var(--edge))] px-(--edge)',
           shut ? 'line-b' : 'bg-muted',
         )}
       >

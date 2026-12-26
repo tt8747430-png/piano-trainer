@@ -501,8 +501,8 @@ export function PaletteSheet({
         aria-label={t('panel.label')}
         className={
           docked
-            ? 'flex min-h-0 flex-1 flex-col px-4'
-            : 'flex max-h-[50dvh] min-h-0 shrink-0 flex-col overflow-clip rounded-t-sheet border-t border-hairline bg-card px-[max(--spacing(4),env(safe-area-inset-left))] sm:px-[max(--spacing(6),env(safe-area-inset-left))] pb-[max(--spacing(3),env(safe-area-inset-bottom))] elevation-float [:has(>[data-area=keys])_&]:pb-3'
+            ? 'flex min-h-0 flex-1 flex-col px-(--edge) [--edge:--spacing(4)]'
+            : 'flex max-h-[50dvh] min-h-0 shrink-0 flex-col overflow-clip rounded-t-sheet border-t border-hairline bg-card px-[max(var(--edge),env(safe-area-inset-left))] [--edge:--spacing(4)] sm:[--edge:--spacing(6)] pb-[max(--spacing(3),env(safe-area-inset-bottom))] elevation-float [:has(>[data-area=keys])_&]:pb-3'
         }
       >
         <fieldset disabled={takes.stage !== 'idle'} className="contents">
@@ -529,7 +529,7 @@ export function PaletteSheet({
               initial={docked ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: FADE, ease: EASE }}
-              className="relative -mx-4 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-4 sm:-mx-6 sm:px-6"
+              className="relative -mx-(--edge) flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-(--edge) pt-1 pb-4"
             >
               <ToolbarHere value>
                 <Laid>
