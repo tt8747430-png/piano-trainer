@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
-import { useRef, type ReactNode } from 'react'
+import { useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlayedRhythm, PlayedRun, RunStep } from '@/entities/progress'
 import { cn, LAPTOP, useElementSize, useMediaQuery } from '@/shared/lib'
@@ -14,8 +14,10 @@ import { RunStaff } from './RunStaff'
 import { StatTile } from './StatTile'
 
 const FASTER = 8
+const NO_CHORDS: PlayedRun['chords'] = []
 const JAM_KEY = 'play:jam:'
 const CLEF_WIDTH = 34
+const STAFF_SCALE = 0.8
 const CHORD_WIDTH = { phone: 76, laptop: 116 } as const
 const MOST_IN_LINE = { phone: 4, laptop: 6 } as const
 
@@ -64,7 +66,7 @@ export function RunResults({
   const perfect = run.accuracy === 100
   const jam = run.key.startsWith(JAM_KEY)
   const mistakes = jam ? null : mistakeBars(run.steps)
-  const chords = run.chords.length === bars ? run.chords : []
+  const chords = run.chords.length === bars ? run.chords : NO_CHORDS
   const size = laptop ? 'laptop' : 'phone'
   const staves = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(staves)
@@ -75,9 +77,13 @@ export function RunResults({
           Math.max(1, Math.floor((width - CLEF_WIDTH) / CHORD_WIDTH[size])),
         )
       : MOST_IN_LINE[size]
-  const lines = Array.from(
-    { length: Math.ceil(chords.length / perLine) },
-    (_, line) => line * perLine,
+  const lines = useMemo(
+    () =>
+      Array.from({ length: Math.ceil(chords.length / perLine) }, (_, at) => ({
+        start: at * perLine,
+        line: chords.slice(at * perLine, (at + 1) * perLine),
+      })),
+    [chords, perLine],
   )
   const r = 'profile.history.result'
   const acts = (
@@ -163,13 +169,12 @@ export function RunResults({
         <section aria-label={t(`${r}.run`)} className="flex flex-col gap-2">
           <h2 className="font-sans text-sm leading-natural font-semibold">{t(`${r}.run`)}</h2>
           <div ref={staves} className="flex min-w-0 flex-col gap-1">
-            {lines.map((start) => (
+            {lines.map(({ start, line }) => (
               <RunStaff
                 key={start}
-                chords={chords.slice(start, start + perLine)}
-                cell={CHORD_WIDTH[size]}
-                clefWidth={CLEF_WIDTH}
-                end
+                chords={line}
+                width={CLEF_WIDTH + CHORD_WIDTH[size] * line.length}
+                scale={STAFF_SCALE}
                 marks={run.steps.slice(start, start + perLine).map((step, index) => (
                   <Mark key={index} step={step} />
                 ))}

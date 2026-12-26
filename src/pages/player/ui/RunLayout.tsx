@@ -102,7 +102,10 @@ export function RunLayout({
         ? t('player:run.key', { at: place.at, of: place.of })
         : t('player:run.chord', { at: place.at, of: place.of })
   const first = Math.floor(current / SHOWN) * SHOWN
-  const shownNotes = chords.slice(first, first + SHOWN).map((each) => each.notes)
+  const shownNotes = useMemo(
+    () => chords.slice(first, first + SHOWN).map((each) => each.notes),
+    [chords, first],
+  )
   const chord = chords[current]
   const sounding = useMemo(
     () =>

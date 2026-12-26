@@ -38,6 +38,7 @@ export function ScoreView({
   labels,
   selected,
   fill,
+  uncrowded,
   gap,
   bars,
   children,
@@ -55,6 +56,7 @@ export function ScoreView({
   next?: NextSystem | undefined
   labels?: StaffLabels | undefined
   fill?: number | undefined
+  uncrowded?: boolean | undefined
   selected?:
     | {
         readonly staff?: StaffId
@@ -109,6 +111,7 @@ export function ScoreView({
         next: nextSystem,
         labels: shownLabels,
         fill,
+        uncrowded,
         gap,
         styles,
         font,
@@ -137,6 +140,7 @@ export function ScoreView({
     nextSystem,
     shownLabels,
     fill,
+    uncrowded,
     gap,
     styles,
     notationStyle,

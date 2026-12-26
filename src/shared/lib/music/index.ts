@@ -73,6 +73,7 @@ export {
   note,
   noteFromParam,
   noteName,
+  letterAt,
   letterIndex,
   noteParam,
   otherSpelling,

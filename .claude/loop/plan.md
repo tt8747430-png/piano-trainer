@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [text-over-fingers] Words over the staff keep clear of finger numbers
-- Reached: Suite clean on d6a503b5c (2857 passed): ready for main, waits only for the owner's yes. LIVE BUGS fixed only on develop: the Scale exercise's crash, and Scales without a score in some keys. Sweep of 1,100+ setting combinations: no page fails
-- Checklist: Keep words clear of finger numbers
-- Steps: Find why the word touches the fingers (100%); Write a failing test (100%); Give the word its own room (100%); Check modes and songs in the browser (0%)
+- Item: [run-chord-staff] The chord staff of walking and chromatic runs, properly engraved
+- Reached: 555 combinations of progressions, runs and tools open, none fails. Found by zooming in: the runs' chord staff cuts accidentals off
+- Checklist: Engrave the runs' chord staff properly
+- Steps: Find what draws the staff and where (100%); Draw it with the app's engraver (100%); Test every accidental shows (0%); Check phone and laptop in the browser (0%)
 
 ## The owner's asks, verbatim (open)
 

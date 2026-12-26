@@ -62,6 +62,7 @@ export interface DrawOptions {
   readonly timeBefore?: TimeSignature | undefined
   readonly next?: NextSystem | undefined
   readonly fill?: number | undefined
+  readonly uncrowded?: boolean | undefined
   readonly labels?: StaffLabels | undefined
   readonly gap?: number | undefined
   readonly font?: PageSetup['font'] | undefined
@@ -117,7 +118,11 @@ export async function drawScore(
     return last ? last.x + last.width : 0
   }
   const { fill } = options
-  let page = await drawn(options.scale, fill)
+  const roomy =
+    fill !== undefined && options.uncrowded
+      ? Math.min(1, fill / endOf((await drawn(options.scale, undefined)).layout))
+      : 1
+  let page = await drawn(options.scale * roomy, fill)
   const fits = ({ systems, layout }: typeof page, width: number) =>
     systems === 1 && endOf(layout) <= width + 1
   if (fill !== undefined && !fits(page, fill)) {
