@@ -99,6 +99,7 @@
   "contents": "In this lesson",
   "lessonLearned": "“{{title}}” learned",
   "sectionOf": "Section {{at}} of {{of}}",
+  "sectionNamed": "Section {{at}} of {{of}}: {{name}}",
   "lessonBar": "Lesson",
   "variants": "Versions",
   "takeaway": "In short",

@@ -127,6 +127,11 @@ function LessonBar({
             <Button
               variant="ghost"
               title={t('contents')}
+              aria-label={t('sectionNamed', {
+                at: at + 1,
+                of,
+                name: sectionName(lesson, at, locale),
+              })}
               className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight in-bar:h-11 in-bar:max-w-80"
             />
           }
@@ -134,8 +139,14 @@ function LessonBar({
           <span className="text-footnote font-normal text-muted-foreground large-text:hidden">
             {t('sectionOf', { at: at + 1, of })}
           </span>
-          <span className="max-w-full truncate text-subhead font-bold">
+          <span className="max-w-full truncate text-subhead font-bold large-text:hidden">
             {sectionName(lesson, at, locale)}
+          </span>
+          <span
+            aria-hidden
+            className="hidden text-subhead font-bold whitespace-nowrap tabular-nums large-text:inline"
+          >
+            {at + 1}/{of}
           </span>
         </SheetTrigger>
         <SheetContent title={t('contents')} footer={<UpRow up={up} onGo={() => setOpen(false)} />}>

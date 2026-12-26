@@ -3,6 +3,8 @@ import { useCallback, useSyncExternalStore } from 'react'
 export const LANDSCAPE_PHONE =
   '(orientation: landscape) and (max-height: 520px) and (max-width: 1023px)'
 
+export const LARGE_TEXT = '(max-width: 18rem)'
+
 export const PHONE_UPRIGHT = '(max-width: 47.99rem)'
 
 export const TABLET = '(min-width: 40rem)'

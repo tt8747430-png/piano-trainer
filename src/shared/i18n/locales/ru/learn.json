@@ -113,6 +113,7 @@
   "contents": "В этом уроке",
   "lessonLearned": "Урок «{{title}}» изучен",
   "sectionOf": "Раздел {{at}} из {{of}}",
+  "sectionNamed": "Раздел {{at}} из {{of}}: {{name}}",
   "lessonBar": "Урок",
   "variants": "Варианты",
   "takeaway": "Коротко",

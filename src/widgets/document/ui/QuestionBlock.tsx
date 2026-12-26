@@ -98,11 +98,11 @@ export function QuestionBlock({
         wrong={keys.wrong}
         onKeyPress={state.stage === 'answer' ? undefined : choose}
       />
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 large-text:flex-wrap large-text:justify-end">
         <p
           role="status"
           data-stage={state.stage}
-          className="flex-1 text-sm font-semibold text-muted-foreground data-[stage=right]:text-learned data-[stage=wrong]:text-destructive"
+          className="flex-1 text-sm font-semibold text-muted-foreground large-text:basis-full data-[stage=right]:text-learned data-[stage=wrong]:text-destructive"
         >
           {line}
         </p>

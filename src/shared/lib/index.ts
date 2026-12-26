@@ -118,6 +118,7 @@ export {
   ROOMY,
   WIDE,
   useMediaQuery,
+  LARGE_TEXT,
 } from './use-media-query'
 export { useScrolled } from './use-scrolled'
 export { setFocusMode, useFocusMode } from './use-focus-mode'

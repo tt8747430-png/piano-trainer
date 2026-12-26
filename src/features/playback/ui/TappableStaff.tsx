@@ -6,7 +6,7 @@ import { printedSymbol, type Tick } from '@/shared/lib/music'
 import type { Score, StaffId, TimedMusic } from '@/shared/lib/notation'
 import { runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { cn, dataHook, elementsIn } from '@/shared/lib'
+import { cn, dataHook, elementsIn, LARGE_TEXT, useMediaQuery } from '@/shared/lib'
 import { LazyScoreView, type ShownKeys } from '@/shared/ui'
 import { notesShown } from '../model/notes-example'
 import { namesAt, noteColumns, passage, staffAt } from '../model/staff-taps'
@@ -21,7 +21,7 @@ function barSymbol(music: TimedMusic, start: Tick): string | undefined {
 const REACH = 16
 const LETTER_GAP = 12
 const NOTE_STOP_HOOK = dataHook<number>('note')
-const BAR_BAND = 24
+const BAR_BAND = { normal: 24, large: 36 } as const
 const SIGN_RISE = 8
 
 function BandRoom({ px, onNeed }: { px: number; onNeed: (px: number) => void }) {
@@ -73,6 +73,7 @@ export function TappableStaff({
   const { t } = useTranslation('music')
   const spell = useNoteSpelling()
   const playback = usePlayback<string>()
+  const band = BAR_BAND[useMediaQuery(LARGE_TEXT) ? 'large' : 'normal']
   const [stop, setStop] = useState<Tick | null>(null)
   const [room, setRoom] = useState(0)
   const bars = useMemo(
@@ -148,7 +149,7 @@ export function TappableStaff({
             lines.top - REACH,
             ...(named ? (layout.heads ?? []).map((head) => head.top - SIGN_RISE) : []),
           )
-          const bandTop = named ? highest - BAR_BAND : Math.max(0, highest - BAR_BAND)
+          const bandTop = named ? highest - band : Math.max(BAR_BAND.normal - band, highest - band)
           const columns = noteColumns(layout.onsets)
           const ticks = columns.map((column) => column.tick)
           const onsets = columns.filter((column) =>
@@ -214,7 +215,7 @@ export function TappableStaff({
                           left: measure.x,
                           width: measure.width,
                           top: bandTop,
-                          height: BAR_BAND,
+                          height: band,
                         }}
                       >
                         {bar.symbol ?? firstBar + i}
