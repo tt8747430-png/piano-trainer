@@ -30,6 +30,8 @@ import {
   chosenSpan,
   chosenTick,
   fingerPlace,
+  entering,
+  isEntering,
   shownValue,
   spellSpan,
   takenAway,
@@ -247,7 +249,7 @@ function movedNote(state: EditorState, move: (key: Midi) => Midi | null): Partia
 }
 
 function valueChosen(state: EditorState, value: ChosenValue, joins = false): EditorState {
-  if (state.layer === 'chords' || chosenNotes(state).length === 0)
+  if (state.layer === 'chords' || isEntering(state) || chosenNotes(state).length === 0)
     return { ...state, value, struck: null }
   const ticks = ticksOf(value, state.draft.meter)
   const onsets = new Set(chosenNotes(state).map((n) => n.startTick))
@@ -766,10 +768,15 @@ const voiced = (state: EditorState, action: Keyed): EditorState =>
     ? editedInVoice(state, action, (alone) => reduced(alone, action))
     : reduced(state, action)
 
+const stillEntering = (state: EditorState, next: EditorState): EditorState =>
+  isEntering(state) ? entering(next) : next
+
 function played(state: EditorState, key: Midi, time: number, together?: number): EditorState {
   const after = grown(state, keyPlayed(state, key, time, together))
-  const kept =
-    state.caretLocked && after.layer === state.layer ? { ...after, caret: state.caret } : after
+  const kept = stillEntering(
+    state,
+    state.caretLocked && after.layer === state.layer ? { ...after, caret: state.caret } : after,
+  )
   const written = kept.struck?.written ? kept.struck : null
   const layer = written?.layer ?? kept.layer
   if ((!state.forceInput && !state.slashInput) || kept.draft === state.draft || layer === 'chords')
@@ -797,6 +804,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'value': {
       const onNote =
         action.retime === true &&
+        !isEntering(state) &&
         state.waiting.length === 0 &&
         layer !== 'chords' &&
         notesAt(draft, layer, caret).length > 0
@@ -809,7 +817,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
             played({ ...state, value, waiting: [] }, first, 0, Number.NEGATIVE_INFINITY),
           )
         if (state.restInput) return reduced({ ...state, value }, { type: 'rest' })
-        return { ...state, value, struck: null }
+        return entering({ ...state, value, struck: null })
       }
       return valueChosen(
         state,
@@ -1024,10 +1032,13 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         ? makeRoom(draft, layer, caret, stepOf(state), state.insertScope)
         : draft
       const result = writeRest(room, layer, caret, stepOf(state))
-      return commit(state, result.draft, {
-        caret: state.caretLocked ? caret : result.end,
-        struck: null,
-      })
+      return stillEntering(
+        state,
+        commit(state, result.draft, {
+          caret: state.caretLocked ? caret : result.end,
+          struck: null,
+        }),
+      )
     }
     case 'delete': {
       if (layer !== 'chords') {

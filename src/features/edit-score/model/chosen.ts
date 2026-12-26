@@ -76,7 +76,16 @@ export function takenAway(state: EditorState, layer: NoteLayer, where: Tick | Ti
   )
 }
 
+export const isEntering = ({ caretShown, selection, enteringAt, layer, caret }: EditorState) =>
+  caretShown && selection === null && enteringAt?.layer === layer && enteringAt.tick === caret
+
+export const entering = (state: EditorState): EditorState => ({
+  ...state,
+  enteringAt: { layer: state.layer, tick: state.caret },
+})
+
 export function shownValue(state: EditorState): ChosenValue | null {
+  if (isEntering(state)) return state.value
   const [first] = chosenNotes(state)
   if (!first || state.layer === 'chords') return state.value
   const within = ratioAt(state.draft, state.layer, first)

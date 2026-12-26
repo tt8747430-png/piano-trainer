@@ -145,6 +145,7 @@ export interface EditorState extends Snapshot {
   readonly bothStaves: boolean
   readonly voice: NoteVoice
   readonly struck: Struck | null
+  readonly enteringAt: { readonly layer: Layer; readonly tick: Tick } | null
   readonly clip: Clip | null
   readonly mark: MarkRef | null
   readonly moreMarks: readonly MarkRef[]
@@ -556,6 +557,7 @@ export const initialEditor = (draft: Draft, insert = false): EditorState => ({
   chordNote: null,
   grace: false,
   struck: null,
+  enteringAt: null,
   clip: null,
   mark: null,
   moreMarks: [],
