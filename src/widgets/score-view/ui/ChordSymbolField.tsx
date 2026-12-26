@@ -14,11 +14,13 @@ import {
   rootsInCapitals,
   type Chord,
 } from '@/shared/lib/music'
+import { cn } from '@/shared/lib'
 import { builderOf } from '../model/chord-builder'
 import { useFieldText } from '../model/use-field-text'
 import { ChordBuilder } from './ChordBuilder'
 import { typedStops } from '../model/typed-stops'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
+import { useFieldDocked } from './field-docked'
 import { SheetField } from './SheetField'
 
 const SHOWN = 6
@@ -68,6 +70,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   }
   const offered = chordSuggestions(draft, caret, text === shown ? '' : text).slice(0, SHOWN)
   const [builder, setBuilder] = useState(false)
+  const inRow = useFieldDocked() && !builder
   const [active, setActive] = useState<number | null>(null)
   const list = useId()
   const optionId = (index: number) => `${list}-${index}`
@@ -137,58 +140,73 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
         }
       }}
     >
-      {builder ? (
-        <ChordBuilder
-          from={builderOf(readChordSymbol(rootsInCapitals(typed)))}
-          onChord={(chord) => setText(chordSymbol(chord))}
-          onAdd={() => go(1)}
-        />
-      ) : (
+      <div className={inRow ? 'flex items-center gap-1' : 'contents'}>
+        {builder ? (
+          <ChordBuilder
+            from={builderOf(readChordSymbol(rootsInCapitals(typed)))}
+            onChord={(chord) => setText(chordSymbol(chord))}
+            onAdd={() => go(1)}
+          />
+        ) : (
+          <div
+            id={list}
+            role="listbox"
+            aria-label={t('chord.suggested')}
+            className={
+              inRow ? 'flex min-w-0 flex-1 overflow-x-auto scrollbar-none' : 'flex w-56 flex-col'
+            }
+          >
+            {offered.map((chord, index) => {
+              const symbol = chordSymbol(chord)
+              const notes = spellChord(chord.root, chord.quality).map((tone) => spell(tone.note))
+              return (
+                <button
+                  key={symbol}
+                  id={optionId(index)}
+                  type="button"
+                  role="option"
+                  aria-selected={index === active}
+                  onPointerDown={(event) => event.preventDefault()}
+                  onClick={() => choose(chord)}
+                  className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-2.5 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-selected:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+                >
+                  <span className="font-display text-subhead leading-none font-bold whitespace-nowrap text-foreground">
+                    {printedSymbol(symbol)}
+                  </span>
+                  <span
+                    className={cn(
+                      'text-xs text-muted-foreground',
+                      inRow ? 'whitespace-nowrap' : 'truncate',
+                    )}
+                  >
+                    {(chord.bass ? [spell(chord.bass), ...notes] : notes).join(' ')}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
         <div
-          id={list}
-          role="listbox"
-          aria-label={t('chord.suggested')}
-          className="flex w-56 flex-col"
+          aria-hidden
+          className={cn('shrink-0 bg-hairline', inRow ? 'h-7 w-px' : 'mx-2.5 my-1 h-px')}
+        />
+        <button
+          type="button"
+          aria-pressed={builder}
+          title={inRow ? t('chord.build') : undefined}
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={() => {
+            setActive(null)
+            setBuilder(!builder)
+          }}
+          className="flex h-10 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-sm text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 hover:text-foreground aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
         >
-          {offered.map((chord, index) => {
-            const symbol = chordSymbol(chord)
-            const notes = spellChord(chord.root, chord.quality).map((tone) => spell(tone.note))
-            return (
-              <button
-                key={symbol}
-                id={optionId(index)}
-                type="button"
-                role="option"
-                aria-selected={index === active}
-                onPointerDown={(event) => event.preventDefault()}
-                onClick={() => choose(chord)}
-                className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-2.5 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-selected:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
-              >
-                <span className="font-display text-subhead leading-none font-bold whitespace-nowrap text-foreground">
-                  {printedSymbol(symbol)}
-                </span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {(chord.bass ? [spell(chord.bass), ...notes] : notes).join(' ')}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      )}
-      <div aria-hidden className="mx-2.5 my-1 h-px shrink-0 bg-hairline" />
-      <button
-        type="button"
-        aria-pressed={builder}
-        onPointerDown={(event) => event.preventDefault()}
-        onClick={() => {
-          setActive(null)
-          setBuilder(!builder)
-        }}
-        className="flex h-10 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-sm text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 hover:text-foreground aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
-      >
-        <WandSparkles aria-hidden className="size-4" />
-        {builder ? t('chord.suggestedBack') : t('chord.build')}
-      </button>
+          <WandSparkles aria-hidden className="size-4" />
+          <span className={inRow ? 'sr-only' : undefined}>
+            {builder ? t('chord.suggestedBack') : t('chord.build')}
+          </span>
+        </button>
+      </div>
     </SheetField>
   )
 }
