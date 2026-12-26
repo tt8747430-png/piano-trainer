@@ -1,5 +1,6 @@
-import { COVER_PAINTS, OpensMark } from '@/shared/ui'
+import { COVER_PAINTS, OpensMark, PAINT } from '@/shared/ui'
 import { Link } from '@tanstack/react-router'
+import { Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibrary, type ShelvedPlaylist } from '@/entities/library'
@@ -81,6 +82,7 @@ export function Playlists({ page, look = 'rows' }: { page: LibraryPage; look?: '
   const favourites = useLibrary((state) => state.favourites)
   const favouritesLine = useHoldsLine({ playlists: 0, songs: favourites.length })
   const { data } = useGroupsData()
+  const groups = data.kind === 'ready' ? data.groups.map((group) => group.name).join(', ') : ''
   const shared = data.kind === 'ready' ? data.shared.filter((playlist) => !playlist.mine) : []
   const row = cn(
     'flex min-w-0 flex-1 items-center text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3',
@@ -138,6 +140,27 @@ export function Playlists({ page, look = 'rows' }: { page: LibraryPage; look?: '
           </li>
         )
       })}
+      <li className="flex min-w-0">
+        <Link to="/songs/groups" className={row}>
+          <Face
+            cover={
+              <span
+                aria-hidden
+                className={cn(
+                  'grid shrink-0 place-items-center rounded-thumb',
+                  PAINT.sky.fill,
+                  PAINT.sky.ink,
+                  cover,
+                )}
+              >
+                <Users className="size-7" />
+              </span>
+            }
+            name={t('groups.title')}
+            line={groups || t('groups.guestTitle')}
+          />
+        </Link>
+      </li>
     </ul>
   )
 }

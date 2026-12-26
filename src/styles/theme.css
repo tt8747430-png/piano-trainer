@@ -4,6 +4,7 @@
 @custom-variant small-phone (@media (max-width: 24.374rem));
 @custom-variant narrow-phone (@media (max-width: 22.499rem));
 @custom-variant large-text (@media (max-width: 18rem));
+@custom-variant over-pinned (&:is(:root:has([data-slot=pinned]) *));
 @custom-variant in-bar (&:is([data-slot=bar-actions] *));
 @custom-variant focus-mode (&:is([data-sidebar=focus] *));
 @custom-variant hover {
