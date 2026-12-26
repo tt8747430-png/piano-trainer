@@ -305,3 +305,87 @@ describe('a hairpin anchored on a time tick', () => {
     )
   })
 })
+
+const inMuseScore = (voice: string) =>
+  readMusicXml(
+    mscxToMusicXml(
+      `<museScore version="4.20"><Score><Division>480</Division><Part id="1"><Staff id="1"/><trackName>Piano</trackName></Part><Staff id="1"><Measure><voice><TimeSig><sigN>4</sigN><sigD>4</sigD></TimeSig>${voice}</voice></Measure></Staff></Score></museScore>`,
+    ),
+  )
+const WHOLE =
+  '<Chord><durationType>whole</durationType><Note><pitch>79</pitch><tpc>15</tpc></Note></Chord>'
+
+describe('the words and speed of a MuseScore tempo', () => {
+  it('reads the words before the metronome mark', () => {
+    const score = inMuseScore(
+      `<Tempo><tempo>1</tempo><followText>1</followText><text><b>Larghetto </b><sym>metNoteQuarterUp</sym> = 60</text></Tempo>${WHOLE}`,
+    )
+    expect([score.tempo, score.tempoText, score.tempoTextOnly]).toEqual([
+      60,
+      'Larghetto',
+      undefined,
+    ])
+  })
+
+  it('reads words alone as words, not as a metronome mark', () => {
+    const score = inMuseScore(
+      `<Tempo><tempo>0.875</tempo><italic>1</italic><text>Comodo</text></Tempo>${WHOLE}`,
+    )
+    expect([score.tempo, score.tempoText, score.tempoTextOnly]).toEqual([52.5, 'Comodo', true])
+  })
+
+  it('writes the words and the metronome mark together, and reads them back', () => {
+    const mark = (words: string, metronome: string, sound: number) =>
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="above"><direction-type><words font-weight="bold">${words}</words></direction-type>${metronome}<sound tempo="${sound}"/></direction>${quarter('C').repeat(4)}</measure></part></score-partwise>`
+    const both = throughMuseScore(
+      mark(
+        'Allegro moderato',
+        '<direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>152</per-minute></metronome></direction-type>',
+        152,
+      ),
+    )
+    expect([both.again.tempo, both.again.tempoText]).toEqual([152, 'Allegro moderato'])
+    expect(both.again.notes).toEqual(both.first.notes)
+    const alone = throughMuseScore(mark('Tempo di Valse', '', 180))
+    expect([alone.again.tempo, alone.again.tempoText, alone.again.tempoTextOnly]).toEqual([
+      180,
+      'Tempo di Valse',
+      true,
+    ])
+  })
+})
+
+describe('text, fermatas and slurs through MuseScore', () => {
+  it('reads an expression as italic below the staff and a staff text’s own placement', () => {
+    const marks = (xml: string) => inMuseScore(xml + WHOLE).notes[0]?.marks
+    expect(marks('<Expression><text>like a bell</text></Expression>')).toMatchObject({
+      text: 'like a bell',
+      textBelow: true,
+      textRuns: [{ style: 'character.italic' }],
+    })
+    expect(marks('<StaffText><text>like a bell</text></StaffText>')).toEqual({
+      text: 'like a bell',
+    })
+  })
+
+  it('keeps italic words below the staff, a hidden dynamic and a fermata on the bar line', () => {
+    const { first, again } = throughMuseScore(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${below('<words font-style="italic">like a bell</words>')}${quarter('C')}${below('<dynamics print-object="no"><p/></dynamics>')}${quarter('D').repeat(3)}<barline location="right"><bar-style>light-heavy</bar-style><fermata type="upright"/></barline></measure></part></score-partwise>`,
+    )
+    expect(first.notes[0]?.marks).toMatchObject({ textBelow: true })
+    expect(first.notes[1]?.marks).toMatchObject({ hidden: ['dynamic'] })
+    expect(first.bars[0]?.barFermata).toBe(true)
+    expect(again.notes).toEqual(first.notes)
+    expect(again.bars).toEqual(first.bars)
+  })
+
+  it('keeps nested slurs and a slur that ends in another voice', () => {
+    const slurred = (step: string, voice: number, slurs: string) =>
+      `<note><pitch><step>${step}</step><octave>5</octave></pitch><duration>1</duration><voice>${voice}</voice><type>quarter</type>${slurs ? `<notations>${slurs}</notations>` : ''}</note>`
+    const { first, again } = throughMuseScore(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${slurred('G', 1, '<slur type="start" number="1"/>')}${slurred('A', 1, '<slur type="start" number="2"/>')}${slurred('B', 1, '<slur type="stop" number="2"/>')}${slurred('G', 1, '<slur type="stop" number="1"/><slur type="stop" number="3"/>')}<backup><duration>4</duration></backup>${slurred('C', 2, '<slur type="start" number="3"/>')}${slurred('D', 2, '')}</measure></part></score-partwise>`,
+    )
+    expect(first.spans).toHaveLength(3)
+    expect(again.spans).toEqual(first.spans)
+  })
+})
