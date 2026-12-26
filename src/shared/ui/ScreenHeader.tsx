@@ -1,7 +1,8 @@
 import { Minimize } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, setFocusMode, SLOT_HOOK, useFocusMode, useScrolled } from '@/shared/lib'
+import { FloatingContext } from './floating-context'
 import { Button } from './primitives/button'
 import { RoundButton } from './RoundButton'
 import { NO_BAR_SIZE, useScreenBar } from './screen-bar'
@@ -42,6 +43,7 @@ export function ScreenHeader({
   column = false,
 }: ScreenHeaderProps) {
   const { report } = useScreenBar()
+  const { placeBar } = useContext(FloatingContext)
   const scrolled = useScrolled()
   const bar = useRef<HTMLElement>(null)
   const pageHeading = usePageHeading<HTMLHeadingElement>(title)
@@ -103,11 +105,16 @@ export function ScreenHeader({
             {title}
           </h1>
         </div>
+        <div
+          ref={placeBar}
+          data-slot="bar-actions"
+          className="peer/bar ms-auto hidden shrink-0 items-center gap-2 lg:flex lg:empty:hidden print:hidden"
+        />
         {large && !acts ? null : (
           <div
             className={cn(
               '-me-1 flex shrink-0 items-center gap-2 lg:me-0 print:hidden',
-              large ? 'ms-auto' : 'ms-2',
+              large ? 'ms-auto lg:not-peer-empty/bar:ms-2' : 'ms-2',
             )}
           >
             {edit?.editing ? null : tools}

@@ -132,7 +132,7 @@ export function RunResults({
             />
             <StatTile
               figure={String(run.tempo)}
-              unit={t('music:tempoField.bpm')}
+              unit={t('music:tempoField.unit')}
               sub={t(`${r}.inWait`)}
               label={t(`${r}.tempo`)}
             />

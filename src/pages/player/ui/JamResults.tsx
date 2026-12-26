@@ -128,7 +128,7 @@ export function JamResults({
         />
         <StatTile
           figure={String(setup.tempo)}
-          unit={t('music:tempoField.bpm')}
+          unit={t('music:tempoField.unit')}
           sub={t('jam.chordCount', { count: setup.length })}
           label={t(`${r}.tempo`)}
         />

@@ -66,6 +66,7 @@
   "tempoField": {
     "beat": "Beat",
     "bpm": "BPM",
+    "unit": "BPM",
     "slower": "1 BPM slower",
     "faster": "1 BPM faster",
     "hear": "Hear the tempo",

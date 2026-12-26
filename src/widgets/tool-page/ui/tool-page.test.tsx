@@ -50,3 +50,15 @@ it('keeps the tool clear of its Start button on a phone turned on its side', asy
   await expect.poll(gap).toBeGreaterThanOrEqual(0)
   expect(gap()).toBeLessThan(40)
 })
+
+it('puts Start in the page’s bar on a laptop, off the page', async () => {
+  await page.viewport(1280, 720)
+  const router = createRouter({
+    routeTree: createRootRoute({ component: Tool }),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  await render(<RouterProvider router={router} />)
+  const start = page.getByRole('button', { name: 'Start' })
+  await expect.element(start).toBeVisible()
+  expect(start.element().closest('header')).not.toBeNull()
+})

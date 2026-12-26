@@ -29,7 +29,7 @@
     "progressions": "Поп, джаз и классика",
     "accompaniment": "Басовые и аккордовые фигуры",
     "chordPlayer": "Сетка с аккомпанементом",
-    "chordFinder": "Определение аккордов",
+    "chordFinder": "Назовёт взятый аккорд",
     "exercises": "Техника по методическим пособиям",
     "metronome": "Темп, размер и деление доли",
     "circleOfFifths": "Все тональности и их знаки",
@@ -930,7 +930,7 @@
     "live": "В сети",
     "unsaved": "Не сохранено",
     "saved": "Сохранено",
-    "keyChords": "Аккорды в тональности {{key, midSentence}}",
+    "keyChords": "Аккорды: {{key, midSentence}}",
     "keyChord": "{{chord}}: нажмите или перетащите в такт",
     "keyChordTip": "Нажмите или перетащите в такт",
     "arranger": {

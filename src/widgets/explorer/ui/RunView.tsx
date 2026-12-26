@@ -203,7 +203,7 @@ export function RunView({
               label={t('practice:scales.tempoIs', {
                 tempo: t('music:bpm', { tempo: scale.tempo }),
               })}
-              caption={t('music:tempoField.bpm')}
+              caption={t('music:tempoField.unit')}
               round
               aria-haspopup="dialog"
               onClick={() => setTempoOpen(true)}

@@ -61,6 +61,8 @@ export function SelectDock({
   return inSheet ? (
     <div className="sticky bottom-4 z-10">{bar}</div>
   ) : (
-    <FloatingActions className="justify-center">{bar}</FloatingActions>
+    <FloatingActions floats className="justify-center">
+      {bar}
+    </FloatingActions>
   )
 }

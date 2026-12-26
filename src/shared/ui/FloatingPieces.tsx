@@ -20,10 +20,10 @@ export function FloatingPieces({
       label={label}
       data-slot="floating-pieces"
       className={cn(
-        'landscape-phone:flex landscape-phone:w-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-3 landscape-phone:[&>span:empty]:hidden',
+        'landscape-phone:flex landscape-phone:w-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-3 landscape-phone:[&>span:empty]:hidden in-bar:mx-0 in-bar:flex in-bar:w-auto in-bar:gap-2 in-bar:[&>span:empty]:hidden',
         tool
-          ? 'mx-auto flex items-center justify-center gap-3 small-phone:gap-1.5 lg:-mb-2'
-          : 'pointer-events-none! grid w-full lg:-mb-2 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-2 small-phone:gap-1.5 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
+          ? 'mx-auto flex items-center justify-center gap-3 small-phone:gap-1.5'
+          : 'pointer-events-none! grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-2 small-phone:gap-1.5 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
       )}
     >
       {children}
@@ -32,14 +32,16 @@ export function FloatingPieces({
 }
 
 const PIECE =
-  'glass relative h-14 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 small-phone:min-w-14 small-phone:px-2 large-text:text-[4vw] text-foreground hover:bg-glass active:scale-96 [&_svg:not([class*=size-])]:size-5.5'
-const CAPTION = 'text-xs large-text:text-[3.5vw] leading-[1.05] font-semibold whitespace-nowrap'
+  'glass relative h-14 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 small-phone:min-w-14 small-phone:px-2 large-text:text-[4vw] text-foreground hover:bg-glass active:scale-96 [&_svg:not([class*=size-])]:size-5.5 in-bar:h-11 in-bar:min-w-11 in-bar:flex-row in-bar:gap-2 in-bar:px-4 in-bar:active:scale-100'
+const CAPTION =
+  'text-xs large-text:text-[3.5vw] leading-[1.05] font-semibold whitespace-nowrap in-bar:text-subhead'
 
 const ROUND = 'min-w-14'
 
 export function FloatingPiece({
   label,
   caption,
+  captionFirst = false,
   round = false,
   className,
   children,
@@ -47,6 +49,7 @@ export function FloatingPiece({
 }: {
   label: string
   caption?: string
+  captionFirst?: boolean
   round?: boolean
   children: ReactNode
 } & Omit<ComponentProps<typeof Button>, 'children' | 'aria-label'>) {
@@ -54,7 +57,7 @@ export function FloatingPiece({
     <Button
       variant="ghost"
       title={label}
-      className={cn(PIECE, round && ROUND, className)}
+      className={cn(PIECE, round && ROUND, captionFirst && 'in-bar:flex-row-reverse', className)}
       {...props}
     >
       <span aria-hidden className="flex h-5.5 items-center">
@@ -119,7 +122,7 @@ export function FloatingPlayPiece({
         aria-pressed={playing}
         disabled={disabled}
         onClick={onClick}
-        className="glass-honey flex h-14 min-w-44 small-phone:min-w-30 shrink-0 items-center justify-center gap-2 rounded-pill border-0 px-6 small-phone:px-4 text-lg small-phone:text-base large-text:text-[5.5vw] font-bold whitespace-nowrap text-primary-foreground active:scale-96 disabled:opacity-50"
+        className="glass-honey flex h-14 min-w-44 small-phone:min-w-30 shrink-0 items-center justify-center gap-2 rounded-pill border-0 px-6 small-phone:px-4 text-lg small-phone:text-base large-text:text-[5.5vw] font-bold whitespace-nowrap text-primary-foreground active:scale-96 disabled:opacity-50 in-bar:h-11 in-bar:min-w-0 in-bar:px-5 in-bar:text-base in-bar:active:scale-100"
       >
         {playing ? (
           <Square aria-hidden className="size-4.5 fill-current" />
@@ -137,7 +140,7 @@ export function FloatingPlayLink({ label, render }: { label: string; render: Rea
     <ButtonLink
       variant="ghost"
       render={render}
-      className="glass-honey flex h-14 min-w-44 small-phone:min-w-30 shrink-0 gap-2 border-0 px-6 small-phone:px-4 text-lg small-phone:text-base large-text:text-[5.5vw] text-primary-foreground hover:bg-transparent active:scale-96"
+      className="glass-honey flex h-14 min-w-44 small-phone:min-w-30 shrink-0 gap-2 border-0 px-6 small-phone:px-4 text-lg small-phone:text-base large-text:text-[5.5vw] text-primary-foreground hover:bg-transparent active:scale-96 in-bar:h-11 in-bar:min-w-0 in-bar:px-5 in-bar:text-base in-bar:active:scale-100"
     >
       <Play aria-hidden className="size-4.5 fill-current" />
       <span>{label}</span>
@@ -164,14 +167,14 @@ export function FloatingPlaySplit({
     <div
       role="group"
       aria-label={label}
-      className="glass-honey flex h-14 min-w-44 small-phone:min-w-0 shrink-0 items-center rounded-pill text-primary-foreground"
+      className="glass-honey flex h-14 min-w-44 small-phone:min-w-0 shrink-0 items-center rounded-pill text-primary-foreground in-bar:h-11 in-bar:min-w-0"
     >
       <ToolbarItem>
         <button
           type="button"
           aria-pressed={playing}
           onClick={onPlay}
-          className="flex h-14 min-w-0 flex-1 items-center gap-2 rounded-l-pill ps-4 pe-2 text-lg small-phone:text-base large-text:text-[5.5vw] font-bold whitespace-nowrap"
+          className="flex h-14 min-w-0 flex-1 items-center gap-2 rounded-l-pill ps-4 pe-2 text-lg small-phone:text-base large-text:text-[5.5vw] font-bold whitespace-nowrap in-bar:h-11 in-bar:text-base"
         >
           {playing ? (
             <Square aria-hidden className="size-4.5 shrink-0 fill-current narrow-phone:hidden" />
@@ -187,7 +190,7 @@ export function FloatingPlaySplit({
           type="button"
           aria-label={menuLabel}
           title={menuLabel}
-          className="flex h-14 w-11 shrink-0 items-center justify-center rounded-r-pill"
+          className="flex h-14 w-11 shrink-0 items-center justify-center rounded-r-pill in-bar:h-11"
         >
           <ChevronDown aria-hidden className="size-5" />
         </button>,

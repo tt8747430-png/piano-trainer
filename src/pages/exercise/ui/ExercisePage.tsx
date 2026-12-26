@@ -314,6 +314,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                 <FloatingPiece
                   label={t('practice:exercisePage.keyIs', { key: printedNote(choice.root) })}
                   caption={t('practice:exercisePage.key')}
+                  captionFirst
                   round
                   aria-haspopup="dialog"
                 >

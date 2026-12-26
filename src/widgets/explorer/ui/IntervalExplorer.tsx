@@ -101,6 +101,7 @@ export function IntervalExplorer({
               <FloatingPiece
                 label={t('intervals.fromNote', { note: fromName })}
                 caption={t('intervals.from')}
+                captionFirst
                 round
                 aria-haspopup="dialog"
               >

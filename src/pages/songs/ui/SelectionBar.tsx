@@ -76,7 +76,7 @@ export function SelectionBar({
       ? page.layout.playlists.find((each) => each.id === playlist.parent)
       : undefined
     return (
-      <FloatingActions>
+      <FloatingActions floats>
         <div
           role="group"
           aria-label={t('drag.zones')}

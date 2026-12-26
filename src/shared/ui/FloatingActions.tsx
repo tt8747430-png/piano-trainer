@@ -1,9 +1,11 @@
 import { Ellipsis, Play, Square, type LucideIcon } from 'lucide-react'
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useId,
+  useMemo,
   useState,
   type ComponentProps,
   type ReactElement,
@@ -11,7 +13,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { cn, useRootSize } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery, useRootSize } from '@/shared/lib'
 import { ButtonLink } from './ButtonLink'
 import { FloatingContext } from './floating-context'
 import { KindTile } from './KindTile'
@@ -33,6 +35,13 @@ const CONTROLS =
 
 export function FloatingHost({ screen, children }: { screen: string; children: ReactNode }) {
   const [column, setColumn] = useState<HTMLElement | null>(null)
+  const [bar, setBar] = useState<HTMLElement | null>(null)
+  const placeBar = useCallback((placed: HTMLElement | null) => {
+    if (!placed) return undefined
+    setBar(placed)
+    return () => setBar((was) => (was === placed ? null : was))
+  }, [])
+  const floating = useMemo(() => ({ column, bar, placeBar }), [column, bar, placeBar])
   const [hidden, setHidden] = useState(false)
   const [shownScreen, setShownScreen] = useState(screen)
   if (shownScreen !== screen) {
@@ -57,7 +66,7 @@ export function FloatingHost({ screen, children }: { screen: string; children: R
   }, [])
   useRootSize(column, ROOM)
   return (
-    <FloatingContext.Provider value={{ column }}>
+    <FloatingContext.Provider value={floating}>
       {children}
       <div
         data-slot="floating-host"
@@ -84,19 +93,23 @@ export function FloatingHost({ screen, children }: { screen: string; children: R
 
 export function FloatingActions({
   last = false,
+  floats = false,
   className,
   children,
 }: {
   last?: boolean
+  floats?: boolean
   className?: string
   children: ReactNode
 }) {
-  const { column } = useContext(FloatingContext)
-  if (!column) return null
+  const { column, bar } = useContext(FloatingContext)
+  const laptop = useMediaQuery(LAPTOP)
+  const place = laptop && !floats && bar ? bar : column
+  if (!place) return null
   return createPortal(
     <div
       className={cn(
-        'flex w-full justify-end gap-3 aside:w-auto',
+        'flex w-full justify-end gap-3 aside:w-auto in-bar:w-auto in-bar:flex-row in-bar:gap-2',
         ALIGN,
         last && 'order-last',
         className,
@@ -104,14 +117,16 @@ export function FloatingActions({
     >
       {children}
     </div>,
-    column,
+    place,
   )
 }
 
 const PRESS =
   'transition-[scale,box-shadow,background-color,filter] duration-quick ease-out active:scale-96'
-const FAB = `size-14 rounded-pill elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS}`
-const FAB_EXTENDED = `h-14 gap-2 rounded-pill px-5 pl-4 large-text:text-[5.5vw] elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS}`
+const IN_BAR =
+  'in-bar:h-11 in-bar:w-auto in-bar:gap-2 in-bar:px-4 in-bar:text-base in-bar:shadow-none in-bar:active:scale-100 in-bar:[&_svg:not([class*=size-])]:size-5'
+const FAB = `size-14 rounded-pill elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS} ${IN_BAR}`
+const FAB_EXTENDED = `${IN_BAR} h-14 gap-2 rounded-pill px-5 pl-4 large-text:text-[5.5vw] elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS}`
 const MINI_FAB = `size-12 rounded-pill border-border bg-raised elevation-float hover:bg-muted [&_svg:not([class*=size-])]:size-5 ${PRESS}`
 
 export function Fab({
@@ -134,6 +149,9 @@ export function Fab({
   return (
     <Button size="icon" aria-label={label} title={label} className={cn(FAB, className)} {...props}>
       <Icon aria-hidden className={filled(Icon)} />
+      <span aria-hidden className="hidden in-bar:inline">
+        {label}
+      </span>
     </Button>
   )
 }
@@ -164,6 +182,9 @@ export function FabLink({
       {...props}
     >
       <Icon aria-hidden className={filled(Icon)} />
+      <span aria-hidden className="hidden in-bar:inline">
+        {label}
+      </span>
     </ButtonLink>
   )
 }
