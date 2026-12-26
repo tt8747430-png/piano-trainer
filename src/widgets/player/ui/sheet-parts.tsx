@@ -20,8 +20,8 @@ export function SheetSection({ title, children }: { title: string; children: Rea
 
 export function SheetRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-14 items-center gap-2 py-1.5 pr-3 pl-4 not-last:shadow-[inset_0_-1px_0_var(--color-muted)]">
-      <span className="min-w-0 flex-1 text-base">{label}</span>
+    <div className="flex min-h-14 items-center gap-2 py-1.5 large-text:flex-wrap pr-3 pl-4 not-last:shadow-[inset_0_-1px_0_var(--color-muted)]">
+      <span className="min-w-0 flex-1 text-base large-text:basis-full">{label}</span>
       {children}
     </div>
   )

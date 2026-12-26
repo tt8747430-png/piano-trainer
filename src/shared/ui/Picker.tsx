@@ -74,7 +74,8 @@ const TRIGGER: Record<PickerLook, string> = {
 }
 
 const VALUE: Record<PickerLook, string> = {
-  field: 'font-semibold',
+  field:
+    'font-semibold large-text:overflow-visible large-text:text-left large-text:whitespace-normal',
   bare: 'font-semibold',
   quiet: 'font-normal',
   title: 'font-bold',

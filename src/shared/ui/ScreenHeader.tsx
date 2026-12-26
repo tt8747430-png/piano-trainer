@@ -96,7 +96,7 @@ export function ScreenHeader({
                 'max-lg:-translate-y-1.5 max-lg:opacity-0 motion-reduce:translate-none print:opacity-100',
               large
                 ? 'line-clamp-2 text-3xl small-phone:text-2xl narrow-phone:text-xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-long-words'
-                : 'truncate text-lg font-semibold lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',
+                : 'truncate text-lg font-semibold large-text:line-clamp-2 large-text:text-[5.5vw] large-text:leading-tight large-text:hyphens-auto large-text:wrap-break-word large-text:whitespace-normal lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',
               large && named && 'max-sm:text-long-title',
               titleOnPage !== true &&
                 'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-subhead group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal',
