@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Exercises, Explore and shared playlists done on develop; next group pages signed in; the full suite must run again before the release, which waits for the owner's yes
+- Reached: Group pages read and four faults fixed on develop; the full suite passed on 517f64994, before these; next Learn looked at afresh; the release waits for the owner's yes
 - Checklist: Rework bars, keyboard and loading
-- Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (80%)
+- Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (85%)
 
 ## The owner's asks, verbatim (open)
 
