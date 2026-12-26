@@ -2,14 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setKeyboard } from '../set-keyboard'
-import {
-  CHORD_LABELS,
-  type ChordLabels,
-  NAMED_KEYS,
-  LAPTOP,
-  useMediaQuery,
-  useOnline,
-} from '@/shared/lib'
+import { CHORD_LABELS, type ChordLabels, NAMED_KEYS, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { sharpKeyName, type Midi } from '@/shared/lib/music'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
@@ -67,7 +60,6 @@ export function PianoSheet<R extends string>({
   const { t } = useTranslation(['player', 'common'])
   const shift = useOctaveShift()
   const [open, setOpen] = useState(false)
-  const online = useOnline()
   const store = useSettingsStoreApi()
   const named = useSettings((state) => selectKeyboard(state).namedKeys !== 'none')
   const laptop = useMediaQuery(LAPTOP)
@@ -158,13 +150,6 @@ export function PianoSheet<R extends string>({
         </div>
       )}
       <Group>
-        <Row
-          as="link"
-          title={t('pianoSheet.sound')}
-          value={t('pianoSheet.grand')}
-          detail={online ? undefined : t('pianoSheet.offline')}
-          render={<Link to="/settings/storage" />}
-        />
         <Row
           as="link"
           title={t('pianoSheet.midi')}

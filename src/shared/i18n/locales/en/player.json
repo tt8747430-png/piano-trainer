@@ -402,9 +402,7 @@
     "view": "The piano as",
     "hands": "3D piano",
     "keys": "2D keys",
-    "sound": "Sound",
     "grand": "Grand piano",
-    "offline": "Offline: a lighter piano plays the notes not downloaded",
     "midi": "MIDI keyboard",
     "angle": "Angle",
     "angles": {

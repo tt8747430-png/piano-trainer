@@ -13,7 +13,7 @@ import {
 } from '@/shared/ui/primitives/dropdown-menu'
 import { Tipped } from './Tipped'
 
-const ITEM = 'min-h-10 pointer-coarse:min-h-11 gap-3 rounded-tile px-3 text-subhead'
+const ITEM = 'min-h-10 pointer-coarse:min-h-11 gap-3 px-4 text-subhead'
 const ICON = 'size-4 text-foreground'
 
 const ACCOUNT_PLACES: readonly AppPlace[] = ['/profile', '/account', '/admin', '/legal']
@@ -69,8 +69,8 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
     <>
       <DropdownMenu>
         {collapsed ? <Tipped label={name}>{trigger}</Tipped> : trigger}
-        <DropdownMenuContent side="top" align="start" className="w-54 gap-0.5">
-          <div className="truncate px-3 py-2 text-footnote text-muted-foreground">
+        <DropdownMenuContent side="top" align="start" className="w-54">
+          <div className="truncate px-4 py-2.5 text-footnote text-muted-foreground">
             {account.email}
           </div>
           <DropdownMenuItem className={ITEM} render={<Link to="/profile" state={OPEN_PLAINLY} />}>

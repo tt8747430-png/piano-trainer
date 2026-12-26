@@ -67,7 +67,14 @@ export interface Stage {
 
 const SKIN = '#d9a77f'
 
-const EASE = { playing: 0.012, stepping: 0.06, place: 0.08, camera: 0.4, fade: 0.15 } as const
+const EASE = {
+  playing: 0.012,
+  stepping: 0.06,
+  place: 0.08,
+  camera: 0.14,
+  tilt: 0.09,
+  fade: 0.15,
+} as const
 
 const REST: Readonly<Record<KeyFill, string>> = {
   white: 'var(--key-white)',
@@ -238,6 +245,9 @@ export function createStage(
   let apart = handsApart(part)
   let framing: Framing = frame(size, now.range, apart, now.angle)
   let cameraX = framing.x
+  let tilt = PITCH[input.angle ?? 'seat']
+  let cameraY = framing.y
+  let cameraZ = framing.z
   let paints = readPaints(canvas.parentElement ?? document.body)
   const hands: Partial<Record<Side, DrawnHand>> = {}
   const painted = new Map<Midi, Color>()
@@ -366,8 +376,15 @@ export function createStage(
       centres.length === 0 ? framing.x : centres.reduce((sum, x) => sum + x, 0) / centres.length
     const toX = followed(framing, handsX)
     cameraX = approach(cameraX, toX, eased(dt, EASE.camera))
-    if (cameraX !== toX) moving = true
-    camera.position.set(cameraX, framing.y, framing.z)
+    const toTilt = PITCH[now.angle ?? 'seat']
+    const kTilt = eased(dt, EASE.tilt)
+    tilt = approach(tilt, toTilt, kTilt)
+    cameraY = approach(cameraY, framing.y, kTilt)
+    cameraZ = approach(cameraZ, framing.z, kTilt)
+    if (cameraX !== toX || tilt !== toTilt || cameraY !== framing.y || cameraZ !== framing.z)
+      moving = true
+    camera.rotation.x = -tilt
+    camera.position.set(cameraX, cameraY, cameraZ)
     aim()
     renderer.render(scene, camera)
     events.onDrawn?.((key, black) => {
@@ -454,7 +471,6 @@ export function createStage(
         next.range?.low !== now.range?.low || next.range?.high !== now.range?.high
       const angleChanged = next.angle !== now.angle
       now = next
-      if (angleChanged) camera.rotation.x = -PITCH[next.angle ?? 'seat']
       if (notesChanged) {
         part = choreograph(next.notes)
         apart = handsApart(part)
@@ -474,6 +490,8 @@ export function createStage(
       camera.aspect = size.width / size.height
       camera.updateProjectionMatrix()
       framing = frame(size, now.range, apart, now.angle)
+      cameraY = framing.y
+      cameraZ = framing.z
       wake()
     },
     dispose: () => {

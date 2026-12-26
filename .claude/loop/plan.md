@@ -9,13 +9,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [main-merge] Full suites, then develop to main; T32 scores downloading beside it
-- Reached: admin, microphone and tablet pushed; full suites running
-- Checklist: Release develop to main
-- Steps: Run every test and check (0%); Merge develop to main (0%); Check the live app (0%)
+- Item: [video2-slur-drag], then [video2-beam-drag] and [video2-toast]
+- Reached: Chords, its piano panel and the menus fixed; slur dragging next
+- Checklist: Fix what the videos show
+- Steps: Fix tooltips, 3D views and Explore (0%); Redo the left bar and All songs (0%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (0%); Redo Sign in, MIDI and Settings (0%); Redo the Player's tabs and editor's panels (0%); Release everything to main (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-26; local session) "And use the brother extension when you need it." (Read as: the browser extension, for checking in the owner's real Chrome.)
+- [ ] (owner, 2026-12-26; local session) Video "/Users/kristianbraila/Desktop/Screen Recording 2026-12-26 at 02.14.04.mov" + "And also, look at this: how this animation behaves. Okay, but it's too slow and bland, not really great. All these tiny actions, like when I click here, it should hide. I expect it to hide. Also, I don't like these tabs, and it doesn't make sense. When I click on this, it goes to this storage and backup. Why? It sounds like I expected it to change the piano sound, not like this. I don't really like these two buttons, how they look and what they do. We should refactor this also. These floating buttons on the laptop also don't look really good, and in their place, it doesn't look like it should. All these hover animations don't look right when I hover it, so it remains this white space. It doesn't look right. All of these tabs should be refactored, and all their context content should be refactored, and the UI also. Look at this. Do you see how strange this one looks? When I go back, it doesn't look right when I do this. Do you understand? This doesn't move right and correctly like the MuseScore does. It can't move freely in all places I want. Do you understand? It doesn't make sense to be like that. Do you understand what I mean? Wait a little bit. I want to make it to be 8 notes. How can I do it? This steam can't do this. It doesn't look right, and when I go back, it also doesn't look right. Do you understand what I mean? This big pop-up doesn't look quite so great. Should also refactor this. Okay."
 - [ ] (owner, 2026-12-26; local session) "And also fix all the fingerings on all my whole songs that are in the codebase. And improve them."
 - [ ] (owner, 2026-12-26; local session) "And fix all the tooltips. They appear very slowly and with the wrong animation. And also, why can't I change the 3D piano views, like from above or from the seat that we had earlier? Also, check this video of mine and my prompt to it." (`~/Desktop/Screen Recording 2026-12-26 at 01.59.14.mov`)
   Pasted with it: "Look at my mouse. I don't like these three rows and how they look, and it's not very intuitive. Also, it's not very understandable that these three buttons are selectable, or what the difference is between other buttons, like this or this or this. What does this button do?
@@ -178,17 +180,22 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [x] [admin-hidden] Approved 2026-12-26: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
-- [ ] [video-explore] A song listed in Explore opens; "no longer in the Public library" only when it is true
+- [x] [video-explore] A song listed in Explore opens; "no longer in the Public library" only when it is true
+- [x] [video2-chord-buttons] Chords on the laptop: Spacing, Play chord and Hands leave the floating bar for a place beside the chord
+- [x] [video2-menu-hover] A menu's highlight fills its row: no white space left around it (Rename… in Versions)
+- [ ] [video2-panels] The player's Versions, View and Audio panels and all they hold, redone (contents and look)
+- [ ] [video2-slur-drag] A slur's ends and middle move freely, as in MuseScore; it looks right after Undo
+- [ ] [video2-beam-drag] Pulling a beam or a stem to join notes: works or explains itself in place; Undo looks right; how to make eighths is plain
+- [ ] [video2-toast] The large message at the bottom (the beam one) small and near its place
 - [ ] [video-metronome] The metronome button shows which state it is in (three clicks, one icon today)
-- [ ] [video-nav] Left bar refactored: playlists belong to Songs; search field, hover sizes, order and the Sign in button
-- [ ] [video-songs] All songs on the laptop: New in the bar instead of a floating button, the order of controls, New song and Record windows made for a laptop
+- [x] [video-songs] All songs on the laptop: New in the bar instead of a floating button, the order of controls, New song and Record windows made for a laptop
 - [ ] [video-sign-in] Sign in as other apps do it, not a page inside the app's shell
 - [ ] [video-midi] MIDI keyboard: the picker's hover and order, None that can be changed back, and settings a learner understands (background, controllers, softest note, app's sound, timing, commands)
 - [ ] [video-settings] Settings on the laptop: no phone-only pages (Selection toolbar, Swipe actions), clearer Computer keyboard, shortcuts, Notes and Appearance
 - [ ] [video-editor-tools] The editor's left side: three columns into one clear one; modes, switches and actions told apart
 - [ ] [video-editor-bottom] The editor's Keyboard and Properties row and the properties themselves, refactored after Dorico and others
 - [ ] [fingerings] Check and improve the fingering of every song: playable by a hand, by the fingering research, wrong ones fixed, missing ones added; as content data with a backup
-- [ ] [main-merge] (approved 2026-12-26) After [tablet-sheets], [mic-self], [admin-hidden] and T32: full suites, lint, types and build, then merge develop to main; then migration 20261220160000
+- [x] [main-merge] (approved 2026-12-26) After [tablet-sheets], [mic-self], [admin-hidden] and T32: full suites, lint, types and build, then merge develop to main; then migration 20261220160000
 - [ ] [chrome-check] (waits for the Mac's restart: its sound is stuck) Play the Jam to its result in the owner's Chrome; the rest is checked
 - [ ] [consolidation-T32] (download approved 2026-12-26; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)
 

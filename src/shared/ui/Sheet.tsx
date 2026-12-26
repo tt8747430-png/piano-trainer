@@ -86,6 +86,13 @@ export const SHEET_HEAD =
 export const SHEET_DISMISS =
   'col-start-3 row-start-1 justify-self-end px-1 text-lg font-semibold text-link large-text:text-[6vw] hover:bg-transparent hover:underline'
 
+const CONTROL =
+  'a, button, input, select, textarea, canvas, [role=button], [role=slider], [role=menuitem], [contenteditable]'
+
+function onControl(event: Event): boolean {
+  return event.target instanceof Element && event.target.closest(CONTROL) !== null
+}
+
 export function SheetTrigger(props: Parameters<typeof DrawerTrigger>[0]) {
   return use(PoppedContext) ? (
     <PopoverTrigger render={props.render}>{props.children}</PopoverTrigger>
@@ -142,9 +149,14 @@ export function Sheet({
       showSwipeHandle={!panel}
       swipeDirection={panel ? 'right' : 'down'}
       modal={!panel}
-      disablePointerDismissal={panel && wide}
       {...(open === undefined ? {} : { open })}
-      onOpenChange={(next, details) => onOpenChange?.(next, details.event)}
+      onOpenChange={(next, details) => {
+        const left =
+          details.reason === 'focus-out' ||
+          (details.reason === 'outside-press' && onControl(details.event))
+        if (panel && wide && left) return details.cancel()
+        onOpenChange?.(next, details.event)
+      }}
     >
       <BesideContext value={panel}>
         <DrawerPrimitive.VirtualKeyboardProvider>

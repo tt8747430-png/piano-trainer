@@ -1,9 +1,11 @@
+import { ChevronDown, Play, Square } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { recordKeyPractised } from '@/features/progress'
 import { chordShown, useShownKeys } from '@/features/playback'
 import { useVoicingName } from '@/shared/i18n'
+import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { printedSymbol, writtenSymbol, VOICINGS, voicingBar } from '@/shared/lib/music'
 import { HANDS, chordSounds, chordsInTurn, turnStarts } from '@/shared/lib/schedule'
 import { usePlay, usePlayback } from '@/shared/lib/services'
@@ -14,9 +16,11 @@ import {
   FloatingPieces,
   FloatingPlaySplit,
   HandsPicture,
+  type MenuAction,
   sayUndo,
   usePlayKey,
 } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
 import {
   addedChord,
   changedChord,
@@ -49,6 +53,7 @@ export function ChordExplorer({
   onChange: (view: ChordView) => void
 }) {
   const { t } = useTranslation(['music', 'practice', 'common'])
+  const laptop = useMediaQuery(LAPTOP)
   const voicingName = useVoicingName()
   const play = usePlay()
   const playback = usePlayback<string>()
@@ -150,12 +155,118 @@ export function ChordExplorer({
   const handsChoice = chord.voicing === 'close' && !takesTwoHands(built.tones.length)
   const handsShown = handsChoice ? chord.hands : 'both'
 
+  const voicings = VOICINGS.filter((voicing) => !voicingBar(built.tones, voicing)).map(
+    (voicing) => ({
+      key: voicing,
+      label: voicingName(voicing),
+      checked: chord.voicing === voicing,
+      onSelect: () => change({ voicing }),
+    }),
+  )
+  const playWays: readonly MenuAction[] = [
+    ...(['chord', 'arpeggio'] as const).map((each) => ({
+      key: each,
+      label: t(`practice:chords.playAs.${each === 'chord' ? 'block' : 'arpeggio'}`),
+      checked: playAs === each,
+      onSelect: () => setPlayAs(each),
+    })),
+    ...(several
+      ? [
+          {
+            key: 'all',
+            group: 'order',
+            unnamed: true,
+            label: t('practice:chords.playAs.inOrder', {
+              count: chordSteps(chord).length,
+            }),
+            checked: !only,
+            onSelect: () => setOnly(false),
+          },
+          {
+            key: 'one',
+            group: 'order',
+            unnamed: true,
+            label: t('practice:chords.playAs.only', { chord: printedSymbol(symbol) }),
+            checked: only,
+            onSelect: () => setOnly(true),
+          },
+        ]
+      : []),
+  ]
+  const handWays = HANDS.map((each) => ({
+    key: each,
+    label: t(`common:hands.${each}`),
+    checked: handsShown === each,
+    onSelect: () => change({ hands: each }),
+  }))
+  const playLabel = t(
+    `practice:chords.playAs.${all ? 'playAll' : playAs === 'chord' ? 'playChord' : 'arpeggiate'}`,
+  )
+  const playing = playback.playing === playAs
+  const tools = (
+    <div role="group" aria-label={t('practice:transport')} className="flex items-center gap-2">
+      <ActionMenu
+        label={t('practice:chords.voicing.label')}
+        align="end"
+        render={<Button variant="outline" />}
+        trigger={
+          <>
+            <span className="text-muted-foreground">{t('practice:chords.voicing.label')}</span>
+            {voicingName(chord.voicing)}
+            <ChevronDown aria-hidden />
+          </>
+        }
+        actions={voicings}
+      />
+      {handsChoice ? (
+        <ActionMenu
+          label={t('practice:hands')}
+          align="end"
+          render={<Button variant="outline" />}
+          trigger={
+            <>
+              {t(`common:hands.${handsShown}`)}
+              <ChevronDown aria-hidden />
+            </>
+          }
+          actions={handWays}
+        />
+      ) : null}
+      <div className="flex">
+        <Button
+          aria-pressed={playing}
+          onClick={() => sound(playAs)}
+          className="rounded-r-none pe-3"
+        >
+          {playing ? (
+            <Square aria-hidden className="fill-current" />
+          ) : (
+            <Play aria-hidden className="fill-current" />
+          )}
+          {playing ? t('common:stop') : playLabel}
+        </Button>
+        <ActionMenu
+          label={t('practice:chords.playAs.label')}
+          align="end"
+          render={
+            <Button size="icon" className="w-9 rounded-l-none border-s border-s-current/20" />
+          }
+          trigger={<ChevronDown aria-hidden />}
+          actions={playWays}
+        />
+      </div>
+    </div>
+  )
+
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
       <ChordStage chord={chord} shown={shown} />
       <div className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-[55rem] lg:gap-6">
         <h2 className="sr-only">{printedSymbol(symbol)}</h2>
-        <ChordName chord={chord} tones={built.tones} quality={quality} onChange={change} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ChordName chord={chord} tones={built.tones} quality={quality} onChange={change} />
+          {laptop ? tools : null}
+        </div>
         <section className="card flex flex-col gap-3 px-3 py-4">
           <ChordSheet
             chords={sheet}
@@ -185,98 +296,57 @@ export function ChordExplorer({
         onPick={nextPicked}
         onRemove={removed}
       />
-      <FloatingActions>
-        <FloatingPieces label={t('practice:transport')}>
-          <ActionMenu
-            label={t('practice:chords.voicing.label')}
-            render={
-              <FloatingPiece
-                label={t('practice:chords.voicing.labelled', {
-                  voicing: voicingName(chord.voicing),
-                })}
-                caption={voicingName(chord.voicing, 'caption')}
-              >
-                <VoicingPicture placed={placed} />
-              </FloatingPiece>
-            }
-            trigger={null}
-            actions={VOICINGS.filter((voicing) => !voicingBar(built.tones, voicing)).map(
-              (voicing) => ({
-                key: voicing,
-                label: voicingName(voicing),
-                checked: chord.voicing === voicing,
-                onSelect: () => change({ voicing }),
-              }),
-            )}
-          />
-          <FloatingPlaySplit
-            label={t(
-              `practice:chords.playAs.${all ? 'playAll' : playAs === 'chord' ? 'playChord' : 'arpeggiate'}`,
-            )}
-            playing={playback.playing === playAs}
-            onPlay={() => sound(playAs)}
-            menuLabel={t('practice:chords.playAs.label')}
-            menu={(trigger) => (
-              <ActionMenu
-                label={t('practice:chords.playAs.label')}
-                align="end"
-                render={trigger}
-                trigger={null}
-                actions={[
-                  ...(['chord', 'arpeggio'] as const).map((each) => ({
-                    key: each,
-                    label: t(`practice:chords.playAs.${each === 'chord' ? 'block' : 'arpeggio'}`),
-                    checked: playAs === each,
-                    onSelect: () => setPlayAs(each),
-                  })),
-                  ...(several
-                    ? [
-                        {
-                          key: 'all',
-                          group: 'order',
-                          unnamed: true,
-                          label: t('practice:chords.playAs.inOrder', {
-                            count: chordSteps(chord).length,
-                          }),
-                          checked: !only,
-                          onSelect: () => setOnly(false),
-                        },
-                        {
-                          key: 'one',
-                          group: 'order',
-                          unnamed: true,
-                          label: t('practice:chords.playAs.only', { chord: printedSymbol(symbol) }),
-                          checked: only,
-                          onSelect: () => setOnly(true),
-                        },
-                      ]
-                    : []),
-                ]}
-              />
-            )}
-          />
-          <ActionMenu
-            label={t('practice:hands')}
-            align="end"
-            render={
-              <FloatingPiece
-                label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
-                caption={t('practice:hands')}
-                disabled={!handsChoice}
-              >
-                <HandsPicture hands={handsShown} />
-              </FloatingPiece>
-            }
-            trigger={null}
-            actions={HANDS.map((each) => ({
-              key: each,
-              label: t(`common:hands.${each}`),
-              checked: handsShown === each,
-              onSelect: () => change({ hands: each }),
-            }))}
-          />
-        </FloatingPieces>
-      </FloatingActions>
+      {laptop ? null : (
+        <FloatingActions>
+          <FloatingPieces label={t('practice:transport')}>
+            <ActionMenu
+              label={t('practice:chords.voicing.label')}
+              render={
+                <FloatingPiece
+                  label={t('practice:chords.voicing.labelled', {
+                    voicing: voicingName(chord.voicing),
+                  })}
+                  caption={voicingName(chord.voicing, 'caption')}
+                >
+                  <VoicingPicture placed={placed} />
+                </FloatingPiece>
+              }
+              trigger={null}
+              actions={voicings}
+            />
+            <FloatingPlaySplit
+              label={playLabel}
+              playing={playback.playing === playAs}
+              onPlay={() => sound(playAs)}
+              menuLabel={t('practice:chords.playAs.label')}
+              menu={(trigger) => (
+                <ActionMenu
+                  label={t('practice:chords.playAs.label')}
+                  align="end"
+                  render={trigger}
+                  trigger={null}
+                  actions={playWays}
+                />
+              )}
+            />
+            <ActionMenu
+              label={t('practice:hands')}
+              align="end"
+              render={
+                <FloatingPiece
+                  label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
+                  caption={t('practice:hands')}
+                  disabled={!handsChoice}
+                >
+                  <HandsPicture hands={handsShown} />
+                </FloatingPiece>
+              }
+              trigger={null}
+              actions={handWays}
+            />
+          </FloatingPieces>
+        </FloatingActions>
+      )}
     </div>
   )
 }

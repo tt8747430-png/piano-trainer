@@ -85,7 +85,7 @@ export function ActionMenu({
     if ('items' in action)
       return (
         <DropdownMenuSub key={action.key}>
-          <DropdownMenuSubTrigger className="min-h-11 gap-3 rounded-thumb px-3 text-base [&_svg:not([class*=size-])]:size-5">
+          <DropdownMenuSubTrigger className="min-h-11 gap-3 px-4 text-base [&_svg:not([class*=size-])]:size-5">
             {face}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent aria-label={action.label} className="min-w-50">
@@ -159,7 +159,7 @@ export function ActionMenu({
             {at > 0 ? <DropdownMenuSeparator /> : null}
             <DropdownMenuGroup>
               {group.name && !group.actions[0]?.unnamed ? (
-                <DropdownMenuLabel className="px-3 pt-1.5 pb-0.5">{group.name}</DropdownMenuLabel>
+                <DropdownMenuLabel className="px-4 pt-2.5 pb-0.5">{group.name}</DropdownMenuLabel>
               ) : null}
               {group.actions.map(item)}
             </DropdownMenuGroup>
