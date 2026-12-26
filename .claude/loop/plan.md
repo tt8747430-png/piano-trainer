@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Songs, Learn, Settings and Profile in Russian at 320, 360, 402 px
-- Reached: Long Russian names fit in drills, Check, Scales, Jam and Progressions. Full suite last clean on 31a62ccc6; run it again before main, which waits for the owner's yes. LIVE BUG too: Russian scale names cut off on phones
+- Reached: Suite clean on a362eb19f (2880 passed): ready for main, waits only for the owner's yes. LIVE BUGS fixed only on develop: the Scale exercise's crash, Scales without a score in some keys, accidentals cut off in runs, Russian scale names cut off on phones. 24 other pages checked in Russian at 320 and 402 px, nothing to fix. Queue empty
 - Checklist: Fit three Russian pages on narrow phones
 - Steps: Find what is too wide on each page (100%); Fix Jam, Scales and Progressions (100%); Sweep them again at three widths (100%)
 
