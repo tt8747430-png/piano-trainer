@@ -36,13 +36,6 @@ export const selectTrainerRecord =
   (state: ProgressState): TrainerRecord | undefined =>
     state.trainers[key]
 
-export function byLastOpened(practised: ProgressState['practised']): PieceId[] {
-  return Object.entries(practised)
-    .flatMap(([id, at]) => (at === undefined ? [] : [{ id, at: Date.parse(at) }]))
-    .sort((a, b) => b.at - a.at)
-    .map(({ id }) => id)
-}
-
 export const selectLessonDone =
   (key: LessonKey) =>
   (state: ProgressState): boolean =>

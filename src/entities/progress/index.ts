@@ -53,7 +53,6 @@ export {
   type ProgressStore,
 } from './model/store'
 export {
-  byLastOpened,
   selectAllAnswers,
   selectAnswers,
   selectDays,

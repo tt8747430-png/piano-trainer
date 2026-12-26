@@ -47,7 +47,7 @@ export interface ViewLookups {
   readonly playlistName: (playlist: ShelvedPlaylist) => string
   readonly favourites: ReadonlySet<PieceId>
   readonly learned: ReadonlySet<PieceId>
-  readonly opened: readonly PieceId[]
+  readonly playedOf: (id: PieceId) => string | null
   readonly compare: (a: string, b: string) => number
   readonly home: string
   readonly allSongs: string
@@ -80,10 +80,10 @@ function sortSongs(
   direction: SortDirection,
   {
     titleOf,
-    opened,
+    playedOf,
     compare,
     addedOf,
-  }: Pick<ViewLookups, 'titleOf' | 'opened' | 'compare' | 'addedOf'>,
+  }: Pick<ViewLookups, 'titleOf' | 'playedOf' | 'compare' | 'addedOf'>,
 ): Entry[] {
   const way = direction === 'ascending' ? 1 : -1
   const byTitle = (a: Entry, b: Entry) => compare(titleOf(a), titleOf(b))
@@ -95,11 +95,10 @@ function sortSongs(
         Number(by(a) === '') - Number(by(b) === '') || way * compare(by(a), by(b)) || byTitle(a, b),
     )
   }
-  const played = new Map(opened.map((id, index) => [id, -index]))
-  const when = (entry: Entry): number | null =>
-    sort === 'played'
-      ? (played.get(entry.id) ?? null)
-      : ((date) => (date === null ? null : Date.parse(date)))(addedOf(entry.id))
+  const when = ({ id }: Entry): number | null => {
+    const date = (sort === 'played' ? playedOf(id) : null) ?? addedOf(id)
+    return date === null ? null : Date.parse(date)
+  }
   return entries.toSorted((a, b) => {
     const x = when(a)
     const y = when(b)

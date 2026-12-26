@@ -27,7 +27,7 @@ import {
   useSongsRepository,
   type PieceId,
 } from '@/entities/piece'
-import { byLastOpened, selectLearned, selectPractised, useProgress } from '@/entities/progress'
+import { selectLearned, selectPractised, useProgress } from '@/entities/progress'
 import {
   orderPlaylists,
   orderSongs,
@@ -138,7 +138,7 @@ export function useLibraryPage(
             step.startsWith('piece:') ? [step.slice('piece:'.length)] : [],
           ),
         ),
-        opened: byLastOpened(practised),
+        playedOf: (id) => practised[id] ?? null,
         compare,
         home: t('library.home'),
         allSongs: t('table.songs'),

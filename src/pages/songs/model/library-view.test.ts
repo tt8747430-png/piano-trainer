@@ -51,7 +51,7 @@ const LOOKUPS: ViewLookups = {
   playlistName: (playlist) => playlist.name,
   favourites: new Set(['let-it-be', 'amazing-grace']),
   learned: new Set(),
-  opened: [],
+  playedOf: () => null,
   compare,
   home: 'Songs',
   allSongs: 'Songs',
@@ -113,5 +113,29 @@ describe('libraryView by key', () => {
   it('combines the key with the search', () => {
     expect(ids(view({ q: 'twin', key: 'C' }))).toEqual(['twinkle'])
     expect(ids(view({ q: 'twin', key: 'G' }))).toEqual([])
+  })
+})
+
+describe('libraryView by last played', () => {
+  it('places a song not played yet by the day it was added, in a playlist or not', () => {
+    const played = new Map([
+      ['twinkle', '2026-12-20T10:00:00.000Z'],
+      ['fur-elise', '2026-12-25T10:00:00.000Z'],
+    ])
+    const added = new Map([['jingle-bells', '2026-12-24T10:00:00.000Z']])
+    const shown = libraryView(
+      LAYOUT,
+      null,
+      NO_FILTER,
+      'played',
+      'descending',
+      {
+        ...LOOKUPS,
+        playedOf: (id) => played.get(id) ?? null,
+        addedOf: (id) => added.get(id) ?? null,
+      },
+      { tree: false, everySong: true },
+    )
+    expect(ids(shown).slice(0, 3)).toEqual(['fur-elise', 'jingle-bells', 'twinkle'])
   })
 })
