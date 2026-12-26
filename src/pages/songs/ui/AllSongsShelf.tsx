@@ -6,6 +6,7 @@ import { pieceStepId } from '@/entities/step'
 import { useLocale } from '@/shared/i18n'
 import { printedBarNumber, barsCounted } from '@/shared/lib/music'
 import { Group, SeeAll } from '@/shared/ui'
+import { unbroken } from '@/shared/lib'
 import { PieceShelfCover } from '@/widgets/item-head'
 
 const SHOWN = 8
@@ -41,7 +42,7 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
               >
                 <PieceShelfCover entry={entry} />
                 <span className="line-clamp-2 text-subhead leading-tight font-semibold">
-                  {entryTitles(entry, locale).primary}
+                  {unbroken(entryTitles(entry, locale).primary)}
                 </span>
                 {partway ? (
                   <span aria-hidden className="block h-0.75 rounded-pill bg-muted">

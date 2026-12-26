@@ -14,7 +14,7 @@ import { FavouriteButton, useSongFavourites } from '@/features/manage-items'
 import { LearnedButton } from '@/features/progress'
 import { writtenBarMarks } from '@/features/playback'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { useSettingsWindow } from '@/shared/lib'
+import { useSettingsWindow, unbroken } from '@/shared/lib'
 import { opensOnPickup } from '@/shared/lib/music'
 import { ButtonLink } from '@/shared/ui'
 import { useLocale } from '@/shared/i18n'
@@ -76,7 +76,7 @@ export function PieceView({ piece }: { piece: Piece }) {
                   aria-hidden
                   className="min-w-0 font-sans text-3xl/[1.15] font-bold tracking-title text-balance break-words"
                 >
-                  {entryTitles(piece, locale).primary}
+                  {unbroken(entryTitles(piece, locale).primary)}
                 </p>
                 <ButtonLink
                   variant="ghost"

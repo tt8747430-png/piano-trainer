@@ -26,6 +26,14 @@ describe('text kept from breaking badly', () => {
     expect(unbroken('у Н. В. Бобровой')).toBe('у Н.\u00a0В.\u00a0Бобровой')
   })
 
+  it('keeps a catalogue number with its mark', () => {
+    expect(unbroken('Менуэт фа мажор, BWV Anh. 113')).toBe(
+      'Менуэт фа мажор, BWV\u00a0Anh.\u00a0113',
+    )
+    expect(unbroken('Exercise, Op. 821 No. 12')).toBe('Exercise, Op.\u00a0821 No.\u00a012')
+    expect(unbroken('Этюд, соч. 840 № 5')).toBe('Этюд, соч.\u00a0840 №\u00a05')
+  })
+
   it('leaves hyphenated words and chord names alone', () => {
     expect(unbroken('двух-трёх нот, C-dur')).toBe('двух-трёх нот, C-dur')
   })
