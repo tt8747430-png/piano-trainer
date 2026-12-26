@@ -1,9 +1,9 @@
 import { useRender } from '@base-ui/react/use-render'
 import { ChevronDown } from 'lucide-react'
 import { useFold } from '@/features/preferences'
-import { useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { type CSSProperties, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, unbroken, useElementSize } from '@/shared/lib'
+import { cn, unbroken } from '@/shared/lib'
 import { HeartToggle, menuOf, MoreMenu } from '@/shared/ui'
 import {
   type LibraryItem,
@@ -23,12 +23,13 @@ export interface TableColumns {
 
 const LEAST_THIRD = 112
 
-function widths(shares: TableColumns['shares'], width: number) {
+function widths(shares: TableColumns['shares']) {
   const total = shares[0] + shares[1] + shares[2]
-  const part = (share: number) => ((width - 208) * share) / total
-  return width > 0
-    ? { name: 72 + part(shares[0]), third: Math.max(LEAST_THIRD, 28 + part(shares[2])) }
-    : undefined
+  const part = (share: number) => `(100cqw - 208px) * ${share / total}`
+  return {
+    name: `calc(72px + ${part(shares[0])})`,
+    third: `max(${LEAST_THIRD}px, 28px + ${part(shares[2])})`,
+  }
 }
 
 const CELL = 'px-3 text-start align-middle'
@@ -229,37 +230,38 @@ export function TableFrame({
   children: ReactNode
 }) {
   const { t } = useTranslation(['practice', 'common'])
-  const table = useRef<HTMLTableElement>(null)
-  const width = widths(columns.shares, useElementSize(table).width)
+  const width = widths(columns.shares)
   return (
-    <table ref={table} className="w-full table-fixed border-collapse">
-      <caption className="sr-only">{t('practice:library.rows')}</caption>
-      <colgroup>
-        <col style={{ width: width?.name }} />
-        <col />
-        {levels || columns.third ? <col style={{ width: width?.third }} /> : null}
-        <col className="w-23" />
-      </colgroup>
-      <thead className="text-footnote text-muted-foreground">
-        <tr>
-          <th scope="col" className={cn(HEAD_CELL, 'ps-[4.25rem]')}>
-            {columns.name}
-          </th>
-          <th scope="col" className={HEAD_CELL}>
-            {columns.second}
-          </th>
-          {levels || columns.third ? (
-            <th scope="col" className={HEAD_CELL}>
-              {levels ? t('practice:library.table.level') : columns.third}
+    <div className="@container">
+      <table className="w-full table-fixed border-collapse">
+        <caption className="sr-only">{t('practice:library.rows')}</caption>
+        <colgroup>
+          <col style={{ width: width.name }} />
+          <col />
+          {levels || columns.third ? <col style={{ width: width.third }} /> : null}
+          <col className="w-23" />
+        </colgroup>
+        <thead className="text-footnote text-muted-foreground">
+          <tr>
+            <th scope="col" className={cn(HEAD_CELL, 'ps-[4.25rem]')}>
+              {columns.name}
             </th>
-          ) : null}
-          <th scope="col" className={HEAD_CELL}>
-            <span className="sr-only">{t('practice:library.table.actions')}</span>
-          </th>
-        </tr>
-      </thead>
-      {children}
-    </table>
+            <th scope="col" className={HEAD_CELL}>
+              {columns.second}
+            </th>
+            {levels || columns.third ? (
+              <th scope="col" className={HEAD_CELL}>
+                {levels ? t('practice:library.table.level') : columns.third}
+              </th>
+            ) : null}
+            <th scope="col" className={HEAD_CELL}>
+              <span className="sr-only">{t('practice:library.table.actions')}</span>
+            </th>
+          </tr>
+        </thead>
+        {children}
+      </table>
+    </div>
   )
 }
 

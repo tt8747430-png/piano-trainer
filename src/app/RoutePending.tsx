@@ -1,4 +1,4 @@
-import { useMatch } from '@tanstack/react-router'
+import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { LoadingRows, Skeleton } from '@/shared/ui'
 
@@ -8,15 +8,18 @@ const TEXT = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-2/3'] as const
 
 export function RoutePending() {
   const { t } = useTranslation('common')
-  const { shape, inner } = useMatch({
-    strict: false,
-    select: ({ staticData, pathname }) => ({
-      shape: staticData.pending ?? 'rows',
-      inner: pathname.split('/').filter(Boolean).length > 1,
+  const { shape, inner } = useRouterState({
+    select: ({ matches, location }) => ({
+      shape: matches.at(-1)?.staticData.pending ?? 'rows',
+      inner: location.pathname.split('/').filter(Boolean).length > 1,
     }),
+    structuralSharing: true,
   })
   return (
-    <div data-slot="route-pending" className="shown-late flex flex-col gap-4">
+    <div
+      data-slot="route-pending"
+      className="shown-late flex flex-col gap-4 [&:not(main_*)]:px-(--gutter) [&:not(main_*)]:pt-safe lg:[&:not(main_*)]:pr-floating lg:[&:not(main_*)]:pl-sidebar"
+    >
       <div aria-hidden className="flex min-h-15 items-center gap-3">
         {inner ? <Skeleton className="size-11 shrink-0 rounded-pill" /> : null}
         <Skeleton className={inner ? 'h-5 w-40 rounded-pill' : 'h-8 w-36 rounded-pill'} />
