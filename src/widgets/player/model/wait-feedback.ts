@@ -49,10 +49,16 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
   const played = group.notes
     .flatMap((index) => performance.notes[index] ?? [])
     .filter((note) => practised[note.hand])
-  const notes = state.expected.map((key) => {
+  const spelled = state.expected.map((key) => {
     const written = played.find((note) => note.midi === key)
     return written ? written.spelled : spellPitchClass(performance, group.chord, pitchClass(key))
   })
+  const notes = spelled.filter(
+    (note, at) =>
+      spelled.findIndex(
+        ({ letter, accidental }) => letter === note.letter && accidental === note.accidental,
+      ) === at,
+  )
   if (state.outcome === 'wrong' && state.wrong !== null) {
     const wrong = state.wrong
     const named = state.expected
