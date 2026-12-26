@@ -116,3 +116,32 @@ it('rises from the bottom on a phone', () =>
     await expect.poll(() => panel.element().getBoundingClientRect().width).toBe(390)
     await expect.element(panel.getByRole('button', { name: 'Done' })).toBeInViewport()
   }))
+
+function SheetOverSheet() {
+  const [inner, setInner] = useState(false)
+  return (
+    <Sheet open onOpenChange={() => {}}>
+      <SheetContent title="Transpose">
+        <button onClick={() => setInner(true)}>Choose key</button>
+        <Sheet open={inner} onOpenChange={setInner}>
+          <SheetContent title="Key">
+            <div style={{ height: 400 }} />
+            <button onClick={() => setInner(false)}>Choose E flat</button>
+          </SheetContent>
+        </Sheet>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+it('returns to its own height when a taller sheet above it closes', () =>
+  atSize(390, 800, async () => {
+    await render(<SheetOverSheet />)
+    const sheet = page.getByRole('dialog', { name: 'Transpose', includeHidden: true })
+    const height = () => sheet.element().getBoundingClientRect().height
+    const own = height()
+    await page.getByRole('button', { name: 'Choose key' }).click()
+    await expect.poll(height).toBeGreaterThan(own + 100)
+    await page.getByRole('button', { name: 'Choose E flat' }).click()
+    await expect.poll(height).toBeCloseTo(own, 0)
+  }))
