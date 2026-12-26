@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Notes in the editor answer in 0.1-0.5 s at 6x slower; the palette opens in 1.4 s there, 0.24 s at full speed (the whole score is restyled as its room shrinks): left. 470b3adcb is suite clean (2,789) and waits only for the owner's yes. Queue empty
+- Reached: The three longest songs open in 3.7 s and play at about 50 frames a second at 4x slower: nothing to change. 470b3adcb is suite clean (2,789) and waits only for the owner's yes. Queue empty; speed sweeps done (first visit, taps, note entry, long songs)
 - Checklist: Load lesson texts later
 - Steps: Map who reads lesson texts (0%); Split titles from texts in the content (0%); Fetch texts where they are read (0%); Keep lessons readable offline (0%); Measure and test (100%)
 
