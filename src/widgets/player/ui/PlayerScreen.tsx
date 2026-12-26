@@ -8,7 +8,7 @@ export const SCORE_SCREEN =
   'player-screen min-h-0 flex-1 gap-x-3 pb-2 max-sm:gap-x-2 landscape-phone:gap-x-2 landscape-phone:pb-0'
 
 export const SCORE_FOOT =
-  '-mb-[calc(env(safe-area-inset-bottom)+0.5rem)] landscape-phone:mb-0 [&>[data-area=keys]]:bg-card [&>[data-area=keys]]:keys-foot'
+  '-mb-[env(safe-area-inset-bottom)] pb-0 landscape-phone:mb-0 [&>[data-area=keys]]:bg-card [&>[data-area=keys]]:keys-foot'
 
 const onSheet = (event: SyntheticEvent) =>
   event.target instanceof Element && event.target.closest(AREA_HOOK.is('sheet')) !== null
