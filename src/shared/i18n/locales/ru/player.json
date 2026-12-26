@@ -718,7 +718,7 @@
   },
   "exercise": {
     "nextKey": "Следующая тональность",
-    "title": "{{name}}: {{of}}",
+    "title": "{{name}}: {{of, midSentence}}",
     "rhythm": {
       "label": "Ритм",
       "even": "Ровно",
