@@ -96,12 +96,14 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   const shownBars = Math.min(OPENING_BARS, performance.bars.length)
   const group = exerciseGroupName(exercise.group, locale)
   const shelf = shelfOf(exercise.group)
-  const source = shelf ? `${group} · ${exerciseShelfName(shelf, locale)}` : group
   const reached = useProgress(selectTempo(tempoKey(exercise, choice)))
   const tempo = search.tempo ?? reached ?? exercise.tempo
   const name = exercise.fields.hanon
     ? t('player:exercise.hanon.name', { number: choice.hanon })
     : localText(exercise.name, locale)
+  const source = [group, ...(shelf ? [exerciseShelfName(shelf, locale)] : [])]
+    .filter((each) => each !== name)
+    .join(' · ')
   const musicKey = {
     tonic: choice.root,
     minor: exercise.fields.tonality === true && choice.tonality === 'minor',
@@ -133,10 +135,12 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
         <div className="flex flex-col gap-4 lg:gap-5">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-0.5">
-              <h2 className="subject-title">{name}</h2>
+              <h2 className="subject-title text-pretty hyphens-long-words">{name}</h2>
               <FavouriteButton favourites={favourites} id={exercise.id} />
             </div>
-            <p className="ms-0.5 text-subhead/[normal] text-muted-foreground">{source}</p>
+            {source ? (
+              <p className="ms-0.5 text-subhead/[normal] text-muted-foreground">{source}</p>
+            ) : null}
           </div>
           <figure className="mt-1 flex flex-col gap-2">
             <div ref={column} className="flex min-w-0 flex-col gap-2">
