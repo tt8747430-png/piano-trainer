@@ -37,7 +37,7 @@ export function LearnPage() {
         <LevelRows />
         <CourseCovers />
         <YourLessons />
-        <Group title={t('glossary.group')}>
+        <Group level="section" title={t('glossary.group')}>
           <Row
             as="link"
             title={t('glossary.title')}

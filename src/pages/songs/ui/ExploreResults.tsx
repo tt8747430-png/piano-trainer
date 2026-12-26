@@ -65,7 +65,7 @@ export function ExploreResults({
   const query = home.q.trim()
   const head = (
     <div role="row" className={`${EXPLORE_COLUMNS} h-10 border-b border-border`}>
-      {(['title', 'composer', 'type', 'sharedBy', 'saves'] as const).map((column) => (
+      {(['title', 'composerKey', 'type', 'sharedBy', 'saves'] as const).map((column) => (
         <span
           key={column}
           role="columnheader"

@@ -5,16 +5,19 @@ import {
   PanelLeftOpen,
   Search,
   Settings,
+  UserRound,
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn, isAt, isAtOrUnder, OPEN_PLAINLY, setFocusMode, useSearchPalette } from '@/shared/lib'
+import { useAccount } from '@/shared/lib/account'
 import { comboKeys, keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
 import { Kbd } from '@/shared/ui/primitives/kbd'
 import {
   EXPLORE_ICON,
   LEARN,
   PRACTICE,
+  PROFILE_KEY,
   SEARCH_KEY,
   SETTINGS_KEY,
   SIDEBAR_KEY,
@@ -72,6 +75,7 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
   const mac = useShortcutsPlatform()
   const palette = useSearchPalette()
   const pathname = useLocation().pathname
+  const { account } = useAccount()
   const exploring = useExploring()
   const toggleLabel = t(folded ? 'nav.open' : 'nav.collapse')
   const look = placeLook(folded)
@@ -167,6 +171,17 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
       </ul>
       <div className="min-h-6 flex-1" />
       <div className={cn('flex shrink-0 flex-col gap-2 pb-4', folded && 'items-center')}>
+        {account ? null : (
+          <Link
+            to="/profile"
+            title={keyHint(t('nav.profile'), PROFILE_KEY, mac)}
+            aria-current={isAtOrUnder(pathname, '/profile') ? 'page' : undefined}
+            state={OPEN_PLAINLY}
+            className={look}
+          >
+            <PlaceFace icon={UserRound} label={t('nav.profile')} />
+          </Link>
+        )}
         <Link
           to="/settings"
           title={keyHint(t('nav.settings'), SETTINGS_KEY, mac)}

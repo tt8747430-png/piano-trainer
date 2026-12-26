@@ -55,7 +55,7 @@ const opened = async ({ folded = false, at = '/songs' } = {}) => {
   })
   const root = createRootRoute({ component: () => <Shown folded={folded} /> })
   const routeTree = root.addChildren(
-    ['/', '/songs', '/songs/playlists/$playlistId', '/practice'].map((path) =>
+    ['/', '/songs', '/songs/playlists/$playlistId', '/practice', '/profile'].map((path) =>
       createRoute({ getParentRoute: () => root, path }),
     ),
   )
@@ -106,7 +106,7 @@ const currents = () =>
 it('holds the places, Settings and Sign in, and no playlists', async () => {
   await page.viewport(1200, 700)
   await opened()
-  for (const name of ['Learn', 'Songs', 'Explore', 'Practice', 'Settings', 'Sign in'])
+  for (const name of ['Learn', 'Songs', 'Explore', 'Practice', 'Profile', 'Settings', 'Sign in'])
     await expect.element(page.getByRole('link', { name, exact: true })).toBeInViewport()
   await expect
     .element(page.getByRole('link', { name: 'Evening 1', exact: true }))
@@ -117,6 +117,12 @@ it('marks Songs while a playlist is open', async () => {
   await page.viewport(1200, 700)
   await opened({ at: '/songs/playlists/INSIDE' })
   expect(currents()).toEqual(['Songs'])
+})
+
+it('marks Profile while a guest is on it', async () => {
+  await page.viewport(1200, 700)
+  await opened({ at: '/profile' })
+  expect(currents()).toEqual(['Profile'])
 })
 
 it('names its places when folded', async () => {

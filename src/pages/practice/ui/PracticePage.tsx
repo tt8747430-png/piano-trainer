@@ -93,7 +93,7 @@ export function PracticePage() {
   return (
     <div className="flex flex-col">
       <ScreenHeader title={t('title')} large tools={<PlaceActions />} />
-      <div className="mt-5 flex flex-col gap-6 lg:mt-[33px]">
+      <div className="mt-2 flex flex-col gap-6 lg:mt-4">
         {groups.map(({ id, places }) => (
           <PracticeGroup key={id} id={id} title={t(`groups.${id}`)}>
             <Group list className="lg:hidden">

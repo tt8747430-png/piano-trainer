@@ -80,7 +80,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           )}
         </span>
         <span role="cell" className="truncate text-subhead text-muted-foreground">
-          {entry.meta.composer}
+          {[entry.meta.composer, key ? keyName(key) : undefined].filter(Boolean).join(' · ') || '—'}
         </span>
         <span role="cell">
           {type ? (
@@ -92,7 +92,9 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
             >
               {t(`public.types.${type}`)}
             </span>
-          ) : null}
+          ) : (
+            <span className="text-subhead text-muted-foreground">—</span>
+          )}
         </span>
         <span
           role="cell"

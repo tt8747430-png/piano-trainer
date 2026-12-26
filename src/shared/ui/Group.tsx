@@ -196,7 +196,11 @@ export function Group({
       {title ? (
         <div
           data-slot="group-head"
-          className={cn('flex min-h-6 items-center gap-1', inset && 'px-4')}
+          className={cn(
+            'flex items-center gap-1',
+            level === 'section' ? 'min-h-12' : 'min-h-6',
+            inset && 'px-4',
+          )}
         >
           <Heading id={headingId} data-slot="group-heading" className={HEADING[level]}>
             {title}
