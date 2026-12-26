@@ -36,7 +36,7 @@ import { paletteGroups } from '../model/palette-groups'
 import { targetLink } from '../model/target-link'
 import { useIndex, useIndexNames } from '../model/use-index'
 import { useStepTitle } from '@/entities/course'
-import { continuePlace, continueStep } from '@/features/progress'
+import { continuePlace, continueStep, continueVerb } from '@/features/progress'
 import { PieceMark } from '@/entities/library'
 
 interface Option {
@@ -137,7 +137,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
               {
                 id: 'continue',
                 title: stepTitle(next.step).primary,
-                detail: `${t('learn:continue')} · ${
+                detail: `${t(`learn:${continueVerb(next, learned)}`)} · ${
                   'n' in place
                     ? t('learn:lessonOf', { n: place.n, count: place.count })
                     : localText(('course' in next ? next.course : next.journey).title, locale)

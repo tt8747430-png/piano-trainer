@@ -17,7 +17,14 @@ export { resetSteps, restoreSteps } from './reset-steps'
 export { ResetStepsRow } from './ui/ResetStepsRow'
 export { useRecordFirst } from './use-record-first'
 export { useAnswerRecord } from './use-answer-record'
-export { continuePlace, continueStep, openCourseStep, reviewStep } from './continue-step'
+export {
+  continuePlace,
+  continueStep,
+  continueVerb,
+  openCourseStep,
+  reviewStep,
+  trackProgress,
+} from './continue-step'
 export {
   courseProgress,
   isComplete,

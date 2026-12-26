@@ -11,9 +11,9 @@ import { useStepTitle } from '@/entities/course'
 import {
   continuePlace,
   continueStep,
-  courseProgress,
-  journeyProgress,
+  continueVerb,
   reviewStep,
+  trackProgress,
 } from '@/features/progress'
 
 export function ContinueAction() {
@@ -31,10 +31,9 @@ export function ContinueAction() {
   const title = stepTitle(step).primary
   const track = 'course' in next ? next.course : next.journey
   const place = continuePlace(next, learned)
-  const progress =
-    'course' in next ? courseProgress(next.course, learned) : journeyProgress(next.journey, learned)
+  const progress = trackProgress(next, learned)
   const firstVisit = Object.keys(learned).length === 0
-  const verb = !open ? 'reviewTrack' : progress.done === 0 ? 'startTrack' : 'continue'
+  const verb = open ? continueVerb(open, learned) : 'reviewTrack'
   const count =
     'n' in place
       ? t('lessonOf', { n: place.n, count: place.count })

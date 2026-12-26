@@ -52,6 +52,12 @@ export function reviewStep(): ContinueStep | null {
   return journey && step ? { id: stepIdOf(step), step, journey } : null
 }
 
+export const trackProgress = (next: ContinueStep, learned: Learned) =>
+  'course' in next ? courseProgress(next.course, learned) : journeyProgress(next.journey, learned)
+
+export const continueVerb = (next: ContinueStep, learned: Learned) =>
+  trackProgress(next, learned).done === 0 ? 'startTrack' : 'continue'
+
 export function continuePlace(
   next: ContinueStep,
   learned: Learned,
@@ -68,7 +74,5 @@ export function continuePlace(
             .flatMap((each) => (each.kind === 'lesson' ? [each.lessonId] : []))
     return { n: lessonIds.indexOf(step.lessonId) + 1, count: lessonIds.length }
   }
-  return 'course' in next
-    ? courseProgress(next.course, learned)
-    : journeyProgress(next.journey, learned)
+  return trackProgress(next, learned)
 }
