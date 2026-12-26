@@ -3,6 +3,7 @@
 }
 [data-slot='score'] svg.definition-scale {
   color: inherit;
+  fill: currentColor;
 }
 [data-slot='score'] svg {
   overflow: visible;
