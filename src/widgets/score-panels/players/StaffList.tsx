@@ -191,7 +191,15 @@ function RowCard({
   )
 }
 
-function SortableRow({ row, children }: { row: StaffRow; children: ReactNode }) {
+function SortableRow({
+  row,
+  alone,
+  children,
+}: {
+  row: StaffRow
+  alone: boolean
+  children: ReactNode
+}) {
   const { t } = useTranslation('editor')
   const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem({
     id: row.key,
@@ -206,12 +214,14 @@ function SortableRow({ row, children }: { row: StaffRow; children: ReactNode }) 
         isDragging && 'relative z-10',
       )}
     >
-      <DragHandle
-        label={t('instruments.move', { staff: row.name })}
-        className="h-12 w-5 rounded-control hover:bg-transparent"
-        {...attributes}
-        {...listeners}
-      />
+      {alone ? null : (
+        <DragHandle
+          label={t('instruments.move', { staff: row.name })}
+          className="h-12 w-5 rounded-control hover:bg-transparent"
+          {...attributes}
+          {...listeners}
+        />
+      )}
       {children}
     </li>
   )
@@ -261,6 +271,7 @@ export function StaffList({
   const [renaming, setRenaming] = useState<string | null>(null)
   const movable = rows.filter((row) => row.movable)
   const fixed = rows.filter((row) => !row.movable)
+  const alone = movable.length < 2
   const sortable = useSortableList({
     ids: movable.map((row) => row.key),
     onDrop: (next) => onMove(next),
@@ -294,7 +305,9 @@ export function StaffList({
               return (
                 <Fragment key={key}>
                   {head ? <GroupHead group={head} /> : null}
-                  <SortableRow row={row}>{card(row)}</SortableRow>
+                  <SortableRow row={row} alone={alone}>
+                    {card(row)}
+                  </SortableRow>
                 </Fragment>
               )
             })}
@@ -310,7 +323,7 @@ export function StaffList({
                   <li
                     className={cn('flex items-center gap-1', row.group !== undefined && BRACKETED)}
                   >
-                    <span aria-hidden className="w-5 shrink-0" />
+                    {alone ? null : <span aria-hidden className="w-5 shrink-0" />}
                     {card(row)}
                   </li>
                 </Fragment>
@@ -324,8 +337,9 @@ export function StaffList({
           type="button"
           onClick={onNew}
           className={cn(
-            'ms-6 flex h-11 cursor-pointer items-center gap-2 self-start rounded-pill px-3.5 font-semibold text-foreground transition-colors hover:bg-muted',
+            'flex h-11 cursor-pointer items-center gap-2 self-start rounded-pill px-3.5 font-semibold text-foreground transition-colors hover:bg-muted',
             laptop ? 'text-subhead' : 'text-base',
+            alone ? null : 'ms-6',
           )}
         >
           <Plus aria-hidden className="size-5" strokeWidth={2} />

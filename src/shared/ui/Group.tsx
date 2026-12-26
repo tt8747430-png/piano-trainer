@@ -17,6 +17,7 @@ export type GroupSurface = 'card' | 'fill' | 'bare' | 'grid' | 'panel' | 'band' 
 const HEADING = {
   section: 'font-sans text-xl leading-6 font-bold',
   list: 'caps',
+  row: 'font-sans text-base font-normal',
 } as const
 
 const BODY: Record<GroupSurface, string> = {
@@ -132,7 +133,8 @@ export function Group({
       </InfoTip>
     ) : null
   const root = cn(
-    'flex flex-col gap-2',
+    'flex flex-col',
+    level === 'row' ? 'px-4 has-data-panel-open:pb-4' : 'gap-2',
     tone === 'danger' && 'mt-6',
     ruled && 'not-first:border-t has-data-panel-open:pb-6',
     className,

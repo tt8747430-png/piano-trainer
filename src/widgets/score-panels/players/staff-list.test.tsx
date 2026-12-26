@@ -63,6 +63,18 @@ afterEach(async () => {
 })
 
 describe('StaffList', () => {
+  it('shows no handle where only one staff could move', async () => {
+    render(
+      <StaffList
+        label="Instruments"
+        rows={[row('Voice'), row('Piano', false)]}
+        onMove={() => {}}
+      />,
+    )
+    await expect.element(page.getByText('Voice', { exact: true })).toBeVisible()
+    expect(page.getByRole('button', { name: /^Move/ }).query()).toBeNull()
+  })
+
   it('moves a staff with the keyboard and saves the new order', async () => {
     const saved: string[][] = []
     render(<Staves saved={saved} />)

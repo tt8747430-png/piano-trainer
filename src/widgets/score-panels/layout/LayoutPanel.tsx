@@ -109,7 +109,7 @@ import {
 } from '@/shared/lib/music'
 import { Checkbox } from '@/shared/ui/primitives/checkbox'
 import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@/shared/lib/arrangement'
-import { Choice, Picker, PickerList, Group, sayUndo, Stepper } from '@/shared/ui'
+import { Choice, Picker, PickerList, Group, Row, sayUndo, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -805,8 +805,9 @@ export function LayoutPanel() {
   const fold = (group: Group, value: string, children: ReactNode) => (
     <Group
       key={group}
+      level="row"
+      tag="h3"
       surface="bare"
-      ruled
       title={t(`layout.groups.${group}`)}
       value={value}
       fold={{ open: open.has(group), toggle: () => toggle(group) }}
@@ -841,124 +842,22 @@ export function LayoutPanel() {
         : null
   const spacing = (value: number) => spacingEnd(value) ?? number(value)
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Picker label={t('layout.layouts.label')} value={ref} groups={groups} onChange={setOf} />
-      <Button variant="ghost" className="-my-1 -ms-3 h-10 self-start px-3" onClick={addCustom}>
-        <Plus aria-hidden data-icon="inline-start" />
-        {t('layout.custom.add')}
-      </Button>
-      <Button variant="ghost" className="-my-1 -ms-3 h-10 self-start px-3" onClick={studentCopy}>
-        <GraduationCap aria-hidden data-icon="inline-start" />
-        {t('layout.studentCopy')}
-      </Button>
+      <Group label={t('layout.layouts.label')}>
+        <Row
+          lead={<Plus aria-hidden className="size-4" />}
+          title={t('layout.custom.add')}
+          onClick={addCustom}
+        />
+        <Row
+          lead={<GraduationCap aria-hidden className="size-4" />}
+          title={t('layout.studentCopy')}
+          onClick={studentCopy}
+        />
+      </Group>
       {custom ? <CustomFields custom={custom} players={players} nameOf={nameOf} /> : null}
-      <div className="flex flex-col">
-        {fold(
-          'pitch',
-          t(`layout.pitches.${layout.pitch}`),
-          <TitledSegmented
-            label={t('layout.groups.pitch')}
-            value={layout.pitch}
-            options={PITCHES.map((each) => ({ value: each, label: t(`layout.pitches.${each}`) }))}
-            onChange={(pitch) => set({ pitch })}
-          />,
-        )}
-        {shown.kind === 'part'
-          ? null
-          : fold(
-              'condensing',
-              format?.condense === true ? t('layout.on') : t('layout.off'),
-              <>
-                <label className="flex min-h-12 items-center gap-4">
-                  <span className="min-w-0 flex-1">{t('layout.condense')}</span>
-                  <Switch
-                    checked={format?.condense === true}
-                    onCheckedChange={(condense) => set({ condense })}
-                  />
-                </label>
-                <p className="text-sm font-semibold text-muted-foreground">
-                  {t('layout.condensingGroups')}
-                </p>
-                {condenseGroupsOf(draft, format).length === 0 ? (
-                  <p className="text-muted-foreground">{t('layout.noCondensingGroups')}</p>
-                ) : (
-                  <ul className="flex flex-col">
-                    {condenseGroupsOf(draft, format).map((group) => (
-                      <li key={group.join(' ')} className="flex min-h-12 items-center">
-                        {list(group.map(nameOf))}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </>,
-            )}
-        {fold(
-          'voices',
-          Object.keys(format?.voices ?? {}).length === 0
-            ? t('layout.allVoices')
-            : t('layout.someVoices', { count: Object.keys(format?.voices ?? {}).length }),
-          <VoicesShownFields
-            players={shown.players}
-            nameOf={nameOf}
-            voices={format?.voices ?? {}}
-            onChange={(voices) => set({ voices })}
-          />,
-        )}
-        {fold(
-          'stems',
-          draft.notation?.voiceStems ? t('layout.stemsChanged') : t('layout.stemsStandard'),
-          <>
-            {NOTE_VOICES.map((voice) => (
-              <TitledSegmented
-                key={voice}
-                label={t('layout.voiceStem', { n: voice })}
-                value={draft.notation?.voiceStems?.[voice] ?? standardStem(voice)}
-                options={STEM_WAYS.map((way) => ({
-                  value: way,
-                  label: t(`layout.stemWays.${way}`),
-                }))}
-                onChange={(way) => setVoiceStem(voice, way)}
-              />
-            ))}
-          </>,
-        )}
-        {fold(
-          'voiceRests',
-          t(`layout.voiceRestChoices.${layout.voiceRests}`),
-          <TitledSegmented
-            label={t('layout.groups.voiceRests')}
-            value={layout.voiceRests}
-            options={VOICE_RESTS.map((each) => ({
-              value: each,
-              label: t(`layout.voiceRestChoices.${each}`),
-            }))}
-            onChange={(voiceRests) => setRule({ voiceRests })}
-          />,
-        )}
-        {fold(
-          'answers',
-          t(`layout.answerWays.${layout.answers}`),
-          <TitledSegmented
-            label={t('layout.answers')}
-            value={layout.answers}
-            options={ANSWER_WAYS.map((each) => ({
-              value: each,
-              label: t(`layout.answerWays.${each}`),
-            }))}
-            onChange={(answers) => set({ answers })}
-          />,
-        )}
-        {fold(
-          'multiRests',
-          layout.multiRests ? t('layout.on') : t('layout.off'),
-          <label className="flex min-h-12 items-center gap-4">
-            <span className="min-w-0 flex-1">{t('layout.gatherEmptyBars')}</span>
-            <Switch
-              checked={layout.multiRests}
-              onCheckedChange={(multiRests) => set({ multiRests })}
-            />
-          </label>,
-        )}
+      <Group title={t('layout.sets.page')}>
         {fold(
           'pages',
           t(`layout.pageSizes.${layout.pageSize}`),
@@ -1082,20 +981,6 @@ export function LayoutPanel() {
           />,
         )}
         {fold(
-          'instrumentChanges',
-          t(`layout.instrumentChangeChoices.${layout.instrumentChanges}`),
-          <Choice
-            look="rows"
-            label={t('layout.groups.instrumentChanges')}
-            value={layout.instrumentChanges}
-            options={INSTRUMENT_CHANGES.map((each) => ({
-              value: each,
-              label: t(`layout.instrumentChangeChoices.${each}`),
-            }))}
-            onChange={(instrumentChanges) => set({ instrumentChanges })}
-          />,
-        )}
-        {fold(
           'staffNames',
           t('layout.staffNames.summary', {
             first: t(`layout.staffNames.forms.${layout.staffNames.first}`),
@@ -1115,6 +1000,20 @@ export function LayoutPanel() {
               />
             ))}
           </>,
+        )}
+        {fold(
+          'instrumentChanges',
+          t(`layout.instrumentChangeChoices.${layout.instrumentChanges}`),
+          <Choice
+            look="rows"
+            label={t('layout.groups.instrumentChanges')}
+            value={layout.instrumentChanges}
+            options={INSTRUMENT_CHANGES.map((each) => ({
+              value: each,
+              label: t(`layout.instrumentChangeChoices.${each}`),
+            }))}
+            onChange={(instrumentChanges) => set({ instrumentChanges })}
+          />,
         )}
         {fold(
           'bars',
@@ -1142,137 +1041,139 @@ export function LayoutPanel() {
           </>,
         )}
         {fold(
-          'beams',
-          `${t(`layout.beamChoices.${layout.beams}`)} · ${t(`layout.beamRestChoices.${layout.beamRests}`)}`,
+          'barNumbers',
+          t(`layout.barNumberChoices.${layout.barNumbers}`),
           <>
-            <span>{t('layout.beamGrouping')}</span>
             <Choice
               look="rows"
-              label={t('layout.beamGrouping')}
-              value={layout.beams}
-              options={BEAM_GROUPINGS.map((each) => ({
+              label={t('layout.groups.barNumbers')}
+              value={layout.barNumbers}
+              options={BAR_NUMBERINGS.map((each) => ({
                 value: each,
-                label: t(`layout.beamChoices.${each}`),
+                label: t(`layout.barNumberChoices.${each}`),
               }))}
-              onChange={(beams) => setRule({ beams })}
+              onChange={(barNumbers) => set({ barNumbers })}
             />
-            <span>{t('layout.beamRests')}</span>
-            <Choice
-              look="rows"
-              label={t('layout.beamRests')}
-              value={layout.beamRests}
-              options={BEAM_RESTS.map((each) => ({
+            <TitledSegmented
+              label={t('layout.barNumberFrame')}
+              value={layout.barNumberFrame}
+              options={BAR_NUMBER_FRAMES.map((each) => ({
                 value: each,
-                label: t(`layout.beamRestChoices.${each}`),
+                label: t(`layout.barNumberFrameChoices.${each}`),
               }))}
-              onChange={(beamRests) => setRule({ beamRests })}
-            />
-            <span>{t('layout.syncopations')}</span>
-            <Choice
-              look="rows"
-              label={t('layout.syncopations')}
-              value={layout.syncopations}
-              options={SYNCOPATIONS.map((each) => ({
-                value: each,
-                label: t(`layout.syncopationChoices.${each}`),
-              }))}
-              onChange={(syncopations) => setRule({ syncopations })}
+              onChange={(barNumberFrame) => set({ barNumberFrame })}
             />
           </>,
         )}
+      </Group>
+      <Group title={t('layout.sets.voices')}>
         {fold(
-          'engraving',
-          `${t(`layout.beamSlantChoices.${layout.beamSlant}`)} · ${t(`layout.slurCurvatureChoices.${layout.slurCurvature}`)}`,
-          <>
-            {sliders(LINE_MEASURES)}
-            <span>{t('layout.beamSlant')}</span>
-            <Choice
-              look="rows"
-              label={t('layout.beamSlant')}
-              value={layout.beamSlant}
-              options={BEAM_SLANTS.map((each) => ({
-                value: each,
-                label: t(`layout.beamSlantChoices.${each}`),
-              }))}
-              onChange={(beamSlant) => setRule({ beamSlant })}
-            />
-            <span>{t('layout.slurCurvature')}</span>
-            <Choice
-              look="rows"
-              label={t('layout.slurCurvature')}
-              value={layout.slurCurvature}
-              options={SLUR_CURVATURES.map((each) => ({
-                value: each,
-                label: t(`layout.slurCurvatureChoices.${each}`),
-              }))}
-              onChange={(slurCurvature) => setRule({ slurCurvature })}
-            />
-            <span>{t('layout.multiRestStyle')}</span>
-            <Choice
-              look="rows"
-              label={t('layout.multiRestStyle')}
-              value={layout.multiRestStyle}
-              options={MULTI_REST_STYLES.map((each) => ({
-                value: each,
-                label: t(`layout.multiRestStyleChoices.${each}`),
-              }))}
-              onChange={(multiRestStyle) => setRule({ multiRestStyle })}
-            />
-          </>,
+          'voices',
+          Object.keys(format?.voices ?? {}).length === 0
+            ? t('layout.allVoices')
+            : t('layout.someVoices', { count: Object.keys(format?.voices ?? {}).length }),
+          <VoicesShownFields
+            players={shown.players}
+            nameOf={nameOf}
+            voices={format?.voices ?? {}}
+            onChange={(voices) => set({ voices })}
+          />,
         )}
         {fold(
-          'playback',
-          `${number(heard.dynamicRange)} ${t('layout.units.percent')}`,
+          'stems',
+          draft.notation?.voiceStems ? t('layout.stemsChanged') : t('layout.stemsStandard'),
           <>
-            {PLAYBACK_MEASURES.map((measure) => (
-              <NumberSlider
-                key={measure}
-                label={t(`layout.playbackMeasures.${measure}`)}
-                unit={t('layout.units.percent')}
-                range={PLAYBACK_RANGE[measure]}
-                value={heard[measure]}
-                onChange={(value) =>
-                  actions.dispatch({
-                    type: 'playback',
-                    playback: { ...draft.playback, [measure]: value },
-                  })
-                }
+            {NOTE_VOICES.map((voice) => (
+              <TitledSegmented
+                key={voice}
+                label={t('layout.voiceStem', { n: voice })}
+                value={draft.notation?.voiceStems?.[voice] ?? standardStem(voice)}
+                options={STEM_WAYS.map((way) => ({
+                  value: way,
+                  label: t(`layout.stemWays.${way}`),
+                }))}
+                onChange={(way) => setVoiceStem(voice, way)}
               />
             ))}
           </>,
         )}
         {fold(
-          'markPlacement',
-          `${number(layout.dynamicsDistance)} ${t('layout.units.spaces')}`,
-          <>{sliders(MARK_MEASURES)}</>,
+          'voiceRests',
+          t(`layout.voiceRestChoices.${layout.voiceRests}`),
+          <TitledSegmented
+            label={t('layout.groups.voiceRests')}
+            value={layout.voiceRests}
+            options={VOICE_RESTS.map((each) => ({
+              value: each,
+              label: t(`layout.voiceRestChoices.${each}`),
+            }))}
+            onChange={(voiceRests) => setRule({ voiceRests })}
+          />,
         )}
         {fold(
-          'tuplets',
-          `${t(`layout.tupletNumberChoices.${layout.tupletNumber}`)} · ${t(`layout.tupletBracketChoices.${layout.tupletBracket}`)}`,
-          <>
-            <span>{t('layout.tupletNumber')}</span>
-            <Choice
-              look="rows"
-              label={t('layout.tupletNumber')}
-              value={layout.tupletNumber}
-              options={TUPLET_NUMBERS.map((each) => ({
-                value: each,
-                label: t(`layout.tupletNumberChoices.${each}`),
-              }))}
-              onChange={(tupletNumber) => setRule({ tupletNumber })}
+          'multiRests',
+          layout.multiRests ? t('layout.on') : t('layout.off'),
+          <label className="flex min-h-12 items-center gap-4">
+            <span className="min-w-0 flex-1">{t('layout.gatherEmptyBars')}</span>
+            <Switch
+              checked={layout.multiRests}
+              onCheckedChange={(multiRests) => set({ multiRests })}
             />
-            <span>{t('layout.tupletBracket')}</span>
-            <Choice
-              look="rows"
-              label={t('layout.tupletBracket')}
-              value={layout.tupletBracket}
-              options={TUPLET_BRACKETS.map((each) => ({
-                value: each,
-                label: t(`layout.tupletBracketChoices.${each}`),
-              }))}
-              onChange={(tupletBracket) => setRule({ tupletBracket })}
-            />
-          </>,
+          </label>,
+        )}
+        {shown.kind === 'part'
+          ? null
+          : fold(
+              'condensing',
+              format?.condense === true ? t('layout.on') : t('layout.off'),
+              <>
+                <label className="flex min-h-12 items-center gap-4">
+                  <span className="min-w-0 flex-1">{t('layout.condense')}</span>
+                  <Switch
+                    checked={format?.condense === true}
+                    onCheckedChange={(condense) => set({ condense })}
+                  />
+                </label>
+                <p className="text-sm font-semibold text-muted-foreground">
+                  {t('layout.condensingGroups')}
+                </p>
+                {condenseGroupsOf(draft, format).length === 0 ? (
+                  <p className="text-muted-foreground">{t('layout.noCondensingGroups')}</p>
+                ) : (
+                  <ul className="flex flex-col">
+                    {condenseGroupsOf(draft, format).map((group) => (
+                      <li key={group.join(' ')} className="flex min-h-12 items-center">
+                        {list(group.map(nameOf))}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>,
+            )}
+        {fold(
+          'answers',
+          t(`layout.answerWays.${layout.answers}`),
+          <TitledSegmented
+            label={t('layout.answers')}
+            value={layout.answers}
+            options={ANSWER_WAYS.map((each) => ({
+              value: each,
+              label: t(`layout.answerWays.${each}`),
+            }))}
+            onChange={(answers) => set({ answers })}
+          />,
+        )}
+      </Group>
+      <Group title={t('layout.sets.notation')}>
+        {fold(
+          'pitch',
+          t(`layout.pitches.${layout.pitch}`),
+          <TitledSegmented
+            label={t('layout.groups.pitch')}
+            value={layout.pitch}
+            options={PITCHES.map((each) => ({ value: each, label: t(`layout.pitches.${each}`) }))}
+            onChange={(pitch) => set({ pitch })}
+          />,
         )}
         {fold(
           'accidentals',
@@ -1325,30 +1226,74 @@ export function LayoutPanel() {
           </>,
         )}
         {fold(
-          'barNumbers',
-          t(`layout.barNumberChoices.${layout.barNumbers}`),
+          'beams',
+          `${t(`layout.beamChoices.${layout.beams}`)} · ${t(`layout.beamRestChoices.${layout.beamRests}`)}`,
           <>
+            <span>{t('layout.beamGrouping')}</span>
             <Choice
               look="rows"
-              label={t('layout.groups.barNumbers')}
-              value={layout.barNumbers}
-              options={BAR_NUMBERINGS.map((each) => ({
+              label={t('layout.beamGrouping')}
+              value={layout.beams}
+              options={BEAM_GROUPINGS.map((each) => ({
                 value: each,
-                label: t(`layout.barNumberChoices.${each}`),
+                label: t(`layout.beamChoices.${each}`),
               }))}
-              onChange={(barNumbers) => set({ barNumbers })}
+              onChange={(beams) => setRule({ beams })}
             />
-            <TitledSegmented
-              label={t('layout.barNumberFrame')}
-              value={layout.barNumberFrame}
-              options={BAR_NUMBER_FRAMES.map((each) => ({
+            <span>{t('layout.beamRests')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.beamRests')}
+              value={layout.beamRests}
+              options={BEAM_RESTS.map((each) => ({
                 value: each,
-                label: t(`layout.barNumberFrameChoices.${each}`),
+                label: t(`layout.beamRestChoices.${each}`),
               }))}
-              onChange={(barNumberFrame) => set({ barNumberFrame })}
+              onChange={(beamRests) => setRule({ beamRests })}
+            />
+            <span>{t('layout.syncopations')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.syncopations')}
+              value={layout.syncopations}
+              options={SYNCOPATIONS.map((each) => ({
+                value: each,
+                label: t(`layout.syncopationChoices.${each}`),
+              }))}
+              onChange={(syncopations) => setRule({ syncopations })}
             />
           </>,
         )}
+        {fold(
+          'tuplets',
+          `${t(`layout.tupletNumberChoices.${layout.tupletNumber}`)} · ${t(`layout.tupletBracketChoices.${layout.tupletBracket}`)}`,
+          <>
+            <span>{t('layout.tupletNumber')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.tupletNumber')}
+              value={layout.tupletNumber}
+              options={TUPLET_NUMBERS.map((each) => ({
+                value: each,
+                label: t(`layout.tupletNumberChoices.${each}`),
+              }))}
+              onChange={(tupletNumber) => setRule({ tupletNumber })}
+            />
+            <span>{t('layout.tupletBracket')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.tupletBracket')}
+              value={layout.tupletBracket}
+              options={TUPLET_BRACKETS.map((each) => ({
+                value: each,
+                label: t(`layout.tupletBracketChoices.${each}`),
+              }))}
+              onChange={(tupletBracket) => setRule({ tupletBracket })}
+            />
+          </>,
+        )}
+      </Group>
+      <Group title={t('layout.sets.text')}>
         {fold(
           'chords',
           list(printedChords(layout.chordPrint)),
@@ -1434,7 +1379,75 @@ export function LayoutPanel() {
             onChange={(font) => set({ font })}
           />,
         )}
-      </div>
+      </Group>
+      <Group title={t('layout.sets.engraving')}>
+        {fold(
+          'engraving',
+          `${t(`layout.beamSlantChoices.${layout.beamSlant}`)} · ${t(`layout.slurCurvatureChoices.${layout.slurCurvature}`)}`,
+          <>
+            {sliders(LINE_MEASURES)}
+            <span>{t('layout.beamSlant')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.beamSlant')}
+              value={layout.beamSlant}
+              options={BEAM_SLANTS.map((each) => ({
+                value: each,
+                label: t(`layout.beamSlantChoices.${each}`),
+              }))}
+              onChange={(beamSlant) => setRule({ beamSlant })}
+            />
+            <span>{t('layout.slurCurvature')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.slurCurvature')}
+              value={layout.slurCurvature}
+              options={SLUR_CURVATURES.map((each) => ({
+                value: each,
+                label: t(`layout.slurCurvatureChoices.${each}`),
+              }))}
+              onChange={(slurCurvature) => setRule({ slurCurvature })}
+            />
+            <span>{t('layout.multiRestStyle')}</span>
+            <Choice
+              look="rows"
+              label={t('layout.multiRestStyle')}
+              value={layout.multiRestStyle}
+              options={MULTI_REST_STYLES.map((each) => ({
+                value: each,
+                label: t(`layout.multiRestStyleChoices.${each}`),
+              }))}
+              onChange={(multiRestStyle) => setRule({ multiRestStyle })}
+            />
+          </>,
+        )}
+        {fold(
+          'markPlacement',
+          `${number(layout.dynamicsDistance)} ${t('layout.units.spaces')}`,
+          <>{sliders(MARK_MEASURES)}</>,
+        )}
+        {fold(
+          'playback',
+          `${number(heard.dynamicRange)} ${t('layout.units.percent')}`,
+          <>
+            {PLAYBACK_MEASURES.map((measure) => (
+              <NumberSlider
+                key={measure}
+                label={t(`layout.playbackMeasures.${measure}`)}
+                unit={t('layout.units.percent')}
+                range={PLAYBACK_RANGE[measure]}
+                value={heard[measure]}
+                onChange={(value) =>
+                  actions.dispatch({
+                    type: 'playback',
+                    playback: { ...draft.playback, [measure]: value },
+                  })
+                }
+              />
+            ))}
+          </>,
+        )}
+      </Group>
       <div className={cn('flex gap-2', shown.kind !== 'score' && 'hidden')}>
         <Button variant="quiet" className="flex-1" disabled={isNewLayout} onClick={keepForNew}>
           {t('layout.useForNew')}

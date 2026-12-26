@@ -130,8 +130,7 @@ export function MovementsList() {
           )
         })}
         <Row
-          icon={Plus}
-          paint="plain"
+          lead={<Plus aria-hidden className="size-4" />}
           title={t('movements.new')}
           onClick={() => edit({ kind: 'add' })}
         />

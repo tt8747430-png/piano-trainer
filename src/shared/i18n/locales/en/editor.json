@@ -526,6 +526,13 @@
     },
     "stemsStandard": "Standard",
     "stemsChanged": "Set by voice",
+    "sets": {
+      "page": "Page and staves",
+      "voices": "Voices and rests",
+      "notation": "Notation",
+      "text": "Chords, lyrics and text",
+      "engraving": "Engraving and playback"
+    },
     "groups": {
       "pitch": "Pitch",
       "condensing": "Condensing",
