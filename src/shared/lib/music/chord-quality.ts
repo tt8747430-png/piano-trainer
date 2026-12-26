@@ -98,7 +98,7 @@ export const qualityWithIntervals = (
     )
   })
 
-export function chordRootSpelling(
+export function plainestRootSpelling(
   pc: PitchClass,
   intervals: readonly LabelledInterval[],
 ): SpelledNote {

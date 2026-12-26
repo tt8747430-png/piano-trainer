@@ -1,6 +1,6 @@
 import { builderParts, builtIntervals, partsOf, partsSuffix, type ChordParts } from './chord-parts'
 import {
-  chordRootSpelling,
+  plainestRootSpelling,
   qualityWithIntervals,
   tableIntervals,
   tableSuffix,
@@ -39,7 +39,7 @@ export function spellChord(root: SpelledNote, kind: ChordKind): Tone[] {
 }
 
 export const qualityRootSpelling = (pc: PitchClass, kind: ChordKind): SpelledNote =>
-  chordRootSpelling(pc, qualityIntervals(kind))
+  plainestRootSpelling(pc, qualityIntervals(kind))
 
 export const writtenSymbol = (
   chord: { readonly root: SpelledNote; readonly suffix: string },

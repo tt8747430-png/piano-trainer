@@ -18,7 +18,7 @@ import {
   placeChord,
   placeScale,
   qualityRootSpelling,
-  rootSpelling,
+  plainestRootSpelling,
   sameNote,
   scaleRootSpelling,
   skillOf,
@@ -256,7 +256,7 @@ function intervalRound(asks: Extract<Asks, { kind: 'intervals' }>, random: () =>
   const interval = pick(asks.intervals, random)
   const lowNote = asks.roots?.length
     ? pick(asks.roots, random)
-    : rootSpelling(pick(PITCH_CLASSES, random), false)
+    : plainestRootSpelling(pick(PITCH_CLASSES, random), [INTERVALS[interval]])
   const low = keyFrom(asks.drill === 'ear' ? EAR_LOW : MIDDLE_C, lowNote)
   const asked = intervalQuestion(
     interval,

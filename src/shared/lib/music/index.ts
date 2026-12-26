@@ -154,6 +154,7 @@ export {
   CHORD_FAMILIES,
   CHORD_QUALITIES,
   chordFamily,
+  plainestRootSpelling,
   qualitiesIn,
   qualityName,
   qualitySpellings,

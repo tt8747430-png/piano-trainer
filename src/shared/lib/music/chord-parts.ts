@@ -1,5 +1,5 @@
 import {
-  chordRootSpelling,
+  plainestRootSpelling,
   qualityWithIntervals,
   tableIntervalNames,
   tableSuffix,
@@ -326,7 +326,7 @@ export function buildChord(given: SpelledNote, parts: ChordParts): BuiltChord {
 }
 
 export const builtRootSpelling = (pc: PitchClass, parts: ChordParts): SpelledNote =>
-  chordRootSpelling(pc, builtIntervals(parts))
+  plainestRootSpelling(pc, builtIntervals(parts))
 
 const intervalsKey = (parts: ChordParts): string =>
   builtIntervals(parts)
