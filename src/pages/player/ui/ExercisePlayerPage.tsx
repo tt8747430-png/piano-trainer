@@ -116,6 +116,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           performance={performance}
           headings={NO_HEADINGS}
           current={player.practice.state.beatGroup}
+          clock={player.practice.clock}
           loop={player.loop}
           playing={playing}
           fingers={player.fingers}
