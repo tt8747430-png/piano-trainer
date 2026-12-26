@@ -35,7 +35,10 @@ export function Rail({
   return (
     <Tabs.Root value={value} orientation="vertical" className="contents">
       <nav aria-label={label} className="flex w-rail shrink-0 flex-col gap-1 py-2 line-e">
-        <Tabs.List aria-label={label} className="flex flex-col gap-1">
+        <Tabs.List
+          aria-label={label}
+          className="flex min-h-0 flex-col gap-1 overflow-y-auto scrollbar-none"
+        >
           {children}
         </Tabs.List>
         <span className="flex-1" />
@@ -49,7 +52,7 @@ export function Rail({
 const RailOpen = createContext<string | null>(null)
 
 const RAIL_BUTTON =
-  'mx-1 flex min-h-15 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 data-active:bg-rail-chosen'
+  'mx-1 flex h-15 min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 data-active:bg-rail-chosen'
 
 function RailFace({
   label,
@@ -123,10 +126,10 @@ const PANEL_PLACE = {
 } as const
 
 const PANEL_BODY = {
-  left: 'flex flex-col gap-4 overflow-y-auto',
-  right: 'flex flex-col gap-4 overflow-y-auto',
-  float: 'flex flex-col gap-4 overflow-y-auto',
-  max: 'block columns-[340px] gap-x-8 overflow-y-auto [&>div]:contents [&_fieldset]:contents [&_section]:mb-4 [&_section]:break-inside-avoid',
+  left: 'relative flex flex-col gap-4 overflow-y-auto',
+  right: 'relative flex flex-col gap-4 overflow-y-auto',
+  float: 'relative flex flex-col gap-4 overflow-y-auto',
+  max: 'relative block columns-[340px] gap-x-8 overflow-y-auto [&>div]:contents [&_fieldset]:contents [&_section]:mb-4 [&_section]:break-inside-avoid',
   bottom:
     'block columns-[340px] gap-x-8 overflow-x-auto overflow-y-hidden [column-fill:auto] [&>div]:contents [&_fieldset]:contents [&_section]:mb-4 [&_section]:break-inside-avoid',
 } as const
