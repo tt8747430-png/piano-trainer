@@ -51,7 +51,7 @@ const CODES: Readonly<Record<'treble' | 'bass' | 'recording', string>> = {
   bass: 'l',
   recording: 'r',
 }
-const TOKEN = /^(r|(?:u|l|t\d+)(?:v[1-4])?)([01])s([01])$/
+const TOKEN = /^(r|(?:u|l|t\d+)(?:v[1-4])?)([01h])s([01])$/
 
 const staffOfCode = (code: string): StaffId =>
   code === 'u' ? 'treble' : code === 'l' ? 'bass' : singleStaff(Number(code.slice(1)))
@@ -98,7 +98,7 @@ export function readStaves(param: string | undefined): PlayerStaves {
   return Object.fromEntries(
     tokens(param).map((token) => {
       const [, code = '', play, show] = TOKEN.exec(token) ?? []
-      return [idOf(code), { play: play === '1', show: show === '1' }]
+      return [idOf(code), { play: play !== '0', show: show === '1' }]
     }),
   )
 }
