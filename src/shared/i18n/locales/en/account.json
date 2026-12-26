@@ -5,6 +5,10 @@
   "or": "or",
   "google": "Continue with Google",
   "why": "Keep your songs and progress on all your devices.",
+  "stage": {
+    "label": "Piano",
+    "play": "The keys work. Play something."
+  },
   "offline": "You’re offline. Your account needs a connection.",
   "profile": {
     "badges": {

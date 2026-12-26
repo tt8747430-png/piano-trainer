@@ -5,13 +5,13 @@ import type { AdminCounts } from '../model/dialog-context'
 import { useTranslation } from 'react-i18next'
 import { useAccount } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
-import { cn } from '@/shared/lib'
+import { cn, hasTouch } from '@/shared/lib'
 import { SearchField } from '@/shared/ui'
 import type { SettingsPlace } from '../model/sections'
 import { AccountCard } from './AccountCard'
 import { AdminNav, AdminNavLink } from './AdminEntries'
 import { NAV_HEAD, NAV_ROW } from './nav-look'
-import { SETTINGS_GROUPS, useFoundSettings } from '@/features/find-settings'
+import { settingsGroupsFor, useFoundSettings } from '@/features/find-settings'
 import { NoSettingsFound } from './FoundSettings'
 
 function NavFound({ query, place }: { query: string; place: SettingsPlace | null }) {
@@ -79,7 +79,7 @@ export function SettingsNav({
       />
       {wanted ? null : <AccountCard current={place?.kind === 'account'} plain />}
       {wanted ? <NavFound query={query} place={place} /> : null}
-      {(wanted ? [] : SETTINGS_GROUPS).map((group) => (
+      {(wanted ? [] : settingsGroupsFor(hasTouch())).map((group) => (
         <section key={group.title} className="flex flex-col gap-0.5">
           <h3 className={NAV_HEAD}>{t(group.title)}</h3>
           {group.pages.map((page) => {

@@ -121,7 +121,6 @@ export { MidiButton } from './ui/MidiButton'
 export { MidiControl } from './ui/MidiControl'
 export { MidiAccessNotice } from './ui/MidiAccessNotice'
 
-export { MidiDeviceList } from './ui/MidiDeviceList'
 export { MidiKeyboardRows } from './ui/MidiKeyboardRows'
 export { MicrophoneRow } from './ui/MicrophoneRow'
 export type { MicrophoneInput } from './use-microphone'

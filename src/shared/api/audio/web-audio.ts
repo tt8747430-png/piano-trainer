@@ -1,4 +1,4 @@
-import { hasFinePointer } from '@/shared/lib/fine-pointer'
+import { hasFinePointer } from '@/shared/lib/pointers'
 import type { Midi } from '@/shared/lib/music'
 import { pageTicker, steadyTicker, type Ticker } from '@/shared/lib/ticker'
 import {

@@ -103,7 +103,7 @@ export { useForgetScreens, useUp } from './use-up'
 export { UpProvider } from './up-provider'
 export type { Up } from './up-context'
 export { useHiddenWhileReading } from './use-hidden-while-reading'
-export { hasFinePointer } from './fine-pointer'
+export { hasFinePointer, hasTouch } from './pointers'
 export {
   DARK_SCHEME,
   LANDSCAPE_PHONE,

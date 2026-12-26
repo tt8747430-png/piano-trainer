@@ -41,7 +41,6 @@ it('turns the MIDI keyboard on from its own page', async () => {
       </SettingsStoreProvider>
     </ServicesProvider>,
   )
-  await page.getByRole('button', { name: 'None, Keyboard' }).click({ timeout: 3000 })
-  await page.getByText('Any MIDI keyboard').click()
+  await page.getByRole('switch', { name: 'Listen to a MIDI keyboard' }).click({ timeout: 3000 })
   expect(connect).toHaveBeenCalledOnce()
 })

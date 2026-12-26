@@ -12,7 +12,7 @@ export function ChordFinderSettings({
   canForget: boolean
   onForget: () => () => void
 }) {
-  const { t } = useTranslation(['practice', 'settings'])
+  const { t } = useTranslation(['practice', 'settings', 'common'])
   const store = useSettingsStoreApi()
   const finder = useSettings(selectChordFinder)
   const midi = useMidiSummary()
@@ -67,7 +67,7 @@ export function ChordFinderSettings({
       <Group surface="fill">
         <Row
           as="select"
-          title={t('settings:pages.connectPiano')}
+          title={t('common:midi.label')}
           value={midi}
           render={<Link to="/settings/connect-piano" />}
         />

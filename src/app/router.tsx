@@ -390,32 +390,6 @@ const bluetoothRoute = createRoute({
   ...opensAsDialog,
   component: lazyRouteComponent(settingsScreens, 'BluetoothPage'),
 })
-const signInRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/account/sign-in',
-  component: lazyRouteComponent(settingsScreens, 'SignInPage'),
-})
-const signUpRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/account/create',
-  component: lazyRouteComponent(settingsScreens, 'SignUpPage'),
-})
-const forgotPasswordRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/account/forgot',
-  component: lazyRouteComponent(settingsScreens, 'ForgotPasswordPage'),
-})
-const newPasswordRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/account/new-password',
-  component: lazyRouteComponent(settingsScreens, 'NewPasswordPage'),
-})
-const authCallbackRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/auth/callback',
-  ...callbackSearch,
-  component: lazyRouteComponent(settingsScreens, 'AuthCallbackPage'),
-})
 const searchRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/search',
@@ -810,6 +784,37 @@ const fullScreenRoute = createRoute({
   component: FullScreenLayout,
   staticData: { fullScreen: true },
 })
+const signInRoute = createRoute({
+  getParentRoute: () => fullScreenRoute,
+  path: '/account/sign-in',
+  staticData: { edgeToEdge: true },
+  component: lazyRouteComponent(settingsScreens, 'SignInPage'),
+})
+const signUpRoute = createRoute({
+  getParentRoute: () => fullScreenRoute,
+  path: '/account/create',
+  staticData: { edgeToEdge: true },
+  component: lazyRouteComponent(settingsScreens, 'SignUpPage'),
+})
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => fullScreenRoute,
+  path: '/account/forgot',
+  staticData: { edgeToEdge: true },
+  component: lazyRouteComponent(settingsScreens, 'ForgotPasswordPage'),
+})
+const newPasswordRoute = createRoute({
+  getParentRoute: () => fullScreenRoute,
+  path: '/account/new-password',
+  staticData: { edgeToEdge: true },
+  component: lazyRouteComponent(settingsScreens, 'NewPasswordPage'),
+})
+const authCallbackRoute = createRoute({
+  getParentRoute: () => fullScreenRoute,
+  path: '/auth/callback',
+  ...callbackSearch,
+  staticData: { edgeToEdge: true },
+  component: lazyRouteComponent(settingsScreens, 'AuthCallbackPage'),
+})
 const restorePiece = restoreView(readPlayerSearch, PLAYER_KEPT)
 const restoreWalk = restoreView(readWalkSearch, WALK_KEPT)
 const restoreExercise = restoreView(readExerciseSearch, EXERCISE_KEPT)
@@ -966,11 +971,6 @@ const routeTree = rootRoute.addChildren([
     aboutRoute,
     midiSettingsRoute,
     bluetoothRoute,
-    signInRoute,
-    signUpRoute,
-    forgotPasswordRoute,
-    newPasswordRoute,
-    authCallbackRoute,
     searchRoute,
     songsRoute,
     sharedSongRoute,
@@ -1026,6 +1026,11 @@ const routeTree = rootRoute.addChildren([
     progressionPlayerRoute,
   ]),
   fullScreenRoute.addChildren([
+    signInRoute,
+    signUpRoute,
+    forgotPasswordRoute,
+    newPasswordRoute,
+    authCallbackRoute,
     playerRoute,
     exerciseRoute,
     editRoute,

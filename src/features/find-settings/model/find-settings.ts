@@ -2,7 +2,7 @@ import type { ParseKeys } from 'i18next'
 import { UserRound, type LucideIcon } from 'lucide-react'
 import { matchesQuery } from '@/shared/lib'
 import type { Paint } from '@/shared/ui'
-import { SETTINGS_GROUPS, type SettingsPageEntry } from './settings-pages'
+import { settingsGroupsFor, type SettingsPageEntry } from './settings-pages'
 
 export type SettingText = ParseKeys<['settings', 'common', 'account']>
 
@@ -24,7 +24,7 @@ export const SETTINGS_ON: Readonly<
   Record<SettingsPageEntry['to'] | '/settings/account', readonly SettingEntry[]>
 > = {
   '/settings/general': [
-    { label: 'settings:language.app', also: ['settings:language.en', 'settings:language.ru'] },
+    { label: 'settings:language.label', also: ['settings:language.en', 'settings:language.ru'] },
     { label: 'settings:notes.middleC', also: ['settings:notes.label'] },
     {
       label: 'settings:notes.naming',
@@ -35,12 +35,11 @@ export const SETTINGS_ON: Readonly<
       ],
     },
     { label: 'settings:goal.row', also: ['settings:goal.label'] },
-    { label: 'settings:pages.computerKeys' },
     { label: 'settings:about.update.label' },
   ],
   '/settings/appearance': [
     {
-      label: 'settings:theme.row',
+      label: 'settings:theme.label',
       also: ['settings:theme.system', 'settings:theme.light', 'settings:theme.dark'],
     },
     { label: 'settings:textSize.system' },
@@ -60,6 +59,7 @@ export const SETTINGS_ON: Readonly<
     { label: 'common:midi.soundFromApp' },
     { label: 'common:midiSettings.chordWindow.label' },
     { label: 'common:midiSettings.commands.label' },
+    { label: 'settings:pages.computerKeys' },
     { label: 'common:midiSettings.bluetooth.connect', to: '/settings/connect-piano/bluetooth' },
   ],
   '/settings/select-toolbar': [],
@@ -95,8 +95,8 @@ export interface SearchedPage {
   readonly settings: readonly SettingEntry[]
 }
 
-const SEARCHED: readonly SearchedPage[] = [
-  ...SETTINGS_GROUPS.flatMap(({ pages }) =>
+const searchedOn = (touch: boolean): readonly SearchedPage[] => [
+  ...settingsGroupsFor(touch).flatMap(({ pages }) =>
     pages.map(({ to, title, icon, paint }) => ({
       to,
       title: `settings:${title}` as const,
@@ -114,18 +114,23 @@ const SEARCHED: readonly SearchedPage[] = [
   },
 ]
 
-export const settingsOpenTo = (signedIn: boolean): readonly SearchedPage[] =>
-  SEARCHED.map((page) => ({
+export interface SettingsReader {
+  readonly signedIn: boolean
+  readonly touch: boolean
+}
+
+export const settingsOpenTo = ({ signedIn, touch }: SettingsReader): readonly SearchedPage[] =>
+  searchedOn(touch).map((page) => ({
     ...page,
     settings: page.settings.filter((setting) => signedIn || !setting.signedIn),
   }))
 
 export function findSettings(
   query: string,
-  signedIn: boolean,
+  reader: SettingsReader,
   read: (text: SettingText) => string,
 ): readonly SearchedPage[] {
-  return settingsOpenTo(signedIn).flatMap((page) => {
+  return settingsOpenTo(reader).flatMap((page) => {
     const settings = page.settings.filter(({ label, also = [] }) =>
       matchesQuery([label, ...also].map(read), query),
     )

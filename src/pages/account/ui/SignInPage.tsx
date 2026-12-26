@@ -7,7 +7,7 @@ import { FormField } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { emailProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
-import { ACCOUNT_LINK, AccountHead, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
+import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 import { SocialButtons } from './SocialButtons'
 
 export function SignInPage() {
@@ -28,9 +28,8 @@ export function SignInPage() {
     done: back,
   })
   return (
-    <AccountScreen title={t('signIn.title')}>
+    <AccountScreen title={t('signIn.title')} lead={t('why')}>
       <OfflineLine online={online} />
-      <AccountHead />
       <SocialButtons online={online} onProblem={setProblem} />
       <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
         <>
@@ -46,6 +45,7 @@ export function SignInPage() {
           <FormField
             label={t('password')}
             type="password"
+            name="password"
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}

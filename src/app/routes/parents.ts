@@ -123,11 +123,11 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
     up({ to: '/admin/$section', params: { section: 'texts' } }),
   '/shell/legal/privacy': toAbout,
   '/shell/legal/terms': toAbout,
-  '/shell/account/sign-in': accountUp,
-  '/shell/account/create': accountUp,
-  '/shell/account/forgot': accountUp,
-  '/shell/account/new-password': accountUp,
-  '/shell/auth/callback': accountUp,
+  '/full-screen/account/sign-in': accountUp,
+  '/full-screen/account/create': accountUp,
+  '/full-screen/account/forgot': accountUp,
+  '/full-screen/account/new-password': accountUp,
+  '/full-screen/auth/callback': accountUp,
 
   '/shell/songs/$pieceId': async (from) => {
     const { playlistOf } = await songs()

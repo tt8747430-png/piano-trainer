@@ -13,8 +13,8 @@ const reader = (words: unknown) => (text: string) => {
   if (typeof word !== 'string') throw new Error(`No words for ${text}`)
   return word
 }
-const found = (query: string, words: unknown = en, signedIn = true) =>
-  findSettings(query, signedIn, reader(words)).map(({ to, settings }) => [
+const found = (query: string, words: unknown = en, signedIn = true, touch = true) =>
+  findSettings(query, { signedIn, touch }, reader(words)).map(({ to, settings }) => [
     to,
     ...settings.map(({ label }) => label),
   ])
@@ -26,8 +26,8 @@ describe('searching the settings', () => {
   })
 
   it('finds a setting by one of its choices', () => {
-    expect(found('dark')).toEqual([['/settings/appearance', 'settings:theme.row']])
-    expect(found('тёмная', ru)).toEqual([['/settings/appearance', 'settings:theme.row']])
+    expect(found('dark')).toEqual([['/settings/appearance', 'settings:theme.label']])
+    expect(found('тёмная', ru)).toEqual([['/settings/appearance', 'settings:theme.label']])
   })
 
   it('finds a setting by the group it stands in', () => {
@@ -36,6 +36,7 @@ describe('searching the settings', () => {
 
   it('finds a page by its title', () => {
     expect(found('selection')).toEqual([['/settings/select-toolbar']])
+    expect(found('selection', en, true, false)).toEqual([])
   })
 
   it('leaves out what needs an account while signed out', () => {

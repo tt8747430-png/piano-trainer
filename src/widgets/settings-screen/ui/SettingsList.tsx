@@ -1,12 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { Suspense, useState } from 'react'
+import { hasTouch } from '@/shared/lib'
 import { useTranslation } from 'react-i18next'
 import { selectTheme, useSettings } from '@/entities/settings'
 import { useMidiSummary } from '@/features/playback'
 import { useAccount } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
 import { Group, Row, SearchField } from '@/shared/ui'
-import { SETTINGS_GROUPS, type SettingsPageEntry } from '@/features/find-settings'
+import { settingsGroupsFor, type SettingsPageEntry } from '@/features/find-settings'
 import { AccountCard } from './AccountCard'
 import { AdminRow } from './AdminEntries'
 import { FoundSettings } from './FoundSettings'
@@ -43,7 +44,7 @@ export function SettingsList() {
     <div className="flex flex-col gap-6">
       {search}
       <AccountCard />
-      {SETTINGS_GROUPS.map((group) => (
+      {settingsGroupsFor(hasTouch()).map((group) => (
         <Group key={group.title} title={t(group.title)}>
           {group.pages.map((page) => (
             <Row

@@ -253,8 +253,9 @@
     "unsupported": "This browser can’t connect a MIDI keyboard.",
     "off": "MIDI input is off.",
     "connectHow": "Plug in a keyboard by USB or pair it by Bluetooth, then press a key.",
-    "none": "None",
-    "soundFromApp": "Sound from the app"
+    "soundFromApp": "Play its sound here",
+    "listen": "Listen to a MIDI keyboard",
+    "soundDetail": "Turn off if your piano makes its own sound."
   },
   "microphone": {
     "label": "Microphone",
@@ -274,7 +275,7 @@
   },
   "midiSettings": {
     "timing": {
-      "label": "Timing offset",
+      "label": "Keyboard delay",
       "notSet": "Not set",
       "ms": "{{ms}} ms",
       "computer": "Computer keyboard",
@@ -282,50 +283,51 @@
       "keep": "Keep playing on each click",
       "count": "{{count}} of {{total}}",
       "range": "Your taps ranged from {{low}} to {{high}} ms",
-      "wide": "Your taps were far apart, so this offset is only close. Try again somewhere quieter, or with wired headphones.",
+      "wide": "Your taps were far apart, so this delay is only close. Try again somewhere quieter, or with wired headphones.",
       "retry": "Try again",
       "save": "Save",
-      "saved": "Timing offset saved"
+      "saved": "Keyboard delay saved",
+      "detail": "If you play in time but are marked late, measure it here."
     },
     "input": {
-      "label": "Input",
-      "suspend": "Suspend in the background",
-      "controllers": "Filter out controllers",
-      "softest": "Ignore notes softer than",
+      "label": "Your playing",
+      "suspend": "Pause when you leave the app",
+      "controllers": "Pedals only as buttons",
+      "softest": "Ignore light touches",
       "off": "Off",
       "softer": "Softer",
-      "louder": "Louder"
+      "louder": "Louder",
+      "suspendDetail": "Keys pressed while another tab or app is in front don’t count.",
+      "controllersDetail": "Pedals stop holding notes and only do the actions above.",
+      "softestDetail": "Notes softer than this don’t count. The loudest is 127."
     },
-    "sound": "Sound",
-    "chords": "Chords",
     "chordWindow": {
-      "label": "Chord detection",
-      "tight": "Tight",
+      "label": "Playing a chord together",
+      "tight": "Strict",
       "normal": "Normal",
-      "loose": "Loose"
+      "loose": "Relaxed",
+      "info": "How close together the keys must go down to count as one chord."
     },
     "commands": {
-      "label": "Commands",
+      "label": "Pedals and pads",
       "play": "Play or stop",
       "next": "Next bar",
       "previous": "Previous bar",
       "undo": "Undo",
-      "none": "None",
+      "none": "Not set",
       "listening": "Press a pedal or pad",
-      "controller": "CC {{controller}}"
+      "controller": "Controller {{controller}}",
+      "info": "Choose an action, then press the pedal or pad that should do it."
     },
     "unsupportedNote": "Web MIDI works in Chrome, Edge, Opera and Firefox on a computer or an Android phone. Safari, and every browser on an iPhone or iPad, has none.",
     "deniedNote": "Allow MIDI for this site in the browser’s site settings (the icon before the address), then choose a keyboard again.",
     "failedNote": "Close other apps that use the keyboard, then try again.",
     "devices": {
-      "label": "Keyboards",
       "any": "Any MIDI keyboard",
       "away": "Not connected",
-      "keys": "Keys",
-      "speaker": "Speaker"
+      "connected": "Connected"
     },
     "bluetooth": {
-      "label": "Bluetooth",
       "connect": "Connect by Bluetooth",
       "power": {
         "head": "Power.",
@@ -349,7 +351,7 @@
       },
       "back": {
         "head": "Back here.",
-        "text": "Press a key: its name appears next to Keyboard."
+        "text": "Press a key: its name appears under MIDI keyboard."
       }
     },
     "summary": {

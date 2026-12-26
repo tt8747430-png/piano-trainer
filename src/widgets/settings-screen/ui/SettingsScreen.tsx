@@ -8,7 +8,7 @@ import { settingsParentOf } from '../model/sections'
 
 const PARENT_TITLE = {
   '/settings/account': 'accountPage.title',
-  '/settings/connect-piano': 'pages.connectPiano',
+  '/settings/connect-piano': 'pages.keyboards',
   '/settings/general': 'pages.general',
   '/admin/groups': 'pages.adminGroups',
 } as const

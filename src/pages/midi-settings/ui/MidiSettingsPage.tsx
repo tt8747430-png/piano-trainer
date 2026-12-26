@@ -11,11 +11,13 @@ import {
 } from '@/entities/settings'
 import {
   MidiAccessNotice,
-  MidiDeviceList,
   MidiKeyboardRows,
+  TypingSwitch,
   useMidiLearn,
   setMidi,
 } from '@/features/playback'
+import { ShortcutsButton } from '@/features/shortcuts-help'
+import { hasFinePointer } from '@/shared/lib'
 import { Group, Choice, Row, Stepper } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { TimingOffset } from './TimingOffset'
@@ -23,7 +25,6 @@ import { TimingOffset } from './TimingOffset'
 export function MidiSettingsPage() {
   const { t } = useTranslation(['common', 'settings'])
   const store = useSettingsStoreApi()
-  const sound = useSettings((state) => selectMidi(state).sound)
   const suspend = useSettings((state) => selectMidi(state).suspend)
   const filterControllers = useSettings((state) => selectMidi(state).filterControllers)
   const softest = useSettings((state) => selectMidi(state).softest)
@@ -35,29 +36,33 @@ export function MidiSettingsPage() {
     }),
   )
   return (
-    <SettingsScreen title={t('settings:pages.connectPiano')}>
+    <SettingsScreen title={t('settings:pages.keyboards')}>
       <MidiAccessNotice />
-      <MidiKeyboardRows>
-        <MidiDeviceList />
+      <MidiKeyboardRows sound>
+        <Row
+          as="link"
+          title={t('midiSettings.bluetooth.connect')}
+          render={<Link to="/settings/connect-piano/bluetooth" />}
+        />
       </MidiKeyboardRows>
       <Group title={t('midiSettings.input.label')}>
-        <Row
-          as="switch"
-          setting="midi.suspend"
-          title={t('midiSettings.input.suspend')}
-          checked={suspend}
-          onCheckedChange={(next) => setMidi(store, { suspend: next })}
+        <Choice
+          field="under"
+          setting="midi.chordWindow"
+          label={t('midiSettings.chordWindow.label')}
+          info={t('midiSettings.chordWindow.info')}
+          value={chordWindow}
+          options={CHORD_WINDOWS.map((each) => ({
+            value: each,
+            label: t(`midiSettings.chordWindow.${each}`),
+          }))}
+          onChange={(next) => setMidi(store, { chordWindow: next })}
         />
-        <Row
-          as="switch"
-          setting="midi.filterControllers"
-          title={t('midiSettings.input.controllers')}
-          checked={filterControllers}
-          onCheckedChange={(next) => setMidi(store, { filterControllers: next })}
-        />
+        <TimingOffset />
         <Row
           as="static"
           title={t('midiSettings.input.softest')}
+          info={t('midiSettings.input.softestDetail')}
           setting="midi.softest"
           control={
             <Stepper
@@ -75,31 +80,16 @@ export function MidiSettingsPage() {
             />
           }
         />
-        <TimingOffset />
-      </Group>
-      <Group title={t('midiSettings.sound')}>
         <Row
           as="switch"
-          setting="midi.sound"
-          title={t('midi.soundFromApp')}
-          checked={sound}
-          onCheckedChange={(next) => setMidi(store, { sound: next })}
+          setting="midi.suspend"
+          title={t('midiSettings.input.suspend')}
+          description={t('midiSettings.input.suspendDetail')}
+          checked={suspend}
+          onCheckedChange={(next) => setMidi(store, { suspend: next })}
         />
       </Group>
-      <Group title={t('midiSettings.chords')}>
-        <Choice
-          field="under"
-          setting="midi.chordWindow"
-          label={t('midiSettings.chordWindow.label')}
-          value={chordWindow}
-          options={CHORD_WINDOWS.map((each) => ({
-            value: each,
-            label: t(`midiSettings.chordWindow.${each}`),
-          }))}
-          onChange={(next) => setMidi(store, { chordWindow: next })}
-        />
-      </Group>
-      <Group title={t('midiSettings.commands.label')}>
+      <Group title={t('midiSettings.commands.label')} info={t('midiSettings.commands.info')}>
         {MIDI_COMMANDS.map((command) => {
           const controller = commands[command]
           return (
@@ -122,14 +112,21 @@ export function MidiSettingsPage() {
             />
           )
         })}
-      </Group>
-      <Group title={t('midiSettings.bluetooth.label')}>
         <Row
-          as="link"
-          title={t('midiSettings.bluetooth.connect')}
-          render={<Link to="/settings/connect-piano/bluetooth" />}
+          as="switch"
+          setting="midi.filterControllers"
+          title={t('midiSettings.input.controllers')}
+          description={t('midiSettings.input.controllersDetail')}
+          checked={filterControllers}
+          onCheckedChange={(next) => setMidi(store, { filterControllers: next })}
         />
       </Group>
+      {hasFinePointer() ? (
+        <Group title={t('settings:pages.computerKeys')} info={t('keyboardSettings.typingInfo')}>
+          <TypingSwitch />
+          <ShortcutsButton />
+        </Group>
+      ) : null}
     </SettingsScreen>
   )
 }

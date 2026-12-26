@@ -8,7 +8,7 @@ import {
 } from '@/entities/settings'
 import { setSystemTextSize, setTheme } from '@/features/preferences'
 import { Group, Row } from '@/shared/ui'
-import { SettingsScreen, useSettingsDialog } from '@/widgets/settings-screen'
+import { SettingsScreen } from '@/widgets/settings-screen'
 import { AppearanceChoice } from './GeneralChoices'
 
 export function AppearancePage() {
@@ -16,11 +16,9 @@ export function AppearancePage() {
   const settings = useSettingsStoreApi()
   const theme = useSettings(selectTheme)
   const systemTextSize = useSettings(selectSystemTextSize)
-  const inDialog = useSettingsDialog() !== null
   const choice = (
     <AppearanceChoice
       label={t('theme.label')}
-      row={inDialog}
       value={theme}
       options={THEMES.map((value) => ({ value, label: t(`theme.${value}`) }))}
       onChange={(value) => setTheme(settings, value)}
@@ -28,13 +26,7 @@ export function AppearancePage() {
   )
   return (
     <SettingsScreen title={t('pages.appearance')}>
-      {inDialog ? (
-        <Group>
-          <Row as="static" title={t('theme.row')} setting="theme" control={<>{choice}</>} />
-        </Group>
-      ) : (
-        <div data-setting="theme">{choice}</div>
-      )}
+      <div data-setting="theme">{choice}</div>
       <Group>
         <Row
           as="switch"

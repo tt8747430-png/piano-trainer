@@ -1,3 +1,4 @@
+import { hasTouch } from '@/shared/lib'
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { archivedSongs, usePlaylistName, useLibraryLayout } from '@/entities/library'
@@ -96,7 +97,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         progressions,
         lessons,
         courses,
-        settings: settingsOpenTo(signedIn),
+        settings: settingsOpenTo({ signedIn, touch: hasTouch() }),
       }),
     [
       locale,

@@ -15,12 +15,11 @@
   },
   "language": {
     "label": "Язык",
-    "app": "Язык приложения",
     "en": "English",
     "ru": "Русский"
   },
   "notes": {
-    "label": "Ноты",
+    "label": "Как называются ноты",
     "middleC": "До первой октавы",
     "naming": "Названия нот",
     "namings": {
@@ -38,8 +37,7 @@
     "longer": "Больше"
   },
   "theme": {
-    "label": "Оформление",
-    "row": "Тема",
+    "label": "Тема",
     "system": "Системная",
     "light": "Светлая",
     "dark": "Тёмная"
@@ -62,7 +60,7 @@
     "general": "Основные",
     "appearance": "Оформление",
     "storage": "Хранилище и копии",
-    "connectPiano": "MIDI-клавиатура",
+    "keyboards": "Клавиатуры",
     "adminGroups": "Группы",
     "computerKeys": "Клавиатура компьютера",
     "selectionToolbar": "Панель выделения",

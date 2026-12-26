@@ -15,12 +15,11 @@
   },
   "language": {
     "label": "Language",
-    "app": "App language",
     "en": "English",
     "ru": "Русский"
   },
   "notes": {
-    "label": "Notes",
+    "label": "How notes are named",
     "middleC": "Middle C",
     "naming": "Note names",
     "namings": {
@@ -38,8 +37,7 @@
     "longer": "Longer goal"
   },
   "theme": {
-    "label": "Appearance",
-    "row": "Theme",
+    "label": "Theme",
     "system": "Match system",
     "light": "Light",
     "dark": "Dark"
@@ -62,7 +60,7 @@
     "general": "General",
     "appearance": "Appearance",
     "storage": "Storage and backup",
-    "connectPiano": "MIDI keyboard",
+    "keyboards": "Keyboards",
     "adminGroups": "Groups",
     "computerKeys": "Computer keyboard",
     "selectionToolbar": "Selection toolbar",

@@ -7,7 +7,7 @@ import { buttonVariants } from '@/shared/ui/primitives/button'
 import { AccountScreen } from './AccountScreen'
 
 export function AuthCallbackPage() {
-  const search = useSearch({ from: '/shell/auth/callback' })
+  const search = useSearch({ from: '/full-screen/auth/callback' })
   const { t } = useTranslation('account')
   const { auth } = useAccount()
   const navigate = useNavigate()

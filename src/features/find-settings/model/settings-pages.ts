@@ -27,7 +27,7 @@ export interface SettingsPageEntry {
     | 'pages.general'
     | 'pages.appearance'
     | 'pages.storage'
-    | 'pages.connectPiano'
+    | 'pages.keyboards'
     | 'pages.selectionToolbar'
     | 'pages.swipeActions'
     | 'pages.guide'
@@ -35,6 +35,7 @@ export interface SettingsPageEntry {
     | 'pages.about'
   readonly icon: LucideIcon
   readonly paint: Paint
+  readonly touchOnly?: true
   readonly under?: readonly AppPlace[]
 }
 
@@ -64,7 +65,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroupEntry[] = [
     pages: [
       {
         to: '/settings/connect-piano',
-        title: 'pages.connectPiano',
+        title: 'pages.keyboards',
         icon: Plug,
         paint: 'sky',
         under: ['/settings/connect-piano'],
@@ -79,12 +80,14 @@ export const SETTINGS_GROUPS: readonly SettingsGroupEntry[] = [
         title: 'pages.selectionToolbar',
         icon: SelectionBarIcon,
         paint: 'sky',
+        touchOnly: true,
       },
       {
         to: '/settings/swipe-actions',
         title: 'pages.swipeActions',
         icon: ArrowRightToLine,
         paint: 'sand',
+        touchOnly: true,
       },
     ],
   },
@@ -108,3 +111,9 @@ export const SETTINGS_GROUPS: readonly SettingsGroupEntry[] = [
     ],
   },
 ]
+
+export const settingsGroupsFor = (touch: boolean): readonly SettingsGroupEntry[] =>
+  SETTINGS_GROUPS.map((group) => ({
+    ...group,
+    pages: group.pages.filter((page) => touch || !page.touchOnly),
+  })).filter((group) => group.pages.length > 0)

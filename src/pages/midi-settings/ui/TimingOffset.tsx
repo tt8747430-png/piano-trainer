@@ -146,6 +146,7 @@ export function TimingOffset() {
         as="select"
         setting="midi.latency"
         title={title}
+        info={t('midiSettings.timing.detail')}
         value={offset === undefined ? t('midiSettings.timing.notSet') : ms(offset)}
         onClick={() => setOpen(true)}
       />

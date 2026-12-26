@@ -7,11 +7,9 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { TypingSwitch, setKeyboard } from '@/features/playback'
+import { setKeyboard } from '@/features/playback'
 import { setDailyGoal, setLocale } from '@/features/preferences'
-import { ShortcutsButton } from '@/features/shortcuts-help'
 import { LOCALES } from '@/shared/i18n'
-import { hasFinePointer } from '@/shared/lib'
 import { MIDDLE_C_NAMES, NOTE_NAMINGS } from '@/shared/lib/music'
 import { Group, Choice, Row, Stepper } from '@/shared/ui'
 import { SettingsScreen, UpdateRows, useSettingsDialog } from '@/widgets/settings-screen'
@@ -29,15 +27,15 @@ export function GeneralPage() {
   return (
     <SettingsScreen title={t('pages.general')}>
       {inDialog ? (
-        <Group title={t('language.label')}>
+        <Group>
           <Row
             as="static"
-            title={t('language.app')}
+            title={t('language.label')}
             setting="locale"
             control={
               <div className="w-60 shrink-0 py-1.5">
                 <Choice
-                  label={t('language.app')}
+                  label={t('language.label')}
                   value={locale}
                   options={languages}
                   onChange={(value) => setLocale(settings, value)}
@@ -134,12 +132,6 @@ export function GeneralPage() {
           }
         />
       </Group>
-      {hasFinePointer() ? (
-        <Group title={t('pages.computerKeys')} info={t('common:keyboardSettings.typingInfo')}>
-          <TypingSwitch />
-          <ShortcutsButton />
-        </Group>
-      ) : null}
       <Group title={t('about.update.label')}>
         <UpdateRows />
       </Group>
