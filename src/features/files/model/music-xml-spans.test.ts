@@ -74,6 +74,37 @@ describe('slurs and hairpins in MusicXML', () => {
     ])
   })
 
+  it('reads a slur in each hand at once when both carry the same number', () => {
+    const slur = (type: string) => `<notations><slur type="${type}" number="1"/></notations>`
+    const quarter = (step: string, staff: number, marks = '') =>
+      `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>1</duration><voice>${staff}</voice><type>quarter</type><staff>${staff}</staff>${marks}</note>`
+    const read = readMusicXml(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves></attributes>${quarter('C', 1)}${quarter('D', 1, slur('start'))}${quarter('E', 1, slur('stop'))}${quarter('F', 1)}<backup><duration>4</duration></backup>${quarter('G', 2, slur('start'))}${quarter('A', 2)}${quarter('B', 2)}${quarter('C', 2, slur('stop'))}</measure></part></score-partwise>`,
+    )
+    expect(
+      read.spans.map(({ staff, span }) => [
+        staff,
+        span.from / TICKS_PER_BEAT,
+        span.to / TICKS_PER_BEAT,
+      ]),
+    ).toEqual([
+      [0, 1, 2],
+      [1, 0, 3],
+    ])
+  })
+
+  it('starts a slur begun on a tied note at the first of the tie, and drops one that only doubles the tie', () => {
+    const slur = (type: string, number: number) => `<slur type="${type}" number="${number}"/>`
+    const quarter = (step: string, ties: string, slurs: string) =>
+      `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>1</duration>${ties}<voice>1</voice><type>quarter</type><notations>${slurs}</notations></note>`
+    const read = readMusicXml(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${quarter('C', '', '')}${quarter('D', '<tie type="start"/>', slur('start', 1))}${quarter('D', '<tie type="stop"/>', slur('stop', 1) + slur('start', 2))}${quarter('E', '', slur('stop', 2))}</measure></part></score-partwise>`,
+    )
+    expect(
+      read.spans.map(({ span }) => [span.from / TICKS_PER_BEAT, span.to / TICKS_PER_BEAT]),
+    ).toEqual([[1, 3]])
+  })
+
   it('keeps a hairpin that ends where no note starts', () => {
     const xml = musicXmlOf(
       {

@@ -1961,7 +1961,13 @@ function joinTies(notes: readonly Building[]): Building[] {
     const from = fromId === undefined ? undefined : open.get(fromId)
     if (n.tieStop && fromId !== undefined && from) {
       from.durationTicks += n.durationTicks
-      from.slurs.push(...n.slurs.filter((slur) => slur.type === 'stop'))
+      const doubles = (one: SlurFlag, other: SlurFlag) =>
+        one.type === 'start' && other.type === 'stop' && one.number === other.number
+      const begun = from.slurs
+      from.slurs = [
+        ...begun.filter((slur) => !n.slurs.some((each) => doubles(slur, each))),
+        ...n.slurs.filter((slur) => !begun.some((each) => doubles(each, slur))),
+      ]
       open.delete(fromId)
       if (n.tieStart) open.set(id, from)
       continue
@@ -2000,9 +2006,16 @@ function slursOf(
   for (const event of events) {
     const part = staves[event.staff]?.part ?? 0
     for (const flag of event.slurs.filter((each) => each.type === 'stop')) {
-      const id = `${part} ${flag.number}`
-      const from = open.get(id)
-      if (!from || from.event.tick >= event.tick) continue
+      const kind = `${part} ${flag.number} `
+      const own = [`${kind}${event.staff} ${event.voice} `, `${kind}${event.staff} `, kind]
+      const begun = [...open.keys()].filter(
+        (each) => (open.get(each)?.event.tick ?? 0) < event.tick,
+      )
+      const id = own
+        .map((start) => begun.findLast((each) => each.startsWith(start)))
+        .find((each) => each !== undefined)
+      const from = id === undefined ? undefined : open.get(id)
+      if (id === undefined || !from) continue
       open.delete(id)
       if (event.note) ends.add(event.note)
       spans.push({
@@ -2020,7 +2033,7 @@ function slursOf(
       })
     }
     for (const flag of event.slurs.filter((each) => each.type === 'start'))
-      open.set(`${part} ${flag.number}`, { event, flag })
+      open.set(`${part} ${flag.number} ${event.staff} ${event.voice} `, { event, flag })
   }
   return { spans, ends }
 }
