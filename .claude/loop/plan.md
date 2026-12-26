@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Pickers and menus by clicks
-- Reached: Suite clean on 16963ce18 (2815 passed): ready for main, waits only for the owner's yes. Chosen names hold in every key circle and note picker, with matching signatures; MusicXML, MIDI and MuseScore files checked in G flat. Queue empty
+- Reached: Suite clean on cec4fe37c (2820 passed): ready for main, waits only for the owner's yes. LIVE BUG fixed only on develop: the Scale exercise crashes on main in A flat, B flat and B major and over 3 or 4 octaves. All 20 exercises open in five unusual keys. Queue empty
 - Checklist: Load lesson texts later
 - Steps: Map who reads lesson texts (0%); Split titles from texts in the content (0%); Fetch texts where they are read (0%); Keep lessons readable offline (0%); Measure and test (100%)
 
