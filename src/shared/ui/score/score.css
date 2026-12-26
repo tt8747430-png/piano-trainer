@@ -11,6 +11,10 @@
 [data-slot='score'] :is(use, path, polygon, rect, ellipse) {
   fill: currentColor;
 }
+[data-slot='score'] defs path {
+  fill: inherit !important;
+  stroke: inherit !important;
+}
 [data-slot='score'] g.mNum {
   display: none;
 }
