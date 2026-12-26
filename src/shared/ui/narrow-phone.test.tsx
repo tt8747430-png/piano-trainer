@@ -334,3 +334,51 @@ it('wraps a long title inside its button', async () => {
   const link = page.getByRole('link').element()
   expect(link.scrollWidth).toBeLessThanOrEqual(link.clientWidth)
 })
+
+function wordsPastTheEdge(width: number): string[] {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const past: string[] = []
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    const { right, width: wide } = range.getBoundingClientRect()
+    if (wide > 1 && right > width) past.push(node.textContent ?? '')
+  }
+  return past
+}
+
+it('wraps the long names of a list when letters are twice as big', async () => {
+  await show(
+    LETTERS_TWICE_AS_BIG,
+    <Picker
+      label="Scale"
+      value="major"
+      options={[
+        { value: 'major', label: 'Major' },
+        { value: 'half-whole', label: 'Diminished (half-whole), eight notes' },
+      ]}
+      onChange={nothing}
+    />,
+  )
+  await page.getByText('Major').first().click()
+  await expect.element(page.getByRole('option').nth(1)).toBeVisible()
+  await expect.poll(() => wordsPastTheEdge(LETTERS_TWICE_AS_BIG)).toEqual([])
+})
+
+it('keeps a switch clear of its long name and its info button when letters are twice as big', async () => {
+  await size(LETTERS_TWICE_AS_BIG)
+  await render(
+    <div style={{ width: 169 }}>
+      <Row
+        as="switch"
+        title="Advance automatically"
+        info="After a right answer"
+        checked
+        onCheckedChange={nothing}
+      />
+    </div>,
+  )
+  const name = page.getByRole('button').element().getBoundingClientRect()
+  const control = page.getByRole('switch').element().getBoundingClientRect()
+  expect(control.top >= name.bottom || control.left >= name.right).toBe(true)
+})
