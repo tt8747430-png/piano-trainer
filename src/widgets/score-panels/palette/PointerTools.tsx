@@ -14,7 +14,7 @@ export function PointerTools({ hand, onHand }: { hand: boolean; onHand: (hand: b
         tipSide="top"
         pressed={!hand}
         onClick={() => onHand(false)}
-        className={cn(ACTION_BUTTON, 'text-foreground aria-pressed:bg-chosen')}
+        className={cn(ACTION_BUTTON, 'text-foreground')}
       >
         <MousePointer2 aria-hidden />
       </ToolKey>
@@ -24,7 +24,7 @@ export function PointerTools({ hand, onHand }: { hand: boolean; onHand: (hand: b
         tipSide="top"
         pressed={hand}
         onClick={() => onHand(true)}
-        className={cn(ACTION_BUTTON, 'text-foreground aria-pressed:bg-chosen')}
+        className={cn(ACTION_BUTTON, 'text-foreground')}
       >
         <Hand aria-hidden />
       </ToolKey>

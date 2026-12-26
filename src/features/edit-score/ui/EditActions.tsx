@@ -20,7 +20,7 @@ import { useScoreEditorContext } from '../model/editor-context'
 import { useCommand, useCommandLabel } from '../model/use-command'
 
 export const ACTION_BUTTON =
-  'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 shadow-none hover:bg-muted active:scale-100 aria-pressed:text-primary-deep [&_svg]:size-5.5'
+  'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 shadow-none hover:bg-muted active:scale-100 aria-pressed:bg-chosen aria-pressed:text-foreground [&_svg]:size-5.5'
 
 export function Sep() {
   return <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
