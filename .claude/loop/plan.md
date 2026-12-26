@@ -10,12 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [main-merge] waits for the owner's yes
-- Reached: Slurs that end in another voice survive a MusicXML export (514faf6cd); comparing every other field of all 156 songs through the export and import; full suites run again right before the merge; the merge waits for the owner's yes
+- Reached: MuseScore files checked in the real MuseScore 4; opening our MusicXML in Dorico 6 and Sibelius waits for macOS Screen Recording permission for the Claude app (the owner accepted, the switch is off); meanwhile reading scores saved by Dorico and Sibelius; the merge waits for the owner's yes
 - Checklist: Fix what the videos show
 - Steps: Fix tooltips, 3D views and Explore (100%); Redo the left bar and All songs (100%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (100%); Check and improve every song's fingering (100%); Release everything to main (93%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-26; local session) "continue" + "i accept" (Sent while the permission window for opening Dorico and Sibelius was up. Read as: yes to opening those two apps. Not read as the yes for the merge to main; asked again.)
 - [ ] (owner, 2026-12-26; local session) "you can check also the dorico or Sibelius also" (Sent while the MuseScore and MusicXML files were being compared. Read as: check our exported files, and how these things are done, against Dorico and Sibelius too.)
 - [ ] (owner, 2026-12-26; local session) "report what have you done the last 8 hours" (Answered: 161 commits, by area; the review under way; asked again for the merge.)
 - [ ] (owner, 2026-12-26; local session) "does it move the middle? … freely … like all directions?" (Answered: yes, after a fix it follows the pointer in every direction.)
