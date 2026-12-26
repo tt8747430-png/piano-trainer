@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Small laptop window: Learn's first card holds its button, the songs list has room for composers; sideways phone clean. 52fb2552c is suite clean; three layout commits since
+- Reached: 70 pages swept at phone and small laptop size; page titles one size on every phone, chord controls fit. Suite running on this head; then main waits only for the owner's yes
 - Checklist: Rework bars, keyboard and loading
 - Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (85%)
 
