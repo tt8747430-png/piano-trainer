@@ -112,7 +112,15 @@ export {
   verseText,
 } from './model/lyrics'
 export { type Line } from './model/lines'
-export { beamedAs, beamMarked, flagApplies, flaggedAs, headOf, type NoteFlag } from './model/stems'
+export {
+  beamedAs,
+  beamMarked,
+  flagApplies,
+  flaggedAs,
+  headOf,
+  stemTickAt,
+  type NoteFlag,
+} from './model/stems'
 export { chosenSpans, spanFlagApplies, spanFlaggedAs } from './model/span-flags'
 export { SPAN_FLAGS, type SpanFlag } from './model/spans'
 export { passesLimited, playedOnPass } from './model/passes'

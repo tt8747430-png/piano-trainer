@@ -600,7 +600,9 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
           mark: {
             ...mark,
             tick: stretched.tick,
-            ...(mark.to !== undefined && action.end === 'end' ? { to: action.to } : {}),
+            ...(mark.to !== undefined && action.end === 'end'
+              ? { to: stretched.draft === before ? (action.until ?? mark.to) : action.to }
+              : {}),
           },
           caret: action.to,
           layer: mark.layer,

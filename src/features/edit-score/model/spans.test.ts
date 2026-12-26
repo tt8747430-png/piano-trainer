@@ -89,6 +89,26 @@ describe('slurs and hairpins in the editor', () => {
     expect(spans(store)).toEqual([two[0]])
   })
 
+  it('keeps hold of the shorter slur when its end is dragged back onto the start', () => {
+    const two = [
+      { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '3' } },
+      { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '2' } },
+    ] as const
+    const store = createEditorStore(
+      readDraft({ ...MUSIC, staves: [{ notes: 'C5/1 D5/1 E5/1 F5/1 | G5/2 r/2', spans: two }] }),
+      () => undefined,
+    )
+    const until = 2 * BEAT
+    store.dispatch({
+      type: 'chooseMark',
+      mark: { layer: 'staff0', tick: 0, kind: 'slur', to: until },
+    })
+    store.dispatch({ type: 'stretchMark', from: 0, until, end: 'end', to: BEAT })
+    store.dispatch({ type: 'stretchMark', from: 0, until, end: 'end', to: 0, joins: true })
+    store.dispatch({ type: 'delete' })
+    expect(spans(store)).toEqual([two[0]])
+  })
+
   it('nests a slur inside another and draws a hairpin across the barline', () => {
     const store = opened()
     chosen(store, 0, 3)

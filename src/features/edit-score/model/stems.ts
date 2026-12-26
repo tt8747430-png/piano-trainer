@@ -1,6 +1,7 @@
 import {
   barTicks,
   LETTERS,
+  NOTE_VOICES,
   ON_THE_NOTE,
   TICKS_PER_BEAT,
   topLineStep,
@@ -194,19 +195,35 @@ export function beamNotes(
   )
 }
 
+export function stemTickAt(draft: Draft, layer: NoteLayer, tick: Tick): Tick {
+  const notes = notesOf(draft, layer)
+  const sounding = notes.filter((n) => n.startTick <= tick && tick < n.startTick + n.durationTicks)
+  return sounding.length > 0 ? Math.max(...sounding.map((n) => n.startTick)) : tick
+}
+
 const EIGHTH = TICKS_PER_BEAT / 2
 
 export function beamedAsEighths(draft: Draft, layer: NoteLayer, first: Tick, last: Tick): Draft {
+  const notes = notesOf(draft, layer)
+  const voice = NOTE_VOICES.find((each) =>
+    [first, last].every((tick) => notes.some((n) => n.startTick === tick && voiceOf(n) === each)),
+  )
+  if (voice === undefined) return draft
   const second = first + EIGHTH
+  const alone = withNotes(
+    draft,
+    layer,
+    notes.filter((n) => voiceOf(n) === voice),
+  )
   const pulled =
-    last === second ? draft : movedByGrid(draft, layer, { from: last, to: last + 1 }, second - last)
+    last === second ? alone : movedByGrid(alone, layer, { from: last, to: last + 1 }, second - last)
   if (pulled === null) return draft
   const eighths = notesOf(pulled, layer).map((n) => {
     if (n.startTick !== first && n.startTick !== second) return n
     const short = { ...n, durationTicks: Math.min(n.durationTicks, EIGHTH) }
     return n.startTick === second ? withNoteMark(short, 'beam', 'join') : short
   })
-  return withNotes(pulled, layer, eighths)
+  return withNotes(pulled, layer, [...eighths, ...notes.filter((n) => voiceOf(n) !== voice)])
 }
 
 export function slashNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {

@@ -29,6 +29,7 @@ import {
   movedLayout,
   useEditorState,
   useScoreEditorContext,
+  stemTickAt,
 } from '@/features/edit-score'
 import { useCallback, useMemo } from 'react'
 import {
@@ -302,14 +303,11 @@ export function EditorSheet({
   )
   const onBeam = useCallback(
     (to: NoteLayer, from: Tick, last: Tick | null) => {
-      const notes = notesOf(store.getState().draft, to)
-      const heardAt = (tick: Tick) =>
-        notes.find((n) => n.startTick <= tick && tick < n.startTick + n.durationTicks)?.startTick ??
-        tick
-      const first = heardAt(from)
+      const { draft } = store.getState()
+      const first = stemTickAt(draft, to, from)
+      const second = last === null ? first : stemTickAt(draft, to, last)
       dispatch({ type: 'place', tick: first, layer: to, extend: false })
-      if (last !== null && heardAt(last) !== first)
-        dispatch({ type: 'place', tick: heardAt(last), layer: to, extend: true })
+      if (second !== first) dispatch({ type: 'place', tick: second, layer: to, extend: true })
       dispatch({ type: 'beam', beam: last === null ? 'break' : 'join' })
     },
     [dispatch, store],
