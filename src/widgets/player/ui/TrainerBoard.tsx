@@ -297,7 +297,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
           <LiveKeyboard
             range={round}
-            inView={result ? rangeOf(targetKeys(question)) : undefined}
+            inView={rangeOf(result ? targetKeys(question) : [...(lit ?? marks?.keys() ?? [])])}
             height={laptop ? LAPTOP_KEYS_PX[short ? 'short' : 'tall'] : undefined}
             selected={
               choosing || (pressing && question.mode === 'key-degrees')

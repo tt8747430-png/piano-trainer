@@ -6,7 +6,7 @@ import type { Question, TrainerRun } from '@/features/trainer'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady, i18n } from '@/shared/i18n'
-import { midi, parseNoteName } from '@/shared/lib/music'
+import { midi, parseNoteName, spellChord } from '@/shared/lib/music'
 import { keyNamed } from '@/shared/lib/music/testing'
 import { ServicesProvider } from '@/shared/lib/services'
 import '@/styles/index.css'
@@ -43,7 +43,7 @@ const signature = (tonic: string, answer: string): Question => ({
 
 const nothing = () => undefined
 
-const board = async (
+const boardOf = (
   question: Question,
   result: TrainerRun['round']['result'] = null,
   selected: TrainerRun['round']['selected'] = [],
@@ -73,7 +73,7 @@ const board = async (
     hear: nothing,
     hearing: false,
   }
-  await render(
+  return (
     <ServicesProvider
       services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
     >
@@ -83,9 +83,14 @@ const board = async (
           asks={{ kind: 'scales', kinds: ['major', 'natural'], descending: false }}
         />
       </SettingsStoreProvider>
-    </ServicesProvider>,
+    </ServicesProvider>
   )
+}
+
+const board = async (...round: Parameters<typeof boardOf>) => {
+  const shown = await render(boardOf(...round))
   await expect.element(page.getByRole('heading', { level: 2 })).toBeVisible()
+  return shown
 }
 
 const asked = async (result: TrainerRun['round']['result']) => {
@@ -268,5 +273,34 @@ describe('in Russian', () => {
     expect(page.getByRole('heading', { level: 2 }).element().textContent).toContain(
       'си\u2060-\u2060бемоль',
     )
+  })
+})
+
+describe('the keys a question lights', () => {
+  const size = { width: window.innerWidth, height: window.innerHeight }
+  beforeEach(() => page.viewport(390, 844))
+  afterEach(() => page.viewport(size.width, size.height))
+
+  const major = (name: string): Question => ({
+    mode: 'name-chord',
+    root: noteNamed(name),
+    quality: 'maj',
+    symbol: name,
+    tones: spellChord(noteNamed(name), 'maj'),
+    inversion: null,
+    options: [name, `${name}m`],
+    heard: false,
+    arpeggio: false,
+  })
+
+  it('are all in view before it is answered, in every round', async () => {
+    const { rerender } = await board(major('F'))
+    await rerender(boardOf(major('G')))
+    const top = page.getByRole('button', { name: 'D5' }).element()
+    let keyboard = top.parentElement
+    while (keyboard && keyboard.scrollWidth <= keyboard.clientWidth)
+      keyboard = keyboard.parentElement
+    const edge = keyboard?.getBoundingClientRect().right ?? 0
+    await expect.poll(() => top.getBoundingClientRect().right).toBeLessThanOrEqual(edge)
   })
 })

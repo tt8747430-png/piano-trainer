@@ -53,11 +53,16 @@ export function useKeyboardScroll(
     opened.current = true
     if (now.scrollWidth <= now.clientWidth) return
     const fits = ((span.right - span.left) / 100) * now.scrollWidth <= now.clientWidth + 1
-    const left =
-      inView && !fits
-        ? onWhiteEdge(now, keys, scrollToShow(now, spanOf(keys, inView)))
-        : scrollToCentre(now, (span.left + span.right) / 200)
-    element.scrollTo({ left, behavior })
+    if (inView && !fits) {
+      const left = onWhiteEdge(now, keys, scrollToShow(now, spanOf(keys, inView)))
+      element.scrollTo({ left, behavior })
+      return
+    }
+    const centre = scrollToCentre(now, (span.left + span.right) / 200)
+    const shown = inView
+      ? scrollToReveal({ ...now, scrollLeft: centre }, spanOf(keys, inView))
+      : null
+    element.scrollTo({ left: shown ?? centre, behavior })
   })
 
   useLayoutEffect(() => {
