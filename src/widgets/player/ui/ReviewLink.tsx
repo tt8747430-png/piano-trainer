@@ -2,26 +2,12 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import type { Question } from '@/features/trainer'
 import { qualityParams } from '@/shared/lib'
-import { keyParam, noteParam } from '@/shared/lib/music'
+import { keyParam, noteParam, type Key } from '@/shared/lib/music'
 
-export function ReviewLink({
-  question,
-  ...props
-}: {
-  question: Question
-  className?: string
-  children?: ReactNode
-}) {
+export function ReviewLink({ question, ...props }: LinkProps & { question: Question }) {
   switch (question.mode) {
     case 'build-chord':
-      if (question.cadence)
-        return (
-          <Link
-            to="/practice/progressions/line"
-            search={{ key: keyParam(question.cadence.key) }}
-            {...props}
-          />
-        )
+      if (question.cadence) return cadenceLink(question.cadence, props)
       return chordLink(question, props)
     case 'name-chord':
     case 'chord-card':
@@ -58,31 +44,43 @@ export function ReviewLink({
         />
       )
     case 'name-progression':
-      return (
-        <Link
-          to="/practice/progressions/line"
-          search={{ key: keyParam(question.key), p: question.line }}
-          {...props}
-        />
-      )
+      return lineLink(question.key, [question.line], props)
     case 'chord-role':
+      return lineLink(question.key, [question.key.minor ? 'i' : 'I', question.numeral], props)
     case 'name-cadence':
     case 'cadence-card':
-      return (
-        <Link
-          to="/practice/progressions/line"
-          search={{ key: keyParam(question.key) }}
-          {...props}
-        />
-      )
+      return cadenceLink(question, props)
     case 'read-note':
       return null
   }
 }
 
+interface LinkProps {
+  className?: string
+  children?: ReactNode
+}
+
+const lineLink = (key: Key, numerals: readonly string[], props: LinkProps) => (
+  <Link
+    to="/practice/progressions/line"
+    search={{ key: keyParam(key), p: numerals.join(' ') }}
+    {...props}
+  />
+)
+
+const cadenceLink = (
+  { key, voicing }: Pick<Extract<Question, { mode: 'name-cadence' }>, 'key' | 'voicing'>,
+  props: LinkProps,
+) =>
+  lineLink(
+    key,
+    [voicing.tonic, ...voicing.chords].map((chord) => chord.numeral),
+    props,
+  )
+
 function chordLink(
   question: Extract<Question, { mode: 'build-chord' | 'name-chord' | 'chord-card' }>,
-  props: { className?: string; children?: ReactNode },
+  props: LinkProps,
 ) {
   return (
     <Link
