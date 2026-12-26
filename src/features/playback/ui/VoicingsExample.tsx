@@ -83,11 +83,12 @@ export function VoicingsExample({
       >
         <FittedRow>
           <div className="flex flex-col items-start gap-2">
-            {lines.map(({ from, music, score }) => (
+            {lines.map(({ from, music, score, staff }) => (
               <TappableStaff
                 key={from}
                 music={music}
                 score={score}
+                staff={staff}
                 firstBar={from + 1}
                 tempo={STAFF_TEMPO}
                 voices={satb ? VOICES : undefined}
