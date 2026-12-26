@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toast } from './primitives/toast'
-import { sayUndo } from './say'
+import { say, sayUndo, sayWhile } from './say'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -24,5 +24,17 @@ describe('sayUndo', () => {
     sayUndo('Deleted', null)
     sayUndo('Deleted', undefined)
     expect(add).not.toHaveBeenCalled()
+  })
+})
+
+describe('say', () => {
+  it('ends the waiting line it takes the place of', () => {
+    const add = vi.spyOn(toast, 'add')
+    sayWhile('Exporting…')
+    const waiting: unknown = add.mock.results.at(-1)?.value
+    say('Exported')
+    const [shown] = add.mock.calls.at(-1) ?? []
+    expect(shown?.id).toBe(waiting)
+    expect(shown?.type).toBe('said')
   })
 })

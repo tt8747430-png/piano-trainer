@@ -11,6 +11,7 @@ export function say(line: string, action?: { label: string; onClick: () => void 
   const id = toast.add({
     ...(after ? { id: after } : {}),
     title: line,
+    type: 'said',
     timeout: TOAST_MS,
     priority: 'low',
     actionProps: action
