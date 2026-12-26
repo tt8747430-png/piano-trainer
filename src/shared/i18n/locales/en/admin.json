@@ -54,7 +54,6 @@
   "failedLine": "Try again in a moment.",
   "refusedTitle": "The server declined",
   "refusedLine": "Your account may no longer have administrator access.",
-  "notAdmin": "Administration requires an administrator account",
   "accounts": {
     "search": "Search by name or email",
     "none": "No accounts yet.",

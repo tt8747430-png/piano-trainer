@@ -17,6 +17,7 @@ export const PRECACHED_FILES = {
   globIgnores: [
     '**/apple-splash-*.png',
     '**/SourceEditor-*.js',
+    '**/admin-????????.js',
     ...[SAMPLE_SETS.piano, ...CHOSEN_SAMPLE_SETS].map((set) => `${SAMPLES}${set}/**/*.m4a`),
   ],
 }

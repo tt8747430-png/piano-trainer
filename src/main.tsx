@@ -56,7 +56,12 @@ for (const [thrown, path] of early.splice(0)) errors.report(thrown, path)
 await localeReady(stores.settings.getState().locale)
 const content = createContent()
 const repositories = createRepositories(stores, content)
-const router = createAppRouter({ ...stores, ...repositories, content })
+const auth = createAuth(backend)
+const signedIn = () => {
+  firstScreenShown()
+  return auth.current()
+}
+const router = createAppRouter({ ...stores, ...repositories, content, signedIn })
 const shown = router.subscribe('onResolved', () => {
   shown()
   setTimeout(firstScreenShown, AFTER_FIRST_SCREEN_MS)
@@ -72,7 +77,7 @@ createRoot(rootElement).render(
       stores={stores}
       repositories={repositories}
       services={createServices()}
-      auth={createAuth(backend)}
+      auth={auth}
       sync={sync}
       publicLibrary={createPublicLibrary(backend)}
       profile={createProfile(backend)}

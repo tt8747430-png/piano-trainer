@@ -1,7 +1,5 @@
 import { useMemo, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAccount } from '@/shared/lib/account'
-import { NotOpen } from '@/shared/ui'
 import {
   isAdminSection,
   SettingsScreen,
@@ -49,14 +47,13 @@ const OWN_SCREEN: ReadonlySet<AdminSection> = new Set(['groups', 'flags'])
 
 export function AdminSectionPage() {
   const { t } = useTranslation('admin')
-  const { account } = useAccount()
   const [name = '', item] = useSettingsPath()
     .replace(/^\/admin\//, '')
     .split('/')
   const section: AdminSection = isAdminSection(name) ? name : 'overview'
   const dialog = useSettingsDialog()
-  const counts = dialog && account?.role === 'admin' ? <NavCounts /> : null
-  if (section === 'groups' && item && account?.role === 'admin')
+  const counts = dialog ? <NavCounts /> : null
+  if (section === 'groups' && item)
     return (
       <>
         {counts}
@@ -64,7 +61,7 @@ export function AdminSectionPage() {
       </>
     )
   const Section = SECTIONS[section]
-  if (OWN_SCREEN.has(section) && account?.role === 'admin')
+  if (OWN_SCREEN.has(section))
     return (
       <>
         {counts}
@@ -74,7 +71,7 @@ export function AdminSectionPage() {
   return (
     <SettingsScreen title={t(`sections.${section}`)}>
       {counts}
-      {account?.role === 'admin' ? <Section /> : <NotOpen kind="admins" line={t('notAdmin')} />}
+      <Section />
     </SettingsScreen>
   )
 }

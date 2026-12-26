@@ -1,11 +1,10 @@
-import { CircleAlert, LoaderCircle, Lock, Pencil, WifiOff } from 'lucide-react'
+import { CircleAlert, LoaderCircle, Pencil, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Said } from './Said'
 
 const WHY_ICONS = {
   editors: Pencil,
-  admins: Lock,
   opening: LoaderCircle,
   offline: WifiOff,
   failed: CircleAlert,

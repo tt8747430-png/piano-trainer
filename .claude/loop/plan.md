@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [tablet-sheets] Every sheet and menu on a tablet
-- Reached: tablet sweep pushed; next: open every sheet and menu
-- Checklist: Open every sheet on a tablet
-- Steps: Open and photograph every sheet (0%); Fix what is covered or cut (0%); Commit the fixes (0%)
+- Item: [admin-hidden] Admin pages hidden from non-admins
+- Reached: approved; reading the admin route and page
+- Checklist: Hide the admin pages
+- Steps: Answer non-admins with page not found (0%); Keep admin code out of the offline cache (0%); Test and commit (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -57,7 +57,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-19; local session) "And it's not very clear what this means. Конец системы" (Fixed: «строка» for a system app-wide in ru; glossary-ru updated.)
 - [ ] (owner, 2026-12-19; local session) "Also, report your progress and how much is left until you get to the T9." (Answered: ~29%; T9 after step 7 (running), 8, 9, T8b ≈ 1.5-2 days.)
 - [ ] (owner, 2026-12-19; local session) "With that refactoring, you forgot to also fix the keys for the JSON files. Here, you refactored the head notes with covers, but the key you left is a legacy leftover. \"quavers\": \"Eighth notes\"," / "And check also the other ones." (Plan: [i18n-keys] rename every key whose name keeps a term the glossaries replaced, and the code values behind dynamic keys, in the same pass.)
-- [ ] (owner, 2026-12-19; local session) "And also record the thing with the user typing a URL, like something like an admin root, and then you give the pop-up with \"Admin, you don't have access to this.\" Why do you even give this? The user doesn't need it, can't, and is not allowed to have access to this, completely. Make a more secure way, or research how other apps do this with these admin panels and something like this. Record this as later refactoring or improvement. so that it doesn't block our plan" (Queued [admin-hidden] after T12; owner decides security, so research + proposal first.)
 - [ ] (owner, 2026-12-19; local session) "Also, when you do implementations from other apps (like you do now with the cross stuff or something like this), I see here crossing or other things. You can look directly to the research folder and their code: how did they do this to have a better implementation? The Dorico app, or MuseScore, or Sibelius" / "And you can remember this." (Saved as memory feedback-reference-implementations; parity-5 checked against Sibelius EDITING_BY_OBJECT: Above/Below within one instrument — matches; follow-up: accidentals of a crossed note follow the destination staff, Sibelius rule.)
 - [ ] (owner, 2026-12-19; local session) "And also, give me a perspective on how big the T90, T10, and T11 are compared to the T12, because" (Answered: T9+T10+T11 ≈ one T12.)
 - [ ] (owner, 2026-12-19; local session) "I meant to start the research where you already finished the T11, and then you start the research." (Done: the early research agent stopped; [t12-research] queued right after T11.)

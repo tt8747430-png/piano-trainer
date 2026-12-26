@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
+import { signedOut } from '@/shared/lib/account/testing/signed-out-ports'
 import { createContent, createRepositories, createStores } from '../composition-root'
 import { parentOf } from './parents'
 
@@ -8,7 +9,12 @@ const stores = createStores(
   { languages: ['en'], finePointer: true },
 )
 const content = createContent()
-const context = { ...stores, ...createRepositories(stores, content), content }
+const context = {
+  ...stores,
+  ...createRepositories(stores, content),
+  content,
+  signedIn: signedOut.current,
+}
 
 const above = async (routeId: string, search: object) =>
   parentOf({ routeId, params: {}, search }, { context, signedIn: false, wide: true })

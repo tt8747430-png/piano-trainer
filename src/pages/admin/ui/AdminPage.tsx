@@ -1,8 +1,7 @@
 import { Link, Navigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { useAccount } from '@/shared/lib/account'
-import { Group, NotOpen, Row } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 import { ADMIN_PICTURES, ADMIN_SECTIONS, SettingsScreen } from '@/widgets/settings-screen'
 import { useOverview } from '../model/use-overview'
 import { waitingIn } from '../model/waiting'
@@ -30,13 +29,11 @@ function Sections() {
 
 export function AdminPage() {
   const { t } = useTranslation('admin')
-  const { account } = useAccount()
   const wide = useMediaQuery(LAPTOP)
-  if (account?.role === 'admin' && wide)
-    return <Navigate to="/admin/$section" params={{ section: 'overview' }} replace />
+  if (wide) return <Navigate to="/admin/$section" params={{ section: 'overview' }} replace />
   return (
     <SettingsScreen title={t('title')}>
-      {account?.role === 'admin' ? <Sections /> : <NotOpen kind="admins" line={t('notAdmin')} />}
+      <Sections />
     </SettingsScreen>
   )
 }

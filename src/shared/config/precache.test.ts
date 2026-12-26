@@ -36,4 +36,9 @@ describe('the files kept for use without a connection', () => {
     const both = samples.filter(kept).map(setOf)
     expect(both.filter((set) => left.has(set))).toEqual([])
   })
+
+  it('leaves out the admin code and words, which only an admin’s browser fetches', () => {
+    expect(kept('assets/admin-CFlH_Kib.js')).toBe(false)
+    expect(kept('assets/admin-gate-CFlH_Kib.js')).toBe(true)
+  })
 })

@@ -20,13 +20,16 @@ import type { PracticeLibraryStore } from '@/entities/practice-library'
 import type { PiecesStore, Songs } from '@/entities/piece'
 import type { TakesStore } from '@/entities/take'
 import type { ViewsStore } from '@/entities/views'
+import type { AuthGateway } from '@/shared/api/auth'
 import type { ContentPort } from '@/shared/api/content'
+import { isAdminSection } from '@/widgets/settings-screen'
 import { rememberView } from '@/features/preferences'
 import { NotFoundPage, TakeNotFound, type NotFoundWay } from '@/pages/not-found'
 import { scaleHasChords } from '@/shared/lib/music'
 import { AppShell } from './AppShell'
 import { FullScreenLayout } from './FullScreenLayout'
 import { FULL_SCREEN_SCROLLER } from './full-screen-scroll'
+import { adminsOnly, forAdmins } from './admin-gate/admin-gate'
 import { RootLayout } from './RootLayout'
 import { opensAsDialog } from './settings-dialog/background'
 import { RouteError } from './RouteError'
@@ -149,6 +152,7 @@ export interface RouterContext {
   readonly lessons: Lessons
   readonly courses: Courses
   readonly content: ContentPort
+  readonly signedIn: AuthGateway['current']
 }
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
@@ -192,35 +196,44 @@ const settingsRoute = createRoute({
 const adminRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/admin',
-  ...opensAsDialog,
-  component: lazyRouteComponent(adminScreens, 'AdminPage'),
+  notFoundComponent: notFoundIn('learn'),
+  beforeLoad: async ({ context, location }) => {
+    await adminsOnly({ context })
+    opensAsDialog.beforeLoad({ location })
+  },
+  component: forAdmins(async () => (await adminScreens()).AdminPage),
 })
 const adminSectionRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/admin/$section',
   notFoundComponent: notFoundIn('learn'),
-  beforeLoad: async ({ params, location }) => {
-    const { isAdminSection } = await adminScreens()
+  beforeLoad: async ({ context, params, location }) => {
+    await adminsOnly({ context })
     if (!isAdminSection(params.section)) throw notFound()
     opensAsDialog.beforeLoad({ location })
   },
-  component: lazyRouteComponent(adminScreens, 'AdminSectionPage'),
+  component: forAdmins(async () => (await adminScreens()).AdminSectionPage),
 })
 const adminGroupRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/admin/groups/$group',
-  ...opensAsDialog,
-  component: lazyRouteComponent(adminScreens, 'AdminSectionPage'),
+  notFoundComponent: notFoundIn('learn'),
+  beforeLoad: async ({ context, location }) => {
+    await adminsOnly({ context })
+    opensAsDialog.beforeLoad({ location })
+  },
+  component: forAdmins(async () => (await adminScreens()).AdminSectionPage),
 })
 const adminTextRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/admin/texts/$kind/$textId',
   notFoundComponent: notFoundIn('learn'),
-  beforeLoad: async ({ params }) => {
+  beforeLoad: async ({ context, params }) => {
+    await adminsOnly({ context })
     const { isTextKind } = await adminScreens()
     if (!isTextKind(params.kind)) throw notFound()
   },
-  component: lazyRouteComponent(adminScreens, 'TextEditorPage'),
+  component: forAdmins(async () => (await adminScreens()).TextEditorPage),
 })
 const profileRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -1035,6 +1048,7 @@ export function createAppRouter({
   lessons,
   courses,
   content,
+  signedIn,
 }: RouterContext & { history?: RouterHistory }) {
   const router = createRouter({
     routeTree,
@@ -1052,6 +1066,7 @@ export function createAppRouter({
       lessons,
       courses,
       content,
+      signedIn,
     },
     defaultPreload: 'intent',
     defaultErrorComponent: RouteError,

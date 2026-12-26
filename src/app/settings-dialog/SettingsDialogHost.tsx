@@ -1,5 +1,6 @@
 import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
+import { useAccount } from '@/shared/lib/account'
 import { type AppPath, isAt, isAtOrUnder, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { opensInDialog, settingsPageAt } from '@/widgets/settings-screen'
 import { backgroundHref, rememberBackground } from './background'
@@ -33,13 +34,15 @@ interface Loaded {
   readonly admin?: AdminScreens
 }
 
-function pageOf(path: string, loaded: Loaded): ComponentType | null | undefined {
+function pageOf(path: string, loaded: Loaded, admin: boolean): ComponentType | null | undefined {
   if (path in PAGES) return loaded.screens && PAGES[path]?.(loaded.screens)
-  if (isAtOrUnder(path, '/admin'))
+  if (isAtOrUnder(path, '/admin')) {
+    if (!admin) return null
     return (
       loaded.admin &&
       (isAt(path, '/admin') ? loaded.admin.AdminPage : loaded.admin.AdminSectionPage)
     )
+  }
   return null
 }
 
@@ -68,7 +71,8 @@ export function SettingsDialogHost() {
     else if (path !== null) under.current ??= history.location.state.__TSR_index - 1
   }, [path, history, location.pathname])
   const [loaded, setLoaded] = useState<Loaded>({})
-  const wantsAdmin = path !== null && isAtOrUnder(path, '/admin')
+  const admin = useAccount().account?.role === 'admin'
+  const wantsAdmin = admin && path !== null && isAtOrUnder(path, '/admin')
   useEffect(() => {
     if (wide && !loaded.screens)
       void screens().then((chunk) => setLoaded((was) => ({ ...was, screens: chunk })))
@@ -78,7 +82,7 @@ export function SettingsDialogHost() {
       void adminScreens().then((chunk) => setLoaded((was) => ({ ...was, admin: chunk })))
   }, [wantsAdmin, loaded.admin])
   const [shown, setShown] = useState<{ path: string; Page: ComponentType } | null>(null)
-  const Page = path === null || !wide ? null : pageOf(path, loaded)
+  const Page = path === null || !wide ? null : pageOf(path, loaded, admin)
   if (Page === null && shown !== null) setShown(null)
   if (path !== null && Page && (shown?.path !== path || shown.Page !== Page))
     setShown({ path, Page })

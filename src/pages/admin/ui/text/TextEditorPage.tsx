@@ -11,23 +11,13 @@ import {
 } from '@/shared/api/content-sources'
 import { localText, useLocale } from '@/shared/i18n'
 import { downloadFile, FILE_FORMATS, fileTitle, LAPTOP, useMediaQuery } from '@/shared/lib'
-import { editsContent, useAccount } from '@/shared/lib/account'
 import {
   catalogCounts,
   problemOfRefusal,
   sourceProblems,
   type SourceProblem,
 } from '@/shared/lib/content-source'
-import {
-  BackButton,
-  Choice,
-  ConfirmDialog,
-  MoreMenu,
-  NotOpen,
-  Said,
-  say,
-  ScreenHeader,
-} from '@/shared/ui'
+import { BackButton, Choice, ConfirmDialog, MoreMenu, Said, say, ScreenHeader } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { NotSetUp } from '../NotSetUp'
@@ -415,16 +405,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
 }
 
 export function TextEditorPage() {
-  const { t } = useTranslation('admin')
   const { kind, textId } = useParams({ from: ROUTE })
-  const { account } = useAccount()
-  if (!editsContent(account))
-    return (
-      <>
-        <ScreenHeader title={t('sections.texts')} back={<BackButton label={t('texts.back')} />} />
-        <NotOpen line={t('notAdmin')} />
-      </>
-    )
   if (!isTextKind(kind)) return null
   return <TextScreen key={`${kind} ${textId}`} kind={kind} id={textId} />
 }
