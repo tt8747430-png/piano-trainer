@@ -7,7 +7,7 @@ import { useEntryFace } from './use-entry-face'
 import { useSongStanding } from './use-song-status'
 
 const COLUMNS =
-  'grid grid-cols-[minmax(0,1fr)_8.75rem_10rem_2.75rem] items-center gap-4 pr-2 pl-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8rem_9.5rem_2.75rem]'
+  'grid grid-cols-[minmax(0,1fr)_8rem_9.5rem_2.75rem] items-center gap-3 pr-2 pl-3 xl:gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8rem_9.5rem_2.75rem]'
 const COMPOSER = 'hidden'
 
 export interface TableSelect {
@@ -56,7 +56,7 @@ function SongTableRow({
             aria-checked={select.chosen(entry.id)}
             aria-label={face.title}
             onClick={() => select.toggle(entry.id)}
-            className="flex min-h-10 pointer-coarse:min-h-11 w-full min-w-0 items-center gap-4 rounded-control text-left text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
+            className="flex min-h-10 pointer-coarse:min-h-11 w-full min-w-0 items-center gap-3 rounded-control xl:gap-4 text-left text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
           >
             <CheckMark checked={select.chosen(entry.id)} />
             <PieceMark entry={entry} />
@@ -65,7 +65,7 @@ function SongTableRow({
         ) : (
           <PieceLink
             entry={entry}
-            className="flex min-h-10 pointer-coarse:min-h-11 min-w-0 items-center gap-4 rounded-control text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
+            className="flex min-h-10 pointer-coarse:min-h-11 min-w-0 items-center gap-3 rounded-control xl:gap-4 text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
           >
             <PieceMark entry={entry} />
             <SongName title={face.title} credit={credit} />
