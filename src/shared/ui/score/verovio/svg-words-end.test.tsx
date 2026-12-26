@@ -31,6 +31,13 @@ describe('words near the end of a line', () => {
     expect(shiftOf(svg, 'low')).toMatch(/^translate\(-\d+, 200\)$/)
   })
 
+  it('stay at the barline when they already end there', () => {
+    const svg = line(words('jump', 5990, 'D.C. al Fine'))
+    svg.querySelector('#jump text')?.setAttribute('text-anchor', 'end')
+    keepWordsInLine(svg, 'monospace')
+    expect(shiftOf(svg, 'jump')).toBeNull()
+  })
+
   it('stay where the owner dragged them', () => {
     const svg = line(words('dragged', 5800, 'cresc. molto', 'data-ho="2"'))
     keepWordsInLine(svg, 'monospace')

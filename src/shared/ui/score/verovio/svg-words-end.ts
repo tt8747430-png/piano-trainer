@@ -2,6 +2,7 @@ import { movedByHand } from './svg-dynamics-line'
 import { numbers } from './svg-glyphs'
 
 const MEASURED_PX = 100
+const BEFORE_ANCHOR: Readonly<Record<string, number>> = { start: 0, middle: 0.5, end: 1 }
 
 function lettersMeasure(document: Document): CanvasRenderingContext2D | null {
   return document.createElement('canvas').getContext('2d')
@@ -45,7 +46,9 @@ export function keepWordsInLine(svg: SVGSVGElement, family: string) {
       const text = dir.querySelector('text')
       const [x] = numbers(text?.getAttribute('x') ?? null)
       if (!text || x === undefined || movedByHand(dir)) continue
-      const over = Math.min(x + widthOf(text) - edges.end, x - edges.start)
+      const width = widthOf(text)
+      const start = x - width * (BEFORE_ANCHOR[text.getAttribute('text-anchor') ?? 'start'] ?? 0)
+      const over = Math.min(start + width - edges.end, start - edges.start)
       if (over <= 0) continue
       const [, down = 0] = numbers(dir.getAttribute('transform'))
       dir.setAttribute('transform', `translate(${-Math.ceil(over)}, ${down})`)
