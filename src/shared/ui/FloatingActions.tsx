@@ -24,6 +24,8 @@ const filled = (Icon: LucideIcon) => (Icon === Play || Icon === Square ? 'fill-c
 
 const ALIGN = 'flex-row items-center aside:flex-col'
 const DIAL_ALIGN = 'right-0 origin-bottom-right aside:right-full aside:mr-3 aside:origin-top-right'
+const DIAL_SIDEWAYS =
+  'landscape-phone:right-full landscape-phone:bottom-0 landscape-phone:mr-3 landscape-phone:mb-0'
 const DIAL_ASIDE = 'aside:top-0 aside:bottom-auto aside:mb-0'
 const FLOATING_GAP_PX = 12
 const room = (px: number) => `${px ? px + FLOATING_GAP_PX : 0}px`
@@ -72,7 +74,7 @@ export function FloatingHost({ screen, children }: { screen: string; children: R
         data-slot="floating-host"
         data-hidden={hidden || undefined}
         className={cn(
-          'pointer-events-none fixed inset-x-0 bottom-nav-bar z-dock mb-(--floating-gap) aside:bottom-docked flex px-gutter transition-[translate,opacity] duration-quick ease-out print:hidden data-hidden:translate-y-4 data-hidden:opacity-0 motion-reduce:transition-none landscape-phone:pr-gutter-safe lg:right-side-panel lg:left-sidebar lg:mb-8 lg:px-4 lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0',
+          'pointer-events-none fixed inset-x-0 bottom-nav-bar z-dock has-[.dial-card]:z-layer mb-(--floating-gap) aside:bottom-docked flex px-gutter transition-[translate,opacity] duration-quick ease-out print:hidden data-hidden:translate-y-4 data-hidden:opacity-0 motion-reduce:transition-none landscape-phone:pr-gutter-safe lg:right-side-panel lg:left-sidebar lg:mb-8 lg:px-4 lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0',
           'justify-end',
         )}
       >
@@ -264,8 +266,9 @@ export function SpeedDial({
             data-closing={!open || undefined}
             className={cn(
               'dial-card absolute bottom-full mb-4 flex w-max min-w-50 max-w-[calc(100vw-2*var(--gutter))] flex-col gap-0.5 glass-menu rounded-menu p-1.5',
-              DIAL_ASIDE,
               DIAL_ALIGN,
+              DIAL_SIDEWAYS,
+              DIAL_ASIDE,
             )}
           >
             {children}
