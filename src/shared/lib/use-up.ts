@@ -1,7 +1,7 @@
 import { useRouter } from '@tanstack/react-router'
 import { useContext } from 'react'
 import { OPEN_PLAINLY } from './open-plainly'
-import { entriesOf, forgetScreens, UpContext } from './up-context'
+import { forgetScreens, screenBefore, UpContext } from './up-context'
 
 export function useUp(): () => void {
   const router = useRouter()
@@ -11,13 +11,8 @@ export function useUp(): () => void {
       const parent = await findUp()
       if (!parent) return
       const { history } = router
-      const entries = entriesOf(history)
-      const here = history.location.state.__TSR_index
-      for (let index = here - 1; index >= 0; index -= 1) {
-        const path = entries.get(index)
-        if (path === undefined) break
-        if (path !== null) return history.go(index - here)
-      }
+      const before = screenBefore(history)
+      if (before !== null) return history.go(before - history.location.state.__TSR_index)
       await router.navigate({ ...parent, state: OPEN_PLAINLY, replace: true })
     })()
 }

@@ -1,6 +1,8 @@
+import { useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { OAuthProvider } from '@/shared/api/auth'
+import { keepSignInReturn } from '@/shared/lib'
 import { authProblem, useAccount, type AuthProblem } from '@/shared/lib/account'
 import { Button } from '@/shared/ui/primitives/button'
 
@@ -36,9 +38,11 @@ export function SocialButtons({
 }) {
   const { t } = useTranslation('account')
   const { auth } = useAccount()
+  const { history } = useRouter()
   const [leaving, setLeaving] = useState(false)
   const signInWith = async (provider: OAuthProvider) => {
     setLeaving(true)
+    keepSignInReturn(history)
     const result = await auth.signInWith(provider)
     if (!result.ok) {
       setLeaving(false)

@@ -6,8 +6,8 @@ export function UpProvider({ findUp, children }: { findUp: FindUp; children: Rea
   const { history } = useRouter()
   useLayoutEffect(() => {
     const entries = entriesOf(history)
-    const note = ({ pathname, state }: RouterHistory['location']) =>
-      void entries.set(state.__TSR_index, pathname)
+    const note = ({ href, state }: RouterHistory['location']) =>
+      void entries.set(state.__TSR_index, href)
     note(history.location)
     return history.subscribe(({ location }) => note(location))
   }, [history])

@@ -1,7 +1,8 @@
 import { Spinner } from '@/shared/ui'
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { takeSignInReturn } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { buttonVariants } from '@/shared/ui/primitives/button'
 import { AccountScreen } from './AccountScreen'
@@ -11,6 +12,7 @@ export function AuthCallbackPage() {
   const { t } = useTranslation('account')
   const { auth } = useAccount()
   const navigate = useNavigate()
+  const { history } = useRouter()
   const [failed, setFailed] = useState(search.error !== undefined || search.code === undefined)
   const exchanged = useRef(false)
   useEffect(() => {
@@ -18,14 +20,13 @@ export function AuthCallbackPage() {
     if (code === undefined || search.error !== undefined || exchanged.current) return
     exchanged.current = true
     void auth.completeRedirect(code).then((result) => {
-      if (!result.ok) setFailed(true)
-      else
-        void navigate({
-          to: next === 'reset' ? '/account/new-password' : '/profile',
-          replace: true,
-        })
+      if (!result.ok) return setFailed(true)
+      if (next === 'reset') return void navigate({ to: '/account/new-password', replace: true })
+      const back = takeSignInReturn()
+      if (back) history.replace(back)
+      else void navigate({ to: '/profile', replace: true })
     })
-  }, [auth, navigate, search])
+  }, [auth, history, navigate, search])
   return (
     <AccountScreen title={t('signIn.title')}>
       {failed ? (
