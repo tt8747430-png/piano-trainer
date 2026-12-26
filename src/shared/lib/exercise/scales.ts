@@ -14,6 +14,7 @@ import {
   type ScaleKind,
   type SpelledNote,
   upAndBack,
+  writtenOctave,
 } from '@/shared/lib/music'
 import type { Performance } from '@/shared/lib/arrangement'
 import {
@@ -23,6 +24,7 @@ import {
   leftHandBelow,
   range,
   scaleDegrees,
+  semitonesUp,
   tonicChord,
   tonicKey,
   type Played,
@@ -73,26 +75,32 @@ export function ownHandOctaves(run: StartedRun): HandOctaves {
   return { rh: octaveOfKey(midi(own.rh)), lh: octaveOfKey(midi(own.lh)) }
 }
 
-function runSpan(run: StartedRun, tonic: Midi): { low: number; high: number } {
+function runSpan(run: StartedRun): { readonly low: number; readonly high: number } {
   const count = spellScale(run.root, run.kind).length
   const degrees = range(run.start, run.start + count * run.octaves)
-  const keys = [run.kind, kindComingDown(run.kind)].flatMap((kind) =>
-    degrees.map(scaleDegrees(run.root, kind, tonic)).map((key) => key.midi),
+  const steps = [run.kind, kindComingDown(run.kind)].flatMap((kind) =>
+    degrees.map(semitonesUp(spellScale(run.root, kind))),
   )
-  return { low: Math.min(...keys), high: Math.max(...keys) }
+  return { low: Math.min(...steps), high: Math.max(...steps) }
 }
 
 function outOfKeys(run: StartedRun, octave: number): 'above' | 'below' | undefined {
-  const { low, high } = runSpan(run, tonicIn(run.root, octave))
-  return high > PIANO.to ? 'above' : low < PIANO.from ? 'below' : undefined
+  const { low, high } = runSpan(run)
+  const tonic = tonicIn(run.root, octave)
+  return tonic + high > PIANO.to ? 'above' : tonic + low < PIANO.from ? 'below' : undefined
 }
 
-export function handOctaves(
-  run: StartedRun,
-): readonly { readonly octave: number; readonly out?: 'above' | 'below' }[] {
+interface HandOctave {
+  readonly octave: number
+  readonly written: number
+  readonly out?: 'above' | 'below'
+}
+
+export function handOctaves(run: StartedRun): readonly HandOctave[] {
   return HAND_OCTAVES.map((octave) => {
     const out = outOfKeys(run, octave)
-    return out ? { octave, out } : { octave }
+    const written = writtenOctave(tonicIn(run.root, octave), run.root)
+    return out ? { octave, written, out } : { octave, written }
   })
 }
 

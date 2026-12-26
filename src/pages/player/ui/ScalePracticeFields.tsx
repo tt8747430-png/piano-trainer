@@ -52,9 +52,9 @@ export function ScalePracticeFields({
               key={hand}
               label={label}
               value={asked !== undefined && fits ? asked : own[hand]}
-              options={octaves.map(({ octave, out }) => ({
+              options={octaves.map(({ octave, written, out }) => ({
                 value: octave,
-                label: `${spell(choice.root)}${octave}`,
+                label: `${spell(choice.root)}${written}`,
                 reason: out ? t(`player:scalePractice.out.${out}`) : undefined,
               }))}
               onChange={(octave) =>

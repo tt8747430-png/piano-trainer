@@ -45,16 +45,24 @@ export const leftHandBelow = (octaves: number): number => (octaves >= 2 ? 24 : 1
 export const scaleDegrees = (root: SpelledNote, kind: ScaleKind, tonic: Midi) =>
   toneDegrees(spellScale(root, kind), tonic)
 
+function toneOn(tones: readonly Tone[], degree: number): Tone {
+  const count = tones.length
+  const tone = tones[((degree % count) + count) % count]
+  if (!tone) throw new RangeError(`No tone on degree ${degree}`)
+  return tone
+}
+
+export const semitonesUp =
+  (tones: readonly Tone[]) =>
+  (degree: number): number =>
+    toneOn(tones, degree).semitones + 12 * Math.floor(degree / tones.length)
+
 export function toneDegrees(tones: readonly Tone[], tonic: Midi) {
-  return (degree: number): Played => {
-    const count = tones.length
-    const tone = tones[((degree % count) + count) % count]
-    if (!tone) throw new RangeError(`No tone on degree ${degree}`)
-    return {
-      midi: midi(tonic + tone.semitones + 12 * Math.floor(degree / count)),
-      spelled: tone.note,
-    }
-  }
+  const above = semitonesUp(tones)
+  return (degree: number): Played => ({
+    midi: midi(tonic + above(degree)),
+    spelled: toneOn(tones, degree).note,
+  })
 }
 
 export const fingered = (keys: readonly Played[], fingers: readonly Finger[]): Played[] =>
