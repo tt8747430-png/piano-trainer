@@ -92,7 +92,7 @@ export function LessonLayout({
             >
               {place}
             </nav>
-            <PageName>{title}</PageName>
+            <PageName>{unbroken(title)}</PageName>
             {summary ? (
               <p className="text-lg/normal text-pretty text-muted-foreground">{summary}</p>
             ) : null}
@@ -105,7 +105,7 @@ export function LessonLayout({
                     {...link}
                     className="inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline"
                   >
-                    {n === undefined ? title : `${n} · ${title}`}
+                    {unbroken(n === undefined ? title : `${n} · ${title}`)}
                   </Link>
                 ))}
               </p>

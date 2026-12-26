@@ -1,4 +1,5 @@
 const CATALOGUE = /(?<=(?<!\p{L})(?:BWV|Anh\.|WoO|Op\.|No\.|соч\.|№)) (?=\d|Anh\.)/giu
+const NUMERALS = /(?<=(?<!\p{L})[IViv]+[°ø+]?\d*)[-–](?=[♭♯]?[IViv]+(?!\p{L}))/gu
 const JOINED = '\u2060$&\u2060'
 
 export const unbroken = (text: string): string =>
@@ -8,6 +9,7 @@ export const unbroken = (text: string): string =>
     .replace(/(?<=\d) (?=[♭♯𝄫]?\d)/gu, '\u00a0')
     .replace(CATALOGUE, '\u00a0')
     .replace(/(?<=\d)[-–](?=\d)/g, JOINED)
+    .replace(NUMERALS, JOINED)
     .replace(
       /(?<=\p{L})-(?=(?:дубль-)?(?:диез|бемоль|бекар)|(?:double-)?(?:sharp|flat|natural)\b)/gu,
       JOINED,

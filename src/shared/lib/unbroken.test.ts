@@ -37,4 +37,14 @@ describe('text kept from breaking badly', () => {
   it('leaves hyphenated words and chord names alone', () => {
     expect(unbroken('двух-трёх нот, C-dur')).toBe('двух-трёх нот, C-dur')
   })
+
+  it('keeps a progression of numerals together', () => {
+    expect(unbroken('Minor ii–V–i: beginner to pro')).toBe(
+      'Minor ii\u2060–\u2060V\u2060–\u2060i: beginner to pro',
+    )
+    expect(unbroken('iiø7–V7–I and I–♭VII')).toBe(
+      'iiø7\u2060–\u2060V7\u2060–\u2060I and I\u2060–\u2060♭VII',
+    )
+    expect(unbroken('drive–in')).toBe('drive–in')
+  })
 })

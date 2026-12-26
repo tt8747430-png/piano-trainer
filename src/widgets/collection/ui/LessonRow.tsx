@@ -2,7 +2,7 @@ import { useRender } from '@base-ui/react/use-render'
 import { Check, Book } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { cn, unbroken } from '@/shared/lib'
 import { OpensMark, PAINT, ProgressRing } from '@/shared/ui'
 import { NextMark } from './NextMark'
 
@@ -65,7 +65,7 @@ export function LessonRow({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 lg:flex-initial">
         <span className={cn('text-base/snug text-pretty', current ? 'font-bold' : 'font-semibold')}>
           <span className="sr-only">{spoken}</span>
-          <span aria-hidden>{title}</span>
+          <span aria-hidden>{unbroken(title)}</span>
         </span>
         {detail || current ? (
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
