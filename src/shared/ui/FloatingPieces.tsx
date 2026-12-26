@@ -20,10 +20,10 @@ export function FloatingPieces({
       label={label}
       data-slot="floating-pieces"
       className={cn(
-        'not-in-bar:glass not-in-bar:rounded-pill not-in-bar:p-1 landscape-phone:rounded-sheet large-text:rounded-sheet landscape-phone:flex landscape-phone:w-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-1 landscape-phone:[&>span:empty]:hidden in-bar:mx-0 in-bar:flex in-bar:w-auto in-bar:gap-2 in-bar:[&>span:empty]:hidden',
+        'not-in-bar:glass not-in-bar:rounded-pill not-in-bar:p-1 not-in-bar:landscape-phone:rounded-sheet not-in-bar:large-text:rounded-sheet large-text:flex large-text:flex-wrap large-text:justify-center landscape-phone:flex landscape-phone:w-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-1 landscape-phone:[&>span:empty]:hidden in-bar:mx-0 in-bar:flex in-bar:w-auto in-bar:gap-2 in-bar:[&>span:empty]:hidden',
         tool
           ? 'mx-auto flex items-center justify-center gap-1'
-          : 'pointer-events-none! grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto large-text:has-[>[data-slot=play-split]]:flex large-text:has-[>[data-slot=play-split]]:flex-wrap large-text:has-[>[data-slot=play-split]]:justify-center [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
+          : 'pointer-events-none! grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
       )}
     >
       {children}
@@ -32,11 +32,12 @@ export function FloatingPieces({
 }
 
 const PIECE =
-  'relative h-14 not-in-bar:bg-transparent in-bar:glass large-text:in-[[data-slot=floating-pieces]:has([data-slot=play-split])]:h-11 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 small-phone:min-w-14 small-phone:px-2 large-text:text-[4vw] text-foreground hover:bg-muted active:bg-muted [&_svg:not([class*=size-])]:size-5.5 in-bar:h-11 in-bar:min-w-11 in-bar:flex-row in-bar:gap-2 in-bar:px-4'
+  'relative h-14 not-in-bar:bg-transparent in-bar:glass large-text:h-11 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 small-phone:min-w-14 small-phone:px-2 large-text:text-[4vw] text-foreground hover:bg-muted active:bg-muted [&_svg:not([class*=size-])]:size-5.5 in-bar:h-11 in-bar:min-w-11 in-bar:flex-row in-bar:gap-2 in-bar:px-4'
 const CAPTION =
   'text-xs large-text:text-[3.5vw] leading-[1.05] font-semibold whitespace-nowrap in-bar:text-subhead in-bar:@max-4xl/head:hidden'
 
 const ROUND = 'min-w-14'
+const OWN_ROW = 'large-text:order-first large-text:h-11 large-text:basis-full'
 
 export function FloatingPiece({
   label,
@@ -122,7 +123,10 @@ export function FloatingPlayPiece({
         aria-pressed={playing}
         disabled={disabled}
         onClick={onClick}
-        className="glass-honey flex h-14 min-w-44 small-phone:min-w-30 shrink-0 items-center justify-center gap-2 rounded-pill border-0 px-6 small-phone:px-4 text-lg small-phone:text-base large-text:text-[5.5vw] font-bold whitespace-nowrap text-primary-foreground active:scale-96 disabled:opacity-50 in-bar:h-11 in-bar:min-w-0 in-bar:px-5 in-bar:text-base in-bar:active:scale-100"
+        className={cn(
+          OWN_ROW,
+          'glass-honey flex h-14 min-w-44 small-phone:min-w-30 shrink-0 items-center justify-center gap-2 rounded-pill border-0 px-6 small-phone:px-4 text-lg small-phone:text-base large-text:text-[5.5vw] font-bold whitespace-nowrap text-primary-foreground active:scale-96 disabled:opacity-50 in-bar:h-11 in-bar:min-w-0 in-bar:px-5 in-bar:text-base in-bar:active:scale-100',
+        )}
       >
         {playing ? (
           <Square aria-hidden className="size-4.5 fill-current" />
@@ -140,7 +144,10 @@ export function FloatingPlayLink({ label, render }: { label: string; render: Rea
     <ButtonLink
       variant="ghost"
       render={render}
-      className="glass-honey flex h-14 min-w-44 small-phone:min-w-30 shrink-0 gap-2 border-0 px-6 small-phone:px-4 text-lg small-phone:text-base large-text:text-[5.5vw] text-primary-foreground hover:bg-transparent active:scale-96 in-bar:h-11 in-bar:min-w-0 in-bar:px-5 in-bar:text-base in-bar:active:scale-100"
+      className={cn(
+        OWN_ROW,
+        'glass-honey flex h-14 min-w-44 small-phone:min-w-30 shrink-0 gap-2 border-0 px-6 small-phone:px-4 text-lg small-phone:text-base large-text:text-[5.5vw] text-primary-foreground hover:bg-transparent active:scale-96 in-bar:h-11 in-bar:min-w-0 in-bar:px-5 in-bar:text-base in-bar:active:scale-100',
+      )}
     >
       <Play aria-hidden className="size-4.5 fill-current" />
       <span>{label}</span>
@@ -168,7 +175,10 @@ export function FloatingPlaySplit({
       role="group"
       data-slot="play-split"
       aria-label={label}
-      className="glass-honey flex h-14 large-text:h-11 min-w-44 small-phone:min-w-0 large-text:order-first large-text:basis-full shrink-0 items-center rounded-pill text-primary-foreground in-bar:h-11 in-bar:min-w-0"
+      className={cn(
+        OWN_ROW,
+        'glass-honey flex h-14 min-w-44 small-phone:min-w-0 shrink-0 items-center rounded-pill text-primary-foreground in-bar:h-11 in-bar:min-w-0',
+      )}
     >
       <ToolbarItem>
         <button

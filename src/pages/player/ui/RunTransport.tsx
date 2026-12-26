@@ -30,7 +30,7 @@ export function RunTransport({
     <Toolbar
       ref={setBar}
       label={t('run.transport')}
-      className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--nav-bar)+var(--docked,0px)+0.75rem)] z-20 flex items-center justify-center gap-3 *:pointer-events-auto print:hidden landscape-phone:right-[max(var(--gutter),env(safe-area-inset-right))] landscape-phone:left-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-2 landscape-phone:*:min-w-0 lg:right-side-panel lg:left-sidebar lg:bottom-[calc(var(--nav-bar)+var(--docked,0px)+1rem)] lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0"
+      className="fixed inset-x-3 bottom-[calc(var(--nav-bar)+var(--docked,0px)+0.75rem)] z-20 mx-auto flex w-fit items-center justify-center gap-1 rounded-pill glass p-1 print:hidden landscape-phone:mx-0 landscape-phone:rounded-sheet large-text:w-auto large-text:flex-wrap large-text:rounded-sheet landscape-phone:right-[max(var(--gutter),env(safe-area-inset-right))] landscape-phone:left-auto landscape-phone:flex-col landscape-phone:items-stretch landscape-phone:gap-1 landscape-phone:*:min-w-0 lg:right-side-panel lg:left-sidebar lg:bottom-[calc(var(--nav-bar)+var(--docked,0px)+1rem)] lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0"
     >
       <FloatingPiece
         label={t('setup')}

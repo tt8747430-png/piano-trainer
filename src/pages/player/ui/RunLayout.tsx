@@ -195,7 +195,11 @@ export function RunLayout({
       <RunStatus
         place={place === null ? null : { done: place.at - 1, of: place.of }}
         where={where}
-        prompt={waits ? <WaitLine feedback={player.feedback} className="min-w-0 flex-1" /> : null}
+        prompt={
+          waits ? (
+            <WaitLine feedback={player.feedback} className="min-w-0 flex-1 large-text:basis-auto" />
+          ) : null
+        }
         next={next}
       >
         {rhythm ? <RhythmMeter run={practice.rhythm} /> : null}

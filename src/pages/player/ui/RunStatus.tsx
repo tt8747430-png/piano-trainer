@@ -16,7 +16,7 @@ export function RunStatus({
 }) {
   return (
     <div className="mx-auto flex w-full max-w-[73.5625rem] shrink-0 flex-col gap-2 pt-1 pb-2">
-      <div className="flex min-h-9 items-center gap-4">
+      <div className="flex min-h-9 items-center gap-4 large-text:flex-wrap large-text:gap-y-0">
         {prompt}
         <div className="ms-auto flex shrink-0 items-center gap-3">
           {place === null ? null : (
