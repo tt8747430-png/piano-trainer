@@ -18,6 +18,10 @@ describe('text kept from breaking badly', () => {
     )
   })
 
+  it('keeps the degrees of a chord together', () => {
+    expect(unbroken('большие, 1 3 ♯5: неустойчиво')).toBe('большие, 1\u00a03\u00a0♯5: неустойчиво')
+  })
+
   it('keeps initials with the surname', () => {
     expect(unbroken('у Н. В. Бобровой')).toBe('у Н.\u00a0В.\u00a0Бобровой')
   })
