@@ -116,6 +116,26 @@ export function KeyGrid({
   )
 }
 
+export function WrittenKeys({
+  written,
+  children,
+}: {
+  written: 'name' | 'reason'
+  children: ReactNode
+}) {
+  return (
+    <div
+      className={cn(
+        'grid gap-px overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible *:bg-card!',
+        written === 'name' &&
+          'grid-cols-2 *:gap-1.5 *:px-1.5 *:last:odd:col-span-2 [&_[data-slot=tool-name]]:text-footnote/tight',
+      )}
+    >
+      <WrittenTools value={written}>{children}</WrittenTools>
+    </div>
+  )
+}
+
 export function PaletteKey({
   label,
   command,

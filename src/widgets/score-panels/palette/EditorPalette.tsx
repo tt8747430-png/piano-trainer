@@ -1,5 +1,5 @@
 import { Tabs } from '@base-ui/react/tabs'
-import { ChevronUp, History, Keyboard, Palette } from 'lucide-react'
+import { ChevronUp, History, Keyboard, Palette, MessageSquare } from 'lucide-react'
 import { PickerFree } from '@/shared/ui/pickers/picker-free'
 import { SmuflGlyph } from '@/shared/ui/smufl'
 import {
@@ -337,7 +337,7 @@ const CATEGORY_SIGN: Record<
   holds: { sign: <SmuflGlyph names={['fermataAbove']} />, face: 'glyph' },
   techniques: { sign: <BowSigns />, face: 'glyph' },
   lines: { sign: '↗', face: 'sans' },
-  comments: { sign: 'T', face: 'serif' },
+  comments: { sign: <MessageSquare aria-hidden className="size-4" />, face: 'glyph' },
   text: { sign: 'Aa', face: 'sans' },
 }
 

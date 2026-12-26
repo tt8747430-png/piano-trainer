@@ -1,3 +1,4 @@
+import { Download, MessageSquarePlus, Pencil, Reply, Trash2 } from 'lucide-react'
 import { use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -30,7 +31,7 @@ import { downloadFile, FILE_FORMATS, fileTitle, LAPTOP, useMediaQuery } from '@/
 import { DialogField, FormDialog, PhonePage, say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { RecentTools } from './palette-form'
-import { KeyGrid, PaletteKey } from './palette-keys'
+import { PaletteKey, WrittenKeys } from './palette-keys'
 
 function useWhere() {
   const { t } = useTranslation('editor')
@@ -39,10 +40,6 @@ function useWhere() {
     const { bar, beat } = barBeatOf(draft, comment.at)
     return t('comments.where', { bar, beat })
   }
-}
-
-function KeyWord({ children }: { children: string }) {
-  return <span className="text-footnote leading-tight font-semibold">{children}</span>
 }
 
 export function CommentKeys() {
@@ -87,43 +84,49 @@ export function CommentKeys() {
   }
   return (
     <>
-      <KeyGrid>
-        <PaletteKey
-          span="wide"
-          label={t('comments.create')}
-          onClick={() => open({ kind: 'create' })}
-        >
-          <KeyWord>{t('comments.create')}</KeyWord>
-        </PaletteKey>
-        {current && (
-          <>
-            <PaletteKey
-              span="wide"
-              label={t('comments.edit')}
-              onClick={() => open({ kind: 'edit', id: current.id })}
-            >
-              <KeyWord>{t('comments.edit')}</KeyWord>
-            </PaletteKey>
-            <PaletteKey
-              span="wide"
-              label={t('comments.reply')}
-              onClick={() => open({ kind: 'reply', id: current.id })}
-            >
-              <KeyWord>{t('comments.reply')}</KeyWord>
-            </PaletteKey>
-          </>
-        )}
-        {ordered.length > 0 && (
-          <PaletteKey span="wide" label={t('comments.export')} onClick={exportAll}>
-            <KeyWord>{t('comments.export')}</KeyWord>
+      {!inRecent && (
+        <WrittenKeys written="reason">
+          <PaletteKey label={t('comments.create')} onClick={() => open({ kind: 'create' })}>
+            <span>
+              <MessageSquarePlus aria-hidden />
+            </span>
           </PaletteKey>
-        )}
-        {current && (
-          <PaletteKey span="wide" label={t('comments.delete')} onClick={remove}>
-            <KeyWord>{t('comments.delete')}</KeyWord>
-          </PaletteKey>
-        )}
-      </KeyGrid>
+          {current && (
+            <>
+              <PaletteKey
+                label={t('comments.edit')}
+                onClick={() => open({ kind: 'edit', id: current.id })}
+              >
+                <span>
+                  <Pencil aria-hidden />
+                </span>
+              </PaletteKey>
+              <PaletteKey
+                label={t('comments.reply')}
+                onClick={() => open({ kind: 'reply', id: current.id })}
+              >
+                <span>
+                  <Reply aria-hidden />
+                </span>
+              </PaletteKey>
+            </>
+          )}
+          {ordered.length > 0 && (
+            <PaletteKey label={t('comments.export')} onClick={exportAll}>
+              <span>
+                <Download aria-hidden />
+              </span>
+            </PaletteKey>
+          )}
+          {current && (
+            <PaletteKey label={t('comments.delete')} onClick={remove}>
+              <span>
+                <Trash2 aria-hidden />
+              </span>
+            </PaletteKey>
+          )}
+        </WrittenKeys>
+      )}
       {!inRecent && ordered.length > 0 && (
         <ul aria-label={t('comments.list')} className="flex flex-col gap-1">
           {ordered.map((comment) => (

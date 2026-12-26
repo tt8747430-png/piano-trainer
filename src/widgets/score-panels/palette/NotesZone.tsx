@@ -16,7 +16,8 @@ import {
   TupletsKey,
   ValueKeys,
 } from './NoteKeys'
-import { PaletteFormContext, PaletteTipSide, WrittenTools } from './palette-form'
+import { WrittenKeys } from './palette-keys'
+import { PaletteFormContext, PaletteTipSide } from './palette-form'
 import { useNotesChosen } from './use-notes-chosen'
 
 function NamedKeys({
@@ -36,15 +37,7 @@ function NamedKeys({
         {title}
       </h3>
       {about ? <p className="px-1.5 pb-1.5 text-footnote text-muted-foreground">{about}</p> : null}
-      <div
-        className={cn(
-          'grid gap-px overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible *:bg-card!',
-          written === 'name' &&
-            'grid-cols-2 *:gap-1.5 *:px-1.5 *:last:odd:col-span-2 [&_[data-slot=tool-name]]:text-footnote/tight',
-        )}
-      >
-        <WrittenTools value={written}>{children}</WrittenTools>
-      </div>
+      <WrittenKeys written={written}>{children}</WrittenKeys>
     </section>
   )
 }
