@@ -204,7 +204,13 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             )}
           >
             {hears || seenFirst ? (
-              <span aria-hidden className="size-11 shrink-0 large-text:hidden" />
+              <span
+                aria-hidden
+                className={cn(
+                  'size-11 shrink-0 large-text:hidden',
+                  staffed && 'landscape-phone:hidden',
+                )}
+              />
             ) : null}
             <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
               <h2
@@ -287,7 +293,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 className={cn(
                   'flex min-h-11 items-center text-center text-lg font-bold text-balance lg:min-h-0 landscape-phone:min-h-0 landscape-phone:text-base',
                   verdictAtop &&
-                    'landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:mx-13 landscape-phone:justify-center landscape-phone:self-center landscape-phone:leading-tight',
+                    'landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:me-14 landscape-phone:justify-center landscape-phone:self-center landscape-phone:leading-tight',
                   result?.correct
                     ? 'text-learned'
                     : result?.kind === 'shown'
