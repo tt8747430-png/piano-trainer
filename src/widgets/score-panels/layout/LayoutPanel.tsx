@@ -49,6 +49,7 @@ import {
   type NotationRules,
   VOICE_RESTS,
   playerStaves,
+  staffNamingOf,
 } from '@/entities/piece'
 import { setNewLayout, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { useLocale, useListFormat } from '@/shared/i18n'
@@ -724,7 +725,11 @@ export function LayoutPanel() {
       setOf(ref)
     })
   }
-  const layout = { ...shown.full, ...fullNotation(draft.notation) }
+  const layout = {
+    ...shown.full,
+    staffNames: staffNamingOf(shown.format, shown.players.length),
+    ...fullNotation(draft.notation),
+  }
   const pageText = pageTextOf([draft.styles, layout.styles])
   const playerNames = usePlayerNames(draft)
   const players = playersOf(draft)

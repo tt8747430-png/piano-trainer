@@ -11,6 +11,7 @@ import {
   type LayoutRef,
   type PieceMusic,
   playerStaves,
+  staffNamingOf,
   type LayoutWords,
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileNamed, fileTitle } from '@/shared/lib'
@@ -235,6 +236,7 @@ async function flowPages(
     shown.lyrics ? written : withoutLyrics(written),
     notationLayoutOf(layout, names.words),
   )
+  const labels = labelsOf(score, names)
   return pageGraphics(
     score,
     {
@@ -246,7 +248,7 @@ async function flowPages(
       copyright: head.copyright,
       pages: layout.full.pages,
       frameBreaks: layout.kind !== 'part',
-      labels: pageLabels(labelsOf(score, names), layout.full.staffNames),
+      labels: pageLabels(labels, staffNamingOf(layout.format, Object.keys(labels).length)),
       firstPage: head.firstPage,
       chordSymbols: shown.chordSymbols,
       fingers: shown.fingers,

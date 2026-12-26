@@ -94,6 +94,7 @@ export {
 } from './model/score-header'
 export {
   fullLayout,
+  staffNamingOf,
   notationStyleOf,
   HIDE_EMPTY,
   INSTRUMENT_CHANGES,

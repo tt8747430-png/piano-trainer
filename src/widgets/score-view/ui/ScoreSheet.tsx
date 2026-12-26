@@ -2,7 +2,7 @@ import type { SheetGestures } from '../model/gestures'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  fullLayout,
+  staffNamingOf,
   staffScale,
   usePrintedNames,
   useStaffNames,
@@ -156,7 +156,7 @@ export function ScoreSheet({
   }, [written, hiding])
   const printed = usePrintedNames(useStaffNames(draft.staves))
   const labels = useStaffLabels(drawn, printed, true)
-  const naming = fullLayout(draft.layouts.score).staffNames
+  const naming = staffNamingOf(draft.layouts.score, Object.keys(labels).length)
   const firstLabels = useMemo(() => systemLabels(labels, naming.first), [labels, naming.first])
   const laterLabels = useMemo(() => systemLabels(labels, naming.later), [labels, naming.later])
   const layerName = useLayerName(draft.staves)

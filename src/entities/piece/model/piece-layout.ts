@@ -547,6 +547,9 @@ export const fullLayout = (
   return { ...standardOf(kind), ...format }
 }
 
+export const staffNamingOf = (layout: LayoutFormat | undefined, named: number): StaffNaming =>
+  layout?.staffNames ?? (named === 1 ? { ...STAFF_NAMING, later: 'none' } : STAFF_NAMING)
+
 export function pageMm(layout: LayoutFormat | undefined): { width: number; height: number } {
   const { pageSize, orientation } = fullLayout(layout)
   const { width, height } = PAGE_MM[pageSize]
