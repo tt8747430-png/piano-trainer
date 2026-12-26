@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Pickers and menus by clicks
-- Reached: Suite clean on 68d57d9ca (2803 passed): ready for main, waits only for the owner's yes. A chosen key keeps its name in exercises and songs. Queue empty
+- Reached: Every key circle keeps the name chosen: exercises, songs, editor, progressions, Jam, chord finder, New song; an exported MusicXML too. 68d57d9ca passes all 2,803 tests and waits only for the owner's yes. Queue empty
 - Checklist: Load lesson texts later
 - Steps: Map who reads lesson texts (0%); Split titles from texts in the content (0%); Fetch texts where they are read (0%); Keep lessons readable offline (0%); Measure and test (100%)
 
