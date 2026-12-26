@@ -30,7 +30,7 @@ export const PRACTICE: Place = {
   to: '/practice',
   label: 'nav.practice',
   icon: Metronome,
-  also: [],
+  also: ['/play/exercise', '/play/progression', '/play/jam', '/play/chromatic', '/play/walk'],
   key: { code: 'Digit3', alt: true },
 }
 

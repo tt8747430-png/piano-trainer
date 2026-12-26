@@ -36,6 +36,7 @@ export function ExerciseWayFields({
       {fields.hanon ? (
         <Picker
           label={t('exercise.hanon.label')}
+          className="self-start"
           value={choice.hanon}
           options={HANON_NUMBERS.map((number) => {
             const trains = numbers?.[number - 1]

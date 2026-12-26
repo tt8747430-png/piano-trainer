@@ -6,7 +6,9 @@ export type AppPath = RouteById<Tree, RouteIds<Tree>>['fullPath']
 
 type SectionOf<Path> = Path extends `/${infer Section}/${string}` ? `/${Section}` : Path
 
-export type AppPlace = AppPath | SectionOf<AppPath>
+type BeforeParam<Path> = Path extends `${infer Place}/$${string}` ? Place : never
+
+export type AppPlace = AppPath | SectionOf<AppPath> | BeforeParam<AppPath>
 
 export function pathTo<P extends AppPath>(path: P, params: ResolveParams<P>): string
 export function pathTo(path: AppPath, params: Readonly<Record<string, string>>): string {

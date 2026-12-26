@@ -55,9 +55,15 @@ const opened = async ({ folded = false, at = '/songs' } = {}) => {
   })
   const root = createRootRoute({ component: () => <Shown folded={folded} /> })
   const routeTree = root.addChildren(
-    ['/', '/songs', '/songs/playlists/$playlistId', '/practice', '/profile'].map((path) =>
-      createRoute({ getParentRoute: () => root, path }),
-    ),
+    [
+      '/',
+      '/songs',
+      '/songs/playlists/$playlistId',
+      '/practice',
+      '/play/jam',
+      '/play/exercise/$exerciseId',
+      '/profile',
+    ].map((path) => createRoute({ getParentRoute: () => root, path })),
   )
   const router = createRouter({
     routeTree,
@@ -123,6 +129,12 @@ it('marks Profile while a guest is on it', async () => {
   await page.viewport(1200, 700)
   await opened({ at: '/profile' })
   expect(currents()).toEqual(['Profile'])
+})
+
+it.each(['/play/jam', '/play/exercise/hanon'])('marks Practice while %s is open', async (at) => {
+  await page.viewport(1200, 700)
+  await opened({ at })
+  expect(currents()).toEqual(['Practice'])
 })
 
 it('names its places when folded', async () => {

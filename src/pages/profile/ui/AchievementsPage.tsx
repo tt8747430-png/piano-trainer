@@ -34,8 +34,8 @@ export function AchievementsPage() {
     <div className="flex flex-col gap-2">
       <ScreenHeader column title={t('profile.achievements.title')} back={<BackButton />} />
       <div className="page-column flex flex-col gap-8">
-        <section aria-labelledby={recordsId} className="flex flex-col gap-2">
-          <h2 id={recordsId} className="px-4 caps">
+        <section aria-labelledby={recordsId} className="flex flex-col gap-3">
+          <h2 id={recordsId} className="font-sans text-xl font-bold">
             {t('profile.achievements.records')}
           </h2>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
