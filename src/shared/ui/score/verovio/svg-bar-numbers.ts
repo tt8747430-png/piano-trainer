@@ -1,0 +1,89 @@
+import type { BarNumberLook } from '../bar-labels'
+import { clearAbove } from '../clear-above'
+import { arcOf } from './svg-marks'
+
+const SVG = 'http://www.w3.org/2000/svg'
+const DIGIT = 0.52
+const RISE = 0.7
+const PAD = 0.22
+const LINE = 0.06
+const CLEARANCE = 0.25
+
+interface PrintedNumber {
+  readonly group: Element
+  readonly text: Element
+  readonly size: number
+  readonly left: number
+  readonly width: number
+  readonly base: number
+}
+
+function printedNumber(group: Element): PrintedNumber | null {
+  const text = group.querySelector('text')
+  const said = group.textContent.trim()
+  const size = [...group.querySelectorAll('[font-size]')]
+    .map((each) => Number.parseFloat(each.getAttribute('font-size') ?? ''))
+    .filter((each) => each > 0)
+    .at(-1)
+  if (!text || !said || size === undefined) return null
+  const width = said.length * DIGIT * size
+  const anchor = text.getAttribute('text-anchor')
+  const x = Number(text.getAttribute('x') ?? 0)
+  const left = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x
+  return { group, text, size, left, width, base: Number(text.getAttribute('y') ?? 0) }
+}
+
+const printedNumbers = (element: SVGSVGElement): PrintedNumber[] =>
+  [...element.querySelectorAll('g.mNum')].flatMap((group) => printedNumber(group) ?? [])
+
+export function liftBarNumbers(element: SVGSVGElement, frame: BarNumberLook['frame']) {
+  for (const { group, text, size, left, width, base } of printedNumbers(element)) {
+    const marks = [...(group.closest('g.system')?.querySelectorAll('g.slur, g.tie') ?? [])].flatMap(
+      (curve) => {
+        const arc = arcOf(curve, (box) => box)
+        if (!arc) return []
+        const [xs, ys] = [arc.map(({ x }) => x), arc.map(({ y }) => y)]
+        return [
+          {
+            left: Math.min(...xs),
+            right: Math.max(...xs),
+            top: Math.min(...ys),
+            bottom: Math.max(...ys),
+            arc,
+          },
+        ]
+      },
+    )
+    const pad = frame === 'none' ? 0 : PAD * size
+    const box = { left: left - pad, right: left + width + pad, height: RISE * size + 2 * pad }
+    const bottom = clearAbove({ marks }, box, base + pad, CLEARANCE * size)
+    text.setAttribute('y', (bottom - pad).toFixed(1))
+  }
+}
+
+export function frameBarNumbers(element: SVGSVGElement, frame: BarNumberLook['frame']) {
+  if (frame === 'none') return
+  for (const { group, size, left, width, base } of printedNumbers(element)) {
+    const pad = PAD * size
+    const height = RISE * size
+    const shape = element.ownerDocument.createElementNS(SVG, frame === 'box' ? 'rect' : 'circle')
+    const sides =
+      frame === 'box'
+        ? {
+            x: left - pad,
+            y: base - height - pad,
+            width: width + 2 * pad,
+            height: height + 2 * pad,
+          }
+        : {
+            cx: left + width / 2,
+            cy: base - height / 2,
+            r: Math.hypot(width, height) / 2 + pad / 2,
+          }
+    for (const [name, value] of Object.entries(sides)) shape.setAttribute(name, value.toFixed(1))
+    shape.setAttribute('style', 'fill: none')
+    shape.setAttribute('stroke', 'currentColor')
+    shape.setAttribute('stroke-width', (LINE * size).toFixed(1))
+    group.append(shape)
+  }
+}

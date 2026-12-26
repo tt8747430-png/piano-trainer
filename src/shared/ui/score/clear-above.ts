@@ -1,8 +1,18 @@
-import { arcPoint, type Extent, type ScoreLayout } from './layout'
+import { arcPoint, type Arc, type Extent, type Head } from './layout'
 
 const ARC_STEPS = 4
 
-function drawnOver(layout: ScoreLayout, left: number, right: number): Extent[] {
+interface DrawnAbove {
+  readonly marks?: readonly (Extent & { readonly arc?: Arc })[]
+  readonly heads?: readonly Pick<Head, keyof Extent | 'accid'>[]
+  readonly graces?: readonly Pick<Head, keyof Extent | 'accid'>[]
+  readonly columns?: readonly Extent[]
+  readonly rests?: readonly Extent[]
+  readonly barMarks?: readonly Extent[]
+  readonly tuplets?: readonly Extent[]
+}
+
+function drawnOver(layout: DrawnAbove, left: number, right: number): Extent[] {
   const marks = (layout.marks ?? []).flatMap((mark): Extent[] => {
     const { arc } = mark
     if (!arc) return [mark]
@@ -30,7 +40,7 @@ function drawnOver(layout: ScoreLayout, left: number, right: number): Extent[] {
 }
 
 export function clearAbove(
-  layout: ScoreLayout,
+  layout: DrawnAbove,
   box: { readonly left: number; readonly right: number; readonly height: number },
   bottom: number,
   gap: number,

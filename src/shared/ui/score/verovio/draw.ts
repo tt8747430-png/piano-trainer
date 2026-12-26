@@ -1,8 +1,8 @@
+import { frameBarNumbers, liftBarNumbers } from './svg-bar-numbers'
 import { alignChordSymbols } from './svg-chord-align'
 import { alignDynamicsLines } from './svg-dynamics-line'
 import { dropHairpinStubs } from './svg-hairpin-ends'
 import { nameSystemsByInstrument } from './svg-labels'
-import { frameBarNumbers } from './svg-number-frames'
 import type { Midi, NoteSpeller, TimeSignature } from '@/shared/lib/music'
 import {
   layerNumber,
@@ -254,6 +254,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, 
   giveMarkLooks(element)
   if (page.barNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
+  liftBarNumbers(element, page.barNumberFrame)
   frameBarNumbers(element, page.barNumberFrame)
 }
 

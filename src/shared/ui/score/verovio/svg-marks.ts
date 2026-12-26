@@ -58,7 +58,7 @@ function endsOf(group: Element): { readonly start: number; readonly end: number 
   return start === undefined || end === undefined ? null : { start, end }
 }
 
-function arcOf(group: Element, at: (box: Extent) => Extent): Arc | null {
+export function arcOf(group: Element, at: (box: Extent) => Extent): Arc | null {
   const values = numbers(group.querySelector('path')?.getAttribute('d') ?? null)
   const [a, b, c, d] = [0, 2, 4, 6].map((i) => {
     const x = values[i]
