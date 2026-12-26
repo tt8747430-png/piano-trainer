@@ -25,7 +25,20 @@ const STAVES = [
 ] as const satisfies readonly { id: string; staves: ScoreStaves }[]
 type StavesId = (typeof STAVES)[number]['id']
 
-const METERS = ['2/4', '3/4', '4/4', '6/8', '3/8', '12/8'] as const satisfies readonly Meter[]
+const METERS = [
+  '2/2',
+  '2/4',
+  '3/4',
+  '4/4',
+  '5/4',
+  '6/4',
+  '3/8',
+  '5/8',
+  '6/8',
+  '7/8',
+  '9/8',
+  '12/8',
+] as const satisfies readonly Meter[]
 
 function Part({ label, value, children }: { label: string; value?: string; children: ReactNode }) {
   return (
