@@ -167,19 +167,12 @@ export function VoicingsPage() {
         title={selectOn ? t('songs:select.count', { count: picked.length }) : t('voicings.title')}
         large
         back={<BackButton />}
-        tools={
-          none ? null : (
-            <div className="flex items-center gap-3">
-              {selectButton}
-              <div className="hidden w-105 lg:block">{search}</div>
-            </div>
-          )
-        }
+        tools={none ? null : selectButton}
       />
       <div className="mt-2 flex flex-col gap-4 lg:mt-6 lg:max-w-220">
         {none ? null : (
           <>
-            {selectOn ? null : <div className="lg:hidden">{search}</div>}
+            {selectOn ? null : <div className="lg:max-w-105">{search}</div>}
             {tags.length > 0 ? (
               <Choice<string>
                 look="chips"
