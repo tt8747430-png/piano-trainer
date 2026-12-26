@@ -15,15 +15,15 @@ import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
-import { entryTitles, pieceKey, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
-import { readSharedEntries, useGroupsData, songLinkData } from '@/features/share'
+import { entryTitles, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
+import { readSharedEntries, useGroupsData } from '@/features/share'
 import { PlaylistCover } from '@/widgets/item-head'
-import { PLACE_COLUMN, PlaceBar, SongTable } from '@/widgets/collection'
+import { PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 import { useLocale } from '@/shared/i18n'
 import { cn, isOneOf, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
-import { keyShown } from '@/shared/lib/music'
 import { GroupsState } from './GroupsState'
+import { SharedSongs } from './SharedSongs'
 
 const isCoverPaint = isOneOf(COVER_PAINTS)
 
@@ -79,10 +79,6 @@ export function SharedPlaylistPage() {
       replace: true,
     })
   }
-  const pieces = entries.flatMap((entry) => {
-    const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
-    return found && found.kind !== 'listing' ? [found] : []
-  })
   const viewerActions = (entry: Entry): RowAction[] => [
     {
       key: 'practise',
@@ -154,7 +150,7 @@ export function SharedPlaylistPage() {
       />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
-      <SongTable label={playlist.name} entries={pieces} actionsOf={viewerActions} sort={null} />
+      <SharedSongs label={playlist.name} entries={entries} actionsOf={viewerActions} />
       {stopping}
       <MoveSheet
         moving={adding ? { songs: [adding.id], playlists: [] } : null}
@@ -167,36 +163,7 @@ export function SharedPlaylistPage() {
       <ScreenHeader title={playlist.name} large back={<BackButton />} />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
-      <Group title={t('playlist.songCount', { count: entries.length })}>
-        {entries.map((entry, index) => {
-          if (entry.kind === 'built-in') {
-            const piece = repertoire.entry(entry.id)
-            if (!piece) return null
-            const titles = entryTitles(piece, locale)
-            return (
-              <Row
-                key={`${entry.id}-${index}`}
-                as="link"
-                title={titles.primary}
-                detail={titles.secondary || undefined}
-                value={keyShown(pieceKey(piece), locale)}
-                render={<Link to="/songs/$pieceId" params={{ pieceId: piece.id }} />}
-              />
-            )
-          }
-          return (
-            <Row
-              key={`own-${index}`}
-              title={entry.song.title}
-              onClick={() =>
-                void songLinkData(entry.song).then((song) => {
-                  if (song) void navigate({ to: '/songs/shared', search: { song } })
-                })
-              }
-            />
-          )
-        })}
-      </Group>
+      <SharedSongs label={playlist.name} entries={entries} actionsOf={viewerActions} />
       {stopping}
     </div>
   )
