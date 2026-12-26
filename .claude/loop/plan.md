@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [main-merge] waits for the owner's yes
-- Reached: the life of an own song (new, write, play, playlist, archive, duplicate, delete, Undo) and all Versions actions checked on the laptop; full suites, lint, types and build pass on bcbf19aee, the latest app code; the merge is ready; only the owner's yes is missing
+- Reached: own songs, song versions, own courses and lessons walked from start to end on the laptop, faults fixed; full suites, lint, types and build pass on 7988779c0, the latest app code; the merge is ready; only the owner's yes is missing
 - Checklist: Fix what the videos show
 - Steps: Fix tooltips, 3D views and Explore (100%); Redo the left bar and All songs (100%); Fix Chords, its piano panel and the menus (100%); Free the slur and beam dragging (100%); Redo Sign in, MIDI and Settings (100%); Redo the Player's tabs and editor's panels (100%); Check and improve every song's fingering (100%); Release everything to main (90%)
 
