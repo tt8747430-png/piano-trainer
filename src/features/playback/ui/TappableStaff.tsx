@@ -36,8 +36,6 @@ export function TappableStaff({
   scale,
   fill,
   fingers,
-  names = false,
-  symbols = true,
   bands = true,
   muted,
   firstBar = 1,
@@ -56,8 +54,6 @@ export function TappableStaff({
   scale?: number
   fill?: number | undefined
   fingers?: boolean
-  names?: boolean
-  symbols?: boolean
   bands?: boolean
   muted?: StaffId | undefined
   firstBar?: number
@@ -81,9 +77,9 @@ export function TappableStaff({
       music.bars.map((bar, i) => ({
         from: bar.startTick,
         to: music.bars[i + 1]?.startTick ?? Number.POSITIVE_INFINITY,
-        symbol: symbols ? barSymbol(music, bar.startTick) : undefined,
+        symbol: barSymbol(music, bar.startTick),
       })),
-    [music, symbols],
+    [music],
   )
   const step = (event: KeyboardEvent<HTMLButtonElement>) => {
     const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
@@ -129,7 +125,6 @@ export function TappableStaff({
         {...(continues && score.measures[0]?.time ? { timeBefore: score.measures[0].time } : {})}
         staff={staff}
         muted={muted}
-        names={names}
         {...(scale === undefined ? {} : { scale })}
         fill={fill}
         {...(fingers === undefined ? {} : { fingers })}

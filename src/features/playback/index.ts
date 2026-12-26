@@ -80,7 +80,13 @@ export { intervalExample, writesInterval } from './model/interval-example'
 export { IntervalCard } from './ui/IntervalCard'
 export { NotesExample } from './ui/NotesExample'
 export { progressionRow, symbolsRow } from './model/chord-row'
-export { intervalHeard, lineSounds, rowSounds, scaleSounds } from './model/example-sounds'
+export {
+  intervalHeard,
+  lineSounds,
+  ROW_TEMPO,
+  rowSounds,
+  scaleSounds,
+} from './model/example-sounds'
 export { ChordRow, RowPlay, RowPlayLine, RowRoles, RowStaff } from './ui/ChordRow'
 export { ScaleExample } from './ui/ScaleExample'
 export { VoicingsExample } from './ui/VoicingsExample'

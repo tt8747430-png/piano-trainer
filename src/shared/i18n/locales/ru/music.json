@@ -236,9 +236,6 @@
       },
       "described": "{{layout}}: {{description}}"
     },
-    "noteNames": "Названия нот",
-    "chordSymbols": "Обозначения аккордов",
-    "shown": "Показать на нотах",
     "loading": "Загрузка нот",
     "barOf": "Такт {{at}} из {{of}}",
     "error": "Ноты не удаётся показать.",

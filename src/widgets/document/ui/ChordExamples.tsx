@@ -1,10 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordsMusic, FittedRow, staffLines, TappableStaff } from '@/features/playback'
+import {
+  chordsMusic,
+  FittedRow,
+  ROW_TEMPO,
+  StaffAndPlay,
+  staffLines,
+  TappableStaff,
+} from '@/features/playback'
 import { parseChordSymbol, printedSymbol, type SpelledNote } from '@/shared/lib/music'
-import { chordSounds } from '@/shared/lib/schedule'
+import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { Choice, PlayToggle, type ShownKeys } from '@/shared/ui'
+import { PlayButton, PlayToggle, type ShownKeys, unmarked } from '@/shared/ui'
 import { placeExample, placeUnder } from '../model/chord-example'
 
 const ON_A_STAFF = 8
@@ -20,9 +27,7 @@ export function ChordExamples({
   onShow: (shown: ShownKeys) => void
 }) {
   const { t } = useTranslation('music')
-  const playback = usePlayback<number>()
-  const [chordSymbols, setChordSymbols] = useState(true)
-  const [names, setNames] = useState(false)
+  const playback = usePlayback<number | 'row'>()
   const examples = useMemo(
     () => symbols.map((symbol) => (melody ? placeUnder(symbol, melody) : placeExample(symbol))),
     [symbols, melody],
@@ -38,49 +43,40 @@ export function ChordExamples({
       (shown) => chordsMusic(shown),
     )
   }, [symbols, examples])
-  if (lines)
+  if (lines) {
+    const keys = examples.map((example) => example.keys)
     return (
-      <figure className="flex max-w-full flex-col items-start gap-2 sm:w-fit sm:flex-row">
-        <div className="max-w-full min-w-0 self-stretch sm:flex-1">
-          <FittedRow>
-            <div className="flex flex-col items-start gap-2">
-              {lines.map(({ from, music, score, staff }) => (
-                <TappableStaff
-                  key={from}
-                  music={music}
-                  score={score}
-                  staff={staff}
-                  firstBar={from + 1}
-                  tempo={STAFF_TEMPO}
-                  names={names}
-                  symbols={chordSymbols}
-                  barShown={(bar) => examples[from + bar]}
-                  onShow={onShow}
-                />
-              ))}
-            </div>
-          </FittedRow>
-        </div>
-        <Choice
-          look="icons"
-          multiple
-          label={t('sheet.shown')}
-          className="shrink-0 gap-1 sm:flex-col"
-          value={[
-            ...(chordSymbols ? (['chords'] as const) : []),
-            ...(names ? (['notes'] as const) : []),
-          ]}
-          options={[
-            { value: 'chords', label: t('sheet.chordSymbols'), icon: <SheetGlyph glyph="C7" /> },
-            { value: 'notes', label: t('sheet.noteNames'), icon: <SheetGlyph glyph="C E" /> },
-          ]}
-          onChange={(shown) => {
-            setChordSymbols(shown.includes('chords'))
-            setNames(shown.includes('notes'))
-          }}
-        />
-      </figure>
+      <StaffAndPlay
+        play={
+          <PlayButton
+            label={t('play')}
+            playing={playback.playing === 'row'}
+            onClick={() => {
+              onShow(unmarked(keys.flat()))
+              playback.toggle('row', () => walkSounds(keys, { arpeggio: false, tempo: ROW_TEMPO }))
+            }}
+          />
+        }
+      >
+        <FittedRow>
+          <div className="flex flex-col items-start gap-2">
+            {lines.map(({ from, music, score, staff }) => (
+              <TappableStaff
+                key={from}
+                music={music}
+                score={score}
+                staff={staff}
+                firstBar={from + 1}
+                tempo={STAFF_TEMPO}
+                barShown={(bar) => examples[from + bar]}
+                onShow={onShow}
+              />
+            ))}
+          </div>
+        </FittedRow>
+      </StaffAndPlay>
     )
+  }
   return (
     <div className="flex flex-wrap gap-2">
       {symbols.map((symbol, place) => {
@@ -103,8 +99,4 @@ export function ChordExamples({
       })}
     </div>
   )
-}
-
-function SheetGlyph({ glyph }: { glyph: string }) {
-  return <span className="font-display text-sm font-semibold whitespace-nowrap">{glyph}</span>
 }
