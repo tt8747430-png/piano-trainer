@@ -26,7 +26,6 @@ import { useFoldKeys } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
 import { songToShare, useShareSong } from '@/features/share'
 import { useExportItems, useSongFiles } from '@/features/files'
-import { useKeyName } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { transposedKey } from '@/shared/lib/music'
@@ -89,7 +88,6 @@ export function EditorBand({
   const { folded, fold } = useFoldKeys()
   const hands = useSettings(selectScoreView).hands
   const navigate = useNavigate()
-  const keyName = useKeyName()
   const draftKey = useEditorState((state) => state.draft.key)
   const bar = useEditorState((state) => barAt(state.draft, state.caret).index + 1)
   const movement = useEditorState((state) => flowOf(state.draft).id)
@@ -199,8 +197,8 @@ export function EditorBand({
   }
   const transpose = {
     by,
-    key: keyName(draftKey),
-    home: keyName(transposedKey(draftKey, -by)),
+    landing: draftKey,
+    home: transposedKey(draftKey, -by),
     onBy: moveBy,
   }
   const waiting = takes.stage === 'idle' ? undefined : t('editor:recordingBar.label')

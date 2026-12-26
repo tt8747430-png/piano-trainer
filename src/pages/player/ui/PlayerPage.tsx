@@ -279,8 +279,8 @@ function PiecePlayer({
         onPanel={(panel) => setSearch({ panel: panel === 'versions' ? undefined : panel })}
         transpose={{
           by: transposition(pieceKey(piece).tonic, choice.tonic),
-          key: keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }),
-          home: keyName(pieceKey(piece)),
+          landing: { ...pieceKey(piece), tonic: choice.tonic },
+          home: pieceKey(piece),
           onBy: (by) => changeSetup({ transpose: by }),
         }}
         after={

@@ -12,6 +12,7 @@ import {
   type MicrophoneInput,
 } from '@/features/playback'
 import { selectSound, useSettings } from '@/entities/settings'
+import { useKeyName } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import {
   BackButton,
@@ -113,6 +114,7 @@ export function PhoneScoreBand({
   microphone?: MicrophoneInput | undefined
 }) {
   const { t } = useTranslation(['player', 'common', 'songs'])
+  const keyName = useKeyName()
   const midi = useMidiSummary()
   const [ownMenu, setOwnMenu] = useState(false)
   const menuOpen = menu ? menu.open : ownMenu
@@ -338,7 +340,7 @@ export function PhoneScoreBand({
               <PhoneMenuRow
                 icon={ArrowUpDown}
                 label={t('band.transpose')}
-                value={transpose.key}
+                value={keyName(transpose.landing)}
                 onClick={() => open('transpose', 'menu')}
               />
             ) : null}

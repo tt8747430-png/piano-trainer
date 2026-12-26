@@ -13,8 +13,8 @@ import {
 } from '@/features/playback'
 import { setPlayback } from '@/features/preferences'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
-import { formatDecimal, useLocale } from '@/shared/i18n'
-import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
+import { formatDecimal, useKeyName, useLocale } from '@/shared/i18n'
+import { transposition, TRANSPOSITION_RANGE, type Key } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
 import { comboKeys, keysSaid, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
@@ -28,6 +28,7 @@ import {
   BandTransport,
   Picker,
   Group,
+  KeyPicker,
   KeysIcon,
   type MenuItem,
   PanelPopover,
@@ -67,8 +68,8 @@ function ChoiceRow({ choice }: { choice: BandChoice }) {
 
 export interface BandTranspose {
   readonly by: number
-  readonly key: string
-  readonly home: string
+  readonly landing: Key
+  readonly home: Key
   onBy(by: number): void
 }
 
@@ -322,6 +323,9 @@ export function NotesOffRow({ onRun }: { onRun: () => void }) {
 export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
   const { t } = useTranslation('player')
   const phone = useRowSurface() === 'sheet'
+  const keyName = useKeyName()
+  const { landing, home, onBy } = transpose
+  const onCircle = !home.open && home.mode === undefined
   return (
     <>
       <SteppedRow
@@ -330,7 +334,7 @@ export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
         min={TRANSPOSITION_RANGE.min}
         max={TRANSPOSITION_RANGE.max}
         format={(by) => `${by > 0 ? '+' : by < 0 ? '−' : ''}${Math.abs(by)}`}
-        onChange={transpose.onBy}
+        onChange={onBy}
         decrease={t('band.down')}
         increase={t('band.up')}
       />
@@ -338,19 +342,31 @@ export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
         as="static"
         title={t('band.key')}
         control={
-          <span className={cn('text-muted-foreground', !phone && 'me-2')}>{transpose.key}</span>
+          onCircle ? (
+            <KeyPicker
+              bare
+              oneMode
+              label={t('band.key')}
+              value={landing}
+              onChange={(key) => onBy(transposition(home.tonic, key.tonic))}
+            />
+          ) : (
+            <span className={cn('text-muted-foreground', !phone && 'me-2')}>
+              {keyName(landing)}
+            </span>
+          )
         }
       />
       {transpose.by === 0 ? null : (
         <button
           type="button"
-          onClick={() => transpose.onBy(0)}
+          onClick={() => onBy(0)}
           className={cn(
             'w-full cursor-pointer text-left text-link',
             phone ? 'min-h-12 px-4 text-base' : 'min-h-11 px-3 text-subhead',
           )}
         >
-          {t('band.backTo', { key: transpose.home })}
+          {t('band.backTo', { key: keyName(home) })}
         </button>
       )}
     </>
@@ -395,6 +411,7 @@ export function ScoreBand({
   onPopped: (popped: Popped | null) => void
 }) {
   const { t } = useTranslation(['player', 'common'])
+  const keyName = useKeyName()
   const notesOff = useAllNotesOff(() => {
     if (playback.playing) playback.onPlay()
   })
@@ -482,7 +499,7 @@ export function ScoreBand({
             trigger={
               <BandPill
                 label={t('band.transpose')}
-                value={transpose.key}
+                value={keyName(transpose.landing)}
                 aria-expanded={popped === 'transpose'}
               />
             }
