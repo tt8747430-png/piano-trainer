@@ -124,7 +124,7 @@ export function RowFace({
               className={cn(
                 'text-sm text-muted-foreground',
                 place
-                  ? 'mt-0.5 block truncate leading-natural'
+                  ? 'mt-0.5 block truncate leading-natural large-text:line-clamp-3 large-text:whitespace-normal'
                   : 'line-clamp-2 text-pretty large-text:line-clamp-4',
               )}
             >
