@@ -167,7 +167,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 - [x] [cross-accidentals] A crossed note's accidentals follow the staff it is drawn on (Sibelius Engraving Rules › Cross-staff Accidentals)
 - [x] [i18n-keys] Rename every locale key that keeps a replaced term (quavers → eighthNotes, measures → bars, meter → timeSignature, actSearch → actionSearch, chordNames → chordSymbols, flowtitle → movementTitle, wizard → builder, hideRaw → hidePlayed, act → action…), with the code values behind dynamic keys
 - [ ] [admin-hidden] Approved 2026-12-26: the proposal is in piano-data/specs/admin-access.md (1: page not found for non-admins; 2: admin code out of the offline cache; 3: no separate site now)
-- [ ] [mic-self] (approved 2026-12-26) `Permissions-Policy: microphone=(self)` in `vercel.ts`, with its test
 - [ ] [main-merge] (approved 2026-12-26) After [tablet-sheets], [mic-self], [admin-hidden] and T32: full suites, lint, types and build, then merge develop to main; then migration 20261220160000
 - [ ] [chrome-check] (waits for the Mac's restart: its sound is stuck) Play the Jam to its result in the owner's Chrome; the rest is checked
 - [ ] [consolidation-T32] (download approved 2026-12-26; list in `piano-data/specs/graded-pieces.md`) Graded public-domain pieces (Anna Magdalena Bach, Burgmüller, Gurlitt, Czerny, Schumann op. 68, Tchaikovsky op. 39; CC0 and CC BY only) (`.claude/loop/consolidation/tasks.md` T32)

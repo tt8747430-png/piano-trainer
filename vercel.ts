@@ -26,7 +26,7 @@ export const config: VercelConfig = {
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       {
         key: 'Permissions-Policy',
-        value: 'camera=(), microphone=(), geolocation=(), midi=(self), screen-wake-lock=(self)',
+        value: 'camera=(), microphone=(self), geolocation=(), midi=(self), screen-wake-lock=(self)',
       },
       {
         key: 'Content-Security-Policy',

@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [mic-self] (approved 2026-12-26) `Permissions-Policy: microphone=(self)` in `vercel.ts`, with its test
 - [x] [tablet-sheets] Every sheet, menu and panel opened on a tablet, upright and on its side, in Russian: nothing covered, cut or stretched
 - [x] [tablet-sweep] Every kind of page on a tablet, upright (820x1180) and on its side (1180x820): nothing covered, cut or stretched
 - [x] [unchecked-spots] Check the spots noted as unchecked: wheel traps on every route, the exercise player's own settings panel beside Setup, Escape from the Tuplets key
