@@ -7,6 +7,11 @@ import { localText, useLocale } from '@/shared/i18n'
 import { keyParam } from '@/shared/lib/music'
 import { Group, Row } from '@/shared/ui'
 
+const CHORDS_ON_A_LINE = 4
+
+const shownLine = (line: string) =>
+  line.split('–').length > CHORDS_ON_A_LINE ? line : line.replace(/\s–\s/g, '\u00a0–\u2060\u00a0')
+
 export function PieceProgressions({ piece }: { piece: Piece }) {
   const { t } = useTranslation('piece')
   const locale = useLocale()
@@ -19,7 +24,7 @@ export function PieceProgressions({ piece }: { piece: Piece }) {
           <Row
             as="link"
             title={localText(progression.name, locale)}
-            value={progressionLine(progression, key.minor)}
+            value={shownLine(progressionLine(progression, key.minor))}
             render={
               <Link
                 to="/practice/progressions/line"

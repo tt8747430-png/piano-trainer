@@ -1,3 +1,4 @@
+import { unbroken } from '@/shared/lib'
 import { useTranslation } from 'react-i18next'
 import {
   beatUnit,
@@ -18,6 +19,6 @@ export function useTempoText(piece: {
   const unit = piece.tempoUnit ?? feltBeatUnit(piece.meter)
   const mark = tempoRange(piece.tempo, piece.tempoTo, unit, piece.meter)
   return unit === '4' && unit === beatUnit(piece.meter)
-    ? t('bpm', { tempo: mark })
+    ? unbroken(t('bpm', { tempo: mark }))
     : `${unitNote(unit)} = ${mark}`
 }

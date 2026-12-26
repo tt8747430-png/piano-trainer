@@ -22,6 +22,11 @@ describe('text kept from breaking badly', () => {
     expect(unbroken('большие, 1 3 ♯5: неустойчиво')).toBe('большие, 1\u00a03\u00a0♯5: неустойчиво')
   })
 
+  it('keeps a unit written with a slash together', () => {
+    expect(unbroken('100 уд/мин')).toBe('100 уд\u2060/\u2060мин')
+    expect(unbroken('мажор/минор')).toBe('мажор/минор')
+  })
+
   it('keeps initials with the surname', () => {
     expect(unbroken('у Н. В. Бобровой')).toBe('у Н.\u00a0В.\u00a0Бобровой')
   })

@@ -10,6 +10,7 @@ export const unbroken = (text: string): string =>
     .replace(CATALOGUE, '\u00a0')
     .replace(/(?<=\d)[-–](?=\d)/g, JOINED)
     .replace(NUMERALS, JOINED)
+    .replace(/(?<=(?<!\p{L})уд)\/(?=мин(?!\p{L}))/gu, JOINED)
     .replace(
       /(?<=\p{L})-(?=(?:дубль-)?(?:диез|бемоль|бекар)|(?:double-)?(?:sharp|flat|natural)\b)/gu,
       JOINED,

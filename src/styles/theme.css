@@ -342,6 +342,9 @@
   overflow-wrap: break-word;
   font-family: var(--font-display);
   font-size: 2.25rem;
+  @media (max-width: 22.499rem) {
+    font-size: 1.875rem;
+  }
   line-height: 1.1;
   font-weight: 700;
   letter-spacing: var(--tracking-title);
