@@ -217,8 +217,8 @@ function oneKey(
   given: KeyMarks,
 ): CheckedKeys {
   const mark: KeyMark = selected.includes(wanted)
-    ? { tone: 'root', label: '✓', note: wantedNote }
-    : { tone: 'root', label: wantedNote, missing: true }
+    ? { tone: 'scale', label: '✓', note: wantedNote }
+    : { tone: 'scale', label: wantedNote, missing: true }
   return {
     marks: new Map([...given, [wanted, mark]]),
     wrong: new Set(selected.filter((key) => key !== wanted)),
