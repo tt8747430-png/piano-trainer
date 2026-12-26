@@ -144,7 +144,7 @@ export function EditActions({
         className={cn(
           'relative flex h-14 shrink-0 items-center justify-between',
           inBar
-            ? 'z-dock -mt-15 mr-[7.75rem] ml-auto w-[calc(100vw-28.75rem)] max-w-96'
+            ? 'z-dock -mt-15 mr-[7.75rem] ml-auto w-[calc(100vw-28.75rem)] max-w-96 overflow-x-auto overscroll-x-contain scrollbar-none'
             : 'z-under-dock bg-card px-3 small-phone:px-0 elevation-float',
         )}
       >
