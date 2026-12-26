@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentProps, type ReactNode } from 'react'
+import { memo, useId, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   AlertDialog,
@@ -12,6 +12,11 @@ import {
 } from './primitives/alert-dialog'
 import { Input } from './primitives/input'
 import { useClearsToast } from './use-clears-toast'
+
+const WhileOpen = memo(
+  ({ children }: { open: boolean; children: ReactNode }) => children,
+  (_, next) => !next.open,
+)
 
 export function ConfirmDialog({
   open,
@@ -53,8 +58,12 @@ export function ConfirmDialog({
     >
       <AlertDialogContent finalFocus={finalFocus}>
         <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription render={<div />}>{body}</AlertDialogDescription>
+          <AlertDialogTitle>
+            <WhileOpen open={open}>{title}</WhileOpen>
+          </AlertDialogTitle>
+          <AlertDialogDescription render={<div />}>
+            <WhileOpen open={open}>{body}</WhileOpen>
+          </AlertDialogDescription>
         </AlertDialogHeader>
         {typed === undefined ? null : (
           <div className="flex flex-col gap-2">
@@ -80,7 +89,7 @@ export function ConfirmDialog({
               if (busy === undefined) onOpenChange(false)
             }}
           >
-            {action}
+            <WhileOpen open={open}>{action}</WhileOpen>
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
