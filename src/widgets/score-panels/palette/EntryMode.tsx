@@ -109,7 +109,7 @@ function EntryOptions() {
       >
         <SlidersHorizontal aria-hidden className="size-4.5 shrink-0" />
         <span className="min-w-0 flex-1 truncate">{first?.label ?? t('entry.options')}</span>
-        {on.length > 1 ? <span className="tabular-nums">+{on.length - 1}</span> : null}
+        {on.length > 1 ? <span className="tabular-nums">{`+${on.length - 1}`}</span> : null}
       </PopoverTrigger>
       <PopoverContent
         aria-label={t('entry.options')}

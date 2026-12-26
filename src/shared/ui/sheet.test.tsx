@@ -48,6 +48,7 @@ function PageWithPanels() {
   return (
     <main className="pr-floating" style={{ height: 400 }}>
       <button onClick={() => setShown('setup')}>Open setup</button>
+      <button>Tap</button>
       <p data-testid="page">The page</p>
       {panel('setup')}
       {panel('piano')}
@@ -81,7 +82,7 @@ const atSize = async (width: number, height: number, check: () => Promise<void>)
   }
 }
 
-it('stands beside the page on a wide laptop and stays while the page is used', () =>
+it('stands beside the page on a wide laptop until the empty page is pressed', () =>
   atSize(1440, 900, async () => {
     await render(<PageWithPanels />)
     await page.getByRole('button', { name: 'Open setup' }).click()
@@ -90,9 +91,10 @@ it('stands beside the page on a wide laptop and stays while the page is used', (
     await expect
       .poll(() => page.getByTestId('page').element().getBoundingClientRect().right)
       .toBeLessThanOrEqual(1440 - 352)
-    await page.getByTestId('page').click()
+    await page.getByRole('button', { name: 'Tap' }).click()
     await expect.element(panel).toBeInViewport()
-    await panel.getByRole('button', { name: 'Close' }).click()
+    await page.getByTestId('page').click()
+    await expect.element(panel).not.toBeInTheDocument()
     await expect
       .poll(() => page.getByTestId('page').element().getBoundingClientRect().right)
       .toBeGreaterThan(1440 - 352)
