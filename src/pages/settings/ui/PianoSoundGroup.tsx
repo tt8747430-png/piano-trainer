@@ -35,7 +35,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
       ) : (
         <>
           <div className="flex flex-col gap-2 p-4">
-            <p className="flex items-baseline justify-between gap-3 tabular-nums">
+            <p className="flex items-baseline flex-wrap justify-between gap-x-3 tabular-nums">
               <span className="font-semibold">{t('player:pianoSheet.grand')}</span>
               <span className="text-sm whitespace-nowrap text-muted-foreground">
                 {t('pianoSound.kept', {

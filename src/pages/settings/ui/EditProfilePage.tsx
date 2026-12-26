@@ -106,55 +106,51 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
             </p>
           ) : null}
         </div>
-        <Group>
+        <FormField
+          label={t('editProfile.name')}
+          autoComplete="name"
+          value={name}
+          maxLength={NAME_MAX}
+          readOnly={readOnly}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <div className="flex flex-col gap-1">
           <FormField
-            label={t('editProfile.name')}
-            autoComplete="name"
-            value={name}
-            maxLength={NAME_MAX}
+            label={t('editProfile.username')}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={handle}
+            maxLength={24}
             readOnly={readOnly}
-            onChange={(event) => setName(event.target.value)}
+            error={check === 'invalid' || check === 'taken' ? t(`editProfile.${check}`) : undefined}
+            onChange={(event) => setHandle(event.target.value.toLowerCase().replace(/^@/, ''))}
           />
-          <div className="flex flex-col gap-1">
-            <FormField
-              label={t('editProfile.username')}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={handle}
-              maxLength={24}
-              readOnly={readOnly}
-              error={
-                check === 'invalid' || check === 'taken' ? t(`editProfile.${check}`) : undefined
-              }
-              onChange={(event) => setHandle(event.target.value.toLowerCase().replace(/^@/, ''))}
-            />
-            {check === 'available' || check === 'checking' ? (
-              <p
-                role="status"
-                className={cn(
-                  'flex items-center gap-1.5 text-sm',
-                  check === 'available' ? 'text-link' : 'text-muted-foreground',
-                )}
-              >
-                {check === 'checking' ? <Spinner className="size-3.5" /> : null}
-                {t(`editProfile.${check}`)}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex flex-col gap-1">
-            <FormField
-              label={t('editProfile.bio')}
-              value={bio}
-              maxLength={BIO_MAX}
-              readOnly={readOnly}
-              onChange={(event) => setBio(event.target.value)}
-            />
-            <p className="self-end text-sm text-muted-foreground tabular-nums">
-              {t('editProfile.count', { count: bio.length, max: BIO_MAX })}
+          {check === 'available' || check === 'checking' ? (
+            <p
+              role="status"
+              className={cn(
+                'flex items-center gap-1.5 text-sm',
+                check === 'available' ? 'text-link' : 'text-muted-foreground',
+              )}
+            >
+              {check === 'checking' ? <Spinner className="size-3.5" /> : null}
+              {t(`editProfile.${check}`)}
             </p>
-          </div>
-        </Group>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1">
+          <FormField
+            label={t('editProfile.bio')}
+            value={bio}
+            maxLength={BIO_MAX}
+            readOnly={readOnly}
+            onChange={(event) => setBio(event.target.value)}
+          />
+          <p className="self-end text-sm text-muted-foreground tabular-nums">
+            {t('editProfile.count', { count: bio.length, max: BIO_MAX })}
+          </p>
+        </div>
       </form>
       <PhotoSheet open={photo} onOpenChange={setPhoto} hasPhoto={profile.avatar !== null} />
     </SettingsScreen>

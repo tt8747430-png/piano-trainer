@@ -50,35 +50,33 @@ export function ChangePasswordPage() {
           if (ready) void submit()
         }}
       >
-        <Group>
-          <FormField
-            label={t('changePassword.current')}
-            type="password"
-            autoComplete="current-password"
-            value={current}
-            error={problem === 'wrong' ? t('changePassword.wrong') : undefined}
-            onChange={(event) => {
-              setCurrent(event.target.value)
-              setProblem(null)
-            }}
-          />
-          <FormField
-            label={t('changePassword.next')}
-            type="password"
-            autoComplete="new-password"
-            value={next}
-            error={short ? t('changePassword.short') : undefined}
-            onChange={(event) => setNext(event.target.value)}
-          />
-          <FormField
-            label={t('changePassword.confirm')}
-            type="password"
-            autoComplete="new-password"
-            value={again}
-            error={mismatch ? t('changePassword.mismatch') : undefined}
-            onChange={(event) => setAgain(event.target.value)}
-          />
-        </Group>
+        <FormField
+          label={t('changePassword.current')}
+          type="password"
+          autoComplete="current-password"
+          value={current}
+          error={problem === 'wrong' ? t('changePassword.wrong') : undefined}
+          onChange={(event) => {
+            setCurrent(event.target.value)
+            setProblem(null)
+          }}
+        />
+        <FormField
+          label={t('changePassword.next')}
+          type="password"
+          autoComplete="new-password"
+          value={next}
+          error={short ? t('changePassword.short') : undefined}
+          onChange={(event) => setNext(event.target.value)}
+        />
+        <FormField
+          label={t('changePassword.confirm')}
+          type="password"
+          autoComplete="new-password"
+          value={again}
+          error={mismatch ? t('changePassword.mismatch') : undefined}
+          onChange={(event) => setAgain(event.target.value)}
+        />
         {problem === 'failed' ? <Problem>{t('changePassword.failed')}</Problem> : null}
         {online ? null : (
           <p role="status" className="text-sm text-muted-foreground">

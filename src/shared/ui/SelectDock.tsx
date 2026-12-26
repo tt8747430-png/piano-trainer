@@ -24,7 +24,7 @@ export function SelectAct({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'h-13 min-w-0 flex-1 flex-col gap-0.5 rounded-pill px-1 text-xs font-semibold whitespace-nowrap',
+        'h-13 min-w-0 flex-1 flex-col gap-0.5 rounded-pill px-1 text-xs large-text:text-[3vw] font-semibold whitespace-nowrap',
         destructive && 'text-destructive',
       )}
     >

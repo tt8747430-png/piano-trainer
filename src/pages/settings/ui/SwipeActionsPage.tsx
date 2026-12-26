@@ -93,7 +93,7 @@ function SwipePreview({ kind }: { kind: Kind }) {
       )}
     >
       {first && Icon ? (
-        <span className="absolute inset-y-0 start-0 flex w-24 flex-col items-center justify-center gap-1 px-1 text-center text-footnote font-bold text-white">
+        <span className="absolute inset-y-0 start-0 flex w-24 flex-col items-center justify-center gap-1 px-1 text-center text-footnote large-text:text-[3.2vw] font-bold text-white">
           <Icon aria-hidden className="size-5" />
           {t(`bars.action.${first}`)}
         </span>
@@ -109,10 +109,10 @@ function SwipePreview({ kind }: { kind: Kind }) {
           <Tile aria-hidden className="size-5" />
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="truncate font-semibold">
+          <span className="truncate large-text:text-[4.2vw] font-semibold">
             {t(kind === 'songs' ? 'bars.previewSong' : 'bars.previewPlaylist')}
           </span>
-          <span className="truncate text-footnote text-muted-foreground">
+          <span className="truncate text-footnote text-muted-foreground large-text:text-[3.4vw]">
             {t(kind === 'songs' ? 'bars.previewComposer' : 'bars.previewHolds')}
           </span>
         </span>

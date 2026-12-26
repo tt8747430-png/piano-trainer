@@ -62,7 +62,7 @@ export function AppearanceChoice({
             />
             <span className="rounded-pill bg-(--p-honey) mx-2.5 mt-2 mb-2.5 h-3.5" />
           </span>
-          <span className="text-pretty">{option.label}</span>
+          <span className="text-pretty large-text:text-[4vw]">{option.label}</span>
         </Radio.Root>
       ))}
     </RadioGroup>

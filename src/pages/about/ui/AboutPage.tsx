@@ -23,13 +23,7 @@ export function AboutPage() {
         </div>
       </div>
       <Group>
-        <Row
-          as="static"
-          title={t('aboutPage.licence')}
-          control={
-            <span className="text-end text-muted-foreground">{t('aboutPage.allRights')}</span>
-          }
-        />
+        <Row as="static" title={t('aboutPage.licence')} value={t('aboutPage.allRights')} />
       </Group>
       <Group title={t('aboutPage.legal')}>
         <Row as="select" title={t('help.privacy')} render={<Link to="/legal/privacy" />} />
