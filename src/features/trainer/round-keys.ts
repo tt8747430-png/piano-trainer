@@ -12,7 +12,7 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 import { chordSounds, intervalSounds, walkSounds, type NoteSound } from '@/shared/lib/schedule'
-import { toneMark, type KeyMark } from '@/shared/ui'
+import { scaleFace, toneMark, type KeyMark } from '@/shared/ui'
 import type { Asks } from './draw'
 import type { CadenceVoicing } from './ladders/cadences'
 import type { Question } from './round-machine'
@@ -77,6 +77,9 @@ export function spelledTargets(question: Question): { midi: Midi; note: SpelledN
   }
 }
 
+const faceIn = (question: Question, { role }: PlacedTone['tone']) =>
+  question.mode === 'build-scale' || question.mode === 'key-degrees' ? scaleFace(role) : role
+
 export function answerMarks(question: Question): Map<Midi, KeyMark> {
   if (
     question.mode === 'name-interval' ||
@@ -90,7 +93,9 @@ export function answerMarks(question: Question): Map<Midi, KeyMark> {
   }
   const keys = placed(question)
   if (keys.length > 0)
-    return new Map(keys.map((key) => [key.midi, { tone: key.tone.role, label: key.tone.note }]))
+    return new Map(
+      keys.map((key) => [key.midi, { tone: faceIn(question, key.tone), label: key.tone.note }]),
+    )
   return new Map(targetKeys(question).map((key) => [key, { tone: 'scale', label: '' }]))
 }
 
@@ -200,12 +205,16 @@ function degreeKeys(degrees: readonly PlacedTone[], selected: readonly Midi[]): 
   selected.forEach((key, i) => {
     const degree = degrees[i]
     if (degree && pitchClass(key) === pitchClass(degree.midi)) {
-      marks.set(key, toneMark(degree.tone))
+      marks.set(key, toneMark(degree.tone, scaleFace(degree.tone.role)))
       return
     }
     marks.delete(key)
     wrong.add(key)
-    if (degree) marks.set(degree.midi, { ...toneMark(degree.tone), missing: true })
+    if (degree)
+      marks.set(degree.midi, {
+        ...toneMark(degree.tone, scaleFace(degree.tone.role)),
+        missing: true,
+      })
   })
   return { marks, wrong }
 }
@@ -239,7 +248,7 @@ export function answerKeys(question: Question, selected: readonly Midi[]): Check
   if (question.mode === 'key-degrees') return degreeKeys(keys, selected)
   const { marks, wrong, missing } = checkedKeys(selected, {
     keys: keys.map((key) => key.midi),
-    marks: new Map(keys.map((key) => [key.midi, toneMark(key.tone)])),
+    marks: new Map(keys.map((key) => [key.midi, toneMark(key.tone, faceIn(question, key.tone))])),
   })
   return { marks: new Map([...marks, ...missing]), wrong }
 }

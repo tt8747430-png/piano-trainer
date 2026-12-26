@@ -93,6 +93,7 @@ export {
   NO_KEYS,
   PianoKeyboard,
   nameMark,
+  scaleFace,
   toneMark,
   unmarked,
   type KeyMark,

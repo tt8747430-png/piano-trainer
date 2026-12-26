@@ -12,7 +12,7 @@ import {
 import { voicingsMusic, type WrittenVoicing } from '@/shared/lib/schedule'
 import type { RowChord } from './chord-row'
 import { notesShown } from './notes-example'
-import { nameMark, NO_KEYS, toneMark, type KeyMark, type ShownKeys } from '@/shared/ui'
+import { nameMark, NO_KEYS, scaleFace, toneMark, type KeyMark, type ShownKeys } from '@/shared/ui'
 
 export const chordShown = (placed: readonly PlacedTone[]): ShownKeys => ({
   keys: placed.map((key) => key.midi),
@@ -22,10 +22,7 @@ export const chordShown = (placed: readonly PlacedTone[]): ShownKeys => ({
 export const scaleShown = (placed: readonly PlacedTone[]): ShownKeys => ({
   keys: placed.map((key) => key.midi),
   marks: new Map(
-    placed.map((key) => [
-      key.midi,
-      { tone: key.tone.role === 'root' ? 'tonic' : 'scale', label: key.tone.note },
-    ]),
+    placed.map((key) => [key.midi, { tone: scaleFace(key.tone.role), label: key.tone.note }]),
   ),
 })
 

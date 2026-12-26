@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest'
-import { midi, note, pitchClassOf } from '@/shared/lib/music'
-import { answerKeys } from './round-keys'
+import { midi, note, pitchClassOf, type Midi } from '@/shared/lib/music'
+import type { KeyMark } from '@/shared/ui'
+import { buildScale, keyDegrees } from './draw'
+import { answerKeys, answerMarks } from './round-keys'
 import type { Question } from './round-machine'
 
 const G_MAJOR: Question = {
@@ -60,4 +62,16 @@ it('keeps the starting note of an interval and names the note above it that was 
   expect(marks.get(midi(68))).toEqual({ tone: 'tonic', label: note('A', -1) })
   expect(marks.get(midi(72))).toEqual({ tone: 'scale', label: note('C'), missing: true })
   expect([...wrong]).toEqual([midi(61)])
+})
+
+it('paints a scale as tonic and scale notes, never as the tones of a chord', () => {
+  const scale = buildScale(note('D'), 'locrian', undefined)
+  const degrees = keyDegrees({ tonic: note('G'), minor: false })
+  const tones = (marks: ReadonlyMap<Midi, KeyMark>) =>
+    new Set([...marks.values()].map((mark) => mark.tone))
+  const both = new Set(['tonic', 'scale'])
+  expect(tones(answerMarks(scale))).toEqual(both)
+  expect(tones(answerKeys(scale, [midi(62), midi(63)]).marks)).toEqual(both)
+  expect(tones(answerMarks(degrees))).toEqual(both)
+  expect(tones(answerKeys(degrees, [midi(67), midi(69)]).marks)).toEqual(both)
 })

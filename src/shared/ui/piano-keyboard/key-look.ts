@@ -119,6 +119,8 @@ export const toneMark = (
   face: KeyTone = tone.role,
 ): KeyMark => ({ tone: face, label: tone.degree, note: tone.note })
 
+export const scaleFace = (role: ChordRole): KeyTone => (role === 'root' ? 'tonic' : 'scale')
+
 export const nameMark = (tone: Pick<Tone, 'role' | 'note'>): KeyMark => ({
   tone: tone.role,
   label: tone.note,
