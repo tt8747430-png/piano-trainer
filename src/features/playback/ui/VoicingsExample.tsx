@@ -1,3 +1,4 @@
+import { cn } from '@/shared/lib'
 import { useEffect, useEffectEvent, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseChordSymbol, type Key, type Midi } from '@/shared/lib/music'
@@ -59,7 +60,15 @@ export function VoicingsExample({
   }
   return (
     <div className="flex flex-col gap-3">
-      <ul aria-label={t('rowChords')} className="grid grid-cols-4 gap-2">
+      <ul
+        aria-label={t('rowChords')}
+        className={cn(
+          'grid gap-2',
+          voicings.some(({ degrees }) => degrees)
+            ? 'grid-cols-[repeat(auto-fill,minmax(max(6.5rem,(100%-1.5rem)/4),1fr))]'
+            : 'grid-cols-4',
+        )}
+      >
         {voicings.map(({ symbol, caption, degrees }, place) => (
           <li key={`${place} ${symbol}`} className="grid">
             <ChordButton
