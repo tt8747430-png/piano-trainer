@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: Tap targets swept on 40 phone pages; a lesson's Play button fixed. 3460ec7d7 is suite clean and waits only for the owner's yes; one class changed since
+- Reached: Keyboard walk on 40 laptop pages clean: names, focus, windows. 3460ec7d7 is suite clean and waits only for the owner's yes; one class changed since (b383dcf3a)
 - Checklist: Rework bars, keyboard and loading
 - Steps: Research bars and keyboards in other apps (100%); Rebuild the page bar for scrolling (100%); Let the keyboard scroll with the page (100%); Steady the download and storage texts (100%); Add skeletons that match each page (100%); Sweep every page for jumps and flicker (100%); Check in Safari's engine and release (85%)
 
