@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Exercises by clicks, then group and shared pages
-- Reached: First-load order checked: the Player's code loads 1 s after the page shows, nothing to change. 22575f1a8 is suite clean (2,789) and waits only for the owner's yes. Queue empty
+- Reached: First tap on Songs on a slow phone 1.3 s to 0.34 s. Suite clean on 470b3adcb (2,789): ready for main, waits only for the owner's yes. Queue empty
 - Checklist: Load lesson texts later
 - Steps: Map who reads lesson texts (0%); Split titles from texts in the content (0%); Fetch texts where they are read (0%); Keep lessons readable offline (0%); Measure and test (100%)
 
