@@ -73,7 +73,7 @@ function alignBy(anchor: Anchor | null): 'start' | 'end' {
   return left + right < region.left + region.right ? 'start' : 'end'
 }
 
-function sideBy(anchor: Anchor | null, tall = 160): 'top' | 'bottom' {
+function sideBy(anchor: Anchor | null, tall = 280): 'top' | 'bottom' {
   if (anchor === null) return 'bottom'
   const { top, bottom } = anchor.getBoundingClientRect()
   const under = window.innerHeight - bottom
