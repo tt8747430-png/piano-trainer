@@ -262,17 +262,20 @@ export function RunView({
           </FloatingPieces>
           <Sheet at={{ side: 'bottom' }} open={tempoOpen} onOpenChange={setTempoOpen}>
             <SheetContent title={t('practice:scales.tempo')}>
-              <Stepper
-                label={t('practice:scales.tempo')}
-                value={scale.tempo}
-                min={TEMPO_STEPS.min}
-                max={TEMPO_STEPS.max}
-                step={4}
-                format={(tempo) => t('music:bpm', { tempo })}
-                decrease={t('practice:exercisePage.slower')}
-                increase={t('practice:exercisePage.faster')}
-                onChange={(tempo) => onChange({ tempo })}
-              />
+              <div className="flex justify-center">
+                <Stepper
+                  label={t('practice:scales.tempo')}
+                  wide
+                  value={scale.tempo}
+                  min={TEMPO_STEPS.min}
+                  max={TEMPO_STEPS.max}
+                  step={4}
+                  format={(tempo) => t('music:bpm', { tempo })}
+                  decrease={t('practice:exercisePage.slower')}
+                  increase={t('practice:exercisePage.faster')}
+                  onChange={(tempo) => onChange({ tempo })}
+                />
+              </div>
             </SheetContent>
           </Sheet>
         </FloatingActions>
