@@ -82,3 +82,6 @@ The commands are in `package.json`. `npm run build` pulls the content snapshot f
   test suites and wide sweeps. Record a video or the screen when motion or a flow is in question.
 
 <!-- end claude-reflect -->
+- Every reusable component lives in the components package, `packages/ui`, the music parts and the design site's own
+  pieces included, and has its page on `/docs/design-system` (the owner, 2026-12-28). A new one goes there from the
+  start, never into `src/shared/ui` or a page's folder.

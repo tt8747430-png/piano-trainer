@@ -9,12 +9,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: stopped
 - Area: `design-docs`
 - Item: [design-docs] a design system site at /docs/design-system
-- Reached: Rebuilding the playground's layout
-- Checklist: Rebuild the playground
-- Steps: Find everything wrong with it (100%); Rebuild the stage and its controls (100%); Fix the flaws in the components shown (100%); Look at all 86 on laptop and phone (0%); Try it in Chrome and push (0%)
+- Reached: Rule saved in CLAUDE.md; mapping the move of src/shared/ui into packages/ui, with the music code as @piano/music
+- Checklist: Put every component in the package
+- Steps: Map what the music parts depend on (0%); Move the music code into its own package (0%); Move the music parts into the kit (0%); Move the design site's own pieces (0%); Give each a page with switches (0%); Check, try in Chrome and push (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-28; local session) "does it also contain the compontents used for the design page. all teh components should be in the compononents package, save this" (Read as: a standing rule. Every reusable component moves into `packages/ui`: the music parts of `src/shared/ui` and the design site's own pieces, each with its page on the site.)
 - [ ] (owner, 2026-12-28; local session) "does this contain all the components of the app?" (Read as: [design-docs] it should. Answered: the kit is complete, but only 5 of the 126 shared music parts in `src/shared/ui` are shown. Next: add the reusable ones; parts of one screen stay out.)
 - [ ] (owner, 2026-12-28; local session) "and the code sections  doesnt seem to show the correct code" (Read as: [design-docs] the code under each example must be what one would really write.)
 - [ ] (owner, 2026-12-28; local session) "i dont like the playground, improve it and fix everything" (Read as: [design-docs] the live component with switches on each component page gets a better layout, and every flaw seen on the way is fixed.)
