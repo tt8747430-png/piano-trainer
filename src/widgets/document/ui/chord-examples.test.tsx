@@ -65,4 +65,13 @@ describe('chords shown on a staff in a lesson', () => {
       )
       .toBeLessThanOrEqual(left + ROOM + 1)
   })
+
+  it('writes the time signature on the first line only', async () => {
+    const container = await show(['C', 'F', 'C', 'G', 'C'])
+    const lines = () =>
+      [...container.querySelectorAll('svg')]
+        .filter((svg) => !svg.parentElement?.closest('svg') && svg.querySelector('g.clef'))
+        .map((svg) => svg.querySelector('g.meterSig use') !== null)
+    await expect.poll(lines, ENGRAVED).toEqual([true, false])
+  })
 })

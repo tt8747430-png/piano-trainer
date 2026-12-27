@@ -75,7 +75,6 @@ export function NotesExample({
             score={row.score}
             {...(bass === undefined ? { staff: clef } : {})}
             firstBar={row.from + 1}
-            continues={row.from > 0}
             tempo={LINE_TEMPO}
             playhead={at !== null && at >= row.start && at < row.end ? at - row.start : null}
             onShow={onShow}

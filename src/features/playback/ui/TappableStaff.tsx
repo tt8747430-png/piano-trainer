@@ -42,7 +42,6 @@ export function TappableStaff({
   tempo,
   follow = null,
   playhead = null,
-  continues = false,
   barShown,
   captions,
   voices,
@@ -60,7 +59,6 @@ export function TappableStaff({
   tempo: number
   follow?: PlayHandle | null
   playhead?: Tick | null
-  continues?: boolean
   captions?: readonly (string | undefined)[] | undefined
   barShown?: ((bar: number) => ShownKeys | undefined) | undefined
   voices?: readonly string[] | undefined
@@ -122,7 +120,7 @@ export function TappableStaff({
     <div style={{ paddingTop: room }}>
       <LazyScoreView
         score={score}
-        {...(continues && score.measures[0]?.time ? { timeBefore: score.measures[0].time } : {})}
+        {...(firstBar > 1 && score.measures[0]?.time ? { timeBefore: score.measures[0].time } : {})}
         staff={staff}
         muted={muted}
         {...(scale === undefined ? {} : { scale })}

@@ -196,7 +196,6 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
                 scale={width / SPAN_UNITS_A_SCALE}
                 fill={width * spanShare(count)}
                 bands={false}
-                continues={line > 0}
                 barShown={barShown(from)}
                 onShow={onShow}
               />
