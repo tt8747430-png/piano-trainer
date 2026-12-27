@@ -351,14 +351,14 @@
       "bass": "басовом"
     },
     "place": {
-      "line": "на {{n}}-\u2060й линейке, считая снизу",
-      "space": "в {{n}}-\u2060м промежутке, считая снизу",
+      "line_ordinal_other": "на {{count}}-\u2060й линейке, считая снизу",
+      "space_ordinal_other": "в {{count}}-\u2060м промежутке, считая снизу",
       "under": "сразу под нотным станом",
       "over": "сразу над нотным станом",
-      "ledgerBelow": "на {{n}}-\u2060й добавочной линейке снизу",
-      "byLedgerBelow": "под {{n}}-\u2060й добавочной линейкой снизу",
-      "ledgerAbove": "на {{n}}-\u2060й добавочной линейке сверху",
-      "byLedgerAbove": "над {{n}}-\u2060й добавочной линейкой сверху"
+      "ledgerBelow_ordinal_other": "на {{count}}-\u2060й добавочной линейке снизу",
+      "byLedgerBelow_ordinal_other": "под {{count}}-\u2060й добавочной линейкой снизу",
+      "ledgerAbove_ordinal_other": "на {{count}}-\u2060й добавочной линейке сверху",
+      "byLedgerAbove_ordinal_other": "над {{count}}-\u2060й добавочной линейкой сверху"
     },
     "sharps_one": "{{key}}: {{count}} диез — {{notes}}",
     "sharps_few": "{{key}}: {{count}} диеза, по порядку — {{notes}}",

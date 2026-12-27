@@ -291,7 +291,10 @@ export function useRoundWords() {
         return t('quiz:why.note', {
           note: text('note'),
           clef: t(`quiz:why.clef.${idOf(CLEFS, text('clef'), 'treble')}`),
-          place: t(`quiz:why.place.${idOf(PLACES, place, 'line')}`, { n }),
+          place: t(`quiz:why.place.${idOf(PLACES, place, 'line')}`, {
+            count: Number(n),
+            ordinal: true,
+          }),
         })
       }
       case 'signature':
