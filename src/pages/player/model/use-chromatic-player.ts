@@ -9,6 +9,7 @@ import {
   type ChromaticSearch,
 } from './chromatic-search'
 import type { PlayerOf } from './player-of'
+import { shownHand } from './run-music'
 
 export function useChromaticPlayer(
   search: ChromaticSearch,
@@ -22,7 +23,12 @@ export function useChromaticPlayer(
     [chords, root, direction, pattern, rh, lh, inversion, nearest, patterns],
   )
   const performance = useMemo(() => arrangeChromatic(choice, patterns), [choice, patterns])
-  const player = usePracticePlayer(performance, search, setSearch, CHROMATIC.tempo)
+  const player = usePracticePlayer(
+    performance,
+    shownHand(performance, search),
+    setSearch,
+    CHROMATIC.tempo,
+  )
   return {
     choice,
     performance,

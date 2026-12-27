@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { runPlace } from './run-music'
+import { tappedLine } from '@/shared/lib/exercise/testing'
+import { shownHand, runPlace } from './run-music'
 
 describe('the place in a run', () => {
   it('counts chords when every key holds a single chord', () => {
@@ -12,5 +13,22 @@ describe('the place in a run', () => {
 
   it('counts chords in a run of one key', () => {
     expect(runPlace(2, 3, 1)).toEqual({ unit: 'chord', at: 3, of: 3 })
+  })
+})
+
+describe('the hand a chord run waits for', () => {
+  const bothHands = tappedLine('C4@0 C3@0/lh')
+
+  it('is the right hand, whose chord the staff and the keys show', () => {
+    expect(shownHand(bothHands, { mode: 'wait', hands: 'both' }).hands).toBe('rh')
+  })
+
+  it('is both hands when the run is played or tapped', () => {
+    expect(shownHand(bothHands, { mode: 'listen', hands: 'both' }).hands).toBe('both')
+    expect(shownHand(bothHands, { mode: 'rhythm', hands: 'both' }).hands).toBe('both')
+  })
+
+  it('stays both hands when the right hand has nothing to play', () => {
+    expect(shownHand(tappedLine('C3@0/lh'), { mode: 'wait', hands: 'both' }).hands).toBe('both')
   })
 })

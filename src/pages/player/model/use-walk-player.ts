@@ -7,6 +7,7 @@ import { keyParam, noteFromParam, scaleKey } from '@/shared/lib/music'
 import { usePracticePlayer } from '@/widgets/player'
 import { walkChoice, walkPatch, type WalkChange, type WalkSearch } from './walk-search'
 import type { PlayerOf } from './player-of'
+import { shownHand } from './run-music'
 
 export function useWalkPlayer(
   search: WalkSearch,
@@ -19,7 +20,12 @@ export function useWalkPlayer(
     [root, kind, pattern, rh, lh, inversion, nearest, chordSize, patterns],
   )
   const performance = useMemo(() => arrangeWalk(choice, patterns), [choice, patterns])
-  const player = usePracticePlayer(performance, search, setSearch, WALK.tempo)
+  const player = usePracticePlayer(
+    performance,
+    shownHand(performance, search),
+    setSearch,
+    WALK.tempo,
+  )
   const progress = useProgressStoreApi()
   const { playing } = player.practice.state
   usePracticeClock(playing)

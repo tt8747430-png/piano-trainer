@@ -8,6 +8,7 @@ import {
   type Midi,
   type SpelledNote,
 } from '@/shared/lib/music'
+import type { PracticeView } from '@/widgets/player'
 
 export interface RunKey {
   readonly midi: Midi
@@ -39,6 +40,14 @@ export function runChords(performance: Performance): RunChord[] {
     }))
     return { notes, keys }
   })
+}
+
+export function shownHand<View extends Pick<PracticeView, 'mode' | 'hands'>>(
+  performance: Performance,
+  view: View,
+): View {
+  const shown = performance.notes.some((note) => note.hand === 'rh' && note.silent !== true)
+  return view.mode === 'wait' && shown ? { ...view, hands: 'rh' } : view
 }
 
 export interface RunPlace {

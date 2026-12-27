@@ -10,6 +10,7 @@ import {
   type ProgressionSearch,
 } from './progression-search'
 import type { PlayerOf } from './player-of'
+import { shownHand } from './run-music'
 
 export function useProgressionPlayer(
   search: ProgressionSearch,
@@ -23,7 +24,12 @@ export function useProgressionPlayer(
     [p, key, pattern, rh, lh, inversion, nearest, chordSize, walk, patterns],
   )
   const performance = useMemo(() => arrangeProgression(choice, patterns), [choice, patterns])
-  const player = usePracticePlayer(performance, search, setSearch, PROGRESSION.tempo)
+  const player = usePracticePlayer(
+    performance,
+    shownHand(performance, search),
+    setSearch,
+    PROGRESSION.tempo,
+  )
   return {
     choice,
     performance,

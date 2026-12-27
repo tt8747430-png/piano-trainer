@@ -228,6 +228,8 @@ export function RunLayout({
       ) : (
         <ScreenKeyboard
           shown={{ keys: sounding.keys, marks }}
+          onKeyPress={player.tapKey}
+          wrong={player.wrong}
           range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
           sized={laptopKeysPx ?? PHONE_KEYS_PX}
           screen="playing"
