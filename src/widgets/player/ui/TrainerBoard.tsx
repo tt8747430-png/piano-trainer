@@ -189,7 +189,10 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     <section
       ref={board}
       data-slot="trainer-board"
-      className="flex min-h-0 flex-1 flex-col gap-3 short-window:gap-2 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] low-phone:grid-cols-[minmax(0,1fr)_8.25rem] landscape-phone:grid-rows-[1fr_auto] landscape-phone:gap-x-4 landscape-phone:gap-y-2"
+      className={cn(
+        'flex min-h-0 flex-1 flex-col gap-3 short-window:gap-2 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] low-phone:grid-cols-[minmax(0,1fr)_8.25rem] landscape-phone:grid-rows-[1fr_auto] landscape-phone:gap-x-4 landscape-phone:gap-y-2 low-phone:gap-y-1',
+        isChoice(question) && 'low-phone:[--keys-most:3.25rem]',
+      )}
     >
       <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
         <div
