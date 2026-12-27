@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Profile and Settings by finger
-- Reached: Songs by finger done: Add to a playlist everywhere, selection bar stays, long titles padded, voicing Save. Full suite on the newest version before main, on the owner's yes
+- Reached: Profile and Settings by finger done (switches, goal, language, backup and restore, reset asks first); selection bar and its settings agree. Full suite on the newest version before main, on the owner's yes
 - Checklist: Change settings by finger
-- Steps: Use Profile and Settings by finger (0%); Fix what does not work (0%); Use them again (0%)
+- Steps: Use Profile and Settings by finger (100%); Fix what does not work (100%); Use them again (100%)
 
 ## The owner's asks, verbatim (open)
 
