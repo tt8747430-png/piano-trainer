@@ -71,6 +71,8 @@ export function useJam(
     session.current = null
     audio.stop()
     setPhase('ready')
+    setPrompts([])
+    setBars([])
     setPlace(NO_PLACE)
   }, [audio])
 
