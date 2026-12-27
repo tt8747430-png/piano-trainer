@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] The phone held sideways
-- Reached: Sideways phone: 32 pages looked at in Russian, one fault fixed (Start over Level). Full suite on the newest version before main, on the owner's yes
-- Checklist: Check the phone held sideways
-- Steps: Open the main pages sideways (100%); Fix what is cut or covered (100%); Look at them again (100%)
+- Item: [screens-afresh] The app on a tablet
+- Reached: Tablet: 12 pages looked at both ways up in Russian, nothing cut; the floating bar now hugs its buttons. Next: the other tablet pages. Full suite on the newest version before main, on the owner's yes
+- Checklist: Check the app on a tablet
+- Steps: Open the main pages on a tablet (100%); Fix what is cut or covered (100%); Look at them again (50%)
 
 ## The owner's asks, verbatim (open)
 
