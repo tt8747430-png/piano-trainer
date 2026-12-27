@@ -6,7 +6,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
@@ -16,6 +16,10 @@ import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import { NewPasswordPage } from './NewPasswordPage'
 
 await allLocalesReady()
+
+const was = { width: window.innerWidth, height: window.innerHeight }
+beforeEach(() => page.viewport(402, 874))
+afterEach(() => page.viewport(was.width, was.height))
 
 async function open(Account: (props: { children: ReactNode }) => ReactNode) {
   const root = createRootRoute({
