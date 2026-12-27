@@ -38,3 +38,24 @@ it('stands in a column beside the staff on a phone turned on its side', async ()
     .poll(() => page.getByText('Staff').element().getBoundingClientRect().right)
     .toBeLessThanOrEqual(play.left)
 })
+
+it('stays between the title and the keys where a browser leaves little height', async () => {
+  await i18n.changeLanguage('ru')
+  await page.viewport(667, 325)
+  const screen = await render(
+    <RunTransport
+      playing={false}
+      tempo={72}
+      onPlay={nothing}
+      setupOpen={false}
+      onSetupOpen={nothing}
+    />,
+  )
+  const bar = screen.getByRole('toolbar').element()
+  expect(bar.getBoundingClientRect().height).toBeLessThanOrEqual(120)
+  for (const button of bar.querySelectorAll('button')) {
+    expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+    expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth)
+  }
+  await i18n.changeLanguage('en')
+})

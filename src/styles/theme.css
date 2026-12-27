@@ -1,5 +1,6 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 @custom-variant landscape-phone (@media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px));
+@custom-variant low-phone (@media (orientation: landscape) and (max-height: 387px) and (max-width: 1023px));
 @custom-variant short-window (@media (min-width: 64rem) and (max-height: 49.99rem));
 @custom-variant small-phone (@media (max-width: 24.374rem));
 @custom-variant narrow-phone (@media (max-width: 22.499rem));

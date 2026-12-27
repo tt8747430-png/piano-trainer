@@ -112,6 +112,7 @@ export { hasFinePointer, hasTouch } from './pointers'
 export {
   DARK_SCHEME,
   LANDSCAPE_PHONE,
+  LOW_PHONE,
   PAST_PHONE,
   PHONE_UPRIGHT,
   LAPTOP,

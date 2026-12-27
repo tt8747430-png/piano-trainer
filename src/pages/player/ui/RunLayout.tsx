@@ -3,7 +3,7 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScreenKeyboard, useLaptopKeysPx } from '@/features/playback'
-import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery, WIDE } from '@/shared/lib'
+import { cn, LANDSCAPE_PHONE, LAPTOP, LOW_PHONE, useMediaQuery, WIDE } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
@@ -46,7 +46,7 @@ import { RunTransport } from './RunTransport'
 const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
 const LAPTOP_KEYS: KeyRange = { from: midi(36), to: midi(96) }
 const PHONE_KEYS_PX = 112
-const SIDE_PAD_PX = 72
+const LOW_PX = 72
 const TEMPO_STEP = 4
 const SHOWN = 8
 
@@ -82,6 +82,7 @@ export function RunLayout({
   const laptopKeysPx = useLaptopKeysPx()
   const wide = useMediaQuery(WIDE)
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
+  const low = useMediaQuery(LOW_PHONE)
   const { practice } = player
   const playing = practice.state.playing
   usePlayerShortcuts(player, view, onClose)
@@ -216,7 +217,7 @@ export function RunLayout({
       {rhythm ? (
         <Docked bleed className="lg:shadow-[0_-1px_0_var(--color-hairline)]">
           <TapPad
-            height={laptopKeysPx ?? (onSide ? SIDE_PAD_PX : PHONE_KEYS_PX)}
+            height={laptopKeysPx ?? (onSide ? LOW_PX : PHONE_KEYS_PX)}
             verdict={practice.rhythm?.last?.verdict ?? null}
             keysHint={laptop}
             onTap={(pageTime) => (playing ? practice.tap(pageTime, null) : practice.play())}
@@ -228,7 +229,7 @@ export function RunLayout({
           onKeyPress={player.tapKey}
           wrong={player.wrong}
           range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
-          sized={laptopKeysPx ?? PHONE_KEYS_PX}
+          sized={laptopKeysPx ?? (low ? LOW_PX : PHONE_KEYS_PX)}
           screen="playing"
           className="lg:shadow-[0_-1px_0_var(--color-hairline)]"
         />
