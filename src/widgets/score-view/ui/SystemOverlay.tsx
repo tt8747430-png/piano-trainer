@@ -575,17 +575,15 @@ export function SystemOverlay({
     return noteAtStaffY(clef, y, caretStaff, music.bars[index]?.key ?? music.key).midi
   }
   const [crossTo, setCrossTo] = useState<StaffId | null>(null)
-  const [loupe, setLoupe] = useState<LoupeAt | null>(null)
-  const showLoupe = (event: PointerEvent<HTMLDivElement>, step: number) => {
+  const [loupe, setLoupe] = useState<Omit<LoupeAt, 'x'> | null>(null)
+  const showLoupe = (event: PointerEvent<HTMLDivElement>) => {
     const sheet = event.currentTarget.offsetParent
     if (event.pointerType !== 'touch' || caret === null || !(sheet instanceof HTMLElement)) return
     const box = sheet.getBoundingClientRect()
     setLoupe({
       sheet,
-      x: xAtTick(layout, caret),
       y: (event.clientY - box.top) / zoomOf(sheet, box),
       finger: { x: event.clientX, y: event.clientY },
-      step,
     })
   }
   const otherHand = (
@@ -616,7 +614,7 @@ export function SystemOverlay({
         ...(adding === undefined ? {} : { adding }),
       }
       if (adding === undefined && !caretOnNote) drag.current = null
-      if (adding !== undefined) showLoupe(event, adding ?? 0)
+      if (adding !== undefined) showLoupe(event)
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       const held = drag.current
@@ -625,7 +623,7 @@ export function SystemOverlay({
         const adding = fingerNote(event)
         if (adding !== held.adding) stepTick()
         drag.current = { ...held, adding }
-        showLoupe(event, adding ?? 0)
+        showLoupe(event)
         return
       }
       const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
@@ -654,7 +652,7 @@ export function SystemOverlay({
           onDrag(steps - held.applied, held.stepped)
           stepTick()
         }
-        showLoupe(event, steps)
+        showLoupe(event)
         drag.current = {
           ...held,
           axis,
@@ -685,7 +683,7 @@ export function SystemOverlay({
       const direction = steps > held.applied ? 1 : -1
       onSwap(direction, held.applied !== 0)
       stepTick()
-      showLoupe(event, held.applied + direction)
+      showLoupe(event)
       drag.current = { ...held, axis, applied: held.applied + direction }
     },
     onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
@@ -834,7 +832,7 @@ export function SystemOverlay({
           {...grip}
         />
       ) : null}
-      {loupe ? <TouchLoupe at={loupe} /> : null}
+      {loupe && caret !== null ? <TouchLoupe at={{ ...loupe, x: xAtTick(layout, caret) }} /> : null}
       {onLineEnd && stacked.length > 0 ? (
         <span
           aria-hidden

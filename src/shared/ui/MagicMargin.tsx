@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { elementIn, SLOT_HOOK } from '@/shared/lib'
 import { useCanvasPin } from './canvas-reveal'
+import { copyDrawing } from './copy-drawing'
 
 const CLEAR = 4
 const FADE = 24
@@ -17,15 +18,13 @@ function offsetIn(element: HTMLElement, root: Element): number {
 }
 
 function copyUpTo(end: Element, node: Element): Node {
-  if (!node.contains(end)) return node.cloneNode(true)
-  const copy = node.cloneNode(node === end)
-  if (node === end) return copy
-  for (const child of node.children) {
-    if (child instanceof SVGStyleElement) continue
-    copy.appendChild(copyUpTo(end, child))
-    if (child.contains(end) && child.matches('g.measure')) break
-  }
-  return copy
+  if (!node.contains(end) || node === end) return node.cloneNode(true)
+  let past = false
+  return copyDrawing(node, (child) => {
+    if (past) return null
+    past = child.contains(end) && child.matches('g.measure')
+    return copyUpTo(end, child)
+  })
 }
 
 export function MagicMargin({ system }: { system: RefObject<HTMLDivElement | null> }) {

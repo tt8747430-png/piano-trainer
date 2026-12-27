@@ -41,6 +41,6 @@ it('keeps the start of the first bar in view, and copies no bar after it', async
   await expect.poll(() => copied('.clef')).toBe(1)
   expect(copied('.measure')).toBe(1)
   expect(copied('.brace')).toBe(1)
-  expect(copied('#head')).toBe(1)
+  expect(screen.container.querySelectorAll('#head')).toHaveLength(1)
   expect(screen.container.querySelectorAll('style')).toHaveLength(1)
 })

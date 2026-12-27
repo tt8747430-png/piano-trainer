@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { elementIn, SLOT_HOOK, zoomOf } from '@/shared/lib'
+import { copyDrawing } from '@/shared/ui'
 
 export interface LoupeAt {
   readonly sheet: HTMLElement
   readonly x: number
   readonly y: number
   readonly finger: { readonly x: number; readonly y: number }
-  readonly step: number
 }
 
 const SIZE = 112
@@ -13,18 +15,37 @@ const LIFT = 72
 const MAGNIFY = 2
 const EDGE = 8
 
+function copyNear(node: Element, from: number, to: number): Node | null {
+  if (node.matches('g.measure')) {
+    const { left, right } = node.getBoundingClientRect()
+    return right < from || left > to ? null : node.cloneNode(true)
+  }
+  if (!node.querySelector('g.measure')) return node.cloneNode(true)
+  return copyDrawing(node, (child) => copyNear(child, from, to))
+}
+
 export function TouchLoupe({ at }: { at: LoupeAt }) {
   const lens = useRef<HTMLDivElement>(null)
-  const { sheet, step } = at
+  const { sheet, x, y, finger } = at
+  const zoom = zoomOf(sheet)
   useLayoutEffect(() => {
-    const drawn = sheet.querySelector('svg')
-    if (!lens.current || !drawn) return
-    lens.current.replaceChildren(drawn.cloneNode(true))
-  }, [sheet, step])
-  const above = at.finger.y - LIFT - SIZE >= EDGE
-  const left = Math.min(Math.max(at.finger.x - SIZE / 2, EDGE), window.innerWidth - SIZE - EDGE)
-  const top = above ? at.finger.y - LIFT - SIZE : at.finger.y + LIFT
-  return (
+    const score = elementIn(sheet, SLOT_HOOK.is('score'), HTMLElement)
+    if (!score) return
+    const copy = () => {
+      const middle = sheet.getBoundingClientRect().left + x * zoom
+      const near = copyNear(score, middle - SIZE, middle + SIZE)
+      if (near) lens.current?.replaceChildren(near)
+    }
+    copy()
+    const watch = new MutationObserver(copy)
+    watch.observe(score, { childList: true, subtree: true, attributeFilter: ['class'] })
+    return () => watch.disconnect()
+  }, [sheet, x, zoom])
+  const above = finger.y - LIFT - SIZE >= EDGE
+  const left = Math.min(Math.max(finger.x - SIZE / 2, EDGE), window.innerWidth - SIZE - EDGE)
+  const top = above ? finger.y - LIFT - SIZE : finger.y + LIFT
+  const scale = MAGNIFY * zoom
+  return createPortal(
     <div
       aria-hidden
       data-slot="touch-loupe"
@@ -35,9 +56,10 @@ export function TouchLoupe({ at }: { at: LoupeAt }) {
         ref={lens}
         className="absolute top-0 left-0 origin-top-left"
         style={{
-          transform: `translate(${SIZE / 2 - MAGNIFY * at.x}px, ${SIZE / 2 - MAGNIFY * at.y}px) scale(${MAGNIFY})`,
+          transform: `translate(${SIZE / 2 - scale * x}px, ${SIZE / 2 - scale * y}px) scale(${scale})`,
         }}
       />
-    </div>
+    </div>,
+    document.body,
   )
 }

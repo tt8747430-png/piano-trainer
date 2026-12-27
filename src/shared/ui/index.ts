@@ -220,3 +220,4 @@ export {
 } from './cover-look'
 export { KEY_PLACES, KEY_SECTORS, placesApart } from './key-sectors'
 export { WHEEL_SIZE, wheelLabelAt, wheelSector } from './wheel-sector'
+export { copyDrawing } from './copy-drawing'
