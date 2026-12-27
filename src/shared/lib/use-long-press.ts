@@ -18,7 +18,22 @@ export interface LongPressHandlers {
   onPointerLeave: () => void
   onPointerCancel: () => void
   onContextMenu: (event: ReactMouseEvent) => void
-  onClick: (event: ReactMouseEvent) => void
+  onClick: () => void
+}
+
+function swallowLift() {
+  const stop = () => {
+    window.removeEventListener('click', swallow, true)
+    window.removeEventListener('pointerdown', stop, true)
+  }
+  const swallow = (event: MouseEvent) => {
+    if (event.detail === 0) return
+    event.preventDefault()
+    event.stopPropagation()
+    stop()
+  }
+  window.addEventListener('click', swallow, true)
+  window.addEventListener('pointerdown', stop, true)
 }
 
 export function useLongPress(
@@ -45,6 +60,7 @@ export function useLongPress(
       origin.current = { x: event.clientX, y: event.clientY }
       timer.current = window.setTimeout(() => {
         fired.current = true
+        swallowLift()
         onLongPress()
       }, delay)
     },
@@ -69,18 +85,7 @@ export function useLongPress(
     if (fired.current) event.preventDefault()
   }, [])
 
-  const onClick = useCallback(
-    (event: ReactMouseEvent) => {
-      if (fired.current) {
-        fired.current = false
-        event.preventDefault()
-        event.stopPropagation()
-        return
-      }
-      onTap?.()
-    },
-    [onTap],
-  )
+  const onClick = useCallback(() => onTap?.(), [onTap])
 
   return {
     onPointerDown,
