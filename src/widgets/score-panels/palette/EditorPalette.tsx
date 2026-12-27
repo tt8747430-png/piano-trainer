@@ -368,7 +368,7 @@ const CATEGORY_SIGN: Record<
   text: { sign: 'Aa', face: 'sans' },
 }
 
-const MARK = 'absolute inset-0 rounded-thumb bg-card elevation-thumb'
+const MARK = 'absolute inset-0 rounded-thumb bg-chosen-segment elevation-thumb'
 
 const FACE = {
   music: 'font-music text-[1.375rem]',
