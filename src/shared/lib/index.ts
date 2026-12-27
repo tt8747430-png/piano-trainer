@@ -118,6 +118,7 @@ export {
   motionReduced,
   REDUCED_MOTION,
   ROOMY,
+  TWO_PANELS,
   SHORT_WINDOW,
   WIDE,
   useMediaQuery,

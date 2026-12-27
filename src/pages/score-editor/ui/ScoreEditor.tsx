@@ -17,6 +17,7 @@ import {
   LARGE_TEXT,
   LAPTOP,
   ROOMY,
+  TWO_PANELS,
   SLOT_HOOK,
   useEdgeScroll,
   useElementSize,
@@ -152,12 +153,13 @@ function EditorScreen({
   const sideways = useMediaQuery(LANDSCAPE_PHONE)
   const largeText = useMediaQuery(LARGE_TEXT)
   const roomy = useMediaQuery(ROOMY)
+  const twoPanels = useMediaQuery(TWO_PANELS)
   const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
   const railPanel: RailPlace = shownPanel ?? 'none'
   const rail = laptop && !done
   const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH)
-  const [notationsOpen, setNotationsOpen] = useState(roomy || !shownPanel)
+  const [notationsOpen, setNotationsOpen] = useState(roomy || (twoPanels && !shownPanel))
   const openNotations = (open: boolean) => {
     setNotationsOpen(open)
     if (open && !roomy) setSearch({ panel: undefined })
