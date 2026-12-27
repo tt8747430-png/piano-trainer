@@ -136,7 +136,7 @@ function Face<V extends OptionValue>({
     return (
       <>
         {option.icon}
-        <span className="truncate">{option.label}</span>
+        <span className="truncate">{option.face ?? option.label}</span>
         {option.count === undefined ? null : (
           <>
             {' '}
@@ -163,7 +163,7 @@ function Face<V extends OptionValue>({
         )}
         <span className="flex min-w-0 flex-1 flex-col">
           <span className={cn('text-pretty', look === 'cards' && 'font-semibold')}>
-            {option.label}
+            {option.face ?? option.label}
           </span>
           {detail}
         </span>
@@ -188,7 +188,7 @@ function Face<V extends OptionValue>({
   return (
     <>
       {option.icon}
-      <span>{option.label}</span>
+      <span>{option.face ?? option.label}</span>
       {detail}
       {why}
     </>

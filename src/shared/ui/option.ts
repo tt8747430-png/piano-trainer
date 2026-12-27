@@ -5,6 +5,7 @@ export type OptionValue = string | number
 export interface Option<V extends OptionValue> {
   readonly value: V
   readonly label: string
+  readonly face?: ReactNode
   readonly icon?: ReactNode
   readonly title?: string
   readonly detail?: string

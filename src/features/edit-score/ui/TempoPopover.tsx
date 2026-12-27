@@ -17,6 +17,7 @@ import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@/shared/ui/
 import { tempoHere, tempoMarkedAt } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { SignPicker } from './SignPicker'
+import { UnitNote } from '@/shared/ui'
 
 function markRange(unit: TempoUnit, meter: Meter) {
   return {
@@ -148,22 +149,33 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
       >
         <UpTo mark={value.mark} upTo={upTo} high={high} onChange={setUpTo} />
       </TempoField>
-      <FieldRow name={t('tempo.shown')}>
-        <div className="min-w-0 flex-1">
-          <Choice
-            label={t('tempo.shown')}
-            value={look === 'words' && !words ? 'mark' : look}
-            options={TEMPO_LOOKS.filter((each) => each !== 'words' || words).map((each) => ({
+      <div className="flex flex-col gap-2">
+        <span aria-hidden className="text-sm">
+          {t('tempo.shown')}
+        </span>
+        <Choice
+          look="rows"
+          label={t('tempo.shown')}
+          value={look === 'words' && !words ? 'mark' : look}
+          options={TEMPO_LOOKS.filter((each) => each !== 'words' || words).map((each) => {
+            if (each === 'words') return { value: each, label: words }
+            const before = `${words ? `${words} ` : ''}${each === 'approx' ? 'c. ' : ''}`
+            const after = ` = ${value.mark}${upTo === null ? '' : `–${upTo}`}`
+            return {
               value: each,
-              label:
-                each === 'words'
-                  ? words
-                  : `${words ? `${words} ` : ''}${each === 'approx' ? 'c. ' : ''}${unitNote(value.unit)} = ${value.mark}${upTo === null ? '' : `–${upTo}`}`,
-            }))}
-            onChange={setLook}
-          />
-        </div>
-      </FieldRow>
+              label: `${before}${unitNote(value.unit)}${after}`,
+              face: (
+                <>
+                  {before}
+                  <UnitNote unit={value.unit} />
+                  {after}
+                </>
+              ),
+            }
+          })}
+          onChange={setLook}
+        />
+      </div>
       <Actions
         changed={changed}
         onSave={() => {
