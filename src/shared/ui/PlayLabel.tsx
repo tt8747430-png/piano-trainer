@@ -6,7 +6,7 @@ export function PlayLabel({ playing, children }: { playing: boolean; children: R
   const { t } = useTranslation('common')
   return playing ? (
     <>
-      <Square data-icon="inline-start" />
+      <Square data-icon="inline-start" className="fill-current" />
       {t('stop')}
     </>
   ) : (

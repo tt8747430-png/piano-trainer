@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
+import { filled } from './filled'
 import { Button } from './primitives/button'
 
 export function RoundButton({
@@ -12,7 +13,7 @@ export function RoundButton({
 >) {
   return (
     <Button variant="bar" size="icon" aria-label={label} title={label} {...props}>
-      <Icon aria-hidden />
+      <Icon aria-hidden className={filled(Icon)} />
     </Button>
   )
 }

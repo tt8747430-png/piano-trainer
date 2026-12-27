@@ -62,7 +62,7 @@ export function RecordingBar() {
           <Status />
         </p>
         <Button onClick={takes.stop}>
-          <Square data-icon="inline-start" />
+          <Square data-icon="inline-start" className="fill-current" />
           {t('recorder.stop')}
         </Button>
       </div>

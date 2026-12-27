@@ -1,4 +1,4 @@
-import { Play, Square, type LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import {
   useCallback,
   useContext,
@@ -13,9 +13,8 @@ import { createPortal } from 'react-dom'
 import { cn, LAPTOP, useMediaQuery, useRootSize } from '@/shared/lib'
 import { ButtonLink } from './ButtonLink'
 import { FloatingContext } from './floating-context'
+import { filled } from './filled'
 import { Button } from './primitives/button'
-
-const filled = (Icon: LucideIcon) => (Icon === Play || Icon === Square ? 'fill-current' : undefined)
 
 const ALIGN = 'flex-row items-center aside:flex-col'
 const FLOATING_GAP_PX = 12
