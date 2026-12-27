@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Names screen readers hear, on every page
-- Reached: Suite on eef9c3fc0's version: 2883 pass, one failure (MIDI connect button), fixed in d0787a2a1; full suite to run again before main, which waits for the owner's yes. Toolbar editor's names fixed
+- Reached: Names for screen readers clean on 54 phone and 30 laptop pages and their menus (ru), after the toolbar editor's fix. Version for main: 820028560; run the full suite on it when the owner says yes to the release
 - Checklist: Check the names screen readers hear
-- Steps: Read every button's name on every page (0%); Fix the wrong or missing ones (0%); Check them again (0%)
+- Steps: Read every button's name on every page (100%); Fix the wrong or missing ones (100%); Check them again (100%)
 
 ## The owner's asks, verbatim (open)
 
