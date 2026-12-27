@@ -68,7 +68,7 @@ export function ScreenHeader({
       ref={bar}
       {...SLOT_HOOK.on('screen-bar')}
       className={cn(
-        'sticky top-0 z-bar -mx-gutter -mt-safe border-b border-transparent bg-background px-gutter pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
+        'sticky top-0 z-bar -mx-gutter landscape-phone:-mr-[calc(var(--gutter)+var(--floating-right))] -mt-safe border-b border-transparent bg-background px-gutter pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
         scrolled &&
           'max-lg:border-hairline max-lg:bg-background/85 max-lg:backdrop-blur-xl max-lg:backdrop-saturate-150',
         large && !back ? '' : column === true ? 'lg:pt-0' : 'lg:pr-7 lg:pl-11 lg:pt-0',

@@ -107,7 +107,7 @@ function KeysShape({ tall = false }: { tall?: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       <Skeleton
-        className={`-mx-gutter rounded-none ${tall ? 'h-55 lg:h-71.5' : 'h-37.5 max-h-(--keys-most) lg:h-45'}`}
+        className={`-mx-gutter rounded-none landscape-phone:hidden ${tall ? 'h-55 lg:h-71.5' : 'h-37.5 max-h-(--keys-most) lg:h-45'}`}
       />
       <Skeleton className="h-10 w-2/5 rounded-pill lg:w-1/4" />
       <Skeleton className="h-48 w-full rounded-card" />
