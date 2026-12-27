@@ -127,19 +127,14 @@ function LessonBar({
             <Button
               variant="ghost"
               title={t('contents')}
-              aria-label={t('sectionNamed', {
-                at: at + 1,
-                of,
-                name: sectionName(lesson, at, locale),
-              })}
               className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight large-text:min-w-fit large-text:px-1.5 in-bar:h-11 in-bar:max-w-80"
             />
           }
         >
-          <span className="text-footnote font-normal text-muted-foreground narrow-phone:hidden">
+          <span className="text-footnote font-normal text-muted-foreground narrow-phone:sr-only">
             {t('sectionOf', { at: at + 1, of })}
           </span>
-          <span className="max-w-full truncate text-subhead font-bold narrow-phone:hidden">
+          <span className="max-w-full truncate text-subhead font-bold narrow-phone:sr-only">
             {sectionName(lesson, at, locale)}
           </span>
           <span

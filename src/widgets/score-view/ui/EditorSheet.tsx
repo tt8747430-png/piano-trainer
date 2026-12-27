@@ -65,7 +65,7 @@ import { SheetCommentsShown, type SheetComments } from '../model/sheet-comments'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { CaretShown } from '../model/caret-shown'
 import { type SheetMarks } from './MarkTargets'
-import { type TitlePlace } from '@/shared/ui'
+import { PanoramaTitle, type TitlePlace } from '@/shared/ui'
 import { useGestureList } from '../model/use-gesture-list'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 import { PrintedEdit } from './PrintedEdit'
@@ -114,6 +114,7 @@ export function EditorSheet({
 }) {
   useGestureList()
   const {
+    meta,
     store,
     heard,
     actions: { dispatch, run },
@@ -514,6 +515,9 @@ export function EditorSheet({
           <AddOnDragShown value={addOnDrag && writes}>
             <CaretShown value={caretShown}>
               <SheetCommentsShown value={sheetComments}>
+                {view.layout === 'panorama' && meta.title ? (
+                  <PanoramaTitle title={meta.title} />
+                ) : null}
                 <ScoreMenu>
                   <ScoreSheet
                     touchRoom={addOnDrag}

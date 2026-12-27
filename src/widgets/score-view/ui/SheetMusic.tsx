@@ -18,7 +18,7 @@ import {
   type StaffId,
 } from '@/shared/lib/notation'
 import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
-import { MagicMargin, PageCanvas, SheetPage, type VerdictMark } from '@/shared/ui'
+import { MagicMargin, PageCanvas, PanoramaTitle, SheetPage, type VerdictMark } from '@/shared/ui'
 import {
   acrossOneSystem,
   AnswersHidden,
@@ -202,6 +202,7 @@ export function SheetMusic({
   return (
     <BlanksOf score={score}>
       <section aria-label={t('sheet.label')} className="h-full">
+        {title ? <PanoramaTitle title={title} /> : null}
         {pedalMarks}
         <PageCanvas>
           <SheetPage

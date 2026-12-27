@@ -116,3 +116,10 @@ it('says which staff the chosen note is on', async () => {
   target?.dispatchEvent(new MouseEvent('click', { ...at, bubbles: true, detail: 1 }))
   await expect.poll(() => onStaff.mock.lastCall).toEqual(['bass'])
 })
+
+it('names the page after the song in the panorama', async () => {
+  document.title = ''
+  await render(<Panorama current={0} />)
+  await expect.element(page.getByRole('heading', { level: 1, name: 'Song' })).toBeInTheDocument()
+  expect(document.title).toContain('Song')
+})

@@ -139,7 +139,13 @@ export { TypedField } from './TypedField'
 export { PageCanvas } from './PageCanvas'
 export { SheetPage } from './SheetPage'
 export { PHONE_PAGE_INSET, PHONE_PAGE_MOST, PhoneScorePage } from './PhoneScorePage'
-export { LINES_HEAD, MovementHeading, SheetTitle, type TitlePlace } from './SheetTitle'
+export {
+  LINES_HEAD,
+  MovementHeading,
+  PanoramaTitle,
+  SheetTitle,
+  type TitlePlace,
+} from './SheetTitle'
 export { PageCredits, SheetCredits, type CreditEdit } from './SheetCredits'
 export { PageStyles, useTextScale } from './page-text'
 export { OctaveShift, useOctaveShift } from './octave-shift'
