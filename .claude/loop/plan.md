@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Profile and Settings by finger
-- Reached: Profile and Settings by finger done (switches, goal, language, backup and restore, reset asks first); selection bar and its settings agree. Full suite on the newest version before main, on the owner's yes
-- Checklist: Change settings by finger
-- Steps: Use Profile and Settings by finger (100%); Fix what does not work (100%); Use them again (100%)
+- Item: [screens-afresh] Writing a lesson and a course by finger
+- Reached: Search, Explore, Glossary done. CONFIRMED on the live app: the selection bar vanishes on a phone once a song is chosen; fixed on develop (ad442dd69). Full suite on the newest version before main, on the owner's yes
+- Checklist: Write a lesson by finger
+- Steps: Create a lesson and a course by finger (0%); Fix what does not work (0%); Create them again (0%)
 
 ## The owner's asks, verbatim (open)
 
