@@ -1,5 +1,5 @@
 import type { BarClefs } from '@/shared/lib/music'
-import { isSingleStaff, isStaffId, singleStaff, staffPlace } from '@/shared/lib/notation'
+import { isSingleStaff, isStaffId, singleStaff, staffPlace, type Cue } from '@/shared/lib/notation'
 import type { Draft } from './draft'
 import type { NoteLayer } from './layers'
 import type { LayoutFormat } from './piece-layout'
@@ -31,10 +31,19 @@ function byStaffMoved<Value>(
   )
 }
 
+const cuesMoved = (cues: readonly Cue[], placeOf: PlaceOf): Cue[] =>
+  cues.flatMap((cue) => {
+    const staff = placeOf(staffPlace(cue.staff))
+    const from = placeOf(staffPlace(cue.from))
+    if (staff === null || from === null) return []
+    return [{ ...cue, staff: singleStaff(staff), from: singleStaff(from) }]
+  })
+
 const formatMoved = (format: LayoutFormat, placeOf: PlaceOf): LayoutFormat => ({
   ...format,
   ...(format.voices ? { voices: byStaffMoved(format.voices, placeOf) } : {}),
   ...(format.staffScales ? { staffScales: byStaffMoved(format.staffScales, placeOf) } : {}),
+  ...(format.cues ? { cues: cuesMoved(format.cues, placeOf) } : {}),
   ...(format.staffRooms ? { staffRooms: byStaffMoved(format.staffRooms, placeOf) } : {}),
 })
 

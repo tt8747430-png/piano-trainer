@@ -33,7 +33,14 @@ import {
   useSameWhileEqual,
   type TitlePlace,
 } from '@/shared/ui'
-import { laidPages, systemLead, measureWidths, notate, type StaffId } from '@/shared/lib/notation'
+import {
+  laidPages,
+  systemLead,
+  measureWidths,
+  notate,
+  type Cue,
+  type StaffId,
+} from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { labelRow, scoreHeight, SPACE_PX, useStaffLabels } from '@/shared/ui/score'
 import { type SheetField, LayerNames, useLayerName } from '@/features/edit-score'
@@ -97,6 +104,7 @@ export function ScoreSheet({
   names = false,
   edit,
   hidden = NO_STAVES,
+  cues,
   view = 'page',
   title: heading,
   covered,
@@ -124,6 +132,7 @@ export function ScoreSheet({
   names?: boolean
   edit: EditPrinted
   hidden?: readonly StaffId[]
+  cues?: readonly Cue[] | undefined
   view?: PhoneSheetView
   title: (place: TitlePlace) => ReactNode
 }) {
@@ -138,8 +147,10 @@ export function ScoreSheet({
   const header = useSaidHeader(draft.header)
   const whole = useMemo(() => {
     const [all] = oneSystem(draft)
-    return all ? notate(untimed(systemMusic(draft, all, lyrics, transposing))) : undefined
-  }, [draft, lyrics, transposing])
+    return all
+      ? notate(untimed(systemMusic(draft, all, lyrics, transposing)), { cues: cues ?? [] })
+      : undefined
+  }, [draft, lyrics, transposing, cues])
   const written = useSameWhileEqual(whole?.staves ?? NO_STAVES)
   const hiding = useSameWhileEqual(hidden)
   const drawn = useMemo(() => {
@@ -180,8 +191,9 @@ export function ScoreSheet({
             : { room: roomAcross, widths },
         lyrics,
         transposing,
+        cues,
       ),
-    [sheetsOf, draft, across, reflowed, roomAcross, widths, lyrics, transposing],
+    [sheetsOf, draft, across, reflowed, roomAcross, widths, lyrics, transposing, cues],
   )
   const chordRow =
     chordSymbols &&

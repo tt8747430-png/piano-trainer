@@ -1,5 +1,12 @@
 import * as v from 'valibot'
-import { isStaffId, type Moves, type StaffId, type VoiceStems } from '@/shared/lib/notation'
+import {
+  isSingleStaff,
+  isStaffId,
+  type Cue,
+  type Moves,
+  type StaffId,
+  type VoiceStems,
+} from '@/shared/lib/notation'
 import { isRecord } from '@/shared/lib'
 import { list } from '@/shared/lib/schema'
 import { movesSchema, savedMoves } from './offset-schema'
@@ -290,6 +297,7 @@ export interface LayoutFormat {
   readonly answers?: AnswerWay
   readonly condense?: boolean
   readonly condenseGroups?: CondenseGroups
+  readonly cues?: readonly Cue[]
   readonly voices?: VoicesShown
   readonly staffScales?: StaffNumbers
   readonly staffRooms?: StaffNumbers
@@ -297,6 +305,16 @@ export interface LayoutFormat {
   readonly flowBreak?: FlowBreak
   readonly flowHeading?: boolean
 }
+
+const barPlace = v.pipe(v.number(), v.integer(), v.minValue(0))
+const cuesSchema = list(
+  v.strictObject({
+    staff: v.pipe(v.string(), v.guard(isSingleStaff)),
+    from: v.pipe(v.string(), v.guard(isSingleStaff)),
+    first: barPlace,
+    last: barPlace,
+  }),
+)
 
 export type VoicesShown = Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
 export type StaffNumbers = Readonly<Partial<Record<StaffId, number>>>
@@ -309,6 +327,7 @@ export type FullLayout = Required<
     | 'moves'
     | 'condense'
     | 'condenseGroups'
+    | 'cues'
     | 'voices'
     | 'staffScales'
     | 'staffRooms'
@@ -527,6 +546,8 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   if (saved.condense === true) kept.condense = true
   const groups = savedGroups(saved.condenseGroups)
   if (groups) kept.condenseGroups = groups
+  const cues = v.safeParse(cuesSchema, saved.cues)
+  if (cues.success && cues.output.length > 0) kept.cues = cues.output
   const voices = savedVoices(saved.voices)
   if (voices) kept.voices = voices
   const staffScales = savedStaffNumbers(saved.staffScales, STAFF_SCALE)
@@ -543,6 +564,7 @@ export const fullLayout = (
   const {
     condense: _condense,
     condenseGroups: _groups,
+    cues: _cues,
     moves: _moves,
     voices: _voices,
     staffScales: _scales,
@@ -690,6 +712,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   answers: v.optional(v.picklist(ANSWER_WAYS)),
   condense: v.optional(v.boolean()),
   condenseGroups: v.optional(list(list(v.pipe(v.string(), v.guard(isPlayerId))))),
+  cues: v.optional(cuesSchema),
   voices: v.optional(
     v.record(v.pipe(v.string(), v.guard(isStaffId)), list(v.picklist(NOTE_VOICES))),
   ),

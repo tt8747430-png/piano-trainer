@@ -508,6 +508,14 @@
     "on": "On",
     "off": "Off",
     "condense": "Condense players onto shared staves",
+    "cues": {
+      "bar": "bar {{bar}}",
+      "bars": "bars {{first}}–{{last}}",
+      "hint": "Another voice in small notes where this part rests. Now chosen: {{bars}}.",
+      "add": "Cue {{name}}",
+      "remove": "Remove the cue: {{name}}, {{bars}}",
+      "none": "A cue needs another player with one staff."
+    },
     "condensingGroups": "Condensing groups",
     "noCondensingGroups": "No players to condense: a choir’s Soprano and Alto, or Tenor and Bass, are condensed in pairs.",
     "gatherEmptyBars": "Gather empty bars into multi-bar rests",
@@ -545,6 +553,7 @@
     "groups": {
       "pitch": "Pitch",
       "condensing": "Condensing",
+      "cues": "Cues",
       "voices": "Voices shown",
       "stems": "Voice stems",
       "answers": "Answers",

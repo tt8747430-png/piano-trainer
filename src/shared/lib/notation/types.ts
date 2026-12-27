@@ -228,7 +228,15 @@ export type Condensed = readonly (readonly SingleStaff[])[]
 
 export type ScoreSpan = Span & { readonly staff: StaffId }
 
+export interface Cue {
+  readonly staff: SingleStaff
+  readonly from: SingleStaff
+  readonly first: number
+  readonly last: number
+}
+
 export interface NotationLayout {
+  readonly cues?: readonly Cue[]
   readonly staves?: readonly StaffId[]
   readonly pitch?: 'concert' | 'written'
   readonly multiRests?: boolean

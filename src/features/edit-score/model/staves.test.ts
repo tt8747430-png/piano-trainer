@@ -39,3 +39,15 @@ describe('what stands on a staff goes where its staff goes', () => {
     expect(writeDraft(next).staves).toHaveLength(2)
   })
 })
+
+it('a cue follows both its staves, and goes with either', () => {
+  const cued: Draft = {
+    ...draft,
+    layouts: { parts: { low: { cues: [{ staff: 'staff2', from: 'staff1', first: 0, last: 0 }] } } },
+  }
+  const cues = (next: Draft) => next.layouts.parts?.low?.cues
+  expect(cues(removeStaff(cued, 0))).toEqual([
+    { staff: 'staff1', from: 'staff0', first: 0, last: 0 },
+  ])
+  expect(cues(removeStaff(cued, 1)) ?? []).toEqual([])
+})

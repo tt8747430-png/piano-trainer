@@ -36,6 +36,7 @@ export {
   type NotesEvent,
   type ScoreVoice,
   type SingleStaff,
+  type Cue,
   type StaffId,
   type TimedMusic,
   type TimedNote,

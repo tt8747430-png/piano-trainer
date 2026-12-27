@@ -59,6 +59,7 @@ export function editorValue(
       setCredits: nothing,
       layout: 'panorama',
       hidden: [],
+      cues: undefined,
       goingTo: false,
       setGoingTo: nothing,
       lasso: false,

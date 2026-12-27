@@ -471,6 +471,7 @@ export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): N
         divisiWords: { divisi: words.divisi, unison: words.unison },
       }
     : {}),
+  ...(layout.kind === 'part' && layout.format?.cues ? { cues: layout.format.cues } : {}),
   ...(layout.voices ? { voices: layout.voices } : {}),
   ...(layout.stems ? { stems: layout.stems } : {}),
   ...(layout.voiceRests ? { voiceRests: layout.voiceRests } : {}),

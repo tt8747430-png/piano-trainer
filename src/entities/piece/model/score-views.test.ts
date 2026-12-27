@@ -93,3 +93,13 @@ it('leaves out the other staves while one part is edited, and edits no merged vi
   expect(stavesOutside(choir, 'closed')).toBeUndefined()
   expect(stavesOutside(piano, 'staff:treble:2')).toBeUndefined()
 })
+
+it('keeps cues in the part, and out of the full score', () => {
+  const cues = [{ staff: 'staff1', from: 'staff0', first: 0, last: 1 }] as const
+  const choir = {
+    ...cast('Tenor 1', 'Tenor 2'),
+    layouts: { score: { cues }, parts: { staff1: { cues } } },
+  }
+  expect(notationLayoutOf(layoutOf(choir, 'part:staff1')).cues).toEqual(cues)
+  expect(notationLayoutOf(layoutOf(choir, 'score')).cues).toBeUndefined()
+})

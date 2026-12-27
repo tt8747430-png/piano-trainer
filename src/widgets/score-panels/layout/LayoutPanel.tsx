@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useSearch } from '@tanstack/react-router'
+import { CueFields } from './CueFields'
 import { GraduationCap, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -132,6 +133,7 @@ type Group =
   | 'pitch'
   | 'answers'
   | 'condensing'
+  | 'cues'
   | 'voices'
   | 'stems'
   | 'voiceRests'
@@ -1136,8 +1138,18 @@ export function LayoutPanel() {
             />
           </label>,
         )}
-        {shown.kind === 'part'
-          ? null
+        {shown.kind === 'part' && shown.players[0]
+          ? fold(
+              'cues',
+              format?.cues?.length ? String(format.cues.length) : t('layout.off'),
+              <CueFields
+                player={shown.players[0]}
+                players={players}
+                nameOf={nameOf}
+                cues={format?.cues ?? []}
+                onChange={(cues) => set({ cues })}
+              />,
+            )
           : fold(
               'condensing',
               format?.condense === true ? t('layout.on') : t('layout.off'),

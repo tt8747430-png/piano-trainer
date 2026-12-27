@@ -70,6 +70,7 @@ import {
   isStaffId,
 } from './types'
 import { condensedMusic } from './condense'
+import { cuedMusic } from './cues'
 import { dividedStaves, switchedMusic } from './instrument-changes'
 import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
 import { musicMoved } from './music-moved'
@@ -618,7 +619,7 @@ function voicesShown(music: TimedMusic, voices: NotationLayout['voices']): Timed
 
 export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE): Score {
   const switching = switchedMusic(
-    voicesShown(musicMoved(whole, layout.moves), layout.voices),
+    cuedMusic(voicesShown(musicMoved(whole, layout.moves), layout.voices), layout.cues ?? []),
     layout.switching ?? [],
   )
   const condensing = condensedMusic(switching.music, layout.condensed ?? [])

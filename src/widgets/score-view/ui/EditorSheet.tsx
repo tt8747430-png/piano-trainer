@@ -541,6 +541,7 @@ export function EditorSheet({
                     edit={editPrinted}
                     view={view.layout}
                     hidden={view.hidden}
+                    cues={view.cues}
                     title={titleAt}
                     covered={covered}
                     onWrite={writes ? onWrite : undefined}

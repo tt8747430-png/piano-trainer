@@ -22,6 +22,7 @@ import {
   focusFlow,
   flowOf,
   stavesOutside,
+  formatOf,
 } from '@/entities/piece'
 import {
   selectEditorMode,
@@ -204,6 +205,7 @@ export function useScoreEditor(
   const draftNow = useStore(store, (state) => state.draft)
   const outside = useSameWhileEqual(stavesOutside(draftNow, tab) ?? NO_STAVES)
   const hidden = useMemo(() => [...hiddenStaves(staves), ...outside], [staves, outside])
+  const cues = tab.startsWith('part:') ? formatOf(draftNow.layouts, tab)?.cues : undefined
   const [menu, setMenu] = useState(false)
   const [creditsFrom, setCredits] = useState<CreditsFrom | null>(credits ? 'score' : null)
   useEffect(() => {
@@ -528,6 +530,7 @@ export function useScoreEditor(
       setCredits,
       layout,
       hidden,
+      cues,
       field,
       openField,
       goingTo,

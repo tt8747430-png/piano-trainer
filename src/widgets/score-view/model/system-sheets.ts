@@ -3,6 +3,7 @@ import type { TimeSignature } from '@/shared/lib/music'
 import {
   drawnAs,
   notate,
+  type Cue,
   type NextSystem,
   type Score,
   type TimedMusic,
@@ -27,6 +28,9 @@ export const untimed = (music: TimedMusic): TimedMusic => ({
   ...music,
   bars: music.bars.map(({ tempo: _, ...bar }) => bar),
 })
+
+const cuesFrom = (cues: readonly Cue[], opening: number): Cue[] =>
+  cues.map((cue) => ({ ...cue, first: cue.first - opening, last: cue.last - opening }))
 
 const KEPT = 400
 
@@ -56,14 +60,17 @@ export function createSystemSheets(): (
   cut?: SystemCut,
   lyrics?: boolean,
   transposing?: boolean,
+  cues?: readonly Cue[],
 ) => SystemSheet[] {
   const scores = lastUsed<Score>()
   const sheets = lastUsed<SystemSheet>()
-  return (draft, cut, lyrics = true, transposing = false) => {
+  return (draft, cut, lyrics = true, transposing = false, cues = []) => {
     const notated = (cut?.across ? oneSystem(draft) : systemsOf(draft, cut)).map((system) => {
       const music = systemMusic(draft, system, lyrics, transposing)
-      const text = JSON.stringify(music)
-      return { system, music, text, score: scores(text, () => notate(untimed(music))) }
+      const cued = cuesFrom(cues, system.bars[0]?.index ?? 0)
+      const text = JSON.stringify(cued.length > 0 ? [music, cued] : music)
+      const score = scores(text, () => notate(untimed(music), { cues: cued }))
+      return { system, music, text, score }
     })
     const drawn = drawnAs(notated.flatMap(({ score }) => score.measures))
     let at = 0
