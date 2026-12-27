@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] The installed app offline
-- Reached: Offline: 23 pages open; Search didn't (it asked for the admin words, and that fault is live on main), fixed in 806a66589. Full suite on the newest version before main, on the owner's yes
-- Checklist: Check the app offline
-- Steps: Open every main page offline (100%); Fix what breaks (100%); Check it again (100%)
+- Item: [screens-afresh] The phone held sideways
+- Reached: Sideways phone: 32 pages looked at in Russian, one fault fixed (Start over Level). Full suite on the newest version before main, on the owner's yes
+- Checklist: Check the phone held sideways
+- Steps: Open the main pages sideways (100%); Fix what is cut or covered (100%); Look at them again (100%)
 
 ## The owner's asks, verbatim (open)
 
