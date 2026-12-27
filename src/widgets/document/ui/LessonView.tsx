@@ -118,7 +118,7 @@ function LessonBar({
   return (
     <FloatingBar
       label={t('lessonBar')}
-      className="in-bar:w-auto in-bar:bg-transparent in-bar:p-0 in-bar:shadow-none in-bar:backdrop-filter-none"
+      className="in-bar:w-auto in-bar:max-w-none in-bar:bg-transparent in-bar:p-0 in-bar:shadow-none in-bar:backdrop-filter-none"
     >
       <Sheet at={{ side: 'bottom', width: 'w-130' }} open={open} onOpenChange={setOpen}>
         <SheetTrigger
@@ -126,14 +126,14 @@ function LessonBar({
             <Button
               variant="ghost"
               title={t('contents')}
-              className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight large-text:min-w-fit large-text:px-1.5 in-bar:h-11 in-bar:max-w-80"
+              className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight large-text:min-w-fit large-text:px-1.5 in-bar:h-11 in-bar:max-w-100"
             />
           }
         >
-          <span className="text-footnote font-normal text-muted-foreground narrow-phone:sr-only">
+          <span className="text-footnote leading-none font-normal text-muted-foreground narrow-phone:sr-only in-bar:leading-tight">
             {t('sectionOf', { at: at + 1, of })}
           </span>
-          <span className="max-w-full truncate text-subhead font-bold narrow-phone:sr-only">
+          <span className="line-clamp-2 max-w-full shrink-0 text-start text-subhead leading-[1.15] font-bold text-balance whitespace-normal narrow-phone:sr-only in-bar:line-clamp-1">
             {sectionName(lesson, at, locale)}
           </span>
           <span
