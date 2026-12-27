@@ -1,5 +1,6 @@
 import { Toast as BaseToast } from '@base-ui/react/toast'
 import { useTranslation } from 'react-i18next'
+import { handOnFocus, screenTitle } from './hand-on-focus'
 import { Button } from './primitives/button'
 import { Spinner } from './primitives/spinner'
 import {
@@ -29,6 +30,7 @@ function Toasts() {
             render={
               <Button
                 variant="ghost"
+                onClick={() => handOnFocus(screenTitle)}
                 className="px-3 text-subhead text-toast-action hover:bg-background/10 hover:text-toast-action"
               />
             }
