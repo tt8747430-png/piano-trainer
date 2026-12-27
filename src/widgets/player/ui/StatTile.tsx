@@ -10,7 +10,7 @@ export function StatTile({
   label: string
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 card p-4 narrow-phone:flex-row narrow-phone:items-baseline narrow-phone:gap-x-3 narrow-phone:py-3 large-text:flex-col large-text:items-start">
+    <div className="flex min-w-0 flex-col gap-0.5 card p-4 small-phone:px-2 narrow-phone:px-4 narrow-phone:flex-row narrow-phone:items-baseline narrow-phone:gap-x-3 narrow-phone:py-3 large-text:flex-col large-text:items-start">
       <dt className="order-3 pt-1.5 text-footnote narrow-phone:order-1 narrow-phone:me-auto narrow-phone:pt-0 leading-natural font-semibold text-muted-foreground">
         {label}
       </dt>
