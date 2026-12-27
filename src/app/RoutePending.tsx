@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/cn'
 import { LoadingRows, Skeleton } from '@/shared/ui'
 
-export type PendingShape = 'rows' | 'song' | 'text' | 'score' | 'keys' | 'stage'
+export type PendingShape =
+  'rows' | 'song' | 'text' | 'lesson' | 'score' | 'player' | 'keys' | 'stage'
+
+const OPENING_PAGES: readonly string[] = ['/', '/songs', '/practice', '/profile', '/search']
 
 const TEXT = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-2/3'] as const
 
@@ -12,10 +15,11 @@ export function RoutePending() {
   const { shape, inner } = useRouterState({
     select: ({ matches, location }) => ({
       shape: matches.at(-1)?.staticData.pending ?? 'rows',
-      inner: location.pathname.split('/').filter(Boolean).length > 1,
+      inner: !OPENING_PAGES.includes(location.pathname),
     }),
     structuralSharing: true,
   })
+  if (shape === 'player') return <PlayerShape />
   return (
     <div
       data-slot="route-pending"
@@ -37,8 +41,8 @@ export function RoutePending() {
         </div>
       ) : (
         <div role="status" aria-label={t('loading')}>
-          {shape === 'text' ? (
-            <TextShape />
+          {shape === 'text' || shape === 'lesson' ? (
+            <TextShape column={shape === 'lesson'} />
           ) : shape === 'song' ? (
             <SongShape />
           ) : shape === 'keys' || shape === 'stage' ? (
@@ -52,14 +56,35 @@ export function RoutePending() {
   )
 }
 
-function TextShape() {
+function TextShape({ column = false }: { column?: boolean }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className={cn('flex flex-col gap-4', column && 'mx-auto w-full max-w-190 lg:pt-6')}>
       <Skeleton className="h-7 w-3/5 rounded-pill" />
       {TEXT.map((width, line) => (
         <Skeleton key={line} className={`h-4 rounded-pill ${width}`} />
       ))}
       <Skeleton className="mt-2 h-40 w-full rounded-card" />
+    </div>
+  )
+}
+
+function PlayerShape() {
+  const { t } = useTranslation('common')
+  return (
+    <div
+      data-band
+      data-slot="route-pending"
+      role="status"
+      aria-label={t('loading')}
+      className="shown-late flex min-h-0 flex-1 flex-col"
+    >
+      <div className="h-[calc(4rem+env(safe-area-inset-top))] shrink-0 bg-card line-b lg:h-16 lg:bg-band" />
+      <div className="flex min-h-0 flex-1">
+        <div className="w-rail shrink-0 line-e max-lg:hidden" />
+        <div className="min-w-0 flex-1 overflow-hidden px-2 pt-1 lg:px-10 lg:pt-11">
+          <SheetShape tall />
+        </div>
+      </div>
     </div>
   )
 }

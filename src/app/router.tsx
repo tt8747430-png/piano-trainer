@@ -735,7 +735,7 @@ function findCourse({ courses }: RouterContext, courseId: string): void {
 const lessonRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/lessons/$lessonId',
-  staticData: { pending: 'text' },
+  staticData: { pending: 'lesson' },
   notFoundComponent: notFoundIn('learn'),
   ...lessonSearch,
   beforeLoad: ({ params, context }) => findLesson(context, params.lessonId),
@@ -744,7 +744,6 @@ const lessonRoute = createRoute({
 const glossaryRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/glossary',
-  staticData: { pending: 'text' },
   component: lazyRouteComponent(learnScreens, 'GlossaryPage'),
 })
 const courseRoute = createRoute({
@@ -757,7 +756,7 @@ const courseRoute = createRoute({
 const courseLessonRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/courses/$courseId/$lessonId',
-  staticData: { pending: 'text' },
+  staticData: { pending: 'lesson' },
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: async ({ params, context }) => {
     const { courseLesson } = await learnScreens()
@@ -843,7 +842,7 @@ const playerRoute = createRoute({
   path: '/play/$pieceId',
   notFoundComponent: notFoundIn('songs'),
   ...playerSearch,
-  staticData: { pending: 'score', remembered: true },
+  staticData: { pending: 'player', remembered: true },
   beforeLoad: async (context) => {
     const { pieceIn } = await playerScreens()
     if (!pieceIn(context.context.songs, context.context.pieces.getState(), context.params.pieceId))
@@ -922,7 +921,7 @@ const exampleEditRoute = createRoute({
 const editRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/edit/$pieceId',
-  staticData: { pending: 'score' },
+  staticData: { pending: 'player' },
   notFoundComponent: notFoundIn('songs'),
   ...editSearch,
   beforeLoad: async ({ params, context }) => {
@@ -936,7 +935,7 @@ const editRoute = createRoute({
 const takeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/edit/$pieceId/takes/$takeId',
-  staticData: { pending: 'score' },
+  staticData: { pending: 'player' },
   notFoundComponent: TakeNotFound,
   beforeLoad: async ({ params, context }) => {
     const { editableIn, takeIn } = await playerScreens()
