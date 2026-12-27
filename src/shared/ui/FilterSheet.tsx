@@ -139,10 +139,16 @@ export function FilterFoot({
   const { t } = useTranslation('common')
   return (
     <div className="flex flex-wrap gap-3">
-      <Button size="lg" variant="soft" disabled={!on} onClick={onClear} className="flex-1">
+      <Button
+        size="lg"
+        variant="soft"
+        disabled={!on}
+        onClick={onClear}
+        className="flex-1 large-text:basis-full"
+      >
         {t('library.clearFilters')}
       </Button>
-      <Button size="lg" onClick={onShow} className="flex-1">
+      <Button size="lg" onClick={onShow} className="flex-1 large-text:basis-full">
         {show}
       </Button>
     </div>

@@ -184,7 +184,7 @@ export function SongSettingsWindow({
             ) : null}
             {shareable ? <Row tone="link" title={t('settings.shareLink')} onClick={share} /> : null}
             <Row
-              title={t('songs:export.action')}
+              title={t('songs:export.title')}
               value={t('settings.exportLine')}
               opens
               onClick={() => onPage('export')}
