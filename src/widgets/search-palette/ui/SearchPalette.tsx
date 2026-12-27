@@ -261,7 +261,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
         {wide ? (
           <div
             aria-label={t('keys.label')}
-            className="-mx-4 flex shrink-0 gap-4 px-5 pt-3 text-footnote text-muted-foreground shadow-[inset_0_1px_0_var(--color-muted)]"
+            className="not-any-pointer-fine:hidden -mx-4 flex shrink-0 gap-4 px-5 pt-3 text-footnote text-muted-foreground shadow-[inset_0_1px_0_var(--color-muted)]"
           >
             <span className="flex items-center gap-1">
               <Kbd>↑</Kbd>

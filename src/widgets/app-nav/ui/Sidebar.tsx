@@ -81,7 +81,7 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
   const look = placeLook(folded)
   const keys = (combo: Combo) =>
     folded ? null : (
-      <Kbd aria-hidden className="ms-auto">
+      <Kbd aria-hidden className="not-any-pointer-fine:hidden ms-auto">
         {comboKeys(combo, mac).join(' ')}
       </Kbd>
     )

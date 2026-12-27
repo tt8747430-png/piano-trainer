@@ -368,7 +368,9 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
         {...face}
         end={
           keys ? (
-            <kbd className="font-sans text-footnote text-muted-foreground">{keys}</kbd>
+            <kbd className="not-any-pointer-fine:hidden font-sans text-footnote text-muted-foreground">
+              {keys}
+            </kbd>
           ) : opens ? (
             <OpensMark />
           ) : undefined

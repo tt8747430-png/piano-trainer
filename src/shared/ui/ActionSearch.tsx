@@ -103,7 +103,7 @@ export function ActionSearch({
                       </span>
                       <span className="flex-1 text-subhead">{action.label}</span>
                       {action.keys ? (
-                        <kbd className="font-sans text-footnote text-muted-foreground">
+                        <kbd className="not-any-pointer-fine:hidden font-sans text-footnote text-muted-foreground">
                           {action.keys}
                         </kbd>
                       ) : null}
