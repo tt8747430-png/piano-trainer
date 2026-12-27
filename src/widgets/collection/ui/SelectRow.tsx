@@ -74,7 +74,7 @@ export function SelectRow({
           aria-hidden
           onClick={onToggle}
           {...carrierListeners}
-          className={cn(BODY, 'cursor-pointer touch-manipulation select-none')}
+          className={cn(BODY, 'cursor-pointer touch-manipulation select-none', !sortable && 'pe-3')}
         >
           {children}
         </div>
