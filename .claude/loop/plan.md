@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] The practice runs by finger
-- Reached: Practice runs by finger: drill, Hanon, Jam, check, scale, progression, metronome, Chord Finder played; a stopped Jam starts afresh; the tempo stepper centred. Next: the small sheets. Full suite on the newest version before main, on the owner's yes
+- Reached: Practice runs by finger done: eight played, twelve small sheets opened; a stopped Jam, the scale's tempo sheet and the note picker fixed. Full suite on the newest version before main, on the owner's yes
 - Checklist: Play the practice runs by finger
-- Steps: Play each run through by finger (100%); Fix what does not work (100%); Play them again (60%)
+- Steps: Play each run through by finger (100%); Fix what does not work (100%); Play them again (100%)
 
 ## The owner's asks, verbatim (open)
 
