@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { Group, SeeAll } from '@/shared/ui'
+import { Group, HeadingAction } from '@/shared/ui'
 import { PublicCover } from '@/features/share'
 import { useAuthorName } from '@/widgets/collection'
 import type { PublicEntry } from '@/shared/api/public-library'
@@ -40,7 +40,10 @@ export function ExploreShelf() {
       surface="bare"
       title={t('common:nav.explore')}
       action={
-        <SeeAll label={t('explore.seeAll')} onClick={() => show({ ...FRESH, view: 'explore' })} />
+        <HeadingAction
+          label={t('explore.seeAll')}
+          onClick={() => show({ ...FRESH, view: 'explore' })}
+        />
       }
     >
       {shown.length > 0 ? (

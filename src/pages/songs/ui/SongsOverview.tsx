@@ -4,7 +4,7 @@ import { useLibraryLayout } from '@/entities/library'
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useImportInto } from '../model/use-import-into'
 import { LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
-import { Group, Row, ScreenHeader, SearchField } from '@/shared/ui'
+import { Row, ScreenHeader, SearchField } from '@/shared/ui'
 import type { SongsHome } from '../model/explore-view'
 import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage } from '../model/use-library-page'
@@ -14,7 +14,7 @@ import { LibraryDialogs } from './LibraryDialogs'
 import { LibraryEmpty } from './LibraryEmpty'
 import { LibraryScreen } from './LibraryScreen'
 import { NewActions } from './NewActions'
-import { Playlists } from './Playlists'
+import { PlaylistShelf } from './PlaylistShelf'
 import { SongsFound } from './SongsFound'
 
 const LATEST = { sort: 'played', direction: 'descending' } as const
@@ -66,9 +66,7 @@ function SongsPhone({ q }: { q: string }) {
       ) : (
         <div className="mt-4 flex flex-col gap-7">
           <AllSongsShelf songs={recent.view.groups.flatMap((group) => group.entries)} />
-          <Group level="section" surface="bare" title={t('playlist.list')}>
-            <Playlists page={page} />
-          </Group>
+          <PlaylistShelf look="rows" />
           <div className="card overflow-hidden">
             <Row
               as="link"

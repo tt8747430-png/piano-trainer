@@ -79,7 +79,7 @@ function PlaylistRow({
   )
 }
 
-export function Playlists({ page, look = 'rows' }: { page: LibraryPage; look?: 'rows' | 'grid' }) {
+export function Playlists({ page, look }: { page: LibraryPage; look: 'rows' | 'grid' }) {
   const { t } = useTranslation('songs')
   const repertoire = useRepertoire()
   const favourites = useLibrary((state) => state.favourites)

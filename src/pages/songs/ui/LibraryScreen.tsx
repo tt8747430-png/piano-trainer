@@ -17,7 +17,7 @@ import { useSongDrop } from '@/features/files'
 import { useImportInto } from '../model/use-import-into'
 import { cn, useMediaQuery, useSetSearch, LAPTOP } from '@/shared/lib'
 import { PLACE_COLUMN } from '@/widgets/collection'
-import { NO_FILTER, type PlaylistSearch, type SongsFilter } from '../model/songs-filter'
+import { type PlaylistSearch, type SongsFilter } from '../model/songs-filter'
 import { useLibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { LibraryDialogs } from './LibraryDialogs'
@@ -27,7 +27,7 @@ import { LibrarySearch } from './LibrarySearch'
 import { LibrarySelect } from './LibrarySelect'
 import { LibraryTable } from './LibraryTable'
 import { NewActions } from './NewActions'
-import { Playlists } from './Playlists'
+import { PlaylistShelf } from './PlaylistShelf'
 import { SelectionBar } from './SelectionBar'
 import { sortWays } from './sort-ways'
 
@@ -52,7 +52,6 @@ export function LibraryScreen({
     { ...filter, q },
     { tree: all !== false, favouritesOnly: all === 'favourites' },
   )
-  const shelf = useLibraryPage(null, NO_FILTER)
   const songImport = useImportInto(playlist?.id ?? null)
   const drop = useSongDrop(songImport.importFiles)
   const groups = useGroupsData()
@@ -165,9 +164,7 @@ export function LibraryScreen({
       ) : laptop ? (
         <div className="flex flex-col gap-8">
           {all === 'all' && !view.filtering && !page.select.on ? (
-            <Group level="section" surface="bare" title={t('playlist.list')}>
-              <Playlists page={shelf} look="grid" />
-            </Group>
+            <PlaylistShelf look="grid" />
           ) : null}
           {all === 'all' && !view.filtering && !page.select.on ? (
             <Group level="section" surface="bare" title={t('all.title')}>

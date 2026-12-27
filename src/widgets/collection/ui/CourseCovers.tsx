@@ -5,7 +5,7 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { useFold } from '@/features/preferences'
-import { Group, PAINT, SeeAll } from '@/shared/ui'
+import { Group, PAINT, HeadingAction } from '@/shared/ui'
 import { NextMark } from './NextMark'
 import { continueStep, courseProgress } from '@/features/progress'
 import { coursesInFront } from '../model/courses-in-front'
@@ -85,7 +85,7 @@ export function CourseCovers() {
       title={t('courses')}
       fold={fold}
       className="min-w-0"
-      action={<SeeAll label={t('seeAll')} render={<Link to="/courses" />} />}
+      action={<HeadingAction label={t('seeAll')} render={<Link to="/courses" />} />}
     >
       <div className="@container min-w-0">
         <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] lg:gap-4 lg:overflow-visible lg:px-0">

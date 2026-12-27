@@ -208,7 +208,7 @@ export { Row, RowFace, type RowFaceProps } from './Row'
 export { Group, type Fold } from './Group'
 export { DeleteGroup, type DeleteConfirm } from './DeleteGroup'
 export { ItemRows } from './ItemRows'
-export { SeeAll } from './SeeAll'
+export { HeadingAction } from './HeadingAction'
 export { ROW_CONTROL } from './row-control'
 export {
   COVER_PAINTS,

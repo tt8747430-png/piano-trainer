@@ -5,7 +5,7 @@ import { useProgress, isLearned } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { useLocale } from '@/shared/i18n'
 import { printedBarNumber, barsCounted } from '@/shared/lib/music'
-import { Group, SeeAll } from '@/shared/ui'
+import { Group, HeadingAction } from '@/shared/ui'
 import { unbroken } from '@/shared/lib'
 import { PieceShelfCover } from '@/widgets/item-head'
 
@@ -27,7 +27,7 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
       level="section"
       surface="bare"
       title={t('all.title')}
-      action={<SeeAll label={t('all.seeAll')} render={<Link to="/songs/all" />} />}
+      action={<HeadingAction label={t('all.seeAll')} render={<Link to="/songs/all" />} />}
     >
       <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none">
         {songs.slice(0, SHOWN).map((entry) => {

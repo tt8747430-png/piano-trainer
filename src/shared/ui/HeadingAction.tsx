@@ -1,6 +1,6 @@
 import { useRender } from '@base-ui/react/use-render'
 
-export function SeeAll({
+export function HeadingAction({
   label,
   render,
   onClick,
