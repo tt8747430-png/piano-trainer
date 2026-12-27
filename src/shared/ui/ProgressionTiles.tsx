@@ -1,7 +1,8 @@
 import { chordRole, numeralsLine, numeralText, type Numeral } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
 import { Glyph } from './Glyph'
-import { PAINT, ROLE_PAINT } from './paint'
+import { PAINT } from './paint'
+import { ROLE_PAINT } from './role-paint'
 
 export function ProgressionTiles({
   numerals,

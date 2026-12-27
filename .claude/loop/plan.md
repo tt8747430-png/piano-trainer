@@ -7,14 +7,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Now
 
 - Loop: stopped
-- Area: `design-system`
-- Item: [design-system] a new design system
-- Reached: Stopped by the owner. 14 boards of the new look are in piano-data (canvas page 'look'), clean and committed, not published. Old documents cleaned up 2026-12-27. Next on "continue": the score editor's board, then the port. Open for the owner: the look, the font Golos Text, publishing to the public canvas, the release to main
-- Checklist: Make the new design system
-- Steps: Audit today's look and components (100%); Gather your notes and reference apps (100%); Decide the new direction (100%); Draw colour, type, shape and motion (100%); Draw every component and state (100%); Redraw key screens on the canvas (70%); Port it to the app (0%)
+- Area: `design-docs`
+- Item: [design-docs] a design system site at /docs/design-system
+- Reached: Reference sites and the kit measured. Structure: app stays at the root, packages/tokens and packages/ui beside it, docs beside each component. Next: cut paint.ts, avatars.ts and picker-start from music, set up the packages
+- Checklist: Build the design system site
+- Steps: Study the four reference sites (0%); Measure today's kit and admin page (0%); Decide the code structure and site plan (0%); Set up the packages for tokens and ui (0%); Build the site's shell and foundations (0%); Document every component with live examples (0%); Check it on phone and laptop, retire the old (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-27; local session) "so now look at this session and the components refactor proposal and these web sites and we need to make like something like this with a /docs/design-system route and with a look something like the vercel gist website or like the shadcn website […] https://vercel.com/geist/introduction […] https://spectrum.adobe.com/foundations/brand https://ui.shadcn.com/docs/components https://developer.apple.com/design/. code structure like the phase 1 and also propose maybe also a better solutions. and also check the websites and how they look and we need to do like such a website for our components and design system instead of the one from the admin panel. we need a proper site" (With pasted text: Figma's 12 design system examples, Vercel's Web Interface Guidelines, Apple's design principles, and an earlier session's proposal: npm workspaces, `packages/tokens`, `packages/ui` as `@piano/ui`, `apps/web`; a repo of its own only when a second app exists. Queue: [design-docs].)
 - [ ] (owner, 2026-12-27; local session) "and log a bug with low quality on the score in the editor or player" (Read as: the engraved score is drawn blurry or coarse in the editor or the Player. Logged, not yet reproduced. Queue: [score-quality].)
 - [ ] (owner, 2026-12-27; local session) "we need now to make a new design siystem" (Read as: the next job, before the rest of [dorico-around]. Queue: [design-system].)
 - [ ] (owner, 2026-12-27; local session) "and i want to be able to see each voice separately and the thing with the dorico features like merge open score to a closed score and other features like tabs and openings parts in tabs and other features" (Read as: see any one voice alone, quickly; condense or reduce an open score, a staff per voice, to a closed score on two staves, and back; tabs in the editor, with parts and layouts opened in their own tabs, as in Dorico; then Dorico's neighbouring features that we lack.)
@@ -37,6 +38,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
+- [ ] **[design-docs]** A proper design system site at `/docs/design-system`, in the manner of Geist and shadcn, in place of the admin panel's page; the kit and tokens as packages inside this repo (phase 1 of the proposal, or better).
 - [ ] [score-quality] BUG: the score looks low quality in the editor or the Player (owner, 2026-12-27). Not reproduced yet; the owner did not say which screen, device or zoom. Compare both at rest, while and after pinching or zooming, in Page, Lines and Panorama, on phone and laptop, by Day and Night; suspect first: the score kept as a scaled picture after a zoom (`PageCanvas` pans and zooms by transform).
 - [ ] **[design-system]** A new design system (owner, 2026-12-27: "we need now to make a new design siystem"). Comes before the rest of [dorico-around]. Audit today's tokens, kit and screens; gather the owner's earlier words on looks; research reference apps and Mobbin; draw the system on the canvas (colour, type, space, shape, motion, every component and state, phone and laptop); then port it.
 - [ ] [dorico-around] Dorico's features next to these that we lack, from its manual: list, then build in order of use

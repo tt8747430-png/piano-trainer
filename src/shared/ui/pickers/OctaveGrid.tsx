@@ -10,7 +10,7 @@ import {
   type NoteSpeller,
   type SpelledNote,
 } from '@/shared/lib/music'
-import { type PickerStart } from './picker-start'
+import { type PickerStart } from '../picker-start'
 
 const BLACK: ReadonlyMap<number, readonly [SpelledNote, SpelledNote]> = new Map([
   [1, [note('C', 1), note('D', -1)]],

@@ -1,5 +1,3 @@
-import type { KeyRole } from '@/shared/lib/music'
-
 export const PAINTS = ['plain', 'sand', 'sky', 'grass', 'yellow', 'lilac'] as const
 export type Paint = (typeof PAINTS)[number]
 
@@ -57,10 +55,4 @@ export const PAINT: Readonly<
     full: 'bg-paint-full-lilac',
     tile: 'bg-paint-tile-lilac',
   },
-}
-
-export const ROLE_PAINT: Readonly<Record<KeyRole, Paint>> = {
-  home: 'sand',
-  away: 'sky',
-  tension: 'grass',
 }

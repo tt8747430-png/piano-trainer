@@ -3,7 +3,7 @@ import { useId, useState, type ReactElement, type ReactNode } from 'react'
 import { cn, elementIn, useMediaQuery } from '@/shared/lib'
 import { Listbox } from './Listbox'
 import { optionName, type Option, type OptionValue } from './option'
-import { PICKER_START_HOOK, type PickerStart } from './pickers/picker-start'
+import { PICKER_START_HOOK, type PickerStart } from './picker-start'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { Sheet, SheetContent, SheetTrigger } from './Sheet'
 

@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { printedSymbol, type RoleOf } from '@/shared/lib/music'
-import { PAINT, ROLE_PAINT } from './paint'
+import { PAINT } from './paint'
+import { ROLE_PAINT } from './role-paint'
 
 export function RoleTiles({ label, children }: { label: string; children: ReactNode }) {
   return (
