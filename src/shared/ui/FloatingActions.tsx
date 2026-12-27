@@ -132,7 +132,7 @@ export function Fab({
 >) {
   if (extended)
     return (
-      <Button size="lg" className={cn(FAB_EXTENDED, className)} {...props}>
+      <Button size="lg" data-floating="wide" className={cn(FAB_EXTENDED, className)} {...props}>
         <Icon data-icon="inline-start" aria-hidden className={filled(Icon)} />
         {label}
       </Button>
@@ -159,7 +159,7 @@ export function FabLink({
 >) {
   if (extended)
     return (
-      <ButtonLink size="lg" className={cn(FAB_EXTENDED, className)} {...props}>
+      <ButtonLink size="lg" data-floating="wide" className={cn(FAB_EXTENDED, className)} {...props}>
         <Icon data-icon="inline-start" aria-hidden className={filled(Icon)} />
         {label}
       </ButtonLink>

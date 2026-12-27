@@ -21,7 +21,10 @@
     }
   }
   @media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px) {
-    :root:has([data-slot='floating-pieces']) & {
+    :root:has(
+        :is([data-slot='floating-pieces'], [data-slot='floating-actions'] [data-floating='wide'])
+      )
+      & {
       @slot;
     }
   }
@@ -203,7 +206,9 @@
       --floating-right: 0px;
     }
   }
-  :root:has([data-slot='floating-pieces']) {
+  :root:has(
+    :is([data-slot='floating-pieces'], [data-slot='floating-actions'] [data-floating='wide'])
+  ) {
     @variant landscape-phone {
       --floating-foot: 0px;
       --floating-right: var(--floating-inline, 0px);
