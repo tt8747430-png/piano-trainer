@@ -68,7 +68,7 @@ export {
 export {
   createMemoryStorage,
   keepsSaves,
-  onFailedWrite,
+  onSavesHeld,
   safeLocalStorage,
   unguarded,
 } from './safe-storage'

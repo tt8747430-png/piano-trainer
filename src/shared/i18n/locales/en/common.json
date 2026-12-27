@@ -88,7 +88,7 @@
     "restarting": "Restarting…"
   },
   "storageFull": {
-    "message": "This device is out of space: your last change wasn’t saved.",
+    "message": "This device is out of space: your last change isn’t saved yet.",
     "help": "Save a backup in Settings, then delete recordings you no longer need.",
     "settings": "Settings"
   },
