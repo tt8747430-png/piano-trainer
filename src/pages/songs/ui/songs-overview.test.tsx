@@ -1,0 +1,134 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
+import { afterEach, expect, it, vi } from 'vitest'
+import { page } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import {
+  CollectionsProvider,
+  composeCollections,
+  createLibraryStore,
+  LibraryStoreProvider,
+} from '@/entities/library'
+import {
+  catalogSongSource,
+  composeSongs,
+  createPiecesStore,
+  personalSongSource,
+  PiecesStoreProvider,
+  SongsProvider,
+} from '@/entities/piece'
+import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
+import { songCollectionSource } from '@/features/manage-items'
+import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
+import { allLocalesReady } from '@/shared/i18n'
+import { createWebAudioOutput } from '@/shared/api/audio'
+import { createWebArranger } from '@/shared/api/midi'
+import { ServicesProvider } from '@/shared/lib/services'
+import { elementIn } from '@/shared/lib'
+import { FloatingHost } from '@/shared/ui'
+import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
+import { SignedOut } from '@/shared/lib/account/testing/signed-out'
+import '@/styles/index.css'
+import { SongsOverview } from './SongsOverview'
+
+vi.mock('./LibraryDialogs', () => ({ LibraryDialogs: () => null }))
+vi.mock('./ExploreShelf', () => ({ ExploreShelf: () => null }))
+
+await allLocalesReady()
+
+const TRACK = [
+  0, 0x90, 60, 80, 0x83, 0x60, 0x80, 60, 0, 0, 0x90, 64, 80, 0x83, 0x60, 0x80, 64, 0, 0, 0xff, 0x2f,
+  0,
+]
+const MIDI_FILE = new File(
+  [
+    new Uint8Array([
+      ...[0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 1, 0xe0],
+      ...[0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, TRACK.length],
+      ...TRACK,
+    ]),
+  ],
+  'Turned.mid',
+  { type: 'audio/midi' },
+)
+
+const was = { width: window.innerWidth, height: window.innerHeight }
+afterEach(() => page.viewport(was.width, was.height))
+
+const opened = async () => {
+  const library = createLibraryStore()
+  const pieces = createPiecesStore()
+  const songs = composeSongs([catalogSongSource, personalSongSource(pieces)])
+  const playlists = composeCollections([songCollectionSource(library, songs)])
+  const root = createRootRoute()
+  const shell = createRoute({ getParentRoute: () => root, id: 'shell' })
+  const overview = createRoute({
+    getParentRoute: () => shell,
+    path: '/songs',
+    validateSearch: () => ({ q: '', key: 'any' }),
+    component: SongsOverview,
+  })
+  const router = createRouter({
+    routeTree: root.addChildren([shell.addChildren([overview])]),
+    history: createMemoryHistory({ initialEntries: ['/songs'] }),
+  })
+  await render(
+    <SignedOut>
+      <NoGroups>
+        <ServicesProvider
+          services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
+        >
+          <ProgressStoreProvider store={createProgressStore()}>
+            <PiecesStoreProvider store={pieces}>
+              <SongsProvider repository={songs}>
+                <LibraryStoreProvider store={library}>
+                  <CollectionsProvider
+                    repositories={{
+                      songs: playlists,
+                      exercises: composeCollections([]),
+                      accompaniment: composeCollections([]),
+                      progressions: composeCollections([]),
+                      voicings: composeCollections([]),
+                    }}
+                  >
+                    <SettingsStoreProvider store={createSettingsStore()}>
+                      <FloatingHost screen="songs">
+                        <RouterProvider router={router} />
+                      </FloatingHost>
+                    </SettingsStoreProvider>
+                  </CollectionsProvider>
+                </LibraryStoreProvider>
+              </SongsProvider>
+            </PiecesStoreProvider>
+          </ProgressStoreProvider>
+        </ServicesProvider>
+      </NoGroups>
+    </SignedOut>,
+  )
+}
+
+for (const [width, height] of [
+  [820, 1180],
+  [1180, 820],
+] as const)
+  it(`keeps a chosen file and its choices when a tablet ${width} wide turns`, async () => {
+    await page.viewport(width, height)
+    await opened()
+    await expect.element(page.getByRole('heading', { name: 'Songs', level: 1 })).toBeVisible()
+    const picker = elementIn(document, 'input[type=file]', HTMLInputElement)
+    const files = new DataTransfer()
+    files.items.add(MIDI_FILE)
+    if (picker) picker.files = files.files
+    picker?.dispatchEvent(new Event('change', { bubbles: true }))
+    const triplets = page.getByRole('radio', { name: '1/8t' })
+    await triplets.click()
+    await page.viewport(height, width)
+    await new Promise((done) => setTimeout(done, 600))
+    await expect.element(page.getByText('Turned.mid')).toBeVisible()
+    await expect.element(triplets).toHaveAttribute('aria-checked', 'true')
+  })

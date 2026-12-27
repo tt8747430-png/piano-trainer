@@ -23,14 +23,34 @@ export function SongsOverview() {
   const { q, key } = useSearch({ from: '/shell/songs' })
   const window = usePending()
   const laptop = useHeldWhile(window[0] !== null, useMediaQuery(LAPTOP))
-  return laptop ? (
-    <LibraryScreen playlist={null} filter={{ q, key }} all="all" window={window} />
-  ) : (
-    <SongsPhone q={q} window={window} />
+  const songImport = useImportInto(null)
+  return (
+    <>
+      {laptop ? (
+        <LibraryScreen
+          playlist={null}
+          filter={{ q, key }}
+          all="all"
+          window={window}
+          songImport={songImport}
+        />
+      ) : (
+        <SongsPhone q={q} window={window} onImport={songImport.choose} />
+      )}
+      {songImport.view}
+    </>
   )
 }
 
-function SongsPhone({ q, window }: { q: string; window: ReturnType<typeof usePending> }) {
+function SongsPhone({
+  q,
+  window,
+  onImport,
+}: {
+  q: string
+  window: ReturnType<typeof usePending>
+  onImport: () => void
+}) {
   const { t } = useTranslation(['songs', 'common'])
   const show = useSetSearch<SongsHome>()
   const query = q.trim()
@@ -39,7 +59,6 @@ function SongsPhone({ q, window }: { q: string; window: ReturnType<typeof usePen
   const layout = useLibraryLayout()
   const groups = useGroupsData()
   useKeepSharesCurrent(groups.data, groups.reload)
-  const songImport = useImportInto(null)
   const empty = !query && page.view.playlists.length === 0 && page.view.scope.length === 0
   const search = empty ? null : (
     <SearchField
@@ -54,7 +73,7 @@ function SongsPhone({ q, window }: { q: string; window: ReturnType<typeof usePen
       <ScreenHeader
         title={t('title')}
         large
-        tools={<NewActions page={page} playlist={null} onImport={songImport.choose} />}
+        tools={<NewActions page={page} playlist={null} onImport={onImport} />}
       />
       {search ? <div className="-mt-2">{search}</div> : null}
       {query ? (
@@ -86,7 +105,6 @@ function SongsPhone({ q, window }: { q: string; window: ReturnType<typeof usePen
         </div>
       )}
       <LibraryDialogs page={page} playlist={null} />
-      {songImport.view}
     </div>
   )
 }

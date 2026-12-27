@@ -38,12 +38,14 @@ export function LibraryScreen({
   inEdit = false,
   all = false,
   window,
+  songImport: shared,
 }: {
   playlist: ShelvedPlaylist | null
   filter: SongsFilter
   all?: 'all' | 'favourites' | false
   inEdit?: boolean
   window?: ReturnType<typeof usePending>
+  songImport?: ReturnType<typeof useImportInto>
 }) {
   const { t } = useTranslation('songs')
   const nameOf = usePlaylistName()
@@ -55,7 +57,8 @@ export function LibraryScreen({
     { ...filter, q },
     { tree: all !== false, favouritesOnly: all === 'favourites', window },
   )
-  const songImport = useImportInto(playlist?.id ?? null)
+  const ownImport = useImportInto(playlist?.id ?? null)
+  const songImport = shared ?? ownImport
   const drop = useSongDrop(songImport.importFiles)
   const groups = useGroupsData()
   useKeepSharesCurrent(groups.data, groups.reload)
@@ -209,7 +212,7 @@ export function LibraryScreen({
         <SelectionBar page={page} playlist={playlist} />
       ) : null}
       <LibraryDialogs page={page} playlist={playlist} />
-      {songImport.view}
+      {shared ? null : ownImport.view}
       {drop.panel}
     </div>
   )

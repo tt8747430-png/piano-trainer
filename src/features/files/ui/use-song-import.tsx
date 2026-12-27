@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
 import type { PieceId, SharedSong } from '@/entities/piece'
-import { createVisitState, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { createVisitState, LAPTOP, useHeldWhile, useMediaQuery } from '@/shared/lib'
 import { useReportError } from '@/shared/lib/error-reports'
 import { readSongFiles, songOfSources, SONG_FILE_TYPES } from '../model/read-song-files'
 import { MIDI_IMPORT, songOfMidi, type MidiImportChoice } from '../model/song-of-midi'
@@ -44,7 +44,7 @@ export function useFileImport(
   const [state, setState] = useState<ImportState>({ kind: 'idle' })
   const [made, setMade] = useState<{ readonly open: () => void } | null>(null)
   const [pasting, setPasting] = usePasting(into, NOT_PASTING)
-  const laptop = useMediaQuery(LAPTOP)
+  const laptop = useHeldWhile(pasting.open, useMediaQuery(LAPTOP))
   const reading = useRef(0)
   const importFiles = (files: readonly File[]) => {
     if (files.length === 0) return
