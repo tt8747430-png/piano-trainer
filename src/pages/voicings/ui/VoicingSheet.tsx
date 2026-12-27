@@ -62,7 +62,6 @@ export function VoicingSheet({
     onClose()
   }
   const create = () => {
-    if (!canKeep(keys)) return
     const same = keptShape(voicings, shape, editing?.id)
     if (!same) return save()
     void confirm({
@@ -86,6 +85,7 @@ export function VoicingSheet({
       onName={setTyped}
       maxLength={60}
       createLabel={t('voicings.capture.save')}
+      ready={canKeep(keys)}
       onCreate={create}
       lead={
         <>

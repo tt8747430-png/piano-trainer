@@ -38,6 +38,7 @@ export function NewSheet({
   maxLength,
   createLabel,
   creatingLabel,
+  ready = true,
   creating = false,
   failed,
   onCreate,
@@ -55,6 +56,7 @@ export function NewSheet({
   maxLength?: number
   createLabel: string
   creatingLabel?: string
+  ready?: boolean
   creating?: boolean
   failed?: string | null
   onCreate: () => void
@@ -63,7 +65,7 @@ export function NewSheet({
   lead?: ReactNode
   children?: ReactNode
 }) {
-  const named = name.trim() !== ''
+  const able = name.trim() !== '' && ready && !creating
   const nameId = useId()
   const formId = useId()
   return (
@@ -77,7 +79,7 @@ export function NewSheet({
             type="submit"
             form={formId}
             size="lg"
-            disabled={!named || creating}
+            disabled={!able}
             className="rounded-pill font-bold"
           >
             {creating ? <Spinner data-icon="inline-start" /> : createIcon}
@@ -93,7 +95,7 @@ export function NewSheet({
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
-          if (named && !creating) onCreate()
+          if (able) onCreate()
         }}
       >
         {lead}
