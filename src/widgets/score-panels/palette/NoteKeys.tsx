@@ -1292,8 +1292,13 @@ const SPAN_FLAG_ICON: Record<SpanFlag, ReactNode> = {
     </>
   ),
   pocoAPoco: (
-    <text x="12" y="15" textAnchor="middle" fontSize="7" fontStyle="italic" fill="currentColor">
-      poco a p.
+    <text textAnchor="middle" fontSize="7.5" fontStyle="italic" fill="currentColor">
+      <tspan x="12" y="10.5">
+        poco
+      </tspan>
+      <tspan x="12" y="19">
+        a poco
+      </tspan>
     </text>
   ),
   poco: (
@@ -1302,7 +1307,7 @@ const SPAN_FLAG_ICON: Record<SpanFlag, ReactNode> = {
     </text>
   ),
   molto: (
-    <text x="12" y="15" textAnchor="middle" fontSize="9" fontStyle="italic" fill="currentColor">
+    <text x="12" y="15" textAnchor="middle" fontSize="8.5" fontStyle="italic" fill="currentColor">
       molto
     </text>
   ),

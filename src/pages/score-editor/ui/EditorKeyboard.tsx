@@ -35,7 +35,7 @@ export function EditorKeyboard({
   height,
 }: {
   stepAside?: boolean
-  edge?: 'left' | 'right' | 'inside'
+  edge?: 'right' | 'inside'
   height?: number | undefined
 }) {
   const { actions } = useScoreEditorContext()
@@ -62,9 +62,7 @@ export function EditorKeyboard({
           ? '-mx-gutter'
           : edge === 'inside'
             ? undefined
-            : edge === 'left'
-              ? '-mr-3 ml-[calc(-1*var(--gutter))]'
-              : '-ml-3 mr-[calc(-1*var(--gutter))]',
+            : 'mr-[calc(-1*var(--gutter))]',
       )}
     >
       <LiveKeyboard
