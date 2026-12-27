@@ -87,7 +87,7 @@ export function BackupFields({
           event.target.value = ''
         }}
       />
-      {failed ? <Problem className="px-4 pb-3">{t(`backup.${failed}`)}</Problem> : null}
+      {failed ? <Problem className="px-4 py-3">{t(`backup.${failed}`)}</Problem> : null}
       <ConfirmDialog
         open={found !== null}
         onOpenChange={(opened) => (opened ? null : setFound(null))}
