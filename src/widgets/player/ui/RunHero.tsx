@@ -1,5 +1,5 @@
 import { Check, Star, RotateCcw } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
 const GOOD_RUN = 80
@@ -15,6 +15,8 @@ export function RunHero({
 }) {
   const verdict = accuracy === 100 ? 'perfect' : accuracy >= GOOD_RUN ? 'good' : 'practice'
   const Verdict = verdict === 'perfect' ? Star : verdict === 'good' ? Check : RotateCcw
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   return (
     <div className="flex flex-col items-center gap-2 text-center landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3">
       <span
@@ -30,7 +32,11 @@ export function RunHero({
       >
         <Verdict strokeWidth={2.4} className={verdict === 'perfect' ? 'fill-current' : undefined} />
       </span>
-      <h1 className="mt-2 landscape-phone:mt-0 font-sans text-name leading-natural font-bold tracking-title text-balance">
+      <h1
+        ref={heading}
+        tabIndex={-1}
+        className="mt-2 outline-none landscape-phone:mt-0 font-sans text-name leading-natural font-bold tracking-title text-balance"
+      >
         {title}
       </h1>
       {children}
