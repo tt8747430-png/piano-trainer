@@ -109,7 +109,7 @@ export function ChordsOverLyrics({
     const box = scroller.current
     const line = box?.querySelector(LYRIC_LINE_HOOK.is(playingLine))
     if (!box || !line || !following) return
-    return keepInSight(line, box, () => {
+    return keepInSight(line, () => {
       if (!inSight(line, box)) bringLine(line, box, strip.current, motion)
     })
   }, [playingLine, following, motion])

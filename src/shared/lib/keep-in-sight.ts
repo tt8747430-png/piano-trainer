@@ -1,4 +1,10 @@
-export function keepInSight(place: Element, scroller: Element, bring: () => void): () => void {
+export function scrollerOf(element: Element): Element | null {
+  for (let box = element.parentElement; box; box = box.parentElement)
+    if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box
+  return null
+}
+
+export function keepInSight(place: Element, bring: () => void): () => void {
   let arrived = false
   let left = false
   const sight = new IntersectionObserver(([entry]) => {
@@ -10,7 +16,8 @@ export function keepInSight(place: Element, scroller: Element, bring: () => void
   })
   sight.observe(place)
   size.observe(place)
-  size.observe(scroller)
+  const scroller = scrollerOf(place)
+  if (scroller) size.observe(scroller)
   return () => {
     sight.disconnect()
     size.disconnect()

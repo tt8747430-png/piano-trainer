@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
-import { cn, motionReduced, useSortableItem } from '@/shared/lib'
+import { cn, keepInSight, motionReduced, useSortableItem } from '@/shared/lib'
 import { CHORD_BEATS } from '@/shared/lib/arrangement'
 import { chordSymbol, printedSymbol, type Chord, type Key } from '@/shared/lib/music'
 import { LeadSymbol, symbolLetters } from '@/shared/ui'
@@ -79,11 +79,15 @@ export const ChordTile = memo(function ChordTile({
   const name = boxName(chord, musicKey, names)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!lit) return
-    box.current?.scrollIntoView({
-      block: 'nearest',
-      behavior: motionReduced() ? 'instant' : 'smooth',
-    })
+    const tile = box.current
+    if (!lit || !tile) return
+    const bring = () =>
+      tile.scrollIntoView({
+        block: 'nearest',
+        behavior: motionReduced() ? 'instant' : 'smooth',
+      })
+    bring()
+    return keepInSight(tile, bring)
   }, [lit])
   const [stretch, setStretch] = useState<number | null>(null)
   const shown = stretch ?? beats

@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
-import { cn, keepInSight, SLOT_HOOK, useScrollMotion } from '@/shared/lib'
+import { cn, keepInSight, scrollerOf, SLOT_HOOK, useScrollMotion } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { useCanvasReveal, useFollowPlayhead } from '../canvas-reveal'
 import type { ScoreLayout } from './layout'
@@ -11,12 +11,6 @@ const firstSystem = (line: Element): boolean =>
   line.parentElement?.querySelector(SLOT_HOOK.is('sheet-system')) === line
 
 const AHEAD = 1 / 4
-
-function scrollerOf(element: Element): Element | null {
-  for (let box = element.parentElement; box; box = box.parentElement)
-    if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box
-  return null
-}
 
 export function Playhead({
   layout,
@@ -101,8 +95,7 @@ export function Playhead({
   useEffect(() => {
     bring()
     const shown = line.current?.closest(SLOT_HOOK.is('sheet-system'))
-    const box = shown ? scrollerOf(shown) : null
-    return shown && box ? keepInSight(shown, box, () => bring()) : undefined
+    return shown ? keepInSight(shown, () => bring()) : undefined
   }, [])
   const x = playheadX(layout, tick)
   useEffect(() => {

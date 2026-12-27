@@ -44,10 +44,9 @@ export function GridView({
   const follow = useFollow(scroller, playing)
   const { following, returns } = follow
   useEffect(() => {
-    const box = scroller.current
-    const here = box?.querySelector('[aria-current="step"]')
-    if (!box || !here || !following) return
-    return keepInSight(here, box, () => here.scrollIntoView({ block: 'nearest', behavior: motion }))
+    const here = scroller.current?.querySelector('[aria-current="step"]')
+    if (!here || !following) return
+    return keepInSight(here, () => here.scrollIntoView({ block: 'nearest', behavior: motion }))
   }, [bar, perRow, following, motion])
   useEffect(() => {
     const box = scroller.current
