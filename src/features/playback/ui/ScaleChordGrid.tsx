@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { cn } from '@/shared/lib'
 import { printedSymbol, type PlacedScaleChord } from '@/shared/lib/music'
 import { chordSounds } from '@/shared/lib/schedule'
@@ -8,6 +9,7 @@ const idOf = (placed: PlacedScaleChord) =>
   `${placed.chord.degree} ${placed.symbol} ${placed.tones.map((tone) => tone.midi).join('-')}`
 
 export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[] }) {
+  const place = useId()
   const playback = usePlayback<string>()
   const columns = chords.reduce<PlacedScaleChord[][]>((all, placed) => {
     const last = all.at(-1)
@@ -17,7 +19,10 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
   }, [])
   if (chords.length === 0) return null
   return (
-    <div className="-mx-gutter -my-1 flex gap-2 overflow-x-auto px-gutter py-1.5 scrollbar-none sm:mx-0 sm:my-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:p-0">
+    <div
+      data-scroll-restoration-id={place}
+      className="-mx-gutter -my-1 flex gap-2 overflow-x-auto px-gutter py-1.5 scrollbar-none sm:mx-0 sm:my-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:p-0"
+    >
       {columns.map((column) => (
         <div key={column.map(idOf).join('|')} className="flex shrink-0 flex-col gap-2">
           {column.map((placed) => {

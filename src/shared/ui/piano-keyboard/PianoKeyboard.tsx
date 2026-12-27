@@ -1,6 +1,7 @@
 import {
   useCallback,
   useLayoutEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -89,6 +90,7 @@ export function PianoKeyboard({
   const { t } = useTranslation('common')
   const shift = useOctaveShift()
   const spell = useNoteSpelling()
+  const place = useId()
   const scroller = useRef<HTMLDivElement>(null)
   const keys = useRef<HTMLDivElement>(null)
   const names = useKeyNames()
@@ -217,6 +219,7 @@ export function PianoKeyboard({
     <div
       ref={scroller}
       data-slot="keys-scroller"
+      data-scroll-restoration-id={place}
       className="@container flex overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:-outline-offset-3"
     >
       <div

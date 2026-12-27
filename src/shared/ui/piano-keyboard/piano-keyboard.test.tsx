@@ -1,3 +1,10 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
 import { describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -40,5 +47,33 @@ describe('the keys when the screen is turned', () => {
     await expect.poll(() => shows('F4') && shows('C5')).toBe(true)
     await screen.rerender(keyboard(390, TRIAD))
     await expect.poll(() => shows('F4') && shows('C5')).toBe(true)
+  })
+})
+
+describe('the keys on the next page', () => {
+  it('open on their own notes, not where the last page left its keys', async () => {
+    const low: KeyRange = { from: midi(48), to: midi(55) }
+    const root = createRootRoute()
+    const pages = [
+      { path: '/low', inView: low },
+      { path: '/high', inView: TRIAD },
+    ].map(({ path, inView }) =>
+      createRoute({
+        getParentRoute: () => root,
+        path,
+        component: () => <div key={path}>{keyboard(300, inView)}</div>,
+      }),
+    )
+    const router = createRouter({
+      routeTree: root.addChildren(pages),
+      history: createMemoryHistory({ initialEntries: ['/high'] }),
+      scrollRestoration: true,
+    })
+    await render(<RouterProvider router={router} />)
+    await expect.poll(() => shows('C5')).toBe(true)
+    document.querySelector('[data-slot="keys-scroller"]')?.scrollBy({ left: 40 })
+    await new Promise(requestAnimationFrame)
+    await router.navigate({ href: '/low' })
+    await expect.poll(() => shows('C3') && shows('G3')).toBe(true)
   })
 })
