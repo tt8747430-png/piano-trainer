@@ -435,13 +435,16 @@ export const isChordLabels = isOneOf(CHORD_LABELS)
 export const isChordRange = isOneOf(CHORD_RANGES)
 export const isSongRange = isOneOf(SONG_RANGES)
 
-export const defaultKeyboard = (finePointer: boolean): KeyboardSettings => ({
+export const noteNamingIn = (locale: Locale): NoteNaming =>
+  locale === 'ru' ? 'syllables' : 'letters'
+
+export const defaultKeyboard = (finePointer: boolean, locale: Locale): KeyboardSettings => ({
   namedKeys: 'c',
   typing: finePointer,
   folded: false,
   foldedLandscape: true,
   middleC: 'C4',
-  noteNaming: 'letters',
+  noteNaming: noteNamingIn(locale),
 })
 
 export const isTheme = isOneOf(THEMES)

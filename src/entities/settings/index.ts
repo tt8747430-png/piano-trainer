@@ -46,6 +46,7 @@ export {
   DAILY_GOALS,
   type DailyGoal,
 } from './model/types'
+export { noteNamingIn } from './model/types'
 export { resolveTheme } from './model/resolve-theme'
 export { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './model/saved-as'
 export { createSettingsStore, PALETTE_RECENT_MAX, type SettingsStore } from './model/store'

@@ -115,6 +115,7 @@ export function createSettingsStore({
   languages?: readonly string[]
   finePointer?: boolean
 } = {}): SettingsStore {
+  const locale = detectLocale(languages)
   return createSavedStore(
     {
       key: SETTINGS_STORAGE_KEY,
@@ -122,11 +123,11 @@ export function createSettingsStore({
       initial: {
         theme: 'system',
         systemTextSize: true,
-        locale: detectLocale(languages),
+        locale,
         practice: DEFAULT_PRACTICE,
         sound: DEFAULT_SOUND,
         trainer: DEFAULT_TRAINER,
-        keyboard: defaultKeyboard(finePointer),
+        keyboard: defaultKeyboard(finePointer, locale),
         recorder: DEFAULT_RECORDER,
         sidebar: DEFAULT_SIDEBAR,
         paletteFolded: true,
