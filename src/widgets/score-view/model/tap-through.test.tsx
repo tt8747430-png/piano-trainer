@@ -20,7 +20,7 @@ it('gives a tap on a handle to the bar under it, at the same point', async () =>
       <span style={BOX} onClick={grip} />
     </>,
   )
-  tapThrough({ clientX: 70, clientY: 55 })
+  tapThrough(new MouseEvent('click', { clientX: 70, clientY: 55 }))
   expect(choose).toHaveBeenCalledExactlyOnceWith(70, 55, 1)
   expect(grip).not.toHaveBeenCalled()
 })

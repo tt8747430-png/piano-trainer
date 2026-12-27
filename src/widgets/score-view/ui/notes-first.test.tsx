@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { CHOOSE_AT_HOOK, type ScoreLayout } from '@/shared/ui/score'
+import { CHOOSE_AT_HOOK, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import { NotesFirst } from './NotesFirst'
 
 const layout: ScoreLayout = {
@@ -17,18 +17,18 @@ const layout: ScoreLayout = {
 }
 const WHOLE = { position: 'absolute', left: 0, top: 0, width: 200, height: 100 } as const
 
-async function sheet(pressed = false) {
+async function sheet(pressed = false, marks: ScoreLayout['marks'] = []) {
   const bar = vi.fn()
   const mark = vi.fn()
   const { container } = await render(
     <div style={{ position: 'relative', width: 200, height: 100 }} data-testid="sheet">
-      <NotesFirst layout={layout}>
+      <NotesFirst layout={{ ...layout, marks }}>
         <button
           type="button"
           aria-label="Bar 1"
           {...CHOOSE_AT_HOOK.on(0)}
           style={WHOLE}
-          onClick={bar}
+          onClick={(event) => bar(event.shiftKey)}
         />
         <button
           type="button"
@@ -43,8 +43,13 @@ async function sheet(pressed = false) {
   )
   const box = container.querySelector('[data-testid=sheet]')?.getBoundingClientRect()
   const tie = container.querySelector('[data-slot=mark-target]')
-  const tap = (x: number, y: number, pointerType = 'touch') => {
-    const at = { clientX: (box?.left ?? 0) + x, clientY: (box?.top ?? 0) + y, bubbles: true }
+  const tap = (x: number, y: number, pointerType = 'touch', shiftKey = false) => {
+    const at = {
+      clientX: (box?.left ?? 0) + x,
+      clientY: (box?.top ?? 0) + y,
+      shiftKey,
+      bubbles: true,
+    }
     tie?.dispatchEvent(new PointerEvent('pointerdown', { ...at, pointerType, buttons: 1 }))
     tie?.dispatchEvent(new PointerEvent('pointerup', { ...at, pointerType }))
     tie?.dispatchEvent(new MouseEvent('click', { ...at, detail: 1 }))
@@ -66,13 +71,55 @@ it('gives a finger beside the notehead the tie', async () => {
   expect(bar).not.toHaveBeenCalled()
 })
 
+it('gives a finger on a dot close over the notehead the dot, and on the notehead the note', async () => {
+  const dot: Marked = {
+    id: 'dot',
+    kind: 'staccato',
+    staff: 'treble',
+    tick: 0,
+    left: 53,
+    right: 56,
+    top: 44,
+    bottom: 47,
+  }
+  const { bar, mark, tap } = await sheet(false, [dot])
+  tap(55, 46)
+  expect(mark).toHaveBeenCalledOnce()
+  expect(bar).not.toHaveBeenCalled()
+  tap(55, 51)
+  expect(mark).toHaveBeenCalledOnce()
+  expect(bar).toHaveBeenCalledOnce()
+})
+
 it('leaves a chosen tie its taps, and a mouse its aim', async () => {
   const chosen = await sheet(true)
   chosen.tap(55, 54)
   expect(chosen.mark).toHaveBeenCalledOnce()
-  const aimed = await sheet()
+  const tie = { id: 'tie', kind: 'tie', staff: 'treble', tick: 0 } as const
+  const aimed = await sheet(false, [{ ...tie, left: 50, right: 90, top: 44, bottom: 60 }])
   aimed.tap(55, 54, 'mouse')
   expect(aimed.mark).toHaveBeenCalledOnce()
+})
+
+it('gives a mouse on the notehead the note, also under a chosen dot, and keeps Shift', async () => {
+  const dot: Marked = {
+    id: 'dot',
+    kind: 'staccato',
+    staff: 'treble',
+    tick: 0,
+    left: 53,
+    right: 56,
+    top: 44,
+    bottom: 47,
+  }
+  const { bar, mark, tap } = await sheet(true, [dot])
+  tap(55, 45, 'mouse')
+  tap(55, 49, 'mouse')
+  expect(mark).toHaveBeenCalledTimes(2)
+  expect(bar).not.toHaveBeenCalled()
+  tap(55, 54, 'mouse', true)
+  expect(mark).toHaveBeenCalledTimes(2)
+  expect(bar).toHaveBeenCalledExactlyOnceWith(true)
 })
 
 it('gives a press on a chosen notehead to its grip, so the note can be dragged', async () => {

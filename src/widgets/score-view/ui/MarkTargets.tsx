@@ -1,4 +1,4 @@
-import { Fragment, useState, type PointerEvent } from 'react'
+import { Fragment, useState, type MouseEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   movesAlong,
@@ -21,6 +21,7 @@ import type { SystemBars } from '../model/system-music'
 import { DragHandle } from './DragHandle'
 import { HairpinGrip, type Wedge } from './HairpinGrip'
 import { ScoreTarget } from './ScoreTarget'
+import { nearestMark } from '../model/nearest-mark'
 import { around, reaching } from '../model/target-box'
 import { useHeldStaff } from '../model/use-held-staff'
 import { useTouchTarget } from './use-touch-target'
@@ -419,10 +420,21 @@ export function MarkTargets({
     const name = t('printed.markAt', { mark: nameOf(mark.kind), bar: barOf(mark.tick) })
     const reach = touch && mark.arc ? TOUCH_REACH : REACH
     const box = around(mark, reach)
+    const area = touch && !curved(mark.kind) ? reaching(box, least) : box
+    const under = (event: MouseEvent<HTMLButtonElement>) => {
+      const at = event.currentTarget.getBoundingClientRect()
+      const zoom = zoomOf(event.currentTarget)
+      return nearestMark(
+        mark,
+        layout.marks ?? [],
+        area.left + (event.clientX - at.left) / zoom,
+        area.top + (event.clientY - at.top) / zoom,
+      )
+    }
     const target = (
       <ScoreTarget
         name={name}
-        box={touch && !curved(mark.kind) ? reaching(box, least) : box}
+        box={area}
         band={mark.arc ? curveBand(mark.arc, box, reach) : undefined}
         drags
         aria-pressed={chosen}
@@ -431,9 +443,9 @@ export function MarkTargets({
           (text || curved(mark.kind)) && 'hover:bg-transparent',
         )}
         data-slot="mark-target"
-        onPointerDown={down(mark)}
+        onPointerDown={(event) => down(under(event))(event)}
         onClick={(event) => event.stopPropagation()}
-        onDoubleClick={openField(mark)}
+        onDoubleClick={(event) => openField(under(event))()}
       />
     )
     const grips =

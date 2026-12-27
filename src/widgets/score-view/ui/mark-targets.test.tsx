@@ -68,3 +68,44 @@ it('gives a short hairpin’s ends to the handles and its middle to the hairpin'
   expect(slotAt(HAIRPIN.right)).toBe('mark-end')
   expect(slotAt((HAIRPIN.left + HAIRPIN.right) / 2)).toBe('mark-target')
 })
+
+it('gives a press to the nearer of two signs that stand close together', async () => {
+  const onChoose = vi.fn()
+  const at = { staff: 'treble', tick: 0, left: 200, right: 204 } as const
+  const { container } = await render(
+    <div style={{ position: 'fixed', inset: 0 }}>
+      <MarkTargets
+        layout={{
+          ...LAYOUT,
+          marks: [
+            { id: 'dot', kind: 'staccato', ...at, top: 50, bottom: 53 },
+            { id: 'line', kind: 'tenuto', ...at, top: 43, bottom: 45 },
+          ],
+        }}
+        system={{
+          section: 0,
+          system: 0,
+          bars: [],
+          start: 0,
+          labels: [],
+          pickup: false,
+          numbers: [],
+        }}
+        marks={{ ...marks, chosen: [], onChoose }}
+        placeName={() => ''}
+      />
+    </div>,
+  )
+  const top = container.querySelector('[data-slot=mark-target]:last-of-type')
+  for (const [pointerType, clientY, kind] of [
+    ['touch', 52, 'staccato'],
+    ['touch', 44, 'tenuto'],
+    ['mouse', 50, 'staccato'],
+  ] as const) {
+    onChoose.mockClear()
+    const press = { clientX: 202, clientY, pointerType, bubbles: true }
+    top?.dispatchEvent(new PointerEvent('pointerdown', { ...press, buttons: 1 }))
+    top?.dispatchEvent(new PointerEvent('pointerup', press))
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ kind }), false)
+  }
+})

@@ -1,6 +1,7 @@
 import { useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { followDrag, zoomOf } from '@/shared/lib'
-import { spaceOf, type ScoreLayout } from '@/shared/ui/score'
+import { spaceOf, type Extent, type ScoreLayout } from '@/shared/ui/score'
+import { distanceTo } from '../model/nearest-mark'
 import { isTap, tapThrough } from '../model/tap-through'
 
 const COVERS = [
@@ -14,6 +15,7 @@ const COVERS = [
   .map((slot) => `[data-slot=${slot}]:not([aria-pressed=true])`)
   .join(',')
 
+const MARK = '[data-slot=mark-target]'
 const NOTE_GRIP = '[data-slot=note-grip]'
 const MARK_HANDLES = '[data-slot=mark-end], [data-slot=mark-arch]'
 
@@ -22,15 +24,22 @@ const within = (target: EventTarget, slots: string) =>
 
 const covers = (target: EventTarget) => within(target, COVERS)
 
-function onHead({ heads = [], graces = [], ...layout }: ScoreLayout, x: number, y: number) {
-  const reach = spaceOf(layout) / 2
-  return [...heads, ...graces].some(
-    (head) =>
-      x >= head.left - reach &&
-      x <= head.right + reach &&
-      y >= head.top - reach &&
-      y <= head.bottom + reach,
-  )
+const overlaps = (target: EventTarget, mouse: boolean) =>
+  mouse ? within(target, MARK) : covers(target)
+
+function onHead(
+  { heads = [], graces = [], marks = [], ...layout }: ScoreLayout,
+  x: number,
+  y: number,
+) {
+  const head = Math.min(...[...heads, ...graces].map((each) => distanceTo(each, x, y)))
+  if (head > spaceOf(layout) / 2) return false
+  return !marks.some((mark) => !mark.arc && distanceTo(mark, x, y) < head)
+}
+
+function underMouse({ heads = [], graces = [], marks = [] }: ScoreLayout, x: number, y: number) {
+  const on = (box: Extent) => distanceTo(box, x, y) === 0
+  return [...heads, ...graces].some(on) && !marks.some(on)
 }
 
 export function NotesFirst({ layout, children }: { layout: ScoreLayout; children: ReactNode }) {
@@ -39,11 +48,14 @@ export function NotesFirst({ layout, children }: { layout: ScoreLayout; children
     passed.current = false
     const sheet = event.currentTarget.parentElement
     const handle = within(event.target, MARK_HANDLES)
-    if (event.pointerType === 'mouse' || !sheet || !(handle || covers(event.target))) return
+    const mouse = event.pointerType === 'mouse'
+    if (!sheet || (mouse && event.button !== 0)) return
+    if (!overlaps(event.target, mouse) && (mouse || !handle)) return
     const box = sheet.getBoundingClientRect()
     const zoom = zoomOf(sheet, box)
     const { clientX, clientY } = event
-    if (!onHead(layout, (clientX - box.left) / zoom, (clientY - box.top) / zoom)) return
+    const aims = mouse ? underMouse : onHead
+    if (!aims(layout, (clientX - box.left) / zoom, (clientY - box.top) / zoom)) return
     const passTap = () =>
       followDrag(
         () => undefined,
@@ -64,7 +76,8 @@ export function NotesFirst({ layout, children }: { layout: ScoreLayout; children
     passTap()
   }
   const drop = (event: MouseEvent) => {
-    if (passed.current && covers(event.target)) event.stopPropagation()
+    if (passed.current && (covers(event.target) || within(event.target, MARK)))
+      event.stopPropagation()
   }
   return (
     <div
