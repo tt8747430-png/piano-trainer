@@ -61,11 +61,11 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
     return (
       <div
         role="row"
-        className={`${EXPLORE_COLUMNS} min-h-15 border-b border-border has-[a:hover]:bg-muted/60`}
+        className={`${EXPLORE_COLUMNS} relative min-h-15 border-b border-border hover:bg-muted/60`}
       >
         <span role="cell" className="min-w-0">
           {link(
-            'gap-3.5 rounded-control',
+            'gap-3.5 rounded-control after:absolute after:inset-0',
             <>
               <PublicCover entry={entry} tile cell className="w-10 shrink-0 rounded-thumb" />
               <span className="line-clamp-2 text-subhead/[1.3] font-semibold wrap-break-word">
@@ -101,7 +101,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
         <span role="cell" className="flex items-center gap-1.5 text-subhead text-muted-foreground">
           {saves}
         </span>
-        <span role="cell" className="flex justify-end">
+        <span role="cell" className="relative flex justify-end">
           {more}
         </span>
       </div>

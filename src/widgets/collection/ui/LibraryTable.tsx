@@ -48,8 +48,10 @@ function NameCell({ item, still }: { item: LibraryItem; still: boolean }) {
   return useRender({
     render: still ? <div /> : item.link,
     props: {
-      className:
+      className: cn(
         'flex min-h-10 min-w-0 items-center gap-4 rounded-control focus-visible:-outline-offset-3',
+        !still && 'after:absolute after:inset-0',
+      ),
       children: (
         <>
           <LibraryTile small picture={item.picture} />
@@ -159,7 +161,7 @@ export function ItemRow({
       ref={arrange?.node}
       style={arrange?.style}
       className={cn(
-        'h-14 shadow-[inset_0_-1px_0_var(--color-hairline)] transition-colors',
+        'relative h-14 shadow-[inset_0_-1px_0_var(--color-hairline)] transition-colors',
         arrange ? 'bg-background' : 'hover:bg-muted/60',
         arrange?.lifted && 'opacity-0',
       )}
@@ -179,7 +181,7 @@ export function ItemRow({
       ) : columns.third ? (
         <td className={cn(CELL, 'truncate text-sm text-muted-foreground')}>{item.third}</td>
       ) : null}
-      <td className={cn(CELL, 'px-0')}>
+      <td className={cn(CELL, 'relative px-0')}>
         <span className="flex items-center justify-end gap-1">{trailing}</span>
       </td>
     </tr>

@@ -72,3 +72,27 @@ it('sorts by a heading, and turns the order round on the heading already sorting
   await page.getByRole('button', { name: 'Composer and key' }).click()
   expect(onSort.mock.calls).toEqual([['played'], ['composer']])
 })
+
+it('chooses a song wherever its row is clicked', async () => {
+  await page.viewport(1440, 900)
+  const toggle = vi.fn()
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <ProgressStoreProvider store={createProgressStore()}>
+        <LibraryStoreProvider store={createLibraryStore()}>
+          <SongTable
+            label="Songs"
+            entries={[SONG]}
+            actionsOf={() => []}
+            sorting={null}
+            select={{ chosen: () => false, toggle }}
+          />
+        </LibraryStoreProvider>
+      </ProgressStoreProvider>
+    </SettingsStoreProvider>,
+  )
+  const row = page.getByRole('row').nth(1)
+  const { width, height } = row.element().getBoundingClientRect()
+  await row.click({ position: { x: width * 0.7, y: height / 2 } })
+  expect(toggle).toHaveBeenCalledExactlyOnceWith('moon')
+})

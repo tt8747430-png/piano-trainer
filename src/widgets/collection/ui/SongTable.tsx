@@ -95,7 +95,7 @@ function SongTableRow({
   return (
     <div
       role="row"
-      className={`${COLUMNS} min-h-15 border-b border-border has-[a:hover]:bg-muted/60`}
+      className={`${COLUMNS} min-h-15 relative border-b border-border hover:bg-muted/60`}
     >
       <span role="cell" className="min-w-0">
         {select ? (
@@ -105,7 +105,7 @@ function SongTableRow({
             aria-checked={select.chosen(entry.id)}
             aria-label={face.title}
             onClick={() => select.toggle(entry.id)}
-            className="flex min-h-10 pointer-coarse:min-h-11 w-full min-w-0 items-center gap-3 rounded-control xl:gap-4 text-left text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
+            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 w-full min-w-0 items-center gap-3 rounded-control xl:gap-4 text-left text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
           >
             <CheckMark checked={select.chosen(entry.id)} />
             <PieceMark entry={entry} />
@@ -114,7 +114,7 @@ function SongTableRow({
         ) : (
           <PieceLink
             entry={entry}
-            className="flex min-h-10 pointer-coarse:min-h-11 min-w-0 items-center gap-3 rounded-control xl:gap-4 text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
+            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 min-w-0 items-center gap-3 rounded-control xl:gap-4 text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
           >
             <PieceMark entry={entry} />
             <SongName title={face.title} credit={credit} />
@@ -136,7 +136,7 @@ function SongTableRow({
       <span role="cell" className="truncate text-subhead text-muted-foreground">
         {when ?? <span aria-label={t('songs:row.notPlayed')}>—</span>}
       </span>
-      <span role="cell" className="flex justify-end">
+      <span role="cell" className="relative flex justify-end">
         {select ? null : (
           <MoreMenu
             on="row"
