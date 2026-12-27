@@ -13,12 +13,14 @@ import {
 } from '@/shared/ui/primitives/alert-dialog'
 import { Button } from '@/shared/ui/primitives/button'
 import { dateSaid } from '@/shared/lib'
+import { Problem } from '@/shared/ui'
 
 export function DeletionGate() {
   const { t } = useTranslation('settings')
   const locale = useLocale()
   const { account, auth } = useAccount()
   const [purgeAfter, setPurgeAfter] = useState<string | null>(null)
+  const [keeping, setKeeping] = useState<'asked' | 'failed' | null>(null)
   const id = account?.id
   useEffect(() => {
     if (id === undefined) return
@@ -32,8 +34,10 @@ export function DeletionGate() {
     }
   }, [auth, id])
   const keep = async () => {
-    const result = await auth.cancelDeletion()
-    if (result.ok) setPurgeAfter(null)
+    setKeeping('asked')
+    const { ok } = await auth.cancelDeletion()
+    setKeeping(ok ? null : 'failed')
+    if (ok) setPurgeAfter(null)
   }
   const date = purgeAfter === null ? '' : dateSaid(purgeAfter, locale)
   return (
@@ -43,11 +47,14 @@ export function DeletionGate() {
           <AlertDialogTitle className="text-xl">{t('deletionGate.title')}</AlertDialogTitle>
           <AlertDialogDescription>{t('deletionGate.body', { date })}</AlertDialogDescription>
         </AlertDialogHeader>
+        {keeping === 'failed' ? <Problem>{t('deletionGate.failed')}</Problem> : null}
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => void auth.signOut()}>
             {t('deletionGate.signOut')}
           </AlertDialogCancel>
-          <Button onClick={() => void keep()}>{t('deletionGate.keep')}</Button>
+          <Button disabled={keeping === 'asked'} onClick={() => void keep()}>
+            {t('deletionGate.keep')}
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
