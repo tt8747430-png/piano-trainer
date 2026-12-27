@@ -15,8 +15,12 @@ const COVERS = [
   .join(',')
 
 const NOTE_GRIP = '[data-slot=note-grip]'
+const MARK_HANDLES = '[data-slot=mark-end], [data-slot=mark-arch]'
 
-const covers = (target: EventTarget) => target instanceof Element && target.closest(COVERS) !== null
+const within = (target: EventTarget, slots: string) =>
+  target instanceof Element && target.closest(slots) !== null
+
+const covers = (target: EventTarget) => within(target, COVERS)
 
 function onHead({ heads = [], graces = [], ...layout }: ScoreLayout, x: number, y: number) {
   const reach = spaceOf(layout) / 2
@@ -34,11 +38,20 @@ export function NotesFirst({ layout, children }: { layout: ScoreLayout; children
   const start = (event: PointerEvent<HTMLDivElement>) => {
     passed.current = false
     const sheet = event.currentTarget.parentElement
-    if (event.pointerType === 'mouse' || !sheet || !covers(event.target)) return
+    const handle = within(event.target, MARK_HANDLES)
+    if (event.pointerType === 'mouse' || !sheet || !(handle || covers(event.target))) return
     const box = sheet.getBoundingClientRect()
     const zoom = zoomOf(sheet, box)
     const { clientX, clientY } = event
     if (!onHead(layout, (clientX - box.left) / zoom, (clientY - box.top) / zoom)) return
+    const passTap = () =>
+      followDrag(
+        () => undefined,
+        (ended) => {
+          if (isTap({ clientX, clientY }, ended)) tapThrough(ended)
+        },
+      )
+    if (handle) return passTap()
     event.stopPropagation()
     passed.current = true
     const grip = document
@@ -48,12 +61,7 @@ export function NotesFirst({ layout, children }: { layout: ScoreLayout; children
       grip.dispatchEvent(new globalThis.PointerEvent('pointerdown', event.nativeEvent))
       return
     }
-    followDrag(
-      () => undefined,
-      (ended) => {
-        if (isTap({ clientX, clientY }, ended)) tapThrough(ended)
-      },
-    )
+    passTap()
   }
   const drop = (event: MouseEvent) => {
     if (passed.current && covers(event.target)) event.stopPropagation()

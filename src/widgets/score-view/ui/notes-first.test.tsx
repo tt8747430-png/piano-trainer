@@ -112,3 +112,37 @@ it('gives a press on a chosen notehead to its grip, so the note can be dragged',
   expect(grab).toHaveBeenCalledExactlyOnceWith(7, clientX)
   expect(chord).not.toHaveBeenCalled()
 })
+
+it('passes a tap on a slur’s handle to the note under it, and leaves the handle its drags', async () => {
+  const bar = vi.fn()
+  const grab = vi.fn()
+  const { container } = await render(
+    <div style={{ position: 'relative', width: 200, height: 100 }} data-testid="sheet">
+      <NotesFirst layout={layout}>
+        <button
+          type="button"
+          aria-label="Bar 1"
+          {...CHOOSE_AT_HOOK.on(0)}
+          style={WHOLE}
+          onClick={bar}
+        />
+        <span data-slot="mark-end" style={WHOLE} onPointerDown={grab} />
+      </NotesFirst>
+    </div>,
+  )
+  const box = container.querySelector('[data-testid=sheet]')?.getBoundingClientRect()
+  const press = (to: number) => {
+    const end = container.querySelector('[data-slot=mark-end]')
+    const at = { clientX: (box?.left ?? 0) + 55, clientY: (box?.top ?? 0) + 54, bubbles: true }
+    end?.dispatchEvent(new PointerEvent('pointerdown', { ...at, pointerType: 'touch', buttons: 1 }))
+    end?.dispatchEvent(
+      new PointerEvent('pointerup', { ...at, clientX: at.clientX + to, pointerType: 'touch' }),
+    )
+  }
+  press(40)
+  expect(grab).toHaveBeenCalledOnce()
+  expect(bar).not.toHaveBeenCalled()
+  press(0)
+  expect(grab).toHaveBeenCalledTimes(2)
+  expect(bar).toHaveBeenCalledOnce()
+})
