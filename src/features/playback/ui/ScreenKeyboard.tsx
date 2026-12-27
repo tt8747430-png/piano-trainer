@@ -81,5 +81,9 @@ export function ScreenKeyboard({
         {body}
       </Docked>
     )
-  return <div className={cn('vt-keys -mx-gutter', className)}>{body}</div>
+  return (
+    <div className={cn('vt-keys -mx-gutter landscape-phone:mr-beside-floating', className)}>
+      {body}
+    </div>
+  )
 }

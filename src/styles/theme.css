@@ -569,6 +569,9 @@
 @utility pr-gutter-safe {
   padding-right: max(var(--gutter), env(safe-area-inset-right));
 }
+@utility mr-beside-floating {
+  margin-right: min(0px, var(--floating-right) - var(--gutter));
+}
 @utility pr-floating {
   padding-right: calc(
     max(var(--gutter), env(safe-area-inset-right)) + var(--floating-right) + var(--side-panel, 0px)

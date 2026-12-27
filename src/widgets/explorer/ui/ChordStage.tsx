@@ -52,7 +52,7 @@ export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKey
       />
     )
   return (
-    <div className="vt-keys -mx-gutter">
+    <div className="vt-keys -mx-gutter landscape-phone:mr-beside-floating">
       <LiveHands
         height={laptop ? STAGE_HEIGHT.laptop : STAGE_HEIGHT.phone}
         notes={notes}
