@@ -3,7 +3,14 @@ import { followDrag, zoomOf } from '@/shared/lib'
 import { spaceOf, type ScoreLayout } from '@/shared/ui/score'
 import { isTap, tapThrough } from '../model/tap-through'
 
-const COVERS = ['mark-target', 'chord-target', 'bar-mark-target', 'staff-gap', 'line-end']
+const COVERS = [
+  'mark-target',
+  'chord-target',
+  'bar-mark-target',
+  'staff-gap',
+  'line-end',
+  'beam-grip',
+]
   .map((slot) => `[data-slot=${slot}]:not([aria-pressed=true])`)
   .join(',')
 
