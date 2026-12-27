@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { LIBRARY_SORTS, SORT_DIRECTIONS } from '@/entities/library'
+import { LIBRARY_SORTS } from '@/entities/library'
 import { SortMenu } from '@/shared/ui'
 import { SongTable } from '@/widgets/collection'
 import { songKey, type LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { songActions } from './row-actions'
+import { sortWays } from './sort-ways'
 
 export function LibraryTable({ page, noPlaylists }: { page: LibraryPage; noPlaylists: boolean }) {
   const { t } = useTranslation(['songs', 'common'])
@@ -42,7 +43,10 @@ export function LibraryTable({ page, noPlaylists }: { page: LibraryPage; noPlayl
                 onSort={page.setSort}
                 ways={{
                   way: page.direction,
-                  options: SORT_DIRECTIONS.map((value) => ({ value, label: t(`sort.${value}`) })),
+                  options: sortWays(page.sort).map(({ value, name }) => ({
+                    value,
+                    label: t(`sort.${name}`),
+                  })),
                   onWay: page.setDirection,
                 }}
               />

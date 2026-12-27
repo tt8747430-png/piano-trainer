@@ -31,8 +31,10 @@
     "title": "Title",
     "composer": "Composer",
     "added": "Added",
-    "ascending": "Ascending",
-    "descending": "Descending"
+    "aToZ": "A to Z",
+    "zToA": "Z to A",
+    "recentFirst": "Most recent first",
+    "oldestFirst": "Oldest first"
   },
   "continue": {
     "title": "Recently played",

@@ -3,7 +3,6 @@ export {
   PLAYLIST_NAME_MAX,
   playlistName,
   LIBRARY_SORTS,
-  SORT_DIRECTIONS,
   sortStarts,
   MOST_PLAYLISTS,
   MOST_PIECES,

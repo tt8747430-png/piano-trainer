@@ -6,7 +6,6 @@ import { CountSort, Group, Row } from '@/shared/ui'
 import {
   playlistArchive,
   LIBRARY_SORTS,
-  SORT_DIRECTIONS,
   useCollections,
   usePlaylistName,
   usePermissions,
@@ -30,6 +29,7 @@ import { LibraryTable } from './LibraryTable'
 import { NewActions } from './NewActions'
 import { Playlists } from './Playlists'
 import { SelectionBar } from './SelectionBar'
+import { sortWays } from './sort-ways'
 
 export function LibraryScreen({
   playlist,
@@ -107,7 +107,10 @@ export function LibraryScreen({
         onSort={page.setSort}
         ways={{
           way: page.direction,
-          options: SORT_DIRECTIONS.map((value) => ({ value, label: t(`sort.${value}`) })),
+          options: sortWays(page.sort).map(({ value, name }) => ({
+            value,
+            label: t(`sort.${name}`),
+          })),
           onWay: page.setDirection,
         }}
       />
