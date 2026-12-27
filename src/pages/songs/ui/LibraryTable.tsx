@@ -1,19 +1,30 @@
 import { useTranslation } from 'react-i18next'
-import { LIBRARY_SORTS } from '@/entities/library'
+import { LIBRARY_SORTS, type ShelvedPlaylist } from '@/entities/library'
 import { SortMenu } from '@/shared/ui'
 import { SongTable } from '@/widgets/collection'
 import { songKey, type LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
+import { LibrarySelect } from './LibrarySelect'
 import { songActions } from './row-actions'
 import { sortWays } from './sort-ways'
 
-export function LibraryTable({ page, noPlaylists }: { page: LibraryPage; noPlaylists: boolean }) {
+export function LibraryTable({
+  page,
+  playlist = null,
+  noPlaylists,
+}: {
+  page: LibraryPage
+  playlist?: ShelvedPlaylist | null
+  noPlaylists: boolean
+}) {
   const { t } = useTranslation(['songs', 'common'])
   const { view, select } = page
   const songs = view.groups.flatMap((group) => group.entries)
   return (
     <div className="flex flex-col gap-6">
-      {noPlaylists || view.playlists.length === 0 || select.on ? null : (
+      {noPlaylists || view.playlists.length === 0 ? null : select.on ? (
+        <LibrarySelect page={page} playlist={playlist} playlistsOnly />
+      ) : (
         <LibraryBrowse page={page} morePlaylists={null} playlistsOnly />
       )}
       {songs.length > 0 ? (

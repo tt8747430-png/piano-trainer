@@ -15,11 +15,13 @@ import { playlistKey, isChosen, songKey, type LibraryPage } from '../model/use-l
 export function LibrarySelect({
   page,
   playlist,
+  playlistsOnly = false,
   children,
 }: {
   page: LibraryPage
   playlist: ShelvedPlaylist | null
-  children: ReactNode
+  playlistsOnly?: boolean
+  children?: ReactNode
 }) {
   const { t } = useTranslation('songs')
   const nameOf = usePlaylistName()
@@ -114,7 +116,7 @@ export function LibrarySelect({
             />
           ) : null}
           {view.groups.map((group) =>
-            group.entries.length === 0 ? null : (
+            playlistsOnly || group.entries.length === 0 ? null : (
               <section key={group.key} className="flex flex-col gap-3">
                 {group.heading ? (
                   <h2 className="font-sans text-xl font-bold">{group.heading}</h2>

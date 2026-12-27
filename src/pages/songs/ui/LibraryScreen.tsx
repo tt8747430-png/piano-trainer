@@ -174,7 +174,7 @@ export function LibraryScreen({
               <LibraryTable page={page} noPlaylists />
             </Group>
           ) : (
-            <LibraryTable page={page} noPlaylists={all !== false} />
+            <LibraryTable page={page} playlist={playlist} noPlaylists={all !== false} />
           )}
         </div>
       ) : page.select.on ? (
