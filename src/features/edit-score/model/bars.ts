@@ -20,6 +20,7 @@ import {
   type NoteLayer,
   barMeter,
   barsOf,
+  rebarred,
 } from '@/entities/piece'
 import { versesInOrder } from './sections'
 import { barsSpan } from './timeline'
@@ -29,6 +30,8 @@ export interface BarRange {
   readonly from: number
   readonly to: number
 }
+
+const numbered = (slots: readonly Slot[], from = 0): number[][] => slots.map((_, i) => [from + i])
 
 const plain = (bar: DraftBar): Slot => ({ bar, systemBreak: false, newSection: null })
 
@@ -60,8 +63,13 @@ function insertSlots(draft: Draft, after: number, bars: readonly DraftBar[]): Dr
   )
   const ticks = bars.reduce((sum, bar) => sum + bar.ticks, 0)
   const at = endOf(draft, after)
+  const held = [
+    ...numbered(before),
+    ...bars.map(() => []),
+    ...numbered(slots.slice(after + 1), after + 1),
+  ]
   return spliceAll(
-    withSlots(draft, [
+    withSlots(rebarred(draft, held), [
       ...(closes ? lastBar(before, withoutFinal) : before),
       ...(closes ? lastBar(inserted, closed) : inserted),
       ...slots.slice(after + 1),
@@ -101,8 +109,9 @@ export function insertBarBefore(draft: Draft, index: number): Draft {
   const slot = slots[index]
   if (!placed || !slot) return draft
   const bar = { ...newBar(draft, index), ...changesOf(slot.bar) }
+  const held = [...numbered(slots.slice(0, index)), [], ...numbered(slots.slice(index), index)]
   return spliceAll(
-    withSlots(draft, [
+    withSlots(rebarred(draft, held), [
       ...slots.slice(0, index),
       { ...slot, bar },
       { bar: withoutChanges(slot.bar), systemBreak: false, newSection: null },
@@ -138,7 +147,10 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   const ticks = removed.reduce((sum, slot) => sum + slot.bar.ticks, 0)
   const before = slots.slice(0, from)
   const kept = after.length === 0 && isFinal(removed.at(-1)?.bar) ? lastBar(before, closed) : before
-  return versesInOrder(spliceAll(withSlots(draft, [...kept, ...after]), start, ticks, 0))
+  const held = [...numbered(before), ...numbered(after, to + 1)]
+  return versesInOrder(
+    spliceAll(withSlots(rebarred(draft, held), [...kept, ...after]), start, ticks, 0),
+  )
 }
 
 export function copyBars(draft: Draft, range: BarRange): BarsClip {
@@ -349,7 +361,16 @@ export function joinBars(draft: Draft, { from, to }: BarRange): Draft {
   }
   const slot = slots[from]
   if (!slot) return draft
-  return withSlots(draft, [...slots.slice(0, from), { ...slot, bar }, ...slots.slice(to + 1)])
+  const held = [
+    ...numbered(slots.slice(0, from)),
+    slots.slice(from, to + 1).map((_, i) => from + i),
+    ...numbered(slots.slice(to + 1), to + 1),
+  ]
+  return withSlots(rebarred(draft, held), [
+    ...slots.slice(0, from),
+    { ...slot, bar },
+    ...slots.slice(to + 1),
+  ])
 }
 
 export function splitBar(draft: Draft, tick: Tick): Draft {
@@ -375,7 +396,11 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
     ticks: placed.bar.ticks - cut,
     chords: after[0]?.at === 0 || !held ? after : [{ ...held, at: 0 }, ...after],
   }
-  return withSlots(draft, [
+  const bars = [
+    ...numbered(slots.slice(0, placed.index + 1)),
+    ...numbered(slots.slice(placed.index), placed.index),
+  ]
+  return withSlots(rebarred(draft, bars), [
     ...slots.slice(0, placed.index),
     { ...slot, bar: head },
     { bar: tail, systemBreak: false, newSection: null },
@@ -502,7 +527,10 @@ export function unrollRepeats(draft: Draft): Draft {
   return versesInOrder({
     ...withEveryStaff(
       withSlots(
-        draft,
+        rebarred(
+          draft,
+          unrolled.map((each) => [each.written]),
+        ),
         unrolled.map((each) => each.slot),
       ),
       (from) => notes(from),

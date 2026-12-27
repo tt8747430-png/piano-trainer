@@ -1,6 +1,7 @@
 import type { BarClefs } from '@/shared/lib/music'
 import { isSingleStaff, isStaffId, singleStaff, staffPlace, type Cue } from '@/shared/lib/notation'
 import type { Draft } from './draft'
+import { everyFormat } from './every-format'
 import type { NoteLayer } from './layers'
 import type { LayoutFormat } from './piece-layout'
 import { restaffedPlayers } from './players'
@@ -55,7 +56,6 @@ export function restaffed(draft: Draft, placeOf: PlaceOf): Draft {
   }
   const { players: _players, ...rest } = draft
   const players = restaffedPlayers(draft.players, placeOf)
-  const { score, parts, custom } = draft.layouts
   return {
     ...rest,
     ...(players ? { players } : {}),
@@ -72,22 +72,6 @@ export function restaffed(draft: Draft, placeOf: PlaceOf): Draft {
         }),
       ),
     })),
-    layouts: {
-      ...(score ? { score: formatMoved(score, placeOf) } : {}),
-      ...(parts
-        ? {
-            parts: Object.fromEntries(
-              Object.entries(parts).map(([id, format]) => [id, formatMoved(format, placeOf)]),
-            ),
-          }
-        : {}),
-      ...(custom
-        ? {
-            custom: custom.map((layout) =>
-              layout.format ? { ...layout, format: formatMoved(layout.format, placeOf) } : layout,
-            ),
-          }
-        : {}),
-    },
+    layouts: everyFormat(draft.layouts, (format) => formatMoved(format, placeOf)),
   }
 }
