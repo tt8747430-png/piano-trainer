@@ -22,7 +22,7 @@ import {
   type LibraryKind,
   type ArrangeSheet,
 } from '@/features/manage-items'
-import { REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
+import { DROP_ANIMATION, REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
 import { Group, placeIn, useDragWords } from '@/shared/ui'
 import {
   arrangeDrop,
@@ -37,8 +37,6 @@ import { TableFrame, type TableColumns } from './LibraryTable'
 import { PlaceMenu } from './PlaceMenu'
 import { SortablePlace, SortableRow } from './SortableParts'
 import { spanOf } from './span-of'
-
-const DROP_ANIMATION = { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
 
 const scoped: CollisionDetection = (args) => {
   const active = readArrangeId(args.active.id)

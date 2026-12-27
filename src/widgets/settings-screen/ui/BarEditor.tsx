@@ -104,7 +104,7 @@ function OnRow({
       style={style}
       className={cn(
         'relative flex min-h-13 items-center gap-2 bg-card py-1 ps-2 pe-1 not-last:border-b not-last:border-hairline',
-        isDragging && 'z-10 shadow-md',
+        isDragging && 'z-10 elevation-float',
       )}
     >
       <EditMark

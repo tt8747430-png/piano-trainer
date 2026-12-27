@@ -131,7 +131,7 @@ export function PickerActions({
       <Button
         variant="ghost"
         size="icon"
-        className="size-12 text-link shadow-md hover:text-link disabled:shadow-none [&_svg]:size-7"
+        className="size-12 text-link elevation-thumb hover:text-link disabled:shadow-none [&_svg]:size-7"
         aria-label={t('picker.apply')}
         title={t('picker.apply')}
         disabled={!changed}

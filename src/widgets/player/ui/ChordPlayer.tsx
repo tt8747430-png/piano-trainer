@@ -45,6 +45,7 @@ import { saveOnline } from '@/features/share'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { localText, useKeyName, useLocale, useListFormat } from '@/shared/i18n'
 import {
+  DROP_ANIMATION,
   cn,
   dotExtension,
   downloadFile,
@@ -178,7 +179,6 @@ import { useRecentSheets } from './use-recent-sheets'
 import { CHART_HOOK, tileAt } from './dom-hooks'
 
 const SHEET_KEYS = { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] }
-const DROP_ANIMATION = { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
 
 const scopedCollision: CollisionDetection = (args) => {
   const active = readDragId(args.active.id)

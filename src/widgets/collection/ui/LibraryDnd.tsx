@@ -13,7 +13,7 @@ import {
 } from '@dnd-kit/core'
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
+import { DROP_ANIMATION, REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
 import {
   CARRY,
   DndContextOf,
@@ -22,8 +22,6 @@ import {
   type CarryTarget,
   type SortedList,
 } from '../model/library-dnd'
-
-const DROP_ANIMATION = { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
 
 export function LibraryDnd({
   carried,
