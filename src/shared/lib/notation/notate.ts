@@ -668,7 +668,6 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     const chords = barChords(notes, bar, tiedOn, echoed)
     const staff = (id: StaffId): ScoreVoice[] => {
       if (!written.includes(id)) return []
-      if (placed.blank?.includes(id)) return blankStaff(bar)
       if (isSingleStaff(id) && divided.blank.get(index)?.includes(id)) return blankStaff(bar)
       const keyed = { ...bar, key: transposedKey(bar.key, shiftOf(id)) }
       const marked = (music.rests ?? []).filter(

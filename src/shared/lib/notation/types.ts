@@ -69,7 +69,6 @@ export interface TimedMusic {
     readonly startTick: Tick
     readonly beats: number
     readonly split?: true
-    readonly blank?: readonly StaffId[]
     readonly key?: Key
     readonly meter?: Meter
     readonly grouping?: readonly number[]

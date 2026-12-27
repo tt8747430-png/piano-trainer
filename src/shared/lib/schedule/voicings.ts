@@ -2,12 +2,11 @@ import {
   C_MAJOR,
   parseNoteInOctave,
   TICKS_PER_BEAT,
-  type Hand,
   type Key,
   type Midi,
   type SpelledNote,
 } from '@/shared/lib/music'
-import type { StaffId, TimedMusic, TimedNote } from '@/shared/lib/notation'
+import type { TimedMusic, TimedNote } from '@/shared/lib/notation'
 
 const WHOLE_BAR = 4 * TICKS_PER_BEAT
 
@@ -48,21 +47,12 @@ export const voicingKeys = (hands: string): Midi[] => {
   return [...lh, ...rh].map((each) => each.midi).sort((a, b) => a - b)
 }
 
-const STAFF_OF: Readonly<Record<Hand, StaffId>> = { lh: 'bass', rh: 'treble' }
-
 export function voicingsMusic(voicings: readonly WrittenVoicing[], key: Key = C_MAJOR): TimedMusic {
   const read = voicings.map(({ hands }) => readHands(hands))
   return {
     key,
     meter: '4/4',
-    bars: read.map((hands, i) => {
-      const blank = (['lh', 'rh'] as const)
-        .filter((hand) => hands[hand].length === 0)
-        .map((hand) => STAFF_OF[hand])
-      return blank.length > 0
-        ? { startTick: i * WHOLE_BAR, beats: 4, blank }
-        : { startTick: i * WHOLE_BAR, beats: 4 }
-    }),
+    bars: read.map((_, i) => ({ startTick: i * WHOLE_BAR, beats: 4 })),
     chords: voicings.map(({ symbol }, i) => ({ startTick: i * WHOLE_BAR, symbol })),
     notes: read.flatMap((hands, i) =>
       (['lh', 'rh'] as const).flatMap((hand) =>
