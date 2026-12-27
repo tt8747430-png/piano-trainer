@@ -33,6 +33,7 @@ import { useToday } from '@/widgets/practice-days'
 import { LiveHands, LiveKeyboard } from '@/features/playback'
 import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
   CountInBeat,
@@ -252,6 +253,9 @@ export function PlayerLayout({
   const daysInARow = useMemo(() => streak(days, today), [days, today])
   const [printing, setPrinting] = useState(false)
   const [exporting, setExporting] = useState(false)
+  useShortcuts(t('shortcuts.group'), [
+    { label: t('print'), combo: PLAYER_KEYS.print, run: () => setPrinting(true) },
+  ])
   const settingsStore = useSettingsStoreApi()
   const playing = practice.state.playing
   const laptop = useMediaQuery(LAPTOP)
@@ -796,6 +800,7 @@ export function PlayerLayout({
                     <SongPrint
                       view={shown}
                       title={title}
+                      credits={credits}
                       performance={performance}
                       headings={headings}
                       tempo={player.tempo}

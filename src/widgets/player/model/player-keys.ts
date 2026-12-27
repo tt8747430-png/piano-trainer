@@ -14,5 +14,6 @@ export const PLAYER_KEYS = {
   reachNext: { key: 'ArrowRight', shift: true },
   reachStart: { key: 'Home', shift: true },
   reachEnd: { key: 'End', shift: true },
+  print: { code: 'KeyP', mod: true },
   close: { key: 'Escape' },
 } as const satisfies Record<string, Combo>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
+import type { SheetHeader } from '@/entities/piece'
 import type { Performance } from '@/shared/lib/arrangement'
 import { PAGE, PRINT_SCALE } from '@/shared/lib'
 import { systemLead, measureWidths, type NotationLayout } from '@/shared/lib/notation'
@@ -23,6 +24,7 @@ export function PrintedScore({
   staffNames,
   laidOut,
   title,
+  credits,
   headings,
   fingers,
   names,
@@ -35,6 +37,7 @@ export function PrintedScore({
   staffNames: readonly (string | undefined)[]
   laidOut: NotationLayout | undefined
   title: string
+  credits: SheetHeader | undefined
   headings: readonly string[]
   fingers: boolean
   names: boolean
@@ -74,6 +77,7 @@ export function PrintedScore({
         systems={systems}
         height={(each) => row + scoreHeight(each.score, staves) * PRINT_SCALE}
         title={title}
+        credits={credits}
         system={(each) => (
           <div className="relative" style={{ paddingTop: row }}>
             <ScoreView

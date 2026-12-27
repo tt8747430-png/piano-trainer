@@ -138,6 +138,7 @@ import {
   sayWhile,
   useDragWords,
 } from '@/shared/ui'
+import { PLAYER_KEYS } from '../model/player-keys'
 import { boxName } from '../model/box-name'
 import { wavFile } from '@/shared/lib/wav'
 import { bandMidi, bandSounds, type BoxPlace } from '../model/engine'
@@ -657,6 +658,11 @@ export function ChordPlayer({
     [shown.sections, locale],
   )
   const [printing, setPrinting] = useState(false)
+  useShortcuts(
+    t('chordPlayer.shortcuts.group'),
+    [{ label: t('player:print'), combo: PLAYER_KEYS.print, run: () => setPrinting(true) }],
+    { enabled: hasChords },
+  )
   const printed = useMemo(
     () =>
       printing

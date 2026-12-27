@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import type { SheetHeader } from '@/entities/piece'
 import type { MusicView } from '@/entities/settings'
 import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/playback'
 import { useKeyName } from '@/shared/i18n'
 import type { PerformedChord, Performance } from '@/shared/lib/arrangement'
 import type { NotationLayout } from '@/shared/lib/notation'
-import { SheetTitle } from '@/shared/ui'
+import { hasCredits, SheetCredits, SheetTitle } from '@/shared/ui'
 import { ChordChart } from './ChordChart'
 import { PrintedDiagrams } from './PrintedDiagrams'
 import { PrintedLyrics } from './PrintedLyrics'
@@ -29,6 +30,7 @@ export interface PrintedSheet {
 export function SongPrint({
   view,
   title,
+  credits,
   performance,
   headings,
   tempo,
@@ -38,6 +40,7 @@ export function SongPrint({
 }: {
   view: MusicView
   title: string
+  credits?: SheetHeader | undefined
   performance: Performance
   headings: readonly string[]
   tempo: number
@@ -80,6 +83,7 @@ export function SongPrint({
         <PrintedScore
           performance={performance}
           title={title}
+          credits={credits}
           headings={headings}
           {...sheet}
           onReady={ready}
@@ -91,6 +95,7 @@ export function SongPrint({
             <p className="text-center text-muted-foreground tabular-nums">
               {[keyName(performance.key), performance.meter, t('bpm', { tempo })].join(' · ')}
             </p>
+            {credits && hasCredits(credits) ? <SheetCredits credits={credits} /> : null}
           </div>
           {view === 'lyrics' ? (
             <PrintedLyrics performance={performance} headings={headings} />

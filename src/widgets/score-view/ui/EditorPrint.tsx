@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useStaffNames } from '@/entities/piece'
+import { sheetHeader, useSaidHeader, useStaffNames } from '@/entities/piece'
 import { useHeadings } from './use-headings'
 import { useLaidOut } from './use-laid-out'
 import { SongPrint } from './SongPrint'
@@ -11,6 +11,7 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
   const draft = useEditorState((state) => state.draft)
   const performance = useMemo(() => arrangeDraft(draft), [draft])
   const staffNames = useStaffNames(draft.staves)
+  const credits = sheetHeader(draft, useSaidHeader(draft.header))
   const headings = useHeadings(draft)
   const { laidOut } = useLaidOut(draft, 'score')
   return (
@@ -18,6 +19,7 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
       <SongPrint
         view="sheet"
         title={meta.title}
+        credits={credits}
         performance={performance}
         headings={headings}
         tempo={draft.tempo}
