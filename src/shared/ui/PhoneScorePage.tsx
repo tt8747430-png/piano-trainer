@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { SLOT_HOOK } from '@/shared/lib'
 
-export const PHONE_PAGE_INSET = 48
+const DESK_PX = 8
+const MARGIN_PX = 16
+export const PHONE_PAGE_INSET = 2 * (DESK_PX + MARGIN_PX)
 export const PHONE_PAGE_MOST = 3
 
 export function PhoneScorePage({
@@ -14,11 +16,16 @@ export function PhoneScorePage({
   children: ReactNode
 }) {
   return (
-    <div data-slot="phone-desk" className="min-h-full bg-muted px-2 pt-1 pb-4">
+    <div
+      data-slot="phone-desk"
+      className="min-h-full bg-muted pt-1 pb-4"
+      style={{ paddingInline: DESK_PX }}
+    >
       <article
         aria-label={label}
         {...SLOT_HOOK.on('sheet-page')}
-        className="bg-card px-4 pt-6 pb-8 text-card-foreground shadow-(--elevation-page)"
+        className="bg-card pt-6 pb-8 text-card-foreground shadow-(--elevation-page)"
+        style={{ paddingInline: MARGIN_PX }}
       >
         {children}
         {foot ? (
