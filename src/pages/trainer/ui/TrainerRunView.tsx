@@ -67,13 +67,13 @@ export function TrainerRunView({
     <div className="flex flex-1 flex-col gap-4 landscape-phone:gap-2 short-window:gap-2">
       <div className="flex min-h-11 items-center justify-between gap-3 landscape-phone:-mt-2 landscape-phone:min-h-8 short-window:-mt-2 short-window:min-h-8">
         <div className="flex min-w-0 items-center gap-3">
-          <p className="flex flex-col text-sm large-text:text-[4.5vw] large-text:leading-snug text-muted-foreground tabular-nums sm:flex-row sm:gap-3">
+          <p className="flex flex-col text-sm large-text:order-last large-text:text-[4.5vw] large-text:leading-snug text-muted-foreground tabular-nums sm:flex-row sm:gap-3">
             <span>
               {asked > 0
                 ? t('roundOf', { n: trainer.number, total: asked })
                 : t('round', { n: trainer.number })}
             </span>
-            {tally ? <span className={cn(!limit && 'large-text:w-max')}>{tally}</span> : null}
+            {tally ? <span className="large-text:w-max">{tally}</span> : null}
           </p>
           {limit ? (
             <TimeLeft key={trainer.number} seconds={limit} running={!trainer.round.result} />
