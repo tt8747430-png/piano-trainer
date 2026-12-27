@@ -2,9 +2,12 @@ import {
   closestCenter,
   DndContext,
   DragOverlay,
+  MeasuringStrategy,
   pointerWithin,
   type CollisionDetection,
+  type Modifier,
 } from '@dnd-kit/core'
+import { snapCenterToCursor } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -38,14 +41,25 @@ import { PlaceMenu } from './PlaceMenu'
 import { SortablePlace, SortableRow } from './SortableParts'
 import { spanOf } from './span-of'
 
+const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } }
+
+const underPointer: Modifier = (args) => ({
+  ...args.transform,
+  y: snapCenterToCursor(args).y,
+})
+
+const lands = (active: unknown, over: unknown): boolean => {
+  const from = readArrangeId(active)
+  const to = readArrangeId(over)
+  return from !== null && to !== null && arrangeLandsOn(from, to)
+}
+
 const scoped: CollisionDetection = (args) => {
-  const active = readArrangeId(args.active.id)
   const within = {
     ...args,
-    droppableContainers: args.droppableContainers.filter((container) => {
-      const over = readArrangeId(container.id)
-      return active !== null && over !== null && arrangeLandsOn(active, over)
-    }),
+    droppableContainers: args.droppableContainers.filter((container) =>
+      lands(args.active.id, container.id),
+    ),
   }
   const under = pointerWithin(within)
   return under.length > 0 ? under : closestCenter(within)
@@ -68,32 +82,25 @@ export function ArrangeList({
   const store = usePracticeLibraryStoreApi()
   const reduced = useMediaQuery(REDUCED_MOTION)
   const [inHand, setInHand] = useState<string | null>(null)
-  const sensors = useDragSensors()
+  const sensors = useDragSensors({ lands })
   const rowsOf = (place: string) =>
     items.filter((item) => item.group === place).map((item) => item.id)
   const change = (apply: (shelf: PracticeShelf) => PracticeShelf) => shelve(store, kind, apply)
   const held = readArrangeId(inHand)
   const heldPlace = held?.kind === 'place' ? places.find((place) => place.id === held.place) : null
   const heldRow = held?.kind === 'row' ? items.find((item) => item.id === held.id) : null
-  const words = useDragWords(
-    (id) => {
-      const dragged = readArrangeId(id)
-      if (dragged?.kind === 'place') {
-        const place = places.find((each) => each.id === dragged.place)
-        const order = places.map((each) => each.id)
-        return place ? { name: place.name, ...placeIn(order, place.id) } : undefined
-      }
-      const item = dragged ? items.find((each) => each.id === dragged.id) : undefined
-      return dragged && item
-        ? { name: item.name, ...placeIn(rowsOf(dragged.place), item.id) }
-        : undefined
-    },
-    (active, over) => {
-      const from = readArrangeId(active)
-      const to = readArrangeId(over)
-      return Boolean(from && to && arrangeLandsOn(from, to))
-    },
-  )
+  const words = useDragWords((id) => {
+    const dragged = readArrangeId(id)
+    if (dragged?.kind === 'place') {
+      const place = places.find((each) => each.id === dragged.place)
+      const order = places.map((each) => each.id)
+      return place ? { name: place.name, ...placeIn(order, place.id) } : undefined
+    }
+    const item = dragged ? items.find((each) => each.id === dragged.id) : undefined
+    return dragged && item
+      ? { name: item.name, ...placeIn(rowsOf(dragged.place), item.id) }
+      : undefined
+  }, lands)
   const placeList = places.map((place) => {
     const rows = items.filter((item) => item.group === place.id)
     return (
@@ -107,7 +114,7 @@ export function ArrangeList({
         count={rows.length}
         menu={<PlaceMenu kind={kind} place={place} change={change} onSheet={onSheet} />}
       >
-        {rows.length > 0 ? (
+        {heldPlace ? null : rows.length > 0 ? (
           <SortableContext
             items={rows.map((row) => rowDragId(place.id, row.id))}
             strategy={verticalListSortingStrategy}
@@ -144,6 +151,7 @@ export function ArrangeList({
       <DndContext
         sensors={sensors}
         collisionDetection={scoped}
+        measuring={MEASURING}
         accessibility={words}
         onDragStart={({ active }) => setInHand(String(active.id))}
         onDragCancel={() => setInHand(null)}
@@ -175,7 +183,10 @@ export function ArrangeList({
             </ul>
           )}
         </SortableContext>
-        <DragOverlay dropAnimation={reduced ? null : DROP_ANIMATION}>
+        <DragOverlay
+          dropAnimation={reduced ? null : DROP_ANIMATION}
+          {...(heldPlace ? { modifiers: [underPointer] } : {})}
+        >
           {heldRow && held?.kind === 'row' ? (
             <div className="elevation-3 rounded-card">
               <EditRowFace item={heldRow} />

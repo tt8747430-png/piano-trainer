@@ -6,6 +6,8 @@ import {
   useSensor,
   useSensors,
   type KeyboardCodes,
+  type KeyboardCoordinateGetter,
+  type UniqueIdentifier,
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 
@@ -28,13 +30,27 @@ function keepEscape(): void {
 const MOUSE = { activationConstraint: { distance: 8 }, onActivation: keepEscape }
 const TOUCH = { activationConstraint: { delay: 250, tolerance: 5 }, onActivation: keepEscape }
 
-export function useDragSensors(keys?: KeyboardCodes) {
+type LandsOn = (active: UniqueIdentifier, over: UniqueIdentifier) => boolean
+
+const stepsTo =
+  (lands: LandsOn): KeyboardCoordinateGetter =>
+  (event, args) => {
+    const { active, droppableRects } = args.context
+    if (!active) return undefined
+    const stops = new Map([...droppableRects].filter(([id]) => lands(active.id, id)))
+    return sortableKeyboardCoordinates(event, {
+      ...args,
+      context: { ...args.context, droppableRects: stops },
+    })
+  }
+
+export function useDragSensors({ keys, lands }: { keys?: KeyboardCodes; lands?: LandsOn } = {}) {
   const keyboard = useMemo(
     () => ({
-      coordinateGetter: sortableKeyboardCoordinates,
+      coordinateGetter: lands ? stepsTo(lands) : sortableKeyboardCoordinates,
       ...(keys ? { keyboardCodes: keys } : {}),
     }),
-    [keys],
+    [keys, lands],
   )
   return useSensors(
     useSensor(MouseSensor, MOUSE),

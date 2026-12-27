@@ -182,14 +182,18 @@ import { CHART_HOOK, tileAt } from './dom-hooks'
 
 const SHEET_KEYS = { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] }
 
+const lands = (active: unknown, over: unknown): boolean => {
+  const from = readDragId(active)
+  const to = readDragId(over)
+  return from !== null && to !== null && landsOn(from, to)
+}
+
 const scopedCollision: CollisionDetection = (args) => {
-  const active = readDragId(args.active.id)
   const scoped = {
     ...args,
-    droppableContainers: args.droppableContainers.filter((container) => {
-      const over = readDragId(container.id)
-      return active !== null && over !== null && landsOn(active, over)
-    }),
+    droppableContainers: args.droppableContainers.filter((container) =>
+      lands(args.active.id, container.id),
+    ),
   }
   const under = pointerWithin(scoped)
   return under.length > 0 ? under : closestCenter(scoped)
@@ -489,7 +493,7 @@ export function ChordPlayer({
     { label: t('chordPlayer.shortcuts.remove'), shown: ['Backspace'] },
   ])
 
-  const sensors = useDragSensors(SHEET_KEYS)
+  const sensors = useDragSensors({ keys: SHEET_KEYS, lands })
   const sectionIds = useMemo(
     () => Array.from({ length: shown.sections.length }, (_, i) => sectionDragId(i)),
     [shown.sections.length],

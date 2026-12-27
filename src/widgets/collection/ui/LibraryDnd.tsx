@@ -42,9 +42,16 @@ export function LibraryDnd({
 }) {
   const { t } = useTranslation('songs')
   const { t: tc } = useTranslation('common')
-  const sensors = useDragSensors()
   const reduced = useMediaQuery(REDUCED_MOTION)
   const lists = useRef(new Map<string, () => SortedList>())
+  const lands = useCallback(
+    (active: unknown, over: unknown) =>
+      [...lists.current.values()].some(
+        (list) => list().owns(String(active)) && list().owns(String(over)),
+      ),
+    [],
+  )
+  const sensors = useDragSensors({ lands })
   const [carrying, setCarrying] = useState<readonly string[] | null>(null)
   const [sorted, setSorted] = useState<ReactNode>(null)
   const [lastCarried, setLastCarried] = useState(false)

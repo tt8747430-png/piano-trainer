@@ -193,6 +193,9 @@ const groupId = (key: string) => `group:${key}`
 const groupKeyOf = (id: UniqueIdentifier) =>
   String(id).startsWith('group:') ? String(id).slice('group:'.length) : null
 
+const lands = (active: UniqueIdentifier, over: UniqueIdentifier): boolean =>
+  groupKeyOf(active) === null || groupKeyOf(over) !== null
+
 export function RowGroups({
   groups,
   onChange,
@@ -203,7 +206,7 @@ export function RowGroups({
   fixed?: boolean
 }) {
   const { t } = useTranslation('learn')
-  const sensors = useDragSensors()
+  const sensors = useDragSensors({ lands })
   const given: RowOrder = groups.map((group) => ({
     key: group.key,
     rows: group.rows.map((row) => row.key),
