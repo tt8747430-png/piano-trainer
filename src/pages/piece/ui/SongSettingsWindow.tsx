@@ -110,7 +110,7 @@ export function SongSettingsWindow({
       open={open}
       onOpenChange={onOpenChange}
       title={t(TITLES[shown])}
-      backTo={shown === 'newPlaylist' ? t('songs:move.title') : undefined}
+      backTo={shown === 'newPlaylist' ? t('songs:library.addToPlaylist') : undefined}
       onBack={
         shown === 'settings'
           ? undefined
@@ -221,7 +221,7 @@ const TITLES = {
   settings: 'settings.title',
   publish: 'editor:publishPage.title',
   export: 'songs:export.title',
-  playlist: 'songs:move.title',
+  playlist: 'songs:library.addToPlaylist',
   newPlaylist: 'songs:playlist.new',
 } as const satisfies Record<SettingsWindowPage, string>
 

@@ -54,7 +54,10 @@ export function MoveSheet({
     <>
       <Sheet at={{}} open={moving !== null} onOpenChange={onOpenChange}>
         {moving ? (
-          <SheetContent title={t('move.title')} description={what}>
+          <SheetContent
+            title={t(moving.playlists.length > 0 ? 'move.title' : 'library.addToPlaylist')}
+            description={what}
+          >
             <MovePicker
               moving={moving}
               onPick={(to) => {
@@ -179,7 +182,7 @@ function MovePicker({
         <li key={playlist.id}>
           <PlaceRow
             depth={depth}
-            tile={<CoverTile look={playlist.look} />}
+            tile={<CoverTile look={playlist.look} large />}
             name={nameOf(playlist)}
             here={here === playlist.id}
             barred={barredWhy(playlist)}
@@ -199,7 +202,7 @@ function MovePicker({
     <li key={playlist.id}>
       <PlaceRow
         depth={0}
-        tile={<CoverTile look={playlist.look} />}
+        tile={<CoverTile look={playlist.look} large />}
         name={nameOf(playlist)}
         here={here === playlist.id}
         barred={barredWhy(playlist)}
@@ -244,7 +247,7 @@ function MovePicker({
                 tile={
                   <span
                     aria-hidden
-                    className="grid size-12 shrink-0 place-items-center rounded-control bg-muted text-foreground [&_svg]:size-5"
+                    className="grid size-11 shrink-0 place-items-center rounded-control bg-muted text-foreground large-text:hidden [&_svg]:size-5"
                   >
                     <Library />
                   </span>
@@ -263,7 +266,7 @@ function MovePicker({
             <button type="button" data-row onClick={onNewPlaylist} className={cn(ROW, 'text-link')}>
               <span
                 aria-hidden
-                className="grid size-12 shrink-0 place-items-center rounded-control border border-dashed border-border [&_svg]:size-5"
+                className="grid size-11 shrink-0 place-items-center rounded-control border border-dashed border-border large-text:hidden [&_svg]:size-5"
               >
                 <FolderPlus />
               </span>
