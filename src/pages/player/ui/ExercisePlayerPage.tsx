@@ -128,7 +128,11 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       }
       next={
         goOn ? (
-          <Button variant="link" className="-my-1 shrink-0 px-0 text-sm" onClick={goOn}>
+          <Button
+            variant="link"
+            className="-my-1 shrink-0 px-0 has-data-[icon=inline-end]:pr-0 text-sm large-text:my-0 large-text:min-w-0 large-text:shrink large-text:text-end large-text:button-wraps"
+            onClick={goOn}
+          >
             {t('exercise.nextKey')}
             <ChevronRight data-icon="inline-end" aria-hidden />
           </Button>
