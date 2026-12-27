@@ -1,5 +1,5 @@
 import { Check, ChevronDown, FolderPlus, Library } from 'lucide-react'
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   childPlaylists,
@@ -15,8 +15,7 @@ import {
   type ShelvedPlaylist,
 } from '@/entities/library'
 import { cn, elementsIn, hasFinePointer, queryMatcher } from '@/shared/lib'
-import { say, Sheet, SheetContent } from '@/shared/ui'
-import { Input } from '@/shared/ui/primitives/input'
+import { say, SearchField, Sheet, SheetContent } from '@/shared/ui'
 import type { Moving } from '../move-to'
 import { PlaylistSheet } from './PlaylistSheet'
 import { useLibraryActs } from './use-library-acts'
@@ -161,6 +160,8 @@ function MovePicker({
   const [shut, setShut] = useState<ReadonlySet<CollectionId>>(new Set())
   const [query, setQuery] = useState('')
   const [focusFirst] = useState(hasFinePointer)
+  const list = useRef<HTMLUListElement>(null)
+  const [fullHeight, setFullHeight] = useState(0)
   const filtering = places.length >= FILTER_FROM
   const wanted = query.trim()
   const found = wanted
@@ -210,6 +211,10 @@ function MovePicker({
       />
     </li>
   ))
+  const find = (next: string) => {
+    if (!wanted) setFullHeight(list.current?.offsetHeight ?? 0)
+    setQuery(next)
+  }
   const pickFirst = () => {
     const first = found.find((playlist) => here !== playlist.id && barredWhy(playlist) === null)
     if (first) onPick(first.id)
@@ -218,21 +223,19 @@ function MovePicker({
   return (
     <div className="flex flex-col gap-3" onKeyDown={stepRows}>
       {filtering ? (
-        <Input
-          type="search"
-          aria-label={t('move.find')}
-          placeholder={t('move.find')}
-          autoFocus={focusFirst}
-          enterKeyHint="go"
+        <SearchField
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') pickFirst()
-          }}
-          className="h-11 text-base"
+          onChange={find}
+          label={t('move.find')}
+          autoFocus={focusFirst}
+          onEnter={pickFirst}
         />
       ) : null}
-      <ul className="flex flex-col">
+      <ul
+        ref={list}
+        className="flex flex-col"
+        style={wanted ? { minHeight: `min(${fullHeight}px, 100dvh)` } : undefined}
+      >
         {wanted ? (
           found.length ? (
             foundRows

@@ -44,7 +44,7 @@ import {
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
-import { Choice, Group, Picker, Row } from '@/shared/ui'
+import { Choice, Group, Picker, Row, SearchField } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 type PropertyGroup =
@@ -583,14 +583,7 @@ export function PropertiesPanel() {
       <SelectionCard />
       {searchable ? (
         <div className="flex flex-col gap-2">
-          <input
-            type="search"
-            aria-label={t('properties.search')}
-            placeholder={t('properties.search')}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            className="h-11 shrink-0 rounded-control bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:-outline-offset-3"
-          />
+          <SearchField value={query} onChange={setQuery} label={t('properties.search')} />
           <Choice
             size="dense"
             label={t('properties.show')}

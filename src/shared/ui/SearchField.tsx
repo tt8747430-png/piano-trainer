@@ -24,6 +24,7 @@ export function SearchField({
   hint,
   end,
   autoFocus = false,
+  onEnter,
   surface = 'page',
 }: {
   value: string
@@ -33,6 +34,7 @@ export function SearchField({
   hint?: string
   end?: ReactNode
   autoFocus?: boolean
+  onEnter?: () => void
   surface?: keyof typeof SURFACES
 }) {
   const { t } = useTranslation('common')
@@ -68,6 +70,10 @@ export function SearchField({
         autoFocus={autoFocus}
         value={text}
         onChange={(event) => type(event.target.value)}
+        enterKeyHint={onEnter ? 'go' : 'search'}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) onEnter?.()
+        }}
         className="min-w-0 text-base text-ellipsis [&::-webkit-search-cancel-button]:appearance-none"
       />
       {text ? (
