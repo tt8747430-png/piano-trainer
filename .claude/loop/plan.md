@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Practice by mouse on the laptop
-- Reached: RELEASE READY at 910f406c0 (full suite clean): push exactly that commit to main on the owner's yes. Songs by mouse done (ebb1e9e2b, a29e5da82). Now: Practice by mouse
-- Checklist: Use Practice on the laptop
-- Steps: Open and use each tool by mouse (0%); Fix what does not work (0%); Try it again (0%)
+- Item: [screens-afresh] The Player by mouse on the laptop
+- Reached: RELEASE READY at 910f406c0 (full suite clean): push exactly that commit to main on the owner's yes. Songs and Practice by mouse done. Now: the Player by mouse
+- Checklist: Use the Player on the laptop
+- Steps: Play, seek and loop a song by mouse (0%); Fix what does not work (0%); Try it again (0%)
 
 ## The owner's asks, verbatim (open)
 
