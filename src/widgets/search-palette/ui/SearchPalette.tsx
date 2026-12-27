@@ -348,7 +348,7 @@ function PaletteSection({
                 lit && 'data-highlighted:bg-muted',
               )}
             >
-              {option.picture}
+              <span className="contents large-text:hidden">{option.picture}</span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="line-clamp-2 text-base/[normal] font-semibold text-pretty large-text:line-clamp-5 large-text:hyphens-long-words">
                   {option.title}
