@@ -25,7 +25,9 @@ export function GuideSection({
           onClick={onToggle}
           className="flex min-h-14 w-full items-center gap-2.5 px-4 py-2 text-start transition-colors hover:bg-foreground/[0.04] focus-visible:-outline-offset-3"
         >
-          <span className="flex-1 text-balance">{localText(section.heading, locale)}</span>
+          <span className="min-w-0 flex-1 text-balance large-text:text-wrap large-text:hyphens-long-words large-text:wrap-break-word">
+            {localText(section.heading, locale)}
+          </span>
           <ChevronDown
             aria-hidden
             className={cn(

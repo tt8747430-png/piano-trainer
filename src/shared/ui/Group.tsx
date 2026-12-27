@@ -169,7 +169,9 @@ export function Group({
                 </span>
               ) : (
                 <>
-                  <span>{title}</span>
+                  <span className="min-w-0 large-text:hyphens-long-words large-text:wrap-break-word">
+                    {title}
+                  </span>
                   {extras}
                 </>
               )}
