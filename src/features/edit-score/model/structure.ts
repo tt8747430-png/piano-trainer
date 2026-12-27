@@ -1,5 +1,5 @@
 import { timeMoved } from './spans'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import {
   withEveryStaff,
   type Draft,

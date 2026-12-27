@@ -1,5 +1,5 @@
-import { NOTE_VOICES } from '@/shared/lib/music'
-import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
+import { NOTE_VOICES } from '@piano/music'
+import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import { byTime, type Draft, type DraftNote } from './draft'
 import { groupsOf, playersOf } from './players'
 import { layoutOf } from './song-layouts'

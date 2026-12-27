@@ -7,7 +7,7 @@ import {
   type KeyRange,
   type Midi,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { NO_KEYS, type KeyMark, type ShownKeys } from '@/shared/ui'
 
 const LEFT_FROM = 43

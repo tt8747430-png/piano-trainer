@@ -6,7 +6,7 @@ import { selectMetronome, selectTuner, useSettings } from '@/entities/settings'
 import { localText, useLocale } from '@/shared/i18n'
 import { useFold } from '@/features/preferences'
 import { OPEN_PLAINLY } from '@/shared/lib'
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import { Group, Row } from '@piano/ui'
 import {
   PRACTICE_GROUPS,

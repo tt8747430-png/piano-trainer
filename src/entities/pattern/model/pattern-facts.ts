@@ -1,5 +1,5 @@
-import type { EventFigure, FigureEvent, FigureToken, Pattern } from '@/shared/lib/arrangement'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import type { EventFigure, FigureEvent, FigureToken, Pattern } from '@piano/music/arrangement'
+import { TICKS_PER_BEAT } from '@piano/music'
 
 export const PATTERN_TEXTURES = ['block', 'broken', 'mixed'] as const
 export type PatternTexture = (typeof PATTERN_TEXTURES)[number]

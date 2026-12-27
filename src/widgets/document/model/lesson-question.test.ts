@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Midi } from '@/shared/lib/music'
-import { midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
+import { midi } from '@piano/music'
 import {
   FRESH_QUESTION,
   questionAnswer,

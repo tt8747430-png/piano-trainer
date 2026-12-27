@@ -48,7 +48,7 @@ import {
   type Tick,
   type Offset,
   NO_OFFSET,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   chordRef,
   SYMBOL,
@@ -57,7 +57,7 @@ import {
   staffPlace,
   type NoteRanges,
   type StaffId,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { usePlay } from '@/shared/lib/services'
 import { ScoreSheet } from './ScoreSheet'
 import { type EditPrinted } from '../model/printed'

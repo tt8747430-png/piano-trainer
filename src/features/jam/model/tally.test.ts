@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { C_MAJOR } from '@/shared/lib/music'
+import { C_MAJOR } from '@piano/music'
 import type { JamBar, JamMark } from './judge'
 import { jamPool, type JamChord } from './pool'
 import { jamTally, weakestOf } from './tally'

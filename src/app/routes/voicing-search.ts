@@ -1,6 +1,6 @@
 import type { VoicingView } from '@/pages/voicing'
 import type { VoicingsView } from '@/pages/voicings'
-import { isDrillWay } from '@/shared/lib/music'
+import { isDrillWay } from '@piano/music'
 import { routeSearch, type Raw } from './read-search'
 
 const SEARCH_MOST = 80

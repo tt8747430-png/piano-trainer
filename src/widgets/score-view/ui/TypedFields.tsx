@@ -29,7 +29,7 @@ import {
   tempoTermWritten,
   typedTempoSaid,
   typedTimeSaid,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   shownValue,
   takesTuplet,
@@ -55,7 +55,7 @@ import {
   useSignatureFrom,
 } from '@/features/edit-score'
 import { barAt, barsOf, isHandLayer, meterAt } from '@/entities/piece'
-import { TUPLET_COUNTS } from '@/shared/lib/notation'
+import { TUPLET_COUNTS } from '@piano/music/notation'
 import { localText, useLocale } from '@/shared/i18n'
 import { useFieldText } from '../model/use-field-text'
 import { SheetField } from './SheetField'

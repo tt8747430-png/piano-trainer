@@ -1,4 +1,4 @@
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import {
   MIDDLE_C,
   midi,
@@ -14,7 +14,7 @@ import {
   type Midi,
   type SpelledNote,
   upAndBack,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { fingered, inBeats, inEighths, handBelow, scaleDegrees, shell, type Played } from './line'
 import { exercisePerformance, type Harmony, type LineNote } from './performance'
 import { BAR, HALF } from './time'

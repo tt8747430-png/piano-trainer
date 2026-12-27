@@ -11,7 +11,7 @@ import {
 } from '@/entities/piece'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useElementSize } from '@/shared/lib'
-import type { NotationLayout } from '@/shared/lib/notation'
+import type { NotationLayout } from '@piano/music/notation'
 import { Picker } from '@piano/ui'
 import { LayoutTabs } from './LayoutTabs'
 import { useLaidOut } from './use-laid-out'

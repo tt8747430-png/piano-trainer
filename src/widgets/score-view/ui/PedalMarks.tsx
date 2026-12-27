@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { pedalId } from '@/shared/lib/notation'
+import type { Performance } from '@piano/music/arrangement'
+import { pedalId } from '@piano/music/notation'
 import { pedalSpanAt } from '@/shared/lib/schedule'
 import { SLOT_HOOK } from '@piano/ui/lib'
 

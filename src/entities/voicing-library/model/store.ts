@@ -1,7 +1,7 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { nextCollectionNumber, readCollection } from '@/entities/library/@x/voicing-library'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
-import { canKeep, midi, pitchClass, type Midi } from '@/shared/lib/music'
+import { canKeep, midi, pitchClass, type Midi } from '@piano/music'
 import type { VoicingLibrary } from './library'
 import { VOICINGS_STEPS } from './steps'
 import { keptName, LABEL_MOST, NAME_MOST, type SavedVoicing, type VoicingCollection } from './types'

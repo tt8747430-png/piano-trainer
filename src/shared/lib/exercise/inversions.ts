@@ -1,4 +1,4 @@
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import {
   handFingers,
   MIDDLE_C,
@@ -8,7 +8,7 @@ import {
   writtenKey,
   type ChordQuality,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { LineNote } from './performance'
 import { exercisePerformance } from './performance'
 import { HALF } from './time'

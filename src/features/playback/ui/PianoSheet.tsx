@@ -4,7 +4,7 @@ import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/set
 import { setKeyboard } from '../set-keyboard'
 import { CHORD_LABELS, type ChordLabels, NAMED_KEYS } from '@/shared/lib'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { type Midi } from '@/shared/lib/music'
+import { type Midi } from '@piano/music'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
 import {

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import { ChordButton, ChordText, KeyDiagram, MiniKeys, PianoKeyboard } from '@/shared/ui'
 import { Live, Show, Specimen } from '../Specimen'
 

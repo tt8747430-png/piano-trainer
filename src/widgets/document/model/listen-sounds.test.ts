@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { note } from '@/shared/lib/music'
+import { note } from '@piano/music'
 import { heardSounds, isHeardFirst, type HeardBlock } from './listen-sounds'
 
 const keys = (block: HeardBlock) => heardSounds(block).map(({ midi }) => midi)

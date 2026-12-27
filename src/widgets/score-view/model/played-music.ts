@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import type { TimedMusic } from '@/shared/lib/notation'
+import type { Performance } from '@piano/music/arrangement'
+import type { TimedMusic } from '@piano/music/notation'
 
 export function playedMusic(
   performance: Performance,

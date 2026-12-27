@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import { isStaffId, type StaffId } from '@/shared/lib/notation'
+import { isStaffId, type StaffId } from '@piano/music/notation'
 
 export const COMMENT_TEXT_MAX = 2000
 

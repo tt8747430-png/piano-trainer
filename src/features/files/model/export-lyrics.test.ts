@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import type { Performance } from '@/shared/lib/arrangement'
-import { midi, note } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { midi, note } from '@piano/music'
 import { lyricsFileText } from './export-lyrics'
 
 const sung = (word: string): Pick<Performance, 'bars' | 'notes'> => ({

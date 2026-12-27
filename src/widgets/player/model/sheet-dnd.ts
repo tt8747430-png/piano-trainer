@@ -1,4 +1,4 @@
-import type { ChordPlace } from '@/shared/lib/arrangement'
+import type { ChordPlace } from '@piano/music/arrangement'
 
 type SheetDragId =
   `section-${number}` | `chord-${number}-${number}` | `end-${number}` | `key-${number}`

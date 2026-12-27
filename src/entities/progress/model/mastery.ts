@@ -1,5 +1,5 @@
 import { skillsOfStep, stepIdOf, stepOfSkill, type StepId } from '@/entities/step/@x/progress'
-import type { SkillId } from '@/shared/lib/music'
+import type { SkillId } from '@piano/music'
 import type { Answer, ProgressState } from './types'
 
 export const EVIDENCE_SIZE = 5

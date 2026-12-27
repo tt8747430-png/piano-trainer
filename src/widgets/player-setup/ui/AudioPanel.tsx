@@ -23,7 +23,7 @@ import { Button } from '@piano/ui/primitives/button'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { KeyboardCards } from './KeyboardCards'
 import { LiveTempoGraph } from './LiveTempoGraph'
-import { isStaffId, type StaffId } from '@/shared/lib/notation'
+import { isStaffId, type StaffId } from '@piano/music/notation'
 import { PartTest, PartToggle } from './PartControls'
 
 function MuteToggle({

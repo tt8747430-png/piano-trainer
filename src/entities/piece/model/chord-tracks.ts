@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import { isSheetMeter } from '@/shared/lib/arrangement'
+import { isSheetMeter } from '@piano/music/arrangement'
 import { sheetOfTrack, type ChordTrack } from './chord-track'
 import { isKeyText } from './key-text'
 import { bandOf, bandTempo, defaultBand, type SongBand } from './song-band'

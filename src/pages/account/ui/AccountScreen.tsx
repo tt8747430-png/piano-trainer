@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { AuthProblem } from '@/shared/lib/account'
 import { LiveKeyboard } from '@/features/playback'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { midi, type KeyRange } from '@/shared/lib/music'
+import { midi, type KeyRange } from '@piano/music'
 import { AppIcon, BackButton, usePageHeading } from '@/shared/ui'
 import { Problem } from '@piano/ui'
 

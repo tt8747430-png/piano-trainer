@@ -1,5 +1,5 @@
-import { keySignature, letterIndex, signatureKey, type Key } from '@/shared/lib/music'
-import { layerNumber, noteId, type Score } from '@/shared/lib/notation'
+import { keySignature, letterIndex, signatureKey, type Key } from '@piano/music'
+import { layerNumber, noteId, type Score } from '@piano/music/notation'
 import { elementsIn } from '@piano/ui/lib'
 
 const SVG = 'http://www.w3.org/2000/svg'

@@ -51,7 +51,7 @@ import {
   staffPlace,
   ticksOf,
   voiceGrid,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import {
   chordNoteStep,
   reachStaff,
@@ -61,15 +61,7 @@ import {
   voiceStep,
 } from './chord-note'
 import { deleteChord, movedChord } from './chords'
-import {
-  beatUnit,
-  midi,
-  NO_OFFSET,
-  PIANO,
-  tempoTermOf,
-  type Midi,
-  type Tick,
-} from '@/shared/lib/music'
+import { beatUnit, midi, NO_OFFSET, PIANO, tempoTermOf, type Midi, type Tick } from '@piano/music'
 import { movedLayout } from './moved-layout'
 import {
   barsCounted,

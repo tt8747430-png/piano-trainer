@@ -11,7 +11,7 @@ import { sungName } from '../model/choir-staves'
 import { playersOf } from '../model/players'
 import { playerStaves } from '../model/types'
 import { useLocale } from '@/shared/i18n'
-import { isSingleStaff } from '@/shared/lib/notation'
+import { isSingleStaff } from '@piano/music/notation'
 import { staffNamesOf, usePlayerNames } from './use-staff-names'
 
 export function useLayoutNames(music: LaidOut): (ref: LayoutRef) => string {

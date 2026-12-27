@@ -10,7 +10,7 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { beatUnit } from '@/shared/lib/music'
+import { beatUnit } from '@piano/music'
 import { UnitNote } from '@/shared/ui'
 import { Button } from '@piano/ui/primitives/button'
 

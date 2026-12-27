@@ -10,7 +10,7 @@ import {
   SignPicker,
 } from '@/features/edit-score'
 import { barMeter, barsOf, forcesOf } from '@/entities/piece'
-import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@/shared/lib/music'
+import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@piano/music'
 import {
   TimeSignatureTiles,
   TimeSignatureWheels,

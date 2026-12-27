@@ -1,5 +1,5 @@
 import type { BarRange } from '@/features/playback'
-import type { BarMarks } from '@/shared/lib/music'
+import type { BarMarks } from '@piano/music'
 import { LoopGrip } from '@/shared/ui'
 import { barsBand, loopEnds, ScoreMark, type ScoreLayout } from '@/shared/ui/score'
 import { barUnderPoint } from '../model/bar-under'

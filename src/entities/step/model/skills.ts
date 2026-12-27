@@ -5,7 +5,7 @@ import {
   scaleSkill,
   skillOf,
   type SkillId,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { Step } from './types'
 
 export function stepOfSkill(id: SkillId): Step {

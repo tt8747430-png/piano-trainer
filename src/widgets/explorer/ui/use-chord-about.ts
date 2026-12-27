@@ -19,7 +19,7 @@ import {
   type Key,
   type LeftOut,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { INVERSION_NAMES } from '@/shared/ui'
 
 const LEFT_OUT_WORDS = {

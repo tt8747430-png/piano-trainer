@@ -6,7 +6,7 @@ import {
   type Moves,
   type StaffId,
   type VoiceStems,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { isRecord } from '@/shared/lib'
 import { list } from '@/shared/lib/schema'
 import { movesSchema, savedMoves } from './offset-schema'
@@ -19,7 +19,7 @@ import {
   NOTE_VOICES,
   type ChordPrint,
   type NoteVoice,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   ACCIDENTAL_RULES,
   BEAM_GROUPINGS,
@@ -60,7 +60,7 @@ import {
   type MultiRestStyle,
   type BeamSlant,
   type SlurCurvature,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { textStylesSchema } from './text-styles-schema'
 import { layoutPagesSchema } from './layout-pages-schema'
 

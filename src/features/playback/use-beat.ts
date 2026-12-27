@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { beatAt, type PlayedBeat } from './beats'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 
 export function useBeat(
   performance: Performance,

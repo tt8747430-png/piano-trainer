@@ -10,7 +10,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three'
-import { isBlackKey, midi, type Midi } from '@/shared/lib/music'
+import { isBlackKey, midi, type Midi } from '@piano/music'
 import { KEY, KEY_TILT, keyX } from './keys'
 
 const KEYS: readonly Midi[] = Array.from({ length: 88 }, (_, i) => midi(21 + i))

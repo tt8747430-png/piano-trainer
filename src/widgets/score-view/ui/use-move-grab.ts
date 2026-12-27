@@ -1,7 +1,7 @@
 import { use, type PointerEvent } from 'react'
 import { followDrag, swallowClick, zoomOf } from '@/shared/lib'
-import { NO_OFFSET, type Offset } from '@/shared/lib/music'
-import { moveOf, type MoveTarget } from '@/shared/lib/notation'
+import { NO_OFFSET, type Offset } from '@piano/music'
+import { moveOf, type MoveTarget } from '@piano/music/notation'
 import { leftToScroll } from '../model/tap-through'
 import { MovesShown, spaceOf, type ScoreLayout } from '@/shared/ui/score'
 

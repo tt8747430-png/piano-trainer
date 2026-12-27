@@ -1,4 +1,4 @@
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 
 export function nearestPlace(
   places: readonly Tick[],

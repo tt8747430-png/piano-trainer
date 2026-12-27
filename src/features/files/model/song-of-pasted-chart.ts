@@ -17,7 +17,7 @@ import {
   type PastedChart,
   type PastedLine,
   type PastedSection,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 import {
   chordSymbol,
   hasMinorThird,
@@ -29,7 +29,7 @@ import {
   transposedKey,
   type Chord,
   type Key,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export function sectionHead(name: string | null): SectionMark {
   if (name === null) return { kind: 'verse' }

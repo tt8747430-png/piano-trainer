@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { printedBarNumber, printedSymbol } from '@/shared/lib/music'
+import { printedBarNumber, printedSymbol } from '@piano/music'
 import type { SectionLessons } from '../model/section-lessons'
 
 export function SectionCard({

@@ -1,18 +1,12 @@
 import type { LocalText } from '@/shared/i18n'
-import {
-  NOTE_VOICES,
-  type Clef,
-  type NoteVoice,
-  type OtherVoice,
-  type Span,
-} from '@/shared/lib/music'
+import { NOTE_VOICES, type Clef, type NoteVoice, type OtherVoice, type Span } from '@piano/music'
 import {
   isSingleStaff,
   singleStaff,
   staffPlace,
   type SingleStaff,
   type StaffId,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import {
   byTime,
   spanOf,

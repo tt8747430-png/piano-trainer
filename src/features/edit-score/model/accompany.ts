@@ -10,7 +10,7 @@ import {
   type DraftNote,
   barsOf,
 } from '@/entities/piece'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import { barsSpan } from './timeline'
 
 export const ACCOMPANY_SCOPES = ['bar', 'phrase', 'song'] as const

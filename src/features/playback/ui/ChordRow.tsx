@@ -19,7 +19,7 @@ import {
   type Key,
   type Midi,
   type RowPosition,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { useElementSize } from '@/shared/lib'

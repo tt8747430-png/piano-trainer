@@ -40,8 +40,8 @@ import {
   notate,
   type NamedCue,
   type StaffId,
-} from '@/shared/lib/notation'
-import type { Midi, Tick } from '@/shared/lib/music'
+} from '@piano/music/notation'
+import type { Midi, Tick } from '@piano/music'
 import { labelRow, scoreHeight, SPACE_PX, useStaffLabels } from '@/shared/ui/score'
 import { type SheetField, LayerNames, useLayerName } from '@/features/edit-score'
 import { createSystemSheets, untimed, type SystemSheet } from '../model/system-sheets'

@@ -1,4 +1,4 @@
-import { pitchClass, spellChord, type Midi } from '@/shared/lib/music'
+import { pitchClass, spellChord, type Midi } from '@piano/music'
 import type { JamChord } from './pool'
 
 export type JamMark = 'onTime' | 'early' | 'late' | 'wrong' | 'again' | 'missed'

@@ -7,7 +7,7 @@ import {
   type FrameText,
   type LaidPage,
   type StyleLayers,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 
 const lineOf = (text: string | undefined): readonly string[] => (text ? [text] : [])
 

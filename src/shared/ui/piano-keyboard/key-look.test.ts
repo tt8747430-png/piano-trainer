@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { midi, note, noteSpeller } from '@/shared/lib/music'
+import { midi, note, noteSpeller } from '@piano/music'
 import { keyLook, type KeyMark } from './key-look'
 
 const syllables = noteSpeller('syllables', {

@@ -6,7 +6,7 @@ import {
   type HairpinForm,
   type Span,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { readBeats, ticksIn } from './beats'
 import { CLEF_TOKEN, NOTE_TOKEN, splitVoice } from './parse-hands'
 import { savedSpan, type SavedSpan, type SpanBar } from './spans'

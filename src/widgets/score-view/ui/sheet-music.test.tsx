@@ -6,7 +6,7 @@ import { catalogPatterns } from '@/entities/pattern'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
 import { elementIn, elementsIn } from '@piano/ui/lib'
-import type { ScoreAnnotation, StaffId } from '@/shared/lib/notation'
+import type { ScoreAnnotation, StaffId } from '@piano/music/notation'
 import '@/styles/index.css'
 import { SheetMusic, type SheetViewChoice } from './SheetMusic'
 

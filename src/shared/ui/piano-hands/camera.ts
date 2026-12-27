@@ -1,5 +1,5 @@
 import type { CameraAngle } from '@/shared/lib'
-import { midi, type Midi } from '@/shared/lib/music'
+import { midi, type Midi } from '@piano/music'
 import { KEY, keyX } from './keys'
 
 export const PITCH: Readonly<Record<CameraAngle, number>> = {

@@ -8,9 +8,9 @@ import {
   withSlotWritten,
   type PastedLine,
   type PastedSlot,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 import { cn } from '@piano/ui/lib'
-import { printedSymbol, transposedKey, pitchClass } from '@/shared/lib/music'
+import { printedSymbol, transposedKey, pitchClass } from '@piano/music'
 import { BackButton } from '@/shared/ui'
 import { MakeSheet } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'

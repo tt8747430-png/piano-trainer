@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
-import { isSingleStaff, shortStaffName, staffPlace, type PrintedName } from '@/shared/lib/notation'
+import { isSingleStaff, shortStaffName, staffPlace, type PrintedName } from '@piano/music/notation'
 import { playersOf, type Cast } from '../model/players'
 import type { LayoutWords } from '../model/song-layouts'
 import { playerStaves, type PlayerId, type StaffName } from '../model/types'

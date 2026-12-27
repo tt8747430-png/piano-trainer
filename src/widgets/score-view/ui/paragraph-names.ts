@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { ParagraphStyle } from '@/shared/lib/notation'
+import type { ParagraphStyle } from '@piano/music/notation'
 
 export const NAMED_PARAGRAPHS = [
   'barnumbers_part',

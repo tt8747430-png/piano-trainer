@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { selectScoreView, useSettings, type MusicView } from '@/entities/settings'
 import { musicToSave } from '@/entities/piece'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { shownView, viewNeeds, type ViewNeeds } from '@/widgets/score-view'
 import { arrangeDraft, useEditorState } from '@/features/edit-score'
 

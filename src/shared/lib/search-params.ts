@@ -1,4 +1,4 @@
-import { midi, parseNoteName, PIANO, type Midi, type SpelledNote } from '@/shared/lib/music'
+import { midi, parseNoteName, PIANO, type Midi, type SpelledNote } from '@piano/music'
 
 export const valueOr = <T>(is: (value: unknown) => value is T, raw: unknown, fallback: T): T =>
   is(raw) ? raw : fallback

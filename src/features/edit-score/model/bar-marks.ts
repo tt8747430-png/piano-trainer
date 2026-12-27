@@ -9,7 +9,7 @@ import {
   type Ending,
   type Jump,
   type BarRepeat,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { draftPickup, withSystemBreak, type BarRange } from './bars'
 import {
   barsOf,

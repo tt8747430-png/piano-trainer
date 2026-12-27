@@ -7,9 +7,9 @@ import {
   type Articulation,
   type BeamMark,
   type ChordLook,
-} from '@/shared/lib/music'
-import { NOTE_VOICES, type NoteVoice } from '@/shared/lib/music/voice'
-import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@/shared/lib/notation'
+} from '@piano/music'
+import { NOTE_VOICES, type NoteVoice } from '@piano/music'
+import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@piano/music/notation'
 import type { ShortcutScope } from '@piano/ui/lib'
 import { selectionSpan } from './caret-moves'
 import { chosenNotes, shownValue, spellNotes, spellNotesAcross } from './chosen'

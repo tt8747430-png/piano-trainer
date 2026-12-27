@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { exerciseChoice, type Exercise, type ExerciseDrill } from '@/entities/exercise'
-import { noteParam, sameNote, signatureKey } from '@/shared/lib/music'
+import { noteParam, sameNote, signatureKey } from '@piano/music'
 import { arrangeExercise } from './exercise'
 
 const text = { en: 'x', ru: 'x' }

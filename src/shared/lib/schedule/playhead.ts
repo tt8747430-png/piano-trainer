@@ -1,4 +1,4 @@
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import type { Scheduled } from './schedule'
 
 export function passTickAt(

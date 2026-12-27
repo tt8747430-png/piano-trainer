@@ -9,7 +9,7 @@ import {
   NOTHING_HEARD,
   type Hearing,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { useMicrophone, type MicrophoneInput } from './use-microphone'
 
 const NOTES = { frames: 2048, everyMs: 50, nothing: NOTHING_HEARD } as const

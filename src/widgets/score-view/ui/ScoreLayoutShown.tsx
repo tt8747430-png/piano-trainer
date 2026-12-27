@@ -7,7 +7,7 @@ import {
   type NotationRules,
 } from '@/entities/piece'
 import { PageStyles } from '@/shared/ui'
-import type { TextStyles } from '@/shared/lib/notation'
+import type { TextStyles } from '@piano/music/notation'
 import {
   AnswersHidden,
   ChordPrintStyle,

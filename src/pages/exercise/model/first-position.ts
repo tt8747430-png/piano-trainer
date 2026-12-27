@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { type Hand, type Midi } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { type Hand, type Midi } from '@piano/music'
 import type { KeyMark, ShownKeys } from '@/shared/ui'
 
 function positionKeys(performance: Performance, hand: Hand): Midi[] {

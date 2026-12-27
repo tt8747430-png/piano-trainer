@@ -2,7 +2,7 @@ import { useSearch } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useMemo, useRef } from 'react'
 import { readStaves, stavesParam, trackOf, withTrack, type PlayerStaves } from '@/features/playback'
 import { useSetSearch } from '@/shared/lib'
-import { isSingleStaff, singleStaff } from '@/shared/lib/notation'
+import { isSingleStaff, singleStaff } from '@piano/music/notation'
 import { useEditorState, type EditSearch } from '@/features/edit-score'
 
 export function useEditorStaves(): readonly [PlayerStaves, (next: PlayerStaves) => void] {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { catalogPatterns, defaultPattern } from '@/entities/pattern'
-import { parseKey, parseNumerals } from '@/shared/lib/music'
+import { parseKey, parseNumerals } from '@piano/music'
 import { arrangeProgression } from './progression'
 
 const numerals = parseNumerals('I-V-vi-IV') ?? []

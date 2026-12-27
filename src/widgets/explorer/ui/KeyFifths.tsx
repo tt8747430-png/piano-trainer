@@ -15,7 +15,7 @@ import {
   relativeKey,
   type Key,
   type ScaleKind,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 const signatureMark = (key: Key) => {
   const count = keySignature(key)

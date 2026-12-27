@@ -1,7 +1,7 @@
 import { Clipboard, FileUp, Music } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { midi, PIANO } from '@/shared/lib/music'
+import { midi, PIANO } from '@piano/music'
 import type { NamedPart } from '@/shared/lib/musicxml'
 import { Group, Choice, MakeSheet, Row, Stepper } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'

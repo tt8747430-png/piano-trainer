@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { chordsMusic, ROW_TEMPO, StaffAndPlay, staffLines, StaffLines } from '@/features/playback'
-import { parseChordSymbol, printedSymbol, type SpelledNote } from '@/shared/lib/music'
+import { parseChordSymbol, printedSymbol, type SpelledNote } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { PlayButton, PlayToggle } from '@piano/ui'

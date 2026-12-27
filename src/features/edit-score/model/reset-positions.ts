@@ -1,4 +1,4 @@
-import { barRef, type Moves } from '@/shared/lib/notation'
+import { barRef, type Moves } from '@piano/music/notation'
 import type { BarRange } from './bars'
 import { type Draft, type DraftNote, barsOf, withLayoutFormat } from '@/entities/piece'
 import { chosenBars } from './form-edits'

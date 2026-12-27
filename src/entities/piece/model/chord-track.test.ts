@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sheetToText, textToSheet, type ChordSheet } from '@/shared/lib/arrangement'
+import { sheetToText, textToSheet, type ChordSheet } from '@piano/music/arrangement'
 import { chartOf } from './chart'
 import { chordTrackOf, sheetOfTrack } from './chord-track'
 import type { ChartPiece } from './types'

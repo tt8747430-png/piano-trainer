@@ -1,5 +1,5 @@
 import { missedAnswers, type PracticeRun, type RunKey, type SavedAnswer } from '@/entities/progress'
-import { midi, pitchClass, plainSpelling, type Midi, type SpelledNote } from '@/shared/lib/music'
+import { midi, pitchClass, plainSpelling, type Midi, type SpelledNote } from '@piano/music'
 import { spelledTargets } from './round-keys'
 import type { Question } from './round-machine'
 import { questionOf, savedOf } from './saved-question'

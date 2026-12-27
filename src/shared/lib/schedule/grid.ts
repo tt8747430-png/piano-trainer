@@ -5,7 +5,7 @@ import {
   TICKS_PER_BEAT,
   type Meter,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export interface GridBar {
   readonly startTick: Tick

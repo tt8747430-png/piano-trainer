@@ -3,8 +3,9 @@ import {
   type Fingering,
   type NoteParam,
   type ScaleKind,
-} from '@/shared/lib/music'
-import type { Hands, PracticeRhythm, RunDirection } from '@/shared/lib/schedule'
+  type Hands,
+} from '@piano/music'
+import type { PracticeRhythm, RunDirection } from '@/shared/lib/schedule'
 
 export const STAFF_MARKS = ['fingers', 'degrees', 'steps'] as const
 export type StaffMarks = (typeof STAFF_MARKS)[number]

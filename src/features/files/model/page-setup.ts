@@ -9,7 +9,7 @@ import {
   type NotationRules,
   staffGapOf,
 } from '@/entities/piece'
-import type { TextStyles } from '@/shared/lib/notation'
+import type { TextStyles } from '@piano/music/notation'
 
 const STRETCH_PAST: Readonly<Record<LastSystem, number>> = { never: 1, pastHalf: 0.5, always: 0 }
 import type { PageSetup } from '@/shared/ui/score'

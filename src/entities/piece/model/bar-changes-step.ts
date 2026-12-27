@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import { isSectionKind } from '@/shared/lib/arrangement'
+import { isSectionKind } from '@piano/music/arrangement'
 import { fieldsOf, isSectionToken, lineTokens, valueText } from './section-mark'
 
 type Body = Record<string, unknown>

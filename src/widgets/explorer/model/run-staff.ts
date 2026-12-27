@@ -1,6 +1,6 @@
 import type { ScaleStaffSettings } from '@/entities/settings'
-import type { Hand, Midi, PlacedTone } from '@/shared/lib/music'
-import type { TimedMusic, TimedNote } from '@/shared/lib/notation'
+import type { Hand, Midi, PlacedTone } from '@piano/music'
+import type { TimedMusic, TimedNote } from '@piano/music/notation'
 import type { StaffMarks } from './scale-view'
 
 export interface RunStaffWords {

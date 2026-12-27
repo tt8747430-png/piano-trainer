@@ -1,5 +1,5 @@
 import { subtitleOf } from './credits'
-import { parseChordSymbol, qualitySuffix } from '@/shared/lib/music'
+import { parseChordSymbol, qualitySuffix } from '@piano/music'
 import { harmonyXml, readHarmony } from './harmony'
 import { APP_FIELD } from './tables'
 import {

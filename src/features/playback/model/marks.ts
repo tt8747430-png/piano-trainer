@@ -8,7 +8,7 @@ import {
   type PlacedTone,
   type RowPosition,
   voiceLead,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { voicingsMusic, type WrittenVoicing } from '@/shared/lib/schedule'
 import type { RowChord } from './chord-row'
 import { notesShown } from './notes-example'

@@ -21,7 +21,7 @@ import {
 } from '@/features/trainer'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useWakeLock } from '@/shared/lib'
-import { type KeyRange, midi, type Midi, rangeOf, type Tone } from '@/shared/lib/music'
+import { type KeyRange, midi, type Midi, rangeOf, type Tone } from '@piano/music'
 import { RoundButton } from '@piano/ui'
 import { type KeyMark } from '@/shared/ui'
 import { Button } from '@piano/ui/primitives/button'

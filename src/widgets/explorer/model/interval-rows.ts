@@ -5,7 +5,7 @@ import {
   type IntervalGroup,
   type ReferenceInterval,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { IntervalSpeed } from '@/entities/settings'
 import { intervalSounds, type IntervalWay, type NoteSound } from '@/shared/lib/schedule'
 

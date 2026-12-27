@@ -1,5 +1,5 @@
 import type { Accompaniment, PatternFit } from '@/entities/pattern'
-import type { ChordSize, Key, KeyWalk, Numeral } from '@/shared/lib/music'
+import type { ChordSize, Key, KeyWalk, Numeral } from '@piano/music'
 
 export const PROGRESSION = {
   numerals: 'I-V-vi-IV',

@@ -1,5 +1,5 @@
 import { type HandId, byTime, isHandLayer, type Draft, type DraftNote } from '@/entities/piece'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import type { BarRange } from './bars'
 import { chosenBars } from './form-edits'
 import type { EditorState } from './state'

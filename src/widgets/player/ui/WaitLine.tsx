@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
 import { cn } from '@piano/ui/lib'
-import type { NoteSpeller, SpelledNote } from '@/shared/lib/music'
+import type { NoteSpeller, SpelledNote } from '@piano/music'
 import type { AskedNotes, WaitFeedback } from '../model/wait-feedback'
 
 function lineOf(feedback: WaitFeedback, t: TFunction<'player'>, spell: NoteSpeller): string {

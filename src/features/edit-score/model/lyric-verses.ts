@@ -1,4 +1,4 @@
-import type { NoteLyrics } from '@/shared/lib/music'
+import type { NoteLyrics } from '@piano/music'
 import { type Draft, type NoteLayer } from '@/entities/piece'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 

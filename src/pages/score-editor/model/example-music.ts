@@ -19,7 +19,7 @@ import {
   type Midi,
   type SpelledNote,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { noteLine, type NoteLineMeter } from '@/shared/lib/schedule'
 
 export type NotesBlock = Extract<LessonBlock, { kind: 'notes' }>

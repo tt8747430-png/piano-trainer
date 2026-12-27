@@ -7,7 +7,7 @@ import {
   type Draft,
   type DraftNote,
 } from '@/entities/piece'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 
 export interface DraftChanges {
   readonly added: number

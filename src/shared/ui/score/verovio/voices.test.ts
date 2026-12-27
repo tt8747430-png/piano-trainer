@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  midi,
-  TICKS_PER_BEAT,
-  type Letter,
-  type OtherVoice,
-  type SpelledNote,
-} from '@/shared/lib/music'
-import { notate, scoreToMei, type TimedNote } from '@/shared/lib/notation'
+import { midi, TICKS_PER_BEAT, type Letter, type OtherVoice, type SpelledNote } from '@piano/music'
+import { notate, scoreToMei, type TimedNote } from '@piano/music/notation'
 import { engraveMei } from './toolkit'
 
 const note = (

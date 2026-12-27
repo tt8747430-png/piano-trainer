@@ -1,6 +1,6 @@
 import { renameSong } from '@/entities/piece/@x/take'
 import { isRecord, unchangedSave } from '@/shared/lib'
-import { beatsPerBar, isMeter } from '@/shared/lib/music'
+import { beatsPerBar, isMeter } from '@piano/music'
 import { LONGEST_TAKE_MS } from './types'
 
 const withTakes = (saved: unknown, change: (take: Record<string, unknown>) => unknown): unknown =>

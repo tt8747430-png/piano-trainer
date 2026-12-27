@@ -1,4 +1,4 @@
-import { TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import { TICKS_PER_BEAT, type Tick } from '@piano/music'
 
 export function ticksIn(beats: number): Tick | null {
   const ticks = beats * TICKS_PER_BEAT

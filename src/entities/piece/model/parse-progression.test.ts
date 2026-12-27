@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHORD_SIZES, chordSymbol } from '@/shared/lib/music'
+import { CHORD_SIZES, chordSymbol } from '@piano/music'
 import { ContentError } from './content-error'
 import { parseProgression } from './parse-progression'
 import before from './romashki-before.fixture.json'

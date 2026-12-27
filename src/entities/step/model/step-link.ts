@@ -1,5 +1,5 @@
 import type { RegisteredRouter, ValidateNavigateOptions } from '@tanstack/react-router'
-import { qualitiesIn } from '@/shared/lib/music'
+import { qualitiesIn } from '@piano/music'
 import { qualityParams, type Up } from '@/shared/lib'
 import type { Step } from './types'
 

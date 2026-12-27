@@ -186,9 +186,9 @@ export default defineConfig(
         { type: 'widgets', pattern: 'src/widgets/*', capture: ['slice'] },
         { type: 'features', pattern: 'src/features/*', capture: ['slice'] },
         { type: 'entities', pattern: 'src/entities/*', capture: ['slice'] },
-        { type: 'music', pattern: 'src/shared/lib/music' },
-        { type: 'notation', pattern: 'src/shared/lib/notation' },
-        { type: 'arrangement', pattern: 'src/shared/lib/arrangement' },
+        { type: 'music', pattern: 'packages/music/src/theory' },
+        { type: 'notation', pattern: 'packages/music/src/notation' },
+        { type: 'arrangement', pattern: 'packages/music/src/arrangement' },
         { type: 'exercise', pattern: 'src/shared/lib/exercise' },
         { type: 'shared', pattern: 'src/shared' },
         { type: 'tokens', pattern: 'packages/tokens' },
@@ -214,7 +214,7 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['src/shared/lib/{music,notation,arrangement,exercise}/**/*.ts'],
+    files: ['packages/music/src/**/*.ts', 'src/shared/lib/exercise/**/*.ts'],
     ignores: ['**/*.test.ts'],
     rules: {
       'no-restricted-imports': [
@@ -222,7 +222,7 @@ export default defineConfig(
         {
           patterns: [
             {
-              regex: '^(?!\\.{1,2}/|@/)',
+              regex: '^(?!\\.{1,2}/|@/|@piano/music)',
               message:
                 'The music kernel, the notation kernel, the arrangement engine and the exercises import no package.',
             },

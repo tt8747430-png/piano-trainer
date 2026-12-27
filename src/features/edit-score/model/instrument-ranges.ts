@@ -13,7 +13,7 @@ import {
   type NoteRange,
   type NoteRanges,
   type StaffId,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 
 const MOST_STAVES = 8
 

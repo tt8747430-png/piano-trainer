@@ -65,8 +65,8 @@ import { setEditorMode } from '@/features/preferences'
 import { useLocale } from '@/shared/i18n'
 import { SLOT_HOOK } from '@piano/ui/lib'
 import { useSetSearch, useUp, useWakeLock } from '@/shared/lib'
-import type { Midi, Tick } from '@/shared/lib/music'
-import type { NamedCue, StaffId } from '@/shared/lib/notation'
+import type { Midi, Tick } from '@piano/music'
+import type { NamedCue, StaffId } from '@piano/music/notation'
 import { useSameWhileEqual } from '@/shared/ui'
 import {
   audibleHands,

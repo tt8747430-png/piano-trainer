@@ -28,7 +28,7 @@ import {
   type SpelledNote,
   type Tick,
   type Crossing,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   HAND_IDS,
   byTime,
@@ -46,7 +46,7 @@ import {
   layerStaff,
   playersOf,
 } from '@/entities/piece'
-import { staffPlace } from '@/shared/lib/notation'
+import { staffPlace } from '@piano/music/notation'
 import { insertBar } from './bars'
 import { closedOver, pushedFrom, timeMoved, withSpans } from './spans'
 import { ratiosCarried, remarked, withNoteMark } from './note-marks'

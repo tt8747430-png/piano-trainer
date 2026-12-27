@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { C_MAJOR, MIDDLE_C, shapeNotes, type Shape } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { C_MAJOR, MIDDLE_C, shapeNotes, type Shape } from '@piano/music'
 import { exercisePerformance } from './performance'
 import { BAR } from './time'
 

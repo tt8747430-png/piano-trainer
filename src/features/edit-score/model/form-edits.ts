@@ -1,4 +1,4 @@
-import { equivalentChord, otherSpelling, type Chord, type ChordLook } from '@/shared/lib/music'
+import { equivalentChord, otherSpelling, type Chord, type ChordLook } from '@piano/music'
 import {
   deleteBars,
   insertBar,

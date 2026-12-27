@@ -96,7 +96,7 @@ import {
   type Performance,
   type ReadChart,
   type SheetSection as Section,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 import { useChordShare } from '@/shared/lib/chord-share'
 import {
   beatsPerBar,
@@ -111,7 +111,7 @@ import {
   rootsInCapitals,
   type Chord,
   type Numeral,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { useLiveVoice, useServices } from '@/shared/lib/services'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
 import {

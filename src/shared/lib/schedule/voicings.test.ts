@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { notate } from '@/shared/lib/notation'
+import { notate } from '@piano/music/notation'
 import { voicingsMusic } from './voicings'
 
 describe('voicings written on the staff', () => {

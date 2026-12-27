@@ -5,7 +5,7 @@ import {
   type PatternFit,
 } from '@/entities/pattern'
 import { fourToALine, wholeBar } from '@/entities/piece'
-import { arrange, type Chart, type Performance } from '@/shared/lib/arrangement'
+import { arrange, type Chart, type Performance } from '@piano/music/arrangement'
 import {
   scaleChordAt,
   scaleKey,
@@ -13,7 +13,7 @@ import {
   type SpelledNote,
   SIZE_NOTES,
   type ChordSize,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export const WALK = {
   tempo: 72,

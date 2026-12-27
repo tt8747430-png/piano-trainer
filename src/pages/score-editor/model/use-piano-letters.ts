@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { moveTypingOctave, OCTAVE_DOWN, OCTAVE_UP, TYPING_START, typedKey } from '@/shared/lib'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { useLiveVoice } from '@/shared/lib/services'
 
 export interface PianoLetters {

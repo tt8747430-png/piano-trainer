@@ -1,5 +1,5 @@
 import type { PedalPress, Played, TakeNote } from '@/entities/take'
-import { PIANO, type Midi } from '@/shared/lib/music'
+import { PIANO, type Midi } from '@piano/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 
 export type Heard =

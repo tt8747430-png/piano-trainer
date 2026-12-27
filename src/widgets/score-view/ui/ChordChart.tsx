@@ -4,8 +4,8 @@ import { patternMethods } from '@/entities/pattern'
 import { beatCells, writtenBarMarks } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@piano/ui/lib'
-import type { Performance } from '@/shared/lib/arrangement'
-import { printedBarNumber, opensOnPickup, shownBarNumber, type Tick } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { printedBarNumber, opensOnPickup, shownBarNumber, type Tick } from '@piano/music'
 import {
   chartBar,
   chartSections,

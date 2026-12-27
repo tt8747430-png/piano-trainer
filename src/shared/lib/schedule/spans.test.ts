@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { PerformanceNote } from '@/shared/lib/arrangement'
-import { midi, note, type NoteMarks, type PlacedRest, type PlacedSpan } from '@/shared/lib/music'
+import type { PerformanceNote } from '@piano/music/arrangement'
+import { midi, note, type NoteMarks, type PlacedRest, type PlacedSpan } from '@piano/music'
 import { joinedNotes } from './legato'
 import { loudness } from './marks'
 

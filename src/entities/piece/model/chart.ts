@@ -1,6 +1,6 @@
 import { patternMethods, type PatternFit, type PatternId } from '@/entities/pattern/@x/piece'
-import { reharmonize, type Chart, type ChartChord, type StaffMusic } from '@/shared/lib/arrangement'
-import { beatsToTicks, isCompound, type ChordSize, type Tick } from '@/shared/lib/music'
+import { reharmonize, type Chart, type ChartChord, type StaffMusic } from '@piano/music/arrangement'
+import { beatsToTicks, isCompound, type ChordSize, type Tick } from '@piano/music'
 import { withChangesOf } from './change-marks'
 import { ContentError } from './content-error'
 import { handLength, lineNotes, parseVerses, withHandLyrics, withStaffLyrics } from './lyrics'

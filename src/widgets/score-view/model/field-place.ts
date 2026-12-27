@@ -1,5 +1,5 @@
-import type { Midi, Tick } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { Midi, Tick } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import {
   leftAt,
   spaceOf,

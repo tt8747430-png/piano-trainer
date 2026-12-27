@@ -1,4 +1,4 @@
-import { beatsPerBar, TICKS_PER_BEAT, type Meter, type Tick } from '@/shared/lib/music'
+import { beatsPerBar, TICKS_PER_BEAT, type Meter, type Tick } from '@piano/music'
 import { barClicks, countInBeats, secondsFor, type GridBar } from './grid'
 import type { ClickSound } from './schedule'
 

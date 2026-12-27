@@ -1,4 +1,4 @@
-import type { KeyParam } from '@/shared/lib/music'
+import type { KeyParam } from '@piano/music'
 
 export interface ChordFinderView {
   readonly keys: string

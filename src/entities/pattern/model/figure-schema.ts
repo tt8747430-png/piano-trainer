@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { parseFigure } from '@/shared/lib/arrangement'
+import { parseFigure } from '@piano/music/arrangement'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 
 const readable = (text: string) => {

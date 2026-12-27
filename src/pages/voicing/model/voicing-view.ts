@@ -1,4 +1,4 @@
-import type { DrillWay } from '@/shared/lib/music'
+import type { DrillWay } from '@piano/music'
 
 export interface VoicingView {
   readonly way: DrillWay

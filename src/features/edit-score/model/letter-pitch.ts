@@ -6,7 +6,7 @@ import {
   topLineStep,
   type Letter,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { clefAt } from './clefs'
 import { type DraftNote, type NoteLayer, barAt, keyAt } from '@/entities/piece'
 import { letterInKey, notesOf, writtenStep } from './notes'

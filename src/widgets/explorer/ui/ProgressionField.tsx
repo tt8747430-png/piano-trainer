@@ -8,7 +8,7 @@ import {
   writtenKey,
   type Key,
   type Numeral,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { useKeyName } from '@/shared/i18n'
 import { TypedField } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'

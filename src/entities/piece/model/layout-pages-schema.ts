@@ -9,7 +9,7 @@ import {
   type LayoutPages,
   type PageFrame,
   type PageTemplate,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 
 const templateId = v.pipe(v.string(), v.guard(isTemplateId))
 const millimetres = v.optional(v.pipe(v.number(), v.minValue(BOX_MM.min), v.maxValue(BOX_MM.max)))

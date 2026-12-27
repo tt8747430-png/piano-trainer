@@ -1,5 +1,5 @@
-import { TICKS_PER_BEAT, type Tick, type NoteSpeller } from '@/shared/lib/music'
-import type { StaffId, TimedMusic } from '@/shared/lib/notation'
+import { TICKS_PER_BEAT, type Tick, type NoteSpeller } from '@piano/music'
+import type { StaffId, TimedMusic } from '@piano/music/notation'
 
 interface NoteColumn {
   readonly tick: Tick

@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp, Minus, Square } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ARRANGER_NUMBERS, MAINS, mainOf, SECTION } from '@/shared/lib/arrangement'
+import { ARRANGER_NUMBERS, MAINS, mainOf, SECTION } from '@piano/music/arrangement'
 import { cn } from '@piano/ui/lib'
 import { PlayGlyph } from '@/shared/ui'
 import { Toolbar } from '@piano/ui'

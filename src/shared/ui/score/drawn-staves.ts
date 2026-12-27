@@ -1,4 +1,4 @@
-import type { Score, StaffId } from '@/shared/lib/notation'
+import type { Score, StaffId } from '@piano/music/notation'
 
 export const drawnStaves = (
   score: Score,

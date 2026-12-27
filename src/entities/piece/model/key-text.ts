@@ -7,7 +7,7 @@ import {
   type ChurchMode,
   type Key,
   type Letter,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 type Tonic = `${Letter}${'' | '#' | 'b'}`
 export type KeyText = `${Tonic}${'' | 'm'}` | `${Tonic} ${ChurchMode}` | 'open'

@@ -8,7 +8,7 @@ import {
   qualitiesIn,
   qualitySuffix,
   type ChordQuality,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { Labelled, Picker, Choice } from '@piano/ui'
 import { RootGrid } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'

@@ -1,4 +1,4 @@
-import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
+import { isSingleStaff, singleStaff, staffPlace } from '@piano/music/notation'
 import { castStaves, groupsOf, playersOf, type Cast } from './players'
 import {
   playerStaves,

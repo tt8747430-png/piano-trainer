@@ -5,7 +5,7 @@ import {
   type JamLength,
   type JamSetup,
 } from '@/features/jam'
-import { keyFromParam, type KeyParam } from '@/shared/lib/music'
+import { keyFromParam, type KeyParam } from '@piano/music'
 
 export interface JamSearch {
   readonly key: KeyParam

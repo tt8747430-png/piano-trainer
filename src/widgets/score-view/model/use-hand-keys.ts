@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useHeldKeys } from '@/features/playback'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { useSoundingKeys } from '@/shared/lib/services'
 
 export function useHandKeys(): ReadonlySet<Midi> {

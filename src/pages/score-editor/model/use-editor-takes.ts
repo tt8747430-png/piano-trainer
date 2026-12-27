@@ -34,7 +34,7 @@ import {
   arrangeDraft,
 } from '@/features/edit-score'
 import { useSetSearch } from '@/shared/lib'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 import type { GridBar } from '@/shared/lib/schedule'
 import { hasTune, tuneOf } from './tune'
 import { downloadTake } from './use-take-download'

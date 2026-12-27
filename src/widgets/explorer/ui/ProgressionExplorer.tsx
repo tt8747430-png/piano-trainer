@@ -23,7 +23,7 @@ import {
   printedSymbol,
   LEAD_INS,
   CHORD_SIZES,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { ActionMenu, Group, Row } from '@piano/ui'
 import { KeyPicker } from '@/shared/ui'
 import {

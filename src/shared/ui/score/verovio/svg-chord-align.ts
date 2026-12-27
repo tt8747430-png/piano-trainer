@@ -1,4 +1,4 @@
-import type { ChordAlign } from '@/shared/lib/notation'
+import type { ChordAlign } from '@piano/music/notation'
 import { staffSpace } from './svg-glyphs'
 
 const BLACK_HEAD_SPACES = 1.18

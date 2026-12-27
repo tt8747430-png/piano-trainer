@@ -9,7 +9,7 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { FINGERS, type Finger } from '@/shared/lib/music'
+import { FINGERS, type Finger } from '@piano/music'
 import { useFieldText } from '../model/use-field-text'
 import { typedStops } from '../model/typed-stops'
 import { useWriteOnLeave } from '../model/use-write-on-leave'

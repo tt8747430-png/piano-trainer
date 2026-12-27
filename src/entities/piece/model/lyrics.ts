@@ -1,5 +1,5 @@
-import type { Chart, ChartBar, HandNote, StaffNote } from '@/shared/lib/arrangement'
-import { voiceOf, type NoteLyrics, type OtherVoice, type Syllable } from '@/shared/lib/music'
+import type { Chart, ChartBar, HandNote, StaffNote } from '@piano/music/arrangement'
+import { voiceOf, type NoteLyrics, type OtherVoice, type Syllable } from '@piano/music'
 import { ContentError } from './content-error'
 import type { ChartPiece } from './types'
 

@@ -1,5 +1,5 @@
-import type { NoteHand } from '@/shared/lib/arrangement'
-import { samePart, spanVoice, type NoteMarks, type PlacedSpan, type Tick } from '@/shared/lib/music'
+import type { NoteHand } from '@piano/music/arrangement'
+import { samePart, spanVoice, type NoteMarks, type PlacedSpan, type Tick } from '@piano/music'
 
 export const partOf = ({ hand, staff }: { readonly hand: NoteHand; readonly staff?: number }) =>
   `${hand} ${staff ?? ''}`

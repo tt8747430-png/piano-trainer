@@ -1,4 +1,4 @@
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import {
   keysSoundingAt,
   keysStruckAt,

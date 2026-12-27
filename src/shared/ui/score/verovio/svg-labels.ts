@@ -3,7 +3,7 @@ import {
   isSingleStaff,
   type Measure,
   type StaffId,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import type { Extent, ScoreLayout, StaffLabel } from '../layout'
 import { numbers, textBox } from './svg-glyphs'
 

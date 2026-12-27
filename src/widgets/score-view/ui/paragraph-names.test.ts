@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PARAGRAPH_STYLE_IDS } from '@/shared/lib/notation'
+import { PARAGRAPH_STYLE_IDS } from '@piano/music/notation'
 import en from '@/shared/i18n/locales/en/editor.json'
 import ru from '@/shared/i18n/locales/ru/editor.json'
 import { namedParagraph, NAMED_PARAGRAPHS } from './paragraph-names'

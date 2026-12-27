@@ -11,7 +11,7 @@ import {
 import { selectKeyboard, useSettings } from '@/entities/settings'
 import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { midi, rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'
+import { midi, rangeOf, type KeyRange, type Midi } from '@piano/music'
 import { AREA_HOOK } from '@piano/ui'
 
 const MIDDLE: KeyRange = { from: midi(48), to: midi(72) }

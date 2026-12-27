@@ -9,7 +9,7 @@ import {
   type OpenMicrophone,
 } from '@/shared/api/audio'
 import { cn } from '@piano/ui/lib'
-import { centsOff, detectPitch, nearestNote, pitchClass, plainSpelling } from '@/shared/lib/music'
+import { centsOff, detectPitch, nearestNote, pitchClass, plainSpelling } from '@piano/music'
 import { Said } from '@piano/ui'
 
 const EVERY_MS = 100

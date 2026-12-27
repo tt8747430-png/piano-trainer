@@ -1,4 +1,4 @@
-import type { Meter } from '@/shared/lib/music'
+import type { Meter } from '@piano/music'
 import { LEVEL_GAIN, parseMeter, type BeatLevel } from './meter'
 import type { MetronomeMeter, MetronomeSound } from './metronome'
 import type { ClickSound } from './schedule'

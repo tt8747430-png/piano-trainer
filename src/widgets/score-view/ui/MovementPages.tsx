@@ -10,7 +10,7 @@ import {
   type PracticeChoice,
 } from '@/entities/piece'
 import { PAGE, PRINT_SCALE } from '@/shared/lib'
-import { measureWidths, systemLead } from '@/shared/lib/notation'
+import { measureWidths, systemLead } from '@piano/music/notation'
 import { LazyScoreView } from '@/shared/ui'
 import { labelRow, scoreHeight } from '@/shared/ui/score'
 import { scoreSystems } from '../model/score-systems'

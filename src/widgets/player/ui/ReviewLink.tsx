@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import type { Question } from '@/features/trainer'
 import { qualityParams } from '@/shared/lib'
-import { keyParam, noteParam, type Key } from '@/shared/lib/music'
+import { keyParam, noteParam, type Key } from '@piano/music'
 
 export function ReviewLink({ question, ...props }: LinkProps & { question: Question }) {
   switch (question.mode) {

@@ -1,6 +1,6 @@
 import type { LayoutFormat } from '@/entities/piece'
-import { isNoOffset, type Offset } from '@/shared/lib/music'
-import { moveReach, movedTo } from '@/shared/lib/notation'
+import { isNoOffset, type Offset } from '@piano/music'
+import { moveReach, movedTo } from '@piano/music/notation'
 
 export function movedLayout(
   layout: LayoutFormat | undefined,

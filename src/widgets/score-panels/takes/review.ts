@@ -8,8 +8,8 @@ import {
   type Key,
   type Meter,
   type Midi,
-} from '@/shared/lib/music'
-import type { Duration, TimedMusic } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { Duration, TimedMusic } from '@piano/music/notation'
 
 const TRIPLET = { num: 3, numbase: 2 } as const
 

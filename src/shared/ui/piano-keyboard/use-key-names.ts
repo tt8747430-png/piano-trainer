@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { PIANO_LAYOUT } from '@/shared/lib'
 import { useOctaveShift } from '../octave-shift'
 import { useNoteSpelling } from '@/shared/i18n'
-import { isBlackKey, pitchClass, plainSpelling, writtenOctave, type Midi } from '@/shared/lib/music'
+import { isBlackKey, pitchClass, plainSpelling, writtenOctave, type Midi } from '@piano/music'
 
 export function useKeyNames(): ReadonlyMap<Midi, string> {
   const { t } = useTranslation('common')

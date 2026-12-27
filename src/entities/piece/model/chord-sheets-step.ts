@@ -1,6 +1,6 @@
 import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
 import { isRecord } from '@/shared/lib'
-import { textToSheet } from '@/shared/lib/arrangement'
+import { textToSheet } from '@piano/music/arrangement'
 import { chordTrackOf, type ChordTrack } from './chord-track'
 import { FIRST_FLOW } from './flows'
 import { IN_HAND, NEW_TRACK_TEMPO, onlineLinkOf, trackName } from './chord-tracks'

@@ -8,7 +8,7 @@ import {
   qualitySuffix,
   scaleChordAt,
   type Key,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export const jamSymbol = (chord: JamChord): string =>
   printedNote(chord.root) + printedSymbol(qualitySuffix(chord.quality))

@@ -1,4 +1,4 @@
-import { noteName, parseNoteName, type Key, type SpelledNote } from '@/shared/lib/music'
+import { noteName, parseNoteName, type Key, type SpelledNote } from '@piano/music'
 
 const OPEN = ' open'
 

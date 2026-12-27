@@ -1,4 +1,4 @@
-import type { ChordRole } from '@/shared/lib/music'
+import type { ChordRole } from '@piano/music'
 
 export const ROLE_BG: Readonly<Record<ChordRole, string>> = {
   root: 'bg-role-root',

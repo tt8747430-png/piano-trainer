@@ -6,8 +6,8 @@ import {
   type Midi,
   type PedalEvent,
   type Tick,
-} from '@/shared/lib/music'
-import { ticksOf, type Duration } from '@/shared/lib/notation'
+} from '@piano/music'
+import { ticksOf, type Duration } from '@piano/music/notation'
 import type { Take } from './types'
 
 type Grids = readonly [Duration, ...Duration[]]

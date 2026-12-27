@@ -7,7 +7,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setProgressions } from '@/features/preferences'
-import { INVERSIONS } from '@/shared/lib/music'
+import { INVERSIONS } from '@piano/music'
 import { Choice, Group } from '@piano/ui'
 import { useInversionOptions } from '@/shared/ui'
 

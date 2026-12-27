@@ -1,5 +1,5 @@
 import { FIGURES, hanonFigure, type ExerciseChoice, type ExerciseDrill } from '@/entities/exercise'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import {
   arpeggioExercise,
   arpeggiosFromTheThird,

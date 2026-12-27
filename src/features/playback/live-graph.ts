@@ -1,4 +1,4 @@
-import type { LiveBeat, PerformanceBar } from '@/shared/lib/arrangement'
+import type { LiveBeat, PerformanceBar } from '@piano/music/arrangement'
 
 interface LiveGraphPoint {
   readonly at: number

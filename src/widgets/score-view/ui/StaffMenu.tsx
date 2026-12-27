@@ -2,7 +2,7 @@ import { staffLayer } from '@/entities/piece'
 import { ArrowDownToLine, ArrowUpToLine, EyeOff, PenLine, Plus, Trash2 } from 'lucide-react'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
+import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import { ActionMenu, KeysIcon } from '@piano/ui'
 import {
   useLayerName,

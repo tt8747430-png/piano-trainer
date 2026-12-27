@@ -5,8 +5,8 @@ import {
   type NoteParam,
   type ReferenceInterval,
   type ScaleKind,
-} from '@/shared/lib/music'
-import type { StaffId, TimedMusic } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { StaffId, TimedMusic } from '@piano/music/notation'
 import {
   intervalSounds,
   noteLine,

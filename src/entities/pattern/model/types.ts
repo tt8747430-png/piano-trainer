@@ -5,7 +5,7 @@ import {
   type EventFigure,
   type Figure,
   type FigureEvent,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 
 export type RightFigureId = string
 export type LeftFigureId = string

@@ -1,7 +1,7 @@
 import { use, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import {
   PANORAMA_STAFF_SPACE,
   PRINT_SCALE,
@@ -9,14 +9,14 @@ import {
   type SheetLayout,
 } from '@/shared/lib'
 import { SLOT_HOOK } from '@piano/ui/lib'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import {
   noteIds,
   type NotationLayout,
   type Score,
   type ScoreAnnotation,
   type StaffId,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
 import { MagicMargin, PageCanvas, HiddenTitle, SheetPage, type VerdictMark } from '@/shared/ui'
 import {

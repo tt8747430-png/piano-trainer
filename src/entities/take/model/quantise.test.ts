@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { midi, TICKS_PER_BEAT } from '@/shared/lib/music'
+import { midi, TICKS_PER_BEAT } from '@piano/music'
 import { quantise, quantisePedal } from './quantise'
 import type { Take } from './types'
 

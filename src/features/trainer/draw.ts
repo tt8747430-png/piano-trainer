@@ -34,8 +34,8 @@ import {
   type SkillId,
   type SpelledNote,
   isTableQuality,
-} from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import type { IntervalWay } from '@/shared/lib/schedule'
 import { cadenceIn, cadencePlays, voiceCadence, type Cadence } from './ladders/cadences'
 import { EAR_SCALES } from './ladders/ear'

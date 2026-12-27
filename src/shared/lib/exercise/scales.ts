@@ -15,8 +15,8 @@ import {
   type SpelledNote,
   upAndBack,
   writtenOctave,
-} from '@/shared/lib/music'
-import type { Performance } from '@/shared/lib/arrangement'
+} from '@piano/music'
+import type { Performance } from '@piano/music/arrangement'
 import {
   fingered,
   inEighths,

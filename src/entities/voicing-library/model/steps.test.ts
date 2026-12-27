@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
-import { midi, pitchClass } from '@/shared/lib/music'
+import { midi, pitchClass } from '@piano/music'
 import { voicingCollectionSource } from './collections'
 import { createVoicingsStore } from './store'
 

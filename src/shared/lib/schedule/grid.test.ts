@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { barClicks } from './grid'
 
 const EIGHTH = TICKS_PER_BEAT / 2

@@ -1,4 +1,4 @@
-import { C_MAJOR, parseChordSymbol, parseNoteName, parseNumerals } from '@/shared/lib/music'
+import { C_MAJOR, parseChordSymbol, parseNoteName, parseNumerals } from '@piano/music'
 import { noteLine } from '@/shared/lib/schedule'
 import type { Lesson, LessonBlock } from './types'
 

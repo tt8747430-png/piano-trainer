@@ -18,9 +18,9 @@ import {
   type NoteParam,
   type PlacedChord,
   type Triad,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { type PartsParams, partsFromParams, partsParams } from '@/shared/lib'
-import type { PerformanceNote } from '@/shared/lib/arrangement'
+import type { PerformanceNote } from '@piano/music/arrangement'
 
 export interface ChordView extends PartsParams {
   readonly root: NoteParam

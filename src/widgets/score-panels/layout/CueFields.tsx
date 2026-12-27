@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Player } from '@/entities/piece'
 import { playerStaves } from '@/entities/piece'
 import { chosenBars, useEditorState } from '@/features/edit-score'
-import { isSingleStaff, type Cue, type SingleStaff } from '@/shared/lib/notation'
+import { isSingleStaff, type Cue, type SingleStaff } from '@piano/music/notation'
 import { Row } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 

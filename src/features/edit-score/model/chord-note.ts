@@ -1,4 +1,4 @@
-import { NOTE_VOICES, voiceOf, type NoteVoice } from '@/shared/lib/music'
+import { NOTE_VOICES, voiceOf, type NoteVoice } from '@piano/music'
 import { itemAt } from './caret'
 import { placed } from './caret-moves'
 import { type Layer, type NoteLayer, type Draft } from '@/entities/piece'

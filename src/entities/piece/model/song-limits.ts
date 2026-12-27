@@ -1,5 +1,5 @@
 import { plainText } from '@/shared/lib'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 
 export const TITLE_MAX = 80
 

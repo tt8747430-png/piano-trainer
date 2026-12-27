@@ -5,7 +5,7 @@ import {
   voicingCollectionSource,
 } from '@/entities/voicing-library'
 import { createMemoryStorage } from '@/shared/lib'
-import { midi, pitchClass } from '@/shared/lib/music'
+import { midi, pitchClass } from '@piano/music'
 import { deleteVoicings, saveNewVoicing, tagVoicings, unfileVoicings } from './commands'
 
 const storeOf = () => {

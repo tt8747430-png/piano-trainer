@@ -10,7 +10,7 @@ import {
   topLineStep,
   type Meter,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { BarRange } from './bars'
 import { clefAt } from './clefs'
 import {

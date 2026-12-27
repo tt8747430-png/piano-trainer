@@ -1,4 +1,4 @@
-import { keyParam, pitchClassOf } from '@/shared/lib/music'
+import { keyParam, pitchClassOf } from '@piano/music'
 import type { Exercise } from './exercise-schema'
 import type { ExerciseChoice } from './choice'
 import { usualRoot } from './resolve'

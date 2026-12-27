@@ -1,6 +1,6 @@
 import type { Accompaniment, PatternFit } from '@/entities/pattern'
 import { isOneOf } from '@/shared/lib'
-import { CHORD_QUALITIES, type ChordQuality, type SpelledNote } from '@/shared/lib/music'
+import { CHORD_QUALITIES, type ChordQuality, type SpelledNote } from '@piano/music'
 
 export const CHROMATIC_DIRECTIONS = ['up', 'down', 'both', 'fifths'] as const
 export type ChromaticDirection = (typeof CHROMATIC_DIRECTIONS)[number]

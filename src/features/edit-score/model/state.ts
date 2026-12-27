@@ -1,4 +1,4 @@
-import type { PlaybackOptions } from '@/shared/lib/arrangement'
+import type { PlaybackOptions } from '@piano/music/arrangement'
 import type { MovementEdit } from './movements'
 import type { CommandId } from './commands'
 import type {
@@ -19,7 +19,7 @@ import type {
   TempoWord,
   NoteVoice,
   Crossing,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { AnswerPart, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
 import type { VoicePair } from './voices'
@@ -43,7 +43,7 @@ import {
   type NoteLayer,
   type PlayerId,
 } from '@/entities/piece'
-import type { SectionKind } from '@/shared/lib/arrangement'
+import type { SectionKind } from '@piano/music/arrangement'
 import type {
   Accidental,
   BeamMark,
@@ -58,7 +58,7 @@ import type {
   TempoUnit,
   Tick,
   Offset,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { AccompanimentChoice, Patterns } from '@/entities/pattern'
 import type { Clip } from './clip'
 import { topStaff } from './rows'
@@ -67,7 +67,7 @@ import type { Line } from './lines'
 import type { MarkChoice, TextFlag } from './marks'
 import type { MarkEnd, MarkRef, MoveScope } from './mark-edits'
 import type { TransposeApplies } from './settings'
-import type { CharacterFlag, TupletCount } from '@/shared/lib/notation'
+import type { CharacterFlag, TupletCount } from '@piano/music/notation'
 import type { ChosenValue, Dots } from './values'
 import type { TimeChoice } from './meters'
 import type { TempoFlag } from './bar-changes'

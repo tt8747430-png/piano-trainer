@@ -1,7 +1,7 @@
-import type { PlaybackOptions } from '@/shared/lib/arrangement'
+import type { PlaybackOptions } from '@piano/music/arrangement'
 import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
-import type { HandNote, Performance } from '@/shared/lib/arrangement'
-import type { Syllable } from '@/shared/lib/music'
+import type { HandNote, Performance } from '@piano/music/arrangement'
+import type { Syllable } from '@piano/music'
 import {
   OTHER_VOICES,
   type Clef,
@@ -33,8 +33,8 @@ import {
   type Span,
   spanAt,
   type Crossing,
-} from '@/shared/lib/music'
-import { singleStaff, staffPlace, type TextStyles } from '@/shared/lib/notation'
+} from '@piano/music'
+import { singleStaff, staffPlace, type TextStyles } from '@piano/music/notation'
 import {
   defaultLyricsStaff,
   lyricsStaff,

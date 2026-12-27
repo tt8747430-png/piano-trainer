@@ -1,5 +1,5 @@
 import type { PieceId } from '@/entities/piece/@x/diagram-inversion'
-import type { Inversion } from '@/shared/lib/music'
+import type { Inversion } from '@piano/music'
 
 export type ChosenInversions = Readonly<Record<string, Inversion>>
 

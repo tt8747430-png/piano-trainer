@@ -11,8 +11,8 @@ import {
   type ArrangeOptions,
   type Chart,
   type Performance,
-} from '@/shared/lib/arrangement'
-import { withClef } from '@/shared/lib/notation'
+} from '@piano/music/arrangement'
+import { withClef } from '@piano/music/notation'
 import { chartOf, harmonyChart, hasChartPlan, patternsOfPiece, stavesOf } from './chart'
 import { isDegreePiece, isLeadSheet, pieceKey, type Piece } from './types'
 import type { PracticeChoice } from './practice-choice'

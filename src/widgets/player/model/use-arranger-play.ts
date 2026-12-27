@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SongBand } from '@/entities/piece'
 import type { Style } from '@/entities/pattern'
-import { imitatedPlay, isIntro, SECTION, type ChordSheet } from '@/shared/lib/arrangement'
+import { imitatedPlay, isIntro, SECTION, type ChordSheet } from '@piano/music/arrangement'
 import type { ArrangerStatus } from '@/shared/api/midi'
 import type { ArrangerTake, BoxPlace } from './engine'
 import { useArrangerFollow } from './use-arranger-follow'

@@ -10,7 +10,7 @@ import {
   type Key,
   type KeyParam,
   type Numeral,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 interface TypedProgression {
   readonly numerals: readonly Numeral[]

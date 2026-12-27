@@ -11,8 +11,8 @@ import {
   type PlayerInstrument,
   type StaffName,
 } from '@/entities/piece'
-import type { Clef } from '@/shared/lib/music'
-import { isSingleStaff, singleStaff, staffPlace, type SingleStaff } from '@/shared/lib/notation'
+import type { Clef } from '@piano/music'
+import { isSingleStaff, singleStaff, staffPlace, type SingleStaff } from '@piano/music/notation'
 import { addStaff, removeStaff } from './staves'
 
 export const DIVISIONS_MOST = 4

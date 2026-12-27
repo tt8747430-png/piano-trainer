@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { usePieces } from '@/entities/piece'
 import { selectPlayback, useSettings } from '@/entities/settings'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { secondsAt } from '@/shared/lib/schedule'
 import { clockTime, useEditorState } from '@/features/edit-score'
 

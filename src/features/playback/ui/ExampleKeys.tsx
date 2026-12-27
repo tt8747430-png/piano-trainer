@@ -1,5 +1,5 @@
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { isBlackKey, midi, type Midi } from '@/shared/lib/music'
+import { isBlackKey, midi, type Midi } from '@piano/music'
 import type { ShownKeys } from '@/shared/ui'
 import { LiveKeyboard } from './LiveKeyboard'
 

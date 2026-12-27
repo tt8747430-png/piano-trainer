@@ -1,7 +1,7 @@
 import { defaultPattern } from '@/entities/pattern'
 import { chartOf, markedLine, readSharedSong } from '@/entities/piece'
 import type { PublicEntry } from '@/shared/api/public-library'
-import { chordSymbol } from '@/shared/lib/music'
+import { chordSymbol } from '@piano/music'
 
 const CARD_BARS = 4
 

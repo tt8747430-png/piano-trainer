@@ -1,8 +1,9 @@
+import type { Hands } from '@piano/music'
 import { noteStaff } from '@/entities/piece'
-import type { Performance } from '@/shared/lib/arrangement'
-import type { Midi } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
-import { audibleHands, type Audible, type Hands } from '@/shared/lib/schedule'
+import type { Performance } from '@piano/music/arrangement'
+import type { Midi } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
+import { audibleHands, type Audible } from '@/shared/lib/schedule'
 import type { BeatGroupRange } from './loop'
 import { followsClock, tapsRhythm, waitsForNotes, type PracticeMode } from './practice-mode'
 

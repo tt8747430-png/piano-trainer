@@ -1,5 +1,5 @@
 import type { DiagramChord } from '@/features/playback'
-import { pitchClass, type Midi } from '@/shared/lib/music'
+import { pitchClass, type Midi } from '@piano/music'
 
 export function holdsChord(
   keys: Iterable<Midi>,

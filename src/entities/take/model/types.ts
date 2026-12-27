@@ -1,6 +1,6 @@
 import type { PieceId } from '@/entities/piece/@x/take'
-import type { Meter, Midi } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { Meter, Midi } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import type { PedalKind } from '@/shared/lib/schedule'
 
 export type TakeId = `take-${number}`

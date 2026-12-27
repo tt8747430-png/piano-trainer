@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PerformanceNote } from '@/shared/lib/arrangement'
+import type { PerformanceNote } from '@piano/music/arrangement'
 import { tappedLine } from '@/shared/lib/exercise/testing'
 import { rhythmMarks, rhythmOnsets, rhythmOver, rhythmSoFar } from './rhythm-taps'
 

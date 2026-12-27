@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { PieceInversionChoice } from '@/features/preferences'
 import type { DiagramChord } from '@/features/playback'
-import { isInversion } from '@/shared/lib/music'
+import { isInversion } from '@piano/music'
 import { Choice, Labelled } from '@piano/ui'
 import { useInversionOptions } from '@/shared/ui'
 

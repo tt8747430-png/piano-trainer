@@ -18,7 +18,7 @@ import {
 } from '@/entities/piece'
 import type { ChordSharePort, OnlineSheet } from '@/shared/api/chord-share'
 import type { NetResult } from '@/shared/api/network'
-import { mergeSheetTexts, sheetToText, textToSheet } from '@/shared/lib/arrangement'
+import { mergeSheetTexts, sheetToText, textToSheet } from '@piano/music/arrangement'
 
 export interface SharedTrack {
   readonly id: string

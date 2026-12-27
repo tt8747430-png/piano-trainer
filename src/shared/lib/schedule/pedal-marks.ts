@@ -1,4 +1,4 @@
-import type { PedalEvent, PedalLevel, Tick } from '@/shared/lib/music'
+import type { PedalEvent, PedalLevel, Tick } from '@piano/music'
 
 export interface PedalSpan {
   readonly from: Tick

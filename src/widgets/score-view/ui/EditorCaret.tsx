@@ -1,6 +1,6 @@
 import { use, useEffect, useRef } from 'react'
 import { type Layer } from '@/entities/piece'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import { useCanvasReveal } from '@/shared/ui'
 import {
   caretLine,

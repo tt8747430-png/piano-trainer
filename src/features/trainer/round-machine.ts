@@ -10,8 +10,8 @@ import {
   type SkillId,
   type SpelledNote,
   type Tone,
-} from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import type { IntervalWay } from '@/shared/lib/schedule'
 import type { Cadence, CadenceVoicing } from './ladders/cadences'
 import type { CardSide } from './trainer-view'

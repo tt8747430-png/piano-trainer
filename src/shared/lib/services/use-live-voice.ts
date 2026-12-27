@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { HAND_VELOCITY } from '@/shared/lib/schedule'
 import { useServices } from './use-services'
 

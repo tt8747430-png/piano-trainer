@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { PATTERN_FAMILY } from './style-types'
-import { DRUM_VOICES, SHEET_METERS } from '@/shared/lib/arrangement'
-import { BASS_SOUNDS } from '@/shared/lib/music'
+import { DRUM_VOICES, SHEET_METERS } from '@piano/music/arrangement'
+import { BASS_SOUNDS } from '@piano/music'
 import { DRUM_KITS } from '@/shared/lib/schedule'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 

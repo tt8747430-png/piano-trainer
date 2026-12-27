@@ -1,4 +1,4 @@
-import { UNIT_DOT } from '@/shared/lib/music'
+import { UNIT_DOT } from '@piano/music'
 
 const LIFT = 0.05
 const SVG = 'http://www.w3.org/2000/svg'

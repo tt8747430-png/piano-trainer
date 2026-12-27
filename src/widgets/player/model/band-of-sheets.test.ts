@@ -11,7 +11,7 @@ import {
   type SongBand,
 } from '@/entities/piece'
 import { createMemoryStorage } from '@/shared/lib'
-import { textToSheet, type ChordSheet } from '@/shared/lib/arrangement'
+import { textToSheet, type ChordSheet } from '@piano/music/arrangement'
 import { songShelves } from './app-songs'
 import { bandMidi, writtenPiano } from './engine'
 

@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
 import { cn } from '@piano/ui/lib'
-import { CHORD_BEATS } from '@/shared/lib/arrangement'
+import { CHORD_BEATS } from '@piano/music/arrangement'
 import { LayerFloor } from '@piano/ui/lib'
 import {
   chordBass,
@@ -21,7 +21,7 @@ import {
   type ChordKind,
   type ChordQuality,
   type Key,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { LeadSymbol, NotePicker } from '@/shared/ui'
 import { Picker, Sheet, SheetContent, Stepper, TypedField } from '@piano/ui'
 import { likeliestChords } from '../model/key-chords'

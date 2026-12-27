@@ -5,7 +5,7 @@ import {
   type Chord,
   type Key,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { stepOf } from './caret-moves'
 import { setChord } from './chords'
 import { commit } from './history'

@@ -2,7 +2,7 @@ import { useEffect, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, GRIP_HOOK } from '@piano/ui/lib'
 import { swallowClick } from '@/shared/lib'
-import { printedBarNumber, type BarMarks } from '@/shared/lib/music'
+import { printedBarNumber, type BarMarks } from '@piano/music'
 
 const STEPS: Readonly<Record<string, number>> = {
   ArrowLeft: -1,

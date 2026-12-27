@@ -1,7 +1,7 @@
 import type { Patterns } from '@/entities/pattern'
 import { arrangePiece, changeTokens, keyText, sectionToken, type Piece } from '@/entities/piece'
-import type { Performance } from '@/shared/lib/arrangement'
-import { numeralText, sameKey, walkKeys, type Key, type Numeral } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { numeralText, sameKey, walkKeys, type Key, type Numeral } from '@piano/music'
 import { PROGRESSION, type ProgressionChoice } from './progression-choice'
 
 const line = (numerals: readonly Numeral[]): string =>

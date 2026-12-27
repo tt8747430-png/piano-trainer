@@ -16,7 +16,7 @@ import {
   writtenKey,
   type Key,
   type KeyParam,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { walkSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { FloatingPieceLink, ScaleIcon } from '@/shared/ui'

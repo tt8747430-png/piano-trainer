@@ -6,7 +6,7 @@ import {
   type Patterns,
 } from '@/entities/pattern'
 import { WALK, type WalkChoice } from '@/features/playback'
-import { noteFromParam, type NoteParam, type ScaleKind } from '@/shared/lib/music'
+import { noteFromParam, type NoteParam, type ScaleKind } from '@piano/music'
 import type { FigureChange, SetupChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'

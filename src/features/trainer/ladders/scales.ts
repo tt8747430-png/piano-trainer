@@ -1,4 +1,4 @@
-import type { ScaleKind } from '@/shared/lib/music'
+import type { ScaleKind } from '@piano/music'
 
 export const SCALE_LEVELS = ['major', 'minors', 'modes', 'pentatonic-blues', 'all'] as const
 type ScaleLevel = (typeof SCALE_LEVELS)[number]

@@ -1,4 +1,4 @@
-import { isBlackKey, midi, PIANO, type KeyRange, type Midi } from '@/shared/lib/music'
+import { isBlackKey, midi, PIANO, type KeyRange, type Midi } from '@piano/music'
 
 const BLACK_WIDTH = 0.62
 export const BLACK_HEIGHT = 62

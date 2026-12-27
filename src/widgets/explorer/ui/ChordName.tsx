@@ -13,7 +13,7 @@ import {
   voicingTakesInversion,
   type ChordQuality,
   type Tone,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { INVERSION_NAMES, NotePicker } from '@/shared/ui'
 import { Picker } from '@piano/ui'
 import { takesTwoHands, type ChordView } from '../model/chord-view'

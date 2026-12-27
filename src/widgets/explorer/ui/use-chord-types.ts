@@ -8,7 +8,7 @@ import {
   qualitySuffix,
   type ChordQuality,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 interface ChordTypeGroup {
   readonly label: string

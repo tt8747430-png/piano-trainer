@@ -17,8 +17,8 @@ import {
   TENSION_CHORDS,
   type Key,
   type SpelledNote,
-} from '@/shared/lib/music'
-import { isStaffId } from '@/shared/lib/notation'
+} from '@piano/music'
+import { isStaffId } from '@piano/music/notation'
 import { NOTE_LINE_METERS, type WrittenVoicing } from '@/shared/lib/schedule'
 import {
   isStyleHex,

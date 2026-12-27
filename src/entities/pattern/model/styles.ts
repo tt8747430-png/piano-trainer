@@ -9,8 +9,8 @@ import {
   type SheetMeter,
   type StyleParts,
   type Variation,
-} from '@/shared/lib/arrangement'
-import type { BassSound } from '@/shared/lib/music'
+} from '@piano/music/arrangement'
+import type { BassSound } from '@piano/music'
 import type { DrumKit } from '@/shared/lib/schedule'
 import type { BookPattern } from './book'
 import { figurePattern } from './figure-pattern'

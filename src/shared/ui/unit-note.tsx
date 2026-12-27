@@ -1,5 +1,5 @@
 import { cn } from '@piano/ui/lib'
-import { UNIT_DOT, unitNote, type TempoUnit } from '@/shared/lib/music'
+import { UNIT_DOT, unitNote, type TempoUnit } from '@piano/music'
 
 export function UnitNote({ unit, className }: { unit: TempoUnit; className?: string }) {
   const [note, dot] = unitNote(unit).split(UNIT_DOT)

@@ -1,5 +1,5 @@
 import playback from './data/playback.json'
-import { fullPlayback, type FullPlayback, type PerformanceNote } from '@/shared/lib/arrangement'
+import { fullPlayback, type FullPlayback, type PerformanceNote } from '@piano/music/arrangement'
 import {
   breathOf,
   caesuraOf,
@@ -26,7 +26,7 @@ import {
   type PlacedRest,
   type PlacedSpan,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { partOf } from './legato'
 import type { NoteSound } from './schedule'
 

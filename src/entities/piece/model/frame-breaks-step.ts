@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import { DEFAULT_TEMPLATE, templateById } from '@/shared/lib/notation'
+import { DEFAULT_TEMPLATE, templateById } from '@piano/music/notation'
 import { END_TOKENS, FRAME_BREAK_TOKEN, repeatTimes } from './bar-tokens'
 import { isBarToken } from './change-marks'
 import { isWordsToken, lineTokens, readSectionMark } from './section-mark'

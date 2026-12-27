@@ -1,4 +1,4 @@
-import { TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import { TICKS_PER_BEAT, type Tick } from '@piano/music'
 import { type Draft, type Layer, type NoteLayer, barAt, barsOf, totalTicks } from '@/entities/piece'
 import { notesOf } from './notes'
 import type { TickSpan } from './state'

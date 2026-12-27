@@ -1,4 +1,4 @@
-import type { KeyboardSound, Midi, PitchedInstrument } from '@/shared/lib/music'
+import type { KeyboardSound, Midi, PitchedInstrument } from '@piano/music'
 import type { DrumKit, KitPiece, Sound } from '@/shared/lib/schedule'
 import type { SampleLoader } from './sample-loader'
 import { createSampler, pianoRelease, type Sampler, type SamplerVoice } from './sampler'

@@ -6,7 +6,7 @@ import {
   type ChordLook,
   type Key,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { type Draft, type DraftChord, barAt, barsOf, keyAt } from '@/entities/piece'
 import { withBar } from './notes'
 

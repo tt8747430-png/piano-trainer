@@ -1,4 +1,4 @@
-import type { HandNote } from '@/shared/lib/arrangement'
+import type { HandNote } from '@piano/music/arrangement'
 import {
   OTHER_VOICES,
   TICKS_PER_BEAT,
@@ -6,7 +6,7 @@ import {
   type NoteMarks,
   type RestMarks,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, CROSS_UP_MARK, voiceToken } from './parse-hands'
 import { writeMarks } from './note-marks'
 import { beatsText } from './beats'

@@ -1,4 +1,4 @@
-import { isBlackKey, midi, pitchClass, type Midi } from '@/shared/lib/music'
+import { isBlackKey, midi, pitchClass, type Midi } from '@piano/music'
 import type { FingerName } from './fingers'
 
 export const KEY = {

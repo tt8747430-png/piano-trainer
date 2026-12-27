@@ -1,6 +1,6 @@
 import { withChosen, type DiagramInversionsStore } from '@/entities/diagram-inversion'
 import type { PieceId } from '@/entities/piece'
-import type { Inversion } from '@/shared/lib/music'
+import type { Inversion } from '@piano/music'
 
 export function chooseDiagramInversion(
   store: DiagramInversionsStore,

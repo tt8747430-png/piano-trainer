@@ -21,7 +21,7 @@ import {
   type LeadIn,
   type Numeral,
   type RowPosition,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export interface ProgressionsView {
   readonly key: KeyParam

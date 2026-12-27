@@ -5,7 +5,7 @@ import {
   keySignature,
   numeralText,
   type Key,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 const MAJORS = CIRCLE_OF_FIFTHS.map((place) => place.major)
 const MINORS = CIRCLE_OF_FIFTHS.map((place) => place.minor)

@@ -4,7 +4,7 @@ import { selectIsLearned, selectPractised, selectSongPlay, useProgress } from '@
 import { pieceStepId } from '@/entities/step'
 import { useLocale } from '@/shared/i18n'
 import { daySaid, useNow } from '@/shared/lib'
-import { printedBarNumber, barsCounted } from '@/shared/lib/music'
+import { printedBarNumber, barsCounted } from '@piano/music'
 
 export function useSongStanding(entry: Entry): { status: string; when: string | null } {
   const { t } = useTranslation(['songs', 'common'])

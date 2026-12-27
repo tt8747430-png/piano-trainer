@@ -5,7 +5,7 @@ import {
   writtenInline,
   type InlinePart,
 } from '@/shared/lib/inline-markup'
-import { parseNoteName, readChordSymbol } from '@/shared/lib/music'
+import { parseNoteName, readChordSymbol } from '@piano/music'
 import type { Catalog, CatalogEntry } from './catalog'
 import { segment } from './segment'
 import {

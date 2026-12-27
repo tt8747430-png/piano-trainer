@@ -1,5 +1,5 @@
 import type { CoverLook } from '@/shared/ui'
-import type { PlaybackOptions } from '@/shared/lib/arrangement'
+import type { PlaybackOptions } from '@piano/music/arrangement'
 
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
@@ -11,9 +11,9 @@ import {
   type Meter,
   type OtherVoice,
   type TempoUnit,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { Recording } from '@/shared/lib/schedule'
-import type { SingleStaff, StaffId, TextStyles } from '@/shared/lib/notation'
+import type { SingleStaff, StaffId, TextStyles } from '@piano/music/notation'
 import type { LayoutFormat, NotationRules } from './piece-layout'
 import type { ScoreHeader } from './score-header'
 import type { KeyText } from './key-text'

@@ -9,8 +9,8 @@ import {
   type IntervalName,
   type Midi,
   type SpelledNote,
-} from '@/shared/lib/music'
-import type { TimedMusic } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { TimedMusic } from '@piano/music/notation'
 import type { KeyMark, ShownKeys } from '@/shared/ui'
 
 const LOWER_OCTAVE = 4

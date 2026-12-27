@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
-import { type KeyRange, midi } from '@/shared/lib/music'
+import { type KeyRange, midi } from '@piano/music'
 import '@/styles/index.css'
 import { PianoKeyboard } from './PianoKeyboard'
 

@@ -5,7 +5,7 @@ import {
   type HairpinForm,
   type NoteMarks,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { type Draft, type DraftNote, type DraftSpan, type NoteLayer, barAt } from '@/entities/piece'
 import { hairpinOver, slurOver, spansOn, withSpans } from './spans'
 import { selectionSpan } from './caret-moves'

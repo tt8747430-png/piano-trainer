@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { qualityName, type ChordQuality } from '@/shared/lib/music'
+import { qualityName, type ChordQuality } from '@piano/music'
 import { useLocale } from './use-locale'
 
 export function useQualityName(): (quality: ChordQuality) => string {

@@ -1,5 +1,5 @@
 import type { CellBar } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 
 interface StripName {
   readonly symbols: readonly string[]

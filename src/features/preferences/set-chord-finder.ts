@@ -1,5 +1,5 @@
 import { REMEMBERED_CHORDS, type SettingsStore } from '@/entities/settings'
-import type { Midi, NamingLevel } from '@/shared/lib/music'
+import type { Midi, NamingLevel } from '@piano/music'
 
 export function setChordFinder(
   store: SettingsStore,

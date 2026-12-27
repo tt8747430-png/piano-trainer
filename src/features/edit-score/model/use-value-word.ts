@@ -4,7 +4,7 @@ import {
   TUPLET_COUNTS,
   type Duration,
   type TupletCount,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { isOneOf } from '@/shared/lib'
 import { useEditorState } from './editor-context'
 import { TUPLET_WORDS } from './values'

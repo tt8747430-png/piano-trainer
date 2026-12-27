@@ -8,7 +8,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { useNoteSpelling } from '@/shared/i18n'
-import { note } from '@/shared/lib/music'
+import { note } from '@piano/music'
 import { NotePicker } from '@/shared/ui'
 import { RoundButton } from '@piano/ui'
 import {

@@ -37,7 +37,7 @@ import {
   isVoicing,
   voicingBar,
   writtenScaleRoot,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   PRACTICE_RHYTHM_IDS,
   TEMPO_RANGE,

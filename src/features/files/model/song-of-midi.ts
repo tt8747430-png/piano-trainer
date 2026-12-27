@@ -33,8 +33,8 @@ import {
   type PedalEvent,
   type TempoChange,
   type Tick,
-} from '@/shared/lib/music'
-import { ticksOf, type Duration } from '@/shared/lib/notation'
+} from '@piano/music'
+import { ticksOf, type Duration } from '@piano/music/notation'
 import type { LeftKind } from './draft-of-score'
 import { MOST_NOTES, readingProblem, titleOf, type SongFileResult } from './song-of-music-xml'
 

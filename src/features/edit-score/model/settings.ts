@@ -7,7 +7,7 @@ import {
   type DraftNote,
   type DraftSection,
 } from '@/entities/piece'
-import { transposeChord, transposeNotes } from '@/shared/lib/arrangement'
+import { transposeChord, transposeNotes } from '@piano/music/arrangement'
 import {
   beatUnit,
   midi,
@@ -20,7 +20,7 @@ import {
   type Key,
   type SpelledNote,
   type TempoUnit,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 function moved(notes: readonly DraftNote[], from: Key, to: Key): DraftNote[] {
   return transposeNotes(notes, from.tonic, to.tonic).map((n) => {

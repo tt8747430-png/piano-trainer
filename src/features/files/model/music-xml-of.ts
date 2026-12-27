@@ -28,7 +28,7 @@ import {
   type StaffId,
   type SwitchingPlayer,
   type TimedMusic,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { songFileData, writeSongFileData } from './app-data'
 import { draftMusic } from './draft-music'
 

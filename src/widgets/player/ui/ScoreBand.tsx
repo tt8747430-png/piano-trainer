@@ -14,7 +14,7 @@ import {
 import { setPlayback } from '@/features/preferences'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
 import { formatDecimal, useKeyName, useLocale } from '@/shared/i18n'
-import { transposition, TRANSPOSITION_RANGE, type Key, type SpelledNote } from '@/shared/lib/music'
+import { transposition, TRANSPOSITION_RANGE, type Key, type SpelledNote } from '@piano/music'
 import { cn } from '@piano/ui/lib'
 import { comboKeys, keysSaid, useShortcutsPlatform } from '@piano/ui/lib'
 import {

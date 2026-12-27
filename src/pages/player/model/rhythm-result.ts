@@ -1,6 +1,6 @@
 import type { PlayedRhythm, RunStep } from '@/entities/progress'
 import type { RhythmRun, TapVerdict } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 
 const HIT: ReadonlySet<TapVerdict> = new Set(['onTime', 'close'])
 

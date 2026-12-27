@@ -5,7 +5,7 @@ import {
   PLAYBACK_RANGE,
   type PlaybackMeasure,
   type PlaybackOptions,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 
 const inRange = (value: unknown, measure: PlaybackMeasure): number | undefined => {
   const { min, max, step, standard } = PLAYBACK_RANGE[measure]

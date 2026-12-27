@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { markedSections, readDraft } from '@/entities/piece'
-import { readPastedChart } from '@/shared/lib/arrangement'
+import { readPastedChart } from '@piano/music/arrangement'
 import { sectionHead, songOfPastedChart, soundingShift } from './song-of-pasted-chart'
 
 const GRACE = `title: Amazing Grace

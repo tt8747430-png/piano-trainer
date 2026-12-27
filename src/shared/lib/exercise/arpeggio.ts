@@ -1,4 +1,4 @@
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import {
   arpeggioFingering,
   fitInversion,
@@ -12,7 +12,7 @@ import {
   type Hand,
   type SpelledNote,
   upAndBack,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { fingered, inEighths, leftHandBelow, type Played } from './line'
 import { exercisePerformance } from './performance'
 

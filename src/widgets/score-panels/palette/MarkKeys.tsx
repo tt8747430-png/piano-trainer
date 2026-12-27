@@ -40,7 +40,7 @@ import {
   type Fermata,
   type Pedal,
   type SwingUnit,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { PaletteFormContext, RecentTools } from './palette-form'
 import { useNotesChosen } from './use-notes-chosen'
 import { CommandKey, KeyGrid, PaletteKey, PanelGroup, PopoverKey, SERIF_SIGN } from './palette-keys'

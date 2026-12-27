@@ -5,13 +5,7 @@ import {
   standardMidiFile,
   type TimedMidiEvent,
 } from '@/shared/lib'
-import {
-  beatsPerBar,
-  isCompound,
-  meterBeats,
-  TICKS_PER_BEAT,
-  timeSignature,
-} from '@/shared/lib/music'
+import { beatsPerBar, isCompound, meterBeats, TICKS_PER_BEAT, timeSignature } from '@piano/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 import type { Take } from './types'
 

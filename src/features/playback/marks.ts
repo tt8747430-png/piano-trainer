@@ -1,6 +1,6 @@
 import type { SongRange } from '@/shared/lib'
-import type { Performance, PerformanceNote } from '@/shared/lib/arrangement'
-import { keyboardRange, midi, type KeyRange, type Midi } from '@/shared/lib/music'
+import type { Performance, PerformanceNote } from '@piano/music/arrangement'
+import { keyboardRange, midi, type KeyRange, type Midi } from '@piano/music'
 import { isAudible, pedalSpanAt, type Audible } from '@/shared/lib/schedule'
 import type { KeyMark } from '@/shared/ui'
 import type { DiagramChord } from './chord-diagram'

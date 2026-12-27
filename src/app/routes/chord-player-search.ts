@@ -1,4 +1,4 @@
-import { keyParam } from '@/shared/lib/music'
+import { keyParam } from '@piano/music'
 import { CHORD_PANELS, type ChordPlayerView } from '@/widgets/player'
 import { readKey, readNumerals, routeSearch, type Raw } from './read-search'
 

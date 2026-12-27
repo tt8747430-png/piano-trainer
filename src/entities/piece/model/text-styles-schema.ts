@@ -7,7 +7,7 @@ import {
   type CharacterStyle,
   type ParagraphStyle,
   type TextStyles,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 
 const styleId = (kind: 'paragraph' | 'character') =>
   v.pipe(v.string(), v.regex(new RegExp(`^${kind}\\.[a-z0-9][a-z0-9.-]{0,47}$`)))

@@ -6,8 +6,8 @@ import {
   noteFromParam,
   type NoteParam,
   type ReferenceInterval,
-} from '@/shared/lib/music'
-import { notate } from '@/shared/lib/notation'
+} from '@piano/music'
+import { notate } from '@piano/music/notation'
 import { INTERVAL_WAYS, intervalSounds, type IntervalWay } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { PlayButton } from '@piano/ui'

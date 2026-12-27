@@ -18,8 +18,8 @@ import {
   type Key,
   type Meter,
   type TempoUnit,
-} from '@/shared/lib/music'
-import type { NoteRange } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { NoteRange } from '@piano/music/notation'
 import instruments from './data/instruments.json'
 
 const FAMILIES = ['keyboards', 'woodwinds', 'plucked', 'voices', 'strings'] as const

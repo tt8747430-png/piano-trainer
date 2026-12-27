@@ -10,7 +10,7 @@ import {
   type Piece,
   type PieceMusic,
 } from '@/entities/piece'
-import { notate, scoreToMei, type Score } from '@/shared/lib/notation'
+import { notate, scoreToMei, type Score } from '@piano/music/notation'
 import { draftMusic } from './draft-music'
 
 const WORDS: LayoutWords = {

@@ -17,7 +17,7 @@ import {
   type Dynamic,
   type DynamicQualifier,
   type TypedDynamicLine,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { useMarkDispatch } from '../model/use-mark-dispatch'
 import { useFieldText } from '../model/use-field-text'
 import { useWriteOnLeave } from '../model/use-write-on-leave'

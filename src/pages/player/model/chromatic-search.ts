@@ -13,7 +13,7 @@ import {
   type ChromaticChords,
   type ChromaticDirection,
 } from '@/features/playback'
-import { noteFromParam, type NoteParam } from '@/shared/lib/music'
+import { noteFromParam, type NoteParam } from '@piano/music'
 import type { FigureChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'

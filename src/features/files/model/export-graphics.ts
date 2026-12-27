@@ -26,7 +26,7 @@ import {
   type HeadCredits,
   type StaffLabels,
   type TimedMusic,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { writePdf, type PdfPage } from '@/shared/lib/pdf'
 import { writeZip } from '@/shared/lib/zip'
 import { pageGraphics } from '@/shared/ui/score'

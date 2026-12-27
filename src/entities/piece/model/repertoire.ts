@@ -1,4 +1,4 @@
-import { pitchClassOf } from '@/shared/lib/music'
+import { pitchClassOf } from '@piano/music'
 import { barTicksOf } from './chart'
 import { entryById, selectVersion, versionableEntry } from './selectors'
 import type { Songs } from './songs'

@@ -1,6 +1,6 @@
 import type { EditorAction, EditorState, MarkRef } from '@/features/edit-score'
 import { layerStaff } from '@/entities/piece'
-import { markIdsAt } from '@/shared/lib/notation'
+import { markIdsAt } from '@piano/music/notation'
 
 const HALF_SPACE = 90
 

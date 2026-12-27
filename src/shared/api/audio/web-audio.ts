@@ -1,5 +1,5 @@
 import { hasFinePointer } from '@/shared/lib/pointers'
-import type { KeyboardSound, Midi } from '@/shared/lib/music'
+import type { KeyboardSound, Midi } from '@piano/music'
 import { pageTicker, steadyTicker, type Ticker } from '@/shared/lib/ticker'
 import {
   SOFT_GAIN,

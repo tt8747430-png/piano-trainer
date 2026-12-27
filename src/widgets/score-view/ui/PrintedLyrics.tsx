@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from 'react'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { RaisedSymbol } from '@/shared/ui'
 import { lyricLines, shownLines } from '../model/lyric-lines'
 import { LineSegments } from './LineSegments'

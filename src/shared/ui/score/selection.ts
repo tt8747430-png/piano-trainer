@@ -1,5 +1,5 @@
-import type { Midi, Tick } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { Midi, Tick } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import { leftAt, xAtTick, type Extent, type ScoreLayout } from './layout'
 
 export const MARK = { reach: 0.5, pad: 0.3, lead: 0.5, inset: 0.4 } as const

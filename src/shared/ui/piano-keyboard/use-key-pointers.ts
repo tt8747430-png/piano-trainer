@@ -7,7 +7,7 @@ import {
   type RefObject,
 } from 'react'
 import { keyAt, PIANO_LAYOUT, usePresses, type Swipe } from '@/shared/lib'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 
 const NO_POINTER = -1
 const SWIPE_START = 10

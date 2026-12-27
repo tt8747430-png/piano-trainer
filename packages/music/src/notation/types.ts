@@ -1,0 +1,299 @@
+import type { MarkPlaces, Moves } from './moves'
+import type {
+  Accidental,
+  NoteVoice,
+  BarMarks,
+  ChordLook,
+  ChordRole,
+  Clef,
+  Finger,
+  Hand,
+  BarClefs,
+  Key,
+  Meter,
+  Midi,
+  NoteLyrics,
+  NoteMarks,
+  PedalEvent,
+  SpelledNote,
+  Tick,
+  TimeSignature,
+  TempoUnit,
+  OtherVoice,
+  PlacedRest,
+  PlacedSpan,
+  Span,
+  Crossing,
+} from '@piano/music'
+
+export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128
+
+export interface Tuplet {
+  readonly num: number
+  readonly numbase: number
+}
+
+export interface Duration {
+  readonly value: NoteValue
+  readonly dots: 0 | 1 | 2 | 3 | 4
+  readonly tuplet?: Tuplet
+}
+
+export interface TimedNote {
+  readonly midi: Midi
+  readonly spelled: SpelledNote
+  readonly hand: Hand | 'staff'
+  readonly staff?: number
+  readonly startTick: Tick
+  readonly durationTicks: Tick
+  readonly finger?: Finger
+  readonly role?: ChordRole
+  readonly marks?: NoteMarks
+  readonly lyrics?: NoteLyrics
+  readonly voice?: OtherVoice
+  readonly cross?: Crossing
+  readonly courtesy?: true
+}
+
+export interface TimedMusic {
+  readonly key: Key
+  readonly meter: Meter
+  readonly timeSymbol?: true
+  readonly timeHidden?: true
+  readonly plain?: true
+  readonly tempoUnit?: TempoUnit
+  readonly tempoText?: string
+  readonly tempoTo?: number
+  readonly bars: readonly (BarMarks & {
+    readonly tempo?: number
+    readonly startTick: Tick
+    readonly beats: number
+    readonly split?: true
+    readonly key?: Key
+    readonly meter?: Meter
+    readonly grouping?: readonly number[]
+    readonly clefs?: BarClefs
+    readonly places?: MarkPlaces
+    readonly heading?: string
+  })[]
+  readonly notes: readonly TimedNote[]
+  readonly ossia?: readonly TimedNote[]
+  readonly spans?: readonly PlacedSpan[]
+  readonly ossiaSpans?: readonly PlacedSpan[]
+  readonly rests?: readonly PlacedRest[]
+  readonly chords: readonly {
+    readonly startTick: Tick
+    readonly symbol: string
+    readonly look?: ChordLook
+  }[]
+  readonly pedal?: readonly PedalEvent[]
+  readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
+  readonly piano?: boolean
+  readonly continued?: boolean
+}
+
+export interface WrittenNote {
+  readonly midi: Midi
+  readonly spelled: SpelledNote
+  readonly octave: number
+  readonly accidental: Accidental | null
+  readonly tie: boolean
+  readonly finger?: Finger
+  readonly fingerTo?: Finger
+  readonly fingerMarked?: true
+  readonly cross?: Crossing
+  readonly continues?: true
+  readonly courtesy?: true
+  readonly reminder?: true
+  readonly uncautioned?: true
+  readonly role?: ChordRole
+  readonly into?: Tick
+}
+
+interface InTuplet {
+  readonly tupletAt?: Tick
+}
+
+export interface NotesEvent extends InTuplet {
+  readonly kind: 'notes'
+  readonly tick: Tick
+  readonly duration: Duration
+  readonly notes: readonly WrittenNote[]
+  readonly marks?: NoteMarks
+  readonly lyrics?: NoteLyrics
+}
+
+export interface RestEvent extends InTuplet {
+  readonly kind: 'rest'
+  readonly tick: Tick
+  readonly duration: Duration
+  readonly hidden: boolean
+  readonly consolidated?: true
+  readonly marks?: NoteMarks
+}
+
+export type ScoreEvent = NotesEvent | RestEvent
+
+export type Stem = 'auto' | 'up' | 'down'
+
+export interface ScoreVoice {
+  readonly events: readonly ScoreEvent[]
+  readonly stem: Stem
+  readonly voice?: OtherVoice
+  readonly lyrics?: 'above' | 'below'
+}
+
+export type SingleStaff = `staff${number}`
+export const PIANO_STAVES = ['treble', 'bass'] as const
+type PianoStaff = (typeof PIANO_STAVES)[number]
+export type StaffId = SingleStaff | PianoStaff
+export const singleStaff = (place: number): SingleStaff => `staff${place}`
+export const isSingleStaff = (staff: string): staff is SingleStaff => /^staff\d+$/.test(staff)
+export const staffPlace = (staff: SingleStaff): number => Number(staff.slice('staff'.length))
+export const crossedStaff = (staff: StaffId, cross: Crossing): StaffId =>
+  isSingleStaff(staff)
+    ? singleStaff(staffPlace(staff) + (cross === 'below' ? 1 : -1))
+    : staff === 'treble'
+      ? 'bass'
+      : 'treble'
+export const isStaffId = (value: unknown): value is StaffId =>
+  typeof value === 'string' && (isSingleStaff(value) || value === 'treble' || value === 'bass')
+export const clefOf = (staff: StaffId): Clef => (staff === 'bass' ? 'bass' : 'treble')
+export const clefIn = (measure: Pick<Measure, 'clefs'>, staff: StaffId): Clef =>
+  measure.clefs?.[staff] ?? clefOf(staff)
+
+interface ChordMark {
+  readonly tick: Tick
+  readonly symbol: string
+  readonly look?: ChordLook
+}
+
+export type Transpositions = Readonly<Partial<Record<SingleStaff, number>>>
+
+export interface Measure extends BarMarks {
+  readonly tempo?: number
+  readonly startTick: Tick
+  readonly ticks: Tick
+  readonly time: TimeSignature
+  readonly irregular?: true
+  readonly key?: Key
+  readonly clefs?: Readonly<Partial<Record<StaffId, Clef>>>
+  readonly transpositions?: Transpositions
+  readonly staves: StaffVoices
+  readonly ossia?: Partial<StaffVoices>
+  readonly chords: readonly ChordMark[]
+  readonly pedal?: readonly PedalEvent[]
+  readonly drawn?: DrawnAs
+  readonly places?: MarkPlaces
+  readonly labels?: readonly MeasureLabel[]
+  readonly heading?: string
+}
+
+export interface SwitchedInstrument {
+  readonly staves: readonly SingleStaff[]
+  readonly name: string
+  readonly warning: string
+}
+
+export interface SwitchingPlayer {
+  readonly instruments: readonly SwitchedInstrument[]
+}
+
+export interface DividedStaff {
+  readonly staff: SingleStaff
+  readonly staves: readonly SingleStaff[]
+  readonly changes: readonly { readonly bar: number; readonly parts: number }[]
+}
+
+export interface DivisiWords {
+  readonly divisi: string
+  readonly unison: string
+}
+
+export type ChangeLabelKind = 'instrument' | 'warning' | 'divisi' | 'unison' | 'cue'
+
+export interface MeasureLabel {
+  readonly staff: StaffId
+  readonly tick: Tick
+  readonly text: string
+  readonly kind: ChangeLabelKind
+}
+
+export type DrawnAs = 'repeat' | 'repeat2' | 'repeat4' | 'rest' | 'restOn'
+
+export type StaffVoices = Readonly<Record<PianoStaff, readonly ScoreVoice[]>> &
+  Readonly<Partial<Record<SingleStaff, readonly ScoreVoice[]>>>
+
+export type Condensed = readonly (readonly SingleStaff[])[]
+
+export type ScoreSpan = Span & { readonly staff: StaffId }
+
+export interface Cue {
+  readonly staff: SingleStaff
+  readonly from: SingleStaff
+  readonly first: number
+  readonly last: number
+}
+
+export type NamedCue = Cue & { readonly name?: string }
+
+export interface NotationLayout {
+  readonly cues?: readonly NamedCue[]
+  readonly staves?: readonly StaffId[]
+  readonly pitch?: 'concert' | 'written'
+  readonly multiRests?: boolean
+  readonly chords?: boolean
+  readonly answersHidden?: true
+  readonly condensed?: Condensed
+  readonly switching?: readonly SwitchingPlayer[]
+  readonly divided?: readonly DividedStaff[]
+  readonly divisiWords?: DivisiWords
+  readonly voices?: Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
+  readonly stems?: VoiceStems
+  readonly voiceRests?: 'shown' | 'hidden'
+  readonly syncopations?: Syncopations
+  readonly moves?: Moves
+}
+
+export const SYNCOPATIONS = ['simple', 'atBeats'] as const
+export type Syncopations = (typeof SYNCOPATIONS)[number]
+
+export type VoiceStems = Readonly<Partial<Record<NoteVoice, 'up' | 'down'>>>
+
+export const instrumentTransposition = (
+  score: Score,
+  measure: Pick<Measure, 'transpositions'>,
+  staff: StaffId,
+): number =>
+  isSingleStaff(staff)
+    ? (measure.transpositions?.[staff] ?? score.transposed?.[staff] ?? score.concert?.[staff] ?? 0)
+    : 0
+
+export const writtenTransposition = (
+  score: Score,
+  measure: Pick<Measure, 'transpositions'>,
+  staff: StaffId,
+): number => (score.concert ? 0 : instrumentTransposition(score, measure, staff))
+
+export const WHOLE_SCORE: NotationLayout = {}
+
+export interface Score {
+  readonly key: Key
+  readonly meter: Meter
+  readonly timeSymbol?: true
+  readonly timeHidden?: true
+  readonly plain?: true
+  readonly tempoUnit?: TempoUnit
+  readonly tempoText?: string
+  readonly tempoTo?: number
+  readonly staves: readonly StaffId[]
+  readonly transposed?: Transpositions
+  readonly concert?: Transpositions
+  readonly measures: readonly Measure[]
+  readonly pickup?: true
+  readonly condensed?: Readonly<Partial<Record<SingleStaff, readonly SingleStaff[]>>>
+  readonly optimize?: true
+  readonly spans?: readonly ScoreSpan[]
+  readonly ossiaSpans?: readonly ScoreSpan[]
+  readonly answersHidden?: true
+}

@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN } from '@/shared/lib'
 import { SLOT_HOOK } from '@piano/ui/lib'
-import { fontFamily, PAGE_TOKEN, pageNumbered, type FrameText } from '@/shared/lib/notation'
+import { fontFamily, PAGE_TOKEN, pageNumbered, type FrameText } from '@piano/music/notation'
 
 const A4_MM = 210
 const PX_PER_MM = PAGE.width / A4_MM

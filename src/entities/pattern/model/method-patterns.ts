@@ -1,6 +1,6 @@
 import type { LocalText } from '@/shared/i18n'
 import { perContentRevision } from '@/shared/api/content'
-import type { Pattern } from '@/shared/lib/arrangement'
+import type { Pattern } from '@piano/music/arrangement'
 import { catalogPatterns, requirePattern } from './patterns'
 import { patternEntries } from './groups'
 import type { PatternId } from './types'

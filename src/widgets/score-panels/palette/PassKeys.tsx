@@ -8,7 +8,7 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { NOTE_VELOCITY, PLAY_PASSES, type PlayPass } from '@/shared/lib/music'
+import { NOTE_VELOCITY, PLAY_PASSES, type PlayPass } from '@piano/music'
 import { Button } from '@piano/ui/primitives/button'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'

@@ -6,7 +6,7 @@ import {
   type ChordQuality,
   type Key,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export const JAM_FAMILIES = ['triads', 'sevenths', 'ninths', 'sus'] as const
 export type JamFamily = (typeof JAM_FAMILIES)[number]

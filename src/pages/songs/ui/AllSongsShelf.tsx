@@ -4,7 +4,7 @@ import { entryTitles, factsOf, PieceLink, useRepertoire, type Entry } from '@/en
 import { useProgress, isLearned } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { useLocale } from '@/shared/i18n'
-import { printedBarNumber, barsCounted } from '@/shared/lib/music'
+import { printedBarNumber, barsCounted } from '@piano/music'
 import { Group, HeadingAction } from '@piano/ui'
 import { unbroken } from '@/shared/lib'
 import { PieceShelfCover } from '@/widgets/item-head'

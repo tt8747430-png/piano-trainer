@@ -2,7 +2,7 @@ import { bundledContent, contentOfKind, perContentRevision } from '@/shared/api/
 import { groupName, groupsOf } from '@/entities/group/@x/progression-library'
 import type { LocalText } from '@/shared/i18n/local-text'
 import { inContentOrder } from '@/shared/lib'
-import { numeralsLine, numeralsParam, parseNumerals, type Numeral } from '@/shared/lib/music'
+import { numeralsLine, numeralsParam, parseNumerals, type Numeral } from '@piano/music'
 import {
   parseProgression,
   type CatalogProgression,

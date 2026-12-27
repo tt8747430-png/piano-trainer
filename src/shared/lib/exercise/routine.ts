@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import type { Hand, NoteMarks, PlacedSpan, ScaleKind, SpelledNote } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import type { Hand, NoteMarks, PlacedSpan, ScaleKind, SpelledNote } from '@piano/music'
 import type { Played } from './line'
 import { inEighths } from './line'
 import type { LineNote } from './performance'

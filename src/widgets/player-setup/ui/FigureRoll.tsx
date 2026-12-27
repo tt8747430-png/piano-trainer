@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { Figure } from '@/shared/lib/arrangement'
+import type { Figure } from '@piano/music/arrangement'
 import { cn } from '@piano/ui/lib'
 import { figureRoll } from '../model/figure-roll'
 

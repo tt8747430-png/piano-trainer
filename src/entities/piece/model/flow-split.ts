@@ -1,4 +1,4 @@
-import { spanAt, type Tick } from '@/shared/lib/music'
+import { spanAt, type Tick } from '@piano/music'
 import {
   readDraft,
   spanOf,

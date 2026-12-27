@@ -1,4 +1,4 @@
-import { TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import { TICKS_PER_BEAT, type Tick } from '@piano/music'
 
 export const EIGHTH: Tick = TICKS_PER_BEAT / 2
 export const QUARTER: Tick = TICKS_PER_BEAT

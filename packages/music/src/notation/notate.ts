@@ -1,0 +1,803 @@
+import { drawnAs } from './drawn'
+import {
+  type OtherVoice,
+  clefsInForce,
+  HOME_CLEF,
+  type Clef,
+  type ClefsInForce,
+  barMarksOf,
+  beatsBefore,
+  isSplitBar,
+  beatsPerBar,
+  beatsToTicks,
+  opensOnPickup,
+  midi,
+  NOTE_VOICES,
+  timeSignature,
+  voiceField,
+  voiceOf,
+  voiceStem,
+  transposedKey,
+  transposeNote,
+  writtenOctave,
+  writtenShift,
+  type NoteLyrics,
+  type NoteMarks,
+  type Key,
+  type Meter,
+  type PedalEvent,
+  type PlacedSpan,
+  type RestMarks,
+  type Tick,
+  type Accidental,
+} from '@piano/music'
+import { printedAccidentals } from './accidentals'
+import {
+  spellRests,
+  spellSpan,
+  voiceGrid,
+  type Span,
+  type VoiceGrid,
+  syncopatesBar,
+} from './rhythm'
+import type {
+  Condensed,
+  Measure,
+  Syncopations,
+  NotesEvent,
+  RestEvent,
+  ScoreEvent,
+  Score,
+  ScoreSpan,
+  NotationLayout,
+  ScoreVoice,
+  SingleStaff,
+  StaffId,
+  StaffVoices,
+  TimedMusic,
+  TimedNote,
+  WrittenNote,
+} from './types'
+import {
+  clefOf,
+  isSingleStaff,
+  PIANO_STAVES,
+  singleStaff,
+  staffPlace,
+  WHOLE_SCORE,
+  type VoiceStems,
+  crossedStaff,
+  isStaffId,
+} from './types'
+import { condensedMusic } from './condense'
+import { cuedMusic, cueLabels } from './cues'
+import { dividedStaves, switchedMusic } from './instrument-changes'
+import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
+import { musicMoved } from './music-moved'
+
+interface Bar {
+  readonly start: Tick
+  readonly ticks: Tick
+  readonly from: Tick
+  readonly meter: Meter
+  readonly key: Key
+  readonly syncopations: Syncopations
+}
+
+interface Draft extends Omit<WrittenNote, 'accidental'> {
+  readonly continued: boolean
+}
+interface DraftEvent extends Omit<NotesEvent, 'notes'> {
+  readonly notes: readonly Draft[]
+}
+interface DraftVoice {
+  readonly events: readonly (DraftEvent | RestEvent)[]
+  readonly stem: ScoreVoice['stem']
+  readonly voice?: ScoreVoice['voice']
+}
+
+export const staffOf = ({ hand, staff }: Pick<TimedNote, 'hand' | 'staff'>): StaffId =>
+  hand === 'staff' ? singleStaff(staff ?? 0) : hand === 'lh' ? 'bass' : 'treble'
+
+const heldKey = (staff: StaffId, key: number) => `${staff} ${key}`
+
+function barChords(
+  notes: readonly TimedNote[],
+  bar: Bar,
+  tiedOn: ReadonlySet<string>,
+  echoed: ReadonlySet<NoteLyrics>,
+): ReadonlyMap<StaffId, BarChord[]> {
+  const opens = bar.start + bar.from
+  const end = bar.start + bar.ticks
+  const groups = new Map<string, { staff: StaffId; chord: BarChord }>()
+  for (const n of notes) {
+    const noteEnd = n.startTick + n.durationTicks
+    if (n.startTick >= end || noteEnd <= opens) continue
+    const start = Math.max(n.startTick, opens) - bar.start
+    const stop = Math.min(noteEnd, end) - bar.start
+    const staff = staffOf(n)
+    const tiedFrom = n.startTick < opens && tiedOn.has(heldKey(staff, n.midi))
+    const written: BarNote = {
+      midi: n.midi,
+      spelled: n.spelled,
+      tiedFrom,
+      tiedTo: noteEnd > end,
+      start: n.startTick,
+      ...(n.finger ? { finger: n.finger } : {}),
+      ...(n.cross ? { cross: n.cross } : {}),
+      ...(n.courtesy ? { courtesy: true } : {}),
+      ...(n.role ? { role: n.role } : {}),
+      ...(n.marks ? { marks: n.marks } : {}),
+      ...(n.lyrics && !(n.hand !== 'staff' && echoed.has(n.lyrics)) ? { lyrics: n.lyrics } : {}),
+    }
+    const id = `${staff} ${start} ${stop} ${n.voice ?? 1}`
+    const group = groups.get(id)
+    if (!group) {
+      groups.set(id, {
+        staff,
+        chord: { start, end: stop, notes: [written], ...(n.voice ? { voice: n.voice } : {}) },
+      })
+    } else if (!group.chord.notes.some((other) => other.midi === n.midi)) {
+      group.chord = {
+        ...group.chord,
+        notes: [...group.chord.notes, written].sort((a, b) => a.midi - b.midi),
+      }
+    }
+  }
+  const staves = new Map<StaffId, BarChord[]>()
+  for (const { staff, chord } of groups.values())
+    staves.set(staff, [...(staves.get(staff) ?? []), chord])
+  return staves
+}
+
+function inTuplet(grid: VoiceGrid, bar: Bar, tick: Tick): { tupletAt?: Tick } {
+  const tuplet = grid.tupletAt(tick)
+  return tuplet ? { tupletAt: bar.start + tuplet.start } : {}
+}
+
+const hides = ({ startTick, durationTicks, marks }: RestMarks, tick: Tick) =>
+  (marks.hidden?.includes('rest') ?? false) && startTick <= tick && tick < startTick + durationTicks
+
+function rests(
+  span: Span,
+  bar: Bar,
+  grid: VoiceGrid,
+  hidden: boolean,
+  marked: readonly RestMarks[] = [],
+): RestEvent[] {
+  const cuts = marked
+    .map((rest) => rest.startTick - bar.start)
+    .filter((tick) => tick > span.start && tick < span.end)
+  const edges = [...new Set([span.start, ...cuts, span.end])].sort((a, b) => a - b)
+  return edges.slice(1).flatMap((end, i) =>
+    spellRests(
+      { start: edges[i] ?? span.start, end },
+      { meter: bar.meter, barTicks: bar.ticks, grid },
+    ).map((piece): RestEvent => {
+      const tick = bar.start + piece.tick
+      const marks = marked.find((rest) => rest.startTick === tick)?.marks
+      return {
+        kind: 'rest',
+        tick,
+        duration: piece.duration,
+        ...inTuplet(grid, bar, piece.tick),
+        hidden: hidden || marked.some((rest) => hides(rest, tick)),
+        ...(marks ? { marks } : {}),
+      }
+    }),
+  )
+}
+
+const LOOK_KEYS = ['head', 'ink', 'stem', 'cue', 'slash', 'noHead'] as const
+
+function pieceMarks(notes: readonly BarNote[], first: boolean): NoteMarks | null {
+  const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
+  for (const n of notes) {
+    if (!n.marks) continue
+    const { octave, bracket, articulations, hidden, answers, offset, ...rest } = n.marks
+    if (octave) marks.octave ??= octave
+    if (bracket) marks.bracket ??= bracket
+    if (first && !n.tiedFrom) {
+      const had = new Map(Object.entries(marks))
+      for (const [key, value] of Object.entries(rest)) {
+        if (had.get(key) === undefined) Object.assign(marks, { [key]: value })
+      }
+      if (articulations)
+        marks.articulations = [...new Set([...(marks.articulations ?? []), ...articulations])]
+    } else
+      for (const key of LOOK_KEYS)
+        if (marks[key] === undefined && rest[key] !== undefined)
+          Object.assign(marks, { [key]: rest[key] })
+    if (hidden) marks.hidden = [...new Set([...(marks.hidden ?? []), ...hidden])]
+    if (answers) marks.answers = [...new Set([...(marks.answers ?? []), ...answers])]
+    if (offset) marks.offset = { ...offset, ...marks.offset }
+  }
+  return Object.keys(marks).length > 0 ? marks : null
+}
+
+const pieceLyrics = (notes: readonly BarNote[], first: boolean): NoteLyrics | null =>
+  (first ? notes.find((n) => n.lyrics && !n.tiedFrom)?.lyrics : undefined) ?? null
+
+function writeVoice(
+  voice: VoiceChords,
+  bar: Bar,
+  second: boolean,
+  marked: readonly RestMarks[],
+): DraftVoice {
+  const grid = voiceGrid(voice.chords, bar.meter, bar.ticks)
+  const events: (DraftEvent | RestEvent)[] = []
+  let at = bar.from
+  for (const chord of voice.chords) {
+    const start = grid.place(chord.start)
+    const end = grid.place(chord.end)
+    if (start >= end) continue
+    if (start > at) events.push(...rests({ start: at, end: start }, bar, grid, second, marked))
+    const pieces = spellSpan(
+      { start, end },
+      {
+        meter: bar.meter,
+        barTicks: bar.ticks,
+        grid,
+        forced:
+          chord.notes.some((n) => n.marks?.forced) ||
+          (bar.syncopations === 'simple' &&
+            syncopatesBar({ start, end }, voice.chords, bar.meter, bar.ticks)),
+        syncopations: bar.syncopations,
+      },
+    )
+    pieces.forEach((piece, i) => {
+      const last = i === pieces.length - 1
+      const marks = pieceMarks(chord.notes, i === 0)
+      const lyrics = pieceLyrics(chord.notes, i === 0)
+      events.push({
+        kind: 'notes',
+        tick: bar.start + piece.tick,
+        duration: piece.duration,
+        ...inTuplet(grid, bar, piece.tick),
+        ...(marks ? { marks } : {}),
+        ...(lyrics ? { lyrics } : {}),
+        notes: chord.notes.map((n) => ({
+          midi: n.midi,
+          spelled: n.spelled,
+          octave: writtenOctave(n.midi, n.spelled) + writtenShift(n.marks) / 12,
+          tie: !last || n.tiedTo,
+          continued: i > 0 || n.tiedFrom,
+          ...(bar.start + piece.tick > n.start ? { into: bar.start + piece.tick - n.start } : {}),
+          ...(n.finger && i === 0 && !n.tiedFrom ? { finger: n.finger } : {}),
+          ...(n.finger && n.marks?.fingerTo && i === 0 && !n.tiedFrom
+            ? { fingerTo: n.marks.fingerTo }
+            : {}),
+          ...(n.cross ? { cross: n.cross } : {}),
+          ...(n.courtesy && i === 0 && !n.tiedFrom ? { courtesy: true } : {}),
+          ...(n.marks?.uncautioned ? { uncautioned: true } : {}),
+          ...(n.role ? { role: n.role } : {}),
+        })),
+      })
+    })
+    at = end
+  }
+  if (at < bar.ticks)
+    events.push(...rests({ start: at, end: bar.ticks }, bar, grid, second, marked))
+  return { events, stem: voice.stem, ...(voice.voice ? { voice: voice.voice } : {}) }
+}
+
+function crossedAccidentals(staves: StaffVoices, keyOf: (staff: StaffId) => Key): StaffVoices {
+  const ids = Object.keys(staves).filter((id): id is StaffId => isStaffId(id))
+  const crossed = ids.some((id) =>
+    staves[id]?.some((voice) =>
+      voice.events.some((event) => event.kind === 'notes' && event.notes.some((n) => n.cross)),
+    ),
+  )
+  if (!crossed) return staves
+  const placed = ids.flatMap((id) =>
+    (staves[id] ?? []).flatMap((voice, v) =>
+      voice.events.flatMap((event, e) =>
+        event.kind === 'notes'
+          ? event.notes.map((note, i) => ({
+              key: `${id} ${v} ${e} ${i}`,
+              drawnOn: note.cross ? crossedStaff(id, note.cross) : id,
+              tick: event.tick,
+              note,
+            }))
+          : [],
+      ),
+    ),
+  )
+  const accidentalOf = new Map<string, Accidental | null>()
+  for (const target of ids) {
+    const drawn = placed.filter((each) => each.drawnOn === target).sort((a, b) => a.tick - b.tick)
+    const printed = printedAccidentals(
+      drawn.map(({ note }) => ({
+        spelled: note.spelled,
+        octave: note.octave,
+        continued: note.continues === true,
+        ...(note.courtesy ? { courtesy: note.courtesy } : {}),
+      })),
+      keyOf(target),
+    )
+    drawn.forEach((each, at) => accidentalOf.set(each.key, printed[at] ?? null))
+  }
+  const rewritten = (id: StaffId): ScoreVoice[] =>
+    (staves[id] ?? []).map((voice, v) => ({
+      ...voice,
+      events: voice.events.map((event, e) =>
+        event.kind === 'notes'
+          ? {
+              ...event,
+              notes: event.notes.map((note, i) => {
+                const accidental = accidentalOf.get(`${id} ${v} ${e} ${i}`)
+                return accidental === undefined ? note : { ...note, accidental }
+              }),
+            }
+          : event,
+      ),
+    }))
+  return {
+    ...Object.fromEntries(ids.map((id) => [id, rewritten(id)])),
+    treble: rewritten('treble'),
+    bass: rewritten('bass'),
+  }
+}
+
+function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] {
+  const drafts = voices
+    .flatMap((voice, v) =>
+      voice.events.flatMap((event, e) =>
+        event.kind === 'notes'
+          ? event.notes.map((draft, i) => ({ v, e, i, tick: event.tick, draft }))
+          : [],
+      ),
+    )
+    .sort((a, b) => a.tick - b.tick)
+  const printed = printedAccidentals(
+    drafts.map(({ draft }) => draft),
+    key,
+  )
+  const accidentalOf = new Map(
+    drafts.map(({ v, e, i }, index) => [`${v} ${e} ${i}`, printed[index] ?? null]),
+  )
+  return voices.map((voice, v) => ({
+    stem: voice.stem,
+    ...(voice.voice ? { voice: voice.voice } : {}),
+    events: voice.events.map((event, e) =>
+      event.kind === 'rest'
+        ? event
+        : {
+            ...event,
+            notes: event.notes.map((draft, i): WrittenNote => {
+              const accidental = accidentalOf.get(`${v} ${e} ${i}`) ?? null
+              return {
+                midi: draft.midi,
+                spelled: draft.spelled,
+                octave: draft.octave,
+                accidental,
+                tie: draft.tie,
+                ...(draft.finger ? { finger: draft.finger } : {}),
+                ...(draft.fingerTo ? { fingerTo: draft.fingerTo } : {}),
+                ...(draft.cross ? { cross: draft.cross } : {}),
+                ...(draft.continued ? { continues: true } : {}),
+                ...(draft.courtesy && accidental !== null ? { courtesy: true } : {}),
+                ...(draft.uncautioned ? { uncautioned: true } : {}),
+                ...(draft.role ? { role: draft.role } : {}),
+                ...(draft.into ? { into: draft.into } : {}),
+              }
+            }),
+          },
+    ),
+  }))
+}
+
+function writeStaff(
+  chords: readonly BarChord[],
+  bar: Bar,
+  marked: readonly RestMarks[] = [],
+): ScoreVoice[] {
+  const voices = separateVoices(chords)
+  const written = voices.some((voice) => voice.voice !== undefined)
+  const own = (voice: VoiceChords, index: number) =>
+    marked.filter((rest) => (written ? rest.voice === voice.voice : index === 0))
+  const drafts: DraftVoice[] =
+    voices.length === 0
+      ? [
+          {
+            events: rests(
+              { start: bar.from, end: bar.ticks },
+              bar,
+              voiceGrid([], bar.meter, bar.ticks),
+              false,
+              marked.filter((rest) => rest.voice === undefined),
+            ),
+            stem: 'auto',
+          },
+        ]
+      : voices.map((voice, index) =>
+          writeVoice(voice, bar, index > 0 && !written, own(voice, index)),
+        )
+  return consolidatedRests(withAccidentals(drafts, bar.key))
+}
+
+const isPlainRest = (event: ScoreEvent): event is RestEvent =>
+  event.kind === 'rest' && !event.hidden && event.marks === undefined
+
+function consolidatedRests(voices: ScoreVoice[]): ScoreVoice[] {
+  const [first, ...others] = voices
+  if (!first || others.length === 0) return voices
+  const resting = first.events.filter(isPlainRest)
+  const alike = (event: ScoreEvent) =>
+    isPlainRest(event) &&
+    resting.some(
+      (rest) =>
+        rest.tick === event.tick &&
+        rest.duration.value === event.duration.value &&
+        rest.duration.dots === event.duration.dots &&
+        rest.duration.tuplet === undefined &&
+        event.duration.tuplet === undefined,
+    )
+  return [
+    first,
+    ...others.map((voice) => ({
+      ...voice,
+      events: voice.events.map((event) =>
+        event.kind === 'rest' && alike(event) ? { ...event, consolidated: true as const } : event,
+      ),
+    })),
+  ]
+}
+
+const isSilent = (voice: ScoreVoice) => voice.events.every((event) => event.kind === 'rest')
+
+function condensedStaff(
+  voices: readonly ScoreVoice[],
+  players: number,
+  bar: Bar,
+  marked: readonly RestMarks[],
+): ScoreVoice[] {
+  if (voices.every(isSilent) && marked.length === 0) return writeStaff([], bar)
+  const grid = voiceGrid([], bar.meter, bar.ticks)
+  return NOTE_VOICES.slice(0, players).map((voice, at) => {
+    const found = voices.find((each) => voiceOf(each) === voice) ?? {
+      events: rests(
+        { start: bar.from, end: bar.ticks },
+        bar,
+        grid,
+        false,
+        marked.filter((rest) => voiceOf(rest) === voice),
+      ),
+      stem: voiceStem(voice),
+      ...voiceField(voice),
+    }
+    return { ...found, lyrics: at === 0 ? 'above' : 'below' }
+  })
+}
+
+const isCue = (voice: ScoreVoice): boolean =>
+  voice.events.some((event) => event.kind === 'notes') &&
+  voice.events.every((event) => event.kind !== 'notes' || event.marks?.cue === true)
+
+function restUnderCue(voices: ScoreVoice[], bar: Bar): ScoreVoice[] {
+  const [cue, ...others] = voices
+  if (!cue || others.length > 0 || cue.voice === undefined || !isCue(cue)) return voices
+  const { voice, ...above } = cue
+  const own = writeStaff([], bar).map((each): ScoreVoice => ({ ...each, stem: 'down', voice }))
+  return [{ ...above, stem: 'up' }, ...own]
+}
+
+const blankStaff = (bar: Bar): ScoreVoice[] => [
+  {
+    events: rests(
+      { start: bar.from, end: bar.ticks },
+      bar,
+      voiceGrid([], bar.meter, bar.ticks),
+      true,
+    ),
+    stem: 'auto',
+  },
+]
+
+function tiedOut(staves: StaffVoices, written: readonly StaffId[]): Set<string> {
+  const held = new Set<string>()
+  for (const id of written) {
+    for (const voice of staves[id] ?? []) {
+      const last = voice.events.at(-1)
+      if (last?.kind !== 'notes') continue
+      for (const written of last.notes) if (written.tie) held.add(heldKey(id, written.midi))
+    }
+  }
+  return held
+}
+
+function staffClefs(
+  clefs: ClefsInForce,
+  single: readonly { readonly clef: Clef }[],
+): Pick<Measure, 'clefs'> {
+  const changed: Partial<Record<StaffId, Clef>> = {}
+  single.forEach(({ clef }, place) => {
+    const staff = singleStaff(place)
+    const now = clefs[place] ?? clef
+    if (now !== clefOf(staff)) changed[staff] = now
+  })
+  if (clefs.rh !== clefOf('treble')) changed.treble = clefs.rh
+  if (clefs.lh !== clefOf('bass')) changed.bass = clefs.lh
+  return Object.keys(changed).length > 0 ? { clefs: changed } : {}
+}
+
+export function staffClefAt(music: TimedMusic, index: number, staff: StaffId): Clef {
+  if (isSingleStaff(staff)) {
+    const place = staffPlace(staff)
+    return clefsInForce(music.bars)[index]?.[place] ?? music.staves?.[place]?.clef ?? clefOf(staff)
+  }
+  const hand = staff === 'treble' ? 'rh' : 'lh'
+  return clefsInForce(music.bars)[index]?.[hand] ?? clefOf(staff)
+}
+
+function pedalIn(
+  pedal: readonly PedalEvent[] | undefined,
+  start: Tick,
+  ticks: Tick,
+  last: boolean,
+): { pedal?: PedalEvent[] } {
+  const own = (pedal ?? []).filter(
+    ({ tick }) => tick >= start && (tick < start + ticks || (last && tick === start + ticks)),
+  )
+  return own.length > 0 ? { pedal: own } : {}
+}
+
+function keyAt(music: TimedMusic, tick: Tick): Key {
+  let key = music.key
+  for (const bar of music.bars) {
+    if (bar.startTick > tick) break
+    if (bar.key) key = bar.key
+  }
+  return key
+}
+
+function writtenNotes(
+  music: TimedMusic,
+  shiftAt: (place: number, tick: Tick) => number,
+): readonly TimedNote[] {
+  return music.notes.map((n) => {
+    const shift = n.hand === 'staff' ? shiftAt(n.staff ?? 0, n.startTick) : 0
+    if (shift === 0) return n
+    const key = keyAt(music, n.startTick)
+    return {
+      ...n,
+      midi: midi(n.midi + shift),
+      spelled: transposeNote(n.spelled, key.tonic, transposedKey(key, shift).tonic, 2),
+    }
+  })
+}
+
+function condensedOf(groups: Condensed): ReadonlyMap<SingleStaff, readonly SingleStaff[]> {
+  return new Map(groups.flatMap(([first, ...rest]) => (first ? [[first, rest]] : [])))
+}
+
+function scoreSpans(
+  music: TimedMusic,
+  written: readonly StaffId[],
+): Pick<Score, 'spans' | 'ossiaSpans'> {
+  const first = music.bars[0]?.startTick ?? 0
+  const lastBar = music.bars.at(-1)
+  const end = lastBar ? lastBar.startTick + beatsToTicks(lastBar.beats) : first
+  const placed = (spans: readonly PlacedSpan[] | undefined): ScoreSpan[] =>
+    (spans ?? []).flatMap((span) => {
+      const staff = staffOf(span)
+      const { hand: _hand, staff: _place, ...own } = span
+      return written.includes(staff) && span.from >= first && span.to <= end
+        ? [{ ...own, staff }]
+        : []
+    })
+  const spans = placed(music.spans)
+  const ossiaSpans = placed(music.ossiaSpans)
+  return {
+    ...(spans.length > 0 ? { spans } : {}),
+    ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
+  }
+}
+
+function restsOfOthers(voices: ScoreVoice[], shown: NotationLayout['voiceRests']): ScoreVoice[] {
+  if (shown !== 'hidden') return voices
+  const [first, ...others] = voices
+  if (!first) return voices
+  return [
+    first,
+    ...others.map((voice) => ({
+      ...voice,
+      events: voice.events.map((event) =>
+        event.kind === 'rest' && event.marks === undefined ? { ...event, hidden: true } : event,
+      ),
+    })),
+  ]
+}
+
+function stemmed(voices: ScoreVoice[], stems: VoiceStems | undefined): ScoreVoice[] {
+  if (!stems) return voices
+  return voices.map((voice) => {
+    const set = stems[voiceOf(voice)]
+    return voice.stem === 'auto' || set === undefined ? voice : { ...voice, stem: set }
+  })
+}
+
+function voicesShown(music: TimedMusic, voices: NotationLayout['voices']): TimedMusic {
+  if (!voices) return music
+  const shown = (part: Pick<TimedNote, 'hand' | 'staff'> & { readonly voice?: OtherVoice }) =>
+    voices[staffOf(part)]?.includes(voiceOf(part)) ?? true
+  return {
+    ...music,
+    notes: music.notes.filter(shown),
+    ...(music.rests ? { rests: music.rests.filter(shown) } : {}),
+    ...(music.spans ? { spans: music.spans.filter(shown) } : {}),
+  }
+}
+
+export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE): Score {
+  const cues = layout.cues ?? []
+  const shownMusic = voicesShown(musicMoved(whole, layout.moves), layout.voices)
+  const switching = switchedMusic(cuedMusic(shownMusic, cues), layout.switching ?? [])
+  const condensing = condensedMusic(switching.music, layout.condensed ?? [])
+  const music = condensing.music
+  const condensed = condensedOf(condensing.groups)
+  const absorbed = new Set([
+    ...condensing.groups.flatMap((group) => group.slice(1)),
+    ...[...switching.absorbed].map(singleStaff),
+  ])
+  const divided = dividedStaves(music, layout.divided ?? [], layout.divisiWords)
+  const labels = [...switching.labels, ...divided.labels, ...cueLabels(shownMusic, cues)]
+  const single = music.staves ?? []
+  const shifts = single.map(({ transposition }) =>
+    layout.pitch === 'concert' ? 0 : (transposition ?? 0),
+  )
+  const changing = layout.pitch === 'concert' ? null : switching.transpositions
+  const shiftIn = (place: number, bar: number) => changing?.get(place)?.[bar] ?? shifts[place] ?? 0
+  const shiftAt = (place: number, tick: Tick) =>
+    changing?.has(place)
+      ? shiftIn(
+          place,
+          music.bars.findLastIndex((bar) => bar.startTick <= tick),
+        )
+      : (shifts[place] ?? 0)
+  const notes = writtenNotes(music, shiftAt)
+  const ossia = writtenNotes({ ...music, notes: music.ossia ?? [] }, shiftAt)
+  const shown = layout.staves
+  const written: readonly StaffId[] = [
+    ...single.map((_, place) => singleStaff(place)),
+    ...(music.piano === false ? [] : PIANO_STAVES),
+  ].filter(
+    (id) => !(isSingleStaff(id) && absorbed.has(id)) && (shown === undefined || shown.includes(id)),
+  )
+  const echoed = new Set(
+    music.notes.flatMap((n) =>
+      n.hand === 'staff' && n.lyrics && written.includes(staffOf(n)) ? [n.lyrics] : [],
+    ),
+  )
+  let tiedOn = new Set<string>()
+  let ossiaTiedOn = new Set<string>()
+  const clefs = clefsInForce(music.bars)
+  const measures = music.bars.map((placed, index): Measure => {
+    const shiftOf = (id: StaffId) => (isSingleStaff(id) ? shiftIn(staffPlace(id), index) : 0)
+    const meter = placed.meter ?? music.meter
+    const before = music.continued && index === 0 ? 0 : beatsBefore(music.bars, index, music.meter)
+    const split = before > 0 || isSplitBar(music.bars, index, music.meter)
+    const from = beatsToTicks(before)
+    const ticks = beatsToTicks(placed.beats)
+    const bar: Bar = {
+      start: placed.startTick - from,
+      ticks: from + ticks,
+      from,
+      meter,
+      key: placed.key ?? music.key,
+      syncopations: layout.syncopations ?? 'simple',
+    }
+    const chords = barChords(notes, bar, tiedOn, echoed)
+    const staff = (id: StaffId): ScoreVoice[] => {
+      if (!written.includes(id)) return []
+      if (isSingleStaff(id) && divided.blank.get(index)?.includes(id)) return blankStaff(bar)
+      const keyed = { ...bar, key: transposedKey(bar.key, shiftOf(id)) }
+      const marked = (music.rests ?? []).filter(
+        (rest) =>
+          staffOf(rest) === id &&
+          rest.startTick >= placed.startTick &&
+          rest.startTick < placed.startTick + ticks,
+      )
+      const voices = restUnderCue(writeStaff(chords.get(id) ?? [], keyed, marked), keyed)
+      const others = isSingleStaff(id) ? condensed.get(id) : undefined
+      return restsOfOthers(
+        stemmed(
+          others ? condensedStaff(voices, others.length + 1, keyed, marked) : voices,
+          layout.stems,
+        ),
+        layout.voiceRests,
+      )
+    }
+    const staves: StaffVoices = crossedAccidentals(
+      {
+        ...Object.fromEntries(written.map((id) => [id, staff(id)])),
+        treble: staff('treble'),
+        bass: staff('bass'),
+      },
+      (id) => transposedKey(bar.key, shiftOf(id)),
+    )
+    tiedOn = tiedOut(staves, written)
+    const ossiaChords = barChords(ossia, bar, ossiaTiedOn, echoed)
+    const ossiaStaves: Partial<StaffVoices> = Object.fromEntries(
+      written.flatMap((id) => {
+        const chords = ossiaChords.get(id)
+        return chords && chords.length > 0
+          ? [[id, writeStaff(chords, { ...bar, key: transposedKey(bar.key, shiftOf(id)) })]]
+          : []
+      }),
+    )
+    ossiaTiedOn = tiedOut({ treble: [], bass: [], ...ossiaStaves }, written)
+    const marked = labels
+      .filter((label) => label.bar === index && written.includes(singleStaff(label.place)))
+      .map(({ place, tick, text, kind }) => ({ staff: singleStaff(place), tick, text, kind }))
+    return {
+      startTick: placed.startTick,
+      ticks,
+      time: timeSignature(split ? beatsPerBar(meter) : placed.beats, meter, placed.grouping),
+      ...(!split && placed.beats !== beatsPerBar(meter) ? { irregular: true as const } : {}),
+      ...(placed.key ? { key: placed.key } : {}),
+      ...(placed.tempo ? { tempo: placed.tempo } : {}),
+      ...barMarksOf(placed),
+      ...(placed.places ? { places: placed.places } : {}),
+      ...(placed.heading ? { heading: placed.heading } : {}),
+      ...staffClefs(clefs[index] ?? HOME_CLEF, single),
+      ...(switching.transpositions.size > 0
+        ? {
+            transpositions: Object.fromEntries(
+              [...switching.transpositions].map(([place, inForce]) => [
+                singleStaff(place),
+                inForce[index] ?? 0,
+              ]),
+            ),
+          }
+        : {}),
+      staves,
+      ...(Object.keys(ossiaStaves).length > 0 ? { ossia: ossiaStaves } : {}),
+      chords: (music.plain || layout.chords === false ? [] : music.chords)
+        .filter(
+          (chord) =>
+            chord.startTick >= placed.startTick && chord.startTick < placed.startTick + ticks,
+        )
+        .map(({ startTick, symbol, look }) => ({
+          tick: startTick,
+          symbol,
+          ...(look ? { look } : {}),
+        })),
+      ...pedalIn(music.pedal, placed.startTick, ticks, index === music.bars.length - 1),
+      ...(marked.length > 0 ? { labels: marked } : {}),
+    }
+  })
+  return {
+    key: music.key,
+    meter: music.meter,
+    ...(music.timeSymbol ? { timeSymbol: true } : {}),
+    ...(music.timeHidden ? { timeHidden: true } : {}),
+    ...(music.plain ? { plain: true } : {}),
+    ...(music.tempoUnit ? { tempoUnit: music.tempoUnit } : {}),
+    ...(music.tempoText ? { tempoText: music.tempoText } : {}),
+    ...(music.tempoTo ? { tempoTo: music.tempoTo } : {}),
+    staves: written,
+    ...(shifts.some((shift) => shift !== 0)
+      ? {
+          transposed: Object.fromEntries(
+            shifts.flatMap((shift, place) => (shift === 0 ? [] : [[singleStaff(place), shift]])),
+          ),
+        }
+      : {}),
+    ...(layout.pitch === 'concert' && single.some(({ transposition }) => transposition)
+      ? {
+          concert: Object.fromEntries(
+            single.flatMap(({ transposition }, place) =>
+              transposition ? [[singleStaff(place), transposition]] : [],
+            ),
+          ),
+        }
+      : {}),
+    measures: drawnAs(measures, layout.multiRests === true),
+    ...scoreSpans(music, written),
+    ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
+    ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),
+    ...(layout.answersHidden ? { answersHidden: true } : {}),
+    ...(divided.any ? { optimize: true } : {}),
+  }
+}

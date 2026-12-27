@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isBlackKey, midi, type Midi } from '@/shared/lib/music'
+import { isBlackKey, midi, type Midi } from '@piano/music'
 import { KEY, keyUnder, keyX } from './keys'
 
 const EVERY_KEY = Array.from({ length: 88 }, (_, i) => midi(21 + i))

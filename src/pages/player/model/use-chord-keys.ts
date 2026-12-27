@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { usePieceInversions } from '@/features/preferences'
 import { diagramChord, diagramMarks, type PracticeState } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
-import { rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { rangeOf, type KeyRange, type Midi } from '@piano/music'
 import type { KeyMark } from '@/shared/ui'
 
 const NO_MARKS: ReadonlyMap<Midi, KeyMark> = new Map()

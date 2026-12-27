@@ -1,4 +1,4 @@
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 import type { MidiMessage } from './types'
 

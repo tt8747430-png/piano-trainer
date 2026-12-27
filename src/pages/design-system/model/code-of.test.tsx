@@ -2,7 +2,7 @@ import { Play } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 import { FilterChips, MakeSheet, PickerList, RoundButton, say, Stepper } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import { MiniKeys } from '@/shared/ui'
 import { codeOf, written } from './code-of'
 
@@ -111,6 +111,6 @@ it('writes a function inside a list as one that does nothing', () => {
 
 it('writes note numbers the way the app does', () => {
   const code = codeOf(<MiniKeys keys={[60, 64].map(midi)} />)
-  expect(code).toContain("import { midi } from '@/shared/lib/music'")
+  expect(code).toContain("import { midi } from '@piano/music'")
   expect(code).toContain('<MiniKeys keys={[60, 64].map(midi)} />')
 })

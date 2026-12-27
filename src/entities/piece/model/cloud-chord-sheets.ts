@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import { textToSheet } from '@/shared/lib/arrangement'
+import { textToSheet } from '@piano/music/arrangement'
 import { CHORD_SHEETS_STEPS, CHORD_SHEETS_VERSION } from './chord-sheets-save'
 import { chordSheetsBecomeSongs } from './chord-sheets-step'
 import { chordTrackOf } from './chord-track'

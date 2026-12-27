@@ -1,4 +1,4 @@
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import {
   MIDDLE_C,
   midi,
@@ -7,7 +7,7 @@ import {
   type Finger,
   type Midi,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   fingered,
   inBeats,

@@ -1,6 +1,6 @@
 import { accompanimentOptions, type Patterns } from '@/entities/pattern'
 import { fourToALine, wholeBar } from '@/entities/piece'
-import { arrange, type Chart, type Performance } from '@/shared/lib/arrangement'
+import { arrange, type Chart, type Performance } from '@piano/music/arrangement'
 import {
   C_MAJOR,
   chordSymbol,
@@ -10,7 +10,7 @@ import {
   pitchClassOf,
   qualityRootSpelling,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { inTableOrder, type ChromaticChoice, type ChromaticDirection } from './chromatic-choice'
 
 const STEPS: Readonly<Record<ChromaticDirection, readonly number[]>> = {

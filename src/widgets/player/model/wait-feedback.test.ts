@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { initialPractice, practiceReducer } from '@/features/playback'
 import { tappedLine } from '@/shared/lib/exercise/testing'
-import { midi, parseNoteName } from '@/shared/lib/music'
+import { midi, parseNoteName } from '@piano/music'
 import { waitFeedback } from './wait-feedback'
 
 const SONG = tappedLine('C4@0 D4@1')

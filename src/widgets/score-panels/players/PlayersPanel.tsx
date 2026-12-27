@@ -39,7 +39,7 @@ import {
 } from '@/features/edit-score'
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
-import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
+import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import { BackButton, PhonePage } from '@/shared/ui'
 import { Group, type MenuAction, type MenuItem, RailPanel, Row, sayUndo } from '@piano/ui'
 import { StaffList, type StaffGroupHead, type StaffRow } from './StaffList'

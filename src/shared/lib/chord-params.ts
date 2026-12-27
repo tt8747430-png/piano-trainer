@@ -9,7 +9,7 @@ import {
   type ChordParts,
   type Seventh,
   type Triad,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export interface PartsParams {
   readonly triad: Triad

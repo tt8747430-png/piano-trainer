@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { practiceReducer } from '@/features/playback'
-import { drillShapes, midi, pitchClass } from '@/shared/lib/music'
+import { drillShapes, midi, pitchClass } from '@piano/music'
 import { startDrill } from './use-voicing-drill'
 
 const TRIAD = { keys: [midi(60), midi(64), midi(67)], root: pitchClass(0) }

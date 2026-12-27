@@ -1,4 +1,4 @@
-import { TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import { TICKS_PER_BEAT, type Tick } from '@piano/music'
 import type { Pass } from './loop'
 import type { BeatTime } from './schedule'
 

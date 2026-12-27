@@ -17,7 +17,7 @@ import {
 } from '@/features/edit-score'
 import { cn, SLOT_HOOK } from '@piano/ui/lib'
 import { useLongPress } from '@/shared/lib'
-import { knownParagraphs } from '@/shared/lib/notation'
+import { knownParagraphs } from '@piano/music/notation'
 import { keysSaid, useShortcuts } from '@piano/ui/lib'
 import {
   DropdownMenu,

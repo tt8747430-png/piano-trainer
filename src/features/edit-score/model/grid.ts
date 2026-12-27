@@ -1,4 +1,4 @@
-import { TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import { TICKS_PER_BEAT, type Tick } from '@piano/music'
 import { copyNotes, pasteNotes } from './clip'
 import { type Draft, type NoteLayer } from '@/entities/piece'
 import { notesOf, withNotes } from './notes'

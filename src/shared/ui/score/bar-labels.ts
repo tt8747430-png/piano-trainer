@@ -1,4 +1,4 @@
-import { printedBarNumber } from '@/shared/lib/music'
+import { printedBarNumber } from '@piano/music'
 
 export interface LabelledBar {
   readonly section: number

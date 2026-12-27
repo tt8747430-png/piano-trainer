@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { C_MAJOR, parseNoteInOctave, TICKS_PER_BEAT, type Hand } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { C_MAJOR, parseNoteInOctave, TICKS_PER_BEAT, type Hand } from '@piano/music'
 import { exercisePerformance } from './performance'
 
 export function tappedLine(text: string, beats = 4): Performance {

@@ -1,11 +1,6 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  scaleKindName,
-  scaleNameAfterRoot,
-  type ScaleKind,
-  type SpelledNote,
-} from '@/shared/lib/music'
+import { scaleKindName, scaleNameAfterRoot, type ScaleKind, type SpelledNote } from '@piano/music'
 import { useLocale } from './use-locale'
 import { useTonicName } from './use-tonic-name'
 

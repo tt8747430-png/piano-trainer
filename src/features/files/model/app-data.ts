@@ -1,6 +1,6 @@
 import { isPatternId, type PatternId } from '@/entities/pattern'
 import { HAND_IDS, type HandId, barsOf, type Draft, type SectionMark } from '@/entities/piece'
-import { isSectionKind } from '@/shared/lib/arrangement'
+import { isSectionKind } from '@piano/music/arrangement'
 import { isRecord } from '@/shared/lib'
 
 const VERSION = 1

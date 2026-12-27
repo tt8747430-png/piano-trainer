@@ -11,7 +11,7 @@ import {
   type LayoutRef,
 } from '@/entities/piece'
 import { voicesByStaff } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { useSetSearch } from '@/shared/lib'
 import { LaidSheets, SheetMusic } from '@/widgets/score-view'
 import { type EditSearch, useEditorState, useScoreEditorContext } from '@/features/edit-score'

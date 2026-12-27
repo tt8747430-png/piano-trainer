@@ -1,8 +1,8 @@
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Style } from '@/entities/pattern'
-import { writtenOrder, type ChordSheet, type Performance } from '@/shared/lib/arrangement'
-import { beatsToTicks, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import { writtenOrder, type ChordSheet, type Performance } from '@piano/music/arrangement'
+import { beatsToTicks, TICKS_PER_BEAT, type Tick } from '@piano/music'
 import { Button } from '@piano/ui/primitives/button'
 import { writtenPiano, type BoxPlace } from '../model/engine'
 

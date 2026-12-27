@@ -1,7 +1,7 @@
 import { cn } from '@piano/ui/lib'
 import { useEffect, useEffectEvent, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { parseChordSymbol, type Key, type Midi } from '@/shared/lib/music'
+import { parseChordSymbol, type Key, type Midi } from '@piano/music'
 import {
   chordSounds,
   voicingKeys,

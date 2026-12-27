@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { note, noteName } from '@/shared/lib/music'
+import { note, noteName } from '@piano/music'
 import { searchIndex, type IndexEntry } from './index-entries'
 
 const progression = (id: string, detail: string): IndexEntry => ({

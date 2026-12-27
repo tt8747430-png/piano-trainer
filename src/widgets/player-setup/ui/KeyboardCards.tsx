@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setSound } from '@/features/preferences'
 import { cn } from '@piano/ui/lib'
-import { KEYBOARD_SOUNDS, midi, type KeyboardSound } from '@/shared/lib/music'
+import { KEYBOARD_SOUNDS, midi, type KeyboardSound } from '@piano/music'
 import type { NoteSound } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 

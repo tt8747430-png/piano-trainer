@@ -1,4 +1,4 @@
-import { keyScale, scaleChordAt, type Chord, type Key } from '@/shared/lib/music'
+import { keyScale, scaleChordAt, type Chord, type Key } from '@piano/music'
 
 export function keyChords(key: Key): Chord[] {
   const kindAt = (degree: number) => (key.minor && degree === 4 ? 'harmonic' : keyScale(key))

@@ -1,4 +1,4 @@
-import type { Duration } from '@/shared/lib/notation'
+import type { Duration } from '@piano/music/notation'
 
 export const VALUE_WORDS = {
   0.5: 'breve',

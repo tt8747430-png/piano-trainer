@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as v from 'valibot'
-import { NOTATION_STYLE } from '@/shared/lib/notation'
+import { NOTATION_STYLE } from '@piano/music/notation'
 import { notationRulesSchema, notationStyleOf, savedNotation } from './piece-layout'
 
 describe('engraving options, as Dorico’s Engraving Options', () => {

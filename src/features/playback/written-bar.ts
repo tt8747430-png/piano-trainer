@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { opensOnPickup, printedBarNumber, type BarMarks } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { opensOnPickup, printedBarNumber, type BarMarks } from '@piano/music'
 
 export const writtenBarOf = (performance: Performance, played: number): number =>
   performance.bars[played]?.written ?? played

@@ -1,0 +1,13 @@
+{
+  "name": "@piano/music",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/theory/index.ts",
+    "./notation": "./src/notation/index.ts",
+    "./arrangement": "./src/arrangement/index.ts",
+    "./testing": "./src/theory/testing.ts"
+  }
+}

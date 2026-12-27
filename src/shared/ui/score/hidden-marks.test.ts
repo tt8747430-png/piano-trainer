@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { midi, TICKS_PER_BEAT, type NoteMarks, type SpelledNote } from '@/shared/lib/music'
+import { midi, TICKS_PER_BEAT, type NoteMarks, type SpelledNote } from '@piano/music'
 import {
   barMarkId,
   notate,
   scoreToMei,
   type TimedMusic,
   type TimedNote,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { unprintedIds } from './hidden-marks'
 
 const BEAT = TICKS_PER_BEAT

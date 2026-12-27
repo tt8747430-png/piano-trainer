@@ -25,7 +25,7 @@ import {
   shapeRoot,
   type Midi,
   type PitchClass,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { confirm, Labelled, NewSheet, say } from '@piano/ui'
 import { RootGrid } from '@/shared/ui'
 import { NoteTiles } from './NoteTiles'

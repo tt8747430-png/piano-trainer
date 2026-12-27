@@ -10,7 +10,7 @@ import {
   spellChord,
   type Chord,
   type Key,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { Group, PlayTile, Row } from '@piano/ui'
 import {
   chordChanges,

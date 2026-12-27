@@ -16,7 +16,7 @@ import {
   type NoteVoice,
   type Span,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
 import type { InsertScope, MarkFilter, TickSpan } from './state'
 import { spansOn, withSpans } from './spans'

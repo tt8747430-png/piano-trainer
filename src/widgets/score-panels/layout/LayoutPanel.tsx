@@ -105,7 +105,7 @@ import {
   TUPLET_BRACKETS,
   TUPLET_NUMBERS,
   LYRICS_PLACES,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import {
   DIMINISHEDS,
   HALF_DIMINISHEDS,
@@ -114,9 +114,9 @@ import {
   NOTE_VOICES,
   type ChordPrint,
   type NoteVoice,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { Checkbox } from '@piano/ui/primitives/checkbox'
-import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@/shared/lib/arrangement'
+import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@piano/music/arrangement'
 import { Choice, Picker, PickerList, Group, Row, sayUndo, Stepper } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Input } from '@piano/ui/primitives/input'

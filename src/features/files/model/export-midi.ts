@@ -1,5 +1,5 @@
 import { downloadFile, FILE_FORMATS, fileNamed, fileTitle, midiFileTitle } from '@/shared/lib'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { performanceMidi, type PartNames } from '@/shared/lib/schedule'
 import { writeZip } from '@/shared/lib/zip'
 

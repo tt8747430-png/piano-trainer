@@ -1,5 +1,5 @@
 import { firstPlayedBar, loopTicks, writtenBarOf, type BarRange } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { soundingLine, type LyricLine, type Span } from './lyric-lines'
 
 export type SungPlace =

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { readDraft } from '@/entities/piece'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { createEditorStore } from './store'
 
 const written = () => {

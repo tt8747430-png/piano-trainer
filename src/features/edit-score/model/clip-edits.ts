@@ -1,4 +1,4 @@
-import type { NoteVoice, Tick } from '@/shared/lib/music'
+import type { NoteVoice, Tick } from '@piano/music'
 import { barNumber } from './bar-marks'
 import { copyBars, deleteBars, pasteBars } from './bars'
 import { selectionSpan, startOf } from './caret-moves'

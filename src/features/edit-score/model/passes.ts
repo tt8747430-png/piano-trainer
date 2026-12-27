@@ -1,4 +1,4 @@
-import { PLAY_PASSES, playsOnPass, type PlayPass } from '@/shared/lib/music'
+import { PLAY_PASSES, playsOnPass, type PlayPass } from '@piano/music'
 import { spellNotes } from './chosen'
 import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
 import { isAt, notesOf, withNotes, type Where } from './notes'

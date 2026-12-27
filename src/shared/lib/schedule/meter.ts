@@ -5,7 +5,7 @@ import {
   meterGroups,
   meterParts,
   type Meter,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export const parseMeter = (text: string): Meter | null => {
   const trimmed = text.trim()

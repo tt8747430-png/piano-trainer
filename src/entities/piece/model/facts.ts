@@ -1,5 +1,5 @@
 import type { PatternId } from '@/entities/pattern/@x/piece'
-import type { ChartBar } from '@/shared/lib/arrangement'
+import type { ChartBar } from '@piano/music/arrangement'
 import {
   noteName,
   numeralReadings,
@@ -13,7 +13,7 @@ import {
   type Key,
   type Numeral,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { chartOf, chordsOf, patternsOfPiece } from './chart'
 import type { Piece } from './types'
 

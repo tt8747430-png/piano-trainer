@@ -8,7 +8,7 @@ import {
   type PageAct,
 } from '@/features/edit-score'
 import { type Layer } from '@/entities/piece'
-import { LETTERS, type Letter } from '@/shared/lib/music'
+import { LETTERS, type Letter } from '@piano/music'
 import { modHeld, type KeyPress } from '@piano/ui/lib'
 
 export type KeyHit =

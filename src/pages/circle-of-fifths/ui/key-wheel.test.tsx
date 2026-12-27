@@ -2,7 +2,7 @@ import { afterEach, expect, it } from 'vitest'
 import { cdp } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady, KeyLetters, NoteSpelling } from '@/shared/i18n'
-import { circleKey, note, noteSpeller, pitchClass } from '@/shared/lib/music'
+import { circleKey, note, noteSpeller, pitchClass } from '@piano/music'
 import '@/styles/index.css'
 import { KeyWheel } from './KeyWheel'
 

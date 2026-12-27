@@ -6,7 +6,7 @@ import {
   type Pedal,
   type PedalEvent,
   type PedalLevel,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { beatsText, ticksIn } from './beats'
 import { ContentError } from './content-error'
 import type { PieceId } from './types'

@@ -6,7 +6,7 @@ import {
   type SavedCollection,
 } from '@/entities/library/@x/voicing-library'
 import { queryMatcher } from '@piano/ui/lib'
-import { sameShape, type Shape } from '@/shared/lib/music'
+import { sameShape, type Shape } from '@piano/music'
 import {
   keptName,
   LABEL_MOST,

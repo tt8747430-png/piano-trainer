@@ -1,4 +1,4 @@
-import { printedSymbol, symbolParts } from '@/shared/lib/music'
+import { printedSymbol, symbolParts } from '@piano/music'
 
 import { LeadSymbol } from './LeadSymbol'
 

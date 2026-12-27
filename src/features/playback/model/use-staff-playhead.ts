@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { PlayHandle } from '@/shared/api/audio'
-import type { Tick } from '@/shared/lib/music'
-import type { TimedMusic } from '@/shared/lib/notation'
+import type { Tick } from '@piano/music'
+import type { TimedMusic } from '@piano/music/notation'
 import { usePlayhead } from '@/shared/lib/services'
 import { onsetsOf } from './staff-taps'
 

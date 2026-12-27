@@ -7,8 +7,8 @@ import {
   type PlacedTone,
   type ScaleKind,
   type SpelledNote,
-} from '@/shared/lib/music'
-import type { TimedMusic } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { TimedMusic } from '@piano/music/notation'
 import { scaleRun } from '@/shared/lib/schedule'
 import { scaleShown } from './marks'
 import type { ShownKeys } from '@/shared/ui'

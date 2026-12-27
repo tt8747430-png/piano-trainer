@@ -1,5 +1,5 @@
 import { type Draft, type DraftSection, type SectionMark } from '@/entities/piece'
-import type { SectionKind } from '@/shared/lib/arrangement'
+import type { SectionKind } from '@piano/music/arrangement'
 import { slotsOf, withSlots } from './structure'
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'

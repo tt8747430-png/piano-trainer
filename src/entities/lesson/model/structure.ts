@@ -1,5 +1,5 @@
 import type { LocalText } from '@/shared/i18n'
-import { C_MAJOR } from '@/shared/lib/music'
+import { C_MAJOR } from '@piano/music'
 import type { LessonBlock } from './types'
 export type InsertableBlock =
   | 'text'

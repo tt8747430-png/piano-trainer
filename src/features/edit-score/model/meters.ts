@@ -8,8 +8,8 @@ import {
   type Meter,
   type MeterChange,
   type Tick,
-} from '@/shared/lib/music'
-import { finestValue } from '@/shared/lib/notation'
+} from '@piano/music'
+import { finestValue } from '@piano/music/notation'
 import { setBarTicks, setPickup, setPickupTicks } from './bars'
 import {
   barsOf,

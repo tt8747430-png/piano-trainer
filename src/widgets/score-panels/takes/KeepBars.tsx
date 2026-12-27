@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTakesStoreApi, type Take } from '@/entities/take'
 import { keepTakeBars } from '@/features/manage-items'
-import { printedBarNumber, type BarMarks } from '@/shared/lib/music'
+import { printedBarNumber, type BarMarks } from '@piano/music'
 import { ConfirmDialog, Group, Row, Stepper } from '@piano/ui'
 import { wholeTake, type KeptBars } from './kept-bars'
 

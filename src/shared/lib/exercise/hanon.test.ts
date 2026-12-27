@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { MIDDLE_C, note } from '@/shared/lib/music'
+import { MIDDLE_C, note } from '@piano/music'
 import { hanon, type HanonFigure } from './hanon'
 
 const TWO_OCTAVES: HanonFigure = {

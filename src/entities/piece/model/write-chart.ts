@@ -1,4 +1,4 @@
-import type { ChartBar, ChartChord } from '@/shared/lib/arrangement'
+import type { ChartBar, ChartChord } from '@piano/music/arrangement'
 import { beatsText } from './beats'
 import { ANSWER_CHORD, FRAME_BREAK_TOKEN, HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-tokens'
 import { changeTokens } from './change-marks'
@@ -13,7 +13,7 @@ import {
   type Barline,
   type Meter,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 const CHART_PLACES = 10
 

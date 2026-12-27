@@ -1,4 +1,4 @@
-import type { EventFigure, Figure, FigureEvent } from '@/shared/lib/arrangement'
+import type { EventFigure, Figure, FigureEvent } from '@piano/music/arrangement'
 import { figureBook } from './figure-book'
 import type { AccompanimentChoice } from './accompaniment'
 import type { Patterns } from './patterns'

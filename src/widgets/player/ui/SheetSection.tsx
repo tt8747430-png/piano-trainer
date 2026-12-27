@@ -15,8 +15,8 @@ import {
   SHEET_SECTION_KINDS,
   type SheetMeter,
   type SheetSection as Section,
-} from '@/shared/lib/arrangement'
-import { beatsPerBar, type Key } from '@/shared/lib/music'
+} from '@piano/music/arrangement'
+import { beatsPerBar, type Key } from '@piano/music'
 import { WIDER_THAN_PHONE } from '../model/lit-keys'
 import type { SheetLayout } from '../model/sheet-columns'
 import { chordDragId, endDragId, sectionDragId } from '../model/sheet-dnd'

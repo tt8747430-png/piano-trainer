@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { Moves } from '@/shared/lib/notation'
+import type { Moves } from '@piano/music/notation'
 import type { BarNumberLook } from './bar-labels'
 
 export const NO_MOVES: Moves = {}

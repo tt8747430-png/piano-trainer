@@ -1,6 +1,6 @@
 import { createContext, useMemo } from 'react'
 import { staffNamingOf } from '@/entities/piece'
-import { systemLabels, type StaffLabels, type StaffNaming } from '@/shared/lib/notation'
+import { systemLabels, type StaffLabels, type StaffNaming } from '@piano/music/notation'
 
 export const StaffNamesShown = createContext<StaffNaming | undefined>(undefined)
 

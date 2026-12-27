@@ -1,6 +1,6 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
-import { isInversion, readChordSymbol } from '@/shared/lib/music'
+import { isInversion, readChordSymbol } from '@piano/music'
 import { latestPieces, type ChosenInversions, type PieceInversions } from './chosen'
 import { DIAGRAM_INVERSIONS_STEPS } from './steps'
 

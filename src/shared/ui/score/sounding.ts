@@ -1,4 +1,4 @@
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import type { ScoreLayout } from './layout'
 
 export function soundingHeads(layout: Pick<ScoreLayout, 'heads' | 'rests'>, at: Tick): string[] {

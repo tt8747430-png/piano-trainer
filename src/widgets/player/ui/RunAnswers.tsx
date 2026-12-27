@@ -16,7 +16,7 @@ import {
 } from '@/features/trainer'
 import { formatDecimal, useLocale, useNoteSpelling } from '@/shared/i18n'
 import { cn, elementIn } from '@piano/ui/lib'
-import { keyboardRange, midi, rangeOf, type KeyRange } from '@/shared/lib/music'
+import { keyboardRange, midi, rangeOf, type KeyRange } from '@piano/music'
 import { Toolbar } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { AnsweredChoices } from './AnsweredChoices'

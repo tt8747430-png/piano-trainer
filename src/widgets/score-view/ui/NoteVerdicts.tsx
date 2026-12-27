@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { noteIds, type Score } from '@/shared/lib/notation'
+import { noteIds, type Score } from '@piano/music/notation'
 import { VERDICT_INK, type VerdictMark } from '@/shared/ui'
 import { SLOT_HOOK } from '@piano/ui/lib'
 

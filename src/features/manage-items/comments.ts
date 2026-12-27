@@ -5,7 +5,7 @@ import type {
   PiecesStore,
   ScoreComment,
 } from '@/entities/piece'
-import type { StaffId } from '@/shared/lib/notation'
+import type { StaffId } from '@piano/music/notation'
 
 function withComments(
   state: PiecesState,

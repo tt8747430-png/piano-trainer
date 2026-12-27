@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import type { ArrangerNumber, Main, SectionMarks } from '@/shared/lib/arrangement'
+import type { ArrangerNumber, Main, SectionMarks } from '@piano/music/arrangement'
 
 export const ROMAN: Readonly<Record<ArrangerNumber, string>> = { 1: 'I', 2: 'II', 3: 'III' }
 

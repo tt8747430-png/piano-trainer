@@ -8,7 +8,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { cn } from '@piano/ui/lib'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@piano/ui/lib'
 import {
   DropdownMenu,

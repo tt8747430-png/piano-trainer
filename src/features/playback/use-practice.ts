@@ -1,3 +1,4 @@
+import type { Hands } from '@piano/music'
 import {
   useCallback,
   useEffect,
@@ -10,16 +11,15 @@ import {
 } from 'react'
 import { PLAY_DELAY, type SoundGain, type SoundPan } from '@/shared/api/audio'
 import { lessLatency, type Latencies } from '@/shared/lib'
-import type { Performance } from '@/shared/lib/arrangement'
-import type { Midi, Tick } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { Performance } from '@piano/music/arrangement'
+import type { Midi, Tick } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import {
   audibleHands,
   beatGroupSounds,
   sampledSounds,
   untilNextBeatGroup,
   type ClickVoicing,
-  type Hands,
   type RecordingAlong,
   type Espressivo,
   type Rubato,

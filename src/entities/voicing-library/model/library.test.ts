@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { midi, pitchClass, transposeShape, type Shape } from '@/shared/lib/music'
+import { midi, pitchClass, transposeShape, type Shape } from '@piano/music'
 import {
   allTagged,
   collectionOf,

@@ -10,7 +10,7 @@ import {
   shapeNotes,
   shapeRoot,
   type Shape,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export interface VoicingWords {
   suggest(shape: Shape): string

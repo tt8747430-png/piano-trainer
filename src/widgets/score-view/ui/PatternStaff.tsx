@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react'
-import { notate } from '@/shared/lib/notation'
+import { notate } from '@piano/music/notation'
 import { useElementSize } from '@/shared/lib'
 import { TappableStaff, type PatternSample } from '@/features/playback'
 

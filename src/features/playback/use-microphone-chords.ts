@@ -8,7 +8,7 @@ import {
   steadyChord,
   type ChordHearing,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { useMicrophone, type MicrophoneInput } from './use-microphone'
 
 const CHORDS = { frames: CHORD_FRAMES, everyMs: 120, nothing: NO_CHORD_HEARD } as const

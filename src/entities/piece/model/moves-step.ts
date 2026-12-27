@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import type { Offset } from '@/shared/lib/music'
+import type { Offset } from '@piano/music'
 import {
   BAR_MARK_KINDS,
   barRef,
@@ -17,7 +17,7 @@ import {
   TEXT,
   TITLE_REF,
   verseRef,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { staffLayer } from './layers'
 
 const OLD_PART = /^([a-z][a-z0-9-]*)=(-?\d{1,2})$/

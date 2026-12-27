@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { LessonAnswer } from '@/entities/lesson'
 import { useMicrophoneNotes, useMidiKeyDown, ExampleKeys } from '@/features/playback'
 import { type LocalText } from '@/shared/i18n'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { usePlay } from '@/shared/lib/services'
 import { Button } from '@piano/ui/primitives/button'
 import {

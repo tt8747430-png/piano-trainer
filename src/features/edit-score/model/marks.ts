@@ -25,7 +25,7 @@ import {
   TICKS_PER_BEAT,
   FERMATAS,
   type TextRun,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   characterFlags,
   characterStyleWith,
@@ -33,7 +33,7 @@ import {
   wholeRun,
   type CharacterFlag,
   type TextStyles,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { pedalSpanAt } from '@/shared/lib/schedule'
 import {
   type Draft,

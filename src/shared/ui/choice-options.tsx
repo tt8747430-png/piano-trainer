@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { CHORD_SIZES, lastInversion, type ChordSize } from '@/shared/lib/music'
-import type { Hands } from '@/shared/lib/schedule'
+import { CHORD_SIZES, lastInversion, type ChordSize, type Hands } from '@piano/music'
 import { HandSwatch } from './HandsPicture'
 import { INVERSION_NAMES } from './inversion-names'
 import { InversionGlyph } from './InversionGlyph'

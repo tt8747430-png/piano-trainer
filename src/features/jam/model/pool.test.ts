@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { C_MAJOR, note, printedNote, type Key } from '@/shared/lib/music'
+import { C_MAJOR, note, printedNote, type Key } from '@piano/music'
 import { drawJamChord, jamPool, jamPrompts, type JamChord } from './pool'
 
 const A_MINOR: Key = { tonic: note('A'), minor: true }

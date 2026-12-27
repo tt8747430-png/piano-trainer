@@ -12,7 +12,7 @@ import {
 } from '@/entities/progress'
 import { CUSTOM } from '@/features/trainer'
 import { cn } from '@piano/ui/lib'
-import { skillOf } from '@/shared/lib/music'
+import { skillOf } from '@piano/music'
 import { Group, Row } from '@piano/ui'
 import { ProfileEmpty } from './ProfileEmpty'
 import { ProfileList } from './ProfileList'

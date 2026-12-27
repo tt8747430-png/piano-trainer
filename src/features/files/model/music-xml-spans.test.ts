@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { readMusicXml } from '@/shared/lib/musicxml'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
 import { draftOfScore } from './draft-of-score'

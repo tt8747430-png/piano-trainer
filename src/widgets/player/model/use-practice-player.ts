@@ -38,14 +38,13 @@ import {
   type MicrophoneInput,
 } from '@/features/playback'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'
-import type { Performance } from '@/shared/lib/arrangement'
-import { beatsPerBar, rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { Performance } from '@piano/music/arrangement'
+import { beatsPerBar, rangeOf, type KeyRange, type Midi, type Hands } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import {
   audibleHands,
   pedalSpanAt,
   volumeGain,
-  type Hands,
   type RecordingAlong,
   type SwingFeel,
 } from '@/shared/lib/schedule'

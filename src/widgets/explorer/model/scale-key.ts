@@ -6,7 +6,7 @@ import {
   type Key,
   type NoteParam,
   type ScaleKind,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export function keyOfScale(root: NoteParam, kind: ScaleKind): Key | null {
   const mode = keyMode(kind)

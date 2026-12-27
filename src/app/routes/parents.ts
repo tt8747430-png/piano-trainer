@@ -3,7 +3,7 @@ import { exerciseOf, isExerciseId, shelfOf } from '@/entities/exercise'
 import { stepLink, stepOf } from '@/entities/step'
 import { isRecord, type Up } from '@/shared/lib'
 import type { RouterContext } from '../router'
-import { keyFromParam, keyScale, noteParam } from '@/shared/lib/music'
+import { keyFromParam, keyScale, noteParam } from '@piano/music'
 import { readChordsSearch, readProgressionsSearch, readScalesSearch } from './explorer-search'
 import { readJamSearch } from './player-search'
 

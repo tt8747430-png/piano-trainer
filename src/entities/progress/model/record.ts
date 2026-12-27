@@ -1,4 +1,4 @@
-import { isSkillId } from '@/shared/lib/music'
+import { isSkillId } from '@piano/music'
 import { streakOf } from './days'
 import { ratingOf } from './mastery'
 import { practiceSeconds } from './time'

@@ -1,6 +1,6 @@
 import type { PlayedResult, RunStep, StaffNote } from '@/entities/progress'
 import { isRight, jamTally, type JamBar, type JamChord, type JamSetup } from '@/features/jam'
-import { letterIndex, midi, pitchClassOf, spellChord, writtenOctave } from '@/shared/lib/music'
+import { letterIndex, midi, pitchClassOf, spellChord, writtenOctave } from '@piano/music'
 
 const MIDDLE_C = 60
 const HIGHEST_ROOT = 67

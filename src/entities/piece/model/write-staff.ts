@@ -1,5 +1,5 @@
-import type { StaffNote } from '@/shared/lib/arrangement'
-import { TICKS_PER_BEAT, type Clef, type RestMarks, type Tick } from '@/shared/lib/music'
+import type { StaffNote } from '@piano/music/arrangement'
+import { TICKS_PER_BEAT, type Clef, type RestMarks, type Tick } from '@piano/music'
 import { beatsText } from './beats'
 import { CLEF_TOKEN, voiceToken } from './parse-hands'
 import { chordsOf, marksText, noteText, restTokens } from './write-hands'

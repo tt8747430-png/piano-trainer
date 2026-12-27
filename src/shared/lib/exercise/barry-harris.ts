@@ -1,4 +1,4 @@
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import {
   INTERVALS,
   MIDDLE_C,
@@ -14,7 +14,7 @@ import {
   type SpelledNote,
   type ScaleKind,
   upAndBack,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   inBeats,
   inEighths,

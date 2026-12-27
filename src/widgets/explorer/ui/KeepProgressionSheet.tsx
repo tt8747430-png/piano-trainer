@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PROGRESSION_NAME_MAX, useProgressionsRepository } from '@/entities/progression-library'
 import { useLocale } from '@/shared/i18n'
-import { keyFromParam, keyParam, type ChurchMode, type KeyParam } from '@/shared/lib/music'
+import { keyFromParam, keyParam, type ChurchMode, type KeyParam } from '@piano/music'
 import { NewSheet, SheetPart } from '@piano/ui'
 import { ProgressionField } from './ProgressionField'
 

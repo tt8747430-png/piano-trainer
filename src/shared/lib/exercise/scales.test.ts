@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { note, PIANO, signatureKey, type SpelledNote } from '@/shared/lib/music'
+import { note, PIANO, signatureKey, type SpelledNote } from '@piano/music'
 import { handOctaves, scaleExercise } from './scales'
 
 const EVERY_MAJOR = Array.from({ length: 15 }, (_, i) => signatureKey(i - 7, false).tonic)

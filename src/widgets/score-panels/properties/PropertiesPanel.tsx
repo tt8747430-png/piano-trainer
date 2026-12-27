@@ -43,7 +43,7 @@ import {
   MARK_SIZES,
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { Choice, Group, Picker, Row, SearchField } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 

@@ -6,7 +6,7 @@ import {
   type PrintedName,
   type StaffId,
   type StaffLabels,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { useSameWhileEqual } from '../use-same-while-equal'
 
 const NO_NAMES: readonly (PrintedName | undefined)[] = []

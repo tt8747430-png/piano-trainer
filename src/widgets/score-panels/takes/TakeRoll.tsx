@@ -10,7 +10,7 @@ import {
   TICKS_PER_BEAT,
   type Hand,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { barIndexAt, rollOf } from './roll'
 import { RollPlayhead } from './RollPlayhead'
 import { usePitchName } from '@/shared/ui'

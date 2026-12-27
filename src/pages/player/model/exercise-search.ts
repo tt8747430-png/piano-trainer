@@ -4,7 +4,7 @@ import {
   type ExerciseParams,
   type Exercise,
 } from '@/entities/exercise'
-import { noteParam, pitchClassOf } from '@/shared/lib/music'
+import { noteParam, pitchClassOf } from '@piano/music'
 import type { SwingFeel } from '@/shared/lib/schedule'
 import type { PracticeView } from '@/widgets/player'
 

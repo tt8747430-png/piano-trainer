@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
-import { INTERVAL_GROUP_IDS, INTERVALS } from '@/shared/lib/music'
+import { INTERVAL_GROUP_IDS, INTERVALS } from '@piano/music'
 import { INTERVAL_ROWS, type RowInterval } from '../model/interval-rows'
 import { useIntervalName } from './use-interval-name'
 

@@ -1,5 +1,5 @@
 import { chordLabelWidth } from '@/shared/lib'
-import { printedSymbol } from '@/shared/lib/music'
+import { printedSymbol } from '@piano/music'
 
 export const LATER = 0.8
 export const INSET = 0.25

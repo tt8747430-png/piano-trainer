@@ -1,5 +1,6 @@
+import type { Hands } from '@piano/music'
 import type { LoopParam, PracticeMode } from '@/features/playback'
-import type { Hands, SwingFeel } from '@/shared/lib/schedule'
+import type { SwingFeel } from '@/shared/lib/schedule'
 export type Between = 'none' | 'countIn' | 'rest'
 
 export interface PracticeView {

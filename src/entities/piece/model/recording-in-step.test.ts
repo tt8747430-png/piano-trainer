@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { catalogPatterns } from '@/entities/pattern/@x/piece'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 import {
   audibleHands,
   recordingPlay,

@@ -1,4 +1,4 @@
-import type { Score, StaffId } from '@/shared/lib/notation'
+import type { Score, StaffId } from '@piano/music/notation'
 
 const TOP_LINE = 30
 const STAFF_GAP = 101

@@ -1,4 +1,4 @@
-import type { Hand, Midi, Tick } from '@/shared/lib/music'
+import type { Hand, Midi, Tick } from '@piano/music'
 import type { QuantisedNote } from './quantise'
 
 export type HandSplit = Midi | 'auto'

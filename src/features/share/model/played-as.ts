@@ -8,7 +8,7 @@ import {
 } from '@/entities/piece'
 import type { RememberedView } from '@/entities/views'
 import { isOneOf } from '@/shared/lib'
-import { noteParam, parseNoteName, TRANSPOSITION_RANGE } from '@/shared/lib/music'
+import { noteParam, parseNoteName, TRANSPOSITION_RANGE } from '@piano/music'
 
 const isSongVersion: (value: unknown) => value is SongVersion = isOneOf(SONG_VERSIONS)
 import type { PlayedAs } from './piece-link'

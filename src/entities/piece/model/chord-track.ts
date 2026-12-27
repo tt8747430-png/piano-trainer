@@ -4,8 +4,8 @@ import {
   type ChordSheet,
   type SectionMarks,
   type SheetSection,
-} from '@/shared/lib/arrangement'
-import { beatsPerBar, chordSymbol, parseKey, readChordSymbol, type Meter } from '@/shared/lib/music'
+} from '@piano/music/arrangement'
+import { beatsPerBar, chordSymbol, parseKey, readChordSymbol, type Meter } from '@piano/music'
 import { NO_CHORD, repeatTimes } from './bar-tokens'
 import { isKeyText, keyText, type KeyText } from './key-text'
 import type { PieceMusic } from './music'

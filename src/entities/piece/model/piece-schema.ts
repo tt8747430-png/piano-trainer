@@ -15,7 +15,7 @@ import {
   type Parsed,
 } from '@/shared/lib/schema'
 import type { Recording } from '@/shared/lib/schedule'
-import { isSingleStaff, isStaffId } from '@/shared/lib/notation'
+import { isSingleStaff, isStaffId } from '@piano/music/notation'
 import { layoutFormatSchema, notationRulesSchema } from './piece-layout'
 import { scoreHeaderSchema } from './score-header'
 import type { PieceMusic } from './music'

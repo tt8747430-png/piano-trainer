@@ -1,6 +1,6 @@
 import { PLAY_DELAY, type AudioOutput } from '@/shared/api/audio'
-import type { Performance } from '@/shared/lib/arrangement'
-import type { Tick } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import type { Tick } from '@piano/music'
 import { steadyTicker } from '@/shared/lib/ticker'
 import {
   advanceLoop,

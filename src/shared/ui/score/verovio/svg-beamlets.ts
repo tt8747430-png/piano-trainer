@@ -1,4 +1,4 @@
-import { layerNumber, noteId, type Score } from '@/shared/lib/notation'
+import { layerNumber, noteId, type Score } from '@piano/music/notation'
 import { elementsIn } from '@piano/ui/lib'
 
 type Side = 'left' | 'right'

@@ -1,5 +1,5 @@
 import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
-import { NOTE_VOICES, voiceOf } from '@/shared/lib/music'
+import { NOTE_VOICES, voiceOf } from '@piano/music'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import { writtenIn } from './voices'
 import { shownRows } from './rows'

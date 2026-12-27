@@ -16,7 +16,7 @@ import {
   type ChordSize,
   type DiatonicChord,
   type Key,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   changedView,
   chordKeys,

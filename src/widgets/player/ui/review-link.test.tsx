@@ -7,7 +7,7 @@ import {
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { midi, note } from '@/shared/lib/music'
+import { midi, note } from '@piano/music'
 import type { Question } from '@/features/trainer'
 import { ReviewLink } from './ReviewLink'
 

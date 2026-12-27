@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { midi, note } from '@/shared/lib/music'
+import { midi, note } from '@piano/music'
 import { keySignatureQuestion } from './draw'
 import { roundReducer, startRound, type Question, type RoundEvent } from './round-machine'
 import { isWhole, runAnswered, savedAnswers, startRun, stopRun } from './run'

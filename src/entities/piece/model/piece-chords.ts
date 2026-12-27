@@ -1,4 +1,4 @@
-import { chordSymbol } from '@/shared/lib/music'
+import { chordSymbol } from '@piano/music'
 import { factsOf } from './facts'
 import { isPiece, type Entry } from './types'
 

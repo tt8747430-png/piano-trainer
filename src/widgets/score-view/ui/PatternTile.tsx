@@ -1,6 +1,6 @@
 import { usePatternsRepository, type BookPattern } from '@/entities/pattern'
 import { cn } from '@piano/ui/lib'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { PAINT } from '@piano/ui'
 import { usePatternSample } from '@/features/playback'
 

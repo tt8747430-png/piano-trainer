@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useNoteSpelling } from '@/shared/i18n'
-import { printedNote, sameNote, type SpelledNote } from '@/shared/lib/music'
+import { printedNote, sameNote, type SpelledNote } from '@piano/music'
 import { OctaveGrid } from './OctaveGrid'
 import { Picker } from '@piano/ui'
 

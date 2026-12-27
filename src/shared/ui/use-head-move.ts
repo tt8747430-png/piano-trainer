@@ -1,5 +1,5 @@
 import { use, type CSSProperties } from 'react'
-import { moveOf, TEXT } from '@/shared/lib/notation'
+import { moveOf, TEXT } from '@piano/music/notation'
 import { HEAD_STEP, MovesShown } from './score/score-shown'
 
 export function useHeadMove(ref: string): CSSProperties | undefined {

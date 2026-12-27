@@ -1,5 +1,5 @@
-import type { StaffNote } from '@/shared/lib/arrangement'
-import { CLEFS, type Clef, type RestMarks, type Span, type Tick } from '@/shared/lib/music'
+import type { StaffNote } from '@piano/music/arrangement'
+import { CLEFS, type Clef, type RestMarks, type Span, type Tick } from '@piano/music'
 import { readBeats, ticksIn } from './beats'
 import { ContentError } from './content-error'
 import { readMarks } from './note-marks'

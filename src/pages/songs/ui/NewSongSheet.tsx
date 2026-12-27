@@ -13,7 +13,7 @@ import {
 } from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
 import { useKeyName } from '@/shared/i18n'
-import { beatUnit, C_MAJOR, keySignature, type Key, type Meter } from '@/shared/lib/music'
+import { beatUnit, C_MAJOR, keySignature, type Key, type Meter } from '@piano/music'
 import { Choice, Group, MakeSheet, NameField, Problem, Row, Stepper } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
 import { UnitNote } from '@/shared/ui'

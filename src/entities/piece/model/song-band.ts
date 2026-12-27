@@ -1,6 +1,6 @@
 import { defaultStyleId } from '@/entities/pattern/@x/piece'
 import { isOneOf, isRecord } from '@/shared/lib'
-import { KEYBOARD_SOUNDS, TRANSPOSITION_RANGE, type KeyboardSound } from '@/shared/lib/music'
+import { KEYBOARD_SOUNDS, TRANSPOSITION_RANGE, type KeyboardSound } from '@piano/music'
 import { BAND_TEMPO } from './band-tempo'
 
 export const BAND_PARTS = ['piano', 'bass', 'drums'] as const

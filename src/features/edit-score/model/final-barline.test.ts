@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { barsOf, readDraft, type Draft } from '@/entities/piece'
-import { C_MAJOR } from '@/shared/lib/music'
+import { C_MAJOR } from '@piano/music'
 import { chartStart } from '../make-song'
 import { copyBars, deleteBars, insertBar, pasteBars } from './bars'
 

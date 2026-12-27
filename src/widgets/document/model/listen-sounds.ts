@@ -7,7 +7,7 @@ import {
   scaleSounds,
   symbolsRow,
 } from '@/features/playback'
-import { C_MAJOR, noteParam } from '@/shared/lib/music'
+import { C_MAJOR, noteParam } from '@piano/music'
 import type { NoteSound } from '@/shared/lib/schedule'
 
 const HEARD_KINDS = ['chords', 'notes', 'interval', 'scale', 'progression'] as const

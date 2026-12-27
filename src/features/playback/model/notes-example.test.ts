@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { C_MAJOR } from '@/shared/lib/music'
+import { C_MAJOR } from '@piano/music'
 import { writtenLine } from './example-sounds'
 import { rowsOf } from './notes-example'
 

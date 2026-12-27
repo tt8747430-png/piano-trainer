@@ -1,5 +1,5 @@
 import { elementIn, elementsIn } from '@piano/ui/lib'
-import { pageTextOf, TEXT_PARTS, textFamily, type StyleLayers } from '@/shared/lib/notation'
+import { pageTextOf, TEXT_PARTS, textFamily, type StyleLayers } from '@piano/music/notation'
 import '../score.css'
 
 const TEXT = 'text, tspan'

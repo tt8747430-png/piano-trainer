@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { useNoteSpelling } from '@/shared/i18n'
-import { pitchClassOf, type PitchClass } from '@/shared/lib/music'
+import { pitchClassOf, type PitchClass } from '@piano/music'
 import { OctaveGrid } from './OctaveGrid'
 import { usualName } from './usual-name'
 import { Picker } from '@piano/ui'

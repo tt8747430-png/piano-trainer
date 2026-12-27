@@ -1,4 +1,4 @@
-import { chordSymbol, type Chord } from '@/shared/lib/music'
+import { chordSymbol, type Chord } from '@piano/music'
 
 export const changesOf = (chords: readonly Chord[]): number[] =>
   chords.flatMap((chord, at) => {

@@ -2,7 +2,7 @@ import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady, i18n } from '@/shared/i18n'
-import { note, noteParam, SCALE_KINDS } from '@/shared/lib/music'
+import { note, noteParam, SCALE_KINDS } from '@piano/music'
 import { ScaleChoice } from './ScaleChoice'
 import '@/styles/index.css'
 

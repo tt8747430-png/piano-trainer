@@ -1,4 +1,4 @@
-import type { Pattern } from '@/shared/lib/arrangement'
+import type { Pattern } from '@piano/music/arrangement'
 import { figureBook } from './figure-book'
 import type { LeftFigureId, RightFigureId } from './types'
 

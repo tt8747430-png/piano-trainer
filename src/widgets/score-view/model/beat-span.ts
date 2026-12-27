@@ -5,7 +5,7 @@ import {
   type CellBar,
   type PlayedBeat,
 } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import type { Span } from './lyric-lines'
 
 const NONE: ReadonlySet<number> = new Set()

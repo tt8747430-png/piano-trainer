@@ -1,5 +1,5 @@
 import { chordLabels, chordLabelWidth } from '@/shared/lib'
-import { lookedSymbol, printedSymbol, type ChordLook, type Tick } from '@/shared/lib/music'
+import { lookedSymbol, printedSymbol, type ChordLook, type Tick } from '@piano/music'
 import { xAtTick, type ScoreLayout } from './layout'
 
 const CHORD_PX = 16

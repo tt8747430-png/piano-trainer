@@ -1,4 +1,4 @@
-import { TITLE_REF } from '@/shared/lib/notation'
+import { TITLE_REF } from '@piano/music/notation'
 import type { ReactNode } from 'react'
 import { cn } from '@piano/ui/lib'
 import { usePageText } from './page-text'

@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react'
 import type { PatternFeel, PatternTexture } from '@/entities/pattern'
 import { stageRank, type Stage } from '@/entities/step'
 import { queryMatcher } from '@piano/ui/lib'
-import type { Numeral } from '@/shared/lib/music'
+import type { Numeral } from '@piano/music'
 import type { Paint, RowAction } from '@piano/ui'
 import type { GroupWord } from './library-words'
 

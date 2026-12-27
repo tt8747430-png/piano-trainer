@@ -10,7 +10,7 @@ import {
   type NotesEvent,
   type Score,
   type StaffId,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 
 export const HiddenMarksShown = createContext(false)
 

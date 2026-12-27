@@ -1,4 +1,4 @@
-import type { ReferenceInterval, ScaleKind } from '@/shared/lib/music'
+import type { ReferenceInterval, ScaleKind } from '@piano/music'
 import type { IntervalWay } from '@/shared/lib/schedule'
 
 const STEPS: readonly ReferenceInterval[] = ['m2', 'M2', 'm3', 'M3']

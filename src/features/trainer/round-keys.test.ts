@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { midi, note, pitchClassOf, type Midi } from '@/shared/lib/music'
+import { midi, note, pitchClassOf, type Midi } from '@piano/music'
 import type { KeyMark } from '@/shared/ui'
 import { buildScale, keyDegrees } from './draw'
 import { answerKeys, answerMarks } from './round-keys'

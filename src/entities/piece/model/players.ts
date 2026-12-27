@@ -7,7 +7,7 @@ import {
   staffPlace,
   type SingleStaff,
   type StaffId,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { isPlayerId } from './piece-layout'
 import {
   INSTRUMENTS,

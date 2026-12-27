@@ -3,7 +3,7 @@ import { barsOf } from '@/entities/piece'
 import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
-import { sectionKindName, SONG_SECTION_KINDS } from '@/shared/lib/arrangement'
+import { sectionKindName, SONG_SECTION_KINDS } from '@piano/music/arrangement'
 import { ActionMenu } from '@piano/ui'
 import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
 

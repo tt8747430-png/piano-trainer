@@ -1,4 +1,4 @@
-import type { KeyParam } from '@/shared/lib/music'
+import type { KeyParam } from '@piano/music'
 
 export const CHORD_SHOWS = ['chords', 'sheet'] as const
 export type ChordShow = (typeof CHORD_SHOWS)[number]

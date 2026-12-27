@@ -1,12 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useKeyName } from '@/shared/i18n'
-import {
-  keyScale,
-  noteParam,
-  numeralText,
-  printedSymbol,
-  type FoundChord,
-} from '@/shared/lib/music'
+import { keyScale, noteParam, numeralText, printedSymbol, type FoundChord } from '@piano/music'
 import { PAGE_TILES } from '@/shared/ui'
 import { Row } from '@piano/ui'
 import { useKeysHolding } from './use-keys-holding'

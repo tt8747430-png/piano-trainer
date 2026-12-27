@@ -6,7 +6,7 @@ import {
   type Inversion,
   type ScaleKind,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   HANON_NUMBERS,
   HANON_RHYTHMS,

@@ -22,7 +22,7 @@ import {
   type ScaleKind,
   type SpelledNote,
   upAndBack,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export interface ChordDrill {
   readonly numerals: string

@@ -42,7 +42,7 @@ import {
   type PedalEvent,
   type Tick,
   type TimeSignature,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   BAR_MARK_KINDS,
   barRef,
@@ -59,7 +59,7 @@ import {
   type StaffId,
   type TimedMusic,
   type TimedNote,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 
 export interface SystemBars {
   readonly section: number

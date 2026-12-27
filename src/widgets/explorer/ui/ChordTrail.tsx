@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
-import { pitchClass, printedSymbol, spellInKey, type Key, type Midi } from '@/shared/lib/music'
+import { pitchClass, printedSymbol, spellInKey, type Key, type Midi } from '@piano/music'
 import { keyListParam } from '@/shared/lib'
 import { Group } from '@piano/ui'
 import { findChord, readingAt, type Finding } from '../model/finding'

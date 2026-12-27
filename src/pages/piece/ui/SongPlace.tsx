@@ -5,7 +5,7 @@ import type { Piece } from '@/entities/piece'
 import { selectSongPlay, useProgress } from '@/entities/progress'
 import { cn } from '@piano/ui/lib'
 import { OPEN_PLAINLY } from '@/shared/lib'
-import { printedBarNumber, barsCounted, type BarMarks } from '@/shared/lib/music'
+import { printedBarNumber, barsCounted, type BarMarks } from '@piano/music'
 import { ButtonLink } from '@piano/ui'
 
 export function SongPlace({

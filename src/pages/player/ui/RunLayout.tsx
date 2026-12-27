@@ -4,9 +4,9 @@ import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 're
 import { useTranslation } from 'react-i18next'
 import { ScreenKeyboard } from '@/features/playback'
 import { cn, LAPTOP, LOW_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
-import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
+import { midi, type KeyRange, type Midi } from '@piano/music'
 import { CountInBeat, type KeyMark, nameMark, ScreenHeader } from '@/shared/ui'
 import {
   Docked,

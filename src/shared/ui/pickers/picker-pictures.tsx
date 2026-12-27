@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CLEF_FORMS, type Clef } from '@/shared/lib/music'
+import { CLEF_FORMS, type Clef } from '@piano/music'
 import { clefSmufl, SMUFL, SmuflPath } from '../smufl'
 
 const SPACE = 6

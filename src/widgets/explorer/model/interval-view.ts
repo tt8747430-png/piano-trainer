@@ -1,4 +1,4 @@
-import type { NoteParam } from '@/shared/lib/music'
+import type { NoteParam } from '@piano/music'
 import type { IntervalWay } from '@/shared/lib/schedule'
 import type { RowInterval } from './interval-rows'
 

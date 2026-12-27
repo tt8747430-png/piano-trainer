@@ -1,5 +1,5 @@
 import type { LeftFigureId, PatternChoice, RightFigureId } from '@/entities/pattern'
-import type { ChordSize, Inversion, KeyWalk, NoteParam } from '@/shared/lib/music'
+import type { ChordSize, Inversion, KeyWalk, NoteParam } from '@piano/music'
 
 export const PLAYED_CLEFS = ['treble', 'bass'] as const
 export type PlayedClef = (typeof PLAYED_CLEFS)[number]

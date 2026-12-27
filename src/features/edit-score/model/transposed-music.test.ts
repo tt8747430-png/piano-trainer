@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { flowCasts, focusFlow, flowOf, type PieceMusic } from '@/entities/piece'
-import { note } from '@/shared/lib/music'
+import { note } from '@piano/music'
 import { transposedMusic } from './transposed-music'
 
 const WHOLE = { key: true, chords: true }

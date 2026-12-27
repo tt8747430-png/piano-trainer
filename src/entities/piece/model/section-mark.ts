@@ -11,7 +11,7 @@ import {
   type Main,
   type SectionKind,
   type Variation,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 
 export interface SectionMark {
   readonly kind: SectionKind

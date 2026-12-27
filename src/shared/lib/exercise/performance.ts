@@ -3,7 +3,7 @@ import type {
   Performance,
   PerformanceBar,
   PerformanceNote,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 import {
   chordSymbol,
   spellChord,
@@ -16,7 +16,7 @@ import {
   type SpelledNote,
   type Tick,
   TICKS_PER_BEAT,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { BAR_BEATS } from './time'
 
 export interface LineNote {

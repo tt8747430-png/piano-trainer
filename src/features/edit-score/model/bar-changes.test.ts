@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { barsOf, readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
-import { parseKey, TICKS_PER_BEAT } from '@/shared/lib/music'
+import { parseKey, TICKS_PER_BEAT } from '@piano/music'
 import { tempoHere } from './caret-marks'
 import { createEditorStore } from './store'
 

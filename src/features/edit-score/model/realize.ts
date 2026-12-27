@@ -9,7 +9,7 @@ import {
   topLineStep,
   type Chord,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { BarRange } from './bars'
 import { clefAt } from './clefs'
 import { type Draft, type DraftNote, type NoteLayer, barsOf, chordsAt } from '@/entities/piece'

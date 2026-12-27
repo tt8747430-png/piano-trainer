@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import type { NoteSound } from '@/shared/lib/schedule'
 import { mixGain } from './mix'
 import { readStaves, stavesParam, withMute, withSolo } from './staves'

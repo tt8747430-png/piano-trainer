@@ -7,7 +7,7 @@ import {
   type ChordQuality,
   type Letter,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export const BUILDER_ACCIDENTALS = [-1, 0, 1] as const
 type BuilderAccidental = (typeof BUILDER_ACCIDENTALS)[number]

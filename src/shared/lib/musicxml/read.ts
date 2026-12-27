@@ -92,7 +92,7 @@ import {
   QUALIFIER_TEXT,
   TRILL_ACCIDENTALS,
   type Barline,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   CHARACTER_FLAGS,
   characterStyleWith,
@@ -106,7 +106,7 @@ import {
   type TextAlign,
   moveStepped,
   splitAtBeats,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { harmonyLook, readHarmony } from './harmony'
 import {
   APP_FIELD,

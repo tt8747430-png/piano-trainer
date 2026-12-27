@@ -51,8 +51,8 @@ import {
   type Notehead,
   type QuarterAccidental,
   type Microtone,
-} from '@/shared/lib/music'
-import { NOTE_VALUES, TUPLET_COUNTS, type NoteValue, type TupletCount } from '@/shared/lib/notation'
+} from '@piano/music'
+import { NOTE_VALUES, TUPLET_COUNTS, type NoteValue, type TupletCount } from '@piano/music/notation'
 import {
   DropdownMenu,
   DropdownMenuContent,

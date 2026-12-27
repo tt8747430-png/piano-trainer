@@ -1,4 +1,4 @@
-import { chordRole, numeralsLine, numeralText, type Numeral } from '@/shared/lib/music'
+import { chordRole, numeralsLine, numeralText, type Numeral } from '@piano/music'
 import { cn } from '@piano/ui/lib'
 import { Glyph } from '@piano/ui'
 import { PAINT } from '@piano/ui'

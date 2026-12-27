@@ -14,7 +14,7 @@ import {
   shapeNotes,
   shapeRoot,
   type DrillWay,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { FloatingPiece, NotFound, usePlayKey } from '@/shared/ui'

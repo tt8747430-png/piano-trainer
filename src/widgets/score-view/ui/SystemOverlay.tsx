@@ -36,7 +36,7 @@ import {
   type Barline,
   type Midi,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   barRef,
   CHORD_ROW_REF,
@@ -53,7 +53,7 @@ import {
   type BeatMark,
   type StaffId,
   type TimedMusic,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import {
   MARK,
   pickAt,

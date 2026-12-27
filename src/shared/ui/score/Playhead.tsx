@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
 import { cn, SLOT_HOOK } from '@piano/ui/lib'
 import { keepInSight, scrollerOf, useScrollMotion } from '@/shared/lib'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import { useCanvasReveal, useFollowPlayhead } from '../canvas-reveal'
 import type { ScoreLayout } from './layout'
 import { followScroll, marginOf, playheadSpan, playheadX, turnedTo } from './playhead-place'

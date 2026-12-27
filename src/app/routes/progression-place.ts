@@ -1,5 +1,5 @@
 import { catalogProgressionOfLine, type Progressions } from '@/entities/progression-library'
-import { keyFromParam, type KeyParam } from '@/shared/lib/music'
+import { keyFromParam, type KeyParam } from '@piano/music'
 
 export const progressionPlace = (progressions: Progressions, id: string): string =>
   progressions.item(id)?.style ?? 'all'

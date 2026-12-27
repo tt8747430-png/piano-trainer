@@ -1,5 +1,5 @@
-import type { Tick } from '@/shared/lib/music'
-import { snapRange, type BeatMark, type StaffId } from '@/shared/lib/notation'
+import type { Tick } from '@piano/music'
+import { snapRange, type BeatMark, type StaffId } from '@piano/music/notation'
 import {
   beatsBand,
   MARK,

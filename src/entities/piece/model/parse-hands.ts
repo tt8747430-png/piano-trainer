@@ -1,4 +1,4 @@
-import type { HandNote } from '@/shared/lib/arrangement'
+import type { HandNote } from '@piano/music/arrangement'
 import {
   CLEFS,
   PIANO,
@@ -11,7 +11,7 @@ import {
   type RestMarks,
   type Tick,
   type Crossing,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'
 import { readMarks } from './note-marks'

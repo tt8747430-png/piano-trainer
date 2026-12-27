@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { QuizRun, RunKey, SavedAnswer } from '@/entities/progress'
-import { midi, type SpelledNote } from '@/shared/lib/music'
+import { midi, type SpelledNote } from '@piano/music'
 import { intervalQuestion, keySignatureQuestion } from './draw'
 import { answeredOf, givenNotes, mistakesOf } from './mistakes'
 import type { Question } from './round-machine'

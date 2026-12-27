@@ -1,5 +1,5 @@
-import type { Performance, PerformanceNote } from '@/shared/lib/arrangement'
-import type { Tick } from '@/shared/lib/music'
+import type { Performance, PerformanceNote } from '@piano/music/arrangement'
+import type { Tick } from '@piano/music'
 
 export const playedFrom = (performance: Performance, writtenBar: number, fallback: Tick): Tick =>
   performance.bars.find((bar) => bar.written === writtenBar)?.startTick ?? fallback

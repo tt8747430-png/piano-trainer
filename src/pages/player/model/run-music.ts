@@ -1,5 +1,5 @@
 import type { RunKey as HistoryKey, RunStep, StaffNote } from '@/entities/progress'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import {
   letterIndex,
   pitchClass,
@@ -7,7 +7,7 @@ import {
   type ChordRole,
   type Midi,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { PracticeView } from '@/widgets/player'
 
 export interface RunKey {

@@ -1,5 +1,5 @@
-import { type Midi, type SpelledNote, type Tick } from '@/shared/lib/music'
-import type { TimedMusic } from '@/shared/lib/notation'
+import { type Midi, type SpelledNote, type Tick } from '@piano/music'
+import type { TimedMusic } from '@piano/music/notation'
 import type { KeyMark, ShownKeys } from '@/shared/ui'
 
 export function notesShown(line: TimedMusic): ShownKeys {

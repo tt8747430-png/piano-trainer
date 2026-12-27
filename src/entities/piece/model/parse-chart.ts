@@ -1,5 +1,5 @@
 import { isMethodCode, type MethodCode } from '@/entities/pattern/@x/piece'
-import type { Chart, ChartBar, ChartChord, WrittenHands } from '@/shared/lib/arrangement'
+import type { Chart, ChartBar, ChartChord, WrittenHands } from '@piano/music/arrangement'
 import {
   beatsPerBar,
   beatsToTicks,
@@ -13,7 +13,7 @@ import {
   type Syllable,
   type PlacedRest,
   type PlacedSpan,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   END_TOKENS,
   endingRun,

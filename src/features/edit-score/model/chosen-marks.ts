@@ -1,4 +1,4 @@
-import type { NoteMarks } from '@/shared/lib/music'
+import type { NoteMarks } from '@piano/music'
 import { chosenNotes } from './chosen'
 import { notesOf } from './notes'
 import type { EditorState } from './state'

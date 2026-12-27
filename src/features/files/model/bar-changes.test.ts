@@ -8,7 +8,7 @@ import {
   type Piece,
   type PieceMusic,
 } from '@/entities/piece'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { secondsAt } from '@/shared/lib/schedule'
 import { readSong } from '../testing/read-song'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'

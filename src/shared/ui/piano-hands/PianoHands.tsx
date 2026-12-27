@@ -4,7 +4,7 @@ import { CAMERA_ANGLES, type CameraAngle } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
 import { Button } from '@piano/ui/primitives/button'
 import { useReportError } from '@/shared/lib/error-reports'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import type { KeyPlace, Stage, StageInput } from './stage'
 import { usePointedKeys } from './use-pointed-keys'
 

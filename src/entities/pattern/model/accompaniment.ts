@@ -1,5 +1,5 @@
-import type { ArrangeOptions } from '@/shared/lib/arrangement'
-import type { Inversion } from '@/shared/lib/music'
+import type { ArrangeOptions } from '@piano/music/arrangement'
+import type { Inversion } from '@piano/music'
 import { figureBook } from './figure-book'
 import { followsInversion } from './plays-chord'
 import { requirePattern, type Patterns } from './patterns'

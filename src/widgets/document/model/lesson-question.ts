@@ -11,7 +11,7 @@ import {
   pitchClassOf,
   type Midi,
   type PitchClass,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { chordSounds, type NoteSound } from '@/shared/lib/schedule'
 import type { KeyMark, ShownKeys } from '@/shared/ui'
 import { placeExample } from './chord-example'

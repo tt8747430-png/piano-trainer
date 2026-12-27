@@ -1,6 +1,6 @@
 import { isOneOf, isRecord } from '@/shared/lib'
-import { DYNAMICS, type Dynamic } from '@/shared/lib/music'
-import { isStaffId, type StaffId } from '@/shared/lib/notation'
+import { DYNAMICS, type Dynamic } from '@piano/music'
+import { isStaffId, type StaffId } from '@piano/music/notation'
 
 const isDynamic: (value: unknown) => value is Dynamic = isOneOf(DYNAMICS)
 export type AnnotationKind = 'text' | 'fingering' | 'dynamic' | 'breath' | 'pause' | 'circle'

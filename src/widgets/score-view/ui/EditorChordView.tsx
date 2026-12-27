@@ -1,7 +1,7 @@
 import { useSaidHeader } from '@/entities/piece'
 import { selectScoreView, useSettings, type MusicView } from '@/entities/settings'
 import { beatGroupFrom } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { ChordView } from './ChordView'
 import { useHeadings } from './use-headings'
 import { useEditorState, useScoreEditorContext } from '@/features/edit-score'

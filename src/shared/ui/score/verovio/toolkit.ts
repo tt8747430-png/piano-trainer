@@ -1,13 +1,13 @@
 import type { BarNumberLook, BarNumbering } from '../bar-labels'
 import type { VerovioToolkit } from 'verovio/esm'
-import type { ChordPrint } from '@/shared/lib/music'
+import type { ChordPrint } from '@piano/music'
 import {
   NOTATION_STYLE,
   pageTextOf,
   textScale,
   type NotationStyle,
   type StyleLayers,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { GAP_SPACES } from '../size'
 
 const BAR_NUMBER_INTERVAL = { every: 1, five: 5, ten: 10, system: 0, none: 0 } as const

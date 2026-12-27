@@ -6,7 +6,7 @@ import {
   spellScale,
   type Key,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { KeyMark } from '@/shared/ui'
 
 export function scaleOverlay(key: Key): Map<Midi, KeyMark> {

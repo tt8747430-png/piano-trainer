@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { usePresses } from '@/shared/lib'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { useServices } from '@/shared/lib/services'
 
 export function useHeldKeys(): ReadonlySet<Midi> {

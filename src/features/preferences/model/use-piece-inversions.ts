@@ -1,6 +1,6 @@
 import { createContext, use } from 'react'
 import type { ChosenInversions } from '@/entities/diagram-inversion'
-import type { Inversion } from '@/shared/lib/music'
+import type { Inversion } from '@piano/music'
 
 export interface PieceInversionChoice {
   readonly chosen: ChosenInversions

@@ -13,8 +13,8 @@ import {
   NO_OFFSET,
   offsetOfPart,
   offsetsWith,
-} from '@/shared/lib/music'
-import { moveOf, movedTo, noteRef, pedalRef, moveStepped } from '@/shared/lib/notation'
+} from '@piano/music'
+import { moveOf, movedTo, noteRef, pedalRef, moveStepped } from '@piano/music/notation'
 import {
   formatOf,
   withLayoutFormat,

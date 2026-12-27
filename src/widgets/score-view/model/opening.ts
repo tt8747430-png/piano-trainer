@@ -1,4 +1,4 @@
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 
 export function opening(performance: Performance, bars: number): Performance {
   const end = performance.bars[bars]?.startTick

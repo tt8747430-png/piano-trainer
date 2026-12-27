@@ -10,7 +10,7 @@ import {
   pitchClassOf,
   type Key,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   EMPTY_LOG,
   findChord,

@@ -1,6 +1,6 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { TICKS_PER_BEAT, type Midi, type Tick } from '@/shared/lib/music'
-import { staffOf, type StaffId } from '@/shared/lib/notation'
+import type { Performance } from '@piano/music/arrangement'
+import { TICKS_PER_BEAT, type Midi, type Tick } from '@piano/music'
+import { staffOf, type StaffId } from '@piano/music/notation'
 import type { Take, TakeNote } from './types'
 
 type Played = Pick<Performance, 'notes' | 'bars'>

@@ -1,4 +1,4 @@
-import { TICKS_PER_BEAT, type SwingStrength, type SwingUnit, type Tick } from '@/shared/lib/music'
+import { TICKS_PER_BEAT, type SwingStrength, type SwingUnit, type Tick } from '@piano/music'
 
 export const SWING_FEELS = ['straight', 'light', 'medium', 'hard'] as const
 export type SwingFeel = (typeof SWING_FEELS)[number]

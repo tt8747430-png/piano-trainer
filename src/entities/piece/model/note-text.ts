@@ -5,7 +5,7 @@ import {
   type Accidental,
   type Midi,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export function readPitch(pitch: string): { midi: Midi; spelled: SpelledNote } | null {
   const written = /^(.+?)(\d)$/.exec(pitch)

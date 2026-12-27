@@ -6,7 +6,7 @@ import {
 } from '@/entities/progression-library'
 import { useMarkPracticeUsed } from '@/features/manage-items'
 import { useSetSearch } from '@/shared/lib'
-import { keyFromParam } from '@/shared/lib/music'
+import { keyFromParam } from '@piano/music'
 import { progressionSearch, progressionView, type ProgressionSearch } from '@/widgets/explorer'
 import { ProgressionScreen } from './ProgressionScreen'
 

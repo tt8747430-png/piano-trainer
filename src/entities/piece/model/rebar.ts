@@ -1,4 +1,4 @@
-import type { Cue } from '@/shared/lib/notation'
+import type { Cue } from '@piano/music/notation'
 import type { Draft } from './draft'
 import { everyFormat } from './every-format'
 import type { LayoutFormat } from './piece-layout'

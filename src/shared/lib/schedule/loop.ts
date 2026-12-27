@@ -1,6 +1,6 @@
 import type { ClickVoicing } from './click-voice'
-import type { Performance } from '@/shared/lib/arrangement'
-import type { Tick } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import type { Tick } from '@piano/music'
 import { passTickAt } from './playhead'
 import { schedule, type Audible, type Scheduled, type Sound } from './schedule'
 import type { Espressivo, Rubato } from './feel'

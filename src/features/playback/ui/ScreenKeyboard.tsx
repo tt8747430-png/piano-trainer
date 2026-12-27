@@ -6,7 +6,7 @@ import {
   type KeyRange,
   type KeysAround,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { Docked } from '@piano/ui'
 import { type ShownKeys } from '@/shared/ui'

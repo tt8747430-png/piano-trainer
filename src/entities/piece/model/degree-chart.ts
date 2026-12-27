@@ -1,4 +1,4 @@
-import { inForce } from '@/shared/lib/arrangement'
+import { inForce } from '@piano/music/arrangement'
 import { chartOf } from './chart'
 import { sectionMarks, sectionToken, type SectionMark } from './section-mark'
 import { writeBar } from './write-chart'

@@ -1,10 +1,4 @@
-import {
-  BAR_NUMBERS,
-  endingOfNumbers,
-  MULTI_REST,
-  type BarMarks,
-  type Jump,
-} from '@/shared/lib/music'
+import { BAR_NUMBERS, endingOfNumbers, MULTI_REST, type BarMarks, type Jump } from '@piano/music'
 
 export const NO_CHORD = '_'
 export const FRAME_BREAK_TOKEN = '{frame}'

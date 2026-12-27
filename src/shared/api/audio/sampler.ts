@@ -1,4 +1,4 @@
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import type { SampleLoader } from './sample-loader'
 import { layerFor, type SampleFile, type SampleLayer, type SampleManifest } from './sample-manifest'
 

@@ -26,7 +26,7 @@ import {
   type PlayedBar,
   VARIATIONS,
   writtenOrder,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 import {
   barTicks,
   beatsPerBar,
@@ -39,7 +39,7 @@ import {
   type BassSound,
   type KeyboardSound,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   gainVelocity,
   sampledNotes,

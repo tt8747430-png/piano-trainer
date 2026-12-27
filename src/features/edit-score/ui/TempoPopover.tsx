@@ -10,7 +10,7 @@ import {
   type Meter,
   type TempoUnit,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { Choice } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'

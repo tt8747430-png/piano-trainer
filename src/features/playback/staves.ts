@@ -1,5 +1,5 @@
-import { NOTE_VOICES, type NoteVoice } from '@/shared/lib/music'
-import { isSingleStaff, isStaffId, singleStaff, type StaffId } from '@/shared/lib/notation'
+import { NOTE_VOICES, type NoteVoice } from '@piano/music'
+import { isSingleStaff, isStaffId, singleStaff, type StaffId } from '@piano/music/notation'
 
 export type VoiceTrackId = `${StaffId}:v${NoteVoice}`
 

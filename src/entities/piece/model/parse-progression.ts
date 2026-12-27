@@ -1,4 +1,4 @@
-import type { Chart, ChartBar, ChartChord } from '@/shared/lib/arrangement'
+import type { Chart, ChartBar, ChartChord } from '@piano/music/arrangement'
 import {
   beatsPerBar,
   CHORD_SIZES,
@@ -10,7 +10,7 @@ import {
   type Key,
   type Meter,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { readBeats, ticksIn } from './beats'
 import { fourToASystem } from './chart-layout'
 import { ContentError, type ContentPosition } from './content-error'

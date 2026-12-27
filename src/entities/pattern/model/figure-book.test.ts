@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseFigure } from '@/shared/lib/arrangement'
+import { parseFigure } from '@piano/music/arrangement'
 import { figureBook, isLeftFigureId, isRightFigureId } from './figure-book'
 
 describe('figureBook', () => {

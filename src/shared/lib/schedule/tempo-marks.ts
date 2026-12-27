@@ -10,7 +10,7 @@ import {
   type NoteMarks,
   type TempoQualifier,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 import type { Easing } from './feel'
 

@@ -1,5 +1,5 @@
 import { barAt, barKey, barsOf, keyText, type Draft, type DraftBar } from '@/entities/piece'
-import type { Key, TempoChange, TempoUnit, TempoWord, Tick } from '@/shared/lib/music'
+import type { Key, TempoChange, TempoUnit, TempoWord, Tick } from '@piano/music'
 
 const withoutKeyChange = ({ keyChange: _was, ...bar }: DraftBar): DraftBar => bar
 

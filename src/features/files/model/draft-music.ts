@@ -8,8 +8,8 @@ import {
   type DraftNote,
   type NoteLayer,
 } from '@/entities/piece'
-import { barMarksOf, chordSymbol, keySignature, TICKS_PER_BEAT } from '@/shared/lib/music'
-import { singleStaff, staffPlace, type TimedMusic, type TimedNote } from '@/shared/lib/notation'
+import { barMarksOf, chordSymbol, keySignature, TICKS_PER_BEAT } from '@piano/music'
+import { singleStaff, staffPlace, type TimedMusic, type TimedNote } from '@piano/music/notation'
 
 const playedBy = (layer: NoteLayer): Pick<TimedNote, 'hand' | 'staff'> =>
   layer === 'rh' || layer === 'lh' ? { hand: layer } : { hand: 'staff', staff: staffPlace(layer) }

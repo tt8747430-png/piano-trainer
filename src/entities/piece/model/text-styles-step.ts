@@ -9,7 +9,7 @@ import {
   type ParagraphStyle,
   type TextFont,
   type TextPart,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 
 type Body = Record<string, unknown>
 

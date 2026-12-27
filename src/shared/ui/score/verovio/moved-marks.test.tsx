@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { midi, TICKS_PER_BEAT, type NoteMarks } from '@/shared/lib/music'
-import { notate, type TimedNote } from '@/shared/lib/notation'
+import { midi, TICKS_PER_BEAT, type NoteMarks } from '@piano/music'
+import { notate, type TimedNote } from '@piano/music/notation'
 import '@/styles/index.css'
 import { drawScore } from './draw'
 

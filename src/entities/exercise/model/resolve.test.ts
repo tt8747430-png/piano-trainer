@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { note, noteParam, type SpelledNote } from '@/shared/lib/music'
+import { note, noteParam, type SpelledNote } from '@piano/music'
 import type { Exercise } from './exercise-schema'
 import { tempoKey } from './ladder'
 import { exerciseChoice, type ExerciseParams } from './resolve'

@@ -12,7 +12,7 @@ import {
   type KeySpan,
   type ScrollMetrics,
 } from '@/shared/lib'
-import type { KeyRange } from '@/shared/lib/music'
+import type { KeyRange } from '@piano/music'
 import { metricsOf, scrollStore } from './use-scroll-view'
 
 export function useKeyboardScroll(

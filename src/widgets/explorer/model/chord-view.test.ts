@@ -10,7 +10,7 @@ import {
   type Finger,
   type Hand,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { qualityParams } from '@/shared/lib'
 import { changedView, viewChord, type ChordView } from './chord-view'
 

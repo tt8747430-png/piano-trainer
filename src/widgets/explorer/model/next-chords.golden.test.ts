@@ -8,7 +8,7 @@ import {
   type Accidental,
   type ChordQuality,
   type Letter,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { ChordView } from './chord-view'
 import { nextChords, type NextWay } from './next-chords'
 

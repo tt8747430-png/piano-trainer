@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { sameKey, type Key } from '@/shared/lib/music'
+import { sameKey, type Key } from '@piano/music'
 import { KeySignaturePicker } from '@/shared/ui/pickers/KeySignaturePicker'
 import { useScoreEditorContext, useKeyAt, useSignatureFrom } from '@/features/edit-score'
 

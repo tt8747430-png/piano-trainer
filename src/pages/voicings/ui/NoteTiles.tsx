@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
-import { shapeNotes, type Shape } from '@/shared/lib/music'
+import { shapeNotes, type Shape } from '@piano/music'
 
 export function NoteTiles({ shape }: { shape: Shape }) {
   const { t } = useTranslation(['practice', 'common'])

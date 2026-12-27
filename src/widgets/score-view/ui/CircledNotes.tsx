@@ -1,4 +1,4 @@
-import type { ScoreAnnotation } from '@/shared/lib/notation'
+import type { ScoreAnnotation } from '@piano/music/notation'
 import { spaceOf, type ScoreLayout } from '@/shared/ui/score'
 
 export function CircledNotes({

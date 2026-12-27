@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { notate, type Measure, type Score, type TimedMusic } from '@/shared/lib/notation'
+import type { Performance } from '@piano/music/arrangement'
+import { notate, type Measure, type Score, type TimedMusic } from '@piano/music/notation'
 
 function barsBetween(performance: Performance, from: number, to: number): TimedMusic {
   const start = performance.bars[from]?.startTick ?? 0

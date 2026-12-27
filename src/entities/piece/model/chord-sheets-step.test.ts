@@ -6,7 +6,7 @@ import { chordSheetsBecomeSongs } from './chord-sheets-step'
 import { sheetOfSong } from './chord-track'
 import { IN_HAND } from './chord-tracks'
 import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION } from './store'
-import { sheetToText } from '@/shared/lib/arrangement'
+import { sheetToText } from '@piano/music/arrangement'
 
 const SETTINGS = {
   piano: { on: true, level: 60 },

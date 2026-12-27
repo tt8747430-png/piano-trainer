@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { isHandLayer, type NoteLayer } from '@/entities/piece'
-import { CLEF_FORMS, CLEFS, type Clef, type ClefShape } from '@/shared/lib/music'
+import { CLEF_FORMS, CLEFS, type Clef, type ClefShape } from '@piano/music'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { PickerCell, PickerGrid } from '@/shared/ui/pickers/PickerGrid'
 import { ClefSign } from '@/shared/ui/pickers/picker-pictures'

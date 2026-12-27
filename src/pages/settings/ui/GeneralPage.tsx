@@ -10,7 +10,7 @@ import {
 import { setKeyboard } from '@/features/playback'
 import { setDailyGoal, setLocale } from '@/features/preferences'
 import { LOCALES } from '@/shared/i18n'
-import { MIDDLE_C_NAMES, NOTE_NAMINGS } from '@/shared/lib/music'
+import { MIDDLE_C_NAMES, NOTE_NAMINGS } from '@piano/music'
 import { Group, Choice, Row, Stepper } from '@piano/ui'
 import { SettingsScreen, UpdateRows, useSettingsDialog } from '@/widgets/settings-screen'
 

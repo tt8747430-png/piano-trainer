@@ -1,4 +1,4 @@
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import type { FieldBox } from '../model/field-place'
 import { useDragAlong } from './use-drag-along'
 import { ScoreTarget } from './ScoreTarget'

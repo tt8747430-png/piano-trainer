@@ -13,7 +13,7 @@ import {
   type PracticeChoice,
   type SongVersion,
 } from '@/entities/piece'
-import { noteFromParam, transposedKey, type Key, type SpelledNote } from '@/shared/lib/music'
+import { noteFromParam, transposedKey, type Key, type SpelledNote } from '@piano/music'
 import type { SetupChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'

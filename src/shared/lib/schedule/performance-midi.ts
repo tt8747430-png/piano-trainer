@@ -3,7 +3,7 @@ import {
   widenedLevel,
   type Performance,
   type PerformanceNote,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 import {
   GM_PROGRAMS,
   isCompound,
@@ -14,7 +14,7 @@ import {
   type Meter,
   type PitchedInstrument,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   MIDI_DIVISION,
   noteEvents,

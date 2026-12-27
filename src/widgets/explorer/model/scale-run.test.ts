@@ -9,7 +9,7 @@ import {
   spellScale,
   type Finger,
   type Hand,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 const ROOTS = [
   note('C'),

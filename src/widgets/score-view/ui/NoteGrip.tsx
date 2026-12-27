@@ -1,8 +1,8 @@
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GRIP_HOOK } from '@piano/ui/lib'
-import type { Tick } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { Tick } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import { spaceOf, xAtTick, type ScoreLayout } from '@/shared/ui/score'
 
 const REACH = { before: 14, after: 22, over: 16 } as const

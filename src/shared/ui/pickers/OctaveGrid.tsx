@@ -9,7 +9,7 @@ import {
   sameNote,
   type NoteSpeller,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { type PickerStart } from '@piano/ui'
 
 const BLACK: ReadonlyMap<number, readonly [SpelledNote, SpelledNote]> = new Map([

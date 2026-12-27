@@ -1,6 +1,6 @@
 import { beatCells, type CellBar } from '@/features/playback'
-import type { Performance, PerformanceNote } from '@/shared/lib/arrangement'
-import { beatsToTicks, type Syllable, type Tick } from '@/shared/lib/music'
+import type { Performance, PerformanceNote } from '@piano/music/arrangement'
+import { beatsToTicks, type Syllable, type Tick } from '@piano/music'
 
 export interface Span {
   readonly from: Tick

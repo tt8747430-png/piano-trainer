@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { exerciseChoice, type Exercise } from '@/entities/exercise'
-import { note, noteParam } from '@/shared/lib/music'
+import { note, noteParam } from '@piano/music'
 import { keyPlace, nextKey } from './next-key'
 
 const text = { en: 'x', ru: 'x' }

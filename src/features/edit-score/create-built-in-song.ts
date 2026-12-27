@@ -3,7 +3,7 @@ import { entryById, savedPiece, type CollectionSong } from '@/entities/piece'
 import type { NetResult } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { slug } from '@/shared/lib'
-import type { Key, Meter } from '@/shared/lib/music'
+import type { Key, Meter } from '@piano/music'
 import { chartStart, type SongStart } from './make-song'
 
 export interface BuiltInSongDraft extends SongStart {

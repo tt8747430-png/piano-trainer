@@ -1,5 +1,5 @@
 import { useKeyName, useScaleName } from '@/shared/i18n'
-import { noteFromParam, placeScale } from '@/shared/lib/music'
+import { noteFromParam, placeScale } from '@piano/music'
 import { walkSounds } from '@/shared/lib/schedule'
 import { usePlay } from '@/shared/lib/services'
 import { keyOfScale } from '../model/scale-key'

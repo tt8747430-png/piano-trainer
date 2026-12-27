@@ -1,7 +1,7 @@
 import type { RegisteredRouter, ValidateNavigateOptions } from '@tanstack/react-router'
 import { Music } from 'lucide-react'
 import { OPEN_PLAINLY, qualityParams, type Up } from '@/shared/lib'
-import { noteParam } from '@/shared/lib/music'
+import { noteParam } from '@piano/music'
 import { PAGE_TILES, type Tile, PRACTICE_PAGES } from '@/shared/ui'
 import type { IndexTarget } from './index-entries'
 

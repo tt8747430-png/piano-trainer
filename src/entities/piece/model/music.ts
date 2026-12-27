@@ -1,5 +1,5 @@
 import { sameValue } from '@/shared/lib'
-import type { Chart, StaffMusic } from '@/shared/lib/arrangement'
+import type { Chart, StaffMusic } from '@piano/music/arrangement'
 import { chartOf, stavesOf } from './chart'
 import { HEADER_FIELDS } from './score-header'
 import { printedHeader } from './song-facts'

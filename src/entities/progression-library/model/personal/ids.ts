@@ -1,6 +1,6 @@
 import type { LocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
-import { isChurchMode, readsAsNumerals, type ChurchMode } from '@/shared/lib/music'
+import { isChurchMode, readsAsNumerals, type ChurchMode } from '@piano/music'
 
 export type PersonalProgressionId = `progression-${number}`
 

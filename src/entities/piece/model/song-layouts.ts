@@ -1,7 +1,7 @@
 import { isLocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
-import { NOTE_VOICES, type NoteVoice } from '@/shared/lib/music'
-import type { Syncopations } from '@/shared/lib/notation'
+import { NOTE_VOICES, type NoteVoice } from '@piano/music'
+import type { Syncopations } from '@piano/music/notation'
 import {
   isSingleStaff,
   isStaffId,
@@ -14,7 +14,7 @@ import {
   type SingleStaff,
   type StaffId,
   type VoiceStems,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import {
   fullLayout,
   isPlayerId,

@@ -1,7 +1,7 @@
 import type { StepId } from '@/entities/step/@x/progress'
 import type { PieceId } from '@/entities/piece/@x/progress'
 import type { SongPlay } from './songs'
-import type { SkillId } from '@/shared/lib/music'
+import type { SkillId } from '@piano/music'
 import type { ChordLessonKey, LessonKey } from './lessons'
 
 export interface Answer {

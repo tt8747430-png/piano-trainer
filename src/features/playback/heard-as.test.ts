@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import { heardAs } from './heard-as'
 
 describe('heardAs', () => {

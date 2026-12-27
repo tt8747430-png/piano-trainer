@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { unitNote } from '@/shared/lib/music'
+import { unitNote } from '@piano/music'
 import { drawUnitDots } from './svg-unit-dots'
 
 it('writes a dotted tempo note with a dot that can be seen, and the rest at its own height', () => {

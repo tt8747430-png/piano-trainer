@@ -1,5 +1,5 @@
 import type { LocalText } from '@/shared/i18n'
-import type { Pattern } from '@/shared/lib/arrangement'
+import type { Pattern } from '@piano/music/arrangement'
 import { perContentRevision } from '@/shared/api/content'
 import { figurePattern } from './figure-pattern'
 import { patternEntries } from './groups'

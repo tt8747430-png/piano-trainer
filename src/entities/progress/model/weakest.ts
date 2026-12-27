@@ -1,4 +1,4 @@
-import { isSkillId, type SkillId } from '@/shared/lib/music'
+import { isSkillId, type SkillId } from '@piano/music'
 import { latestEvidence } from './mastery'
 import type { ProgressState } from './types'
 

@@ -1,4 +1,4 @@
-import { CHORD_QUALITIES, type ChordQuality } from '@/shared/lib/music'
+import { CHORD_QUALITIES, type ChordQuality } from '@piano/music'
 import { isRight, type JamBar } from './judge'
 import type { JamChord } from './pool'
 

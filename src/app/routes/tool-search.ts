@@ -1,7 +1,7 @@
 import type { ChordFinderView } from '@/pages/chord-finder'
 import type { CircleView } from '@/pages/circle-of-fifths'
 import { keyListParam, readKeyList } from '@/shared/lib'
-import { keyParam } from '@/shared/lib/music'
+import { keyParam } from '@piano/music'
 import { C_MAJOR_PARAM, readKey, routeSearch, type Raw } from './read-search'
 
 const CHORD_FINDER_DEFAULTS: ChordFinderView = { keys: '', key: C_MAJOR_PARAM }

@@ -1,5 +1,5 @@
 import type { SavedAnswer } from '@/entities/progress'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { givenOf, isCard, type Question, type RoundState } from './round-machine'
 import { savedOf } from './saved-question'
 

@@ -1,4 +1,4 @@
-import { isStaffId } from '@/shared/lib/notation'
+import { isStaffId } from '@piano/music/notation'
 import type { Extent, Lyric } from '../layout'
 import { numbers, textBox } from './svg-glyphs'
 

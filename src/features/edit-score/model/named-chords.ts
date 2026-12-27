@@ -5,7 +5,7 @@ import {
   TICKS_PER_BEAT,
   type Chord,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { BarRange } from './bars'
 import { setChord } from './chords'
 import { type Draft, type DraftNote, barsOf, keyAt } from '@/entities/piece'

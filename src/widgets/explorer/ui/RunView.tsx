@@ -13,8 +13,9 @@ import {
   placeScaleChords,
   keysAround,
   spellScale,
-} from '@/shared/lib/music'
-import { HANDS, PRACTICE_RHYTHM_IDS, RUN_DIRECTIONS, runSounds } from '@/shared/lib/schedule'
+  HANDS,
+} from '@piano/music'
+import { PRACTICE_RHYTHM_IDS, RUN_DIRECTIONS, runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import {
   ActionMenu,

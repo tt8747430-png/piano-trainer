@@ -10,7 +10,7 @@ import {
   type Meter,
   type TempoChange,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { readBeats, ticksIn } from './beats'
 import {
   changeTokens,

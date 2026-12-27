@@ -1,4 +1,4 @@
-import type { Finger } from '@/shared/lib/music'
+import type { Finger } from '@piano/music'
 
 export type Side = 'rh' | 'lh'
 

@@ -1,5 +1,5 @@
 import { withFavourites } from '@/shared/lib'
-import { parseNumerals } from '@/shared/lib/music'
+import { parseNumerals } from '@piano/music'
 import {
   keptName,
   keptText,

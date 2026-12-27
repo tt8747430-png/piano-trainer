@@ -1,5 +1,5 @@
 import { isOneOf } from '@/shared/lib'
-import { ON_THE_NOTE, type CurveSide } from '@/shared/lib/music'
+import { ON_THE_NOTE, type CurveSide } from '@piano/music'
 import {
   BAR_MARK_KINDS,
   isStaffId,
@@ -8,7 +8,7 @@ import {
   tupletOfId,
   type BarMarkKind,
   type StaffId,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import type { Arc, BarMarked, Extent, Marked, Tupleted } from '../layout'
 import { glyphBox, numbers, textBox, union } from './svg-glyphs'
 

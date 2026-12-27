@@ -7,7 +7,7 @@ import {
   type PracticeState,
 } from '@/features/playback'
 import { voicingDrill } from '@/shared/lib/exercise'
-import { drillShapes, type DrillWay, type Midi, type Shape } from '@/shared/lib/music'
+import { drillShapes, type DrillWay, type Midi, type Shape } from '@piano/music'
 
 const NEXT_KEY_MS = 400
 

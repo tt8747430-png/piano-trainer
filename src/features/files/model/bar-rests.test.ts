@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { layoutOf, notationLayoutOf, readDraft, type PieceMusic } from '@/entities/piece'
-import type { Meter } from '@/shared/lib/music'
-import { notate, scoreToMei } from '@/shared/lib/notation'
+import type { Meter } from '@piano/music'
+import { notate, scoreToMei } from '@piano/music/notation'
 import { draftMusic } from './draft-music'
 
 const meiOf = (meter: Meter, rh: string) => {

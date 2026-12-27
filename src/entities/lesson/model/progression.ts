@@ -1,4 +1,4 @@
-import { parseNumerals, type Key, type Numeral, type ChordSize } from '@/shared/lib/music'
+import { parseNumerals, type Key, type Numeral, type ChordSize } from '@piano/music'
 import type { LessonProgression } from './types'
 
 interface ProgressionInKey {

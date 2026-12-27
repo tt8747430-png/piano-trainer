@@ -1,5 +1,5 @@
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
-import type { TimedMusic } from '@/shared/lib/notation'
+import { TICKS_PER_BEAT } from '@piano/music'
+import type { TimedMusic } from '@piano/music/notation'
 import type { IntervalWay } from '@/shared/lib/schedule'
 
 const WHOLE = 4 * TICKS_PER_BEAT

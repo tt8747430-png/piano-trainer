@@ -1,4 +1,4 @@
-import { meterParts } from '@/shared/lib/music'
+import { meterParts } from '@piano/music'
 import { type PatternSample } from '@/features/playback'
 
 const WIDTH = 340

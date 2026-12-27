@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { chartOf, stavesOf } from './chart'
 import { readDraft, writeDraft } from './draft'
 import { musicOf } from './music'

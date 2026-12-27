@@ -8,7 +8,7 @@ import {
   typingLetters,
   usePresses,
 } from '@/shared/lib'
-import { rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'
+import { rangeOf, type KeyRange, type Midi } from '@piano/music'
 import { inPopUp, isTyping } from '@piano/ui/lib'
 
 const sameRange = (a: KeyRange | undefined, b: KeyRange | undefined) =>

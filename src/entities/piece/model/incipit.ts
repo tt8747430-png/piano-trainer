@@ -1,6 +1,6 @@
 import { catalogPatterns } from '@/entities/pattern/@x/piece'
-import { LETTERS } from '@/shared/lib/music'
-import { clefIn, notate, openingOf, type Score } from '@/shared/lib/notation'
+import { LETTERS } from '@piano/music'
+import { clefIn, notate, openingOf, type Score } from '@piano/music/notation'
 import { type Piece } from './types'
 import { arrangePiece, ownChoice } from './arrange-piece'
 

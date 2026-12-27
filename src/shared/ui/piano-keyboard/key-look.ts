@@ -12,7 +12,7 @@ import {
   type ChordRole,
   type Midi,
   type Tone,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 type KeyTone = ChordRole | 'rh' | 'lh' | 'staff' | 'tonic' | 'scale'
 export interface KeyMark {

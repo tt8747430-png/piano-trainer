@@ -1,4 +1,4 @@
-import { letterIndex, type PlacedChord, type PlacedTone } from '@/shared/lib/music'
+import { letterIndex, type PlacedChord, type PlacedTone } from '@piano/music'
 
 const step = ({ midi, tone }: PlacedTone) =>
   (Math.floor((midi - tone.note.accidental) / 12) - 1) * 7 + letterIndex(tone.note.letter)

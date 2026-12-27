@@ -1,6 +1,6 @@
-import type { NoteHand, Performance } from '@/shared/lib/arrangement'
-import type { PitchedInstrument } from '@/shared/lib/music'
-import { singleStaff, type StaffId } from '@/shared/lib/notation'
+import type { NoteHand, Performance } from '@piano/music/arrangement'
+import type { PitchedInstrument } from '@piano/music'
+import { singleStaff, type StaffId } from '@piano/music/notation'
 import { playersOf, type Cast } from './players'
 import { instrumentStaves, type Instrument } from './types'
 

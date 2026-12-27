@@ -6,7 +6,7 @@ import {
   type Chord,
   type Key,
   type Numeral,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { catalogProgressionItems, progressionMode } from './selectors'
 import type { Progression } from './types'
 

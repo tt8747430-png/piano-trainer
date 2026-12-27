@@ -17,8 +17,8 @@ import {
   type NoteSpeller,
   type SpelledNote,
   type Tone,
-} from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import { cadenceNumerals } from './ladders/cadences'
 import type { Question } from './round-machine'
 

@@ -5,8 +5,8 @@ import {
   TICKS_PER_BEAT,
   type Hand,
   type Key,
-} from '@/shared/lib/music'
-import type { TimedMusic, TimedNote } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { TimedMusic, TimedNote } from '@piano/music/notation'
 
 export const NOTE_LINE_METERS = ['2/4', '3/4', '4/4', '6/8', '12/8'] as const
 export type NoteLineMeter = (typeof NOTE_LINE_METERS)[number]

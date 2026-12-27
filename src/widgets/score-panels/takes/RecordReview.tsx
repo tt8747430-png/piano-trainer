@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HANDS } from '@/shared/lib/schedule'
 import { handsOf, quantise, type QuantiseChoice, type Take } from '@/entities/take'
 import {
   barNumber,
@@ -14,8 +13,8 @@ import {
   useStaffHeads,
 } from '@/features/edit-score'
 import { barAt } from '@/entities/piece'
-import { MIDDLE_C, type Midi } from '@/shared/lib/music'
-import { notate, singleStaff } from '@/shared/lib/notation'
+import { MIDDLE_C, type Midi, HANDS } from '@piano/music'
+import { notate, singleStaff } from '@piano/music/notation'
 import { Picker, Group, Labelled, Row, sayUndo, Choice } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { ScoreView } from '@/shared/ui/score'

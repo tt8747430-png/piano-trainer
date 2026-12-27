@@ -1,4 +1,4 @@
-import type { Performance, PerformanceNote } from '@/shared/lib/arrangement'
+import type { Performance, PerformanceNote } from '@piano/music/arrangement'
 import type { VerdictMark } from '@/shared/ui'
 import {
   judgeTaps,

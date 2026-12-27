@@ -15,7 +15,7 @@ import {
   type NoteParam,
   type PitchClass,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { ExerciseChoice } from './choice'
 import type { Exercise } from './exercise-schema'
 

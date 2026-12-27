@@ -1,5 +1,5 @@
 import type { PieceId } from '@/entities/piece/@x/progress'
-import type { SkillId } from '@/shared/lib/music'
+import type { SkillId } from '@piano/music'
 import { CHORD_HOLDS, type ChordLessonKey, type LessonKey } from './lessons'
 import { NO_ANSWERS } from './mastery'
 import type { Answer, ProgressState, RunKey, TrainerRecord } from './types'

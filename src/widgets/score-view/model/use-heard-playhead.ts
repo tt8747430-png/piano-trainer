@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import { passTickAt } from '@/shared/lib/schedule'
 import { usePlayhead, useServices } from '@/shared/lib/services'
 import type { Heard } from '@/features/edit-score'

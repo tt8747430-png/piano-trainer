@@ -1,5 +1,5 @@
 import type { PatternFit } from '@/entities/pattern'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import type { PracticePlayer } from '@/widgets/player'
 
 export interface PlayerOf<Choice, Change> {

@@ -1,7 +1,7 @@
 import { memo, useId, type PointerEvent } from 'react'
 import { BLACK_HEIGHT, type KeyGeometry } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { Glyph } from '@piano/ui'
 import { ROLE_BG } from '../role-classes'
 import { sameLook, type KeyFill, type KeyLook } from './key-look'

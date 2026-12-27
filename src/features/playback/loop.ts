@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { beatsToTicks, type Tick } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { beatsToTicks, type Tick } from '@piano/music'
 
 export interface BarRange {
   readonly first: number

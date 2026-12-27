@@ -1,5 +1,5 @@
 import type { ChosenInversions } from '@/entities/diagram-inversion'
-import type { Performance, PerformedChord } from '@/shared/lib/arrangement'
+import type { Performance, PerformedChord } from '@piano/music/arrangement'
 import {
   isInversion,
   lowestFirst,
@@ -14,7 +14,7 @@ import {
   type Midi,
   type PitchClass,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export const DIAGRAM_KEYS: KeyRange = { from: midi(53), to: midi(71) }
 

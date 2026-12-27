@@ -1,6 +1,6 @@
 import { shownRows } from './rows'
 import { layerStaff, type Layer, type NoteLayer } from '@/entities/piece'
-import type { StaffId } from '@/shared/lib/notation'
+import type { StaffId } from '@piano/music/notation'
 
 interface Shown {
   readonly chordSymbols: boolean

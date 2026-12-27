@@ -13,7 +13,7 @@ import {
 import { holdTrack, markOpened, saveInHandAs, startNew } from '@/features/manage-items'
 import { openLink, type SharedTrack } from '@/features/share'
 import { useChordShare } from '@/shared/lib/chord-share'
-import { lineSheet, textToSheet, type ChordSheet } from '@/shared/lib/arrangement'
+import { lineSheet, textToSheet, type ChordSheet } from '@piano/music/arrangement'
 import {
   C_MAJOR,
   keyFromParam,
@@ -21,7 +21,7 @@ import {
   numeralsLine,
   parseNumerals,
   type Numeral,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { useSetSearch } from '@/shared/lib'
 import { say, sayDone, sayUndo, sayWhile } from '@piano/ui'
 import {

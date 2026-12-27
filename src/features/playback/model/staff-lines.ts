@@ -1,4 +1,4 @@
-import { notate, type Score, type StaffId, type TimedMusic } from '@/shared/lib/notation'
+import { notate, type Score, type StaffId, type TimedMusic } from '@piano/music/notation'
 
 export const BARS_A_LINE = 4
 export const STAFF_TEMPO = 120

@@ -39,7 +39,7 @@ import {
   type NoteSpeller,
   type ScaleKind,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/shared/ui'
 import { otherOrdinals } from './ordinals'
 import {

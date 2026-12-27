@@ -4,7 +4,7 @@ import { lessonById, lessonIds, type LessonBlock, type LessonLink } from '@/enti
 import { catalogPatterns, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useLocale, useScaleKindName } from '@/shared/i18n'
-import { C_MAJOR, SCALE_KINDS } from '@/shared/lib/music'
+import { C_MAJOR, SCALE_KINDS } from '@piano/music'
 import { Picker, InfoTip, Row } from '@piano/ui'
 import { KeyPicker, NotePicker } from '@/shared/ui'
 import { Button } from '@piano/ui/primitives/button'

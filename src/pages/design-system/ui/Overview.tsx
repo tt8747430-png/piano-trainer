@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { tokens } from '@piano/tokens'
 import { LiveKeyboard } from '@/features/playback'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import {
   COMPONENTS,
   FOUNDATION_IDS,

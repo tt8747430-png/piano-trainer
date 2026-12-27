@@ -1,5 +1,5 @@
 import { notesAt, notesOf, type EditorAction, type EditorState } from '@/features/edit-score'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { dynamicLevel } from '@/shared/lib/schedule'
 
 const PITCH_EDITS = new Set<EditorAction['type']>(['step', 'shift', 'accidental', 'chordNote'])

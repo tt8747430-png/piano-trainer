@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, type PieceMusic } from '@/entities/piece'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { chosenNotes, shownValue } from './chosen'
 import { reduce } from './editor'
 import { initialEditor, type EditorAction, type EditorState } from './state'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Draft } from '@/entities/piece'
-import { barTicks, C_MAJOR, timeSignature, type Meter } from '@/shared/lib/music'
-import { notate, scoreToMei } from '@/shared/lib/notation'
+import { barTicks, C_MAJOR, timeSignature, type Meter } from '@piano/music'
+import { notate, scoreToMei } from '@piano/music/notation'
 import { systemMusic, systemsOf, oneSystem, timeBeforeSystem } from './system-music'
 
 const bar = (meter: Meter) => ({ ticks: barTicks(meter), chords: [] })

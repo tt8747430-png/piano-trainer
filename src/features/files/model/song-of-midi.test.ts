@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft } from '@/entities/piece'
-import { chordSymbol, keySymbol, midi, TICKS_PER_BEAT } from '@/shared/lib/music'
+import { chordSymbol, keySymbol, midi, TICKS_PER_BEAT } from '@piano/music'
 import {
   MIDI_DIVISION,
   noteEvents,

@@ -7,7 +7,7 @@ import {
   unitNote,
   type Meter,
   type TempoUnit,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export function useTempoText(piece: {
   readonly meter: Meter

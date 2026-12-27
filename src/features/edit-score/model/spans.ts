@@ -6,7 +6,7 @@ import {
   type SpanKind,
   type Tick,
   spanReaches,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
 
 export const SPAN_FLAGS = ['dashed', 'niente', 'words', 'pocoAPoco', 'poco', 'molto'] as const

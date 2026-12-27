@@ -4,7 +4,7 @@ import { readDraft } from '@/entities/piece'
 import { createSettingsStore } from '@/entities/settings'
 import { createEditorStore, type SheetField } from '@/features/edit-score'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { useOpenField } from './use-open-field'
 
 const HIDDEN: readonly SheetField[] = [

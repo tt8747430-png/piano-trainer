@@ -1,9 +1,9 @@
-import { NAMING_LEVELS, KEYBOARD_SOUNDS } from '@/shared/lib/music'
+import { NAMING_LEVELS, KEYBOARD_SOUNDS } from '@piano/music'
 import { BAR_SURFACES, DEFAULT_BARS, normaliseBar, type Bars } from './bars'
 import { SETTINGS_STEPS } from './steps'
 import type { StoreApi } from 'zustand/vanilla'
 import { isLocale } from '@/shared/i18n/locale'
-import { isStaffId } from '@/shared/lib/notation'
+import { isStaffId } from '@piano/music/notation'
 import { ROOMS } from '@/shared/api/audio'
 import {
   createSavedStore,
@@ -18,7 +18,7 @@ import {
   type Latencies,
   type SavingOptions,
 } from '@/shared/lib'
-import { isInversion, MIDDLE_C_NAMES, midi, NOTE_NAMINGS, type Midi } from '@/shared/lib/music'
+import { isInversion, MIDDLE_C_NAMES, midi, NOTE_NAMINGS, type Midi } from '@piano/music'
 import {
   beatsOf,
   BPM_RANGE,

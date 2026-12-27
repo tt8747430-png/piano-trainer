@@ -1,4 +1,4 @@
-import { isSpanKind } from '@/shared/lib/music'
+import { isSpanKind } from '@piano/music'
 import type { Draft, DraftSpan } from '@/entities/piece'
 import { selectionSpan } from './caret-moves'
 import {

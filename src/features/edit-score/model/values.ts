@@ -1,4 +1,4 @@
-import type { Meter } from '@/shared/lib/music'
+import type { Meter } from '@piano/music'
 import {
   isTupletRatio,
   NOTE_VALUES,
@@ -8,7 +8,7 @@ import {
   type NoteValue,
   type Tuplet,
   type TupletCount,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 
 export type Dots = 1 | 2 | 3 | 4
 

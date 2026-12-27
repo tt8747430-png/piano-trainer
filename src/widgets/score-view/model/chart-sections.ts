@@ -1,7 +1,7 @@
 import { isMethodCode, type MethodCode } from '@/entities/pattern'
 import { firstPlayedBar, writtenBarOf } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
-import { beatsPerBar, beatsToTicks, timeSignature, timeSignatureText } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { beatsPerBar, beatsToTicks, timeSignature, timeSignatureText } from '@piano/music'
 
 export function chartSections(performance: Performance): number[][][] {
   const sections: number[][][] = []

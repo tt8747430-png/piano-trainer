@@ -1,4 +1,4 @@
-import type { KeyboardSound, Midi } from '@/shared/lib/music'
+import type { KeyboardSound, Midi } from '@piano/music'
 import type { PedalKind, RecordingPlay, Sound } from '@/shared/lib/schedule'
 
 export type SoundGain = (sound: Sound) => number

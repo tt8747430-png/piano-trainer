@@ -18,8 +18,8 @@ import {
   transposeChord,
   transposeSheet,
   type ChordSheet,
-} from '@/shared/lib/arrangement'
-import type { Chord } from '@/shared/lib/music'
+} from '@piano/music/arrangement'
+import type { Chord } from '@piano/music'
 import { shareSections } from './shared-sheet'
 
 interface History {

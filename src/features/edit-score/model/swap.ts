@@ -1,4 +1,4 @@
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import { type Draft, type DraftNote, type NoteLayer, barsOf, totalTicks } from '@/entities/piece'
 import { ratiosCarried } from './note-marks'
 import { notesOf, withNotes } from './notes'

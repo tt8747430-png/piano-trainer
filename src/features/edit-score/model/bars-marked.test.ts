@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, type Draft, type DivisiChange } from '@/entities/piece'
-import { singleStaff } from '@/shared/lib/notation'
+import { singleStaff } from '@piano/music/notation'
 import { deleteBars, insertBar, insertBarBefore, joinBars, splitBar, unrollRepeats } from './bars'
 import { divide } from './instruments'
 

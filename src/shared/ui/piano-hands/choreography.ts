@@ -1,12 +1,5 @@
-import type { PerformanceNote } from '@/shared/lib/arrangement'
-import {
-  FINGERS,
-  fingerPart,
-  isBlackKey,
-  type Finger,
-  type Midi,
-  type Tick,
-} from '@/shared/lib/music'
+import type { PerformanceNote } from '@piano/music/arrangement'
+import { FINGERS, fingerPart, isBlackKey, type Finger, type Midi, type Tick } from '@piano/music'
 import { fingerName, restingPlace, type Side } from './fingers'
 import { handIn, KEY, keyX } from './keys'
 import type { FingerAim } from './poses'

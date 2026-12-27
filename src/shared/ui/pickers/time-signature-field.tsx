@@ -8,7 +8,7 @@ import {
   meterParts,
   meterSymbol,
   type Meter,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { Choice } from '@piano/ui'
 import { TimeSignatureSign } from '../smufl'
 import { PickerCell, TileGrid } from './PickerGrid'

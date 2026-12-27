@@ -10,7 +10,7 @@ import {
   type Key,
   type Midi,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export const CADENCES = [
   'authentic',

@@ -1,5 +1,5 @@
 import type { SavedCollection } from '@/entities/library/@x/voicing-library'
-import type { Midi, PitchClass } from '@/shared/lib/music'
+import type { Midi, PitchClass } from '@piano/music'
 
 export interface SavedVoicing {
   readonly id: string

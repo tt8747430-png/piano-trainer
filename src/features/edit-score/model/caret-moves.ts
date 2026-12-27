@@ -1,5 +1,5 @@
-import type { Midi, Tick } from '@/shared/lib/music'
-import { ticksOf } from '@/shared/lib/notation'
+import type { Midi, Tick } from '@piano/music'
+import { ticksOf } from '@piano/music/notation'
 import { caretPlaces, itemAt, nextCaret, snapToChord, tapPlaces } from './caret'
 import { type Draft, type Layer, barAt, barsOf, totalTicks } from '@/entities/piece'
 import { notesAt } from './notes'

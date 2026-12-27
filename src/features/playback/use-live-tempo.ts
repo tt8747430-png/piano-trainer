@@ -7,8 +7,8 @@ import {
   type LiveTempoOptions,
   type PieceId,
 } from '@/entities/piece'
-import type { Performance } from '@/shared/lib/arrangement'
-import { barTicks, isCompound, TICKS_PER_BEAT } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { barTicks, isCompound, TICKS_PER_BEAT } from '@piano/music'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 import { useShortcuts } from '@piano/ui/lib'

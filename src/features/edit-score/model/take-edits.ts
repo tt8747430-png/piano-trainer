@@ -8,7 +8,7 @@ import {
   type OtherVoice,
   type PedalEvent,
   type Tick,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { isHandLayer, type Draft, type DraftNote, type NoteLayer, barAt } from '@/entities/piece'
 import { clearedIn, notesOf, reaching, spelledIn, withNotes } from './notes'
 import type { TickSpan } from './state'

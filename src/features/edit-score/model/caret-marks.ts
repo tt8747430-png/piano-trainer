@@ -1,5 +1,5 @@
 import { meterAt } from '@/entities/piece'
-import { beatUnit, tempoMark, type TempoUnit, type Tick } from '@/shared/lib/music'
+import { beatUnit, tempoMark, type TempoUnit, type Tick } from '@piano/music'
 import { tempoChangeAt } from './bar-changes'
 import { chosenTick } from './chosen'
 import { type EditorState } from './state'

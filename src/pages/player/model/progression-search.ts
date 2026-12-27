@@ -7,7 +7,7 @@ import {
   type PatternFit,
 } from '@/entities/pattern'
 import { PROGRESSION, walkingFit, type ProgressionChoice } from '@/features/playback'
-import { keyFromParam, parseNumerals, type KeyParam, type KeyWalk } from '@/shared/lib/music'
+import { keyFromParam, parseNumerals, type KeyParam, type KeyWalk } from '@piano/music'
 import type { FigureChange, SetupChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'

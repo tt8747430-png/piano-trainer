@@ -1,5 +1,5 @@
 import type { PatternChoice } from '@/entities/pattern'
-import type { ChordSize } from '@/shared/lib/music'
+import type { ChordSize } from '@piano/music'
 import type { SetupChange } from '@/widgets/player-setup'
 
 interface Own {

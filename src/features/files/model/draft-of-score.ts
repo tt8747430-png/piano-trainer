@@ -18,7 +18,7 @@ import {
   staffName,
   choirSplit,
 } from '@/entities/piece'
-import { SONG_SECTION_KINDS, sectionKindNamed } from '@/shared/lib/arrangement'
+import { SONG_SECTION_KINDS, sectionKindNamed } from '@piano/music/arrangement'
 import {
   LEFT_OUT,
   type ReadBar,
@@ -41,8 +41,8 @@ import {
   type NoteVoice,
   type Tick,
   type MeterChange,
-} from '@/shared/lib/music'
-import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
+} from '@piano/music'
+import { isSingleStaff, singleStaff, staffPlace } from '@piano/music/notation'
 import { readSongFileData } from './app-data'
 
 export const LEFT_KINDS = [...LEFT_OUT, 'voices', 'clefs', 'lyrics', 'staves', 'tempo'] as const

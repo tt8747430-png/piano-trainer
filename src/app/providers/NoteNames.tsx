@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectKeyboard, useSettings } from '@/entities/settings'
-import { noteSpeller, octaveShift } from '@/shared/lib/music'
+import { noteSpeller, octaveShift } from '@piano/music'
 import { KeyLetters, NoteSpelling } from '@/shared/i18n'
 import { OctaveShift } from '@/shared/ui'
 

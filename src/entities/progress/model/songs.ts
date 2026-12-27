@@ -1,6 +1,6 @@
+import { HANDS, type Hands } from '@piano/music'
 import { isCount, isRecord } from '@/shared/lib'
 import type { PieceId } from '@/entities/piece/@x/progress'
-import { HANDS, type Hands } from '@/shared/lib/schedule'
 
 export interface SongPlay {
   readonly played: readonly number[]

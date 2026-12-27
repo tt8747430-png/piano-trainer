@@ -13,7 +13,7 @@ import {
   type Ornament,
   type TrillAccidental,
   type HairpinForm,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { markTick, marksForField } from './mark-place'
 
 export const HOLD_CODES: Readonly<Record<string, Articulation>> = {

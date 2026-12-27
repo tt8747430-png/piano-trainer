@@ -1,8 +1,8 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { PIECE_TEMPO } from '@/entities/piece/@x/take'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
-import { isMeter, midi, PIANO } from '@/shared/lib/music'
-import { isStaffId, type StaffId } from '@/shared/lib/notation'
+import { isMeter, midi, PIANO } from '@piano/music'
+import { isStaffId, type StaffId } from '@piano/music/notation'
 import type { PedalKind } from '@/shared/lib/schedule'
 import {
   isTakeId,

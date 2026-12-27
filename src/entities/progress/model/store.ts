@@ -1,6 +1,6 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { isStepId, type StepId } from '@/entities/step/@x/progress'
-import { isSkillId, type SkillId } from '@/shared/lib/music'
+import { isSkillId, type SkillId } from '@piano/music'
 import {
   createSavedStore,
   isCount,

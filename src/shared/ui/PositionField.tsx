@@ -8,7 +8,7 @@ import {
   type KeyRange,
   type Midi,
   type RowPosition,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { useInversionOptions } from './choice-options'
 import { KeyDiagram } from './KeyDiagram'
 import { Labelled } from '@piano/ui'

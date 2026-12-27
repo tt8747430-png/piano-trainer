@@ -7,7 +7,7 @@ import {
   type ChordLook,
   type Meter,
   type TempoUnit,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { UnitNote } from '../unit-note'
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
@@ -26,7 +26,7 @@ import {
   ROW,
   SYMBOL,
   type MoveTarget,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'

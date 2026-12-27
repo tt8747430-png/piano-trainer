@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { partsParams } from '@/shared/lib'
-import { noteParam, partsOf, type ChordQuality, type Letter } from '@/shared/lib/music'
+import { noteParam, partsOf, type ChordQuality, type Letter } from '@piano/music'
 import type { ChordView } from './chord-view'
 import { nextChords } from './next-chords'
 

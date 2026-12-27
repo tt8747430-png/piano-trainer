@@ -19,7 +19,7 @@ import type { ExercisePageSearch } from '@/pages/exercise'
 import { PATTERN_FEELS, PATTERN_TEXTURES } from '@/entities/pattern'
 import { KEY_MODES, PRACTICE_SORTS, type PracticeLibraryView } from '@/features/manage-items'
 import { isOneOf, readNote, readText, valueOr, wholeIn } from '@/shared/lib'
-import { noteParam, parseNoteInOctave, PIANO } from '@/shared/lib/music'
+import { noteParam, parseNoteInOctave, PIANO } from '@piano/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { isHands, routeSearch, type Input, type Raw } from './read-search'
 

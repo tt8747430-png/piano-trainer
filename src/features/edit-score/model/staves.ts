@@ -9,8 +9,8 @@ import {
   type Draft,
   type DraftStaff,
 } from '@/entities/piece'
-import type { Clef } from '@/shared/lib/music'
-import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
+import type { Clef } from '@piano/music'
+import { isSingleStaff, singleStaff, staffPlace } from '@piano/music/notation'
 import { verseCount } from './lyrics'
 
 function withStaff(draft: Draft, place: number, change: (staff: DraftStaff) => DraftStaff): Draft {

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import type { ScoreLayout } from '@/shared/ui/score'
 import '@/styles/index.css'
 import type { SystemBars } from '../model/system-music'

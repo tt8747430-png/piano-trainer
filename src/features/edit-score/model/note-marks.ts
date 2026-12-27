@@ -1,5 +1,5 @@
-import { voiceOf, type Meter, type NoteMarks, type TupletRatio } from '@/shared/lib/music'
-import { ratioWindow } from '@/shared/lib/notation'
+import { voiceOf, type Meter, type NoteMarks, type TupletRatio } from '@piano/music'
+import { ratioWindow } from '@piano/music/notation'
 import { type DraftNote } from '@/entities/piece'
 
 export type WritableMarks = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }

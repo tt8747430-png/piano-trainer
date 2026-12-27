@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { STAGES } from '@/entities/step/@x/exercise'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
-import { FINGERINGS } from '@/shared/lib/music'
+import { FINGERINGS } from '@piano/music'
 import {
   contentOrder,
   filledText,

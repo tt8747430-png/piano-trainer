@@ -1,5 +1,5 @@
 import { type Draft } from '@/entities/piece'
-import type { TimeSignature } from '@/shared/lib/music'
+import type { TimeSignature } from '@piano/music'
 import {
   drawnAs,
   notate,
@@ -7,7 +7,7 @@ import {
   type NextSystem,
   type Score,
   type TimedMusic,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import {
   systemMusic,
   systemsOf,

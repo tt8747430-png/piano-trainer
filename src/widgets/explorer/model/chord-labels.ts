@@ -6,7 +6,7 @@ import {
   type PlacedChord,
   type PlacedTone,
   type NoteSpeller,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 const LETTERS = 'CDEFGAB'
 

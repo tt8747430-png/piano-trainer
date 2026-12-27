@@ -6,7 +6,7 @@ import { Credits, pieceKey, type Entry, shownCredits } from '@/entities/piece'
 import { localText, useLocale, useScaleName } from '@/shared/i18n'
 import { cn } from '@piano/ui/lib'
 import { createVisitState } from '@/shared/lib'
-import { keyScale, noteParam } from '@/shared/lib/music'
+import { keyScale, noteParam } from '@piano/music'
 import { Button } from '@piano/ui/primitives/button'
 
 const useOpened = createVisitState<boolean>()

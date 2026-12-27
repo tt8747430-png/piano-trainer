@@ -9,8 +9,8 @@ import {
   SCALE_KINDS,
   type Key,
   type SpelledNote,
-} from '@/shared/lib/music'
-import { isStaffId } from '@/shared/lib/notation'
+} from '@piano/music'
+import { isStaffId } from '@piano/music/notation'
 import { INTERVAL_WAYS } from '@/shared/lib/schedule'
 import {
   buildScale,

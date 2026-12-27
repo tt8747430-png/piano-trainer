@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 
 const SHORTEST_PRESS_MS = 150
 

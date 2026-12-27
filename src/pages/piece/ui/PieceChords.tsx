@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { Group } from '@piano/ui'
 import { ChordSummary } from '@/widgets/score-view'
 

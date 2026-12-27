@@ -11,7 +11,7 @@ import {
   MovementHeading,
   SheetTitle,
 } from '@/shared/ui'
-import { laidPages, type LayoutPages, type StyleLayers } from '@/shared/lib/notation'
+import { laidPages, type LayoutPages, type StyleLayers } from '@piano/music/notation'
 import type { ScoreSystem } from '../model/score-systems'
 import { SYSTEM_GAP } from '../model/system-gap'
 import { headerFacts, pageFrames, titledPage } from '../model/page-frames'

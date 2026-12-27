@@ -1,5 +1,5 @@
 import type { Take } from '@/entities/take'
-import { midi, type Midi } from '@/shared/lib/music'
+import { midi, type Midi } from '@piano/music'
 
 interface RollNote {
   readonly midi: Midi

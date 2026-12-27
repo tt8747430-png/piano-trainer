@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { Draft } from '@/entities/piece'
-import { barTicks, C_MAJOR, midi, note, noteSpeller, pitchNamer } from '@/shared/lib/music'
+import { barTicks, C_MAJOR, midi, note, noteSpeller, pitchNamer } from '@piano/music'
 import { barBeatOf, caretSaid, printedBarStart } from './caret-said'
 
 const BAR = barTicks('3/4')

@@ -1,5 +1,5 @@
 import { usualRoot, type Exercise, type ExerciseChoice } from '@/entities/exercise'
-import { pitchClass, pitchClassOf, type SpelledNote } from '@/shared/lib/music'
+import { pitchClass, pitchClassOf, type SpelledNote } from '@piano/music'
 
 const FIFTH = 7
 const KEYS = 12

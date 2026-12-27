@@ -1,7 +1,7 @@
 import { figurePattern } from '@/entities/pattern'
 import { wholeBar } from '@/entities/piece'
-import { arrange, type Chart, type Figure } from '@/shared/lib/arrangement'
-import { C_MAJOR, note } from '@/shared/lib/music'
+import { arrange, type Chart, type Figure } from '@piano/music/arrangement'
+import { C_MAJOR, note } from '@piano/music'
 
 export interface RollNote {
   readonly start: number

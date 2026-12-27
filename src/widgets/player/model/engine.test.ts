@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultBand } from '@/entities/piece'
 import { catalogPatterns, styleBook } from '@/entities/pattern'
-import { textToSheet } from '@/shared/lib/arrangement'
+import { textToSheet } from '@piano/music/arrangement'
 import type { Sound } from '@/shared/lib/schedule'
 import { bandMidi, bandSounds, createChordEngine, writtenPiano } from './engine'
 

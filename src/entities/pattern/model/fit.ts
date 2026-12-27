@@ -1,4 +1,4 @@
-import { playsKeyTriads, splitsTheBeat, type Figure, type Pattern } from '@/shared/lib/arrangement'
+import { playsKeyTriads, splitsTheBeat, type Figure, type Pattern } from '@piano/music/arrangement'
 import type { PatternChoice } from './accompaniment'
 import type { Patterns } from './patterns'
 import type { HandFigures } from './figure-book'

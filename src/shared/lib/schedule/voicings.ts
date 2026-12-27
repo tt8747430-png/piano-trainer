@@ -5,8 +5,8 @@ import {
   type Key,
   type Midi,
   type SpelledNote,
-} from '@/shared/lib/music'
-import type { TimedMusic, TimedNote } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { TimedMusic, TimedNote } from '@piano/music/notation'
 
 const WHOLE_BAR = 4 * TICKS_PER_BEAT
 

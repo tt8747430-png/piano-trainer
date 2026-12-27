@@ -1,4 +1,4 @@
-import { escapeXml } from '@/shared/lib/notation'
+import { escapeXml } from '@piano/music/notation'
 
 export interface XmlElement {
   readonly name: string

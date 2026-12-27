@@ -1,6 +1,6 @@
 import { writtenBarOf } from '@/features/playback'
-import type { Performance } from '@/shared/lib/arrangement'
-import type { Tick } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import type { Tick } from '@piano/music'
 import type { LyricLine } from './lyric-lines'
 
 export interface ShownLine extends LyricLine {

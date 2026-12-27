@@ -1,5 +1,5 @@
 import type { SettingsStore, SoundSettings } from '@/entities/settings'
-import type { StaffId } from '@/shared/lib/notation'
+import type { StaffId } from '@piano/music/notation'
 
 export function setSound(
   store: SettingsStore,

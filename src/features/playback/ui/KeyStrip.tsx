@@ -1,5 +1,5 @@
 import type { KeyboardEvent, PointerEvent } from 'react'
-import { isBlackKey, midi, WHITE_KEYS, type Midi } from '@/shared/lib/music'
+import { isBlackKey, midi, WHITE_KEYS, type Midi } from '@piano/music'
 
 const LOWEST = 21
 const HIGHEST = 108

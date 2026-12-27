@@ -1,6 +1,6 @@
 import { catalogPatterns } from '@/entities/pattern'
 import { type ChartPiece, arrangePiece, ownChoice, writeDraft, type Draft } from '@/entities/piece'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 
 export function arrangeDraft(
   draft: Draft,

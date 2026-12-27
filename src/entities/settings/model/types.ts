@@ -1,7 +1,7 @@
-import type { KeyboardSound, NamingLevel } from '@/shared/lib/music'
+import type { KeyboardSound, NamingLevel } from '@piano/music'
 import type { Bars } from './bars'
 import { isLocale, type Locale } from '@/shared/i18n/locale'
-import type { Inversion, MiddleCName, NoteNaming } from '@/shared/lib/music'
+import type { Inversion, MiddleCName, NoteNaming } from '@piano/music'
 import {
   CAMERA_ANGLES,
   CHORD_LABELS,
@@ -18,8 +18,8 @@ import {
   type NamedKeys,
   type SongRange,
 } from '@/shared/lib'
-import type { Midi } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { Midi } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import type { Room } from '@/shared/api/audio'
 import {
   METRONOME_SOUNDS,

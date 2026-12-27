@@ -1,5 +1,5 @@
 import { placed } from './caret-moves'
-import type { Midi, Tick } from '@/shared/lib/music'
+import type { Midi, Tick } from '@piano/music'
 import { type Draft, type Layer, barAt } from '@/entities/piece'
 import { draftChanges, type DraftChanges } from './moments'
 import { notesAt } from './notes'

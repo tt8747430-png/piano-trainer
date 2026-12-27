@@ -7,7 +7,7 @@ import {
   type Fermata,
   type Notehead,
   type Ornament,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export const APP_FIELD = 'piano-trainer'
 

@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { midi, scaleKey, type Finger, type SpelledNote } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { midi, scaleKey, type Finger, type SpelledNote } from '@piano/music'
 import { fingered, inEighths, scaleDegrees, tonicChord, tonicKey } from './line'
 import { exercisePerformance } from './performance'
 

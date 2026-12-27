@@ -8,7 +8,7 @@ import {
   sameNote,
   tonicSpelling,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 const ROOTS: readonly SpelledNote[] = [
   note('C'),

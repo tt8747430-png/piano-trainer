@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { beatsBefore, beatsToTicks, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { beatsBefore, beatsToTicks, TICKS_PER_BEAT, type Tick } from '@piano/music'
 import { firstPlayedBar, writtenBarOf } from './written-bar'
 
 interface BeatCell {

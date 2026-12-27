@@ -1,4 +1,4 @@
-import { clefBarOf, type StaffId } from '@/shared/lib/notation'
+import { clefBarOf, type StaffId } from '@piano/music/notation'
 import type { Extent, Sign, SignKind } from '../layout'
 import { glyphBox, union } from './svg-glyphs'
 

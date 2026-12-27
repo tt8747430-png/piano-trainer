@@ -1,5 +1,5 @@
-import { JAZZ_MARKS, offsetOfPart, type JazzMark } from '@/shared/lib/music'
-import { layerNumber, markId, noteId, type Score } from '@/shared/lib/notation'
+import { JAZZ_MARKS, offsetOfPart, type JazzMark } from '@piano/music'
+import { layerNumber, markId, noteId, type Score } from '@piano/music/notation'
 import { numbers, staffSpace } from './svg-glyphs'
 
 const SVG = 'http://www.w3.org/2000/svg'

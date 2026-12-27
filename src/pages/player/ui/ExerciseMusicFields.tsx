@@ -20,7 +20,7 @@ import {
   SCALE_FAMILIES,
   scaleKindsIn,
   spellScale,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { KeyPicker, NotePicker } from '@/shared/ui'
 import { Picker, Labelled, Choice } from '@piano/ui'
 import type { ExerciseChange } from '../model/exercise-search'

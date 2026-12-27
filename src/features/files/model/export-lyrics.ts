@@ -1,5 +1,5 @@
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
-import { lyricsText, type Performance } from '@/shared/lib/arrangement'
+import { lyricsText, type Performance } from '@piano/music/arrangement'
 
 export interface SungMovement {
   readonly title?: string

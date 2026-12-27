@@ -4,7 +4,7 @@ import { alignChordSymbols } from './svg-chord-align'
 import { alignDynamicsLines } from './svg-dynamics-line'
 import { dropHairpinStubs } from './svg-hairpin-ends'
 import { nameSystemsByInstrument } from './svg-labels'
-import type { Midi, NoteSpeller, TimeSignature } from '@/shared/lib/music'
+import type { Midi, NoteSpeller, TimeSignature } from '@piano/music'
 import {
   layerNumber,
   noteId,
@@ -31,7 +31,7 @@ import {
   type FrameFacts,
   type LayoutPages,
   type PageHeads,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import type { ScoreLayout } from '../layout'
 import { balancedStarts, justifiable, pageFills } from './balance'
 import { joinPages, roomBelow } from './join-pages'

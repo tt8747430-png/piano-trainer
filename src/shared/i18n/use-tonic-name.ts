@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { SpelledNote } from '@/shared/lib/music'
+import type { SpelledNote } from '@piano/music'
 import { useNoteSpelling } from './note-spelling'
 import { useLocale } from './use-locale'
 

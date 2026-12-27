@@ -26,7 +26,7 @@ import {
   SCALE_KINDS,
   type SpelledNote,
   writtenOctave,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { INVERSION_NAMES, useOctaveShift } from '@/shared/ui'
 import { unbroken, wholeName } from '../model/whole-name'
 

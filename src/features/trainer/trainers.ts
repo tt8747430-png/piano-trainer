@@ -13,7 +13,7 @@ import {
   signatureKey,
   spellChord,
   type NoteParam,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { INTERVAL_WAYS } from '@/shared/lib/schedule'
 import type { Asks, ChordItem } from './draw'
 import { CADENCE_LEVEL, CADENCE_LEVELS } from './ladders/cadences'

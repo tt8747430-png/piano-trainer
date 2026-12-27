@@ -13,7 +13,7 @@ import {
   type Chord,
   type ChordFamily,
   printedNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   bassesOf,
   BUILDER_ACCIDENTALS,

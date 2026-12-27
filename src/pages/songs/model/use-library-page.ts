@@ -38,7 +38,7 @@ import {
   type Moving,
 } from '@/features/manage-items'
 import { useKeyName, useLocale } from '@/shared/i18n'
-import { parseKey } from '@/shared/lib/music'
+import { parseKey } from '@piano/music'
 import type { CarryTarget } from '@/widgets/collection'
 import { libraryView, type LibraryView } from './library-view'
 import { chosenAmong, toggledAll } from './selection'

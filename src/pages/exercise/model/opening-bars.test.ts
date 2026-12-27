@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { modes, rapidSwitch, sixthDiminishedChords } from '@/shared/lib/exercise'
-import { note } from '@/shared/lib/music'
+import { note } from '@piano/music'
 import { openingSystems } from './opening-bars'
 
 const PHONE = 301

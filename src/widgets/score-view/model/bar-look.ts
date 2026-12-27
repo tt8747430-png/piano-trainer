@@ -1,4 +1,4 @@
-import { printedSymbol } from '@/shared/lib/music'
+import { printedSymbol } from '@piano/music'
 
 export const BAR = 'relative grid min-w-0 auto-rows-min border-l-2 border-foreground'
 

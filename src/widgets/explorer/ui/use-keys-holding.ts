@@ -1,4 +1,4 @@
-import { keysHolding, type FoundChord } from '@/shared/lib/music'
+import { keysHolding, type FoundChord } from '@piano/music'
 
 export function useKeysHolding(found: FoundChord | undefined) {
   const { root, quality } = found?.chord ?? {}

@@ -12,8 +12,8 @@ import {
   parseNumerals,
   SCALE_KINDS,
   writtenKey,
-} from '@/shared/lib/music'
-import { HANDS } from '@/shared/lib/schedule'
+  HANDS,
+} from '@piano/music'
 
 export type Input<S> = Partial<S> & SearchSchemaInput
 export type Raw = Readonly<Record<string, unknown>>

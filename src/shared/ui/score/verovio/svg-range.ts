@@ -5,8 +5,8 @@ import {
   type NoteRange,
   type NoteRanges,
   type Score,
-} from '@/shared/lib/notation'
-import type { Midi } from '@/shared/lib/music'
+} from '@piano/music/notation'
+import type { Midi } from '@piano/music'
 
 const REACH_CLASS = { professional: 'past-comfortable', beyond: 'past-professional' } as const
 

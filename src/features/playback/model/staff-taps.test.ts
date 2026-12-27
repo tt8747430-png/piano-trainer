@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { midi, note } from '@/shared/lib/music'
-import type { TimedMusic } from '@/shared/lib/notation'
+import { midi, note } from '@piano/music'
+import type { TimedMusic } from '@piano/music/notation'
 import { namesAt, noteColumns } from './staff-taps'
 
 const hit = (columns: ReturnType<typeof noteColumns>, x: number) =>

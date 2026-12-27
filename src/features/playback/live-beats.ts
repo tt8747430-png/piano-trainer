@@ -1,6 +1,6 @@
 import { clampedFactor, type LiveTempoOptions } from '@/entities/piece'
-import type { LiveBeat } from '@/shared/lib/arrangement'
-import type { Tick } from '@/shared/lib/music'
+import type { LiveBeat } from '@piano/music/arrangement'
+import type { Tick } from '@piano/music'
 
 export interface LiveTap {
   readonly tick: Tick

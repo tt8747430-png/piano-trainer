@@ -6,7 +6,7 @@ import {
   type Into,
   type Main,
   type SectionMarks,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 import { Choice, Sheet, SheetContent } from '@piano/ui'
 import { ROMAN } from './marks-line'
 import { SheetSection } from './sheet-parts'

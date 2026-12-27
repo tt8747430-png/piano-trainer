@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { PianoHands } from '@/shared/ui'
 import { useLiveKeys, type LiveKeysOptions } from '../model/use-live-keys'
 

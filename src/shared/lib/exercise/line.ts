@@ -16,7 +16,7 @@ import {
   type SpelledNote,
   type Tick,
   type Tone,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { LineNote } from './performance'
 import { BAR, EIGHTH } from './time'
 

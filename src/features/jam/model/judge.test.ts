@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { C_MAJOR, midi, type Midi } from '@/shared/lib/music'
+import { C_MAJOR, midi, type Midi } from '@piano/music'
 import { chordOfKeys, chordStruck, judgeBar, type BarToJudge } from './judge'
 import { jamPool, type JamChord } from './pool'
 

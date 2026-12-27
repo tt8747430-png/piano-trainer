@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
-import { keySignature, OPEN_KEY, signatureKey, writtenKey, type Key } from '@/shared/lib/music'
+import { keySignature, OPEN_KEY, signatureKey, writtenKey, type Key } from '@piano/music'
 import { Choice } from '@piano/ui'
 import { KeyRing } from './KeyRing'
 import { PickerCell, PickerGrid } from './PickerGrid'

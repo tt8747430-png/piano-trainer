@@ -4,7 +4,7 @@ import {
   type NoteHand,
   type Performance,
   type PerformanceNote,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 import {
   isCompound,
   QUARTER_TONE_CENTS,
@@ -15,7 +15,8 @@ import {
   type Tick,
   type OtherVoice,
   type PitchedInstrument,
-} from '@/shared/lib/music'
+  type Hands,
+} from '@piano/music'
 import {
   barClicks,
   barGrid,
@@ -39,8 +40,6 @@ import {
 import { isSwung, SWING_SHARE, swungBy, writtenShare, type SwingFeel } from './swing'
 import { tempoWarp } from './tempo-marks'
 
-export const HANDS = ['both', 'rh', 'lh'] as const
-export type Hands = (typeof HANDS)[number]
 export type Audible = Readonly<Record<NoteHand, boolean>>
 
 const AUDIBLE: Readonly<Record<Hands, Audible>> = {

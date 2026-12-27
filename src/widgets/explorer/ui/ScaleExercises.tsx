@@ -13,7 +13,7 @@ import {
   type Key,
   type ScaleKind,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { Group, PlayTile, Row } from '@piano/ui'
 
 const jamKey = (root: SpelledNote, kind: ScaleKind): Key | null =>

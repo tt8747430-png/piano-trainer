@@ -10,7 +10,7 @@ import {
   type Entry,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
-import { keyShown } from '@/shared/lib/music'
+import { keyShown } from '@piano/music'
 import { ScaleLink } from './PieceAbout'
 
 export function PieceFacts({ entry }: { entry: Entry }) {

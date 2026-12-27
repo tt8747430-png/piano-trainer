@@ -5,9 +5,10 @@ import {
   type Hand,
   type Key,
   type PlacedTone,
-} from '@/shared/lib/music'
-import type { TimedMusic, TimedNote } from '@/shared/lib/notation'
-import type { Hands, NoteSound } from './schedule'
+  type Hands,
+} from '@piano/music'
+import type { TimedMusic, TimedNote } from '@piano/music/notation'
+import type { NoteSound } from './schedule'
 import { PRACTICE_RHYTHMS, type PracticeRhythm } from './sounds'
 
 const TICKS_PER_EIGHTH = TICKS_PER_BEAT / 2

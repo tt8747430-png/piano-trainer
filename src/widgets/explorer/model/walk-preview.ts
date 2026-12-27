@@ -6,7 +6,7 @@ import {
   type Key,
   type KeyWalk,
   type Numeral,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export function walkPreview(
   numerals: readonly Numeral[],

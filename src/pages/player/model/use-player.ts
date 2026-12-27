@@ -15,7 +15,7 @@ import {
   type PracticeChoice,
   playerStaves,
 } from '@/entities/piece'
-import type { StaffId } from '@/shared/lib/notation'
+import type { StaffId } from '@piano/music/notation'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import { useProgress, useProgressStoreApi, withWaitScore } from '@/entities/progress'
 import { WEAK } from '@/entities/take'
@@ -40,7 +40,7 @@ import {
   useSongPlayRecord,
 } from '@/features/progress'
 import { useShallowStable } from '@/shared/lib'
-import { opensOnPickup } from '@/shared/lib/music'
+import { opensOnPickup } from '@piano/music'
 import type { SetupChange } from '@/widgets/player-setup'
 import { passReport, usePracticePlayer } from '@/widgets/player'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'

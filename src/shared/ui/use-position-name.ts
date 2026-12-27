@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { HandPosition } from '@/shared/lib/music'
+import type { HandPosition } from '@piano/music'
 import { INVERSION_NAMES } from './inversion-names'
 
 export function usePositionName(): (position: HandPosition) => string {

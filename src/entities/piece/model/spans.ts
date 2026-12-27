@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { HAIRPIN_FORMS, spanAt, spanReaches, type Span, type Tick } from '@/shared/lib/music'
+import { HAIRPIN_FORMS, spanAt, spanReaches, type Span, type Tick } from '@piano/music'
 import { list, otherVoice } from '@/shared/lib/schema'
 import { beatsText, readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { WALK, type WalkChoice } from '@/features/playback'
-import { noteParam } from '@/shared/lib/music'
+import { noteParam } from '@piano/music'
 import { Choice, Labelled } from '@piano/ui'
 import { useChordSizeOptions, RootGrid } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'

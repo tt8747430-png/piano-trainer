@@ -35,8 +35,8 @@ import {
   expressionCode,
   type Offset,
   type PartOffsets,
-} from '@/shared/lib/music'
-import { isCharacterId, isParagraphId, isTupletRatio } from '@/shared/lib/notation'
+} from '@piano/music'
+import { isCharacterId, isParagraphId, isTupletRatio } from '@piano/music/notation'
 import { pitchText, readPitch } from './note-text'
 
 const ARTICULATION_WORDS: Readonly<Record<Articulation, string>> = {

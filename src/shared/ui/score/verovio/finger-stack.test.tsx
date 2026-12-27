@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { midi, TICKS_PER_BEAT, type SpelledNote } from '@/shared/lib/music'
-import { notate, scoreToMei } from '@/shared/lib/notation'
+import { midi, TICKS_PER_BEAT, type SpelledNote } from '@piano/music'
+import { notate, scoreToMei } from '@piano/music/notation'
 import { engraveMei } from './toolkit'
 
 const chord = (

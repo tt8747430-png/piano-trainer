@@ -1,4 +1,4 @@
-import { midi, pitchClass, type Midi, type PitchClass, type Tone } from '@/shared/lib/music'
+import { midi, pitchClass, type Midi, type PitchClass, type Tone } from '@piano/music'
 import { toneMark, type KeyMark, type ShownKeys } from '@/shared/ui'
 
 const MELODY_FROM = 67

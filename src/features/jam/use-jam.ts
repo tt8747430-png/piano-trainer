@@ -3,7 +3,7 @@ import { selectMetronome, selectMidi, useSettingsStoreApi } from '@/entities/set
 import { onBeatMs } from '@/entities/take'
 import { PLAY_DELAY } from '@/shared/api/audio'
 import { lessLatency, useWakeLock } from '@/shared/lib'
-import type { Key, Midi } from '@/shared/lib/music'
+import type { Key, Midi } from '@piano/music'
 import { beatSounds, clicksAtVolume } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 import { judgeBar, strikeReach, type JamBar, type Struck } from './model/judge'

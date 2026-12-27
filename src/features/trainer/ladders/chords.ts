@@ -6,7 +6,7 @@ import {
   type ChordQuality,
   type ScaleKind,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { ChordItem } from '../draw'
 
 const C = note('C')

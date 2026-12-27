@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import { cn } from '@piano/ui/lib'
-import { printedSymbol } from '@/shared/lib/music'
+import { printedSymbol } from '@piano/music'
 import { PlayToggle } from '@piano/ui'
 
 export function ChordButton({

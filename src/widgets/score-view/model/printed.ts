@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
-import type { StaffId } from '@/shared/lib/notation'
+import type { StaffId } from '@piano/music/notation'
 import type { Extent, ScoreLayout, Sign, StaffLabel } from '@/shared/ui/score'
 
 export type Printed =

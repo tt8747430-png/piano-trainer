@@ -1,4 +1,4 @@
-import { CLEF_FORMS, type Clef, type ClefShape } from '@/shared/lib/music'
+import { CLEF_FORMS, type Clef, type ClefShape } from '@piano/music'
 import type { SmuflName } from './smufl'
 
 const CLEF_GLYPHS: Readonly<Record<ClefShape, Readonly<Record<-2 | -1 | 0 | 1 | 2, SmuflName>>>> = {

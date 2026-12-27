@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { tappedLine } from '@/shared/lib/exercise/testing'
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import { initialPractice, practiceReducer, tappedBy } from './practice-machine'
 import { followsClock, PRACTICE_MODES, tapsRhythm, waitsForNotes } from './practice-mode'
 

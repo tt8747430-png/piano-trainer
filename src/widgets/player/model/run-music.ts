@@ -1,6 +1,6 @@
 import type { StaffNote } from '@/entities/progress'
-import { C_MAJOR, letterAt, midiOf, TICKS_PER_BEAT } from '@/shared/lib/music'
-import { notate, type Score } from '@/shared/lib/notation'
+import { C_MAJOR, letterAt, midiOf, TICKS_PER_BEAT } from '@piano/music'
+import { notate, type Score } from '@piano/music/notation'
 
 const BEATS = 4
 const BAR = BEATS * TICKS_PER_BEAT

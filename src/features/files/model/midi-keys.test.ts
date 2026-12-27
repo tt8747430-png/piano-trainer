@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { catalogPatterns } from '@/entities/pattern'
 import { arrangePiece, ownChoice, readDraft, type Piece } from '@/entities/piece'
-import { keySymbol } from '@/shared/lib/music'
+import { keySymbol } from '@piano/music'
 import { performanceMidi } from '@/shared/lib/schedule'
 import { MIDI_DIVISION, noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
 import { readSong } from '../testing/read-song'

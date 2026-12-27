@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { midi, note, parseChordSymbol } from '@/shared/lib/music'
+import { midi, note, parseChordSymbol } from '@piano/music'
 import { chordsMusic } from './chords-music'
 
 const D = [{ chord: parseChordSymbol('D'), symbol: 'D', keys: [midi(62), midi(66), midi(69)] }]

@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { i18n } from '@/shared/i18n'
-import { signatureKey } from '@/shared/lib/music'
+import { signatureKey } from '@piano/music'
 import '@/styles/index.css'
 import { KeyPicker } from './KeyPicker'
 

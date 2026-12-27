@@ -1,4 +1,4 @@
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { audibleHands, barSounds, schedule } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 

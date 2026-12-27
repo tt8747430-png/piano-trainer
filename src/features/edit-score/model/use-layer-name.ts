@@ -1,7 +1,7 @@
 import { createContext, use, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStaffNames, useStaffTitle, type StaffName, type Layer } from '@/entities/piece'
-import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
+import { isSingleStaff, staffPlace } from '@piano/music/notation'
 
 export function useLayerName(
   staves: readonly { readonly name?: StaffName }[],

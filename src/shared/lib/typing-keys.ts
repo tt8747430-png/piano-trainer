@@ -1,4 +1,4 @@
-import { MIDDLE_C, midi, PIANO, type Midi } from '@/shared/lib/music'
+import { MIDDLE_C, midi, PIANO, type Midi } from '@piano/music'
 
 interface TypingKey {
   readonly semitones: number

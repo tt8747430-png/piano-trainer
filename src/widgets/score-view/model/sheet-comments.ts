@@ -1,6 +1,6 @@
 import { createContext } from 'react'
-import type { Tick } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { Tick } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 
 interface SheetComment {
   readonly id: string

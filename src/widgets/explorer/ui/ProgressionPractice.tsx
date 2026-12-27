@@ -1,13 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
-import {
-  numeralChord,
-  parseNumerals,
-  printedChord,
-  type Key,
-  type KeyWalk,
-} from '@/shared/lib/music'
+import { numeralChord, parseNumerals, printedChord, type Key, type KeyWalk } from '@piano/music'
 import { Group, PlayTile, Row } from '@piano/ui'
 import type { InPlayer } from '../model/progressions-view'
 import { walkPreview } from '../model/walk-preview'

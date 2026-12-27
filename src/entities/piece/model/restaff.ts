@@ -1,5 +1,5 @@
-import type { BarClefs } from '@/shared/lib/music'
-import { isSingleStaff, isStaffId, singleStaff, staffPlace, type Cue } from '@/shared/lib/notation'
+import type { BarClefs } from '@piano/music'
+import { isSingleStaff, isStaffId, singleStaff, staffPlace, type Cue } from '@piano/music/notation'
 import type { Draft } from './draft'
 import { everyFormat } from './every-format'
 import type { NoteLayer } from './layers'

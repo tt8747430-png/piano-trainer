@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import type { LiveBeat } from '@/shared/lib/arrangement'
+import type { LiveBeat } from '@piano/music/arrangement'
 
 export const TAP_POINTS = ['beat', 'half', 'bar'] as const
 type TapPoints = (typeof TAP_POINTS)[number]

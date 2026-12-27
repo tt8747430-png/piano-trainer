@@ -10,7 +10,7 @@ import {
   type Key,
   type Numeral,
   type RoleOf,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export interface RowChord {
   readonly chord: Chord

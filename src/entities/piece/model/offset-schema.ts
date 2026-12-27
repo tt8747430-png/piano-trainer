@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { isRecord } from '@/shared/lib'
-import type { Offset, PartOffsets } from '@/shared/lib/music'
-import { ITEM_REF, MOVE_REACH, MOVE_STEP, PART, type Moves } from '@/shared/lib/notation'
+import type { Offset, PartOffsets } from '@piano/music'
+import { ITEM_REF, MOVE_REACH, MOVE_STEP, PART, type Moves } from '@piano/music/notation'
 
 const reach = v.pipe(
   v.number(),

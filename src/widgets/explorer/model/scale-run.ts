@@ -13,9 +13,10 @@ import {
   type Hand,
   type PlacedTone,
   type ScaleKind,
-} from '@/shared/lib/music'
-import type { TimedMusic } from '@/shared/lib/notation'
-import { scaleRun, type Hands } from '@/shared/lib/schedule'
+  type Hands,
+} from '@piano/music'
+import type { TimedMusic } from '@piano/music/notation'
+import { scaleRun } from '@/shared/lib/schedule'
 import type { ShownKeys } from '@/shared/ui'
 import type { ScaleView } from './scale-view'
 

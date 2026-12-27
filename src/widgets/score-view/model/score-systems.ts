@@ -1,7 +1,7 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import type { TimeSignature } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import type { TimeSignature } from '@piano/music'
 import { breakSystems } from '@/shared/lib'
-import type { NextSystem, Score } from '@/shared/lib/notation'
+import type { NextSystem, Score } from '@piano/music/notation'
 
 export interface ScoreSystem {
   readonly first: number

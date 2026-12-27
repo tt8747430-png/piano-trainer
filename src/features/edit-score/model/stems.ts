@@ -20,8 +20,8 @@ import {
   type FinalSpeed,
   type NoteLevel,
   type MarkSize,
-} from '@/shared/lib/music'
-import { beamGroupAt } from '@/shared/lib/notation'
+} from '@piano/music'
+import { beamGroupAt } from '@piano/music/notation'
 import { spellNotes, spellNotesAcross } from './chosen'
 import { clefAt } from './clefs'
 import { movedByGrid } from './grid'

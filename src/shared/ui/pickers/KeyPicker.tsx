@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
-import { sameKey, type Key } from '@/shared/lib/music'
+import { sameKey, type Key } from '@piano/music'
 import { KeySignaturePicker } from './KeySignaturePicker'
 import { Picker } from '@piano/ui'
 

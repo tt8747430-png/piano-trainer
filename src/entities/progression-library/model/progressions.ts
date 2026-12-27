@@ -6,7 +6,7 @@ import {
   type ItemRepository,
   type ItemSource,
 } from '@/shared/lib'
-import type { ChurchMode } from '@/shared/lib/music'
+import type { ChurchMode } from '@piano/music'
 import { catalogProgressionItems } from './selectors'
 import type { Progression } from './types'
 

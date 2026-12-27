@@ -1,4 +1,4 @@
-import { singleStaff } from '@/shared/lib/notation'
+import { singleStaff } from '@piano/music/notation'
 import { type Layer, type NoteLayer } from '@/entities/piece'
 
 interface Rows {

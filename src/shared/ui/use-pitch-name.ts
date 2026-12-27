@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useNoteSpelling } from '@/shared/i18n'
-import { pitchNamer, type PitchNamer } from '@/shared/lib/music'
+import { pitchNamer, type PitchNamer } from '@piano/music'
 import { useOctaveShift } from './octave-shift'
 
 export function usePitchName(): PitchNamer {

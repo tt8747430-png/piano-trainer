@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chordSymbol, midi, note, type Key } from '@/shared/lib/music'
+import { chordSymbol, midi, note, type Key } from '@piano/music'
 import { chordOfKeys } from './keys-played'
 
 const symbolOf = (keys: number[], key: Key) => {

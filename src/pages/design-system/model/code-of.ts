@@ -10,7 +10,7 @@ import * as textarea from '@piano/ui/primitives/textarea'
 import * as toggle from '@piano/ui/primitives/toggle'
 import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { isRecord } from '@/shared/lib'
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import * as music from '@/shared/ui'
 
 const WIDTH = 80

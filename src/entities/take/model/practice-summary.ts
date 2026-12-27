@@ -1,4 +1,4 @@
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { feedbackOf, type Feedback } from './feedback'
 import type { Take } from './types'
 

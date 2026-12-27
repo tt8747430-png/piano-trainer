@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { TICKS_PER_BEAT, type Midi } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { TICKS_PER_BEAT, type Midi } from '@piano/music'
 import { schedule, type Audible, type NoteSound, type Sound } from './schedule'
 
 export function barSounds(

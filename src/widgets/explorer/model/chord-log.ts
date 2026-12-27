@@ -1,5 +1,5 @@
 import { REMEMBERED_CHORDS } from '@/entities/settings'
-import { lowestFirst, type Midi } from '@/shared/lib/music'
+import { lowestFirst, type Midi } from '@piano/music'
 import { namesChord } from './finding'
 
 export interface ChordLog {

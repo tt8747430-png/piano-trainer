@@ -1,4 +1,4 @@
-import type { Chord, Key, Meter, Tick } from '@/shared/lib/music'
+import type { Chord, Key, Meter, Tick } from '@piano/music'
 import type { Draft, DraftBar, DraftChord } from './draft'
 
 export interface PlacedBar {

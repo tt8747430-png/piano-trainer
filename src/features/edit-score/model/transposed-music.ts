@@ -6,7 +6,7 @@ import {
   writeDraft,
   type PieceMusic,
 } from '@/entities/piece'
-import type { SpelledNote } from '@/shared/lib/music'
+import type { SpelledNote } from '@piano/music'
 import { transpose, type TransposeApplies } from './settings'
 
 export function transposedMusic(

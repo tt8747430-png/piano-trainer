@@ -44,14 +44,14 @@ import {
   voicesByStaff,
 } from '@/features/playback'
 import { PieceInversions } from '@/features/preferences'
-import { PIANO_STAVES, singleStaff, type StaffId } from '@/shared/lib/notation'
+import { PIANO_STAVES, singleStaff, type StaffId } from '@piano/music/notation'
 import { useShareSong, type SongToShare } from '@/features/share'
 import { transposedMusic } from '@/features/edit-score'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale } from '@/shared/i18n'
 import { RECORDINGS_ONLY, useSetSearch, useShallowStable, useUp } from '@/shared/lib'
-import { isCompound, noteFromParam, noteParam, transposition } from '@/shared/lib/music'
+import { isCompound, noteFromParam, noteParam, transposition } from '@piano/music'
 import { ButtonLink } from '@piano/ui'
 import { NotFound } from '@/shared/ui'
 import {

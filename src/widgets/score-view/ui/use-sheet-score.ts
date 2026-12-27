@@ -1,6 +1,6 @@
 import { use, useMemo } from 'react'
 import { sungName, usePrintedNames } from '@/entities/piece'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import {
   annotate,
   notate,
@@ -10,7 +10,7 @@ import {
   type ScoreAnnotation,
   type StaffId,
   type StaffLabels,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { useStaffLabels } from '@/shared/ui/score'
 import { StaffNamesShown, useSystemNames } from './use-system-names'
 import { playedMusic } from '../model/played-music'

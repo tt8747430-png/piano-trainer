@@ -9,14 +9,7 @@ import { recordPlayedRun, useAnswerRecord } from '@/features/progress'
 import { useKeyName } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery, WIDE } from '@piano/ui/lib'
 import { useSetSearch, useUp } from '@/shared/lib'
-import {
-  chordSkill,
-  midi,
-  pitchClass,
-  spellChord,
-  type KeyRange,
-  type Midi,
-} from '@/shared/lib/music'
+import { chordSkill, midi, pitchClass, spellChord, type KeyRange, type Midi } from '@piano/music'
 import { useShortcuts } from '@piano/ui/lib'
 import { type KeyMark, nameMark, ScreenHeader } from '@/shared/ui'
 import { RoundButton, Sheet, SheetContent } from '@piano/ui'

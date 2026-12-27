@@ -10,7 +10,7 @@ import {
   barsOf,
   startsIn,
 } from '@/entities/piece'
-import { NOTE_VOICES, voiceField, voiceOf, type NoteVoice } from '@/shared/lib/music'
+import { NOTE_VOICES, voiceField, voiceOf, type NoteVoice } from '@piano/music'
 import { notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
 import { selectedStaves } from './chord-note'

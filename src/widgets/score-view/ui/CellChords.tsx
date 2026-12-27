@@ -1,5 +1,5 @@
 import { cn } from '@piano/ui/lib'
-import { printedSymbol } from '@/shared/lib/music'
+import { printedSymbol } from '@piano/music'
 import { RaisedSymbol } from '@/shared/ui'
 import { INSET, LATER, LEAST, namesWidth } from './beat-columns'
 

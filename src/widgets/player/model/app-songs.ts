@@ -10,7 +10,7 @@ import {
   sectionMarks,
 } from '@/entities/piece'
 import type { LocalText } from '@/shared/i18n'
-import { chartToSheet, isSheetSectionKind, sheetToText } from '@/shared/lib/arrangement'
+import { chartToSheet, isSheetSectionKind, sheetToText } from '@piano/music/arrangement'
 
 interface SongShelf {
   readonly id: string

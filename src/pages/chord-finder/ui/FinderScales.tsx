@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useScaleName } from '@/shared/i18n'
-import { noteParam, type ScaleHolding } from '@/shared/lib/music'
+import { noteParam, type ScaleHolding } from '@piano/music'
 import { PAGE_TILES } from '@/shared/ui'
 import { Row } from '@piano/ui'
 

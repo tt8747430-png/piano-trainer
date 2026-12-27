@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { SLOT_HOOK } from '@piano/ui/lib'
 import { allLocalesReady } from '@/shared/i18n'
 import { PageCanvas } from '@/shared/ui'

@@ -3,7 +3,7 @@ import { chosenNotes } from './chosen'
 import { notesOf } from './notes'
 import { selectionSpan } from './caret-moves'
 import { type EditorAction, type EditorState } from './state'
-import type { NoteMarks, Tick } from '@/shared/lib/music'
+import type { NoteMarks, Tick } from '@piano/music'
 
 export function markTick(state: EditorState): Tick | null {
   if (state.layer === 'chords') return null

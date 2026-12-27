@@ -10,7 +10,7 @@ import {
   type Midi,
   type PlacedTone,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { chordSounds, intervalSounds, walkSounds, type NoteSound } from '@/shared/lib/schedule'
 import { scaleFace, toneMark, type KeyMark } from '@/shared/ui'
 import type { Asks } from './draw'

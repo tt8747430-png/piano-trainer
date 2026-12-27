@@ -1,4 +1,4 @@
-import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
+import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import {
   flowMusicOf,
   flowOf,

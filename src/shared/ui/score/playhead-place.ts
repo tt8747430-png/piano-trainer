@@ -1,5 +1,5 @@
 import { SLOT_HOOK } from '@piano/ui/lib'
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import { leftAt, xAmong, type ScoreLayout } from './layout'
 import { MARK, spaceOf } from './selection'
 

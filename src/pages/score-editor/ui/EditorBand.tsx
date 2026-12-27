@@ -28,7 +28,7 @@ import { songToShare, useShareSong } from '@/features/share'
 import { useExportItems, useSongFiles } from '@/features/files'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
-import { transposedKey, type Key } from '@/shared/lib/music'
+import { transposedKey, type Key } from '@piano/music'
 import type { MenuItem } from '@piano/ui'
 import {
   fullLayout,

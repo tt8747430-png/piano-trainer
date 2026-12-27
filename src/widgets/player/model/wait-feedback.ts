@@ -6,8 +6,8 @@ import {
   type PracticeState,
 } from '@/features/playback'
 import { WEAK, weakestBars } from '@/entities/take'
-import type { Performance } from '@/shared/lib/arrangement'
-import { pitchClass, type SpelledNote } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { pitchClass, type SpelledNote } from '@piano/music'
 
 export type AskedNotes =
   | readonly [readonly SpelledNote[]]

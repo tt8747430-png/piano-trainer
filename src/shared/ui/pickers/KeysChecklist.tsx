@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
-import { keySignature, signatureKey, type Key } from '@/shared/lib/music'
+import { keySignature, signatureKey, type Key } from '@piano/music'
 import { Button } from '@piano/ui/primitives/button'
 import { Row } from '@piano/ui'
 import { Sheet, SheetContent, SheetTrigger } from '@piano/ui'

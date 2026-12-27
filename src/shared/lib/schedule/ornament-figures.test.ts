@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { C_MAJOR, midi } from '@/shared/lib/music'
-import { fullPlayback, widenedLevel } from '@/shared/lib/arrangement'
+import { C_MAJOR, midi } from '@piano/music'
+import { fullPlayback, widenedLevel } from '@piano/music/arrangement'
 import { markedSounds } from './marks'
 import type { NoteSound } from './schedule'
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
-import { printedSymbol, type RoleOf } from '@/shared/lib/music'
+import { printedSymbol, type RoleOf } from '@piano/music'
 import { PAINT } from '@piano/ui'
 import { ROLE_PAINT } from './role-paint'
 

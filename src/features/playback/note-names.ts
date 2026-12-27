@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { spellInKey, type PitchClass, type SpelledNote } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { spellInKey, type PitchClass, type SpelledNote } from '@piano/music'
 
 export function spellPitchClass(
   performance: Performance,

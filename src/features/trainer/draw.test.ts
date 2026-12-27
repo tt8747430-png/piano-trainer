@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INTERVAL_GROUPS, noteName, PITCH_CLASSES } from '@/shared/lib/music'
+import { INTERVAL_GROUPS, noteName, PITCH_CLASSES } from '@piano/music'
 import { drawRound } from './draw'
 
 const INTERVALS_ASKED = Object.values(INTERVAL_GROUPS).flat()

@@ -7,7 +7,7 @@ import {
   mainOf,
   sectionControl,
   type ChordSheet,
-} from '@/shared/lib/arrangement'
+} from '@piano/music/arrangement'
 import { PLAY_DELAY } from '@/shared/api/audio'
 import { useReportError } from '@/shared/lib/error-reports'
 import { useServices } from '@/shared/lib/services'

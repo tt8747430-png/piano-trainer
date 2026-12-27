@@ -1,5 +1,5 @@
-import type { ChordSheet, SheetSection } from '@/shared/lib/arrangement'
-import type { Key } from '@/shared/lib/music'
+import type { ChordSheet, SheetSection } from '@piano/music/arrangement'
+import type { Key } from '@piano/music'
 
 const MOST = 256
 const sections = new Map<string, SheetSection>()

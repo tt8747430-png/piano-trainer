@@ -1,7 +1,7 @@
 import type { Ref } from 'react'
 import { type Layer, type NoteLayer } from '@/entities/piece'
-import type { Midi, CurveSide, Offset, StemSide, Tick } from '@/shared/lib/music'
-import type { MoveTarget, StaffId } from '@/shared/lib/notation'
+import type { Midi, CurveSide, Offset, StemSide, Tick } from '@piano/music'
+import type { MoveTarget, StaffId } from '@piano/music/notation'
 import type { SheetField } from '@/features/edit-score'
 
 export interface SheetGestures {

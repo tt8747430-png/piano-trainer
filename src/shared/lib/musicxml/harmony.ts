@@ -13,7 +13,7 @@ import {
   LETTERS,
   type SpelledNote,
   readChordSymbol,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { childOf, childrenOf, numberAt, tag, text, textAt, textOf, type XmlElement } from './xml'
 
 interface Degree {

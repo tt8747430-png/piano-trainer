@@ -1,4 +1,4 @@
-import type { Tick } from '@/shared/lib/music'
+import type { Tick } from '@piano/music'
 import { itemAt } from './caret'
 import { selectionSpan } from './caret-moves'
 import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'

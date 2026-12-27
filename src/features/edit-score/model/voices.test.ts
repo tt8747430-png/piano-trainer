@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
-import { midi } from '@/shared/lib/music'
+import { midi } from '@piano/music'
 import { createEditorStore } from './store'
 
 const MUSIC: PieceMusic = {

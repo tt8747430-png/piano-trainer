@@ -1,5 +1,5 @@
-import type { CurveSide, Midi, Tick } from '@/shared/lib/music'
-import type { BarMarkKind, SingleStaff, StaffId, TupletCount } from '@/shared/lib/notation'
+import type { CurveSide, Midi, Tick } from '@piano/music'
+import type { BarMarkKind, SingleStaff, StaffId, TupletCount } from '@piano/music/notation'
 
 export interface ScoreLayout {
   readonly width: number

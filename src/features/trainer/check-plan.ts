@@ -1,6 +1,6 @@
 import { skillsOfStep, stepOf, type StepId } from '@/entities/step'
 import { stillToKnow, type Answer } from '@/entities/progress'
-import type { SkillId } from '@/shared/lib/music'
+import type { SkillId } from '@piano/music'
 import type { Asks } from './draw'
 
 export interface CheckPlan {

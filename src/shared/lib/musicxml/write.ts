@@ -55,7 +55,7 @@ import {
   spanVoice,
   type Barline,
   spanReaches,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import {
   barStartOf,
   instrumentTransposition,
@@ -83,7 +83,7 @@ import {
   type StyleLayers,
   type TextLook,
   timeHiddenFrom,
-} from '@/shared/lib/notation'
+} from '@piano/music/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import {
   APP_FIELD,

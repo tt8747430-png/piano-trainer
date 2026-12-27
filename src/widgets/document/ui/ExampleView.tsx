@@ -21,7 +21,7 @@ import {
 import { useFixedT, type LocalText, useQualityName, useScaleKindName } from '@/shared/i18n'
 import { cn } from '@piano/ui/lib'
 import type { BlockStyle } from '@/shared/lib/style'
-import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@/shared/lib/music'
+import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@piano/music'
 import { Picker, InfoTip, KeysIcon, OpensMark, Choice, TileMark, Toolbar } from '@piano/ui'
 import { KeyPicker, NotePicker } from '@/shared/ui'
 import { Button } from '@piano/ui/primitives/button'

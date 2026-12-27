@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, type PointerEvent } from 'react'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 
 export function usePointedKeys({
   keyAt,

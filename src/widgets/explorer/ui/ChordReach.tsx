@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { handsReach, type PlacedChord } from '@/shared/lib/music'
+import { handsReach, type PlacedChord } from '@piano/music'
 import { useListFormat, useNoteSpelling } from '@/shared/i18n'
 
 export function ChordReach({ placed }: { placed: PlacedChord }) {

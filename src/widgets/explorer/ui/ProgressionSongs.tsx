@@ -6,7 +6,7 @@ import { heardLine, songsWith, type SongPlace } from '@/entities/progression-lib
 import { loopParam } from '@/features/playback'
 import { useLocale } from '@/shared/i18n'
 import { createVisitState, OPEN_PLAINLY } from '@/shared/lib'
-import { printedBarNumber, numeralText, parseNumerals } from '@/shared/lib/music'
+import { printedBarNumber, numeralText, parseNumerals } from '@piano/music'
 import { Group, Row } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 

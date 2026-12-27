@@ -1,6 +1,6 @@
 import type { PieceId } from '@/entities/piece'
 import type { HandSplit, QuantiseChoice, Take, TakeId } from '@/entities/take'
-import type { Duration } from '@/shared/lib/notation'
+import type { Duration } from '@piano/music/notation'
 import type { RecorderProgressSource, RecorderStage } from '../use-recorder'
 import type { TakeInto } from './take-edits'
 

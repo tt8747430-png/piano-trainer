@@ -24,7 +24,7 @@ import { PianoButton } from '@/widgets/collection'
 import { localText, useLocale, useNoteSpelling } from '@/shared/i18n'
 import { START_PLAYING, useElementSize, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
-import { keysAround, midiOf, noteParam, type Hand } from '@/shared/lib/music'
+import { keysAround, midiOf, noteParam, type Hand } from '@piano/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import {
   BackButton,

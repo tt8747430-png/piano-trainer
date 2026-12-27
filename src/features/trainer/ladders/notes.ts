@@ -8,7 +8,7 @@ import {
   plainSpelling,
   pitchClass,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import type { ReadNote } from '../draw'
 
 const read = (text: string, clef?: ReadNote['clef']): ReadNote => {

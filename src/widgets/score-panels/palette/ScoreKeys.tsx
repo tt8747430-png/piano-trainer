@@ -19,7 +19,7 @@ import {
   useClefAt,
   chosenMarks,
 } from '@/features/edit-score'
-import type { CharacterFlag } from '@/shared/lib/notation'
+import type { CharacterFlag } from '@piano/music/notation'
 import {
   EXPRESSION_GROUP_IDS,
   expressionsIn,
@@ -39,7 +39,7 @@ import {
   tempoEquationSaid,
   unitNote,
   type TempoUnit,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@piano/ui/lib'
 import { KeysWait } from '@piano/ui'

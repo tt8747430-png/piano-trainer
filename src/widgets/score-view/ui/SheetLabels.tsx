@@ -1,6 +1,6 @@
 import { memo, use, useMemo } from 'react'
-import type { Performance } from '@/shared/lib/arrangement'
-import { opensOnPickup } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { opensOnPickup } from '@piano/music'
 import { usePositionName } from '@/shared/ui'
 import {
   BarNumbersShown,

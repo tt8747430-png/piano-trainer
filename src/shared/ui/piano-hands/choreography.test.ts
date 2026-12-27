@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PerformanceNote } from '@/shared/lib/arrangement'
+import type { PerformanceNote } from '@piano/music/arrangement'
 import {
   buildChord,
   CHORD_QUALITIES,
@@ -15,7 +15,7 @@ import {
   voiceChord,
   voicingBar,
   VOICINGS,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { choreograph, handPose } from './choreography'
 import { POSE_TABLE } from './pose-table'
 

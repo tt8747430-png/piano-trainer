@@ -21,8 +21,8 @@ import {
   TICKS_PER_BEAT,
   type PitchNamer,
   type Tick,
-} from '@/shared/lib/music'
-import type { Duration } from '@/shared/lib/notation'
+} from '@piano/music'
+import type { Duration } from '@piano/music/notation'
 
 interface Place {
   readonly bar: number

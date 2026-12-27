@@ -37,7 +37,7 @@ import {
 import { BackButton, NotFound, ScreenHeader } from '@/shared/ui'
 import { PatternPieces, PatternStaff } from '@/widgets/score-view'
 import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
-import { C_MAJOR, keyParam, keysAround } from '@/shared/lib/music'
+import { C_MAJOR, keyParam, keysAround } from '@piano/music'
 import { ProgressionPractice } from '@/widgets/explorer'
 import { PatternPublishWindow } from './PatternPublishWindow'
 

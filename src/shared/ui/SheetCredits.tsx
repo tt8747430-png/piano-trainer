@@ -1,4 +1,4 @@
-import { CREDITS_REF } from '@/shared/lib/notation'
+import { CREDITS_REF } from '@piano/music/notation'
 import { Fragment, type ReactNode } from 'react'
 import { cn } from '@piano/ui/lib'
 import { usePageText } from './page-text'

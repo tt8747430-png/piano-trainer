@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { JAM_FAMILIES, JAM_LENGTHS, type JamFamily, type JamSetup } from '@/features/jam'
-import { keyParam } from '@/shared/lib/music'
+import { keyParam } from '@piano/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { Group, Labelled, Row, Choice, Stepper } from '@piano/ui'
 import { KeyPicker } from '@/shared/ui'

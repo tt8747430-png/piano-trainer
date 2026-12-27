@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PASSING_CATEGORIES, passingChords, type Chord, type Key } from '@/shared/lib/music'
+import { PASSING_CATEGORIES, passingChords, type Chord, type Key } from '@piano/music'
 import type { ShownKeys } from '@/shared/ui'
 import { changesOf } from '../model/between'
 import { SuggestionCard } from './SuggestionCard'

@@ -1,5 +1,5 @@
-import type { Performance } from '@/shared/lib/arrangement'
-import { TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import type { Performance } from '@piano/music/arrangement'
+import { TICKS_PER_BEAT, type Tick } from '@piano/music'
 
 export const ESPRESSIVO_LEVELS = ['meccanico', 'senza', 'poco', 'espressivo', 'molto'] as const
 export type Espressivo = (typeof ESPRESSIVO_LEVELS)[number]

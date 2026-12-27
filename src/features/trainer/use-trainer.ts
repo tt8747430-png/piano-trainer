@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { QuizAnswer, RunKey, FinishedRun } from '@/entities/progress'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi } from '@piano/music'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { drawRound, type Asks } from './draw'
 import { heardFirst, roundSounds } from './round-keys'

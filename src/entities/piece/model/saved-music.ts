@@ -1,15 +1,8 @@
 import { savedPlayback } from './playback-options'
-import { savedTextStyles } from '@/shared/lib/notation'
+import { savedTextStyles } from '@piano/music/notation'
 import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
 import { isCount, isOneOf, isRecord } from '@/shared/lib'
-import {
-  CLEFS,
-  isMeter,
-  isTempoUnit,
-  TICKS_PER_BEAT,
-  voiceNumbered,
-  type Tick,
-} from '@/shared/lib/music'
+import { CLEFS, isMeter, isTempoUnit, TICKS_PER_BEAT, voiceNumbered, type Tick } from '@piano/music'
 import { barTicksOf, chartOf, stavesOf } from './chart'
 import { ContentError } from './content-error'
 import { NO_CHORD } from './bar-tokens'

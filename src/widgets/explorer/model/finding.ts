@@ -13,7 +13,7 @@ import {
   type ReferenceInterval,
   type SpelledNote,
   type Tone,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { nameMark, type KeyMark } from '@/shared/ui'
 
 export type Finding =

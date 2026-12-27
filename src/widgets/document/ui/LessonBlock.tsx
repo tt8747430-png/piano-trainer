@@ -29,14 +29,7 @@ import {
 import { localText, useLocale } from '@/shared/i18n'
 import { createVisitState } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
-import {
-  C_MAJOR,
-  keyParam,
-  noteFromParam,
-  noteParam,
-  numeralsParam,
-  type Midi,
-} from '@/shared/lib/music'
+import { C_MAJOR, keyParam, noteFromParam, noteParam, numeralsParam, type Midi } from '@piano/music'
 import { voicingKeys } from '@/shared/lib/schedule'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
 import { isProgressionRow, placeExample } from '../model/chord-example'

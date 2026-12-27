@@ -9,7 +9,7 @@ import {
   type Midi,
   type PitchClass,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { toneMark, type ShownKeys } from '@/shared/ui'
 
 const nearMiddleC = (pc: PitchClass): Midi => midi(MIDDLE_C + (pc > 5 ? pc - 12 : pc))

@@ -15,7 +15,6 @@ import {
 import { SWING_FEELS } from '@/shared/lib/schedule'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HANDS } from '@/shared/lib/schedule'
 import {
   useStaffNames,
   type LayoutFormat,
@@ -30,9 +29,9 @@ import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useToday } from '@/widgets/practice-days'
 import { LiveHands, LiveKeyboard } from '@/features/playback'
 import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
-import { opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
+import { opensOnPickup, TICKS_PER_BEAT, HANDS } from '@piano/music'
 import { CountInBeat, ModePanel, ModeScreen, ViewIcon } from '@/shared/ui'
 import { Rail, RailButton, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
 import { RailActions } from '@/features/shortcuts-help'
@@ -83,7 +82,7 @@ import {
   type MusicXmlFormat,
 } from '@/features/files'
 import type { PlayerPanel } from '../model/player-search'
-import type { ScoreAnnotation, StaffId, TextStyles } from '@/shared/lib/notation'
+import type { ScoreAnnotation, StaffId, TextStyles } from '@piano/music/notation'
 
 const NO_HEADINGS: readonly string[] = []
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []

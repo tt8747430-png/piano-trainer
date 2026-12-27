@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Key } from '@/shared/lib/music'
+import type { Key } from '@piano/music'
 import { useTonicName } from './use-tonic-name'
 
 export function useKeyName(): (key: Key) => string {

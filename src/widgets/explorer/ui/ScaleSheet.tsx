@@ -1,7 +1,7 @@
+import type { Hands } from '@piano/music'
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { notate, type StaffId, type TimedMusic } from '@/shared/lib/notation'
-import type { Hands } from '@/shared/lib/schedule'
+import { notate, type StaffId, type TimedMusic } from '@piano/music/notation'
 import { useElementSize } from '@/shared/lib'
 import { TappableStaff } from '@/features/playback'
 

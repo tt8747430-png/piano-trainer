@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
-import { notate, scoreToMei } from '@/shared/lib/notation'
+import { TICKS_PER_BEAT } from '@piano/music'
+import { notate, scoreToMei } from '@piano/music/notation'
 import { alignPedalMarks } from './svg-pedal-line'
 import { engrave } from './engine'
 

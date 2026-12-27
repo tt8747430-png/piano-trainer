@@ -20,7 +20,7 @@ import { BarIcon, type BarKeyEdit } from './palette-icons'
 import { CommandKey, KeyGrid, PaletteKey, PanelGroup, PopoverKey } from './palette-keys'
 import { RecentTools } from './palette-form'
 import { Drawn } from './Drawn'
-import { BAR_NUMBERS } from '@/shared/lib/music'
+import { BAR_NUMBERS } from '@piano/music'
 import { Picker, Stepper } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 

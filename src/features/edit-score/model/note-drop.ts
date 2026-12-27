@@ -1,6 +1,6 @@
 import { type Layer } from '@/entities/piece'
-import type { Tick } from '@/shared/lib/music'
-import { isStaffId } from '@/shared/lib/notation'
+import type { Tick } from '@piano/music'
+import { isStaffId } from '@piano/music/notation'
 import { spaceOf, type Picked, type ScoreLayout } from '@/shared/ui/score'
 
 type NoteDrop = (x: number, y: number, element: HTMLElement) => boolean

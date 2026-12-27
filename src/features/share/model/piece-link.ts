@@ -1,6 +1,6 @@
 import { type SongVersion } from '@/entities/piece'
 import { pathTo } from '@/shared/lib'
-import type { NoteParam } from '@/shared/lib/music'
+import type { NoteParam } from '@piano/music'
 
 export interface PlayedAs {
   readonly transpose: number

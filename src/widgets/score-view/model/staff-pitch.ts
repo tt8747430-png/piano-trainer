@@ -9,7 +9,7 @@ import {
   type Key,
   type Midi,
   type SpelledNote,
-} from '@/shared/lib/music'
+} from '@piano/music'
 
 export function noteAtStaffY(
   clef: Clef,

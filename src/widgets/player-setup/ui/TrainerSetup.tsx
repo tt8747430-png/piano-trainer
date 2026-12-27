@@ -34,7 +34,7 @@ import {
   SCALE_FAMILIES,
   scaleKindsIn,
   type Midi,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { Picker, Fab, FloatingActions, Row, Choice, Group, SettingField } from '@piano/ui'
 import { KeysChecklist } from '@/shared/ui'
 import { selectTrainer, useSettings, useSettingsStoreApi } from '@/entities/settings'

@@ -10,7 +10,7 @@ import {
   type MeterChange,
   type TempoChange,
   type TempoWord,
-} from '@/shared/lib/music'
+} from '@piano/music'
 import { isKeyText, keyText } from './key-text'
 import { barMarkOfToken } from './bar-tokens'
 import { beatsText, readBeats, ticksIn } from './beats'

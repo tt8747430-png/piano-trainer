@@ -1,5 +1,5 @@
 import { bundledContent, keptContent } from '@/shared/api/content'
-import { transposition, type ChordSize, type SpelledNote } from '@/shared/lib/music'
+import { transposition, type ChordSize, type SpelledNote } from '@piano/music'
 import type { Parsed } from '@/shared/lib/schema'
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import { parseCollectionSong, parsePieceRecord, type CollectionSong } from './piece-schema'

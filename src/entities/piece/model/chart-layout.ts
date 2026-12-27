@@ -1,5 +1,5 @@
-import type { ChartBar } from '@/shared/lib/arrangement'
-import type { Chord } from '@/shared/lib/music'
+import type { ChartBar } from '@piano/music/arrangement'
+import type { Chord } from '@piano/music'
 
 const BARS_PER_SYSTEM = 4
 

@@ -12,13 +12,7 @@ import {
   type Layer,
   type NoteLayer,
 } from '@/entities/piece'
-import {
-  voiceOf,
-  type NoteLyrics,
-  type NoteVoice,
-  type OtherVoice,
-  type Tick,
-} from '@/shared/lib/music'
+import { voiceOf, type NoteLyrics, type NoteVoice, type OtherVoice, type Tick } from '@piano/music'
 import { notesOf, startNear, withNotes } from './notes'
 
 export interface WordLine {
