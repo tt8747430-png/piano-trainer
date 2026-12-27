@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] The main screens on a phone held sideways
-- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. After it on develop, for a later release with its own full suite: click entry at the caret, sidebar marks, whole-row clicks, short chord tooltip, chords in minor keys, Explore's columns, every loading page in its page's shape, the largest text in both languages
-- Checklist: Check the phone held sideways
-- Steps: Open the main screens sideways (0%); Fix what breaks sideways (0%); Try each sideways fix (0%)
+- Item: [screens-afresh] The changes since the release, by Night
+- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. After it on develop, for a later release with its own full suite: click entry at the caret, sidebar marks, whole-row clicks, short chord tooltip, chords in minor keys, Explore's columns, every loading page in its page's shape, the largest text in both languages, the top bar sideways
+- Checklist: Check the changes by Night
+- Steps: Open the changed screens by Night (0%); Fix what looks wrong by Night (0%); Try each Night fix (0%)
 
 ## The owner's asks, verbatim (open)
 
