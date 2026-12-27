@@ -366,7 +366,8 @@ export function SystemOverlay({
     if (target === layer && caret !== null && atCaret(x, caretX, spaceOf(layout)))
       return { target, tick: system.start + caret, y }
     const end = placed.start + placed.bar.ticks
-    const places = placesOf(target).filter((tick) => tick >= placed.start && tick < end)
+    const aims = hasFinePointer() ? placesOf : tapsOf
+    const places = aims(target).filter((tick) => tick >= placed.start && tick < end)
     const tick = nearestPlace(places, x, (at) => xAtTick(layout, at - system.start))
     return { target, tick: tick ?? placed.start, y }
   }
