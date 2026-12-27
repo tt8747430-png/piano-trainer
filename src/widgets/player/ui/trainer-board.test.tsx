@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { cleanup, render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
@@ -47,6 +47,7 @@ const boardOf = (
   question: Question,
   result: TrainerRun['round']['result'] = null,
   selected: TrainerRun['round']['selected'] = [],
+  reveal: TrainerRun['reveal'] = nothing,
 ) => {
   const trainer: TrainerRun = {
     round: { question, selected, result },
@@ -65,7 +66,7 @@ const boardOf = (
     clear: nothing,
     check: nothing,
     choose: nothing,
-    reveal: nothing,
+    reveal,
     next: nothing,
     stop: nothing,
     again: nothing,
@@ -114,6 +115,25 @@ describe('a scale to name by ear', () => {
 
   it('shows its keys once it is answered', async () => {
     expect(await asked({ kind: 'choice', chosen: 'natural', correct: false })).toBe(8)
+  })
+})
+
+describe('a flashcard', () => {
+  it('turns over when the card itself is tapped', async () => {
+    const reveal = vi.fn()
+    const card: Question = {
+      mode: 'interval-card',
+      show: 'name',
+      interval: 'M3',
+      low: midi(60),
+      high: midi(64),
+      lowNote: noteNamed('C'),
+      highNote: noteNamed('E'),
+      way: 'up',
+    }
+    await board(card, null, [], reveal)
+    await page.getByRole('figure').click()
+    expect(reveal).toHaveBeenCalledOnce()
   })
 })
 

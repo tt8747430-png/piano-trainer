@@ -253,7 +253,11 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 answers ? 'landscape-phone:row-span-2' : 'landscape-phone:row-span-3',
               )}
             >
-              <RoundStaff question={question} hidden={!result && hides(question, 'staff')} />
+              <RoundStaff
+                question={question}
+                hidden={!result && hides(question, 'staff')}
+                onTurn={card && !result ? trainer.reveal : undefined}
+              />
             </div>
           ) : null}
           {question.mode === 'key-degrees' ? (

@@ -93,9 +93,11 @@ function staffOf(question: StaffQuestion): { clef: StaffId | undefined; music: T
 export function RoundStaff({
   question,
   hidden = false,
+  onTurn,
 }: {
   question: StaffQuestion
   hidden?: boolean
+  onTurn?: (() => void) | undefined
 }) {
   const { t } = useTranslation('music')
   const laptop = useMediaQuery(LAPTOP)
@@ -127,6 +129,15 @@ export function RoundStaff({
         >
           ?
         </span>
+      ) : null}
+      {onTurn ? (
+        <button
+          type="button"
+          aria-hidden
+          tabIndex={-1}
+          className="absolute inset-0 cursor-pointer rounded-card"
+          onClick={onTurn}
+        />
       ) : null}
     </figure>
   )
