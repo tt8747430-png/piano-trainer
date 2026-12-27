@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { usePlaylistName } from '@/entities/library'
 import { createVisitState, flipped } from '@/shared/lib'
 import { PlaylistRow, LibraryRows, SongRow } from '@/widgets/collection'
+import { useFirstRows } from '../model/use-first-rows'
 import { playlistKey, songKey, type LibraryPage } from '../model/use-library-page'
 import { playlistActions, songActions } from './row-actions'
 import { type Fold, Group, ShowAll } from '@/shared/ui'
@@ -27,6 +28,7 @@ export function LibraryBrowse({
   const { t } = useTranslation(['songs', 'common'])
   const nameOf = usePlaylistName()
   const { view } = page
+  const firstRows = useFirstRows()
   const [unfolded, setUnfolded] = useOpened('all', false)
   const headed = view.groups.some((group) => group.key === 'all')
   const [folded, setFolded] = useFolded('folded', NONE)
@@ -72,7 +74,7 @@ export function LibraryBrowse({
           const rows = (
             <>
               <LibraryRows>
-                {(folds ? group.entries.slice(0, FOLDED) : group.entries).map((entry) => (
+                {firstRows(folds ? group.entries.slice(0, FOLDED) : group.entries).map((entry) => (
                   <SongRow
                     key={entry.id}
                     entry={entry}

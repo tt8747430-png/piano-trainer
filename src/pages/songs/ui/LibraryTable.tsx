@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { LIBRARY_SORTS, type ShelvedPlaylist } from '@/entities/library'
 import { SortMenu } from '@/shared/ui'
 import { SongTable } from '@/widgets/collection'
+import { useFirstRows } from '../model/use-first-rows'
 import { songKey, type LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { LibrarySelect } from './LibrarySelect'
@@ -19,6 +20,7 @@ export function LibraryTable({
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const { view, select } = page
+  const firstRows = useFirstRows()
   const songs = view.groups.flatMap((group) => group.entries)
   return (
     <div className="flex flex-col gap-6">
@@ -30,7 +32,7 @@ export function LibraryTable({
       {songs.length > 0 ? (
         <SongTable
           label={t('table.songs')}
-          entries={songs}
+          entries={firstRows(songs)}
           actionsOf={(entry) => songActions(entry, page, t)}
           select={
             select.on
