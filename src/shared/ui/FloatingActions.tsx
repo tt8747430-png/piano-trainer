@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type ComponentProps,
@@ -33,14 +34,22 @@ export function FloatingHost({ screen, children }: { screen: string; children: R
     setBar(placed)
     return () => setBar((was) => (was === placed ? null : was))
   }, [])
-  const floating = useMemo(() => ({ column, bar, placeBar }), [column, bar, placeBar])
-  const [hidden, setHidden] = useState(false)
+  const [putAway, setPutAway] = useState(false)
+  const [held, setHeld] = useState(0)
+  const hold = useCallback(() => {
+    setHeld((was) => was + 1)
+    setPutAway(false)
+    return () => setHeld((was) => was - 1)
+  }, [])
+  const hidden = putAway && held === 0
+  const floating = useMemo(() => ({ column, bar, placeBar, hold }), [column, bar, placeBar, hold])
   const [shownScreen, setShownScreen] = useState(screen)
   if (shownScreen !== screen) {
     setShownScreen(screen)
-    setHidden(false)
+    setPutAway(false)
   }
   useEffect(() => {
+    if (held > 0) return undefined
     const tap = (event: MouseEvent) => {
       if (
         !(event instanceof PointerEvent) ||
@@ -51,11 +60,11 @@ export function FloatingHost({ screen, children }: { screen: string; children: R
       if (!(target instanceof Element) || !target.closest('main') || target.closest(CONTROLS))
         return
       if (window.getSelection()?.toString()) return
-      setHidden((was) => !was)
+      setPutAway((was) => !was)
     }
     document.addEventListener('click', tap)
     return () => document.removeEventListener('click', tap)
-  }, [])
+  }, [held])
   useRootSize(column, ROOM)
   return (
     <FloatingContext.Provider value={floating}>
@@ -94,7 +103,8 @@ export function FloatingActions({
   className?: string
   children: ReactNode
 }) {
-  const { column, bar } = useContext(FloatingContext)
+  const { column, bar, hold } = useContext(FloatingContext)
+  useLayoutEffect(() => (floats ? hold() : undefined), [floats, hold])
   const laptop = useMediaQuery(LAPTOP)
   const place = laptop && !floats && bar ? bar : column
   if (!place) return null
