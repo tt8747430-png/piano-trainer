@@ -45,10 +45,11 @@ export function NotesExample({
   const width = useElementSize(space).width
   const rows = useMemo(() => {
     const room = width > 0 ? Math.max(4, Math.floor(width / NOTE_ROOM)) : Number.POSITIVE_INFINITY
-    return rowsOf(line, room).map(({ from, to }) => {
+    return rowsOf(line, room).map(({ from, to, fills }) => {
       const music = barsOf(line, from, to)
       return {
         from,
+        fills,
         start: line.bars[from]?.startTick ?? 0,
         end: line.bars[to]?.startTick ?? Number.POSITIVE_INFINITY,
         music,
@@ -75,6 +76,7 @@ export function NotesExample({
             score={row.score}
             {...(bass === undefined ? { staff: clef } : {})}
             firstBar={row.from + 1}
+            fill={row.fills ? width : undefined}
             tempo={LINE_TEMPO}
             playhead={at !== null && at >= row.start && at < row.end ? at - row.start : null}
             onShow={onShow}

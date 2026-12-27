@@ -14,6 +14,7 @@ export const lineNotes = (line: TimedMusic): SpelledNote[] =>
 interface BarRow {
   readonly from: number
   readonly to: number
+  readonly fills: boolean
 }
 
 function symbolsIn(line: TimedMusic, start: Tick, end: Tick = Number.POSITIVE_INFINITY): number {
@@ -43,13 +44,14 @@ export function rowsOf(line: TimedMusic, room: number): BarRow[] {
   let used = 0
   drawn.forEach((count, bar) => {
     if (bar > from && used + count > room) {
-      rows.push({ from, to: bar })
+      rows.push({ from, to: bar, fills: true })
       from = bar
       used = 0
     }
     used += count
   })
-  if (drawn.length > 0) rows.push({ from, to: drawn.length })
+  if (drawn.length > 0)
+    rows.push({ from, to: drawn.length, fills: rows.length > 0 && used >= room / 2 })
   return rows
 }
 
