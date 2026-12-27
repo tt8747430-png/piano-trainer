@@ -72,9 +72,7 @@ export function VoicingsPage() {
   const none = voicings.length === 0
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
-  const picked = shown.flatMap((section) =>
-    section.voicings.filter((voicing) => chosen.has(voicing.id)),
-  )
+  const picked = voicings.filter((voicing) => chosen.has(voicing.id))
   const pickedIds = picked.map((voicing) => voicing.id)
   const selectOn = selecting && !none
   const startSelect = (first?: string) => {
@@ -191,7 +189,7 @@ export function VoicingsPage() {
       <div className="mt-2 flex flex-col gap-4 lg:mt-6 lg:max-w-220">
         {none ? null : (
           <>
-            {selectOn ? null : <div className="lg:max-w-105">{search}</div>}
+            <div className="lg:max-w-105">{search}</div>
             {tags.length > 0 ? (
               <Choice<string>
                 look="chips"
