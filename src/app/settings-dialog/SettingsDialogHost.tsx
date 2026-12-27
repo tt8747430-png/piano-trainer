@@ -3,12 +3,10 @@ import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { useAccount } from '@/shared/lib/account'
 import { type AppPath, isAt, isAtOrUnder, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { opensInDialog, settingsPageAt } from '@/widgets/settings-screen'
+import { adminScreens, settingsScreens } from '../routes/with-words'
 import { backgroundHref, rememberBackground } from './background'
 
-const screens = () => import('../routes/settings-screens')
-const adminScreens = () => import('@/pages/admin')
-
-type Screens = Awaited<ReturnType<typeof screens>>
+type Screens = Awaited<ReturnType<typeof settingsScreens>>
 type AdminScreens = Awaited<ReturnType<typeof adminScreens>>
 
 const PAGES: Readonly<Record<string, (loaded: Screens) => ComponentType>> = {
@@ -75,7 +73,7 @@ export function SettingsDialogHost() {
   const wantsAdmin = admin && path !== null && isAtOrUnder(path, '/admin')
   useEffect(() => {
     if (wide && !loaded.screens)
-      void screens().then((chunk) => setLoaded((was) => ({ ...was, screens: chunk })))
+      void settingsScreens().then((chunk) => setLoaded((was) => ({ ...was, screens: chunk })))
   }, [wide, loaded.screens])
   useEffect(() => {
     if (wantsAdmin && !loaded.admin)

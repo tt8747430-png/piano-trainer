@@ -9,7 +9,6 @@ import {
   type AnyRoute,
   type RouterHistory,
 } from '@tanstack/react-router'
-import type { Namespace } from 'i18next'
 import { NAMESPACES, preloadWords } from '@/shared/i18n'
 import type { Patterns, PersonalPatternsStore } from '@/entities/pattern'
 import type { Progressions } from '@/entities/progression-library'
@@ -101,12 +100,10 @@ import {
 } from './routes/tool-search'
 import { voicingSearch, voicingsSearch } from './routes/voicing-search'
 import { chordPlayerSearch, readChordPlayerSearch } from './routes/chord-player-search'
+import { adminScreens, settingsScreens, withWords } from './routes/with-words'
 import { ShellLayout } from './ShellLayout'
 
 const homeScreens = () => withWords(import('@/pages/learn'), ['learn', 'music'])
-const settingsScreens = () =>
-  withWords(import('./routes/settings-screens'), ['account', 'quiz', 'music', 'player'])
-const adminScreens = () => withWords(import('@/pages/admin'), ['admin', 'songs'])
 const searchScreens = () =>
   withWords(import('@/pages/search'), [
     'search',
@@ -135,7 +132,7 @@ const learnScreens = () =>
 const lessonEditorScreens = () =>
   withWords(import('@/pages/lesson-editor'), ['learn', 'music', 'songs', 'editor'])
 const explorerScreens = () =>
-  withWords(import('./routes/explorer-screens'), ['practice', 'music', 'player', 'piece'])
+  withWords(import('./routes/explorer-screens'), ['practice', 'music', 'player', 'piece', 'songs'])
 const toolScreens = () =>
   withWords(import('./routes/tool-screens'), ['practice', 'music', 'player'])
 const chordPlayerScreens = () =>
@@ -151,12 +148,6 @@ const accompanimentScreens = () =>
   ])
 const practiceScreens = () =>
   withWords(import('./routes/practice-screens'), ['practice', 'quiz', 'music', 'player', 'learn'])
-
-function withWords<M>(code: Promise<M>, namespaces: readonly Namespace[]): Promise<M> {
-  return Promise.all([code, preloadWords(namespaces).catch(() => undefined)]).then(
-    ([module]) => module,
-  )
-}
 
 function NotFoundScreen() {
   return (
