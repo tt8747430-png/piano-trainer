@@ -5,6 +5,7 @@ import { useNoteSpelling } from '@/shared/i18n'
 import { LiveKeyboard, useLaptopKeysPx, useMidiKeyDown } from '@/features/playback'
 import {
   answerKeys,
+  answerLit,
   answerMarks,
   choiceAnswer,
   choosesKeys,
@@ -137,20 +138,21 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     hear: hears ? trainer.hear : null,
   })
   const revealed = result?.kind === 'revealed' || result?.kind === 'shown'
+  const told = revealed || (result !== null && isChoice(question))
   const checked =
     result && !revealed && (choosesKeys(question) || pressesKeys(question))
       ? answerKeys(question, selected)
       : null
-  const marks: ReadonlyMap<Midi, KeyMark> | undefined = revealed
+  const marks: ReadonlyMap<Midi, KeyMark> | undefined = told
     ? answerMarks(question)
     : checked
       ? checked.marks
       : question.mode === 'build-interval'
         ? new Map([[question.low, { tone: 'tonic', label: question.lowNote }]])
         : undefined
-  const lit =
-    !revealed &&
-    (result ? isChoice(question) : !hides(question, 'keys') && (card || isChoice(question)))
+  const lit = told
+    ? answerLit(question)
+    : !result && !hides(question, 'keys') && (card || isChoice(question))
       ? new Set(targetKeys(question))
       : undefined
   const builds = choosesKeys(question)
@@ -255,6 +257,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             >
               <RoundStaff
                 question={question}
+                told={result !== null}
                 hidden={!result && hides(question, 'staff')}
                 onTurn={card && !result ? trainer.reveal : undefined}
               />

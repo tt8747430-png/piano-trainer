@@ -90,12 +90,16 @@ function staffOf(question: StaffQuestion): { clef: StaffId | undefined; music: T
   }
 }
 
+const unpainted = ({ role: _, ...note }: TimedMusic['notes'][number]) => note
+
 export function RoundStaff({
   question,
+  told,
   hidden = false,
   onTurn,
 }: {
   question: StaffQuestion
+  told: boolean
   hidden?: boolean
   onTurn?: (() => void) | undefined
 }) {
@@ -104,9 +108,10 @@ export function RoundStaff({
   const short = useMediaQuery(SHORT_WINDOW)
   const sideways = useMediaQuery(LANDSCAPE_PHONE)
   const { clef, score } = useMemo(() => {
-    const staff = staffOf(question)
-    return { clef: staff.clef, score: notate({ ...staff.music, timeHidden: true }) }
-  }, [question])
+    const { clef, music } = staffOf(question)
+    const notes = told ? music.notes : music.notes.map(unpainted)
+    return { clef, score: notate({ ...music, notes, timeHidden: true }) }
+  }, [question, told])
   return (
     <figure
       aria-label={hidden ? undefined : t('sheet.label')}

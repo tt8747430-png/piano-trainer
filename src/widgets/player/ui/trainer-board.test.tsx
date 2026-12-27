@@ -118,6 +118,30 @@ describe('a scale to name by ear', () => {
   })
 })
 
+describe('a chord to name', () => {
+  const chord: Question = {
+    mode: 'name-chord',
+    root,
+    quality: 'maj',
+    symbol: 'C',
+    tones: spellChord(root, 'maj'),
+    inversion: 1,
+    options: ['C', 'Cm'],
+    heard: false,
+    arpeggio: false,
+  }
+  const colouredHeads = () => document.querySelectorAll('g.note[class*="role-"]').length
+
+  it('gives no root away by its colours, then shows each note in its own', async () => {
+    const shown = await board(chord)
+    await expect.poll(() => document.querySelectorAll('g.note').length, { timeout: 10_000 }).toBe(3)
+    expect(colouredHeads()).toBe(0)
+    await shown.rerender(boardOf(chord, { kind: 'choice', chosen: 'C', correct: true }))
+    await expect.poll(colouredHeads, { timeout: 10_000 }).toBe(3)
+    expect(page.getByText('Played').elements()).toHaveLength(0)
+  })
+})
+
 describe('a flashcard', () => {
   it('turns over when the card itself is tapped', async () => {
     const reveal = vi.fn()

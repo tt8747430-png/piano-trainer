@@ -5,6 +5,7 @@ import { LiveKeyboard } from '@/features/playback'
 import {
   answerKeys,
   answeredOf,
+  answerLit,
   answerMarks,
   choiceAnswer,
   choosesKeys,
@@ -123,7 +124,6 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
   const target = targetKeys(question)
   const pressed = Array.isArray(given) ? given : null
   const checked = pressed ? answerKeys(question, pressed) : null
-  const choice = isChoice(question)
   if (!checked && target.length === 0) return null
   const shown = [...target, ...(pressed ?? [])]
   return (
@@ -132,9 +132,9 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
         range={keyboardRange(shown, DRAWN_LEAST)}
         inView={rangeOf(shown)}
         height={DRAWN_KEYS_PX}
-        marks={checked ? checked.marks : choice ? undefined : answerMarks(question)}
+        marks={checked ? checked.marks : answerMarks(question)}
+        lit={checked ? undefined : answerLit(question)}
         wrong={checked?.wrong}
-        lit={!checked && choice ? new Set(target) : undefined}
         namesKeys={!choosesKeys(question)}
         showsSound={false}
         typable={false}
@@ -206,7 +206,7 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
           </div>
         )}
       </div>
-      {showsStaff(question) ? <RoundStaff question={question} /> : null}
+      {showsStaff(question) ? <RoundStaff question={question} told /> : null}
       {choices && isChoice(question) ? (
         <AnsweredChoices
           choices={choices}

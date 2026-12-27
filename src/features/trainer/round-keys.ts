@@ -91,13 +91,16 @@ export function answerMarks(question: Question): Map<Midi, KeyMark> {
       [question.high, { tone: 'scale', label: question.highNote }],
     ])
   }
-  const keys = placed(question)
-  if (keys.length > 0)
-    return new Map(
-      keys.map((key) => [key.midi, { tone: faceIn(question, key.tone), label: key.tone.note }]),
-    )
-  return new Map(targetKeys(question).map((key) => [key, { tone: 'scale', label: '' }]))
+  return new Map(
+    placed(question).map((key) => [
+      key.midi,
+      { tone: faceIn(question, key.tone), label: key.tone.note },
+    ]),
+  )
 }
+
+export const answerLit = (question: Question): ReadonlySet<Midi> | undefined =>
+  answerMarks(question).size === 0 ? new Set(targetKeys(question)) : undefined
 
 const cadenceChords = (voicing: CadenceVoicing): Midi[][] =>
   [voicing.tonic, ...voicing.chords].map((chord) => chord.keys.map((key) => key.midi))

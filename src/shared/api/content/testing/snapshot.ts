@@ -435,7 +435,7 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
     kind: 'events',
     events: '0/4 C,4/4 C,8/4 C,12/4 C',
   }),
-  figure('rh', 'r3', 4, 'chords', ['Pulsing chords (8ths)', 'Пульсирующие аккорды (восьмые)'], {
+  figure('rh', 'r3', 4, 'chords', ['Pulsing chords (eighths)', 'Пульсирующие аккорды (восьмые)'], {
     kind: 'events',
     events: '0/2 C!,2/2 C,4/2 C,6/2 C,8/2 C!,10/2 C,12/2 C,14/2 C',
   }),
