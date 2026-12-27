@@ -6,6 +6,7 @@ import { FloatingContext } from './floating-context'
 import { Button } from './primitives/button'
 import { RoundButton } from './RoundButton'
 import { NO_BAR_SIZE, useScreenBar } from './screen-bar'
+import { useFocusKept } from './use-focus-kept'
 import { usePageHeading } from './use-page-heading'
 
 export interface EditAction {
@@ -149,6 +150,7 @@ export function ExitFocus({ className }: { className?: string }) {
 
 function EditWord({ action }: { action: EditAction }) {
   const { t } = useTranslation('common')
+  useFocusKept(action.editing)
   if (!action.editing)
     return (
       <Button
