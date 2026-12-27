@@ -1,17 +1,17 @@
 import { useRef } from 'react'
 import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { elementsIn, SLOT_HOOK } from '@/shared/lib'
+import { elementIn, elementsIn, SLOT_HOOK } from '@/shared/lib'
 import { MagicMargin } from './MagicMargin'
 
 const BARS = [0, 1, 2, 3]
 
-function Strip() {
+function Strip({ drawing = 'first', grip = false }: { drawing?: string; grip?: boolean }) {
   const system = useRef<HTMLDivElement>(null)
   return (
     <div ref={system} style={{ position: 'relative', width: 800, height: 80 }}>
       <div {...SLOT_HOOK.on('score')}>
-        <svg width="800" height="80" viewBox="0 0 800 80">
+        <svg key={drawing} width="800" height="80" viewBox="0 0 800 80">
           <style>{'.brace { fill: none; }'}</style>
           <defs>
             <path id="head" d="M0 0h8v8h-8z" />
@@ -29,6 +29,7 @@ function Strip() {
           </g>
         </svg>
       </div>
+      <div>{grip ? <span /> : null}</div>
       <MagicMargin system={system} />
     </div>
   )
@@ -43,4 +44,17 @@ it('keeps the start of the first bar in view, and copies no bar after it', async
   expect(copied('.brace')).toBe(1)
   expect(screen.container.querySelectorAll('#head')).toHaveLength(1)
   expect(screen.container.querySelectorAll('style')).toHaveLength(1)
+})
+
+it('is drawn again with the music, not when something over the music changes', async () => {
+  const screen = await render(<Strip />)
+  const copy = () =>
+    elementIn(screen.container, `${SLOT_HOOK.is('magic-margin')} svg`, SVGSVGElement)
+  await expect.poll(copy).not.toBeNull()
+  const first = copy()
+  await screen.rerender(<Strip grip />)
+  await new Promise((done) => setTimeout(done, 50))
+  expect(copy()).toBe(first)
+  await screen.rerender(<Strip grip drawing="second" />)
+  await expect.poll(() => copy() === first).toBe(false)
 })

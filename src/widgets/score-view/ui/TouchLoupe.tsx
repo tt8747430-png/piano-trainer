@@ -37,9 +37,16 @@ export function TouchLoupe({ at }: { at: LoupeAt }) {
       if (near) lens.current?.replaceChildren(near)
     }
     copy()
-    const watch = new MutationObserver(copy)
+    let frame = 0
+    const watch = new MutationObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(copy)
+    })
     watch.observe(score, { childList: true, subtree: true, attributeFilter: ['class'] })
-    return () => watch.disconnect()
+    return () => {
+      cancelAnimationFrame(frame)
+      watch.disconnect()
+    }
   }, [sheet, x, zoom])
   const above = finger.y - LIFT - SIZE >= EDGE
   const left = Math.min(Math.max(finger.x - SIZE / 2, EDGE), window.innerWidth - SIZE - EDGE)

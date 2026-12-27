@@ -27,6 +27,15 @@ function copyUpTo(end: Element, node: Element): Node {
   })
 }
 
+const MUSIC = SLOT_HOOK.is('score')
+
+const redrawsMusic = ({ target, addedNodes }: MutationRecord): boolean =>
+  (target instanceof Element && target.closest(MUSIC) !== null) ||
+  [...addedNodes].some(
+    (node) =>
+      node instanceof Element && (node.matches(MUSIC) || node.querySelector(MUSIC) !== null),
+  )
+
 export function MagicMargin({ system }: { system: RefObject<HTMLDivElement | null> }) {
   const margin = useRef<HTMLDivElement>(null)
   const pin = useCanvasPin()
@@ -57,7 +66,7 @@ export function MagicMargin({ system }: { system: RefObject<HTMLDivElement | nul
     }
     copy()
     const watch = new MutationObserver((records) => {
-      if (records.some((record) => !box.contains(record.target))) copy()
+      if (records.some(redrawsMusic)) copy()
     })
     watch.observe(host, { childList: true, subtree: true })
     return () => watch.disconnect()

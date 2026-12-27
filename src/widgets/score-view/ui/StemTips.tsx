@@ -23,6 +23,33 @@ interface Tipped extends Column {
 
 const tipped = (column: Column): column is Tipped => column.tip !== undefined
 
+function StemTip({
+  at,
+  chosen,
+  onGrab,
+}: {
+  at: Tipped['tip']
+  chosen: boolean
+  onGrab: (event: PointerEvent<HTMLSpanElement>) => void
+}) {
+  const { t } = useTranslation('editor')
+  const [over, setOver] = useState(false)
+  return (
+    <span
+      role="presentation"
+      title={t('stemTip')}
+      data-slot="stem-tip"
+      onPointerDown={onGrab}
+      onPointerEnter={(event) => setOver(event.pointerType !== 'touch')}
+      onPointerLeave={() => setOver(false)}
+      className="group/handle absolute z-40 grid cursor-crosshair touch-none place-items-center"
+      style={{ left: at.x - TIP / 2, top: at.y - TIP / 2, width: TIP, height: TIP }}
+    >
+      {chosen || over ? <DragHandle kind="stem" /> : null}
+    </span>
+  )
+}
+
 export function StemTips({
   layout,
   system,
@@ -255,29 +282,12 @@ export function StemTips({
         )
       })}
       {tips.map((column) => (
-        <span
+        <StemTip
           key={`${column.staff}-${column.tick}`}
-          role="presentation"
-          title={t('stemTip')}
-          data-slot="stem-tip"
-          onPointerDown={grab(column)}
-          className="group/handle absolute z-40 grid cursor-crosshair touch-none place-items-center"
-          style={{
-            left: column.tip.x - TIP / 2,
-            top: column.tip.y - TIP / 2,
-            width: TIP,
-            height: TIP,
-          }}
-        >
-          <DragHandle
-            kind="stem"
-            className={
-              chosen?.tick === column.tick && chosen.staff === column.staff
-                ? undefined
-                : 'opacity-0 group-hover/handle:opacity-100'
-            }
-          />
-        </span>
+          at={column.tip}
+          chosen={chosen?.tick === column.tick && chosen.staff === column.staff}
+          onGrab={grab(column)}
+        />
       ))}
       {hint ? (
         <span
