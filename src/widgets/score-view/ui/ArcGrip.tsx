@@ -2,13 +2,14 @@ import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/entities/piece'
-import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
+import { useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
 import { isTap, tapThrough } from '../model/tap-through'
 import { HandleShape } from './DragHandle'
+import { useScoreDrag } from '../model/use-score-drag'
 
 const REACH = 10
 const LIFT = 6
@@ -27,6 +28,7 @@ export function ArcGrip({
   staff: StaffId
   onArc: (layer: NoteLayer, from: Tick, to: Tick, tie: boolean) => void
 }) {
+  const drag = useScoreDrag()
   const touch = useTouchTarget()
   const { t } = useTranslation('editor')
   const arcNow = useLatestCallback(onArc)
@@ -50,7 +52,8 @@ export function ArcGrip({
       x: end.x + (moved.clientX - x) / zoom,
       y: end.y + (moved.clientY - y) / zoom,
     })
-    followDrag(
+    drag(
+      event,
       (moved) => setPen(at(moved)),
       (ended) => {
         if (isTap({ clientX: x, clientY: y }, ended)) return tapThrough(ended)

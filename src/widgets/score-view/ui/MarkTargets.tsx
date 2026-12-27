@@ -10,7 +10,7 @@ import {
   useMarkName,
 } from '@/features/edit-score'
 import { staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
-import { cn, followDrag, hasFinePointer, useLatestCallback, zoomOf } from '@/shared/lib'
+import { cn, hasFinePointer, useLatestCallback, zoomOf } from '@/shared/lib'
 import { printedBarNumber, type Offset, type Tick } from '@/shared/lib/music'
 import { isStaffId, moveStepped, type StaffId } from '@/shared/lib/notation'
 import { arcPoint, spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
@@ -24,6 +24,7 @@ import { ScoreTarget } from './ScoreTarget'
 import { around, reaching } from '../model/target-box'
 import { useHeldStaff } from '../model/use-held-staff'
 import { useTouchTarget } from './use-touch-target'
+import { useScoreDrag } from '../model/use-score-drag'
 
 export interface SheetMarks {
   readonly chosen: readonly MarkRef[]
@@ -144,6 +145,7 @@ export function MarkTargets({
   placeName: (tick: Tick) => string
 }) {
   const { t } = useTranslation('editor')
+  const drag = useScoreDrag()
   const [guides, setGuides] = useState<TextGuides | null>(null)
   const least = useTouchTarget()
   const { hold, release } = useHeldStaff(layout)
@@ -202,7 +204,8 @@ export function MarkTargets({
     const y = event.clientY
     const zoom = zoomOf(event.currentTarget)
     if (event.altKey && mark.kind !== 'pedal') {
-      followDrag(
+      drag(
+        event,
         () => undefined,
         (ended) => {
           const dx = (ended.clientX - x) / zoom
@@ -231,7 +234,8 @@ export function MarkTargets({
       const place = placeName(system.start + mark.tick)
       let held = false
       let joined = false
-      followDrag(
+      drag(
+        event,
         (event) => {
           let dx = (event.clientX - x) / zoom
           let dy = (event.clientY - y) / zoom
@@ -261,7 +265,8 @@ export function MarkTargets({
       let held = false
       let joined = false
       hold(event.currentTarget, mark.staff, zoom)
-      followDrag(
+      drag(
+        event,
         (event) => {
           const dx = (event.clientX - x) / zoom
           const dy = (event.clientY - y) / zoom
@@ -277,7 +282,8 @@ export function MarkTargets({
     if (mark.kind.startsWith('tie') && mark.curve) {
       const across = (3 * spaceOf(layout)) / 2
       const side = mark.curve
-      followDrag(
+      drag(
+        event,
         () => undefined,
         (ended) => {
           const dy = (ended.clientY - y) / zoom
@@ -291,7 +297,8 @@ export function MarkTargets({
     let staff = mark.staff
     let moved = false
     let joins = false
-    followDrag(
+    drag(
+      event,
       (event) => {
         const dx = (event.clientX - x) / zoom
         const dy = (event.clientY - y) / zoom
@@ -321,7 +328,8 @@ export function MarkTargets({
       let at = start
       let joins = false
       hold(event.currentTarget, mark.staff, zoom)
-      followDrag(
+      drag(
+        event,
         (event) => {
           const to = {
             x: moveStepped(start.x + (event.clientX - x) / zoom / half),
@@ -339,7 +347,8 @@ export function MarkTargets({
     if (!stretches(mark.kind)) return
     let at = nearest(mark, edgeOf(mark, end))
     let joins = false
-    followDrag(
+    drag(
+      event,
       (event) => {
         const tick = nearestNow(mark, edgeOf(mark, end) + (event.clientX - x) / zoom)
         if (tick === undefined || tick === at) return
@@ -375,7 +384,8 @@ export function MarkTargets({
     let at: Offset = { x: start.x, y: moveStepped(depth) }
     let joins = false
     hold(event.currentTarget, mark.staff, zoom)
-    followDrag(
+    drag(
+      event,
       (event) => {
         const to = {
           x: Math.round(start.x + ((event.clientX - x) / zoom / width) * 100),

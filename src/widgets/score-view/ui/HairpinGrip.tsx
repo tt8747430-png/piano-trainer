@@ -2,11 +2,12 @@ import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/entities/piece'
-import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
+import { useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { spaceOf, xAtTick, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
 import { HandleShape } from './DragHandle'
+import { useScoreDrag } from '../model/use-score-drag'
 
 export type Wedge = 'cresc' | 'dim'
 
@@ -21,6 +22,7 @@ export function HairpinGrip({
   dynamic: Marked
   onWedge: (layer: NoteLayer, from: Tick, to: Tick, wedge: Wedge) => void
 }) {
+  const drag = useScoreDrag()
   const touch = useTouchTarget()
   const { t } = useTranslation('editor')
   const wedgeNow = useLatestCallback(onWedge)
@@ -40,7 +42,8 @@ export function HairpinGrip({
     const x = event.clientX
     const at = (moved: globalThis.PointerEvent) => start + (moved.clientX - x) / zoom
     const wedgeOf = (moved: globalThis.PointerEvent): Wedge => (moved.shiftKey ? 'dim' : 'cresc')
-    followDrag(
+    drag(
+      event,
       (moved) => setPen({ wedge: wedgeOf(moved), x: Math.max(start, at(moved)) }),
       (ended) => {
         const drop = at(ended)

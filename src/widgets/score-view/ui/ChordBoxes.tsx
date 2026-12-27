@@ -1,10 +1,11 @@
 import { useState, type PointerEvent } from 'react'
-import { followDrag, swallowClick, useLatestCallback, zoomOf } from '@/shared/lib'
+import { swallowClick, useLatestCallback, zoomOf } from '@/shared/lib'
 import { NO_OFFSET, type Offset, type Tick } from '@/shared/lib/music'
 import { moveReach } from '@/shared/lib/notation'
 import { nearestPlace } from '../model/nearest'
 import { ScoreTarget } from './ScoreTarget'
 import type { TargetBox } from '../model/target-box'
+import { useScoreDrag } from '../model/use-score-drag'
 
 const SLIP = 4
 const SNAP = 6
@@ -70,6 +71,7 @@ export function ChordBoxes({
   onMove: (from: Tick, offset: Offset, joins: boolean) => boolean
   onPlace: (from: Tick, to: Tick, x: number, y: number, joins: boolean) => boolean
 }) {
+  const drag = useScoreDrag()
   const [guides, setGuides] = useState<Guides | null>(null)
   const moveNow = useLatestCallback(onMove)
   const placeNow = useLatestCallback(onPlace)
@@ -93,7 +95,8 @@ export function ChordBoxes({
     let moved = false
     let joins = false
     let drop: { to: Tick; x: number; y: number } | null = null
-    followDrag(
+    drag(
+      event,
       (move) => {
         const dx = (move.clientX - startX) / zoom
         const dy = (move.clientY - startY) / zoom

@@ -1,6 +1,6 @@
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, followDrag, swallowClick, zoomOf } from '@/shared/lib'
+import { cn, swallowClick, zoomOf } from '@/shared/lib'
 import { flowOf, sheetHeader, TITLE_MAX, useSaidHeader } from '@/entities/piece'
 import {
   hasCredits,
@@ -16,10 +16,12 @@ import { HEAD_STEP } from '@/shared/ui/score'
 import { CREDITS_REF, moveOf, TEXT, TITLE_REF } from '@/shared/lib/notation'
 import { NO_OFFSET } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext, movedLayout } from '@/features/edit-score'
+import { useScoreDrag } from '../model/use-score-drag'
 
 const DRAG_FROM = 8
 
 function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => void {
+  const drag = useScoreDrag()
   const { actions } = useScoreEditorContext()
   const layout = useEditorState((state) => state.draft.layouts.score)
   return (ref) => (event) => {
@@ -31,7 +33,8 @@ function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => v
     const y = event.clientY
     let held = false
     let at = start
-    followDrag(
+    drag(
+      event,
       (moved) => {
         if (!held && Math.hypot(moved.clientX - x, moved.clientY - y) < DRAG_FROM) return
         const next = {

@@ -1,6 +1,7 @@
 import type { PointerEvent } from 'react'
-import { followDrag, swallowClick, useLatestCallback, zoomOf } from '@/shared/lib'
+import { swallowClick, useLatestCallback, zoomOf } from '@/shared/lib'
 import { nearestPlace } from '../model/nearest'
+import { useScoreDrag } from '../model/use-score-drag'
 
 const SLIP = 8
 
@@ -17,6 +18,7 @@ export function useDragAlong<Item extends { readonly from: number; readonly x: n
   onLift?: ((item: Item, by: number, joins: boolean) => boolean) | undefined
   onTap?: ((item: Item) => void) | undefined
 }): (item: Item) => (event: PointerEvent<HTMLElement>) => void {
+  const drag = useScoreDrag()
   const moveNow = useLatestCallback(onMove)
   const liftNow = useLatestCallback((item: Item, by: number, joins: boolean) =>
     onLift ? onLift(item, by, joins) : false,
@@ -32,7 +34,8 @@ export function useDragAlong<Item extends { readonly from: number; readonly x: n
     let moved = false
     let lifts = false
     let joins = false
-    followDrag(
+    drag(
+      event,
       (event) => {
         const dx = (event.clientX - x) / zoom
         const dy = (event.clientY - y) / zoom

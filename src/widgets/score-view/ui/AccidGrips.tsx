@@ -2,12 +2,13 @@ import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/entities/piece'
-import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
+import { useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
 import { isTap, tapThrough } from '../model/tap-through'
+import { useScoreDrag } from '../model/use-score-drag'
 
 const OFF = 12
 
@@ -32,6 +33,7 @@ export function AccidGrips({
   staff: StaffId
   onAccidOff: (layer: NoteLayer, at: Tick, key: Midi) => void
 }) {
+  const drag = useScoreDrag()
   const touch = useTouchTarget()
   const { t } = useTranslation('editor')
   const offNow = useLatestCallback(onAccidOff)
@@ -53,7 +55,8 @@ export function AccidGrips({
       dx: (moved.clientX - x) / zoom,
       dy: (moved.clientY - y) / zoom,
     })
-    followDrag(
+    drag(
+      event,
       (moved) => {
         glyph?.setAttribute('opacity', '0.3')
         setHeld({ id: head.id, ...by(moved) })

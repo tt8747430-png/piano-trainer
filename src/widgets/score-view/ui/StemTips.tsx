@@ -1,13 +1,14 @@
 import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/entities/piece'
-import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
+import { useLatestCallback, zoomOf } from '@/shared/lib'
 import type { StemSide, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Column, type ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
 import { DragHandle } from './DragHandle'
 import { isTap, tapThrough } from '../model/tap-through'
+import { useScoreDrag } from '../model/use-score-drag'
 
 const TIP = 20
 const CATCH = 16
@@ -71,6 +72,7 @@ export function StemTips({
   chosen?: { readonly tick: Tick; readonly staff: StaffId } | null | undefined
 }) {
   const { t } = useTranslation('editor')
+  const drag = useScoreDrag()
   const beamNow = useLatestCallback(onBeam)
   const eighthsNow = useLatestCallback((layer: NoteLayer, first: Tick, last: Tick) =>
     onEighths?.(layer, first, last),
@@ -121,7 +123,8 @@ export function StemTips({
     setHint(null)
     const layer = staffLayer(from.staff)
     const base = baseOf(from)
-    followDrag(
+    drag(
+      event,
       (moved) => setPen({ from, ...at(moved) }),
       (ended) => {
         if (isTap({ clientX: x, clientY: y }, ended)) return tapThrough(ended)
@@ -220,7 +223,8 @@ export function StemTips({
       const highest = Math.min(...heads.map((head) => head.top))
       const middle = (first.tip.y + last.tip.y) / 2
       const at = (moved: globalThis.PointerEvent) => middle + (moved.clientY - y) / zoom
-      followDrag(
+      drag(
+        event,
         (moved) => setLifted({ beam: key, y: at(moved) }),
         (ended) => {
           const end = at(ended)

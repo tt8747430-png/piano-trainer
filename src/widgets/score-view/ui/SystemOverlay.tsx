@@ -23,7 +23,7 @@ import {
   nearestInBar,
   noteDropTarget,
 } from '@/features/edit-score'
-import { doneTick, followDrag, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
+import { doneTick, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
   printedBarNumber,
@@ -106,6 +106,7 @@ import { ScoreTarget } from './ScoreTarget'
 import { around, reaching } from '../model/target-box'
 import { useTouchTarget } from './use-touch-target'
 import { useMoveGrab } from './use-move-grab'
+import { useScoreDrag } from '../model/use-score-drag'
 
 const CHORD_REACH = 3.5
 const LENGTH_STEP = 3
@@ -562,6 +563,7 @@ export function SystemOverlay({
     adding?: Midi | null
   } | null>(null)
   const addOnDrag = use(AddOnDragShown)
+  const followPress = useScoreDrag()
   const endLongPress = use(LongPressOver)
   const fingerNote = (event: PointerEvent<HTMLDivElement>): Midi | null => {
     const sheet = event.currentTarget.offsetParent
@@ -849,7 +851,8 @@ export function SystemOverlay({
             event.stopPropagation()
             const x = event.clientX
             const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
-            followDrag(
+            followPress(
+              event,
               () => undefined,
               (ended) => {
                 const dx = (ended.clientX - x) / zoom
@@ -1018,7 +1021,8 @@ export function SystemOverlay({
               const zoom = zoomOf(event.currentTarget, box)
               const y = event.clientY
               const middle = (group.top + group.bottom) / 2
-              followDrag(
+              followPress(
+                event,
                 () => undefined,
                 (ended) => {
                   const end = middle + (ended.clientY - y) / zoom
