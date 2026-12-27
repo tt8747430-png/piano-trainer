@@ -25,7 +25,7 @@ import { VIEWS_VERSION } from '@/entities/views/model/store'
 import { VIEWS_STEPS } from '@/entities/views/model/steps'
 import { VOICINGS_STEPS } from '@/entities/voicing-library/model/steps'
 import { VOICINGS_VERSION } from '@/entities/voicing-library/model/store'
-import { KEYBOARD_VERSION } from '@/shared/lib/keyboard-viewport'
+import { KEYBOARD_STEPS, KEYBOARD_VERSION } from '@/shared/lib/keyboard-viewport'
 
 interface SavedStore {
   readonly version: number
@@ -57,7 +57,7 @@ const SAVED_STORES: Readonly<Record<string, readonly SavedStore[]>> = {
   '/src/entities/voicing-library/model/store.ts': [
     { version: VOICINGS_VERSION, steps: VOICINGS_STEPS },
   ],
-  '/src/shared/lib/keyboard-viewport.ts': [{ version: KEYBOARD_VERSION, steps: {} }],
+  '/src/shared/lib/keyboard-viewport.ts': [{ version: KEYBOARD_VERSION, steps: KEYBOARD_STEPS }],
 }
 
 const TAKEN_SAVES: Readonly<Record<string, SavedStore>> = {

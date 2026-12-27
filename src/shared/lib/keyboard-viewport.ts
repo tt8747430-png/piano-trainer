@@ -3,11 +3,12 @@ import { createSavedStore } from './saved-store'
 import { dataHook } from './data-hook'
 
 const KEYBOARD_MIN = 120
+const RISES_WITHIN_MS = 1000
 
 export const REVEAL_GAP = 24
 
 const KEYBOARD_STORAGE_KEY = 'pt-keyboard'
-export const KEYBOARD_VERSION = 1
+export const KEYBOARD_VERSION = 2
 const KEYBOARD_HOOK = dataHook('keyboard')
 
 interface Remembered {
@@ -16,12 +17,15 @@ interface Remembered {
 
 const NOTHING_REMEMBERED: Remembered = { height: 0 }
 
+export const KEYBOARD_STEPS = { 1: () => NOTHING_REMEMBERED }
+
 const rememberedKeyboard = (signal: AbortSignal) =>
   createSavedStore<Remembered>(
     {
       key: KEYBOARD_STORAGE_KEY,
       version: KEYBOARD_VERSION,
       initial: NOTHING_REMEMBERED,
+      steps: KEYBOARD_STEPS,
       read: (saved, current) =>
         isRecord(saved) &&
         typeof saved.height === 'number' &&
@@ -38,6 +42,7 @@ let present = false
 let expected = 0
 let expecting = false
 let reserving = false
+let rising: ReturnType<typeof setTimeout> | undefined
 let remember: (height: number) => void = () => {}
 let published = -1
 let publishedOpen = false
@@ -63,11 +68,17 @@ function notify() {
   for (const listener of listeners) listener()
 }
 
+const touches = () => window.matchMedia('(any-pointer: coarse)').matches
+
+function windowShrank(by: number): boolean {
+  return touches() ? !expecting && by >= KEYBOARD_MIN : by > 0
+}
+
 function anchor() {
   const root = document.documentElement
   const width = root.clientWidth
   const grown = !expecting && root.clientHeight > appHeight
-  if (width === appWidth && !grown) return
+  if (width === appWidth && !grown && !windowShrank(appHeight - root.clientHeight)) return
   appWidth = width
   appHeight = root.clientHeight
   root.style.setProperty('--app-height', `${appHeight}px`)
@@ -118,6 +129,13 @@ export function expectKeyboard(on: boolean) {
   if (expecting === on) return
   expecting = on
   reserving = on && !present
+  clearTimeout(rising)
+  if (reserving) rising = setTimeout(giveBack, RISES_WITHIN_MS)
+  if (publish()) notify()
+}
+
+function giveBack() {
+  reserving = false
   if (publish()) notify()
 }
 
@@ -127,6 +145,7 @@ function forget() {
   expected = 0
   expecting = false
   reserving = false
+  clearTimeout(rising)
   remember = () => {}
   published = -1
   publishedOpen = false

@@ -89,7 +89,10 @@ function reveal(field: HTMLElement) {
 export function startKeyboardReveal(): () => void {
   let focusing = false
   const onFocusIn = (event: FocusEvent) => {
-    if (!isTextField(event.target)) return
+    if (!isTextField(event.target)) {
+      expectKeyboard(false)
+      return
+    }
     focusing = true
     expectKeyboard(true)
     focusing = false
