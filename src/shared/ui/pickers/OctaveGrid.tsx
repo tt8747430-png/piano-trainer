@@ -88,7 +88,7 @@ export function OctaveGrid({
           className={cn(
             'flex min-h-13 overflow-hidden rounded-control border',
             black
-              ? 'divide-x divide-on-key-black/25 border-key-black bg-key-black text-on-key-black'
+              ? 'divide-x divide-on-key-black/25 border-key-black bg-key-black text-on-key-black dark:border-input'
               : 'border-input bg-key-white text-on-key-white',
           )}
         >
@@ -112,7 +112,7 @@ export function OctaveGrid({
                     ? 'bg-primary text-primary-foreground'
                     : black
                       ? 'hover:bg-on-key-black/15'
-                      : 'hover:bg-muted',
+                      : 'hover:bg-on-key-white/8',
                 )}
               >
                 {nameOf(spelled)}
