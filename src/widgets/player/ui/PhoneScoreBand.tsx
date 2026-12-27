@@ -386,7 +386,6 @@ export function PhoneScoreBand({
       <Sheet open={drawn} onOpenChange={(next) => (next ? null : shut())}>
         <SheetContent
           title={pageTitle}
-          dismiss="none"
           back={from === 'options' ? <BackButton onClick={back} /> : undefined}
         >
           {drawn ? body() : null}

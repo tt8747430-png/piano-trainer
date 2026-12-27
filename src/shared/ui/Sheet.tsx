@@ -196,7 +196,7 @@ export function SheetContent({
   floating?: boolean
   aside?: 'start' | 'end'
   initialFocus?: () => HTMLElement | true
-  dismiss?: 'done' | 'cancel' | 'close' | 'none'
+  dismiss?: 'done' | 'cancel' | 'close'
 }) {
   const { t } = useTranslation('common')
   const beside = use(BesideContext)
@@ -282,7 +282,6 @@ export function SheetContent({
           className={cn(
             'col-start-2 row-start-1 flex min-w-0 flex-col items-center gap-0.5 pt-3',
             beside && 'items-start pt-0',
-            !beside && !back && dismiss === 'none' && 'col-span-full col-start-1',
           )}
         >
           <div
@@ -318,17 +317,10 @@ export function SheetContent({
             <X aria-hidden />
           </DrawerClose>
         ) : (
-          <DrawerClose
-            render={
-              <Button
-                variant="ghost"
-                className={cn(SHEET_DISMISS, dismiss === 'none' && 'sr-only')}
-              />
-            }
-          >
+          <DrawerClose render={<Button variant="ghost" className={SHEET_DISMISS} />}>
             {dismiss === 'cancel'
               ? t('confirm.cancel')
-              : dismiss === 'close' || dismiss === 'none'
+              : dismiss === 'close'
                 ? t('close')
                 : t('done')}
           </DrawerClose>

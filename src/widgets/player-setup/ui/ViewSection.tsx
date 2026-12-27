@@ -14,7 +14,7 @@ function LayoutField() {
   const { layout, onLayout } = useSheetLayout()
   const label = t('sheet.layout.label')
   return (
-    <Group title={label} tag="h4" surface="bare">
+    <Group title={label} tag="h4" surface="framed">
       <Choice
         label={label}
         value={layout}

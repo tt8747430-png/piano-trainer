@@ -12,7 +12,7 @@ export interface Fold {
   toggle(): void
 }
 
-export type GroupSurface = 'card' | 'fill' | 'bare' | 'grid' | 'panel' | 'band' | 'chips'
+export type GroupSurface = 'card' | 'fill' | 'framed' | 'bare' | 'grid' | 'panel' | 'band' | 'chips'
 
 const HEADING = {
   section: 'font-sans text-xl leading-6 font-bold',
@@ -23,6 +23,7 @@ const HEADING = {
 const BODY: Record<GroupSurface, string> = {
   card: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-hairline',
   fill: 'flex flex-col overflow-hidden rounded-card bg-muted has-focus-visible:overflow-visible rows-line',
+  framed: 'flex flex-col gap-3',
   bare: 'flex flex-col gap-3',
   grid: 'grid-cards gap-x-2 card p-2',
   panel: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line',
@@ -34,6 +35,7 @@ const BODY: Record<GroupSurface, string> = {
 const ROWS_ON: Record<GroupSurface, RowSurface> = {
   card: 'sheet',
   fill: 'fill',
+  framed: 'page',
   bare: 'page',
   grid: 'grid',
   panel: 'panel',

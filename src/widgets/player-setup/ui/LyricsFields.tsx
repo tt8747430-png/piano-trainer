@@ -11,7 +11,7 @@ export function LyricsFields() {
   const label = t('views.textSize.label')
   return (
     <>
-      <Group title={label} tag="h4" surface="bare">
+      <Group title={label} tag="h4" surface="framed">
         <Choice
           label={label}
           value={textSize}

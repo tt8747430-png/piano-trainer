@@ -9,7 +9,7 @@ export function GridFields() {
   const { bars, choices } = useGridBars()
   const label = t('views.barsPerRow')
   return (
-    <Group title={label} tag="h4" surface="bare">
+    <Group title={label} tag="h4" surface="framed">
       <Choice
         label={label}
         value={bars}
