@@ -1,0 +1,233 @@
+{
+  "title": "Design system",
+  "components": "Components",
+  "onThisPage": "On this page",
+  "code": "Code",
+  "copy": "Copy the code",
+  "copied": "Copied",
+  "failed": "Couldn’t copy",
+  "pages": {
+    "buttons": {
+      "title": "Buttons",
+      "lead": "Start something, play something or open a page."
+    },
+    "choices": {
+      "title": "Choices and values",
+      "lead": "Pick from a few options, turn something on, or set a number."
+    },
+    "fields": {
+      "title": "Text fields",
+      "lead": "Type a name, a note or a search."
+    },
+    "rows": {
+      "title": "Rows and lists",
+      "lead": "The lists every page is built from, and what shows while they load or stay empty."
+    },
+    "colours": {
+      "title": "Colours",
+      "lead": "The palette, and what each colour is used for."
+    },
+    "type": {
+      "title": "Typography",
+      "lead": "Text sizes and typefaces."
+    },
+    "shape": {
+      "title": "Shape and layers",
+      "lead": "Corner radii, and what lies above what."
+    },
+    "menus": {
+      "title": "Menus",
+      "lead": "More actions, kept out of the way until they are needed."
+    },
+    "dialogs": {
+      "title": "Dialogs and sheets",
+      "lead": "A short task on top of the page."
+    },
+    "feedback": {
+      "title": "Status and marks",
+      "lead": "What has happened, how far along it is and what a thing is."
+    },
+    "tools": {
+      "title": "Tools",
+      "lead": "Buttons for working on a score or a selection."
+    },
+    "filters": {
+      "title": "Filters",
+      "lead": "Narrow a long list down."
+    },
+    "lists": {
+      "title": "List actions",
+      "lead": "Reorder, swipe, add and fold."
+    },
+    "music": {
+      "title": "Music",
+      "lead": "Keys and chords."
+    },
+    "bars": {
+      "title": "Panels and bars",
+      "lead": "What stays beside or below the content."
+    }
+  },
+  "about": {
+    "Button": "The main action on a screen, and the quieter ones beside it.",
+    "ButtonLink": "Looks like a button and opens a page.",
+    "RoundButton": "An action shown by its icon alone. Its name appears on hover.",
+    "PlayButton": "Plays a sound and turns into Stop while it sounds.",
+    "PlayToggle": "A chord or note that sounds when pressed.",
+    "HeartToggle": "Adds to favourites or takes it out.",
+    "Choice": "All options in view, as segments, chips, tiles or rows.",
+    "Picker": "One option in view, the rest in a menu.",
+    "Switch": "Turns a setting on or off at once.",
+    "Checkbox": "Ticks one item, or agrees to something.",
+    "Slider": "Sets a value by ear or eye, where the exact number matters less.",
+    "Stepper": "Changes a small number one step at a time.",
+    "NumberEntry": "A number to type, or to change with the buttons.",
+    "Input": "One line of text.",
+    "Textarea": "Several lines of text.",
+    "FormField": "A text field with its label, a note and an error.",
+    "SearchField": "Filters a list as you type.",
+    "InlineText": "A name that can be edited where it stands.",
+    "Group": "A titled list of rows with an optional note below.",
+    "Row": "One item: it opens a page, switches a setting or can be ticked.",
+    "LoadingRows": "Holds the place of a list while it loads.",
+    "Said": "What a page says when there is nothing to list.",
+    "ActionMenu": "A button that opens a list of actions.",
+    "MoreMenu": "The rest of the actions for a row or a page.",
+    "NewMenu": "Everything that can be created here.",
+    "SortMenu": "Changes the order of a list.",
+    "CountSort": "How many items a list has, with its order.",
+    "ActionSearch": "Finds any action by name.",
+    "PanelPopover": "A small panel beside its button on a laptop, a sheet on a phone.",
+    "InfoTip": "A short explanation behind an i.",
+    "Sheet": "Rises from the bottom on a phone.",
+    "MakeSheet": "A sheet for making or changing something, with Cancel.",
+    "NewSheet": "Asks for a name and creates.",
+    "FormDialog": "A few fields with Save.",
+    "ConfirmDialog": "Asks before a loss that cannot be undone.",
+    "Notice": "News for the whole page, until it is closed.",
+    "Toaster": "Confirms an action briefly, often with Undo.",
+    "Problem": "What is wrong, in one line.",
+    "Spinner": "Work of unknown length.",
+    "Skeleton": "Holds the place of text while it loads.",
+    "ProgressBar": "How much is done.",
+    "ProgressMeter": "How much is done, with the count in words.",
+    "ProgressRing": "Progress around a picture.",
+    "RankMark": "A level from one to four.",
+    "StatusMark": "A dot for a state, turning while busy.",
+    "CheckMark": "Shows whether an item is ticked.",
+    "Avatar": "A person, by picture or initial.",
+    "TileMark": "The coloured picture at the start of a row.",
+    "PlayTile": "Marks a row that plays.",
+    "ThingHead": "The picture, name and line at the top of a sheet.",
+    "Kbd": "A key on the computer keyboard.",
+    "Toolbar": "A row of tools reached with one Tab and the arrow keys.",
+    "ToolKey": "One tool: on, off, or unavailable with the reason.",
+    "Toggle": "A button that stays pressed.",
+    "ResizeGrip": "Drag the edge of a panel to resize it.",
+    "DragHandle": "Drag to move an item.",
+    "FilterSheet": "All the filters of a list, with their count.",
+    "FilterChips": "The filters in use. Press one to remove it.",
+    "FilteredNotice": "Says how many items the filters hide.",
+    "RowGroups": "Rows that can be dragged into order.",
+    "SwipeRow": "Swipe either way for quick actions.",
+    "Listbox": "A list to choose from with the arrow keys.",
+    "AddRow": "Adds an item at the end of a list.",
+    "FoldSection": "A part of a page that folds away.",
+    "ShowAll": "Opens the rest of a shortened list.",
+    "PianoKeyboard": "The keyboard to play on and to read notes from.",
+    "KeyDiagram": "Where a chord lies on the keys.",
+    "MiniKeys": "A chord on keys small enough for a row.",
+    "ChordButton": "A chord that sounds when pressed.",
+    "ChordText": "A chord symbol within text.",
+    "Rail": "The panels beside a score. One is open at a time.",
+    "SelectDock": "Actions for the selected items.",
+    "FloatingBar": "Controls that stay on screen while the page scrolls.",
+    "Fab": "The main action of a phone screen.",
+    "FabLink": "The same, when it opens a page.",
+    "RoundLink": "A round button that opens a page.",
+    "WideLink": "The one way on, across the whole width.",
+    "HeadingAction": "An action beside a list’s heading.",
+    "PickerList": "The list inside a Picker, on its own.",
+    "NameField": "A name written straight on the page.",
+    "TypedField": "A field checked as you type.",
+    "Labelled": "A label above any control.",
+    "SettingField": "A setting with its label and explanation.",
+    "KeysIcon": "The piano keys icon.",
+    "FilterIcon": "The filter icon.",
+    "OpensMark": "Shows that a row opens a page."
+  },
+  "hands": {
+    "both": "Both hands",
+    "right": "Right hand",
+    "left": "Left hand"
+  },
+  "words": {
+    "practise": "Practise",
+    "listen": "Listen",
+    "skip": "Skip",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "song": "Für Elise",
+    "composer": "Ludwig van Beethoven",
+    "search": "Search",
+    "add": "Add",
+    "settings": "Settings",
+    "chord": "Cmaj7",
+    "favourite": "Favourite",
+    "hands": "Hands",
+    "countIn": "Count-in",
+    "volume": "Volume",
+    "bars": "Bars",
+    "tempo": "Tempo",
+    "slower": "Slower",
+    "faster": "Faster",
+    "title": "Title",
+    "notes": "Notes",
+    "titleNote": "You can change this later.",
+    "titleError": "Enter a title.",
+    "playlist": "Evening practice",
+    "practice": "Practice",
+    "empty": "No songs yet",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "actions": "Actions",
+    "sort": "Sort by",
+    "countInHelp": "One bar of clicks before the music starts.",
+    "open": "Open",
+    "newPlaylist": "New playlist",
+    "create": "Create",
+    "save": "Save",
+    "saved": "Saved",
+    "deleteTitle": "Delete this playlist?",
+    "deleteBody": "This can’t be undone.",
+    "offline": "You’re offline",
+    "offlineDetail": "Songs on this device still play.",
+    "count": "3 of 8",
+    "easy": "Easy",
+    "hard": "Hard",
+    "level": "Level",
+    "show": "Show 24 songs",
+    "loop": "Loop",
+    "tie": "Tie",
+    "tieReason": "Select two notes of the same pitch first.",
+    "download": "Download",
+    "width": "Panel width",
+    "move": "Move",
+    "archive": "Archive"
+  },
+  "foundations": "Foundations",
+  "light": "Light theme",
+  "dark": "Dark theme",
+  "parts": {
+    "palette": "Palette",
+    "roles": "Roles",
+    "sizes": "Sizes",
+    "faces": "Typefaces",
+    "corners": "Corners",
+    "layers": "Layers"
+  },
+  "sorts": {
+    "title": "Title",
+    "composer": "Composer"
+  }
+}

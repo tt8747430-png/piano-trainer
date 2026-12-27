@@ -9,4 +9,5 @@ export function withWords<M>(code: Promise<M>, namespaces: readonly Namespace[])
 
 export const settingsScreens = () =>
   withWords(import('./settings-screens'), ['account', 'quiz', 'music', 'player'])
+export const designScreens = () => withWords(import('@/pages/design-system'), ['design'])
 export const adminScreens = () => withWords(import('@/pages/admin'), ['admin', 'songs'])

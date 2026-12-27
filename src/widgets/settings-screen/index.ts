@@ -7,6 +7,7 @@ export {
 export {
   ADMIN_PICTURES,
   ADMIN_SECTIONS,
+  DESIGN_SYSTEM_ENTRY,
   isAdminSection,
   opensInDialog,
   settingsPageAt,

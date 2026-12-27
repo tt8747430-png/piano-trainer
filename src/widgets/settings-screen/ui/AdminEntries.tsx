@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import { Group, Row } from '@piano/ui'
 import type { AdminCounts } from '../model/dialog-context'
-import { ADMIN_ENTRY, ADMIN_PICTURES, ADMIN_SECTIONS, type AdminSection } from '../model/sections'
+import {
+  ADMIN_ENTRY,
+  ADMIN_PICTURES,
+  ADMIN_SECTIONS,
+  DESIGN_SYSTEM_ENTRY,
+  type AdminSection,
+} from '../model/sections'
 import { NAV_HEAD, NAV_ROW } from './nav-look'
 
 export function AdminNav({
@@ -37,6 +43,10 @@ export function AdminNav({
           </Link>
         )
       })}
+      <Link to="/docs/design-system" className={NAV_ROW}>
+        <DESIGN_SYSTEM_ENTRY.icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
+        <span className="min-w-0 flex-1">{t('designSystem')}</span>
+      </Link>
     </section>
   )
 }

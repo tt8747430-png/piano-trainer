@@ -101,7 +101,7 @@ import {
 } from './routes/tool-search'
 import { voicingSearch, voicingsSearch } from './routes/voicing-search'
 import { chordPlayerSearch, readChordPlayerSearch } from './routes/chord-player-search'
-import { adminScreens, settingsScreens, withWords } from './routes/with-words'
+import { adminScreens, designScreens, settingsScreens, withWords } from './routes/with-words'
 import { ShellLayout } from './ShellLayout'
 
 const homeScreens = () => withWords(import('@/pages/learn'), ['learn', 'music'])
@@ -836,6 +836,25 @@ const fullScreenRoute = createRoute({
   component: FullScreenLayout,
   staticData: { fullScreen: true },
 })
+const designSystemRoute = createRoute({
+  getParentRoute: () => fullScreenRoute,
+  path: '/docs/design-system',
+  staticData: { edgeToEdge: true },
+  beforeLoad: adminsOnly,
+  component: forAdmins(async () => (await designScreens()).DesignSystemPage),
+})
+const designSystemPageRoute = createRoute({
+  getParentRoute: () => fullScreenRoute,
+  path: '/docs/design-system/$page',
+  staticData: { edgeToEdge: true },
+  notFoundComponent: notFoundIn('learn'),
+  beforeLoad: async ({ context, params }) => {
+    await adminsOnly({ context })
+    const { isDesignPage } = await designScreens()
+    if (!isDesignPage(params.page)) throw notFound()
+  },
+  component: forAdmins(async () => (await designScreens()).DesignSystemPage),
+})
 const signInRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/account/sign-in',
@@ -1084,6 +1103,8 @@ const routeTree = rootRoute.addChildren([
     progressionPlayerRoute,
   ]),
   fullScreenRoute.addChildren([
+    designSystemRoute,
+    designSystemPageRoute,
     signInRoute,
     signUpRoute,
     forgotPasswordRoute,
@@ -1169,7 +1190,7 @@ export function createAppRouter({
 }
 
 const WARM_AFTER_MS = 1500
-const READER_WORDS = NAMESPACES.filter((words) => words !== 'admin')
+const READER_WORDS = NAMESPACES.filter((words) => words !== 'admin' && words !== 'design')
 const FIRST_TAPS = [
   '/',
   '/songs',

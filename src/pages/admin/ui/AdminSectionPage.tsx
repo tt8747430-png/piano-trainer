@@ -12,7 +12,6 @@ import { useOverview } from '../model/use-overview'
 import { waitingIn } from '../model/waiting'
 import { AccountsTab } from './AccountsTab'
 import { ActivityTab } from './ActivityTab'
-import { ComponentsTab } from './ComponentsTab'
 import { DraftsTab } from './DraftsTab'
 import { ErrorsTab } from './ErrorsTab'
 import { FeedbackTab } from './FeedbackTab'
@@ -33,7 +32,6 @@ const SECTIONS: Readonly<Record<AdminSection, () => JSX.Element>> = {
   activity: ActivityTab,
   drafts: DraftsTab,
   texts: TextsTab,
-  components: ComponentsTab,
 }
 
 function NavCounts() {

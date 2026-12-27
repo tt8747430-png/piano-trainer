@@ -27,7 +27,6 @@ export const ADMIN_SECTIONS = [
   'activity',
   'drafts',
   'texts',
-  'components',
 ] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 
@@ -45,7 +44,11 @@ export const ADMIN_PICTURES: Readonly<Record<AdminSection, { icon: LucideIcon; p
   activity: { icon: History, paint: 'grass' },
   drafts: { icon: FileText, paint: 'yellow' },
   texts: { icon: Languages, paint: 'grass' },
-  components: { icon: LayoutGrid, paint: 'lilac' },
+}
+
+export const DESIGN_SYSTEM_ENTRY = { icon: LayoutGrid, paint: 'lilac' } as const satisfies {
+  icon: LucideIcon
+  paint: Paint
 }
 
 export const ADMIN_ENTRY = { icon: ShieldUser, paint: 'lilac' } as const satisfies {

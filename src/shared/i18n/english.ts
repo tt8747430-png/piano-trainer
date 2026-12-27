@@ -1,6 +1,7 @@
 import account from './locales/en/account.json'
 import admin from './locales/en/admin.json'
 import common from './locales/en/common.json'
+import design from './locales/en/design.json'
 import editor from './locales/en/editor.json'
 import learn from './locales/en/learn.json'
 import legal from './locales/en/legal.json'
@@ -27,5 +28,6 @@ export const english = {
   editor,
   account,
   admin,
+  design,
   legal,
 }

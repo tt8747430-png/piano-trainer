@@ -20,6 +20,7 @@ export const NAMESPACES = [
   'editor',
   'account',
   'admin',
+  'design',
   'legal',
 ] as const satisfies readonly Namespace[]
 

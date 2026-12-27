@@ -10,38 +10,7 @@
     "errors": "Error log",
     "activity": "Audit log",
     "drafts": "Drafts",
-    "texts": "Texts and translations",
-    "components": "Component gallery"
-  },
-  "components": {
-    "actions": "Actions",
-    "primary": "Practise",
-    "secondary": "Secondary",
-    "soft": "Soft",
-    "quiet": "Quiet",
-    "danger": "Delete",
-    "disabled": "Unavailable",
-    "round": "Settings",
-    "add": "Add",
-    "link": "Link",
-    "rows": "Rows",
-    "rowTitle": "Row that opens a page",
-    "rowDetail": "Single-line detail",
-    "choiceRow": "Inline choice",
-    "switchRow": "Switch",
-    "choices": "Choices",
-    "segmented": "Segmented control",
-    "chips": "Chips",
-    "dropdown": "Pop-up button",
-    "options": {
-      "one": "One",
-      "two": "Two",
-      "three": "Three"
-    },
-    "progress": "Progress",
-    "count": "{{done}} of {{total}}",
-    "feedback": "Empty state",
-    "empty": "Nothing here yet"
+    "texts": "Texts and translations"
   },
   "loading": "Loading…",
   "offline": "You’re offline. Administration needs a connection.",
@@ -273,5 +242,6 @@
       "block": "Publishing suspended",
       "dismiss": "Report dismissed"
     }
-  }
+  },
+  "designSystem": "Design system"
 }

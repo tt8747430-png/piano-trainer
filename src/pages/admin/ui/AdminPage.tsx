@@ -2,7 +2,12 @@ import { Link, Navigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { Group, Row } from '@piano/ui'
-import { ADMIN_PICTURES, ADMIN_SECTIONS, SettingsScreen } from '@/widgets/settings-screen'
+import {
+  ADMIN_PICTURES,
+  ADMIN_SECTIONS,
+  DESIGN_SYSTEM_ENTRY,
+  SettingsScreen,
+} from '@/widgets/settings-screen'
 import { useOverview } from '../model/use-overview'
 import { waitingIn } from '../model/waiting'
 
@@ -23,6 +28,13 @@ function Sections() {
           render={<Link to="/admin/$section" params={{ section }} />}
         />
       ))}
+      <Row
+        as="link"
+        title={t('designSystem')}
+        icon={DESIGN_SYSTEM_ENTRY.icon}
+        paint={DESIGN_SYSTEM_ENTRY.paint}
+        render={<Link to="/docs/design-system" />}
+      />
     </Group>
   )
 }

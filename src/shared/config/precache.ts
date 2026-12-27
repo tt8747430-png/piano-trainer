@@ -18,6 +18,8 @@ export const PRECACHED_FILES = {
     '**/apple-splash-*.png',
     '**/SourceEditor-*.js',
     '**/admin-????????.js',
+    '**/design-????????.js',
+    '**/design-system-????????.js',
     ...[SAMPLE_SETS.piano, ...CHOSEN_SAMPLE_SETS].map((set) => `${SAMPLES}${set}/**/*.m4a`),
   ],
 }
