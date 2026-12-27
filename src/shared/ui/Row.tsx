@@ -528,14 +528,16 @@ function SwitchRow(props: RowFaceProps & RowSwitchKind & { room: string }) {
           </span>
         ) : null}
       </label>
-      <Switch
-        id={id}
-        aria-labelledby={head ? `${headId} ${lastId}` : lastId}
-        aria-describedby={describedBy || undefined}
-        checked={checked}
-        disabled={disabled}
-        onCheckedChange={onCheckedChange}
-      />
+      <span className="contents large-text:block large-text:basis-full">
+        <Switch
+          id={id}
+          aria-labelledby={head ? `${headId} ${lastId}` : lastId}
+          aria-describedby={describedBy || undefined}
+          checked={checked}
+          disabled={disabled}
+          onCheckedChange={onCheckedChange}
+        />
+      </span>
     </div>
   )
 }
