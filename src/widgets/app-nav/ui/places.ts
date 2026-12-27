@@ -14,7 +14,7 @@ export const LEARN: Place = {
   to: '/',
   label: 'nav.learn',
   icon: GraduationCap,
-  also: ['/lessons', '/courses', '/levels'],
+  also: ['/lessons', '/courses', '/levels', '/glossary'],
   key: { code: 'Digit1', alt: true },
 }
 
@@ -30,7 +30,14 @@ export const PRACTICE: Place = {
   to: '/practice',
   label: 'nav.practice',
   icon: Metronome,
-  also: ['/play/exercise', '/play/progression', '/play/jam', '/play/chromatic', '/play/walk'],
+  also: [
+    '/play/exercise',
+    '/play/progression',
+    '/play/jam',
+    '/play/chromatic',
+    '/play/walk',
+    '/check',
+  ],
   key: { code: 'Digit3', alt: true },
 }
 

@@ -64,6 +64,8 @@ const opened = async ({ folded = false, at = '/songs' } = {}) => {
       '/play/jam',
       '/play/exercise/$exerciseId',
       '/profile',
+      '/glossary',
+      '/check',
     ].map((path) => createRoute({ getParentRoute: () => root, path })),
   )
   const router = createRouter({
@@ -138,11 +140,20 @@ it('marks Profile while a guest is on it', async () => {
   expect(currents()).toEqual(['Profile'])
 })
 
-it.each(['/play/jam', '/play/exercise/hanon'])('marks Practice while %s is open', async (at) => {
+it('marks Learn while the glossary is open', async () => {
   await page.viewport(1200, 700)
-  await opened({ at })
-  expect(currents()).toEqual(['Practice'])
+  await opened({ at: '/glossary' })
+  expect(currents()).toEqual(['Learn'])
 })
+
+it.each(['/play/jam', '/play/exercise/hanon', '/check'])(
+  'marks Practice while %s is open',
+  async (at) => {
+    await page.viewport(1200, 700)
+    await opened({ at })
+    expect(currents()).toEqual(['Practice'])
+  },
+)
 
 it('names its places when folded', async () => {
   await page.viewport(1200, 700)
