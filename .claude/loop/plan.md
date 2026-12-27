@@ -186,7 +186,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] [owner-files] Open every example score from the owner's Downloads (3 MXL, 13 MSCZ) and compare it with its file (Done 2026-12-27.)
 - [x] [owner-midi] Import every MIDI file from the owner's Downloads and look at how each is written (Done 2026-12-27, 3a09cd5ac)
 - [x] [ru-song-titles] Four song titles in called-to-play/art-of-accompaniment stand in English in the Russian text (2026-12-27, 65a284448: names matched to the songs' own; the four belong to the sixteen hymns whose Russian names the owner gives)
-- [ ] [voices-alone] See each voice separately: one tap from the score, on phone and laptop, in the editor and the Player
 - [ ] [open-closed] Merge an open score to a closed score on two staves (SATB on treble and bass) and open it again, as a view or layout and as an edit
 - [ ] [score-tabs] Tabs in the editor: several layouts and parts, and several songs, open side by side, as in Dorico
 - [ ] [dorico-around] Dorico's features next to these that we lack, from its manual: list, then build in order of use

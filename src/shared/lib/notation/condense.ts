@@ -54,6 +54,29 @@ function sungBelow(
   )
 }
 
+function stavesRepeatingWords(notes: readonly TimedNote[], groups: Condensed): ReadonlySet<number> {
+  const words = groups.map((group) => {
+    const places = group.map(staffPlace)
+    const [place = -1] = places
+    const said = notes.flatMap((n) =>
+      n.lyrics && n.hand === 'staff' && (n.staff ?? 0) === place
+        ? [`${String(n.startTick)} ${lyricsKey(n)}`]
+        : [],
+    )
+    return { place, next: Math.max(...places) + 1, said: new Set(said) }
+  })
+  return new Set(
+    words.flatMap(({ place, said }, at) => {
+      const above = words[at - 1]
+      return above?.next === place &&
+        said.size > 0 &&
+        [...said].every((each) => above.said.has(each))
+        ? [place]
+        : []
+    }),
+  )
+}
+
 export function condensedMusic(
   music: TimedMusic,
   groups: Condensed,
@@ -85,8 +108,12 @@ export function condensedMusic(
     const { voice: _was, ...rest } = n
     return { ...rest, staff: to.first, ...(to.voice === 1 ? {} : { voice: to.voice }) }
   })
+  const repeated = stavesRepeatingWords(moved, used)
   const notes = moved.map((n, at) =>
-    n.lyrics && sungBelow(moved, n, at, into) ? withoutLyrics(n) : n,
+    n.lyrics &&
+    ((n.hand === 'staff' && repeated.has(n.staff ?? 0)) || sungBelow(moved, n, at, into))
+      ? withoutLyrics(n)
+      : n,
   )
   const staves = single.map((staff, place) => {
     const from = clefFrom.get(place)

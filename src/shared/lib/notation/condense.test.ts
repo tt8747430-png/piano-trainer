@@ -46,6 +46,26 @@ describe('condensed lyrics', () => {
   })
 })
 
+describe('words sung by the whole choir', () => {
+  const choir = (bass: string): TimedMusic => ({
+    ...music([0, 1, 2, 3].map((staff) => note(staff, 0, sung(staff === 3 ? bass : 'Si')))),
+    staves: [{ clef: 'treble' }, { clef: 'treble' }, { clef: 'bass' }, { clef: 'bass' }],
+  })
+  const said = (all: TimedMusic) =>
+    condensedMusic(all, [
+      ['staff0', 'staff1'],
+      ['staff2', 'staff3'],
+    ]).music.notes.flatMap((each) => (each.lyrics ? [each.staff] : []))
+
+  it('stand once, between the two staves', () => {
+    expect(said(choir('Si'))).toEqual([0])
+  })
+
+  it('stand under both staves when one voice sings others', () => {
+    expect(said(choir('lent'))).toEqual([0, 2, 2])
+  })
+})
+
 describe('condensed rests', () => {
   it('keeps the mark of a rest in a voice that rests the whole bar', () => {
     const whole: TimedMusic = {

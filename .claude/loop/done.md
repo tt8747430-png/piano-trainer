@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [voices-alone] See each voice separately: one tap from the score, on phone and laptop, in the editor and the Player
 - [x] [page-view-rest] The phone's Page view at 320 px, with several movements, and with Add note on drag
 - [x] [subtitles] A score's subtitle comes in from MusicXML and MuseScore files, and goes out again (found on the owner's Clair de lune, 2026-12-27)
 - [x] [pop-ups] Pop-ups across the app: Chords' kind and Scales' scale list run off the screen; song page and chord player not swept yet
