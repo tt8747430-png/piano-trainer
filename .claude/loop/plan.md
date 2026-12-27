@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Practice's tools by touch on the phone
+- Item: [screens-afresh] Working through a lesson by touch on the phone
 - Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Later commits on develop need their own full suite. Latest: the lasso takes a circled loop, Pause and Stop signs, Annotate's signs, Wait names each hand. Next: Practice's tools by touch
-- Checklist: Try Practice's tools by touch
-- Steps: Open and use each tool by touch (0%); Fix what breaks in the tools (0%); Try the tools again (0%)
+- Checklist: Work through a lesson by touch
+- Steps: Work through a lesson by touch (0%); Fix what breaks in the lesson (0%); Try the lesson again (0%)
 
 ## The owner's asks, verbatim (open)
 
