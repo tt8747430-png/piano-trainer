@@ -2,8 +2,9 @@ import { Toolbar, ToolbarItem } from './Toolbar'
 import { ChevronDown, Play, Square, type LucideIcon } from 'lucide-react'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { cn, LANDSCAPE_PHONE, useMediaQuery } from '@/shared/lib'
 import { ButtonLink } from './ButtonLink'
+import { MenuSide } from './menu-side'
 import { Button } from './primitives/button'
 
 export function FloatingPieces({
@@ -15,6 +16,7 @@ export function FloatingPieces({
   compact?: boolean
   children: ReactNode
 }) {
+  const onSide = useMediaQuery(LANDSCAPE_PHONE)
   return (
     <Toolbar
       label={label}
@@ -26,7 +28,7 @@ export function FloatingPieces({
           : 'pointer-events-none! grid w-full not-in-bar:sm:mx-auto not-in-bar:sm:w-auto grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-1 narrow-phone:-mx-2 narrow-phone:w-auto *:pointer-events-auto [&>:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-end [&>:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:justify-self-start',
       )}
     >
-      {children}
+      <MenuSide value={onSide ? 'left' : 'bottom'}>{children}</MenuSide>
     </Toolbar>
   )
 }

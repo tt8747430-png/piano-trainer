@@ -30,7 +30,7 @@ export function KeyRing({
   const shown = looked ?? chosen ?? 0
   const near = (count: number) => chosen !== null && placesApart(count, chosen) === 1
   return (
-    <div className="@container relative mx-auto aspect-square w-full max-w-88">
+    <div className="@container relative mx-auto aspect-square w-full max-w-88 landscape-phone:max-w-[min(22rem,calc(100dvh-3.25rem))]">
       <svg
         viewBox={`0 0 ${WHEEL_SIZE} ${WHEEL_SIZE}`}
         role="group"
