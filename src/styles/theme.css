@@ -288,12 +288,17 @@
     scroll-margin: 5px;
   }
   html:has([data-slot='screen-bar']) {
-    scroll-padding-top: calc(--spacing(18) + max(--spacing(4), env(safe-area-inset-top)));
+    --head-room: calc(--spacing(18) + max(--spacing(4), env(safe-area-inset-top)));
+    scroll-padding-top: var(--head-room);
   }
   html:has([data-slot='pinned']) {
-    scroll-padding-top: calc(
+    --head-room: calc(
       var(--keys-most) + --spacing(6) + max(--spacing(4), env(safe-area-inset-top))
     );
+    scroll-padding-top: var(--head-room);
+  }
+  [data-slot='screen-bar'] :focus-visible {
+    scroll-margin-block: calc(-1 * var(--head-room, 0px)) var(--head-room, 0px);
   }
   html:has([data-slot='app-nav'], [data-slot='floating-host']) {
     scroll-padding-bottom: calc(var(--nav-bar) + var(--docked, 0px) + var(--floating-foot));
@@ -589,6 +594,9 @@
 }
 @utility top-screen-bar {
   top: var(--screen-bar, 0px);
+  & :focus-visible {
+    scroll-margin-block: calc(-1 * var(--head-room, 0px)) var(--head-room, 0px);
+  }
 }
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
