@@ -1,16 +1,9 @@
 import type { ReactNode } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useKeyName } from '@/shared/i18n'
+import { useKeyLabel, useKeyName } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import {
-  keySignature,
-  keySymbol,
-  printedSymbol,
-  signatureKey,
-  type CircleRing,
-  type Key,
-} from '@/shared/lib/music'
+import { keySignature, signatureKey, type CircleRing, type Key } from '@/shared/lib/music'
 import {
   KEY_PLACES,
   KEY_SECTORS,
@@ -45,6 +38,7 @@ export function KeyWheel({
 }) {
   const { t } = useTranslation('common')
   const name = useKeyName()
+  const keyLabel = useKeyLabel()
   const chosen = keySignature(value)
   const ring: CircleRing = value.minor ? 'minor' : 'major'
   const fill = (count: number, at: CircleRing) => {
@@ -120,7 +114,7 @@ export function KeyWheel({
               )}
               style={wheelLabelAt((shared ? SHARED_LABEL : LABEL)[at], place / KEY_PLACES)}
             >
-              {printedSymbol(keySymbol(signatureKey(count, at === 'minor')))}
+              {keyLabel(signatureKey(count, at === 'minor'))}
             </span>
           )
         }),

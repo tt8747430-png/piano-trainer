@@ -1,8 +1,8 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useKeyName } from '@/shared/i18n'
+import { useKeyLabel, useKeyName } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import { keySignature, printedNote, signatureKey, type Key } from '@/shared/lib/music'
+import { keySignature, signatureKey, type Key } from '@/shared/lib/music'
 import { KEY_PLACES, KEY_SECTORS, placesApart } from '../key-sectors'
 import { WHEEL_SIZE, wheelLabelAt, wheelSector } from '../wheel-sector'
 import { OWN_TIP_HOOK } from '../dom-hooks'
@@ -24,6 +24,7 @@ export function KeyRing({
 }) {
   const { t } = useTranslation('music')
   const name = useKeyName()
+  const keyLabel = useKeyLabel()
   const [looked, setLooked] = useState<number | null>(null)
   const chosen = value.open ? null : keySignature(value)
   const shown = looked ?? chosen ?? 0
@@ -89,8 +90,7 @@ export function KeyRing({
             <span
               className={cn('font-bold', shared ? 'text-[length:4.4cqw]' : 'text-[length:6cqw]')}
             >
-              {printedNote(key.tonic)}
-              {key.minor ? 'm' : null}
+              {keyLabel(key)}
             </span>
             <span className="text-[length:3.4cqw] tabular-nums opacity-75">{countMark(count)}</span>
           </span>

@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { allLocalesReady } from '@/shared/i18n'
-import { circleKey, note, pitchClass } from '@/shared/lib/music'
+import { allLocalesReady, KeyLetters, NoteSpelling } from '@/shared/i18n'
+import { circleKey, note, noteSpeller, pitchClass } from '@/shared/lib/music'
 import '@/styles/index.css'
 import { KeyWheel } from './KeyWheel'
 
@@ -69,4 +69,23 @@ it('offers the keys at the bottom in both spellings and marks the one chosen', a
   expect(wedge('G♭ major')?.getAttribute('aria-pressed')).toBe('true')
   expect(wedge('D♯ minor')).not.toBeNull()
   expect(wedge('E♭ minor')).not.toBeNull()
+})
+
+it('writes H on the wedge that is named H major', async () => {
+  const none = { C: '', D: '', E: '', F: '', G: '', A: '', B: '' }
+  const german = noteSpeller('german', none)
+  const { container } = await render(
+    <NoteSpelling value={german}>
+      <KeyLetters value={german}>
+        <KeyWheel label="Key" value={{ tonic: note('C'), minor: false }} onChoose={() => {}} />
+      </KeyLetters>
+    </NoteSpelling>,
+  )
+  const wedges = [...container.querySelectorAll('path[role=button]')]
+  const labels = [...container.querySelectorAll('span[aria-hidden]')]
+  const written = (name: string) =>
+    labels[wedges.findIndex((wedge) => wedge.getAttribute('aria-label') === name)]?.textContent
+  expect(written('H major')).toBe('H')
+  expect(written('B major')).toBe('B')
+  expect(written('H minor')).toBe('Hm')
 })
