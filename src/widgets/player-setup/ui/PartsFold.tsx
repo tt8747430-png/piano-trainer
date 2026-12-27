@@ -65,7 +65,7 @@ export function PartsFold({
               <PartGlyph id={part.id} />
               <span
                 className={cn(
-                  'min-w-0 flex-1 truncate text-base large-text:py-1.5 large-text:leading-snug large-text:whitespace-normal large-text:basis-full',
+                  'line-clamp-2 min-w-0 flex-1 text-base/snug hyphens-long-words wrap-break-word large-text:line-clamp-none large-text:py-1.5 large-text:basis-full',
                   !on && 'text-muted-foreground',
                 )}
               >
