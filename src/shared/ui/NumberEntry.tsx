@@ -7,7 +7,7 @@ const WAITS_FOR_ENTER_OR_BLUR = new Set(['input-change', 'input-clear', 'input-p
 
 const LOOKS = {
   joined: {
-    group: 'flex shrink-0 items-center rounded-control bg-card ring-1 ring-border',
+    group: 'large-text:w-fit flex shrink-0 items-center rounded-control bg-card ring-1 ring-border',
     button:
       'flex size-11 shrink-0 items-center justify-center rounded-control text-foreground transition-colors hover:bg-muted disabled:text-muted-foreground/50 disabled:hover:bg-transparent [&_svg]:size-5',
     input:

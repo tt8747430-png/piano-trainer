@@ -24,6 +24,7 @@ import { Row } from './Row'
 import { ActionMenu } from './ActionMenu'
 import { PhoneMenuRow } from './PhoneMenuPanel'
 import { Picker } from './Picker'
+import { Switch } from './primitives/switch'
 import { FieldRow } from './pickers/tempo-field'
 import { Sheet, SheetContent } from './Sheet'
 import { Stepper } from './Stepper'
@@ -212,6 +213,21 @@ it('gives the name beside a stepper its whole width when letters are twice as bi
     120,
   )
   expect(outside(LETTERS_TWICE_AS_BIG)).toEqual([])
+})
+
+it('moves a switch’s knob to its end when letters are twice as big', async () => {
+  await show(
+    LETTERS_TWICE_AS_BIG,
+    <>
+      <Switch aria-label="Triads" defaultChecked />
+      <button type="button">Next</button>
+    </>,
+  )
+  const track = page.getByRole('switch').element()
+  const knob = track.querySelector('[data-slot=switch-thumb]') ?? track
+  await expect
+    .poll(() => track.getBoundingClientRect().right - knob.getBoundingClientRect().right)
+    .toBeLessThan(3)
 })
 
 it('writes a phone menu row out in full when letters are twice as big', async () => {

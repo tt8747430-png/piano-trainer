@@ -110,10 +110,10 @@ export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly 
       {tiles.map((tile) => (
         <li
           key={tile.degree}
-          className="flex h-18 flex-col items-center justify-center rounded-control bg-card ring-1 ring-border"
+          className="flex h-18 flex-col items-center justify-center rounded-control bg-card text-center ring-1 large-text:h-auto large-text:min-h-18 large-text:py-1 ring-border"
         >
           <span className="text-long-title/natural font-bold">{tile.note}</span>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground large-text:text-[3.8vw]/tight">
             {tile.bass ? t('chordFinder.bassDegree', { degree: tile.part }) : tile.part}
           </span>
         </li>
