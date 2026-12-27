@@ -31,15 +31,15 @@ function MonthChart() {
   )
   const change = wholeMinutes(total) - wholeMinutes(before)
   const most = Math.max(...month.map((day) => day.seconds))
-  const top = Math.max(30, Math.ceil(most / 60 / 30) * 30)
+  const top = Math.max(30, Math.ceil(most / MINUTE / 30) * 30)
   return (
-    <div className="flex flex-col gap-3 card px-4 py-4">
+    <div className="flex flex-col gap-5 card px-4 py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="flex flex-col gap-0.5">
           <span className="text-2xl leading-tight font-bold">{time(total)}</span>
           <span className="text-sm text-muted-foreground">{t('profile.history.month')}</span>
         </p>
-        {Math.max(total, before) >= MINUTE ? (
+        {before >= MINUTE ? (
           <p className="text-sm font-semibold text-muted-foreground">
             {change === 0
               ? t('profile.history.same')
@@ -52,23 +52,20 @@ function MonthChart() {
       <div className="flex gap-2">
         <div
           aria-hidden
-          className="flex h-30 flex-none flex-col justify-between text-right text-xs text-muted-foreground tabular-nums"
+          className="-mt-[0.5em] flex h-[calc(--spacing(30)+1em)] flex-none flex-col justify-between text-right text-xs leading-none text-muted-foreground tabular-nums"
         >
           <span>{t('profile.history.minutes', { m: top })}</span>
           <span>{top / 2}</span>
           <span>0</span>
         </div>
-        <ol
-          aria-label={t('profile.history.chart')}
-          className="relative flex h-30 min-w-0 flex-1 items-end gap-0.5 line-b"
-        >
-          <span
-            aria-hidden
-            className="absolute inset-x-0 top-1/2 border-t border-dashed border-border"
-          />
-          {month.map(({ day, seconds: played }) => {
-            const minutes = Math.round(played / 60)
-            return (
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <ol
+            aria-label={t('profile.history.chart')}
+            className="relative flex h-30 items-end gap-0.5 line-b"
+          >
+            <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-muted" />
+            <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-muted" />
+            {month.map(({ day, seconds: played }) => (
               <li
                 key={day}
                 aria-label={t('profile.week.day', {
@@ -77,19 +74,19 @@ function MonthChart() {
                 })}
                 title={`${shortDateSaid(dateOfDay(day), locale)} · ${time(played)}`}
                 className={cn(
-                  'relative min-w-0 flex-1',
-                  day === today ? 'bg-paint-full-sand' : 'bg-paint-full-sand/45',
+                  'relative min-w-0 flex-1 rounded-t-[2px]',
+                  day === today ? 'bg-played' : 'bg-practised-day',
                 )}
-                style={{ height: `${Math.min(100, (minutes / top) * 100)}%` }}
+                style={{ height: `${(played / MINUTE / top) * 100}%` }}
               />
-            )
-          })}
-        </ol>
-      </div>
-      <div aria-hidden className="flex justify-between pl-11 text-xs text-muted-foreground">
-        <span>{shortDateSaid(dateOfDay(month[0]?.day ?? today), locale)}</span>
-        <span>{shortDateSaid(dateOfDay(month[DAYS / 2]?.day ?? today), locale)}</span>
-        <span>{t('profile.history.today')}</span>
+            ))}
+          </ol>
+          <div aria-hidden className="flex justify-between text-xs text-muted-foreground">
+            <span>{shortDateSaid(dateOfDay(month[0]?.day ?? today), locale)}</span>
+            <span>{shortDateSaid(dateOfDay(month[DAYS / 2]?.day ?? today), locale)}</span>
+            <span>{t('profile.history.today')}</span>
+          </div>
+        </div>
       </div>
     </div>
   )

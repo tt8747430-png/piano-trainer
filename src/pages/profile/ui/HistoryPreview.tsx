@@ -31,11 +31,12 @@ export function NoHistory() {
 export function HistoryPreview() {
   const { t } = useTranslation('account')
   const lines = useRunLines()(useProgress(selectHistory).slice(0, 3))
+  const practised = useProgress((state) => Object.keys(state.seconds).length > 0)
   return (
     <ProfileSection
       fold="history"
       title={t('profile.history.title')}
-      to={lines.length > 0 ? '/profile/history' : undefined}
+      to={practised || lines.length > 0 ? '/profile/history' : undefined}
     >
       <ProfileList>
         {lines.length === 0 ? (
