@@ -1,4 +1,5 @@
 import { ArrowUpDown } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import {
@@ -88,7 +89,7 @@ export function CountSort<Sort extends string, Way extends string = never>({
   count,
   ...sort
 }: SortProps<Sort, Way> & {
-  readonly count: string
+  readonly count: ReactNode
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3">

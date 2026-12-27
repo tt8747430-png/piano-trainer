@@ -40,12 +40,17 @@ import {
 import { useKeyName, useLocale } from '@/shared/i18n'
 import { parseKey } from '@/shared/lib/music'
 import type { CarryTarget } from '@/widgets/collection'
-import { libraryView } from './library-view'
-import type { SongKey, SongsFilter } from './songs-filter'
+import { libraryView, type LibraryView } from './library-view'
+import { chosenAmong, toggledAll } from './selection'
+import { NO_FILTER, type SongKey, type SongsFilter } from './songs-filter'
 
 export type Chosen = `playlist:${CollectionId}` | `song:${PieceId}`
 export const playlistKey = (id: CollectionId): Chosen => `playlist:${id}`
 export const songKey = (id: PieceId): Chosen => `song:${id}`
+const rowsIn = (view: LibraryView): Chosen[] => [
+  ...view.playlists.map((each) => playlistKey(each.playlist.id)),
+  ...view.groups.flatMap((group) => group.entries.map((entry) => songKey(entry.id))),
+]
 export const isChosen = (key: string): key is Chosen =>
   key.startsWith('song:') || key.startsWith('playlist:')
 
@@ -120,34 +125,37 @@ export function useLibraryPage(
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState<ReadonlySet<Chosen>>(new Set())
 
-  const view = useMemo(() => {
+  const [view, unfiltered] = useMemo(() => {
     const compare = new Intl.Collator(locale).compare
-    return libraryView(
-      layout,
-      playlist?.id ?? null,
-      filter,
-      sort,
-      direction,
-      {
-        entryOf: (id) => repertoire.entry(id),
-        titleOf: (entry) => entryTitles(entry, locale).primary,
-        playlistName,
-        favourites: new Set(favourites),
-        learned: new Set(
-          Object.keys(learnedSteps).flatMap((step) =>
-            step.startsWith('piece:') ? [step.slice('piece:'.length)] : [],
+    const viewOf = (by: SongsFilter) =>
+      libraryView(
+        layout,
+        playlist?.id ?? null,
+        by,
+        sort,
+        direction,
+        {
+          entryOf: (id) => repertoire.entry(id),
+          titleOf: (entry) => entryTitles(entry, locale).primary,
+          playlistName,
+          favourites: new Set(favourites),
+          learned: new Set(
+            Object.keys(learnedSteps).flatMap((step) =>
+              step.startsWith('piece:') ? [step.slice('piece:'.length)] : [],
+            ),
           ),
-        ),
-        playedOf: (id) => practised[id] ?? null,
-        compare,
-        home: t('library.home'),
-        allSongs: t('table.songs'),
-        addedOf,
-        detailWords,
-        keyName,
-      },
-      { tree, everySong: !tree && !selecting, favouritesOnly },
-    )
+          playedOf: (id) => practised[id] ?? null,
+          compare,
+          home: t('library.home'),
+          allSongs: t('table.songs'),
+          addedOf,
+          detailWords,
+          keyName,
+        },
+        { tree, everySong: !tree && !selecting, favouritesOnly },
+      )
+    const shown = viewOf(filter)
+    return [shown, selecting && shown.filtering ? viewOf(NO_FILTER) : shown]
   }, [
     layout,
     playlist,
@@ -169,15 +177,12 @@ export function useLibraryPage(
     favouritesOnly,
   ])
 
-  const rows: Chosen[] = [
-    ...view.playlists.map((each) => playlistKey(each.playlist.id)),
-    ...view.groups.flatMap((group) => group.entries.map((entry) => songKey(entry.id))),
-  ]
-  const inSight = rows.filter((key) => chosen.has(key))
-  const chosenSongs = inSight.flatMap((key) =>
+  const rows = rowsIn(view)
+  const inHand = chosenAmong(rowsIn(unfiltered), chosen)
+  const chosenSongs = inHand.flatMap((key) =>
     key.startsWith('song:') ? [key.slice('song:'.length)] : [],
   )
-  const chosenPlaylists = layout.playlists.filter((each) => inSight.includes(playlistKey(each.id)))
+  const chosenPlaylists = layout.playlists.filter((each) => inHand.includes(playlistKey(each.id)))
   const catalog = () => libraryCatalog(editableSongs(songs))
   const editable = (id: CollectionId) => collections.editing(id) !== undefined
   const may = (act: LibraryAct) =>
@@ -261,7 +266,7 @@ export function useLibraryPage(
     select: {
       on: selecting,
       chosen,
-      count: inSight.length,
+      count: inHand.length,
       all: rows.length > 0 && rows.every((key) => chosen.has(key)),
       songs: chosenSongs,
       playlists: chosenPlaylists,
@@ -276,8 +281,7 @@ export function useLibraryPage(
           else next.add(key)
           return next
         }),
-      toggleAll: () =>
-        setChosen((was) => (rows.every((key) => was.has(key)) ? new Set() : new Set(rows))),
+      toggleAll: () => setChosen((was) => toggledAll(rows, was)),
       exit,
       allFavourite: chosenSongs.length > 0 && chosenSongs.every((id) => favourites.includes(id)),
       favourite: () => {
@@ -288,7 +292,7 @@ export function useLibraryPage(
         setPending({
           kind: 'move',
           moving: { songs: chosenSongs, playlists: chosenPlaylists.map((each) => each.id) },
-          what: t('select.count', { count: inSight.length }),
+          what: t('select.count', { count: inHand.length }),
         }),
       export: () =>
         setPending({
@@ -300,7 +304,7 @@ export function useLibraryPage(
         acts.archiveChosen(chosenSongs, chosenPlaylists)
         exit()
       },
-      carried: (key: Chosen): Chosen[] => (chosen.has(key) ? inSight : [key]),
+      carried: (key: Chosen): Chosen[] => (chosen.has(key) ? inHand : [key]),
       accepts: (keys: readonly Chosen[], target: CarryTarget) => {
         const { songs, playlists } = rowsOf(keys)
         return accepts(songs, playlists, target)
@@ -318,13 +322,13 @@ export function useLibraryPage(
         else return
         exit()
       },
-      movable: inSight.length > 0 && may('moveOut'),
+      movable: inHand.length > 0 && may('moveOut'),
       archivable:
-        inSight.length > 0 &&
+        inHand.length > 0 &&
         (chosenSongs.length === 0 || may('archiveSong')) &&
         chosenPlaylists.every((each) => mayOnPlaylist('archivePlaylist', each)),
       deletable:
-        inSight.length > 0 &&
+        inHand.length > 0 &&
         chosenSongs.every(mayDelete) &&
         chosenPlaylists.every((each) => mayOnPlaylist('deletePlaylist', each)),
       delete: () => {

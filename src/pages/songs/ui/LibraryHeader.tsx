@@ -16,6 +16,7 @@ import {
 import { Button } from '@/shared/ui/primitives/button'
 import { PlaceBar } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
+import { SelectAll } from './SelectAll'
 import { useLeavePlaylist } from '../model/use-leave-playlist'
 
 export function LibraryHeader({
@@ -68,7 +69,16 @@ export function LibraryHeader({
   const chosenTitle = t('select.count', { count: select.count })
   if (select.on)
     return laptop ? (
-      <PlaceBar title={chosenTitle} acts={selectButton} search={search} />
+      <PlaceBar
+        title={chosenTitle}
+        acts={
+          <>
+            {chooses ? <SelectAll select={select} /> : null}
+            {selectButton}
+          </>
+        }
+        search={search}
+      />
     ) : (
       <ScreenHeader title={chosenTitle} tools={selectButton} />
     )

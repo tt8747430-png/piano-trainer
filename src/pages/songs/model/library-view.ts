@@ -31,7 +31,7 @@ interface KeyCount {
   readonly count: number
 }
 
-interface LibraryView {
+export interface LibraryView {
   readonly playlists: readonly PlaylistView[]
   readonly playlistsMove: boolean
   readonly here: PlaylistView | null

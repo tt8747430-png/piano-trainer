@@ -28,6 +28,7 @@ import { LibrarySelect } from './LibrarySelect'
 import { LibraryTable } from './LibraryTable'
 import { NewActions } from './NewActions'
 import { PlaylistShelf } from './PlaylistShelf'
+import { SelectAll } from './SelectAll'
 import { SelectionBar } from './SelectionBar'
 import { sortWays } from './sort-ways'
 
@@ -87,7 +88,7 @@ export function LibraryScreen({
       ? t('places.favourites')
       : t('all.title')
   const searchAt = (at: 'row' | 'bar' | 'under') =>
-    (page.select.on && !laptop) || (empty && !view.filtering) ? null : (
+    empty && !view.filtering ? null : (
       <LibrarySearch
         at={at}
         filter={filter}
@@ -96,24 +97,29 @@ export function LibraryScreen({
         label={playlist ? t('playlist.search') : undefined}
       />
     )
-  const count =
-    empty || page.select.on ? null : (
-      <CountSort
-        count={t('playlist.songCount', { count: view.shown })}
-        label={t('sort.label')}
-        sort={page.sort}
-        sorts={LIBRARY_SORTS.map((value) => ({ value, label: t(`sort.${value}`) }))}
-        onSort={page.setSort}
-        ways={{
-          way: page.direction,
-          options: sortWays(page.sort).map(({ value, name }) => ({
-            value,
-            label: t(`sort.${name}`),
-          })),
-          onWay: page.setDirection,
-        }}
-      />
-    )
+  const count = empty ? null : (
+    <CountSort
+      count={
+        page.select.on ? (
+          <SelectAll select={page.select} />
+        ) : (
+          t('playlist.songCount', { count: view.shown })
+        )
+      }
+      label={t('sort.label')}
+      sort={page.sort}
+      sorts={LIBRARY_SORTS.map((value) => ({ value, label: t(`sort.${value}`) }))}
+      onSort={page.setSort}
+      ways={{
+        way: page.direction,
+        options: sortWays(page.sort).map(({ value, name }) => ({
+          value,
+          label: t(`sort.${name}`),
+        })),
+        onWay: page.setDirection,
+      }}
+    />
+  )
   return (
     <div
       className={cn('flex flex-col gap-3 pb-4', laptop && cn('gap-4', PLACE_COLUMN))}
