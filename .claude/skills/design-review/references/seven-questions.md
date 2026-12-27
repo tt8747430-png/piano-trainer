@@ -61,7 +61,7 @@ seconds. The difference is seven things.
 - A menu grows from its button; a popover from the side it opens on; a sheet rises from the edge and follows the
   finger; a toast slides in from the edge and stacks.
 - The durations and the one curve are `piano-ui`'s. Opens a little slower than it closes; nothing fades in from
-  nowhere, nothing moves under reduced motion. Deeper: `emil-design-eng`, `review-animations`.
+  nowhere, nothing moves under reduced motion. Deeper: `emil-design-eng`, `improve-animations`.
 
 ## Scan first
 

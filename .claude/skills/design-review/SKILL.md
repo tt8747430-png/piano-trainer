@@ -33,7 +33,7 @@ In a loop, follow the `work-loop` skill: a report is one line and the next item 
 
 Generic craft is not repeated here: `impeccable` (critique, audit), `no-ai-design-slop`,
 `make-interfaces-feel-better`, `ui-ux-pro-max`, `break-ui` (worst-case data), `modern-web-guidance` (HTML/CSS
-fixes), `apple-design` and `mobile-native` (platform behaviour), `review-animations`. Read each through `piano-ui`.
+fixes), `apple-design` and `mobile-native` (platform behaviour), `improve-animations` (REVIEW.md). Read each through `piano-ui`.
 
 ## Devices
 

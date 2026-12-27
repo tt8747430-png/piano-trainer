@@ -10,7 +10,7 @@ Supabase for accounts and content, hosted on Vercel. Product facts are in `PRODU
 - **The loop** ("continue", "don't stop", a running plan): the `work-loop` skill. The plan's state is
   `.claude/loop/plan.md`; every new ask goes there first, verbatim.
 - **Any HTML, CSS or client-side JS:** load `modern-web-guidance` first, every time.
-- **Any UI, motion or design skill** (`impeccable`, `animate`, `emil-design-eng`, `apple-design`…): load `piano-ui`
+- **Any UI, motion or design skill** (`impeccable`, `improve-animations`, `emil-design-eng`, `apple-design`…): load `piano-ui`
   first. Its overrides win over theirs.
 - **Which skill for which job:** `piano-way` › practices, Skills. Where every skill comes from: `.claude/SKILLS.md`.
 

@@ -58,7 +58,7 @@ Before acting, check for a skill that fits, then read its current text. The owne
 | A module's interface, where a seam goes | `codebase-design` |
 | React or Vite performance | `react-best-practices` |
 | Anything visual | `piano-ui` for our rules, then `impeccable` (below) |
-| Polish, motion, gestures, the phone | the skill `piano-ui` routes to (`make-interfaces-feel-better`, `animate`, `apple-design`, `mobile-native`…) |
+| Polish, motion, gestures, the phone | the skill `piano-ui` routes to (`make-interfaces-feel-better`, `emil-design-eng`, `apple-design`, `mobile-native`…) |
 | A component in `src/shared/ui/primitives` | `shadcn`, using its CLI, never by hand |
 | Designing a screen on the canvas | `canvas-design`; Mobbin's `search` and `redesign-screen` for references |
 | Reviewing a screen or a board | `design-review` |

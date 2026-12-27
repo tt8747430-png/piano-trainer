@@ -1,7 +1,7 @@
 ---
 name: piano-ui
 description: >-
-  Piano Trainer's own UI rules: load before any UI, motion or design skill (animate, emil-design-eng, apple-design,
+  Piano Trainer's own UI rules: load before any UI, motion or design skill (emil-design-eng, improve-animations, apple-design,
   impeccable…), since its overrides win. Curves, durations, radii, shadows, press effects, targets, Undo vs confirm,
   the shadcn kit, and which upstream skill fits which job.
 ---
@@ -148,22 +148,22 @@ Listed so nobody churns either side by guesswork; the owner decides, then this l
 
 Load the skill for its method; these overrides still win.
 
-| Job                                                                                  | Load                                                                                              |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Should it animate, and the overall feel of a component                               | `emil-design-eng`                                                                                 |
-| Build one animation                                                                  | `animate` (and `animation-vocabulary` to name an effect)                                          |
-| Several elements moving together                                                     | `choreograph` (no stagger here: see Overrides)                                                    |
-| Jank, dropped frames, which property to animate                                      | `animation-performance`                                                                           |
-| Find what could animate / audit and plan motion / cut motion / review motion code    | `find-animation-opportunities` / `improve-animations` / `remove-animations` / `review-animations` |
-| Gestures, drag, sheets, materials, reduced motion                                    | `apple-design`                                                                                    |
-| Polish details: radii, borders, optical alignment, icons, typography                 | `make-interfaces-feel-better`                                                                     |
-| Feels like a website on a phone; PWA, safe areas, inputs                             | `mobile-native`                                                                                   |
-| Stress-test with worst-case data                                                     | `break-ui`                                                                                        |
-| Choose a frontend library                                                            | `pick-ui-library` (what is installed wins)                                                        |
-| Add or fix a kit component                                                           | `shadcn`                                                                                          |
-| Design or redesign a screen, critique, audit                                         | `impeccable`, with `no-ai-design-slop`; Mobbin references through `redesign-screen` and `search`  |
-| HTML/CSS or client JS platform patterns (dialogs, popovers, view transitions, forms) | `modern-web-guidance`, always first                                                               |
-| Review a screen or diff against these rules                                          | `design-review`                                                                                   |
+| Job                                                                                  | Load                                                                                             |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Should it animate, and the overall feel of a component                               | `emil-design-eng`                                                                                |
+| Build one animation                                                                  | `emil-design-eng` (and `animation-vocabulary` to name an effect)                                 |
+| Several elements moving together                                                     | `choreograph` (no stagger here: see Overrides)                                                   |
+| Jank, dropped frames, which property to animate                                      | `improve-animations` (PERFORMANCE.md)                                                            |
+| Find what could animate / audit and plan motion / cut motion / review motion code    | `improve-animations` (FIND, AUDIT, REMOVE, REVIEW)                                               |
+| Gestures, drag, sheets, materials, reduced motion                                    | `apple-design`                                                                                   |
+| Polish details: radii, borders, optical alignment, icons, typography                 | `make-interfaces-feel-better`                                                                    |
+| Feels like a website on a phone; PWA, safe areas, inputs                             | `mobile-native`                                                                                  |
+| Stress-test with worst-case data                                                     | `break-ui`                                                                                       |
+| Choose a frontend library                                                            | `pick-ui-library` (what is installed wins)                                                       |
+| Add or fix a kit component                                                           | `shadcn`                                                                                         |
+| Design or redesign a screen, critique, audit                                         | `impeccable`, with `no-ai-design-slop`; Mobbin references through `redesign-screen` and `search` |
+| HTML/CSS or client JS platform patterns (dialogs, popovers, view transitions, forms) | `modern-web-guidance`, always first                                                              |
+| Review a screen or diff against these rules                                          | `design-review`                                                                                  |
 
 ## References
 
