@@ -23,7 +23,7 @@ export const NAMESPACES = [
   'legal',
 ] as const satisfies readonly Namespace[]
 
-const SHELL_NAMESPACES = ['common', 'settings'] as const satisfies readonly Namespace[]
+const SHELL_NAMESPACES = ['common', 'settings', 'search'] as const satisfies readonly Namespace[]
 
 const SOURCES = import.meta.glob<{ readonly default: object }>('./locales/*/*.json')
 
