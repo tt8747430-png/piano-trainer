@@ -61,7 +61,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { VALUE_GLYPHS, VALUE_WORDS } from '@/features/edit-score'
 import { PaletteFormContext, ToolbarHere } from './palette-form'
-import { CommandKey, KeyGrid, PaletteKey } from './palette-keys'
+import { CommandKey, KeyGrid, PaletteKey, SERIF_SIGN } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import { PaletteGlyph, TupletGlyph } from './palette-glyph'
 import type { SmuflName } from '@/shared/ui/smufl'
@@ -1260,7 +1260,7 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
   ),
 }
 
-const SPAN_FLAG_ICON: Record<SpanFlag, ReactNode> = {
+const SPAN_FLAG_ICON: Record<Exclude<SpanFlag, keyof typeof SPAN_FLAG_WORDS>, ReactNode> = {
   dashed: (
     <path
       d="M4 15c4-6 12-6 16 0"
@@ -1283,35 +1283,16 @@ const SPAN_FLAG_ICON: Record<SpanFlag, ReactNode> = {
       />
     </>
   ),
-  words: (
-    <>
-      <text x="7" y="13" textAnchor="middle" fontSize="8" fontStyle="italic" fill="currentColor">
-        cr.
-      </text>
-      <path d="M13 11h2M17 11h2M21 11h1" stroke="currentColor" strokeWidth="1.5" />
-    </>
-  ),
-  pocoAPoco: (
-    <text textAnchor="middle" fontSize="7.5" fontStyle="italic" fill="currentColor">
-      <tspan x="12" y="10.5">
-        poco
-      </tspan>
-      <tspan x="12" y="19">
-        a poco
-      </tspan>
-    </text>
-  ),
-  poco: (
-    <text x="12" y="15" textAnchor="middle" fontSize="9" fontStyle="italic" fill="currentColor">
-      poco
-    </text>
-  ),
-  molto: (
-    <text x="12" y="15" textAnchor="middle" fontSize="8.5" fontStyle="italic" fill="currentColor">
-      molto
-    </text>
-  ),
 }
+
+const SPAN_FLAG_WORDS = {
+  words: 'cresc.',
+  pocoAPoco: 'poco a poco',
+  poco: 'poco',
+  molto: 'molto',
+} as const satisfies Partial<Record<SpanFlag, string>>
+
+const spelt = (flag: SpanFlag): flag is keyof typeof SPAN_FLAG_WORDS => flag in SPAN_FLAG_WORDS
 
 function FlagKey({ flag }: { flag: NoteFlag }) {
   return (
@@ -1326,9 +1307,15 @@ function FlagKey({ flag }: { flag: NoteFlag }) {
 export function SpanFlagKey({ flag }: { flag: SpanFlag }) {
   return (
     <CommandKey command={`score/span-flag-${flag}`}>
-      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
-        {SPAN_FLAG_ICON[flag]}
-      </svg>
+      {spelt(flag) ? (
+        <span aria-hidden className={cn(SERIF_SIGN, 'text-center text-sm leading-tight italic')}>
+          {SPAN_FLAG_WORDS[flag]}
+        </span>
+      ) : (
+        <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
+          {SPAN_FLAG_ICON[flag]}
+        </svg>
+      )}
     </CommandKey>
   )
 }
