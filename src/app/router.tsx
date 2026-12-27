@@ -670,7 +670,11 @@ const chordPlayerRoute = createRoute({
   path: '/practice/chord-player',
   ...chordPlayerSearch,
   ...remembered(readChordPlayerSearch, [], ['sheet', 'panel', 'keys', 'show']),
-  staticData: { remembered: ['sheet', 'panel', 'keys', 'show'], edgeToEdge: true },
+  staticData: {
+    pending: 'chart',
+    remembered: ['sheet', 'panel', 'keys', 'show'],
+    edgeToEdge: true,
+  },
   component: lazyRouteComponent(chordPlayerScreens, 'ChordPlayerPage'),
 })
 
@@ -858,7 +862,7 @@ const walkRoute = createRoute({
   path: '/play/walk',
   notFoundComponent: notFoundIn('scales'),
   ...walkSearch,
-  staticData: { pending: 'score', remembered: true },
+  staticData: { pending: 'run', remembered: true },
   beforeLoad: (context) => {
     if (!scaleHasChords(context.search.kind)) throw notFound()
     restoreWalk(context)
@@ -871,7 +875,7 @@ const chromaticRoute = createRoute({
   path: '/play/chromatic',
   ...chromaticSearch,
   ...remembered(readChromaticSearch, CHROMATIC_KEPT),
-  staticData: { pending: 'score', remembered: true },
+  staticData: { pending: 'run', remembered: true },
   component: lazyRouteComponent(playerScreens, 'ChromaticPlayerPage'),
 })
 
@@ -880,7 +884,7 @@ const jamRoute = createRoute({
   path: '/play/jam',
   ...jamSearch,
   ...remembered(readJamSearch, JAM_KEPT),
-  staticData: { pending: 'score', remembered: true },
+  staticData: { pending: 'run', remembered: true },
   component: lazyRouteComponent(playerScreens, 'JamPlayerPage'),
 })
 
@@ -889,7 +893,7 @@ const progressionPlayerRoute = createRoute({
   path: '/play/progression',
   ...progressionPlayerSearch,
   ...remembered(readProgressionPlayerSearch, PROGRESSION_KEPT),
-  staticData: { pending: 'score', remembered: true },
+  staticData: { pending: 'run', remembered: true },
   component: lazyRouteComponent(playerScreens, 'ProgressionPlayerPage'),
 })
 
@@ -898,7 +902,7 @@ const exerciseRoute = createRoute({
   path: '/play/exercise/$exerciseId',
   notFoundComponent: notFoundIn('exercises'),
   ...exerciseSearch,
-  staticData: { pending: 'score', remembered: true },
+  staticData: { pending: 'run', remembered: true },
   beforeLoad: async (context) => {
     const { isExerciseId } = await playerScreens()
     if (!isExerciseId(context.params.exerciseId)) throw notFound()

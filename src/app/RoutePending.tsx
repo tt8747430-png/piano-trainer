@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib/cn'
 import { LoadingRows, Skeleton } from '@/shared/ui'
 
 export type PendingShape =
-  'rows' | 'song' | 'text' | 'lesson' | 'score' | 'player' | 'keys' | 'stage'
+  'rows' | 'song' | 'text' | 'lesson' | 'score' | 'player' | 'chart' | 'run' | 'keys' | 'stage'
 
 const OPENING_PAGES: readonly string[] = ['/', '/songs', '/practice', '/profile', '/search']
 
@@ -19,7 +19,7 @@ export function RoutePending() {
     }),
     structuralSharing: true,
   })
-  if (shape === 'player') return <PlayerShape />
+  if (shape === 'player' || shape === 'chart') return <PlayerShape sheet={shape === 'player'} />
   return (
     <div
       data-slot="route-pending"
@@ -45,6 +45,8 @@ export function RoutePending() {
             <TextShape column={shape === 'lesson'} />
           ) : shape === 'song' ? (
             <SongShape />
+          ) : shape === 'run' ? (
+            <RunShape />
           ) : shape === 'keys' || shape === 'stage' ? (
             <KeysShape tall={shape === 'stage'} />
           ) : (
@@ -68,7 +70,7 @@ function TextShape({ column = false }: { column?: boolean }) {
   )
 }
 
-function PlayerShape() {
+function PlayerShape({ sheet }: { sheet: boolean }) {
   const { t } = useTranslation('common')
   return (
     <div
@@ -82,10 +84,24 @@ function PlayerShape() {
       <div className="flex min-h-0 flex-1">
         <div className="w-rail shrink-0 line-e max-lg:hidden" />
         <div className="min-w-0 flex-1 overflow-hidden px-2 pt-1 lg:px-10 lg:pt-11">
-          <SheetShape tall />
+          {sheet ? <SheetShape tall /> : null}
         </div>
       </div>
     </div>
+  )
+}
+
+function RunShape() {
+  return (
+    <>
+      <div className="flex flex-col gap-12 pt-15 lg:pt-12">
+        <Skeleton className="h-30 w-full rounded-mark lg:h-45" />
+        <Skeleton className="h-30 w-full rounded-mark lg:h-45" />
+      </div>
+      <div className="fixed inset-x-0 bottom-0 lg:pl-sidebar">
+        <Skeleton className="h-28 rounded-none lg:h-42.5" />
+      </div>
+    </>
   )
 }
 
