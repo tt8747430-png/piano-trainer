@@ -1,75 +1,34 @@
 import { Link, useParams } from '@tanstack/react-router'
-import { Menu, Moon, Sun } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Menu, Moon, Sun } from 'lucide-react'
 import { useState, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RoundButton, Sheet, SheetContent } from '@piano/ui'
+import { DARK_SCHEME, useMediaQuery } from '@piano/ui/lib'
 import { resolveTheme, selectTheme, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setTheme } from '@/features/preferences'
-import { DARK_SCHEME, useMediaQuery } from '@piano/ui/lib'
 import { useReadingSection } from '@/shared/lib'
-import { BackButton } from '@/shared/ui'
-import { FIRST_PAGE, isDesignPage, NAV, PAGES, type DesignPageId } from '../model/pages'
-import { Bars } from './groups/Bars'
-import { Buttons } from './groups/Buttons'
-import { Choices } from './groups/Choices'
-import { Fields } from './groups/Fields'
-import { Rows } from './groups/Rows'
-import { Dialogs } from './groups/Dialogs'
-import { Feedback } from './groups/Feedback'
-import { Filters } from './groups/Filters'
-import { Lists } from './groups/Lists'
-import { Menus } from './groups/Menus'
-import { Music } from './groups/Music'
-import { Tools } from './groups/Tools'
+import { BackButton, usePageHeading } from '@/shared/ui'
+import {
+  isDesignPage,
+  isFoundation,
+  neighbours,
+  type DesignPageId,
+  type FoundationId,
+} from '../model/pages'
+import { sectionsOf } from '../model/sections'
+import { ComponentPage } from './ComponentPage'
 import { Colours, Shape, Type } from './groups/Foundations'
+import { Overview } from './Overview'
+import { PageLink } from './PageLink'
+import { SiteNav } from './SiteNav'
+import { SiteSearch } from './SiteSearch'
+import { usePageTitle } from './use-page-title'
 
-const GROUPS: Readonly<Record<DesignPageId, () => JSX.Element>> = {
+const FOUNDATION_PAGES: Readonly<Record<FoundationId, () => JSX.Element>> = {
   colours: Colours,
   type: Type,
   shape: Shape,
-  buttons: Buttons,
-  choices: Choices,
-  fields: Fields,
-  rows: Rows,
-  menus: Menus,
-  dialogs: Dialogs,
-  feedback: Feedback,
-  tools: Tools,
-  filters: Filters,
-  lists: Lists,
-  music: Music,
-  bars: Bars,
 }
-
-const NAV_LINK =
-  'flex min-h-11 items-center px-5 text-subhead text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-foreground aria-[current=page]:font-semibold aria-[current=page]:text-background lg:min-h-10'
-
-function Pages({ onGo }: { onGo?: () => void }) {
-  const { t } = useTranslation('design')
-  return (
-    <nav aria-label={t('title')} className="flex flex-col gap-5 py-4">
-      {(['foundations', 'components'] as const).map((part) => (
-        <div key={part}>
-          <h2 className="px-5 pb-2 font-sans text-footnote font-semibold">{t(part)}</h2>
-          {NAV[part].map((page) => (
-            <Link
-              key={page}
-              to="/docs/design-system/$page"
-              params={{ page }}
-              className={NAV_LINK}
-              onClick={onGo}
-            >
-              {t(`pages.${page}.title`)}
-            </Link>
-          ))}
-        </div>
-      ))}
-    </nav>
-  )
-}
-
-const PARTS = ['palette', 'roles', 'sizes', 'faces', 'corners', 'layers'] as const
-const isPart = (name: string): name is (typeof PARTS)[number] => PARTS.some((part) => part === name)
 
 function ThemeSwitch() {
   const { t } = useTranslation('design')
@@ -87,64 +46,127 @@ function ThemeSwitch() {
 
 function OnThisPage({ page }: { page: DesignPageId }) {
   const { t } = useTranslation('design')
-  const reading = useReadingSection(PAGES[page])
+  const sections = sectionsOf(page)
+  const reading = useReadingSection(sections)
   return (
     <nav
       aria-label={t('onThisPage')}
-      className="hidden overflow-y-auto border-s border-hairline py-4 xl:block"
+      className="hidden overflow-y-auto border-s border-hairline py-8 xl:block"
     >
       <h2 className="px-5 pb-2 font-sans text-footnote font-semibold">{t('onThisPage')}</h2>
-      {PAGES[page].map((name) => (
+      {sections.map((name) => (
         <a
           key={name}
           href={`#${name}`}
           aria-current={reading === name}
           className="flex min-h-9 items-center px-5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=true]:font-semibold aria-[current=true]:text-foreground"
         >
-          {isPart(name) ? t(`parts.${name}`) : name}
+          {t(`parts.${name}`)}
         </a>
       ))}
     </nav>
   )
 }
 
+const NEXT_LINK = 'flex min-h-20 flex-col justify-center px-4 hover:bg-muted lg:px-12'
+
+function Neighbours({ page }: { page: DesignPageId }) {
+  const { t } = useTranslation('design')
+  const titleOf = usePageTitle()
+  const { before, after } = neighbours(page)
+  return (
+    <nav
+      aria-label={t('neighbours')}
+      className="grid grid-cols-2 divide-x divide-hairline border-y border-hairline"
+    >
+      {before ? (
+        <PageLink page={before} className={NEXT_LINK}>
+          <span className="flex items-center gap-1 text-sm text-muted-foreground">
+            <ArrowLeft aria-hidden className="size-4" />
+            {t('before')}
+          </span>
+          <span className="truncate font-semibold">{titleOf(before)}</span>
+        </PageLink>
+      ) : (
+        <span />
+      )}
+      {after ? (
+        <PageLink page={after} className={`${NEXT_LINK} items-end`}>
+          <span className="flex items-center gap-1 text-sm text-muted-foreground">
+            {t('after')}
+            <ArrowRight aria-hidden className="size-4" />
+          </span>
+          <span className="max-w-full truncate font-semibold">{titleOf(after)}</span>
+        </PageLink>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}
+
+function Article({ page }: { page: DesignPageId }) {
+  const { t } = useTranslation('design')
+  const titleOf = usePageTitle()
+  const Foundation = isFoundation(page) ? FOUNDATION_PAGES[page] : null
+  return (
+    <article className="mx-auto flex max-w-5xl flex-col border-hairline pb-20 2xl:border-x">
+      <header className="flex flex-col gap-3 px-4 pt-10 pb-10 lg:px-12 lg:pt-14">
+        <h1 className="font-sans text-4xl font-semibold tracking-title wrap-anywhere">
+          {titleOf(page)}
+        </h1>
+        <p className="max-w-prose text-lg text-muted-foreground">
+          {isFoundation(page) ? t(`pages.${page}.lead`) : t(`about.${page}`)}
+        </p>
+      </header>
+      {Foundation ? <Foundation /> : null}
+      {isFoundation(page) ? null : <ComponentPage name={page} />}
+      <Neighbours page={page} />
+    </article>
+  )
+}
+
 export function DesignSystemPage() {
   const { t } = useTranslation('design')
   const { page: asked } = useParams({ strict: false })
-  const page = asked && isDesignPage(asked) ? asked : FIRST_PAGE
+  const page = asked && isDesignPage(asked) ? asked : null
   const [open, setOpen] = useState(false)
-  const Components = GROUPS[page]
+  const titleOf = usePageTitle()
+  usePageHeading(page ? titleOf(page) : t('title'))
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-card">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-hairline px-2">
         <BackButton />
-        <p className="min-w-0 flex-1 truncate font-semibold">{t('title')}</p>
+        <Link to="/docs/design-system" className="min-w-0 flex-1 truncate font-semibold">
+          {t('title')}
+        </Link>
+        <SiteSearch />
         <ThemeSwitch />
         <div className="lg:hidden">
-          <RoundButton label={t('components')} icon={Menu} onClick={() => setOpen(true)} />
+          <RoundButton
+            label={t('components')}
+            icon={Menu}
+            variant="ghost"
+            onClick={() => setOpen(true)}
+          />
         </div>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent title={t('title')}>
-            <Pages onGo={() => setOpen(false)} />
+            <SiteNav page={page} onGo={() => setOpen(false)} />
           </SheetContent>
         </Sheet>
       </header>
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_14rem]">
+      <div
+        data-overview={page ? undefined : ''}
+        className="grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)] xl:not-data-overview:grid-cols-[15rem_minmax(0,1fr)_14rem]"
+      >
         <div className="hidden overflow-y-auto border-e border-hairline lg:block">
-          <Pages />
+          <SiteNav page={page} />
         </div>
-        <div key={page} className="overflow-y-auto">
-          <article className="mx-auto flex max-w-3xl flex-col px-4 pt-10 pb-20 lg:px-10">
-            <h1 className="font-sans text-4xl font-semibold tracking-title">
-              {t(`pages.${page}.title`)}
-            </h1>
-            <p className="max-w-prose pt-3 pb-10 text-lg text-muted-foreground">
-              {t(`pages.${page}.lead`)}
-            </p>
-            <Components />
-          </article>
+        <div key={page} className="min-w-0 overflow-y-auto">
+          {page ? <Article page={page} /> : <Overview />}
         </div>
-        <OnThisPage page={page} />
+        {page ? <OnThisPage key={page} page={page} /> : null}
       </div>
     </div>
   )

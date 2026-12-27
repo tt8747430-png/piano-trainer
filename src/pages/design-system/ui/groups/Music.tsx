@@ -10,25 +10,25 @@ export function Music() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="PianoKeyboard" about={t('about.PianoKeyboard')}>
+      <Specimen name="PianoKeyboard">
         <Show wide>
           <PianoKeyboard range={RANGE} height={160} onKeyPress={() => undefined} />
         </Show>
       </Specimen>
-      <Specimen name="KeyDiagram" about={t('about.KeyDiagram')}>
+      <Specimen name="KeyDiagram">
         <Show>
           <div className="w-72">
             <KeyDiagram keys={CHORD} range={RANGE} label={t('words.chord')} />
           </div>
         </Show>
       </Specimen>
-      <Specimen name="MiniKeys" about={t('about.MiniKeys')}>
+      <Specimen name="MiniKeys">
         <Show>
           <MiniKeys keys={CHORD} />
           <MiniKeys keys={CHORD} sounding />
         </Show>
       </Specimen>
-      <Specimen name="ChordButton" about={t('about.ChordButton')}>
+      <Specimen name="ChordButton">
         <Live start={false}>
           {(playing, set) => (
             <ChordButton
@@ -40,7 +40,7 @@ export function Music() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="ChordText" about={t('about.ChordText')}>
+      <Specimen name="ChordText">
         <Show>
           <ChordText symbol={t('words.chord')} />
         </Show>

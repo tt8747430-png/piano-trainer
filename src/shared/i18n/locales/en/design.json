@@ -224,10 +224,63 @@
     "sizes": "Sizes",
     "faces": "Typefaces",
     "corners": "Corners",
-    "layers": "Layers"
+    "layers": "Layers",
+    "shadows": "Shadows",
+    "examples": "Examples",
+    "options": "Options",
+    "import": "Import"
   },
   "sorts": {
     "title": "Title",
     "composer": "Composer"
-  }
+  },
+  "lead": "The colours, type and components Piano Trainer is built from. Every component here is the one the app uses.",
+  "overview": "Overview",
+  "before": "Previous",
+  "after": "Next",
+  "neighbours": "Previous and next page",
+  "componentCount_one": "{{count}} component",
+  "componentCount_other": "{{count}} components",
+  "search": {
+    "title": "Search the design system",
+    "placeholder": "Search for a component or a page",
+    "all": "All pages",
+    "found": "Found",
+    "none": "Nothing called “{{query}}”",
+    "go": "Enter to open"
+  },
+  "options": {
+    "name": "Name",
+    "type": "Type",
+    "preset": "Default",
+    "required": "required",
+    "presetIs": "Default:"
+  },
+  "shows": {
+    "variants": "Variants",
+    "sizes": "Sizes",
+    "icon": "With an icon",
+    "disabled": "Disabled"
+  },
+  "paletteNote": "Select a colour to copy it.",
+  "rolesNote": "What each colour is for, by day and by night. Use a role in a screen, never a palette colour.",
+  "copyColour": "Copy {{name}}",
+  "day": "Day",
+  "night": "Night",
+  "roleGroups": {
+    "app": "The app",
+    "paints": "Paints",
+    "notation": "Notes and hands",
+    "keys": "Piano keys"
+  },
+  "typeSample": "Nocturne in E♭ major",
+  "faces": {
+    "sans": "Instrument Sans",
+    "display": "Iowan Old Style"
+  },
+  "faceUse": {
+    "sans": "Everything in the interface.",
+    "display": "Titles of pieces and chord symbols."
+  },
+  "layersNote": "The highest layer is at the top."
 }

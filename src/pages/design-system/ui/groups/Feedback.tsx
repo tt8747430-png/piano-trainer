@@ -32,7 +32,7 @@ export function Feedback() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="Notice" about={t('about.Notice')}>
+      <Specimen name="Notice">
         <Show wide>
           <Notice
             line={t('words.offline')}
@@ -41,82 +41,87 @@ export function Feedback() {
           />
         </Show>
       </Specimen>
-      <Specimen name="Toaster" about={t('about.Toaster')}>
+      <Specimen name="Toaster">
         <Show>
           <Button variant="outline" onClick={() => say(t('words.saved'))}>
             {t('words.save')}
           </Button>
         </Show>
       </Specimen>
-      <Specimen name="Problem" about={t('about.Problem')}>
+      <Specimen name="Problem">
         <Show>
           <Problem>{t('words.titleError')}</Problem>
         </Show>
       </Specimen>
-      <Specimen name="Spinner" about={t('about.Spinner')}>
+      <Specimen name="Spinner">
         <Show>
           <Spinner />
         </Show>
       </Specimen>
-      <Specimen name="Skeleton" about={t('about.Skeleton')}>
+      <Specimen name="Skeleton">
         <Show>
           <Skeleton className="h-5 w-64" />
         </Show>
       </Specimen>
-      <Specimen name="ProgressBar" about={t('about.ProgressBar')}>
+      <Specimen name="ProgressBar">
         <Show wide>
-          <ProgressBar done={3} total={8} label={t('words.practice')} />
+          <div className="flex">
+            <ProgressBar done={3} total={8} label={t('words.practice')} />
+          </div>
+          <div className="flex">
+            <ProgressBar done={6} total={8} tone="primary" label={t('words.practice')} />
+          </div>
         </Show>
       </Specimen>
-      <Specimen name="ProgressMeter" about={t('about.ProgressMeter')}>
+      <Specimen name="ProgressMeter">
         <Show wide>
           <ProgressMeter done={3} total={8} count={t('words.count')} said={t('words.count')} />
         </Show>
       </Specimen>
-      <Specimen name="ProgressRing" about={t('about.ProgressRing')}>
+      <Specimen name="ProgressRing">
         <Show>
           <ProgressRing share={0.6}>
             <KeysIcon aria-hidden className="size-5" />
           </ProgressRing>
         </Show>
       </Specimen>
-      <Specimen name="RankMark" about={t('about.RankMark')}>
+      <Specimen name="RankMark">
         <Show>
           <RankMark rank={1} label={t('words.easy')} />
           <RankMark rank={3} label={t('words.hard')} />
         </Show>
       </Specimen>
-      <Specimen name="StatusMark" about={t('about.StatusMark')}>
+      <Specimen name="StatusMark">
         <Show>
           <StatusMark busy={false} tone="bg-learned" />
           <StatusMark busy tone="bg-learned" />
         </Show>
       </Specimen>
-      <Specimen name="CheckMark" about={t('about.CheckMark')}>
+      <Specimen name="CheckMark">
         <Show>
           <CheckMark checked />
           <CheckMark checked={false} />
         </Show>
       </Specimen>
-      <Specimen name="Avatar" about={t('about.Avatar')}>
+      <Specimen name="Avatar">
         <Show>
           <Avatar name={t('words.composer')} size="row" />
           <Avatar name={t('words.composer')} size="hero" />
         </Show>
       </Specimen>
-      <Specimen name="TileMark" about={t('about.TileMark')}>
+      <Specimen name="TileMark">
         <Show>
           {PAINTS.map((paint) => (
             <TileMark key={paint} icon={Music} paint={paint} />
           ))}
         </Show>
       </Specimen>
-      <Specimen name="PlayTile" about={t('about.PlayTile')}>
+      <Specimen name="PlayTile">
         <Show>
           <PlayTile />
         </Show>
       </Specimen>
-      <Specimen name="ThingHead" about={t('about.ThingHead')}>
+      <Specimen name="ThingHead">
         <Show>
           <ThingHead
             mark={<TileMark icon={Music} paint="sand" />}
@@ -125,24 +130,24 @@ export function Feedback() {
           />
         </Show>
       </Specimen>
-      <Specimen name="Kbd" about={t('about.Kbd')}>
+      <Specimen name="Kbd">
         <Show>
           {KEYS.map((key) => (
             <Kbd key={key}>{key}</Kbd>
           ))}
         </Show>
       </Specimen>
-      <Specimen name="KeysIcon" about={t('about.KeysIcon')}>
+      <Specimen name="KeysIcon">
         <Show>
           <KeysIcon aria-hidden className="size-6" />
         </Show>
       </Specimen>
-      <Specimen name="FilterIcon" about={t('about.FilterIcon')}>
+      <Specimen name="FilterIcon">
         <Show>
           <FilterIcon aria-hidden className="size-6" />
         </Show>
       </Specimen>
-      <Specimen name="OpensMark" about={t('about.OpensMark')}>
+      <Specimen name="OpensMark">
         <Show>
           <OpensMark />
         </Show>

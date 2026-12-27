@@ -21,7 +21,7 @@ export function Dialogs() {
   )
   return (
     <>
-      <Specimen name="Sheet" about={t('about.Sheet')}>
+      <Specimen name="Sheet">
         <Live start={false}>
           {(open, set) => (
             <>
@@ -35,7 +35,7 @@ export function Dialogs() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="MakeSheet" about={t('about.MakeSheet')}>
+      <Specimen name="MakeSheet">
         <Live start={false}>
           {(open, set) => (
             <>
@@ -49,7 +49,7 @@ export function Dialogs() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="NewSheet" about={t('about.NewSheet')}>
+      <Specimen name="NewSheet">
         <Live start={{ open: false, name: '' }}>
           {(now, set) => (
             <>
@@ -68,7 +68,7 @@ export function Dialogs() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="FormDialog" about={t('about.FormDialog')}>
+      <Specimen name="FormDialog">
         <Live start={{ open: false, name: t('words.playlist') }}>
           {(now, set) => (
             <>
@@ -91,7 +91,7 @@ export function Dialogs() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="ConfirmDialog" about={t('about.ConfirmDialog')}>
+      <Specimen name="ConfirmDialog">
         <Live start={false}>
           {(open, set) => (
             <>

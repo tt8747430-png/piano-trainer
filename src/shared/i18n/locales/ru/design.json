@@ -224,10 +224,65 @@
     "sizes": "Размеры",
     "faces": "Шрифты",
     "corners": "Углы",
-    "layers": "Слои"
+    "layers": "Слои",
+    "shadows": "Тени",
+    "examples": "Примеры",
+    "options": "Параметры",
+    "import": "Импорт"
   },
   "sorts": {
     "title": "Название",
     "composer": "Композитор"
-  }
+  },
+  "lead": "Цвета, шрифты и компоненты, из которых собран Piano Trainer. Здесь показаны те же компоненты, что работают в приложении.",
+  "overview": "Обзор",
+  "before": "Назад",
+  "after": "Дальше",
+  "neighbours": "Предыдущая и следующая страница",
+  "componentCount_one": "{{count}} компонент",
+  "componentCount_few": "{{count}} компонента",
+  "componentCount_many": "{{count}} компонентов",
+  "componentCount_other": "{{count}} компонента",
+  "search": {
+    "title": "Поиск по дизайн-системе",
+    "placeholder": "Найти компонент или страницу",
+    "all": "Все страницы",
+    "found": "Найдено",
+    "none": "Ничего не найдено: «{{query}}»",
+    "go": "Enter открыть"
+  },
+  "options": {
+    "name": "Имя",
+    "type": "Тип",
+    "preset": "По умолчанию",
+    "required": "обязательно",
+    "presetIs": "По умолчанию:"
+  },
+  "shows": {
+    "variants": "Варианты",
+    "sizes": "Размеры",
+    "icon": "Со значком",
+    "disabled": "Недоступна"
+  },
+  "paletteNote": "Нажмите на цвет, чтобы скопировать его.",
+  "rolesNote": "Назначение каждого цвета днём и ночью. На экранах используйте назначение, а не цвет палитры.",
+  "copyColour": "Скопировать {{name}}",
+  "day": "День",
+  "night": "Ночь",
+  "roleGroups": {
+    "app": "Приложение",
+    "paints": "Краски",
+    "notation": "Ноты и руки",
+    "keys": "Клавиши"
+  },
+  "typeSample": "Ноктюрн ми-бемоль мажор",
+  "faces": {
+    "sans": "Instrument Sans",
+    "display": "Iowan Old Style"
+  },
+  "faceUse": {
+    "sans": "Весь интерфейс.",
+    "display": "Названия пьес и обозначения аккордов."
+  },
+  "layersNote": "Самый верхний слой — первый."
 }

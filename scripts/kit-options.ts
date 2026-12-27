@@ -1,0 +1,115 @@
+import { readdirSync } from 'node:fs'
+import ts from 'typescript'
+
+export interface KitOption {
+  readonly name: string
+  readonly type: string
+  readonly required: boolean
+  readonly preset?: string
+}
+
+export interface KitPart {
+  readonly from: string
+  readonly options: readonly KitOption[]
+}
+
+export const KIT_OPTIONS_MODULE = 'virtual:kit-options'
+
+const MUSIC = [
+  'ChordButton.tsx',
+  'ChordText.tsx',
+  'KeyDiagram.tsx',
+  'MiniKeys.tsx',
+  'piano-keyboard/PianoKeyboard.tsx',
+]
+const LONG = 90
+const FORMAT =
+  ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
+
+export function kitOptions(root: string): Record<string, KitPart> {
+  const kit = `${root}packages/ui/src/`
+  const music = `${root}src/shared/ui/`
+  const entries = [
+    `${kit}index.ts`,
+    ...readdirSync(`${kit}primitives`).map((file) => `${kit}primitives/${file}`),
+    ...MUSIC.map((file) => music + file),
+  ]
+  const config: { config?: { compilerOptions?: object } } = ts.readConfigFile(
+    `${root}tsconfig.app.json`,
+    (path) => ts.sys.readFile(path),
+  )
+  const { options } = ts.convertCompilerOptionsFromJson(config.config?.compilerOptions, root)
+  const program = ts.createProgram(entries, { ...options, noEmit: true })
+  const checker = program.getTypeChecker()
+  const ours = (symbol: ts.Symbol) =>
+    symbol.declarations?.some(({ parent }) => {
+      const { fileName } = parent.getSourceFile()
+      return fileName.startsWith(kit) || fileName.startsWith(music)
+    }) ?? false
+
+  function typeOf(symbol: ts.Symbol, at: ts.Node): string {
+    const own = symbol.valueDeclaration
+    const source = own && ts.isPropertySignature(own) ? own.type?.getText() : undefined
+    const type = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(symbol, at))
+    const full = checker.typeToString(type, at, FORMAT).replaceAll('"', "'")
+    const text = full.length > LONG || /=>|<|\{|bigint/.test(full) ? (source ?? full) : full
+    return text
+      .replace(/\s+/g, ' ')
+      .replace(/( \| (undefined|null))+$/, '')
+      .trim()
+  }
+
+  function presetsOf(declaration: ts.Node): Map<string, string> {
+    const first = ts.isFunctionLike(declaration) ? declaration.parameters[0]?.name : undefined
+    if (!first || !ts.isObjectBindingPattern(first)) return new Map()
+    return new Map(
+      first.elements.flatMap(({ initializer, name, propertyName }): [string, string][] =>
+        initializer ? [[(propertyName ?? name).getText(), initializer.getText()]] : [],
+      ),
+    )
+  }
+
+  function optionsOf(symbol: ts.Symbol): readonly KitOption[] {
+    const real = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+    const at = real.valueDeclaration
+    if (!at || !ours(real)) return []
+    const call = checker.getTypeOfSymbolAtLocation(real, at).getCallSignatures().at(-1)
+    const first = call?.getParameters()[0]
+    if (!first) return []
+    const presets = presetsOf(call.declaration ?? at)
+    const type = checker.getTypeOfSymbolAtLocation(first, at)
+    const found = new Map<string, { types: Set<string>; required: boolean }>()
+    for (const part of type.isUnion() ? type.types : [type])
+      for (const each of checker.getPropertiesOfType(part).filter(ours)) {
+        const known = found.get(each.name) ?? { types: new Set<string>(), required: true }
+        const written = typeOf(each, at)
+        if (written !== 'undefined' && written !== 'never') known.types.add(written)
+        if (each.flags & ts.SymbolFlags.Optional) known.required = false
+        found.set(each.name, known)
+      }
+    return [...found].map(([name, { types, required }]) => {
+      const preset = presets.get(name)
+      const option = { name, type: [...types].join(' | '), required }
+      return preset === undefined ? option : { ...option, preset }
+    })
+  }
+
+  const fromOf = (file: string) => {
+    if (file.startsWith(music)) return '@/shared/ui'
+    const primitive = /primitives\/(.+)\.tsx?$/.exec(file)?.[1]
+    return primitive ? `@piano/ui/primitives/${primitive}` : '@piano/ui'
+  }
+
+  return Object.fromEntries(
+    entries.toReversed().flatMap((file) => {
+      const source = program.getSourceFile(file)
+      const module = source && checker.getSymbolAtLocation(source)
+      return (module ? checker.getExportsOfModule(module) : [])
+        .filter(({ name }) => /^[A-Z]/.test(name) && name !== name.toUpperCase())
+        .map((symbol): [string, KitPart] => [
+          symbol.name,
+          { from: fromOf(file), options: optionsOf(symbol) },
+        ])
+    }),
+  )
+}

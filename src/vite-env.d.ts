@@ -15,3 +15,21 @@ declare module 'virtual:lesson-texts' {
   const rows: unknown
   export default rows
 }
+
+declare module 'virtual:kit-options' {
+  const parts: Readonly<
+    Record<
+      string,
+      {
+        readonly from: string
+        readonly options: readonly {
+          readonly name: string
+          readonly type: string
+          readonly required: boolean
+          readonly preset?: string
+        }[]
+      }
+    >
+  >
+  export default parts
+}

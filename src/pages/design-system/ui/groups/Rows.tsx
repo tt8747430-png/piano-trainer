@@ -7,7 +7,7 @@ export function Rows() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="Group" about={t('about.Group')}>
+      <Specimen name="Group">
         <Show wide>
           <Group title={t('words.practice')} footnote={t('words.titleNote')}>
             <Row title={t('words.song')} icon={Music} paint="sand" onClick={() => undefined} />
@@ -15,7 +15,7 @@ export function Rows() {
           </Group>
         </Show>
       </Specimen>
-      <Specimen name="Row" about={t('about.Row')}>
+      <Specimen name="Row">
         <Show wide>
           <Group>
             <Row
@@ -49,12 +49,12 @@ export function Rows() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="LoadingRows" about={t('about.LoadingRows')}>
+      <Specimen name="LoadingRows">
         <Show wide>
           <LoadingRows label={t('words.song')} />
         </Show>
       </Specimen>
-      <Specimen name="Said" about={t('about.Said')}>
+      <Specimen name="Said">
         <Show wide>
           <Said icon={Inbox} title={t('words.empty')} description={t('words.titleNote')} />
         </Show>

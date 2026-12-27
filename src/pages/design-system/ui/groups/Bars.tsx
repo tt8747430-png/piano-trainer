@@ -19,7 +19,7 @@ export function Bars() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="Rail" about={t('about.Rail')}>
+      <Specimen name="Rail">
         <Live start={OPEN} wide>
           {(panel, set) => (
             <div className="flex h-72 border border-hairline">
@@ -51,7 +51,7 @@ export function Bars() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="SelectDock" about={t('about.SelectDock')}>
+      <Specimen name="SelectDock">
         <Show wide>
           <SelectDock inSheet label={t('words.actions')}>
             <SelectAct label={t('words.add')} icon={FolderPlus} />
@@ -60,7 +60,7 @@ export function Bars() {
           </SelectDock>
         </Show>
       </Specimen>
-      <Specimen name="FloatingBar" about={t('about.FloatingBar')}>
+      <Specimen name="FloatingBar">
         <Show wide>
           <FloatingBar label={t('words.practice')}>
             <RoundButton label={t('words.listen')} icon={Play} variant="ghost" />
@@ -68,13 +68,13 @@ export function Bars() {
           </FloatingBar>
         </Show>
       </Specimen>
-      <Specimen name="Fab" about={t('about.Fab')}>
+      <Specimen name="Fab">
         <Show>
           <Fab label={t('words.add')} icon={Plus} />
           <Fab label={t('words.practise')} icon={Play} extended />
         </Show>
       </Specimen>
-      <Specimen name="FabLink" about={t('about.FabLink')}>
+      <Specimen name="FabLink">
         <Show>
           <FabLink label={t('words.practise')} icon={Play} extended href="#FabLink" />
         </Show>

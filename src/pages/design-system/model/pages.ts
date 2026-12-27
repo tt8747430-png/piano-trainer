@@ -1,7 +1,10 @@
-export const PAGES = {
+export const FOUNDATIONS = {
   colours: ['palette', 'roles'],
   type: ['sizes', 'faces'],
-  shape: ['corners', 'layers'],
+  shape: ['corners', 'shadows', 'layers'],
+} as const
+
+export const GROUPS = {
   buttons: [
     'Button',
     'ButtonLink',
@@ -74,17 +77,37 @@ export const PAGES = {
   bars: ['Rail', 'SelectDock', 'FloatingBar', 'Fab', 'FabLink'],
 } as const
 
-export type DesignPageId = keyof typeof PAGES
+export type FoundationId = keyof typeof FOUNDATIONS
+export type GroupId = keyof typeof GROUPS
+export type ComponentName = (typeof GROUPS)[GroupId][number]
+export type DesignPageId = FoundationId | ComponentName
 
-export const FIRST_PAGE: DesignPageId = 'colours'
+export const isFoundation = (value: string): value is FoundationId =>
+  Object.hasOwn(FOUNDATIONS, value)
+const isGroup = (value: string): value is GroupId => Object.hasOwn(GROUPS, value)
 
-export const isDesignPage = (value: string): value is DesignPageId => Object.hasOwn(PAGES, value)
+export const FOUNDATION_IDS = Object.keys(FOUNDATIONS).filter(isFoundation)
+export const GROUP_IDS = Object.keys(GROUPS).filter(isGroup)
 
-export const PAGE_IDS = Object.keys(PAGES).filter(isDesignPage)
+const GROUP_OF: ReadonlyMap<string, GroupId> = new Map(
+  GROUP_IDS.flatMap((group) =>
+    GROUPS[group].map((name): [ComponentName, GroupId] => [name, group]),
+  ),
+)
 
-const FOUNDATIONS: ReadonlySet<DesignPageId> = new Set(['colours', 'type', 'shape'])
+export const COMPONENTS: readonly ComponentName[] = GROUP_IDS.flatMap((group) => [...GROUPS[group]])
 
-export const NAV = {
-  foundations: PAGE_IDS.filter((page) => FOUNDATIONS.has(page)),
-  components: PAGE_IDS.filter((page) => !FOUNDATIONS.has(page)),
-} as const
+export const groupOf = (component: ComponentName): GroupId | undefined => GROUP_OF.get(component)
+
+export const isDesignPage = (value: string): value is DesignPageId =>
+  isFoundation(value) || GROUP_OF.has(value)
+
+const ORDER: readonly DesignPageId[] = [...FOUNDATION_IDS, ...COMPONENTS]
+
+export function neighbours(page: DesignPageId): {
+  readonly before: DesignPageId | undefined
+  readonly after: DesignPageId | undefined
+} {
+  const at = ORDER.indexOf(page)
+  return { before: ORDER[at - 1], after: ORDER[at + 1] }
+}

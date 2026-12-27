@@ -11,7 +11,7 @@ export function Lists() {
   const nothing = () => undefined
   return (
     <>
-      <Specimen name="RowGroups" about={t('about.RowGroups')}>
+      <Specimen name="RowGroups">
         <Live start={ORDER} wide>
           {(order: readonly Item[], set) => (
             <RowGroups
@@ -33,33 +33,35 @@ export function Lists() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="SwipeRow" about={t('about.SwipeRow')}>
+      <Specimen name="SwipeRow">
         <Show wide>
-          <SwipeRow
-            leading={[
-              {
-                id: 'love',
-                icon: Heart,
-                label: t('words.favourite'),
-                paint: 'grass',
-                onAction: nothing,
-              },
-            ]}
-            trailing={[
-              {
-                id: 'archive',
-                icon: Archive,
-                label: t('words.archive'),
-                paint: 'sand',
-                onAction: nothing,
-              },
-            ]}
-          >
-            <Row title={t('words.song')} detail={t('words.composer')} onClick={nothing} />
-          </SwipeRow>
+          <Group label={t('words.practice')}>
+            <SwipeRow
+              leading={[
+                {
+                  id: 'love',
+                  icon: Heart,
+                  label: t('words.favourite'),
+                  paint: 'grass',
+                  onAction: nothing,
+                },
+              ]}
+              trailing={[
+                {
+                  id: 'archive',
+                  icon: Archive,
+                  label: t('words.archive'),
+                  paint: 'sand',
+                  onAction: nothing,
+                },
+              ]}
+            >
+              <Row title={t('words.song')} detail={t('words.composer')} onClick={nothing} />
+            </SwipeRow>
+          </Group>
         </Show>
       </Specimen>
-      <Specimen name="Listbox" about={t('about.Listbox')}>
+      <Specimen name="Listbox">
         <Show wide>
           <Listbox
             label={t('words.practice')}
@@ -76,7 +78,7 @@ export function Lists() {
           />
         </Show>
       </Specimen>
-      <Specimen name="AddRow" about={t('about.AddRow')}>
+      <Specimen name="AddRow">
         <Show wide>
           <Group label={t('words.practice')}>
             <AddRow
@@ -89,7 +91,7 @@ export function Lists() {
           </Group>
         </Show>
       </Specimen>
-      <Specimen name="FoldSection" about={t('about.FoldSection')}>
+      <Specimen name="FoldSection">
         <Live start={true} wide>
           {(open, set) => (
             <FoldSection title={t('words.notes')} open={open} onOpen={set}>
@@ -98,7 +100,7 @@ export function Lists() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="ShowAll" about={t('about.ShowAll')}>
+      <Specimen name="ShowAll">
         <Show>
           <ShowAll label={t('words.show')} onClick={nothing} />
         </Show>

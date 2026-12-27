@@ -20,7 +20,7 @@ export function Filters() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="FilterSheet" about={t('about.FilterSheet')}>
+      <Specimen name="FilterSheet">
         <Live start={CHOSEN}>
           {(on, set) => (
             <FilterSheet
@@ -49,7 +49,7 @@ export function Filters() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="FilterChips" about={t('about.FilterChips')}>
+      <Specimen name="FilterChips">
         <Live start={LEVELS}>
           {(on: readonly Level[], set) => (
             <FilterChips
@@ -62,7 +62,7 @@ export function Filters() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="FilteredNotice" about={t('about.FilteredNotice')}>
+      <Specimen name="FilteredNotice">
         <Show wide>
           <FilteredNotice shown={4} hidden={20} onClear={() => undefined} />
         </Show>

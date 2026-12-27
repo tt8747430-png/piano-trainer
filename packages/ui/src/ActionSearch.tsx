@@ -14,6 +14,15 @@ export interface SearchedAction {
   readonly run: () => void
 }
 
+export interface SearchWords {
+  readonly title: string
+  readonly placeholder: string
+  readonly all: string
+  readonly found: string
+  readonly none: (query: string) => string
+  readonly go: string
+}
+
 interface ActionGroup {
   readonly value: string
   readonly items: readonly SearchedAction[]
@@ -24,18 +33,28 @@ export function ActionSearch({
   onOpenChange,
   actions,
   more = [],
+  words,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   actions: readonly SearchedAction[]
   more?: readonly SearchedAction[]
+  words?: SearchWords
 }) {
   const { t } = useTranslation('common')
   const [query, setQuery] = useState('')
+  const said: SearchWords = words ?? {
+    title: t('actionSearch.title'),
+    placeholder: t('actionSearch.placeholder'),
+    all: t('actionSearch.suggested'),
+    found: t('actionSearch.found'),
+    none: (missing) => t('actionSearch.none', { query: missing }),
+    go: t('actionSearch.do'),
+  }
   const first = actions.filter((action) => matchesQuery([action.label], query))
   const rest = more.filter((action) => matchesQuery([action.label], query))
   const groups: ActionGroup[] = [
-    { value: query.trim() ? t('actionSearch.found') : t('actionSearch.suggested'), items: first },
+    { value: query.trim() ? said.found : said.all, items: first },
     { value: t('actionSearch.shortcuts'), items: rest },
   ].filter((group) => group.items.length > 0)
   const close = (next: boolean) => {
@@ -52,8 +71,8 @@ export function ActionSearch({
         showCloseButton={false}
         className="top-50 flex -translate-y-0 flex-col gap-0 overflow-hidden rounded-sheet bg-card p-0 text-base text-foreground shadow-[0_0_0_1px_var(--color-border),var(--elevation-2)] ring-0 sm:max-w-146"
       >
-        <DialogTitle className="sr-only">{t('actionSearch.title')}</DialogTitle>
-        <DialogDescription className="sr-only">{t('actionSearch.title')}</DialogDescription>
+        <DialogTitle className="sr-only">{said.title}</DialogTitle>
+        <DialogDescription className="sr-only">{said.title}</DialogDescription>
         <Autocomplete.Root
           inline
           open
@@ -69,8 +88,8 @@ export function ActionSearch({
             <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
             <Autocomplete.Input
               type="search"
-              aria-label={t('actionSearch.title')}
-              placeholder={t('actionSearch.placeholder')}
+              aria-label={said.title}
+              placeholder={said.placeholder}
               enterKeyHint="search"
               autoCapitalize="off"
               spellCheck={false}
@@ -78,7 +97,7 @@ export function ActionSearch({
             />
           </label>
           <Autocomplete.List
-            aria-label={t('actionSearch.title')}
+            aria-label={said.title}
             className="flex max-h-[min(28rem,55dvh)] flex-col overflow-y-auto overscroll-contain px-2 pt-2 pb-3"
           >
             {(group: ActionGroup, g: number) => (
@@ -115,12 +134,12 @@ export function ActionSearch({
             )}
           </Autocomplete.List>
           <Autocomplete.Empty className="px-5 py-3 text-subhead text-muted-foreground empty:hidden">
-            {t('actionSearch.none', { query: query.trim() })}
+            {said.none(query.trim())}
           </Autocomplete.Empty>
         </Autocomplete.Root>
         <div className="flex h-11 shrink-0 items-center gap-4 px-5 text-footnote text-muted-foreground line-t">
           <span>{t('actionSearch.choose')}</span>
-          <span>{t('actionSearch.do')}</span>
+          <span>{said.go}</span>
           <span>{t('actionSearch.close')}</span>
         </div>
       </DialogContent>

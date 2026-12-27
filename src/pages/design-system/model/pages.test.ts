@@ -1,6 +1,6 @@
 import * as kit from '@piano/ui'
 import { expect, it } from 'vitest'
-import { PAGES } from './pages'
+import { GROUPS, neighbours } from './pages'
 
 const PARTS: Readonly<Record<string, string>> = {
   Confirmer: 'mounted once by the app, asks through ConfirmDialog',
@@ -32,7 +32,15 @@ const PARTS: Readonly<Record<string, string>> = {
 }
 
 it('shows every component of the kit', () => {
-  const shown = new Set<string>(Object.values(PAGES).flat())
+  const shown = new Set<string>(Object.values(GROUPS).flat())
   const components = Object.keys(kit).filter((name) => /^[A-Z][a-z]/.test(name))
   expect(components.filter((name) => !shown.has(name) && !(name in PARTS))).toEqual([])
+})
+
+it.each([
+  ['colours', undefined, 'type'],
+  ['shape', 'type', 'Button'],
+  ['FabLink', 'Fab', undefined],
+] as const)('leads from %s to its neighbours', (page, before, after) => {
+  expect(neighbours(page)).toEqual({ before, after })
 })

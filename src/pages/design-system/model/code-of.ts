@@ -8,7 +8,7 @@ import * as slider from '@piano/ui/primitives/slider'
 import * as switches from '@piano/ui/primitives/switch'
 import * as textarea from '@piano/ui/primitives/textarea'
 import * as toggle from '@piano/ui/primitives/toggle'
-import { Children, isValidElement, type ReactElement, type ReactNode } from 'react'
+import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { isRecord } from '@/shared/lib'
 import * as music from '@/shared/ui'
 
@@ -34,20 +34,21 @@ const NAMES = new Map<unknown, string>(
 
 const indented = (text: string) => text.replace(/^(?=.)/gm, '  ')
 
-function nameOf(type: unknown): string {
+function nameOf(type: unknown, unnamed = 'Component'): string {
+  if (type === Fragment) return ''
   if (typeof type === 'string') return type
   const named =
     (typeof type === 'object' || typeof type === 'function') && type && 'displayName' in type
       ? type.displayName
       : undefined
-  return NAMES.get(type) ?? (typeof named === 'string' ? named : 'Component')
+  return NAMES.get(type) ?? (typeof named === 'string' ? named : unnamed)
 }
 
 function valueCode(name: string, value: unknown): string {
   if (typeof value === 'string') return `'${value.replaceAll("'", "\\'")}'`
   if (isValidElement(value)) return codeOf(value)
   if (typeof value === 'function')
-    return NAMES.get(value) ?? (name.startsWith('on') ? name : nameOf(value))
+    return name.startsWith('on') ? (NAMES.get(value) ?? name) : nameOf(value, name)
   if (Array.isArray(value)) return `[${value.map((each) => valueCode(name, each)).join(', ')}]`
   if (isRecord(value)) {
     if ('$$typeof' in value) return nameOf(value)

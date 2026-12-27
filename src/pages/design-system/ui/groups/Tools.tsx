@@ -8,10 +8,10 @@ export function Tools() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="Toolbar" about={t('about.Toolbar')}>
+      <Specimen name="Toolbar">
         <Live start={true}>
           {(looped, set) => (
-            <Toolbar label={t('words.practice')} className="flex">
+            <Toolbar label={t('words.practice')} className="grid grid-cols-[3rem_3rem]">
               <ToolKey label={t('words.loop')} pressed={looped} onClick={() => set(!looped)}>
                 <Repeat aria-hidden className="size-5" />
               </ToolKey>
@@ -22,16 +22,21 @@ export function Tools() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="ToolKey" about={t('about.ToolKey')}>
+      <Specimen name="ToolKey">
         <Live start={false}>
           {(looped, set) => (
-            <ToolKey label={t('words.loop')} pressed={looped} onClick={() => set(!looped)}>
+            <ToolKey
+              className="w-12"
+              label={t('words.loop')}
+              pressed={looped}
+              onClick={() => set(!looped)}
+            >
               <Repeat aria-hidden className="size-5" />
             </ToolKey>
           )}
         </Live>
       </Specimen>
-      <Specimen name="Toggle" about={t('about.Toggle')}>
+      <Specimen name="Toggle">
         <Live start={true}>
           {(on, set) => (
             <Toggle pressed={on} onPressedChange={set}>
@@ -40,7 +45,7 @@ export function Tools() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="ResizeGrip" about={t('about.ResizeGrip')}>
+      <Specimen name="ResizeGrip">
         <Live start={240}>
           {(width, set) => (
             <div className="flex h-24 border border-hairline" style={{ width }}>
@@ -57,7 +62,7 @@ export function Tools() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="DragHandle" about={t('about.DragHandle')}>
+      <Specimen name="DragHandle">
         <Show>
           <DragHandle label={t('words.move')} />
         </Show>

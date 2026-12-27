@@ -17,6 +17,7 @@ import {
 } from './src/shared/api/audio/sample-files.ts'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './src/entities/settings/model/saved-as.ts'
 import { reloadOnStaleCode } from './src/app/stale-code.ts'
+import { KIT_OPTIONS_MODULE, kitOptions } from './scripts/kit-options.ts'
 import { ownFrame } from './src/shared/lib/testing/own-frame.ts'
 import { THEME_ATTRIBUTE, THEME_COLORS } from './src/shared/config/theme-colors.ts'
 import {
@@ -204,6 +205,17 @@ function contentSnapshot(): Plugin {
   }
 }
 
+function kitOptionsModule(): Plugin {
+  return {
+    name: 'kit-options',
+    resolveId: (id) => (id === KIT_OPTIONS_MODULE ? `\0${id}` : undefined),
+    load: (id) =>
+      id === `\0${KIT_OPTIONS_MODULE}`
+        ? `export default ${JSON.stringify(kitOptions(fromRoot('./')))}`
+        : undefined,
+  }
+}
+
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const PIANO_SAMPLES = `${SAMPLES_BASE}${SAMPLE_SETS.piano}/`
 const CHOSEN_SAMPLES = CHOSEN_SAMPLE_SETS.map((set) => `${SAMPLES_BASE}${set}/`)
@@ -250,6 +262,7 @@ export default defineConfig({
   },
   plugins: [
     requireBackendEnv(),
+    kitOptionsModule(),
     contentSnapshot(),
     react(),
     tailwindcss(),

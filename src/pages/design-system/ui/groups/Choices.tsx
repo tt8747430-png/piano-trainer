@@ -14,7 +14,7 @@ export function Choices() {
   const hands = HANDS.map((value) => ({ value, label: t(`hands.${value}`) }))
   return (
     <>
-      <Specimen name="Choice" about={t('about.Choice')}>
+      <Specimen name="Choice">
         {(['segmented', 'chips', 'tiles', 'rows'] as const).map((look) => (
           <Live key={look} start={FIRST} wide>
             {(value, set) => (
@@ -30,28 +30,28 @@ export function Choices() {
           </Live>
         ))}
       </Specimen>
-      <Specimen name="Picker" about={t('about.Picker')}>
+      <Specimen name="Picker">
         <Live start={FIRST}>
           {(value, set) => (
             <Picker label={t('words.hands')} options={hands} value={value} onChange={set} />
           )}
         </Live>
       </Specimen>
-      <Specimen name="Switch" about={t('about.Switch')}>
+      <Specimen name="Switch">
         <Live start={true}>
           {(on, set) => (
             <Switch aria-label={t('words.countIn')} checked={on} onCheckedChange={set} />
           )}
         </Live>
       </Specimen>
-      <Specimen name="Checkbox" about={t('about.Checkbox')}>
+      <Specimen name="Checkbox">
         <Live start={true}>
           {(on, set) => (
             <Checkbox aria-label={t('words.countIn')} checked={on} onCheckedChange={set} />
           )}
         </Live>
       </Specimen>
-      <Specimen name="Slider" about={t('about.Slider')}>
+      <Specimen name="Slider">
         <Live start={70}>
           {(value, set) => (
             <Slider
@@ -65,14 +65,14 @@ export function Choices() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="Stepper" about={t('about.Stepper')}>
+      <Specimen name="Stepper">
         <Live start={4}>
           {(value, set) => (
             <Stepper label={t('words.bars')} value={value} min={1} max={16} onChange={set} />
           )}
         </Live>
       </Specimen>
-      <Specimen name="NumberEntry" about={t('about.NumberEntry')}>
+      <Specimen name="NumberEntry">
         <Live start={96}>
           {(value, set) => (
             <NumberEntry
@@ -87,7 +87,7 @@ export function Choices() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="PickerList" about={t('about.PickerList')}>
+      <Specimen name="PickerList">
         <Live start={FIRST} wide>
           {(value, set) => (
             <PickerList

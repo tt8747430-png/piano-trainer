@@ -28,36 +28,36 @@ export function Menus() {
   const sorts = SORTS.map((value) => ({ value, label: t(`sorts.${value}`) }))
   return (
     <>
-      <Specimen name="ActionMenu" about={t('about.ActionMenu')}>
+      <Specimen name="ActionMenu">
         <Show>
           <ActionMenu label={t('words.song')} trigger={t('words.actions')} actions={actions} />
         </Show>
       </Specimen>
-      <Specimen name="MoreMenu" about={t('about.MoreMenu')}>
+      <Specimen name="MoreMenu">
         <Show>
           <MoreMenu actions={actions} />
         </Show>
       </Specimen>
-      <Specimen name="NewMenu" about={t('about.NewMenu')}>
+      <Specimen name="NewMenu">
         <Show>
           <NewMenu label={t('words.add')} actions={actions.slice(0, 2)} />
         </Show>
       </Specimen>
-      <Specimen name="SortMenu" about={t('about.SortMenu')}>
+      <Specimen name="SortMenu">
         <Live start={FIRST}>
           {(sort, set) => (
             <SortMenu label={t('words.sort')} sort={sort} sorts={sorts} onSort={set} />
           )}
         </Live>
       </Specimen>
-      <Specimen name="CountSort" about={t('about.CountSort')}>
+      <Specimen name="CountSort">
         <Live start={FIRST} wide>
           {(sort, set) => (
             <CountSort count={24} label={t('words.sort')} sort={sort} sorts={sorts} onSort={set} />
           )}
         </Live>
       </Specimen>
-      <Specimen name="ActionSearch" about={t('about.ActionSearch')}>
+      <Specimen name="ActionSearch">
         <Live start={false}>
           {(open, set) => (
             <>
@@ -78,7 +78,7 @@ export function Menus() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="PanelPopover" about={t('about.PanelPopover')}>
+      <Specimen name="PanelPopover">
         <Live start={false}>
           {(open, set) => (
             <PanelPopover
@@ -93,7 +93,7 @@ export function Menus() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="InfoTip" about={t('about.InfoTip')}>
+      <Specimen name="InfoTip">
         <Show>
           <InfoTip name={t('words.countIn')}>{t('words.countInHelp')}</InfoTip>
         </Show>

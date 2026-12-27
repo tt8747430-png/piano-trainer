@@ -19,42 +19,66 @@ export function Buttons() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="Button" about={t('about.Button')}>
-        <Show>
+      <Specimen name="Button">
+        <Show title={t('shows.variants')}>
           <Button>{t('words.practise')}</Button>
           <Button variant="outline">{t('words.listen')}</Button>
+          <Button variant="secondary">{t('words.open')}</Button>
+          <Button variant="soft">{t('words.edit')}</Button>
           <Button variant="quiet">{t('words.skip')}</Button>
           <Button variant="ghost">{t('words.cancel')}</Button>
+          <Button variant="link">{t('words.show')}</Button>
           <Button variant="destructive">{t('words.delete')}</Button>
-          <Button size="lg">
+        </Show>
+        <Show title={t('shows.sizes')}>
+          <Button>{t('words.practise')}</Button>
+          <Button size="lg">{t('words.practise')}</Button>
+          <Button size="icon" aria-label={t('words.add')}>
+            <Plus aria-hidden />
+          </Button>
+          <Button size="icon-lg" aria-label={t('words.add')}>
+            <Plus aria-hidden />
+          </Button>
+        </Show>
+        <Show title={t('shows.icon')}>
+          <Button>
             <Play data-icon="inline-start" aria-hidden />
             {t('words.practise')}
           </Button>
+          <Button variant="outline">
+            <Plus data-icon="inline-start" aria-hidden />
+            {t('words.add')}
+          </Button>
+        </Show>
+        <Show title={t('shows.disabled')}>
           <Button disabled>{t('words.practise')}</Button>
+          <Button variant="outline" disabled>
+            {t('words.listen')}
+          </Button>
         </Show>
       </Specimen>
-      <Specimen name="ButtonLink" about={t('about.ButtonLink')}>
+      <Specimen name="ButtonLink">
         <Show>
           <ButtonLink variant="outline" href="#ButtonLink">
             {t('words.song')}
           </ButtonLink>
         </Show>
       </Specimen>
-      <Specimen name="RoundButton" about={t('about.RoundButton')}>
+      <Specimen name="RoundButton">
         <Show>
           <RoundButton label={t('words.search')} icon={Search} />
           <RoundButton label={t('words.add')} icon={Plus} />
           <RoundButton label={t('words.settings')} icon={Settings} disabled />
         </Show>
       </Specimen>
-      <Specimen name="PlayButton" about={t('about.PlayButton')}>
+      <Specimen name="PlayButton">
         <Live start={false}>
           {(playing, set) => (
             <PlayButton label={t('words.listen')} playing={playing} onClick={() => set(!playing)} />
           )}
         </Live>
       </Specimen>
-      <Specimen name="PlayToggle" about={t('about.PlayToggle')}>
+      <Specimen name="PlayToggle">
         <Live start={false}>
           {(playing, set) => (
             <PlayToggle playing={playing} onClick={() => set(!playing)}>
@@ -63,7 +87,7 @@ export function Buttons() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="HeartToggle" about={t('about.HeartToggle')}>
+      <Specimen name="HeartToggle">
         <Live start={true}>
           {(loved, set) => (
             <HeartToggle
@@ -74,17 +98,17 @@ export function Buttons() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="RoundLink" about={t('about.RoundLink')}>
+      <Specimen name="RoundLink">
         <Show>
           <RoundLink label={t('words.settings')} icon={Settings} render={<a href="#RoundLink" />} />
         </Show>
       </Specimen>
-      <Specimen name="WideLink" about={t('about.WideLink')}>
+      <Specimen name="WideLink">
         <Show wide>
           <WideLink label={t('words.practise')} render={<a href="#WideLink" />} />
         </Show>
       </Specimen>
-      <Specimen name="HeadingAction" about={t('about.HeadingAction')}>
+      <Specimen name="HeadingAction">
         <Show wide>
           <Group
             title={t('words.practice')}
