@@ -7,7 +7,7 @@ import type { StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Column, type ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
 import { DragHandle } from './DragHandle'
-import { isTap, tapThrough } from '../model/tap-through'
+import { isTap, tapUnder } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
 
 const TIP = 20
@@ -127,7 +127,7 @@ export function StemTips({
       event,
       (moved) => setPen({ from, ...at(moved) }),
       (ended) => {
-        if (isTap({ clientX: x, clientY: y }, ended)) return tapThrough(ended)
+        if (isTap({ clientX: x, clientY: y }, ended)) return tapUnder(ended)
         const end = at(ended)
         const beamed = tips
           .filter((other) => other.staff === from.staff && other.tip.beam === from.tip.beam)

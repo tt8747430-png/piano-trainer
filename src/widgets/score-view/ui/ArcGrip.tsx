@@ -7,7 +7,7 @@ import type { Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
-import { isTap, tapThrough } from '../model/tap-through'
+import { isTap, tapUnder } from '../model/tap-through'
 import { HandleShape } from './DragHandle'
 import { useScoreDrag } from '../model/use-score-drag'
 
@@ -56,7 +56,7 @@ export function ArcGrip({
       event,
       (moved) => setPen(at(moved)),
       (ended) => {
-        if (isTap({ clientX: x, clientY: y }, ended)) return tapThrough(ended)
+        if (isTap({ clientX: x, clientY: y }, ended)) return tapUnder(ended)
         const drop = at(ended)
         const onto = heads
           .filter((head) => head.tick !== caret)

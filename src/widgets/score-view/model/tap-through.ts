@@ -36,3 +36,25 @@ export function tapThrough(tap: Tap): void {
       }),
     )
 }
+
+const SIGNS = [
+  'mark-target',
+  'chord-target',
+  'rest-target',
+  'tuplet-target',
+  'syllable-target',
+  'bar-mark-target',
+  'barline-target',
+]
+  .map((slot) => `[data-slot=${slot}]`)
+  .join(',')
+
+export function tapUnder(ended: PointerEvent): void {
+  const sign = document
+    .elementsFromPoint(ended.clientX, ended.clientY)
+    .find((element) => element.matches(SIGNS))
+  if (!sign) return tapThrough(ended)
+  sign.dispatchEvent(new PointerEvent('pointerdown', ended))
+  sign.dispatchEvent(new PointerEvent('pointerup', ended))
+  sign.dispatchEvent(new MouseEvent('click', ended))
+}
