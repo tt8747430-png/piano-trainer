@@ -112,6 +112,8 @@
     "rename": "Group name",
     "join": "Join group",
     "joinTitle": "Join {{name}}",
+    "joinGuestTitle": "Sign in to join this group",
+    "joinGuestLine": "You’ve been invited to a group on Piano Trainer. Sign in and you’ll come back here to join it.",
     "joinGone": "This invite link has been turned off or is no longer valid.",
     "joinLink": "Join with a link",
     "joinLinkField": "Invite link",

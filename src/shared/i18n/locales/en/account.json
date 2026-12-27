@@ -326,6 +326,8 @@
   "newPassword": {
     "title": "New password",
     "submit": "Save password",
+    "needsLink": "To choose a new password, open the link we send to your email.",
+    "getLink": "Get a link",
     "saved": "Your new password is saved."
   },
   "callback": {

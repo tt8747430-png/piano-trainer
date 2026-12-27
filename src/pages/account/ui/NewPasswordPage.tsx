@@ -1,16 +1,17 @@
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { FormField } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button, buttonVariants } from '@/shared/ui/primitives/button'
 import { passwordProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 
 export function NewPasswordPage() {
   const { t } = useTranslation('account')
-  const { auth } = useAccount()
+  const { account, auth, ready } = useAccount()
   const online = useOnline()
   const [password, setPassword] = useState('')
   const [invalid, setInvalid] = useState(false)
@@ -24,6 +25,16 @@ export function NewPasswordPage() {
     send: () => auth.updatePassword(password),
     done: () => setSaved(true),
   })
+  if (!ready) return <AccountScreen title={t('newPassword.title')}>{null}</AccountScreen>
+  if (!account)
+    return (
+      <AccountScreen title={t('newPassword.title')}>
+        <p>{t('newPassword.needsLink')}</p>
+        <Link to="/account/forgot" replace className={buttonVariants({ size: 'lg' })}>
+          {t('newPassword.getLink')}
+        </Link>
+      </AccountScreen>
+    )
   return (
     <AccountScreen title={t('newPassword.title')}>
       {saved ? (

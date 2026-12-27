@@ -62,8 +62,8 @@ export function JoinGroupPage() {
       {shown.kind === 'guest' ? (
         <Said
           icon={UserRound}
-          title={t('groups.guestTitle')}
-          description={t('groups.guestLine')}
+          title={t('groups.joinGuestTitle')}
+          description={t('groups.joinGuestLine')}
           primary
           action={
             <ButtonLink render={<Link to="/account/sign-in" />}>{t('groups.signIn')}</ButtonLink>

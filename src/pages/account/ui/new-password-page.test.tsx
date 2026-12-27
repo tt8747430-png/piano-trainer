@@ -1,0 +1,49 @@
+import '@/styles/index.css'
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import { expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import { allLocalesReady } from '@/shared/i18n'
+import { UpProvider } from '@/shared/lib'
+import { SignedIn } from '@/shared/lib/account/testing/signed-in'
+import { SignedOut } from '@/shared/lib/account/testing/signed-out'
+import { NewPasswordPage } from './NewPasswordPage'
+
+await allLocalesReady()
+
+async function open(Account: (props: { children: ReactNode }) => ReactNode) {
+  const root = createRootRoute({
+    component: () => (
+      <UpProvider findUp={() => ({ to: '/' })}>
+        <NewPasswordPage />
+      </UpProvider>
+    ),
+  })
+  const router = createRouter({
+    routeTree: root,
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  await render(
+    <Account>
+      <RouterProvider router={router} />
+    </Account>,
+  )
+}
+
+it('asks for a reset link when the page was opened without one', async () => {
+  await open(SignedOut)
+  await expect.element(page.getByRole('link', { name: 'Get a link' })).toBeVisible()
+  expect(page.getByLabelText('Password').elements()).toHaveLength(0)
+})
+
+it('takes the new password once the link has signed the learner in', async () => {
+  await open(SignedIn)
+  await expect.element(page.getByLabelText('Password')).toBeVisible()
+  expect(page.getByRole('link', { name: 'Get a link' }).elements()).toHaveLength(0)
+})
