@@ -656,6 +656,7 @@
   "stop": "Стоп",
   "transport": "Воспроизведение",
   "playThese": "Сыграйте {{notes}}",
+  "eachHand": "левой {{left}}, правой {{right}}",
   "right": "Верно",
   "notThat": "Не {{note}}. Сыграйте {{notes}}",
   "octaveLower": "На октаву ниже. Сыграйте {{notes}}",

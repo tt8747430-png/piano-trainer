@@ -2,21 +2,24 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import type { NoteSpeller } from '@/shared/lib/music'
-import type { WaitFeedback } from '../model/wait-feedback'
+import type { NoteSpeller, SpelledNote } from '@/shared/lib/music'
+import type { AskedNotes, WaitFeedback } from '../model/wait-feedback'
 
 function lineOf(feedback: WaitFeedback, t: TFunction<'player'>, spell: NoteSpeller): string {
+  const names = (notes: readonly SpelledNote[]) => notes.map(spell).join(' ')
+  const asked = ([first, right]: AskedNotes) =>
+    right ? t('eachHand', { left: names(first), right: names(right) }) : names(first)
   switch (feedback.kind) {
     case 'play':
-      return t('playThese', { notes: feedback.notes.map(spell).join(' ') })
+      return t('playThese', { notes: asked(feedback.notes) })
     case 'not':
       return t('notThat', {
         note: spell(feedback.note),
-        notes: feedback.notes.map(spell).join(' '),
+        notes: asked(feedback.notes),
       })
     case 'octave':
       return t(feedback.way === 'lower' ? 'octaveLower' : 'octaveHigher', {
-        notes: feedback.notes.map(spell).join(' '),
+        notes: asked(feedback.notes),
       })
     case 'right':
       return t('right')

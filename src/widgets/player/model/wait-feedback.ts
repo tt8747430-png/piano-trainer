@@ -9,18 +9,22 @@ import { WEAK, weakestBars } from '@/entities/take'
 import type { Performance } from '@/shared/lib/arrangement'
 import { pitchClass, type SpelledNote } from '@/shared/lib/music'
 
+export type AskedNotes =
+  | readonly [readonly SpelledNote[]]
+  | readonly [left: readonly SpelledNote[], right: readonly SpelledNote[]]
+
 export type WaitFeedback =
-  | { readonly kind: 'play'; readonly notes: readonly SpelledNote[] }
+  | { readonly kind: 'play'; readonly notes: AskedNotes }
   | { readonly kind: 'right' }
   | {
       readonly kind: 'not'
       readonly note: SpelledNote
-      readonly notes: readonly SpelledNote[]
+      readonly notes: AskedNotes
     }
   | {
       readonly kind: 'octave'
       readonly way: 'lower' | 'higher'
-      readonly notes: readonly SpelledNote[]
+      readonly notes: AskedNotes
     }
   | {
       readonly kind: 'finished'
@@ -30,6 +34,15 @@ export type WaitFeedback =
       readonly pauses: PracticeState['pauses']
       readonly bars: number
     }
+
+const sameName = (a: SpelledNote, b: SpelledNote) =>
+  a.letter === b.letter && a.accidental === b.accidental
+
+const namedOnce = (notes: readonly SpelledNote[]) =>
+  notes.filter((note, at) => notes.findIndex((each) => sameName(each, note)) === at)
+
+const sameNames = (a: readonly SpelledNote[], b: readonly SpelledNote[]) =>
+  a.length === b.length && a.every((note) => b.some((each) => sameName(each, note)))
 
 export function waitFeedback(performance: Performance, state: PracticeState): WaitFeedback | null {
   if (!waitsForNotes(state.mode)) return null
@@ -49,16 +62,19 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
   const played = group.notes
     .flatMap((index) => performance.notes[index] ?? [])
     .filter((note) => practised[note.hand])
-  const spelled = state.expected.map((key) => {
+  const asked = state.expected.map((key) => {
     const written = played.find((note) => note.midi === key)
-    return written ? written.spelled : spellPitchClass(performance, group.chord, pitchClass(key))
+    return {
+      hand: written?.hand,
+      note: written?.spelled ?? spellPitchClass(performance, group.chord, pitchClass(key)),
+    }
   })
-  const notes = spelled.filter(
-    (note, at) =>
-      spelled.findIndex(
-        ({ letter, accidental }) => letter === note.letter && accidental === note.accidental,
-      ) === at,
-  )
+  const left = namedOnce(asked.filter(({ hand }) => hand === 'lh').map(({ note }) => note))
+  const right = namedOnce(asked.filter(({ hand }) => hand !== 'lh').map(({ note }) => note))
+  const notes: AskedNotes =
+    left.length > 0 && right.length > 0 && !sameNames(left, right)
+      ? [left, right]
+      : [left.length > 0 ? left : right]
   if (state.outcome === 'wrong' && state.wrong !== null) {
     const wrong = state.wrong
     const named = state.expected
@@ -72,7 +88,7 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
       notes,
     }
   }
-  return notes.length > 0 ? { kind: 'play', notes } : null
+  return asked.length > 0 ? { kind: 'play', notes } : null
 }
 
 const FULL_FROM = 96

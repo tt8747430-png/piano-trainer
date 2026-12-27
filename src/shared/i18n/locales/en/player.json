@@ -632,6 +632,7 @@
   "stop": "Stop",
   "transport": "Playback",
   "playThese": "Play {{notes}}",
+  "eachHand": "left {{left}}, right {{right}}",
   "right": "Correct",
   "notThat": "Not {{note}}. Play {{notes}}",
   "octaveLower": "An octave lower. Play {{notes}}",
