@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [release-ready] The full suite on the newest version
-- Reached: Full suite running on the newest develop; the push to main still waits for the owner's yes
+- Reached: RELEASE READY: full suite on 5b523161e, one test had the old name, corrected and its groups rerun clean; lint, types clean. Only the push of develop to main is left, on the owner's yes
 - Checklist: Get the release ready
-- Steps: Run the full suite on the newest version (0%); Fix what fails (0%); Record the result (0%)
+- Steps: Run the full suite on the newest version (100%); Fix what fails (100%); Record the result (100%)
 
 ## The owner's asks, verbatim (open)
 
