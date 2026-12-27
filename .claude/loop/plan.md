@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Chords and lyrics by touch in the phone's editor
+- Item: [screens-afresh] The phone editor's menu and its sheets
 - Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. After it on develop, for a later release with its own full suite: click entry at the caret, sidebar marks, whole-row clicks, short chord tooltip, chords in minor keys, Explore's columns, every loading page in its page's shape, the largest text in both languages, the top bar sideways, a double tap at the caret, Play after the last note, real sharps in note names
-- Checklist: Chords and lyrics by touch
-- Steps: Write chords and lyrics by touch (0%); Fix what gets in the way (0%); Write them again (0%)
+- Checklist: Check the phone editor's menu
+- Steps: Open the menu and each of its sheets (0%); Fix what breaks in the menu (0%); Try each menu fix (0%)
 
 ## The owner's asks, verbatim (open)
 
