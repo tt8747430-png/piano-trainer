@@ -15,7 +15,7 @@ export function PanelPopover({
 }: {
   title: string
   open: boolean
-  onOpenChange: (open: boolean) => void
+  onOpenChange: (open: boolean, event: Event, reason?: string) => void
   trigger?: ComponentProps<typeof PopoverTrigger>['render']
   className: string
   band?: boolean
@@ -26,7 +26,10 @@ export function PanelPopover({
 >) {
   useClearsToast(open)
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover
+      open={open}
+      onOpenChange={(next, details) => onOpenChange(next, details.event, details.reason)}
+    >
       {trigger ? <PopoverTrigger render={trigger} /> : null}
       <PopoverContent
         sideOffset={8}

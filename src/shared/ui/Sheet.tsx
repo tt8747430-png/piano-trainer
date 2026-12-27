@@ -114,7 +114,7 @@ export function Sheet({
 }: {
   children?: ReactNode
   open?: boolean
-  onOpenChange?: (open: boolean, event: Event) => void
+  onOpenChange?: (open: boolean, event: Event, reason?: string) => void
   beside?: boolean
   at?: SheetAt
 }) {
@@ -131,7 +131,7 @@ export function Sheet({
     return (
       <Popover
         {...(open === undefined ? {} : { open, modal: 'trap-focus' })}
-        onOpenChange={(next, details) => onOpenChange?.(next, details.event)}
+        onOpenChange={(next, details) => onOpenChange?.(next, details.event, details.reason)}
       >
         <PoppedContext
           value={{
@@ -156,7 +156,7 @@ export function Sheet({
           details.reason === 'focus-out' ||
           (details.reason === 'outside-press' && onControl(details.event))
         if (panel && wide && left) return details.cancel()
-        onOpenChange?.(next, details.event)
+        onOpenChange?.(next, details.event, details.reason)
       }}
     >
       <BesideContext value={panel}>

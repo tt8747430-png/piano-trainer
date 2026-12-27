@@ -1,10 +1,23 @@
 import { useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
-import { useMediaQuery, LAPTOP } from '@/shared/lib'
+import { useHeldWhile, useMediaQuery, LAPTOP } from '@/shared/lib'
 import { PanelPopover, Row, Sheet, SheetContent } from '@/shared/ui'
 
 export interface PickerTools {
   readonly close: () => void
+  readonly keepOnLeave: (keep: () => void) => void
   readonly field: (node: HTMLInputElement | HTMLTextAreaElement | null) => void
+}
+
+const DROPS = new Set(['escape-key', 'close-press'])
+
+function createUnsaved() {
+  let keep: (() => void) | null = null
+  return {
+    set: (next: (() => void) | null) => {
+      keep = next
+    },
+    keep: () => keep?.(),
+  }
 }
 
 type Trigger = (props: ComponentProps<'button'>) => ReactElement
@@ -18,17 +31,27 @@ export function Picker({
   trigger: Trigger
   children: (tools: PickerTools) => ReactNode
 }) {
-  const laptop = useMediaQuery(LAPTOP)
   const [open, setOpen] = useState(false)
+  const laptop = useHeldWhile(open, useMediaQuery(LAPTOP))
+  const [unsaved] = useState(createUnsaved)
   const [field, setField] = useState<HTMLInputElement | HTMLTextAreaElement | null>(null)
-  const tools: PickerTools = { close: () => setOpen(false), field: setField }
+  const tools: PickerTools = {
+    close: () => setOpen(false),
+    keepOnLeave: unsaved.set,
+    field: setField,
+  }
+  const change = (next: boolean, _event: Event, reason = '') => {
+    if (!next && !DROPS.has(reason)) unsaved.keep()
+    unsaved.set(null)
+    setOpen(next)
+  }
   const focus = () => field ?? true
   if (laptop)
     return (
       <PanelPopover
         title={title}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={change}
         trigger={(props) => trigger(props)}
         align="end"
         initialFocus={focus}
@@ -40,7 +63,7 @@ export function Picker({
   return (
     <>
       {trigger({ onClick: () => setOpen(true), 'aria-haspopup': 'dialog' })}
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet open={open} onOpenChange={change}>
         <SheetContent title={title} initialFocus={focus}>
           {open ? children(tools) : null}
         </SheetContent>

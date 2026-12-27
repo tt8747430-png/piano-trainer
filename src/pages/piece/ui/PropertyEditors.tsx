@@ -1,5 +1,5 @@
 import { Plus, Tag, X } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAG_MAX, tagOf } from '@/entities/library'
 import { Button } from '@/shared/ui/primitives/button'
@@ -26,8 +26,12 @@ export function TextEditor({
 }) {
   const { t } = useTranslation('common')
   const [text, setText] = useState(initial)
-  const save = () => {
+  const keep = () => {
     if (text !== initial) onSave(text)
+  }
+  useEffect(() => tools.keepOnLeave(keep))
+  const save = () => {
+    keep()
     tools.close()
   }
   return (
