@@ -107,7 +107,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       performance={performance}
       keys={1}
       place={place}
-      tempoInfo={{ name: t('tempoLadder.label'), text: t('tempoLadder.info') }}
+      tempoInfo={t('tempoInfo')}
       music={
         <SheetMusic
           view={RUN_SHEET}

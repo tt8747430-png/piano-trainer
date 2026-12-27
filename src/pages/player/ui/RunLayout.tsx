@@ -11,7 +11,6 @@ import {
   CountInBeat,
   Docked,
   Group,
-  InfoTip,
   type KeyMark,
   Labelled,
   nameMark,
@@ -74,7 +73,7 @@ export function RunLayout({
   music?: ReactNode
   place?: RunPlace | null
   next?: ReactNode
-  tempoInfo?: { readonly name: string; readonly text: string }
+  tempoInfo?: string
 }) {
   const { t } = useTranslation(['player', 'music', 'common'])
   const laptop = useMediaQuery(LAPTOP)
@@ -280,16 +279,8 @@ export function RunLayout({
             <Group surface="fill">
               <Row
                 as="static"
-                title={
-                  tempoInfo ? (
-                    <span className="inline-flex items-center gap-1">
-                      {t('player:run.tempo')}
-                      <InfoTip name={tempoInfo.name}>{tempoInfo.text}</InfoTip>
-                    </span>
-                  ) : (
-                    t('player:run.tempo')
-                  )
-                }
+                title={t('player:run.tempo')}
+                info={tempoInfo}
                 control={
                   <Stepper
                     label={t('player:run.tempo')}

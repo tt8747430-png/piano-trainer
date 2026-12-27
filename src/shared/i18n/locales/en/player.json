@@ -682,10 +682,7 @@
       "none": "None"
     }
   },
-  "tempoLadder": {
-    "label": "Tempo ladder",
-    "info": "In Wait mode the ladder climbs one rung once four passes in a row are clean, and steps back a rung after a slip. The exercise opens at the tempo you last played it at."
-  },
+  "tempoInfo": "In Wait mode the tempo goes up a step after four clean passes in a row, and down a step after a slip. The exercise opens at the tempo you last played it at.",
   "exercise": {
     "nextKey": "Next key",
     "title": "{{name}}: {{of}}",
