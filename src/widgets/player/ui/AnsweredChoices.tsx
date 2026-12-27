@@ -31,7 +31,7 @@ export function AnsweredChoices({
           <li
             key={value}
             className={cn(
-              'flex min-h-12 items-center justify-center gap-2 rounded-control border bg-card px-5 py-2 text-center text-base font-semibold text-balance narrow-phone:gap-1 narrow-phone:px-1.5 narrow-phone:text-sm',
+              'flex min-h-12 items-center justify-center gap-2 rounded-pill border bg-card px-5 py-2 text-center text-base font-semibold text-balance narrow-phone:gap-1 narrow-phone:px-1.5 narrow-phone:text-sm',
               MARK[mark],
             )}
           >
