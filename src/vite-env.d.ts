@@ -27,6 +27,7 @@ declare module 'virtual:kit-options' {
           readonly type: string
           readonly required: boolean
           readonly preset?: string
+          readonly values?: readonly (string | number)[]
         }[]
       }
     >

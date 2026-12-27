@@ -166,7 +166,7 @@ export function DesignSystemPage() {
         <div key={page} className="min-w-0 overflow-y-auto">
           {page ? <Article page={page} /> : <Overview />}
         </div>
-        {page ? <OnThisPage key={page} page={page} /> : null}
+        {page ? <OnThisPage key={`sections-${page}`} page={page} /> : null}
       </div>
     </div>
   )

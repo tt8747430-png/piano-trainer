@@ -62,3 +62,43 @@ it('draws an example and an import line on the page of every component', async (
   }
   expect(empty).toEqual([])
 }, 30_000)
+
+it('leaves nothing of the page before when another one opens', async () => {
+  const router = await open('/Button')
+  for (const next of ['type', 'shape', 'Row', 'colours']) {
+    await router.navigate({ href: `/docs/design-system/${next}` })
+    await expect.poll(() => router.state.location.pathname).toContain(next)
+    await expect.poll(() => document.querySelectorAll('h1').length).toBe(1)
+    expect(document.querySelectorAll('nav[aria-label="On this page"]').length).toBe(1)
+  }
+})
+
+it('switches the options of a live component, its code and a held state', async () => {
+  await open('/Button')
+  const stage = page.elementLocator(document.querySelector('[data-stage]') ?? document.body)
+  const button = stage.getByRole('button')
+  const controls = page.getByRole('group', { name: 'Controls' })
+  const code = () => document.querySelector('figure code')?.textContent
+  await controls.getByRole('switch', { name: 'disabled' }).click()
+  await expect.element(button).toBeDisabled()
+  expect(code()).toBe('<Button disabled>Practise</Button>')
+  await controls.getByRole('button', { name: 'Reset' }).click()
+  await expect.element(button).toBeEnabled()
+  expect(code()).toBe('<Button>Practise</Button>')
+  const rest = getComputedStyle(button.element()).filter
+  await controls.getByRole('radio', { name: 'Hover' }).click()
+  await expect.poll(() => getComputedStyle(button.element()).filter).not.toBe(rest)
+})
+
+it('keeps a switch and the component it drives in step', async () => {
+  await open('/Toggle')
+  const stage = page.elementLocator(document.querySelector('[data-stage]') ?? document.body)
+  const pressed = page.getByRole('group', { name: 'Controls' }).getByRole('switch', {
+    name: 'pressed',
+  })
+  await expect.element(pressed).toBeChecked()
+  await pressed.click()
+  await expect.element(stage.getByRole('button')).toHaveAttribute('aria-pressed', 'false')
+  await stage.getByRole('button').click()
+  await expect.element(pressed).toBeChecked()
+})

@@ -282,5 +282,19 @@
     "sans": "Everything in the interface.",
     "display": "Titles of pieces and chord symbols."
   },
-  "layersNote": "The highest layer is at the top."
+  "layersNote": "The highest layer is at the top.",
+  "play": {
+    "controls": "Controls",
+    "state": "State",
+    "states": {
+      "rest": "Rest",
+      "hover": "Hover",
+      "focus": "Focus",
+      "pressed": "Pressed"
+    },
+    "icon": "Icon",
+    "none": "none",
+    "reset": "Reset",
+    "clash": "These options don’t work together."
+  }
 }

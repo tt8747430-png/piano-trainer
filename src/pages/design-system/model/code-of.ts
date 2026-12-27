@@ -34,7 +34,7 @@ const NAMES = new Map<unknown, string>(
 
 const indented = (text: string) => text.replace(/^(?=.)/gm, '  ')
 
-function nameOf(type: unknown, unnamed = 'Component'): string {
+export function nameOf(type: unknown, unnamed = 'Component'): string {
   if (type === Fragment) return ''
   if (typeof type === 'string') return type
   const named =

@@ -6,6 +6,7 @@ export interface KitOption {
   readonly type: string
   readonly required: boolean
   readonly preset?: string
+  readonly values?: readonly (string | number)[]
 }
 
 export interface KitPart {
@@ -23,6 +24,7 @@ const MUSIC = [
   'piano-keyboard/PianoKeyboard.tsx',
 ]
 const LONG = 90
+const PLAIN = new Set(['disabled', 'checked', 'pressed', 'placeholder'])
 const FORMAT =
   ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
 
@@ -59,6 +61,15 @@ export function kitOptions(root: string): Record<string, KitPart> {
       .trim()
   }
 
+  function valuesOf(symbol: ts.Symbol, at: ts.Node): readonly (string | number)[] {
+    const type = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(symbol, at))
+    const each = type.isUnion() ? type.types : [type]
+    const values = each.flatMap((one) =>
+      one.isStringLiteral() || one.isNumberLiteral() ? [one.value] : [],
+    )
+    return values.length === each.length ? values : []
+  }
+
   function presetsOf(declaration: ts.Node): Map<string, string> {
     const first = ts.isFunctionLike(declaration) ? declaration.parameters[0]?.name : undefined
     if (!first || !ts.isObjectBindingPattern(first)) return new Map()
@@ -78,19 +89,34 @@ export function kitOptions(root: string): Record<string, KitPart> {
     if (!first) return []
     const presets = presetsOf(call.declaration ?? at)
     const type = checker.getTypeOfSymbolAtLocation(first, at)
-    const found = new Map<string, { types: Set<string>; required: boolean }>()
+    const found = new Map<
+      string,
+      { types: Set<string>; values: Set<string | number>; required: boolean }
+    >()
     for (const part of type.isUnion() ? type.types : [type])
-      for (const each of checker.getPropertiesOfType(part).filter(ours)) {
-        const known = found.get(each.name) ?? { types: new Set<string>(), required: true }
+      for (const each of checker
+        .getPropertiesOfType(part)
+        .filter((one) => ours(one) || PLAIN.has(one.name))) {
+        const known = found.get(each.name) ?? {
+          types: new Set<string>(),
+          values: new Set<string | number>(),
+          required: true,
+        }
         const written = typeOf(each, at)
         if (written !== 'undefined' && written !== 'never') known.types.add(written)
+        for (const value of valuesOf(each, at)) known.values.add(value)
         if (each.flags & ts.SymbolFlags.Optional) known.required = false
         found.set(each.name, known)
       }
-    return [...found].map(([name, { types, required }]) => {
+    return [...found].map(([name, { types, values, required }]) => {
       const preset = presets.get(name)
-      const option = { name, type: [...types].join(' | '), required }
-      return preset === undefined ? option : { ...option, preset }
+      return {
+        name,
+        type: [...types].join(' | '),
+        required,
+        ...(preset === undefined ? {} : { preset }),
+        ...(values.size === 0 ? {} : { values: [...values] }),
+      }
     })
   }
 

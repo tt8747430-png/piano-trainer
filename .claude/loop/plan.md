@@ -9,12 +9,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: stopped
 - Area: `design-docs`
 - Item: [design-docs] a design system site at /docs/design-system
-- Reached: The site is rebuilt: front page, search, a page per component, foundations; tried signed in in Chrome. Waits for the owner's look
-- Checklist: Make the design system site proper
-- Steps: Compare our page with the reference sites (100%); Build a real front page and header search (100%); Rebuild the component pages (100%); Rebuild colours, type and shape (100%); Check every page on phone and laptop (100%)
+- Reached: Every component page has live switches; the stacked pages and the stuck error screen are fixed. Waits for the owner's look
+- Checklist: Add switches to every component
+- Steps: Study how other sites switch states (100%); Design the controls and their data (100%); Build the playground on component pages (100%); Give every component its switches (100%); Try them all on phone and laptop (100%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-28; local session, with a screenshot) "why do we have this bug so often" (Read as: explain and end the recurring error the screenshot shows.)
+- [ ] (owner, 2026-12-28; local session, with a screenshot) "something is wrong on this webstie when i click" (Read as: [design-docs] clicking something on the design system site goes wrong; the screenshot shows what.)
+- [ ] (owner, 2026-12-28; local session, with a screenshot) "make proper switches to switch all the buttons states and other things. also look how other websites do this" (Read as: [design-docs] each component page gets live controls for its options and states, as Storybook, Mantine and Radix have, changing the real component and its code.)
 - [ ] (owner, 2026-12-27; local session) "make proper page and improve it and also look at how other webistes to this and the webistes i added to you and how they look" (Read as: [design-docs] the page at /docs/design-system must look and work like Geist, shadcn, Spectrum and Apple's HIG: a front page, search, a page per component with its options, foundations drawn properly.)
 - [ ] (owner, 2026-12-27; local session) "And only the admin has access to this page." (Read as: `/docs/design-system` uses the same admin guard as `/admin`; it is linked from Administration. Replaces my plan to leave it open.)
 - [ ] (owner, 2026-12-27; local session) "But we need real components. We don't need to duplicate all our code just to show this in the docs. UI docs is just a root. We don't need to do a separate whole package for this. All our components should be displayed on this page, not separate components duplicated (example components). We need real components on this site to make a proper design system." (Read as: [design-docs] has no docs folder in the package and no example files; `src/pages/design-system` renders the real components from `@piano/ui` and `src/shared/ui` directly, all of them, and prints the code from the props.)
