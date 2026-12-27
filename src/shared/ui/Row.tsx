@@ -16,6 +16,8 @@ import { settingTip } from './setting-tip'
 import { SwipeRow, type SwipeAction } from './SwipeRow'
 import { TileMark } from './TileMark'
 
+const LONG_WORD = /\S{21}/
+
 type RowTile =
   | { icon: LucideIcon; numeral?: undefined; paint: Paint; picture?: PagePicture | undefined }
   | { icon?: undefined; numeral: number; paint: Paint; picture?: undefined }
@@ -138,7 +140,10 @@ export function RowFace({
           {' '}
           <span
             data-slot="row-value"
-            className="ms-auto line-clamp-2 min-w-min text-end text-muted-foreground large-text:order-last large-text:basis-full large-text:text-start"
+            className={cn(
+              'ms-auto line-clamp-2 text-end text-muted-foreground large-text:order-last large-text:basis-full large-text:text-start',
+              LONG_WORD.test(value) ? 'min-w-0 hyphens-long-words wrap-anywhere' : 'min-w-min',
+            )}
           >
             {value}
           </span>
