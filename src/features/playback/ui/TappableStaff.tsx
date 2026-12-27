@@ -20,6 +20,7 @@ function barSymbol(music: TimedMusic, start: Tick): string | undefined {
 
 const REACH = 16
 const LETTER_GAP = 12
+const BAND_INSET = 4
 const NOTE_STOP_HOOK = dataHook<number>('note')
 const BAR_BAND = { normal: 24, large: 36 } as const
 const SIGN_RISE = 8
@@ -181,6 +182,11 @@ export function TappableStaff({
                     if (!bar) return null
                     const id = `bar:${i}`
                     const caption = captions?.[i]
+                    const chordLeft = Math.min(
+                      ...(layout.heads ?? [])
+                        .filter((head) => head.tick === bar.from)
+                        .map((head) => head.left),
+                    )
                     return (
                       <button
                         key={id}
@@ -211,12 +217,20 @@ export function TappableStaff({
                           height: band,
                         }}
                       >
-                        {bar.symbol ?? firstBar + i}
-                        {bar.symbol && caption ? (
-                          <span className="ml-1 font-sans text-xs font-medium text-muted-foreground">
-                            {printedSymbol(caption)}
-                          </span>
+                        {bar.symbol && Number.isFinite(chordLeft) ? (
+                          <span
+                            className="shrink-[9999]"
+                            style={{ flexBasis: Math.max(0, chordLeft - measure.x - BAND_INSET) }}
+                          />
                         ) : null}
+                        <span>
+                          {bar.symbol ?? firstBar + i}
+                          {bar.symbol && caption ? (
+                            <span className="ml-1 font-sans text-xs font-medium text-muted-foreground">
+                              {printedSymbol(caption)}
+                            </span>
+                          ) : null}
+                        </span>
                       </button>
                     )
                   })

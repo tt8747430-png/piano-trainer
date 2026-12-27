@@ -74,4 +74,16 @@ describe('chords shown on a staff in a lesson', () => {
         .map((svg) => svg.querySelector('g.meterSig use') !== null)
     await expect.poll(lines, ENGRAVED).toEqual([true, false])
   })
+
+  it('starts each symbol over its own chord, past the clef', async () => {
+    const container = await show(['C', 'F', 'G'])
+    const heads = [...container.querySelectorAll('g.notehead')].map((head) => boxOf(head).left)
+    const symbols = page.getByRole('button', { name: /^Play bar \d/ })
+    await expect.poll(() => symbols.elements().length, ENGRAVED).toBe(3)
+    for (const symbol of symbols.elements()) {
+      const { left, right } = boxOf(symbol)
+      const chord = Math.min(...heads.filter((head) => head >= left && head < right))
+      expect(Math.abs(wordsBox(symbol).left - chord)).toBeLessThanOrEqual(3)
+    }
+  })
 })
