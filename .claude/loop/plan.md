@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] The practice runs by finger
-- Reached: Practice runs by finger done: eight played, twelve small sheets opened; a stopped Jam, the scale's tempo sheet and the note picker fixed. Full suite on the newest version before main, on the owner's yes
-- Checklist: Play the practice runs by finger
-- Steps: Play each run through by finger (100%); Fix what does not work (100%); Play them again (100%)
+- Item: [screens-afresh] Songs by finger
+- Reached: Lessons and courses by finger: answers, section list, Undo, last lesson, a course; nothing to fix. Full suite on the newest version before main, on the owner's yes
+- Checklist: Manage songs by finger
+- Steps: Create, sort and delete songs by finger (0%); Fix what does not work (0%); Try it again (0%)
 
 ## The owner's asks, verbatim (open)
 
