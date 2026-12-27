@@ -58,16 +58,7 @@ import {
 } from '@/features/edit-score'
 import { setEditorMode } from '@/features/preferences'
 import { useLocale } from '@/shared/i18n'
-import {
-  LANDSCAPE_PHONE,
-  PHONE_UPRIGHT,
-  type SheetView,
-  SLOT_HOOK,
-  useMediaQuery,
-  useSetSearch,
-  useUp,
-  useWakeLock,
-} from '@/shared/lib'
+import { SLOT_HOOK, useSetSearch, useUp, useWakeLock } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
 import {
   audibleHands,
@@ -85,6 +76,7 @@ import { fieldOf } from './fields'
 import { heardEdit, heardLevel } from './heard-edit'
 import { useEditorTakes } from './use-editor-takes'
 import { useEditorStaves } from '@/widgets/score-panels'
+import { useSheetLayout } from '@/widgets/player-setup'
 import { heardSounds } from './heard-staves'
 import { useOpenField } from './use-open-field'
 import { usePianoLetters } from './use-piano-letters'
@@ -134,14 +126,7 @@ export function useScoreEditor(
   const locale = useLocale()
   const editorKeys = useEditorKeys()
   const shown = useSettings(selectScoreView)
-  const upright = useMediaQuery(PHONE_UPRIGHT)
-  const sideways = useMediaQuery(LANDSCAPE_PHONE)
-  const phone = upright || sideways
-  const [phoneLayout, setPhoneLayout] = useState<SheetView>('panorama')
-  const own = useMemo(
-    () => (phone ? { layout: phoneLayout, onLayout: setPhoneLayout } : null),
-    [phone, phoneLayout],
-  )
+  const { layout } = useSheetLayout()
   const fingers = useSettings((state) => selectPractice(state).fingerNumbers)
   const together = useSettings((state) => CHORD_WINDOW_MS[selectMidi(state).chordWindow])
   const [saved] = useState(() => ({ music: target.music }))
@@ -532,8 +517,7 @@ export function useScoreEditor(
       setMenu,
       credits: creditsFrom,
       setCredits,
-      layout: own?.layout ?? shown.layout,
-      own,
+      layout,
       hidden,
       field,
       openField,

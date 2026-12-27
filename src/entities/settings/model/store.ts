@@ -11,6 +11,7 @@ import {
   isOneOf,
   isRecord,
   LATENCY_MAX_MS,
+  PHONE_SHEET_VIEWS,
   SHEET_VIEWS,
   readKeyList,
   savedObject,
@@ -396,6 +397,7 @@ function chordsSettings(value: unknown): ChordsSettings {
 }
 
 const isSheetView = isOneOf(SHEET_VIEWS)
+const isPhoneSheetView = isOneOf(PHONE_SHEET_VIEWS)
 
 function scoreViewSettings(value: unknown): ScoreViewSettings {
   const saved = savedObject<ScoreViewSettings>(value)
@@ -421,6 +423,9 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
   ) => (typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_SCORE_VIEW[key])
   return {
     layout: isSheetView(saved.layout) ? saved.layout : DEFAULT_SCORE_VIEW.layout,
+    phoneLayout: isPhoneSheetView(saved.phoneLayout)
+      ? saved.phoneLayout
+      : DEFAULT_SCORE_VIEW.phoneLayout,
     music: isMusicView(saved.music) ? saved.music : DEFAULT_SCORE_VIEW.music,
     diagramsStrip: switched('diagramsStrip'),
     gridBars: isGridBars(saved.gridBars) ? saved.gridBars : DEFAULT_SCORE_VIEW.gridBars,

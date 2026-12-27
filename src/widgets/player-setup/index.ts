@@ -22,7 +22,8 @@ export { useVersionName, useSongVersions, type OpenedVersion } from './ui/use-so
 export { PlayerPlayback } from './ui/PlayerSettings'
 export { TrainerSetup } from './ui/TrainerSetup'
 export { useTrainerHow } from './ui/use-trainer-how'
-export { SheetLayoutTools } from './ui/SheetLayoutTools'
+export { SheetLayoutKey, SheetLayoutTools } from './ui/SheetLayoutTools'
+export { useSheetLayout } from './model/use-sheet-layout'
 
 export { ViewPanel } from './ui/ViewSection'
-export { EditingViewContext, OwnLayoutContext } from './model/layout-context'
+export { EditingViewContext } from './model/layout-context'

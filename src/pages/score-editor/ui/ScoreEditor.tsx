@@ -45,7 +45,7 @@ import {
 } from '@/shared/ui'
 import { ToolKey } from '@/shared/ui/ToolKey'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
-import { OwnLayoutContext, SheetLayoutTools } from '@/widgets/player-setup'
+import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
 import {
   ScoreEditorContext,
   useScoreEditorContext,
@@ -55,6 +55,8 @@ import {
   type EditSearch,
   type EditorPanel as RailPlace,
   EditActions,
+  ACTION_BUTTON,
+  PHONE_ACTION,
   Sep,
   DOCKED_FIELD_HOOK,
 } from '@/features/edit-score'
@@ -217,7 +219,7 @@ function EditorScreen({
       <div {...AREA_HOOK.on('sheet')} className="h-full min-h-0 overflow-y-auto overscroll-contain">
         <EditorChordView view={viewed.shown} performance={viewed.performance} />
       </div>
-    ) : editor.view.layout === 'page' ? (
+    ) : editor.view.layout !== 'panorama' ? (
       <div
         ref={sheet}
         {...AREA_HOOK.on('sheet')}
@@ -253,7 +255,10 @@ function EditorScreen({
               />
               {laptop ? null : (
                 <div className="-mx-gutter">
-                  <EditActions phone />
+                  <EditActions
+                    phone
+                    layout={<SheetLayoutKey className={cn(ACTION_BUTTON, PHONE_ACTION)} />}
+                  />
                 </div>
               )}
             </div>
@@ -266,7 +271,11 @@ function EditorScreen({
                 onPrint={() => setPrinting(true)}
               />
               {!laptop ? (
-                <EditActions phone inBar={sideways} />
+                <EditActions
+                  phone
+                  inBar={sideways}
+                  layout={<SheetLayoutKey className={cn(ACTION_BUTTON, PHONE_ACTION)} />}
+                />
               ) : chords ? (
                 <Toolbar
                   label={t('editor:editActions')}
@@ -357,26 +366,24 @@ function EditorScreen({
             {rail ? <NotesZone /> : null}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="relative flex min-h-0 flex-1 flex-col">
-                <OwnLayoutContext value={editor.view.own}>
-                  <SheetToolsContext
-                    value={
-                      panel && !rail && editor.view.layout === 'page' ? <SheetLayoutTools /> : null
-                    }
-                  >
-                    <div className="min-h-0 flex-1">
-                      <FollowPlayheadContext value={following}>
-                        <EditorBeside>
-                          <CanvasHand value={hand}>{music}</CanvasHand>
-                        </EditorBeside>
-                      </FollowPlayheadContext>
-                    </div>
-                  </SheetToolsContext>
-                  {editor.view.layout === 'page' || !panel || rail ? null : (
-                    <SheetPill covered={{ bottom: below + GAP }}>
-                      <SheetLayoutTools />
-                    </SheetPill>
-                  )}
-                </OwnLayoutContext>
+                <SheetToolsContext
+                  value={
+                    panel && !rail && editor.view.layout === 'page' ? <SheetLayoutTools /> : null
+                  }
+                >
+                  <div className="min-h-0 flex-1">
+                    <FollowPlayheadContext value={following}>
+                      <EditorBeside>
+                        <CanvasHand value={hand}>{music}</CanvasHand>
+                      </EditorBeside>
+                    </FollowPlayheadContext>
+                  </div>
+                </SheetToolsContext>
+                {editor.view.layout === 'page' || !panel || rail ? null : (
+                  <SheetPill covered={{ bottom: below + GAP }}>
+                    <SheetLayoutTools />
+                  </SheetPill>
+                )}
                 <div className="pointer-events-none absolute inset-0 z-30">
                   <GoToBar />
                   {editor.view.dialog === 'transformScale' ? (

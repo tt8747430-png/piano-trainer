@@ -264,7 +264,35 @@ export function PageCanvas({
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const dragging = useRef(false)
   const hand = use(CanvasHand)
+  const touches = useRef(new Map<number, { x: number; y: number; on: EventTarget }>())
+  const onSecondFinger = (event: PointerEvent<HTMLDivElement>): boolean => {
+    if (event.pointerType !== 'touch') return false
+    if (event.isPrimary) touches.current.clear()
+    const [first] = touches.current
+    touches.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+      on: event.target,
+    })
+    if (!first || touches.current.size !== 2) return false
+    const [id, { x, y, on }] = first
+    event.stopPropagation()
+    on.dispatchEvent(
+      new window.PointerEvent('pointercancel', {
+        pointerId: id,
+        pointerType: 'touch',
+        isPrimary: true,
+        bubbles: true,
+      }),
+    )
+    touches.current.set(id, { x, y, on })
+    pointers.current.clear()
+    pointers.current.set(id, { x, y })
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    return true
+  }
   const onHandDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (onSecondFinger(event)) return
     if (!hand || event.button !== 0) return
     const target = event.target
     if (target instanceof Element && target.closest(SLOT_HOOK.is('sheet-pill'))) return
@@ -280,6 +308,9 @@ export function PageCanvas({
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const finger = touches.current.get(event.pointerId)
+    if (finger)
+      touches.current.set(event.pointerId, { ...finger, x: event.clientX, y: event.clientY })
     const last = pointers.current.get(event.pointerId)
     if (!last || event.defaultPrevented) return
     const now = { x: event.clientX, y: event.clientY }
@@ -316,6 +347,7 @@ export function PageCanvas({
     })
   }
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    touches.current.delete(event.pointerId)
     if (hand && pointers.current.has(event.pointerId) && event.type !== 'pointercancel')
       swallowClick()
     pointers.current.delete(event.pointerId)

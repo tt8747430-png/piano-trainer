@@ -49,7 +49,6 @@ import {
   EditingViewContext,
   LayoutRows,
   PartRows,
-  OwnLayoutContext,
   ViewPanel,
 } from '@/widgets/player-setup'
 import {
@@ -259,7 +258,6 @@ export function EditorVersions({ piece }: { piece: Piece }) {
 
 export function EditorView() {
   const { t } = useTranslation('player')
-  const { view } = useScoreEditorContext()
   const settings = useSettingsStoreApi()
   const { shown, needs } = useEditorMusicView()
   const draft = useEditorState((state) => state.draft)
@@ -267,24 +265,22 @@ export function EditorView() {
   const setSearch = useSetSearch<EditSearch>()
   return (
     <EditingViewContext value>
-      <OwnLayoutContext value={view.own}>
-        <ViewPanel
-          view={shown}
-          words={needs.lyrics !== 'words'}
-          reasons={Object.fromEntries(
-            Object.entries(needs).map(([each, need]) => [each, t(`needs.${need}`)]),
-          )}
-          onPick={(music) => setScoreView(settings, { music })}
+      <ViewPanel
+        view={shown}
+        words={needs.lyrics !== 'words'}
+        reasons={Object.fromEntries(
+          Object.entries(needs).map(([each, need]) => [each, t(`needs.${need}`)]),
+        )}
+        onPick={(music) => setScoreView(settings, { music })}
+      />
+      <PartRows label={t('parts.title')}>
+        <LayoutRows
+          music={draft}
+          layout="score"
+          beside={beside}
+          onBeside={(next) => setSearch({ beside: next })}
         />
-        <PartRows label={t('parts.title')}>
-          <LayoutRows
-            music={draft}
-            layout="score"
-            beside={beside}
-            onBeside={(next) => setSearch({ beside: next })}
-          />
-        </PartRows>
-      </OwnLayoutContext>
+      </PartRows>
     </EditingViewContext>
   )
 }

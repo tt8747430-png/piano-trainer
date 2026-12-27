@@ -9,13 +9,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [back-foot] Back lands at the exact place
-- Reached: RELEASE READY at d03f24a500a984d9da2e305793520266ece7f132 (full suite clean 2026-12-27, 3027 pass, lint 0; replaces 31bcb99c0): push exactly that commit to main on the owner's yes. Next free migration 20261226420000. Waiting for the owner: the push, song Test in Explore, draft course add, use-chart-playback.ts
-- Checklist: Return Back to the exact place
-- Steps: Write a failing test (0%); Read the page that is on screen (0%); Check it on the phone size (0%)
+- Item: [phone-page] and [collapsible]: the owner's ask of 2026-12-27
+- Reached: Pop-up sweep paused: Chords' kind and Scales' list run off the screen
+- Checklist: Page view and collapsibles
+- Steps: See how the references do both (0%); Page view on the phone (0%); Collapsible sections (0%); Look at both and commit (0%)
 
 ## The owner's asks, verbatim (open)
-
+- [ ] (owner, 2026-12-27; local session) "i dont like the collapsible looks on the editor, dont we use the correct components? and also i dont like that on phone we dont have an option to also see the score as real score and not this hardcoded one line, look how other apps do and also check the example files from the downloads and example websites and from out piano data referenced apps and websites how they do this"
 - [x] (owner, 2026-12-26; local session) "And where are the properties of the node fee selector? What were these properties? Not we select. Notes we select." (Read as: where are the properties of the notes we select? They are behind Properties in the left bar; make them easy to find. Queue: [note-properties].) + "It's not very understandable though that this properties panel belongs to the note we select. I don't know, refactor this."
 - [x] (owner, 2026-12-26; local session) "Can you use the Dorico in headless mode?" (Answered: no documented way known, and this copy isn't activated; MuseScore runs that way.)
 - [x] (owner, 2026-12-26; local session) "Can't you directly open the Dorico app and load our score?" + "But I didn't see how you loaded the piece. Why didn't you make any photos? I didn't see." + "Check the Sibelius then." + "But I didn't see how you open the Sibelius." + "Check other possibilities how you can open this with Sibelius." (Dorico waits for its activation, the owner's to do. Sibelius opened our Czerny exercise; compared there.)
@@ -181,6 +181,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
    the guide, legal and credits are `document` rows. Say if any of these should be rows the admin can edit.
 
 ## Queue (open)
+
+- [ ] [collapsible] The editor's collapsible sections use one proper kit component and look right, everywhere they occur
+- [ ] [pop-ups] Pop-ups across the app: Chords' kind and Scales' scale list run off the screen; song page and chord player not swept yet
 
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.

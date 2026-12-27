@@ -4,7 +4,7 @@ import type { CommandId, CommandVia } from './commands'
 import type { EditorAction, EditorState } from './state'
 import type { EditorStore } from './store'
 import type { PlayHandle } from '@/shared/api/audio'
-import type { OwnLayout, SheetView } from '@/shared/lib'
+import type { PhoneSheetView } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Scheduled } from '@/shared/lib/schedule'
@@ -54,8 +54,7 @@ export interface ScoreEditorValue {
     readonly setMenu: (open: boolean) => void
     readonly credits: CreditsFrom | null
     readonly setCredits: (from: CreditsFrom | null) => void
-    readonly layout: SheetView
-    readonly own: OwnLayout | null
+    readonly layout: PhoneSheetView
     readonly hidden: readonly StaffId[]
     readonly field: SheetField | null
     readonly goingTo: boolean

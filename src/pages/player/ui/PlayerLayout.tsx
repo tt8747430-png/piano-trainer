@@ -80,7 +80,7 @@ import {
   SongPrint,
   type SheetViewChoice,
 } from '@/widgets/score-view'
-import { ViewPanel } from '@/widgets/player-setup'
+import { useSheetLayout, ViewPanel } from '@/widgets/player-setup'
 import { rhythmResult } from '../model/rhythm-result'
 import { useChordKeys } from '../model/use-chord-keys'
 import { usePlayedRun } from '../model/use-played-run'
@@ -206,7 +206,11 @@ export function PlayerLayout({
       ),
     [changedBars, player.performance],
   )
-  const sheetView = useMemo(() => ({ ...scoreView, hidden }), [scoreView, hidden])
+  const { layout: sheetLayout } = useSheetLayout()
+  const sheetView = useMemo(
+    () => ({ ...scoreView, layout: sheetLayout, hidden }),
+    [scoreView, sheetLayout, hidden],
+  )
   const names = useStaffNames(staves)
   const needs = useMemo(() => viewNeeds(performance), [performance])
   const pickup = opensOnPickup(performance.bars, performance.meter)

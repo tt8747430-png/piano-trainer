@@ -269,7 +269,7 @@ export {
   useCommentShortcuts,
   useMovementKey,
 } from './model/use-comments'
-export { ACTION_BUTTON, UndoKeys, EditActions, Sep } from './ui/EditActions'
+export { ACTION_BUTTON, PHONE_ACTION, UndoKeys, EditActions, Sep } from './ui/EditActions'
 export { useCommand, useCommandLabel, useCommandView } from './model/use-command'
 export {
   isPaletteCategory,

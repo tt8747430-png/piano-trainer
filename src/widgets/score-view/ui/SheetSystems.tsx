@@ -6,10 +6,10 @@ import type { Midi, Tick } from '@/shared/lib/music'
 import {
   LANDSCAPE_PHONE,
   PAGE,
-  PHONE_UPRIGHT,
   PRINT_SCALE,
   useElementSize,
   useMediaQuery,
+  type SheetLayout,
 } from '@/shared/lib'
 import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
 import {
@@ -74,7 +74,7 @@ export function SheetSystems({
   staves,
   staffNames,
   systemNames,
-  pages,
+  view,
   title,
   credits,
   layout,
@@ -107,7 +107,7 @@ export function SheetSystems({
   staves: readonly StaffId[]
   staffNames: StaffLabels
   systemNames: SystemNames
-  pages: boolean
+  view: Exclude<SheetLayout, 'panorama'>
   title: string
   credits?: SheetHeader | undefined
   layout?: LayoutFormat | undefined
@@ -140,13 +140,13 @@ export function SheetSystems({
   const box = useRef<HTMLElement>(null)
   const { width, height } = useElementSize(box)
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
-  const upright = useMediaQuery(PHONE_UPRIGHT)
-  const phonePage = pages && upright
+  const pages = view === 'page'
+  const reflowed = view === 'reflow'
   const labels = labelRow(chordSymbols && performance.chords.length > 0)
   const gap = staffGapOf(layout, chordSymbols)
-  const seen = phonePage ? width - PHONE_PAGE_INSET : width
+  const seen = reflowed ? width - PHONE_PAGE_INSET : width
   const across = widthScale(seen) * staffScale(layout)
-  const scale = phonePage
+  const scale = reflowed
     ? across
     : pages
       ? PRINT_SCALE * staffScale(layout)
@@ -159,9 +159,9 @@ export function SheetSystems({
           })
         : across
   const margin = pages ? PAGE.margin : 0
-  const inner = phonePage ? seen : pages ? PAGE.width - 2 * margin : width
+  const inner = reflowed ? seen : pages ? PAGE.width - 2 * margin : width
   const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
-  const most = phonePage ? PHONE_PAGE_MOST : undefined
+  const most = reflowed ? PHONE_PAGE_MOST : undefined
   const systems = useSystems({ score, performance, scale, chordSymbols, staffNames, room, most })
 
   const playingBar = performance.beatGroups[current]?.bar
@@ -206,7 +206,7 @@ export function SheetSystems({
     )
   }
 
-  if (phonePage)
+  if (reflowed)
     return (
       <section
         ref={box}

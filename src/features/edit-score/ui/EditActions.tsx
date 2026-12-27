@@ -22,6 +22,8 @@ import { useCommand, useCommandLabel } from '../model/use-command'
 export const ACTION_BUTTON =
   'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 shadow-none hover:bg-muted active:scale-100 aria-pressed:bg-chosen aria-pressed:text-foreground [&_svg]:size-5.5'
 
+export const PHONE_ACTION = 'h-11 w-11 min-w-6 shrink text-muted-foreground'
+
 export function Sep() {
   return <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
 }
@@ -98,17 +100,16 @@ const SELECT_COMMANDS: readonly SelectCommand[] = [
 export function EditActions({
   phone = false,
   inBar = false,
+  layout,
 }: {
   phone?: boolean
   inBar?: boolean
+  layout?: ReactNode
 }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const labelOf = useCommandLabel()
-  const look = cn(
-    ACTION_BUTTON,
-    phone ? 'h-11 w-11 min-w-6 shrink text-muted-foreground' : 'text-foreground',
-  )
+  const look = cn(ACTION_BUTTON, phone ? PHONE_ACTION : 'text-foreground')
   const action = (command: CommandId, icon: ReactNode) => (
     <ActKey key={command} command={command} icon={icon} phone={phone} className={look} />
   )
@@ -149,6 +150,7 @@ export function EditActions({
         )}
       >
         {groups.flat()}
+        {layout}
       </Toolbar>
     )
   return (

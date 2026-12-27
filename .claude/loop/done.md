@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [phone-page] The phone's editor and Player can show the score as real pages, not only one line; as the reference apps do
 - [x] [back-foot] On the phone, Back to a tab page scrolled to its end lands 76 px too high: the tab bar's room (`--nav-bar`) returns after the router restores the scroll, because `useShownLocation` reads `resolvedLocation`. Read the shown page from the committed match instead (`src/shared/lib/use-shown-location.ts`; used by TabBar and AppShell). Test first.
 - [x] [chord-tip-edge] The chord tooltip on the score has its 1px edge by Night, as every other panel (`ChordChip.tsx`; `night.md`)
 - [x] [large-text-editor] At the largest text the editor shows more than a strip of music: measure with `le1.mjs`, then fix (`large-text.md`)

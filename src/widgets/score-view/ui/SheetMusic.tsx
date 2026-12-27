@@ -173,7 +173,7 @@ export function SheetMusic({
           staves={staves}
           staffNames={labels}
           systemNames={systemNames}
-          pages={view.layout === 'page'}
+          view={view.layout}
           title={title}
           credits={credits}
           layout={layout}

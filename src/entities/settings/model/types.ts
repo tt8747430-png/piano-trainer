@@ -13,6 +13,7 @@ import {
   type ChordLabels,
   type ChordRange,
   type Latencies,
+  type PhoneSheetView,
   type SheetView,
   type NamedKeys,
   type SongRange,
@@ -185,6 +186,7 @@ export const TEXT_PERCENT: Readonly<Record<TextSize, number>> = {
 
 export interface ScoreViewSettings {
   readonly layout: SheetView
+  readonly phoneLayout: PhoneSheetView
   readonly music: MusicView
   readonly diagramsStrip: boolean
   readonly gridBars: GridBars | null
@@ -211,6 +213,7 @@ export interface ScoreViewSettings {
 
 export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   layout: 'page',
+  phoneLayout: 'reflow',
   music: 'sheet',
   diagramsStrip: true,
   gridBars: null,

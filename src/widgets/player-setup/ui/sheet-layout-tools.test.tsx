@@ -1,27 +1,41 @@
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, selectScoreView, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { OwnLayoutContext } from '../model/layout-context'
 import { SheetLayoutTools } from './SheetLayoutTools'
 
 await allLocalesReady()
 
-it('shows and changes the layout a screen keeps for itself, not the saved one', async () => {
+const { innerWidth, innerHeight } = window
+afterEach(() => page.viewport(innerWidth, innerHeight))
+
+const show = async (width: number, height: number) => {
+  await page.viewport(width, height)
   const store = createSettingsStore()
-  const saved = selectScoreView(store.getState()).layout
-  const onLayout = vi.fn()
   await render(
     <SettingsStoreProvider store={store}>
-      <OwnLayoutContext value={{ layout: 'panorama', onLayout }}>
-        <SheetLayoutTools />
-      </OwnLayoutContext>
+      <SheetLayoutTools />
     </SettingsStoreProvider>,
   )
-  await expect.element(page.getByRole('radio', { name: 'Panorama' })).toBeChecked()
+  return () => selectScoreView(store.getState())
+}
+
+it('lets a phone show the printed page, and keeps the choice apart from the laptop’s', async () => {
+  const view = await show(402, 874)
+  const { layout } = view()
+  await expect.element(page.getByRole('radio', { name: 'Lines' })).toBeChecked()
   await page.getByRole('radio', { name: 'Page' }).click()
-  expect(onLayout).toHaveBeenCalledWith('page')
-  expect(selectScoreView(store.getState()).layout).toBe(saved)
+  await expect.element(page.getByRole('radio', { name: 'Page' })).toBeChecked()
+  expect(view()).toMatchObject({ phoneLayout: 'page', layout })
+})
+
+it('offers a laptop the page and the panorama', async () => {
+  const view = await show(1710, 1000)
+  const { phoneLayout } = view()
+  await expect.element(page.getByRole('radio', { name: 'Page' })).toBeChecked()
+  await expect.element(page.getByRole('radio', { name: 'Lines' })).not.toBeInTheDocument()
+  await page.getByRole('radio', { name: 'Panorama' }).click()
+  expect(view()).toMatchObject({ layout: 'panorama', phoneLayout })
 })

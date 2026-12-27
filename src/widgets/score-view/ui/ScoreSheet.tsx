@@ -17,11 +17,9 @@ import {
   PAGE,
   paginate,
   PANORAMA_STAFF_SPACE,
-  PHONE_UPRIGHT,
   PRINT_SCALE,
   useElementSize,
-  useMediaQuery,
-  type SheetView,
+  type PhoneSheetView,
 } from '@/shared/lib'
 import {
   PageCanvas,
@@ -126,15 +124,14 @@ export function ScoreSheet({
   names?: boolean
   edit: EditPrinted
   hidden?: readonly StaffId[]
-  view?: SheetView
+  view?: PhoneSheetView
   title: (place: TitlePlace) => ReactNode
 }) {
   const { t } = useTranslation(['editor', 'music'])
   const [sheetsOf] = useState(createSystemSheets)
   const across = view === 'panorama'
   const pages = view === 'page'
-  const upright = useMediaQuery(PHONE_UPRIGHT)
-  const phonePage = pages && upright
+  const reflowed = view === 'reflow'
   const endText = draft.header?.endText
   const desk = useRef<HTMLElement>(null)
   const { width: deskWidth } = useElementSize(desk)
@@ -156,11 +153,11 @@ export function ScoreSheet({
   const headings = useHeadings(draft)
   const gap = staffGapOf(draft.layouts.score, chordSymbols)
   const paper = deskWidth - PHONE_PAGE_INSET
-  const fitted = phonePage
+  const fitted = reflowed
     ? widthScale(paper) * staffScale(draft.layouts.score)
     : PRINT_SCALE * staffScale(draft.layouts.score)
   const sized =
-    phonePage && touchRoom
+    reflowed && touchRoom
       ? fitted * Math.min(MOST_TOUCH_ZOOM, Math.max(1, TOUCH_SPACE / (fitted * SPACE_PX)))
       : fitted
   const leastZoom = touchRoom
@@ -171,20 +168,20 @@ export function ScoreSheet({
     [whole, drawn, sized, chordSymbols, labels],
   )
   const lead = whole ? systemLead(whole) : 0
-  const roomAcross = (phonePage ? paper : PAGE.width - 2 * PAGE.margin) / sized - lead
+  const roomAcross = (reflowed ? paper : PAGE.width - 2 * PAGE.margin) / sized - lead
   const sheets = useMemo(
     () =>
       sheetsOf(
         draft,
         across
           ? { across: true }
-          : phonePage
+          : reflowed
             ? { room: roomAcross, widths, most: PHONE_PAGE_MOST }
             : { room: roomAcross, widths },
         lyrics,
         transposing,
       ),
-    [sheetsOf, draft, across, phonePage, roomAcross, widths, lyrics, transposing],
+    [sheetsOf, draft, across, reflowed, roomAcross, widths, lyrics, transposing],
   )
   const chordRow =
     chordSymbols &&
@@ -231,7 +228,7 @@ export function ScoreSheet({
     )
   }
 
-  if (phonePage)
+  if (reflowed)
     return (
       <LayerNames value={layerName}>
         <section

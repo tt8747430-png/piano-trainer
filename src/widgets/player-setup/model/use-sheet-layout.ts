@@ -1,11 +1,34 @@
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
-import type { OwnLayout } from '@/shared/lib'
-import { useOwnLayout } from './layout-context'
+import {
+  LANDSCAPE_PHONE,
+  PHONE_SHEET_VIEWS,
+  PHONE_UPRIGHT,
+  SHEET_VIEWS,
+  useMediaQuery,
+  type PhoneSheetView,
+} from '@/shared/lib'
 
-export function useSheetLayout(): OwnLayout {
+interface SheetLayoutChoice {
+  readonly layout: PhoneSheetView
+  readonly views: readonly PhoneSheetView[]
+  readonly onLayout: (layout: PhoneSheetView) => void
+}
+
+export function useSheetLayout(): SheetLayoutChoice {
   const store = useSettingsStoreApi()
-  const saved = useSettings((state) => selectScoreView(state).layout)
-  const own = useOwnLayout()
-  return own ?? { layout: saved, onLayout: (layout) => setScoreView(store, { layout }) }
+  const { layout, phoneLayout } = useSettings(selectScoreView)
+  const upright = useMediaQuery(PHONE_UPRIGHT)
+  const sideways = useMediaQuery(LANDSCAPE_PHONE)
+  if (upright || sideways)
+    return {
+      layout: phoneLayout,
+      views: PHONE_SHEET_VIEWS,
+      onLayout: (next) => setScoreView(store, { phoneLayout: next }),
+    }
+  return {
+    layout,
+    views: SHEET_VIEWS,
+    onLayout: (next) => setScoreView(store, { layout: next === 'reflow' ? 'page' : next }),
+  }
 }

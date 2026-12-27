@@ -1,12 +1,10 @@
 export const SHEET_VIEWS = ['page', 'panorama'] as const
 export type SheetView = (typeof SHEET_VIEWS)[number]
 
-export type SheetLayout = SheetView | 'lines'
+export const PHONE_SHEET_VIEWS = ['page', 'reflow', 'panorama'] as const
+export type PhoneSheetView = (typeof PHONE_SHEET_VIEWS)[number]
 
-export interface OwnLayout {
-  readonly layout: SheetView
-  readonly onLayout: (layout: SheetView) => void
-}
+export type SheetLayout = PhoneSheetView | 'lines'
 
 export const PAGE = { width: 794, height: 1123, margin: 65 } as const
 
