@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useOnline } from '@/shared/lib'
+import { createVisitState, useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { FormField, Group, Row, say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
+const useTyped = createVisitState<string>()
+
 export function EmailPage() {
   const { t } = useTranslation(['settings', 'account'])
   const { account, auth } = useAccount()
   const online = useOnline()
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useTyped(account?.id ?? '', '')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const next = email.trim()

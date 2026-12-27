@@ -11,18 +11,24 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
+import { EmailPage } from '@/pages/settings'
+import { allLocalesReady } from '@/shared/i18n'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import { opensAsDialog } from './background'
 import { SettingsDialogHost } from './SettingsDialogHost'
 
+await allLocalesReady()
+
 vi.mock('../routes/with-words', async () => {
   const { SettingsDialog } = await import('@/widgets/settings-screen')
+  const { EmailPage } = await import('@/pages/settings')
   return {
     settingsScreens: () =>
       Promise.resolve({
         SettingsDialog,
         GeneralPage: () => <p>General page</p>,
         AboutPage: () => <p>About page</p>,
+        EmailPage,
       }),
     adminScreens: () => Promise.resolve({}),
   }
@@ -63,6 +69,12 @@ async function open(entries: string[], width: number) {
         place('/songs', 'Behind: Songs'),
         settings('/settings', 'Behind: Settings'),
         settings('/settings/about', 'Behind: About'),
+        createRoute({
+          getParentRoute: () => root,
+          path: '/settings/account/email',
+          ...opensAsDialog,
+          component: EmailPage,
+        }),
       ]),
       history,
     })
@@ -109,3 +121,21 @@ it('closes at the first press when the page was reloaded inside Settings', async
   expect(history.location.pathname).toBe('/songs')
   expect(history.location.state.__TSR_index).toBe(0)
 })
+
+for (const [from, to] of [
+  [820, 1280],
+  [1280, 820],
+] as const)
+  it(`keeps what was typed when a window ${from} wide turns, and forgets it at the next visit`, async () => {
+    const { history } = await open(['/songs', '/settings/account/email'], from)
+    const field = page.getByRole('textbox')
+    await field.fill('new@example.com')
+    await page.viewport(to, 800)
+    await expect.poll(() => settingsWindow.elements().length).toBe(to > from ? 1 : 0)
+    await expect.element(field).toHaveValue('new@example.com')
+    history.back()
+    await expect.element(page.getByText('Behind: Songs')).toBeVisible()
+    await closed()
+    history.push('/settings/account/email')
+    await expect.element(field).toHaveValue('')
+  })

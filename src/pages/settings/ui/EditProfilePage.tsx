@@ -2,7 +2,7 @@ import { Camera, ImageUp, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BIO_MAX, HANDLE, NAME_MAX, type LearnerProfile } from '@/shared/api/profile'
-import { avatarOf, cn, useOnline } from '@/shared/lib'
+import { avatarOf, cn, createVisitState, useOnline } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import {
   Avatar,
@@ -44,14 +44,19 @@ export function EditProfilePage() {
 
 const FORM = 'edit-profile'
 
+const useName = createVisitState<string>()
+const useHandle = createVisitState<string>()
+const useBio = createVisitState<string>()
+
 function ProfileForm({ profile }: { profile: LearnerProfile }) {
   const { t } = useTranslation('account')
   const online = useOnline()
   const { save, port } = useLearnerProfile()
-  const { auth } = useAccount()
-  const [name, setName] = useState(profile.name)
-  const [handle, setHandle] = useState(profile.handle ?? '')
-  const [bio, setBio] = useState(profile.bio)
+  const { account, auth } = useAccount()
+  const learner = account?.id ?? ''
+  const [name, setName] = useName(learner, profile.name)
+  const [handle, setHandle] = useHandle(learner, profile.handle ?? '')
+  const [bio, setBio] = useBio(learner, profile.bio)
   const [saving, setSaving] = useState(false)
   const [photo, setPhoto] = useState(false)
   const check = useHandleCheck(handle, profile.handle, port.handleAvailable)
