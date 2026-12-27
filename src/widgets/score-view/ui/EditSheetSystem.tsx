@@ -9,6 +9,7 @@ import type { SystemSheet } from '../model/system-sheets'
 import { labelRow, labelScale } from '@/shared/ui/score'
 import type { SheetField } from '@/features/edit-score'
 import type { EditPrinted } from '../model/printed'
+import { NotesFirst } from './NotesFirst'
 import { SystemOverlay } from './SystemOverlay'
 import type { SheetMarks } from './MarkTargets'
 
@@ -142,7 +143,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
         }
       >
         {(layout) => (
-          <>
+          <NotesFirst layout={layout}>
             <SystemOverlay
               {...gestures}
               layout={layout}
@@ -163,7 +164,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
               field={field}
               marks={marks}
             />
-          </>
+          </NotesFirst>
         )}
       </LazyScoreView>
     </div>

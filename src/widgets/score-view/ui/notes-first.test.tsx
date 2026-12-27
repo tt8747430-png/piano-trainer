@@ -1,0 +1,76 @@
+import { expect, it, vi } from 'vitest'
+import { render } from 'vitest-browser-react'
+import { CHOOSE_AT_HOOK, type ScoreLayout } from '@/shared/ui/score'
+import { NotesFirst } from './NotesFirst'
+
+const layout: ScoreLayout = {
+  width: 200,
+  height: 100,
+  staffTop: 40,
+  staffBottom: 72,
+  staves: { treble: { top: 40, bottom: 72 } },
+  measures: [{ startTick: 0, ticks: 1, x: 0, width: 200, notes: 20 }],
+  heads: [
+    { id: 'n1', staff: 'treble', tick: 0, index: 0, left: 50, right: 60, top: 50, bottom: 58 },
+  ],
+  onsets: [],
+}
+const WHOLE = { position: 'absolute', left: 0, top: 0, width: 200, height: 100 } as const
+
+async function sheet(pressed = false) {
+  const bar = vi.fn()
+  const mark = vi.fn()
+  const { container } = await render(
+    <div style={{ position: 'relative', width: 200, height: 100 }} data-testid="sheet">
+      <NotesFirst layout={layout}>
+        <button
+          type="button"
+          aria-label="Bar 1"
+          {...CHOOSE_AT_HOOK.on(0)}
+          style={WHOLE}
+          onClick={bar}
+        />
+        <button
+          type="button"
+          aria-label="Tie"
+          data-slot="mark-target"
+          aria-pressed={pressed}
+          style={WHOLE}
+          onPointerDown={mark}
+        />
+      </NotesFirst>
+    </div>,
+  )
+  const box = container.querySelector('[data-testid=sheet]')?.getBoundingClientRect()
+  const tie = container.querySelector('[data-slot=mark-target]')
+  const tap = (x: number, y: number, pointerType = 'touch') => {
+    const at = { clientX: (box?.left ?? 0) + x, clientY: (box?.top ?? 0) + y, bubbles: true }
+    tie?.dispatchEvent(new PointerEvent('pointerdown', { ...at, pointerType, buttons: 1 }))
+    tie?.dispatchEvent(new PointerEvent('pointerup', { ...at, pointerType }))
+    tie?.dispatchEvent(new MouseEvent('click', { ...at, detail: 1 }))
+  }
+  return { bar, mark, tap }
+}
+
+it('gives a finger on a notehead the note, not the tie drawn over it', async () => {
+  const { bar, mark, tap } = await sheet()
+  tap(55, 54)
+  expect(bar).toHaveBeenCalledOnce()
+  expect(mark).not.toHaveBeenCalled()
+})
+
+it('gives a finger beside the notehead the tie', async () => {
+  const { bar, mark, tap } = await sheet()
+  tap(120, 54)
+  expect(mark).toHaveBeenCalledOnce()
+  expect(bar).not.toHaveBeenCalled()
+})
+
+it('leaves a chosen tie its taps, and a mouse its aim', async () => {
+  const chosen = await sheet(true)
+  chosen.tap(55, 54)
+  expect(chosen.mark).toHaveBeenCalledOnce()
+  const aimed = await sheet()
+  aimed.tap(55, 54, 'mouse')
+  expect(aimed.mark).toHaveBeenCalledOnce()
+})
