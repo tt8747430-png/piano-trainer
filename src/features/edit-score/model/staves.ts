@@ -2,7 +2,7 @@ import {
   defaultLyricsStaff,
   instrumentNamed,
   playersOf,
-  restaffedPlayers,
+  restaffed,
   type CastEdit,
   staffName,
   type StaffName,
@@ -12,13 +12,6 @@ import {
 import type { Clef } from '@/shared/lib/music'
 import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
 import { verseCount } from './lyrics'
-
-function restaffed(draft: Draft, placeOf: (place: number) => number | null): Draft {
-  if (draft.players === undefined) return draft
-  const { players: _was, ...rest } = draft
-  const players = restaffedPlayers(draft.players, placeOf)
-  return players ? { ...rest, players } : rest
-}
 
 function withStaff(draft: Draft, place: number, change: (staff: DraftStaff) => DraftStaff): Draft {
   const staff = draft.staves[place]

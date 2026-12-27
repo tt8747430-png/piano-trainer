@@ -1,5 +1,4 @@
 import { defaultPattern, type PatternId } from '@/entities/pattern'
-import { choirSplit } from './choir-split'
 import {
   PIECE_TEMPO,
   tempoUpTo,
@@ -17,6 +16,7 @@ import {
   type Player,
   instrumentNamed,
   staffName,
+  choirSplit,
 } from '@/entities/piece'
 import { SONG_SECTION_KINDS, sectionKindNamed } from '@/shared/lib/arrangement'
 import {

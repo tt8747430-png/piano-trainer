@@ -238,6 +238,8 @@
     "mine": "My part",
     "closeBeside": "Close the part",
     "besideHead": "Part",
+    "previous": "Previous layout",
+    "next": "Next layout",
     "layouts": "Layouts"
   },
   "pattern": "Pattern",

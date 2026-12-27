@@ -17,6 +17,8 @@ import {
   keyAt,
   meterAt,
   totalTicks,
+  closedScore,
+  openedScore,
 } from '@/entities/piece'
 import { nameChords } from './named-chords'
 import { markBars, numberBar, stretchedEnding } from './bar-marks'
@@ -1143,6 +1145,17 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       if (next === draft) return state
       return commit(state, next, {
         layer: rowAfterRemoving(next, layer, action.place),
+        selection: null,
+        chordNote: null,
+        struck: null,
+      })
+    }
+    case 'closeScore':
+    case 'openScore': {
+      const next = action.type === 'closeScore' ? closedScore(draft) : openedScore(draft)
+      if (next === draft) return state
+      return commit(state, next, {
+        layer: isHandLayer(layer) || layer === 'chords' ? layer : singleStaff(0),
         selection: null,
         chordNote: null,
         struck: null,

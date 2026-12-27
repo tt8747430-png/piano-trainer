@@ -1,8 +1,10 @@
 import { isLocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
+import { NOTE_VOICES, type NoteVoice } from '@/shared/lib/music'
 import type { Syncopations } from '@/shared/lib/notation'
 import {
   isSingleStaff,
+  isStaffId,
   staffPlace,
   type DividedStaff,
   type NotationLayout,
@@ -23,7 +25,7 @@ import {
   type VoiceRests,
   type VoicesShown,
 } from './piece-layout'
-import { castStaves, choirVoiceOf, CHOIR_VOICES, groupsOf, playersOf, type Cast } from './players'
+import { castStaves, choirVoiceOf, groupsOf, playersOf, type Cast } from './players'
 import {
   playerStaves,
   type CustomLayout,
@@ -34,12 +36,29 @@ import {
   type StaffName,
 } from './types'
 
-export type LayoutRef = 'score' | `part:${string}` | `custom:${string}`
+export type LayoutRef =
+  'score' | 'closed' | 'open' | `part:${string}` | `custom:${string}` | `staff:${string}`
+
+const staffRef = (staff: StaffId, voice?: NoteVoice): LayoutRef =>
+  voice === undefined ? `staff:${staff}` : `staff:${staff}:${voice}`
+
+export function staffOfRef(
+  ref: string,
+): { readonly staff: StaffId; readonly voice?: NoteVoice } | undefined {
+  const [kind, staff, said, more] = ref.split(':')
+  if (kind !== 'staff' || !isStaffId(staff) || more !== undefined) return undefined
+  if (said === undefined) return { staff }
+  const voice = NOTE_VOICES.find((each) => String(each) === said)
+  return voice === undefined ? undefined : { staff, voice }
+}
 
 export const partRef = (player: PlayerId): LayoutRef => `part:${player}`
 
 export const isLayoutRef = (value: unknown): value is LayoutRef =>
   value === 'score' ||
+  value === 'closed' ||
+  value === 'open' ||
+  (typeof value === 'string' && staffOfRef(value) !== undefined) ||
   (typeof value === 'string' &&
     /^(part|custom):/.test(value) &&
     isPlayerId(value.slice(value.indexOf(':') + 1)))
@@ -127,13 +146,24 @@ const soleStaff = (player: Player): StaffId | undefined => {
   return only !== undefined && more === undefined && isSingleStaff(only) ? only : undefined
 }
 
-function choirPairs(players: readonly Player[]): PlayerId[][] {
-  const at = (voice: string) => players.find((player) => choirVoiceOf(player.name) === voice)
-  const [soprano, alto, tenor, bass] = CHOIR_VOICES.map(at)
-  return [
-    [soprano, alto],
-    [tenor, bass],
-  ].flatMap(([upper, lower]) => (upper && lower ? [[upper.id, lower.id]] : []))
+const isWoman = (player: Player) => {
+  const voice = choirVoiceOf(player.name)
+  return voice === 'soprano' || voice === 'alto'
+}
+
+function choirStaves(singers: readonly Player[]): PlayerId[][] {
+  const women = singers.filter(isWoman)
+  const men = singers.filter((player) => !isWoman(player))
+  const half = Math.ceil(singers.length / 2)
+  const mixed = women.length > 0 && men.length > 0
+  const staves = mixed
+    ? [women, men]
+    : singers.length === 2
+      ? [singers]
+      : [singers.slice(0, half), singers.slice(half)]
+  return staves
+    .filter((staff) => staff.length >= 2)
+    .map((staff) => staff.map((player) => player.id))
 }
 
 export function condenseGroupsOf(music: LaidOut, format: LayoutFormat | undefined): CondenseGroups {
@@ -141,7 +171,16 @@ export function condenseGroupsOf(music: LaidOut, format: LayoutFormat | undefine
   const players = playersOf(music)
   return groupsOf(music)
     .filter((group) => group.choir)
-    .flatMap((group) => choirPairs(players.filter((player) => group.players.includes(player.id))))
+    .flatMap((group) =>
+      choirStaves(
+        players.filter(
+          (player) =>
+            group.players.includes(player.id) &&
+            choirVoiceOf(player.name) !== undefined &&
+            soleStaff(player) !== undefined,
+        ),
+      ),
+    )
 }
 
 function condensedStaves(
@@ -167,8 +206,21 @@ function condensedStaves(
 function scopeOf(
   music: LaidOut,
   ref: LayoutRef,
-): { kind: LayoutKind; players: readonly Player[]; format?: LayoutFormat; name?: StaffName } {
+): {
+  kind: LayoutKind
+  players: readonly Player[]
+  format?: LayoutFormat
+  name?: StaffName
+  only?: ReturnType<typeof staffOfRef>
+} {
   const players = playersOf(music)
+  const score = music.layouts?.score
+  if (ref === 'closed' || ref === 'open')
+    return { kind: 'score', players, format: { ...score, condense: ref === 'closed' } }
+  const only = staffOfRef(ref)
+  const holder = only && players.find((each) => playerStaves(each).includes(only.staff))
+  if (only && holder)
+    return { kind: 'part', players: [holder], only, ...(score ? { format: score } : {}) }
   if (ref.startsWith('part:')) {
     const id = ref.slice('part:'.length)
     const player = players.find((each) => each.id === id)
@@ -197,11 +249,13 @@ export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayo
   const scoped = scopeOf(music, ref)
   const scope = { ...scoped, players: playingIn(music, scoped.players) }
   const all = castStaves(music)
+  const { only } = scope
   const staves = all.filter((staff) =>
-    scope.players.some((each) => playerStaves(each).includes(staff)),
+    only ? staff === only.staff : scope.players.some((each) => playerStaves(each).includes(staff)),
   )
+  const voices = only?.voice ? { [only.staff]: [only.voice] } : scope.format?.voices
   return {
-    ref: scope.kind === 'score' ? 'score' : ref,
+    ref: scope.kind === 'score' && ref !== 'closed' && ref !== 'open' ? 'score' : ref,
     kind: scope.kind,
     ...(scope.name === undefined ? {} : { name: scope.name }),
     players: scope.players,
@@ -211,7 +265,7 @@ export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayo
     full: fullLayout(scope.format, scope.kind),
     condensed: condensedStaves(music, scope.players, scope.format, scope.kind),
     chords: scope.kind !== 'part' || scope.players.some((player) => player.chords),
-    ...(scope.format?.voices ? { voices: scope.format.voices } : {}),
+    ...(voices ? { voices } : {}),
     ...(music.notation?.voiceStems ? { stems: music.notation.voiceStems } : {}),
     ...(music.notation?.voiceRests ? { voiceRests: music.notation.voiceRests } : {}),
     ...(music.notation?.syncopations ? { syncopations: music.notation.syncopations } : {}),
@@ -225,6 +279,27 @@ export const layoutRefs = (music: LaidOut, empty = false): readonly LayoutRef[] 
     .filter((custom) => empty || custom.players.length > 0)
     .map((custom): LayoutRef => `custom:${custom.id}`),
 ]
+
+export function viewRefs(music: LaidOut, voices: VoicesShown = {}): readonly LayoutRef[] {
+  const players = playersOf(music)
+  const score = music.layouts?.score
+  const choir = condenseGroupsOf(music, score).length > 0
+  const alone = players.length < 2
+  const parts = players.flatMap((player) => {
+    const staves = playerStaves(player)
+    const each = staves.flatMap((staff) => [
+      ...(alone && staves.length > 1 ? [staffRef(staff)] : []),
+      ...(voices[staff] ?? []).map((voice) => staffRef(staff, voice)),
+    ])
+    return alone ? each : [partRef(player.id), ...each]
+  })
+  return [
+    'score',
+    ...(choir ? [score?.condense === true ? ('open' as const) : ('closed' as const)] : []),
+    ...parts,
+    ...layoutRefs(music).filter((ref) => ref.startsWith('custom:')),
+  ]
+}
 
 export type CustomLayoutEdit =
   | {
@@ -306,7 +381,7 @@ export const formatOf = (
   layouts: SongLayouts | undefined,
   ref: LayoutRef,
 ): LayoutFormat | undefined =>
-  ref === 'score'
+  ref === 'score' || ref === 'closed' || ref === 'open'
     ? layouts?.score
     : ref.startsWith('part:')
       ? layouts?.parts?.[ref.slice('part:'.length)]
@@ -407,4 +482,10 @@ export const houseStyleOf = (music: {
 }): { readonly format: LayoutFormat; readonly notation: NotationRules } => {
   const { moves: _moves, ...format } = music.layouts?.score ?? {}
   return { format, notation: music.notation ?? {} }
+}
+
+export function stavesOutside(music: LaidOut, ref: LayoutRef): readonly StaffId[] | undefined {
+  if (ref === 'closed' || ref === 'open' || staffOfRef(ref)?.voice !== undefined) return undefined
+  const { staves } = layoutOf(music, ref)
+  return castStaves(music).filter((staff) => !staves.includes(staff))
 }

@@ -134,9 +134,10 @@ export {
   instrumentNamed,
   INSTRUMENTS_MAX,
   playersOf,
-  restaffedPlayers,
   type ChoirVoice,
 } from './model/players'
+export { choirSplit, closedScore, openedScore, sungName } from './model/choir-staves'
+export { restaffed } from './model/restaff'
 export { noteStaff, soundOfInstrument, staffSounds } from './model/staff-sounds'
 export {
   changedGroup,
@@ -167,6 +168,9 @@ export {
   formatOf,
   houseStyleOf,
   isLayoutRef,
+  viewRefs,
+  stavesOutside,
+  staffOfRef,
   layoutOf,
   newCustomId,
   newCustomName,
@@ -298,7 +302,7 @@ export {
   useSheetHeadings,
   useSheetHeadingsOf,
 } from './ui/use-section-heading'
-export { useLayoutGroups, useLayoutNames } from './ui/use-layout-names'
+export { useLayoutGroups, useLayoutNames, useViewGroups } from './ui/use-layout-names'
 export {
   staffNamesOf,
   usePlayerNames,

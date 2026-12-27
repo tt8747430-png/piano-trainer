@@ -1,5 +1,5 @@
 import { use, useMemo } from 'react'
-import { usePrintedNames } from '@/entities/piece'
+import { sungName, usePrintedNames } from '@/entities/piece'
 import type { Performance } from '@/shared/lib/arrangement'
 import {
   annotate,
@@ -49,12 +49,12 @@ export function useSheetScore(
     () =>
       staffNames.map((name, place) => {
         const others = score.condensed?.[singleStaff(place)]
-        if (!others) return name
+        if (!others) return sungName(name, laidOut.voices?.[singleStaff(place)])
         const texts = [name, ...others.map((staff) => staffNames[staffPlace(staff)])]
         const known = texts.filter((text) => text !== undefined)
         return known.length > 0 ? known.join(', ') : name
       }),
-    [staffNames, score.condensed],
+    [staffNames, score.condensed, laidOut.voices],
   )
   const named = useStaffLabels(staves, usePrintedNames(together))
   const labels = score.plain ? NO_LABELS : named

@@ -18,6 +18,7 @@ import {
   printedHeader,
   useCreditNames,
   useLayoutWords,
+  viewRefs,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { printedPart, useCreditLinePartsOf } from '@/shared/ui'
@@ -76,7 +77,7 @@ export interface ExportLayout {
 }
 
 export function useSongFiles(): (piece: Piece) => SongFiles {
-  const { t } = useTranslation(['music', 'common', 'songs'])
+  const { t } = useTranslation(['music', 'common', 'songs', 'editor'])
   const locale = useLocale()
   const headingsOf = usePieceHeadingsOf()
   const staffTitle = useStaffTitle()
@@ -113,12 +114,19 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           format,
         ),
       parts: instrumentCount(staffNames, !isLeadSheet(chart)) > 1,
-      layouts: (chart.layouts?.custom ?? [])
-        .filter((custom) => custom.players.length > 0)
-        .map((custom) => ({
-          ref: `custom:${custom.id}` as const,
-          name: typeof custom.name === 'string' ? custom.name : custom.name[locale],
-        })),
+      layouts: [
+        ...viewRefs(chart).flatMap((ref) =>
+          ref === 'closed' || ref === 'open'
+            ? [{ ref, name: t(`editor:layout.layouts.${ref}`) }]
+            : [],
+        ),
+        ...(chart.layouts?.custom ?? [])
+          .filter((custom) => custom.players.length > 0)
+          .map((custom) => ({
+            ref: `custom:${custom.id}` as const,
+            name: typeof custom.name === 'string' ? custom.name : custom.name[locale],
+          })),
+      ],
       graphics: (format, ref) =>
         graphicsOf(
           musicOf(chart),

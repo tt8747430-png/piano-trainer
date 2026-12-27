@@ -1,8 +1,10 @@
 import { Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   changedGroup,
+  closedScore,
+  openedScore,
   changedPlayer,
   groupsOf,
   INSTRUMENTS_MAX,
@@ -65,6 +67,8 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
   const locale = useLocale()
   const { actions, store } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
+  const merges = useMemo(() => closedScore(draft) !== draft, [draft])
+  const opens = useMemo(() => openedScore(draft) !== draft, [draft])
   const players = playersOf(draft)
   const groups = groupsOf(draft)
   const groupNames = useStaffNames(groups)
@@ -409,6 +413,24 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         onMove={reorder}
         onNew={offered.length > 0 ? () => setPicking(true) : undefined}
       />
+      {merges || opens ? (
+        <Group title={t('instruments.groupNames.choir')}>
+          {merges ? (
+            <Row
+              title={t('choirStaves.close')}
+              detail={t('choirStaves.closeDetail')}
+              onClick={() => actions.dispatch({ type: 'closeScore' })}
+            />
+          ) : null}
+          {opens ? (
+            <Row
+              title={t('choirStaves.open')}
+              detail={t('choirStaves.openDetail')}
+              onClick={() => actions.dispatch({ type: 'openScore' })}
+            />
+          ) : null}
+        </Group>
+      ) : null}
       <MovementsList />
     </>
   )

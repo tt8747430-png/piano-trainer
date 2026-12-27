@@ -259,9 +259,10 @@ export function EditorVersions({ piece }: { piece: Piece }) {
 export function EditorView() {
   const { t } = useTranslation('player')
   const settings = useSettingsStoreApi()
-  const { shown, needs } = useEditorMusicView()
+  const { shown, needs, performance } = useEditorMusicView()
+  const voices = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
   const draft = useEditorState((state) => state.draft)
-  const { beside }: Partial<EditSearch> = useSearch({ strict: false })
+  const { beside, layout = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
   return (
     <EditingViewContext value>
@@ -276,7 +277,8 @@ export function EditorView() {
       <PartRows label={t('parts.title')}>
         <LayoutRows
           music={draft}
-          layout="score"
+          voices={voices}
+          layout={layout}
           beside={beside}
           onBeside={(next) => setSearch({ beside: next })}
         />

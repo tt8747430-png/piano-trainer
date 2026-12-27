@@ -1,25 +1,29 @@
 import { useTranslation } from 'react-i18next'
-import { useLayoutGroups, type LaidOut, type LayoutRef } from '@/entities/piece'
+import { useViewGroups, type LaidOut, type LayoutRef, type VoicesShown } from '@/entities/piece'
+import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { Picker, Row } from '@/shared/ui'
 
 const NONE = 'none'
 
 export function LayoutRows({
   music,
+  voices,
   layout,
   onLayout,
   beside,
   onBeside,
 }: {
   music: LaidOut
+  voices: VoicesShown
   layout: LayoutRef
   onLayout?: ((ref: LayoutRef) => void) | undefined
   beside: LayoutRef | undefined
   onBeside: (ref: LayoutRef | undefined) => void
 }) {
   const { t } = useTranslation('player')
-  const main = useLayoutGroups(music)
-  const others = useLayoutGroups(music, layout)
+  const laptop = useMediaQuery(LAPTOP)
+  const main = useViewGroups(music, voices)
+  const others = useViewGroups(music, voices, layout)
   return (
     <>
       {onLayout ? (
@@ -37,29 +41,32 @@ export function LayoutRows({
           }
         />
       ) : null}
-      <Row
-        as="static"
-        title={t('parts.beside')}
-        control={
-          <Picker<string>
-            look="quiet"
-            label={t('parts.beside')}
-            value={beside ?? NONE}
-            groups={[
-              { label: t('parts.layouts'), options: [{ value: NONE, label: t('parts.none') }] },
-              ...others,
-            ]}
-            onChange={(next) =>
-              onBeside(
-                next === NONE
-                  ? undefined
-                  : others.flatMap((group) => group.options).find((option) => option.value === next)
-                      ?.value,
-              )
-            }
-          />
-        }
-      />
+      {laptop ? (
+        <Row
+          as="static"
+          title={t('parts.beside')}
+          control={
+            <Picker<string>
+              look="quiet"
+              label={t('parts.beside')}
+              value={beside ?? NONE}
+              groups={[
+                { label: t('parts.layouts'), options: [{ value: NONE, label: t('parts.none') }] },
+                ...others,
+              ]}
+              onChange={(next) =>
+                onBeside(
+                  next === NONE
+                    ? undefined
+                    : others
+                        .flatMap((group) => group.options)
+                        .find((option) => option.value === next)?.value,
+                )
+              }
+            />
+          }
+        />
+      ) : null}
     </>
   )
 }

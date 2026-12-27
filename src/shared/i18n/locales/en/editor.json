@@ -209,6 +209,8 @@
     "noRepeats": "The song has no repeats or jumps to unroll.",
     "grouped": "The selected notes already follow the time signature.",
     "chooseNotes": "Select two or more notes first.",
+    "noOpenChoir": "The score has no choir voices on separate staves.",
+    "noClosedChoir": "The score has no choir voices sharing a staff.",
     "tooShortToHalve": "The selected notes are too short to halve.",
     "nothingToUndo": "nothing to undo",
     "nothingToRedo": "nothing to redo",
@@ -483,6 +485,9 @@
       "label": "Layout",
       "scores": "Scores",
       "score": "Full score",
+      "closed": "Closed score",
+      "open": "Open score",
+      "voice": "{{staff}}, voice {{n}}",
       "parts": "Parts",
       "custom": "Custom"
     },
@@ -1345,6 +1350,12 @@
   "rotateRight": "Rotate right",
   "halve": "Halve durations",
   "explode": "Explode",
+  "choirStaves": {
+    "close": "Merge into a closed score",
+    "closeDetail": "Two or more voices on each staff",
+    "open": "Split into an open score",
+    "openDetail": "A staff for each voice"
+  },
   "fillSlashes": "Fill with slashes",
   "realizeChords": "Realise chord symbols",
   "nameChords": "Chord symbols from the notes",

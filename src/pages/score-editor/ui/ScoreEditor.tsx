@@ -93,7 +93,7 @@ import {
   OpenField,
 } from '@/widgets/score-view'
 import { EditorBand } from './EditorBand'
-import { EditorBeside } from './EditorBeside'
+import { EditorLayouts } from './EditorLayouts'
 import { EditorRail, PANEL_WIDTH } from './EditorRail'
 import { EditorToolbar, ZoomKeys } from './EditorToolbar'
 import type { EditorDraft } from '../model/editor-draft'
@@ -158,7 +158,7 @@ function EditorScreen({
   const lowWindow = useMediaQuery(LOW_WINDOW)
   const roomy = useMediaQuery(ROOMY)
   const twoPanels = useMediaQuery(TWO_PANELS)
-  const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
+  const { panel: shownPanel, layout = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
   const railPanel: RailPlace = shownPanel ?? 'none'
   const rail = laptop && !done
@@ -373,9 +373,13 @@ function EditorScreen({
                 >
                   <div className="min-h-0 flex-1">
                     <FollowPlayheadContext value={following}>
-                      <EditorBeside>
-                        <CanvasHand value={hand}>{music}</CanvasHand>
-                      </EditorBeside>
+                      {chords ? (
+                        music
+                      ) : (
+                        <EditorLayouts performance={viewed.performance}>
+                          <CanvasHand value={hand}>{music}</CanvasHand>
+                        </EditorLayouts>
+                      )}
                     </FollowPlayheadContext>
                   </div>
                 </SheetToolsContext>
@@ -457,7 +461,7 @@ function EditorScreen({
       )}
       {draft?.dialogs}
       <SongExportSheet piece={exporting ? (played ?? null) : null} onOpenChange={setExporting} />
-      {printing ? <EditorPrint onDone={() => setPrinting(false)} /> : null}
+      {printing ? <EditorPrint layout={layout} onDone={() => setPrinting(false)} /> : null}
     </>
   )
 }

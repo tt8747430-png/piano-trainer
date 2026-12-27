@@ -431,6 +431,8 @@ export type EditorAction =
   | { readonly type: 'paragraphStyle'; readonly style: string }
   | { readonly type: 'textSystem' }
   | { readonly type: 'implode' }
+  | { readonly type: 'closeScore' }
+  | { readonly type: 'openScore' }
   | { readonly type: 'transformScale'; readonly from: ScaleOf; readonly to: ScaleOf }
   | { readonly type: 'mapPitches'; readonly maps: readonly PitchMap[] }
   | { readonly type: 'regroup' }

@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [page-view-rest] the phone's Page view, the unseen cases
-- Reached: Russian song links published (65a284448). Looking at the phone's Page view at 320 px, with movements, and adding notes by dragging
-- Checklist: Finish checking the phone's Page view
-- Steps: See the smallest phone (0%); See a song in movements (0%); Add a note by dragging (0%); Fix what is wrong (0%)
+- Item: [voices-alone] see each voice, open to closed score, tabs
+- Reached: Layout tabs built in Player and editor (uncommitted), checked with a TTBB choir. Next: phone editor, piano voices, then merge/split commands
+- Checklist: Build voices, closed score and tabs
+- Steps: Study how Dorico does each one (100%); See each voice separately (0%); Merge an open score to a closed one (0%); Open a closed score again (0%); Open parts and songs in tabs (0%); Add Dorico's neighbouring features (0%)
 
 ## The owner's asks, verbatim (open)
 

@@ -1,3 +1,4 @@
+import { useSearch } from '@tanstack/react-router'
 import { useStore } from 'zustand'
 import {
   useCallback,
@@ -20,6 +21,7 @@ import {
   musicToSave,
   focusFlow,
   flowOf,
+  stavesOutside,
 } from '@/entities/piece'
 import {
   selectEditorMode,
@@ -60,6 +62,8 @@ import { setEditorMode } from '@/features/preferences'
 import { useLocale } from '@/shared/i18n'
 import { SLOT_HOOK, useSetSearch, useUp, useWakeLock } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
+import { useSameWhileEqual } from '@/shared/ui'
 import {
   audibleHands,
   beatGroupSounds,
@@ -112,6 +116,8 @@ function useCloseTo(target: EditorTarget): () => void {
   const up = useUp()
   return target.kind === 'example' ? target.close : up
 }
+
+const NO_STAVES: readonly StaffId[] = []
 
 export type EditorOpening = Pick<EditSearch, 'bar' | 'flow' | 'credits'>
 
@@ -194,7 +200,10 @@ export function useScoreEditor(
   const playback = usePlayback<'piece'>()
   const { audio } = useServices()
   const [staves] = useEditorStaves()
-  const hidden = useMemo(() => hiddenStaves(staves), [staves])
+  const { layout: tab = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
+  const draftNow = useStore(store, (state) => state.draft)
+  const outside = useSameWhileEqual(stavesOutside(draftNow, tab) ?? NO_STAVES)
+  const hidden = useMemo(() => [...hiddenStaves(staves), ...outside], [staves, outside])
   const [menu, setMenu] = useState(false)
   const [creditsFrom, setCredits] = useState<CreditsFrom | null>(credits ? 'score' : null)
   useEffect(() => {

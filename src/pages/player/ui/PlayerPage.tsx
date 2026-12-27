@@ -28,6 +28,7 @@ import {
   isSingleStaff,
   flowCasts,
   type FlowId,
+  type LayoutRef,
   flowOf,
   focusPiece,
   asChartPiece,
@@ -243,6 +244,11 @@ function PiecePlayer({
   useEffect(() => {
     if (timesThrough > 0) playedThrough()
   }, [timesThrough])
+  const showLayout = (layout: LayoutRef) =>
+    setSearch({
+      layout: layout === 'score' ? undefined : layout,
+      ...(search.beside === layout ? { beside: undefined } : {}),
+    })
   const [changedShown, setChangedShown] = useState(false)
   const versionsPanel = (
     <SongVersions
@@ -287,7 +293,9 @@ function PiecePlayer({
             ? undefined
             : {
                 music: piece,
+                voices: voicesOfPlay,
                 main: search.layout ?? 'score',
+                onMain: showLayout,
                 beside: search.beside === (search.layout ?? 'score') ? undefined : search.beside,
                 onBeside: (beside) => setSearch({ beside }),
               }
@@ -350,13 +358,9 @@ function PiecePlayer({
                 <>
                   <LayoutRows
                     music={piece}
+                    voices={voicesOfPlay}
                     layout={search.layout ?? 'score'}
-                    onLayout={(layout) =>
-                      setSearch({
-                        layout: layout === 'score' ? undefined : layout,
-                        ...(search.beside === layout ? { beside: undefined } : {}),
-                      })
-                    }
+                    onLayout={showLayout}
                     beside={search.beside}
                     onBeside={(beside) => setSearch({ beside })}
                   />

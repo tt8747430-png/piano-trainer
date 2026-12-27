@@ -1,21 +1,25 @@
 import { X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  useLayoutGroups,
-  useLayoutNames,
+  playersOf,
+  useViewGroups,
   type LaidOut,
   type LayoutFormat,
   type LayoutRef,
+  type VoicesShown,
 } from '@/entities/piece'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { NotationLayout } from '@/shared/lib/notation'
-import { Picker, Choice } from '@/shared/ui'
+import { Picker } from '@/shared/ui'
+import { LayoutTabs } from './LayoutTabs'
 import { useLaidOut } from './use-laid-out'
 
 export interface SheetLayouts {
   readonly music: LaidOut
+  readonly voices?: VoicesShown | undefined
   readonly main: LayoutRef
+  readonly onMain?: ((ref: LayoutRef) => void) | undefined
   readonly beside: LayoutRef | undefined
   readonly onBeside: (ref: LayoutRef | undefined) => void
   readonly galley?: ReactNode
@@ -33,7 +37,7 @@ function Beside({
   sheet: Sheet
 }) {
   const { t } = useTranslation('player')
-  const groups = useLayoutGroups(layouts.music, layouts.main)
+  const groups = useViewGroups(layouts.music, layouts.voices, layouts.main)
   const laid = useLaidOut(layouts.music, beside)
   return (
     <section
@@ -81,52 +85,21 @@ export function LaidSheets({
 }
 
 function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
-  const { t } = useTranslation('player')
   const laptop = useMediaQuery(LAPTOP)
-  const nameOf = useLayoutNames(layouts.music)
   const main = useLaidOut(layouts.music, layouts.main)
-  const [tab, setTab] = useState<'main' | 'beside'>('main')
-  const { beside } = layouts
+  const { beside, onMain, music, voices } = layouts
   const mainSheet = layouts.galley ?? sheet(main.format, main.laidOut)
-  if (!beside) return mainSheet
-  if (laptop)
-    return (
-      <div className="flex h-full min-h-0">
-        <div className="relative h-full min-h-0 min-w-0 flex-1">{mainSheet}</div>
-        <Beside layouts={layouts} beside={beside} sheet={sheet} />
-      </div>
-    )
+  const tabs = onMain && (layouts.main !== 'score' || playersOf(music).length > 1)
+  if (!tabs && !(beside && laptop)) return mainSheet
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="mx-4 mt-2 shrink-0">
-        <Choice
-          label={t('parts.layouts')}
-          value={tab}
-          options={[
-            { value: 'main', label: nameOf(layouts.main) },
-            { value: 'beside', label: nameOf(beside) },
-          ]}
-          onChange={setTab}
-        />
-      </div>
-      {tab === 'main' ? (
+    <div className="flex h-full min-h-0">
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
+        {tabs ? (
+          <LayoutTabs music={music} voices={voices} shown={layouts.main} onShow={onMain} />
+        ) : null}
         <div className="relative min-h-0 flex-1">{mainSheet}</div>
-      ) : (
-        <BesideTab layouts={layouts} beside={beside} sheet={sheet} />
-      )}
+      </div>
+      {beside && laptop ? <Beside layouts={layouts} beside={beside} sheet={sheet} /> : null}
     </div>
   )
-}
-
-function BesideTab({
-  layouts,
-  beside,
-  sheet,
-}: {
-  layouts: SheetLayouts
-  beside: LayoutRef
-  sheet: Sheet
-}) {
-  const laid = useLaidOut(layouts.music, beside)
-  return <div className="relative min-h-0 flex-1">{sheet(laid.format, laid.laidOut)}</div>
 }

@@ -696,7 +696,7 @@ export function LayoutPanel() {
   const custom = draft.layouts.custom?.find((each) => `custom:${each.id}` === of)
   const ref: LayoutRef = custom ? of : shown.ref
   const format = formatOf(draft.layouts, ref)
-  const groups = useLayoutGroups(draft, undefined, true)
+  const groups = useLayoutGroups(draft)
   const addCustom = () => {
     actions.dispatch({
       type: 'customLayout',

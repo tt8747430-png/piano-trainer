@@ -1,4 +1,5 @@
 import type { ParseKeys } from 'i18next'
+import { closedScore, openedScore } from '@/entities/piece'
 import type { EditorLetters } from '@/entities/settings'
 import {
   BEAM_MARKS,
@@ -1581,6 +1582,18 @@ export const COMMAND_LIST = [
     {
       state: (editor) => when(canImplode(editor), 'reason.chooseNotes'),
     },
+  ),
+  edit(
+    'score/close-score',
+    'choirStaves.close',
+    { type: 'closeScore' },
+    { state: ({ draft }) => when(closedScore(draft) !== draft, 'reason.noOpenChoir') },
+  ),
+  edit(
+    'score/open-score',
+    'choirStaves.open',
+    { type: 'openScore' },
+    { state: ({ draft }) => when(openedScore(draft) !== draft, 'reason.noClosedChoir') },
   ),
   ...noteheadCommands,
   edit(

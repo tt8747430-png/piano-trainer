@@ -728,7 +728,7 @@ export function PlayerLayout({
             <CountInBeat count={practice.counting} />
             {printing ? (
               <LaidSheets
-                layouts={layouts && { ...layouts, beside: undefined }}
+                layouts={layouts && { ...layouts, beside: undefined, onMain: undefined }}
                 format={layout}
                 sheet={(format, laidOut) => (
                   <ScoreLayoutShown layout={format} notation={notation} styles={styles}>
