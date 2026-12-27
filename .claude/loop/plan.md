@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Every main flow by keyboard alone
-- Reached: axe clean on 32 pages, phone and laptop. Next: walk the pages by Tab
+- Reached: Keyboard walk of 24 laptop pages (first 45 Tab stops each): nothing trapped, covered or off screen; fields show focus by their caret, as keyboard-use.md rules. Newest app version 8b24bcb71; full suite on it before main, on the owner's yes
 - Checklist: Check Tab order and focus
-- Steps: Tab through the main pages (0%); Fix lost or hidden focus (0%); Check it again (0%)
+- Steps: Tab through the main pages (100%); Fix lost or hidden focus (100%); Check it again (100%)
 
 ## The owner's asks, verbatim (open)
 
