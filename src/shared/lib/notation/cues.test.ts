@@ -49,11 +49,11 @@ it('is drawn in the part that asks for it, and not in the full score', () => {
 })
 
 it('names the voice where its cue begins to sound', () => {
-  const cues = [{ staff: 'staff1', from: 'staff0', first: 0, last: 2, name: 'Tenor 1' }] as const
+  const cues = [{ staff: 'staff1', from: 'staff0', first: 1, last: 2, name: 'Tenor 1' }] as const
   const labels = notate(music, { staves: ['staff1'], cues }).measures.map((each) => each.labels)
   expect(labels).toEqual([
-    [{ staff: 'staff1', tick: 0, text: 'Tenor 1', kind: 'cue' }],
     undefined,
+    [{ staff: 'staff1', tick: BAR, text: 'Tenor 1', kind: 'cue' }],
     undefined,
   ])
 })

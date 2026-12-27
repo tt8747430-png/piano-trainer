@@ -617,6 +617,15 @@ class PartWriter {
     ]
   }
 
+  private cueNames(measure: Measure): string[] {
+    return (measure.labels ?? [])
+      .filter((each) => each.kind === 'cue' && this.part.staves.includes(each.staff))
+      .map(({ text: name, tick }) => {
+        const offset = tick - measure.startTick
+        return direction('above', text('words', name), offset > 0 ? text('offset', offset) : '')
+      })
+  }
+
   private instrumentOf(measure: Measure): string {
     const now = this.part.doubling?.playing[this.score.measures.indexOf(measure)]
     return now === undefined ? '' : tag('instrument', { id: instrumentId(this.part, now) })
@@ -642,7 +651,7 @@ class PartWriter {
     if (left) out.push(tag('barline', { location: 'left' }, left))
     out.push(this.attributes(measure, index))
     if (this.top) out.push(...this.headDirections(measure, index))
-    out.push(...this.instrumentChange(measure, index))
+    out.push(...this.instrumentChange(measure, index), ...this.cueNames(measure))
     const staves = this.part.staves
     const voices = staves.flatMap((staff, s) =>
       (measure.staves[staff] ?? []).map((voice, v) => ({

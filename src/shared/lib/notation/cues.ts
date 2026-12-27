@@ -24,7 +24,7 @@ function cueNotes(music: TimedMusic, { staff, from, first, last }: Cue): TimedNo
         ...n,
         staff: staffPlace(staff),
         voice: 2 as const,
-        marks: { ...n.marks, cue: true as const },
+        marks: { ...n.marks, cue: true as const, mute: true as const },
       }))
   })
 }
@@ -34,8 +34,9 @@ export const cueLabels = (music: TimedMusic, cues: readonly NamedCue[]): ChangeL
     const [first] = cueNotes(music, cue)
     if (!first || cue.name === undefined) return []
     const bar = music.bars.findLastIndex((each) => each.startTick <= first.startTick)
-    const tick = first.startTick - (music.bars[bar]?.startTick ?? 0)
-    return [{ bar, place: staffPlace(cue.staff), tick, text: cue.name, kind: 'cue' }]
+    return [
+      { bar, place: staffPlace(cue.staff), tick: first.startTick, text: cue.name, kind: 'cue' },
+    ]
   })
 
 export function cuedMusic(music: TimedMusic, cues: readonly Cue[]): TimedMusic {

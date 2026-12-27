@@ -72,3 +72,27 @@ describe('MusicXML of a layout', () => {
     expect(sounding(part)).toEqual([[72, 74]])
   })
 })
+
+it('writes a cue in small silent notes under its voice’s name', () => {
+  const cued: PieceMusic = {
+    ...base,
+    staves: [
+      { name: 'Soprano', notes: 'E5/4 F5/4' },
+      { name: 'Alto', notes: 'C5/4' },
+    ],
+    layouts: {
+      parts: { staff1: { cues: [{ staff: 'staff1', from: 'staff0', first: 1, last: 1 }] } },
+    },
+  }
+  const words = {
+    name: (name: unknown) => String(name),
+    kind: String,
+    to: String,
+    divisi: 'div.',
+    unison: 'unis.',
+  }
+  const xml = musicXmlOf(cued, { ...names(['Soprano', 'Alto']), words }, 'part:staff1')
+  expect(xml).toContain('<words>Soprano</words>')
+  expect(count(xml, 'type size="cue"')).toBe(1)
+  expect(count(xml, 'note dynamics="0"')).toBe(1)
+})

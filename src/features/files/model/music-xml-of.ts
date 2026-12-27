@@ -141,12 +141,14 @@ export function musicXmlOf(
     )
     .map((bar) => bar.index)
   const timed = draftMusic(draft)
-  const switching = names.words ? (notationLayoutOf(layout, names.words).switching ?? []) : []
+  const named = notationLayoutOf(layout, names.words)
+  const switching = named.switching ?? []
   const score = notate(timed, {
     ...notationLayoutOf(layout),
     multiRests: false,
     condensed: [],
     switching,
+    ...(named.cues ? { cues: named.cues } : {}),
   })
   return scoreToMusicXml(score, {
     ...partsOf(music, names, layout, timed, switching),
