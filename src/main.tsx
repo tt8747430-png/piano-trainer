@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { localeReady } from '@/shared/i18n'
+import { i18n, localeReady } from '@/shared/i18n'
 import { selectErrorReports } from '@/entities/settings'
 import { keptRecordingFiles } from '@/entities/recording'
 import { sweepRecordingFiles } from '@/shared/api/audio'
@@ -54,7 +54,9 @@ const errors = createErrorReports(createErrorReporter(backend), () =>
 )
 reportNow = errors.report
 for (const [thrown, path] of early.splice(0)) errors.report(thrown, path)
-await localeReady(stores.settings.getState().locale)
+const { locale } = stores.settings.getState()
+await localeReady(locale)
+await i18n.changeLanguage(locale)
 const content = createContent()
 const repositories = createRepositories(stores, content)
 const auth = createAuth(backend)

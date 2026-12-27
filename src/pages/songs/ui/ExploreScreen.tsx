@@ -8,7 +8,7 @@ import { useExploreFeed } from './use-explore-feed'
 import { FRESH } from './songs-fresh'
 
 export function ExploreScreen({ home }: { home: SongsHome }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const show = useSetSearch<SongsHome>()
   const laptop = useMediaQuery(LAPTOP)
   const songs = home.kind !== 'people'
@@ -18,7 +18,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
       value={home.q}
       onChange={(q) => show({ q })}
       label={t('explore.search')}
-      screen={t('explore.views.explore')}
+      screen={t('common:nav.explore')}
     />
   )
   const sort = <ExploreSort home={home} feed={feed} onSort={(shelf) => show({ shelf })} />
@@ -56,7 +56,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
     return (
       <div className={cn('flex flex-col gap-4 pb-4', PLACE_COLUMN)}>
         <PlaceBar
-          title={t('explore.views.explore')}
+          title={t('common:nav.explore')}
           count={
             songs && feed.browse.kind === 'found' && feed.entries.length > 0
               ? t(home.cat === 'patterns' ? 'explore.patternCount' : 'explore.songCount', {
@@ -86,7 +86,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
   return (
     <div className="flex flex-col gap-4 pb-4">
       <ScreenHeader
-        title={t('explore.views.explore')}
+        title={t('common:nav.explore')}
         back={<BackButton label={t('title')} onClick={() => show({ ...FRESH, view: 'library' })} />}
       />
       <div className="-mt-2 flex min-w-0 flex-col gap-4">

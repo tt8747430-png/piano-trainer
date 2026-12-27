@@ -26,7 +26,7 @@ import {
 import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { songCollectionSource } from '@/features/manage-items'
-import { allLocalesReady } from '@/shared/i18n'
+import { allLocalesReady, i18n } from '@/shared/i18n'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
 import '@/styles/index.css'
@@ -160,4 +160,15 @@ it('names its places when folded', async () => {
   await opened({ folded: true, at: '/practice' })
   expect(currents()).toEqual(['Practice'])
   await expect.element(page.getByRole('link', { name: 'Sign in' })).toBeInViewport()
+})
+
+it('names every place with the words the shell itself loads', async () => {
+  const words: unknown = i18n.getResourceBundle('en', 'songs')
+  i18n.removeResourceBundle('en', 'songs')
+  try {
+    await opened()
+    await expect.element(page.getByRole('link', { name: 'Explore', exact: true })).toBeVisible()
+  } finally {
+    i18n.addResourceBundle('en', 'songs', words)
+  }
 })

@@ -59,7 +59,7 @@ export function ExploreResults({
   feed: ExploreFeed
   onClear: () => void
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const laptop = useMediaQuery(LAPTOP)
   const { browse, retry, entries } = feed
   const patterns = home.kind !== 'people' && home.cat === 'patterns'
@@ -96,11 +96,7 @@ export function ExploreResults({
       ) : entries.length === 0 ? (
         <ExploreEmpty />
       ) : laptop ? (
-        <div
-          role="table"
-          aria-label={t('explore.views.explore')}
-          className="border-t border-border"
-        >
+        <div role="table" aria-label={t('common:nav.explore')} className="border-t border-border">
           {head}
           {entries.map((entry) => (
             <ExploreFeedCard key={entry.id} entry={entry} table />
@@ -108,7 +104,7 @@ export function ExploreResults({
         </div>
       ) : (
         <ul
-          aria-label={t('explore.views.explore')}
+          aria-label={t('common:nav.explore')}
           className="card flex flex-col overflow-hidden rows-hairline"
         >
           {entries.map((entry) => (

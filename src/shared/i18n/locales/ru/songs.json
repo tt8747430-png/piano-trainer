@@ -471,8 +471,7 @@
   },
   "explore": {
     "views": {
-      "library": "Мои песни",
-      "explore": "Обзор"
+      "library": "Мои песни"
     },
     "search": "Искать песни и людей",
     "kinds": {

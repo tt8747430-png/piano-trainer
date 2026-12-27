@@ -30,7 +30,7 @@ function ShelfCard({ entry }: { entry: PublicEntry }) {
 }
 
 export function ExploreShelf() {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const show = useSetSearch<SongsHome>()
   const { browse } = useExploreBrowse({ cat: 'all', sort: 'new', q: '' })
   const shown = browse.kind === 'found' ? browse.entries.slice(0, SHOWN) : []
@@ -38,7 +38,7 @@ export function ExploreShelf() {
     <Group
       level="section"
       surface="bare"
-      title={t('explore.views.explore')}
+      title={t('common:nav.explore')}
       action={
         <SeeAll label={t('explore.seeAll')} onClick={() => show({ ...FRESH, view: 'explore' })} />
       }

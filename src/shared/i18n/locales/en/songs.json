@@ -453,8 +453,7 @@
   },
   "explore": {
     "views": {
-      "library": "My songs",
-      "explore": "Explore"
+      "library": "My songs"
     },
     "search": "Search songs and people",
     "kinds": {

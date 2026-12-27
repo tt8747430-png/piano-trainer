@@ -71,7 +71,7 @@ function PanelButton({
 }
 
 export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () => void }) {
-  const { t } = useTranslation(['common', 'songs'])
+  const { t } = useTranslation('common')
   const mac = useShortcutsPlatform()
   const palette = useSearchPalette()
   const pathname = useLocation().pathname
@@ -164,7 +164,7 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
             state={OPEN_PLAINLY}
             className={look}
           >
-            <PlaceFace icon={EXPLORE_ICON} label={t('songs:explore.views.explore')} />
+            <PlaceFace icon={EXPLORE_ICON} label={t('nav.explore')} />
           </Link>
         </li>
         {placeLink(PRACTICE)}

@@ -68,7 +68,7 @@ function useItem(itemId: string) {
 }
 
 export function PublicSongPage() {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const { itemId } = useParams({ from: '/shell/songs/public/$itemId' })
   const library = usePublicLibrary()
   const { account } = useAccount()
@@ -113,7 +113,7 @@ export function PublicSongPage() {
       ? reading.song.title
       : reading.kind === 'pattern'
         ? reading.pattern.name
-        : t('explore.views.explore')
+        : t('common:nav.explore')
   if (reading.kind !== 'song' && reading.kind !== 'pattern')
     return (
       <div className="flex flex-col gap-5">
@@ -156,7 +156,7 @@ export function PublicSongPage() {
                   variant="soft"
                   render={<Link to="/songs" search={{ view: 'explore' }} />}
                 >
-                  {t('explore.views.explore')}
+                  {t('common:nav.explore')}
                 </ButtonLink>
               )
             }
