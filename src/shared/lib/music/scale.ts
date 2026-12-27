@@ -211,16 +211,19 @@ export const kindComingDown = (kind: ScaleKind): ScaleKind =>
 
 export const keyScale = (key: Key): ScaleKind => key.mode ?? (key.minor ? 'natural' : 'major')
 
-export const keyTones = (key: Key): Tone[] =>
-  key.mode
-    ? spellScale(key.tonic, key.mode)
-    : key.minor
-      ? [...spellScale(key.tonic, 'natural'), ...spellScale(key.tonic, 'melodic')]
-      : spellScale(key.tonic, 'major')
+const MINOR_FORMS = ['natural', 'harmonic', 'melodic'] as const
+
+const keyForms = (key: Key): Tone[][] =>
+  key.minor && !key.mode
+    ? MINOR_FORMS.map((form) => spellScale(key.tonic, form))
+    : [spellScale(key.tonic, keyScale(key))]
+
+export const keyTones = (key: Key): Tone[] => keyForms(key).flat()
 
 export function tonesInKey(tones: readonly Tone[], key: Key): boolean {
-  const notes = keyTones(key)
-  return tones.every((tone) => notes.some((note) => sameNote(note.note, tone.note)))
+  return keyForms(key).some((form) =>
+    tones.every((tone) => form.some((own) => sameNote(own.note, tone.note))),
+  )
 }
 
 export function spellInKey(pc: PitchClass, key: Key): SpelledNote {
