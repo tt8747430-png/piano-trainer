@@ -70,7 +70,7 @@ import {
   isStaffId,
 } from './types'
 import { condensedMusic } from './condense'
-import { cuedMusic } from './cues'
+import { cuedMusic, cueLabels } from './cues'
 import { dividedStaves, switchedMusic } from './instrument-changes'
 import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
 import { musicMoved } from './music-moved'
@@ -618,10 +618,9 @@ function voicesShown(music: TimedMusic, voices: NotationLayout['voices']): Timed
 }
 
 export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE): Score {
-  const switching = switchedMusic(
-    cuedMusic(voicesShown(musicMoved(whole, layout.moves), layout.voices), layout.cues ?? []),
-    layout.switching ?? [],
-  )
+  const cues = layout.cues ?? []
+  const shownMusic = voicesShown(musicMoved(whole, layout.moves), layout.voices)
+  const switching = switchedMusic(cuedMusic(shownMusic, cues), layout.switching ?? [])
   const condensing = condensedMusic(switching.music, layout.condensed ?? [])
   const music = condensing.music
   const condensed = condensedOf(condensing.groups)
@@ -630,7 +629,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     ...[...switching.absorbed].map(singleStaff),
   ])
   const divided = dividedStaves(music, layout.divided ?? [], layout.divisiWords)
-  const labels = [...switching.labels, ...divided.labels]
+  const labels = [...switching.labels, ...divided.labels, ...cueLabels(shownMusic, cues)]
   const single = music.staves ?? []
   const shifts = single.map(({ transposition }) =>
     layout.pitch === 'concert' ? 0 : (transposition ?? 0),

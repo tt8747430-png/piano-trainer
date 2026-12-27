@@ -22,7 +22,9 @@ import {
   focusFlow,
   flowOf,
   stavesOutside,
-  formatOf,
+  layoutOf,
+  notationLayoutOf,
+  useLayoutWords,
 } from '@/entities/piece'
 import {
   selectEditorMode,
@@ -63,7 +65,7 @@ import { setEditorMode } from '@/features/preferences'
 import { useLocale } from '@/shared/i18n'
 import { SLOT_HOOK, useSetSearch, useUp, useWakeLock } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { NamedCue, StaffId } from '@/shared/lib/notation'
 import { useSameWhileEqual } from '@/shared/ui'
 import {
   audibleHands,
@@ -119,6 +121,7 @@ function useCloseTo(target: EditorTarget): () => void {
 }
 
 const NO_STAVES: readonly StaffId[] = []
+const NO_CUES: readonly NamedCue[] = []
 
 export type EditorOpening = Pick<EditSearch, 'bar' | 'flow' | 'credits'>
 
@@ -205,7 +208,8 @@ export function useScoreEditor(
   const draftNow = useStore(store, (state) => state.draft)
   const outside = useSameWhileEqual(stavesOutside(draftNow, tab) ?? NO_STAVES)
   const hidden = useMemo(() => [...hiddenStaves(staves), ...outside], [staves, outside])
-  const cues = tab.startsWith('part:') ? formatOf(draftNow.layouts, tab)?.cues : undefined
+  const words = useLayoutWords()
+  const cues = useSameWhileEqual(notationLayoutOf(layoutOf(draftNow, tab), words).cues ?? NO_CUES)
   const [menu, setMenu] = useState(false)
   const [creditsFrom, setCredits] = useState<CreditsFrom | null>(credits ? 'score' : null)
   useEffect(() => {

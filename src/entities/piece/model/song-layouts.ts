@@ -6,7 +6,9 @@ import {
   isSingleStaff,
   isStaffId,
   staffPlace,
+  type Cue,
   type DividedStaff,
+  type NamedCue,
   type NotationLayout,
   type SwitchingPlayer,
   type SingleStaff,
@@ -457,6 +459,11 @@ const dividedOf = (layout: ResolvedLayout): DividedStaff[] =>
     }),
   )
 
+function namedCue(cue: Cue, layout: ResolvedLayout, words: LayoutWords | undefined): NamedCue {
+  const name = layout.staffNames[staffPlace(cue.from)]
+  return words && name !== undefined ? { ...cue, name: words.name(name) } : cue
+}
+
 export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): NotationLayout => ({
   staves: layout.staves,
   pitch: layout.full.pitch,
@@ -471,7 +478,9 @@ export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): N
         divisiWords: { divisi: words.divisi, unison: words.unison },
       }
     : {}),
-  ...(layout.kind === 'part' && layout.format?.cues ? { cues: layout.format.cues } : {}),
+  ...(layout.kind === 'part' && layout.format?.cues
+    ? { cues: layout.format.cues.map((cue) => namedCue(cue, layout, words)) }
+    : {}),
   ...(layout.voices ? { voices: layout.voices } : {}),
   ...(layout.stems ? { stems: layout.stems } : {}),
   ...(layout.voiceRests ? { voiceRests: layout.voiceRests } : {}),

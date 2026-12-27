@@ -38,7 +38,7 @@ import {
   systemLead,
   measureWidths,
   notate,
-  type Cue,
+  type NamedCue,
   type StaffId,
 } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
@@ -132,7 +132,7 @@ export function ScoreSheet({
   names?: boolean
   edit: EditPrinted
   hidden?: readonly StaffId[]
-  cues?: readonly Cue[] | undefined
+  cues?: readonly NamedCue[] | undefined
   view?: PhoneSheetView
   title: (place: TitlePlace) => ReactNode
 }) {

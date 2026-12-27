@@ -1,4 +1,12 @@
-import { staffPlace, type Cue, type SingleStaff, type TimedMusic, type TimedNote } from './types'
+import type { ChangeLabel } from './instrument-changes'
+import {
+  staffPlace,
+  type Cue,
+  type NamedCue,
+  type SingleStaff,
+  type TimedMusic,
+  type TimedNote,
+} from './types'
 
 const sungOn = (music: TimedMusic, staff: SingleStaff): readonly TimedNote[] =>
   music.notes.filter((n) => n.hand === 'staff' && (n.staff ?? 0) === staffPlace(staff))
@@ -20,6 +28,15 @@ function cueNotes(music: TimedMusic, { staff, from, first, last }: Cue): TimedNo
       }))
   })
 }
+
+export const cueLabels = (music: TimedMusic, cues: readonly NamedCue[]): ChangeLabel[] =>
+  cues.flatMap((cue) => {
+    const [first] = cueNotes(music, cue)
+    if (!first || cue.name === undefined) return []
+    const bar = music.bars.findLastIndex((each) => each.startTick <= first.startTick)
+    const tick = first.startTick - (music.bars[bar]?.startTick ?? 0)
+    return [{ bar, place: staffPlace(cue.staff), tick, text: cue.name, kind: 'cue' }]
+  })
 
 export function cuedMusic(music: TimedMusic, cues: readonly Cue[]): TimedMusic {
   if (cues.length === 0) return music

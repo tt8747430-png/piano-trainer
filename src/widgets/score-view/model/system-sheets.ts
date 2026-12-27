@@ -3,7 +3,7 @@ import type { TimeSignature } from '@/shared/lib/music'
 import {
   drawnAs,
   notate,
-  type Cue,
+  type NamedCue,
   type NextSystem,
   type Score,
   type TimedMusic,
@@ -29,7 +29,7 @@ export const untimed = (music: TimedMusic): TimedMusic => ({
   bars: music.bars.map(({ tempo: _, ...bar }) => bar),
 })
 
-const cuesFrom = (cues: readonly Cue[], opening: number): Cue[] =>
+const cuesFrom = (cues: readonly NamedCue[], opening: number): NamedCue[] =>
   cues.map((cue) => ({ ...cue, first: cue.first - opening, last: cue.last - opening }))
 
 const KEPT = 400
@@ -60,7 +60,7 @@ export function createSystemSheets(): (
   cut?: SystemCut,
   lyrics?: boolean,
   transposing?: boolean,
-  cues?: readonly Cue[],
+  cues?: readonly NamedCue[],
 ) => SystemSheet[] {
   const scores = lastUsed<Score>()
   const sheets = lastUsed<SystemSheet>()

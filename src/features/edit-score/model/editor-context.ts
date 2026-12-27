@@ -6,7 +6,7 @@ import type { EditorStore } from './store'
 import type { PlayHandle } from '@/shared/api/audio'
 import type { PhoneSheetView } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
-import type { StaffId, Cue } from '@/shared/lib/notation'
+import type { StaffId, NamedCue } from '@/shared/lib/notation'
 import type { Scheduled } from '@/shared/lib/schedule'
 import type { SheetField } from './sheet-field'
 import type { EditorTakes } from './editor-takes'
@@ -56,7 +56,7 @@ export interface ScoreEditorValue {
     readonly setCredits: (from: CreditsFrom | null) => void
     readonly layout: PhoneSheetView
     readonly hidden: readonly StaffId[]
-    readonly cues: readonly Cue[] | undefined
+    readonly cues: readonly NamedCue[] | undefined
     readonly field: SheetField | null
     readonly goingTo: boolean
     readonly setGoingTo: (open: boolean) => void

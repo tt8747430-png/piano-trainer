@@ -723,6 +723,7 @@ const CHANGE_LABEL_STYLE: Readonly<Record<ChangeLabelKind, string | undefined>> 
   warning: 'paragraph.instrumentchangelabels',
   divisi: undefined,
   unison: undefined,
+  cue: undefined,
 }
 
 function isBarRest(

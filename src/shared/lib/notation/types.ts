@@ -210,7 +210,7 @@ export interface DivisiWords {
   readonly unison: string
 }
 
-export type ChangeLabelKind = 'instrument' | 'warning' | 'divisi' | 'unison'
+export type ChangeLabelKind = 'instrument' | 'warning' | 'divisi' | 'unison' | 'cue'
 
 export interface MeasureLabel {
   readonly staff: StaffId
@@ -235,8 +235,10 @@ export interface Cue {
   readonly last: number
 }
 
+export type NamedCue = Cue & { readonly name?: string }
+
 export interface NotationLayout {
-  readonly cues?: readonly Cue[]
+  readonly cues?: readonly NamedCue[]
   readonly staves?: readonly StaffId[]
   readonly pitch?: 'concert' | 'written'
   readonly multiRests?: boolean
