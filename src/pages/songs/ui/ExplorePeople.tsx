@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { SearchX, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
-import { matchesQuery } from '@/shared/lib'
+import { queryMatcher } from '@/shared/lib'
 import { Avatar, OpensMark, Said } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
@@ -37,7 +37,8 @@ export function ExplorePeople({
 }) {
   const { t } = useTranslation('songs')
   const wanted = query.trim()
-  const people = peopleOf(entries).filter((person) => matchesQuery([person.name], wanted))
+  const everyone = peopleOf(entries)
+  const people = everyone.filter(queryMatcher(everyone, (person) => [person.name], wanted))
   if (people.length === 0)
     return (
       <Said

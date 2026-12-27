@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import type { PatternFeel, PatternTexture } from '@/entities/pattern'
 import { stageRank, type Stage } from '@/entities/step'
-import { matchesQuery } from '@/shared/lib'
+import { queryMatcher } from '@/shared/lib'
 import type { Numeral } from '@/shared/lib/music'
 import type { Paint, RowAction } from '@/shared/ui'
 import type { GroupWord } from './library-words'
@@ -137,8 +137,7 @@ export function libraryShown(
     (view.stage === 'any' || item.stage === view.stage) &&
     (view.mode === 'any' || (item.modes ?? []).includes(view.mode)) &&
     (view.texture === 'any' || item.texture === view.texture) &&
-    (view.feel === 'any' || item.feel === view.feel) &&
-    matchesQuery([item.name, item.detail, item.extra ?? '', ...(item.words ?? [])], view.q)
+    (view.feel === 'any' || item.feel === view.feel)
   const order = new Map(places.map((id, at) => [id, at]))
   const groupAt = (item: LibraryItem) => order.get(item.group) ?? places.length
   const sorted = (list: readonly LibraryItem[]): LibraryItem[] => {
@@ -153,7 +152,14 @@ export function libraryShown(
   }
   const byRecent = (list: readonly LibraryItem[]) =>
     list.toSorted((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id))
-  const kept = scoped.filter(keeps)
+  const keepable = scoped.filter(keeps)
+  const kept = keepable.filter(
+    queryMatcher(
+      keepable,
+      (item) => [item.name, item.detail, item.extra ?? '', ...(item.words ?? [])],
+      view.q,
+    ),
+  )
   const shown = place === RECENT && view.sort === 'group' ? byRecent(kept) : sorted(kept)
   const filtering =
     view.q.trim() !== '' ||

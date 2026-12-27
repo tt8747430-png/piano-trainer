@@ -46,3 +46,12 @@ export function almostMatchesQuery(fields: readonly string[], query: string): bo
     ),
   )
 }
+
+export function queryMatcher<T>(
+  items: readonly T[],
+  fieldsOf: (item: T) => readonly string[],
+  query: string,
+): (item: T) => boolean {
+  const exactly = (item: T) => matchesQuery(fieldsOf(item), query)
+  return items.some(exactly) ? exactly : (item) => almostMatchesQuery(fieldsOf(item), query)
+}

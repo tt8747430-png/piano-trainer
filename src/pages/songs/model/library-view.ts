@@ -9,7 +9,7 @@ import {
   type ShelvedPlaylist,
 } from '@/entities/library'
 import { entryAuthor, entryWords, type Entry, type PieceId } from '@/entities/piece'
-import { matchesQuery } from '@/shared/lib'
+import { queryMatcher } from '@/shared/lib'
 import type { SongKey, SongsFilter } from './songs-filter'
 
 interface SongGroup {
@@ -126,9 +126,7 @@ export function libraryView(
 ): LibraryView {
   const inPlace = (entry: Entry) => !favouritesOnly || lookups.favourites.has(entry.id)
   const keeps = (entry: Entry) =>
-    inPlace(entry) &&
-    (filter.key === 'any' || songKey(entry) === filter.key) &&
-    matchesQuery([...entryWords(entry), ...lookups.detailWords(entry.id)], filter.q)
+    inPlace(entry) && (filter.key === 'any' || songKey(entry) === filter.key)
   const entries = (ids: readonly PieceId[]) =>
     ids.flatMap((id) => {
       const entry = lookups.entryOf(id)
@@ -151,6 +149,19 @@ export function libraryView(
   const byId = new Map(layout.playlists.map((playlist) => [playlist.id, playlist]))
   const nested = under.flatMap((id) => byId.get(id) ?? [])
   const filtering = isFiltering(filter)
+  const scope =
+    tree && place !== null
+      ? entries(heldHere)
+      : [...nested.flatMap((playlist) => entries(playlist.items)), ...entries(heldHere)]
+  const wordsOf = (entry: Entry) => [...entryWords(entry), ...lookups.detailWords(entry.id)]
+  const said = queryMatcher(
+    [
+      ...scope.filter(keeps).map(wordsOf),
+      ...(tree ? [] : nested.map((playlist) => [lookups.playlistName(playlist)])),
+    ],
+    (words) => words,
+    filter.q,
+  )
   const pathOf = (playlist: ShelvedPlaylist) =>
     playlistPath(layout.playlists, playlist.id)
       .slice(place === null ? 0 : playlistPath(layout.playlists, place).length)
@@ -197,13 +208,14 @@ export function libraryView(
       key: all ? 'all' : (list.playlist?.id ?? 'home'),
       heading: named ? list.heading : null,
       playlist: list.playlist?.id ?? null,
-      entries: sortSongs(entries(list.songs).filter(keeps), sort, direction, lookups),
+      entries: sortSongs(
+        entries(list.songs).filter((entry) => keeps(entry) && said(wordsOf(entry))),
+        sort,
+        direction,
+        lookups,
+      ),
     }))
     .filter((group) => group.entries.length > 0 || !filtering || tree)
-  const scope =
-    tree && place !== null
-      ? entries(heldHere)
-      : [...nested.flatMap((playlist) => entries(playlist.items)), ...entries(heldHere)]
   const shown = groups.reduce((sum, group) => sum + group.entries.length, 0)
   const playlistView = (playlist: ShelvedPlaylist): PlaylistView => ({
     playlist,
@@ -217,9 +229,7 @@ export function libraryView(
       ? []
       : filtering
         ? searched
-          ? byName(nested).filter((playlist) =>
-              matchesQuery([lookups.playlistName(playlist)], filter.q),
-            )
+          ? byName(nested).filter((playlist) => said([lookups.playlistName(playlist)]))
           : []
         : byName(childPlaylists(layout.playlists, place))
     ).map(playlistView),

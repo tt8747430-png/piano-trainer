@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { entryTitles, pieceKey, useRepertoire, type Entry } from '@/entities/piece'
 import { songLinkData, type SharedEntry } from '@/features/share'
 import { useLocale } from '@/shared/i18n'
-import { LAPTOP, matchesQuery, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, queryMatcher, useMediaQuery } from '@/shared/lib'
 import { keyShown, parseKey } from '@/shared/lib/music'
 import { Group, Row, type RowAction, Said, SearchField } from '@/shared/ui'
 import { SongTable } from '@/widgets/collection'
@@ -34,7 +34,7 @@ export function SharedSongs({
     const { primary, secondary } = entryTitles(piece, locale)
     return [primary, secondary ?? '']
   }
-  const found = list.entries.filter((entry) => matchesQuery(namesOf(entry), query))
+  const found = list.entries.filter(queryMatcher(list.entries, namesOf, query))
   const rows: ReactNode =
     found.length > 0 ? (
       <SongRows {...list} entries={found} />
