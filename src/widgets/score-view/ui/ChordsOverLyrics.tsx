@@ -10,7 +10,7 @@ import {
   type CellBar,
   type PlayedBeat,
 } from '@/features/playback'
-import { cn, useScrollMotion } from '@/shared/lib'
+import { cn, keepInSight, useScrollMotion } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import { ChordSummary } from './ChordSummary'
@@ -24,6 +24,23 @@ import { BeatStrip } from './BeatStrip'
 import { ViewTitle } from './ViewTitle'
 import { LyricRow } from './LyricRow'
 import { LYRIC_LINE_HOOK } from '../model/dom-hooks'
+
+function bringLine(
+  line: Element,
+  box: Element,
+  strip: HTMLElement | null,
+  behavior: ScrollBehavior,
+): void {
+  const held = strip?.offsetHeight ?? 0
+  const { top, height } = line.getBoundingClientRect()
+  const by = systemScroll({
+    top: top - box.getBoundingClientRect().top,
+    height,
+    held,
+    room: box.clientHeight - held - footRoom(box),
+  })
+  if (by !== null) box.scrollTo({ top: Math.max(0, box.scrollTop + by), behavior })
+}
 
 export function ChordsOverLyrics({
   title,
@@ -86,16 +103,16 @@ export function ChordsOverLyrics({
     const opening = kept.current === null
     kept.current = place
     if (opening && inSight(line, box)) return
-    const held = strip.current?.offsetHeight ?? 0
-    const { top, height } = line.getBoundingClientRect()
-    const by = systemScroll({
-      top: top - box.getBoundingClientRect().top,
-      height,
-      held,
-      room: box.clientHeight - held - footRoom(box),
-    })
-    if (by !== null) box.scrollTo({ top: Math.max(0, box.scrollTop + by), behavior: motion })
+    bringLine(line, box, strip.current, motion)
   }, [playingLine, motion, following, returns])
+  useEffect(() => {
+    const box = scroller.current
+    const line = box?.querySelector(LYRIC_LINE_HOOK.is(playingLine))
+    if (!box || !line || !following) return
+    return keepInSight(line, box, () => {
+      if (!inSight(line, box)) bringLine(line, box, strip.current, motion)
+    })
+  }, [playingLine, following, motion])
   return (
     <section
       ref={scroller}

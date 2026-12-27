@@ -3,7 +3,7 @@ import { useGridBars } from '@/entities/settings'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { writtenBarMarks, writtenBarOf, type BarRange, type PlayedBeat } from '@/features/playback'
-import { BAR_HOOK, barUnder, useElementSize, useScrollMotion } from '@/shared/lib'
+import { BAR_HOOK, barUnder, keepInSight, useElementSize, useScrollMotion } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, type Tick } from '@/shared/lib/music'
 import { LoopGrip } from '@/shared/ui'
@@ -43,6 +43,12 @@ export function GridView({
   const motion = useScrollMotion()
   const follow = useFollow(scroller, playing)
   const { following, returns } = follow
+  useEffect(() => {
+    const box = scroller.current
+    const here = box?.querySelector('[aria-current="step"]')
+    if (!box || !here || !following) return
+    return keepInSight(here, box, () => here.scrollIntoView({ block: 'nearest', behavior: motion }))
+  }, [bar, perRow, following, motion])
   useEffect(() => {
     const box = scroller.current
     const here = box?.querySelector('[aria-current="step"]')

@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
-import { cn, SLOT_HOOK, useScrollMotion } from '@/shared/lib'
+import { cn, keepInSight, SLOT_HOOK, useScrollMotion } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { useCanvasReveal, useFollowPlayhead } from '../canvas-reveal'
 import type { ScoreLayout } from './layout'
@@ -102,23 +102,7 @@ export function Playhead({
     bring()
     const shown = line.current?.closest(SLOT_HOOK.is('sheet-system'))
     const box = shown ? scrollerOf(shown) : null
-    if (!shown || !box) return
-    let arrived = false
-    let left = false
-    const sight = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) arrived = true
-      left = arrived && !entry?.isIntersecting
-    })
-    const size = new ResizeObserver(() => {
-      if (!left) bring()
-    })
-    sight.observe(shown)
-    size.observe(shown)
-    size.observe(box)
-    return () => {
-      sight.disconnect()
-      size.disconnect()
-    }
+    return shown && box ? keepInSight(shown, box, () => bring()) : undefined
   }, [])
   const x = playheadX(layout, tick)
   useEffect(() => {

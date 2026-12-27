@@ -23,16 +23,26 @@ const SONG: ChartPiece = {
 
 const LEAST_MARGIN = 8
 
-const show = (view: 'grid' | 'lyrics' | 'diagrams') =>
+const LONG: ChartPiece = {
+  ...SONG,
+  lines: ['C', 'D', 'E', 'F', 'G', 'A', 'B'].flatMap((root) =>
+    ['', 'm', '7'].map((kind) => `{verse} ${root}${kind} G F C G F C ${root}`),
+  ),
+}
+
+const show = (
+  view: 'grid' | 'lyrics' | 'diagrams',
+  { song = SONG, beatGroup = 0 }: { song?: ChartPiece; beatGroup?: number } = {},
+) =>
   render(
     <SettingsStoreProvider store={createSettingsStore()}>
       <div data-testid="player" className="fixed inset-0 [--gutter:0px]">
         <ChordView
           view={view}
           title="Song"
-          performance={arrangePiece(SONG, ownChoice(SONG), catalogPatterns)}
+          performance={arrangePiece(song, ownChoice(song), catalogPatterns)}
           headings={[]}
-          beatGroup={0}
+          beatGroup={beatGroup}
           clock={null}
           playing={false}
           onJump={() => {}}
@@ -86,5 +96,29 @@ it('keeps the names under the diagrams when the room runs short', async () => {
     document.documentElement.style.removeProperty('--spacing')
     document.documentElement.style.removeProperty('--float-room')
     await page.viewport(innerWidth, innerHeight)
+  }
+})
+
+const playedPlace = () => {
+  const place = document.querySelector('[aria-current="step"]')?.getBoundingClientRect()
+  return { top: place?.top ?? Number.NaN, below: (place?.bottom ?? Number.NaN) - innerHeight }
+}
+
+it.each([
+  ['grid', 0.3],
+  ['lyrics', 0.7],
+] as const)('keeps its place in the %s when the phone is turned', async (view, part) => {
+  const { innerWidth: width, innerHeight: height } = window
+  const music = arrangePiece(LONG, ownChoice(LONG), catalogPatterns)
+  await page.viewport(402, 874)
+  try {
+    await show(view, { song: LONG, beatGroup: Math.floor(music.beatGroups.length * part) })
+    await expect.poll(() => playedPlace().below).toBeLessThanOrEqual(LEAST_MARGIN)
+    await page.viewport(874, 402)
+    await new Promise((done) => setTimeout(done, 300))
+    await expect.poll(() => playedPlace().below).toBeLessThanOrEqual(LEAST_MARGIN)
+    await expect.poll(() => playedPlace().top).toBeGreaterThanOrEqual(0)
+  } finally {
+    await page.viewport(width, height)
   }
 })
