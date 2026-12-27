@@ -1,3 +1,4 @@
+import { bracedPairs } from './braced-parts'
 import { creditOf, subtitleOf } from './credits'
 import { namedTransposition } from './named-transposition'
 import {
@@ -691,7 +692,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
 
   const lengths: Tick[] = []
   const staves: { part: number; clef: Clef; hidden: boolean; transposition?: number }[] = []
-  const parts: ReadPart[] = []
+  const played: ReadPart[] = []
   const named: NamedPart[] = []
   const notes: Building[] = []
   const pending: Pending[] = []
@@ -1183,7 +1184,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
         const staff = staves[place]
         if (staff) staves[place] = { ...staff, transposition: -byName.chromatic }
       }
-    parts.push({
+    played.push({
       ...(name ? { name } : {}),
       staves: own,
       ...(doubling
@@ -1195,6 +1196,17 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
           }
         : {}),
     })
+  })
+  const parts = keyboardsJoined(
+    played,
+    rawParts.map(({ id }) => id),
+    bracedPairs(childAt(root, 'part-list') ?? root),
+  )
+  parts.forEach((part, at) => {
+    for (const place of part.staves) {
+      const staff = staves[place]
+      if (staff) staff.part = at
+    }
   })
   if (rounded > 0) leave('rhythms', rounded)
 
@@ -1991,6 +2003,26 @@ function readNote(
     leftOut,
     slurs,
   }
+}
+
+function keyboardsJoined(
+  parts: readonly ReadPart[],
+  ids: readonly string[],
+  braced: ReadonlySet<string>,
+): ReadPart[] {
+  const oneStaff = (part: ReadPart | undefined): part is ReadPart =>
+    part?.staves.length === 1 && !part.instruments
+  const joined: ReadPart[] = []
+  for (let at = 0; at < parts.length; at += 1) {
+    const part = parts[at]
+    if (!part) continue
+    const lower = parts[at + 1]
+    if (braced.has(ids[at] ?? '') && oneStaff(part) && oneStaff(lower)) {
+      joined.push({ ...part, staves: [...part.staves, ...lower.staves] })
+      at += 1
+    } else joined.push(part)
+  }
+  return joined
 }
 
 function keepWritten(

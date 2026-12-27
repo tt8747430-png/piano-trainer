@@ -329,14 +329,30 @@ export function mscxToMusicXml(source: string): string {
     return own
   })
 
+  const bracesNext = (at: number): boolean => {
+    const own = childrenOf(parts[at] ?? EMPTY, 'Staff')
+    return (
+      own.length === 1 &&
+      childrenOf(parts[at + 1] ?? EMPTY, 'Staff').length === 1 &&
+      childrenOf(own[0] ?? EMPTY, 'bracket').some(
+        ({ attrs }) => attrs.type === '1' && attrs.span === '2',
+      )
+    )
+  }
   const partList = parts
     .map((part, index) => {
       const name = plainText(childAt(part, 'Instrument', 'longName'))
-      return tag(
-        'score-part',
-        { id: `P${index + 1}` },
-        name ? text('part-name', name) : tag('part-name', { 'print-object': 'no' }),
-      )
+      return [
+        bracesNext(index)
+          ? tag('part-group', { type: 'start', number: 1 }, text('group-symbol', 'brace'))
+          : '',
+        tag(
+          'score-part',
+          { id: `P${index + 1}` },
+          name ? text('part-name', name) : tag('part-name', { 'print-object': 'no' }),
+        ),
+        bracesNext(index - 1) ? tag('part-group', { type: 'stop', number: 1 }) : '',
+      ].join('')
     })
     .join('')
 
