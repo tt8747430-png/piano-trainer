@@ -1,10 +1,10 @@
-import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PieceLink, type Entry } from '@/entities/piece'
 import { CheckMark, menuOf, MoreMenu, type RowAction } from '@/shared/ui'
 import { PieceMark, type LibrarySort, type SortDirection } from '@/entities/library'
 import { cn } from '@/shared/lib'
+import { SortButton } from './SortButton'
 import { useEntryFace } from './use-entry-face'
 import { useSongStanding } from './use-song-status'
 
@@ -45,29 +45,21 @@ function Heading({
       </span>
     )
   const current = sorting.sort === by
-  const Arrow = sorting.direction === 'ascending' ? ArrowUp : ArrowDown
   return (
     <span
       role="columnheader"
       aria-sort={current ? sorting.direction : undefined}
       className={cn('min-w-0', className)}
     >
-      <button
-        type="button"
-        onClick={() =>
+      <SortButton
+        label={label}
+        way={current ? sorting.direction : null}
+        onSort={() =>
           current
             ? sorting.onDirection(sorting.direction === 'ascending' ? 'descending' : 'ascending')
             : sorting.onSort(by)
         }
-        className={cn(
-          HEADING,
-          'flex min-h-10 max-w-full items-center gap-1 rounded-control text-left hover:text-foreground pointer-coarse:min-h-11',
-          current && 'text-foreground',
-        )}
-      >
-        <span className="truncate">{label}</span>
-        {current ? <Arrow aria-hidden className="size-3.5 shrink-0" /> : null}
-      </button>
+      />
     </span>
   )
 }

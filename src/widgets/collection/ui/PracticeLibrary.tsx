@@ -189,7 +189,13 @@ export function PracticeLibrary({
           personal={personal?.empty}
         />
       ) : laptop ? (
-        <LibraryTable kind={kind} sections={shown.sections} levels={levels} columns={columns} />
+        <LibraryTable
+          kind={kind}
+          sections={shown.sections}
+          levels={levels}
+          columns={columns}
+          sorting={{ sort: view.sort, onSort: (sort) => set({ sort }) }}
+        />
       ) : (
         <div className="flex flex-col gap-4">
           {shown.sections.map((section) => (

@@ -10,8 +10,10 @@ import {
   type ShownSection,
   libraryFoldId,
   type LibraryKind,
+  type PracticeLibraryView,
 } from '@/features/manage-items'
 import { LibraryTile } from './LibraryTile'
+import { SortButton } from './SortButton'
 import { spanOf } from './span-of'
 
 export interface TableColumns {
@@ -19,6 +21,13 @@ export interface TableColumns {
   readonly second: string
   readonly third?: string
   readonly shares: readonly [number, number, number]
+}
+
+type PracticeSort = PracticeLibraryView['sort']
+
+export interface PracticeSorting {
+  readonly sort: PracticeSort
+  readonly onSort: (sort: PracticeSort) => void
 }
 
 const LEAST_THIRD = 112
@@ -33,7 +42,7 @@ function widths(shares: TableColumns['shares']) {
 }
 
 const CELL = 'px-3 text-start align-middle'
-const HEAD_CELL = 'px-3 pt-[1.625rem] pb-2 text-start align-bottom leading-4 font-semibold line-b'
+const HEAD_CELL = 'px-3 pt-6 pb-3 text-start align-bottom leading-4 font-semibold line-b'
 
 function NameCell({ item, still }: { item: LibraryItem; still: boolean }) {
   return useRender({
@@ -51,6 +60,37 @@ function NameCell({ item, still }: { item: LibraryItem; still: boolean }) {
       ),
     },
   })
+}
+
+function HeadCell({
+  label,
+  by,
+  sorting,
+  className,
+}: {
+  label: string
+  by: PracticeSort
+  sorting: PracticeSorting | undefined
+  className?: string
+}) {
+  const current = sorting?.sort === by
+  return (
+    <th
+      scope="col"
+      aria-sort={current ? 'ascending' : undefined}
+      className={cn(HEAD_CELL, sorting && 'pt-3 pb-0', className)}
+    >
+      {sorting ? (
+        <SortButton
+          label={label}
+          way={current ? 'ascending' : null}
+          onSort={() => sorting.onSort(current ? 'group' : by)}
+        />
+      ) : (
+        label
+      )}
+    </th>
+  )
 }
 
 export function FoldHeadRow({
@@ -199,14 +239,16 @@ export function LibraryTable({
   sections,
   levels,
   columns,
+  sorting,
 }: {
   kind: LibraryKind
   sections: readonly ShownSection[]
   levels: boolean
   columns: TableColumns
+  sorting: PracticeSorting
 }) {
   return (
-    <TableFrame levels={levels} columns={columns}>
+    <TableFrame levels={levels} columns={columns} sorting={sorting}>
       {sections.map((section) => (
         <SectionRows
           key={section.id}
@@ -223,10 +265,12 @@ export function LibraryTable({
 export function TableFrame({
   levels,
   columns,
+  sorting,
   children,
 }: {
   levels: boolean
   columns: TableColumns
+  sorting?: PracticeSorting
   children: ReactNode
 }) {
   const { t } = useTranslation(['practice', 'common'])
@@ -243,15 +287,15 @@ export function TableFrame({
         </colgroup>
         <thead className="text-footnote text-muted-foreground">
           <tr>
-            <th scope="col" className={cn(HEAD_CELL, 'ps-[4.25rem]')}>
-              {columns.name}
-            </th>
+            <HeadCell label={columns.name} by="name" sorting={sorting} className="ps-[4.25rem]" />
             <th scope="col" className={HEAD_CELL}>
               {columns.second}
             </th>
-            {levels || columns.third ? (
+            {levels ? (
+              <HeadCell label={t('practice:library.table.level')} by="level" sorting={sorting} />
+            ) : columns.third ? (
               <th scope="col" className={HEAD_CELL}>
-                {levels ? t('practice:library.table.level') : columns.third}
+                {columns.third}
               </th>
             ) : null}
             <th scope="col" className={HEAD_CELL}>
