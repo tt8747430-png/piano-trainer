@@ -3,7 +3,7 @@ import { useState, type ComponentProps, type ReactElement } from 'react'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setKeyboard } from '../set-keyboard'
 import { CHORD_LABELS, type ChordLabels, NAMED_KEYS, LAPTOP, useMediaQuery } from '@/shared/lib'
-import { sharpKeyName, type Midi } from '@/shared/lib/music'
+import { type Midi } from '@/shared/lib/music'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
 import {
@@ -17,7 +17,7 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
-  useOctaveShift,
+  usePitchName,
 } from '@/shared/ui'
 
 const BLOCK = 'flex flex-col gap-2 rounded-control bg-card px-4 pt-3 pb-4 ring-1 ring-hairline'
@@ -58,7 +58,7 @@ export function PianoSheet<R extends string>({
   midi: string
 }) {
   const { t } = useTranslation(['player', 'common'])
-  const shift = useOctaveShift()
+  const nameOf = usePitchName()
   const [open, setOpen] = useState(false)
   const store = useSettingsStoreApi()
   const named = useSettings((state) => selectKeyboard(state).namedKeys !== 'none')
@@ -99,15 +99,15 @@ export function PianoSheet<R extends string>({
           <div className="flex items-center justify-between gap-3">
             <span className="text-base text-foreground">{t('pianoSheet.range')}</span>
             <span className="text-sm text-muted-foreground tabular-nums">
-              {sharpKeyName(range.low, shift)} – {sharpKeyName(range.high, shift)}
+              {nameOf(range.low)} – {nameOf(range.high)}
             </span>
           </div>
           <KeyStrip
             low={range.low}
             high={range.high}
             label={t('pianoSheet.rangeShown', {
-              from: sharpKeyName(range.low, shift),
-              to: sharpKeyName(range.high, shift),
+              from: nameOf(range.low),
+              to: nameOf(range.high),
             })}
             {...(range.move ? { move: range.move } : {})}
           />

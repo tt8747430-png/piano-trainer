@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useNoteSpelling } from '@/shared/i18n'
 import { partsFromParams, qualityParams } from '@/shared/lib'
 import {
   buildChord,
@@ -29,6 +30,7 @@ export function ChordName({
   onChange: (change: Partial<ChordView>) => void
 }) {
   const { t } = useTranslation(['practice', 'music'])
+  const spell = useNoteSpelling()
   const root = noteFromParam(chord.root)
   const parts = partsFromParams(chord)
   const suffix = (each: ChordQuality) => printedSymbol(qualitySuffix(each))
@@ -47,6 +49,7 @@ export function ChordName({
       className="flex flex-wrap items-stretch justify-start gap-2"
     >
       <NotePicker
+        chord
         title
         label={t('practice:root')}
         value={root}
@@ -82,7 +85,7 @@ export function ChordName({
                 ? t('music:inversionName.root')
                 : t('practice:chords.inTheBass.inversion', {
                     inversion: t(`music:inversionName.${INVERSION_NAMES[inversion] ?? 'third'}`),
-                    note: printedNote(bass(inversion)),
+                    note: spell(bass(inversion)),
                   }),
           }))}
           face={(inversion) =>

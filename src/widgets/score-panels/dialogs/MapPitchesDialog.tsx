@@ -7,7 +7,8 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { note, printedNote } from '@/shared/lib/music'
+import { useNoteSpelling } from '@/shared/i18n'
+import { note } from '@/shared/lib/music'
 import { NotePicker, RoundButton } from '@/shared/ui'
 import {
   AlertDialog,
@@ -26,6 +27,7 @@ const changes = ({ from, to }: PitchMap) =>
 
 export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('editor')
+  const spell = useNoteSpelling()
   const { actions } = useScoreEditorContext()
   const chosen = useEditorState((state) => spellNotes(state)[0]?.spelled ?? null)
   const [maps, setMaps] = useState<readonly PitchMap[]>(() => {
@@ -57,13 +59,13 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
               <ArrowRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
               <NotePicker
                 bare
-                label={t('mapPitches.to', { n: at + 1, from: printedNote(map.from) })}
+                label={t('mapPitches.to', { n: at + 1, from: spell(map.from) })}
                 value={map.to}
                 onChange={(to) => set(at, { ...map, to })}
               />
               {maps.length > 1 ? (
                 <RoundButton
-                  label={t('mapPitches.remove', { from: printedNote(map.from) })}
+                  label={t('mapPitches.remove', { from: spell(map.from) })}
                   icon={X}
                   className="ml-auto"
                   onClick={() => setMaps((all) => all.filter((_, i) => i !== at))}

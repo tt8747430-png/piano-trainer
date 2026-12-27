@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { localeReady } from '@/shared/i18n'
-import type { SpelledNote } from '@/shared/lib/music'
+import { printedNote, type SpelledNote } from '@/shared/lib/music'
 import '@/styles/index.css'
 import { ActionMenu } from './ActionMenu'
 import { ActionSearch } from './ActionSearch'
@@ -120,7 +120,7 @@ function Volume() {
 
 function Note() {
   const [value, setValue] = useState<SpelledNote>({ letter: 'C', accidental: 0 })
-  return <OctaveGrid label="Root" split value={value} onChoose={setValue} />
+  return <OctaveGrid nameOf={printedNote} label="Root" split value={value} onChoose={setValue} />
 }
 
 function Places() {
@@ -657,6 +657,7 @@ describe('the octave grid', () => {
       <OctaveGrid
         label="Root"
         split={false}
+        nameOf={printedNote}
         value={{ letter: 'C', accidental: 0 }}
         onChoose={(note) => chosen.push(`${note.letter}${note.accidental}`)}
       />,

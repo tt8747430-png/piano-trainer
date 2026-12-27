@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Draft } from '@/entities/piece'
-import { barTicks, C_MAJOR } from '@/shared/lib/music'
-import { barBeatOf, printedBarStart } from './caret-said'
+import { barTicks, C_MAJOR, midi, note, noteSpeller, pitchNamer } from '@/shared/lib/music'
+import { barBeatOf, caretSaid, printedBarStart } from './caret-said'
 
 const BAR = barTicks('3/4')
 const QUARTER = BAR / 3
@@ -32,4 +32,19 @@ it('counts a pickup as bar 0, so bar 1 is the first full bar', () => {
   expect(barBeatOf(PICKUP, QUARTER)).toEqual({ bar: 1, beat: '1' })
   expect(printedBarStart(PICKUP, 0)).toBe(0)
   expect(printedBarStart(PICKUP, 1)).toBe(QUARTER)
+})
+
+it('names the note at the caret as the learner chose to name notes', () => {
+  const syllables = { C: 'До', D: 'Ре', E: 'Ми', F: 'Фа', G: 'Соль', A: 'Ля', B: 'Си' }
+  const draft: Draft = {
+    ...PICKUP,
+    hands: {
+      rh: [{ midi: midi(66), spelled: note('F', 1), startTick: 0, durationTicks: QUARTER }],
+      lh: [],
+    },
+  }
+  const said = (name: ReturnType<typeof pitchNamer>) =>
+    caretSaid({ draft, caret: 0, layer: 'rh', nameOf: name })
+  expect(said(pitchNamer(0, noteSpeller('syllables', syllables)))).toMatchObject({ what: 'Фа♯4' })
+  expect(said(pitchNamer(-1, noteSpeller('letters', syllables)))).toMatchObject({ what: 'F♯3' })
 })

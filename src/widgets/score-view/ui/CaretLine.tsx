@@ -9,8 +9,7 @@ import {
   useScoreEditorContext,
   useStaffHeads,
 } from '@/features/edit-score'
-import { pitchClass, plainSpelling, printedPitch } from '@/shared/lib/music'
-import { useOctaveShift } from '@/shared/ui'
+import { usePitchName } from '@/shared/ui'
 import { useValueWord } from '@/features/edit-score'
 
 export function CaretLine({ shown = false }: { shown?: boolean }) {
@@ -29,8 +28,8 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const grace = useEditorState((state) => state.grace)
   const voice = useEditorState((state) => state.voice)
   const waiting = useEditorState((state) => state.waiting)
-  const shift = useOctaveShift()
-  const said = caretSaid({ draft, caret, layer, chordNote, mode, grace, shift })
+  const nameOf = usePitchName()
+  const said = caretSaid({ draft, caret, layer, chordNote, mode, grace, nameOf })
   const valueWord = useValueWord()
   const layerName = useLayerName(useStaffHeads())
   const where = (() => {
@@ -78,7 +77,7 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const text =
     waiting.length === 0
       ? added
-      : `${added} · ${t('toolbox.waiting', { pitch: waiting.map((key) => printedPitch(key, plainSpelling(pitchClass(key), true), shift)).join(' ') })}`
+      : `${added} · ${t('toolbox.waiting', { pitch: waiting.map((key) => nameOf(key)).join(' ') })}`
   return (
     <p
       role="status"

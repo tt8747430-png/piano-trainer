@@ -150,6 +150,7 @@ export {
 export { PageCredits, SheetCredits, type CreditEdit } from './SheetCredits'
 export { PageStyles, useTextScale } from './page-text'
 export { OctaveShift, useOctaveShift } from './octave-shift'
+export { usePitchName } from './use-pitch-name'
 export { useCreditSidesOf } from './use-credit-line'
 export { InlineText } from './InlineText'
 export { endTextHeight, hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'

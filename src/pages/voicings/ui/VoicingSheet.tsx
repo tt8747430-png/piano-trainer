@@ -104,6 +104,7 @@ export function VoicingSheet({
     >
       <Labelled label={t('voicings.capture.root')}>
         <RootGrid
+          chord
           label={t('voicings.capture.root')}
           value={shapeRoot(shape)}
           onChange={(next) => setRoot(pitchClassOf(next))}

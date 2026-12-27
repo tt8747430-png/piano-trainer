@@ -9,8 +9,8 @@ import {
 import { nameChords } from './chord-finder'
 import { readSuffixParts } from './chord-grammar'
 import { CHORD_QUALITIES, qualitySpellings, type ChordQuality } from './chord-quality'
-import { noteName, parseNoteName, pitchClassOf, writtenName, type SpelledNote } from './note'
-import { midi, type Midi } from './pitch'
+import { noteName, parseNoteName, pitchClassOf, type SpelledNote } from './note'
+import { midi } from './pitch'
 
 export class ChordSymbolError extends Error {
   override readonly name = 'ChordSymbolError'
@@ -92,9 +92,6 @@ export function symbolParts(symbol: string): SymbolParts {
 }
 
 export const printedNote = (spelled: SpelledNote): string => printedSymbol(noteName(spelled))
-
-export const printedPitch = (key: Midi, spelled: SpelledNote, shift = 0): string =>
-  printedSymbol(writtenName(key, spelled, shift))
 
 export const printedChord = (chord: Chord): string => printedSymbol(chordSymbol(chord))
 

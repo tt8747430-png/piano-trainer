@@ -21,10 +21,10 @@ import {
 import { selectTempo, useProgress } from '@/entities/progress'
 import { ScreenKeyboard, TappableStaff, arrangeExercise } from '@/features/playback'
 import { PianoButton } from '@/widgets/collection'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText, useLocale, useNoteSpelling } from '@/shared/i18n'
 import { START_PLAYING, useElementSize, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
-import { keysAround, midiOf, noteParam, printedNote, type Hand } from '@/shared/lib/music'
+import { keysAround, midiOf, noteParam, type Hand } from '@/shared/lib/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import {
   BackButton,
@@ -61,6 +61,7 @@ export function ExercisePage() {
 
 function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   const { t } = useTranslation(['practice', 'player'])
+  const spell = useNoteSpelling()
   const favourites = usePracticeFavourites('exercises')
   const handsOptions = useHandsOptions()
   const locale = useLocale()
@@ -313,13 +314,13 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               }
               trigger={
                 <FloatingPiece
-                  label={t('practice:exercisePage.keyIs', { key: printedNote(choice.root) })}
+                  label={t('practice:exercisePage.keyIs', { key: spell(choice.root) })}
                   caption={t('practice:exercisePage.key')}
                   captionFirst
                   round
                   aria-haspopup="dialog"
                 >
-                  <span className="text-lg font-bold">{printedNote(choice.root)}</span>
+                  <span className="text-lg font-bold">{spell(choice.root)}</span>
                 </FloatingPiece>
               }
             />

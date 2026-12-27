@@ -12,8 +12,7 @@ import {
   VALUE_GLYPHS,
   valueOf,
 } from '@/features/edit-score'
-import { printedPitch } from '@/shared/lib/music'
-import { useOctaveShift } from '@/shared/ui'
+import { usePitchName } from '@/shared/ui'
 
 const MOST_NAMED = 4
 
@@ -42,14 +41,14 @@ export function SelectionCard() {
   const state = useEditorState((now) => now)
   const markName = useMarkName()
   const valueWord = useValueWord()
-  const shift = useOctaveShift()
+  const nameOf = usePitchName()
   const layerName = useLayerName(useStaffHeads())
   const { draft, mark } = state
   const notes = spellNotesAcross(state)
   const [first] = notes
   const same = notes.every((note) => note.durationTicks === first?.durationTicks)
   const value = first && same ? valueOf(first.durationTicks, draft.meter) : null
-  const names = notes.map((note) => printedPitch(note.midi, note.spelled, shift)).join(' ')
+  const names = notes.map((note) => nameOf(note.midi, note.spelled)).join(' ')
   const title = mark
     ? markName(mark.kind)
     : notes.length > MOST_NAMED

@@ -1,5 +1,6 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
+import { useNoteSpelling } from '@/shared/i18n'
 import {
   note,
   pitchClassOf,
@@ -29,12 +30,16 @@ export function RootGrid({
   value,
   onChange,
   keyOf,
+  chord = false,
 }: {
   label: string
   value: SpelledNote
   onChange: (root: SpelledNote) => void
   keyOf?: 'major' | 'minor'
+  chord?: boolean
 }) {
+  const spell = useNoteSpelling()
+  const nameOf = chord ? printedNote : spell
   const roots =
     keyOf === undefined
       ? ROOTS.map((root) => (pitchClassOf(root) === pitchClassOf(value) ? value : root))
@@ -58,7 +63,7 @@ export function RootGrid({
               value={printedNote(root)}
               className="inline-flex h-11 min-w-0 cursor-default items-center justify-center rounded-thumb text-lg font-medium text-foreground select-none focus-visible:-outline-offset-3 data-checked:bg-chosen-segment data-checked:font-bold data-checked:elevation-thumb"
             >
-              {printedNote(root)}
+              {nameOf(root)}
             </Radio.Root>
           ))}
         </div>

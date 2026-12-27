@@ -67,11 +67,11 @@ const LETTER_EM = 0.7
 
 const BEFORE_ACCIDENTAL = /(?<=\p{L}{2})(?=[♯♭])/u
 
-function fitToKey(text: string): { text: string; size: string } {
+function fitToKey(text: string, stacked: boolean): { text: string; size: string } {
   const parts = text.split(BEFORE_ACCIDENTAL)
   const longest = Math.max(...parts.map((part) => part.length))
   return {
-    text: parts.join('\u200b'),
+    text: parts.join(stacked ? '\n' : '\u200b'),
     size: `clamp(0.5rem, calc(100cqi / ${longest * LETTER_EM}), 0.875rem)`,
   }
 }
@@ -92,7 +92,7 @@ function KeyButton({
   const descriptionId = useId()
   const fitted =
     look.label?.kind === 'mark' && look.label.text.length > 2 && !look.label.caption
-      ? fitToKey(look.label.text)
+      ? fitToKey(look.label.text, black && !slim)
       : null
   return (
     <button
@@ -151,7 +151,7 @@ function KeyButton({
           aria-hidden
           className={cn(
             'relative flex w-full flex-col items-center text-center leading-tight transition-opacity duration-quick ease-out',
-            fitted ? '@container px-0' : 'px-0 whitespace-nowrap',
+            fitted ? '@container px-0 whitespace-pre-line' : 'px-0 whitespace-nowrap',
             look.label.ghost && 'opacity-40',
             slim && SLIM.label,
             slim && look.label.kind === 'name' && geometry.midi !== MIDDLE_C && SLIM.gone,

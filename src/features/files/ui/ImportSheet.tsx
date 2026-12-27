@@ -1,9 +1,9 @@
 import { Clipboard, FileUp, Music } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { midi, PIANO, sharpKeyName } from '@/shared/lib/music'
+import { midi, PIANO } from '@/shared/lib/music'
 import type { NamedPart } from '@/shared/lib/musicxml'
-import { Group, Choice, MakeSheet, Row, Spinner, Stepper, useOctaveShift } from '@/shared/ui'
+import { Group, Choice, MakeSheet, Row, Spinner, Stepper, usePitchName } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { ScoreSources } from '../model/read-song-files'
@@ -243,7 +243,7 @@ function MidiChoice({
   onChange: (choice: MidiImportChoice) => void
 }) {
   const { t } = useTranslation('songs')
-  const shift = useOctaveShift()
+  const nameOf = usePitchName()
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
@@ -262,7 +262,7 @@ function MidiChoice({
               value={choice.split}
               min={PIANO.from + 1}
               max={PIANO.to}
-              format={(key) => sharpKeyName(midi(key), shift)}
+              format={(key) => nameOf(midi(key))}
               onChange={(key) => onChange({ ...choice, split: midi(key) })}
               decrease={t('import.midi.lower')}
               increase={t('import.midi.higher')}

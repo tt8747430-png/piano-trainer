@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
-import { pitchClassOf, printedNote, type PitchClass } from '@/shared/lib/music'
+import { useNoteSpelling } from '@/shared/i18n'
+import { pitchClassOf, type PitchClass } from '@/shared/lib/music'
 import { OctaveGrid } from './OctaveGrid'
 import { usualName } from './usual-name'
 import { Picker } from '../Picker'
@@ -19,7 +20,8 @@ export function PitchPicker({
   trigger?: ReactElement
   className?: string
 }) {
-  const name = printedNote(usualName(value))
+  const spell = useNoteSpelling()
+  const name = spell(usualName(value))
   return (
     <Picker
       label={label}
@@ -33,6 +35,7 @@ export function PitchPicker({
         <OctaveGrid
           label={label}
           split={false}
+          nameOf={spell}
           value={usualName(value)}
           start={start}
           onChoose={(spelled) => {

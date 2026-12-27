@@ -7,6 +7,7 @@ import {
   pitchClassOf,
   printedNote,
   sameNote,
+  type NoteSpeller,
   type SpelledNote,
 } from '@/shared/lib/music'
 import { type PickerStart } from './picker-start'
@@ -19,11 +20,11 @@ const BLACK: ReadonlyMap<number, readonly [SpelledNote, SpelledNote]> = new Map(
   [10, [note('A', 1), note('B', -1)]],
 ])
 
-const COLUMNS = 4
+const SHORT_NAME = 3
 const CELL_HOOK = dataHook<number>('cell')
 const HALF_HOOK = dataHook<number>('half')
 
-function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+function moveFocus(event: KeyboardEvent<HTMLDivElement>, columns: number) {
   const choices = elementsIn(event.currentTarget, '[role="radio"]', HTMLElement)
   const at = choices.findIndex((choice) => choice === document.activeElement)
   if (at < 0) return
@@ -37,8 +38,8 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   const next = {
     ArrowRight: choices[Math.min(choices.length - 1, at + 1)],
     ArrowLeft: choices[Math.max(0, at - 1)],
-    ArrowDown: cell + COLUMNS < 12 ? inCell(cell + COLUMNS) : undefined,
-    ArrowUp: cell - COLUMNS >= 0 ? inCell(cell - COLUMNS) : undefined,
+    ArrowDown: cell + columns < 12 ? inCell(cell + columns) : undefined,
+    ArrowUp: cell - columns >= 0 ? inCell(cell - columns) : undefined,
     Home: choices[0],
     End: choices[choices.length - 1],
   }[event.key]
@@ -53,12 +54,14 @@ export function OctaveGrid({
   split,
   value,
   onChoose,
+  nameOf,
   start,
 }: {
   label: string
   split: boolean
   value: SpelledNote
   onChoose: (spelled: SpelledNote) => void
+  nameOf: NoteSpeller
   start?: PickerStart
 }) {
   const cells = PITCH_CLASSES.map((pc) => {
@@ -70,13 +73,14 @@ export function OctaveGrid({
     all.find((each) => split && sameNote(each, value)) ??
     all.find((each) => pitchClassOf(each) === pitchClassOf(value))
   const isChosen = (spelled: SpelledNote) => spelled === shown
+  const columns = all.every((each) => nameOf(each).length < SHORT_NAME) ? 4 : 3
   const tabStop = all.find(isChosen) ?? all[0]
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      onKeyDown={moveFocus}
-      className="grid grid-cols-4 gap-1.5"
+      onKeyDown={(event) => moveFocus(event, columns)}
+      className={cn('grid gap-1.5', columns === 4 ? 'grid-cols-4' : 'grid-cols-3')}
     >
       {cells.map(({ pc, black, spellings }) => (
         <div
@@ -103,7 +107,7 @@ export function OctaveGrid({
                 onClick={() => onChoose(spelled)}
                 className={cn(
                   'flex min-w-0 flex-1 items-center justify-center font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 select-none focus-visible:-outline-offset-3',
-                  spellings.length > 1 ? 'text-sm' : 'text-base',
+                  spellings.length === 1 ? 'text-base' : columns === 4 ? 'text-sm' : 'text-xs',
                   on
                     ? 'bg-primary text-primary-foreground'
                     : black
@@ -111,7 +115,7 @@ export function OctaveGrid({
                       : 'hover:bg-muted',
                 )}
               >
-                {printedNote(spelled)}
+                {nameOf(spelled)}
               </button>
             )
           })}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { onThePiano, sharpKeyName } from './keyboard'
+import { printedNote } from './chord-symbol'
+import { onThePiano, pitchNamer } from './keyboard'
 import { midi } from './pitch'
 
 describe('onThePiano', () => {
@@ -30,5 +31,5 @@ it.each([
   [61, 'C♯4'],
   [60, 'C4'],
 ])('names key %i in print: %s', (key, name) => {
-  expect(sharpKeyName(midi(key))).toBe(name)
+  expect(pitchNamer(0, printedNote)(midi(key))).toBe(name)
 })

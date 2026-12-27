@@ -140,6 +140,7 @@ export function ChordDialog({
               <SheetCard>
                 <SheetRow label={t('chordPlayer.chord.name')}>
                   <NotePicker
+                    chord
                     label={t('chordPlayer.chord.root')}
                     bare
                     className={cn(POP, 'min-w-18')}
