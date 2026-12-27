@@ -21,6 +21,7 @@ function copyUpTo(end: Element, node: Element): Node {
   const copy = node.cloneNode(node === end)
   if (node === end) return copy
   for (const child of node.children) {
+    if (child instanceof SVGStyleElement) continue
     copy.appendChild(copyUpTo(end, child))
     if (child.contains(end) && child.matches('g.measure')) break
   }

@@ -12,6 +12,7 @@ function Strip() {
     <div ref={system} style={{ position: 'relative', width: 800, height: 80 }}>
       <div {...SLOT_HOOK.on('score')}>
         <svg width="800" height="80" viewBox="0 0 800 80">
+          <style>{'.brace { fill: none; }'}</style>
           <defs>
             <path id="head" d="M0 0h8v8h-8z" />
           </defs>
@@ -41,4 +42,5 @@ it('keeps the start of the first bar in view, and copies no bar after it', async
   expect(copied('.measure')).toBe(1)
   expect(copied('.brace')).toBe(1)
   expect(copied('#head')).toBe(1)
+  expect(screen.container.querySelectorAll('style')).toHaveLength(1)
 })
