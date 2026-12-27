@@ -35,7 +35,7 @@ import {
   useModeTabs,
   ViewIcon,
 } from '@/shared/ui'
-import { chosenOf, pickOf, type BandChoice, type BandPlayback } from '../model/band'
+import { chosenOf, pickOf, playWord, type BandChoice, type BandPlayback } from '../model/band'
 import {
   FeelRows,
   BalanceRow,
@@ -287,7 +287,8 @@ export function PhoneScoreBand({
         </PhoneBandButton>
         <PhoneTransport
           playing={playback.playing}
-          playLabel={t(playback.playing ? 'band.pause' : 'band.play')}
+          resumes={playback.resumes}
+          playLabel={t(playWord(playback))}
           onStart={playback.onStart}
           onPlay={playback.onPlay}
           loop={playback.loop}

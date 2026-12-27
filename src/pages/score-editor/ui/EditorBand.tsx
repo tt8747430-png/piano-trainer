@@ -187,6 +187,7 @@ export function EditorBand({
   ).map((act): MenuItem => ({ ...act, unnamed: true }))
   const playback = {
     playing: meta.playing,
+    resumes: false,
     onStart: actions.goToStart,
     onPlay: actions.togglePlay,
     speed: transport.speed,

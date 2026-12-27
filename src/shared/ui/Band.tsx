@@ -103,16 +103,25 @@ export function GoToStartGlyph({ className }: { className?: string }) {
   )
 }
 
-export function PlayGlyph({ playing, className }: { playing: boolean; className?: string }) {
+const TRANSPORT_SIGNS = {
+  play: 'M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z',
+  pause: 'M6.5 5h4v14h-4zM13.5 5h4v14h-4z',
+  stop: 'M7 5h10v14H7z',
+} as const
+
+export function PlayGlyph({
+  playing,
+  resumes = false,
+  className,
+}: {
+  playing: boolean
+  resumes?: boolean
+  className?: string
+}) {
+  const sign = playing ? (resumes ? 'pause' : 'stop') : 'play'
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
-      <path
-        d={
-          playing
-            ? 'M7 5h10v14H7z'
-            : 'M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z'
-        }
-      />
+      <path d={TRANSPORT_SIGNS[sign]} />
     </svg>
   )
 }
@@ -126,6 +135,7 @@ export interface TransportKeys {
 export function BandTransport({
   keys = {},
   playing,
+  resumes = false,
   playLabel,
   canPlay = true,
   onStart,
@@ -140,6 +150,7 @@ export function BandTransport({
   children,
 }: {
   playing: boolean
+  resumes?: boolean
   playLabel: string
   canPlay?: boolean
   onStart(): void
@@ -177,7 +188,7 @@ export function BandTransport({
           onClick={onPlay}
           className="bg-primary text-band"
         >
-          <PlayGlyph playing={playing} className="size-5" />
+          <PlayGlyph playing={playing} resumes={resumes} className="size-5" />
         </Round>
         {options}
       </div>

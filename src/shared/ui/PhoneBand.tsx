@@ -89,6 +89,7 @@ export function PhoneMenuButton({
 
 export function PhoneTransport({
   playing,
+  resumes = false,
   playLabel,
   canPlay = true,
   onStart,
@@ -100,6 +101,7 @@ export function PhoneTransport({
   onOptions,
 }: {
   playing: boolean
+  resumes?: boolean
   playLabel: string
   canPlay?: boolean
   onStart(): void
@@ -120,7 +122,7 @@ export function PhoneTransport({
         <GoToStartGlyph className="size-5.5" />
       </PhoneBandButton>
       <PhoneBandButton label={playLabel} disabled={!canPlay} onClick={onPlay}>
-        <PlayGlyph playing={playing} className="size-6" />
+        <PlayGlyph playing={playing} resumes={resumes} className="size-6" />
       </PhoneBandButton>
       <PhoneBandButton
         label={loopLabel}

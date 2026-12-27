@@ -511,6 +511,7 @@ export function PlayerLayout({
     ) : null
   const bandPlayback: BandPlayback = {
     playing,
+    resumes: true,
     onStart: () => practice.jumpToBeatGroup(0),
     onPlay: playing ? practice.stop : practice.play,
     speed: player.tempo / player.ownTempo,

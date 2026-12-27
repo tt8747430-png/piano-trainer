@@ -37,7 +37,7 @@ import {
   useRowSurface,
 } from '@/shared/ui'
 import { RecordRow, type BandRecord } from './RecordRow'
-import { chosenOf, pickOf, type BandChoice, type BandPlayback } from '../model/band'
+import { chosenOf, pickOf, playWord, type BandChoice, type BandPlayback } from '../model/band'
 
 const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] = { side: 'none' }
 
@@ -458,7 +458,8 @@ export function ScoreBand({
       <BandTransport
         keys={playback.keys}
         playing={playing}
-        playLabel={t(playing ? 'band.pause' : 'band.play')}
+        resumes={playback.resumes}
+        playLabel={t(playWord(playback))}
         onStart={playback.onStart}
         onPlay={playback.onPlay}
         options={

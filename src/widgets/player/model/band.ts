@@ -3,6 +3,7 @@ import type { TransportKeys } from '@/shared/ui'
 
 export interface BandPlayback {
   readonly playing: boolean
+  readonly resumes: boolean
   onStart(): void
   onPlay(): void
   readonly speed: number
@@ -14,6 +15,9 @@ export interface BandPlayback {
   onLoop(): void
   readonly keys?: TransportKeys
 }
+
+export const playWord = ({ playing, resumes }: Pick<BandPlayback, 'playing' | 'resumes'>) =>
+  playing ? (resumes ? 'band.pause' : 'stop') : 'band.play'
 
 interface BandOption {
   readonly value: string
