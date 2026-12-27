@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { elementIn, SLOT_HOOK, zoomOf } from '@/shared/lib'
 import { copyDrawing } from '@/shared/ui'
-import { ShadowNote, type Shadow } from './ShadowNote'
+import type { Shadow } from '../model/shadow-note'
+import { ShadowNote } from './ShadowNote'
 
 export interface LoupeAt {
   readonly sheet: HTMLElement

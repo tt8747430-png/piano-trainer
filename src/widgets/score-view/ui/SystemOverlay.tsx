@@ -14,7 +14,8 @@ import { SheetCommentsShown } from '../model/sheet-comments'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { LongPressOver } from '../model/long-press-over'
 import { NoteGrip } from './NoteGrip'
-import { SHADOW_NOTE, ShadowNote } from './ShadowNote'
+import { PointerShadow, ShadowNote, type PointerShadowHandle } from './ShadowNote'
+import { shadowAt } from '../model/shadow-note'
 import { TouchLoupe, type LoupeAt } from './TouchLoupe'
 import { STAFF_SPACE, isHandLayer, staffLayer, type Layer } from '@/entities/piece'
 import {
@@ -24,7 +25,7 @@ import {
   nearestInBar,
   noteDropTarget,
 } from '@/features/edit-score'
-import { cn, doneTick, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
+import { doneTick, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
   printedBarNumber,
@@ -117,15 +118,7 @@ const BAR_MARK_REACH = 6
 const BARLINE_REACH = 10
 
 type PrintedBarline = 'repeatStart' | 'repeatEnd' | Exclude<Barline, 'repeat'>
-const SHADOW_WIDTH = 1.3
 const AXIS_SLIP = 6
-
-function shadowOn(lines: { readonly top: number; readonly bottom: number }, y: number) {
-  const step = (lines.bottom - lines.top) / 8
-  const steps = Math.round((y - lines.top) / step)
-  const height = 2 * step
-  return { steps, top: lines.top + steps * step - height / 2, width: height * SHADOW_WIDTH, height }
-}
 
 const PLACEABLE: ReadonlySet<string> = new Set([
   'rehearsal',
@@ -532,13 +525,12 @@ export function SystemOverlay({
     }
     enter(index, point)
   }
-  const shadow = useRef<HTMLSpanElement>(null)
+  const shadow = useRef<PointerShadowHandle>(null)
   const hide = () => {
-    if (shadow.current) shadow.current.style.display = 'none'
+    shadow.current?.show(null)
   }
   const hover = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
-    const ghost = shadow.current
-    if (!ghost || !onWrite || event.buttons !== 0 || !hasFinePointer()) return
+    if (!onWrite || event.buttons !== 0 || !hasFinePointer()) return
     const point = writeAt(index, pointOf(event, index))
     const lines =
       point && point.target !== 'chords' ? staffOfLayer(layout.staves, point.target) : null
@@ -546,18 +538,9 @@ export function SystemOverlay({
       hide()
       return
     }
-    const { steps, top, width, height } = shadowOn(lines, point.y)
-    if (steps < -SHADOW_REACH || steps > 8 + SHADOW_REACH) {
-      hide()
-      return
-    }
-    Object.assign(ghost.style, {
-      display: 'block',
-      left: `${caretX !== null && point.tick - system.start === caret ? caretX : xAtTick(layout, point.tick - system.start)}px`,
-      top: `${top}px`,
-      width: `${width}px`,
-      height: `${height}px`,
-    })
+    const tick = point.tick - system.start
+    const left = caretX !== null && tick === caret ? caretX : xAtTick(layout, tick)
+    shadow.current?.show(shadowAt(lines, left, point.y, SHADOW_REACH))
   }
   const drag = useRef<{
     x: number
@@ -595,10 +578,7 @@ export function SystemOverlay({
       sheet,
       y,
       finger: { x: event.clientX, y: event.clientY },
-      shadow:
-        adds && caretStaff
-          ? { left: caretX ?? xAtTick(layout, caret), ...shadowOn(caretStaff, y) }
-          : null,
+      shadow: adds && caretStaff ? shadowAt(caretStaff, caretX ?? xAtTick(layout, caret), y) : null,
     })
   }
   const otherHand = (
@@ -771,12 +751,7 @@ export function SystemOverlay({
   return (
     <>
       {chosen ? <ScoreMark slot="notes-chosen" kind="band" box={chosen} /> : null}
-      <span
-        ref={shadow}
-        aria-hidden
-        data-slot="shadow-note"
-        className={cn(SHADOW_NOTE, 'hidden')}
-      />
+      <PointerShadow ref={shadow} />
       {loupe?.shadow ? <ShadowNote at={loupe.shadow} /> : null}
       {caret === null ? null : (
         <EditorCaret

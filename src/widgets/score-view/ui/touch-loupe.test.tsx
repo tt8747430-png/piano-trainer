@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { elementIn, elementsIn, SLOT_HOOK } from '@/shared/lib'
-import type { Shadow } from './ShadowNote'
+import type { Shadow } from '../model/shadow-note'
 import { TouchLoupe } from './TouchLoupe'
 import '@/styles/index.css'
 
@@ -63,7 +63,9 @@ it('shows the music as it is drawn again, and only the bars near the finger', as
 })
 
 it('shows the note about to be written over the music, at the same size', async () => {
-  await render(<Canvas drawing="first" shadow={{ left: 190, top: 40, width: 8, height: 8 }} />)
+  await render(
+    <Canvas drawing="first" shadow={{ left: 190, top: 40, width: 8, height: 8, ledgers: [] }} />,
+  )
   await expect.poll(() => glyphs().length).toBeGreaterThan(0)
   const shadow = elementIn(loupe() ?? document.body, '[data-slot="shadow-note"]', HTMLElement)
   const box = shadow?.getBoundingClientRect()
