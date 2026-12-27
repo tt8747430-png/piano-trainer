@@ -24,22 +24,24 @@ export function RecordingChoices({ tempo, countdown }: { tempo: string; countdow
         <span aria-hidden>{t('recorderSettings.metronome')}</span>
         <span className="text-muted-foreground tabular-nums">{tempo}</span>
       </label>
-      <div data-setting="recorder.countIn" className="flex flex-wrap items-center gap-2">
+      <div data-setting="recorder.countIn" className="flex items-center gap-2 large-text:flex-wrap">
         <span aria-hidden>{t('recorderSettings.countIn')}</span>
-        <Choice
-          label={t('recorderSettings.countIn')}
-          size="dense"
-          disabled={!countdown}
-          value={String(countIn)}
-          options={RECORDER_COUNT_INS.map((bars) => ({
-            value: String(bars),
-            label: t(`recorderSettings.countIns.${bars}`),
-          }))}
-          onChange={(bars) => {
-            const countIn = RECORDER_COUNT_INS.find((each) => String(each) === bars)
-            if (countIn !== undefined) setRecorderCountIn(settings, countIn)
-          }}
-        />
+        <div className="min-w-48">
+          <Choice
+            label={t('recorderSettings.countIn')}
+            size="dense"
+            disabled={!countdown}
+            value={String(countIn)}
+            options={RECORDER_COUNT_INS.map((bars) => ({
+              value: String(bars),
+              label: t(`recorderSettings.countIns.${bars}`),
+            }))}
+            onChange={(bars) => {
+              const countIn = RECORDER_COUNT_INS.find((each) => String(each) === bars)
+              if (countIn !== undefined) setRecorderCountIn(settings, countIn)
+            }}
+          />
+        </div>
       </div>
     </>
   )
