@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] The app on a tablet
-- Reached: Tablet: 12 pages looked at both ways up in Russian, nothing cut; the floating bar now hugs its buttons. Next: the other tablet pages. Full suite on the newest version before main, on the owner's yes
-- Checklist: Check the app on a tablet
-- Steps: Open the main pages on a tablet (100%); Fix what is cut or covered (100%); Look at them again (50%)
+- Item: [screens-afresh] The editor by finger on a tablet
+- Reached: Tablet: 28 pages both ways up, clean; the floating bar hugs its buttons, no key hints on touch. Full suite on the newest version before main, on the owner's yes
+- Checklist: Use the editor by finger on a tablet
+- Steps: Try the editor's tools by finger (0%); Fix what does not work (0%); Try them again (0%)
 
 ## The owner's asks, verbatim (open)
 
