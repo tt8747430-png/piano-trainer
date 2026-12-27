@@ -96,7 +96,7 @@ export function TunerReadout({
       </div>
     )
   return (
-    <div className="flex w-full flex-col items-center gap-3">
+    <div className="flex w-full flex-col items-center gap-3 landscape-phone:grid landscape-phone:grid-cols-[1fr_minmax(0,21.25rem)] landscape-phone:gap-x-8 landscape-phone:gap-y-1">
       <div className="flex flex-col items-center gap-1">
         <output
           aria-live="polite"
@@ -185,7 +185,12 @@ export function TunerReadout({
           +50
         </text>
       </svg>
-      <p className={cn('text-subhead/[normal] text-muted-foreground', pitch && 'invisible')}>
+      <p
+        className={cn(
+          'text-subhead/[normal] text-muted-foreground landscape-phone:col-start-2 landscape-phone:text-center',
+          pitch && 'invisible',
+        )}
+      >
         {t('tuner.listening')}
       </p>
     </div>
