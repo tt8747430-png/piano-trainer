@@ -109,10 +109,15 @@ export const TOUCH_TARGET = 44
 const isSign = (printed: Printed): printed is PrintedSign =>
   printed.kind === 'key' || printed.kind === 'time' || printed.kind === 'clef'
 
-function atLeast(from: number, to: number, least: number): [number, number] {
-  const short = least - (to - from)
-  return short > 0 ? [from - short / 2, to + short / 2] : [from, to]
-}
+const hull = (boxes: readonly Extent[]): Extent => ({
+  left: Math.min(...boxes.map((box) => box.left)),
+  right: Math.max(...boxes.map((box) => box.right)),
+  top: Math.min(...boxes.map((box) => box.top)),
+  bottom: Math.max(...boxes.map((box) => box.bottom)),
+})
+
+const between = (upper: Extent | undefined, lower: Extent | undefined) =>
+  upper && lower ? (upper.bottom + lower.top) / 2 : undefined
 
 export function headTargets(
   targets: readonly PrintedTarget[],
@@ -121,23 +126,34 @@ export function headTargets(
 ): PrintedTarget[] {
   const atHead = (target: PrintedTarget) => isSign(target.printed) && target.printed.bar === bar
   const staves = [...new Set(targets.filter(atHead).map((target) => target.staff))]
-  const grouped = staves.flatMap((staff): PrintedTarget[] => {
-    const head = targets.filter((target) => atHead(target) && target.staff === staff)
-    const narrow = head.some(({ box }) => box.right - box.left < least)
-    if (head.length < 2 || !narrow) return head
-    const [left, right] = atLeast(
-      Math.min(...head.map(({ box }) => box.left)),
-      Math.max(...head.map(({ box }) => box.right)),
-      least,
-    )
-    const [top, bottom] = atLeast(
-      Math.min(...head.map(({ box }) => box.top)),
-      Math.max(...head.map(({ box }) => box.bottom)),
-      least,
-    )
-    const signs = head.map(({ printed }) => printed).filter(isSign)
+  const heads = staves
+    .map((staff) => {
+      const signs = targets.filter((target) => atHead(target) && target.staff === staff)
+      return { staff, signs, box: hull(signs.map(({ box }) => box)) }
+    })
+    .toSorted((a, b) => a.box.top - b.box.top)
+  const grouped = heads.flatMap(({ staff, signs, box }, index): PrintedTarget[] => {
+    const narrow = signs.some((sign) => sign.box.right - sign.box.left < least)
+    if (signs.length < 2 || !narrow) return signs
+    const spare = Math.max(0, least - (box.bottom - box.top)) / 2
+    const above = between(heads[index - 1]?.box, box) ?? -Infinity
+    const below = between(box, heads[index + 1]?.box) ?? Infinity
     return [
-      { printed: { kind: 'signs', bar, staff, signs }, staff, box: { left, right, top, bottom } },
+      {
+        printed: {
+          kind: 'signs',
+          bar,
+          staff,
+          signs: signs.map(({ printed }) => printed).filter(isSign),
+        },
+        staff,
+        box: {
+          left: Math.min(box.left, box.right - least),
+          right: box.right,
+          top: Math.max(box.top - spare, above),
+          bottom: Math.min(box.bottom + spare, below),
+        },
+      },
     ]
   })
   return [...grouped, ...targets.filter((target) => !atHead(target))]
