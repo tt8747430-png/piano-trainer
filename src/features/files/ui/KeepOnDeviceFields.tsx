@@ -65,11 +65,11 @@ export function KeepOnDeviceFields({
           </span>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-footnote text-muted-foreground tabular-nums">
             <span className="flex items-center gap-1.5">
-              <span aria-hidden className="size-2 rounded-pill bg-paint-tile-sky" />
+              <span aria-hidden className="size-2 shrink-0 rounded-pill bg-paint-tile-sky" />
               {t('storage.appAndSongs', { size: megabytes(appAndSongs, locale) })}
             </span>
             <span className="flex items-center gap-1.5">
-              <span aria-hidden className="size-2 rounded-pill bg-learned" />
+              <span aria-hidden className="size-2 shrink-0 rounded-pill bg-learned" />
               {t('storage.piano', { size: megabytes(pianoPart, locale) })}
             </span>
           </p>

@@ -170,7 +170,7 @@ export function PasteSheet({
       <Label text={t('import.paste.preview')} {...(facts ? { value: facts } : {})} />
       {checks > 0 ? (
         <p role="status" className="mx-1 flex items-center gap-2 text-subhead font-semibold">
-          <span aria-hidden className="size-2 rounded-pill bg-honey-ring" />
+          <span aria-hidden className="size-2 shrink-0 rounded-pill bg-honey-ring" />
           {t('import.paste.check', { count: checks })}
         </p>
       ) : null}

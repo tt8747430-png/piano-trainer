@@ -7,7 +7,7 @@ export function StatusMark({ busy, tone }: { busy: boolean; tone: string }) {
       {busy ? (
         <Spinner className="text-muted-foreground" />
       ) : (
-        <span className={cn('size-2 rounded-pill', tone)} />
+        <span className={cn('size-2 shrink-0 rounded-pill', tone)} />
       )}
     </span>
   )

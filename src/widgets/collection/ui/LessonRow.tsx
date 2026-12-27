@@ -58,7 +58,7 @@ export function LessonRow({
           ) : square ? (
             mark
           ) : (
-            <span className="size-2 rounded-pill bg-border" />
+            <span className="size-2 shrink-0 rounded-pill bg-border" />
           )}
         </span>
       </ProgressRing>

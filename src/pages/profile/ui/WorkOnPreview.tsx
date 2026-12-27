@@ -41,7 +41,7 @@ function Answers({ latest }: { latest: readonly boolean[] }) {
       {latest.map((right, index) => (
         <span
           key={index}
-          className={cn('size-2 rounded-pill', right ? 'bg-border' : 'bg-foreground')}
+          className={cn('size-2 shrink-0 rounded-pill', right ? 'bg-border' : 'bg-foreground')}
         />
       ))}
     </span>

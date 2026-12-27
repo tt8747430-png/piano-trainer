@@ -956,7 +956,7 @@ export function ChordPlayer({
                   )}
                 >
                   {!hand.draft && online.live ? (
-                    <span aria-hidden className="size-2 rounded-pill bg-learned" />
+                    <span aria-hidden className="size-2 shrink-0 rounded-pill bg-learned" />
                   ) : null}
                   {state}
                 </span>
