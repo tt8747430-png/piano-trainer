@@ -4,7 +4,7 @@ import { onNewerSave } from '@/shared/lib'
 import { useAppUpdate } from '@/shared/lib/app-update'
 import { checkOnReturn } from './check-on-return'
 import { lookFor } from './look-for'
-import { takeOver } from './take-over'
+import { reloadNewest } from './reload-newest'
 import { UpdateBanner } from './UpdateBanner'
 
 export function UpdatePrompt({
@@ -30,7 +30,7 @@ export function UpdatePrompt({
             onInstalled: () => update.found(),
             onLost: () => update.lost(),
           }),
-        install: () => takeOver(registration, navigator.serviceWorker, () => setReloadDue(true)),
+        install: () => void reloadNewest(navigator.serviceWorker, () => setReloadDue(true)),
       })
     },
     onNeedReload: () => setReloadDue(true),

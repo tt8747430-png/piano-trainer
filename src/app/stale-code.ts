@@ -4,7 +4,11 @@ export interface StaleCodePage {
   readonly location: Pick<Location, 'reload'>
 }
 
-export function reloadOnStaleCode(page: StaleCodePage, now: () => number = Date.now): void {
+export function reloadOnStaleCode(
+  page: StaleCodePage,
+  renew: (reload: () => void) => void,
+  now: () => number = Date.now,
+): void {
   const key = 'pt-reloaded-for-stale-code'
   const onceWithinMs = 60_000
   const reloadOnce = (event: Event) => {
@@ -16,7 +20,7 @@ export function reloadOnStaleCode(page: StaleCodePage, now: () => number = Date.
       return
     }
     event.preventDefault()
-    page.location.reload()
+    renew(() => page.location.reload())
   }
   page.addEventListener('vite:preloadError', reloadOnce)
   page.addEventListener(

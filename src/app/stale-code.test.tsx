@@ -11,6 +11,7 @@ function openPage(kept: Pick<Storage, 'getItem' | 'setItem'> = memory()) {
   document.body.append(root)
   cleanUp.push(() => root.remove())
   const reload = vi.fn()
+  const renew = vi.fn((then: () => void) => then())
   let time = 1_000_000
   reloadOnStaleCode(
     {
@@ -18,6 +19,7 @@ function openPage(kept: Pick<Storage, 'getItem' | 'setItem'> = memory()) {
       sessionStorage: kept,
       location: { reload },
     },
+    renew,
     () => time,
   )
   const fail = (type: string) => {
@@ -28,6 +30,7 @@ function openPage(kept: Pick<Storage, 'getItem' | 'setItem'> = memory()) {
   }
   return {
     reload,
+    renew,
     fail,
     failChunk: () => root.dispatchEvent(new Event('vite:preloadError', { cancelable: true })),
     wait: (ms: number) => {
@@ -54,6 +57,7 @@ describe('code that will not load', () => {
   it('reloads the page when a screen’s script fails', () => {
     const page = openPage()
     expect(page.failChunk()).toBe(false)
+    expect(page.renew).toHaveBeenCalledOnce()
     expect(page.reload).toHaveBeenCalledOnce()
   })
 

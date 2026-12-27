@@ -17,6 +17,7 @@ import {
 } from './src/shared/api/audio/sample-files.ts'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './src/entities/settings/model/saved-as.ts'
 import { reloadOnStaleCode } from './src/app/stale-code.ts'
+import { reloadNewest } from './src/app/update-prompt/reload-newest.ts'
 import { KIT_OPTIONS_MODULE, kitOptions } from './scripts/kit-options.ts'
 import { ownFrame } from './src/shared/lib/testing/own-frame.ts'
 import { THEME_ATTRIBUTE, THEME_COLORS } from './src/shared/config/theme-colors.ts'
@@ -104,7 +105,9 @@ function staleCodeReload(): Plugin {
       {
         tag: 'script',
         attrs: { id: 'stale-code-reload' },
-        children: `(${reloadOnStaleCode.toString()})(window)`,
+        children: `(${reloadOnStaleCode.toString()})(window, function (reload) {
+(${reloadNewest.toString()})(navigator.serviceWorker, reload)
+})`,
         injectTo: 'head-prepend',
       },
     ],
