@@ -193,6 +193,7 @@ export {
   rootsInCapitals,
   printedChord,
   printedNote,
+  printedPitch,
   printedSymbol,
   lookedSymbol,
   type ChordLook,

@@ -1,5 +1,5 @@
-import { printedNote } from './chord-symbol'
-import { plainSpelling, writtenName, type Letter, type SpelledNote } from './note'
+import { printedNote, printedPitch } from './chord-symbol'
+import { plainSpelling, type Letter, type SpelledNote } from './note'
 import { midi, pitchClass, type Midi } from './pitch'
 
 export const MIDDLE_C: Midi = midi(60)
@@ -31,7 +31,7 @@ export function noteSpeller(
 }
 
 export const sharpKeyName = (key: Midi, shift = 0): string =>
-  writtenName(key, plainSpelling(pitchClass(key), true), shift)
+  printedPitch(key, plainSpelling(pitchClass(key), true), shift)
 
 export interface KeyRange {
   readonly from: Midi

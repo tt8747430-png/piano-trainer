@@ -9,7 +9,7 @@ import {
   useScoreEditorContext,
   useStaffHeads,
 } from '@/features/edit-score'
-import { pitchClass, plainSpelling, writtenName } from '@/shared/lib/music'
+import { pitchClass, plainSpelling, printedPitch } from '@/shared/lib/music'
 import { useOctaveShift } from '@/shared/ui'
 import { useValueWord } from '@/features/edit-score'
 
@@ -78,7 +78,7 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const text =
     waiting.length === 0
       ? added
-      : `${added} · ${t('toolbox.waiting', { pitch: waiting.map((key) => writtenName(key, plainSpelling(pitchClass(key), true), shift)).join(' ') })}`
+      : `${added} · ${t('toolbox.waiting', { pitch: waiting.map((key) => printedPitch(key, plainSpelling(pitchClass(key), true), shift)).join(' ') })}`
   return (
     <p
       role="status"

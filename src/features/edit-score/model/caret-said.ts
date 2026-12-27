@@ -17,9 +17,9 @@ import {
   type BarMarks,
   nameChords,
   printedChord,
+  printedPitch,
   printedSymbol,
   TICKS_PER_BEAT,
-  writtenName,
   type Tick,
 } from '@/shared/lib/music'
 import type { Duration } from '@/shared/lib/notation'
@@ -45,7 +45,7 @@ type CaretSaid = CaretPlace & { readonly mode?: Exclude<EditMode, 'replace'> }
 const beatOf = (ticks: number) => String(Math.round((ticks / TICKS_PER_BEAT + 1) * 100) / 100)
 
 const names = (notes: readonly DraftNote[], shift: number) =>
-  notes.map((n) => writtenName(n.midi, n.spelled, shift)).join(' ')
+  notes.map((n) => printedPitch(n.midi, n.spelled, shift)).join(' ')
 
 export function caretSaid({
   draft,
@@ -64,7 +64,7 @@ export function caretSaid({
   if (grace && place.kind === 'notes' && layer !== 'chords') {
     const graces = notesAt(draft, layer, caret).flatMap((n) => n.marks?.grace ?? [])
     if (graces.length > 0) {
-      const what = graces.map((g) => writtenName(g.midi, g.spelled, shift)).join(' ')
+      const what = graces.map((g) => printedPitch(g.midi, g.spelled, shift)).join(' ')
       return { kind: 'grace', bar: place.bar, beat: place.beat, what, ...said }
     }
   }

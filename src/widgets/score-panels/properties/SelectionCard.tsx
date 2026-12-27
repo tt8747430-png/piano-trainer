@@ -12,7 +12,7 @@ import {
   VALUE_GLYPHS,
   valueOf,
 } from '@/features/edit-score'
-import { writtenName } from '@/shared/lib/music'
+import { printedPitch } from '@/shared/lib/music'
 import { useOctaveShift } from '@/shared/ui'
 
 const MOST_NAMED = 4
@@ -49,7 +49,7 @@ export function SelectionCard() {
   const [first] = notes
   const same = notes.every((note) => note.durationTicks === first?.durationTicks)
   const value = first && same ? valueOf(first.durationTicks, draft.meter) : null
-  const names = notes.map((note) => writtenName(note.midi, note.spelled, shift)).join(' ')
+  const names = notes.map((note) => printedPitch(note.midi, note.spelled, shift)).join(' ')
   const title = mark
     ? markName(mark.kind)
     : notes.length > MOST_NAMED
