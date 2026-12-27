@@ -206,7 +206,7 @@ export function Group({
         <div
           data-slot="group-head"
           className={cn(
-            'flex items-center gap-1',
+            'flex items-center gap-1 large-text:flex-wrap',
             level === 'section' ? 'min-h-12' : 'min-h-6',
             inset && 'px-4',
           )}
