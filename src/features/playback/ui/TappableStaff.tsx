@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useState, type KeyboardEvent } from 'react'
+import { useEffectEvent, useLayoutEffect, useMemo, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
 import type { PlayHandle } from '@/shared/api/audio'
@@ -25,6 +25,12 @@ const NOTE_STOP_HOOK = dataHook<number>('note')
 const BAR_BAND = { normal: 24, large: 36 } as const
 const SIGN_RISE = 8
 
+function LineWidth({ px, onWidth }: { px: number; onWidth: (px: number) => void }) {
+  const report = useEffectEvent(onWidth)
+  useLayoutEffect(() => report(px), [px])
+  return null
+}
+
 function BandRoom({ px, onNeed }: { px: number; onNeed: (px: number) => void }) {
   useLayoutEffect(() => onNeed(px), [px, onNeed])
   return null
@@ -48,6 +54,7 @@ export function TappableStaff({
   captions,
   voices,
   onShow,
+  onWidth,
 }: {
   music: TimedMusic
   score: Score
@@ -66,6 +73,7 @@ export function TappableStaff({
   barShown?: ((bar: number) => ShownKeys | undefined) | undefined
   voices?: readonly string[] | undefined
   onShow?: (shown: ShownKeys) => void
+  onWidth?: (px: number) => void
 }) {
   const { t } = useTranslation('music')
   const spell = useNoteSpelling()
@@ -163,6 +171,7 @@ export function TappableStaff({
           }, [])
           return (
             <>
+              {onWidth ? <LineWidth px={layout.width} onWidth={onWidth} /> : null}
               <BandRoom px={Math.max(0, -bandTop)} onNeed={setRoom} />
               {first.length === voices?.length
                 ? first.map((head, voice) => (

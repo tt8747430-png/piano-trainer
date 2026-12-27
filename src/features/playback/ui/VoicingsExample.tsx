@@ -14,12 +14,10 @@ import { ChordButton, NO_KEYS, PlayButton, type ShownKeys } from '@/shared/ui'
 import { voicingShown } from '../model/marks'
 import { satbShown, VOICES } from '../model/satb'
 import { staffLines } from '../model/staff-lines'
-import { FittedRow } from './FittedRow'
+import { StaffLines } from './StaffLines'
 import { StaffAndPlay } from './StaffAndPlay'
-import { TappableStaff } from './TappableStaff'
 import { ROW_TEMPO } from '../model/example-sounds'
 
-const STAFF_TEMPO = 120
 const EMPTY_HAND = /^\s*\|\s*|\s*\|\s*$/g
 
 export function VoicingsExample({
@@ -93,23 +91,12 @@ export function VoicingsExample({
           <PlayButton label={t('play')} playing={playback.playing === 'row'} onClick={playRow} />
         }
       >
-        <FittedRow>
-          <div className="flex flex-col items-start gap-2">
-            {lines.map(({ from, music, score, staff }) => (
-              <TappableStaff
-                key={from}
-                music={music}
-                score={score}
-                staff={staff}
-                firstBar={from + 1}
-                tempo={STAFF_TEMPO}
-                voices={satb ? VOICES : undefined}
-                barShown={(bar) => shownAt(from + bar)}
-                onShow={onShow}
-              />
-            ))}
-          </div>
-        </FittedRow>
+        <StaffLines
+          lines={lines}
+          voices={satb ? VOICES : undefined}
+          shownAt={shownAt}
+          onShow={onShow}
+        />
       </StaffAndPlay>
     </div>
   )

@@ -1,13 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  chordsMusic,
-  FittedRow,
-  ROW_TEMPO,
-  StaffAndPlay,
-  staffLines,
-  TappableStaff,
-} from '@/features/playback'
+import { chordsMusic, ROW_TEMPO, StaffAndPlay, staffLines, StaffLines } from '@/features/playback'
 import { parseChordSymbol, printedSymbol, type SpelledNote } from '@/shared/lib/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
@@ -15,7 +8,6 @@ import { PlayButton, PlayToggle, type ShownKeys, unmarked } from '@/shared/ui'
 import { placeExample, placeUnder } from '../model/chord-example'
 
 const ON_A_STAFF = 8
-const STAFF_TEMPO = 120
 
 export function ChordExamples({
   symbols,
@@ -58,22 +50,7 @@ export function ChordExamples({
           />
         }
       >
-        <FittedRow>
-          <div className="flex flex-col items-start gap-2">
-            {lines.map(({ from, music, score, staff }) => (
-              <TappableStaff
-                key={from}
-                music={music}
-                score={score}
-                staff={staff}
-                firstBar={from + 1}
-                tempo={STAFF_TEMPO}
-                barShown={(bar) => examples[from + bar]}
-                onShow={onShow}
-              />
-            ))}
-          </div>
-        </FittedRow>
+        <StaffLines lines={lines} shownAt={(place) => examples[place]} onShow={onShow} />
       </StaffAndPlay>
     )
   }

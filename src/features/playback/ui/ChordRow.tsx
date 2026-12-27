@@ -44,10 +44,10 @@ import {
 import { Button } from '@/shared/ui/primitives/button'
 import type { RowChord } from '../model/chord-row'
 import { chordsMusic } from '../model/chords-music'
-import { BARS_A_LINE, staffLines } from '../model/staff-lines'
+import { BARS_A_LINE, STAFF_TEMPO, staffLines } from '../model/staff-lines'
 import { ROW_TEMPO } from '../model/example-sounds'
 import { voicedShown } from '../model/marks'
-import { FittedRow } from './FittedRow'
+import { StaffLines } from './StaffLines'
 import { TappableStaff } from './TappableStaff'
 
 const rowOnsets = (count: number): number[] =>
@@ -146,8 +146,6 @@ export function ChordRow({
   )
 }
 
-const STAFF_TEMPO = 120
-
 const SPAN_UNITS_A_SCALE = 2460 / 7
 const SPAN_MOST_WIDTH = 560
 const SPAN_OPENING_SHARE = 0.45
@@ -172,9 +170,9 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
   )
   const room = useRef<HTMLDivElement>(null)
   const width = Math.min(useElementSize(room).width, SPAN_MOST_WIDTH)
-  const barShown = (from: number) => (bar: number) => {
-    const chord = chords[from + bar]?.chord
-    const keys = voiced[from + bar] ?? []
+  const shownAt = (place: number) => {
+    const chord = chords[place]?.chord
+    const keys = voiced[place] ?? []
     return chord ? voicedShown(chord, keys) : unmarked(keys)
   }
   if (spans)
@@ -196,7 +194,7 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
                 scale={width / SPAN_UNITS_A_SCALE}
                 fill={width * spanShare(count)}
                 bands={false}
-                barShown={barShown(from)}
+                barShown={(bar) => shownAt(from + bar)}
                 onShow={onShow}
               />
             ))
@@ -205,22 +203,12 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
     )
   return (
     <div role="group" aria-label={t('rowChords')} className="max-w-full">
-      <FittedRow>
-        <div className="flex flex-col items-start gap-2">
-          {lines.map(({ from, music, score }, line) => (
-            <TappableStaff
-              key={line}
-              music={music}
-              score={score}
-              firstBar={from + 1}
-              tempo={STAFF_TEMPO}
-              captions={chords.slice(from, from + BARS_A_LINE).map((chord) => chord.caption)}
-              barShown={barShown(from)}
-              onShow={onShow}
-            />
-          ))}
-        </div>
-      </FittedRow>
+      <StaffLines
+        lines={lines}
+        captions={chords.map(({ caption }) => caption)}
+        shownAt={shownAt}
+        onShow={onShow}
+      />
     </div>
   )
 }

@@ -37,6 +37,9 @@ describe('chords on staves in a lesson', () => {
     await expect.poll(() => staves().length, { timeout: 10_000 }).toBe(2)
     const widths = () => staves().map((each) => Math.round(each.getBoundingClientRect().width))
     await expect.poll(() => Math.max(...widths())).toBeLessThanOrEqual(326)
+    await expect
+      .poll(() => Math.abs((widths()[0] ?? 0) - (widths()[1] ?? 0)))
+      .toBeLessThanOrEqual(1)
   })
 })
 
