@@ -27,10 +27,12 @@ const Panorama = ({
   current,
   annotations,
   onStaff,
+  onJump = () => {},
 }: {
   current: number
   annotations?: readonly ScoreAnnotation[]
   onStaff?: (staff: StaffId) => void
+  onJump?: (beatGroup: number) => void
 }) => (
   <SettingsStoreProvider store={createSettingsStore()}>
     <div style={{ position: 'fixed', inset: '0 0 auto', height: 200 }}>
@@ -45,7 +47,7 @@ const Panorama = ({
         names={false}
         positions={false}
         muted={undefined}
-        onJump={() => {}}
+        onJump={onJump}
         onLoopChange={() => {}}
         annotations={annotations}
         onStaff={onStaff}
@@ -122,4 +124,16 @@ it('names the page after the song in the panorama', async () => {
   await render(<Panorama current={0} />)
   await expect.element(page.getByRole('heading', { level: 1, name: 'Song' })).toBeInTheDocument()
   expect(document.title).toContain('Song')
+})
+
+it('moves the playhead to the bar pressed, though no note is under the finger', async () => {
+  await page.viewport(844, 390)
+  const onJump = vi.fn()
+  await render(<Panorama current={0} onJump={onJump} />)
+  const bar = page.getByRole('button', { name: /^Bar 2/ })
+  await expect.element(bar, { timeout: 10_000 }).toBeInTheDocument()
+  const { width, height } = bar.element().getBoundingClientRect()
+  await bar.click({ position: { x: width * 0.85, y: height * 0.5 } })
+  const second = performance.beatGroups.findIndex((group) => group.bar === 1)
+  expect(onJump).toHaveBeenCalledExactlyOnceWith(second)
 })

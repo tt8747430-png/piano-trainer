@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { nearestInBar } from '@/features/edit-score'
 import { useBarName } from '@/shared/i18n'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, printedSymbol, shownBarNumber } from '@/shared/lib/music'
@@ -33,13 +34,17 @@ export function BarTargets({
         onChoose(bar, true)
         return
       }
-      if (!point) {
-        const first = performance.beatGroups.findIndex((group) => group.bar === bar)
-        if (first >= 0) onJump(first)
+      const measure = layout.measures[bar - firstBar]
+      const picked =
+        point &&
+        (pickAt(layout, point.x, point.y) ??
+          (measure ? nearestInBar(layout, measure, point.x, point.y) : null))
+      if (picked) {
+        onPick(picked)
         return
       }
-      const picked = pickAt(layout, point.x, point.y)
-      if (picked) onPick(picked)
+      const first = performance.beatGroups.findIndex((group) => group.bar === bar)
+      if (first >= 0) onJump(first)
     },
     reach: (bar) => onChoose(bar, true),
   })
