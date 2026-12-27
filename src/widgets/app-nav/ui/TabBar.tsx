@@ -42,8 +42,8 @@ const TABS: readonly Tab[] = [
 export function TabBar({ keep }: { keep: boolean }) {
   const { t } = useTranslation('common')
   const { pathname } = useLocation()
-  const { pathname: shown, searchStr } = useShownLocation()
-  const exploring = new URLSearchParams(searchStr).get('view') === 'explore'
+  const { pathname: shown, search } = useShownLocation()
+  const exploring = 'view' in search && search.view === 'explore'
   const away = !keep && (exploring || !TABS.some(({ to }) => to === shown))
   return (
     <nav

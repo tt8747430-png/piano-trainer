@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [chord-tip-edge] The chord tooltip's edge by Night
-- Reached: RELEASE READY at a32e61fd4 (full a32e61fd47ad4f2f0499eb49656672da494e77de; full suite clean, 2995 pass, lint clean): push exactly that commit to main on the owner's yes; it replaces 7e25cae36. Next free migration 20261226390000. Waiting for the owner: the push, song Test in Explore, draft course add, use-chart-playback.ts. Then [chord-tip-edge]
-- Checklist: Give the chord tooltip its edge
-- Steps: See it in the dark theme (0%); Commit it (0%)
+- Item: [back-foot] Back lands at the exact place
+- Reached: RELEASE READY at d03f24a500a984d9da2e305793520266ece7f132 (full suite clean 2026-12-27, 3027 pass, lint 0; replaces 31bcb99c0): push exactly that commit to main on the owner's yes. Next free migration 20261226420000. Waiting for the owner: the push, song Test in Explore, draft course add, use-chart-playback.ts
+- Checklist: Return Back to the exact place
+- Steps: Write a failing test (0%); Read the page that is on screen (0%); Check it on the phone size (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -181,6 +181,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
    the guide, legal and credits are `document` rows. Say if any of these should be rows the admin can edit.
 
 ## Queue (open)
+
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
