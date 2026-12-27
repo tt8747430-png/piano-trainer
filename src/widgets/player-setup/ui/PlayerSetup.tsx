@@ -9,27 +9,19 @@ import { PatternFilterPage } from './PatternFilterPage'
 import { PatternPage } from './PatternPage'
 import { SettingsSheet } from './SettingsSheet'
 import { SetupContext, type SetupPage } from './setup-context'
-import type { SettingsRow } from './setup-extras'
 import { localText, useLocale } from '@/shared/i18n'
 import { elementIn } from '@/shared/lib'
 import { SETUP_PAGE_HOOK } from './dom-hooks'
-
-export interface MusicPage extends SettingsRow {
-  readonly content: ReactNode
-  readonly listed?: boolean
-}
 
 export function PlayerSetup({
   figures,
   fit,
   onFigures,
-  pages = [],
   children,
 }: {
   figures: AccompanimentChoice
   fit: PatternFit
   onFigures: (change: FigureChange) => void
-  pages?: readonly MusicPage[]
   children?: ReactNode
 }) {
   const { t } = useTranslation(['player', 'common'])
@@ -55,16 +47,8 @@ export function PlayerSetup({
   const [patternView, setPatternView] = useState<PracticeLibraryView>(PATTERN_VIEW)
   const onPatternView = (change: Partial<PracticeLibraryView>) =>
     setPatternView((now) => ({ ...now, ...change }))
-  const own = pages.find((each) => each.id === page)
-  const inner = own
-    ? {
-        title: own.label,
-        onBack: () => setPage('main'),
-        content: (
-          <SetupContext value={{ figures, fit, openPage, onFigures }}>{own.content}</SetupContext>
-        ),
-      }
-    : page === 'pattern'
+  const inner =
+    page === 'pattern'
       ? {
           title: t('pattern'),
           onBack: toMain,
@@ -142,7 +126,6 @@ export function PlayerSetup({
         setFrom('main')
       }}
       inner={inner}
-      music={pages.filter((each) => each.listed !== false)}
     >
       <SetupContext value={{ figures, fit, openPage, onFigures }}>
         <div ref={main} className="flex flex-col gap-5 empty:hidden">

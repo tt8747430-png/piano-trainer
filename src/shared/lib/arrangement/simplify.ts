@@ -1,4 +1,4 @@
-import { chordSymbol, isSimpleChord, simplifyChord } from '@/shared/lib/music'
+import { chordSymbol, simplifyChord } from '@/shared/lib/music'
 import type { Chart, ChartChord } from './types'
 
 const simplified = ({ beats, method, look, ...chord }: ChartChord): ChartChord => ({
@@ -35,8 +35,3 @@ export const simplifyChart = (chart: Chart): Chart => ({
     ),
   })),
 })
-
-export const isSimpleChart = (chart: Chart): boolean =>
-  chart.sections.every((section) =>
-    section.systems.every((system) => system.every((bar) => bar.chords.every(isSimpleChord))),
-  )

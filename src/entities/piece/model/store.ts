@@ -140,9 +140,9 @@ function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState 
   }
 }
 
-export const RECORDING_OFFSET = { min: -500, max: 500, step: 10 } as const
+const RECORDING_OFFSET = { min: -500, max: 500, step: 10 } as const
 
-export const offsetOf = (ms: number): number =>
+const offsetOf = (ms: number): number =>
   Number.isFinite(ms)
     ? Math.min(
         RECORDING_OFFSET.max,

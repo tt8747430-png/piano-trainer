@@ -30,8 +30,6 @@ export { SongPreviewSkeleton } from './ui/SongPreviewSkeleton'
 export { MovementPages } from './ui/MovementPages'
 export { SongPrint } from './ui/SongPrint'
 
-export { PreviewSystem } from './ui/PreviewSystem'
-
 export { CaretLine } from './ui/CaretLine'
 export { CaretClock } from './ui/CaretClock'
 export { EditorPrint } from './ui/EditorPrint'

@@ -1,5 +1,4 @@
 import { AudioWaveform, Hand, RotateCcw } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { figureBook, usePatternsRepository, requirePattern } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
@@ -93,15 +92,7 @@ function HandButton({
 const changedHands = ({ lh, rh }: { lh: unknown; rh: unknown }) =>
   lh !== null && rh !== null ? 'both' : lh !== null ? 'lh' : rh !== null ? 'rh' : null
 
-export function PatternCard({
-  headed = true,
-  inversion = true,
-  children,
-}: {
-  headed?: boolean
-  inversion?: boolean
-  children?: ReactNode
-}) {
+export function PatternCard() {
   const { t } = useTranslation('player')
   const locale = useLocale()
   const { figures, openPage, onFigures } = useSetup()
@@ -119,8 +110,8 @@ export function PatternCard({
     : pattern
       ? figureBook().rh.get(pattern.rh)
       : null
-  const parts = (
-    <>
+  return (
+    <Group surface="bare" title={t('accompaniment')} className="gap-5">
       <section aria-label={t('pattern')}>
         <Labelled label={t('pattern')} info={t('patternAbout')}>
           <div className="overflow-hidden card">
@@ -188,15 +179,7 @@ export function PatternCard({
           ) : null}
         </Labelled>
       </section>
-      {inversion ? <InversionField /> : null}
-      {children}
-    </>
-  )
-  return headed ? (
-    <Group surface="bare" title={t('accompaniment')} className="gap-5">
-      {parts}
+      <InversionField />
     </Group>
-  ) : (
-    <div className="flex flex-col gap-5">{parts}</div>
   )
 }

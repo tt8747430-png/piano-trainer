@@ -44,10 +44,6 @@
   },
   "dock": "Playback and recording",
   "tools": "Score tools",
-  "transpose": {
-    "preview": "Preview",
-    "apply": "Transpose"
-  },
   "status": {
     "hand": "Hand tool",
     "time": "Time at the caret, {{time}}"

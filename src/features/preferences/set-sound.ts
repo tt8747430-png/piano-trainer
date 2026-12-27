@@ -19,13 +19,3 @@ export function setStaffPan(store: SettingsStore, staff: StaffId, pan: number): 
     sound: { ...state.sound, pans: { ...state.sound.pans, [staff]: pan } },
   }))
 }
-
-export function onlyTheChords(store: SettingsStore): void {
-  store.setState((state) => ({
-    sound: {
-      ...state.sound,
-      recording: 0,
-      staves: { ...state.sound.staves, treble: 100, bass: 100 },
-    },
-  }))
-}

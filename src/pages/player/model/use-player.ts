@@ -1,21 +1,17 @@
 import { usePatternsRepository } from '@/entities/pattern'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import {
-  hasWrittenStaves,
   keyShift,
   pieceFit,
   selectRecordingOffset,
   useSheetHeadings,
   usePieces,
-  usePiecesStoreApi,
   playersOf,
   isDegreePiece,
   movementKey,
   type Piece,
   type PieceId,
   arrangePiece,
-  simplifies,
-  type SongVersion,
   type PracticeChoice,
   playerStaves,
 } from '@/entities/piece'
@@ -25,21 +21,16 @@ import { useProgress, useProgressStoreApi, withWaitScore } from '@/entities/prog
 import { WEAK } from '@/entities/take'
 import {
   readStaves,
-  stavesParam,
   trackOf,
-  withTrack,
   writtenBarAt,
   printedBars,
   writtenBarOf,
   type PlayerStaves,
-  type TrackChoice,
-  type TrackId,
   waitsForNotes,
   useLiveTempo,
   type LiveTempoControls,
 } from '@/features/playback'
 import { playedOf, recordedMovement, recordingsOfSong, useRecordings } from '@/entities/recording'
-import { offsetRecording } from '@/features/edit-score'
 import { recordingShifted, type Recording } from '@/shared/lib/schedule'
 import {
   recordPass,
@@ -51,23 +42,17 @@ import {
 import { useShallowStable } from '@/shared/lib'
 import { opensOnPickup } from '@/shared/lib/music'
 import type { SetupChange } from '@/widgets/player-setup'
-import { controlsFor, passReport, usePracticePlayer, type PlayerControl } from '@/widgets/player'
+import { passReport, usePracticePlayer } from '@/widgets/player'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
 import type { WalkingPlayerOf } from './player-of'
 
 interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
-  readonly controls: ReadonlySet<PlayerControl>
   readonly staves: PlayerStaves
-  readonly simplifies: boolean
-  setVersion(version: SongVersion): void
-  changeTrack(id: TrackId, change: Partial<TrackChoice>): void
   readonly movementKey: PieceId
   readonly played: Recording | undefined
   readonly syncBars: readonly number[]
-  readonly recordingOffset: number
   readonly live: LiveTempoControls
   readonly mine: readonly StaffId[] | null
-  offsetRecording(ms: number): void
   readonly bestBefore: number | null
 }
 
@@ -80,7 +65,6 @@ export function usePlayer(
   onPlayedThrough: () => void,
 ): PiecePlayerOf {
   const fit = useMemo(() => pieceFit(piece), [piece])
-  const controls = useMemo(() => controlsFor(hasWrittenStaves(piece) ? 'score' : 'chart'), [piece])
   const staves = useMemo(() => readStaves(search.staves), [search.staves])
   const progress = useProgressStoreApi()
   const patterns = usePatternsRepository()
@@ -115,7 +99,6 @@ export function usePlayer(
   const headings = useSheetHeadings(piece)
   const semitones = keyShift(piece, choice.tonic)
   const playsRecording = trackOf(staves, 'recording').play
-  const pieces = usePiecesStoreApi()
   const key = isDegreePiece(piece) ? piece.id : movementKey(piece.id, piece)
   const played = useRecordings((state) =>
     playedOf(recordedMovement(piece, key), recordingsOfSong(state, key)),
@@ -193,8 +176,6 @@ export function usePlayer(
   useEffect(() => {
     if (passes > 0) recordFinished()
   }, [passes])
-  const size = choice.chordSize
-  const simplified = useMemo(() => simplifies(piece, size), [piece, size])
   return {
     choice,
     performance,
@@ -202,20 +183,12 @@ export function usePlayer(
     bestBefore,
     fit,
     headings,
-    controls,
     staves,
-    simplifies: simplified,
     changeSetup: (change) => setSearch(searchPatch(piece, change)),
-    setVersion: (next) => setSearch({ version: next }),
-    changeTrack: (id, change) => setSearch({ staves: stavesParam(withTrack(staves, id, change)) }),
     movementKey: key,
     played,
     syncBars,
-    recordingOffset: offset,
     live,
-    offsetRecording: (ms) => {
-      if (played) offsetRecording(pieces, key, played.id, ms)
-    },
     mine,
   }
 }

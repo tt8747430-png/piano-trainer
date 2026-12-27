@@ -114,7 +114,7 @@ export function RunLayout({
   )
   const keysNow = useMemo(() => [...marks.keys()], [marks])
   const extras: SettingsExtras = {
-    head: <SongHead title={title} detail={t('music:bpm', { tempo: player.tempo })} acts={[]} />,
+    head: <SongHead title={title} detail={t('music:bpm', { tempo: player.tempo })} />,
     pages: [
       {
         id: 'playback',
@@ -123,7 +123,6 @@ export function RunLayout({
         content: <PlayerPlayback />,
       },
     ],
-    acts: [],
   }
   const finished = player.feedback?.kind === 'finished' ? player.feedback : null
   const rhythm = view.mode === 'rhythm'

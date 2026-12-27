@@ -12,7 +12,6 @@
   },
   "more": "More",
   "print": "Print",
-  "songMenu": "Song",
   "views": {
     "onThePage": "On the page",
     "whileEditing": "While editing",
@@ -46,14 +45,6 @@
     "bars_other": "{{count}} bars"
   },
   "version": {
-    "arrangement": "Arrangement",
-    "whatYouPlay": "What you play",
-    "scoring": "Scoring",
-    "group": {
-      "own": "Your version",
-      "solo": "Piano solo",
-      "voice": "Piano and voice"
-    },
     "level": {
       "original": "Original",
       "simple": "Simplified",
@@ -62,9 +53,7 @@
     "plays": {
       "simple": "Major and minor triads only",
       "easy": "Melody and single bass notes"
-    },
-    "levels": "Level",
-    "alreadySimple": "Its chords are already simple"
+    }
   },
   "versions": {
     "more": "{{name}}: more",
@@ -144,28 +133,8 @@
   },
   "tools": "Tools",
   "movement": {
-    "title": "Movement",
     "untitled": "Movement {{n}}",
     "open": "Go to {{name}}"
-  },
-  "transpose": {
-    "title": "Transpose",
-    "down": "Down a semitone",
-    "up": "Up a semitone",
-    "own": {
-      "song": "The song’s key",
-      "study": "The study’s key"
-    },
-    "semitones_one": "{{by}} semitone",
-    "semitones_other": "{{by}} semitones",
-    "reset": "Reset",
-    "signature": "Transpose key signature",
-    "signatureInfo": "The key signature moves with the notes. Off, it stays as written and the moved notes take accidentals.",
-    "chordSymbols": "Transpose chord symbols",
-    "chordSymbolsInfo": "The chord symbols move with the notes. Off, they stay as written, as with a capo; the chords still sound moved."
-  },
-  "simplify": {
-    "chordSize": "The Simplified version plays every chord as its triad."
   },
   "diagramsRow": "Chords, one at a time",
   "noChordShort": "N.C.",
@@ -293,23 +262,6 @@
   "partChosenSaid": "{{hand}}: {{name}}, your choice",
   "partSaid": "{{hand}}: {{name}}",
   "backToPattern": "Back to the pattern",
-  "staves": {
-    "title": "Staves",
-    "about": "Choose which staves play and show, and how loud each one plays. The song’s recording is a track of its own.",
-    "all": "All playing",
-    "none": "None playing",
-    "play": "Play",
-    "show": "Show",
-    "playOf": "Play {{track}}",
-    "volumeOf": "{{track}} volume",
-    "sync": "Sync",
-    "inTime": "In time",
-    "earlierBy": "{{ms}} ms earlier",
-    "laterBy": "{{ms}} ms later",
-    "earlier": "Earlier",
-    "later": "Later",
-    "showOf": "Show {{track}}"
-  },
   "playing": "How it plays",
   "clef": {
     "label": "Clef",
@@ -325,14 +277,10 @@
   },
   "settingsPage": {
     "open": "Player settings",
-    "songGroup": "This song",
-    "shareGroup": "Share",
     "metronome": "Metronome sound and beats",
     "speedStepInfo": "The tempo increase after each clean pass while speed training works up to the song’s tempo.",
     "speedStepDetail": "Tempo increase after each clean pass.",
-    "accompaniment": "Accompaniment",
-    "playback": "Playback",
-    "display": "Score view"
+    "playback": "Playback"
   },
   "handsAtKeys": {
     "label": "Hands at the keys",
@@ -382,8 +330,7 @@
   "sound": {
     "click": "Metronome",
     "staves": "Staves",
-    "recording": "Recording",
-    "onlyChords": "Only the chords"
+    "recording": "Recording"
   },
   "swing": {
     "label": "Swing",

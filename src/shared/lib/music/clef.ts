@@ -58,17 +58,6 @@ export function topLineStep(clef: Clef): number {
   return SIGN_STEP[shape] + 2 * (5 - line) + 7 * octaves
 }
 
-const GLYPHS: Readonly<Record<ClefShape, Readonly<Record<-1 | 0 | 1, string>>>> = {
-  G: { [-1]: '\u{1D120}', 0: '\u{1D11E}', 1: '\u{1D11F}' },
-  C: { [-1]: '\u{1D121}', 0: '\u{1D121}', 1: '\u{1D121}' },
-  F: { [-1]: '\u{1D124}', 0: '\u{1D122}', 1: '\u{1D123}' },
-}
-
-export function clefGlyph(clef: Clef): string {
-  const { shape, octaves } = CLEF_FORMS[clef]
-  return GLYPHS[shape][octaves < 0 ? -1 : octaves > 0 ? 1 : 0]
-}
-
 export type BarClefs = Readonly<Partial<Record<Hand | number, Clef>>>
 export type ClefsInForce = Readonly<Record<Hand, Clef>> & BarClefs
 

@@ -37,7 +37,6 @@ export {
   withTrack,
   withMute,
   type PlayerStaves,
-  type TrackChoice,
   type TrackId,
 } from './staves'
 export { isLoopParam, loopParam, loopTicks, readLoop, type BarRange, type LoopParam } from './loop'

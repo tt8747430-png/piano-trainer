@@ -153,7 +153,6 @@
     "add": "Add {{action}}",
     "remove": "Remove {{action}}",
     "move": "{{action}}: drag to reorder",
-    "more": "More",
     "action": {
       "edit": "Edit",
       "favourite": "Favourite",

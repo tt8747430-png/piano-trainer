@@ -35,6 +35,7 @@ import {
   useModeTabs,
   ViewIcon,
 } from '@/shared/ui'
+import { ChoiceRow } from './ChoiceRow'
 import { chosenOf, pickOf, playWord, type BandChoice, type BandPlayback } from '../model/band'
 import {
   FeelRows,
@@ -67,6 +68,8 @@ type OwnPage = 'view' | 'options' | 'audio' | 'keys' | 'transpose' | 'midi' | 'e
 type Page = OwnPage | `place:${string}`
 const isOwn = (page: Page): page is OwnPage => !page.startsWith('place:')
 const DRAWN: ReadonlySet<Page> = new Set<Page>(['options', 'audio', 'keys', 'transpose', 'midi'])
+
+const SIDE_BY_SIDE = 3
 
 export function PhoneScoreBand({
   title,
@@ -180,16 +183,21 @@ export function PhoneScoreBand({
           <>
             <Group label={titles.options}>
               <SpeedRow playback={playback} />
-              {practice.map((choice) => (
-                <Choice
-                  field="under"
-                  key={choice.key}
-                  label={choice.label}
-                  value={chosenOf(choice)?.value ?? null}
-                  options={choice.options}
-                  onChange={pickOf(choice)}
-                />
-              ))}
+              {practice.map((choice) =>
+                choice.options.length > SIDE_BY_SIDE ? (
+                  <ChoiceRow key={choice.key} choice={choice} />
+                ) : (
+                  <Choice
+                    field="under"
+                    key={choice.key}
+                    label={choice.label}
+                    info={choice.info}
+                    value={chosenOf(choice)?.value ?? null}
+                    options={choice.options}
+                    onChange={pickOf(choice)}
+                  />
+                ),
+              )}
               <Row
                 as="switch"
                 title={t('band.metronome')}

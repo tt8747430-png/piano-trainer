@@ -30,6 +30,7 @@ export interface BandChoice {
   readonly key: string
   readonly icon: LucideIcon
   readonly label: string
+  readonly info?: string
   readonly options: readonly BandOption[]
 }
 

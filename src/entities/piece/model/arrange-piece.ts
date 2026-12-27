@@ -6,14 +6,12 @@ import {
 } from '@/entities/pattern/@x/piece'
 import {
   arrange,
-  isSimpleChart,
   easyChart,
   simplifyChart,
   type ArrangeOptions,
   type Chart,
   type Performance,
 } from '@/shared/lib/arrangement'
-import type { ChordSize } from '@/shared/lib/music'
 import { withClef } from '@/shared/lib/notation'
 import { chartOf, harmonyChart, hasChartPlan, patternsOfPiece, stavesOf } from './chart'
 import { isDegreePiece, isLeadSheet, pieceKey, type Piece } from './types'
@@ -21,7 +19,7 @@ import type { PracticeChoice } from './practice-choice'
 import { sectionMarks } from './section-mark'
 import { withStaffSounds } from './staff-sounds'
 
-export const defaultPattern = (piece: Piece): PatternChoice =>
+const defaultPattern = (piece: Piece): PatternChoice =>
   hasChartPlan(piece) ? 'chart' : piece.pattern
 
 export const ownChoice = (piece: Piece): PracticeChoice => ({
@@ -82,9 +80,6 @@ export function arrangePiece(
   const heard = playback ? { ...sounding, playback } : sounding
   return choice.clef && isSingleStaff(piece) ? withClef(heard, 0, choice.clef) : heard
 }
-
-export const simplifies = (piece: Piece, chordSize: ChordSize | null): boolean =>
-  !isSimpleChart(chartOf(piece, chordSize ?? undefined))
 
 export const isSingleStaff = (piece: Piece): boolean =>
   isLeadSheet(piece) && !isDegreePiece(piece) && stavesOf(piece).length === 1

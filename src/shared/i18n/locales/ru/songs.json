@@ -558,7 +558,6 @@
     "toSongs": "К песням"
   },
   "export": {
-    "action": "Экспорт…",
     "title": "Экспорт",
     "files": {
       "part": "{{title}} - {{part}}",

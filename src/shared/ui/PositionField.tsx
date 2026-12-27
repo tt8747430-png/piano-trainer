@@ -9,7 +9,6 @@ import {
   type Midi,
   type RowPosition,
 } from '@/shared/lib/music'
-import { SettingField } from './SettingField'
 import { useInversionOptions } from './choice-options'
 import { KeyDiagram } from './KeyDiagram'
 import { Labelled } from './Labelled'
@@ -53,22 +52,19 @@ export function PositionField({
   position,
   disabled = false,
   info,
-  rows = false,
   onChange,
 }: {
   notes: number
   position: RowPosition
   disabled?: boolean
   info?: ReactNode
-  rows?: boolean
   onChange: (change: { inversion?: Inversion; nearest?: boolean }) => void
 }) {
   const { t } = useTranslation('music')
   const inversions = useInversionOptions(notes)
-  const Field = rows ? SettingField : Labelled
   return (
     <>
-      <Field label={t('position.first')} info={info ?? <PositionsAbout />}>
+      <Labelled label={t('position.first')} info={info ?? <PositionsAbout />}>
         <Choice
           options={inversions}
           label={t('position.first')}
@@ -78,8 +74,8 @@ export function PositionField({
             if (isInversion(inversion)) onChange({ inversion })
           }}
         />
-      </Field>
-      <Field label={t('position.voicing.label')} info={t('position.voicing.info')}>
+      </Labelled>
+      <Labelled label={t('position.voicing.label')} info={t('position.voicing.info')}>
         <Choice
           label={t('position.voicing.label')}
           value={position.nearest ? 'led' : 'block'}
@@ -90,7 +86,7 @@ export function PositionField({
           }))}
           onChange={(voicing) => onChange({ nearest: voicing === 'led' })}
         />
-      </Field>
+      </Labelled>
     </>
   )
 }

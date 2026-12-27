@@ -1,5 +1,5 @@
 import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
-import { ArrowUpDown, Highlighter, ListMusic } from 'lucide-react'
+import { Highlighter } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -38,8 +38,6 @@ import {
   useMidiCommands,
   beatGroupInBar,
   stavesParam,
-  trackOf,
-  withTrack,
   writtenBarAt,
   useScoreTracks,
   voicesByStaff,
@@ -50,11 +48,10 @@ import { useShareSong, type SongToShare } from '@/features/share'
 import { transposedMusic } from '@/features/edit-score'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
-import { useLocale, useKeyName } from '@/shared/i18n'
+import { useLocale } from '@/shared/i18n'
 import { RECORDINGS_ONLY, useSetSearch, useShallowStable, useUp } from '@/shared/lib'
 import { isCompound, noteFromParam, noteParam, transposition } from '@/shared/lib/music'
 import { ButtonLink, NotFound } from '@/shared/ui'
-import { SwingField } from '@/widgets/player'
 import {
   AudioPanel,
   AudioRecordings,
@@ -71,16 +68,11 @@ import type { PlayerSearch } from '../model/player-search'
 import { AS_WRITTEN, versionParams, versionSearch } from '../model/song-version-search'
 import { usePlayer } from '../model/use-player'
 import { usePlayerRecording } from '../model/use-player-recording'
-import { PieceSetup } from './PieceSetup'
 import { PlayerLayout } from './PlayerLayout'
 import { ClefChoice } from './ClefChoice'
-import { TransposePage } from './TransposePage'
 import { recordedMovement } from '@/entities/recording'
 import { LaterMovements } from './LaterMovements'
-import { MovementPage } from './MovementPage'
-import { movementName } from '../model/movement-name'
 import { movementSearch } from '../model/movement-search'
-import { type VersionChoice } from './PlayCards'
 import { AnnotateBar } from './AnnotateBar'
 import { useSongHistory } from '@/widgets/score-view'
 
@@ -90,12 +82,10 @@ const MOVEMENT_PAUSE_MS = 2000
 
 function PiecePlayer({
   piece,
-  own,
   playsOn,
   onPlayOn,
 }: {
   piece: Piece
-  own: boolean
   playsOn: boolean
   onPlayOn: (playsOn: boolean) => void
 }) {
@@ -111,23 +101,16 @@ function PiecePlayer({
     choice,
     performance,
     player,
-    fit,
     headings,
-    controls,
     staves,
-    simplifies,
     changeSetup,
-    changeTrack,
     movementKey,
     played,
     syncBars,
-    recordingOffset,
-    offsetRecording,
     bestBefore,
     live,
     mine,
   } = usePlayer(piece, search, setSearch, () => setTimesThrough((times) => times + 1))
-  const keyName = useKeyName()
   const pieces = usePiecesStoreApi()
   const marks = usePieces((state) => state.annotations[movementKey]) ?? NO_MARKS
   const [annotating, setAnnotating] = useState(false)
@@ -135,25 +118,6 @@ function PiecePlayer({
   const singles = (performance.staves ?? []).map((_, place) => singleStaff(place))
   const markedStaves: readonly StaffId[] = isLeadSheet(piece) ? singles : PIANO_STAVES
   const markedStaff = markedStaves.find((staff) => staff === chosenStaff) ?? markedStaves[0]
-  const solo =
-    singles.length > 0 &&
-    singles.every((id) => !trackOf(staves, id).play && !trackOf(staves, id).show)
-  const chosenVersion: VersionChoice = {
-    group: own && !search.app ? 'own' : solo || singles.length === 0 ? 'solo' : 'voice',
-    version: choice.version,
-  }
-  const chooseVersion = ({ group, version }: VersionChoice) => {
-    const voiced = group !== 'solo'
-    const next = singles.reduce(
-      (kept, id) => withTrack(kept, id, { play: voiced, show: voiced }),
-      staves,
-    )
-    setSearch({
-      version,
-      app: own && group !== 'own' ? true : undefined,
-      staves: group === 'own' ? search.staves : stavesParam(next),
-    })
-  }
   const voicesOfPlay = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
   const tracks = useScoreTracks({
     staves: (performance.staves ?? []).map(({ clef }, place) => ({
@@ -299,7 +263,6 @@ function PiecePlayer({
         bestBefore={bestBefore}
         title={title}
         history={history}
-        about={[keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }), piece.meter]}
         version={versions.nameOf(openVersion)}
         panel={search.panel ?? 'versions'}
         onPanel={(panel) => setSearch({ panel: panel === 'versions' ? undefined : panel })}
@@ -365,65 +328,6 @@ function PiecePlayer({
         }
         versions={versionsPanel}
         changedBars={changedShown ? versions.changedIn(openVersion) : undefined}
-        setup={
-          <PieceSetup
-            piece={piece}
-            controls={controls}
-            choice={choice}
-            fit={fit}
-            swing={isCompound(piece.meter) ? null : search.swing}
-            simple={choice.version === 'simple' && simplifies}
-            tracks={tracks}
-            staves={staves}
-            onChange={changeSetup}
-            onStaves={changeTrack}
-            offset={played ? { ms: recordingOffset, onChange: offsetRecording } : undefined}
-            onSwing={player.setSwing}
-            arrangement={
-              controls.has('simplify')
-                ? {
-                    chosen: chosenVersion,
-                    own,
-                    voice: singles.length > 0,
-                    simplifies,
-                    onChoose: chooseVersion,
-                  }
-                : null
-            }
-          />
-        }
-        pages={[
-          ...(movements.length > 1
-            ? [
-                {
-                  id: 'movement',
-                  label: t('player:movement.title'),
-                  icon: ListMusic,
-                  value: movementName(movements, shownFlow, (n) =>
-                    t('player:movement.untitled', { n }),
-                  ),
-                  content: (
-                    <MovementPage casts={movements} shown={shownFlow} onChoose={openMovement} />
-                  ),
-                },
-              ]
-            : []),
-          {
-            id: 'transpose',
-            label: t('player:transpose.title'),
-            icon: ArrowUpDown,
-            value: keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }),
-            content: (
-              <TransposePage
-                piece={piece}
-                tonic={choice.tonic}
-                signature={choice.signature}
-                chordSymbols={choice.chordSymbols}
-                onChange={changeSetup}
-              />
-            ),
-          },
-        ]}
         musicXml={files.musicXml}
         lyrics={files.lyrics}
         graphics={files.graphics}
@@ -477,11 +381,7 @@ function PiecePlayer({
             }
           />
         }
-        playback={
-          !controls.has('accompaniment') && controls.has('swing') && !isCompound(piece.meter) ? (
-            <SwingField swing={search.swing} onSwing={player.setSwing} />
-          ) : undefined
-        }
+        swings={!isCompound(piece.meter)}
         annotations={marks}
         onStaff={setChosenStaff}
         annotating={
@@ -538,7 +438,6 @@ export function PlayerPage() {
     <PiecePlayer
       key={`${piece.id}:${shownFlow}`}
       piece={piece}
-      own={own}
       playsOn={playsOn}
       onPlayOn={setPlaysOn}
     />

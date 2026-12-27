@@ -523,7 +523,6 @@ export {
 export { JUMP_TEXT } from './jumps'
 export {
   CLEF_FORMS,
-  clefGlyph,
   CLEFS,
   clefsInForce,
   HOME_CLEF,

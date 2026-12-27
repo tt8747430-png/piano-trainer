@@ -530,7 +530,6 @@
     "toSongs": "Back to Songs"
   },
   "export": {
-    "action": "Export…",
     "title": "Export",
     "files": {
       "part": "{{title}} - {{part}}",

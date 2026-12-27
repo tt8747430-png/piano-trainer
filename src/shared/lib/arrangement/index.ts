@@ -1,6 +1,6 @@
 export { arrange, inForce, transposeChord, transposeNotes, type ArrangeOptions } from './arrange'
 export { parseFigure, playsKeyTriads, splitsTheBeat } from './figure'
-export { isSimpleChart, simplifyChart } from './simplify'
+export { simplifyChart } from './simplify'
 export { easyChart } from './easy-chart'
 export { reharmonize } from './reharmonize'
 export { lyricsText } from './lyrics-text'

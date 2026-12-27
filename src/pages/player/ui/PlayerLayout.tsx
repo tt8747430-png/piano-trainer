@@ -1,20 +1,18 @@
 import {
+  AudioWaveform,
   ArrowUpDown,
-  Download,
   Highlighter,
   History,
   Mic,
-  Eye,
   Hand,
   Hourglass,
   Layers,
   Play,
-  Printer,
   Repeat,
-  SlidersHorizontal,
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
+import { SWING_FEELS } from '@/shared/lib/schedule'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HANDS } from '@/shared/lib/schedule'
@@ -82,19 +80,10 @@ import {
   SongPrint,
   type SheetViewChoice,
 } from '@/widgets/score-view'
-import {
-  PlayerPlayback,
-  ViewPanel,
-  ViewSection,
-  SettingsExtrasContext,
-  SettingsPanelContext,
-  type SettingsExtras,
-  type SettingsPageRow,
-} from '@/widgets/player-setup'
+import { ViewPanel } from '@/widgets/player-setup'
 import { rhythmResult } from '../model/rhythm-result'
 import { useChordKeys } from '../model/use-chord-keys'
 import { usePlayedRun } from '../model/use-played-run'
-import { PlayerExport } from './PlayerExport'
 import { usePlayerFiles } from '../model/use-player-files'
 import {
   useExportItems,
@@ -103,13 +92,11 @@ import {
   type MusicXmlFormat,
 } from '@/features/files'
 import type { PlayerPanel } from '../model/player-search'
-import { SongHead } from './SongHead'
 import type { ScoreAnnotation, StaffId, TextStyles } from '@/shared/lib/notation'
 
 const NO_HEADINGS: readonly string[] = []
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []
 const NO_ACTS_MORE: readonly MenuAction[] = []
-const NO_PAGES: readonly SettingsPageRow[] = []
 
 const RAIL: readonly { readonly panel: Exclude<PlayerPanel, 'none'>; readonly icon: LucideIcon }[] =
   [
@@ -126,7 +113,6 @@ const KEYS_PX: Readonly<Record<'phone' | 'side' | 'laptop', number>> = {
 
 export function PlayerLayout({
   title,
-  about,
   credits,
   after,
   layout,
@@ -137,10 +123,8 @@ export function PlayerLayout({
   player,
   performance,
   headings = NO_HEADINGS,
-  setup,
   versions,
   changedBars,
-  pages: musicPages = NO_PAGES,
   onEdit,
   piano = true,
   staves = NO_STAVES,
@@ -155,7 +139,7 @@ export function PlayerLayout({
   display,
   parts,
   myPart,
-  playback,
+  swings,
   audio,
   moreActs = NO_ACTS_MORE,
   annotations,
@@ -180,14 +164,13 @@ export function PlayerLayout({
   annotating?: ReactNode
   onStaff?: ((staff: StaffId) => void) | undefined
   moreActs?: readonly MenuAction[]
-  playback?: ReactNode
-  audio?: ReactNode
+  swings: boolean
+  audio: ReactNode
   piano?: boolean
   staves?: readonly { readonly name?: StaffName }[]
   recordings?: { readonly count: number; readonly onSelect: () => void } | undefined
   record: BandRecord
   title: string
-  about?: readonly string[] | undefined
   credits?: SheetHeader | undefined
   after?: ((view: SheetViewChoice) => ReactNode) | undefined
   layout?: LayoutFormat | undefined
@@ -198,10 +181,8 @@ export function PlayerLayout({
   player: PracticePlayer
   performance: Performance
   headings?: readonly string[]
-  setup: ReactNode
-  versions?: ReactNode
+  versions: ReactNode
   changedBars?: readonly number[] | undefined
-  pages?: readonly SettingsPageRow[]
   onEdit?: (() => void) | undefined
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
   lyrics?: (() => void) | undefined
@@ -252,7 +233,6 @@ export function PlayerLayout({
   const today = useToday()
   const daysInARow = useMemo(() => streak(days, today), [days, today])
   const [printing, setPrinting] = useState(false)
-  const [exporting, setExporting] = useState(false)
   useShortcuts(t('shortcuts.group'), [
     { label: t('print'), combo: PLAYER_KEYS.print, run: () => setPrinting(true) },
   ])
@@ -261,25 +241,6 @@ export function PlayerLayout({
   const laptop = useMediaQuery(LAPTOP)
   const side = useMediaQuery(LANDSCAPE_PHONE)
   const keysPx = KEYS_PX[laptop ? 'laptop' : side ? 'side' : 'phone']
-  const moreMenu: MenuAction[] = (
-    [
-      ...moreActs.map((act) => ({ ...act, group: 'practice' })),
-      {
-        key: 'print',
-        group: 'tools',
-        label: t('print'),
-        icon: Printer,
-        onSelect: () => setPrinting(true),
-      },
-      {
-        key: 'export',
-        group: 'share',
-        label: t('songs:export.action'),
-        icon: Download,
-        onSelect: () => setExporting(true),
-      },
-    ] satisfies MenuAction[]
-  ).map((act): MenuAction => ({ ...act, unnamed: true }))
   const files = usePlayerFiles({
     music: { performance, title, tempo: player.tempo },
     staves: names,
@@ -333,38 +294,6 @@ export function PlayerLayout({
       ...moreActs.map(({ key, label, onSelect }) => ({ key, label, onSelect, group: 'practice' })),
     ] satisfies MenuItem[]
   ).map((act): MenuItem => ({ ...act, unnamed: true }))
-  const extras: SettingsExtras = {
-    head: (
-      <SongHead
-        title={title}
-        detail={[...(about ?? []), t('music:bpm', { tempo: player.tempo })].join(' · ')}
-        share={share?.onSelect}
-        acts={moreMenu}
-      />
-    ),
-    pages: [
-      ...musicPages,
-      {
-        id: 'playback',
-        label: t('settingsPage.playback'),
-        icon: SlidersHorizontal,
-        content: <PlayerPlayback>{playback}</PlayerPlayback>,
-      },
-      {
-        id: 'display',
-        label: t('settingsPage.display'),
-        icon: Eye,
-        value: shown === 'sheet' ? t(`music:sheet.layout.${scoreView.layout}`) : undefined,
-        content: (
-          <>
-            <ViewSection view={shown} words={needs.lyrics !== 'words'} />
-            {shown === 'sheet' ? display : null}
-          </>
-        ),
-      },
-    ],
-    acts: [],
-  }
   const chordKeys = useChordKeys(
     performance,
     practice.state,
@@ -496,21 +425,17 @@ export function PlayerLayout({
   )
   const fold = () => onPanel('none')
   const panelBody =
-    panel === 'versions' && versions ? (
+    panel === 'versions' ? (
       <RailPanel title={t('rail.versions')} onFold={fold}>
         {versions}
       </RailPanel>
-    ) : panel === 'versions' ? (
-      <SettingsPanelContext value={{ title: t('rail.versions'), onFold: fold }}>
-        <SettingsExtrasContext value={extras}>{setup}</SettingsExtrasContext>
-      </SettingsPanelContext>
     ) : panel === 'view' ? (
       <RailPanel title={t('rail.view')} onFold={fold}>
         {viewBody}
       </RailPanel>
     ) : panel === 'audio' ? (
       <RailPanel title={t('rail.audio')} onFold={fold}>
-        {audio ?? <PlayerPlayback>{playback}</PlayerPlayback>}
+        {audio}
       </RailPanel>
     ) : null
   const bandPlayback: BandPlayback = {
@@ -564,6 +489,22 @@ export function PlayerLayout({
               label: t(`common:hands.${hands}`),
               chosen: view.hands === hands,
               pick: () => player.setHands(hands),
+            })),
+          },
+        ]
+      : []),
+    ...(swings
+      ? [
+          {
+            key: 'swing',
+            icon: AudioWaveform,
+            label: t('swing.label'),
+            info: t('swing.about'),
+            options: SWING_FEELS.map((feel) => ({
+              value: feel,
+              label: t(`swing.${feel}`),
+              chosen: view.swing === feel,
+              pick: () => player.setSwing(feel),
             })),
           },
         ]
@@ -637,7 +578,7 @@ export function PlayerLayout({
           title={title}
           playback={bandPlayback}
           practice={paceChoices}
-          audio={audio ?? <PlayerPlayback>{playback}</PlayerPlayback>}
+          audio={audio}
           transpose={transpose}
           mode="practice"
           onPractice={() => undefined}
@@ -651,11 +592,7 @@ export function PlayerLayout({
               icon: Layers,
               label: t('rail.versions'),
               value: version,
-              page: versions ?? (
-                <SettingsPanelContext value={{ title: t('rail.versions') }}>
-                  <SettingsExtrasContext value={extras}>{setup}</SettingsExtrasContext>
-                </SettingsPanelContext>
-              ),
+              page: versions,
             },
           ]}
           moreRows={phoneMore}
@@ -785,12 +722,6 @@ export function PlayerLayout({
               />
             ) : null}
             <CountInBeat count={practice.counting} />
-            <PlayerExport
-              open={exporting}
-              onOpenChange={setExporting}
-              files={files}
-              title={title}
-            />
             {printing ? (
               <LaidSheets
                 layouts={layouts && { ...layouts, beside: undefined }}

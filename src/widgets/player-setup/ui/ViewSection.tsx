@@ -45,15 +45,6 @@ function ViewOptions({ view, words }: { view: MusicView; words: boolean }) {
   }
 }
 
-export function ViewSection({ view, words }: { view: MusicView; words: boolean }) {
-  const { t } = useTranslation('player')
-  return (
-    <Group surface="bare" title={t(`views.${view}`)} className="gap-3">
-      <ViewOptions view={view} words={words} />
-    </Group>
-  )
-}
-
 export function ViewPanel({
   view,
   words,

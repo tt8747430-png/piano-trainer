@@ -37,7 +37,8 @@ import {
   useRowSurface,
 } from '@/shared/ui'
 import { RecordRow, type BandRecord } from './RecordRow'
-import { chosenOf, pickOf, playWord, type BandChoice, type BandPlayback } from '../model/band'
+import { playWord, type BandChoice, type BandPlayback } from '../model/band'
+import { ChoiceRow } from './ChoiceRow'
 
 const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] = { side: 'none' }
 
@@ -46,25 +47,6 @@ const SPEED = { min: 0.2, max: 2, step: 0.1 } as const
 export type Popped = 'options' | 'transpose' | 'midi' | 'keys'
 
 const HUNG: Readonly<Record<Popped, number>> = { options: -38, transpose: 10, midi: 8, keys: 8 }
-
-function ChoiceRow({ choice }: { choice: BandChoice }) {
-  return (
-    <Row
-      as="static"
-      title={choice.label}
-      control={
-        <Picker
-          look="quiet"
-          align="end"
-          label={choice.label}
-          value={chosenOf(choice)?.value ?? ''}
-          options={choice.options}
-          onChange={pickOf(choice)}
-        />
-      }
-    />
-  )
-}
 
 export interface BandTranspose {
   readonly by: number

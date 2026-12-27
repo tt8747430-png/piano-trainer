@@ -4,13 +4,7 @@ import { SWING_FEELS, type SwingFeel } from '@/shared/lib/schedule'
 import { Group, Labelled, Choice } from '@/shared/ui'
 import { SwingPicture } from './SwingPicture'
 
-export function SwingField({
-  swing,
-  onSwing,
-}: {
-  swing: SwingFeel
-  onSwing: (feel: SwingFeel) => void
-}) {
+function SwingField({ swing, onSwing }: { swing: SwingFeel; onSwing: (feel: SwingFeel) => void }) {
   const { t } = useTranslation('player')
   return (
     <Labelled label={t('swing.label')} info={t('swing.about')}>
