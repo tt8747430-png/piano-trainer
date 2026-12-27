@@ -1,3 +1,4 @@
+import { subtitleOf } from './credits'
 import { parseChordSymbol, qualitySuffix } from '@/shared/lib/music'
 import { harmonyXml, readHarmony } from './harmony'
 import { APP_FIELD } from './tables'
@@ -310,6 +311,7 @@ export function mscxToMusicXml(source: string): string {
   }
   const title = meta.get('workTitle') || frameText('title')
   const movement = meta.get('movementTitle') || title
+  const subtitle = frameText('subtitle')
   const opus = meta.get('workNumber') ?? ''
   const composer = meta.get('composer') || frameText('composer')
   const lyricist = meta.get('lyricist') || frameText('lyricist', 'poet')
@@ -371,6 +373,9 @@ export function mscxToMusicXml(source: string): string {
             tag('miscellaneous-field', { name: APP_FIELD }, escapeText(appData)),
           ),
     ),
+    subtitle
+      ? tag('credit', { page: 1 }, text('credit-type', 'subtitle'), text('credit-words', subtitle))
+      : '',
     tag('part-list', {}, partList),
     ...body,
     '</score-partwise>',
@@ -1317,6 +1322,7 @@ export function musicXmlToMscx(musicXml: string): string {
   const movementTitle = textAt(root, 'movement-title') ?? ''
   const title = textAt(root, 'work', 'work-title') ?? movementTitle
   const movement = movementTitle === title ? '' : movementTitle
+  const subtitle = subtitleOf(root, title, movementTitle)
   const creators = childrenOf(childOf(root, 'identification') ?? EMPTY, 'creator')
   const creator = (type: string) => textOf(creators.find((element) => element.attrs.type === type))
   const composer = creator('composer')
@@ -1377,12 +1383,13 @@ export function musicXmlToMscx(musicXml: string): string {
   const staffBodies = parts.flatMap((part) =>
     Array.from({ length: part.staves }, (_, staff) => {
       const frame =
-        first && (title || composer || lyricist)
+        first && (title || subtitle || composer || lyricist)
           ? tag(
               'VBox',
               {},
               text('height', 10),
               title ? tag('Text', {}, text('style', 'title'), text('text', title)) : '',
+              subtitle ? tag('Text', {}, text('style', 'subtitle'), text('text', subtitle)) : '',
               movement ? tag('Text', {}, text('style', 'subtitle'), text('text', movement)) : '',
               composer ? tag('Text', {}, text('style', 'composer'), text('text', composer)) : '',
               lyricist ? tag('Text', {}, text('style', 'poet'), text('text', lyricist)) : '',

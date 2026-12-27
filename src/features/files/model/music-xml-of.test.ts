@@ -49,6 +49,7 @@ describe('musicXmlOf', () => {
       musicXmlOf(
         verseThenChorus(),
         names({
+          subtitle: 'For four hands',
           composer: 'J. Composer',
           lyricist: 'W. Poet',
           arranger: 'A. Arranger',
@@ -61,6 +62,7 @@ describe('musicXmlOf', () => {
 
     expect(file).toMatchObject({
       title: 'Morning Hymn',
+      subtitle: 'For four hands',
       composer: 'J. Composer',
       lyricist: 'W. Poet',
       arranger: 'A. Arranger',

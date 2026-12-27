@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [pop-ups] every pop-up stays on the screen
-- Reached: Page view and fold-outs done and told to the owner; pop-ups next
-- Checklist: Pop-ups stay on screen
-- Steps: Look at Chords and Scales (0%); Fix what runs off (0%); Sweep the pages left (0%); Commit (0%)
+- Item: [subtitles] subtitles in and out of files
+- Reached: Three phone views hold on the owner's Clair de lune; its subtitle is lost on import
+- Checklist: Subtitles in and out of files
+- Steps: Trace where subtitles get lost (0%); Failing tests (0%); Read and write them (0%); Check with real files (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-27; local session) "i dont like the collapsible looks on the editor, dont we use the correct components? and also i dont like that on phone we dont have an option to also see the score as real score and not this hardcoded one line, look how other apps do and also check the example files from the downloads and example websites and from out piano data referenced apps and websites how they do this"
@@ -181,6 +181,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
    the guide, legal and credits are `document` rows. Say if any of these should be rows the admin can edit.
 
 ## Queue (open)
+
 
 
 

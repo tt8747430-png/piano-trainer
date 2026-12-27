@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [subtitles] A score's subtitle comes in from MusicXML and MuseScore files, and goes out again (found on the owner's Clair de lune, 2026-12-27)
 - [x] [pop-ups] Pop-ups across the app: Chords' kind and Scales' scale list run off the screen; song page and chord player not swept yet
 - [x] [collapsible] The editor's collapsible sections use one proper kit component and look right, everywhere they occur
 - [x] [phone-page] The phone's editor and Player can show the score as real pages, not only one line; as the reference apps do

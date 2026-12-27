@@ -1,3 +1,4 @@
+import { creditOf, subtitleOf } from './credits'
 import { namedTransposition } from './named-transposition'
 import {
   tempoTermOf,
@@ -202,6 +203,7 @@ export interface ReadSpan {
 export interface ReadScore {
   readonly title?: string
   readonly movement?: string
+  readonly subtitle?: string
   readonly opus?: string
   readonly composer?: string
   readonly lyricist?: string
@@ -1221,6 +1223,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const title =
     givenTitle('work', 'work-title') ||
     givenTitle('movement-title') ||
+    creditOf(root, 'title') ||
     childrenOf(root, 'credit')
       .map((credit) => childOf(credit, 'credit-words'))
       .find((words) => words !== undefined && textOf(words) !== '')
@@ -1230,6 +1233,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const work = givenTitle('work', 'work-title')?.trim()
   const movementTitle = givenTitle('movement-title')?.trim()
   const movement = work && movementTitle && movementTitle !== work ? movementTitle : undefined
+  const subtitle = subtitleOf(root, title?.trim(), movementTitle)
   const creator = (type: string) => {
     const named = childrenOf(childAt(root, 'identification') ?? root, 'creator')
       .find((each) => each.attrs.type === type)
@@ -1266,6 +1270,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   return {
     ...(title ? { title: title.trim() } : {}),
     ...(movement ? { movement } : {}),
+    ...(subtitle ? { subtitle } : {}),
     ...(composer ? { composer } : {}),
     ...(opus ? { opus } : {}),
     ...(lyricist ? { lyricist } : {}),

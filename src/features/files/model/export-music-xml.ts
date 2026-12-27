@@ -33,11 +33,13 @@ function movementNames(
   music: PieceMusic,
   title: string | undefined,
 ): SongFileNames {
-  const { composer, lyricist, arranger, translator, copyright, source, opus } = music.header ?? {}
+  const { composer, lyricist, arranger, translator, copyright, source, opus, subtitle } =
+    music.header ?? {}
   return {
     ...song,
     ...credits,
     ...(title ? { movement: title } : {}),
+    ...(subtitle ? { subtitle } : {}),
     ...(composer ? { composer } : {}),
     ...(lyricist ? { lyricist } : {}),
     ...(arranger ? { arranger } : {}),

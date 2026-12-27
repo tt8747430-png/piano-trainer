@@ -35,6 +35,7 @@ import { draftMusic } from './draft-music'
 export interface SongFileNames {
   readonly title: string
   readonly movement?: string
+  readonly subtitle?: string
   readonly opus?: string
   readonly composer?: string
   readonly lyricist?: string
@@ -151,6 +152,7 @@ export function musicXmlOf(
     ...partsOf(music, names, layout, timed, switching),
     title: names.title,
     ...(names.movement ? { movement: names.movement } : {}),
+    ...(names.subtitle ? { subtitle: names.subtitle } : {}),
     ...(names.opus ? { opus: names.opus } : {}),
     ...(names.composer ? { composer: names.composer } : {}),
     ...(names.lyricist ? { lyricist: names.lyricist } : {}),

@@ -125,6 +125,7 @@ interface MusicXmlGroup {
 export interface MusicXmlOptions {
   readonly title?: string
   readonly movement?: string
+  readonly subtitle?: string
   readonly opus?: string
   readonly composer?: string
   readonly lyricist?: string
@@ -401,12 +402,21 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
       : '',
     identification,
     defaultsOf(options.page, score.concert !== undefined),
+    ...(options.subtitle ? firstPageCredits(options) : []),
     tag('part-list', {}, partList),
     ...body,
     '</score-partwise>',
     '',
   ].join('\n')
 }
+
+const firstPageCredits = (options: MusicXmlOptions): string[] =>
+  (['title', 'subtitle', 'composer', 'lyricist', 'arranger'] as const).flatMap((type) => {
+    const words = options[type]
+    return words
+      ? [tag('credit', { page: 1 }, text('credit-type', type), text('credit-words', words))]
+      : []
+  })
 
 const BRACKET_XML: Readonly<
   Record<BracketLine, { readonly type: string; readonly start: string; readonly stop: string }>
