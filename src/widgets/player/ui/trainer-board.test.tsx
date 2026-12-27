@@ -276,6 +276,25 @@ describe('the answer buttons', () => {
     expect(heightOf()).toBe(before)
   })
 
+  it('leave the keyboard where it was on a phone turned on its side', async () => {
+    const size = { width: window.innerWidth, height: window.innerHeight }
+    await page.viewport(874, 340)
+    const keysTop = async (result: Parameters<typeof board>[1]) => {
+      await board(building, result)
+      const section = document.querySelector<HTMLElement>('[data-slot="trainer-board"]')
+      section?.style.setProperty('height', '230px')
+      const top = page.getByRole('button', { name: 'C4' }).element().getBoundingClientRect().top
+      await cleanup()
+      return top
+    }
+    try {
+      const before = await keysTop(null)
+      expect(await keysTop({ kind: 'shown', correct: false })).toBe(before)
+    } finally {
+      await page.viewport(size.width, size.height)
+    }
+  })
+
   it('offer the answer until a key is chosen, then Clear', async () => {
     await board(building)
     await expect.element(page.getByRole('button', { name: 'Check' })).toBeDisabled()

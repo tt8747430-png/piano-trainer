@@ -189,12 +189,12 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     <section
       ref={board}
       data-slot="trainer-board"
-      className="flex min-h-0 flex-1 flex-col gap-3 short-window:gap-2 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] landscape-phone:gap-x-4 landscape-phone:gap-y-2"
+      className="flex min-h-0 flex-1 flex-col gap-3 short-window:gap-2 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] low-phone:grid-cols-[minmax(0,1fr)_8.25rem] landscape-phone:grid-rows-[1fr_auto] landscape-phone:gap-x-4 landscape-phone:gap-y-2"
     >
       <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
         <div
           className={cn(
-            'my-auto flex flex-col gap-3 py-2 short-window:gap-2 short-window:py-0 landscape-phone:gap-2 landscape-phone:py-0',
+            'my-auto flex flex-col gap-3 py-2 short-window:gap-2 short-window:py-0 landscape-phone:gap-2 low-phone:gap-1 landscape-phone:py-0',
             staffed &&
               'landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:content-center landscape-phone:gap-x-4',
           )}

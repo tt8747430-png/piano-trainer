@@ -8,7 +8,7 @@ type Mark = 'answer' | 'chosen' | 'other'
 const MARK: Record<Mark, string> = {
   answer: 'border-learned text-foreground',
   chosen: 'border-destructive text-destructive',
-  other: 'border-input text-muted-foreground',
+  other: 'border-input text-muted-foreground low-phone:hidden',
 }
 
 export function AnsweredChoices({
