@@ -354,7 +354,7 @@ function PaletteSection({
                   {option.title}
                 </span>
                 {option.detail ? (
-                  <span className="line-clamp-1 text-footnote/[normal] text-muted-foreground large-text:line-clamp-2 large-text:hyphens-long-words">
+                  <span className="line-clamp-1 text-footnote/[normal] text-muted-foreground large-text:line-clamp-4 large-text:hyphens-long-words">
                     {option.detail}
                   </span>
                 ) : null}
