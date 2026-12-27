@@ -8,6 +8,7 @@ import {
 } from '@/features/edit-score'
 import { type Layer } from '@/entities/piece'
 import { followPointer } from '@/shared/lib'
+import { lassoBox, type LassoPoint } from '../model/lasso-box'
 
 const mostOf = (hits: readonly LassoHit[]): Layer | undefined => {
   const counts = new Map<Layer, number>()
@@ -29,24 +30,17 @@ export function LassoLayer() {
   const down = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
     event.preventDefault()
-    const x = event.clientX
-    const y = event.clientY
-    let drawn: LassoBox = { left: x, top: y, right: x, bottom: y }
-    setBox(drawn)
+    const path: [LassoPoint, ...LassoPoint[]] = [{ x: event.clientX, y: event.clientY }]
+    setBox(lassoBox(path))
     followPointer(
       (moved) => {
-        drawn = {
-          left: Math.min(x, moved.clientX),
-          top: Math.min(y, moved.clientY),
-          right: Math.max(x, moved.clientX),
-          bottom: Math.max(y, moved.clientY),
-        }
-        setBox(drawn)
+        path.push({ x: moved.clientX, y: moved.clientY })
+        setBox(lassoBox(path))
       },
       () => {
         setBox(null)
         view.setLasso(false)
-        const hits = lassoHits(drawn)
+        const hits = lassoHits(lassoBox(path))
         const rows = noteRows(store.getState().draft)
         const staves = rows.filter((row) => hits.some((hit) => hit.layer === row))
         const [top] = staves
