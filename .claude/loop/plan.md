@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Names screen readers hear, on every page
-- Reached: Names for screen readers clean on 54 phone and 30 laptop pages and their menus (ru), after the toolbar editor's fix. Version for main: 820028560; run the full suite on it when the owner says yes to the release
-- Checklist: Check the names screen readers hear
-- Steps: Read every button's name on every page (100%); Fix the wrong or missing ones (100%); Check them again (100%)
+- Item: [screens-afresh] Text contrast by Day and Night
+- Reached: Contrast passes on 32 phone pages, Day and Night; two axe faults fixed (no heading in Panorama, lesson bar's name). Next: axe on the laptop, by Night. Full suite on the newest version before main, on the owner's yes
+- Checklist: Check text contrast by Day and Night
+- Steps: Measure text contrast on every page (100%); Fix what is too faint (100%); Measure it again (100%)
 
 ## The owner's asks, verbatim (open)
 
