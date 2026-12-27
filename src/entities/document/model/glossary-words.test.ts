@@ -11,7 +11,7 @@ const section = (id: string, en: string, ru: string, everydayWordIn?: ('en' | 'r
 const GLOSSARY = [
   section('key', 'Key', 'Тональность', ['en']),
   section('key-signature', 'Key signature', 'Ключевые знаки'),
-  section('whole-step', 'Whole step', 'Тон'),
+  section('whole-step', 'Whole tone', 'Тон'),
   section('root', 'Root', 'Основной тон'),
   section('chord', 'Chord', 'Аккорд'),
 ]

@@ -60,7 +60,7 @@ describe('the chord namer, golden table', () => {
     expect(named('C4 Eb4 Gb4 A4', 'Eb')).not.toContain('D#°7/C')
   })
 
-  it('roots a symmetric chord on the key’s leading tone: B D F G♯ in A minor is G♯°7/B', () => {
+  it('roots a symmetric chord on the key’s leading note: B D F G♯ in A minor is G♯°7/B', () => {
     expect(named('B3 D4 F4 G#4', 'Am')[0]).toBe('G#°7/B')
   })
   it('names a third as its triad, as Dorico does: C E is C, C E♭ is Cm', () => {
