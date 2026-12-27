@@ -135,7 +135,7 @@ export function FoldHeadRow({
               <span className="text-sm font-normal text-muted-foreground">· {mark}</span>
             ) : null}
           </button>
-          {action ? <span className="ms-auto flex items-center">{action}</span> : null}
+          {action ? <span className="-my-0.5 ms-auto flex items-center">{action}</span> : null}
         </span>
       </th>
     </tr>
