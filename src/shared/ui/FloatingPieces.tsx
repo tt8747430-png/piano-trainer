@@ -49,7 +49,7 @@ export function FloatingPiece({
   ...props
 }: {
   label: string
-  caption?: string
+  caption: string
   captionFirst?: boolean
   round?: boolean
   children: ReactNode
@@ -64,11 +64,9 @@ export function FloatingPiece({
       <span aria-hidden className="flex h-5.5 items-center">
         {children}
       </span>
-      {caption ? (
-        <span aria-hidden className={CAPTION}>
-          {caption}
-        </span>
-      ) : null}
+      <span aria-hidden className={CAPTION}>
+        {caption}
+      </span>
       <span className="sr-only">{label}</span>
     </Button>
   )

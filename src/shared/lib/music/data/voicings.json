@@ -1,13 +1,9 @@
 {
-  "$comment": "How each voicing is built. 'build': close (the chord stacked from its bass above middle C), dropped (a close chord of three or four notes from middle C: first the voices 'borrow', counted from the top, move a step up the chord's 'scale', then the voices 'drop' go an octave down in the left hand), doubled (that close chord with its top doubled an octave down), chordTones (the 'tones' close above the root from 'lowest'), rootless (3rd, 5th or 13th, 7th and 9th from 'lowest', starting on 'startsOn', on 'dominantStartsOn' for a dominant), stack (the 'intervals' above the root at the key 'steps' from 'lowest', the first 'leftHand' in the left hand). A 'bass' puts the root under a rootless or stack voicing, in the left hand. 'needs': what the chord must have; 'takesInversion': whether the voicing turns with the chord's inversion; 'name', 'caption' and 'inText': its name on its own, under its button and inside a line. Mark Levine, The Jazz Piano Book, chs. 2-5 and 11. gospel9 and gospel11: Hear and Play, 'Gospel pianists: don't leave home without these chords' and 'Eleven left hand voicings'. Drop 2 of a triad: Hear and Play, '16 ways to voice major chords for gospel', and Gospel Piano Coach, 'Master gospel drop 2 lead-in chords'. borrowed: The Barry Book, ch. 6.2, ex. 36; its drop 2: the same chord dropped as freejazzlessons.com's Barry Harris lesson drops C6.",
+  "$comment": "How each voicing is built. 'build': close (the chord stacked from its bass above middle C), dropped (a close chord of three or four notes from middle C: first the voices 'borrow', counted from the top, move a step up the chord's 'scale', then the voices 'drop' go an octave down in the left hand), doubled (that close chord with its top doubled an octave down), chordTones (the 'tones' close above the root from 'lowest'), rootless (3rd, 5th or 13th, 7th and 9th from 'lowest', starting on 'startsOn', on 'dominantStartsOn' for a dominant), stack (the 'intervals' above the root at the key 'steps' from 'lowest', the first 'leftHand' in the left hand). A 'bass' puts the root under a rootless or stack voicing, in the left hand. 'needs': what the chord must have; 'takesInversion': whether the voicing turns with the chord's inversion; 'name' and 'inText': its name on its own and inside a line. Mark Levine, The Jazz Piano Book, chs. 2-5 and 11. gospel9 and gospel11: Hear and Play, 'Gospel pianists: don't leave home without these chords' and 'Eleven left hand voicings'. Drop 2 of a triad: Hear and Play, '16 ways to voice major chords for gospel', and Gospel Piano Coach, 'Master gospel drop 2 lead-in chords'. borrowed: The Barry Book, ch. 6.2, ex. 36; its drop 2: the same chord dropped as freejazzlessons.com's Barry Harris lesson drops C6.",
   "close": {
     "name": {
       "en": "Close position",
       "ru": "Тесное расположение"
-    },
-    "caption": {
-      "en": "Close",
-      "ru": "Тесное"
     },
     "inText": {
       "en": "close",
@@ -18,10 +14,6 @@
   },
   "drop2": {
     "name": {
-      "en": "Drop 2",
-      "ru": "Drop 2"
-    },
-    "caption": {
       "en": "Drop 2",
       "ru": "Drop 2"
     },
@@ -39,10 +31,6 @@
       "en": "Drop 3",
       "ru": "Drop 3"
     },
-    "caption": {
-      "en": "Drop 3",
-      "ru": "Drop 3"
-    },
     "inText": {
       "en": "drop 3",
       "ru": "drop 3"
@@ -54,10 +42,6 @@
   },
   "drop24": {
     "name": {
-      "en": "Drop 2 and 4",
-      "ru": "Drop 2+4"
-    },
-    "caption": {
       "en": "Drop 2 and 4",
       "ru": "Drop 2+4"
     },
@@ -75,10 +59,6 @@
       "en": "Shell",
       "ru": "Каркас"
     },
-    "caption": {
-      "en": "Shell",
-      "ru": "Каркас"
-    },
     "inText": {
       "en": "shell",
       "ru": "каркас"
@@ -92,10 +72,6 @@
     "name": {
       "en": "Rootless A",
       "ru": "Без основного тона, тип A"
-    },
-    "caption": {
-      "en": "Rootless A",
-      "ru": "Без осн. A"
     },
     "inText": {
       "en": "rootless A",
@@ -112,10 +88,6 @@
       "en": "Rootless B",
       "ru": "Без основного тона, тип B"
     },
-    "caption": {
-      "en": "Rootless B",
-      "ru": "Без осн. B"
-    },
     "inText": {
       "en": "rootless B",
       "ru": "без основного тона, тип B"
@@ -131,10 +103,6 @@
       "en": "Locked hands",
       "ru": "Сомкнутые руки"
     },
-    "caption": {
-      "en": "Locked",
-      "ru": "Сомкнутые"
-    },
     "inText": {
       "en": "locked hands",
       "ru": "сомкнутые руки"
@@ -145,10 +113,6 @@
   },
   "soWhat": {
     "name": {
-      "en": "So What",
-      "ru": "So What"
-    },
-    "caption": {
       "en": "So What",
       "ru": "So What"
     },
@@ -170,10 +134,6 @@
       "en": "Quartal",
       "ru": "Квартовое расположение"
     },
-    "caption": {
-      "en": "Quartal",
-      "ru": "Квартовое"
-    },
     "inText": {
       "en": "quartal",
       "ru": "квартовое"
@@ -193,10 +153,6 @@
       "en": "Gospel 9th",
       "ru": "Госпел, нонаккорд"
     },
-    "caption": {
-      "en": "Gospel 9th",
-      "ru": "Госпел 9"
-    },
     "inText": {
       "en": "gospel",
       "ru": "госпел"
@@ -212,10 +168,6 @@
     "name": {
       "en": "Gospel 11th",
       "ru": "Госпел, ундецимаккорд"
-    },
-    "caption": {
-      "en": "Gospel 11th",
-      "ru": "Госпел 11"
     },
     "inText": {
       "en": "gospel",
@@ -235,10 +187,6 @@
       "en": "Borrowed note",
       "ru": "С заимствованным звуком"
     },
-    "caption": {
-      "en": "Borrowed",
-      "ru": "Заимств."
-    },
     "inText": {
       "en": "borrowed note",
       "ru": "с заимствованным звуком"
@@ -257,10 +205,6 @@
     "name": {
       "en": "Borrowed note, drop 2",
       "ru": "С заимствованным звуком, drop 2"
-    },
-    "caption": {
-      "en": "Borrowed",
-      "ru": "Заимств."
     },
     "inText": {
       "en": "borrowed note, drop 2",

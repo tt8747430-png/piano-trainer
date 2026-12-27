@@ -246,6 +246,7 @@ export function RunView({
               render={
                 <FloatingPiece
                   label={t('practice:handsAre', { hands: t(`common:hands.${hands}`) })}
+                  caption={t('practice:hands')}
                   round
                 >
                   <HandsPicture hands={hands} />

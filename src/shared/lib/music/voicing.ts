@@ -145,7 +145,7 @@ const RECIPES: ReadonlyMap<Voicing, VoicingRecipe> = new Map(
   ),
 )
 
-export type VoicingForm = 'name' | 'caption' | 'inText'
+export type VoicingForm = 'name' | 'inText'
 
 export const voicingName = (
   voicing: Voicing,

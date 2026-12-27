@@ -316,7 +316,7 @@ export function ChordExplorer({
                   label={t('practice:chords.voicing.labelled', {
                     voicing: voicingName(chord.voicing),
                   })}
-                  caption={voicingName(chord.voicing, 'caption')}
+                  caption={t('practice:chords.voicing.label')}
                 >
                   <VoicingPicture placed={placed} />
                 </FloatingPiece>
