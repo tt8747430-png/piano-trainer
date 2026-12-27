@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import en from '@/shared/i18n/locales/en/settings.json'
 import ru from '@/shared/i18n/locales/ru/settings.json'
 import { isRecord } from '@/shared/lib'
-import { findSettings } from './find-settings'
+import { findSettings, SETTINGS_ON } from './find-settings'
 import { settingsGroupsFor } from './settings-pages'
 
 const reader = (words: unknown) => (text: string) => {
@@ -29,6 +29,17 @@ describe('searching the settings', () => {
   it('finds a setting by one of its choices', () => {
     expect(found('dark')).toEqual([['/settings/appearance', 'settings:theme.label']])
     expect(found('тёмная', ru)).toEqual([['/settings/appearance', 'settings:theme.label']])
+  })
+
+  it('finds the theme by the name other apps give it', () => {
+    expect(found('dark mode')).toEqual([['/settings/appearance', 'settings:theme.label']])
+    expect(found('тёмный режим', ru)).toEqual([['/settings/appearance', 'settings:theme.label']])
+  })
+
+  it('lists the switch that turns a MIDI keyboard on', () => {
+    expect(SETTINGS_ON['/settings/connect-piano'].map(({ label }) => label)).toContain(
+      'common:midi.listen',
+    )
   })
 
   it('finds a setting by the group it stands in', () => {

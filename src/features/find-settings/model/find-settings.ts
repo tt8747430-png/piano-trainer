@@ -39,7 +39,12 @@ export const SETTINGS_ON: Readonly<
   '/settings/appearance': [
     {
       label: 'settings:theme.label',
-      also: ['settings:theme.system', 'settings:theme.light', 'settings:theme.dark'],
+      also: [
+        'settings:theme.system',
+        'settings:theme.light',
+        'settings:theme.dark',
+        'settings:theme.darkMode',
+      ],
     },
     { label: 'settings:textSize.system' },
   ],
@@ -55,6 +60,7 @@ export const SETTINGS_ON: Readonly<
     { label: 'account:privacy.errorReports' },
   ],
   '/settings/connect-piano': [
+    { label: 'common:midi.listen' },
     { label: 'common:midiSettings.timing.label' },
     { label: 'common:midiSettings.input.suspend' },
     { label: 'common:midiSettings.input.controllers' },

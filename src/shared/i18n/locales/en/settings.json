@@ -40,7 +40,8 @@
     "label": "Theme",
     "system": "Match system",
     "light": "Light",
-    "dark": "Dark"
+    "dark": "Dark",
+    "darkMode": "Dark mode"
   },
   "groups": {
     "general": {
