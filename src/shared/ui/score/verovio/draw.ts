@@ -44,7 +44,7 @@ import { drawSmuflDirs } from './svg-smufl-dirs'
 import { keepWordsOffFingers } from './svg-words-clear'
 import { keepWordsInLine } from './svg-words-end'
 import { drawJazzMarks } from './svg-jazz'
-import { restyleLines } from './svg-lines'
+import { restyleLines, shiftLines } from './svg-lines'
 import { turnBeamlets } from './svg-beamlets'
 import { drawStresses } from './svg-stresses'
 import { giveMarkLooks } from './svg-mark-looks'
@@ -222,6 +222,7 @@ function finishMusic(
   drawSmuflDirs(element)
   centreFourBarRepeats(element)
   restyleLines(element)
+  shiftLines(element)
   featherBeams(element)
   liftBeams(element)
   liftTies(element)

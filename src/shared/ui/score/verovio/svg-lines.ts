@@ -1,4 +1,10 @@
+import { staffSpace } from './svg-glyphs'
+
 const NS = 'http://www.w3.org/2000/svg'
+
+const MOVED_LINES = ['hairpin', 'octave', 'bracketSpan']
+  .map((line) => `g.${line}[data-ho]`)
+  .join(', ')
 
 const LINE_STYLES = ['line', 'line-dashed', 'line-arrow', 'line-dashed-arrow', 'line-wavy'] as const
 
@@ -16,6 +22,13 @@ function wave(x1: number, x2: number, y: number, size: number): string {
     return `Q${x1 + step * (i + 0.5)} ${y + side * size * 4} ${x1 + step * (i + 1)} ${y}`
   })
   return `M${x1} ${y} ${turns.join(' ')}`
+}
+
+export function shiftLines(svg: SVGSVGElement, space = staffSpace(svg)) {
+  for (const line of svg.querySelectorAll(MOVED_LINES)) {
+    const along = (Number.parseFloat(line.getAttribute('data-ho') ?? '') * space) / 2
+    line.setAttribute('transform', `translate(${along}, 0)`)
+  }
 }
 
 export function restyleLines(svg: SVGSVGElement) {

@@ -71,4 +71,24 @@ describe('saving a learner’s edit of a catalog song', () => {
     expect(after?.hands?.rh).toContain('ans:notes')
     expect(rebuilt).toEqual([])
   })
+
+  it('keeps the editor as it is while a hairpin is moved', () => {
+    const { editor, pieces, rebuilt } = openedHouse()
+    editor.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+    editor.dispatch({ type: 'line', line: 'cresc' })
+    const [hairpin] = editor.getState().draft.spans
+    if (!hairpin) throw new Error('The hairpin is written')
+    editor.dispatch({
+      type: 'chooseMark',
+      mark: { layer: 'rh', tick: hairpin.from, to: hairpin.to, kind: 'hairpin' },
+      more: false,
+    })
+    editor.dispatch({ type: 'placeMark', along: 0, by: -3 })
+    expect(rebuilt).toEqual([])
+    expect(editor.getState().mark?.kind).toBe('hairpin')
+    expect(editor.getState().past.length).toBeGreaterThan(0)
+    expect(selectVersion(pieces.getState(), ID)?.handSpans?.rh?.[0]?.offset).toEqual({
+      hairpin: { x: 0, y: -3 },
+    })
+  })
 })

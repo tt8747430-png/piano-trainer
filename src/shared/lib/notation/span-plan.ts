@@ -200,11 +200,12 @@ export function spanElement(
     const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${headX || tailX ? ` startho="${headX}" endho="${tailX}"` : ''}${arch?.y ? ` bulge="${arch.y} ${50 + arch.x}"` : ''}`
     return `<slur xml:id="${id}" staff="${staff}" ${ends}${side}${place}${span.dashed ? ' lform="dashed"' : ''}/>`
   }
-  if (span.words)
-    return `<dir xml:id="${id}" type="hairpin-words" staff="${staff}" place="${side}" ${ends} extender="true" lform="dashed"><rend fontstyle="italic">${escapeXml(hairpinWords(span))}</rend></dir>`
   const vo = offset.hairpin?.y
   const ho = offset.hairpin?.x
-  return `<hairpin xml:id="${id}" staff="${staff}" form="${span.form === 'cresc' ? 'cres' : 'dim'}"${span.niente ? ' niente="true"' : ''}${above ? ' place="above"' : ''} ${ends}${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
+  const moved = `${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}`
+  if (span.words)
+    return `<dir xml:id="${id}" type="hairpin-words" staff="${staff}" place="${side}" ${ends}${moved} extender="true" lform="dashed"><rend fontstyle="italic">${escapeXml(hairpinWords(span))}</rend></dir>`
+  return `<hairpin xml:id="${id}" staff="${staff}" form="${span.form === 'cresc' ? 'cres' : 'dim'}"${span.niente ? ' niente="true"' : ''}${above ? ' place="above"' : ''} ${ends}${moved}/>`
 }
 
 export function qualifierElement(

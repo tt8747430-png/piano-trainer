@@ -95,6 +95,24 @@ describe('slurs and hairpins at their positions', () => {
     ).toBe(true)
   })
 
+  it('moves a hairpin and its words sideways as well as up and down', () => {
+    const moved = {
+      kind: 'hairpin',
+      hand: 'rh',
+      from: 0,
+      to: 2 * BEAT,
+      form: 'cresc',
+      offset: { hairpin: { x: 6, y: -3 } },
+    } as const
+    const notes = [note(0), note(1), note(2)]
+    const [hairpin] = elements(meiOf(notes, [moved]), 'hairpin')
+    expect(hairpin).toContain('vo="-3"')
+    expect(hairpin).toContain('ho="6"')
+    const [words] = elements(meiOf(notes, [{ ...moved, words: true }]), 'dir')
+    expect(words).toContain('vo="-3"')
+    expect(words).toContain('ho="6"')
+  })
+
   it('carries a hairpin across the barline to the next bar’s note', () => {
     const mei = meiOf(
       [note(2, 2), note(4), note(5, 3)],

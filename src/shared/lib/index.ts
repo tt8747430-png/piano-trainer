@@ -72,6 +72,7 @@ export {
   safeLocalStorage,
   unguarded,
 } from './safe-storage'
+export { sameValue } from './same-value'
 export { isCount, isRecord, savedObject, unchangedSave, unionById } from './saved'
 export { createSavedStore, onNewerSave, type SavingOptions } from './saved-store'
 export { downloadFile, fileTitle } from './download-file'

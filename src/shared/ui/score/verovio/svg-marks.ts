@@ -106,6 +106,12 @@ function boxOf(group: Element, space: number): Extent | null {
   ])
 }
 
+function movedWith(group: Element, at: (box: Extent) => Extent): (box: Extent) => Extent {
+  const [dx = 0, dy = 0] = numbers(group.getAttribute('transform'))
+  return ({ left, right, top, bottom }) =>
+    at({ left: left + dx, right: right + dx, top: top + dy, bottom: bottom + dy })
+}
+
 export function marksOf(
   svg: SVGSVGElement,
   space: number,
@@ -121,10 +127,12 @@ export function marksOf(
     const [kind = '', to] = pedal ? ['pedal'] : parts.slice(4).join('-').split('_')
     const box = boxOf(group, space)
     if (!isStaffId(staff) || Number.isNaN(tick) || !kind || !box) return []
-    const placed = at(box)
+    const drawnAt = movedWith(group, at)
+    const placed = drawnAt(box)
     const ends = endsOf(group)
-    const arc = kind === 'slur' ? arcOf(group, at) : null
-    const heightOf = (y: number) => at({ left: box.left, right: box.left, top: y, bottom: y }).top
+    const arc = kind === 'slur' ? arcOf(group, drawnAt) : null
+    const heightOf = (y: number) =>
+      drawnAt({ left: box.left, right: box.left, top: y, bottom: y }).top
     const curve =
       (kind === 'slur' || /^tie\d+$/.test(kind)) && ends
         ? sideOf(group, ends)
@@ -157,17 +165,10 @@ export function barMarksOf(
   return [...svg.querySelectorAll('g[id^="bm-"]')].flatMap((group): BarMarked[] => {
     const [, measure, kind, written = '0'] = group.id.split('-')
     const nth = Number(written)
-    const ink = boxOf(group, space)
+    const box = boxOf(group, space)
     const index = Number(measure)
-    if (!isBarMarkKind(kind) || Number.isNaN(index) || Number.isNaN(nth) || !ink) return []
-    const [dx = 0, dy = 0] = numbers(group.getAttribute('transform'))
-    const box = {
-      left: ink.left + dx,
-      right: ink.right + dx,
-      top: ink.top + dy,
-      bottom: ink.bottom + dy,
-    }
-    return [{ measure: index, kind, ...(nth > 0 ? { nth } : {}), ...at(box) }]
+    if (!isBarMarkKind(kind) || Number.isNaN(index) || Number.isNaN(nth) || !box) return []
+    return [{ measure: index, kind, ...(nth > 0 ? { nth } : {}), ...movedWith(group, at)(box) }]
   })
 }
 

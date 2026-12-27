@@ -1,6 +1,7 @@
 import type { NetFailure } from '@/shared/api/network'
 import type { DocumentTableName } from '@/shared/api/supabase'
 import { STATE_ID, type CloudSync } from '@/shared/api/sync'
+import { sameValue } from '../same-value'
 import { isRecord } from '../saved'
 import { mergeDocuments, type SyncDocument } from './merge'
 
@@ -67,8 +68,6 @@ const versionOf = (document: SyncDocument): number => {
   const version = document.data[VERSION_FIELD]
   return typeof version === 'number' ? version : 0
 }
-
-const sameDocument = (a: SyncDocument, b: SyncDocument) => JSON.stringify(a) === JSON.stringify(b)
 
 export function createSyncRunner({
   cloud,
@@ -166,8 +165,7 @@ export function createSyncRunner({
       updatedAt: entry.changedAt ?? entry.base?.updatedAt ?? now(),
       deleted: false,
     }
-    const changedThere =
-      theirs !== null && (entry.base === null || !sameDocument(theirs, entry.base))
+    const changedThere = theirs !== null && (entry.base === null || !sameValue(theirs, entry.base))
     const changedHere = mine !== null && (entry.changedAt !== null || theirs === null)
     if (!changedHere) {
       if (theirs && changedThere) {
@@ -195,7 +193,7 @@ export function createSyncRunner({
       const pushed = await cloud.push(table, target, base)
       if (!pushed.ok) return pushed.reason
       if (pushed.value === null) {
-        if (!sameDocument(target, mine)) apply(key, target)
+        if (!sameValue(target, mine)) apply(key, target)
         const changedAt =
           entryOf(table).changedAt === entry.changedAt ? null : entryOf(table).changedAt
         record(table, { base: target, changedAt })

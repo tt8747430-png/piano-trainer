@@ -1,0 +1,70 @@
+import { expect, it, vi } from 'vitest'
+import { render } from 'vitest-browser-react'
+import { allLocalesReady } from '@/shared/i18n'
+import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import type { ScoreLayout } from '@/shared/ui/score'
+import '@/styles/index.css'
+import { MarkTargets, type SheetMarks } from './MarkTargets'
+
+await allLocalesReady()
+
+const HAIRPIN = { left: 100, right: 145, top: 110, bottom: 120 }
+const TO = 2 * TICKS_PER_BEAT
+
+const LAYOUT: ScoreLayout = {
+  width: 400,
+  height: 200,
+  staffTop: 60,
+  staffBottom: 100,
+  staves: { treble: { top: 60, bottom: 100 } },
+  measures: [{ startTick: 0, ticks: 4 * TICKS_PER_BEAT, x: 0, width: 400, notes: 100 }],
+  onsets: [],
+  marks: [{ id: 'h', staff: 'treble', tick: 0, to: TO, kind: 'hairpin', ...HAIRPIN }],
+}
+
+const marks: SheetMarks = {
+  chosen: [{ layer: 'rh', tick: 0, to: TO, kind: 'hairpin' }],
+  onChoose: vi.fn(),
+  onMove: () => false,
+  onStretch: () => false,
+  placeOf: () => null,
+  onPlace: () => false,
+  onFlip: vi.fn(),
+  archOf: () => ({ x: 0, y: 0 }),
+  onArch: () => false,
+  slurEndOf: () => ({ x: 0, y: 0 }),
+  onSlurEnd: () => false,
+  onCopy: vi.fn(),
+  onRemove: vi.fn(),
+}
+
+const slotAt = (x: number) => {
+  const under = document.elementFromPoint(x, 115)
+  return under instanceof HTMLElement
+    ? under.closest('[data-slot]')?.getAttribute('data-slot')
+    : undefined
+}
+
+it('gives a short hairpin’s ends to the handles and its middle to the hairpin', async () => {
+  await render(
+    <div style={{ position: 'fixed', inset: 0 }}>
+      <MarkTargets
+        layout={LAYOUT}
+        system={{
+          section: 0,
+          system: 0,
+          bars: [],
+          start: 0,
+          labels: [],
+          pickup: false,
+          numbers: [],
+        }}
+        marks={marks}
+        placeName={() => ''}
+      />
+    </div>,
+  )
+  await expect.poll(() => slotAt(HAIRPIN.left)).toBe('mark-end')
+  expect(slotAt(HAIRPIN.right)).toBe('mark-end')
+  expect(slotAt((HAIRPIN.left + HAIRPIN.right) / 2)).toBe('mark-target')
+})

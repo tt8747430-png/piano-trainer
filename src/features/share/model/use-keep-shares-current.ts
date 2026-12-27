@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { usePlaylistName, useLibraryLayout } from '@/entities/library'
 import { entryTitles, useRepertoire, useSongsRepository } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
+import { sameValue } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { playlistShareOf } from './playlist-share'
 import type { GroupsData } from './use-groups-data'
@@ -37,7 +38,7 @@ export function useKeepSharesCurrent(data: GroupsData, onWritten: () => void): v
           now.name === share.name &&
           now.picture === share.picture &&
           now.paint === share.paint &&
-          JSON.stringify(now.songs) === JSON.stringify(share.songs)
+          sameValue(now.songs, share.songs)
         return same ? [] : [port.share(share.groupId, now, share.canEdit)]
       })
       if (writes.length > 0) void Promise.all(writes).then(onWritten)

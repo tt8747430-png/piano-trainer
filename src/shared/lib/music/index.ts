@@ -247,7 +247,7 @@ export {
   type RoleOf,
 } from './harmony'
 export { handPosition, type HandPosition } from './hand-position'
-export { isSimpleChord, simplifyChord } from './simple-chord'
+export { simplifyChord } from './simple-chord'
 export {
   hasMinorThird,
   numeralChord,

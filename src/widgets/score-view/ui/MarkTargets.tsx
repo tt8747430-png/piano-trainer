@@ -315,6 +315,14 @@ export function MarkTargets({
     )
   }
   const edgeOf = (mark: Marked, end: MarkEnd) => (end === 'start' ? mark.left : mark.right)
+  const endBox = (mark: Marked, end: MarkEnd) => {
+    const inner = curved(mark.kind) ? GRIP / 2 : Math.min(GRIP / 2, (mark.right - mark.left) / 4)
+    const spare = GRIP / 2 - inner
+    const width = GRIP / 2 + inner
+    return end === 'start'
+      ? { left: mark.left - GRIP / 2, width, paddingLeft: spare }
+      : { left: mark.right - inner, width, paddingRight: spare }
+  }
   const grab = (mark: Marked, end: MarkEnd) => (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
@@ -345,12 +353,13 @@ export function MarkTargets({
       return
     }
     if (!stretches(mark.kind)) return
-    let at = nearest(mark, edgeOf(mark, end))
+    const written = edgeOf(mark, end) - (marks.placeOf(from)?.along ?? 0) * half
+    let at = nearest(mark, written)
     let joins = false
     drag(
       event,
       (event) => {
-        const tick = nearestNow(mark, edgeOf(mark, end) + (event.clientX - x) / zoom)
+        const tick = nearestNow(mark, written + (event.clientX - x) / zoom)
         if (tick === undefined || tick === at) return
         joins = stretchNow(from, end, system.start + tick, joins) || joins
         at = tick
@@ -443,7 +452,7 @@ export function MarkTargets({
                 onPointerDown={grab(mark, end)}
                 onClick={(event) => event.stopPropagation()}
                 className={cn(
-                  'group/handle absolute z-40 grid touch-none place-items-center',
+                  'group/handle absolute z-60 grid touch-none place-items-center active:cursor-grabbing',
                   mark.kind === 'slur'
                     ? 'cursor-move'
                     : curved(mark.kind)
@@ -451,9 +460,8 @@ export function MarkTargets({
                       : 'cursor-ew-resize',
                 )}
                 style={{
-                  left: edgeOf(mark, end) - GRIP / 2,
+                  ...endBox(mark, end),
                   top: (mark.ends?.[end] ?? (mark.top + mark.bottom) / 2) - GRIP / 2,
-                  width: GRIP,
                   height: GRIP,
                 }}
               >
@@ -472,7 +480,7 @@ export function MarkTargets({
           data-slot="mark-arch"
           onPointerDown={bend(mark)}
           onClick={(event) => event.stopPropagation()}
-          className="group/handle absolute z-40 grid cursor-move touch-none place-items-center"
+          className="group/handle absolute z-60 grid cursor-move touch-none place-items-center active:cursor-grabbing"
           style={{
             left: middleOf(mark).x - GRIP / 2,
             top: middleOf(mark).y - GRIP / 2,

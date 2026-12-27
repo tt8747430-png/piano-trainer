@@ -1,3 +1,4 @@
+import { sameValue } from '@/shared/lib'
 import type { Chart, StaffMusic } from '@/shared/lib/arrangement'
 import { chartOf, stavesOf } from './chart'
 import { HEADER_FIELDS } from './score-header'
@@ -137,18 +138,18 @@ const sameStaff = (a: PieceStaff, b: PieceStaff) =>
   (a.clef ?? 'treble') === (b.clef ?? 'treble') &&
   (a.transposition ?? 0) === (b.transposition ?? 0) &&
   a.notes === b.notes &&
-  JSON.stringify(a.spans ?? []) === JSON.stringify(b.spans ?? [])
+  sameValue(a.spans ?? [], b.spans ?? [])
 
 export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.title === b.title &&
   HEADER_FIELDS.every((field) => a.header?.[field] === b.header?.[field]) &&
   a.header?.endText === b.header?.endText &&
-  JSON.stringify(a.notation ?? {}) === JSON.stringify(b.notation ?? {}) &&
-  JSON.stringify(a.players ?? []) === JSON.stringify(b.players ?? []) &&
-  JSON.stringify(a.groups ?? []) === JSON.stringify(b.groups ?? []) &&
-  JSON.stringify(a.layouts ?? {}) === JSON.stringify(b.layouts ?? {}) &&
-  JSON.stringify(a.styles ?? {}) === JSON.stringify(b.styles ?? {}) &&
-  JSON.stringify(a.flow ?? {}) === JSON.stringify(b.flow ?? {}) &&
+  sameValue(a.notation ?? {}, b.notation ?? {}) &&
+  sameValue(a.players ?? [], b.players ?? []) &&
+  sameValue(a.groups ?? [], b.groups ?? []) &&
+  sameValue(a.layouts ?? {}, b.layouts ?? {}) &&
+  sameValue(a.styles ?? {}, b.styles ?? {}) &&
+  sameValue(a.flow ?? {}, b.flow ?? {}) &&
   a.key === b.key &&
   a.meter === b.meter &&
   (a.timeSymbol ?? false) === (b.timeSymbol ?? false) &&
@@ -169,11 +170,11 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.hands?.lh === b.hands?.lh &&
   a.ossia?.rh === b.ossia?.rh &&
   a.ossia?.lh === b.ossia?.lh &&
-  JSON.stringify(a.handSpans ?? {}) === JSON.stringify(b.handSpans ?? {}) &&
-  JSON.stringify(a.ossiaSpans ?? {}) === JSON.stringify(b.ossiaSpans ?? {}) &&
+  sameValue(a.handSpans ?? {}, b.handSpans ?? {}) &&
+  sameValue(a.ossiaSpans ?? {}, b.ossiaSpans ?? {}) &&
   (a.lyrics ?? []).join('\n') === (b.lyrics ?? []).join('\n') &&
   a.lyricsOn === b.lyricsOn &&
-  JSON.stringify(a.words ?? []) === JSON.stringify(b.words ?? []) &&
+  sameValue(a.words ?? [], b.words ?? []) &&
   (a.pedal ?? '') === (b.pedal ?? '') &&
   a.lines.length === b.lines.length &&
   a.lines.every((line, i) => line === b.lines[i])

@@ -1,3 +1,4 @@
+import { sameValue } from '../same-value'
 import { isRecord } from '../saved'
 
 export interface SyncDocument {
@@ -11,16 +12,6 @@ type MergeRule = (mine: unknown, theirs: unknown, base: unknown) => unknown
 
 export interface MergeRules {
   readonly both?: Readonly<Record<string, MergeRule>>
-}
-
-function sameValue(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
-  if (Array.isArray(a) !== Array.isArray(b)) return false
-  const entries = Object.entries(a)
-  const theirs = new Map(Object.entries(b))
-  if (entries.length !== theirs.size) return false
-  return entries.every(([key, value]) => Object.hasOwn(b, key) && sameValue(value, theirs.get(key)))
 }
 
 export function mergeDocuments(

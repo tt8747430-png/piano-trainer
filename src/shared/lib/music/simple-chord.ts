@@ -6,6 +6,3 @@ export const simplifyChord = (chord: Chord): Chord<ChordQuality> => ({
   root: chord.root,
   quality: hasMinorThird(chord.quality) ? 'min' : 'maj',
 })
-
-export const isSimpleChord = (chord: Chord): boolean =>
-  chord.bass === undefined && (chord.quality === 'maj' || chord.quality === 'min')
