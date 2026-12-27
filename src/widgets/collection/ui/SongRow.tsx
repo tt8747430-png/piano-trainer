@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { barOf, useSettings } from '@/entities/settings'
 import { useTranslation } from 'react-i18next'
 import { PieceLink, type Entry } from '@/entities/piece'
@@ -38,9 +39,9 @@ function useSongFace(entry: Entry): RowFaceProps & { title: string } {
   }
 }
 
-export function SongCardFace({ entry }: { entry: Entry }) {
+export const SongCardFace = memo(function SongCardFace({ entry }: { entry: Entry }) {
   return <RowFace {...useSongFace(entry)} />
-}
+})
 
 export function SongRow({
   entry,
