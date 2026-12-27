@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] A palette category opens at once
-- Reached: The editor's 16 palettes fit at the largest text and open at once. Next: try this stretch's changes in a real browser, then the full suite
-- Checklist: Open a palette category at once
-- Steps: Jump without the glide (100%); Measure it at both sizes (100%); Record and commit it (100%)
+- Item: [screens-afresh] Names screen readers hear, on every page
+- Reached: Suite on eef9c3fc0's version: 2883 pass, one failure (MIDI connect button), fixed in d0787a2a1; full suite to run again before main, which waits for the owner's yes. Toolbar editor's names fixed
+- Checklist: Check the names screen readers hear
+- Steps: Read every button's name on every page (0%); Fix the wrong or missing ones (0%); Check them again (0%)
 
 ## The owner's asks, verbatim (open)
 
