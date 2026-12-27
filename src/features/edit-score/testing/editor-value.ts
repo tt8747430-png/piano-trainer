@@ -18,6 +18,7 @@ export function editorValue(
       open: false,
       page: TAKES_PAGE,
       show: nothing,
+      leave: nothing,
       asked: false,
       answered: nothing,
       record: nothing,

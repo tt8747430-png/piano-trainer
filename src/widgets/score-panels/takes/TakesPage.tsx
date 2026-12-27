@@ -51,7 +51,7 @@ export function TakesPage() {
   if (!takes.open) return null
   const close = () => {
     setPicked(null)
-    takes.show(null)
+    takes.leave()
   }
   return (
     <div

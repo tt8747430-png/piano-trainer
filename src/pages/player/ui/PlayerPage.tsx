@@ -51,7 +51,7 @@ import { transposedMusic } from '@/features/edit-score'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
-import { useSetSearch, useShallowStable, useUp } from '@/shared/lib'
+import { RECORDINGS_ONLY, useSetSearch, useShallowStable, useUp } from '@/shared/lib'
 import { isCompound, noteFromParam, noteParam, transposition } from '@/shared/lib/music'
 import { ButtonLink, NotFound } from '@/shared/ui'
 import { SwingField } from '@/widgets/player'
@@ -346,6 +346,7 @@ function PiecePlayer({
               to: '/edit/$pieceId',
               params: { pieceId: piece.id },
               search: { takes: true },
+              state: RECORDINGS_ONLY,
             }),
         }}
         onEdit={() =>

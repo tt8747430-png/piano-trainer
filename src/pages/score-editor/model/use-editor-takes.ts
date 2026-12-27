@@ -1,4 +1,4 @@
-import { useSearch } from '@tanstack/react-router'
+import { useRouter, useSearch } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { useSongsRepository, barAt, barsOf, forcesOf, type Draft } from '@/entities/piece'
 import { useProgressStoreApi } from '@/entities/progress'
@@ -67,12 +67,18 @@ export function useEditorTakes(
   const open = search.takes === true
   const asked = search.record === true
   const changeView = useSetSearch<EditSearch>()
+  const router = useRouter()
   const [shown, setShown] = useState<TakesPage>(TAKES_PAGE)
   const [fromBar, setFromBar] = useState(1)
 
   const show = (page: TakesPage | null) => {
     if (page) setShown(page)
     if (open !== (page !== null)) changeView({ takes: page !== null })
+  }
+
+  const leave = () => {
+    if (router.state.location.state.recordings) router.history.back()
+    else show(null)
   }
 
   const recorder = useRecorder((played, plan, ending) => {
@@ -159,6 +165,7 @@ export function useEditorTakes(
     open,
     page: shown,
     show,
+    leave,
     asked,
     answered: () => changeView({ record: false }),
     record,
