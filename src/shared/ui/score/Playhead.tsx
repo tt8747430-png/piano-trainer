@@ -90,9 +90,13 @@ export function Playhead({
     if (!follow) return
     const shown = line.current?.closest(SLOT_HOOK.is('sheet-system'))
     if (!shown) return
+    const box = scrollerOf(shown)
     if (reveal) reveal(shown)
-    else if (firstSystem(shown)) scrollerOf(shown)?.scrollTo({ top: 0, behavior: motion })
-    else shown.scrollIntoView({ block: 'nearest', behavior: motion })
+    else if (firstSystem(shown)) box?.scrollTo({ top: 0, behavior: motion })
+    else {
+      const tall = box !== null && shown.clientHeight > box.clientHeight
+      shown.scrollIntoView({ block: tall ? 'end' : 'nearest', behavior: motion })
+    }
   })
   useEffect(() => bring(), [])
   const x = playheadX(layout, tick)

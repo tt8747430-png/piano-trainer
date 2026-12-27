@@ -5,6 +5,7 @@ import { arrangePiece, ownChoice, type ChartPiece } from '@/entities/piece'
 import { catalogPatterns } from '@/entities/pattern'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
+import { elementsIn } from '@/shared/lib'
 import type { ScoreAnnotation, StaffId } from '@/shared/lib/notation'
 import '@/styles/index.css'
 import { SheetMusic, type SheetViewChoice } from './SheetMusic'
@@ -181,4 +182,19 @@ it('shows the whole of the line being played on a phone held sideways', async ()
   }
   await expect.poll(() => played().bottom, { timeout: 5_000 }).toBeLessThanOrEqual(200)
   await expect.poll(() => played().top, { timeout: 5_000 }).toBeGreaterThanOrEqual(0)
+})
+
+it('keeps room for the lines it has not drawn yet', async () => {
+  const lines = { layout: 'lines', chordSymbols: true, lyrics: true, hidden: [] } as const
+  const piece: ChartPiece = {
+    ...SONG,
+    lines: Array.from({ length: 12 }, () => SONG.lines[0] ?? ''),
+  }
+  const music = arrangePiece(piece, ownChoice(piece), catalogPatterns)
+  await render(<Panorama current={0} view={lines} music={music} />)
+  await expect.poll(() => staves().length, { timeout: 10_000 }).toBeGreaterThan(1)
+  const heights = () =>
+    elementsIn(document, '[data-slot="sheet-system"]', HTMLElement).map((line) => line.offsetHeight)
+  await expect.poll(() => heights().length).toBeGreaterThan(3)
+  await expect.poll(() => Math.min(...heights()) / Math.max(...heights())).toBeGreaterThan(0.8)
 })
