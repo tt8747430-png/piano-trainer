@@ -1,9 +1,9 @@
-import { useLocation } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useLocation, useSearch } from '@tanstack/react-router'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { useLocale } from '@/shared/i18n'
-import { cn, unbroken, useReadingSection } from '@/shared/lib'
+import { cn, unbroken, useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
 import { BackButton, ScreenHeader, SearchField } from '@/shared/ui'
 import { glossaryLetters } from '../model/glossary'
 
@@ -54,7 +54,8 @@ function LetterStrip({ letters }: { letters: readonly string[] }) {
 export function GlossaryPage() {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const [query, setQuery] = useState('')
+  const query = useSearch({ strict: false, select: ({ q }) => q ?? '' })
+  const show = useSetSearch<QueryView>()
   const opened = useLocation({ select: ({ hash }) => hash })
   const letters = glossaryLetters(documentOf('glossary').sections, locale, query)
   return (
@@ -64,7 +65,7 @@ export function GlossaryPage() {
         label={t('glossary.searchLabel')}
         hint={t('glossary.search')}
         value={query}
-        onChange={setQuery}
+        onChange={(q) => show({ q })}
       />
       {letters.length === 0 ? (
         <p role="status" className="py-12 text-center text-subhead text-muted-foreground">

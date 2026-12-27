@@ -6,6 +6,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { afterEach, beforeEach, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { keepContent } from '@/shared/api/content'
 import { allLocalesReady } from '@/shared/i18n'
@@ -35,14 +36,27 @@ beforeEach(() =>
 )
 afterEach(() => keepContent([]))
 
-it('marks the term a link inside the app opened, and only that one', async () => {
+const opened = (address: string) => {
   const root = createRootRoute()
-  const router = createRouter({
+  return createRouter({
     routeTree: root.addChildren([
       createRoute({ getParentRoute: () => root, path: '/glossary', component: GlossaryPage }),
     ]),
-    history: createMemoryHistory({ initialEntries: ['/glossary'] }),
+    history: createMemoryHistory({ initialEntries: [address] }),
   })
+}
+
+it('keeps the search in the address, so a reload keeps it', async () => {
+  const router = opened('/glossary?q=accid')
+  await render(<RouterProvider router={router} />)
+  await expect.element(page.getByRole('searchbox')).toHaveValue('accid')
+  expect(document.getElementById('accent')).toBeNull()
+  await page.getByRole('searchbox').fill('accent')
+  await expect.poll(() => router.state.location.search).toEqual({ q: 'accent' })
+})
+
+it('marks the term a link inside the app opened, and only that one', async () => {
+  const router = opened('/glossary')
   await render(<RouterProvider router={router} />)
   const paint = (id: string) => {
     const term = document.getElementById(id)

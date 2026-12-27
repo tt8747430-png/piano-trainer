@@ -83,7 +83,7 @@ import {
   trainerSearch,
   validateCheckSearch,
 } from './routes/practice-search'
-import { searchSearch } from './routes/search-search'
+import { querySearch } from './routes/query-search'
 import {
   songsHomeSearch,
   allSongsSearch,
@@ -421,7 +421,7 @@ const bluetoothRoute = createRoute({
 const searchRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/search',
-  ...searchSearch,
+  ...querySearch,
   component: lazyRouteComponent(searchScreens, 'SearchPage'),
 })
 const songsRoute = createRoute({
@@ -455,7 +455,7 @@ const groupRoute = createRoute({
 const sharedPlaylistRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/shared-playlists/$sharedId',
-  ...searchSearch,
+  ...querySearch,
   component: lazyRouteComponent(groupsScreens, 'SharedPlaylistPage'),
 })
 const sharedSongRoute = createRoute({
@@ -503,6 +503,7 @@ const playlistRoute = createRoute({
 const playlistArchivedRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/playlists/$playlistId/archived',
+  ...querySearch,
   notFoundComponent: notFoundIn('songs'),
   beforeLoad: async ({ params, context }) => {
     const { playlistIn } = await songsScreens()
@@ -520,11 +521,13 @@ const allSongsRoute = createRoute({
 const archiveRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/archive',
+  ...querySearch,
   component: lazyRouteComponent(songsScreens, 'ArchivePage'),
 })
 const trashRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/trash',
+  ...querySearch,
   component: lazyRouteComponent(songsScreens, 'TrashPage'),
 })
 const sectionRoute = createRoute({
@@ -773,6 +776,7 @@ const lessonRoute = createRoute({
 const glossaryRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/glossary',
+  ...querySearch,
   component: lazyRouteComponent(learnScreens, 'GlossaryPage'),
 })
 const courseRoute = createRoute({

@@ -1,15 +1,27 @@
-import type { LucideIcon } from 'lucide-react'
+import { useSearch } from '@tanstack/react-router'
+import { SearchX, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CoverTile, usePlaylistName, type ShelvedEntry, PieceMark } from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
-import { cn, daySaid, flipped, queryMatcher, useMediaQuery, useNow, LAPTOP } from '@/shared/lib'
+import {
+  cn,
+  daySaid,
+  flipped,
+  LAPTOP,
+  queryMatcher,
+  useMediaQuery,
+  useNow,
+  useSetSearch,
+  type QueryView,
+} from '@/shared/lib'
 import {
   BackButton,
   CheckMark,
   MoreMenu,
   RowFace,
+  Said,
   ScreenHeader,
   SearchField,
   SelectAct,
@@ -196,14 +208,15 @@ export function ShelfList({
   acts: ShelfActs
   empty: ReactNode
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const locale = useLocale()
   const repertoire = useRepertoire()
   const nameOf = usePlaylistName()
   const laptop = useMediaQuery(LAPTOP)
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
-  const [query, setQuery] = useState('')
+  const query = useSearch({ strict: false, select: ({ q }) => q ?? '' })
+  const show = useSetSearch<QueryView>()
   const nameOfEntry = (entry: ShelvedEntry) => {
     if (entry.kind === 'playlist') return nameOf(entry.playlist)
     const song = repertoire.entry(entry.id)
@@ -211,7 +224,7 @@ export function ShelfList({
   }
   const shown = items.filter(queryMatcher(items, (item) => [nameOfEntry(item.entry)], query))
   const picked = [...chosen].filter((key) => items.some((item) => item.key === key))
-  const target = picked.length > 0 ? picked : items.map((item) => item.key)
+  const target = picked.length > 0 ? picked : shown.map((item) => item.key)
   const stop = () => {
     setSelecting(false)
     setChosen(new Set())
@@ -231,7 +244,13 @@ export function ShelfList({
     )
   const field =
     items.length === 0 ? null : (
-      <SearchField value={query} onChange={setQuery} label={search} hint={search} screen={title} />
+      <SearchField
+        value={query}
+        onChange={(q) => show({ q })}
+        label={search}
+        hint={search}
+        screen={title}
+      />
     )
   const rows = shown.map((item) => (
     <ShelfItemRow
@@ -256,10 +275,20 @@ export function ShelfList({
           search={field}
         />
       ) : (
-        <ScreenHeader title={heading} back={back ?? <BackButton />} tools={selectButton} />
+        <>
+          <ScreenHeader title={heading} back={back ?? <BackButton />} tools={selectButton} />
+          {field ? <div className="-mt-2">{field}</div> : null}
+        </>
       )}
       {items.length === 0 ? (
         <div className={cn(!laptop && '-mt-2')}>{empty}</div>
+      ) : shown.length === 0 ? (
+        <Said
+          quiet
+          icon={SearchX}
+          title={t('found.none', { query: query.trim() })}
+          action={<Button onClick={() => show({ q: '' })}>{t('common:clearSearch')}</Button>}
+        />
       ) : laptop ? (
         <div role="table" aria-label={title}>
           <div role="row" className={`${COLUMNS} h-10 border-b border-border`}>
@@ -280,7 +309,7 @@ export function ShelfList({
           {rows}
         </div>
       ) : (
-        <ul aria-label={title} className="-mt-2 card flex flex-col overflow-hidden rows-hairline">
+        <ul aria-label={title} className="card flex flex-col overflow-hidden rows-hairline">
           {rows}
         </ul>
       )}
@@ -289,6 +318,7 @@ export function ShelfList({
           <SelectAct
             label={few ? t('shelf.restore') : t('shelf.restoreAll')}
             icon={Restore}
+            disabled={target.length === 0}
             onClick={() => {
               acts.restore(target)
               stop()
