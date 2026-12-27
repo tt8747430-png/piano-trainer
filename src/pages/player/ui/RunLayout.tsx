@@ -199,11 +199,16 @@ export function RunLayout({
         prompt={
           waits ? (
             <WaitLine feedback={player.feedback} className="min-w-0 flex-1 large-text:basis-auto" />
+          ) : rhythm && low ? (
+            <RhythmMeter
+              run={practice.rhythm}
+              className="min-w-0 flex-1 low-phone:justify-start low-phone:[&>svg]:w-20"
+            />
           ) : null
         }
         next={next}
       >
-        {rhythm ? <RhythmMeter run={practice.rhythm} /> : null}
+        {rhythm && !low ? <RhythmMeter run={practice.rhythm} /> : null}
       </RunStatus>
       {music ? (
         <div className="mx-auto -mb-(--foot-pad) min-h-0 w-full max-w-[73.5625rem] flex-1 [--float-room:calc(var(--over-docked,0px)+1.25rem)] landscape-phone:[--float-room:0px]">
