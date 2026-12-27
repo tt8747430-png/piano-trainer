@@ -184,7 +184,7 @@ export function Group({
         </div>
         <Collapsible.Panel
           keepMounted
-          className="flex flex-col gap-3 transition-[opacity,translate] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
+          className="flex flex-col gap-3 transition-[opacity,translate] duration-200 ease-out data-ending-style:transition-none data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
         >
           {body}
           {foot}

@@ -368,7 +368,7 @@ function EditorScreen({
               <div className="relative flex min-h-0 flex-1 flex-col">
                 <SheetToolsContext
                   value={
-                    panel && !rail && editor.view.layout === 'page' ? <SheetLayoutTools /> : null
+                    laptop && !rail && editor.view.layout === 'page' ? <SheetLayoutTools /> : null
                   }
                 >
                   <div className="min-h-0 flex-1">
@@ -379,7 +379,7 @@ function EditorScreen({
                     </FollowPlayheadContext>
                   </div>
                 </SheetToolsContext>
-                {editor.view.layout === 'page' || !panel || rail ? null : (
+                {editor.view.layout === 'page' || !laptop || rail ? null : (
                   <SheetPill covered={{ bottom: below + GAP }}>
                     <SheetLayoutTools />
                   </SheetPill>
