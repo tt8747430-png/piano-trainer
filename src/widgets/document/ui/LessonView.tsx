@@ -126,14 +126,14 @@ function LessonBar({
             <Button
               variant="ghost"
               title={t('contents')}
-              className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight large-text:min-w-fit large-text:px-1.5 in-bar:h-11 in-bar:max-w-100"
+              className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight small-phone:px-2 large-text:min-w-fit large-text:px-1.5 in-bar:h-11 in-bar:max-w-100"
             />
           }
         >
           <span className="text-footnote leading-none font-normal text-muted-foreground narrow-phone:sr-only in-bar:leading-tight">
             {t('sectionOf', { at: at + 1, of })}
           </span>
-          <span className="line-clamp-2 max-w-full shrink-0 text-start text-subhead leading-[1.15] font-bold text-balance whitespace-normal narrow-phone:sr-only in-bar:line-clamp-1">
+          <span className="hyphens-long-words line-clamp-2 max-w-full shrink-0 text-start text-subhead leading-[1.15] font-bold text-balance whitespace-normal narrow-phone:sr-only in-bar:line-clamp-1">
             {sectionName(lesson, at, locale)}
           </span>
           <span
@@ -153,7 +153,9 @@ function LessonBar({
         size="lg"
         className={cn(
           'shrink-0 gap-1 large-text:shrink large-text:text-[5vw]/[1.2] large-text:whitespace-normal in-bar:h-11',
-          onward.ahead ? 'ps-5 pe-4 large-text:ps-3 large-text:pe-1' : 'px-5 large-text:px-3',
+          onward.ahead
+            ? 'ps-5 pe-4 small-phone:gap-0 small-phone:ps-4 small-phone:pe-2 large-text:ps-3 large-text:pe-1'
+            : 'px-5 large-text:px-3',
         )}
         render={onward.link}
         onClick={onward.onGo}
