@@ -244,7 +244,7 @@ export function LabelRow({
             onPointerDown={
               onGrab && ref ? (event) => onGrab({ ref, part: LABEL }, event) : undefined
             }
-            className="absolute top-0 truncate font-display text-xs text-foreground has-focus-visible:overflow-visible"
+            className="absolute top-0 overflow-x-clip text-ellipsis whitespace-nowrap font-display text-xs text-foreground has-focus-visible:overflow-visible"
             style={{
               left,
               maxWidth: Math.max(0, until - left - LABEL_INSET_PX),
