@@ -8,42 +8,43 @@ uses the term here; a term changes here first, then everywhere it is used. The R
 
 ## Notation
 
-| Term                      | Never                             | Note                                                                                        |
-| ------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
-| staff, staves             | stave (singular), stave lines     | "piano staff" for the two braced staves; "staff above / below"                              |
-| system                    | line, row                         | A line of the score: "system break", "next system", "Justify the last system"               |
-| bar                       | measure                           | Bar number, bar rest, "Insert bars"; keys and code say `bar` too                            |
-| barline                   | bar line                          | single, double, final, dashed, dotted, thick                                                |
-| multi-bar rest            | multirest, multi-measure rest     |                                                                                             |
-| time signature            | meter, metre                      | "Time" only as a short field label beside "Key" and "Tempo"                                 |
-| pickup                    | anacrusis, upbeat                 |                                                                                             |
-| key, key signature        |                                   | The key is the tonality ("C major"), the key signature the sharps or flats                  |
-| clef                      |                                   | treble, bass, alto, tenor                                                                   |
-| accidental                |                                   | sharp, flat, natural, double sharp; courtesy accidental (never cautionary for accidentals)  |
-| note value                | duration (in a label), length     | "duration" is fine in a sentence. breve, whole, half, quarter, eighth, sixteenth, 32nd note |
-| rest, dot                 |                                   | "dotted quarter note"                                                                       |
-| stem, notehead            | note head                         |                                                                                             |
-| beam, secondary beam      | flag (for a beam)                 | Join beams, No beam, Start beam, Split secondary beam; feathered beam                       |
-| tie                       | slur (for a tie)                  | laissez vibrer tie; "Laissez vibrer" alone as a mark's name                                 |
-| slur                      | phrase mark                       |                                                                                             |
-| hairpin                   | wedge                             | crescendo, diminuendo; the class of both is "gradual dynamic"                               |
-| dynamic, dynamics         | volume (on the score)             | p, mf, f; "velocity" is the MIDI value, only in playback properties                         |
-| articulation              | accent (for the class)            | staccato, accent, tenuto, marcato, staccatissimo, staccato-tenuto                           |
-| ornament                  | embellishment                     | trill, mordent, turn, arpeggio                                                              |
-| fermata                   | pause, hold (as the mark's name)  | breath mark, caesura                                                                        |
-| tuplet                    |                                   | duplet, triplet, quintuplet…                                                                |
-| grace note                |                                   | slashed (acciaccatura), unslashed (appoggiatura)                                            |
-| octave line               | ottava (as the class)             | 8va, 8vb, 15ma; the full Italian name only in its own tooltip                               |
-| ossia                     |                                   |                                                                                             |
-| chord symbol              | chord name, chord label           | The written symbol (Cm7). "Chord" is the sound or the shape on the keys                     |
-| rehearsal mark            |                                   |                                                                                             |
-| repeat, ending, jump      | volta (in labels), repeat bracket | Start repeat, End repeat, 1st ending; D.C., D.S., Coda, Segno, Fine kept as written         |
-| lyrics, verse, syllable   | words (for lyrics)                | "Words" only in credits ("Words and music")                                                 |
-| fingering                 | finger number                     |                                                                                             |
-| pedal                     |                                   | Pedal down, Pedal up, Pedal change; pedal line                                              |
-| staff space ("space")     | unit, sp                          | "by half a space"                                                                           |
-| frame break, system break | page break, line break            |                                                                                             |
-| movement                  | flow                              | A piece's separate movement; Dorico's "flow" is never on screen                             |
+| Term                      | Never                             | Note                                                                                                                 |
+| ------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| staff, staves             | stave (singular), stave lines     | "piano staff" for the two braced staves; "staff above / below"                                                       |
+| system                    | line, row                         | A line of the score: "system break", "next system", "Justify the last system"                                        |
+| bar                       | measure                           | Bar number, bar rest, "Insert bars"; keys and code say `bar` too                                                     |
+| barline                   | bar line                          | single, double, final, dashed, dotted, thick                                                                         |
+| multi-bar rest            | multirest, multi-measure rest     |                                                                                                                      |
+| time signature            | meter, metre                      | "Time" only as a short field label beside "Key" and "Tempo"                                                          |
+| metre                     | meter                             | The pattern of strong and weak beats (simple, compound), in lessons and the glossary; the sign is the time signature |
+| pickup                    | anacrusis, upbeat                 |                                                                                                                      |
+| key, key signature        |                                   | The key is the tonality ("C major"), the key signature the sharps or flats                                           |
+| clef                      |                                   | treble, bass, alto, tenor                                                                                            |
+| accidental                |                                   | sharp, flat, natural, double sharp; courtesy accidental (never cautionary for accidentals)                           |
+| note value                | duration (in a label), length     | "duration" is fine in a sentence. breve, whole, half, quarter, eighth, sixteenth, 32nd note                          |
+| rest, dot                 |                                   | "dotted quarter note"                                                                                                |
+| stem, notehead            | note head                         |                                                                                                                      |
+| beam, secondary beam      | flag (for a beam)                 | Join beams, No beam, Start beam, Split secondary beam; feathered beam                                                |
+| tie                       | slur (for a tie)                  | laissez vibrer tie; "Laissez vibrer" alone as a mark's name                                                          |
+| slur                      | phrase mark                       |                                                                                                                      |
+| hairpin                   | wedge                             | crescendo, diminuendo; the class of both is "gradual dynamic"                                                        |
+| dynamic, dynamics         | volume (on the score)             | p, mf, f; "velocity" is the MIDI value, only in playback properties                                                  |
+| articulation              | accent (for the class)            | staccato, accent, tenuto, marcato, staccatissimo, staccato-tenuto                                                    |
+| ornament                  | embellishment                     | trill, mordent, turn, arpeggio                                                                                       |
+| fermata                   | pause, hold (as the mark's name)  | breath mark, caesura                                                                                                 |
+| tuplet                    |                                   | duplet, triplet, quintuplet…                                                                                         |
+| grace note                |                                   | slashed (acciaccatura), unslashed (appoggiatura)                                                                     |
+| octave line               | ottava (as the class)             | 8va, 8vb, 15ma; the full Italian name only in its own tooltip                                                        |
+| ossia                     |                                   |                                                                                                                      |
+| chord symbol              | chord name, chord label           | The written symbol (Cm7). "Chord" is the sound or the shape on the keys                                              |
+| rehearsal mark            |                                   |                                                                                                                      |
+| repeat, ending, jump      | volta (in labels), repeat bracket | Start repeat, End repeat, 1st ending; D.C., D.S., Coda, Segno, Fine kept as written                                  |
+| lyrics, verse, syllable   | words (for lyrics)                | "Words" only in credits ("Words and music")                                                                          |
+| fingering                 | finger number                     |                                                                                                                      |
+| pedal                     |                                   | Pedal down, Pedal up, Pedal change; pedal line                                                                       |
+| staff space ("space")     | unit, sp                          | "by half a space"                                                                                                    |
+| frame break, system break | page break, line break            |                                                                                                                      |
+| movement                  | flow                              | A piece's separate movement; Dorico's "flow" is never on screen                                                      |
 
 ## Parts and players
 
