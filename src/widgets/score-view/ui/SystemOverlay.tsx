@@ -62,6 +62,7 @@ import {
   HiddenMarksShown,
   staffGapMiddle,
   useSheetChoice,
+  leftAt,
   xAtTick,
   type ScoreLayout,
   type SheetPoint,
@@ -84,6 +85,7 @@ import {
   type FieldBox,
 } from '../model/field-place'
 import { nearestPlace, roomAt } from '../model/nearest'
+import { atCaret } from '../model/at-caret'
 import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted, Printed } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
@@ -309,7 +311,11 @@ export function SystemOverlay({
     verse: syllable.verse,
     staff: syllable.staff,
   }))
-  const restItems = (layout.rests ?? []).map((rest) => ({
+  const enters = onWrite !== undefined && selection === null && hasFinePointer()
+  const underCaret = (rest: { staff: StaffId; tick: Tick }) =>
+    enters && rest.tick === caret && staffLayer(rest.staff) === layer
+  const rests = (layout.rests ?? []).filter((rest) => !underCaret(rest))
+  const restItems = rests.map((rest) => ({
     key: `${rest.staff} ${system.start + rest.tick}`,
     target: { ref: noteRef(staffLayer(rest.staff), system.start + rest.tick), part: REST },
     from: system.start + rest.tick,
@@ -349,14 +355,27 @@ export function SystemOverlay({
       y: (event.clientY - box.top) / zoom - row,
     }
   }
+  const caretX =
+    enters && caret !== null && caretStaff && !caretOnNote
+      ? leftAt(layout, caret, [caretStaff.staff])
+      : null
   const writeAt = (index: number, { x, y }: SheetPoint) => {
     const placed = system.bars[index]
     if (!placed) return null
     const target = layerAt(y, layout, chordSymbols)
+    if (target === layer && caret !== null && atCaret(x, caretX, spaceOf(layout)))
+      return { target, tick: system.start + caret, y }
     const end = placed.start + placed.bar.ticks
     const places = placesOf(target).filter((tick) => tick >= placed.start && tick < end)
     const tick = nearestPlace(places, x, (at) => xAtTick(layout, at - system.start))
     return { target, tick: tick ?? placed.start, y }
+  }
+  const enter = (index: number, point: { target: Layer; tick: Tick; y: number }) => {
+    const lines = staffOfLayer(layout.staves, point.target)
+    if (!lines || !onWrite) return
+    const clef = staffClefAt(music, index, lines.staff)
+    const { midi } = noteAtStaffY(clef, point.y, lines, music.bars[index]?.key ?? music.key)
+    onWrite(point.tick, point.target, midi)
   }
   const chooseAt = (index: number, point: SheetPoint | null, extend: boolean, held: boolean) => {
     const placed = system.bars[index]
@@ -400,6 +419,18 @@ export function SystemOverlay({
       end: measure.x + measure.width,
       lead: MARK.lead * spaceOf(layout),
     })
+    const aimed = writeAt(index, point)
+    if (
+      enters &&
+      !extend &&
+      !held &&
+      caret !== null &&
+      target === layer &&
+      aimed?.tick === system.start + caret
+    ) {
+      enter(index, aimed)
+      return
+    }
     if (room !== undefined) onPlace(room, target, extend)
     else if (!extend) onDeselect()
   }
@@ -488,11 +519,7 @@ export function SystemOverlay({
       onPlace(point.tick, point.target, false)
       return
     }
-    const lines = staffOfLayer(layout.staves, point.target)
-    if (!lines) return
-    const clef = staffClefAt(music, index, lines.staff)
-    const { midi } = noteAtStaffY(clef, point.y, lines, music.bars[index]?.key ?? music.key)
-    onWrite(point.tick, point.target, midi)
+    enter(index, point)
   }
   const shadow = useRef<HTMLSpanElement>(null)
   const hide = () => {
@@ -517,7 +544,7 @@ export function SystemOverlay({
     const space = 2 * step
     Object.assign(ghost.style, {
       display: 'block',
-      left: `${xAtTick(layout, point.tick - system.start)}px`,
+      left: `${caretX !== null && point.tick - system.start === caret ? caretX : xAtTick(layout, point.tick - system.start)}px`,
       top: `${lines.top + steps * step - space / 2}px`,
       width: `${space * SHADOW_WIDTH}px`,
       height: `${space}px`,
