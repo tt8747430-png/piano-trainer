@@ -9,13 +9,18 @@ import { DeleteSongAsk } from './DeleteSongAsk'
 import { ShelfList, type ShelfItem } from './ShelfList'
 import { TrashEmpty } from './TrashEmpty'
 
+interface Deleting {
+  readonly songs: readonly PieceId[] | 'all'
+  readonly done?: () => void
+}
+
 const keyOf = (id: PieceId) => `song:${id}`
 
 export function TrashPage() {
   const { t } = useTranslation('songs')
   const { trash } = useLibraryLayout()
   const acts = useLibraryActs()
-  const [deleting, setDeleting] = useState<readonly PieceId[] | 'all' | null>(null)
+  const [deleting, setDeleting] = useState<Deleting | null>(null)
   const idsOf = (keys: readonly string[]) =>
     trash.filter((entry) => keys.includes(keyOf(entry.id))).map((entry) => entry.id)
   const items: ShelfItem[] = trash.map((entry) => ({
@@ -34,7 +39,7 @@ export function TrashPage() {
         label: t('trash.deleteForGood'),
         icon: Trash2,
         destructive: true,
-        onSelect: () => setDeleting([entry.id]),
+        onSelect: () => setDeleting({ songs: [entry.id] }),
       },
     ],
   }))
@@ -55,15 +60,19 @@ export function TrashPage() {
             allLabel: t('shelf.deleteAll'),
             icon: Trash2,
             can: (keys) => keys.length > 0,
-            run: (keys) => setDeleting(keys.length === trash.length ? 'all' : idsOf(keys)),
+            run: (keys, done) =>
+              setDeleting({ songs: keys.length === trash.length ? 'all' : idsOf(keys), done }),
           },
         }}
       />
       <DeleteSongAsk
-        songs={deleting}
+        songs={deleting?.songs ?? null}
         count={trash.length}
         onOpenChange={(open) => (open ? undefined : setDeleting(null))}
-        onDeleted={() => (deleting === 'all' ? say(t('trash.emptied')) : undefined)}
+        onDeleted={() => {
+          deleting?.done?.()
+          if (deleting?.songs === 'all') say(t('trash.emptied'))
+        }}
       />
     </>
   )

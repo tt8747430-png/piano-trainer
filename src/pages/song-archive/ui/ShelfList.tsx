@@ -172,7 +172,7 @@ interface ShelfActs {
     readonly allLabel: string
     readonly icon: LucideIcon
     readonly can: (keys: readonly string[]) => boolean
-    readonly run: (keys: readonly string[]) => void
+    readonly run: (keys: readonly string[], done: () => void) => void
   }
   readonly restoreIcon: LucideIcon
 }
@@ -300,10 +300,7 @@ export function ShelfList({
               icon={loss.icon}
               destructive
               disabled={!loss.can(target)}
-              onClick={() => {
-                loss.run(target)
-                stop()
-              }}
+              onClick={() => loss.run(target, stop)}
             />
           ) : null}
         </SelectDock>

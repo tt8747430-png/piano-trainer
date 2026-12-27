@@ -55,6 +55,7 @@ export function ArchivePage() {
         : []),
     ],
   }))
+  const deletable = (entry: ShelvedEntry) => entry.kind === 'song' && removable(entry)
   const entriesOf = (keys: readonly string[]) =>
     archive.filter((entry) => keys.includes(keyOf(entry)))
   return (
@@ -77,22 +78,25 @@ export function ArchivePage() {
             for (const entry of chosen)
               if (entry.kind === 'playlist') acts.restorePlaylist(entry.playlist)
           },
-          loss: {
-            label: t('shelf.toTrash'),
-            allLabel: t('shelf.toTrashAll'),
-            icon: Trash2,
-            can: (keys) => {
-              const chosen = entriesOf(keys)
-              return (
-                chosen.length > 0 &&
-                chosen.every((entry) => entry.kind === 'song' && removable(entry))
-              )
-            },
-            run: (keys) =>
-              acts.trash(
-                entriesOf(keys).flatMap((entry) => (entry.kind === 'song' ? [entry.id] : [])),
-              ),
-          },
+          ...(archive.some(deletable)
+            ? {
+                loss: {
+                  label: t('shelf.toTrash'),
+                  allLabel: t('shelf.toTrashAll'),
+                  icon: Trash2,
+                  can: (keys) => {
+                    const chosen = entriesOf(keys)
+                    return chosen.length > 0 && chosen.every(deletable)
+                  },
+                  run: (keys, done) => {
+                    acts.trash(
+                      entriesOf(keys).flatMap((entry) => (entry.kind === 'song' ? [entry.id] : [])),
+                    )
+                    done()
+                  },
+                },
+              }
+            : {}),
         }}
       />
       <DeletePlaylistAsk
