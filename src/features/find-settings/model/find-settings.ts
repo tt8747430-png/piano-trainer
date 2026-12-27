@@ -91,6 +91,7 @@ export const SETTINGS_ON: Readonly<
     },
     { label: 'settings:accountPage.email', to: '/settings/account/email', signedIn: true },
     { label: 'settings:accountPage.password', to: '/settings/account/password', signedIn: true },
+    { label: 'settings:accountPage.delete.confirm', signedIn: true },
   ],
 }
 

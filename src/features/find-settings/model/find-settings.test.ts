@@ -57,6 +57,13 @@ describe('searching the settings', () => {
     expect(found('privacy', en, false, false).map(([to]) => to)).toContain('/settings/privacy')
   })
 
+  it('finds where an account is deleted, once signed in', () => {
+    const place = ['/settings/account', 'settings:accountPage.delete.confirm']
+    expect(found('delete account')).toEqual([place])
+    expect(found('удалить аккаунт', ru)).toEqual([place])
+    expect(found('delete account', en, false)).toEqual([])
+  })
+
   it('leaves out what needs an account while signed out', () => {
     expect(found('password')).toEqual([['/settings/account', 'settings:accountPage.password']])
     expect(found('password', en, false)).toEqual([])
