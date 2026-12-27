@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { useListFormat } from '@/shared/i18n'
 import {
   barNumber,
-  notesOf,
   undoSteps,
   commandOf,
   type EditorState,
@@ -31,7 +30,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from '@/shared/ui/primitives/dropdown-menu'
-import { CHOSEN_MENU, PLACE_MENU, type MenuEntry } from '@/features/edit-score'
+import { choosesThing, CHOSEN_MENU, PLACE_MENU, type MenuEntry } from '@/features/edit-score'
 import { LongPressOver } from '../model/long-press-over'
 import { useParagraphName } from './paragraph-names'
 
@@ -39,13 +38,6 @@ interface Point {
   readonly x: number
   readonly y: number
 }
-
-const choosesThing = (state: EditorState) =>
-  state.selection !== null ||
-  state.chordNote !== null ||
-  state.mark !== null ||
-  (state.layer !== 'chords' &&
-    notesOf(state.draft, state.layer).some((note) => note.startTick === state.caret))
 
 function inside(chosen: string, { x, y }: Point) {
   return [...document.querySelectorAll(chosen)].some((element) => {
@@ -168,6 +160,12 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
       : `${said} · ${t('undoHistory.bar', { bar: barNumber(editor.draft, bar) })}`
   }
   const paragraphName = useParagraphName()
+  const applies = (each: MenuEntry, state: EditorState): boolean => {
+    if ('list' in each) return false
+    if ('sub' in each) return each.entries.some((inner) => applies(inner, state))
+    const { shown, enabled } = views(each.command, state).state
+    return shown && enabled
+  }
   const entry = (each: MenuEntry, state: EditorState): ReactNode => {
     if ('list' in each)
       return sub(
@@ -183,8 +181,9 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
         )),
       )
     if ('sub' in each) {
+      if (!each.entries.some((inner) => applies(inner, state))) return null
       const rows = each.entries.map((inner) => entry(inner, state)).filter((row) => row !== null)
-      return rows.length === 0 ? null : sub(each.sub, each.sub, rows)
+      return sub(each.sub, each.sub, rows)
     }
     const { label, caps, state: now, run } = views(each.command, state)
     if (!now.shown) return null

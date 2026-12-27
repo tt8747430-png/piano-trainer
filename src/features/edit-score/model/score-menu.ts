@@ -1,4 +1,7 @@
+import { chordWrittenAt } from '@/entities/piece'
 import type { CommandId, EditorText } from './commands'
+import { notesOf } from './notes'
+import type { EditorState } from './state'
 
 export type MenuEntry =
   | { readonly command: CommandId; readonly check?: true; readonly destructive?: true }
@@ -225,3 +228,11 @@ export const menuCommands = (groups: MenuGroups): readonly CommandId[] => {
     'command' in entry ? [entry.command] : 'sub' in entry ? entry.entries.flatMap(of) : []
   return groups.flat().flatMap(of)
 }
+
+export const choosesThing = (state: EditorState): boolean =>
+  state.selection !== null ||
+  state.chordNote !== null ||
+  state.mark !== null ||
+  (state.layer === 'chords'
+    ? chordWrittenAt(state.draft, state.caret) !== undefined
+    : notesOf(state.draft, state.layer).some((note) => note.startTick === state.caret))
