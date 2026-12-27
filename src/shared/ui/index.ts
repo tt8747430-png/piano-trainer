@@ -113,6 +113,7 @@ export { PlayTile, TileMark } from './TileMark'
 
 export { ScreenBarProvider } from './ScreenBarProvider'
 export { ExitFocus, ScreenHeader, type EditAction, type ScreenHeaderProps } from './ScreenHeader'
+export { HeldHeight } from './HeldHeight'
 export { SearchField } from './SearchField'
 
 export { ChordText } from './ChordText'

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { PieceMark, placeIn, usePlaylistName } from '@/entities/library'
 import type { Entry, PieceId } from '@/entities/piece'
 import { useLibraryActs } from '@/features/manage-items'
-import { Group, MakeSheet, Row, Said, SearchField } from '@/shared/ui'
+import { Group, MakeSheet, Row, Said, HeldHeight, SearchField } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { useEntryFace } from '@/widgets/collection'
 import { NO_FILTER } from '../model/songs-filter'
@@ -104,23 +104,25 @@ function SongsToAdd({
   return (
     <div className="flex flex-col gap-3">
       <SearchField surface="sheet" value={query} onChange={setQuery} label={t('all.search')} />
-      {songs.length > 0 ? (
-        <Group list>
-          {songs.map((entry) => (
-            <SongToAdd
-              key={entry.id}
-              entry={entry}
-              now={whereNow(entry.id)}
-              checked={chosen.has(entry.id)}
-              onToggle={() => onToggle(entry.id)}
-            />
-          ))}
-        </Group>
-      ) : (
-        <p role="status" className="px-2 py-6 text-center text-pretty text-muted-foreground">
-          {q.trim() ? t('emptyQuery', { query: q.trim() }) : t('adding.allHere')}
-        </p>
-      )}
+      <HeldHeight held={q.trim() !== ''}>
+        {songs.length > 0 ? (
+          <Group list>
+            {songs.map((entry) => (
+              <SongToAdd
+                key={entry.id}
+                entry={entry}
+                now={whereNow(entry.id)}
+                checked={chosen.has(entry.id)}
+                onToggle={() => onToggle(entry.id)}
+              />
+            ))}
+          </Group>
+        ) : (
+          <p role="status" className="px-2 py-6 text-center text-pretty text-muted-foreground">
+            {q.trim() ? t('emptyQuery', { query: q.trim() }) : t('adding.allHere')}
+          </p>
+        )}
+      </HeldHeight>
     </div>
   )
 }

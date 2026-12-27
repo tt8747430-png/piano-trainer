@@ -1,5 +1,5 @@
 import { Check, ChevronDown, FolderPlus, Library } from 'lucide-react'
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   childPlaylists,
@@ -15,7 +15,7 @@ import {
   type ShelvedPlaylist,
 } from '@/entities/library'
 import { cn, elementsIn, hasFinePointer, queryMatcher } from '@/shared/lib'
-import { say, SearchField, Sheet, SheetContent } from '@/shared/ui'
+import { HeldHeight, say, SearchField, Sheet, SheetContent } from '@/shared/ui'
 import type { Moving } from '../move-to'
 import { PlaylistSheet } from './PlaylistSheet'
 import { useLibraryActs } from './use-library-acts'
@@ -160,8 +160,6 @@ function MovePicker({
   const [shut, setShut] = useState<ReadonlySet<CollectionId>>(new Set())
   const [query, setQuery] = useState('')
   const [focusFirst] = useState(hasFinePointer)
-  const list = useRef<HTMLUListElement>(null)
-  const [fullHeight, setFullHeight] = useState(0)
   const filtering = places.length >= FILTER_FROM
   const wanted = query.trim()
   const found = wanted
@@ -211,10 +209,6 @@ function MovePicker({
       />
     </li>
   ))
-  const find = (next: string) => {
-    if (!wanted) setFullHeight(list.current?.offsetHeight ?? 0)
-    setQuery(next)
-  }
   const pickFirst = () => {
     const first = found.find((playlist) => here !== playlist.id && barredWhy(playlist) === null)
     if (first) onPick(first.id)
@@ -225,59 +219,62 @@ function MovePicker({
       {filtering ? (
         <SearchField
           value={query}
-          onChange={find}
+          onChange={setQuery}
           label={t('move.find')}
           autoFocus={focusFirst}
           onEnter={pickFirst}
         />
       ) : null}
-      <ul
-        ref={list}
-        className="flex flex-col"
-        style={wanted ? { minHeight: `min(${fullHeight}px, 100dvh)` } : undefined}
-      >
-        {wanted ? (
-          found.length ? (
-            foundRows
+      <HeldHeight held={wanted !== ''}>
+        <ul className="flex flex-col">
+          {wanted ? (
+            found.length ? (
+              foundRows
+            ) : (
+              <li className="px-2 py-3 text-muted-foreground">{t('move.noMatch', { query })}</li>
+            )
           ) : (
-            <li className="px-2 py-3 text-muted-foreground">{t('move.noMatch', { query })}</li>
-          )
-        ) : (
-          <>
-            <li>
-              <PlaceRow
-                depth={0}
-                tile={
-                  <span
-                    aria-hidden
-                    className="grid size-11 shrink-0 place-items-center rounded-control bg-muted text-foreground large-text:hidden [&_svg]:size-5"
-                  >
-                    <Library />
-                  </span>
-                }
-                name={t('library.home')}
-                here={here === null}
-                barred={null}
-                onPick={() => onPick(null)}
-              />
-            </li>
-            {playlistRows(null, 0)}
-          </>
-        )}
-        <li>
-          <div className="flex items-center">
-            <button type="button" data-row onClick={onNewPlaylist} className={cn(ROW, 'text-link')}>
-              <span
-                aria-hidden
-                className="grid size-11 shrink-0 place-items-center rounded-control border border-dashed border-border large-text:hidden [&_svg]:size-5"
+            <>
+              <li>
+                <PlaceRow
+                  depth={0}
+                  tile={
+                    <span
+                      aria-hidden
+                      className="grid size-11 shrink-0 place-items-center rounded-control bg-muted text-foreground large-text:hidden [&_svg]:size-5"
+                    >
+                      <Library />
+                    </span>
+                  }
+                  name={t('library.home')}
+                  here={here === null}
+                  barred={null}
+                  onPick={() => onPick(null)}
+                />
+              </li>
+              {playlistRows(null, 0)}
+            </>
+          )}
+          <li>
+            <div className="flex items-center">
+              <button
+                type="button"
+                data-row
+                onClick={onNewPlaylist}
+                className={cn(ROW, 'text-link')}
               >
-                <FolderPlus />
-              </span>
-              <span className="min-w-0 flex-1 break-words">{t('move.newPlaylist')}</span>
-            </button>
-          </div>
-        </li>
-      </ul>
+                <span
+                  aria-hidden
+                  className="grid size-11 shrink-0 place-items-center rounded-control border border-dashed border-border large-text:hidden [&_svg]:size-5"
+                >
+                  <FolderPlus />
+                </span>
+                <span className="min-w-0 flex-1 break-words">{t('move.newPlaylist')}</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </HeldHeight>
     </div>
   )
 }

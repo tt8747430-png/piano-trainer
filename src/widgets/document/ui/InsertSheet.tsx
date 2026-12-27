@@ -4,7 +4,15 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEveryLocale, type Locale } from '@/shared/i18n'
 import { LAPTOP, matchesQuery, useMediaQuery } from '@/shared/lib'
-import { KindTile, Said, SearchField, Sheet, SheetContent, type MenuAction } from '@/shared/ui'
+import {
+  KindTile,
+  Said,
+  HeldHeight,
+  SearchField,
+  Sheet,
+  SheetContent,
+  type MenuAction,
+} from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { insertActions } from './menus'
 
@@ -52,36 +60,38 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
             <div ref={search}>
               <SearchField label={t('edit.doc.insertSearch')} value={query} onChange={setQuery} />
             </div>
-            {groups.length === 0 ? (
-              <Said icon={SearchX} title={t('edit.doc.noInsert', { query: query.trim() })} />
-            ) : (
-              groups.map((group) => (
-                <section key={group.name} aria-label={group.name} className="flex flex-col gap-2">
-                  <h3 className="caps ms-4">{group.name}</h3>
-                  <ul className="overflow-hidden rounded-card bg-card">
-                    {group.actions.map((action) => (
-                      <li
-                        key={action.key}
-                        className="[&+&]:shadow-[inset_0_1px_0_var(--color-muted)]"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpen(false)
-                            setQuery('')
-                            action.onSelect()
-                          }}
-                          className="flex min-h-13 w-full items-center gap-3 px-4 py-1 text-left text-base transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
+            <HeldHeight held={query.trim() !== ''} className="flex flex-col gap-4">
+              {groups.length === 0 ? (
+                <Said icon={SearchX} title={t('edit.doc.noInsert', { query: query.trim() })} />
+              ) : (
+                groups.map((group) => (
+                  <section key={group.name} aria-label={group.name} className="flex flex-col gap-2">
+                    <h3 className="caps ms-4">{group.name}</h3>
+                    <ul className="overflow-hidden rounded-card bg-card">
+                      {group.actions.map((action) => (
+                        <li
+                          key={action.key}
+                          className="[&+&]:shadow-[inset_0_1px_0_var(--color-muted)]"
                         >
-                          {action.icon ? <KindTile icon={action.icon} /> : null}
-                          <span className="min-w-0 flex-1">{action.label}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))
-            )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpen(false)
+                              setQuery('')
+                              action.onSelect()
+                            }}
+                            className="flex min-h-13 w-full items-center gap-3 px-4 py-1 text-left text-base transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
+                          >
+                            {action.icon ? <KindTile icon={action.icon} /> : null}
+                            <span className="min-w-0 flex-1">{action.label}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))
+              )}
+            </HeldHeight>
           </div>
         </SheetContent>
       </Sheet>

@@ -20,7 +20,7 @@ import {
   type PracticeLibraryView,
 } from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
-import { Choice, FilterChips, Group, PAGE_TILES, Row, SearchField } from '@/shared/ui'
+import { Choice, FilterChips, Group, PAGE_TILES, Row, HeldHeight, SearchField } from '@/shared/ui'
 import { patternSample } from '@/features/playback'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'
@@ -138,60 +138,62 @@ export function PatternPage({
           {t('player:fromChart')}
         </button>
       ) : null}
-      {folds.length > 1 ? (
-        <div className="mx-0.5 -mt-3 -mb-3.5 flex justify-end">
-          <button
-            type="button"
-            onClick={() =>
-              setOpened({
-                ...opened,
-                ...Object.fromEntries(folds.map((fold) => [key(fold.id), !anyOpen])),
-              })
-            }
-            className="min-h-11 rounded-control text-footnote font-semibold text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground"
-          >
-            {t(anyOpen ? 'player:patternSheet.closeAll' : 'player:patternSheet.openAll')}
-          </button>
-        </div>
-      ) : null}
-      {folds.length === 0 ? (
-        <p className="px-4 py-7 text-center text-subhead text-muted-foreground">
-          {t('player:patternSheet.noMatch')}
-        </p>
-      ) : (
-        <div className="flex flex-col gap-2.5">
-          {folds.map((fold) => (
-            <PatternFoldCard
-              key={fold.id}
-              fold={fold}
-              open={isOpen(fold.id)}
-              onToggle={() => setOpened({ ...opened, [key(fold.id)]: !isOpen(fold.id) })}
-              row={(item) => {
-                const pattern = patterns.get(item.id)
-                if (!pattern) return null
-                const need = patternNeed(pattern, fit)
-                return (
-                  <PatternRow
-                    key={item.id}
-                    item={item}
-                    pattern={pattern}
-                    chosen={pattern.id === value}
-                    need={need ? t(`player:needs.${need}`) : null}
-                    playing={playback.playing === item.id}
-                    onChoose={() => choose(pattern.id, item.id)}
-                    onListen={() =>
-                      playback.toggle(item.id, () => patternSample(pattern, repository).sounds)
-                    }
-                    onFavourite={() =>
-                      item.actions.find((action) => action.key === 'favourite')?.onSelect()
-                    }
-                  />
-                )
-              }}
-            />
-          ))}
-        </div>
-      )}
+      <HeldHeight held={view.q.trim() !== ''} className="flex flex-col gap-3">
+        {folds.length > 1 ? (
+          <div className="mx-0.5 -mt-3 -mb-3.5 flex justify-end">
+            <button
+              type="button"
+              onClick={() =>
+                setOpened({
+                  ...opened,
+                  ...Object.fromEntries(folds.map((fold) => [key(fold.id), !anyOpen])),
+                })
+              }
+              className="min-h-11 rounded-control text-footnote font-semibold text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground"
+            >
+              {t(anyOpen ? 'player:patternSheet.closeAll' : 'player:patternSheet.openAll')}
+            </button>
+          </div>
+        ) : null}
+        {folds.length === 0 ? (
+          <p className="px-4 py-7 text-center text-subhead text-muted-foreground">
+            {t('player:patternSheet.noMatch')}
+          </p>
+        ) : (
+          <div className="flex flex-col gap-2.5">
+            {folds.map((fold) => (
+              <PatternFoldCard
+                key={fold.id}
+                fold={fold}
+                open={isOpen(fold.id)}
+                onToggle={() => setOpened({ ...opened, [key(fold.id)]: !isOpen(fold.id) })}
+                row={(item) => {
+                  const pattern = patterns.get(item.id)
+                  if (!pattern) return null
+                  const need = patternNeed(pattern, fit)
+                  return (
+                    <PatternRow
+                      key={item.id}
+                      item={item}
+                      pattern={pattern}
+                      chosen={pattern.id === value}
+                      need={need ? t(`player:needs.${need}`) : null}
+                      playing={playback.playing === item.id}
+                      onChoose={() => choose(pattern.id, item.id)}
+                      onListen={() =>
+                        playback.toggle(item.id, () => patternSample(pattern, repository).sounds)
+                      }
+                      onFavourite={() =>
+                        item.actions.find((action) => action.key === 'favourite')?.onSelect()
+                      }
+                    />
+                  )
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </HeldHeight>
       <Group>
         <Row
           as="link"
