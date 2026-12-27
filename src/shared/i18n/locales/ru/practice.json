@@ -37,7 +37,7 @@
   },
   "toolValue": {
     "metronome": "{{bpm}} уд/мин · {{meter}}",
-    "tuner": "A4 = {{hz}} Гц"
+    "tuner": "{{note}} = {{hz}} Гц"
   },
   "root": "Основной тон",
   "hands": "Руки",

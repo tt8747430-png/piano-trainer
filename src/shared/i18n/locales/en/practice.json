@@ -30,11 +30,11 @@
     "exercises": "Technique, book by book",
     "metronome": "Tempo, time signature and subdivision",
     "circleOfFifths": "Every key and its signature",
-    "tuner": "Pitch measured against A4"
+    "tuner": "Pitch measured against concert A"
   },
   "toolValue": {
     "metronome": "{{bpm}} BPM · {{meter}}",
-    "tuner": "A4 = {{hz}} Hz"
+    "tuner": "{{note}} = {{hz}} Hz"
   },
   "settings": {
     "open": "{{page}} settings"

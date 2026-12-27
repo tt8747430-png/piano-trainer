@@ -6,6 +6,7 @@ import { selectMetronome, selectTuner, useSettings } from '@/entities/settings'
 import { localText, useLocale } from '@/shared/i18n'
 import { useFold } from '@/features/preferences'
 import { OPEN_PLAINLY } from '@/shared/lib'
+import { midi } from '@/shared/lib/music'
 import {
   Group,
   PRACTICE_GROUPS,
@@ -15,9 +16,12 @@ import {
   ScreenHeader,
   type Tile,
   usePageWords,
+  usePitchName,
 } from '@/shared/ui'
 import { PlaceActions } from '@/widgets/app-nav'
 import { PageCard } from './PageCard'
+
+const CONCERT_A = midi(69)
 
 interface Place {
   key: string
@@ -53,13 +57,14 @@ function useGroups(): readonly {
   const words = usePageWords()
   const metronome = useSettings(selectMetronome)
   const { a4 } = useSettings(selectTuner)
+  const pitchName = usePitchName()
   const page = (id: PracticePageId): Place => {
     const { to, tile } = PRACTICE_PAGES[id]
     const detail =
       id === 'metronome'
         ? t('toolValue.metronome', { bpm: metronome.bpm, meter: metronome.meter })
         : id === 'tuner'
-          ? t('toolValue.tuner', { hz: a4 })
+          ? t('toolValue.tuner', { note: pitchName(CONCERT_A), hz: a4 })
           : words(id).about
     return {
       key: id,

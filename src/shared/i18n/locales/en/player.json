@@ -112,11 +112,10 @@
     "missing": "Connect a microphone to use the tuner.",
     "failed": "The microphone didn’t start. Close any other app using it, then try again.",
     "retry": "Try again",
-    "a4": "A4",
     "hz": "{{hz}} Hz",
     "waiting": "Listening",
-    "lower": "Lower A4",
-    "higher": "Higher A4"
+    "lower": "Lower reference pitch",
+    "higher": "Higher reference pitch"
   },
   "annotate": {
     "label": "Annotate",
