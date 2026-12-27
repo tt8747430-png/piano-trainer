@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { RankMark } from '@/shared/ui'
+import { RankMark } from '@piano/ui'
 import { stageRank, type Stage } from '../model/types'
 
 export function StageMark({ stage }: { stage: Stage }) {

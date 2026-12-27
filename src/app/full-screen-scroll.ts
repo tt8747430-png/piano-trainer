@@ -1,4 +1,4 @@
-import { dataHook } from '@/shared/lib'
+import { dataHook } from '@piano/ui/lib'
 
 const SCROLL_RESTORATION_HOOK = dataHook('scroll-restoration-id')
 const FULL_SCREEN_SCROLL = 'full-screen'

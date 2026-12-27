@@ -1,7 +1,7 @@
 import { FileUp, Library, ListPlus, Music, Mic } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CollectionId } from '@/entities/library'
-import { NewMenu, type MenuAction } from '@/shared/ui'
+import { NewMenu, type MenuAction } from '@piano/ui'
 import type { LibraryPage } from '../model/use-library-page'
 
 interface Where {

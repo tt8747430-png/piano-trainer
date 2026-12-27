@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
-import { closestOf, swallowClick, zoomOf } from '@/shared/lib'
-import { CHOOSE_AT_HOOK } from '../dom-hooks'
+import { closestOf } from '@piano/ui/lib'
+import { swallowClick, zoomOf } from '@/shared/lib'
+import { CHOOSE_AT_HOOK } from '@piano/ui'
 
 const HOLD_MS = 450
 const STILL_PX = 8

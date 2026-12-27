@@ -3,7 +3,7 @@ import { Ellipsis, Music, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
 import { useSongActions } from '@/features/manage-items'
-import { ActionMenu, RoundButton } from '@/shared/ui'
+import { ActionMenu, RoundButton } from '@piano/ui'
 
 export function SongMore({ piece, onSettings }: { piece: Piece; onSettings: () => void }) {
   const { t } = useTranslation('piece')

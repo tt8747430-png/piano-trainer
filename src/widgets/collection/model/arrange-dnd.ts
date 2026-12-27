@@ -1,4 +1,4 @@
-import { dataHook } from '@/shared/lib'
+import { dataHook } from '@piano/ui/lib'
 
 export const PLACE_HOOK = dataHook('place')
 

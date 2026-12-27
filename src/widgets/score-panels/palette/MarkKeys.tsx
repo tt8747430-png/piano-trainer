@@ -15,7 +15,7 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import {
   COMBINED,
   FORCES,

@@ -5,22 +5,19 @@ import { useProgressStoreApi } from '@/entities/progress'
 import { recordKeyPractised } from '@/features/progress'
 import { chordShown, useShownKeys } from '@/features/playback'
 import { useVoicingName } from '@/shared/i18n'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { printedSymbol, writtenSymbol, VOICINGS, voicingBar } from '@/shared/lib/music'
 import { HANDS, chordSounds, chordsInTurn, turnStarts } from '@/shared/lib/schedule'
 import { usePlay, usePlayback } from '@/shared/lib/services'
+import { ActionMenu, FloatingActions, type MenuAction, sayUndo } from '@piano/ui'
 import {
-  ActionMenu,
-  FloatingActions,
   FloatingPiece,
   FloatingPieces,
   FloatingPlaySplit,
   HandsPicture,
-  type MenuAction,
-  sayUndo,
   usePlayKey,
 } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import {
   addedChord,
   changedChord,

@@ -27,7 +27,8 @@ import {
   voicingShown,
 } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
-import { createVisitState, cn } from '@/shared/lib'
+import { createVisitState } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import {
   C_MAJOR,
   keyParam,
@@ -47,7 +48,8 @@ import { LessonTable } from './LessonTable'
 import { LessonText } from './LessonText'
 import { ListenFirst } from './ListenFirst'
 import { PatternExample } from './PatternExample'
-import { ButtonLink, Choice, NO_KEYS, type ShownKeys } from '@/shared/ui'
+import { ButtonLink, Choice } from '@piano/ui'
+import { NO_KEYS, type ShownKeys } from '@/shared/ui'
 import { BLOCK_STYLE_HOOK } from '../model/dom-hooks'
 
 const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}

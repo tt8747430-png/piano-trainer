@@ -16,7 +16,7 @@ import {
   type PieceId,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
-import { say, sayUndo } from '@/shared/ui'
+import { say, sayUndo } from '@piano/ui'
 import { archivePlaylist, restorePlaylist } from '../archive-playlist'
 import { archiveSongs, restoreSongs } from '../archive-songs'
 import { moveTo, undoMove, type Moving } from '../move-to'

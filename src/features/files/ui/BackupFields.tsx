@@ -10,7 +10,7 @@ import {
   mediaType,
   safeLocalStorage,
 } from '@/shared/lib'
-import { ConfirmDialog, Problem, Row } from '@/shared/ui'
+import { ConfirmDialog, Problem, Row } from '@piano/ui'
 import {
   backupTitle,
   hasOtherVersions,

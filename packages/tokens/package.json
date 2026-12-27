@@ -1,0 +1,11 @@
+{
+  "name": "@piano/tokens",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./tokens.css": "./tokens.css",
+    "./css": "./tokens-css.ts"
+  }
+}

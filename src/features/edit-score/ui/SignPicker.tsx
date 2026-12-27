@@ -1,10 +1,10 @@
 import { Check, X } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useMediaQuery, LAPTOP } from '@/shared/lib'
-import { InfoTip, Sheet, SheetContent, SheetTrigger } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
+import { cn, useMediaQuery, LAPTOP } from '@piano/ui/lib'
+import { InfoTip, Sheet, SheetContent, SheetTrigger } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
 function PickerHead({
   title,

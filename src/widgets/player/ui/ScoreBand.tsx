@@ -15,10 +15,20 @@ import { setPlayback } from '@/features/preferences'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
 import { formatDecimal, useKeyName, useLocale } from '@/shared/i18n'
 import { transposition, TRANSPOSITION_RANGE, type Key, type SpelledNote } from '@/shared/lib/music'
-import { cn } from '@/shared/lib'
-import { comboKeys, keysSaid, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { cn } from '@piano/ui/lib'
+import { comboKeys, keysSaid, useShortcutsPlatform } from '@piano/ui/lib'
 import {
   ActionMenu,
+  Picker,
+  Group,
+  KeysIcon,
+  type MenuItem,
+  PanelPopover,
+  Row,
+  Stepper,
+  useRowSurface,
+} from '@piano/ui'
+import {
   Band,
   BandButton,
   BandClose,
@@ -26,15 +36,7 @@ import {
   BandOptions,
   BandPill,
   BandTransport,
-  Picker,
-  Group,
   KeyPicker,
-  KeysIcon,
-  type MenuItem,
-  PanelPopover,
-  Row,
-  Stepper,
-  useRowSurface,
 } from '@/shared/ui'
 import { RecordRow, type BandRecord } from './RecordRow'
 import { playWord, type BandChoice, type BandPlayback } from '../model/band'

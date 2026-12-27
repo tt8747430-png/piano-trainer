@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import type { LayoutRef } from '@/entities/piece'
-import { ShortcutsProvider } from '@/shared/lib/shortcuts'
+import { ShortcutsProvider } from '@piano/ui/lib'
 import { LayoutTabs } from './LayoutTabs'
 
 const CHOIR = {

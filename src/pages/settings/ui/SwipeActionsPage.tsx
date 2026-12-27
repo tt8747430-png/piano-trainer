@@ -10,8 +10,8 @@ import {
   type BarSurface,
 } from '@/entities/settings'
 import { setBar } from '@/features/preferences'
-import { cn } from '@/shared/lib'
-import { Group, Picker, PAINT, Row, Choice } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { Group, Picker, PAINT, Row, Choice } from '@piano/ui'
 import { BAR_ICONS, BAR_PAINTS, barWord, SettingsScreen } from '@/widgets/settings-screen'
 
 const KINDS = {

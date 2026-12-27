@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import type { PedalKind } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
-import { useShortcuts } from '@/shared/lib/shortcuts'
-import { say } from '@/shared/ui'
+import { useShortcuts } from '@piano/ui/lib'
+import { say } from '@piano/ui'
 
 const PEDALS: readonly PedalKind[] = ['sustain', 'soft', 'sostenuto']
 

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { MakeSheet } from './MakeSheet'
+import { MakeSheet } from '@piano/ui'
 import { SettingsWindow } from './SettingsWindow'
 
 let was = { width: 0, height: 0 }

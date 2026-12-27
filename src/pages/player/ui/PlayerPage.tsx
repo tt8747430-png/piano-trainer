@@ -52,7 +52,8 @@ import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale } from '@/shared/i18n'
 import { RECORDINGS_ONLY, useSetSearch, useShallowStable, useUp } from '@/shared/lib'
 import { isCompound, noteFromParam, noteParam, transposition } from '@/shared/lib/music'
-import { ButtonLink, NotFound } from '@/shared/ui'
+import { ButtonLink } from '@piano/ui'
+import { NotFound } from '@/shared/ui'
 import {
   AudioPanel,
   AudioRecordings,

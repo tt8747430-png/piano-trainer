@@ -4,18 +4,19 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { Ellipsis, Eye, EyeOff, Mic, Music, PencilLine, Plus } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, useMediaQuery, useSortableList, useSortableItem } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery, useSortableItem } from '@piano/ui/lib'
+import { useSortableList } from '@/shared/lib'
 import {
   ActionMenu,
   DragHandle,
   KeysIcon,
-  SoloIcon,
   placeIn,
   useDragWords,
   type MenuAction,
   type MenuItem,
-} from '@/shared/ui'
-import { Input } from '@/shared/ui/primitives/input'
+} from '@piano/ui'
+import { SoloIcon } from '@/shared/ui'
+import { Input } from '@piano/ui/primitives/input'
 
 type StaffGlyph = 'voice' | 'piano' | 'staff'
 

@@ -19,16 +19,8 @@ import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import {
-  DeleteGroup,
-  Group,
-  ItemRows,
-  Row,
-  say,
-  sayUndo,
-  SettingsWindow,
-  ThingHead,
-} from '@/shared/ui'
+import { DeleteGroup, ItemRows, SettingsWindow } from '@/shared/ui'
+import { Group, Row, say, sayUndo, ThingHead } from '@piano/ui'
 import { InCoursesRow, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 import { LessonMark } from './LessonMark'

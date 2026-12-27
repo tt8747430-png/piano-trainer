@@ -22,21 +22,19 @@ import {
   useMarkPracticeUsed,
   usePatternFavourites,
 } from '@/features/manage-items'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import { localText, useLocale } from '@/shared/i18n'
 import {
   ActionMenu,
-  BackButton,
   ButtonLink,
   Group,
   type MenuAction,
   MoreMenu,
-  NotFound,
   PlayTile,
   Row,
   sayUndo,
-  ScreenHeader,
-} from '@/shared/ui'
+} from '@piano/ui'
+import { BackButton, NotFound, ScreenHeader } from '@/shared/ui'
 import { PatternPieces, PatternStaff } from '@/widgets/score-view'
 import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@/shared/lib/music'

@@ -9,7 +9,8 @@ import {
   qualitySuffix,
   type ChordQuality,
 } from '@/shared/lib/music'
-import { Labelled, Picker, RootGrid, Choice } from '@/shared/ui'
+import { Labelled, Picker, Choice } from '@piano/ui'
+import { RootGrid } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { ChromaticChange } from '../model/chromatic-search'

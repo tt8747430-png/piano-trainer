@@ -10,7 +10,7 @@ import { PatternPage } from './PatternPage'
 import { SettingsSheet } from './SettingsSheet'
 import { SetupContext, type SetupPage } from './setup-context'
 import { localText, useLocale } from '@/shared/i18n'
-import { elementIn } from '@/shared/lib'
+import { elementIn } from '@piano/ui/lib'
 import { SETUP_PAGE_HOOK } from './dom-hooks'
 
 export function PlayerSetup({

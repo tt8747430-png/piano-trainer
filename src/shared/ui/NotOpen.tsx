@@ -1,7 +1,7 @@
 import { CircleAlert, LoaderCircle, Pencil, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Said } from './Said'
+import { Said } from '@piano/ui'
 
 const WHY_ICONS = {
   editors: Pencil,

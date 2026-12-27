@@ -1,8 +1,8 @@
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib'
-import { Button } from './primitives/button'
-import { DialogClose, DialogTitle } from './primitives/dialog'
+import { cn } from '@piano/ui/lib'
+import { Button } from '@piano/ui/primitives/button'
+import { DialogClose, DialogTitle } from '@piano/ui/primitives/dialog'
 
 export function WindowHeader({
   title,

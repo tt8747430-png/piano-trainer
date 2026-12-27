@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useCollectionEditing } from '@/entities/library'
 import { setPlaceHidden, type ArrangedPlace, type PracticeShelf } from '@/entities/practice-library'
 import type { ArrangeSheet, LibraryKind } from '@/features/manage-items'
-import { ActionMenu, confirm } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { ActionMenu, confirm } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 export function PlaceMenu({
   kind,

@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { COVER_PICTURE_ICONS, useLibrary } from '@/entities/library'
 import { isPiece, pieceKey, type Entry, type Piece, incipitScore } from '@/entities/piece'
-import { cn, useElementSize } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { useElementSize } from '@/shared/lib'
 import { keyShown } from '@/shared/lib/music'
-import { LazyScoreView, PAINT } from '@/shared/ui'
+import { LazyScoreView } from '@/shared/ui'
+import { PAINT } from '@piano/ui'
 
 const SCALE_PER_PX = 1 / 200
 

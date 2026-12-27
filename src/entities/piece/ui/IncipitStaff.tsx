@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { isPiece, type Entry } from '../model/types'
 import { incipitSteps } from '../model/incipit'
 

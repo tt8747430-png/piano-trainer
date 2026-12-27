@@ -13,7 +13,7 @@ import {
 import { CaretShown } from '../model/caret-shown'
 import { staffOfLayer } from '../model/system-music'
 import { uprightScrollerOf } from '../model/upright-scroller'
-import { closestOf, SLOT_HOOK } from '@/shared/lib'
+import { closestOf, SLOT_HOOK } from '@piano/ui/lib'
 
 const CLEAR = 16
 const AHEAD = 1 / 8

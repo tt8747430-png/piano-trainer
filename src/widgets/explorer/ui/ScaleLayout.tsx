@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useListFormat } from '@/shared/i18n'
 import { selectScaleStaff, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScaleStaff } from '@/features/preferences'
-import { BackButton, Group, Row, Sheet, SheetContent } from '@/shared/ui'
+import { BackButton } from '@/shared/ui'
+import { Group, Row, Sheet, SheetContent } from '@piano/ui'
 import { useScaleSettingsSheet } from '../model/settings-sheet'
 
 export function ScaleLayout({

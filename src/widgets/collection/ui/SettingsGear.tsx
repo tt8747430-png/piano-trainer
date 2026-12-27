@@ -1,6 +1,6 @@
 import { Settings } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { RoundButton, Sheet, SheetContent } from '@/shared/ui'
+import { RoundButton, Sheet, SheetContent } from '@piano/ui'
 
 export function GearButton({
   title,

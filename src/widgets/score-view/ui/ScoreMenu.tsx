@@ -15,9 +15,10 @@ import {
   useScoreEditorContext,
   useCommandView,
 } from '@/features/edit-score'
-import { cn, SLOT_HOOK, useLongPress } from '@/shared/lib'
+import { cn, SLOT_HOOK } from '@piano/ui/lib'
+import { useLongPress } from '@/shared/lib'
 import { knownParagraphs } from '@/shared/lib/notation'
-import { keysSaid, useShortcuts } from '@/shared/lib/shortcuts'
+import { keysSaid, useShortcuts } from '@piano/ui/lib'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -29,7 +30,7 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-} from '@/shared/ui/primitives/dropdown-menu'
+} from '@piano/ui/primitives/dropdown-menu'
 import { choosesThing, CHOSEN_MENU, PLACE_MENU, type MenuEntry } from '@/features/edit-score'
 import { LongPressOver } from '../model/long-press-over'
 import { useParagraphName } from './paragraph-names'

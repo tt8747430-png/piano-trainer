@@ -1,6 +1,6 @@
 import { useDraggable } from '@dnd-kit/core'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { printedChord, type Chord } from '@/shared/lib/music'
 import { LeadSymbol } from '@/shared/ui'
 import { keyDragId } from '../model/sheet-dnd'

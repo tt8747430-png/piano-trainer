@@ -1,6 +1,7 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { chordRole } from '@/shared/lib/music'
-import { PAINT, ROLE_PAINT, TileMark } from '@/shared/ui'
+import { PAINT, TileMark } from '@piano/ui'
+import { ROLE_PAINT } from '@/shared/ui'
 import { type LibraryPicture } from '@/features/manage-items'
 
 export function LibraryTile({

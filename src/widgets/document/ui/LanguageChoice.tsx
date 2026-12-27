@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import type { Locale } from '@/shared/i18n'
-import type { MenuAction } from '@/shared/ui'
+import type { MenuAction } from '@piano/ui'
 
 const LANGUAGE_NAMES: Readonly<Record<Locale, string>> = { en: 'English', ru: 'Русский' }
 

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { sayUndo } from '@/shared/ui'
+import { sayUndo } from '@piano/ui'
 import { useScoreEditorContext } from './editor-context'
 
 export type StaffRemoval =

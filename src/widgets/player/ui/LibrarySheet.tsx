@@ -19,19 +19,10 @@ import {
 } from '@/entities/progression-library'
 import { deleteTrack, duplicateTrack, renameTrack } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
-import {
-  ActionMenu,
-  Choice,
-  Group,
-  NewSheet,
-  PhonePage,
-  say,
-  sayUndo,
-  Sheet,
-  SheetContent,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { cn } from '@piano/ui/lib'
+import { ActionMenu, Choice, Group, NewSheet, say, sayUndo, Sheet, SheetContent } from '@piano/ui'
+import { PhonePage } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { songShelves } from '../model/app-songs'
 
 function PickRow({

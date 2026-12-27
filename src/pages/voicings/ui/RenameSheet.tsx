@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVoicingsStoreApi, type SavedVoicing } from '@/entities/voicing-library'
 import { renameVoicing } from '@/features/manage-voicings'
-import { NewSheet } from '@/shared/ui'
+import { NewSheet } from '@piano/ui'
 
 export function RenameSheet({
   voicing,

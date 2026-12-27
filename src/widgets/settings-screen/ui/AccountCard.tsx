@@ -2,10 +2,11 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { Account } from '@/shared/api/auth'
 import { useLocale } from '@/shared/i18n'
-import { cn, formatLocale, useNow, useOnline } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { formatLocale, useNow, useOnline } from '@/shared/lib'
 import { useAccount, useSync } from '@/shared/lib/account'
 import { syncLine, type SyncLine } from '@/shared/lib/sync'
-import { Avatar, OpensMark } from '@/shared/ui'
+import { Avatar, OpensMark } from '@piano/ui'
 
 export function AccountCard({
   current = false,

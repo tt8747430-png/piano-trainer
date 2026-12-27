@@ -6,7 +6,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setEditorLetters } from '@/features/preferences'
-import { Choice } from '@/shared/ui'
+import { Choice } from '@piano/ui'
 
 export function LetterKeys() {
   const { t } = useTranslation('music')

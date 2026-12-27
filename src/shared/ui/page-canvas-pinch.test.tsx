@@ -1,7 +1,8 @@
 import '@/styles/index.css'
 import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { elementIn, followDrag, SLOT_HOOK } from '@/shared/lib'
+import { elementIn, SLOT_HOOK } from '@piano/ui/lib'
+import { followDrag } from '@/shared/lib'
 import { PageCanvas } from './PageCanvas'
 
 const touch = (target: Element, type: string, pointerId: number, clientX: number) =>

@@ -1,11 +1,11 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useKeyLabel, useKeyName } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { keySignature, signatureKey, type Key } from '@/shared/lib/music'
 import { KEY_PLACES, KEY_SECTORS, placesApart } from '../key-sectors'
 import { WHEEL_SIZE, wheelLabelAt, wheelSector } from '../wheel-sector'
-import { OWN_TIP_HOOK } from '../dom-hooks'
+import { OWN_TIP_HOOK } from '@piano/ui'
 import { KeyStaff } from './picker-pictures'
 
 const BAND = [118, 198] as const

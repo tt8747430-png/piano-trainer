@@ -18,7 +18,8 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { FieldKey } from './FieldKey'
-import { cn, hasFinePointer, useLongPress } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { hasFinePointer, useLongPress } from '@/shared/lib'
 import {
   type SpanFlag,
   type NoteFlag,
@@ -57,8 +58,8 @@ import {
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-} from '@/shared/ui/primitives/dropdown-menu'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
+} from '@piano/ui/primitives/dropdown-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { VALUE_GLYPHS, VALUE_WORDS } from '@/features/edit-score'
 import { PaletteFormContext, ToolbarHere } from './palette-form'
 import { CommandKey, KeyGrid, PaletteKey, SERIF_SIGN } from './palette-keys'

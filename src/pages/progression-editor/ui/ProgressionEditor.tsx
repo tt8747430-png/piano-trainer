@@ -5,8 +5,9 @@ import { progressionStyles, type CatalogProgression } from '@/entities/progressi
 import { useProgressionDraft } from '@/features/edit-score'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { parseNumerals } from '@/shared/lib/music'
-import { cn, useSettingsWindow } from '@/shared/lib'
-import { Choice, FormField, Group, Labelled, NameField, Problem, RoundButton } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { useSettingsWindow } from '@/shared/lib'
+import { Choice, FormField, Group, Labelled, NameField, Problem, RoundButton } from '@piano/ui'
 import { DraftScreen } from '@/widgets/document'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 

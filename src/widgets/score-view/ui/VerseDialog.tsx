@@ -9,9 +9,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/shared/ui/primitives/alert-dialog'
-import { Button } from '@/shared/ui/primitives/button'
-import { Textarea } from '@/shared/ui/primitives/textarea'
+} from '@piano/ui/primitives/alert-dialog'
+import { Button } from '@piano/ui/primitives/button'
+import { Textarea } from '@piano/ui/primitives/textarea'
 
 export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => void }) {
   const { t } = useTranslation('editor')

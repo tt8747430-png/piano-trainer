@@ -11,7 +11,7 @@ import { useRecordingsStoreApi } from '@/entities/recording'
 import { useTakesStoreApi } from '@/entities/take'
 import { emptyTrash } from '@/features/manage-items'
 import { useLocale } from '@/shared/i18n'
-import { ConfirmDialog } from '@/shared/ui'
+import { ConfirmDialog } from '@piano/ui'
 
 export function DeleteSongAsk({
   songs,

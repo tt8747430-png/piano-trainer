@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { noteIds, type Score } from '@/shared/lib/notation'
 import { VERDICT_INK, type VerdictMark } from '@/shared/ui'
-import { SLOT_HOOK } from '@/shared/lib'
+import { SLOT_HOOK } from '@piano/ui/lib'
 
 export function NoteVerdicts({
   score,

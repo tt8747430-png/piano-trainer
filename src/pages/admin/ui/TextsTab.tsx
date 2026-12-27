@@ -6,7 +6,7 @@ import { isLocalText, localText, useLocale } from '@/shared/i18n'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { catalogCounts } from '@/shared/lib/content-source'
 import { useContentSources } from '@/shared/lib/content-sources'
-import { Group, OpensMark } from '@/shared/ui'
+import { Group, OpensMark } from '@piano/ui'
 import { LoadedState } from './LoadedState'
 import { NotSetUp } from './NotSetUp'
 

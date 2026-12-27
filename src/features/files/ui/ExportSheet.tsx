@@ -12,7 +12,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, type LayoutRef, type Piece } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
-import { type Paint, Row, Sheet, SheetContent } from '@/shared/ui'
+import { type Paint, Row, Sheet, SheetContent } from '@piano/ui'
 import { useSongExport, type ExportLayout } from './use-song-export'
 import type { MusicXmlFormat } from '../model/export-music-xml'
 import {

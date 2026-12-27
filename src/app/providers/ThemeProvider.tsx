@@ -7,8 +7,8 @@ import {
   useSettings,
 } from '@/entities/settings'
 import { BAR_COLORS, THEME_ATTRIBUTE, THEME_COLORS } from '@/shared/config'
-import { DARK_SCHEME, elementsIn, useMediaQuery } from '@/shared/lib'
-import { STATUS_BAR_HOOK } from '@/shared/ui'
+import { DARK_SCHEME, elementsIn, useMediaQuery } from '@piano/ui/lib'
+import { STATUS_BAR_HOOK } from '@piano/ui'
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSettings(selectTheme)

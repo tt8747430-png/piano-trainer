@@ -3,7 +3,7 @@ import { useNoteSpelling } from '@/shared/i18n'
 import { pitchClassOf, type PitchClass } from '@/shared/lib/music'
 import { OctaveGrid } from './OctaveGrid'
 import { usualName } from './usual-name'
-import { Picker } from '../Picker'
+import { Picker } from '@piano/ui'
 
 export function PitchPicker({
   label,

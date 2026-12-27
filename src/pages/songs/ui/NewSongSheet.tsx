@@ -14,19 +14,11 @@ import {
 import { moveTo } from '@/features/manage-items'
 import { useKeyName } from '@/shared/i18n'
 import { beatUnit, C_MAJOR, keySignature, type Key, type Meter } from '@/shared/lib/music'
-import {
-  Choice,
-  Group,
-  MakeSheet,
-  NameField,
-  Problem,
-  Row,
-  Spinner,
-  Stepper,
-  UnitNote,
-} from '@/shared/ui'
+import { Choice, Group, MakeSheet, NameField, Problem, Row, Stepper } from '@piano/ui'
+import { Spinner } from '@piano/ui/primitives/spinner'
+import { UnitNote } from '@/shared/ui'
 import { KeySignaturePicker } from '@/shared/ui/pickers/KeySignaturePicker'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 
 const STAVES = [
   { id: 'piano', staves: PIANO_ONLY },

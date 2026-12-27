@@ -8,7 +8,8 @@ import {
 } from '@/entities/settings'
 import { setProgressions } from '@/features/preferences'
 import { INVERSIONS } from '@/shared/lib/music'
-import { Choice, Group, useInversionOptions } from '@/shared/ui'
+import { Choice, Group } from '@piano/ui'
+import { useInversionOptions } from '@/shared/ui'
 
 export function ProgressionSettings() {
   const { t } = useTranslation('practice')

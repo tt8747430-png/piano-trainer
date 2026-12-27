@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useShortcuts, type Combo } from '@/shared/lib/shortcuts'
+import { useShortcuts, type Combo } from '@piano/ui/lib'
 
 const PLAY_KEY: Combo = { key: 'Enter' }
 

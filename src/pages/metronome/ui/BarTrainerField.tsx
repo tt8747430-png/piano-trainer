@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { MetronomeSettings } from '@/entities/settings'
 import { TRAINER_BARS } from '@/shared/lib/schedule'
-import { Group, Row, Stepper } from '@/shared/ui'
+import { Group, Row, Stepper } from '@piano/ui'
 
 type Trainer = MetronomeSettings['trainer']
 

@@ -6,7 +6,7 @@ import {
   type ScoreComment,
   layerStaff,
 } from '@/entities/piece'
-import { useShortcuts } from '@/shared/lib/shortcuts'
+import { useShortcuts } from '@piano/ui/lib'
 import { useCommentForm } from './comment-form'
 import { useEditorState, useScoreEditorContext } from './editor-context'
 

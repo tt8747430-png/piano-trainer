@@ -1,6 +1,6 @@
 import type { NetResult } from '../network'
 import type { ContentCache, ContentItem } from './cache'
-import type { ContentKind } from './port'
+import type { ContentKind } from './content-kind'
 
 export interface ContentRemote {
   versions(): Promise<NetResult<readonly Omit<ContentItem, 'body'>[]>>

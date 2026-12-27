@@ -13,11 +13,11 @@
   "iconLibrary": "lucide",
   "rtl": false,
   "aliases": {
-    "components": "@/shared/ui",
-    "ui": "@/shared/ui/primitives",
-    "lib": "@/shared/lib",
-    "utils": "@/shared/lib",
-    "hooks": "@/shared/lib"
+    "components": "@piano/ui",
+    "ui": "@piano/ui/primitives",
+    "lib": "@piano/ui/lib",
+    "utils": "@piano/ui/lib",
+    "hooks": "@piano/ui/lib"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

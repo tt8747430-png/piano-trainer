@@ -28,19 +28,15 @@ import { keysAround, midiOf, noteParam, type Hand } from '@/shared/lib/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import {
   BackButton,
-  FloatingActions,
   FloatingPiece,
   FloatingPieceLink,
   FloatingPieces,
   FloatingPlayLink,
-  Group,
   useHandsOptions,
   KeyPicker,
-  Row,
   ScreenHeader,
-  Choice,
-  Stepper,
 } from '@/shared/ui'
+import { FloatingActions, Group, Row, Choice, Stepper } from '@piano/ui'
 import type { ExercisePageSearch } from '../model/exercise-page-search'
 import { firstPosition } from '../model/first-position'
 import { openingSystems } from '../model/opening-bars'

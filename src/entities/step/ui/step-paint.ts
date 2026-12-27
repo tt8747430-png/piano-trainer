@@ -1,4 +1,4 @@
-import type { Paint } from '@/shared/ui'
+import type { Paint } from '@piano/ui'
 import type { Stage } from '../model/types'
 
 export type StepKind = 'lesson' | 'chords' | 'scale' | 'study' | 'song'

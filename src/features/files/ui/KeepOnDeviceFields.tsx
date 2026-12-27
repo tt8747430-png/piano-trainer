@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import type { DeviceStorage } from '@/shared/api/device-storage'
 import { useLocale } from '@/shared/i18n'
-import { Group, Row, Spinner } from '@/shared/ui'
+import { Group, Row } from '@piano/ui'
+import { Spinner } from '@piano/ui/primitives/spinner'
 import { useDeviceStorage } from '../model/use-device-storage'
 
 const megabytes = (bytes: number, locale: string) =>

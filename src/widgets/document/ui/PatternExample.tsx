@@ -7,7 +7,8 @@ import { entryTitles, type Piece } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { unbroken } from '@/shared/lib'
 import { usePlayback } from '@/shared/lib/services'
-import { ButtonLink, PlayButton, type ShownKeys } from '@/shared/ui'
+import { ButtonLink, PlayButton } from '@piano/ui'
+import { type ShownKeys } from '@/shared/ui'
 import { patternOpening } from '../model/pattern-example'
 
 export function PatternExample({

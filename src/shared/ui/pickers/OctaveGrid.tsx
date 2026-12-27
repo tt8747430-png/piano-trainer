@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { cn, dataHook, elementsIn } from '@/shared/lib'
+import { cn, dataHook, elementsIn } from '@piano/ui/lib'
 import { usualName } from './usual-name'
 import {
   note,
@@ -10,7 +10,7 @@ import {
   type NoteSpeller,
   type SpelledNote,
 } from '@/shared/lib/music'
-import { type PickerStart } from '../picker-start'
+import { type PickerStart } from '@piano/ui'
 
 const BLACK: ReadonlyMap<number, readonly [SpelledNote, SpelledNote]> = new Map([
   [1, [note('C', 1), note('D', -1)]],

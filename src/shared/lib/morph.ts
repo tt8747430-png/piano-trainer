@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom'
-import { dataHook } from './data-hook'
-import { motionReduced } from './use-media-query'
+import { dataHook } from '@piano/ui/lib'
+import { motionReduced } from '@piano/ui/lib'
 
 const MORPH_HOOK = dataHook('morph')
 const MORPHING_HOOK = dataHook('morphing')

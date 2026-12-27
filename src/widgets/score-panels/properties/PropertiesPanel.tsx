@@ -31,7 +31,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import type { DraftNote } from '@/entities/piece'
-import { queryMatcher } from '@/shared/lib'
+import { queryMatcher } from '@piano/ui/lib'
 import { movesTempo } from '@/shared/lib/schedule'
 import {
   expressionsIn,
@@ -44,8 +44,8 @@ import {
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
-import { Choice, Group, Picker, Row, SearchField } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Choice, Group, Picker, Row, SearchField } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 type PropertyGroup =
   | 'common'

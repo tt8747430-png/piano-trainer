@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EDITOR_LETTERS } from '@/entities/settings'
 import { COMMAND_LIST, combosOf, scopeOf, type KeyCombo } from '@/features/edit-score'
-import type { KeyPress } from '@/shared/lib/shortcuts'
+import type { KeyPress } from '@piano/ui/lib'
 import { keyHitOf } from './keyboard'
 
 const NAMED = /^(Arrow\w+|Enter|Escape|Backspace|Delete|Tab|Insert|Home|End|F10|ContextMenu)$/

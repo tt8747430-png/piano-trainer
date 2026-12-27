@@ -16,8 +16,8 @@ import {
   TimeSignatureWheels,
   type TimeSignatureValue,
 } from '@/shared/ui/pickers/time-signature-field'
-import { Group, Row } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Group, Row } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 const unitTicks = (meter: Meter): Tick => barTicks(meter) / meterParts(meter).count
 

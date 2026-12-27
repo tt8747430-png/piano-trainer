@@ -6,6 +6,7 @@
 @import './fonts/text-accidentals.css';
 @source '../../index.html';
 @source '../';
+@source '../../packages/ui';
 
-@import './tokens.css';
+@import '@piano/tokens/tokens.css';
 @import './theme.css';

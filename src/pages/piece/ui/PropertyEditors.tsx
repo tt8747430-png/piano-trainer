@@ -2,9 +2,9 @@ import { Plus, Tag, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAG_MAX, tagOf } from '@/entities/library'
-import { Button } from '@/shared/ui/primitives/button'
-import { Textarea } from '@/shared/ui/primitives/textarea'
-import { NameField, PickerList } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { Textarea } from '@piano/ui/primitives/textarea'
+import { NameField, PickerList } from '@piano/ui'
 import type { PickerTools } from './PropertyPicker'
 
 export function TextEditor({

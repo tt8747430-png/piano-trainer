@@ -1,10 +1,11 @@
 import { ArrowLeft, Menu, Repeat, Volume2 } from 'lucide-react'
 import { type ComponentProps, type ReactNode, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useUp } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { useUp } from '@/shared/lib'
 import { GoToStartGlyph, PlayGlyph } from './Band'
-import { Toolbar, ToolbarItem } from './Toolbar'
-import { STATUS_BAR_HOOK } from './dom-hooks'
+import { Toolbar, ToolbarItem } from '@piano/ui'
+import { STATUS_BAR_HOOK } from '@piano/ui'
 
 const ROUND =
   'relative grid h-11 w-11 min-w-6 shrink cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50 data-on:text-bar-on'

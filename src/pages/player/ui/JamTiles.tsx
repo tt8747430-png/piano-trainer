@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { JamBar, JamMark } from '@/features/jam'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { jamSymbol } from '../model/jam-names'
 
 const MARK_INK: Readonly<Record<JamMark, string>> = {

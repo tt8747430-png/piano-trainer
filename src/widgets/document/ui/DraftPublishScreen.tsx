@@ -12,8 +12,9 @@ import type { ContentKind } from '@/shared/api/content'
 import type { NetResult } from '@/shared/api/network'
 import { useAccount, editsContent } from '@/shared/lib/account'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { ButtonLink, ConfirmDialog, Group, InfoTip, NotOpen, OpensMark, say } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { ButtonLink, ConfirmDialog, Group, InfoTip, OpensMark, say } from '@piano/ui'
+import { NotOpen } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { useStanding } from '../model/use-standing'
 
 export function DraftPublishScreen<T>({

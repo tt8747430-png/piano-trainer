@@ -18,6 +18,7 @@ Do not rewrite large parts of the UI. Prefer minimal, targeted fixes.
 ## when to apply
 
 Reference these guidelines when:
+
 - adding or changing buttons, links, inputs, menus, dialogs, tabs, dropdowns
 - building forms, validation, error states, helper text
 - implementing keyboard shortcuts or custom interactions
@@ -27,17 +28,17 @@ Reference these guidelines when:
 
 ## rule categories by priority
 
-| priority | category | impact |
-|----------|----------|--------|
-| 1 | accessible names | critical |
-| 2 | keyboard access | critical |
-| 3 | focus and dialogs | critical |
-| 4 | semantics | high |
-| 5 | forms and errors | high |
-| 6 | announcements | medium-high |
-| 7 | contrast and states | medium |
-| 8 | media and motion | low-medium |
-| 9 | tool boundaries | critical |
+| priority | category            | impact      |
+| -------- | ------------------- | ----------- |
+| 1        | accessible names    | critical    |
+| 2        | keyboard access     | critical    |
+| 3        | focus and dialogs   | critical    |
+| 4        | semantics           | high        |
+| 5        | forms and errors    | high        |
+| 6        | announcements       | medium-high |
+| 7        | contrast and states | medium      |
+| 8        | media and motion    | low-medium  |
+| 9        | tool boundaries     | critical    |
 
 ## quick reference
 
@@ -86,7 +87,7 @@ Reference these guidelines when:
 - loading states should use aria-busy or status text
 - toasts must not be the only way to convey critical information
 
-> **In this repo:** a toast is `say` (`src/shared/ui/say.ts`, 6 s, paused under the pointer).
+> **In this repo:** a toast is `say` (`packages/ui/src/say.ts`, 6 s, paused under the pointer).
 
 - expandable controls must use aria-expanded and aria-controls
 
@@ -119,16 +120,23 @@ Reference these guidelines when:
 
 ```html
 <!-- icon-only button: add aria-label -->
-<!-- before --> <button><svg>...</svg></button>
-<!-- after -->  <button aria-label="Close"><svg aria-hidden="true">...</svg></button>
+<!-- before -->
+<button><svg>...</svg></button>
+<!-- after -->
+<button aria-label="Close"><svg aria-hidden="true">...</svg></button>
 
 <!-- div as button: use native element -->
-<!-- before --> <div onclick="save()">Save</div>
-<!-- after -->  <button onclick="save()">Save</button>
+<!-- before -->
+<div onclick="save()">Save</div>
+<!-- after -->
+<button onclick="save()">Save</button>
 
 <!-- form error: link with aria-describedby -->
-<!-- before --> <input id="email" /> <span>Invalid email</span>
-<!-- after -->  <input id="email" aria-describedby="email-err" aria-invalid="true" /> <span id="email-err">Invalid email</span>
+<!-- before -->
+<input id="email" /> <span>Invalid email</span>
+<!-- after -->
+<input id="email" aria-describedby="email-err" aria-invalid="true" />
+<span id="email-err">Invalid email</span>
 ```
 
 ## review guidance

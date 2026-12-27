@@ -6,7 +6,7 @@ import {
   type TouchEvent,
   type WheelEvent,
 } from 'react'
-import { GRIP_HOOK } from './dom-hooks'
+import { GRIP_HOOK } from '@piano/ui/lib'
 
 const READ_DISTANCE = 24
 

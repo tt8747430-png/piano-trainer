@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 import type { SongsHome } from '../model/explore-view'
 import type { NetFailure } from '@/shared/api/network'
 import { useSetSearch } from '@/shared/lib'
-import { Said } from '@/shared/ui'
+import { Said } from '@piano/ui'
 import { EXPLORE_COLUMNS } from '@/widgets/collection'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 
 export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry: () => void }) {
   const { t } = useTranslation('songs')

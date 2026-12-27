@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { UNIT_DOT, unitNote, type TempoUnit } from '@/shared/lib/music'
 
 export function UnitNote({ unit, className }: { unit: TempoUnit; className?: string }) {

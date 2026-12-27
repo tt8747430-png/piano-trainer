@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TextEditor } from '@/features/edit-text'
 import { catalogCounts, extractSegments } from '@/shared/lib/content-source'
-import { Choice, Group } from '@/shared/ui'
+import { Choice, Group } from '@piano/ui'
 import { TranslationRow } from './TranslationRow'
 
 type Filter = 'all' | 'untranslated' | 'fuzzy'

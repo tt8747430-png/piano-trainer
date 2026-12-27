@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { JAM_FAMILIES, JAM_LENGTHS, type JamFamily, type JamSetup } from '@/features/jam'
 import { keyParam } from '@/shared/lib/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
-import { Group, KeyPicker, Labelled, Row, Choice, Stepper } from '@/shared/ui'
+import { Group, Labelled, Row, Choice, Stepper } from '@piano/ui'
+import { KeyPicker } from '@/shared/ui'
 import { familiesParam, type JamSearch } from '../model/jam-search'
 
 const TEMPO_STEP = 4

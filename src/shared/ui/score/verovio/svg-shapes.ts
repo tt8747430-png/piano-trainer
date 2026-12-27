@@ -1,6 +1,6 @@
 import { keySignature, letterIndex, signatureKey, type Key } from '@/shared/lib/music'
 import { layerNumber, noteId, type Score } from '@/shared/lib/notation'
-import { elementsIn } from '@/shared/lib'
+import { elementsIn } from '@piano/ui/lib'
 
 const SVG = 'http://www.w3.org/2000/svg'
 const HALF_WIDTH = 106

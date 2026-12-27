@@ -1,13 +1,8 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib'
-import {
-  BackButton,
-  FloatingActions,
-  FloatingPieces,
-  FloatingPlayPiece,
-  ScreenHeader,
-} from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { BackButton, FloatingPieces, FloatingPlayPiece, ScreenHeader } from '@/shared/ui'
+import { FloatingActions } from '@piano/ui'
 
 export interface ToolPlay {
   readonly label: string

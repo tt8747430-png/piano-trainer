@@ -1,6 +1,6 @@
 import { use, type ReactNode } from 'react'
-import { cn } from '@/shared/lib'
-import { KeysWait } from '../keys-wait'
+import { cn } from '@piano/ui/lib'
+import { KeysWait } from '@piano/ui'
 import { PickerFree } from './picker-free'
 
 const COLUMNS = 'grid-cols-4 min-[23.75rem]:grid-cols-7'

@@ -10,10 +10,11 @@ import {
   type BarAction,
   type BarSurface,
 } from '@/entities/settings'
-import { cn, useSortableList, useSortableItem } from '@/shared/lib'
+import { cn, useSortableItem } from '@piano/ui/lib'
+import { useSortableList } from '@/shared/lib'
 import { BAR_ICONS } from '../model/bar-icons'
 import { barWord } from '../model/bar-words'
-import { DragHandle, Group, placeIn, Row, useDragWords } from '@/shared/ui'
+import { DragHandle, Group, placeIn, Row, useDragWords } from '@piano/ui'
 
 function EditMark({
   kind,

@@ -1,7 +1,7 @@
 import { VolumeX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { BeatLevel } from '@/shared/lib/schedule'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 const FILL: Readonly<Record<BeatLevel, string>> = {
   downbeat: 'scale-y-100',

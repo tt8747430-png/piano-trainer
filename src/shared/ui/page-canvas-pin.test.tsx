@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { MagicMargin } from './MagicMargin'
 import { PageCanvas } from './PageCanvas'
-import { elementIn, SLOT_HOOK } from '@/shared/lib'
+import { elementIn, SLOT_HOOK } from '@piano/ui/lib'
 import { useRef } from 'react'
 
 function Strip() {

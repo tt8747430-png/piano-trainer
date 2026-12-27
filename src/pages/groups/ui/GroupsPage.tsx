@@ -3,17 +3,10 @@ import { Link2, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { groupTile, NewGroupSheet, useGroupsData } from '@/features/share'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import {
-  BackButton,
-  Group,
-  type MenuAction,
-  NewMenu,
-  RoundButton,
-  Row,
-  ScreenHeader,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { BackButton, ScreenHeader } from '@/shared/ui'
+import { Group, type MenuAction, NewMenu, RoundButton, Row } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { useSharer } from '../model/use-sharer'
 import { GroupsState } from './GroupsState'
 import { JoinLinkSheet } from './JoinLinkSheet'

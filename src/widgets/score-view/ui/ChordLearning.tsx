@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DIAGRAM_KEYS, type DiagramChord, LiveKeyboard } from '@/features/playback'
 import { useServices } from '@/shared/lib/services'
-import { InfoTip } from '@/shared/ui'
+import { InfoTip } from '@piano/ui'
 import { holdsChord } from '../model/holds-chord'
 import { useHandKeys } from '../model/use-hand-keys'
 

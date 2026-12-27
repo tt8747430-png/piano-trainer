@@ -1,10 +1,11 @@
 import { memo, useId, type PointerEvent } from 'react'
-import { BLACK_HEIGHT, cn, type KeyGeometry } from '@/shared/lib'
+import { BLACK_HEIGHT, type KeyGeometry } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { Midi } from '@/shared/lib/music'
-import { Glyph } from '../Glyph'
+import { Glyph } from '@piano/ui'
 import { ROLE_BG } from '../role-classes'
 import { sameLook, type KeyFill, type KeyLook } from './key-look'
-import { MIDI_HOOK } from '../dom-hooks'
+import { MIDI_HOOK } from '@piano/ui'
 
 const LABEL_INK = 'text-on-role'
 

@@ -9,9 +9,10 @@ import {
   useEditorKeys,
 } from '@/features/edit-score'
 import { selectKeyboard, useSettings } from '@/entities/settings'
-import { cn, hasFinePointer } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { hasFinePointer } from '@/shared/lib'
 import { midi, rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'
-import { AREA_HOOK } from '@/shared/ui'
+import { AREA_HOOK } from '@piano/ui'
 
 const MIDDLE: KeyRange = { from: midi(48), to: midi(72) }
 

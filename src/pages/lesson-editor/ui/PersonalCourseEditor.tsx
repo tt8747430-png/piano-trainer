@@ -1,12 +1,5 @@
-import {
-  type CoverLook,
-  PanelPopover,
-  type EditAction,
-  Properties,
-  PropertyRow,
-  type AddGroup,
-  type DocRow,
-} from '@/shared/ui'
+import { type CoverLook, type EditAction, Properties, PropertyRow } from '@/shared/ui'
+import { PanelPopover, type AddGroup, type DocRow } from '@piano/ui'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronDown, Book } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -18,7 +11,7 @@ import type { LocalText } from '@/shared/i18n'
 import { LookFields } from '@/features/manage-items'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import { LocalScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 

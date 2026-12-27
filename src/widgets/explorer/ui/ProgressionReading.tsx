@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useScaleKindName } from '@/shared/i18n'
 import { CHURCH_MODES, type ChurchMode } from '@/shared/lib/music'
-import { Picker, Labelled } from '@/shared/ui'
+import { Picker, Labelled } from '@piano/ui'
 import type { ProgressionsView } from '../model/progressions-view'
 
 type ModeChoice = 'key' | ChurchMode

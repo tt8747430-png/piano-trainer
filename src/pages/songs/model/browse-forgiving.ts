@@ -1,5 +1,5 @@
 import type { PublicLibrary } from '@/shared/api/public-library'
-import { queryMatcher } from '@/shared/lib'
+import { queryMatcher } from '@piano/ui/lib'
 
 export async function browseForgiving(
   library: Pick<PublicLibrary, 'browse'>,

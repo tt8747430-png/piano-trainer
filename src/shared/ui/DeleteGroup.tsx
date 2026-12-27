@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ConfirmDialog } from './ConfirmDialog'
-import { Group } from './Group'
-import { Row } from './Row'
+import { ConfirmDialog } from '@piano/ui'
+import { Group } from '@piano/ui'
+import { Row } from '@piano/ui'
 
 export interface DeleteConfirm {
   readonly title: string

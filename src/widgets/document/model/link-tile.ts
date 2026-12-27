@@ -2,7 +2,8 @@ import { CirclePlay, Layers, type LucideIcon } from 'lucide-react'
 import type { LessonLink } from '@/entities/lesson'
 import { pieceById } from '@/entities/piece'
 import { STEP_PAINT } from '@/entities/step'
-import { PAGE_TILES, type Paint } from '@/shared/ui'
+import { PAGE_TILES } from '@/shared/ui'
+import { type Paint } from '@piano/ui'
 
 export function linkTile(target: LessonLink): { icon: LucideIcon; paint: Paint } {
   switch (target.opens) {

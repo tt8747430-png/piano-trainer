@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ProgressBar } from '@/shared/ui'
+import { ProgressBar } from '@piano/ui'
 
 export function RunStatus({
   place,

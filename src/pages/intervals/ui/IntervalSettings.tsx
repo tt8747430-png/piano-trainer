@@ -7,7 +7,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setIntervals } from '@/features/preferences'
-import { Group, Choice } from '@/shared/ui'
+import { Group, Choice } from '@piano/ui'
 
 export function IntervalSettings() {
   const { t } = useTranslation('practice')

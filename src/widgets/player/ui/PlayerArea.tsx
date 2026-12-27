@@ -1,7 +1,7 @@
 import { use, type ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { ChromeShownContext } from '../model/chrome-shown'
-import { AREA_HOOK, type ScreenArea } from '@/shared/ui'
+import { AREA_HOOK, type ScreenArea } from '@piano/ui'
 
 type PlayerAreaName = Extract<ScreenArea, 'keys' | 'sheet' | 'status' | 'dock' | 'transport'>
 

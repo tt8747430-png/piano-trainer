@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { useSync } from '@/shared/lib/account'
-import { Row } from '@/shared/ui'
+import { Row } from '@piano/ui'
 
 export function SyncNowRow() {
   const { t } = useTranslation(['settings', 'account'])

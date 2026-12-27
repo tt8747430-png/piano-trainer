@@ -2,8 +2,8 @@ import { type FormEvent, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GROUP_NAME_MAX, type LearnerGroup } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { MakeSheet, NameField, Problem } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { MakeSheet, NameField, Problem } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 export function NewGroupSheet({
   open,

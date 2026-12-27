@@ -1,7 +1,7 @@
 import { ChevronLeft, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useUp } from '@/shared/lib'
-import { RoundButton } from './RoundButton'
+import { RoundButton } from '@piano/ui'
 
 export function BackButton({
   label,

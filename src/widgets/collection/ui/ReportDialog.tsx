@@ -5,7 +5,7 @@ import type { ReportReason } from '@/shared/api/public-library'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { ButtonLink, Choice } from '@/shared/ui'
+import { ButtonLink, Choice } from '@piano/ui'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -14,9 +14,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/shared/ui/primitives/alert-dialog'
-import { Button } from '@/shared/ui/primitives/button'
-import { Textarea } from '@/shared/ui/primitives/textarea'
+} from '@piano/ui/primitives/alert-dialog'
+import { Button } from '@piano/ui/primitives/button'
+import { Textarea } from '@piano/ui/primitives/textarea'
 
 const REASONS = [
   'not-theirs',

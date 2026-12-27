@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { useScaleName } from '@/shared/i18n'
 import { noteParam, type ScaleHolding } from '@/shared/lib/music'
-import { PAGE_TILES, Row } from '@/shared/ui'
+import { PAGE_TILES } from '@/shared/ui'
+import { Row } from '@piano/ui'
 
 export function FinderScales({ scales }: { scales: readonly ScaleHolding[] }) {
   const scaleName = useScaleName()

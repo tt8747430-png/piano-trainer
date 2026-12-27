@@ -1,6 +1,6 @@
 import { IncipitStaff, type Entry } from '@/entities/piece/@x/library'
-import { cn } from '@/shared/lib'
-import { TileMark } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { TileMark } from '@piano/ui'
 import { useLibrary } from '../model/context'
 import { COVER_PICTURE_ICONS } from './cover-pictures'
 

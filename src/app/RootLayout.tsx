@@ -8,9 +8,9 @@ import {
   dropStrayPresses,
   startKeyboardReveal,
   startKeyboardViewport,
-  useRootSize,
 } from '@/shared/lib'
-import { HoverTips } from '@/shared/ui'
+import { useRootSize } from '@piano/ui/lib'
+import { HoverTips } from '@piano/ui'
 import { AppUpdateProvider, createAppUpdate } from '@/shared/lib/app-update'
 import { DeletionGate } from './deletion-gate/DeletionGate'
 import { LearnerViewNotice } from './learner-view/LearnerViewNotice'

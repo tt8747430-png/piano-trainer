@@ -3,8 +3,8 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { Check, FileUp, MoreHorizontal, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
-import { ActionMenu, Group, NewSheet, Row } from '@/shared/ui'
+import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { ActionMenu, Group, NewSheet, Row } from '@piano/ui'
 
 export interface VersionRow {
   readonly id: string

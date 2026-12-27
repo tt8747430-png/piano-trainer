@@ -1,7 +1,6 @@
-import type { ReactElement, ReactNode } from 'react'
-import { cn } from '@/shared/lib'
-
-export type PagePicture = (props: { className?: string }) => ReactElement
+import type { ReactNode } from 'react'
+import { cn } from '@piano/ui/lib'
+import type { TilePicture } from '@piano/ui'
 
 const INK = 'fill-foreground'
 const LINE = 'stroke-foreground'
@@ -15,7 +14,7 @@ function Frame({ className, children }: { className?: string; children: ReactNod
   )
 }
 
-export const KeysPicture: PagePicture = ({ className }) => (
+export const KeysPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 1, 2, 3, 4, 5, 6].map((i) => (
       <rect
@@ -34,7 +33,7 @@ export const KeysPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const StaffPicture: PagePicture = ({ className }) => (
+export const StaffPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 1, 2, 3, 4].map((i) => (
       <path key={i} d={`M6 ${14 + i * 4}H38`} strokeWidth={0.7} className={LINE} />
@@ -45,7 +44,7 @@ export const StaffPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const ArcPicture: PagePicture = ({ className }) => (
+export const ArcPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     <ellipse cx={13} cy={30} rx={3} ry={2.3} className={INK} />
     <ellipse cx={31} cy={18} rx={3} ry={2.3} className={INK} />
@@ -53,7 +52,7 @@ export const ArcPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const RomanPicture: PagePicture = ({ className }) => (
+export const RomanPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     {(
       [
@@ -77,7 +76,7 @@ export const RomanPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const RollPicture: PagePicture = ({ className }) => (
+export const RollPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 1, 2, 3].map((i) => (
       <rect
@@ -94,7 +93,7 @@ export const RollPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const DrillPicture: PagePicture = ({ className }) => (
+export const DrillPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 2, 3, 4, 5, 4, 3, 2].map((step, i) => (
       <ellipse key={i} cx={8 + i * 4.4} cy={30 - step * 2.4} rx={1.8} ry={1.4} className={INK} />
@@ -103,7 +102,7 @@ export const DrillPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const SixDimPicture: PagePicture = ({ className }) => (
+export const SixDimPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     <text
       x={22}
@@ -118,7 +117,7 @@ export const SixDimPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const SwingPicture: PagePicture = ({ className }) => (
+export const SwingPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     {(
       [
@@ -154,7 +153,7 @@ export const SwingPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const ChartPicture: PagePicture = ({ className }) => (
+export const ChartPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 1, 2, 3, 4, 5].map((i) => (
       <rect
@@ -170,7 +169,7 @@ export const ChartPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const MetroPicture: PagePicture = ({ className }) => (
+export const MetroPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     <path
       d="M15 34 19 10h6l4 24z"
@@ -183,7 +182,7 @@ export const MetroPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const NeedlePicture: PagePicture = ({ className }) => (
+export const NeedlePicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     <path d="M9 30A14 14 0 0 1 35 30" fill="none" strokeWidth={1.4} className={LINE} />
     <path d="M22 31 25 15" strokeWidth={2} strokeLinecap="round" className="stroke-(--p-copper)" />
@@ -191,7 +190,7 @@ export const NeedlePicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const LensPicture: PagePicture = ({ className }) => (
+export const LensPicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 1, 2, 3, 4, 5].map((i) => (
       <rect key={i} x={7 + i * 5} y={20} width={4.6} height={16} rx={1} className={WHITE} />
@@ -203,7 +202,7 @@ export const LensPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-export const CirclePicture: PagePicture = ({ className }) => (
+export const CirclePicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     <circle cx={22} cy={22} r={14} strokeWidth={1.2} className={cn('fill-card', LINE)} />
     <circle cx={22} cy={22} r={7} fill="none" strokeWidth={0.8} className={LINE} />

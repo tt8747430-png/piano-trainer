@@ -1,4 +1,5 @@
-import { COVER_PAINTS, type CoverLook, MakeSheet, NameField } from '@/shared/ui'
+import { COVER_PAINTS, type CoverLook } from '@/shared/ui'
+import { MakeSheet, NameField } from '@piano/ui'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -9,7 +10,7 @@ import {
   type CollectionId,
 } from '@/entities/library'
 import { nextName } from '@/shared/lib'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 
 export interface PlaylistSheetTarget {
   readonly kind: 'new'

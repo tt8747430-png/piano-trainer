@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
 import { startFocusReveal } from './focus-reveal'
-import { SLOT_HOOK } from './dom-hooks'
+import { SLOT_HOOK } from '@piano/ui/lib'
 
 let stop: () => void
 beforeEach(() => {

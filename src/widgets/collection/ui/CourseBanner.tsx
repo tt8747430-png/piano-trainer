@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 const NOTES = [0, 1, 2, 3, 4, 5, 6] as const
 const LINES_REACH = 2000

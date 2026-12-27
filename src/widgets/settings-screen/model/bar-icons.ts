@@ -1,6 +1,6 @@
 import { Archive, FolderInput, Heart, Pencil, Trash2, Upload, type LucideIcon } from 'lucide-react'
 import type { BarAction } from '@/entities/settings'
-import type { Paint } from '@/shared/ui'
+import type { Paint } from '@piano/ui'
 
 export const BAR_ICONS: Readonly<Record<BarAction, LucideIcon>> = {
   favourite: Heart,

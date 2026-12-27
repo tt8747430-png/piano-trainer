@@ -1,7 +1,7 @@
 import { Children, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SWING_FEELS, type SwingFeel } from '@/shared/lib/schedule'
-import { Group, Labelled, Choice } from '@/shared/ui'
+import { Group, Labelled, Choice } from '@piano/ui'
 import { SwingPicture } from './SwingPicture'
 
 function SwingField({ swing, onSwing }: { swing: SwingFeel; onSwing: (feel: SwingFeel) => void }) {

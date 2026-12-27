@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { localText, useLocale, type LocalText } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { BlockStyle } from '@/shared/lib/style'
 import { StyledBlock } from './LessonBlock'
 import { LessonText } from './LessonText'

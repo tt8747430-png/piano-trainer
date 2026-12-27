@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { isDegreePiece, musicOf, useSongsRepository, type Piece } from '@/entities/piece'
 import { useRecordingsStoreApi } from '@/entities/recording'
 import { useTakesStoreApi } from '@/entities/take'
-import { sayUndo } from '@/shared/ui'
+import { sayUndo } from '@piano/ui'
 import { deleteSong } from './delete-song'
 
 export function useDuplicateSong(piece: Piece | undefined, title: string): (() => void) | null {

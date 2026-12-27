@@ -14,7 +14,7 @@ import {
   type ScaleKind,
   type SpelledNote,
 } from '@/shared/lib/music'
-import { Group, PlayTile, Row } from '@/shared/ui'
+import { Group, PlayTile, Row } from '@piano/ui'
 
 const jamKey = (root: SpelledNote, kind: ScaleKind): Key | null =>
   kind === 'major' || kind === 'natural' ? { tonic: root, minor: kind === 'natural' } : null

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cn, SLOT_HOOK } from '@/shared/lib'
+import { cn, SLOT_HOOK } from '@piano/ui/lib'
 import { ExitFocus, usePageHeading } from '@/shared/ui'
 
 export const PLACE_COLUMN = 'px-[calc(3.5rem-var(--gutter))]'

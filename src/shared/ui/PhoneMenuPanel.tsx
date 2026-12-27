@@ -1,7 +1,7 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { ArrowRight, type LucideIcon } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from './primitives/popover'
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@piano/ui/primitives/popover'
 
 export function PhoneMenuRow({
   icon: Icon,

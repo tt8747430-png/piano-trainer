@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { printedSymbol, type FoundChord, type Midi } from '@/shared/lib/music'
-import { Group } from '@/shared/ui'
+import { Group } from '@piano/ui'
 import { readingAt, toneOfKey, type Finding } from '../model/finding'
 import { chordLabel, useChordAbout } from './use-chord-about'
 

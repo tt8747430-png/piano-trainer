@@ -1,6 +1,6 @@
 import { cloneElement, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActionMenu } from '@/shared/ui'
+import { ActionMenu } from '@piano/ui'
 import type { Printed, PrintedSign } from '../model/printed'
 import { useOpenCategory } from '../model/use-open-category'
 import { SectionMenu } from './SectionMenu'

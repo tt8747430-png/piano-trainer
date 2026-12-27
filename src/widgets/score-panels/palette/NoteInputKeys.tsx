@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { Sep } from '@/features/edit-score'
 import { GridMenu } from './GridMenu'
 import {

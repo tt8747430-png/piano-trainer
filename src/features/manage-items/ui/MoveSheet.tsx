@@ -14,8 +14,9 @@ import {
   type LibraryLayout,
   type ShelvedPlaylist,
 } from '@/entities/library'
-import { cn, elementsIn, hasFinePointer, queryMatcher } from '@/shared/lib'
-import { HeldHeight, say, SearchField, Sheet, SheetContent } from '@/shared/ui'
+import { cn, elementsIn, queryMatcher } from '@piano/ui/lib'
+import { hasFinePointer } from '@/shared/lib'
+import { HeldHeight, say, SearchField, Sheet, SheetContent } from '@piano/ui'
 import type { Moving } from '../move-to'
 import { PlaylistSheet } from './PlaylistSheet'
 import { useLibraryActs } from './use-library-acts'

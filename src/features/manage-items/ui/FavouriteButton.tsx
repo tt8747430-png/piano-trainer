@@ -1,7 +1,8 @@
 import { Heart } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { NameHeart, RoundButton } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { NameHeart } from '@/shared/ui'
+import { RoundButton } from '@piano/ui'
 import type { ShownFavourites } from '../model/favourites'
 
 export function FavouriteButton<T>({

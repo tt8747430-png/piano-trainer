@@ -2,15 +2,16 @@ import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronsUpDown, LogIn, LogOut, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type AppPlace, cn, isAtOrUnder, OPEN_PLAINLY } from '@/shared/lib'
+import { type AppPlace, isAtOrUnder, OPEN_PLAINLY } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
-import { Avatar, ButtonLink, ConfirmDialog } from '@/shared/ui'
+import { Avatar, ButtonLink, ConfirmDialog } from '@piano/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/shared/ui/primitives/dropdown-menu'
+} from '@piano/ui/primitives/dropdown-menu'
 import { Tipped } from './Tipped'
 
 const ITEM = 'min-h-10 pointer-coarse:min-h-11 gap-3 px-4 text-subhead'

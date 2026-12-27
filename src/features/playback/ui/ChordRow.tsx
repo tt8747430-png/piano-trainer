@@ -23,25 +23,21 @@ import {
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { useElementSize } from '@/shared/lib'
+import { FloatingActions, KeysIcon, PlayButton, PlayTile, Row } from '@piano/ui'
 import {
-  FloatingActions,
   FloatingPiece,
   FloatingPieceLink,
   FloatingPieces,
   FloatingPlaySplit,
-  KeysIcon,
-  PlayButton,
   PlayLabel,
-  PlayTile,
   RoleLegend,
   RoleTile,
   RoleTiles,
-  Row,
   type ShownKeys,
   unmarked,
   usePlayKey,
 } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import type { RowChord } from '../model/chord-row'
 import { chordsMusic } from '../model/chords-music'
 import { BARS_A_LINE, STAFF_TEMPO, staffLines } from '../model/staff-lines'

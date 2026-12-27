@@ -30,7 +30,7 @@ Enforces an opinionated UI baseline to prevent AI-generated interface slop.
 - MUST add an `aria-label` to icon-only buttons
 - NEVER rebuild keyboard or focus behavior by hand unless explicitly requested
 
-> **In this repo:** the kit is shadcn (`base-nova`, on Base UI) in `src/shared/ui/primitives`; add a primitive through the `shadcn` skill, not straight from Base UI. An icon-only button's `aria-label` also feeds `HoverTips`.
+> **In this repo:** the kit is shadcn (`base-nova`, on Base UI) in `packages/ui/src/primitives`; add a primitive through the `shadcn` skill, not straight from Base UI. An icon-only button's `aria-label` also feeds `HoverTips`.
 
 ## Interaction
 

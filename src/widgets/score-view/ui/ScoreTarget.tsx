@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { TargetBox } from '../model/target-box'
 
 export function ScoreTarget({

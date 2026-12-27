@@ -5,9 +5,10 @@ import { catalogPatterns, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useLocale, useScaleKindName } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@/shared/lib/music'
-import { Picker, InfoTip, KeyPicker, NotePicker, Row } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
-import { Input } from '@/shared/ui/primitives/input'
+import { Picker, InfoTip, Row } from '@piano/ui'
+import { KeyPicker, NotePicker } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { Input } from '@piano/ui/primitives/input'
 import type { HeardBlock } from '../model/listen-sounds'
 
 type Voicings = Extract<LessonBlock, { kind: 'voicings' }>

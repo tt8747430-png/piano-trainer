@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Group } from '@/shared/ui'
+import { Group } from '@piano/ui'
 import { EDITING_PARTS, HEARING_PARTS, SHEET_PARTS, type SheetPart } from '../model/score-parts'
 import { useEditingView } from '../model/layout-context'
 import { LetterKeys } from './LetterKeys'

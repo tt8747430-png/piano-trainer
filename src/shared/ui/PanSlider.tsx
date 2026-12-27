@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Slider, SliderLabel } from './primitives/slider'
+import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 
 const PAN_REACH = 100
 const PAN_STEP = 10

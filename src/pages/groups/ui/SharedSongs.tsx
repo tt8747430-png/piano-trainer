@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { entryTitles, pieceKey, useRepertoire, type Entry } from '@/entities/piece'
 import { songLinkData, type SharedEntry } from '@/features/share'
 import { useLocale } from '@/shared/i18n'
-import { LAPTOP, queryMatcher, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, queryMatcher, useMediaQuery } from '@piano/ui/lib'
 import { keyShown, parseKey } from '@/shared/lib/music'
-import { Group, Row, type RowAction, Said, SearchField } from '@/shared/ui'
+import { Group, Row, type RowAction, Said, SearchField } from '@piano/ui'
 import { SongTable } from '@/widgets/collection'
 
 const SEARCHED_FROM = 10

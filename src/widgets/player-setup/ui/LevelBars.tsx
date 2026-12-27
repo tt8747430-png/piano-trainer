@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { stageRank, type Stage } from '@/entities/step'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 const BARS = ['h-1.5', 'h-2.25', 'h-3'] as const
 

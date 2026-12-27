@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
 import { printedBarNumber, type BarMarks } from '@/shared/lib/music'
-import { Group, Row } from '@/shared/ui'
+import { Group, Row } from '@piano/ui'
 import type { SectionLessons } from '../model/section-lessons'
 import { SectionLink } from './SectionLink'
 

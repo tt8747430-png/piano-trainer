@@ -61,7 +61,8 @@ import {
   type EditSearch,
 } from '@/features/edit-score'
 import { useLocale, useListFormat } from '@/shared/i18n'
-import { cn, flipped } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { flipped } from '@/shared/lib'
 import {
   fontFamily,
   pageTextOf,
@@ -114,13 +115,13 @@ import {
   type ChordPrint,
   type NoteVoice,
 } from '@/shared/lib/music'
-import { Checkbox } from '@/shared/ui/primitives/checkbox'
+import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@/shared/lib/arrangement'
-import { Choice, Picker, PickerList, Group, Row, sayUndo, Stepper } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
-import { Input } from '@/shared/ui/primitives/input'
-import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
-import { Switch } from '@/shared/ui/primitives/switch'
+import { Choice, Picker, PickerList, Group, Row, sayUndo, Stepper } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { Input } from '@piano/ui/primitives/input'
+import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
+import { Switch } from '@piano/ui/primitives/switch'
 
 const printedChords = (print: ChordPrint): string[] => [
   `C${print.majorSeventh}7`,

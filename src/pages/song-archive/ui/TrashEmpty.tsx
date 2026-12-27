@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Said } from '@/shared/ui'
+import { Said } from '@piano/ui'
 
 export function TrashEmpty() {
   const { t } = useTranslation('songs')

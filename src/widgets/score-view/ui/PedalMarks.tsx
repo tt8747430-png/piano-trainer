@@ -1,7 +1,7 @@
 import type { Performance } from '@/shared/lib/arrangement'
 import { pedalId } from '@/shared/lib/notation'
 import { pedalSpanAt } from '@/shared/lib/schedule'
-import { SLOT_HOOK } from '@/shared/lib'
+import { SLOT_HOOK } from '@piano/ui/lib'
 
 export function PedalMarks({
   performance,

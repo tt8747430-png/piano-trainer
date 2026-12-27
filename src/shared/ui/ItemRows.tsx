@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Group } from './Group'
-import { Row } from './Row'
-import { NewSheet } from './NewSheet'
-import { say } from './say'
+import { Group } from '@piano/ui'
+import { Row } from '@piano/ui'
+import { NewSheet } from '@piano/ui'
+import { say } from '@piano/ui'
 
 export function ItemRows({
   title,

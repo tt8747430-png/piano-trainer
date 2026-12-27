@@ -9,7 +9,7 @@ import {
   meterSymbol,
   type Meter,
 } from '@/shared/lib/music'
-import { Choice } from '../Choice'
+import { Choice } from '@piano/ui'
 import { TimeSignatureSign } from '../smufl'
 import { PickerCell, TileGrid } from './PickerGrid'
 import { StaffWheel } from './StaffWheel'

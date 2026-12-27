@@ -1,7 +1,7 @@
 import { History } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { comboKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { cn } from '@piano/ui/lib'
+import { comboKeys, useShortcutsPlatform } from '@piano/ui/lib'
 import { RECALL_COMBO } from './recall-combo'
 
 export interface BandRecord {

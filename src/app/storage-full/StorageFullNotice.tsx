@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { onSavesHeld } from '@/shared/lib'
-import { ButtonLink, Notice } from '@/shared/ui'
+import { ButtonLink, Notice } from '@piano/ui'
 
 export function StorageFullNotice() {
   const { t } = useTranslation('common')

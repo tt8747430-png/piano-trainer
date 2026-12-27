@@ -1,10 +1,10 @@
-import { Spinner } from '@/shared/ui'
+import { Spinner } from '@piano/ui/primitives/spinner'
 import { Link, useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { takeSignInReturn } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { buttonVariants } from '@/shared/ui/primitives/button'
+import { buttonVariants } from '@piano/ui/primitives/button'
 import { AccountScreen } from './AccountScreen'
 
 export function AuthCallbackPage() {

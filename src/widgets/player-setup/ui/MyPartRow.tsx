@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { playersOf, usePlayerNames, type LaidOut, type PlayerId } from '@/entities/piece'
-import { Picker, Row } from '@/shared/ui'
+import { Picker, Row } from '@piano/ui'
 import { besidePiano, PIANO } from '../model/my-part'
 
 const NONE = 'none'

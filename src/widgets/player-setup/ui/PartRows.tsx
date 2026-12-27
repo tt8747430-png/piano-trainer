@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { Group, Row } from '@/shared/ui'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { Group, Row } from '@piano/ui'
 
 export function PartRow({
   label,

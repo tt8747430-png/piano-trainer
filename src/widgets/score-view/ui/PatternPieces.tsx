@@ -2,8 +2,8 @@ import { Repeat } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayback } from '@/shared/lib/services'
+import { FloatingActions } from '@piano/ui'
 import {
-  FloatingActions,
   FloatingPiece,
   FloatingPieces,
   FloatingPlaySplit,

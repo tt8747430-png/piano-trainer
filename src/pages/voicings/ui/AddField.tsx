@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/shared/ui/primitives/button'
-import { Input } from '@/shared/ui/primitives/input'
+import { Button } from '@piano/ui/primitives/button'
+import { Input } from '@piano/ui/primitives/input'
 
 export function AddField({ label, onAdd }: { label: string; onAdd: (name: string) => void }) {
   const { t } = useTranslation('practice')

@@ -19,17 +19,19 @@ import { usePlayback } from '@/shared/lib/services'
 import {
   ActionMenu,
   FloatingActions,
-  FloatingPiece,
-  FloatingPieces,
-  FloatingPlaySplit,
   Group,
   Choice,
-  HandsPicture,
   Picker,
   Row,
   Sheet,
   SheetContent,
   Stepper,
+} from '@piano/ui'
+import {
+  FloatingPiece,
+  FloatingPieces,
+  FloatingPlaySplit,
+  HandsPicture,
   usePlayKey,
 } from '@/shared/ui'
 import { keyOfScale } from '../model/scale-key'

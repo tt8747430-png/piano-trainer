@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { UnitNote } from '../unit-note'
 import { TEMPO_TERMS, type TempoUnit } from '@/shared/lib/music'
 import { useServices } from '@/shared/lib/services'
-import { Button } from '../primitives/button'
-import { Input } from '../primitives/input'
-import { NumberEntry } from '../NumberEntry'
-import { Picker } from '../Picker'
+import { Button } from '@piano/ui/primitives/button'
+import { Input } from '@piano/ui/primitives/input'
+import { NumberEntry } from '@piano/ui'
+import { Picker } from '@piano/ui'
 
 const TEMPO_TEXTS = TEMPO_TERMS.filter((term) => term.ladder).map((term) => term.text)
 

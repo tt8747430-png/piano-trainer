@@ -2,12 +2,13 @@ import { ChevronDown, Repeat, X } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
 import { type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useUp } from '@/shared/lib'
-import { keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
+import { cn } from '@piano/ui/lib'
+import { useUp } from '@/shared/lib'
+import { keyHint, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
 import { MetronomeIcon } from './icons/MetronomeIcon'
-import { ControlsPanel } from './ControlsPanel'
+import { ControlsPanel } from '@piano/ui'
 import { useModeTabs, type ScoreMode } from './mode-tabs'
-import { Toolbar, ToolbarItem } from './Toolbar'
+import { Toolbar, ToolbarItem } from '@piano/ui'
 
 export const COARSE_REACH =
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-0.5 pointer-coarse:before:content-['']"

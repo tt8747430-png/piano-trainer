@@ -1,6 +1,6 @@
 import { isRecord } from '@/shared/lib'
 import { answered, committed } from '@/shared/lib/indexed-db'
-import { isContentKind, type ContentKind } from './port'
+import { isContentKind, type ContentKind } from './content-kind'
 
 export interface ContentItem {
   readonly kind: ContentKind

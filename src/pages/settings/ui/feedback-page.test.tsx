@@ -13,7 +13,7 @@ import { allLocalesReady } from '@/shared/i18n'
 import { UpProvider } from '@/shared/lib'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import { createErrorReports, ErrorReportsProvider } from '@/shared/lib/error-reports'
-import { Toaster } from '@/shared/ui'
+import { Toaster } from '@piano/ui'
 import { FeedbackPage } from './FeedbackPage'
 
 await allLocalesReady()

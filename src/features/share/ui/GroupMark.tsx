@@ -1,6 +1,6 @@
 import { groupTile } from './group-tile'
-import { cn } from '@/shared/lib'
-import { PAINT } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { PAINT } from '@piano/ui'
 
 export function GroupMark({
   look,

@@ -26,7 +26,8 @@ import {
   type Midi,
   type PitchClass,
 } from '@/shared/lib/music'
-import { confirm, Labelled, NewSheet, RootGrid, say } from '@/shared/ui'
+import { confirm, Labelled, NewSheet, say } from '@piano/ui'
+import { RootGrid } from '@/shared/ui'
 import { NoteTiles } from './NoteTiles'
 
 interface Draft {

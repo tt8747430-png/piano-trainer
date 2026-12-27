@@ -7,7 +7,7 @@ import {
   useVoicingsStoreApi,
 } from '@/entities/voicing-library'
 import { tagVoicings } from '@/features/manage-voicings'
-import { Group, MakeSheet, Row } from '@/shared/ui'
+import { Group, MakeSheet, Row } from '@piano/ui'
 import { AddField } from './AddField'
 
 export function TagsSheet({

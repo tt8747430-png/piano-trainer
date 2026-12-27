@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GRIP_HOOK } from '@/shared/lib'
+import { GRIP_HOOK } from '@piano/ui/lib'
 import type { Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import { spaceOf, xAtTick, type ScoreLayout } from '@/shared/ui/score'

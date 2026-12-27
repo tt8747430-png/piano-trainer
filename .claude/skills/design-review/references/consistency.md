@@ -12,7 +12,7 @@ Each finding says which one it is against:
 - **The canvas's own:** the kit's constants and helpers (`piano-data/design/canvas/kit/parts.py`: `GROUP`, `BSHEET`,
   `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`; `kit/tokens.py`: `PAGE`, `SHEET`, `INK`, `SOFT`, `FILL`,
   `LINE`, `LINK`, `ACCENT`, `SHADOW`), and what the area's boards do consistently.
-- **The app's:** `src/styles/tokens.json` (which writes `tokens.css`) and `theme.css`, the kit in `src/shared/ui`, and the values in `piano-ui`.
+- **The app's:** `packages/tokens/tokens.json` (which writes `tokens.css`) and `theme.css`, the kit in `packages/ui`, and the values in `piano-ui`.
 
 A canvas may leave the app's system on purpose (the ideal design was asked for). Then canvas against app is
 "cannot verify" until the port maps each value to a token; never a violation.

@@ -3,7 +3,7 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MusicView } from '@/entities/settings'
-import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 
 const THUMBS: Record<MusicView, ReactNode> = {
   sheet: (

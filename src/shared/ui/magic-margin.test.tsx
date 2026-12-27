@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { elementIn, elementsIn, SLOT_HOOK } from '@/shared/lib'
+import { elementIn, elementsIn, SLOT_HOOK } from '@piano/ui/lib'
 import { MagicMargin } from './MagicMargin'
 
 const BARS = [0, 1, 2, 3]

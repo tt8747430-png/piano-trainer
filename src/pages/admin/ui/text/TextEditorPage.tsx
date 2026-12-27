@@ -10,15 +10,17 @@ import {
   type TextKind,
 } from '@/shared/api/content-sources'
 import { localText, useLocale } from '@/shared/i18n'
-import { downloadFile, FILE_FORMATS, fileTitle, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import {
   catalogCounts,
   problemOfRefusal,
   sourceProblems,
   type SourceProblem,
 } from '@/shared/lib/content-source'
-import { BackButton, Choice, ConfirmDialog, MoreMenu, Said, say, ScreenHeader } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { BackButton, ScreenHeader } from '@/shared/ui'
+import { Choice, ConfirmDialog, MoreMenu, Said, say } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { NotSetUp } from '../NotSetUp'
 import type { LineGoal } from './SourceEditor'

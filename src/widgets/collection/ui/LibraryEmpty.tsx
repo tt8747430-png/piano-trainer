@@ -2,8 +2,8 @@ import { Heart, History, Inbox, ListFilter, SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { Said } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Said } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import {
   ALL,
   LIBRARY_FILTERS_OFF,

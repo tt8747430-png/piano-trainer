@@ -12,7 +12,8 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
-import { cn, useReadingSection } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { useReadingSection } from '@/shared/lib'
 import { questionAnswers } from '../model/lesson-question'
 import { Glossed, glossedTexts } from './glossary-words-context'
 import { LessonBlock, StyledBlock } from './LessonBlock'
@@ -25,8 +26,8 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+} from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 const sectionId = (index: number) => `section-${index + 1}`
 

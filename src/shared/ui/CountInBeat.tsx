@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { useClearsToast } from './use-clears-toast'
+import { useClearsToast } from '@piano/ui'
 
 export function CountInBeat({ count }: { count: number | null }) {
   const { t } = useTranslation('common')

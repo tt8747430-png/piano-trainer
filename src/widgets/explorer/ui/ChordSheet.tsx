@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { printedSymbol, type ChordFingers, type PlacedChord } from '@/shared/lib/music'
 import { notate } from '@/shared/lib/notation'
 import { chordBars } from '@/shared/lib/schedule'
-import { useMediaQuery } from '@/shared/lib/use-media-query'
+import { useMediaQuery } from '@piano/ui/lib'
 import { LazyScoreView } from '@/shared/ui'
-import { elementIn, elementsIn, LAPTOP } from '@/shared/lib'
+import { elementIn, elementsIn, LAPTOP } from '@piano/ui/lib'
 
 const LAPTOP_UNIT = 1.75
 const PHONE_UNIT = 1.5

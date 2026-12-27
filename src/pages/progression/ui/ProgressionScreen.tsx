@@ -12,7 +12,8 @@ import { FavouriteButton, usePracticeFavourites } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { pathTo, useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { BackButton, MoreMenu, RoundButton, RoundLink, sayUndo, ScreenHeader } from '@/shared/ui'
+import { BackButton, ScreenHeader } from '@/shared/ui'
+import { MoreMenu, RoundButton, RoundLink, sayUndo } from '@piano/ui'
 import { PianoButton, SettingsGear } from '@/widgets/collection'
 import {
   KeepProgressionSheet,

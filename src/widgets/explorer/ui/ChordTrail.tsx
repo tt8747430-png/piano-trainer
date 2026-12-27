@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
 import { pitchClass, printedSymbol, spellInKey, type Key, type Midi } from '@/shared/lib/music'
 import { keyListParam } from '@/shared/lib'
-import { Group } from '@/shared/ui'
+import { Group } from '@piano/ui'
 import { findChord, readingAt, type Finding } from '../model/finding'
 import { chordLabel, useChordAbout } from './use-chord-about'
 

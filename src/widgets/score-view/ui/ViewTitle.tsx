@@ -1,5 +1,6 @@
 import type { SheetHeader } from '@/entities/piece'
-import { AREA_HOOK, hasCredits, LINES_HEAD, SheetCredits, SheetTitle } from '@/shared/ui'
+import { AREA_HOOK } from '@piano/ui'
+import { hasCredits, LINES_HEAD, SheetCredits, SheetTitle } from '@/shared/ui'
 
 export function ViewTitle({
   title,

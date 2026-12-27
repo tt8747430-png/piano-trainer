@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { followsInversion, usePatternsRepository, requirePattern } from '@/entities/pattern'
 import { PROGRESSION_VOICINGS } from '@/entities/settings'
 import { localText, useLocale } from '@/shared/i18n'
-import { Picker, Group, Row } from '@/shared/ui'
+import { Picker, Group, Row } from '@piano/ui'
 import { useSetup } from './setup-context'
 import { SETUP_PAGE_HOOK } from './dom-hooks'
 

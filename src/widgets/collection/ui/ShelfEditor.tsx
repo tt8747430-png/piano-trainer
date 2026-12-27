@@ -6,9 +6,9 @@ import { courseById, courseShelves, type CourseOrder } from '@/entities/course'
 import { hasAbout, type About } from '@/entities/lesson'
 import { PublishWord, useCourseOrderDraft, NewCourseSheet, DraftGate } from '@/features/edit-score'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
-import { PAINT, RowGroups, type RowOrder } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { cn } from '@piano/ui/lib'
+import { PAINT, RowGroups, type RowOrder } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 export interface AboutEditing {
   readonly initial: About

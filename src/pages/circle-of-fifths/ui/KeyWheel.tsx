@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useKeyLabel, useKeyName } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { keySignature, signatureKey, type CircleRing, type Key } from '@/shared/lib/music'
 import {
   KEY_PLACES,

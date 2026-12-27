@@ -1,13 +1,18 @@
 import type { KnipConfig } from 'knip'
 
 export default {
-  entry: [
-    'scripts/**/*.mjs',
-    '.claude/**/*.mjs',
-    'src/app/content/snapshot.ts',
-    'src/app/content/content-json-schemas.ts',
-  ],
-  project: ['src/**/*.{ts,tsx,css}', 'scripts/**/*.mjs', '.claude/**/*.mjs', '*.ts'],
+  workspaces: {
+    '.': {
+      entry: [
+        'scripts/**/*.mjs',
+        '.claude/**/*.mjs',
+        'src/app/content/snapshot.ts',
+        'src/app/content/content-json-schemas.ts',
+      ],
+      project: ['src/**/*.{ts,tsx,css}', 'scripts/**/*.mjs', '.claude/**/*.mjs', '*.ts'],
+    },
+    'packages/*': { project: ['**/*.{ts,tsx,css}'] },
+  },
   ignore: ['supabase/functions/**'],
   ignoreBinaries: ['ffmpeg', 'ffprobe'],
   ignoreDependencies: ['@playwright/test'],

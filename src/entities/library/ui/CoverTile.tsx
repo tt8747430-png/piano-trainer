@@ -1,5 +1,6 @@
-import { type CoverLook, PAINT } from '@/shared/ui'
-import { cn } from '@/shared/lib'
+import { type CoverLook } from '@/shared/ui'
+import { PAINT } from '@piano/ui'
+import { cn } from '@piano/ui/lib'
 
 function Page({ x, y, turn }: { x: number; y: number; turn: number }) {
   return (

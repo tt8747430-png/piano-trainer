@@ -26,10 +26,10 @@ import { useFoldKeys } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
 import { songToShare, useShareSong } from '@/features/share'
 import { useExportItems, useSongFiles } from '@/features/files'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@/shared/lib/music'
-import type { MenuItem } from '@/shared/ui'
+import type { MenuItem } from '@piano/ui'
 import {
   fullLayout,
   playersOf,
@@ -47,7 +47,7 @@ import {
   type PhonePlace,
   type Popped,
 } from '@/widgets/player'
-import { useShortcuts } from '@/shared/lib/shortcuts'
+import { useShortcuts } from '@piano/ui/lib'
 import { useVersionName } from '@/widgets/player-setup'
 import { HistoryPill, useSongHistory } from '@/widgets/score-view'
 import type { EditorDraft } from '../model/editor-draft'

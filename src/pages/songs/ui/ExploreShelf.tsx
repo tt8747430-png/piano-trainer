@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { Group, HeadingAction } from '@/shared/ui'
+import { Group, HeadingAction } from '@piano/ui'
 import { PublicCover } from '@/features/share'
 import { useAuthorName } from '@/widgets/collection'
 import type { PublicEntry } from '@/shared/api/public-library'

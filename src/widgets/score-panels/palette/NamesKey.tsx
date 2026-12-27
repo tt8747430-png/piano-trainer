@@ -2,7 +2,7 @@ import { LetterText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { selectPaletteNames, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setPaletteNames } from '@/features/preferences'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 export function NamesKey({ className }: { className?: string }) {
   const { t } = useTranslation('editor')

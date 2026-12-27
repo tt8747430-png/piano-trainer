@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { useShortcuts } from '@/shared/lib/shortcuts'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { useShortcuts } from '@piano/ui/lib'
 import { OpenShortcutsContext } from './open-shortcuts'
 
 const ShortcutsPanel = lazy(() =>

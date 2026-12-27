@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 export type AnswerVerdict = 'right' | 'wrong' | 'shown'
 

@@ -2,8 +2,10 @@ import { ChevronDown, ChevronUp, Minus, Square } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ARRANGER_NUMBERS, MAINS, mainOf, SECTION } from '@/shared/lib/arrangement'
-import { cn } from '@/shared/lib'
-import { PlayGlyph, Toolbar, ToolbarItem } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { PlayGlyph } from '@/shared/ui'
+import { Toolbar } from '@piano/ui'
+import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import type { ArrangerPanel } from '../model/use-arranger-play'
 
 const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const

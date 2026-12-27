@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { LearnerGroup } from '@/shared/api/groups'
 import { type AppPath, shareLink } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
-import { Group, Row } from '@/shared/ui'
+import { Group, Row } from '@piano/ui'
 
 const JOIN_PATH: AppPath = '/songs/groups/join'
 

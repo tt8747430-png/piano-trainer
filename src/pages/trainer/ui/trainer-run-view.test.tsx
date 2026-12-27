@@ -13,7 +13,7 @@ import { checkPlan } from '@/features/trainer'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { ServicesProvider } from '@/shared/lib/services'
-import { FloatingHost } from '@/shared/ui'
+import { FloatingHost } from '@piano/ui'
 import '@/styles/index.css'
 import { TrainerRunView } from './TrainerRunView'
 

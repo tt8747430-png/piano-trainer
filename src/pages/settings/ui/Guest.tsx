@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { dateSaid } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { Avatar, Group, Row } from '@/shared/ui'
+import { Avatar, Group, Row } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
 export function Guest({ scheduled = null }: { scheduled?: string | null }) {

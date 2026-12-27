@@ -7,10 +7,9 @@ import { localText, useLocale } from '@/shared/i18n'
 import { useFold } from '@/features/preferences'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { midi } from '@/shared/lib/music'
+import { Group, Row } from '@piano/ui'
 import {
-  Group,
   PRACTICE_GROUPS,
-  Row,
   PRACTICE_PAGES,
   type PracticePageId,
   ScreenHeader,

@@ -1,5 +1,4 @@
 export { chordLabels, chordLabelWidth } from './chord-label'
-export { cn } from './cn'
 export {
   clockSaid,
   dateSaid,
@@ -19,7 +18,6 @@ export {
   readColour,
   type PartsParams,
 } from './chord-params'
-export { almostMatchesQuery, foldText, matchesQuery, queryMatcher, WORD_BREAK } from './fold-text'
 export { IN_PLACE } from './in-place'
 export { OPEN_PLAINLY } from './open-plainly'
 export { RECORDINGS_ONLY } from './recordings-only'
@@ -33,7 +31,6 @@ export {
   type SettingsWindowState,
 } from './open-settings'
 export { isOneOf } from './is-one-of'
-export { closestOf, elementIn, elementsIn } from './elements'
 export {
   CAMERA_ANGLES,
   CHORD_LABELS,
@@ -110,24 +107,6 @@ export { UpProvider } from './up-provider'
 export type { Up } from './up-context'
 export { useHiddenWhileReading } from './use-hidden-while-reading'
 export { hasFinePointer, hasTouch } from './pointers'
-export {
-  DARK_SCHEME,
-  LANDSCAPE_PHONE,
-  LOW_PHONE,
-  PAST_PHONE,
-  PHONE_UPRIGHT,
-  LAPTOP,
-  TABLET,
-  motionReduced,
-  REDUCED_MOTION,
-  ROOMY,
-  TWO_PANELS,
-  SHORT_WINDOW,
-  WIDE,
-  useMediaQuery,
-  LARGE_TEXT,
-  LOW_WINDOW,
-} from './use-media-query'
 export { useScrolled } from './use-scrolled'
 export { setFocusMode, useFocusMode } from './use-focus-mode'
 export { useWakeLock } from './use-wake-lock'
@@ -139,8 +118,6 @@ export { copyText, shareLink } from './share-link'
 export { useKeyboardHeight, useKeyboardTop } from './use-keyboard'
 export { barUnder } from './bar-under'
 export { isAt, isAtOrUnder, isUnder, pathTo, type AppPath, type AppPlace } from './app-path'
-export { dataHook, type DataHook } from './data-hook'
-export { BAR_HOOK, GRIP_HOOK, SLOT_HOOK, type HookedSlot } from './dom-hooks'
 export { keepInSight, scrollerOf } from './keep-in-sight'
 export { useElementSize } from './use-element-size'
 export { useStaysPut } from './use-stays-put'
@@ -161,10 +138,7 @@ export {
 } from './latency'
 export { useScrollMotion } from './use-scroll-motion'
 export { useNow } from './use-now'
-export { useRootSize } from './use-root-size'
-export { useListboxKeys } from './use-listbox-keys'
 export { usePresses } from './use-presses'
-export { followPointer } from './follow-pointer'
 export { followDrag, swallowClick, zoomOf } from './pointer-drag'
 export { useLatestCallback } from './use-latest-callback'
 export { useSetSearch, type QueryView } from './use-set-search'
@@ -172,11 +146,9 @@ export { useShownLocation } from './use-shown-location'
 export { inContentOrder, inListedOrder, mergeVisibleOrder } from './order'
 export { nameFrom } from './name-from'
 export { DROP_ANIMATION, useSortableList } from './use-sortable-list'
-export { useSortableItem } from './use-sortable-item'
 export { useShallowStable } from './use-shallow-stable'
 export { morph } from './morph'
 export { useOnline } from './use-online'
-
 export { breakSystems } from './system-breaks'
 export {
   PAGE,
@@ -204,15 +176,6 @@ export {
   glideAfter,
   GLIDE_REST_MS,
 } from './pan-zoom'
-export {
-  armedSide,
-  clampSwipeOffset,
-  dragFrame,
-  resolveSwipeRelease,
-  type SwipeGeometry,
-} from './gestures'
-export { useGestureHold } from './gesture-hold'
-export { doneTick, impact, stepTick } from './haptics'
 export { useLongPress } from './use-long-press'
 export { nextName } from './next-name'
 export { contentHash } from './content-hash'
@@ -220,7 +183,6 @@ export { plainText } from './plain-text'
 export { slug } from './slug'
 export { avatarOf } from './image'
 export { REST_MS, useRestingSave } from './use-resting-save'
-export { useDragSensors } from './use-drag-sensors'
 export { useLoaded, type Loaded } from './use-loaded'
 export { useEdgeScroll } from './use-edge-scroll'
 export { SearchPaletteContext, useSearchPalette, type SearchPaletteControl } from './search-palette'
@@ -228,6 +190,5 @@ export { readProgression, tonicMinor, typedSearch } from './typed-progression'
 export { unbroken } from './unbroken'
 export { createVisitMemory, forgetVisits } from './visit-memory'
 export { useReadingSection } from './use-reading-section'
-export { useHeldWhile } from './use-held-while'
 export { createVisitState } from './use-visit-state'
 export { dropStrayPresses } from './stray-press'

@@ -23,7 +23,7 @@ import {
   type Numeral,
 } from '@/shared/lib/music'
 import { useSetSearch } from '@/shared/lib'
-import { say, sayDone, sayUndo, sayWhile } from '@/shared/ui'
+import { say, sayDone, sayUndo, sayWhile } from '@piano/ui'
 import {
   useChordTrack,
   type ChordPanel,

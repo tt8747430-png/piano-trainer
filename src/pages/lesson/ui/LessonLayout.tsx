@@ -8,7 +8,8 @@ import { selectIsLearned, useProgress, useProgressStoreApi } from '@/entities/pr
 import { markLearned, unmarkLearned, recordSectionRead } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { unbroken, useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
-import { RoundButton, sayUndo, ScreenHeader, type EditAction, PageName } from '@/shared/ui'
+import { RoundButton, sayUndo } from '@piano/ui'
+import { ScreenHeader, type EditAction, PageName } from '@/shared/ui'
 import { LessonView, type UpLink } from '@/widgets/document'
 
 interface WayLink {

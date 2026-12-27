@@ -3,7 +3,7 @@ import { useLocale } from '@/shared/i18n'
 import { formatLocale, useNow, useOnline } from '@/shared/lib'
 import { useSync } from '@/shared/lib/account'
 import { syncLine } from '@/shared/lib/sync'
-import { Group, Row, StatusMark } from '@/shared/ui'
+import { Group, Row, StatusMark } from '@piano/ui'
 import { SyncNowRow } from './SyncNowRow'
 
 const DOT = {

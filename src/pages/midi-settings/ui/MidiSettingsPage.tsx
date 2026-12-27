@@ -18,7 +18,7 @@ import {
 } from '@/features/playback'
 import { ShortcutsButton } from '@/features/shortcuts-help'
 import { hasFinePointer } from '@/shared/lib'
-import { Group, Choice, Row, Stepper } from '@/shared/ui'
+import { Group, Choice, Row, Stepper } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { TimingOffset } from './TimingOffset'
 

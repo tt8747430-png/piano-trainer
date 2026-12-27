@@ -1,5 +1,5 @@
 import { ScoreSkeleton } from '@/shared/ui/score/ScoreSkeleton'
-import { Skeleton } from '@/shared/ui'
+import { Skeleton } from '@piano/ui'
 
 const SYSTEMS = 3
 const SCALE = 0.62

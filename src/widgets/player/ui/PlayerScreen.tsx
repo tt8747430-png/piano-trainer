@@ -1,8 +1,9 @@
 import { useState, type ReactNode, type SyntheticEvent } from 'react'
-import { cn, useHiddenWhileReading } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { useHiddenWhileReading } from '@/shared/lib'
 import { ChromeShownContext } from '../model/chrome-shown'
 import { dockTap } from '../model/tap-on-screen'
-import { AREA_HOOK } from '@/shared/ui'
+import { AREA_HOOK } from '@piano/ui'
 
 export const SCORE_SCREEN =
   'player-screen min-h-0 flex-1 gap-x-3 pb-2 max-sm:gap-x-2 landscape-phone:gap-x-2 landscape-phone:pb-0'

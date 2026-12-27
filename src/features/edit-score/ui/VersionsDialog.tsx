@@ -11,9 +11,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/shared/ui/primitives/alert-dialog'
-import { Button } from '@/shared/ui/primitives/button'
-import { Group, Problem } from '@/shared/ui'
+} from '@piano/ui/primitives/alert-dialog'
+import { Button } from '@piano/ui/primitives/button'
+import { Group, Problem } from '@piano/ui'
 import { momentSaid } from '@/shared/lib'
 
 type Listed =

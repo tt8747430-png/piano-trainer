@@ -5,10 +5,10 @@ import { Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RATED_MIN, type PublicRating } from '@/shared/api/public-library'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { say } from '@/shared/ui'
+import { say } from '@piano/ui'
 
 const STARS = [1, 2, 3, 4, 5] as const
 

@@ -1,9 +1,9 @@
 import { Plug } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { PanelPopover } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { cn } from '@piano/ui/lib'
+import { PanelPopover } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { isMidiConnected, useMidiConnection } from '../use-midi-connection'
 import { MidiControl } from './MidiControl'
 

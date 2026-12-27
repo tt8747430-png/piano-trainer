@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 export function SortButton({
   label,

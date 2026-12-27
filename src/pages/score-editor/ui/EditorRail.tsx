@@ -28,8 +28,9 @@ import {
   PropertiesPanel,
 } from '@/widgets/score-panels'
 import { NotationPanel } from './NotationPanel'
-import { useShortcuts } from '@/shared/lib/shortcuts'
-import { cn, elementIn, SLOT_HOOK, useSetSearch } from '@/shared/lib'
+import { useShortcuts } from '@piano/ui/lib'
+import { cn, elementIn, SLOT_HOOK } from '@piano/ui/lib'
+import { useSetSearch } from '@/shared/lib'
 import {
   Rail,
   RailButton,
@@ -40,8 +41,8 @@ import {
   RailPanelWidth,
   ResizeGrip,
   type SearchedAction,
-  ViewIcon,
-} from '@/shared/ui'
+} from '@piano/ui'
+import { ViewIcon } from '@/shared/ui'
 import {
   AudioPanel,
   AudioRecordings,

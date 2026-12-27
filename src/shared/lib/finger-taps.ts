@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react'
-import { doneTick } from './haptics'
+import { doneTick } from '@piano/ui/lib'
 
 const TAP_MS = 300
 const STILL_PX = 10

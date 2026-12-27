@@ -10,19 +10,19 @@ this song, learn this lesson, write this bar) is the screen's first and largest 
 
 ## Principles
 
-| Principle | Here |
-| --- | --- |
-| Hierarchy | one primary action; size, weight and space say what matters |
-| Progressive disclosure | the next step, not every option; detail behind ⓘ, sheets and folds |
-| Consistency | one component per job; familiar platform patterns beat inventions |
-| Contrast | honey marks the one action; danger is red and alone; 4.5:1 in both themes |
-| Proximity | what belongs together sits closer; destructive acts sit apart |
-| Alignment | one gutter, one grid, shared edges, tabular numbers |
-| Context | the same features upright, on its side and on a laptop; offline is no error |
-| User control | Undo or confirm every loss; a way back from every screen; drafts kept |
-| Feedback | every tap answers within 100ms; a toast says what happened; empty states |
-| Accessibility | WCAG 2.2 AA: 44px targets, focus order, names matching labels, reduced motion |
-| Speed | under 400ms from tap to response; no layout shift |
+| Principle              | Here                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| Hierarchy              | one primary action; size, weight and space say what matters                   |
+| Progressive disclosure | the next step, not every option; detail behind ⓘ, sheets and folds            |
+| Consistency            | one component per job; familiar platform patterns beat inventions             |
+| Contrast               | honey marks the one action; danger is red and alone; 4.5:1 in both themes     |
+| Proximity              | what belongs together sits closer; destructive acts sit apart                 |
+| Alignment              | one gutter, one grid, shared edges, tabular numbers                           |
+| Context                | the same features upright, on its side and on a laptop; offline is no error   |
+| User control           | Undo or confirm every loss; a way back from every screen; drafts kept         |
+| Feedback               | every tap answers within 100ms; a toast says what happened; empty states      |
+| Accessibility          | WCAG 2.2 AA: 44px targets, focus order, names matching labels, reduced motion |
+| Speed                  | under 400ms from tap to response; no layout shift                             |
 
 Laws that shape layouts: Fitts (primary acts large, in the thumb's reach), Hick and Miller (few choices, the rest
 folded), serial position (the key act first or last), Von Restorff (one accent per screen), goal-gradient and
@@ -42,7 +42,7 @@ what cannot be removed), active user (teach in place with empty states and ⓘ).
 ## One thing, one icon, one word
 
 - One glyph per object or act across the app, the canvas and both sizes. Lucide only, one stroke weight; the app's
-  own glyphs (`src/shared/ui/icons`) only where Lucide has none.
+  own glyphs (`packages/ui/src/icons`) only where Lucide has none.
 - Before choosing an icon, grep what that thing already wears (`grep -rn "<Name>" src --include=*.tsx`) and reuse it;
   a change of icon changes it on every screen in the same commit.
 - Same object, same word on every screen (Settings, never Options here and Preferences there).

@@ -12,7 +12,7 @@ import {
   type ArrangedPlace,
   type PracticeShelf,
 } from '@/entities/practice-library'
-import { sayUndo } from '@/shared/ui'
+import { sayUndo } from '@piano/ui'
 import { HIDDEN, PERSONAL, type LibraryGroup, type LibraryItem } from './library-view'
 import type { LibraryKind } from './library-words'
 

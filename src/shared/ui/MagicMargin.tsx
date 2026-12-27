@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
-import { elementIn, SLOT_HOOK } from '@/shared/lib'
+import { elementIn, SLOT_HOOK } from '@piano/ui/lib'
 import { useCanvasPin } from './canvas-reveal'
 import { copyDrawing } from './copy-drawing'
 

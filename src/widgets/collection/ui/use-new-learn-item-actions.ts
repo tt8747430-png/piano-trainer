@@ -1,6 +1,6 @@
 import { Library, Book } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { type MenuAction } from '@/shared/ui'
+import { type MenuAction } from '@piano/ui'
 import type { LearnItemKind } from './NewLearnItemSheet'
 
 export function useNewLearnItemActions(

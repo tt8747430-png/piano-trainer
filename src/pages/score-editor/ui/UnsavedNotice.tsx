@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Notice } from '@/shared/ui'
+import { Notice } from '@piano/ui'
 import { useScoreEditorContext } from '@/features/edit-score'
 
 export function UnsavedNotice() {

@@ -8,7 +8,7 @@ import {
   type Key,
   type KeyWalk,
 } from '@/shared/lib/music'
-import { Group, PlayTile, Row } from '@/shared/ui'
+import { Group, PlayTile, Row } from '@piano/ui'
 import type { InPlayer } from '../model/progressions-view'
 import { walkPreview } from '../model/walk-preview'
 

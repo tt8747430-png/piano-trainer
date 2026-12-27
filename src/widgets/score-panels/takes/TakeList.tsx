@@ -1,7 +1,7 @@
 import { Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Take, TakeId } from '@/entities/take'
-import { Said } from '@/shared/ui'
+import { Said } from '@piano/ui'
 import { useTakePlay } from './use-take-play'
 import { TakeRow } from './TakeRow'
 

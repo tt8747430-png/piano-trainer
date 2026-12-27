@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import type { BarRange } from '@/features/playback'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { printedBarNumber, tempoWord, tempoWordText } from '@/shared/lib/music'
-import { Sheet, SheetContent } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Sheet, SheetContent } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 const GROUP = 4
 

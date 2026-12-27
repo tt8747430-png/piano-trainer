@@ -13,7 +13,7 @@ import {
 import { useKeyName } from '@/shared/i18n'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import { WrittenMusic } from './WrittenMusic'
 
 export function SongPreview({ song }: { song: SharedSong }) {

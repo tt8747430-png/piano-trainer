@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { PickerList } from '@/shared/ui'
-import { elementIn } from '@/shared/lib'
+import { PickerList } from '@piano/ui'
+import { elementIn } from '@piano/ui/lib'
 
 interface SheetChoice {
   readonly key: string

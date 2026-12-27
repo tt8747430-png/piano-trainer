@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { LyricLine, SungWords } from '../model/lyric-lines'
 
 const EMPTY_PLACE = String.fromCharCode(0xa0)

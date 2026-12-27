@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
-import { useHeldWhile, useMediaQuery, LAPTOP } from '@/shared/lib'
-import { PanelPopover, Row, Sheet, SheetContent } from '@/shared/ui'
+import { useHeldWhile, useMediaQuery, LAPTOP } from '@piano/ui/lib'
+import { PanelPopover, Row, Sheet, SheetContent } from '@piano/ui'
 
 export interface PickerTools {
   readonly close: () => void

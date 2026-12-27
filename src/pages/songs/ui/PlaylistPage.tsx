@@ -1,7 +1,8 @@
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useLibraryLayout } from '@/entities/library'
-import { ButtonLink, NotFound } from '@/shared/ui'
+import { ButtonLink } from '@piano/ui'
+import { NotFound } from '@/shared/ui'
 import { LibraryScreen } from './LibraryScreen'
 
 export function PlaylistPage() {

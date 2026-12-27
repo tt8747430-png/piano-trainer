@@ -2,8 +2,8 @@ import { CloudOff, ShieldX, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NetFailure } from '@/shared/api/network'
-import { Button } from '@/shared/ui/primitives/button'
-import { Group, Said } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { Group, Said } from '@piano/ui'
 import type { Loaded } from '@/shared/lib'
 
 export function FailureLine({ reason }: { reason: NetFailure }) {

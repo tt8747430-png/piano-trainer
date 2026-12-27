@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 
 export function ToolButton({
   label,

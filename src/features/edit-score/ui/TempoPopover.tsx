@@ -11,8 +11,8 @@ import {
   type TempoUnit,
   type Tick,
 } from '@/shared/lib/music'
-import { Choice } from '@/shared/ui/Choice'
-import { Button } from '@/shared/ui/primitives/button'
+import { Choice } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
 import { tempoHere, tempoMarkedAt } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'

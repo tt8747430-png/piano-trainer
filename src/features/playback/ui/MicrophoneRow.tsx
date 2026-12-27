@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { Row } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { Row } from '@piano/ui'
 import type { MicrophoneInput } from '../use-microphone'
 
 export function MicrophoneRow({

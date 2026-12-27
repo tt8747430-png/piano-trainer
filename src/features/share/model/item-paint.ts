@@ -1,4 +1,4 @@
-import type { Paint } from '@/shared/ui'
+import type { Paint } from '@piano/ui'
 
 const PAINTS = ['sky', 'sand', 'grass', 'lilac', 'yellow'] as const satisfies readonly Paint[]
 

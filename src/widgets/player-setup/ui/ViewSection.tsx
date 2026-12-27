@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { type MusicView } from '@/entities/settings'
-import { Group, Choice } from '@/shared/ui'
+import { Group, Choice } from '@piano/ui'
 import { useSheetLayout } from '../model/use-sheet-layout'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'

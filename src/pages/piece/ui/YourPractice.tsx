@@ -10,7 +10,7 @@ import { loopParam } from '@/features/playback'
 import { formatPercent, useLocale } from '@/shared/i18n'
 import type { Performance } from '@/shared/lib/arrangement'
 import { printedBarNumber, opensOnPickup, type BarMarks } from '@/shared/lib/music'
-import { ButtonLink, Group, ProgressBar } from '@/shared/ui'
+import { ButtonLink, Group, ProgressBar } from '@piano/ui'
 import { monthDaySaid } from '@/shared/lib'
 
 const ROW = 'flex min-h-12 items-center justify-between gap-3 py-1.5 ps-4 pe-3'

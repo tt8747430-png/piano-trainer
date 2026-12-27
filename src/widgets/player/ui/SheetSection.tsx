@@ -5,8 +5,8 @@ import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import type { ProgressionNames } from '@/entities/settings'
-import { cn, elementsIn, useMediaQuery, useSortableItem } from '@/shared/lib'
-import { ActionMenu, DragHandle, standAt } from '@/shared/ui'
+import { cn, elementsIn, useMediaQuery, useSortableItem } from '@piano/ui/lib'
+import { ActionMenu, DragHandle, standAt } from '@piano/ui'
 import {
   sectionKindName,
   sectionBars,

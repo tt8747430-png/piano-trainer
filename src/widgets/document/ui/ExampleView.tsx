@@ -19,23 +19,14 @@ import {
   type VariantExample,
 } from '@/entities/lesson'
 import { useFixedT, type LocalText, useQualityName, useScaleKindName } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { BlockStyle } from '@/shared/lib/style'
 import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@/shared/lib/music'
-import {
-  Picker,
-  InfoTip,
-  KeyPicker,
-  KeysIcon,
-  NotePicker,
-  OpensMark,
-  Choice,
-  TileMark,
-  Toolbar,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
-import { Input } from '@/shared/ui/primitives/input'
-import { Textarea } from '@/shared/ui/primitives/textarea'
+import { Picker, InfoTip, KeysIcon, OpensMark, Choice, TileMark, Toolbar } from '@piano/ui'
+import { KeyPicker, NotePicker } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { Input } from '@piano/ui/primitives/input'
+import { Textarea } from '@piano/ui/primitives/textarea'
 import { LessonBlock as Shown } from './LessonBlock'
 import { linkTile } from '../model/link-tile'
 import { StyledBlock } from './LessonBlock'

@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { SETTINGS_GROUPS, type SettingsPageEntry } from '@/features/find-settings'
-import type { Paint } from '@/shared/ui'
+import type { Paint } from '@piano/ui'
 import { type AppPath, isAt, isAtOrUnder, isUnder, pathTo } from '@/shared/lib'
 
 export const ADMIN_SECTIONS = [

@@ -1,5 +1,5 @@
 import { Hand as HandIcon } from 'lucide-react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { Hand } from '@/shared/lib/music'
 import type { Hands } from '@/shared/lib/schedule'
 

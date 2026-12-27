@@ -3,9 +3,10 @@ import { Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
 import { selectSongPlay, useProgress } from '@/entities/progress'
-import { cn, OPEN_PLAINLY } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { OPEN_PLAINLY } from '@/shared/lib'
 import { printedBarNumber, barsCounted, type BarMarks } from '@/shared/lib/music'
-import { ButtonLink } from '@/shared/ui'
+import { ButtonLink } from '@piano/ui'
 
 export function SongPlace({
   piece,

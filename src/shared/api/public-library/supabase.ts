@@ -1,4 +1,4 @@
-import { WORD_BREAK } from '@/shared/lib'
+import { WORD_BREAK } from '@piano/ui/lib'
 import { type NetOptions, netResult, serverError, statusError } from '../network'
 import { avatarAddress, toJson, type Json, type Backend, type PianoClient } from '../supabase'
 import {

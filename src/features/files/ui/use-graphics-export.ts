@@ -8,7 +8,8 @@ import {
 } from '@/entities/piece'
 import { selectPractice, selectScoreView, useSettingsStoreApi } from '@/entities/settings'
 import { useReportError } from '@/shared/lib/error-reports'
-import { say, sayWhile, useCreditSidesOf, type SheetCreditLines } from '@/shared/ui'
+import { say, sayWhile } from '@piano/ui'
+import { useCreditSidesOf, type SheetCreditLines } from '@/shared/ui'
 import { exportGraphics, type GraphicsFormat, type GraphicsNames } from '../model/export-graphics'
 
 const SAID = {

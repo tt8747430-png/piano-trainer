@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
-import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN, SLOT_HOOK } from '@/shared/lib'
+import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN } from '@/shared/lib'
+import { SLOT_HOOK } from '@piano/ui/lib'
 import { fontFamily, PAGE_TOKEN, pageNumbered, type FrameText } from '@/shared/lib/notation'
 
 const A4_MM = 210

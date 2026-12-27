@@ -6,7 +6,7 @@ import { splitReports } from '../model/group-errors'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
-import { Group } from '@/shared/ui'
+import { Group } from '@piano/ui'
 
 const VISITS = createVisitMemory<ReturnType<typeof splitReports>['feedback']>()
 

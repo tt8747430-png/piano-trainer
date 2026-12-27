@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import { elementsIn } from './elements'
+import { elementsIn } from '@piano/ui/lib'
 
 const EDGE = { mouse: 70, touch: 60 } as const
 const MOST = { mouse: 13, touch: 10 } as const

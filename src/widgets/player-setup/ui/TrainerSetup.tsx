@@ -35,16 +35,8 @@ import {
   scaleKindsIn,
   type Midi,
 } from '@/shared/lib/music'
-import {
-  Picker,
-  Fab,
-  FloatingActions,
-  KeysChecklist,
-  Row,
-  Choice,
-  Group,
-  SettingField,
-} from '@/shared/ui'
+import { Picker, Fab, FloatingActions, Row, Choice, Group, SettingField } from '@piano/ui'
+import { KeysChecklist } from '@/shared/ui'
 import { selectTrainer, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setAutoNext } from '@/features/preferences'
 import { ListSheetRow } from './ListSheetRow'

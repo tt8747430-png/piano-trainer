@@ -1,4 +1,4 @@
-import { Picker, Row } from '@/shared/ui'
+import { Picker, Row } from '@piano/ui'
 import { chosenOf, pickOf, type BandChoice } from '../model/band'
 
 export function ChoiceRow({ choice }: { choice: BandChoice }) {

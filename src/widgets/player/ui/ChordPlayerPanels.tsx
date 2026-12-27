@@ -15,12 +15,13 @@ import {
 import { MidiKeyboardRows } from '@/features/playback'
 import { setChordPlayer } from '@/features/preferences'
 import { formatPercent, localText, useLocale } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@/shared/lib/arrangement'
 import { KEYBOARD_SOUNDS, pitchClassOf, tempoWord, tempoWordText } from '@/shared/lib/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
-import { Group, Choice, RootGrid, Row, sayUndo, Stepper, TempoSteps } from '@/shared/ui'
-import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
+import { Group, Choice, Row, sayUndo, Stepper } from '@piano/ui'
+import { RootGrid, TempoSteps } from '@/shared/ui'
+import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import type { ChordTrackInHand } from '../model/use-chord-track'
 
 const PERCENT = { style: 'unit', unit: 'percent' } as const

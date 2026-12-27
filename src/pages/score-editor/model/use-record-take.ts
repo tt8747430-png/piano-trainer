@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectRoomLeft, useTakes } from '@/entities/take'
 import { isMidiConnected, useMidiConnection } from '@/features/playback'
-import { say } from '@/shared/ui'
+import { say } from '@piano/ui'
 import { useScoreEditorContext } from '@/features/edit-score'
 
 interface RecordTake {

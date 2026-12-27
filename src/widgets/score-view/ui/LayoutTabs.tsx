@@ -8,9 +8,10 @@ import {
   type LayoutRef,
   type VoicesShown,
 } from '@/entities/piece'
-import { cn, elementIn, LAPTOP, useElementSize, useMediaQuery } from '@/shared/lib'
-import { useShortcuts } from '@/shared/lib/shortcuts'
-import { MoreMenu, type MenuItem } from '@/shared/ui'
+import { cn, elementIn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { useElementSize } from '@/shared/lib'
+import { useShortcuts } from '@piano/ui/lib'
+import { MoreMenu, type MenuItem } from '@piano/ui'
 
 function addressOf(ref: LayoutRef): string {
   const address = new URL(window.location.href)

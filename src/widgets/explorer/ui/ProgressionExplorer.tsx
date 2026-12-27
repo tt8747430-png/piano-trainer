@@ -24,7 +24,8 @@ import {
   LEAD_INS,
   CHORD_SIZES,
 } from '@/shared/lib/music'
-import { ActionMenu, Group, KeyPicker, Row } from '@/shared/ui'
+import { ActionMenu, Group, Row } from '@piano/ui'
+import { KeyPicker } from '@/shared/ui'
 import {
   changedView,
   playedNumerals,

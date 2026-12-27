@@ -3,7 +3,7 @@ import { Eye, Play, Square } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayback } from '@/shared/lib/services'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import { heardSounds, type HeardBlock } from '../model/listen-sounds'
 
 const useRevealed = createVisitState<boolean>()

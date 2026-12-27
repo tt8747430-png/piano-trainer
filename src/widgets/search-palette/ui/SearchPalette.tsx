@@ -10,27 +10,13 @@ import { pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { stepLink } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
-import { cn, LAPTOP, useMediaQuery, type Up } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { type Up } from '@/shared/lib'
 import { printedSymbol } from '@/shared/lib/music'
-import {
-  OpensMark,
-  PAGE_TILES,
-  Said,
-  Sheet,
-  SheetContent,
-  TileMark,
-  useClearsToast,
-  PRACTICE_GROUPS,
-  PRACTICE_PAGES,
-  type PracticePageId,
-} from '@/shared/ui'
-import { Kbd } from '@/shared/ui/primitives/kbd'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/shared/ui/primitives/dialog'
+import { OpensMark, Said, Sheet, SheetContent, TileMark, useClearsToast } from '@piano/ui'
+import { PAGE_TILES, PRACTICE_GROUPS, PRACTICE_PAGES, type PracticePageId } from '@/shared/ui'
+import { Kbd } from '@piano/ui/primitives/kbd'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@piano/ui/primitives/dialog'
 import { searchIndex, typedEntry, type IndexEntry, type IndexTarget } from '../model/index-entries'
 import { paletteGroups } from '../model/palette-groups'
 import { targetLink } from '../model/target-link'

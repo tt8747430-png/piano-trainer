@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { daySaid, formatLocale, useNow } from '@/shared/lib'
 import { useLocale } from '@/shared/i18n'
-import { Group, Row } from '@/shared/ui'
+import { Group, Row } from '@piano/ui'
 import { useOverview } from '../model/use-overview'
 import { LoadedState } from './LoadedState'
 

@@ -7,16 +7,16 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { Tick } from '@/shared/lib/music'
-import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@piano/ui/lib'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '@/shared/ui/primitives/dropdown-menu'
+} from '@piano/ui/primitives/dropdown-menu'
 import { PaletteTipSide, usePaletteForm } from './palette-form'
 import { useValueWord } from '@/features/edit-score'
 

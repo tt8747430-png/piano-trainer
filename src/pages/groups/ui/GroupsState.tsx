@@ -3,8 +3,8 @@ import { CloudOff, TriangleAlert, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupsData } from '@/features/share'
-import { ButtonLink, Said } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { ButtonLink, Said } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 export function GroupsState({
   data,

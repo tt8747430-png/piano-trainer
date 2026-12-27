@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { HeartToggle, menuOf, MoreMenu, Row, swipeOf } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { HeartToggle, menuOf, MoreMenu, Row, swipeOf } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
 import { LibraryTile } from './LibraryTile'
 

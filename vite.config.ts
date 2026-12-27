@@ -292,13 +292,13 @@ export default defineConfig({
     passWithNoTests: true,
     setupFiles: ['src/shared/i18n/testing/all-english.ts', 'src/shared/lib/testing/own-globals.ts'],
     restoreMocks: true,
-    coverage: { include: ['src'], exclude: ['src/**/testing/**', 'src/main.tsx'] },
+    coverage: { include: ['src', 'packages'], exclude: ['src/**/testing/**', 'src/main.tsx'] },
     projects: [
       {
         extends: true,
         test: {
           name: 'unit',
-          include: ['src/**/*.test.ts'],
+          include: ['{src,packages}/**/*.test.ts'],
           isolate: false,
           css: { include: [/\.css\?raw$/] },
         },
@@ -308,7 +308,7 @@ export default defineConfig({
         optimizeDeps: { include: BROWSER_TEST_DEPS },
         test: {
           name: 'browser',
-          include: ['src/**/*.test.tsx'],
+          include: ['{src,packages}/**/*.test.tsx'],
           setupFiles: ['src/shared/lib/testing/fresh-page.ts'],
           maxWorkers: 2,
           browser: {

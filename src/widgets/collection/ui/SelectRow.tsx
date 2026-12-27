@@ -1,9 +1,9 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useSortableItem } from '@/shared/lib'
+import { cn, useSortableItem } from '@piano/ui/lib'
 import { CARRY, INTO, useLibraryDnd } from '../model/library-dnd'
-import { CheckMark, DragHandle, ROW_CONTROL } from '@/shared/ui'
+import { CheckMark, DragHandle, ROW_CONTROL } from '@piano/ui'
 
 const SHELL = 'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-200 ease-out'
 

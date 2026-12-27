@@ -1,16 +1,16 @@
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { useListedShortcuts } from '@/shared/lib/shortcuts'
-import { Sheet, SheetContent, useClearsToast } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { useListedShortcuts } from '@piano/ui/lib'
+import { Sheet, SheetContent, useClearsToast } from '@piano/ui'
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from '@/shared/ui/primitives/dialog'
-import { Kbd, KbdGroup } from '@/shared/ui/primitives/kbd'
+} from '@piano/ui/primitives/dialog'
+import { Kbd, KbdGroup } from '@piano/ui/primitives/kbd'
 
 function ShortcutsList() {
   const groups = useListedShortcuts()

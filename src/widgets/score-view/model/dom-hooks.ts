@@ -1,4 +1,4 @@
-import { dataHook } from '@/shared/lib'
+import { dataHook } from '@piano/ui/lib'
 
 export const BEAT_HOOK = dataHook<number>('beat')
 export const LOOP_SYSTEM_HOOK = dataHook('loop-system')

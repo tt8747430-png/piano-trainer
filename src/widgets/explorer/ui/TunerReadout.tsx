@@ -8,9 +8,9 @@ import {
   type MicrophoneProblem,
   type OpenMicrophone,
 } from '@/shared/api/audio'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { centsOff, detectPitch, nearestNote, pitchClass, plainSpelling } from '@/shared/lib/music'
-import { Said } from '@/shared/ui'
+import { Said } from '@piano/ui'
 
 const EVERY_MS = 100
 const IN_TUNE = 5

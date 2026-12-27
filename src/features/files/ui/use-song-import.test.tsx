@@ -9,7 +9,7 @@ import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
-import { elementIn } from '@/shared/lib'
+import { elementIn } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { useFileImport } from './use-song-import'
 

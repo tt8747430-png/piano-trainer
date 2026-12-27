@@ -6,7 +6,8 @@ export {
   type ContentCache,
   type ContentItem,
 } from './cache'
-export { filesContent, isContentKind, type ContentKind, type ContentPort } from './port'
+export { filesContent, type ContentPort } from './port'
+export { isContentKind, type ContentKind } from './content-kind'
 export { createSupabaseContentRemote } from './supabase-remote'
 export { fetchContentUpdates, type ContentRemote } from './updates'
 export { keepContent, keptContent } from './kept'

@@ -90,7 +90,7 @@ import { createSupabaseContentSources, type ContentSourcesPort } from '@/shared/
 import { createSupabaseErrorReporter, type ErrorReporter } from '@/shared/api/errors'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { i18n } from '@/shared/i18n'
-import { say } from '@/shared/ui'
+import { say } from '@piano/ui'
 import { createSupabaseAuth, type AuthGateway } from '@/shared/api/auth'
 import {
   createBrowserContentCache,

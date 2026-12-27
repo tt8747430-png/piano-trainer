@@ -1,5 +1,5 @@
 import type { EditorLetters } from '@/entities/settings'
-import type { Combo } from '@/shared/lib/shortcuts'
+import type { Combo } from '@piano/ui/lib'
 import type { CommandId, EditorText } from './commands'
 
 export interface HelpCaps {

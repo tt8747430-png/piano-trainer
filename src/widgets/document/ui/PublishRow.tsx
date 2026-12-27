@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { ContentKind } from '@/shared/api/content'
-import { Row } from '@/shared/ui'
+import { Row } from '@piano/ui'
 import { useStanding } from '../model/use-standing'
 
 export function PublishRow({

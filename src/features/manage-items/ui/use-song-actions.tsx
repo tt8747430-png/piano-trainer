@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { placeIn, useCollections, useLibraryLayout, usePermissions } from '@/entities/library'
 import { entryTitles, type Entry } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
-import type { MenuAction } from '@/shared/ui'
+import type { MenuAction } from '@piano/ui'
 import { MoveSheet } from './MoveSheet'
 import { useLibraryActs } from './use-library-acts'
 

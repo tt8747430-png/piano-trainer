@@ -16,8 +16,8 @@ import { recordTakeAccuracy } from '@/features/progress'
 import { tuneFrom, useRecorder } from '@/features/edit-score'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { StaffId } from '@/shared/lib/notation'
-import { useShortcuts } from '@/shared/lib/shortcuts'
-import { say } from '@/shared/ui'
+import { useShortcuts } from '@piano/ui/lib'
+import { say } from '@piano/ui'
 import { RECALL_COMBO, type BandRecord } from '@/widgets/player'
 
 export function usePlayerRecording(

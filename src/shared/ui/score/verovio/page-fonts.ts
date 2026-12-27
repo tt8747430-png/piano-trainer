@@ -1,4 +1,4 @@
-import { elementIn, elementsIn } from '@/shared/lib'
+import { elementIn, elementsIn } from '@piano/ui/lib'
 import { pageTextOf, TEXT_PARTS, textFamily, type StyleLayers } from '@/shared/lib/notation'
 import '../score.css'
 

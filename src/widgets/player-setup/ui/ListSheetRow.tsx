@@ -1,8 +1,8 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { CheckMark, Row, Sheet, SheetContent, SheetTrigger } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { cn } from '@piano/ui/lib'
+import { CheckMark, Row, Sheet, SheetContent, SheetTrigger } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 interface ListOption {
   readonly value: string

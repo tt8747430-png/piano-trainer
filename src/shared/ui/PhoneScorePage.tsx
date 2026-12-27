@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { SLOT_HOOK } from '@/shared/lib'
+import { SLOT_HOOK } from '@piano/ui/lib'
 
 const DESK_PX = 8
 const MARGIN_PX = 16

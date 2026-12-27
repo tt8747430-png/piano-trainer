@@ -17,8 +17,8 @@ import {
   Row,
   Said,
   ShowAll,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+} from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
 import { Face } from './Face'

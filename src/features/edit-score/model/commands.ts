@@ -10,7 +10,7 @@ import {
 } from '@/shared/lib/music'
 import { NOTE_VOICES, type NoteVoice } from '@/shared/lib/music/voice'
 import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@/shared/lib/notation'
-import type { ShortcutScope } from '@/shared/lib/shortcuts'
+import type { ShortcutScope } from '@piano/ui/lib'
 import { selectionSpan } from './caret-moves'
 import { chosenNotes, shownValue, spellNotes, spellNotesAcross } from './chosen'
 import {

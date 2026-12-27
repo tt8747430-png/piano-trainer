@@ -2,8 +2,8 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { barNumber, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { barAt, barsOf } from '@/entities/piece'
-import { PanelPopover } from '@/shared/ui'
-import { Input } from '@/shared/ui/primitives/input'
+import { PanelPopover } from '@piano/ui'
+import { Input } from '@piano/ui/primitives/input'
 
 export function GoToBar() {
   const { t } = useTranslation('editor')

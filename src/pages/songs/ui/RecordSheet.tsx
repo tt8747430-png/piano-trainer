@@ -26,8 +26,9 @@ import {
 import { moveTo } from '@/features/manage-items'
 import { nextName } from '@/shared/lib'
 import { C_MAJOR } from '@/shared/lib/music'
-import { Group, Choice, MakeSheet, Row, Stepper, UnitNote } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Group, Choice, MakeSheet, Row, Stepper } from '@piano/ui'
+import { UnitNote } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 export function RecordSheet({
   open,

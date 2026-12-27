@@ -50,47 +50,47 @@ The habits behind the best result for the least usage, and which skill to load f
 Before acting, check for a skill that fits, then read its current text. The owner's rules (`piano-way`, `piano-ui`,
 `CLAUDE.md`) win wherever a skill differs. Skills cost context, so load only one that would change what you do next.
 
-| Situation | Skill |
-|---|---|
-| Any HTML, CSS or client-side JS | `modern-web-guidance`, always first |
-| New code or a bug fix | `tdd` |
-| A bug that survived a fix, is intermittent, or a slowdown | `diagnosing-bugs` |
-| A module's interface, where a seam goes | `codebase-design` |
-| React or Vite performance | `react-best-practices` |
-| Anything visual | `piano-ui` for our rules, then `impeccable` (below) |
-| Polish, motion, gestures, the phone | the skill `piano-ui` routes to (`make-interfaces-feel-better`, `emil-design-eng`, `apple-design`, `mobile-native`…) |
-| A component in `src/shared/ui/primitives` | `shadcn`, using its CLI, never by hand |
-| Designing a screen on the canvas | `canvas-design`; Mobbin's `search` and `redesign-screen` for references |
-| Reviewing a screen or a board | `design-review` |
-| Words in the interface | `ux-writing` |
-| A question that needs primary sources | `research`; `read-docs` for a library's current API |
-| The database | `supabase`, then `supabase-postgres-best-practices` |
-| Vercel config (`vercel.ts`, never `vercel.json`) | `vercel-cli`, `deployments-cicd`, `env-vars` |
-| The choir's MuseScore scores | `choir-scores` |
-| A request with real choices left open | Before building, above. `grilling` or `grill-with-docs` only when the owner asks |
-| A throwaway try-out | `prototype`, kept out of `src/` and never pushed. A screen question goes on the canvas instead |
-| A large or risky change that needs fresh eyes | `/code-review`, never as a gate on every push |
-| Changing a skill, `CLAUDE.md` or another doc for agents | `writing-for-agents` |
+| Situation                                                 | Skill                                                                                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Any HTML, CSS or client-side JS                           | `modern-web-guidance`, always first                                                                                 |
+| New code or a bug fix                                     | `tdd`                                                                                                               |
+| A bug that survived a fix, is intermittent, or a slowdown | `diagnosing-bugs`                                                                                                   |
+| A module's interface, where a seam goes                   | `codebase-design`                                                                                                   |
+| React or Vite performance                                 | `react-best-practices`                                                                                              |
+| Anything visual                                           | `piano-ui` for our rules, then `impeccable` (below)                                                                 |
+| Polish, motion, gestures, the phone                       | the skill `piano-ui` routes to (`make-interfaces-feel-better`, `emil-design-eng`, `apple-design`, `mobile-native`…) |
+| A component in `packages/ui/src/primitives`               | `shadcn`, using its CLI, never by hand                                                                              |
+| Designing a screen on the canvas                          | `canvas-design`; Mobbin's `search` and `redesign-screen` for references                                             |
+| Reviewing a screen or a board                             | `design-review`                                                                                                     |
+| Words in the interface                                    | `ux-writing`                                                                                                        |
+| A question that needs primary sources                     | `research`; `read-docs` for a library's current API                                                                 |
+| The database                                              | `supabase`, then `supabase-postgres-best-practices`                                                                 |
+| Vercel config (`vercel.ts`, never `vercel.json`)          | `vercel-cli`, `deployments-cicd`, `env-vars`                                                                        |
+| The choir's MuseScore scores                              | `choir-scores`                                                                                                      |
+| A request with real choices left open                     | Before building, above. `grilling` or `grill-with-docs` only when the owner asks                                    |
+| A throwaway try-out                                       | `prototype`, kept out of `src/` and never pushed. A screen question goes on the canvas instead                      |
+| A large or risky change that needs fresh eyes             | `/code-review`, never as a gate on every push                                                                       |
+| Changing a skill, `CLAUDE.md` or another doc for agents   | `writing-for-agents`                                                                                                |
 
 ## Impeccable
 
 The design skill for every visual change, called with a command and a target (`skill: "impeccable"`,
 `args: "polish src/pages/songs"`).
 
-| Want | Command |
-|---|---|
-| Plan a screen before coding | `shape` |
-| Problems: accessibility, performance, responsive | `audit` |
-| What holds the design back, scored | `critique` |
-| The last pass before shipping | `polish` |
-| Clutter out | `distill` |
-| Labels, copy, error messages | `clarify` |
-| Phone, on its side, laptop | `adapt` |
-| Errors, edge cases, i18n, offline | `harden` |
-| Spacing, hierarchy, type | `layout`, `typeset` |
-| Too loud, too bland | `quieter`, `bolder` |
-| First run and empty states | `onboard` |
-| A slow screen | `optimize` |
+| Want                                             | Command             |
+| ------------------------------------------------ | ------------------- |
+| Plan a screen before coding                      | `shape`             |
+| Problems: accessibility, performance, responsive | `audit`             |
+| What holds the design back, scored               | `critique`          |
+| The last pass before shipping                    | `polish`            |
+| Clutter out                                      | `distill`           |
+| Labels, copy, error messages                     | `clarify`           |
+| Phone, on its side, laptop                       | `adapt`             |
+| Errors, edge cases, i18n, offline                | `harden`            |
+| Spacing, hierarchy, type                         | `layout`, `typeset` |
+| Too loud, too bland                              | `quieter`, `bolder` |
+| First run and empty states                       | `onboard`           |
+| A slow screen                                    | `optimize`          |
 
 A good order for an existing screen: `critique` or `audit`, fix, then `polish`, with `adapt` and `harden` where they
 matter. Product facts live in `PRODUCT.md`, the settings in `.impeccable/config.json`. Report context drift; don't

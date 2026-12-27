@@ -3,26 +3,23 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScreenKeyboard } from '@/features/playback'
-import { cn, LAPTOP, LOW_PHONE, useMediaQuery, WIDE } from '@/shared/lib'
+import { cn, LAPTOP, LOW_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
+import { CountInBeat, type KeyMark, nameMark, ScreenHeader } from '@/shared/ui'
 import {
-  CountInBeat,
   Docked,
   Group,
-  type KeyMark,
   Labelled,
-  nameMark,
   RoundButton,
   Row,
-  ScreenHeader,
   Choice,
   Sheet,
   SheetContent,
   Stepper,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+} from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import {
   usePlayerShortcuts,
   WaitLine,

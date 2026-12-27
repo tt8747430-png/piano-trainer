@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useShortcuts, type Shortcut } from '@/shared/lib/shortcuts'
+import { useShortcuts, type Shortcut } from '@piano/ui/lib'
 import { PLAYER_KEYS } from './player-keys'
 import type { PracticeView } from './practice-view'
 import { speedTempo, stepTempo } from './speeds'

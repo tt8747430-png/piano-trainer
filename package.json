@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "sideEffects": [
     "*.css",
     "./src/main.tsx",
@@ -27,7 +30,7 @@
     "format": "prettier --write .",
     "icons": "pwa-assets-generator",
     "knip": "knip",
-    "cycles": "depcruise src --output-type err",
+    "cycles": "depcruise src packages --output-type err",
     "corpus": "node scripts/content.mjs corpus",
     "tokens": "node scripts/tokens.mjs"
   },
@@ -48,6 +51,8 @@
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.3",
     "@markdoc/markdoc": "^0.7.0",
+    "@piano/tokens": "*",
+    "@piano/ui": "*",
     "@supabase/supabase-js": "^2.120.1",
     "@tanstack/react-router": "^1.171.0",
     "@tiptap/core": "^3.35.2",

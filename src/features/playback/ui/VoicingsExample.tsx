@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { useEffect, useEffectEvent, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseChordSymbol, type Key, type Midi } from '@/shared/lib/music'
@@ -10,7 +10,8 @@ import {
   type WrittenVoicing,
 } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
-import { ChordButton, NO_KEYS, PlayButton, type ShownKeys } from '@/shared/ui'
+import { ChordButton, NO_KEYS, type ShownKeys } from '@/shared/ui'
+import { PlayButton } from '@piano/ui'
 import { voicingShown } from '../model/marks'
 import { satbShown, VOICES } from '../model/satb'
 import { staffLines } from '../model/staff-lines'

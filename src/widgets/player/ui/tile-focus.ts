@@ -1,4 +1,4 @@
-import { closestOf, elementIn, elementsIn, LAPTOP, motionReduced } from '@/shared/lib'
+import { closestOf, elementIn, elementsIn, LAPTOP, motionReduced } from '@piano/ui/lib'
 import { CHART_HOOK } from './dom-hooks'
 
 const SHEET_ROOM = 448

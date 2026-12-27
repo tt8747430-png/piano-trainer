@@ -9,8 +9,8 @@ import {
   useShortcuts,
   useShortcutsPlatform,
   type Combo,
-} from '@/shared/lib/shortcuts'
-import { ActionSearch, RailButton, type SearchedAction } from '@/shared/ui'
+} from '@piano/ui/lib'
+import { ActionSearch, RailButton, type SearchedAction } from '@piano/ui'
 import { useOpenShortcuts } from './open-shortcuts'
 
 const SEARCH: Combo = { code: 'KeyK', mod: true }

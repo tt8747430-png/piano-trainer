@@ -10,10 +10,11 @@ import globals from 'globals'
 const FSD_LAYERS = ['app', 'pages', 'widgets', 'features', 'entities', 'shared']
 const SLICED_LAYERS = ['pages', 'widgets', 'features', 'entities']
 const KERNEL = ['music', 'notation', 'arrangement', 'exercise']
+const PACKAGES = ['tokens', 'ui']
 const eachLayerTakesFromTheLayersBelow = FSD_LAYERS.map((from) => ({
   from: { element: { type: from } },
   allow: [
-    ...[...FSD_LAYERS.slice(FSD_LAYERS.indexOf(from) + 1), ...KERNEL].map((type) => ({
+    ...[...FSD_LAYERS.slice(FSD_LAYERS.indexOf(from) + 1), ...KERNEL, ...PACKAGES].map((type) => ({
       to: { element: { type } },
     })),
     { to: { element: { type: from } }, dependency: { relationship: { to: 'internal' } } },
@@ -28,6 +29,11 @@ const entitiesMeetThroughTheirCrossImportFiles = {
 const fsdDependencyRules = [
   ...eachLayerTakesFromTheLayersBelow,
   entitiesMeetThroughTheirCrossImportFiles,
+  {
+    from: { element: { type: 'ui' } },
+    allow: [{ to: { type: 'ui' } }, { to: { type: 'tokens' } }],
+  },
+  { from: { element: { type: 'tokens' } }, allow: [{ to: { type: 'tokens' } }] },
   { from: { element: { type: 'music' } }, allow: [{ to: { type: 'music' } }] },
   {
     from: { element: { type: 'notation' } },
@@ -113,7 +119,7 @@ const UNCHECKED_ELEMENT = {
   selector:
     'CallExpression[callee.property.name=/^(querySelector|querySelectorAll|closest)$/][typeArguments]',
   message:
-    'A type argument here is an unchecked cast: find the element with elementIn, elementsIn or closestOf from @/shared/lib.',
+    'A type argument here is an unchecked cast: find the element with elementIn, elementsIn or closestOf from @piano/ui/lib.',
 }
 const TOKEN_VALUES =
   'text-\\[(13|15)px\\]|text-\\[0\\.(8125|9375)rem\\]|ease-\\[cubic-bezier\\(0\\.22,1,0\\.36,1\\)\\]'
@@ -185,8 +191,10 @@ export default defineConfig(
         { type: 'arrangement', pattern: 'src/shared/lib/arrangement' },
         { type: 'exercise', pattern: 'src/shared/lib/exercise' },
         { type: 'shared', pattern: 'src/shared' },
+        { type: 'tokens', pattern: 'packages/tokens' },
+        { type: 'ui', pattern: 'packages/ui' },
       ],
-      'boundaries/ignore': ['**/*.test.ts'],
+      'boundaries/ignore': ['**/*.test.ts', 'packages/**/*.test.tsx'],
     },
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],
@@ -202,7 +210,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['*.ts', 'src/**/*.test.ts'],
+    files: ['*.ts', '{src,packages}/**/*.test.ts'],
     languageOptions: { globals: globals.node },
   },
   {
@@ -224,7 +232,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/**/*.tsx'],
+    files: ['{src,packages}/**/*.tsx'],
     ignores: ['**/*.test.tsx'],
     plugins: { i18next },
     rules: {
@@ -249,7 +257,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/app/router.tsx', 'src/shared/ui/primitives/**/*.{ts,tsx}'],
+    files: ['src/app/router.tsx', 'packages/ui/src/primitives/**/*.{ts,tsx}'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
 )

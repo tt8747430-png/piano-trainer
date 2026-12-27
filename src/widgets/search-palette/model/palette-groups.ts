@@ -1,4 +1,4 @@
-import { foldText } from '@/shared/lib'
+import { foldText } from '@piano/ui/lib'
 import type { IndexEntry, IndexGroup, IndexKind } from './index-entries'
 
 const PALETTE_GROUPS = [

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { say, type MenuAction } from '@/shared/ui'
+import { say, type MenuAction } from '@piano/ui'
 import type { ExportFiles } from './ExportSheet'
 import {
   GRAPHICS_FORMATS,

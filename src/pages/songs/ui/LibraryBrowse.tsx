@@ -6,7 +6,7 @@ import { PlaylistRow, LibraryRows, SongRow } from '@/widgets/collection'
 import { useFirstRows } from '../model/use-first-rows'
 import { playlistKey, songKey, type LibraryPage } from '../model/use-library-page'
 import { playlistActions, songActions } from './row-actions'
-import { type Fold, Group, ShowAll } from '@/shared/ui'
+import { type Fold, Group, ShowAll } from '@piano/ui'
 
 const FOLDED = 10
 const NONE: ReadonlySet<string> = new Set()

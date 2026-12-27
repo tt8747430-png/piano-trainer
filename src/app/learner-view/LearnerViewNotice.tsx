@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useLearnerView } from '@/shared/lib/account'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 
 export function LearnerViewNotice() {
   const { t } = useTranslation('settings')

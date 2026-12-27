@@ -7,8 +7,9 @@ import { useLessonDraft, DraftGate, exampleTarget } from '@/features/edit-score'
 import { localText, useLocale } from '@/shared/i18n'
 import { useUp } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { say, NotOpen } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { say } from '@piano/ui'
+import { NotOpen } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
 import {
   exampleBlock,
   exampleMusic,

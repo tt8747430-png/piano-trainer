@@ -8,17 +8,9 @@ import { keyListParam, partsParams, useSetSearch } from '@/shared/lib'
 import { keyFromParam, keyParam, keysAround, noteParam, scalesHolding } from '@/shared/lib/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import {
-  FloatingPiece,
-  FloatingPieceLink,
-  Group,
-  KeyPicker,
-  Row,
-  Sheet,
-  SheetContent,
-  usePlayKey,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { FloatingPiece, FloatingPieceLink, KeyPicker, usePlayKey } from '@/shared/ui'
+import { Group, Row, Sheet, SheetContent } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { PianoButton, SettingsGear } from '@/widgets/collection'
 import { ToolPage } from '@/widgets/tool-page'
 import { scaleOverlay } from '../model/scale-overlay'

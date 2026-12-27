@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { selectVoicing, useVoicings, type SavedVoicing } from '@/entities/voicing-library'
 import { shapeMarks, useVoicingWords } from '@/features/manage-voicings'
 import { ScreenKeyboard } from '@/features/playback'
-import { cn, useSetSearch } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { useSetSearch } from '@/shared/lib'
 import {
   DRILL_WAYS,
   keysAround,
@@ -16,8 +17,9 @@ import {
 } from '@/shared/lib/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { FloatingPiece, NotFound, Choice, usePlayKey } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { FloatingPiece, NotFound, usePlayKey } from '@/shared/ui'
+import { Choice } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { ToolPage } from '@/widgets/tool-page'
 import { useVoicingDrill, type KeyState } from '../model/use-voicing-drill'
 import type { VoicingView } from '../model/voicing-view'

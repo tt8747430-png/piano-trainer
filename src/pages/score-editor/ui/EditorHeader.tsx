@@ -1,7 +1,7 @@
 import { Play, Square, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { Button } from '@/shared/ui/primitives/button'
+import { cn } from '@piano/ui/lib'
+import { Button } from '@piano/ui/primitives/button'
 import { useScoreEditorContext, ACTION_BUTTON, UndoKeys } from '@/features/edit-score'
 
 export function CloseKey({ onClose }: { onClose: () => void }) {

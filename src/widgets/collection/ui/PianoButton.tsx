@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useMidiSummary, PianoSheet, useFoldKeys, type KeysScreen } from '@/features/playback'
-import { RoundButton, KeysIcon } from '@/shared/ui'
+import { RoundButton, KeysIcon } from '@piano/ui'
 
 export function PianoButton({ screen = 'reading' }: { screen?: KeysScreen }) {
   const { t } = useTranslation('player')

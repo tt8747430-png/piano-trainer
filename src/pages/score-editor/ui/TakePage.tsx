@@ -5,17 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { factsOf, useRepertoire } from '@/entities/piece'
 import { isTakeId, selectTake, useTakes, useTakesStoreApi, type Take } from '@/entities/take'
 import { deleteTake } from '@/features/manage-items'
-import {
-  BackButton,
-  ButtonLink,
-  Group,
-  NotFound,
-  PlayButton,
-  RoundButton,
-  Row,
-  sayUndo,
-  ScreenHeader,
-} from '@/shared/ui'
+import { BackButton, NotFound, ScreenHeader } from '@/shared/ui'
+import { ButtonLink, Group, PlayButton, RoundButton, Row, sayUndo } from '@piano/ui'
 import { useLocale } from '@/shared/i18n'
 import {
   TakeRoll,

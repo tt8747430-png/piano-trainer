@@ -1,5 +1,5 @@
 import { isOneOf } from '@/shared/lib'
-import type { Paint } from './paint'
+import type { Paint } from '@piano/ui'
 
 export const COVER_PICTURES = [
   'music',

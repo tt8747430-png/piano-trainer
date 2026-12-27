@@ -11,8 +11,8 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { Choice } from './Choice'
-import { Fab } from './FloatingActions'
+import { Choice } from '@piano/ui'
+import { Fab } from '@piano/ui'
 import {
   FloatingPiece,
   FloatingPieces,
@@ -20,16 +20,16 @@ import {
   FloatingPlaySplit,
 } from './FloatingPieces'
 import { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './PhoneBand'
-import { Row } from './Row'
-import { ActionMenu } from './ActionMenu'
+import { Row } from '@piano/ui'
+import { ActionMenu } from '@piano/ui'
 import { PhoneMenuRow } from './PhoneMenuPanel'
-import { Picker } from './Picker'
-import { Switch } from './primitives/switch'
+import { Picker } from '@piano/ui'
+import { Switch } from '@piano/ui/primitives/switch'
 import { FieldRow } from './pickers/tempo-field'
-import { Sheet, SheetContent } from './Sheet'
-import { Stepper } from './Stepper'
+import { Sheet, SheetContent } from '@piano/ui'
+import { Stepper } from '@piano/ui'
 import { TempoSteps } from './TempoSteps'
-import { WideLink } from './WideLink'
+import { WideLink } from '@piano/ui'
 
 await allLocalesReady()
 

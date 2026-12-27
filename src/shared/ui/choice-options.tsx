@@ -4,7 +4,7 @@ import type { Hands } from '@/shared/lib/schedule'
 import { HandSwatch } from './HandsPicture'
 import { INVERSION_NAMES } from './inversion-names'
 import { InversionGlyph } from './InversionGlyph'
-import type { Option } from './option'
+import type { Option } from '@piano/ui'
 
 const HANDS_ORDER: readonly Hands[] = ['lh', 'both', 'rh']
 

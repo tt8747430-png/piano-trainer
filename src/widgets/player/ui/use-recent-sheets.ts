@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { IN_HAND, selectChordTracks, selectChordTrackSongs, usePieces } from '@/entities/piece'
-import type { MenuAction } from '@/shared/ui'
+import type { MenuAction } from '@piano/ui'
 
 export function useRecentSheets(
   sheetId: string | undefined,

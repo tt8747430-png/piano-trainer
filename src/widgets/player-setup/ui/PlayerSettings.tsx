@@ -11,7 +11,8 @@ import {
 } from '@/entities/settings'
 import { setPlayback, setSound } from '@/features/preferences'
 import { formatPercent, useLocale } from '@/shared/i18n'
-import { Choice, Group, Row, settingTip, VolumeSlider } from '@/shared/ui'
+import { Choice, Group, Row, settingTip } from '@piano/ui'
+import { VolumeSlider } from '@/shared/ui'
 
 export function PlayerPlayback({ children }: { children?: ReactNode }) {
   const { t } = useTranslation(['player', 'music'])

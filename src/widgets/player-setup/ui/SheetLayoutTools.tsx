@@ -1,8 +1,8 @@
 import { FileText, GalleryHorizontalEnd, Rows3, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PhoneSheetView } from '@/shared/lib'
-import { ActionMenu, Choice } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { ActionMenu, Choice } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { useSheetLayout } from '../model/use-sheet-layout'
 
 const ICONS: Readonly<Record<PhoneSheetView, LucideIcon>> = {

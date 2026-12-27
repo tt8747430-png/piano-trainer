@@ -8,7 +8,7 @@ import {
   useSongsRepository,
 } from '@/entities/piece'
 import { restoreMoment } from '@/features/edit-score'
-import { sayUndo } from '@/shared/ui'
+import { sayUndo } from '@piano/ui'
 import { useMomentSaid } from '../model/use-moment-said'
 import { VersionHistory } from './VersionHistory'
 

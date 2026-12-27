@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePattern, usePatternEditing } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
-import { ButtonLink, NotFound } from '@/shared/ui'
+import { ButtonLink } from '@piano/ui'
+import { NotFound } from '@/shared/ui'
 import { PatternEditor } from './PatternEditor'
 
 function Editing({ patternId }: { patternId: string }) {

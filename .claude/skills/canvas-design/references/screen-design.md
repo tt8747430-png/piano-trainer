@@ -368,7 +368,7 @@ Transparency where relevant.
 
 Design for implementation, not only presentation.
 
-- Prefer patterns the app's kit already has (the shadcn primitives in `shared/ui/primitives`), so the port is a mapping, not an invention.
+- Prefer patterns the app's kit already has (the shadcn primitives in `packages/ui/src/primitives`), so the port is a mapping, not an invention.
 - Use points and product tokens rather than arbitrary pixel measurements.
 - Respect safe areas, keyboard avoidance, scrolling, content insets, and system gestures.
 - Ensure the layout can handle live data and asynchronous updates.

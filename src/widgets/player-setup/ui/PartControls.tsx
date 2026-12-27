@@ -3,13 +3,13 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings } from '@/entities/settings'
 import type { TrackId } from '@/features/playback'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { NoteHand } from '@/shared/lib/arrangement'
 import { midi } from '@/shared/lib/music'
 import { isSingleStaff, staffPlace, type StaffId } from '@/shared/lib/notation'
 import type { NoteSound } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
-import { KeysIcon } from '@/shared/ui'
+import { KeysIcon } from '@piano/ui'
 
 export function PartGlyph({ id }: { id: TrackId }) {
   const Glyph = id === 'recording' ? MicVocal : isSingleStaff(id) ? Mic : KeysIcon

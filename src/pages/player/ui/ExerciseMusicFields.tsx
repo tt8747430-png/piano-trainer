@@ -21,7 +21,8 @@ import {
   scaleKindsIn,
   spellScale,
 } from '@/shared/lib/music'
-import { KeyPicker, Picker, Labelled, NotePicker, Choice } from '@/shared/ui'
+import { KeyPicker, NotePicker } from '@/shared/ui'
+import { Picker, Labelled, Choice } from '@piano/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
 const ARPEGGIO_GROUPS = [

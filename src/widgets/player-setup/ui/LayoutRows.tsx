@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useViewGroups, type LaidOut, type LayoutRef, type VoicesShown } from '@/entities/piece'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { Picker, Row } from '@/shared/ui'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { Picker, Row } from '@piano/ui'
 
 const NONE = 'none'
 

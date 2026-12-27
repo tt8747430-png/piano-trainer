@@ -1,4 +1,5 @@
-import { type CoverPicture, isCoverPicture, type Paint } from '@/shared/ui'
+import { type CoverPicture, isCoverPicture } from '@/shared/ui'
+import { type Paint } from '@piano/ui'
 
 const PAINTS: readonly Paint[] = ['sand', 'sky', 'grass', 'yellow', 'lilac']
 

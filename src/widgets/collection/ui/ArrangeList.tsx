@@ -25,15 +25,9 @@ import {
   type LibraryKind,
   type ArrangeSheet,
 } from '@/features/manage-items'
-import {
-  elementIn,
-  DROP_ANIMATION,
-  REDUCED_MOTION,
-  useDragSensors,
-  useMediaQuery,
-  useStaysPut,
-} from '@/shared/lib'
-import { Group, placeIn, useDragWords } from '@/shared/ui'
+import { elementIn, REDUCED_MOTION, useDragSensors, useMediaQuery } from '@piano/ui/lib'
+import { DROP_ANIMATION, useStaysPut } from '@/shared/lib'
+import { Group, placeIn, useDragWords } from '@piano/ui'
 import {
   arrangeDrop,
   arrangeLandsOn,

@@ -1,4 +1,4 @@
-import { LAPTOP, TABLET, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, TABLET, useMediaQuery } from '@piano/ui/lib'
 
 export function useRowRoom(): number {
   const laptop = useMediaQuery(LAPTOP)

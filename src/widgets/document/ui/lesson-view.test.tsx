@@ -9,7 +9,7 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { blankLesson } from '@/entities/lesson'
 import { allLocalesReady } from '@/shared/i18n'
-import { FloatingHost } from '@/shared/ui'
+import { FloatingHost } from '@piano/ui'
 import '@/styles/index.css'
 import { LessonView } from './LessonView'
 

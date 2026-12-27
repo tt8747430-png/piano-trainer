@@ -1,10 +1,10 @@
 import { Fragment, type ReactNode } from 'react'
 import { BAR_CATALOG, barOf, useSettings, type BarAction } from '@/entities/settings'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { Archive, Ellipsis, FolderInput, FolderOutput, Heart, Trash2, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
-import { FloatingActions, SelectAct, SelectDock } from '@/shared/ui'
+import { FloatingActions, SelectAct, SelectDock } from '@piano/ui'
 import { DropZone, useCarrying } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
 

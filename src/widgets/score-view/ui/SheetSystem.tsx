@@ -7,7 +7,7 @@ import type { VerdictMark } from '@/shared/ui'
 import { ScoreView, type Picked } from '@/shared/ui/score'
 import type { ScoreSystem } from '../model/score-systems'
 import { SheetOverlay } from './SheetOverlay'
-import { SLOT_HOOK } from '@/shared/lib'
+import { SLOT_HOOK } from '@piano/ui/lib'
 
 export const ELSEWHERE = -1
 

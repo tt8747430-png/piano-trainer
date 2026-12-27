@@ -9,10 +9,11 @@ import {
   type PastedLine,
   type PastedSlot,
 } from '@/shared/lib/arrangement'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { printedSymbol, transposedKey, pitchClass } from '@/shared/lib/music'
-import { BackButton, MakeSheet } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { BackButton } from '@/shared/ui'
+import { MakeSheet } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import {
   sectionHead,
   songOfPastedChart,

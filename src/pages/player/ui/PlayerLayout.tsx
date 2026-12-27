@@ -29,21 +29,12 @@ import { setScoreView } from '@/features/preferences'
 import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useToday } from '@/widgets/practice-days'
 import { LiveHands, LiveKeyboard } from '@/features/playback'
-import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@/shared/lib/arrangement'
-import { useShortcuts } from '@/shared/lib/shortcuts'
+import { useShortcuts } from '@piano/ui/lib'
 import { opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
-import {
-  CountInBeat,
-  ModePanel,
-  ModeScreen,
-  Rail,
-  RailButton,
-  RailPanel,
-  type MenuAction,
-  type MenuItem,
-  ViewIcon,
-} from '@/shared/ui'
+import { CountInBeat, ModePanel, ModeScreen, ViewIcon } from '@/shared/ui'
+import { Rail, RailButton, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
 import { RailActions } from '@/features/shortcuts-help'
 import {
   PhoneScoreBand,

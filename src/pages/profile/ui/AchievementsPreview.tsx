@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { MilestoneId } from '@/entities/progress'
-import { Row } from '@/shared/ui'
+import { Row } from '@piano/ui'
 import { ProfileList } from './ProfileList'
 import { ProfileSection } from './ProfileSection'
 import { useDayName } from '../model/format'

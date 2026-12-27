@@ -20,30 +20,28 @@ import {
   ROOMY,
   TWO_PANELS,
   SLOT_HOOK,
+  useMediaQuery,
+  useRootSize,
+} from '@piano/ui/lib'
+import {
   useEdgeScroll,
   useElementSize,
   useKeyboardHeight,
   useKeyboardTop,
-  useMediaQuery,
   useSetSearch,
-  useRootSize,
 } from '@/shared/lib'
+import { AREA_HOOK, ResizeGrip, Sheet, SheetContent, Toolbar } from '@piano/ui'
 import {
-  AREA_HOOK,
   CanvasHand,
   type CanvasZoom,
   CanvasZoomHost,
   FollowPlayheadContext,
   ModePanel,
   ModeScreen,
-  ResizeGrip,
-  Sheet,
-  SheetContent,
   SheetPill,
   SheetToolsContext,
-  Toolbar,
 } from '@/shared/ui'
-import { ToolKey } from '@/shared/ui/ToolKey'
+import { ToolKey } from '@piano/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
 import {

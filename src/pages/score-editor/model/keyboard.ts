@@ -9,7 +9,7 @@ import {
 } from '@/features/edit-score'
 import { type Layer } from '@/entities/piece'
 import { LETTERS, type Letter } from '@/shared/lib/music'
-import { modHeld, type KeyPress } from '@/shared/lib/shortcuts'
+import { modHeld, type KeyPress } from '@piano/ui/lib'
 
 export type KeyHit =
   { readonly command: CommandId } | { readonly edit: EditorAction } | { readonly page: PageAct }

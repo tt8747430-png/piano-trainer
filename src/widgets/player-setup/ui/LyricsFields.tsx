@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { selectScoreView, TEXT_SIZES, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
-import { Group, Choice } from '@/shared/ui'
+import { Group, Choice } from '@piano/ui'
 import { PartRow, PartRows } from './PartRows'
 
 export function LyricsFields() {

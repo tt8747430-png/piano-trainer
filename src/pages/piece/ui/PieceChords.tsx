@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
-import { Group } from '@/shared/ui'
+import { Group } from '@piano/ui'
 import { ChordSummary } from '@/widgets/score-view'
 
 export function PieceChords({

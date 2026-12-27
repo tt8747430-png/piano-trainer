@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { printedSymbol, type PlacedScaleChord } from '@/shared/lib/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'

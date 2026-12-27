@@ -1,7 +1,7 @@
 import { Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { ToolKey } from '@/shared/ui/ToolKey'
+import { cn } from '@piano/ui/lib'
+import { ToolKey } from '@piano/ui'
 import { ACTION_BUTTON } from '@/features/edit-score'
 
 export function PointerTools({ hand, onHand }: { hand: boolean; onHand: (hand: boolean) => void }) {

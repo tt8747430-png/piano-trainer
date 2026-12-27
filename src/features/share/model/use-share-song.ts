@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { shareLink } from '@/shared/lib'
-import { say } from '@/shared/ui'
+import { say } from '@piano/ui'
 import type { SharedSong } from '@/entities/piece'
 import { pieceLink, type PlayedAs } from './piece-link'
 import { SHARED_SONG_PATH, songLinkData } from './song-link'

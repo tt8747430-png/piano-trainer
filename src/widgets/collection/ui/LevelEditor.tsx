@@ -12,19 +12,11 @@ import {
 import { STAGE_PAINT } from '@/entities/step'
 import { PublishWord, useAddLesson, useJourneyDraft, DraftGate } from '@/features/edit-score'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
-import { cn, slug } from '@/shared/lib'
-import {
-  ActionMenu,
-  PAINT,
-  say,
-  sayUndo,
-  ScaleIcon,
-  AddRow,
-  DocText,
-  RowGroups,
-  type RowOrder,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { cn } from '@piano/ui/lib'
+import { slug } from '@/shared/lib'
+import { ActionMenu, PAINT, say, sayUndo, AddRow, RowGroups, type RowOrder } from '@piano/ui'
+import { ScaleIcon, DocText } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { rowKey, withOrder } from '../model/journey-order'
 import { useStepTitle } from '@/entities/course'
 

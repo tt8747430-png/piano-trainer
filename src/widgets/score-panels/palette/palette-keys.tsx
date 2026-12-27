@@ -6,8 +6,9 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { notePaletteToolUsed, setSectionFolded } from '@/features/preferences'
-import { cn, SLOT_HOOK, hasFinePointer } from '@/shared/lib'
-import { FoldSection, ToolKey } from '@/shared/ui'
+import { cn, SLOT_HOOK } from '@piano/ui/lib'
+import { hasFinePointer } from '@/shared/lib'
+import { FoldSection, ToolKey } from '@piano/ui'
 import {
   type PaletteCategory,
   type CommandId,
@@ -15,7 +16,7 @@ import {
   CATEGORY_HOOK,
 } from '@/features/edit-score'
 import { ChevronDown } from 'lucide-react'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import {
   FreeTiles,
   InZone,

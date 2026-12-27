@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Choice, Group } from '@/shared/ui'
+import { Choice, Group } from '@piano/ui'
 import { PLAYED_CLEFS, type PlayedClef } from '@/widgets/player-setup'
 
 type ClefValue = 'written' | PlayedClef

@@ -1,5 +1,5 @@
 import { Music } from 'lucide-react'
-import { TileMark } from '@/shared/ui'
+import { TileMark } from '@piano/ui'
 
 export function SongHead({ title, detail }: { title: string; detail: string }) {
   return (

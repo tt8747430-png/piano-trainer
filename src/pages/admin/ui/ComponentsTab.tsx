@@ -13,8 +13,8 @@ import {
   Row,
   Said,
   TileMark,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+} from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 function Kind({ title, children }: { title: string; children: ReactNode }) {
   return (

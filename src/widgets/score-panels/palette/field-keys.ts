@@ -1,5 +1,5 @@
 import type { FieldKind } from '@/features/edit-score'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { SERIF_SIGN } from './palette-keys'
 
 export type FieldKey = Exclude<FieldKind, 'section'>

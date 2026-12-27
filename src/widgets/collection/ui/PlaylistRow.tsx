@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { ShelvedPlaylist } from '@/entities/library'
 import { useLongPress } from '@/shared/lib'
-import { menuOf, MoreMenu, OpensMark, Row, swipeOf, type RowAction } from '@/shared/ui'
+import { menuOf, MoreMenu, OpensMark, Row, swipeOf, type RowAction } from '@piano/ui'
 import { usePlaylistFace } from './use-playlist-face'
 import type { PlaylistHolds } from './use-holds-line'
 

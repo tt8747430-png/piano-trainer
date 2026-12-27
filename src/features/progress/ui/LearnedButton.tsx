@@ -1,8 +1,8 @@
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { StepId } from '@/entities/step'
-import { cn } from '@/shared/lib'
-import { Toggle } from '@/shared/ui/primitives/toggle'
+import { cn } from '@piano/ui/lib'
+import { Toggle } from '@piano/ui/primitives/toggle'
 import { useLearned } from './use-learned'
 
 export function LearnedButton({

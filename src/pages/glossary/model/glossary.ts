@@ -1,6 +1,6 @@
 import type { DocumentSection } from '@/entities/document'
 import { localText, type Locale } from '@/shared/i18n'
-import { queryMatcher } from '@/shared/lib'
+import { queryMatcher } from '@piano/ui/lib'
 
 export interface GlossaryTerm {
   readonly id: string

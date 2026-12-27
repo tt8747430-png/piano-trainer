@@ -25,7 +25,8 @@ import {
   nearestInBar,
   noteDropTarget,
 } from '@/features/edit-score'
-import { cn, doneTick, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
+import { cn, doneTick, GRIP_HOOK, stepTick } from '@piano/ui/lib'
+import { hasFinePointer, zoomOf } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
   printedBarNumber,

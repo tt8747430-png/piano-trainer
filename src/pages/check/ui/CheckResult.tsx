@@ -7,8 +7,8 @@ import { ratingOf, selectAllAnswers, selectIsLearned, useProgress } from '@/enti
 import type { CheckPlan } from '@/features/trainer'
 import { skillOf } from '@/shared/lib/music'
 import { qualityParams } from '@/shared/lib'
-import { Group, Row } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Group, Row } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 export function CheckResult({
   plan,

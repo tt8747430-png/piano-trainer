@@ -1,4 +1,4 @@
-import { SLOT_HOOK } from '@/shared/lib'
+import { SLOT_HOOK } from '@piano/ui/lib'
 
 export function uprightScrollerOf(element: Element): HTMLElement | null {
   const line = element.closest(SLOT_HOOK.is('sheet-system'))

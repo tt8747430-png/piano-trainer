@@ -3,17 +3,10 @@ import { Plus, SearchX } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEveryLocale, type Locale } from '@/shared/i18n'
-import { LAPTOP, matchesQuery, useMediaQuery } from '@/shared/lib'
-import {
-  KindTile,
-  Said,
-  HeldHeight,
-  SearchField,
-  Sheet,
-  SheetContent,
-  type MenuAction,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { LAPTOP, matchesQuery, useMediaQuery } from '@piano/ui/lib'
+import { KindTile } from '@/shared/ui'
+import { Said, HeldHeight, SearchField, Sheet, SheetContent, type MenuAction } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { insertActions } from './menus'
 
 export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale }) {

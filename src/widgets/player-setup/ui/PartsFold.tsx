@@ -11,8 +11,9 @@ import {
   type TrackId,
   type ScoreTrack,
 } from '@/features/playback'
-import { cn } from '@/shared/lib'
-import { Group, Row, SoloIcon } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { Group, Row } from '@piano/ui'
+import { SoloIcon } from '@/shared/ui'
 import { PartRows } from './PartRows'
 import { PartGlyph, PartToggle } from './PartControls'
 

@@ -1,7 +1,7 @@
 import { Check, Lock, Star } from 'lucide-react'
 import type { Tier } from '@/entities/progress'
-import { cn } from '@/shared/lib'
-import { PAINT } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { PAINT } from '@piano/ui'
 
 const MEDAL: Readonly<Record<Tier, string>> = {
   bronze: 'bg-medal-bronze',

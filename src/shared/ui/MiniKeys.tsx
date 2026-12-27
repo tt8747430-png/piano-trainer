@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { isBlackKey, midi, type Midi } from '@/shared/lib/music'
 
 const LOW = 53

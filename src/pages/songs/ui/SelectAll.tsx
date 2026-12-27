@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import type { LibraryPage } from '../model/use-library-page'
 
 export function SelectAll({ select }: { select: LibraryPage['select'] }) {

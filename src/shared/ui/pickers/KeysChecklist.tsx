@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
 import { keySignature, signatureKey, type Key } from '@/shared/lib/music'
-import { Button } from '../primitives/button'
-import { Row } from '../Row'
-import { Sheet, SheetContent, SheetTrigger } from '../Sheet'
+import { Button } from '@piano/ui/primitives/button'
+import { Row } from '@piano/ui'
+import { Sheet, SheetContent, SheetTrigger } from '@piano/ui'
 
 const SIGNATURES: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7]
 

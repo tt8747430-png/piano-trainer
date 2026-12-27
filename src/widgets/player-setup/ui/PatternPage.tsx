@@ -20,14 +20,15 @@ import {
   type PracticeLibraryView,
 } from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
-import { Choice, FilterChips, Group, PAGE_TILES, Row, HeldHeight, SearchField } from '@/shared/ui'
+import { Choice, FilterChips, Group, Row, HeldHeight, SearchField } from '@piano/ui'
+import { PAGE_TILES } from '@/shared/ui'
 import { patternSample } from '@/features/playback'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'
 import { FilterButton } from './FilterButton'
 import { PatternFoldCard } from './PatternFoldCard'
 import { PatternRow } from './PatternRow'
-import { elementIn } from '@/shared/lib'
+import { elementIn } from '@piano/ui/lib'
 import { CHOSEN_HOOK } from './dom-hooks'
 
 export function PatternPage({

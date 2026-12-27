@@ -1,5 +1,5 @@
 import { useLaptopKeysPx } from '@/features/playback'
-import { LANDSCAPE_PHONE, LOW_PHONE, useMediaQuery } from '@/shared/lib'
+import { LANDSCAPE_PHONE, LOW_PHONE, useMediaQuery } from '@piano/ui/lib'
 
 const PHONE_PX = 112
 const LOW_PX = 72

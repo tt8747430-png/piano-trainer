@@ -2,7 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Archive } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CountSort, Group, Row } from '@/shared/ui'
+import { CountSort, Group, Row } from '@piano/ui'
 import {
   playlistArchive,
   LIBRARY_SORTS,
@@ -15,7 +15,8 @@ import { PlaylistEditPanel, type PlaylistEdit } from '@/features/manage-items'
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useSongDrop } from '@/features/files'
 import { useImportInto } from '../model/use-import-into'
-import { cn, useMediaQuery, useSetSearch, LAPTOP } from '@/shared/lib'
+import { cn, useMediaQuery, LAPTOP } from '@piano/ui/lib'
+import { useSetSearch } from '@/shared/lib'
 import { PLACE_COLUMN } from '@/widgets/collection'
 import { type PlaylistSearch, type SongsFilter } from '../model/songs-filter'
 import { useLibraryPage, type usePending } from '../model/use-library-page'

@@ -1,4 +1,4 @@
-import { PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
+import { PHONE_UPRIGHT, useMediaQuery } from '@piano/ui/lib'
 import type { ScoreLayout } from './layout'
 import { spaceOf } from './selection'
 

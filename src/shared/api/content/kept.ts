@@ -1,6 +1,6 @@
 import type { Parsed } from '@/shared/lib/schema'
 import type { ContentItem } from './cache'
-import type { ContentKind } from './port'
+import type { ContentKind } from './content-kind'
 
 export interface ContentRefusal {
   readonly kind: ContentKind

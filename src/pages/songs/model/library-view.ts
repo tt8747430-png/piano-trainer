@@ -9,7 +9,7 @@ import {
   type ShelvedPlaylist,
 } from '@/entities/library'
 import { entryAuthor, entryWords, type Entry, type PieceId } from '@/entities/piece'
-import { queryMatcher } from '@/shared/lib'
+import { queryMatcher } from '@piano/ui/lib'
 import type { SongKey, SongsFilter } from './songs-filter'
 
 interface SongGroup {

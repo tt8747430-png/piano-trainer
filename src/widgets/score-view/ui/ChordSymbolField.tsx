@@ -14,7 +14,7 @@ import {
   rootsInCapitals,
   type Chord,
 } from '@/shared/lib/music'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { builderOf } from '../model/chord-builder'
 import { useFieldText } from '../model/use-field-text'
 import { ChordBuilder } from './ChordBuilder'

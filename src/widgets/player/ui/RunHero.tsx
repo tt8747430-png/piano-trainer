@@ -1,6 +1,6 @@
 import { Check, Star, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 const GOOD_RUN = 80
 

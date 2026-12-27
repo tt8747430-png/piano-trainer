@@ -40,16 +40,8 @@ import {
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
-import {
-  BackButton,
-  Group,
-  type MenuAction,
-  type MenuItem,
-  PhonePage,
-  RailPanel,
-  Row,
-  sayUndo,
-} from '@/shared/ui'
+import { BackButton, PhonePage } from '@/shared/ui'
+import { Group, type MenuAction, type MenuItem, RailPanel, Row, sayUndo } from '@piano/ui'
 import { StaffList, type StaffGroupHead, type StaffRow } from './StaffList'
 import { useEditorStaves } from './use-editor-staves'
 import { MovementsList } from './MovementsList'

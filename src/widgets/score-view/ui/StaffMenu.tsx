@@ -3,7 +3,7 @@ import { ArrowDownToLine, ArrowUpToLine, EyeOff, PenLine, Plus, Trash2 } from 'l
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
-import { ActionMenu, KeysIcon } from '@/shared/ui'
+import { ActionMenu, KeysIcon } from '@piano/ui'
 import {
   useLayerName,
   useEditorState,

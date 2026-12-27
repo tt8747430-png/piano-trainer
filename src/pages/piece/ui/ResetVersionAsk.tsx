@@ -2,8 +2,8 @@ import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePiecesStoreApi, type PieceId } from '@/entities/piece'
 import { resetVersion } from '@/features/edit-score'
-import { ConfirmDialog } from '@/shared/ui'
-import { elementIn } from '@/shared/lib'
+import { ConfirmDialog } from '@piano/ui'
+import { elementIn } from '@piano/ui/lib'
 
 export function ResetVersionAsk({
   piece,

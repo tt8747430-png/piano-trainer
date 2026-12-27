@@ -14,7 +14,8 @@ import { pieceStepId } from '@/entities/step'
 import { useKeyName, useLocale } from '@/shared/i18n'
 import { sentenceStart, unbroken } from '@/shared/lib'
 import { printedSymbol } from '@/shared/lib/music'
-import { LearnedBadge, type Paint } from '@/shared/ui'
+import { LearnedBadge } from '@/shared/ui'
+import { type Paint } from '@piano/ui'
 
 const CHORD_SPACE = ' '
 

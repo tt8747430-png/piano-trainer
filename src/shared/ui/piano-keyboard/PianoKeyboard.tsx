@@ -11,15 +11,8 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useListFormat } from '@/shared/i18n'
-import {
-  elementIn,
-  elementsIn,
-  type KeySize,
-  type NamedKeys,
-  PIANO_LAYOUT,
-  spanOf,
-  type Swipe,
-} from '@/shared/lib'
+import { elementIn, elementsIn } from '@piano/ui/lib'
+import { type KeySize, type NamedKeys, PIANO_LAYOUT, spanOf, type Swipe } from '@/shared/lib'
 import { midi, PIANO, type KeyRange, type Midi } from '@/shared/lib/music'
 import { Key } from './Key'
 import { keyDescription, keyLook, type KeyStates, type KeyStateWords } from './key-look'
@@ -28,7 +21,7 @@ import { useNoteSpelling } from '@/shared/i18n'
 import { useKeyNames } from './use-key-names'
 import { useKeyPointers } from './use-key-pointers'
 import { useKeyboardScroll } from './use-keyboard-scroll'
-import { MIDI_HOOK, OWN_TIP_HOOK } from '../dom-hooks'
+import { MIDI_HOOK, OWN_TIP_HOOK } from '@piano/ui'
 
 const MIN_WHITE_PX = 26
 const WHITES_IN_VIEW = 36

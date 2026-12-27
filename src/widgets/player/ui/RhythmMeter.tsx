@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { TAP_CLOSE, TAP_ON_TIME, type RhythmRun, type TapVerdict } from '@/features/playback'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { signedMs } from '../model/timing-lean'
 
 const SPAN_MS = 160

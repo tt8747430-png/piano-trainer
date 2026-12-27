@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useUp } from '@/shared/lib'
 import { useReportError } from '@/shared/lib/error-reports'
 import { RouteState } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 
 interface RouteErrorProps extends Partial<ErrorComponentProps> {
   reload?: () => void

@@ -9,7 +9,7 @@ import {
   type MetronomeSound,
   type Subdivision,
 } from '@/shared/lib/schedule'
-import { Choice, Group, Row, Sheet, SheetContent, Stepper } from '@/shared/ui'
+import { Choice, Group, Row, Sheet, SheetContent, Stepper } from '@piano/ui'
 import { BarTrainerField } from './BarTrainerField'
 import { SpeedTrainerField } from './SpeedTrainerField'
 

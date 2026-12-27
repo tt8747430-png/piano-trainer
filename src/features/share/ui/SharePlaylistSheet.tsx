@@ -4,9 +4,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlaylistShare } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { ButtonLink, Picker, Group, Problem, Said, Sheet, SheetContent } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
-import { Checkbox } from '@/shared/ui/primitives/checkbox'
+import { ButtonLink, Picker, Group, Problem, Said, Sheet, SheetContent } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { useGroupsData } from '../model/use-groups-data'
 
 type Choice = Readonly<Record<string, 'view' | 'edit' | null>>

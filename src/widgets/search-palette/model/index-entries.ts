@@ -10,7 +10,8 @@ import type { BookPattern } from '@/entities/pattern'
 import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/piece'
 import { progressionLine, progressionMode, type Progression } from '@/entities/progression-library'
 import { localText, type Locale, type LocalText } from '@/shared/i18n'
-import { almostMatchesQuery, foldText, matchesQuery, WORD_BREAK, typedSearch } from '@/shared/lib'
+import { almostMatchesQuery, foldText, matchesQuery, WORD_BREAK } from '@piano/ui/lib'
+import { typedSearch } from '@/shared/lib'
 import {
   CHORD_QUALITIES,
   chordsOfLine,

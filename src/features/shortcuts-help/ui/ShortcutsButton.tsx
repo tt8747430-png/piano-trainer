@@ -1,6 +1,6 @@
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Row } from '@/shared/ui'
+import { Row } from '@piano/ui'
 import { OpenShortcutsContext } from './open-shortcuts'
 
 export function ShortcutsButton() {

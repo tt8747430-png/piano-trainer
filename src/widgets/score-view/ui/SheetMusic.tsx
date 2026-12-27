@@ -5,10 +5,10 @@ import type { Performance } from '@/shared/lib/arrangement'
 import {
   PANORAMA_STAFF_SPACE,
   PRINT_SCALE,
-  SLOT_HOOK,
   useLatestCallback,
   type SheetLayout,
 } from '@/shared/lib'
+import { SLOT_HOOK } from '@piano/ui/lib'
 import type { Tick } from '@/shared/lib/music'
 import {
   noteIds,

@@ -7,7 +7,8 @@ import {
   printedSymbol,
   type FoundChord,
 } from '@/shared/lib/music'
-import { PAGE_TILES, Row } from '@/shared/ui'
+import { PAGE_TILES } from '@/shared/ui'
+import { Row } from '@piano/ui'
 import { useKeysHolding } from './use-keys-holding'
 
 export function ChordKeys({ found }: { found: FoundChord }) {

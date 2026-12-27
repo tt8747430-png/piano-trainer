@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import type { GroupMember, LearnerGroup } from '@/shared/api/groups'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
-import { ActionMenu, Group, LoadingRows } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { ActionMenu, Group, LoadingRows } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 export interface MemberAsk {
   readonly kind: 'remove'

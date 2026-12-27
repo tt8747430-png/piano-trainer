@@ -11,8 +11,9 @@ import {
   useProgress,
 } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
-import { cn } from '@/shared/lib'
-import { BackButton, Group, InfoTip, Row, ScreenHeader } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { BackButton, ScreenHeader } from '@/shared/ui'
+import { Group, InfoTip, Row } from '@piano/ui'
 import { PracticeCalendar, useToday } from '@/widgets/practice-days'
 
 export function StreakPage() {

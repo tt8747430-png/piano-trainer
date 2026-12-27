@@ -18,7 +18,7 @@ import { allLocalesReady } from '@/shared/i18n'
 import { createMemoryStorage } from '@/shared/lib'
 import { midi, pitchClass } from '@/shared/lib/music'
 import { ServicesProvider } from '@/shared/lib/services'
-import { FloatingHost } from '@/shared/ui'
+import { FloatingHost } from '@piano/ui'
 import '@/styles/index.css'
 import { VoicingsPage } from './VoicingsPage'
 

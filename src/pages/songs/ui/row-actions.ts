@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next'
 import type { ShelvedPlaylist } from '@/entities/library'
 import { isPiece, type Entry } from '@/entities/piece'
 import { favouriteAction } from '@/features/manage-items'
-import type { RowAction } from '@/shared/ui'
+import type { RowAction } from '@piano/ui'
 import type { LibraryPage } from '../model/use-library-page'
 
 export function songActions(

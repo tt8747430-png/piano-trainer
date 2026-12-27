@@ -1,5 +1,5 @@
 import { OCTAVE_DOWN, OCTAVE_UP, TYPING_START, typedKey } from '@/shared/lib'
-import { matches, modifierCaps, type KeyPress } from '@/shared/lib/shortcuts'
+import { matches, modifierCaps, type KeyPress } from '@piano/ui/lib'
 import {
   COMMAND_LIST,
   commandOf,

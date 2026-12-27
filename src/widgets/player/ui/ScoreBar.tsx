@@ -1,6 +1,6 @@
 import { use, type ReactNode } from 'react'
 import { ChromeShownContext } from '../model/chrome-shown'
-import { AREA_HOOK } from '@/shared/ui'
+import { AREA_HOOK } from '@piano/ui'
 
 const GROUP = 'flex min-w-0 items-center gap-1 sm:gap-2'
 

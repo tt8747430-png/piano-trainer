@@ -1,6 +1,6 @@
 import { Heart, HeartOff } from 'lucide-react'
 import { i18n } from '@/shared/i18n'
-import type { RowAction } from '@/shared/ui'
+import type { RowAction } from '@piano/ui'
 
 export const favouriteAction = (favourite: boolean, onSelect: () => void): RowAction => ({
   key: 'favourite',

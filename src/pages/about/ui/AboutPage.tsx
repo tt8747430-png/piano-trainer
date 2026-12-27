@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { localText, useLocale } from '@/shared/i18n'
 import { APP_BUILD, APP_VERSION } from '@/shared/config'
-import { AppIcon, Group, Row } from '@/shared/ui'
+import { AppIcon } from '@/shared/ui'
+import { Group, Row } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
 export function AboutPage() {

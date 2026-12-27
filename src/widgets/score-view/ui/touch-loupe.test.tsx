@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { elementIn, elementsIn, SLOT_HOOK } from '@/shared/lib'
+import { elementIn, elementsIn, SLOT_HOOK } from '@piano/ui/lib'
 import type { Shadow } from '../model/shadow-note'
 import { TouchLoupe } from './TouchLoupe'
 import '@/styles/index.css'

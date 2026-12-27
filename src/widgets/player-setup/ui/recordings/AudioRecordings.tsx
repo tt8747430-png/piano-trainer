@@ -20,7 +20,7 @@ import {
 } from '@/entities/recording'
 import { deviceRecording, keepRecordingFile, waveformOf } from '@/shared/api/audio'
 import type { Recording } from '@/shared/lib/schedule'
-import { DialogField, FormDialog, Group, MoreMenu, Row, say, sayUndo } from '@/shared/ui'
+import { DialogField, FormDialog, Group, MoreMenu, Row, say, sayUndo } from '@piano/ui'
 import { SyncDialog } from './SyncDialog'
 
 const NAME_WIDTH = 420

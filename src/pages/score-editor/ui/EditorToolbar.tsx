@@ -2,15 +2,17 @@ import { Download, Maximize, Minimize, Minus, Plus, Printer } from 'lucide-react
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFoldKeys } from '@/features/playback'
-import { cn, useFullScreen, ZOOM_STOPS } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { useFullScreen, ZOOM_STOPS } from '@/shared/lib'
 import {
   keysSaid,
   modifierCaps,
   tipWithKeys,
   useShortcuts,
   useShortcutsPlatform,
-} from '@/shared/lib/shortcuts'
-import { KeysIcon, ToolKey, Toolbar, type CanvasZoom } from '@/shared/ui'
+} from '@piano/ui/lib'
+import { KeysIcon, ToolKey, Toolbar } from '@piano/ui'
+import { type CanvasZoom } from '@/shared/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from '@/shared/ui/primitives/dropdown-menu'
+} from '@piano/ui/primitives/dropdown-menu'
 import { NoteInputKeys } from '@/widgets/score-panels'
 import { ACTION_BUTTON, EditActions, Sep } from '@/features/edit-score'
 

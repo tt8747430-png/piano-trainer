@@ -9,7 +9,8 @@ import {
 } from '@/features/edit-score'
 import { useNoteSpelling } from '@/shared/i18n'
 import { note } from '@/shared/lib/music'
-import { NotePicker, RoundButton } from '@/shared/ui'
+import { NotePicker } from '@/shared/ui'
+import { RoundButton } from '@piano/ui'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,8 +18,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/shared/ui/primitives/alert-dialog'
-import { Button } from '@/shared/ui/primitives/button'
+} from '@piano/ui/primitives/alert-dialog'
+import { Button } from '@piano/ui/primitives/button'
 
 const MOST = 12
 

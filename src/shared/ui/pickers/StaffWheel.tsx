@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 const STEP = 28
 const WHEEL_STEP = 40

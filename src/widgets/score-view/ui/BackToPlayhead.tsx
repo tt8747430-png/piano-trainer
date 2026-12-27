@@ -1,6 +1,6 @@
 import { LocateFixed } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import type { Follow } from '../model/use-follow'
 
 export function BackToPlayhead({ follow }: { follow: Follow }) {

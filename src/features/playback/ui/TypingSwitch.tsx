@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setKeyboard } from '../set-keyboard'
-import { Row } from '@/shared/ui'
+import { Row } from '@piano/ui'
 
 export function TypingSwitch() {
   const { t } = useTranslation('common')

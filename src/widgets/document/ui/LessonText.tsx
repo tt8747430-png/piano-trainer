@@ -6,7 +6,7 @@ import type { GlossaryEntry } from '@/entities/document'
 import { localText, useLocale, type LocalText } from '@/shared/i18n'
 import { unbroken } from '@/shared/lib'
 import { inlineParts, type InlinePart } from '@/shared/lib/inline-markup'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { Glossed } from './glossary-words-context'
 
 function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string }) {

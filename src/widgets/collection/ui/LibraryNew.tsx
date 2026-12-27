@@ -1,7 +1,7 @@
 import { FolderPlus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NewMenu, type MenuAction } from '@/shared/ui'
+import { NewMenu, type MenuAction } from '@piano/ui'
 import { type LibraryKind } from '@/features/manage-items'
 import { NameSheet } from './ArrangeSheets'
 

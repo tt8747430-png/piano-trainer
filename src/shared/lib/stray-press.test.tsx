@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/primitives/dialog'
+import { Dialog, DialogContent, DialogTitle } from '@piano/ui/primitives/dialog'
 import '@/styles/index.css'
 import { dropStrayPresses } from './stray-press'
 

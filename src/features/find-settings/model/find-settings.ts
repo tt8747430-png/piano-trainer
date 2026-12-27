@@ -1,7 +1,7 @@
 import type { ParseKeys } from 'i18next'
 import { UserRound, type LucideIcon } from 'lucide-react'
-import { matchesQuery } from '@/shared/lib'
-import type { Paint } from '@/shared/ui'
+import { matchesQuery } from '@piano/ui/lib'
+import type { Paint } from '@piano/ui'
 import { settingsGroupsFor, type SettingsPageEntry } from './settings-pages'
 
 export type SettingText = ParseKeys<['settings', 'common', 'account']>

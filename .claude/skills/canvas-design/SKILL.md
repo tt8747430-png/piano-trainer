@@ -41,7 +41,7 @@ GROUP`); `build.py` imports them in its `MODULES` order. Built boards land in `p
   `index.py`.
 - **The kit:** `kit/parts.py` (`GROUP`, `BSHEET`, `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`) and
   `kit/tokens.py` (`PAGE`, `SHEET`, `INK`, `SOFT`, `FILL`, `LINE`, `LINK`, `ACCENT`, `SHADOW`, `PALETTE.x`, `DAY.x`,
-  `TOKA`), whose colours come from the app's `src/styles/tokens.json`; never write a colour literal. In Python `TOK(name)` is a
+  `TOKA`), whose colours come from the app's `packages/tokens/tokens.json`; never write a colour literal. In Python `TOK(name)` is a
   colour and `TOKA(name, alpha)` its `rgba()`; in the kit's JS a colour is written `«token»` or `«token/alpha»` and filled
   by `TOKJS()`. Call helpers,
   never copy their markup; a change to the kit is ours to make, and the report names every board it changes.

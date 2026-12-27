@@ -4,7 +4,7 @@ import { coursesAbout, useShelvedCourses, type Course, type CourseShelf } from '
 import { localText, useLocale } from '@/shared/i18n'
 import { hasAbout, type About } from '@/entities/lesson'
 import { selectLearned, useProgress } from '@/entities/progress'
-import { InfoTip } from '@/shared/ui'
+import { InfoTip } from '@piano/ui'
 import { continueStep } from '@/features/progress'
 import { CourseCard } from './CourseCard'
 

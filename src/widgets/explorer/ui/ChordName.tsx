@@ -14,7 +14,8 @@ import {
   type ChordQuality,
   type Tone,
 } from '@/shared/lib/music'
-import { INVERSION_NAMES, Picker, NotePicker } from '@/shared/ui'
+import { INVERSION_NAMES, NotePicker } from '@/shared/ui'
+import { Picker } from '@piano/ui'
 import { takesTwoHands, type ChordView } from '../model/chord-view'
 import { useChordTypes } from './use-chord-types'
 

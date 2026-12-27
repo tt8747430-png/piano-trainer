@@ -13,13 +13,9 @@ import {
 } from '@/features/playback'
 import { selectSound, useSettings } from '@/entities/settings'
 import { useKeyName } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import {
   BackButton,
-  Group,
-  Choice,
-  KeysIcon,
-  type MenuItem,
   PhoneBand,
   PhoneBandButton,
   PhoneMenuButton,
@@ -29,12 +25,10 @@ import {
   PhonePage,
   PhonePageLinks,
   PhoneTransport,
-  Row,
-  Sheet,
-  SheetContent,
   useModeTabs,
   ViewIcon,
 } from '@/shared/ui'
+import { Group, Choice, KeysIcon, type MenuItem, Row, Sheet, SheetContent } from '@piano/ui'
 import { ChoiceRow } from './ChoiceRow'
 import { chosenOf, pickOf, playWord, type BandChoice, type BandPlayback } from '../model/band'
 import {

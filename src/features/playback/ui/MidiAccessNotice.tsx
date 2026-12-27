@@ -1,6 +1,6 @@
 import { CircleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { InfoTip } from '@/shared/ui'
+import { InfoTip } from '@piano/ui'
 import { useMidiInput } from '../use-midi-input'
 
 export function MidiAccessNotice() {

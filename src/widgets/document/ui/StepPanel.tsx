@@ -5,7 +5,7 @@ import { levelOfStep } from '@/entities/lesson'
 import { stepOf, type StepId } from '@/entities/step'
 import { LearnedButton } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
-import { ButtonLink } from '@/shared/ui'
+import { ButtonLink } from '@piano/ui'
 
 export function StepPanel({ step }: { step: StepId }) {
   const { t } = useTranslation('practice')

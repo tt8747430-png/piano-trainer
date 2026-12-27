@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { SLOT_HOOK } from '@/shared/lib'
+import { SLOT_HOOK } from '@piano/ui/lib'
 
 const GAP = 8
 

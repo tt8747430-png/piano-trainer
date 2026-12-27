@@ -7,8 +7,8 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setRecorderClick, setRecorderCountIn } from '../set-recorder-click'
-import { Choice } from '@/shared/ui'
-import { Switch } from '@/shared/ui/primitives/switch'
+import { Choice } from '@piano/ui'
+import { Switch } from '@piano/ui/primitives/switch'
 
 export function RecordingChoices({ tempo, countdown }: { tempo: ReactNode; countdown: boolean }) {
   const { t } = useTranslation('common')

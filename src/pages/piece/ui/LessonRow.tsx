@@ -3,7 +3,7 @@ import type { PieceId } from '@/entities/piece'
 import { selectLessonDone, useProgress } from '@/entities/progress'
 import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
-import { Row } from '@/shared/ui'
+import { Row } from '@piano/ui'
 import type { ChangeLesson, PatternLesson, SequenceLesson } from '../model/section-lessons'
 import { LessonStatus } from './LessonStatus'
 

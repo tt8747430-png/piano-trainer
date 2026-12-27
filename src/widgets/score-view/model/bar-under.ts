@@ -1,4 +1,4 @@
-import { elementsIn } from '@/shared/lib'
+import { elementsIn } from '@piano/ui/lib'
 import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_SYSTEM_HOOK } from './dom-hooks'
 
 export function barUnderPoint(x: number, y: number): number | null {

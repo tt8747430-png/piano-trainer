@@ -1,5 +1,5 @@
 import { Fragment, use, type PointerEvent, type ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import {
   beatUnit,
   printedParts,

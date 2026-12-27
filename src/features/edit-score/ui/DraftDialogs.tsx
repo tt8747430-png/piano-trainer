@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { NetResult } from '@/shared/api/network'
-import { ConfirmDialog, say } from '@/shared/ui'
+import { ConfirmDialog, say } from '@piano/ui'
 import type { ContentDraft, Unreadable } from '../model/use-content-draft'
 import type { DraftAsk } from '../model/use-draft-ask'
 import { VersionsDialog } from './VersionsDialog'

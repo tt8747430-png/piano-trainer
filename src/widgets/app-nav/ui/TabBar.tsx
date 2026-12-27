@@ -1,9 +1,10 @@
 import { Link, useLocation } from '@tanstack/react-router'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type AppPlace, cn, isAtOrUnder, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
+import { type AppPlace, isAtOrUnder, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
-import { Avatar } from '@/shared/ui'
+import { Avatar } from '@piano/ui'
 import { LEARN, PRACTICE, SONGS } from './places'
 import { LearnTabIcon, PracticeTabIcon, ProfileTabIcon, SongsTabIcon } from './tab-icons'
 

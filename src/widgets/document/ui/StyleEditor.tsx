@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import {
   BLOCK_PRESETS,
   presetOf,
@@ -13,7 +13,7 @@ import {
   type BlockStyle,
   type StylePaint,
 } from '@/shared/lib/style'
-import { Choice, Pinned } from '@/shared/ui'
+import { Choice, Pinned } from '@piano/ui'
 
 const PRESETS = Object.keys(BLOCK_PRESETS).filter((name): name is BlockPreset =>
   Object.hasOwn(BLOCK_PRESETS, name),

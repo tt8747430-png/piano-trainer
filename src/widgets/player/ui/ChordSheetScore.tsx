@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Style } from '@/entities/pattern'
 import { writtenOrder, type ChordSheet, type Performance } from '@/shared/lib/arrangement'
 import { beatsToTicks, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import { writtenPiano, type BoxPlace } from '../model/engine'
 
 type WrittenBars = ReturnType<typeof writtenOrder>

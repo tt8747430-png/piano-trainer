@@ -11,7 +11,7 @@ import {
   parseChordSymbol,
 } from '@/shared/lib/music'
 import { qualityParams, typedSearch } from '@/shared/lib'
-import { Row, TileMark } from '@/shared/ui'
+import { Row, TileMark } from '@piano/ui'
 import { linkTile } from '../model/link-tile'
 
 function LinkTile({ target }: { target: LessonLink }) {

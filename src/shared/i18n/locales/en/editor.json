@@ -509,6 +509,7 @@
     "off": "Off",
     "condense": "Condense players onto shared staves",
     "cues": {
+      "one": "{{name}}, {{bars}}",
       "bar": "bar {{bar}}",
       "bars": "bars {{first}}–{{last}}",
       "hint": "Another voice in small notes where this part rests. Now chosen: {{bars}}.",

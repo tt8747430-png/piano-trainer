@@ -5,31 +5,21 @@ import { useTranslation } from 'react-i18next'
 import { CoverTile, usePlaylistName, type ShelvedEntry, PieceMark } from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
+import { cn, LAPTOP, queryMatcher, useMediaQuery } from '@piano/ui/lib'
+import { daySaid, flipped, useNow, useSetSearch, type QueryView } from '@/shared/lib'
+import { BackButton, ScreenHeader } from '@/shared/ui'
 import {
-  cn,
-  daySaid,
-  flipped,
-  LAPTOP,
-  queryMatcher,
-  useMediaQuery,
-  useNow,
-  useSetSearch,
-  type QueryView,
-} from '@/shared/lib'
-import {
-  BackButton,
   CheckMark,
   MoreMenu,
   RowFace,
   Said,
-  ScreenHeader,
   SearchField,
   SelectAct,
   SelectDock,
   useSelectMode,
   type MenuAction,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+} from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { useEntryFace, PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 
 export interface ShelfItem {

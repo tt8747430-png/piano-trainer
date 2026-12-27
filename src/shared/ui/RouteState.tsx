@@ -1,6 +1,6 @@
 import { CircleAlert, CircleHelp, WifiOff } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { useRouteShell } from './route-shell'
 import { ScreenHeader } from './ScreenHeader'
 import { usePageHeading } from './use-page-heading'

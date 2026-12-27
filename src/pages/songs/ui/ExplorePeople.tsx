@@ -2,9 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { SearchX, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
-import { queryMatcher } from '@/shared/lib'
-import { Avatar, OpensMark, Said } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { queryMatcher } from '@piano/ui/lib'
+import { Avatar, OpensMark, Said } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 interface Person {
   readonly name: string

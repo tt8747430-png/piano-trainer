@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useGridBars, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
-import { Group, Choice } from '@/shared/ui'
+import { Group, Choice } from '@piano/ui'
 
 export function GridFields() {
   const { t } = useTranslation('player')

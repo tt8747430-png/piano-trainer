@@ -5,7 +5,7 @@ import { isCollectionPiece, type ChartPiece, type Piece } from '@/entities/piece
 import { useOriginalDraft } from '@/features/edit-score'
 import { DraftPublishScreen } from '@/widgets/document'
 import { PublishScreen, type PublishItem, type usePublish } from '@/features/share'
-import { TileMark } from '@/shared/ui'
+import { TileMark } from '@piano/ui'
 import { PieceMark } from '@/entities/library'
 import { useSongByline } from '../model/use-song-byline'
 import { pathTo } from '@/shared/lib'

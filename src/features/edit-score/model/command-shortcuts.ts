@@ -9,7 +9,7 @@ import {
   type KeyCombo,
 } from './commands'
 import { HELP_ROWS, type HelpCaps, type HelpRow } from './command-help'
-import { modifierCaps, type Combo, type Shortcut } from '@/shared/lib/shortcuts'
+import { modifierCaps, type Combo, type Shortcut } from '@piano/ui/lib'
 
 type EditorT = TFunction<['editor', 'music']>
 

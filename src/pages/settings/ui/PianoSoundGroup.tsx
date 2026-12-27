@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { useOnline } from '@/shared/lib'
-import { ConfirmDialog, Group, Row } from '@/shared/ui'
+import { ConfirmDialog, Group, Row } from '@piano/ui'
 import type { PianoSoundControl } from '../model/use-piano-sound'
 
 const megabytes = (bytes: number, locale: string) =>

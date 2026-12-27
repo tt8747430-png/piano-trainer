@@ -11,9 +11,9 @@ import {
   type WeakSkill,
 } from '@/entities/progress'
 import { CUSTOM } from '@/features/trainer'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { skillOf } from '@/shared/lib/music'
-import { Group, Row } from '@/shared/ui'
+import { Group, Row } from '@piano/ui'
 import { ProfileEmpty } from './ProfileEmpty'
 import { ProfileList } from './ProfileList'
 import { ProfileSection } from './ProfileSection'

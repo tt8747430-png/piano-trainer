@@ -5,18 +5,18 @@ import { useTranslation } from 'react-i18next'
 import { useNotifications, useNotificationsStoreApi, type Notice } from '@/entities/notification'
 import { isBadgeId, isMilestoneId, localDay } from '@/entities/progress'
 import { useLocale } from '@/shared/i18n'
-import { clockSaid, cn, daySaid, useNow } from '@/shared/lib'
+import { clockSaid, daySaid, useNow } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { BackButton, ScreenHeader } from '@/shared/ui'
 import {
-  BackButton,
   ButtonLink,
   ConfirmDialog,
   MoreMenu,
   RoundButton,
   Said,
-  ScreenHeader,
   SwipeRow,
   TileMark,
-} from '@/shared/ui'
+} from '@piano/ui'
 import { MILESTONE_ICON } from '../model/icons'
 
 const GROUPS = ['today', 'yesterday', 'earlier'] as const

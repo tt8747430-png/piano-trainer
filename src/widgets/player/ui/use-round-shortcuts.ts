@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useShortcuts, type Shortcut } from '@/shared/lib/shortcuts'
+import { useShortcuts, type Shortcut } from '@piano/ui/lib'
 
 const PLACES = [
   'Digit1',

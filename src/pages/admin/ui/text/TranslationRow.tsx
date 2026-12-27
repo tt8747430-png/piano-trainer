@@ -11,8 +11,8 @@ import {
   type ShownSegment,
 } from '@/shared/lib/content-source'
 import { formatPercent, useLocale } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
-import { Button } from '@/shared/ui/primitives/button'
+import { cn } from '@piano/ui/lib'
+import { Button } from '@piano/ui/primitives/button'
 import { ShownText } from './ShownText'
 
 const STATE_INK = {

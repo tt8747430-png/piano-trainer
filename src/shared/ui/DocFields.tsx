@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Locale, LocalText } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 export function DocText({
   label,

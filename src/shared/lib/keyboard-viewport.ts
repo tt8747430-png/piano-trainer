@@ -1,6 +1,6 @@
 import { isRecord } from './saved'
 import { createSavedStore } from './saved-store'
-import { dataHook } from './data-hook'
+import { dataHook } from '@piano/ui/lib'
 
 const KEYBOARD_MIN = 120
 const RISES_WITHIN_MS = 1000

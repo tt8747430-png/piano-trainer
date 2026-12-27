@@ -1,6 +1,6 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 const SCREEN_RING =
   'ring-1 ring-border transition-shadow duration-quick ease-out group-data-checked/screen:ring-[2.5px] group-data-checked/screen:ring-foreground'

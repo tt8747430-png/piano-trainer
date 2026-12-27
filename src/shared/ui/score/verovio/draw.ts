@@ -54,7 +54,7 @@ import { giveMarkLooks } from './svg-mark-looks'
 import { shapeHeads } from './svg-shapes'
 import { centreFourBarRepeats } from './svg-bar-repeats'
 import { markHidden } from '../hidden-marks'
-import { elementsIn } from '@/shared/lib'
+import { elementsIn } from '@piano/ui/lib'
 
 export interface DrawOptions {
   readonly scale: number

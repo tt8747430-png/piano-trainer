@@ -15,7 +15,7 @@ import {
   setDefaultSongVersion,
 } from '@/features/edit-score'
 import { useFileImport } from '@/features/files'
-import { say, sayUndo } from '@/shared/ui'
+import { say, sayUndo } from '@piano/ui'
 import { VersionsPanel, type ChangedMarking } from './VersionsPanel'
 import { useSongVersions, type OpenedVersion } from './use-song-versions'
 

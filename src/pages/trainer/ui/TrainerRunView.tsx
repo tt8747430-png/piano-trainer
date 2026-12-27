@@ -4,9 +4,9 @@ import type { RunKey } from '@/entities/progress'
 import { selectTrainer, useSettings } from '@/entities/settings'
 import { useAnswerRecord } from '@/features/progress'
 import { isCard, useTrainer, type Asks, type Question, type RunState } from '@/features/trainer'
-import { Button } from '@/shared/ui/primitives/button'
-import { cn } from '@/shared/lib'
-import { ProgressBar } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { cn } from '@piano/ui/lib'
+import { ProgressBar } from '@piano/ui'
 import { TrainerRunResults, TimeLeft, TrainerBoard } from '@/widgets/player'
 
 export function TrainerRunView({

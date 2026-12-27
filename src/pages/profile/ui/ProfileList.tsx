@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 export function ProfileList({ children, page = false }: { children: ReactNode; page?: boolean }) {
   return (

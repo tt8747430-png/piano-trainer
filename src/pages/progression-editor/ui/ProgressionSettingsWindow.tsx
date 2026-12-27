@@ -17,16 +17,8 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import {
-  DeleteGroup,
-  Group,
-  NotOpen,
-  ProgressionTiles,
-  Row,
-  say,
-  SettingsWindow,
-  ThingHead,
-} from '@/shared/ui'
+import { DeleteGroup, NotOpen, ProgressionTiles, SettingsWindow } from '@/shared/ui'
+import { Group, Row, say, ThingHead } from '@piano/ui'
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 import { LibraryTile } from '@/widgets/collection'
 

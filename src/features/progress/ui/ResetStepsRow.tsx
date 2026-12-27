@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import type { StepId } from '@/entities/step'
-import { Group, Row, sayUndo } from '@/shared/ui'
+import { Group, Row, sayUndo } from '@piano/ui'
 import { resetSteps, restoreSteps } from '../reset-steps'
 
 export function ResetStepsRow({

@@ -13,7 +13,8 @@ import {
 } from '@dnd-kit/core'
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DROP_ANIMATION, REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
+import { DROP_ANIMATION } from '@/shared/lib'
+import { REDUCED_MOTION, useDragSensors, useMediaQuery } from '@piano/ui/lib'
 import {
   CARRY,
   DndContextOf,

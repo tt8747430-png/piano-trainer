@@ -12,7 +12,7 @@ import {
 } from '@/features/edit-score'
 import { beatUnit } from '@/shared/lib/music'
 import { UnitNote } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 
 function useDeviceName(): string {
   const { t } = useTranslation('editor')

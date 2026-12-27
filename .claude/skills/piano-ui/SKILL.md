@@ -12,7 +12,7 @@ The app's own UI rules. Upstream UI skills are auto-updated and generic; this sk
 differ, **this one wins**. Load the upstream skill for its method (the routing table below), then read its rules through
 the overrides here. Owner rulings recorded in `piano-way` stand over both.
 
-The design tokens live in `src/styles/tokens.json`: the palette, Day, Night, high contrast, and the theme (radii,
+The design tokens live in `packages/tokens/tokens.json`: the palette, Day, Night, high contrast, and the theme (radii,
 z-index, tracking, type sizes, fonts, `--ease-out`). `npm run tokens` writes `tokens.css` from it, and the canvas kit
 reads the same file; never edit `tokens.css` by hand. `theme.css` maps tokens to Tailwind and holds the rest
 (`duration-quick`/`duration-move`, focus, reduced motion, selection). Read the token there; never restate a value in
@@ -22,11 +22,11 @@ a component.
 
 ### The kit
 
-- shadcn (`components.json`, style `base-nova`) in `src/shared/ui/primitives`, the app's parts in `src/shared/ui`
+- shadcn (`components.json`, style `base-nova`) in `packages/ui/src/primitives`, the kit in `packages/ui` (`@piano/ui`), the app's own parts in `src/shared/ui`
   (`index.ts` lists them). Use what is installed before anything an upstream skill recommends: toasts are `say`
-  (`src/shared/ui/say.ts`), not Sonner; the theme is `ThemeProvider` and the settings store, not next-themes (Vite,
+  (`packages/ui/src/say.ts`), not Sonner; the theme is `ThemeProvider` and the settings store, not next-themes (Vite,
   not Next.js); saved state is `createSavedStore` (`src/shared/lib/saved-store.ts`); classes go through `cn`; drag and
-  drop is dnd kit; JS motion is `motion`; icons are Lucide plus `src/shared/ui/icons`.
+  drop is dnd kit; JS motion is `motion`; icons are Lucide plus `packages/ui/src/icons`.
 - A polish fix stays in Tailwind and the tokens: never a second styling system, never a raw value where a token exists.
 - New dependencies at the latest stable version.
 

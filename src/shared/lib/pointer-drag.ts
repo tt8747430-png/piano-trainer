@@ -1,4 +1,4 @@
-import { followPointer } from './follow-pointer'
+import { followPointer } from '@piano/ui/lib'
 
 export function swallowClick(): () => void {
   const swallow = (event: MouseEvent) => {

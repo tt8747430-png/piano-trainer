@@ -11,7 +11,8 @@ import {
   type PublicEntry,
   type PublicKind,
 } from '@/shared/api/public-library'
-import { cn, copyText, LAPTOP, pathTo, useMediaQuery } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { copyText, pathTo } from '@/shared/lib'
 import {
   ButtonLink,
   Choice,
@@ -24,9 +25,9 @@ import {
   Sheet,
   SheetContent,
   ThingHead,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
-import { Textarea } from '@/shared/ui/primitives/textarea'
+} from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { Textarea } from '@piano/ui/primitives/textarea'
 import { itemPaint } from '../model/item-paint'
 import {
   DESCRIPTION_MIN,

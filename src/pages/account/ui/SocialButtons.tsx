@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { OAuthProvider } from '@/shared/api/auth'
 import { keepSignInReturn } from '@/shared/lib'
 import { authProblem, useAccount, type AuthProblem } from '@/shared/lib/account'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 
 const GOOGLE = (
   <svg viewBox="0 0 24 24" aria-hidden className="size-5">

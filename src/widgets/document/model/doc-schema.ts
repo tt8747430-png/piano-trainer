@@ -6,7 +6,7 @@ import { carriedBlockOf } from './carried'
 import { moveBlock } from './doc-blocks'
 import { DOC } from './lesson-doc'
 import { BLOCK_STYLE_HOOK, LESSON_EXAMPLE_HOOK, NOTE_HOOK } from './dom-hooks'
-import { dataHook, type DataHook } from '@/shared/lib'
+import { dataHook, type DataHook } from '@piano/ui/lib'
 
 const carried = { default: null, keepOnSplit: false, rendered: false }
 

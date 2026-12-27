@@ -14,7 +14,7 @@ import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady } from '@/shared/i18n'
 import { ServicesProvider } from '@/shared/lib/services'
-import { ShortcutsProvider } from '@/shared/lib/shortcuts'
+import { ShortcutsProvider } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { JamPlayerPage } from './JamPlayerPage'
 

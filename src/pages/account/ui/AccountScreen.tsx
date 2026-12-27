@@ -2,9 +2,10 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AuthProblem } from '@/shared/lib/account'
 import { LiveKeyboard } from '@/features/playback'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { midi, type KeyRange } from '@/shared/lib/music'
-import { AppIcon, BackButton, Problem, usePageHeading } from '@/shared/ui'
+import { AppIcon, BackButton, usePageHeading } from '@/shared/ui'
+import { Problem } from '@piano/ui'
 
 const PLAYED: KeyRange = { from: midi(48), to: midi(71) }
 const KEYS_PX = 260

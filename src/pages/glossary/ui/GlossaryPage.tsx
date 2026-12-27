@@ -3,8 +3,10 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { useLocale } from '@/shared/i18n'
-import { cn, unbroken, useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
-import { BackButton, ScreenHeader, SearchField } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { unbroken, useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
+import { BackButton, ScreenHeader } from '@/shared/ui'
+import { SearchField } from '@piano/ui'
 import { glossaryLetters } from '../model/glossary'
 
 const letterId = (letter: string) => `letter-${letter}`

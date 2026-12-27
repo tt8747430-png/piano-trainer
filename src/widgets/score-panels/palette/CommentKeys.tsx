@@ -27,9 +27,11 @@ import {
   layerStaff,
   staffLayer,
 } from '@/entities/piece'
-import { downloadFile, FILE_FORMATS, fileTitle, LAPTOP, useMediaQuery } from '@/shared/lib'
-import { DialogField, FormDialog, PhonePage, say } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { DialogField, FormDialog, say } from '@piano/ui'
+import { PhonePage } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { RecentTools } from './palette-form'
 import { PaletteKey, WrittenKeys } from './palette-keys'
 

@@ -8,7 +8,8 @@ import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
 import { localText, useLocale } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { BackButton, PAINT, RoundButton, ScreenHeader, PageName, WideLink } from '@/shared/ui'
+import { BackButton, ScreenHeader, PageName } from '@/shared/ui'
+import { PAINT, RoundButton, WideLink } from '@piano/ui'
 import {
   CourseBanner,
   CourseLessonLink,

@@ -1,4 +1,4 @@
-import { dataHook } from '@/shared/lib'
+import { dataHook } from '@piano/ui/lib'
 
 interface TilePlace {
   readonly section: number

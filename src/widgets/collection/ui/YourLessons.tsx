@@ -8,9 +8,9 @@ import { useEditableLessons, writtenLesson } from '@/entities/lesson'
 import { selectLearned, useProgress, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
-import { Group, OpensMark, PAINT } from '@/shared/ui'
+import { Group, OpensMark, PAINT } from '@piano/ui'
 
 function ItemTile({ learned }: { learned: boolean }) {
   return (

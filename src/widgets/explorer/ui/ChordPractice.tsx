@@ -11,7 +11,7 @@ import {
   type Chord,
   type Key,
 } from '@/shared/lib/music'
-import { Group, PlayTile, Row } from '@/shared/ui'
+import { Group, PlayTile, Row } from '@piano/ui'
 import {
   chordChanges,
   diatonically,

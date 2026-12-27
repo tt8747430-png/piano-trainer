@@ -1,11 +1,11 @@
-import { Toolbar, ToolbarItem } from './Toolbar'
+import { Toolbar, ToolbarItem } from '@piano/ui'
 import { ChevronDown, Play, Square, type LucideIcon } from 'lucide-react'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, LANDSCAPE_PHONE, useMediaQuery } from '@/shared/lib'
-import { ButtonLink } from './ButtonLink'
-import { MenuSide } from './menu-side'
-import { Button } from './primitives/button'
+import { cn, LANDSCAPE_PHONE, useMediaQuery } from '@piano/ui/lib'
+import { ButtonLink } from '@piano/ui'
+import { MenuSide } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 export function FloatingPieces({
   label,

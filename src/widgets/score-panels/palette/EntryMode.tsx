@@ -9,10 +9,11 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { cn, hasFinePointer } from '@/shared/lib'
-import { Choice, Group, Row, ToolKey } from '@/shared/ui'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
-import { Switch } from '@/shared/ui/primitives/switch'
+import { cn } from '@piano/ui/lib'
+import { hasFinePointer } from '@/shared/lib'
+import { Choice, Group, Row, ToolKey } from '@piano/ui'
+import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
+import { Switch } from '@piano/ui/primitives/switch'
 import { useKeyTip } from './palette-form'
 
 function ModeKey({

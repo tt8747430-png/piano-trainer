@@ -1,6 +1,7 @@
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setKeyboard } from '../set-keyboard'
-import { LANDSCAPE_PHONE, morph, useMediaQuery } from '@/shared/lib'
+import { LANDSCAPE_PHONE, useMediaQuery } from '@piano/ui/lib'
+import { morph } from '@/shared/lib'
 
 export type KeysScreen = 'reading' | 'playing'
 

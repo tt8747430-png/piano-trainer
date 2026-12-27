@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAKE_NAME_MAX, useTakesStoreApi, type Take } from '@/entities/take'
 import { renameTake } from '@/features/manage-items'
-import { NameField } from '@/shared/ui'
+import { NameField } from '@piano/ui'
 import { useTakeMade } from './use-take-title'
 
 export function TakeNameField({ take }: { take: Take }) {

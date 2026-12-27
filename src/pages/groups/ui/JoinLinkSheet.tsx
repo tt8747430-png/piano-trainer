@@ -2,8 +2,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { inviteCodeOf } from '@/features/share'
-import { MakeSheet, NameField, Problem } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { MakeSheet, NameField, Problem } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 export function JoinLinkSheet({
   open,

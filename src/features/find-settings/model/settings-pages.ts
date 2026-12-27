@@ -11,7 +11,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { AppPlace } from '@/shared/lib'
-import { SelectionBarIcon, type Paint } from '@/shared/ui'
+import { SelectionBarIcon } from '@/shared/ui'
+import { type Paint } from '@piano/ui'
 
 export interface SettingsPageEntry {
   readonly to:

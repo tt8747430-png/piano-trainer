@@ -23,6 +23,6 @@
 
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src"],
+  "include": ["src", "packages"],
   "exclude": ["src/shared/config/precache.test.ts"]
 }

@@ -17,7 +17,7 @@ import {
 import { barAt, barsOf } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { isCompound } from '@/shared/lib/music'
-import { Choice, sayUndo } from '@/shared/ui'
+import { Choice, sayUndo } from '@piano/ui'
 import {
   AccompanimentRows,
   PlayerSetup,

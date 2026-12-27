@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { Question } from '@/features/trainer'
 import { useNoteSpelling } from '@/shared/i18n'
 import { pitchClass, ROMAN_NUMERALS, type Midi } from '@/shared/lib/music'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 export function DegreeSlots({
   question,

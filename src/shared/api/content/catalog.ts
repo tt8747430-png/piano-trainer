@@ -1,7 +1,7 @@
 import type { Parsed } from '@/shared/lib/schema'
 import { bundledContent } from './bundled'
 import { keptContent } from './kept'
-import type { ContentKind } from './port'
+import type { ContentKind } from './content-kind'
 
 export function contentOfKind<T>(
   kind: ContentKind,

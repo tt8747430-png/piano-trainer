@@ -9,9 +9,9 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { NOTE_VELOCITY, PLAY_PASSES, type PlayPass } from '@/shared/lib/music'
-import { Button } from '@/shared/ui/primitives/button'
-import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
+import { Button } from '@piano/ui/primitives/button'
+import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
+import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { PaletteFormContext } from './palette-form'
 import { KeyGrid, PaletteKey } from './palette-keys'
 

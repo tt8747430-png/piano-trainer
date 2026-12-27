@@ -1,7 +1,7 @@
 import { usePatternsRepository, type BookPattern } from '@/entities/pattern'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { Midi } from '@/shared/lib/music'
-import { PAINT } from '@/shared/ui'
+import { PAINT } from '@piano/ui'
 import { usePatternSample } from '@/features/playback'
 
 const LEFT = 6

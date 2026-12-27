@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
 
 export function useGestureList(): void {
   const { t } = useTranslation('editor')

@@ -1,9 +1,9 @@
 import { CREDITS_REF } from '@/shared/lib/notation'
 import { Fragment, type ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { usePageText } from './page-text'
 import { CREDITS_GAP, PAGE_HEAD_GAP, PHONE_HEAD_GAP, type SheetCreditLines } from './sheet-credits'
-import { InlineText } from './InlineText'
+import { InlineText } from '@piano/ui'
 import { useHeadMove } from './use-head-move'
 import {
   printedPart,

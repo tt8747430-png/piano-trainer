@@ -5,7 +5,7 @@ import {
   subscribeKeyboard,
   visibleBottom,
 } from './keyboard-viewport'
-import { SLOT_HOOK } from './dom-hooks'
+import { SLOT_HOOK } from '@piano/ui/lib'
 
 interface RevealBand {
   readonly top: number

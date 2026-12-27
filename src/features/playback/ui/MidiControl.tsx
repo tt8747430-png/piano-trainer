@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { selectMidi, useSettings } from '@/entities/settings'
-import { Button } from '@/shared/ui/primitives/button'
-import { Spinner } from '@/shared/ui/primitives/spinner'
+import { Button } from '@piano/ui/primitives/button'
+import { Spinner } from '@piano/ui/primitives/spinner'
 import { isMidiConnected, type MidiConnection } from '../use-midi-connection'
 import { useMidiInput } from '../use-midi-input'
 

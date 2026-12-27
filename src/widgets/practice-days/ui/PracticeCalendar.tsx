@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { dateOfDay, monthOf, selectDays, useProgress } from '@/entities/progress'
 import { useLocale } from '@/shared/i18n'
-import { cn, formatLocale, weekdayMark } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { formatLocale, weekdayMark } from '@/shared/lib'
 import { useToday } from '../model/use-today'
 
 const ARROW =

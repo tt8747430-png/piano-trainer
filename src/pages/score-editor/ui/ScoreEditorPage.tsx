@@ -25,8 +25,9 @@ import {
 import { useLocale } from '@/shared/i18n'
 import { OPEN_PUBLISH } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ButtonLink, NotFound, NotOpen } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { ButtonLink } from '@piano/ui'
+import { NotFound, NotOpen } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { ScoreEditor } from './ScoreEditor'
 import { EditorGate } from './EditorGate'
 

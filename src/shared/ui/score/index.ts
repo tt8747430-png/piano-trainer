@@ -56,4 +56,4 @@ export {
 export { ScoreMark } from './ScoreMark'
 export { useStaffLabels } from './use-staff-labels'
 export { useSheetChoice, type SheetPoint } from './use-sheet-choice'
-export { CHOOSE_AT_HOOK } from '../dom-hooks'
+export { CHOOSE_AT_HOOK } from '@piano/ui'

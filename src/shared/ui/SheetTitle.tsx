@@ -1,6 +1,6 @@
 import { TITLE_REF } from '@/shared/lib/notation'
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { usePageText } from './page-text'
 import { useHeadMove } from './use-head-move'
 import { usePageHeading } from './use-page-heading'

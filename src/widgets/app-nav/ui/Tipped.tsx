@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/primitives/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@piano/ui/primitives/tooltip'
 
 export function Tipped({ label, children }: { label: string; children: ReactElement }) {
   return (

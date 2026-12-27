@@ -2,9 +2,9 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import type { PatternFeel, PatternTexture } from '@/entities/pattern'
 import { stageRank, type Stage } from '@/entities/step'
-import { queryMatcher } from '@/shared/lib'
+import { queryMatcher } from '@piano/ui/lib'
 import type { Numeral } from '@/shared/lib/music'
-import type { Paint, RowAction } from '@/shared/ui'
+import type { Paint, RowAction } from '@piano/ui'
 import type { GroupWord } from './library-words'
 
 export const PRACTICE_SORTS = ['group', 'name', 'level'] as const

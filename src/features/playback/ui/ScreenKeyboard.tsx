@@ -7,8 +7,9 @@ import {
   type KeysAround,
   type Midi,
 } from '@/shared/lib/music'
-import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
-import { Docked, type ShownKeys } from '@/shared/ui'
+import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { Docked } from '@piano/ui'
+import { type ShownKeys } from '@/shared/ui'
 import { useFoldKeys, type KeysScreen } from '../model/use-fold-keys'
 import { LiveKeyboard } from './LiveKeyboard'
 

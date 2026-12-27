@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { type CommandId, helpShortcuts, useEditorKeys } from '@/features/edit-score'
-import { useShortcuts } from '@/shared/lib/shortcuts'
+import { useShortcuts } from '@piano/ui/lib'
 import type { CanvasZoom } from '@/shared/ui'
 
 const ON_THE_CANVAS: ReadonlySet<CommandId> = new Set([

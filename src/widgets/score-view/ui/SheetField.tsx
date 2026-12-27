@@ -6,10 +6,10 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { cn } from '@/shared/lib'
-import { Input } from '@/shared/ui/primitives/input'
-import { Textarea } from '@/shared/ui/primitives/textarea'
-import { Popover, PopoverContent } from '@/shared/ui/primitives/popover'
+import { cn } from '@piano/ui/lib'
+import { Input } from '@piano/ui/primitives/input'
+import { Textarea } from '@piano/ui/primitives/textarea'
+import { Popover, PopoverContent } from '@piano/ui/primitives/popover'
 import { type SheetField as Field, DOCKED_FIELD_HOOK } from '@/features/edit-score'
 import { useFieldDocked } from './field-docked'
 

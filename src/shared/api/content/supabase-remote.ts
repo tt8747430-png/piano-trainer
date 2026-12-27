@@ -1,7 +1,7 @@
 import { netResult, serverError, type NetOptions } from '../network'
 import type { Backend, PianoClient } from '../supabase'
 import type { ContentItem } from './cache'
-import { isContentKind } from './port'
+import { isContentKind } from './content-kind'
 import type { ContentRemote } from './updates'
 
 const ofKnownKind = <R extends { kind: string }>(row: R): row is R & Pick<ContentItem, 'kind'> =>

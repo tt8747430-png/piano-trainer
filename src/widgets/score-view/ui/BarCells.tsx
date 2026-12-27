@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { CellChords, type ChordFace } from './CellChords'
 import { BEAT_HOOK } from '../model/dom-hooks'
 

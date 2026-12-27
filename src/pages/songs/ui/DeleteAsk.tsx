@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useCollections, useLibraryStoreApi } from '@/entities/library'
 import { editableSongs, useSongsRepository } from '@/entities/piece'
 import { trashSongs } from '@/features/manage-items'
-import { ConfirmDialog } from '@/shared/ui'
+import { ConfirmDialog } from '@piano/ui'
 import type { LibraryPage } from '../model/use-library-page'
 
 export function DeleteAsk({ page }: { page: LibraryPage }) {

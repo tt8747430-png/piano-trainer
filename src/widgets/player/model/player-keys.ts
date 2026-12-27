@@ -1,4 +1,4 @@
-import type { Combo } from '@/shared/lib/shortcuts'
+import type { Combo } from '@piano/ui/lib'
 
 export const PLAYER_KEYS = {
   play: { key: ' ' },

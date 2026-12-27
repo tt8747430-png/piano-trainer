@@ -11,8 +11,8 @@ import {
 } from '@/shared/lib/music'
 import { useInversionOptions } from './choice-options'
 import { KeyDiagram } from './KeyDiagram'
-import { Labelled } from './Labelled'
-import { Choice } from './Choice'
+import { Labelled } from '@piano/ui'
+import { Choice } from '@piano/ui'
 
 const REACH: KeyRange = { from: midi(60), to: midi(76) }
 const C_POSITIONS: readonly {

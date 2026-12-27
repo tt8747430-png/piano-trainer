@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib'
-import { SettingField } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { SettingField } from '@piano/ui'
 
 const WIDTHS = {
   regular: 'lg:w-90',

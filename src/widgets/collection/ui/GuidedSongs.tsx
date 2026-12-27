@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { Course } from '@/entities/course'
 import { PieceLink, pieceById, type Entry } from '@/entities/piece'
-import { Row } from '@/shared/ui'
+import { Row } from '@piano/ui'
 import { PieceMark } from '@/entities/library'
 import { useEntryFace } from './use-entry-face'
 

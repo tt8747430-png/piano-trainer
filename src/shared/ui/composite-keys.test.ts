@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-const SOURCES = import.meta.glob<string>('/src/**/*.tsx', {
+const SOURCES = import.meta.glob<string>('/{src,packages/ui/src}/**/*.tsx', {
   query: '?raw',
   import: 'default',
   eager: true,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-const STYLES_AND_PAGE = import.meta.glob<string>(['/src/**/*.css', '/index.html'], {
+const STYLES_AND_PAGE = import.meta.glob<string>(['/{src,packages}/**/*.css', '/index.html'], {
   query: '?raw',
   import: 'default',
   eager: true,

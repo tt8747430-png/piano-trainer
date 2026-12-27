@@ -7,7 +7,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { type Layer } from '@/entities/piece'
-import { followPointer } from '@/shared/lib'
+import { followPointer } from '@piano/ui/lib'
 import { lassoBox, type LassoPoint } from '../model/lasso-box'
 
 const mostOf = (hits: readonly LassoHit[]): Layer | undefined => {

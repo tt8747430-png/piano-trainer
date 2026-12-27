@@ -2,7 +2,8 @@ import { Camera, ImageUp, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BIO_MAX, HANDLE, NAME_MAX, type LearnerProfile } from '@/shared/api/profile'
-import { avatarOf, cn, createVisitState, useOnline } from '@/shared/lib'
+import { avatarOf, createVisitState, useOnline } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import {
   Avatar,
@@ -14,9 +15,9 @@ import {
   say,
   Sheet,
   SheetContent,
-  Spinner,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+} from '@piano/ui'
+import { Spinner } from '@piano/ui/primitives/spinner'
+import { Button } from '@piano/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
 

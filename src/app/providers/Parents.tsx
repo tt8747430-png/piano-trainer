@@ -1,6 +1,7 @@
 import { useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { LAPTOP, UpProvider, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { UpProvider } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { parentOf } from '../routes/parents'
 

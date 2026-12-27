@@ -1,15 +1,5 @@
-import {
-  COVER_PAINTS,
-  BackButton,
-  ButtonLink,
-  ConfirmDialog,
-  Group,
-  Problem,
-  Row,
-  type RowAction,
-  Said,
-  ScreenHeader,
-} from '@/shared/ui'
+import { COVER_PAINTS, BackButton, ScreenHeader } from '@/shared/ui'
+import { ButtonLink, ConfirmDialog, Group, Problem, Row, type RowAction, Said } from '@piano/ui'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
 import { useState } from 'react'
@@ -20,7 +10,8 @@ import { readSharedEntries, useGroupsData } from '@/features/share'
 import { PlaylistCover } from '@/widgets/item-head'
 import { PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 import { useLocale } from '@/shared/i18n'
-import { cn, isOneOf, LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { isOneOf, useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { useSharer } from '../model/use-sharer'
 import { GroupsState } from './GroupsState'

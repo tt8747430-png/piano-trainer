@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { symbolParts } from '@/shared/lib/music'
 
 export function ChordText({ symbol, className }: { symbol: string; className?: string }) {

@@ -3,8 +3,10 @@ import { useFold } from '@/features/preferences'
 import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
-import { cn, createVisitState, useMediaQuery, useSetSearch, LAPTOP, WIDE } from '@/shared/lib'
-import { FilteredNotice, Group, ScreenHeader, type ScreenHeaderProps, ShowAll } from '@/shared/ui'
+import { cn, useMediaQuery, LAPTOP, WIDE } from '@piano/ui/lib'
+import { createVisitState, useSetSearch } from '@/shared/lib'
+import { FilteredNotice, Group, ShowAll } from '@piano/ui'
+import { ScreenHeader, type ScreenHeaderProps } from '@/shared/ui'
 import {
   FAVOURITES,
   RECENT,

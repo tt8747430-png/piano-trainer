@@ -1,5 +1,5 @@
 import type { ShelvedPlaylist } from '@/entities/library'
-import { RowFace } from '@/shared/ui'
+import { RowFace } from '@piano/ui'
 import { usePlaylistFace } from './use-playlist-face'
 import type { PlaylistHolds } from './use-holds-line'
 

@@ -1,5 +1,5 @@
 import * as P from './PagePictures'
-import type { PagePicture } from './PagePictures'
+import type { TilePicture } from '@piano/ui'
 
 export const PAGE_PICTURE_IDS = [
   'keys',
@@ -32,4 +32,4 @@ export const PAGE_PICTURES = {
   needle: P.NeedlePicture,
   lens: P.LensPicture,
   circle: P.CirclePicture,
-} as const satisfies Readonly<Record<PagePictureId, PagePicture>>
+} as const satisfies Readonly<Record<PagePictureId, TilePicture>>

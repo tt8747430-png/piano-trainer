@@ -1,4 +1,4 @@
-import { Group } from '@/shared/ui'
+import { Group } from '@piano/ui'
 import type { DragCancelEvent, DragEndEvent, DragStartEvent } from '@dnd-kit/core'
 import { rectSortingStrategy, SortableContext } from '@dnd-kit/sortable'
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'

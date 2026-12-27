@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectHistory, useProgress } from '@/entities/progress'
-import { Row } from '@/shared/ui'
+import { Row } from '@piano/ui'
 import { useRunLines, type RunLine } from '../model/runs'
 import { ProfileEmpty } from './ProfileEmpty'
 import { ProfileList } from './ProfileList'

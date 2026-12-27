@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { Heart, Music, SearchX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Said } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Said } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import type { SongsFilter } from '../model/songs-filter'
 import type { AddTo, LibraryPage } from '../model/use-library-page'
 

@@ -21,8 +21,8 @@ import { CommandKey, KeyGrid, PaletteKey, PanelGroup, PopoverKey } from './palet
 import { RecentTools } from './palette-form'
 import { Drawn } from './Drawn'
 import { BAR_NUMBERS } from '@/shared/lib/music'
-import { Picker, Stepper } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Picker, Stepper } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 'split', 'join']
 

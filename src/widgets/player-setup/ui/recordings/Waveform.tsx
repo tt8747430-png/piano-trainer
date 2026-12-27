@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clockTime } from '@/features/edit-score'
 import type { RecordingWaveform } from '@/shared/api/audio'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { SyncPoint } from '@/shared/lib/schedule'
 
 const PX_PER_SECOND = 40

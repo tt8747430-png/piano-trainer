@@ -1,4 +1,4 @@
-import { LAPTOP, SHORT_WINDOW, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, SHORT_WINDOW, useMediaQuery } from '@piano/ui/lib'
 
 const TALL_PX = 170
 const SHORT_PX = 120

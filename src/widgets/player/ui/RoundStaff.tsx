@@ -4,7 +4,7 @@ import type { StaffQuestion } from './staff-question'
 import { C_MAJOR, placeChord, TICKS_PER_BEAT, writtenName } from '@/shared/lib/music'
 import { notate, singleStaff, type StaffId, type TimedMusic } from '@/shared/lib/notation'
 import { chordBars, noteLine } from '@/shared/lib/schedule'
-import { cn, LANDSCAPE_PHONE, LAPTOP, SHORT_WINDOW, useMediaQuery } from '@/shared/lib'
+import { cn, LANDSCAPE_PHONE, LAPTOP, SHORT_WINDOW, useMediaQuery } from '@piano/ui/lib'
 import { LazyScoreView } from '@/shared/ui'
 
 const WHOLE_BAR = 4 * TICKS_PER_BEAT

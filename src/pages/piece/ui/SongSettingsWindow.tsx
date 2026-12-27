@@ -31,7 +31,8 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, SettingsWindow, ThingHead } from '@/shared/ui'
+import { Group, Row, ThingHead } from '@piano/ui'
+import { SettingsWindow } from '@/shared/ui'
 import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
 import { useSongPublish } from '../model/use-song-publish'

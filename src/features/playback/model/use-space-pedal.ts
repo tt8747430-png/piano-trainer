@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useServices } from '@/shared/lib/services'
-import { inPopUp, takesKey } from '@/shared/lib/shortcuts'
+import { inPopUp, takesKey } from '@piano/ui/lib'
 
 export function useSpacePedal({ enabled }: { enabled: boolean }): void {
   const { audio } = useServices()

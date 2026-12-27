@@ -8,7 +8,7 @@ import {
 } from '@/entities/voicing-library'
 import { useCollections } from '@/entities/library'
 import { unfileVoicings } from '@/features/manage-voicings'
-import { Group, MakeSheet, Row, say } from '@/shared/ui'
+import { Group, MakeSheet, Row, say } from '@piano/ui'
 import { AddField } from './AddField'
 
 export function FolderSheet({

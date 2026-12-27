@@ -1,6 +1,6 @@
 import { selectSectionFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setSectionFolded } from './set-section-folded'
-import type { Fold } from '@/shared/ui'
+import type { Fold } from '@piano/ui'
 
 export function useFold(id: string): Fold {
   const store = useSettingsStoreApi()

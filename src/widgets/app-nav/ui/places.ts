@@ -1,6 +1,6 @@
 import { Compass, GraduationCap, Metronome, Music, type LucideIcon } from 'lucide-react'
 import type { AppPlace } from '@/shared/lib'
-import type { Combo } from '@/shared/lib/shortcuts'
+import type { Combo } from '@piano/ui/lib'
 
 export interface Place {
   readonly to: '/' | '/songs' | '/practice'

@@ -6,14 +6,8 @@ import { PieceInversions } from '@/features/preferences'
 import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { opensOnPickup } from '@/shared/lib/music'
-import {
-  BackButton,
-  ButtonLink,
-  FabLink,
-  FloatingActions,
-  NotFound,
-  ScreenHeader,
-} from '@/shared/ui'
+import { BackButton, NotFound, ScreenHeader } from '@/shared/ui'
+import { ButtonLink, FabLink, FloatingActions } from '@piano/ui'
 import { sectionIndex } from '../model/song-progress'
 import { useSongLessons } from '../model/use-song-lessons'
 import { SectionCard } from './SectionCard'

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { useTranslation } from 'react-i18next'
 import type { About, Lesson } from '@/entities/lesson'
 import { i18n, useFixedT, type Locale } from '@/shared/i18n'
-import { cn, LAPTOP, useKeyboardTop, useMediaQuery } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { useKeyboardTop } from '@/shared/lib'
 import { fromEditorJson, toEditorJson } from '../model/doc-json'
 import { docExtensions } from '../model/doc-schema'
 import {

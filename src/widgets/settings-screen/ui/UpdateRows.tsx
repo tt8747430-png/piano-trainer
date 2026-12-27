@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useAppUpdate } from '@/shared/lib/app-update'
-import { Row, StatusMark } from '@/shared/ui'
+import { Row, StatusMark } from '@piano/ui'
 
 export function UpdateRows() {
   const { t } = useTranslation('settings')

@@ -1,6 +1,6 @@
 import { Users, type LucideIcon } from 'lucide-react'
 import { COVER_PICTURE_ICONS } from '@/entities/library'
-import type { Paint } from '@/shared/ui'
+import type { Paint } from '@piano/ui'
 import { lookOf } from '../model/group-look'
 
 export function groupTile(saved: { readonly picture: string; readonly paint: string }): {

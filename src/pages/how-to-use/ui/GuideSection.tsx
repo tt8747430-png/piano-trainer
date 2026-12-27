@@ -1,6 +1,6 @@
 import type { DocumentSection } from '@/entities/document'
 import { localText, useLocale } from '@/shared/i18n'
-import { FoldSection } from '@/shared/ui'
+import { FoldSection } from '@piano/ui'
 
 export function GuideSection({
   section,

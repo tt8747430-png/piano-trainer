@@ -1,6 +1,6 @@
 import { useDroppable } from '@dnd-kit/core'
 import type { LucideIcon } from 'lucide-react'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { ZONE } from '../model/library-dnd'
 
 export function DropZone({

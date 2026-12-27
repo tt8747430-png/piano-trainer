@@ -1,12 +1,13 @@
 import { Minimize, Pencil } from 'lucide-react'
 import { useContext, useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, setFocusMode, SLOT_HOOK, useFocusMode, useScrolled } from '@/shared/lib'
-import { FloatingContext } from './floating-context'
-import { Button } from './primitives/button'
-import { RoundButton } from './RoundButton'
+import { cn, SLOT_HOOK } from '@piano/ui/lib'
+import { setFocusMode, useFocusMode, useScrolled } from '@/shared/lib'
+import { FloatingContext } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { RoundButton } from '@piano/ui'
 import { NO_BAR_SIZE, useScreenBar } from './screen-bar'
-import { useFocusKept } from './use-focus-kept'
+import { useFocusKept } from '@piano/ui'
 import { usePageHeading } from './use-page-heading'
 
 export interface EditAction {

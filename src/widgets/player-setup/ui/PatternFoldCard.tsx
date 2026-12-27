@@ -1,6 +1,6 @@
 import { AlignLeft, Book, Heart, History, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { FoldSection } from '@/shared/ui'
+import { FoldSection } from '@piano/ui'
 import type { FoldIcon, PatternFold } from '../model/pattern-folds'
 
 const ICONS: Readonly<Record<FoldIcon, LucideIcon>> = {

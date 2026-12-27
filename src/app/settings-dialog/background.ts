@@ -1,5 +1,5 @@
 import { redirect, type ParsedLocation } from '@tanstack/react-router'
-import { LAPTOP } from '@/shared/lib'
+import { LAPTOP } from '@piano/ui/lib'
 import { settingsPageAt } from '@/widgets/settings-screen'
 
 declare module '@tanstack/history' {

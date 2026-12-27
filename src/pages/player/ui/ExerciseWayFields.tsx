@@ -7,7 +7,8 @@ import {
 } from '@/entities/exercise'
 import { HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { fingeringsOf, isInversion, spellChord } from '@/shared/lib/music'
-import { useInversionOptions, Labelled, Choice } from '@/shared/ui'
+import { useInversionOptions } from '@/shared/ui'
+import { Labelled, Choice } from '@piano/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
 export function ExerciseWayFields({

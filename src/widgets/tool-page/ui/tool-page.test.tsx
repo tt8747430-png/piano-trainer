@@ -8,7 +8,7 @@ import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
-import { FloatingHost } from '@/shared/ui'
+import { FloatingHost } from '@piano/ui'
 import '@/styles/index.css'
 import { ToolPage } from './ToolPage'
 

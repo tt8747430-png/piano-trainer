@@ -7,7 +7,7 @@ import { useMicrophoneNotes, useMidiKeyDown, ExampleKeys } from '@/features/play
 import { type LocalText } from '@/shared/i18n'
 import type { Midi } from '@/shared/lib/music'
 import { usePlay } from '@/shared/lib/services'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import {
   answerSounds,
   chosenOf,

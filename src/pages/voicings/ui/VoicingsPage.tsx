@@ -18,26 +18,24 @@ import {
   useVoicingWords,
 } from '@/features/manage-voicings'
 import { useLongPress, useSetSearch } from '@/shared/lib'
+import { BackButton, MiniKeys, ScreenHeader } from '@/shared/ui'
 import {
-  BackButton,
   CheckMark,
   Choice,
   Group,
-  MiniKeys,
   MoreMenu,
   NewMenu,
   Row,
   Said,
   say,
   sayUndo,
-  ScreenHeader,
   SearchField,
   SelectAct,
   SelectDock,
   useSelectMode,
   type MenuAction,
-} from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+} from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { SAMPLE } from '../model/sample'
 import type { VoicingsView } from '../model/voicings-view'
 import { FolderSheet } from './FolderSheet'

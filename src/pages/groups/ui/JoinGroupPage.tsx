@@ -5,8 +5,10 @@ import { useTranslation } from 'react-i18next'
 import type { GroupInvite } from '@/shared/api/groups'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
-import { BackButton, ButtonLink, Said, ScreenHeader, Spinner } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { BackButton, ScreenHeader } from '@/shared/ui'
+import { ButtonLink, Said } from '@piano/ui'
+import { Spinner } from '@piano/ui/primitives/spinner'
+import { Button } from '@piano/ui/primitives/button'
 
 type Read =
   | { readonly kind: 'loading' }

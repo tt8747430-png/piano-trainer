@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useUp } from '@/shared/lib'
 import { SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { CloseKey } from './EditorHeader'
-import { AREA_HOOK } from '@/shared/ui'
+import { AREA_HOOK } from '@piano/ui'
 
 export function EditorGate({ children }: { children: ReactNode }) {
   const up = useUp()

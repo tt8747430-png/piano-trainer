@@ -1,4 +1,5 @@
-import { type CoverLook, Choice, NewSheet, SheetPart } from '@/shared/ui'
+import { type CoverLook } from '@/shared/ui'
+import { Choice, NewSheet, SheetPart } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'

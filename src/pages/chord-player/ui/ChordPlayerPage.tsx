@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { TRACK_NAME_MAX } from '@/entities/piece'
 import { ShareChordSheet } from '@/features/share'
-import { NewSheet } from '@/shared/ui'
+import { NewSheet } from '@piano/ui'
 import { ChordPlayer, type ChordSheetMusic, type ChordSheetPrint } from '@/widgets/player'
 import { SheetMusic, SongPrint, type SheetViewChoice } from '@/widgets/score-view'
 import { useChordPlayerPage } from '../model/use-chord-player-page'

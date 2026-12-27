@@ -11,7 +11,7 @@ import {
   swipeOf,
   type RowAction,
   type RowFaceProps,
-} from '@/shared/ui'
+} from '@piano/ui'
 import { PieceMark } from '@/entities/library'
 import { useEntryFace } from './use-entry-face'
 import { useSongStatus } from './use-song-status'

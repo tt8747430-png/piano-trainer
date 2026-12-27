@@ -2,9 +2,9 @@ import { Copy, Play, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { CHORD_BEATS } from '@/shared/lib/arrangement'
-import { LayerFloor } from '@/shared/lib/safe-area'
+import { LayerFloor } from '@piano/ui/lib'
 import {
   chordBass,
   chordSymbol,
@@ -22,15 +22,8 @@ import {
   type ChordQuality,
   type Key,
 } from '@/shared/lib/music'
-import {
-  LeadSymbol,
-  Picker,
-  NotePicker,
-  Sheet,
-  SheetContent,
-  Stepper,
-  TypedField,
-} from '@/shared/ui'
+import { LeadSymbol, NotePicker } from '@/shared/ui'
+import { Picker, Sheet, SheetContent, Stepper, TypedField } from '@piano/ui'
 import { likeliestChords } from '../model/key-chords'
 import { POP, SheetAct, SheetCard, SheetRow, SheetSection } from './sheet-parts'
 

@@ -7,9 +7,10 @@ import {
   useSaidHeader,
   type HeaderField,
 } from '@/entities/piece'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { DialogField, FormDialog, PhonePage } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { DialogField, FormDialog } from '@piano/ui'
+import { PhonePage } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
 
 const FIELDS = ['subtitle', 'lyricist', 'composer', 'opus', 'arranger', 'copyright'] as const

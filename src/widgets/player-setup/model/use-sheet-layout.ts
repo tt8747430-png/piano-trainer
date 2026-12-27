@@ -1,13 +1,7 @@
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
-import {
-  LANDSCAPE_PHONE,
-  PHONE_SHEET_VIEWS,
-  PHONE_UPRIGHT,
-  SHEET_VIEWS,
-  useMediaQuery,
-  type PhoneSheetView,
-} from '@/shared/lib'
+import { LANDSCAPE_PHONE, PHONE_UPRIGHT, useMediaQuery } from '@piano/ui/lib'
+import { PHONE_SHEET_VIEWS, SHEET_VIEWS, type PhoneSheetView } from '@/shared/lib'
 
 interface SheetLayoutChoice {
   readonly layout: PhoneSheetView

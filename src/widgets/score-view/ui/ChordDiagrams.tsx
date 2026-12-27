@@ -2,7 +2,7 @@ import type { SheetHeader } from '@/entities/piece'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
-import { LANDSCAPE_PHONE, useMediaQuery } from '@/shared/lib'
+import { LANDSCAPE_PHONE, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import { lyricLines, type Span } from '../model/lyric-lines'
@@ -11,7 +11,7 @@ import { BeatStrip } from './BeatStrip'
 import { ChordRow } from './ChordRow'
 import { SungLines } from './SungLines'
 import { ViewTitle } from './ViewTitle'
-import { AREA_HOOK } from '@/shared/ui'
+import { AREA_HOOK } from '@piano/ui'
 
 export function ChordDiagrams({
   title,

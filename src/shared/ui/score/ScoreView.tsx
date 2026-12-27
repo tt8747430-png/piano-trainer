@@ -19,7 +19,7 @@ import { MusicFontShown, NotationStyleShown } from './notation-style'
 import { NoteSpelling } from '@/shared/i18n'
 import { TranslatedVerses } from './score-shown'
 import './score.css'
-import { SLOT_HOOK } from '@/shared/lib'
+import { SLOT_HOOK } from '@piano/ui/lib'
 
 type Engraving =
   | { readonly status: 'loading' }

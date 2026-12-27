@@ -9,10 +9,11 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn, isAt, isAtOrUnder, OPEN_PLAINLY, setFocusMode, useSearchPalette } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { isAt, isAtOrUnder, OPEN_PLAINLY, setFocusMode, useSearchPalette } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { comboKeys, keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
-import { Kbd } from '@/shared/ui/primitives/kbd'
+import { comboKeys, keyHint, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
+import { Kbd } from '@piano/ui/primitives/kbd'
 import {
   EXPLORE_ICON,
   LEARN,

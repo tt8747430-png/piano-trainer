@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 const HEAD = { rx: 3.5, ry: 2.5 }
 const BOX = { width: 16, height: 26 }

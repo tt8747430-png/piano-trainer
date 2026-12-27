@@ -3,8 +3,8 @@ import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LessonBlock } from '@/entities/lesson'
 import type { LocalText } from '@/shared/i18n'
-import { Button } from '@/shared/ui/primitives/button'
-import { Textarea } from '@/shared/ui/primitives/textarea'
+import { Button } from '@piano/ui/primitives/button'
+import { Textarea } from '@piano/ui/primitives/textarea'
 import { DocLocale } from './doc-locale'
 
 type Table = Extract<LessonBlock, { kind: 'table' }>

@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { allJourneys, type Journey } from '@/entities/lesson'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { localText, useLocale } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
-import { Group, OpensMark } from '@/shared/ui'
+import { Group, OpensMark } from '@piano/ui'
 import { journeyProgress } from '@/features/progress'
 
 function LevelRing({ n, share }: { n: number; share: number }) {

@@ -1,5 +1,5 @@
 import { CoverTile, usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
-import type { RowFaceProps } from '@/shared/ui'
+import type { RowFaceProps } from '@piano/ui'
 import { useHoldsLine, type PlaylistHolds } from './use-holds-line'
 
 export function usePlaylistFace(

@@ -4,8 +4,8 @@ import { selectErrorReports, useSettings, useSettingsStoreApi } from '@/entities
 import { setErrorReports } from '@/features/preferences'
 import { useOnline } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
-import { FormField, Group, Problem, Row, say } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { FormField, Group, Problem, Row, say } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
 

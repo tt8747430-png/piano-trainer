@@ -1,10 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { Copy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn, copyText } from '@/shared/lib'
-import { say } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
-import { Checkbox } from '@/shared/ui/primitives/checkbox'
+import { cn } from '@piano/ui/lib'
+import { copyText } from '@/shared/lib'
+import { say } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { Checkbox } from '@piano/ui/primitives/checkbox'
 
 export function RightsCheck({
   checked,

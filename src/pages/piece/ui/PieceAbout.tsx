@@ -4,9 +4,10 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Credits, pieceKey, type Entry, shownCredits } from '@/entities/piece'
 import { localText, useLocale, useScaleName } from '@/shared/i18n'
-import { cn, createVisitState } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { createVisitState } from '@/shared/lib'
 import { keyScale, noteParam } from '@/shared/lib/music'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 
 const useOpened = createVisitState<boolean>()
 

@@ -1,7 +1,7 @@
 import { useState, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { chooseNoteAt } from '@/features/edit-score'
-import { followPointer } from '@/shared/lib'
+import { followPointer } from '@piano/ui/lib'
 
 const SLIP = 8
 const HOLD = 350

@@ -5,8 +5,8 @@ import { PieceLink, pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { StepLink } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
-import { ProgressBar } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { ProgressBar } from '@piano/ui'
 import { useStepTitle } from '@/entities/course'
 import {
   continuePlace,

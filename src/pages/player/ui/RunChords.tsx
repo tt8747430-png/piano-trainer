@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import type { StaffNote } from '@/entities/progress'
-import { LANDSCAPE_PHONE, PHONE_UPRIGHT, useElementSize, useMediaQuery } from '@/shared/lib'
+import { LANDSCAPE_PHONE, PHONE_UPRIGHT, useMediaQuery } from '@piano/ui/lib'
+import { useElementSize } from '@/shared/lib'
 import { RunStaff } from '@/widgets/player'
 
 const CLEF_PX = 40

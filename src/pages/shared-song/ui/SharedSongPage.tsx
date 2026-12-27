@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSongMaking, type SharedSong } from '@/entities/piece'
 import { readSongLink } from '@/features/share'
-import { BackButton, ButtonLink, Said, ScreenHeader } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { BackButton, ScreenHeader } from '@/shared/ui'
+import { ButtonLink, Said } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { SongPreview, SongPreviewSkeleton } from '@/widgets/score-view'
 
 type Reading =

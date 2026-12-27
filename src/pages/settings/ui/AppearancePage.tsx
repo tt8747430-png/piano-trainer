@@ -7,7 +7,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setSystemTextSize, setTheme } from '@/features/preferences'
-import { Group, Row } from '@/shared/ui'
+import { Group, Row } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { AppearanceChoice } from './GeneralChoices'
 

@@ -7,7 +7,8 @@ import { chordOfKeys, isRight, jamPool, useJam, type JamBar, type JamChord } fro
 import { ScreenKeyboard, useHeldKeys } from '@/features/playback'
 import { recordPlayedRun, useAnswerRecord } from '@/features/progress'
 import { useKeyName } from '@/shared/i18n'
-import { LAPTOP, useMediaQuery, useSetSearch, useUp, WIDE } from '@/shared/lib'
+import { LAPTOP, useMediaQuery, WIDE } from '@piano/ui/lib'
+import { useSetSearch, useUp } from '@/shared/lib'
 import {
   chordSkill,
   midi,
@@ -16,9 +17,10 @@ import {
   type KeyRange,
   type Midi,
 } from '@/shared/lib/music'
-import { useShortcuts } from '@/shared/lib/shortcuts'
-import { type KeyMark, nameMark, RoundButton, ScreenHeader, Sheet, SheetContent } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { useShortcuts } from '@piano/ui/lib'
+import { type KeyMark, nameMark, ScreenHeader } from '@/shared/ui'
+import { RoundButton, Sheet, SheetContent } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { PLAYER_KEYS } from '@/widgets/player'
 import { jamSetupOf, type JamSearch } from '../model/jam-search'
 import { jamRun } from '../model/jam-run'

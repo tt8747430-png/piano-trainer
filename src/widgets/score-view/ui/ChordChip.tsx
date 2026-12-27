@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { cn, useMediaQuery } from '@/shared/lib'
+import { cn, useMediaQuery } from '@piano/ui/lib'
 import { RaisedSymbol } from '@/shared/ui'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/primitives/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@piano/ui/primitives/tooltip'
 
 const HOVERS = '(hover: hover) and (pointer: fine)'
 

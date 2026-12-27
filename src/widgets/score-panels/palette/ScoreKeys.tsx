@@ -41,8 +41,9 @@ import {
   type TempoUnit,
 } from '@/shared/lib/music'
 import { localText, useLocale } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
-import { KeysWait, UnitNote } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { KeysWait } from '@piano/ui'
+import { UnitNote } from '@/shared/ui'
 import { SMUFL, SmuflGlyph, type SmuflName } from '@/shared/ui/smufl'
 import { AnswerKey } from './AnswerKey'
 import { useNotesChosen } from './use-notes-chosen'

@@ -1,8 +1,8 @@
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog, DialogContent, DialogTitle } from './primitives/dialog'
-import { useClearsToast } from './use-clears-toast'
+import { Dialog, DialogContent, DialogTitle } from '@piano/ui/primitives/dialog'
+import { useClearsToast } from '@piano/ui'
 
 export function PhonePage({
   open,

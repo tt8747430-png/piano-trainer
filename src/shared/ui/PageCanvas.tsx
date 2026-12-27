@@ -12,18 +12,13 @@ import {
 import { useTranslation } from 'react-i18next'
 import {
   type CanvasView,
-  cn,
-  elementsIn,
   fitPage,
   fitWidth,
   glideAfter,
   GLIDE_REST_MS,
-  GRIP_HOOK,
   panBy,
-  REDUCED_MOTION,
   reveal,
   RING_REACH,
-  SLOT_HOOK,
   swallowClick,
   useElementSize,
   useLatestCallback,
@@ -31,12 +26,13 @@ import {
   zoomEnds,
   zoomStop,
 } from '@/shared/lib'
-import { useShortcuts } from '@/shared/lib/shortcuts'
+import { cn, elementsIn, GRIP_HOOK, REDUCED_MOTION, SLOT_HOOK } from '@piano/ui/lib'
+import { useShortcuts } from '@piano/ui/lib'
 import { PinContext, RevealContext, type Revealed, ShiftContext } from './canvas-reveal'
 import { SheetPill } from './SheetPill'
 import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
-import { CHOOSE_AT_HOOK } from './dom-hooks'
+import { CHOOSE_AT_HOOK } from '@piano/ui'
 
 const DRAG_START = 6
 const WHEEL_ZOOM = Math.log(2) / 6 / 100

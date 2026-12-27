@@ -1,5 +1,5 @@
 import { PieceLink, type Entry } from '@/entities/piece'
-import { Row } from '@/shared/ui'
+import { Row } from '@piano/ui'
 import { useEntryFace } from './use-entry-face'
 
 export function EntryRow({

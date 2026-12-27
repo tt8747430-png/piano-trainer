@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreateProgression } from '@/features/edit-score'
-import { NewSheet } from '@/shared/ui'
+import { NewSheet } from '@piano/ui'
 
 export function NewProgressionSheet({
   open,

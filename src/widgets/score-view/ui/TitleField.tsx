@@ -1,10 +1,10 @@
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, swallowClick, zoomOf } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { swallowClick, zoomOf } from '@/shared/lib'
 import { flowOf, sheetHeader, TITLE_MAX, useSaidHeader } from '@/entities/piece'
 import {
   hasCredits,
-  InlineText,
   LINES_HEAD,
   PageCredits,
   SheetCredits,
@@ -12,6 +12,7 @@ import {
   type CreditEdit,
   type TitlePlace,
 } from '@/shared/ui'
+import { InlineText } from '@piano/ui'
 import { HEAD_STEP } from '@/shared/ui/score'
 import { CREDITS_REF, moveOf, TEXT, TITLE_REF } from '@/shared/lib/notation'
 import { NO_OFFSET } from '@/shared/lib/music'

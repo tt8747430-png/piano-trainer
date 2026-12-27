@@ -7,9 +7,8 @@ import { useNoteSpelling } from '@/shared/i18n'
 import { keysAround, noteFromParam, noteParam, pitchClassOf } from '@/shared/lib/music'
 import { notate } from '@/shared/lib/notation'
 import { usePlayback } from '@/shared/lib/services'
+import { ActionMenu, FloatingActions } from '@piano/ui'
 import {
-  ActionMenu,
-  FloatingActions,
   FloatingPiece,
   FloatingPieces,
   FloatingPlaySplit,

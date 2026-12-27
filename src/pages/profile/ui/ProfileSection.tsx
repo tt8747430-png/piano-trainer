@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFold } from '@/features/preferences'
-import { Group, HeadingAction } from '@/shared/ui'
+import { Group, HeadingAction } from '@piano/ui'
 
 export function ProfileSection({
   fold: foldId,

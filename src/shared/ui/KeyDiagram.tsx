@@ -1,7 +1,8 @@
 import { useId } from 'react'
-import { cn, keyboardLayout } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { keyboardLayout } from '@/shared/lib'
 import type { KeyRange, Midi } from '@/shared/lib/music'
-import { MIDI_HOOK } from './dom-hooks'
+import { MIDI_HOOK } from '@piano/ui'
 
 const WHITE = 15
 const HEIGHT = 72

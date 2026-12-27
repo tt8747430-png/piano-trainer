@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useNoteSpelling } from '@/shared/i18n'
 import { printedNote, sameNote, type SpelledNote } from '@/shared/lib/music'
 import { OctaveGrid } from './OctaveGrid'
-import { Picker } from '../Picker'
+import { Picker } from '@piano/ui'
 
 export function NotePicker({
   label,

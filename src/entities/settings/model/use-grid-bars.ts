@@ -1,4 +1,4 @@
-import { TABLET, useMediaQuery } from '@/shared/lib'
+import { TABLET, useMediaQuery } from '@piano/ui/lib'
 import { useSettings } from './context'
 import { selectScoreView } from './selectors'
 import { GRID_CHOICES, type GridBars } from './types'

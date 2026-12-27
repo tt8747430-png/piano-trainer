@@ -159,7 +159,7 @@ order, then the laptop boards. The canvas draws Day only (owner, 2026-11-16: "re
   Pro, 402×874, the screen at 24,23 in its 450×920 frame (`iphone-17-pro.png`); the laptop the owner's MacBook Air,
   the 1710-wide page (`macbook-air.png`, `safari-light.png`, `safari-dark.png`). The 393×852 phone is a check, not a
   board; Safari's floating bottom bar is drawn only where a question depends on the browser's bars.
-- **Real parts:** the tokens from `src/styles/tokens.json` (as `tokens.css`'s CSS variables), Iowan Old Style and Instrument Sans, the
+- **Real parts:** the tokens from `packages/tokens/tokens.json` (as `tokens.css`'s CSS variables), Iowan Old Style and Instrument Sans, the
   app's real 44px sizes, corners, icons and honey. It must read as our app.
 - **Real content:** a real song, real chords, the exact English label each control will carry; checked in English
   only. No lorem ipsum, no "Hymn 1", no internal names.
@@ -181,7 +181,7 @@ Numbered, so the owner can answer "1. yes 2. …", in this order:
 
 1. Read the artifact server's `guide` (pages and design topics); feedback boxes need saved state, so read its
    capabilities first.
-2. Read tokens from `src/styles/tokens.json`; shoot the real screen to know what it does today. A port runs the other
+2. Read tokens from `packages/tokens/tokens.json`; shoot the real screen to know what it does today. A port runs the other
    way: from the board's code to the app, never from the app's look to the board.
 3. Publish to the one canvas and give the link; every later turn updates it, keeping its URL.
 

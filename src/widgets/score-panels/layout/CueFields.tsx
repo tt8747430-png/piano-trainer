@@ -4,8 +4,8 @@ import type { Player } from '@/entities/piece'
 import { playerStaves } from '@/entities/piece'
 import { chosenBars, useEditorState } from '@/features/edit-score'
 import { isSingleStaff, type Cue, type SingleStaff } from '@/shared/lib/notation'
-import { Row } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Row } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 
 const ownStaff = (player: Player): SingleStaff | undefined => {
   const [only, more] = playerStaves(player)
@@ -52,7 +52,7 @@ export function CueFields({
             return (
               <li key={`${cue.from}:${cue.first}`} className="flex min-h-12 items-center gap-2">
                 <span className="min-w-0 flex-1">
-                  {name}, {barsOf(cue)}
+                  {t('layout.cues.one', { name, bars: barsOf(cue) })}
                 </span>
                 <Button
                   variant="ghost"

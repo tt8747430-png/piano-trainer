@@ -1,7 +1,7 @@
 import { chordRole, numeralsLine, numeralText, type Numeral } from '@/shared/lib/music'
-import { cn } from '@/shared/lib'
-import { Glyph } from './Glyph'
-import { PAINT } from './paint'
+import { cn } from '@piano/ui/lib'
+import { Glyph } from '@piano/ui'
+import { PAINT } from '@piano/ui'
 import { ROLE_PAINT } from './role-paint'
 
 export function ProgressionTiles({

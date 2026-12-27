@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import type { PatternChoice } from '@/entities/pattern'
 import { STAGES, type Stage } from '@/entities/step'
-import { Choice } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Choice } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { PRACTICE_SORTS, type PracticeLibraryView } from '@/features/manage-items'
 import { usePatternLibrary } from '../model/use-pattern-library'
 

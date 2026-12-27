@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { DiagramChord } from '@/features/playback'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { printedBarNumber, opensOnPickup, type Tick } from '@/shared/lib/music'
 import { ChordDiagram } from './ChordDiagram'

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { FilterIcon } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { FilterIcon } from '@piano/ui'
 
 export function FilterButton({
   count,

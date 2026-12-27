@@ -3,14 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Midi, Tick } from '@/shared/lib/music'
-import {
-  LANDSCAPE_PHONE,
-  PAGE,
-  PRINT_SCALE,
-  useElementSize,
-  useMediaQuery,
-  type SheetLayout,
-} from '@/shared/lib'
+import { LANDSCAPE_PHONE, useMediaQuery } from '@piano/ui/lib'
+import { PAGE, PRINT_SCALE, useElementSize, type SheetLayout } from '@/shared/lib'
 import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
 import {
   hasCredits,

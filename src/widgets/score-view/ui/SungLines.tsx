@@ -1,7 +1,7 @@
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { lineWords, type Span } from '../model/lyric-lines'
 import type { SungPlace } from '../model/sung-place'
-import { AREA_HOOK } from '@/shared/ui'
+import { AREA_HOOK } from '@piano/ui'
 
 function Wait({ progress }: { progress: number }) {
   return (

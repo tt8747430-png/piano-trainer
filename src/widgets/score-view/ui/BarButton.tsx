@@ -1,7 +1,7 @@
 import { Square } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useBarName } from '@/shared/i18n'
-import { BAR_HOOK, cn } from '@/shared/lib'
+import { BAR_HOOK, cn } from '@piano/ui/lib'
 import { BAR, barWords } from '../model/bar-look'
 import { BarCells } from './BarCells'
 import { beatColumns } from './beat-columns'

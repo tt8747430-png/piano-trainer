@@ -63,7 +63,8 @@ import {
 } from '@/features/edit-score'
 import { setEditorMode } from '@/features/preferences'
 import { useLocale } from '@/shared/i18n'
-import { SLOT_HOOK, useSetSearch, useUp, useWakeLock } from '@/shared/lib'
+import { SLOT_HOOK } from '@piano/ui/lib'
+import { useSetSearch, useUp, useWakeLock } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
 import type { NamedCue, StaffId } from '@/shared/lib/notation'
 import { useSameWhileEqual } from '@/shared/ui'
@@ -75,7 +76,7 @@ import {
   type Scheduled,
 } from '@/shared/lib/schedule'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
-import { inPopUp, isTyping, takesKey } from '@/shared/lib/shortcuts'
+import { inPopUp, isTyping, takesKey } from '@piano/ui/lib'
 import { playedFrom, soundingFrom, writtenTicks } from './written-ticks'
 import { keyHitOf, type KeyHit } from './keyboard'
 import { alignDynamics } from './align-dynamics'

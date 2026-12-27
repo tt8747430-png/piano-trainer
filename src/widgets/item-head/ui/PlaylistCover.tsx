@@ -1,7 +1,8 @@
-import { type CoverPaint, Avatar, PAINT } from '@/shared/ui'
+import { type CoverPaint } from '@/shared/ui'
+import { Avatar, PAINT } from '@piano/ui'
 import { Heart, Music } from 'lucide-react'
 import { type Entry, IncipitStaff } from '@/entities/piece'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 const MOSAIC = 4
 

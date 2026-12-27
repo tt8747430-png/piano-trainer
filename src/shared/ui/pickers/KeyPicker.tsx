@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
 import { sameKey, type Key } from '@/shared/lib/music'
 import { KeySignaturePicker } from './KeySignaturePicker'
-import { Picker } from '../Picker'
+import { Picker } from '@piano/ui'
 
 export function KeyPicker({
   value,

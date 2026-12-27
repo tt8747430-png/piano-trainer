@@ -19,10 +19,12 @@ import {
   type Question,
   type TrainerRun,
 } from '@/features/trainer'
-import { cn, LAPTOP, useMediaQuery, useWakeLock } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { useWakeLock } from '@/shared/lib'
 import { type KeyRange, midi, type Midi, rangeOf, type Tone } from '@/shared/lib/music'
-import { RoundButton, type KeyMark } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { RoundButton } from '@piano/ui'
+import { type KeyMark } from '@/shared/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { AnsweredChoices } from './AnsweredChoices'
 import { ANSWERS_ROW } from './answers-row'
 import { DegreeSlots } from './DegreeSlots'

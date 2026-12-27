@@ -11,7 +11,7 @@ import {
   type ArrangedPlace,
 } from '@/entities/practice-library'
 import { useMoveItem, type ArrangeSheet, type LibraryKind } from '@/features/manage-items'
-import { NewSheet, say, Sheet, SheetContent } from '@/shared/ui'
+import { NewSheet, say, Sheet, SheetContent } from '@piano/ui'
 
 export function NameSheet({
   sheet,

@@ -11,7 +11,7 @@ import {
   SearchField,
   Choice,
   type FilterChipOn,
-} from '@/shared/ui'
+} from '@piano/ui'
 import {
   ALL,
   FAVOURITES,

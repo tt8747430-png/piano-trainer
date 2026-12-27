@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/shared/ui/primitives/button'
-import { Spinner } from '@/shared/ui/primitives/spinner'
+import { Button } from '@piano/ui/primitives/button'
+import { Spinner } from '@piano/ui/primitives/spinner'
 
 export function UpdateBanner({
   installing,

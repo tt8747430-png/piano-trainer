@@ -10,10 +10,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/shared/ui/primitives/alert-dialog'
-import { Button } from '@/shared/ui/primitives/button'
+} from '@piano/ui/primitives/alert-dialog'
+import { Button } from '@piano/ui/primitives/button'
 import { dateSaid } from '@/shared/lib'
-import { Problem } from '@/shared/ui'
+import { Problem } from '@piano/ui'
 
 export function DeletionGate() {
   const { t } = useTranslation('settings')

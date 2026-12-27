@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { TapVerdict } from '@/features/playback'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 
 const TINT: Readonly<Record<TapVerdict, string>> = {
   onTime: 'bg-paint-grass text-on-paint-grass',

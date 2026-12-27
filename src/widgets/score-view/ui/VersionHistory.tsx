@@ -2,9 +2,9 @@ import { X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ChartPiece, type Moment } from '@/entities/piece'
-import { cn, LAPTOP, useListboxKeys, useMediaQuery } from '@/shared/lib'
+import { cn, LAPTOP, useListboxKeys, useMediaQuery } from '@piano/ui/lib'
 import { useMomentSaid } from '../model/use-moment-said'
-import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/primitives/dialog'
+import { Dialog, DialogContent, DialogTitle } from '@piano/ui/primitives/dialog'
 import { WrittenMusic } from './WrittenMusic'
 
 function useChanges(): (moment: Moment) => string[] {

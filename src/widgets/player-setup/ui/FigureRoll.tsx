@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { Figure } from '@/shared/lib/arrangement'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { figureRoll } from '../model/figure-roll'
 
 const WIDTH = 64

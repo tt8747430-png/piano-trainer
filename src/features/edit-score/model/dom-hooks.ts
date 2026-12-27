@@ -1,4 +1,4 @@
-import { dataHook } from '@/shared/lib'
+import { dataHook } from '@piano/ui/lib'
 import type { PaletteCategory } from './palette-categories'
 
 export const DOCKED_FIELD_HOOK = dataHook('docked-field')

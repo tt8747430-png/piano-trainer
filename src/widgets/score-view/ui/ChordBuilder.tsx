@@ -20,7 +20,7 @@ import {
   builderChord,
   type BuilderChoice,
 } from '../model/chord-builder'
-import { ControlsPanel } from '@/shared/ui'
+import { ControlsPanel } from '@piano/ui'
 
 function Cell({
   pressed,

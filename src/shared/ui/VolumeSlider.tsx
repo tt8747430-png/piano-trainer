@@ -1,5 +1,5 @@
 import { formatPercent, useLocale } from '@/shared/i18n'
-import { Slider, SliderLabel } from './primitives/slider'
+import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 
 const PERCENT = { style: 'unit', unit: 'percent' } as const
 const VOLUME_STEP = 5

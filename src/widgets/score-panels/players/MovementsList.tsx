@@ -10,8 +10,8 @@ import {
   type FlowId,
 } from '@/entities/piece'
 import { type MovementEdit, useEditorState, useScoreEditorContext } from '@/features/edit-score'
-import { Group, MoreMenu, Row, type MenuAction } from '@/shared/ui'
-import { Input } from '@/shared/ui/primitives/input'
+import { Group, MoreMenu, Row, type MenuAction } from '@piano/ui'
+import { Input } from '@piano/ui/primitives/input'
 
 function TitleField({ title, onDone }: { title: string; onDone: (title: string | null) => void }) {
   const { t } = useTranslation('editor')

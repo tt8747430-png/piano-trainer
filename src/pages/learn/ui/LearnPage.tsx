@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Group, NewMenu, PAGE_TILES, Row, ScreenHeader } from '@/shared/ui'
+import { Group, NewMenu, Row } from '@piano/ui'
+import { PAGE_TILES, ScreenHeader } from '@/shared/ui'
 import { PlaceActions } from '@/widgets/app-nav'
 import { ContinueAction } from '@/widgets/item-head'
 import {

@@ -1,15 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
-import {
-  BAR_HOOK,
-  barUnder,
-  cn,
-  dataHook,
-  elementIn,
-  REDUCED_MOTION,
-  useElementSize,
-  useMediaQuery,
-} from '@/shared/lib'
+import { BAR_HOOK, cn, dataHook, elementIn, REDUCED_MOTION, useMediaQuery } from '@piano/ui/lib'
+import { barUnder, useElementSize } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, printedSymbol, type Tick } from '@/shared/lib/music'
 import { LeadSymbol, LoopGrip } from '@/shared/ui'

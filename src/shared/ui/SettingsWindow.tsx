@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LAPTOP, useHeldWhile, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, useHeldWhile, useMediaQuery } from '@piano/ui/lib'
 import { BackButton } from './BackButton'
-import { Dialog, DialogContent } from './primitives/dialog'
-import { Sheet, SheetContent } from './Sheet'
+import { Dialog, DialogContent } from '@piano/ui/primitives/dialog'
+import { Sheet, SheetContent } from '@piano/ui'
 import { WindowHeader } from './WindowHeader'
-import { useClearsToast } from './use-clears-toast'
+import { useClearsToast } from '@piano/ui'
 
 export function SettingsWindow({
   open,

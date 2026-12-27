@@ -1,6 +1,6 @@
 import { Check, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { ANSWERS_ROW } from './answers-row'
 
 type Mark = 'answer' | 'chosen' | 'other'

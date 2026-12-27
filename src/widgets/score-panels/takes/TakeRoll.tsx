@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HandedNote, Take } from '@/entities/take'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import {
   printedBarNumber,
   MIDDLE_C,

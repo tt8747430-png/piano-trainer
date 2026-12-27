@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { LIBRARY_SORTS, type ShelvedPlaylist } from '@/entities/library'
-import { SortMenu } from '@/shared/ui'
+import { SortMenu } from '@piano/ui'
 import { SongTable } from '@/widgets/collection'
 import { useFirstRows } from '../model/use-first-rows'
 import { songKey, type LibraryPage } from '../model/use-library-page'

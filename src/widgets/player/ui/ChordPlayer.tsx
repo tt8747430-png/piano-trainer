@@ -46,24 +46,26 @@ import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { localText, useKeyName, useLocale, useListFormat } from '@/shared/i18n'
 import {
   DROP_ANIMATION,
-  cn,
   dotExtension,
   downloadFile,
-  elementIn,
   FILE_FORMATS,
   fileTitle,
-  LANDSCAPE_PHONE,
-  LAPTOP,
   mediaType,
   midiFileTitle,
-  REDUCED_MOTION,
-  useDragSensors,
   useElementSize,
   useLatestCallback,
-  useMediaQuery,
-  useRootSize,
   useSearchPalette,
 } from '@/shared/lib'
+import {
+  cn,
+  elementIn,
+  LANDSCAPE_PHONE,
+  LAPTOP,
+  REDUCED_MOTION,
+  useDragSensors,
+  useMediaQuery,
+  useRootSize,
+} from '@piano/ui/lib'
 import { useReportError } from '@/shared/lib/error-reports'
 import {
   sectionKindName,
@@ -111,10 +113,9 @@ import {
   type Numeral,
 } from '@/shared/lib/music'
 import { useLiveVoice, useServices } from '@/shared/lib/services'
-import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
 import {
   HiddenTitle,
-  ActionMenu,
   Band,
   BandButton,
   BandClose,
@@ -122,14 +123,17 @@ import {
   BandPill,
   BandTransport,
   CountInBeat,
+  PhoneBand,
+  PhoneBandButton,
+  PhoneTransport,
+} from '@/shared/ui'
+import {
+  ActionMenu,
   Group,
   KeysIcon,
   type MenuAction,
   type MenuItem,
   PanelPopover,
-  PhoneBand,
-  PhoneBandButton,
-  PhoneTransport,
   Rail,
   RailButton,
   RailPanel,
@@ -138,7 +142,7 @@ import {
   sayUndo,
   sayWhile,
   useDragWords,
-} from '@/shared/ui'
+} from '@piano/ui'
 import { PLAYER_KEYS } from '../model/player-keys'
 import { boxName } from '../model/box-name'
 import { wavFile } from '@/shared/lib/wav'

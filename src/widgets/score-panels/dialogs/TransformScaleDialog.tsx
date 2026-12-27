@@ -4,7 +4,8 @@ import { useScaleNameAfterRoot } from '@/shared/i18n'
 import { type ScaleOf, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { keyAt } from '@/entities/piece'
 import { keyScale, SCALE_KINDS, type ScaleKind } from '@/shared/lib/music'
-import { Labelled, Picker, NotePicker } from '@/shared/ui'
+import { Labelled, Picker } from '@piano/ui'
+import { NotePicker } from '@/shared/ui'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,8 +13,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/shared/ui/primitives/alert-dialog'
-import { Button } from '@/shared/ui/primitives/button'
+} from '@piano/ui/primitives/alert-dialog'
+import { Button } from '@piano/ui/primitives/button'
 
 const KINDS = SCALE_KINDS.filter((kind) => kind !== 'chromatic')
 

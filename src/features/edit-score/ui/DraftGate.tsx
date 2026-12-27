@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NotOpen } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { Button } from '@piano/ui/primitives/button'
 import type { DraftLoad } from '../model/use-content-draft'
 
 export function DraftGate({

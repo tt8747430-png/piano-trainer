@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { BackButton, Choice, Labelled, NameField, ScreenHeader } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { BackButton, ScreenHeader } from '@/shared/ui'
+import { Choice, Labelled, NameField } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { PatternRoll } from '@/widgets/score-view'
 import { usePatternEditor } from '../model/use-pattern-editor'
 

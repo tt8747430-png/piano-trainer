@@ -18,7 +18,7 @@ import {
 } from '@/entities/piece'
 import { keepContent } from '@/shared/api/content'
 import { allLocalesReady } from '@/shared/i18n'
-import { FloatingHost } from '@/shared/ui'
+import { FloatingHost } from '@piano/ui'
 import '@/styles/index.css'
 import { ShelfList, type ShelfItem } from './ShelfList'
 

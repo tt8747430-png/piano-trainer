@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { selectChordFinder, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useMidiSummary } from '@/features/playback'
 import { setChordFinder } from '@/features/preferences'
-import { Group, Row, sayUndo } from '@/shared/ui'
+import { Group, Row, sayUndo } from '@piano/ui'
 
 export function ChordFinderSettings({
   canForget,

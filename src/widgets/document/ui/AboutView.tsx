@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import { hasAbout, type About } from '@/entities/lesson'
-import { cn } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
 import { LessonBlock } from './LessonBlock'
 import { SectionHeading, Takeaway } from './SectionParts'
 

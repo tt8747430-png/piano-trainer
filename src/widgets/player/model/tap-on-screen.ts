@@ -1,4 +1,4 @@
-import { AREA_HOOK } from '@/shared/ui'
+import { AREA_HOOK } from '@piano/ui'
 type DockTap = 'show' | 'toggle' | 'none'
 
 const CONTROL =

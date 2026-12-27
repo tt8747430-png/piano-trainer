@@ -20,13 +20,13 @@ import {
 } from 'lucide-react'
 import { ScaleIcon } from './icons/ScaleIcon'
 import { PAGE_PICTURES } from './page-pictures'
-import type { PagePicture } from './PagePictures'
-import type { Paint } from './paint'
+import type { TilePicture } from '@piano/ui'
+import type { Paint } from '@piano/ui'
 
 export interface Tile {
   readonly icon: LucideIcon
   readonly paint: Paint
-  readonly picture?: PagePicture
+  readonly picture?: TilePicture
 }
 
 export const PAGE_TILES = {

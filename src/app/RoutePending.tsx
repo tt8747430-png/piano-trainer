@@ -1,7 +1,7 @@
 import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib/cn'
-import { LoadingRows, Skeleton } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { LoadingRows, Skeleton } from '@piano/ui'
 
 export type PendingShape =
   'rows' | 'song' | 'text' | 'lesson' | 'score' | 'player' | 'chart' | 'run' | 'keys' | 'stage'

@@ -1,5 +1,5 @@
 import type { Ref } from 'react'
-import { cn, type HookedSlot, SLOT_HOOK } from '@/shared/lib'
+import { cn, type HookedSlot, SLOT_HOOK } from '@piano/ui/lib'
 import { MARK_CLASS, type MarkBox, type MarkKind } from './selection'
 
 export function ScoreMark({

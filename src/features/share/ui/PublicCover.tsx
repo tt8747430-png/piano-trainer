@@ -1,7 +1,8 @@
 import { AudioWaveform } from 'lucide-react'
 import type { PublicEntry } from '@/shared/api/public-library'
-import { cn } from '@/shared/lib'
-import { ChordText, PAINT } from '@/shared/ui'
+import { cn } from '@piano/ui/lib'
+import { ChordText } from '@/shared/ui'
+import { PAINT } from '@piano/ui'
 import { itemPaint } from '../model/item-paint'
 import { openingBars } from '../model/opening-bars'
 

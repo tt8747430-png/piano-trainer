@@ -3,7 +3,7 @@ import { useEditorState } from '@tiptap/react'
 import { useEffect, useId, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEveryLocale, type Locale } from '@/shared/i18n'
-import { cn, matchesQuery } from '@/shared/lib'
+import { cn, matchesQuery } from '@piano/ui/lib'
 import { DOC } from '../model/lesson-doc'
 import { insertActions } from './menus'
 

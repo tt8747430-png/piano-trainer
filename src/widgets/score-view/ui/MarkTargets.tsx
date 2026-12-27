@@ -10,7 +10,8 @@ import {
   useMarkName,
 } from '@/features/edit-score'
 import { staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
-import { cn, hasFinePointer, useLatestCallback, zoomOf } from '@/shared/lib'
+import { cn } from '@piano/ui/lib'
+import { hasFinePointer, useLatestCallback, zoomOf } from '@/shared/lib'
 import { printedBarNumber, type Offset, type Tick } from '@/shared/lib/music'
 import { isStaffId, moveStepped, type StaffId } from '@/shared/lib/notation'
 import { arcPoint, spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'

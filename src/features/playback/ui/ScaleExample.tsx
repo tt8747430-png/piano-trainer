@@ -5,7 +5,7 @@ import { useScaleName } from '@/shared/i18n'
 import { noteFromParam, type NoteParam, type ScaleKind } from '@/shared/lib/music'
 import { runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { PlayButton } from '@/shared/ui'
+import { PlayButton } from '@piano/ui'
 import { RUN_TEMPO } from '../model/example-sounds'
 import { scaleExample } from '../model/scale-example'
 

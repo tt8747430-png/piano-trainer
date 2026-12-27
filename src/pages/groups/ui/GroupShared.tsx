@@ -10,7 +10,7 @@ import {
 } from '@/entities/library'
 import { groupTile, SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import type { LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
-import { Group, Row, Sheet, SheetContent } from '@/shared/ui'
+import { Group, Row, Sheet, SheetContent } from '@piano/ui'
 import { useSharer } from '../model/use-sharer'
 
 export function GroupShared({

@@ -2,7 +2,7 @@ import '@/styles/index.css'
 import { afterEach, expect, it } from 'vitest'
 import { cdp } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { elementIn, SLOT_HOOK } from '@/shared/lib'
+import { elementIn, SLOT_HOOK } from '@piano/ui/lib'
 import { PageCanvas } from './PageCanvas'
 
 const motion = (value: 'no-preference' | 'reduce') =>
