@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Every main flow by keyboard alone
-- Reached: Keyboard walk of 24 laptop pages (first 45 Tab stops each): nothing trapped, covered or off screen; fields show focus by their caret, as keyboard-use.md rules. Newest app version 8b24bcb71; full suite on it before main, on the owner's yes
-- Checklist: Check Tab order and focus
-- Steps: Tab through the main pages (100%); Fix lost or hidden focus (100%); Check it again (100%)
+- Item: [screens-afresh] The installed app offline
+- Reached: Offline: 23 pages open; Search didn't (it asked for the admin words, and that fault is live on main), fixed in 806a66589. Full suite on the newest version before main, on the owner's yes
+- Checklist: Check the app offline
+- Steps: Open every main page offline (100%); Fix what breaks (100%); Check it again (100%)
 
 ## The owner's asks, verbatim (open)
 
