@@ -1,4 +1,4 @@
-import { COVER_PAINTS, OpensMark, PAINT } from '@/shared/ui'
+import { COVER_PAINTS, DragHandle, OpensMark, PAINT } from '@/shared/ui'
 import { Link } from '@tanstack/react-router'
 import { Users } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibrary, type ShelvedPlaylist } from '@/entities/library'
 import { useRepertoire, type Entry, type PieceId } from '@/entities/piece'
 import { readSharedEntries, useGroupsData } from '@/features/share'
-import { cn, isOneOf } from '@/shared/lib'
+import { cn, isOneOf, useSortableItem } from '@/shared/lib'
 import { PlaylistCover } from '@/widgets/item-head'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
@@ -19,7 +19,17 @@ const COVER = 'size-14 large-text:hidden'
 
 const CARD = 'card min-h-19 gap-3 p-2.5 hover:bg-muted/60 [&>svg]:hidden'
 
-function Face({ cover, name, line }: { cover: ReactNode; name: string; line: string }) {
+function Face({
+  cover,
+  name,
+  line,
+  mark = <OpensMark />,
+}: {
+  cover: ReactNode
+  name: string
+  line: string
+  mark?: ReactNode
+}) {
   return (
     <>
       {cover}
@@ -31,7 +41,7 @@ function Face({ cover, name, line }: { cover: ReactNode; name: string; line: str
           {line}
         </span>
       </span>
-      <OpensMark />
+      {mark}
     </>
   )
 }
@@ -46,16 +56,65 @@ function useFirstSongs(ids: readonly PieceId[]): Entry[] {
     .slice(0, 4)
 }
 
-function PlaylistRow({
-  playlist,
-  holds,
-  className,
-}: {
+interface PlaylistRowProps {
   playlist: ShelvedPlaylist
   holds: PlaylistHolds
   className: string
-}) {
+}
+
+function OwnFace({
+  playlist,
+  holds,
+  mark,
+}: Omit<PlaylistRowProps, 'className'> & { mark?: ReactNode }) {
   const nameOf = usePlaylistName()
+  return (
+    <Face
+      cover={
+        <PlaylistCover
+          paint={playlist.look.paint}
+          songs={useFirstSongs(playlist.items)}
+          className={COVER}
+        />
+      }
+      name={nameOf(playlist)}
+      line={useHoldsLine(holds)}
+      mark={mark}
+    />
+  )
+}
+
+function OrderedRow({ playlist, holds, className }: PlaylistRowProps) {
+  const { t } = useTranslation('songs')
+  const nameOf = usePlaylistName()
+  const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem({
+    id: playlist.id,
+  })
+  return (
+    <li
+      ref={setNodeRef}
+      style={style}
+      className={cn('relative flex min-w-0', isDragging && 'z-10')}
+    >
+      <div className={cn(className, 'bg-card hover:bg-card', isDragging && 'elevation-float')}>
+        <OwnFace
+          playlist={playlist}
+          holds={holds}
+          mark={
+            <DragHandle
+              label={t('drag.move', { name: nameOf(playlist) })}
+              className="-me-2"
+              {...attributes}
+              {...listeners}
+            />
+          }
+        />
+      </div>
+    </li>
+  )
+}
+
+function PlaylistRow({ playlist, holds, className }: PlaylistRowProps) {
   return (
     <li className="flex min-w-0">
       <Link
@@ -63,23 +122,21 @@ function PlaylistRow({
         params={{ playlistId: playlist.id }}
         className={className}
       >
-        <Face
-          cover={
-            <PlaylistCover
-              paint={playlist.look.paint}
-              songs={useFirstSongs(playlist.items)}
-              className={COVER}
-            />
-          }
-          name={nameOf(playlist)}
-          line={useHoldsLine(holds)}
-        />
+        <OwnFace playlist={playlist} holds={holds} />
       </Link>
     </li>
   )
 }
 
-export function Playlists({ page, look }: { page: LibraryPage; look: 'rows' | 'grid' }) {
+export function Playlists({
+  page,
+  look,
+  ordered,
+}: {
+  page: LibraryPage
+  look: 'rows' | 'grid'
+  ordered?: readonly string[] | undefined
+}) {
   const { t } = useTranslation('songs')
   const repertoire = useRepertoire()
   const favourites = useLibrary((state) => state.favourites)
@@ -87,6 +144,8 @@ export function Playlists({ page, look }: { page: LibraryPage; look: 'rows' | 'g
   const { data } = useGroupsData()
   const groups = data.kind === 'ready' ? data.groups.map((group) => group.name).join(', ') : ''
   const shared = data.kind === 'ready' ? data.shared.filter((playlist) => !playlist.mine) : []
+  const own = new Map(page.view.playlists.map((each) => [each.playlist.id, each]))
+  const Row = ordered ? OrderedRow : PlaylistRow
   const row = cn(
     'flex min-w-0 flex-1 items-center text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3',
     look === 'grid' ? CARD : ROW,
@@ -108,9 +167,10 @@ export function Playlists({ page, look }: { page: LibraryPage; look: 'rows' | 'g
           />
         </Link>
       </li>
-      {page.view.playlists.map(({ playlist, ...holds }) => (
-        <PlaylistRow key={playlist.id} playlist={playlist} holds={holds} className={row} />
-      ))}
+      {(ordered ?? [...own.keys()]).map((id) => {
+        const each = own.get(id)
+        return each ? <Row key={id} playlist={each.playlist} holds={each} className={row} /> : null
+      })}
       {shared.map((playlist) => {
         const songs = readSharedEntries(playlist.songs).flatMap((entry) => {
           const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined

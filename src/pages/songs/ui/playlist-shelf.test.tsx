@@ -89,3 +89,16 @@ it('puts the playlists in the learner’s own order with the keys', async () => 
   await page.getByRole('button', { name: 'Done' }).click()
   await expect.element(page.getByRole('link', { name: /Fast/ })).toBeVisible()
 })
+
+it('keeps every row where it stands when Edit is pressed', async () => {
+  await opened()
+  const places = () =>
+    ['Favourites', 'Slow', 'Mixed', 'Groups'].map((name) =>
+      Math.round(page.getByText(name, { exact: true }).element().getBoundingClientRect().top),
+    )
+  await expect.element(page.getByText('Mixed', { exact: true })).toBeVisible()
+  const before = places()
+  await page.getByRole('button', { name: 'Edit' }).click()
+  await expect.element(page.getByRole('button', { name: 'Move Mixed' })).toBeVisible()
+  expect(places()).toEqual(before)
+})
