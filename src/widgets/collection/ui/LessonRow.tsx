@@ -63,7 +63,12 @@ export function LessonRow({
         </span>
       </ProgressRing>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 lg:flex-initial">
-        <span className={cn('text-base/snug text-pretty', current ? 'font-bold' : 'font-semibold')}>
+        <span
+          className={cn(
+            'text-base/snug text-pretty hyphens-long-words wrap-break-word',
+            current ? 'font-bold' : 'font-semibold',
+          )}
+        >
           <span className="sr-only">{spoken}</span>
           <span aria-hidden>{unbroken(title)}</span>
         </span>

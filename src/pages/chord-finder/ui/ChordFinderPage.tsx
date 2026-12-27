@@ -218,11 +218,11 @@ export function ChordFinderPage() {
       {finding.kind === 'empty' ? (
         <ul aria-label={t('practice:chordFinder.tryLabel')} className="flex flex-wrap gap-2">
           {TRY.map(([name, chord]) => (
-            <li key={name}>
+            <li key={name} className="max-w-full">
               <button
                 type="button"
                 onClick={() => change({ keys: chord })}
-                className="min-h-11 rounded-pill bg-muted px-4 py-1.5 text-start text-subhead font-semibold large-text:rounded-card transition-colors hover:bg-muted-foreground/15"
+                className="min-h-11 max-w-full rounded-pill bg-muted px-4 py-1.5 text-start text-subhead font-semibold hyphens-long-words wrap-break-word large-text:rounded-card transition-colors hover:bg-muted-foreground/15"
               >
                 {t(`practice:chordFinder.try.${name}`)}
               </button>
