@@ -52,7 +52,8 @@ The commands are in `package.json`. `npm run build` pulls the content snapshot f
 ## Rules the code is held to
 
 - **Every string is in `en` and `ru`.** Use a musician's word for each thing, and put nothing hardcoded on the score.
-- **Tests sit beside the code** as `*.test.ts(x)` (Vitest). A bug fix starts with a failing test (`tdd`). The
+- **Tests sit beside the code** as `*.test.ts(x)` (Vitest). A bug fix starts with a failing test (`tdd`). Proper tests,
+  not thousands: one per rule or bug, tables of expected values for the engines, no snapshots, none for the obvious. The
   `phone` and `laptop` projects run in Playwright's Chromium; where only Chrome is installed, set `CHROMIUM_PATH` to
   its executable.
 - **Saved data changes shape only with a carry-forward step:** each store gets one pure step per version, with a
