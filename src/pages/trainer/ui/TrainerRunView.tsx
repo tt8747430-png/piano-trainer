@@ -73,7 +73,7 @@ export function TrainerRunView({
                 ? t('roundOf', { n: trainer.number, total: asked })
                 : t('round', { n: trainer.number })}
             </span>
-            {tally ? <span>{tally}</span> : null}
+            {tally ? <span className={cn(!limit && 'large-text:w-max')}>{tally}</span> : null}
           </p>
           {limit ? (
             <TimeLeft key={trainer.number} seconds={limit} running={!trainer.round.result} />
@@ -82,7 +82,7 @@ export function TrainerRunView({
         <Button
           variant="link"
           className={cn(
-            'px-0 large-text:text-[5vw] landscape-phone:-my-1.5 short-window:-my-1.5',
+            'px-0 large-text:-mt-2.5 large-text:self-start large-text:text-[5vw] landscape-phone:-my-1.5 short-window:-my-1.5',
             answered.length === 0 && 'invisible',
           )}
           aria-hidden={answered.length === 0 ? true : undefined}

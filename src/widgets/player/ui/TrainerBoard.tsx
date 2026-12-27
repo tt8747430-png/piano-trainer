@@ -32,7 +32,7 @@ import { useRoundShortcuts } from './use-round-shortcuts'
 import { useRoundWords } from './use-round-words'
 
 const FOOT =
-  'h-12.5 min-w-0 rounded-pill px-4 text-base leading-tight whitespace-nowrap landscape-phone:h-11 landscape-phone:flex-none large-text:h-auto large-text:min-h-12.5 large-text:px-3 large-text:text-[6vw] large-text:whitespace-normal'
+  'h-12.5 min-w-0 rounded-pill px-4 text-base leading-tight whitespace-nowrap landscape-phone:h-11 landscape-phone:flex-none large-text:h-auto large-text:min-h-12.5 large-text:min-w-max large-text:px-2 large-text:text-[5.6vw]'
 const QUIET = 'font-semibold text-foreground hover:bg-foreground/6 lg:-ms-4'
 const MAIN =
   'flex-1 font-bold disabled:bg-muted disabled:text-foreground/45 disabled:opacity-100 lg:ms-auto lg:max-w-60'
