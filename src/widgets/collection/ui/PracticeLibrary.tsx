@@ -3,7 +3,7 @@ import { useFold } from '@/features/preferences'
 import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
-import { cn, createAsLeft, useMediaQuery, useSetSearch, LAPTOP, WIDE } from '@/shared/lib'
+import { cn, createVisitState, useMediaQuery, useSetSearch, LAPTOP, WIDE } from '@/shared/lib'
 import { FilteredNotice, Group, ScreenHeader, type ScreenHeaderProps, ShowAll } from '@/shared/ui'
 import {
   FAVOURITES,
@@ -31,7 +31,8 @@ import { LibraryTable, type TableColumns } from './LibraryTable'
 
 const FOLDED = 5
 
-const useRecentAsLeft = createAsLeft<readonly string[]>()
+const useRecent = createVisitState<readonly string[]>()
+const useOpened = createVisitState<boolean>()
 
 function Section({
   section,
@@ -43,7 +44,7 @@ function Section({
   foldId: string
 }) {
   const { t } = useTranslation('practice')
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpened(foldId, false)
   const fold = useFold(foldId)
   const folded = folds && !open && section.items.length > FOLDED
   return (
@@ -100,7 +101,7 @@ export function PracticeLibrary({
   const wide = useMediaQuery(WIDE)
   const set = useSetSearch<PracticeLibraryView>()
   const q = useDeferredValue(view.q)
-  const recent = useRecentAsLeft(usePracticeLibrary(selectRecent(kind)))
+  const [recent] = useRecent(kind, usePracticeLibrary(selectRecent(kind)))
   const names = {
     [RECENT]: t('practice:library.recent'),
     [FAVOURITES]: t('common:library.favourites'),

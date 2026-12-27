@@ -1,16 +1,18 @@
 import { Link } from '@tanstack/react-router'
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, isPiece, useRepertoire, type Piece } from '@/entities/piece'
 import { heardLine, songsWith, type SongPlace } from '@/entities/progression-library'
 import { loopParam } from '@/features/playback'
 import { useLocale } from '@/shared/i18n'
-import { OPEN_PLAINLY } from '@/shared/lib'
+import { createVisitState, OPEN_PLAINLY } from '@/shared/lib'
 import { printedBarNumber, numeralText, parseNumerals } from '@/shared/lib/music'
 import { Group, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 const FIRST_ROWS = 8
+
+const useOpened = createVisitState<boolean>()
 
 export function ProgressionSongs({
   line,
@@ -31,7 +33,7 @@ export function ProgressionSongs({
       .filter((piece) => piece.kind === 'song')
     return songsWith(pieces, numerals, minor)
   }, [repertoire, numerals, minor])
-  const [all, setAll] = useState(false)
+  const [all, setAll] = useOpened('songs', false)
   if (new Set(numerals.map(numeralText)).size < 2 || songs.length === 0) return null
   const shown = all ? songs : songs.slice(0, FIRST_ROWS)
   return (

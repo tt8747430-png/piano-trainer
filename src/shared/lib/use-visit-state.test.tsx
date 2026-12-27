@@ -8,13 +8,21 @@ import {
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { createAsLeft } from './use-as-left'
+import { createVisitState } from './use-visit-state'
 
 it('shows on Back what the page showed when it was left, and the newest on a new visit', async () => {
   let recent = 'nothing yet'
-  const useAsLeft = createAsLeft<string>()
+  const useRecent = createVisitState<string>()
+  const useOpen = createVisitState<boolean>()
   function List() {
-    return <p>Recent: {useAsLeft(recent)}</p>
+    const [shown] = useRecent('recent', recent)
+    const [open, setOpen] = useOpen('all', false)
+    return (
+      <>
+        <p>Recent: {shown}</p>
+        <button onClick={() => setOpen(true)}>{open ? 'All shown' : 'Show all'}</button>
+      </>
+    )
   }
   const root = createRootRoute()
   const router = createRouter({
@@ -26,13 +34,17 @@ it('shows on Back what the page showed when it was left, and the newest on a new
   })
   await render(<RouterProvider router={router} />)
   await expect.element(page.getByText('Recent: nothing yet')).toBeVisible()
+  await page.getByRole('button', { name: 'Show all' }).click()
+  await expect.element(page.getByText('All shown')).toBeVisible()
   await router.navigate({ href: '/item' })
   await expect.element(page.getByText('Item')).toBeVisible()
   recent = 'Rock cadence'
   router.history.back()
   await expect.element(page.getByText('Recent: nothing yet')).toBeVisible()
+  await expect.element(page.getByText('All shown')).toBeVisible()
   await router.navigate({ href: '/item' })
   await expect.element(page.getByText('Item')).toBeVisible()
   await router.navigate({ href: '/list' })
   await expect.element(page.getByText('Recent: Rock cadence')).toBeVisible()
+  await expect.element(page.getByText('Show all')).toBeVisible()
 })

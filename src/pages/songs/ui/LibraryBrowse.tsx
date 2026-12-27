@@ -1,13 +1,17 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName } from '@/entities/library'
-import { flipped } from '@/shared/lib'
+import { createVisitState, flipped } from '@/shared/lib'
 import { PlaylistRow, LibraryRows, SongRow } from '@/widgets/collection'
 import { playlistKey, songKey, type LibraryPage } from '../model/use-library-page'
 import { playlistActions, songActions } from './row-actions'
 import { type Fold, Group, ShowAll } from '@/shared/ui'
 
 const FOLDED = 10
+const NONE: ReadonlySet<string> = new Set()
+
+const useOpened = createVisitState<boolean>()
+const useFolded = createVisitState<ReadonlySet<string>>()
 
 export function LibraryBrowse({
   page,
@@ -23,12 +27,12 @@ export function LibraryBrowse({
   const { t } = useTranslation(['songs', 'common'])
   const nameOf = usePlaylistName()
   const { view } = page
-  const [unfolded, setUnfolded] = useState(false)
+  const [unfolded, setUnfolded] = useOpened('all', false)
   const headed = view.groups.some((group) => group.key === 'all')
-  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set())
+  const [folded, setFolded] = useFolded('folded', NONE)
   const fold = (key: string): Fold => ({
     open: !folded.has(key),
-    toggle: () => setFolded((now) => flipped(now, key)),
+    toggle: () => setFolded(flipped(folded, key)),
   })
   const playlistRows = (
     <LibraryRows>

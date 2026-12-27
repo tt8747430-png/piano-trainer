@@ -1,12 +1,14 @@
 import { SourceLine } from './SourceLine'
 import { Link } from '@tanstack/react-router'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Credits, pieceKey, type Entry, shownCredits } from '@/entities/piece'
 import { localText, useLocale, useScaleName } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn, createVisitState } from '@/shared/lib'
 import { keyScale, noteParam } from '@/shared/lib/music'
 import { Button } from '@/shared/ui/primitives/button'
+
+const useOpened = createVisitState<boolean>()
 
 export function PieceCredits({ entry }: { entry: Entry }) {
   if (!entry.credits && !entry.source) return null
@@ -21,7 +23,7 @@ export function PieceCredits({ entry }: { entry: Entry }) {
 export function PieceAbout({ entry }: { entry: Entry }) {
   const { t } = useTranslation('piece')
   const locale = useLocale()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpened('about', false)
   if (!entry.note) return null
   const text = localText(entry.note, locale)
   return (
