@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] This stretch's changes on the laptop
-- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Later commits on develop need their own full suite. Latest: the lasso takes a loop, Pause and Stop signs, Annotate's signs, Wait names each hand, a long press selects one row, the playlist sheet's title. Next: Settings by touch
-- Checklist: Check the changes on the laptop
-- Steps: Try the new changes on the laptop (0%); Fix what breaks on the laptop (0%); Try the laptop again (0%)
+- Item: [screens-afresh] Explore and the Jam by touch
+- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Later commits on develop need their own full suite. Latest: Settings by touch and this stretch's changes on the laptop checked, Chord Finder's hint reworded. Next: Explore and the Jam by touch
+- Checklist: Use Explore and the Jam by touch
+- Steps: Try Explore and the Jam by touch (0%); Fix what breaks in Explore and the Jam (0%); Try Explore and the Jam again (0%)
 
 ## The owner's asks, verbatim (open)
 
