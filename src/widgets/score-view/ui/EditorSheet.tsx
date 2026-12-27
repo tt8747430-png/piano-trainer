@@ -65,7 +65,7 @@ import { SheetCommentsShown, type SheetComments } from '../model/sheet-comments'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { CaretShown } from '../model/caret-shown'
 import { type SheetMarks } from './MarkTargets'
-import { PanoramaTitle, type TitlePlace } from '@/shared/ui'
+import { HiddenTitle, type TitlePlace } from '@/shared/ui'
 import { useGestureList } from '../model/use-gesture-list'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 import { PrintedEdit } from './PrintedEdit'
@@ -516,7 +516,7 @@ export function EditorSheet({
             <CaretShown value={caretShown}>
               <SheetCommentsShown value={sheetComments}>
                 {view.layout === 'panorama' && meta.title ? (
-                  <PanoramaTitle title={meta.title} />
+                  <HiddenTitle title={meta.title} />
                 ) : null}
                 <ScoreMenu>
                   <ScoreSheet

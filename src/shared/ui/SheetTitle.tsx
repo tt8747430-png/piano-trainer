@@ -54,7 +54,7 @@ export function SheetTitle({
   )
 }
 
-export function PanoramaTitle({ title }: { title: string }) {
+export function HiddenTitle({ title }: { title: string }) {
   const heading = usePageHeading<HTMLHeadingElement>(title)
   return (
     <h1 {...heading} className="sr-only">
