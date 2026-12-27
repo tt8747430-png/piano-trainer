@@ -37,14 +37,33 @@ const endOf = (draft: Draft, index: number): Tick => {
   return placed ? placed.start + placed.bar.ticks : 0
 }
 
+const isFinal = (bar: DraftBar | undefined): boolean => bar?.barline === 'final'
+
+const withoutFinal = (bar: DraftBar): DraftBar => {
+  if (!isFinal(bar)) return bar
+  const { barline: _final, ...open } = bar
+  return open
+}
+
+const lastBar = (slots: readonly Slot[], change: (bar: DraftBar) => DraftBar): Slot[] =>
+  slots.map((slot, i) => (i === slots.length - 1 ? { ...slot, bar: change(slot.bar) } : slot))
+
+const closed = (bar: DraftBar): DraftBar => (bar.barline ? bar : { ...bar, barline: 'final' })
+
 function insertSlots(draft: Draft, after: number, bars: readonly DraftBar[]): Draft {
   const slots = slotsOf(draft)
+  const before = slots.slice(0, after + 1)
+  const closes = after === slots.length - 1 && isFinal(slots[after]?.bar)
+  const inserted = lastBar(
+    bars.map((bar) => plain({ ...bar, chords: bar.chords.map((chord) => ({ ...chord })) })),
+    withoutFinal,
+  )
   const ticks = bars.reduce((sum, bar) => sum + bar.ticks, 0)
   const at = endOf(draft, after)
   return spliceAll(
     withSlots(draft, [
-      ...slots.slice(0, after + 1),
-      ...bars.map((bar) => plain({ ...bar, chords: bar.chords.map((chord) => ({ ...chord })) })),
+      ...(closes ? lastBar(before, withoutFinal) : before),
+      ...(closes ? lastBar(inserted, closed) : inserted),
       ...slots.slice(after + 1),
     ]),
     at,
@@ -117,9 +136,9 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   )
   const start = barsOf(draft)[from]?.start ?? 0
   const ticks = removed.reduce((sum, slot) => sum + slot.bar.ticks, 0)
-  return versesInOrder(
-    spliceAll(withSlots(draft, [...slots.slice(0, from), ...after]), start, ticks, 0),
-  )
+  const before = slots.slice(0, from)
+  const kept = after.length === 0 && isFinal(removed.at(-1)?.bar) ? lastBar(before, closed) : before
+  return versesInOrder(spliceAll(withSlots(draft, [...kept, ...after]), start, ticks, 0))
 }
 
 export function copyBars(draft: Draft, range: BarRange): BarsClip {

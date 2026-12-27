@@ -298,6 +298,9 @@ export function songOfMidi(
           ...keyChangeAt(first + at),
           ...(at === 0 && changed ? { meterChange: { meter: section.meter } } : {}),
           ...(tempoChanges ? { tempoChanges } : {}),
+          ...(i === sections.length - 1 && at === section.bars - 1
+            ? { barline: 'final' as const }
+            : {}),
         }
       })
       return {
