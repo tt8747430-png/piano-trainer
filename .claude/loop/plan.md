@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [screens-afresh] Writing a lesson and a course by finger
-- Reached: Search, Explore, Glossary done. CONFIRMED on the live app: the selection bar vanishes on a phone once a song is chosen; fixed on develop (ad442dd69). Full suite on the newest version before main, on the owner's yes
+- Reached: Every main area gone through by finger on a phone. Release waits for the owner's yes: the live app's selection bar vanishes on a phone (fixed in ad442dd69). Then the full suite on the newest version, and main
 - Checklist: Write a lesson by finger
-- Steps: Create a lesson and a course by finger (0%); Fix what does not work (0%); Create them again (0%)
+- Steps: Create a lesson and a course by finger (100%); Fix what does not work (100%); Create them again (100%)
 
 ## The owner's asks, verbatim (open)
 
