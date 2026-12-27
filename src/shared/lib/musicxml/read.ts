@@ -623,6 +623,22 @@ function verseNumbered(number: string): number | undefined {
   return Number.isInteger(verse) && verse >= 1 && verse <= MOST_VERSES ? verse - 1 : undefined
 }
 
+const UNTITLED: ReadonlySet<string> = new Set(['untitled score', 'unbenannte partitur'])
+const ROLE_WORDS: ReadonlySet<string> = new Set([
+  'composer',
+  'arranger',
+  'lyricist',
+  'komponist',
+  'arrangeur',
+  'textdichter',
+  'композитор',
+  'аранжировщик',
+  'автор слов',
+])
+
+const namesOnlyRoles = (credit: string): boolean =>
+  credit.split('/').every((part) => ROLE_WORDS.has(part.trim().toLowerCase()))
+
 export function readMusicXml(source: string, concert: ReadonlySet<number> = new Set()): ReadScore {
   const root = withoutStylePlaces(parseXml(source))
   if (root.name !== 'score-partwise' && root.name !== 'score-timewise')
@@ -1198,24 +1214,30 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     childAt(root, 'identification', 'miscellaneous') ?? root,
     'miscellaneous-field',
   ).find((field) => field.attrs.name === APP_FIELD)
+  const givenTitle = (...path: string[]) => {
+    const given = textAt(root, ...path)
+    return given && !UNTITLED.has(given.trim().toLowerCase()) ? given : undefined
+  }
   const title =
-    textAt(root, 'work', 'work-title') ||
-    textAt(root, 'movement-title') ||
+    givenTitle('work', 'work-title') ||
+    givenTitle('movement-title') ||
     childrenOf(root, 'credit')
       .map((credit) => childOf(credit, 'credit-words'))
       .find((words) => words !== undefined && textOf(words) !== '')
       ?.children.map((each) => (typeof each === 'string' ? each : textOf(each)))
       .join('') ||
     undefined
-  const work = textAt(root, 'work', 'work-title')?.trim()
-  const movementTitle = textAt(root, 'movement-title')?.trim()
+  const work = givenTitle('work', 'work-title')?.trim()
+  const movementTitle = givenTitle('movement-title')?.trim()
   const movement = work && movementTitle && movementTitle !== work ? movementTitle : undefined
-  const creator = (type: string) =>
-    childrenOf(childAt(root, 'identification') ?? root, 'creator')
+  const creator = (type: string) => {
+    const named = childrenOf(childAt(root, 'identification') ?? root, 'creator')
       .find((each) => each.attrs.type === type)
       ?.children.map((each) => (typeof each === 'string' ? each : textOf(each)))
       .join('')
-      .trim() || undefined
+      .trim()
+    return named && !namesOnlyRoles(named) ? named : undefined
+  }
   const composer = creator('composer')
   const opus = textAt(root, 'work', 'work-number')?.trim()
   const lyricist = creator('lyricist')
