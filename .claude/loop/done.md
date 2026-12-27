@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [score-tabs] Tabs in the editor: several layouts and parts, and several songs, open side by side, as in Dorico
 - [x] [voices-alone] See each voice separately: one tap from the score, on phone and laptop, in the editor and the Player
 - [x] [page-view-rest] The phone's Page view at 320 px, with several movements, and with Add note on drag
 - [x] [subtitles] A score's subtitle comes in from MusicXML and MuseScore files, and goes out again (found on the owner's Clair de lune, 2026-12-27)
@@ -590,3 +591,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 - [x] (owner, 2026-12-26; local session) "merge and and add all the choir songs to a private groupp and add me there as only member" (Read as: yes to merging develop into main, which updates the live site, with the steps planned for after it; then a private group holding all the choir's songs, the owner its only member.) (Done 2026-12-26: live at b0b77c1bb.)
 - [x] [dead-code] Removed what nothing used (2026-12-26): hasChanges, NO_CHANGES, movesOfMusic, setTrackLink, REST_PLACE, PAGE_TEXT, PageSection, withoutSyncPoint. use-chart-playback.ts stays until the owner says.
 - [x] (owner, 2026-12-27; local session) "i dont like the collapsible looks on the editor, dont we use the correct components? and also i dont like that on phone we dont have an option to also see the score as real score and not this hardcoded one line, look how other apps do and also check the example files from the downloads and example websites and from out piano data referenced apps and websites how they do this" (Done 2026-12-27: fold-outs 6ee6e94c7/ffe6e6f9b/f1f2c4f1b, phone Page view 6ee6e94c7, example files 0a9d295fe/78d627503/5c2422172/ebf312e0b. On develop; live with the next release.)
+- [x] [open-closed] Merge an open score to a closed score on two staves (SATB on treble and bass) and open it again, as a view or layout and as an edit

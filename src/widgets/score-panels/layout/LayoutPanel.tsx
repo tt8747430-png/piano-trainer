@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
+import { useSearch } from '@tanstack/react-router'
 import { GraduationCap, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -52,7 +53,12 @@ import {
   playerStaves,
   staffNamingOf,
 } from '@/entities/piece'
-import { setNewLayout, useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import {
+  setNewLayout,
+  useEditorState,
+  useScoreEditorContext,
+  type EditSearch,
+} from '@/features/edit-score'
 import { useLocale, useListFormat } from '@/shared/i18n'
 import { cn, flipped } from '@/shared/lib'
 import {
@@ -691,7 +697,14 @@ export function LayoutPanel() {
     ))
   const { actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
-  const [of, setOf] = useState<LayoutRef>('score')
+  const { layout: shownTab = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
+  const tab: LayoutRef = /^(part|custom):/.test(shownTab) ? shownTab : 'score'
+  const [followed, setFollowed] = useState(tab)
+  const [of, setOf] = useState<LayoutRef>(tab)
+  if (followed !== tab) {
+    setFollowed(tab)
+    setOf(tab)
+  }
   const shown = layoutOf(draft, of)
   const custom = draft.layouts.custom?.find((each) => `custom:${each.id}` === of)
   const ref: LayoutRef = custom ? of : shown.ref

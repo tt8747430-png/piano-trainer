@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AppWindow, Columns2, Plus } from 'lucide-react'
 import {
   useLayoutNames,
   viewRefs,
@@ -7,8 +8,9 @@ import {
   type LayoutRef,
   type VoicesShown,
 } from '@/entities/piece'
-import { cn, elementIn } from '@/shared/lib'
+import { cn, elementIn, LAPTOP, useElementSize, useMediaQuery } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
+import { MoreMenu, type MenuItem } from '@/shared/ui'
 
 function addressOf(ref: LayoutRef): string {
   const address = new URL(window.location.href)
@@ -25,16 +27,46 @@ export function LayoutTabs({
   voices,
   shown,
   onShow,
+  beside,
+  onBeside,
+  onNew,
 }: {
   music: LaidOut
   voices: VoicesShown | undefined
   shown: LayoutRef
   onShow: (ref: LayoutRef) => void
+  beside: LayoutRef | undefined
+  onBeside: (ref: LayoutRef | undefined) => void
+  onNew?: (() => void) | undefined
 }) {
   const { t } = useTranslation('player')
   const nameOf = useLayoutNames(music)
   const list = useRef<HTMLUListElement>(null)
+  const { width } = useElementSize(list)
   const refs = viewRefs(music, voices)
+  const laptop = useMediaQuery(LAPTOP)
+  const menu: MenuItem[] = [
+    {
+      key: 'beside',
+      label: t('parts.beside'),
+      icon: Columns2,
+      items: refs
+        .filter((ref) => ref !== shown)
+        .map((ref) => ({
+          key: ref,
+          label: nameOf(ref),
+          checked: ref === beside,
+          onSelect: () => onBeside(ref === beside ? undefined : ref),
+        })),
+    },
+    {
+      key: 'window',
+      label: t('parts.newWindow'),
+      icon: AppWindow,
+      onSelect: () => window.open(addressOf(shown), '_blank', 'popup,noopener'),
+    },
+    ...(onNew ? [{ key: 'new', label: t('parts.new'), icon: Plus, onSelect: onNew }] : []),
+  ]
   const step = (by: 1 | -1) => {
     const next = refs[(refs.indexOf(shown) + by + refs.length) % refs.length]
     if (next) onShow(next)
@@ -49,12 +81,12 @@ export function LayoutTabs({
     if (!row || !tab) return
     const middle = tab.offsetLeft + tab.offsetWidth / 2
     row.scrollTo({ left: middle - row.clientWidth / 2, behavior: 'instant' })
-  }, [shown])
+  }, [shown, width])
   return (
-    <nav aria-label={t('parts.layouts')} className="shrink-0 bg-muted line-b">
+    <nav aria-label={t('parts.layouts')} className="flex shrink-0 items-center bg-muted line-b">
       <ul
         ref={list}
-        className="relative flex overflow-x-auto overscroll-x-contain px-1 scrollbar-none"
+        className="relative flex min-w-0 flex-1 overflow-x-auto overscroll-x-contain px-1 scrollbar-none"
       >
         {refs.map((ref) => (
           <li key={ref} className="flex shrink-0">
@@ -79,6 +111,7 @@ export function LayoutTabs({
           </li>
         ))}
       </ul>
+      {laptop ? <MoreMenu on="row" label={t('parts.more')} actions={menu} /> : null}
     </nav>
   )
 }

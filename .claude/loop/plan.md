@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [voices-alone] see each voice, open to closed score, tabs
-- Reached: Layout tabs built in Player and editor (uncommitted), checked with a TTBB choir. Next: phone editor, piano voices, then merge/split commands
+- Reached: Tabs, closed score, merge and split on develop (d29806fce). Next: songs in tabs and Dorico's neighbours
 - Checklist: Build voices, closed score and tabs
-- Steps: Study how Dorico does each one (100%); See each voice separately (0%); Merge an open score to a closed one (0%); Open a closed score again (0%); Open parts and songs in tabs (0%); Add Dorico's neighbouring features (0%)
+- Steps: Study how Dorico does each one (100%); See each voice separately (100%); Merge an open score to a closed one (100%); Open a closed score again (100%); Open parts and songs in tabs (0%); Add Dorico's neighbouring features (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -186,8 +186,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] [owner-files] Open every example score from the owner's Downloads (3 MXL, 13 MSCZ) and compare it with its file (Done 2026-12-27.)
 - [x] [owner-midi] Import every MIDI file from the owner's Downloads and look at how each is written (Done 2026-12-27, 3a09cd5ac)
 - [x] [ru-song-titles] Four song titles in called-to-play/art-of-accompaniment stand in English in the Russian text (2026-12-27, 65a284448: names matched to the songs' own; the four belong to the sixteen hymns whose Russian names the owner gives)
-- [ ] [open-closed] Merge an open score to a closed score on two staves (SATB on treble and bass) and open it again, as a view or layout and as an edit
-- [ ] [score-tabs] Tabs in the editor: several layouts and parts, and several songs, open side by side, as in Dorico
 - [ ] [dorico-around] Dorico's features next to these that we lack, from its manual: list, then build in order of use
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.

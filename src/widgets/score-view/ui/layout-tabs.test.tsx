@@ -14,7 +14,20 @@ const CHOIR = {
 
 function Tabs() {
   const [shown, setShown] = useState<LayoutRef>('score')
-  return <LayoutTabs music={CHOIR} voices={{}} shown={shown} onShow={setShown} />
+  const [beside, setBeside] = useState<LayoutRef>()
+  return (
+    <>
+      <LayoutTabs
+        music={CHOIR}
+        voices={{}}
+        shown={shown}
+        onShow={setShown}
+        beside={beside}
+        onBeside={setBeside}
+      />
+      <output>{beside}</output>
+    </>
+  )
 }
 
 const chosen = () => document.querySelector('[aria-current="page"]')?.textContent

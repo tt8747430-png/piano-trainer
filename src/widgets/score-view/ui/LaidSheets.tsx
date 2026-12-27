@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   playersOf,
@@ -9,7 +9,7 @@ import {
   type LayoutRef,
   type VoicesShown,
 } from '@/entities/piece'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, useElementSize, useMediaQuery } from '@/shared/lib'
 import type { NotationLayout } from '@/shared/lib/notation'
 import { Picker } from '@/shared/ui'
 import { LayoutTabs } from './LayoutTabs'
@@ -22,6 +22,7 @@ export interface SheetLayouts {
   readonly onMain?: ((ref: LayoutRef) => void) | undefined
   readonly beside: LayoutRef | undefined
   readonly onBeside: (ref: LayoutRef | undefined) => void
+  readonly onNew?: (() => void) | undefined
   readonly galley?: ReactNode
 }
 
@@ -42,9 +43,9 @@ function Beside({
   return (
     <section
       aria-label={t('parts.besideHead')}
-      className="flex h-full w-140 min-w-0 shrink-0 flex-col bg-muted shadow-[inset_1px_0_0_var(--color-border)]"
+      className="flex h-full w-1/2 max-w-140 min-w-0 shrink-0 flex-col bg-muted shadow-[inset_1px_0_0_var(--color-border)]"
     >
-      <header className="flex h-13 shrink-0 items-center gap-2 ps-4 pe-2 shadow-[inset_0_-1px_0_var(--color-border)]">
+      <header className="flex h-11 shrink-0 items-center justify-between gap-2 ps-2 pe-2 shadow-[inset_0_-1px_0_var(--color-border)]">
         <Picker
           look="bare"
           label={t('parts.beside')}
@@ -52,9 +53,6 @@ function Beside({
           groups={groups}
           onChange={layouts.onBeside}
         />
-        <span className="min-w-0 flex-1 text-footnote text-muted-foreground">
-          {t('parts.besideHead')}
-        </span>
         <button
           type="button"
           aria-label={t('parts.closeBeside')}
@@ -71,6 +69,7 @@ function Beside({
 }
 
 const WHOLE: NotationLayout = {}
+const BESIDE_ROOM = 480
 
 export function LaidSheets({
   layouts,
@@ -86,20 +85,32 @@ export function LaidSheets({
 
 function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
   const laptop = useMediaQuery(LAPTOP)
+  const room = useRef<HTMLDivElement>(null)
+  const { width } = useElementSize(room)
   const main = useLaidOut(layouts.music, layouts.main)
   const { beside, onMain, music, voices } = layouts
   const mainSheet = layouts.galley ?? sheet(main.format, main.laidOut)
   const tabs = onMain && (layouts.main !== 'score' || playersOf(music).length > 1)
   if (!tabs && !(beside && laptop)) return mainSheet
   return (
-    <div className="flex h-full min-h-0">
+    <div ref={room} className="flex h-full min-h-0">
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
         {tabs ? (
-          <LayoutTabs music={music} voices={voices} shown={layouts.main} onShow={onMain} />
+          <LayoutTabs
+            music={music}
+            voices={voices}
+            shown={layouts.main}
+            onShow={onMain}
+            beside={beside}
+            onBeside={layouts.onBeside}
+            onNew={layouts.onNew}
+          />
         ) : null}
         <div className="relative min-h-0 flex-1">{mainSheet}</div>
       </div>
-      {beside && laptop ? <Beside layouts={layouts} beside={beside} sheet={sheet} /> : null}
+      {beside && laptop && width >= BESIDE_ROOM ? (
+        <Beside layouts={layouts} beside={beside} sheet={sheet} />
+      ) : null}
     </div>
   )
 }

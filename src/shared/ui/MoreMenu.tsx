@@ -1,7 +1,7 @@
 import { Ellipsis } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
-import { ActionMenu, type MenuAction } from './ActionMenu'
+import { ActionMenu, type MenuItem } from './ActionMenu'
 import { ROW_CONTROL } from './row-control'
 import { Button } from './primitives/button'
 import { useRowFocus } from './use-row-focus'
@@ -12,7 +12,7 @@ export function MoreMenu({
   on = 'bar',
   className,
 }: {
-  actions: readonly MenuAction[]
+  actions: readonly MenuItem[]
   label?: string
   on?: 'bar' | 'row'
   className?: string
@@ -27,7 +27,7 @@ export function MoreMenu({
       ? ({ variant: 'bar', className } as const)
       : ({ variant: 'ghost', className: cn(ROW_CONTROL, className), ...rowFocus } as const)
   if (shown.length === 0) return null
-  if (only?.icon && only.checked === undefined) {
+  if (only?.icon && 'onSelect' in only && only.checked === undefined) {
     const Icon = only.icon
     return (
       <Button

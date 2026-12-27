@@ -1,6 +1,15 @@
 import { useSearch } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useEffectEvent, useMemo, type ReactNode } from 'react'
-import { stavesOutside, useSaidHeader, useStaffNames, type LayoutRef } from '@/entities/piece'
+import {
+  playersOf,
+  newCustomId,
+  newCustomName,
+  stavesOutside,
+  useSaidHeader,
+  useStaffNames,
+  type LayoutRef,
+} from '@/entities/piece'
 import { voicesByStaff } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import { useSetSearch } from '@/shared/lib'
@@ -21,6 +30,7 @@ export function EditorLayouts({
   children: ReactNode
 }) {
   const { layout: main = 'score', beside }: Partial<EditSearch> = useSearch({ strict: false })
+  const { t } = useTranslation('editor')
   const setSearch = useSetSearch<EditSearch>()
   const { meta, actions, store, view: shown } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
@@ -40,6 +50,18 @@ export function EditorLayouts({
       layout: layout === 'score' ? undefined : layout,
       ...(beside === layout ? { beside: undefined } : {}),
     })
+  const addLayout = () => {
+    const id = newCustomId(draft.layouts)
+    actions.dispatch({
+      type: 'customLayout',
+      edit: {
+        kind: 'add',
+        name: newCustomName(draft.layouts, t('layout.custom.new')),
+        players: playersOf(draft).map((player) => player.id),
+      },
+    })
+    setSearch({ layout: `custom:${id}`, panel: 'layout' })
+  }
   const view = useMemo(() => ({ ...PART_VIEW, layout: shown.layout }), [shown.layout])
   const showEdit = useEffectEvent(() => {
     if (!stavesOutside(store.getState().draft, main)) show('score')
@@ -64,6 +86,7 @@ export function EditorLayouts({
         main,
         onMain: show,
         beside: beside === main ? undefined : beside,
+        onNew: addLayout,
         onBeside: (next) => setSearch({ beside: next }),
         galley: stavesOutside(draft, main) ? children : undefined,
       }}
