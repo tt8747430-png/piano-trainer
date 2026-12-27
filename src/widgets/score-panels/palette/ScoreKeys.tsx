@@ -34,12 +34,11 @@ import {
   isRelativeTempo,
   type TempoQualifier,
   tempoEquationSaid,
-  unitNote,
   type TempoUnit,
 } from '@/shared/lib/music'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import { KeysWait } from '@/shared/ui'
+import { KeysWait, UnitNote } from '@/shared/ui'
 import { SMUFL, SmuflGlyph, type SmuflName } from '@/shared/ui/smufl'
 import { AnswerKey } from './AnswerKey'
 import { useNotesChosen } from './use-notes-chosen'
@@ -421,8 +420,8 @@ function TempoUnitKeys({
           pressed={value === unit}
           onClick={() => onChange(unit)}
         >
-          <span aria-hidden className="font-music text-2xl leading-none">
-            {unitNote(unit)}
+          <span aria-hidden>
+            <UnitNote unit={unit} className="text-2xl leading-none" />
           </span>
         </PaletteKey>
       ))}

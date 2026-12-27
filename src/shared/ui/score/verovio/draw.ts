@@ -41,6 +41,7 @@ import type { EngraveOptions, PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
 import { glyphBox, numbers, staffSpace } from './svg-glyphs'
 import { drawSmuflDirs } from './svg-smufl-dirs'
+import { drawUnitDots } from './svg-unit-dots'
 import { keepWordsOffFingers } from './svg-words-clear'
 import { keepWordsInLine } from './svg-words-end'
 import { drawJazzMarks } from './svg-jazz'
@@ -220,6 +221,7 @@ function finishMusic(
   if (style?.beamRests === 'stemlets') drawStemlets(element)
   drawJazzMarks(element, score)
   drawSmuflDirs(element)
+  drawUnitDots(element)
   centreFourBarRepeats(element)
   restyleLines(element)
   shiftLines(element)

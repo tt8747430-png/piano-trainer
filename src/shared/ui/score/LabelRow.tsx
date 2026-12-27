@@ -5,10 +5,10 @@ import {
   printedParts,
   tempoRange,
   type ChordLook,
-  unitNote,
   type Meter,
   type TempoUnit,
 } from '@/shared/lib/music'
+import { UnitNote } from '../unit-note'
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
 import { AnswersHidden, HiddenMarksShown } from './hidden-marks'
@@ -101,8 +101,7 @@ function partsOf(
                   <>
                     {tempoText ? <b>{tempoText} </b> : null}
                     {look === 'approx' ? 'c. ' : ''}
-                    <span className="font-music">{unitNote(unit)}</span> ={' '}
-                    {tempoRange(tempo, tempoTo, unit, meter)}
+                    <UnitNote unit={unit} /> = {tempoRange(tempo, tempoTo, unit, meter)}
                   </>
                 )}
               </span>,

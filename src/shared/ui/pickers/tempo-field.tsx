@@ -1,7 +1,8 @@
 import { Play } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TEMPO_TERMS, unitNote, type TempoUnit } from '@/shared/lib/music'
+import { UnitNote } from '../unit-note'
+import { TEMPO_TERMS, type TempoUnit } from '@/shared/lib/music'
 import { useServices } from '@/shared/lib/services'
 import { Button } from '../primitives/button'
 import { Input } from '../primitives/input'
@@ -82,9 +83,7 @@ export function TempoField({
             look="bare"
             label={t('tempoField.beat')}
             value={value.unit}
-            face={(unit) => (
-              <span className="font-music text-2xl leading-none">{unitNote(unit)}</span>
-            )}
+            face={(unit) => <UnitNote unit={unit} className="text-2xl leading-none" />}
             options={units.map((unit) => ({
               value: unit,
               label: t(`editor:tempo.units.${unit}`),

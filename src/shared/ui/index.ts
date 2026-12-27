@@ -196,6 +196,7 @@ export {
   type PracticePageId,
 } from './practice-pages'
 export { usePageHeading } from './use-page-heading'
+export { UnitNote } from './unit-note'
 export { useSelectMode } from './use-select-mode'
 export { usePageWords } from './use-page-words'
 export { AddRow, type AddGroup } from './AddRow'

@@ -31,6 +31,7 @@ export {
   tempoRange,
   tempoOfMark,
   tempoUnitsFor,
+  UNIT_DOT,
   unitNote,
   type TempoUnit,
   type TempoEquation,

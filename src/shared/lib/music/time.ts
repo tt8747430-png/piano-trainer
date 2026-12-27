@@ -295,15 +295,15 @@ export const tempoOfMark = (mark: number, unit: TempoUnit, meter: Meter): number
 const HALF = '\u{1D15E}'
 const QUARTER = '\u{1D15F}'
 const EIGHTH = '\u{1D160}'
-const DOT = '\u{1D16D}'
+export const UNIT_DOT = '\u{1D16D}'
 
 const UNIT_NOTES: Readonly<Record<TempoUnit, string>> = {
   '2': HALF,
-  '2.': `${HALF}${DOT}`,
+  '2.': `${HALF}${UNIT_DOT}`,
   '4': QUARTER,
-  '4.': `${QUARTER}${DOT}`,
+  '4.': `${QUARTER}${UNIT_DOT}`,
   '8': EIGHTH,
-  '8.': `${EIGHTH}${DOT}`,
+  '8.': `${EIGHTH}${UNIT_DOT}`,
   '16': '\u{1D161}',
 }
 
