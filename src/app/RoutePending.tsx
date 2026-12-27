@@ -98,9 +98,7 @@ function RunShape() {
         <Skeleton className="h-30 w-full rounded-mark lg:h-45" />
         <Skeleton className="h-30 w-full rounded-mark lg:h-45" />
       </div>
-      <div className="fixed inset-x-0 bottom-0 lg:pl-sidebar">
-        <Skeleton className="h-28 rounded-none lg:h-42.5" />
-      </div>
+      <Skeleton className="fixed inset-x-0 bottom-0 h-28 rounded-none lg:left-sidebar lg:h-42.5 lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0" />
     </>
   )
 }
