@@ -40,6 +40,7 @@ export function TappableStaff({
   bands = true,
   muted,
   firstBar = 1,
+  goesOn = false,
   tempo,
   follow = null,
   playhead = null,
@@ -57,6 +58,7 @@ export function TappableStaff({
   bands?: boolean
   muted?: StaffId | undefined
   firstBar?: number
+  goesOn?: boolean
   tempo: number
   follow?: PlayHandle | null
   playhead?: Tick | null
@@ -176,7 +178,7 @@ export function TappableStaff({
                 : null}
               {bands &&
               !fingers &&
-              (bars.length > 1 || firstBar > 1 || bars[0]?.symbol !== undefined)
+              (bars.length > 1 || firstBar > 1 || goesOn || bars[0]?.symbol !== undefined)
                 ? layout.measures.map((measure, i) => {
                     const bar = bars[i]
                     if (!bar) return null
