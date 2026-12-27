@@ -7,7 +7,7 @@ import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
 import type { ScoreAnnotation, StaffId } from '@/shared/lib/notation'
 import '@/styles/index.css'
-import { SheetMusic } from './SheetMusic'
+import { SheetMusic, type SheetViewChoice } from './SheetMusic'
 
 await allLocalesReady()
 
@@ -28,11 +28,13 @@ const Panorama = ({
   annotations,
   onStaff,
   onJump = () => {},
+  view,
 }: {
   current: number
   annotations?: readonly ScoreAnnotation[]
   onStaff?: (staff: StaffId) => void
   onJump?: (beatGroup: number) => void
+  view?: SheetViewChoice
 }) => (
   <SettingsStoreProvider store={createSettingsStore()}>
     <div style={{ position: 'fixed', inset: '0 0 auto', height: 200 }}>
@@ -51,6 +53,7 @@ const Panorama = ({
         onLoopChange={() => {}}
         annotations={annotations}
         onStaff={onStaff}
+        view={view}
       />
     </div>
   </SettingsStoreProvider>
@@ -136,4 +139,17 @@ it('moves the playhead to the bar pressed, though no note is under the finger', 
   await bar.click({ position: { x: width * 0.85, y: height * 0.5 } })
   const second = performance.beatGroups.findIndex((group) => group.bar === 1)
   expect(onJump).toHaveBeenCalledExactlyOnceWith(second)
+})
+
+it('keeps its lines still from side to side as it follows the music', async () => {
+  await page.viewport(402, 874)
+  await render(
+    <Panorama
+      current={0}
+      view={{ layout: 'lines', chordSymbols: true, lyrics: true, hidden: [] }}
+    />,
+  )
+  await expect.poll(() => staves().length, { timeout: 10_000 }).toBeGreaterThan(1)
+  const lines = document.querySelector('[data-slot="score-lines"]')
+  expect(lines?.scrollWidth).toBe(lines?.clientWidth)
 })
