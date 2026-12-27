@@ -30,7 +30,7 @@ export function FeedbackPage() {
           if (online && text.trim() !== '') send()
         }}
       >
-        <label htmlFor={id} className="px-1 text-footnote font-semibold text-muted-foreground">
+        <label htmlFor={id} className="caps mx-4">
           {t('report.label')}
         </label>
         <Textarea

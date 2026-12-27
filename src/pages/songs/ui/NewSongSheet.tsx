@@ -14,7 +14,7 @@ import {
 import { moveTo } from '@/features/manage-items'
 import { useKeyName } from '@/shared/i18n'
 import { beatUnit, C_MAJOR, keySignature, unitNote, type Key, type Meter } from '@/shared/lib/music'
-import { Choice, Group, MakeSheet, Problem, Row, Spinner, Stepper } from '@/shared/ui'
+import { Choice, Group, MakeSheet, NameField, Problem, Row, Spinner, Stepper } from '@/shared/ui'
 import { KeySignaturePicker } from '@/shared/ui/pickers/KeySignaturePicker'
 import { Button } from '@/shared/ui/primitives/button'
 
@@ -43,8 +43,8 @@ const METERS = [
 function Part({ label, value, children }: { label: string; value?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="mx-1 flex items-baseline justify-between gap-3">
-        <span className="text-footnote font-semibold text-muted-foreground">{label}</span>
+      <div className="mx-4 flex items-baseline justify-between gap-3">
+        <span className="caps">{label}</span>
         {value ? <span className="text-footnote text-foreground">{value}</span> : null}
       </div>
       {children}
@@ -140,20 +140,14 @@ export function NewSongSheet({
     >
       <form id={newSongId} onSubmit={submit} className="grid gap-5 lg:grid-cols-2 lg:gap-8">
         <div className="flex min-w-0 flex-col gap-5">
-          <label className="flex flex-col gap-2">
-            <span className="mx-1 text-footnote font-semibold text-muted-foreground">
-              {t('making.name')}
-            </span>
-            <input
-              autoFocus
-              value={title}
-              maxLength={TITLE_MAX}
-              placeholder={t('making.namePlaceholder')}
-              enterKeyHint="done"
-              onChange={(event) => setTitle(event.target.value)}
-              className="h-13 rounded-card bg-card px-4 text-base text-foreground ring-1 ring-border outline-none placeholder:text-muted-foreground"
-            />
-          </label>
+          <NameField
+            autoFocus
+            label={t('making.name')}
+            value={title}
+            maxLength={TITLE_MAX}
+            placeholder={t('making.namePlaceholder')}
+            onChange={(event) => setTitle(event.target.value)}
+          />
           <Part label={t('making.staves')}>
             <Choice
               look="tiles"

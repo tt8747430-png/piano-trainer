@@ -25,7 +25,7 @@ import {
 } from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
 import { nextName } from '@/shared/lib'
-import { C_MAJOR } from '@/shared/lib/music'
+import { C_MAJOR, unitNote } from '@/shared/lib/music'
 import { Group, Choice, MakeSheet, Row, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
@@ -111,7 +111,7 @@ export function RecordSheet({
                 min={30}
                 max={240}
                 step={4}
-                format={(bpm) => `♩ = ${bpm}`}
+                format={(bpm) => `${unitNote('4')} = ${bpm}`}
                 onChange={setTempo}
                 decrease={t('making.slower')}
                 increase={t('making.faster')}
