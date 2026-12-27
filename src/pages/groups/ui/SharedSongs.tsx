@@ -66,7 +66,7 @@ function SongRows({ label, entries, actionsOf }: SongsShown) {
     return found && found.kind !== 'listing' ? [found] : []
   })
   if (laptop && entries.every((entry) => entry.kind === 'built-in'))
-    return <SongTable label={label} entries={pieces} actionsOf={actionsOf} sort={null} />
+    return <SongTable label={label} entries={pieces} actionsOf={actionsOf} sorting={null} />
   return (
     <Group title={t('playlist.songCount', { count: entries.length })}>
       {entries.map((entry, index) => {

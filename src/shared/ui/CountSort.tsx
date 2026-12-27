@@ -1,4 +1,4 @@
-import { ArrowUpDown, ChevronDown } from 'lucide-react'
+import { ArrowUpDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import {
@@ -53,9 +53,8 @@ export function SortMenu<Sort extends string, Way extends string = never>({
   sorts,
   onSort,
   ways,
-  head = false,
-  field = false,
-}: SortProps<Sort, Way> & { readonly head?: boolean; readonly field?: boolean }) {
+  look = 'text',
+}: SortProps<Sort, Way> & { readonly look?: 'text' | 'icon' }) {
   const { t } = useTranslation('common')
   const current = sorts.find((each) => each.value === sort)
   return (
@@ -64,18 +63,13 @@ export function SortMenu<Sort extends string, Way extends string = never>({
         aria-label={current ? t('labelled', { label, value: current.label }) : label}
         className={cn(
           'flex min-h-11 items-center font-semibold whitespace-nowrap large-text:text-start large-text:whitespace-normal',
-          field
-            ? 'h-full gap-1 rounded-pill px-3 text-sm text-foreground hover:bg-(--hairline)'
-            : 'rounded-control text-link',
-          field ? null : head ? 'gap-1.5 text-footnote' : 'gap-2 text-base',
+          look === 'text' && 'gap-2 rounded-control text-base text-link',
+          look === 'icon' &&
+            'size-10 min-h-0 justify-center rounded-pill text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:size-11',
         )}
       >
-        {current?.label}
-        {field ? (
-          <ChevronDown aria-hidden className="size-4" />
-        ) : (
-          <ArrowUpDown aria-hidden className={head ? 'size-3.5' : 'size-4.5'} />
-        )}
+        {look === 'icon' ? null : current?.label}
+        <ArrowUpDown aria-hidden className={look === 'icon' ? 'size-4' : 'size-4.5'} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-57.5 max-w-[calc(100vw-2rem)]">
         <SortChoices value={sort} options={sorts} onChoose={onSort} />

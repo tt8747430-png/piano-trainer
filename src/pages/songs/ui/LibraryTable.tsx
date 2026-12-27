@@ -28,20 +28,26 @@ export function LibraryTable({ page, noPlaylists }: { page: LibraryPage; noPlayl
                 }
               : undefined
           }
-          sort={
-            <SortMenu
-              head
-              label={t('sort.label')}
-              sort={page.sort}
-              sorts={LIBRARY_SORTS.map((value) => ({ value, label: t(`sort.${value}`) }))}
-              onSort={page.setSort}
-              ways={{
-                way: page.direction,
-                options: SORT_DIRECTIONS.map((value) => ({ value, label: t(`sort.${value}`) })),
-                onWay: page.setDirection,
-              }}
-            />
-          }
+          sorting={{
+            sort: page.sort,
+            direction: page.direction,
+            onSort: page.setSort,
+            onDirection: page.setDirection,
+            menu: (
+              <SortMenu
+                look="icon"
+                label={t('sort.label')}
+                sort={page.sort}
+                sorts={LIBRARY_SORTS.map((value) => ({ value, label: t(`sort.${value}`) }))}
+                onSort={page.setSort}
+                ways={{
+                  way: page.direction,
+                  options: SORT_DIRECTIONS.map((value) => ({ value, label: t(`sort.${value}`) })),
+                  onWay: page.setDirection,
+                }}
+              />
+            ),
+          }}
         />
       ) : null}
     </div>

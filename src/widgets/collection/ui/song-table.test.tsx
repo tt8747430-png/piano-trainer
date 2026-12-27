@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createLibraryStore, LibraryStoreProvider } from '@/entities/library'
@@ -34,7 +34,7 @@ it('names the composer, not the original title, under Composer and key', async (
             label="Songs"
             entries={[SONG]}
             actionsOf={() => []}
-            sort={null}
+            sorting={null}
             select={{ chosen: () => false, toggle: () => {} }}
           />
         </LibraryStoreProvider>
@@ -43,4 +43,32 @@ it('names the composer, not the original title, under Composer and key', async (
   )
   await expect.element(page.getByText('By the Light of the Moon')).toBeVisible()
   await expect.element(page.getByRole('cell', { name: 'A. Composer · C major' })).toBeVisible()
+})
+
+it('sorts by a heading, and turns the order round on the heading already sorting', async () => {
+  await page.viewport(1440, 900)
+  const onSort = vi.fn()
+  const onDirection = vi.fn()
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <ProgressStoreProvider store={createProgressStore()}>
+        <LibraryStoreProvider store={createLibraryStore()}>
+          <SongTable
+            label="Songs"
+            entries={[SONG]}
+            actionsOf={() => []}
+            select={{ chosen: () => false, toggle: () => {} }}
+            sorting={{ sort: 'title', direction: 'ascending', onSort, onDirection, menu: null }}
+          />
+        </LibraryStoreProvider>
+      </ProgressStoreProvider>
+    </SettingsStoreProvider>,
+  )
+  const title = page.getByRole('columnheader', { name: 'Title' })
+  await expect.element(title).toHaveAttribute('aria-sort', 'ascending')
+  await title.getByRole('button').click()
+  expect(onDirection).toHaveBeenCalledWith('descending')
+  await page.getByRole('button', { name: 'Last played' }).click()
+  await page.getByRole('button', { name: 'Composer and key' }).click()
+  expect(onSort.mock.calls).toEqual([['played'], ['composer']])
 })

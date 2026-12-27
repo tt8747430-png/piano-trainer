@@ -1,8 +1,10 @@
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PieceLink, type Entry } from '@/entities/piece'
 import { CheckMark, menuOf, MoreMenu, type RowAction } from '@/shared/ui'
-import { PieceMark } from '@/entities/library'
+import { PieceMark, type LibrarySort, type SortDirection } from '@/entities/library'
+import { cn } from '@/shared/lib'
 import { useEntryFace } from './use-entry-face'
 import { useSongStanding } from './use-song-status'
 
@@ -13,6 +15,61 @@ const COMPOSER = 'hidden'
 export interface TableSelect {
   readonly chosen: (id: Entry['id']) => boolean
   readonly toggle: (id: Entry['id']) => void
+}
+
+export interface TableSorting {
+  readonly sort: LibrarySort
+  readonly direction: SortDirection
+  readonly onSort: (sort: LibrarySort) => void
+  readonly onDirection: (direction: SortDirection) => void
+  readonly menu: ReactNode
+}
+
+const HEADING = 'text-footnote font-semibold text-muted-foreground'
+
+function Heading({
+  label,
+  by,
+  sorting,
+  className,
+}: {
+  label: string
+  by: LibrarySort
+  sorting: TableSorting | null
+  className?: string
+}) {
+  if (!sorting)
+    return (
+      <span role="columnheader" className={cn(HEADING, className)}>
+        {label}
+      </span>
+    )
+  const current = sorting.sort === by
+  const Arrow = sorting.direction === 'ascending' ? ArrowUp : ArrowDown
+  return (
+    <span
+      role="columnheader"
+      aria-sort={current ? sorting.direction : undefined}
+      className={cn('min-w-0', className)}
+    >
+      <button
+        type="button"
+        onClick={() =>
+          current
+            ? sorting.onDirection(sorting.direction === 'ascending' ? 'descending' : 'ascending')
+            : sorting.onSort(by)
+        }
+        className={cn(
+          HEADING,
+          'flex min-h-10 max-w-full items-center gap-1 rounded-control text-left hover:text-foreground pointer-coarse:min-h-11',
+          current && 'text-foreground',
+        )}
+      >
+        <span className="truncate">{label}</span>
+        {current ? <Arrow aria-hidden className="size-3.5 shrink-0" /> : null}
+      </button>
+    </span>
+  )
 }
 
 function SongName({ title, credit }: { title: string; credit: string }) {
@@ -104,33 +161,37 @@ export function SongTable({
   label,
   entries,
   actionsOf,
-  sort,
+  sorting,
   select,
 }: {
   label: string
   entries: readonly Entry[]
   actionsOf: (entry: Entry) => readonly RowAction[]
-  sort: ReactNode
+  sorting: TableSorting | null
   select?: TableSelect | undefined
 }) {
   const { t } = useTranslation('songs')
-  const head = 'text-footnote font-semibold text-muted-foreground'
   return (
     <div role="table" aria-label={label} className="border-t border-border">
       <div role="row" className={`${COLUMNS} h-10 border-b border-border`}>
-        <span role="columnheader" className={head}>
-          {t('table.title')}
-        </span>
-        <span role="columnheader" className={`${COMPOSER} ${head} xl:block`}>
-          {t('table.composerKey')}
-        </span>
-        <span role="columnheader" className={head}>
+        <Heading label={t('table.title')} by="title" sorting={sorting} />
+        <Heading
+          label={t('table.composerKey')}
+          by="composer"
+          sorting={sorting}
+          className={`${COMPOSER} xl:block`}
+        />
+        <span role="columnheader" className={HEADING}>
           {t('table.progress')}
         </span>
-        <span role="columnheader" className="flex">
-          {sort}
+        <Heading label={t('sort.played')} by="played" sorting={sorting} />
+        <span
+          role="columnheader"
+          aria-hidden={sorting ? undefined : true}
+          className="flex justify-end"
+        >
+          {sorting?.menu}
         </span>
-        <span role="columnheader" aria-hidden />
       </div>
       {entries.map((entry) => (
         <SongTableRow key={entry.id} entry={entry} actions={actionsOf(entry)} select={select} />
