@@ -193,3 +193,59 @@ it('passes a tap on a slur’s handle to the note under it, and leaves the handl
   expect(grab).toHaveBeenCalledTimes(2)
   expect(bar).toHaveBeenCalledOnce()
 })
+
+it('gives a finger on a rest the rest, and nearer the dot beside it the dot', async () => {
+  const rest = vi.fn()
+  const dot = vi.fn()
+  const marks: Marked[] = [
+    {
+      id: 'dot',
+      kind: 'staccato',
+      staff: 'treble',
+      tick: 0,
+      left: 140,
+      right: 143,
+      top: 44,
+      bottom: 47,
+    },
+  ]
+  const { container } = await render(
+    <div style={{ position: 'relative', width: 200, height: 100 }} data-testid="sheet">
+      <NotesFirst layout={{ ...layout, marks }}>
+        <button
+          type="button"
+          aria-label="Rest"
+          data-slot="rest-target"
+          style={{ position: 'absolute', left: 120, top: 40, width: 9, height: 12 }}
+          onClick={rest}
+        />
+        <button
+          type="button"
+          aria-label="Dot"
+          data-slot="mark-target"
+          style={WHOLE}
+          onPointerDown={dot}
+        />
+      </NotesFirst>
+    </div>,
+  )
+  const box = container.querySelector('[data-testid=sheet]')?.getBoundingClientRect()
+  const tap = (x: number) => {
+    const target = container.querySelector('[data-slot=mark-target]')
+    const at = {
+      clientX: (box?.left ?? 0) + x,
+      clientY: (box?.top ?? 0) + 46,
+      pointerType: 'touch',
+      bubbles: true,
+    }
+    target?.dispatchEvent(new PointerEvent('pointerdown', { ...at, buttons: 1 }))
+    target?.dispatchEvent(new PointerEvent('pointerup', at))
+    target?.dispatchEvent(new MouseEvent('click', { ...at, detail: 1 }))
+  }
+  tap(124)
+  expect(rest).toHaveBeenCalledOnce()
+  expect(dot).not.toHaveBeenCalled()
+  tap(138)
+  expect(rest).toHaveBeenCalledOnce()
+  expect(dot).toHaveBeenCalledOnce()
+})

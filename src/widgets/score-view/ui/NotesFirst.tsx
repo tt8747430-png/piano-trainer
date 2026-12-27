@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { followDrag, zoomOf } from '@/shared/lib'
 import { spaceOf, type Extent, type ScoreLayout } from '@/shared/ui/score'
 import { distanceTo } from '../model/nearest-mark'
@@ -16,6 +16,16 @@ const COVERS = [
   .join(',')
 
 const MARK = '[data-slot=mark-target]'
+const FREE_MARK = `${MARK}:not([aria-pressed=true])`
+const BESIDE = [
+  'rest-target',
+  'tuplet-target',
+  'syllable-target',
+  'bar-mark-target',
+  'barline-target',
+]
+  .map((slot) => `[data-slot=${slot}]`)
+  .join(',')
 const NOTE_GRIP = '[data-slot=note-grip]'
 const MARK_HANDLES = '[data-slot=mark-end], [data-slot=mark-arch]'
 
@@ -42,6 +52,46 @@ function underMouse({ heads = [], graces = [], marks = [] }: ScoreLayout, x: num
   return [...heads, ...graces].some(on) && !marks.some(on)
 }
 
+interface Point {
+  readonly box: DOMRect
+  readonly zoom: number
+  readonly clientX: number
+  readonly clientY: number
+}
+
+function besideMark(sheet: Element, { marks = [] }: ScoreLayout, at: Point, reach: number) {
+  const { box, zoom, clientX, clientY } = at
+  const toMark = Math.min(
+    ...marks
+      .filter((mark) => !mark.arc)
+      .map((mark) => distanceTo(mark, (clientX - box.left) / zoom, (clientY - box.top) / zoom)),
+  )
+  let nearest: Element | undefined
+  let least = Math.min(reach, toMark)
+  for (const target of sheet.querySelectorAll(BESIDE)) {
+    const away = distanceTo(target.getBoundingClientRect(), clientX, clientY) / zoom
+    if (away > least || away >= toMark) continue
+    nearest = target
+    least = away
+  }
+  return nearest
+}
+
+function passTo(target: Element, event: PointerEvent, passed: RefObject<boolean>) {
+  const { clientX, clientY } = event
+  target.dispatchEvent(new globalThis.PointerEvent('pointerdown', event.nativeEvent))
+  passed.current = true
+  followDrag(
+    () => undefined,
+    (ended) => {
+      if (!isTap({ clientX, clientY }, ended)) return
+      passed.current = false
+      target.dispatchEvent(new globalThis.MouseEvent('click', ended))
+      passed.current = true
+    },
+  )
+}
+
 export function NotesFirst({ layout, children }: { layout: ScoreLayout; children: ReactNode }) {
   const passed = useRef(false)
   const start = (event: PointerEvent<HTMLDivElement>) => {
@@ -55,7 +105,14 @@ export function NotesFirst({ layout, children }: { layout: ScoreLayout; children
     const zoom = zoomOf(sheet, box)
     const { clientX, clientY } = event
     const aims = mouse ? underMouse : onHead
-    if (!aims(layout, (clientX - box.left) / zoom, (clientY - box.top) / zoom)) return
+    if (!aims(layout, (clientX - box.left) / zoom, (clientY - box.top) / zoom)) {
+      if (!within(event.target, mouse ? MARK : FREE_MARK)) return
+      const reach = mouse ? 0 : spaceOf(layout) / 2
+      const beside = besideMark(sheet, layout, { box, zoom, clientX, clientY }, reach)
+      if (!beside) return
+      event.stopPropagation()
+      return passTo(beside, event, passed)
+    }
     const passTap = () =>
       followDrag(
         () => undefined,
