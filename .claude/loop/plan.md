@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Swiping, selecting and filing songs by touch
-- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Later commits on develop need their own full suite. Latest: the lasso takes a circled loop, Pause and Stop signs, Annotate's signs, Wait names each hand. Next: Practice's tools by touch
-- Checklist: Manage songs by touch
-- Steps: Swipe, select and file songs by touch (0%); Fix what breaks in Songs (0%); Try Songs again (0%)
+- Item: [screens-afresh] Profile and Settings by touch
+- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Later commits on develop need their own full suite. Latest: the lasso takes a loop, Pause and Stop signs, Annotate's signs, Wait names each hand, a long press selects one row, the playlist sheet's title. Next: Settings by touch
+- Checklist: Use Profile and Settings by touch
+- Steps: Change settings by touch (0%); Fix what breaks in Settings (0%); Try Settings again (0%)
 
 ## The owner's asks, verbatim (open)
 
