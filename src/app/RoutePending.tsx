@@ -28,7 +28,7 @@ export function RoutePending() {
           inner && '-ms-1 gap-2 lg:gap-0 lg:in-[main]:-mt-4',
         )}
       >
-        {inner ? <Skeleton className="size-11 shrink-0 rounded-pill" /> : null}
+        {inner ? <Skeleton className="m-1 size-9 shrink-0 rounded-pill" /> : null}
         <Skeleton className={inner ? 'h-5 w-40 rounded-pill' : 'h-8 w-36 rounded-pill'} />
       </div>
       {shape === 'rows' ? (
