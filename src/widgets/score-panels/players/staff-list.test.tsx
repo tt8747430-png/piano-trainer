@@ -120,11 +120,11 @@ describe('StaffList', () => {
     handle.element().focus()
 
     await press('[Enter]')
-    await expect.poll(announced).toBe('«Voice» поднята.')
+    await expect.poll(announced).toBe('Поднято: Voice.')
     await press('[ArrowDown]')
     await press('[Enter]')
 
-    await expect.poll(announced).toBe('«Voice» поставлена на место 2 из 3.')
+    await expect.poll(announced).toBe('Voice: теперь на месте 2 из 3.')
     expect(saved).toEqual([['violin', 'voice', 'cello']])
   })
 })
