@@ -470,6 +470,18 @@ function condensedStaff(
   })
 }
 
+const isCue = (voice: ScoreVoice): boolean =>
+  voice.events.some((event) => event.kind === 'notes') &&
+  voice.events.every((event) => event.kind !== 'notes' || event.marks?.cue === true)
+
+function restUnderCue(voices: ScoreVoice[], bar: Bar): ScoreVoice[] {
+  const [cue, ...others] = voices
+  if (!cue || others.length > 0 || cue.voice === undefined || !isCue(cue)) return voices
+  const { voice, ...above } = cue
+  const own = writeStaff([], bar).map((each): ScoreVoice => ({ ...each, stem: 'down', voice }))
+  return [{ ...above, stem: 'up' }, ...own]
+}
+
 const blankStaff = (bar: Bar): ScoreVoice[] => [
   {
     events: rests(
@@ -686,7 +698,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
           rest.startTick >= placed.startTick &&
           rest.startTick < placed.startTick + ticks,
       )
-      const voices = writeStaff(chords.get(id) ?? [], keyed, marked)
+      const voices = restUnderCue(writeStaff(chords.get(id) ?? [], keyed, marked), keyed)
       const others = isSingleStaff(id) ? condensed.get(id) : undefined
       return restsOfOthers(
         stemmed(

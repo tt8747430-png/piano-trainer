@@ -57,3 +57,13 @@ it('names the voice where its cue begins to sound', () => {
     undefined,
   ])
 })
+
+it('keeps the part’s own bar rest under the cue, whose stems point up', () => {
+  const cues = [{ staff: 'staff1', from: 'staff0', first: 1, last: 1 }] as const
+  const voices = notate(music, { staves: ['staff1'], cues }).measures[1]?.staves.staff1
+  expect(voices?.map((voice) => voice.events.map((event) => event.kind))).toEqual([
+    ['notes'],
+    ['rest'],
+  ])
+  expect(voices?.map((voice) => voice.stem)).toEqual(['up', 'down'])
+})
