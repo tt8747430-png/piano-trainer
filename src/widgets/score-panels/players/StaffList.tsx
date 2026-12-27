@@ -63,8 +63,10 @@ function RowName({
   const [text, setText] = useState(name)
   if (!renaming || !onRename)
     return (
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-semibold">{name}</span>
+      <span className="flex min-w-0 flex-1 flex-col large-text:basis-[calc(100%-(--spacing(10)))]">
+        <span className="truncate font-semibold large-text:wrap-break-word large-text:whitespace-normal">
+          {name}
+        </span>
         {detail ? (
           <span className="truncate text-footnote text-muted-foreground">{detail}</span>
         ) : null}
@@ -112,7 +114,7 @@ function RowCard({
     <>
       <div
         className={cn(
-          'flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control bg-muted py-1',
+          'flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control bg-muted py-1 large-text:flex-wrap large-text:justify-end large-text:gap-y-0',
           laptop ? 'ps-3 pe-1 text-subhead' : 'ps-4 pe-1.5 text-base',
         )}
       >
