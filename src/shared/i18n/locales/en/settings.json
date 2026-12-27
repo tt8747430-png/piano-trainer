@@ -60,6 +60,7 @@
     "general": "General",
     "appearance": "Appearance",
     "storage": "Storage and backup",
+    "privacy": "Privacy",
     "keyboards": "Keyboards",
     "adminGroups": "Groups",
     "computerKeys": "Computer keyboard",
@@ -217,7 +218,6 @@
     "signedOutWhy": "Your songs and progress stay on this device. Sign in to sync them across your devices.",
     "profile": "Profile",
     "editProfile": "Edit profile",
-    "privacy": "Privacy",
     "security": "Sign-in and security",
     "emailPage": {
       "current": "Current email",

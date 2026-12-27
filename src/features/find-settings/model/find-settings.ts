@@ -11,7 +11,6 @@ type AccountPath =
   | '/settings/account/profile'
   | '/settings/account/email'
   | '/settings/account/password'
-  | '/settings/privacy'
 
 export interface SettingEntry {
   readonly label: SettingText
@@ -51,6 +50,10 @@ export const SETTINGS_ON: Readonly<
     { label: 'settings:sync.now', also: ['settings:sync.label'], signedIn: true },
     { label: 'settings:progress.reset' },
   ],
+  '/settings/privacy': [
+    { label: 'account:privacy.show', signedIn: true },
+    { label: 'account:privacy.errorReports' },
+  ],
   '/settings/connect-piano': [
     { label: 'common:midiSettings.timing.label' },
     { label: 'common:midiSettings.input.suspend' },
@@ -82,8 +85,6 @@ export const SETTINGS_ON: Readonly<
     },
     { label: 'settings:accountPage.email', to: '/settings/account/email', signedIn: true },
     { label: 'settings:accountPage.password', to: '/settings/account/password', signedIn: true },
-    { label: 'account:privacy.show', to: '/settings/privacy', signedIn: true },
-    { label: 'account:privacy.errorReports', to: '/settings/privacy' },
   ],
 }
 

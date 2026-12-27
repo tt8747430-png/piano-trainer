@@ -3,6 +3,7 @@ import en from '@/shared/i18n/locales/en/settings.json'
 import ru from '@/shared/i18n/locales/ru/settings.json'
 import { isRecord } from '@/shared/lib'
 import { findSettings } from './find-settings'
+import { settingsGroupsFor } from './settings-pages'
 
 const reader = (words: unknown) => (text: string) => {
   const [space, path = ''] = text.split(':')
@@ -37,6 +38,12 @@ describe('searching the settings', () => {
   it('finds a page by its title', () => {
     expect(found('selection')).toEqual([['/settings/select-toolbar']])
     expect(found('selection', en, true, false)).toEqual([])
+  })
+
+  it('lists Privacy among the pages, for a guest too', () => {
+    const listed = settingsGroupsFor(false).flatMap(({ pages }) => pages.map(({ to }) => to))
+    expect(listed).toContain('/settings/privacy')
+    expect(found('privacy', en, false, false).map(([to]) => to)).toContain('/settings/privacy')
   })
 
   it('leaves out what needs an account while signed out', () => {

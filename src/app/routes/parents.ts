@@ -110,7 +110,7 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/settings/account/profile': () => up({ to: '/settings/account' }),
   '/shell/settings/account/password': () => up({ to: '/settings/account' }),
   '/shell/settings/account/email': () => up({ to: '/settings/account' }),
-  '/shell/settings/privacy': () => up({ to: '/settings/account' }),
+  '/shell/settings/privacy': settingsPage,
   '/shell/settings/general': settingsPage,
   '/shell/settings/appearance': settingsPage,
   '/shell/settings/select-toolbar': settingsPage,

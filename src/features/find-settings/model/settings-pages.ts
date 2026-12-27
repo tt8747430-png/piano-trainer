@@ -1,4 +1,5 @@
 import {
+  Lock,
   Plug,
   Database,
   Info,
@@ -17,6 +18,7 @@ export interface SettingsPageEntry {
     | '/settings/general'
     | '/settings/appearance'
     | '/settings/storage'
+    | '/settings/privacy'
     | '/settings/connect-piano'
     | '/settings/select-toolbar'
     | '/settings/swipe-actions'
@@ -27,6 +29,7 @@ export interface SettingsPageEntry {
     | 'pages.general'
     | 'pages.appearance'
     | 'pages.storage'
+    | 'pages.privacy'
     | 'pages.keyboards'
     | 'pages.selectionToolbar'
     | 'pages.swipeActions'
@@ -58,6 +61,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroupEntry[] = [
       },
       { to: '/settings/appearance', title: 'pages.appearance', icon: Moon, paint: 'lilac' },
       { to: '/settings/storage', title: 'pages.storage', icon: Database, paint: 'grass' },
+      { to: '/settings/privacy', title: 'pages.privacy', icon: Lock, paint: 'sand' },
     ],
   },
   {

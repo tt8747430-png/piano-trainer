@@ -296,8 +296,6 @@
     "title": "Privacy",
     "show": "Show my profile",
     "says": "Your name and picture on songs you publish, and your profile in the Public library. Off: published songs show “Piano Trainer learner”.",
-    "shown": "Profile shown",
-    "hidden": "Profile hidden",
     "errorReports": "Send error reports",
     "errorReportsSay": "When something in the app fails, it sends a report so it can be fixed: the error, the screen’s address, the app’s version and your browser’s name. Reports you send from Report a problem are always sent."
   },

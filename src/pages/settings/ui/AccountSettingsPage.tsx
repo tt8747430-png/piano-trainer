@@ -13,7 +13,6 @@ export function AccountSettingsPage() {
   const { t } = useTranslation(['settings', 'account'])
   const { account } = useAccount()
   const [scheduled, setScheduled] = useState<string | null>(null)
-  const privacy = usePrivacyValue()
   return (
     <SettingsScreen title={t('accountPage.title')}>
       {account ? (
@@ -24,12 +23,6 @@ export function AccountSettingsPage() {
               as="link"
               title={t('accountPage.editProfile')}
               render={<Link to="/settings/account/profile" />}
-            />
-            <Row
-              as="link"
-              title={t('accountPage.privacy')}
-              value={privacy}
-              render={<Link to="/settings/privacy" />}
             />
           </Group>
           <Group title={t('accountPage.security')}>
@@ -55,13 +48,6 @@ export function AccountSettingsPage() {
       )}
     </SettingsScreen>
   )
-}
-
-function usePrivacyValue(): string | undefined {
-  const { t } = useTranslation('account')
-  const { state } = useLearnerProfile()
-  if (state.kind !== 'ready') return undefined
-  return t(state.profile.public ? 'privacy.shown' : 'privacy.hidden')
 }
 
 function AccountHead() {
@@ -121,9 +107,6 @@ function Guest({ scheduled }: { scheduled: string | null }) {
       <Group>
         <Row as="link" title={t('accountPage.signIn')} render={<Link to="/account/sign-in" />} />
         <Row as="link" title={t('accountPage.create')} render={<Link to="/account/create" />} />
-      </Group>
-      <Group>
-        <Row as="link" title={t('accountPage.privacy')} render={<Link to="/settings/privacy" />} />
       </Group>
     </>
   )

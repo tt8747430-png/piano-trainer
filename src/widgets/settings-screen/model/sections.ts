@@ -68,8 +68,7 @@ export const settingsPageAt = (path: string): string =>
   isAt(path, SETTINGS) ? '/settings/general' : path
 
 export function settingsPlaceOf(path: string): SettingsPlace | null {
-  if (isAtOrUnder(path, '/settings/account') || isAt(path, '/settings/privacy'))
-    return { kind: 'account' }
+  if (isAtOrUnder(path, '/settings/account')) return { kind: 'account' }
   if (isAtSlashed(path, ADMIN)) return { kind: 'admin', section: null }
   if (isUnder(path, ADMIN)) {
     const section = path.slice(`${ADMIN}/`.length).split('/')[0] ?? ''
@@ -85,8 +84,7 @@ export function settingsPlaceOf(path: string): SettingsPlace | null {
 export function settingsParentOf(
   path: string,
 ): '/settings/account' | '/settings/connect-piano' | '/settings/general' | '/admin/groups' | null {
-  if (isUnder(path, '/settings/account') || isAt(path, '/settings/privacy'))
-    return '/settings/account'
+  if (isUnder(path, '/settings/account')) return '/settings/account'
   if (isUnder(path, '/settings/connect-piano')) return '/settings/connect-piano'
   if (isUnder(path, '/settings/general')) return '/settings/general'
   if (path.startsWith(`${ADMIN_GROUPS}/`)) return '/admin/groups'
