@@ -4,6 +4,7 @@ import { useFold } from '@/features/preferences'
 import { cn, useSortableItem } from '@/shared/lib'
 import { DragHandle, Group } from '@/shared/ui'
 import { type LibraryItem } from '@/features/manage-items'
+import { PLACE_HOOK } from '../model/arrange-dnd'
 import { TableOf } from './arrange-table'
 import { LibraryRow } from './LibraryRow'
 import { FoldHeadRow, ItemRow } from './LibraryTable'
@@ -11,6 +12,7 @@ import { spanOf } from './span-of'
 
 export function SortablePlace({
   id,
+  place,
   label,
   name,
   count,
@@ -20,6 +22,7 @@ export function SortablePlace({
   children,
 }: {
   id: string
+  place: string
   foldId: string
   label: string
   name: string
@@ -35,7 +38,12 @@ export function SortablePlace({
   const table = useContext(TableOf)
   if (table)
     return (
-      <tbody ref={setNodeRef} style={style} className={cn(isDragging && 'opacity-0')}>
+      <tbody
+        {...PLACE_HOOK.on(place)}
+        ref={setNodeRef}
+        style={style}
+        className={cn(isDragging && 'opacity-0')}
+      >
         <FoldHeadRow
           span={spanOf(table.levels, table.columns)}
           name={name}
@@ -55,7 +63,12 @@ export function SortablePlace({
       </tbody>
     )
   return (
-    <li ref={setNodeRef} style={style} className={cn('min-w-0', isDragging && 'opacity-0')}>
+    <li
+      {...PLACE_HOOK.on(place)}
+      ref={setNodeRef}
+      style={style}
+      className={cn('min-w-0', isDragging && 'opacity-0')}
+    >
       <Group
         level="section"
         surface="bare"

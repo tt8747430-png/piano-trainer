@@ -9,7 +9,7 @@ import {
 } from '@dnd-kit/core'
 import { snapCenterToCursor } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   orderItems,
@@ -25,11 +25,19 @@ import {
   type LibraryKind,
   type ArrangeSheet,
 } from '@/features/manage-items'
-import { DROP_ANIMATION, REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
+import {
+  elementIn,
+  DROP_ANIMATION,
+  REDUCED_MOTION,
+  useDragSensors,
+  useMediaQuery,
+  useStaysPut,
+} from '@/shared/lib'
 import { Group, placeIn, useDragWords } from '@/shared/ui'
 import {
   arrangeDrop,
   arrangeLandsOn,
+  PLACE_HOOK,
   placeDragId,
   readArrangeId,
   rowDragId,
@@ -83,8 +91,19 @@ export function ArrangeList({
   const reduced = useMediaQuery(REDUCED_MOTION)
   const [inHand, setInHand] = useState<string | null>(null)
   const sensors = useDragSensors({ lands })
+  const list = useRef<HTMLDivElement>(null)
+  const staysPut = useStaysPut()
   const rowsOf = (place: string) =>
     items.filter((item) => item.group === place).map((item) => item.id)
+  const letGo = (id: unknown) => {
+    const dropped = readArrangeId(id)
+    const place =
+      dropped?.kind === 'place'
+        ? elementIn(list.current, PLACE_HOOK.is(dropped.place), HTMLElement)
+        : null
+    if (place) staysPut(place)
+    setInHand(null)
+  }
   const change = (apply: (shelf: PracticeShelf) => PracticeShelf) => shelve(store, kind, apply)
   const held = readArrangeId(inHand)
   const heldPlace = held?.kind === 'place' ? places.find((place) => place.id === held.place) : null
@@ -107,6 +126,7 @@ export function ArrangeList({
       <SortablePlace
         key={place.id}
         id={placeDragId(place.id)}
+        place={place.id}
         foldId={libraryFoldId(kind, place.id)}
         label={t('library.edit.movePlace', { name: place.name })}
         name={place.name}
@@ -147,16 +167,16 @@ export function ArrangeList({
     )
   })
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={list} className="flex flex-col gap-4">
       <DndContext
         sensors={sensors}
         collisionDetection={scoped}
         measuring={MEASURING}
         accessibility={words}
         onDragStart={({ active }) => setInHand(String(active.id))}
-        onDragCancel={() => setInHand(null)}
+        onDragCancel={({ active }) => letGo(active.id)}
         onDragEnd={({ active, over }) => {
-          setInHand(null)
+          letGo(active.id)
           const drop = arrangeDrop(
             active.id,
             over?.id,

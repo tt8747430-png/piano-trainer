@@ -1,3 +1,7 @@
+import { dataHook } from '@/shared/lib'
+
+export const PLACE_HOOK = dataHook('place')
+
 type ArrangeDragged =
   | { readonly kind: 'place'; readonly place: string }
   | { readonly kind: 'row'; readonly place: string; readonly id: string }
