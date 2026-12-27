@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] The score editor by mouse on the laptop
-- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Editor by mouse done; after the release commit: the click entry at the caret (own unit test and browser run only)
-- Checklist: Use the editor on the laptop
-- Steps: Select, change and enter notes by mouse (100%); Fix what does not work (100%); Try it again (100%)
+- Item: [screens-afresh] Accompaniment, chord player and scales by mouse on the laptop
+- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. After it on develop: click entry at the caret, sidebar marks, whole-row clicks (need a new full suite for a later release)
+- Checklist: Use the Practice tools by mouse
+- Steps: Edit patterns, chords and scales by mouse (0%); Fix the faults found (0%); Try each fix (0%)
 
 ## The owner's asks, verbatim (open)
 
