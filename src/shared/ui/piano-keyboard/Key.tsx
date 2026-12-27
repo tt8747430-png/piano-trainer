@@ -72,7 +72,7 @@ function fitToKey(text: string, stacked: boolean): { text: string; size: string 
   const longest = Math.max(...parts.map((part) => part.length))
   return {
     text: parts.join(stacked ? '\n' : '\u200b'),
-    size: `clamp(0.5rem, calc(100cqi / ${longest * LETTER_EM}), 0.875rem)`,
+    size: `clamp(8px, calc(100cqi / ${longest * LETTER_EM}), 0.875rem)`,
   }
 }
 

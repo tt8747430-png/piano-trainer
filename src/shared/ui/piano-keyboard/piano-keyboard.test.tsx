@@ -77,3 +77,20 @@ describe('the keys on the next page', () => {
     await expect.poll(() => shows('C3') && shows('G3')).toBe(true)
   })
 })
+
+describe('the names on the keys', () => {
+  it.each(['16px', '32px'])('fit their key with text at %s', async (size) => {
+    document.documentElement.style.fontSize = size
+    const sol = new Map([[midi(67), { tone: 'scale', label: 'Соль' }]] as const)
+    await render(
+      <div style={{ width: 390 }}>
+        <PianoKeyboard range={TWO_OCTAVES} marks={sol} onKeyPress={() => undefined} />
+      </div>,
+    )
+    const name = document.querySelector('[data-glyph=Соль]')
+    const key = name?.closest('button')
+    if (!name || !key) throw new Error('No name is drawn on the key')
+    expect(name.getBoundingClientRect().width).toBeLessThanOrEqual(key.clientWidth)
+    document.documentElement.style.fontSize = ''
+  })
+})
