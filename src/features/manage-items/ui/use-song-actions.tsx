@@ -42,7 +42,7 @@ export function useSongActions(entry: Entry): {
           ? [
               {
                 key: 'move',
-                label: t('library.moveTo'),
+                label: t('library.addToPlaylist'),
                 icon: FolderInput,
                 onSelect: () => setMoving(true),
               },
@@ -52,6 +52,7 @@ export function useSongActions(entry: Entry): {
           key: 'archive',
           label: t('library.archive'),
           icon: Archive,
+          destructive: true,
           onSelect: () => acts.archive([entry.id]),
         },
       ]
