@@ -6,6 +6,8 @@ const WAYS = {
   songs: { to: '/songs', label: 'notFound.toSongs' },
   learn: { to: '/', label: 'notFound.toLearn' },
   practice: { to: '/practice', label: 'notFound.toPractice' },
+  profile: { to: '/profile', label: 'notFound.toProfile' },
+  settings: { to: '/settings', label: 'notFound.toSettings' },
   scales: { to: '/practice/scales', label: 'notFound.toScales' },
   accompaniment: { to: '/practice/accompaniment', label: 'notFound.toAccompaniment' },
   exercises: { to: '/practice/exercises', label: 'notFound.toExercises' },

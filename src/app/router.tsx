@@ -6,6 +6,7 @@ import {
   notFound,
   redirect,
   rootRouteId,
+  useLocation,
   type AnyRoute,
   type RouterHistory,
 } from '@tanstack/react-router'
@@ -23,7 +24,7 @@ import type { AuthGateway } from '@/shared/api/auth'
 import type { ContentPort } from '@/shared/api/content'
 import { isAdminSection } from '@/widgets/settings-screen'
 import { rememberView } from '@/features/preferences'
-import { NotFoundPage, TakeNotFound, type NotFoundWay } from '@/pages/not-found'
+import { NotFoundPage, TakeNotFound, wayBackFrom, type NotFoundWay } from '@/pages/not-found'
 import { scaleHasChords } from '@/shared/lib/music'
 import { AppShell } from './AppShell'
 import { FullScreenLayout } from './FullScreenLayout'
@@ -150,9 +151,10 @@ const practiceScreens = () =>
   withWords(import('./routes/practice-screens'), ['practice', 'quiz', 'music', 'player', 'learn'])
 
 function NotFoundScreen() {
+  const { pathname } = useLocation()
   return (
     <AppShell>
-      <NotFoundPage way="learn" />
+      <NotFoundPage way={wayBackFrom(pathname)} />
     </AppShell>
   )
 }
@@ -277,7 +279,7 @@ const badgesRoute = createRoute({
 const badgeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/badges/$badgeId',
-  notFoundComponent: notFoundIn('learn'),
+  notFoundComponent: notFoundIn('profile'),
   beforeLoad: async ({ params: { badgeId } }) => {
     const { isBadgeId } = await settingsScreens()
     if (!isBadgeId(badgeId)) throw notFound()
@@ -292,7 +294,7 @@ const achievementsRoute = createRoute({
 const achievementRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/achievements/$achievementId',
-  notFoundComponent: notFoundIn('learn'),
+  notFoundComponent: notFoundIn('profile'),
   beforeLoad: async ({ params: { achievementId } }) => {
     const { isMilestoneId } = await settingsScreens()
     if (!isMilestoneId(achievementId)) throw notFound()
