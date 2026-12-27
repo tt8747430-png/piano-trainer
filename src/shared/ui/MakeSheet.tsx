@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useMediaQuery, LAPTOP } from '@/shared/lib'
+import { cn, LAPTOP, useHeldWhile, useMediaQuery } from '@/shared/lib'
 import { Button } from './primitives/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
 import { Sheet, SheetContent } from './Sheet'
@@ -29,7 +29,7 @@ export function MakeSheet({
   children: ReactNode
 }) {
   const { t } = useTranslation('common')
-  const laptop = useMediaQuery(LAPTOP)
+  const laptop = useHeldWhile(open, useMediaQuery(LAPTOP))
   useClearsToast(open)
   if (!laptop)
     return (
@@ -51,7 +51,7 @@ export function MakeSheet({
         showCloseButton={false}
         {...(initialFocus ? { initialFocus } : {})}
         className={cn(
-          'flex max-h-[86dvh] max-w-none flex-col gap-0 rounded-sheet bg-background p-0 text-base sm:max-w-none',
+          'flex max-h-[86dvh] max-w-[calc(100vw-2rem)] flex-col gap-0 rounded-sheet bg-background p-0 text-base sm:max-w-[calc(100vw-2rem)]',
           wide ? 'w-220' : 'w-110',
         )}
       >

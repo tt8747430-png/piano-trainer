@@ -65,6 +65,8 @@ export type Pending =
   | { readonly kind: 'new-song'; readonly record?: boolean }
   | { readonly kind: 'export-chosen'; readonly songs: readonly PieceId[]; readonly what: string }
 
+export const usePending = () => useState<Pending | null>(null)
+
 export function useLibraryPage(
   playlist: ShelvedPlaylist | null,
   filter: SongsFilter,
@@ -72,10 +74,12 @@ export function useLibraryPage(
     tree = false,
     favouritesOnly = false,
     order,
+    window,
   }: {
     tree?: boolean
     favouritesOnly?: boolean
     order?: { readonly sort: LibrarySort; readonly direction: SortDirection }
+    window?: ReturnType<typeof usePending> | undefined
   } = {},
 ) {
   const { t } = useTranslation('songs')
@@ -121,7 +125,8 @@ export function useLibraryPage(
   const collections = useCollections('songs')
   const navigate = useNavigate()
   const forget = useForgetScreens()
-  const [pending, setPending] = useState<Pending | null>(null)
+  const ownWindow = usePending()
+  const [pending, setPending] = window ?? ownWindow
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState<ReadonlySet<Chosen>>(new Set())
 

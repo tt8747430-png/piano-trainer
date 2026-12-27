@@ -18,7 +18,7 @@ import { useImportInto } from '../model/use-import-into'
 import { cn, useMediaQuery, useSetSearch, LAPTOP } from '@/shared/lib'
 import { PLACE_COLUMN } from '@/widgets/collection'
 import { type PlaylistSearch, type SongsFilter } from '../model/songs-filter'
-import { useLibraryPage } from '../model/use-library-page'
+import { useLibraryPage, type usePending } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { LibraryDialogs } from './LibraryDialogs'
 import { LibraryEmpty } from './LibraryEmpty'
@@ -37,11 +37,13 @@ export function LibraryScreen({
   filter,
   inEdit = false,
   all = false,
+  window,
 }: {
   playlist: ShelvedPlaylist | null
   filter: SongsFilter
   all?: 'all' | 'favourites' | false
   inEdit?: boolean
+  window?: ReturnType<typeof usePending>
 }) {
   const { t } = useTranslation('songs')
   const nameOf = usePlaylistName()
@@ -51,7 +53,7 @@ export function LibraryScreen({
   const page = useLibraryPage(
     playlist,
     { ...filter, q },
-    { tree: all !== false, favouritesOnly: all === 'favourites' },
+    { tree: all !== false, favouritesOnly: all === 'favourites', window },
   )
   const songImport = useImportInto(playlist?.id ?? null)
   const drop = useSongDrop(songImport.importFiles)

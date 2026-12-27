@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { useSendFeedback } from '@/shared/lib/error-reports'
@@ -6,6 +6,7 @@ import { say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Textarea } from '@/shared/ui/primitives/textarea'
 import { SettingsScreen } from '@/widgets/settings-screen'
+import { useFeedbackDraft } from '../model/feedback-draft'
 
 const REPORT_MAX = 2000
 
@@ -13,7 +14,7 @@ export function FeedbackPage() {
   const { t } = useTranslation('settings')
   const sendFeedback = useSendFeedback()
   const online = useOnline()
-  const [text, setText] = useState('')
+  const [text, setText] = useFeedbackDraft()
   const id = useId()
   const hint = useId()
   const send = () => {

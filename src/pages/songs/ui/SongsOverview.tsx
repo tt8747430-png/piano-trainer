@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { useLibraryLayout } from '@/entities/library'
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useImportInto } from '../model/use-import-into'
-import { LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
+import { LAPTOP, useHeldWhile, useMediaQuery, useSetSearch } from '@/shared/lib'
 import { Row, ScreenHeader, SearchField } from '@/shared/ui'
 import type { SongsHome } from '../model/explore-view'
 import { NO_FILTER } from '../model/songs-filter'
-import { useLibraryPage } from '../model/use-library-page'
+import { useLibraryPage, usePending } from '../model/use-library-page'
 import { AllSongsShelf } from './AllSongsShelf'
 import { ExploreShelf } from './ExploreShelf'
 import { LibraryDialogs } from './LibraryDialogs'
@@ -21,19 +21,20 @@ const LATEST = { sort: 'played', direction: 'descending' } as const
 
 export function SongsOverview() {
   const { q, key } = useSearch({ from: '/shell/songs' })
-  const laptop = useMediaQuery(LAPTOP)
+  const window = usePending()
+  const laptop = useHeldWhile(window[0] !== null, useMediaQuery(LAPTOP))
   return laptop ? (
-    <LibraryScreen playlist={null} filter={{ q, key }} all="all" />
+    <LibraryScreen playlist={null} filter={{ q, key }} all="all" window={window} />
   ) : (
-    <SongsPhone q={q} />
+    <SongsPhone q={q} window={window} />
   )
 }
 
-function SongsPhone({ q }: { q: string }) {
+function SongsPhone({ q, window }: { q: string; window: ReturnType<typeof usePending> }) {
   const { t } = useTranslation(['songs', 'common'])
   const show = useSetSearch<SongsHome>()
   const query = q.trim()
-  const page = useLibraryPage(null, { ...NO_FILTER, q })
+  const page = useLibraryPage(null, { ...NO_FILTER, q }, { window })
   const recent = useLibraryPage(null, NO_FILTER, { tree: true, order: LATEST })
   const layout = useLibraryLayout()
   const groups = useGroupsData()
