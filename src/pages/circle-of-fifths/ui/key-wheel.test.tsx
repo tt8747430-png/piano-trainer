@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
+import { cdp } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady, KeyLetters, NoteSpelling } from '@/shared/i18n'
 import { circleKey, note, noteSpeller, pitchClass } from '@/shared/lib/music'
@@ -38,27 +39,39 @@ function hardToRead(container: Element): string[] {
   })
 }
 
-afterEach(() => {
+const contrastAsked = (value: 'more' | 'no-preference') =>
+  cdp().send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-contrast', value }] })
+
+afterEach(async () => {
   delete document.documentElement.dataset.theme
+  await contrastAsked('no-preference')
 })
 
 it.each([
-  ['light', 'major'],
-  ['light', 'minor'],
-  ['dark', 'major'],
-  ['dark', 'minor'],
-] as const)('every key is readable on its wedge, %s with a %s key chosen', async (theme, ring) => {
-  document.documentElement.dataset.theme = theme
-  const { container } = await render(
-    <KeyWheel
-      label="Key"
-      value={circleKey(pitchClass(ring === 'major' ? 0 : 9), ring === 'minor')}
-      onChoose={() => {}}
-    />,
-  )
-  expect(container.querySelectorAll('path[role=button]')).toHaveLength(30)
-  expect(hardToRead(container)).toEqual([])
-})
+  ['light', 'major', 'no-preference'],
+  ['light', 'minor', 'no-preference'],
+  ['dark', 'major', 'no-preference'],
+  ['dark', 'minor', 'no-preference'],
+  ['light', 'major', 'more'],
+  ['light', 'minor', 'more'],
+  ['dark', 'major', 'more'],
+  ['dark', 'minor', 'more'],
+] as const)(
+  'every key is readable on its wedge: %s, %s key, contrast %s',
+  async (theme, ring, asked) => {
+    await contrastAsked(asked)
+    document.documentElement.dataset.theme = theme
+    const { container } = await render(
+      <KeyWheel
+        label="Key"
+        value={circleKey(pitchClass(ring === 'major' ? 0 : 9), ring === 'minor')}
+        onChoose={() => {}}
+      />,
+    )
+    expect(container.querySelectorAll('path[role=button]')).toHaveLength(30)
+    expect(hardToRead(container)).toEqual([])
+  },
+)
 
 it('offers the keys at the bottom in both spellings and marks the one chosen', async () => {
   const { container } = await render(

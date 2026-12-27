@@ -364,6 +364,7 @@
       --hairline: var(--p-dusk-line);
       --key-bed: var(--p-dusk-control);
       --mark-wash: 62%;
+      --wheel-relative: color-mix(in oklab, var(--primary) 85%, var(--card));
     }
   }
 }
