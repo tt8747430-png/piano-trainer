@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [large-text-editor] At the largest text the editor shows more than a strip of music: measure with `le1.mjs`, then fix (`large-text.md`)
 - [x] [run-chord-staff] The chord staff of walking and chromatic runs is engraved like every other score: today its accidentals are too small and those of stacked chords are cut off at the edge between chords (D♭ major shows one flat of two)
 - [x] [text-over-fingers] A word over the staff keeps clear of the finger numbers beside it: on Scales, "Characteristic" touches a finger in C♯ Phrygian, G Dorian and B♭ Locrian (12 px of overlapping boxes, 5-6 px elsewhere; `$S/char.mjs` measures it)
 - [x] [chrome-check] (waits for the Mac's restart: its sound is stuck) Play the Jam to its result in the owner's Chrome; the rest is checked

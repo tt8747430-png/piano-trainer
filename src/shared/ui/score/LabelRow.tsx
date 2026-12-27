@@ -12,7 +12,7 @@ import {
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
 import { AnswersHidden, HiddenMarksShown } from './hidden-marks'
-import { PHONE_LABEL_REM, useChordLift, useLabelRem } from './chord-lift'
+import { useChordLift, useLabelSize } from './chord-lift'
 import { clearAbove } from './clear-above'
 import { BarNumbersShown, ChordsBetween, MovesShown, TempoLookShown } from './score-shown'
 import { staffGapMiddle } from './layout'
@@ -151,7 +151,6 @@ export function LabelRow({
   onGrab?: ((target: MoveTarget, event: PointerEvent<HTMLSpanElement>) => void) | undefined
 }) {
   const barOf = (index: number) => bars?.[index] ?? index
-  const labelRem = useLabelRem()
   const last = layout.measures.at(-1)
   const end = last ? last.x + last.width : layout.width
   const text = usePageText()
@@ -172,6 +171,8 @@ export function LabelRow({
     size,
     labelled: labels.length > 0 || headings.length > 0,
   })
+  const chordsTop = middle === null ? shown.map(({ size: px }) => chordLift(px) + px) : []
+  const labelSize = useLabelSize(size, row - Math.max(0, ...chordsTop))
   const said = layout.measures.map((measure, index) => {
     const label = labels[index]
     const parts = label
@@ -240,7 +241,7 @@ export function LabelRow({
             style={{
               left,
               maxWidth: Math.max(0, until - left - LABEL_INSET_PX),
-              fontSize: `${Math.max(PHONE_LABEL_REM, labelRem * size)}rem`,
+              fontSize: labelSize,
               ...(moved ? { translate: `${moved.x * half}px ${-moved.y * half}px` } : {}),
             }}
           >
