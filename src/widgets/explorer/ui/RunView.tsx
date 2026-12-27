@@ -204,6 +204,7 @@ export function RunView({
                 tempo: t('music:bpm', { tempo: scale.tempo }),
               })}
               caption={t('music:tempoField.unit')}
+              unit
               round
               aria-haspopup="dialog"
               onClick={() => setTempoOpen(true)}

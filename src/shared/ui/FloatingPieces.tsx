@@ -45,6 +45,7 @@ export function FloatingPiece({
   label,
   caption,
   captionFirst = false,
+  unit = false,
   round = false,
   className,
   children,
@@ -53,6 +54,7 @@ export function FloatingPiece({
   label: string
   caption: string
   captionFirst?: boolean
+  unit?: boolean
   round?: boolean
   children: ReactNode
 } & Omit<ComponentProps<typeof Button>, 'children' | 'aria-label'>) {
@@ -66,7 +68,7 @@ export function FloatingPiece({
       <span aria-hidden className="flex h-5.5 items-center">
         {children}
       </span>
-      <span aria-hidden className={CAPTION}>
+      <span aria-hidden className={cn(CAPTION, unit && 'in-bar:@max-5xl/head:hidden')}>
         {caption}
       </span>
       <span className="sr-only">{label}</span>
