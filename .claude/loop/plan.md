@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Recording from a MIDI keyboard on the laptop
+- Item: [screens-afresh] Reviewing a recording and putting it into the score
 - Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. After it on develop, for a later release with its own full suite: click entry at the caret, sidebar marks, whole-row clicks, short chord tooltip, chords in minor keys, Explore's columns, every loading page in its page's shape, the largest text in both languages, the top bar sideways, a double tap at the caret, Play after the last note, real sharps in note names, the empty Recordings text, the count-in's label
-- Checklist: Check recording on the laptop
-- Steps: Record a take on the laptop (0%); Fix what breaks in recording (0%); Record the take again (0%)
+- Checklist: Put a recording into the score
+- Steps: Review a take and add it to the score (0%); Fix what breaks in the review (0%); Add the take again (0%)
 
 ## The owner's asks, verbatim (open)
 
