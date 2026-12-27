@@ -5,23 +5,38 @@ import { settingsPageAt } from '@/widgets/settings-screen'
 declare module '@tanstack/history' {
   interface HistoryState {
     settings?: string
+    settingsOver?: number
   }
 }
 
-let background = '/'
-
-export function rememberBackground(href: string): void {
-  background = href
+interface Background {
+  readonly href: string
+  readonly index?: number | undefined
 }
 
-export function backgroundHref(): string {
+let background: Background = { href: '/' }
+
+export function rememberBackground(behind: Background): void {
+  background = behind
+}
+
+export function backgroundBehind(): Background {
   return background
 }
+
+export const overBackground = (path: string) => ({
+  href: background.href,
+  replace: true,
+  state: {
+    settings: path,
+    ...(background.index !== undefined && { settingsOver: background.index }),
+  },
+})
 
 export const opensAsDialog = {
   beforeLoad: ({ location }: { location: ParsedLocation }) => {
     if (typeof window === 'undefined' || !window.matchMedia(LAPTOP).matches) return
     const path = settingsPageAt(location.pathname)
-    throw redirect({ href: background, replace: true, state: { settings: path } })
+    throw redirect(overBackground(path))
   },
 }

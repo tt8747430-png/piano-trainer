@@ -1,10 +1,10 @@
 import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
-import { useEffect, useRef, useState, type ComponentType } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import { useAccount } from '@/shared/lib/account'
 import { type AppPath, isAt, isAtOrUnder, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { opensInDialog, settingsPageAt } from '@/widgets/settings-screen'
 import { adminScreens, settingsScreens } from '../routes/with-words'
-import { backgroundHref, rememberBackground } from './background'
+import { backgroundBehind, overBackground, rememberBackground } from './background'
 
 type Screens = Awaited<ReturnType<typeof settingsScreens>>
 type AdminScreens = Awaited<ReturnType<typeof adminScreens>>
@@ -48,10 +48,11 @@ export function SettingsDialogHost() {
   const location = useRouterState({ select: (state) => state.location })
   const navigate = useNavigate()
   const { history } = useRouter()
-  const under = useRef<number | null>(null)
   const wide = useMediaQuery(LAPTOP)
   useEffect(() => {
-    if (!opensInDialog(location.pathname)) rememberBackground(location.href)
+    if (opensInDialog(location.pathname)) return
+    const { settings, settingsOver, __TSR_index: index } = location.state
+    rememberBackground({ href: location.href, index: settings ? settingsOver : index })
   }, [location])
   const held = location.state.settings ?? null
   const passing = settingsPageAt(location.pathname)
@@ -65,9 +66,8 @@ export function SettingsDialogHost() {
     if (path !== null && !wide) void navigate({ href: path, replace: true })
   }, [path, wide, navigate])
   useEffect(() => {
-    if (path === null && !opensInDialog(location.pathname)) under.current = null
-    else if (path !== null) under.current ??= history.location.state.__TSR_index - 1
-  }, [path, history, location.pathname])
+    if (path !== null && wide && held === null) void navigate(overBackground(path))
+  }, [path, wide, held, navigate])
   const [loaded, setLoaded] = useState<Loaded>({})
   const admin = useAccount().account?.role === 'admin'
   const wantsAdmin = admin && path !== null && isAtOrUnder(path, '/admin')
@@ -91,9 +91,10 @@ export function SettingsDialogHost() {
     <Dialog
       path={shown.path}
       onClose={() => {
-        const steps = history.location.state.__TSR_index - (under.current ?? -1)
-        if (under.current !== null && under.current >= 0 && steps > 0) history.go(-steps)
-        else void navigate({ href: backgroundHref(), replace: true })
+        const { href, index } = backgroundBehind()
+        const steps = index === undefined ? 0 : history.location.state.__TSR_index - index
+        if (steps > 0) history.go(-steps)
+        else void navigate({ href, replace: true })
       }}
     >
       <Pane />
