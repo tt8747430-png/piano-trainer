@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [pop-ups] Pop-ups across the app: Chords' kind and Scales' scale list run off the screen; song page and chord player not swept yet
 - [x] [collapsible] The editor's collapsible sections use one proper kit component and look right, everywhere they occur
 - [x] [phone-page] The phone's editor and Player can show the score as real pages, not only one line; as the reference apps do
 - [x] [back-foot] On the phone, Back to a tab page scrolled to its end lands 76 px too high: the tab bar's room (`--nav-bar`) returns after the router restores the scroll, because `useShownLocation` reads `resolvedLocation`. Read the shown page from the committed match instead (`src/shared/lib/use-shown-location.ts`; used by TabBar and AppShell). Test first.
