@@ -46,11 +46,11 @@ function CourseCover({
       to="/courses/$courseId"
       params={{ courseId: course.id }}
       aria-current={current ? 'step' : undefined}
-      className="group flex w-42 shrink-0 snap-start flex-col gap-2 lg:w-full"
+      className="group flex w-42 large-text:w-[80vw] shrink-0 snap-start flex-col gap-2 lg:w-full"
     >
       <span
         className={cn(
-          'flex h-32 flex-col justify-between rounded-card px-4 py-3 picture-edge transition-[filter] duration-quick ease-out group-hover:brightness-[0.97]',
+          'flex h-32 large-text:h-auto large-text:min-h-32 large-text:gap-2 flex-col justify-between rounded-card px-4 py-3 picture-edge transition-[filter] duration-quick ease-out group-hover:brightness-[0.97]',
           paint.fill,
         )}
       >
@@ -58,7 +58,7 @@ function CourseCover({
           {current ? <NextMark /> : null}
           <span className="truncate text-xs font-semibold text-muted-foreground">{state}</span>
         </span>
-        <span className="font-display text-[1.1875rem]/[1.15] text-balance text-foreground">
+        <span className="font-display text-[1.1875rem]/[1.15] text-balance text-foreground wrap-break-word">
           {localText(course.title, locale)}
         </span>
       </span>

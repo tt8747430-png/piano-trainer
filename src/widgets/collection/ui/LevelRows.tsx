@@ -41,7 +41,7 @@ export function LevelRows() {
       >
         <LevelRing n={i + 1} share={share} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="leading-natural font-semibold">
+          <span className="leading-natural font-semibold large-text:hyphens-long-words large-text:wrap-break-word">
             {t(`common:stage.${journey.stage}`)}
           </span>
           <span className="text-sm leading-natural text-pretty text-muted-foreground">
