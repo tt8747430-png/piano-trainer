@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] The trainers answered by touch
-- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Later commits on develop need their own full suite. Latest: runs in Wait answered on the screen's keys, chord runs wait for the shown chord, exercises light every note. Next: the trainers by touch
-- Checklist: Answer the trainers by touch
-- Steps: Answer each trainer by touch (0%); Fix what breaks in the trainers (0%); Try the trainers again (0%)
+- Item: [screens-afresh] Glossary, badges and notifications by touch
+- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Later commits on develop need their own full suite. Latest: runs in Wait answered on the screen's keys, exercises light every note, flashcards turn on a tap, solid Stop signs. Next: glossary, badges and notifications by touch
+- Checklist: Use the glossary and badges by touch
+- Steps: Open the glossary, badges and notices (0%); Fix what breaks there (0%); Try them again (0%)
 
 ## The owner's asks, verbatim (open)
 
