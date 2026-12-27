@@ -20,6 +20,7 @@ import {
   useLayoutWords,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
+import { printedPart, useCreditLinePartsOf } from '@/shared/ui'
 import { exportLyrics } from '../model/export-lyrics'
 import { exportMidi, exportMovementsMidi } from '../model/export-midi'
 import { movementFileTitle } from '../model/movement-titles'
@@ -83,6 +84,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
   const graphicsOf = useGraphicsExport()
   const words = useLayoutWords()
   const said = useCreditNames()
+  const creditParts = useCreditLinePartsOf()
   return (piece) => {
     const chart = chartOf(piece)
     const title = entryTitles(piece, locale).primary
@@ -141,6 +143,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
         : () =>
             exportLyrics(
               title,
+              creditParts(header).map(printedPart),
               movements.map((movement) => ({
                 ...(movement.title ? { title: movement.title } : {}),
                 performance: heard(movement.chart).performance,

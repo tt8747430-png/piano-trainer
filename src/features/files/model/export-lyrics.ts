@@ -6,18 +6,26 @@ export interface SungMovement {
   readonly performance: Pick<Performance, 'bars' | 'notes'>
 }
 
-export function lyricsFileText(title: string, movements: readonly SungMovement[]): string {
+export function lyricsFileText(
+  title: string,
+  authors: readonly string[],
+  movements: readonly SungMovement[],
+): string {
   const sung = movements.flatMap((movement) => {
     const words = lyricsText(movement.performance)
     if (words === '') return []
     return movement.title ? [movement.title, words] : [words]
   })
-  return `${[title, ...sung].join('\n\n')}\n`
+  return `${[[title, ...authors].join('\n'), ...sung].join('\n\n')}\n`
 }
 
-export function exportLyrics(title: string, movements: readonly SungMovement[]): void {
+export function exportLyrics(
+  title: string,
+  authors: readonly string[],
+  movements: readonly SungMovement[],
+): void {
   downloadFile(
-    new TextEncoder().encode(lyricsFileText(title, movements)),
+    new TextEncoder().encode(lyricsFileText(title, authors, movements)),
     fileTitle(title),
     FILE_FORMATS.text,
   )
