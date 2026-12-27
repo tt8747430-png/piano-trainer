@@ -1,3 +1,5 @@
+import type { PointerEvent as Press } from 'react'
+import { followDrag } from '@/shared/lib'
 import { CHOOSE_AT_HOOK } from '@/shared/ui/score'
 
 const STILL_PX = 8
@@ -9,6 +11,22 @@ interface Place {
 
 export const isTap = (start: Place, end: Place): boolean =>
   Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) <= STILL_PX
+
+export function leftToScroll(
+  down: Press,
+  chosen: boolean,
+  onTap: (ended: PointerEvent) => void = () => undefined,
+): boolean {
+  if (chosen || down.pointerType !== 'touch') return false
+  const { clientX, clientY } = down
+  followDrag(
+    () => undefined,
+    (ended) => {
+      if (isTap({ clientX, clientY }, ended)) onTap(ended)
+    },
+  )
+  return true
+}
 
 interface Tap extends Place {
   readonly shiftKey: boolean

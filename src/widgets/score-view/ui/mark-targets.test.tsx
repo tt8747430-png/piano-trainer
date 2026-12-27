@@ -49,6 +49,7 @@ it('gives a short hairpin’s ends to the handles and its middle to the hairpin'
   await render(
     <div style={{ position: 'fixed', inset: 0 }}>
       <MarkTargets
+        held={[]}
         layout={LAYOUT}
         system={{
           section: 0,
@@ -75,6 +76,7 @@ it('gives a press to the nearer of two signs that stand close together', async (
   const { container } = await render(
     <div style={{ position: 'fixed', inset: 0 }}>
       <MarkTargets
+        held={[]}
         layout={{
           ...LAYOUT,
           marks: [

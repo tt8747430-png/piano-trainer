@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
@@ -64,4 +64,36 @@ it('draws a stem handle for the chosen note and the one under the mouse, not for
   if (!last) throw new Error('No last stem')
   await userEvent.hover(last)
   await expect.poll(handled).toEqual([1, 3])
+})
+
+it.each([
+  ['touch', 0, 0],
+  ['touch', 1, 1],
+  ['mouse', 0, 1],
+] as const)('a %s drag from stem %i changes %i stems', async (pointerType, at, changes) => {
+  const onStem = vi.fn()
+  const { container } = await render(
+    <div style={{ position: 'fixed', inset: 0 }}>
+      <StemTips
+        layout={LAYOUT}
+        system={SYSTEM}
+        onBeam={nothing}
+        onStem={onStem}
+        chosen={{ tick: 1, staff: 'treble' }}
+      />
+    </div>,
+  )
+  const tip = [...elementsIn(container, '[data-slot=stem-tip]', HTMLElement)][at]
+  if (!tip) throw new Error('No stem')
+  const x = 60 + at * 80
+  const send = (type: string, clientY: number) =>
+    tip.dispatchEvent(
+      new PointerEvent(type, { pointerId: 1, pointerType, clientX: x, clientY, bubbles: true }),
+    )
+  send('pointerdown', 50)
+  send('pointermove', 80)
+  send('pointermove', 120)
+  send('pointerup', 120)
+  expect(onStem).toHaveBeenCalledTimes(changes)
+  expect(getComputedStyle(tip).touchAction).toBe(at === 1 ? 'none' : 'auto')
 })

@@ -19,6 +19,7 @@ export function PrintedSigns({
   numbers,
   keyless,
   edit,
+  chosenBar,
   onClefMove,
 }: {
   onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
@@ -28,6 +29,7 @@ export function PrintedSigns({
   numbers: readonly number[]
   keyless: boolean
   edit: EditPrinted
+  chosenBar: (bar: number) => boolean
 }) {
   const { t } = useTranslation('editor')
   const layerName = useSheetLayerName()
@@ -46,6 +48,7 @@ export function PrintedSigns({
     places: bars,
     xOf: barX,
     onMove: (item, to, joins) => onClefMove?.(item.staff, item.from, to, joins) ?? false,
+    chosen: (item) => chosenBar(item.from),
   })
   const least = useTouchTarget()
   const signs = signTargets(layout, bars, keyless)

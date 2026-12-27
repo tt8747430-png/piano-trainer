@@ -9,13 +9,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [subtitles] subtitles in and out of files
-- Reached: Three phone views hold on the owner's Clair de lune; its subtitle is lost on import
-- Checklist: Subtitles in and out of files
-- Steps: Trace where subtitles get lost (0%); Failing tests (0%); Read and write them (0%); Check with real files (0%)
+- Item: [page-view-rest] the phone's Page view, the unseen cases
+- Reached: Russian song links published (65a284448). Looking at the phone's Page view at 320 px, with movements, and adding notes by dragging
+- Checklist: Finish checking the phone's Page view
+- Steps: See the smallest phone (0%); See a song in movements (0%); Add a note by dragging (0%); Fix what is wrong (0%)
 
 ## The owner's asks, verbatim (open)
-- [ ] (owner, 2026-12-27; local session) "i dont like the collapsible looks on the editor, dont we use the correct components? and also i dont like that on phone we dont have an option to also see the score as real score and not this hardcoded one line, look how other apps do and also check the example files from the downloads and example websites and from out piano data referenced apps and websites how they do this"
+
 - [x] (owner, 2026-12-26; local session) "And where are the properties of the node fee selector? What were these properties? Not we select. Notes we select." (Read as: where are the properties of the notes we select? They are behind Properties in the left bar; make them easy to find. Queue: [note-properties].) + "It's not very understandable though that this properties panel belongs to the note we select. I don't know, refactor this."
 - [x] (owner, 2026-12-26; local session) "Can you use the Dorico in headless mode?" (Answered: no documented way known, and this copy isn't activated; MuseScore runs that way.)
 - [x] (owner, 2026-12-26; local session) "Can't you directly open the Dorico app and load our score?" + "But I didn't see how you loaded the piece. Why didn't you make any photos? I didn't see." + "Check the Sibelius then." + "But I didn't see how you open the Sibelius." + "Check other possibilities how you can open this with Sibelius." (Dorico waits for its activation, the owner's to do. Sibelius opened our Czerny exercise; compared there.)
@@ -24,6 +24,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] (owner, 2026-12-26; local session) "and look at these place holders texts and also how like a text belongs to something on the score like look at this eroico text how it looks and works" (With two pictures of Dorico. Read as: grey placeholder texts for an empty lyricist, composer and title; and a chosen text on the score shows its dotted line to the beat it belongs to, for every kind of text. Queue: [score-placeholders], [text-attachment].)
 - [x] (owner, 2026-12-26; local session) "and you didn't refactor the lower statatusbar, and not everything under the ties sections and articulations section is understandable and why does it or doesnt work, and the buttons in the right pallete also dont look right correct i dont know, it doesnt feel correct with these buttons just like floating there, refactor this also" (Queue: [editor-status-bar], [editor-notes-panel], [editor-right-palette].)
 - [x] (owner, 2026-12-26; local session) "save this rule to use also the browser extensin adn maybe also record video or screen when needed" (Saved in CLAUDE.md, Learned rules, and in memory.)
+- [ ] (owner, 2026-12-27; local session) "and i want to be able to see each voice separately and the thing with the dorico features like merge open score to a closed score and other features like tabs and openings parts in tabs and other features" (Read as: see any one voice alone, quickly; condense or reduce an open score, a staff per voice, to a closed score on two staves, and back; tabs in the editor, with parts and layouts opened in their own tabs, as in Dorico; then Dorico's neighbouring features that we lack.)
 - [ ] (owner, 2026-12-26; local session) "and also this page and skeletons and also it behaves very strangely, doesnt have the correct music engraver engine and look at this should be everywhere, we should use the same correct engraver and also" (With two iPhone pictures of Explore › Fantaisie-Impromptu: the skeleton, a card and a grey block unlike the page that follows; and the page, its score with a blue Ped., loose systems and the "Open in my library" button over the music.)
 - [ ] (owner, 2026-12-26; local session) "you fixed it wrong, why did you think that the keyboard should be pinned, refactor properly, research properly, check other apps and examples and so on and make proper refactor. and also are this groups hardcoded or properly made , and also these floating buttons workflow and design should be refactored, i dont like how they are floating like this although i scroll, propose a better solutions. and make proper skeletons like in this administrations pages and all other pages so that the pages dont flicker, and in this storage page can happen that the text excceds the widgh and then is wrapped while downloading ... and the text flickers then . and check all kinds of such bugs" (With four iPhone pictures: Settings at rest and scrolled, where the round Back button floats over the account card and the search field blurs under the clock; Feature flags, empty, with both "New flag" and a floating +; Storage and backup, "Download for offline use Downloading… 83%". Groups: answered, ordinary database rows.)
 - [ ] (owner, 2026-12-26; local session) "report your progress" (Answered: chord player done; Accompaniment and Exercises in hand; asked again for the merge.)
@@ -182,8 +183,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-
-
+- [x] [owner-files] Open every example score from the owner's Downloads (3 MXL, 13 MSCZ) and compare it with its file (Done 2026-12-27.)
+- [x] [owner-midi] Import every MIDI file from the owner's Downloads and look at how each is written (Done 2026-12-27, 3a09cd5ac)
+- [x] [ru-song-titles] Four song titles in called-to-play/art-of-accompaniment stand in English in the Russian text (2026-12-27, 65a284448: names matched to the songs' own; the four belong to the sixteen hymns whose Russian names the owner gives)
+- [ ] [voices-alone] See each voice separately: one tap from the score, on phone and laptop, in the editor and the Player
+- [ ] [open-closed] Merge an open score to a closed score on two staves (SATB on treble and bass) and open it again, as a view or layout and as an edit
+- [ ] [score-tabs] Tabs in the editor: several layouts and parts, and several songs, open side by side, as in Dorico
+- [ ] [dorico-around] Dorico's features next to these that we lack, from its manual: list, then build in order of use
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 

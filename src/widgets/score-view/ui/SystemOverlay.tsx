@@ -25,7 +25,7 @@ import {
   nearestInBar,
   noteDropTarget,
 } from '@/features/edit-score'
-import { doneTick, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
+import { cn, doneTick, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
   printedBarNumber,
@@ -96,7 +96,7 @@ import { EditorCaret } from './EditorCaret'
 import { AlongTargets } from './AlongTargets'
 import { ChordBoxes } from './ChordBoxes'
 import { StemTips } from './StemTips'
-import { tapThrough } from '../model/tap-through'
+import { leftToScroll, tapThrough } from '../model/tap-through'
 import { AccidGrips } from './AccidGrips'
 import { ArcGrip } from './ArcGrip'
 import { SystemLabels } from './SystemLabels'
@@ -202,6 +202,16 @@ export function SystemOverlay({
   edit: EditPrinted
 }) {
   const { t } = useTranslation('editor')
+  const chosenBar = (bar: number) =>
+    caret !== null &&
+    system.bars.some(
+      ({ index, start, bar: placed }) =>
+        index === bar &&
+        system.start + caret >= start &&
+        system.start + caret < start + placed.ticks,
+    )
+  const chosenTick = (item: { readonly from: Tick }) =>
+    caret !== null && item.from === system.start + caret
   const grabMark = useMoveGrab(layout, onItemMove)
   const moves = use(MovesShown)
   const rowY = moveOf(moves, CHORD_ROW_REF, ROW)?.y ?? 0
@@ -486,6 +496,7 @@ export function SystemOverlay({
     places: barEnds,
     xOf: barEndX,
     onMove: (item, to, joins) => onEndingStretch?.(item.from, to, joins) ?? false,
+    chosen: (item) => chosenBar(item.from),
   })
   const choice = useSheetChoice({
     at: (start, point, extend, held) =>
@@ -567,6 +578,12 @@ export function SystemOverlay({
     const clef = staffClefAt(music, index, caretStaff.staff)
     return noteAtStaffY(clef, y, caretStaff, music.bars[index]?.key ?? music.key).midi
   }
+  const heldHeads =
+    caretOnNote && !marks?.chosen.length
+      ? (layout.heads ?? []).filter(
+          (head) => head.tick === caret && head.staff === caretStaff?.staff,
+        )
+      : []
   const [crossTo, setCrossTo] = useState<StaffId | null>(null)
   const [loupe, setLoupe] = useState<Omit<LoupeAt, 'x'> | null>(null)
   const showLoupe = (event: PointerEvent<HTMLDivElement>, adds = false) => {
@@ -825,7 +842,10 @@ export function SystemOverlay({
           aria-hidden
           title={t('printed.systemEnd')}
           data-slot="line-end"
-          className="group absolute z-30 grid cursor-ew-resize touch-none place-items-center"
+          className={cn(
+            'group absolute z-30 grid cursor-ew-resize place-items-center',
+            caret !== null && 'touch-none',
+          )}
           style={{
             left: layout.width - least / 2,
             top: (stacked[0]?.top ?? 0) - spaceOf(layout),
@@ -835,6 +855,7 @@ export function SystemOverlay({
           onPointerDown={(event) => {
             if (event.button !== 0) return
             event.stopPropagation()
+            if (leftToScroll(event, caret !== null)) return
             const x = event.clientX
             const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
             followPress(
@@ -887,6 +908,7 @@ export function SystemOverlay({
         keyless={keySignature(music.bars[0]?.key ?? music.key) === 0}
         edit={edit}
         onClefMove={onClefMove}
+        chosenBar={chosenBar}
       />
       <StaffNames layout={layout} edit={edit} />
       {(layout.barMarks ?? []).map((sign) => {
@@ -912,10 +934,11 @@ export function SystemOverlay({
                 name={name}
                 box={around(sign, BAR_MARK_REACH)}
                 data-slot="bar-mark-target"
-                drags={placeable && grabMark !== undefined}
+                drags={placeable && grabMark !== undefined && chosenBar(bar)}
                 onPointerDown={
                   placeable && grabMark
-                    ? (event) => grabMark({ ref: barRef(bar), part: sign.kind }, event)
+                    ? (event) =>
+                        grabMark({ ref: barRef(bar), part: sign.kind }, event, chosenBar(bar))
                     : undefined
                 }
               />,
@@ -928,7 +951,7 @@ export function SystemOverlay({
                 data-slot="ending-end"
                 onPointerDown={stretchEnding({ from: bar, x: sign.right })}
                 onClick={(event) => event.stopPropagation()}
-                className="absolute z-40 cursor-ew-resize touch-none"
+                className={cn('absolute z-40 cursor-ew-resize', chosenBar(bar) && 'touch-none')}
                 style={{
                   left: sign.right - least / 2,
                   top: sign.top - BAR_MARK_REACH,
@@ -985,16 +1008,22 @@ export function SystemOverlay({
           bar: barAtTick(system.start + group.from),
         })
         const layer = staffLayer(group.staff)
+        const chosenGroup =
+          caret !== null &&
+          caretStaff?.staff === group.staff &&
+          caret >= group.from &&
+          caret <= group.last
         return (
           <ScoreTarget
             key={`${group.staff} ${group.from}`}
             name={name}
             box={around(group, BAR_MARK_REACH)}
             data-slot="tuplet-target"
-            drags={onTupletSide !== undefined}
+            drags={onTupletSide !== undefined && chosenGroup}
             onPointerDown={(event) => {
               event.stopPropagation()
               if (event.button !== 0 || !onTupletSide) return
+              if (leftToScroll(event, chosenGroup)) return
               const heads = (layout.heads ?? []).filter(
                 (head) =>
                   head.staff === group.staff && head.tick >= group.from && head.tick <= group.last,
@@ -1029,6 +1058,7 @@ export function SystemOverlay({
         <ChordBoxes
           items={chordItems}
           chosen={chordChosen}
+          held={heldHeads}
           places={placesOf('chords').filter(inLine)}
           xOf={xOfTick}
           half={spaceOf(layout) / 2}
@@ -1060,6 +1090,7 @@ export function SystemOverlay({
           onTap={(item) =>
             onField({ kind: 'lyrics', verse: item.verse }, item.from, staffLayer(item.staff))
           }
+          chosen={chosenTick}
         />
       ) : null}
       {onItemMove ? (
@@ -1071,6 +1102,7 @@ export function SystemOverlay({
           onMove={() => false}
           onLift={(item, by, joins) => liftLine(item.target, by, joins)}
           onTap={(item) => onPlace(item.from, staffLayer(item.staff), false)}
+          chosen={chosenTick}
         />
       ) : null}
       {comments?.list
@@ -1110,6 +1142,7 @@ export function SystemOverlay({
           layout={layout}
           system={system}
           marks={marks}
+          held={heldHeads}
           onField={onField}
           onWedge={onWedge}
           placeName={placeAt}

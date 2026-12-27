@@ -16,3 +16,20 @@ export function nearestMark(
     pressed,
   )
 }
+
+export const overlapsAny = (
+  box: {
+    readonly left: number
+    readonly top: number
+    readonly width: number
+    readonly height: number
+  },
+  others: readonly Extent[],
+): boolean =>
+  others.some(
+    (other) =>
+      other.left < box.left + box.width &&
+      other.right > box.left &&
+      other.top < box.top + box.height &&
+      other.bottom > box.top,
+  )

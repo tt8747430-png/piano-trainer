@@ -45,6 +45,7 @@ export function SystemLabels({
     places: bars,
     xOf: barX,
     onMove: (item, to, joins) => onSectionMove?.(item.section, to, joins) ?? false,
+    chosen: () => false,
   })
   const grab = useMoveGrab(layout, onItemMove)
   const printed: PrintLabel = (part, content) => {

@@ -3,8 +3,11 @@ import { swallowClick, useLatestCallback, zoomOf } from '@/shared/lib'
 import { NO_OFFSET, type Offset, type Tick } from '@/shared/lib/music'
 import { moveReach } from '@/shared/lib/notation'
 import { nearestPlace } from '../model/nearest'
+import type { Extent } from '@/shared/ui/score'
 import { ScoreTarget } from './ScoreTarget'
 import type { TargetBox } from '../model/target-box'
+import { overlapsAny } from '../model/nearest-mark'
+import { leftToScroll } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
 
 const SLIP = 4
@@ -43,6 +46,7 @@ function frameOf(item: ChordBox, left: number, top: number) {
 export function ChordBoxes({
   items,
   chosen,
+  held,
   places,
   xOf,
   half,
@@ -58,6 +62,7 @@ export function ChordBoxes({
 }: {
   items: readonly ChordBox[]
   chosen: Tick | null
+  held: readonly Extent[]
   places: readonly Tick[]
   xOf: (tick: Tick) => number
   half: number
@@ -81,6 +86,7 @@ export function ChordBoxes({
   const down = (item: ChordBox, at: number) => (event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
+    if (leftToScroll(event, item.from === chosen, () => onPick(item))) return
     const zoom = zoomOf(event.currentTarget)
     const startX = event.clientX
     const startY = event.clientY
@@ -159,7 +165,7 @@ export function ChordBoxes({
           key={item.key}
           name={item.name}
           box={item.box}
-          drags
+          drags={item.from === chosen || overlapsAny(item.box, held)}
           aria-pressed={item.from === chosen}
           data-slot="chord-target"
           className="hover:bg-transparent"

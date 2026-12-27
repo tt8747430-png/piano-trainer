@@ -16,8 +16,11 @@ import {
   elementsIn,
   fitPage,
   fitWidth,
+  glideAfter,
+  GLIDE_REST_MS,
   GRIP_HOOK,
   panBy,
+  REDUCED_MOTION,
   reveal,
   RING_REACH,
   SLOT_HOOK,
@@ -38,6 +41,14 @@ import { CHOOSE_AT_HOOK } from './dom-hooks'
 const DRAG_START = 6
 const WHEEL_ZOOM = Math.log(2) / 6 / 100
 const SETTLE_MS = 160
+const FLICK_MS = 80
+const FLICK_LEAST = 0.15
+
+function keepsFinger(target: Element, canvas: Element): boolean {
+  if (target === canvas) return false
+  if (getComputedStyle(target).touchAction === 'none') return true
+  return target.parentElement !== null && keepsFinger(target.parentElement, canvas)
+}
 
 function tallestLine(pages: HTMLElement | null): number | undefined {
   let tallest = 0
@@ -82,7 +93,7 @@ export function PageCanvas({
     pinAt(strip, view.current)
     return () => void pinned.current.delete(strip)
   }, [])
-  const show = useCallback((next: CanvasView) => {
+  const place = useCallback((next: CanvasView) => {
     view.current = next
     const element = content.current
     if (element) {
@@ -96,6 +107,32 @@ export function PageCanvas({
     }
     setZoom(next.zoom)
   }, [])
+  const gliding = useRef(0)
+  const stopGlide = useCallback((): boolean => {
+    const was = gliding.current !== 0
+    cancelAnimationFrame(gliding.current)
+    gliding.current = 0
+    return was
+  }, [])
+  useEffect(() => () => void stopGlide(), [stopGlide])
+  const show = useCallback(
+    (next: CanvasView) => {
+      stopGlide()
+      place(next)
+    },
+    [place, stopGlide],
+  )
+  const panned = useLatestCallback((from: CanvasView, dx: number, dy: number) => {
+    const { offsetWidth: width = 0, offsetHeight: height = 0 } = content.current ?? {}
+    const across = column ?? width
+    return panBy(
+      from,
+      dx,
+      dy,
+      { left: (width - across) / 2, width: across, height },
+      { width: screen.width - right, height: screen.height - bottom },
+    )
+  })
 
   const bring = useCallback(
     (target: Revealed) => {
@@ -245,21 +282,18 @@ export function PageCanvas({
       event.preventDefault()
       moved.current = true
       const box = element.getBoundingClientRect()
-      const size = { width: box.width, height: box.height }
-      const pages = content.current
-      const drawn = { width: pages?.offsetWidth ?? 0, height: pages?.offsetHeight ?? 0 }
       show(
         event.ctrlKey || event.metaKey
           ? zoomAt(view.current, view.current.zoom * Math.exp(-event.deltaY * WHEEL_ZOOM), {
               x: event.clientX - box.left,
               y: event.clientY - box.top,
             })
-          : panBy(view.current, -event.deltaX, -event.deltaY, drawn, size),
+          : panned(view.current, -event.deltaX, -event.deltaY),
       )
     }
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => element.removeEventListener('wheel', onWheel)
-  }, [show])
+  }, [show, panned])
 
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const dragging = useRef(false)
@@ -291,9 +325,41 @@ export function PageCanvas({
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
     return true
   }
+  const path = useRef<{ x: number; y: number; at: number }[]>([])
+  const caught = useRef(false)
+  const glide = () => {
+    const now = performance.now()
+    const recent = path.current.filter(({ at }) => now - at <= FLICK_MS)
+    path.current = []
+    const [first] = recent
+    const last = recent.at(-1)
+    if (!first || !last || last.at === first.at) return
+    if (window.matchMedia(REDUCED_MOTION).matches) return
+    const x = (last.x - first.x) / (last.at - first.at)
+    const y = (last.y - first.y) / (last.at - first.at)
+    if (Math.hypot(x, y) < FLICK_LEAST) return
+    const from = view.current
+    const step = () => {
+      const ms = performance.now() - now
+      const next = panned(from, glideAfter(x, ms), glideAfter(y, ms))
+      place(next)
+      gliding.current = ms < GLIDE_REST_MS ? requestAnimationFrame(step) : 0
+    }
+    gliding.current = requestAnimationFrame(step)
+  }
   const onHandDown = (event: PointerEvent<HTMLDivElement>) => {
+    path.current = []
+    caught.current = stopGlide()
     if (onSecondFinger(event)) return
-    if (!hand || event.button !== 0) return
+    const pressed = event.target
+    if (event.pointerType === 'touch' && !hand && !caught.current) {
+      if (!(pressed instanceof Element) || !event.currentTarget.contains(pressed)) return
+      if (keepsFinger(pressed, event.currentTarget)) pointers.current.delete(event.pointerId)
+      else if (!pressed.closest(SLOT_HOOK.is('sheet-pill')))
+        pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      return
+    }
+    if (!(hand || caught.current) || event.button !== 0) return
     const target = event.target
     if (target instanceof Element && target.closest(SLOT_HOOK.is('sheet-pill'))) return
     event.stopPropagation()
@@ -301,7 +367,7 @@ export function PageCanvas({
   }
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target
-    if (!(target instanceof Element)) return
+    if (event.pointerType === 'touch' || !(target instanceof Element)) return
     if (target.closest(SLOT_HOOK.is('sheet-pill'))) return
     if (event.button !== 0 || target.closest(GRIP_HOOK.any)) return
     if (event.pointerType === 'mouse' && target.closest(CHOOSE_AT_HOOK.any)) return
@@ -323,7 +389,8 @@ export function PageCanvas({
       const box = event.currentTarget.getBoundingClientRect()
       const middle = { x: (now.x + other.x) / 2 - box.left, y: (now.y + other.y) / 2 - box.top }
       const zoomed = zoomAt(view.current, view.current.zoom * (after / Math.max(before, 1)), middle)
-      show(panBy(zoomed, (now.x - last.x) / 2, (now.y - last.y) / 2, sheet, screen))
+      show(panned(zoomed, (now.x - last.x) / 2, (now.y - last.y) / 2))
+      path.current = []
       dragging.current = true
       moved.current = true
     } else {
@@ -331,7 +398,8 @@ export function PageCanvas({
       if (!dragging.current) event.currentTarget.setPointerCapture(event.pointerId)
       dragging.current = true
       moved.current = true
-      show(panBy(view.current, now.x - last.x, now.y - last.y, sheet, screen))
+      show(panned(view.current, now.x - last.x, now.y - last.y))
+      if (event.pointerType === 'touch') path.current.push({ ...now, at: performance.now() })
     }
     pointers.current.set(event.pointerId, now)
   }
@@ -348,11 +416,18 @@ export function PageCanvas({
   }
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     touches.current.delete(event.pointerId)
-    if (hand && pointers.current.has(event.pointerId) && event.type !== 'pointercancel')
+    if (
+      (hand || caught.current) &&
+      pointers.current.has(event.pointerId) &&
+      event.type !== 'pointercancel'
+    )
       swallowClick()
     pointers.current.delete(event.pointerId)
     if (pointers.current.size > 0 || !dragging.current) return
-    if (event.type !== 'pointercancel') swallowClick()
+    if (event.type !== 'pointercancel') {
+      swallowClick()
+      glide()
+    }
     dragging.current = false
   }
 

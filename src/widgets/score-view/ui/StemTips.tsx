@@ -1,13 +1,13 @@
 import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/entities/piece'
-import { useLatestCallback, zoomOf } from '@/shared/lib'
+import { cn, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { StemSide, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Column, type ScoreLayout } from '@/shared/ui/score'
 import type { SystemBars } from '../model/system-music'
 import { DragHandle } from './DragHandle'
-import { isTap, tapUnder } from '../model/tap-through'
+import { isTap, leftToScroll, tapUnder } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
 
 const TIP = 20
@@ -43,7 +43,10 @@ function StemTip({
       onPointerDown={onGrab}
       onPointerEnter={(event) => setOver(event.pointerType !== 'touch')}
       onPointerLeave={() => setOver(false)}
-      className="group/handle absolute z-40 grid cursor-crosshair touch-none place-items-center"
+      className={cn(
+        'group/handle absolute z-40 grid cursor-crosshair place-items-center',
+        chosen && 'touch-none',
+      )}
       style={{ left: at.x - TIP / 2, top: at.y - TIP / 2, width: TIP, height: TIP }}
     >
       {chosen || over ? <DragHandle kind="stem" /> : null}
@@ -109,9 +112,11 @@ export function StemTips({
     Math.abs(end.x - from.tip.x) <= ALONG &&
     Math.abs(end.y - from.tip.y) >= half / 2 &&
     (from.tip.up ? end.y < baseOf(from) : end.y > baseOf(from))
+  const isChosen = (column: Tipped) => column.tick === chosen?.tick && column.staff === chosen.staff
   const grab = (from: Tipped) => (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
+    if (leftToScroll(event, isChosen(from), tapUnder)) return
     event.preventDefault()
     const zoom = zoomOf(event.currentTarget)
     const x = event.clientX
@@ -215,6 +220,7 @@ export function StemTips({
       const last = columns.at(-1)
       if (event.button !== 0 || !first || !last) return
       event.stopPropagation()
+      if (leftToScroll(event, columns.some(isChosen))) return
       event.preventDefault()
       const zoom = zoomOf(event.currentTarget)
       const y = event.clientY
@@ -256,7 +262,7 @@ export function StemTips({
             title={t('beamFlip')}
             data-slot="beam-grip"
             onPointerDown={grabBeam(key, columns)}
-            className="absolute z-30 cursor-ns-resize touch-none"
+            className={cn('absolute z-30 cursor-ns-resize', columns.some(isChosen) && 'touch-none')}
             style={{
               left: first.tip.x,
               top: top - BAND - (first.tip.up ? 0 : 2 * half) + shown,

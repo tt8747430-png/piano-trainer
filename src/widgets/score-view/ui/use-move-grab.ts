@@ -2,6 +2,7 @@ import { use, type PointerEvent } from 'react'
 import { followDrag, swallowClick, zoomOf } from '@/shared/lib'
 import { NO_OFFSET, type Offset } from '@/shared/lib/music'
 import { moveOf, type MoveTarget } from '@/shared/lib/notation'
+import { leftToScroll } from '../model/tap-through'
 import { MovesShown, spaceOf, type ScoreLayout } from '@/shared/ui/score'
 
 export type OnItemMove = (target: MoveTarget, offset: Offset, joins: boolean) => boolean
@@ -9,12 +10,13 @@ export type OnItemMove = (target: MoveTarget, offset: Offset, joins: boolean) =>
 export function useMoveGrab(
   layout: ScoreLayout,
   onItemMove: OnItemMove | undefined,
-): ((target: MoveTarget, event: PointerEvent<HTMLElement>) => void) | undefined {
+): ((target: MoveTarget, event: PointerEvent<HTMLElement>, chosen?: boolean) => void) | undefined {
   const moves = use(MovesShown)
   if (!onItemMove) return undefined
-  return (target, event) => {
+  return (target, event, chosen = false) => {
     if (event.button !== 0 || event.shiftKey) return
     event.stopPropagation()
+    if (leftToScroll(event, chosen)) return
     const element = event.currentTarget
     const zoom = zoomOf(element)
     const half = spaceOf(layout) / 2

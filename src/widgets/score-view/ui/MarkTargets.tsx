@@ -21,10 +21,11 @@ import type { SystemBars } from '../model/system-music'
 import { DragHandle } from './DragHandle'
 import { HairpinGrip, type Wedge } from './HairpinGrip'
 import { ScoreTarget } from './ScoreTarget'
-import { nearestMark } from '../model/nearest-mark'
+import { nearestMark, overlapsAny } from '../model/nearest-mark'
 import { around, reaching } from '../model/target-box'
 import { useHeldStaff } from '../model/use-held-staff'
 import { useTouchTarget } from './use-touch-target'
+import { leftToScroll } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
 
 export interface SheetMarks {
@@ -134,6 +135,7 @@ export function MarkTargets({
   layout,
   system,
   marks,
+  held,
   onField,
   onWedge,
   placeName,
@@ -141,6 +143,7 @@ export function MarkTargets({
   layout: ScoreLayout
   system: SystemBars
   marks: SheetMarks
+  held: readonly Extent[]
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
   onWedge?: ((layer: NoteLayer, from: Tick, to: Tick, wedge: Wedge) => void) | undefined
   placeName: (tick: Tick) => string
@@ -165,6 +168,8 @@ export function MarkTargets({
     ...(mark.to === undefined ? {} : { to: system.start + mark.to }),
     ...(mark.curve ? { curve: mark.curve } : {}),
   })
+  const isChosen = (mark: Marked) =>
+    marks.chosen.some((each) => sameMark(each, refOf(mark, mark.tick)))
   const nearest = (mark: Marked, x: number, staff: StaffId = mark.staff): Tick | undefined =>
     (layout.columns ?? [])
       .filter((column) => column.staff === staff)
@@ -193,8 +198,13 @@ export function MarkTargets({
   const down = (mark: Marked) => (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
+    const tap = () =>
+      mark.kind.startsWith('finger')
+        ? onField?.({ kind: 'fingering' }, system.start + mark.tick, staffLayer(mark.staff))
+        : marks.onChoose(refOf(mark, mark.tick), false)
+    if (leftToScroll(event, isChosen(mark), tap)) return
     if (mark.kind.startsWith('finger')) {
-      onField?.({ kind: 'fingering' }, system.start + mark.tick, staffLayer(mark.staff))
+      tap()
       return
     }
     const more = event.metaKey || event.ctrlKey
@@ -414,8 +424,7 @@ export function MarkTargets({
     if (field) onField?.(field, system.start + mark.tick, staffLayer(mark.staff))
   }
   const shown = (layout.marks ?? []).map((mark) => {
-    const ref = refOf(mark, mark.tick)
-    const chosen = marks.chosen.some((each) => sameMark(each, ref))
+    const chosen = isChosen(mark)
     const text = TEXT_MARKS.has(mark.kind)
     const name = t('printed.markAt', { mark: nameOf(mark.kind), bar: barOf(mark.tick) })
     const reach = touch && mark.arc ? TOUCH_REACH : REACH
@@ -436,7 +445,7 @@ export function MarkTargets({
         name={name}
         box={area}
         band={mark.arc ? curveBand(mark.arc, box, reach) : undefined}
-        drags
+        drags={chosen || overlapsAny(area, held)}
         aria-pressed={chosen}
         className={cn(
           !curved(mark.kind) && 'z-50',

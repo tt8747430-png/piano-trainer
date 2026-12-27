@@ -16,6 +16,7 @@ import { HEAD_STEP } from '@/shared/ui/score'
 import { CREDITS_REF, moveOf, TEXT, TITLE_REF } from '@/shared/lib/notation'
 import { NO_OFFSET } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext, movedLayout } from '@/features/edit-score'
+import { leftToScroll } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
 
 const DRAG_FROM = 8
@@ -27,6 +28,7 @@ function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => v
   return (ref) => (event) => {
     if (event.button !== 0) return
     event.stopPropagation()
+    if (leftToScroll(event, false)) return
     const zoom = zoomOf(event.currentTarget)
     const start = moveOf(layout?.moves, ref, TEXT) ?? NO_OFFSET
     const x = event.clientX

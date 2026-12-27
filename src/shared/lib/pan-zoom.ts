@@ -25,7 +25,6 @@ export const zoomEnds = (ratio: number) => ({
 })
 const FIT_MARGIN = 16
 const FIT_MOST = 1.5
-const KEPT_IN_SIGHT = 64
 
 const clampZoom = (zoom: number): number => Math.min(ZOOM.most, Math.max(ZOOM.least, zoom))
 
@@ -89,21 +88,36 @@ export function fitPage(
   }
 }
 
+export interface PagesArea {
+  readonly left: number
+  readonly width: number
+  readonly height: number
+}
+
 export function panBy(
   view: CanvasView,
   dx: number,
   dy: number,
-  content: Size,
+  pages: PagesArea,
   viewport: Size,
 ): CanvasView {
-  const keep = (at: number, length: number, room: number) =>
-    Math.min(room - KEPT_IN_SIGHT, Math.max(KEPT_IN_SIGHT - length, at))
+  const keep = (at: number, by: number, length: number, room: number) => {
+    const ends = [FIT_MARGIN, room - FIT_MARGIN - length, at]
+    return Math.min(Math.max(...ends), Math.max(Math.min(...ends), at + by))
+  }
+  const inset = pages.left * view.zoom
   return {
     ...view,
-    x: keep(view.x + dx, content.width * view.zoom, viewport.width),
-    y: keep(view.y + dy, content.height * view.zoom, viewport.height),
+    x: keep(view.x + inset, dx, pages.width * view.zoom, viewport.width) - inset,
+    y: keep(view.y, dy, pages.height * view.zoom, viewport.height),
   }
 }
+
+const GLIDE_MS = 325
+export const GLIDE_REST_MS = GLIDE_MS * 6
+
+export const glideAfter = (speed: number, ms: number): number =>
+  speed * GLIDE_MS * (1 - Math.exp(-ms / GLIDE_MS))
 
 export function reveal(
   view: CanvasView,

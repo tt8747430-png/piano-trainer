@@ -201,6 +201,8 @@ export {
   zoomEnds,
   zoomStop,
   type CanvasView,
+  glideAfter,
+  GLIDE_REST_MS,
 } from './pan-zoom'
 export {
   armedSide,
