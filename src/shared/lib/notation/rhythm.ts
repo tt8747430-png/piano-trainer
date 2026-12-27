@@ -141,6 +141,38 @@ function markedWindows(
   return found
 }
 
+const NOTE_SIGNS = 2
+
+function signsFor(length: Tick, meter: Meter, tuplet?: Tuplet): number {
+  let left = length
+  let signs = 0
+  for (const value of valuesOf(meter, tuplet)) {
+    const ticks = ticksOf(value, meter)
+    while (left >= ticks) {
+      left -= ticks
+      signs += NOTE_SIGNS + value.dots
+    }
+  }
+  return left > 0 ? Math.max(NOTE_SIGNS, signs) : signs
+}
+
+function signsIn(spans: readonly Span[], window: TupletSpan, meter: Meter): number {
+  const grid = finestValue(meter)
+  const outside = (start: Tick, end: Tick) => {
+    if (end <= start) return 0
+    return start % grid === 0 && end % grid === 0 ? signsFor(end - start, meter) : NOTE_SIGNS
+  }
+  return spans.reduce((sum, { start, end }) => {
+    const inside = Math.min(end, window.end) - Math.max(start, window.start)
+    return (
+      sum +
+      outside(start, Math.min(end, window.start)) +
+      signsFor(Math.max(0, inside), meter, window.tuplet) +
+      outside(Math.max(start, window.end), end)
+    )
+  }, 0)
+}
+
 export function voiceGrid(spans: readonly MarkedSpan[], meter: Meter, barTicks: Tick): VoiceGrid {
   const grid = finestValue(meter)
   const boundaries = [...new Set(spans.flatMap(({ start, end }) => [start, end]))].sort(
@@ -170,12 +202,22 @@ export function voiceGrid(spans: readonly MarkedSpan[], meter: Meter, barTicks: 
         if (start < 0 || window.end > barTicks || overlaps(window)) return []
         const { inner, pieces } = inside(window, boundaries)
         const fit = fitOf(window, inner, pieces, meter)
-        return fit ? [{ window, fit, clean: !crossed(window) }] : []
+        return fit
+          ? [
+              {
+                window,
+                fit,
+                clean: !crossed(window),
+                signs: signsIn(spans, { ...window, tuplet: fit.tuplet }, meter),
+              },
+            ]
+          : []
       })
     })
     const best = candidates.sort(
       (a, b) =>
         b.fit.grid - a.fit.grid ||
+        a.signs - b.signs ||
         Number(b.clean) - Number(a.clean) ||
         rank(a.window.end - a.window.start) - rank(b.window.end - b.window.start),
     )[0]
