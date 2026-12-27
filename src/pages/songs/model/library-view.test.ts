@@ -139,3 +139,27 @@ describe('libraryView by last played', () => {
     expect(ids(shown).slice(0, 3)).toEqual(['fur-elise', 'jingle-bells', 'twinkle'])
   })
 })
+
+describe('libraryView’s playlists', () => {
+  const playlist = (name: string): ShelvedPlaylist => ({ ...hymns, id: name, name, items: [] })
+  const layout: LibraryLayout = {
+    ...LAYOUT,
+    playlists: [playlist('Slow'), playlist('Fast'), playlist('Mixed')],
+  }
+  const shelf = (sort: 'title' | 'played', direction: 'ascending' | 'descending') =>
+    libraryView(layout, null, NO_FILTER, sort, direction, LOOKUPS)
+  const names = (shown: ReturnType<typeof shelf>) =>
+    shown.playlists.map((each) => each.playlist.name)
+
+  it('stand in the learner’s own order, which can be changed, when the songs are sorted by date', () => {
+    const shown = shelf('played', 'descending')
+    expect(names(shown)).toEqual(['Slow', 'Fast', 'Mixed'])
+    expect(shown.playlistsMove).toBe(true)
+  })
+
+  it('go by name both ways when sorted by title, and then cannot be moved', () => {
+    expect(names(shelf('title', 'ascending'))).toEqual(['Fast', 'Mixed', 'Slow'])
+    expect(names(shelf('title', 'descending'))).toEqual(['Slow', 'Mixed', 'Fast'])
+    expect(shelf('title', 'ascending').playlistsMove).toBe(false)
+  })
+})

@@ -255,7 +255,6 @@ export function useLibraryPage(
     direction,
     setSort: (next: LibrarySort) => setSort(store, next),
     setDirection: (next: SortDirection) => setSortDirection(store, next),
-    sortable: !view.filtering,
     orderPlaylists: (order: CollectionId[]) => orderPlaylists(store, catalog(), order),
     moveOne: (moving: Moving, what: string) => setPending({ kind: 'move', moving, what }),
     orderSongs: (order: PieceId[]) => orderSongs(store, catalog(), playlist?.id ?? null, order),

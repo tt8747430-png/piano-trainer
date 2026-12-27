@@ -25,7 +25,7 @@ export function LibrarySelect({
 }) {
   const { t } = useTranslation('songs')
   const nameOf = usePlaylistName()
-  const { view, select, sortable } = page
+  const { view, select } = page
   const playlists = new Map<string, (typeof view.playlists)[number]>(
     view.playlists.map((each) => [each.playlist.id, each]),
   )
@@ -97,7 +97,7 @@ export function LibrarySelect({
                     name={playlistName(id)}
                     checked={select.chosen.has(playlistKey(id))}
                     onToggle={() => select.toggle(playlistKey(id))}
-                    sortable={sortable}
+                    sortable={view.playlistsMove}
                     carry={playlistKey(id)}
                     into={id}
                   >

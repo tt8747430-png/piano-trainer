@@ -33,6 +33,7 @@ interface KeyCount {
 
 interface LibraryView {
   readonly playlists: readonly PlaylistView[]
+  readonly playlistsMove: boolean
   readonly here: PlaylistView | null
   readonly groups: readonly SongGroup[]
   readonly scope: readonly Entry[]
@@ -134,8 +135,10 @@ export function libraryView(
     })
   const byName = (playlists: readonly ShelvedPlaylist[]) =>
     sort === 'title'
-      ? playlists.toSorted((a, b) =>
-          lookups.compare(lookups.playlistName(a), lookups.playlistName(b)),
+      ? playlists.toSorted(
+          (a, b) =>
+            lookups.compare(lookups.playlistName(a), lookups.playlistName(b)) *
+            (direction === 'ascending' ? 1 : -1),
         )
       : playlists
   const here = place === null ? null : layout.playlists.find((playlist) => playlist.id === place)
@@ -233,6 +236,7 @@ export function libraryView(
           : []
         : byName(childPlaylists(layout.playlists, place))
     ).map(playlistView),
+    playlistsMove: !filtering && sort !== 'title',
     here: ((playlist) => (playlist ? playlistView(playlist) : null))(
       place === null ? undefined : layout.playlists.find((each) => each.id === place),
     ),
