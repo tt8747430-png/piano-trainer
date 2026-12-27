@@ -35,7 +35,7 @@ import {
   TapPad,
 } from '@/widgets/player'
 import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
-import { playedSteps, runChords, runPlace, soundingKeys, type RunPlace } from '../model/run-music'
+import { playedSteps, runChords, runPlace, type RunPlace } from '../model/run-music'
 import { rhythmResult } from '../model/rhythm-result'
 import { usePlayedRun } from '../model/use-played-run'
 import { SongHead } from './SongHead'
@@ -107,17 +107,14 @@ export function RunLayout({
     [chords, first],
   )
   const chord = chords[current]
-  const sounding = useMemo(
+  const marks = useMemo(
     () =>
       music === undefined
-        ? { keys: chord?.keys.map((key) => key.midi) ?? [], marked: chord?.keys ?? [] }
-        : soundingKeys(performance, practice.state.beatGroup),
-    [music, chord, performance, practice.state.beatGroup],
+        ? new Map<Midi, KeyMark>((chord?.keys ?? []).map((key) => [key.midi, nameMark(key)]))
+        : player.marks,
+    [music, chord, player.marks],
   )
-  const marks = useMemo(
-    () => new Map<Midi, KeyMark>(sounding.marked.map((key) => [key.midi, nameMark(key)])),
-    [sounding],
-  )
+  const keysNow = useMemo(() => [...marks.keys()], [marks])
   const extras: SettingsExtras = {
     head: <SongHead title={title} detail={t('music:bpm', { tempo: player.tempo })} acts={[]} />,
     pages: [
@@ -227,7 +224,7 @@ export function RunLayout({
         </Docked>
       ) : (
         <ScreenKeyboard
-          shown={{ keys: sounding.keys, marks }}
+          shown={{ keys: keysNow, marks }}
           onKeyPress={player.tapKey}
           wrong={player.wrong}
           range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
