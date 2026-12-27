@@ -24,7 +24,8 @@ export function RecordingChoices({ tempo, countdown }: { tempo: string; countdow
         <span aria-hidden>{t('recorderSettings.metronome')}</span>
         <span className="text-muted-foreground tabular-nums">{tempo}</span>
       </label>
-      <div data-setting="recorder.countIn" className="min-w-48">
+      <div data-setting="recorder.countIn" className="flex flex-wrap items-center gap-2">
+        <span aria-hidden>{t('recorderSettings.countIn')}</span>
         <Choice
           label={t('recorderSettings.countIn')}
           size="dense"
