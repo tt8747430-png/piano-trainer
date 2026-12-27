@@ -25,7 +25,6 @@ import { useTranslation } from 'react-i18next'
 import {
   selectPaletteCategory,
   selectPaletteRecent,
-  selectSectionFolded,
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
@@ -70,7 +69,7 @@ import {
 } from './palette-form'
 import { NamesKey } from './NamesKey'
 import { useSectionKeys } from './use-section-keys'
-import { FoldHead, KeyGrid, PaletteSection, PanelGroup } from './palette-keys'
+import { PaletteFold, KeyGrid, PaletteSection, PanelGroup } from './palette-keys'
 import { ClefKeys, SymbolKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { CommentKeys } from './CommentKeys'
 import { TimePicker } from './TimePicker'
@@ -91,17 +90,14 @@ function Category({ category }: { category: PaletteCategory }) {
   const waits = useEditorState((state) =>
     categoryWait(category, state.layer, chosenNotes(state).length > 0),
   )
-  const fold = `palette.${category}`
-  const shut = useSettings(selectSectionFolded(fold))
   const title = t(`palette.category.${category}`)
   return (
     <PaletteSection category={category} title={title}>
-      <FoldHead fold={fold} title={title} />
-      {shut ? null : (
+      <PaletteFold fold={`palette.${category}`} title={title}>
         <KeysWait value={waits ? t(`reason.${waits}`) : null}>
           <TypedTools category={category} />
         </KeysWait>
-      )}
+      </PaletteFold>
     </PaletteSection>
   )
 }
@@ -556,7 +552,7 @@ export function PaletteSheet({
               initial={docked ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: FADE, ease: EASE }}
-              className="relative -mx-(--edge) flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-(--edge) pt-1 pb-4"
+              className="relative -mx-(--edge) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-(--edge) pt-1 pb-4"
             >
               <ToolbarHere value>
                 <Laid>

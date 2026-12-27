@@ -7,7 +7,7 @@ import {
 } from '@/entities/settings'
 import { notePaletteToolUsed, setSectionFolded } from '@/features/preferences'
 import { cn, SLOT_HOOK, hasFinePointer } from '@/shared/lib'
-import { ToolKey } from '@/shared/ui'
+import { FoldSection, ToolKey } from '@/shared/ui'
 import {
   type PaletteCategory,
   type CommandId,
@@ -69,7 +69,7 @@ export function PaletteSection({
       aria-label={title}
       {...CATEGORY_HOOK.on(category)}
       className={cn(
-        'flex scroll-mt-2 flex-col gap-2 pb-1',
+        'flex scroll-mt-2 flex-col gap-2',
         category === 'recent' &&
           '[&:has([data-slot=key-grid]):not(:has([data-slot=key-grid]_button))]:hidden',
       )}
@@ -358,51 +358,44 @@ export function PanelGroup({
   title: string
   children: ReactNode
 }) {
-  const zone = use(InZone)
-  const shut = useSettings(selectSectionFolded(fold))
-  if (!zone) return children
+  if (!use(InZone)) return children
   return (
-    <div className="flex flex-col gap-3">
-      <FoldHead fold={fold} title={title} zone />
-      {shut ? null : children}
-    </div>
+    <PaletteFold
+      fold={fold}
+      title={title}
+      edge="-mx-4 mt-1 [[data-slot=fold-section]+&]:-mt-2"
+      inset="px-4"
+    >
+      {children}
+    </PaletteFold>
   )
 }
 
-export function FoldHead({
+export function PaletteFold({
   fold,
   title,
-  zone = false,
+  edge = '-mx-(--edge)',
+  inset = 'px-(--edge)',
+  children,
 }: {
   fold: string
   title: string
-  zone?: boolean
+  edge?: string
+  inset?: string
+  children: ReactNode
 }) {
   const settings = useSettingsStoreApi()
   const shut = useSettings(selectSectionFolded(fold))
   return (
-    <h3 className="-my-1.5">
-      <button
-        type="button"
-        aria-expanded={!shut}
-        onClick={() => setSectionFolded(settings, fold, !shut)}
-        className={cn(
-          'flex min-h-11 items-center justify-between gap-2 text-start large-text:py-1.5 font-sans text-subhead leading-tight font-semibold text-foreground focus-visible:-outline-offset-3',
-          zone
-            ? '-mx-4 w-[calc(100%+--spacing(8))] px-4'
-            : '-mx-(--edge) w-[calc(100%+2*var(--edge))] px-(--edge)',
-          shut ? 'line-b' : 'bg-muted',
-        )}
-      >
-        {title}
-        <ChevronDown
-          aria-hidden
-          className={cn(
-            'size-5 shrink-0 text-muted-foreground transition-transform duration-quick ease-out motion-reduce:transition-none',
-            shut && '-rotate-90',
-          )}
-        />
-      </button>
-    </h3>
+    <FoldSection
+      title={title}
+      open={!shut}
+      onOpen={(open) => setSectionFolded(settings, fold, !open)}
+      className={cn('border-t border-hairline', edge)}
+      headClassName={inset}
+      bodyClassName={cn('gap-3 pt-1 pb-4', inset)}
+    >
+      {children}
+    </FoldSection>
   )
 }

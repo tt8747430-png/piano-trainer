@@ -1,7 +1,8 @@
 import { Collapsible } from '@base-ui/react/collapsible'
-import { ChevronDown, type LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
+import { FoldChevron } from './FoldSection'
 import { InfoTip } from './InfoTip'
 import { LoadingRows } from './LoadingRows'
 import type { RowSize } from './Row'
@@ -175,11 +176,7 @@ export function Group({
                   {extras}
                 </>
               )}
-              <ChevronDown
-                aria-hidden
-                strokeWidth={2.2}
-                className="size-4.5 shrink-0 text-foreground/55 transition-transform duration-200 ease-out -rotate-90 group-data-panel-open/fold:rotate-0 motion-reduce:transition-none"
-              />
+              <FoldChevron />
             </Collapsible.Trigger>
           </Heading>
           {tip}

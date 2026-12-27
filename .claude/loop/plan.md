@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [phone-page] and [collapsible]: the owner's ask of 2026-12-27
-- Reached: Pop-up sweep paused: Chords' kind and Scales' list run off the screen
+- Reached: Fold-outs rebuilt on one kit part (FoldSection); phone gaps and the pattern folds left to look at
 - Checklist: Page view and collapsibles
-- Steps: See how the references do both (0%); Page view on the phone (0%); Collapsible sections (0%); Look at both and commit (0%)
+- Steps: See how the references do both (100%); Page view on the phone (100%); Collapsible sections (80%); Look at both and commit (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-27; local session) "i dont like the collapsible looks on the editor, dont we use the correct components? and also i dont like that on phone we dont have an option to also see the score as real score and not this hardcoded one line, look how other apps do and also check the example files from the downloads and example websites and from out piano data referenced apps and websites how they do this"
@@ -182,7 +182,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [collapsible] The editor's collapsible sections use one proper kit component and look right, everywhere they occur
 - [ ] [pop-ups] Pop-ups across the app: Chords' kind and Scales' scale list run off the screen; song page and chord player not swept yet
 
 
