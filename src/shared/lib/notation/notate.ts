@@ -32,7 +32,14 @@ import {
   type Accidental,
 } from '@/shared/lib/music'
 import { printedAccidentals } from './accidentals'
-import { spellRests, spellSpan, voiceGrid, type Span, type VoiceGrid } from './rhythm'
+import {
+  spellRests,
+  spellSpan,
+  voiceGrid,
+  type Span,
+  type VoiceGrid,
+  syncopatesBar,
+} from './rhythm'
 import type {
   Condensed,
   Measure,
@@ -230,7 +237,10 @@ function writeVoice(
         meter: bar.meter,
         barTicks: bar.ticks,
         grid,
-        forced: chord.notes.some((n) => n.marks?.forced),
+        forced:
+          chord.notes.some((n) => n.marks?.forced) ||
+          (bar.syncopations === 'simple' &&
+            syncopatesBar({ start, end }, voice.chords, bar.meter, bar.ticks)),
         syncopations: bar.syncopations,
       },
     )

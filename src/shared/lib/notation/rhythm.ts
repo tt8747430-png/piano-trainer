@@ -275,6 +275,39 @@ export function spellSpan(
   return pieces
 }
 
+export function syncopatesBar(
+  span: Span,
+  voice: readonly Span[],
+  meter: Meter,
+  barTicks: Tick,
+): boolean {
+  if (isCompound(meter) || barTicks !== 4 * BEAT) return false
+  if (span.start !== BEAT || span.end !== 3 * BEAT) return false
+  const others = voice.filter((each) => each.start !== span.start)
+  return (
+    others.length > 0 &&
+    others.every(
+      ({ start, end }) => (start === 0 && end === BEAT) || (start === 3 * BEAT && end === barTicks),
+    )
+  )
+}
+
+export function splitAtBeats(voice: readonly Span[], meter: Meter, barTicks: Tick): Span[] {
+  const grid = voiceGrid(voice, meter, barTicks)
+  return voice.filter((span) => {
+    const oneValue =
+      span.start % finestValue(meter) === 0 &&
+      span.end <= barTicks &&
+      grid.tupletAt(span.start) === null &&
+      valuesOf(meter).some((value) => ticksOf(value, meter) === span.end - span.start)
+    return (
+      oneValue &&
+      !syncopatesBar(span, voice, meter, barTicks) &&
+      spellSpan(span, { meter, barTicks, grid, syncopations: 'simple' }).length > 1
+    )
+  })
+}
+
 interface Beat extends Span {
   readonly index: number
 }

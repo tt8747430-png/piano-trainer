@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TICKS_PER_BEAT, type Meter } from '@/shared/lib/music'
-import { spellSpan, voiceGrid } from './rhythm'
+import { spellSpan, syncopatesBar, voiceGrid } from './rhythm'
 
 const BEAT = TICKS_PER_BEAT
 const offBeat = { start: BEAT / 2, end: BEAT / 2 + BEAT }
@@ -26,6 +26,21 @@ describe('how a span of time is written as note values', () => {
     expect(
       spellSpan(across, { meter: '4/4', barTicks: 4 * BEAT, grid, syncopations: 'simple' }).length,
     ).toBe(2)
+  })
+
+  it('writes a half note between two crotchets that fill a 4/4 bar, one of them silent too', () => {
+    const first = { start: 0, end: BEAT }
+    const half = { start: BEAT, end: 3 * BEAT }
+    const last = { start: 3 * BEAT, end: 4 * BEAT }
+    const quavers = [
+      { start: 3 * BEAT, end: 3.5 * BEAT },
+      { start: 3.5 * BEAT, end: 4 * BEAT },
+    ]
+    const fills = (...spans: (typeof half)[]) => syncopatesBar(half, spans, '4/4', 4 * BEAT)
+    expect(fills(first, half, last)).toBe(true)
+    expect(fills(first, half)).toBe(true)
+    expect(fills(half)).toBe(false)
+    expect(fills(first, half, ...quavers)).toBe(false)
   })
 
   it('absorbs a sliver shorter than any note value instead of failing', () => {

@@ -104,6 +104,7 @@ import {
   type CharacterFlag,
   type TextAlign,
   moveStepped,
+  splitAtBeats,
 } from '@/shared/lib/notation'
 import { harmonyLook, readHarmony } from './harmony'
 import {
@@ -1198,6 +1199,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   if (rounded > 0) leave('rhythms', rounded)
 
   applyLines(notes, lines)
+  keepWritten(notes, { starts, lengths, meter })
   const joined = joinTies(notes)
   applyDirections(joined, pending, restsRead)
   const slurred = slursOf(joined, [...graceSlurs, ...restSlurs], staves)
@@ -1988,6 +1990,39 @@ function readNote(
     tieStop,
     leftOut,
     slurs,
+  }
+}
+
+function keepWritten(
+  notes: readonly Building[],
+  {
+    starts,
+    lengths,
+    meter,
+  }: { readonly starts: readonly Tick[]; readonly lengths: readonly Tick[]; readonly meter: Meter },
+): void {
+  const barOf = (tick: Tick) => starts.findLastIndex((start) => start <= tick)
+  const voices = new Map<string, { readonly bar: number; readonly notes: Building[] }>()
+  for (const n of notes) {
+    const bar = barOf(n.startTick)
+    const id = `${n.staff} ${n.voice} ${bar}`
+    const voice = voices.get(id)
+    if (voice) voice.notes.push(n)
+    else voices.set(id, { bar, notes: [n] })
+  }
+  for (const { bar, notes: own } of voices.values()) {
+    const from = starts[bar] ?? 0
+    const spans = new Map(
+      own.map((n) => {
+        const start = n.startTick - from
+        return [`${start} ${n.durationTicks}`, { start, end: start + n.durationTicks }] as const
+      }),
+    )
+    const split = new Set(
+      splitAtBeats([...spans.values()], meter, lengths[bar] ?? 0).map(({ start }) => start),
+    )
+    for (const n of own)
+      if (split.has(n.startTick - from) && !n.tieStart && !n.tieStop) n.marks.forced = true
   }
 }
 
