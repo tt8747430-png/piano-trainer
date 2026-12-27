@@ -10,82 +10,268 @@ import * as textarea from '@piano/ui/primitives/textarea'
 import * as toggle from '@piano/ui/primitives/toggle'
 import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { isRecord } from '@/shared/lib'
+import { midi } from '@/shared/lib/music'
 import * as music from '@/shared/ui'
 
 const WIDTH = 80
+const NOTHING = '() => {}'
+const PITCH = 'pitch'
+const PITCHED = ['keys', 'range']
 
-const NAMES = new Map<unknown, string>(
-  [
-    kit,
-    button,
-    checkbox,
-    input,
-    inputGroup,
-    kbd,
-    slider,
-    switches,
-    textarea,
-    toggle,
-    music,
-  ].flatMap((module) =>
-    Object.entries(module).map(([name, value]): [unknown, string] => [value, name]),
+interface Source {
+  readonly name: string
+  readonly from: string
+}
+
+const SOURCES = new Map<unknown, Source>(
+  Object.entries({
+    '@/shared/ui': music,
+    '@piano/ui/primitives/button': button,
+    '@piano/ui/primitives/checkbox': checkbox,
+    '@piano/ui/primitives/input': input,
+    '@piano/ui/primitives/input-group': inputGroup,
+    '@piano/ui/primitives/kbd': kbd,
+    '@piano/ui/primitives/slider': slider,
+    '@piano/ui/primitives/switch': switches,
+    '@piano/ui/primitives/textarea': textarea,
+    '@piano/ui/primitives/toggle': toggle,
+    '@piano/ui': kit,
+  }).flatMap(([from, module]) =>
+    Object.entries(module).map(([name, value]): [unknown, Source] => [value, { name, from }]),
   ),
 )
 
-const indented = (text: string) => text.replace(/^(?=.)/gm, '  ')
+SOURCES.set(midi, { name: 'midi', from: '@/shared/lib/music' })
 
-export function nameOf(type: unknown, unnamed = 'Component'): string {
+function sourceOf(type: unknown): Source | undefined {
+  const known = SOURCES.get(type)
+  if (known) return known
+  const isPart = (typeof type === 'object' || typeof type === 'function') && type !== null
+  return isPart && 'displayName' in type && typeof type.displayName === 'string'
+    ? { name: type.displayName, from: 'lucide-react' }
+    : undefined
+}
+
+export function nameOf(type: unknown): string {
   if (type === Fragment) return ''
-  if (typeof type === 'string') return type
-  const named =
-    (typeof type === 'object' || typeof type === 'function') && type && 'displayName' in type
-      ? type.displayName
-      : undefined
-  return NAMES.get(type) ?? (typeof named === 'string' ? named : unnamed)
+  return typeof type === 'string' ? type : (sourceOf(type)?.name ?? 'Component')
 }
 
-function valueCode(name: string, value: unknown): string {
-  if (typeof value === 'string') return `'${value.replaceAll("'", "\\'")}'`
-  if (isValidElement(value)) return codeOf(value)
-  if (typeof value === 'function')
-    return name.startsWith('on') ? (NAMES.get(value) ?? name) : nameOf(value, name)
-  if (Array.isArray(value)) return `[${value.map((each) => valueCode(name, each)).join(', ')}]`
-  if (isRecord(value)) {
-    if ('$$typeof' in value) return nameOf(value)
-    return `{ ${Object.entries(value)
-      .map(([key, each]) => `${key}: ${valueCode(key, each)}`)
-      .join(', ')} }`
+const SETS: Readonly<Record<string, readonly string[]>> = {
+  onChange: ['value'],
+  onCheckedChange: ['checked'],
+  onCommit: ['value'],
+  onName: ['name'],
+  onOpen: ['open'],
+  onOpenChange: ['open'],
+  onPressedChange: ['pressed'],
+  onSort: ['sort'],
+  onValue: ['value'],
+  onValueChange: ['value'],
+}
+
+const FLIPS: Readonly<Record<string, readonly string[]>> = {
+  onClick: ['playing', 'pressed'],
+  onPress: ['pressed'],
+  onToggle: ['pressed'],
+}
+
+type Props = Readonly<Record<string, unknown>>
+type Written = Readonly<Record<string, string>>
+
+const propsOf = (element: ReactElement): Props => (isRecord(element.props) ? element.props : {})
+const indented = (text: string) => text.replace(/^(?=.)/gm, '  ')
+const quoted = (text: string) => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
+const isSeveral = (value: unknown) => isRecord(value) && Object.keys(value).length > 1
+
+const isNode = (value: unknown): value is ReactNode =>
+  ['string', 'number'].includes(typeof value) || Array.isArray(value) || isValidElement(value)
+
+const insideOf = (props: Props): readonly ReactNode[] =>
+  isNode(props.children) ? Children.toArray(props.children) : []
+
+interface Words {
+  readonly text: string
+  readonly uses?: unknown
+}
+
+const words = new WeakMap<object, Words>()
+
+export function written<F extends object>(run: F, text: string, uses?: unknown): F {
+  words.set(run, { text, uses })
+  return run
+}
+
+function printer() {
+  const imports = new Map<string, Set<string>>()
+  const states: string[] = []
+  const taken = new Map<string, number>()
+  const wired = new Map<Props, Written>()
+  const close = () => undefined
+  let opens = false
+
+  const used = (type: unknown) => {
+    const source = sourceOf(type)
+    if (source) imports.set(source.from, (imports.get(source.from) ?? new Set()).add(source.name))
+    return nameOf(type)
   }
-  return String(value)
+
+  function keep(prop: string, value: unknown) {
+    const count = (taken.get(prop) ?? 0) + 1
+    taken.set(prop, count)
+    const name = count === 1 ? prop : `${prop}${count}`
+    const set = `set${name.charAt(0).toUpperCase()}${name.slice(1)}`
+    imports.set('react', new Set(['useState']))
+    const start = `const [${name}, ${set}] = useState(`
+    states.push(`${start}${valueOf(value, WIDTH, start.length + 1)})`)
+    return { name, set }
+  }
+
+  function wire(props: Props): Written {
+    const found = Object.keys(props).flatMap((handler): [string, string][] => {
+      if (typeof props[handler] !== 'function') return []
+      const isGiven = (prop: string) => props[prop] !== undefined
+      const sets = SETS[handler]?.find(isGiven)
+      const flips = FLIPS[handler]?.find(isGiven)
+      const prop = sets ?? flips
+      if (!prop) return []
+      const { name, set } = keep(prop, props[prop])
+      return [
+        [prop, name],
+        [handler, sets ? set : `() => ${set}(!${name})`],
+      ]
+    })
+    return Object.fromEntries([...found, ...wireChosen(props)])
+  }
+
+  function wireChosen({ chosen, groups }: Props): [string, string][] {
+    if (typeof chosen !== 'function' || !Array.isArray(groups)) return []
+    const values = groups.flatMap((group: unknown) =>
+      isRecord(group) && Array.isArray(group.options)
+        ? group.options.map((option: unknown) => (isRecord(option) ? option.value : undefined))
+        : [],
+    )
+    const { name, set } = keep(
+      'chosen',
+      values.find((value) => chosen(value) === true),
+    )
+    return [
+      ['chosen', `(value) => value === ${name}`],
+      ['onChoose', set],
+    ]
+  }
+
+  function writtenOf(props: Props): Written {
+    const written = wired.get(props) ?? wire(props)
+    wired.set(props, written)
+    return written
+  }
+
+  function functionOf(name: string, value: object, room: number): string {
+    if (value === close) return 'close'
+    const known = words.get(value)
+    if (known?.uses) used(known.uses)
+    if (known) return known.text
+    if (sourceOf(value)) return used(value)
+    if (name !== 'foot' || typeof value !== 'function') return NOTHING
+    const drawn: unknown = value(close)
+    if (!isValidElement(drawn)) return NOTHING
+    const code = elementOf(drawn, room - 2)
+    return code.includes('\n') ? `(close) => (\n${indented(code)}\n)` : `(close) => ${code}`
+  }
+
+  function valueOf(value: unknown, room: number, before = 0, name = ''): string {
+    if (typeof value === 'string') return quoted(value)
+    if (typeof value === 'number' && name === PITCH) return `${used(midi)}(${value})`
+    if (isValidElement(value)) return elementOf(value, room)
+    if (typeof value === 'function') return functionOf(name, value, room)
+    const inner = PITCHED.includes(name) ? PITCH : ''
+    if (Array.isArray(value)) {
+      if (inner) return `[${value.join(', ')}].map(${used(midi)})`
+      const flat = `[${value.map((each) => valueOf(each, Infinity)).join(', ')}]`
+      const isTable = value.length > 1 && value.every(isSeveral)
+      if (before + flat.length <= room && !isTable) return flat
+      return `[\n${value.map((each) => indented(`${valueOf(each, room - 2, 1)},`)).join('\n')}\n]`
+    }
+    if (!isRecord(value)) return String(value)
+    if ('$$typeof' in value) return used(value)
+    const entries = Object.entries(value)
+    const pair = ([key, each]: [string, unknown], width: number) =>
+      `${key}: ${valueOf(each, width, key.length + 3, inner || key)}`
+    const flat = `{ ${entries.map((each) => pair(each, Infinity)).join(', ')} }`
+    if (before + flat.length <= room && !flat.includes('\n')) return flat
+    return `{\n${entries.map((each) => indented(`${pair(each, room - 2)},`)).join('\n')}\n}`
+  }
+
+  function propOf(name: string, value: unknown, written: string | undefined, room: number) {
+    if (written !== undefined) return `${name}={${written}}`
+    if (value === true) return name
+    if (typeof value === 'string' && !value.includes('"')) return `${name}="${value}"`
+    const code = valueOf(value, room, name.length + 3, name)
+    return isValidElement(value) && code.includes('\n')
+      ? `${name}={\n${indented(code)}\n}`
+      : `${name}={${code}}`
+  }
+
+  function childOf(child: ReactNode, room: number): string {
+    if (isValidElement(child)) return elementOf(child, room)
+    const text = String(child)
+    return /[{}<>]/.test(text) ? `{${quoted(text)}}` : text
+  }
+
+  function elementOf(element: ReactElement, room: number): string {
+    const props = propsOf(element)
+    const name = used(element.type)
+    const own = writtenOf(props)
+    const opener: Written =
+      opens && element.type === button.Button ? { onClick: '() => setOpen(true)' } : {}
+    const given = Object.entries(props).filter(
+      ([prop, value]) => prop !== 'children' && value !== undefined,
+    )
+    const parts = (width: number) =>
+      given.map(([prop, value]) =>
+        propOf(prop, value, prop in opener ? opener[prop] : own[prop], width),
+      )
+    const inline = [name, ...parts(Infinity)].join(' ')
+    const inside = insideOf(props)
+    const ending = inside.length > 0 ? 2 : 5
+    const wraps = inline.length + ending > room || inline.includes('\n')
+    const open =
+      wraps && given.length > 0 ? `${name}\n${indented(parts(room - 2).join('\n'))}\n` : inline
+    if (inside.length === 0) return wraps ? `<${open}/>` : `<${open} />`
+    const body = inside.map((child) => childOf(child, room - 2)).join('\n')
+    const line = `<${open}>${body}</${name}>`
+    const isShort = inside.length === 1 && !line.includes('\n') && line.length <= room
+    return isShort && !isValidElement(inside[0]) ? line : `<${open}>\n${indented(body)}\n</${name}>`
+  }
+
+  return (elements: readonly ReactElement[]): string => {
+    const drawn = elements
+      .map((element) => {
+        opens =
+          element.type === Fragment &&
+          insideOf(propsOf(element)).some(
+            (child) => isValidElement(child) && 'onOpenChange' in propsOf(child),
+          )
+        return elementOf(element, WIDTH)
+      })
+      .join('\n')
+    const lines = [...imports]
+      .toSorted(([a], [b]) => rankOf(a) - rankOf(b) || a.localeCompare(b))
+      .map(([from, names]) => importOf([...names].toSorted(), from))
+    return [lines.join('\n'), states.join('\n'), drawn].filter(Boolean).join('\n\n')
+  }
 }
 
-function propCode(name: string, value: unknown): string {
-  if (value === true) return name
-  if (typeof value === 'string') return `${name}="${value}"`
-  return `${name}={${valueCode(name, value)}}`
+const FIRST = ['react', 'lucide-react']
+
+const rankOf = (from: string) => (FIRST.includes(from) ? FIRST.indexOf(from) : FIRST.length)
+
+function importOf(names: readonly string[], from: string): string {
+  const flat = `import { ${names.join(', ')} } from '${from}'`
+  return flat.length <= WIDTH
+    ? flat
+    : `import {\n${names.map((name) => `  ${name},`).join('\n')}\n} from '${from}'`
 }
 
-const childCode = (child: ReactNode): string =>
-  isValidElement(child) ? codeOf(child) : String(child)
-
-export function codeOf(element: ReactElement): string {
-  const name = nameOf(element.type)
-  const { children, ...props } = isRecord(element.props) ? element.props : {}
-  const parts = Object.entries(props)
-    .filter(([, value]) => value !== undefined)
-    .map(([prop, value]) => propCode(prop, value))
-  const inline = [name, ...parts].join(' ')
-  const wraps = inline.length > WIDTH || inline.includes('\n')
-  const open = wraps ? `${name}\n${indented(parts.join('\n'))}\n` : inline
-  if (typeof children === 'function')
-    return `<${open}>\n  {${valueCode('children', children)}}\n</${name}>`
-  const inside = Children.toArray(Array.isArray(children) ? children : [children].filter(isNode))
-  if (inside.length === 0) return wraps ? `<${open}/>` : `<${open} />`
-  const only = inside.length === 1 && !isValidElement(inside[0])
-  const body = inside.map(childCode).join('\n')
-  return only && !wraps ? `<${open}>${body}</${name}>` : `<${open}>\n${indented(body)}\n</${name}>`
-}
-
-function isNode(value: unknown): value is ReactNode {
-  return value === null || ['string', 'number'].includes(typeof value) || isValidElement(value)
-}
+export const codeOf = (...elements: readonly ReactElement[]): string => printer()(elements)

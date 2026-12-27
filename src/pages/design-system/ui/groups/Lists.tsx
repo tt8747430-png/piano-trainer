@@ -1,6 +1,7 @@
 import { Archive, Heart } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AddRow, FoldSection, Group, Listbox, Row, RowGroups, ShowAll, SwipeRow } from '@piano/ui'
+import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
 const ORDER = ['song', 'playlist'] as const
@@ -86,7 +87,7 @@ export function Lists() {
               title={t('words.newPlaylist')}
               createLabel={t('words.create')}
               failed={t('words.titleError')}
-              onCreate={() => Promise.resolve(true)}
+              onCreate={written(() => Promise.resolve(true), '() => Promise.resolve(true)')}
             />
           </Group>
         </Show>

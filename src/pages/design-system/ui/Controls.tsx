@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Choice, Picker, Stepper } from '@piano/ui'
+import { Choice, Stepper } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Switch } from '@piano/ui/primitives/switch'
 import type { Control, Value } from '../model/controls'
@@ -9,29 +9,35 @@ const IN_A_ROW = 4
 const LETTERS = 20
 const MOST = 9999
 
+interface Named<V extends string | number> {
+  readonly value: V
+  readonly label: string
+}
+
+const fitsInARow = (options: readonly Named<string | number>[]) =>
+  options.length <= IN_A_ROW &&
+  options.reduce((sum, option) => sum + option.label.length, 0) <= LETTERS
+
 export function ControlRow({
   label,
   code = false,
-  beside = false,
+  whole = false,
   children,
 }: {
   label: string
   code?: boolean
-  beside?: boolean
+  whole?: boolean
   children: (id: string) => ReactNode
 }) {
   const id = useId()
   return (
     <div
-      className={
-        beside
-          ? 'flex min-h-11 items-center justify-between gap-3'
-          : 'flex flex-col items-stretch gap-1.5 py-1.5'
-      }
+      data-whole={whole ? '' : undefined}
+      className="flex min-h-12 items-center gap-x-4 py-1 data-whole:col-span-full max-sm:data-whole:flex-col max-sm:data-whole:items-start max-sm:data-whole:gap-1"
     >
       <label
         htmlFor={id}
-        className={code ? 'font-mono text-footnote' : 'text-footnote font-semibold'}
+        className={`w-24 shrink-0 wrap-anywhere text-footnote text-muted-foreground ${code ? 'font-mono' : ''}`}
       >
         {label}
       </label>
@@ -44,18 +50,30 @@ export function OneOf<V extends string | number>({
   label,
   value,
   options,
+  joined = fitsInARow(options),
   onChange,
 }: {
   label: string
   value: V
-  options: readonly { readonly value: V; readonly label: string }[]
+  options: readonly Named<V>[]
+  joined?: boolean
   onChange: (value: V) => void
 }) {
-  const letters = options.reduce((sum, option) => sum + option.label.length, 0)
-  return options.length <= IN_A_ROW && letters <= LETTERS ? (
-    <Choice size="dense" label={label} options={options} value={value} onChange={onChange} />
+  return joined ? (
+    <div>
+      <Choice size="dense" label={label} options={options} value={value} onChange={onChange} />
+    </div>
   ) : (
-    <Picker look="bare" label={label} options={options} value={value} onChange={onChange} />
+    <div className="min-w-0 flex-1">
+      <Choice
+        look="chips"
+        className="flex-wrap"
+        label={label}
+        options={options}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
   )
 }
 
@@ -72,7 +90,7 @@ export function ControlField({
   const { name } = control
   if (control.kind === 'switch')
     return (
-      <ControlRow code beside label={name}>
+      <ControlRow code label={name}>
         {(id) => <Switch id={id} checked={control.value} onCheckedChange={onChange} />}
       </ControlRow>
     )
@@ -82,6 +100,7 @@ export function ControlField({
         {(id) => (
           <Input
             id={id}
+            className="min-w-0 max-w-64 flex-1"
             value={control.value}
             onChange={(event) => onChange(event.currentTarget.value)}
           />
@@ -92,7 +111,7 @@ export function ControlField({
     const { value } = control
     const part = value !== undefined && !Number.isInteger(value)
     return (
-      <ControlRow code beside label={name}>
+      <ControlRow code label={name}>
         {() => (
           <Stepper
             label={name}
@@ -100,22 +119,23 @@ export function ControlField({
             min={0}
             max={part ? 1 : MOST}
             step={part ? 0.1 : 1}
-            format={(shown) => (value === undefined ? t('play.none') : shown)}
+            format={(shown) => (value === undefined ? t('play.unset') : shown)}
             onChange={(next) => onChange(part ? Math.round(next * 10) / 10 : next)}
           />
         )}
       </ControlRow>
     )
   }
-  const options = control.values.map((value) => ({ value, label: String(value) }))
+  const values = control.values.map((value) => ({ value, label: String(value) }))
   const unset = control.optional || control.value === undefined
+  const options = unset ? [{ value: UNSET, label: t('play.unset') }, ...values] : values
   return (
-    <ControlRow code label={name}>
+    <ControlRow code label={name} whole={!fitsInARow(options)}>
       {() => (
         <OneOf
           label={name}
           value={control.value ?? UNSET}
-          options={unset ? [{ value: UNSET, label: t('play.none') }, ...options] : options}
+          options={options}
           onChange={(value) => onChange(value === UNSET ? undefined : value)}
         />
       )}

@@ -15,8 +15,8 @@ export function Code({ code }: { code: string }) {
   const { t } = useTranslation('design')
   const { state, copy } = useCopy(code)
   return (
-    <div className="relative">
-      <div className="absolute end-1 top-0.5 flex items-center gap-1 bg-card ps-2">
+    <div className="flex items-start">
+      <div className="flex shrink-0 items-center gap-1 px-1 pt-0.5">
         <span role="status" className="text-footnote text-muted-foreground">
           {state === 'rest' ? '' : t(state)}
         </span>
@@ -30,7 +30,7 @@ export function Code({ code }: { code: string }) {
       <pre
         tabIndex={0}
         aria-label={t('code')}
-        className="max-h-96 overflow-auto p-4 pe-16 font-mono text-footnote leading-5"
+        className="order-first max-h-96 min-w-0 flex-1 overflow-auto p-4 font-mono text-footnote leading-5"
       >
         <code>
           {codeParts(code).map(({ kind, text }, at) => (

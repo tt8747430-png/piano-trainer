@@ -18,10 +18,12 @@ import {
   Spinner,
   StatusMark,
   ThingHead,
+  Toaster,
   TileMark,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Kbd } from '@piano/ui/primitives/kbd'
+import { written } from '../../model/code-of'
 import { Show, Specimen } from '../Specimen'
 
 const PAINTS = ['sand', 'sky', 'grass', 'yellow', 'lilac', 'plain'] as const
@@ -42,8 +44,11 @@ export function Feedback() {
         </Show>
       </Specimen>
       <Specimen name="Toaster">
-        <Show>
-          <Button variant="outline" onClick={() => say(t('words.saved'))}>
+        <Show mounted={<Toaster />}>
+          <Button
+            variant="outline"
+            onClick={written(() => say(t('words.saved')), `() => say('${t('words.saved')}')`, say)}
+          >
             {t('words.save')}
           </Button>
         </Show>

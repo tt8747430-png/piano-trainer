@@ -1,7 +1,6 @@
 import parts from 'virtual:kit-options'
 import { useTranslation } from 'react-i18next'
 import { GROUPS, groupOf, type ComponentName } from '../model/pages'
-import { Code } from './Code'
 import { PageLink } from './PageLink'
 import { Section } from './Section'
 import { ShownComponent } from './ShownComponent'
@@ -58,13 +57,6 @@ export function ComponentPage({ name }: { name: ComponentName }) {
       <Section id="examples" title={t('parts.examples')}>
         <ShownComponent name={name} />
       </Section>
-      {part ? (
-        <Section id="import" title={t('parts.import')}>
-          <div className="overflow-hidden rounded-control border border-border">
-            <Code code={`import { ${name} } from '${part.from}'`} />
-          </div>
-        </Section>
-      ) : null}
       {part && part.options.length > 0 ? (
         <Section id="options" title={t('parts.options')}>
           <Options options={part.options} />

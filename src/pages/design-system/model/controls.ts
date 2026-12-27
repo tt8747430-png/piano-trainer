@@ -57,9 +57,11 @@ function controlOf(option: OptionShape, given: unknown): Control | undefined {
     return {
       kind: 'choice',
       name,
-      values,
+      values: values.every((each) => typeof each === 'number')
+        ? values.toSorted((a, b) => Number(a) - Number(b))
+        : values,
       value: values.find((each) => each === value),
-      optional: !required && presetValue(preset) === undefined,
+      optional: !required && presetValue(preset) === undefined && given === undefined,
     }
   if (type === 'boolean') return { kind: 'switch', name, value: value === true }
   if (type === 'number')

@@ -9,12 +9,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: stopped
 - Area: `design-docs`
 - Item: [design-docs] a design system site at /docs/design-system
-- Reached: Every component page has live switches; the stacked pages and the stuck error screen are fixed. Waits for the owner's look
-- Checklist: Add switches to every component
-- Steps: Study how other sites switch states (100%); Design the controls and their data (100%); Build the playground on component pages (100%); Give every component its switches (100%); Try them all on phone and laptop (100%)
+- Reached: Rebuilding the playground's layout
+- Checklist: Rebuild the playground
+- Steps: Find everything wrong with it (100%); Rebuild the stage and its controls (100%); Fix the flaws in the components shown (100%); Look at all 86 on laptop and phone (0%); Try it in Chrome and push (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-28; local session) "does this contain all the components of the app?" (Read as: [design-docs] it should. Answered: the kit is complete, but only 5 of the 126 shared music parts in `src/shared/ui` are shown. Next: add the reusable ones; parts of one screen stay out.)
+- [ ] (owner, 2026-12-28; local session) "and the code sections  doesnt seem to show the correct code" (Read as: [design-docs] the code under each example must be what one would really write.)
+- [ ] (owner, 2026-12-28; local session) "i dont like the playground, improve it and fix everything" (Read as: [design-docs] the live component with switches on each component page gets a better layout, and every flaw seen on the way is fixed.)
 - [ ] (owner, 2026-12-28; local session, with a screenshot) "why do we have this bug so often" (Read as: explain and end the recurring error the screenshot shows.)
 - [ ] (owner, 2026-12-28; local session, with a screenshot) "something is wrong on this webstie when i click" (Read as: [design-docs] clicking something on the design system site goes wrong; the screenshot shows what.)
 - [ ] (owner, 2026-12-28; local session, with a screenshot) "make proper switches to switch all the buttons states and other things. also look how other websites do this" (Read as: [design-docs] each component page gets live controls for its options and states, as Storybook, Mantine and Radix have, changing the real component and its code.)

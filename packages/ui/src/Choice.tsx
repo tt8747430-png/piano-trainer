@@ -208,6 +208,7 @@ function itemClass<V extends OptionValue>(props: ChoiceBase<V>, option: Option<V
     look === 'tiles' &&
       !props.tile &&
       'flex min-h-11 flex-col items-center gap-2 p-2 text-center text-sm leading-tight font-medium text-pretty',
+    look === 'tiles' && !props.tile && option.icon === undefined && 'justify-center',
     look === 'cards' && (option.icon === undefined ? 'min-h-12 ps-4' : 'min-h-16 ps-2'),
     props.tileClassName,
   )

@@ -21,7 +21,17 @@ const STAGE =
 const elementsOf = (children: ReactNode): readonly ReactElement[] =>
   Children.toArray(children).filter((each) => isValidElement(each))
 
-function Stage({ element, wide, title }: { element: ReactNode; wide: boolean; title?: string }) {
+function Stage({
+  element,
+  wide,
+  title,
+  mounted,
+}: {
+  element: ReactNode
+  wide: boolean
+  title?: string
+  mounted?: ReactElement
+}) {
   const bare = use(ShownContext)?.bare ?? false
   const layout = wide ? '' : undefined
   if (bare)
@@ -30,12 +40,12 @@ function Stage({ element, wide, title }: { element: ReactNode; wide: boolean; ti
         {element}
       </div>
     )
-  const code = elementsOf(element).map(codeOf).join('\n')
+  const code = codeOf(...elementsOf(element), ...elementsOf(mounted))
   return (
     <figure className="flex flex-col gap-3">
       {title ? <figcaption className="font-semibold">{title}</figcaption> : null}
       <div className="overflow-hidden rounded-control border border-border">
-        <div data-wide={layout} className={`${STAGE} min-h-44 bg-background px-4 py-10 lg:px-10`}>
+        <div data-wide={layout} className={`${STAGE} min-h-36 bg-card px-4 py-10 lg:px-10`}>
           {element}
         </div>
         <div className="border-t border-border bg-card">
@@ -50,10 +60,12 @@ export function Show({
   children,
   wide = false,
   title,
+  mounted,
 }: {
   children: ReactNode
   wide?: boolean
   title?: string
+  mounted?: ReactElement
 }) {
   const playing = use(ShownContext)?.playing
   const [first] = elementsOf(children)
@@ -62,12 +74,20 @@ export function Show({
       <Playground
         name={playing}
         element={first}
+        {...(mounted ? { mounted } : {})}
         reach={() => false}
         onReset={() => undefined}
         wide={wide}
       />
     )
-  return <Stage element={children} wide={wide} {...(title ? { title } : {})} />
+  return (
+    <Stage
+      element={children}
+      wide={wide}
+      {...(title ? { title } : {})}
+      {...(mounted ? { mounted } : {})}
+    />
+  )
 }
 
 export function Live<T>({

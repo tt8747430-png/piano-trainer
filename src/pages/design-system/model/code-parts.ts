@@ -1,7 +1,7 @@
 export type CodeKind = 'tag' | 'text' | 'word' | 'plain'
 
 const PART =
-  /(?<tag><\/?(?:[A-Za-z]\w*)?|\/?>)|(?<text>"[^"]*"|'[^']*')|(?<word>^import\b|\bfrom(?= '))/g
+  /(?<tag><\/?(?:[A-Za-z]\w*)?|\/>|(?<!=)>)|(?<text>"[^"]*"|'[^']*')|(?<word>^(?:import|const)\b|\bfrom(?= '))/gm
 
 export function codeParts(
   code: string,

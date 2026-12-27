@@ -51,14 +51,13 @@ async function open(path: string) {
   return router
 }
 
-it('draws an example and an import line on the page of every component', async () => {
+it('draws an example on the page of every component', async () => {
   const router = await open('')
   const empty: string[] = []
   for (const name of COMPONENTS) {
     await router.navigate({ href: `/docs/design-system/${name}` })
     await expect.element(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
-    if (!document.querySelector('#examples figure') || !document.querySelector('#import'))
-      empty.push(name)
+    if (!document.querySelector('#examples figure')) empty.push(name)
   }
   expect(empty).toEqual([])
 }, 30_000)
@@ -81,12 +80,12 @@ it('switches the options of a live component, its code and a held state', async 
   const code = () => document.querySelector('figure code')?.textContent
   await controls.getByRole('switch', { name: 'disabled' }).click()
   await expect.element(button).toBeDisabled()
-  expect(code()).toBe('<Button disabled>Practise</Button>')
-  await controls.getByRole('button', { name: 'Reset' }).click()
+  expect(code()).toContain('<Button disabled>Practise</Button>')
+  await page.getByRole('button', { name: 'Reset' }).click()
   await expect.element(button).toBeEnabled()
-  expect(code()).toBe('<Button>Practise</Button>')
+  expect(code()).toContain('<Button>Practise</Button>')
   const rest = getComputedStyle(button.element()).filter
-  await controls.getByRole('radio', { name: 'Hover' }).click()
+  await page.getByRole('radio', { name: 'Hover' }).click()
   await expect.poll(() => getComputedStyle(button.element()).filter).not.toBe(rest)
 })
 

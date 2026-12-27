@@ -50,12 +50,14 @@ function changed(element: ReactElement, of: string, changes: Changes, icon: bool
 export function Playground({
   name,
   element,
+  mounted,
   reach,
   onReset,
   wide,
 }: {
   name: ComponentName
   element: ReactElement
+  mounted?: ReactElement
   reach: (of: string, prop: string, wanted: Value) => boolean
   onReset: () => void
   wide: boolean
@@ -66,6 +68,7 @@ export function Playground({
   const [forced, setForced] = useState<ForcedState | 'rest'>('rest')
   const [states, setStates] = useState<readonly ForcedState[]>([])
   const [round, setRound] = useState(0)
+  const [more, setMore] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
   const targets = [name, ...(INNER[name] ?? [])]
   const shown = targets.reduce((now, of) => changed(now, of, changes, icon), element)
@@ -118,20 +121,46 @@ export function Playground({
     setRound(round + 1)
     onReset()
   }
-  const bare = sections.every(({ controls }) => controls.length === 0) && states.length === 0
+
+  const fields = sections.flatMap(({ of, controls }) =>
+    controls.map((control) => ({ key: keyOf(of, control.name), of, control })),
+  )
+  const rare = fields.filter(
+    ({ key, control }) =>
+      !Object.hasOwn(changes, key) &&
+      (control.kind === 'text' ? control.value === '' : control.kind === 'number') &&
+      targetProps(element, name)?.[control.name] === undefined,
+  )
+  const fieldOf = ({ key, of, control }: (typeof fields)[number]) => (
+    <ControlField
+      key={key}
+      control={control}
+      onChange={(value) => change(of, control.name, value)}
+    />
+  )
 
   return (
-    <figure
-      className={`flex flex-col rounded-control border border-border ${bare ? '' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_18rem]'}`}
-    >
-      <div
-        className={`rounded-t-control bg-background max-lg:sticky max-lg:top-0 max-lg:z-under-dock max-lg:border-b max-lg:border-border ${bare ? '' : 'lg:rounded-e-none'}`}
-      >
+    <figure className="@container flex flex-col rounded-control border border-border bg-card">
+      <div className="sticky top-0 z-under-dock rounded-t-control border-b border-border bg-card">
+        {states.length > 0 ? (
+          <div className="flex min-h-13 items-center border-b border-hairline px-3">
+            <OneOf
+              joined
+              label={t('play.state')}
+              value={forced}
+              options={(['rest', ...states] as const).map((value) => ({
+                value,
+                label: t(`play.states.${value}`),
+              }))}
+              onChange={setForced}
+            />
+          </div>
+        ) : null}
         <div
           ref={stage}
           data-stage=""
           data-wide={wide ? '' : undefined}
-          className="flex flex-wrap items-center-safe justify-center-safe gap-3 data-wide:flex-col data-wide:flex-nowrap data-wide:items-stretch max-h-[45dvh] min-h-44 overflow-auto px-4 py-6 lg:sticky lg:top-0 lg:max-h-none lg:min-h-72 lg:overflow-visible lg:px-10 lg:py-10"
+          className="flex max-h-[45dvh] min-h-40 flex-wrap items-center-safe justify-center-safe gap-3 overflow-auto px-4 py-8 data-wide:flex-col data-wide:flex-nowrap data-wide:items-stretch lg:min-h-52 lg:px-12"
         >
           <CatchBoundary
             getResetKey={() => JSON.stringify([changes, icon, round])}
@@ -141,51 +170,40 @@ export function Playground({
           </CatchBoundary>
         </div>
       </div>
-      {bare ? null : (
+      {fields.length > 0 || takesIcon ? (
         <div
           role="group"
           aria-label={t('play.controls')}
-          className="flex flex-col bg-card px-4 py-3 lg:rounded-se-control lg:border-s lg:border-border"
+          className="grid grid-cols-1 gap-x-10 px-4 py-2 @2xl:grid-cols-2"
         >
-          <div className="flex items-center justify-between">
-            <p className="font-semibold">{t('play.controls')}</p>
-            <Button variant="ghost" className="-me-3 px-3 text-subhead" onClick={reset}>
-              {t('play.reset')}
-            </Button>
-          </div>
-          {states.length > 0 ? (
-            <ControlRow label={t('play.state')}>
-              {() => (
-                <OneOf
-                  label={t('play.state')}
-                  value={forced}
-                  options={(['rest', ...states] as const).map((value) => ({
-                    value,
-                    label: t(`play.states.${value}`),
-                  }))}
-                  onChange={setForced}
-                />
-              )}
-            </ControlRow>
-          ) : null}
+          {fields.filter(({ control }) => control.kind === 'choice').map(fieldOf)}
           {takesIcon ? (
-            <ControlRow beside label={t('play.icon')}>
+            <ControlRow label={t('play.icon')}>
               {(id) => <Switch id={id} checked={icon} onCheckedChange={setIcon} />}
             </ControlRow>
           ) : null}
-          {sections.map(({ of, controls }) =>
-            controls.map((control) => (
-              <ControlField
-                key={keyOf(of, control.name)}
-                control={control}
-                onChange={(value) => change(of, control.name, value)}
-              />
-            )),
-          )}
+          {fields
+            .filter((field) => field.control.kind !== 'choice' && (more || !rare.includes(field)))
+            .map(fieldOf)}
+          <div className="col-span-full flex items-center justify-between">
+            {rare.length > 0 || more ? (
+              <Button
+                variant="link"
+                className="px-0 text-subhead"
+                aria-expanded={more}
+                onClick={() => setMore(!more)}
+              >
+                {more ? t('play.fewer') : t('play.more', { count: rare.length })}
+              </Button>
+            ) : null}
+            <Button variant="ghost" className="-me-3 ms-auto px-3 text-subhead" onClick={reset}>
+              {t('play.reset')}
+            </Button>
+          </div>
         </div>
-      )}
-      <div className="col-span-full overflow-hidden rounded-b-control border-t border-border bg-card">
-        <Code code={codeOf(shown)} />
+      ) : null}
+      <div className="overflow-hidden rounded-b-control border-t border-border">
+        <Code code={codeOf(shown, ...(mounted ? [mounted] : []))} />
       </div>
     </figure>
   )

@@ -227,8 +227,7 @@
     "layers": "Layers",
     "shadows": "Shadows",
     "examples": "Examples",
-    "options": "Options",
-    "import": "Import"
+    "options": "Options"
   },
   "sorts": {
     "title": "Title",
@@ -293,8 +292,11 @@
       "pressed": "Pressed"
     },
     "icon": "Icon",
-    "none": "none",
     "reset": "Reset",
-    "clash": "These options don’t work together."
+    "clash": "These options don’t work together.",
+    "unset": "auto",
+    "fewer": "Fewer options",
+    "more_one": "{{count}} more option",
+    "more_other": "{{count}} more options"
   }
 }
