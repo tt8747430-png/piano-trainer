@@ -1,3 +1,4 @@
+import { BreathMarkIcon } from '@/shared/ui'
 import { ArrowLeftRight, Minus, Plus, X } from 'lucide-react'
 import { FieldKey } from './FieldKey'
 import { PaletteGlyph } from './palette-glyph'
@@ -201,15 +202,33 @@ const FERMATA_KEYS: readonly { fermata: Fermata; path: string }[] = [
   { fermata: 'fermata-short-henze', path: 'M3.5 15c2.5-4.5 14.5-4.5 17 0' },
 ]
 
-const BREATH_KEYS: readonly { breath: Breath; path: string; extra?: ReactNode }[] = [
+const BREATH_KEYS: readonly { breath: Breath; sign: ReactNode }[] = [
+  { breath: 'breath', sign: <BreathMarkIcon aria-hidden className="size-6" /> },
   {
-    breath: 'breath',
-    path: 'M14.2 9.4c0 3.3-1.7 5.8-4.2 7.1',
-    extra: <circle cx="12.4" cy="9.4" r="2" fill="currentColor" stroke="none" />,
+    breath: 'breath-tick',
+    sign: (
+      <Drawn>
+        <path d="M7 12.5l3.2 4L17.5 6" />
+      </Drawn>
+    ),
   },
-  { breath: 'breath-tick', path: 'M7 12.5l3.2 4L17.5 6' },
-  { breath: 'breath-upbow', path: 'M8 6l4 12 4-12' },
-  { breath: 'breath-salzedo', path: 'M6 15.5a6 6 0 0 1 12 0', extra: DOT },
+  {
+    breath: 'breath-upbow',
+    sign: (
+      <Drawn>
+        <path d="M8 6l4 12 4-12" />
+      </Drawn>
+    ),
+  },
+  {
+    breath: 'breath-salzedo',
+    sign: (
+      <Drawn>
+        {DOT}
+        <path d="M6 15.5a6 6 0 0 1 12 0" />
+      </Drawn>
+    ),
+  },
 ]
 
 function FermataKeys() {
@@ -230,16 +249,13 @@ function FermataKeys() {
 
 function BreathKeys() {
   const { t } = useTranslation('editor')
-  return BREATH_KEYS.map(({ breath, path, extra }) => (
+  return BREATH_KEYS.map(({ breath, sign }) => (
     <MarkKey
       key={breath}
       mark={{ kind: 'articulation', articulation: breath }}
       label={t(`marks.${breath}`)}
     >
-      <Drawn>
-        {extra}
-        <path d={path} />
-      </Drawn>
+      {sign}
     </MarkKey>
   ))
 }

@@ -1,24 +1,25 @@
-import { Check, Eraser } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Check, Circle, Eraser } from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/entities/piece'
 import type { StaffId } from '@/shared/lib/notation'
-import { Choice, Toolbar } from '@/shared/ui'
+import { BreathMarkIcon, Choice, Toolbar } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
+import { SmuflGlyph } from '@/shared/ui/smufl'
 
 const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
 const FINGERS = [1, 2, 3, 4, 5] as const
 type Choice = readonly [string | number, Annotation]
 
-const FACE: Readonly<Record<AnnotationKind, string>> = {
+const FACE: Readonly<Record<AnnotationKind, ReactNode>> = {
   text: 'Aa',
   fingering: '1–5',
   dynamic: 'mf',
-  breath: '’',
-  pause: '𝄐',
-  circle: '◯',
+  breath: <BreathMarkIcon aria-hidden className="size-6" />,
+  pause: <SmuflGlyph names={['fermataAbove']} em={24} cell={24} />,
+  circle: <Circle aria-hidden className="size-5" />,
 }
 
 export function AnnotateBar({
@@ -132,6 +133,7 @@ export function AnnotateBar({
           <Button
             key={kind}
             variant="tool"
+            size="icon"
             aria-label={t(`annotate.kind.${kind}`)}
             title={t(`annotate.kind.${kind}`)}
             onClick={() => mark({ at, staff, kind })}
