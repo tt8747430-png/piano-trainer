@@ -12,6 +12,8 @@ import { MessageSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { SheetCommentsShown } from '../model/sheet-comments'
 import { AddOnDragShown } from '../model/add-on-drag'
+import { LongPressOver } from '../model/long-press-over'
+import { NoteGrip } from './NoteGrip'
 import { TouchLoupe, type LoupeAt } from './TouchLoupe'
 import { STAFF_SPACE, isHandLayer, staffLayer, type Layer } from '@/entities/piece'
 import {
@@ -105,7 +107,6 @@ import { around, reaching } from '../model/target-box'
 import { useTouchTarget } from './use-touch-target'
 import { useMoveGrab } from './use-move-grab'
 
-const GRIP = { before: 14, after: 22, over: 16 } as const
 const CHORD_REACH = 3.5
 const LENGTH_STEP = 3
 const GAP_GRIP = 12
@@ -561,6 +562,7 @@ export function SystemOverlay({
     adding?: Midi | null
   } | null>(null)
   const addOnDrag = use(AddOnDragShown)
+  const endLongPress = use(LongPressOver)
   const fingerNote = (event: PointerEvent<HTMLDivElement>): Midi | null => {
     const sheet = event.currentTarget.offsetParent
     if (caret === null || !caretStaff || !(sheet instanceof HTMLElement)) return null
@@ -621,7 +623,10 @@ export function SystemOverlay({
       if (!held || !caretStaff || caret === null) return
       if (held.adding !== undefined) {
         const adding = fingerNote(event)
-        if (adding !== held.adding) stepTick()
+        if (adding !== held.adding) {
+          stepTick()
+          endLongPress()
+        }
         drag.current = { ...held, adding }
         showLoupe(event)
         return
@@ -633,6 +638,7 @@ export function SystemOverlay({
         held.axis ??
         (Math.hypot(dx, dy) < AXIS_SLIP ? null : Math.abs(dx) > Math.abs(dy) ? 'time' : 'pitch')
       if (axis === null) return
+      endLongPress()
       if (axis === 'pitch') {
         if (!onDrag) return
         const across = otherHand(event)
@@ -817,18 +823,11 @@ export function SystemOverlay({
         />
       ) : null}
       {caret !== null && caretStaff && onDrag && (caretOnNote || addOnDrag) ? (
-        <div
-          aria-hidden
-          data-slot="note-grip"
-          {...GRIP_HOOK.on()}
-          title={t('sheet.drag')}
-          className="absolute z-30 cursor-move touch-none rounded-control"
-          style={{
-            left: xAtTick(layout, caret) - GRIP.before,
-            width: GRIP.before + GRIP.after,
-            top: caretStaff.top - GRIP.over,
-            height: caretStaff.bottom - caretStaff.top + 2 * GRIP.over,
-          }}
+        <NoteGrip
+          layout={layout}
+          caret={caret}
+          staff={caretStaff.staff}
+          onHeads={caretOnNote && !marks?.chosen.length}
           {...grip}
         />
       ) : null}

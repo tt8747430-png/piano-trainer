@@ -32,6 +32,7 @@ import {
   DropdownMenuSubTrigger,
 } from '@/shared/ui/primitives/dropdown-menu'
 import { CHOSEN_MENU, PLACE_MENU, type MenuEntry } from '@/features/edit-score'
+import { LongPressOver } from '../model/long-press-over'
 import { useParagraphName } from './paragraph-names'
 
 interface Point {
@@ -235,7 +236,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
       onClickCapture={onClick}
       onContextMenu={onContextMenu}
     >
-      {children}
+      <LongPressOver value={press.onPointerCancel}>{children}</LongPressOver>
       <DropdownMenu
         open={open}
         onOpenChange={(next, details) => {

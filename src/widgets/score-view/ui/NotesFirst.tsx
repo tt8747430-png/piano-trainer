@@ -14,6 +14,8 @@ const COVERS = [
   .map((slot) => `[data-slot=${slot}]:not([aria-pressed=true])`)
   .join(',')
 
+const NOTE_GRIP = '[data-slot=note-grip]'
+
 const covers = (target: EventTarget) => target instanceof Element && target.closest(COVERS) !== null
 
 function onHead({ heads = [], graces = [], ...layout }: ScoreLayout, x: number, y: number) {
@@ -39,6 +41,13 @@ export function NotesFirst({ layout, children }: { layout: ScoreLayout; children
     if (!onHead(layout, (clientX - box.left) / zoom, (clientY - box.top) / zoom)) return
     event.stopPropagation()
     passed.current = true
+    const grip = document
+      .elementsFromPoint(clientX, clientY)
+      .find((element) => element.matches(NOTE_GRIP))
+    if (grip) {
+      grip.dispatchEvent(new globalThis.PointerEvent('pointerdown', event.nativeEvent))
+      return
+    }
     followDrag(
       () => undefined,
       (ended) => {

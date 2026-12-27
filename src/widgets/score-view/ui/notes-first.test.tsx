@@ -74,3 +74,41 @@ it('leaves a chosen tie its taps, and a mouse its aim', async () => {
   aimed.tap(55, 54, 'mouse')
   expect(aimed.mark).toHaveBeenCalledOnce()
 })
+
+it('gives a press on a chosen notehead to its grip, so the note can be dragged', async () => {
+  const grab = vi.fn()
+  const chord = vi.fn()
+  const { container } = await render(
+    <div style={{ position: 'relative', width: 200, height: 100 }} data-testid="sheet">
+      <NotesFirst layout={layout}>
+        <button
+          type="button"
+          aria-label="Chord"
+          data-slot="chord-target"
+          style={WHOLE}
+          onPointerDown={chord}
+        />
+        <div
+          data-slot="note-grip"
+          style={{ position: 'absolute', left: 46, top: 46, width: 18, height: 16 }}
+          onPointerDown={(event) => grab(event.pointerId, event.clientX)}
+        />
+      </NotesFirst>
+    </div>,
+  )
+  const box = container.querySelector('[data-testid=sheet]')?.getBoundingClientRect()
+  const clientX = (box?.left ?? 0) + 55
+  const clientY = (box?.top ?? 0) + 54
+  container.querySelector('[data-slot=chord-target]')?.dispatchEvent(
+    new PointerEvent('pointerdown', {
+      clientX,
+      clientY,
+      pointerId: 7,
+      pointerType: 'touch',
+      buttons: 1,
+      bubbles: true,
+    }),
+  )
+  expect(grab).toHaveBeenCalledExactlyOnceWith(7, clientX)
+  expect(chord).not.toHaveBeenCalled()
+})
