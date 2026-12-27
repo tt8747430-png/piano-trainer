@@ -1,4 +1,5 @@
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
+import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { X } from 'lucide-react'
 import { createContext, use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -129,7 +130,7 @@ export function Sheet({
   if (at !== undefined && laptop)
     return (
       <Popover
-        {...(open === undefined ? {} : { open })}
+        {...(open === undefined ? {} : { open, modal: 'trap-focus' })}
         onOpenChange={(next, details) => onOpenChange?.(next, details.event)}
       >
         <PoppedContext
@@ -242,6 +243,9 @@ export function SheetContent({
         </div>
         {children}
         {footer ? <div className="border-t border-hairline pt-3">{footer}</div> : null}
+        <PopoverPrimitive.Close tabIndex={-1} className="sr-only">
+          {t('close')}
+        </PopoverPrimitive.Close>
       </PopoverContent>
     )
   return (

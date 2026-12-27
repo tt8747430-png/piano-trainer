@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
@@ -145,3 +145,33 @@ it('returns to its own height when a taller sheet above it closes', () =>
     await page.getByRole('button', { name: 'Choose E flat' }).click()
     await expect.poll(height).toBeCloseTo(own, 0)
   }))
+
+function OpenedFromAMenu() {
+  const [open, setOpen] = useState(false)
+  return (
+    <main>
+      <button>Before</button>
+      <button onClick={() => setOpen(true)}>Open it</button>
+      <Sheet at={{}} open={open} onOpenChange={setOpen}>
+        <SheetContent title="Places">
+          <button>First</button>
+          <button>Last</button>
+        </SheetContent>
+      </Sheet>
+    </main>
+  )
+}
+
+it('keeps Tab inside, and gives the focus back when it closes', async () => {
+  await render(<OpenedFromAMenu />)
+  const opener = page.getByRole('button', { name: 'Open it' })
+  await opener.click()
+  const sheet = page.getByRole('dialog', { name: 'Places' })
+  await expect.element(sheet).toBeVisible()
+  for (let step = 0; step < 6; step++) {
+    await userEvent.keyboard('{Tab}')
+    await expect.poll(() => sheet.element().contains(document.activeElement)).toBe(true)
+  }
+  await userEvent.keyboard('{Escape}')
+  await expect.element(opener).toHaveFocus()
+})
