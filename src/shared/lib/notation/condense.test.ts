@@ -85,3 +85,12 @@ describe('condensed rests', () => {
     expect(mei).toMatch(/<dynam[^>]*>pp</)
   })
 })
+
+it('hangs the shared words on the upper voice, so its beams clear the verse numbers', () => {
+  const both = [note(0, 0, sung('Si')), note(1, 0, sung('Si')), note(1, 480, sung('lent'))]
+  const mei = scoreToMei(notate(music(both), { condensed: [['staff0', 'staff1']] }))
+  const [upper = '', lower = ''] = mei.split('<layer n="2"')
+  expect(upper).toContain('<syl>Si</syl>')
+  expect(lower).not.toContain('<syl>Si</syl>')
+  expect(lower).toContain('<syl>lent</syl>')
+})

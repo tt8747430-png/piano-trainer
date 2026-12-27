@@ -1,3 +1,4 @@
+import { sharedWordsAbove } from './shared-words'
 import { joinArpeggios } from './arpeggios'
 import {
   endingLabel,
@@ -879,6 +880,15 @@ class Writer {
           : this.layer(voice.events, measure, layer, stem, controls)
         return `${layerOpen(layer.n)}${events}${v === 0 ? clef : ''}</layer>`
       })
+      const [upper, lower, ...others] = layers
+      if (
+        upper !== undefined &&
+        lower !== undefined &&
+        measure.staves[staff]?.[1]?.lyrics === 'below'
+      ) {
+        const shared = sharedWordsAbove(upper, lower)
+        layers.splice(0, layers.length, shared.upper, shared.lower, ...others)
+      }
       const written = `<staff n="${n}">${layers.join('') || `<layer n="1">${clef}</layer>`}</staff>`
       const over = ossia.get(staff)
       return over ? `<ossia>${over}${written}</ossia>` : written
