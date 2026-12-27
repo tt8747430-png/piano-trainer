@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   changedGroup,
   closedScore,
+  pianoReduction,
   openedScore,
   changedPlayer,
   groupsOf,
@@ -69,6 +70,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
   const draft = useEditorState((state) => state.draft)
   const merges = useMemo(() => closedScore(draft) !== draft, [draft])
   const opens = useMemo(() => openedScore(draft) !== draft, [draft])
+  const reduces = useMemo(() => pianoReduction(draft) !== draft, [draft])
   const players = playersOf(draft)
   const groups = groupsOf(draft)
   const groupNames = useStaffNames(groups)
@@ -413,7 +415,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         onMove={reorder}
         onNew={offered.length > 0 ? () => setPicking(true) : undefined}
       />
-      {merges || opens ? (
+      {merges || opens || reduces ? (
         <Group title={t('instruments.groupNames.choir')}>
           {merges ? (
             <Row
@@ -427,6 +429,13 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
               title={t('choirStaves.open')}
               detail={t('choirStaves.openDetail')}
               onClick={() => actions.dispatch({ type: 'openScore' })}
+            />
+          ) : null}
+          {reduces ? (
+            <Row
+              title={t('choirStaves.reduce')}
+              detail={t('choirStaves.reduceDetail')}
+              onClick={() => actions.dispatch({ type: 'reduceToPiano' })}
             />
           ) : null}
         </Group>

@@ -211,6 +211,7 @@
     "chooseNotes": "Select two or more notes first.",
     "noOpenChoir": "The score has no choir voices on separate staves.",
     "noClosedChoir": "The score has no choir voices sharing a staff.",
+    "noReduction": "The score has no choir, or its piano part already has notes.",
     "tooShortToHalve": "The selected notes are too short to halve.",
     "nothingToUndo": "nothing to undo",
     "nothingToRedo": "nothing to redo",
@@ -1354,7 +1355,9 @@
     "close": "Merge into a closed score",
     "closeDetail": "Two or more voices on each staff",
     "open": "Split into an open score",
-    "openDetail": "A staff for each voice"
+    "openDetail": "A staff for each voice",
+    "reduce": "Add a piano reduction",
+    "reduceDetail": "The voices on two staves, for rehearsal"
   },
   "fillSlashes": "Fill with slashes",
   "realizeChords": "Realise chord symbols",

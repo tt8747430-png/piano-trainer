@@ -433,6 +433,7 @@ export type EditorAction =
   | { readonly type: 'implode' }
   | { readonly type: 'closeScore' }
   | { readonly type: 'openScore' }
+  | { readonly type: 'reduceToPiano' }
   | { readonly type: 'transformScale'; readonly from: ScaleOf; readonly to: ScaleOf }
   | { readonly type: 'mapPitches'; readonly maps: readonly PitchMap[] }
   | { readonly type: 'regroup' }

@@ -18,6 +18,7 @@ import {
   meterAt,
   totalTicks,
   closedScore,
+  pianoReduction,
   openedScore,
 } from '@/entities/piece'
 import { nameChords } from './named-chords'
@@ -1149,6 +1150,10 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         chordNote: null,
         struck: null,
       })
+    }
+    case 'reduceToPiano': {
+      const next = pianoReduction(draft)
+      return next === draft ? state : commit(state, next)
     }
     case 'closeScore':
     case 'openScore': {

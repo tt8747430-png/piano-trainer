@@ -1,5 +1,5 @@
 import type { ParseKeys } from 'i18next'
-import { closedScore, openedScore } from '@/entities/piece'
+import { closedScore, openedScore, pianoReduction } from '@/entities/piece'
 import type { EditorLetters } from '@/entities/settings'
 import {
   BEAM_MARKS,
@@ -1594,6 +1594,12 @@ export const COMMAND_LIST = [
     'choirStaves.open',
     { type: 'openScore' },
     { state: ({ draft }) => when(openedScore(draft) !== draft, 'reason.noClosedChoir') },
+  ),
+  edit(
+    'score/reduce-to-piano',
+    'choirStaves.reduce',
+    { type: 'reduceToPiano' },
+    { state: ({ draft }) => when(pianoReduction(draft) !== draft, 'reason.noReduction') },
   ),
   ...noteheadCommands,
   edit(
