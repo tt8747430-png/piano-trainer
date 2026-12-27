@@ -71,7 +71,7 @@ export function ScreenHeader({
         'sticky top-0 z-bar -mx-gutter landscape-phone:-mr-[calc(var(--gutter)+var(--floating-right))] -mt-safe border-b border-transparent bg-background px-gutter pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
         scrolled &&
           'max-lg:border-hairline max-lg:bg-background/85 max-lg:backdrop-blur-xl max-lg:backdrop-saturate-150',
-        large && !back ? '' : column === true ? 'lg:pt-0' : 'lg:pr-7 lg:pl-11 lg:pt-0',
+        large && !back ? '' : column === true ? 'lg:pt-0' : 'lg:pl-11 lg:pt-0',
       )}
     >
       <div
@@ -117,7 +117,7 @@ export function ScreenHeader({
           data-slot="bar-actions"
           className="peer/bar ms-auto hidden shrink-0 items-center gap-2 lg:flex lg:empty:hidden print:hidden"
         />
-        {large && !acts ? null : (
+        {acts ? (
           <div
             data-slot="head-actions"
             className={cn(
@@ -130,7 +130,7 @@ export function ScreenHeader({
             {edit ? <EditWord action={edit} /> : null}
             {edit?.editing ? null : more}
           </div>
-        )}
+        ) : null}
       </div>
     </header>
   )
