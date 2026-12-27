@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [large-text-editor] The editor at the largest text
+- Item: [chord-tip-edge] The chord tooltip's edge by Night
 - Reached: RELEASE READY at a32e61fd4 (full a32e61fd47ad4f2f0499eb49656672da494e77de; full suite clean, 2995 pass, lint clean): push exactly that commit to main on the owner's yes; it replaces 7e25cae36. Next free migration 20261226390000. Waiting for the owner: the push, song Test in Explore, draft course add, use-chart-playback.ts. Then [chord-tip-edge]
-- Checklist: Give the music room at the largest text
-- Steps: Measure what takes the height (100%); Fix it and look again (0%)
+- Checklist: Give the chord tooltip its edge
+- Steps: See it in the dark theme (0%); Commit it (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -206,7 +206,6 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 
 - [x] [lesson-texts] Load lesson texts after the first page: lessons are 192 kB zipped of the 969 kB loaded first, 20 kB without their sections. Keep titles, summaries and section counts in the first load; fetch the sections with the lesson, search and editors through `ContentPort.ensure`; stay readable offline. About 20 files read whole lessons today. After the release to main
 - [x] [song-key-name] A song transposed on the key circle keeps the name chosen (G♭ major, not F♯): the Player stores semitones only (`transpose`), so the name must travel with it through the address, later movements, sharing, exports and the editor's Transpose; seen in Minuet in G on 2026-12-26. Exercises already do this (`writtenRoot` in `src/entities/exercise/model/resolve.ts`)
-- [ ] [chord-tip-edge] The chord tooltip on the score has its 1px edge by Night, as every other panel (`ChordChip.tsx`; `night.md`)
 
 ## Parked
 

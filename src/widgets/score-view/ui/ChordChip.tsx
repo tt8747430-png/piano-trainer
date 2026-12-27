@@ -34,7 +34,7 @@ export function ChordChip({
   return (
     <Tooltip>
       <TooltipTrigger render={chip} />
-      <TooltipContent className="flex-col gap-1 bg-popover p-2 text-popover-foreground elevation-menu">
+      <TooltipContent className="flex-col gap-1 bg-popover p-2 text-popover-foreground layer-shadow">
         {diagram()}
       </TooltipContent>
     </Tooltip>
