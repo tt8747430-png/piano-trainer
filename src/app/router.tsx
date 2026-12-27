@@ -10,7 +10,7 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router'
 import type { Namespace } from 'i18next'
-import { preloadWords } from '@/shared/i18n'
+import { NAMESPACES, preloadWords } from '@/shared/i18n'
 import type { Patterns, PersonalPatternsStore } from '@/entities/pattern'
 import type { Progressions } from '@/entities/progression-library'
 import type { LibraryStore } from '@/entities/library'
@@ -105,7 +105,7 @@ import { ShellLayout } from './ShellLayout'
 
 const homeScreens = () => withWords(import('@/pages/learn'), ['learn', 'music'])
 const settingsScreens = () =>
-  withWords(import('./routes/settings-screens'), ['account', 'quiz', 'music'])
+  withWords(import('./routes/settings-screens'), ['account', 'quiz', 'music', 'player'])
 const adminScreens = () => withWords(import('@/pages/admin'), ['admin', 'songs'])
 const searchScreens = () =>
   withWords(import('@/pages/search'), [
@@ -122,17 +122,33 @@ const songsScreens = () =>
 const groupsScreens = () => withWords(import('@/pages/groups'), ['songs'])
 const playerScreens = () =>
   withWords(import('./routes/player-screens'), ['player', 'music', 'piece', 'songs', 'editor'])
-const learnScreens = () => withWords(import('./routes/learn-screens'), ['learn', 'music', 'editor'])
+const learnScreens = () =>
+  withWords(import('./routes/learn-screens'), [
+    'learn',
+    'music',
+    'editor',
+    'songs',
+    'piece',
+    'player',
+    'practice',
+  ])
 const lessonEditorScreens = () =>
   withWords(import('@/pages/lesson-editor'), ['learn', 'music', 'songs', 'editor'])
 const explorerScreens = () =>
-  withWords(import('./routes/explorer-screens'), ['practice', 'music', 'player'])
+  withWords(import('./routes/explorer-screens'), ['practice', 'music', 'player', 'piece'])
 const toolScreens = () =>
   withWords(import('./routes/tool-screens'), ['practice', 'music', 'player'])
 const chordPlayerScreens = () =>
   withWords(import('@/pages/chord-player'), ['practice', 'player', 'piece', 'songs', 'music'])
 const accompanimentScreens = () =>
-  withWords(import('./routes/accompaniment-screens'), ['practice', 'music'])
+  withWords(import('./routes/accompaniment-screens'), [
+    'practice',
+    'music',
+    'player',
+    'piece',
+    'songs',
+    'editor',
+  ])
 const practiceScreens = () =>
   withWords(import('./routes/practice-screens'), ['practice', 'quiz', 'music', 'player', 'learn'])
 
@@ -1149,12 +1165,14 @@ export function createAppRouter({
         void router.loadRouteChunk(route)
       }
       void songsScreens().then(({ readyMarks }) => readyMarks())
+      void preloadWords(READER_WORDS).catch(() => undefined)
     }, WARM_AFTER_MS)
   })
   return router
 }
 
 const WARM_AFTER_MS = 1500
+const READER_WORDS = NAMESPACES.filter((words) => words !== 'admin')
 const FIRST_TAPS = [
   '/',
   '/songs',
