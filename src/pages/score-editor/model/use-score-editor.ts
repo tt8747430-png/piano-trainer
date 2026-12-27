@@ -78,7 +78,7 @@ import {
 } from '@/shared/lib/schedule'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { inPopUp, isTyping, takesKey } from '@/shared/lib/shortcuts'
-import { playedFrom, writtenTicks } from './written-ticks'
+import { playedFrom, soundingFrom, writtenTicks } from './written-ticks'
 import { keyHitOf, type KeyHit } from './keyboard'
 import { alignDynamics } from './align-dynamics'
 import { fieldOf } from './fields'
@@ -297,9 +297,10 @@ export function useScoreEditor(
       hands: audibleHands('both'),
       fromTick: looping
         ? span.from
-        : unfold
-          ? playedFrom(performance, bar.index, bar.start)
-          : bar.start,
+        : soundingFrom(
+            performance.notes,
+            unfold ? playedFrom(performance, bar.index, bar.start) : bar.start,
+          ),
       ...(looping ? { toTick: span.to } : {}),
       countIn: countdown !== 'none',
       metronome: click,
