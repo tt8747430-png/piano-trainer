@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 
-export function useReadingSection(ids: readonly string[]): string | null {
+export function useReadingSection(
+  ids: readonly string[],
+  readingLine = '-30% 0px -60% 0px',
+): string | null {
   const [reading, setReading] = useState<string | null>(null)
   const key = ids.join(' ')
   useEffect(() => {
@@ -14,13 +17,13 @@ export function useReadingSection(ids: readonly string[]): string | null {
         const first = key.split(' ').find((id) => across.has(id))
         if (first) setReading(first)
       },
-      { rootMargin: '-30% 0px -60% 0px' },
+      { rootMargin: readingLine },
     )
     for (const id of key.split(' ')) {
       const element = document.getElementById(id)
       if (element) observer.observe(element)
     }
     return () => observer.disconnect()
-  }, [key])
+  }, [key, readingLine])
   return reading
 }

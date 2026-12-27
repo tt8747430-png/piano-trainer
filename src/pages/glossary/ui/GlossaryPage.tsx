@@ -1,12 +1,54 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { useLocale } from '@/shared/i18n'
-import { unbroken } from '@/shared/lib'
+import { cn, unbroken, useReadingSection } from '@/shared/lib'
 import { BackButton, ScreenHeader, SearchField } from '@/shared/ui'
 import { glossaryLetters } from '../model/glossary'
 
 const letterId = (letter: string) => `letter-${letter}`
+
+const UNDER_THE_LETTERS = '-20% 0px -70% 0px'
+
+function LetterStrip({ letters }: { letters: readonly string[] }) {
+  const { t } = useTranslation('learn')
+  const strip = useRef<HTMLElement>(null)
+  const reading = useReadingSection(letters.map(letterId), UNDER_THE_LETTERS)
+  useEffect(() => {
+    const nav = strip.current
+    const link = nav?.querySelector('[aria-current]')
+    if (!nav || !link) return
+    const frame = nav.getBoundingClientRect()
+    const box = link.getBoundingClientRect()
+    if (box.left < frame.left || box.right > frame.right)
+      nav.scrollLeft += box.left + box.width / 2 - frame.left - frame.width / 2
+    if (box.top < frame.top || box.bottom > frame.bottom)
+      nav.scrollTop += box.top + box.height / 2 - frame.top - frame.height / 2
+  }, [reading])
+  return (
+    <nav
+      ref={strip}
+      aria-label={t('glossary.letters')}
+      className="sticky top-screen-bar z-dock -mx-gutter flex overflow-x-auto bg-background/90 px-gutter py-2 backdrop-blur [scrollbar-width:none] lg:order-2 lg:mx-0 lg:h-fit lg:max-h-[calc(100dvh-11rem)] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:px-0 lg:top-24"
+    >
+      {letters.map((letter) => (
+        <a
+          key={letter}
+          href={`#${letterId(letter)}`}
+          aria-current={reading === letterId(letter) ? 'location' : undefined}
+          className={cn(
+            'grid size-11 shrink-0 lg:size-10 lg:min-h-6 lg:shrink place-items-center rounded-pill font-display text-lg font-semibold',
+            reading === letterId(letter)
+              ? 'bg-foreground text-background'
+              : 'text-muted-foreground hover:bg-muted',
+          )}
+        >
+          {letter}
+        </a>
+      ))}
+    </nav>
+  )
+}
 
 export function GlossaryPage() {
   const { t } = useTranslation('learn')
@@ -29,20 +71,7 @@ export function GlossaryPage() {
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 lg:grid-cols-[minmax(0,1fr)_2.5rem]">
           {query.trim() === '' ? (
-            <nav
-              aria-label={t('glossary.letters')}
-              className="sticky top-screen-bar z-dock -mx-gutter flex overflow-x-auto bg-background/90 px-gutter py-2 backdrop-blur [scroll-target-group:auto] [scrollbar-width:none] lg:order-2 lg:mx-0 lg:h-fit lg:max-h-[calc(100dvh-11rem)] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:px-0 lg:top-24"
-            >
-              {letters.map(({ letter }) => (
-                <a
-                  key={letter}
-                  href={`#${letterId(letter)}`}
-                  className="grid size-11 shrink-0 lg:size-10 lg:min-h-6 lg:shrink place-items-center rounded-pill font-display text-lg font-semibold text-muted-foreground hover:bg-muted [&:target-current]:bg-foreground [&:target-current]:text-background"
-                >
-                  {letter}
-                </a>
-              ))}
-            </nav>
+            <LetterStrip letters={letters.map(({ letter }) => letter)} />
           ) : null}
           <div className="flex flex-col">
             {letters.map(({ letter, terms }) => (
@@ -51,7 +80,10 @@ export function GlossaryPage() {
                 id={letterId(letter)}
                 tabIndex={-1}
                 aria-labelledby={`${letterId(letter)}-heading`}
-                className="scroll-mt-16 outline-none"
+                className={cn(
+                  'scroll-mt-16 outline-none',
+                  query.trim() === '' && 'last:min-h-[75dvh]',
+                )}
               >
                 <h2
                   id={`${letterId(letter)}-heading`}

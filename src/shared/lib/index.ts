@@ -218,3 +218,4 @@ export { SearchPaletteContext, useSearchPalette, type SearchPaletteControl } fro
 export { readProgression, tonicMinor, typedSearch } from './typed-progression'
 export { unbroken } from './unbroken'
 export { createVisitMemory, forgetVisits } from './visit-memory'
+export { useReadingSection } from './use-reading-section'

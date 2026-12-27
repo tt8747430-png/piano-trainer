@@ -12,13 +12,12 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { cn, useReadingSection } from '@/shared/lib'
 import { questionAnswers } from '../model/lesson-question'
 import { Glossed, glossedTexts } from './glossary-words-context'
 import { LessonBlock, StyledBlock } from './LessonBlock'
 import { SectionHeading, Takeaway } from './SectionParts'
 import { QuestionBlock } from './QuestionBlock'
-import { useReadingSection } from './use-reading-section'
 import {
   ButtonLink,
   FloatingActions,
