@@ -1,3 +1,4 @@
+import { useLocation } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
@@ -54,6 +55,7 @@ export function GlossaryPage() {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const [query, setQuery] = useState('')
+  const opened = useLocation({ select: ({ hash }) => hash })
   const letters = glossaryLetters(documentOf('glossary').sections, locale, query)
   return (
     <div className="flex flex-col gap-4 pb-24">
@@ -96,7 +98,10 @@ export function GlossaryPage() {
                     <div
                       key={term.id}
                       id={term.id}
-                      className="grid scroll-mt-20 grid-cols-[minmax(0,1fr)] gap-1 border-b border-(--hairline) py-4 target:bg-muted/60 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6"
+                      className={cn(
+                        'grid scroll-mt-20 grid-cols-[minmax(0,1fr)] gap-1 border-b border-(--hairline) py-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6',
+                        term.id === opened && '-mx-3 bg-muted/60 px-3',
+                      )}
                     >
                       <dt className="flex min-w-0 flex-col">
                         <span className="font-display text-xl font-semibold text-balance wrap-break-word hyphens-long-words">
