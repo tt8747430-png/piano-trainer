@@ -289,7 +289,9 @@ export function viewRefs(music: LaidOut, voices: VoicesShown = {}): readonly Lay
     const staves = playerStaves(player)
     const each = staves.flatMap((staff) => [
       ...(alone && staves.length > 1 ? [staffRef(staff)] : []),
-      ...(voices[staff] ?? []).map((voice) => staffRef(staff, voice)),
+      ...(alone || isSingleStaff(staff) ? (voices[staff] ?? []) : []).map((voice) =>
+        staffRef(staff, voice),
+      ),
     ])
     return alone ? each : [partRef(player.id), ...each]
   })

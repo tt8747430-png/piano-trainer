@@ -58,6 +58,8 @@ describe('one voice alone', () => {
       'part:staff1',
     ])
     expect(viewRefs(cast('Melody'))).toEqual(['score'])
+    const sung = { ...cast('Women', 'Men'), leadSheet: false }
+    expect(viewRefs(sung, { treble: [1, 2] }).filter((ref) => ref.startsWith('staff:'))).toEqual([])
   })
 
   it('shows only that voice on its staff', () => {
