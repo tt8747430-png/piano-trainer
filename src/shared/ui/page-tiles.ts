@@ -2,6 +2,7 @@ import {
   AudioWaveform,
   Disc3,
   Gauge,
+  BookA,
   BookOpenText,
   CircleDot,
   Dumbbell,
@@ -46,4 +47,5 @@ export const PAGE_TILES = {
   circleOfFifths: { icon: Disc3, paint: 'plain', picture: PAGE_PICTURES.circle },
   tuner: { icon: Gauge, paint: 'plain', picture: PAGE_PICTURES.needle },
   playlist: { icon: Folder, paint: 'yellow' },
+  glossary: { icon: BookA, paint: 'lilac' },
 } as const satisfies Readonly<Record<string, Tile>>

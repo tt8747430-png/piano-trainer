@@ -102,6 +102,8 @@ export function targetLink(target: IndexTarget): { readonly link: Up; readonly t
         }),
         tile: PAGE_TILES.patterns,
       }
+    case 'term':
+      return { link: opens({ to: '/glossary', hash: target.term }), tile: PAGE_TILES.glossary }
     case 'setting':
       return { link: opens({ to: target.setting?.to ?? target.page.to }), tile: target.page }
     case 'exercise':

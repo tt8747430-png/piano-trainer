@@ -1,6 +1,7 @@
 import { allExercises, type ExerciseId } from '@/entities/exercise'
 import type { SearchedPage, SettingEntry, SettingText } from '@/features/find-settings'
 import type { Course } from '@/entities/course'
+import type { DocumentSection } from '@/entities/document'
 import { lessonPlace } from '@/entities/lesson'
 import type { CollectionId } from '@/entities/library'
 import type { Lesson } from '@/entities/lesson'
@@ -52,6 +53,7 @@ const INDEX_KINDS = [
   'progressions',
   'patterns',
   'exercises',
+  'terms',
   'settings',
 ] as const
 export type IndexKind = (typeof INDEX_KINDS)[number]
@@ -76,6 +78,7 @@ export type IndexTarget =
   | { readonly opens: 'progression'; readonly id: string }
   | { readonly opens: 'pattern'; readonly pattern: string }
   | { readonly opens: 'exercise'; readonly exercise: ExerciseId }
+  | { readonly opens: 'term'; readonly term: string }
   | { readonly opens: 'setting'; readonly page: SearchedPage; readonly setting?: SettingEntry }
   | { readonly opens: 'typed-line'; readonly key: KeyParam; readonly p: string }
 
@@ -126,6 +129,7 @@ export interface IndexSources {
   readonly progressions: readonly Progression[]
   readonly lessons: readonly Lesson[]
   readonly courses: readonly Course[]
+  readonly glossary: readonly DocumentSection[]
   readonly settings: readonly SearchedPage[]
 }
 
@@ -141,6 +145,19 @@ const named = (text: LocalText, locale: Locale) => ({
   words: [text.en, text.ru],
 })
 
+export const termEntries = (
+  sections: readonly DocumentSection[],
+  locale: Locale,
+): readonly IndexEntry[] =>
+  sections.map((section) => ({
+    id: `terms:${section.id}`,
+    kind: 'terms',
+    ...named(section.heading, locale),
+    ...(section.text ? { detail: localText(section.text, locale) } : {}),
+    detailShownOnly: true,
+    target: { opens: 'term', term: section.id },
+  }))
+
 export function indexEntries({
   locale,
   names,
@@ -151,6 +168,7 @@ export function indexEntries({
   progressions,
   lessons,
   courses,
+  glossary,
   settings,
 }: IndexSources): IndexEntry[] {
   return [
@@ -309,6 +327,7 @@ export function indexEntries({
       detail: localText(exercise.trains, locale),
       target: { opens: 'exercise', exercise: exercise.id },
     })),
+    ...termEntries(glossary, locale),
   ]
 }
 

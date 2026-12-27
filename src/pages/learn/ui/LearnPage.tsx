@@ -1,8 +1,7 @@
 import { Link } from '@tanstack/react-router'
-import { BookA } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Group, NewMenu, Row, ScreenHeader } from '@/shared/ui'
+import { Group, NewMenu, PAGE_TILES, Row, ScreenHeader } from '@/shared/ui'
 import { PlaceActions } from '@/widgets/app-nav'
 import { ContinueAction } from '@/widgets/item-head'
 import {
@@ -40,8 +39,8 @@ export function LearnPage() {
             as="link"
             title={t('glossary.title')}
             detail={t('glossary.detail')}
-            icon={BookA}
-            paint="lilac"
+            icon={PAGE_TILES.glossary.icon}
+            paint={PAGE_TILES.glossary.paint}
             render={<Link to="/glossary" />}
           />
         </Group>

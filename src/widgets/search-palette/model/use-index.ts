@@ -3,6 +3,7 @@ import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { archivedSongs, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import { useCourses } from '@/entities/course'
+import { glossarySections } from '@/entities/document'
 import { useLessons } from '@/entities/lesson'
 import { usePatterns } from '@/entities/pattern'
 import { useProgressions } from '@/entities/progression-library'
@@ -101,6 +102,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         progressions,
         lessons,
         courses,
+        glossary: glossarySections(),
         settings: settingsOpenTo({ signedIn, touch: hasTouch() }),
       }),
     [

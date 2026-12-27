@@ -90,6 +90,8 @@ function pictureOf(target: IndexTarget): ReactNode {
       return pageTile('progressions')
     case 'pattern':
       return pageTile('accompaniment')
+    case 'term':
+      return <TileMark large icon={PAGE_TILES.glossary.icon} paint={PAGE_TILES.glossary.paint} />
     case 'setting':
       return <TileMark large icon={target.page.icon} paint={target.page.paint} />
     case 'exercise':
