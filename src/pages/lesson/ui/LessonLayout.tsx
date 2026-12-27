@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { Settings } from 'lucide-react'
 import { type ReactElement, type ReactNode } from 'react'
@@ -6,10 +7,9 @@ import type { Lesson } from '@/entities/lesson'
 import type { StepId } from '@/entities/step'
 import { selectIsLearned, useProgress, useProgressStoreApi } from '@/entities/progress'
 import { markLearned, unmarkLearned, recordSectionRead } from '@/features/progress'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { unbroken, useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
-import { RoundButton, sayUndo } from '@piano/ui'
-import { ScreenHeader, type EditAction, PageName } from '@/shared/ui'
+import { RoundButton, sayUndo, ScreenHeader, type EditAction, PageName } from '@piano/ui'
 import { LessonView, type UpLink } from '@/widgets/document'
 
 interface WayLink {

@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -38,10 +39,18 @@ import {
   useRemoveStaff,
 } from '@/features/edit-score'
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
-import { BackButton, PhonePage } from '@/shared/ui'
-import { Group, type MenuAction, type MenuItem, RailPanel, Row, sayUndo } from '@piano/ui'
+import {
+  Group,
+  type MenuAction,
+  type MenuItem,
+  RailPanel,
+  Row,
+  sayUndo,
+  BackButton,
+  PhonePage,
+} from '@piano/ui'
 import { StaffList, type StaffGroupHead, type StaffRow } from './StaffList'
 import { useEditorStaves } from './use-editor-staves'
 import { MovementsList } from './MovementsList'

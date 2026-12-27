@@ -1,5 +1,5 @@
+import { followDrag } from '@piano/ui/lib'
 import { use } from 'react'
-import { followDrag } from '@/shared/lib'
 import { LongPressOver } from './long-press-over'
 
 const STARTED = 4

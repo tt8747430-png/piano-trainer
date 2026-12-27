@@ -1,10 +1,10 @@
+import { useSameWhileEqual } from '@piano/ui'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { noteStaff, useStaffNames, useStaffTitle, type StaffName } from '@/entities/piece'
 import { NOTE_VOICES, type Clef, type NoteVoice, type OtherVoice } from '@piano/music'
 import type { NoteHand } from '@piano/music/arrangement'
 import { singleStaff, type StaffId } from '@piano/music/notation'
-import { useSameWhileEqual } from '@/shared/ui'
 import type { TrackId } from '../staves'
 
 const withVoices = (

@@ -1,3 +1,4 @@
+import { useTextScale } from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
 import {
   Fragment,
@@ -25,8 +26,8 @@ import {
   nearestInBar,
   noteDropTarget,
 } from '@/features/edit-score'
-import { cn, doneTick, GRIP_HOOK, stepTick } from '@piano/ui/lib'
-import { hasFinePointer, zoomOf } from '@/shared/lib'
+import { cn, doneTick, GRIP_HOOK, stepTick, zoomOf } from '@piano/ui/lib'
+import { hasFinePointer } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
   printedBarNumber,
@@ -71,8 +72,7 @@ import {
   xAtTick,
   type ScoreLayout,
   type SheetPoint,
-} from '@/shared/ui/score'
-import { useTextScale } from '@/shared/ui'
+} from '@piano/ui/score'
 import {
   layerAt,
   layerOfNote,

@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { scaleKindName, scaleNameAfterRoot, type ScaleKind, type SpelledNote } from '@piano/music'
-import { useLocale } from './use-locale'
-import { useTonicName } from './use-tonic-name'
+import { useLocale } from '@piano/ui/lib'
+import { useTonicName } from '@piano/ui/lib'
 
 export function useScaleName(): (root: SpelledNote, kind: ScaleKind) => string {
   const { t } = useTranslation('music')

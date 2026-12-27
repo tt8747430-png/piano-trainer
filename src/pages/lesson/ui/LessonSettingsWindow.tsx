@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,11 +17,19 @@ import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
 import { ITEM_NAME_MAX } from '@/entities/course'
 import { DraftPublishing, useContentRemoval, useLessonDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { DeleteGroup, ItemRows, SettingsWindow } from '@/shared/ui'
-import { Group, Row, say, sayUndo, ThingHead } from '@piano/ui'
+import {
+  Group,
+  Row,
+  say,
+  sayUndo,
+  ThingHead,
+  DeleteGroup,
+  ItemRows,
+  SettingsWindow,
+} from '@piano/ui'
 import { InCoursesRow, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 import { LessonMark } from './LessonMark'

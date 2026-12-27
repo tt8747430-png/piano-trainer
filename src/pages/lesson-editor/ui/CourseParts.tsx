@@ -1,8 +1,8 @@
+import type { Locale, LocalText } from '@piano/ui/lib'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFixedT, type Locale, type LocalText } from '@/shared/i18n'
-import { AddRow, RowGroups, type AddGroup, type DocRow } from '@piano/ui'
-import { DocText } from '@/shared/ui'
+import { useFixedT } from '@/shared/i18n'
+import { AddRow, RowGroups, type AddGroup, type DocRow, DocText } from '@piano/ui'
 
 export function CourseParts({
   locale,

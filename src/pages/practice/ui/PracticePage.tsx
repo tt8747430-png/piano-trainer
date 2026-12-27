@@ -1,22 +1,21 @@
+import { useLocale } from '@piano/ui/lib'
+import { type Tile, usePitchName } from '@piano/ui/music'
+import {
+  PRACTICE_GROUPS,
+  PRACTICE_PAGES,
+  type PracticePageId,
+  usePageWords,
+} from '@/shared/practice-pages'
 import { Link } from '@tanstack/react-router'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { exerciseShelves, exercisesOnShelf, shelfTile } from '@/entities/exercise'
 import { selectMetronome, selectTuner, useSettings } from '@/entities/settings'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { useFold } from '@/features/preferences'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { midi } from '@piano/music'
-import { Group, Row } from '@piano/ui'
-import {
-  PRACTICE_GROUPS,
-  PRACTICE_PAGES,
-  type PracticePageId,
-  ScreenHeader,
-  type Tile,
-  usePageWords,
-  usePitchName,
-} from '@/shared/ui'
+import { Group, Row, ScreenHeader } from '@piano/ui'
 import { PlaceActions } from '@/widgets/app-nav'
 import { PageCard } from './PageCard'
 

@@ -1,3 +1,4 @@
+import { LazyScoreView } from '@piano/ui/music'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -5,7 +6,6 @@ import { printedSymbol, type ChordFingers, type PlacedChord } from '@piano/music
 import { notate } from '@piano/music/notation'
 import { chordBars } from '@/shared/lib/schedule'
 import { useMediaQuery } from '@piano/ui/lib'
-import { LazyScoreView } from '@/shared/ui'
 import { elementIn, elementsIn, LAPTOP } from '@piano/ui/lib'
 
 const LAPTOP_UNIT = 1.75

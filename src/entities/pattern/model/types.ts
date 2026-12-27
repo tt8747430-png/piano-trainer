@@ -1,5 +1,4 @@
-import type { LocalText } from '@/shared/i18n'
-import { isOneOf } from '@/shared/lib'
+import { isOneOf, type LocalText } from '@piano/ui/lib'
 import {
   parseFigure,
   type EventFigure,

@@ -4,10 +4,8 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CoverTile, usePlaylistName, type ShelvedEntry, PieceMark } from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
-import { useLocale } from '@/shared/i18n'
-import { cn, LAPTOP, queryMatcher, useMediaQuery } from '@piano/ui/lib'
+import { cn, LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { daySaid, flipped, useNow, useSetSearch, type QueryView } from '@/shared/lib'
-import { BackButton, ScreenHeader } from '@/shared/ui'
 import {
   CheckMark,
   MoreMenu,
@@ -18,6 +16,8 @@ import {
   SelectDock,
   useSelectMode,
   type MenuAction,
+  BackButton,
+  ScreenHeader,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { useEntryFace, PLACE_COLUMN, PlaceBar } from '@/widgets/collection'

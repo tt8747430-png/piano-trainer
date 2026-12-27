@@ -1,10 +1,11 @@
+import { useLocale } from '@piano/ui/lib'
+import { BackButton, ScreenHeader, PageName } from '@piano/ui'
 import { useParams, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useCan } from '@/entities/library'
 import { journeyById, type Journey } from '@/entities/lesson'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { useSetSearch } from '@/shared/lib'
-import { BackButton, ScreenHeader, PageName } from '@/shared/ui'
 import { LevelEditor, LevelLessons, type LearnEdit } from '@/widgets/collection'
 
 export function LevelPage() {

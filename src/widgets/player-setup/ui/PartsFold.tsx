@@ -1,3 +1,4 @@
+import { SoloIcon } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { Eye, EyeOff, Piano } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +14,6 @@ import {
 } from '@/features/playback'
 import { cn } from '@piano/ui/lib'
 import { Group, Row } from '@piano/ui'
-import { SoloIcon } from '@/shared/ui'
 import { PartRows } from './PartRows'
 import { PartGlyph, PartToggle } from './PartControls'
 

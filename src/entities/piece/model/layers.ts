@@ -1,4 +1,4 @@
-import { isOneOf } from '@/shared/lib'
+import { isOneOf } from '@piano/ui/lib'
 import { isSingleStaff, type SingleStaff, type StaffId } from '@piano/music/notation'
 import { HAND_IDS, type HandId } from './parse-hands'
 

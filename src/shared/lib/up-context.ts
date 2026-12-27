@@ -1,11 +1,8 @@
 import type { RouterHistory, ValidateNavigateOptions } from '@tanstack/react-router'
-import { createContext } from 'react'
 
 export type Up = ValidateNavigateOptions
 
 export type FindUp = () => Up | null | Promise<Up | null>
-
-export const UpContext = createContext<FindUp>(() => ({ to: '/' }))
 
 const seen = new WeakMap<RouterHistory, Map<number, string | null>>()
 

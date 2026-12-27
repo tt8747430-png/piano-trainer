@@ -1,6 +1,6 @@
+import { RaisedSymbol } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import type { DiagramChord } from '@/features/playback'
-import { RaisedSymbol } from '@/shared/ui'
 import { ChordDiagram } from './ChordDiagram'
 
 export function PrintedDiagrams({ chords }: { chords: readonly DiagramChord[] }) {

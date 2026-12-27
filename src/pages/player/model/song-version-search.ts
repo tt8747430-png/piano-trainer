@@ -1,6 +1,6 @@
+import { isOneOf } from '@piano/ui/lib'
 import { isLeftFigureId, isPatternChoice, isRightFigureId } from '@/entities/pattern'
 import { isHarmonyId, type VersionParams, SONG_VERSIONS } from '@/entities/piece'
-import { isOneOf } from '@/shared/lib'
 import { CHORD_SIZES, isInversion } from '@piano/music'
 import type { PlayerSearch } from './player-search'
 

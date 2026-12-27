@@ -1,7 +1,7 @@
+import { useCanvasReveal } from '@piano/ui/music'
 import { use, useEffect, useRef } from 'react'
 import { type Layer } from '@/entities/piece'
 import type { Tick } from '@piano/music'
-import { useCanvasReveal } from '@/shared/ui'
 import {
   caretLine,
   marginOf,
@@ -9,7 +9,7 @@ import {
   turnedTo,
   type ScoreLayout,
   type Span,
-} from '@/shared/ui/score'
+} from '@piano/ui/score'
 import { CaretShown } from '../model/caret-shown'
 import { staffOfLayer } from '../model/system-music'
 import { uprightScrollerOf } from '../model/upright-scroller'

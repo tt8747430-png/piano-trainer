@@ -1,9 +1,9 @@
+import { LeadSymbol, MiniKeys } from '@piano/ui/music'
 import { useId } from 'react'
 import { cn } from '@piano/ui/lib'
 import { printedSymbol, type PlacedScaleChord } from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { LeadSymbol, MiniKeys } from '@/shared/ui'
 
 const idOf = (placed: PlacedScaleChord) =>
   `${placed.chord.degree} ${placed.symbol} ${placed.tones.map((tone) => tone.midi).join('-')}`

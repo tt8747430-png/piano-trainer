@@ -1,21 +1,20 @@
+import { useNoteSpelling } from '@piano/ui/lib'
+import { PitchPicker, usePlayKey, usualName } from '@piano/ui/music'
 import { ListVideo } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectIntervals, useSettings } from '@/entities/settings'
 import { ScreenKeyboard, intervalExample, writesInterval } from '@/features/playback'
-import { useNoteSpelling } from '@/shared/i18n'
 import { keysAround, noteFromParam, noteParam, pitchClassOf } from '@piano/music'
 import { notate } from '@piano/music/notation'
 import { usePlayback } from '@/shared/lib/services'
-import { ActionMenu, FloatingActions } from '@piano/ui'
 import {
+  ActionMenu,
+  FloatingActions,
   FloatingPiece,
   FloatingPieces,
   FloatingPlaySplit,
-  PitchPicker,
-  usePlayKey,
-  usualName,
-} from '@/shared/ui'
+} from '@piano/ui'
 import { ROW_INTERVALS, everyInterval, oneInterval, type RowInterval } from '../model/interval-rows'
 import { intervalMusic } from '../model/interval-music'
 import { INTERVAL_PLAY_WAYS, type IntervalView } from '../model/interval-view'

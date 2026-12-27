@@ -1,8 +1,9 @@
+import { useTonicName } from '@piano/ui/lib'
+import { NotePicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { useScaleKindName, useScaleNameAfterRoot, useTonicName } from '@/shared/i18n'
+import { useScaleKindName, useScaleNameAfterRoot } from '@/shared/i18n'
 import { noteFromParam, noteParam, SCALE_FAMILIES, scaleKindsIn } from '@piano/music'
 import { Picker } from '@piano/ui'
-import { NotePicker } from '@/shared/ui'
 import type { ScaleView } from '../model/scale-view'
 
 const LONG_WORD = 10

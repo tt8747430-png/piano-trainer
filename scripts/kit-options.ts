@@ -30,7 +30,7 @@ const FORMAT =
 
 export function kitOptions(root: string): Record<string, KitPart> {
   const kit = `${root}packages/ui/src/`
-  const music = `${root}src/shared/ui/`
+  const music = `${kit}music/`
   const entries = [
     `${kit}index.ts`,
     ...readdirSync(`${kit}primitives`).map((file) => `${kit}primitives/${file}`),
@@ -46,7 +46,7 @@ export function kitOptions(root: string): Record<string, KitPart> {
   const ours = (symbol: ts.Symbol) =>
     symbol.declarations?.some(({ parent }) => {
       const { fileName } = parent.getSourceFile()
-      return fileName.startsWith(kit) || fileName.startsWith(music)
+      return fileName.startsWith(kit)
     }) ?? false
 
   function typeOf(symbol: ts.Symbol, at: ts.Node): string {
@@ -121,7 +121,7 @@ export function kitOptions(root: string): Record<string, KitPart> {
   }
 
   const fromOf = (file: string) => {
-    if (file.startsWith(music)) return '@/shared/ui'
+    if (file.startsWith(music)) return '@piano/ui/music'
     const primitive = /primitives\/(.+)\.tsx?$/.exec(file)?.[1]
     return primitive ? `@piano/ui/primitives/${primitive}` : '@piano/ui'
   }

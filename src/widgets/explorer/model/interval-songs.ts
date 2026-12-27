@@ -1,4 +1,4 @@
-import type { Locale } from '@/shared/i18n'
+import type { Locale } from '@piano/ui/lib'
 import type { INTERVAL_GROUPS } from '@piano/music'
 import type { RowInterval } from './interval-rows'
 

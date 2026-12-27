@@ -1,6 +1,6 @@
+import { PositionField } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { followsInversion, usePatternsRepository } from '@/entities/pattern'
-import { PositionField } from '@/shared/ui'
 import { useSetup } from './setup-context'
 
 const NOTES = 4

@@ -1,4 +1,5 @@
-import { type CoverLook } from '@/shared/ui'
+import { useLocale } from '@piano/ui/lib'
+import type { CoverLook } from '@piano/ui/music'
 import { Choice, NewSheet, SheetPart } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -15,7 +16,7 @@ import {
 } from '@/entities/course'
 import { useLessonMaking } from '@/entities/lesson'
 import { LookFields } from '@/features/manage-items'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 
 export type LearnItemKind = 'lesson' | 'course'
 const NO_COURSE = 'none'

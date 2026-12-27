@@ -1,3 +1,4 @@
+import { usePitchName } from '@piano/ui/music'
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HandedNote, Take } from '@/entities/take'
@@ -13,7 +14,6 @@ import {
 } from '@piano/music'
 import { barIndexAt, rollOf } from './roll'
 import { RollPlayhead } from './RollPlayhead'
-import { usePitchName } from '@/shared/ui'
 
 const BAR = 100
 const LANE = 8

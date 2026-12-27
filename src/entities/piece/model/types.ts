@@ -1,8 +1,8 @@
-import type { CoverLook } from '@/shared/ui'
+import type { LocalText } from '@piano/ui/lib'
+import type { CoverLook } from '@piano/ui/music'
 import type { PlaybackOptions } from '@piano/music/arrangement'
 
 import type { PatternId } from '@/entities/pattern/@x/piece'
-import type { LocalText } from '@/shared/i18n'
 import {
   parseKey,
   type ChordSize,

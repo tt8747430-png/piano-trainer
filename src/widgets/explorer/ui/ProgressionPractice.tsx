@@ -1,6 +1,6 @@
+import { useKeyName } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { useKeyName } from '@/shared/i18n'
 import { numeralChord, parseNumerals, printedChord, type Key, type KeyWalk } from '@piano/music'
 import { Group, PlayTile, Row } from '@piano/ui'
 import type { InPlayer } from '../model/progressions-view'

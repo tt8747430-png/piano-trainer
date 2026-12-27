@@ -1,6 +1,6 @@
+import { PAGE_PICTURES, type Tile } from '@piano/ui/music'
 import { BookOpen, Hand, type LucideIcon } from 'lucide-react'
 import type { Group } from '@/entities/group/@x/exercise'
-import { PAGE_PICTURES, type Tile } from '@/shared/ui'
 import { type Paint } from '@piano/ui'
 
 const SHELF_ICON: Readonly<Record<NonNullable<Group['icon']>, LucideIcon>> = {

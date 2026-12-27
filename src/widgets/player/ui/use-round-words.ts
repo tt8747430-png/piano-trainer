@@ -1,3 +1,5 @@
+import { useKeyName, useNoteSpelling, useTonicName } from '@piano/ui/lib'
+import { INVERSION_NAMES, useOctaveShift } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import {
   CADENCES,
@@ -7,14 +9,7 @@ import {
   type ChoiceQuestion,
   type Question,
 } from '@/features/trainer'
-import {
-  useKeyName,
-  useNoteSpelling,
-  useScaleName,
-  useQualityName,
-  useScaleKindName,
-  useTonicName,
-} from '@/shared/i18n'
+import { useScaleName, useQualityName, useScaleKindName } from '@/shared/i18n'
 import {
   CHORD_QUALITIES,
   INTERVAL_GROUPS,
@@ -27,7 +22,6 @@ import {
   type SpelledNote,
   writtenOctave,
 } from '@piano/music'
-import { INVERSION_NAMES, useOctaveShift } from '@/shared/ui'
 import { unbroken, wholeName } from '../model/whole-name'
 
 const STEPS = ['1', '2', '3', '4'] as const

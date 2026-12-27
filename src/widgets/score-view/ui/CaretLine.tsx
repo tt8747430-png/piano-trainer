@@ -1,3 +1,4 @@
+import { usePitchName } from '@piano/ui/music'
 import { useCaretPage } from '../model/use-caret-page'
 import { useTranslation } from 'react-i18next'
 import {
@@ -9,7 +10,6 @@ import {
   useScoreEditorContext,
   useStaffHeads,
 } from '@/features/edit-score'
-import { usePitchName } from '@/shared/ui'
 import { useValueWord } from '@/features/edit-score'
 
 export function CaretLine({ shown = false }: { shown?: boolean }) {

@@ -1,9 +1,9 @@
+import { MiniKeys } from '@piano/ui/music'
 import { Play } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 import { FilterChips, MakeSheet, PickerList, RoundButton, say, Stepper } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { midi } from '@piano/music'
-import { MiniKeys } from '@/shared/ui'
 import { codeOf, written } from './code-of'
 
 const BUTTON = "import { Button } from '@piano/ui/primitives/button'"

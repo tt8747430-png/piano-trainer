@@ -1,14 +1,14 @@
+import { BreathMarkIcon } from '@piano/ui/music'
 import { Check, Circle, Eraser } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/entities/piece'
 import type { StaffId } from '@piano/music/notation'
-import { BreathMarkIcon } from '@/shared/ui'
 import { Choice, Toolbar } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Input } from '@piano/ui/primitives/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
-import { SmuflGlyph } from '@/shared/ui/smufl'
+import { SmuflGlyph } from '@piano/ui/smufl'
 
 const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
 const FINGERS = [1, 2, 3, 4, 5] as const

@@ -1,5 +1,5 @@
+import type { ShownKeys } from '@piano/ui/music'
 import { useState } from 'react'
-import type { ShownKeys } from '@/shared/ui'
 
 export function useShownKeys(
   context: string,

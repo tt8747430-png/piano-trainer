@@ -1,5 +1,6 @@
+import { isOneOf } from '@piano/ui/lib'
 import type { StoreApi } from 'zustand/vanilla'
-import { createSavedStore, isOneOf, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
+import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { NOTICE_KINDS, NOTICES_KEPT, type Notice, type NoticeKind } from './types'
 
 export const NOTIFICATIONS_STORAGE_KEY = 'pt-notifications'

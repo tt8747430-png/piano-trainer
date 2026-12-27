@@ -1,7 +1,7 @@
+import { useLocale } from '@piano/ui/lib'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { asChartPiece, entryTitles, isDegreePiece, type Piece } from '@/entities/piece'
-import { useLocale } from '@/shared/i18n'
 import { WrittenMusic } from './WrittenMusic'
 
 const OPENING_BARS = 8

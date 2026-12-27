@@ -1,7 +1,6 @@
 import { WandSparkles } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@/shared/i18n'
 import { chordSuggestions, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { chordAt, chordWrittenAt } from '@/entities/piece'
 import {
@@ -14,7 +13,7 @@ import {
   rootsInCapitals,
   type Chord,
 } from '@piano/music'
-import { cn } from '@piano/ui/lib'
+import { cn, useNoteSpelling } from '@piano/ui/lib'
 import { builderOf } from '../model/chord-builder'
 import { useFieldText } from '../model/use-field-text'
 import { ChordBuilder } from './ChordBuilder'

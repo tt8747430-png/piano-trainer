@@ -1,6 +1,5 @@
 import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useListFormat } from '@/shared/i18n'
 import {
   barNumber,
   undoSteps,
@@ -15,7 +14,7 @@ import {
   useScoreEditorContext,
   useCommandView,
 } from '@/features/edit-score'
-import { cn, SLOT_HOOK } from '@piano/ui/lib'
+import { cn, SLOT_HOOK, useListFormat } from '@piano/ui/lib'
 import { useLongPress } from '@/shared/lib'
 import { knownParagraphs } from '@piano/music/notation'
 import { keysSaid, useShortcuts } from '@piano/ui/lib'

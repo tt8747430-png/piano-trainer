@@ -1,6 +1,8 @@
+import { useNoteSpelling } from '@piano/ui/lib'
+import { HandsPicture, usePlayKey } from '@piano/ui/music'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useScaleName, useNoteSpelling } from '@/shared/i18n'
+import { useScaleName } from '@/shared/i18n'
 import { selectScaleStaff, useSettings } from '@/entities/settings'
 import { ScreenKeyboard, ScaleChordGrid } from '@/features/playback'
 import {
@@ -27,14 +29,10 @@ import {
   Sheet,
   SheetContent,
   Stepper,
-} from '@piano/ui'
-import {
   FloatingPiece,
   FloatingPieces,
   FloatingPlaySplit,
-  HandsPicture,
-  usePlayKey,
-} from '@/shared/ui'
+} from '@piano/ui'
 import { keyOfScale } from '../model/scale-key'
 import { runStaff } from '../model/run-staff'
 import { runShown, scaleRunOf } from '../model/scale-run'

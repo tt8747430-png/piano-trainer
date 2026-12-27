@@ -1,6 +1,6 @@
 import { contentOfKind, perContentRevision } from '@/shared/api/content'
 import { groupName, groupsOf, isGroupIn, type Group } from '@/entities/group/@x/exercise'
-import type { LocalText } from '@/shared/i18n/local-text'
+import type { LocalText } from '@piano/ui/lib'
 import { inContentOrder } from '@/shared/lib'
 import type { HanonFigure, HanonNumber } from '@/shared/lib/exercise'
 import { parseExercise, type Exercise } from './exercise-schema'

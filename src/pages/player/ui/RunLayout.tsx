@@ -1,3 +1,4 @@
+import { CountInBeat, type KeyMark, nameMark } from '@piano/ui/music'
 import { useLocation } from '@tanstack/react-router'
 import { SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
@@ -7,7 +8,6 @@ import { cn, LAPTOP, LOW_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { midi, type KeyRange, type Midi } from '@piano/music'
-import { CountInBeat, type KeyMark, nameMark, ScreenHeader } from '@/shared/ui'
 import {
   Docked,
   Group,
@@ -18,6 +18,7 @@ import {
   Sheet,
   SheetContent,
   Stepper,
+  ScreenHeader,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import {

@@ -1,8 +1,9 @@
+import { useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { exercisesIn, type Exercise } from '@/entities/exercise'
 import { jamPool } from '@/features/jam'
-import { localText, useLocale, useNoteSpelling } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import {
   keyParam,
   noteParam,

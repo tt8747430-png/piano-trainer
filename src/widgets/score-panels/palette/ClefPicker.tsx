@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { isHandLayer, type NoteLayer } from '@/entities/piece'
 import { CLEF_FORMS, CLEFS, type Clef, type ClefShape } from '@piano/music'
 import { useScoreEditorContext } from '@/features/edit-score'
-import { PickerCell, PickerGrid } from '@/shared/ui/pickers/PickerGrid'
-import { ClefSign } from '@/shared/ui/pickers/picker-pictures'
+import { PickerCell, PickerGrid } from '@piano/ui/music'
+import { ClefSign } from '@piano/ui/music'
 
 const FAMILIES: readonly ClefShape[] = ['G', 'C', 'F']
 const family = (shape: ClefShape): Clef[] =>

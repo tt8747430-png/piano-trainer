@@ -1,3 +1,4 @@
+import type { Locale } from '@piano/ui/lib'
 import type { Editor } from '@tiptap/core'
 import type { TFunction } from 'i18next'
 import {
@@ -27,7 +28,6 @@ import {
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react'
-import type { Locale } from '@/shared/i18n'
 import { sayUndo, type MenuAction } from '@piano/ui'
 import { blockTurn, fixedBlocks, TURN_INTO, type TurnInto } from '../model/doc-blocks'
 import { insertableName, nodeName } from './block-names'

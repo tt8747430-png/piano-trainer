@@ -1,3 +1,4 @@
+import type { ShownKeys } from '@piano/ui/music'
 import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,7 +12,6 @@ import { notate } from '@piano/music/notation'
 import { INTERVAL_WAYS, intervalSounds, type IntervalWay } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { PlayButton } from '@piano/ui'
-import { type ShownKeys } from '@/shared/ui'
 import { ArrowDown, ArrowUp, Layers, type LucideIcon } from 'lucide-react'
 import { intervalExample, tonesText } from '../model/interval-example'
 import { TappableStaff } from './TappableStaff'

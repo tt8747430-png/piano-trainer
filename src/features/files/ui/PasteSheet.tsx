@@ -1,7 +1,6 @@
 import { Fragment, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TITLE_MAX, useSectionHeading } from '@/entities/piece'
-import { useKeyName } from '@/shared/i18n'
 import {
   readPastedChart,
   slotsToCheck,
@@ -9,10 +8,9 @@ import {
   type PastedLine,
   type PastedSlot,
 } from '@piano/music/arrangement'
-import { cn } from '@piano/ui/lib'
+import { cn, useKeyName } from '@piano/ui/lib'
 import { printedSymbol, transposedKey, pitchClass } from '@piano/music'
-import { BackButton } from '@/shared/ui'
-import { MakeSheet } from '@piano/ui'
+import { MakeSheet, BackButton } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import {
   sectionHead,

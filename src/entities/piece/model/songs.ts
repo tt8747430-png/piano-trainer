@@ -1,4 +1,4 @@
-import type { Locale } from '@/shared/i18n'
+import type { Locale } from '@piano/ui/lib'
 import {
   composeSources,
   createRepositoryContext,

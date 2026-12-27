@@ -1,9 +1,9 @@
+import { Piano2DPicture, Piano3DPicture, usePitchName } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setKeyboard } from '../set-keyboard'
-import { CHORD_LABELS, type ChordLabels, NAMED_KEYS } from '@/shared/lib'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { LAPTOP, useMediaQuery, CHORD_LABELS, type ChordLabels, NAMED_KEYS } from '@piano/ui/lib'
 import { type Midi } from '@piano/music'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +17,6 @@ import {
   SheetContent,
   SheetTrigger,
 } from '@piano/ui'
-import { Piano2DPicture, Piano3DPicture, usePitchName } from '@/shared/ui'
 
 const BLOCK = 'flex flex-col gap-2 rounded-control bg-card px-4 pt-3 pb-4 ring-1 ring-hairline'
 

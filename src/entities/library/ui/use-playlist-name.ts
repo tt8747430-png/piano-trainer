@@ -1,5 +1,6 @@
+import { useLocale } from '@piano/ui/lib'
 import { songCollections } from '@/entities/piece/@x/library'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import type { CollectionId } from '../model/collection'
 
 export function usePlaylistName(): (playlist: {

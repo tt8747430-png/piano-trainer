@@ -1,5 +1,5 @@
+import type { LocalText } from '@piano/ui/lib'
 import Markdoc, { type Node } from '@markdoc/markdoc'
-import type { LocalText } from '@/shared/i18n'
 import { inlineText, isSafeHref, type InlinePart } from '@/shared/lib/inline-markup'
 import { refused, type Parsed } from '@/shared/lib/schema'
 import type { Catalog, Catalogs } from './catalog'

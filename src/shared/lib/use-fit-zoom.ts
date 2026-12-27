@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import { useElementSize } from './use-element-size'
+import { useElementSize } from '@piano/ui/lib'
 
 const fitZoom = (room: number, drawn: number) => (room > 0 && drawn > room ? room / drawn : 1)
 

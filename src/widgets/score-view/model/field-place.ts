@@ -9,7 +9,7 @@ import {
   type Lyric,
   type PrintedChord,
   type ScoreLayout,
-} from '@/shared/ui/score'
+} from '@piano/ui/score'
 import { nearestPlace } from './nearest'
 
 export interface FieldBox {

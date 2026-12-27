@@ -1,5 +1,5 @@
 import type { ScoreAnnotation } from '@piano/music/notation'
-import { spaceOf, type ScoreLayout } from '@/shared/ui/score'
+import { spaceOf, type ScoreLayout } from '@piano/ui/score'
 
 export function CircledNotes({
   layout,

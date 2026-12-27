@@ -1,5 +1,5 @@
+import type { CoverLook } from '@piano/ui/music'
 import type { PieceId } from '@/entities/piece/@x/library'
-import type { CoverLook } from '@/shared/ui'
 import type { CollectionId, SavedCollection } from './collection'
 
 export interface SongCollection extends SavedCollection<'songs'> {

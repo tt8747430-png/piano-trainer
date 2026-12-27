@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import {
   arrangeLibrary,
@@ -15,7 +16,6 @@ import {
   useSongsRepository,
   type PieceId,
 } from '@/entities/piece'
-import { useLocale } from '@/shared/i18n'
 import { say, sayUndo } from '@piano/ui'
 import { archivePlaylist, restorePlaylist } from '../archive-playlist'
 import { archiveSongs, restoreSongs } from '../archive-songs'

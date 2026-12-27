@@ -1,4 +1,12 @@
 import {
+  nameMark,
+  NO_KEYS,
+  scaleFace,
+  toneMark,
+  type KeyMark,
+  type ShownKeys,
+} from '@piano/ui/music'
+import {
   pitchClass,
   readChordSymbol,
   spellChord,
@@ -12,7 +20,6 @@ import {
 import { voicingsMusic, type WrittenVoicing } from '@/shared/lib/schedule'
 import type { RowChord } from './chord-row'
 import { notesShown } from './notes-example'
-import { nameMark, NO_KEYS, scaleFace, toneMark, type KeyMark, type ShownKeys } from '@/shared/ui'
 
 export const chordShown = (placed: readonly PlacedTone[]): ShownKeys => ({
   keys: placed.map((key) => key.midi),

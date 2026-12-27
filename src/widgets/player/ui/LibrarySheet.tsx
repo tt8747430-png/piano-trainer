@@ -18,10 +18,19 @@ import {
   type ProgressionStyle,
 } from '@/entities/progression-library'
 import { deleteTrack, duplicateTrack, renameTrack } from '@/features/manage-items'
-import { localText, useLocale } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
-import { ActionMenu, Choice, Group, NewSheet, say, sayUndo, Sheet, SheetContent } from '@piano/ui'
-import { PhonePage } from '@/shared/ui'
+import { localText } from '@/shared/i18n'
+import { cn, useLocale } from '@piano/ui/lib'
+import {
+  ActionMenu,
+  Choice,
+  Group,
+  NewSheet,
+  say,
+  sayUndo,
+  Sheet,
+  SheetContent,
+  PhonePage,
+} from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { songShelves } from '../model/app-songs'
 

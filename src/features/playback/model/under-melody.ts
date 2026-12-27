@@ -1,5 +1,5 @@
+import { toneMark, type KeyMark, type ShownKeys } from '@piano/ui/music'
 import { midi, pitchClass, type Midi, type PitchClass, type Tone } from '@piano/music'
-import { toneMark, type KeyMark, type ShownKeys } from '@/shared/ui'
 
 const MELODY_FROM = 67
 const UNDER = 3

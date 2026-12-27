@@ -6,7 +6,8 @@ import {
   selectTheme,
   useSettings,
 } from '@/entities/settings'
-import { BAR_COLORS, THEME_ATTRIBUTE, THEME_COLORS } from '@/shared/config'
+import { THEME_ATTRIBUTE } from '@piano/tokens'
+import { BAR_COLORS, THEME_COLORS } from '@/shared/config'
 import { DARK_SCHEME, elementsIn, useMediaQuery } from '@piano/ui/lib'
 import { STATUS_BAR_HOOK } from '@piano/ui'
 

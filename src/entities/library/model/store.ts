@@ -1,9 +1,9 @@
-import { COVER_PAINTS, COVER_PICTURES, type CoverLook } from '@/shared/ui'
+import { isOneOf } from '@piano/ui/lib'
+import { COVER_PAINTS, COVER_PICTURES, type CoverLook } from '@piano/ui/music'
 import type { StoreApi } from 'zustand/vanilla'
 import { isSongCollectionId, type PieceId } from '@/entities/piece/@x/library'
 import {
   createSavedStore,
-  isOneOf,
   isRecord,
   savedObject,
   unionById,

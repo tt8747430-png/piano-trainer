@@ -1,3 +1,5 @@
+import { useNoteSpelling } from '@piano/ui/lib'
+import { NotePicker } from '@piano/ui/music'
 import { ArrowRight, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,9 +9,7 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { useNoteSpelling } from '@/shared/i18n'
 import { note } from '@piano/music'
-import { NotePicker } from '@/shared/ui'
 import { RoundButton } from '@piano/ui'
 import {
   AlertDialog,

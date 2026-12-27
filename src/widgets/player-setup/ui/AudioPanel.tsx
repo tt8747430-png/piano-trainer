@@ -1,3 +1,4 @@
+import { PanSlider, SoloIcon, VolumeSlider } from '@piano/ui/music'
 import { ChevronDown, Volume2, VolumeX } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,7 +19,6 @@ import {
 import { ROOMS } from '@/shared/api/audio'
 import { cn } from '@piano/ui/lib'
 import { Group, Picker, Row, Choice, Stepper } from '@piano/ui'
-import { PanSlider, SoloIcon, VolumeSlider } from '@/shared/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { KeyboardCards } from './KeyboardCards'

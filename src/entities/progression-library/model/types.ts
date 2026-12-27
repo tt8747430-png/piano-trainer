@@ -1,5 +1,5 @@
+import type { LocalText } from '@piano/ui/lib'
 import * as v from 'valibot'
-import type { LocalText } from '@/shared/i18n'
 import { readsAsNumerals, type ChordSize, type ChurchMode } from '@piano/music'
 import {
   chordSize,

@@ -1,3 +1,5 @@
+import { useElementSize, useLocale, useNoteSpelling } from '@piano/ui/lib'
+import { useHandsOptions, KeyPicker } from '@piano/ui/music'
 import {
   FavouriteButton,
   useMarkPracticeUsed,
@@ -21,22 +23,24 @@ import {
 import { selectTempo, useProgress } from '@/entities/progress'
 import { ScreenKeyboard, TappableStaff, arrangeExercise } from '@/features/playback'
 import { PianoButton } from '@/widgets/collection'
-import { localText, useLocale, useNoteSpelling } from '@/shared/i18n'
-import { START_PLAYING, useElementSize, useSetSearch } from '@/shared/lib'
+import { localText } from '@/shared/i18n'
+import { START_PLAYING, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { keysAround, midiOf, noteParam, type Hand } from '@piano/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import {
+  FloatingActions,
+  Group,
+  Row,
+  Choice,
+  Stepper,
   BackButton,
   FloatingPiece,
   FloatingPieceLink,
   FloatingPieces,
   FloatingPlayLink,
-  useHandsOptions,
-  KeyPicker,
   ScreenHeader,
-} from '@/shared/ui'
-import { FloatingActions, Group, Row, Choice, Stepper } from '@piano/ui'
+} from '@piano/ui'
 import type { ExercisePageSearch } from '../model/exercise-page-search'
 import { firstPosition } from '../model/first-position'
 import { openingSystems } from '../model/opening-bars'

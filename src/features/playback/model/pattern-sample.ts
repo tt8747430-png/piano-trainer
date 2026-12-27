@@ -1,10 +1,10 @@
+import { unmarked, type ShownKeys } from '@piano/ui/music'
 import { accompanimentOptions, type BookPattern, type Patterns } from '@/entities/pattern'
 import { pieceById, wholeBar, type Piece, arrangePiece, ownChoice } from '@/entities/piece'
 import { arrange, type Chart, type Performance } from '@piano/music/arrangement'
 import { C_MAJOR, note } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
 import { audibleHands, isAudible, schedule, type Sound } from '@/shared/lib/schedule'
-import { unmarked, type ShownKeys } from '@/shared/ui'
 import { voicedShown } from './marks'
 
 const TUNE_PIECE = 'otche'

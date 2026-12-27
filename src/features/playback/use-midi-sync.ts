@@ -1,7 +1,7 @@
+import { useReportError } from '@piano/ui/lib'
 import { useEffect } from 'react'
 import { selectMidi, useSettings } from '@/entities/settings'
 import type { Midi } from '@piano/music'
-import { useReportError } from '@/shared/lib/error-reports'
 import { useServices } from '@/shared/lib/services'
 
 export function useMidiSync(): void {

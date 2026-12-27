@@ -1,8 +1,8 @@
+import type { Tile } from '@piano/ui/music'
 import { useRender } from '@base-ui/react/use-render'
 import type { ReactElement } from 'react'
 import { cn } from '@piano/ui/lib'
 import { PAINT } from '@piano/ui'
-import { type Tile } from '@/shared/ui'
 
 export function PageCard({
   title,

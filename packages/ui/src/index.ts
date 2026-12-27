@@ -102,3 +102,33 @@ export { placeIn, useDragWords } from './use-drag-words'
 export { useFocusKept } from './use-focus-kept'
 export { useSelectMode } from './use-select-mode'
 export { WideLink } from './WideLink'
+export { AppIcon } from './AppIcon'
+export { BackButton } from './BackButton'
+export { WindowHeader } from './WindowHeader'
+export { NotFound } from './NotFound'
+export { RouteState } from './RouteState'
+export { RouteShellContext } from './route-shell'
+export { NameHeart } from './NameHeart'
+export { LearnedBadge } from './LearnedBadge'
+export {
+  FloatingPiece,
+  FloatingPieceLink,
+  FloatingPieces,
+  FloatingPlayLink,
+  FloatingPlayPiece,
+  FloatingPlaySplit,
+} from './FloatingPieces'
+export { KindTile } from './KindTile'
+export { ScreenBarProvider } from './ScreenBarProvider'
+export { ExitFocus, ScreenHeader, type EditAction, type ScreenHeaderProps } from './ScreenHeader'
+export { SettingsWindow } from './SettingsWindow'
+export { useSameWhileEqual } from './use-same-while-equal'
+export { PageName } from './PageName'
+export { PhonePage } from './PhonePage'
+export { PhoneMenuRule, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'
+export { usePageHeading } from './use-page-heading'
+export { DocText, Properties, PropertyRow } from './DocFields'
+export { NotOpen } from './NotOpen'
+export { DeleteGroup, type DeleteConfirm } from './DeleteGroup'
+export { ItemRows } from './ItemRows'
+export { copyDrawing } from './copy-drawing'

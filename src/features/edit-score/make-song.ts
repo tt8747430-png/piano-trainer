@@ -1,3 +1,4 @@
+import type { LocalText } from '@piano/ui/lib'
 import { defaultPattern } from '@/entities/pattern'
 import {
   keyText,
@@ -8,7 +9,6 @@ import {
   writeHand,
   writeStaff,
 } from '@/entities/piece'
-import type { LocalText } from '@/shared/i18n'
 import {
   beatsPerBar,
   beatsToTicks,

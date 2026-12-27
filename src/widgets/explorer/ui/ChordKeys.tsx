@@ -1,7 +1,7 @@
+import { useKeyName } from '@piano/ui/lib'
+import { PAGE_TILES } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
-import { useKeyName } from '@/shared/i18n'
 import { keyScale, noteParam, numeralText, printedSymbol, type FoundChord } from '@piano/music'
-import { PAGE_TILES } from '@/shared/ui'
 import { Row } from '@piano/ui'
 import { useKeysHolding } from './use-keys-holding'
 

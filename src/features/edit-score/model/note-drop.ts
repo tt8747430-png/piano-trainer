@@ -1,7 +1,7 @@
 import { type Layer } from '@/entities/piece'
 import type { Tick } from '@piano/music'
 import { isStaffId } from '@piano/music/notation'
-import { spaceOf, type Picked, type ScoreLayout } from '@/shared/ui/score'
+import { spaceOf, type Picked, type ScoreLayout } from '@piano/ui/score'
 
 type NoteDrop = (x: number, y: number, element: HTMLElement) => boolean
 

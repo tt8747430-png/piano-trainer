@@ -4,7 +4,7 @@ import {
   type CoverLook,
   type CoverPaint,
   type CoverPicture,
-} from '@/shared/ui'
+} from '@piano/ui/music'
 import { PAINT } from '@piano/ui'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'

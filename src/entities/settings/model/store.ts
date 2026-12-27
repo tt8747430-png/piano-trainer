@@ -1,18 +1,16 @@
+import { isOneOf, PHONE_SHEET_VIEWS, SHEET_VIEWS } from '@piano/ui/lib'
 import { NAMING_LEVELS, KEYBOARD_SOUNDS } from '@piano/music'
 import { BAR_SURFACES, DEFAULT_BARS, normaliseBar, type Bars } from './bars'
 import { SETTINGS_STEPS } from './steps'
 import type { StoreApi } from 'zustand/vanilla'
-import { isLocale } from '@/shared/i18n/locale'
+import { isLocale } from '@piano/ui/lib'
 import { isStaffId } from '@piano/music/notation'
 import { ROOMS } from '@/shared/api/audio'
 import {
   createSavedStore,
   isCount,
-  isOneOf,
   isRecord,
   LATENCY_MAX_MS,
-  PHONE_SHEET_VIEWS,
-  SHEET_VIEWS,
   readKeyList,
   savedObject,
   type Latencies,

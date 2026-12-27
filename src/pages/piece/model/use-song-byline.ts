@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import {
   entryTitles,
@@ -6,7 +7,6 @@ import {
   useSongEditing,
   type Piece,
 } from '@/entities/piece'
-import { useLocale } from '@/shared/i18n'
 
 export function useSongByline(piece: Piece): string {
   const { t } = useTranslation('piece')

@@ -1,12 +1,8 @@
+import { useListFormat, useTonicName, useNoteSpelling } from '@piano/ui/lib'
+import { INVERSION_NAMES } from '@piano/ui/music'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  useListFormat,
-  useQualityName,
-  useTonicName,
-  useVoicingName,
-  useNoteSpelling,
-} from '@/shared/i18n'
+import { useQualityName, useVoicingName } from '@/shared/i18n'
 import {
   alteredSymbol,
   keysHolding,
@@ -20,7 +16,6 @@ import {
   type LeftOut,
   type Midi,
 } from '@piano/music'
-import { INVERSION_NAMES } from '@/shared/ui'
 
 const LEFT_OUT_WORDS = {
   '3rd': 'no3rd',

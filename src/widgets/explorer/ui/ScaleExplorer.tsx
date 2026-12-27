@@ -1,4 +1,5 @@
-import { useKeyName, useScaleName } from '@/shared/i18n'
+import { useKeyName } from '@piano/ui/lib'
+import { useScaleName } from '@/shared/i18n'
 import { noteFromParam, placeScale } from '@piano/music'
 import { walkSounds } from '@/shared/lib/schedule'
 import { usePlay } from '@/shared/lib/services'

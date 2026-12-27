@@ -1,3 +1,5 @@
+import { formatPercent, useLocale } from '@piano/ui/lib'
+import { VolumeSlider } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { Metronome } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -10,9 +12,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setPlayback, setSound } from '@/features/preferences'
-import { formatPercent, useLocale } from '@/shared/i18n'
 import { Choice, Group, Row, settingTip } from '@piano/ui'
-import { VolumeSlider } from '@/shared/ui'
 
 export function PlayerPlayback({ children }: { children?: ReactNode }) {
   const { t } = useTranslation(['player', 'music'])

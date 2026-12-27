@@ -1,9 +1,10 @@
+import type { CanvasZoom } from '@piano/ui/music'
 import { Download, Maximize, Minimize, Minus, Plus, Printer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFoldKeys } from '@/features/playback'
-import { cn } from '@piano/ui/lib'
-import { useFullScreen, ZOOM_STOPS } from '@/shared/lib'
+import { cn, ZOOM_STOPS } from '@piano/ui/lib'
+import { useFullScreen } from '@/shared/lib'
 import {
   keysSaid,
   modifierCaps,
@@ -12,7 +13,6 @@ import {
   useShortcutsPlatform,
 } from '@piano/ui/lib'
 import { KeysIcon, ToolKey, Toolbar } from '@piano/ui'
-import { type CanvasZoom } from '@/shared/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,

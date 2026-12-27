@@ -1,7 +1,7 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { dateOfDay, localDay, type PracticeRun } from '@/entities/progress'
 import { useRunName } from '@/features/trainer'
-import { useLocale } from '@/shared/i18n'
 import { clockSaid, weekdaySaid } from '@/shared/lib'
 
 export interface RunLine {

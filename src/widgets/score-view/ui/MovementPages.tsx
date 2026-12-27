@@ -1,3 +1,5 @@
+import { PAGE, PRINT_SCALE } from '@piano/ui/lib'
+import { LazyScoreView } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { usePatternsRepository } from '@/entities/pattern'
 import {
@@ -9,10 +11,8 @@ import {
   type ChartPiece,
   type PracticeChoice,
 } from '@/entities/piece'
-import { PAGE, PRINT_SCALE } from '@/shared/lib'
 import { measureWidths, systemLead } from '@piano/music/notation'
-import { LazyScoreView } from '@/shared/ui'
-import { labelRow, scoreHeight } from '@/shared/ui/score'
+import { labelRow, scoreHeight } from '@piano/ui/score'
 import { scoreSystems } from '../model/score-systems'
 import { systemGap } from '../model/system-gap'
 import { useLaidOut } from './use-laid-out'

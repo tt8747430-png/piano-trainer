@@ -1,3 +1,4 @@
+import { LazyScoreView } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffQuestion } from './staff-question'
@@ -5,7 +6,6 @@ import { C_MAJOR, placeChord, TICKS_PER_BEAT, writtenName } from '@piano/music'
 import { notate, singleStaff, type StaffId, type TimedMusic } from '@piano/music/notation'
 import { chordBars, noteLine } from '@/shared/lib/schedule'
 import { cn, LANDSCAPE_PHONE, LAPTOP, SHORT_WINDOW, useMediaQuery } from '@piano/ui/lib'
-import { LazyScoreView } from '@/shared/ui'
 
 const WHOLE_BAR = 4 * TICKS_PER_BEAT
 const LAPTOP_SCALE = 1.5

@@ -1,6 +1,6 @@
+import type { ShownKeys } from '@piano/ui/music'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { isBlackKey, midi, type Midi } from '@piano/music'
-import type { ShownKeys } from '@/shared/ui'
 import { LiveKeyboard } from './LiveKeyboard'
 
 const MIDDLE_C = 60

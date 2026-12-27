@@ -1,6 +1,6 @@
+import { useLocale } from '@piano/ui/lib'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocale } from '@/shared/i18n'
 import { useAdmin } from '@/shared/lib/admin'
 import { splitReports } from '../model/group-errors'
 import { createVisitMemory, useLoaded } from '@/shared/lib'

@@ -1,4 +1,4 @@
-import type { VerdictMark } from '@/shared/ui'
+import type { VerdictMark } from '@piano/ui/music'
 
 export function verdictHeads(
   ids: ReadonlyMap<string, readonly string[]>,

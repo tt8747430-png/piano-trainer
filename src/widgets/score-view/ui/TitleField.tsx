@@ -1,8 +1,3 @@
-import type { PointerEvent } from 'react'
-import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
-import { swallowClick, zoomOf } from '@/shared/lib'
-import { flowOf, sheetHeader, TITLE_MAX, useSaidHeader } from '@/entities/piece'
 import {
   hasCredits,
   LINES_HEAD,
@@ -11,9 +6,13 @@ import {
   SheetTitle,
   type CreditEdit,
   type TitlePlace,
-} from '@/shared/ui'
+} from '@piano/ui/music'
+import type { PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { cn, swallowClick, zoomOf } from '@piano/ui/lib'
+import { flowOf, sheetHeader, TITLE_MAX, useSaidHeader } from '@/entities/piece'
 import { InlineText } from '@piano/ui'
-import { HEAD_STEP } from '@/shared/ui/score'
+import { HEAD_STEP } from '@piano/ui/score'
 import { CREDITS_REF, moveOf, TEXT, TITLE_REF } from '@piano/music/notation'
 import { NO_OFFSET } from '@piano/music'
 import { useEditorState, useScoreEditorContext, movedLayout } from '@/features/edit-score'

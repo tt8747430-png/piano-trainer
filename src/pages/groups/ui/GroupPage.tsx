@@ -4,8 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { GroupMark, useGroupsData } from '@/features/share'
 import { GROUP_NAME_MAX, type LearnerGroup, type SharedPlaylist } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { BackButton, ScreenHeader } from '@/shared/ui'
-import { ConfirmDialog, Group, MoreMenu, NameField, Problem } from '@piano/ui'
+import {
+  ConfirmDialog,
+  Group,
+  MoreMenu,
+  NameField,
+  Problem,
+  BackButton,
+  ScreenHeader,
+} from '@piano/ui'
 import { GroupMembers, type MemberAsk } from './GroupMembers'
 import { GroupsState } from './GroupsState'
 import { GroupShared } from './GroupShared'

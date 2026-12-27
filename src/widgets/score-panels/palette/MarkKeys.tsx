@@ -1,4 +1,4 @@
-import { BreathMarkIcon } from '@/shared/ui'
+import { BreathMarkIcon } from '@piano/ui/music'
 import { ArrowLeftRight, Minus, Plus, X } from 'lucide-react'
 import { FieldKey } from './FieldKey'
 import { PaletteGlyph } from './palette-glyph'

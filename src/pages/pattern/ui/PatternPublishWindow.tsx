@@ -1,9 +1,10 @@
+import { useLocale } from '@piano/ui/lib'
+import { SettingsWindow } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import type { BookPattern } from '@/entities/pattern'
 import { PublishScreen } from '@/features/share'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import type { SettingsWindowOpen } from '@/shared/lib'
-import { SettingsWindow } from '@/shared/ui'
 import { usePatternPublish } from '../model/use-pattern-publish'
 
 export function PatternPublishWindow({

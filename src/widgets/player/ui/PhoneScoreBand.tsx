@@ -1,3 +1,11 @@
+import {
+  PhoneBand,
+  PhoneBandButton,
+  PhoneMenuButton,
+  PhoneTransport,
+  useModeTabs,
+  ViewIcon,
+} from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { ArrowUpDown, Cable, Volume2, type LucideIcon } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
@@ -12,23 +20,22 @@ import {
   type MicrophoneInput,
 } from '@/features/playback'
 import { selectSound, useSettings } from '@/entities/settings'
-import { useKeyName } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { cn, useKeyName } from '@piano/ui/lib'
 import {
+  Group,
+  Choice,
+  KeysIcon,
+  type MenuItem,
+  Row,
+  Sheet,
+  SheetContent,
   BackButton,
-  PhoneBand,
-  PhoneBandButton,
-  PhoneMenuButton,
   PhoneMenuPanel,
   PhoneMenuRow,
   PhoneMenuRule,
   PhonePage,
   PhonePageLinks,
-  PhoneTransport,
-  useModeTabs,
-  ViewIcon,
-} from '@/shared/ui'
-import { Group, Choice, KeysIcon, type MenuItem, Row, Sheet, SheetContent } from '@piano/ui'
+} from '@piano/ui'
 import { ChoiceRow } from './ChoiceRow'
 import { chosenOf, pickOf, playWord, type BandChoice, type BandPlayback } from '../model/band'
 import {

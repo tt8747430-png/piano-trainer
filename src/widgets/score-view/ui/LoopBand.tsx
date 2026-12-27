@@ -1,7 +1,7 @@
+import { LoopGrip } from '@piano/ui/music'
 import type { BarRange } from '@/features/playback'
 import type { BarMarks } from '@piano/music'
-import { LoopGrip } from '@/shared/ui'
-import { barsBand, loopEnds, ScoreMark, type ScoreLayout } from '@/shared/ui/score'
+import { barsBand, loopEnds, ScoreMark, type ScoreLayout } from '@piano/ui/score'
 import { barUnderPoint } from '../model/bar-under'
 
 export function LoopBand({

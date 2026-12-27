@@ -2,10 +2,17 @@ import type { Editor } from '@tiptap/core'
 import { Plus, SearchX } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useEveryLocale, type Locale } from '@/shared/i18n'
-import { LAPTOP, matchesQuery, useMediaQuery } from '@piano/ui/lib'
-import { KindTile } from '@/shared/ui'
-import { Said, HeldHeight, SearchField, Sheet, SheetContent, type MenuAction } from '@piano/ui'
+import { useEveryLocale } from '@/shared/i18n'
+import { LAPTOP, matchesQuery, useMediaQuery, type Locale } from '@piano/ui/lib'
+import {
+  Said,
+  HeldHeight,
+  SearchField,
+  Sheet,
+  SheetContent,
+  type MenuAction,
+  KindTile,
+} from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { insertActions } from './menus'
 

@@ -1,6 +1,6 @@
+import { formatPercent, useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import type { TrainerRecord } from '@/entities/progress'
-import { formatPercent, useLocale } from '@/shared/i18n'
 
 export function TrainerRecordLine({ record }: { record: TrainerRecord | undefined }) {
   const { t } = useTranslation('quiz')

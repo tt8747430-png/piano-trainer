@@ -1,4 +1,17 @@
 import {
+  HiddenTitle,
+  Band,
+  BandButton,
+  BandClose,
+  BandOptions,
+  BandPill,
+  BandTransport,
+  CountInBeat,
+  PhoneBand,
+  PhoneBandButton,
+  PhoneTransport,
+} from '@piano/ui/music'
+import {
   closestCenter,
   DndContext,
   DragOverlay,
@@ -43,7 +56,7 @@ import { LiveKeyboard } from '@/features/playback'
 import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-items'
 import { saveOnline } from '@/features/share'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { localText, useKeyName, useLocale, useListFormat } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import {
   DROP_ANIMATION,
   dotExtension,
@@ -52,8 +65,6 @@ import {
   fileTitle,
   mediaType,
   midiFileTitle,
-  useElementSize,
-  useLatestCallback,
   useSearchPalette,
 } from '@/shared/lib'
 import {
@@ -65,8 +76,13 @@ import {
   useDragSensors,
   useMediaQuery,
   useRootSize,
+  useElementSize,
+  useLatestCallback,
+  useKeyName,
+  useLocale,
+  useListFormat,
+  useReportError,
 } from '@piano/ui/lib'
-import { useReportError } from '@/shared/lib/error-reports'
 import {
   sectionKindName,
   addSection,
@@ -114,19 +130,6 @@ import {
 } from '@piano/music'
 import { useLiveVoice, useServices } from '@/shared/lib/services'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
-import {
-  HiddenTitle,
-  Band,
-  BandButton,
-  BandClose,
-  BandOptions,
-  BandPill,
-  BandTransport,
-  CountInBeat,
-  PhoneBand,
-  PhoneBandButton,
-  PhoneTransport,
-} from '@/shared/ui'
 import {
   ActionMenu,
   Group,

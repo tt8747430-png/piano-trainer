@@ -1,4 +1,4 @@
-import { COVER_PAINTS, COVER_PICTURES } from '@/shared/ui'
+import { COVER_PAINTS, COVER_PICTURES } from '@piano/ui/music'
 import { describe, expect, it } from 'vitest'
 import { composeSources, createMemoryStorage } from '@/shared/lib'
 

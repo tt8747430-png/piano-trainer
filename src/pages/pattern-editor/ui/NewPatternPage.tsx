@@ -1,7 +1,8 @@
+import { useLocale } from '@piano/ui/lib'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PATTERN_NAME_MAX, usePatternsRepository } from '@/entities/pattern'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { nameFrom } from '@/shared/lib'
 import { PatternEditor } from './PatternEditor'
 

@@ -1,3 +1,4 @@
+import { MiniKeys } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
 import { Folder, Piano, SearchX, Tag, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -18,7 +19,6 @@ import {
   useVoicingWords,
 } from '@/features/manage-voicings'
 import { useLongPress, useSetSearch } from '@/shared/lib'
-import { BackButton, MiniKeys, ScreenHeader } from '@/shared/ui'
 import {
   CheckMark,
   Choice,
@@ -34,6 +34,8 @@ import {
   SelectDock,
   useSelectMode,
   type MenuAction,
+  BackButton,
+  ScreenHeader,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { SAMPLE } from '../model/sample'

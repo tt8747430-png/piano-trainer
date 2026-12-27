@@ -1,20 +1,22 @@
 import { useRouter } from '@tanstack/react-router'
-import { useContext } from 'react'
+import { useCallback } from 'react'
 import { OPEN_PLAINLY } from './open-plainly'
-import { forgetScreens, screenBefore, UpContext } from './up-context'
+import { forgetScreens, screenBefore, type FindUp } from './up-context'
 
-export function useUp(): () => void {
+export function useGoUp(findUp: FindUp): () => void {
   const router = useRouter()
-  const findUp = useContext(UpContext)
-  return () =>
-    void (async () => {
-      const parent = await findUp()
-      if (!parent) return
-      const { history } = router
-      const before = screenBefore(history)
-      if (before !== null) return history.go(before - history.location.state.__TSR_index)
-      await router.navigate({ ...parent, state: OPEN_PLAINLY, replace: true })
-    })()
+  return useCallback(
+    () =>
+      void (async () => {
+        const parent = await findUp()
+        if (!parent) return
+        const { history } = router
+        const before = screenBefore(history)
+        if (before !== null) return history.go(before - history.location.state.__TSR_index)
+        await router.navigate({ ...parent, state: OPEN_PLAINLY, replace: true })
+      })(),
+    [router, findUp],
+  )
 }
 
 export function useForgetScreens(): (...prefixes: readonly string[]) => void {

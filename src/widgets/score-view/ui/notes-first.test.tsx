@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { CHOOSE_AT_HOOK, type Marked, type ScoreLayout } from '@/shared/ui/score'
+import { CHOOSE_AT_HOOK, type Marked, type ScoreLayout } from '@piano/ui/score'
 import { NotesFirst } from './NotesFirst'
 
 const layout: ScoreLayout = {

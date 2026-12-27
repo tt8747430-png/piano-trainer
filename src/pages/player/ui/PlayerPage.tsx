@@ -1,3 +1,4 @@
+import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
 import { Highlighter } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
@@ -49,11 +50,9 @@ import { useShareSong, type SongToShare } from '@/features/share'
 import { transposedMusic } from '@/features/edit-score'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
-import { useLocale } from '@/shared/i18n'
-import { RECORDINGS_ONLY, useSetSearch, useShallowStable, useUp } from '@/shared/lib'
+import { RECORDINGS_ONLY, useSetSearch, useShallowStable } from '@/shared/lib'
 import { isCompound, noteFromParam, noteParam, transposition } from '@piano/music'
-import { ButtonLink } from '@piano/ui'
-import { NotFound } from '@/shared/ui'
+import { ButtonLink, NotFound } from '@piano/ui'
 import {
   AudioPanel,
   AudioRecordings,

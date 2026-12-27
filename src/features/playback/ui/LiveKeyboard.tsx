@@ -1,8 +1,8 @@
+import { PianoKeyboard } from '@piano/ui/music'
 import type { ComponentProps } from 'react'
 import { selectKeyboard, useSettings } from '@/entities/settings'
 import type { Midi } from '@piano/music'
 import { useSoundingKeys } from '@/shared/lib/services'
-import { PianoKeyboard } from '@/shared/ui'
 import { useLiveKeys, type LiveKeysOptions } from '../model/use-live-keys'
 
 const NOTHING: ReadonlySet<Midi> = new Set()

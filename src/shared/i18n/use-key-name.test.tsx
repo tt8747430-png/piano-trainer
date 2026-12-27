@@ -1,8 +1,9 @@
+import { useKeyName, type Locale } from '@piano/ui/lib'
 import { I18nextProvider } from 'react-i18next'
 import { beforeAll, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { note, type Key } from '@piano/music'
-import { allLocalesReady, i18n, InLocale, useKeyName, useScaleName, type Locale } from '.'
+import { allLocalesReady, i18n, InLocale, useScaleName } from '.'
 import { useTranslation } from 'react-i18next'
 
 beforeAll(allLocalesReady)

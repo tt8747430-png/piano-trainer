@@ -1,3 +1,4 @@
+import { NotePicker } from '@piano/ui/music'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScaleNameAfterRoot } from '@/shared/i18n'
@@ -5,7 +6,6 @@ import { type ScaleOf, useEditorState, useScoreEditorContext } from '@/features/
 import { keyAt } from '@/entities/piece'
 import { keyScale, SCALE_KINDS, type ScaleKind } from '@piano/music'
 import { Labelled, Picker } from '@piano/ui'
-import { NotePicker } from '@/shared/ui'
 import {
   AlertDialog,
   AlertDialogCancel,

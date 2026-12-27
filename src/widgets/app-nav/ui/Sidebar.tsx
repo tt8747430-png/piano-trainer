@@ -9,8 +9,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
-import { isAt, isAtOrUnder, OPEN_PLAINLY, setFocusMode, useSearchPalette } from '@/shared/lib'
+import { cn, setFocusMode } from '@piano/ui/lib'
+import { isAt, isAtOrUnder, OPEN_PLAINLY, useSearchPalette } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { comboKeys, keyHint, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
 import { Kbd } from '@piano/ui/primitives/kbd'

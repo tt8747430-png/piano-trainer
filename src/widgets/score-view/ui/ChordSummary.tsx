@@ -1,11 +1,9 @@
+import { LeadSymbol, MiniKeys, RaisedSymbol } from '@piano/ui/music'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@/shared/i18n'
 import type { DiagramChord } from '@/features/playback'
-import { cn, elementIn } from '@piano/ui/lib'
-import { useScrollMotion } from '@/shared/lib'
+import { cn, elementIn, useScrollMotion, useNoteSpelling } from '@piano/ui/lib'
 import { printedSymbol } from '@piano/music'
-import { LeadSymbol, MiniKeys, RaisedSymbol } from '@/shared/ui'
 import { ChordDiagram } from './ChordDiagram'
 import { ChordSheet } from './ChordSheet'
 

@@ -2,11 +2,9 @@ import { useLocation, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
-import { useLocale } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { cn, useLocale } from '@piano/ui/lib'
 import { unbroken, useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
-import { BackButton, ScreenHeader } from '@/shared/ui'
-import { SearchField } from '@piano/ui'
+import { SearchField, BackButton, ScreenHeader } from '@piano/ui'
 import { glossaryLetters } from '../model/glossary'
 
 const letterId = (letter: string) => `letter-${letter}`

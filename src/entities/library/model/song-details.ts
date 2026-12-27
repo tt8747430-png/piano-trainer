@@ -1,5 +1,6 @@
+import { isOneOf } from '@piano/ui/lib'
 import { isStage, type Stage } from '@/entities/step/@x/library'
-import { isOneOf, isRecord } from '@/shared/lib'
+import { isRecord } from '@/shared/lib'
 
 export const SONG_GENRES = [
   'hymn',

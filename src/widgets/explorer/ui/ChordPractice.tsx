@@ -1,8 +1,9 @@
+import { useKeyName, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { exerciseFor, isArpeggioQuality } from '@/entities/exercise'
 import { chordsParam, walkOpening } from '@/features/playback'
-import { localText, useKeyName, useLocale, useNoteSpelling } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import {
   isInversion,
   isTableQuality,

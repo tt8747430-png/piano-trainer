@@ -1,3 +1,4 @@
+import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useRouter } from '@tanstack/react-router'
 import { Download } from 'lucide-react'
 import { useState } from 'react'
@@ -5,9 +6,17 @@ import { useTranslation } from 'react-i18next'
 import { factsOf, useRepertoire } from '@/entities/piece'
 import { isTakeId, selectTake, useTakes, useTakesStoreApi, type Take } from '@/entities/take'
 import { deleteTake } from '@/features/manage-items'
-import { BackButton, NotFound, ScreenHeader } from '@/shared/ui'
-import { ButtonLink, Group, PlayButton, RoundButton, Row, sayUndo } from '@piano/ui'
-import { useLocale } from '@/shared/i18n'
+import {
+  ButtonLink,
+  Group,
+  PlayButton,
+  RoundButton,
+  Row,
+  sayUndo,
+  BackButton,
+  NotFound,
+  ScreenHeader,
+} from '@piano/ui'
 import {
   TakeRoll,
   wholeTake,
@@ -20,7 +29,7 @@ import {
 import { clockTime } from '@/features/edit-score'
 import { useTakeDownload } from '../model/use-take-download'
 import { useSongTitle } from '../model/use-song-title'
-import { monthDaySaid, useUp } from '@/shared/lib'
+import { monthDaySaid } from '@/shared/lib'
 
 function TakeView({ take }: { take: Take }) {
   const { t } = useTranslation(['editor', 'music'])

@@ -96,7 +96,7 @@ From articles by Chawla, Nurkhon, Malewicz, Babich). Each is a rule to follow, n
 5. **Every width holds.** A screen is drawn at 402 and 1710, and must also hold at 744 (iPad mini, upright), 852×393 (a
    phone on its side) and 1024: nothing cut, overlapping or stranded in an empty band. A passport foldable opened is
    a short, wide tablet and falls in this range. `design-review` checks these widths.
-6. **A component is handed over with all its states.** A kit part made or changed in `shared/ui` (and its board
+6. **A component is handed over with all its states.** A kit part made or changed in `packages/ui` (and its board
    helper) carries, in the same commit: default, hover (pointer only), pressed, `focus-visible` (the app's one
    outline, 3px of `ring` 2px out, from `theme.css`; never restated), disabled (50% opacity, no pointer), and loading
    where the act waits (a spinner in place of its icon, the label kept).

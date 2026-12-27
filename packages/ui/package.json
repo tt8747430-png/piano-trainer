@@ -3,9 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
+    "./music": "./src/music/index.ts",
+    "./score": "./src/music/score/index.ts",
+    "./smufl": "./src/music/smufl/index.ts",
     "./lib": "./src/lib/index.ts",
     "./primitives/*": "./src/primitives/*.tsx"
   },
@@ -19,7 +24,9 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.92.0",
-    "motion": "^15.0.3"
+    "motion": "^15.0.3",
+    "three": "^0.187.0",
+    "verovio": "^6.4.1"
   },
   "peerDependencies": {
     "react": "^19.3.1",

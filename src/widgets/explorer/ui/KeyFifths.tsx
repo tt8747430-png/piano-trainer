@@ -1,8 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useKeyName } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { cn, useKeyName } from '@piano/ui/lib'
 import { IN_PLACE } from '@/shared/lib'
 import {
   keyParam,

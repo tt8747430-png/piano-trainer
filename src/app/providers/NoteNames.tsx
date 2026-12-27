@@ -1,9 +1,9 @@
+import { KeyLetters, NoteSpelling } from '@piano/ui/lib'
+import { OctaveShift } from '@piano/ui/music'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectKeyboard, useSettings } from '@/entities/settings'
 import { noteSpeller, octaveShift } from '@piano/music'
-import { KeyLetters, NoteSpelling } from '@/shared/i18n'
-import { OctaveShift } from '@/shared/ui'
 
 export function NoteNames({ children }: { children: ReactNode }) {
   const { t } = useTranslation('common')

@@ -1,3 +1,4 @@
+import { UnitNote } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,7 +28,6 @@ import { moveTo } from '@/features/manage-items'
 import { nextName } from '@/shared/lib'
 import { C_MAJOR } from '@piano/music'
 import { Group, Choice, MakeSheet, Row, Stepper } from '@piano/ui'
-import { UnitNote } from '@/shared/ui'
 import { Button } from '@piano/ui/primitives/button'
 
 export function RecordSheet({

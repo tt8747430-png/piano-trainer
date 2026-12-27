@@ -1,7 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import { LOCALES, type Locale } from './locale'
-
-export type LocalText = Readonly<Record<Locale, string>>
+import { LOCALES, type Locale, type LocalText } from '@piano/ui/lib'
 
 export const isLocalText = (value: unknown): value is LocalText =>
   isRecord(value) && LOCALES.every((locale) => typeof value[locale] === 'string')

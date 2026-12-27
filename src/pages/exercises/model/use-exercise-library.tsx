@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +15,7 @@ import {
   type LibraryGroup,
   type LibraryItem,
 } from '@/features/manage-items'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 
 export function useExerciseLibrary(shelf: ExerciseShelf): {
   groups: readonly LibraryGroup[]

@@ -7,7 +7,7 @@ import {
   type BandBox,
   type ScoreLayout,
   type Span,
-} from '@/shared/ui/score'
+} from '@piano/ui/score'
 
 type Laid = Pick<ScoreLayout, 'measures' | 'onsets' | 'staves' | 'heads' | 'rests' | 'signs'>
 

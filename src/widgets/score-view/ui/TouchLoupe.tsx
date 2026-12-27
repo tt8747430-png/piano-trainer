@@ -1,8 +1,7 @@
+import { copyDrawing } from '@piano/ui'
 import { useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { elementIn, SLOT_HOOK } from '@piano/ui/lib'
-import { zoomOf } from '@/shared/lib'
-import { copyDrawing } from '@/shared/ui'
+import { elementIn, SLOT_HOOK, zoomOf } from '@piano/ui/lib'
 import type { Shadow } from '../model/shadow-note'
 import { ShadowNote } from './ShadowNote'
 

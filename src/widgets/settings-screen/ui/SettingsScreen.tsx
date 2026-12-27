@@ -1,8 +1,8 @@
+import { BackButton, ScreenHeader } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BackButton, ScreenHeader } from '@/shared/ui'
 import { useSettingsDialog } from '../model/dialog-context'
 import { settingsParentOf } from '../model/sections'
 

@@ -1,11 +1,11 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { APP_BUILD, APP_VERSION } from '@/shared/config'
-import { AppIcon } from '@/shared/ui'
-import { Group, Row } from '@piano/ui'
+import { Group, Row, AppIcon } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
 export function AboutPage() {

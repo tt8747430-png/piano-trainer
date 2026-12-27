@@ -1,5 +1,5 @@
+import { swallowClick, useLatestCallback, zoomOf } from '@piano/ui/lib'
 import type { PointerEvent } from 'react'
-import { swallowClick, useLatestCallback, zoomOf } from '@/shared/lib'
 import { nearestPlace } from '../model/nearest'
 import { leftToScroll } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'

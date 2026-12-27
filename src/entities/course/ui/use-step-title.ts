@@ -1,9 +1,10 @@
+import { useLocale } from '@piano/ui/lib'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lessonById, lessonPlace } from '@/entities/lesson/@x/course'
 import { entryTitles, useRepertoire } from '@/entities/piece/@x/course'
 import type { Step, StepKind } from '@/entities/step/@x/course'
-import { localText, useLocale, useScaleKindName } from '@/shared/i18n'
+import { localText, useScaleKindName } from '@/shared/i18n'
 import { courseLesson } from '../model/selectors'
 
 export interface StepTitle {

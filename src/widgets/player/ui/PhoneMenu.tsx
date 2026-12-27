@@ -1,9 +1,16 @@
+import { PhoneMenuButton } from '@piano/ui/music'
 import { ArrowUpDown, Cable, Drum, FileText, Gauge } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMidiSummary } from '@/features/playback'
-import { BackButton, PhoneMenuRule, PhoneMenuButton, PhoneMenuRow } from '@/shared/ui'
-import { Sheet, SheetContent, type MenuItem } from '@piano/ui'
+import {
+  Sheet,
+  SheetContent,
+  type MenuItem,
+  BackButton,
+  PhoneMenuRule,
+  PhoneMenuRow,
+} from '@piano/ui'
 import { fileIcon } from './file-icons'
 
 export type PhonePage = 'menu' | 'style' | 'key' | 'tempo' | 'repeats' | 'chart' | 'midi' | 'export'

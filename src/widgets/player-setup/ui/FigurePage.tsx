@@ -1,6 +1,7 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { figureNeed, type HandFigures, type PatternFit } from '@/entities/pattern'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import type { Figure } from '@piano/music/arrangement'
 import { FigureRoll } from './FigureRoll'
 import { ListPage } from './ListPage'

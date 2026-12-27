@@ -26,7 +26,7 @@ lengths; replay motion at 10% speed in the browser's Animations panel; walk hove
 ## On our canvas
 
 - **Two surfaces, one review.** On app code, findings are `file:line` and the fix is in Tailwind and the kit in
-  `src/shared/ui`. On a canvas board, findings are measured in the runtime (`piano-data/design/canvas/checks/review_measure.js`)
+  `packages/ui`. On a canvas board, findings are measured in the runtime (`piano-data/design/canvas/checks/review_measure.js`)
   and the fix is in the generator.
 - **The canvas is a drawing.** Keyboard and focus behaviour the app's sheet and switch already provide is a port note,
   not a canvas defect, unless it will be met while trying the board.

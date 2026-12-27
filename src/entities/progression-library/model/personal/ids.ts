@@ -1,4 +1,4 @@
-import type { LocalText } from '@/shared/i18n'
+import type { LocalText } from '@piano/ui/lib'
 import { isRecord } from '@/shared/lib'
 import { isChurchMode, readsAsNumerals, type ChurchMode } from '@piano/music'
 

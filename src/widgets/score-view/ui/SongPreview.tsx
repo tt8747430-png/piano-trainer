@@ -1,3 +1,4 @@
+import { useKeyName } from '@piano/ui/lib'
 import { Play, Square } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +11,6 @@ import {
   type ChartPiece,
   type SharedSong,
 } from '@/entities/piece'
-import { useKeyName } from '@/shared/i18n'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { Button } from '@piano/ui/primitives/button'

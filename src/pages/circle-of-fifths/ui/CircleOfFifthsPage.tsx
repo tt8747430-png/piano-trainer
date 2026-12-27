@@ -1,6 +1,8 @@
+import { useKeyName } from '@piano/ui/lib'
+import { ScaleIcon } from '@piano/ui/music'
+import { FloatingPieceLink } from '@piano/ui'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { useKeyName } from '@/shared/i18n'
 import { useSetSearch } from '@/shared/lib'
 import {
   keyFromParam,
@@ -19,7 +21,6 @@ import {
 } from '@piano/music'
 import { walkSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { FloatingPieceLink, ScaleIcon } from '@/shared/ui'
 import { ToolPage } from '@/widgets/tool-page'
 import { KeyWheel } from './KeyWheel'
 

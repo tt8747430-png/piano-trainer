@@ -1,5 +1,5 @@
+import type { KeyMark, ShownKeys } from '@piano/ui/music'
 import { pitchClass, spellChord, type Chord, type ChordRole, type Midi } from '@piano/music'
-import type { KeyMark, ShownKeys } from '@/shared/ui'
 
 export const VOICES = ['B', 'T', 'A', 'S'] as const
 

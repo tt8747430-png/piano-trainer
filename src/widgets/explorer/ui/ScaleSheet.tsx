@@ -1,8 +1,8 @@
+import { useElementSize } from '@piano/ui/lib'
 import type { Hands } from '@piano/music'
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { notate, type StaffId, type TimedMusic } from '@piano/music/notation'
-import { useElementSize } from '@/shared/lib'
 import { TappableStaff } from '@/features/playback'
 
 const NOTE_TEMPO = 96

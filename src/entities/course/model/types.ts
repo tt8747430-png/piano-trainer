@@ -1,4 +1,5 @@
-import type { CoverLook } from '@/shared/ui'
+import type { LocalText } from '@piano/ui/lib'
+import type { CoverLook } from '@piano/ui/music'
 import type { About, Lesson } from '@/entities/lesson/@x/course'
 import type { PieceId } from '@/entities/piece/@x/course'
 import {
@@ -8,7 +9,6 @@ import {
   type StepId,
 } from '@/entities/step/@x/course'
 
-import type { LocalText } from '@/shared/i18n'
 import type { CourseRecord } from './course-schema'
 
 export { COURSE_WEEKS, type CourseRecord } from './course-schema'

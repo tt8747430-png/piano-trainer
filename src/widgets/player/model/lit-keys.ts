@@ -1,3 +1,4 @@
+import { NO_KEYS, type KeyMark, type ShownKeys } from '@piano/ui/music'
 import {
   midi,
   pitchClassOf,
@@ -8,7 +9,6 @@ import {
   type Midi,
   type SpelledNote,
 } from '@piano/music'
-import { NO_KEYS, type KeyMark, type ShownKeys } from '@/shared/ui'
 
 const LEFT_FROM = 43
 

@@ -1,4 +1,4 @@
-import { type CoverPaint } from '@/shared/ui'
+import type { CoverPaint } from '@piano/ui/music'
 import { Avatar, PAINT } from '@piano/ui'
 import { Heart, Music } from 'lucide-react'
 import { type Entry, IncipitStaff } from '@/entities/piece'

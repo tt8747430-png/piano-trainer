@@ -1,6 +1,6 @@
+import { useReportError } from '@piano/ui/lib'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useReportError } from '@/shared/lib/error-reports'
 import { useServices } from '@/shared/lib/services'
 import { say, sayWhile } from '@piano/ui'
 import { exportAudio, type HeardMusic } from '../model/export-audio'

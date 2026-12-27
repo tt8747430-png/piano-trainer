@@ -1,8 +1,8 @@
+import { LeadSymbol, NotePicker } from '@piano/ui/music'
 import { Copy, Play, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { cn, useNoteSpelling } from '@piano/ui/lib'
 import { CHORD_BEATS } from '@piano/music/arrangement'
 import { LayerFloor } from '@piano/ui/lib'
 import {
@@ -22,7 +22,6 @@ import {
   type ChordQuality,
   type Key,
 } from '@piano/music'
-import { LeadSymbol, NotePicker } from '@/shared/ui'
 import { Picker, Sheet, SheetContent, Stepper, TypedField } from '@piano/ui'
 import { likeliestChords } from '../model/key-chords'
 import { POP, SheetAct, SheetCard, SheetRow, SheetSection } from './sheet-parts'

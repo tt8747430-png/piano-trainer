@@ -4,10 +4,15 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
 import { SharePlaylistSheet, usePlaylistShare } from '@/features/share'
-import { useMediaQuery, LAPTOP } from '@piano/ui/lib'
-import { useUp } from '@/shared/lib'
-import { BackButton, ScreenHeader, type EditAction } from '@/shared/ui'
-import { MoreMenu, useSelectMode, type MenuAction } from '@piano/ui'
+import { useMediaQuery, LAPTOP, useUp } from '@piano/ui/lib'
+import {
+  MoreMenu,
+  useSelectMode,
+  type MenuAction,
+  BackButton,
+  ScreenHeader,
+  type EditAction,
+} from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { PlaceBar } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'

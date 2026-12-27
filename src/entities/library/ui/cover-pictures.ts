@@ -1,4 +1,4 @@
-import { type CoverPicture } from '@/shared/ui'
+import type { CoverPicture } from '@piano/ui/music'
 import { KeysIcon } from '@piano/ui'
 import {
   BookOpen,

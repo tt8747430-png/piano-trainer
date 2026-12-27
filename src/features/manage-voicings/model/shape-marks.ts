@@ -1,5 +1,5 @@
+import { nameMark, type KeyMark } from '@piano/ui/music'
 import { shapeNotes, type Shape, type Midi } from '@piano/music'
-import { nameMark, type KeyMark } from '@/shared/ui'
 
 export function shapeMarks(shape: Shape): Map<Midi, KeyMark> {
   return new Map(

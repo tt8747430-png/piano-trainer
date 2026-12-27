@@ -65,7 +65,7 @@ import { PaletteFormContext, ToolbarHere } from './palette-form'
 import { CommandKey, KeyGrid, PaletteKey, SERIF_SIGN } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import { PaletteGlyph, TupletGlyph } from './palette-glyph'
-import type { SmuflName } from '@/shared/ui/smufl'
+import type { SmuflName } from '@piano/ui/smufl'
 
 const GLYPH = 'font-sans text-3xl leading-none'
 const REST = '𝄽'

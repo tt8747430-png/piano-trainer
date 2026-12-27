@@ -1,5 +1,5 @@
+import { useUp } from '@piano/ui/lib'
 import type { ReactNode } from 'react'
-import { useUp } from '@/shared/lib'
 import { SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { CloseKey } from './EditorHeader'
 import { AREA_HOOK } from '@piano/ui'

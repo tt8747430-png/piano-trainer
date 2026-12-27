@@ -1,5 +1,5 @@
+import { CanvasScale } from '@piano/ui/music'
 import { use } from 'react'
-import { CanvasScale } from '@/shared/ui'
 import { TOUCH_TARGET } from '../model/printed'
 
 export function useTouchTarget(): number {

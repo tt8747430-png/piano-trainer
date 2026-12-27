@@ -1,3 +1,4 @@
+import { isOneOf } from '@piano/ui/lib'
 import {
   isFlowId,
   isLayoutRef,
@@ -46,7 +47,7 @@ import {
   type EditorPanel,
   type ExampleSearch,
 } from '@/features/edit-score'
-import { isOneOf, readNote, valueOr, wholeIn } from '@/shared/lib'
+import { readNote, valueOr, wholeIn } from '@/shared/lib'
 import { isInversion, keyParam, note, noteParam, TRANSPOSITION_RANGE } from '@piano/music'
 import { SWING_FEELS, TEMPO_RANGE, type SwingFeel } from '@/shared/lib/schedule'
 import type { SetupParams } from '@/widgets/player-setup'

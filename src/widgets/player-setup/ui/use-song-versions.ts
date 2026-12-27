@@ -1,3 +1,4 @@
+import { useListFormat, useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import {
   harmoniesOf,
@@ -22,7 +23,7 @@ import {
   type SavedVersion,
 } from '@/entities/piece'
 import { barsDiffering } from '../model/compare-versions'
-import { localText, useListFormat, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import type { VersionRow } from './VersionsPanel'
 
 const isName = (name: string | undefined): name is string => name !== undefined

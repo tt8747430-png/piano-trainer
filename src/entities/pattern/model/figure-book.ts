@@ -1,6 +1,6 @@
+import type { LocalText } from '@piano/ui/lib'
 import { groupsOf } from '@/entities/group/@x/pattern'
 import { contentOfKind, perContentRevision } from '@/shared/api/content'
-import type { LocalText } from '@/shared/i18n'
 import { inContentOrder } from '@/shared/lib'
 import type { EventFigure, EventPattern, Figure } from '@piano/music/arrangement'
 import { figureCode, parseFigureRow, type EventsFigureEntry, type FigureRow } from './figure-schema'

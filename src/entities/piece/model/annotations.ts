@@ -1,4 +1,5 @@
-import { isOneOf, isRecord } from '@/shared/lib'
+import { isOneOf } from '@piano/ui/lib'
+import { isRecord } from '@/shared/lib'
 import { DYNAMICS, type Dynamic } from '@piano/music'
 import { isStaffId, type StaffId } from '@piano/music/notation'
 

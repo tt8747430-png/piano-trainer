@@ -1,5 +1,6 @@
+import { isOneOf } from '@piano/ui/lib'
 import { defaultStyleId } from '@/entities/pattern/@x/piece'
-import { isOneOf, isRecord } from '@/shared/lib'
+import { isRecord } from '@/shared/lib'
 import { KEYBOARD_SOUNDS, TRANSPOSITION_RANGE, type KeyboardSound } from '@piano/music'
 import { BAND_TEMPO } from './band-tempo'
 

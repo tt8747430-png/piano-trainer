@@ -1,3 +1,4 @@
+import type { ShownKeys } from '@piano/ui/music'
 import { useState } from 'react'
 import {
   keyboardRange,
@@ -9,7 +10,6 @@ import {
 } from '@piano/music'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { Docked } from '@piano/ui'
-import { type ShownKeys } from '@/shared/ui'
 import { useFoldKeys, type KeysScreen } from '../model/use-fold-keys'
 import { LiveKeyboard } from './LiveKeyboard'
 

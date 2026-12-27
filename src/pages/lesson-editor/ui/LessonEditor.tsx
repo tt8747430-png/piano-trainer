@@ -1,11 +1,12 @@
+import { useLocale } from '@piano/ui/lib'
+import type { EditAction } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lesson, LessonEditing } from '@/entities/lesson'
 import { useLessonDraft } from '@/features/edit-score'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
-import type { EditAction } from '@/shared/ui'
 import {
   DraftScreen,
   LocalScreen,

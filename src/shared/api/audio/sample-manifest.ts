@@ -1,4 +1,5 @@
-import { isOneOf, isRecord } from '@/shared/lib'
+import { isOneOf } from '@piano/ui/lib'
+import { isRecord } from '@/shared/lib'
 
 export const SAMPLE_LICENCES = [
   'CC0-1.0',

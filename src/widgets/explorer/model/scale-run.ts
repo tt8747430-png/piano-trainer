@@ -1,3 +1,4 @@
+import type { ShownKeys } from '@piano/ui/music'
 import { scaleShown } from '@/features/playback'
 import {
   fingeringsOf,
@@ -17,7 +18,6 @@ import {
 } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
 import { scaleRun } from '@/shared/lib/schedule'
-import type { ShownKeys } from '@/shared/ui'
 import type { ScaleView } from './scale-view'
 
 interface ScaleRun {

@@ -1,5 +1,5 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import { useLocale } from '@/shared/i18n'
 import { formatLocale, useNow, useOnline } from '@/shared/lib'
 import { useSync } from '@/shared/lib/account'
 import { syncLine } from '@/shared/lib/sync'

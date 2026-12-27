@@ -1,3 +1,5 @@
+import { useLocale } from '@piano/ui/lib'
+import { printedPart, useCreditLinePartsOf } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { catalogPatterns } from '@/entities/pattern'
 import {
@@ -20,8 +22,6 @@ import {
   useLayoutWords,
   viewRefs,
 } from '@/entities/piece'
-import { useLocale } from '@/shared/i18n'
-import { printedPart, useCreditLinePartsOf } from '@/shared/ui'
 import { exportLyrics } from '../model/export-lyrics'
 import { exportMidi, exportMovementsMidi } from '../model/export-midi'
 import { movementFileTitle } from '../model/movement-titles'

@@ -1,6 +1,6 @@
+import { useKeyName } from '@piano/ui/lib'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useKeyName } from '@/shared/i18n'
 import type { Key } from '@piano/music'
 import { STANDARD_TUNING, tuningOf } from '@/shared/lib/schedule'
 import { InfoTip } from '@piano/ui'

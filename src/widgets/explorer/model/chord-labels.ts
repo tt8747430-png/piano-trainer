@@ -1,4 +1,4 @@
-import type { ChordLabels } from '@/shared/lib'
+import type { ChordLabels } from '@piano/ui/lib'
 import {
   INTERVALS,
   type ChordFingers,

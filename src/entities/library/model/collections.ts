@@ -1,4 +1,4 @@
-import type { CoverLook } from '@/shared/ui'
+import type { CoverLook } from '@piano/ui/music'
 import { createContext, use, useMemo, useSyncExternalStore } from 'react'
 import { composeSources, unchanging, type ItemRepository, type ItemSource } from '@/shared/lib'
 import {

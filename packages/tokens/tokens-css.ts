@@ -1,3 +1,5 @@
+import { THEME_ATTRIBUTE } from './theme-attribute.ts'
+
 type Values = Readonly<Record<string, string>>
 
 export type Tokens = Readonly<{
@@ -14,7 +16,7 @@ const block = (selector: string, values: Values): string =>
     .join('\n')}\n}`
 
 const dark = (values: Values): string =>
-  `@media screen {\n${block("[data-theme='dark']", values)}\n}`
+  `@media screen {\n${block(`[${THEME_ATTRIBUTE}='dark']`, values)}\n}`
 
 export const tokensCss = (tokens: Tokens): string =>
   [

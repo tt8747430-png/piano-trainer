@@ -1,10 +1,10 @@
+import { usePositionName } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { nearestInBar } from '@/features/edit-score'
 import { useBarName } from '@/shared/i18n'
 import type { Performance } from '@piano/music/arrangement'
 import { opensOnPickup, printedSymbol, shownBarNumber } from '@piano/music'
-import { usePositionName } from '@/shared/ui'
-import { pickAt, useSheetChoice, type Picked, type ScoreLayout } from '@/shared/ui/score'
+import { pickAt, useSheetChoice, type Picked, type ScoreLayout } from '@piano/ui/score'
 import { chordPositions } from '../model/chord-positions'
 
 export function BarTargets({

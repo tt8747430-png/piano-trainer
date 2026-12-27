@@ -1,6 +1,6 @@
+import { BackButton } from '@piano/ui'
 import { Link, notFound, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { blankLesson, useLesson, useLessonEditing, useLessonsRepository } from '@/entities/lesson'
-import { BackButton } from '@/shared/ui'
 import { LessonEditor } from './LessonEditor'
 
 export function LessonEditorPage() {

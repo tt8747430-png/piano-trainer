@@ -1,8 +1,8 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import type { Entry } from '@/entities/piece'
 import { selectIsLearned, selectPractised, selectSongPlay, useProgress } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
-import { useLocale } from '@/shared/i18n'
 import { daySaid, useNow } from '@/shared/lib'
 import { printedBarNumber, barsCounted } from '@piano/music'
 

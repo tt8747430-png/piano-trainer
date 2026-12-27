@@ -1,3 +1,4 @@
+import { useKeyName, useLocale } from '@piano/ui/lib'
 import { OPEN_SETTINGS, pathTo, useForgetScreens } from '@/shared/lib'
 import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useMemo, useState } from 'react'
@@ -37,7 +38,6 @@ import {
   type PlaylistSheetTarget,
   type Moving,
 } from '@/features/manage-items'
-import { useKeyName, useLocale } from '@/shared/i18n'
 import { parseKey } from '@piano/music'
 import type { CarryTarget } from '@/widgets/collection'
 import { libraryView, type LibraryView } from './library-view'

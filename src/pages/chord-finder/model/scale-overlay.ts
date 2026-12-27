@@ -1,3 +1,4 @@
+import type { KeyMark } from '@piano/ui/music'
 import {
   midi,
   PIANO,
@@ -7,7 +8,6 @@ import {
   type Key,
   type Midi,
 } from '@piano/music'
-import type { KeyMark } from '@/shared/ui'
 
 export function scaleOverlay(key: Key): Map<Midi, KeyMark> {
   const tones = spellScale(key.tonic, key.minor ? 'natural' : 'major')

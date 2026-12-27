@@ -1,3 +1,4 @@
+import { toneMark, type ShownKeys } from '@piano/ui/music'
 import { chordShown, voicedUnder } from '@/features/playback'
 import {
   midi,
@@ -10,7 +11,6 @@ import {
   type PitchClass,
   type SpelledNote,
 } from '@piano/music'
-import { toneMark, type ShownKeys } from '@/shared/ui'
 
 const nearMiddleC = (pc: PitchClass): Midi => midi(MIDDLE_C + (pc > 5 ? pc - 12 : pc))
 

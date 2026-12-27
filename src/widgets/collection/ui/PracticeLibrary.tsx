@@ -2,11 +2,9 @@ import { selectRecent, usePracticeLibrary } from '@/entities/practice-library'
 import { useFold } from '@/features/preferences'
 import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocale } from '@/shared/i18n'
-import { cn, useMediaQuery, LAPTOP, WIDE } from '@piano/ui/lib'
+import { cn, useMediaQuery, LAPTOP, WIDE, useLocale } from '@piano/ui/lib'
 import { createVisitState, useSetSearch } from '@/shared/lib'
-import { FilteredNotice, Group, ShowAll } from '@piano/ui'
-import { ScreenHeader, type ScreenHeaderProps } from '@/shared/ui'
+import { FilteredNotice, Group, ShowAll, ScreenHeader, type ScreenHeaderProps } from '@piano/ui'
 import {
   FAVOURITES,
   RECENT,

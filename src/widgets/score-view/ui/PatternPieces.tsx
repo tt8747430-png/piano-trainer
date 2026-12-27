@@ -1,15 +1,9 @@
+import { usePlayKey, type ShownKeys } from '@piano/ui/music'
 import { Repeat } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayback } from '@/shared/lib/services'
-import { FloatingActions } from '@piano/ui'
-import {
-  FloatingPiece,
-  FloatingPieces,
-  FloatingPlaySplit,
-  usePlayKey,
-  type ShownKeys,
-} from '@/shared/ui'
+import { FloatingActions, FloatingPiece, FloatingPieces, FloatingPlaySplit } from '@piano/ui'
 import { type PatternSample } from '@/features/playback'
 
 export function PatternPieces({

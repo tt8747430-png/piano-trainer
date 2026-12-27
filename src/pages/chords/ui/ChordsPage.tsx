@@ -1,3 +1,4 @@
+import { CHORD_RANGES } from '@piano/ui/lib'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -9,9 +10,8 @@ import {
 import { selectVoicings, useVoicings } from '@/entities/voicing-library'
 import { useMidiSummary, PianoSheet, useFoldKeys } from '@/features/playback'
 import { setChords, setScoreView } from '@/features/preferences'
-import { CHORD_RANGES, useSetSearch } from '@/shared/lib'
-import { BackButton, ScreenHeader } from '@/shared/ui'
-import { Group, RoundButton, Row, KeysIcon } from '@piano/ui'
+import { useSetSearch } from '@/shared/lib'
+import { Group, RoundButton, Row, KeysIcon, BackButton, ScreenHeader } from '@piano/ui'
 import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/explorer'
 import { StepPanel } from '@/widgets/document'
 

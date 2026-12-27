@@ -1,4 +1,4 @@
-import type { LocalText } from '@/shared/i18n'
+import type { LocalText } from '@piano/ui/lib'
 import type { PieceMusic } from '../music'
 import type { SongBand } from '../song-band'
 

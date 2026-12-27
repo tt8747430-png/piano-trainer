@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ContentKind } from '@/shared/api/content'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { say } from '@piano/ui'
-import { type DeleteConfirm } from '@/shared/ui'
+import { say, type DeleteConfirm } from '@piano/ui'
 
 export function useContentRemoval({
   kind,

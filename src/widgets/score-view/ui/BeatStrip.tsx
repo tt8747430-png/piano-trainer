@@ -1,10 +1,18 @@
+import { LeadSymbol, LoopGrip } from '@piano/ui/music'
 import { useEffect, useMemo, useRef } from 'react'
 import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
-import { BAR_HOOK, cn, dataHook, elementIn, REDUCED_MOTION, useMediaQuery } from '@piano/ui/lib'
-import { barUnder, useElementSize } from '@/shared/lib'
+import {
+  BAR_HOOK,
+  cn,
+  dataHook,
+  elementIn,
+  REDUCED_MOTION,
+  useMediaQuery,
+  useElementSize,
+} from '@piano/ui/lib'
+import { barUnder } from '@/shared/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { opensOnPickup, printedSymbol, type Tick } from '@piano/music'
-import { LeadSymbol, LoopGrip } from '@/shared/ui'
 import { firstBeats } from '../model/strip-place'
 import { stripNames } from '../model/strip-names'
 

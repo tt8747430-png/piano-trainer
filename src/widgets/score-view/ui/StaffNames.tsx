@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PIANO_STAVES } from '@piano/music/notation'
-import type { ScoreLayout } from '@/shared/ui/score'
+import type { ScoreLayout } from '@piano/ui/score'
 import type { EditPrinted } from '../model/printed'
 import { useSheetLayerName } from '@/features/edit-score'
 import { ScoreTarget } from './ScoreTarget'

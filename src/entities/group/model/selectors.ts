@@ -1,5 +1,5 @@
 import { contentOfKind, perContentRevision } from '@/shared/api/content'
-import type { LocalText } from '@/shared/i18n/local-text'
+import type { LocalText } from '@piano/ui/lib'
 import { inContentOrder } from '@/shared/lib'
 import { groupRowId, parseGroup, type GroupList, type GroupRow } from './group-schema'
 

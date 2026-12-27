@@ -1,9 +1,3 @@
-import type { ReactNode } from 'react'
-import type { KeyboardEvent } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useKeyLabel, useKeyName } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
-import { keySignature, signatureKey, type CircleRing, type Key } from '@piano/music'
 import {
   KEY_PLACES,
   KEY_SECTORS,
@@ -11,7 +5,12 @@ import {
   WHEEL_SIZE,
   wheelLabelAt,
   wheelSector,
-} from '@/shared/ui'
+} from '@piano/ui/music'
+import type { ReactNode } from 'react'
+import type { KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { cn, useKeyLabel, useKeyName } from '@piano/ui/lib'
+import { keySignature, signatureKey, type CircleRing, type Key } from '@piano/music'
 
 const BAND: Readonly<Record<CircleRing, readonly [number, number]>> = {
   major: [128, 198],

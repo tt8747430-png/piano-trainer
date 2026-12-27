@@ -1,4 +1,5 @@
-import { localText, useLocale } from '@/shared/i18n'
+import { useLocale } from '@piano/ui/lib'
+import { localText } from '@/shared/i18n'
 import { usePatterns } from '../model/patterns'
 
 export function usePatternName(): (id: string) => string | undefined {

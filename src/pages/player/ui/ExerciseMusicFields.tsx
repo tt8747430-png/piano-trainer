@@ -1,11 +1,7 @@
+import { useLocale, useNoteSpelling } from '@piano/ui/lib'
+import { KeyPicker, NotePicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import {
-  localText,
-  useLocale,
-  useNoteSpelling,
-  useQualityName,
-  useScaleKindName,
-} from '@/shared/i18n'
+import { localText, useQualityName, useScaleKindName } from '@/shared/i18n'
 import { HANON_NUMBERS } from '@/shared/lib/exercise'
 import {
   ARPEGGIO_QUALITIES,
@@ -21,7 +17,6 @@ import {
   scaleKindsIn,
   spellScale,
 } from '@piano/music'
-import { KeyPicker, NotePicker } from '@/shared/ui'
 import { Picker, Labelled, Choice } from '@piano/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 

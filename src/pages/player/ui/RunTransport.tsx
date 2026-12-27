@@ -2,8 +2,7 @@ import { Gauge, SlidersVertical } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANDSCAPE_PHONE, useMediaQuery, useRootSize } from '@piano/ui/lib'
-import { FloatingPiece, FloatingPlayPiece } from '@/shared/ui'
-import { Toolbar } from '@piano/ui'
+import { Toolbar, FloatingPiece, FloatingPlayPiece } from '@piano/ui'
 
 const GAP_PX = 12
 const write = (px: number) => `${px + GAP_PX}px`

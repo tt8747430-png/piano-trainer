@@ -1,8 +1,8 @@
+import { useLocale } from '@piano/ui/lib'
+import { BackButton } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { exerciseShelfName } from '@/entities/exercise'
-import { useLocale } from '@/shared/i18n'
-import { BackButton } from '@/shared/ui'
 import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
 import { useExerciseLibrary } from '../model/use-exercise-library'
 

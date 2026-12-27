@@ -1,3 +1,4 @@
+import { PAGE_TILES } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -21,7 +22,6 @@ import {
 } from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
 import { Choice, FilterChips, Group, Row, HeldHeight, SearchField } from '@piano/ui'
-import { PAGE_TILES } from '@/shared/ui'
 import { patternSample } from '@/features/playback'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'

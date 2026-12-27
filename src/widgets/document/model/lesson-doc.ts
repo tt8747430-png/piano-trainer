@@ -1,5 +1,6 @@
+import type { Locale, LocalText } from '@piano/ui/lib'
 import type { About, Lesson, LessonBlock, LessonSection } from '@/entities/lesson'
-import { isLocalText, type Locale, type LocalText } from '@/shared/i18n'
+import { isLocalText } from '@/shared/i18n'
 import { inlineParts, inlineText, isSafeHref, type InlinePart } from '@/shared/lib/inline-markup'
 import type { BlockStyle } from '@/shared/lib/style'
 import { carriedBlockOf, carriedStyleOf, inStyle } from './carried'

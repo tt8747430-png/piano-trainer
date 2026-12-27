@@ -1,6 +1,6 @@
+import { LazyScoreView } from '@piano/ui/music'
 import { useMemo, type ReactNode } from 'react'
 import type { StaffNote } from '@/entities/progress'
-import { LazyScoreView } from '@/shared/ui'
 import { runScore } from '../model/run-music'
 
 export function RunStaff({

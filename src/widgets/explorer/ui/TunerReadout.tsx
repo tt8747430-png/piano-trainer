@@ -1,14 +1,13 @@
 import { MicOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatDecimal, useLocale, useNoteSpelling } from '@/shared/i18n'
 import { selectTuner, useSettings } from '@/entities/settings'
 import {
   openBrowserMicrophone,
   type MicrophoneProblem,
   type OpenMicrophone,
 } from '@/shared/api/audio'
-import { cn } from '@piano/ui/lib'
+import { cn, formatDecimal, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { centsOff, detectPitch, nearestNote, pitchClass, plainSpelling } from '@piano/music'
 import { Said } from '@piano/ui'
 

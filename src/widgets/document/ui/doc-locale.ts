@@ -1,4 +1,4 @@
+import type { Locale } from '@piano/ui/lib'
 import { createContext } from 'react'
-import type { Locale } from '@/shared/i18n'
 
 export const DocLocale = createContext<Locale>('en')

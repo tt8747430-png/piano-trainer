@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { SourceLine } from './SourceLine'
 import { useTranslation } from 'react-i18next'
 import {
@@ -8,7 +9,6 @@ import {
   type Piece,
   shownCredits,
 } from '@/entities/piece'
-import { useLocale } from '@/shared/i18n'
 
 export function PieceByline({ piece }: { piece: Piece }) {
   const { t } = useTranslation('piece')

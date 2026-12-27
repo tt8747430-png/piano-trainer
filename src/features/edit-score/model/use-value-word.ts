@@ -1,3 +1,4 @@
+import { isOneOf } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import {
   isUsualTuplet,
@@ -5,7 +6,6 @@ import {
   type Duration,
   type TupletCount,
 } from '@piano/music/notation'
-import { isOneOf } from '@/shared/lib'
 import { useEditorState } from './editor-context'
 import { TUPLET_WORDS } from './values'
 import { VALUE_WORDS } from './value-words'

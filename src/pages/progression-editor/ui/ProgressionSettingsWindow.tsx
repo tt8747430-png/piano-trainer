@@ -1,3 +1,5 @@
+import { useLocale } from '@piano/ui/lib'
+import { ProgressionTiles } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -8,7 +10,7 @@ import {
   type CatalogProgression,
 } from '@/entities/progression-library'
 import { useContentRemoval, type ContentDraft } from '@/features/edit-score'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import {
   type AppPath,
   pathTo,
@@ -17,8 +19,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { DeleteGroup, NotOpen, ProgressionTiles, SettingsWindow } from '@/shared/ui'
-import { Group, Row, say, ThingHead } from '@piano/ui'
+import { Group, Row, say, ThingHead, DeleteGroup, NotOpen, SettingsWindow } from '@piano/ui'
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 import { LibraryTile } from '@/widgets/collection'
 

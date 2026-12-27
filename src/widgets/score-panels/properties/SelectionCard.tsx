@@ -1,3 +1,4 @@
+import { usePitchName } from '@piano/ui/music'
 import { Music2, Spline, Type } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -12,7 +13,6 @@ import {
   VALUE_GLYPHS,
   valueOf,
 } from '@/features/edit-score'
-import { usePitchName } from '@/shared/ui'
 
 const MOST_NAMED = 4
 

@@ -1,8 +1,9 @@
+import { PRACTICE_PAGES } from '@/shared/practice-pages'
+import { PAGE_TILES, type Tile } from '@piano/ui/music'
 import type { RegisteredRouter, ValidateNavigateOptions } from '@tanstack/react-router'
 import { Music } from 'lucide-react'
 import { OPEN_PLAINLY, qualityParams, type Up } from '@/shared/lib'
 import { noteParam } from '@piano/music'
-import { PAGE_TILES, type Tile, PRACTICE_PAGES } from '@/shared/ui'
 import type { IndexTarget } from './index-entries'
 
 function opens<TOptions>(options: ValidateNavigateOptions<RegisteredRouter, TOptions>): Up

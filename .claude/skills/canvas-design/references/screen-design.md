@@ -160,14 +160,14 @@ Map the available:
 - Icon source and icon sizing rules.
 - Light and dark appearance modes.
 - Accessibility-specific modes or tokens if present.
-- The app's kit in `shared/ui`, for what the port will use.
+- The app's kit in `packages/ui`, for what the port will use.
 
 For each needed component, use this discovery order:
 
 1. The same thing already drawn on a board of this area.
 2. A part this area's generator already defines.
 3. The shared kit (`kit/parts.py`, `kit/tokens.py`).
-4. The app's own component in `shared/ui`, drawn as it looks there.
+4. The app's own component in `packages/ui`, drawn as it looks there.
 5. A platform control only where the product already uses one.
 6. A new local proposed component as the final option.
 
@@ -315,7 +315,7 @@ Build the screen's frame before its sections.
 - A canvas may leave the app's design system where the ideal design was asked for; say where it does, so the
   port can map each value to a token in `piano-ui`.
 - Icons are inline SVGs in `currentColor`, one stroke weight: Lucide's shape for anything Lucide has, the app's own
-  glyph (`shared/ui/icons`) only where it has none, the same icon for the same thing on every board
+  glyph (`packages/ui/src/music/icons`) only where it has none, the same icon for the same thing on every board
   (`design-review`'s [ux-principles](../../design-review/references/ux-principles.md)); never an icon font or an emoji.
 - A pattern used twice is a helper; a new helper that other areas need goes in the kit, and that is said in the
   report, since it changes every board built from it.

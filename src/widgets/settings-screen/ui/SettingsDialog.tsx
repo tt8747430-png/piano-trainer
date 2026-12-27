@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useClearsToast } from '@piano/ui'
-import { WindowHeader } from '@/shared/ui'
+import { useClearsToast, WindowHeader } from '@piano/ui'
 import { Dialog, DialogContent } from '@piano/ui/primitives/dialog'
 import { SettingsDialogContext, type AdminCounts } from '../model/dialog-context'
 import { settingsPageAt, settingsPlaceOf } from '../model/sections'

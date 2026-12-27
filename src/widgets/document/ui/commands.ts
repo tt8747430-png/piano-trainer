@@ -1,10 +1,10 @@
+import type { Locale, LocalText } from '@piano/ui/lib'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { blankBlock, type InsertableBlock, type LessonBlock } from '@/entities/lesson'
 import { catalogPatterns } from '@/entities/pattern'
 import { piecesPlaying } from '@/entities/piece'
-import type { Locale, LocalText } from '@/shared/i18n'
 import {
   blockStart,
   duplicateBlock,

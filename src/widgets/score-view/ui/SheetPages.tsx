@@ -1,6 +1,4 @@
-import type { ReactNode } from 'react'
-import { PAGE, paginate } from '@/shared/lib'
-import type { SheetHeader } from '@/entities/piece'
+import { PAGE, paginate } from '@piano/ui/lib'
 import {
   endTextHeight,
   hasCredits,
@@ -10,7 +8,9 @@ import {
   SheetPage,
   MovementHeading,
   SheetTitle,
-} from '@/shared/ui'
+} from '@piano/ui/music'
+import type { ReactNode } from 'react'
+import type { SheetHeader } from '@/entities/piece'
 import { laidPages, type LayoutPages, type StyleLayers } from '@piano/music/notation'
 import type { ScoreSystem } from '../model/score-systems'
 import { SYSTEM_GAP } from '../model/system-gap'

@@ -1,4 +1,4 @@
-import type { CoverLook } from '@/shared/ui'
+import type { CoverLook } from '@piano/ui/music'
 import { songCollections, type Entry } from '@/entities/piece/@x/library'
 import type { LibraryCatalog } from './arrangement'
 import type { Collection } from './collection'

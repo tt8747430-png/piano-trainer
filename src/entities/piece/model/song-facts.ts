@@ -1,4 +1,4 @@
-import type { Locale, LocalText } from '@/shared/i18n'
+import type { Locale, LocalText } from '@piano/ui/lib'
 import { saidHeader, withHeaderLine, type ScoreHeader } from './score-header'
 import type { Credit } from './types'
 

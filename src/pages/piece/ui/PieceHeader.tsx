@@ -1,7 +1,7 @@
+import { useLocale } from '@piano/ui/lib'
+import { BackButton, ScreenHeader, type EditAction } from '@piano/ui'
 import type { ReactNode } from 'react'
 import { entryTitles, type Entry } from '@/entities/piece'
-import { useLocale } from '@/shared/i18n'
-import { BackButton, ScreenHeader, type EditAction } from '@/shared/ui'
 
 export function PieceHeader({
   entry,

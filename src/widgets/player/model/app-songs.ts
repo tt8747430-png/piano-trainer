@@ -1,3 +1,4 @@
+import type { LocalText } from '@piano/ui/lib'
 import { sheetSets, type ChordSheetSong } from '@/entities/book'
 import {
   chartOf,
@@ -9,7 +10,6 @@ import {
   plannedSongCollections,
   sectionMarks,
 } from '@/entities/piece'
-import type { LocalText } from '@/shared/i18n'
 import { chartToSheet, isSheetSectionKind, sheetToText } from '@piano/music/arrangement'
 
 interface SongShelf {

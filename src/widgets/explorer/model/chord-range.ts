@@ -1,4 +1,4 @@
-import type { ChordRange } from '@/shared/lib'
+import type { ChordRange } from '@piano/ui/lib'
 import { midi, WHITE_KEYS, type Midi } from '@piano/music'
 import { chordPerformance, type ChordView } from './chord-view'
 

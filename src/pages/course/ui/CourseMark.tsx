@@ -1,6 +1,6 @@
+import type { CoverLook } from '@piano/ui/music'
 import { Library } from 'lucide-react'
 import { cn } from '@piano/ui/lib'
-import { type CoverLook } from '@/shared/ui'
 import { PAINT } from '@piano/ui'
 
 export function CourseMark({ look }: { look: CoverLook }) {

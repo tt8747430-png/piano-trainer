@@ -1,9 +1,8 @@
+import { useUp, useReportError } from '@piano/ui/lib'
+import { RouteState } from '@piano/ui'
 import { useLocation, type ErrorComponentProps } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useUp } from '@/shared/lib'
-import { useReportError } from '@/shared/lib/error-reports'
-import { RouteState } from '@/shared/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { reloadNewest } from './update-prompt/reload-newest'
 

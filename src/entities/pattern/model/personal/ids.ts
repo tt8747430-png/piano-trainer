@@ -1,4 +1,4 @@
-import type { Locale, LocalText } from '@/shared/i18n'
+import type { Locale, LocalText } from '@piano/ui/lib'
 import { isRecord } from '@/shared/lib'
 
 export type PersonalPatternId = `pattern-${number}`

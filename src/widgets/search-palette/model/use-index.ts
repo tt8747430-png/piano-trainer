@@ -1,3 +1,5 @@
+import { LOCALES, useKeyName, useLocale, useNoteSpelling } from '@piano/ui/lib'
+import { usePageWords } from '@/shared/practice-pages'
 import { hasTouch } from '@/shared/lib'
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,19 +10,9 @@ import { useLessons } from '@/entities/lesson'
 import { usePatterns } from '@/entities/pattern'
 import { useProgressions } from '@/entities/progression-library'
 import { useCreditNames, useRepertoire } from '@/entities/piece'
-import {
-  everyLocaleReady,
-  LOCALES,
-  useKeyName,
-  useLocale,
-  useNoteSpelling,
-  useScaleName,
-  useQualityName,
-  useScaleKindName,
-} from '@/shared/i18n'
+import { everyLocaleReady, useScaleName, useQualityName, useScaleKindName } from '@/shared/i18n'
 import { settingsOpenTo } from '@/features/find-settings'
 import { useAccount } from '@/shared/lib/account'
-import { usePageWords } from '@/shared/ui'
 import { indexEntries, type IndexEntry, type IndexNames } from './index-entries'
 
 const INDEXED_WORDS = [

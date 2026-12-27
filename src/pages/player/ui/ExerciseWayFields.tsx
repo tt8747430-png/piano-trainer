@@ -1,3 +1,4 @@
+import { useInversionOptions } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import {
   CHORD_TONES,
@@ -7,7 +8,6 @@ import {
 } from '@/entities/exercise'
 import { HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { fingeringsOf, isInversion, spellChord } from '@piano/music'
-import { useInversionOptions } from '@/shared/ui'
 import { Labelled, Choice } from '@piano/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 

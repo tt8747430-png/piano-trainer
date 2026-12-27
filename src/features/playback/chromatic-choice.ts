@@ -1,5 +1,5 @@
+import { isOneOf } from '@piano/ui/lib'
 import type { Accompaniment, PatternFit } from '@/entities/pattern'
-import { isOneOf } from '@/shared/lib'
 import { CHORD_QUALITIES, type ChordQuality, type SpelledNote } from '@piano/music'
 
 export const CHROMATIC_DIRECTIONS = ['up', 'down', 'both', 'fifths'] as const

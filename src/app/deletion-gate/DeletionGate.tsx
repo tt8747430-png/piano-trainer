@@ -1,6 +1,6 @@
+import { useLocale } from '@piano/ui/lib'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocale } from '@/shared/i18n'
 import { useAccount } from '@/shared/lib/account'
 import {
   AlertDialog,

@@ -1,3 +1,4 @@
+import { useReportError } from '@piano/ui/lib'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ArrangerStatus } from '@/shared/api/midi'
 import {
@@ -9,7 +10,6 @@ import {
   type ChordSheet,
 } from '@piano/music/arrangement'
 import { PLAY_DELAY } from '@/shared/api/audio'
-import { useReportError } from '@/shared/lib/error-reports'
 import { useServices } from '@/shared/lib/services'
 
 const MIDI_START = [0xfa] as const

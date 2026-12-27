@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { useMemo } from 'react'
 import { useLibrary } from '@/entities/library'
 import {
@@ -9,7 +10,6 @@ import {
   type Entry,
   incipitSteps,
 } from '@/entities/piece'
-import { useLocale } from '@/shared/i18n'
 import { sentenceStart } from '@/shared/lib'
 import { PieceCover } from './PieceCover'
 

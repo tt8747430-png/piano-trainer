@@ -1,3 +1,4 @@
+import { KeyPicker } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +26,6 @@ import {
   CHORD_SIZES,
 } from '@piano/music'
 import { ActionMenu, Group, Row } from '@piano/ui'
-import { KeyPicker } from '@/shared/ui'
 import {
   changedView,
   playedNumerals,

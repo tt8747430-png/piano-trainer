@@ -1,5 +1,6 @@
+import { useNoteSpelling } from '@piano/ui/lib'
+import { INVERSION_NAMES, NotePicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@/shared/i18n'
 import { partsFromParams, qualityParams } from '@/shared/lib'
 import {
   buildChord,
@@ -14,7 +15,6 @@ import {
   type ChordQuality,
   type Tone,
 } from '@piano/music'
-import { INVERSION_NAMES, NotePicker } from '@/shared/ui'
 import { Picker } from '@piano/ui'
 import { takesTwoHands, type ChordView } from '../model/chord-view'
 import { useChordTypes } from './use-chord-types'

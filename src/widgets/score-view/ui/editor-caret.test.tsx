@@ -1,11 +1,11 @@
+import { PageCanvas } from '@piano/ui/music'
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { TICKS_PER_BEAT } from '@piano/music'
 import { SLOT_HOOK } from '@piano/ui/lib'
 import { allLocalesReady } from '@/shared/i18n'
-import { PageCanvas } from '@/shared/ui'
-import type { ScoreLayout } from '@/shared/ui/score'
+import type { ScoreLayout } from '@piano/ui/score'
 import '@/styles/index.css'
 import { EditorCaret } from './EditorCaret'
 

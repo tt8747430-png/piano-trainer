@@ -1,6 +1,6 @@
+import { useLocale } from '@piano/ui/lib'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocale } from '@/shared/i18n'
 import {
   dateSaid,
   dotExtension,

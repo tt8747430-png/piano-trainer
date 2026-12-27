@@ -1,5 +1,5 @@
+import type { VerdictMark } from '@piano/ui/music'
 import type { Performance, PerformanceNote } from '@piano/music/arrangement'
-import type { VerdictMark } from '@/shared/ui'
 import {
   judgeTaps,
   TAP_REACH,

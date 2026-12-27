@@ -1,7 +1,7 @@
+import type { Locale } from '@piano/ui/lib'
 import type { Editor } from '@tiptap/core'
 import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Locale } from '@/shared/i18n'
 import { Toolbar } from '@piano/ui'
 import { BlockTools } from './BlockTools'
 import { InsertSheet } from './InsertSheet'

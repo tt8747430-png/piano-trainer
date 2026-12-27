@@ -1,3 +1,4 @@
+import type { ShownKeys, KeyTag } from '@piano/ui/music'
 import { useMemo } from 'react'
 import {
   selectChords,
@@ -7,10 +8,8 @@ import {
 } from '@/entities/settings'
 import { setChords, setScoreView } from '@/features/preferences'
 import { LiveHands, ScreenKeyboard, useFoldKeys } from '@/features/playback'
-import { useNoteSpelling } from '@/shared/i18n'
-import { PAST_PHONE, useMediaQuery } from '@piano/ui/lib'
+import { PAST_PHONE, useMediaQuery, useNoteSpelling } from '@piano/ui/lib'
 import { isBlackKey, type Midi } from '@piano/music'
-import { type ShownKeys, type KeyTag } from '@/shared/ui'
 import { chordKeyLabels } from '../model/chord-labels'
 import { framedChord } from '../model/chord-range'
 import { chordPerformance, viewChord, type ChordView } from '../model/chord-view'

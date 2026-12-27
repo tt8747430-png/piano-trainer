@@ -1,6 +1,6 @@
+import { useListFormat, useNoteSpelling } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { handsReach, type PlacedChord } from '@piano/music'
-import { useListFormat, useNoteSpelling } from '@/shared/i18n'
 
 export function ChordReach({ placed }: { placed: PlacedChord }) {
   const { t } = useTranslation('practice')

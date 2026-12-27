@@ -4,8 +4,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { groupTile, NewGroupSheet, useGroupsData } from '@/features/share'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { BackButton, ScreenHeader } from '@/shared/ui'
-import { Group, type MenuAction, NewMenu, RoundButton, Row } from '@piano/ui'
+import {
+  Group,
+  type MenuAction,
+  NewMenu,
+  RoundButton,
+  Row,
+  BackButton,
+  ScreenHeader,
+} from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { useSharer } from '../model/use-sharer'
 import { GroupsState } from './GroupsState'

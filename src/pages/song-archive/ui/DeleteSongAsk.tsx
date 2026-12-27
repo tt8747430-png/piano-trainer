@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi } from '@/entities/library'
 import {
@@ -10,7 +11,6 @@ import {
 import { useRecordingsStoreApi } from '@/entities/recording'
 import { useTakesStoreApi } from '@/entities/take'
 import { emptyTrash } from '@/features/manage-items'
-import { useLocale } from '@/shared/i18n'
 import { ConfirmDialog } from '@piano/ui'
 
 export function DeleteSongAsk({

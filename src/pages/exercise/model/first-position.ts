@@ -1,6 +1,6 @@
+import type { KeyMark, ShownKeys } from '@piano/ui/music'
 import type { Performance } from '@piano/music/arrangement'
 import { type Hand, type Midi } from '@piano/music'
-import type { KeyMark, ShownKeys } from '@/shared/ui'
 
 function positionKeys(performance: Performance, hand: Hand): Midi[] {
   const placed: { key: Midi; finger: number }[] = []

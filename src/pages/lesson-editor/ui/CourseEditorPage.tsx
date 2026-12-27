@@ -1,5 +1,5 @@
+import { BackButton } from '@piano/ui'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { BackButton } from '@/shared/ui'
 import { CourseEditor } from './CourseEditor'
 
 export function CourseEditorPage() {

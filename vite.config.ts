@@ -20,7 +20,8 @@ import { reloadOnStaleCode } from './src/app/stale-code.ts'
 import { reloadNewest } from './src/app/update-prompt/reload-newest.ts'
 import { KIT_OPTIONS_MODULE, kitOptions } from './scripts/kit-options.ts'
 import { ownFrame } from './src/shared/lib/testing/own-frame.ts'
-import { THEME_ATTRIBUTE, THEME_COLORS } from './src/shared/config/theme-colors.ts'
+import { THEME_ATTRIBUTE } from './packages/tokens/theme-attribute.ts'
+import { THEME_COLORS } from './src/shared/config/theme-colors.ts'
 import {
   CONTENT_SNAPSHOT_FILE,
   CONTENT_SNAPSHOT_FIXTURE,

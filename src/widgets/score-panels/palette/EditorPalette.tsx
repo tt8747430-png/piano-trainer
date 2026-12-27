@@ -1,7 +1,8 @@
+import { COARSE_REACH } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { ChevronUp, History, Keyboard, Palette, MessageSquare } from 'lucide-react'
-import { PickerFree } from '@/shared/ui/pickers/picker-free'
-import { SmuflGlyph } from '@/shared/ui/smufl'
+import { PickerFree } from '@piano/ui/music'
+import { SmuflGlyph } from '@piano/ui/smufl'
 import {
   type SheetField,
   chosenNotes,
@@ -29,10 +30,8 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setPaletteCategory } from '@/features/preferences'
-import { cn, elementIn } from '@piano/ui/lib'
-import { useScrollMotion } from '@/shared/lib'
-import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
-import { COARSE_REACH } from '@/shared/ui'
+import { cn, elementIn, useScrollMotion } from '@piano/ui/lib'
+import { PickerLayoutContext } from '@piano/ui/music'
 import { ControlsPanel, KeysWait, Toolbar } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'

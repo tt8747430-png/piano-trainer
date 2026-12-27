@@ -1,3 +1,5 @@
+import { useKeyName } from '@piano/ui/lib'
+import { UnitNote } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,12 +14,10 @@ import {
   type ScoreStaves,
 } from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
-import { useKeyName } from '@/shared/i18n'
 import { beatUnit, C_MAJOR, keySignature, type Key, type Meter } from '@piano/music'
 import { Choice, Group, MakeSheet, NameField, Problem, Row, Stepper } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
-import { UnitNote } from '@/shared/ui'
-import { KeySignaturePicker } from '@/shared/ui/pickers/KeySignaturePicker'
+import { KeySignaturePicker } from '@piano/ui/music'
 import { Button } from '@piano/ui/primitives/button'
 
 const STAVES = [

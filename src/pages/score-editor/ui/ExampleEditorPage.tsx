@@ -1,14 +1,13 @@
+import { useUp, useLocale } from '@piano/ui/lib'
 import { useParams, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseLesson } from '@/entities/course'
 import { blankLesson, lessonById, type Lesson } from '@/entities/lesson'
 import { useLessonDraft, DraftGate, exampleTarget } from '@/features/edit-score'
-import { localText, useLocale } from '@/shared/i18n'
-import { useUp } from '@/shared/lib'
+import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { say } from '@piano/ui'
-import { NotOpen } from '@/shared/ui'
+import { say, NotOpen } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import {
   exampleBlock,

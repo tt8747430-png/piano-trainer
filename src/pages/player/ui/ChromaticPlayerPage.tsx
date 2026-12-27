@@ -1,6 +1,7 @@
+import { useUp } from '@piano/ui/lib'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { useUp, useSetSearch } from '@/shared/lib'
+import { useSetSearch } from '@/shared/lib'
 import { pitchClassOf, printedChord, qualityRootSpelling } from '@piano/music'
 import type { ChromaticSearch } from '../model/chromatic-search'
 import { useChromaticPlayer } from '../model/use-chromatic-player'

@@ -1,8 +1,8 @@
+import { useLocale } from '@piano/ui/lib'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KeptVersion } from '@/shared/api/content-editing'
 import type { NetResult } from '@/shared/api/network'
-import { useLocale } from '@/shared/i18n'
 import {
   AlertDialog,
   AlertDialogCancel,

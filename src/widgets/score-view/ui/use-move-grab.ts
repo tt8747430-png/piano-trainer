@@ -1,9 +1,9 @@
+import { followDrag, swallowClick, zoomOf } from '@piano/ui/lib'
 import { use, type PointerEvent } from 'react'
-import { followDrag, swallowClick, zoomOf } from '@/shared/lib'
 import { NO_OFFSET, type Offset } from '@piano/music'
 import { moveOf, type MoveTarget } from '@piano/music/notation'
 import { leftToScroll } from '../model/tap-through'
-import { MovesShown, spaceOf, type ScoreLayout } from '@/shared/ui/score'
+import { MovesShown, spaceOf, type ScoreLayout } from '@piano/ui/score'
 
 export type OnItemMove = (target: MoveTarget, offset: Offset, joins: boolean) => boolean
 

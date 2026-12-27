@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { sameKey, type Key } from '@piano/music'
-import { KeySignaturePicker } from '@/shared/ui/pickers/KeySignaturePicker'
+import { KeySignaturePicker } from '@piano/ui/music'
 import { useScoreEditorContext, useKeyAt, useSignatureFrom } from '@/features/edit-score'
 
 export function KeyPicker({ after }: { after?: ReactNode }) {

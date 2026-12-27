@@ -1,3 +1,4 @@
+import { RootGrid } from '@piano/ui/music'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -27,7 +28,6 @@ import {
   type PitchClass,
 } from '@piano/music'
 import { confirm, Labelled, NewSheet, say } from '@piano/ui'
-import { RootGrid } from '@/shared/ui'
 import { NoteTiles } from './NoteTiles'
 
 interface Draft {

@@ -1,3 +1,4 @@
+import { KeysChecklist } from '@piano/ui/music'
 import { Ear, KeyboardMusic, Layers, ListChecks, Play, type LucideIcon } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +37,6 @@ import {
   type Midi,
 } from '@piano/music'
 import { Picker, Fab, FloatingActions, Row, Choice, Group, SettingField } from '@piano/ui'
-import { KeysChecklist } from '@/shared/ui'
 import { selectTrainer, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setAutoNext } from '@/features/preferences'
 import { ListSheetRow } from './ListSheetRow'

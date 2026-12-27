@@ -1,5 +1,5 @@
+import type { LocalText } from '@piano/ui/lib'
 import { useId } from 'react'
-import type { LocalText } from '@/shared/i18n'
 import { LessonText } from './LessonText'
 
 const CELL = 'px-3 py-2.5 text-start align-top text-pretty first:ps-4 last:pe-4'

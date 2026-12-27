@@ -1,4 +1,4 @@
-import { isOneOf } from '@/shared/lib'
+import { isOneOf } from '@piano/ui/lib'
 import {
   CHORD_QUALITIES,
   INTERVAL_GROUPS,

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { cn, useNoteSpelling } from '@piano/ui/lib'
 import { printedSymbol, type FoundChord, type Midi } from '@piano/music'
 import { Group } from '@piano/ui'
 import { readingAt, toneOfKey, type Finding } from '../model/finding'

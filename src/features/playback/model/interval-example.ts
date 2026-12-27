@@ -1,3 +1,4 @@
+import type { KeyMark, ShownKeys } from '@piano/ui/music'
 import {
   INTERVALS,
   midi,
@@ -11,7 +12,6 @@ import {
   type SpelledNote,
 } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
-import type { KeyMark, ShownKeys } from '@/shared/ui'
 
 const LOWER_OCTAVE = 4
 const HALF_NOTE = 2 * TICKS_PER_BEAT

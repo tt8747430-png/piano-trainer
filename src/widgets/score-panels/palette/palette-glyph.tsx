@@ -1,4 +1,4 @@
-import { SmuflGlyph, SmuflPath, SmuflRun, figures, type SmuflName } from '@/shared/ui/smufl'
+import { SmuflGlyph, SmuflPath, SmuflRun, figures, type SmuflName } from '@piano/ui/smufl'
 
 export function PaletteGlyph({
   smufl,

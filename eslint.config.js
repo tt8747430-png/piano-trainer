@@ -31,7 +31,7 @@ const fsdDependencyRules = [
   entitiesMeetThroughTheirCrossImportFiles,
   {
     from: { element: { type: 'ui' } },
-    allow: [{ to: { type: 'ui' } }, { to: { type: 'tokens' } }],
+    allow: ['ui', 'tokens', 'music', 'notation', 'arrangement'].map((type) => ({ to: { type } })),
   },
   { from: { element: { type: 'tokens' } }, allow: [{ to: { type: 'tokens' } }] },
   { from: { element: { type: 'music' } }, allow: [{ to: { type: 'music' } }] },

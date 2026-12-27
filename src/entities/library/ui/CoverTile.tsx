@@ -1,4 +1,4 @@
-import { type CoverLook } from '@/shared/ui'
+import type { CoverLook } from '@piano/ui/music'
 import { PAINT } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 

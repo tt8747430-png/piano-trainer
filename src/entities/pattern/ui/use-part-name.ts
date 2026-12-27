@@ -1,6 +1,7 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { methodBookOf } from '@/entities/book/@x/pattern'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import type { AccompanimentPart } from '../model/parts'
 
 export function usePartName(): (part: AccompanimentPart) => string {

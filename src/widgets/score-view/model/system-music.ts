@@ -27,7 +27,7 @@ import {
   type BarNumbering,
   type LabelledBar,
   type ScoreLayout,
-} from '@/shared/ui/score'
+} from '@piano/ui/score'
 import {
   clefsInForce,
   HOME_CLEF,

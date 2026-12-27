@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { JamBar, JamChord, JamSetup } from '@/features/jam'
-import { useKeyName } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { cn, useKeyName } from '@piano/ui/lib'
 import { degreeNumeral, jamNumeral, jamSymbol } from '../model/jam-names'
 
 const BEATS = [1, 2, 3, 4] as const

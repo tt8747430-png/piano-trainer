@@ -1,3 +1,23 @@
+import {
+  PAGE,
+  paginate,
+  PANORAMA_STAFF_SPACE,
+  PRINT_SCALE,
+  useElementSize,
+  type PhoneSheetView,
+} from '@piano/ui/lib'
+import { useSameWhileEqual } from '@piano/ui'
+import {
+  PageCanvas,
+  endTextHeight,
+  pageHeadRoom,
+  SheetEndText,
+  PHONE_PAGE_INSET,
+  PHONE_PAGE_MOST,
+  PhoneScorePage,
+  SheetPage,
+  type TitlePlace,
+} from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,26 +34,6 @@ import {
   type Layer,
 } from '@/entities/piece'
 import {
-  PAGE,
-  paginate,
-  PANORAMA_STAFF_SPACE,
-  PRINT_SCALE,
-  useElementSize,
-  type PhoneSheetView,
-} from '@/shared/lib'
-import {
-  PageCanvas,
-  endTextHeight,
-  pageHeadRoom,
-  SheetEndText,
-  PHONE_PAGE_INSET,
-  PHONE_PAGE_MOST,
-  PhoneScorePage,
-  SheetPage,
-  useSameWhileEqual,
-  type TitlePlace,
-} from '@/shared/ui'
-import {
   laidPages,
   systemLead,
   measureWidths,
@@ -42,7 +42,7 @@ import {
   type StaffId,
 } from '@piano/music/notation'
 import type { Midi, Tick } from '@piano/music'
-import { labelRow, scoreHeight, SPACE_PX, useStaffLabels } from '@/shared/ui/score'
+import { labelRow, scoreHeight, SPACE_PX, useStaffLabels } from '@piano/ui/score'
 import { type SheetField, LayerNames, useLayerName } from '@/features/edit-score'
 import { createSystemSheets, untimed, type SystemSheet } from '../model/system-sheets'
 import { systemMusic, oneSystem } from '../model/system-music'

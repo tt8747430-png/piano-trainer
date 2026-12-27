@@ -1,3 +1,4 @@
+import { useLocale, useListFormat } from '@piano/ui/lib'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pieceStage } from '@/entities/course'
@@ -26,7 +27,6 @@ import {
 import { STAGES, StageMark, type Stage } from '@/entities/step'
 import { useOriginalDraft } from '@/features/edit-score'
 import { setSongDetails } from '@/features/manage-items'
-import { useLocale, useListFormat } from '@/shared/i18n'
 import { Group, Row } from '@piano/ui'
 import { useSongDetails } from '../model/use-song-details'
 import { ChoiceEditor, TagsEditor, TextEditor } from './PropertyEditors'

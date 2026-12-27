@@ -1,7 +1,3 @@
-import type { KeyboardSound, NamingLevel } from '@piano/music'
-import type { Bars } from './bars'
-import { isLocale, type Locale } from '@/shared/i18n/locale'
-import type { Inversion, MiddleCName, NoteNaming } from '@piano/music'
 import {
   CAMERA_ANGLES,
   CHORD_LABELS,
@@ -12,12 +8,16 @@ import {
   type CameraAngle,
   type ChordLabels,
   type ChordRange,
-  type Latencies,
   type PhoneSheetView,
   type SheetView,
   type NamedKeys,
   type SongRange,
-} from '@/shared/lib'
+} from '@piano/ui/lib'
+import type { KeyboardSound, NamingLevel } from '@piano/music'
+import type { Bars } from './bars'
+import { isLocale, type Locale } from '@piano/ui/lib'
+import type { Inversion, MiddleCName, NoteNaming } from '@piano/music'
+import { type Latencies } from '@/shared/lib'
 import type { Midi } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import type { Room } from '@/shared/api/audio'

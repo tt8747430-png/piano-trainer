@@ -9,8 +9,7 @@ import {
   type LayoutRef,
   type VoicesShown,
 } from '@/entities/piece'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { useElementSize } from '@/shared/lib'
+import { LAPTOP, useMediaQuery, useElementSize } from '@piano/ui/lib'
 import type { NotationLayout } from '@piano/music/notation'
 import { Picker } from '@piano/ui'
 import { LayoutTabs } from './LayoutTabs'

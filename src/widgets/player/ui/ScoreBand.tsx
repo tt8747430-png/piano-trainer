@@ -1,3 +1,13 @@
+import {
+  Band,
+  BandButton,
+  BandClose,
+  BandModes,
+  BandOptions,
+  BandPill,
+  BandTransport,
+  KeyPicker,
+} from '@piano/ui/music'
 import { Cable, ChevronDown, Minus, Plus } from 'lucide-react'
 import { type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,9 +23,8 @@ import {
 } from '@/features/playback'
 import { setPlayback } from '@/features/preferences'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
-import { formatDecimal, useKeyName, useLocale } from '@/shared/i18n'
 import { transposition, TRANSPOSITION_RANGE, type Key, type SpelledNote } from '@piano/music'
-import { cn } from '@piano/ui/lib'
+import { cn, formatDecimal, useKeyName, useLocale } from '@piano/ui/lib'
 import { comboKeys, keysSaid, useShortcutsPlatform } from '@piano/ui/lib'
 import {
   ActionMenu,
@@ -28,16 +37,6 @@ import {
   Stepper,
   useRowSurface,
 } from '@piano/ui'
-import {
-  Band,
-  BandButton,
-  BandClose,
-  BandModes,
-  BandOptions,
-  BandPill,
-  BandTransport,
-  KeyPicker,
-} from '@/shared/ui'
 import { RecordRow, type BandRecord } from './RecordRow'
 import { playWord, type BandChoice, type BandPlayback } from '../model/band'
 import { ChoiceRow } from './ChoiceRow'

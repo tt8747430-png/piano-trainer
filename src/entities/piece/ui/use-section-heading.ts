@@ -1,6 +1,7 @@
+import { useLocale } from '@piano/ui/lib'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { sectionKindName } from '@piano/music/arrangement'
 import type { PieceMusic } from '../model/music'
 import { hasLoneVerse, sectionMarks, type SectionMark } from '../model/section-mark'

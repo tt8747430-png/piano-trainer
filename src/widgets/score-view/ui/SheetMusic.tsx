@@ -1,14 +1,15 @@
+import { MagicMargin, PageCanvas, HiddenTitle, SheetPage, type VerdictMark } from '@piano/ui/music'
 import { use, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import {
+  SLOT_HOOK,
   PANORAMA_STAFF_SPACE,
   PRINT_SCALE,
   useLatestCallback,
   type SheetLayout,
-} from '@/shared/lib'
-import { SLOT_HOOK } from '@piano/ui/lib'
+} from '@piano/ui/lib'
 import type { Tick } from '@piano/music'
 import {
   noteIds,
@@ -18,7 +19,6 @@ import {
   type StaffId,
 } from '@piano/music/notation'
 import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
-import { MagicMargin, PageCanvas, HiddenTitle, SheetPage, type VerdictMark } from '@/shared/ui'
 import {
   acrossOneSystem,
   AnswersHidden,
@@ -27,7 +27,7 @@ import {
   labelScale,
   ScoreView,
   type Picked,
-} from '@/shared/ui/score'
+} from '@piano/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
 import { keepsLoop } from '../model/keeps-loop'
 import { verdictHeads } from '../model/verdict-heads'

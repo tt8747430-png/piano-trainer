@@ -1,4 +1,4 @@
-import { COVER_PAINTS } from '@/shared/ui'
+import { COVER_PAINTS } from '@piano/ui/music'
 import { bundledContent, keptContent, perContentRevision } from '@/shared/api/content'
 import type { PieceId } from '@/entities/piece/@x/course'
 import type { Stage, StepId } from '@/entities/step/@x/course'

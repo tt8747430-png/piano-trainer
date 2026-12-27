@@ -2,8 +2,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectSidebar, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setSidebar } from '@/features/preferences'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { OPEN_PLAINLY, setFocusMode, useFocusMode, useSearchPalette } from '@/shared/lib'
+import { LAPTOP, useMediaQuery, setFocusMode, useFocusMode } from '@piano/ui/lib'
+import { OPEN_PLAINLY, useSearchPalette } from '@/shared/lib'
 import { useShortcuts } from '@piano/ui/lib'
 import {
   LEARN,

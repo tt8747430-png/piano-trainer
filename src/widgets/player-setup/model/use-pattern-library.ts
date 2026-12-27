@@ -1,7 +1,7 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import type { BookPattern, PatternChoice } from '@/entities/pattern'
 import { selectRecent, usePracticeLibrary } from '@/entities/practice-library'
-import { useLocale } from '@/shared/i18n'
 import {
   FAVOURITES,
   HIDDEN,

@@ -1,3 +1,5 @@
+import { useReportError } from '@piano/ui/lib'
+import { useCreditSidesOf, type SheetCreditLines } from '@piano/ui/music'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -7,9 +9,7 @@ import {
   type PieceMusic,
 } from '@/entities/piece'
 import { selectPractice, selectScoreView, useSettingsStoreApi } from '@/entities/settings'
-import { useReportError } from '@/shared/lib/error-reports'
 import { say, sayWhile } from '@piano/ui'
-import { useCreditSidesOf, type SheetCreditLines } from '@/shared/ui'
 import { exportGraphics, type GraphicsFormat, type GraphicsNames } from '../model/export-graphics'
 
 const SAID = {

@@ -1,4 +1,4 @@
-import { COVER_PAINTS, COVER_PICTURES } from '@/shared/ui'
+import { COVER_PAINTS, COVER_PICTURES } from '@piano/ui/music'
 import * as v from 'valibot'
 
 import { contentOrder, filledText, list, parseRow, textFor, type Parsed } from '@/shared/lib/schema'

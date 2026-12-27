@@ -1,5 +1,6 @@
+import { useLocale } from '@piano/ui/lib'
 import type { DocumentSection } from '@/entities/document'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { FoldSection } from '@piano/ui'
 
 export function GuideSection({

@@ -2,12 +2,11 @@ import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Menu, Moon, Sun } from 'lucide-react'
 import { useState, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RoundButton, Sheet, SheetContent } from '@piano/ui'
+import { RoundButton, Sheet, SheetContent, BackButton, usePageHeading } from '@piano/ui'
 import { DARK_SCHEME, useMediaQuery } from '@piano/ui/lib'
 import { resolveTheme, selectTheme, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setTheme } from '@/features/preferences'
 import { useReadingSection } from '@/shared/lib'
-import { BackButton, usePageHeading } from '@/shared/ui'
 import {
   isDesignPage,
   isFoundation,

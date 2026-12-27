@@ -1,5 +1,5 @@
+import { isOneOf } from '@piano/ui/lib'
 import { stripSearchParams, type SearchSchemaInput } from '@tanstack/react-router'
-import { isOneOf } from '@/shared/lib'
 import {
   C_MAJOR,
   CHORD_SIZES,

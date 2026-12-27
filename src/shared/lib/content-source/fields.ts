@@ -1,4 +1,5 @@
-import { isLocalText, type LocalText } from '@/shared/i18n'
+import type { LocalText } from '@piano/ui/lib'
+import { isLocalText } from '@/shared/i18n'
 import { key, parseWith, spelledNote, type Parsed } from '@/shared/lib/schema'
 import { keyOf, keyText, noteOf, noteText } from './music-values'
 import {

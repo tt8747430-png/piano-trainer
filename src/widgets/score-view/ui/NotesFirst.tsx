@@ -1,6 +1,6 @@
+import { followDrag, zoomOf } from '@piano/ui/lib'
 import { useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
-import { followDrag, zoomOf } from '@/shared/lib'
-import { spaceOf, type Extent, type ScoreLayout } from '@/shared/ui/score'
+import { spaceOf, type Extent, type ScoreLayout } from '@piano/ui/score'
 import { distanceTo } from '../model/nearest-mark'
 import { isTap, tapThrough } from '../model/tap-through'
 

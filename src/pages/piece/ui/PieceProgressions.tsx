@@ -1,9 +1,10 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
 import { progressionLine, progressionParam, progressionsOf } from '@/entities/progression-library'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { keyParam } from '@piano/music'
 import { Group, Row } from '@piano/ui'
 

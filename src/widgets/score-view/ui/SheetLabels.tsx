@@ -1,7 +1,7 @@
+import { usePositionName } from '@piano/ui/music'
 import { memo, use, useMemo } from 'react'
 import type { Performance } from '@piano/music/arrangement'
 import { opensOnPickup } from '@piano/music'
-import { usePositionName } from '@/shared/ui'
 import {
   BarNumbersShown,
   barLabels,
@@ -9,7 +9,7 @@ import {
   labelRow,
   labelScale,
   type ScoreLayout,
-} from '@/shared/ui/score'
+} from '@piano/ui/score'
 import { chordPositions } from '../model/chord-positions'
 
 export const SheetLabels = memo(function SheetLabels({

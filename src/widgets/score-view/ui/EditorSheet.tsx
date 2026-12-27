@@ -1,4 +1,5 @@
-import { HiddenMarksShown, NoteRangesShown } from '@/shared/ui/score'
+import { HiddenTitle, type TitlePlace } from '@piano/ui/music'
+import { HiddenMarksShown, NoteRangesShown } from '@piano/ui/score'
 import { selectPractice, selectScoreView, useSettings } from '@/entities/settings'
 import {
   noteRanges,
@@ -65,7 +66,6 @@ import { SheetCommentsShown, type SheetComments } from '../model/sheet-comments'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { CaretShown } from '../model/caret-shown'
 import { type SheetMarks } from './MarkTargets'
-import { HiddenTitle, type TitlePlace } from '@/shared/ui'
 import { useGestureList } from '../model/use-gesture-list'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 import { PrintedEdit } from './PrintedEdit'

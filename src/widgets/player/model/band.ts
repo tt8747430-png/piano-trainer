@@ -1,5 +1,5 @@
+import type { TransportKeys } from '@piano/ui/music'
 import type { LucideIcon } from 'lucide-react'
-import type { TransportKeys } from '@/shared/ui'
 
 export interface BandPlayback {
   readonly playing: boolean

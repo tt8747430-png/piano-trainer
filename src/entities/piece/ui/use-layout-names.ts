@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import {
   layoutRefs,
@@ -10,7 +11,6 @@ import type { VoicesShown } from '../model/piece-layout'
 import { sungName } from '../model/choir-staves'
 import { playersOf } from '../model/players'
 import { playerStaves } from '../model/types'
-import { useLocale } from '@/shared/i18n'
 import { isSingleStaff } from '@piano/music/notation'
 import { staffNamesOf, usePlayerNames } from './use-staff-names'
 

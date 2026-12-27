@@ -1,5 +1,5 @@
+import { useReportError } from '@piano/ui/lib'
 import { useEffect } from 'react'
-import { useReportError } from '@/shared/lib/error-reports'
 
 export function ErrorListener() {
   const report = useReportError()

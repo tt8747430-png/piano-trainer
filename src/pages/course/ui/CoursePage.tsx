@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -6,10 +7,9 @@ import { PieceLink, pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { BackButton, ScreenHeader, PageName } from '@/shared/ui'
-import { PAINT, RoundButton, WideLink } from '@piano/ui'
+import { PAINT, RoundButton, WideLink, BackButton, ScreenHeader, PageName } from '@piano/ui'
 import {
   CourseBanner,
   CourseLessonLink,

@@ -1,3 +1,4 @@
+import { useKeyName } from '@piano/ui/lib'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -9,7 +10,6 @@ import {
   type Key,
   type Numeral,
 } from '@piano/music'
-import { useKeyName } from '@/shared/i18n'
 import { TypedField } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { readProgression, tonicMinor } from '@/shared/lib'

@@ -1,3 +1,5 @@
+import { useLocale } from '@piano/ui/lib'
+import { BackButton, type EditAction } from '@piano/ui'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,9 +15,8 @@ import {
 import { useCourse, type Course } from '@/entities/course'
 import { CourseLessonLink } from '@/widgets/collection'
 import { lessonStepId } from '@/entities/step'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { BackButton, type EditAction } from '@/shared/ui'
 import { LessonLayout, PlaceLink, type LessonTrack } from './LessonLayout'
 import { LessonSettingsWindow } from './LessonSettingsWindow'
 

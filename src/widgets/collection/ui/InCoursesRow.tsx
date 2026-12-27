@@ -1,6 +1,7 @@
+import { useListFormat, useLocale } from '@piano/ui/lib'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { localText, useListFormat, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { useCoursesRepository, useEditableCourses } from '@/entities/course'
 import { Row, Sheet, SheetContent } from '@piano/ui'
 

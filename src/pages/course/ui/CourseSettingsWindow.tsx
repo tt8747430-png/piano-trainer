@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -12,11 +13,19 @@ import {
 import { DraftPublishing, useContentRemoval, useCourseDraft } from '@/features/edit-score'
 import { LookFields } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { DeleteGroup, ItemRows, SettingsWindow } from '@/shared/ui'
-import { Group, Row, say, sayUndo, ThingHead } from '@piano/ui'
+import {
+  Group,
+  Row,
+  say,
+  sayUndo,
+  ThingHead,
+  DeleteGroup,
+  ItemRows,
+  SettingsWindow,
+} from '@piano/ui'
 import { useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 import { CourseMark } from './CourseMark'

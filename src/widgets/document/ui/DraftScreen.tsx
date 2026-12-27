@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
+import { cn, type Locale } from '@piano/ui/lib'
 import {
   DraftActions,
   DraftStatus,
@@ -8,10 +8,8 @@ import {
   type ContentDraft,
   DraftGate,
 } from '@/features/edit-score'
-import type { Locale } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ButtonLink } from '@piano/ui'
-import { NotOpen, ScreenHeader, type EditAction } from '@/shared/ui'
+import { ButtonLink, NotOpen, ScreenHeader, type EditAction } from '@piano/ui'
 import { languageActions } from './LanguageChoice'
 
 export function DraftScreen<T>({

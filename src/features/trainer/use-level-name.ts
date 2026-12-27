@@ -1,8 +1,8 @@
+import { isOneOf } from '@piano/ui/lib'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { CUSTOM, runPlaceOf, type TrainerId } from './trainer-view'
 import { LADDERS, ladderOf } from './trainers'
-import { isOneOf } from '@/shared/lib'
 
 type Ladder = keyof typeof LADDERS
 

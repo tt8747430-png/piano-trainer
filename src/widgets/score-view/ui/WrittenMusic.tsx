@@ -1,3 +1,4 @@
+import type { SheetLayout } from '@piano/ui/lib'
 import { useMemo } from 'react'
 import { catalogPatterns } from '@/entities/pattern'
 import {
@@ -8,7 +9,6 @@ import {
   useStaffNames,
   type ChartPiece,
 } from '@/entities/piece'
-import type { SheetLayout } from '@/shared/lib'
 import { opening } from '../model/opening'
 import { SheetMusic, type SheetViewChoice } from './SheetMusic'
 import { useLaidOut } from './use-laid-out'

@@ -1,5 +1,5 @@
+import type { LocalText } from '@piano/ui/lib'
 import { withFavourites } from '@/shared/lib'
-import type { LocalText } from '@/shared/i18n'
 import type { BookPattern } from '../book'
 import { figureBook, isLeftFigureId, isRightFigureId, type FigureBook } from '../figure-book'
 import { figurePattern } from '../figure-pattern'

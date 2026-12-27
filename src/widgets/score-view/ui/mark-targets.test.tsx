@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { TICKS_PER_BEAT } from '@piano/music'
-import type { ScoreLayout } from '@/shared/ui/score'
+import type { ScoreLayout } from '@piano/ui/score'
 import '@/styles/index.css'
 import { MarkTargets, type SheetMarks } from './MarkTargets'
 

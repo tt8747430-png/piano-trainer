@@ -17,8 +17,7 @@ import {
   type TrainerView,
 } from '@/features/trainer'
 import { createVisitMemory, useSetSearch } from '@/shared/lib'
-import { BackButton, ScreenHeader } from '@/shared/ui'
-import { InfoTip, RoundButton } from '@piano/ui'
+import { InfoTip, RoundButton, BackButton, ScreenHeader } from '@piano/ui'
 import { PractiseMistakes } from '@/widgets/player'
 import { TrainerSetup, useTrainerHow } from '@/widgets/player-setup'
 import { useTrainerScreen } from '../model/use-trainer-screen'

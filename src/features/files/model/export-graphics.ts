@@ -29,7 +29,7 @@ import {
 } from '@piano/music/notation'
 import { writePdf, type PdfPage } from '@/shared/lib/pdf'
 import { writeZip } from '@/shared/lib/zip'
-import { pageGraphics } from '@/shared/ui/score'
+import { pageGraphics } from '@piano/ui/score'
 import { draftMusic } from './draft-music'
 import { pageSetup } from './page-setup'
 

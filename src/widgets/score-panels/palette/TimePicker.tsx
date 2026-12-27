@@ -11,11 +11,7 @@ import {
 } from '@/features/edit-score'
 import { barMeter, barsOf, forcesOf } from '@/entities/piece'
 import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@piano/music'
-import {
-  TimeSignatureTiles,
-  TimeSignatureWheels,
-  type TimeSignatureValue,
-} from '@/shared/ui/pickers/time-signature-field'
+import { TimeSignatureTiles, TimeSignatureWheels, type TimeSignatureValue } from '@piano/ui/music'
 import { Group, Row } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 

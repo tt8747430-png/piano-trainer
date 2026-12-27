@@ -1,4 +1,5 @@
-import { isRecord, isOneOf } from '@/shared/lib'
+import { isOneOf } from '@piano/ui/lib'
+import { isRecord } from '@/shared/lib'
 import {
   isSingleStaff,
   isStaffId,

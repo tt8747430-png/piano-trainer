@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { Question } from '@/features/trainer'
-import { useListFormat } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { cn, useListFormat } from '@piano/ui/lib'
 import { AnswerHead, STAFF_HEIGHT, StaffLines } from './AnswerHead'
 import { useRoundWords } from './use-round-words'
 

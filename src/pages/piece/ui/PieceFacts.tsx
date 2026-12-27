@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { pieceStage } from '@/entities/course'
 import { StageMark } from '@/entities/step'
@@ -9,7 +10,6 @@ import {
   usePieces,
   type Entry,
 } from '@/entities/piece'
-import { useLocale } from '@/shared/i18n'
 import { keyShown } from '@piano/music'
 import { ScaleLink } from './PieceAbout'
 

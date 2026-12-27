@@ -1,10 +1,11 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useStepTitle } from '@/entities/course'
 import { levelOfStep } from '@/entities/lesson'
 import { stepOf, type StepId } from '@/entities/step'
 import { LearnedButton } from '@/features/progress'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { ButtonLink } from '@piano/ui'
 
 export function StepPanel({ step }: { step: StepId }) {

@@ -1,4 +1,4 @@
-import { chordLabelWidth } from '@/shared/lib'
+import { chordLabelWidth } from '@piano/ui/lib'
 import { printedSymbol } from '@piano/music'
 
 export const LATER = 0.8

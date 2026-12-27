@@ -1,3 +1,4 @@
+import { UnitNote } from '@piano/ui/music'
 import { Square } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +12,6 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { beatUnit } from '@piano/music'
-import { UnitNote } from '@/shared/ui'
 import { Button } from '@piano/ui/primitives/button'
 
 function useDeviceName(): string {

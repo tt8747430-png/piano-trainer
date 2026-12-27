@@ -1,3 +1,4 @@
+import { ScaleIcon } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Ellipsis, KeyboardMusic, Trash2 } from 'lucide-react'
 import { Fragment, useRef, useState, type ReactNode } from 'react'
@@ -11,11 +12,19 @@ import {
 } from '@/entities/lesson'
 import { STAGE_PAINT } from '@/entities/step'
 import { PublishWord, useAddLesson, useJourneyDraft, DraftGate } from '@/features/edit-score'
-import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { useFixedT, localText } from '@/shared/i18n'
+import { cn, useLocale, type Locale } from '@piano/ui/lib'
 import { slug } from '@/shared/lib'
-import { ActionMenu, PAINT, say, sayUndo, AddRow, RowGroups, type RowOrder } from '@piano/ui'
-import { ScaleIcon, DocText } from '@/shared/ui'
+import {
+  ActionMenu,
+  PAINT,
+  say,
+  sayUndo,
+  AddRow,
+  RowGroups,
+  type RowOrder,
+  DocText,
+} from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { rowKey, withOrder } from '../model/journey-order'
 import { useStepTitle } from '@/entities/course'

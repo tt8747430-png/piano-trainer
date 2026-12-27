@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { ScoreLayout } from '@/shared/ui/score'
+import type { ScoreLayout } from '@piano/ui/score'
 import { headTargets, signTargets } from './printed'
 
 const layout: ScoreLayout = {

@@ -1,5 +1,5 @@
+import { ScreenHeader, type EditAction } from '@piano/ui'
 import type { ReactNode } from 'react'
-import { ScreenHeader, type EditAction } from '@/shared/ui'
 
 export function LocalScreen({
   heading,

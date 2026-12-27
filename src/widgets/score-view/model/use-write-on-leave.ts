@@ -1,5 +1,5 @@
+import { useLatestCallback } from '@piano/ui/lib'
 import { useLayoutEffect, useRef } from 'react'
-import { useLatestCallback } from '@/shared/lib'
 
 export function useWriteOnLeave(write: () => void): () => void {
   const closed = useRef(false)

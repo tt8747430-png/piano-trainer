@@ -1,7 +1,7 @@
+import { useLocale } from '@piano/ui/lib'
 import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
 import { entryTitles, useRepertoire, useSongsRepository } from '@/entities/piece'
 import type { PlaylistShare } from '@/shared/api/groups'
-import { useLocale } from '@/shared/i18n'
 import { playlistShareOf } from './playlist-share'
 
 export function usePlaylistShare(): (playlist: ShelvedPlaylist) => PlaylistShare {

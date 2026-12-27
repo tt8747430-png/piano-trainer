@@ -10,8 +10,7 @@ import {
   type Remembered,
   type ShownSegment,
 } from '@/shared/lib/content-source'
-import { formatPercent, useLocale } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { cn, formatPercent, useLocale } from '@piano/ui/lib'
 import { Button } from '@piano/ui/primitives/button'
 import { ShownText } from './ShownText'
 

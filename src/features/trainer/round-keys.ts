@@ -1,3 +1,4 @@
+import { scaleFace, toneMark, type KeyMark } from '@piano/ui/music'
 import {
   keyboardRange,
   keyScale,
@@ -12,7 +13,6 @@ import {
   type SpelledNote,
 } from '@piano/music'
 import { chordSounds, intervalSounds, walkSounds, type NoteSound } from '@/shared/lib/schedule'
-import { scaleFace, toneMark, type KeyMark } from '@/shared/ui'
 import type { Asks } from './draw'
 import type { CadenceVoicing } from './ladders/cadences'
 import type { Question } from './round-machine'

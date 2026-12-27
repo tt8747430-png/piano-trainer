@@ -1,5 +1,5 @@
 import { fullLayout, SYSTEM_SPACE, type LayoutFormat } from '@/entities/piece'
-import { SPACE_PX } from '@/shared/ui/score'
+import { SPACE_PX } from '@piano/ui/score'
 
 export const SYSTEM_GAP = 16
 

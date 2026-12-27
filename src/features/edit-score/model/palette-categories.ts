@@ -1,6 +1,6 @@
+import { isOneOf } from '@piano/ui/lib'
 import { type BarMarkChoice } from './bar-marks'
 import { type Layer } from '@/entities/piece'
-import { isOneOf } from '@/shared/lib'
 
 export const PALETTE_CATEGORIES = [
   'recent',

@@ -2,8 +2,8 @@ import i18n, { type BackendModule, type Namespace, type TFunction } from 'i18nex
 import { createElement, use, useCallback, useMemo, type ReactNode } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import common from './locales/en/common.json'
-import { inEveryLocale, type LocalText } from './local-text'
-import { isLocale, LOCALES, type Locale } from './locale'
+import { isLocale, LOCALES, type Locale, type LocalText } from '@piano/ui/lib'
+import { inEveryLocale } from './local-text'
 import { midSentence } from './mid-sentence'
 
 export const NAMESPACES = [
@@ -122,15 +122,8 @@ export function InLocale({ locale, children }: { locale: Locale; children: React
 
 export { i18n }
 
-export { formatDecimal, formatPercent } from './format-number'
-export { useListFormat } from './format-list'
-export { isLocalText, localText, type LocalText } from './local-text'
-export { LOCALES, type Locale } from './locale'
-export { useLocale } from './use-locale'
+export { isLocalText, localText } from './local-text'
 export { useBarName } from './use-bar-name'
-export { useKeyName } from './use-key-name'
-export { useTonicName } from './use-tonic-name'
-export { KeyLetters, NoteSpelling, useKeyLabel, useNoteSpelling } from './note-spelling'
 export { useQualityName } from './use-quality-name'
 export { useVoicingName } from './use-voicing-name'
 export { useScaleKindName, useScaleName, useScaleNameAfterRoot } from './use-scale-name'

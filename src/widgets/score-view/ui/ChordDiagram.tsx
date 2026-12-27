@@ -1,8 +1,8 @@
+import { useNoteSpelling } from '@piano/ui/lib'
+import { KeyDiagram } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@/shared/i18n'
 import { DIAGRAM_KEYS, type DiagramChord } from '@/features/playback'
 import { printedSymbol } from '@piano/music'
-import { KeyDiagram } from '@/shared/ui'
 
 export function ChordDiagram({
   chord,

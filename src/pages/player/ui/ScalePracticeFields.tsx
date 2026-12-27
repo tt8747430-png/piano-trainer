@@ -1,10 +1,10 @@
+import { useNoteSpelling } from '@piano/ui/lib'
+import { useHandsOptions } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@/shared/i18n'
 import type { ExerciseChoice } from '@/entities/exercise'
 import { type Hand, type Hands } from '@piano/music'
 import { handOctaves, ownHandOctaves } from '@/shared/lib/exercise'
 import { Group, Labelled, Picker, Row, Choice } from '@piano/ui'
-import { useHandsOptions } from '@/shared/ui'
 import type { PracticePlayer } from '@/widgets/player'
 import type { ExerciseChange } from '../model/exercise-search'
 

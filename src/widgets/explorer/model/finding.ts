@@ -1,3 +1,4 @@
+import { nameMark, type KeyMark } from '@piano/ui/music'
 import {
   C_MAJOR,
   nameChords,
@@ -14,7 +15,6 @@ import {
   type SpelledNote,
   type Tone,
 } from '@piano/music'
-import { nameMark, type KeyMark } from '@/shared/ui'
 
 export type Finding =
   | { readonly kind: 'empty' }

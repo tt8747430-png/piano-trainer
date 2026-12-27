@@ -1,5 +1,13 @@
-import { type CoverLook, type EditAction, Properties, PropertyRow } from '@/shared/ui'
-import { PanelPopover, type AddGroup, type DocRow } from '@piano/ui'
+import { type LocalText, useLocale, type Locale } from '@piano/ui/lib'
+import type { CoverLook } from '@piano/ui/music'
+import {
+  PanelPopover,
+  type AddGroup,
+  type DocRow,
+  type EditAction,
+  Properties,
+  PropertyRow,
+} from '@piano/ui'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronDown, Book } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -7,9 +15,8 @@ import { useTranslation } from 'react-i18next'
 import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/entities/lesson'
 import { CoverTile } from '@/entities/library'
 import type { Course, CourseEditing } from '@/entities/course'
-import type { LocalText } from '@/shared/i18n'
 import { LookFields } from '@/features/manage-items'
-import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
+import { useFixedT, localText } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import { Button } from '@piano/ui/primitives/button'
 import { LocalScreen } from '@/widgets/document'

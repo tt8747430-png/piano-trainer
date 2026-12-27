@@ -11,7 +11,7 @@ import * as toggle from '@piano/ui/primitives/toggle'
 import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { isRecord } from '@/shared/lib'
 import { midi } from '@piano/music'
-import * as music from '@/shared/ui'
+import * as music from '@piano/ui/music'
 
 const WIDTH = 80
 const NOTHING = '() => {}'
@@ -25,7 +25,7 @@ interface Source {
 
 const SOURCES = new Map<unknown, Source>(
   Object.entries({
-    '@/shared/ui': music,
+    '@piano/ui/music': music,
     '@piano/ui/primitives/button': button,
     '@piano/ui/primitives/checkbox': checkbox,
     '@piano/ui/primitives/input': input,
@@ -41,7 +41,7 @@ const SOURCES = new Map<unknown, Source>(
   ),
 )
 
-SOURCES.set(midi, { name: 'midi', from: '@/shared/lib/music' })
+SOURCES.set(midi, { name: 'midi', from: '@piano/music' })
 
 function sourceOf(type: unknown): Source | undefined {
   const known = SOURCES.get(type)

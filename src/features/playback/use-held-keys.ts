@@ -1,5 +1,5 @@
+import { usePresses } from '@piano/ui/lib'
 import { useEffect } from 'react'
-import { usePresses } from '@/shared/lib'
 import type { Midi } from '@piano/music'
 import { useServices } from '@/shared/lib/services'
 

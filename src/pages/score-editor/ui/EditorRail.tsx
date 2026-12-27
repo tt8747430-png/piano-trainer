@@ -1,3 +1,4 @@
+import { ViewIcon } from '@piano/ui/music'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import {
@@ -42,7 +43,6 @@ import {
   ResizeGrip,
   type SearchedAction,
 } from '@piano/ui'
-import { ViewIcon } from '@/shared/ui'
 import {
   AudioPanel,
   AudioRecordings,

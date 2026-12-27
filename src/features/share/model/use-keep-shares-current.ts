@@ -1,7 +1,7 @@
+import { useLocale } from '@piano/ui/lib'
 import { useEffect } from 'react'
 import { usePlaylistName, useLibraryLayout } from '@/entities/library'
 import { entryTitles, useRepertoire, useSongsRepository } from '@/entities/piece'
-import { useLocale } from '@/shared/i18n'
 import { sameValue } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { playlistShareOf } from './playlist-share'

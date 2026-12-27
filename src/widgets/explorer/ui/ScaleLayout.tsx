@@ -1,10 +1,9 @@
+import { useListFormat } from '@piano/ui/lib'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useListFormat } from '@/shared/i18n'
 import { selectScaleStaff, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScaleStaff } from '@/features/preferences'
-import { BackButton } from '@/shared/ui'
-import { Group, Row, Sheet, SheetContent } from '@piano/ui'
+import { Group, Row, Sheet, SheetContent, BackButton } from '@piano/ui'
 import { useScaleSettingsSheet } from '../model/settings-sheet'
 
 export function ScaleLayout({

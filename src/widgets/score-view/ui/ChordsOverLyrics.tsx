@@ -10,8 +10,7 @@ import {
   type CellBar,
   type PlayedBeat,
 } from '@/features/playback'
-import { cn } from '@piano/ui/lib'
-import { keepInSight, useScrollMotion } from '@/shared/lib'
+import { cn, keepInSight, useScrollMotion } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
 import { ChordSummary } from './ChordSummary'

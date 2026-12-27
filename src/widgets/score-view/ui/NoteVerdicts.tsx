@@ -1,6 +1,6 @@
+import { VERDICT_INK, type VerdictMark } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { noteIds, type Score } from '@piano/music/notation'
-import { VERDICT_INK, type VerdictMark } from '@/shared/ui'
 import { SLOT_HOOK } from '@piano/ui/lib'
 
 export function NoteVerdicts({

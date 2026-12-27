@@ -1,4 +1,4 @@
-import type { CoverLook } from '@/shared/ui'
+import type { CoverLook } from '@piano/ui/music'
 import {
   DEFAULT_PLAYLIST_LOOK,
   playlistName,

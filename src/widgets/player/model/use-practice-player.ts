@@ -1,3 +1,4 @@
+import type { KeyMark, VerdictMark } from '@piano/ui/music'
 import { useCallback, useMemo, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import {
@@ -49,7 +50,6 @@ import {
   type SwingFeel,
 } from '@/shared/lib/schedule'
 import { COMPUTER_KEYBOARD, useWakeLock } from '@/shared/lib'
-import type { KeyMark, VerdictMark } from '@/shared/ui'
 import { reachLoop, type LoopReach } from './loop-reach'
 import type { Between, PracticeView } from './practice-view'
 import { waitFeedback, type WaitFeedback } from './wait-feedback'

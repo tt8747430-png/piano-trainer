@@ -9,17 +9,16 @@ import {
   SOURCE_TABLES_MISSING,
   type TextKind,
 } from '@/shared/api/content-sources'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
 import {
   catalogCounts,
   problemOfRefusal,
   sourceProblems,
   type SourceProblem,
 } from '@/shared/lib/content-source'
-import { BackButton, ScreenHeader } from '@/shared/ui'
-import { Choice, ConfirmDialog, MoreMenu, Said, say } from '@piano/ui'
+import { Choice, ConfirmDialog, MoreMenu, Said, say, BackButton, ScreenHeader } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { NotSetUp } from '../NotSetUp'

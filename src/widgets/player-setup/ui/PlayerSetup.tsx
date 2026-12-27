@@ -9,8 +9,8 @@ import { PatternFilterPage } from './PatternFilterPage'
 import { PatternPage } from './PatternPage'
 import { SettingsSheet } from './SettingsSheet'
 import { SetupContext, type SetupPage } from './setup-context'
-import { localText, useLocale } from '@/shared/i18n'
-import { elementIn } from '@piano/ui/lib'
+import { localText } from '@/shared/i18n'
+import { elementIn, useLocale } from '@piano/ui/lib'
 import { SETUP_PAGE_HOOK } from './dom-hooks'
 
 export function PlayerSetup({

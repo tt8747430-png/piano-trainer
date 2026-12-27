@@ -22,8 +22,8 @@ a component.
 
 ### The kit
 
-- shadcn (`components.json`, style `base-nova`) in `packages/ui/src/primitives`, the kit in `packages/ui` (`@piano/ui`), the app's own parts in `src/shared/ui`
-  (`index.ts` lists them). Use what is installed before anything an upstream skill recommends: toasts are `say`
+- shadcn (`components.json`, style `base-nova`) in `packages/ui/src/primitives`, every reusable part in `packages/ui`
+  (`@piano/ui`; the music parts in `@piano/ui/music`; each `index.ts` lists them). Use what is installed before anything an upstream skill recommends: toasts are `say`
   (`packages/ui/src/say.ts`), not Sonner; the theme is `ThemeProvider` and the settings store, not next-themes (Vite,
   not Next.js); saved state is `createSavedStore` (`src/shared/lib/saved-store.ts`); classes go through `cn`; drag and
   drop is dnd kit; JS motion is `motion`; icons are Lucide plus `packages/ui/src/icons`.

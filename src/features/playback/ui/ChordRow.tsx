@@ -1,3 +1,13 @@
+import { useElementSize, useListFormat } from '@piano/ui/lib'
+import {
+  PlayLabel,
+  RoleLegend,
+  RoleTile,
+  RoleTiles,
+  type ShownKeys,
+  unmarked,
+  usePlayKey,
+} from '@piano/ui/music'
 import { Play, Repeat } from 'lucide-react'
 import {
   createContext,
@@ -10,7 +20,6 @@ import {
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useListFormat } from '@/shared/i18n'
 import {
   chordSymbol,
   printedSymbol,
@@ -22,21 +31,17 @@ import {
 } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
-import { useElementSize } from '@/shared/lib'
-import { FloatingActions, KeysIcon, PlayButton, PlayTile, Row } from '@piano/ui'
 import {
+  FloatingActions,
+  KeysIcon,
+  PlayButton,
+  PlayTile,
+  Row,
   FloatingPiece,
   FloatingPieceLink,
   FloatingPieces,
   FloatingPlaySplit,
-  PlayLabel,
-  RoleLegend,
-  RoleTile,
-  RoleTiles,
-  type ShownKeys,
-  unmarked,
-  usePlayKey,
-} from '@/shared/ui'
+} from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import type { RowChord } from '../model/chord-row'
 import { chordsMusic } from '../model/chords-music'

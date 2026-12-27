@@ -1,5 +1,5 @@
-import { VERDICT_INK, VERDICT_SHAPE, type VerdictMark } from '@/shared/ui'
-import type { ScoreLayout } from '@/shared/ui/score'
+import { VERDICT_INK, VERDICT_SHAPE, type VerdictMark } from '@piano/ui/music'
+import type { ScoreLayout } from '@piano/ui/score'
 
 export function VerdictShapes({
   layout,

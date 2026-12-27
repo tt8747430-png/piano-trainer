@@ -1,4 +1,5 @@
-import { isLocalText, type LocalText } from '@/shared/i18n'
+import type { LocalText } from '@piano/ui/lib'
+import { isLocalText } from '@/shared/i18n'
 import type { Node } from '@tiptap/pm/model'
 import { NodeSelection, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { isRecord } from '@/shared/lib'

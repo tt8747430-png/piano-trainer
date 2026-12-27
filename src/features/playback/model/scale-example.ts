@@ -1,3 +1,4 @@
+import type { ShownKeys } from '@piano/ui/music'
 import {
   kindComingDown,
   ownFingering,
@@ -11,7 +12,6 @@ import {
 import type { TimedMusic } from '@piano/music/notation'
 import { scaleRun } from '@/shared/lib/schedule'
 import { scaleShown } from './marks'
-import type { ShownKeys } from '@/shared/ui'
 
 export function scaleExample(
   root: SpelledNote,

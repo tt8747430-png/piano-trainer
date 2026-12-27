@@ -1,7 +1,7 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocale } from '@/shared/i18n'
 import { dateSaid } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { Avatar, Group, Row } from '@piano/ui'

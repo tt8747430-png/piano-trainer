@@ -1,4 +1,4 @@
-import type { Extent, Marked } from '@/shared/ui/score'
+import type { Extent, Marked } from '@piano/ui/score'
 
 export const distanceTo = (box: Extent, x: number, y: number): number =>
   Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom))

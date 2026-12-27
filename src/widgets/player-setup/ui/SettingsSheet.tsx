@@ -1,7 +1,6 @@
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BackButton } from '@/shared/ui'
-import { Group, RailPanel, Row, Sheet, SheetContent } from '@piano/ui'
+import { Group, RailPanel, Row, Sheet, SheetContent, BackButton } from '@piano/ui'
 import { SetupTrigger } from './SetupTrigger'
 import { SettingsPanelContext, useSettingsExtras } from './setup-extras'
 

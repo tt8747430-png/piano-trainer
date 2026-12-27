@@ -1,4 +1,5 @@
-import { contentHash, isOneOf, isRecord } from '@/shared/lib'
+import { isOneOf } from '@piano/ui/lib'
+import { contentHash, isRecord } from '@/shared/lib'
 import { type NetOptions, netResult, serverError, type ServerError, statusError } from '../network'
 import { toJson, type Backend, type PianoClient } from '../supabase'
 import { DRAFTED_KINDS, type ContentEditingPort } from './types'

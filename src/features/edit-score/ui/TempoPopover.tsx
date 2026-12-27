@@ -1,3 +1,4 @@
+import { UnitNote } from '@piano/ui/music'
 import { Plus, X } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,11 +14,11 @@ import {
 } from '@piano/music'
 import { Choice } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
+import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@piano/ui/music'
 import { tempoHere, tempoMarkedAt } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { SignPicker } from './SignPicker'
-import { UnitNote } from '@/shared/ui'
+import { useHearTempo } from './use-hear-tempo'
 
 function markRange(unit: TempoUnit, meter: Meter) {
   return {
@@ -119,6 +120,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
   )
   const wasLook = useEditorState((state) => fullLayout(state.draft.layouts.score).tempoLook)
   const was: TempoValue = { unit: wasUnit, mark: wasMark, text: wasText }
+  const hearTempo = useHearTempo()
   const [value, setValue] = useState<TempoValue>(was)
   const [chosenUpTo, setUpTo] = useState<number | null>(wasUpTo)
   const [look, setLook] = useState<TempoLook>(wasLook)
@@ -139,6 +141,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
     <div className="flex flex-col gap-3">
       <TempoField
         value={value}
+        onHear={hearTempo}
         units={tempoUnitsFor(meter)}
         low={low}
         high={high}
@@ -199,11 +202,13 @@ function TempoChangePicker({ onDone, at }: { onDone: () => void; at?: Tick | und
   const unit = useEditorState((state) => tempoHere(state, at).unit)
   const mark = useEditorState((state) => tempoHere(state, at).mark)
   const marked = useEditorState((state) => tempoMarkedAt(state, at))
+  const hearTempo = useHearTempo()
   const [value, setValue] = useState<TempoValue>({ mark, unit, text: null })
   return (
     <div className="flex flex-col gap-3">
       <TempoField
         value={value}
+        onHear={hearTempo}
         units={null}
         words={false}
         low={CHANGE.low}

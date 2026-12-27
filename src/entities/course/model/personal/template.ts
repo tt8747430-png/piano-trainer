@@ -1,4 +1,4 @@
-import { COVER_PAINTS, COVER_PICTURES } from '@/shared/ui'
+import { COVER_PAINTS, COVER_PICTURES } from '@piano/ui/music'
 import * as v from 'valibot'
 
 import { parseLesson, type Lesson } from '@/entities/lesson/@x/course'

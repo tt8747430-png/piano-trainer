@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -23,7 +24,7 @@ import {
   usePatternFavourites,
 } from '@/features/manage-items'
 import { Button } from '@piano/ui/primitives/button'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import {
   ActionMenu,
   ButtonLink,
@@ -33,8 +34,10 @@ import {
   PlayTile,
   Row,
   sayUndo,
+  BackButton,
+  NotFound,
+  ScreenHeader,
 } from '@piano/ui'
-import { BackButton, NotFound, ScreenHeader } from '@/shared/ui'
 import { PatternPieces, PatternStaff } from '@/widgets/score-view'
 import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@piano/music'

@@ -1,4 +1,5 @@
-import { localText, useLocale } from '@/shared/i18n'
+import { useLocale } from '@piano/ui/lib'
+import { localText } from '@/shared/i18n'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'

@@ -60,8 +60,7 @@ import {
   useScoreEditorContext,
   type EditSearch,
 } from '@/features/edit-score'
-import { useLocale, useListFormat } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { cn, useLocale, useListFormat } from '@piano/ui/lib'
 import { flipped } from '@/shared/lib'
 import {
   fontFamily,

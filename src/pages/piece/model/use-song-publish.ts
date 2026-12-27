@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { useMemo } from 'react'
 import type { SongGenre } from '@/entities/library'
 import {
@@ -10,7 +11,6 @@ import {
 } from '@/entities/piece'
 import { useRecordFirst } from '@/features/progress'
 import { usePublish, type PublishItem } from '@/features/share'
-import { useLocale } from '@/shared/i18n'
 import { useSongDetails } from './use-song-details'
 
 const GENRE_TAG = {

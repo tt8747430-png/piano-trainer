@@ -1,8 +1,8 @@
-import type { SongRange } from '@/shared/lib'
+import type { SongRange } from '@piano/ui/lib'
+import type { KeyMark } from '@piano/ui/music'
 import type { Performance, PerformanceNote } from '@piano/music/arrangement'
 import { keyboardRange, midi, type KeyRange, type Midi } from '@piano/music'
 import { isAudible, pedalSpanAt, type Audible } from '@/shared/lib/schedule'
-import type { KeyMark } from '@/shared/ui'
 import type { DiagramChord } from './chord-diagram'
 
 export function practiceMarks(

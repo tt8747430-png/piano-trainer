@@ -1,3 +1,4 @@
+import { isOneOf } from '@piano/ui/lib'
 import {
   isDegreePiece,
   musicOf,
@@ -7,7 +8,6 @@ import {
   type SongVersion,
 } from '@/entities/piece'
 import type { RememberedView } from '@/entities/views'
-import { isOneOf } from '@/shared/lib'
 import { noteParam, parseNoteName, TRANSPOSITION_RANGE } from '@piano/music'
 
 const isSongVersion: (value: unknown) => value is SongVersion = isOneOf(SONG_VERSIONS)

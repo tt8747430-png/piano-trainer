@@ -1,14 +1,14 @@
+import { TempoSteps } from '@piano/ui/music'
+import { FloatingPiece } from '@piano/ui'
 import { Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { BeatSquares, useMetronome } from '@/features/playback'
 import { useShortcuts } from '@piano/ui/lib'
 import { tempoWord, tempoWordText } from '@piano/music'
 import { BPM_RANGE } from '@/shared/lib/schedule'
-import { FloatingPiece } from '@/shared/ui'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { ToolPage } from '@/widgets/tool-page'
 import { MetronomeSettings } from './MetronomeSettings'
-import { TempoSteps } from '@/shared/ui'
 
 export function MetronomePage() {
   const { t } = useTranslation(['practice', 'music'])

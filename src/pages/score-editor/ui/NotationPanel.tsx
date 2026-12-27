@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -15,7 +16,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { barAt, barsOf } from '@/entities/piece'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { isCompound } from '@piano/music'
 import { Choice, sayUndo } from '@piano/ui'
 import {

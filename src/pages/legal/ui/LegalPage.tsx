@@ -1,9 +1,9 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
-import { localText, useLocale } from '@/shared/i18n'
-import { BackButton, ScreenHeader } from '@/shared/ui'
-import { Group, Row } from '@piano/ui'
+import { localText } from '@/shared/i18n'
+import { Group, Row, BackButton, ScreenHeader } from '@piano/ui'
 import { dateSaid } from '@/shared/lib'
 
 const sectionId = (key: string) => `legal-${key}`

@@ -1,3 +1,4 @@
+import type { LocalText } from '@piano/ui/lib'
 import {
   createDiagramInversionsStore,
   DIAGRAM_INVERSIONS_STORAGE_KEY,
@@ -103,7 +104,6 @@ import {
 } from '@/shared/api/content'
 import { editingThroughSources } from '@/features/edit-text'
 import { patternItemId, songCollectionSource } from '@/features/manage-items'
-import type { LocalText } from '@/shared/i18n'
 import { createWebArranger, createWebMidi, hasWebMidi } from '@/shared/api/midi'
 import { lazyBackend, type Backend } from '@/shared/api/supabase'
 import { createSupabaseGroups, type GroupsPort } from '@/shared/api/groups'

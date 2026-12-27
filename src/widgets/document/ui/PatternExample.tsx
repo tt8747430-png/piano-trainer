@@ -1,14 +1,15 @@
+import { useLocale } from '@piano/ui/lib'
+import type { ShownKeys } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { catalogPatterns, requirePattern, type PatternId } from '@/entities/pattern'
 import { entryTitles, type Piece } from '@/entities/piece'
 
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { unbroken } from '@/shared/lib'
 import { usePlayback } from '@/shared/lib/services'
 import { ButtonLink, PlayButton } from '@piano/ui'
-import { type ShownKeys } from '@/shared/ui'
 import { patternOpening } from '../model/pattern-example'
 
 export function PatternExample({

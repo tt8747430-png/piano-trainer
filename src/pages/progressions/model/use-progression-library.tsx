@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -15,7 +16,7 @@ import {
   type LibraryGroup,
   type LibraryItem,
 } from '@/features/manage-items'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 
 export function useProgressionLibrary(mode: KeyMode | 'any'): {
   groups: readonly LibraryGroup[]

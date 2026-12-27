@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import type { LocalText } from '@/shared/i18n/local-text'
+import type { LocalText } from '@piano/ui/lib'
 
 const written = v.pipe(v.string(), v.regex(/\S/, 'Expected written text but received an empty one'))
 

@@ -1,3 +1,4 @@
+import { useInversionOptions } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import {
   PROGRESSION_NAMES,
@@ -9,7 +10,6 @@ import {
 import { setProgressions } from '@/features/preferences'
 import { INVERSIONS } from '@piano/music'
 import { Choice, Group } from '@piano/ui'
-import { useInversionOptions } from '@/shared/ui'
 
 export function ProgressionSettings() {
   const { t } = useTranslation('practice')

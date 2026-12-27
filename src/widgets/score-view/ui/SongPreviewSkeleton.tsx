@@ -1,4 +1,4 @@
-import { ScoreSkeleton } from '@/shared/ui/score/ScoreSkeleton'
+import { ScoreSkeleton } from '@piano/ui/music'
 import { Skeleton } from '@piano/ui'
 
 const SYSTEMS = 3

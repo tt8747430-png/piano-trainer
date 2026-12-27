@@ -1,7 +1,7 @@
+import type { KeyMark } from '@piano/ui/music'
 import { Square, Volume2 } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@/shared/i18n'
 import { LiveKeyboard, useLaptopKeysPx, useMidiKeyDown } from '@/features/playback'
 import {
   answerKeys,
@@ -19,11 +19,10 @@ import {
   type Question,
   type TrainerRun,
 } from '@/features/trainer'
-import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { cn, LAPTOP, useMediaQuery, useNoteSpelling } from '@piano/ui/lib'
 import { useWakeLock } from '@/shared/lib'
 import { type KeyRange, midi, type Midi, rangeOf, type Tone } from '@piano/music'
 import { RoundButton } from '@piano/ui'
-import { type KeyMark } from '@/shared/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { AnsweredChoices } from './AnsweredChoices'
 import { ANSWERS_ROW } from './answers-row'

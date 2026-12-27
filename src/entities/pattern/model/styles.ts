@@ -1,6 +1,6 @@
+import type { LocalText } from '@piano/ui/lib'
 import { contentOfKind, perContentRevision } from '@/shared/api/content'
 import { inContentOrder } from '@/shared/lib'
-import type { LocalText } from '@/shared/i18n'
 import {
   bassLine,
   DRUM_VOICES,

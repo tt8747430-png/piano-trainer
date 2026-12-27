@@ -10,7 +10,7 @@ loop `canvas-design` sets out; `piano-way` still binds every change.
 | the selection            | the board named or open; with none, the area being worked on                                                                                      |
 | layers and auto layout   | the board's markup, written by its generator in `piano-data/design/canvas/` (flex, inline styles)                                                 |
 | components and instances | the kit's helpers (`GROUP`, `BSHEET`, `POPOVER`, `SEGC`, `TOGGLE`); in the app, the kit                                                           |
-|                          | in `shared/ui`                                                                                                                                    |
+|                          | in `packages/ui`                                                                                                                                    |
 | variables and styles     | the kit's constants (`INK`, `SOFT`, `LINE`, `FILL`, `PAGE`, `SHEET`, `ACCENT`, `SHADOW`);                                                         |
 |                          | in the app, `piano-ui` and the theme                                                                                                              |
 | inspecting a node        | run the board in the real runtime and measure it: `piano-data/design/canvas/checks/`                                                              |

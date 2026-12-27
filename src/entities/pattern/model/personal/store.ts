@@ -1,5 +1,5 @@
+import type { LocalText } from '@piano/ui/lib'
 import type { StoreApi } from 'zustand/vanilla'
-import type { LocalText } from '@/shared/i18n'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { isLeftFigureId, isRightFigureId } from '../figure-book'
 import { isPatternId } from '../groups'

@@ -1,3 +1,4 @@
+import { UnitNote } from '@piano/ui/music'
 import { ArrowLeftRight, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -40,11 +41,10 @@ import {
   unitNote,
   type TempoUnit,
 } from '@piano/music'
-import { localText, useLocale } from '@/shared/i18n'
-import { cn } from '@piano/ui/lib'
+import { localText } from '@/shared/i18n'
+import { cn, useLocale } from '@piano/ui/lib'
 import { KeysWait } from '@piano/ui'
-import { UnitNote } from '@/shared/ui'
-import { SMUFL, SmuflGlyph, type SmuflName } from '@/shared/ui/smufl'
+import { SMUFL, SmuflGlyph, type SmuflName } from '@piano/ui/smufl'
 import { AnswerKey } from './AnswerKey'
 import { useNotesChosen } from './use-notes-chosen'
 import { FieldKey } from './FieldKey'

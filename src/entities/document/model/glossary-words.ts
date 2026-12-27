@@ -1,4 +1,5 @@
-import { localText, type Locale } from '@/shared/i18n'
+import type { Locale } from '@piano/ui/lib'
+import { localText } from '@/shared/i18n'
 import type { DocumentSection } from './document-schema'
 
 export interface GlossaryEntry {

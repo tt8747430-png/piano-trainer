@@ -4,10 +4,8 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNotifications, useNotificationsStoreApi, type Notice } from '@/entities/notification'
 import { isBadgeId, isMilestoneId, localDay } from '@/entities/progress'
-import { useLocale } from '@/shared/i18n'
 import { clockSaid, daySaid, useNow } from '@/shared/lib'
-import { cn } from '@piano/ui/lib'
-import { BackButton, ScreenHeader } from '@/shared/ui'
+import { cn, useLocale } from '@piano/ui/lib'
 import {
   ButtonLink,
   ConfirmDialog,
@@ -16,6 +14,8 @@ import {
   Said,
   SwipeRow,
   TileMark,
+  BackButton,
+  ScreenHeader,
 } from '@piano/ui'
 import { MILESTONE_ICON } from '../model/icons'
 

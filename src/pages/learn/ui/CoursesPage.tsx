@@ -1,10 +1,10 @@
+import { BackButton, ScreenHeader } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { About } from '@/entities/lesson'
 import { useCan } from '@/entities/library'
 import { useSetSearch } from '@/shared/lib'
-import { BackButton, ScreenHeader } from '@/shared/ui'
 import {
   CourseShelves,
   CoursesAbout,

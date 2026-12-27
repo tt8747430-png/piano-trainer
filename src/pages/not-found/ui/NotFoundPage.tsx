@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ButtonLink } from '@piano/ui'
-import { NotFound } from '@/shared/ui'
+import { ButtonLink, NotFound } from '@piano/ui'
 
 const WAYS = {
   songs: { to: '/songs', label: 'notFound.toSongs' },

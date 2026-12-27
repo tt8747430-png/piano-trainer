@@ -1,3 +1,4 @@
+import { useUp, useLocale } from '@piano/ui/lib'
 import { useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import {
@@ -6,8 +7,7 @@ import {
   usePatternsRepository,
   type PatternDraft,
 } from '@/entities/pattern'
-import { useLocale } from '@/shared/i18n'
-import { unchanging, useUp } from '@/shared/lib'
+import { unchanging } from '@/shared/lib'
 import { usePatternSample } from '@/features/playback'
 
 const HEARD = 'heard'

@@ -1,3 +1,4 @@
+import { type ShownKeys, unmarked } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { chordsMusic, ROW_TEMPO, StaffAndPlay, staffLines, StaffLines } from '@/features/playback'
@@ -5,7 +6,6 @@ import { parseChordSymbol, printedSymbol, type SpelledNote } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { PlayButton, PlayToggle } from '@piano/ui'
-import { type ShownKeys, unmarked } from '@/shared/ui'
 import { placeExample, placeUnder } from '../model/chord-example'
 
 const ON_A_STAFF = 8

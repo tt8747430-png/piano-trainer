@@ -1,3 +1,4 @@
+import { useKeyName, useLocale } from '@piano/ui/lib'
 import { FilePenLine, GraduationCap, Music, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,11 +12,9 @@ import {
 } from '@/entities/piece'
 import { selectIsLearned, useProgress } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
-import { useKeyName, useLocale } from '@/shared/i18n'
 import { sentenceStart, unbroken } from '@/shared/lib'
 import { printedSymbol } from '@piano/music'
-import { LearnedBadge } from '@/shared/ui'
-import { type Paint } from '@piano/ui'
+import { type Paint, LearnedBadge } from '@piano/ui'
 
 const CHORD_SPACE = ' '
 

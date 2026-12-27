@@ -1,5 +1,5 @@
+import type { ShownKeys } from '@piano/ui/music'
 import { useCallback, useState, type ComponentProps } from 'react'
-import type { ShownKeys } from '@/shared/ui'
 import { fillsLine, STAFF_TEMPO, type StaffLine } from '../model/staff-lines'
 import { FittedRow } from './FittedRow'
 import { TappableStaff } from './TappableStaff'

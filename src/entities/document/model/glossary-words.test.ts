@@ -1,5 +1,5 @@
+import type { Locale } from '@piano/ui/lib'
 import { describe, expect, it } from 'vitest'
-import type { Locale } from '@/shared/i18n'
 import { glossaryEntries, withGlossaryWords } from './glossary-words'
 
 const section = (id: string, en: string, ru: string, everydayWordIn?: ('en' | 'ru')[]) => ({

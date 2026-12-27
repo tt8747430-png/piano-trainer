@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { voicingName, type Voicing, type VoicingForm } from '@piano/music'
-import { useLocale } from './use-locale'
+import { useLocale } from '@piano/ui/lib'
 
 export function useVoicingName(): (voicing: Voicing, form?: VoicingForm) => string {
   const locale = useLocale()

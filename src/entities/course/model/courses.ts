@@ -1,6 +1,5 @@
-import type { CoverLook } from '@/shared/ui'
-
-import type { Locale, LocalText } from '@/shared/i18n'
+import type { Locale, LocalText } from '@piano/ui/lib'
+import type { CoverLook } from '@piano/ui/music'
 import {
   composeSources,
   createRepositoryContext,

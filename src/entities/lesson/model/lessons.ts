@@ -1,5 +1,5 @@
+import type { Locale } from '@piano/ui/lib'
 import type { ContentPort } from '@/shared/api/content'
-import type { Locale } from '@/shared/i18n'
 import {
   composeSources,
   createRepositoryContext,

@@ -8,8 +8,7 @@ import {
   type LayoutRef,
   type VoicesShown,
 } from '@/entities/piece'
-import { cn, elementIn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { useElementSize } from '@/shared/lib'
+import { cn, elementIn, LAPTOP, useMediaQuery, useElementSize } from '@piano/ui/lib'
 import { useShortcuts } from '@piano/ui/lib'
 import { MoreMenu, type MenuItem } from '@piano/ui'
 

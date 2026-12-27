@@ -1,3 +1,4 @@
+import { RootGrid } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { useQualityName } from '@/shared/i18n'
 import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/playback'
@@ -10,7 +11,6 @@ import {
   type ChordQuality,
 } from '@piano/music'
 import { Labelled, Picker, Choice } from '@piano/ui'
-import { RootGrid } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { ChromaticChange } from '../model/chromatic-search'

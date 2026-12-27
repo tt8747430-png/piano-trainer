@@ -1,3 +1,5 @@
+import { useLocale } from '@piano/ui/lib'
+import { ScaleIcon } from '@piano/ui/music'
 import { KeyboardMusic } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,9 +13,8 @@ import {
   isLearned,
 } from '@/entities/progress'
 import { lessonStepId, skillsOfStep, StepLink, stepIdOf, type StepId } from '@/entities/step'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { ProgressMeter, WideLink } from '@piano/ui'
-import { ScaleIcon } from '@/shared/ui'
 import { continueStep, journeyProgress, lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
 import { useStepTitle } from '@/entities/course'

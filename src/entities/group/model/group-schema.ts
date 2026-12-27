@@ -1,6 +1,6 @@
+import { PAGE_PICTURE_IDS } from '@piano/ui/music'
 import * as v from 'valibot'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
-import { PAGE_PICTURE_IDS } from '@/shared/ui'
 import { PAINTS } from '@piano/ui'
 
 const SHELF_ICONS = ['hand', 'book'] as const

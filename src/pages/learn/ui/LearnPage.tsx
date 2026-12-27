@@ -1,8 +1,8 @@
+import { PAGE_TILES } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Group, NewMenu, Row } from '@piano/ui'
-import { PAGE_TILES, ScreenHeader } from '@/shared/ui'
+import { Group, NewMenu, Row, ScreenHeader } from '@piano/ui'
 import { PlaceActions } from '@/widgets/app-nav'
 import { ContinueAction } from '@/widgets/item-head'
 import {

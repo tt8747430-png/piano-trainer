@@ -1,7 +1,6 @@
 import { Link, useParams } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ButtonLink } from '@piano/ui'
-import { NotFound } from '@/shared/ui'
+import { ButtonLink, NotFound } from '@piano/ui'
 
 export function TakeNotFound() {
   const { t } = useTranslation('common')

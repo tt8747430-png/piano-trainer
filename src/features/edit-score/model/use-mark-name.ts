@@ -1,5 +1,5 @@
+import { isOneOf } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import { isOneOf } from '@/shared/lib'
 import { ARTICULATIONS } from '@piano/music'
 
 const isArticulation = isOneOf(ARTICULATIONS)

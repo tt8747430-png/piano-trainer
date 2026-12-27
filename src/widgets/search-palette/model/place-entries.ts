@@ -1,7 +1,7 @@
+import type { Tile } from '@piano/ui/music'
 import { Award, Bell, Flame, History, LogIn, Trophy, UserRound } from 'lucide-react'
 import type { SettingText } from '@/features/find-settings'
 import { TRAINER_IDS, type TrainerId } from '@/features/trainer'
-import type { Tile } from '@/shared/ui'
 import type { IndexEntry } from './index-entries'
 
 export interface ProfilePlace {

@@ -11,7 +11,7 @@ import {
   type StaffId,
   type StaffLabels,
 } from '@piano/music/notation'
-import { useStaffLabels } from '@/shared/ui/score'
+import { useStaffLabels } from '@piano/ui/score'
 import { StaffNamesShown, useSystemNames } from './use-system-names'
 import { playedMusic } from '../model/played-music'
 

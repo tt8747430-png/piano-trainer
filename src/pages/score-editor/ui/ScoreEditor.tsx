@@ -1,3 +1,13 @@
+import {
+  CanvasHand,
+  type CanvasZoom,
+  CanvasZoomHost,
+  FollowPlayheadContext,
+  ModePanel,
+  ModeScreen,
+  SheetPill,
+  SheetToolsContext,
+} from '@piano/ui/music'
 import { SlidersHorizontal } from 'lucide-react'
 import { useFoldKeys } from '@/features/playback'
 import { useSearch } from '@tanstack/react-router'
@@ -22,25 +32,10 @@ import {
   SLOT_HOOK,
   useMediaQuery,
   useRootSize,
-} from '@piano/ui/lib'
-import {
-  useEdgeScroll,
   useElementSize,
-  useKeyboardHeight,
-  useKeyboardTop,
-  useSetSearch,
-} from '@/shared/lib'
+} from '@piano/ui/lib'
+import { useEdgeScroll, useKeyboardHeight, useKeyboardTop, useSetSearch } from '@/shared/lib'
 import { AREA_HOOK, ResizeGrip, Sheet, SheetContent, Toolbar } from '@piano/ui'
-import {
-  CanvasHand,
-  type CanvasZoom,
-  CanvasZoomHost,
-  FollowPlayheadContext,
-  ModePanel,
-  ModeScreen,
-  SheetPill,
-  SheetToolsContext,
-} from '@/shared/ui'
 import { ToolKey } from '@piano/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'

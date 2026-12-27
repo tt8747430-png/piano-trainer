@@ -1,5 +1,5 @@
+import { isOneOf } from '@piano/ui/lib'
 import type { PieceId } from '@/entities/piece/@x/step'
-import { isOneOf } from '@/shared/lib'
 import { CHORD_FAMILIES, SCALE_KINDS, type ChordFamily, type ScaleKind } from '@piano/music'
 
 export const STAGES = ['beginner', 'intermediate', 'advanced', 'professional'] as const

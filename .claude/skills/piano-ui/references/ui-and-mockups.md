@@ -44,7 +44,7 @@ How a screen gets built, and how a question for the owner gets drawn. The look i
    wireframe change, a colour a mockup change.
 
 5. **Build what the board's code draws** (`piano-way`, design first, then the port): read the board's generator in
-   `piano-data/design/canvas/` and its kit helpers (`kit/parts.py`, `kit/tokens.py`), then `src/shared/ui/index.ts`.
+   `piano-data/design/canvas/` and its kit helpers (`kit/parts.py`, `kit/tokens.py`), then `packages/ui/src/index.ts`.
 6. **Every state:** loading, empty, error, offline; every control's hover, focus, disabled.
 7. **Both languages,** in the musician's terms, the Russian written rather than translated word for word.
 8. **Two passes** (`design-review`), each with an `impeccable` check of the page (`critique` or `audit`, then again

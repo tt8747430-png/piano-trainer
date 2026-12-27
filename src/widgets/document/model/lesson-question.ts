@@ -1,3 +1,4 @@
+import type { KeyMark, ShownKeys } from '@piano/ui/music'
 import type { Lesson, LessonAnswer } from '@/entities/lesson'
 
 import { checkedKeys } from '@/features/trainer'
@@ -13,7 +14,6 @@ import {
   type PitchClass,
 } from '@piano/music'
 import { chordSounds, type NoteSound } from '@/shared/lib/schedule'
-import type { KeyMark, ShownKeys } from '@/shared/ui'
 import { placeExample } from './chord-example'
 
 export interface QuestionAnswer extends ShownKeys {

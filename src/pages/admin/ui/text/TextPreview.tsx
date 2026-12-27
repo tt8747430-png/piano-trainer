@@ -1,8 +1,9 @@
+import { useLocale, type LocalText } from '@piano/ui/lib'
 import { Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseById } from '@/entities/course'
 import type { Compiled } from '@/features/edit-text'
-import { InLocale, localText, useLocale, type LocalText } from '@/shared/i18n'
+import { InLocale, localText } from '@/shared/i18n'
 import { AboutView, LessonSections } from '@/widgets/document'
 
 function Said({ text }: { text: LocalText | undefined }) {

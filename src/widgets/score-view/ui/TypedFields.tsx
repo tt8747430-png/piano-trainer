@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import {
   barTicks,
@@ -56,7 +57,7 @@ import {
 } from '@/features/edit-score'
 import { barAt, barsOf, isHandLayer, meterAt } from '@/entities/piece'
 import { TUPLET_COUNTS } from '@piano/music/notation'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { useFieldText } from '../model/use-field-text'
 import { SheetField } from './SheetField'
 import { useMarkDispatch } from '../model/use-mark-dispatch'

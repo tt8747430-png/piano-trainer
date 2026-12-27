@@ -1,7 +1,6 @@
-import { COVER_PAINTS, type CoverLook, isCoverPicture } from '@/shared/ui'
-
-import type { Locale, LocalText } from '@/shared/i18n'
-import { isOneOf, isRecord } from '@/shared/lib'
+import { isOneOf, type Locale, type LocalText } from '@piano/ui/lib'
+import { COVER_PAINTS, type CoverLook, isCoverPicture } from '@piano/ui/music'
+import { isRecord } from '@/shared/lib'
 
 export type PersonalLessonId = `lesson-${number}`
 export type PersonalCourseId = `course-${number}`

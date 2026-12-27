@@ -1,3 +1,4 @@
+import { HandsPicture, usePlayKey } from '@piano/ui/music'
 import { ChevronDown, Play, Square } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,14 +10,15 @@ import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { printedSymbol, writtenSymbol, VOICINGS, voicingBar, HANDS } from '@piano/music'
 import { chordSounds, chordsInTurn, turnStarts } from '@/shared/lib/schedule'
 import { usePlay, usePlayback } from '@/shared/lib/services'
-import { ActionMenu, FloatingActions, type MenuAction, sayUndo } from '@piano/ui'
 import {
+  ActionMenu,
+  FloatingActions,
+  type MenuAction,
+  sayUndo,
   FloatingPiece,
   FloatingPieces,
   FloatingPlaySplit,
-  HandsPicture,
-  usePlayKey,
-} from '@/shared/ui'
+} from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import {
   addedChord,

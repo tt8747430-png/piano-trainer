@@ -1,5 +1,5 @@
 export { ErrorReportsProvider } from './provider'
 
 export { createErrorReports, type ErrorReports } from './reports'
-export { useReportError, useSendFeedback } from './use-report-error'
+export { useSendFeedback } from './use-send-feedback'
 export { FEEDBACK_MAX, feedbackText } from './feedback'

@@ -1,6 +1,6 @@
+import { RaisedSymbol } from '@piano/ui/music'
 import { cn } from '@piano/ui/lib'
 import { printedSymbol } from '@piano/music'
-import { RaisedSymbol } from '@/shared/ui'
 import { INSET, LATER, LEAST, namesWidth } from './beat-columns'
 
 export type ChordFace = 'grid' | 'chart'

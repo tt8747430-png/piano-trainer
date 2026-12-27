@@ -14,8 +14,7 @@ import {
   targetKeys,
   type AnsweredQuestion,
 } from '@/features/trainer'
-import { formatDecimal, useLocale, useNoteSpelling } from '@/shared/i18n'
-import { cn, elementIn } from '@piano/ui/lib'
+import { cn, elementIn, formatDecimal, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { keyboardRange, midi, rangeOf, type KeyRange } from '@piano/music'
 import { Toolbar } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'

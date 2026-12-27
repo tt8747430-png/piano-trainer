@@ -1,7 +1,7 @@
+import { useCanvasShift } from '@piano/ui/music'
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import type { StaffId } from '@piano/music/notation'
-import { useCanvasShift } from '@/shared/ui'
-import type { ScoreLayout } from '@/shared/ui/score'
+import type { ScoreLayout } from '@piano/ui/score'
 import { uprightScrollerOf } from './upright-scroller'
 
 interface Held {

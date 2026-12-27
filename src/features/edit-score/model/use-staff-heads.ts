@@ -1,6 +1,7 @@
+import { isOneOf } from '@piano/ui/lib'
 import { useMemo } from 'react'
 import { type DraftStaff } from '@/entities/piece'
-import { isOneOf, isRecord } from '@/shared/lib'
+import { isRecord } from '@/shared/lib'
 import { CLEFS } from '@piano/music'
 import { useEditorState } from './editor-context'
 

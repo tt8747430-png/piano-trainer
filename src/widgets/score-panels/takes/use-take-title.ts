@@ -1,5 +1,5 @@
+import { useLocale } from '@piano/ui/lib'
 import type { Take } from '@/entities/take'
-import { useLocale } from '@/shared/i18n'
 import { momentSaid } from '@/shared/lib'
 
 export function useTakeMade(take: Take): string {

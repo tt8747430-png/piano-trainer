@@ -1,3 +1,4 @@
+import { CountInBeat, ModePanel, ModeScreen, ViewIcon } from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
@@ -32,7 +33,6 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
 import { opensOnPickup, TICKS_PER_BEAT, HANDS } from '@piano/music'
-import { CountInBeat, ModePanel, ModeScreen, ViewIcon } from '@/shared/ui'
 import { Rail, RailButton, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
 import { RailActions } from '@/features/shortcuts-help'
 import {

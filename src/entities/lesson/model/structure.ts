@@ -1,4 +1,4 @@
-import type { LocalText } from '@/shared/i18n'
+import type { LocalText } from '@piano/ui/lib'
 import { C_MAJOR } from '@piano/music'
 import type { LessonBlock } from './types'
 export type InsertableBlock =

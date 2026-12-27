@@ -1,6 +1,7 @@
+import { useNoteSpelling } from '@piano/ui/lib'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useVoicingName, useNoteSpelling } from '@/shared/i18n'
+import { useVoicingName } from '@/shared/i18n'
 import {
   nameSymbol,
   printedNote,

@@ -1,4 +1,4 @@
-import { symbolLetters } from '@/shared/ui'
+import { symbolLetters } from '@piano/ui/music'
 
 const LEAST = 12
 const AIM = 21

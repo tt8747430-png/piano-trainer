@@ -1,3 +1,4 @@
+import { PageStyles } from '@piano/ui/music'
 import { useMemo, type ReactNode } from 'react'
 import {
   fullLayout,
@@ -6,7 +7,6 @@ import {
   type LayoutKind,
   type NotationRules,
 } from '@/entities/piece'
-import { PageStyles } from '@/shared/ui'
 import type { TextStyles } from '@piano/music/notation'
 import {
   AnswersHidden,
@@ -19,7 +19,7 @@ import {
   BarNumbersShown,
   TempoLookShown,
   TranslatedVerses,
-} from '@/shared/ui/score'
+} from '@piano/ui/score'
 import { StaffNamesShown } from './use-system-names'
 
 export function ScoreLayoutShown({

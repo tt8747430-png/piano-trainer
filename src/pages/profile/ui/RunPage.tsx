@@ -11,11 +11,9 @@ import {
   type QuizRun,
 } from '@/entities/progress'
 import { askMistakes, mistakesOf, runPlaceOf, useRunName } from '@/features/trainer'
-import { useLocale } from '@/shared/i18n'
 import { clockSaid } from '@/shared/lib'
-import { TABLET, useMediaQuery } from '@piano/ui/lib'
-import { BackButton, ScreenHeader } from '@/shared/ui'
-import { ButtonLink, Docked, Group } from '@piano/ui'
+import { TABLET, useMediaQuery, useLocale } from '@piano/ui/lib'
+import { ButtonLink, Docked, Group, BackButton, ScreenHeader } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { PractiseMistakes, RunAnswers, RunHero, RunResults, StatTile } from '@/widgets/player'
 import { replayHref } from '../model/replay'

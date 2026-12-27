@@ -1,7 +1,7 @@
+import { BackButton, ScreenHeader } from '@piano/ui'
 import { Navigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useMediaQuery, WIDE } from '@piano/ui/lib'
-import { BackButton, ScreenHeader } from '@/shared/ui'
 import { SettingsList } from '@/widgets/settings-screen'
 
 export function SettingsPage() {

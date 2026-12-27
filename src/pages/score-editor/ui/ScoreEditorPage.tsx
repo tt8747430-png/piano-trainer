@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,11 +23,9 @@ import {
   editorTarget,
   originalTarget,
 } from '@/features/edit-score'
-import { useLocale } from '@/shared/i18n'
 import { OPEN_PUBLISH } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ButtonLink } from '@piano/ui'
-import { NotFound, NotOpen } from '@/shared/ui'
+import { ButtonLink, NotFound, NotOpen } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { ScoreEditor } from './ScoreEditor'
 import { EditorGate } from './EditorGate'

@@ -1,3 +1,4 @@
+import { NO_KEYS, type ShownKeys } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -26,9 +27,9 @@ import {
   VoicingsExample,
   voicingShown,
 } from '@/features/playback'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { createVisitState } from '@/shared/lib'
-import { cn } from '@piano/ui/lib'
+import { cn, useLocale } from '@piano/ui/lib'
 import { C_MAJOR, keyParam, noteFromParam, noteParam, numeralsParam, type Midi } from '@piano/music'
 import { voicingKeys } from '@/shared/lib/schedule'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
@@ -42,7 +43,6 @@ import { LessonText } from './LessonText'
 import { ListenFirst } from './ListenFirst'
 import { PatternExample } from './PatternExample'
 import { ButtonLink, Choice } from '@piano/ui'
-import { NO_KEYS, type ShownKeys } from '@/shared/ui'
 import { BLOCK_STYLE_HOOK } from '../model/dom-hooks'
 
 const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}

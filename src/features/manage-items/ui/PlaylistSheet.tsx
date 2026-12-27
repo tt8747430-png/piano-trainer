@@ -1,4 +1,4 @@
-import { COVER_PAINTS, type CoverLook } from '@/shared/ui'
+import { COVER_PAINTS, type CoverLook } from '@piano/ui/music'
 import { MakeSheet, NameField } from '@piano/ui'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'

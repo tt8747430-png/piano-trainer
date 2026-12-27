@@ -6,10 +6,9 @@ import {
   TYPING_START,
   typedKey,
   typingLetters,
-  usePresses,
 } from '@/shared/lib'
 import { rangeOf, type KeyRange, type Midi } from '@piano/music'
-import { inPopUp, isTyping } from '@piano/ui/lib'
+import { inPopUp, isTyping, usePresses } from '@piano/ui/lib'
 
 const sameRange = (a: KeyRange | undefined, b: KeyRange | undefined) =>
   a?.from === b?.from && a?.to === b?.to

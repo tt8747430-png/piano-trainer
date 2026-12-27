@@ -1,9 +1,9 @@
+import { RoleTiles } from '@piano/ui/music'
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { blankLesson, type Lesson } from '@/entities/lesson'
 import { allLocalesReady } from '@/shared/i18n'
-import { RoleTiles } from '@/shared/ui'
 import '@/styles/index.css'
 import { LessonDocument } from './LessonDocument'
 

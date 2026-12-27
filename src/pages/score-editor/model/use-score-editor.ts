@@ -1,3 +1,4 @@
+import { useSameWhileEqual } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useStore } from 'zustand'
 import {
@@ -62,12 +63,10 @@ import {
   type CreditsFrom,
 } from '@/features/edit-score'
 import { setEditorMode } from '@/features/preferences'
-import { useLocale } from '@/shared/i18n'
-import { SLOT_HOOK } from '@piano/ui/lib'
-import { useSetSearch, useUp, useWakeLock } from '@/shared/lib'
+import { SLOT_HOOK, useUp, useLocale } from '@piano/ui/lib'
+import { useSetSearch, useWakeLock } from '@/shared/lib'
 import type { Midi, Tick } from '@piano/music'
 import type { NamedCue, StaffId } from '@piano/music/notation'
-import { useSameWhileEqual } from '@/shared/ui'
 import {
   audibleHands,
   beatGroupSounds,

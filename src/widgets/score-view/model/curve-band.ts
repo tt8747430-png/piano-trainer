@@ -1,4 +1,4 @@
-import { arcPoint, type Arc } from '@/shared/ui/score'
+import { arcPoint, type Arc } from '@piano/ui/score'
 import type { TargetBox } from './target-box'
 
 const STEPS = 12

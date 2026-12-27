@@ -1,11 +1,3 @@
-import { useRef, useMemo, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import type { BarRange } from '@/features/playback'
-import type { Performance } from '@piano/music/arrangement'
-import type { Midi, Tick } from '@piano/music'
-import { LANDSCAPE_PHONE, useMediaQuery } from '@piano/ui/lib'
-import { PAGE, PRINT_SCALE, useElementSize, type SheetLayout } from '@/shared/lib'
-import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
 import {
   hasCredits,
   LINES_HEAD,
@@ -18,7 +10,21 @@ import {
   SheetEndText,
   SheetTitle,
   type VerdictMark,
-} from '@/shared/ui'
+} from '@piano/ui/music'
+import { useRef, useMemo, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { BarRange } from '@/features/playback'
+import type { Performance } from '@piano/music/arrangement'
+import type { Midi, Tick } from '@piano/music'
+import {
+  LANDSCAPE_PHONE,
+  useMediaQuery,
+  PAGE,
+  PRINT_SCALE,
+  useElementSize,
+  type SheetLayout,
+} from '@piano/ui/lib'
+import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
 import {
   systemLead,
   measureWidths,
@@ -27,7 +33,7 @@ import {
   type StaffId,
   type StaffLabels,
 } from '@piano/music/notation'
-import { labelRow, scoreHeight, type Picked } from '@/shared/ui/score'
+import { labelRow, scoreHeight, type Picked } from '@piano/ui/score'
 import { FINGERS, systemFit, widthScale } from '../model/fit-scale'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
 import { ELSEWHERE, SheetSystem } from './SheetSystem'

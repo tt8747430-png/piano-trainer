@@ -1,3 +1,4 @@
+import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { AudioWaveform, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +21,7 @@ import {
   type AccompanimentPart,
   type BookPattern,
 } from '@/entities/pattern'
-import { localText, useLocale } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { favouriteAction } from './favourite-action'
 import { toggleHidden } from '../toggle-hidden'
 import { usePatternFavourites } from './favourites'

@@ -1,3 +1,4 @@
+import type { Locale, LocalText } from '@piano/ui/lib'
 import { createContext } from 'react'
 import {
   glossaryEntries,
@@ -6,7 +7,7 @@ import {
   type TextPart,
 } from '@/entities/document'
 import type { Lesson } from '@/entities/lesson'
-import { localText, type Locale, type LocalText } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { inlineParts } from '@/shared/lib/inline-markup'
 
 export type GlossedTexts = ReadonlyMap<string, readonly (readonly TextPart[])[]>

@@ -1,4 +1,4 @@
-import type { LocalText } from '@/shared/i18n'
+import type { LocalText } from '@piano/ui/lib'
 import { perContentRevision } from '@/shared/api/content'
 import type { Pattern } from '@piano/music/arrangement'
 import { catalogPatterns, requirePattern } from './patterns'

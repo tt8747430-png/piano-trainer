@@ -1,6 +1,6 @@
+import { useNoteSpelling } from '@piano/ui/lib'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@/shared/i18n'
 import { pitchClass, printedSymbol, spellInKey, type Key, type Midi } from '@piano/music'
 import { keyListParam } from '@/shared/lib'
 import { Group } from '@piano/ui'
