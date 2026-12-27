@@ -310,6 +310,7 @@ export default defineConfig({
           name: 'browser',
           include: ['src/**/*.test.tsx'],
           setupFiles: ['src/shared/lib/testing/fresh-page.ts'],
+          maxWorkers: 2,
           browser: {
             enabled: true,
             commands: { ownFrame },
