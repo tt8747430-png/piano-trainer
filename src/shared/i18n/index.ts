@@ -86,8 +86,12 @@ export function preloadWords(namespaces: readonly Namespace[]): Promise<void> {
   return isLocale(locale) ? wordsReady([locale], namespaces) : Promise.resolve()
 }
 
+export function everyLocaleReady(namespaces: readonly Namespace[]): Promise<void> {
+  return wordsReady(LOCALES, namespaces)
+}
+
 export function allLocalesReady(): Promise<void> {
-  return wordsReady(LOCALES, NAMESPACES)
+  return everyLocaleReady(NAMESPACES)
 }
 
 export function useFixedT<N extends Namespace>(locale: Locale, namespace: N): TFunction<N> {

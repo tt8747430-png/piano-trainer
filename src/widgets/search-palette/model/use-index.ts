@@ -8,7 +8,7 @@ import { usePatterns } from '@/entities/pattern'
 import { useProgressions } from '@/entities/progression-library'
 import { useCreditNames, useRepertoire } from '@/entities/piece'
 import {
-  allLocalesReady,
+  everyLocaleReady,
   LOCALES,
   useKeyName,
   useLocale,
@@ -22,12 +22,14 @@ import { useAccount } from '@/shared/lib/account'
 import { usePageWords } from '@/shared/ui'
 import { indexEntries, type IndexEntry, type IndexNames } from './index-entries'
 
+const INDEXED_WORDS = ['music', 'songs', 'practice', 'settings', 'common', 'account'] as const
+
 export function useIndexNames(): IndexNames {
   const { t, i18n } = useTranslation(['music', 'songs', 'practice'])
   const { t: settingText } = useTranslation(['settings', 'common', 'account'])
   const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
-  use(allLocalesReady())
+  use(everyLocaleReady(INDEXED_WORDS))
   const page = usePageWords()
   const key = useKeyName()
   const scaleOn = useScaleName()
