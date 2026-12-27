@@ -74,5 +74,9 @@ describe('a progression on staves', () => {
         }),
       )
     await expect.poll(clearance).toBeGreaterThan(5)
+    const edges = [...document.querySelectorAll('svg.definition-scale')].map(
+      (svg) => svg.getBoundingClientRect().left,
+    )
+    expect(Math.max(...edges) - Math.min(...edges)).toBeLessThanOrEqual(1)
   })
 })

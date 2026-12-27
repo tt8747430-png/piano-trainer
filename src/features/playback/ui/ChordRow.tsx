@@ -183,7 +183,7 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
         ref={room}
         role="group"
         aria-label={t('rowChords')}
-        className="flex w-full flex-col items-center gap-2"
+        className="flex w-full flex-col items-start gap-2"
       >
         {width > 0
           ? lines.map(({ from, count, music, score }, line) => (
