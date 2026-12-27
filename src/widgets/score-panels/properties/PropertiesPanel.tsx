@@ -614,7 +614,7 @@ export function PropertiesPanel() {
         const own = shown.filter((row) => row.group === group)
         if (own.length === 0) return null
         return (
-          <Group key={group} surface="bare" title={t(`properties.groups.${group}`)}>
+          <Group key={group} surface="framed" title={t(`properties.groups.${group}`)}>
             <Group surface="panel">
               {own.map((row) => (
                 <PropertyRow
@@ -629,7 +629,7 @@ export function PropertiesPanel() {
         )
       })}
       {now.marked && now.nudgeable ? (
-        <Group surface="bare" title={t('properties.scope')}>
+        <Group surface="framed" title={t('properties.scope')}>
           <Choice
             size="dense"
             label={t('properties.scope')}

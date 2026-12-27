@@ -61,7 +61,7 @@ function CreditsLayer() {
     return (
       <DialogField
         label={label}
-        placeholder={name === 'endText' ? t('credits.endTextHint') : label}
+        {...(name === 'endText' ? { placeholder: t('credits.endTextHint') } : {})}
         value={typed[name]}
         maxLength={name === 'title' ? TITLE_MAX : name === 'endText' ? END_TEXT_MAX : HEADER_MAX}
         {...(rows ? { rows } : {})}
