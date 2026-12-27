@@ -7,6 +7,7 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/primitives/alert-dialog'
@@ -42,12 +43,12 @@ export function DeletionGate() {
           <AlertDialogTitle className="text-xl">{t('deletionGate.title')}</AlertDialogTitle>
           <AlertDialogDescription>{t('deletionGate.body', { date })}</AlertDialogDescription>
         </AlertDialogHeader>
-        <div className="mt-1.5 flex gap-2 *:h-11 *:min-w-0 *:flex-1 *:rounded-pill *:text-base *:font-bold">
+        <AlertDialogFooter>
           <AlertDialogCancel onClick={() => void auth.signOut()}>
             {t('deletionGate.signOut')}
           </AlertDialogCancel>
           <Button onClick={() => void keep()}>{t('deletionGate.keep')}</Button>
-        </div>
+        </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   )

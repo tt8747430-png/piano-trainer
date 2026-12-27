@@ -44,7 +44,7 @@ function AlertDialogContent({
         {...SLOT_HOOK.on('alert-dialog-content')}
         data-size={size}
         className={cn(
-          'group/alert-dialog-content fixed top-1/2 left-1/2 z-layer grid w-93 max-w-[calc(100%-3rem)] -translate-x-1/2 -translate-y-1/2 gap-2 rounded-sheet bg-background p-5 text-foreground layer-shadow duration-quick data-closed:duration-quick ease-(--ease-out) motion-reduce:animate-none outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.96]',
+          'group/alert-dialog-content fixed top-1/2 left-1/2 z-layer grid w-93 max-w-[calc(100%-(--spacing(12)))] grid-cols-[minmax(0,1fr)] -translate-x-1/2 -translate-y-1/2 gap-2 rounded-sheet bg-background p-5 text-foreground layer-shadow duration-quick data-closed:duration-quick ease-(--ease-out) motion-reduce:animate-none outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.96]',
           className,
         )}
         {...props}
@@ -57,7 +57,7 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>)
   return (
     <div
       data-slot="alert-dialog-header"
-      className={cn('grid gap-2 text-start', className)}
+      className={cn('grid grid-cols-[minmax(0,1fr)] gap-2 text-start wrap-break-word', className)}
       {...props}
     />
   )
@@ -68,7 +68,7 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>)
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        'mt-2 flex gap-2 *:h-11 *:min-w-0 *:flex-1 *:rounded-pill *:text-base *:font-bold *:data-[variant=destructive]:border-0 *:data-[variant=destructive]:bg-destructive *:data-[variant=destructive]:text-destructive-foreground *:data-[variant=destructive]:hover:brightness-95 *:data-[variant=default]:bg-foreground *:data-[variant=default]:text-background',
+        'mt-2 flex flex-wrap gap-2 *:h-auto *:min-h-11 *:min-w-0 *:flex-[1_1_6rem] *:rounded-pill *:text-base *:font-bold *:data-[variant=destructive]:border-0 *:data-[variant=destructive]:bg-destructive *:data-[variant=destructive]:text-destructive-foreground *:data-[variant=destructive]:hover:brightness-95 *:data-[variant=default]:bg-foreground *:data-[variant=default]:text-background',
         className,
       )}
       {...props}
