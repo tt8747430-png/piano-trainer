@@ -47,7 +47,14 @@ const SOFTEST_STRIKE = 8
 const STACCATO_SHARE = 0.35
 const TENUTO_SHARE = 1.1
 
+const CHORD_GAP_MS = 40
+const CHORD_SPREAD_MS = 160
+const HALFWAY_NOISE = 1e-6
+
 const ticksAt = (ms: number, tempo: number): number => (ms / 1000) * (tempo / 60) * TICKS_PER_BEAT
+
+const onGrid = (ms: number, tempo: number, step: number): Tick =>
+  Math.round(ticksAt(ms, tempo) / step + HALFWAY_NOISE) * step
 
 interface Strike {
   readonly startTick: Tick
@@ -85,6 +92,29 @@ function gracesOf(played: readonly Played[], tempo: number, step: number): Grace
 
 const NO_GRACES: Graces = { leading: new Set(), before: new Map() }
 
+function chordOnsets(played: readonly Played[]): ReadonlyMap<Played, number> {
+  const chords: Played[][] = []
+  for (const note of played.toSorted((a, b) => a.at - b.at)) {
+    const chord = chords.at(-1)
+    const first = chord?.[0]
+    const before = chord?.at(-1)
+    const together =
+      first !== undefined &&
+      before !== undefined &&
+      note.at - before.at <= CHORD_GAP_MS &&
+      note.at - first.at <= CHORD_SPREAD_MS &&
+      !chord?.some((other) => other.midi === note.midi)
+    if (together) chord?.push(note)
+    else chords.push([note])
+  }
+  return new Map(
+    chords.flatMap((chord) => {
+      const middle = chord[Math.floor((chord.length - 1) / 2)]?.at ?? 0
+      return chord.map((note) => [note, middle] as const)
+    }),
+  )
+}
+
 export function quantise(
   take: Take,
   grid: Duration,
@@ -92,7 +122,7 @@ export function quantise(
   everyNote = false,
 ): QuantisedNote[] {
   const step = ticksOf(grid, take.meter)
-  const snap = (ms: number) => Math.round(ticksAt(ms, take.tempo) / step) * step
+  const snap = (ms: number) => onGrid(ms, take.tempo, step)
   const struck = take.notes.filter(
     (note) =>
       everyNote ||
@@ -100,10 +130,12 @@ export function quantise(
   )
   const { leading, before } = graces ? gracesOf(struck, take.tempo, step) : NO_GRACES
   const played = struck.filter((note) => !leading.has(note))
-  const onsets = [...new Set(played.map((note) => snap(note.at)))].sort((a, b) => a - b)
+  const struckAt = chordOnsets(played)
+  const onsetOf = (note: Played) => snap(struckAt.get(note) ?? note.at)
+  const onsets = [...new Set(played.map(onsetOf))].sort((a, b) => a - b)
   const strikes = new Map<Midi, Strike[]>()
   for (const note of played) {
-    const startTick = snap(note.at)
+    const startTick = onsetOf(note)
     const end = Math.max(snap(note.at + note.held), startTick + step)
     const key = strikes.get(note.midi) ?? []
     key.push({
@@ -142,17 +174,23 @@ export function quantise(
   return notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi)
 }
 
+export const soundedPresses = <P extends { readonly down: number; readonly up: number }>(
+  presses: readonly P[],
+  notes: readonly { readonly on: number; readonly off: number }[],
+): P[] => presses.filter(({ down, up }) => notes.some(({ on, off }) => on < up && off > down))
+
 export function quantisePedal(take: Take, grid: Duration): PedalEvent[] {
   const step = ticksOf(grid, take.meter)
-  const snap = (ms: number) => Math.round(ticksAt(ms, take.tempo) / step) * step
-  return take.pedals
-    .filter((press) => press.pedal === 'sustain')
-    .flatMap((press): PedalEvent[] => {
-      const down = snap(press.down)
-      const up = Math.max(snap(press.up), down + step)
-      return [
-        { tick: down, kind: 'down' },
-        { tick: up, kind: 'up' },
-      ]
-    })
+  const snap = (ms: number) => onGrid(ms, take.tempo, step)
+  return soundedPresses(
+    take.pedals.filter((press) => press.pedal === 'sustain'),
+    take.notes.map(({ at, held }) => ({ on: at, off: at + held })),
+  ).flatMap((press): PedalEvent[] => {
+    const down = snap(press.down)
+    const up = Math.max(snap(press.up), down + step)
+    return [
+      { tick: down, kind: 'down' },
+      { tick: up, kind: 'up' },
+    ]
+  })
 }

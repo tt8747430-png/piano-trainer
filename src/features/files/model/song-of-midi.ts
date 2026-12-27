@@ -8,7 +8,7 @@ import {
   type DraftChord,
   type DraftNote,
 } from '@/entities/piece'
-import { quantise, takeGrids, type QuantisedNote, type Take } from '@/entities/take'
+import { quantise, soundedPresses, takeGrids, type QuantisedNote, type Take } from '@/entities/take'
 import { readMidiFile, type MidiFile, type MidiPart } from '@/shared/lib/read-midi-file'
 import {
   barTicks,
@@ -442,7 +442,7 @@ function pedalOf(
     place(Math.round((((fileTick * msPerTick) / 60_000) * beats * TICKS_PER_BEAT) / step) * step)
   return pedalLine(
     parts
-      .flatMap((part) => part.pedals)
+      .flatMap((part) => soundedPresses(part.pedals, part.notes))
       .flatMap((press): PedalEvent[] => [
         { tick: toTick(press.down), kind: 'down' },
         { tick: toTick(press.up), kind: 'up' },

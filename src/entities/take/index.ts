@@ -30,6 +30,7 @@ export { keepBars, takeBarCount, takeBarStart } from './model/bars'
 export {
   quantise,
   quantisePedal,
+  soundedPresses,
   takeGrids,
   type QuantiseChoice,
   type QuantisedNote,
