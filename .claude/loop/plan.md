@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Writing a lesson and a course by finger
-- Reached: Every main area gone through by finger on a phone. Release waits for the owner's yes: the live app's selection bar vanishes on a phone (fixed in ad442dd69). Then the full suite on the newest version, and main
-- Checklist: Write a lesson by finger
-- Steps: Create a lesson and a course by finger (100%); Fix what does not work (100%); Create them again (100%)
+- Item: [release-ready] The full suite on the newest version
+- Reached: Full suite running on the newest develop; the push to main still waits for the owner's yes
+- Checklist: Get the release ready
+- Steps: Run the full suite on the newest version (0%); Fix what fails (0%); Record the result (0%)
 
 ## The owner's asks, verbatim (open)
 
