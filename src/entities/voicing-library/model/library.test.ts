@@ -78,6 +78,14 @@ describe('the library', () => {
     expect(tagged(marked, ['voicing-1'], 'Drop 2').voicings[0]?.tags).toEqual([])
   })
 
+  it('forgives a typing slip when nothing matches exactly', () => {
+    const marked = moved(kept, ['voicing-2'], 'Modal')
+    const found = (query: string) =>
+      sections(marked, query, null).flatMap((each) => each.voicings.map((v) => v.name))
+    expect(found('modall')).toEqual(['So What'])
+    expect(found('waltz')).toEqual([])
+  })
+
   it("puts a copy in its voicing's folder, right after it", () => {
     const copied = duplicated(moved(kept, ['voicing-1'], 'Drop'), 'voicing-1', 'Copy')
     expect(copied.collections.map((each) => each.items)).toEqual([['voicing-1', 'voicing-3']])

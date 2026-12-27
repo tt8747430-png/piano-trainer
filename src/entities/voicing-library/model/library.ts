@@ -5,6 +5,7 @@ import {
   type CollectionId,
   type SavedCollection,
 } from '@/entities/library/@x/voicing-library'
+import { queryMatcher } from '@/shared/lib'
 import { sameShape, type Shape } from '@/shared/lib/music'
 import {
   keptName,
@@ -254,14 +255,13 @@ export function sections(
   query: string,
   tag: string | null,
 ): VoicingSection[] {
-  const words = query.trim().toLowerCase()
-  const shown = library.voicings.filter(
-    (each) =>
-      (tag === null || each.tags.includes(tag)) &&
-      (words === '' ||
-        [each.name, collectionOf(library, each.id)?.name ?? '', ...each.tags].some((text) =>
-          text.toLowerCase().includes(words),
-        )),
+  const tagged = library.voicings.filter((each) => tag === null || each.tags.includes(tag))
+  const shown = tagged.filter(
+    queryMatcher(
+      tagged,
+      (each) => [each.name, collectionOf(library, each.id)?.name ?? '', ...each.tags],
+      query,
+    ),
   )
   const sorted = (list: readonly SavedVoicing[]) => [...list].sort((a, b) => byName(a.name, b.name))
   const filed = new Set(library.collections.flatMap((each) => each.items))

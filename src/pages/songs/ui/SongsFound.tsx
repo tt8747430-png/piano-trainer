@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Search, SearchX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { usePlaylistName } from '@/entities/library'
 import { useSetSearch } from '@/shared/lib'
 import { Group, OpensMark, Said } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -27,11 +26,7 @@ export function SongsFound({
 }) {
   const { t } = useTranslation('songs')
   const show = useSetSearch<SongsHome>()
-  const nameOf = usePlaylistName()
-  const wanted = query.toLocaleLowerCase()
-  const playlists = page.view.playlists.filter(({ playlist }) =>
-    nameOf(playlist).toLocaleLowerCase().includes(wanted),
-  )
+  const { playlists } = page.view
   const songs = page.view.groups.some((group) => group.entries.length > 0)
   return (
     <div className="flex flex-col gap-6">

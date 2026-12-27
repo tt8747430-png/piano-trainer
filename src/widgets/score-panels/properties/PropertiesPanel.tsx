@@ -31,6 +31,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import type { DraftNote } from '@/entities/piece'
+import { queryMatcher } from '@/shared/lib'
 import { movesTempo } from '@/shared/lib/schedule'
 import {
   expressionsIn,
@@ -565,13 +566,10 @@ export function PropertiesPanel() {
     (row) => row.shown !== false && (now.marked || shared.includes(row.group)),
   )
   const searchable = offered.length > SEARCH_FROM
-  const asked = searchable ? query.trim().toLowerCase() : ''
-  const shown = offered.filter(
-    (row) =>
-      (!asked ||
-        row.label.toLowerCase().includes(asked) ||
-        t(`properties.groups.${row.group}`).toLowerCase().includes(asked)) &&
-      (!searchable || !activeOnly || row.active),
+  const asked = searchable ? query.trim() : ''
+  const listed = offered.filter((row) => !searchable || !activeOnly || row.active)
+  const shown = listed.filter(
+    queryMatcher(listed, (row) => [row.label, t(`properties.groups.${row.group}`)], asked),
   )
   if (!now.chosen)
     return (

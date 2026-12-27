@@ -14,7 +14,7 @@ import {
   type LibraryLayout,
   type ShelvedPlaylist,
 } from '@/entities/library'
-import { cn, elementsIn, hasFinePointer } from '@/shared/lib'
+import { cn, elementsIn, hasFinePointer, queryMatcher } from '@/shared/lib'
 import { say, Sheet, SheetContent } from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
 import type { Moving } from '../move-to'
@@ -162,9 +162,9 @@ function MovePicker({
   const [query, setQuery] = useState('')
   const [focusFirst] = useState(hasFinePointer)
   const filtering = places.length >= FILTER_FROM
-  const wanted = query.trim().toLocaleLowerCase()
+  const wanted = query.trim()
   const found = wanted
-    ? places.filter((playlist) => nameOf(playlist).toLocaleLowerCase().includes(wanted))
+    ? places.filter(queryMatcher(places, (playlist) => [nameOf(playlist)], wanted))
     : []
   const toggle = (id: CollectionId) =>
     setShut((was) => {
