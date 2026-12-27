@@ -9,8 +9,8 @@ await allLocalesReady()
 afterEach(() => i18n.changeLanguage('en'))
 
 it.each([
-  ['en', ['Remove Move', 'Move: drag to reorder', 'Add Export']],
-  ['ru', ['Убрать «Переместить»', '«Переместить»: перетащите, чтобы изменить порядок']],
+  ['en', ['Remove Add to playlist', 'Add to playlist: drag to reorder', 'Add Export']],
+  ['ru', ['Убрать «В плейлист»', '«В плейлист»: перетащите, чтобы изменить порядок']],
 ])('names the action on every button of the toolbar editor in %s', async (language, names) => {
   await i18n.changeLanguage(language)
   await render(
