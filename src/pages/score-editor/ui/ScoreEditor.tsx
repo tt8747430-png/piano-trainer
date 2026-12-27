@@ -15,6 +15,7 @@ import {
   cn,
   LANDSCAPE_PHONE,
   LARGE_TEXT,
+  LOW_WINDOW,
   LAPTOP,
   ROOMY,
   TWO_PANELS,
@@ -152,6 +153,7 @@ function EditorScreen({
   const laptop = useMediaQuery(LAPTOP)
   const sideways = useMediaQuery(LANDSCAPE_PHONE)
   const largeText = useMediaQuery(LARGE_TEXT)
+  const lowWindow = useMediaQuery(LOW_WINDOW)
   const roomy = useMediaQuery(ROOMY)
   const twoPanels = useMediaQuery(TWO_PANELS)
   const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
@@ -417,7 +419,11 @@ function EditorScreen({
             </div>
             {rail ? <NotationsZone open={notationsOpen} onOpen={openNotations} /> : null}
             {panel || typing || chords ? null : (
-              <PaletteSheet folded={folded} onFold={fold} oneRow={sideways || largeText} />
+              <PaletteSheet
+                folded={folded}
+                onFold={fold}
+                oneRow={sideways || largeText || lowWindow}
+              />
             )}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
           </ModePanel>

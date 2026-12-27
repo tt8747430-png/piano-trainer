@@ -124,6 +124,7 @@ export {
   WIDE,
   useMediaQuery,
   LARGE_TEXT,
+  LOW_WINDOW,
 } from './use-media-query'
 export { useScrolled } from './use-scrolled'
 export { setFocusMode, useFocusMode } from './use-focus-mode'

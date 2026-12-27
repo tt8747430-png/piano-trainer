@@ -18,6 +18,8 @@ export const WIDE = '(min-width: 80rem)'
 export const TWO_PANELS = '(min-width: 90rem)'
 export const ROOMY = '(min-width: 100rem)'
 
+export const LOW_WINDOW = '(max-height: 32.5rem)'
+
 export const SHORT_WINDOW = '(max-height: 49.99rem)'
 
 export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
