@@ -45,7 +45,7 @@ export function MidiControl() {
           variant="soft"
           onClick={() => turn(true)}
           disabled={connection.kind === 'connecting'}
-          className="self-start narrow-phone:button-wraps"
+          className="h-auto min-h-11 max-w-full self-start py-2 whitespace-normal"
         >
           {connection.kind === 'connecting' ? <Spinner data-icon="inline-start" /> : null}
           {connection.kind === 'connecting'
