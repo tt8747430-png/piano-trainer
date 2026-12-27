@@ -1,4 +1,4 @@
-import { JAZZ_MARKS, type JazzMark } from '@/shared/lib/music'
+import { JAZZ_MARKS, offsetOfPart, type JazzMark } from '@/shared/lib/music'
 import { layerNumber, markId, noteId, type Score } from '@/shared/lib/notation'
 import { numbers, staffSpace } from './svg-glyphs'
 
@@ -51,7 +51,12 @@ export function drawJazzMarks(svg: SVGSVGElement, score: Score) {
             })
             const first = heads[0]?.head.closest('g.note')
             if (!first) continue
-            const group = made('g', { id: markId(staff, event.tick, layer, mark), class: 'jazz' })
+            const { x: along, y: up } = offsetOfPart(event.marks.offset, mark)
+            const group = made('g', {
+              id: markId(staff, event.tick, layer, mark),
+              class: 'jazz',
+              transform: `translate(${(along * space) / 2}, ${(-up * space) / 2})`,
+            })
             for (const { x, y } of heads)
               group.append(
                 made('path', {

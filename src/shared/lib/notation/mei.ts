@@ -54,6 +54,7 @@ import {
   writtenShift,
   tempoTermOf,
   type Tick,
+  offsetOfPart,
 } from '@/shared/lib/music'
 import {
   clefIn,
@@ -606,7 +607,7 @@ interface Open {
     readonly ho?: number
     last: string
   }
-  gliss?: Opened & { readonly measure: number }
+  gliss?: Opened & { readonly measure: number; readonly vo: number; readonly ho: number }
 }
 
 const BRACKET_FORMS: Readonly<Record<BracketLine, string>> = {
@@ -1305,11 +1306,14 @@ class Writer {
     if (open.bracket && marks?.bracket !== open.bracket.line) this.closeBracket(open)
     if (open.gliss) {
       this.controlsOf(open.gliss.measure, controls).push(
-        `<gliss xml:id="${markOf(open.gliss, 'glissando')}" staff="${n}" startid="#${open.gliss.id}" endid="#${id}"/>`,
+        `<gliss xml:id="${markOf(open.gliss, 'glissando')}"${open.gliss.vo ? ` vo="${open.gliss.vo}"` : ''}${open.gliss.ho ? ` ho="${open.gliss.ho}"` : ''} staff="${n}" startid="#${open.gliss.id}" endid="#${id}"/>`,
       )
       open.gliss = undefined
     }
-    if (marks?.glissando) open.gliss = { ...at, measure: this.index }
+    if (marks?.glissando) {
+      const { x: ho, y: vo } = offsetOfPart(marks.offset, 'glissando')
+      open.gliss = { ...at, measure: this.index, ho, vo }
+    }
     if (marks?.octave) {
       if (open.octave) open.octave.last = id
       else
@@ -1402,8 +1406,7 @@ class Writer {
     const n = this.number(staff)
     const ref = `startid="#${id}"`
     const own = (kind: string) => {
-      const by = marks.offset?.[kind]?.y
-      const along = marks.offset?.[kind]?.x
+      const { x: along, y: by } = offsetOfPart(marks.offset, kind)
       return `xml:id="${markId(staff, at.tick, layer.n, kind)}"${by ? ` vo="${by}"` : ''}${along ? ` ho="${along}"` : ''}`
     }
     const above = staff !== 'bass'

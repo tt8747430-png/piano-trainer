@@ -2,9 +2,10 @@ import { staffSpace } from './svg-glyphs'
 
 const NS = 'http://www.w3.org/2000/svg'
 
-const MOVED_LINES = ['hairpin', 'octave', 'bracketSpan']
+const MOVED_ALONG = ['hairpin', 'octave', 'bracketSpan', 'lv', 'gliss']
   .map((line) => `g.${line}[data-ho]`)
   .join(', ')
+const MOVED_UP = 'g.gliss[data-vo], g.arpeg[data-vo]:has(> rect)'
 
 const LINE_STYLES = ['line', 'line-dashed', 'line-arrow', 'line-dashed-arrow', 'line-wavy'] as const
 
@@ -25,9 +26,11 @@ function wave(x1: number, x2: number, y: number, size: number): string {
 }
 
 export function shiftLines(svg: SVGSVGElement, space = staffSpace(svg)) {
-  for (const line of svg.querySelectorAll(MOVED_LINES)) {
-    const along = (Number.parseFloat(line.getAttribute('data-ho') ?? '') * space) / 2
-    line.setAttribute('transform', `translate(${along}, 0)`)
+  const by = (line: Element, name: string) =>
+    (Number.parseFloat(line.getAttribute(name) ?? '0') * space) / 2
+  for (const line of svg.querySelectorAll(`${MOVED_ALONG}, ${MOVED_UP}`)) {
+    const up = line.matches(MOVED_UP) ? by(line, 'data-vo') : 0
+    line.setAttribute('transform', `translate(${by(line, 'data-ho')}, ${0 - up})`)
   }
 }
 

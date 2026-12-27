@@ -29,6 +29,8 @@ const GLYPHS: Readonly<Record<string, readonly [number, number, number, number]>
   E52D: [-0.08, -0.608, 3.272, 1.776],
   E52F: [-0.54, -0.608, 2.44, 1.776],
   E536: [0, -0.608, 2.42, 1.776],
+  EAA9: [-0.132, 0, 1.168, 0.476],
+  EAAA: [-0.132, 0, 1.168, 0.476],
 }
 const TIME_DIGIT = [0.08, -1, 1.76, 1] as const
 const ANY = GLYPHS.E0A4 ?? [0, -0.5, 1.18, 0.5]

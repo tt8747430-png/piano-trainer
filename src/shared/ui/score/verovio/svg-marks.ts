@@ -25,6 +25,13 @@ function inkOf(path: Element): Extent | null {
   }
 }
 
+function rectOf(rect: Element): Extent {
+  const [left = 0, top = 0, width = 0, height = 0] = ['x', 'y', 'width', 'height'].map((name) =>
+    Number(rect.getAttribute(name)),
+  )
+  return { left, right: left + width, top, bottom: top + height }
+}
+
 function wordsOf(text: Element): Extent | null {
   const box = textBox(text, 'start')
   if (!box) return null
@@ -103,11 +110,18 @@ function boxOf(group: Element, space: number): Extent | null {
     ...[...group.querySelectorAll('use')].map((use) => glyphBox(use, space)),
     ...[...group.querySelectorAll('text')].map(wordsOf),
     ...[...group.querySelectorAll('path, polyline, polygon')].map(inkOf),
+    ...[...group.querySelectorAll('rect')].map(rectOf),
   ])
 }
 
-function movedWith(group: Element, at: (box: Extent) => Extent): (box: Extent) => Extent {
-  const [dx = 0, dy = 0] = numbers(group.getAttribute('transform'))
+function drawnWith(group: Element, at: (box: Extent) => Extent): (box: Extent) => Extent {
+  const transform = group.getAttribute('transform')
+  if (transform?.startsWith('rotate(-90')) {
+    const [, x = 0, y = 0] = numbers(transform)
+    return ({ left, right, top, bottom }) =>
+      at({ left: x + top - y, right: x + bottom - y, top: y + x - right, bottom: y + x - left })
+  }
+  const [dx = 0, dy = 0] = numbers(transform)
   return ({ left, right, top, bottom }) =>
     at({ left: left + dx, right: right + dx, top: top + dy, bottom: bottom + dy })
 }
@@ -127,7 +141,7 @@ export function marksOf(
     const [kind = '', to] = pedal ? ['pedal'] : parts.slice(4).join('-').split('_')
     const box = boxOf(group, space)
     if (!isStaffId(staff) || Number.isNaN(tick) || !kind || !box) return []
-    const drawnAt = movedWith(group, at)
+    const drawnAt = drawnWith(group, at)
     const placed = drawnAt(box)
     const ends = endsOf(group)
     const arc = kind === 'slur' ? arcOf(group, drawnAt) : null
@@ -168,7 +182,7 @@ export function barMarksOf(
     const box = boxOf(group, space)
     const index = Number(measure)
     if (!isBarMarkKind(kind) || Number.isNaN(index) || Number.isNaN(nth) || !box) return []
-    return [{ measure: index, kind, ...(nth > 0 ? { nth } : {}), ...movedWith(group, at)(box) }]
+    return [{ measure: index, kind, ...(nth > 0 ? { nth } : {}), ...drawnWith(group, at)(box) }]
   })
 }
 
