@@ -29,7 +29,7 @@ import {
   zoomStop,
 } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
-import { RevealContext, type Revealed, ShiftContext } from './canvas-reveal'
+import { PinContext, RevealContext, type Revealed, ShiftContext } from './canvas-reveal'
 import { SheetPill } from './SheetPill'
 import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
@@ -45,6 +45,9 @@ function tallestLine(pages: HTMLElement | null): number | undefined {
     tallest = Math.max(tallest, line.offsetHeight)
   return tallest > 0 ? tallest : undefined
 }
+
+const pinAt = (strip: HTMLElement, { x, zoom }: CanvasView) =>
+  strip.style.setProperty('--canvas-left', String(-x / zoom))
 
 export function PageCanvas({
   column,
@@ -73,12 +76,18 @@ export function PageCanvas({
 
   const settle = useRef(0)
   useEffect(() => () => window.clearTimeout(settle.current), [])
+  const pinned = useRef(new Set<HTMLElement>())
+  const pin = useCallback((strip: HTMLElement) => {
+    pinned.current.add(strip)
+    pinAt(strip, view.current)
+    return () => void pinned.current.delete(strip)
+  }, [])
   const show = useCallback((next: CanvasView) => {
     view.current = next
     const element = content.current
     if (element) {
       element.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.zoom})`
-      element.style.setProperty('--canvas-left', String(-next.x / next.zoom))
+      for (const strip of pinned.current) pinAt(strip, next)
       element.style.willChange = 'transform'
       window.clearTimeout(settle.current)
       settle.current = window.setTimeout(() => {
@@ -335,7 +344,9 @@ export function PageCanvas({
       <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
         <RevealContext value={revealElement}>
           <ShiftContext value={shift}>
-            <CanvasScale value={zoom}>{children}</CanvasScale>
+            <PinContext value={pin}>
+              <CanvasScale value={zoom}>{children}</CanvasScale>
+            </PinContext>
           </ShiftContext>
         </RevealContext>
       </div>

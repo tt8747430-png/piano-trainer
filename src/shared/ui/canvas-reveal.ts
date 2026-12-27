@@ -12,6 +12,10 @@ export const ShiftContext = createContext<((down: number) => void) | null>(null)
 
 export const useCanvasShift = () => useContext(ShiftContext)
 
+export const PinContext = createContext<((strip: HTMLElement) => () => void) | null>(null)
+
+export const useCanvasPin = () => useContext(PinContext)
+
 export const FollowPlayheadContext = createContext(true)
 
 export const useFollowPlayhead = () => useContext(FollowPlayheadContext)

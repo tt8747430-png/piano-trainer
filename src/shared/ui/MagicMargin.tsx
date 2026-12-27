@@ -1,5 +1,6 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { elementIn, SLOT_HOOK } from '@/shared/lib'
+import { useCanvasPin } from './canvas-reveal'
 
 const CLEAR = 4
 const FADE = 24
@@ -28,6 +29,8 @@ function copyUpTo(end: Element, node: Element): Node {
 
 export function MagicMargin({ system }: { system: RefObject<HTMLDivElement | null> }) {
   const margin = useRef<HTMLDivElement>(null)
+  const pin = useCanvasPin()
+  useLayoutEffect(() => (margin.current ? pin?.(margin.current) : undefined), [pin])
   useEffect(() => {
     const host = system.current
     const box = margin.current

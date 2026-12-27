@@ -234,7 +234,7 @@ export function ScoreView({
         data-translated={translated.length > 0 ? translated.join(' ') : undefined}
         aria-hidden
         style={text}
-        className="pointer-events-none relative z-10"
+        className="pointer-events-none relative z-10 cursor-default"
       />
       {engraving.status === 'loading' ? (
         <div className="absolute inset-x-0 top-0">
