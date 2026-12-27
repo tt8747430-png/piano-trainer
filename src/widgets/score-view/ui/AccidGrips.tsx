@@ -77,6 +77,8 @@ export function AccidGrips({
         if (!accid) return null
         const width = accid.right - accid.left
         const height = accid.bottom - accid.top
+        const middle = (accid.left + accid.right) / 2
+        const left = middle - Math.max(width, touch) / 2
         const moving = held?.id === head.id ? held : null
         return (
           <span key={head.id}>
@@ -99,9 +101,9 @@ export function AccidGrips({
               onPointerDown={grab(head)}
               className="absolute z-40 cursor-grab touch-none rounded-control active:cursor-grabbing"
               style={{
-                left: (accid.left + accid.right) / 2 - Math.max(width, touch) / 2,
+                left,
                 top: (accid.top + accid.bottom) / 2 - Math.max(height, touch) / 2,
-                width: Math.max(width, touch),
+                width: Math.min(Math.max(width, touch), head.left - left),
                 height: Math.max(height, touch),
               }}
             />
