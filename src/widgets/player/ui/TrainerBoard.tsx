@@ -244,7 +244,10 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 onClick={trainer.hear}
               />
             ) : seenFirst ? (
-              <span aria-hidden className="size-11 shrink-0" />
+              <span
+                aria-hidden
+                className="size-11 shrink-0 narrow-phone:hidden large-text:hidden"
+              />
             ) : null}
           </div>
 
@@ -294,7 +297,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
           <div
             aria-live="polite"
             className={cn(
-              'flex min-h-29 lg:min-h-14 short-window:min-h-7 short-window:flex-row short-window:flex-wrap short-window:justify-center short-window:gap-x-3 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
+              'flex min-h-29 large-text:min-h-0 lg:min-h-14 short-window:min-h-7 short-window:flex-row short-window:flex-wrap short-window:justify-center short-window:gap-x-3 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
               verdictAtop && 'landscape-phone:contents',
             )}
           >
