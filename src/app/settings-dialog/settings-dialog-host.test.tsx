@@ -11,8 +11,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
-import { EmailPage } from '@/pages/settings'
+import { ChangePasswordPage, EditProfilePage, EmailPage } from '@/pages/settings'
 import { allLocalesReady } from '@/shared/i18n'
+import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import { opensAsDialog } from './background'
 import { SettingsDialogHost } from './SettingsDialogHost'
@@ -21,7 +22,7 @@ await allLocalesReady()
 
 vi.mock('../routes/with-words', async () => {
   const { SettingsDialog } = await import('@/widgets/settings-screen')
-  const { EmailPage } = await import('@/pages/settings')
+  const { EditProfilePage, EmailPage } = await import('@/pages/settings')
   return {
     settingsScreens: () =>
       Promise.resolve({
@@ -29,6 +30,7 @@ vi.mock('../routes/with-words', async () => {
         GeneralPage: () => <p>General page</p>,
         AboutPage: () => <p>About page</p>,
         EmailPage,
+        EditProfilePage,
       }),
     adminScreens: () => Promise.resolve({}),
   }
@@ -42,7 +44,7 @@ beforeEach(() => {
 
 afterEach(() => page.viewport(was.width, was.height))
 
-async function open(entries: string[], width: number) {
+async function open(entries: string[], width: number, Account = SignedOut) {
   await page.viewport(width, 800)
   const root = createRootRoute({
     component: () => (
@@ -69,21 +71,20 @@ async function open(entries: string[], width: number) {
         place('/songs', 'Behind: Songs'),
         settings('/settings', 'Behind: Settings'),
         settings('/settings/about', 'Behind: About'),
-        createRoute({
-          getParentRoute: () => root,
-          path: '/settings/account/email',
-          ...opensAsDialog,
-          component: EmailPage,
-        }),
+        ...[
+          { path: '/settings/account/email', component: EmailPage },
+          { path: '/settings/account/profile', component: EditProfilePage },
+          { path: '/settings/account/password', component: ChangePasswordPage },
+        ].map((shown) => createRoute({ getParentRoute: () => root, ...opensAsDialog, ...shown })),
       ]),
       history,
     })
   const show = (router: ReturnType<typeof make>) =>
     render(
       <SettingsStoreProvider store={createSettingsStore()}>
-        <SignedOut>
+        <Account>
           <RouterProvider router={router} />
-        </SignedOut>
+        </Account>
       </SettingsStoreProvider>,
     )
   const router = make()
@@ -122,20 +123,28 @@ it('closes at the first press when the page was reloaded inside Settings', async
   expect(history.location.state.__TSR_index).toBe(0)
 })
 
-for (const [from, to] of [
-  [820, 1280],
-  [1280, 820],
-] as const)
-  it(`keeps what was typed when a window ${from} wide turns, and forgets it at the next visit`, async () => {
-    const { history } = await open(['/songs', '/settings/account/email'], from)
-    const field = page.getByRole('textbox')
-    await field.fill('new@example.com')
+for (const { from, to, path, label, typed, first } of [
+  { from: 820, to: 1280, path: 'email', label: 'New email', typed: 'new@example.com', first: '' },
+  { from: 1280, to: 820, path: 'profile', label: 'Name', typed: 'Clara S.', first: 'Clara' },
+])
+  it(`keeps the ${path} typed when a window ${from} wide turns, and forgets it at the next visit`, async () => {
+    const { history } = await open(['/songs', `/settings/account/${path}`], from, SignedIn)
+    const field = page.getByRole('textbox', { name: label, exact: true })
+    await field.fill(typed)
     await page.viewport(to, 800)
     await expect.poll(() => settingsWindow.elements().length).toBe(to > from ? 1 : 0)
-    await expect.element(field).toHaveValue('new@example.com')
+    await expect.element(field).toHaveValue(typed)
     history.back()
     await expect.element(page.getByText('Behind: Songs')).toBeVisible()
     await closed()
-    history.push('/settings/account/email')
-    await expect.element(field).toHaveValue('')
+    history.push(`/settings/account/${path}`)
+    await expect.element(field).toHaveValue(first)
+  })
+
+for (const path of ['email', 'profile', 'password'])
+  it(`offers signing in on the ${path} page when nobody is signed in`, async () => {
+    await open(['/songs', `/settings/account/${path}`], 402)
+    await expect.element(page.getByText('You’re not signed in.')).toBeVisible()
+    await expect.element(page.getByRole('link', { name: 'Create account' })).toBeVisible()
+    expect(page.getByRole('textbox').elements()).toHaveLength(0)
   })

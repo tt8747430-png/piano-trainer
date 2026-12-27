@@ -1,17 +1,17 @@
 import { Link } from '@tanstack/react-router'
 import { useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocale } from '@/shared/i18n'
-import { dateSaid, useOnline } from '@/shared/lib'
+import { useOnline } from '@/shared/lib'
 import { authProblem, useAccount, useLearnerProfile, useLearnerView } from '@/shared/lib/account'
 import { Avatar, ConfirmDialog, Group, Row, say, ThingHead } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { DELETE_CLOSED, deleteAccountMachine } from '../model/delete-account-machine'
+import { Guest } from './Guest'
 import { SyncGroup } from './SyncGroup'
 
 export function AccountSettingsPage() {
   const { t } = useTranslation(['settings', 'account'])
-  const { account } = useAccount()
+  const { account, ready } = useAccount()
   const [scheduled, setScheduled] = useState<string | null>(null)
   return (
     <SettingsScreen title={t('accountPage.title')}>
@@ -43,9 +43,9 @@ export function AccountSettingsPage() {
           <SignOut />
           <DeleteAccount onScheduled={setScheduled} />
         </>
-      ) : (
+      ) : ready ? (
         <Guest scheduled={scheduled} />
-      )}
+      ) : null}
     </SettingsScreen>
   )
 }
@@ -85,30 +85,6 @@ function EditorialAccess() {
         onCheckedChange={learner.set}
       />
     </Group>
-  )
-}
-
-function Guest({ scheduled }: { scheduled: string | null }) {
-  const { t } = useTranslation('settings')
-  const locale = useLocale()
-  return (
-    <>
-      <div className="flex flex-col items-center gap-2 px-4 pt-6 pb-2 text-center">
-        <Avatar name={null} size="account" />
-        <p className="text-lg font-bold">{t('accountPage.signedOut')}</p>
-        <p role="status" className="max-w-75 text-subhead text-pretty text-muted-foreground">
-          {scheduled === null
-            ? t('accountPage.signedOutWhy')
-            : t('accountPage.delete.scheduled', {
-                date: dateSaid(scheduled, locale),
-              })}
-        </p>
-      </div>
-      <Group>
-        <Row as="link" title={t('accountPage.signIn')} render={<Link to="/account/sign-in" />} />
-        <Row as="link" title={t('accountPage.create')} render={<Link to="/account/create" />} />
-      </Group>
-    </>
   )
 }
 

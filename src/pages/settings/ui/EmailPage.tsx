@@ -5,10 +5,20 @@ import { useAccount } from '@/shared/lib/account'
 import { FormField, Group, Row, say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
+import { ForAccount } from './Guest'
 
 const useTyped = createVisitState<string>()
 
 export function EmailPage() {
+  const { t } = useTranslation('settings')
+  return (
+    <ForAccount title={t('accountPage.email')}>
+      <EmailForm />
+    </ForAccount>
+  )
+}
+
+function EmailForm() {
   const { t } = useTranslation(['settings', 'account'])
   const { account, auth } = useAccount()
   const online = useOnline()

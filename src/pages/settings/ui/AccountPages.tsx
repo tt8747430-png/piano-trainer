@@ -7,10 +7,20 @@ import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { FormField, Group, Problem, Row, say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
+import { ForAccount } from './Guest'
 
 const PASSWORD_MIN = 8
 
 export function ChangePasswordPage() {
+  const { t } = useTranslation('account')
+  return (
+    <ForAccount title={t('changePassword.title')}>
+      <PasswordForm />
+    </ForAccount>
+  )
+}
+
+function PasswordForm() {
   const { t } = useTranslation('account')
   const { account, auth } = useAccount()
   const online = useOnline()

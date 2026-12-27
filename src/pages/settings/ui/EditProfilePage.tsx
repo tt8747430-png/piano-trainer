@@ -18,12 +18,22 @@ import {
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
+import { ForAccount } from './Guest'
 
 const SETTLE_MS = 400
 
 type HandleCheck = 'same' | 'invalid' | 'checking' | 'available' | 'taken'
 
 export function EditProfilePage() {
+  const { t } = useTranslation('account')
+  return (
+    <ForAccount title={t('editProfile.title')}>
+      <Profile />
+    </ForAccount>
+  )
+}
+
+function Profile() {
   const { t } = useTranslation('account')
   const { state } = useLearnerProfile()
   const online = useOnline()
