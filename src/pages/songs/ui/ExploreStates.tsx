@@ -76,11 +76,12 @@ export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number 
           className="card flex flex-col overflow-hidden motion-safe:animate-pulse rows-hairline"
         >
           {Array.from({ length: rows }, (_, i) => (
-            <li key={i} className="flex h-22 items-center gap-4 py-3 ps-3 pe-1">
+            <li key={i} className="flex h-23.5 items-center gap-4 py-3 ps-3 pe-1">
               <span className="size-14 shrink-0 rounded-control bg-muted" />
               <span className="flex flex-1 flex-col gap-2">
                 <span className={`h-4 w-3/5 ${bar}`} />
                 <span className={`h-3.5 w-2/5 ${bar}`} />
+                <span className={`h-3.5 w-1/2 ${bar}`} />
               </span>
             </li>
           ))}
