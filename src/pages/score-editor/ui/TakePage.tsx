@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from '@tanstack/react-router'
+import { Link, useParams, useRouter } from '@tanstack/react-router'
 import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -29,7 +29,7 @@ import {
 import { clockTime } from '@/features/edit-score'
 import { useTakeDownload } from '../model/use-take-download'
 import { useSongTitle } from '../model/use-song-title'
-import { monthDaySaid } from '@/shared/lib'
+import { monthDaySaid, useUp } from '@/shared/lib'
 
 function TakeView({ take }: { take: Take }) {
   const { t } = useTranslation(['editor', 'music'])
@@ -42,19 +42,17 @@ function TakeView({ take }: { take: Take }) {
   const title = useTakeTitle(take)
   const download = useTakeDownload(take)
   const store = useTakesStoreApi()
-  const navigate = useNavigate()
+  const router = useRouter()
+  const goUp = useUp()
   const [kept, setKept] = useState<KeptBars>(() => wholeTake(take))
   const playing = play.playing !== null
-  const takes = {
-    to: '/edit/$pieceId',
-    params: { pieceId: take.pieceId },
-    search: { takes: true },
-  }
-  const remove = () =>
-    void navigate({ ...takes, replace: true }).then(() => {
-      const undo = deleteTake(store, take.id)
-      sayUndo(t('recorder.deleted'), undo)
+  const remove = () => {
+    const left = router.subscribe('onResolved', () => {
+      left()
+      sayUndo(t('recorder.deleted'), deleteTake(store, take.id))
     })
+    goUp()
+  }
   return (
     <div className="flex flex-col gap-2 pb-8 lg:gap-6">
       <ScreenHeader
