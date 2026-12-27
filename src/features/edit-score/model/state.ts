@@ -202,6 +202,7 @@ export type EditorAction =
       readonly word?: TempoWord | undefined
       readonly unit?: TempoUnit | undefined
       readonly text?: string | undefined
+      readonly keepsWords?: true
       readonly at?: Tick | undefined
     }
   | { readonly type: 'tempoFlag'; readonly flag: TempoFlag }

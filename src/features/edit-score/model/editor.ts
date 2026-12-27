@@ -58,7 +58,15 @@ import {
   voiceStep,
 } from './chord-note'
 import { deleteChord, movedChord } from './chords'
-import { midi, NO_OFFSET, PIANO, type Midi, type Tick } from '@/shared/lib/music'
+import {
+  beatUnit,
+  midi,
+  NO_OFFSET,
+  PIANO,
+  tempoTermOf,
+  type Midi,
+  type Tick,
+} from '@/shared/lib/music'
 import { movedLayout } from './moved-layout'
 import {
   barsCounted,
@@ -180,7 +188,7 @@ import {
   type Where,
   notesOf,
 } from './notes'
-import { flagTempoAt, setBarKey, setTempoAt } from './bar-changes'
+import { flagTempoAt, setBarKey, setTempoAt, tempoChangeAt } from './bar-changes'
 import { setTime } from './meters'
 import { joinSection, moveSection, setSectionKind, setSectionWords } from './sections'
 import {
@@ -281,6 +289,18 @@ function accidentalMoved(state: EditorState, next: Draft): Partial<EditorState> 
     chosen &&
     notesAt(next, state.layer, state.caret).find((n) => n.spelled.letter === chosen.spelled.letter)
   return moved ? { chordNote: moved.midi } : {}
+}
+
+function songTempo(
+  state: EditorState,
+  asked: Extract<EditorAction, { type: 'tempoChange' }> & { readonly tempo: number },
+): EditorState {
+  const { draft } = state
+  const said = asked.text ?? (asked.word && (tempoTermOf(asked.word)?.text ?? asked.word)) ?? null
+  const unit =
+    asked.unit ?? (asked.keepsWords ? draft.tempoUnit : undefined) ?? beatUnit(draft.meter)
+  const marked = setTempoMark(draft, asked.tempo, unit, asked.keepsWords ? undefined : said, null)
+  return marked === draft ? state : commit(state, marked)
 }
 
 function noteEdit(
@@ -1461,9 +1481,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'nashville':
       return noteEdit(state, toggleNashville, chosenSpan)
     case 'tempoChange': {
-      const { tempo, word, unit, text } = action
-      const asked = tempo === null ? null : { tempo, word, unit, text }
-      return commit(state, setTempoAt(draft, action.at ?? chosenTick(state), asked))
+      const { tempo, keepsWords } = action
+      const at = action.at ?? chosenTick(state)
+      if (tempo === null) return commit(state, setTempoAt(draft, at, null))
+      if (at <= 0) return songTempo(state, { ...action, tempo })
+      const { word, unit, text } = keepsWords ? (tempoChangeAt(draft, at) ?? action) : action
+      return commit(state, setTempoAt(draft, at, { tempo, word, unit, text }))
     }
     case 'tempoFlag':
       return commit(state, flagTempoAt(draft, chosenTick(state), action.flag))

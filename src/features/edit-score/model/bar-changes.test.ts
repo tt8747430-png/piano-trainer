@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { barsOf, readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
 import { parseKey, TICKS_PER_BEAT } from '@/shared/lib/music'
+import { tempoHere } from './caret-marks'
 import { createEditorStore } from './store'
 
 const MUSIC: PieceMusic = {
@@ -66,5 +67,31 @@ describe('changing the key, meter and tempo at a bar', () => {
     expect(lines(store)[1]).toBe('{chorus} {tempo=80} {tempo=96 at=1 word=andante approx} F C G C')
     Array.from({ length: 5 }).forEach(() => store.dispatch({ type: 'undo' }))
     expect(lines(store)).toEqual(MUSIC.lines)
+  })
+
+  it('sets the song’s own tempo when a tempo is asked for on its first note', () => {
+    const store = opened()
+    store.dispatch({ type: 'tempoChange', tempo: 120, word: 'allegro' })
+    expect(store.getState().draft).toMatchObject({ tempo: 120, tempoText: 'Allegro' })
+    store.dispatch({ type: 'tempoChange', tempo: 132, keepsWords: true })
+    expect(store.getState().draft).toMatchObject({ tempo: 132, tempoText: 'Allegro' })
+    expect(lines(store)).toEqual(MUSIC.lines)
+  })
+
+  it('keeps a change’s words and note value when only its number is set', () => {
+    const store = opened()
+    const at = barsOf(store.getState().draft)[4]?.start ?? 0
+    store.dispatch({ type: 'tempoChange', tempo: 90, unit: '8', word: 'lento', at })
+    store.dispatch({ type: 'tempoChange', tempo: 92, keepsWords: true, at })
+    expect(tempoHere(store.getState(), at)).toEqual({ mark: 92, unit: '8' })
+    expect(lines(store)[1]).toContain('word=lento')
+  })
+
+  it('counts a tempo in the beat of the song’s meter', () => {
+    const music: PieceMusic = { ...MUSIC, meter: '6/8' }
+    const store = createEditorStore(readDraft(music), () => undefined)
+    const at = barsOf(store.getState().draft)[4]?.start ?? 0
+    expect(tempoHere(store.getState(), 0)).toEqual({ mark: 80, unit: '4.' })
+    expect(tempoHere(store.getState(), at)).toEqual({ mark: 80, unit: '4.' })
   })
 })

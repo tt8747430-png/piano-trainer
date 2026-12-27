@@ -303,7 +303,7 @@ export {
 } from './model/note-drop'
 export { useRemoveStaff } from './model/use-remove-staff'
 export { TempoChangePopover, TempoPopover } from './ui/TempoPopover'
-export { tempoAtCaret } from './model/caret-marks'
+export { tempoHere } from './model/caret-marks'
 export { useClefAt } from './model/use-clef-at'
 export { PickerActions, SignPicker } from './ui/SignPicker'
 export { choosesThing, CHOSEN_MENU, PLACE_MENU, type MenuEntry } from './model/score-menu'

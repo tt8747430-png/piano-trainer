@@ -53,7 +53,6 @@ import {
   useClefAt,
   useKeyAt,
   useSignatureFrom,
-  tempoAtCaret,
 } from '@/features/edit-score'
 import { barAt, barsOf, isHandLayer, meterAt } from '@/entities/piece'
 import { TUPLET_COUNTS } from '@/shared/lib/notation'
@@ -163,8 +162,7 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
     }
     const { draft } = store.getState()
     const unit = typed.unit ?? draft.tempoUnit ?? beatUnit(draft.meter)
-    const mark =
-      typed.mark ?? Math.round(tempoMark(tempoAtCaret(store.getState()), unit, draft.meter))
+    const mark = typed.mark ?? Math.round(tempoMark(draft.tempo, unit, draft.meter))
     actions.dispatch({ type: 'tempo', mark, unit, text: typed.text })
     return true
   }

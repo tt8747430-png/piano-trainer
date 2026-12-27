@@ -92,7 +92,17 @@ export function TempoField({
           />
         </FieldRow>
       ) : null}
-      <FieldRow name={t('tempoField.bpm')}>
+      <FieldRow
+        name={
+          units ? (
+            t('tempoField.bpm')
+          ) : (
+            <>
+              <UnitNote unit={value.unit} className="text-2xl leading-none" /> =
+            </>
+          )
+        }
+      >
         <div className="flex items-center gap-2">
           <MarkStepper
             mark={value.mark}
@@ -152,7 +162,7 @@ export function TempoField({
   )
 }
 
-export function FieldRow({ name, children }: { name: string; children: React.ReactNode }) {
+export function FieldRow({ name, children }: { name: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex min-h-11 items-center gap-3 large-text:flex-wrap large-text:gap-y-1">
       <span aria-hidden className="w-24 shrink-0 text-sm large-text:w-full">

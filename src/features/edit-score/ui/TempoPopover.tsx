@@ -14,7 +14,7 @@ import {
 import { Choice } from '@/shared/ui/Choice'
 import { Button } from '@/shared/ui/primitives/button'
 import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
-import { tempoMarkedAt } from '../model/caret-marks'
+import { tempoHere, tempoMarkedAt } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { SignPicker } from './SignPicker'
 
@@ -184,10 +184,10 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
 
 function TempoChangePicker({ onDone, at }: { onDone: () => void; at?: Tick | undefined }) {
   const { actions } = useScoreEditorContext()
-  const unit = useEditorState((state) => beatUnit(state.draft.meter))
-  const song = useEditorState((state) => Math.round(state.draft.tempo))
+  const unit = useEditorState((state) => tempoHere(state, at).unit)
+  const mark = useEditorState((state) => tempoHere(state, at).mark)
   const marked = useEditorState((state) => tempoMarkedAt(state, at))
-  const [value, setValue] = useState<TempoValue>({ mark: marked ?? song, unit, text: null })
+  const [value, setValue] = useState<TempoValue>({ mark, unit, text: null })
   return (
     <div className="flex flex-col gap-3">
       <TempoField
@@ -201,7 +201,7 @@ function TempoChangePicker({ onDone, at }: { onDone: () => void; at?: Tick | und
       <Actions
         changed={value.mark !== marked}
         onSave={() => {
-          actions.dispatch({ type: 'tempoChange', tempo: value.mark, at })
+          actions.dispatch({ type: 'tempoChange', tempo: value.mark, keepsWords: true, at })
           onDone()
         }}
         onDelete={

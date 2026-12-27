@@ -1,6 +1,7 @@
 import { ArrowLeftRight, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { meterAt } from '@/entities/piece'
 import {
   BARLINE_CHOICES,
   commandFor,
@@ -13,7 +14,8 @@ import {
   JUMP_SIGNS,
   JUMP_WORDS,
   TempoChangePopover,
-  tempoAtCaret,
+  tempoHere,
+  chosenTick,
   useClefAt,
   chosenMarks,
 } from '@/features/edit-score'
@@ -33,7 +35,9 @@ import {
   TEMPO_QUALIFIER_TEXT,
   isRelativeTempo,
   type TempoQualifier,
+  beatUnit,
   tempoEquationSaid,
+  unitNote,
   type TempoUnit,
 } from '@/shared/lib/music'
 import { localText, useLocale } from '@/shared/i18n'
@@ -306,6 +310,7 @@ function TapTempoKeys() {
   const chosen = useNotesChosen()
   const [taps, setTaps] = useState<readonly number[]>([])
   const tapped = tappedTempo(taps)
+  const unit = useEditorState((state) => tempoHere(state).unit)
   const tap = () => {
     const now = performance.now()
     setTaps((before) => {
@@ -322,16 +327,17 @@ function TapTempoKeys() {
         </span>
       </PaletteKey>
       <PaletteKey
-        label={t('tempo.tapCreate', { bpm: tapped ?? '…' })}
+        label={t('tempo.tapCreate', { mark: `${unitNote(unit)} = ${tapped ?? '…'}` })}
         span="wide"
         disabled={tapped === null || !chosen}
         reason={t(chosen ? 'reason.tapFirst' : 'reason.chooseNote')}
         onClick={() => {
-          if (tapped !== null) actions.dispatch({ type: 'tempoChange', tempo: tapped })
+          if (tapped !== null)
+            actions.dispatch({ type: 'tempoChange', tempo: tapped, keepsWords: true })
         }}
       >
         <span aria-hidden className="text-sm font-semibold tabular-nums">
-          {tapped === null ? t('tempo.tapWaiting') : t('tempo.mark', { bpm: tapped })}
+          <UnitNote unit={unit} /> = {tapped ?? '…'}
         </span>
       </PaletteKey>
     </>
@@ -341,7 +347,8 @@ function TapTempoKeys() {
 export function TempoKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()
-  const tempo = useEditorState((state) => Math.round(tempoAtCaret(state)))
+  const unit = useEditorState((state) => tempoHere(state).unit)
+  const mark = useEditorState((state) => tempoHere(state).mark)
   const waits = chosen ? null : t('reason.chooseNote')
   const sections = [
     ['tempo/gradual', 'gradualTempo', GRADUAL_TEMPI],
@@ -362,7 +369,7 @@ export function TempoKeys() {
               trigger={
                 <PaletteKey label={t('tempo.change')} span="wide">
                   <span aria-hidden className="text-sm font-semibold tabular-nums">
-                    {t('tempo.mark', { bpm: tempo })}
+                    <UnitNote unit={unit} /> = {mark}
                   </span>
                 </PaletteKey>
               }
@@ -492,6 +499,7 @@ function TempoWordKeys() {
   const locale = useLocale()
   const { actions } = useScoreEditorContext()
   const chosen = useNotesChosen()
+  const unit = useEditorState((state) => beatUnit(meterAt(state.draft, chosenTick(state))))
   return (
     <KeysWait value={chosen ? null : t('reason.chooseNote')}>
       {TEMPO_TERMS.map((term) => (
@@ -499,7 +507,7 @@ function TempoWordKeys() {
           key={term.id}
           label={term.text}
           term={term.text}
-          meaning={`${localText(term.meaning, locale)} · ♩ = ${term.bpm}`}
+          meaning={`${localText(term.meaning, locale)} · ${unitNote(unit)} = ${term.bpm}`}
           onClick={() => actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.id })}
         />
       ))}

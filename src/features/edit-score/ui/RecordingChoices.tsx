@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   RECORDER_COUNT_INS,
@@ -9,7 +10,7 @@ import { setRecorderClick, setRecorderCountIn } from '../set-recorder-click'
 import { Choice } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 
-export function RecordingChoices({ tempo, countdown }: { tempo: string; countdown: boolean }) {
+export function RecordingChoices({ tempo, countdown }: { tempo: ReactNode; countdown: boolean }) {
   const { t } = useTranslation('common')
   const settings = useSettingsStoreApi()
   const { click, countIn } = useSettings(selectRecorder)
