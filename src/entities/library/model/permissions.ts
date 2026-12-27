@@ -35,14 +35,10 @@ const ANYONE_ON_FIXED: ReadonlySet<LibraryAct> = new Set([
   'favourite',
   'editScore',
   'archiveSong',
-])
-
-const EDITORS_ON_FIXED: ReadonlySet<LibraryAct> = new Set([
-  'addSong',
-  'importSong',
-  'moveIn',
   'moveOut',
 ])
+
+const EDITORS_ON_FIXED: ReadonlySet<LibraryAct> = new Set(['addSong', 'importSong', 'moveIn'])
 
 const editsContent = (actor: LibraryActor) => actor?.role === 'editor' || actor?.role === 'admin'
 
