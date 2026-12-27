@@ -158,11 +158,11 @@ export function Group({
             <Collapsible.Trigger className="group/fold -mx-2 flex min-h-12 w-[calc(100%+1rem)] items-center gap-2 rounded-control px-2 text-start focus-visible:-outline-offset-3">
               {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : null}
               {split ? (
-                <span className="flex min-w-0 flex-1 items-center gap-2 large-text:flex-col large-text:items-start large-text:gap-0 large-text:py-2">
-                  <span className="max-w-4/5 shrink-0 grow large-text:max-w-full">{title}</span>
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 py-2">
+                  <span className="max-w-full grow">{title}</span>
                   {extras}
                   {value ? (
-                    <span className="ms-auto min-w-0 truncate font-sans text-sm font-normal tracking-normal text-muted-foreground normal-case tabular-nums large-text:ms-0 large-text:max-w-full">
+                    <span className="max-w-full truncate font-sans text-sm font-normal tracking-normal text-muted-foreground normal-case tabular-nums">
                       {value}
                     </span>
                   ) : null}
