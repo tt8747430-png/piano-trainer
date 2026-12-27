@@ -17,10 +17,12 @@ export function useRoundShortcuts({
   action,
   answers,
   hear,
+  reveal,
 }: {
   action: (() => void) | null
   answers: readonly (() => void)[]
   hear: (() => void) | null
+  reveal: (() => void) | null
 }): void {
   const { t } = useTranslation('quiz')
   const chosen: Shortcut[] = answers.flatMap((choose, place) => {
@@ -34,5 +36,6 @@ export function useRoundShortcuts({
     ...chosen,
     ...(chosen.length > 0 ? [{ label: t('shortcuts.answer'), shown: ['1', '–', '9'] }] : []),
     ...(hear ? [{ label: t('shortcuts.hear'), combo: { code: 'KeyR' }, run: hear }] : []),
+    ...(reveal ? [{ label: t('reveal'), combo: { key: ' ' }, run: reveal }] : []),
   ])
 }

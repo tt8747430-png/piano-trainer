@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { cleanup, render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import type { Question, TrainerRun } from '@/features/trainer'
@@ -10,6 +10,7 @@ import { elementIn } from '@/shared/lib'
 import { midi, parseNoteName, spellChord } from '@/shared/lib/music'
 import { keyNamed } from '@/shared/lib/music/testing'
 import { ServicesProvider } from '@/shared/lib/services'
+import { ShortcutsProvider } from '@/shared/lib/shortcuts'
 import '@/styles/index.css'
 import { TrainerBoard } from './TrainerBoard'
 
@@ -144,20 +145,29 @@ describe('a chord to name', () => {
 })
 
 describe('a flashcard', () => {
+  const card: Question = {
+    mode: 'interval-card',
+    show: 'name',
+    interval: 'M3',
+    low: midi(60),
+    high: midi(64),
+    lowNote: noteNamed('C'),
+    highNote: noteNamed('E'),
+    way: 'up',
+  }
+
   it('turns over when the card itself is tapped', async () => {
     const reveal = vi.fn()
-    const card: Question = {
-      mode: 'interval-card',
-      show: 'name',
-      interval: 'M3',
-      low: midi(60),
-      high: midi(64),
-      lowNote: noteNamed('C'),
-      highNote: noteNamed('E'),
-      way: 'up',
-    }
     await board(card, null, [], reveal)
     await page.getByRole('figure').click()
+    expect(reveal).toHaveBeenCalledOnce()
+  })
+
+  it('turns over with Space', async () => {
+    const reveal = vi.fn()
+    await render(<ShortcutsProvider>{boardOf(card, null, [], reveal)}</ShortcutsProvider>)
+    await expect.element(page.getByRole('heading', { level: 2 })).toBeVisible()
+    await userEvent.keyboard(' ')
     expect(reveal).toHaveBeenCalledOnce()
   })
 })
@@ -403,4 +413,18 @@ describe('the keys a question lights', () => {
     const edge = keyboard?.getBoundingClientRect().right ?? 0
     await expect.poll(() => top.getBoundingClientRect().right).toBeLessThanOrEqual(edge)
   })
+})
+
+it('takes the focus to the first question when the button that began the round is gone', async () => {
+  await board(scale)
+  await expect.element(page.getByRole('heading', { level: 2 })).toHaveFocus()
+})
+
+it('leaves the focus on a control in use elsewhere on the page', async () => {
+  const outside = document.createElement('button')
+  document.body.append(outside)
+  outside.focus()
+  await board(scale)
+  expect(document.activeElement).toBe(outside)
+  outside.remove()
 })

@@ -98,7 +98,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     (seenFirst && result !== null) ||
     (isChoice(question) && !seenFirst && question.mode !== 'key-signature')
   const board = useRef<HTMLElement>(null)
-  const shown = useRef(question)
+  const shown = useRef<Question | null>(null)
   const answered = useRef(result)
   useLayoutEffect(() => {
     const focused = document.activeElement
@@ -136,6 +136,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
           )
         : [],
     hear: hears ? trainer.hear : null,
+    reveal: card && !result ? trainer.reveal : null,
   })
   const revealed = result?.kind === 'revealed' || result?.kind === 'shown'
   const told = revealed || (result !== null && isChoice(question))
@@ -357,6 +358,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             onKeyPress={choosing ? trainer.toggleKey : pressing ? trainer.pressKey : undefined}
             namesKeys={!choosesKeys(question) && !pressesKeys(question)}
             showsSound={!heard || result !== null}
+            spacePedal={!card}
           />
         </div>
         <div className="mx-auto flex min-h-12.5 w-full max-w-190 gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
