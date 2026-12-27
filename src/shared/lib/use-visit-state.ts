@@ -4,11 +4,11 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 const visitIn = (history: RouterHistory) => history.location.state.__TSR_key ?? ''
 
 export function createVisitState<T>() {
-  const visits = new Map<string, Map<string, T>>()
+  const visits = new Map<string, Map<string, { readonly value: T }>>()
   const followed = new WeakSet<RouterHistory>()
   const keptIn = (history: RouterHistory) => {
     const visit = visitIn(history)
-    const kept = visits.get(visit) ?? new Map<string, T>()
+    const kept = visits.get(visit) ?? new Map<string, { readonly value: T }>()
     visits.set(visit, kept)
     return kept
   }
@@ -27,13 +27,12 @@ export function createVisitState<T>() {
     initial: T,
   ): readonly [T, Dispatch<SetStateAction<T>>] {
     const { history } = useRouter()
-    const [value, setValue] = useState<T>(() => {
-      const kept = visits.get(visitIn(history))
-      return kept?.has(name) ? (kept.get(name) ?? initial) : initial
-    })
+    const [value, setValue] = useState(
+      () => (visits.get(visitIn(history))?.get(name) ?? { value: initial }).value,
+    )
     useEffect(() => {
       follow(history)
-      keptIn(history).set(name, value)
+      keptIn(history).set(name, { value })
     }, [history, name, value])
     return [value, setValue]
   }
