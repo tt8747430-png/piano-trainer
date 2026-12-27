@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { NumberEntry } from './NumberEntry'
@@ -23,7 +23,7 @@ export function Stepper({
   min: number
   max: number
   step?: number
-  format?: (value: number) => string
+  format?: (value: number) => ReactNode
   typed?: boolean
   disabled?: boolean
   wide?: boolean

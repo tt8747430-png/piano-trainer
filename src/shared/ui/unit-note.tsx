@@ -7,7 +7,13 @@ export function UnitNote({ unit, className }: { unit: TempoUnit; className?: str
     <span data-slot="unit-note" className={cn('font-music', className)}>
       {note}
       {dot === undefined ? null : (
-        <span className="ml-[0.06em] inline-block size-[0.11em] -translate-y-[0.05em] rounded-full bg-current" />
+        <svg
+          aria-hidden
+          viewBox="0 0 2 2"
+          className="ml-[0.06em] inline-block size-[0.15em] -translate-y-[0.05em] align-baseline"
+        >
+          <circle cx="1" cy="1" r="1" fill="currentColor" />
+        </svg>
       )}
     </span>
   )

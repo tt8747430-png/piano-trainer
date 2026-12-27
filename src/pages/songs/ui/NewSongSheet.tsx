@@ -13,8 +13,18 @@ import {
 } from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
 import { useKeyName } from '@/shared/i18n'
-import { beatUnit, C_MAJOR, keySignature, unitNote, type Key, type Meter } from '@/shared/lib/music'
-import { Choice, Group, MakeSheet, NameField, Problem, Row, Spinner, Stepper } from '@/shared/ui'
+import { beatUnit, C_MAJOR, keySignature, type Key, type Meter } from '@/shared/lib/music'
+import {
+  Choice,
+  Group,
+  MakeSheet,
+  NameField,
+  Problem,
+  Row,
+  Spinner,
+  Stepper,
+  UnitNote,
+} from '@/shared/ui'
 import { KeySignaturePicker } from '@/shared/ui/pickers/KeySignaturePicker'
 import { Button } from '@/shared/ui/primitives/button'
 
@@ -179,7 +189,11 @@ export function NewSongSheet({
                   min={30}
                   max={240}
                   step={4}
-                  format={(bpm) => `${unitNote(beatUnit(meter))} = ${bpm}`}
+                  format={(bpm) => (
+                    <>
+                      <UnitNote unit={beatUnit(meter)} /> = {bpm}
+                    </>
+                  )}
                   onChange={setTempo}
                   decrease={t('making.slower')}
                   increase={t('making.faster')}
