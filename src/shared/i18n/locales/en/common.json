@@ -222,7 +222,8 @@
     "octave": "Octave down or up",
     "pedal": "Hold the sustain pedal",
     "app": "Anywhere",
-    "sidebar": "Collapse or open the sidebar"
+    "sidebar": "Collapse or open the sidebar",
+    "leaveSelect": "Finish selecting"
   },
   "drag": {
     "role": "sortable",

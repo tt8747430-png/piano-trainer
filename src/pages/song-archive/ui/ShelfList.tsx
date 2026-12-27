@@ -14,6 +14,7 @@ import {
   SearchField,
   SelectAct,
   SelectDock,
+  useSelectMode,
   type MenuAction,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -215,6 +216,7 @@ export function ShelfList({
     setSelecting(false)
     setChosen(new Set())
   }
+  useSelectMode(selecting && items.length > 0, stop)
   const toggle = (key: string) => setChosen((was) => flipped(was, key))
   const heading = selecting
     ? picked.length > 0

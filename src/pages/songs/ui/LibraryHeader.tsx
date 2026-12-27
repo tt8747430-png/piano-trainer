@@ -5,7 +5,14 @@ import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
 import { SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import { useMediaQuery, useUp, LAPTOP } from '@/shared/lib'
-import { BackButton, MoreMenu, ScreenHeader, type EditAction, type MenuAction } from '@/shared/ui'
+import {
+  BackButton,
+  MoreMenu,
+  ScreenHeader,
+  useSelectMode,
+  type EditAction,
+  type MenuAction,
+} from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { PlaceBar } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
@@ -34,6 +41,7 @@ export function LibraryHeader({
   const { playlists, archive, trash } = useLibraryLayout()
   const navigate = useNavigate()
   const { select } = page
+  useSelectMode(select.on, select.exit)
   const up = useUp()
   const leavePlaylist = useLeavePlaylist()
   const shareOf = usePlaylistShare()

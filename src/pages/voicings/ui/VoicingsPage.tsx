@@ -34,6 +34,7 @@ import {
   SearchField,
   SelectAct,
   SelectDock,
+  useSelectMode,
   type MenuAction,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -84,6 +85,7 @@ export function VoicingsPage() {
     setSelecting(false)
     setChosen(new Set())
   }
+  useSelectMode(selectOn, exitSelect)
   const toggle = (id: string) =>
     setChosen((was) => {
       const next = new Set(was)

@@ -202,6 +202,7 @@ export {
   type PracticePageId,
 } from './practice-pages'
 export { usePageHeading } from './use-page-heading'
+export { useSelectMode } from './use-select-mode'
 export { usePageWords } from './use-page-words'
 export { AddRow, type AddGroup } from './AddRow'
 export { DocText, Properties, PropertyRow } from './DocFields'
