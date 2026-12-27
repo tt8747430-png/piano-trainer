@@ -567,7 +567,7 @@ const restoreTrainer = restoreView(readTrainerSearch, [])
 const trainerRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/trainer/$trainerId',
-  notFoundComponent: notFoundIn('learn'),
+  notFoundComponent: notFoundIn('practice'),
   ...trainerSearch,
   staticData: { remembered: true },
   beforeLoad: async (context) => {

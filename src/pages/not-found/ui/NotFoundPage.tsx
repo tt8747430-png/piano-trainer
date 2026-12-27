@@ -5,6 +5,7 @@ import { ButtonLink, NotFound } from '@/shared/ui'
 const WAYS = {
   songs: { to: '/songs', label: 'notFound.toSongs' },
   learn: { to: '/', label: 'notFound.toLearn' },
+  practice: { to: '/practice', label: 'notFound.toPractice' },
   scales: { to: '/practice/scales', label: 'notFound.toScales' },
   accompaniment: { to: '/practice/accompaniment', label: 'notFound.toAccompaniment' },
   exercises: { to: '/practice/exercises', label: 'notFound.toExercises' },
