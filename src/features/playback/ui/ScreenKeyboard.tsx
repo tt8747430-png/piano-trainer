@@ -24,6 +24,7 @@ export function ScreenKeyboard({
   selected,
   wrong,
   onKeyPress,
+  spacePedal = true,
   screen = 'reading',
   place = 'dock',
   fitInView = false,
@@ -38,6 +39,7 @@ export function ScreenKeyboard({
   selected?: ReadonlySet<Midi> | undefined
   wrong?: ReadonlySet<Midi> | undefined
   onKeyPress?: ((key: Midi) => void) | undefined
+  spacePedal?: boolean
   screen?: KeysScreen
   place?: 'page' | 'dock'
   fitInView?: boolean
@@ -70,6 +72,7 @@ export function ScreenKeyboard({
       wrong={wrong}
       keyPlays={keyPlays}
       onKeyPress={onKeyPress}
+      spacePedal={spacePedal}
       spotlight
       fitInView={fitInView}
       height={sized ?? (laptop ? LAPTOP_KEYS_PX : PHONE_KEYS_PX)}

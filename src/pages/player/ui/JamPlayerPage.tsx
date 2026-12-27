@@ -16,8 +16,10 @@ import {
   type KeyRange,
   type Midi,
 } from '@/shared/lib/music'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { type KeyMark, nameMark, RoundButton, ScreenHeader, Sheet, SheetContent } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
+import { PLAYER_KEYS } from '@/widgets/player'
 import { jamSetupOf, type JamSearch } from '../model/jam-search'
 import { jamRun } from '../model/jam-run'
 import { playedKey } from '../model/run-music'
@@ -81,6 +83,15 @@ export function JamPlayerPage() {
     setShown('run')
     jam.start()
   }
+  const toggle = () => (playing ? jam.stop() : start())
+  useShortcuts(
+    t('player:shortcuts.group'),
+    [
+      { label: t('player:shortcuts.playStop'), combo: PLAYER_KEYS.play, run: toggle },
+      { label: t('common:close'), combo: PLAYER_KEYS.close, run: close },
+    ],
+    { enabled: shown === 'run' },
+  )
   const change = (patch: Partial<JamSearch>) => {
     if (playing) jam.stop()
     setSearch(patch)
@@ -129,12 +140,13 @@ export function JamPlayerPage() {
         sized={keysPx}
         screen="playing"
         onKeyPress={(key) => jam.press(key, null)}
+        spacePedal={false}
         className="lg:shadow-[0_-1px_0_var(--color-hairline)]"
       />
       <RunTransport
         playing={playing}
         tempo={setup.tempo}
-        onPlay={() => (playing ? jam.stop() : start())}
+        onPlay={toggle}
         setupOpen={setupOpen}
         onSetupOpen={setSetupOpen}
       />
