@@ -94,3 +94,16 @@ it('hangs the shared words on the upper voice, so its beams clear the verse numb
   expect(lower).not.toContain('<syl>Si</syl>')
   expect(lower).toContain('<syl>lent</syl>')
 })
+
+it('stacks the names of two voices on one staff, as choral scores print them', () => {
+  const mei = scoreToMei(
+    notate(music([note(0, 0, sung('Si')), note(1, 0, sung('Si'))]), {
+      condensed: [['staff0', 'staff1']],
+    }),
+    {
+      labels: { staff0: { text: 'Tenor 1, Tenor 2', short: 'T1, T2' } },
+    },
+  )
+  expect(mei).toContain('Tenor 1<lb/>Tenor 2</rend></label>')
+  expect(mei).toContain('T1<lb/>T2</rend></labelAbbr>')
+})

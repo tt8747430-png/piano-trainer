@@ -430,9 +430,11 @@ const regular = (text: string) => `<rend fontweight="normal">${text}</rend>`
 const words = (text: string | undefined, look: TextLook) =>
   text ? `${facedText(text, look)}\u00A0` : ''
 
+const stacked = (names: string) => names.split(', ').map(escapeXml).join('<lb/>')
+
 const label = ({ text, short, placeholder }: PrintedName) =>
-  `${text ? `<label><rend fontsize="small"${placeholder ? ' fontstyle="italic"' : ''}>${escapeXml(text)}</rend></label>` : ''}${
-    short ? `<labelAbbr><rend fontsize="small">${escapeXml(short)}</rend></labelAbbr>` : ''
+  `${text ? `<label><rend fontsize="small"${placeholder ? ' fontstyle="italic"' : ''}>${stacked(text)}</rend></label>` : ''}${
+    short ? `<labelAbbr><rend fontsize="small">${stacked(short)}</rend></labelAbbr>` : ''
   }`
 
 const keySig = (fifths: number) =>
