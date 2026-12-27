@@ -531,6 +531,7 @@ const exercisesRoute = createRoute({
 const exerciseInfoRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/exercises/$exerciseId',
+  staticData: { pending: 'keys' },
   notFoundComponent: notFoundIn('exercises'),
   ...exercisePageSearch,
   beforeLoad: async (context) => {
@@ -594,6 +595,7 @@ const chordsRoute = createRoute({
   path: '/practice/chords',
   ...chordsSearch,
   ...remembered(readChordsSearch, CHORDS_KEPT),
+  staticData: { pending: 'stage', remembered: true },
   component: lazyRouteComponent(explorerScreens, 'ChordsPage'),
 })
 const voicingsRoute = createRoute({
@@ -605,6 +607,7 @@ const voicingsRoute = createRoute({
 const voicingRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/chords/voicings/$voicingId',
+  staticData: { pending: 'keys' },
   ...voicingSearch,
   component: lazyRouteComponent(explorerScreens, 'VoicingPage'),
 })
@@ -613,6 +616,7 @@ const scalesRoute = createRoute({
   path: '/practice/scales',
   ...scalesSearch,
   ...remembered(readScalesSearch, SCALES_KEPT),
+  staticData: { pending: 'keys', remembered: true },
   component: lazyRouteComponent(explorerScreens, 'ScalesPage'),
 })
 const intervalsRoute = createRoute({
@@ -620,6 +624,7 @@ const intervalsRoute = createRoute({
   path: '/practice/intervals',
   ...intervalsSearch,
   ...remembered(readIntervalsSearch, []),
+  staticData: { pending: 'keys', remembered: true },
   component: lazyRouteComponent(explorerScreens, 'IntervalsPage'),
 })
 const progressionsRoute = createRoute({
@@ -638,6 +643,7 @@ const progressionLineRoute = createRoute({
 const progressionRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/progressions/$progressionId',
+  staticData: { pending: 'keys' },
   notFoundComponent: notFoundIn('progressions'),
   ...progressionSearch,
   beforeLoad: ({ params, context }) => {
@@ -655,6 +661,7 @@ const chordFinderRoute = createRoute({
   path: '/practice/chord-finder',
   ...chordFinderSearch,
   ...remembered(readChordFinderSearch, CHORD_FINDER_KEPT),
+  staticData: { pending: 'keys', remembered: true },
   component: lazyRouteComponent(toolScreens, 'ChordFinderPage'),
 })
 
@@ -700,6 +707,7 @@ const newPatternRoute = createRoute({
 const patternRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/accompaniment/patterns/$patternId',
+  staticData: { pending: 'keys' },
   notFoundComponent: notFoundIn('accompaniment'),
   beforeLoad: ({ params, context }) => {
     if (!context.patterns.item(params.patternId)) throw notFound()

@@ -1,8 +1,9 @@
 import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/cn'
 import { LoadingRows, Skeleton } from '@/shared/ui'
 
-export type PendingShape = 'rows' | 'song' | 'text' | 'score'
+export type PendingShape = 'rows' | 'song' | 'text' | 'score' | 'keys' | 'stage'
 
 const TEXT = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-2/3'] as const
 
@@ -20,7 +21,13 @@ export function RoutePending() {
       data-slot="route-pending"
       className="shown-late flex flex-col gap-4 [&:not(main_*)]:px-(--gutter) [&:not(main_*)]:pt-safe lg:[&:not(main_*)]:pr-floating lg:[&:not(main_*)]:pl-sidebar"
     >
-      <div aria-hidden className="flex min-h-15 items-center gap-3">
+      <div
+        aria-hidden
+        className={cn(
+          'flex min-h-15 items-center lg:min-h-14',
+          inner && '-ms-1 gap-2 lg:gap-0 lg:in-[main]:-mt-4',
+        )}
+      >
         {inner ? <Skeleton className="size-11 shrink-0 rounded-pill" /> : null}
         <Skeleton className={inner ? 'h-5 w-40 rounded-pill' : 'h-8 w-36 rounded-pill'} />
       </div>
@@ -34,6 +41,8 @@ export function RoutePending() {
             <TextShape />
           ) : shape === 'song' ? (
             <SongShape />
+          ) : shape === 'keys' || shape === 'stage' ? (
+            <KeysShape tall={shape === 'stage'} />
           ) : (
             <SheetShape tall />
           )}
@@ -51,6 +60,18 @@ function TextShape() {
         <Skeleton key={line} className={`h-4 rounded-pill ${width}`} />
       ))}
       <Skeleton className="mt-2 h-40 w-full rounded-card" />
+    </div>
+  )
+}
+
+function KeysShape({ tall = false }: { tall?: boolean }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <Skeleton
+        className={`-mx-gutter rounded-none ${tall ? 'h-55 lg:h-71.5' : 'h-37.5 max-h-(--keys-most) lg:h-45'}`}
+      />
+      <Skeleton className="h-10 w-2/5 rounded-pill lg:w-1/4" />
+      <Skeleton className="h-48 w-full rounded-card" />
     </div>
   )
 }
