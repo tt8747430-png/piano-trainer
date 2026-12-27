@@ -47,6 +47,7 @@ import { keepWordsOffFingers } from './svg-words-clear'
 import { keepWordsInLine } from './svg-words-end'
 import { drawJazzMarks } from './svg-jazz'
 import { restyleLines, shiftLines } from './svg-lines'
+import { fitHyphens } from './svg-hyphens'
 import { turnBeamlets } from './svg-beamlets'
 import { drawStresses } from './svg-stresses'
 import { giveMarkLooks } from './svg-mark-looks'
@@ -241,6 +242,7 @@ function finishMusic(
   const wordsFamily = textFamily(pageTextOf(styles), 'text')
   keepWordsInLine(element, wordsFamily)
   keepWordsOffFingers(element, wordsFamily)
+  fitHyphens(element, textFamily(pageTextOf(styles), 'words'))
   nameSystemsByInstrument(element, score)
 }
 

@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+import { fitHyphens } from './svg-hyphens'
+
+const syllable = (x: number, said: string, more = '') =>
+  `<g class="verse verse-1"><g class="syl"><text x="${x}" y="3000" font-size="0px"><tspan font-size="400px">${said}</tspan></text>${more}</g></g>`
+
+const hyphen = (x: number) => `<rect class="mark" x="${x}" y="2900" width="100" height="22"/>`
+const extender = (x: number) => `<rect class="mark" x="${x}" y="3000" width="900" height="10"/>`
+
+const fitted = (words: string) => {
+  const holder = document.createElement('div')
+  holder.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg"><g class="system">${words}</g></svg>`
+  const svg = holder.querySelector('svg')
+  if (!svg) throw new Error('no svg')
+  fitHyphens(svg, 'monospace')
+  return [...svg.querySelectorAll('rect.mark')].map((mark) => ({
+    x: Number(mark.getAttribute('x')),
+    width: Number(mark.getAttribute('width')),
+  }))
+}
+
+describe('a hyphen between two syllables', () => {
+  it('stands in the middle of the room between the letters', () => {
+    const [mark] = fitted(syllable(0, 'Doam', hyphen(900)) + syllable(1360, 'ne'))
+    expect(mark?.width).toBe(100)
+    expect(mark?.x).toBeGreaterThan(1090)
+    expect(mark?.x).toBeLessThan(1130)
+  })
+
+  it('is shorter where the syllables stand close', () => {
+    const [mark] = fitted(syllable(0, 'Doam', hyphen(930)) + syllable(1060, 'ne'))
+    expect(mark?.width).toBeGreaterThanOrEqual(60)
+    expect(mark?.width).toBeLessThan(100)
+  })
+
+  it('is left out where the syllables touch, so the word reads whole', () => {
+    expect(fitted(syllable(0, 'Doam', hyphen(930)) + syllable(970, 'ne'))).toEqual([])
+  })
+
+  it('stays at the end of a line, where nothing follows', () => {
+    expect(fitted(syllable(0, 'Doam', hyphen(1100)))).toEqual([{ x: 1100, width: 100 }])
+  })
+
+  it('leaves the line of a held syllable alone', () => {
+    expect(fitted(syllable(0, 'Doam', extender(980)) + syllable(1000, 'ne'))).toEqual([
+      { x: 980, width: 900 },
+    ])
+  })
+})
