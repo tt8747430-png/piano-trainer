@@ -1,5 +1,5 @@
 import { type CoverPaint, Avatar, PAINT } from '@/shared/ui'
-import { Heart } from 'lucide-react'
+import { Heart, Music } from 'lucide-react'
 import { type Entry, IncipitStaff } from '@/entities/piece'
 import { cn } from '@/shared/lib'
 
@@ -41,7 +41,11 @@ export function PlaylistCover({
             />
           ))}
         </span>
-      ) : null}
+      ) : (
+        <Music
+          className={cn('absolute top-1/2 left-1/2 size-1/2 -translate-1/2', PAINT[paint].ink)}
+        />
+      )}
       {face ? (
         <span className="absolute -right-1 -bottom-1 rounded-pill ring-2 ring-card">
           <Avatar name={face} picture={null} size="feed" />
