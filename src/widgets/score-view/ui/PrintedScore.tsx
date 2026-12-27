@@ -90,6 +90,7 @@ export function PrintedScore({
               next={each.next}
               labels={each.first === 0 ? systemNames.first : systemNames.later}
               fill={PAGE_LINE}
+              labelRow={row}
             >
               {(layout) => (
                 <>

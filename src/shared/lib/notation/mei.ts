@@ -422,8 +422,12 @@ const harmText = (
   return lookedSymbol(`${escapeXml(root + letters)}${up}${escapeXml(bass)}`, look)
 }
 
+const TEMPO_LIFT = 6
+
+const regular = (text: string) => `<rend fontweight="normal">${text}</rend>`
+
 const words = (text: string | undefined, look: TextLook) =>
-  text ? `${facedText(text, look)} ` : ''
+  text ? `${facedText(text, look)}\u00A0` : ''
 
 const label = ({ text, short, placeholder }: PrintedName) =>
   `${text ? `<label><rend fontsize="small"${placeholder ? ' fontstyle="italic"' : ''}>${escapeXml(text)}</rend></label>` : ''}${
@@ -1260,7 +1264,9 @@ class Writer {
 
   private tempoWords(tempo: number, said: TempoSaid): string {
     const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
-    const metronome = `${said.approx ? 'c. ' : ''}${unitNote(unit)} = ${tempoRange(tempo, said.upTo, unit, this.score.meter)}`
+    const metronome = regular(
+      `${said.approx ? 'c. ' : ''}${unitNote(unit)} = ${tempoRange(tempo, said.upTo, unit, this.score.meter)}`,
+    )
     return said.words && said.textOnly
       ? facedText(said.words, this.looks.tempo)
       : `${words(said.words, this.looks.tempo)}${metronome}`
@@ -1281,12 +1287,12 @@ class Writer {
     const unit = change.unit ?? beatUnit(meter)
     const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
     const said = change.text ?? (change.word && (tempoTermOf(change.word)?.text ?? change.word))
-    const metronome = `${change.approx ? 'c. ' : ''}${unitNote(unit)} = ${change.tempo}`
+    const metronome = regular(`${change.approx ? 'c. ' : ''}${unitNote(unit)} = ${change.tempo}`)
     const inside =
       said && change.wordOnly
         ? facedText(said, this.looks.tempo)
         : `${words(said, this.looks.tempo)}${metronome}`
-    return `<tempo ${placed} mm="${change.tempo}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${inside}</tempo>`
+    return `<tempo ${placed} mm="${change.tempo}" mm.unit="${unit.replace('.', '')}"${dots} place="above" vo="${TEMPO_LIFT}vu">${inside}</tempo>`
   }
 
   private marks(

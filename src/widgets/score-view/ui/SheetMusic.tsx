@@ -24,6 +24,7 @@ import {
   AnswersHidden,
   BarNumbersShown,
   labelRow,
+  labelScale,
   ScoreView,
   type Picked,
 } from '@/shared/ui/score'
@@ -232,6 +233,8 @@ export function SheetMusic({
                       labels={systemNames.first}
                       selected={selected}
                       gap={gap}
+                      labelRow={rowAt(scale)}
+                      labelSize={labelScale(scale)}
                     >
                       {(layout) => (
                         <NumbersAcross>

@@ -13,6 +13,8 @@ const useLabelRem = (): number => (useMediaQuery(PHONE_UPRIGHT) ? PHONE_LABEL_RE
 
 const labelRemAt = (labelRem: number, size: number) => Math.max(PHONE_LABEL_REM, labelRem * size)
 
+export const useLabelPx = (size: number): number => labelRemAt(useLabelRem(), size) * REM_PX
+
 export function useLabelSize(size: number, room: number): string {
   const rem = labelRemAt(useLabelRem(), size)
   return `min(${rem}rem, ${Math.max(rem * REM_PX, room / LABEL_LEADING)}px)`

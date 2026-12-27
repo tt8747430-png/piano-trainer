@@ -42,6 +42,7 @@ import { layoutOf, placeBarMarks } from './svg-layout'
 import { glyphBox, numbers, staffSpace } from './svg-glyphs'
 import { drawSmuflDirs } from './svg-smufl-dirs'
 import { drawUnitDots } from './svg-unit-dots'
+import { raiseTemposOverChords, raiseTemposToLine, unitsPerPx } from './svg-tempo-row'
 import { keepWordsOffFingers } from './svg-words-clear'
 import { keepWordsInLine } from './svg-words-end'
 import { drawJazzMarks } from './svg-jazz'
@@ -66,6 +67,7 @@ export interface DrawOptions {
   readonly uncrowded?: boolean | undefined
   readonly labels?: StaffLabels | undefined
   readonly gap?: number | undefined
+  readonly tempo?: { readonly line: number; readonly size: number } | undefined
   readonly font?: PageSetup['font'] | undefined
   readonly styles?: StyleLayers | undefined
   readonly style?: NotationStyle | undefined
@@ -110,7 +112,10 @@ export async function drawScore(
     const element = sheet.querySelector('svg')
     if (!element) throw new Error('Verovio drew no score')
     if (options.styles) sizeMusicText(element, pageTextOf(options.styles))
+    if (options.tempo)
+      sizeTempos(element, options.tempo.size * textScale(pageTextOf(options.styles ?? []), 'tempo'))
     finishMusic(element, score, options.style, options.styles)
+    if (options.tempo) raiseTemposToLine(element, options.tempo.line)
     const systems = element.querySelectorAll('g.system').length
     return { sheet, element, systems, layout: layoutOf(element, score.measures, options.staves) }
   }
@@ -249,6 +254,13 @@ function scaleFontSizes(element: SVGSVGElement, selector: string, factor: number
   }
 }
 
+function sizeTempos(element: SVGSVGElement, px: number) {
+  const [size = 0] = numbers(
+    element.querySelector('g.tempo tspan[font-size]')?.getAttribute('font-size') ?? null,
+  )
+  if (size > 0) scaleFontSizes(element, 'g.tempo [font-size]', (px * unitsPerPx(element)) / size)
+}
+
 function sizeMusicText(element: SVGSVGElement, text: PageText) {
   scaleFontSizes(element, 'g.harm [font-size]', textScale(text, 'chords'))
   scaleFontSizes(element, 'g.tempo [font-size]', textScale(text, 'tempo'))
@@ -260,6 +272,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, 
   numberPage(element, number)
   sizeMusicText(element, pageTextOf(page.styles))
   finishMusic(element, score, page.style, page.styles)
+  raiseTemposOverChords(element, textFamily(pageTextOf(page.styles), 'tempo'))
   markPitchClasses(element, score)
   shapeHeads(element, score)
   turnBeamlets(element, score)

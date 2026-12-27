@@ -82,6 +82,7 @@ function SheetSystemView({
         labels={staffNames}
         fill={fill}
         gap={gap}
+        labelRow={labels}
         selected={selected}
       >
         {(layout) => <SheetOverlay layout={layout} firstBar={system.first} {...overlay} />}

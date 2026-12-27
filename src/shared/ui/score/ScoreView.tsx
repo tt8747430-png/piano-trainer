@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLabelPx } from './chord-lift'
 import { useTranslation } from 'react-i18next'
 import { useReportError } from '@/shared/lib/error-reports'
 import type { Midi, Tick, TimeSignature } from '@/shared/lib/music'
@@ -40,10 +41,14 @@ export function ScoreView({
   fill,
   uncrowded,
   gap,
+  labelRow,
+  labelSize = 1,
   bars,
   children,
 }: {
   gap?: number | undefined
+  labelRow?: number | undefined
+  labelSize?: number | undefined
   bars?: SkeletonBars | undefined
   score: Score
   scale: number
@@ -89,6 +94,7 @@ export function ScoreView({
   const text = usePageText()
   const spell = useContext(NoteSpelling)
   const font = useContext(MusicFontShown)
+  const tempoPx = useLabelPx(labelSize)
   const translated = useContext(TranslatedVerses)
 
   useEffect(() => {
@@ -113,6 +119,7 @@ export function ScoreView({
         fill,
         uncrowded,
         gap,
+        tempo: labelRow === undefined ? undefined : { line: labelRow - tempoPx, size: tempoPx },
         styles,
         font,
         style: notationStyle,
@@ -142,6 +149,8 @@ export function ScoreView({
     fill,
     uncrowded,
     gap,
+    labelRow,
+    tempoPx,
     styles,
     notationStyle,
     font,

@@ -163,6 +163,11 @@ export function LabelRow({
   const space = spaceOf(layout)
   const half = space / 2
   const staffTop = layout.staffTop
+  const tempoChanges = layout.barMarks?.filter((mark) => mark.kind === 'tempo') ?? []
+  const underTempo = {
+    ...layout,
+    barMarks: layout.barMarks?.filter((mark) => mark.kind !== 'tempo'),
+  }
   const numberPx = Math.max(LEAST_NUMBER_PX, NUMBER_SPACES * space)
   const timeAt = layout.signs?.find((sign) => sign.kind === 'time' && sign.measure === 0)?.left
   const chordLift = useChordLift(layout, {
@@ -193,7 +198,7 @@ export function LabelRow({
         const tall = numberPx * (frame === 'none' ? 1 : FRAMED_EMS)
         const wide = Math.max(tall, String(label.number).length * DIGIT_EMS * numberPx)
         const under = clearAbove(
-          layout,
+          underTempo,
           { left: measure.x, right: measure.x + wide, height: tall },
           staffTop - NUMBER_LIFT * space,
           NUMBER_CLEARANCE * space,
@@ -224,8 +229,11 @@ export function LabelRow({
       {said.map(({ measure, parts }, index) => {
         if (parts.length === 0) return null
         const next = said.find((other, at) => at > index && other.parts.length > 0)
-        const until = next?.measure.x ?? end
         const left = index === 0 ? (timeAt ?? measure.x) : measure.x + LABEL_INSET_PX
+        const until = Math.min(
+          next?.measure.x ?? end,
+          ...tempoChanges.flatMap((change) => (change.left > left ? [change.left] : [])),
+        )
         const label = labels[index]
         const ref = label ? labelRef(label, barOf(index)) : undefined
         const moved = ref ? moveOf(moves, ref, LABEL) : undefined
