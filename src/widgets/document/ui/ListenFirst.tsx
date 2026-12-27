@@ -1,3 +1,4 @@
+import { createVisitState } from '@/shared/lib'
 import { Eye, Play, Square } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -5,11 +6,13 @@ import { usePlayback } from '@/shared/lib/services'
 import { Button } from '@/shared/ui/primitives/button'
 import { heardSounds, type HeardBlock } from '../model/listen-sounds'
 
+const useRevealed = createVisitState<boolean>()
+
 export function ListenFirst({ block, children }: { block: HeardBlock; children: ReactNode }) {
   const { t } = useTranslation(['learn', 'common'])
   const playback = usePlayback<'heard'>()
   const [heard, setHeard] = useState(false)
-  const [shown, setShown] = useState(false)
+  const [shown, setShown] = useRevealed(JSON.stringify(block), false)
   if (shown) return children
   const playing = playback.playing === 'heard'
   return (

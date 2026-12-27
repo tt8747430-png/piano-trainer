@@ -1,6 +1,5 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   selectIsHidden,
@@ -39,7 +38,7 @@ import {
   ScreenHeader,
 } from '@/shared/ui'
 import { PatternPieces, PatternStaff } from '@/widgets/score-view'
-import { pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
+import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@/shared/lib/music'
 import { ProgressionPractice } from '@/widgets/explorer'
 import { PatternPublishWindow } from './PatternPublishWindow'
@@ -122,6 +121,9 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
   return { actions, said }
 }
 
+const useOver = createVisitState<string | null>()
+const useOpened = createVisitState<boolean>()
+
 function PatternView({ pattern }: { pattern: BookPattern }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
@@ -130,7 +132,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
   const favourites = usePatternFavourites()
   const pieces = piecesPlaying(pattern.id)
   const tune = pattern.pattern.rh.kind === 'tune'
-  const [overId, setOverId] = useState<string | null>(tune ? (pieces[0]?.id ?? null) : null)
+  const [overId, setOverId] = useOver('over', tune ? (pieces[0]?.id ?? null) : null)
   const over = pieces.find((piece) => piece.id === overId)
   const sample = usePatternSample(pattern, usePatternsRepository(), over)
   const [shown, show] = useShownKeys(`${pattern.id} ${overId ?? ''}`, sample.shown)
@@ -138,7 +140,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
   const publishWindow = useSettingsWindow()
   const more = usePatternActions(pattern, name, () => publishWindow.openAt('publish'))
   const editable = usePatternEditing(pattern.id) !== undefined
-  const [allUses, setAllUses] = useState(false)
+  const [allUses, setAllUses] = useOpened('uses', false)
   const overs = [
     ...(tune ? [] : [{ id: null, label: t('patterns.barOfC') }]),
     ...pieces

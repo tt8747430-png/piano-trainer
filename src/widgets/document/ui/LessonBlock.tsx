@@ -27,7 +27,7 @@ import {
   voicingShown,
 } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
-import { cn } from '@/shared/lib'
+import { createVisitState, cn } from '@/shared/lib'
 import {
   C_MAJOR,
   keyParam,
@@ -80,10 +80,12 @@ function LinkCard({ title, target }: { title: string; target: LessonLink }) {
   )
 }
 
+const useChosen = createVisitState<number>()
+
 function VariantsBlock({ variants }: { variants: readonly LessonVariant[] }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const [chosen, setChosen] = useState(0)
+  const [chosen, setChosen] = useChosen(JSON.stringify(variants), 0)
   const variant = variants[chosen] ?? variants[0]
   if (!variant) return null
   const options = variants.map((each, at) => ({ value: at, label: localText(each.label, locale) }))
