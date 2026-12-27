@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Glossary, badges and notifications by touch
-- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Later commits on develop need their own full suite. Latest: runs in Wait answered on the screen's keys, exercises light every note, flashcards turn on a tap, solid Stop signs. Next: glossary, badges and notifications by touch
-- Checklist: Use the glossary and badges by touch
-- Steps: Open the glossary, badges and notices (0%); Fix what breaks there (0%); Try them again (0%)
+- Item: [screens-afresh] A chord example's second line repeats the time signature
+- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Later commits on develop need their own full suite. Latest: glossary letters follow the page, focus in the pinned bar no longer scrolls the page, lessons on the word list (migrations 20261226260000-280000 applied; next free 20261226290000). In hand: a lesson's chord example prints the time signature again on its second line
+- Checklist: Engrave a chord example's second line right
+- Steps: Find where the line is split (0%); Drop the repeated time signature (0%); Look at lessons with long examples (0%)
 
 ## The owner's asks, verbatim (open)
 
