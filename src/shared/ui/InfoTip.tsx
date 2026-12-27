@@ -2,10 +2,8 @@ import { Info } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
+import { Button } from './primitives/button'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
-
-const BAR_TRIGGER =
-  'glass inline-grid size-11 shrink-0 place-items-center rounded-pill text-foreground select-none hover:brightness-97 data-popup-open:brightness-97 [&_svg]:size-5.5'
 
 const TRIGGER =
   'relative inline-grid size-5 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none before:absolute before:-inset-3 before:content-[""] hover:text-foreground data-popup-open:text-foreground [&_svg]:size-4'
@@ -26,11 +24,20 @@ export function InfoTip({
     <Popover>
       <PopoverTrigger
         render={
-          <button
-            type="button"
-            aria-label={t('infoTip', { name })}
-            className={cn(bar ? BAR_TRIGGER : TRIGGER, className)}
-          />
+          bar ? (
+            <Button
+              variant="bar"
+              size="icon"
+              aria-label={t('infoTip', { name })}
+              className={className}
+            />
+          ) : (
+            <button
+              type="button"
+              aria-label={t('infoTip', { name })}
+              className={cn(TRIGGER, className)}
+            />
+          )
         }
       >
         <Info aria-hidden />
