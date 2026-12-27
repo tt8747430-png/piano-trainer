@@ -3,7 +3,13 @@ import { toast } from './primitives/toast'
 
 const TOAST_MS = 6000
 
-export function say(line: string, action?: { label: string; onClick: () => void }): void {
+export const UNDO = 'undo'
+
+export function say(
+  line: string,
+  action?: { label: string; onClick: () => void },
+  type = 'said',
+): void {
   const after = waiting
   waiting = undefined
   said += 1
@@ -11,7 +17,7 @@ export function say(line: string, action?: { label: string; onClick: () => void 
   const id = toast.add({
     ...(after ? { id: after } : {}),
     title: line,
-    type: 'said',
+    type,
     timeout: TOAST_MS,
     priority: 'low',
     actionProps: action
@@ -57,5 +63,5 @@ let acting: string | undefined
 let said = 0
 
 export function sayUndo(line: string, undo: (() => void) | null | undefined): void {
-  if (undo) say(line, { label: i18n.t('common:undo'), onClick: undo })
+  if (undo) say(line, { label: i18n.t('common:undo'), onClick: undo }, UNDO)
 }

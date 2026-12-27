@@ -1,5 +1,13 @@
 import { Toast as BaseToast } from '@base-ui/react/toast'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  isTyping,
+  keyHint,
+  matches,
+  useShortcutsPlatform,
+  type Combo,
+} from '@/shared/lib/shortcuts'
 import { handOnFocus, screenTitle } from './hand-on-focus'
 import { Button } from './primitives/button'
 import { Spinner } from './primitives/spinner'
@@ -13,6 +21,39 @@ import {
   toast,
   useToastManager,
 } from './primitives/toast'
+import { UNDO } from './say'
+
+const UNDO_KEYS: Combo = { code: 'KeyZ', mod: true }
+
+function MessageAction({ undoes }: { undoes: boolean }) {
+  const { t } = useTranslation('common')
+  const mac = useShortcutsPlatform()
+  const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!undoes) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat) return
+      if (isTyping(event.target) || !matches(event, UNDO_KEYS, mac)) return
+      event.preventDefault()
+      button.current?.click()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [undoes, mac])
+  return (
+    <ToastAction
+      ref={button}
+      title={undoes ? keyHint(t('undo'), UNDO_KEYS, mac) : undefined}
+      render={
+        <Button
+          variant="ghost"
+          onClick={() => handOnFocus(screenTitle)}
+          className="px-3 text-subhead text-toast-action hover:bg-background/10 hover:text-toast-action"
+        />
+      }
+    />
+  )
+}
 
 function Toasts() {
   const { toasts } = useToastManager()
@@ -26,15 +67,7 @@ function Toasts() {
         {each.type === 'loading' ? <Spinner className="size-5 shrink-0" /> : null}
         <ToastTitle className="line-clamp-2 min-w-0 flex-1 font-sans text-subhead/5 font-normal lg:text-sm" />
         {each.actionProps ? (
-          <ToastAction
-            render={
-              <Button
-                variant="ghost"
-                onClick={() => handOnFocus(screenTitle)}
-                className="px-3 text-subhead text-toast-action hover:bg-background/10 hover:text-toast-action"
-              />
-            }
-          />
+          <MessageAction undoes={each.type === UNDO && each.transitionStatus !== 'ending'} />
         ) : null}
       </ToastContent>
     </Toast>
