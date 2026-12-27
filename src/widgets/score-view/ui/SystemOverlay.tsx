@@ -14,6 +14,7 @@ import { SheetCommentsShown } from '../model/sheet-comments'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { LongPressOver } from '../model/long-press-over'
 import { NoteGrip } from './NoteGrip'
+import { SHADOW_NOTE, ShadowNote } from './ShadowNote'
 import { TouchLoupe, type LoupeAt } from './TouchLoupe'
 import { STAFF_SPACE, isHandLayer, staffLayer, type Layer } from '@/entities/piece'
 import {
@@ -23,7 +24,7 @@ import {
   nearestInBar,
   noteDropTarget,
 } from '@/features/edit-score'
-import { doneTick, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
+import { cn, doneTick, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
   printedBarNumber,
@@ -118,6 +119,13 @@ const BARLINE_REACH = 10
 type PrintedBarline = 'repeatStart' | 'repeatEnd' | Exclude<Barline, 'repeat'>
 const SHADOW_WIDTH = 1.3
 const AXIS_SLIP = 6
+
+function shadowOn(lines: { readonly top: number; readonly bottom: number }, y: number) {
+  const step = (lines.bottom - lines.top) / 8
+  const steps = Math.round((y - lines.top) / step)
+  const height = 2 * step
+  return { steps, top: lines.top + steps * step - height / 2, width: height * SHADOW_WIDTH, height }
+}
 
 const PLACEABLE: ReadonlySet<string> = new Set([
   'rehearsal',
@@ -538,19 +546,17 @@ export function SystemOverlay({
       hide()
       return
     }
-    const step = (lines.bottom - lines.top) / 8
-    const steps = Math.round((point.y - lines.top) / step)
+    const { steps, top, width, height } = shadowOn(lines, point.y)
     if (steps < -SHADOW_REACH || steps > 8 + SHADOW_REACH) {
       hide()
       return
     }
-    const space = 2 * step
     Object.assign(ghost.style, {
       display: 'block',
       left: `${caretX !== null && point.tick - system.start === caret ? caretX : xAtTick(layout, point.tick - system.start)}px`,
-      top: `${lines.top + steps * step - space / 2}px`,
-      width: `${space * SHADOW_WIDTH}px`,
-      height: `${space}px`,
+      top: `${top}px`,
+      width: `${width}px`,
+      height: `${height}px`,
     })
   }
   const drag = useRef<{
@@ -580,14 +586,19 @@ export function SystemOverlay({
   }
   const [crossTo, setCrossTo] = useState<StaffId | null>(null)
   const [loupe, setLoupe] = useState<Omit<LoupeAt, 'x'> | null>(null)
-  const showLoupe = (event: PointerEvent<HTMLDivElement>) => {
+  const showLoupe = (event: PointerEvent<HTMLDivElement>, adds = false) => {
     const sheet = event.currentTarget.offsetParent
     if (event.pointerType !== 'touch' || caret === null || !(sheet instanceof HTMLElement)) return
     const box = sheet.getBoundingClientRect()
+    const y = (event.clientY - box.top) / zoomOf(sheet, box)
     setLoupe({
       sheet,
-      y: (event.clientY - box.top) / zoomOf(sheet, box),
+      y,
       finger: { x: event.clientX, y: event.clientY },
+      shadow:
+        adds && caretStaff
+          ? { left: caretX ?? xAtTick(layout, caret), ...shadowOn(caretStaff, y) }
+          : null,
     })
   }
   const otherHand = (
@@ -618,19 +629,18 @@ export function SystemOverlay({
         ...(adding === undefined ? {} : { adding }),
       }
       if (adding === undefined && !caretOnNote) drag.current = null
-      if (adding !== undefined) showLoupe(event)
+      if (adding === undefined) return
+      endLongPress()
+      showLoupe(event, true)
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       const held = drag.current
       if (!held || !caretStaff || caret === null) return
       if (held.adding !== undefined) {
         const adding = fingerNote(event)
-        if (adding !== held.adding) {
-          stepTick()
-          endLongPress()
-        }
+        if (adding !== held.adding) stepTick()
         drag.current = { ...held, adding }
-        showLoupe(event)
+        showLoupe(event, true)
         return
       }
       const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
@@ -765,8 +775,9 @@ export function SystemOverlay({
         ref={shadow}
         aria-hidden
         data-slot="shadow-note"
-        className="pointer-events-none absolute z-10 hidden -rotate-20 rounded-pill bg-foreground/30"
+        className={cn(SHADOW_NOTE, 'hidden')}
       />
+      {loupe?.shadow ? <ShadowNote at={loupe.shadow} /> : null}
       {caret === null ? null : (
         <EditorCaret
           layout={layout}

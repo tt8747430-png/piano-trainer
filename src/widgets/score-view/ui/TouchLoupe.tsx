@@ -2,12 +2,14 @@ import { useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { elementIn, SLOT_HOOK, zoomOf } from '@/shared/lib'
 import { copyDrawing } from '@/shared/ui'
+import { ShadowNote, type Shadow } from './ShadowNote'
 
 export interface LoupeAt {
   readonly sheet: HTMLElement
   readonly x: number
   readonly y: number
   readonly finger: { readonly x: number; readonly y: number }
+  readonly shadow?: Shadow | null
 }
 
 const SIZE = 112
@@ -26,7 +28,7 @@ function copyNear(node: Element, from: number, to: number): Node | null {
 
 export function TouchLoupe({ at }: { at: LoupeAt }) {
   const lens = useRef<HTMLDivElement>(null)
-  const { sheet, x, y, finger } = at
+  const { sheet, x, y, finger, shadow } = at
   const zoom = zoomOf(sheet)
   useLayoutEffect(() => {
     const score = elementIn(sheet, SLOT_HOOK.is('score'), HTMLElement)
@@ -60,12 +62,14 @@ export function TouchLoupe({ at }: { at: LoupeAt }) {
       style={{ left, top, width: SIZE, height: SIZE }}
     >
       <div
-        ref={lens}
         className="absolute top-0 left-0 origin-top-left"
         style={{
           transform: `translate(${SIZE / 2 - scale * x}px, ${SIZE / 2 - scale * y}px) scale(${scale})`,
         }}
-      />
+      >
+        <div ref={lens} />
+        {shadow ? <ShadowNote at={shadow} /> : null}
+      </div>
     </div>,
     document.body,
   )

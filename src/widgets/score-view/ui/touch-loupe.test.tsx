@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { elementIn, elementsIn, SLOT_HOOK } from '@/shared/lib'
+import type { Shadow } from './ShadowNote'
 import { TouchLoupe } from './TouchLoupe'
 import '@/styles/index.css'
 
 const BARS = [0, 1, 2, 3, 4, 5, 6, 7]
 const FINGER = { x: 200, y: 400 }
 
-function Canvas({ drawing }: { drawing: string }) {
+function Canvas({ drawing, shadow }: { drawing: string; shadow?: Shadow }) {
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null)
   return (
     <div style={{ transform: 'translate(-90px, 20px) scale(1.5)', transformOrigin: '0 0' }}>
@@ -27,7 +28,9 @@ function Canvas({ drawing }: { drawing: string }) {
             </g>
           </svg>
         </div>
-        {sheet ? <TouchLoupe at={{ sheet, x: 194, y: 44, finger: FINGER }} /> : null}
+        {sheet ? (
+          <TouchLoupe at={{ sheet, x: 194, y: 44, finger: FINGER, ...(shadow && { shadow }) }} />
+        ) : null}
       </div>
     </div>
   )
@@ -57,4 +60,17 @@ it('shows the music as it is drawn again, and only the bars near the finger', as
   await expect.poll(() => glyphs()[0]?.getAttribute('href')).toBe('#second')
   expect(glyphs()[0]?.getBoundingClientRect().width).toBeGreaterThan(0)
   expect(glyphs().length).toBeLessThan(BARS.length)
+})
+
+it('shows the note about to be written over the music, at the same size', async () => {
+  await render(<Canvas drawing="first" shadow={{ left: 190, top: 40, width: 8, height: 8 }} />)
+  await expect.poll(() => glyphs().length).toBeGreaterThan(0)
+  const shadow = elementIn(loupe() ?? document.body, '[data-slot="shadow-note"]', HTMLElement)
+  const box = shadow?.getBoundingClientRect()
+  const glyph = glyphs()[0]?.getBoundingClientRect()
+  const middle = (rect: DOMRect | undefined) => (rect?.left ?? 0) + (rect?.width ?? 0) / 2
+  expect(middle(box)).toBeCloseTo(middle(glyph))
+  expect((box?.top ?? 0) + (box?.height ?? 0) / 2).toBeCloseTo(
+    (glyph?.top ?? 0) + (glyph?.height ?? 0) / 2,
+  )
 })
