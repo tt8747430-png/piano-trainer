@@ -52,37 +52,38 @@ export function headsOf(
       ...(accid ? { accid: at(accid) } : {}),
     })
   }
-  const columns = new Map<string, Column>()
+  const chords = new Map<string, Head[]>()
   for (const head of heads) {
     const key = `${head.staff}-${head.tick}`
-    const before = columns.get(key)
-    if (!before) {
-      const group = groups.get(key) ?? null
-      const stem = stemBox(group)
-      const placed = stem && at(stem)
-      const beam = group?.closest('g.beam')?.id
-      const beamed = group?.closest('g.beam') != null
-      const beams = beamed || group?.querySelector('g.flag') != null
-      const up = placed !== null && placed.top < head.top
-      columns.set(key, {
-        staff: head.staff,
-        tick: head.tick,
-        ...(union([head, placed]) ?? head),
-        ...(placed
-          ? {
-              tip: {
-                x: (placed.left + placed.right) / 2,
-                y: up ? placed.top : placed.bottom,
-                up,
-                beams,
-                beamed,
-                ...(beam ? { beam } : {}),
-              },
-            }
-          : {}),
-      })
-    } else columns.set(key, { ...before, ...(union([before, head]) ?? before) })
+    chords.set(key, [...(chords.get(key) ?? []), head])
   }
+  const columns = [...chords].flatMap(([key, chord]): Column[] => {
+    const [first] = chord
+    const notes = union(chord)
+    if (!first || !notes) return []
+    const { staff, tick } = first
+    const group = groups.get(key) ?? null
+    const stem = stemBox(group)
+    if (!stem) return [{ staff, tick, ...notes }]
+    const placed = at(stem)
+    const beam = group?.closest('g.beam')
+    const up = notes.top - placed.top > placed.bottom - notes.bottom
+    return [
+      {
+        staff,
+        tick,
+        ...(union([notes, placed]) ?? notes),
+        tip: {
+          x: (placed.left + placed.right) / 2,
+          y: up ? placed.top : placed.bottom,
+          up,
+          beams: beam != null || group?.querySelector('g.flag') != null,
+          beamed: beam != null,
+          ...(beam?.id ? { beam: beam.id } : {}),
+        },
+      },
+    ]
+  })
   const rests: Rest[] = []
   for (const rest of svg.querySelectorAll('g:is(.rest, .mRest)[id^="r-"]')) {
     const [, staff, tick] = rest.id.split('-')
@@ -102,5 +103,5 @@ export function headsOf(
       ...at(head),
     })
   }
-  return { heads, columns: [...columns.values()], rests, graces }
+  return { heads, columns, rests, graces }
 }
