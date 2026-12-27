@@ -1450,11 +1450,16 @@ export function LayoutPanel() {
           </>,
         )}
       </Group>
-      <div className={cn('flex gap-2', shown.kind !== 'score' && 'hidden')}>
+      <div className={cn('flex flex-wrap gap-2', shown.kind !== 'score' && 'hidden')}>
         <Button variant="quiet" className="flex-1" disabled={isNewLayout} onClick={keepForNew}>
           {t('layout.useForNew')}
         </Button>
-        <Button variant="quiet" disabled={isNewLayout} onClick={reset}>
+        <Button
+          variant="quiet"
+          className="large-text:flex-1"
+          disabled={isNewLayout}
+          onClick={reset}
+        >
           {t('layout.reset')}
         </Button>
       </div>

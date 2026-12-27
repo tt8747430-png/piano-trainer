@@ -658,7 +658,7 @@
       "title": "Титульная страница",
       "blank": "Пустая страница"
     },
-    "noPageOverrides": "У каждой страницы свой шаблон.",
+    "noPageOverrides": "На всех страницах обычный шаблон.",
     "pageOverride": "Страница {{n}}: {{template}}",
     "removePageOverride": "Сбросить",
     "marginSides": {
