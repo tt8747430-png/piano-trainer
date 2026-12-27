@@ -696,7 +696,6 @@ export function NotationsZone({
       {open ? (
         <ControlsPanel
           value={category}
-          render={<aside />}
           className="flex min-h-0 w-80 shrink-0 flex-col bg-card line-s"
         >
           <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 line-b">
