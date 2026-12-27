@@ -105,7 +105,7 @@ export function OctaveGrid({
                   'flex min-w-0 flex-1 items-center justify-center font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 select-none focus-visible:-outline-offset-3',
                   spellings.length > 1 ? 'text-sm' : 'text-base',
                   on
-                    ? 'bg-selected text-selected-foreground'
+                    ? 'bg-primary text-primary-foreground'
                     : black
                       ? 'hover:bg-on-key-black/15'
                       : 'hover:bg-muted',
