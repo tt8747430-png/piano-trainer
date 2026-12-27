@@ -5,7 +5,7 @@ import { arrangePiece, ownChoice, type ChartPiece } from '@/entities/piece'
 import { catalogPatterns } from '@/entities/pattern'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
-import { elementsIn } from '@/shared/lib'
+import { elementIn, elementsIn } from '@/shared/lib'
 import type { ScoreAnnotation, StaffId } from '@/shared/lib/notation'
 import '@/styles/index.css'
 import { SheetMusic, type SheetViewChoice } from './SheetMusic'
@@ -66,6 +66,23 @@ const Panorama = ({
 
 const staves = () =>
   [...document.querySelectorAll('svg g.staff')].map((staff) => staff.getBoundingClientRect())
+
+const settled = () => new Promise((done) => setTimeout(done, 300))
+
+const played = () => {
+  const line = document
+    .querySelector('[data-slot="playhead"]')
+    ?.closest('[data-slot="sheet-system"]')
+  const drawn = [...(line?.querySelectorAll('g.staff') ?? [])].map((staff) =>
+    staff.getBoundingClientRect(),
+  )
+  return line?.previousElementSibling?.matches('[data-slot="sheet-system"]') && drawn.length > 0
+    ? {
+        top: Math.min(...drawn.map((box) => box.top)),
+        bottom: Math.max(...drawn.map((box) => box.bottom)),
+      }
+    : { top: Number.NaN, bottom: Number.NaN }
+}
 
 it('fits every staff of the panorama into a low screen', async () => {
   await page.viewport(844, 390)
@@ -166,22 +183,36 @@ it('shows the whole of the line being played on a phone held sideways', async ()
   await expect.poll(() => staves().length, { timeout: 10_000 }).toBeGreaterThan(1)
   const middle = Math.floor(long.beatGroups.length / 2)
   await screen.rerender(<Panorama current={middle} view={lines} music={long} />)
-  const played = () => {
-    const line = document
-      .querySelector('[data-slot="playhead"]')
-      ?.closest('[data-slot="sheet-system"]')
-    const drawn = [...(line?.querySelectorAll('g.staff') ?? [])].map((staff) =>
-      staff.getBoundingClientRect(),
-    )
-    return line?.previousElementSibling?.matches('[data-slot="sheet-system"]') && drawn.length > 0
-      ? {
-          top: Math.min(...drawn.map((box) => box.top)),
-          bottom: Math.max(...drawn.map((box) => box.bottom)),
-        }
-      : { top: Number.NaN, bottom: Number.NaN }
-  }
   await expect.poll(() => played().bottom, { timeout: 5_000 }).toBeLessThanOrEqual(200)
   await expect.poll(() => played().top, { timeout: 5_000 }).toBeGreaterThanOrEqual(0)
+})
+
+it('keeps the line being played in sight when the phone is turned', async () => {
+  const lines = { layout: 'lines', chordSymbols: true, lyrics: true, hidden: [] } as const
+  const middle = Math.floor(long.beatGroups.length / 2)
+  await page.viewport(402, 874)
+  await render(<Panorama current={middle} view={lines} music={long} />)
+  await expect.poll(() => played().top, { timeout: 10_000 }).toBeLessThan(200)
+  await page.viewport(874, 402)
+  await expect.poll(() => played().bottom, { timeout: 5_000 }).toBeLessThanOrEqual(200)
+  await expect.poll(() => played().top, { timeout: 5_000 }).toBeGreaterThanOrEqual(0)
+})
+
+it('leaves the page where the reader scrolled it when the window gets lower', async () => {
+  const lines = { layout: 'lines', chordSymbols: true, lyrics: true, hidden: [] } as const
+  await page.viewport(402, 874)
+  await render(<Panorama current={long.beatGroups.length - 1} view={lines} music={long} />)
+  await expect.poll(() => played().top, { timeout: 10_000 }).toBeLessThan(200)
+  const sheet = elementIn(document, '[data-slot="score-lines"]', HTMLElement)
+  await settled()
+  sheet?.scrollTo({ top: 0, behavior: 'instant' })
+  await expect.poll(() => played().top).toBeGreaterThan(200)
+  await settled()
+  const frame = sheet?.parentElement
+  if (frame) frame.style.height = '150px'
+  await expect.poll(() => sheet?.clientHeight).toBe(150)
+  await settled()
+  expect(sheet?.scrollTop).toBe(0)
 })
 
 it('keeps room for the lines it has not drawn yet', async () => {

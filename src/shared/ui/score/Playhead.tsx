@@ -98,7 +98,28 @@ export function Playhead({
       shown.scrollIntoView({ block: tall ? 'end' : 'nearest', behavior: motion })
     }
   })
-  useEffect(() => bring(), [])
+  useEffect(() => {
+    bring()
+    const shown = line.current?.closest(SLOT_HOOK.is('sheet-system'))
+    const box = shown ? scrollerOf(shown) : null
+    if (!shown || !box) return
+    let arrived = false
+    let left = false
+    const sight = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) arrived = true
+      left = arrived && !entry?.isIntersecting
+    })
+    const size = new ResizeObserver(() => {
+      if (!left) bring()
+    })
+    sight.observe(shown)
+    size.observe(shown)
+    size.observe(box)
+    return () => {
+      sight.disconnect()
+      size.disconnect()
+    }
+  }, [])
   const x = playheadX(layout, tick)
   useEffect(() => {
     const view = scroller?.current
