@@ -22,6 +22,8 @@ const SONG: ChartPiece = {
   lines: ['{verse} C G F C G F C G F C G F C G F C'],
 }
 const performance = arrangePiece(SONG, ownChoice(SONG), catalogPatterns)
+const LONG: ChartPiece = { ...SONG, lines: [...SONG.lines, ...SONG.lines] }
+const long = arrangePiece(LONG, ownChoice(LONG), catalogPatterns)
 
 const Panorama = ({
   current,
@@ -29,18 +31,20 @@ const Panorama = ({
   onStaff,
   onJump = () => {},
   view,
+  music = performance,
 }: {
   current: number
   annotations?: readonly ScoreAnnotation[]
   onStaff?: (staff: StaffId) => void
   onJump?: (beatGroup: number) => void
   view?: SheetViewChoice
+  music?: typeof performance
 }) => (
   <SettingsStoreProvider store={createSettingsStore()}>
     <div style={{ position: 'fixed', inset: '0 0 auto', height: 200 }}>
       <SheetMusic
         title="Song"
-        performance={performance}
+        performance={music}
         headings={[]}
         current={current}
         playing
@@ -152,4 +156,29 @@ it('keeps its lines still from side to side as it follows the music', async () =
   await expect.poll(() => staves().length, { timeout: 10_000 }).toBeGreaterThan(1)
   const lines = document.querySelector('[data-slot="score-lines"]')
   expect(lines?.scrollWidth).toBe(lines?.clientWidth)
+})
+
+it('shows the whole of the line being played on a phone held sideways', async () => {
+  await page.viewport(874, 402)
+  const lines = { layout: 'lines', chordSymbols: true, lyrics: true, hidden: [] } as const
+  const screen = await render(<Panorama current={0} view={lines} music={long} />)
+  await expect.poll(() => staves().length, { timeout: 10_000 }).toBeGreaterThan(1)
+  const middle = Math.floor(long.beatGroups.length / 2)
+  await screen.rerender(<Panorama current={middle} view={lines} music={long} />)
+  const played = () => {
+    const line = document
+      .querySelector('[data-slot="playhead"]')
+      ?.closest('[data-slot="sheet-system"]')
+    const drawn = [...(line?.querySelectorAll('g.staff') ?? [])].map((staff) =>
+      staff.getBoundingClientRect(),
+    )
+    return line?.previousElementSibling?.matches('[data-slot="sheet-system"]') && drawn.length > 0
+      ? {
+          top: Math.min(...drawn.map((box) => box.top)),
+          bottom: Math.max(...drawn.map((box) => box.bottom)),
+        }
+      : { top: Number.NaN, bottom: Number.NaN }
+  }
+  await expect.poll(() => played().bottom, { timeout: 5_000 }).toBeLessThanOrEqual(200)
+  await expect.poll(() => played().top, { timeout: 5_000 }).toBeGreaterThanOrEqual(0)
 })

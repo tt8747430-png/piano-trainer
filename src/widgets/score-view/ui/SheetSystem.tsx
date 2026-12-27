@@ -67,7 +67,7 @@ function SheetSystemView({
   return (
     <div
       {...SLOT_HOOK.on('sheet-system')}
-      className="relative scroll-my-4 drawn-in-sight"
+      className="relative scroll-my-4 drawn-in-sight landscape-phone:scroll-my-0"
       style={{ paddingTop: labels, containIntrinsicSize: `auto ${labels + height}px` }}
     >
       <ScoreView
