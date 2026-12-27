@@ -1,3 +1,7 @@
+import type { NetResult } from '../network'
+
+export const REPORT_MESSAGE_MAX = 1000
+
 interface ErrorReport {
   readonly message: string
   readonly stack: string
@@ -5,5 +9,5 @@ interface ErrorReport {
 }
 
 export interface ErrorReporter {
-  report(report: ErrorReport): void
+  report(report: ErrorReport): Promise<NetResult<void>>
 }

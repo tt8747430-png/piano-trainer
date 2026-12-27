@@ -1,2 +1,2 @@
 export { createSupabaseErrorReporter } from './supabase'
-export type { ErrorReporter } from './types'
+export { REPORT_MESSAGE_MAX, type ErrorReporter } from './types'

@@ -5,7 +5,12 @@ import { createErrorReports } from './reports'
 
 function heard() {
   const sent: string[] = []
-  const port: ErrorReporter = { report: ({ message }) => void sent.push(message) }
+  const port: ErrorReporter = {
+    report: ({ message }) => {
+      sent.push(message)
+      return Promise.resolve({ ok: true, value: undefined })
+    },
+  }
   return { sent, port }
 }
 
@@ -20,7 +25,7 @@ describe('createErrorReports', () => {
     const { sent, port } = heard()
     const reports = createErrorReports(port, () => false)
     reports.report(new Error('Engraving broke'), '/songs')
-    reports.sendFeedback('The metronome skips a beat', '/settings/feedback')
+    void reports.sendFeedback('The metronome skips a beat', '/settings/feedback')
     expect(sent).toEqual([`${FEEDBACK_PREFIX}The metronome skips a beat`])
   })
 
@@ -38,7 +43,7 @@ describe('createErrorReports', () => {
     const { sent, port } = heard()
     const reports = createErrorReports(port, () => true)
     for (let n = 0; n < 12; n += 1) reports.report(new Error(`Error ${n}`), '/')
-    reports.sendFeedback('Still here', '/settings/feedback')
+    void reports.sendFeedback('Still here', '/settings/feedback')
     expect(sent.at(-1)).toBe(`${FEEDBACK_PREFIX}Still here`)
   })
 })

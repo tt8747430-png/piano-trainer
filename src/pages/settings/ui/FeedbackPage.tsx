@@ -1,24 +1,26 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
-import { useSendFeedback } from '@/shared/lib/error-reports'
+import { FEEDBACK_MAX, useSendFeedback } from '@/shared/lib/error-reports'
 import { say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Textarea } from '@/shared/ui/primitives/textarea'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useFeedbackDraft } from '../model/feedback-draft'
 
-const REPORT_MAX = 2000
-
 export function FeedbackPage() {
   const { t } = useTranslation('settings')
   const sendFeedback = useSendFeedback()
   const online = useOnline()
   const [text, setText] = useFeedbackDraft()
+  const [sending, setSending] = useState(false)
   const id = useId()
   const hint = useId()
-  const send = () => {
-    sendFeedback(text.trim(), window.location.pathname)
+  const send = async () => {
+    setSending(true)
+    const { ok } = await sendFeedback(text.trim(), window.location.pathname)
+    setSending(false)
+    if (!ok) return say(t('report.failed'))
     setText('')
     say(t('report.sent'))
   }
@@ -28,7 +30,7 @@ export function FeedbackPage() {
         className="flex flex-col gap-1.5"
         onSubmit={(event) => {
           event.preventDefault()
-          if (online && text.trim() !== '') send()
+          if (online && !sending && text.trim() !== '') void send()
         }}
       >
         <label htmlFor={id} className="caps mx-4">
@@ -37,7 +39,8 @@ export function FeedbackPage() {
         <Textarea
           id={id}
           value={text}
-          maxLength={REPORT_MAX}
+          maxLength={FEEDBACK_MAX}
+          readOnly={sending}
           rows={7}
           placeholder={t('report.placeholder')}
           aria-describedby={hint}
@@ -51,7 +54,7 @@ export function FeedbackPage() {
           type="submit"
           size="lg"
           className="mt-2.5 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-          disabled={!online || text.trim() === ''}
+          disabled={!online || sending || text.trim() === ''}
         >
           {t('report.send')}
         </Button>
