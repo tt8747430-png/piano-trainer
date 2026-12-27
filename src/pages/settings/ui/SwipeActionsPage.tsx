@@ -12,7 +12,7 @@ import {
 import { setBar } from '@/features/preferences'
 import { cn } from '@/shared/lib'
 import { Group, Picker, PAINT, Row, Choice } from '@/shared/ui'
-import { BAR_ICONS, BAR_PAINTS, SettingsScreen } from '@/widgets/settings-screen'
+import { BAR_ICONS, BAR_PAINTS, barWord, SettingsScreen } from '@/widgets/settings-screen'
 
 const KINDS = {
   songs: { right: 'swipe.songs.leading', left: 'swipe.songs.trailing' },
@@ -34,7 +34,8 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
   const { t } = useTranslation(['settings', 'common'])
   const settings = useSettingsStoreApi()
   const bar = useSettings((state) => barOf(state.bars, surface))
-  const name = (slot: Slot) => (slot === 'none' ? t('bars.noAction') : t(`bars.action.${slot}`))
+  const name = (slot: Slot) =>
+    slot === 'none' ? t('bars.noAction') : t(`bars.action.${barWord(surface, slot)}`)
   const glyph = (slot: Slot, className: string) => {
     const Icon = SLOT_ICONS[slot]
     return <Icon aria-hidden className={className} />

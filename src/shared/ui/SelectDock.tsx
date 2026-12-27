@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { FloatingActions } from './FloatingActions'
 import { Toolbar } from './Toolbar'
@@ -8,25 +8,21 @@ import { Button } from '@/shared/ui/primitives/button'
 export function SelectAct({
   label,
   icon: Icon,
-  onClick,
-  disabled = false,
   destructive = false,
+  ...props
 }: {
   label: string
   icon: LucideIcon
-  onClick: () => void
-  disabled?: boolean
   destructive?: boolean
-}) {
+} & Omit<ComponentProps<typeof Button>, 'children' | 'className' | 'variant' | 'size'>) {
   return (
     <Button
       variant="ghost"
-      disabled={disabled}
-      onClick={onClick}
       className={cn(
-        'h-13 min-w-0 flex-1 flex-col gap-0.5 rounded-pill px-1 text-xs large-text:text-[3vw] font-semibold whitespace-nowrap',
+        'h-13 min-w-0 flex-auto flex-col gap-0.5 rounded-pill px-1 text-xs large-text:text-[3vw] font-semibold whitespace-nowrap',
         destructive && 'text-destructive',
       )}
+      {...props}
     >
       <Icon aria-hidden className="size-5" />
       {label}

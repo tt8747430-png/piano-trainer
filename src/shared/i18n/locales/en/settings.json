@@ -142,7 +142,6 @@
     "previewPlaylist": "Hymns",
     "previewHolds": "12 songs",
     "previewToolbar": "The selection toolbar",
-    "previewSelected": "2 selected",
     "available": "Available",
     "full": "All slots are in use. Remove an action to add another.",
     "none": "No action: this swipe does nothing.",
@@ -156,6 +155,7 @@
       "edit": "Edit",
       "favourite": "Favourite",
       "move": "Move",
+      "addToPlaylist": "Add to playlist",
       "export": "Export",
       "archive": "Archive",
       "delete": "Delete"

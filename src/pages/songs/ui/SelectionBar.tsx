@@ -1,12 +1,11 @@
 import { Fragment, type ReactNode } from 'react'
 import { BAR_CATALOG, barOf, useSettings, type BarAction } from '@/entities/settings'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
-import { Archive, Ellipsis, Folder, FolderOutput, Heart, Trash2, Upload } from 'lucide-react'
+import { Archive, Ellipsis, FolderInput, FolderOutput, Heart, Trash2, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
 import { FloatingActions, SelectAct, SelectDock } from '@/shared/ui'
 import { DropZone, useCarrying } from '@/widgets/collection'
-import { Button } from '@/shared/ui/primitives/button'
 import type { LibraryPage } from '../model/use-library-page'
 
 export function SelectionBar({
@@ -34,7 +33,7 @@ export function SelectionBar({
     move: page.may('moveOut') ? (
       <SelectAct
         label={t('select.move')}
-        icon={Folder}
+        icon={FolderInput}
         onClick={select.move}
         disabled={!select.movable}
       />
@@ -104,17 +103,7 @@ export function SelectionBar({
       ))}
       {rest.length > 0 ? (
         <Popover>
-          <PopoverTrigger
-            render={
-              <Button
-                variant="ghost"
-                className="h-13 min-w-0 flex-1 flex-col gap-0.5 px-1 text-xs large-text:text-[3vw] font-semibold"
-              />
-            }
-          >
-            <Ellipsis aria-hidden className="size-5" />
-            {t('select.more')}
-          </PopoverTrigger>
+          <PopoverTrigger render={<SelectAct label={t('select.more')} icon={Ellipsis} />} />
           <PopoverContent
             side="top"
             align="end"

@@ -12,6 +12,7 @@ import {
 } from '@/entities/settings'
 import { cn, useSortableList, useSortableItem } from '@/shared/lib'
 import { BAR_ICONS } from '../model/bar-icons'
+import { barWord } from '../model/bar-words'
 import { DragHandle, Group, placeIn, Row, useDragWords } from '@/shared/ui'
 
 function EditMark({
@@ -41,7 +42,7 @@ function EditMark({
         aria-hidden
         className={cn(
           'grid size-5.5 place-items-center rounded-pill text-white',
-          kind === 'remove' ? 'bg-destructive' : 'bg-paint-full-grass',
+          kind === 'remove' ? 'bg-destructive' : 'bg-switch-on',
         )}
       >
         <Icon className="size-3.5" strokeWidth={3} />
@@ -135,7 +136,7 @@ export function BarEditor({
   const sortable = useSortableList<BarAction>({ ids: bar, onDrop: (next) => onChange(next) })
   const available = barAvailable(surface, bar)
   const room = barHasRoom(surface, bar)
-  const name = (action: BarAction) => t(`bars.action.${action}`)
+  const name = (action: BarAction) => t(`bars.action.${barWord(surface, action)}`)
   const words = useDragWords((id) => {
     const action = sortable.items.find((each) => each === id)
     return action ? { name: name(action), ...placeIn(sortable.items, action) } : undefined
@@ -215,9 +216,6 @@ export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
   return (
     <div role="img" aria-label={t('bars.previewToolbar')} className="flex py-2">
       <div className="flex h-17 min-w-0 flex-1 items-center gap-1 rounded-pill bg-card px-2 layer-shadow">
-        <span className="ps-3 pe-2 text-subhead font-bold whitespace-nowrap large-text:hidden">
-          {t('bars.previewSelected')}
-        </span>
         {bar.map((action) => {
           const Icon = BAR_ICONS[action]
           return (
@@ -230,7 +228,7 @@ export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
             >
               <Icon aria-hidden className="size-5" />
               <span className="text-xs large-text:text-[3vw] font-semibold whitespace-nowrap">
-                {t(`bars.action.${action}`)}
+                {t(`bars.action.${barWord('select.songs', action)}`)}
               </span>
             </span>
           )
