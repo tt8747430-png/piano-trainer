@@ -9,7 +9,7 @@ export function PrintedDiagrams({ chords }: { chords: readonly DiagramChord[] })
   return (
     <section className="flex flex-col gap-6 break-before-page">
       <h2 className="font-sans text-xl font-bold">{t('chordSummary')}</h2>
-      <div className="grid grid-cols-4 gap-x-6 gap-y-8">
+      <div className="grid grid-cols-4 gap-x-6 gap-y-8 pe-0.5">
         {chords.map((chord) => (
           <figure
             key={chord.symbol}
