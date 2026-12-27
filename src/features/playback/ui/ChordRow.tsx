@@ -228,15 +228,20 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
 export function RowRoles() {
   const { t } = useTranslation('music')
   const list = useListFormat()
-  const { chords, sounding, playChord } = useRow()
+  const { chords, sounding, looping, playChord } = useRow()
+  const stepAfter = (place: number) => {
+    const from = chords[place]
+    const to = chords[place + 1] ?? (looping ? chords[0] : undefined)
+    if (!from || !to) return undefined
+    const move = rootMove(from.chord.root, to.chord.root)
+    return move ? t(`harmony.move.${move.by}.${move.down ? 'down' : 'up'}`) : t('harmony.move.same')
+  }
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       <RoleTiles label={t('harmony.roles')}>
         {chords.map(({ chord, caption, symbol, role }, place) => {
           if (!role) return null
           const name = printedSymbol(symbol ?? chordSymbol(chord))
-          const next = chords[(place + 1) % chords.length]?.chord ?? chord
-          const move = rootMove(chord.root, next.root)
           const said = list([
             t(`harmony.role.${role.role}`),
             ...(role.colour ? [t(`harmony.colour.${role.colour}`)] : []),
@@ -250,11 +255,7 @@ export function RowRoles() {
               label={t('harmony.chip', { numeral: caption ?? name, what: said })}
               sounding={sounding === place}
               onClick={() => playChord(place)}
-              move={
-                move
-                  ? t(`harmony.move.${move.by}.${move.down ? 'down' : 'up'}`)
-                  : t('harmony.move.same')
-              }
+              move={stepAfter(place)}
             />
           )
         })}

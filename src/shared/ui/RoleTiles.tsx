@@ -26,7 +26,7 @@ export function RoleTile({
   role: RoleOf
   sounding: boolean
   label: string
-  move: string
+  move: string | undefined
   onClick: () => void
 }) {
   const look = PAINT[ROLE_PAINT[role.role]]
@@ -52,7 +52,7 @@ export function RoleTile({
           {printedSymbol(chord)}
         </span>
       </button>
-      <span className="max-w-full text-center text-xs text-balance leading-3.5 text-muted-foreground">
+      <span className="min-h-3.5 max-w-full text-center text-xs text-balance leading-3.5 text-muted-foreground">
         {move}
       </span>
     </li>

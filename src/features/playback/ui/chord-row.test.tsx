@@ -6,9 +6,10 @@ import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { note } from '@/shared/lib/music'
 import { ServicesProvider } from '@/shared/lib/services'
+import { FloatingHost } from '@/shared/ui'
 import '@/styles/index.css'
 import { symbolsRow } from '../model/chord-row'
-import { ChordRow, RowStaff } from './ChordRow'
+import { ChordRow, RowPlay, RowRoles, RowStaff } from './ChordRow'
 
 const { innerWidth, innerHeight } = window
 afterEach(() => page.viewport(innerWidth, innerHeight))
@@ -78,5 +79,36 @@ describe('a progression on staves', () => {
       (svg) => svg.getBoundingClientRect().left,
     )
     expect(Math.max(...edges) - Math.min(...edges)).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('the steps between the chords of a row', () => {
+  it('leads the last chord back to the first only while the row repeats', async () => {
+    const [dominant, tonic] = symbolsRow(['G', 'C'])
+    if (!dominant || !tonic) throw new Error('no chords')
+    const screen = await render(
+      <ServicesProvider
+        services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
+      >
+        <SettingsStoreProvider store={createSettingsStore()}>
+          <FloatingHost screen="progression">
+            <ChordRow
+              chords={[
+                { ...dominant, role: { role: 'tension' } },
+                { ...tonic, role: { role: 'home' } },
+              ]}
+              onShow={() => undefined}
+            >
+              <RowRoles />
+              <RowPlay variant="pieces" menuLabel="More" menu={(trigger) => trigger} />
+            </ChordRow>
+          </FloatingHost>
+        </SettingsStoreProvider>
+      </ServicesProvider>,
+    )
+    await expect.element(screen.getByText('5th ↓')).toBeVisible()
+    expect(screen.getByText('5th ↑').query()).toBeNull()
+    await screen.getByRole('button', { name: 'Loop' }).click()
+    await expect.element(screen.getByText('5th ↑')).toBeVisible()
   })
 })
