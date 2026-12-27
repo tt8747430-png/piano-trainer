@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Text contrast by Day and Night
-- Reached: Contrast passes on 32 phone pages, Day and Night; two axe faults fixed (no heading in Panorama, lesson bar's name). Next: axe on the laptop, by Night. Full suite on the newest version before main, on the owner's yes
-- Checklist: Check text contrast by Day and Night
-- Steps: Measure text contrast on every page (100%); Fix what is too faint (100%); Measure it again (100%)
+- Item: [screens-afresh] Every main flow by keyboard alone
+- Reached: axe clean on 32 pages, phone and laptop. Next: walk the pages by Tab
+- Checklist: Check Tab order and focus
+- Steps: Tab through the main pages (0%); Fix lost or hidden focus (0%); Check it again (0%)
 
 ## The owner's asks, verbatim (open)
 
