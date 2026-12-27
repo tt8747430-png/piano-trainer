@@ -6,7 +6,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { CollectionsProvider, composeCollections } from '@/entities/library'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
@@ -90,4 +90,28 @@ it('keeps the search in Select, and every voicing chosen before it', async () =>
   await expect.element(page.getByRole('heading', { name: '2 selected' })).toBeVisible()
   await page.getByRole('button', { name: 'Delete', exact: true }).click()
   await expect.poll(names).toEqual(['Spread'])
+})
+
+it('keeps a new voicing begun in a window closed by mistake, until it is saved', async () => {
+  const names = await opened()
+  const begin = async () => {
+    await page.getByRole('button', { name: 'New voicing' }).first().click()
+    const item = page.getByRole('menuitem', { name: 'New voicing' })
+    if (item.elements().length > 0) await item.click()
+  }
+  const name = page.getByRole('textbox', { name: 'Name' })
+  await expect.element(page.getByText('Open fifths')).toBeVisible()
+  await begin()
+  await name.fill('Quartal')
+  await page.getByRole('button', { name: 'C4', exact: true }).click()
+  await page.getByRole('button', { name: 'F4', exact: true }).click()
+  await userEvent.keyboard('{Escape}')
+  await expect.poll(() => name.elements().length).toBe(0)
+  await begin()
+  await expect.element(name).toHaveValue('Quartal')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.poll(names).toContain('Quartal')
+  await expect.poll(() => name.elements().length).toBe(0)
+  await begin()
+  await expect.element(name).toHaveValue('')
 })

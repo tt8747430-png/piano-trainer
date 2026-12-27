@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   keptShape,
@@ -14,7 +14,7 @@ import {
   useVoicingWords,
 } from '@/features/manage-voicings'
 import { LiveKeyboard, useMidiKeyDown } from '@/features/playback'
-import { toggled } from '@/shared/lib'
+import { createVisitState, toggled } from '@/shared/lib'
 import {
   canKeep,
   lowestFirst,
@@ -28,6 +28,17 @@ import {
 } from '@/shared/lib/music'
 import { confirm, Labelled, NewSheet, RootGrid, say } from '@/shared/ui'
 import { NoteTiles } from './NoteTiles'
+
+interface Draft {
+  readonly keys: readonly Midi[]
+  readonly root: PitchClass | null
+  readonly name: string | null
+  readonly saved: boolean
+}
+
+const BLANK: Draft = { keys: [], root: null, name: null, saved: false }
+
+const useDraft = createVisitState<Draft>()
 
 const RANGE = { from: midi(48), to: midi(72) }
 
@@ -44,10 +55,16 @@ export function VoicingSheet({
   const store = useVoicingsStoreApi()
   const voicings = useVoicings(selectVoicings)
   const words = useVoicingWords()
-  const [keys, setKeys] = useState<readonly Midi[]>(editing?.keys ?? [])
-  const [chosenRoot, setRoot] = useState<PitchClass | null>(editing?.root ?? null)
-  const [typed, setTyped] = useState<string | null>(editing?.name ?? null)
-  const toggle = (key: Midi) => setKeys((now) => lowestFirst(toggled(now, key)))
+  const opening = useId()
+  const [draft, setDraft] = useDraft(
+    editing ? opening : 'new',
+    editing ? { ...BLANK, keys: editing.keys, root: editing.root, name: editing.name } : BLANK,
+  )
+  if (open && draft.saved) setDraft(BLANK)
+  const { keys, root: chosenRoot, name: typed } = draft
+  const change = (next: Partial<Draft>) => setDraft((now) => ({ ...now, ...next }))
+  const toggle = (key: Midi) =>
+    setDraft((now) => ({ ...now, keys: lowestFirst(toggled(now.keys, key)) }))
   useMidiKeyDown((key) => {
     if (open) toggle(key)
   })
@@ -59,6 +76,7 @@ export function VoicingSheet({
     if (editing) saveVoicingShape(store, editing.id, made)
     else saveNewVoicing(store, made)
     say(t('voicings.saved', { name: name.trim() }))
+    change({ saved: true })
     onClose()
   }
   const create = () => {
@@ -82,7 +100,7 @@ export function VoicingSheet({
       title={editing ? t('voicings.edit') : t('voicings.new')}
       nameLabel={t('voicings.capture.name')}
       name={name}
-      onName={setTyped}
+      onName={(name) => change({ name })}
       maxLength={60}
       createLabel={t('voicings.capture.save')}
       ready={canKeep(keys)}
@@ -107,7 +125,7 @@ export function VoicingSheet({
           chord
           label={t('voicings.capture.root')}
           value={shapeRoot(shape)}
-          onChange={(next) => setRoot(pitchClassOf(next))}
+          onChange={(next) => change({ root: pitchClassOf(next) })}
         />
       </Labelled>
     </NewSheet>

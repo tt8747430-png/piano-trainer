@@ -1,13 +1,23 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
 import type { PieceId, SharedSong } from '@/entities/piece'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
+import { createVisitState, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useReportError } from '@/shared/lib/error-reports'
 import { readSongFiles, songOfSources, SONG_FILE_TYPES } from '../model/read-song-files'
 import { MIDI_IMPORT, songOfMidi, type MidiImportChoice } from '../model/song-of-midi'
 import type { SongFileResult } from '../model/song-of-music-xml'
 import { ImportSheet, type ImportState } from './ImportSheet'
 import { PasteSheet } from './PasteSheet'
+
+interface Pasting {
+  readonly open: boolean
+  readonly text: string
+  readonly name: string | null
+}
+
+const NOT_PASTING: Pasting = { open: false, text: '', name: null }
+
+const usePasting = createVisitState<Pasting>()
 
 interface FileImport {
   readonly choose: () => void
@@ -33,11 +43,7 @@ export function useFileImport(
   const picker = useRef<HTMLInputElement>(null)
   const [state, setState] = useState<ImportState>({ kind: 'idle' })
   const [made, setMade] = useState<{ readonly open: () => void } | null>(null)
-  const [pasting, setPasting] = useState<{
-    readonly open: boolean
-    readonly text: string
-    readonly name: string | null
-  }>({ open: false, text: '', name: null })
+  const [pasting, setPasting] = usePasting(into, NOT_PASTING)
   const laptop = useMediaQuery(LAPTOP)
   const reading = useRef(0)
   const importFiles = (files: readonly File[]) => {
@@ -141,10 +147,10 @@ export function useFileImport(
           setPasting((now) => ({ ...now, open: false }))
           setState({ kind: 'choosing' })
         }}
-        onClose={() => setPasting({ open: false, text: '', name: null })}
+        onClose={() => setPasting((now) => ({ ...now, open: false }))}
         onCreate={({ song }) => {
           const open = land(song)
-          setPasting({ open: false, text: '', name: null })
+          setPasting(NOT_PASTING)
           open()
         }}
       />

@@ -1,12 +1,15 @@
 import { useRouter, type RouterHistory } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 
 const placeIn = (history: RouterHistory, name: string) =>
   `${history.location.state.__TSR_key ?? ''} ${name}`
 
 export function createVisitState<T>() {
   const visits = new Map<string, { readonly value: T }>()
-  return function useVisitState(name: string, initial: T): readonly [T, (next: T) => void] {
+  return function useVisitState(
+    name: string,
+    initial: T,
+  ): readonly [T, Dispatch<SetStateAction<T>>] {
     const { history } = useRouter()
     const [value, setValue] = useState(
       () => (visits.get(placeIn(history, name)) ?? { value: initial }).value,
