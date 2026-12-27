@@ -3,6 +3,7 @@ import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicKind, PublicSort } from '@/shared/api/public-library'
 import { useOnline } from '@/shared/lib'
 import { usePublicLibrary } from '@/shared/lib/public-library'
+import { browseForgiving } from './browse-forgiving'
 import { EXPLORE_TAGS, type ExploreCategory } from './explore-view'
 
 export type Browse =
@@ -37,7 +38,7 @@ export function useExploreBrowse(ask: BrowseAsk | null): { browse: Browse; retry
     if (idle) return
     let current = true
     const timer = setTimeout(() => {
-      void library.browse({ ...askOf(cat), sort, query: q }).then((result) => {
+      void browseForgiving(library, { ...askOf(cat), sort, query: q }).then((result) => {
         if (!current) return
         setBrowse(
           result.ok
