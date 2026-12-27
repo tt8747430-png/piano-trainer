@@ -36,9 +36,9 @@ export function ProfilePage() {
         large
         tools={
           <div className="flex items-center gap-2">
-            <span className="relative rounded-pill glass">
+            <span className="relative">
               <ButtonLink
-                variant="tool"
+                variant="bar"
                 size="icon"
                 aria-label={bell}
                 title={bell}
@@ -55,9 +55,9 @@ export function ProfilePage() {
                 </span>
               ) : null}
             </span>
-            <span className="relative rounded-pill glass">
+            <span className="relative">
               <ButtonLink
-                variant="tool"
+                variant="bar"
                 size="icon"
                 aria-label={gear}
                 title={gear}
