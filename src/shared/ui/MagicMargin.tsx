@@ -15,6 +15,17 @@ function offsetIn(element: HTMLElement, root: Element): number {
   return left
 }
 
+function copyUpTo(end: Element, node: Element): Node {
+  if (!node.contains(end)) return node.cloneNode(true)
+  const copy = node.cloneNode(node === end)
+  if (node === end) return copy
+  for (const child of node.children) {
+    copy.appendChild(copyUpTo(end, child))
+    if (child.contains(end) && child.matches('g.measure')) break
+  }
+  return copy
+}
+
 export function MagicMargin({ system }: { system: RefObject<HTMLDivElement | null> }) {
   const margin = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -29,7 +40,7 @@ export function MagicMargin({ system }: { system: RefObject<HTMLDivElement | nul
       const origin = host.getBoundingClientRect()
       const placed = svg.getBoundingClientRect()
       const lead = (end.getBoundingClientRect().left - origin.left) / ratio - CLEAR
-      const drawn = svg.cloneNode(true)
+      const drawn = copyUpTo(end, svg)
       if (!(drawn instanceof SVGSVGElement)) return
       drawn.style.position = 'absolute'
       drawn.style.left = `${(placed.left - origin.left) / ratio}px`

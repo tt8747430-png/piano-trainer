@@ -248,16 +248,14 @@ export const sameMark = (a: MarkRef, b: MarkRef): boolean =>
 function startsOf(draft: Draft, layer: NoteLayer, kind: string): Tick[] {
   const notes = notesOf(draft, layer)
   const onsets = [...new Set(notes.map((n) => n.startTick))].sort((a, b) => a - b)
-  const carries = (at: Tick, has: (marks: NoteMarks) => boolean) =>
-    notes.some((n) => n.startTick === at && n.marks !== undefined && has(n.marks))
   const span = spanFieldOf(kind)
-  if (span)
-    return onsets.filter(
-      (at, i) =>
-        carries(at, (m) => m[span] !== undefined) &&
-        !spanRun(notes, onsets[i - 1] ?? -1, span).has(at),
-    )
-  return onsets.filter((at) => carries(at, (m) => holdsKind(m, kind)))
+  const holds = (marks: NoteMarks) => (span ? marks[span] !== undefined : holdsKind(marks, kind))
+  const carrying = new Set(
+    notes.filter((n) => n.marks !== undefined && holds(n.marks)).map((n) => n.startTick),
+  )
+  return onsets.filter(
+    (at, i) => carrying.has(at) && !(span && spanRun(notes, onsets[i - 1] ?? -1, span).has(at)),
+  )
 }
 
 const marksOfKind = (draft: Draft, layer: NoteLayer, kind: string): MarkRef[] =>
@@ -285,13 +283,19 @@ const NOTE_MARKS = [
   'text',
 ] as const
 
-export function marksAt(draft: Draft, layer: NoteLayer, tick: Tick): MarkRef[] {
-  const own = NOTE_MARKS.flatMap((kind) =>
-    marksOfKind(draft, layer, kind).filter((mark) => mark.tick === tick),
+function marksByTick(draft: Draft, layer: NoteLayer): (tick: Tick) => MarkRef[] {
+  const own = NOTE_MARKS.flatMap((kind) => marksOfKind(draft, layer, kind))
+  const pedalled = new Set(
+    draft.pedal.filter((event) => event.kind === 'down').map((event) => event.tick),
   )
-  const pedalled = draft.pedal.some((event) => event.kind === 'down' && event.tick === tick)
-  return pedalled ? [...own, { layer, tick, kind: 'pedal' }] : own
+  return (tick) => [
+    ...own.filter((mark) => mark.tick === tick),
+    ...(pedalled.has(tick) ? [{ layer, tick, kind: 'pedal' }] : []),
+  ]
 }
+
+export const marksAt = (draft: Draft, layer: NoteLayer, tick: Tick): MarkRef[] =>
+  marksByTick(draft, layer)(tick)
 
 export function marksLike(draft: Draft, ref: MarkRef): MarkRef[] {
   if (ref.kind === 'pedal')
@@ -831,7 +835,6 @@ export function marksIn(
       ].filter((tick) => tick >= span.from && tick < span.to),
     ),
   ].sort((a, b) => a - b)
-  return onsets.flatMap((tick) =>
-    marksAt(draft, layer, tick).filter((ref) => FILTERED[only](ref.kind)),
-  )
+  const at = marksByTick(draft, layer)
+  return onsets.flatMap((tick) => at(tick).filter((ref) => FILTERED[only](ref.kind)))
 }
