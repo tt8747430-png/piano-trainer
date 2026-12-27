@@ -148,9 +148,9 @@
     "none": "No action: this swipe does nothing.",
     "keepOne": "Keep at least one action",
     "reset": "Restore defaults",
-    "add": "Add {{act}}",
-    "remove": "Remove {{act}}",
-    "move": "{{act}}: drag to reorder",
+    "add": "Add {{action}}",
+    "remove": "Remove {{action}}",
+    "move": "{{action}}: drag to reorder",
     "more": "More",
     "action": {
       "edit": "Edit",
