@@ -435,7 +435,6 @@
     "move": "Move {{staff}}",
     "name": "Name",
     "rename": "Rename",
-    "change": "Change instrument",
     "delete": "Delete",
     "backTo": "Back to Players",
     "new": "New player",
@@ -1243,7 +1242,6 @@
   "hide": "Hide",
   "answer": {
     "mark": "Mark as answer",
-    "clear": "Not an answer",
     "key": "Answer"
   },
   "moveMark": {

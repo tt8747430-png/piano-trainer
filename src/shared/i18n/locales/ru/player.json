@@ -48,7 +48,6 @@
     "bars_other": "{{count}} такта"
   },
   "version": {
-    "title": "Версия",
     "arrangement": "Аранжировка",
     "whatYouPlay": "Что играть",
     "scoring": "Состав",
@@ -397,7 +396,6 @@
     "chords": "Нужны обозначения аккордов"
   },
   "sound": {
-    "title": "Звук",
     "click": "Метроном",
     "staves": "Нотные станы",
     "recording": "Запись",

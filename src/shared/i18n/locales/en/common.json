@@ -5,9 +5,6 @@
   "progressGroup": "Your progress",
   "back": "Back",
   "undo": "Undo",
-  "versionHistory": {
-    "title": "Version history"
-  },
   "editMode": {
     "label": "Mode",
     "practice": "Practice",
@@ -192,7 +189,6 @@
     "13th": "13th"
   },
   "more": "More",
-  "moreActions": "More actions",
   "stop": "Stop",
   "keyboardTools": {
     "short": {
@@ -203,8 +199,6 @@
   },
   "keyboardSettings": {
     "typing": "Play with the computer keyboard",
-    "typingNote": "The letter keys play the on-screen piano.",
-    "typingHint": "Z and X shift the octave · Space holds the sustain pedal",
     "typingInfo": "$t(common:keyboardSettings.typingNote) $t(common:keyboardSettings.typingHint)"
   },
   "actionSearch": {

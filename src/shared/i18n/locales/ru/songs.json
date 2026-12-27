@@ -39,7 +39,6 @@
     "oldestFirst": "Сначала давние"
   },
   "continue": {
-    "title": "Недавние",
     "bar": "Такт {{bar}} из {{total}}"
   },
   "row": {

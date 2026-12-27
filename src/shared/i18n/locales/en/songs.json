@@ -37,7 +37,6 @@
     "oldestFirst": "Oldest first"
   },
   "continue": {
-    "title": "Recently played",
     "bar": "Bar {{bar}} of {{total}}"
   },
   "row": {

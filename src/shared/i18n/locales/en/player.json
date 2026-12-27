@@ -46,7 +46,6 @@
     "bars_other": "{{count}} bars"
   },
   "version": {
-    "title": "Version",
     "arrangement": "Arrangement",
     "whatYouPlay": "What you play",
     "scoring": "Scoring",
@@ -381,7 +380,6 @@
     "chords": "Needs chord symbols"
   },
   "sound": {
-    "title": "Sound",
     "click": "Metronome",
     "staves": "Staves",
     "recording": "Recording",

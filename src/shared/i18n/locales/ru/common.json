@@ -5,9 +5,6 @@
   "progressGroup": "Ваш прогресс",
   "back": "Назад",
   "undo": "Отменить",
-  "versionHistory": {
-    "title": "История версий"
-  },
   "editMode": {
     "label": "Режим",
     "practice": "Практика",
@@ -192,7 +189,6 @@
     "13th": "Терцдецима"
   },
   "more": "Ещё",
-  "moreActions": "Ещё действия",
   "stop": "Стоп",
   "keyboardTools": {
     "short": {
@@ -203,8 +199,6 @@
   },
   "keyboardSettings": {
     "typing": "Играть на клавиатуре компьютера",
-    "typingNote": "Буквенные клавиши играют на экранной клавиатуре.",
-    "typingHint": "Z и X сдвигают октаву · Пробел держит правую педаль",
     "typingInfo": "$t(common:keyboardSettings.typingNote) $t(common:keyboardSettings.typingHint)"
   },
   "actionSearch": {
