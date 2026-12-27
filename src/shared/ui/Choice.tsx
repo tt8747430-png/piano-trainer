@@ -60,7 +60,7 @@ const CHIP_TONES = {
 
 const SEGMENT = {
   row: 'min-h-11 min-w-11 rounded-thumb px-3 narrow-phone:px-1 py-1 text-sm font-medium data-checked:font-semibold',
-  dense: 'min-h-10 min-w-10 rounded-thumb px-3 text-footnote font-semibold',
+  dense: 'min-h-10 min-w-10 rounded-thumb px-3 low-phone:px-1.5 text-footnote font-semibold',
 } as const
 
 const ITEM: Record<ChoiceLook, string> = {

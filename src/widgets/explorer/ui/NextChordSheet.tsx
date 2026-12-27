@@ -92,7 +92,7 @@ export function NextChordSheet({
                   : t('chords.next.from', { chord: chosen })}
             </p>
             {offered.length === 0 ? (
-              <div className="flex min-h-58 flex-col items-center justify-center gap-3 text-center">
+              <div className="flex min-h-58 landscape-phone:min-h-30 flex-col items-center justify-center gap-3 text-center">
                 <p className="text-subhead text-muted-foreground">
                   {way === 'diatonic'
                     ? t('chords.next.allInKey', { key })
@@ -112,7 +112,7 @@ export function NextChordSheet({
               <div
                 role="group"
                 aria-label={t('chords.next.title')}
-                className="grid min-h-58 auto-rows-[4.5rem] grid-cols-2 content-start gap-2"
+                className="grid min-h-58 auto-rows-[4.5rem] grid-cols-2 content-start gap-2 landscape-phone:min-h-0 landscape-phone:auto-rows-[3.5rem] landscape-phone:grid-cols-4"
               >
                 {offered.map((each) => {
                   const symbol = symbolOf(each.step)
@@ -125,7 +125,7 @@ export function NextChordSheet({
                         what: what(each),
                       })}
                       onClick={() => onPick(each.step)}
-                      className="flex h-18 flex-col items-center justify-center gap-0.5 card text-foreground"
+                      className="flex h-full flex-col items-center justify-center gap-0.5 card text-foreground"
                     >
                       <span
                         className={`font-display font-bold whitespace-nowrap ${way === 'diatonic' ? 'text-2xl' : 'text-xl'}`}

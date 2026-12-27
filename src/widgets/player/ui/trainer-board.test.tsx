@@ -6,6 +6,7 @@ import type { Question, TrainerRun } from '@/features/trainer'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady, i18n } from '@/shared/i18n'
+import { elementIn } from '@/shared/lib'
 import { midi, parseNoteName, spellChord } from '@/shared/lib/music'
 import { keyNamed } from '@/shared/lib/music/testing'
 import { ServicesProvider } from '@/shared/lib/services'
@@ -281,7 +282,7 @@ describe('the answer buttons', () => {
     await page.viewport(874, 340)
     const keysTop = async (result: Parameters<typeof board>[1]) => {
       await board(building, result)
-      const section = document.querySelector<HTMLElement>('[data-slot="trainer-board"]')
+      const section = elementIn(document, '[data-slot="trainer-board"]', HTMLElement)
       section?.style.setProperty('height', '230px')
       const top = page.getByRole('button', { name: 'C4' }).element().getBoundingClientRect().top
       await cleanup()

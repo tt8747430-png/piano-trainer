@@ -96,12 +96,16 @@ export function KeyRing({
           </span>
         )
       })}
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 *:pointer-events-auto">
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 low-phone:gap-0 *:pointer-events-auto">
         <KeyStaff count={shown} />
         <p className="max-w-[46cqw] text-center font-display text-xl leading-tight font-semibold text-balance">
           {looked === null && value.open ? t('key.open') : name(signatureKey(shown, value.minor))}
         </p>
-        {children ? <div className="mt-1 w-[45cqw] narrow-phone:w-[51cqw]">{children}</div> : null}
+        {children ? (
+          <div className="mt-1 low-phone:mt-0 w-[45cqw] narrow-phone:w-[51cqw] low-phone:w-[43cqw]">
+            {children}
+          </div>
+        ) : null}
       </div>
     </div>
   )
