@@ -79,7 +79,8 @@
     "title": "Reset progress?",
     "body": "Your lessons, practised songs, practice results, streak and badges on this device will be cleared.",
     "cancel": "Cancel",
-    "confirm": "Reset"
+    "confirm": "Reset",
+    "done": "Progress reset"
   },
   "storage": {
     "label": "Device storage",

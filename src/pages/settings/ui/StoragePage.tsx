@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { BackupFields, KeepOnDeviceFields } from '@/features/files'
 import { resetProgress } from '@/features/progress'
-import { ConfirmDialog, Group, Row } from '@/shared/ui'
+import { ConfirmDialog, Group, Row, say } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { usePianoSound } from '../model/use-piano-sound'
 import { PianoSoundGroup, RemovePianoRow } from './PianoSoundGroup'
@@ -30,7 +30,10 @@ export function StoragePage() {
           body={t('progress.body')}
           action={t('progress.confirm')}
           cancel={t('progress.cancel')}
-          onConfirm={() => resetProgress(progress)}
+          onConfirm={() => {
+            resetProgress(progress)
+            say(t('progress.done'))
+          }}
         />
       </Group>
     </SettingsScreen>

@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from './primitives/alert-dialog'
 import { Input } from './primitives/input'
+import { handOnFocus, screenTitle } from './hand-on-focus'
 import { useClearsToast } from './use-clears-toast'
 
 const WhileOpen = memo(
@@ -54,6 +55,9 @@ export function ConfirmDialog({
       onOpenChange={(next) => {
         if (!next) setWritten('')
         onOpenChange(next)
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) handOnFocus(screenTitle)
       }}
     >
       <AlertDialogContent finalFocus={finalFocus}>
