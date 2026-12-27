@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
-- Item: [screens-afresh] Bar rests in an example's silent staff
-- Reached: RELEASE READY at cfa27cca2 (full suite clean, 2921 pass): push exactly that commit to main on the owner's yes. Later commits on develop need their own full suite. Latest: Bass and chords' waltz is written and heard in 3/4 (next free migration 20261226300000). In hand: chord examples leave a silent hand's bar blank instead of a bar rest
-- Checklist: Give a silent hand its bar rest
-- Steps: Find why the bar is blank (0%); Write the rest (0%); Look at the lessons and Practice (0%)
+- Item: [release] Full suite on the newest commit
+- Reached: RELEASE READY at 7e25cae36 (full suite clean, 2982 pass, lint clean): push exactly that commit to main on the owner's yes; it replaces cfa27cca2. Tell the owner: six minuets were unreadable for minutes in the live database, restored; Privacy has a row in Settings; Search finds glossary terms; Russian starts with До Ре Ми; course titles in sentence case and 'metre'; placeholder composers removed from seven choir songs and from imports; a deleted recording goes back rightly. In hand: towards/Saviour/Storey in published texts (migration 20261226380000; next free 20261226390000)
+- Checklist: Test the newest commit for release
+- Steps: Run the full suite (100%); Fix what fails (100%); Record the release commit (100%)
 
 ## The owner's asks, verbatim (open)
 

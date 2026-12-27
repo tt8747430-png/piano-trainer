@@ -1,7 +1,7 @@
 # English glossary
 
 One term per thing across the whole app, in the words a working musician and the English manuals of Dorico, MuseScore
-and Sibelius use. The app writes British English (colour, centre, licence, favourite, practise as the verb and
+and Sibelius use. The app writes British English (colour, centre, licence, favourite, towards, practise as the verb and
 practice as the noun) with -ize verbs (quantize, realize, customize), as Oxford and Dorico's manual do. A new string
 uses the term here; a term changes here first, then everywhere it is used. The Russian for each is in
 [glossary-ru](glossary-ru.md).
