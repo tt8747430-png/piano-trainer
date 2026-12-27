@@ -22,13 +22,14 @@ export function dropStrayPresses(page: Window): () => void {
     last !== null &&
     control !== null &&
     control !== last.control &&
-    event.timeStamp - last.at < DOUBLE_MS &&
+    (event.detail > 1 || event.timeStamp - last.at < DOUBLE_MS) &&
     Math.hypot(event.clientX - last.x, event.clientY - last.y) < DOUBLE_PX &&
     gone(last.control) &&
     nameOf(control) !== last.name
   const watch = (event: MouseEvent) => {
     const control = event.target instanceof Element ? event.target.closest(CONTROL) : null
     if (event.type === 'pointerdown') stray = isStray(event, control)
+    if (event.type === 'mousedown') stray ||= isStray(event, control)
     if (stray) {
       event.preventDefault()
       event.stopImmediatePropagation()

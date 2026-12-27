@@ -60,3 +60,29 @@ it('lets quick presses on one button through, though it is drawn anew each time'
   await userEvent.dblClick(page.getByRole('button', { name: 'Next' }), { delay: 40 })
   expect(pressed).toHaveBeenCalledTimes(2)
 })
+
+it('goes by the browser’s own count when the double click is a slow one', async () => {
+  const under = vi.fn()
+  await render(
+    <>
+      <button data-closed>Create</button>
+      <button onClick={under}>Alternative pop</button>
+    </>,
+  )
+  const press = (name: string, detail: number) => {
+    const at = { bubbles: true, clientX: 50, clientY: 50, detail }
+    const button = page.getByRole('button', { name }).element()
+    button.dispatchEvent(new PointerEvent('pointerdown', at))
+    button.dispatchEvent(new MouseEvent('mousedown', at))
+    button.dispatchEvent(new MouseEvent('click', at))
+  }
+  press('Create', 1)
+  await new Promise((done) => setTimeout(done, 450))
+  press('Alternative pop', 2)
+  expect(under).not.toHaveBeenCalled()
+  press('Alternative pop', 1)
+  press('Create', 1)
+  await new Promise((done) => setTimeout(done, 450))
+  press('Alternative pop', 1)
+  expect(under).toHaveBeenCalled()
+})
