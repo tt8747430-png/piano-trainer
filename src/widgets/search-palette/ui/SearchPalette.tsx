@@ -164,10 +164,12 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
       })
       return [{ heading: t('suggested'), items: [...goOn, ...pages] }]
     }
-    return paletteGroups(searchIndex(index, wanted, typedEntry(wanted, names))).map((group) => ({
-      heading: t(`groups.${group.id}`),
-      items: group.entries.map(result),
-    }))
+    return paletteGroups(searchIndex(index, wanted, typedEntry(wanted, names)), wanted).map(
+      (group) => ({
+        heading: t(`groups.${group.id}`),
+        items: group.entries.map(result),
+      }),
+    )
   }, [typing, wanted, learned, stepTitle, index, names, t, locale])
   const fieldRef = useRef<HTMLInputElement>(null)
   const ask = (text: string) => {

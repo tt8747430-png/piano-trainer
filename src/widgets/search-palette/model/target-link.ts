@@ -104,6 +104,13 @@ export function targetLink(target: IndexTarget): { readonly link: Up; readonly t
       }
     case 'term':
       return { link: opens({ to: '/glossary', hash: target.term }), tile: PAGE_TILES.glossary }
+    case 'place':
+      return { link: opens({ to: target.place.to }), tile: target.place.tile }
+    case 'drill':
+      return {
+        link: opens({ to: '/practice/trainer/$trainerId', params: { trainerId: target.drill } }),
+        tile: PAGE_TILES.quiz,
+      }
     case 'setting':
       return { link: opens({ to: target.setting?.to ?? target.page.to }), tile: target.page }
     case 'exercise':

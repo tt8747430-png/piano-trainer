@@ -1,5 +1,6 @@
 import { allExercises, type ExerciseId } from '@/entities/exercise'
-import type { SearchedPage, SettingEntry, SettingText } from '@/features/find-settings'
+import type { SearchedPage, SettingEntry } from '@/features/find-settings'
+import type { TrainerId } from '@/features/trainer'
 import type { Course } from '@/entities/course'
 import type { DocumentSection } from '@/entities/document'
 import { lessonPlace } from '@/entities/lesson'
@@ -40,6 +41,13 @@ import {
 } from '@/shared/lib/music'
 import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/shared/ui'
 import { otherOrdinals } from './ordinals'
+import {
+  drillEntries,
+  profileEntries,
+  type DrillNames,
+  type PlaceNames,
+  type ProfilePlace,
+} from './place-entries'
 
 const INDEX_KINDS = [
   'pages',
@@ -53,7 +61,9 @@ const INDEX_KINDS = [
   'progressions',
   'patterns',
   'exercises',
+  'drills',
   'terms',
+  'profile',
   'settings',
 ] as const
 export type IndexKind = (typeof INDEX_KINDS)[number]
@@ -78,6 +88,8 @@ export type IndexTarget =
   | { readonly opens: 'progression'; readonly id: string }
   | { readonly opens: 'pattern'; readonly pattern: string }
   | { readonly opens: 'exercise'; readonly exercise: ExerciseId }
+  | { readonly opens: 'drill'; readonly drill: TrainerId }
+  | { readonly opens: 'place'; readonly place: ProfilePlace }
   | { readonly opens: 'term'; readonly term: string }
   | { readonly opens: 'setting'; readonly page: SearchedPage; readonly setting?: SettingEntry }
   | { readonly opens: 'typed-line'; readonly key: KeyParam; readonly p: string }
@@ -93,7 +105,7 @@ export interface IndexEntry {
   readonly onRoot?: (root: SpelledNote) => Pick<IndexEntry, 'title' | 'detail' | 'target'>
 }
 
-export interface IndexNames {
+export interface IndexNames extends PlaceNames, DrillNames {
   readonly page: (page: PracticePageId) => { readonly title: string; readonly about: string }
   readonly credit: (names: string) => string
   readonly pageNames: (page: PracticePageId) => readonly string[]
@@ -103,10 +115,6 @@ export interface IndexNames {
   readonly interval: (interval: SearchedInterval) => {
     readonly title: string
     readonly short: string
-    readonly names: readonly string[]
-  }
-  readonly setting: (text: SettingText) => {
-    readonly title: string
     readonly names: readonly string[]
   }
   readonly settings: string
@@ -131,6 +139,7 @@ export interface IndexSources {
   readonly courses: readonly Course[]
   readonly glossary: readonly DocumentSection[]
   readonly settings: readonly SearchedPage[]
+  readonly signedIn: boolean
 }
 
 const C = note('C')
@@ -170,6 +179,7 @@ export function indexEntries({
   courses,
   glossary,
   settings,
+  signedIn,
 }: IndexSources): IndexEntry[] {
   return [
     ...PRACTICE_PAGE_IDS.map((page): IndexEntry => {
@@ -327,7 +337,9 @@ export function indexEntries({
       detail: localText(exercise.trains, locale),
       target: { opens: 'exercise', exercise: exercise.id },
     })),
+    ...drillEntries(names),
     ...termEntries(glossary, locale),
+    ...profileEntries(signedIn, names),
   ]
 }
 

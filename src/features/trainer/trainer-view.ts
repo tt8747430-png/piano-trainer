@@ -1,6 +1,6 @@
 import { isOneOf } from '@/shared/lib'
 
-const TRAINER_IDS = [
+export const TRAINER_IDS = [
   'chords',
   'intervals',
   'build-scale',

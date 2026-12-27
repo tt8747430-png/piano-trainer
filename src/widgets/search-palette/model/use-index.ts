@@ -23,11 +23,20 @@ import { useAccount } from '@/shared/lib/account'
 import { usePageWords } from '@/shared/ui'
 import { indexEntries, type IndexEntry, type IndexNames } from './index-entries'
 
-const INDEXED_WORDS = ['music', 'songs', 'practice', 'settings', 'common', 'account'] as const
+const INDEXED_WORDS = [
+  'music',
+  'songs',
+  'practice',
+  'settings',
+  'common',
+  'account',
+  'quiz',
+] as const
 
 export function useIndexNames(): IndexNames {
   const { t, i18n } = useTranslation(['music', 'songs', 'practice'])
   const { t: settingText } = useTranslation(['settings', 'common', 'account'])
+  const { t: drillText } = useTranslation('quiz')
   const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
   use(everyLocaleReady(INDEXED_WORDS))
@@ -64,10 +73,17 @@ export function useIndexNames(): IndexNames {
         title: settingText(text),
         names: LOCALES.map((locale) => settingText(text, { lng: locale })),
       }),
+      profile: settingText('account:profile.title'),
+      drill: (id) => ({
+        title: drillText(`trainers.${id}`),
+        names: LOCALES.map((locale) => drillText(`trainers.${id}`, { lng: locale })),
+        about: drillText(`about.${id}`),
+      }),
+      earTraining: LOCALES.map((locale) => drillText('earTraining', { lng: locale })),
       spell,
       songCount: (count) => t('songs:playlist.songCount', { count }),
     }),
-    [t, credit, settingText, i18n, page, key, scaleOn, nameQuality, nameScale, spell],
+    [t, credit, settingText, drillText, i18n, page, key, scaleOn, nameQuality, nameScale, spell],
   )
 }
 
@@ -104,6 +120,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         courses,
         glossary: glossarySections(),
         settings: settingsOpenTo({ signedIn, touch: hasTouch() }),
+        signedIn,
       }),
     [
       locale,

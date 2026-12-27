@@ -1,3 +1,4 @@
+import { foldText } from '@/shared/lib'
 import type { IndexEntry, IndexGroup, IndexKind } from './index-entries'
 
 const PALETTE_GROUPS = [
@@ -6,6 +7,7 @@ const PALETTE_GROUPS = [
   'playlists',
   'lessons',
   'glossary',
+  'profile',
   'settings',
 ] as const
 type PaletteGroupId = (typeof PALETTE_GROUPS)[number]
@@ -18,11 +20,13 @@ const GROUP_OF: Readonly<Record<IndexKind, PaletteGroupId>> = {
   progressions: 'practice',
   patterns: 'practice',
   exercises: 'practice',
+  drills: 'practice',
   songs: 'songs',
   playlists: 'playlists',
   lessons: 'lessons',
   courses: 'lessons',
   terms: 'glossary',
+  profile: 'profile',
   settings: 'settings',
 }
 
@@ -33,15 +37,16 @@ interface PaletteGroup {
   readonly entries: readonly IndexEntry[]
 }
 
-export function paletteGroups(
-  found: readonly IndexGroup[],
-  most: number = MOST_PER_GROUP,
-): PaletteGroup[] {
-  return PALETTE_GROUPS.map((id) => ({
+export function paletteGroups(found: readonly IndexGroup[], query: string): PaletteGroup[] {
+  const typed = foldText(query)
+  const groups = PALETTE_GROUPS.map((id) => ({
     id,
     entries: found
       .filter((group) => GROUP_OF[group.kind] === id)
       .flatMap((group) => group.entries)
-      .slice(0, most),
+      .slice(0, MOST_PER_GROUP),
   })).filter((group) => group.entries.length > 0)
+  const named = (group: PaletteGroup) =>
+    group.entries.some((entry) => foldText(entry.title) === typed)
+  return [...groups.filter(named), ...groups.filter((group) => !named(group))]
 }

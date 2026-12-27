@@ -43,6 +43,7 @@ export {
   isTimeLimit,
   isRounds,
   isTrainerId,
+  TRAINER_IDS,
   listParam,
   readList,
   ROUNDS,

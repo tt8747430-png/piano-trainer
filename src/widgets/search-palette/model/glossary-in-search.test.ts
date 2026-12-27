@@ -16,7 +16,7 @@ const SECTIONS: readonly DocumentSection[] = [
   },
 ]
 const found = (query: string) =>
-  paletteGroups(searchIndex(termEntries(SECTIONS, 'en'), query)).map(({ id, entries }) => [
+  paletteGroups(searchIndex(termEntries(SECTIONS, 'en'), query), query).map(({ id, entries }) => [
     id,
     ...entries.map(({ title }) => title),
   ])
