@@ -648,7 +648,7 @@
     "anyLevel": "Любой",
     "anyStyle": "Любой",
     "chipLevel": "Уровень: {{level}}",
-    "anyKey": "Любая",
+    "anyMode": "Любой",
     "keyMode": {
       "major": "Мажор",
       "minor": "Минор"

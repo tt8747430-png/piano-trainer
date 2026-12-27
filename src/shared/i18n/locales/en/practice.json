@@ -636,10 +636,10 @@
     "anyLevel": "Any",
     "anyStyle": "Any",
     "chipLevel": "Level: {{level}}",
-    "anyKey": "Any",
+    "anyMode": "Any",
     "keyMode": {
-      "major": "Major key",
-      "minor": "Minor key"
+      "major": "Major",
+      "minor": "Minor"
     },
     "texture": {
       "label": "Texture",

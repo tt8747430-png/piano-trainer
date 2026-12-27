@@ -170,9 +170,9 @@ export function LibrarySearch({
           </FilterGroup>
         ) : null}
         {modes ? (
-          <FilterGroup title={t('music:key.label')}>
+          <FilterGroup title={t('practice:progressions.mode.label')}>
             <FilterChoice pressed={view.mode === 'any'} onPress={() => set({ mode: 'any' })}>
-              {t('practice:library.anyKey')}
+              {t('practice:library.anyMode')}
             </FilterChoice>
             {KEY_MODES.map((mode) => (
               <FilterChoice

@@ -63,7 +63,7 @@ export function ProgressionsPage() {
         columns={{
           name: t('library.table.name'),
           second: t('library.table.numerals'),
-          third: t('music:key.label'),
+          third: t('progressions.mode.label'),
           shares: [2, 3, 0.6],
         }}
         personal={{
