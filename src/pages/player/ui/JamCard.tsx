@@ -35,7 +35,7 @@ export function JamCard({
     <section
       aria-label={t('jam.nextChord')}
       aria-live="polite"
-      className="flex h-58 large-text:h-auto large-text:min-h-58 flex-col items-center justify-center gap-2 rounded-keys bg-card px-4 py-6 text-center ring-1 ring-border landscape-phone:h-35 landscape-phone:gap-1 landscape-phone:py-2 lg:h-75 short-window:h-44 short-window:gap-1 short-window:py-3"
+      className="flex h-58 large-text:h-auto large-text:min-h-58 flex-col items-center justify-center gap-2 rounded-keys bg-card px-4 py-6 text-center ring-1 ring-border landscape-phone:h-35 low-phone:h-28 landscape-phone:gap-1 low-phone:gap-0.5 landscape-phone:py-2 low-phone:py-1 lg:h-75 short-window:h-44 short-window:gap-1 short-window:py-3"
     >
       <span className="text-subhead font-semibold text-muted-foreground">
         {first ? t('jam.ready') : t('jam.next')}
@@ -49,10 +49,10 @@ export function JamCard({
         </>
       ) : prompt ? (
         <>
-          <span className="font-display text-[4rem]/[1.05] landscape-phone:text-5xl/[1.05] large-text:text-[17vw]/[1.05] font-bold whitespace-nowrap lg:text-[6rem]/[1.05] short-window:text-[4rem]/[1.05]">
+          <span className="font-display text-[4rem]/[1.05] landscape-phone:text-5xl/[1.05] low-phone:text-4xl/[1.05] large-text:text-[17vw]/[1.05] font-bold whitespace-nowrap lg:text-[6rem]/[1.05] short-window:text-[4rem]/[1.05]">
             {jamSymbol(prompt)}
           </span>
-          <span className="font-display text-2xl/[1.05] font-semibold text-muted-foreground lg:text-3xl/[1.05]">
+          <span className="font-display text-2xl/[1.05] low-phone:text-xl/[1.05] font-semibold text-muted-foreground lg:text-3xl/[1.05]">
             {jamNumeral(prompt, setup.key)}
           </span>
         </>
@@ -69,7 +69,7 @@ export function JamCard({
       <span
         role="img"
         aria-label={t('jam.beat', { beat })}
-        className={cn('mt-2 flex gap-3', ready && 'invisible')}
+        className={cn('mt-2 low-phone:mt-1 flex gap-3', ready && 'invisible')}
       >
         {BEATS.map((each) => (
           <span

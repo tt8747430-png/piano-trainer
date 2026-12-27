@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { chordOfKeys, isRight, jamPool, useJam, type JamBar, type JamChord } from '@/features/jam'
-import { ScreenKeyboard, useHeldKeys, useLaptopKeysPx } from '@/features/playback'
+import { ScreenKeyboard, useHeldKeys } from '@/features/playback'
 import { recordPlayedRun, useAnswerRecord } from '@/features/progress'
 import { useKeyName } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery, useSetSearch, useUp, WIDE } from '@/shared/lib'
@@ -21,6 +21,7 @@ import { Button } from '@/shared/ui/primitives/button'
 import { jamSetupOf, type JamSearch } from '../model/jam-search'
 import { jamRun } from '../model/jam-run'
 import { playedKey } from '../model/run-music'
+import { useRunKeysPx } from '../model/use-run-keys-px'
 import { JamCard } from './JamCard'
 import { JamResults } from './JamResults'
 import { JamFields } from './JamSetup'
@@ -30,7 +31,6 @@ import { RunTransport } from './RunTransport'
 
 const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
 const LAPTOP_KEYS: KeyRange = { from: midi(36), to: midi(96) }
-const PHONE_KEYS_PX = 112
 const PHONE_TRAIL = 4
 const LAPTOP_TRAIL = 8
 
@@ -41,7 +41,7 @@ export function JamPlayerPage() {
   const close = useUp()
   const keyName = useKeyName()
   const laptop = useMediaQuery(LAPTOP)
-  const laptopKeysPx = useLaptopKeysPx()
+  const { keysPx } = useRunKeysPx()
   const wide = useMediaQuery(WIDE)
   const location = useLocation()
   const store = useProgressStoreApi()
@@ -111,7 +111,7 @@ export function JamPlayerPage() {
       <RunStatus place={{ done: jam.bars.length, of: setup.length }} where={where} />
       <div className="flex flex-1 flex-col gap-4 px-4 pt-1 landscape-phone:gap-0 landscape-phone:pt-0 lg:items-center lg:px-14 lg:pt-2">
         <span aria-hidden className="-mb-4 flex-1 landscape-phone:mb-0" />
-        <div className="flex w-full flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] landscape-phone:items-center landscape-phone:gap-x-3 landscape-phone:gap-y-2 lg:max-w-190">
+        <div className="flex w-full flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] low-phone:grid-cols-2 landscape-phone:items-center landscape-phone:gap-x-3 landscape-phone:gap-y-2 lg:max-w-190">
           <JamCard
             setup={setup}
             prompt={jam.prompts[chord] ?? null}
@@ -126,7 +126,7 @@ export function JamPlayerPage() {
       <ScreenKeyboard
         shown={{ keys: [...held], marks }}
         range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
-        sized={laptopKeysPx ?? PHONE_KEYS_PX}
+        sized={keysPx}
         screen="playing"
         onKeyPress={(key) => jam.press(key, null)}
         className="lg:shadow-[0_-1px_0_var(--color-hairline)]"

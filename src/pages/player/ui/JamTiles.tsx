@@ -33,7 +33,8 @@ export function JamTiles({
         'grid gap-2',
         COLUMNS[columns],
         'narrow-phone:grid-cols-3',
-        grows && 'narrow-phone:[&>:nth-last-child(n+4)]:hidden',
+        grows &&
+          'landscape-phone:grid-cols-3 narrow-phone:[&>:nth-last-child(n+4)]:hidden landscape-phone:[&>:nth-last-child(n+4)]:hidden',
       )}
     >
       {bars.map((bar, index) => {
@@ -50,7 +51,7 @@ export function JamTiles({
           >
             <span
               aria-hidden
-              className="max-w-full truncate px-1 text-lg font-bold large-text:text-[6.5vw]"
+              className="max-w-full truncate px-1 low-phone:px-0.5 text-lg low-phone:text-base font-bold large-text:text-[6.5vw]"
             >
               {name}
             </span>

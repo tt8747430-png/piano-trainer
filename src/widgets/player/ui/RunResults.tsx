@@ -87,13 +87,13 @@ export function RunResults({
   )
   const r = 'profile.history.result'
   const acts = (
-    <div className="grid gap-2">
+    <div className="grid gap-2 landscape-phone:flex landscape-phone:*:flex-1">
       {mistakes ? (
         <>
           <Button size="lg" onClick={() => onMistakes(mistakes)}>
             {t(`${r}.mistakes`)}
           </Button>
-          <div className="flex gap-2">
+          <div className="flex gap-2 landscape-phone:flex-2">
             <Button variant="quiet" size="lg" className="flex-1" onClick={() => onRetry(run.tempo)}>
               {t(`${r}.retry`)}
             </Button>

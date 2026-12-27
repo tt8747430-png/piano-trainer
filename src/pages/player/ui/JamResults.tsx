@@ -81,7 +81,7 @@ export function JamResults({
   const tally = jamTally(bars)
   const r = 'account:profile.history.result'
   const acts = (
-    <div className="grid gap-2">
+    <div className="grid gap-2 landscape-phone:grid-cols-2">
       <Button size="lg" onClick={onRetry}>
         {t(`${r}.retry`)}
       </Button>
