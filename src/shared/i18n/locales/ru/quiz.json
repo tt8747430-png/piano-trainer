@@ -312,7 +312,7 @@
       "all": "Все, в мажоре и миноре"
     }
   },
-  "checkTitle": "Проверка: {{title}}",
+  "checkTitle": "Проверка: {{title, midSentence}}",
   "progress": "Вопрос {{n}} из {{total}}",
   "score": "{{correct}} из {{total}}",
   "marked": "«{{title}}» отмечено как выученное.",
