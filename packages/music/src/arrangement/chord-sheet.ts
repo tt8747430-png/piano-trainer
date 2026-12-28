@@ -390,18 +390,35 @@ export const eachChord = (
   bars: section.bars.map((bar) => ({ chords: bar.chords.map(change) })),
 })
 
+function sharedBeats(chords: readonly SheetChord[], total: number): number[] {
+  const written = writtenBeats({ chords })
+  const shares = chords.map(() => CHORD_BEATS.min)
+  const short = (at: number) => ((chords[at]?.beats ?? 0) * total) / written - (shares[at] ?? 0)
+  for (let left = total - shares.length; left > 0; left -= 1) {
+    const shortest = shares.reduce((most, _, at) => (short(at) > short(most) ? at : most), 0)
+    shares[shortest] = (shares[shortest] ?? 0) + 1
+  }
+  return shares
+}
+
 export function relayMeter(sheet: ChordSheet, meter: SheetMeter): ChordSheet {
   const from = beatsPerBar(sheet.meter)
   const to = beatsPerBar(meter)
+  const relaid = (bar: WrittenBar): WrittenBar => {
+    const bars = writtenBeats(bar) / from
+    if (!Number.isInteger(bars)) return bar
+    const beats = sharedBeats(bar.chords, bars * to)
+    return {
+      chords: bar.chords.map((each, at) => ({
+        ...each,
+        beats: clampBeats(beats[at] ?? each.beats),
+      })),
+    }
+  }
   return {
     ...sheet,
     meter,
-    sections: sheet.sections.map((section) =>
-      eachChord(section, (each) => ({
-        ...each,
-        beats: clampBeats(each.beats % from === 0 ? (each.beats / from) * to : each.beats),
-      })),
-    ),
+    sections: sheet.sections.map((section) => ({ ...section, bars: section.bars.map(relaid) })),
   }
 }
 
@@ -535,11 +552,7 @@ export function chartToSheet(chart: Chart, kinds: readonly SectionKind[]): Chord
       const chords = bar.chords.flatMap((each, at): SheetChord[] => {
         const start = at === 0 ? 0 : (starts[at] ?? 0)
         const beats = (starts[at + 1] ?? length) - start
-        const chord: Chord = {
-          root: each.root,
-          quality: each.quality,
-          ...(each.bass ? { bass: each.bass } : {}),
-        }
+        const { beats: _beats, method: _method, look: _look, words: _words, ...chord } = each
         held = chord
         return beats > 0 ? [{ chord, beats: clampBeats(beats) }] : []
       })

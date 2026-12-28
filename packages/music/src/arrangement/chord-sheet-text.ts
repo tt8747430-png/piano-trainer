@@ -59,7 +59,7 @@ export function sheetChart(
   return [heading.title, head, ...sections].join('\n\n') + '\n'
 }
 
-const CHART_HEAD = /^(\S+)\s*·\s*(\d+\/\d+)(?:\s*·\s*(\d+)\s*BPM)?$/i
+const CHART_HEAD = /^([^·]+?)\s*·\s*(\d+\/\d+)(?:\s*·\s*(\d+)\s*BPM)?$/i
 const CHART_TIMES = /\s*[×x]\s*(\d+)$/i
 
 export interface ReadChart {
@@ -206,10 +206,12 @@ function readSection(text: string, bar: number): SheetSection | null {
   }
 }
 
+const SHEET_HEAD = /^(.*?)(?:\s+(\d+\/\d+))?$/
+
 export function textToSheet(text: string): ChordSheet | null {
   const [first = '', ...rest] = text.split(';')
-  const [keyText = '', meterText = ''] = first.trim().split(/\s+/)
-  const key = parseKey(keyText.charAt(0).toUpperCase() + keyText.slice(1))
+  const [, keyText = '', meterText] = SHEET_HEAD.exec(first.trim()) ?? []
+  const key = parseKey(keyText) ?? parseKey(keyText.charAt(0).toUpperCase() + keyText.slice(1))
   if (!key) return null
   const meter = isSheetMeter(meterText) ? meterText : '4/4'
   const bar = beatsPerBar(meter)
