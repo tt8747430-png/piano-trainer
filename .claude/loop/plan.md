@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-site-again] The design-system site walked again
-- Reached: windows done; photographing the site
-- Checklist: Walk the design-system site
-- Steps: Photograph every page (0%); List what looks off (0%); Fix it (0%); Commit and push (0%)
+- Item: [ds-site-rest] The design site's remaining details
+- Reached: ds-site-again closed (4142fb32e); starting with NoteInputKeys
+- Checklist: Finish the design site's details
+- Steps: Fix the toolbar that spills over (0%); Tidy the internal option lists (0%); Look at full pages in Russian (0%); Fix what they show (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-site-again] The design-system site walked again from the start after today's changes: every page, day and night, phone and laptop, its words and its examples
+- [ ] [ds-site-rest] The design site's remaining details: the note toolbar spilling out of its bar, internal names in ScoreMark's `slot` and MusicSign's list, then whole pages (options, related) in Russian
 
 ## Parked
 
