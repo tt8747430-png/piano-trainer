@@ -51,9 +51,9 @@ export function StaffGaps({
     onSpace(spaces, from.moved)
     held.current = { ...from, shown: spaces, moved: true }
   }
-  return tops.map((top) => (
+  return tops.map((top, index) => (
     <div
-      key={top}
+      key={index}
       aria-hidden
       data-slot="staff-gap"
       {...GRIP_HOOK.on()}
