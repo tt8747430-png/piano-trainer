@@ -1,4 +1,4 @@
-import { ToolPage, Choice, PageFailure, Button } from '@piano/ui'
+import { ToolPage, Choice, StatusMessage, Button } from '@piano/ui'
 import { usePlayKey } from '@piano/ui/music'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { ChevronsRight } from 'lucide-react'
@@ -42,11 +42,15 @@ export function VoicingPage() {
   const [round, setRound] = useState(0)
   if (!voicing)
     return (
-      <PageFailure kind="missing">
-        <Link to="/practice/chords/voicings" className="font-semibold text-link">
-          {t('back')}
-        </Link>
-      </PageFailure>
+      <StatusMessage
+        look="screen"
+        kind="missing"
+        action={
+          <Link to="/practice/chords/voicings" className="font-semibold text-link">
+            {t('back')}
+          </Link>
+        }
+      />
     )
   return (
     <Drill

@@ -2,7 +2,7 @@ import { Link, useParams } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useRepertoire } from '@/entities/piece'
 import { PieceInversions } from '@/features/preferences'
-import { PageFailure, Button } from '@piano/ui'
+import { StatusMessage, Button } from '@piano/ui'
 import { ListingView } from './ListingView'
 import { PieceView } from './PieceView'
 
@@ -13,11 +13,15 @@ export function PiecePage() {
   const entry = pieceId === undefined ? undefined : pieces.entry(pieceId)
   if (!entry) {
     return (
-      <PageFailure kind="missing">
-        <Button size="large" render={<Link to="/songs" />}>
-          {t('notFound.toSongs')}
-        </Button>
-      </PageFailure>
+      <StatusMessage
+        look="screen"
+        kind="missing"
+        action={
+          <Button size="large" render={<Link to="/songs" />}>
+            {t('notFound.toSongs')}
+          </Button>
+        }
+      />
     )
   }
   return entry.kind === 'listing' ? (

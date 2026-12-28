@@ -3,7 +3,7 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { PageFailure } from './PageFailure'
+import { StatusMessage } from './StatusMessage'
 import { Button } from './Button'
 
 await allLocalesReady()
@@ -15,9 +15,7 @@ afterEach(() => page.viewport(innerWidth, innerHeight))
 it('fits between the top bar and the tab bar on a phone turned on its side', async () => {
   await page.viewport(844, 390)
   const { container } = await render(
-    <PageFailure kind="missing">
-      <Button>Songs</Button>
-    </PageFailure>,
+    <StatusMessage look="screen" kind="missing" action={<Button>Songs</Button>} />,
   )
   await expect.element(page.getByRole('button', { name: 'Songs' })).toBeVisible()
   expect(container.getBoundingClientRect().height).toBeLessThanOrEqual(ROOM_BETWEEN_THE_BARS)

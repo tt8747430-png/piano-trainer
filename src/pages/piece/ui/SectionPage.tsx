@@ -5,7 +5,7 @@ import { PieceInversions } from '@/features/preferences'
 import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
-import { ScreenHeader, Toolbar, PageFailure, Button, PlayButton } from '@piano/ui'
+import { ScreenHeader, Toolbar, StatusMessage, Button, PlayButton } from '@piano/ui'
 import { sectionIndex } from '../model/song-progress'
 import { useSongLessons } from '../model/use-song-lessons'
 import { SectionCard } from './SectionCard'
@@ -56,11 +56,15 @@ export function SectionPage() {
   const index = piece && section !== undefined ? sectionIndex(piece, section) : null
   if (!piece || index === null) {
     return (
-      <PageFailure kind="missing">
-        <Button size="large" render={<Link to="/songs" />}>
-          {t('notFound.toSongs')}
-        </Button>
-      </PageFailure>
+      <StatusMessage
+        look="screen"
+        kind="missing"
+        action={
+          <Button size="large" render={<Link to="/songs" />}>
+            {t('notFound.toSongs')}
+          </Button>
+        }
+      />
     )
   }
   return (

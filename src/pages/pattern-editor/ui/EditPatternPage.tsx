@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePattern, usePatternEditing } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
-import { PageFailure, Button } from '@piano/ui'
+import { StatusMessage, Button } from '@piano/ui'
 import { PatternEditor } from './PatternEditor'
 
 function Editing({ patternId }: { patternId: string }) {
@@ -15,11 +15,15 @@ function Editing({ patternId }: { patternId: string }) {
   const [pattern] = useState(editable ? now : undefined)
   if (!pattern) {
     return (
-      <PageFailure kind="missing">
-        <Button size="large" render={<Link to="/practice/accompaniment" />}>
-          {t('common:notFound.toAccompaniment')}
-        </Button>
-      </PageFailure>
+      <StatusMessage
+        look="screen"
+        kind="missing"
+        action={
+          <Button size="large" render={<Link to="/practice/accompaniment" />}>
+            {t('common:notFound.toAccompaniment')}
+          </Button>
+        }
+      />
     )
   }
   return (

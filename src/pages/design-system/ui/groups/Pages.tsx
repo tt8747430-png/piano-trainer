@@ -1,4 +1,4 @@
-import { PageSection, PageFailure, ScreenHeader, SearchBox, ToolPage, Button } from '@piano/ui'
+import { PageSection, ScreenHeader, SearchBox, ToolPage, Button } from '@piano/ui'
 import { Plus, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
@@ -58,23 +58,6 @@ export function Pages() {
             </ToolPage>
           )}
         </Live>
-      </Specimen>
-      <Specimen name="PageFailure">
-        <Show wide>
-          <PageFailure kind="missing">
-            <Button size="large">{t('words.songs')}</Button>
-          </PageFailure>
-        </Show>
-        <Show wide title={t('shows.failedToLoad')}>
-          <PageFailure kind="failed">
-            <Button size="large">{t('words.retry')}</Button>
-          </PageFailure>
-        </Show>
-        <Show wide title={t('shows.noConnection')}>
-          <PageFailure kind="offline">
-            <Button size="large">{t('words.retry')}</Button>
-          </PageFailure>
-        </Show>
       </Specimen>
     </>
   )

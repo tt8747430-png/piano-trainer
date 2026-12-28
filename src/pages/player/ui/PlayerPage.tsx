@@ -1,4 +1,4 @@
-import { Group, PageFailure, Button } from '@piano/ui'
+import { Group, StatusMessage, Button } from '@piano/ui'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
 import { Highlighter } from 'lucide-react'
@@ -437,11 +437,15 @@ export function PlayerPage() {
   }, [main, music, flow])
   if (!piece) {
     return (
-      <PageFailure kind="missing">
-        <Button size="large" render={<Link to="/songs" />}>
-          {t('notFound.toSongs')}
-        </Button>
-      </PageFailure>
+      <StatusMessage
+        look="screen"
+        kind="missing"
+        action={
+          <Button size="large" render={<Link to="/songs" />}>
+            {t('notFound.toSongs')}
+          </Button>
+        }
+      />
     )
   }
   const shownFlow = isDegreePiece(piece) ? '' : flowOf(piece).id

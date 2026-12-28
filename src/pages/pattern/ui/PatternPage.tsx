@@ -32,7 +32,7 @@ import {
   Row,
   sayUndo,
   ScreenHeader,
-  PageFailure,
+  StatusMessage,
   FavouriteButton,
   Button,
 } from '@piano/ui'
@@ -258,11 +258,15 @@ export function PatternPage() {
   return pattern ? (
     <PatternView key={pattern.id} pattern={pattern} />
   ) : (
-    <PageFailure kind="missing">
-      <Button size="large" render={<Link to="/practice/accompaniment" />}>
-        {t('notFound.toAccompaniment')}
-      </Button>
-    </PageFailure>
+    <StatusMessage
+      look="screen"
+      kind="missing"
+      action={
+        <Button size="large" render={<Link to="/practice/accompaniment" />}>
+          {t('notFound.toAccompaniment')}
+        </Button>
+      }
+    />
   )
 }
 

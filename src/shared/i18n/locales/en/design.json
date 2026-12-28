@@ -174,7 +174,6 @@
     "ScreenHeader": "A page’s title, with the way back, its tools and how much it holds.",
     "PageSection": "A titled part of a long page that links can lead to.",
     "ToolPage": "The layout of a practice tool, such as the metronome.",
-    "PageFailure": "Fills the page when it doesn’t exist, can’t be shown or needs the internet.",
     "CodeBlock": "Code with a button to copy it.",
     "ExampleFrame": "An example above its code.",
     "ControlRow": "A label with its control at the end of the row.",
@@ -255,7 +254,7 @@
     "PracticeLibrary": "Exercises, patterns or progressions to search, sort and open.",
     "DraftScreen": "The page a lesson or course is edited on.",
     "DraftPublishScreen": "Publishes a lesson or course, and brings back earlier versions.",
-    "StatusMessage": "Stands in place of content: nothing here yet, no match, loading, offline or an error, with the way on.",
+    "StatusMessage": "Stands in place of content: nothing here yet, no match, loading, offline or an error, with the way on. On a whole screen, in a list or as one line.",
     "Field": "The frame around one control: a label above it, a note or an error below it. A text box is built in. A picker, a stepper, a switch or a choice goes inside.",
     "IconTile": "The coloured square at the start of a row: an icon, a number or a sign, in four sizes.",
     "StatusDot": "A small mark of how something stands: at rest, busy, good, needing attention or failed.",
@@ -568,7 +567,8 @@
       "grid": "As a grid of chords",
       "lyrics": "With the chords over the words",
       "diagrams": "As chord diagrams"
-    }
+    },
+    "wholeScreen": "Whole screen"
   },
   "paletteNote": "Nine families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
   "rolesNote": "Each role has one job. A screen uses a role, never a palette colour.",

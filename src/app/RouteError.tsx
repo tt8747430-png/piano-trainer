@@ -1,5 +1,5 @@
 import { useUp, useReportError } from '@piano/ui/lib'
-import { Button, PageFailure } from '@piano/ui'
+import { Button, StatusMessage } from '@piano/ui'
 import { useLocation, type ErrorComponentProps } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,13 +21,19 @@ export function RouteError({ error, reload = openNewest }: RouteErrorProps) {
   const back = useUp()
   const online = navigator.onLine
   return (
-    <PageFailure kind={online ? 'failed' : 'offline'}>
-      <Button size="large" tone="outline" onClick={back}>
-        {t('back')}
-      </Button>
-      <Button size="large" onClick={reload}>
-        {online ? t('errors.reload') : t('errors.retry')}
-      </Button>
-    </PageFailure>
+    <StatusMessage
+      look="screen"
+      kind={online ? 'failed' : 'offline'}
+      action={
+        <>
+          <Button size="large" tone="outline" onClick={back}>
+            {t('back')}
+          </Button>
+          <Button size="large" onClick={reload}>
+            {online ? t('errors.reload') : t('errors.retry')}
+          </Button>
+        </>
+      }
+    />
   )
 }

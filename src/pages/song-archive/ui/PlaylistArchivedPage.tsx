@@ -3,7 +3,7 @@ import { RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { playlistArchive, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import { useLibraryActs } from '@/features/manage-items'
-import { PageFailure, Button } from '@piano/ui'
+import { StatusMessage, Button } from '@piano/ui'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
@@ -16,11 +16,15 @@ export function PlaylistArchivedPage() {
   const playlist = layout.playlists.find((each) => each.id === playlistId)
   if (!playlist)
     return (
-      <PageFailure kind="missing">
-        <Button size="large" render={<Link to="/songs" />}>
-          {t('title')}
-        </Button>
-      </PageFailure>
+      <StatusMessage
+        look="screen"
+        kind="missing"
+        action={
+          <Button size="large" render={<Link to="/songs" />}>
+            {t('title')}
+          </Button>
+        }
+      />
     )
   const songs = playlistArchive(layout, playlist.id)
   const items: ShelfItem[] = songs.map((entry) => ({

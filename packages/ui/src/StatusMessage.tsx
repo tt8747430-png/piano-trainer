@@ -9,9 +9,13 @@ import {
   WifiOff,
   type LucideIcon,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
+import { useEmbeddedPage } from './lib/embedded-page'
+import { useRouteShell } from './route-shell'
+import { ScreenHeader } from './ScreenHeader'
+import { usePageHeading } from './use-page-heading'
 import { Button } from './Button'
 import { PAINT } from './paint'
 
@@ -55,11 +59,11 @@ function StatusKeys({ look, children }: { look: string; children: ReactNode }) {
 }
 
 type Said =
-  | { readonly kind?: 'empty' | 'no-match' | 'missing' | 'locked'; readonly title: string }
-  | { readonly kind: 'loading' | 'offline' | 'failed'; readonly title?: string | undefined }
+  | { readonly kind?: keyof typeof LOOKS; readonly title: string }
+  | { readonly kind: 'loading' | 'offline' | 'failed'; readonly title?: undefined }
 
-type PageProps = Said & {
-  look?: 'page'
+type BlockProps = Said & {
+  look?: undefined
   icon?: LucideIcon | undefined
   description?: string | undefined
   onRetry?: (() => void) | undefined
@@ -73,8 +77,57 @@ interface LineProps {
   readonly className?: string | undefined
 }
 
-export const StatusMessage = (props: PageProps | LineProps) =>
-  props.look === 'line' ? <StatusLine {...props} /> : <StatusPage {...props} />
+const SCREENS = {
+  missing: { title: 'notFound.title', line: 'notFound.line' },
+  failed: { title: 'errors.title', line: 'errors.failed' },
+  offline: { title: 'errors.offlineTitle', line: 'errors.offline' },
+} as const
+
+interface ScreenProps {
+  readonly look: 'screen'
+  readonly kind: keyof typeof SCREENS
+  readonly action: ReactNode
+}
+
+export function StatusMessage(props: BlockProps | LineProps | ScreenProps) {
+  if (props.look === 'line') return <StatusLine {...props} />
+  if (props.look === 'screen') return <StatusScreen {...props} />
+  return <StatusBlock {...props} />
+}
+
+function StatusScreen({ kind, action }: ScreenProps) {
+  const { t } = useTranslation('common')
+  const name = t(SCREENS[kind].title)
+  const shell = useRouteShell()
+  const embedded = useEmbeddedPage()
+  const heading = usePageHeading<HTMLHeadingElement>(name)
+  useEffect(() => {
+    if (!shell) return
+    shell.showing(true)
+    return () => shell.showing(false)
+  }, [shell])
+  return (
+    <>
+      {shell ? (
+        <ScreenHeader title={name} titleStyle="on-page" tools={shell.tools} />
+      ) : (
+        <h1 {...heading} className="sr-only">
+          {name}
+        </h1>
+      )}
+      <div
+        className={cn(
+          'flex flex-1 flex-col items-center justify-center',
+          shell
+            ? '-mb-6 min-h-[calc(100dvh-env(safe-area-inset-top)-9.5rem)] lg:-mb-12 lg:min-h-[calc(100dvh-3.5rem)]'
+            : !embedded && 'min-h-[calc(100dvh-10rem)]',
+        )}
+      >
+        <StatusBlock kind={kind} title={name} description={t(SCREENS[kind].line)} action={action} />
+      </div>
+    </>
+  )
+}
 
 function StatusLine({ title, id, className }: LineProps) {
   return (
@@ -93,7 +146,7 @@ function StatusLine({ title, id, className }: LineProps) {
   )
 }
 
-function StatusPage({ kind = 'empty', icon, title, description, onRetry, action }: PageProps) {
+function StatusBlock({ kind = 'empty', icon, title, description, onRetry, action }: BlockProps) {
   const { t } = useTranslation('common')
   const Icon = icon ?? LOOKS[kind].icon
   const words =

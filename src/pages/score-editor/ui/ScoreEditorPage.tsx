@@ -25,7 +25,7 @@ import {
 } from '@/features/edit-score'
 import { OPEN_PUBLISH } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { StatusMessage, PageFailure, Button } from '@piano/ui'
+import { StatusMessage, Button } from '@piano/ui'
 import { ScoreEditor } from './ScoreEditor'
 import { EditorGate } from './EditorGate'
 
@@ -38,11 +38,15 @@ function Editing({ id }: { id: string }) {
   const gone = useSong(id) === undefined && target?.kind === 'song'
   if (!target || gone)
     return (
-      <PageFailure kind="missing">
-        <Button size="large" render={<Link to="/songs" />}>
-          {t('notFound.toSongs')}
-        </Button>
-      </PageFailure>
+      <StatusMessage
+        look="screen"
+        kind="missing"
+        action={
+          <Button size="large" render={<Link to="/songs" />}>
+            {t('notFound.toSongs')}
+          </Button>
+        }
+      />
     )
   return <ScoreEditor target={target} opening={opening} />
 }

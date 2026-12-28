@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { factsOf, useRepertoire } from '@/entities/piece'
 import { isTakeId, selectTake, useTakes, useTakesStoreApi, type Take } from '@/entities/take'
 import { deleteTake } from '@/features/manage-items'
-import { Group, PlayButton, Row, sayUndo, ScreenHeader, PageFailure, Button } from '@piano/ui'
+import { Group, PlayButton, Row, sayUndo, ScreenHeader, StatusMessage, Button } from '@piano/ui'
 import {
   wholeTake,
   type KeptBars,
@@ -108,13 +108,17 @@ export function TakePage() {
   return take ? (
     <TakeView key={take.id} take={take} />
   ) : (
-    <PageFailure kind="missing">
-      <Button
-        size="large"
-        render={<Link to="/edit/$pieceId" params={{ pieceId }} search={{ takes: true }} />}
-      >
-        {t('notFound.toTakes')}
-      </Button>
-    </PageFailure>
+    <StatusMessage
+      look="screen"
+      kind="missing"
+      action={
+        <Button
+          size="large"
+          render={<Link to="/edit/$pieceId" params={{ pieceId }} search={{ takes: true }} />}
+        >
+          {t('notFound.toTakes')}
+        </Button>
+      }
+    />
   )
 }
