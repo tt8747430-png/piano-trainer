@@ -110,11 +110,7 @@ export function OctaveGrid({
                 className={cn(
                   'flex min-w-0 flex-1 items-center justify-center font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 select-none focus-visible:-outline-offset-3',
                   spellings.length === 1 ? 'text-base' : columns === 4 ? 'text-sm' : 'text-xs',
-                  on
-                    ? 'bg-chosen text-chosen-foreground shadow-[inset_0_0_0_2px_var(--chosen-edge)]'
-                    : black
-                      ? 'hover:bg-paper/15'
-                      : 'hover:bg-ink/8',
+                  on ? 'chosen-look' : black ? 'hover:bg-paper/15' : 'hover:bg-ink/8',
                 )}
               >
                 {nameOf(spelled)}

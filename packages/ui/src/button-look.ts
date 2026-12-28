@@ -32,8 +32,7 @@ const RESTING: Record<ButtonPlace, ButtonTone> = {
 
 const LIP_ROOM = 'pb-0.75'
 
-export const CHOSEN =
-  'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset hover:bg-chosen active:bg-chosen aria-expanded:bg-chosen'
+export const CHOSEN = 'chosen-look hover:bg-chosen active:bg-chosen aria-expanded:bg-chosen'
 
 const BARE_IN_PHONE_SCREEN_BAR =
   'large-text:in-screen-bar:text-[4.5vw] max-lg:in-screen-bar:border-transparent max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:[--lip:transparent]'

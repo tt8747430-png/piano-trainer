@@ -113,9 +113,7 @@ export function VersionHistory({
                     onClick={() => setChosenAt(moment.at)}
                     className={cn(
                       'flex w-full cursor-pointer flex-col gap-1.5 border-b border-border px-4 py-3 text-left transition-colors duration-quick hover:duration-0 ease-out',
-                      on
-                        ? 'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
-                        : 'hover:bg-muted',
+                      on ? 'chosen-look' : 'hover:bg-muted',
                     )}
                   >
                     <span className="flex items-baseline gap-2">

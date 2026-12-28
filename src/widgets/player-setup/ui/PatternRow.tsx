@@ -30,7 +30,7 @@ export function PatternRow({
     <Row
       {...CHOSEN_HOOK.when(chosen)}
       aria-pressed={chosen}
-      className="aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset"
+      className="aria-pressed:chosen-look"
       reason={need ?? undefined}
       lead={<PatternThumb pattern={pattern} />}
       title={item.name}

@@ -376,7 +376,7 @@ const CATEGORY_SIGN: Record<
   text: { sign: 'Aa', face: 'sans' },
 }
 
-const MARK = 'absolute inset-0 rounded-inner bg-chosen ring-2 ring-chosen-edge ring-inset'
+const MARK = 'absolute inset-0 rounded-inner chosen-look'
 
 const FACE = {
   music: 'font-music text-[1.375rem]',
@@ -753,7 +753,7 @@ export function NotationsZone({
               onClick={() => setPopovers(Icon === Keyboard)}
               className={cn(
                 COARSE_REACH,
-                'relative grid cursor-pointer place-items-center text-muted-foreground transition-colors duration-quick ease-out hover:bg-muted hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset',
+                'relative grid cursor-pointer place-items-center text-muted-foreground transition-colors duration-quick ease-out hover:bg-muted hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 aria-pressed:chosen-look',
               )}
             >
               <Icon aria-hidden className="size-5" />
@@ -809,7 +809,7 @@ export function NotationsZone({
                     className={cn(
                       ZONE_KEY,
                       STARTS_GROUP.includes(each) && 'line-t',
-                      'aria-selected:bg-chosen aria-selected:text-chosen-foreground aria-selected:ring-2 aria-selected:ring-chosen-edge aria-selected:ring-inset',
+                      'aria-selected:chosen-look',
                     )}
                   >
                     <span aria-hidden className={cn(FACE[face], ZONE_FACE)}>

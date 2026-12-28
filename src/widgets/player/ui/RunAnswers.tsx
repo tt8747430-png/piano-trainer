@@ -89,9 +89,7 @@ function AnswerStrip({
               onClick={() => onSelect(index)}
               className={cn(
                 'relative flex shrink-0 flex-col items-center rounded-control focus-visible:-outline-offset-2',
-                chosen
-                  ? 'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
-                  : 'hover:bg-muted',
+                chosen ? 'chosen-look' : 'hover:bg-muted',
               )}
             >
               <svg

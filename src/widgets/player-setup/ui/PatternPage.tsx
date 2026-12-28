@@ -147,7 +147,7 @@ export function PatternPage({
           <Row
             {...CHOSEN_HOOK.when(value === 'chart')}
             aria-pressed={value === 'chart'}
-            className="aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset"
+            className="aria-pressed:chosen-look"
             title={t('player:fromChart')}
             onClick={() => choose('chart')}
           />

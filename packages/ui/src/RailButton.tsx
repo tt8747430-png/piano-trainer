@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { cn } from './lib/cn'
 
 const RAIL_BUTTON =
-  'mx-1 flex h-15 min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 data-active:bg-chosen data-active:text-chosen-foreground data-active:ring-2 data-active:ring-chosen-edge data-active:ring-inset'
+  'mx-1 flex h-15 min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 data-active:chosen-look'
 
 function RailFace({
   label,

@@ -413,9 +413,7 @@ function PhoneModes(props: Parameters<typeof useModeTabs>[0]) {
             onClick={onClick}
             className={cn(
               'flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-inner text-sm text-foreground large-text:min-w-0 large-text:gap-1 large-text:text-[4.5vw] aria-disabled:cursor-default aria-disabled:opacity-50',
-              chosen
-                ? 'bg-chosen font-semibold text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
-                : 'font-medium',
+              chosen ? 'chosen-look font-semibold' : 'font-medium',
             )}
           >
             <Icon aria-hidden className="size-5" strokeWidth={2} />

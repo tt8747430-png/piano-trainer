@@ -486,6 +486,9 @@
   grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
 }
 @custom-variant chosen (&:is([aria-pressed='true'], [aria-checked='true'], [data-checked], [aria-current='page'], [aria-selected='true'], [data-status='active'], [data-active]));
+@utility chosen-look {
+  @apply bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset;
+}
 @utility choice {
   transition-property: color, background-color, border-color;
   transition-duration: var(--duration-quick);
