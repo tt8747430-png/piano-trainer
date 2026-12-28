@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ContentKind } from '@/shared/api/content'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { say, type DeleteConfirm } from '@piano/ui'
+import { confirm, say } from '@piano/ui'
 
 export function useContentRemoval({
   kind,
@@ -16,7 +16,7 @@ export function useContentRemoval({
   title: string
   enabled: boolean
   onDeleted: () => void
-}): { readonly confirm: DeleteConfirm; readonly onDelete: () => void } {
+}): () => Promise<void> {
   const { t } = useTranslation('editor')
   const editing = useContentEditing()
   const [published, setPublished] = useState(false)
@@ -30,20 +30,20 @@ export function useContentRemoval({
       current = false
     }
   }, [editing, kind, id, enabled])
-  return {
-    confirm: {
+  return async () => {
+    const yes = await confirm({
       title: t('remove.deleteTitle', { title }),
       body: t('remove.deleteBody'),
-      typed: published ? title : undefined,
-    },
-    onDelete: () =>
-      void editing.remove(kind, id).then((result) => {
-        if (!result.ok)
-          return say(
-            t(result.reason === 'offline' ? 'original.actionOffline' : 'original.actionFailed'),
-          )
-        say(t('remove.deleted'))
-        onDeleted()
-      }),
+      action: t('remove.delete'),
+      ...(published ? { typed: title } : {}),
+    })
+    if (!yes) return
+    const result = await editing.remove(kind, id)
+    if (!result.ok) {
+      say(t(result.reason === 'offline' ? 'original.actionOffline' : 'original.actionFailed'))
+      return
+    }
+    say(t('remove.deleted'))
+    onDeleted()
   }
 }

@@ -11,7 +11,6 @@ import { PlayerSettings } from './groups/PlayerSettings'
 import { Lessons } from './groups/Lessons'
 import { Songs } from './groups/Songs'
 import { Pages } from './groups/Pages'
-import { Settings } from './groups/Settings'
 import { Chords } from './groups/Chords'
 import { Pickers } from './groups/Pickers'
 import { Scores } from './groups/Scores'
@@ -47,7 +46,6 @@ const SPECIMENS: Readonly<Record<GroupId, () => JSX.Element>> = {
   signs: Signs,
   bars: Bars,
   pages: Pages,
-  settings: Settings,
   blocks: Blocks,
   playing: Playing,
   songs: Songs,

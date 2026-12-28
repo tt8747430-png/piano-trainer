@@ -1,4 +1,4 @@
-import { Avatar, StatusMessage, Choice, ConfirmDialog, Group, SearchField, Button } from '@piano/ui'
+import { Avatar, StatusMessage, Choice, confirm, Group, SearchField, Button } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
@@ -29,14 +29,21 @@ export function AccountsTab() {
   const load = useCallback(() => admin.accounts(asked), [admin, asked])
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin, name: asked })
   const { problem, after } = useChangeProblem(reload)
-  const [demoting, setDemoting] = useState<{ account: AdminAccount; role: AccountRole } | null>(
-    null,
-  )
   const setRole = (account: AdminAccount, role: AccountRole) =>
     void admin.setRole(account.id, role).then(after)
-  const choose = (account: AdminAccount, role: AccountRole) => {
-    if (account.role === 'admin' && role !== 'admin') setDemoting({ account, role })
-    else setRole(account, role)
+  const choose = async (account: AdminAccount, role: AccountRole) => {
+    const demotes = account.role === 'admin' && role !== 'admin'
+    const yes =
+      !demotes ||
+      (await confirm({
+        title: t('accounts.demoteTitle'),
+        body: t('accounts.demoteBody', {
+          name: nameOf(account),
+          role: t(`accounts.roles.${role}`),
+        }),
+        action: t('accounts.demote'),
+      }))
+    if (yes) setRole(account, role)
   }
   return (
     <div className="flex flex-col gap-3">
@@ -90,7 +97,7 @@ export function AccountsTab() {
                       value: role,
                       label: t(`accounts.roles.${role}`),
                     }))}
-                    onChange={(role) => choose(account, role)}
+                    onChange={(role) => void choose(account, role)}
                   />
                 </div>
               ))}
@@ -98,22 +105,6 @@ export function AccountsTab() {
           )
         }
       </LoadedState>
-      <ConfirmDialog
-        open={demoting !== null}
-        onOpenChange={(open) => {
-          if (!open) setDemoting(null)
-        }}
-        title={t('accounts.demoteTitle')}
-        body={t('accounts.demoteBody', {
-          name: demoting ? nameOf(demoting.account) : '',
-          role: demoting ? t(`accounts.roles.${demoting.role}`) : '',
-        })}
-        action={t('accounts.demote')}
-        onConfirm={() => {
-          if (demoting) setRole(demoting.account, demoting.role)
-          setDemoting(null)
-        }}
-      />
     </div>
   )
 }

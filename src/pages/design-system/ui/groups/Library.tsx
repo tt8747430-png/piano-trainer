@@ -10,7 +10,7 @@ import {
   PublishDraftButton,
   useLessonDraft,
 } from '@/features/edit-score'
-import { DeletePlaylistDialog, MoveSheet, NewPlaylistSheet } from '@/features/manage-items'
+import { MoveSheet } from '@/features/manage-items'
 import {} from '@/features/progress'
 import { PublicLibraryForm, SharePlaylistSheet } from '@/features/share'
 import { ReportDialog, SongTable, PracticeLibrary } from '@/widgets/collection'
@@ -37,7 +37,6 @@ const PUBLISHED: Draft = written({ ...DRAFT, drafted: false }, 'published')
 type Sorting = NonNullable<ComponentProps<typeof SongTable>['sorting']>
 const SORTED: Pick<Sorting, 'sort' | 'direction'> = { sort: 'title', direction: 'ascending' }
 const MOVING = { songs: [], playlists: [] }
-const NEW = { kind: 'new', parent: null } as const
 const SHARED = { playlistKey: 'example', name: '', picture: 'piano', paint: 'sky', songs: [] }
 type Publishing = ComponentProps<typeof PublicLibraryForm>['publishing']
 
@@ -148,18 +147,6 @@ export function Library() {
           />
         </Show>
       </Specimen>
-      <Specimen name="NewPlaylistSheet">
-        <Live start={false}>
-          {(open: boolean, set) => (
-            <>
-              <Button tone="outline" onClick={() => set(true)}>
-                {t('words.open')}
-              </Button>
-              <NewPlaylistSheet target={open ? NEW : null} onOpenChange={set} />
-            </>
-          )}
-        </Live>
-      </Specimen>
       <Specimen name="MoveSheet">
         <Live start={false}>
           {(open: boolean, set) => (
@@ -168,31 +155,6 @@ export function Library() {
                 {t('words.open')}
               </Button>
               <MoveSheet moving={open ? MOVING : null} what={t('words.song')} onOpenChange={set} />
-            </>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="DeletePlaylistDialog">
-        <Live start={false}>
-          {(open: boolean, set) => (
-            <>
-              <Button tone="outline" onClick={() => set(true)}>
-                {t('words.open')}
-              </Button>
-              <DeletePlaylistDialog
-                playlist={
-                  open
-                    ? {
-                        id: 'example',
-                        name: t('words.songs'),
-                        look: { picture: 'piano', paint: 'sky' },
-                        parent: null,
-                        items: [],
-                      }
-                    : null
-                }
-                onOpenChange={set}
-              />
             </>
           )}
         </Live>

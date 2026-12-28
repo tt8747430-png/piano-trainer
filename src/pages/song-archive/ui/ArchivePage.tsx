@@ -1,14 +1,8 @@
 import { RotateCcw, Trash2 } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  useCollections,
-  useLibraryLayout,
-  type ShelvedEntry,
-  type ShelvedPlaylist,
-} from '@/entities/library'
+import { useCollections, useLibraryLayout, type ShelvedEntry } from '@/entities/library'
 import { useSongsRepository, type PieceId } from '@/entities/piece'
-import { DeletePlaylistDialog, useLibraryActs } from '@/features/manage-items'
+import { useDeletePlaylist, useLibraryActs } from '@/features/manage-items'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
@@ -25,7 +19,7 @@ export function ArchivePage() {
     entry.kind === 'song'
       ? songs.editing(entry.id) !== undefined
       : collections.editing(entry.playlist.id) !== undefined
-  const [deletingPlaylist, setDeletingPlaylist] = useState<ShelvedPlaylist | null>(null)
+  const deletePlaylist = useDeletePlaylist()
   const restore = (entry: ShelvedEntry) =>
     entry.kind === 'song' ? acts.restore([entry.id]) : acts.restorePlaylist(entry.playlist)
   const items: ShelfItem[] = archive.map((entry) => ({
@@ -49,7 +43,7 @@ export function ArchivePage() {
               onSelect: () =>
                 entry.kind === 'song'
                   ? acts.trash([entry.id])
-                  : setDeletingPlaylist(entry.playlist),
+                  : void deletePlaylist(entry.playlist),
             },
           ]
         : []),
@@ -59,50 +53,44 @@ export function ArchivePage() {
   const entriesOf = (keys: readonly string[]) =>
     archive.filter((entry) => keys.includes(keyOf(entry)))
   return (
-    <>
-      <ShelfList
-        title={t('archive.title')}
-        when={t('table.archived')}
-        search={t('archive.search')}
-        items={items}
-        count={t('shelf.itemCount', { count: items.length })}
-        empty={<ArchiveEmpty />}
-        acts={{
-          restoreIcon: RotateCcw,
-          restore: (keys) => {
-            const chosen = entriesOf(keys)
-            const songs = chosen.flatMap((entry): PieceId[] =>
-              entry.kind === 'song' ? [entry.id] : [],
-            )
-            if (songs.length > 0) acts.restore(songs)
-            for (const entry of chosen)
-              if (entry.kind === 'playlist') acts.restorePlaylist(entry.playlist)
-          },
-          ...(archive.some(deletable)
-            ? {
-                loss: {
-                  label: t('shelf.toTrash'),
-                  allLabel: t('shelf.toTrashAll'),
-                  icon: Trash2,
-                  can: (keys) => {
-                    const chosen = entriesOf(keys)
-                    return chosen.length > 0 && chosen.every(deletable)
-                  },
-                  run: (keys, done) => {
-                    acts.trash(
-                      entriesOf(keys).flatMap((entry) => (entry.kind === 'song' ? [entry.id] : [])),
-                    )
-                    done()
-                  },
+    <ShelfList
+      title={t('archive.title')}
+      when={t('table.archived')}
+      search={t('archive.search')}
+      items={items}
+      count={t('shelf.itemCount', { count: items.length })}
+      empty={<ArchiveEmpty />}
+      acts={{
+        restoreIcon: RotateCcw,
+        restore: (keys) => {
+          const chosen = entriesOf(keys)
+          const songs = chosen.flatMap((entry): PieceId[] =>
+            entry.kind === 'song' ? [entry.id] : [],
+          )
+          if (songs.length > 0) acts.restore(songs)
+          for (const entry of chosen)
+            if (entry.kind === 'playlist') acts.restorePlaylist(entry.playlist)
+        },
+        ...(archive.some(deletable)
+          ? {
+              loss: {
+                label: t('shelf.toTrash'),
+                allLabel: t('shelf.toTrashAll'),
+                icon: Trash2,
+                can: (keys) => {
+                  const chosen = entriesOf(keys)
+                  return chosen.length > 0 && chosen.every(deletable)
                 },
-              }
-            : {}),
-        }}
-      />
-      <DeletePlaylistDialog
-        playlist={deletingPlaylist}
-        onOpenChange={(open) => (open ? undefined : setDeletingPlaylist(null))}
-      />
-    </>
+                run: (keys, done) => {
+                  acts.trash(
+                    entriesOf(keys).flatMap((entry) => (entry.kind === 'song' ? [entry.id] : [])),
+                  )
+                  done()
+                },
+              },
+            }
+          : {}),
+      }}
+    />
   )
 }

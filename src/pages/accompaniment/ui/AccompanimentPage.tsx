@@ -3,7 +3,7 @@ import { Music4, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { BackButton, Button } from '@piano/ui'
 import { PatternTile } from '@/widgets/score-view'
-import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
+import { PracticeLibrary, useArrangeMode, NewInLibrary } from '@/widgets/collection'
 import { useAccompanimentLibrary, type LibraryItem } from '@/features/manage-items'
 
 export function AccompanimentPage() {
@@ -18,14 +18,14 @@ export function AccompanimentPage() {
   })
   const { editing, edit } = useArrangeMode()
   const navigate = useNavigate()
-  const creating = useLibraryNew('accompaniment', [
+  const creates = [
     {
       key: 'pattern',
       label: t('patterns.new'),
       icon: Music4,
       onSelect: () => void navigate({ to: '/practice/accompaniment/patterns/new' }),
     },
-  ])
+  ]
   return (
     <div className="flex flex-col gap-4 pb-4">
       <PracticeLibrary
@@ -34,7 +34,7 @@ export function AccompanimentPage() {
           title: t('pages.accompaniment'),
           back: <BackButton />,
           edit,
-          more: creating.menu,
+          more: <NewInLibrary kind="accompaniment" actions={creates} />,
         }}
         kind="accompaniment"
         view={view}
@@ -65,7 +65,6 @@ export function AccompanimentPage() {
         screen={t('pages.accompaniment')}
         editing={editing}
       />
-      {editing ? null : creating.sheet}
     </div>
   )
 }

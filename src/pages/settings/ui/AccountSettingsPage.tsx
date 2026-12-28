@@ -3,7 +3,7 @@ import { useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { authProblem, useAccount, useLearnerProfile, useLearnerView } from '@/shared/lib/account'
-import { Avatar, ConfirmDialog, Group, Row, say } from '@piano/ui'
+import { Avatar, ConfirmDialog, confirm, Group, Row, say } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { DELETE_CLOSED, deleteAccountMachine } from '../model/delete-account-machine'
 import { Guest } from './Guest'
@@ -93,18 +93,21 @@ function EditorialAccess() {
 function SignOut() {
   const { t } = useTranslation('settings')
   const { auth } = useAccount()
-  const [open, setOpen] = useState(false)
+  const askToSignOut = async () => {
+    const yes = await confirm({
+      title: t('accountPage.signOutTitle'),
+      body: t('accountPage.signOutInfo'),
+      action: t('accountPage.signOut'),
+      cancel: t('accountPage.signOutCancel'),
+    })
+    if (yes) void auth.signOut()
+  }
   return (
     <Group tone="destructive" className="mt-0">
-      <Row tone="destructive" title={t('accountPage.signOut')} onClick={() => setOpen(true)} />
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={t('accountPage.signOutTitle')}
-        body={t('accountPage.signOutInfo')}
-        action={t('accountPage.signOut')}
-        cancel={t('accountPage.signOutCancel')}
-        onConfirm={() => void auth.signOut()}
+      <Row
+        tone="destructive"
+        title={t('accountPage.signOut')}
+        onClick={() => void askToSignOut()}
       />
     </Group>
   )

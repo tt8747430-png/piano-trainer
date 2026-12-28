@@ -28,7 +28,7 @@ import {
   Row,
 } from '@piano/ui'
 import type { Moving } from '../move-to'
-import { NewPlaylistSheet } from './NewPlaylistSheet'
+import { useNewPlaylist } from '../model/use-new-playlist'
 import { useLibraryActs } from './use-library-acts'
 
 type Place = CollectionId | null
@@ -55,7 +55,7 @@ export function MoveSheet({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation('songs')
-  const [making, setMaking] = useState<Moving | null>(null)
+  const newPlaylist = useNewPlaylist()
   const acts = useLibraryActs()
   return (
     <>
@@ -73,13 +73,12 @@ export function MoveSheet({
               }}
               onNewPlaylist={() => {
                 onOpenChange(false)
-                setMaking(moving)
+                newPlaylist(null, (id) => acts.move(moving, id))
               }}
             />
           </SheetContent>
         ) : null}
       </Sheet>
-      <NewPlaylistFor making={making} onDone={() => setMaking(null)} />
     </>
   )
 }
@@ -103,23 +102,6 @@ export function MovePlaces({
       }}
       onNewPlaylist={onNew}
     />
-  )
-}
-
-function NewPlaylistFor({ making, onDone }: { making: Moving | null; onDone: () => void }) {
-  const acts = useLibraryActs()
-  return (
-    <>
-      <NewPlaylistSheet
-        target={making ? { kind: 'new', parent: null } : null}
-        onOpenChange={(open) => {
-          if (!open) onDone()
-        }}
-        onMade={(id) => {
-          if (making) acts.move(making, id)
-        }}
-      />
-    </>
   )
 }
 

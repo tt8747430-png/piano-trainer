@@ -67,10 +67,6 @@
       "title": "Page parts",
       "lead": "The heading of every page, the way back, and what shows when a page can’t open."
     },
-    "settings": {
-      "title": "Settings and details",
-      "lead": "Windows and rows where something is set, renamed or deleted."
-    },
     "docs": {
       "title": "Documentation",
       "lead": "What this design system is shown with."
@@ -195,8 +191,6 @@
     "PageSection": "A titled part of a long page that links can lead to.",
     "ToolPage": "The layout of a practice tool, such as the metronome.",
     "PageFailure": "Fills the page when it doesn’t exist, can’t be shown or needs the internet.",
-    "ItemActionRows": "Rename and duplicate, for anything one has made.",
-    "DeleteGroup": "Delete, set apart from everything else.",
     "CodeBlock": "Code with a button to copy it.",
     "ExampleFrame": "An example above its code.",
     "ControlRow": "A label with its control at the end of the row.",
@@ -258,9 +252,7 @@
     "SongChartView": "A song as a grid of chords, as lyrics or as chord diagrams.",
     "ChordDetailsSheet": "One chord up close: its keys, its inversion and its sound.",
     "SongTable": "Songs in a table, to sort by title, composer or date.",
-    "NewPlaylistSheet": "Makes a new playlist: its name and its cover.",
     "MoveSheet": "Moves songs and playlists to another place in the library.",
-    "DeletePlaylistDialog": "Asks before a playlist is deleted.",
     "SharePlaylistSheet": "Shares a playlist with a group, to view or to edit.",
     "ReportDialog": "Reports a song in the public library.",
     "PublicLibraryForm": "Publishes a song or a pattern to the public library.",
@@ -937,8 +929,8 @@
     "ReorderableList": "The learner sets the order.",
     "Sheet": "Settings or a choice beside what they change.",
     "AdaptiveDialog": "A separate task with its own form.",
-    "NameDialog": "Creating something that needs only a name.",
-    "ConfirmDialog": "A loss that cannot be undone. Otherwise act at once and offer Undo.",
+    "NameDialog": "Creating or renaming something that needs only a name: call askName(). Put the component in a page only when the window has more fields.",
+    "ConfirmDialog": "A loss that cannot be undone: call confirm(). Otherwise act at once and offer Undo. Put the component in a page only when the window waits for an answer from the server.",
     "Notice": "News that stays true for a while, such as being offline.",
     "Toaster": "Confirming what was just done.",
     "FieldError": "A mistake in one field, right under it.",

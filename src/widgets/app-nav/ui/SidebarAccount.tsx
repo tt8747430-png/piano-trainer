@@ -1,11 +1,10 @@
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronsUpDown, LogIn, LogOut, UserRound } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type AppPlace, isAtOrUnder, OPEN_PLAINLY } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
-import { Avatar, Button, ConfirmDialog, Skeleton } from '@piano/ui'
+import { Avatar, Button, confirm, Skeleton } from '@piano/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,7 +49,15 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation(['common', 'settings'])
   const { account, auth, ready } = useAccount()
   const { state } = useLearnerProfile()
-  const [asking, setAsking] = useState(false)
+  const askToSignOut = async () => {
+    const yes = await confirm({
+      title: t('settings:accountPage.signOutTitle'),
+      body: t('settings:accountPage.signOutInfo'),
+      action: t('settings:accountPage.signOut'),
+      cancel: t('settings:accountPage.signOutCancel'),
+    })
+    if (yes) void auth.signOut()
+  }
   const pathname = useLocation().pathname
   if (!ready) return <AccountPending collapsed={collapsed} />
   if (!account) return <SignIn collapsed={collapsed} />
@@ -85,21 +92,12 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
             <UserRound aria-hidden className={ICON} />
             {t('nav.profile')}
           </DropdownMenuItem>
-          <DropdownMenuItem className={ITEM} onClick={() => setAsking(true)}>
+          <DropdownMenuItem className={ITEM} onClick={() => void askToSignOut()}>
             <LogOut aria-hidden className={ICON} />
             {t('settings:accountPage.signOut')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <ConfirmDialog
-        open={asking}
-        onOpenChange={setAsking}
-        title={t('settings:accountPage.signOutTitle')}
-        body={t('settings:accountPage.signOutInfo')}
-        action={t('settings:accountPage.signOut')}
-        cancel={t('settings:accountPage.signOutCancel')}
-        onConfirm={() => void auth.signOut()}
-      />
     </>
   )
 }

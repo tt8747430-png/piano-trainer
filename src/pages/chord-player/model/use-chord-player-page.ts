@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BAND_TEMPO,
+  TRACK_NAME_MAX,
   chordTrackOf,
   usePieces,
   usePiecesStoreApi,
@@ -24,7 +25,7 @@ import {
   type Numeral,
 } from '@piano/music'
 import { useSetSearch } from '@/shared/lib'
-import { say, sayDone, sayUndo, sayWhile } from '@piano/ui'
+import { askName, say, sayDone, sayUndo, sayWhile } from '@piano/ui'
 import {
   useChordTrack,
   type ChordPanel,
@@ -54,9 +55,7 @@ export function useChordPlayerPage() {
         : undefined,
     [savedSong, savedLink, hand],
   )
-  const [saving, setSaving] = useState<string | null>(null)
   const [sharing, setSharing] = useState(false)
-  const [shareAfterSave, setShareAfterSave] = useState(false)
   const chordShare = useChordShare()
   const scratchName = usePieces((state) => state.chordTracks.inHand.name)
   const name = saved?.name ?? scratchName ?? t('chordPlayer.untitled')
@@ -160,6 +159,29 @@ export function useChordPlayerPage() {
     },
   }
 
+  const askToSave = (thenShare: boolean) =>
+    askName({
+      title: t('chordPlayer.save.title'),
+      label: t('chordPlayer.save.name'),
+      action: t(thenShare ? 'chordPlayer.save.andShare' : 'chordPlayer.save.create'),
+      start: name,
+      maxLength: TRACK_NAME_MAX,
+      save: (named) => {
+        if (!hand) return null
+        const id = saveInHandAs(store, named, {
+          name: named,
+          ...(chordTrackOf(hand.sheet) ?? store.getState().chordTracks.inHand),
+          tempo: hand.tempo,
+          band: hand.band,
+        })
+        if (!id) return t('chordPlayer.save.full')
+        openSheet(id)
+        say(t('chordPlayer.save.saved', { name: named }))
+        if (thenShare) setSharing(true)
+        return null
+      },
+    })
+
   return {
     hand,
     name,
@@ -171,9 +193,7 @@ export function useChordPlayerPage() {
     setKeysShown: (shown: boolean) => setSearch({ keys: shown ? undefined : 'off' }),
     show: view.show ?? ('chords' as const),
     setShow: (show: ChordShow) => setSearch({ show: show === 'chords' ? undefined : show }),
-    saving,
-    setSaving,
-    startSaving: () => setSaving(name),
+    saveAs: () => askToSave(false),
     startNew() {
       const { inHand } = store.getState().chordTracks
       const was = view.sheet
@@ -184,35 +204,12 @@ export function useChordPlayerPage() {
         openSheet(was)
       })
     },
-    saveAs(named: string) {
-      if (!hand) return
-      const id = saveInHandAs(store, named, {
-        name: named,
-        ...(chordTrackOf(hand.sheet) ?? store.getState().chordTracks.inHand),
-        tempo: hand.tempo,
-        band: hand.band,
-      })
-      if (!id) return say(t('chordPlayer.save.full'))
-      setSaving(null)
-      openSheet(id)
-      say(t('chordPlayer.save.saved', { name: named.trim() }))
-      if (shareAfterSave) {
-        setShareAfterSave(false)
-        setSharing(true)
-      }
-    },
     share() {
       if (saved) return setSharing(true)
-      setShareAfterSave(true)
-      setSaving(name)
+      askToSave(true)
     },
     saved,
-    shareAfterSave,
     sharing,
     setSharing,
-    closeSaving() {
-      setSaving(null)
-      setShareAfterSave(false)
-    },
   }
 }

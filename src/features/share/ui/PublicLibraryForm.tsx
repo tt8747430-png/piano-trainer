@@ -15,7 +15,7 @@ import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { copyText, pathTo } from '@/shared/lib'
 import {
   Choice,
-  ConfirmDialog,
+  confirm,
   Group,
   PAINT,
   ProgressBar,
@@ -113,7 +113,14 @@ function Published({
 }) {
   const { t } = useTranslation('songs')
   const navigate = useNavigate()
-  const [unpublishing, setUnpublishing] = useState(false)
+  const askToUnpublish = async () => {
+    const yes = await confirm({
+      title: t('public.unpublishTitle'),
+      body: t('public.unpublishBody'),
+      action: t('public.unpublishShort'),
+    })
+    if (yes) void publishing.unpublish()
+  }
   const url = `${window.location.origin}${pathTo('/songs/public/$itemId', { itemId: publicId })}`
   return (
     <div className="flex w-full max-w-130 flex-col gap-4">
@@ -156,17 +163,9 @@ function Published({
         <Row
           tone="destructive"
           title={t('public.unpublishShort')}
-          onClick={() => setUnpublishing(true)}
+          onClick={() => void askToUnpublish()}
         />
       </Group>
-      <ConfirmDialog
-        open={unpublishing}
-        onOpenChange={setUnpublishing}
-        title={t('public.unpublishTitle')}
-        body={t('public.unpublishBody')}
-        action={t('public.unpublishShort')}
-        onConfirm={() => void publishing.unpublish()}
-      />
     </div>
   )
 }

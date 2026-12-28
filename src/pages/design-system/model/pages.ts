@@ -82,7 +82,6 @@ export const GROUPS = {
   signs: ['MusicSign', 'Icons'],
   bars: ['ActionBar', 'Rail'],
   pages: ['ScreenHeader', 'BackButton', 'PageSection', 'ToolPage', 'PageFailure'],
-  settings: ['ItemActionRows', 'DeleteGroup'],
   blocks: [
     'AppNav',
     'SongPlayerBar',
@@ -117,9 +116,7 @@ export const GROUPS = {
   library: [
     'SongTable',
     'PracticeLibrary',
-    'NewPlaylistSheet',
     'MoveSheet',
-    'DeletePlaylistDialog',
     'SharePlaylistSheet',
     'ReportDialog',
     'PublicLibraryForm',

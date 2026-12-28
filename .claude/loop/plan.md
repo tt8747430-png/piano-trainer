@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fewer-components] Merge the look-alike components, fix what the recording shows
-- Reached: reading the recording
+- Item: [fc-keyboards] One keyboard, one keyboard settings
+- Reached: dialogs done and pushed; reading the four keyboards
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (0%); Count the look-alikes in the code (0%); Merge dialogs (0%); Merge keyboards and staffs (0%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (0%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (0%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (0%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -90,9 +90,28 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
    and the drill levels stay code (each is a recipe built by rules, not a list). Hanon became a row as asked, and
    the guide, legal and credits are `document` rows. Say if any of these should be rows the admin can edit.
 
+- 2026-12-28, 14:55 (pasted, the second half of the 14:40 ask), verbatim:
+  > And then we have a lot of things, like: - just a component for an icon that we use, like the core diagram, although this may be good but also not always - this option picture component for just an icon - I like the Key picker. It looks interesting. We could also improve this, but then we have a lot more other things for picking, like note picker. I don't like this, and then other things that are also very bad - score view, another thing for viewing a score - lazy score view - score mark - loop handle - score paper - another separate thing - phone score paper - page canvas - score title - score credits. Why is score credits also this music? Ludwig van Beethoven then also includes the Bagatelle in A minor. These are two separate things - run summer run version item opening notes is also bad - play bar, another thing, play - player transport is also another bar that has the same things as other bars: music signs, other icons like action bar, rail - I also don't like this rail, how it's done, and why are these rails or sound sidebars also resizable? - Why do we have a separate component like drag handle or head? I don't know whether we have it now, but main proper components with proper functions - Why do we have a component for a back button or a screen header? Maybe this is good, but not always - tool page: what is a tool page? - page failure, maybe, maybe - item action rows, and then we have other things - delete group: what is this? - reorderable list: I don't like how these popovers from the reorderable list appear when I click on the menu button, how this remove button appears, and how the remove popover appears. I don't like this - filter search: I don't like this popover - when I click on the menu, it should be refactored, and these chips should also be refactored, and then another toolbar - ribbon: another ribbon we have here. This should also be refactored, this ribbon - the tool button: I found it. It's called resize handle - we have a separate drag handle. I don't like this. Why do we have these things? These are just components that do nothing. They are useless. We need to refactor all these components.
+
 ## Queue (open)
 
-- [ ] [fewer-components] The owner's recording of 14:40: merge the look-alike components and fix what it shows; split into items once the recording is read
+- [ ] [fc-corners] Corners that are cut: a chosen cell in a rounded grid (Clefs, Lengths) keeps square corners; KeyDiagram's black keys run over its frame; the Grid's yellow beat runs over the barline
+- [ ] [fc-keyboards] One keyboard with options, in place of LiveKeyboard, ScreenKeyboard, ExampleKeyboard and LiveHands; one keyboard settings, in place of KeyboardSettings, MidiSettingsRows and ConnectMidiPiano
+- [ ] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue
+- [ ] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars
+- [ ] [fc-player-bar] One player bar for laptop and phone, in place of SongPlayerBar and PhoneSongPlayerBar
+- [ ] [fc-palettes] One palette in place of NoteInputKeys, NotesZone, NotationsZone and PaletteSheet; its long rows (tempo and text words) laid out anew
+- [ ] [fc-properties] The Properties panel laid out anew
+- [ ] [fc-explorers] IntervalExplorer, ChordExplorer, ScaleLayout and ProgressionExplorer are pages: their parts move into the pages and leave the component list
+- [ ] [fc-tempo-wait] The tempo popover and the Wait mode prompt laid out anew
+- [ ] [fc-nav] The sidebar: the focus mode button and the search button and its window, laid out anew
+- [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ChordDiagram as an icon, OptionPicture, ScoreMark, LoopHandle, DragHandle, ResizeHandle, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
+- [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
+- [ ] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers
+- [ ] [fc-bars] One bar with options, in place of PlayBar, PlayerTransport, ActionBar, Toolbar and the player bars (with fc-player-bar); the Ribbon laid out anew
+- [ ] [fc-rail] The Rail laid out anew; the side panels have one fixed width and can't be resized
+- [ ] [fc-lists] ReorderableList's menu and Remove, and FilterSearch's window and chips, laid out anew
+- [ ] [fc-site] The design system's site: reloading shows a grey skeleton, then the logo, then the page; and it lists only real components
 - [ ] [sweep-1228d] A fresh look on the phone: Learn, Songs, a song, Practice, Chords, the Player, the editor, Settings
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 

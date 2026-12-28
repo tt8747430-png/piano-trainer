@@ -15,12 +15,13 @@ import {
 import { sayUndo } from '@piano/ui'
 import { HIDDEN, PERSONAL, type LibraryGroup, type LibraryItem } from './library-view'
 import type { LibraryKind } from './library-words'
+import { useNamePlaces } from './use-name-places'
 
-export type ArrangeSheet =
-  | { readonly kind: 'renameItem'; readonly id: string; readonly name: string }
-  | { readonly kind: 'renamePlace'; readonly id: string; readonly name: string }
-  | { readonly kind: 'move'; readonly id: string; readonly name: string; readonly home: string }
-  | { readonly kind: 'newFolder' }
+export interface MovingItem {
+  readonly id: string
+  readonly name: string
+  readonly home: string
+}
 
 interface ArrangedLibraryView {
   readonly places: readonly ArrangedPlace[]
@@ -68,15 +69,16 @@ export function useArrangedLibrary({
   kind,
   items,
   groups,
-  onSheet,
+  onMove,
 }: {
   kind: LibraryKind
   items: readonly LibraryItem[]
   groups: readonly LibraryGroup[]
-  onSheet: (sheet: ArrangeSheet) => void
+  onMove: (item: MovingItem) => void
 }): ArrangedLibraryView {
   const { t } = useTranslation(['practice', 'common'])
   const store = usePracticeLibraryStoreApi()
+  const naming = useNamePlaces(kind)
   const arranged = useLibraryArrangement({ kind, items, groups })
   const change = (apply: (shelf: PracticeShelf) => PracticeShelf) => shelve(store, kind, apply)
   const rows = arranged.items.map((item): LibraryItem => {
@@ -97,7 +99,7 @@ export function useArrangedLibrary({
           icon: PencilLine,
           paint: 'sky',
           group: 'arrange',
-          onSelect: () => onSheet({ kind: 'renameItem', id: item.id, name: item.name }),
+          onSelect: () => naming.renameItem(item),
         },
         ...(item.home === PERSONAL || item.home === HIDDEN
           ? []
@@ -108,8 +110,7 @@ export function useArrangedLibrary({
                 icon: FolderInput,
                 paint: 'lilac' as const,
                 group: 'arrange',
-                onSelect: () =>
-                  onSheet({ kind: 'move', id: item.id, name: item.name, home: item.home }),
+                onSelect: () => onMove({ id: item.id, name: item.name, home: item.home }),
               },
             ]),
         item.group === HIDDEN
@@ -164,7 +165,7 @@ export function useArrangedLibrary({
 export function useMoveItem(kind: LibraryKind) {
   const { t } = useTranslation('practice')
   const store = usePracticeLibraryStoreApi()
-  return (item: { id: string; name: string; home: string }, to: ArrangedPlace) => {
+  return (item: MovingItem, to: ArrangedPlace) => {
     const state = store.getState()
     const before =
       state.collections.find((each) => each.kind === kind && each.items.includes(item.id))?.id ??

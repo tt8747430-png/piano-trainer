@@ -5,11 +5,6 @@ import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { ActionMenu, Avatar, Badge, Button, Group, Row } from '@piano/ui'
 
-export interface MemberAsk {
-  readonly kind: 'remove'
-  readonly member: GroupMember
-}
-
 const ordered = (members: readonly GroupMember[]) =>
   [...members].sort((a, b) => Number(b.owner) - Number(a.owner) || Number(b.me) - Number(a.me))
 

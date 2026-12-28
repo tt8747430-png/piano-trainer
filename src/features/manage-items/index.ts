@@ -8,11 +8,12 @@ export { orderPlaylists, orderSongs } from './order'
 export { setSongLook } from './set-song-look'
 export { setSort, setSortDirection } from './set-sort'
 export { trashSongs } from './trash-song'
-export { DeletePlaylistDialog } from './ui/DeletePlaylistDialog'
+export { useDeletePlaylist } from './model/use-delete-playlist'
 export { favouriteAction } from './model/favourite-action'
 export { usePatternFavourites, usePracticeFavourites, useSongFavourites } from './model/favourites'
 export { PlaylistEditPanel, type PlaylistEdit } from './ui/PlaylistEditPanel'
-export { NewPlaylistSheet, NewPlaylistPage, type PlaylistSheetTarget } from './ui/NewPlaylistSheet'
+export { useNamePlaces } from './model/use-name-places'
+export { useNewPlaylist } from './model/use-new-playlist'
 export { MovePlaces, MoveSheet } from './ui/MoveSheet'
 export { useLibraryActs } from './ui/use-library-acts'
 export { useSongActions } from './ui/use-song-actions'
@@ -72,5 +73,6 @@ export {
   useArrangedLibrary,
   useLibraryArrangement,
   useMoveItem,
-  type ArrangeSheet,
+  type MovingItem,
 } from './model/use-arranged-library'
+export { useRenameItem } from './model/use-rename-item'

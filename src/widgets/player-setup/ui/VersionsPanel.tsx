@@ -1,10 +1,10 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Check, FileUp, Plus } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { ActionMenu, Group, Row, NameDialog } from '@piano/ui'
+import { ActionMenu, Group, Row, askName } from '@piano/ui'
 
 export interface VersionRow {
   readonly id: string
@@ -59,7 +59,18 @@ export function VersionsPanel({
   marking?: ChangedMarking | undefined
 }) {
   const { t } = useTranslation('player')
-  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
+  const rename = (row: VersionRow) =>
+    askName({
+      title: t('versions.renameTitle'),
+      label: t('versions.name'),
+      action: t('versions.save'),
+      maxLength: maxName,
+      start: row.name,
+      save: (name) => {
+        onRename(row.id, name)
+        return null
+      },
+    })
   const laptop = useMediaQuery(LAPTOP)
   const changed = rows.find((row) => row.id === current)?.changed ?? []
   const rowLook = cn(ROW, laptop ? 'text-sm' : 'text-base')
@@ -99,7 +110,7 @@ export function VersionsPanel({
                   {
                     key: 'rename',
                     label: t('versions.rename'),
-                    onSelect: () => setRenaming({ id: row.id, name: row.name }),
+                    onSelect: () => rename(row),
                   },
                   {
                     key: 'default',
@@ -140,19 +151,6 @@ export function VersionsPanel({
           />
         </Group>
       ) : null}
-      <NameDialog
-        open={renaming !== null}
-        onOpenChange={(next) => (next ? null : setRenaming(null))}
-        title={t('versions.renameTitle')}
-        nameLabel={t('versions.name')}
-        name={renaming?.name ?? ''}
-        maxLength={maxName}
-        onName={(name) => setRenaming((was) => (was ? { ...was, name } : was))}
-        submitLabel={t('versions.save')}
-        onSubmit={() => {
-          if (renaming && onRename(renaming.id, renaming.name)) setRenaming(null)
-        }}
-      />
     </>
   )
 }

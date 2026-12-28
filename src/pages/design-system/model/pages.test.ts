@@ -7,7 +7,7 @@ import { GROUPS, neighbours } from './pages'
 
 const PARTS: Readonly<Record<string, string>> = {
   ActionBarHost: 'mounted once by the app, holds the page’s ActionBar',
-  ConfirmHost: 'mounted once by the app, asks through ConfirmDialog',
+  AskHost: 'mounted once by the app, shows what confirm() and askName() ask',
   ScreenFooter: 'keeps a keyboard or actions at the foot of a page',
   StickyBar: 'keeps its content on screen, draws nothing',
   TabPanel: 'wraps the panel of a tab, draws nothing',

@@ -27,7 +27,7 @@ import {
   sayUndo,
   Sheet,
   SheetContent,
-  NameDialog,
+  askName,
   Button,
   Row,
   AdaptiveDialog,
@@ -63,11 +63,22 @@ export function LibrarySheet({
     (group) => group.progressions.length > 0,
   )
   const [style, setStyle] = useState<ProgressionStyle>(groups[0]?.style ?? '')
-  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const shown = groups.find((group) => group.style === style)?.progressions ?? []
   const songs = useMemo(() => songShelves(), [])
   const [shelf, setShelf] = useState(songs[0]?.id ?? '')
   const shelfSongs = songs.find((each) => each.id === shelf)?.songs ?? []
+  const rename = (sheet: PersonalSong) =>
+    askName({
+      title: t('chordPlayer.row.renameTitle'),
+      label: t('chordPlayer.save.name'),
+      action: t('chordPlayer.row.rename'),
+      maxLength: TRACK_NAME_MAX,
+      start: sheet.title,
+      save: (name) => {
+        renameTrack(store, sheet.id, name)
+        return null
+      },
+    })
   const remove = (sheet: PersonalSong) => {
     const undo = deleteTrack(store, sheet.id)
     if (undo) sayUndo(t('chordPlayer.row.deleted', { name: sheet.title }), undo)
@@ -99,7 +110,7 @@ export function LibrarySheet({
                           {
                             key: 'rename',
                             label: t('chordPlayer.row.rename'),
-                            onSelect: () => setRenaming({ id: sheet.id, name: sheet.title }),
+                            onSelect: () => rename(sheet),
                           },
                           {
                             key: 'duplicate',
@@ -204,19 +215,6 @@ export function LibrarySheet({
           {body}
         </AdaptiveDialog>
       )}
-      <NameDialog
-        open={renaming !== null}
-        onOpenChange={(next) => (next ? null : setRenaming(null))}
-        title={t('chordPlayer.row.renameTitle')}
-        nameLabel={t('chordPlayer.save.name')}
-        name={renaming?.name ?? ''}
-        maxLength={TRACK_NAME_MAX}
-        onName={(name) => setRenaming((was) => (was ? { ...was, name } : was))}
-        submitLabel={t('chordPlayer.row.rename')}
-        onSubmit={() => {
-          if (renaming && renameTrack(store, renaming.id, renaming.name)) setRenaming(null)
-        }}
-      />
     </>
   )
 }

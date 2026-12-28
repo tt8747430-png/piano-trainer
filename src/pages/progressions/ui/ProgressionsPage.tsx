@@ -5,15 +5,13 @@ import { useTranslation } from 'react-i18next'
 import { useProgressionMaking } from '@/entities/progression-library'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { C_MAJOR, keyParam } from '@piano/music'
-import { type MenuAction, BackButton, Button } from '@piano/ui'
-import { NewProgressionSheet } from '@/widgets/document'
-import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
+import { askName, type MenuAction, BackButton, Button } from '@piano/ui'
+import { useCreateProgression } from '@/features/edit-score'
+import { PracticeLibrary, useArrangeMode, NewInLibrary } from '@/widgets/collection'
 import { SaveProgressionSheet } from '@/widgets/explorer'
 import { useProgressionLibrary } from '../model/use-progression-library'
 
 const NEW_LINE = { name: '', line: 'I-V-vi-IV', key: keyParam(C_MAJOR) }
-
-type Open = 'none' | 'personal' | 'library'
 
 export function ProgressionsPage() {
   const { t } = useTranslation(['practice', 'music'])
@@ -22,10 +20,26 @@ export function ProgressionsPage() {
   const navigate = useNavigate()
   const { groups, items } = useProgressionLibrary(view.mode)
   const { editing, edit } = useArrangeMode()
-  const [open, setOpen] = useState<Open>('none')
+  const [keeping, setKeeping] = useState(false)
+  const create = useCreateProgression()
   const editor = editsContent(account)
   const making = useProgressionMaking()
-  const newPersonal = () => setOpen('personal')
+  const newPersonal = () => setKeeping(true)
+  const newForAll = () =>
+    askName({
+      title: t('progressions.edit.new'),
+      label: t('progressions.edit.name'),
+      action: t('progressions.edit.create'),
+      save: async (name) => {
+        const made = await create(name)
+        if (!made.ok) return t('progressions.edit.createFailed')
+        void navigate({
+          to: '/practice/progressions/$progressionId/edit',
+          params: { progressionId: made.value },
+        })
+        return null
+      },
+    })
   const creates: MenuAction[] = [
     {
       key: 'personal',
@@ -39,10 +53,9 @@ export function ProgressionsPage() {
       label: t('progressions.edit.new'),
       icon: Library,
       hidden: !editor,
-      onSelect: () => setOpen('library'),
+      onSelect: newForAll,
     },
   ]
-  const creating = useLibraryNew('progressions', creates)
   return (
     <div className="flex flex-col gap-4 pb-4">
       <PracticeLibrary
@@ -51,7 +64,7 @@ export function ProgressionsPage() {
           title: t('pages.progressions'),
           back: <BackButton />,
           edit,
-          more: creating.menu,
+          more: <NewInLibrary kind="progressions" actions={creates} />,
         }}
         kind="progressions"
         view={view}
@@ -75,11 +88,10 @@ export function ProgressionsPage() {
         screen={t('pages.progressions')}
         editing={editing}
       />
-      {editing ? null : creating.sheet}
-      {open === 'personal' ? (
+      {keeping ? (
         <SaveProgressionSheet
           open
-          onOpenChange={(next) => setOpen(next ? 'personal' : 'none')}
+          onOpenChange={setKeeping}
           start={NEW_LINE}
           onKept={(progressionId, key) =>
             void navigate({
@@ -88,12 +100,6 @@ export function ProgressionsPage() {
               search: { key },
             })
           }
-        />
-      ) : null}
-      {editor ? (
-        <NewProgressionSheet
-          open={open === 'library'}
-          onOpenChange={(next) => setOpen(next ? 'library' : 'none')}
         />
       ) : null}
     </div>

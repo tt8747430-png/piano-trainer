@@ -1,0 +1,121 @@
+import { useTranslation } from 'react-i18next'
+import {
+  allTagged,
+  collectionsByName,
+  selectVoicingCollections,
+  selectVoicings,
+  tagsOf,
+  useVoicings,
+  useVoicingsStoreApi,
+  type SavedVoicing,
+} from '@/entities/voicing-library'
+import { useCollections } from '@/entities/library'
+import { tagVoicings, unfileVoicings } from '@/features/manage-voicings'
+import { AdaptiveDialog, AddNameForm, Group, Row, say } from '@piano/ui'
+
+interface Place {
+  readonly key: string
+  readonly name: string
+  readonly holds: boolean
+  readonly onPick: () => void
+}
+
+export function SortIntoSheet({
+  by,
+  voicings,
+  onClose,
+}: {
+  by: 'folder' | 'tag'
+  voicings: readonly SavedVoicing[]
+  onClose: () => void
+}) {
+  const { t } = useTranslation('practice')
+  const folders = useFolders(voicings, onClose)
+  const tags = useTags(voicings)
+  const { places, onAdd } = by === 'folder' ? folders : tags
+  const title = t(by === 'folder' ? 'voicings.menu.move' : 'voicings.menu.tags')
+  return (
+    <AdaptiveDialog
+      open={voicings.length > 0}
+      onOpenChange={(next) => {
+        if (!next) onClose()
+      }}
+      title={title}
+      dismiss="done"
+    >
+      {places.length > 0 ? (
+        <Group list label={title}>
+          {places.map((place) => (
+            <li key={place.key}>
+              <Row
+                as="check"
+                title={place.name}
+                checked={place.holds}
+                onCheckedChange={place.onPick}
+              />
+            </li>
+          ))}
+        </Group>
+      ) : null}
+      <AddNameForm
+        label={t(by === 'folder' ? 'voicings.newFolder' : 'voicings.newTag')}
+        onAdd={onAdd}
+      />
+    </AdaptiveDialog>
+  )
+}
+
+function useFolders(voicings: readonly SavedVoicing[], onClose: () => void) {
+  const { t } = useTranslation('practice')
+  const store = useVoicingsStoreApi()
+  const collections = collectionsByName({ collections: useVoicings(selectVoicingCollections) })
+  const repository = useCollections('voicings')
+  const ids = voicings.map((each) => each.id)
+  const moved = (folder: string) => {
+    say(t('voicings.moved', { folder }))
+    onClose()
+  }
+  const places: Place[] = collections.map(({ id, name, items }) => ({
+    key: id,
+    name,
+    holds: ids.every((each) => items.includes(each)),
+    onPick: () => {
+      repository.editing(id)?.hold(id, ids)
+      moved(name)
+    },
+  }))
+  const none: Place = {
+    key: '',
+    name: t('voicings.noFolder'),
+    holds: ids.every((each) => collections.every(({ items }) => !items.includes(each))),
+    onPick: () => {
+      unfileVoicings(store, ids)
+      moved(t('voicings.noFolder'))
+    },
+  }
+  return {
+    places: [...places, none],
+    onAdd: (name: string) => {
+      if (repository.making?.create({ name, items: ids })) moved(name)
+    },
+  }
+}
+
+function useTags(voicings: readonly SavedVoicing[]) {
+  const store = useVoicingsStoreApi()
+  const all = useVoicings(selectVoicings)
+  const ids = voicings.map((each) => each.id)
+  const chosen = all.filter((each) => ids.includes(each.id))
+  const toggle = (tag: string) => tagVoicings(store, ids, tag)
+  return {
+    places: tagsOf(all).map((tag): Place => ({
+      key: tag,
+      name: tag,
+      holds: allTagged(chosen, tag),
+      onPick: () => toggle(tag),
+    })),
+    onAdd: (tag: string) => {
+      if (!allTagged(chosen, tag)) toggle(tag)
+    },
+  }
+}

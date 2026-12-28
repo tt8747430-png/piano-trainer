@@ -2,11 +2,16 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { groupTile, useGroupsData } from '@/features/share'
-import { GROUP_NAME_MAX, type LearnerGroup, type SharedPlaylist } from '@/shared/api/groups'
+import {
+  GROUP_NAME_MAX,
+  type GroupMember,
+  type LearnerGroup,
+  type SharedPlaylist,
+} from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
 import {
   IconTile,
-  ConfirmDialog,
+  confirm,
   Group,
   FieldError,
   BackButton,
@@ -14,12 +19,10 @@ import {
   TextField,
   ActionMenu,
 } from '@piano/ui'
-import { GroupMembers, type MemberAsk } from './GroupMembers'
+import { GroupMembers } from './GroupMembers'
 import { GroupsState } from './GroupsState'
 import { GroupShared } from './GroupShared'
 import { InviteCard } from './InviteCard'
-
-type Asking = { readonly kind: 'leave' } | { readonly kind: 'delete' } | MemberAsk
 
 export function GroupPage() {
   const { t } = useTranslation('songs')
@@ -61,7 +64,6 @@ function GroupView({
   const port = useGroups()
   const navigate = useNavigate()
   const [editing, setEditing] = useState<string | null>(null)
-  const [asking, setAsking] = useState<Asking | null>(null)
   const [said, setSaid] = useState<string | null>(null)
   const [round, setRound] = useState(0)
   const after = (ok: boolean) => {
@@ -74,19 +76,25 @@ function GroupView({
     setEditing(null)
     if (name && name !== group.name) after((await port.rename(group.id, name)).ok)
   }
-  const confirm = () => {
-    const was = asking
-    setAsking(null)
-    if (!was) return
-    if (was.kind === 'remove')
-      void port.removeMember(group.id, was.member.userId).then((r) => after(r.ok))
-    else
-      void (was.kind === 'delete' ? port.remove(group.id) : port.leave(group.id)).then((r) => {
-        if (r.ok) void navigate({ to: '/songs/groups', replace: true })
-        else after(false)
-      })
+  const remove = async (member: GroupMember) => {
+    const yes = await confirm({
+      title: t('groups.removeTitle', { name: member.name || t('groups.member') }),
+      body: t('groups.removeBody'),
+      action: t('groups.remove'),
+    })
+    if (yes) after((await port.removeMember(group.id, member.userId)).ok)
   }
-  const ask = asking?.kind === 'remove' ? 'remove' : (asking?.kind ?? 'leave')
+  const goFrom = async (way: 'delete' | 'leave') => {
+    const yes = await confirm({
+      title: t(`groups.${way}Title`, { name: group.name }),
+      body: t(`groups.${way}Body`),
+      action: t(`groups.${way}`),
+    })
+    if (!yes) return
+    const gone = await (way === 'delete' ? port.remove(group.id) : port.leave(group.id))
+    if (gone.ok) void navigate({ to: '/songs/groups', replace: true })
+    else after(false)
+  }
   return (
     <div className="flex flex-col gap-6 pb-8">
       <ScreenHeader
@@ -102,13 +110,13 @@ function GroupView({
                       key: 'delete',
                       label: t('groups.delete'),
                       destructive: true,
-                      onSelect: () => setAsking({ kind: 'delete' }),
+                      onSelect: () => void goFrom('delete'),
                     }
                   : {
                       key: 'leave',
                       label: t('groups.leave'),
                       destructive: true,
-                      onSelect: () => setAsking({ kind: 'leave' }),
+                      onSelect: () => void goFrom('leave'),
                     },
               ]}
             />
@@ -155,29 +163,9 @@ function GroupView({
         </div>
         <div className="flex flex-col gap-6">
           <GroupShared group={group} shared={shared} onChanged={onChanged} />
-          <GroupMembers
-            key={round}
-            group={group}
-            onAsk={(member) => setAsking({ kind: 'remove', member })}
-          />
+          <GroupMembers key={round} group={group} onAsk={(member) => void remove(member)} />
         </div>
       </div>
-      <ConfirmDialog
-        open={asking !== null}
-        onOpenChange={(open) => {
-          if (!open) setAsking(null)
-        }}
-        title={
-          asking?.kind === 'remove'
-            ? t('groups.removeTitle', { name: asking.member.name || t('groups.member') })
-            : t(ask === 'delete' ? 'groups.deleteTitle' : 'groups.leaveTitle', {
-                name: group.name,
-              })
-        }
-        body={t(`groups.${ask}Body`)}
-        action={t(`groups.${ask}`)}
-        onConfirm={confirm}
-      />
     </div>
   )
 }

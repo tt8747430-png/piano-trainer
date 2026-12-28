@@ -1,10 +1,12 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Link2, Plus } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { groupTile, NewGroupSheet, useGroupsData } from '@/features/share'
+import { groupTile, inviteCodeOf, useGroupsData } from '@/features/share'
+import { GROUP_NAME_MAX } from '@/shared/api/groups'
+import { useGroups } from '@/shared/lib/groups'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import {
+  askName,
   Group,
   type MenuAction,
   Row,
@@ -15,20 +17,44 @@ import {
 } from '@piano/ui'
 import { useSharer } from '../model/use-sharer'
 import { GroupsState } from './GroupsState'
-import { JoinLinkSheet } from './JoinLinkSheet'
-
-type Open = 'new' | 'join' | null
 
 export function GroupsPage() {
   const { t } = useTranslation('songs')
   const navigate = useNavigate()
   const sharer = useSharer()
   const { data, reload } = useGroupsData()
-  const [open, setOpen] = useState<Open>(null)
+  const port = useGroups()
   const signedIn = data.kind !== 'guest'
   const laptop = useMediaQuery(LAPTOP)
+  const newGroup = () =>
+    askName({
+      title: t('groups.new'),
+      label: t('groups.name'),
+      action: t('groups.create'),
+      placeholder: t('groups.namePlaceholder'),
+      maxLength: GROUP_NAME_MAX,
+      save: async (name) => {
+        const made = await port.create(name)
+        if (!made.ok) return t(made.reason === 'offline' ? 'groups.offline' : 'groups.failed')
+        void navigate({ to: '/songs/groups/$groupId', params: { groupId: made.value.id } })
+        return null
+      },
+    })
+  const join = () =>
+    askName({
+      title: t('groups.joinLink'),
+      label: t('groups.joinLinkField'),
+      action: t('groups.joinLinkOpen'),
+      placeholder: t('groups.joinLinkPlaceholder'),
+      save: (link) => {
+        const code = inviteCodeOf(link)
+        if (!code) return t('groups.joinLinkWrong')
+        void navigate({ to: '/songs/groups/join', search: { code } })
+        return null
+      },
+    })
   const making: readonly MenuAction[] = [
-    { key: 'new', label: t('groups.new'), icon: Plus, onSelect: () => setOpen('new') },
+    { key: 'new', label: t('groups.new'), icon: Plus, onSelect: newGroup },
   ]
   const ready = data.kind === 'ready' && data.groups.length > 0
   const sharedWithMe = data.kind === 'ready' ? data.shared.filter((each) => !each.mine) : []
@@ -41,11 +67,11 @@ export function GroupsPage() {
           signedIn ? (
             <>
               {laptop ? (
-                <Button tone="outline" onClick={() => setOpen('join')}>
+                <Button tone="outline" onClick={join}>
                   {t('groups.joinLink')}
                 </Button>
               ) : (
-                <Button label={t('groups.joinLink')} icon={Link2} onClick={() => setOpen('join')} />
+                <Button label={t('groups.joinLink')} icon={Link2} onClick={join} />
               )}
               {ready ? (
                 <ActionMenu label={t('groups.new')} button="create" actions={making} />
@@ -65,10 +91,10 @@ export function GroupsPage() {
             onRetry={reload}
             actions={
               <>
-                <Button tone="quiet" onClick={() => setOpen('join')} size="large">
+                <Button tone="quiet" onClick={join} size="large">
                   {t('groups.joinLink')}
                 </Button>
-                <Button onClick={() => setOpen('new')} size="large">
+                <Button onClick={newGroup} size="large">
                   {t('groups.new')}
                 </Button>
               </>
@@ -123,18 +149,6 @@ export function GroupsPage() {
           </>
         )}
       </div>
-      <NewGroupSheet
-        open={open === 'new'}
-        onOpenChange={(next) => setOpen(next ? 'new' : null)}
-        onMade={(group) => {
-          setOpen(null)
-          void navigate({ to: '/songs/groups/$groupId', params: { groupId: group.id } })
-        }}
-      />
-      <JoinLinkSheet
-        open={open === 'join'}
-        onOpenChange={(next) => setOpen(next ? 'join' : null)}
-      />
     </div>
   )
 }

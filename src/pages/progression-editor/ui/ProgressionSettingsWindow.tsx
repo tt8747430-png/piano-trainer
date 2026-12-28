@@ -20,7 +20,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, DeleteGroup, StatusMessage, AdaptiveDialog } from '@piano/ui'
+import { Group, Row, say, StatusMessage, AdaptiveDialog } from '@piano/ui'
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 
 const PLAYED_PROGRESSION: AppPath = '/play/progression'
@@ -86,7 +86,7 @@ function ProgressionEditorSettings({
     if (shared === 'copied') say(t('editor:publishPage.shared'))
     if (shared === 'failed') say(t('editor:publishPage.shareFailed'))
   }
-  const removal = useContentRemoval({
+  const remove = useContentRemoval({
     kind: 'progression',
     id: progression.id,
     title,
@@ -125,7 +125,13 @@ function ProgressionEditorSettings({
             />
           </Group>
           {shipsWithApp(progression.id) ? null : (
-            <DeleteGroup label={t('editor:remove.delete')} {...removal} />
+            <Group tone="destructive" className="mt-4">
+              <Row
+                tone="destructive"
+                title={t('editor:remove.delete')}
+                onClick={() => void remove()}
+              />
+            </Group>
           )}
         </>
       ) : (

@@ -35,12 +35,14 @@ import {
   setSort,
   setSortDirection,
   useLibraryActs,
-  type PlaylistSheetTarget,
+  useDeletePlaylist,
+  useNewPlaylist,
   type Moving,
 } from '@/features/manage-items'
 import { parseKey } from '@piano/music'
 import type { CarryTarget } from '@/widgets/collection'
 import { libraryView, type LibraryView } from './library-view'
+import { useDeleteChosen } from './use-delete-chosen'
 import { chosenAmong, toggledAll } from './selection'
 import { NO_FILTER, type SongKey, type SongsFilter } from './songs-filter'
 
@@ -58,10 +60,7 @@ export type AddTo = CollectionId | 'favourites'
 
 export type Pending =
   | { readonly kind: 'move'; readonly moving: Moving; readonly what: string }
-  | { readonly kind: 'playlist'; readonly target: PlaylistSheetTarget }
-  | { readonly kind: 'delete-playlist'; readonly playlist: ShelvedPlaylist }
   | { readonly kind: 'add-songs'; readonly to: AddTo }
-  | { readonly kind: 'delete-chosen' }
   | { readonly kind: 'new-song'; readonly record?: boolean }
   | { readonly kind: 'export-chosen'; readonly songs: readonly PieceId[]; readonly what: string }
 
@@ -125,6 +124,9 @@ export function useLibraryPage(
   const collections = useCollections('songs')
   const navigate = useNavigate()
   const forget = useForgetScreens()
+  const newPlaylist = useNewPlaylist()
+  const deletePlaylist = useDeletePlaylist()
+  const deleteChosen = useDeleteChosen()
   const ownWindow = usePending()
   const [pending, setPending] = window ?? ownWindow
   const [selecting, setSelecting] = useState(false)
@@ -231,6 +233,17 @@ export function useLibraryPage(
     return entry ? entryTitles(entry, locale).primary : id
   }
 
+  const leave = () => {
+    if (playlist) forget(pathTo('/songs/playlists/$playlistId', { playlistId: playlist.id }))
+    void (playlist?.parent
+      ? navigate({
+          to: '/songs/playlists/$playlistId',
+          params: { playlistId: playlist.parent },
+          replace: true,
+        })
+      : navigate({ to: '/songs', replace: true }))
+  }
+
   return {
     layout,
     view,
@@ -239,6 +252,13 @@ export function useLibraryPage(
     pending,
     open: setPending,
     close: () => setPending(null),
+    newPlaylist: (parent: CollectionId | null) =>
+      newPlaylist(
+        parent,
+        (id) => void navigate({ to: '/songs/playlists/$playlistId', params: { playlistId: id } }),
+      ),
+    deletePlaylist: (each: ShelvedPlaylist) =>
+      void deletePlaylist(each, each.id === playlist?.id ? leave : undefined),
     editPlaylist: (id: CollectionId) =>
       void navigate({
         to: '/songs/playlists/$playlistId',
@@ -338,23 +358,14 @@ export function useLibraryPage(
         chosenPlaylists.every((each) => mayOnPlaylist('deletePlaylist', each)),
       delete: () => {
         if (chosenPlaylists.length > 0) {
-          setPending({ kind: 'delete-chosen' })
+          void deleteChosen({ songs: chosenSongs, playlists: chosenPlaylists, titleOf }, exit)
           return
         }
         acts.trash(chosenSongs)
         exit()
       },
     },
-    leave: () => {
-      if (playlist) forget(pathTo('/songs/playlists/$playlistId', { playlistId: playlist.id }))
-      void (playlist?.parent
-        ? navigate({
-            to: '/songs/playlists/$playlistId',
-            params: { playlistId: playlist.parent },
-            replace: true,
-          })
-        : navigate({ to: '/songs', replace: true }))
-    },
+    leave,
   }
 }
 

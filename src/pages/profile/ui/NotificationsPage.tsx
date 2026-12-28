@@ -1,13 +1,12 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BellOff, CheckCheck, Flame, Medal, Target, Trash2, TrendingUp, X } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNotifications, useNotificationsStoreApi, type Notice } from '@/entities/notification'
 import { isBadgeId, isMilestoneId, localDay } from '@/entities/progress'
 import { clockSaid, daySaid, useNow } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
 import {
-  ConfirmDialog,
+  confirm,
   Group,
   Row,
   BackButton,
@@ -52,7 +51,15 @@ export function NotificationsPage() {
   const { t } = useTranslation('account')
   const notices = useNotifications((held) => held.notices)
   const store = useNotificationsStoreApi()
-  const [clearing, setClearing] = useState(false)
+  const askToClear = async () => {
+    const yes = await confirm({
+      title: t('profile.notifications.clearTitle'),
+      body: t('profile.notifications.clearBody'),
+      action: t('profile.notifications.clear'),
+      cancel: t('profile.notifications.cancel'),
+    })
+    if (yes) set([])
+  }
   const now = new Date()
   const set = (next: readonly Notice[]) => store.setState({ notices: next })
   return (
@@ -78,7 +85,7 @@ export function NotificationsPage() {
                   label: t('profile.notifications.clearAll'),
                   icon: Trash2,
                   destructive: true,
-                  onSelect: () => setClearing(true),
+                  onSelect: () => void askToClear(),
                 },
               ]}
             />
@@ -120,16 +127,6 @@ export function NotificationsPage() {
           })
         )}
       </div>
-      <ConfirmDialog
-        open={clearing}
-        onOpenChange={setClearing}
-        title={t('profile.notifications.clearTitle')}
-        body={t('profile.notifications.clearBody')}
-        action={t('profile.notifications.clear')}
-        cancel={t('profile.notifications.cancel')}
-        destructive
-        onConfirm={() => set([])}
-      />
     </div>
   )
 }

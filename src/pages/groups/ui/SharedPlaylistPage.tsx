@@ -1,6 +1,6 @@
 import {
   StatusMessage,
-  ConfirmDialog,
+  confirm,
   Group,
   FieldError,
   Row,
@@ -37,7 +37,6 @@ export function SharedPlaylistPage() {
   const { q } = useSearch({ from: '/shell/songs/shared-playlists/$sharedId' })
   const setSearch = useSetSearch<{ readonly q: string }>()
   const { data, reload } = useGroupsData()
-  const [asking, setAsking] = useState(false)
   const [failed, setFailed] = useState(false)
   const [adding, setAdding] = useState<{ id: PieceId; title: string } | null>(null)
   const favourites = useSongFavourites()
@@ -83,6 +82,14 @@ export function SharedPlaylistPage() {
       params: { groupId: playlist.groupId },
       replace: true,
     })
+  }
+  const askToStop = async () => {
+    const yes = await confirm({
+      title: t('groups.stopTitle', { name: playlist.name }),
+      body: t('groups.stopBody', { group: groupName }),
+      action: t('groups.stopSharing'),
+    })
+    if (yes) void stop()
   }
   const viewerActions = (entry: Entry): RowAction[] => [
     {
@@ -142,17 +149,13 @@ export function SharedPlaylistPage() {
     <>
       {playlist.mine ? (
         <Group tone="destructive" footnote={t('groups.stopBody', { group: groupName })}>
-          <Row tone="destructive" title={t('groups.stopSharing')} onClick={() => setAsking(true)} />
+          <Row
+            tone="destructive"
+            title={t('groups.stopSharing')}
+            onClick={() => void askToStop()}
+          />
         </Group>
       ) : null}
-      <ConfirmDialog
-        open={asking}
-        onOpenChange={setAsking}
-        title={t('groups.stopTitle', { name: playlist.name })}
-        body={t('groups.stopBody', { group: groupName })}
-        action={t('groups.stopSharing')}
-        onConfirm={() => void stop()}
-      />
     </>
   )
   return laptop ? (

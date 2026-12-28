@@ -1,9 +1,9 @@
 import { Check } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Report } from '@/shared/api/admin'
 import { useAdmin } from '@/shared/lib/admin'
-import { Badge, Button, ConfirmDialog, Group, say, StatusMessage } from '@piano/ui'
+import { Badge, Button, confirm, Group, say, StatusMessage } from '@piano/ui'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
@@ -20,7 +20,14 @@ export function ReportsTab() {
   const load = useCallback(() => admin.reports(), [admin])
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin })
   const { problem, after } = useChangeProblem(reload)
-  const [blocking, setBlocking] = useState<Report | null>(null)
+  const block = async (report: Report) => {
+    const yes = await confirm({
+      title: t('reports.blockTitle', { name: report.authorName }),
+      body: t('reports.blockBody'),
+      action: t('reports.block'),
+    })
+    if (yes) void admin.block(report.authorId).then(after)
+  }
   return (
     <div className="flex flex-col gap-4">
       {problem ? <FailureLine reason={problem} /> : null}
@@ -71,7 +78,7 @@ export function ReportsTab() {
                     >
                       {t('reports.dismiss')}
                     </Button>
-                    <Button tone="destructive" onClick={() => setBlocking(report)}>
+                    <Button tone="destructive" onClick={() => void block(report)}>
                       {t('reports.block')}
                     </Button>
                   </div>
@@ -81,19 +88,6 @@ export function ReportsTab() {
           )
         }
       </LoadedState>
-      <ConfirmDialog
-        open={blocking !== null}
-        onOpenChange={(open) => {
-          if (!open) setBlocking(null)
-        }}
-        title={t('reports.blockTitle', { name: blocking?.authorName ?? '' })}
-        body={t('reports.blockBody')}
-        action={t('reports.block')}
-        onConfirm={() => {
-          if (blocking) void admin.block(blocking.authorId).then(after)
-          setBlocking(null)
-        }}
-      />
     </div>
   )
 }

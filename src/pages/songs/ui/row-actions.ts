@@ -92,7 +92,7 @@ export function playlistActions(
       icon: Trash2,
       paint: 'sand',
       destructive: true,
-      onSelect: () => page.open({ kind: 'delete-playlist', playlist }),
+      onSelect: () => page.deletePlaylist(playlist),
     },
   ]
   return actions.filter((action): action is RowAction => action !== false)

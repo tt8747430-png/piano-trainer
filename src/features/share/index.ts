@@ -10,7 +10,6 @@ export { inviteCodeOf } from './model/invite-code'
 export { usePlaylistShare } from './model/use-playlist-share'
 export { useGroupsData, type GroupsData } from './model/use-groups-data'
 export { useKeepSharesCurrent } from './model/use-keep-shares-current'
-export { NewGroupSheet } from './ui/NewGroupSheet'
 export { SharePlaylistSheet } from './ui/SharePlaylistSheet'
 export { groupTile } from './ui/group-tile'
 export {

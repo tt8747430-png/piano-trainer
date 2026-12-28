@@ -3,10 +3,10 @@ import {
   StatusMessage,
   ActionMenu,
   AddItemButton,
-  ConfirmDialog,
+  confirm,
   Group,
   Row,
-  NameDialog,
+  askName,
   Button,
 } from '@piano/ui'
 import { useListFormat } from '@piano/ui/lib'
@@ -55,15 +55,18 @@ export function GroupsTab() {
   const admin = useAdmin()
   const { loaded, reload } = useGroupsData()
   const { problem, after } = useChangeProblem(reload)
-  const [naming, setNaming] = useState<string | null>(null)
-  const create = () => {
-    const name = (naming ?? '').trim()
-    if (!name) return
-    void admin.createGroup(name).then((result) => {
-      if (result.ok) setNaming(null)
-      after(result)
+  const create = () =>
+    askName({
+      title: t('groups.new'),
+      label: t('groups.name'),
+      action: t('groups.add'),
+      maxLength: 80,
+      save: async (name) => {
+        const made = await admin.createGroup(name)
+        if (made.ok) after(made)
+        return made.ok ? null : t(made.reason)
+      },
     })
-  }
   return (
     <SettingsScreen
       title={t('sections.groups')}
@@ -72,7 +75,7 @@ export function GroupsTab() {
           <ActionMenu
             label={t('groups.new')}
             button="create"
-            actions={[{ key: 'new', label: t('groups.new'), onSelect: () => setNaming('') }]}
+            actions={[{ key: 'new', label: t('groups.new'), onSelect: create }]}
           />
         ) : null
       }
@@ -86,7 +89,7 @@ export function GroupsTab() {
               title={t('groups.none')}
               description={t('groups.noneLine')}
               action={
-                <Button onClick={() => setNaming('')} size="large">
+                <Button onClick={create} size="large">
                   {t('groups.new')}
                 </Button>
               }
@@ -119,17 +122,6 @@ export function GroupsTab() {
           )
         }
       </LoadedState>
-      <NameDialog
-        open={naming !== null}
-        onOpenChange={(open) => setNaming(open ? '' : null)}
-        title={t('groups.new')}
-        nameLabel={t('groups.name')}
-        name={naming ?? ''}
-        maxLength={80}
-        onName={setNaming}
-        submitLabel={t('groups.add')}
-        onSubmit={create}
-      />
     </SettingsScreen>
   )
 }
@@ -143,7 +135,25 @@ export function AdminGroupPage({ id }: { id: string }) {
   const admin = useAdmin()
   const { loaded, reload } = useGroupsData()
   const { problem, after } = useChangeProblem(reload)
-  const [deleting, setDeleting] = useState(false)
+  const askToDelete = async () => {
+    const yes = await confirm({
+      title: t('groups.deleteTitle', { name: group?.name ?? '' }),
+      body: t('groups.deleteBody'),
+      action: t('groups.confirm'),
+    })
+    if (yes) {
+      if (group)
+        void admin.deleteGroup(group.id).then((result) => {
+          after(result)
+          if (result.ok)
+            void navigate({
+              to: '/admin/$section',
+              params: { section: 'groups' },
+              replace: true,
+            })
+        })
+    }
+  }
   const [all, setAll] = useState(false)
   const navigate = useNavigate()
   const group =
@@ -239,33 +249,13 @@ export function AdminGroupPage({ id }: { id: string }) {
                 <Row
                   title={t('groups.delete')}
                   tone="destructive"
-                  onClick={() => setDeleting(true)}
+                  onClick={() => void askToDelete()}
                 />
               </Group>
             </>
           )
         }}
       </LoadedState>
-      <ConfirmDialog
-        open={deleting}
-        onOpenChange={setDeleting}
-        title={t('groups.deleteTitle', { name: group?.name ?? '' })}
-        body={t('groups.deleteBody')}
-        action={t('groups.confirm')}
-        onConfirm={() => {
-          if (group)
-            void admin.deleteGroup(group.id).then((result) => {
-              after(result)
-              if (result.ok)
-                void navigate({
-                  to: '/admin/$section',
-                  params: { section: 'groups' },
-                  replace: true,
-                })
-            })
-          setDeleting(false)
-        }}
-      />
     </SettingsScreen>
   )
 }

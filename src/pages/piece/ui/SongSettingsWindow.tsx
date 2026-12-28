@@ -1,5 +1,4 @@
 import { useNavigate, useRouter } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { placeIn, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import {
@@ -7,6 +6,7 @@ import {
   isDegreePiece,
   selectHasVersion,
   usePieces,
+  usePiecesStoreApi,
   useSongEditing,
   useSongsRepository,
   type ChartPiece,
@@ -14,10 +14,10 @@ import {
   type PieceId,
 } from '@/entities/piece'
 import { selectView } from '@/entities/views'
-import { useOriginalDraft } from '@/features/edit-score'
+import { resetVersion, useOriginalDraft } from '@/features/edit-score'
 import {
   MovePlaces,
-  NewPlaylistPage,
+  useNewPlaylist,
   useLibraryActs,
   useSongActions,
   useDuplicateSong,
@@ -31,11 +31,10 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, AdaptiveDialog } from '@piano/ui'
+import { confirm, Group, Row, AdaptiveDialog } from '@piano/ui'
 import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
 import { useSongPublish } from '../model/use-song-publish'
-import { ResetVersionAsk } from './ResetVersionAsk'
 import { OriginalPublish, SongPublish } from './SongPublish'
 import { SongCoverPicker } from './SongCover'
 
@@ -57,7 +56,8 @@ export function SongSettingsWindow({
   const layout = useLibraryLayout()
   const playlistName = usePlaylistName()
   const library = useSongActions(piece)
-  const [asking, setAsking] = useState(false)
+  const newPlaylist = useNewPlaylist()
+  const pieces = usePiecesStoreApi()
   const toPublish = () => onPage('publish')
   const navigate = useNavigate()
   const duplicate = useDuplicateSong(piece, title)
@@ -71,7 +71,15 @@ export function SongSettingsWindow({
     )
     void navigate({ to: '/songs', replace: true }).then(() => acts.trash([id]))
   }
-  const danger = useRef<HTMLDivElement>(null)
+  const reset = async (id: PieceId) => {
+    const yes = await confirm({
+      title: t('resetting.title', { title }),
+      body: t('resetting.says'),
+      action: t('resetting.confirm'),
+      cancel: t('resetting.cancel'),
+    })
+    if (yes) resetVersion(pieces, id)
+  }
   const inLibrary = piece.kind !== 'study'
   const place = placeIn(layout, piece.id)
   const playlist =
@@ -114,9 +122,7 @@ export function SongSettingsWindow({
       back={
         shown === 'settings'
           ? undefined
-          : shown === 'newPlaylist'
-            ? { label: t('songs:library.addToPlaylist'), onClick: () => onPage('playlist') }
-            : { label: t('common:nav.settings'), onClick: () => onPage('settings') }
+          : { label: t('common:nav.settings'), onClick: () => onPage('settings') }
       }
     >
       {shown === 'publish' ? (
@@ -131,14 +137,12 @@ export function SongSettingsWindow({
         <MovePlaces
           moving={{ songs: [piece.id], playlists: [] }}
           onDone={() => onPage('settings')}
-          onNew={() => onPage('newPlaylist')}
-        />
-      ) : shown === 'newPlaylist' ? (
-        <NewPlaylistPage
-          onMade={(id) => {
-            onPage('settings')
-            acts.move({ songs: [piece.id], playlists: [] }, id)
-          }}
+          onNew={() =>
+            newPlaylist(null, (id) => {
+              onPage('settings')
+              acts.move({ songs: [piece.id], playlists: [] }, id)
+            })
+          }
         />
       ) : (
         <div className="flex flex-col gap-6">
@@ -199,13 +203,13 @@ export function SongSettingsWindow({
             />
           </Group>
           {removable ? (
-            <div ref={danger} className="-mt-2">
+            <div className="-mt-2">
               <Group tone="destructive">
                 <Row
                   tone="destructive"
                   title={t(removable.kind === 'song' ? 'settings.deleteSong' : 'reset')}
                   onClick={() =>
-                    removable.kind === 'song' ? trash(removable.id) : setAsking(true)
+                    removable.kind === 'song' ? trash(removable.id) : void reset(removable.id)
                   }
                 />
               </Group>
@@ -213,14 +217,6 @@ export function SongSettingsWindow({
           ) : null}
         </div>
       )}
-      {removable?.kind === 'version' ? (
-        <ResetVersionAsk
-          piece={removable}
-          open={asking}
-          onOpenChange={setAsking}
-          returnTo={danger}
-        />
-      ) : null}
     </AdaptiveDialog>
   )
 }
@@ -230,7 +226,6 @@ const TITLES = {
   publish: 'editor:publishPage.title',
   export: 'songs:export.title',
   playlist: 'songs:library.addToPlaylist',
-  newPlaylist: 'songs:playlist.new',
 } as const satisfies Record<SettingsWindowPage, string>
 
 function OriginalPublishRow({ piece, onOpen }: { piece: ChartPiece; onOpen: () => void }) {

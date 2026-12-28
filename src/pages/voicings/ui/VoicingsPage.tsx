@@ -15,11 +15,13 @@ import {
 import {
   deleteVoicings,
   duplicateVoicing,
+  renameVoicing,
   saveNewVoicing,
   useVoicingWords,
 } from '@/features/manage-voicings'
 import { useLongPress, useSetSearch } from '@/shared/lib'
 import {
+  askName,
   Choice,
   Group,
   Row,
@@ -37,17 +39,16 @@ import {
 } from '@piano/ui'
 import { SAMPLE } from '../model/sample'
 import type { VoicingsView } from '../model/voicings-view'
-import { FolderSheet } from './FolderSheet'
-import { RenameSheet } from './RenameSheet'
-import { TagsSheet } from './TagsSheet'
+import { SortIntoSheet } from './SortIntoSheet'
 import { VoicingSheet } from './VoicingSheet'
 
 type Open =
   | { readonly sheet: 'new' }
-  | { readonly sheet: 'edit' | 'rename'; readonly voicing: SavedVoicing }
-  | { readonly sheet: 'move' | 'tags'; readonly voicings: readonly SavedVoicing[] }
+  | { readonly sheet: 'edit'; readonly voicing: SavedVoicing }
+  | { readonly sheet: 'folder' | 'tag'; readonly voicings: readonly SavedVoicing[] }
 
 const ALL = ''
+const NONE: readonly SavedVoicing[] = []
 
 export function VoicingsPage() {
   const { t } = useTranslation(['practice', 'common', 'songs'])
@@ -111,6 +112,18 @@ export function VoicingsPage() {
   const search = (
     <SearchField value={view.q} onChange={(q) => setView({ q })} label={t('voicings.search')} />
   )
+  const rename = (voicing: SavedVoicing) =>
+    askName({
+      title: t('voicings.rename'),
+      label: t('voicings.capture.name'),
+      action: t('voicings.rename'),
+      maxLength: 60,
+      start: voicing.name,
+      save: (name) => {
+        renameVoicing(store, voicing.id, name)
+        return null
+      },
+    })
   const actionsOf = (voicing: SavedVoicing) => [
     {
       key: 'edit',
@@ -120,7 +133,7 @@ export function VoicingsPage() {
     {
       key: 'rename',
       label: t('voicings.menu.rename'),
-      onSelect: () => show({ sheet: 'rename', voicing }),
+      onSelect: () => rename(voicing),
     },
     {
       key: 'duplicate',
@@ -133,12 +146,12 @@ export function VoicingsPage() {
     {
       key: 'move',
       label: t('voicings.menu.move'),
-      onSelect: () => show({ sheet: 'move', voicings: [voicing] }),
+      onSelect: () => show({ sheet: 'folder', voicings: [voicing] }),
     },
     {
       key: 'tags',
       label: t('voicings.menu.tags'),
-      onSelect: () => show({ sheet: 'tags', voicings: [voicing] }),
+      onSelect: () => show({ sheet: 'tag', voicings: [voicing] }),
     },
     {
       key: 'delete',
@@ -260,14 +273,14 @@ export function VoicingsPage() {
         <ActionBar label={t('songs:select.actions')} purpose="selection">
           <Button
             icon={Folder}
-            onClick={() => show({ sheet: 'move', voicings: picked })}
+            onClick={() => show({ sheet: 'folder', voicings: picked })}
             disabled={picked.length === 0}
           >
             {t('voicings.menu.move')}
           </Button>
           <Button
             icon={Tag}
-            onClick={() => show({ sheet: 'tags', voicings: picked })}
+            onClick={() => show({ sheet: 'tag', voicings: picked })}
             disabled={picked.length === 0}
           >
             {t('voicings.menu.tags')}
@@ -288,10 +301,9 @@ export function VoicingsPage() {
         editing={open?.sheet === 'edit' ? open.voicing : undefined}
         onClose={close}
       />
-      <RenameSheet voicing={open?.sheet === 'rename' ? open.voicing : undefined} onClose={close} />
-      <FolderSheet voicings={open?.sheet === 'move' ? open.voicings : undefined} onClose={close} />
-      <TagsSheet
-        ids={open?.sheet === 'tags' ? open.voicings.map((each) => each.id) : undefined}
+      <SortIntoSheet
+        by={open?.sheet === 'tag' ? 'tag' : 'folder'}
+        voicings={open?.sheet === 'folder' || open?.sheet === 'tag' ? open.voicings : NONE}
         onClose={close}
       />
     </div>

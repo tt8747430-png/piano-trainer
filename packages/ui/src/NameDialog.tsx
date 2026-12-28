@@ -14,6 +14,7 @@ export function NameDialog({
   placeholder,
   submitLabel,
   icon,
+  optional = false,
   ready = true,
   busy = false,
   error,
@@ -30,6 +31,7 @@ export function NameDialog({
   placeholder?: string
   submitLabel: string
   icon?: ButtonIcon
+  optional?: boolean
   ready?: boolean
   busy?: boolean
   error?: string | null
@@ -46,7 +48,7 @@ export function NameDialog({
         label: submitLabel,
         onSubmit,
         icon,
-        disabled: name.trim() === '' || !ready,
+        disabled: (!optional && name.trim() === '') || !ready,
         busy,
         error,
       }}

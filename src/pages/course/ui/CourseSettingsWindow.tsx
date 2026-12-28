@@ -6,17 +6,17 @@ import {
   courseShelf,
   courseStepIds,
   isBundledCourse,
-  ITEM_NAME_MAX,
   useCourse,
   useCourseEditing,
   type Course,
 } from '@/entities/course'
 import { DraftHistoryRows, useContentRemoval, useCourseDraft } from '@/features/edit-score'
+import { useRenameItem } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, sayUndo, DeleteGroup, ItemActionRows, AdaptiveDialog } from '@piano/ui'
+import { Group, Row, say, sayUndo, AdaptiveDialog } from '@piano/ui'
 import { CourseMark, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 
@@ -30,6 +30,7 @@ export function CourseSettingsWindow({
   const { account } = useAccount()
   const navigate = useNavigate()
   const deleteItems = useDeleteItems()
+  const renameItem = useRenameItem()
   const course = useCourse(courseId)
   const editing = useCourseEditing(courseId)
   const edits = !editing && editsContent(account)
@@ -43,13 +44,11 @@ export function CourseSettingsWindow({
   })
   if (!course) return null
   const shelf = course.shelf === undefined ? undefined : courseShelf(course.shelf)
-  const deletion = editing
-    ? {
-        onDelete: () => {
-          void navigate({ to: '/courses', replace: true })
-          const deleted = deleteItems({ courses: [course.id] })
-          sayUndo(t('common:item.deleted', { title }), deleted?.undo)
-        },
+  const remove = editing
+    ? () => {
+        void navigate({ to: '/courses', replace: true })
+        const deleted = deleteItems({ courses: [course.id] })
+        sayUndo(t('common:item.deleted', { title }), deleted?.undo)
       }
     : edits && !isBundledCourse(course.id)
       ? removal
@@ -76,23 +75,35 @@ export function CourseSettingsWindow({
         />
         {editing ? (
           <>
-            <ItemActionRows
-              title={title}
-              group={t('settings.course')}
-              rename={t('personal.renameCourse')}
-              maxLength={ITEM_NAME_MAX}
-              onRename={(name) => editing.rename(course.id, name, locale)}
-              onDuplicate={() => {
-                const copy = editing.duplicate(
-                  course.id,
-                  t('common:item.copyName', { name: title }),
-                  locale,
-                )
-                if (!copy) return
-                say(t('common:item.duplicated'))
-                void navigate({ to: '/courses/$courseId', params: { courseId: copy } })
-              }}
-            />
+            <Group title={t('settings.course')}>
+              <Row
+                title={t('common:item.name')}
+                value={title}
+                opens
+                onClick={() =>
+                  renameItem({
+                    title,
+                    asked: t('personal.renameCourse'),
+                    rename: (name) => editing.rename(course.id, name, locale),
+                  })
+                }
+              />
+
+              <Row
+                tone="link"
+                title={t('common:item.duplicate')}
+                onClick={() => {
+                  const copy = editing.duplicate(
+                    course.id,
+                    t('common:item.copyName', { name: title }),
+                    locale,
+                  )
+                  if (!copy) return
+                  say(t('common:item.duplicated'))
+                  void navigate({ to: '/courses/$courseId', params: { courseId: copy } })
+                }}
+              />
+            </Group>
             <Group surface="bare" title={t('personal.cover')}>
               <CoverFields
                 parts="cover-colour"
@@ -126,7 +137,15 @@ export function CourseSettingsWindow({
             done: t('settings.resetDone'),
           }}
         />
-        {deletion ? <DeleteGroup label={t('personal.deleteCourse')} {...deletion} /> : null}
+        {remove ? (
+          <Group tone="destructive" className="mt-4">
+            <Row
+              tone="destructive"
+              title={t('personal.deleteCourse')}
+              onClick={() => void remove()}
+            />
+          </Group>
+        ) : null}
       </div>
     </AdaptiveDialog>
   )

@@ -1,9 +1,8 @@
 import { useLocale } from '@piano/ui/lib'
 import { CircleCheck } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
-import { ConfirmDialog, Group, Row } from '@piano/ui'
+import { confirm, Group, Row } from '@piano/ui'
 import type { PianoSoundControl } from '../model/use-piano-sound'
 
 const megabytes = (bytes: number, locale: string) =>
@@ -95,20 +94,19 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
 
 export function RemovePianoRow({ piano }: { piano: PianoSoundControl }) {
   const { t } = useTranslation('settings')
-  const [removing, setRemoving] = useState(false)
+  const askToRemove = async () => {
+    const yes = await confirm({
+      title: t('pianoSound.title'),
+      body: t('pianoSound.body'),
+      action: t('pianoSound.confirm'),
+      cancel: t('pianoSound.cancel'),
+    })
+    if (yes) void piano.remove()
+  }
   if (piano.sound.state !== 'known' || piano.sound.kept === 0) return null
   return (
     <>
-      <Row tone="destructive" title={t('pianoSound.remove')} onClick={() => setRemoving(true)} />
-      <ConfirmDialog
-        open={removing}
-        onOpenChange={setRemoving}
-        title={t('pianoSound.title')}
-        body={t('pianoSound.body')}
-        action={t('pianoSound.confirm')}
-        cancel={t('pianoSound.cancel')}
-        onConfirm={() => void piano.remove()}
-      />
+      <Row tone="destructive" title={t('pianoSound.remove')} onClick={() => void askToRemove()} />
     </>
   )
 }

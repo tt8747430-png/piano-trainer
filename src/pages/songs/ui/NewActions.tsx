@@ -48,8 +48,7 @@ function useNewActions({ page, playlist, onImport }: Where): readonly MenuAction
             key: 'playlist',
             label: t('playlist.new'),
             icon: ListPlus,
-            onSelect: () =>
-              page.open({ kind: 'playlist', target: { kind: 'new', parent: playlist } }),
+            onSelect: () => page.newPlaylist(playlist),
           },
         ]
       : []),

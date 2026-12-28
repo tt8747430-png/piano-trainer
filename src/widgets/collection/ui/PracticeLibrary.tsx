@@ -19,10 +19,10 @@ import {
   type GroupWord,
   type LibraryKind,
   useArrangedLibrary,
-  type ArrangeSheet,
+  type MovingItem,
 } from '@/features/manage-items'
 import { ArrangeList } from './ArrangeList'
-import { ArrangeSheets } from './ArrangeSheets'
+import { MoveItemSheet } from './MoveItemSheet'
 import { PracticeLibraryEmpty } from './PracticeLibraryEmpty'
 import { LibraryRow } from './LibraryRow'
 import { PracticeLibrarySearch } from './PracticeLibrarySearch'
@@ -112,17 +112,8 @@ export function PracticeLibrary({
     [PERSONAL]: t('practice:library.personal'),
     [HIDDEN]: t('practice:library.hidden'),
   }
-  const [sheet, setSheet] = useState<ArrangeSheet | null>(null)
-  const arranged = useArrangedLibrary({ kind, items, groups, onSheet: setSheet })
-  const sheets = (
-    <ArrangeSheets
-      sheet={sheet}
-      onClose={() => setSheet(null)}
-      kind={kind}
-      places={arranged.places}
-      placeOf={(id) => arranged.items.find((item) => item.id === id)?.group ?? ''}
-    />
-  )
+  const [moving, setMoving] = useState<MovingItem | null>(null)
+  const arranged = useArrangedLibrary({ kind, items, groups, onMove: setMoving })
   const collator = new Intl.Collator(locale)
   const shown = libraryShown(
     arranged.items,
@@ -179,7 +170,6 @@ export function PracticeLibrary({
           kind={kind}
           places={arranged.places}
           items={arranged.items}
-          onSheet={setSheet}
           table={laptop ? { levels, columns } : undefined}
         />
       ) : shown.items.length === 0 ? (
@@ -216,7 +206,13 @@ export function PracticeLibrary({
     <>
       {bar}
       {body}
-      {sheets}
+      <MoveItemSheet
+        kind={kind}
+        moving={moving}
+        places={arranged.places}
+        current={arranged.items.find((item) => item.id === moving?.id)?.group ?? ''}
+        onClose={() => setMoving(null)}
+      />
     </>
   )
 }

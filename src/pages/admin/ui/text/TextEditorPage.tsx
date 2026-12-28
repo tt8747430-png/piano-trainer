@@ -20,7 +20,7 @@ import {
 } from '@/shared/lib/content-source'
 import {
   Choice,
-  ConfirmDialog,
+  confirm,
   say,
   BackButton,
   ScreenHeader,
@@ -180,7 +180,18 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   const [language, setLanguage] = useState<Language>('en')
   const [view, setView] = useState<View>('write')
   const [busy, setBusy] = useState(false)
-  const [asking, setAsking] = useState(false)
+  const askToPublish = async () => {
+    const yes = await confirm({
+      title: t('texts.askTitle', { title }),
+      body:
+        stayEnglish > 0
+          ? `${t('texts.askBody')} ${t('texts.askEnglish', { count: stayEnglish })}`
+          : t('texts.askBody'),
+      action: t('texts.publishGo'),
+      destructive: false,
+    })
+    if (yes) void publish()
+  }
   const [revision, setRevision] = useState(0)
   const [refused, setRefused] = useState<ReadonlySet<string>>(() => new Set())
   const markRefused = useCallback(
@@ -253,7 +264,6 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
     say(fuzzy > 0 ? t('texts.savedFuzzy', { count: fuzzy }) : t('texts.savedNone'))
   }
   const publish = async () => {
-    setAsking(false)
     setBusy(true)
     const outcome = await editor.publish()
     setBusy(false)
@@ -325,7 +335,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
                 },
               ]}
             />
-            <Button disabled={busy} onClick={() => setAsking(true)}>
+            <Button disabled={busy} onClick={() => void askToPublish()}>
               {t('texts.publish')}
             </Button>
           </>
@@ -379,19 +389,6 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
         preview
       )}
       {file.input}
-      <ConfirmDialog
-        open={asking}
-        onOpenChange={setAsking}
-        title={t('texts.askTitle', { title })}
-        body={
-          stayEnglish > 0
-            ? `${t('texts.askBody')} ${t('texts.askEnglish', { count: stayEnglish })}`
-            : t('texts.askBody')
-        }
-        action={t('texts.publishGo')}
-        destructive={false}
-        onConfirm={() => void publish()}
-      />
     </div>
   )
 }

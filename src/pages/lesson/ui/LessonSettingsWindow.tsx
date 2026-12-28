@@ -14,23 +14,15 @@ import {
   type LessonEditing,
 } from '@/entities/lesson'
 import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
-import { ITEM_NAME_MAX } from '@/entities/course'
+import {} from '@/entities/course'
 import { DraftHistoryRows, useContentRemoval, useLessonDraft } from '@/features/edit-score'
+import { useRenameItem } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { PAGE_TILES } from '@piano/ui/music'
-import {
-  Group,
-  IconTile,
-  Row,
-  say,
-  sayUndo,
-  DeleteGroup,
-  ItemActionRows,
-  AdaptiveDialog,
-} from '@piano/ui'
+import { Group, IconTile, Row, say, sayUndo, AdaptiveDialog } from '@piano/ui'
 import { InCoursesRow, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 
@@ -140,6 +132,7 @@ function LessonSettings({
   const { account } = useAccount()
   const navigate = useNavigate()
   const deleteItems = useDeleteItems()
+  const renameItem = useRenameItem()
   const title = localText(lesson.title, locale)
   const removable = editsContent(account) && where.kind === 'level' && !isBundledLesson(lesson.id)
   const removal = useContentRemoval({
@@ -156,18 +149,16 @@ function LessonSettings({
           })
         : undefined,
   })
-  const deletion =
+  const remove =
     where.kind === 'personal'
-      ? {
-          onDelete: () => {
-            void navigate(
-              where.courseId === undefined
-                ? { to: '/', replace: true }
-                : { to: '/courses/$courseId', params: { courseId: where.courseId }, replace: true },
-            )
-            const deleted = deleteItems({ lessons: [lesson.id] })
-            sayUndo(t('common:item.deleted', { title }), deleted?.undo)
-          },
+      ? () => {
+          void navigate(
+            where.courseId === undefined
+              ? { to: '/', replace: true }
+              : { to: '/courses/$courseId', params: { courseId: where.courseId }, replace: true },
+          )
+          const deleted = deleteItems({ lessons: [lesson.id] })
+          sayUndo(t('common:item.deleted', { title }), deleted?.undo)
         }
       : removable
         ? removal
@@ -194,25 +185,35 @@ function LessonSettings({
           detail={placeLine}
         />
         {where.kind === 'personal' ? (
-          <ItemActionRows
-            title={title}
-            group={t('settings.lesson')}
-            rename={t('personal.renameLesson')}
-            maxLength={ITEM_NAME_MAX}
-            onRename={(name) => where.editing.rename(lesson.id, name, locale)}
-            onDuplicate={() => {
-              const copy = where.editing.duplicate(
-                lesson.id,
-                t('common:item.copyName', { name: title }),
-                locale,
-              )
-              if (!copy) return
-              say(t('common:item.duplicated'))
-              void navigate({ to: '/lessons/$lessonId', params: { lessonId: copy } })
-            }}
-          >
+          <Group title={t('settings.lesson')}>
+            <Row
+              title={t('common:item.name')}
+              value={title}
+              opens
+              onClick={() =>
+                renameItem({
+                  title,
+                  asked: t('personal.renameLesson'),
+                  rename: (name) => where.editing.rename(lesson.id, name, locale),
+                })
+              }
+            />
             <InCoursesRow lessonId={lesson.id} />
-          </ItemActionRows>
+            <Row
+              tone="link"
+              title={t('common:item.duplicate')}
+              onClick={() => {
+                const copy = where.editing.duplicate(
+                  lesson.id,
+                  t('common:item.copyName', { name: title }),
+                  locale,
+                )
+                if (!copy) return
+                say(t('common:item.duplicated'))
+                void navigate({ to: '/lessons/$lessonId', params: { lessonId: copy } })
+              }}
+            />
+          </Group>
         ) : (
           <Group title={t('settings.lesson')}>
             {where.kind === 'level' ? (
@@ -247,7 +248,15 @@ function LessonSettings({
             done: t('settings.resetDone'),
           }}
         />
-        {deletion ? <DeleteGroup label={t('personal.deleteLesson')} {...deletion} /> : null}
+        {remove ? (
+          <Group tone="destructive" className="mt-4">
+            <Row
+              tone="destructive"
+              title={t('personal.deleteLesson')}
+              onClick={() => void remove()}
+            />
+          </Group>
+        ) : null}
       </div>
     </AdaptiveDialog>
   )

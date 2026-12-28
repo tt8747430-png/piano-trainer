@@ -20,12 +20,7 @@ import {
   type ArrangedPlace,
   type PracticeShelf,
 } from '@/entities/practice-library'
-import {
-  type LibraryItem,
-  libraryFoldId,
-  type LibraryKind,
-  type ArrangeSheet,
-} from '@/features/manage-items'
+import { type LibraryItem, libraryFoldId, type LibraryKind } from '@/features/manage-items'
 import { elementIn, REDUCED_MOTION, useDragSensors, useMediaQuery } from '@piano/ui/lib'
 import { DROP_ANIMATION, useStaysPut } from '@/shared/lib'
 import { Group, placeIn, useDragWords } from '@piano/ui'
@@ -72,13 +67,11 @@ export function ArrangeList({
   kind,
   places,
   items,
-  onSheet,
   table,
 }: {
   kind: LibraryKind
   places: readonly ArrangedPlace[]
   items: readonly LibraryItem[]
-  onSheet: (sheet: ArrangeSheet) => void
   table?: { levels: boolean; columns: TableColumns } | undefined
 }) {
   const { t } = useTranslation('practice')
@@ -127,7 +120,7 @@ export function ArrangeList({
         name={place.name}
         mark={place.hidden ? t('library.edit.hiddenPlace') : undefined}
         count={rows.length}
-        menu={<PlaceMenu kind={kind} place={place} change={change} onSheet={onSheet} />}
+        menu={<PlaceMenu kind={kind} place={place} change={change} />}
       >
         {heldPlace ? null : rows.length > 0 ? (
           <SortableContext

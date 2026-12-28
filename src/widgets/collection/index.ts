@@ -12,7 +12,7 @@ export { SongTable } from './ui/SongTable'
 export { SortableRows } from './ui/SortableRows'
 
 export { PracticeLibrary } from './ui/PracticeLibrary'
-export { useLibraryNew } from './ui/LibraryNew'
+export { NewInLibrary } from './ui/NewInLibrary'
 export { useArrangeMode } from './model/use-arrange-mode'
 export type { LearnEdit } from './model/learn-view'
 export { LessonsFrame } from './ui/LessonsFrame'
