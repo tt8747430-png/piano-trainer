@@ -11,7 +11,7 @@ import {
   TempoChangePopover,
 } from '@/features/edit-score'
 import { AppNav } from '@/widgets/app-nav'
-import { TapPad, TimeLeft, WaitModePrompt } from '@/widgets/player'
+import { TapPad, WaitModePrompt } from '@/widgets/player'
 import { PracticeCalendar } from '@/widgets/practice-days'
 import { Palette, PropertiesPanel } from '@/widgets/score-panels'
 import { PlayableScore } from '@/widgets/score-view'
@@ -198,11 +198,6 @@ export function Blocks() {
             />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="TimeLeft">
-        <Show>
-          <TimeLeft seconds={60} running />
-        </Show>
       </Specimen>
     </>
   )

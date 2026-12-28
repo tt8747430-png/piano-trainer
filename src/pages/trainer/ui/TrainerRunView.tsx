@@ -6,7 +6,8 @@ import { useAnswerRecord } from '@/features/progress'
 import { isCard, useTrainer, type Asks, type Question, type RunState } from '@/features/trainer'
 import { cn } from '@piano/ui/lib'
 import { ProgressBar, Button } from '@piano/ui'
-import { TrainerRunResults, TimeLeft, TrainerBoard } from '@/widgets/player'
+import { TrainerRunResults, TrainerBoard } from '@/widgets/player'
+import { TimeLeft } from './TimeLeft'
 
 export function TrainerRunView({
   asks,

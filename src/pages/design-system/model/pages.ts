@@ -49,7 +49,6 @@ export const GROUPS = {
     'SettingsScreen',
     'WaitModePrompt',
     'TapPad',
-    'TimeLeft',
   ],
   playing: ['Piano', 'PianoSettings', 'MidiSettings', 'WrittenMusic'],
   songs: ['SongPreview', 'SongChartView', 'ChordDetailsSheet'],
