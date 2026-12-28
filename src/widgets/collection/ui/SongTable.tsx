@@ -31,7 +31,7 @@ function SongName({ entry }: { entry: Entry }) {
       <span className="flex min-w-0 flex-col">
         <span className="line-clamp-2 text-sm/[1.3] font-semibold break-words">{face.title}</span>
         {credit ? (
-          <span className="truncate text-sm text-muted-foreground xl:hidden">{credit}</span>
+          <span className="truncate text-sm text-muted-foreground @4xl/table:hidden">{credit}</span>
         ) : null}
       </span>
     </>

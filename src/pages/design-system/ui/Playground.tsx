@@ -147,7 +147,7 @@ export function Playground({
           ref={stage}
           data-stage=""
           data-wide={wide ? '' : undefined}
-          className="flex max-h-[60dvh] min-h-40 flex-wrap items-center-safe justify-center-safe gap-3 overflow-auto px-4 py-8 data-wide:flex-col data-wide:flex-nowrap data-wide:items-stretch lg:min-h-52 lg:px-12"
+          className="flex max-h-[60dvh] min-h-40 flex-wrap items-center-safe justify-center-safe gap-3 overflow-auto bg-background px-4 py-8 data-wide:flex-col data-wide:flex-nowrap data-wide:items-stretch lg:min-h-52 lg:px-12"
         >
           <CatchBoundary
             getResetKey={() => JSON.stringify([changes, icon, round])}

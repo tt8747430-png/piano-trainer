@@ -114,7 +114,12 @@ export function ScreenHeader({
             {title}
           </h1>
           {count ? (
-            <span className="ms-3 shrink-0 text-lg whitespace-nowrap text-muted-foreground tabular-nums max-lg:text-sm">
+            <span
+              className={cn(
+                'ms-3 shrink-0 text-lg whitespace-nowrap text-muted-foreground tabular-nums max-lg:text-sm',
+                search && 'lg:@max-3xl/head:hidden',
+              )}
+            >
               {count}
             </span>
           ) : null}

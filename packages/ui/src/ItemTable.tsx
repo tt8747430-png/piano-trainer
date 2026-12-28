@@ -103,85 +103,87 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
   const { t } = useTranslation('common')
   const span = columns.length + (rowActions ? 1 : 0)
   const shown = (column: ItemColumn<Item, By>) => {
-    if (column.wideOnly) return 'hidden xl:table-cell'
-    return column === columns[0] ? undefined : 'hidden sm:table-cell'
+    if (column.wideOnly) return 'hidden @4xl/table:table-cell'
+    return column === columns[0] ? undefined : 'hidden @xl/table:table-cell'
   }
   return (
-    <table aria-label={label} className="w-full table-fixed border-collapse">
-      <thead>
-        <tr>
-          {columns.map((column) => (
-            <ColumnHead
-              key={column.id}
-              label={column.label}
-              by={column.sort}
-              sorting={sorting}
-              className={cn(column.width, shown(column))}
-            />
-          ))}
-          {rowActions ? (
-            <th scope="col" className={cn(HEAD, 'w-28')}>
-              <span className="sr-only">{t('more')}</span>
-            </th>
-          ) : null}
-        </tr>
-      </thead>
-      {groups.map((group) => (
-        <tbody key={group.id}>
-          {group.name === undefined ? null : (
-            <tr>
-              <th scope="rowgroup" colSpan={span} className="px-3 pt-3 text-start">
-                <span className="flex items-center gap-2">
-                  <GroupName name={group.name} count={group.count} fold={group.fold} />
-                  {group.action ? <span className="ms-auto">{group.action}</span> : null}
-                </span>
+    <div className="@container/table">
+      <table aria-label={label} className="w-full table-fixed border-collapse">
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <ColumnHead
+                key={column.id}
+                label={column.label}
+                by={column.sort}
+                sorting={sorting}
+                className={cn(column.width, shown(column))}
+              />
+            ))}
+            {rowActions ? (
+              <th scope="col" className={cn(HEAD, 'w-28')}>
+                <span className="sr-only">{t('more')}</span>
               </th>
-            </tr>
-          )}
-          {(group.fold && !group.fold.open ? [] : group.rows).map((item) => (
-            <tr
-              key={item.id}
-              className="relative transition-colors duration-quick ease-out line-b hover:bg-muted"
-            >
-              {columns.map((column, at) =>
-                at === 0 ? (
-                  <th key={column.id} scope="row" className={cn(CELL, shown(column))}>
-                    {selection ? (
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={selection.has(item.id)}
-                        aria-label={nameOf(item)}
-                        onClick={() => selection.toggle(item.id)}
-                        className={WHOLE_ROW}
-                      >
-                        <CheckMark checked={selection.has(item.id)} />
-                        {column.cell(item)}
-                      </button>
-                    ) : (
-                      <WholeRowLink render={rowLink(item)}>{column.cell(item)}</WholeRowLink>
-                    )}
-                  </th>
-                ) : (
-                  <td key={column.id} className={cn(CELL, shown(column))}>
-                    {column.cell(item)}
+            ) : null}
+          </tr>
+        </thead>
+        {groups.map((group) => (
+          <tbody key={group.id}>
+            {group.name === undefined ? null : (
+              <tr>
+                <th scope="rowgroup" colSpan={span} className="px-3 pt-3 text-start">
+                  <span className="flex items-center gap-2">
+                    <GroupName name={group.name} count={group.count} fold={group.fold} />
+                    {group.action ? <span className="ms-auto">{group.action}</span> : null}
+                  </span>
+                </th>
+              </tr>
+            )}
+            {(group.fold && !group.fold.open ? [] : group.rows).map((item) => (
+              <tr
+                key={item.id}
+                className="relative transition-colors duration-quick ease-out line-b hover:bg-muted"
+              >
+                {columns.map((column, at) =>
+                  at === 0 ? (
+                    <th key={column.id} scope="row" className={cn(CELL, shown(column))}>
+                      {selection ? (
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={selection.has(item.id)}
+                          aria-label={nameOf(item)}
+                          onClick={() => selection.toggle(item.id)}
+                          className={WHOLE_ROW}
+                        >
+                          <CheckMark checked={selection.has(item.id)} />
+                          {column.cell(item)}
+                        </button>
+                      ) : (
+                        <WholeRowLink render={rowLink(item)}>{column.cell(item)}</WholeRowLink>
+                      )}
+                    </th>
+                  ) : (
+                    <td key={column.id} className={cn(CELL, shown(column))}>
+                      {column.cell(item)}
+                    </td>
+                  ),
+                )}
+                {rowActions ? (
+                  <td className={cn(CELL, 'relative px-0')}>
+                    <ButtonPlaceContext value="row">
+                      <span className="flex items-center justify-end">
+                        {selection ? null : rowActions(item)}
+                      </span>
+                    </ButtonPlaceContext>
                   </td>
-                ),
-              )}
-              {rowActions ? (
-                <td className={cn(CELL, 'relative px-0')}>
-                  <ButtonPlaceContext value="row">
-                    <span className="flex items-center justify-end">
-                      {selection ? null : rowActions(item)}
-                    </span>
-                  </ButtonPlaceContext>
-                </td>
-              ) : null}
-            </tr>
-          ))}
-        </tbody>
-      ))}
-    </table>
+                ) : null}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
   )
 }
 
