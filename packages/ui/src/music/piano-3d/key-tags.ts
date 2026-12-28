@@ -22,6 +22,7 @@ const PADDING = 10
 const APART = 3
 const EDGE = 4
 const LOWEST_TOP = 26
+const ROW = 21
 const WHITE = 'var(--key-white)'
 
 export const keyTags = (keys: readonly PianoKey[], focused: Midi | null): readonly KeyTag[] =>
@@ -48,6 +49,27 @@ export const keyTags = (keys: readonly PianoKey[], focused: Midi | null): readon
     }
   })
 
+interface TagSpan {
+  readonly x: number
+  readonly w: number
+}
+
+export function arrangeTags(
+  spans: readonly TagSpan[],
+): readonly { readonly x: number; readonly raised: boolean }[] {
+  const ends = { lower: -Infinity, upper: -Infinity }
+  const placed = new Map<TagSpan, { x: number; raised: boolean }>()
+  for (const span of spans.toSorted((a, b) => a.x - b.x)) {
+    const start = span.x - span.w / 2
+    const raised = start < ends.lower && ends.upper < ends.lower
+    const row = raised ? 'upper' : 'lower'
+    const x = Math.max(start, ends[row]) + span.w / 2
+    ends[row] = x + span.w / 2 + APART
+    placed.set(span, { x, raised })
+  }
+  return spans.map((span) => placed.get(span) ?? { x: span.x, raised: false })
+}
+
 export function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: KeyPlace) {
   const width = layer.clientWidth
   const height = layer.clientHeight
@@ -62,19 +84,11 @@ export function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: Ke
       w: Math.max(LEAST, tag.text.length * PER_LETTER + PADDING),
     }
   })
-  const across = placed.toSorted((a, b) => a.x - b.x)
-  for (let i = 1; i < across.length; i += 1) {
-    const left = across[i - 1]
-    const right = across[i]
-    if (!left || !right) continue
-    const need = (left.w + right.w) / 2 + APART - (right.x - left.x)
-    if (need <= 0) continue
-    left.x -= need / 2
-    right.x += need / 2
-  }
-  for (const { element, x, y, w } of placed) {
+  const arranged = arrangeTags(placed)
+  placed.forEach(({ element, y, w }, at) => {
+    const { x, raised } = arranged[at] ?? { x: 0, raised: false }
     element.style.left = `${x.toFixed(1)}px`
-    element.style.top = `${y.toFixed(1)}px`
+    element.style.top = `${(raised ? y - ROW : y).toFixed(1)}px`
     element.style.visibility = x - w / 2 < EDGE || x + w / 2 > width - EDGE ? 'hidden' : 'visible'
-  }
+  })
 }
