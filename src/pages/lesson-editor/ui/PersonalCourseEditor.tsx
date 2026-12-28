@@ -8,12 +8,13 @@ import {
   type EditAction,
   Sheet,
   Button,
+  type WayBack,
 } from '@piano/ui'
 import { type LocalText, useLocale, type Locale } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronDown, Book } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/entities/lesson'
 import type { Course, CourseEditing } from '@/entities/course'
@@ -84,7 +85,7 @@ export function PersonalCourseEditor({
 }: {
   course: Course
   editing: CourseEditing
-  back: ReactNode
+  back: WayBack
   edit?: EditAction | undefined
 }) {
   const { t } = useTranslation('learn')

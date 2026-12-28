@@ -173,7 +173,6 @@
     "Rail": "The panels beside a score, one open at a time, with search and shortcuts at the foot.",
     "ToolButton": "One tool: on, off or unavailable, with the reason. In a bar or a palette, and beside a text field it leaves the text selected.",
     "ScreenHeader": "A page’s title, with the way back, its tools and how much it holds.",
-    "BackButton": "Goes one page up.",
     "PageSection": "A titled part of a long page that links can lead to.",
     "ToolPage": "The layout of a practice tool, such as the metronome.",
     "PageFailure": "Fills the page when it doesn’t exist, can’t be shown or needs the internet.",
@@ -565,7 +564,8 @@
     "namedChord": "A chord with its name",
     "oneWeek": "One week",
     "drags": "Drag to move an item",
-    "pageBar": "As the page’s bar"
+    "pageBar": "As the page’s bar",
+    "leaves": "The way out: back or close"
   },
   "paletteNote": "Nine families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
   "rolesNote": "Each role has one job. A screen uses a role, never a palette colour.",

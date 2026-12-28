@@ -1,3 +1,4 @@
+import { leaveBy, type WayBack } from './way-back'
 import { Minimize, Pencil } from 'lucide-react'
 import { use, useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,7 +25,7 @@ export interface EditAction {
 export interface ScreenHeaderProps {
   title: string
   info?: ReactNode
-  back?: ReactNode
+  back?: WayBack | undefined
   tools?: ReactNode
   settings?: ReactNode
   more?: ReactNode
@@ -91,7 +92,11 @@ export function ScreenHeader({
         )}
       >
         <ExitFocus />
-        {back ? <div className="-ms-1 flex shrink-0 print:hidden">{back}</div> : null}
+        {back ? (
+          <div className="-ms-1 flex shrink-0 print:hidden">
+            <Button {...leaveBy(back)} />
+          </div>
+        ) : null}
         <div
           className={cn(
             'flex min-w-0 flex-1 items-center gap-1',

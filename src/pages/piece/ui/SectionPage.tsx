@@ -5,7 +5,7 @@ import { PieceInversions } from '@/features/preferences'
 import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
-import { BackButton, ScreenHeader, Toolbar, PageFailure, Button, PlayButton } from '@piano/ui'
+import { ScreenHeader, Toolbar, PageFailure, Button, PlayButton } from '@piano/ui'
 import { sectionIndex } from '../model/song-progress'
 import { useSongLessons } from '../model/use-song-lessons'
 import { SectionCard } from './SectionCard'
@@ -22,7 +22,7 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
       <ScreenHeader
         column="until-laptop"
         title={t('learnSection.title', { section: heading })}
-        back={<BackButton />}
+        back
       />
       <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-none lg:gap-5 lg:px-[calc(3.5rem-var(--gutter))]">
         <SectionCard

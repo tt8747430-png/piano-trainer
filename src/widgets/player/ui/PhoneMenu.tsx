@@ -2,7 +2,7 @@ import { ArrowUpDown, Cable, Drum, FileText, Gauge, Menu } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMidiSummary } from '@/features/playback'
-import { Sheet, SheetContent, type MenuItem, BackButton, Row, Button, Group } from '@piano/ui'
+import { Sheet, SheetContent, type MenuItem, Row, Button, Group } from '@piano/ui'
 import { fileIcon } from './file-icons'
 
 export type PhoneMenuPage =
@@ -44,8 +44,7 @@ export function PhoneMenu({
   const open = page !== null && page !== 'repeats'
   const go = (next: Exclude<PhoneMenuPage, 'menu'>) => () => onPage(next)
   const inPage = page !== null && page !== 'menu' ? page : null
-  const back =
-    inPage && inPage !== 'repeats' ? <BackButton onClick={() => onPage('menu')} /> : undefined
+  const back = inPage && inPage !== 'repeats' ? { onClick: () => onPage('menu') } : undefined
   return (
     <>
       <Button

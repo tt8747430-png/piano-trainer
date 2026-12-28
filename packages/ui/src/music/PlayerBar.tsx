@@ -1,5 +1,5 @@
 import { useLayoutEffect, type ComponentProps, type ReactNode } from 'react'
-import { BackButton } from '../BackButton'
+import { Button } from '../Button'
 import { ButtonPlaceContext } from '../button-place'
 import { STATUS_BAR_HOOK } from '../dom-hooks'
 import { useEmbeddedPage } from '../lib/embedded-page'
@@ -14,7 +14,7 @@ function LaptopBar({ label, children }: { label: string; children: ReactNode }) 
       aria-label={label}
       className="@container/bar relative z-20 flex h-16 shrink-0 items-center gap-3 bg-inverse pr-4 pl-3 text-inverse-foreground"
     >
-      <BackButton close />
+      <Button leaves="close" />
       {children}
     </header>
   )
@@ -37,7 +37,7 @@ function PhoneBar({ label, children }: { label: string; children: ReactNode }) {
       className="relative z-20 -mt-[env(safe-area-inset-top)] shrink-0 bg-inverse px-2 pt-[env(safe-area-inset-top)] text-inverse-foreground small-phone:px-0"
     >
       <div className="flex h-16 items-center justify-between gap-1 min-[27.5rem]:justify-start min-[27.5rem]:gap-6 small-phone:gap-0">
-        <BackButton />
+        <Button leaves="back" />
         {children}
       </div>
     </header>

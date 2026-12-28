@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { BackButton, type EditAction } from '@piano/ui'
+import { type EditAction } from '@piano/ui'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -59,7 +59,7 @@ function LessonScreen({
       step={lessonStepId(lesson.id)}
       edit={edit}
       settings={(win) => <LessonSettingsWindow lessonId={lesson.id} courseId={course} {...win} />}
-      back={<BackButton />}
+      back
       after={(lesson.after ?? []).flatMap((id) => {
         const before = lessonById(id)
         const at = lessonPlace(id)

@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { selectRoomLeft, selectTake, selectTakesOf, useTakes, type TakeId } from '@/entities/take'
 import { flipped } from '@/shared/lib'
 import { useMediaQuery, LAPTOP } from '@piano/ui/lib'
-import { sayUndo, BackButton, ScreenHeader, Toolbar, PageToolbarHost, Button } from '@piano/ui'
+import { sayUndo, ScreenHeader, Toolbar, PageToolbarHost, Button } from '@piano/ui'
 import { useScoreEditorContext, TAKES_PAGE } from '@/features/edit-score'
 import { TakeList } from './TakeList'
 import { RecordReview } from './RecordReview'
@@ -64,9 +64,7 @@ export function TakesPage() {
         <div className="flex flex-col gap-2 [--gutter:--spacing(4)] px-gutter-safe pt-safe pb-foot-6 landscape-phone:pr-page-toolbar lg:gap-6 lg:pt-1.5 lg:[--gutter:--spacing(6)]">
           <ScreenHeader
             title={title}
-            back={
-              <BackButton onClick={writing && !laptop ? () => takes.show(TAKES_PAGE) : close} />
-            }
+            back={{ onClick: writing && !laptop ? () => takes.show(TAKES_PAGE) : close }}
             tools={
               (!writing || laptop) && list.length > 0 ? (
                 <Button tone="outline" onClick={() => setPicked(selecting ? null : new Set())}>

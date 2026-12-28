@@ -1,4 +1,4 @@
-import { ScreenHeader, Choice, FilteredSearch, filterOf, SearchBox, BackButton } from '@piano/ui'
+import { ScreenHeader, Choice, FilteredSearch, filterOf, SearchBox } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
@@ -99,7 +99,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
     <div className="flex flex-col gap-4 pb-4">
       <ScreenHeader
         title={t('common:nav.explore')}
-        back={<BackButton label={t('title')} onClick={() => show({ ...FRESH, view: 'library' })} />}
+        back={{ label: t('title'), onClick: () => show({ ...FRESH, view: 'library' }) }}
       />
       <div className="-mt-2 flex min-w-0 flex-col gap-4">
         {search}

@@ -10,7 +10,7 @@ import { LAPTOP, useMediaQuery, WIDE, useUp, useKeyName } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { chordSkill, midi, pitchClass, spellChord, type KeyRange, type Midi } from '@piano/music'
 import { useShortcuts } from '@piano/ui/lib'
-import { Sheet, SheetContent, ScreenHeader, Button, BackButton } from '@piano/ui'
+import { Sheet, SheetContent, ScreenHeader, Button } from '@piano/ui'
 import { PLAYER_KEYS } from '@/widgets/player'
 import { jamSetupOf, type JamSearch } from '../model/jam-search'
 import { jamRun } from '../model/jam-run'
@@ -107,7 +107,7 @@ export function JamPlayerPage() {
   const where = t('player:run.chord', { at: chord + 1, of: setup.length })
   return (
     <div className="flex min-h-screen-free flex-col">
-      <ScreenHeader title={title} back={<BackButton close onClick={close} />} />
+      <ScreenHeader title={title} back={{ close: true, onClick: close }} />
       <RunStatus place={{ done: jam.bars.length, of: setup.length }} where={where} />
       <div className="flex flex-1 flex-col gap-4 px-4 pt-1 landscape-phone:gap-0 landscape-phone:pt-0 lg:items-center lg:px-14 lg:pt-2">
         <span aria-hidden className="-mb-4 flex-1 landscape-phone:mb-0" />

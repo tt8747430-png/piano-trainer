@@ -1,12 +1,4 @@
-import {
-  BackButton,
-  PageSection,
-  PageFailure,
-  ScreenHeader,
-  SearchBox,
-  ToolPage,
-  Button,
-} from '@piano/ui'
+import { PageSection, PageFailure, ScreenHeader, SearchBox, ToolPage, Button } from '@piano/ui'
 import { Plus, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
@@ -21,7 +13,7 @@ export function Pages() {
         <Show wide>
           <ScreenHeader
             title={t('words.playlist')}
-            back={<BackButton onClick={nothing} />}
+            back={{ onClick: nothing }}
             tools={<Button label={t('words.search')} icon={Search} tone="ghost" />}
           />
         </Show>
@@ -47,11 +39,6 @@ export function Pages() {
             />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="BackButton">
-        <Show>
-          <BackButton onClick={nothing} />
-        </Show>
       </Specimen>
       <Specimen name="PageSection">
         <Show wide>

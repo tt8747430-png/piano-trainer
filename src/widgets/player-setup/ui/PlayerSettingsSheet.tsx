@@ -1,6 +1,6 @@
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Group, RailPanel, Row, Sheet, SheetContent, BackButton } from '@piano/ui'
+import { Group, RailPanel, Row, Sheet, SheetContent, Button } from '@piano/ui'
 import { SetupTrigger } from './SetupTrigger'
 import { SettingsPanelContext, useSettingsExtras } from './setup-extras'
 
@@ -30,12 +30,8 @@ export function PlayerSettingsSheet({
       ? t('settingsPage.open')
       : (extra?.label ?? inner?.title ?? t('settingsPage.open'))
   const panel = use(SettingsPanelContext)
-  const back =
-    page === 'main' ? undefined : extra ? (
-      <BackButton onClick={() => onPage('main')} />
-    ) : inner ? (
-      <BackButton onClick={inner.onBack} />
-    ) : undefined
+  const up = extra ? () => onPage('main') : inner?.onBack
+  const back = page === 'main' || !up ? undefined : { onClick: up }
   if (panel) {
     const body = page === 'main' ? children : (inner?.content ?? null)
     return panel.onFold ? (
@@ -51,7 +47,7 @@ export function PlayerSettingsSheet({
       <div className="flex flex-col gap-4">
         {back ? (
           <div className="flex items-center gap-2">
-            {back}
+            <Button leaves="back" {...back} />
             <h3 className="text-sm font-semibold">{title}</h3>
           </div>
         ) : null}

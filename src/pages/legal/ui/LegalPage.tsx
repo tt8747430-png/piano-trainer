@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { localText } from '@/shared/i18n'
-import { Group, Row, BackButton, ScreenHeader } from '@piano/ui'
+import { Group, Row, ScreenHeader } from '@piano/ui'
 import { dateSaid } from '@/shared/lib'
 
 const sectionId = (key: string) => `legal-${key}`
@@ -20,7 +20,7 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
   }))
   return (
     <div className="flex flex-col">
-      <ScreenHeader column="until-laptop" title={t(`${page}.title`)} back={<BackButton />} />
+      <ScreenHeader column="until-laptop" title={t(`${page}.title`)} back />
       <div className="page-column flex flex-col gap-5 px-1 pt-1 pb-12 lg:mx-0 lg:max-w-none lg:gap-6 lg:px-0 lg:pt-6 lg:pb-14">
         {updated ? (
           <p className="text-sm leading-natural text-muted-foreground">

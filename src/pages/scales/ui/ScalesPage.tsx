@@ -1,6 +1,6 @@
 import { Settings } from 'lucide-react'
 import { PianoButton } from '@/features/playback'
-import { BackButton, ScreenHeader, Button } from '@piano/ui'
+import { ScreenHeader, Button } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +17,7 @@ export function ScalesPage() {
     <div className="flex flex-col gap-4">
       <ScreenHeader
         title={t('pages.scales')}
-        back={<BackButton />}
+        back
         settings={
           <>
             <Button

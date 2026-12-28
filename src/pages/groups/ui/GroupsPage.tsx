@@ -5,16 +5,7 @@ import { groupTile, inviteCodeOf, useGroupsData } from '@/features/share'
 import { GROUP_NAME_MAX } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import {
-  askName,
-  Group,
-  type MenuAction,
-  Row,
-  BackButton,
-  ScreenHeader,
-  ActionMenu,
-  Button,
-} from '@piano/ui'
+import { askName, Group, type MenuAction, Row, ScreenHeader, ActionMenu, Button } from '@piano/ui'
 import { useSharer } from '../model/use-sharer'
 import { GroupsState } from './GroupsState'
 
@@ -62,7 +53,7 @@ export function GroupsPage() {
     <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6">
       <ScreenHeader
         title={t('groups.title')}
-        back={<BackButton />}
+        back
         tools={
           signedIn ? (
             <>

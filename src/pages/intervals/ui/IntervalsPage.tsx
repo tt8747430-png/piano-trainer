@@ -1,6 +1,6 @@
 import { Settings } from 'lucide-react'
 import { PianoButton } from '@/features/playback'
-import { BackButton, ScreenHeader, Button, Sheet } from '@piano/ui'
+import { ScreenHeader, Button, Sheet } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
@@ -15,7 +15,7 @@ export function IntervalsPage() {
     <div className="flex flex-col gap-4">
       <ScreenHeader
         title={t('pages.intervals')}
-        back={<BackButton />}
+        back
         settings={
           <>
             <Sheet

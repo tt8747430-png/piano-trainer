@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { BackButton, ScreenHeader } from '@piano/ui'
+import { ScreenHeader } from '@piano/ui'
 import { useParams, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useCan } from '@/entities/library'
@@ -25,7 +25,7 @@ function Level({ journey }: { journey: Journey }) {
     <ScreenHeader
       title={title}
       titleStyle="on-page"
-      back={<BackButton />}
+      back
       edit={
         editable
           ? {

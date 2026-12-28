@@ -14,7 +14,7 @@ function TwoPages() {
     <Sheet open onOpenChange={() => {}}>
       <SheetContent
         title={inner ? 'Audio' : 'Options'}
-        back={inner ? <button onClick={() => setInner(false)}>Back</button> : undefined}
+        back={inner ? { onClick: () => setInner(false) } : undefined}
       >
         <p>{inner ? 'Top of Audio' : 'Top of Options'}</p>
         <div style={{ height: 1500 }} />

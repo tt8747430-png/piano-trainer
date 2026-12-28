@@ -30,7 +30,6 @@ import {
   SearchBox,
   useSelectMode,
   type MenuAction,
-  BackButton,
   ScreenHeader,
   StatusMessage,
   ActionMenu,
@@ -175,7 +174,7 @@ export function VoicingsPage() {
       <ScreenHeader
         title={selectOn ? t('songs:select.count', { count: picked.length }) : t('voicings.title')}
         titleStyle="large"
-        back={<BackButton />}
+        back
         tools={
           none ? null : (
             <>

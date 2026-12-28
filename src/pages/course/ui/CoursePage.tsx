@@ -9,7 +9,7 @@ import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { BackButton, ScreenHeader, Button } from '@piano/ui'
+import { ScreenHeader, Button } from '@piano/ui'
 import {
   CourseAbout,
   CourseBanner,
@@ -86,7 +86,7 @@ function CourseScreen({ course }: { course: Course }) {
       <ScreenHeader
         title={title}
         titleStyle="on-page"
-        back={<BackButton />}
+        back
         settings={
           <Button
             icon={Settings}

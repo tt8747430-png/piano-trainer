@@ -3,7 +3,7 @@ import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Menu, Moon, Sun } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BackButton, Button, CodeBlock, Sheet, usePageHeading } from '@piano/ui'
+import { Button, CodeBlock, Sheet, usePageHeading } from '@piano/ui'
 import { DARK_SCHEME, useMediaQuery } from '@piano/ui/lib'
 import { resolveTheme, selectTheme, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setTheme } from '@/features/preferences'
@@ -191,7 +191,7 @@ export function DesignSystemPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-card">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-2">
-        <BackButton />
+        <Button leaves="back" />
         <Link
           to="/docs/design-system"
           className="flex min-h-11 min-w-0 flex-1 items-center gap-3 font-semibold"

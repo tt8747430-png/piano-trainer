@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectScaleStaff, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScaleStaff } from '@/features/preferences'
-import { Group, Row, Sheet, SheetContent, BackButton } from '@piano/ui'
+import { Group, Row, Sheet, SheetContent } from '@piano/ui'
 import { useScaleSettingsSheet } from '../model/settings-sheet'
 
 export function ScaleLayout({
@@ -46,10 +46,7 @@ export function ScaleLayout({
         }}
       >
         {onStaff ? (
-          <SheetContent
-            title={t('scaleStaff.group')}
-            back={<BackButton onClick={() => setOnStaff(false)} />}
-          >
+          <SheetContent title={t('scaleStaff.group')} back={{ onClick: () => setOnStaff(false) }}>
             <Group>
               <Row
                 as="switch"

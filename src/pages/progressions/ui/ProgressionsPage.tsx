@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useProgressionMaking } from '@/entities/progression-library'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { C_MAJOR, keyParam } from '@piano/music'
-import { askName, type MenuAction, BackButton, Button } from '@piano/ui'
+import { askName, type MenuAction, Button } from '@piano/ui'
 import { useCreateProgression } from '@/features/edit-score'
 import { PracticeLibrary, useArrangeMode, NewInLibrary } from '@/widgets/collection'
 import { SaveProgressionSheet } from '@/widgets/explorer'
@@ -62,7 +62,7 @@ export function ProgressionsPage() {
         header={{
           titleStyle: 'large',
           title: t('pages.progressions'),
-          back: <BackButton />,
+          back: true,
           edit,
           more: <NewInLibrary kind="progressions" actions={creates} />,
         }}

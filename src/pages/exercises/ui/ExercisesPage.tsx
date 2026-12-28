@@ -1,5 +1,4 @@
 import { useLocale } from '@piano/ui/lib'
-import { BackButton } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { exerciseShelfName } from '@/entities/exercise'
@@ -18,7 +17,7 @@ export function ExercisesPage() {
         header={{
           titleStyle: 'large',
           title,
-          back: <BackButton />,
+          back: true,
           edit,
           more: <NewInLibrary kind="exercises" />,
         }}

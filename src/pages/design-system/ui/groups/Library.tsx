@@ -238,7 +238,7 @@ export function Library() {
                 draft={written(draft, 'draft')}
                 heading={t('words.lesson')}
                 title={t('words.lessonOne')}
-                back={null}
+                back={false}
                 backTo={{ link: <Link to="/" />, label: t('words.lesson') }}
                 editorsOnly={t('words.editorsOnly')}
                 unreadable={t('words.titleError')}

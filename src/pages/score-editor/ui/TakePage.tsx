@@ -8,16 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { factsOf, useRepertoire } from '@/entities/piece'
 import { isTakeId, selectTake, useTakes, useTakesStoreApi, type Take } from '@/entities/take'
 import { deleteTake } from '@/features/manage-items'
-import {
-  Group,
-  PlayButton,
-  Row,
-  sayUndo,
-  BackButton,
-  ScreenHeader,
-  PageFailure,
-  Button,
-} from '@piano/ui'
+import { Group, PlayButton, Row, sayUndo, ScreenHeader, PageFailure, Button } from '@piano/ui'
 import {
   wholeTake,
   type KeptBars,
@@ -59,7 +50,7 @@ function TakeView({ take }: { take: Take }) {
       <ScreenHeader
         column="until-laptop"
         title={title}
-        back={<BackButton />}
+        back
         tools={<Button label={t('recorder.download')} icon={Download} onClick={download} />}
       />
       <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-[73.75rem] lg:px-[calc(3.5rem-var(--gutter))]">

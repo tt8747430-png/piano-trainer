@@ -1,5 +1,5 @@
 import { useRef, type ComponentProps, type ReactNode } from 'react'
-import { BackButton } from './BackButton'
+import { Button } from './Button'
 import { Dialog, DialogContent, DialogTitle } from './primitives/dialog'
 import { useClearsToast } from './use-clears-toast'
 
@@ -35,7 +35,7 @@ export function PhonePage({
       >
         <header className="grid h-15 shrink-0 grid-cols-[minmax(2.75rem,1fr)_auto_minmax(2.75rem,1fr)] items-center px-4 py-2">
           <div className="justify-self-start">
-            <BackButton onClick={onBack} />
+            <Button leaves="back" onClick={onBack} />
           </div>
           <DialogTitle className="truncate text-lg/tight">{title}</DialogTitle>
           <span />

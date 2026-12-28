@@ -1,4 +1,4 @@
-import { BackButton, ScreenHeader, Group } from '@piano/ui'
+import { ScreenHeader, Group } from '@piano/ui'
 import { useParams } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +16,7 @@ export function BadgesPage() {
   const badges = useMemo(() => badgesOf(figures), [figures])
   return (
     <div className="flex flex-col gap-2">
-      <ScreenHeader column="always" title={t('profile.badges.title')} back={<BackButton />} />
+      <ScreenHeader column="always" title={t('profile.badges.title')} back />
       <div className="page-column flex flex-col gap-7">
         <Group>
           {badges.map((badge) => (
@@ -44,7 +44,7 @@ export function BadgePage() {
   const name = t(`profile.badges.names.${id}`)
   return (
     <div className="flex flex-col gap-2">
-      <ScreenHeader column="always" title={name} back={<BackButton />} />
+      <ScreenHeader column="always" title={name} back />
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
           <BadgeMark id={id} tier={badge.tier} size="hero" />

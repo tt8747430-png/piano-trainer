@@ -6,7 +6,7 @@ import { selectAnswers, selectIsLearned, useProgressStoreApi } from '@/entities/
 import { useAnswerRecord } from '@/features/progress'
 import { checkPlan, useTrainer, type CheckPlan } from '@/features/trainer'
 import { useShortcuts, useUp } from '@piano/ui/lib'
-import { Badge, ProgressBar, ScreenHeader, BackButton } from '@piano/ui'
+import { Badge, ProgressBar, ScreenHeader } from '@piano/ui'
 import { useStepTitle } from '@/entities/course'
 import { TrainerBoard } from '@/widgets/player'
 import { CheckResult } from './CheckResult'
@@ -32,7 +32,7 @@ function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {
     <div className="board-screen flex min-h-screen-free flex-col gap-3 lg:gap-4">
       <ScreenHeader
         title={t('quiz:checkTitle', { title })}
-        back={<BackButton close onClick={close} />}
+        back={{ close: true, onClick: close }}
       />
       {trainer.summary ? null : (
         <div className="mx-auto -mt-2 flex w-full max-w-190 items-center gap-3">

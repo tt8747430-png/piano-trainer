@@ -17,7 +17,7 @@ import { dateSaid } from '@/shared/lib'
 import { useKeyName, useLocale } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { BackButton, ScreenHeader, StatusMessage, Button } from '@piano/ui'
+import { ScreenHeader, StatusMessage, Button } from '@piano/ui'
 import { SongPreview } from '@/widgets/score-view'
 import { ReportDialog, useAuthorName } from '@/widgets/collection'
 import { About, Byline, Facts, ItemFrame, ReadingItem } from './PublicItemParts'
@@ -119,7 +119,7 @@ export function PublicSongPage() {
   if (reading.kind !== 'song' && reading.kind !== 'pattern')
     return (
       <div className="flex flex-col gap-5">
-        <ScreenHeader title={title} back={<BackButton />} />
+        <ScreenHeader title={title} back />
         {reading.kind === 'reading' ? (
           <ReadingItem label={t('shared.reading')} />
         ) : (
@@ -232,7 +232,7 @@ export function PublicSongPage() {
   const music = reading.kind === 'song' ? <SongPreview song={reading.song} /> : null
   return (
     <div className="flex flex-col gap-5 pb-8">
-      <ScreenHeader title={title} back={<BackButton />} />
+      <ScreenHeader title={title} back />
       <ItemFrame
         head={head}
         music={music}

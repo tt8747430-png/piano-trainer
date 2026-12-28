@@ -1,3 +1,4 @@
+import { leaveBy } from './way-back'
 import { X } from 'lucide-react'
 import {
   useId,
@@ -11,7 +12,6 @@ import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
-import { BackButton } from './BackButton'
 import { Button, type ButtonIcon } from './Button'
 import { firstField } from './first-field'
 import { PhonePage } from './PhonePage'
@@ -119,7 +119,6 @@ export function Dialog({
       initialFocus ?? (nav ? popup : () => firstField(popup.current) ?? popup.current ?? true),
     ...(finalFocus === undefined ? {} : { finalFocus }),
   }
-  const wayBack = back ? <BackButton {...back} /> : undefined
   if (!laptop && phone === 'page')
     return (
       <PhonePage
@@ -141,7 +140,7 @@ export function Dialog({
           title={title}
           size={size === 'tall' ? 'tall' : 'fit'}
           dismiss={dismiss ?? (submit ? 'cancel' : 'done')}
-          back={wayBack}
+          back={back}
           {...(phoneFocus ? { initialFocus: phoneFocus } : {})}
           {...(finalFocus === undefined ? {} : { finalFocus })}
           footer={
@@ -177,7 +176,7 @@ export function Dialog({
             (size === 'tall' || nav) && 'border-b border-border',
           )}
         >
-          {wayBack}
+          {back ? <Button {...leaveBy(back)} /> : null}
           <DialogTitle className="min-w-0 flex-1 text-balance">{title}</DialogTitle>
           {footCloses ? null : (
             <DialogClose render={<Button tone="ghost" icon={X} label={t('close')} />} />

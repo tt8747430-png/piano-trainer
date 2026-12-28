@@ -1,3 +1,4 @@
+import { leaveBy, type WayBack } from './way-back'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { X } from 'lucide-react'
@@ -133,7 +134,7 @@ interface SheetFace {
   title: string
   heading?: ReactNode
   description?: ReactNode
-  back?: ReactNode
+  back?: WayBack | undefined
   footer?: ReactNode
   size?: 'fit' | 'tall'
   aside?: 'start' | 'end'
@@ -342,7 +343,7 @@ export function SheetContent({
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
-          {back}
+          {back ? <Button {...leaveBy(back)} /> : null}
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="part-title break-words">{heading ?? title}</h2>
             {description ? (
@@ -388,7 +389,7 @@ export function SheetContent({
       >
         {back ? (
           <div className={cn('col-start-1 row-start-1 justify-self-start', beside && 'me-2')}>
-            {back}
+            <Button {...leaveBy(back)} />
           </div>
         ) : null}
         <div

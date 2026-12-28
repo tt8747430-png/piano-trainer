@@ -1,4 +1,4 @@
-import { BackButton, Button, ScreenHeader } from '@piano/ui'
+import { Button, ScreenHeader } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -61,7 +61,7 @@ export function SettingsScreen({
         column="always"
         title={title}
         titleStyle={lead === undefined ? 'bar' : 'on-page'}
-        back={<BackButton />}
+        back
         tools={actions}
       />
       <div className="page-column flex flex-col gap-4">

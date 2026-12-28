@@ -22,7 +22,6 @@ import {
   Choice,
   confirm,
   say,
-  BackButton,
   ScreenHeader,
   Skeleton,
   StatusMessage,
@@ -227,7 +226,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
     onChoose: ([picked]) => void importPo(picked),
   })
 
-  const back = <BackButton label={t('texts.back')} />
+  const back = { label: t('texts.back') }
   if (editor.load.state !== 'ready') {
     const failed = editor.load.state === 'failed' ? editor.load : null
     return (

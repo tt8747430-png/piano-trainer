@@ -1,8 +1,8 @@
-import { ScreenHeader } from '@piano/ui'
+import { ScreenHeader, type WayBack } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import type { EditAction } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
-import { useRef, useState, type ReactElement, type ReactNode } from 'react'
+import { useRef, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lesson, LessonEditing } from '@/entities/lesson'
 import { useLessonDraft } from '@/features/edit-score'
@@ -16,7 +16,7 @@ type LessonSource =
 
 interface EditorProps {
   lesson: Lesson
-  back: ReactNode
+  back: WayBack
   toLesson: ReactElement
   edit?: EditAction | undefined
 }

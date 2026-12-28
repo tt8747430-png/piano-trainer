@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { cn } from './lib/cn'
 import { useEmbeddedPage } from './lib/embedded-page'
 import { Toolbar } from './Toolbar'
-import { BackButton } from './BackButton'
 import { PlayButton } from './PlayButton'
 import { ScreenHeader } from './ScreenHeader'
 
@@ -53,7 +52,7 @@ export function ToolPage({
     <div className={cn('flex flex-col', !embedded && 'min-h-screen-free')}>
       <ScreenHeader
         title={title}
-        back={<BackButton />}
+        back
         settings={
           settings || actions ? (
             <>

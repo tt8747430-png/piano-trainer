@@ -9,7 +9,7 @@ import {
   type ContentDraft,
 } from '@/features/edit-score'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Button, ScreenHeader, type EditAction, StatusMessage } from '@piano/ui'
+import { Button, ScreenHeader, type EditAction, StatusMessage, type WayBack } from '@piano/ui'
 import { languageActions } from './LanguageChoice'
 
 export function DraftScreen<T>({
@@ -33,7 +33,7 @@ export function DraftScreen<T>({
   heading: string
   layout?: 'column' | 'form' | 'page'
   title: string
-  back: ReactNode
+  back: WayBack
   backTo: { link: ReactElement; label: string }
   editorsOnly: string
   editorsWhy?: string

@@ -41,16 +41,7 @@ import {
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
-import {
-  Group,
-  type MenuAction,
-  type MenuItem,
-  RailPanel,
-  Row,
-  sayUndo,
-  BackButton,
-  Dialog,
-} from '@piano/ui'
+import { Group, type MenuAction, type MenuItem, RailPanel, Row, sayUndo, Dialog } from '@piano/ui'
 import { StaffList, type StaffGroupHead, type StaffRow } from './StaffList'
 import { useEditorStaves } from './use-editor-staves'
 import { MovementsList } from './MovementsList'
@@ -448,7 +439,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
     return picking ? (
       <RailPanel
         title={t('instruments.new')}
-        back={<BackButton label={t('instruments.backTo')} onClick={() => setPicking(false)} />}
+        back={{ label: t('instruments.backTo'), onClick: () => setPicking(false) }}
         onFold={onFold}
       >
         {pick}

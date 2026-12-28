@@ -8,10 +8,10 @@ import {
   SearchBox,
   useSelectMode,
   type MenuAction,
-  BackButton,
   ActionMenu,
   Toolbar,
   Button,
+  type WayBack,
 } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { type LucideIcon } from 'lucide-react'
@@ -203,7 +203,7 @@ export function ShelfList({
   empty,
   back,
 }: {
-  back?: ReactNode
+  back?: WayBack
   title: string
   when: string
   search: string
@@ -269,14 +269,14 @@ export function ShelfList({
       {laptop ? (
         <ScreenHeader
           title={heading}
-          back={back ?? <BackButton />}
+          back={back ?? true}
           count={selecting ? undefined : count}
           tools={selectButton}
           search={field}
         />
       ) : (
         <>
-          <ScreenHeader title={heading} back={back ?? <BackButton />} tools={selectButton} />
+          <ScreenHeader title={heading} back={back ?? true} tools={selectButton} />
           {field ? <div className="-mt-2">{field}</div> : null}
         </>
       )}

@@ -9,16 +9,7 @@ import {
   type SharedPlaylist,
 } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import {
-  IconTile,
-  confirm,
-  Group,
-  BackButton,
-  ScreenHeader,
-  Field,
-  ActionMenu,
-  StatusMessage,
-} from '@piano/ui'
+import { IconTile, confirm, Group, ScreenHeader, Field, ActionMenu, StatusMessage } from '@piano/ui'
 import { GroupMembers } from './GroupMembers'
 import { GroupsState } from './GroupsState'
 import { GroupShared } from './GroupShared'
@@ -32,7 +23,7 @@ export function GroupPage() {
   if (!group)
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-        <ScreenHeader title={t('groups.title')} back={<BackButton />} />
+        <ScreenHeader title={t('groups.title')} back />
         {data.kind === 'loading' ? (
           <Group loading={t('groups.loading')} />
         ) : data.kind === 'ready' ? (
@@ -100,7 +91,7 @@ function GroupView({
       <ScreenHeader
         title={group.name}
         titleStyle="large"
-        back={<BackButton />}
+        back
         more={
           editing === null ? (
             <ActionMenu

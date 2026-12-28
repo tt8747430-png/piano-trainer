@@ -48,13 +48,7 @@ it.each([375, 360, 320])(
   'never sets a page title larger on a phone %i wide than on a wider one',
   async (width) => {
     await page.viewport(402, 874)
-    await render(
-      <ScreenHeader
-        titleStyle="large"
-        title="Progressions"
-        back={<button type="button">Back</button>}
-      />,
-    )
+    await render(<ScreenHeader titleStyle="large" title="Progressions" back />)
     const size = () => {
       const title = page.getByRole('heading', { name: 'Progressions' }).element()
       return parseFloat(getComputedStyle(title).fontSize)

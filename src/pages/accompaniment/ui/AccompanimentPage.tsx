@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Music4, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { BackButton, Button } from '@piano/ui'
+import { Button } from '@piano/ui'
 import { PatternTile } from '@/widgets/score-view'
 import { PracticeLibrary, useArrangeMode, NewInLibrary } from '@/widgets/collection'
 import { useAccompanimentLibrary, type LibraryItem } from '@/features/manage-items'
@@ -32,7 +32,7 @@ export function AccompanimentPage() {
         header={{
           titleStyle: 'large',
           title: t('pages.accompaniment'),
-          back: <BackButton />,
+          back: true,
           edit,
           more: <NewInLibrary kind="accompaniment" actions={creates} />,
         }}

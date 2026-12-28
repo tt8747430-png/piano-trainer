@@ -60,7 +60,7 @@ async function opened(address: string) {
           items={ITEMS}
           count="3 items"
           empty={null}
-          back={<span />}
+          back
           acts={{
             restoreIcon: RotateCcw,
             restore: (keys) => restored.push([...keys]),

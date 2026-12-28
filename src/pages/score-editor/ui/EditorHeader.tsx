@@ -1,10 +1,10 @@
-import { BackButton, PlayButton } from '@piano/ui'
+import { PlayButton, Button } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { useScoreEditorContext, UndoKeys } from '@/features/edit-score'
 
 export function EditorLead() {
   const { actions } = useScoreEditorContext()
-  return <BackButton close onClick={actions.close} />
+  return <Button leaves="close" onClick={actions.close} />
 }
 
 export function EditorActions({ phone = false }: { phone?: boolean }) {

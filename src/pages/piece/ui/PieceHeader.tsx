@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { BackButton, ScreenHeader, type EditAction, type ScreenHeaderProps } from '@piano/ui'
+import { ScreenHeader, type EditAction, type ScreenHeaderProps } from '@piano/ui'
 import type { ReactNode } from 'react'
 import { entryTitles, type Entry } from '@/entities/piece'
 
@@ -22,7 +22,7 @@ export function PieceHeader({
   return (
     <ScreenHeader
       title={entryTitles(entry, locale).primary}
-      back={<BackButton />}
+      back
       tools={tools}
       settings={settings}
       edit={edit}

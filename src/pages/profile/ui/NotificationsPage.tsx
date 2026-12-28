@@ -5,16 +5,7 @@ import { useNotifications, useNotificationsStoreApi, type Notice } from '@/entit
 import { isBadgeId, isMilestoneId, localDay } from '@/entities/progress'
 import { clockSaid, daySaid, useNow } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
-import {
-  confirm,
-  Group,
-  Row,
-  BackButton,
-  ScreenHeader,
-  StatusMessage,
-  ActionMenu,
-  Button,
-} from '@piano/ui'
+import { confirm, Group, Row, ScreenHeader, StatusMessage, ActionMenu, Button } from '@piano/ui'
 import { MILESTONE_ICON } from '../model/icons'
 
 const GROUPS = ['today', 'yesterday', 'earlier'] as const
@@ -67,7 +58,7 @@ export function NotificationsPage() {
       <ScreenHeader
         column="always"
         title={t('profile.notifications.title')}
-        back={<BackButton />}
+        back
         more={
           notices.length > 0 ? (
             <ActionMenu

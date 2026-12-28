@@ -2,7 +2,6 @@ import {
   ScreenHeader,
   useSelectMode,
   type MenuAction,
-  BackButton,
   type EditAction,
   ActionMenu,
   Button,
@@ -99,7 +98,7 @@ export function LibraryHeader({
       },
     ]
     const title = all === 'favourites' ? t('places.favourites') : t(laptop ? 'title' : 'all.title')
-    const back = <BackButton label={t('playlist.up', { name: t('title') })} onClick={up} />
+    const back = { label: t('playlist.up', { name: t('title') }), onClick: up }
     return laptop ? (
       <ScreenHeader
         title={title}
@@ -129,12 +128,10 @@ export function LibraryHeader({
   if (!playlist) return null
   const name = nameOf(playlist)
   const above = playlist.parent ? playlists.find((each) => each.id === playlist.parent) : undefined
-  const back = (
-    <BackButton
-      label={t('playlist.up', { name: above ? nameOf(above) : t('title') })}
-      onClick={up}
-    />
-  )
+  const back = {
+    label: t('playlist.up', { name: above ? nameOf(above) : t('title') }),
+    onClick: up,
+  }
   const leave = () => leavePlaylist(playlist.id, above)
   const actions: (MenuAction | false)[] = [
     ...selecting,

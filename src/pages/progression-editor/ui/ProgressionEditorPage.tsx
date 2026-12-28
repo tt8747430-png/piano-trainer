@@ -1,4 +1,3 @@
-import { BackButton } from '@piano/ui'
 import { Link, useParams } from '@tanstack/react-router'
 import { blankProgression, catalogProgression } from '@/entities/progression-library'
 import { ProgressionEditor } from './ProgressionEditor'
@@ -11,7 +10,7 @@ export function ProgressionEditorPage() {
     <ProgressionEditor
       key={progressionId}
       progression={catalogProgression(progressionId) ?? blankProgression(progressionId, '')}
-      back={<BackButton />}
+      back
       toProgressions={<Link to="/practice/progressions" />}
     />
   )

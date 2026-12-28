@@ -1,3 +1,4 @@
+import { leaveBy, type WayBack } from './way-back'
 import { EllipsisVertical, X } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
 import { createContext, use, type PointerEvent, type ReactNode } from 'react'
@@ -106,7 +107,7 @@ export function RailPanel({
   children,
 }: {
   title: ReactNode
-  back?: ReactNode
+  back?: WayBack | undefined
   acts?: ReactNode
   onFold(): void
   children: ReactNode
@@ -168,7 +169,7 @@ export function RailPanel({
           floating && 'cursor-grab touch-none active:cursor-grabbing',
         )}
       >
-        {back}
+        {back ? <Button {...leaveBy(back)} /> : null}
         <h2 className="part-title flex-1 truncate">{title}</h2>
         {acts}
         {win ? <PanelModes win={win} /> : null}

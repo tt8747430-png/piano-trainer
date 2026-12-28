@@ -1,5 +1,4 @@
 import { useLocale } from '@piano/ui/lib'
-import { BackButton } from '@piano/ui'
 import { Link, useParams, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { courseLesson, nextCourseLesson } from '@/entities/course'
@@ -51,7 +50,7 @@ export function CourseLessonPage() {
       settings={(win) => (
         <CourseLessonSettingsWindow courseId={courseId} lessonId={lessonId} {...win} />
       )}
-      back={<BackButton />}
+      back
       after={(place.lesson.after ?? []).flatMap((id) => {
         const at = place.course.lessons.findIndex((each) => each.id === id)
         const before = place.course.lessons[at]

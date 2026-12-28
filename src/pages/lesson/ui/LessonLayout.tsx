@@ -9,7 +9,7 @@ import { selectIsLearned, useProgress, useProgressStoreApi } from '@/entities/pr
 import { markLearned, unmarkLearned, recordSectionRead } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
-import { sayUndo, ScreenHeader, type EditAction, Button } from '@piano/ui'
+import { sayUndo, ScreenHeader, type EditAction, Button, type WayBack } from '@piano/ui'
 import { LessonView, type UpLink } from '@/widgets/document'
 
 interface WayLink {
@@ -42,7 +42,7 @@ export function LessonLayout({
     readonly n?: number | undefined
     readonly link: LinkProps
   }[]
-  back: ReactNode
+  back: WayBack
   track: LessonTrack
   edit?: EditAction | undefined
   settings: (shown: SettingsWindowState) => ReactNode

@@ -1,5 +1,5 @@
 import { Settings } from 'lucide-react'
-import { useState, type ReactElement, type ReactNode } from 'react'
+import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { progressionStyles, type CatalogProgression } from '@/entities/progression-library'
 import { useProgressionDraft } from '@/features/edit-score'
@@ -7,7 +7,7 @@ import { useFixedT, localText } from '@/shared/i18n'
 import { parseNumerals } from '@piano/music'
 import { cn, useLocale, type Locale } from '@piano/ui/lib'
 import { useSettingsWindow } from '@/shared/lib'
-import { Choice, Group, Field, Button, StatusMessage } from '@piano/ui'
+import { Choice, Group, Field, Button, StatusMessage, type WayBack } from '@piano/ui'
 import { DraftScreen } from '@/widgets/document'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 
@@ -135,7 +135,7 @@ export function ProgressionEditor({
   toProgressions,
 }: {
   progression: CatalogProgression
-  back: ReactNode
+  back: WayBack
   toProgressions: ReactElement
 }) {
   const { t } = useTranslation(['practice', 'common'])

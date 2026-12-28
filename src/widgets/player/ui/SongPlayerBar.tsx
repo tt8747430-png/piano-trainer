@@ -17,7 +17,6 @@ import {
 } from '@/features/playback'
 import { LAPTOP, useKeyName, useMediaQuery } from '@piano/ui/lib'
 import {
-  BackButton,
   Button,
   Dialog,
   Group,
@@ -228,14 +227,12 @@ export function SongPlayerBar({
         <Sheet open={page === 'audio'} onOpenChange={(next) => setPage(next ? 'audio' : null)}>
           <SheetContent
             title={t('rail.audio')}
-            back={
-              <BackButton
-                onClick={() => {
-                  setPage(null)
-                  onPopped('options')
-                }}
-              />
-            }
+            back={{
+              onClick: () => {
+                setPage(null)
+                onPopped('options')
+              },
+            }}
           >
             {audio}
           </SheetContent>

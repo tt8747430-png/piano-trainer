@@ -31,7 +31,6 @@ import {
   type MenuAction,
   Row,
   sayUndo,
-  BackButton,
   ScreenHeader,
   PageFailure,
   MarkButton,
@@ -151,7 +150,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
     <div className="flex flex-col gap-4">
       <ScreenHeader
         title={t('patterns.title')}
-        back={<BackButton />}
+        back
         settings={<PianoButton />}
         more={<ActionMenu actions={more.actions} />}
       />

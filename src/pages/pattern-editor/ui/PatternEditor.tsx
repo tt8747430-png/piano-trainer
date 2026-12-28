@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { Choice, BackButton, ScreenHeader, Field, Button } from '@piano/ui'
+import { Choice, ScreenHeader, Field, Button } from '@piano/ui'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
 const rollNotes = (sample: PatternSample): readonly RollNote[] =>
@@ -41,7 +41,7 @@ export function PatternEditor({
   )
   return (
     <div className="flex flex-col gap-4">
-      <ScreenHeader title={title} back={<BackButton />} />
+      <ScreenHeader title={title} back />
       <form
         className="-mt-2 flex w-full flex-col gap-4 lg:mt-2 lg:max-w-295"
         onSubmit={(event) => {

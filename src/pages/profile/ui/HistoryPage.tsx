@@ -3,7 +3,7 @@ import { dateOfDay, localDay, selectHistory, useProgress } from '@/entities/prog
 import { cn, useLocale } from '@piano/ui/lib'
 import { shortDateSaid, weekdaySaid } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { Group, BackButton, ScreenHeader } from '@piano/ui'
+import { Group, ScreenHeader } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { usePracticeTime } from '../model/format'
 import { byDay, useHistoryDay, useRunLines } from '../model/runs'
@@ -107,7 +107,7 @@ export function HistoryPage() {
     .filter(({ lines: shown }) => shown.length > 0)
   return (
     <div className="flex flex-col gap-2">
-      <ScreenHeader column="always" title={t('profile.history.title')} back={<BackButton />} />
+      <ScreenHeader column="always" title={t('profile.history.title')} back />
       <div className="page-column flex flex-col gap-6">
         <MonthChart />
         {days.length === 0 ? (

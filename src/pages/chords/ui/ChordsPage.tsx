@@ -11,7 +11,7 @@ import { selectVoicings, useVoicings } from '@/entities/voicing-library'
 import { PianoButton } from '@/features/playback'
 import { setChords, setScoreView } from '@/features/preferences'
 import { useSetSearch } from '@/shared/lib'
-import { Group, Row, BackButton, ScreenHeader } from '@piano/ui'
+import { Group, Row, ScreenHeader } from '@piano/ui'
 import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/explorer'
 import { LearningStepHeader } from '@/widgets/document'
 
@@ -28,7 +28,7 @@ export function ChordsPage() {
     <div className="flex flex-col gap-4">
       <ScreenHeader
         title={t('pages.chords')}
-        back={<BackButton />}
+        back
         tools={
           <PianoButton
             hands={{

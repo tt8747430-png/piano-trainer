@@ -1,13 +1,4 @@
-import {
-  StatusMessage,
-  confirm,
-  Group,
-  Row,
-  type RowAction,
-  BackButton,
-  ScreenHeader,
-  Button,
-} from '@piano/ui'
+import { StatusMessage, confirm, Group, Row, type RowAction, ScreenHeader, Button } from '@piano/ui'
 import { COVER_PAINTS, ItemPicture } from '@piano/ui/music'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
@@ -47,7 +38,7 @@ export function SharedPlaylistPage() {
   if (!playlist)
     return (
       <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6">
-        <ScreenHeader title={t('groups.sharedWithMe')} back={<BackButton />} />
+        <ScreenHeader title={t('groups.sharedWithMe')} back />
         <div className="mx-auto flex w-full max-w-220 flex-col gap-2 lg:gap-6">
           {data.kind === 'loading' ? (
             <Group loading={t('groups.loading')} />
@@ -161,7 +152,7 @@ export function SharedPlaylistPage() {
     <div className="flex flex-col gap-6 pb-8">
       <ScreenHeader
         title={playlist.name}
-        back={<BackButton />}
+        back
         count={t('playlist.songCount', { count: entries.length })}
       />
       {head}
@@ -176,7 +167,7 @@ export function SharedPlaylistPage() {
     </div>
   ) : (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8">
-      <ScreenHeader title={playlist.name} titleStyle="large" back={<BackButton />} />
+      <ScreenHeader title={playlist.name} titleStyle="large" back />
       {head}
       {failed ? <StatusMessage look="line" title={t('groups.failed')} /> : null}
       {songs}

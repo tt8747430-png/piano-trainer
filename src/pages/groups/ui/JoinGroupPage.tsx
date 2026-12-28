@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { GroupInvite } from '@/shared/api/groups'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
-import { BackButton, ScreenHeader, StatusMessage, Button } from '@piano/ui'
+import { ScreenHeader, StatusMessage, Button } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
 
 type Read =
@@ -58,7 +58,7 @@ export function JoinGroupPage() {
       : { kind: 'guest' }
   return (
     <div className="page-column flex flex-col gap-6 pb-8">
-      <ScreenHeader title={t('groups.title')} back={<BackButton />} />
+      <ScreenHeader title={t('groups.title')} back />
       {shown.kind === 'guest' ? (
         <StatusMessage
           icon={UserRound}

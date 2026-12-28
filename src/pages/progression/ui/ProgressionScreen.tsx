@@ -1,5 +1,5 @@
 import { PianoButton } from '@/features/playback'
-import { sayUndo, BackButton, ScreenHeader, ActionMenu, Button, Sheet, MarkButton } from '@piano/ui'
+import { sayUndo, ScreenHeader, ActionMenu, Button, Sheet, MarkButton } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BookmarkPlus, PencilLine, Trash2, Settings } from 'lucide-react'
@@ -88,7 +88,7 @@ export function ProgressionScreen({
       <ScreenHeader
         title={t('progressions.title')}
         titleStyle="on-page-phone"
-        back={<BackButton />}
+        back
         tools={tools}
         settings={
           <>

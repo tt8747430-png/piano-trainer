@@ -1,7 +1,7 @@
 import { useLocale, type Locale } from '@piano/ui/lib'
 import { Link, notFound, useNavigate } from '@tanstack/react-router'
 import { Undo2 } from 'lucide-react'
-import { type ReactElement, type ReactNode, useRef, useState } from 'react'
+import { type ReactElement, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, courseShelves, type Course, type CourseRecord } from '@/entities/course'
 import { blankCourse, useCourse, useCourseEditing, useCoursesRepository } from '@/entities/course'
@@ -15,7 +15,7 @@ import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
-import { Picker, type EditAction, Group, Field, Row } from '@piano/ui'
+import { Picker, type EditAction, Group, Field, Row, type WayBack } from '@piano/ui'
 import { RichTextEditor, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 import { PersonalCourseEditor } from './PersonalCourseEditor'
@@ -160,7 +160,7 @@ function CourseDocument({
 }
 
 interface EditorProps {
-  back: ReactNode
+  back: WayBack
   toCourse: ReactElement
   edit?: EditAction | undefined
 }

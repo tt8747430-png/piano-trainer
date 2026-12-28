@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSongMaking, type SharedSong } from '@/entities/piece'
 import { readSongLink } from '@/features/share'
-import { BackButton, ScreenHeader, StatusMessage, Button } from '@piano/ui'
+import { ScreenHeader, StatusMessage, Button } from '@piano/ui'
 import { SongPreview } from '@/widgets/score-view'
 
 type Reading =
@@ -39,7 +39,7 @@ export function SharedSongPage() {
   const title = reading.kind === 'song' ? reading.song.title : t('shared.title')
   return (
     <div className="flex flex-col gap-6">
-      <ScreenHeader title={title} back={<BackButton />} />
+      <ScreenHeader title={title} back />
       {reading.kind === 'reading' ? (
         <div aria-busy>
           <p role="status" className="sr-only">

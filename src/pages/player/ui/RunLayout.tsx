@@ -19,7 +19,6 @@ import {
   ScreenHeader,
   Field,
   Button,
-  BackButton,
   Badge,
 } from '@piano/ui'
 import {
@@ -173,7 +172,7 @@ export function RunLayout({
     <div className={cn('flex flex-col', music ? 'h-screen-free' : 'min-h-screen-free')}>
       <ScreenHeader
         title={title}
-        back={<BackButton close onClick={onClose} />}
+        back={{ close: true, onClick: onClose }}
         settings={
           <div className="flex items-center gap-2">
             {view.mode === 'listen' ? null : (

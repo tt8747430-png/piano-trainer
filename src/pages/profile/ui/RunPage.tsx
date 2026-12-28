@@ -14,7 +14,7 @@ import {
 import { askMistakes, mistakesOf, runPlaceOf, useRunName } from '@/features/trainer'
 import { clockSaid } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
-import { Group, BackButton, ScreenHeader, Button } from '@piano/ui'
+import { Group, ScreenHeader, Button } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { PractiseMistakes, RunAnswers } from '@/widgets/player'
 import { replayHref } from '../model/replay'
@@ -81,7 +81,7 @@ export function RunPage() {
         day: dayName(localDay(new Date(at))),
         time: clockSaid(at, locale),
       })}
-      back={<BackButton />}
+      back
     />
   )
   if (run?.kind === 'played')
@@ -128,7 +128,7 @@ function QuizResult({
   if (!run || name === null)
     return (
       <div className="flex flex-col gap-6">
-        <ScreenHeader title={t('profile.history.title')} back={<BackButton />} />
+        <ScreenHeader title={t('profile.history.title')} back />
         <Group>
           <p className="px-4 py-3 text-pretty text-muted-foreground">{t('profile.history.gone')}</p>
         </Group>

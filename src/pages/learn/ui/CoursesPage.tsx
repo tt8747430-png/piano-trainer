@@ -1,4 +1,4 @@
-import { BackButton, ScreenHeader } from '@piano/ui'
+import { ScreenHeader } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -47,7 +47,7 @@ export function CoursesPage() {
     <ScreenHeader
       title={t('courses')}
       titleStyle="large"
-      back={<BackButton />}
+      back
       info={<CoursesAbout aboutView={aboutView} />}
       edit={
         editable

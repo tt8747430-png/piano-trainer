@@ -1,4 +1,3 @@
-import { BackButton } from '@piano/ui'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { CourseEditor } from './CourseEditor'
 
@@ -9,7 +8,7 @@ export function CourseEditorPage() {
     <CourseEditor
       key={courseId}
       courseId={courseId}
-      back={<BackButton />}
+      back
       toCourse={<Link to="/courses/$courseId" params={{ courseId }} />}
       edit={{
         editing: true,

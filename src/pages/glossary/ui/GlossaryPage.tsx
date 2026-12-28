@@ -5,7 +5,6 @@ import { documentOf } from '@/entities/document'
 import { cn, useLocale, unbroken } from '@piano/ui/lib'
 import { useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
 import {
-  BackButton,
   Button,
   IconTile,
   PAINT,
@@ -76,7 +75,7 @@ export function GlossaryPage() {
   const letters = glossaryLetters(documentOf('glossary').sections, locale, query)
   return (
     <div className="flex flex-col gap-4 pb-24">
-      <ScreenHeader title={t('glossary.title')} titleStyle="large" back={<BackButton />} />
+      <ScreenHeader title={t('glossary.title')} titleStyle="large" back />
       <SearchBox
         label={t('glossary.searchLabel')}
         hint={t('glossary.search')}
