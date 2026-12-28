@@ -9,8 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'pressable bg-primary text-primary-foreground lip-primary',
-        outline:
-          'pressable border-border bg-card text-foreground lip-outline',
+        outline: 'pressable border-border bg-card text-foreground lip-outline',
         destructive:
           'pressable bg-destructive text-destructive-foreground lip-destructive focus-visible:outline-destructive',
         quiet: 'bg-muted text-foreground',

@@ -200,7 +200,7 @@ function Mark({
           aria-label={t('metronome.slider')}
           enterKeyHint="done"
           className={cn(
-            'w-[2em] min-w-0 rounded-control bg-transparent text-center font-semibold tracking-figures tabular-nums transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 large-text:order-first large-text:basis-full',
+            'w-[2em] min-w-0 rounded-control bg-transparent text-center font-semibold tracking-figures tabular-nums reacts large-text:order-first large-text:basis-full',
             size === 'large'
               ? 'text-[4.5rem]/natural narrow-phone:text-[3.75rem]/natural lg:text-[7.5rem]/natural'
               : 'text-4xl/natural',
