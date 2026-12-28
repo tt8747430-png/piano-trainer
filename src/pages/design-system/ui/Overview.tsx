@@ -45,7 +45,7 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   transport: ['MixerSlider'],
   signs: ['MusicSign', 'Icons'],
   bars: ['ActionBar'],
-  pages: ['ScreenHeader'],
+  pages: ['PageFailure'],
   settings: ['ItemActionRows'],
   blocks: ['WaitModePrompt'],
   playing: ['ExampleKeyboard'],

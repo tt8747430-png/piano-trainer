@@ -12,7 +12,7 @@ const BUTTON =
 const LOOKS = {
   joined: {
     group:
-      'flex w-fit shrink-0 items-center rounded-control bg-card ring-1 ring-input has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring large-text:max-w-full',
+      'flex w-fit shrink-0 items-center rounded-control bg-card ring-1 ring-input has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring large-text:max-w-full',
     button: cn(BUTTON, 'large-text:w-8'),
     value: 'text-sm font-semibold',
     field: 'h-11 w-16 bg-transparent px-0 outline-none',
@@ -21,8 +21,7 @@ const LOOKS = {
     group: 'flex w-fit items-center gap-2',
     button: cn(BUTTON, 'border border-input bg-card disabled:hover:bg-card'),
     value: 'text-base font-semibold',
-    field:
-      'h-11 w-20 min-w-0 rounded-control border border-input bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring',
+    field: 'h-11 w-20 min-w-0 rounded-control border border-input bg-card',
   },
 } as const
 

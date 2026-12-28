@@ -31,6 +31,24 @@ const NOT_SHOWN = /^(id|key|screen|setting|describedBy|autoFocus)$|className$/i
 const PICKED_FROM: Readonly<Record<string, string>> = { value: 'options' }
 const PLAIN: readonly unknown[] = ['default', 'auto']
 export const isPlain = (value: unknown) => PLAIN.includes(value)
+const USUAL = [
+  'auto',
+  'default',
+  'primary',
+  'outline',
+  'quiet',
+  'ghost',
+  'link',
+  'destructive',
+  'row',
+  'small',
+  'medium',
+  'large',
+]
+const inUsualOrder = (values: readonly (string | number)[]) =>
+  values.every((each) => USUAL.includes(String(each)))
+    ? values.toSorted((a, b) => USUAL.indexOf(String(a)) - USUAL.indexOf(String(b)))
+    : values
 const ORDER = ['choice', 'switch', 'text', 'number'] as const
 
 export function presetValue(preset: string | undefined): Value {
@@ -62,7 +80,7 @@ function controlOf(option: OptionShape, given: unknown): Control | undefined {
       name,
       values: values.every((each) => typeof each === 'number')
         ? values.toSorted((a, b) => Number(a) - Number(b))
-        : values,
+        : inUsualOrder(values),
       value: values.find((each) => each === value),
       optional: !required && settled === undefined && given === undefined,
     }

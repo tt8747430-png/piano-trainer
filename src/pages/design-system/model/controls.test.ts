@@ -26,7 +26,7 @@ it.each([
       kind: 'choice',
       name: 'size',
       value: 'default',
-      values: ['large', 'default'],
+      values: ['default', 'large'],
       optional: false,
     },
   ],
