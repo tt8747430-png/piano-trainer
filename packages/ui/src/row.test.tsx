@@ -42,7 +42,7 @@ it.each(['button', 'switch'] as const)('is off when it says why, as a %s', async
       <Row title="Tie" reason="Choose a note" onClick={() => {}} />
     ),
   )
-  const row = page.getByRole(as, { name: 'Tie' })
+  const row = page.getByRole(as, { name: /^Tie/ })
   await expect.element(row).toBeDisabled()
-  await expect.element(row).toHaveAccessibleDescription('Choose a note')
+  await expect.element(page.getByText('Choose a note')).toBeVisible()
 })

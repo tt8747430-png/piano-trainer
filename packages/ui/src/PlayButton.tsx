@@ -10,7 +10,7 @@ import { PLAY_LOOK } from './play-look'
 
 const YELLOW_SIGN = 'text-tint-yellow-strong dark:text-tint-yellow-solid'
 
-const TILE = 'relative h-auto min-h-11 min-w-0 flex-col gap-0 px-3 py-2 whitespace-normal'
+const TILE = 'relative h-auto min-h-11 min-w-0 flex-col gap-0 px-4 py-2 whitespace-normal'
 
 const PAIR: Partial<Record<ButtonPlace, string>> = {
   header: 'shrink-0',
@@ -88,7 +88,7 @@ export function PlayButton({
         <Sign
           aria-hidden
           className={cn(
-            'absolute top-1 right-1 size-3 fill-current',
+            'absolute top-1 right-1 size-2.5 fill-current',
             !playing && 'text-muted-foreground',
           )}
         />

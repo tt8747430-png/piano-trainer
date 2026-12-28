@@ -5,7 +5,6 @@ import { useId, type ComponentProps, type HTMLAttributes, type ReactNode } from 
 import { cn } from './lib/cn'
 import { ButtonPlaceContext } from './button-place'
 import { CheckMark } from './CheckMark'
-import { useDisabledReason } from './disabled-reason'
 import { InfoTip } from './InfoTip'
 import { lastWord } from './last-word'
 import { OpensPageChevron } from './OpensPageChevron'
@@ -403,22 +402,20 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
     className,
     ...native
   } = props
-  const greyed = useDisabledReason(reason)
-  const face = faceOf(props)
+  const face = faceOf(reason === undefined ? props : { ...props, detail: reason })
   return (
     <button
       {...native}
       type="button"
       onClick={onClick}
       disabled={disabled || reason !== undefined}
-      {...greyed.props}
       data-setting={setting}
       data-slot={controls ? 'row-main' : 'row'}
       aria-current={current ? 'true' : undefined}
       className={cn(
         room,
         PRESS,
-        'disabled:opacity-50 disabled:hover:bg-transparent',
+        'disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent disabled:*:not-has-data-[slot=row-title]:opacity-50 disabled:**:data-[slot=row-title]:text-muted-foreground',
         face.tone === 'destructive' && 'text-destructive',
         className,
       )}
@@ -433,7 +430,6 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
           ) : undefined
         }
       />
-      {greyed.note}
     </button>
   )
 }
@@ -566,7 +562,6 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
     <div
       data-slot="switch-row"
       data-setting={setting}
-      title={reason}
       className={cn(
         room,
         'relative isolate justify-between large-text:flex-wrap large-text:gap-y-1',
@@ -595,7 +590,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
           </span>
         ) : null}
         {reason ? (
-          <span id={whyId} className="sr-only">
+          <span id={whyId} className="block text-sm text-pretty text-muted-foreground">
             {reason}
           </span>
         ) : null}
