@@ -819,3 +819,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [ds-hand-headings] Section headings styled by hand on pages: a Group's heading, or one named heading look, everywhere (done 2026-12-28: aa354fcc7; titles of pages, songs and quiz questions keep their own look)
 - [x] [ds-css-twins] Named CSS rules in theme.css that repeat one another, or that nothing uses: one name for each look (done 2026-12-28: 291177089; the lime scale is gone, nine colour families stay)
 - [x] [ds-reach-inside] Places that restyle a shared component from outside, through its inner parts: an option of the component, or its plain look (done 2026-12-28: 67fcadca9; the palette grids still style their own keys, one part in one folder)
+- [x] [ds-unused-exports] What `@piano/ui` exports and nothing outside it uses: gone, or no longer exported (done 2026-12-28: ce2898fbd; options no screen passed went too)
