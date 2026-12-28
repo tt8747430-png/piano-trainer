@@ -1,3 +1,4 @@
+import { sameKey, sameTime, type Key } from '@piano/music'
 import type { DrawnAs, Measure, ScoreEvent } from './types'
 
 function musicOf(measure: Measure): string {
@@ -30,6 +31,9 @@ const isEmpty = (measure: Measure) =>
     (voices ?? []).every((voice) => voice.events.every((event) => event.kind === 'rest')),
   )
 
+const inOneKey = (a: Key | undefined, b: Key | undefined) =>
+  a === b || (a !== undefined && b !== undefined && sameKey(a, b))
+
 const startsAnew = (measure: Measure, before: Measure) =>
   measure.repeatStart !== undefined ||
   measure.ending !== undefined ||
@@ -41,11 +45,10 @@ const startsAnew = (measure: Measure, before: Measure) =>
   measure.heading !== undefined ||
   measure.barRepeat !== undefined ||
   measure.multiRest !== undefined ||
-  measure.key !== before.key ||
+  !inOneKey(measure.key, before.key) ||
   JSON.stringify(measure.clefs) !== JSON.stringify(before.clefs) ||
   JSON.stringify(measure.transpositions) !== JSON.stringify(before.transpositions) ||
-  measure.time.count !== before.time.count ||
-  measure.time.unit !== before.time.unit
+  !sameTime(measure.time, before.time)
 
 const endsRun = (measure: Measure) =>
   measure.barline !== undefined ||

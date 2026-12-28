@@ -43,6 +43,7 @@ export {
   TICKS_PER_BEAT,
   timeSignature,
   timeSignatureText,
+  sameTime,
   type Meter,
   type Tick,
   type TimeSignature,

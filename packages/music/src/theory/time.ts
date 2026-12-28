@@ -282,7 +282,8 @@ export function feltBeatUnit(meter: Meter): TempoUnit {
 export function tempoUnitsFor(meter: Meter): TempoUnit[] {
   const { unit } = meterParts(meter)
   if (unit <= 2) return ['2', '2.', '4']
-  if (unit === 8) return isCompound(meter) ? ['4.', '8', '4', '8.', '2.'] : ['8', '8.', '4', '4.', '16']
+  if (unit === 8)
+    return isCompound(meter) ? ['4.', '8', '4', '8.', '2.'] : ['8', '8.', '4', '4.', '16']
   if (unit === 16) return isCompound(meter) ? ['8.', '16', '8', '4'] : ['16', '8', '8.', '4']
   if (isCompound(meter)) return ['2.', '4', '2', '4.', '8']
   return ['4', '4.', '8', '8.', '16']
@@ -358,6 +359,9 @@ export function timeSignature(
 
 export const timeSignatureText = ({ count, unit, parts }: TimeSignature): string =>
   `${parts ? parts.join('+') : count}/${unit}`
+
+export const sameTime = (a: TimeSignature, b: TimeSignature): boolean =>
+  timeSignatureText(a) === timeSignatureText(b)
 
 export type MeterSymbol = 'common' | 'cut'
 

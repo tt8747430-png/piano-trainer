@@ -34,6 +34,7 @@ import {
   type MeterChange,
   type TempoChange,
   type TimeSignature,
+  sameTime,
   beatUnit,
   CLEF_FORMS,
   tempoMark,
@@ -247,8 +248,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   })
   const time = first?.time ?? null
   const ahead = timeBefore ?? score.measures[from - 1]?.time
-  const continues =
-    ahead !== undefined && time !== null && ahead.count === time.count && ahead.unit === time.unit
+  const continues = ahead !== undefined && time !== null && sameTime(ahead, time)
   const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${continues || timeHiddenFrom(score)[from] === true ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
   )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${singleDefs.join('')}${
@@ -485,9 +485,7 @@ function changedAttrs(
   hidden: boolean,
 ): string {
   const time =
-    before.time.count !== measure.time.count ||
-    before.time.unit !== measure.time.unit ||
-    measure.meterChange?.hidden !== undefined
+    !sameTime(before.time, measure.time) || measure.meterChange?.hidden !== undefined
       ? ` ${meterAttrs(measure.time, score, measure.meterChange)}${hidden ? ' meter.visible="false"' : ''}`
       : ''
   const keyOf = (m: NextSystem) => keySignature(m.key ?? score.key)
