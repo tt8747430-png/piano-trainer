@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Choice, ControlRow, Stepper } from '@piano/ui'
+import { Choice, ControlRow, Picker, Stepper } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Switch } from '@piano/ui/primitives/switch'
 import type { Control, Value } from '../model/controls'
@@ -7,6 +7,7 @@ import type { rangeOf } from '../model/playable'
 
 const UNSET = ''
 const LETTERS = 14
+const CHIPS = 12
 
 export function ControlField({
   control,
@@ -60,6 +61,23 @@ export function ControlField({
   const values = control.values.map((value) => ({ value, label: String(value) }))
   const unset = control.optional || control.value === undefined
   const options = unset ? [{ value: UNSET, label: t('play.unset') }, ...values] : values
+  const pick = (value: (typeof options)[number]['value']) =>
+    onChange(value === UNSET ? undefined : value)
+  if (options.length > CHIPS)
+    return (
+      <ControlRow code label={name}>
+        {() => (
+          <Picker
+            look="bare"
+            align="start"
+            label={name}
+            value={control.value ?? UNSET}
+            options={options}
+            onChange={pick}
+          />
+        )}
+      </ControlRow>
+    )
   const beside =
     options.length <= 3 && options.reduce((sum, { label }) => sum + label.length, 0) <= LETTERS
   return (
@@ -70,7 +88,7 @@ export function ControlField({
           label={name}
           value={control.value ?? UNSET}
           options={options}
-          onChange={(value) => onChange(value === UNSET ? undefined : value)}
+          onChange={pick}
         />
       )}
     </ControlRow>

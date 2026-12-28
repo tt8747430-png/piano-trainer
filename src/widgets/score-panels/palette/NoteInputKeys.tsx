@@ -24,7 +24,7 @@ export function NoteInputKeys({ form }: { form: 'toolbar' | 'bar' }) {
           aria-label={t('values.input')}
           className={cn(
             'flex shrink-0 items-center p-0.5',
-            form === 'toolbar' && 'rounded-card bg-muted',
+            form === 'toolbar' && 'w-max rounded-card bg-muted',
           )}
         >
           <RestKey />

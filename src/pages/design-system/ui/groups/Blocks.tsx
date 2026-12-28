@@ -219,17 +219,11 @@ export function Blocks() {
       </Specimen>
       <Specimen name="SettingsScreen">
         <Show wide>
-          <div className="bg-background p-4">
-            <SettingsScreen title={t('words.settings')}>
-              <Group>
-                <Row
-                  title={t('words.keyboard')}
-                  value={t('words.notConnected')}
-                  onClick={nothing}
-                />
-              </Group>
-            </SettingsScreen>
-          </div>
+          <SettingsScreen title={t('words.settings')}>
+            <Group>
+              <Row title={t('words.keyboard')} value={t('words.notConnected')} onClick={nothing} />
+            </Group>
+          </SettingsScreen>
         </Show>
       </Specimen>
       <Specimen name="WaitModePrompt">

@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
 import { cn } from '../../lib/cn'
-import { type HookedSlot, SLOT_HOOK } from '../../lib/dom-hooks'
+import { SLOT_HOOK } from '../../lib/dom-hooks'
 import { MARK_CLASS, type MarkBox, type MarkKind } from './selection'
 
 export function ScoreMark({
@@ -11,7 +11,7 @@ export function ScoreMark({
 }: {
   kind: MarkKind
   box: MarkBox
-  slot?: HookedSlot
+  slot?: 'washed' | 'notes-chosen' | 'loop' | 'caret'
   ref?: Ref<HTMLDivElement>
 }) {
   return (
