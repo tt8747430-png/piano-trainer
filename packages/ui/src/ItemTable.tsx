@@ -32,7 +32,8 @@ export interface TableSorting<By extends string = string> {
   readonly onSort: (by: By, direction: 'ascending' | 'descending') => void
 }
 
-const HEAD = 'h-11 px-3 text-start text-sm font-semibold text-muted-foreground line-b'
+const HEAD =
+  'sticky top-screen-bar z-under-dock h-11 bg-background px-3 text-start text-sm font-semibold text-muted-foreground line-b'
 const CELL = 'h-15 px-3 py-2 text-start align-middle text-sm font-normal text-muted-foreground'
 const WHOLE_ROW =
   'flex min-h-11 w-full min-w-0 items-center gap-3 rounded-control text-start text-foreground no-underline after:absolute after:inset-0 focus-visible:-outline-offset-3'

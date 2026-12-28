@@ -77,3 +77,10 @@ for (const [width, height] of [
     await expect.element(page.getByRole('button', { name: 'Cancel' })).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'Close' })).not.toBeInTheDocument()
   })
+
+it('a phone sheet with nothing to submit closes with Done, not Cancel', async () => {
+  await page.viewport(402, 800)
+  await render(<Opened size="tall" />)
+  await expect.element(page.getByRole('button', { name: 'Done' })).toBeVisible()
+  expect(page.getByRole('button', { name: 'Cancel' }).query()).toBeNull()
+})

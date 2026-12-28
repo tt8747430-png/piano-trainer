@@ -99,7 +99,7 @@ export function AdaptiveDialog({
   size = 'small',
   phone = 'sheet',
   back,
-  dismiss = 'cancel',
+  dismiss,
   submit,
   nav,
   initialFocus,
@@ -111,7 +111,7 @@ export function AdaptiveDialog({
   const popup = useRef<HTMLDivElement>(null)
   const form = useSubmitForm(submit)
   useClearsToast(open)
-  const cancels = submit !== undefined && dismiss === 'cancel'
+  const cancels = submit !== undefined && (dismiss ?? 'cancel') === 'cancel'
   const footCloses = cancels || dismiss === 'done'
   const phoneFocus = initialFocus ?? (submit ? () => form.field() ?? true : undefined)
   const focus = {
@@ -139,7 +139,7 @@ export function AdaptiveDialog({
         <SheetContent
           title={title}
           size={size === 'tall' ? 'tall' : 'fit'}
-          dismiss={dismiss}
+          dismiss={dismiss ?? (submit ? 'cancel' : 'done')}
           back={wayBack}
           {...(phoneFocus ? { initialFocus: phoneFocus } : {})}
           {...(finalFocus === undefined ? {} : { finalFocus })}

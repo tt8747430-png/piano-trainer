@@ -72,7 +72,10 @@ export function ExploreResults({
   const patterns = home.kind !== 'people' && home.cat === 'patterns'
   const query = home.q.trim()
   const head = (
-    <div role="row" className={`${EXPLORE_COLUMNS} h-10 border-b border-border`}>
+    <div
+      role="row"
+      className={`${EXPLORE_COLUMNS} sticky top-screen-bar z-under-dock h-10 border-b border-border bg-background`}
+    >
       {(['title', 'composerKey', 'type', 'sharedBy', 'saves'] as const).map((column) => (
         <span
           key={column}

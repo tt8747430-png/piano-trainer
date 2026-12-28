@@ -19,7 +19,7 @@ export function ResetStepsRow({
   return (
     <Group title={t('progressGroup')}>
       <Row
-        tone="link"
+        tone="destructive"
         title={words.row}
         onClick={() => {
           const forgotten = resetSteps(store, steps)
