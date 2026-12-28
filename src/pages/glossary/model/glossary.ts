@@ -1,12 +1,16 @@
 import type { DocumentSection } from '@/entities/document'
 import { localText } from '@/shared/i18n'
 import { queryMatcher, type Locale } from '@piano/ui/lib'
+import termSigns from './term-signs.json'
+
+const SIGNS: ReadonlyMap<string, string> = new Map(Object.entries(termSigns))
 
 export interface GlossaryTerm {
   readonly id: string
   readonly term: string
   readonly other: string
   readonly meaning: string
+  readonly sign: string | undefined
 }
 
 export interface GlossaryLetter {
@@ -27,6 +31,7 @@ export function glossaryLetters(
     term: localText(section.heading, locale),
     other: localText(section.heading, otherLocale(locale)),
     meaning: section.text ? localText(section.text, locale) : '',
+    sign: SIGNS.get(section.id),
   }))
   const terms = every
     .filter(queryMatcher(every, (each) => [each.term, each.other, each.meaning], query))

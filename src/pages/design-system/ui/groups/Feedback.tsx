@@ -187,6 +187,11 @@ export function Feedback() {
           <IconTile numeral={3} paint="sky" />
           <IconTile numeral={3} paint="sky" size="large" />
         </Show>
+        <Show title={t('shows.signs')}>
+          <IconTile sign="♯" paint="yellow" />
+          <IconTile sign="𝄞" paint="sky" size="medium" />
+          <IconTile sign="𝄐" paint="lilac" size="large" />
+        </Show>
       </Specimen>
       <Specimen name="Kbd">
         <Show>

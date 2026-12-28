@@ -4,8 +4,26 @@ import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { cn, useLocale, unbroken } from '@piano/ui/lib'
 import { useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
-import { SearchField, BackButton, ScreenHeader } from '@piano/ui'
+import {
+  BackButton,
+  Button,
+  IconTile,
+  PAINT,
+  ScreenHeader,
+  SearchField,
+  StatusMessage,
+  type Paint,
+} from '@piano/ui'
 import { glossaryLetters } from '../model/glossary'
+
+const LETTER_PAINTS = [
+  'yellow',
+  'sky',
+  'sand',
+  'lilac',
+  'grass',
+] as const satisfies readonly Paint[]
+const paintOf = (at: number): Paint => LETTER_PAINTS[at % LETTER_PAINTS.length] ?? 'lilac'
 
 const letterId = (letter: string) => `letter-${letter}`
 
@@ -52,7 +70,7 @@ function LetterStrip({ letters }: { letters: readonly string[] }) {
 }
 
 export function GlossaryPage() {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
   const query = useSearch({ strict: false, select: ({ q }) => q ?? '' })
   const show = useSetSearch<QueryView>()
@@ -68,16 +86,22 @@ export function GlossaryPage() {
         onChange={(q) => show({ q })}
       />
       {letters.length === 0 ? (
-        <p role="status" className="py-12 text-center text-sm text-muted-foreground">
-          {t('glossary.none')}
-        </p>
+        <StatusMessage
+          kind="no-match"
+          title={t('glossary.none')}
+          action={
+            <Button tone="outline" onClick={() => show({ q: '' })}>
+              {t('common:clearSearch')}
+            </Button>
+          }
+        />
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 lg:grid-cols-[minmax(0,1fr)_2.5rem]">
           {query.trim() === '' ? (
             <LetterStrip letters={letters.map(({ letter }) => letter)} />
           ) : null}
           <div className="flex flex-col">
-            {letters.map(({ letter, terms }) => (
+            {letters.map(({ letter, terms }, at) => (
               <section
                 key={letter}
                 id={letterId(letter)}
@@ -90,7 +114,10 @@ export function GlossaryPage() {
               >
                 <h2
                   id={`${letterId(letter)}-heading`}
-                  className="mt-8 border-b border-border pb-1 text-5xl leading-none font-semibold text-muted-foreground"
+                  className={cn(
+                    'mt-8 grid size-18 place-items-center rounded-card text-5xl leading-none font-semibold text-ink picture-edge',
+                    PAINT[paintOf(at)].full,
+                  )}
                 >
                   {letter}
                 </h2>
@@ -100,7 +127,7 @@ export function GlossaryPage() {
                       key={term.id}
                       id={term.id}
                       className={cn(
-                        'grid scroll-mt-20 grid-cols-[minmax(0,1fr)] gap-1 border-b border-border py-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6',
+                        'grid scroll-mt-20 grid-cols-[minmax(0,1fr)_2.75rem] items-start gap-x-4 gap-y-1 border-b border-border py-4 sm:grid-cols-[14rem_minmax(0,1fr)_2.75rem] sm:gap-x-6',
                         term.id === opened && '-mx-3 bg-muted/60 px-3',
                       )}
                     >
@@ -117,9 +144,14 @@ export function GlossaryPage() {
                           </span>
                         ) : null}
                       </dt>
-                      <dd className="max-w-[60ch] text-lg/[1.5] text-pretty wrap-break-word hyphens-long-words">
+                      <dd className="col-span-full row-start-2 max-w-[60ch] sm:col-span-1 sm:col-start-2 sm:row-start-1 text-lg/[1.5] text-pretty wrap-break-word hyphens-long-words">
                         {unbroken(term.meaning)}
                       </dd>
+                      {term.sign ? (
+                        <dd aria-hidden className="col-start-2 row-start-1 sm:col-start-3">
+                          <IconTile sign={term.sign} size="large" paint={paintOf(at)} />
+                        </dd>
+                      ) : null}
                     </div>
                   ))}
                 </dl>

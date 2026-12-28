@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { cn } from './lib/cn'
 import { filled } from './filled'
+import { FittedSign } from './FittedSign'
 import { PAINT, type Paint } from './paint'
 
 export type TilePicture = (props: { className?: string }) => ReactElement
@@ -16,6 +17,7 @@ export function IconTile({
   icon: Icon,
   picture: Picture,
   numeral,
+  sign,
   paint = 'plain',
   size = 'small',
   className,
@@ -24,7 +26,11 @@ export function IconTile({
   size?: keyof typeof SIZES
   picture?: TilePicture | undefined
   className?: string | undefined
-} & ({ icon: LucideIcon; numeral?: undefined } | { icon?: undefined; numeral: number })) {
+} & (
+  | { icon: LucideIcon; numeral?: undefined; sign?: undefined }
+  | { icon?: undefined; numeral: number; sign?: undefined }
+  | { icon?: undefined; numeral?: undefined; sign: string }
+)) {
   return (
     <span
       data-slot="icon-tile"
@@ -32,7 +38,7 @@ export function IconTile({
       className={cn(
         'grid shrink-0 place-items-center font-semibold large-text:hidden',
         SIZES[size].tile,
-        size === 'small'
+        size === 'small' || sign !== undefined
           ? cn(PAINT[paint].full, paint === 'plain' ? 'text-foreground' : 'text-ink')
           : cn(PAINT[paint].fill, PAINT[paint].ink),
         className,
@@ -42,6 +48,8 @@ export function IconTile({
         <Picture className="size-full" />
       ) : Icon ? (
         <Icon className={cn(SIZES[size].icon, filled(Icon))} />
+      ) : sign !== undefined ? (
+        <FittedSign sign={sign} />
       ) : (
         numeral
       )}
