@@ -1,5 +1,6 @@
 import { C_MAJOR } from '@piano/music'
 import { notate, type Score } from '@piano/music/notation'
+import { loadOpenings } from './score/load'
 import type { OpeningShown } from './score/opening-picture'
 
 export const EMPTY_STAFF = notate({
@@ -29,7 +30,7 @@ export async function prepareOpening(
 ): Promise<string> {
   const kept = keptOpening(score, shown, aspect)
   if (kept !== undefined) return kept
-  const { openingPicture } = await import('./score/opening-picture')
+  const { openingPicture } = await loadOpenings()
   const made = await openingPicture(score, shown, aspect)
   const own = pictures.get(score) ?? new Map<string, string>()
   pictures.set(score, own.set(keyOf(shown, aspect), made))

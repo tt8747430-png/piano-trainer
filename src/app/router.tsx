@@ -115,8 +115,10 @@ const searchScreens = () =>
     'music',
     'account',
   ])
-const songsScreens = () =>
-  withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music', 'editor'])
+const songsScreens = () => {
+  void import('@piano/ui/music').then(({ loadOpenings }) => loadOpenings()).catch(() => undefined)
+  return withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music', 'editor'])
+}
 const groupsScreens = () => withWords(import('@/pages/groups'), ['songs'])
 const playerScreens = () =>
   withWords(import('./routes/player-screens'), ['player', 'music', 'piece', 'songs', 'editor'])
