@@ -43,6 +43,7 @@ import {
   Toolbar,
   ToolSeparator,
   Button,
+  useFocusKept,
 } from '@piano/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
@@ -190,6 +191,8 @@ function EditorScreen({
   }
   const { views } = useRouter().options.context
   const place = useStore(views, selectPropertiesPlace)
+  const propertiesButton = useRef<HTMLButtonElement>(null)
+  useFocusKept(properties ? place : null, () => propertiesButton.current)
   const propertiesZone = properties ? (
     <PropertiesZone
       place={place}
@@ -324,6 +327,7 @@ function EditorScreen({
                   <ToolSeparator />
                   <div className="min-w-0 px-1">{idle ? <CaretLine shown /> : null}</div>
                   <Button
+                    ref={propertiesButton}
                     tone="ghost"
                     icon={SlidersHorizontal}
                     title={t('editor:properties.ofSelection')}
