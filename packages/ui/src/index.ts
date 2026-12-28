@@ -23,7 +23,13 @@ export { ConfirmDialog } from './ConfirmDialog'
 export { ConfirmHost } from './ConfirmHost'
 export { TabPanel } from './TabPanel'
 export { ScreenFooter } from './ScreenFooter'
-export { AREA_HOOK, STATUS_BAR_HOOK, type ScreenArea, CHOOSE_AT_HOOK } from './dom-hooks'
+export {
+  AREA_HOOK,
+  OWN_TIP_HOOK,
+  STATUS_BAR_HOOK,
+  type ScreenArea,
+  CHOOSE_AT_HOOK,
+} from './dom-hooks'
 export { DragHandle } from './DragHandle'
 export { ActionBar } from './ActionBar'
 export { ActionBarHost } from './ActionBarHost'

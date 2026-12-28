@@ -40,12 +40,13 @@ it('lets every bar be played when each fills a line of its own', async () => {
   await expect.element(page.getByRole('button', { name: 'Play bar 1' })).toBeVisible()
 })
 
-it('colours the note the pointer is on', async () => {
+it('puts a spot behind the note the pointer is on, with no tip and the ink as it was', async () => {
   const { container } = await renderExample('C4/4 D4/4 E4/4 F4/4', 600)
   const note = page.getByRole('button', { name: 'Play D' })
   await expect.element(note, { timeout: 10_000 }).toBeVisible()
   await note.hover()
-  const colours = () =>
-    [...container.querySelectorAll('g.note')].map((each) => getComputedStyle(each).color)
-  await expect.poll(() => new Set(colours()).size).toBe(2)
+  await expect.poll(() => container.querySelectorAll('[data-pointed]').length).toBe(1)
+  const colours = [...container.querySelectorAll('g.note')].map((n) => getComputedStyle(n).color)
+  expect(new Set(colours).size).toBe(1)
+  expect(note.element().hasAttribute('data-own-tip')).toBe(true)
 })
