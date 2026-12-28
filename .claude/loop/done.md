@@ -838,3 +838,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - (2026-12-28) "i dont like how the tooltips appear when hovering the note and it turns blue" (done 2026-12-28)
 - [x] [sweep-1228] Seen in a fresh look: the Chords staff drawn as if chosen (blue rings, blue name); Learn's fourth level alone on a second row; stray corner lines over a song's score preview (done 2026-12-28)
 - [x] [course-start] The course page's Start stretches the full width on the laptop; the level page's doesn't: one layout for both (done 2026-12-28)
+- [x] [sweep-1228b] A fresh look, second part: Profile, Settings, a lesson, the Player, Progressions, Chord player (done 2026-12-28)

@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [sweep-1228b] A fresh look, second part
-- Reached: picturing the screens
-- Checklist: Look over six more screens
-- Steps: Picture the six screens (0%); Fix what is wrong (0%); Check in Chrome, commit and push (0%)
+- Item: [grid-end] The Grid's last bar gets its final barline
+- Reached: reading the Grid view
+- Checklist: Close the Grid's last bar
+- Steps: Read how the Grid draws bars (0%); Draw the final barline (0%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -56,7 +56,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [sweep-1228b] A fresh look, second part: Profile, Settings, a lesson, the Player, Progressions, Chord player
+- [ ] [grid-end] The Player's Grid view: the last bar has no closing barline
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 
 ## Parked

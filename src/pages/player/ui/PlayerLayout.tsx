@@ -630,11 +630,15 @@ export function PlayerLayout({
             ))}
           </Rail>
         ) : null}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:px-6">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <PlayerScreen aside={shown === 'diagrams' && practice.state.playing} docked>
             <PlayerArea
               area="sheet"
-              className={cn('relative flex min-h-0 flex-col', laptop && '[--float-room:1rem]')}
+              className={cn(
+                'relative flex min-h-0 flex-col',
+                laptop && '[--float-room:1rem]',
+                shown !== 'sheet' && 'lg:px-6',
+              )}
             >
               {annotating}
               <div className="min-h-0 min-w-0 flex-1">

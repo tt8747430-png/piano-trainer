@@ -8,7 +8,8 @@ import { ButtonPlaceContext, type ButtonPlace } from './button-place'
 import { cn } from './lib/cn'
 import { PLAY_LOOK } from './play-look'
 
-const YELLOW_SIGN = 'text-play-sign'
+const QUIET_LOOK =
+  'bg-tint-yellow text-play-sign hover:bg-play hover:text-play-foreground active:bg-play active:text-play-foreground'
 
 const TILE = 'relative h-auto min-h-11 min-w-0 flex-col gap-0 px-4 py-2 whitespace-normal'
 
@@ -102,7 +103,7 @@ export function PlayButton({
     icon: playing ? (resumes ? Pause : Square) : icon,
     ...(words ? { children: name } : { label: name }),
   }
-  const face = cn(!main && YELLOW_SIGN, className)
+  const face = cn(!main && QUIET_LOOK, className)
   if (render) return <ButtonBase {...look} render={render} className={face} />
   const press = { disabled, onClick: onPlay }
   if (!menu) return <ButtonBase {...look} {...press} className={face} />
