@@ -206,7 +206,7 @@ export function Scores() {
       </Specimen>
       <Specimen name="NoteRoll">
         <Show wide>
-          <NoteRoll roll={HANDS} beats={4} label={t('words.hands')} className="h-30" />
+          <NoteRoll roll={HANDS} beats={4} label={t('words.hands')} className="h-40" />
         </Show>
         <Live start={SPLIT} wide title={t('shows.recording')}>
           {(split, set) => (

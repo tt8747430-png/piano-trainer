@@ -80,7 +80,7 @@ export function PatternEditor({
             <NoteRoll
               roll={rollOf(sample)}
               beats={meterParts(sample.music.meter).count}
-              className="h-30"
+              className="h-40"
               label={t('practice:patterns.editor.roll', { rh: rhName, lh: lhName })}
             />
           </div>

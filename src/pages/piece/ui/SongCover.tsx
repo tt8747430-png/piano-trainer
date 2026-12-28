@@ -37,7 +37,7 @@ export function SongCoverPicker({ piece, className }: { piece: Piece; className?
           <PieceCover entry={piece} size="card" />
         </SheetTrigger>
         <SheetContent title={t('piece:cover')}>
-          <div className="flex flex-col items-start gap-4">
+          <div className="flex flex-col gap-4">
             <Field label={t('songs:playlist.picture')}>
               <Choice
                 look="tiles"
@@ -69,7 +69,7 @@ export function SongCoverPicker({ piece, className }: { piece: Piece; className?
             {saved ? (
               <Button
                 tone="destructive-ghost"
-                className="-ms-4"
+                className="-ms-4 self-start"
                 onClick={() => setSongLook(store, piece.id, null)}
               >
                 {t('piece:removeCover')}

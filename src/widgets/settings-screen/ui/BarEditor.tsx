@@ -69,7 +69,7 @@ function ActionFace({
     <>
       <ItemPicture
         picture={{ kind: 'icon', icon: BAR_ICONS[action], paint: BAR_PAINTS[action] }}
-        size="row"
+        size="small"
         className={muted ? 'opacity-50' : undefined}
       />
       <span
