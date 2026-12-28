@@ -56,7 +56,7 @@ function controlOf(option: OptionShape, given: unknown): Control | undefined {
   const { name, type, required, preset, values } = option
   const settled = presetValue(preset) ?? values?.find(isPlain)
   const value = given ?? settled
-  if (values && (values.length > 1 || !required))
+  if (values && (values.length > 1 || !required) && (Array.isArray(given) || !isRecord(given)))
     return {
       kind: 'choice',
       name,

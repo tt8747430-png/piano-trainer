@@ -101,7 +101,8 @@ export function kitOptions(root: string): Record<string, KitPart> {
     const values = each.flatMap((one) =>
       one.isStringLiteral() || one.isNumberLiteral() ? [one.value] : [],
     )
-    return values.length === each.length ? values : []
+    const shapes = each.filter((one) => one.flags & ts.TypeFlags.Object)
+    return values.length + shapes.length === each.length ? values : []
   }
 
   function presetsOf(declaration: ts.Node): Map<string, string> {
