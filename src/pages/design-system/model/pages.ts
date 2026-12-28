@@ -38,7 +38,7 @@ export const GROUPS = {
   transport: ['PlayerBar', 'CountInBeat'],
   signs: ['MusicSign'],
   bars: ['Rail'],
-  pages: ['ScreenHeader', 'PageSection'],
+  pages: ['ScreenHeader'],
   blocks: [
     'AppNav',
     'PlayableScore',

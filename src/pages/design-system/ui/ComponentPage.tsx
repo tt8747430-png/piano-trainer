@@ -1,4 +1,4 @@
-import { PageSection } from '@piano/ui'
+import { Group } from '@piano/ui'
 import parts from 'virtual:kit-options'
 import { useTranslation } from 'react-i18next'
 import { choicesBeside, GROUPS, groupOf, type ComponentName } from '../model/pages'
@@ -62,11 +62,11 @@ export function ComponentPage({ name }: { name: ComponentName }) {
   const choices = choicesBeside(name)
   return (
     <>
-      <PageSection id="examples" title={t('parts.examples')}>
+      <Group level="page" id="examples" title={t('parts.examples')}>
         <ShownComponent name={name} />
-      </PageSection>
+      </Group>
       {choices.length > 0 ? (
-        <PageSection id="choose" title={t('parts.choose')}>
+        <Group level="page" id="choose" title={t('parts.choose')}>
           <ul>
             {choices.map((each) => (
               <li key={each} className="flex border-b border-border">
@@ -82,15 +82,15 @@ export function ComponentPage({ name }: { name: ComponentName }) {
               </li>
             ))}
           </ul>
-        </PageSection>
+        </Group>
       ) : null}
       {part && part.options.length > 0 ? (
-        <PageSection id="options" title={t('parts.options')}>
+        <Group level="page" id="options" title={t('parts.options')}>
           <Options options={part.options} />
-        </PageSection>
+        </Group>
       ) : null}
       {group ? (
-        <PageSection id="related" title={t('parts.related')}>
+        <Group level="page" id="related" title={t('parts.related')}>
           <ul className="grid gap-x-8 sm:grid-cols-2">
             {GROUPS[group]
               .filter((other) => other !== name)
@@ -103,7 +103,7 @@ export function ComponentPage({ name }: { name: ComponentName }) {
                 </li>
               ))}
           </ul>
-        </PageSection>
+        </Group>
       ) : null}
     </>
   )

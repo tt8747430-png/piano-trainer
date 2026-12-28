@@ -26,11 +26,20 @@ type GroupAction =
   | { readonly label: string; readonly render: ReactElement; readonly onClick?: undefined }
 
 const HEADING = {
+  page: 'text-2xl font-semibold tracking-title',
   subject: 'subject-title',
   section: 'section-title',
   list: 'section-label',
   row: 'text-base font-normal',
 } as const
+
+const ROOT: Record<keyof typeof HEADING, string> = {
+  page: 'scroll-mt-4 gap-6 border-t border-border px-4 py-8 outline-none lg:px-12 lg:py-12',
+  subject: 'gap-2',
+  section: 'gap-2',
+  list: 'gap-2',
+  row: 'px-4 has-data-panel-open:pb-4',
+}
 
 const ON_A_CARD = 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line'
 
@@ -75,6 +84,7 @@ type GroupHead =
     ))
 
 export function Group({
+  id,
   title,
   label,
   info,
@@ -94,6 +104,7 @@ export function Group({
   className,
   children,
 }: {
+  id?: string
   label?: string | undefined
   level?: keyof typeof HEADING
   tag?: 'h2' | 'h3' | 'h4'
@@ -112,7 +123,7 @@ export function Group({
   const headingId = useId()
   const action = isAction(given) ? <HeadAction {...given} /> : given
   const ground = use(GroundContext)
-  const surface = asked ?? ON_GROUND[ground]
+  const surface = asked ?? (level === 'page' ? 'bare' : ON_GROUND[ground])
   const Heading = tag
   const inset = level === 'list' && surface !== 'bare' && surface !== 'band' && !fold
   const Body = list ? 'ul' : 'div'
@@ -125,7 +136,7 @@ export function Group({
       role={title || list ? undefined : 'group'}
       aria-label={title ? undefined : label}
       data-slot="group-body"
-      className={BODY[surface]}
+      className={cn(BODY[surface], level === 'page' && 'gap-6')}
     >
       <Surface value={ROWS_ON[surface]}>{children}</Surface>
     </Body>
@@ -153,11 +164,7 @@ export function Group({
       {info}
     </InfoTip>
   ) : null
-  const root = cn(
-    'flex flex-col',
-    level === 'row' ? 'px-4 has-data-panel-open:pb-4' : 'gap-2',
-    className,
-  )
+  const root = cn('flex flex-col', ROOT[level], className)
   if (fold) {
     return (
       <Collapsible.Root
@@ -212,6 +219,8 @@ export function Group({
   const Root = title ? 'section' : 'div'
   return (
     <Root
+      id={id}
+      tabIndex={id === undefined ? undefined : -1}
       aria-labelledby={title ? headingId : undefined}
       data-slot="group"
       data-setting={setting}

@@ -45,7 +45,7 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   transport: ['CountInBeat'],
   signs: ['MusicSign'],
   bars: ['Rail'],
-  pages: ['PageSection'],
+  pages: ['ScreenHeader'],
   blocks: ['WaitModePrompt'],
   playing: ['Piano'],
   songs: ['SongPreview'],

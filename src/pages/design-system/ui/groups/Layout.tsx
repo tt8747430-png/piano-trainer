@@ -1,4 +1,4 @@
-import { PageSection } from '@piano/ui'
+import { Group } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 
 const SPACES = [
@@ -25,7 +25,7 @@ export function Layout() {
   const { t } = useTranslation('design')
   return (
     <>
-      <PageSection id="spacing" title={t('parts.spacing')}>
+      <Group level="page" id="spacing" title={t('parts.spacing')}>
         <p className="-mt-4 max-w-prose text-muted-foreground">{t('layout.spacingNote')}</p>
         <ul className="flex flex-col">
           {SPACES.map(({ px, step }) => (
@@ -42,8 +42,8 @@ export function Layout() {
             </li>
           ))}
         </ul>
-      </PageSection>
-      <PageSection id="margins" title={t('parts.margins')}>
+      </Group>
+      <Group level="page" id="margins" title={t('parts.margins')}>
         <p className="-mt-4 max-w-prose text-muted-foreground">{t('layout.marginsNote')}</p>
         <div className="flex flex-wrap items-start gap-12">
           {SCREENS.map(({ screen, margin, section, width }) => (
@@ -65,8 +65,8 @@ export function Layout() {
             </figure>
           ))}
         </div>
-      </PageSection>
-      <PageSection id="targets" title={t('parts.targets')}>
+      </Group>
+      <Group level="page" id="targets" title={t('parts.targets')}>
         <ul className="flex flex-wrap gap-12">
           {TARGETS.map(({ target, px }) => (
             <li key={target} className="flex max-w-72 items-center gap-4">
@@ -81,7 +81,7 @@ export function Layout() {
             </li>
           ))}
         </ul>
-      </PageSection>
+      </Group>
     </>
   )
 }

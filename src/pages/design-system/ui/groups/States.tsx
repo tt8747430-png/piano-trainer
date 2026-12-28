@@ -1,4 +1,4 @@
-import { Button, PageSection } from '@piano/ui'
+import { Button, Group } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,7 +21,7 @@ export function States() {
     if (table.current) statesShownBy(table.current)
   }, [])
   return (
-    <PageSection id="everyState" title={t('parts.everyState')}>
+    <Group level="page" id="everyState" title={t('parts.everyState')}>
       <p className="-mt-4 max-w-prose text-muted-foreground">{t('states.note')}</p>
       <table ref={table} className="w-full text-start max-md:block">
         <tbody className="max-md:block">
@@ -65,6 +65,6 @@ export function States() {
           ))}
         </tbody>
       </table>
-    </PageSection>
+    </Group>
   )
 }

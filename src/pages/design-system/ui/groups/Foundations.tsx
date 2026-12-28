@@ -1,4 +1,4 @@
-import { PageSection } from '@piano/ui'
+import { Group } from '@piano/ui'
 import { useCopy } from '@piano/ui/lib'
 import { tokens } from '@piano/tokens'
 import { useTranslation } from 'react-i18next'
@@ -66,7 +66,7 @@ export function Colours() {
   const { t } = useTranslation('design')
   return (
     <>
-      <PageSection id="palette" title={t('parts.palette')}>
+      <Group level="page" id="palette" title={t('parts.palette')}>
         <p className="-mt-4 max-w-prose text-muted-foreground">{t('paletteNote')}</p>
         <div className="flex flex-col gap-6">
           {SCALES.map(({ family, shades }) => (
@@ -80,8 +80,8 @@ export function Colours() {
             </section>
           ))}
         </div>
-      </PageSection>
-      <PageSection id="steps" title={t('parts.steps')}>
+      </Group>
+      <Group level="page" id="steps" title={t('parts.steps')}>
         <p className="-mt-4 max-w-prose text-muted-foreground">{t('stepsNote')}</p>
         <ul className="grid gap-x-8 md:grid-cols-2">
           {STEP_USES.map((use) => (
@@ -100,8 +100,8 @@ export function Colours() {
             </li>
           ))}
         </ul>
-      </PageSection>
-      <PageSection id="roles" title={t('parts.roles')}>
+      </Group>
+      <Group level="page" id="roles" title={t('parts.roles')}>
         <p className="-mt-4 max-w-prose text-muted-foreground">{t('rolesNote')}</p>
         <div className="flex flex-col">
           {ROLES_BY_JOB.map(({ job, roles }, at) => (
@@ -143,7 +143,7 @@ export function Colours() {
             </section>
           ))}
         </div>
-      </PageSection>
+      </Group>
     </>
   )
 }
@@ -158,7 +158,7 @@ export function Type() {
   const { t } = useTranslation('design')
   return (
     <>
-      <PageSection id="sizes" title={t('parts.sizes')}>
+      <Group level="page" id="sizes" title={t('parts.sizes')}>
         <ul>
           {named('text-')
             .toSorted(([, a], [, b]) => Number.parseFloat(b) - Number.parseFloat(a))
@@ -183,8 +183,8 @@ export function Type() {
               </li>
             ))}
         </ul>
-      </PageSection>
-      <PageSection id="faces" title={t('parts.faces')}>
+      </Group>
+      <Group level="page" id="faces" title={t('parts.faces')}>
         {(['sans', 'score', 'mono'] as const).map((face) => (
           <div
             key={face}
@@ -204,7 +204,7 @@ export function Type() {
             </div>
           </div>
         ))}
-      </PageSection>
+      </Group>
     </>
   )
 }
@@ -213,7 +213,7 @@ export function Shape() {
   const { t } = useTranslation('design')
   return (
     <>
-      <PageSection id="corners" title={t('parts.corners')}>
+      <Group level="page" id="corners" title={t('parts.corners')}>
         <ul className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-5">
           {CORNERS.map(([name, value]) => (
             <li key={name} className="flex flex-col gap-3 font-mono text-sm">
@@ -229,8 +229,8 @@ export function Shape() {
             </li>
           ))}
         </ul>
-      </PageSection>
-      <PageSection id="shadows" title={t('parts.shadows')}>
+      </Group>
+      <Group level="page" id="shadows" title={t('parts.shadows')}>
         <ul className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           {SHADOWS.map((name) => (
             <li key={name} className="flex flex-col gap-6 font-mono text-sm">
@@ -246,8 +246,8 @@ export function Shape() {
             </li>
           ))}
         </ul>
-      </PageSection>
-      <PageSection id="layers" title={t('parts.layers')}>
+      </Group>
+      <Group level="page" id="layers" title={t('parts.layers')}>
         <p className="-mt-4 text-muted-foreground">{t('layersNote')}</p>
         <ol className="isolate flex flex-col ps-0">
           {named('z-index-')
@@ -266,7 +266,7 @@ export function Shape() {
               </li>
             ))}
         </ol>
-      </PageSection>
+      </Group>
     </>
   )
 }

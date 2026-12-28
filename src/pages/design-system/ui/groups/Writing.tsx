@@ -1,4 +1,4 @@
-import { PageSection } from '@piano/ui'
+import { Group } from '@piano/ui'
 import { Check, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -12,7 +12,7 @@ const RULES = {
 export function Writing() {
   const { t } = useTranslation('design')
   return PARTS.map((part) => (
-    <PageSection key={part} id={part} title={t(`parts.${part}`)}>
+    <Group level="page" key={part} id={part} title={t(`parts.${part}`)}>
       <ul className="flex flex-col">
         {RULES[part].map((rule) => (
           <li
@@ -37,6 +37,6 @@ export function Writing() {
           </li>
         ))}
       </ul>
-    </PageSection>
+    </Group>
   ))
 }

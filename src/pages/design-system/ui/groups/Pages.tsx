@@ -1,4 +1,4 @@
-import { PageSection, ScreenHeader, SearchBox, Button } from '@piano/ui'
+import { ScreenHeader, SearchBox, Button } from '@piano/ui'
 import { Plus, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
@@ -39,13 +39,6 @@ export function Pages() {
             />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="PageSection">
-        <Show wide>
-          <PageSection id="notes" title={t('words.notes')}>
-            <p>{t('words.countInHelp')}</p>
-          </PageSection>
-        </Show>
       </Specimen>
     </>
   )

@@ -1,4 +1,4 @@
-import { PageSection, Button } from '@piano/ui'
+import { Button, Group } from '@piano/ui'
 import { tokens } from '@piano/tokens'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,7 +15,7 @@ export function Motion() {
   const [across, setAcross] = useState(false)
   return (
     <>
-      <PageSection id="durations" title={t('parts.durations')}>
+      <Group level="page" id="durations" title={t('parts.durations')}>
         <div className="flex items-center justify-between gap-6">
           <p className="max-w-prose text-muted-foreground">{t('motion.note')}</p>
           <Button onClick={() => setAcross(!across)}>{t('motion.run')}</Button>
@@ -43,8 +43,8 @@ export function Motion() {
             </li>
           ))}
         </ul>
-      </PageSection>
-      <PageSection id="curve" title={t('parts.curve')}>
+      </Group>
+      <Group level="page" id="curve" title={t('parts.curve')}>
         <div className="flex flex-col gap-8 sm:flex-row sm:items-center">
           <svg
             aria-hidden
@@ -70,7 +70,7 @@ export function Motion() {
             <p>{t('motion.curveNote')}</p>
           </div>
         </div>
-      </PageSection>
+      </Group>
     </>
   )
 }
