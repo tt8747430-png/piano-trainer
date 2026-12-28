@@ -106,10 +106,10 @@ export function lessonToDoc(lesson: Lesson, locale: Locale): DocNode {
   }
 }
 
-export const aboutToDoc = (about: About, locale: Locale): DocNode => ({
-  type: 'doc',
-  content: sectionNodes(about, locale, true),
-})
+export function aboutToDoc(about: About, locale: Locale): DocNode {
+  const written = sectionNodes(about, locale, true)
+  return { type: 'doc', content: written.length > 0 ? written : [{ type: DOC.paragraph }] }
+}
 
 function sectionNodes(
   sections: readonly LessonSection[],

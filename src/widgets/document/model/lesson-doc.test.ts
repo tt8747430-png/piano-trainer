@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { blankLesson, type Lesson, type LessonBlock } from '@/entities/lesson'
-import { docToLesson, lessonToDoc, type DocNode } from './lesson-doc'
+import { blankLesson, hasAbout, type Lesson, type LessonBlock } from '@/entities/lesson'
+import { aboutToDoc, docToAbout, docToLesson, lessonToDoc, type DocNode } from './lesson-doc'
 
 const both = (en: string) => ({ en, ru: 'По-русски' })
 const lesson = (...blocks: LessonBlock[]): Lesson => ({
@@ -45,4 +45,8 @@ describe('a lesson as an editor’s document', () => {
       },
     ])
   })
+})
+
+it('counts an empty line as nothing written', () => {
+  expect(hasAbout(docToAbout(aboutToDoc([], 'en'), 'en'))).toBe(false)
 })
