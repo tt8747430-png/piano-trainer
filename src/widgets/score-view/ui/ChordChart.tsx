@@ -41,6 +41,20 @@ function Blank({
   )
 }
 
+function RowEnd({ filled, final }: { filled: number; final: boolean }) {
+  return (
+    <span
+      aria-hidden
+      data-row-end={final ? 'final' : 'bar'}
+      className={cn(
+        'pointer-events-none absolute inset-y-0 border-foreground',
+        final ? 'w-2 border-l-2 border-r-4' : 'border-l-3',
+      )}
+      style={{ insetInlineStart: `${filled * 100}%` }}
+    />
+  )
+}
+
 export function ChordChart({
   performance,
   headings,
@@ -163,7 +177,7 @@ export function ChordChart({
           {gridRows(
             shown.map(({ cells, slot }) => ({ cells: cells.length, slot })),
             columns,
-          ).map((row, index) => {
+          ).map((row, index, rows) => {
             const last = row.at(-1)
             const end = last ? last.column + (shown[last.index]?.slot ?? 0) : 0
             const first = row[0] ? shown[row[0].index] : undefined
@@ -173,7 +187,7 @@ export function ChordChart({
                 className={cn(
                   'grid',
                   grid
-                    ? 'min-w-0 flex-1 gap-px'
+                    ? 'relative min-w-0 flex-1 gap-px'
                     : 'overflow-hidden rounded-control border-y border-y-border bg-card break-inside-avoid',
                   !grid && end === columns && 'border-r-2 border-r-foreground',
                 )}
@@ -217,6 +231,12 @@ export function ChordChart({
                 })}
                 {end < columns ? (
                   <Blank from={end} beats={columns - end} closes grid={grid} />
+                ) : null}
+                {grid ? (
+                  <RowEnd
+                    filled={end / columns}
+                    final={section === sections.length - 1 && index === rows.length - 1}
+                  />
                 ) : null}
               </div>
             )
