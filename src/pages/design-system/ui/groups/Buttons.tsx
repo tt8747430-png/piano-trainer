@@ -12,6 +12,7 @@ export function Buttons() {
       <Specimen name="Button">
         <Show>
           <Button>{t('words.save')}</Button>
+          <Button tone="yellow">{t('words.practise')}</Button>
           <Button tone="outline">{t('words.edit')}</Button>
         </Show>
         <Show title={t('shows.tones')}>
@@ -70,12 +71,9 @@ export function Buttons() {
       <Specimen name="PlayButton">
         <Live start={false}>
           {(playing, set) => (
-            <PlayButton
-              labelled
-              label={t('words.listen')}
-              playing={playing}
-              onPlay={() => set(!playing)}
-            />
+            <PlayButton playing={playing} onPlay={() => set(!playing)}>
+              {t('words.listen')}
+            </PlayButton>
           )}
         </Live>
         <Live start={false} title={t('shows.iconAlone')}>
@@ -97,8 +95,6 @@ export function Buttons() {
         <Live start={false} title={t('shows.withMenu')}>
           {(playing, set) => (
             <PlayButton
-              labelled
-              label={t('words.practise')}
               playing={playing}
               onPlay={() => set(!playing)}
               menu={{
@@ -107,14 +103,19 @@ export function Buttons() {
                   { key: 'slow', label: t('words.slower'), icon: Turtle, onSelect: nothing },
                 ],
               }}
-            />
+            >
+              {t('words.practise')}
+            </PlayButton>
           )}
         </Live>
         <Live start={false} title={t('shows.chordTile')}>
           {(playing, set) => (
-            <PlayButton label={t('words.chord')} playing={playing} onPlay={() => set(!playing)}>
-              {t('words.chord')}
-            </PlayButton>
+            <PlayButton
+              label={t('words.chord')}
+              playing={playing}
+              onPlay={() => set(!playing)}
+              tile={t('words.chord')}
+            />
           )}
         </Live>
       </Specimen>

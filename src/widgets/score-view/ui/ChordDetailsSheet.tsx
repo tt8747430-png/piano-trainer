@@ -49,13 +49,14 @@ export function ChordDetailsSheet({
               {t('common:close')}
             </Button>
             <PlayButton
-              labelled
               size="large"
-              label={t('music:play')}
+
               playing={playback.playing === 'chord'}
               onPlay={play}
               className="flex-1"
-            />
+            >
+              {t('music:play')}
+            </PlayButton>
           </div>
         }
       >

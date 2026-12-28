@@ -265,12 +265,12 @@ export function ChordDialog({
                 <span className="truncate">{t('chordPlayer.chord.duplicate')}</span>
               </Button>
               <PlayButton
-                labelled
-                label={t('chordPlayer.chord.playFrom')}
                 playing={false}
                 onPlay={onPlayFrom}
                 className="h-auto min-h-11 min-w-0 flex-auto px-3 whitespace-normal"
-              />
+              >
+                {t('chordPlayer.chord.playFrom')}
+              </PlayButton>
             </div>
           </div>
         </SheetContent>

@@ -191,11 +191,11 @@ function ReadSong({ song }: { song: SharedSong }) {
           {keyName(pieceKey(piece))} · {piece.meter} · {tempo}
         </span>
         <PlayButton
-          labelled
-          label={t('public.play')}
           playing={playing}
           onPlay={() => (playing ? playback.toggle('song', () => []) : playFrom(0))}
-        />
+        >
+          {t('public.play')}
+        </PlayButton>
       </div>
       <div className={PAPER}>
         <Sheet

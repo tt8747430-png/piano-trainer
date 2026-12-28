@@ -37,17 +37,25 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
                 playing={playing}
                 onPlay={() => playback.toggle(id, () => chordSounds(keys, { arpeggio: false }))}
                 className="gap-2 p-3 pt-5"
-              >
-                <KeyDiagram keys={keys} marks="filled" sounding={playing} className="sm:w-full" />
-                <span aria-hidden className="flex flex-col items-center">
-                  <span className="text-base font-semibold">
-                    <ChordSymbol symbol={symbol} />
-                  </span>
-                  <span className="-mt-0.5 text-sm text-muted-foreground in-aria-pressed:text-current">
-                    {placed.numeral}
-                  </span>
-                </span>
-              </PlayButton>
+                tile={
+                  <>
+                    <KeyDiagram
+                      keys={keys}
+                      marks="filled"
+                      sounding={playing}
+                      className="sm:w-full"
+                    />
+                    <span aria-hidden className="flex flex-col items-center">
+                      <span className="text-base font-semibold">
+                        <ChordSymbol symbol={symbol} />
+                      </span>
+                      <span className="-mt-0.5 text-sm text-muted-foreground in-aria-pressed:text-current">
+                        {placed.numeral}
+                      </span>
+                    </span>
+                  </>
+                }
+              />
             )
           })}
         </div>

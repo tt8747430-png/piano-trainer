@@ -71,9 +71,8 @@ export function ChordExamples({
               onShow(example)
               playback.toggle(place, () => chordSounds(example.keys, { arpeggio: false }))
             }}
-          >
-            <span className="text-xl font-semibold">{printedSymbol(symbol)}</span>
-          </PlayButton>
+            tile={<span className="text-xl font-semibold">{printedSymbol(symbol)}</span>}
+          />
         )
       })}
     </div>

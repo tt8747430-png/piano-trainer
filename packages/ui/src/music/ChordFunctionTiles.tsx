@@ -40,18 +40,21 @@ function PlayedTile({
           !sounding && [paint.onFull, paint.full, 'reacts'],
           chosen && !sounding && 'ring-3 ring-foreground ring-inset',
         )}
-      >
-        {numeral ? (
-          <span className="max-w-full truncate text-2xl/[normal] lg:text-4xl/[normal]">
-            {printedSymbol(numeral)}
-          </span>
-        ) : null}
-        {chord ? (
-          <span className="max-w-full truncate text-sm/[normal] font-semibold">
-            {printedSymbol(chord)}
-          </span>
-        ) : null}
-      </PlayButton>
+        tile={
+          <>
+            {numeral ? (
+              <span className="max-w-full truncate text-2xl/[normal] lg:text-4xl/[normal]">
+                {printedSymbol(numeral)}
+              </span>
+            ) : null}
+            {chord ? (
+              <span className="max-w-full truncate text-sm/[normal] font-semibold">
+                {printedSymbol(chord)}
+              </span>
+            ) : null}
+          </>
+        }
+      />
       <span className="min-h-3.5 max-w-full text-center text-xs text-balance leading-3.5 text-muted-foreground">
         {move}
       </span>

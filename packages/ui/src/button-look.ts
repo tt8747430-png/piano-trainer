@@ -3,9 +3,16 @@ import { cn } from './lib/cn'
 import { COARSE_REACH } from './lib/coarse-reach'
 
 export type ButtonTone =
-  'primary' | 'outline' | 'quiet' | 'ghost' | 'link' | 'destructive' | 'destructive-ghost'
+  | 'primary'
+  | 'yellow'
+  | 'outline'
+  | 'quiet'
+  | 'ghost'
+  | 'link'
+  | 'destructive'
+  | 'destructive-ghost'
 export type ButtonSize = 'default' | 'large'
-export type PressedTone = 'blue' | 'green' | 'red'
+export type PressedTone = 'blue' | 'green' | 'red' | 'yellow'
 
 const BAR_PLACES: ReadonlySet<ButtonPlace> = new Set(['header', 'foot', 'side'])
 
@@ -15,6 +22,7 @@ export const inPlayerBar = (place: ButtonPlace) =>
 
 const VARIANTS = {
   primary: 'default',
+  yellow: 'ghost',
   outline: 'outline',
   quiet: 'quiet',
   ghost: 'ghost',
@@ -38,7 +46,9 @@ const LIP_ROOM = 'pb-0.75'
 
 export const CHOSEN = 'chosen-look'
 
-const PRESSED: Record<Exclude<PressedTone, 'blue'>, string> = {
+const YELLOW = 'pressable bg-play text-play-foreground [--lip:var(--play-lip)]'
+
+const PRESSED: Partial<Record<PressedTone, string>> = {
   green: 'border-transparent [--lip:transparent] bg-tint-green text-success',
   red: 'text-heart [&_svg]:fill-current',
 }
@@ -71,7 +81,6 @@ function offLook(place: ButtonPlace, solid: boolean): string {
 export function buttonFace({
   place,
   tone,
-  fill,
   words,
   pressed,
   pressedTone,
@@ -79,14 +88,13 @@ export function buttonFace({
 }: {
   place: ButtonPlace
   tone: ButtonTone | undefined
-  fill: string | undefined
   words: boolean
   pressed: boolean
   pressedTone: PressedTone
   off: boolean
 }) {
   const shown = tone ?? (place === 'page' && words ? 'primary' : RESTING[place])
-  const lip = fill !== undefined || ['primary', 'outline', 'destructive'].includes(shown)
+  const lip = ['primary', 'yellow', 'outline', 'destructive'].includes(shown)
   const room = lip && LIP_ROOM
   if (pressed && pressedTone === 'blue')
     return { variant: 'ghost', className: cn(CHOSEN, room, off && cn(OFF, 'opacity-50!')) } as const
@@ -95,7 +103,8 @@ export function buttonFace({
       variant: 'ghost',
       className: cn(offLook(place, lip || shown === 'quiet'), room),
     } as const
-  if (fill !== undefined) return { variant: 'ghost', className: fill } as const
+  if (shown === 'yellow' || (pressed && pressedTone === 'yellow'))
+    return { variant: 'ghost', className: YELLOW } as const
   return {
     variant: VARIANTS[shown],
     className: cn(
@@ -103,7 +112,7 @@ export function buttonFace({
       shown === 'ghost' && GHOST[place],
       shown === 'link' && words && LINK,
       shown === 'destructive-ghost' && LOSS,
-      pressed && pressedTone !== 'blue' && PRESSED[pressedTone],
+      pressed && PRESSED[pressedTone],
     ),
   } as const
 }

@@ -222,12 +222,12 @@ export function ChordExplorer({
         />
       ) : null}
       <PlayButton
-        labelled
-        label={playLabel}
         playing={playing}
         onPlay={() => sound(playAs)}
         menu={{ label: t('practice:chords.playAs.label'), actions: playWays }}
-      />
+      >
+        {playLabel}
+      </PlayButton>
     </div>
   )
 

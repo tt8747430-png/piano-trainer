@@ -129,13 +129,9 @@ export function ArrangerStrip({
     />
   )
   const startStop = (
-    <PlayButton
-      labelled
-      label={t('music:play')}
-      playing={panel.running}
-      onPlay={panel.toggle}
-      disabled={!panel.playable}
-    />
+    <PlayButton playing={panel.running} onPlay={panel.toggle} disabled={!panel.playable}>
+      {t('music:play')}
+    </PlayButton>
   )
   const minimize = (
     <Button
