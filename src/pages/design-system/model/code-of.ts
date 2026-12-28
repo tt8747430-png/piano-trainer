@@ -38,9 +38,7 @@ const PITCHED = [
   'range',
   'marks',
   'letters',
-  'lit',
   'selected',
-  'outlined',
   'wrong',
   'down',
 ]

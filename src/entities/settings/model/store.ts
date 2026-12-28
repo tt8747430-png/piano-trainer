@@ -52,6 +52,7 @@ import {
   isChordLabels,
   isChordRange,
   isCameraAngle,
+  isPianoView,
   isSongRange,
   type ChordsSettings,
   type ChordPlayerSettings,
@@ -389,9 +390,6 @@ function chordsSettings(value: unknown): ChordsSettings {
       saved.rangeFrom <= 108
         ? midi(saved.rangeFrom)
         : DEFAULT_CHORDS.rangeFrom,
-    angle: isCameraAngle(saved.angle) ? saved.angle : DEFAULT_CHORDS.angle,
-    handsOnKeys:
-      typeof saved.handsOnKeys === 'boolean' ? saved.handsOnKeys : DEFAULT_CHORDS.handsOnKeys,
   }
 }
 
@@ -406,8 +404,6 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
       | 'lyrics'
       | 'pinned'
       | 'keys'
-      | 'hands'
-      | 'handsOnKeys'
       | 'diagramsStrip'
       | 'lyricsStrip'
       | 'annotations'
@@ -444,9 +440,6 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     shapeNotes: switched('shapeNotes'),
     voiceColours: switched('voiceColours'),
     keys: switched('keys'),
-    hands: switched('hands'),
-    angle: isCameraAngle(saved.angle) ? saved.angle : DEFAULT_SCORE_VIEW.angle,
-    handsOnKeys: switched('handsOnKeys'),
     range: isSongRange(saved.range) ? saved.range : DEFAULT_SCORE_VIEW.range,
   }
 }
@@ -504,6 +497,9 @@ function foldedSections(value: unknown): string[] {
 function keyboardSettings(value: unknown, current: KeyboardSettings): KeyboardSettings {
   const saved = savedObject<KeyboardSettings>(value)
   return {
+    view: isPianoView(saved.view) ? saved.view : current.view,
+    hands: typeof saved.hands === 'boolean' ? saved.hands : current.hands,
+    angle: isCameraAngle(saved.angle) ? saved.angle : current.angle,
     namedKeys: isNamedKeys(saved.namedKeys) ? saved.namedKeys : current.namedKeys,
     typing: typeof saved.typing === 'boolean' ? saved.typing : current.typing,
     folded: typeof saved.folded === 'boolean' ? saved.folded : current.folded,

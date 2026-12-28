@@ -76,12 +76,14 @@ export function scaleRunOf(
 }
 
 export function runShown(run: ScaleRun, hands: Hands): ShownKeys {
-  const octave = hands === 'lh' ? -12 : 0
-  const played = (notes: readonly PlacedTone[]) =>
-    notes.map((note) => ({ ...note, midi: midi(note.midi + octave) }))
-  const marks = new Map([
-    ...scaleShown(played(run.down.placed)).marks,
-    ...scaleShown(played(run.placed)).marks,
-  ])
+  const played = (hand: Hand, { placed, fingers }: Pick<ScaleRun, 'placed' | 'fingers'>) =>
+    scaleShown(
+      placed.map((key) => ({ ...key, midi: midi(key.midi - (hand === 'lh' ? 12 : 0)) })),
+      { hand, fingers: fingers[hand] },
+    ).marks
+  const shown = hands === 'both' ? (['lh', 'rh'] as const) : [hands]
+  const marks = new Map(
+    shown.flatMap((hand) => [...played(hand, run.down), ...played(hand, run)]),
+  )
   return { keys: [...marks.keys()], marks }
 }

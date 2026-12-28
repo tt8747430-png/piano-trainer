@@ -40,7 +40,7 @@ import {
 } from '@/features/playback'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'
 import type { Performance } from '@piano/music/arrangement'
-import { beatsPerBar, rangeOf, type KeyRange, type Midi, type Hands } from '@piano/music'
+import { beatsPerBar, type KeyRange, type Midi, type Hands } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import {
   audibleHands,
@@ -71,7 +71,6 @@ export interface PracticePlayer {
   readonly loop: BarRange | null
   readonly range: KeyRange
   readonly marks: ReadonlyMap<Midi, KeyMark>
-  readonly inView: KeyRange | undefined
   readonly wrong: ReadonlySet<Midi> | undefined
   readonly feedback: WaitFeedback | null
   readonly muted: StaffId | undefined
@@ -203,7 +202,6 @@ export function usePracticePlayer(
       }),
     [performance, state.beatGroup, hands, received],
   )
-  const inView = useMemo(() => rangeOf([...marks.keys()]), [marks])
   const wrong = useMemo(
     () => (state.wrong === null ? undefined : new Set([state.wrong])),
     [state.wrong],
@@ -247,7 +245,6 @@ export function usePracticePlayer(
     loop,
     range,
     marks,
-    inView,
     wrong,
     feedback: waitFeedback(performance, state),
     muted: otherHand.look === 'dim' ? MUTED[practisedHand] : undefined,

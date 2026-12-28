@@ -20,7 +20,7 @@ export function satbShown(
     const tone = roleOf(key) ?? 'root'
     const was = left.length === VOICES.length ? left[voice] : undefined
     if (was !== undefined && was !== key && !voiced.includes(was))
-      marks.set(was, { tone, label, ghost: true })
+      marks.set(was, { tone, label, state: 'before' })
     const spelled = tones.find((each) => each.pitchClass === pitchClass(key))?.note
     marks.set(key, { tone, label, ...(spelled ? { note: spelled } : {}) })
   })

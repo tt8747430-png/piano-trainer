@@ -27,9 +27,10 @@ export {
   toneMark,
   unmarked,
   type KeyMark,
+  type KeyMarks,
   type ShownKeys,
 } from './piano-keyboard'
-export { PianoHands, type KeyTag } from './piano-hands'
+export { draws3D, type PlayedMusic } from './piano-3d'
 export { ChordSymbol } from './ChordSymbol'
 export { symbolLetters } from './symbol-letters'
 export { ScoreCornerTools } from './ScoreCornerTools'

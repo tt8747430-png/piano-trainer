@@ -1,5 +1,5 @@
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { CountInBeat, ModePanel, ModeScreen, ViewIcon, RunResults } from '@piano/ui/music'
+import { CountInBeat, ModePanel, ModeScreen, ViewIcon, RunResults, type KeyMark } from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
@@ -32,7 +32,7 @@ import { Piano, type BarRange } from '@/features/playback'
 import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
-import { opensOnPickup, printedBarNumber, TICKS_PER_BEAT, HANDS } from '@piano/music'
+import { opensOnPickup, printedBarNumber, TICKS_PER_BEAT, HANDS, type Midi } from '@piano/music'
 import { Rail, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
 import {
   SongPlayerBar,
@@ -292,6 +292,18 @@ export function PlayerLayout({
     practice.state,
     shown !== 'sheet' && view.keys !== true,
   )
+  const { marks: asked, pedalKeys } = player
+  const marks = useMemo(
+    () =>
+      chordKeys ??
+      (playing
+        ? new Map<Midi, KeyMark>([
+            ...[...pedalKeys].map((key) => [key, { tone: 'played', state: 'pedal' }] as const),
+            ...asked,
+          ])
+        : asked),
+    [chordKeys, playing, pedalKeys, asked],
+  )
   const cursorTick = performance.beatGroups[practice.state.beatGroup]?.tick ?? 0
   const rhythm = view.mode === 'rhythm'
   const tapped = practice.rhythm?.last?.verdict ?? null
@@ -307,30 +319,21 @@ export function PlayerLayout({
   ) : !player.keys ? null : (
     <PlayerArea area="keys" className="-mx-gutter line-t">
       <Piano
+        place="panel"
         height={keysPx}
         range={player.range}
-        inView={chordKeys ? chordKeys.inView : player.inView}
-        fitInView
-        marks={(scoreView.hands ? null : chordKeys?.marks) ?? player.marks}
+        marks={marks}
         wrong={player.wrong}
-        outlined={chordKeys || !playing ? undefined : player.pedalKeys}
+        music={{
+          notes: performance.notes,
+          tick: () => practice.clock?.() ?? cursorTick,
+          perSecond: (player.shownTempo * TICKS_PER_BEAT) / 60,
+          playing: practice.clock !== null,
+          resting:
+            player.practised === 'both' ? undefined : player.practised === 'rh' ? 'lh' : 'rh',
+        }}
         onKeyPress={player.tapKey}
-        spacePedal={false}
-        hands={
-          scoreView.hands
-            ? {
-                notes: performance.notes,
-                perSecond: (player.shownTempo * TICKS_PER_BEAT) / 60,
-                now: () => practice.clock?.() ?? cursorTick,
-                playing: practice.clock !== null,
-                faded: player.practised === 'both' ? null : player.practised === 'rh' ? 'lh' : 'rh',
-                angle: scoreView.angle,
-                onAngle: (angle) => setScoreView(settingsStore, { angle }),
-                handsShown: scoreView.handsOnKeys,
-                onShowKeys: () => setScoreView(settingsStore, { hands: false }),
-              }
-            : undefined
-        }
+        typing="keys"
       />
     </PlayerArea>
   )
@@ -507,11 +510,6 @@ export function PlayerLayout({
     [rhythmDone, title, player.tempo, performance],
   )
   const played = usePlayedRun(practice.state.passes, rhythmPlayed)
-  const keysShown = player.keys ? (scoreView.hands ? 'hands' : 'keys') : 'off'
-  const onKeysShown = (next: 'hands' | 'keys' | 'off') => {
-    player.setKeys(next !== 'off')
-    if (next !== 'off') setScoreView(settingsStore, { hands: next === 'hands' })
-  }
   const again = (then: () => void) => {
     played.dismiss()
     then()
@@ -543,8 +541,8 @@ export function PlayerLayout({
         mode="practice"
         onPractice={() => undefined}
         onEdit={onEdit}
-        keysShown={keysShown}
-        onKeysShown={onKeysShown}
+        keysShown={player.keys}
+        onKeysShown={player.setKeys}
         history={history}
         popped={popped}
         onPopped={setPopped}

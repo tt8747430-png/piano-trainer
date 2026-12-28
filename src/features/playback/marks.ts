@@ -1,9 +1,14 @@
 import type { SongRange } from '@piano/ui/lib'
-import type { KeyMark } from '@piano/ui/music'
-import type { Performance, PerformanceNote } from '@piano/music/arrangement'
+import type { KeyMark, KeyMarks } from '@piano/ui/music'
+import {
+  noteFingers,
+  type Performance,
+  type PerformanceNote,
+} from '@piano/music/arrangement'
 import { keyboardRange, midi, type KeyRange, type Midi } from '@piano/music'
 import { isAudible, pedalSpanAt, type Audible } from '@/shared/lib/schedule'
 import type { DiagramChord } from './chord-diagram'
+import { withFingers } from './model/marks'
 
 export function practiceMarks(
   performance: Performance,
@@ -14,19 +19,25 @@ export function practiceMarks(
   },
 ): Map<Midi, KeyMark> {
   const marks = new Map<Midi, KeyMark>()
+  const fingers = noteFingers(performance.notes)
   const notes = (performance.beatGroups[beatGroup]?.notes ?? [])
     .map((index) => performance.notes[index])
     .filter((n): n is PerformanceNote => n !== undefined && isAudible(n, options.hands))
     .sort((a, b) => Number(b.hand === 'staff') - Number(a.hand === 'staff'))
   for (const played of notes) {
     const label = options.received?.includes(played.midi) ? '✓' : played.spelled
-    marks.set(played.midi, { tone: played.hand, label })
+    const number = fingers.get(played)
+    marks.set(played.midi, {
+      tone: played.hand,
+      label,
+      ...(number && played.hand !== 'staff' ? { finger: { hand: played.hand, number } } : {}),
+    })
   }
   return marks
 }
 
-export function diagramMarks(chord: DiagramChord): Map<Midi, KeyMark> {
-  return new Map(
+export function diagramMarks(chord: DiagramChord): KeyMarks {
+  const marks = new Map(
     chord.keys.flatMap((key, i) => {
       const spelled = chord.notes[i]
       if (!spelled) return []
@@ -34,6 +45,7 @@ export function diagramMarks(chord: DiagramChord): Map<Midi, KeyMark> {
       return [[key, mark] as const]
     }),
   )
+  return withFingers(marks)
 }
 
 const AT_LEAST: KeyRange = { from: midi(48), to: midi(71) }

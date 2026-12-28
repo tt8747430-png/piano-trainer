@@ -3,8 +3,8 @@ export { CADENCES, cadenceNumerals } from './ladders/cadences'
 export { checkPlan, type CheckPlan } from './check-plan'
 export {
   answerKeys,
-  answerLit,
   answerMarks,
+  playedMarks,
   checkedKeys,
   heardFirst,
   roundRange,

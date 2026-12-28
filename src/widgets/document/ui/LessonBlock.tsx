@@ -28,7 +28,7 @@ import {
 import { localText } from '@/shared/i18n'
 import { createVisitState } from '@/shared/lib'
 import { cn, useLocale } from '@piano/ui/lib'
-import { C_MAJOR, keyParam, noteFromParam, noteParam, numeralsParam, type Midi } from '@piano/music'
+import { C_MAJOR, keyParam, noteFromParam, noteParam, numeralsParam, rangeOf, type Midi } from '@piano/music'
 import { voicingKeys } from '@/shared/lib/schedule'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
 import { isProgressionRow, placeExample } from '../model/chord-example'
@@ -59,7 +59,7 @@ function OwnKeys({
   return (
     <div className="flex flex-col gap-3">
       {children(setShown)}
-      <Piano place="example" {...shown} within={within} />
+      <Piano place="example" {...shown} range={within && rangeOf(within)} />
     </div>
   )
 }

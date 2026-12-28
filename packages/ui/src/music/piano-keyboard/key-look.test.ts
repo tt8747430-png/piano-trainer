@@ -43,12 +43,12 @@ it('keeps a degree or a finger as it is, with the note under it', () => {
 it('names a missing key inside its ring without painting it as played', () => {
   const missing = keyLook(
     midi(67),
-    { marks: new Map([[midi(67), { tone: '5th', label: '5', note: note('G'), missing: true }]]) },
+    { marks: new Map([[midi(67), { tone: '5th', label: '5', note: note('G'), state: 'missing' }]]) },
     { namedKeys: 'c', spell: syllables },
   )
   expect(missing).toMatchObject({
     fill: 'white',
-    outlined: true,
+    state: 'missing',
     label: { text: '5', note: 'Sol' },
   })
 })

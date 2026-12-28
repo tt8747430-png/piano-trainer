@@ -1,13 +1,16 @@
-import type { Hand } from '@piano/music'
-import type { PerformanceNote } from '@piano/music/arrangement'
-import { FINGERS, fingerPart, isBlackKey, type Finger, type Midi, type Tick } from '@piano/music'
+import { noteFingers, type PerformanceNote } from '@piano/music/arrangement'
+import { FINGERS, isBlackKey, type Finger, type Hand, type Midi, type Tick } from '@piano/music'
+import type { KeyMarks } from '../piano-keyboard/key-look'
 import { fingerName, restingPlace } from './fingers'
 import { handIn, KEY, keyX } from './keys'
 import type { FingerAim } from './poses'
 
-interface FingeredNote {
+interface FingeredKey {
   readonly key: Midi
   readonly finger: Finger
+}
+
+interface FingeredNote extends FingeredKey {
   readonly start: Tick
   readonly end: Tick
 }
@@ -38,7 +41,7 @@ const REACH: Readonly<Record<Finger, readonly [number, number]>> = {
   5: [-1.75, 2],
 }
 
-function handPlace(side: Hand, held: readonly { key: Midi; finger: Finger }[]): number {
+function handPlace(side: Hand, held: readonly FingeredKey[]): number {
   const sign = side === 'rh' ? 1 : -1
   let low = -Infinity
   let high = Infinity
@@ -56,7 +59,7 @@ function handPlace(side: Hand, held: readonly { key: Midi; finger: Finger }[]): 
   return low <= high ? Math.min(high, Math.max(low, centre)) : (low + high) / 2
 }
 
-const depthFor = (held: readonly { key: Midi; finger: Finger }[]) =>
+const depthFor = (held: readonly FingeredKey[]) =>
   Math.min(
     0,
     ...held.filter(({ key }) => isBlackKey(key)).map(({ finger }) => handIn(fingerName(finger))),
@@ -70,18 +73,10 @@ function partOf(side: Hand, notes: readonly PerformanceNote[]): HandPart | null 
     .filter((note) => note.hand === side && !note.silent)
     .toSorted((a, b) => a.startTick - b.startTick || a.midi - b.midi)
   if (played.length === 0) return null
-  const fingers = fingerPart(
-    played.map((note) => ({
-      key: note.midi,
-      start: note.startTick,
-      end: note.startTick + note.durationTicks,
-      finger: note.finger,
-    })),
-    side,
-  )
-  const fingered: FingeredNote[] = played.map((note, i) => ({
+  const fingers = noteFingers(notes)
+  const fingered: FingeredNote[] = played.map((note) => ({
     key: note.midi,
-    finger: fingers[i] ?? 3,
+    finger: fingers.get(note) ?? 3,
     start: note.startTick,
     end: note.startTick + note.durationTicks,
   }))
@@ -196,13 +191,52 @@ function hanging(
   return mix({ dx: 0, black: 0 }, one, 0.5 ** Math.abs(i - (low ? below : above)))
 }
 
+const reaching = (side: Hand, x: number, { key, finger }: FingeredKey) => ({
+  dx: keyX(key) - (x + restingPlace(side, finger) * KEY.width),
+  black: isBlackKey(key) ? 1 : 0,
+})
+
+export type Stand = readonly FingeredKey[]
+
+export function standsOf(marks: KeyMarks, side: Hand): readonly Stand[] {
+  const fingered = [...marks]
+    .flatMap(([key, { finger, state }]) =>
+      finger?.hand === side && !state ? [{ key, finger: finger.number }] : [],
+    )
+    .toSorted((a, b) => a.key - b.key)
+  const stands: FingeredKey[][] = []
+  for (const each of fingered) {
+    const stand = stands.at(-1)
+    const last = stand?.at(-1)
+    const goesOn = last && (side === 'rh' ? each.finger > last.finger : each.finger < last.finger)
+    if (stand && goesOn) stand.push(each)
+    else stands.push([each])
+  }
+  return stands
+}
+
+export function standingPose(side: Hand, stand: Stand, down: ReadonlySet<Midi>): HandPose {
+  const x = handPlace(side, stand)
+  const at = FINGERS.map((finger) => stand.find((each) => each.finger === finger) ?? null)
+  const holding = at.map((each) => each && reaching(side, x, each))
+  return {
+    x,
+    depth: depthFor(stand),
+    lift: 0,
+    keys: new Map(stand.filter(({ key }) => down.has(key)).map(({ key }) => [key, 1])),
+    fingers: at.map((each, i): FingerAt => {
+      const aim = holding[i]
+      return each && aim
+        ? { ...aim, press: down.has(each.key) ? 1 : 0, key: each.key }
+        : { ...hanging(holding, i), press: 0, key: null }
+    }),
+  }
+}
+
 export function handPose(part: HandPart, tick: number, perSecond: number): HandPose {
   const { x, depth, lift } = placeAt(part, tick, perSecond)
   const keys = new Map<Midi, number>()
-  const toward = (finger: Finger, key: Midi) => ({
-    dx: keyX(key) - (x + restingPlace(part.side, finger) * KEY.width),
-    black: isBlackKey(key) ? 1 : 0,
-  })
+  const toward = (finger: Finger, key: Midi) => reaching(part.side, x, { key, finger })
   const turns = part.fingers.map(({ finger, notes }) => {
     const i = lastAtOrBefore(notes, (note) => note.start, tick)
     const now = notes[i]

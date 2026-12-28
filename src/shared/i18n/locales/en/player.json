@@ -286,14 +286,10 @@
     "speedStepDetail": "Tempo increase after each clean pass.",
     "playback": "Playback"
   },
-  "handsAtKeys": {
-    "label": "Hands at the keys",
-    "description": "A piano seen from the seat. Two hands play the music, each note pressed by its finger.",
-    "loading": "Getting the hands ready…",
-    "unsupported": "This device can’t draw the hands.",
-    "failed": "The hands didn’t load.",
-    "showKeys": "Show the keys",
-    "retry": "Try again"
+  "piano3d": {
+    "failed": "The 3D piano didn’t load.",
+    "retry": "Try again",
+    "showFlat": "Show the 2D piano"
   },
   "allPatterns": "All patterns",
   "makePattern": "Make your own pattern",
@@ -344,10 +340,6 @@
   },
   "pianoSheet": {
     "title": "Piano",
-    "show": "Show the piano",
-    "view": "The piano as",
-    "hands": "3D piano",
-    "keys": "2D keys",
     "grand": "Grand piano",
     "midi": "MIDI keyboard",
     "angle": "Angle",
@@ -355,7 +347,11 @@
       "seat": "Seat",
       "above": "Above"
     },
-    "handsOnKeys": "Hands on the keys",
+    "hands": "Hands",
+    "handsNote": {
+      "3d": "Hands show each finger",
+      "2d": "The finger’s number on each key"
+    },
     "range": "Range",
     "rangeShown": "The keys shown: {{from}} to {{to}}",
     "ranges": {
@@ -363,7 +359,19 @@
       "two": "2 octaves",
       "four": "4 octaves"
     },
+    "songRanges": {
+      "song": "Fit the song",
+      "61": "61 keys",
+      "76": "76 keys",
+      "88": "88 keys"
+    },
     "piano": "Piano",
+    "views": {
+      "3d": "3D",
+      "2d": "2D",
+      "off": "Off"
+    },
+    "no3d": "This device can’t draw in 3D",
     "named": {
       "c": "C only",
       "all": "All notes",

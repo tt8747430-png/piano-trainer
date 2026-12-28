@@ -7,7 +7,7 @@ Writes, into --out:
   skin-gloss.webp                  roughness in its green channel (glossy nails)
 
 Each hand is cut at the wrist, capped, rigged to the 25 WebXR joint names the app's rig expects
-(packages/ui/src/music/piano-hands/rig.ts), skinned with MakeHuman's own default-rig weights, subdivided
+(packages/ui/src/music/piano-3d/rig.ts), skinned with MakeHuman's own default-rig weights, subdivided
 with Blender keeping weights and UVs, and compressed with gltfpack (meshopt, positions and UVs left
 as floats so the rig reads them in metres). The left hand is the right one mirrored.
 

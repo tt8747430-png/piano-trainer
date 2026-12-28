@@ -1,6 +1,6 @@
 # The 3D piano's hands
 
-`build-hand.py` builds the hands in `packages/ui/src/music/piano-hands/assets/` from MakeHuman (CC0). After it, run
+`build-hand.py` builds the hands in `packages/ui/src/music/piano-3d/assets/` from MakeHuman (CC0). After it, run
 `node scripts/hand-poses.mjs` to solve the pose table (`hand-poses.json`) for the new mesh.
 
 ## Sources
@@ -23,7 +23,7 @@ uv venv --python 3.13 <venv>
 uv pip install --python <venv>/bin/python bpy==5.3.1 numpy pillow
 curl -L -o mpfb2.tar.gz https://github.com/makehumancommunity/mpfb2/archive/refs/tags/v2.0.18.tar.gz
 tar xzf mpfb2.tar.gz
-<venv>/bin/python -I scripts/hand/build-hand.py --data mpfb2-2.0.18/src/mpfb/data --out packages/ui/src/music/piano-hands/assets
+<venv>/bin/python -I scripts/hand/build-hand.py --data mpfb2-2.0.18/src/mpfb/data --out packages/ui/src/music/piano-3d/assets
 node scripts/hand-poses.mjs
 ```
 

@@ -130,7 +130,7 @@ export function JamPlayerPage() {
         range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
         height={keysPx}
         onKeyPress={(key) => jam.press(key, null)}
-        spacePedal={false}
+        typing="keys"
         className="lg:line-t"
       />
       <RunTransport

@@ -1,4 +1,5 @@
 import { NO_KEYS, type KeyMark, type ShownKeys } from '@piano/ui/music'
+import { withFingers } from '@/features/playback'
 import {
   midi,
   pitchClassOf,
@@ -39,5 +40,5 @@ function keysOf(chord: Chord): ShownKeys {
   const marks = new Map<Midi, KeyMark>([[low, { tone: 'lh', label: bass }]])
   for (const { note } of spellChord(chord.root, chord.quality))
     marks.set(inOctave(note, low + 1), { tone: 'rh', label: note })
-  return { keys: [...marks.keys()].sort((x, y) => x - y), marks }
+  return { keys: [...marks.keys()].sort((x, y) => x - y), marks: withFingers(marks) }
 }

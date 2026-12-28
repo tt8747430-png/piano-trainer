@@ -320,7 +320,9 @@ export {
   type Hands,
 } from './fingering'
 export {
+  chordFingering,
   handFingers,
+  type KeyFinger,
   handsReach,
   HAND_SPAN,
   placedFingering,

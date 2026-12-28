@@ -7,10 +7,9 @@ import { GROUPS, neighbours } from './pages'
 
 const PARTS: Readonly<Record<string, string>> = {
   InlineText: 'a line of the score typed in place, in ScoreTitle and ScoreCredits',
-  PianoKeyboard: 'the 2D keys of Piano',
+  PianoKeyboard: 'the keys of Piano, in 2D and 3D',
   PageTurn:
     'shows the next line at the top before the page turns, inside PageCanvas and the score’s scrolling views',
-  PianoHands: 'the 3D hands of Piano',
   PageToolbarHost: 'mounted once by the app, holds the page’s Toolbar',
   AskHost: 'mounted once by the app, shows what confirm() and askName() ask',
   ScreenFooter: 'keeps a keyboard or actions at the foot of a page',

@@ -62,10 +62,8 @@ function AccountStage() {
         <p className="px-14 text-sm text-inverse-muted">{t('stage.play')}</p>
         <Piano
           range={PLAYED}
-          onKeyPress={() => undefined}
           namesKeys={false}
-          typable={false}
-          spacePedal={false}
+          typing="off"
           height={KEYS_PX}
         />
       </div>

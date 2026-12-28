@@ -40,7 +40,7 @@ import {
   useProgressionMaking,
 } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
-import { Piano } from '@/features/playback'
+import { Piano, PianoBarButton } from '@/features/playback'
 import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-items'
 import { saveOnline } from '@/features/share'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
@@ -109,7 +109,6 @@ import {
   numeralsParam,
   parseNumerals,
   printedChord,
-  rangeOf,
   NO_CHORD_ENTRY,
   readChordEntry,
   rootsInCapitals,
@@ -121,7 +120,6 @@ import { modifierCaps, useFileChooser, useShortcuts, useShortcutsPlatform } from
 import {
   ActionMenu,
   Group,
-  KeysIcon,
   type MenuAction,
   type MenuItem,
   Rail,
@@ -1037,14 +1035,13 @@ export function ChordPlayer({
                 className={cn('shrink-0 overflow-hidden line-t', standsOnKeys && 'relative z-60')}
               >
                 <Piano
+                  place="panel"
                   range={widerThanPhone ? CHORD_PLAYER_LAPTOP_KEYS : CHORD_PLAYER_KEYS}
                   marks={shownKeys.marks}
-                  inView={rangeOf(shownKeys.keys)}
-                  sound={shownSounding}
-                  spotlight
-                  fitInView
+                  keys={shownKeys.keys}
+                  sounding={shownSounding}
                   height={KEYS_PX[laptop ? 'laptop' : side ? 'side' : 'phone']}
-                  spacePedal={false}
+                  typing="keys"
                 />
               </div>
             ) : null}
@@ -1072,7 +1069,6 @@ export function ChordPlayer({
     open: popped === which,
     onOpenChange: (open: boolean) => setPopped(open ? which : null),
   })
-  const keysLabel = t('common:pianoKeys')
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -1205,12 +1201,7 @@ export function ChordPlayer({
             disabled={!hand.canUndo}
             onClick={hand.undo}
           />
-          <Button
-            icon={KeysIcon}
-            label={keysLabel}
-            pressed={keysShown}
-            onClick={() => onKeys(!keysShown)}
-          />
+          <PianoBarButton shown={keysShown} onShown={onKeys} />
         </PlayerBar>
       ) : (
         <PlayerBar
@@ -1232,12 +1223,10 @@ export function ChordPlayer({
           {arrangerInHeader ? (
             <div className="mx-2 min-w-0 flex-1">{arrangerStrip(phoneArranger, 'header')}</div>
           ) : null}
-          <Button
-            icon={KeysIcon}
-            label={keysLabel}
+          <PianoBarButton
             className="min-[27.5rem]:ms-auto"
-            pressed={keysShown}
-            onClick={() => onKeys(!keysShown)}
+            shown={keysShown}
+            onShown={onKeys}
           />
           <PhoneMenu
             page={page}

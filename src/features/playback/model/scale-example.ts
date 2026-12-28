@@ -30,7 +30,7 @@ export function scaleExample(
   const downKind = kindComingDown(kind)
   const down = placeScale(root, downKind)
   return {
-    shown: scaleShown(placed),
+    shown: scaleShown(placed, { hand: 'rh', fingers: fingers.rh }),
     music: scaleRun(
       { notes: placed, fingers },
       {

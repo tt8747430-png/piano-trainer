@@ -183,7 +183,12 @@
   "keyState": {
     "wrong": "Wrong",
     "missing": "Missing",
-    "lit": "Played"
+    "played": "Played",
+    "pedal": "Held by the pedal",
+    "finger": {
+      "rh": "Right hand, finger {{number}}",
+      "lh": "Left hand, finger {{number}}"
+    }
   },
   "role": {
     "root": "Root",
@@ -197,13 +202,6 @@
   "more": "More",
   "pause": "Pause",
   "stop": "Stop",
-  "keyboardTools": {
-    "short": {
-      "keys": "2D",
-      "hands": "3D",
-      "off": "Off"
-    }
-  },
   "keyboardSettings": {
     "typing": "Play with the computer keyboard",
     "typingNote": "The letter keys play the on-screen piano. Z and X shift the octave, Space holds the sustain pedal."

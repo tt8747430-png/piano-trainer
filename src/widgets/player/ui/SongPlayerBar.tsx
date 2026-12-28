@@ -11,16 +11,16 @@ import { useTranslation } from 'react-i18next'
 import {
   MicrophoneRow,
   MidiSettings,
-  PianoSettings,
+  PianoBarButton,
   type MicrophoneInput,
-  type PianoShown,
 } from '@/features/playback'
-import { LAPTOP, useKeyName, useMediaQuery } from '@piano/ui/lib'
+import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import { setScoreView } from '@/features/preferences'
+import { LAPTOP, SONG_RANGES, useKeyName, useMediaQuery } from '@piano/ui/lib'
 import {
   Button,
   Dialog,
   Group,
-  KeysIcon,
   Sheet,
   SheetContent,
   SheetTrigger,
@@ -70,8 +70,8 @@ export function SongPlayerBar({
   onPractice(): void
   onEdit?: (() => void) | undefined
   waiting?: string | undefined
-  keysShown: PianoShown
-  onKeysShown: (shown: PianoShown) => void
+  keysShown: boolean
+  onKeysShown: (shown: boolean) => void
   history?: SongMenuHistory | null | undefined
   record?: PlayerBarRecord | undefined
   microphone?: MicrophoneInput | undefined
@@ -81,11 +81,12 @@ export function SongPlayerBar({
 }) {
   const { t } = useTranslation(['player', 'common'])
   const keyName = useKeyName()
+  const settings = useSettingsStoreApi()
+  const { range } = useSettings(selectScoreView)
   const surface = useMediaQuery(LAPTOP) ? 'band' : 'sheet'
   const [page, setPage] = useState<'view' | 'audio' | null>(null)
   const phone = form === 'phone'
   const pop = (which: Popped) => ({
-    laptop: 'popover' as const,
     open: popped === which,
     onOpenChange: (open: boolean) => onPopped(open ? which : null),
   })
@@ -95,7 +96,7 @@ export function SongPlayerBar({
   }
   const group = surface === 'band' ? 'band' : 'card'
   const options = (
-    <Sheet width="w-80" align="start" {...pop('options')}>
+    <Sheet width="w-80" align="start" laptop="popover" {...pop('options')}>
       <SheetTrigger
         render={
           <Button icon={Volume2} label={t('common:playbackOptions')} aria-haspopup="dialog" />
@@ -113,7 +114,7 @@ export function SongPlayerBar({
     </Sheet>
   )
   const transposing = transpose ? (
-    <Sheet width="w-75" align="start" {...pop('transpose')}>
+    <Sheet width="w-75" align="start" laptop="popover" {...pop('transpose')}>
       {phone ? null : (
         <SheetTrigger
           render={
@@ -139,7 +140,7 @@ export function SongPlayerBar({
     </Sheet>
   ) : null
   const midi = (
-    <Sheet width="w-80" align="start" {...pop('midi')}>
+    <Sheet width="w-80" align="start" laptop="popover" {...pop('midi')}>
       {phone ? null : (
         <SheetTrigger
           render={<Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />}
@@ -168,22 +169,25 @@ export function SongPlayerBar({
     </Sheet>
   )
   const keys = (
-    <Sheet width="w-80" align="end" {...pop('keys')}>
-      <SheetTrigger
-        render={
-          <Button
-            icon={KeysIcon}
-            label={t('common:pianoKeys')}
-            className={phone ? 'min-[27.5rem]:ms-auto' : undefined}
-            pressed={keysShown !== 'off'}
-            aria-haspopup="dialog"
-          />
-        }
-      />
-      <SheetContent title={t('common:pianoKeys')}>
-        <PianoSettings surface={surface} shown={keysShown} onShown={onKeysShown} />
-      </SheetContent>
-    </Sheet>
+    <PianoBarButton
+      {...pop('keys')}
+      className={phone ? 'min-[27.5rem]:ms-auto' : undefined}
+      shown={keysShown}
+      onShown={onKeysShown}
+      hands={mode === 'practice'}
+      range={
+        mode === 'practice'
+          ? {
+              value: range,
+              options: SONG_RANGES.map((each) => ({
+                value: each,
+                label: t(`pianoSheet.songRanges.${each}`),
+              })),
+              onChange: (next) => setScoreView(settings, { range: next }),
+            }
+          : undefined
+      }
+    />
   )
   const transport = { ...playback, playLabel: t(playWord(playback)) }
   if (phone)
