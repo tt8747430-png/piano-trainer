@@ -2,25 +2,12 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import type { Midi } from '@piano/music'
-import {
-  Button,
-  Choice,
-  Group,
-  KeysIcon,
-  Picker,
-  Row,
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  type Option,
-} from '@piano/ui'
+import { Button, Choice, Group, KeysIcon, Row, Sheet, type Option } from '@piano/ui'
 import {
   CAMERA_ANGLES,
   CHORD_LABELS,
-  LAPTOP,
   NAMED_KEYS,
   PIANO_VIEWS,
-  useMediaQuery,
   type ChordLabels,
   type PianoView,
 } from '@piano/ui/lib'
@@ -47,15 +34,12 @@ interface ShownRange<R extends string> extends Range<R> {
   readonly move?: { readonly whites: number; readonly onMove: (from: Midi) => void }
 }
 
-type Surface = 'sheet' | 'band'
-
 interface PianoSettingsProps<R extends string> {
   readonly shown: boolean
   readonly onShown: (shown: boolean) => void
   readonly hands?: boolean
   readonly labels?: Labels | undefined
   readonly range?: Range<R> | undefined
-  readonly surface?: Surface
 }
 
 export function PianoSettings<R extends string>({
@@ -64,7 +48,6 @@ export function PianoSettings<R extends string>({
   hands: hasHands = true,
   labels,
   range,
-  surface = 'sheet',
 }: PianoSettingsProps<R>) {
   const { t } = useTranslation(['player', 'common'])
   const store = useSettingsStoreApi()
@@ -78,9 +61,9 @@ export function PianoSettings<R extends string>({
     }),
   )
   return (
-    <Group surface={surface === 'band' ? 'band' : 'card'} label={t('common:pianoKeys')}>
-      <OneOf
-        surface={surface}
+    <Group label={t('common:pianoKeys')}>
+      <Choice
+        field
         label={t('pianoSheet.piano')}
         setting="keyboard.view"
         value={shown ? drawn : 'off'}
@@ -101,8 +84,8 @@ export function PianoSettings<R extends string>({
         />
       ) : null}
       {shown && drawn === '3d' ? (
-        <OneOf
-          surface={surface}
+        <Choice
+          field
           label={t('pianoSheet.angle')}
           setting="keyboard.angle"
           value={angle}
@@ -114,8 +97,8 @@ export function PianoSettings<R extends string>({
         />
       ) : null}
       {!shown ? null : labels ? (
-        <OneOf
-          surface={surface}
+        <Choice
+          field
           label={t('pianoSheet.labels')}
           value={labels.value}
           options={CHORD_LABELS.map((each) => ({
@@ -125,8 +108,8 @@ export function PianoSettings<R extends string>({
           onChange={labels.onChange}
         />
       ) : (
-        <OneOf
-          surface={surface}
+        <Choice
+          field
           label={t('pianoSheet.labels')}
           setting="keyboard.namedKeys"
           value={namedKeys}
@@ -137,7 +120,7 @@ export function PianoSettings<R extends string>({
           onChange={(each) => setKeyboard(store, { namedKeys: each })}
         />
       )}
-      {shown && range ? <OneOf surface={surface} label={t('pianoSheet.range')} {...range} /> : null}
+      {shown && range ? <Choice field label={t('pianoSheet.range')} {...range} /> : null}
     </Group>
   )
 }
@@ -153,7 +136,6 @@ export function PianoBarButton<R extends string>({
   className?: string | undefined
 }) {
   const { t } = useTranslation('common')
-  const surface = useMediaQuery(LAPTOP) ? 'band' : 'sheet'
   return (
     <Sheet
       width="w-80"
@@ -161,51 +143,19 @@ export function PianoBarButton<R extends string>({
       laptop="popover"
       {...(open === undefined ? {} : { open })}
       {...(onOpenChange ? { onOpenChange } : {})}
+      title={t('pianoKeys')}
+      button={
+        <Button
+          icon={KeysIcon}
+          label={t('pianoKeys')}
+          className={className}
+          pressed={settings.shown}
+          aria-haspopup="dialog"
+        />
+      }
     >
-      <SheetTrigger
-        render={
-          <Button
-            icon={KeysIcon}
-            label={t('pianoKeys')}
-            className={className}
-            pressed={settings.shown}
-            aria-haspopup="dialog"
-          />
-        }
-      />
-      <SheetContent title={t('pianoKeys')}>
-        <PianoSettings {...settings} surface={surface} />
-      </SheetContent>
+      <PianoSettings {...settings} />
     </Sheet>
-  )
-}
-
-function OneOf<Value extends string>({
-  surface,
-  label,
-  setting,
-  value,
-  options,
-  onChange,
-}: {
-  surface: Surface
-  label: string
-  setting?: string
-  value: Value
-  options: readonly Option<Value>[]
-  onChange: (value: Value) => void
-}) {
-  const choice = { label, value, options, onChange }
-  const marked = setting === undefined ? {} : { setting }
-  return surface === 'sheet' ? (
-    <Choice field="under" {...marked} {...choice} />
-  ) : (
-    <Row
-      as="static"
-      title={label}
-      {...marked}
-      control={<Picker look="quiet" align="end" {...choice} />}
-    />
   )
 }
 
@@ -263,7 +213,7 @@ function RangeSettings<R extends string>({
   return (
     <Group>
       <Choice
-        field="under"
+        field
         label={t('pianoSheet.range')}
         value={value}
         options={options}

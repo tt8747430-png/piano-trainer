@@ -5,9 +5,6 @@ import { Group, Row, Stepper } from '@piano/ui'
 
 type Trainer = MetronomeSettings['trainer']
 
-const FEWEST = TRAINER_BARS[0]
-const MOST = TRAINER_BARS[TRAINER_BARS.length - 1] ?? 8
-
 export function BarTrainerField({
   trainer,
   onChange,
@@ -40,12 +37,9 @@ export function BarTrainerField({
             <Stepper
               label={t(label)}
               value={trainer[key]}
-              min={FEWEST}
-              max={MOST}
+              values={TRAINER_BARS}
               format={bars}
-              onChange={(value) =>
-                onChange({ [key]: TRAINER_BARS.find((each) => each === value) ?? trainer[key] })
-              }
+              onChange={(value) => onChange({ [key]: value })}
             />
           }
         />

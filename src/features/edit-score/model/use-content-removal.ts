@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ContentKind } from '@/shared/api/content'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { confirm, say } from '@piano/ui'
+import { useProblemWords } from './use-problem-words'
 
 export function useContentRemoval({
   kind,
@@ -19,6 +20,7 @@ export function useContentRemoval({
 }): () => Promise<void> {
   const { t } = useTranslation('editor')
   const editing = useContentEditing()
+  const wordsOf = useProblemWords()
   const [published, setPublished] = useState(false)
   useEffect(() => {
     if (!enabled) return
@@ -40,7 +42,7 @@ export function useContentRemoval({
     if (!yes) return
     const result = await editing.remove(kind, id)
     if (!result.ok) {
-      say(t(result.reason === 'offline' ? 'original.actionOffline' : 'original.actionFailed'))
+      say(wordsOf(result))
       return
     }
     say(t('remove.deleted'))

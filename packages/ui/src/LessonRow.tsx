@@ -14,7 +14,6 @@ const MOST_BEFORE_LEARNED = 0.9
 export function LessonRow({
   render,
   mark,
-  square = false,
   done,
   share,
   current = false,
@@ -23,7 +22,6 @@ export function LessonRow({
 }: {
   render: ReactElement
   mark?: ReactNode
-  square?: boolean
   done: boolean
   share: number
   current?: boolean
@@ -38,7 +36,7 @@ export function LessonRow({
       : title
   const face = (
     <>
-      {square ? (
+      {mark ? (
         <span
           aria-hidden
           className={cn(

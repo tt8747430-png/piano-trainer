@@ -1,6 +1,5 @@
-import { Button, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
+import { Button, PlayButton, ScreenHeader, Toolbar, ScaleIcon } from '@piano/ui'
 import { useKeyName } from '@piano/ui/lib'
-import { ScaleIcon } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'

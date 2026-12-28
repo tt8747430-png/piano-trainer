@@ -1,6 +1,11 @@
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { cn } from '../lib/cn'
-import { FIVE_ROWS_DECIDE_THE_SIDE, SCROLLS_INSIDE, startAtChosen } from '../lib/menu-room'
+import {
+  FIVE_ROWS_DECIDE_THE_SIDE,
+  LAYER_MOTION,
+  SCROLLS_INSIDE,
+  startAtChosen,
+} from '../lib/menu-look'
 import { useLayerPadding } from '../lib/safe-area'
 import { OutsideToolbar, ToolbarItem } from './toolbar'
 
@@ -52,7 +57,8 @@ function PopoverContent({
             {...(list ? { ref: startAtChosen } : {})}
             data-slot="popover-content"
             className={cn(
-              'z-layer flex w-72 max-w-(--available-width) origin-(--transform-origin) flex-col gap-3 layer p-4 text-sm outline-hidden duration-quick data-closed:duration-press ease-(--ease-out) motion-reduce:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.97] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.97]',
+              LAYER_MOTION,
+              'z-layer flex w-72 max-w-(--available-width) flex-col gap-3 layer p-4 text-sm outline-hidden',
               list && SCROLLS_INSIDE,
               className,
             )}
@@ -64,14 +70,4 @@ function PopoverContent({
   )
 }
 
-function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-  return (
-    <PopoverPrimitive.Title
-      data-slot="popover-title"
-      className={cn('text-base font-semibold', className)}
-      {...props}
-    />
-  )
-}
-
-export { Popover, PopoverContent, PopoverTitle, PopoverTrigger }
+export { Popover, PopoverContent, PopoverTrigger }

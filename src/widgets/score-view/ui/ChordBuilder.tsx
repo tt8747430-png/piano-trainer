@@ -1,3 +1,4 @@
+import { keepFocus } from '@piano/ui/lib'
 import { Tabs } from '@base-ui/react/tabs'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -38,7 +39,7 @@ function Cell({
       tone="ghost"
       pressed={pressed}
       label={label}
-      onPointerDown={(event) => event.preventDefault()}
+      onPointerDown={keepFocus}
       onClick={onChoose}
       className="min-w-0 px-1 font-score text-sm leading-none font-bold"
     >
@@ -92,7 +93,7 @@ export function ChordBuilder({
           <Tabs.Tab
             key={each}
             value={each}
-            onPointerDown={(event) => event.preventDefault()}
+            onPointerDown={keepFocus}
             className="h-10 px-2.5 text-sm text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-[inset_0_-2px_0_var(--foreground)] focus-visible:-outline-offset-3 pointer-coarse:h-11"
           >
             {tabLabel[each]}
@@ -143,7 +144,7 @@ export function ChordBuilder({
                   key={each}
                   tone="ghost"
                   pressed={family === each}
-                  onPointerDown={(event) => event.preventDefault()}
+                  onPointerDown={keepFocus}
                   onClick={() => setFamily(each)}
                   className="shrink-0 px-2.5 text-xs"
                 >
@@ -193,7 +194,7 @@ export function ChordBuilder({
         )}
       </TabPanel>
       <div className="mt-1 flex justify-end border-t border-border px-0.5 pt-1">
-        <Button onPointerDown={(event) => event.preventDefault()} onClick={onAdd}>
+        <Button onPointerDown={keepFocus} onClick={onAdd}>
           {t('chord.add')}
         </Button>
       </div>

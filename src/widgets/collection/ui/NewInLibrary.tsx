@@ -15,7 +15,6 @@ export function NewInLibrary({
   return (
     <ActionMenu
       label={t('library.new')}
-      shows="label"
       icon={Plus}
       actions={[
         ...actions,

@@ -34,7 +34,7 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
     const minor = progressionMode(progression, mode === 'minor')
     const numerals = progressionLine(progression, minor)
     const editing = repository.editing(progression.id)
-    const favourite = favourites.list.includes(progression.id)
+    const favourite = favourites.of(progression.id)
     return {
       id: progression.id,
       name: localText(progression.name, locale),
@@ -58,8 +58,8 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
           params={{ progressionId: progression.id }}
         />
       ),
-      favourite,
-      actions: [favouriteAction(favourite, () => favourites.toggle(progression.id))],
+      favourite: favourite.on,
+      actions: [favouriteAction(favourite)],
       ...(editing ? { remove: () => editing.remove(progression.id) } : {}),
     }
   })

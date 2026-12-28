@@ -10,7 +10,7 @@ export const FOUNDATIONS = {
 
 export const GROUPS = {
   buttons: ['Button', 'PlayButton', 'FavouriteButton'],
-  choices: ['Choice', 'ColourChoice', 'Picker', 'Switch', 'Checkbox', 'Slider', 'Stepper'],
+  choices: ['Choice', 'Picker', 'Switch', 'Checkbox', 'Slider', 'Stepper'],
   fields: ['Field', 'SearchBox'],
   rows: ['Group', 'Row', 'Listbox', 'ItemTable', 'LessonRow', 'Shelf', 'StatusMessage'],
   menus: ['ActionMenu', 'SearchWindow'],
@@ -31,13 +31,13 @@ export const GROUPS = {
   ],
   tools: ['Toolbar', 'TileGrid', 'Ribbon'],
   filters: ['FilteredSearch'],
-  lists: ['ReorderableList', 'AddItemButton'],
+  lists: ['ReorderableList', 'AddItemDialog'],
   music: ['KeyDiagram', 'ChordSymbol'],
   chords: ['ChordFunctionTiles', 'ProgressionField', 'SongChordList'],
   pickers: ['MusicPicker', 'TempoPicker'],
   scores: ['ScoreView', 'ScorePaper', 'ScoreText', 'NoteRoll', 'RunSummary'],
-  transport: ['PlayerBar', 'MixerSlider', 'CountInBeat'],
-  signs: ['MusicSign', 'Icons'],
+  transport: ['PlayerBar', 'CountInBeat'],
+  signs: ['MusicSign'],
   bars: ['Rail'],
   pages: ['ScreenHeader', 'PageSection'],
   blocks: [
@@ -48,7 +48,6 @@ export const GROUPS = {
     'PropertiesPanel',
     'TempoPopover',
     'PracticeCalendar',
-    'SettingsList',
     'SettingsScreen',
     'WaitModePrompt',
     'TapPad',
@@ -126,7 +125,7 @@ export function neighbours(page: DesignPageId): {
 }
 
 const CHOICES = [
-  ['Button', 'PlayButton', 'FavouriteButton', 'AddItemButton'],
+  ['Button', 'PlayButton', 'FavouriteButton', 'AddItemDialog'],
   ['Choice', 'Picker', 'Listbox', 'Switch', 'Checkbox'],
   ['Slider', 'Stepper'],
   ['Field', 'SearchBox'],
@@ -176,7 +175,7 @@ export const ALSO_CALLED: Partial<Record<ComponentName, string>> = {
   Shelf: 'carousel scroller row of covers',
   Sheet: 'drawer popover side panel bottom sheet',
   Skeleton: 'placeholder loading shimmer',
-  Slider: 'range volume',
+  Slider: 'range volume pan mixer',
   Spinner: 'loader loading',
   StatusMessage: 'empty state error offline',
   Stepper: 'number input counter plus minus',

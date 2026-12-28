@@ -2,11 +2,10 @@ import { ChevronDown, Pause, Play, Square, type LucideIcon } from 'lucide-react'
 import { use, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu, type MenuItem } from './ActionMenu'
-import { ButtonBase } from './ButtonBase'
+import { Button } from './Button'
 import { inPageToolbar, inPlayerBar, type ButtonSize } from './button-look'
 import { ButtonPlaceContext, type ButtonPlace } from './button-place'
 import { cn } from './lib/cn'
-import { PLAY_LOOK } from './play-look'
 
 const QUIET_LOOK = 'bg-tint-yellow text-play-sign'
 
@@ -23,37 +22,38 @@ interface PlayMenu {
   readonly actions: readonly MenuItem[]
 }
 
-type PlayButtonProps = {
-  label: string
-  labelled?: boolean
+type Named =
+  | { children: string; label?: undefined; tile?: undefined }
+  | { children?: undefined; label: string; tile?: ReactNode }
+
+type PlayButtonProps = Named & {
   icon?: LucideIcon
   size?: ButtonSize
   title?: string
   className?: string
 } & (
-  | {
-      render: ReactElement
-      playing?: undefined
-      onPlay?: undefined
-      children?: undefined
-      resumes?: undefined
-      menu?: undefined
-      disabled?: undefined
-    }
-  | {
-      render?: undefined
-      playing: boolean
-      onPlay: () => void
-      children?: ReactNode
-      resumes?: boolean
-      menu?: PlayMenu | undefined
-      disabled?: boolean
-    }
-)
+    | {
+        render: ReactElement
+        playing?: undefined
+        onPlay?: undefined
+        resumes?: undefined
+        menu?: undefined
+        disabled?: undefined
+      }
+    | {
+        render?: undefined
+        playing: boolean
+        onPlay: () => void
+        resumes?: boolean
+        menu?: PlayMenu | undefined
+        disabled?: boolean
+      }
+  )
 
 export function PlayButton({
+  children,
   label,
-  labelled = false,
+  tile,
   icon = Play,
   size = 'default',
   title,
@@ -61,22 +61,21 @@ export function PlayButton({
   render,
   playing = false,
   onPlay,
-  children,
   resumes = false,
   menu,
   disabled = false,
 }: PlayButtonProps) {
   const { t } = useTranslation('common')
   const place = use(ButtonPlaceContext)
-  const Sign = playing ? Square : Play
-  if (children !== undefined)
+  if (tile !== undefined) {
+    const Sign = playing ? Square : Play
     return (
-      <ButtonBase
+      <Button
         label={label}
         title={title}
         tone="outline"
-        fill={playing ? PLAY_LOOK : undefined}
-        marked={playing}
+        pressed={playing}
+        pressedTone="yellow"
         disabled={disabled}
         onClick={onPlay}
         className={cn(TILE, className)}
@@ -88,27 +87,28 @@ export function PlayButton({
             !playing && 'opacity-70',
           )}
         />
-        {children}
-      </ButtonBase>
+        {tile}
+      </Button>
     )
-  const words = labelled || inPageToolbar(place)
-  const main = words || size === 'large' || inPlayerBar(place)
-  const name = playing ? t(resumes ? 'pause' : 'stop') : label
+  }
+  const name = children ?? label
+  const said = playing ? t(resumes ? 'pause' : 'stop') : name
+  const words = children !== undefined || inPageToolbar(place)
+  const yellow = words || size === 'large' || inPlayerBar(place)
   const look = {
     title,
     size,
-    main,
-    ...(main ? { fill: PLAY_LOOK } : { tone: 'quiet' as const }),
+    tone: yellow ? ('yellow' as const) : ('quiet' as const),
     icon: playing ? (resumes ? Pause : Square) : icon,
-    ...(words ? { children: name } : { label: name }),
+    ...(words ? { children: said } : { label: said }),
   }
-  const face = cn(!main && QUIET_LOOK, className)
-  if (render) return <ButtonBase {...look} render={render} className={face} />
+  const face = cn(!yellow && QUIET_LOOK, className)
+  if (render) return <Button {...look} render={render} className={face} />
   const press = { disabled, onClick: onPlay }
-  if (!menu) return <ButtonBase {...look} {...press} className={face} />
+  if (!menu) return <Button {...look} {...press} className={face} />
   return (
-    <div role="group" aria-label={label} className={cn('flex min-w-0', PAIR[place], className)}>
-      <ButtonBase
+    <div role="group" aria-label={name} className={cn('flex min-w-0', PAIR[place], className)}>
+      <Button
         {...look}
         {...press}
         className={cn('rounded-r-none', inPageToolbar(place) && 'w-auto flex-auto')}
@@ -118,16 +118,16 @@ export function PlayButton({
         align="end"
         actions={menu.actions}
         button={
-          <ButtonBase
-            fill={PLAY_LOOK}
+          <Button
+            tone="yellow"
             size={size}
             label={menu.label}
             icon={ChevronDown}
             disabled={disabled}
             className={cn(
               'flex-none shrink-0 rounded-l-none border-s border-s-play-foreground/20',
-              place === 'foot' && 'w-11 min-w-0 small-phone:min-w-0',
-              place === 'side' && 'h-auto max-h-none w-8',
+              place === 'foot' && 'w-11 large-text:[&_svg]:inline',
+              place === 'side' && 'w-8',
             )}
           />
         }

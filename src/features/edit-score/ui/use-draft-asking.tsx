@@ -1,10 +1,9 @@
-import { useLocale } from '@piano/ui/lib'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NetResult } from '@/shared/api/network'
-import { momentSaid } from '@/shared/lib'
 import { confirm, PublishedVersionsDialog, say } from '@piano/ui'
 import type { ContentDraft, Unreadable } from '../model/use-content-draft'
+import { useProblemWords } from '../model/use-problem-words'
 
 export type DraftActing = Pick<
   ContentDraft,
@@ -28,14 +27,12 @@ export function useDraftAsking({
   versions: ReactNode
 } {
   const { t } = useTranslation('editor')
-  const locale = useLocale()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const wordsOf = useProblemWords(unreadable)
   const problemOf = async (act: () => Promise<NetResult<unknown> | Unreadable>) => {
     const result = await act()
-    if (result.ok) return null
-    if (result.reason === 'unreadable') return unreadable
-    return t(result.reason === 'offline' ? 'original.actionOffline' : 'original.actionFailed')
+    return result.ok ? null : wordsOf(result)
   }
   const askToPublish = async () => {
     const published = await confirm({
@@ -79,7 +76,6 @@ export function useDraftAsking({
         title={title}
         busy={busy}
         versions={draft.versions}
-        dateSaid={(at) => momentSaid(at, locale)}
         onRestore={(version) => void restore(version)}
       />
     ),

@@ -1,12 +1,6 @@
+import { Tabs } from '@base-ui/react/tabs'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import {
-  CountInBeat,
-  ModePanel,
-  ModeScreen,
-  ViewIcon,
-  RunSummary,
-  type KeyMark,
-} from '@piano/ui/music'
+import { CountInBeat, RunSummary, type KeyMark } from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
@@ -40,7 +34,7 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
 import { opensOnPickup, printedBarNumber, TICKS_PER_BEAT, HANDS, type Midi } from '@piano/music'
-import { Rail, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
+import { Rail, RailPanel, TabPanel, type MenuAction, type MenuItem, ViewIcon } from '@piano/ui'
 import {
   SongPlayerBar,
   type PlayerBarChoice,
@@ -258,49 +252,47 @@ export function PlayerLayout({
     piano,
   })
   const exportItems = useExportItems()(files)
-  const barActs: MenuItem[] = (
-    [
-      ...(recordings
-        ? [
-            {
-              key: 'recordings',
-              group: 'song',
-              label: t('playerBar.recordings'),
-              value: String(recordings.count),
-              onSelect: recordings.onSelect,
-            },
-          ]
-        : []),
-      ...(duplicate
-        ? [
-            {
-              key: 'duplicate',
-              group: 'file',
-              label: t('piece:settings.duplicate'),
-              onSelect: duplicate,
-            },
-          ]
-        : []),
-      ...(share
-        ? [
-            {
-              key: 'share',
-              group: 'file',
-              label: t('songs:library.shareLink'),
-              onSelect: share.onSelect,
-            },
-          ]
-        : []),
-      {
-        key: 'export',
-        group: 'file',
-        label: t('songs:export.title'),
-        items: exportItems,
-      },
-      { key: 'print', group: 'file', label: t('print'), onSelect: () => setPrinting(true) },
-      ...moreActs.map(({ key, label, onSelect }) => ({ key, label, onSelect, group: 'practice' })),
-    ] satisfies MenuItem[]
-  ).map((act): MenuItem => ({ ...act, unnamed: true }))
+  const barActs: MenuItem[] = [
+    ...(recordings
+      ? [
+          {
+            key: 'recordings',
+            group: 'song',
+            label: t('playerBar.recordings'),
+            value: String(recordings.count),
+            onSelect: recordings.onSelect,
+          },
+        ]
+      : []),
+    ...(duplicate
+      ? [
+          {
+            key: 'duplicate',
+            group: 'file',
+            label: t('piece:settings.duplicate'),
+            onSelect: duplicate,
+          },
+        ]
+      : []),
+    ...(share
+      ? [
+          {
+            key: 'share',
+            group: 'file',
+            label: t('songs:library.shareLink'),
+            onSelect: share.onSelect,
+          },
+        ]
+      : []),
+    {
+      key: 'export',
+      group: 'file',
+      label: t('songs:export.title'),
+      items: exportItems,
+    },
+    { key: 'print', group: 'file', label: t('print'), onSelect: () => setPrinting(true) },
+    ...moreActs.map(({ key, label, onSelect }) => ({ key, label, onSelect, group: 'practice' })),
+  ]
   const chordKeys = useChordKeys(
     performance,
     practice.state,
@@ -416,20 +408,13 @@ export function PlayerLayout({
       )}
     </>
   )
-  const fold = () => onPanel('none')
   const panelBody =
     panel === 'versions' ? (
-      <RailPanel title={t('rail.versions')} onFold={fold}>
-        {versions}
-      </RailPanel>
+      <RailPanel title={t('rail.versions')}>{versions}</RailPanel>
     ) : panel === 'view' ? (
-      <RailPanel title={t('rail.view')} onFold={fold}>
-        {viewBody}
-      </RailPanel>
+      <RailPanel title={t('rail.view')}>{viewBody}</RailPanel>
     ) : panel === 'audio' ? (
-      <RailPanel title={t('rail.audio')} onFold={fold}>
-        {audio}
-      </RailPanel>
+      <RailPanel title={t('rail.audio')}>{audio}</RailPanel>
     ) : null
   const barPlayback: PlayerBarPlayback = {
     playing,
@@ -549,7 +534,7 @@ export function PlayerLayout({
       </div>
     )
   return (
-    <ModeScreen mode="practice" data-player-screen="" className="flex min-h-0 flex-1 flex-col">
+    <Tabs.Root value="practice" data-player-screen="" className="flex min-h-0 flex-1 flex-col">
       <SongPlayerBar
         form={laptop ? 'laptop' : 'phone'}
         title={title}
@@ -583,7 +568,7 @@ export function PlayerLayout({
           more: phoneMore,
         }}
       />
-      <ModePanel mode="practice" className="flex min-h-0 flex-1">
+      <TabPanel value="practice" className="flex min-h-0 flex-1">
         {laptop ? (
           <Rail
             id="player-panels"
@@ -731,7 +716,7 @@ export function PlayerLayout({
             ) : null}
           </PlayerScreen>
         </div>
-      </ModePanel>
-    </ModeScreen>
+      </TabPanel>
+    </Tabs.Root>
   )
 }

@@ -90,10 +90,10 @@ function useInsertGroups(editor: Editor, locale: Locale) {
   const actions = insertActions(editor, locale, t, (n) =>
     everyLocale((words) => words('edit.doc.version', { n })),
   )
-  const names = [...new Set(actions.map(({ group }) => group ?? ''))]
+  const names = [...new Set(actions.map(({ heading }) => heading ?? ''))]
   return names.map((label) => ({
     label,
-    actions: actions.filter(({ group }) => group === label),
+    actions: actions.filter(({ heading }) => heading === label),
   }))
 }
 

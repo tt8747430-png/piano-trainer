@@ -1,23 +1,17 @@
 import { useWayBack } from './use-way-back'
 import { X } from 'lucide-react'
-import {
-  useId,
-  useRef,
-  type ComponentProps,
-  type FormEvent,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react'
+import { useId, useRef, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { Button, type ButtonIcon } from './Button'
 import { firstField } from './first-field'
+import { Ground } from './Ground'
 import { PhonePage } from './PhonePage'
 import { Dialog as Modal, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
 import { StatusMessage } from './StatusMessage'
-import { Sheet, SheetContent } from './Sheet'
+import { Sheet } from './Sheet'
 import { useClearsToast } from './use-clears-toast'
 
 const SIZES = {
@@ -44,15 +38,13 @@ type DialogProps = {
   back?: { readonly label?: string; readonly onClick: () => void } | undefined
   dismiss?: 'cancel' | 'close' | 'done'
   submit?: DialogSubmit | undefined
-  finalFocus?: ComponentProps<typeof DialogContent>['finalFocus']
   children: ReactNode
 } & (
   | {
       phone?: 'sheet'
       nav?: { readonly label: string; readonly content: ReactNode }
-      initialFocus?: () => HTMLElement | true
     }
-  | { phone: 'page'; nav?: undefined; initialFocus?: undefined }
+  | { phone: 'page'; nav?: undefined }
 )
 
 function useSubmitForm(submit: DialogSubmit | undefined) {
@@ -102,8 +94,6 @@ export function Dialog({
   dismiss,
   submit,
   nav,
-  initialFocus,
-  finalFocus,
   children,
 }: DialogProps) {
   const wayBack = useWayBack(back)
@@ -114,20 +104,14 @@ export function Dialog({
   useClearsToast(open)
   const cancels = submit !== undefined && (dismiss ?? 'cancel') === 'cancel'
   const footCloses = cancels || dismiss === 'done'
-  const phoneFocus = initialFocus ?? (submit ? () => form.field() ?? true : undefined)
-  const focus = {
-    initialFocus:
-      initialFocus ?? (nav ? popup : () => firstField(popup.current) ?? popup.current ?? true),
-    ...(finalFocus === undefined ? {} : { finalFocus }),
-  }
+  const phoneFocus = submit ? () => form.field() ?? true : undefined
   if (!laptop && phone === 'page')
     return (
       <PhonePage
         open={open}
         title={title}
         onBack={back?.onClick ?? (() => onOpenChange(false))}
-        {...(phoneFocus ? { initialFocus: phoneFocus } : {})}
-        {...(finalFocus === undefined ? {} : { finalFocus })}
+        initialFocus={phoneFocus}
       >
         {form.wrap(children)}
         {form.problem}
@@ -136,26 +120,25 @@ export function Dialog({
     )
   if (!laptop)
     return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          title={title}
-          size={size === 'tall' ? 'tall' : 'fit'}
-          dismiss={dismiss ?? (submit ? 'cancel' : 'done')}
-          back={back}
-          {...(phoneFocus ? { initialFocus: phoneFocus } : {})}
-          {...(finalFocus === undefined ? {} : { finalFocus })}
-          footer={
-            submit ? (
-              <>
-                {form.problem}
-                {form.button('w-full')}
-              </>
-            ) : null
-          }
-        >
-          {nav?.content}
-          {form.wrap(children)}
-        </SheetContent>
+      <Sheet
+        open={open}
+        onOpenChange={onOpenChange}
+        title={title}
+        size={size === 'tall' ? 'tall' : 'fit'}
+        dismiss={dismiss ?? (submit ? 'cancel' : 'done')}
+        back={back}
+        initialFocus={phoneFocus}
+        footer={
+          submit ? (
+            <>
+              {form.problem}
+              {form.button('w-full')}
+            </>
+          ) : null
+        }
+      >
+        {nav?.content}
+        {form.wrap(children)}
       </Sheet>
     )
   return (
@@ -163,7 +146,7 @@ export function Dialog({
       <DialogContent
         ref={popup}
         showCloseButton={false}
-        {...focus}
+        initialFocus={nav ? popup : () => firstField(popup.current) ?? popup.current ?? true}
         className={cn(
           'flex max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0 text-base sm:max-w-[calc(100vw-2rem)]',
           SIZES[size],
@@ -198,7 +181,7 @@ export function Dialog({
               size === 'tall' || nav ? 'pt-4' : 'pt-1',
             )}
           >
-            {form.wrap(children)}
+            <Ground is="page">{form.wrap(children)}</Ground>
           </div>
         </div>
         {submit || footCloses ? (

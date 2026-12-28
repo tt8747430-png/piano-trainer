@@ -32,17 +32,16 @@ export function JamFields({
         onChange={(chosen) => onChange({ key: keyParam(chosen) })}
         className="self-start"
       />
-      <Field label={t('player:jam.way')}>
-        <Choice
-          label={t('player:jam.way')}
-          value={setup.own ? 'own' : 'follow'}
-          options={[
-            { value: 'follow', label: t('player:jam.ways.follow') },
-            { value: 'own', label: t('player:jam.ways.own') },
-          ]}
-          onChange={(way) => onChange({ way: way === 'own' ? 'own' : undefined })}
-        />
-      </Field>
+      <Choice
+        field
+        label={t('player:jam.way')}
+        value={setup.own ? 'own' : 'follow'}
+        options={[
+          { value: 'follow', label: t('player:jam.ways.follow') },
+          { value: 'own', label: t('player:jam.ways.own') },
+        ]}
+        onChange={(way) => onChange({ way: way === 'own' ? 'own' : undefined })}
+      />
       <Field label={t('player:jam.chords')}>
         <Group>
           {JAM_FAMILIES.map((family) => {
@@ -61,17 +60,16 @@ export function JamFields({
           })}
         </Group>
       </Field>
-      <Field label={t('player:jam.length')}>
-        <Choice
-          label={t('player:jam.length')}
-          value={setup.length}
-          options={JAM_LENGTHS.map((length) => ({
-            value: length,
-            label: t('player:jam.chordCount', { count: length }),
-          }))}
-          onChange={(length) => onChange({ length })}
-        />
-      </Field>
+      <Choice
+        field
+        label={t('player:jam.length')}
+        value={setup.length}
+        options={JAM_LENGTHS.map((length) => ({
+          value: length,
+          label: t('player:jam.chordCount', { count: length }),
+        }))}
+        onChange={(length) => onChange({ length })}
+      />
       <Group>
         <Row
           as="static"
@@ -83,7 +81,6 @@ export function JamFields({
               min={TEMPO_RANGE.min}
               max={TEMPO_RANGE.max}
               step={TEMPO_STEP}
-              typed
               format={(tempo) => t('music:bpm', { tempo })}
               onChange={(tempo) => onChange({ tempo })}
               decrease={t('player:run.slower')}

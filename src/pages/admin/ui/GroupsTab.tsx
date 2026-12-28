@@ -2,7 +2,7 @@ import {
   Avatar,
   StatusMessage,
   ActionMenu,
-  AddItemButton,
+  AddItemDialog,
   confirm,
   Group,
   Row,
@@ -74,7 +74,6 @@ export function GroupsTab() {
         loaded.kind === 'ready' && loaded.value.groups.length > 0 ? (
           <ActionMenu
             label={t('groups.new')}
-            shows="label"
             icon={Plus}
             actions={[{ key: 'new', label: t('groups.new'), onSelect: create }]}
           />
@@ -209,8 +208,8 @@ export function AdminGroupPage({ id }: { id: string }) {
                     }
                   />
                 ))}
-                <AddItemButton
-                  label={t('groups.addMember')}
+                <AddItemDialog
+                  button={<Row tone="link" icon={Plus} title={t('groups.addMember')} />}
                   title={t('groups.addMember')}
                   nameLabel={t('groups.nameOrEmail')}
                   createLabel={t('groups.addMember')}

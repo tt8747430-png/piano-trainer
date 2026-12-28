@@ -103,7 +103,7 @@ export function SharedPlaylistPage() {
       paint: 'sky',
       onSelect: () => setAdding({ id: entry.id, title: entryTitles(entry, locale).primary }),
     },
-    favouriteAction(favourites.list.includes(entry.id), () => favourites.toggle(entry.id)),
+    favouriteAction(favourites.of(entry.id)),
   ]
   const head = (
     <div className="flex items-center gap-4">

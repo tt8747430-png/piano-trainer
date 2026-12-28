@@ -15,7 +15,6 @@ export function SheetLayoutTools({ face = 'icons' }: { face?: 'icons' | 'names' 
   const { layout, views, onLayout } = useSheetLayout()
   return (
     <Choice
-      size="dense"
       className="w-auto shrink-0"
       label={t('sheet.layout.label')}
       setting="scoreView.layout"

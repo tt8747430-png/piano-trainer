@@ -8,7 +8,7 @@ import {
 } from '@/entities/exercise'
 import { HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { fingeringsOf, isInversion, spellChord } from '@piano/music'
-import { Choice, Field } from '@piano/ui'
+import { Choice } from '@piano/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
 export function ExerciseWayFields({
@@ -33,30 +33,28 @@ export function ExerciseWayFields({
   return (
     <>
       {fields.rhythm ? (
-        <Field label={t('exercise.rhythm.label')}>
-          <Choice
-            label={t('exercise.rhythm.label')}
-            value={choice.rhythm}
-            options={HANON_RHYTHMS.map((value) => ({
-              value,
-              label: t(`exercise.rhythm.${value}`),
-            }))}
-            onChange={(rhythm) => onChange({ rhythm })}
-          />
-        </Field>
+        <Choice
+          field
+          label={t('exercise.rhythm.label')}
+          value={choice.rhythm}
+          options={HANON_RHYTHMS.map((value) => ({
+            value,
+            label: t(`exercise.rhythm.${value}`),
+          }))}
+          onChange={(rhythm) => onChange({ rhythm })}
+        />
       ) : null}
       {fields.fingering && fingerings.length > 1 ? (
-        <Field label={t('exercise.fingering')}>
-          <Choice
-            label={t('exercise.fingering')}
-            value={choice.fingering}
-            options={fingerings.map((value) => ({
-              value,
-              label: t(`exercise.fingerings.${value}`),
-            }))}
-            onChange={(fingering) => onChange({ fingering })}
-          />
-        </Field>
+        <Choice
+          field
+          label={t('exercise.fingering')}
+          value={choice.fingering}
+          options={fingerings.map((value) => ({
+            value,
+            label: t(`exercise.fingerings.${value}`),
+          }))}
+          onChange={(fingering) => onChange({ fingering })}
+        />
       ) : null}
       {fields.inversion ? (
         <Choice
@@ -69,53 +67,49 @@ export function ExerciseWayFields({
         />
       ) : null}
       {fields.octaves && fields.octaves.length > 1 ? (
-        <Field label={t('exercise.octaves')}>
-          <Choice
-            label={t('exercise.octaves')}
-            value={choice.octaves}
-            options={fields.octaves.map((octaves) => ({ value: octaves, label: String(octaves) }))}
-            onChange={(octaves) => onChange({ octaves })}
-          />
-        </Field>
+        <Choice
+          field
+          label={t('exercise.octaves')}
+          value={choice.octaves}
+          options={fields.octaves.map((octaves) => ({ value: octaves, label: String(octaves) }))}
+          onChange={(octaves) => onChange({ octaves })}
+        />
       ) : null}
       {fields.figure ? (
-        <Field label={t('exercise.figure')}>
-          <Choice
-            label={t('exercise.figure')}
-            value={choice.figure}
-            options={fields.figure.map((figure) => ({
-              value: figure,
-              label: [...figure].join('-'),
-            }))}
-            onChange={(figure) => onChange({ figure })}
-          />
-        </Field>
+        <Choice
+          field
+          label={t('exercise.figure')}
+          value={choice.figure}
+          options={fields.figure.map((figure) => ({
+            value: figure,
+            label: [...figure].join('-'),
+          }))}
+          onChange={(figure) => onChange({ figure })}
+        />
       ) : null}
       {fields.voicing ? (
-        <Field label={t('exercise.voicing')}>
-          <Choice
-            label={t('exercise.voicing')}
-            value={choice.voicing}
-            options={EXERCISE_VOICINGS.map((voicing) => ({
-              value: voicing,
-              label: t(`exercise.voicings.${voicing}`),
-            }))}
-            onChange={(voicing) => onChange({ voicing })}
-          />
-        </Field>
+        <Choice
+          field
+          label={t('exercise.voicing')}
+          value={choice.voicing}
+          options={EXERCISE_VOICINGS.map((voicing) => ({
+            value: voicing,
+            label: t(`exercise.voicings.${voicing}`),
+          }))}
+          onChange={(voicing) => onChange({ voicing })}
+        />
       ) : null}
       {fields.from ? (
-        <Field label={t('exercise.from')}>
-          <Choice
-            label={t('exercise.from')}
-            value={choice.from}
-            options={CHORD_TONES.map((from) => ({
-              value: from,
-              label: t(`exercise.chordTones.${from}`),
-            }))}
-            onChange={(from) => onChange({ from })}
-          />
-        </Field>
+        <Choice
+          field
+          label={t('exercise.from')}
+          value={choice.from}
+          options={CHORD_TONES.map((from) => ({
+            value: from,
+            label: t(`exercise.chordTones.${from}`),
+          }))}
+          onChange={(from) => onChange({ from })}
+        />
       ) : null}
     </>
   )

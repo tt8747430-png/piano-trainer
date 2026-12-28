@@ -48,14 +48,13 @@ export function ProgressionExample({
       <ProgressionFunctions progression={progression} />
       <div className={cn('flex items-center gap-2', motion && 'flex-wrap')}>
         <PlayButton
-          labelled={motion}
-          label={motion ? t('music:harmony.playChain') : t('music:play')}
+          {...(motion ? { children: t('music:harmony.playChain') } : { label: t('music:play') })}
           playing={progression.playing === 'row'}
           onPlay={progression.onPlay}
         />
         <Button
           tone="outline"
-          wraps
+          className="button-wraps"
           render={
             <Link
               to="/practice/progressions/line"

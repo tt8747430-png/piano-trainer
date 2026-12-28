@@ -37,7 +37,7 @@ export function Bars() {
                 }}
                 panel={
                   panel ? (
-                    <RailPanel title={t(`words.${panel}`)} onFold={() => set(null)}>
+                    <RailPanel title={t(`words.${panel}`)}>
                       <p>{t('words.titleNote')}</p>
                     </RailPanel>
                   ) : null

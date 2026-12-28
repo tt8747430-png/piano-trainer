@@ -5,6 +5,7 @@ export const HIDDEN: Readonly<Record<string, readonly string[]>> = {
   PlayButton: ['title'],
   Rail: ['value'],
   Row: ['as', 'checked', 'description', 'numeral', 'keys'],
+  Toolbar: ['at'],
 }
 
 export const ONLY_WITH: Readonly<
@@ -20,7 +21,6 @@ interface Range {
 }
 
 const RANGES: Readonly<Record<string, Readonly<Record<string, Range>>>> = {
-  MixerSlider: { value: { min: -100, max: 100, step: 5 } },
   RunSummary: { accuracy: { min: 0, max: 100, step: 5 } },
 }
 const ANY: Range = { min: 0, max: 9999, step: 1 }

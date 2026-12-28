@@ -1,6 +1,6 @@
-import { useLocale } from '@piano/ui/lib'
+import { formatLocale, useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import { formatLocale, useNow, useOnline } from '@/shared/lib'
+import { useNow, useOnline } from '@/shared/lib'
 import { useSync } from '@/shared/lib/account'
 import { syncLine } from '@/shared/lib/sync'
 import { Group, Row, StatusDot } from '@piano/ui'

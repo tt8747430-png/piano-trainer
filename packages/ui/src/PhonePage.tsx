@@ -1,5 +1,5 @@
 import { useWayBack } from './use-way-back'
-import { useRef, type ComponentProps, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Button } from './Button'
 import { Dialog, DialogContent, DialogTitle } from './primitives/dialog'
 import { useClearsToast } from './use-clears-toast'
@@ -9,14 +9,12 @@ export function PhonePage({
   title,
   onBack,
   initialFocus,
-  finalFocus,
   children,
 }: {
   open: boolean
   title: string
   onBack(): void
-  initialFocus?: () => HTMLElement | true
-  finalFocus?: ComponentProps<typeof DialogContent>['finalFocus']
+  initialFocus?: (() => HTMLElement | true) | undefined
   children: ReactNode
 }) {
   const popup = useRef<HTMLDivElement>(null)
@@ -28,13 +26,7 @@ export function PhonePage({
   useClearsToast(open)
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onBack())}>
-      <DialogContent
-        ref={popup}
-        showCloseButton={false}
-        initialFocus={fieldOrPage}
-        {...(finalFocus === undefined ? {} : { finalFocus })}
-        fillsScreen
-      >
+      <DialogContent ref={popup} showCloseButton={false} initialFocus={fieldOrPage} fillsScreen>
         <header className="grid h-15 shrink-0 grid-cols-[minmax(2.75rem,1fr)_auto_minmax(2.75rem,1fr)] items-center px-4 py-2">
           <div className="justify-self-start">
             <Button {...wayBack} />

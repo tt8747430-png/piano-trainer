@@ -64,9 +64,7 @@ export function GroupsPage() {
               ) : (
                 <Button label={t('groups.joinLink')} icon={Link2} onClick={join} />
               )}
-              {ready ? (
-                <ActionMenu label={t('groups.new')} shows="label" icon={Plus} actions={making} />
-              ) : null}
+              {ready ? <ActionMenu label={t('groups.new')} icon={Plus} actions={making} /> : null}
             </>
           ) : null
         }

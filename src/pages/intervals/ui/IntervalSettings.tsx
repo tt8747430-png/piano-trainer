@@ -16,7 +16,7 @@ export function IntervalSettings() {
   return (
     <Group label={t('intervals.settings')}>
       <Choice
-        field="under"
+        field
         setting="intervals.order"
         label={t('intervals.order.label')}
         value={intervals.order}
@@ -27,7 +27,7 @@ export function IntervalSettings() {
         onChange={(order) => setIntervals(store, { order })}
       />
       <Choice
-        field="under"
+        field
         setting="intervals.speed"
         label={t('intervals.speed.label')}
         value={intervals.speed}

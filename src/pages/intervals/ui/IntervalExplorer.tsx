@@ -104,7 +104,7 @@ export function IntervalExplorer({
             label: t('intervals.playAs'),
             actions: INTERVAL_PLAY_WAYS.map((way) => ({
               key: way,
-              group: t('intervals.playAs'),
+              heading: t('intervals.playAs'),
               label: t(`intervals.way.${way}`),
               checked: view.way === way,
               onSelect: () => onChange({ way }),

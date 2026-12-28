@@ -12,9 +12,6 @@ import {
   DropdownMenuTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
 
-const ITEM = 'min-h-10 pointer-coarse:min-h-11 text-sm'
-const ICON = 'size-4 text-foreground'
-
 const ACCOUNT_PLACES: readonly AppPlace[] = ['/profile', '/account', '/admin', '/legal']
 
 function SignIn({ collapsed }: { collapsed: boolean }) {
@@ -85,14 +82,14 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
             </>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start" className="w-54">
+        <DropdownMenuContent side="top" align="start">
           <div className="truncate px-3 py-2.5 text-sm text-muted-foreground">{account.email}</div>
-          <DropdownMenuItem className={ITEM} render={<Link to="/profile" state={OPEN_PLAINLY} />}>
-            <UserRound aria-hidden className={ICON} />
+          <DropdownMenuItem render={<Link to="/profile" state={OPEN_PLAINLY} />}>
+            <UserRound aria-hidden />
             {t('nav.profile')}
           </DropdownMenuItem>
-          <DropdownMenuItem className={ITEM} onClick={() => void askToSignOut()}>
-            <LogOut aria-hidden className={ICON} />
+          <DropdownMenuItem onClick={() => void askToSignOut()}>
+            <LogOut aria-hidden />
             {t('settings:accountPage.signOut')}
           </DropdownMenuItem>
         </DropdownMenuContent>

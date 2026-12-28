@@ -587,7 +587,6 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
             </div>
             <div className="basis-full @xl:basis-auto">
               <Choice
-                size="dense"
                 label={t('properties.show')}
                 value={activeOnly ? 'active' : 'all'}
                 options={[
@@ -602,7 +601,6 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
         {now.chosen && now.marked && now.nudgeable ? (
           <div className="basis-full @xl:basis-auto">
             <Choice
-              size="dense"
               label={t('properties.scope')}
               value={now.scope}
               options={[
@@ -631,7 +629,7 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
             if (own.length === 0) return null
             return (
               <Group key={group} surface="bare" title={t(`properties.groups.${group}`)}>
-                <Group surface="panel">
+                <Group>
                   {own.map((row) => (
                     <ScoreProperty
                       key={row.id}

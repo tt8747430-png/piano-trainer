@@ -96,11 +96,7 @@ export function SongPrint({
           {view === 'lyrics' ? (
             <PrintedLyrics performance={performance} headings={headings} />
           ) : (
-            <ChordChart
-              rowBeats={PRINTED_ROW}
-              performance={charted}
-              headings={headings}
-            />
+            <ChordChart rowBeats={PRINTED_ROW} performance={charted} headings={headings} />
           )}
         </section>
       )}

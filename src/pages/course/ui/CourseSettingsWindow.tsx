@@ -16,7 +16,7 @@ import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ColourChoice, Group, Row, say, sayUndo, Dialog } from '@piano/ui'
+import { Choice, Group, Row, say, sayUndo, Dialog } from '@piano/ui'
 import { CoursePicture, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 
@@ -106,7 +106,7 @@ export function CourseSettingsWindow({
               />
             </Group>
             <Group surface="bare" title={t('personal.cover')}>
-              <ColourChoice
+              <Choice
                 {...coverColours}
                 value={course.look.paint}
                 onChange={(paint) => editing.setLook(course.id, { ...course.look, paint })}

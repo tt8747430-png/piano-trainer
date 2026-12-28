@@ -22,13 +22,13 @@ export function ControlField({
   const { name } = control
   if (control.kind === 'switch')
     return (
-      <ControlRow code label={name}>
+      <ControlRow label={name}>
         {(id) => <Switch id={id} checked={control.value} onCheckedChange={onChange} />}
       </ControlRow>
     )
   if (control.kind === 'text')
     return (
-      <ControlRow code label={name}>
+      <ControlRow label={name}>
         {(id) => (
           <Input
             id={id}
@@ -43,7 +43,7 @@ export function ControlField({
     const { value } = control
     const part = value !== undefined && !Number.isInteger(value)
     return (
-      <ControlRow code label={name}>
+      <ControlRow label={name}>
         {() => (
           <Stepper
             label={name}
@@ -65,7 +65,7 @@ export function ControlField({
     onChange(value === UNSET ? undefined : value)
   if (options.length > CHIPS)
     return (
-      <ControlRow code label={name}>
+      <ControlRow label={name}>
         {() => (
           <Picker
             look="bare"
@@ -81,7 +81,7 @@ export function ControlField({
   const beside =
     options.length <= 3 && options.reduce((sum, { label }) => sum + label.length, 0) <= LETTERS
   return (
-    <ControlRow code label={name} whole={!beside}>
+    <ControlRow label={name} whole={!beside}>
       {() => (
         <Choice
           look={beside ? 'segments' : 'chips'}

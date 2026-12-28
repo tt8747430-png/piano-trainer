@@ -1,7 +1,6 @@
 import { Search, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from './lib/cn'
 import { useShortcuts } from './lib/shortcuts'
 import {
   InputGroup,
@@ -9,12 +8,6 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from './primitives/input-group'
-
-const SURFACES = {
-  page: 'h-11 bg-muted dark:bg-muted',
-  sheet: 'h-10 bg-card dark:bg-card',
-  sidebar: 'h-10 rounded-inner bg-muted dark:bg-muted [&_input]:text-sm [&_svg]:size-4.5',
-} as const
 
 export function SearchBox({
   value,
@@ -24,7 +17,6 @@ export function SearchBox({
   hint,
   autoFocus = false,
   onEnter,
-  surface = 'page',
 }: {
   value: string
   onChange: (value: string) => void
@@ -33,7 +25,6 @@ export function SearchBox({
   hint?: string
   autoFocus?: boolean
   onEnter?: () => void
-  surface?: keyof typeof SURFACES
 }) {
   const { t } = useTranslation('common')
   const input = useRef<HTMLInputElement>(null)
@@ -56,7 +47,7 @@ export function SearchBox({
     enabled: screen !== undefined,
   })
   return (
-    <InputGroup className={cn('rounded-control border-transparent', SURFACES[surface])}>
+    <InputGroup className="h-11 rounded-control border-transparent bg-muted dark:bg-muted">
       <InputGroupAddon>
         <Search aria-hidden className="size-5" />
       </InputGroupAddon>

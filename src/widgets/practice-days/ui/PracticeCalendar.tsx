@@ -10,8 +10,8 @@ import {
   type CalendarDay,
 } from '@/entities/progress'
 import { Button } from '@piano/ui'
-import { cn, useLocale } from '@piano/ui/lib'
-import { formatLocale, weekdayMark } from '@/shared/lib'
+import { formatLocale, cn, useLocale } from '@piano/ui/lib'
+import { weekdayMark } from '@/shared/lib'
 import { useToday } from '../model/use-today'
 
 export function PracticeCalendar({

@@ -109,3 +109,33 @@ describe('without a field to fill in', () => {
     await expect.element(page.getByRole('dialog', { name: 'Shortcuts' })).toHaveFocus()
   })
 })
+
+function MountedOpen() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>Comment</button>
+      {open ? (
+        <Dialog
+          open
+          onOpenChange={setOpen}
+          title="New comment"
+          phone="page"
+          submit={{ label: 'Save', onSubmit: () => setOpen(false) }}
+        >
+          <Name />
+        </Dialog>
+      ) : null}
+    </>
+  )
+}
+
+it.each([402, 1280])('starts in its field and gives the focus back at %i', async (width) => {
+  await page.viewport(width, 800)
+  await render(<MountedOpen />)
+  const opener = page.getByRole('button', { name: 'Comment' })
+  await opener.click()
+  await expect.element(page.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect.element(opener).toHaveFocus()
+})

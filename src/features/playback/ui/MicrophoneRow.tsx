@@ -1,15 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
-import { Row } from '@piano/ui'
+import { Row, useRowSurface } from '@piano/ui'
 import type { MicrophoneInput } from '../use-microphone'
 
-export function MicrophoneRow({
-  microphone,
-  surface = 'sheet',
-}: {
-  microphone: MicrophoneInput
-  surface?: 'sheet' | 'band'
-}) {
+export function MicrophoneRow({ microphone }: { microphone: MicrophoneInput }) {
+  const surface = useRowSurface()
   const { t } = useTranslation('common')
   const { listening, turn } = microphone
   const line =
@@ -31,7 +26,7 @@ export function MicrophoneRow({
           role="status"
           className={cn(
             'pb-3 text-pretty text-muted-foreground',
-            surface === 'sheet' ? 'px-4 text-base/[1.4]' : 'px-3 text-sm/[1.4]',
+            surface === 'band' ? 'px-3 text-sm/[1.4]' : 'px-4 text-base/[1.4]',
           )}
         >
           {line}

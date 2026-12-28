@@ -1,11 +1,14 @@
 import { Link } from '@tanstack/react-router'
-import { useLocale } from '@piano/ui/lib'
-import { momentSaid, copyText } from '@/shared/lib'
-import { openingOf } from '@/features/edit-score'
+import { copyText } from '@/shared/lib'
 import { Copy, History } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type ContentDraft, type Unreadable } from '@/features/edit-score'
+import {
+  openingOf,
+  useProblemWords,
+  type ContentDraft,
+  type Unreadable,
+} from '@/features/edit-score'
 import type { ContentKind } from '@/shared/api/content'
 import type { NetResult } from '@/shared/api/network'
 import { useAccount, editsContent } from '@/shared/lib/account'
@@ -47,7 +50,6 @@ export function DraftPublishScreen<T>({
   removable?: boolean
 }) {
   const { t } = useTranslation(['editor', 'songs'])
-  const locale = useLocale()
   const { account } = useAccount()
   const editing = useContentEditing()
   const { published, setPublished, standing } = useStanding(kind, id, draft)
@@ -55,6 +57,7 @@ export function DraftPublishScreen<T>({
   const [busy, setBusy] = useState(false)
   const [showsVersions, setShowsVersions] = useState(false)
   const { load } = draft
+  const wordsOf = useProblemWords(unreadable)
   const run = async (
     act: () => Promise<NetResult<unknown> | Unreadable>,
     done: string,
@@ -68,13 +71,7 @@ export function DraftPublishScreen<T>({
       then?.()
       return
     }
-    say(
-      result.reason === 'unreadable'
-        ? unreadable
-        : result.reason === 'offline'
-          ? t('original.actionOffline')
-          : t('original.actionFailed'),
-    )
+    say(wordsOf(result))
   }
   const url = `${window.location.origin}${path}`
   const publish = () =>
@@ -196,7 +193,6 @@ export function DraftPublishScreen<T>({
         title={title}
         busy={busy}
         versions={draft.versions}
-        dateSaid={(at) => momentSaid(at, locale)}
         onRestore={(version) => {
           setShowsVersions(false)
           void askToRestore(version)

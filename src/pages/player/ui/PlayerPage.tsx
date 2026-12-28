@@ -358,13 +358,7 @@ function PiecePlayer({
             <ClefChoice value={choice.clef} onChange={(clef) => changeSetup({ clef })} />
           ) : undefined
         }
-        myPart={
-          myPart ? (
-            <Group surface="panel" label={t('player:parts.mine')}>
-              {myPart}
-            </Group>
-          ) : undefined
-        }
+        myPart={myPart ? <Group label={t('player:parts.mine')}>{myPart}</Group> : undefined}
         parts={
           <PartsFold
             tracks={tracks}

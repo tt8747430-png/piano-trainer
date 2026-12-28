@@ -1,7 +1,7 @@
-import { Group, Row, Button } from '@piano/ui'
+import { Button, Choice, Ground, Group, Row } from '@piano/ui'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { note } from '@piano/music'
+import { note, TICKS_PER_BEAT } from '@piano/music'
 import { catalogPatterns } from '@/entities/pattern'
 import { arrangePiece, ownChoice, readDraft, type ChartPiece } from '@/entities/piece'
 import {
@@ -16,7 +16,7 @@ import { SongPlayerBar, TapPad, TimeLeft, WaitModePrompt } from '@/widgets/playe
 import { PracticeCalendar } from '@/widgets/practice-days'
 import { Palette, PropertiesPanel } from '@/widgets/score-panels'
 import { PlayableScore } from '@/widgets/score-view'
-import { SettingsList, SettingsScreen } from '@/widgets/settings-screen'
+import { SettingsScreen } from '@/widgets/settings-screen'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -57,6 +57,11 @@ const VERDICTS = ['onTime', 'early', 'late'] as const
 const STORE = createEditorStore(readDraft(MUSIC), nothing)
 STORE.dispatch({ type: 'place', tick: 0, layer: 'rh' })
 const EDITOR = written(stillEditor(STORE), 'editor')
+
+const NOTES = ['E5', 'E5', 'F5', 'G5'] as const
+const NOTE_STORE = createEditorStore(readDraft(MUSIC), nothing)
+NOTE_STORE.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+const NOTE_EDITOR = written(stillEditor(NOTE_STORE), 'editor')
 
 export function Blocks() {
   const { t } = useTranslation('design')
@@ -181,13 +186,28 @@ export function Blocks() {
         </Live>
       </Specimen>
       <Specimen name="PropertiesPanel">
-        <Show wide>
-          <ScoreEditorContext value={EDITOR}>
-            <div className="mx-auto h-140 max-w-sm overflow-y-auto">
-              <PropertiesPanel />
+        <Live<number> start={0} wide>
+          {(chosen, set) => (
+            <div className="mx-auto flex h-140 w-full max-w-sm flex-col gap-4">
+              <Choice
+                label={t('words.notes')}
+                value={chosen}
+                options={NOTES.map((name, value) => ({ value, label: name }))}
+                onChange={(next) => {
+                  set(next)
+                  NOTE_STORE.dispatch({ type: 'place', tick: next * TICKS_PER_BEAT, layer: 'rh' })
+                }}
+              />
+              <ScoreEditorContext value={NOTE_EDITOR}>
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                  <Ground is="panel">
+                    <PropertiesPanel />
+                  </Ground>
+                </div>
+              </ScoreEditorContext>
             </div>
-          </ScoreEditorContext>
-        </Show>
+          )}
+        </Live>
       </Specimen>
       <Specimen name="TempoPopover">
         <Show>
@@ -207,11 +227,6 @@ export function Blocks() {
         </Show>
         <Show wide title={t('shows.oneWeek')}>
           <PracticeCalendar span="week" title={t('words.practice')} />
-        </Show>
-      </Specimen>
-      <Specimen name="SettingsList">
-        <Show wide>
-          <SettingsList />
         </Show>
       </Specimen>
       <Specimen name="SettingsScreen">

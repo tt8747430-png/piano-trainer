@@ -73,7 +73,7 @@ export function ChoiceEditor<V extends string>({
   const { close } = useSheetDraft()
   return (
     <Picker
-      look="list"
+      look="open"
       label={label}
       value={value}
       options={choices.map((choice) => ({

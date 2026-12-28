@@ -15,7 +15,7 @@ const inSight = (line: Span, view: Span) =>
 
 export type PreviewEdge = 'top' | 'bottom'
 
-export type Ahead =
+type Ahead =
   | { readonly kind: 'stay' }
   | { readonly kind: 'scroll'; readonly by: number }
   | { readonly kind: 'preview'; readonly by: number; readonly at: PreviewEdge }

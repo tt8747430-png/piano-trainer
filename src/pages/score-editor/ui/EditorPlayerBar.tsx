@@ -124,61 +124,59 @@ export function EditorPlayerBar({
       },
       replace: true,
     })
-  const acts: MenuItem[] = (
-    [
-      {
-        key: 'credits',
-        group: 'song',
-        label: t('playerBar.credits'),
-        onSelect: () => view.setCredits('score'),
-      },
-      {
-        key: 'recordings',
-        group: 'song',
-        label: t('playerBar.recordings'),
-        value: String(count),
-        onSelect: () => takes.show(TAKES_PAGE),
-      },
-      ...(duplicate
-        ? [
-            {
-              key: 'duplicate',
-              group: 'file',
-              label: t('piece:settings.duplicate'),
-              onSelect: duplicate,
-            },
-          ]
-        : []),
-      ...(sharing
-        ? [
-            {
-              key: 'share',
-              group: 'file',
-              label: t('songs:library.shareLink'),
-              onSelect: () => shareSong(sharing),
-            },
-          ]
-        : []),
-      ...(played
-        ? [
-            {
-              key: 'export',
-              group: 'file',
-              label: t('songs:export.title'),
-              items: exportItemsOf(songFiles(played)),
-            },
-          ]
-        : []),
-      { key: 'print', group: 'file', label: t('print'), onSelect: onPrint },
-      ...(draft?.acts ?? []).map((act) => ({
-        key: act.key,
-        group: act.destructive ? 'loss' : 'draft',
-        label: act.label,
-        destructive: act.destructive,
-        onSelect: act.onSelect,
-      })),
-    ] satisfies MenuItem[]
-  ).map((act): MenuItem => ({ ...act, unnamed: true }))
+  const acts: MenuItem[] = [
+    {
+      key: 'credits',
+      group: 'song',
+      label: t('playerBar.credits'),
+      onSelect: () => view.setCredits('score'),
+    },
+    {
+      key: 'recordings',
+      group: 'song',
+      label: t('playerBar.recordings'),
+      value: String(count),
+      onSelect: () => takes.show(TAKES_PAGE),
+    },
+    ...(duplicate
+      ? [
+          {
+            key: 'duplicate',
+            group: 'file',
+            label: t('piece:settings.duplicate'),
+            onSelect: duplicate,
+          },
+        ]
+      : []),
+    ...(sharing
+      ? [
+          {
+            key: 'share',
+            group: 'file',
+            label: t('songs:library.shareLink'),
+            onSelect: () => shareSong(sharing),
+          },
+        ]
+      : []),
+    ...(played
+      ? [
+          {
+            key: 'export',
+            group: 'file',
+            label: t('songs:export.title'),
+            items: exportItemsOf(songFiles(played)),
+          },
+        ]
+      : []),
+    { key: 'print', group: 'file', label: t('print'), onSelect: onPrint },
+    ...(draft?.acts ?? []).map((act) => ({
+      key: act.key,
+      group: act.destructive ? 'loss' : 'draft',
+      label: act.label,
+      destructive: act.destructive,
+      onSelect: act.onSelect,
+    })),
+  ]
   const playback = {
     playing: meta.playing,
     resumes: false,

@@ -1,5 +1,4 @@
 import { formatPercent, useLocale } from '@piano/ui/lib'
-import { MixerSlider } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { Metronome } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -12,7 +11,9 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setPlayback, setSound } from '@/features/preferences'
-import { Choice, Group, Row, settingTip } from '@piano/ui'
+import { Choice, Group, Row, settingTip, Slider } from '@piano/ui'
+
+const VOLUME_STEP = 5
 
 export function PlayerPlayback({ children }: { children?: ReactNode }) {
   const { t } = useTranslation(['player', 'music'])
@@ -32,8 +33,10 @@ export function PlayerPlayback({ children }: { children?: ReactNode }) {
           render={<Link to="/practice/metronome" />}
         />
         <div className="px-4 pt-3">
-          <MixerSlider
-            kind="volume"
+          <Slider
+            className="pb-3"
+            step={VOLUME_STEP}
+            said={(percent) => formatPercent(locale, percent)}
             label={t('sound.click')}
             setting="sound.click"
             value={click}

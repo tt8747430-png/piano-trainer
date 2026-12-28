@@ -11,7 +11,6 @@ export function songActions(
   page: LibraryPage,
   t: TFunction<['songs', 'common']>,
 ): RowAction[] {
-  const favourite = page.favourites.includes(entry.id)
   const music = isPiece(entry)
   const actions: (RowAction | false)[] = [
     {
@@ -35,7 +34,10 @@ export function songActions(
       paint: 'sky',
       onSelect: () => page.moveOne({ songs: [entry.id], playlists: [] }, page.titleOf(entry.id)),
     },
-    favouriteAction(favourite, () => page.acts.toggleFavourite(entry.id)),
+    favouriteAction({
+      on: page.favourites.includes(entry.id),
+      onToggle: () => page.acts.toggleFavourite(entry.id),
+    }),
     music && {
       key: 'settings',
       label: t('library.settings'),

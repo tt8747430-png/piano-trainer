@@ -28,7 +28,6 @@ import {
   Picker,
   Row,
   Sheet,
-  SheetContent,
   Stepper,
   Toolbar,
   Button,
@@ -152,7 +151,7 @@ export function RunView({
         <Group label={t('practice:scales.settings')}>
           {run.fingerings.length > 1 ? (
             <Choice
-              field="under"
+              field
               label={t('practice:scales.fingering.label')}
               value={run.fingering}
               options={run.fingerings.map((value) => ({
@@ -239,7 +238,6 @@ export function RunView({
                   ...RUN_OCTAVES.map((count) => ({
                     key: `octaves-${count}`,
                     group: 'octaves',
-                    unnamed: true,
                     label: t('practice:scales.octaveCount', { count }),
                     checked: octaves === count,
                     onSelect: () => onChange({ octaves: count }),
@@ -266,23 +264,26 @@ export function RunView({
               }))}
             />
           </Toolbar>
-          <Sheet laptop="popover" side="bottom" open={tempoOpen} onOpenChange={setTempoOpen}>
-            <SheetContent title={t('practice:scales.tempo')}>
-              <div className="flex justify-center">
-                <Stepper
-                  label={t('practice:scales.tempo')}
-                  wide
-                  value={scale.tempo}
-                  min={TEMPO_STEPS.min}
-                  max={TEMPO_STEPS.max}
-                  step={4}
-                  format={(tempo) => t('music:bpm', { tempo })}
-                  decrease={t('practice:exercisePage.slower')}
-                  increase={t('practice:exercisePage.faster')}
-                  onChange={(tempo) => onChange({ tempo })}
-                />
-              </div>
-            </SheetContent>
+          <Sheet
+            laptop="popover"
+            side="bottom"
+            open={tempoOpen}
+            onOpenChange={setTempoOpen}
+            title={t('practice:scales.tempo')}
+          >
+            <div className="flex justify-center">
+              <Stepper
+                label={t('practice:scales.tempo')}
+                value={scale.tempo}
+                min={TEMPO_STEPS.min}
+                max={TEMPO_STEPS.max}
+                step={4}
+                format={(tempo) => t('music:bpm', { tempo })}
+                decrease={t('practice:exercisePage.slower')}
+                increase={t('practice:exercisePage.faster')}
+                onChange={(tempo) => onChange({ tempo })}
+              />
+            </div>
           </Sheet>
         </>
       }

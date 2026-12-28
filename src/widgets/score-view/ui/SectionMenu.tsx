@@ -32,7 +32,7 @@ export function SectionMenu({
         ...SONG_SECTION_KINDS.map((each) => ({
           key: each,
           label: sectionKindName(each, locale),
-          group: t('editor:section.kind'),
+          heading: t('editor:section.kind'),
           checked: each === kind,
           onSelect: () => {
             if (each !== kind) actions.dispatch({ type: 'sectionKind', section, kind: each })

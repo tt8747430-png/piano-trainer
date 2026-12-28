@@ -67,11 +67,11 @@ function ReadSong({ song }: { song: SharedSong }) {
           {keyName(pieceKey(piece))} · {piece.meter} · {tempo}
         </span>
         <PlayButton
-          labelled
-          label={t('public.play')}
           playing={playing}
           onPlay={() => (playing ? playback.toggle('song', () => []) : playFrom(0))}
-        />
+        >
+          {t('public.play')}
+        </PlayButton>
       </div>
       <div className="overflow-hidden card px-4 pt-6 pb-8 text-foreground print:ring-0">
         <PlayableScore

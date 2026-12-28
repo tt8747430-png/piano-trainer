@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatLocale } from './lib/format-locale'
 import { Dialog } from './Dialog'
 import { Button } from './Button'
 import { Group } from './Group'
@@ -25,7 +26,6 @@ export function PublishedVersionsDialog({
   title,
   busy,
   versions,
-  dateSaid,
   onRestore,
 }: {
   open: boolean
@@ -33,10 +33,13 @@ export function PublishedVersionsDialog({
   title: string
   busy: boolean
   versions: () => Promise<VersionsFound>
-  dateSaid: (publishedAt: string) => string
   onRestore: (version: string) => void
 }) {
-  const { t } = useTranslation('editor')
+  const { t, i18n } = useTranslation('editor')
+  const moment = new Intl.DateTimeFormat(formatLocale(i18n.language), {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })
   const [listed, setListed] = useState<Listed>({ state: 'loading' })
   useEffect(() => {
     if (!open) return
@@ -76,7 +79,7 @@ export function PublishedVersionsDialog({
           {listed.versions.map((kept, index) => (
             <li key={kept.version} className="flex min-h-14 items-center gap-3 py-2">
               <span className="min-w-0 flex-1 text-sm">
-                {t('original.publishedOn', { date: dateSaid(kept.publishedAt) })}
+                {t('original.publishedOn', { date: moment.format(new Date(kept.publishedAt)) })}
               </span>
               {index === 0 ? (
                 <span className="text-sm text-muted-foreground">{t('original.latest')}</span>

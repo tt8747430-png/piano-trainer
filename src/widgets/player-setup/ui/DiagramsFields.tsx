@@ -9,7 +9,7 @@ export function DiagramsFields({ noWords }: { noWords?: string | undefined }) {
   const store = useSettingsStoreApi()
   const strip = useSettings((state) => selectScoreView(state).diagramsStrip)
   return (
-    <Group surface="panel">
+    <Group>
       <Row
         as="switch"
         title={t('views.beatStrip')}

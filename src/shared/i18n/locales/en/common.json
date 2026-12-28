@@ -116,6 +116,8 @@
   "panels": "Panels",
   "foldPanel": "Collapse the panel",
   "resize": {
+    "tip": "Drag to resize, double-click for the usual size",
+    "pullOut": "Drag out to open the panel",
     "width": "Panel width",
     "height": "Panel height",
     "keys": "Keyboard height",

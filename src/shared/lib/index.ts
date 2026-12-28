@@ -8,7 +8,6 @@ export {
   weekdayMark,
   weekdaySaid,
 } from './day-said'
-export { formatLocale } from './format-locale'
 export { sentenceStart } from './sentence-start'
 export {
   partsFromParams,

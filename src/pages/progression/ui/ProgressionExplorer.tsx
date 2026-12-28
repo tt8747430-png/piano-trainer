@@ -148,7 +148,7 @@ export function ProgressionExplorer({
                 ...(played.some(numeralGrows)
                   ? CHORD_SIZES.map((size) => ({
                       key: size,
-                      group: t('practice:progressions.chords'),
+                      heading: t('practice:progressions.chords'),
                       label: t(`music:chordSize.${size}`),
                       checked: view.size === size,
                       onSelect: () => change({ size }),
@@ -156,7 +156,7 @@ export function ProgressionExplorer({
                   : []),
                 ...(['none', ...LEAD_INS] as const).map((each) => ({
                   key: `lead-${each}`,
-                  group: t('practice:progressions.lead.label'),
+                  heading: t('practice:progressions.lead.label'),
                   label: t(`practice:progressions.lead.${each}`),
                   checked: lead === each,
                   onSelect: () => change({ lead: each === 'none' ? undefined : each }),

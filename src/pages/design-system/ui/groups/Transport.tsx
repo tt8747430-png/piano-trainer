@@ -1,5 +1,5 @@
 import { Button } from '@piano/ui'
-import { CountInBeat, MixerSlider, PlayerBar } from '@piano/ui/music'
+import { CountInBeat, PlayerBar } from '@piano/ui/music'
 import { Clock, Copy, Menu, Pencil, Volume2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
@@ -90,44 +90,6 @@ export function Transport() {
             >
               <Button label={t('words.actions')} icon={Menu} className="ms-auto" />
             </PlayerBar>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="MixerSlider">
-        <Live start={80} wide>
-          {(value, set) => (
-            <MixerSlider
-              kind="volume"
-              look="stacked"
-              label={t('words.volume')}
-              setting="volume"
-              value={value}
-              onChange={set}
-            />
-          )}
-        </Live>
-        <Live start={80} wide title={t('shows.oneRow')}>
-          {(value, set) => (
-            <MixerSlider
-              kind="volume"
-              look="row"
-              label={t('words.volume')}
-              setting="volume"
-              value={value}
-              onChange={set}
-            />
-          )}
-        </Live>
-        <Live start={0} wide title={t('shows.panorama')}>
-          {(value, set) => (
-            <MixerSlider
-              kind="pan"
-              look="row"
-              label={t('words.pan')}
-              setting="pan"
-              value={value}
-              onChange={set}
-            />
           )}
         </Live>
       </Specimen>

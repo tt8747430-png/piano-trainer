@@ -161,7 +161,6 @@ export function ChordExplorer({
           {
             key: 'all',
             group: 'order',
-            unnamed: true,
             label: t('practice:chords.playAs.inOrder', {
               count: chordSteps(chord).length,
             }),
@@ -171,7 +170,6 @@ export function ChordExplorer({
           {
             key: 'one',
             group: 'order',
-            unnamed: true,
             label: t('practice:chords.playAs.only', { chord: printedSymbol(symbol) }),
             checked: only,
             onSelect: () => setOnly(true),
@@ -221,12 +219,12 @@ export function ChordExplorer({
         />
       ) : null}
       <PlayButton
-        labelled
-        label={playLabel}
         playing={playing}
         onPlay={() => sound(playAs)}
         menu={{ label: t('practice:chords.playAs.label'), actions: playWays }}
-      />
+      >
+        {playLabel}
+      </PlayButton>
     </div>
   )
 

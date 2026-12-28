@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { ShelvedPlaylist } from '@/entities/library'
 import { useLongPress } from '@/shared/lib'
-import { menuOf, Chevron, Row, swipeOf, type RowAction, ActionMenu } from '@piano/ui'
+import { Chevron, Row, swipeOf, type RowAction, ActionMenu } from '@piano/ui'
 import { usePlaylistFace } from './use-playlist-face'
 import type { PlaylistHolds } from './use-holds-line'
 
@@ -36,7 +36,7 @@ export function PlaylistRow({
         controls={
           <ActionMenu
             label={t('library.moreOf', { name: face.title })}
-            actions={menuOf(actions)}
+            actions={actions}
             className="pointer-coarse:hidden"
           />
         }

@@ -331,7 +331,7 @@ function ChoiceField({ choice }: { choice: PlayerBarChoice }) {
   if (!phone || choice.options.length > SIDE_BY_SIDE) return <ChoiceRow choice={choice} />
   return (
     <Choice
-      field="under"
+      field
       label={choice.label}
       info={choice.info}
       value={chosenOf(choice)?.value ?? null}
@@ -344,13 +344,11 @@ function ChoiceField({ choice }: { choice: PlayerBarChoice }) {
 export function PlaybackSettings({
   playback,
   practice,
-  surface,
   metronome,
   onAudio,
 }: {
   playback: PlayerBarPlayback
   practice: readonly PlayerBarChoice[]
-  surface: 'card' | 'band'
   metronome: boolean
   onAudio?: (() => void) | undefined
 }) {
@@ -361,7 +359,7 @@ export function PlaybackSettings({
   })
   return (
     <>
-      <Group surface={surface} label={t('common:playbackOptions')}>
+      <Group label={t('common:playbackOptions')}>
         <SpeedRow playback={playback} />
         {practice.map((choice) => (
           <ChoiceField key={choice.key} choice={choice} />
@@ -384,7 +382,7 @@ export function PlaybackSettings({
         <NotesOffRow onRun={notesOff} />
       </Group>
       {onAudio ? (
-        <Group surface={surface} label={t('rail.audio')}>
+        <Group label={t('rail.audio')}>
           <Row
             opens
             icon={Volume2}

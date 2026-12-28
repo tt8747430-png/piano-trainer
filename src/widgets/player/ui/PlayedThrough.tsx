@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import type { BarRange } from '@/features/playback'
 import { cn } from '@piano/ui/lib'
 import { printedBarNumber, tempoWord, tempoWordText } from '@piano/music'
-import { Sheet, SheetContent, Button } from '@piano/ui'
+import { Sheet, Button } from '@piano/ui'
 
 const GROUP = 4
 
@@ -80,117 +80,118 @@ export function PlayedThrough({
           last: printedBarNumber([], bars.last, pickup),
         })
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent title={t('done.title')} description={t('done.of', { hands })}>
-        <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1 card px-4 py-3">
-              <span className="text-3xl leading-tight font-semibold tracking-figures tabular-nums">
-                {t('done.percent', { score: pass.score })}
-              </span>
-              <span className="text-sm text-foreground/80">{t('done.scoreLabel')}</span>
-              {comparison ? (
-                <span className="text-xs font-semibold tabular-nums">{comparison}</span>
-              ) : null}
-            </div>
-            <div className="flex flex-col gap-1 card px-4 py-3">
-              <span className="text-3xl leading-tight font-semibold tracking-figures tabular-nums">
-                {tempo}
-              </span>
-              <span className="text-sm text-foreground/80">
-                {t('done.bpm', { mark: tempoWordText(tempoWord(tempo)) })}
-              </span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {tempo === ownTempo
-                  ? t('done.scoreTempo')
-                  : t('done.scoreTempoWas', { tempo: ownTempo })}
-              </span>
-            </div>
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('done.title')}
+      description={t('done.of', { hands })}
+    >
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1 card px-4 py-3">
+            <span className="text-3xl leading-tight font-semibold tracking-figures tabular-nums">
+              {t('done.percent', { score: pass.score })}
+            </span>
+            <span className="text-sm text-foreground/80">{t('done.scoreLabel')}</span>
+            {comparison ? (
+              <span className="text-xs font-semibold tabular-nums">{comparison}</span>
+            ) : null}
           </div>
-          <p className="mx-1 mt-2 -mb-1 text-sm font-semibold text-muted-foreground ">
-            {t('done.bars')}
-          </p>
-          <div role="group" aria-label={t('done.barsLabel')} className="grid grid-cols-4 gap-3">
-            {groups.map((group) => {
-              const ringed = weak !== null && weak.first >= group.first && weak.first <= group.last
-              const label = t('done.group', {
-                first: printedBarNumber([], group.first, pickup),
-                last: printedBarNumber([], group.last, pickup),
-              })
-              const slips = t('done.slips', { count: group.total })
-              const pauses = group.pauses > 0 ? t('done.pauses', { count: group.pauses }) : null
-              return (
-                <button
-                  key={group.first}
-                  type="button"
-                  aria-label={
-                    pauses
-                      ? t('done.groupAriaPauses', { bars: label, slips, pauses })
-                      : t('done.groupAria', { bars: label, slips })
-                  }
-                  onClick={close(() => onLoopBars({ first: group.first, last: group.last }))}
+          <div className="flex flex-col gap-1 card px-4 py-3">
+            <span className="text-3xl leading-tight font-semibold tracking-figures tabular-nums">
+              {tempo}
+            </span>
+            <span className="text-sm text-foreground/80">
+              {t('done.bpm', { mark: tempoWordText(tempoWord(tempo)) })}
+            </span>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {tempo === ownTempo
+                ? t('done.scoreTempo')
+                : t('done.scoreTempoWas', { tempo: ownTempo })}
+            </span>
+          </div>
+        </div>
+        <p className="mx-1 mt-2 -mb-1 text-sm font-semibold text-muted-foreground ">
+          {t('done.bars')}
+        </p>
+        <div role="group" aria-label={t('done.barsLabel')} className="grid grid-cols-4 gap-3">
+          {groups.map((group) => {
+            const ringed = weak !== null && weak.first >= group.first && weak.first <= group.last
+            const label = t('done.group', {
+              first: printedBarNumber([], group.first, pickup),
+              last: printedBarNumber([], group.last, pickup),
+            })
+            const slips = t('done.slips', { count: group.total })
+            const pauses = group.pauses > 0 ? t('done.pauses', { count: group.pauses }) : null
+            return (
+              <button
+                key={group.first}
+                type="button"
+                aria-label={
+                  pauses
+                    ? t('done.groupAriaPauses', { bars: label, slips, pauses })
+                    : t('done.groupAria', { bars: label, slips })
+                }
+                onClick={close(() => onLoopBars({ first: group.first, last: group.last }))}
+                className={cn(
+                  'flex min-h-18 min-w-0 flex-col items-stretch gap-1 rounded-control p-2 text-left transition-colors duration-quick hover:duration-0 ease-out',
+                  ringed ? 'chosen-look' : 'bg-card ring-1 ring-border reacts',
+                )}
+              >
+                <span className="text-sm font-semibold tabular-nums">{label}</span>
+                <span aria-hidden className="grid grid-cols-4 gap-0.5">
+                  {group.slips.map((count, k) => (
+                    <span
+                      key={k}
+                      className={cn(
+                        'h-3 rounded-inner',
+                        SLIP_PAINT[Math.min(count, SLIP_PAINT.length - 1)],
+                      )}
+                    />
+                  ))}
+                </span>
+                <span
                   className={cn(
-                    'flex min-h-18 min-w-0 flex-col items-stretch gap-1 rounded-control p-2 text-left transition-colors duration-quick hover:duration-0 ease-out',
-                    ringed ? 'chosen-look' : 'bg-card ring-1 ring-border reacts',
+                    'text-xs tabular-nums',
+                    group.total === 0 ? 'text-muted-foreground' : 'text-foreground',
                   )}
                 >
-                  <span className="text-sm font-semibold tabular-nums">{label}</span>
-                  <span aria-hidden className="grid grid-cols-4 gap-0.5">
-                    {group.slips.map((count, k) => (
-                      <span
-                        key={k}
-                        className={cn(
-                          'h-3 rounded-inner',
-                          SLIP_PAINT[Math.min(count, SLIP_PAINT.length - 1)],
-                        )}
-                      />
-                    ))}
-                  </span>
-                  <span
-                    className={cn(
-                      'text-xs tabular-nums',
-                      group.total === 0 ? 'text-muted-foreground' : 'text-foreground',
-                    )}
-                  >
-                    {slips}
-                  </span>
-                  {pauses ? (
-                    <span className="-mt-1 text-xs text-muted-foreground tabular-nums">
-                      {pauses}
-                    </span>
-                  ) : null}
-                </button>
-              )
-            })}
-          </div>
-          <div className="flex flex-col gap-2 pt-1">
-            {weak ? (
-              <Button size="large" onClick={close(() => onPractise(weak))}>
-                {range(weak)}
-              </Button>
-            ) : null}
-            <div className="grid grid-cols-2 gap-2">
-              <Button size="large" tone={weak ? 'outline' : 'primary'} onClick={close(onAgain)}>
-                {t('done.again')}
-              </Button>
-              <Button size="large" tone="outline" onClick={close(onTryPlay)}>
-                {t('done.tryPlay')}
-              </Button>
-            </div>
-          </div>
-          {streak > 0 ? (
-            <Link
-              to="/profile/streak"
-              className="flex min-h-10 items-center justify-center gap-2 text-sm text-foreground/80 tabular-nums hover:underline"
-            >
-              {t('done.streak', { count: streak })}
-              <span aria-hidden className="text-base text-muted-foreground">
-                ›
-              </span>
-            </Link>
-          ) : null}
+                  {slips}
+                </span>
+                {pauses ? (
+                  <span className="-mt-1 text-xs text-muted-foreground tabular-nums">{pauses}</span>
+                ) : null}
+              </button>
+            )
+          })}
         </div>
-      </SheetContent>
+        <div className="flex flex-col gap-2 pt-1">
+          {weak ? (
+            <Button size="large" onClick={close(() => onPractise(weak))}>
+              {range(weak)}
+            </Button>
+          ) : null}
+          <div className="grid grid-cols-2 gap-2">
+            <Button size="large" tone={weak ? 'outline' : 'primary'} onClick={close(onAgain)}>
+              {t('done.again')}
+            </Button>
+            <Button size="large" tone="outline" onClick={close(onTryPlay)}>
+              {t('done.tryPlay')}
+            </Button>
+          </div>
+        </div>
+        {streak > 0 ? (
+          <Link
+            to="/profile/streak"
+            className="flex min-h-10 items-center justify-center gap-2 text-sm text-foreground/80 tabular-nums hover:underline"
+          >
+            {t('done.streak', { count: streak })}
+            <span aria-hidden className="text-base text-muted-foreground">
+              ›
+            </span>
+          </Link>
+        ) : null}
+      </div>
     </Sheet>
   )
 }

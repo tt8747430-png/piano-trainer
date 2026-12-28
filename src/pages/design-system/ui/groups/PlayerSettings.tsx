@@ -61,7 +61,7 @@ export function PlayerSettings() {
       <Specimen name="PlayerSettingsSheet">
         <Live start="main" wide>
           {(page: string, set) => (
-            <SettingsPanelContext value={{ title: t('words.settings') }}>
+            <SettingsPanelContext value={t('words.settings')}>
               <SettingsExtrasContext
                 value={{
                   pages: [
@@ -91,7 +91,7 @@ export function PlayerSettings() {
       <Specimen name="AccompanimentSettings">
         <Live start={FIGURES} wide>
           {(figures, set) => (
-            <SettingsPanelContext value={{ title: t('words.settings') }}>
+            <SettingsPanelContext value={t('words.settings')}>
               <AccompanimentSettings
                 figures={figures}
                 fit={FIT}

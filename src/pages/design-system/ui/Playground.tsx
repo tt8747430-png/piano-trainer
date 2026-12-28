@@ -170,7 +170,7 @@ export function Playground({
         >
           {fields.filter(({ control }) => control.kind === 'choice').map(fieldOf)}
           {takesIcon ? (
-            <ControlRow code label={ICON}>
+            <ControlRow label={ICON}>
               {(id) => <Switch id={id} checked={icon} onCheckedChange={setIcon} />}
             </ControlRow>
           ) : null}

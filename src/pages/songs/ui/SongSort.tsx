@@ -33,7 +33,6 @@ export function SongSort({ page, named = false }: { page: LibraryPage; named?: b
           key: value,
           label: t(`sort.${name}`),
           group: 'direction',
-          unnamed: true,
           checked: value === page.direction,
           onSelect: () => page.setDirection(value),
         })),

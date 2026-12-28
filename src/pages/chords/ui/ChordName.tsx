@@ -59,7 +59,6 @@ export function ChordName({
       />
       <Picker
         look="title"
-        wide
         label={t('practice:chords.builder.chord')}
         value={quality ?? 'maj'}
         groups={types}
@@ -72,7 +71,6 @@ export function ChordName({
             </span>
           )
         }
-        said={(each) => (qualitySuffix(each) ? suffix(each) : t('practice:chords.builder.major'))}
         onChange={(each) => onChange(qualityParams(each))}
       />
       {inversions.length > 1 ? (

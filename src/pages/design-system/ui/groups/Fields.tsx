@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { SearchBox, Group, Field, Stepper } from '@piano/ui'
+import { SearchBox, Field } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'
 
@@ -67,15 +67,6 @@ export function Fields() {
             <Field label={t('words.countIn')} info={t('words.countInHelp')}>
               <Switch aria-label={t('words.countIn')} checked={on} onCheckedChange={set} />
             </Field>
-          )}
-        </Live>
-        <Live start={4} wide title={t('shows.labelBeside')}>
-          {(bars, set) => (
-            <Group>
-              <Field label={t('words.bars')} layout="beside">
-                <Stepper label={t('words.bars')} value={bars} min={1} max={16} onChange={set} />
-              </Field>
-            </Group>
           )}
         </Live>
       </Specimen>

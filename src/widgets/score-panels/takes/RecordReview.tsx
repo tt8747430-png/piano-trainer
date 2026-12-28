@@ -17,7 +17,7 @@ import {
 import { barAt } from '@/entities/piece'
 import { MIDDLE_C, type Midi, HANDS } from '@piano/music'
 import { notate, singleStaff } from '@piano/music/notation'
-import { Picker, Group, Row, sayUndo, Choice, Field, Button } from '@piano/ui'
+import { Picker, Group, Row, sayUndo, Choice, Button } from '@piano/ui'
 import { gridKey, reviewGrids, reviewMusic } from './review'
 import { useTakePlay } from './use-take-play'
 import { TakeName } from './TakeName'
@@ -104,18 +104,17 @@ export function RecordReview({ take }: { take: Take }) {
           />
         </div>
       </section>
-      <Field label={t('review.quantize')}>
-        <Choice
-          label={t('review.quantize')}
-          value={chosen}
-          options={grids.map((each) => ({
-            value: gridKey(each),
-            label: gridName(gridKey(each)),
-            title: gridName(gridKey(each)),
-          }))}
-          onChange={setChosen}
-        />
-      </Field>
+      <Choice
+        field
+        label={t('review.quantize')}
+        value={chosen}
+        options={grids.map((each) => ({
+          value: gridKey(each),
+          label: gridName(gridKey(each)),
+          title: gridName(gridKey(each)),
+        }))}
+        onChange={setChosen}
+      />
       <Group>
         {NOTATE_SWITCHES.map((each) => (
           <Row

@@ -43,7 +43,7 @@ export function isTextField(node: EventTarget | null): node is HTMLElement {
 
 const TOP_CHROME = `${SLOT_HOOK.is('screen-bar')}:not([data-hidden])`
 
-function scrollerOf(field: HTMLElement): Element | null {
+function revealingScroller(field: HTMLElement): Element | null {
   if (field.closest('[role="dialog"], [role="alertdialog"]')) return null
   for (let node = field.parentElement; node; node = node.parentElement) {
     if (node === document.body || node === document.documentElement) break
@@ -76,7 +76,7 @@ function shownOf(field: HTMLElement): Element | null {
 
 function reveal(field: HTMLElement) {
   if (!keyboardOpen()) return
-  const scroller = scrollerOf(field)
+  const scroller = revealingScroller(field)
   if (!scroller) return
   const room = roomIn(scroller)
   if (room.bottom - room.top <= 2 * REVEAL_GAP) return

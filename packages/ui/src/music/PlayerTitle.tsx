@@ -32,7 +32,6 @@ export function PlayerTitle({
           <ChevronDown aria-hidden className="size-4 shrink-0 text-inverse-muted" strokeWidth={2} />
         </button>
       }
-      wide
       actions={actions}
     />
   )

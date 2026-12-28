@@ -10,7 +10,7 @@ import { LAPTOP, useMediaQuery, WIDE, useUp, useKeyName } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { chordSkill, midi, pitchClass, spellChord, type KeyRange, type Midi } from '@piano/music'
 import { useShortcuts } from '@piano/ui/lib'
-import { Sheet, SheetContent, ScreenHeader, Button } from '@piano/ui'
+import { Sheet, ScreenHeader, Button } from '@piano/ui'
 import { PLAYER_KEYS } from '@/widgets/player'
 import { jamSetupOf, type JamSearch } from '../model/jam-search'
 import { jamRun } from '../model/jam-run'
@@ -140,22 +140,23 @@ export function JamPlayerPage() {
         setupOpen={setupOpen}
         onSetupOpen={setSetupOpen}
       />
-      <Sheet laptop="side" open={setupOpen} onOpenChange={setSetupOpen}>
-        <SheetContent
-          title={t('player:setup')}
-          dismiss="close"
-          footer={
-            laptop ? null : (
-              <Button className="w-full" onClick={start} size="large">
-                {t('player:run.start')}
-              </Button>
-            )
-          }
-        >
-          <div className="flex flex-col gap-6">
-            <JamFields setup={setup} onChange={change} />
-          </div>
-        </SheetContent>
+      <Sheet
+        laptop="side"
+        open={setupOpen}
+        onOpenChange={setSetupOpen}
+        title={t('player:setup')}
+        dismiss="close"
+        footer={
+          laptop ? null : (
+            <Button className="w-full" onClick={start} size="large">
+              {t('player:run.start')}
+            </Button>
+          )
+        }
+      >
+        <div className="flex flex-col gap-6">
+          <JamFields setup={setup} onChange={change} />
+        </div>
       </Sheet>
     </div>
   )

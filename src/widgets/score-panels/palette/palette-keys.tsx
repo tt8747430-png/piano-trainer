@@ -237,7 +237,7 @@ export function PaletteKey({
       className={cn(
         tile ?? (form === 'grid' ? TILE : BAR_TILE),
         span === 'wide' && !tile && WIDE,
-        corner && 'w-full rounded-none pe-6',
+        corner && ['w-full rounded-none', tile && 'pe-6'],
         className,
       )}
       style={corner ? undefined : order}

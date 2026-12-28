@@ -18,7 +18,7 @@ import {
   SquarePlay,
   type LucideIcon,
 } from 'lucide-react'
-import { ScaleIcon } from './icons/ScaleIcon'
+import { ScaleIcon } from '../icons'
 import { PAGE_PICTURES } from './page-pictures'
 import type { TilePicture } from '../IconTile'
 import type { Paint } from '../paint'

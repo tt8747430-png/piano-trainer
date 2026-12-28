@@ -39,7 +39,7 @@ const PLAYLISTS = Array.from({ length: 24 }, (_, index) => `Evening ${index + 1}
 
 function Shown({ folded }: { folded: boolean }) {
   const [now, setNow] = useState(folded)
-  return <Sidebar folded={now} onToggle={() => setNow(!now)} />
+  return <Sidebar folded={now} onFold={setNow} />
 }
 
 const opened = async ({ folded = false, at = '/songs', auth = signedOut } = {}) => {

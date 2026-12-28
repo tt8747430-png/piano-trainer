@@ -21,9 +21,21 @@ import {
 } from '@/entities/practice-library'
 import { favouritesIn, type Favourites } from '@/shared/lib'
 
+export interface ShownFavourite {
+  readonly on: boolean
+  readonly onToggle: () => void
+}
+
 export interface ShownFavourites<T> extends Favourites<T> {
   readonly list: readonly T[]
+  readonly of: (id: T) => ShownFavourite
 }
+
+const shown = <T>(favourites: Favourites<T>, list: readonly T[]): ShownFavourites<T> => ({
+  ...favourites,
+  list,
+  of: (id) => ({ on: list.includes(id), onToggle: () => favourites.toggle(id) }),
+})
 
 export const songFavourites = (store: LibraryStore): Favourites<PieceId> =>
   favouritesIn(
@@ -49,15 +61,15 @@ export const patternFavourites = (store: PersonalPatternsStore): Favourites<stri
 
 export function useSongFavourites(): ShownFavourites<PieceId> {
   const store = useLibraryStoreApi()
-  return { ...songFavourites(store), list: useLibrary(selectFavourites) }
+  return shown(songFavourites(store), useLibrary(selectFavourites))
 }
 
 export function usePracticeFavourites(kind: PracticeKind): ShownFavourites<string> {
   const store = usePracticeLibraryStoreApi()
-  return { ...practiceFavourites(store, kind), list: usePracticeLibrary(selectFavouritesOf(kind)) }
+  return shown(practiceFavourites(store, kind), usePracticeLibrary(selectFavouritesOf(kind)))
 }
 
 export function usePatternFavourites(): ShownFavourites<string> {
   const store = usePatternsStateApi()
-  return { ...patternFavourites(store), list: usePatternsState(selectPatternFavourites) }
+  return shown(patternFavourites(store), usePatternsState(selectPatternFavourites))
 }

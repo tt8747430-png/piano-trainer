@@ -270,10 +270,14 @@
   }
 }
 @utility button-wraps {
+  flex-shrink: 1;
+  min-width: 0;
   max-width: 100%;
   height: auto;
   min-height: calc(var(--spacing) * 11);
   padding-block: calc(var(--spacing) * 2);
+  overflow-wrap: break-word;
+  text-wrap: balance;
   white-space: normal;
 }
 

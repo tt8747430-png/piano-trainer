@@ -148,6 +148,18 @@ export function NotationsPanel({
         onShow={() => setHidden(false)}
       />
     )
+  const edge = (
+    <PanelEdge
+      panel="notations"
+      side="left"
+      label={t('common:resize.width')}
+      start={320}
+      least={264}
+      most={480}
+      folded={!open}
+      onFold={(folded) => onOpen(!folded)}
+    />
+  )
   return (
     <Tabs.Root value={open ? category : null} orientation="vertical" className="contents">
       {open ? (
@@ -190,18 +202,11 @@ export function NotationsPanel({
               </CategoryColumns>
             </GroupsHeaded>
           </fieldset>
-          <PanelEdge
-            panel="notations"
-            side="left"
-            label={t('common:resize.width')}
-            start={320}
-            least={264}
-            most={480}
-            onFold={() => onOpen(false)}
-          />
+          {edge}
         </TabPanel>
       ) : null}
-      <div className="flex min-h-0 w-rail shrink-0 flex-col line-s">
+      <div className="relative flex min-h-0 w-rail shrink-0 flex-col line-s">
+        {open ? null : edge}
         <div
           role="group"
           aria-label={t('palette.panelsOrPopovers')}
@@ -234,7 +239,7 @@ export function NotationsPanel({
             <Toolbar
               vertical
               label={t('palette.popovers')}
-              className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none"
+              className="min-h-0 flex-1 overflow-y-auto scrollbar-none"
             >
               {POPOVERS.map(({ field, sign, face }) => (
                 <NotationFieldKey key={field} field={field} sign={sign} face={face} />
@@ -259,7 +264,7 @@ export function NotationsPanel({
           ) : (
             <Tabs.List
               aria-label={t('palette.notationsToolbox')}
-              className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none"
+              className="min-h-0 flex-1 overflow-y-auto scrollbar-none"
             >
               {NOTATION_CATEGORIES.map((each) => {
                 const name = t(`palette.category.${each}`)
