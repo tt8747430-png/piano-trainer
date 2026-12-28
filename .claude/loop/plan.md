@@ -9,14 +9,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [skeletons-floating] Skeletons, floating buttons and text that reflows
-- Reached: Explore's song page committed; filming all pages' loading for shifts
-- Checklist: Steady pages while they load
-- Steps: Film every page loading, phone and laptop (5%); Fix skeletons that differ from their page (0%); Fix floating buttons and reflowing text (0%); Try it in Chrome, commit and push (0%)
+- Item: [creative-ui] Screens that still look like a default UI
+- Reached: Loading pages done; looking at the main screens fresh
+- Checklist: Give plain screens their own idea
+- Steps: Look at every main screen, phone and laptop (5%); Pick the plainest and draw their idea (0%); Build them (0%); Try them in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
-- [ ] (owner, 2026-12-26; local session) "you fixed it wrong, why did you think that the keyboard should be pinned, refactor properly, research properly, check other apps and examples and so on and make proper refactor. and also are this groups hardcoded or properly made , and also these floating buttons workflow and design should be refactored, i dont like how they are floating like this although i scroll, propose a better solutions. and make proper skeletons like in this administrations pages and all other pages so that the pages dont flicker, and in this storage page can happen that the text excceds the widgh and then is wrapped while downloading ... and the text flickers then . and check all kinds of such bugs" (With four iPhone pictures: Settings at rest and scrolled, where the round Back button floats over the account card and the search field blurs under the clock; Feature flags, empty, with both "New flag" and a floating +; Storage and backup, "Download for offline use Downloading… 83%". Groups: answered, ordinary database rows.)
 - [ ] (owner, 2026-12-20; local session) "And you should be creative with all the UI, not like this default UI, like this cloud look, beige look, and such things. We should be more creative."
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
@@ -34,7 +33,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [skeletons-floating] The rest of the ask of 2026-12-26: skeletons on every page, no floating buttons over content, no text that reflows while loading (check what is already done first)
+- [ ] [creative-ui] The ask of 2026-12-20: screens that still look like a default UI, seen fresh on the new design system, phone and laptop; the plainest ones get an idea of their own
 
 ## Parked
 
