@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
 import { TICKS_PER_BEAT } from '@piano/music'
 import { hideRest, markNotes } from './marks'
+import { createEditorStore } from './store'
 
 const MUSIC: PieceMusic = {
   key: 'C',
@@ -48,4 +49,16 @@ describe('marks on a rest', () => {
     )
     expect(hideRest(hidden, 'staff0', REST, 2).rests).toEqual([])
   })
+})
+
+it('lifts the rest that is printed under the caret, a half bar long in 6/4', () => {
+  const store = createEditorStore(
+    readDraft({ ...MUSIC, meter: '6/4', lines: ['{verse} C'], staves: [{ notes: 'C5/1 r/5' }] }),
+    () => undefined,
+  )
+  store.dispatch({ type: 'place', tick: 4 * TICKS_PER_BEAT, layer: 'staff0' })
+  store.dispatch({ type: 'step', steps: 1 })
+  expect(Object.keys(store.getState().draft.layouts.score?.moves ?? {})).toEqual([
+    `staff0@${3 * TICKS_PER_BEAT}`,
+  ])
 })
