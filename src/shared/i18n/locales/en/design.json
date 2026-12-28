@@ -195,9 +195,7 @@
     "AppNav": "The way between the parts of the app: a sidebar on a laptop, tabs on a phone.",
     "SongPlayerBar": "The bar over a song in the Player and the score editor: the way out, playback, transposing, MIDI and the piano keys. On a phone the rest is in its menu.",
     "PlayableScore": "A score that follows the music, with a loop to drag.",
-    "PaletteSheet": "The editor’s notation, one kind at a time.",
-    "NotesZone": "Note values, accidentals and articulations for entering notes.",
-    "NotationsZone": "Clefs, keys, time signatures and other signs to place on the score.",
+    "Palette": "The editor’s tools for writing music: in the toolbar, at either side of the score, or below it on a phone.",
     "PropertiesPanel": "Everything about the notes selected in the score.",
     "PracticeCalendar": "The days practised: one month at a time, or the last seven days.",
     "SettingsList": "The pages of Settings, with a search.",
@@ -237,7 +235,6 @@
     "LearningStepHeader": "One step of the learning path: what it is and where to practise it.",
     "ProgressionPractice": "Ways to practise a progression through the keys.",
     "SaveProgressionSheet": "Names a progression and keeps it.",
-    "NoteInputKeys": "The note values, rests and accidentals to write with.",
     "TempoPopover": "Sets the tempo of a song, or changes it from one bar on.",
     "SettingsScreen": "One page of settings.",
     "RichTextEditor": "Writes a formatted text. The words look as they will when read.",
@@ -563,7 +560,10 @@
       "lyrics": "With the chords over the words",
       "diagrams": "As chord diagrams"
     },
-    "wholeScreen": "Whole screen"
+    "wholeScreen": "Whole screen",
+    "paletteLeft": "Left of the score, for writing notes",
+    "paletteRight": "Right of the score, for signs",
+    "paletteSide": "Every kind in one panel"
   },
   "paletteNote": "Nine families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
   "rolesNote": "Each role has one job. A screen uses a role, never a palette colour.",

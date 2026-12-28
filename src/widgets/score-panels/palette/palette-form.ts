@@ -14,7 +14,7 @@ export const WrittenTools = createContext<WrittenLook | undefined>(undefined)
 export const ToolbarHere = createContext(false)
 export const InZone = createContext(false)
 
-export type FreeColumns = 2 | 3 | 4
+export type FreeColumns = 3 | 4 | 'words'
 
 export const FreeTiles = createContext<FreeColumns | null>(null)
 
@@ -28,3 +28,11 @@ export function useKeyTip(label: string, command?: CommandId): string {
   const caps = command ? commandCaps(command, keys) : []
   return caps.length > 0 ? t('keyTip', { label, keys: caps.join(' ') }) : label
 }
+
+export const SIGN_FACE = {
+  music: 'font-music text-[1.375rem]',
+  term: 'font-score text-lg font-bold italic',
+  serif: 'font-score text-lg font-bold',
+  sans: 'font-sans text-sm font-semibold',
+  glyph: 'grid size-11 place-items-center',
+} as const

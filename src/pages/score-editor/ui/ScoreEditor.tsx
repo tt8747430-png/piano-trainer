@@ -68,9 +68,7 @@ import {
   GoToBar,
   MapPitchesDialog,
   TransformScaleDialog,
-  NotationsZone,
-  PaletteSheet,
-  NotesZone,
+  Palette,
   PropertiesPanel,
   PropertiesZone,
   RecordingBar,
@@ -361,10 +359,10 @@ function EditorScreen({
               <aside
                 className={cn('flex min-h-0 flex-col border-r border-border bg-card', PANEL_EDGE)}
               >
-                <PaletteSheet docked folded={folded} onFold={fold} />
+                <Palette place="side" open={!folded} onOpen={(open) => fold(!open)} />
               </aside>
             ) : null}
-            {rail ? <NotesZone /> : null}
+            {rail ? <Palette place="left" /> : null}
             {rail && place === 'left' ? propertiesZone : null}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="relative flex min-h-0 flex-1 flex-col">
@@ -420,11 +418,12 @@ function EditorScreen({
               ) : null}
             </div>
             {rail && place === 'right' ? propertiesZone : null}
-            {rail ? <NotationsZone open={notationsOpen} onOpen={openNotations} /> : null}
+            {rail ? <Palette place="right" open={notationsOpen} onOpen={openNotations} /> : null}
             {panel || typing || chords ? null : (
-              <PaletteSheet
-                folded={folded}
-                onFold={fold}
+              <Palette
+                place="foot"
+                open={!folded}
+                onOpen={(open) => fold(!open)}
                 oneRow={sideways || largeText || lowWindow}
               />
             )}

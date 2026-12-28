@@ -146,7 +146,8 @@
       "conductor": "Conductor symbols",
       "function": "Function symbols",
       "notation": "Notation",
-      "tuplets": "Tuplets"
+      "tuplets": "Tuplets",
+      "words": "Expression words"
     },
     "short": {
       "clef": "Clefs",
