@@ -1,0 +1,49 @@
+import { useState } from 'react'
+import { expect, it } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import { allLocalesReady } from '@/shared/i18n'
+import '@/styles/index.css'
+import { Field } from './Field'
+
+await allLocalesReady()
+
+function Title() {
+  const [title, setTitle] = useState('Hello')
+  return <Field bare="title" label="Title" value={title} onChange={setTitle} />
+}
+
+const titleField = () => {
+  const field = page.getByRole('textbox', { name: 'Title' })
+  const element = field.element()
+  if (!(element instanceof HTMLTextAreaElement)) throw new Error('no text area')
+  return { field, element }
+}
+
+it('finishes text written on the page with Enter, and adds nothing to it', async () => {
+  await render(<Title />)
+  const { field, element } = titleField()
+  element.focus()
+  element.setSelectionRange(2, 2)
+  await userEvent.keyboard('{Enter}')
+  await expect.element(field).not.toHaveFocus()
+  await expect.element(field).toHaveValue('Hello')
+})
+
+it('turns pasted line breaks into spaces and leaves the caret after them', async () => {
+  await render(<Title />)
+  const { field, element } = titleField()
+  element.focus()
+  element.setSelectionRange(2, 2)
+  document.execCommand('insertText', false, 'a\nb')
+  await expect.element(field).toHaveValue('Hea bllo')
+  expect(element.selectionStart).toBe(5)
+})
+
+it('says once whether the password shows', async () => {
+  await render(<Field label="Password" type="password" value="abc" onChange={() => undefined} />)
+  await page.getByRole('button', { name: 'Show password' }).click()
+  await expect
+    .element(page.getByRole('button', { name: 'Hide password' }))
+    .not.toHaveAttribute('aria-pressed')
+})

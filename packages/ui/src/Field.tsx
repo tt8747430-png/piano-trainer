@@ -239,12 +239,29 @@ function TextBox({
   if (bare)
     return (
       <textarea
+        enterKeyHint="done"
         {...shared}
         aria-label={label}
         autoComplete="off"
         data-1p-ignore
         rows={1}
-        onChange={(event) => onChange(event.target.value.replace(/\n/g, ' '))}
+        onChange={(event) => {
+          const { currentTarget: field } = event
+          const { value: typed, selectionEnd: caret } = field
+          const line = typed.replace(/\r?\n|\r/g, ' ')
+          if (line !== typed) {
+            field.value = line
+            field.setSelectionRange(caret, caret)
+          }
+          onChange(line)
+        }}
+        onKeyDown={(event) => {
+          given.onKeyDown?.(event)
+          if (event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing)
+            return
+          event.preventDefault()
+          event.currentTarget.blur()
+        }}
         className={cn(
           '-mx-2 -my-1 w-[calc(100%+--spacing(4))] resize-none rounded-control bg-transparent px-2 py-1 caret-primary field-sizing-content pointer-coarse:min-h-11 placeholder:text-muted-foreground not-focus:hover:bg-muted/60',
           BARE[bare],
@@ -295,7 +312,6 @@ function TextBox({
               <InputGroupButton
                 size="icon"
                 aria-label={shown ? t('password.hide') : t('password.show')}
-                aria-pressed={shown}
                 onClick={() => setShown(!shown)}
               >
                 {shown ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
