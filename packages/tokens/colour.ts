@@ -6,7 +6,7 @@ const palette: Values = tokens.palette
 const day: Values = tokens.day
 const REFERENCE = /var\(--([\w-]+)\)/g
 
-export const THEMES = {
+const THEMES = {
   day,
   night: { ...day, ...tokens.night },
   highContrastDay: { ...day, ...tokens.contrast.day },
