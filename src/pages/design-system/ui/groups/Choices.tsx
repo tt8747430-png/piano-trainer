@@ -185,6 +185,17 @@ export function Choices() {
             />
           )}
         </Live>
+        <Live start={15} wide title={t('shows.typed')}>
+          {(value, set) => (
+            <Slider
+              label={t('words.margin')}
+              unit={t('words.mm')}
+              value={value}
+              max={50}
+              onChange={set}
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="Stepper">
         <Live start={4}>

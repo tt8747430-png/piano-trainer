@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { NumberField } from '@base-ui/react/number-field'
+import { useLocale } from './lib/use-locale'
 
 const LARGE_STEP = 10
 const WAITS_FOR_ENTER_OR_BLUR = new Set(['input-change', 'input-clear', 'input-paste'])
@@ -11,21 +12,24 @@ export function useTypedNumber({
   min,
   max,
   step = 1,
+  onlySteps = false,
   onChange,
 }: {
   value: number
   min: number
   max: number
   step?: number
+  onlySteps?: boolean
   onChange: (value: number) => void
 }) {
+  const locale = useLocale()
   const [shown, setShown] = useState<number | null>(value)
   const [was, setWas] = useState(value)
   if (was !== value) {
     setWas(value)
     setShown(value)
   }
-  const grain = Number.isInteger(step) ? 1 : step
+  const grain = !onlySteps && Number.isInteger(step) ? 1 : step
   const whole = (next: number) =>
     Number((Math.round(next / grain) * grain).toFixed(decimalsOf(grain)))
   const typed = useRef(false)
@@ -38,6 +42,8 @@ export function useTypedNumber({
   }
   const field: NumberField.Root.Props = {
     value: shown,
+    locale,
+    format: { useGrouping: false },
     min,
     max,
     step,
