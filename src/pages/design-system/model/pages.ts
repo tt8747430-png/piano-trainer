@@ -203,6 +203,22 @@ export const GROUPS = {
     'StatTile',
     'CardList',
   ],
+  blocks: [
+    'AppNav',
+    'ScoreBand',
+    'SheetMusic',
+    'PaletteSheet',
+    'NotesZone',
+    'NotationsZone',
+    'PropertiesPanel',
+    'ChordExplorer',
+    'IntervalExplorer',
+    'PracticeCalendar',
+    'SettingsList',
+    'WaitLine',
+    'TapPad',
+    'TimeLeft',
+  ],
   docs: ['CodeBlock', 'ExampleFrame', 'ControlRow', 'OptionPicker', 'SideNav', 'SearchTrigger'],
 } as const
 

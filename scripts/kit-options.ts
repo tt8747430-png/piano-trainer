@@ -21,6 +21,15 @@ const ENTRIES = {
   'music/score/index.ts': '@piano/ui/score',
   'music/index.ts': '@piano/ui/music',
 } as const
+const BLOCKS = [
+  'app-nav',
+  'explorer',
+  'player',
+  'practice-days',
+  'score-panels',
+  'score-view',
+  'settings-screen',
+].map((name) => `@/widgets/${name}`)
 const LONG = 90
 const PLAIN = new Set(['disabled', 'checked', 'pressed', 'placeholder'])
 const FORMAT =
@@ -28,10 +37,12 @@ const FORMAT =
 
 export function kitOptions(root: string): Record<string, KitPart> {
   const kit = `${root}packages/ui/src/`
+  const blockFile = (from: string) => `${from.replace('@/', `${root}src/`)}/index.ts`
   const entries = [
     `${kit}index.ts`,
     ...readdirSync(`${kit}primitives`).map((file) => `${kit}primitives/${file}`),
     ...Object.keys(ENTRIES).map((file) => kit + file),
+    ...BLOCKS.map(blockFile),
   ]
   const config: { config?: { compilerOptions?: object } } = ts.readConfigFile(
     `${root}tsconfig.app.json`,
@@ -43,7 +54,7 @@ export function kitOptions(root: string): Record<string, KitPart> {
   const ours = (symbol: ts.Symbol) =>
     symbol.declarations?.some(({ parent }) => {
       const { fileName } = parent.getSourceFile()
-      return fileName.startsWith(kit)
+      return fileName.startsWith(kit) || fileName.startsWith(`${root}src/widgets/`)
     }) ?? false
 
   function typeOf(symbol: ts.Symbol, at: ts.Node): string {
@@ -117,7 +128,10 @@ export function kitOptions(root: string): Record<string, KitPart> {
     })
   }
 
-  const froms = new Map(Object.entries(ENTRIES).map(([file, from]) => [kit + file, from]))
+  const froms = new Map<string, string>([
+    ...Object.entries(ENTRIES).map(([file, from]): [string, string] => [kit + file, from]),
+    ...BLOCKS.map((from): [string, string] => [blockFile(from), from]),
+  ])
   const fromOf = (file: string) => {
     const entry = froms.get(file)
     if (entry) return entry

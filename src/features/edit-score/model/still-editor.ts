@@ -1,12 +1,12 @@
-import type { ScoreEditorValue } from '../model/editor-context'
-import { TAKES_PAGE } from '../model/editor-takes'
-import type { EditorStore } from '../model/store'
+import type { ScoreEditorValue } from './editor-context'
+import { TAKES_PAGE } from './editor-takes'
+import type { EditorStore } from './store'
 
 const nothing = () => undefined
 
-export function editorValue(
+export function stillEditor(
   store: EditorStore,
-  view: Pick<ScoreEditorValue['view'], 'field' | 'openField'>,
+  view: Pick<ScoreEditorValue['view'], 'field' | 'openField'> = { field: null, openField: nothing },
 ): ScoreEditorValue {
   return {
     store,

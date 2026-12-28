@@ -98,6 +98,10 @@
     "signs": {
       "title": "Music signs",
       "lead": "Signs from the music font, and icons drawn for the app."
+    },
+    "blocks": {
+      "title": "Blocks of the app",
+      "lead": "Navigation, the Player and the score editor. They depend on the app’s own data, so they live in the app and not in the package."
     }
   },
   "about": {
@@ -305,7 +309,21 @@
     "BreathMarkIcon": "The icon for a breath mark.",
     "SoloIcon": "The icon for hearing one part alone.",
     "SelectionBarIcon": "The icon for the selection bar.",
-    "ViewIcon": "The icon for how the score is shown."
+    "ViewIcon": "The icon for how the score is shown.",
+    "AppNav": "The way between the parts of the app: a sidebar on a laptop, tabs on a phone.",
+    "ScoreBand": "The Player’s bar: tempo, transport, loop and metronome.",
+    "SheetMusic": "A score that follows the music, with a loop to drag.",
+    "PaletteSheet": "The editor’s notation, one kind at a time.",
+    "NotesZone": "Note values, accidentals and articulations for entering notes.",
+    "NotationsZone": "Clefs, keys, time signatures and other signs to place on the score.",
+    "PropertiesPanel": "Everything about the notes selected in the score.",
+    "ChordExplorer": "A chord on the staff and the keys, with its inversions and voicings.",
+    "IntervalExplorer": "Every interval from a root, to see and hear.",
+    "PracticeCalendar": "The days practised this month.",
+    "SettingsList": "The pages of Settings, with a search.",
+    "WaitLine": "Says which notes the Player is waiting for.",
+    "TapPad": "Tap the rhythm here.",
+    "TimeLeft": "The time left in a timed exercise."
   },
   "hands": {
     "both": "Both hands",

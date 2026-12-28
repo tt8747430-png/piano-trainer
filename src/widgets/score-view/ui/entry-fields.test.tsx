@@ -5,10 +5,10 @@ import { barsOf, readDraft } from '@/entities/piece'
 import {
   createEditorStore,
   ScoreEditorContext,
+  stillEditor,
   type SheetField,
   verseText,
 } from '@/features/edit-score'
-import { editorValue } from '@/features/edit-score/testing/editor-value'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { FieldDocked } from './field-docked'
@@ -29,7 +29,7 @@ const opened = async (field: SheetField) => {
     () => undefined,
   )
   store.dispatch({ type: 'place', tick: 0, layer: field.kind === 'chord' ? 'chords' : 'rh' })
-  const value = editorValue(store, { field, openField: () => undefined })
+  const value = stillEditor(store, { field, openField: () => undefined })
   const screen = await render(
     <ScoreEditorContext value={value}>
       <FieldDocked value>

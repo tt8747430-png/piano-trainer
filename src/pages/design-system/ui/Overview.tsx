@@ -39,6 +39,7 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   floating: ['FloatingPlayPiece'],
   pages: ['BackButton', 'PageName'],
   settings: ['GearButton'],
+  blocks: ['WaitLine'],
   docs: ['OptionPicker'],
 }
 

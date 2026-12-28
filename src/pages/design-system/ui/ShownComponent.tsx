@@ -1,6 +1,7 @@
 import { useMemo, type JSX } from 'react'
 import { groupOf, type ComponentName, type GroupId } from '../model/pages'
 import { Bars } from './groups/Bars'
+import { Blocks } from './groups/Blocks'
 import { Buttons } from './groups/Buttons'
 import { Choices } from './groups/Choices'
 import { Docs } from './groups/Docs'
@@ -44,6 +45,7 @@ const SPECIMENS: Readonly<Record<GroupId, () => JSX.Element>> = {
   floating: Floating,
   pages: Pages,
   settings: Settings,
+  blocks: Blocks,
   docs: Docs,
 }
 

@@ -1,3 +1,11 @@
+import { ScoreEditorContext } from '@/features/edit-score'
+import * as appNav from '@/widgets/app-nav'
+import * as explorer from '@/widgets/explorer'
+import * as player from '@/widgets/player'
+import * as practiceDays from '@/widgets/practice-days'
+import * as scorePanels from '@/widgets/score-panels'
+import * as scoreView from '@/widgets/score-view'
+import * as settingsScreen from '@/widgets/settings-screen'
 import * as kit from '@piano/ui'
 import * as button from '@piano/ui/primitives/button'
 import * as checkbox from '@piano/ui/primitives/checkbox'
@@ -45,6 +53,14 @@ const SOURCES = new Map<unknown, Source>(
     '@piano/ui/primitives/textarea': textarea,
     '@piano/ui/primitives/toggle': toggle,
     '@piano/ui': kit,
+    '@/widgets/app-nav': appNav,
+    '@/widgets/explorer': explorer,
+    '@/widgets/player': player,
+    '@/widgets/practice-days': practiceDays,
+    '@/widgets/score-panels': scorePanels,
+    '@/widgets/score-view': scoreView,
+    '@/widgets/settings-screen': settingsScreen,
+    '@/features/edit-score': { ScoreEditorContext },
   }).flatMap(([from, module]) =>
     Object.entries(module).map(([name, value]): [unknown, Source] => [value, { name, from }]),
   ),

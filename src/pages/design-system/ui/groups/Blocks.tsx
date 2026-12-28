@@ -1,0 +1,208 @@
+import type { ComponentProps } from 'react'
+import { useTranslation } from 'react-i18next'
+import { note, noteParam } from '@piano/music'
+import { catalogPatterns } from '@/entities/pattern'
+import { arrangePiece, ownChoice, readDraft, type ChartPiece } from '@/entities/piece'
+import { createEditorStore, ScoreEditorContext, stillEditor } from '@/features/edit-score'
+import { AppNav } from '@/widgets/app-nav'
+import {
+  ChordExplorer,
+  IntervalExplorer,
+  type ChordView,
+  type IntervalView,
+} from '@/widgets/explorer'
+import { ScoreBand, TapPad, TimeLeft, WaitLine } from '@/widgets/player'
+import { PracticeCalendar } from '@/widgets/practice-days'
+import { NotationsZone, NotesZone, PaletteSheet, PropertiesPanel } from '@/widgets/score-panels'
+import { SheetMusic } from '@/widgets/score-view'
+import { SettingsList } from '@/widgets/settings-screen'
+import { written } from '../../model/code-of'
+import { Live, Show, Specimen } from '../Specimen'
+
+const nothing = () => undefined
+const MUSIC = {
+  key: 'C',
+  meter: '4/4',
+  tempo: 80,
+  pattern: 'r1',
+  lines: ['{verse} C G'],
+  hands: { rh: 'E5/1 E5/1 F5/1 G5/1 | G5/1 F5/1 E5/1 D5/1', lh: 'C3/4 | G2/4' },
+} as const
+const SONG: ChartPiece = { id: 'example', kind: 'song', title: '', ...MUSIC }
+const PERFORMANCE = written(arrangePiece(SONG, ownChoice(SONG), catalogPatterns), 'performance')
+const CHORD: ChordView = {
+  root: noteParam(note('C')),
+  triad: 'maj',
+  size: 7,
+  seventh: 'major',
+  colour: '',
+  voicing: 'close',
+  inversion: 0,
+  hands: 'rh',
+}
+const INTERVAL: IntervalView = { root: noteParam(note('C')), way: 'up', iv: 'P5' }
+type Keys = ComponentProps<typeof ScoreBand>['keysShown']
+type Popped = ComponentProps<typeof ScoreBand>['popped']
+const BAND: {
+  playing: boolean
+  speed: number
+  click: boolean
+  loop: boolean
+  keys: Keys
+  popped: Popped
+} = { playing: false, speed: 1, click: false, loop: false, keys: 'off', popped: null }
+const WAITS = { kind: 'play', notes: [[note('C'), note('E'), note('G')]] } as const
+const VERDICTS = ['onTime', 'early', 'late'] as const
+
+const STORE = createEditorStore(readDraft(MUSIC), nothing)
+STORE.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+const EDITOR = written(stillEditor(STORE), 'editor')
+
+export function Blocks() {
+  const { t } = useTranslation('design')
+  return (
+    <>
+      <Specimen name="AppNav">
+        <Show wide>
+          <div className="relative h-140 overflow-clip contain-layout">
+            <AppNav keep />
+          </div>
+        </Show>
+      </Specimen>
+      <Specimen name="ScoreBand">
+        <Live start={BAND} wide>
+          {(now, set) => (
+            <ScoreBand
+              title={t('words.song')}
+              acts={[]}
+              playback={{
+                playing: now.playing,
+                resumes: true,
+                onStart: () => set({ ...now, playing: false }),
+                onPlay: () => set({ ...now, playing: !now.playing }),
+                speed: now.speed,
+                onSpeed: (speed) => set({ ...now, speed }),
+                click: now.click,
+                onClick: (click) => set({ ...now, click }),
+                loop: now.loop,
+                loopLabel: t('words.loop'),
+                onLoop: () => set({ ...now, loop: !now.loop }),
+              }}
+              mode="practice"
+              onPractice={nothing}
+              keysShown={now.keys}
+              onKeysShown={(keys) => set({ ...now, keys })}
+              popped={now.popped}
+              onPopped={(popped) => set({ ...now, popped })}
+            />
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="SheetMusic">
+        <Live start={0} wide>
+          {(current, set) => (
+            <div className="relative h-80">
+              <SheetMusic
+                title={t('words.song')}
+                performance={PERFORMANCE}
+                headings={[]}
+                current={current}
+                loop={null}
+                fingers={false}
+                names={false}
+                positions={false}
+                muted={undefined}
+                onJump={set}
+                onLoopChange={nothing}
+              />
+            </div>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="PaletteSheet">
+        <Live start={false} wide>
+          {(folded, set) => (
+            <ScoreEditorContext value={EDITOR}>
+              <div className="flex h-120 flex-col">
+                <PaletteSheet docked folded={folded} onFold={set} />
+              </div>
+            </ScoreEditorContext>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="NotesZone">
+        <Show wide>
+          <ScoreEditorContext value={EDITOR}>
+            <div className="flex h-140">
+              <NotesZone />
+            </div>
+          </ScoreEditorContext>
+        </Show>
+      </Specimen>
+      <Specimen name="NotationsZone">
+        <Live start wide>
+          {(open: boolean, set) => (
+            <ScoreEditorContext value={EDITOR}>
+              <div className="flex h-140 justify-end">
+                <NotationsZone open={open} onOpen={set} />
+              </div>
+            </ScoreEditorContext>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="PropertiesPanel">
+        <Show wide>
+          <ScoreEditorContext value={EDITOR}>
+            <div className="mx-auto h-140 max-w-sm overflow-y-auto">
+              <PropertiesPanel />
+            </div>
+          </ScoreEditorContext>
+        </Show>
+      </Specimen>
+      <Specimen name="ChordExplorer">
+        <Live start={CHORD} wide>
+          {(chord, set) => <ChordExplorer chord={chord} onChange={set} />}
+        </Live>
+      </Specimen>
+      <Specimen name="IntervalExplorer">
+        <Live start={INTERVAL} wide>
+          {(view, set) => (
+            <IntervalExplorer view={view} onChange={(change) => set({ ...view, ...change })} />
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="PracticeCalendar">
+        <Show wide>
+          <PracticeCalendar title={t('words.practice')} />
+        </Show>
+      </Specimen>
+      <Specimen name="SettingsList">
+        <Show wide>
+          <SettingsList />
+        </Show>
+      </Specimen>
+      <Specimen name="WaitLine">
+        <Show>
+          <WaitLine feedback={WAITS} />
+        </Show>
+      </Specimen>
+      <Specimen name="TapPad">
+        <Live start={0} wide>
+          {(taps, set) => (
+            <TapPad
+              height={160}
+              verdict={taps === 0 ? null : (VERDICTS[taps % VERDICTS.length] ?? null)}
+              keysHint
+              onTap={() => set(taps + 1)}
+            />
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="TimeLeft">
+        <Show>
+          <TimeLeft seconds={60} running />
+        </Show>
+      </Specimen>
+    </>
+  )
+}
