@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [met-follow] accompaniment that follows the player's tempo; agents E, F and review 3 running
-- Reached: piano merged; next the following transport
+- Item: [review-3] fixes
+- Reached: Follow me built; review 3's findings split
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (65%); Make one score and one written music (95%); Make one picker, one palette, one menu (80%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (80%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (65%); Run five code reviews and fix the findings (0%)
+- Steps: Remove useless parts and leftovers (65%); Make one score and one written music (95%); Make one picker, one palette, one menu (80%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (80%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (8%)
 
 ## The owner's asks, verbatim (open)
 
@@ -181,13 +181,16 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-all] Merges found in the count of every component (133 with a page): SongPlayerBar + PhoneSongPlayerBar + PlayerTitle + PlayerTransport into PlayerBar; LazyScoreView into ScoreView; PhoneScorePaper into ScorePaper; RunResults + RunLegend into RunSummary; KeysChecklist into KeyPicker; ActionSearch into SearchWindow; ColourChoice into Choice; PageFailure into StatusMessage; TempoForm + TempoStepper + TempoPopover into one; ControlRow into Field; NoteProgress into LessonRow
 - [ ] [review-1] Code review: `packages/ui`, the general parts (buttons, fields, menus, dialogs, panels); then fix what is real. All five start once agents D, E and F are merged
 - [ ] [review-2] Code review: `packages/ui` music parts and the engraved score; then fix
-- [ ] [review-3] Code review: `packages/music` and `packages/tokens`; then fix
+- [ ] [review-3-notation] Fixes from `.claude/loop/review-music.md`: 2 to 8, notation's duplicates, regexes over written XML, notation content to data, their tests
+- [ ] [review-3-theory] Fixes from the same file: 1, 9 to 19, theory's and arrangement's duplicates and unused exports, the snapshot file replaced by tables, the empty test file, their tests
+- [ ] [review-3-tokens] Fixes from the same file: high-contrast button edge, `play-foreground`, window sizes, unread palette steps, success on muted-strong
+- [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release
+- [ ] [follow-more] Follow me: clicks and count-in, tried with a real keyboard, on the phone, with a loop, in an exercise's run and with the microphone
 - [ ] [review-4] Code review: the app's own components (widgets, features, pages); then fix
 - [ ] [review-5] Code review: the whole design system: its site, names, options, duplicates, leftovers; then fix
 - [ ] [review-fixes] Every real finding of the five reviews refactored properly. Uses, risk and size are no reason to leave one. Left only if shown to be wrong, with the proof; a fix that would take a feature away is asked first
 - [ ] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
-- [ ] [met-follow] An accompaniment that follows the player's tempo (large, last)
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
       Found by the audit (each line checked in the code before it is changed):
   - Meaning inside a general part: left: ActionMenu `button="create"`, Row `plays`
