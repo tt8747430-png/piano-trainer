@@ -13,16 +13,46 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { Button } from './Button'
+import { PAINT } from './paint'
 
 const LOOKS = {
-  empty: { icon: Inbox, tile: 'bg-tint-yellow text-tint-yellow-text' },
-  'no-match': { icon: SearchX, tile: 'bg-tint-violet text-tint-violet-text' },
-  loading: { icon: LoaderCircle, tile: 'bg-tint-sky text-tint-sky-text' },
-  offline: { icon: WifiOff, tile: 'bg-tint-orange text-tint-orange-text' },
-  failed: { icon: CircleAlert, tile: 'bg-destructive-soft text-destructive-text' },
-  missing: { icon: Unlink, tile: 'bg-tint-violet text-tint-violet-text' },
-  locked: { icon: Pencil, tile: 'bg-tint-sky text-tint-sky-text' },
+  empty: { icon: Inbox, key: PAINT.yellow.full },
+  'no-match': { icon: SearchX, key: PAINT.lilac.full },
+  loading: { icon: LoaderCircle, key: PAINT.sky.full },
+  offline: { icon: WifiOff, key: PAINT.sand.full },
+  failed: { icon: CircleAlert, key: 'bg-destructive text-destructive-foreground' },
+  missing: { icon: Unlink, key: PAINT.lilac.full },
+  locked: { icon: Pencil, key: PAINT.sky.full },
 } as const
+
+const WHITE_KEY = 'h-full flex-1 rounded-b-inner bg-key-white'
+const BLACK_KEY = 'absolute top-0 h-[54%] w-[19%] -translate-x-1/2 rounded-b-inner bg-ink'
+
+function StatusKeys({ look, children }: { look: string; children: ReactNode }) {
+  return (
+    <span
+      aria-hidden
+      className="block w-36 overflow-hidden rounded-control border border-ink bg-ink landscape-phone:row-span-3"
+    >
+      <span className="key-felt block" />
+      <span className="relative flex h-24 gap-px">
+        <span className={WHITE_KEY} />
+        <span
+          className={cn(
+            WHITE_KEY,
+            'grid translate-y-0.5 place-items-end justify-center pb-3 text-ink',
+            look,
+          )}
+        >
+          {children}
+        </span>
+        <span className={WHITE_KEY} />
+        <span className={cn(BLACK_KEY, 'left-1/3')} />
+        <span className={cn(BLACK_KEY, 'left-2/3')} />
+      </span>
+    </span>
+  )
+}
 
 type Said =
   | { readonly kind?: 'empty' | 'no-match' | 'missing' | 'locked'; readonly title: string }
@@ -57,16 +87,10 @@ export function StatusMessage({
       data-kind={kind}
       className="flex flex-col items-center gap-2 px-4 py-12 text-center landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:items-start landscape-phone:gap-x-4 landscape-phone:py-6 landscape-phone:text-start"
     >
-      <span
-        aria-hidden
-        className={cn(
-          'grid size-18 place-items-center rounded-card landscape-phone:row-span-3',
-          LOOKS[kind].tile,
-        )}
-      >
-        <Icon className={cn('size-7', kind === 'loading' && 'motion-safe:animate-spin')} />
-      </span>
-      <p role="status" className="mt-1 text-lg font-semibold text-balance wrap-break-word">
+      <StatusKeys look={LOOKS[kind].key}>
+        <Icon className={cn('size-6', kind === 'loading' && 'motion-safe:animate-spin')} />
+      </StatusKeys>
+      <p role="status" className="mt-3 text-lg font-semibold text-balance wrap-break-word">
         {title ?? words}
       </p>
       {line ? (
