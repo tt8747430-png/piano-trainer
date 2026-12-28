@@ -101,11 +101,21 @@ function printedAbove(parts: SymbolParts, print: ChordPrint): SymbolParts {
 const NUMERAL_ROOT = /^[♭♯]?(?:VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)/
 const NUMERAL_BASS = /\/(?=[♭♯]?[IViv]|[357]$)/
 
+const NASHVILLE_ROOT = /^[♭♯]{0,2}[1-7]/
+const NASHVILLE_BASS = /\/(?=[♭♯]{0,2}[1-7])/
+
+const rootAndBass = (printed: string): { root: string; bassFrom: RegExp } => {
+  const numeral = NUMERAL_ROOT.exec(printed)?.[0]
+  if (numeral) return { root: numeral, bassFrom: NUMERAL_BASS }
+  const number = NASHVILLE_ROOT.exec(printed)?.[0]
+  if (number) return { root: number, bassFrom: NASHVILLE_BASS }
+  return { root: /^[A-G][♯♭𝄪𝄫]*/u.exec(printed)?.[0] ?? '', bassFrom: /\/(?=[A-G])/ }
+}
+
 export function symbolParts(symbol: string): SymbolParts {
   const printed = printedSymbol(symbol)
-  const numeral = NUMERAL_ROOT.exec(printed)?.[0]
-  const [chord = '', bass = ''] = printed.split(numeral ? NUMERAL_BASS : /\/(?=[A-G])/)
-  const root = numeral ?? /^[A-G][♯♭𝄪𝄫]*/u.exec(chord)?.[0] ?? ''
+  const { root, bassFrom } = rootAndBass(printed)
+  const [chord = '', bass = ''] = printed.split(bassFrom)
   const quality = chord.slice(root.length)
   const [, letters = '', raised = ''] = /^([a-zA-Z°ø+]*?)((?:[♯♭]?\d|\(|sus|add|alt).*)?$/u.exec(
     quality,
