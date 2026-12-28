@@ -4,14 +4,16 @@ import {
   RailButton,
   RailPanel,
   RailPanelWindow,
-  type PanelMode,
+  usePanelHidden,
   type PanelWindow,
   type SearchedAction,
   Group,
 } from '@piano/ui'
 import { ViewIcon } from '@piano/ui/music'
-import { useMemo, useState } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useMemo } from 'react'
+import { useStore } from 'zustand'
+import { selectPanelWindow } from '@/entities/views'
+import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import {
   Clipboard,
   Copy,
@@ -85,7 +87,7 @@ const RAIL_EDITS = [
   { command: 'score/paste', icon: Clipboard },
 ] as const satisfies readonly { command: CommandId; icon: LucideIcon }[]
 
-const FLOAT_AT = { right: 32, top: 152 }
+const DOCKED = { mode: 'left', at: { right: 32, top: 152 } } as const
 
 export function EditorRail({
   piece,
@@ -104,8 +106,10 @@ export function EditorRail({
   const recording = takes.stage !== 'idle'
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const toggle = (place: Exclude<EditorPanel, 'none'>) => onPanel(panel === place ? 'none' : place)
+  const [, setNotesHidden] = usePanelHidden('notes')
   useSectionKeys((category) => {
     if (isNotationCategory(category)) return onNotations()
+    setNotesHidden(false)
     requestAnimationFrame(() =>
       elementIn(
         document,
@@ -139,18 +143,18 @@ export function EditorRail({
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },
   ]
   const fold = () => onPanel('none')
-  const [mode, setMode] = useState<PanelMode>('left')
-  const [at, setAt] = useState(FLOAT_AT)
+  const { views } = useRouter().options.context
+  const place = useStore(views, selectPanelWindow) ?? DOCKED
   const win: PanelWindow = {
-    mode,
-    at,
-    onMode: setMode,
-    onMove: setAt,
+    ...place,
+    onMode: (mode) => views.setState({ panelWindow: { ...place, mode } }),
+    onMove: (at) => views.setState({ panelWindow: { ...place, at } }),
   }
   return (
     <>
       <Rail
-        label={t('common:panels')}
+        id="score-settings"
+        label={t('editor:panels.score-settings')}
         value={panel === 'none' ? null : panel}
         search={{ actions: acts, onShortcuts: openShortcuts, slash: false }}
         panel={

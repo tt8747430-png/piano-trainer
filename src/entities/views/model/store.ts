@@ -1,15 +1,18 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { VIEWS_STEPS } from './steps'
+import { panelWindowOf, type PanelWindow } from './panels'
 import { latestViews, viewOf, type RememberedView, type Views } from './view'
 
 export const VIEWS_STORAGE_KEY = 'pt-views'
-export const VIEWS_VERSION = 5
+export const VIEWS_VERSION = 6
 
 export interface ViewsState {
   readonly views: Views
   readonly searchRecent: readonly string[]
   readonly panelSizes: Readonly<Record<string, number>>
+  readonly hiddenPanels: readonly string[]
+  readonly panelWindow: PanelWindow | null
 }
 
 export const MOST_RECENT_SEARCHES = 8
@@ -21,7 +24,7 @@ export const createViewsStore = (saving: SavingOptions = {}): ViewsStore =>
     {
       key: VIEWS_STORAGE_KEY,
       version: VIEWS_VERSION,
-      initial: { views: {}, searchRecent: [], panelSizes: {} },
+      initial: { views: {}, searchRecent: [], panelSizes: {}, hiddenPanels: [], panelWindow: null },
       read: sanitize,
       steps: VIEWS_STEPS,
       recover: { discardedBelow: 2, merge: mergeViews },
@@ -40,11 +43,19 @@ function mergeViews(recovered: ViewsState, current: ViewsState): ViewsState {
       MOST_RECENT_SEARCHES,
     ),
     panelSizes: { ...recovered.panelSizes, ...current.panelSizes },
+    hiddenPanels: current.hiddenPanels,
+    panelWindow: current.panelWindow ?? recovered.panelWindow,
   }
 }
 
 function sanitize(persisted: unknown): ViewsState {
-  const { views: saved, searchRecent, panelSizes } = savedObject<ViewsState>(persisted)
+  const {
+    views: saved,
+    searchRecent,
+    panelSizes,
+    hiddenPanels,
+    panelWindow,
+  } = savedObject<ViewsState>(persisted)
   return {
     views: latestViews(
       Object.entries(isRecord(saved) ? saved : {}).flatMap(
@@ -62,5 +73,9 @@ function sanitize(persisted: unknown): ViewsState {
         (entry): entry is [string, number] => Number.isFinite(entry[1]),
       ),
     ),
+    hiddenPanels: Array.isArray(hiddenPanels)
+      ? hiddenPanels.filter((panel): panel is string => typeof panel === 'string')
+      : [],
+    panelWindow: panelWindowOf(panelWindow),
   }
 }

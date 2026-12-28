@@ -858,3 +858,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [fc-button] Button is a label, an icon and an action: `leaves` and `drags` go; every other option of Button judged the same way (2026-12-28)
 - [x] [fc-panels] Proper resizable panels, after research (W3C window splitter, shadcn Resizable, VS Code, Dorico): one component for every side panel, the sidebar and the editor's keyboard; drag, arrow keys, double-click to reset, folds when dragged small, remembers its size. Takes the place of "panels have one size" (2026-12-28)
 - [x] (2026-12-28) [dotted-length] The dotted button in Lengths: what a click does is seen at once, and its corner mark opens its choices by a plain click; the same for every button with that mark (grace note)
+- [x] [panels-minimize] Every side panel and the rails can be minimised and brought back by a button that is seen; what is shown and where is the learner's choice, and it is remembered (2026-12-28)

@@ -140,6 +140,7 @@ function Places() {
   ] as const
   return (
     <Rail
+      id="test-rail"
       label="Places"
       value={place}
       panel={

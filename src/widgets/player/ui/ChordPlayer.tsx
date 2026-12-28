@@ -884,6 +884,7 @@ export function ChordPlayer({
         <HiddenTitle title={name} />
         {laptop ? (
           <Rail
+            id="chord-player-panels"
             label={t('common:panels')}
             value={panel === 'none' ? null : panel}
             panel={

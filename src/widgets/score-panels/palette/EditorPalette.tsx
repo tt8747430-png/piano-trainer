@@ -2,7 +2,7 @@ import { signatureKey } from '@piano/music'
 import { MusicSign } from '@piano/ui/music'
 import { COARSE_REACH } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
-import { History, Keyboard, Palette, MessageSquare } from 'lucide-react'
+import { History, Keyboard, Palette, PanelRightClose, MessageSquare } from 'lucide-react'
 import { GroupsHeaded } from '@piano/ui/music'
 import {
   type SheetField,
@@ -40,6 +40,8 @@ import {
   Toolbar,
   ToolSeparator,
   PanelEdge,
+  HiddenPanel,
+  usePanelHidden,
 } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
@@ -696,6 +698,16 @@ export function NotationsZone({
     categoryWait(category, state.layer, chosenNotes(state).length > 0),
   )
   const title = t(`palette.category.${category}`)
+  const [hidden, setHidden] = usePanelHidden('notations')
+  if (hidden)
+    return (
+      <HiddenPanel
+        name={t('panels.notations')}
+        tip={t('common:showPanel', { panel: t('panels.notations') })}
+        side="right"
+        onShow={() => setHidden(false)}
+      />
+    )
   return (
     <Tabs.Root value={open ? category : null} orientation="vertical" className="contents">
       {open ? (
@@ -845,6 +857,15 @@ export function NotationsZone({
             </Tabs.List>
           )}
         </fieldset>
+        <button
+          type="button"
+          title={t('common:hideNamed', { panel: t('panels.notations') })}
+          onClick={() => setHidden(true)}
+          className={cn(ZONE_KEY, 'line-t')}
+        >
+          <PanelRightClose aria-hidden className="size-5.5" />
+          <span className={ZONE_NAME}>{t('common:hidePanel')}</span>
+        </button>
       </div>
     </Tabs.Root>
   )

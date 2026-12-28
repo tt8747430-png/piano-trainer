@@ -10,7 +10,7 @@ import {
 } from '@piano/ui/music'
 import { SlidersHorizontal } from 'lucide-react'
 import { useSearch } from '@tanstack/react-router'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { use, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   selectPaletteFolded,
@@ -34,7 +34,15 @@ import {
   useElementSize,
 } from '@piano/ui/lib'
 import { useEdgeScroll, useKeyboardHeight, useKeyboardTop, useSetSearch } from '@/shared/lib'
-import { AREA_HOOK, Sheet, SheetContent, Toolbar, ToolSeparator, ToolButton } from '@piano/ui'
+import {
+  AREA_HOOK,
+  PanelMemoryContext,
+  Sheet,
+  SheetContent,
+  Toolbar,
+  ToolSeparator,
+  ToolButton,
+} from '@piano/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
 import {
@@ -147,9 +155,14 @@ function EditorScreen({
   const setSearch = useSetSearch<EditSearch>()
   const railPanel: RailPlace = shownPanel ?? 'none'
   const rail = laptop && !done
-  const [notationsOpen, setNotationsOpen] = useState(roomy || (twoPanels && !shownPanel))
+  const { hidden, hide } = use(PanelMemoryContext)
+  const [notationsOpen, setNotationsOpen] = useState(
+    (roomy || (twoPanels && !shownPanel)) && !hidden.includes('notation-signs'),
+  )
   const openNotations = (open: boolean) => {
     setNotationsOpen(open)
+    hide(['notation-signs'], !open)
+    if (open) hide(['notations'], false)
     if (open && !roomy) setSearch({ panel: undefined })
   }
   const [exporting, setExporting] = useState(false)

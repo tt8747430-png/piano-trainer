@@ -139,6 +139,8 @@
   "floatPanel": "Плавающее окно",
   "maximisePanel": "Развернуть",
   "hidePanel": "Скрыть",
+  "showPanel": "Показать: {{panel}}",
+  "hideNamed": "Скрыть: {{panel}}",
   "done": "Готово",
   "notifications": "Уведомления",
   "notice": {

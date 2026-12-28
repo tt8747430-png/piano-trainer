@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createViewsStore, VIEWS_STORAGE_KEY, VIEWS_VERSION } from './store'
-import { panelSizesKept, personalIdsPerKind, playlistPathsMoved, practicePathsMoved } from './steps'
+import { withHidden } from './panels'
+import {
+  panelSizesKept,
+  panelsHiddenKept,
+  personalIdsPerKind,
+  playlistPathsMoved,
+  practicePathsMoved,
+} from './steps'
 
 const opened = (storage: Storage) => createViewsStore({ storage, otherTabs: new EventTarget() })
 
@@ -61,7 +68,13 @@ describe('the views store’s steps', () => {
     expect(storage.getItem(`${VIEWS_STORAGE_KEY}.v1.recovered`)).toBe(discarded)
 
     store.setState({ views: {}, searchRecent: [] })
-    expect(opened(storage).getState()).toEqual({ views: {}, searchRecent: [], panelSizes: {} })
+    expect(opened(storage).getState()).toEqual({
+      views: {},
+      searchRecent: [],
+      panelSizes: {},
+      hiddenPanels: [],
+      panelWindow: null,
+    })
   })
 
   it('renames the learner’s own items in each path and in the pattern and course of a view', () => {
@@ -138,4 +151,26 @@ it('carries a save from before panels kept their size, and reads only real sizes
   })
   const kept = savedAt(5, { views: {}, searchRecent: [], panelSizes: { rail: 420, foot: 'big' } })
   expect(opened(kept).getState().panelSizes).toEqual({ rail: 420 })
+})
+
+it('carries a save from before panels could be hidden, and reads only a real place', () => {
+  expect(panelsHiddenKept({ views: {}, panelSizes: { rail: 420 } })).toEqual({
+    views: {},
+    panelSizes: { rail: 420 },
+    hiddenPanels: [],
+    panelWindow: null,
+  })
+  const at = { right: 40, top: 160 }
+  const read = (hiddenPanels: unknown, panelWindow: unknown) => {
+    const state = opened(savedAt(6, { hiddenPanels, panelWindow })).getState()
+    return [state.hiddenPanels, state.panelWindow]
+  }
+  expect(read(['notes', 3], { mode: 'float', at })).toEqual([['notes'], { mode: 'float', at }])
+  expect(read('notes', { mode: 'sideways', at })).toEqual([[], null])
+  expect(read([], { mode: 'float', at: { right: 'far' } })).toEqual([[], null])
+})
+
+it('hides and shows panels without naming one twice', () => {
+  expect(withHidden(['notes'], ['notes', 'keys'], true)).toEqual(['notes', 'keys'])
+  expect(withHidden(['notes', 'keys'], ['notes'], false)).toEqual(['keys'])
 })

@@ -3,13 +3,13 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
 import { PanelEdge } from './PanelEdge'
-import { PanelSizesContext } from './panel-sizes'
+import { PanelMemoryContext } from './panel-memory'
 
 const open = async (side: 'left' | 'right' | 'top', kept?: number) => {
   const remember = vi.fn()
   const onFold = vi.fn()
   await render(
-    <PanelSizesContext value={{ sizeOf: () => kept, remember }}>
+    <PanelMemoryContext value={{ hidden: [], hide: () => undefined, sizeOf: () => kept, remember }}>
       <div style={{ position: 'fixed', inset: 200 }}>
         <PanelEdge
           panel="test"
@@ -21,7 +21,7 @@ const open = async (side: 'left' | 'right' | 'top', kept?: number) => {
           onFold={onFold}
         />
       </div>
-    </PanelSizesContext>,
+    </PanelMemoryContext>,
   )
   const edge = page.getByRole('separator', { name: 'Panel size' })
   const drag = (x: number, y = 0) => {

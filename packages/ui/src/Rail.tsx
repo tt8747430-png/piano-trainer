@@ -1,8 +1,11 @@
 import { useWayBack, type WayBack } from './use-way-back'
-import { EllipsisVertical, X } from 'lucide-react'
+import { EllipsisVertical, PanelLeftClose, X } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
 import { createContext, use, type ComponentProps, type PointerEvent, type ReactNode } from 'react'
 import { PanelEdge } from './PanelEdge'
+import { HiddenPanel } from './HiddenPanel'
+import { usePanelHidden } from './panel-memory'
+import { RailButton } from './RailButton'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { followPointer } from './lib/follow-pointer'
@@ -19,21 +22,37 @@ import {
 import { PANEL_MODES, RailPanelWindow, type PanelMode, type PanelWindow } from './rail-panel'
 
 export function Rail({
+  id,
   label,
   value,
   children,
   search,
   panel,
 }: {
+  id: string
   label: string
   value: string | null
   children: ReactNode
   search?: RailSearch
   panel?: ReactNode
 }) {
+  const { t } = useTranslation('common')
+  const [hidden, setHidden] = usePanelHidden(id)
   return (
     <Tabs.Root value={value} orientation="vertical" className="contents">
-      <nav aria-label={label} className="flex w-rail shrink-0 flex-col gap-1 py-2 line-e">
+      {hidden ? (
+        <HiddenPanel
+          name={label}
+          tip={t('showPanel', { panel: label })}
+          side="left"
+          onShow={() => setHidden(false)}
+        />
+      ) : null}
+      <nav
+        aria-label={label}
+        hidden={hidden}
+        className="flex w-rail shrink-0 flex-col gap-1 py-2 line-e"
+      >
         <Tabs.List
           aria-label={label}
           className="flex min-h-0 flex-col gap-1 overflow-y-auto scrollbar-none"
@@ -42,6 +61,12 @@ export function Rail({
         </Tabs.List>
         <span className="flex-1" />
         {search ? <RailActions {...search} /> : null}
+        <RailButton
+          label={t('hidePanel')}
+          icon={PanelLeftClose}
+          tip={t('hideNamed', { panel: label })}
+          onClick={() => setHidden(true)}
+        />
       </nav>
       <RailOpen value={value}>{panel}</RailOpen>
     </Tabs.Root>

@@ -131,6 +131,8 @@
   "floatPanel": "Float",
   "maximisePanel": "Maximise",
   "hidePanel": "Hide",
+  "showPanel": "Show {{panel}}",
+  "hideNamed": "Hide {{panel}}",
   "done": "Done",
   "picker": {
     "selectAll": "Select all",

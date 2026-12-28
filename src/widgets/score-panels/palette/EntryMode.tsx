@@ -103,7 +103,7 @@ function EntryOptions() {
     <Popover>
       <PopoverTrigger
         className={cn(
-          'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-control px-2 text-start text-sm font-medium hover:bg-muted',
+          'flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-control px-2 text-start text-sm font-medium hover:bg-muted',
           first && 'text-link',
         )}
       >
@@ -150,7 +150,7 @@ function EntryOptions() {
   )
 }
 
-export function EntryMode() {
+export function EntryMode({ hide }: { hide: ReactNode }) {
   const { t } = useTranslation('editor')
   return (
     <div className="flex flex-col gap-1">
@@ -165,7 +165,10 @@ export function EntryMode() {
           </svg>
         </ModeKey>
       </div>
-      <EntryOptions />
+      <div className="flex items-center">
+        <EntryOptions />
+        {hide}
+      </div>
     </div>
   )
 }

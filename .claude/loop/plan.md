@@ -12,7 +12,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Item: [metronaut] The next line shown before the page turns
 - Reached: page turn built after Metronaut's video, next: try in Chrome, phone, commit
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (85%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (85%); Refactor search, focus mode, properties (10%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -175,13 +175,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
 - [ ] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers
 - [ ] [props-rail] Properties: its look, and its place among the other choices of the rail; research Dorico, MuseScore, Figma first
-- [ ] [panels-minimize] Every side panel and the rails can be minimised and brought back by a button that is seen; what is shown and where is the learner's choice, and it is remembered
 - [ ] [metronaut] Metronaut's score features researched (preview of the next part first), written into example-data/research, and the good ones queued one by one
   - Built 2026-12-28: the next line shown at the top before the page turns (Player, laptop and phone; exercises).
   - Left: the same in the editor's playback; a sideways phone that holds one line; a choice between turning and
     scrolling; then compare the rest (visual count-in, early/late colours, practice zones, cursor by beats)
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
-  Found by the audit (each line checked in the code before it is changed):
+      Found by the audit (each line checked in the code before it is changed):
   - Meaning inside a general part: left: ActionMenu `button="create"`, Row `plays`
   - The place a button stands in overrides the caller's `tone` (ButtonPlaceContext): an explicit tone wins
   - Options that work only together: PlayableScore `fingers`/`names`/`positions`; EditActions `inBar`/`layout` with `phone`; ToolPage `start` with `column`; Piano `within`/`screen`/`least`; Field `bare` ignores `info`/`note`/`error`; Picker's open looks ignore `trigger`
@@ -192,9 +191,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   - Classes that fight Button (a compact and a stacked size are missing): IntervalTiles, NextChordSheet, ChordBuilder, ChordDialog, SheetSection, ArrangerStrip, TrainerBoard
   - Not taken from the audit: splitting SongPlayerBar, Group, Picker, Piano into more components: the owner wants fewer parts, so those get better options instead
 - [ ] [fc-review] Code review of all of packages/ui: bugs, React mistakes, dead code, old names, compatibility code, unused exports; each finding checked, then fixed
-  Found by the review of the music parts (each checked in the code before it is fixed):
+      Found by the review of the music parts (each checked in the code before it is fixed):
   - Bugs: fixed and tested on 2026-12-28
-  Found by the review of the general parts (each checked in the code before it is fixed):
+    Found by the review of the general parts (each checked in the code before it is fixed):
   - Bugs: fixed and tested on 2026-12-28
   - Files: regionOf repeats scrollerOf
 - [ ] [fc-bars] One bar with options, (ActionBar, PlayerTransport, PlayerTitle, PlayBar are gone, 2026-12-28); left: the Ribbon laid out anew

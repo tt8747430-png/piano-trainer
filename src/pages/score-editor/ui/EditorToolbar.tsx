@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
 import { NoteInputKeys } from '@/widgets/score-panels'
+import { PanelsMenu } from './PanelsMenu'
 import { EditActions } from '@/features/edit-score'
 
 export function EditorToolbar({
@@ -96,15 +97,19 @@ export function EditorToolbar({
         </ToolButton>
       ) : null}
       <ToolSeparator />
-      <ToolButton
-        label={t('common:pianoKeys')}
-        tip={t('common:pianoKeys')}
-        tipSide="bottom"
-        pressed={!folded}
-        onClick={() => fold(!folded)}
-      >
-        <KeysIcon aria-hidden />
-      </ToolButton>
+      {notes ? (
+        <ToolButton
+          label={t('common:pianoKeys')}
+          tip={t('common:pianoKeys')}
+          tipSide="bottom"
+          pressed={!folded}
+          onClick={() => fold(!folded)}
+        >
+          <KeysIcon aria-hidden />
+        </ToolButton>
+      ) : (
+        <PanelsMenu />
+      )}
       <ToolSeparator />
       {onExport ? act(t('songs:export.title'), <Download aria-hidden />, onExport) : null}
       {act(t('player:print'), <Printer aria-hidden />, onPrint, [mod, 'P'])}

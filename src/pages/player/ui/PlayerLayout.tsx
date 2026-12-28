@@ -562,6 +562,7 @@ export function PlayerLayout({
       <ModePanel mode="practice" className="flex min-h-0 flex-1">
         {laptop ? (
           <Rail
+            id="player-panels"
             label={t('common:panels')}
             value={panel === 'none' ? null : panel}
             search={{ actions: acts, onShortcuts: openShortcuts }}

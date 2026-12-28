@@ -1,7 +1,8 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, elementsIn, SLOT_HOOK } from '@piano/ui/lib'
-import { Toolbar, PanelEdge } from '@piano/ui'
+import { PanelLeftClose } from 'lucide-react'
+import { Button, HiddenPanel, PanelEdge, Toolbar, usePanelHidden } from '@piano/ui'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { EntryMode } from './EntryMode'
 import { LineKeys } from './LineKeys'
@@ -101,6 +102,7 @@ export function NotesZone() {
   const { takes } = useScoreEditorContext()
   const chosen = useNotesChosen()
   const panel = useRef<HTMLDivElement>(null)
+  const [hidden, setHidden] = usePanelHidden('notes')
   const onPanelKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const grid = panel.current
     const from = document.activeElement
@@ -116,6 +118,15 @@ export function NotesZone() {
       keyBelow(grid, from, VERTICAL[event.key])?.focus()
     }
   }
+  if (hidden)
+    return (
+      <HiddenPanel
+        name={t('panels.notes')}
+        tip={t('common:showPanel', { panel: t('panels.notes') })}
+        side="left"
+        onShow={() => setHidden(false)}
+      />
+    )
   return (
     <PaletteFormContext value="toolbar">
       <PaletteTipSide value="right">
@@ -128,7 +139,16 @@ export function NotesZone() {
             onKeyDown={onPanelKey}
             className="flex w-[var(--panel-notes,18rem)] min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-border)] scrollbar-none"
           >
-            <EntryMode />
+            <EntryMode
+              hide={
+                <Button
+                  tone="ghost"
+                  icon={PanelLeftClose}
+                  label={t('common:hideNamed', { panel: t('panels.notes') })}
+                  onClick={() => setHidden(true)}
+                />
+              }
+            />
             <Keys title={t('entry.lengths')} tall>
               <ValueKeys />
               <DotKey />
@@ -159,6 +179,7 @@ export function NotesZone() {
             start={288}
             least={240}
             most={440}
+            onFold={() => setHidden(true)}
           />
         </fieldset>
       </PaletteTipSide>

@@ -1,0 +1,25 @@
+import { PANEL_MODES, type PanelMode } from '@piano/ui'
+import { isRecord } from '@/shared/lib'
+
+export interface PanelWindow {
+  readonly mode: PanelMode
+  readonly at: { readonly right: number; readonly top: number }
+}
+
+export function panelWindowOf(saved: unknown): PanelWindow | null {
+  if (!isRecord(saved) || !isRecord(saved.at)) return null
+  const mode = PANEL_MODES.find((each) => each === saved.mode)
+  const { right, top } = saved.at
+  return mode && typeof right === 'number' && typeof top === 'number'
+    ? { mode, at: { right, top } }
+    : null
+}
+
+export const withHidden = (
+  hidden: readonly string[],
+  panels: readonly string[],
+  next: boolean,
+): readonly string[] => [
+  ...hidden.filter((panel) => next || !panels.includes(panel)),
+  ...(next ? panels.filter((panel) => !hidden.includes(panel)) : []),
+]

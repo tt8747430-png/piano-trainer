@@ -15,6 +15,7 @@ export function Bars() {
           {(panel, set) => (
             <div className="flex h-96 border border-border">
               <Rail
+                id="example-rail"
                 label={t('words.practice')}
                 value={panel}
                 search={{

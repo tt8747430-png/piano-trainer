@@ -19,6 +19,15 @@
   "playFromHere": "Play from here",
   "stop": "Stop",
   "statusBar": "Status bar",
+  "panels": {
+    "tip": "Show or hide the panels around the score",
+    "score-settings": "Score settings",
+    "notes": "Notes",
+    "notations": "Notations",
+    "keys": "Piano keys",
+    "hideAll": "Hide all panels",
+    "showAll": "Show the panels"
+  },
   "editActions": "Edit",
   "undo": "Undo",
   "arcGrip": "Drag to a note: a tie or a slur",

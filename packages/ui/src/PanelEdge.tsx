@@ -7,7 +7,7 @@ import {
   type PointerEvent,
 } from 'react'
 import { cn } from './lib/cn'
-import { PanelSizesContext } from './panel-sizes'
+import { PanelMemoryContext } from './panel-memory'
 
 const STEP = 16
 
@@ -47,7 +47,7 @@ export function PanelEdge({
   onSize?: (size: number) => void
   onFold?: () => void
 }) {
-  const { sizeOf, remember } = use(PanelSizesContext)
+  const { sizeOf, remember } = use(PanelMemoryContext)
   const within = (next: number) => Math.round(Math.max(least, Math.min(most, next)))
   const [size, setSize] = useState(() => within(sizeOf(panel) ?? start))
   const [dragging, setDragging] = useState(false)
