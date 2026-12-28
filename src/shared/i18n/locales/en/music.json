@@ -226,6 +226,11 @@
     "page": "Page {{n}} of {{of}}",
     "play": "Play {{chord}}",
     "pick": "Show and play {{chord}}",
+    "follow": {
+      "label": "While playing",
+      "turn": "Turn pages",
+      "scroll": "Scroll"
+    },
     "layout": {
       "label": "Layout",
       "page": "Page",

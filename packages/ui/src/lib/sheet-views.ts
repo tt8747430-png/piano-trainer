@@ -40,3 +40,6 @@ export function paginate<T>(
   if (page.length > 0) pages.push(page)
   return pages
 }
+
+export const PAGE_FOLLOWS = ['turn', 'scroll'] as const
+export type PageFollow = (typeof PAGE_FOLLOWS)[number]

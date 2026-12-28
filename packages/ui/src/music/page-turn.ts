@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { PageFollow } from '../lib/sheet-views'
 
 interface Span {
   readonly top: number
@@ -44,6 +45,8 @@ export interface PageTurner {
   readonly prepare: (line: HTMLElement, next: HTMLElement) => void
   readonly clear: () => void
 }
+
+export const PageFollowContext = createContext<PageFollow>('turn')
 
 export const PageTurnContext = createContext<PageTurner | null>(null)
 

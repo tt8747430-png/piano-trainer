@@ -1,6 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { type MusicView } from '@/entities/settings'
+import {
+  selectScoreView,
+  useSettings,
+  useSettingsStoreApi,
+  type MusicView,
+} from '@/entities/settings'
+import { setScoreView } from '@/features/preferences'
 import { Group, Choice } from '@piano/ui'
+import { PAGE_FOLLOWS } from '@piano/ui/lib'
 import { useSheetLayout } from '../model/use-sheet-layout'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'
@@ -24,6 +31,25 @@ function LayoutField() {
   )
 }
 
+function PageFollowField() {
+  const { t } = useTranslation('music')
+  const store = useSettingsStoreApi()
+  const follow = useSettings((state) => selectScoreView(state).pageFollow)
+  const { layout } = useSheetLayout()
+  if (layout === 'panorama') return null
+  const label = t('sheet.follow.label')
+  return (
+    <Group title={label} tag="h4" surface="bare">
+      <Choice
+        label={label}
+        value={follow}
+        options={PAGE_FOLLOWS.map((each) => ({ value: each, label: t(`sheet.follow.${each}`) }))}
+        onChange={(pageFollow) => setScoreView(store, { pageFollow })}
+      />
+    </Group>
+  )
+}
+
 function ViewOptions({ view, words }: { view: MusicView; words: boolean }) {
   const { t } = useTranslation('player')
   const noWords = words ? undefined : t('views.noWords')
@@ -32,6 +58,7 @@ function ViewOptions({ view, words }: { view: MusicView; words: boolean }) {
       return (
         <>
           <LayoutField />
+          <PageFollowField />
           <SheetViewFields />
         </>
       )

@@ -4,10 +4,12 @@ import {
   CHORD_RANGES,
   isOneOf,
   NAMED_KEYS,
+  PAGE_FOLLOWS,
   SONG_RANGES,
   type CameraAngle,
   type ChordLabels,
   type ChordRange,
+  type PageFollow,
   type PhoneSheetView,
   type SheetView,
   type NamedKeys,
@@ -187,6 +189,7 @@ export const TEXT_PERCENT: Readonly<Record<TextSize, number>> = {
 export interface ScoreViewSettings {
   readonly layout: SheetView
   readonly phoneLayout: PhoneSheetView
+  readonly pageFollow: PageFollow
   readonly music: MusicView
   readonly diagramsStrip: boolean
   readonly gridBars: GridBars | null
@@ -214,6 +217,7 @@ export interface ScoreViewSettings {
 export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   layout: 'page',
   phoneLayout: 'reflow',
+  pageFollow: 'turn',
   music: 'sheet',
   diagramsStrip: true,
   gridBars: null,
@@ -454,6 +458,7 @@ export const isTheme = isOneOf(THEMES)
 export const isNamedKeys = isOneOf(NAMED_KEYS)
 export const isSidebar = isOneOf(SIDEBARS)
 export const isMusicView = isOneOf(MUSIC_VIEWS)
+export const isPageFollow = isOneOf(PAGE_FOLLOWS)
 export const isTextSize = isOneOf(TEXT_SIZES)
 export const isGridBars = isOneOf(GRID_BARS)
 export const isOtherHandLook = isOneOf(OTHER_HAND_LOOKS)

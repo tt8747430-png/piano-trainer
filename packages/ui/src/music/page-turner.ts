@@ -1,9 +1,11 @@
 import { SLOT_HOOK } from '../lib/dom-hooks'
+import type { PageFollow } from '../lib/sheet-views'
 import { REDUCED_MOTION } from '../lib/use-media-query'
 import { aheadOf, TURN_ROOM, type PageTurner } from './page-turn'
 
 const HOLD_MS = 400
 const SCROLL_MS = 450
+const KEPT_UNTIL = 1 / 3
 
 function pictureOf(line: HTMLElement): HTMLElement {
   const picture = document.createElement('div')
@@ -43,13 +45,16 @@ export function createPageTurner(
   view: HTMLElement,
   { layer, slip, paper, stage, rest }: TurnParts,
   move?: (line: HTMLElement, by: number) => void,
+  follow: PageFollow = 'turn',
 ): PageTurner {
   let shown: { readonly line: HTMLElement; readonly by: number } | null = null
   let timer = 0
   let scrolledAt = -Infinity
+  let gliding = 0
 
   const clear = () => {
     window.clearTimeout(timer)
+    cancelAnimationFrame(gliding)
     shown = null
     layer.hidden = true
     stage.replaceChildren()
@@ -58,6 +63,22 @@ export function createPageTurner(
     if (move) move(line, by)
     else view.scrollBy({ top: by, behavior })
     if (!move && behavior === 'smooth') scrolledAt = performance.now()
+  }
+  const glide = (line: HTMLElement, by: number) => {
+    if (!move || smooth() === 'instant') {
+      go(line, by, smooth())
+      return
+    }
+    const begun = performance.now()
+    let gone = 0
+    const step = (now: number) => {
+      const left = 1 - Math.min(1, Math.max(0, now - begun) / SCROLL_MS)
+      const reached = by * (1 - left ** 3)
+      move(line, reached - gone)
+      gone = reached
+      if (left > 0) gliding = requestAnimationFrame(step)
+    }
+    gliding = requestAnimationFrame(step)
   }
   const smooth = (): ScrollBehavior =>
     window.matchMedia(REDUCED_MOTION).matches ? 'instant' : 'smooth'
@@ -116,6 +137,18 @@ export function createPageTurner(
     }
   }
 
+  const scrollTo = (line: HTMLElement) => {
+    const box = seen()
+    const at = line.getBoundingClientRect()
+    const height = box.bottom - box.top
+    const down = at.top - box.top
+    if (down >= 0 && down <= height * KEPT_UNTIL && at.bottom <= box.bottom) return true
+    clear()
+    glide(line, down - Math.min(TURN_ROOM, height - at.height))
+    return true
+  }
+
+  if (follow === 'scroll') return { clear, open: scrollTo, prepare: () => undefined }
   return {
     clear,
     open: (line) => {

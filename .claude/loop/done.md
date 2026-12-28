@@ -884,3 +884,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars (2026-12-28)
 - [x] [ds-depth] Shapes, shadows and layers made anew after Material's elevation and shape pages: fewer steps, each with one job (2026-12-28)
 - [x] [met-weak] The weak bars marked on the score itself after a run (Metronaut's practice zones), a press loops them (2026-12-28)
+- [x] [met-scroll] A choice between turning the page and scrolling with the music; a sideways phone that holds one line (2026-12-28)
