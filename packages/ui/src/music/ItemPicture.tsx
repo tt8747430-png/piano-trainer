@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { AudioWaveform, Heart, Music, type LucideIcon } from 'lucide-react'
 import { chordRole, type Numeral } from '@piano/music'
 import type { Score } from '@piano/music/notation'
@@ -26,6 +27,7 @@ export type ItemPictureOf =
       readonly openings: readonly Score[]
       readonly owner?: string | undefined
     }
+  | { readonly kind: 'drawn'; readonly node: ReactNode }
   | { readonly kind: 'favourites' }
 
 const SIZE = {
@@ -42,8 +44,10 @@ const MOSAIC = 4
 const FUNCTIONS_A_ROW = 4
 const MOST_FUNCTION_ROWS = 3
 
-function fillOf(picture: ItemPictureOf): string {
+function fillOf(picture: ItemPictureOf): string | undefined {
   switch (picture.kind) {
+    case 'drawn':
+      return undefined
     case 'favourites':
       return 'bg-destructive text-destructive-foreground'
     case 'functions':
@@ -141,6 +145,8 @@ function Drawing({ picture, size }: { picture: ItemPictureOf; size: ItemPictureS
           ) : null}
         </>
       )
+    case 'drawn':
+      return picture.node
     case 'favourites':
       return <Heart className="size-1/2 fill-current" />
   }

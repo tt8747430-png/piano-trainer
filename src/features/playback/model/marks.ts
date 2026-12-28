@@ -17,9 +17,15 @@ import {
   type RowPosition,
   voiceLead,
 } from '@piano/music'
+import type { TimedMusic } from '@piano/music/notation'
 import { voicingsMusic, type WrittenVoicing } from '@/shared/lib/schedule'
 import type { RowChord } from './chord-row'
-import { notesShown } from './notes-example'
+
+export function notesShown({ notes }: TimedMusic): ShownKeys {
+  const marks = new Map<Midi, KeyMark>()
+  for (const { midi, spelled } of notes) marks.set(midi, { tone: 'scale', label: spelled })
+  return { keys: [...marks.keys()].sort((a, b) => a - b), marks }
+}
 
 export const chordShown = (placed: readonly PlacedTone[]): ShownKeys => ({
   keys: placed.map((key) => key.midi),

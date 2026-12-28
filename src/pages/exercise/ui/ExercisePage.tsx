@@ -1,9 +1,9 @@
-import { useElementSize, useLocale, useNoteSpelling } from '@piano/ui/lib'
+import { useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { useHandsOptions, KeyPicker } from '@piano/ui/music'
 import { useMarkPracticeUsed, usePracticeFavourites } from '@/features/manage-items'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { Volume2 } from 'lucide-react'
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   exerciseChoice,
@@ -17,11 +17,12 @@ import {
   type ExerciseChoice,
 } from '@/entities/exercise'
 import { selectTempo, useProgress } from '@/entities/progress'
-import { Piano, TappableStaff, arrangeExercise, PianoButton } from '@/features/playback'
+import { Piano, WrittenMusic, arrangeExercise, PianoButton } from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { START_PLAYING, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { keysAround, midiOf, noteParam, type Hand } from '@piano/music'
+import { openingOf } from '@piano/music/notation'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import {
   Group,
@@ -36,13 +37,9 @@ import {
 } from '@piano/ui'
 import type { ExercisePageSearch } from '../model/exercise-page-search'
 import { firstPosition } from '../model/first-position'
-import { openingSystems } from '../model/opening-bars'
 import { EndRow } from './EndRow'
 
 const OPENING_BARS = 4
-const BARS_A_SYSTEM = 2
-const STAFF_WIDTH = 301
-const MAX_SCALE = 1.3
 const TEMPO_STEP = 4
 
 export function ExercisePage() {
@@ -58,8 +55,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   const favourites = usePracticeFavourites('exercises')
   const handsOptions = useHandsOptions()
   const locale = useLocale()
-  const column = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(column)
   useMarkPracticeUsed('exercises', exercise.id)
   const search = useSearch({ from: '/shell/practice/exercises/$exerciseId' })
   const setSearch = useSetSearch<ExercisePageSearch>()
@@ -78,13 +73,18 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
     () => firstPosition(performance, shownHand, midiOf(choice.root, 4) % 12),
     [performance, shownHand, choice.root],
   )
-  const scale = Math.min(MAX_SCALE, width / STAFF_WIDTH)
-  const staff = shownHand === 'lh' ? 'bass' : 'treble'
-  const room = width > 0 ? width / scale : STAFF_WIDTH
-  const systems = useMemo(
+  const opening = useMemo(
     () =>
-      openingSystems(performance, { count: OPENING_BARS, perSystem: BARS_A_SYSTEM, room, staff }),
-    [performance, room, staff],
+      openingOf(
+        {
+          ...performance,
+          plain: true,
+          timeHidden: true,
+          notes: performance.notes.filter(({ hand }) => hand === shownHand),
+        },
+        OPENING_BARS,
+      ),
+    [performance, shownHand],
   )
   const shownBars = Math.min(OPENING_BARS, performance.bars.length)
   const group = exerciseGroupName(exercise.group, locale)
@@ -135,24 +135,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
             ) : null}
           </div>
           <figure className="mt-1 flex flex-col gap-2">
-            <div ref={column} className="flex min-w-0 flex-col gap-2">
-              {width > 0
-                ? systems.map((system) => (
-                    <div key={system.from} className="pt-2.5 pb-1">
-                      <TappableStaff
-                        music={system.music}
-                        score={system.score}
-                        staff={staff}
-                        scale={scale}
-                        fill={width}
-                        firstBar={system.from + 1}
-                        bands={false}
-                        tempo={tempo}
-                      />
-                    </div>
-                  ))
-                : null}
-            </div>
+            <WrittenMusic size="subject" music={opening} tempo={tempo} shows="notes" />
             <figcaption className="text-sm leading-natural text-muted-foreground tabular-nums">
               {t('practice:exercisePage.bars', {
                 last: shownBars,

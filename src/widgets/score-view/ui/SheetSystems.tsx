@@ -14,7 +14,7 @@ import { useRef, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
-import type { Midi, Tick } from '@piano/music'
+import type { Tick } from '@piano/music'
 import {
   LANDSCAPE_PHONE,
   useMediaQuery,
@@ -89,6 +89,7 @@ export function SheetSystems({
   playing,
   loop,
   washed,
+  systems: shown,
   fingers,
   names,
   positions,
@@ -123,6 +124,7 @@ export function SheetSystems({
   playing: boolean
   loop: BarRange | null
   washed?: readonly number[] | undefined
+  systems?: number | undefined
   fingers: boolean
   names: boolean
   positions: boolean
@@ -133,14 +135,7 @@ export function SheetSystems({
   onPick: (picked: Picked) => void
   onLoopChange: (loop: BarRange) => void
   onChoose: (bar: number, extend: boolean) => void
-  selected:
-    | {
-        readonly staff?: StaffId
-        readonly from: Tick
-        readonly to: Tick
-        readonly midi?: Midi | undefined
-      }
-    | undefined
+  selected: { readonly from: Tick; readonly to: Tick } | undefined
   playheadShown: boolean
 }) {
   const { t } = useTranslation('music')
@@ -169,7 +164,15 @@ export function SheetSystems({
   const inner = reflowed ? seen : pages ? PAGE.width - 2 * margin : width
   const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
   const most = reflowed ? PHONE_PAGE_MOST : undefined
-  const systems = useSystems({ score, performance, scale, chordSymbols, staffNames, room, most })
+  const systems = useSystems({
+    score,
+    performance,
+    scale,
+    chordSymbols,
+    staffNames,
+    room,
+    most,
+  }).slice(0, shown)
 
   const playingBar = performance.beatGroups[current]?.bar
   const onLine = (each: ScoreSystem) =>
@@ -244,7 +247,10 @@ export function SheetSystems({
         aria-label={t('sheet.label')}
         data-slot="score-lines"
         className="-mr-4 -ml-3 flex h-full scroll-pb-(--float-room) flex-col overflow-x-hidden overflow-y-auto overscroll-contain pr-4 pl-3"
-        style={{ gap: SYSTEM_GAP, minHeight: systems.length > 0 ? undefined : '100dvh' }}
+        style={{
+          gap: SYSTEM_GAP,
+          minHeight: systems.length > 0 || shown !== undefined ? undefined : '100dvh',
+        }}
       >
         <PageTurn view={box}>
           {title || hasCredits(credits) ? (

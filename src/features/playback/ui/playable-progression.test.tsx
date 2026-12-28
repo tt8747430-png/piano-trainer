@@ -65,7 +65,7 @@ describe('a progression on staves', () => {
               musicKey={{ tonic: note('C'), minor: true }}
               onShow={() => undefined}
             >
-              <ProgressionStaff spans />
+              <ProgressionStaff size="subject" />
             </PlayableProgression>
           </div>
         </SettingsStoreProvider>

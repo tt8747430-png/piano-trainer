@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { selectIntervals, useSettings } from '@/entities/settings'
 import { Piano, intervalExample, writesInterval } from '@/features/playback'
 import { keysAround, noteFromParam, noteParam } from '@piano/music'
-import { notate } from '@piano/music/notation'
 import { usePlayback } from '@/shared/lib/services'
 import { Toolbar, Button, PlayButton } from '@piano/ui'
 import { ROW_INTERVALS, everyInterval, oneInterval, type RowInterval } from '../model/interval-rows'
@@ -47,10 +46,7 @@ export function IntervalExplorer({
   const low = Math.min(...example.shown.keys)
   const compound = Math.max(...example.shown.keys) - low > 12
   const least = keysAround(low, compound ? [2, 26] : [7, 17], [12, 36])
-  const score = useMemo(
-    () => notate(intervalMusic(example.music, view.way)),
-    [example.music, view.way],
-  )
+  const music = useMemo(() => intervalMusic(example.music, view.way), [example.music, view.way])
   const play = (name: RowInterval) =>
     playback.toggle(name, () => oneInterval(root, name, view.way, speed))
   usePlayKey(() => play(chosen))
@@ -70,8 +66,7 @@ export function IntervalExplorer({
       <div className="flex min-w-0 flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
         <IntervalHero
           name={chosen}
-          score={score}
-          highest={low + (compound ? 24 : 12)}
+          music={music}
           playing={playback.playing === chosen}
           onPlay={() => play(chosen)}
         />

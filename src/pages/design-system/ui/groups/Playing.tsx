@@ -1,7 +1,6 @@
 import { PERFORMANCE } from '../../model/example-song'
 import { useTranslation } from 'react-i18next'
 import { chordSymbol, midi, note, parseNumerals, type Midi } from '@piano/music'
-import { notate } from '@piano/music/notation'
 import type { KeyMark, ShownKeys } from '@piano/ui/music'
 import {
   PlayableProgression,
@@ -15,7 +14,7 @@ import {
   ProgressionPlayRow,
   ProgressionFunctions,
   ProgressionStaff,
-  TappableStaff,
+  WrittenMusic,
 } from '@/features/playback'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
@@ -68,7 +67,6 @@ const LINE = chordsMusic(
   { key: C_MAJOR },
 )
 const MUSIC = written(LINE, 'music')
-const SCORE = written(notate(LINE), 'notate(music)', notate)
 
 export function Playing() {
   const { t } = useTranslation('design')
@@ -112,9 +110,9 @@ export function Playing() {
           <MidiSettings />
         </Show>
       </Specimen>
-      <Specimen name="TappableStaff">
+      <Specimen name="WrittenMusic">
         <Show wide>
-          <TappableStaff music={MUSIC} score={SCORE} tempo={80} />
+          <WrittenMusic music={MUSIC} tempo={80} title={t('words.ode')} />
         </Show>
       </Specimen>
       <Specimen name="PlayableProgression">

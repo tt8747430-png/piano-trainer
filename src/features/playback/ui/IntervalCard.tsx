@@ -8,15 +8,13 @@ import {
   type NoteParam,
   type ReferenceInterval,
 } from '@piano/music'
-import { notate } from '@piano/music/notation'
 import { INTERVAL_WAYS, intervalSounds, type IntervalWay } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { PlayButton } from '@piano/ui'
 import { ArrowDown, ArrowUp, Layers, type LucideIcon } from 'lucide-react'
 import { intervalExample, tonesText } from '../model/interval-example'
-import { TappableStaff } from './TappableStaff'
+import { WrittenMusic } from './WrittenMusic'
 
-const CARD_STAFF = 0.8
 const WAY_ICON: Readonly<Record<IntervalWay, LucideIcon>> = {
   up: ArrowUp,
   down: ArrowDown,
@@ -38,7 +36,6 @@ export function IntervalCard({
   const titleId = useId()
   const playback = usePlayback<IntervalWay>()
   const example = useMemo(() => intervalExample(noteFromParam(root), name), [root, name])
-  const score = useMemo(() => notate(example.music), [example])
   const interval = INTERVALS[name]
   const size = [
     t('intervalCard.semitones', { n: interval.semitones }),
@@ -70,14 +67,7 @@ export function IntervalCard({
       </p>
       <div className="mt-auto flex items-end gap-2">
         <div className="min-w-0 flex-1">
-          <TappableStaff
-            music={example.music}
-            score={score}
-            staff="treble"
-            scale={CARD_STAFF}
-            tempo={NOTE_TEMPO}
-            onShow={onShow}
-          />
+          <WrittenMusic music={example.music} tempo={NOTE_TEMPO} onShow={onShow} />
         </div>
         <div className="flex shrink-0 gap-1.5 pb-2">
           {INTERVAL_WAYS.map((way) => (

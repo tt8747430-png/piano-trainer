@@ -2,7 +2,7 @@ import type { VerdictMark } from '@piano/ui/music'
 import { memo } from 'react'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
-import type { Midi, Tick } from '@piano/music'
+import type { Tick } from '@piano/music'
 import type { ScoreAnnotation, StaffId, StaffLabels } from '@piano/music/notation'
 import { ScoreView, type Picked } from '@piano/ui/score'
 import type { ScoreSystem } from '../model/score-systems'
@@ -23,14 +23,7 @@ interface SheetSystemProps {
   readonly staffNames: StaffLabels | undefined
   readonly fill: number | undefined
   readonly gap: number
-  readonly selected:
-    | {
-        readonly staff?: StaffId
-        readonly from: Tick
-        readonly to: Tick
-        readonly midi?: Midi | undefined
-      }
-    | undefined
+  readonly selected: { readonly from: Tick; readonly to: Tick } | undefined
   readonly performance: Performance
   readonly headings: readonly string[]
   readonly positions: boolean

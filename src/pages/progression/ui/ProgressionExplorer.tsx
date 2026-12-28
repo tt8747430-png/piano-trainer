@@ -110,9 +110,7 @@ export function ProgressionExplorer({
             chooses
           >
             <ProgressionFunctions />
-            <figure className="mt-1 flex flex-col items-center lg:mt-2">
-              <ProgressionStaff spans />
-            </figure>
+            <ProgressionStaff size="subject" />
             <ProgressionPlayButton
               variant="bar"
               menu={{

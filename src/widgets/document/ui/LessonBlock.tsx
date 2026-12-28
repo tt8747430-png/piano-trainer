@@ -15,7 +15,6 @@ import {
   Piano,
   intervalExample,
   IntervalCard,
-  NotesExample,
   PlayableProgression,
   ProgressionFunctions,
   symbolsRow,
@@ -38,6 +37,7 @@ import { isHeardFirst } from '../model/listen-sounds'
 import { ChordExamples } from './ChordExamples'
 import { LessonLinkRow } from './LessonLinkRow'
 import { LessonTable } from './LessonTable'
+import { NotesExample } from './NotesExample'
 import { LessonText } from './LessonText'
 import { ListenFirst } from './ListenFirst'
 import { PatternExample } from './PatternExample'
@@ -197,9 +197,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
         <PlayableProgression chords={symbolsRow(block.symbols)} onShow={SOUNDS_ONLY}>
           <div className="flex items-center gap-3">
             <ProgressionPlayButton variant="outline" />
-            <div className="min-w-0 flex-1 lg:flex-initial">
-              <ProgressionStaff />
-            </div>
+            <ProgressionStaff />
           </div>
         </PlayableProgression>
       ) : (
@@ -231,11 +229,10 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       return (
         <NotesExample
           notes={block.notes}
-          {...(block.bass ? { bass: block.bass } : {})}
+          bass={block.bass}
           clef={block.clef}
           meter={block.meter ?? '4/4'}
-          keyParam={keyParam(block.key ?? C_MAJOR)}
-          onShow={SOUNDS_ONLY}
+          musicKey={block.key ?? C_MAJOR}
         />
       )
     case 'voicings': {

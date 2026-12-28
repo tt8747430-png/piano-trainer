@@ -12,6 +12,7 @@ import {
   type PublicKind,
 } from '@/shared/api/public-library'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { coverPaint } from '@piano/ui/music'
 import { copyText, pathTo } from '@/shared/lib'
 import {
   Choice,

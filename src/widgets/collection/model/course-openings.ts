@@ -59,14 +59,13 @@ function blockMusic(block: LessonBlock): TimedMusic | null {
   }
 }
 
-const beginning = ({ notes }: TimedMusic) => {
-  const onsets = Map.groupBy(
-    notes.toSorted((a, b) => a.startTick - b.startTick),
-    ({ startTick }) => startTick,
-  )
-  return JSON.stringify(
-    [...onsets.values()].slice(0, TOLD_APART_BY).map((chord) => chord.map(({ midi }) => midi)),
-  )
+function beginning({ notes }: TimedMusic): string {
+  const starts = [...new Set(notes.map(({ startTick }) => startTick))]
+    .toSorted((a, b) => a - b)
+    .slice(0, TOLD_APART_BY)
+  return starts
+    .map((start) => notes.filter(({ startTick }) => startTick === start).map(({ midi }) => midi))
+    .join(' ')
 }
 
 function* musicIn(course: Pick<Course, 'lessons'>): Generator<TimedMusic> {

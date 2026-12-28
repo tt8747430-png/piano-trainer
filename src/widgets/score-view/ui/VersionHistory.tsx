@@ -1,12 +1,12 @@
 import { Badge, Button, Listbox } from '@piano/ui'
 import { X } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type ChartPiece, type Moment } from '@/entities/piece'
+import type { Moment } from '@/entities/piece'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useMomentSaid } from '../model/use-moment-said'
 import { Dialog, DialogContent, DialogTitle } from '@piano/ui/primitives/dialog'
-import { WrittenMusic } from './WrittenMusic'
+import { SongPreview } from './SongPreview'
 
 function useChanges(): (moment: Moment) => string[] {
   const { t } = useTranslation('player')
@@ -42,11 +42,6 @@ export function VersionHistory({
   const changes = useChanges()
   const [chosenAt, setChosenAt] = useState<number | null>(null)
   const chosen = moments.find((moment) => moment.at === chosenAt) ?? moments[0]
-  const music = chosen?.music
-  const shown = useMemo<ChartPiece | undefined>(
-    () => (music ? { id: 'moment', kind: 'song', title, ...music } : undefined),
-    [music, title],
-  )
   const page = useRef<HTMLDivElement>(null)
   const old = chosen !== undefined && chosen !== moments[0]
   const restore = old ? (
@@ -84,9 +79,13 @@ export function VersionHistory({
           {laptop ? restore : null}
         </header>
         <div className="flex min-h-0 flex-1">
-          {laptop && chosen && shown ? (
+          {laptop && chosen?.music ? (
             <main className="min-w-0 flex-1 overflow-hidden bg-muted">
-              <WrittenMusic layout="page" title={title} piece={shown} washed={chosen.bars} />
+              <SongPreview
+                shows="page"
+                song={{ title, music: chosen.music }}
+                washed={chosen.bars}
+              />
             </main>
           ) : null}
           <aside

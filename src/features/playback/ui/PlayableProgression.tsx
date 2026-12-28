@@ -1,4 +1,4 @@
-import { useElementSize, useListFormat } from '@piano/ui/lib'
+import { useListFormat } from '@piano/ui/lib'
 import { ChordFunctionTiles, type ShownKeys, unmarked, usePlayKey } from '@piano/ui/music'
 import { Play, Repeat } from 'lucide-react'
 import {
@@ -26,11 +26,10 @@ import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { KeysIcon, type MenuItem, PlayButton, Row, Toolbar, Button } from '@piano/ui'
 import type { RowChord } from '../model/chord-row'
 import { chordsMusic } from '../model/chords-music'
-import { BARS_A_LINE, STAFF_TEMPO, staffLines } from '../model/staff-lines'
-import { ROW_TEMPO } from '../model/example-sounds'
+import type { MusicSize } from '../model/music-lines'
+import { ROW_TEMPO, STAFF_TEMPO } from '../model/example-sounds'
 import { voicedShown } from '../model/marks'
-import { TappableLines } from './TappableLines'
-import { TappableStaff } from './TappableStaff'
+import { WrittenMusic } from './WrittenMusic'
 
 const rowOnsets = (count: number): number[] =>
   Array.from({ length: count }, (_, place) => (place * 2 * 60) / ROW_TEMPO)
@@ -128,70 +127,36 @@ export function PlayableProgression({
   )
 }
 
-const SPAN_UNITS_A_SCALE = 2460 / 7
-const SPAN_MOST_WIDTH = 560
-const SPAN_OPENING_SHARE = 0.45
-
-const spanShare = (bars: number) =>
-  SPAN_OPENING_SHARE + ((1 - SPAN_OPENING_SHARE) * bars) / BARS_A_LINE
-
-export function ProgressionStaff({ spans = false }: { spans?: boolean }) {
+export function ProgressionStaff({ size = 'example' }: { size?: MusicSize }) {
   const { t } = useTranslation('music')
   const { chords, musicKey, voiced, onShow } = useRow()
-  const lines = useMemo(
+  const music = useMemo(
     () =>
-      staffLines(
+      chordsMusic(
         chords.map(({ chord, symbol = chordSymbol(chord) }, place) => ({
           chord,
           symbol,
           keys: voiced[place] ?? [],
         })),
-        (shown) => chordsMusic(shown, { symbols: !spans, ...(musicKey ? { key: musicKey } : {}) }),
+        musicKey ? { key: musicKey } : {},
       ),
-    [chords, musicKey, voiced, spans],
+    [chords, musicKey, voiced],
   )
-  const room = useRef<HTMLDivElement>(null)
-  const width = Math.min(useElementSize(room).width, SPAN_MOST_WIDTH)
-  const shownAt = (place: number) => {
-    const chord = chords[place]?.chord
-    const keys = voiced[place] ?? []
-    return chord ? voicedShown(chord, keys) : unmarked(keys)
-  }
-  if (spans)
-    return (
-      <div
-        ref={room}
-        role="group"
-        aria-label={t('rowChords')}
-        className="flex w-full flex-col items-start gap-2"
-      >
-        {width > 0
-          ? lines.map(({ from, count, music, score }, line) => (
-              <TappableStaff
-                key={line}
-                music={music}
-                score={score}
-                firstBar={from + 1}
-                tempo={STAFF_TEMPO}
-                scale={width / SPAN_UNITS_A_SCALE}
-                fill={width * spanShare(count)}
-                bands={false}
-                barShown={(bar) => shownAt(from + bar)}
-                onShow={onShow}
-              />
-            ))
-          : null}
-      </div>
-    )
   return (
-    <div role="group" aria-label={t('rowChords')} className="max-w-full">
-      <TappableLines
-        lines={lines}
-        captions={chords.map(({ caption }) => caption)}
-        shownAt={shownAt}
-        onShow={onShow}
-      />
-    </div>
+    <WrittenMusic
+      music={music}
+      tempo={STAFF_TEMPO}
+      size={size}
+      label={t('rowChords')}
+      shows={size === 'subject' ? 'notes' : 'names'}
+      captions={chords.map(({ caption }) => caption)}
+      keysAt={(place) => {
+        const chord = chords[place]?.chord
+        const keys = voiced[place] ?? []
+        return chord ? voicedShown(chord, keys) : unmarked(keys)
+      }}
+      onShow={onShow}
+    />
   )
 }
 
