@@ -122,7 +122,7 @@ export function IntervalsPage() {
                 key: way,
                 heading: t('intervals.playAs'),
                 label: t(`intervals.way.${way}`),
-                checked: view.way === way,
+                chosen: view.way === way,
                 onSelect: () => onChange({ way }),
               })),
             }}

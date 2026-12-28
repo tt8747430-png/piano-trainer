@@ -57,7 +57,7 @@ export function SheetLayoutKey({ className }: { className: string }) {
         key: each,
         label: t(`sheet.layout.${each}`),
         icon: ICONS[each],
-        checked: each === layout,
+        chosen: each === layout,
         onSelect: () => onLayout(each),
       }))}
     />

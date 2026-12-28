@@ -153,7 +153,7 @@ export function Tools() {
                       actions: LEVELS.map((level, at) => ({
                         key: level,
                         label: t(`words.${level}`),
-                        checked: at === 0,
+                        chosen: at === 0,
                         onSelect: nothing,
                       })),
                     },

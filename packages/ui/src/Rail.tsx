@@ -155,7 +155,7 @@ export function PanelPlaceMenu<Place extends PanelMode>({
         key: each,
         label: t(MODES[each].name),
         icon: MODES[each].icon,
-        checked: each === value,
+        chosen: each === value,
         onSelect: () => onPlace(each),
       }))}
     />

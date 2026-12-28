@@ -33,7 +33,7 @@ export function SectionMenu({
           key: each,
           label: sectionKindName(each, locale),
           heading: t('editor:section.kind'),
-          checked: each === kind,
+          chosen: each === kind,
           onSelect: () => {
             if (each !== kind) actions.dispatch({ type: 'sectionKind', section, kind: each })
           },

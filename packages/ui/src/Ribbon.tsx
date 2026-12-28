@@ -24,12 +24,23 @@ interface RibbonTab<Key extends string> {
 function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) {
   if (group.actions === undefined) return group.children
   if (!folded)
-    return group.actions.map(({ key, icon, label, checked, onSelect }) => (
-      <Button key={key} {...(icon ? { icon } : {})} pressed={checked === true} onClick={onSelect}>
-        {label}
-      </Button>
-    ))
-  const chosen = group.actions.find(({ checked }) => checked)
+    return group.actions.map(
+      ({ key, icon, label, value, checked, chosen = checked, destructive, onSelect }) => (
+        <Button
+          key={key}
+          {...(icon ? { icon } : {})}
+          {...(chosen === undefined ? {} : { pressed: chosen })}
+          {...(destructive ? { tone: 'destructive-ghost' } : {})}
+          onClick={onSelect}
+        >
+          {label}
+          {value === undefined ? null : (
+            <span className="font-normal text-muted-foreground tabular-nums">{value}</span>
+          )}
+        </Button>
+      ),
+    )
+  const chosen = group.actions.find((action) => action.chosen)
   const icon = chosen?.icon
   const label = chosen?.label ?? group.label
   return (
@@ -48,18 +59,25 @@ function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) 
 
 function RibbonTools({
   label,
-  groups,
+  groups: given,
   className,
 }: {
   label: string
   groups: readonly RibbonGroup[]
   className: string
 }) {
+  const groups = given
+    .map((group) =>
+      group.actions ? { ...group, actions: group.actions.filter(({ hidden }) => !hidden) } : group,
+    )
+    .filter(({ actions }) => actions?.length !== 0)
   const row = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(row)
   const names = groups.flatMap((group) => [
     group.label,
-    ...(group.actions ?? []).map(({ label: name, checked }) => (checked ? `${name}*` : name)),
+    ...(group.actions ?? []).map(({ label: name, value = '', chosen }) =>
+      [name, value, chosen ? '*' : ''].join(''),
+    ),
   ])
   const room = `${width} ${names.join(' ')}`
   const [fold, setFold] = useState({ room, count: 0 })

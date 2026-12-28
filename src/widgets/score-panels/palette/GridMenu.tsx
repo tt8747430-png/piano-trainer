@@ -49,7 +49,7 @@ export function GridMenu() {
       actions={GRID_STEPS.map((step) => ({
         key: String(step),
         label: word(step).replace(/^./u, (first) => first.toLocaleUpperCase(locale)),
-        checked: step === grid,
+        chosen: step === grid,
         onSelect: () => actions.dispatch({ type: 'setGrid', grid: step }),
       }))}
     />

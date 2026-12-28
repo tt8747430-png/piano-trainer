@@ -147,7 +147,7 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
             return {
               key: String(percent),
               label: t('music:sheet.canvas.zoom', { percent }),
-              checked: percent === zoom.percent,
+              chosen: percent === zoom.percent,
               onSelect: () => zoom.to(stop),
             }
           }),

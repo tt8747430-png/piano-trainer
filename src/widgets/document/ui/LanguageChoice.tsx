@@ -13,7 +13,7 @@ export function languageActions(
     key: `language-${locale}`,
     heading: t('edit.doc.language'),
     label: LANGUAGE_NAMES[locale],
-    checked: locale === value,
+    chosen: locale === value,
     onSelect: () => onChange(locale),
   }))
 }

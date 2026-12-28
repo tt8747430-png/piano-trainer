@@ -178,14 +178,14 @@ export function ScalesPage() {
                 ...RUN_DIRECTIONS.map((way) => ({
                   key: way,
                   label: t(`practice:scales.direction.${way}`),
-                  checked: (direction ?? 'both') === way,
+                  chosen: (direction ?? 'both') === way,
                   onSelect: () => onChange({ direction: way === 'both' ? undefined : way }),
                 })),
                 ...RUN_OCTAVES.map((count) => ({
                   key: `octaves-${count}`,
                   group: 'octaves',
                   label: t('practice:scales.octaveCount', { count }),
-                  checked: octaves === count,
+                  chosen: octaves === count,
                   onSelect: () => onChange({ octaves: count }),
                 })),
               ],
@@ -205,7 +205,7 @@ export function ScalesPage() {
             actions={HANDS.map((each) => ({
               key: each,
               label: t(`common:hands.${each}`),
-              checked: hands === each,
+              chosen: hands === each,
               onSelect: () => onChange({ hands: each }),
             }))}
           />
