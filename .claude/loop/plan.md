@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-today-night-phone] Today's parts by night and on a phone
-- Reached: lists on Listbox; photographing by night and phone
-- Checklist: Check today's parts by night and phone
-- Steps: Photograph the parts by night and phone (0%); Fix what looks wrong (0%); Commit and push (0%)
+- Item: [ds-window-focus] First focus in windows
+- Reached: sheets done; reading AdaptiveDialog and PhonePage
+- Checklist: One first focus for windows and sheets
+- Steps: Read how windows choose their focus (0%); Give windows the sheets' rule (0%); Try them in real Chrome (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-today-night-phone] The parts changed on 2026-12-28 (IconTile head, Listbox, TextField chart, Import tiles, run result, Badge) seen by night and on a phone, in English and Russian
+- [ ] [ds-window-focus] Windows and phone pages without a field take the focus themselves, as sheets now do, instead of ringing their Close
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 - [ ] [history-marks] Version history records only changed notes and chords (`edit-score/model/moments.ts`: `none` counts nothing else), so an edit of moves, slurs, dynamics or text leaves no moment and "Current" shows the older score
 
