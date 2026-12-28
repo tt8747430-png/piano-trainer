@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `design-system`
 - Item: [design-system] the new look: vivid flat colour, grades, roles, type, motion, merged components, the site
-- Reached: design site and shared components closed; next: watch every moving part of the kit (press, switch, menu, picker, dialog, sheet, toast, tooltip, playback) and fix what feels wrong; then [score-quality] and [dorico-around] stay paused, design system only
+- Reached: chosen-look one utility; next: repeated class strings across the app and kit
 - Checklist: Build the new design system
-- Steps: Study Duolingo, Geist, shadcn and others (100%); Map which components to merge and rename (100%); Build colour grades, roles, type and motion (100%); Restyle and merge the components (100%); Redesign the design system site (100%); Check every page, test, commit and push (85%)
+- Steps: Study Duolingo, Geist, shadcn and others (100%); Map which components to merge and rename (100%); Build colour grades, roles, type and motion (100%); Restyle and merge the components (100%); Redesign the design system site (100%); Check every page, test, commit and push (98%)
 
 ## The owner's asks, verbatim (open)
 

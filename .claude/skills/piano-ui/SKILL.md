@@ -45,8 +45,8 @@ The look and its reasons: `piano-data/specs/design-system.md`. Every component a
 - A solid button goes down like a key: `pressable` with a `lip-*`. This wins over upstream scale-on-press.
 - Quiet parts (rows, icon buttons, menu items) change their fill: `hover:bg-muted`, `active:bg-muted-strong`; hover is for a
   pointer only and fills the whole row.
-- Chosen is one look everywhere: `chosen` fill, `chosen-foreground` text, 2 px `chosen-edge`; in a list, the fill
-  and a tick.
+- Chosen is one look everywhere: `chosen` fill, `chosen-foreground` text, 2 px `chosen-edge`, all three in the
+  `chosen-look` class (never written out); in a list, the fill and a tick.
 - Disabled is neutral, with the reason beside it: `reason` alone turns a control off, never `disabled` with it.
   A control is never given `outline-none` with a ring of its own: the one ring comes from `theme.css`. Loading keeps the width. An error has a red edge, an icon and words.
 - Focus is one outline from `theme.css`; never restated in a component.
