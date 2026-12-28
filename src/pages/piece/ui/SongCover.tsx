@@ -9,24 +9,22 @@ import { useTranslation } from 'react-i18next'
 import { useLibrary, useLibraryStoreApi, PieceCover } from '@/entities/library'
 import type { Piece } from '@/entities/piece'
 import { setSongLook } from '@/features/manage-items'
-import { cn } from '@piano/ui/lib'
 
 const FIRST_LOOK: CoverLook = { picture: 'music', paint: 'yellow' }
 
-export function SongCoverPicker({ piece, className }: { piece: Piece; className?: string }) {
+export function SongCoverPicker({ piece }: { piece: Piece }) {
   const { t } = useTranslation(['piece', 'songs'])
   const store = useLibraryStoreApi()
   const saved = useLibrary((state) => state.songLooks[piece.id])
   const colours = useCoverColours()
   const look = saved ?? FIRST_LOOK
   const setLook = (next: CoverLook) => setSongLook(store, piece.id, next)
-  if (piece.kind === 'study') return <PieceCover entry={piece} size="card" className={className} />
+  if (piece.kind === 'study') return <PieceCover entry={piece} size="card" />
   return (
-    <div className={cn('relative w-fit shrink-0', className)}>
+    <div className="relative w-fit shrink-0">
       <Sheet
         laptop="popover"
         width="w-96"
-        align="end"
         title={t('piece:cover')}
         button={
           <button

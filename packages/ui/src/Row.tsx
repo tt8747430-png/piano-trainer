@@ -11,7 +11,7 @@ import { Chevron } from './Chevron'
 import type { Paint } from './paint'
 import { Kbd } from './primitives/kbd'
 import { Switch } from './primitives/switch'
-import { useRowSurface } from './row-surface'
+import { useCompactRows, useRowSurface } from './row-surface'
 import { settingTip } from './setting-tip'
 import { SwipeRow, type SwipeAction } from './SwipeRow'
 import { IconTile, type TilePicture } from './IconTile'
@@ -93,7 +93,7 @@ export function RowFace({
 }: RowFaceProps & { end?: ReactNode }) {
   const head = size === 'head'
   const place = size === 'place'
-  const compact = useCompact()
+  const compact = useCompactRows()
   const signed = Boolean(info) && typeof title === 'string'
   const name = (
     <span
@@ -128,7 +128,7 @@ export function RowFace({
       ) : null}
       <span
         className={cn(
-          compact && 'py-1',
+          compact && 'py-2',
           value
             ? 'max-w-[65%] min-w-min flex-[1_4_auto] large-text:max-w-none large-text:min-w-0 large-text:flex-1'
             : 'min-w-0 flex-1',
@@ -269,14 +269,9 @@ const ROOM = {
 const PRESS =
   'group/row reacts focus-visible:-outline-offset-3 data-current:bg-muted aria-[current=true]:bg-muted'
 
-function useCompact(): boolean {
-  const surface = useRowSurface()
-  return surface === 'band' || surface === 'panel'
-}
-
 function useRoom(size: RowSize) {
   const surface = useRowSurface()
-  const compact = useCompact()
+  const compact = useCompactRows()
   return {
     room: cn(
       'flex w-full min-w-0 items-center text-start text-foreground no-underline large-text:gap-y-0 large-text:has-[>[data-slot=row-value]]:flex-wrap',
@@ -561,7 +556,7 @@ function SelectRow(props: RowSelectProps & { room: string }) {
 
 function StaticRow(props: RowFaceProps & RowStaticKind & { room: string }) {
   const { control, setting, room } = props
-  const compact = useCompact()
+  const compact = useCompactRows()
   return (
     <div
       data-setting={setting}
@@ -594,6 +589,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
     room,
     lead,
   } = props
+  const compact = useCompactRows()
   const id = useId()
   const { head, last } = lastWord(title)
   const headId = `${id}-head`
@@ -624,6 +620,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
         htmlFor={id}
         className={cn(
           "min-w-0 flex-1 large-text:flex-auto after:absolute after:inset-0 after:content-['']",
+          compact && 'py-2',
           off && 'text-muted-foreground',
         )}
       >

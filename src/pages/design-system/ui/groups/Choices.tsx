@@ -11,6 +11,7 @@ const COLOUR: Paint = 'sky'
 const BOTH: Hands[] = [FIRST]
 const percent = (value: number) => `${value}%`
 
+const PHRASES = [2, 4, 8, 16]
 export function Choices() {
   const { t } = useTranslation('design')
   const { t: common } = useTranslation('common')
@@ -202,6 +203,11 @@ export function Choices() {
               format={percent}
               onChange={set}
             />
+          )}
+        </Live>
+        <Live start={4} title={t('shows.fromList')}>
+          {(value, set) => (
+            <Stepper label={t('words.bars')} values={PHRASES} value={value} onChange={set} />
           )}
         </Live>
       </Specimen>

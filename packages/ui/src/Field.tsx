@@ -18,7 +18,7 @@ import {
   InputGroupInput,
 } from './primitives/input-group'
 import { Textarea } from './primitives/textarea'
-import { useRowSurface } from './row-surface'
+import { useCompactRows, useRowSurface } from './row-surface'
 
 interface LabelledControlProps {
   label: string
@@ -47,14 +47,18 @@ function LabelledControl({
   inset?: boolean
 }) {
   const inRows = useRowSurface() !== 'page'
-  const look = inRows ? 'text-base text-foreground' : 'text-sm font-medium text-foreground'
+  const compact = useCompactRows()
+  const look = cn(
+    'text-foreground',
+    inRows ? (compact ? 'text-sm' : 'text-base') : 'text-sm font-medium',
+  )
   return (
     <div
       data-slot="field"
       data-setting={setting}
       className={cn(
         'flex min-w-0 flex-col gap-2',
-        (inset ?? inRows) && 'py-3 ps-4 pe-3',
+        (inset ?? inRows) && (compact ? 'px-3 py-2' : 'py-3 ps-4 pe-3'),
         className,
       )}
     >
