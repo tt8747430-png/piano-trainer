@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-twins] Looks drawn twice in the components
-- Reached: phone-night closed; listing repeated looks
-- Checklist: Find parts drawn twice
-- Steps: List looks repeated across the components (0%); Merge the ones that are one thing (0%); Try the merged parts in real Chrome (0%); Commit and push (0%)
+- Item: [ds-hand-made] Controls drawn by hand where a component exists
+- Reached: twins merged; listing hand-made controls
+- Checklist: Replace hand-made controls
+- Steps: List hand-made buttons, rows and fields (0%); Move them onto the components (0%); Try the changed screens in real Chrome (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-twins] Looks drawn twice in the components, as the two tooltips were: each repeated look found, and merged where it is one thing
+- [ ] [ds-hand-made] Buttons, rows and fields drawn by hand in the app where the design system has a component for them: found, and moved onto it
 
 ## Parked
 
