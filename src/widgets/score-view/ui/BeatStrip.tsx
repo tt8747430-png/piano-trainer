@@ -96,7 +96,7 @@ export function BeatStrip({
                     onClick={() => onBeat(ticks[cell] ?? 0)}
                     className={cn(
                       'relative size-11 shrink-0 rounded-inner lg:size-13',
-                      at === 0 && 'border-l-3 border-foreground',
+                      at === 0 && 'rounded-s-none border-l-3 border-foreground',
                       now
                         ? 'bg-play text-play-foreground'
                         : looped

@@ -43,21 +43,17 @@ export function BarCells({
           className={cn(
             'relative row-start-1',
             face === 'grid'
-              ? 'h-11 rounded-inner first:border-l-3 first:border-foreground sm:h-[66px]'
+              ? 'h-11 first:border-l-3 first:border-foreground sm:h-[66px]'
               : 'h-12 border-l border-border first:border-l-0 sm:h-14 landscape-phone:h-11',
-            held !== null && heldBy(cells, beat) === held
-              ? 'bg-play'
-              : playing
+            looped
+              ? 'bg-loop/20'
+              : playing && held === null
                 ? 'bg-play/25'
-                : looped
-                  ? 'bg-loop/20'
-                  : face === 'grid'
-                    ? 'bg-card group-hover/bar:bg-muted'
-                    : 'group-hover/bar:bg-muted/60',
+                : 'group-hover/bar:bg-muted',
           )}
         >
           {sounding === beat ? (
-            <span className="absolute inset-x-1.5 bottom-1 h-0.5 rounded-full bg-play-foreground/70" />
+            <span className="absolute inset-x-1 bottom-1 z-10 h-1.5 rounded-full bg-play" />
           ) : null}
           {beat === 0 && face === 'chart' ? (
             <span className="absolute top-1 left-1 text-xs leading-none tabular-nums opacity-60">
@@ -66,6 +62,17 @@ export function BarCells({
           ) : null}
         </span>
       ))}
+      {held === null ? null : (
+        <span
+          aria-hidden
+          data-held=""
+          className={cn(
+            'pointer-events-none row-start-1 m-1 rounded-control bg-play/35',
+            face === 'grid' && held === 0 && 'ms-[7px]',
+          )}
+          style={{ gridColumn: `${held + 1} / span ${roomAfter(cells, held)}` }}
+        />
+      )}
       {cells.map((chords, beat) =>
         chords.length === 0 ? null : (
           <span
@@ -77,7 +84,6 @@ export function BarCells({
               face === 'grid'
                 ? cn('items-center ps-2 sm:ps-3.5', beat === 0 && 'ms-[3px]')
                 : 'items-end px-1 pb-1.5',
-              held === beat && 'text-play-foreground',
             )}
             style={{ gridColumn: `${beat + 1} / span ${roomAfter(cells, beat)}` }}
           >
