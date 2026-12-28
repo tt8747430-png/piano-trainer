@@ -614,7 +614,6 @@
       "focus": "Focus",
       "pressed": "Pressed"
     },
-    "icon": "Icon",
     "reset": "Reset",
     "clash": "These options don’t work together.",
     "unset": "auto",

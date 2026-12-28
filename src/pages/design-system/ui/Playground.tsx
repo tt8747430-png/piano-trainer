@@ -13,6 +13,7 @@ import { changeTarget, targetProps } from '../model/target'
 import { ControlField } from './Controls'
 import { FORCED, statesShownBy, type ForcedState } from './forced-states'
 
+const ICON = 'icon'
 const REACHED = 'button, a[href], input, textarea, [role=slider], [tabindex="0"]'
 
 type Changes = Readonly<Record<string, Value>>
@@ -77,7 +78,7 @@ export function Playground({
   const opens = optionsOf(name).some((option) => option.name === 'open')
   const takesIcon =
     typeof targetProps(element, name)?.children === 'string' &&
-    optionsOf(name).some((option) => option.name === 'icon')
+    optionsOf(name).some((option) => option.name === ICON)
 
   const reached = () => (opens ? null : stage.current?.querySelector(REACHED))
   useLayoutEffect(() => {
@@ -169,7 +170,7 @@ export function Playground({
         >
           {fields.filter(({ control }) => control.kind === 'choice').map(fieldOf)}
           {takesIcon ? (
-            <ControlRow label={t('play.icon')}>
+            <ControlRow code label={ICON}>
               {(id) => <Switch id={id} checked={icon} onCheckedChange={setIcon} />}
             </ControlRow>
           ) : null}

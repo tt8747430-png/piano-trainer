@@ -179,3 +179,14 @@ it('keeps Tab inside, and gives the focus back when it closes', async () => {
   await userEvent.keyboard('{Escape}')
   await expect.element(opener).toHaveFocus()
 })
+
+it('takes the focus itself when it has no field, so its Close is not ringed', async () => {
+  await render(
+    <Sheet open>
+      <SheetContent title="Setup" dismiss="close">
+        <button>Key</button>
+      </SheetContent>
+    </Sheet>,
+  )
+  await expect.element(page.getByRole('dialog', { name: 'Setup' })).toHaveFocus()
+})

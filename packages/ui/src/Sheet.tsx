@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import {
   createContext,
   use,
+  useRef,
   useState,
   type ComponentProps,
   type ReactElement,
@@ -11,6 +12,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
+import { closestOf } from './lib/elements'
 import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { useRootSize } from './lib/use-root-size'
@@ -310,8 +312,15 @@ export function SheetContent({
   const { t } = useTranslation('common')
   const beside = use(BesideContext)
   const firstField = use(FirstFocus)
+  const head = useRef<HTMLDivElement>(null)
+  const fieldOrSheet = () => {
+    const field = firstField()
+    return field === true
+      ? (closestOf(head.current, '[data-slot=drawer-popup]', HTMLElement) ?? true)
+      : field
+  }
   const focus = {
-    initialFocus: initialFocus ?? firstField,
+    initialFocus: initialFocus ?? fieldOrSheet,
     ...(finalFocus === undefined ? {} : { finalFocus }),
   }
   const wide = useMediaQuery(WIDE)
@@ -379,6 +388,7 @@ export function SheetContent({
       )}
     >
       <DrawerHeader
+        ref={head}
         className={cn(
           SHEET_HEAD,
           'items-start px-4 pt-3 pb-2 text-center landscape-phone:pb-1 group-data-[swipe-axis=y]/drawer-popup:text-center',
