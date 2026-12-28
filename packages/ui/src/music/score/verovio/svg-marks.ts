@@ -32,6 +32,13 @@ function rectOf(rect: Element): Extent {
   return { left, right: left + width, top, bottom: top + height }
 }
 
+function dotOf(dot: Element): Extent {
+  const [x = 0, y = 0, rx = 0, ry = 0] = ['cx', 'cy', 'rx', 'ry'].map((name) =>
+    Number(dot.getAttribute(name)),
+  )
+  return { left: x - rx, right: x + rx, top: y - ry, bottom: y + ry }
+}
+
 function wordsOf(text: Element): Extent | null {
   const box = textBox(text, 'start')
   if (!box) return null
@@ -105,12 +112,13 @@ function sideOfNote(
   return box.top + box.bottom < at.top + at.bottom ? 'above' : 'below'
 }
 
-function boxOf(group: Element, space: number): Extent | null {
+export function boxOf(group: Element, space: number): Extent | null {
   return union([
     ...[...group.querySelectorAll('use')].map((use) => glyphBox(use, space)),
     ...[...group.querySelectorAll('text')].map(wordsOf),
     ...[...group.querySelectorAll('path, polyline, polygon')].map(inkOf),
     ...[...group.querySelectorAll('rect')].map(rectOf),
+    ...[...group.querySelectorAll('g.dots ellipse')].map(dotOf),
   ])
 }
 
