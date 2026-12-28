@@ -10,6 +10,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import parts from 'virtual:kit-options'
 import { codeOf } from '../model/code-of'
 import type { ComponentName } from '../model/pages'
@@ -65,8 +66,10 @@ export function Show({
   title?: string
   mounted?: ReactElement
 }) {
+  const { t } = useTranslation('design')
   const playing = use(ShownContext)?.playing
-  const [first] = elementsOf(children)
+  const [first, second] = elementsOf(children)
+  const heading = title ?? (second ? t('shows.together') : undefined)
   if (playing && first)
     return (
       <Playground
@@ -82,7 +85,7 @@ export function Show({
     <Stage
       element={children}
       wide={wide}
-      {...(title ? { title } : {})}
+      {...(heading ? { title: heading } : {})}
       {...(mounted ? { mounted } : {})}
     />
   )

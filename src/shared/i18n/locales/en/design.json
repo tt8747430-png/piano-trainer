@@ -574,7 +574,8 @@
     "besideButton": "Beside its button on a laptop",
     "appliesFromRow": "From a row, applied at the end",
     "atSide": "At the side on a laptop",
-    "doublePress": "Opens on a double press"
+    "doublePress": "Opens on a double press",
+    "together": "Side by side"
   },
   "paletteNote": "Ten families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
   "rolesNote": "Each role has one job. A screen uses a role, never a palette colour.",
