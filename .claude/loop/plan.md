@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [review-5]
-- Reached: review 5's 21 fixes are on the local branch review-5-fixes, untested; merge into develop, run their tests, look at each; dev server is stopped (start only when needed, stop after); then the signed-in editors of e-look
+- Item: [review-5-look]
+- Reached: review 5 merged; floating panel and finger tap tried; next the versions window, wheel arrow keys, swipe tray, design site, then e-look's signed-in pages
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (87%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (92%)
+- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (87%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (97%)
 
 ## The owner's asks, verbatim (open)
 
@@ -170,7 +170,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [ ] [e-look] Not looked at after E: the course editor, a level's editor and the admin pages with content (signed in, look only)
-- [ ] [review-5-look] Not looked at after review 5: the design site itself (signed in), the versions window, the wheel's sectors by arrow keys, the swipe tray, a floating panel in a small window, a real finger's tap on an option that is off
+- [ ] [review-5-look] Not looked at after review 5: the swipe tray, the new "Off, and why" examples (signed in), wheel sectors under a real pointer
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release
 - [ ] [review-3-left] After the merges: key links (`keyParam`) and content sources cannot hold a mode; six band recordings changed (bars shorter or longer than their time signature) and nobody has listened to them; not looked at: the note bar over a chart, reminders after a key change, the chord dialog's pickers opened. (`ossiaStaves` stays: typed text is escaped, so its id rewrite reaches only ids, and lookups need the plain ids)

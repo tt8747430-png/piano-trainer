@@ -118,6 +118,17 @@ export function Buttons() {
             />
           )}
         </Live>
+        <Show title={t('shows.offAndWhy')}>
+          <PlayButton playing={false} reason={t('words.addChord')} onPlay={nothing}>
+            {t('words.listen')}
+          </PlayButton>
+          <PlayButton
+            label={t('words.listen')}
+            playing={false}
+            reason={t('words.addChord')}
+            onPlay={nothing}
+          />
+        </Show>
       </Specimen>
       <Specimen name="FavouriteButton">
         <Live start={true}>

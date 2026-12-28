@@ -88,6 +88,21 @@ export function Choices() {
             />
           )}
         </Live>
+        <Live start={FIRST} wide title={t('shows.offAndWhy')}>
+          {(value, set) => (
+            <Choice
+              field
+              label={t('words.hands')}
+              options={[
+                { value: 'both', label: t('hands.both') },
+                { value: 'right', label: t('hands.right') },
+                { value: 'left', label: t('hands.left'), reason: t('words.oneStaff') },
+              ]}
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="Picker">
         <Live start={FIRST}>
@@ -127,6 +142,17 @@ export function Choices() {
                 { label: t('words.hands'), options: hands.slice(0, 2) },
                 { options: hands.slice(2) },
               ]}
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={FIRST} title={t('shows.offAndWhy')}>
+          {(value, set) => (
+            <Picker
+              label={t('words.hands')}
+              reason={t('words.oneStaff')}
+              options={hands}
               value={value}
               onChange={set}
             />
