@@ -107,7 +107,6 @@ export function PatternPage({
             value: view.sort,
             options: PRACTICE_SORTS.map((sort) => ({ value: sort, label: sortName(sort) })),
             onChange: (sort) => onView({ sort }),
-            counts: false,
           }),
           filterOf<Stage | 'any'>({
             id: 'stage',
@@ -127,11 +126,6 @@ export function PatternPage({
             onChange: (stage) => onView({ stage }),
           }),
         ]}
-        showLabel={
-          shown.items.length > 0
-            ? t('practice:library.kinds.accompaniment.show', { count: shown.items.length })
-            : t('practice:library.showNone')
-        }
         onClear={() => onView({ stage: 'any', sort: 'group' })}
       >
         <Choice

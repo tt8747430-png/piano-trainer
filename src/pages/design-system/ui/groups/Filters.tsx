@@ -16,7 +16,7 @@ const FOUND: Found = { query: '', level: 'easy', sort: 'title' }
 const LEVEL_CODE =
   "filterOf({ id: 'level', title: 'Level', value: level, any: 'any', options: levels, onChange: setLevel })"
 const SORT_CODE =
-  "filterOf({ id: 'sort', title: 'Sort by', value: sort, options: sorts, onChange: setSort, counts: false })"
+  "filterOf({ id: 'sort', title: 'Sort by', value: sort, options: sorts, onChange: setSort })"
 
 export function Filters() {
   const { t } = useTranslation('design')
@@ -43,7 +43,6 @@ export function Filters() {
         value: now.sort,
         options: SORTS.map((value) => ({ value, label: t(`sorts.${value}`) })),
         onChange: (sort) => set({ ...now, sort }),
-        counts: false,
       }),
       SORT_CODE,
       filterOf,
@@ -62,7 +61,6 @@ export function Filters() {
             at="row"
             search={searchOf(now, set)}
             filters={filtersOf(now, set)}
-            showLabel={t('words.show')}
             onClear={() => set({ ...now, level: ANY })}
             {...(now.level === ANY ? {} : { hidden: { shown: 4, count: 20 } })}
           />
@@ -74,7 +72,6 @@ export function Filters() {
             at="bar"
             search={searchOf(now, set)}
             filters={filtersOf(now, set)}
-            showLabel={t('words.show')}
             onClear={() => set({ ...now, level: ANY })}
           />
         )}
@@ -84,7 +81,6 @@ export function Filters() {
           <FilteredSearch
             at="under"
             filters={filtersOf(now, set)}
-            showLabel={t('words.show')}
             onClear={() => set({ ...now, level: ANY })}
             {...(now.level === ANY ? {} : { hidden: { shown: 4, count: 20 } })}
           />

@@ -60,9 +60,6 @@
     "filtered": "{{shown}} of {{total}} shown",
     "filters": {
       "title": "Filters",
-      "sortTitle": "Sort and filter",
-      "on": "Filters: {{count}} on",
-      "chips": "Filters on",
       "remove": "Remove {{name}}"
     }
   },

@@ -53,7 +53,6 @@ export function SongLibrarySearch({
               }),
             ]
       }
-      showLabel={view.shown > 0 ? t('filter.show', { count: view.shown }) : t('filter.showNone')}
       onClear={() => set({ key: 'any' })}
     >
       {filter.q.trim() === '' ? null : <SearchEverywhere query={filter.q} />}
