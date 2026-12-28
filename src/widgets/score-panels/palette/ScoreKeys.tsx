@@ -1,6 +1,5 @@
 import { PaletteAt } from './PaletteAt'
 import { MusicSign } from '@piano/ui/music'
-import { ArrowLeftRight, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { meterAt } from '@/entities/piece'
@@ -9,7 +8,6 @@ import {
   commandFor,
   JUMP_CHOICES,
   type BarMarkChoice,
-  type TextFlag,
   useEditorState,
   useScoreEditorContext,
   isJumpWords,
@@ -21,7 +19,6 @@ import {
   useClefAt,
   chosenMarks,
 } from '@/features/edit-score'
-import type { CharacterFlag } from '@piano/music/notation'
 import {
   EXPRESSION_GROUP_IDS,
   expressionsIn,
@@ -32,7 +29,6 @@ import {
   expressionWords,
   type Expression,
   TEMPO_TERMS,
-  type ChordLook,
   TEMPO_QUALIFIERS,
   TEMPO_QUALIFIER_TEXT,
   isRelativeTempo,
@@ -43,20 +39,19 @@ import {
   type TempoUnit,
 } from '@piano/music'
 import { localText } from '@/shared/i18n'
-import { cn, useLocale } from '@piano/ui/lib'
+import { useLocale } from '@piano/ui/lib'
 import { ToolsPaused } from '@piano/ui'
 import { SMUFL, type SmuflName } from '@piano/ui/smufl'
-import { AnswerKey } from './AnswerKey'
 import { useNotesChosen } from './use-notes-chosen'
-import { FieldKey } from './FieldKey'
 import { PassKeys } from './PassKeys'
+import { SERIF_SIGN } from './faces/key-face'
 import {
   CommandKey,
+  CommandKeys,
   KeyGrid,
   PaletteKey,
   FoldingPaletteGroup,
   Printed,
-  SERIF_SIGN,
   SignTile,
   TermKey,
 } from './palette-keys'
@@ -113,85 +108,8 @@ export function RepeatKeys() {
       {signs.map(key)}
       {words.map(key)}
       <PassKeys />
-      <UnrollKey />
+      <CommandKey command="score/unroll" />
     </KeyGrid>
-  )
-}
-
-function UnrollKey() {
-  return (
-    <CommandKey command="score/unroll">
-      <svg
-        aria-hidden
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="size-6"
-      >
-        <path d="M3 6v12 M6 6v12 M8.5 10.5v.01 M8.5 13.5v.01 M12 12h9 M18 9l3 3-3 3" />
-      </svg>
-    </CommandKey>
-  )
-}
-
-function NumeralKey() {
-  return (
-    <CommandKey command="score/numeral">
-      <span aria-hidden className={SERIF_SIGN}>
-        IV
-      </span>
-    </CommandKey>
-  )
-}
-
-function NashvilleKey() {
-  return (
-    <CommandKey command="score/nashville">
-      <span aria-hidden className={SERIF_SIGN}>
-        4
-      </span>
-    </CommandKey>
-  )
-}
-
-function RenameChordKey() {
-  return (
-    <CommandKey command="score/rename-chord">
-      <span aria-hidden className="flex items-center gap-px">
-        <span className={SERIF_SIGN}>C⁶</span>
-        <ArrowLeftRight className="size-3!" strokeWidth={2.5} />
-      </span>
-    </CommandKey>
-  )
-}
-
-function ChordLookKey({ look }: { look: Exclude<ChordLook, 'answer'> }) {
-  return (
-    <CommandKey command={look === 'hidden' ? 'score/hide-chord' : 'score/chord-brackets'}>
-      {look === 'hidden' ? (
-        <EyeOff aria-hidden className="size-6" />
-      ) : (
-        <span aria-hidden className={SERIF_SIGN}>
-          (C)
-        </span>
-      )}
-    </CommandKey>
-  )
-}
-
-function RehearsalKey() {
-  return (
-    <CommandKey command="score/rehearsal-mark">
-      <span
-        aria-hidden
-        className="grid size-6 place-items-center rounded-inner border-[1.5px] border-current font-sans text-sm font-semibold"
-      >
-        A
-      </span>
-    </CommandKey>
   )
 }
 
@@ -363,11 +281,10 @@ export function TempoKeys() {
     <>
       <FoldingPaletteGroup fold="tempo/tap" title={t('palette.groups.tapTempo')}>
         <PaletteAt columns={4}>
-          {' '}
           <KeyGrid label={t('palette.groups.tapTempo')}>
             <TapTempoKeys />
           </KeyGrid>
-        </PaletteAt>{' '}
+        </PaletteAt>
       </FoldingPaletteGroup>
       <FoldingPaletteGroup fold="tempo/absolute" title={t('palette.groups.absoluteTempo')}>
         <KeyGrid label={t('palette.groups.absoluteTempo')}>
@@ -382,7 +299,6 @@ export function TempoKeys() {
               }
             />
           </ToolsPaused>
-          <FieldKey field="tempo" />
           <TempoWordKeys />
         </KeyGrid>
       </FoldingPaletteGroup>
@@ -523,80 +439,35 @@ function TempoWordKeys() {
   )
 }
 
-const CHARACTER_KEYS = {
-  bold: { sign: 'B', face: 'font-bold' },
-  italic: { sign: 'I', face: 'italic' },
-  underline: { sign: 'U', face: 'underline underline-offset-2' },
-  strikethrough: { sign: 'S', face: 'line-through' },
-} as const
-
-const TEXT_FLAG_KEYS = {
-  textErase: { sign: 'A', face: 'rounded-inner bg-muted px-1 italic' },
-  textBelow: { sign: 'A↓', face: '' },
-} as const
-
-function CharacterKey({ flag }: { flag: CharacterFlag }) {
-  const key = CHARACTER_KEYS[flag]
-  return (
-    <CommandKey command={`score/${flag}`}>
-      <span aria-hidden className={cn('font-score text-lg', key.face)}>
-        {key.sign}
-      </span>
-    </CommandKey>
-  )
-}
-
-function TextFlagKey({ flag }: { flag: TextFlag }) {
-  const key = TEXT_FLAG_KEYS[flag]
-  return (
-    <CommandKey command={flag === 'textErase' ? 'score/text-erase' : 'score/text-below'}>
-      <span aria-hidden className={cn('font-score text-lg', key.face)}>
-        {key.sign}
-      </span>
-    </CommandKey>
-  )
-}
-
-function TextBoxKey() {
-  return (
-    <CommandKey command="score/text-box">
-      <span
-        aria-hidden
-        className="grid h-6 place-items-center rounded-inner border-[1.5px] border-current px-1 font-score text-sm italic"
-      >
-        Aa
-      </span>
-    </CommandKey>
-  )
-}
-
 export function TextKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()
   return (
     <>
       <KeyGrid>
-        <FieldKey field="lyrics" />
-        <FieldKey field="chord" />
-        <RenameChordKey />
-        <ChordLookKey look="bracketed" />
-        <ChordLookKey look="hidden" />
-        <AnswerKey />
-        <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
-          <NumeralKey />
-          <NashvilleKey />
-        </ToolsPaused>
-        <FieldKey field="text" />
-        <TextBoxKey />
-        <CharacterKey flag="bold" />
-        <CharacterKey flag="italic" />
-        <CharacterKey flag="underline" />
-        <CharacterKey flag="strikethrough" />
-        <TextFlagKey flag="textErase" />
-        <TextFlagKey flag="textBelow" />
-        <SystemTextKey />
-        <FieldKey field="figures" />
-        <RehearsalKey />
+        <CommandKeys
+          commands={[
+            'score/field-lyrics',
+            'score/field-chord',
+            'score/rename-chord',
+            'score/chord-brackets',
+            'score/hide-chord',
+            'score/answer',
+            'score/numeral',
+            'score/nashville',
+            'score/field-text',
+            'score/text-box',
+            'score/bold',
+            'score/italic',
+            'score/underline',
+            'score/strikethrough',
+            'score/text-erase',
+            'score/text-below',
+            'score/text-system',
+            'score/field-figures',
+            'score/rehearsal-mark',
+          ]}
+        />
       </KeyGrid>
       <PaletteAt columns="words">
         <KeyGrid label={t('palette.groups.words')}>
@@ -608,18 +479,5 @@ export function TextKeys() {
         </KeyGrid>
       </PaletteAt>
     </>
-  )
-}
-
-function SystemTextKey() {
-  return (
-    <CommandKey command="score/text-system">
-      <span
-        aria-hidden
-        className="grid h-6 place-items-center border-t-[1.5px] border-current px-1 font-score text-sm italic"
-      >
-        Aa
-      </span>
-    </CommandKey>
   )
 }

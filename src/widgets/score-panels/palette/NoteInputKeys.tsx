@@ -2,16 +2,9 @@ import { ToolSeparator } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import { GridMenu } from './GridMenu'
-import {
-  AccidentalKeys,
-  DotKey,
-  RespellKey,
-  RestKey,
-  TieKey,
-  TupletKey,
-  ValueKeys,
-  VoiceKey,
-} from './NoteKeys'
+import { ACCIDENTALS } from './key-lists'
+import { DotKey, ValueKeys } from './NoteKeys'
+import { CommandKey, CommandKeys } from './palette-keys'
 import { PaletteAt } from './PaletteAt'
 
 export function NoteInputKeys({ form }: { form: 'toolbar' | 'bar' }) {
@@ -26,15 +19,12 @@ export function NoteInputKeys({ form }: { form: 'toolbar' | 'bar' }) {
           form === 'toolbar' && 'w-max rounded-card bg-muted',
         )}
       >
-        <RestKey />
+        <CommandKey command="score/rest-input" />
         <ValueKeys values={[1, 2, 4, 8, 16]} />
         <DotKey />
-        <TieKey />
-        <TupletKey num={3} />
+        <CommandKeys commands={['score/tie', 'score/tuplet-3']} />
         <ToolSeparator />
-        <VoiceKey />
-        <AccidentalKeys />
-        <RespellKey />
+        <CommandKeys commands={['score/next-voice', ...ACCIDENTALS, 'score/respell']} />
         <ToolSeparator />
         <GridMenu />
       </div>

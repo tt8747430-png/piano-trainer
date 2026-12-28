@@ -1,57 +1,39 @@
 import { GroupsHeaded } from '@piano/ui/music'
-import {
-  chosenNotes,
-  useEditorState,
-  categoryWait,
-  PALETTE_CATEGORIES,
-  RECENT_FROM,
-  type PaletteCategory,
-} from '@/features/edit-score'
-import { type ReactNode } from 'react'
+import { PALETTE_CATEGORIES, type FieldKind, type PaletteCategory } from '@/features/edit-score'
+import { TextCursorInput } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectPaletteRecent, useSettings } from '@/entities/settings'
 import { ToolsPaused } from '@piano/ui'
 import { BarSections } from './BarKeys'
-import { FieldKey, FieldRow } from './FieldKey'
-import type { FieldKey as Field } from './field-keys'
-import { FlipKey } from './FlipKey'
-import { AnswerKey } from './AnswerKey'
-import { HideKey } from './HideKey'
-import { MoveMarkKeys } from './MoveMarkKeys'
-import { ScoreKeyPalette } from './ScoreKeyPalette'
-import { LineKeys } from './LineKeys'
-import {
-  SwingKeys,
-  ArticulationKeys,
-  DynamicKeys,
-  HoldKeys,
-  JazzKeys,
-  OrnamentKeys,
-  PedalKeys,
-  PedalLevelKeys,
-  MergePedalsKey,
-  SplitPedalsKey,
-  TechniqueKeys,
-  TwoNoteTremoloKeys,
-} from './MarkKeys'
+import { CommentKeys } from './CommentKeys'
+import { ARTICULATIONS } from './key-lists'
+import { DynamicKeys, HoldKeys, OrnamentKeys, TechniqueKeys } from './MarkKeys'
 import { NoteKeys, PitchKeys } from './NoteKeys'
 import { PaletteAt } from './PaletteAt'
+import {
+  CommandKey,
+  CommandKeys,
+  FoldingPaletteGroup,
+  KeyGrid,
+  PaletteFold,
+  PaletteSection,
+  WrittenKeys,
+} from './palette-keys'
 import type { FreeColumns } from './palette-place'
-import { PaletteFold, KeyGrid, PaletteSection, FoldingPaletteGroup } from './palette-keys'
-import { ClefKeys, SymbolKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
-import { CommentKeys } from './CommentKeys'
+import { RecentKeys } from './RecentKeys'
+import { ScoreKeyPalette } from './ScoreKeyPalette'
+import { ClefKeys, RepeatKeys, SymbolKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { TimePicker } from './TimePicker'
+import { useCategoryWait } from './use-category-wait'
 
 function Category({ category }: { category: PaletteCategory }) {
   const { t } = useTranslation('editor')
-  const waits = useEditorState((state) =>
-    categoryWait(category, state.layer, chosenNotes(state).length > 0),
-  )
+  const waits = useCategoryWait(category)
   const title = t(`palette.category.${category}`)
   return (
     <PaletteSection category={category} title={title}>
       <PaletteFold fold={`palette.${category}`} title={title}>
-        <ToolsPaused value={waits ? t(`reason.${waits}`) : null}>
+        <ToolsPaused value={waits}>
           <TypedTools category={category} />
         </ToolsPaused>
       </PaletteFold>
@@ -59,7 +41,7 @@ function Category({ category }: { category: PaletteCategory }) {
   )
 }
 
-const TYPED_IN: Partial<Record<PaletteCategory, Field>> = {
+const TYPED_IN = {
   clef: 'clef',
   key: 'key',
   time: 'time',
@@ -70,17 +52,23 @@ const TYPED_IN: Partial<Record<PaletteCategory, Field>> = {
   bars: 'bars',
   holds: 'holds',
   techniques: 'techniques',
-}
+} as const satisfies Partial<Record<PaletteCategory, FieldKind>>
+
+const isTypedIn = (category: PaletteCategory): category is keyof typeof TYPED_IN =>
+  Object.hasOwn(TYPED_IN, category)
 
 export function TypedTools({ category }: { category: PaletteCategory }) {
-  const field = TYPED_IN[category]
-  if (!field) return <Tools category={category} />
   return (
     <>
-      <FieldRow field={field} />
-      <PaletteAt typedAbove>
-        <Tools category={category} />
-      </PaletteAt>
+      {isTypedIn(category) ? (
+        <WrittenKeys written="name">
+          <CommandKey
+            command={`score/field-${TYPED_IN[category]}`}
+            picture={<TextCursorInput aria-hidden />}
+          />
+        </WrittenKeys>
+      ) : null}
+      <Tools category={category} />
     </>
   )
 }
@@ -97,51 +85,40 @@ function Tools({ category }: { category: PaletteCategory }) {
     case 'articulations':
       return (
         <KeyGrid>
-          <ArticulationKeys />
-          <LineKeys lines={['slur']} />
-          <FlipKey />
-          <HideKey />
-          <AnswerKey />
-          <MoveMarkKeys />
-          <FieldKey field="fingering" />
+          <CommandKeys
+            commands={[
+              ...ARTICULATIONS,
+              'score/line-slur',
+              'score/flip',
+              'score/hide',
+              'score/answer',
+              'score/nudge-up',
+              'score/nudge-down',
+              'score/reset-position',
+              'score/field-fingering',
+            ]}
+          />
         </KeyGrid>
       )
     case 'ornaments':
-      return (
-        <KeyGrid>
-          <OrnamentKeys />
-          <LineKeys lines={['trill-line']} />
-          <JazzKeys />
-          <TwoNoteTremoloKeys />
-          <FieldKey field="ornaments" />
-        </KeyGrid>
-      )
+      return <OrnamentKeys />
     case 'holds':
       return <HoldKeys />
     case 'techniques':
-      return (
-        <KeyGrid>
-          <PedalKeys />
-          <PedalLevelKeys />
-          <MergePedalsKey />
-          <SplitPedalsKey />
-          <TechniqueKeys />
-          <FieldKey field="techniques" />
-        </KeyGrid>
-      )
+      return <TechniqueKeys />
     case 'lines':
       return (
         <KeyGrid>
-          <LineKeys
-            lines={[
-              'bracket',
-              'bracket-dashed',
-              'bracket-dotted',
-              'line',
-              'line-dashed',
-              'line-arrow',
-              'line-dashed-arrow',
-              'line-wavy',
+          <CommandKeys
+            commands={[
+              'score/line-bracket',
+              'score/line-bracket-dashed',
+              'score/line-bracket-dotted',
+              'score/line-line',
+              'score/line-line-dashed',
+              'score/line-line-arrow',
+              'score/line-line-dashed-arrow',
+              'score/line-line-wavy',
             ]}
           />
         </KeyGrid>
@@ -158,73 +135,20 @@ function Tools({ category }: { category: PaletteCategory }) {
     case 'dynamics':
       return <DynamicKeys />
     case 'bars':
-      return (
-        <BarSections
-          after={
-            <>
-              <FieldKey field="bars" />
-              <SwingKeys />
-            </>
-          }
-        />
-      )
+      return <BarSections />
     case 'tempo':
       return <TempoKeys />
     case 'clef':
-      return (
-        <>
-          <ClefKeys />
-          <KeyGrid>
-            <FieldKey field="clef" />
-          </KeyGrid>
-        </>
-      )
+      return <ClefKeys />
     case 'key':
-      return <ScoreKeyPalette after={<FieldKey field="key" />} />
+      return <ScoreKeyPalette />
     case 'time':
-      return <TimePicker after={<FieldKey field="time" />} />
+      return <TimePicker />
     case 'repeats':
-      return (
-        <>
-          <RepeatKeys />
-          <KeyGrid>
-            <FieldKey field="repeats" />
-          </KeyGrid>
-        </>
-      )
+      return <RepeatKeys />
     case 'text':
       return <TextKeys />
   }
-}
-
-function RecentKeys() {
-  const { t } = useTranslation('editor')
-  const recent = useSettings(selectPaletteRecent)
-  return (
-    <KeyGrid label={t('palette.category.recent')}>
-      <PaletteAt recent={recent}>
-        {RECENT_FROM.map((category) => (
-          <RecentFrom key={category} category={category} />
-        ))}
-      </PaletteAt>
-    </KeyGrid>
-  )
-}
-
-function RecentFrom({ category }: { category: PaletteCategory }) {
-  const { t } = useTranslation('editor')
-  const waits = useEditorState((state) =>
-    categoryWait(category, state.layer, chosenNotes(state).length > 0),
-  )
-  return (
-    <ToolsPaused value={waits ? t(`reason.${waits}`) : null}>
-      <Tools category={category} />
-    </ToolsPaused>
-  )
-}
-
-export function Laid({ children }: { children: ReactNode }) {
-  return <PaletteAt form="grid">{children}</PaletteAt>
 }
 
 export function Sections() {

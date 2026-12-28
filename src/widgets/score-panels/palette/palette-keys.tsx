@@ -17,8 +17,11 @@ import {
 } from '@/features/edit-score'
 import { ChevronDown } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
+import { useTranslation } from 'react-i18next'
+import { faceOf, type PaletteCommand } from './faces/command-faces'
 import { PaletteAt } from './PaletteAt'
 import { useKeyTip, usePalettePlace } from './palette-place'
+import { useNotesChosen } from './use-notes-chosen'
 import { useTileDrag } from './use-tile-drag'
 
 const TILE = 'px-2 text-muted-foreground hover:text-foreground'
@@ -40,8 +43,6 @@ const FREE_COLUMNS = {
 
 const NAMED_TILE =
   'grid h-auto grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] justify-items-center gap-2 py-1 ps-2 pe-3'
-
-export const SERIF_SIGN = 'font-score text-lg font-bold leading-none'
 
 export function PaletteSection({
   category,
@@ -76,22 +77,14 @@ export function KeyGrid({
   fit?: boolean
   children: ReactNode
 }) {
-  const inRecent = usePalettePlace().recent !== null
-  const free = usePalettePlace().columns
+  const { columns: free, written } = usePalettePlace()
   const names = useSettings(selectPaletteNames)
-  const outer = usePalettePlace().written
-  const keys = <PaletteAt written={names && !inRecent ? 'named-tile' : outer}>{children}</PaletteAt>
-  if (inRecent)
-    return (
-      <div role={label ? 'group' : undefined} aria-label={label} className="contents">
-        {keys}
-      </div>
-    )
   return (
     <TileGrid
       label={label}
       {...SLOT_HOOK.on('key-grid')}
       className={cn(
+        '[&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-2xl',
         !names && free !== 'words' && '[&>[data-span=wide]]:col-span-2',
         names
           ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))]'
@@ -102,7 +95,7 @@ export function KeyGrid({
               : 'grid-cols-8 pointer-coarse:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]',
       )}
     >
-      {keys}
+      <PaletteAt written={names ? 'named-tile' : written}>{children}</PaletteAt>
     </TileGrid>
   )
 }
@@ -195,7 +188,7 @@ function SignKey({
 export function PaletteKey({
   label,
   command,
-  recentName,
+  tool,
   className,
   span,
   corner,
@@ -204,20 +197,15 @@ export function PaletteKey({
   ...props
 }: Omit<SignKeyProps, 'tip' | 'size'> & {
   command?: CommandId | undefined
-  recentName?: string
-  span?: 'wide'
+  tool?: string | undefined
+  span?: 'wide' | undefined
   corner?: ReactNode
 }) {
   const settings = useSettingsStoreApi()
-  const recent = usePalettePlace().recent
   const tip = useKeyTip(label, command)
   const form = usePalettePlace().form
   const { tile } = useWritten()
   const drag = useTileDrag(children)
-  const name = recentName ?? command
-  const place = recent === null || name === undefined ? -1 : recent.indexOf(name)
-  if (recent !== null && place < 0) return null
-  const order = recent === null ? undefined : { order: place }
   const key = (
     <SignKey
       label={label}
@@ -230,12 +218,11 @@ export function PaletteKey({
         corner && tile && 'pe-6',
         className,
       )}
-      style={corner ? undefined : order}
       onClick={
         onClick &&
         ((event) => {
           onClick(event)
-          if (name !== undefined && recent === null) notePaletteToolUsed(settings, name)
+          if (tool !== undefined) notePaletteToolUsed(settings, tool)
         })
       }
       {...(onClick ? { onPointerDown: drag.onPointerDown } : {})}
@@ -247,7 +234,7 @@ export function PaletteKey({
   return (
     <>
       {corner ? (
-        <span data-span={span} style={order} className="relative grid">
+        <span data-span={span} className="relative grid">
           {key}
           {corner}
         </span>
@@ -259,36 +246,39 @@ export function PaletteKey({
   )
 }
 
+export interface Remembered {
+  readonly remembered?: boolean
+}
+
 export function CommandKey({
   command,
-  recentName,
-  span,
-  className,
-  children,
-}: {
-  command: CommandId
-  recentName?: string
-  span?: 'wide'
-  className?: string
-  children: ReactNode
-}) {
+  picture = faceOf(command).picture,
+  remembered = true,
+}: Remembered & { command: PaletteCommand; picture?: ReactNode }) {
+  const { t } = useTranslation('editor')
   const { label, state, reason, run } = useCommand(command)
+  const chosen = useNotesChosen()
+  const { span, needsNote } = faceOf(command)
   if (!state.shown) return null
+  const waits = needsNote && !chosen ? t('reason.chooseNote') : undefined
   return (
     <PaletteKey
       label={label}
       command={command}
-      {...(recentName === undefined ? {} : { recentName })}
-      {...(span && { span })}
-      {...(className === undefined ? {} : { className })}
+      tool={remembered ? command : undefined}
+      span={span}
       {...(state.checked === undefined ? {} : { pressed: state.checked })}
       disabled={!state.enabled}
-      reason={state.enabled ? undefined : reason}
+      reason={state.enabled ? waits : reason}
       onClick={() => run(hasFinePointer() ? 'pointer' : 'touch')}
     >
-      {children}
+      {picture}
     </PaletteKey>
   )
+}
+
+export function CommandKeys({ commands }: { commands: readonly PaletteCommand[] }) {
+  return commands.map((command) => <CommandKey key={command} command={command} />)
 }
 
 export function PopoverKey({
@@ -345,7 +335,6 @@ export function SignTile({
   const tip = useKeyTip(label, command)
   const drag = useTileDrag(children)
   const { tile } = useWritten()
-  if (usePalettePlace().recent !== null) return null
   return (
     <>
       <SignKey
