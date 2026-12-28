@@ -10,18 +10,27 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
-import { use, useState, type ComponentProps, type PointerEvent, type ReactNode } from 'react'
+import {
+  use,
+  useRef,
+  useState,
+  type ComponentProps,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 import { PanelEdge } from './PanelEdge'
 import { Ground } from './Ground'
 import { HiddenPanel } from './HiddenPanel'
 import { usePanelHidden } from './panel-memory'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
+import { elementsIn } from './lib/elements'
 import { followPointer } from './lib/follow-pointer'
 import { Button } from './Button'
 import { RailTools, type RailSearch } from './RailTools'
 import { ActionMenu } from './ActionMenu'
 import { TabPanel } from './TabPanel'
+import { useFocusKept } from './use-focus-kept'
 import { InRail, PANEL_MODES, type PanelMode, type PanelWindow } from './rail-panel'
 
 interface RailPlace<Value extends string> {
@@ -53,9 +62,17 @@ export function Rail<Value extends string>({
   panel?: ReactNode
 }) {
   const { t } = useTranslation('common')
-  const [hidden, setHidden] = usePanelHidden(id)
+  const { hidden, setHidden, strip, hider } = usePanelHidden(id)
+  const nav = useRef<HTMLElement>(null)
   const [last, setLast] = useState(value)
   if (value !== null && value !== last) setLast(value)
+  useFocusKept(
+    value,
+    () =>
+      elementsIn(nav.current, '[role=tab]', HTMLElement)[
+        places.findIndex((place) => place.value === (value ?? last))
+      ],
+  )
   const fold = (folded: boolean) => onValue(folded ? null : (last ?? places[0]?.value ?? null))
   return (
     <Tabs.Root value={value} orientation="vertical" className="contents">
@@ -64,10 +81,12 @@ export function Rail<Value extends string>({
           name={label}
           tip={t('showPanel', { panel: label })}
           side="left"
+          ref={strip}
           onShow={() => setHidden(false)}
         />
       ) : null}
       <nav
+        ref={nav}
         aria-label={label}
         hidden={hidden}
         className="relative flex w-rail shrink-0 flex-col bg-card line-e"
@@ -94,6 +113,7 @@ export function Rail<Value extends string>({
         <div className="flex shrink-0 flex-col items-center py-1 line-t">
           {search ? <RailTools {...search} /> : null}
           <Button
+            ref={hider}
             tone="ghost"
             icon={PanelLeftClose}
             label={t('hidePanel')}
@@ -122,9 +142,9 @@ const PANEL_PLACE = {
   left: 'relative line-e',
   right: 'relative order-3 line-s',
   bottom:
-    'absolute inset-x-0 bottom-0 left-rail z-30 h-[var(--panel-rail-foot,22.5rem)] border-t border-border bg-card',
-  max: 'absolute inset-y-0 right-0 left-rail z-30 bg-card',
-  float: 'fixed z-30 h-[var(--panel-rail-float,40rem)] layer',
+    'absolute inset-x-0 bottom-0 left-rail z-bar h-(--panel-rail-foot) border-t border-border bg-card',
+  max: 'absolute inset-y-0 right-0 left-rail z-bar bg-card',
+  float: 'fixed z-bar h-(--panel-rail-float) layer',
 } as const
 
 const PANEL_BODY = {
@@ -192,14 +212,17 @@ export function RailPanel({
   const mode = win?.mode ?? 'left'
   const floating = mode === 'float'
   const side = mode === 'left' || mode === 'right'
+  const moving = useRef(false)
   const drag = (event: PointerEvent<HTMLElement>) => {
-    if (!win || !floating || event.button !== 0) return
+    if (!win || !floating || event.button !== 0 || moving.current) return
     if (event.target instanceof Element && event.target.closest('button')) return
     event.preventDefault()
     const x = event.clientX
     const y = event.clientY
     const from = win.at
+    moving.current = true
     followPointer(
+      event,
       (moved) =>
         win.onMove({
           right: Math.max(
@@ -211,7 +234,9 @@ export function RailPanel({
             Math.min(window.innerHeight - 64, from.top + (moved.clientY - y)),
           ),
         }),
-      () => undefined,
+      () => {
+        moving.current = false
+      },
     )
   }
   return (
@@ -230,7 +255,7 @@ export function RailPanel({
       data-mode={mode}
       className={cn(
         'flex min-h-0 shrink-0 flex-col',
-        side || floating ? 'w-[var(--panel-rail,22rem)]' : null,
+        side || floating ? 'w-(--panel-rail)' : null,
         PANEL_PLACE[mode],
       )}
     >

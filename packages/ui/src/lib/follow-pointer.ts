@@ -1,14 +1,21 @@
 export function followPointer(
+  { pointerId }: { readonly pointerId: number },
   onMove: (event: PointerEvent) => void,
   onEnd: (event: PointerEvent) => void,
-): void {
-  const stop = (event: PointerEvent) => {
-    window.removeEventListener('pointermove', onMove)
-    window.removeEventListener('pointerup', stop)
-    window.removeEventListener('pointercancel', stop)
+): () => void {
+  const following = new AbortController()
+  const { signal } = following
+  const letGo = () => following.abort()
+  const move = (event: PointerEvent) => {
+    if (event.pointerId === pointerId) onMove(event)
+  }
+  const end = (event: PointerEvent) => {
+    if (event.pointerId !== pointerId) return
+    letGo()
     onEnd(event)
   }
-  window.addEventListener('pointermove', onMove)
-  window.addEventListener('pointerup', stop)
-  window.addEventListener('pointercancel', stop)
+  window.addEventListener('pointermove', move, { signal })
+  window.addEventListener('pointerup', end, { signal })
+  window.addEventListener('pointercancel', end, { signal })
+  return letGo
 }

@@ -26,6 +26,7 @@ export function useMoveGrab(
     let held = false
     let joins = false
     followDrag(
+      event,
       (moved) => {
         const dx = (moved.clientX - x) / zoom
         const dy = (moved.clientY - y) / zoom

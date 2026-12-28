@@ -1,4 +1,5 @@
-import { createContext, use } from 'react'
+import { createContext, use, useRef } from 'react'
+import { useFocusKept } from './use-focus-kept'
 
 export interface PanelMemory {
   readonly hidden: readonly string[]
@@ -15,6 +16,10 @@ export const PanelMemoryContext = createContext<PanelMemory>({
 })
 
 export function usePanelHidden(panel: string) {
-  const { hidden, hide } = use(PanelMemoryContext)
-  return [hidden.includes(panel), (next: boolean) => hide([panel], next)] as const
+  const memory = use(PanelMemoryContext)
+  const hidden = memory.hidden.includes(panel)
+  const strip = useRef<HTMLButtonElement>(null)
+  const hider = useRef<HTMLButtonElement>(null)
+  useFocusKept(hidden, () => (hidden ? strip : hider).current)
+  return { hidden, setHidden: (next: boolean) => memory.hide([panel], next), strip, hider }
 }

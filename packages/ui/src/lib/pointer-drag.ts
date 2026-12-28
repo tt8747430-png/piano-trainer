@@ -20,11 +20,12 @@ export function zoomOf(
 }
 
 export function followDrag(
+  start: { readonly pointerId: number },
   onMove: (event: PointerEvent) => void,
   onDrop: (event: PointerEvent) => void,
   onFinish: () => void = () => undefined,
 ): void {
-  followPointer(onMove, (event) => {
+  followPointer(start, onMove, (event) => {
     onFinish()
     if (event.type !== 'pointercancel') onDrop(event)
   })

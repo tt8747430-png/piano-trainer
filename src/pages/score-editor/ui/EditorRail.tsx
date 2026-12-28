@@ -95,7 +95,7 @@ export function EditorRail({
   const { actions, takes } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
-  const [, setNotesHidden] = usePanelHidden('notes')
+  const { setHidden: setNotesHidden } = usePanelHidden('notes')
   useSectionKeys((category) => {
     if (isNotationCategory(category)) return onNotations()
     setNotesHidden(false)

@@ -138,13 +138,14 @@ export function NotationsPanel({
     categoryWait(category, state.layer, chosenNotes(state).length > 0),
   )
   const title = t(`palette.category.${category}`)
-  const [hidden, setHidden] = usePanelHidden('notations')
+  const { hidden, setHidden, strip, hider } = usePanelHidden('notations')
   if (hidden)
     return (
       <HiddenPanel
         name={t('panels.notations')}
         tip={t('common:showPanel', { panel: t('panels.notations') })}
         side="right"
+        ref={strip}
         onShow={() => setHidden(false)}
       />
     )
@@ -165,7 +166,7 @@ export function NotationsPanel({
       {open ? (
         <TabPanel
           value={category}
-          className="relative flex min-h-0 w-[var(--panel-notations,20rem)] shrink-0 flex-col bg-card line-s"
+          className="relative flex min-h-0 w-(--panel-notations) shrink-0 flex-col bg-card line-s"
         >
           <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 line-b">
             <h2 className="min-w-0 flex-1 truncate font-sans text-sm font-semibold text-foreground">
@@ -301,6 +302,7 @@ export function NotationsPanel({
         </fieldset>
         <div className="flex shrink-0 justify-center py-1 line-t">
           <Button
+            ref={hider}
             tone="ghost"
             icon={PanelRightClose}
             label={t('common:hidePanel')}

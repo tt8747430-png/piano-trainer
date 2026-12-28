@@ -28,7 +28,7 @@ it('zooms with two fingers though the first landed on something that drags', asy
             style={{ width: 200, height: 200 }}
             onPointerDown={(event) => {
               event.stopPropagation()
-              followDrag(() => undefined, drop)
+              followDrag(event, () => undefined, drop)
             }}
           >
             Staccato

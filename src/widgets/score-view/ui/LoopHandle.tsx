@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, GRIP_HOOK, swallowClick } from '@piano/ui/lib'
+import { cn, followDrag, GRIP_HOOK, swallowClick } from '@piano/ui/lib'
 import { printedBarNumber, type BarMarks } from '@piano/music'
 
 const STEPS: Readonly<Record<string, number>> = {
@@ -75,22 +75,14 @@ export function LoopHandle({
         event.stopPropagation()
         event.preventDefault()
         const grip = event.currentTarget
-        const id = event.pointerId
-        const follow = (moved: PointerEvent) => {
-          if (moved.pointerId !== id) return
-          const under = barAt(moved.clientX, moved.clientY, grip)
-          if (under !== null) moveRef.current(under)
-        }
-        const stop = (ended: PointerEvent) => {
-          if (ended.pointerId !== id) return
-          if (ended.type !== 'pointercancel') swallowClick()
-          window.removeEventListener('pointermove', follow)
-          window.removeEventListener('pointerup', stop)
-          window.removeEventListener('pointercancel', stop)
-        }
-        window.addEventListener('pointermove', follow)
-        window.addEventListener('pointerup', stop)
-        window.addEventListener('pointercancel', stop)
+        followDrag(
+          event,
+          (moved) => {
+            const under = barAt(moved.clientX, moved.clientY, grip)
+            if (under !== null) moveRef.current(under)
+          },
+          swallowClick,
+        )
       }}
       onClick={(event) => event.stopPropagation()}
       className={cn(

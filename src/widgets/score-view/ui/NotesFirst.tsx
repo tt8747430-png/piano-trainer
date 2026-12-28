@@ -82,6 +82,7 @@ function passTo(target: Element, event: PointerEvent, passed: RefObject<boolean>
   target.dispatchEvent(new globalThis.PointerEvent('pointerdown', event.nativeEvent))
   passed.current = true
   followDrag(
+    event,
     () => undefined,
     (ended) => {
       if (!isTap({ clientX, clientY }, ended)) return
@@ -115,6 +116,7 @@ export function NotesFirst({ layout, children }: { layout: ScoreLayout; children
     }
     const passTap = () =>
       followDrag(
+        event,
         () => undefined,
         (ended) => {
           if (isTap({ clientX, clientY }, ended)) tapThrough(ended)

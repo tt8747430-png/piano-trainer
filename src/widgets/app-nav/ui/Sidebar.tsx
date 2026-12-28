@@ -84,7 +84,7 @@ export function Sidebar({
       data-slot="app-nav"
       className={cn(
         'fixed inset-y-0 left-0 z-30 border-r border-border bg-card print:hidden',
-        folded ? 'w-18' : 'w-[var(--panel-sidebar,17rem)]',
+        folded ? 'w-18' : 'w-(--panel-sidebar)',
       )}
     >
       <div
