@@ -899,3 +899,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [n-scores] ScoreView, LazyScoreView, PlayableScore, WrittenMusic, SongPreview, SongPrint: one score with few options; each one left has a written reason (agent D has the first three) (2026-12-28: agent D, 402d395ab)
 - [x] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title (2026-12-28: agent D, 402d395ab)
 - [x] [cover-crop] Small covers show a cut piece of a slur or stem crossing the staff (Hot Cross Buns, What Will Your Heaven) (2026-12-28: agent D, 402d395ab)
+- [x] [side-lengths] (my finding, sideways phone) The editor's note lengths are cut off after the half note; the chosen quarter is half hidden (2026-12-28: the row fades at its edges and keeps the chosen length in view)
+- [x] [sweep-1228d] A fresh look on the phone: Learn, Songs, a song, Practice, Chords, the Player, the editor, Settings (2026-12-28: twelve screens in English and light, eight in Russian and dark, four sideways looked at; findings queued on their own)

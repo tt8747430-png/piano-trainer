@@ -1,5 +1,7 @@
 import { History } from 'lucide-react'
 import {
+  shownValue,
+  useEditorState,
   useScoreEditorContext,
   PALETTE_CATEGORIES,
   type PaletteCategory,
@@ -147,9 +149,24 @@ function NoteInputRow({
   const { t } = useTranslation('editor')
   const label = t('palette.recentlyUsed')
   const used = useSettings(selectPaletteRecent).length > 0
+  const keys = useRef<HTMLDivElement>(null)
+  const value = useEditorState((state) => shownValue(state)?.value)
+  useEffect(() => {
+    elementIn(
+      keys.current,
+      '[aria-pressed=true]:has([data-slot=note-value])',
+      HTMLElement,
+    )?.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    })
+  }, [value])
   return (
     <div className="-me-2 flex shrink-0 items-center py-2 landscape-phone:py-1">
-      <div className="flex min-w-0 flex-1 overflow-x-auto scrollbar-none">
+      <div
+        ref={keys}
+        className="flex min-w-0 flex-1 scroll-edges-x scroll-px-8 overflow-x-auto scrollbar-none"
+      >
         <NoteInputKeys form="bar" />
       </div>
       <ToolSeparator className="h-7" />
