@@ -177,5 +177,7 @@ it('keeps a floating panel inside a window smaller than the one it was left in',
   )
   const close = page.getByRole('tabpanel').getByRole('button', { name: 'Hide' })
   await expect.element(close).toBeInViewport({ ratio: 1 })
+  const panel = page.getByRole('tabpanel').element().getBoundingClientRect()
+  expect(panel.bottom).toBeGreaterThan(close.element().getBoundingClientRect().bottom)
   expect(onMove).not.toHaveBeenCalled()
 })

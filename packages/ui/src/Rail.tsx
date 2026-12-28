@@ -178,7 +178,9 @@ export function PanelPlaceMenu<Place extends PanelMode>({
 }
 
 const FLOAT_EDGE = 8
-const FLOAT_SHOWN = { width: 120, height: 64 } as const
+const FLOAT_FOOT = FLOAT_EDGE * 3
+const HEADER = 56
+const FLOAT_SHOWN = { width: 120, height: HEADER + FLOAT_FOOT + 2 } as const
 
 const insideWindow = (
   at: PanelWindow['at'],
@@ -244,7 +246,7 @@ export function RailPanel({
     <TabPanel
       value={rail?.value ?? null}
       render={<section />}
-      style={at ? { ...at, maxHeight: `calc(100dvh - ${at.top + FLOAT_EDGE * 3}px)` } : undefined}
+      style={at ? { ...at, maxHeight: `calc(100dvh - ${at.top + FLOAT_FOOT}px)` } : undefined}
       data-mode={mode}
       className={cn(
         'flex min-h-0 shrink-0 flex-col',
