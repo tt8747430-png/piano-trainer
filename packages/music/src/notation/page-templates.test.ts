@@ -7,7 +7,9 @@ import {
   pageTemplateOf,
   savedLayoutPages,
   templateIdOf,
+  withInsertedPage,
   withOverride,
+  withoutInsertedPage,
   withoutTitles,
   type FrameFacts,
   type PageTemplate,
@@ -97,6 +99,30 @@ describe('page templates as Dorico has them', () => {
       'copyright',
       'music',
     ])
+  })
+
+  it('inserts a blank page and moves the templates of the pages after it along', () => {
+    const quiet = withOverride(undefined, 3, 'title')
+    const inserted = withInsertedPage(quiet, 2)
+    expect(inserted).toEqual({
+      overrides: { 2: { template: 'blank' }, 4: { template: 'title' } },
+    })
+    expect(withoutInsertedPage(inserted, 2)).toEqual(quiet)
+  })
+
+  it('keeps the first page of music first when a page is inserted before it', () => {
+    const inserted = withInsertedPage(undefined, 1)
+    expect(laidPages([['a'], ['b']], inserted).map((page) => page.template.id)).toEqual([
+      'blank',
+      'first',
+      'default',
+    ])
+    expect(withoutInsertedPage(inserted, 1)).toBeUndefined()
+  })
+
+  it('lays inserted pages after the last bar, but none past a gap', () => {
+    const after = withInsertedPage(withInsertedPage(undefined, 2), 5)
+    expect(laidPages([['a']], after).map((page) => page.template.id)).toEqual(['first', 'blank'])
   })
 
   it('writes the frames as the engraver’s page head and foot, the page number a running number', () => {

@@ -23,6 +23,7 @@ import {
   DEFAULT_TEMPLATE,
   frameTexts,
   holdsMusic,
+  isInsertedPage,
   OUTSIDE_FRAME,
   PAGES_MOST,
   pageTemplateOf,
@@ -386,11 +387,13 @@ async function engravedPages(
   const breaks = frameBreaksOf(score, options)
   const pages: string[] = []
   let { from } = start
-  while (from < total && pages.length < PAGES_MOST) {
+  while (pages.length < PAGES_MOST) {
     const number = pages.length + 1 + start.before
+    if (from >= total && !isInsertedPage(options.pages, number)) break
     if (!holdsMusic(pageTemplateOf(options.pages, number))) {
+      const bar = Math.min(from, total - 1)
       const [blank = ''] = await engrave(
-        pageMei(score, options, { bars: { from, to: from + 1 }, heads: heads(number) }),
+        pageMei(score, options, { bars: { from: bar, to: bar + 1 }, heads: heads(number) }),
         { scale: 1, page: options.page },
       )
       pages.push(stripMusic(blank))

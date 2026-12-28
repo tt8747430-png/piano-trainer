@@ -85,12 +85,15 @@ import {
   type EngravingMeasure,
   type TextFont,
   isBuiltInTemplate,
+  isInsertedPage,
   knownTemplates,
   ownTemplateOf,
   PAGES_MOST,
   templateById,
   templateIdOf,
+  withInsertedPage,
   withOverride,
+  withoutInsertedPage,
   type LayoutPages,
   type PageTemplate,
   type TextPart,
@@ -509,6 +512,10 @@ function PageTemplateFields({
   const overrides = Object.entries(pages?.overrides ?? {})
     .map(([number, override]) => ({ number: Number(number), template: override.template }))
     .toSorted((a, b) => a.number - b.number)
+  const insertAt = (at: number) => {
+    onChange(withInsertedPage(pages, at))
+    setPage(at)
+  }
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 font-semibold">{t('layout.pageTemplate')}</legend>
@@ -535,6 +542,14 @@ function PageTemplateFields({
         }))}
         onChange={(template) => onChange(withOverride(pages, page, template))}
       />
+      <div className="flex flex-col gap-2">
+        <Button tone="quiet" onClick={() => insertAt(page)}>
+          {t('layout.insertPageBefore')}
+        </Button>
+        <Button tone="quiet" disabled={page === PAGES_MOST} onClick={() => insertAt(page + 1)}>
+          {t('layout.insertPageAfter')}
+        </Button>
+      </div>
       {overrides.length === 0 ? (
         <p className="text-muted-foreground">{t('layout.noPageOverrides')}</p>
       ) : (
@@ -550,10 +565,18 @@ function PageTemplateFields({
               <Button
                 tone="ghost"
                 onClick={() =>
-                  onChange(withOverride(pages, override.number, ownTemplateOf(override.number)))
+                  onChange(
+                    isInsertedPage(pages, override.number)
+                      ? withoutInsertedPage(pages, override.number)
+                      : withOverride(pages, override.number, ownTemplateOf(override.number)),
+                  )
                 }
               >
-                {t('layout.removePageOverride')}
+                {t(
+                  isInsertedPage(pages, override.number)
+                    ? 'layout.removeInsertedPage'
+                    : 'layout.removePageOverride',
+                )}
               </Button>
             </li>
           ))}

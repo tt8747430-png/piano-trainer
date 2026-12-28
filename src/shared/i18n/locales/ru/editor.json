@@ -672,6 +672,9 @@
     "noPageOverrides": "На всех страницах обычный шаблон.",
     "pageOverride": "Страница {{n}}: {{template}}",
     "removePageOverride": "Сбросить",
+    "insertPageBefore": "Вставить страницу перед",
+    "insertPageAfter": "Вставить страницу после",
+    "removeInsertedPage": "Удалить страницу",
     "marginSides": {
       "top": "Сверху",
       "bottom": "Снизу",

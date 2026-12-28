@@ -664,6 +664,9 @@
     "noPageOverrides": "Every page uses its usual template.",
     "pageOverride": "Page {{n}}: {{template}}",
     "removePageOverride": "Reset",
+    "insertPageBefore": "Insert page before",
+    "insertPageAfter": "Insert page after",
+    "removeInsertedPage": "Remove page",
     "marginSides": {
       "top": "Top",
       "bottom": "Bottom",

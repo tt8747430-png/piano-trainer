@@ -270,10 +270,51 @@ export function withOverride(
   const { [String(page)]: _was, ...others } = pages?.overrides ?? {}
   const overrides =
     template === ownTemplateOf(page) ? others : { ...others, [String(page)]: { template } }
+  return withOverrides(pages, overrides)
+}
+
+const withOverrides = (
+  pages: LayoutPages | undefined,
+  overrides: Readonly<Record<string, PageOverride>>,
+): LayoutPages | undefined => {
   const { overrides: _old, ...rest } = pages ?? {}
   const next = { ...rest, ...(Object.keys(overrides).length > 0 ? { overrides } : {}) }
   return Object.keys(next).length > 0 ? next : undefined
 }
+
+const movedFrom = (pages: LayoutPages | undefined, from: number, by: 1 | -1) =>
+  Object.fromEntries(
+    Object.entries(pages?.overrides ?? {}).flatMap(([key, override]) => {
+      const page = Number(key) < from ? Number(key) : Number(key) + by
+      return page <= PAGES_MOST && override.template !== ownTemplateOf(page)
+        ? [[String(page), override]]
+        : []
+    }),
+  )
+
+export function withInsertedPage(
+  pages: LayoutPages | undefined,
+  page: number,
+): LayoutPages | undefined {
+  const opening: Readonly<Record<string, PageOverride>> =
+    page === 1 ? { 2: { template: templateIdOf(pages, 1) } } : {}
+  return withOverrides(pages, {
+    ...movedFrom(pages, page, 1),
+    ...opening,
+    [String(page)]: { template: BLANK_TEMPLATE },
+  })
+}
+
+export function withoutInsertedPage(
+  pages: LayoutPages | undefined,
+  page: number,
+): LayoutPages | undefined {
+  const { [String(page)]: _gone, ...others } = pages?.overrides ?? {}
+  return withOverrides(pages, movedFrom({ overrides: others }, page, -1))
+}
+
+export const isInsertedPage = (pages: LayoutPages | undefined, page: number): boolean =>
+  pages?.overrides?.[String(page)] !== undefined && !holdsMusic(pageTemplateOf(pages, page))
 
 export interface FrameFacts {
   readonly flowTitle: string
@@ -404,7 +445,10 @@ export function laidPages<T>(
 ): LaidPage<T>[] {
   const laid: LaidPage<T>[] = []
   let at = 0
-  while (at < dealt.length && laid.length < PAGES_MOST) {
+  while (
+    (at < dealt.length || isInsertedPage(pages, laid.length + 1)) &&
+    laid.length < PAGES_MOST
+  ) {
     const number = laid.length + 1
     const template = pageTemplateOf(pages, number)
     const music = holdsMusic(template)
