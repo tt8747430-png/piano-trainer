@@ -2,6 +2,7 @@ import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 import { cn } from '../lib/cn'
 import { useLayerPadding } from '../lib/safe-area'
 import { OWN_TIP_HOOK } from '../dom-hooks'
+import { TIP_LOOK } from '../tip-look'
 
 function TooltipProvider({
   delay = 100,
@@ -59,7 +60,8 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            'z-layer inline-flex w-fit max-w-xs items-center rounded-control bg-inverse px-3 py-2 font-sans text-sm font-medium text-inverse-foreground transition-opacity duration-press ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none',
+            TIP_LOOK,
+            'inline-flex w-fit items-center transition-opacity duration-press ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none',
             className,
           )}
           {...props}

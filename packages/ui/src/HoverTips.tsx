@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { dataHook } from './lib/data-hook'
 import { OWN_TIP_HOOK } from './dom-hooks'
+import { cn } from './lib/cn'
+import { TIP_LOOK } from './tip-look'
 
 const TIP_HOOK = dataHook('tip')
 const PLACED_HOOK = dataHook('placed')
@@ -144,11 +146,12 @@ export function HoverTips() {
       key={shown.id}
       ref={tip}
       role="tooltip"
-      className={
-        shown.warm
-          ? 'pointer-events-none invisible fixed top-0 left-0 z-layer max-w-xs rounded-inner bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible print:hidden'
-          : 'pointer-events-none invisible fixed top-0 left-0 z-layer max-w-xs rounded-inner bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible opacity-0 transition-opacity duration-press ease-out data-placed:opacity-100 print:hidden'
-      }
+      className={cn(
+        TIP_LOOK,
+        'pointer-events-none invisible fixed top-0 left-0 data-placed:visible print:hidden',
+        !shown.warm &&
+          'opacity-0 transition-opacity duration-press ease-out data-placed:opacity-100',
+      )}
     >
       {shown.text}
     </div>,

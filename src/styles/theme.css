@@ -840,6 +840,14 @@
   transition: translate var(--duration-move) var(--ease-out);
 }
 @media (width >= 64rem) {
+  :root:has([data-sidebar='collapsed'])
+    :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
+    left: --spacing(18);
+  }
+  :root:has([data-full-screen], [data-sidebar='focus'])
+    :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
+    left: 0;
+  }
   :root:has([data-toast-over='rail'])
     :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
     left: var(--spacing-rail);

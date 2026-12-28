@@ -82,7 +82,7 @@ function controlOf(option: OptionShape, given: unknown): Control | undefined {
         ? values.toSorted((a, b) => Number(a) - Number(b))
         : inUsualOrder(values),
       value: values.find((each) => each === value),
-      optional: !required && settled === undefined,
+      optional: !required && settled === undefined && !(name in PICKED_FROM),
     }
   if (type === 'boolean') return { kind: 'switch', name, value: value === true }
   if (type === 'number')

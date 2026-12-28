@@ -36,6 +36,11 @@ it.each([
     { kind: 'choice', name: 'value', value: 'left', values: ['left', 'right'], optional: false },
   ],
   [
+    option('value', 'V'),
+    { value: 'left', options: [{ value: 'left' }, { value: 'right' }] },
+    { kind: 'choice', name: 'value', value: 'left', values: ['left', 'right'], optional: false },
+  ],
+  [
     option('tone', 'Tone', { values: ['destructive'] }),
     {},
     { kind: 'choice', name: 'tone', value: undefined, values: ['destructive'], optional: true },
