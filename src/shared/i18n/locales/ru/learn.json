@@ -244,7 +244,6 @@
         "takeaway": "Раздел одной фразой"
       },
       "drag": "Переместить: {{title}}",
-      "rowMenu": "Ещё: {{title}}",
       "properties": "Свойства",
       "chapterMenu": "Глава: {{title}}",
       "courseTitle": "Название курса",
@@ -339,12 +338,12 @@
       "createLesson": "Создать урок",
       "newChapter": "Новая глава",
       "createChapter": "Создать главу",
-      "remove": "Убрать",
       "removed": "Убрано: {{title}}",
       "unpublished": "Ещё не опубликован",
       "addLesson": "Добавить урок",
       "addChapter": "Добавить главу",
-      "addFailed": "Не удалось создать: возможно, такое название уже занято."
+      "addFailed": "Не удалось создать: возможно, такое название уже занято.",
+      "removeNamed": "Убрать: {{title}}"
     },
     "courses": {
       "editorsOnly": "Курсами управляют только редакторы",

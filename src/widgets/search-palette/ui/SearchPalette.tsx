@@ -1,7 +1,7 @@
 import { PRACTICE_GROUPS, PRACTICE_PAGES, type PracticePageId } from '@/shared/practice-pages'
 import { PAGE_TILES } from '@piano/ui/music'
 import { useRouter } from '@tanstack/react-router'
-import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { selectRecentSearches } from '@/entities/views'
@@ -13,14 +13,7 @@ import { localText } from '@/shared/i18n'
 import { useLocale } from '@piano/ui/lib'
 import { type Up } from '@/shared/lib'
 import { printedSymbol } from '@piano/music'
-import {
-  Button,
-  IconTile,
-  SearchWindow,
-  StatusMessage,
-  type SearchedGroup,
-  type SearchedItem,
-} from '@piano/ui'
+import { IconTile, SearchWindow, StatusMessage, type SearchedGroup } from '@piano/ui'
 import { searchIndex, typedEntry, type IndexEntry, type IndexTarget } from '../model/index-entries'
 import { paletteGroups } from '../model/palette-groups'
 import { targetLink } from '../model/target-link'
@@ -28,14 +21,6 @@ import { useIndex, useIndexNames } from '../model/use-index'
 import { useStepTitle } from '@/entities/course'
 import { continuePlace, continueStep, continueVerb } from '@/features/progress'
 import { PieceCover } from '@/entities/library'
-
-interface Option extends SearchedItem {
-  readonly link: Up
-}
-
-interface Section extends SearchedGroup {
-  readonly items: readonly Option[]
-}
 
 const SUGGESTED_PAGES = ['chords', 'metronome'] as const
 
@@ -78,7 +63,7 @@ function pictureOf(target: IndexTarget): ReactNode {
   }
 }
 
-const result = (entry: IndexEntry, archived: string): Option => ({
+const result = (entry: IndexEntry, archived: string) => ({
   id: entry.id,
   label: entry.kind === 'chords' ? printedSymbol(entry.title) : entry.title,
   detail: entry.detail,
@@ -95,13 +80,27 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
   const recent = useStore(views, selectRecentSearches)
   const learned = useProgress(selectLearned)
   const stepTitle = useStepTitle()
-  const [query, setQuery] = useState(initial)
-  const wanted = useDeferredValue(query)
   const names = useIndexNames()
   const index = useIndex(names)
-  const typing = wanted.trim() !== ''
-  const sections = useMemo((): Section[] => {
-    if (!typing) {
+  const go = useCallback(
+    (link: Up, query?: string) => () => {
+      if (query) rememberSearch(views, query)
+      void router.navigate(link)
+    },
+    [router, views],
+  )
+  const groups = useCallback(
+    (query: string): readonly SearchedGroup[] => {
+      if (query !== '')
+        return paletteGroups(searchIndex(index, query, typedEntry(query, names)), query).map(
+          (group) => ({
+            title: t(`groups.${group.id}`),
+            items: group.entries.map((entry) => {
+              const found = result(entry, t('archived'))
+              return { ...found, run: go(found.link, query) }
+            }),
+          }),
+        )
       const next = continueStep(learned)
       const piece = next?.step.kind === 'piece' ? pieceById(next.step.pieceId) : undefined
       const link = !next
@@ -110,7 +109,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
           ? piece && targetLink({ opens: 'piece', entry: piece, archived: false }).link
           : stepLink(next.step)
       const place = next && continuePlace(next, learned)
-      const goOn: Option[] =
+      const goOn =
         next && link && place
           ? [
               {
@@ -121,7 +120,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
                     ? t('learn:lessonOf', { n: place.n, count: place.count })
                     : localText(('course' in next ? next.course : next.journey).title, locale)
                 }`,
-                link,
+                run: go(link),
                 picture:
                   next.step.kind === 'piece' && piece ? (
                     <PieceCover entry={piece} size="row" />
@@ -136,67 +135,32 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
       ).map((entry) => {
         const page = entry.target.opens === 'page' ? entry.target.page : undefined
         const group = PRACTICE_GROUPS.find((each) => page && each.pages.some((one) => one === page))
+        const found = result(entry, t('archived'))
         return {
-          ...result(entry, t('archived')),
+          ...found,
+          run: go(found.link),
           detail: group
             ? `${t('groups.practice')} · ${t(`practice:groups.${group.id}`)}`
             : undefined,
         }
       })
       return [{ title: t('suggested'), items: [...goOn, ...pages] }]
-    }
-    return paletteGroups(searchIndex(index, wanted, typedEntry(wanted, names)), wanted).map(
-      (group) => ({
-        title: t(`groups.${group.id}`),
-        items: group.entries.map((entry) => result(entry, t('archived'))),
-      }),
-    )
-  }, [typing, wanted, learned, stepTitle, index, names, t, locale])
-  const choose = (id: string) => {
-    const option = sections.flatMap((section) => section.items).find((each) => each.id === id)
-    if (!option) return
-    if (typing) rememberSearch(views, query)
-    onClose()
-    void router.navigate(option.link)
-  }
+    },
+    [learned, stepTitle, index, names, go, t, locale],
+  )
 
   return (
     <SearchWindow
       open
       onOpenChange={(open) => (open ? undefined : onClose())}
       title={t('title')}
-      label={t('field')}
       placeholder={t('placeholder')}
-      query={query}
-      onQuery={setQuery}
-      groups={sections}
-      onChoose={choose}
-      before={
-        typing || recent.length === 0 ? null : (
-          <section className="flex flex-col gap-1 px-3">
-            <div className="flex items-center justify-between">
-              <p className="section-label">{t('recent')}</p>
-              <Button tone="link" onClick={() => forgetSearches(views)}>
-                {t('clearRecent')}
-              </Button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {recent.map((each) => (
-                <Button key={each} tone="quiet" onClick={() => setQuery(each)}>
-                  {each}
-                </Button>
-              ))}
-            </div>
-          </section>
-        )
-      }
-      empty={
-        <StatusMessage
-          kind="no-match"
-          title={t('none', { query: wanted.trim() })}
-          description={t('noneHint')}
-        />
-      }
+      start={initial}
+      groups={groups}
+      recent={{ searches: recent, onForget: () => forgetSearches(views) }}
+      empty={(query) => (
+        <StatusMessage kind="no-match" title={t('none', { query })} description={t('noneHint')} />
+      )}
     />
   )
 }

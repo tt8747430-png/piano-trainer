@@ -8,7 +8,7 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import { Ellipsis, Trash2, type LucideIcon } from 'lucide-react'
+import { X, type LucideIcon } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useRender } from '@base-ui/react/use-render'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +17,6 @@ import { IconTile } from './IconTile'
 import type { Paint } from './paint'
 import { useDragSensors } from './lib/use-drag-sensors'
 import { useSortableItem } from './lib/use-sortable-item'
-import { ActionMenu } from './ActionMenu'
 import { placeIn, useDragWords } from './use-drag-words'
 import { sayUndo } from './say'
 import { Button } from './Button'
@@ -65,27 +64,6 @@ function RowName({ title, detail, link }: Pick<ReorderableRow, 'title' | 'detail
   })
 }
 
-function RowMenu({ title, onRemove }: { title: string; onRemove: () => void }) {
-  const { t } = useTranslation('learn')
-  const label = t('edit.doc.rowMenu', { title })
-  return (
-    <ActionMenu
-      label={label}
-      button={<Button tone="ghost" icon={Ellipsis} label={label} />}
-      align="end"
-      actions={[
-        {
-          key: 'remove',
-          label: t('edit.order.remove'),
-          icon: Trash2,
-          destructive: true,
-          onSelect: onRemove,
-        },
-      ]}
-    />
-  )
-}
-
 function SortableRow({
   row,
   number,
@@ -115,7 +93,13 @@ function SortableRow({
       <RowName title={row.title} detail={row.detail} link={row.link} />
       {onRemove ? (
         <span className="relative z-1 flex">
-          <RowMenu title={row.title} onRemove={onRemove} />
+          <Button
+            tone="ghost"
+            icon={X}
+            label={t('edit.order.removeNamed', { title: row.title })}
+            className="text-muted-foreground"
+            onClick={onRemove}
+          />
         </span>
       ) : null}
     </li>

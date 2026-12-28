@@ -143,17 +143,12 @@ export function PracticeLibrary({
   const bar = (
     <ScreenHeader
       {...header}
-      tools={
+      search={
         wide ? (
-          <>
-            <div inert={editing} className={cn('contents', editing && '*:opacity-50')}>
-              <PracticeLibrarySearch at="bar" {...search} />
-            </div>
-            {header.tools}
-          </>
-        ) : (
-          header.tools
-        )
+          <div inert={editing} className={cn(editing && 'opacity-50')}>
+            <PracticeLibrarySearch at="bar" {...search} />
+          </div>
+        ) : undefined
       }
     />
   )

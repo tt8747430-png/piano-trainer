@@ -1,12 +1,11 @@
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import {
   Rail,
-  RailButton,
   RailPanel,
   RailPanelWindow,
   usePanelHidden,
   type PanelWindow,
-  type SearchedAction,
+  type SearchedItem,
   Group,
 } from '@piano/ui'
 import { ViewIcon } from '@piano/ui/music'
@@ -97,7 +96,6 @@ export function EditorRail({
   const { actions, takes } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
-  const toggle = (place: Exclude<EditorPanel, 'none'>) => onPanel(panel === place ? 'none' : place)
   const [, setNotesHidden] = usePanelHidden('notes')
   useSectionKeys((category) => {
     if (isNotationCategory(category)) return onNotations()
@@ -121,7 +119,7 @@ export function EditorRail({
   ])
   const labelOf = useCommandLabel()
   const editorKeys = useEditorKeys()
-  const edits: SearchedAction[] = RAIL_EDITS.map(({ command, icon }) => ({
+  const edits: SearchedItem[] = RAIL_EDITS.map(({ command, icon }) => ({
     id: command,
     label: labelOf(command),
     icon,
@@ -130,7 +128,7 @@ export function EditorRail({
       actions.run(command, 'pointer')
     },
   }))
-  const acts: SearchedAction[] = [
+  const acts: SearchedItem[] = [
     ...(recording ? [] : edits),
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },
   ]
@@ -143,50 +141,44 @@ export function EditorRail({
     onMove: (at) => views.setState({ panelWindow: { ...place, at } }),
   }
   return (
-    <>
-      <Rail
-        id="score-settings"
-        label={t('editor:panels.score-settings')}
-        value={panel === 'none' ? null : panel}
-        search={{ actions: acts, onShortcuts: openShortcuts, slash: false }}
-        panel={
-          <RailPanelWindow value={win}>
-            {panel === 'versions' && piece ? (
-              <RailPanel title={t('rail.versions')} onFold={fold}>
-                <EditorVersions piece={piece} />
-              </RailPanel>
-            ) : panel === 'view' ? (
-              <RailPanel title={t('rail.view')} onFold={fold}>
-                <EditorView />
-              </RailPanel>
-            ) : panel === 'notation' ? (
-              <NotationPanel title={t('editor:accompany.title')} onFold={fold} />
-            ) : panel === 'instruments' ? (
-              <PlayersPanel onFold={fold} />
-            ) : panel === 'layout' ? (
-              <RailPanel title={t('rail.layout')} onFold={fold}>
-                <LayoutPanel />
-              </RailPanel>
-            ) : panel === 'audio' ? (
-              <RailPanel title={t('rail.audio')} onFold={fold}>
-                <EditorAudio />
-              </RailPanel>
-            ) : null}
-          </RailPanelWindow>
-        }
-      >
-        {places.map((place) => (
-          <RailButton
-            key={place.panel}
-            label={t(`rail.${place.panel}`)}
-            {...(place.panel === 'notation' ? { tip: t('editor:accompany.title') } : {})}
-            icon={place.icon}
-            value={place.panel}
-            onClick={() => toggle(place.panel)}
-          />
-        ))}
-      </Rail>
-    </>
+    <Rail
+      id="score-settings"
+      label={t('editor:panels.score-settings')}
+      places={places.map((place) => ({
+        value: place.panel,
+        label: t(`rail.${place.panel}`),
+        icon: place.icon,
+        tip: place.panel === 'notation' ? t('editor:accompany.title') : undefined,
+      }))}
+      value={panel === 'none' ? null : panel}
+      onValue={(next) => onPanel(next ?? 'none')}
+      search={{ actions: acts, onShortcuts: openShortcuts, slash: false }}
+      panel={
+        <RailPanelWindow value={win}>
+          {panel === 'versions' && piece ? (
+            <RailPanel title={t('rail.versions')} onFold={fold}>
+              <EditorVersions piece={piece} />
+            </RailPanel>
+          ) : panel === 'view' ? (
+            <RailPanel title={t('rail.view')} onFold={fold}>
+              <EditorView />
+            </RailPanel>
+          ) : panel === 'notation' ? (
+            <NotationPanel title={t('editor:accompany.title')} onFold={fold} />
+          ) : panel === 'instruments' ? (
+            <PlayersPanel onFold={fold} />
+          ) : panel === 'layout' ? (
+            <RailPanel title={t('rail.layout')} onFold={fold}>
+              <LayoutPanel />
+            </RailPanel>
+          ) : panel === 'audio' ? (
+            <RailPanel title={t('rail.audio')} onFold={fold}>
+              <EditorAudio />
+            </RailPanel>
+          ) : null}
+        </RailPanelWindow>
+      }
+    />
   )
 }
 

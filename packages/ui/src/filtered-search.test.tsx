@@ -1,7 +1,7 @@
 import '@/styles/index.css'
 import { useState } from 'react'
 import { expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { FilteredSearch } from './FilteredSearch'
@@ -26,7 +26,6 @@ function Library() {
             { value: 'played', label: 'Played' },
           ],
           onChange: setSort,
-          counts: false,
         }),
         filterOf({
           id: 'key',
@@ -40,16 +39,24 @@ function Library() {
           onChange: setKey,
         }),
       ]}
-      showLabel="Show 3 songs"
       onClear={() => setKey('any')}
     />
   )
 }
 
-it('counts the filters that are on, not the sorting, and a chip turns its filter off', async () => {
+it('offers each filter as a chip that names its choice and is taken off in place', async () => {
   await render(<Library />)
-  await expect.element(page.getByRole('button', { name: 'Filters: 1 on' })).toBeVisible()
-  await page.getByRole('button', { name: 'Remove D major' }).click()
-  await expect.element(page.getByRole('button', { name: 'Sort and filter' })).toBeVisible()
+  await expect.element(page.getByRole('button', { name: 'Sort by: Played' })).toBeVisible()
+  await expect.element(page.getByRole('button', { name: 'Key: D major' })).toBeVisible()
+  page.getByRole('button', { name: 'Remove D major' }).element().focus()
+  await userEvent.keyboard('{Enter}')
   await expect.element(page.getByRole('button', { name: 'Remove D major' })).not.toBeInTheDocument()
+  await expect.element(page.getByRole('button', { name: 'Key: Any key' })).toHaveFocus()
+})
+
+it('sets a filter from the chip’s own list', async () => {
+  await render(<Library />)
+  await page.getByRole('button', { name: 'Key: D major' }).click()
+  await page.getByRole('menuitemradio', { name: 'Any key' }).click()
+  await expect.element(page.getByRole('button', { name: 'Key: Any key' })).toBeVisible()
 })

@@ -17,7 +17,15 @@ import { useTranslation } from 'react-i18next'
 import { selectPaletteCategory, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setPaletteCategory } from '@/features/preferences'
 import { cn } from '@piano/ui/lib'
-import { TabPanel, ToolsPaused, Toolbar, PanelEdge, HiddenPanel, usePanelHidden } from '@piano/ui'
+import {
+  Button,
+  TabPanel,
+  ToolsPaused,
+  Toolbar,
+  PanelEdge,
+  HiddenPanel,
+  usePanelHidden,
+} from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { LineKeys } from './LineKeys'
 import { KeyAccidentalKeys } from './NoteKeys'
@@ -286,15 +294,15 @@ export function NotationsPanel({
             </Tabs.List>
           )}
         </fieldset>
-        <button
-          type="button"
-          title={t('common:hideNamed', { panel: t('panels.notations') })}
-          onClick={() => setHidden(true)}
-          className={cn(ZONE_KEY, 'line-t')}
-        >
-          <PanelRightClose aria-hidden className="size-5.5" />
-          <span className={ZONE_NAME}>{t('common:hidePanel')}</span>
-        </button>
+        <div className="flex shrink-0 justify-center py-1 line-t">
+          <Button
+            tone="ghost"
+            icon={PanelRightClose}
+            label={t('common:hidePanel')}
+            title={t('common:hideNamed', { panel: t('panels.notations') })}
+            onClick={() => setHidden(true)}
+          />
+        </div>
       </div>
     </Tabs.Root>
   )
