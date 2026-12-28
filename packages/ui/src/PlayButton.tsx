@@ -3,7 +3,7 @@ import { use, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu, type MenuItem } from './ActionMenu'
 import { Button } from './Button'
-import { inPageToolbar, inPlayerBar, type ButtonSize } from './button-look'
+import { inPageToolbar, inPlayerBar } from './button-look'
 import { ButtonPlaceContext, type ButtonPlace } from './button-place'
 import { cn } from './lib/cn'
 
@@ -26,7 +26,7 @@ type Named =
 
 type PlayButtonProps = Named & {
   icon?: LucideIcon
-  size?: ButtonSize
+  size?: 'default' | 'large'
   title?: string
   className?: string
 } & (
