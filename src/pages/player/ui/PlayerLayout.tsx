@@ -609,6 +609,7 @@ export function PlayerLayout({
                           performance={player.performance}
                           headings={headings}
                           current={practice.state.beatGroup}
+                          clock={practice.clock}
                           loop={player.loop}
                           washed={washed}
                           fingers={player.fingers}
