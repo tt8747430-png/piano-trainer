@@ -18,7 +18,7 @@ import {
   ValueKeys,
 } from './NoteKeys'
 import { WrittenKeys } from './palette-keys'
-import { PaletteFormContext, PaletteTipSide } from './palette-form'
+import { PaletteFormContext } from './palette-form'
 import { useNotesChosen } from './use-notes-chosen'
 
 function NamedKeys({
@@ -129,60 +129,58 @@ export function NotesZone() {
     )
   return (
     <PaletteFormContext value="toolbar">
-      <PaletteTipSide value="right">
-        <fieldset disabled={takes.stage !== 'idle'} className="relative flex min-h-0 shrink-0">
-          <Toolbar
-            ref={panel}
-            {...SLOT_HOOK.on('notes-zone')}
-            vertical
-            label={t('palette.notesPanel')}
-            onKeyDown={onPanelKey}
-            className="flex w-[var(--panel-notes,18rem)] min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-border)] scrollbar-none"
-          >
-            <EntryMode
-              hide={
-                <Button
-                  tone="ghost"
-                  icon={PanelLeftClose}
-                  label={t('common:hideNamed', { panel: t('panels.notes') })}
-                  onClick={() => setHidden(true)}
-                />
-              }
-            />
-            <Keys title={t('entry.lengths')} tall>
-              <ValueKeys />
-              <DotKey />
-              <RestKey />
-              <TupletsKey upright />
-            </Keys>
-            <Keys title={t('entry.accidentals')}>
-              <AccidentalKeys />
-            </Keys>
-            <NamedKeys title={t('entry.joins')} written="reason">
-              <TieKey />
-              <LineKeys lines={['slur']} />
-              <GraceKey />
-              <ScissorsKey />
-            </NamedKeys>
-            <NamedKeys
-              title={t('entry.articulations')}
-              about={chosen ? undefined : t('reason.chooseNote')}
-              written="name"
-            >
-              <ArticulationKeys />
-            </NamedKeys>
-          </Toolbar>
-          <PanelEdge
-            panel="notes"
-            side="right"
-            label={t('common:resize.width')}
-            start={288}
-            least={240}
-            most={440}
-            onFold={() => setHidden(true)}
+      <fieldset disabled={takes.stage !== 'idle'} className="relative flex min-h-0 shrink-0">
+        <Toolbar
+          ref={panel}
+          {...SLOT_HOOK.on('notes-zone')}
+          vertical
+          label={t('palette.notesPanel')}
+          onKeyDown={onPanelKey}
+          className="flex w-[var(--panel-notes,18rem)] min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-border)] scrollbar-none"
+        >
+          <EntryMode
+            hide={
+              <Button
+                tone="ghost"
+                icon={PanelLeftClose}
+                label={t('common:hideNamed', { panel: t('panels.notes') })}
+                onClick={() => setHidden(true)}
+              />
+            }
           />
-        </fieldset>
-      </PaletteTipSide>
+          <Keys title={t('entry.lengths')} tall>
+            <ValueKeys />
+            <DotKey />
+            <RestKey />
+            <TupletsKey upright />
+          </Keys>
+          <Keys title={t('entry.accidentals')}>
+            <AccidentalKeys />
+          </Keys>
+          <NamedKeys title={t('entry.joins')} written="reason">
+            <TieKey />
+            <LineKeys lines={['slur']} />
+            <GraceKey />
+            <ScissorsKey />
+          </NamedKeys>
+          <NamedKeys
+            title={t('entry.articulations')}
+            about={chosen ? undefined : t('reason.chooseNote')}
+            written="name"
+          >
+            <ArticulationKeys />
+          </NamedKeys>
+        </Toolbar>
+        <PanelEdge
+          panel="notes"
+          side="right"
+          label={t('common:resize.width')}
+          start={288}
+          least={240}
+          most={440}
+          onFold={() => setHidden(true)}
+        />
+      </fieldset>
     </PaletteFormContext>
   )
 }

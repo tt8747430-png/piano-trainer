@@ -1,6 +1,5 @@
 import type { CanvasZoom } from '@piano/ui/music'
 import { Download, Maximize, Minimize, Minus, Plus, Printer } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFoldKeys } from '@/features/playback'
 import { ZOOM_STOPS } from '@piano/ui/lib'
@@ -12,7 +11,7 @@ import {
   useShortcuts,
   useShortcutsPlatform,
 } from '@piano/ui/lib'
-import { KeysIcon, ToolButton, Toolbar, ToolSeparator } from '@piano/ui'
+import { Button, KeysIcon, Toolbar, ToolSeparator, type ButtonIcon } from '@piano/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,20 +56,19 @@ export function EditorToolbar({
   ])
   const act = (
     label: string,
-    icon: ReactNode,
+    icon: ButtonIcon,
     onClick: () => void,
     key?: readonly string[],
     off?: { when: boolean; reason: string },
   ) => (
-    <ToolButton
+    <Button
+      tone="ghost"
+      icon={icon}
       label={label}
-      tip={key ? tipWithKeys(label, key, mac) : label}
-      tipSide="bottom"
+      title={key ? tipWithKeys(label, key, mac) : label}
       reason={off?.when ? off.reason : undefined}
       onClick={onClick}
-    >
-      {icon}
-    </ToolButton>
+    />
   )
   return (
     <Toolbar
@@ -87,32 +85,33 @@ export function EditorToolbar({
         </>
       ) : null}
       {full ? (
-        <ToolButton
+        <Button
+          tone="ghost"
+          icon={full.on ? Minimize : Maximize}
           label={full.on ? t('exitFullScreen') : t('fullScreen')}
-          tip={tipWithKeys(full.on ? t('exitFullScreen') : t('fullScreen'), [shift, mod, 'F'], mac)}
-          tipSide="bottom"
+          title={tipWithKeys(
+            full.on ? t('exitFullScreen') : t('fullScreen'),
+            [shift, mod, 'F'],
+            mac,
+          )}
           onClick={full.toggle}
-        >
-          {full.on ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
-        </ToolButton>
+        />
       ) : null}
       <ToolSeparator />
       {notes ? (
-        <ToolButton
+        <Button
+          tone="ghost"
+          icon={KeysIcon}
           label={t('common:pianoKeys')}
-          tip={t('common:pianoKeys')}
-          tipSide="bottom"
           pressed={!folded}
           onClick={() => fold(!folded)}
-        >
-          <KeysIcon aria-hidden />
-        </ToolButton>
+        />
       ) : (
         <PanelsMenu />
       )}
       <ToolSeparator />
-      {onExport ? act(t('songs:export.title'), <Download aria-hidden />, onExport) : null}
-      {act(t('player:print'), <Printer aria-hidden />, onPrint, [mod, 'P'])}
+      {onExport ? act(t('songs:export.title'), Download, onExport) : null}
+      {act(t('player:print'), Printer, onPrint, [mod, 'P'])}
     </Toolbar>
   )
 }
@@ -123,24 +122,23 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
   const { mod } = modifierCaps(mac)
   const act = (
     label: string,
-    icon: ReactNode,
+    icon: ButtonIcon,
     onClick: () => void,
     key: readonly string[],
     off: { when: boolean; reason: string },
   ) => (
-    <ToolButton
+    <Button
+      tone="ghost"
+      icon={icon}
       label={label}
-      tip={tipWithKeys(label, key, mac)}
-      tipSide="top"
+      title={tipWithKeys(label, key, mac)}
       reason={off.when ? off.reason : undefined}
       onClick={onClick}
-    >
-      {icon}
-    </ToolButton>
+    />
   )
   return (
     <>
-      {act(t('music:sheet.canvas.zoomOut'), <Minus aria-hidden />, zoom.zoomOut, [mod, '−'], {
+      {act(t('music:sheet.canvas.zoomOut'), Minus, zoom.zoomOut, [mod, '−'], {
         when: zoom.least,
         reason: t('reason.leastZoom'),
       })}
@@ -173,7 +171,7 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      {act(t('music:sheet.canvas.zoomIn'), <Plus aria-hidden />, zoom.zoomIn, [mod, '+'], {
+      {act(t('music:sheet.canvas.zoomIn'), Plus, zoom.zoomIn, [mod, '+'], {
         when: zoom.most,
         reason: t('reason.mostZoom'),
       })}

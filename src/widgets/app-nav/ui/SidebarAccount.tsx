@@ -11,7 +11,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
-import { Tipped } from './Tipped'
 
 const ITEM = 'min-h-10 pointer-coarse:min-h-11 text-sm'
 const ICON = 'size-4 text-foreground'
@@ -64,28 +63,28 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const picture = state.kind === 'ready' ? state.profile.avatar : null
   const name = account.name || account.email
   const current = ACCOUNT_PLACES.some((place) => isAtOrUnder(pathname, place))
-  const trigger = (
-    <DropdownMenuTrigger
-      aria-label={collapsed ? name : undefined}
-      aria-current={current ? 'page' : undefined}
-      className={cn(
-        'choice flex min-h-13 min-w-0 items-center gap-3 rounded-inner text-chosen-foreground focus-visible:-outline-offset-3 data-popup-open:bg-chosen',
-        collapsed ? 'size-11 justify-center' : 'w-full px-3',
-      )}
-    >
-      <Avatar name={name} picture={picture} size="small" />
-      {collapsed ? null : (
-        <>
-          <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold">{name}</span>
-          <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        </>
-      )}
-    </DropdownMenuTrigger>
-  )
   return (
     <>
       <DropdownMenu>
-        {collapsed ? <Tipped label={name}>{trigger}</Tipped> : trigger}
+        <DropdownMenuTrigger
+          aria-label={collapsed ? name : undefined}
+          title={collapsed ? name : undefined}
+          aria-current={current ? 'page' : undefined}
+          className={cn(
+            'choice flex min-h-13 min-w-0 items-center gap-3 rounded-inner text-chosen-foreground focus-visible:-outline-offset-3 data-popup-open:bg-chosen',
+            collapsed ? 'size-11 justify-center' : 'w-full px-3',
+          )}
+        >
+          <Avatar name={name} picture={picture} size="small" />
+          {collapsed ? null : (
+            <>
+              <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold">
+                {name}
+              </span>
+              <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            </>
+          )}
+        </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="w-54">
           <div className="truncate px-3 py-2.5 text-sm text-muted-foreground">{account.email}</div>
           <DropdownMenuItem className={ITEM} render={<Link to="/profile" state={OPEN_PLAINLY} />}>

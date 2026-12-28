@@ -10,7 +10,7 @@ import {
   Turtle,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, PlayButton, Ribbon, TileGrid, Toolbar, ToolButton, ToolSeparator } from '@piano/ui'
+import { Button, PlayButton, Ribbon, TileGrid, Toolbar, ToolSeparator } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
@@ -45,13 +45,20 @@ export function Tools() {
         <Live start={true}>
           {(looped, set) => (
             <Toolbar label={t('words.practice')} className="flex items-center gap-1">
-              <ToolButton label={t('words.loop')} pressed={looped} onClick={() => set(!looped)}>
-                <Repeat aria-hidden className="size-5" />
-              </ToolButton>
+              <Button
+                tone="ghost"
+                icon={Repeat}
+                label={t('words.loop')}
+                pressed={looped}
+                onClick={() => set(!looped)}
+              />
               <ToolSeparator />
-              <ToolButton label={t('words.tie')} disabled reason={t('words.tieReason')}>
-                <Link2 aria-hidden className="size-5" />
-              </ToolButton>
+              <Button
+                tone="ghost"
+                icon={Link2}
+                label={t('words.tie')}
+                reason={t('words.tieReason')}
+              />
             </Toolbar>
           )}
         </Live>
@@ -166,59 +173,6 @@ export function Tools() {
             />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="ToolButton">
-        <Live start={false}>
-          {(pressed, set) => (
-            <ToolButton label={t('words.loop')} pressed={pressed} onClick={() => set(!pressed)}>
-              <Repeat aria-hidden />
-            </ToolButton>
-          )}
-        </Live>
-        <Show title={t('shows.disabled')}>
-          <ToolButton label={t('words.tie')} disabled reason={t('words.tieReason')}>
-            <Link2 aria-hidden />
-          </ToolButton>
-        </Show>
-        <Live start={true} title={t('shows.withWords')}>
-          {(pressed, set) => (
-            <ToolButton
-              size="words"
-              label={t('words.loop')}
-              pressed={pressed}
-              onClick={() => set(!pressed)}
-            >
-              <Repeat aria-hidden />
-              {t('words.loop')}
-            </ToolButton>
-          )}
-        </Live>
-        <Live start={true} title={t('shows.inPalette')}>
-          {(pressed, set) => (
-            <ToolButton
-              size="palette"
-              wording="name"
-              className="gap-2 px-3"
-              label={t('words.loop')}
-              pressed={pressed}
-              onClick={() => set(!pressed)}
-            >
-              <Repeat aria-hidden />
-            </ToolButton>
-          )}
-        </Live>
-        <Show title={t('shows.withReason')}>
-          <ToolButton
-            size="palette"
-            wording="reason"
-            className="gap-2 px-3"
-            label={t('words.tie')}
-            disabled
-            reason={t('words.tieReason')}
-          >
-            <Link2 aria-hidden />
-          </ToolButton>
-        </Show>
       </Specimen>
     </>
   )

@@ -43,7 +43,7 @@ import {
   SheetContent,
   Toolbar,
   ToolSeparator,
-  ToolButton,
+  Button,
 } from '@piano/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
@@ -311,17 +311,16 @@ function EditorScreen({
                   <GridMenu />
                   <ToolSeparator />
                   <div className="min-w-0 px-1">{idle ? <CaretLine shown /> : null}</div>
-                  <ToolButton
-                    label={t('editor:properties.label')}
-                    tip={t('editor:properties.ofSelection')}
-                    tipSide="top"
+                  <Button
+                    tone="ghost"
+                    icon={SlidersHorizontal}
+                    title={t('editor:properties.ofSelection')}
                     pressed={properties === true}
                     onClick={() => setSearch({ properties: properties ? undefined : true })}
-                    size="words"
+                    className="px-2.5"
                   >
-                    <SlidersHorizontal aria-hidden />
                     {t('editor:properties.label')}
-                  </ToolButton>
+                  </Button>
                   <span className="flex-1" />
                   {idle ? (
                     <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />

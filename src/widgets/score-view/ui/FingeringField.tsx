@@ -1,4 +1,4 @@
-import { ToolButton } from '@piano/ui'
+import { Button } from '@piano/ui'
 import { ChevronLeft, ChevronRight, Minus } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -111,20 +111,28 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
       beside={
         docked ? (
           <>
-            <ToolButton
-              keepsSelection
+            <Button
+              tone="ghost"
+              icon={Minus}
               label={t('fingerSubstitution')}
               disabled={!/(^|[^-])[1-5]$/.test(text)}
               onClick={() => setText(`${text}-`)}
-            >
-              <Minus aria-hidden />
-            </ToolButton>
-            <ToolButton keepsSelection label={t('back')} onClick={() => go(-1)}>
-              <ChevronLeft aria-hidden />
-            </ToolButton>
-            <ToolButton keepsSelection label={t('on')} onClick={() => go(1)}>
-              <ChevronRight aria-hidden />
-            </ToolButton>
+              onMouseDown={(event) => event.preventDefault()}
+            />
+            <Button
+              tone="ghost"
+              icon={ChevronLeft}
+              label={t('back')}
+              onClick={() => go(-1)}
+              onMouseDown={(event) => event.preventDefault()}
+            />
+            <Button
+              tone="ghost"
+              icon={ChevronRight}
+              label={t('on')}
+              onClick={() => go(1)}
+              onMouseDown={(event) => event.preventDefault()}
+            />
           </>
         ) : undefined
       }

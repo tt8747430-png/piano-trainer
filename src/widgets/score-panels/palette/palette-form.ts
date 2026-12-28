@@ -22,8 +22,6 @@ export const TypedOnTop = createContext(false)
 
 export const RecentTools = createContext<readonly string[] | null>(null)
 
-export const PaletteTipSide = createContext<'top' | 'bottom' | 'right'>('top')
-
 export function useKeyTip(label: string, command?: CommandId): string {
   const { t } = useTranslation('common')
   const keys = useEditorKeys()

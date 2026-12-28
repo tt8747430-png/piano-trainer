@@ -1,5 +1,4 @@
 import { ChevronDown } from 'lucide-react'
-import { use } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   GRID_STEPS,
@@ -17,7 +16,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
-import { PaletteTipSide, usePaletteForm } from './palette-form'
+import { usePaletteForm } from './palette-form'
 import { useValueWord } from '@/features/edit-score'
 
 export function GridMenu() {
@@ -27,7 +26,6 @@ export function GridMenu() {
   const valueWord = useValueWord()
   const mac = useShortcutsPlatform()
   const form = usePaletteForm()
-  const side = use(PaletteTipSide)
   const word = (step: Tick) =>
     valueWord({ value: GRID_VALUES[GRID_STEPS.findIndex((each) => each === step)] ?? 8, dots: 0 })
   return (
@@ -43,7 +41,7 @@ export function GridMenu() {
         <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        side={side === 'bottom' ? 'bottom' : 'top'}
+        side={form === 'toolbar' ? 'bottom' : 'top'}
         align="start"
         className="w-max min-w-56 whitespace-nowrap"
       >

@@ -1,4 +1,4 @@
-import { ToolButton } from '@piano/ui'
+import { Button } from '@piano/ui'
 import { ChevronDown, ChevronUp, Languages, TextQuote } from 'lucide-react'
 import { fullLayout } from '@/entities/piece'
 import { useState, type KeyboardEvent } from 'react'
@@ -122,40 +122,40 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
         onClose={close}
         beside={
           <>
-            <ToolButton
-              keepsSelection
+            <Button
+              tone="ghost"
+              icon={ChevronUp}
               label={t('lyrics.previousVerse')}
               disabled={verse === 0}
               onClick={() => toVerse(verse - 1)}
-            >
-              <ChevronUp aria-hidden />
-            </ToolButton>
-            <ToolButton
-              keepsSelection
+              onMouseDown={(event) => event.preventDefault()}
+            />
+            <Button
+              tone="ghost"
+              icon={ChevronDown}
               label={t('lyrics.nextVerse')}
               disabled={verse >= count}
               onClick={() => toVerse(verse + 1)}
-            >
-              <ChevronDown aria-hidden />
-            </ToolButton>
-            <ToolButton
-              keepsSelection
+              onMouseDown={(event) => event.preventDefault()}
+            />
+            <Button
+              tone="ghost"
+              icon={Languages}
               label={t('lyrics.translation')}
               pressed={translated}
               onClick={translate}
-            >
-              <Languages aria-hidden />
-            </ToolButton>
-            <ToolButton
-              keepsSelection
+              onMouseDown={(event) => event.preventDefault()}
+            />
+            <Button
+              tone="ghost"
+              icon={TextQuote}
               label={t('lyrics.wholeVerse', { n: verse + 1 })}
               onClick={() => {
                 save()
                 setWhole(true)
               }}
-            >
-              <TextQuote aria-hidden />
-            </ToolButton>
+              onMouseDown={(event) => event.preventDefault()}
+            />
           </>
         }
       />

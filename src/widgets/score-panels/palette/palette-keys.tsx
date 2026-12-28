@@ -8,7 +8,7 @@ import {
 import { notePaletteToolUsed, setSectionFolded } from '@/features/preferences'
 import { cn, SLOT_HOOK } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { ToolButton, Group, TileGrid } from '@piano/ui'
+import { Button, Group, TileGrid, ToolsPaused } from '@piano/ui'
 import {
   type PaletteCategory,
   type CommandId,
@@ -20,7 +20,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/po
 import {
   FreeTiles,
   InZone,
-  PaletteTipSide,
   RecentTools,
   WrittenTools,
   useKeyTip,
@@ -102,9 +101,9 @@ export function KeyGrid({
       label={label}
       {...SLOT_HOOK.on('key-grid')}
       className={cn(
-        '[&>[data-span=wide]]:col-span-2',
+        !names && '[&>[data-span=wide]]:col-span-2',
         names
-          ? 'grid-cols-2'
+          ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))]'
           : free !== null
             ? FREE_COLUMNS[free]
             : fit
@@ -149,6 +148,59 @@ function useWritten() {
   return look === undefined ? UNWRITTEN : WRITTEN_TILES[look]
 }
 
+const SIZES = {
+  bar: 'size-11 text-2xl font-normal leading-none',
+  tile: "h-12 min-w-0 px-1 text-2xl font-normal leading-none landscape-phone:h-11 [&_svg:not([class*='size-'])]:size-5",
+} as const
+
+const NAME =
+  'flex min-w-0 flex-1 flex-col justify-self-start text-left text-sm/tight font-normal whitespace-normal not-italic text-pretty wrap-break-word hyphens-auto'
+
+type SignKeyProps = {
+  label: string
+  tip: string
+  description?: string
+  pressed?: boolean
+  reason?: string | undefined
+  size: keyof typeof SIZES
+  children: ReactNode
+} & Omit<ComponentProps<'button'>, 'aria-label' | 'aria-pressed' | 'title' | 'children'>
+
+function SignKey({
+  label,
+  tip,
+  description,
+  reason,
+  size,
+  className,
+  children,
+  ...props
+}: SignKeyProps) {
+  const paused = use(ToolsPaused)
+  const { wording } = useWritten()
+  const why = reason ?? paused ?? undefined
+  const look = {
+    ...props,
+    ...(why ? { reason: why } : {}),
+    tone: 'ghost',
+    label,
+    title: description ?? tip,
+    icon: <>{children}</>,
+    className: cn(SIZES[size], className),
+  } as const
+  if (wording === undefined) return <Button {...look} />
+  return (
+    <Button {...look}>
+      <span data-slot="tool-name" className={NAME}>
+        {label}
+        {wording === 'reason' && why ? (
+          <span className="text-xs/tight text-muted-foreground">{why}</span>
+        ) : null}
+      </span>
+    </Button>
+  )
+}
+
 export function PaletteKey({
   label,
   command,
@@ -159,7 +211,7 @@ export function PaletteKey({
   children,
   onClick,
   ...props
-}: ComponentProps<typeof ToolButton> & {
+}: Omit<SignKeyProps, 'tip' | 'size'> & {
   command?: CommandId | undefined
   recentName?: string
   span?: 'wide'
@@ -168,22 +220,19 @@ export function PaletteKey({
   const settings = useSettingsStoreApi()
   const recent = use(RecentTools)
   const tip = useKeyTip(label, command)
-  const tipSide = use(PaletteTipSide)
   const form = usePaletteForm()
-  const { wording, tile } = useWritten()
+  const { tile } = useWritten()
   const drag = useTileDrag(children)
   const name = recentName ?? command
   const place = recent === null || name === undefined ? -1 : recent.indexOf(name)
   if (recent !== null && place < 0) return null
   const order = recent === null ? undefined : { order: place }
   const key = (
-    <ToolButton
+    <SignKey
       label={label}
       data-span={span}
       tip={tip}
-      tipSide={tipSide}
-      wording={wording}
-      size={wording !== undefined || form === 'grid' ? 'palette' : 'bar'}
+      size={tile !== undefined || form === 'grid' ? 'tile' : 'bar'}
       className={cn(
         tile ?? (form === 'grid' ? TILE : BAR_TILE),
         span === 'wide' && !tile && WIDE,
@@ -202,7 +251,7 @@ export function PaletteKey({
       {...props}
     >
       {children}
-    </ToolButton>
+    </SignKey>
   )
   return (
     <>
@@ -299,30 +348,29 @@ export function SignTile({
   children,
   onClick,
   ...props
-}: Omit<ComponentProps<typeof ToolButton>, 'tip' | 'className'> & {
+}: Omit<SignKeyProps, 'tip' | 'size' | 'className'> & {
   command?: CommandId | undefined
 }) {
   const tip = useKeyTip(label, command)
   const drag = useTileDrag(children)
-  const { wording, tile } = useWritten()
+  const { tile } = useWritten()
   if (use(RecentTools) !== null) return null
   return (
     <>
-      <ToolButton
+      <SignKey
         label={label}
         tip={tip}
         data-span="wide"
         {...(onClick ? { onPointerDown: drag.onPointerDown } : {})}
         onClick={onClick}
-        wording={wording}
-        size="palette"
+        size="tile"
         className={cn('focus-visible:z-10', tile ?? cn(TILE, WIDE), 'text-foreground/80')}
         {...props}
       >
         <span aria-hidden className="flex h-9 shrink-0 justify-center">
           {children}
         </span>
-      </ToolButton>
+      </SignKey>
       {drag.ghost}
     </>
   )

@@ -9,6 +9,7 @@ import { localeReady } from '@/shared/i18n'
 import { printedNote, type SpelledNote } from '@piano/music'
 import '@/styles/index.css'
 import {
+  HoverTips,
   ActionMenu,
   ActionSearch,
   Button,
@@ -17,7 +18,6 @@ import {
   RailButton,
   RailPanel,
   Row,
-  ToolButton,
   Toolbar,
   ToolbarItem,
   AskHost,
@@ -31,7 +31,6 @@ import {
 import { ModePanel, ModeScreen, PlayerModeTabs } from './music/PlayerModeTabs'
 import { OctaveGrid } from './music/pickers/OctaveGrid'
 import { Switch } from '@piano/ui/primitives/switch'
-import { TooltipProvider } from '@piano/ui/primitives/tooltip'
 import { MixerSlider } from './music/MixerSlider'
 
 await localeReady
@@ -454,9 +453,7 @@ const CASES: readonly Case[] = [
     pattern: 'toolbar',
     ui: (
       <Toolbar label="Song">
-        <ToolButton label="Print">
-          <Printer aria-hidden />
-        </ToolButton>
+        <Button tone="ghost" icon={Printer} label="Print" />
         <ActionMenu
           label="Song actions"
           button={<Button tone="outline">Song actions</Button>}
@@ -746,9 +743,14 @@ function Tools() {
       <button type="button">Before</button>
       <Toolbar label="Tools">
         {['Select', 'Pen', 'Eraser'].map((name) => (
-          <ToolButton key={name} label={name} pressed={tool === name} onClick={() => setTool(name)}>
-            <Search />
-          </ToolButton>
+          <Button
+            tone="ghost"
+            icon={<Search />}
+            key={name}
+            label={name}
+            pressed={tool === name}
+            onClick={() => setTool(name)}
+          />
         ))}
       </Toolbar>
       <button type="button">After</button>
@@ -774,20 +776,26 @@ describe('the toolbar', () => {
 
   it('shows no name for a key that Tab passes on the way to the pressed key', async () => {
     await render(
-      <TooltipProvider>
+      <>
+        <HoverTips />
         <button type="button">Before</button>
         <Toolbar label="Tools">
           {['Select', 'Pen'].map((name) => (
-            <ToolButton key={name} label={name} pressed={name === 'Pen'} onClick={() => {}}>
-              <Search />
-            </ToolButton>
+            <Button
+              tone="ghost"
+              icon={<Search />}
+              key={name}
+              label={name}
+              pressed={name === 'Pen'}
+              onClick={() => {}}
+            />
           ))}
         </Toolbar>
         <button type="button">After</button>
-      </TooltipProvider>,
+      </>,
     )
     const names = () =>
-      [...document.querySelectorAll('[data-slot=tooltip-content]')].map((each) => each.textContent)
+      [...document.querySelectorAll('[role=tooltip]')].map((each) => each.textContent)
     await userEvent.click(page.getByRole('button', { name: 'Before' }))
     await userEvent.keyboard('{Tab}')
     await expect.element(page.getByRole('button', { name: 'Pen' })).toHaveFocus()
@@ -800,9 +808,7 @@ describe('the toolbar', () => {
   it('comes back from a menu to the key that opened it, not to the pressed key', async () => {
     await render(
       <Toolbar label="Score">
-        <ToolButton label="Select" pressed onClick={() => {}}>
-          <Search />
-        </ToolButton>
+        <Button tone="ghost" icon={<Search />} label="Select" pressed onClick={() => {}} />
         <ActionMenu
           label="Zoom"
           button={<Button tone="outline">Zoom</Button>}

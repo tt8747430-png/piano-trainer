@@ -11,37 +11,28 @@ import {
 } from '@/features/edit-score'
 import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { Choice, Group, Row, ToolButton } from '@piano/ui'
+import { Button, Choice, Group, Row, type ButtonIcon } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { Switch } from '@piano/ui/primitives/switch'
 import { useKeyTip } from './palette-form'
 
-function ModeKey({
-  command,
-  word,
-  children,
-}: {
-  command: CommandId
-  word: string
-  children: ReactNode
-}) {
+function ModeKey({ command, word, icon }: { command: CommandId; word: string; icon: ButtonIcon }) {
   const { label, state, reason, run } = useCommand(command)
   const tip = useKeyTip(label, command)
   return (
-    <ToolButton
+    <Button
+      tone="ghost"
+      icon={icon}
       label={label}
-      tip={tip}
-      tipSide="right"
+      title={tip}
       pressed={state.checked === true}
       disabled={!state.enabled}
-      reason={state.enabled ? undefined : reason}
+      {...(state.enabled || reason === undefined ? {} : { reason })}
       onClick={() => run('pointer')}
-      size="words"
       className="min-w-0 flex-1 px-1"
     >
-      {children}
-      <span aria-hidden>{word}</span>
-    </ToolButton>
+      {word}
+    </Button>
   )
 }
 
@@ -155,15 +146,17 @@ export function EntryMode({ hide }: { hide: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
       <div role="group" aria-label={t('entry.mode')} className="flex rounded-control bg-muted p-1">
-        <ModeKey command="score/select-tool" word={t('entry.select')}>
-          <MousePointer2 aria-hidden className="size-4.5 shrink-0" />
-        </ModeKey>
-        <ModeKey command="score/note-input" word={t('entry.write')}>
-          <svg aria-hidden viewBox="0 0 24 24" className="size-4.5 shrink-0" fill="currentColor">
-            <ellipse cx="9" cy="18" rx="5" ry="3.6" transform="rotate(-20 9 18)" />
-            <rect x="12.4" y="3" width="1.8" height="15" />
-          </svg>
-        </ModeKey>
+        <ModeKey command="score/select-tool" word={t('entry.select')} icon={MousePointer2} />
+        <ModeKey
+          command="score/note-input"
+          word={t('entry.write')}
+          icon={
+            <svg aria-hidden viewBox="0 0 24 24" className="size-4.5 shrink-0" fill="currentColor">
+              <ellipse cx="9" cy="18" rx="5" ry="3.6" transform="rotate(-20 9 18)" />
+              <rect x="12.4" y="3" width="1.8" height="15" />
+            </svg>
+          }
+        />
       </div>
       <div className="flex items-center">
         <EntryOptions />

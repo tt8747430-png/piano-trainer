@@ -29,7 +29,7 @@ export const GROUPS = {
     'IconTile',
     'Kbd',
   ],
-  tools: ['Toolbar', 'TileGrid', 'Ribbon', 'ToolButton'],
+  tools: ['Toolbar', 'TileGrid', 'Ribbon'],
   filters: ['FilteredSearch'],
   lists: ['ReorderableList', 'AddItemButton'],
   music: ['KeyDiagram', 'ChordSymbol'],
@@ -149,7 +149,7 @@ export function neighbours(page: DesignPageId): {
 }
 
 const CHOICES = [
-  ['Button', 'PlayButton', 'FavouriteButton', 'ToolButton', 'AddItemButton'],
+  ['Button', 'PlayButton', 'FavouriteButton', 'AddItemButton'],
   ['Choice', 'Picker', 'Listbox', 'Switch', 'Checkbox'],
   ['Slider', 'Stepper'],
   ['Field', 'SearchBox'],
@@ -207,6 +207,5 @@ export const ALSO_CALLED: Partial<Record<ComponentName, string>> = {
   Switch: 'toggle on off',
   Field: 'input textarea form',
   Toaster: 'toast snackbar notification undo',
-  ToolButton: 'toggle icon button',
   Ribbon: 'toolbar tabs word commands',
 }
