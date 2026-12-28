@@ -14,7 +14,7 @@ export interface Fold {
   toggle(): void
 }
 
-export type GroupSurface = 'card' | 'fill' | 'bare' | 'panel' | 'band' | 'columns'
+export type GroupSurface = 'card' | 'bare' | 'panel' | 'band' | 'columns'
 
 export type GroupAction =
   | { readonly label: string; readonly onClick: () => void; readonly render?: undefined }
@@ -28,7 +28,6 @@ const HEADING = {
 
 const BODY: Record<GroupSurface, string> = {
   card: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-hairline',
-  fill: 'flex flex-col overflow-hidden rounded-card bg-muted has-focus-visible:overflow-visible rows-line',
   bare: 'flex flex-col gap-3',
   panel: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line',
   band: '-mx-3 flex flex-col rows-line',
@@ -38,7 +37,6 @@ const BODY: Record<GroupSurface, string> = {
 
 const ROWS_ON: Record<GroupSurface, RowSurface> = {
   card: 'card',
-  fill: 'fill',
   bare: 'page',
   panel: 'panel',
   band: 'band',

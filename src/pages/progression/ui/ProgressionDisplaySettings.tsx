@@ -17,7 +17,7 @@ export function ProgressionDisplaySettings() {
   const store = useSettingsStoreApi()
   const progressions = useSettings(selectProgressions)
   return (
-    <Group surface="fill" label={t('progressions.settings')}>
+    <Group label={t('progressions.settings')}>
       <Choice
         field="under"
         setting="progressions.names"

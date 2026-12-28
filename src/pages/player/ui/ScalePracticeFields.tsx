@@ -64,7 +64,7 @@ export function ScalePracticeFields({
           )
         })}
       </div>
-      <Group surface="fill">
+      <Group>
         <Row
           as="switch"
           title={t('player:scalePractice.metronome')}

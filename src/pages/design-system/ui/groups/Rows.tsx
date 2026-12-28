@@ -75,12 +75,6 @@ export function Rows() {
             </Group>
           )}
         </Live>
-        <Show wide title={t('shows.filled')}>
-          <Group surface="fill" title={t('words.practice')}>
-            <Row title={t('words.tempo')} value="96" opens onClick={nothing} />
-            <Row title={t('words.bars')} value="1–8" opens onClick={nothing} />
-          </Group>
-        </Show>
         <Show wide title={t('shows.sectionCount')}>
           <Group surface="bare" level="section" title={t('words.notes')} count={3}>
             <p>{t('words.countInHelp')}</p>

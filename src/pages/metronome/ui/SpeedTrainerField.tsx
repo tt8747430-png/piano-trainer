@@ -22,7 +22,7 @@ export function SpeedTrainerField({
   ] as const
   const name = t('metronome.speed.label')
   return (
-    <Group surface="fill" label={name}>
+    <Group label={name}>
       <Row
         as="switch"
         title={name}

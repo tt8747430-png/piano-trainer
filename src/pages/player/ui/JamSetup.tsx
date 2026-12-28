@@ -43,7 +43,7 @@ export function JamFields({
         />
       </LabelledControl>
       <LabelledControl label={t('player:jam.chords')}>
-        <Group surface="fill">
+        <Group>
           {JAM_FAMILIES.map((family) => {
             const on = setup.families.includes(family)
             const last = on && setup.families.length === 1
@@ -71,7 +71,7 @@ export function JamFields({
           onChange={(length) => onChange({ length })}
         />
       </LabelledControl>
-      <Group surface="fill">
+      <Group>
         <Row
           as="static"
           title={t('player:run.tempo')}

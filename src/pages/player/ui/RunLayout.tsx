@@ -276,7 +276,7 @@ export function RunLayout({
               />
             </LabelledControl>
             {setup}
-            <Group surface="fill">
+            <Group>
               <Row
                 as="static"
                 title={t('player:run.tempo')}

@@ -23,7 +23,7 @@ export function BarTrainerField({
   ] as const
   const name = t('metronome.trainer')
   return (
-    <Group surface="fill" label={name}>
+    <Group label={name}>
       <Row
         as="switch"
         title={name}

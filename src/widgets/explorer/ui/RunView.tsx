@@ -135,7 +135,7 @@ export function RunView({
         </section>
       }
       fields={
-        <Group surface="fill" label={t('practice:scales.settings')}>
+        <Group label={t('practice:scales.settings')}>
           {run.fingerings.length > 1 ? (
             <Choice
               field="under"

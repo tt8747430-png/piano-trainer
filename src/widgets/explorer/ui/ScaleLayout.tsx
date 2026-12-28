@@ -50,7 +50,7 @@ export function ScaleLayout({
             title={t('scaleStaff.group')}
             back={<BackButton onClick={() => setOnStaff(false)} />}
           >
-            <Group surface="fill">
+            <Group>
               <Row
                 as="switch"
                 setting="scaleStaff.tonic"
@@ -71,7 +71,7 @@ export function ScaleLayout({
         ) : (
           <SheetContent title={t('scales.settings')}>
             {fields}
-            <Group surface="fill">
+            <Group>
               <Row
                 as="select"
                 title={t('scaleStaff.group')}

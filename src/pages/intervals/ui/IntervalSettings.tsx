@@ -14,7 +14,7 @@ export function IntervalSettings() {
   const store = useSettingsStoreApi()
   const intervals = useSettings(selectIntervals)
   return (
-    <Group surface="fill" label={t('intervals.settings')}>
+    <Group label={t('intervals.settings')}>
       <Choice
         field="under"
         setting="intervals.order"

@@ -1,6 +1,6 @@
 import { createContext, use } from 'react'
 
-export type RowSurface = 'page' | 'card' | 'fill' | 'panel' | 'band' | 'columns'
+export type RowSurface = 'page' | 'card' | 'panel' | 'band' | 'columns'
 
 export const Surface = createContext<RowSurface>('page')
 

@@ -18,7 +18,7 @@ export function ChordFinderSettings({
   const midi = useMidiSummary()
   return (
     <>
-      <Group surface="fill" label={t('practice:chordFinder.settings')}>
+      <Group label={t('practice:chordFinder.settings')}>
         <Row
           as="switch"
           setting="chordFinder.slash"
@@ -64,7 +64,7 @@ export function ChordFinderSettings({
           onClick={() => sayUndo(t('practice:chordFinder.forgotten'), onForget())}
         />
       </Group>
-      <Group surface="fill">
+      <Group>
         <Row
           as="select"
           title={t('common:midi.label')}
