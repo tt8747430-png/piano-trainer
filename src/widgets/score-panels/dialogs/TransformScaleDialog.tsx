@@ -5,16 +5,7 @@ import { useScaleNameAfterRoot } from '@/shared/i18n'
 import { type ScaleOf, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { keyAt } from '@/entities/piece'
 import { keyScale, SCALE_KINDS, type ScaleKind } from '@piano/music'
-import { Picker, LabelledControl } from '@piano/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@piano/ui/primitives/alert-dialog'
+import { AdaptiveDialog, LabelledControl, Picker } from '@piano/ui'
 
 const KINDS = SCALE_KINDS.filter((kind) => kind !== 'chromatic')
 
@@ -65,33 +56,23 @@ export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
     from.root.letter === to.root.letter &&
     from.root.accidental === to.root.accidental
   return (
-    <AlertDialog
+    <AdaptiveDialog
       open
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
+      title={t('transformScale.title')}
+      submit={{
+        label: t('transformScale.apply'),
+        disabled: same,
+        onSubmit: () => {
+          actions.dispatch({ type: 'transformScale', from, to })
+          onClose()
+        },
+      }}
     >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t('transformScale.title')}</AlertDialogTitle>
-        </AlertDialogHeader>
-        <div className="flex flex-col gap-4">
-          <ScaleRow label={t('transformScale.from')} scale={from} onChange={setFrom} />
-          <ScaleRow label={t('transformScale.to')} scale={to} onChange={setTo} />
-        </div>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t('transformScale.cancel')}</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={same}
-            onClick={() => {
-              actions.dispatch({ type: 'transformScale', from, to })
-              onClose()
-            }}
-          >
-            {t('transformScale.apply')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      <ScaleRow label={t('transformScale.from')} scale={from} onChange={setFrom} />
+      <ScaleRow label={t('transformScale.to')} scale={to} onChange={setTo} />
+    </AdaptiveDialog>
   )
 }

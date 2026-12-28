@@ -1,17 +1,7 @@
-import { TextField } from '@piano/ui'
-import { useState, useRef } from 'react'
+import { AdaptiveDialog, TextField } from '@piano/ui'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { caretLine, verseText, useEditorState, useScoreEditorContext } from '@/features/edit-score'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@piano/ui/primitives/alert-dialog'
 
 export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => void }) {
   const { t } = useTranslation('editor')
@@ -20,43 +10,31 @@ export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => 
     verseText(state.draft, verse, caretLine(state.draft, state.layer, state.voice)),
   )
   const [text, setText] = useState(written)
-  const field = useRef<HTMLElement | null>(null)
   return (
-    <AlertDialog
+    <AdaptiveDialog
       open
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
+      title={t('lyrics.wholeVerse', { n: verse + 1 })}
+      submit={{
+        label: t('lyrics.save'),
+        disabled: text.trim() === written,
+        onSubmit: () => {
+          actions.dispatch({ type: 'verseText', verse, text })
+          onClose()
+        },
+      }}
     >
-      <AlertDialogContent initialFocus={() => field.current ?? true}>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t('lyrics.wholeVerse', { n: verse + 1 })}</AlertDialogTitle>
-          <AlertDialogDescription>{t('lyrics.wholeVerseHint')}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <TextField
-          ref={(node) => {
-            field.current = node
-          }}
-          label={t('lyrics.wholeVerse', { n: verse + 1 })}
-          labelHidden
-          value={text}
-          rows={6}
-          className="*:max-h-[40dvh] *:overflow-y-auto"
-          onChange={setText}
-        />
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t('lyrics.cancel')}</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={text.trim() === written}
-            onClick={() => {
-              actions.dispatch({ type: 'verseText', verse, text })
-              onClose()
-            }}
-          >
-            {t('lyrics.save')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      <p className="text-sm text-pretty text-muted-foreground">{t('lyrics.wholeVerseHint')}</p>
+      <TextField
+        label={t('lyrics.wholeVerse', { n: verse + 1 })}
+        labelHidden
+        value={text}
+        rows={6}
+        className="*:max-h-[40dvh] *:overflow-y-auto"
+        onChange={setText}
+      />
+    </AdaptiveDialog>
   )
 }

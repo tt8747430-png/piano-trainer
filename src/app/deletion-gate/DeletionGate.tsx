@@ -2,18 +2,8 @@ import { useLocale } from '@piano/ui/lib'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAccount } from '@/shared/lib/account'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@piano/ui/primitives/alert-dialog'
 import { dateSaid } from '@/shared/lib'
-import { FieldError } from '@piano/ui'
+import { ConfirmDialog, FieldError } from '@piano/ui'
 
 export function DeletionGate() {
   const { t } = useTranslation('settings')
@@ -41,22 +31,22 @@ export function DeletionGate() {
   }
   const date = purgeAfter === null ? '' : dateSaid(purgeAfter, locale)
   return (
-    <AlertDialog open={account !== null && purgeAfter !== null}>
-      <AlertDialogContent className="gap-3 rounded-window p-5">
-        <AlertDialogHeader className="gap-3">
-          <AlertDialogTitle className="text-xl">{t('deletionGate.title')}</AlertDialogTitle>
-          <AlertDialogDescription>{t('deletionGate.body', { date })}</AlertDialogDescription>
-        </AlertDialogHeader>
-        {keeping === 'failed' ? <FieldError>{t('deletionGate.failed')}</FieldError> : null}
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => void auth.signOut()}>
-            {t('deletionGate.signOut')}
-          </AlertDialogCancel>
-          <AlertDialogAction disabled={keeping === 'asked'} onClick={() => void keep()}>
-            {t('deletionGate.keep')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={account !== null && purgeAfter !== null}
+      onOpenChange={() => undefined}
+      title={t('deletionGate.title')}
+      body={
+        <>
+          <p>{t('deletionGate.body', { date })}</p>
+          {keeping === 'failed' ? <FieldError>{t('deletionGate.failed')}</FieldError> : null}
+        </>
+      }
+      action={t('deletionGate.keep')}
+      destructive={false}
+      busy={keeping === 'asked'}
+      onConfirm={() => void keep()}
+      cancel={t('deletionGate.signOut')}
+      onCancel={() => void auth.signOut()}
+    />
   )
 }

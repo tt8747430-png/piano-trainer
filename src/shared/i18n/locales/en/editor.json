@@ -934,7 +934,6 @@
     "translation": "Translation",
     "wholeVerse": "Verse {{n}}, whole",
     "wholeVerseHint": "One word or syllable to a note: a hyphen joins syllables (Pă- ri- te), an underscore holds one over the next note (te_), a tilde skips a note (~).",
-    "cancel": "Cancel",
     "save": "Save",
     "previousVerse": "Previous verse"
   },
@@ -1344,7 +1343,6 @@
     "to": "Pitch {{n}}: {{from}} becomes",
     "remove": "Remove {{from}}",
     "add": "Add a pitch",
-    "cancel": "Cancel",
     "apply": "Map"
   },
   "transformScale": {
@@ -1354,7 +1352,6 @@
     "to": "To",
     "root": "{{scale}}: root",
     "kind": "{{scale}}: scale",
-    "cancel": "Cancel",
     "apply": "Transform"
   },
   "rotateLeft": "Rotate left",

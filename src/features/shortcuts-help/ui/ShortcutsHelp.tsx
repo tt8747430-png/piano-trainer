@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useShortcuts } from '@piano/ui/lib'
 import { OpenShortcutsContext } from './open-shortcuts'
 
@@ -12,7 +11,6 @@ export function ShortcutsHelp({ children }: { children: ReactNode }) {
   const { t } = useTranslation('common')
   const [open, setOpen] = useState(false)
   const [wanted, setWanted] = useState(false)
-  const laptop = useMediaQuery(LAPTOP)
   const show = useCallback(() => {
     setWanted(true)
     setOpen(true)
@@ -27,7 +25,7 @@ export function ShortcutsHelp({ children }: { children: ReactNode }) {
       {children}
       {wanted ? (
         <Suspense fallback={null}>
-          <ShortcutsPanel laptop={laptop} open={open} onOpenChange={setOpen} />
+          <ShortcutsPanel open={open} onOpenChange={setOpen} />
         </Suspense>
       ) : null}
     </OpenShortcutsContext>

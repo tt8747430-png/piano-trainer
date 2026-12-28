@@ -28,6 +28,7 @@ export function ConfirmDialog({
   onConfirm,
   destructive = true,
   cancel,
+  onCancel,
   typed,
   finalFocus,
   busy,
@@ -40,6 +41,7 @@ export function ConfirmDialog({
   onConfirm: () => void
   destructive?: boolean
   cancel?: string
+  onCancel?: () => void
   typed?: string
   finalFocus?: ComponentProps<typeof AlertDialogContent>['finalFocus']
   busy?: boolean
@@ -82,7 +84,9 @@ export function ConfirmDialog({
           />
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel ref={stay}>{cancel ?? t('confirm.cancel')}</AlertDialogCancel>
+          <AlertDialogCancel ref={stay} onClick={onCancel}>
+            {cancel ?? t('confirm.cancel')}
+          </AlertDialogCancel>
           <AlertDialogAction
             variant={destructive ? 'destructive' : 'default'}
             disabled={!ready || busy === true}

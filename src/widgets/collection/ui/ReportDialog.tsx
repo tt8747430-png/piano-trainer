@@ -5,17 +5,7 @@ import type { ReportReason } from '@/shared/api/public-library'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { Button, Choice, TextField } from '@piano/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@piano/ui/primitives/alert-dialog'
+import { AdaptiveDialog, Button, Choice, TextField } from '@piano/ui'
 
 const REASONS = [
   'not-theirs',
@@ -46,68 +36,57 @@ export function ReportDialog({
     const result = await library.report(itemId, reason, note.trim())
     setState(result.ok ? 'sent' : 'failed')
   }
+  const problem = !online ? t('public.offline') : state === 'failed' ? t('public.failed') : null
   return (
-    <AlertDialog
+    <AdaptiveDialog
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next)
         if (!next) setState('idle')
       }}
+      title={t('public.reportTitle')}
+      dismiss={state === 'sent' ? 'done' : 'cancel'}
+      submit={
+        account && state !== 'sent'
+          ? {
+              label: t('public.send'),
+              onSubmit: () => void send(),
+              disabled: !online,
+              busy: state === 'sending',
+              error: problem,
+            }
+          : undefined
+      }
     >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t('public.reportTitle')}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {account ? t('public.reportBody') : t('public.signInToReport')}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        {account && state !== 'sent' ? (
-          <div className="flex flex-col gap-3">
-            <Choice
-              look="chips"
-              label={t('public.reasons.label')}
-              value={reason}
-              options={REASONS.map((value) => ({ value, label: t(`public.reasons.${value}`) }))}
-              onChange={setReason}
-            />
-            <TextField
-              rows={3}
-              label={t('public.note')}
-              value={note}
-              maxLength={NOTE_MAX}
-              onChange={setNote}
-            />
-          </div>
-        ) : null}
-        <p role="status" className="text-sm empty:hidden">
-          {state === 'sent'
+      <p role="status" className="text-sm text-pretty text-muted-foreground">
+        {!account
+          ? t('public.signInToReport')
+          : state === 'sent'
             ? t('public.reported')
-            : state === 'failed'
-              ? online
-                ? t('public.failed')
-                : t('public.offline')
-              : ''}
-        </p>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t('public.cancel')}</AlertDialogCancel>
-          {!account ? (
-            <Button
-              size="large"
-              className="min-w-0 flex-[1_1_6rem]"
-              render={<Link to="/account/sign-in" />}
-            >
-              {t('public.signIn')}
-            </Button>
-          ) : state === 'sent' ? null : (
-            <AlertDialogAction
-              disabled={state === 'sending' || !online}
-              onClick={() => void send()}
-            >
-              {t('public.send')}
-            </AlertDialogAction>
-          )}
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+            : t('public.reportBody')}
+      </p>
+      {!account ? (
+        <Button size="large" render={<Link to="/account/sign-in" />}>
+          {t('public.signIn')}
+        </Button>
+      ) : state === 'sent' ? null : (
+        <>
+          <Choice
+            look="chips"
+            label={t('public.reasons.label')}
+            value={reason}
+            options={REASONS.map((value) => ({ value, label: t(`public.reasons.${value}`) }))}
+            onChange={setReason}
+          />
+          <TextField
+            rows={3}
+            label={t('public.note')}
+            value={note}
+            maxLength={NOTE_MAX}
+            onChange={setNote}
+          />
+        </>
+      )}
+    </AdaptiveDialog>
   )
 }
