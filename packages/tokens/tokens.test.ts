@@ -98,7 +98,6 @@ const TEXT_ON = {
   'muted-foreground': ['background', 'card', 'popover', 'muted', 'muted-strong'],
   link: ['background', 'card', 'muted'],
   'primary-foreground': ['primary'],
-  'play-foreground': ['play'],
   'chosen-foreground': ['chosen'],
   'destructive-foreground': ['destructive'],
   success: ['card', 'tint-green'],
@@ -108,6 +107,7 @@ const TEXT_ON = {
   'inverse-muted': ['inverse'],
   play: ['inverse'],
   ink: [
+    'play',
     'key-white',
     'key-played',
     'key-scale',

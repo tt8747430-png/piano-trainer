@@ -8,6 +8,7 @@ const REASONS: Readonly<Record<string, string>> = {
   TempoChangePopover: 'shown on the page of TempoPopover',
   ProgressionStaff: 'WrittenMusic filled from a progression',
   ProgressionFunctions: 'ChordFunctionTiles filled from a progression',
+  SongPlayerBar: 'shown on the page of PlayerBar',
   PieceInversions: 'context',
   SearchPaletteProvider: 'context',
   LearnedButton: 'FavouriteButton with the learner’s progress',

@@ -12,7 +12,7 @@ import {
   TempoChangePopover,
 } from '@/features/edit-score'
 import { AppNav } from '@/widgets/app-nav'
-import { SongPlayerBar, TapPad, TimeLeft, WaitModePrompt } from '@/widgets/player'
+import { TapPad, TimeLeft, WaitModePrompt } from '@/widgets/player'
 import { PracticeCalendar } from '@/widgets/practice-days'
 import { Palette, PropertiesPanel } from '@/widgets/score-panels'
 import { PlayableScore } from '@/widgets/score-view'
@@ -31,15 +31,6 @@ const MUSIC = {
 } as const
 const SONG: ChartPiece = { id: 'example', kind: 'song', title: '', ...MUSIC }
 const PERFORMANCE = written(arrangePiece(SONG, ownChoice(SONG), catalogPatterns), 'performance')
-type Popped = ComponentProps<typeof SongPlayerBar>['popped']
-const BAND: {
-  playing: boolean
-  speed: number
-  click: boolean
-  loop: boolean
-  keys: boolean
-  popped: Popped
-} = { playing: false, speed: 1, click: false, loop: false, keys: false, popped: null }
 const AT: Pick<ComponentProps<typeof PlayableScore>, 'current' | 'loop'> = {
   current: 0,
   loop: null,
@@ -73,68 +64,6 @@ export function Blocks() {
             <AppNav keep />
           </div>
         </Show>
-      </Specimen>
-      <Specimen name="SongPlayerBar">
-        <Live start={BAND} wide>
-          {(now, set) => (
-            <SongPlayerBar
-              form="laptop"
-              title={t('words.song')}
-              acts={[]}
-              playback={{
-                playing: now.playing,
-                resumes: true,
-                onStart: () => set({ ...now, playing: false }),
-                onPlay: () => set({ ...now, playing: !now.playing }),
-                speed: now.speed,
-                onSpeed: (speed) => set({ ...now, speed }),
-                click: now.click,
-                onClick: (click) => set({ ...now, click }),
-                loop: now.loop,
-                loopLabel: t('words.loop'),
-                onLoop: () => set({ ...now, loop: !now.loop }),
-              }}
-              mode="practice"
-              onPractice={nothing}
-              keysShown={now.keys}
-              onKeysShown={(keys) => set({ ...now, keys })}
-              popped={now.popped}
-              onPopped={(popped) => set({ ...now, popped })}
-              phone={{ view: null }}
-            />
-          )}
-        </Live>
-        <Live start={BAND} wide title={t('shows.phone')}>
-          {(now, set) => (
-            <div className="mx-auto w-full max-w-sm">
-              <SongPlayerBar
-                form="phone"
-                title={t('words.song')}
-                acts={[]}
-                playback={{
-                  playing: now.playing,
-                  resumes: true,
-                  onStart: () => set({ ...now, playing: false }),
-                  onPlay: () => set({ ...now, playing: !now.playing }),
-                  speed: now.speed,
-                  onSpeed: (speed) => set({ ...now, speed }),
-                  click: now.click,
-                  onClick: (click) => set({ ...now, click }),
-                  loop: now.loop,
-                  loopLabel: t('words.loop'),
-                  onLoop: () => set({ ...now, loop: !now.loop }),
-                }}
-                mode="practice"
-                onPractice={nothing}
-                keysShown={now.keys}
-                onKeysShown={(keys) => set({ ...now, keys })}
-                popped={now.popped}
-                onPopped={(popped) => set({ ...now, popped })}
-                phone={{ view: null }}
-              />
-            </div>
-          )}
-        </Live>
       </Specimen>
       <Specimen name="PlayableScore">
         <Live start={AT} wide>

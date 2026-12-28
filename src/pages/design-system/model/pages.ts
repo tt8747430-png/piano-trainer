@@ -42,7 +42,6 @@ export const GROUPS = {
   pages: ['ScreenHeader', 'PageSection'],
   blocks: [
     'AppNav',
-    'SongPlayerBar',
     'PlayableScore',
     'Palette',
     'PropertiesPanel',

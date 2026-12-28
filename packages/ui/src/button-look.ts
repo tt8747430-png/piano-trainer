@@ -46,7 +46,7 @@ const LIP_ROOM = 'pb-0.75'
 
 export const CHOSEN = 'chosen-look'
 
-const YELLOW = 'pressable bg-play text-play-foreground [--lip:var(--play-lip)]'
+const YELLOW = 'pressable bg-play text-ink [--lip:var(--play-lip)]'
 
 const PRESSED: Partial<Record<PressedTone, string>> = {
   green: 'border-transparent [--lip:transparent] bg-tint-green text-success',

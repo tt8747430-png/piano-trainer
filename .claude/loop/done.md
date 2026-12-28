@@ -919,3 +919,6 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [n-props-site] PropertiesPanel does nothing on the design site: a working example with a chosen note (2026-12-28, agent E, merged a585bd09c)
 - [x] [n-blocks] PracticeCalendar, SettingsList, SettingsScreen, WaitModePrompt: each judged: a component, a part of a page, or merged (2026-12-28, agent E, merged a585bd09c)
 - [x] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu (2026-12-28, agent E, merged a585bd09c)
+- [x] 2026-12-28, verbatim: "report your progress" (answered in chat: about 75% of the whole plan, table per step)
+- [x] [n-bars] SongPlayerBar is PlayerBar filled for a song: not listed as a second component: its two examples move onto PlayerBar's page and its own page goes, after agent E is merged (same files) (2026-12-28: its examples stand on PlayerBar's page)
+- [x] [review-3-play] `play-foreground` always equals `ink`: merged into it once agent E's work is in (same lines of the same files) (2026-12-28: `ink` everywhere)

@@ -125,7 +125,7 @@ export function PlayButton({
             icon={ChevronDown}
             disabled={disabled}
             className={cn(
-              'flex-none shrink-0 rounded-l-none border-s border-s-play-foreground/20',
+              'flex-none shrink-0 rounded-l-none border-s border-s-ink/20',
               place === 'foot' && 'w-11 large-text:[&_svg]:inline',
               place === 'side' && 'w-8',
             )}

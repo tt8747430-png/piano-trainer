@@ -61,7 +61,7 @@ export function BarButton({
             className={cn(
               'relative grid h-13 grid-cols-subgrid gap-x-0 rounded-control reacts lg:h-17',
               sounds
-                ? 'bg-play text-play-foreground'
+                ? 'bg-play text-ink'
                 : looped
                   ? 'bg-loop/20'
                   : chords.length > 0
