@@ -70,7 +70,7 @@ export function ContinueAction() {
       {firstVisit ? (
         <span
           aria-hidden
-          className="flex h-12.5 shrink-0 items-center justify-center gap-2 rounded-full bg-primary pr-5 pl-4 text-base font-semibold text-primary-foreground transition-[filter] duration-quick ease-out group-hover:brightness-97 [&_svg]:size-5.5"
+          className="flex h-12.5 shrink-0 items-center justify-center gap-2 rounded-control bg-primary lip-primary pr-5 pl-4 pressable text-base font-semibold text-primary-foreground transition-colors duration-quick ease-out group-hover:bg-primary-hover [&_svg]:size-5.5"
         >
           <Icon className={read ? undefined : 'fill-current'} />
           {t('startTrack')}
@@ -78,7 +78,7 @@ export function ContinueAction() {
       ) : (
         <span
           aria-hidden
-          className="grid size-14 shrink-0 place-items-center rounded-control bg-foreground text-card transition-[filter] duration-quick ease-out group-hover:brightness-125 [&_svg]:size-5.5"
+          className="grid size-14 shrink-0 place-items-center rounded-control bg-foreground text-card transition-colors duration-quick ease-out group-hover:bg-foreground/80 [&_svg]:size-5.5"
         >
           <Icon className={read ? undefined : 'fill-current'} />
         </span>

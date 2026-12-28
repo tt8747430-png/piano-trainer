@@ -48,12 +48,13 @@ function CourseCover({
       to="/courses/$courseId"
       params={{ courseId: course.id }}
       aria-current={current ? 'step' : undefined}
-      className="group flex w-42 large-text:w-[80vw] shrink-0 snap-start flex-col gap-2 lg:w-full"
+      className="group/cover flex w-42 large-text:w-[80vw] shrink-0 snap-start flex-col gap-2 lg:w-full"
     >
       <span
         className={cn(
-          'flex h-40 flex-col gap-2 overflow-hidden rounded-card px-4 py-3 text-ink picture-edge transition-[filter] duration-quick ease-out group-hover:brightness-[0.97] large-text:h-auto large-text:min-h-40',
+          'flex h-40 flex-col gap-2 overflow-hidden rounded-card px-4 py-3 text-ink picture-edge transition-colors duration-quick ease-out hover:duration-0 large-text:h-auto large-text:min-h-40',
           paint.full,
+          paint.fullPress,
         )}
       >
         <span className="flex min-h-6 items-center gap-2">
