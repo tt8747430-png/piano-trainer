@@ -31,8 +31,8 @@ const MUSIC = {
 } as const
 const SONG: ChartPiece = { id: 'example', kind: 'song', title: '', ...MUSIC }
 const PERFORMANCE = written(arrangePiece(SONG, ownChoice(SONG), catalogPatterns), 'performance')
-const AT: Pick<ComponentProps<typeof PlayableScore>, 'current' | 'loop'> = {
-  current: 0,
+const AT: Required<Pick<ComponentProps<typeof PlayableScore>, 'at' | 'loop'>> = {
+  at: { current: 0, playing: false },
   loop: null,
 }
 const LEFT = { hand: 'lh', notes: [note('C')] } as const
@@ -70,12 +70,10 @@ export function Blocks() {
           {(now, set) => (
             <div className="relative h-80">
               <PlayableScore
-                title={t('words.song')}
-                performance={PERFORMANCE}
-                headings={[]}
-                current={now.current}
+                sheet={{ title: t('words.song'), performance: PERFORMANCE }}
+                at={now.at}
                 loop={now.loop}
-                onJump={(current) => set({ ...now, current })}
+                onJump={(current) => set({ ...now, at: { current, playing: false } })}
                 onLoopChange={(loop) => set({ ...now, loop })}
               />
             </div>

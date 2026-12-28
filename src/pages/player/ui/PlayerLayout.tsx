@@ -604,24 +604,28 @@ export function PlayerLayout({
                       <ScoreLayoutShown layout={format} notation={notation} styles={styles}>
                         <PlayableScore
                           view={sheetView}
-                          piano={piano}
-                          staffNames={names}
-                          title={title}
-                          credits={credits}
-                          layout={format}
+                          sheet={{
+                            title,
+                            credits,
+                            layout: format,
+                            laidOut,
+                            piano,
+                            staffNames: names,
+                            performance: player.performance,
+                            headings,
+                          }}
+                          at={{
+                            current: practice.state.beatGroup,
+                            ahead: practice.ahead,
+                            clock: practice.clock,
+                            playing: practice.state.playing,
+                          }}
                           after={after?.(sheetView)}
-                          laidOut={laidOut}
-                          performance={player.performance}
-                          headings={headings}
-                          current={practice.state.beatGroup}
-                          ahead={practice.ahead}
-                          clock={practice.clock}
                           loop={player.loop}
                           washed={washed}
                           weak={practice.state.playing ? undefined : weak}
                           muted={player.muted}
                           onJump={practice.jumpToBeatGroup}
-                          playing={practice.state.playing}
                           onLoopChange={player.setLoop}
                           annotations={scoreView.annotations ? annotations : undefined}
                           onStaff={onStaff}

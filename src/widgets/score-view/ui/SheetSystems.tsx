@@ -1,14 +1,6 @@
-import {
-  PHONE_PAGE_INSET,
-  PHONE_PAGE_MOST,
-  ScorePaper,
-  ScoreText,
-  type VerdictMark,
-} from '@piano/ui/music'
+import { PHONE_PAGE_INSET, PHONE_PAGE_MOST, ScorePaper, ScoreText } from '@piano/ui/music'
 import { useRef, useMemo, type ReactNode } from 'react'
-import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
-import type { Tick } from '@piano/music'
 import {
   LANDSCAPE_PHONE,
   useMediaQuery,
@@ -17,29 +9,16 @@ import {
   useElementSize,
   type SheetLayout,
 } from '@piano/ui/lib'
-import {
-  fullLayout,
-  staffScale,
-  type LayoutFormat,
-  type SheetHeader,
-  staffGapOf,
-} from '@/entities/piece'
-import {
-  systemLead,
-  measureWidths,
-  type Score,
-  type ScoreAnnotation,
-  type StaffId,
-  type StaffLabels,
-} from '@piano/music/notation'
-import { labelRow, scoreHeight, SPACE_PX, type Picked } from '@piano/ui/score'
+import { fullLayout, staffScale, staffGapOf } from '@/entities/piece'
+import { systemLead, measureWidths, type Score, type StaffLabels } from '@piano/music/notation'
+import { labelRow, scoreHeight, SPACE_PX } from '@piano/ui/score'
 import { FINGERS, systemFit, widthScale } from '../model/fit-scale'
+import { usePlayedSheet, type PlayheadAt, type SheetMusic } from '../model/played-sheet'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
-import { ELSEWHERE, SheetSystem } from './SheetSystem'
+import { SheetSystem } from './SheetSystem'
 import { ScoreHead } from './ScoreHead'
 import { systemGap } from '../model/system-gap'
 import { SheetPages } from './SheetPages'
-import type { SystemNames } from './use-system-names'
 
 function useSystems({
   score,
@@ -69,74 +48,27 @@ function useSystems({
 }
 
 export function SheetSystems({
-  score,
-  performance,
-  staves,
-  staffNames,
-  systemNames,
+  sheet: { title, credits, layout },
   view,
-  title,
-  credits,
-  layout,
-  headings,
-  current,
-  ahead,
-  clock,
-  playing,
-  loop,
-  washed,
-  weak,
+  at,
   systems: shown,
-  fingers,
-  names,
-  positions,
-  chordSymbols,
-  tempos,
-  muted,
-  onJump,
-  onPick,
-  onLoopChange,
-  onChoose,
-  selected,
-  playheadShown,
-  verdicts,
-  annotations,
   after,
 }: {
-  after?: ReactNode
-  verdicts: ReadonlyMap<string, VerdictMark> | undefined
-  annotations: readonly ScoreAnnotation[] | undefined
-  score: Score
-  performance: Performance
-  staves: readonly StaffId[]
-  staffNames: StaffLabels
-  systemNames: SystemNames
+  sheet: SheetMusic
   view: Exclude<SheetLayout, 'panorama'>
-  title: string
-  credits?: SheetHeader | undefined
-  layout?: LayoutFormat | undefined
-  headings: readonly string[]
-  current: number
-  ahead?: (() => readonly number[]) | undefined
-  clock?: (() => Tick | null) | null | undefined
-  playing: boolean
-  loop: BarRange | null
-  washed?: readonly number[] | undefined
-  weak?: readonly BarRange[] | undefined
-  systems?: number | undefined
-  fingers: boolean
-  names: boolean
-  positions: boolean
-  chordSymbols: boolean
-  tempos: readonly (number | undefined)[]
-  muted: StaffId | undefined
-  onJump: (beatGroup: number) => void
-  onPick: (picked: Picked) => void
-  onLoopChange: (loop: BarRange) => void
-  onChoose: (bar: number, extend: boolean) => void
-  selected: { readonly from: Tick; readonly to: Tick } | undefined
-  playheadShown: boolean
+  at: PlayheadAt
+  systems: number | undefined
+  after: ReactNode
 }) {
+  const {
+    score,
+    performance,
+    staves,
+    labels: staffNames,
+    chordSymbols,
+    fingers,
+    loop,
+  } = usePlayedSheet()
   const box = useRef<HTMLElement>(null)
   const { width, height } = useElementSize(box)
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
@@ -172,50 +104,26 @@ export function SheetSystems({
     most,
   }).slice(0, shown)
 
-  const playingBar = performance.beatGroups[current]?.bar
+  const playingBar = performance.beatGroups[at.current]?.bar
   const holds = (each: ScoreSystem | undefined, bar: number | undefined) =>
     each !== undefined &&
     bar !== undefined &&
     bar >= each.first &&
     bar < each.first + each.score.measures.length
-  const drawSystem = (each: ScoreSystem, at: number) => {
+  const drawSystem = (each: ScoreSystem, index: number) => {
     const here = holds(each, playingBar)
-    const soon = here || holds(systems[at - 1], playingBar) || holds(each, loop?.first)
+    const soon = here || holds(systems[index - 1], playingBar) || holds(each, loop?.first)
     return (
       <SheetSystem
         key={each.first}
         system={each}
+        at={here ? at : undefined}
         draw={soon ? 'now' : 'near'}
         labels={labels}
         height={scoreHeight(each.score, staves, gap) * scale}
         scale={scale}
-        fingers={fingers}
-        names={names}
-        muted={muted}
-        staves={staves}
-        staffNames={each.first === 0 ? systemNames.first : systemNames.later}
         fill={inner > 0 ? inner : undefined}
         gap={gap}
-        selected={selected}
-        performance={performance}
-        headings={headings}
-        positions={positions}
-        chordSymbols={chordSymbols}
-        tempos={tempos}
-        current={here ? current : ELSEWHERE}
-        ahead={here ? ahead : undefined}
-        clock={here ? clock : null}
-        playing={here && playing}
-        loop={loop}
-        washed={washed}
-        weak={weak}
-        playheadShown={playheadShown}
-        verdicts={verdicts}
-        annotations={annotations}
-        onJump={onJump}
-        onPick={onPick}
-        onLoopChange={onLoopChange}
-        onChoose={onChoose}
       />
     )
   }

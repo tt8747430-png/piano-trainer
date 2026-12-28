@@ -9,20 +9,9 @@ import { Dialog, DialogContent, DialogTitle } from '@piano/ui/primitives/dialog'
 import { PlayableScore } from './PlayableScore'
 import { PAGE_VIEW, useSongSheet } from './use-song-sheet'
 
-const STILL = () => undefined
-
 function OldPage({ title, music, changed }: SharedSong & { changed: readonly number[] }) {
   const { sheet } = useSongSheet({ title, music })
-  return (
-    <PlayableScore
-      {...sheet}
-      view={PAGE_VIEW}
-      current={0}
-      cursor={false}
-      washed={changed}
-      onJump={STILL}
-    />
-  )
+  return <PlayableScore sheet={sheet} view={PAGE_VIEW} washed={changed} />
 }
 
 function useChanges(): (moment: Moment) => string[] {

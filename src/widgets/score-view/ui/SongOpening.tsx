@@ -6,7 +6,6 @@ import { LINES_VIEW, useSongSheet } from './use-song-sheet'
 
 const OPENING_BARS = 10
 const OPENING_SYSTEMS = { phone: 1, laptop: 2 } as const
-const STILL = () => undefined
 
 export function SongOpening({ song }: { song: SharedSong }) {
   const { t } = useTranslation('piece')
@@ -20,12 +19,9 @@ export function SongOpening({ song }: { song: SharedSong }) {
     >
       <div aria-hidden inert>
         <PlayableScore
-          {...sheet}
+          sheet={sheet}
           view={LINES_VIEW}
-          current={0}
-          cursor={false}
           systems={OPENING_SYSTEMS[laptop ? 'laptop' : 'phone']}
-          onJump={STILL}
         />
       </div>
     </figure>

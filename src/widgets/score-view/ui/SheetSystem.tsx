@@ -1,76 +1,34 @@
-import { ScoreView, type VerdictMark } from '@piano/ui/music'
+import { ScoreView } from '@piano/ui/music'
 import { memo } from 'react'
-import type { BarRange } from '@/features/playback'
-import type { Performance } from '@piano/music/arrangement'
-import type { Tick } from '@piano/music'
-import type { ScoreAnnotation, StaffId, StaffLabels } from '@piano/music/notation'
-import type { Picked } from '@piano/ui/score'
-import type { ScoreSystem } from '../model/score-systems'
+import { SLOT_HOOK } from '@piano/ui/lib'
 import { FIRST_BAR_HOOK } from '../model/dom-hooks'
+import { usePlayedSheet, type PlayheadAt } from '../model/played-sheet'
+import type { ScoreSystem } from '../model/score-systems'
 import { sheetMarks } from '../model/sheet-marks'
 import { sheetPlayhead } from '../model/sheet-playhead'
 import { SheetOverlay } from './SheetOverlay'
-import { SLOT_HOOK } from '@piano/ui/lib'
 
-export const ELSEWHERE = -1
-
-interface SheetSystemProps {
-  readonly system: ScoreSystem
-  readonly labels: number
-  readonly height: number
-  readonly scale: number
-  readonly fingers: boolean
-  readonly names: boolean
-  readonly muted: StaffId | undefined
-  readonly staves: readonly StaffId[]
-  readonly staffNames: StaffLabels | undefined
-  readonly fill: number | undefined
-  readonly gap: number
-  readonly selected: { readonly from: Tick; readonly to: Tick } | undefined
-  readonly performance: Performance
-  readonly headings: readonly string[]
-  readonly positions: boolean
-  readonly chordSymbols: boolean
-  readonly tempos: readonly (number | undefined)[]
-  readonly current: number
-  readonly ahead: (() => readonly number[]) | undefined
-  readonly draw: 'near' | 'now'
-  readonly clock: (() => Tick | null) | null | undefined
-  readonly playing: boolean
-  readonly loop: BarRange | null
-  readonly washed?: readonly number[] | undefined
-  readonly weak?: readonly BarRange[] | undefined
-  readonly playheadShown: boolean
-  readonly verdicts?: ReadonlyMap<string, VerdictMark> | undefined
-  readonly annotations?: readonly ScoreAnnotation[] | undefined
-  readonly onJump: (beatGroup: number) => void
-  readonly onPick: (picked: Picked) => void
-  readonly onLoopChange: (loop: BarRange) => void
-  readonly onChoose: (bar: number, extend: boolean) => void
-}
-
-function SheetSystemView({
+export const SheetSystem = memo(function SheetLine({
   system,
+  at,
+  draw,
   labels,
   height,
   scale,
-  fingers,
-  names,
-  muted,
-  staves,
-  staffNames,
   fill,
   gap,
-  selected,
-  draw,
-  ahead,
-  clock,
-  playing,
-  washed,
-  playheadShown,
-  ...overlay
-}: SheetSystemProps) {
-  const { performance, current, loop, weak } = overlay
+}: {
+  system: ScoreSystem
+  at: PlayheadAt | undefined
+  draw: 'near' | 'now'
+  labels: number
+  height: number
+  scale: number
+  fill: number | undefined
+  gap: number
+}) {
+  const sheet = usePlayedSheet()
+  const { performance, loop, washed, weak, systemNames } = sheet
   const line = { first: system.first, last: system.first + system.score.measures.length - 1 }
   return (
     <div
@@ -83,31 +41,29 @@ function SheetSystemView({
         draw={draw}
         score={system.score}
         scale={scale}
-        fingers={fingers}
-        names={names}
-        muted={muted}
-        staves={staves}
+        fingers={sheet.fingers}
+        names={sheet.names}
+        muted={sheet.muted}
+        staves={sheet.staves}
         timeBefore={system.timeBefore}
         next={system.next}
-        labels={staffNames}
+        labels={system.first === 0 ? systemNames.first : systemNames.later}
         fill={fill}
         gap={gap}
         labelRow={labels}
-        selected={selected}
+        selected={sheet.selected}
         marks={(layout) => sheetMarks(layout, system.first, { loop, washed, weak })}
-        playhead={sheetPlayhead(performance, line, {
-          current,
-          ahead,
-          clock,
-          loop,
-          playing,
-          shown: playheadShown,
-        })}
+        playhead={at && sheetPlayhead(performance, line, loop, at)}
       >
-        {(layout) => <SheetOverlay layout={layout} firstBar={system.first} {...overlay} />}
+        {(layout) => (
+          <SheetOverlay
+            layout={layout}
+            firstBar={system.first}
+            labelSize={1}
+            playingBar={at && performance.beatGroups[at.current]?.bar}
+          />
+        )}
       </ScoreView>
     </div>
   )
-}
-
-export const SheetSystem = memo(SheetSystemView)
+})

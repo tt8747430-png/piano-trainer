@@ -44,11 +44,8 @@ const Panorama = ({
   <SettingsStoreProvider store={createSettingsStore()}>
     <div style={{ position: 'fixed', inset: '0 0 auto', height: 200 }}>
       <PlayableScore
-        title="Song"
-        performance={music}
-        headings={[]}
-        current={current}
-        playing
+        sheet={{ title: 'Song', performance: music }}
+        at={{ current, playing: true }}
         onJump={onJump}
         annotations={annotations}
         onStaff={onStaff}
