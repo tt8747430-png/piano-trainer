@@ -1,0 +1,423 @@
+import type { ParseKeys, TFunction } from 'i18next'
+import {
+  beamedAs,
+  beamMarked,
+  chosenSpans,
+  chosenTick,
+  flagApplies,
+  flaggedAs,
+  isMarkIn,
+  markFlaggable,
+  markOffsetOf,
+  markPlacement,
+  movedLocally,
+  nudgeable,
+  spanFlagApplies,
+  spanFlaggedAs,
+  spellNotesAcross,
+  tempoChangeAt,
+  type AnswerPart,
+  type EditorAction,
+  type EditorState,
+  type NoteFlag,
+  type SpanFlag,
+  type TempoFlag,
+} from '@/features/edit-score'
+import type { DraftNote } from '@/entities/piece'
+import { movesTempo } from '@/shared/lib/schedule'
+import {
+  expressionsIn,
+  fermataOf,
+  FERMATA_HOLDS,
+  FINAL_SPEEDS,
+  INKS,
+  MARK_SIZES,
+  NOTE_LEVELS,
+  TRILL_ACCIDENTALS,
+  type NoteMarks,
+} from '@piano/music'
+
+export const PROPERTY_GROUPS = [
+  'common',
+  'notes',
+  'accidentals',
+  'beams',
+  'fingering',
+  'tuplets',
+  'dynamics',
+  'slurs',
+  'ties',
+  'trills',
+  'tempo',
+  'pause',
+] as const
+
+type PropertyGroup = (typeof PROPERTY_GROUPS)[number]
+
+export interface Property {
+  readonly id: string
+  readonly group: PropertyGroup
+  readonly label: string
+  readonly active: boolean
+  readonly clear: EditorAction
+  readonly shown?: boolean
+  readonly pick?: {
+    readonly value: string | null
+    readonly options: readonly {
+      readonly value: string
+      readonly label: string
+      readonly act: EditorAction
+    }[]
+  }
+  readonly offset?: {
+    readonly said: string
+    readonly acts: readonly { readonly label: string; readonly act: EditorAction }[]
+  }
+}
+
+const MARK_GROUPS: Readonly<Record<string, PropertyGroup>> = {
+  dynamic: 'dynamics',
+  hairpin: 'dynamics',
+  slur: 'slurs',
+  tie: 'ties',
+  tempo: 'tempo',
+  expression: 'tempo',
+  ornament: 'trills',
+}
+
+const groupOfMark = (kind: string): PropertyGroup | undefined =>
+  kind.startsWith('fermata') ? 'pause' : MARK_GROUPS[kind]
+
+const WORDED: ReadonlySet<string> = new Set(['dynamic', 'text', 'expression'])
+
+const ON_EVERY_NOTE: readonly PropertyGroup[] = [
+  'common',
+  'notes',
+  'accidentals',
+  'beams',
+  'fingering',
+  'tuplets',
+  'ties',
+]
+
+const HEADS = ['cross', 'slash', 'diamond', 'triangle', 'square'] as const
+const BEAMS = ['join', 'break', 'start', 'secondary'] as const
+const FEATHERS = ['featherAccel', 'featherRit'] as const
+
+const TEMPO_EXPRESSIONS: ReadonlySet<string> = new Set(expressionsIn('tempo'))
+
+const groupsOf = (marks: NoteMarks | undefined): ReadonlySet<PropertyGroup> =>
+  new Set([
+    ...ON_EVERY_NOTE,
+    ...(marks?.dynamic ? (['dynamics'] as const) : []),
+    ...(marks?.ornament === 'trill' ? (['trills'] as const) : []),
+    ...(marks?.expression && TEMPO_EXPRESSIONS.has(marks.expression) ? (['tempo'] as const) : []),
+    ...(fermataOf(marks?.articulations) ? (['pause'] as const) : []),
+  ])
+
+const tempoHere = (state: EditorState) => tempoChangeAt(state.draft, chosenTick(state))
+
+function sharedGroups(state: EditorState): ReadonlySet<PropertyGroup> {
+  const onNotes = spellNotesAcross(state).map((n) => groupsOf(n.marks))
+  return new Set([
+    ...PROPERTY_GROUPS.filter((group) => onNotes.every((groups) => groups.has(group))),
+    ...chosenSpans(state).map((span) => (span.kind === 'slur' ? 'slurs' : 'dynamics')),
+    ...(tempoHere(state) ? (['tempo'] as const) : []),
+  ])
+}
+
+const answered =
+  (part: AnswerPart) =>
+  (n: DraftNote): boolean =>
+    (n.marks?.answers ?? []).includes(part)
+
+const sung = (n: DraftNote): boolean => (n.lyrics ?? []).some(Boolean)
+
+const inSpaces = (value: number) => String(Math.round(value * 100) / 100)
+
+function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Property[] {
+  const { draft, mark } = state
+  if (!mark) return []
+  const local = movedLocally(draft, mark)
+  const { x, y } = markOffsetOf(draft, mark)
+  const common = 'common'
+  return [
+    {
+      id: 'placement',
+      group: common,
+      shown: mark.curve !== undefined || mark.kind === 'slur',
+      label: t('properties.placement'),
+      active: markPlacement(draft, mark) !== null,
+      clear: { type: 'placement', side: null },
+      pick: {
+        value: mark.curve ?? null,
+        options: (['above', 'below'] as const).map((side) => ({
+          value: side,
+          label: t(`properties.${side}`),
+          act: { type: 'placement', side },
+        })),
+      },
+    },
+    {
+      id: 'hidden',
+      group: common,
+      shown: markFlaggable(mark),
+      label: t('properties.hidden'),
+      active: isMarkIn(draft, mark, 'hidden'),
+      clear: { type: 'hide' },
+    },
+    {
+      id: 'answer',
+      group: common,
+      shown: markFlaggable(mark),
+      label: t('properties.answer'),
+      active: isMarkIn(draft, mark, 'answers'),
+      clear: { type: 'answer' },
+    },
+    {
+      id: 'offset',
+      group: common,
+      shown: nudgeable(mark),
+      label: t('properties.offset'),
+      active: x !== 0 || y !== 0 || local,
+      clear: { type: 'resetPosition' },
+      offset: {
+        said: t(local ? 'properties.offsetLocal' : 'properties.offsetValue', {
+          x: inSpaces(x),
+          y: inSpaces(y),
+        }),
+        acts: [
+          ...(local
+            ? [
+                {
+                  label: t('properties.applyToAllLayouts'),
+                  act: { type: 'moveToAllLayouts' } as const,
+                },
+              ]
+            : []),
+          {
+            label: t('properties.resetInAllLayouts'),
+            act: { type: 'resetPosition', everywhere: true },
+          },
+        ],
+      },
+    },
+  ]
+}
+
+function noteProperties(
+  state: EditorState,
+  t: TFunction<'editor'>,
+  language: string,
+): readonly Property[] {
+  const notes = spellNotesAcross(state)
+  const tempo = tempoHere(state)
+  const percent = (value: number) => t('finalSpeed.percent', { percent: value })
+  const valued = <K extends keyof NoteMarks>(
+    mark: K,
+    group: PropertyGroup,
+    label: string,
+    options: readonly NonNullable<NoteMarks[K]>[],
+    say: (value: NonNullable<NoteMarks[K]>) => string,
+    act: (value: NonNullable<NoteMarks[K]> | null) => EditorAction,
+    shown = true,
+  ): Property => {
+    const values = new Set(notes.map((n) => n.marks?.[mark]))
+    const [value] = values
+    return {
+      id: mark,
+      group,
+      label,
+      shown,
+      active: notes.some((n) => n.marks?.[mark] !== undefined),
+      clear: act(null),
+      pick: {
+        value: values.size === 1 && value !== undefined ? String(value) : null,
+        options: options.map((each) => ({ value: String(each), label: say(each), act: act(each) })),
+      },
+    }
+  }
+  const flag = (id: NoteFlag, group: PropertyGroup, label: ParseKeys<'editor'>): Property => ({
+    id,
+    group,
+    label: t(label),
+    shown: flagApplies(id)(state),
+    active: flaggedAs(id)(state),
+    clear: { type: 'flag', flag: id },
+  })
+  const spanFlag = (id: SpanFlag, group: PropertyGroup, label: ParseKeys<'editor'>): Property => ({
+    id,
+    group,
+    label: t(label),
+    shown: spanFlagApplies(id)(state),
+    active: spanFlaggedAs(id)(state),
+    clear: { type: 'spanFlag', flag: id },
+  })
+  const tempoFlag = (id: TempoFlag, label: ParseKeys<'editor'>): Property => ({
+    id: `tempo-${id}`,
+    group: 'tempo',
+    label: t(label),
+    shown: tempo !== undefined,
+    active: tempo?.[id] === true,
+    clear: { type: 'tempoFlag', flag: id },
+  })
+  const feather = FEATHERS.find((each) => flaggedAs(each)(state)) ?? null
+  const singing = notes.filter(sung)
+  return [
+    valued(
+      'stem',
+      'notes',
+      t('properties.stem'),
+      ['up', 'down'],
+      (side) => t(`properties.${side}`),
+      (side) => ({ type: 'stem', side }),
+    ),
+    valued(
+      'head',
+      'notes',
+      t('noteheads.label'),
+      HEADS,
+      (head) => t(`noteheads.${head}`),
+      (head) => ({ type: 'notehead', head }),
+    ),
+    valued(
+      'ink',
+      'notes',
+      t('ink.label'),
+      INKS,
+      (ink) => t(`ink.${ink}`),
+      (ink) => ({ type: 'ink', ink }),
+    ),
+    valued(
+      'fermataHold',
+      'pause',
+      t('fermataHold.label'),
+      FERMATA_HOLDS,
+      (hold) => t('fermataHold.times', { times: hold.toLocaleString(language) }),
+      (hold) => ({ type: 'fermataHold', hold }),
+    ),
+    valued(
+      'trillAccidental',
+      'trills',
+      t('trillAccidental.label'),
+      TRILL_ACCIDENTALS,
+      (accidental) => t(`trillAccidental.${accidental}`),
+      (accidental) => ({ type: 'trillAccidental', accidental }),
+    ),
+    flag('trillUpper', 'trills', 'trillUpper'),
+    valued(
+      'finalSpeed',
+      'tempo',
+      t('finalSpeed.label'),
+      FINAL_SPEEDS,
+      percent,
+      (speed) => ({ type: 'finalSpeed', speed }),
+      notes.some((n) => movesTempo(n.marks?.expression)),
+    ),
+    valued('level', 'notes', t('noteLevel.label'), NOTE_LEVELS, percent, (level) => ({
+      type: 'noteLevel',
+      level,
+    })),
+    {
+      id: 'notesAnswer',
+      group: 'notes',
+      label: t('properties.answer'),
+      active: notes.length > 0 && notes.every(answered('notes')),
+      clear: { type: 'answer' },
+    },
+    {
+      id: 'lyricsAnswer',
+      group: 'notes',
+      shown: singing.length > 0,
+      label: t('properties.lyricsAnswer'),
+      active: singing.length > 0 && singing.every(answered('lyrics')),
+      clear: { type: 'answer', of: 'lyrics' },
+    },
+    flag('cue', 'notes', 'cueSize'),
+    flag('forced', 'notes', 'forceDuration'),
+    flag('mute', 'notes', 'suppressPlayback'),
+    flag('noStem', 'notes', 'hideStem'),
+    flag('noHead', 'notes', 'hideNotehead'),
+    flag('uncautioned', 'accidentals', 'suppressCourtesy'),
+    flag('noAccid', 'accidentals', 'hideAccidental'),
+    spanFlag('dashed', 'slurs', 'dashedSlur'),
+    flag('tieDashed', 'ties', 'dashedTie'),
+    valued(
+      'markSize',
+      'common',
+      t('markSize.label'),
+      MARK_SIZES,
+      percent,
+      (size) => ({ type: 'markSize', size }),
+      notes.some((n) => n.marks?.dynamic !== undefined || n.marks?.text !== undefined),
+    ),
+    tempoFlag('approx', 'tempoApprox'),
+    tempoFlag('wordOnly', 'tempoWordOnly'),
+    tempoFlag('hidden', 'tempoHidden'),
+    flag('dynamicEditorial', 'dynamics', 'dynamicEditorial'),
+    flag('dynamicLinked', 'dynamics', 'dynamicLinked'),
+    flag('dynamicVoice', 'dynamics', 'dynamicVoice'),
+    spanFlag('niente', 'dynamics', 'niente'),
+    spanFlag('words', 'dynamics', 'hairpinWords'),
+    spanFlag('pocoAPoco', 'dynamics', 'pocoAPoco'),
+    spanFlag('poco', 'dynamics', 'hairpinPoco'),
+    spanFlag('molto', 'dynamics', 'hairpinMolto'),
+    flag('fingerCautionary', 'fingering', 'cautionaryFingering'),
+    flag('tupletNoNumber', 'tuplets', 'tupletNoNumber'),
+    flag('tupletNoBracket', 'tuplets', 'tupletNoBracket'),
+    {
+      id: 'beam',
+      group: 'beams',
+      label: t('properties.beam'),
+      active: beamMarked(state),
+      clear: { type: 'beam', beam: null },
+      pick: {
+        value: BEAMS.find((beam) => beamedAs(state, beam)) ?? null,
+        options: BEAMS.map((beam) => ({
+          value: beam,
+          label: t(`properties.beams.${beam}`),
+          act: { type: 'beam', beam },
+        })),
+      },
+    },
+    {
+      id: 'feather',
+      group: 'beams',
+      label: t('properties.feathered'),
+      active: feather !== null,
+      clear: { type: 'flag', flag: feather ?? 'featherAccel' },
+      pick: {
+        value: feather,
+        options: FEATHERS.map((each) => ({
+          value: each,
+          label: t(`properties.${each}`),
+          act: { type: 'flag', flag: each },
+        })),
+      },
+    },
+    flag('laissezVibrer', 'ties', 'laissezVibrer'),
+    flag('beamCentred', 'beams', 'beams.centred'),
+    flag('beamletLeft', 'beams', 'beams.beamletLeft'),
+    flag('beamletRight', 'beams', 'beams.beamletRight'),
+  ]
+}
+
+export function propertiesOf(
+  state: EditorState,
+  t: TFunction<'editor'>,
+  language: string,
+): readonly Property[] {
+  const { mark } = state
+  const ofNotes = noteProperties(state, t, language)
+  if (mark) {
+    const group = groupOfMark(mark.kind)
+    return [
+      ...markProperties(state, t),
+      ...ofNotes.filter(
+        (each) => each.group === group || (each.id === 'markSize' && WORDED.has(mark.kind)),
+      ),
+    ].filter((each) => each.shown !== false)
+  }
+  const shared = sharedGroups(state)
+  return ofNotes.filter((each) => each.shown !== false && shared.has(each.group))
+}

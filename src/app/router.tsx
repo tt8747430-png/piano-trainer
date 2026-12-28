@@ -1129,38 +1129,12 @@ const routeTree = rootRoute.addChildren([
 
 export function createAppRouter({
   history,
-  views,
-  patterns,
-  personalPatterns,
-  pieces,
-  songs,
-  takes,
-  library,
-  practiceLibrary,
-  progressions,
-  lessons,
-  courses,
-  content,
-  signedIn,
+  ...context
 }: RouterContext & { history?: RouterHistory }) {
   const router = createRouter({
     routeTree,
     history,
-    context: {
-      views,
-      patterns,
-      personalPatterns,
-      pieces,
-      songs,
-      takes,
-      library,
-      practiceLibrary,
-      progressions,
-      lessons,
-      courses,
-      content,
-      signedIn,
-    },
+    context,
     defaultPreload: 'intent',
     defaultErrorComponent: RouteError,
     defaultPendingComponent: RoutePending,
@@ -1182,7 +1156,7 @@ export function createAppRouter({
         (only === true || only.includes(param)) &&
         JSON.stringify(read[param]) === JSON.stringify(value),
     )
-    rememberView(views, toLocation.pathname, Object.fromEntries(own))
+    rememberView(context.views, toLocation.pathname, Object.fromEntries(own))
   })
   const warm = router.subscribe('onResolved', () => {
     warm()
