@@ -101,14 +101,14 @@ function Cell({ className, children }: { className?: string; children: ReactNode
 
 function Hero() {
   const { t } = useTranslation('account')
-  const { account } = useAccount()
+  const { account, ready } = useAccount()
   const { state } = useLearnerProfile()
   const profile = state.kind === 'ready' ? state.profile : null
   const name = profile?.name || account?.name || account?.email || null
   const year = profile ? new Date(profile.joined).getFullYear() : null
   return (
     <section
-      aria-label={name ?? t('profile.guest')}
+      aria-label={name ?? t(ready ? 'profile.guest' : 'profile.loading')}
       className="flex items-center gap-4 large-text:flex-col large-text:items-start"
     >
       <div className="relative shrink-0">
@@ -126,29 +126,27 @@ function Hero() {
           </Link>
         ) : null}
       </div>
-      {account ? (
-        state.kind === 'loading' ? (
-          <div aria-busy className="flex flex-1 flex-col gap-2">
-            <p role="status" className="sr-only">
-              {t('profile.loading')}
+      {!ready || (account && state.kind === 'loading') ? (
+        <div aria-busy className="flex flex-1 flex-col gap-2">
+          <p role="status" className="sr-only">
+            {t('profile.loading')}
+          </p>
+          <Skeleton className="h-6 rounded-inner" />
+          <Skeleton className="h-3.5 w-1/2 rounded-full" />
+        </div>
+      ) : account ? (
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="text-3xl leading-tight font-semibold tracking-title text-balance break-words">
+            {name}
+          </p>
+          {year ? (
+            <p className="text-sm text-muted-foreground">
+              {profile?.handle
+                ? t('profile.handleJoined', { handle: profile.handle, year })
+                : t('profile.joined', { year })}
             </p>
-            <Skeleton className="h-6 rounded-inner" />
-            <Skeleton className="h-3.5 w-1/2 rounded-full" />
-          </div>
-        ) : (
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="text-3xl leading-tight font-semibold tracking-title text-balance break-words">
-              {name}
-            </p>
-            {year ? (
-              <p className="text-sm text-muted-foreground">
-                {profile?.handle
-                  ? t('profile.handleJoined', { handle: profile.handle, year })
-                  : t('profile.joined', { year })}
-              </p>
-            ) : null}
-          </div>
-        )
+          ) : null}
+        </div>
       ) : (
         <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
           <p className="text-2xl leading-tight font-semibold text-balance">{t('profile.guest')}</p>

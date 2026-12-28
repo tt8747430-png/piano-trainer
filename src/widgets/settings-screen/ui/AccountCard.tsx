@@ -5,7 +5,7 @@ import { cn, useLocale } from '@piano/ui/lib'
 import { formatLocale, useNow, useOnline } from '@/shared/lib'
 import { useAccount, useSync } from '@/shared/lib/account'
 import { syncLine, type SyncLine } from '@/shared/lib/sync'
-import { Avatar, OpensPageChevron } from '@piano/ui'
+import { Avatar, OpensPageChevron, Skeleton } from '@piano/ui'
 
 export function AccountCard({
   current = false,
@@ -14,26 +14,30 @@ export function AccountCard({
   current?: boolean
   plain?: boolean
 }) {
-  const { account } = useAccount()
+  const { account, ready } = useAccount()
   const { status } = useSync()
   const online = useOnline()
   const now = useNow()
   const line = syncLine(online ? status : { ...status, state: 'offline' }, now)
-  return <AccountCardFace account={account} line={line} current={current} plain={plain} />
+  return (
+    <AccountCardFace account={account} ready={ready} line={line} current={current} plain={plain} />
+  )
 }
 
 function AccountCardFace({
   account,
+  ready,
   line,
   current = false,
   plain = false,
 }: {
   account: Account | null
+  ready: boolean
   line: SyncLine
   current?: boolean
   plain?: boolean
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'common'])
   const locale = useLocale()
   const said = (() => {
     switch (line.kind) {
@@ -54,7 +58,7 @@ function AccountCardFace({
   return (
     <nav aria-label={t('account.label')} className={plain ? undefined : 'overflow-hidden card'}>
       <Link
-        to={account ? '/settings/account' : '/account/sign-in'}
+        to={account || !ready ? '/settings/account' : '/account/sign-in'}
         data-current={current ? '' : undefined}
         data-active={plain && current ? '' : undefined}
         className={cn(
@@ -69,43 +73,57 @@ function AccountCardFace({
           size={plain ? 'nav' : 'row'}
           className="large-text:hidden"
         />
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span
-            className={cn(
-              'truncate large-text:wrap-break-word large-text:whitespace-normal',
-              plain ? 'text-sm font-semibold' : 'text-lg font-semibold',
-              !account && !plain && 'text-link',
-            )}
-          >
-            {account ? account.name || account.email : t('account.signIn')}
-          </span>
-          <span
-            className={cn(
-              'line-clamp-2 narrow-phone:line-clamp-4 text-pretty wrap-break-word hyphens-long-words text-muted-foreground',
-              plain ? 'text-sm' : 'text-sm',
-            )}
-          >
-            {account ? account.email : t('account.why')}
-          </span>
-          {account ? (
+        {ready ? (
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span
-              data-slot="sync-line"
               className={cn(
-                'flex items-center gap-1 text-sm',
-                line.kind === 'failed'
-                  ? 'text-destructive'
-                  : synced
-                    ? 'text-tint-green-text'
-                    : 'text-muted-foreground',
+                'truncate large-text:wrap-break-word large-text:whitespace-normal',
+                plain ? 'text-sm font-semibold' : 'text-lg font-semibold',
+                !account && ready && !plain && 'text-link',
               )}
             >
-              {synced ? (
-                <span aria-hidden className="size-1.75 rounded-control bg-current" />
-              ) : null}
-              {said}
+              {account ? account.name || account.email : t('account.signIn')}
             </span>
-          ) : null}
-        </span>
+            <span
+              title={account?.email}
+              className={cn(
+                'text-sm text-muted-foreground',
+                account
+                  ? 'truncate'
+                  : 'line-clamp-2 text-pretty wrap-break-word hyphens-long-words narrow-phone:line-clamp-4',
+              )}
+            >
+              {account ? account.email : t('account.why')}
+            </span>
+            {account ? (
+              <span
+                data-slot="sync-line"
+                className={cn(
+                  'flex items-center gap-1 text-sm',
+                  line.kind === 'failed'
+                    ? 'text-destructive'
+                    : synced
+                      ? 'text-tint-green-text'
+                      : 'text-muted-foreground',
+                )}
+              >
+                {synced ? (
+                  <span aria-hidden className="size-1.75 rounded-control bg-current" />
+                ) : null}
+                {said}
+              </span>
+            ) : null}
+          </span>
+        ) : (
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="sr-only">{t('common:loading')}</span>
+            {['w-3/5', 'w-4/5', 'w-1/2'].map((width) => (
+              <span key={width} className="flex h-5 items-center">
+                <Skeleton className={cn('h-3 rounded-full', width)} />
+              </span>
+            ))}
+          </span>
+        )}
         <OpensPageChevron />
       </Link>
     </nav>
