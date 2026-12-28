@@ -588,7 +588,7 @@
     "doublePress": "Opens on a double press",
     "together": "Side by side"
   },
-  "paletteNote": "Ten families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
+  "paletteNote": "Nine families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
   "rolesNote": "Each role has one job. A screen uses a role, never a palette colour.",
   "copyColour": "Copy {{name}}",
   "day": "Day",
@@ -632,11 +632,10 @@
     "playhead": "Where the music is"
   },
   "families": {
-    "label": "The ten colour families",
+    "label": "The nine colour families",
     "red": "Red",
     "orange": "Orange",
     "yellow": "Yellow",
-    "lime": "Lime",
     "green": "Green",
     "teal": "Teal",
     "sky": "Sky",
@@ -683,7 +682,7 @@
     "500": "The vivid fill: buttons, marks, progress",
     "600": "A vivid fill under the pointer; signs on white",
     "700": "The lower edge of a button; coloured text",
-    "800": "Text on yellow and lime; a soft fill at night",
+    "800": "Text on yellow; a soft fill at night",
     "900": "The strongest text on a tint"
   },
   "layout": {

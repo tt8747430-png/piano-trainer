@@ -6,7 +6,6 @@
 @custom-variant narrow-phone (@media (max-width: 22.499rem));
 @custom-variant large-text (@media (max-width: 18rem));
 @custom-variant in-screen-bar (&:is([data-slot=screen-bar] *));
-@custom-variant focus-mode (&:is([data-sidebar=focus] *));
 @custom-variant hover {
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -343,46 +342,6 @@
     font-size: 11vw;
   }
 }
-@utility settings-pane {
-  & [data-slot='group'] {
-    gap: --spacing(1);
-  }
-  & [data-slot='group-head'] {
-    padding-inline: 0;
-  }
-  & [data-slot='group-heading'] {
-    padding-inline: 0;
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    line-height: 1.5rem;
-    font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--foreground);
-  }
-  & [data-slot='group-body'] {
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    background: transparent;
-    overflow: visible;
-    padding-inline: 0;
-  }
-  & [data-slot='group-body'] > * {
-    min-height: --spacing(14);
-    padding-inline: 0;
-    border-radius: 0;
-  }
-  & [data-slot='group-body'] > [data-slot='switch-row'] {
-    padding-inline: 0;
-  }
-  & [data-slot='group-body'] > :hover {
-    background: transparent;
-  }
-  & [data-slot='group-foot'] {
-    padding-inline: 0;
-  }
-}
 @utility picture-edge {
   @apply ring-1 ring-foreground/10 ring-inset;
 }
@@ -547,10 +506,6 @@
   width: 100%;
   max-width: var(--container-2xl);
 }
-@utility grid-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
-}
 @utility grid-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
@@ -680,17 +635,6 @@
 @utility elevation-thumb {
   box-shadow: var(--elevation-thumb);
 }
-@utility scroll-hint {
-  background:
-    linear-gradient(var(--background) 0 0) bottom / 100% 1.5rem no-repeat local,
-    radial-gradient(
-        farthest-side at 50% 100%,
-        color-mix(in oklab, var(--ink) 30%, transparent),
-        transparent
-      )
-      bottom / 100% 1.25rem no-repeat scroll,
-    var(--background);
-}
 @utility elevation-menu {
   box-shadow: var(--elevation-menu);
 }
@@ -717,11 +661,6 @@
 .beat-flash {
   animation: beat-flash 320ms var(--ease-out) forwards;
 }
-@keyframes listen-ripple {
-  50% {
-    transform: translateY(0.25rem) scaleY(2.5);
-  }
-}
 @keyframes beat-flash {
   from {
     opacity: 1;
@@ -734,9 +673,6 @@
   .beat-flash {
     display: none;
   }
-}
-@utility bottom-nav-bar {
-  bottom: var(--nav-bar);
 }
 @utility bottom-over-action-bar {
   bottom: calc(var(--nav-bar) + var(--action-bar-foot));
