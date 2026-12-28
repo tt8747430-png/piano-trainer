@@ -52,7 +52,7 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
   const mac = useShortcutsPlatform()
   const palette = useSearchPalette()
   const pathname = useLocation().pathname
-  const { account } = useAccount()
+  const { account, ready } = useAccount()
   const exploring = useExploring()
   const toggleLabel = t(folded ? 'nav.open' : 'nav.collapse')
   const look = placeLook(folded)
@@ -149,7 +149,7 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
       </ul>
       <div className="min-h-6 flex-1" />
       <div className={cn('flex shrink-0 flex-col gap-2 pb-4', folded && 'items-center')}>
-        {account ? null : (
+        {account || !ready ? null : (
           <Link
             to="/profile"
             title={keyHint(t('nav.profile'), PROFILE_KEY, mac)}

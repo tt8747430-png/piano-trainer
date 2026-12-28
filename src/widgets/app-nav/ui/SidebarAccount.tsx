@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { type AppPlace, isAtOrUnder, OPEN_PLAINLY } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
-import { Avatar, Button, ConfirmDialog } from '@piano/ui'
+import { Avatar, Button, ConfirmDialog, Skeleton } from '@piano/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,12 +32,27 @@ function SignIn({ collapsed }: { collapsed: boolean }) {
   )
 }
 
+function AccountPending({ collapsed }: { collapsed: boolean }) {
+  return (
+    <span
+      className={cn(
+        'flex min-h-13 items-center gap-3',
+        collapsed ? 'size-11 justify-center' : 'px-3',
+      )}
+    >
+      <Skeleton className="size-5 shrink-0 rounded-full" />
+      {collapsed ? null : <Skeleton className="h-3.5 w-28 rounded-full" />}
+    </span>
+  )
+}
+
 export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation(['common', 'settings'])
-  const { account, auth } = useAccount()
+  const { account, auth, ready } = useAccount()
   const { state } = useLearnerProfile()
   const [asking, setAsking] = useState(false)
   const pathname = useLocation().pathname
+  if (!ready) return <AccountPending collapsed={collapsed} />
   if (!account) return <SignIn collapsed={collapsed} />
   const picture = state.kind === 'ready' ? state.profile.avatar : null
   const name = account.name || account.email

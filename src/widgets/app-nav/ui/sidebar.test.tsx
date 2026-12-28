@@ -28,6 +28,7 @@ import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { songCollectionSource } from '@/features/manage-items'
 import { allLocalesReady, i18n } from '@/shared/i18n'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
+import { signedOut } from '@/shared/lib/account/testing/signed-out-ports'
 import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
 import '@/styles/index.css'
 import { Sidebar } from './Sidebar'
@@ -41,7 +42,7 @@ function Shown({ folded }: { folded: boolean }) {
   return <Sidebar folded={now} onToggle={() => setNow(!now)} />
 }
 
-const opened = async ({ folded = false, at = '/songs' } = {}) => {
+const opened = async ({ folded = false, at = '/songs', auth = signedOut } = {}) => {
   const library = createLibraryStore()
   const songs = composeSongs([catalogSongSource, personalSongSource(createPiecesStore())])
   const playlists = composeCollections([songCollectionSource(library, songs)])
@@ -75,7 +76,7 @@ const opened = async ({ folded = false, at = '/songs' } = {}) => {
     }),
   })
   await render(
-    <SignedOut>
+    <SignedOut auth={auth}>
       <SettingsStoreProvider store={createSettingsStore()}>
         <ProgressStoreProvider store={createProgressStore()}>
           <PiecesStoreProvider store={createPiecesStore()}>
@@ -120,6 +121,13 @@ it('holds the places, Settings and Sign in, and no playlists', async () => {
   await expect
     .element(page.getByRole('link', { name: 'Evening 1', exact: true }))
     .not.toBeInTheDocument()
+})
+
+it('offers neither Sign in nor Profile until it knows who is here', async () => {
+  await page.viewport(1200, 700)
+  await opened({ auth: { ...signedOut, current: () => new Promise(() => undefined) } })
+  for (const name of ['Sign in', 'Profile'])
+    await expect.element(page.getByRole('link', { name, exact: true })).not.toBeInTheDocument()
 })
 
 it('marks Songs while a playlist is open', async () => {
