@@ -1,11 +1,12 @@
 import type { Hands } from '@piano/music'
 import { noteStaff } from '@/entities/piece'
 import type { Performance } from '@piano/music/arrangement'
-import type { Midi } from '@piano/music'
+import type { Midi, Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { audibleHands, type Audible } from '@/shared/lib/schedule'
 import type { BeatGroupRange } from './loop'
 import { followsClock, tapsRhythm, waitsForNotes, type PracticeMode } from './practice-mode'
+import { writtenBarOf } from './written-bar'
 
 type Outcome = 'waiting' | 'correct' | 'wrong' | 'finished'
 
@@ -88,13 +89,33 @@ function expectedAt(performance: Performance, beatGroup: number, by: Practised):
 const bounds = (state: Pick<PracticeState, 'performance' | 'loop'>): BeatGroupRange =>
   state.loop ?? { first: 0, last: Math.max(0, state.performance.beatGroups.length - 1) }
 
+const beatGroupAtTick = ({ beatGroups }: Performance, tick: Tick): number =>
+  Math.max(
+    0,
+    beatGroups.findLastIndex((group) => group.tick <= tick),
+  )
+
+function barPlacedAt(performance: Performance, tick: Tick) {
+  const index = Math.max(
+    0,
+    performance.bars.findLastIndex((bar) => bar.startTick <= tick),
+  )
+  return {
+    written: writtenBarOf(performance, index),
+    into: tick - (performance.bars[index]?.startTick ?? 0),
+  }
+}
+
 function sameMoment(from: PracticeState, to: PracticeState, beatGroup: number): number {
   if (from.performance === to.performance) return beatGroup
   const tick = from.performance.beatGroups[beatGroup]?.tick ?? 0
-  return Math.max(
-    0,
-    to.performance.beatGroups.findLastIndex((group) => group.tick <= tick),
+  if (from.performance.bars.length === to.performance.bars.length)
+    return beatGroupAtTick(to.performance, tick)
+  const bar = barPlacedAt(from.performance, tick)
+  const same = to.performance.bars.find(
+    (_, index) => writtenBarOf(to.performance, index) === bar.written,
   )
+  return beatGroupAtTick(to.performance, same ? same.startTick + bar.into : tick)
 }
 
 const barOf = ({ performance }: PracticeState, beatGroup: number) =>

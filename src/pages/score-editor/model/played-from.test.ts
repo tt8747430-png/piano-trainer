@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { soundingFrom } from './written-ticks'
+import { soundingFrom } from './played-from'
 
 const notes = [
   { startTick: 0, durationTicks: 480 },

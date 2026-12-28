@@ -55,11 +55,14 @@ import {
 } from './rhythm-taps'
 import { speedUp } from './speed'
 import { startTransport, type Transport } from './transport'
+import { writtenBarOf } from './written-bar'
+import { writtenPlace } from './written-place'
 import type { Pass } from '@/shared/lib/schedule'
 
 export interface PracticeSetup {
   readonly mode: PracticeMode
   readonly hands: Hands
+  readonly played?: Performance
   readonly mine?: readonly StaffId[] | null
   readonly tempo: number
   readonly ownTempo: number
@@ -117,6 +120,65 @@ const silenced = (mix: Mix, staves: readonly StaffId[]): Mix => ({
 })
 
 export function usePractice(performance: Performance, setup: PracticeSetup): Practice {
+  const played = setup.played ?? performance
+  const practice = usePlayed(played, setup)
+  const { state, clock, rhythm, jumpToBeatGroup } = practice
+  const place = useMemo(
+    () => (played === performance ? null : writtenPlace(performance, played)),
+    [performance, played],
+  )
+  const shown = useMemo(
+    () => (place ? { ...state, ...printedState(state, performance, place) } : state),
+    [state, performance, place],
+  )
+  const shownClock = useMemo(() => {
+    if (!place || !clock) return clock
+    return () => {
+      const tick = clock()
+      return tick === null ? null : place.tick(tick)
+    }
+  }, [clock, place])
+  const shownRhythm = useMemo(
+    () =>
+      place && rhythm
+        ? {
+            ...rhythm,
+            onsets: rhythm.onsets.map((onset) => ({
+              ...onset,
+              beatGroup: place.beatGroup(onset.beatGroup),
+            })),
+          }
+        : rhythm,
+    [rhythm, place],
+  )
+  return {
+    ...practice,
+    state: shown,
+    clock: shownClock,
+    rhythm: shownRhythm,
+    backBar:
+      practice.backBar === null || !place
+        ? practice.backBar
+        : writtenBarOf(played, practice.backBar),
+    jumpToBeatGroup: (beatGroup) => jumpToBeatGroup(place ? place.played(beatGroup) : beatGroup),
+  }
+}
+
+const printedState = (
+  state: PracticeState,
+  performance: Performance,
+  { beatGroup, byBar }: ReturnType<typeof writtenPlace>,
+) => ({
+  performance,
+  beatGroup: beatGroup(state.beatGroup),
+  startedAt: beatGroup(state.startedAt),
+  slips: byBar(state.slips),
+  pauses: byBar(state.pauses),
+  lastPassSlips: state.lastPassSlips && byBar(state.lastPassSlips),
+  lastPassPauses: state.lastPassPauses && byBar(state.lastPassPauses),
+})
+
+function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   const { audio, midi } = useServices()
   const mine = setup.mine ?? null
   const loopFirst = setup.loop?.first

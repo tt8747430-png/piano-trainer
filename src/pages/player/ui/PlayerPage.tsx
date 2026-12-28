@@ -41,6 +41,7 @@ import { clearAnnotations, setAnnotation, useDuplicateSong } from '@/features/ma
 import {
   useMidiCommands,
   beatGroupInBar,
+  firstPlayedBar,
   stavesParam,
   writtenBarAt,
   useScoreTracks,
@@ -229,9 +230,9 @@ function PiecePlayer({
   const history = useSongHistory(piece.id, title)
   const record = usePlayerRecording(
     piece.id,
-    performance,
+    live.performance,
     player.tempo,
-    performance.beatGroups[player.practice.state.beatGroup]?.bar ?? 0,
+    firstPlayedBar(live.performance, bar) ?? 0,
     player.practice.stop,
     mine,
   )
