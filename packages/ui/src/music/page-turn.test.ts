@@ -31,6 +31,13 @@ describe('what the page does as a line begins', () => {
       { up: 0, down: 140 },
       { kind: 'scroll', by: 140 },
     ],
+    [
+      'the edge of the played line is cut off',
+      line(510),
+      line(-400),
+      far,
+      { kind: 'preview', by: -412, at: 'top' },
+    ],
     ['the played line is out of sight', line(900), line(1020), far, { kind: 'stay' }],
   ])('%s', (_, here, next, room, expected) => {
     expect(aheadOf({ here, next, view, room })).toEqual(expected)

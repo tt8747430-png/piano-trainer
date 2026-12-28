@@ -13,6 +13,9 @@ const HAIR = 2
 const inSight = (line: Span, view: Span) =>
   line.top >= view.top - HAIR && line.bottom <= view.bottom + HAIR
 
+const mostlyInSight = (line: Span, view: Span) =>
+  Math.min(line.bottom, view.bottom) - Math.max(line.top, view.top) > (line.bottom - line.top) / 2
+
 export type PreviewEdge = 'top' | 'bottom'
 
 type Ahead =
@@ -31,7 +34,7 @@ export function aheadOf({
   readonly view: Span
   readonly room: { readonly up: number; readonly down: number }
 }): Ahead {
-  if (inSight(next, view) || !inSight(here, view)) return { kind: 'stay' }
+  if (inSight(next, view) || !mostlyInSight(here, view)) return { kind: 'stay' }
   const wanted = next.top - view.top - TURN_ROOM
   const by = Math.max(-room.up, Math.min(room.down, wanted))
   if (Math.abs(by - wanted) > HAIR)
