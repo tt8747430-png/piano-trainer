@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [review-3-left]
-- Reached: modes in links, chord dialog, key change done; next the note bar over a chart
+- Item: [repeats-more]
+- Reached: review-3-left closed; next the printed chart with repeats, D.S., a recording through a repeat
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (97%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (95%); Renew states, shapes, shadows, layers (87%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (100%)
 
@@ -173,7 +173,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
-- [ ] [review-3-left] After the merges: six band recordings changed (bars shorter or longer than their time signature) and nobody has listened to them; (`ossiaStaves` stays: typed text is escaped, so its id rewrite reaches only ids, and lookups need the plain ids)
 - [ ] [follow-more] Follow me: clicks and count-in, tried with a real keyboard, on the phone, with a loop, in an exercise's run and with the microphone
 - [ ] [review-fixes] Every real finding of the five reviews refactored properly. Uses, risk and size are no reason to leave one. Left only if shown to be wrong, with the proof; a fix that would take a feature away is asked first
 - [ ] [piano-left] (agent F's list) A 3D hand can cover a printed key name; in high contrast the ink on violet keys is 6.4:1, under 7:1; not looked at: quiz board, lesson examples in the app, voicing drill, pattern page, account screen, the 3D failure state
