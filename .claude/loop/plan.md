@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-leftovers] Design-system leftovers
-- Reached: creative-ui closed; leftovers started
-- Checklist: Fix the design-system leftovers
-- Steps: Check new parts at large text and 320 px (0%); Replace the covers' brightness hover (0%); Check a course's noteheads with progress (0%); Measure layout shift, commit and push (0%)
+- Item: [ds-layers] Menus, sheets and dialogs
+- Reached: leftovers done (96 loads swept, only dev-server font swaps move); opening the layers
+- Checklist: Check every menu, sheet and dialog
+- Steps: Open each one, phone and laptop (0%); List what looks off (0%); Fix it in the shared components (0%); Try them in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-leftovers] Design-system leftovers noted on the way: the new parts at the largest text size and at 320 px; the covers' hover still uses a brightness filter; the course page's noteheads with progress; layout shift on the changed screens
+- [ ] [ds-layers] Every menu, sheet, dialog and popover opened on the new design system, phone and laptop, day and night: what looks off is fixed in the shared component
 
 ## Parked
 
