@@ -105,7 +105,7 @@ export function SongTable({
           },
           {
             id: 'played',
-            label: t('songs:sort.played'),
+            label: t('songs:sort.playedColumn'),
             width: 'w-40',
             sort: 'played',
             cell: (entry) => <SongPlayed entry={entry} />,

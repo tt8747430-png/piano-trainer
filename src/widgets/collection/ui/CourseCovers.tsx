@@ -52,7 +52,7 @@ function CourseCover({
     >
       <span
         className={cn(
-          'flex h-40 flex-col gap-2 overflow-hidden rounded-card px-4 py-3 text-ink picture-edge transition-colors duration-quick ease-out hover:duration-0 large-text:h-auto large-text:min-h-40',
+          'flex h-46 flex-col gap-2 overflow-hidden rounded-card px-4 py-3 text-ink picture-edge transition-colors duration-quick ease-out hover:duration-0 large-text:h-auto large-text:min-h-46',
           paint.full,
           paint.fullPress,
         )}

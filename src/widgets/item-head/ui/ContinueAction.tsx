@@ -87,7 +87,7 @@ export function ContinueAction() {
   )
   const className = cn(
     'group flex items-center gap-4 card p-4 transition-colors duration-quick hover:duration-0 ease-out hover:ring-input',
-    firstVisit && 'small-phone:flex-col small-phone:items-stretch',
+    firstVisit && 'max-sm:flex-col max-sm:items-stretch',
   )
   return (
     <section aria-labelledby={id}>

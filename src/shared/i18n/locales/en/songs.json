@@ -28,6 +28,7 @@
   "sort": {
     "label": "Sort by",
     "played": "Last played",
+    "playedColumn": "Last played",
     "title": "Title",
     "composer": "Composer",
     "added": "Added",
