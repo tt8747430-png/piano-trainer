@@ -3,7 +3,6 @@ import {
   ProgressionField,
   ChordFunctionLine,
   ChordFunctionTiles,
-  type FunctionChord,
   SongChordList,
   type DrawnChord,
 } from '@piano/ui/music'
@@ -14,11 +13,11 @@ const LINE = 'I vi IV V'
 const TYPED = { progression: LINE, musicKey: { tonic: note('C'), minor: false } }
 
 const SILENT: number | null = null
-const FUNCTIONS: readonly FunctionChord[] = [
+const FUNCTIONS = [
   { numeral: 'I', chord: 'C', role: { role: 'home' } },
   { numeral: 'IV', chord: 'F', role: { role: 'away' } },
   { numeral: 'V', chord: 'G', role: { role: 'tension' } },
-]
+] as const
 
 const SOUNDING = 'C'
 const SONG_CHORDS: readonly DrawnChord[] = [

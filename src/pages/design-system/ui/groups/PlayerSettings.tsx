@@ -1,5 +1,4 @@
-import { catalogPatterns } from '@/entities/pattern'
-import { arrangePiece, ownChoice, type ChartPiece } from '@/entities/piece'
+import { type ChartPiece } from '@/entities/piece'
 import { Volume2 } from 'lucide-react'
 import { type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,7 +17,7 @@ import {
 } from '@/widgets/player-setup'
 import { ScoreLayouts, PlayableScore } from '@/widgets/score-view'
 import { written } from '../../model/code-of'
-import { SONG } from '../../model/example-song'
+import { ENTRY, exampleOf, SONG } from '../../model/example-song'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
@@ -32,11 +31,10 @@ const DUET: ChartPiece = {
     { name: { en: 'Flute', ru: 'Флейта' }, notes: 'E5/2 G5/2 | G5/2 D5/2 | C5/2 E5/2 | E5/2 D5/2' },
   ],
 }
-const CAST = written(DUET, 'song')
+const { song: CAST, performance: PLAYED } = exampleOf(DUET)
 const LAID: Pick<Laid, 'layout' | 'beside'> = { layout: 'score', beside: undefined }
 const TABBED: typeof LAID & { open: readonly Laid['layout'][] } = { ...LAID, open: ['score'] }
 type Setup = ComponentProps<typeof AccompanimentSettings>
-const PLAYED = written(arrangePiece(DUET, ownChoice(DUET), catalogPatterns), 'performance')
 
 const FIGURES: Setup['figures'] = {
   pattern: 'r1',
@@ -46,7 +44,6 @@ const FIGURES: Setup['figures'] = {
   nearest: false,
 }
 const FIT: Setup['fit'] = { tune: true, key: true, simpleTime: true, methodCodes: true }
-const ENTRY = written(SONG, 'song')
 
 const BARS = [0, 4, 8, 12, 16]
 const AT_START = { current: 0, playing: false }
@@ -166,7 +163,8 @@ export function PlayerSettings() {
                       at={AT_START}
                     />
                   ),
-                  '(layout, laidOut) => <PlayableScore sheet={{ ...music, layout, laidOut }} at={at} />',
+                  (print) =>
+                    `(layout, laidOut) => (\n  <PlayableScore\n    sheet={{ title: ${print(t('words.song'))}, performance: ${print(PLAYED)}, layout, laidOut }}\n    at={${print(AT_START)}}\n  />\n)`,
                   PlayableScore,
                 )}
               />

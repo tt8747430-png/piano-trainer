@@ -60,24 +60,24 @@
       "lead": "Keys and chords."
     },
     "bars": {
-      "title": "Bars and panels",
-      "lead": "The actions of a page, and what stays beside the content."
+      "title": "Side panels",
+      "lead": "Panels that stand beside the score or float over it."
     },
     "pages": {
       "title": "Page parts",
-      "lead": "The heading of every page, the way back, and what shows when a page can’t open."
+      "lead": "The heading of every page with the way back, and the sections of a long one."
     },
     "docs": {
       "title": "Documentation",
       "lead": "What this design system is shown with."
     },
     "chords": {
-      "title": "Chords and hands",
-      "lead": "Chords by their place in the key, and the hands that play them."
+      "title": "Chords",
+      "lead": "Chords by their place in the key, and the chords of a song."
     },
     "pickers": {
       "title": "Music pickers",
-      "lead": "Choose a key, a note, a time signature, a clef or a tempo."
+      "lead": "Choose a key, a note, a time signature or a tempo."
     },
     "scores": {
       "title": "Scores",
@@ -85,7 +85,7 @@
     },
     "transport": {
       "title": "Playback",
-      "lead": "Play, loop, tempo and volume."
+      "lead": "The bar that plays the music, and the count-in."
     },
     "signs": {
       "title": "Music signs",
@@ -101,7 +101,7 @@
     },
     "songs": {
       "title": "Song blocks",
-      "lead": "A song’s cover, its music and its chords."
+      "lead": "A song’s music, its chords, and one chord up close."
     },
     "library": {
       "title": "Library and publishing",
@@ -143,7 +143,7 @@
     "Picker": "One option in view, the rest in a menu. An option that can’t be chosen stays in the menu and says why.",
     "Switch": "Turns a setting on or off at once.",
     "Checkbox": "Ticks one item, or agrees to something.",
-    "Slider": "Sets a value by ear or eye, where the exact number matters less.",
+    "Slider": "Sets a value by ear or eye. Where the exact number matters, it can also be typed.",
     "Stepper": "A number to change with two buttons or to type, or a short list of values to step through.",
     "NumberInput": "An exact number typed into a box, kept in steps between two limits. A comma or a point marks the decimals, and the unit stands after it.",
     "SearchBox": "Filters a list as you type. A list’s only filter stands beside it.",
@@ -174,7 +174,7 @@
     "ChordFunctionTiles": "Chords coloured by function: tonic, predominant or dominant. They play when pressed.",
     "ChordFunctionLine": "A line of chords coloured by function, only to be looked at: for a list or a preview.",
     "ProgressionField": "Type a progression in numerals or chord names.",
-    "MusicPicker": "Chooses a note, a key, several keys or a time signature on one ring, with the choice written on a staff in the middle.",
+    "MusicPicker": "Chooses a note, a key, several keys or a time signature: on a ring, with the choice written on a staff in the middle, or on tiles.",
     "TempoPicker": "Sets a tempo by typing, stepping or sliding. For a written tempo it also sets its words, its beat and a range.",
     "ScoreView": "Engraved music, drawn as it comes near the screen. It marks bars and notes and shows where the music is.",
     "ScorePaper": "What the music is printed on: pages on a desk that zooms, one long line, a phone’s page, or bare lines.",
@@ -197,7 +197,7 @@
     "SongPreview": "A song from the public library or a shared link, to read and hear before adding it.",
     "SongChartView": "A song as a grid of chords, as lyrics or as chord diagrams.",
     "ChordDetailsSheet": "One chord up close: its keys, its inversion and its sound.",
-    "SongTable": "Songs in a table, to sort by title, composer or date.",
+    "SongTable": "Songs in a table, to sort by title, by composer or by when they were last played.",
     "MoveSheet": "Moves songs and playlists to another place in the library.",
     "SharePlaylistSheet": "Shares a playlist with a group, to view or to edit.",
     "ReportDialog": "Reports a song in the public library.",
@@ -207,11 +207,11 @@
     "DraftStatus": "Whether a draft is saved.",
     "PlayerSettingsSheet": "The Player’s settings, page by page.",
     "ScoreViewSettings": "Chooses how a song is shown: notes, chords, lyrics or diagrams.",
-    "SoundSettings": "The volume of each part, and what is muted.",
+    "SoundSettings": "How the music sounds: the volume of each part, what is muted, the room and the concert pitch.",
     "ScoreLayoutRows": "Chooses the layout, and a second one to open beside it.",
     "ScoreLayouts": "The score in its layouts: in tabs, or two side by side.",
     "RichText": "A formatted text to read: headings, paragraphs, notes, chords and a takeaway.",
-    "LearningStepHeader": "One step of the learning path: what it is and where to practise it.",
+    "LearningStepHeader": "One step of the learning path: its level and name, a mark for learned and a way to check yourself.",
     "ProgressionPractice": "Ways to practise a progression through the keys.",
     "SaveProgressionSheet": "Names a progression and keeps it.",
     "TempoPopover": "Sets the tempo of a song, or changes it from one bar on.",
@@ -231,7 +231,7 @@
     "Badge": "A short word of state or kind: learned, up next, a tag, or a count with its icon.",
     "ItemTable": "A list as a table on a laptop: sorted by a column, ticked, each row with its actions.",
     "Listbox": "The list itself, on a page or in a sheet: arrow keys move through it, the chosen line has a tick, and a line that can’t be chosen says why. A long one can have search above it.",
-    "Shelf": "Covers side by side: scrolled sideways on a phone, in columns on a laptop when they all fit.",
+    "Shelf": "Covers side by side, scrolled sideways. On a laptop they can stand in columns instead.",
     "SearchWindow": "The one search window. Give it groups and it searches them by name, or a function that answers what is typed.",
     "FilterRow": "The filters of a list: what is on, how many items it hides, and how to clear it.",
     "MusicSign": "Any printed sign in the music font: a clef, a key, a time signature, a tuplet or a note. Beside them, the app’s own icons for what the common set doesn’t have.",

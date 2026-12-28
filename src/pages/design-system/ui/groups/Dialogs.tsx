@@ -1,4 +1,4 @@
-import { written } from '../../model/code-of'
+import { declaration, written } from '../../model/code-of'
 import { useTranslation } from 'react-i18next'
 import {
   Choice,
@@ -9,21 +9,21 @@ import {
   SearchBox,
   Sheet,
   PublishedVersionsDialog,
-  type VersionsFound,
   Field,
   Group,
   Button,
 } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
-const KEPT: VersionsFound = {
-  ok: true,
-  value: [
-    { version: '3', publishedAt: '12.12.2026' },
-    { version: '2', publishedAt: '04.11.2026' },
-  ],
-}
-const keptVersions = written(() => Promise.resolve(KEPT), '() => Promise.resolve(kept)')
+const KEPT = [
+  { version: '3', publishedAt: '2026-12-12T10:00:00Z' },
+  { version: '2', publishedAt: '2026-11-04T10:00:00Z' },
+]
+const keptVersions = written(
+  () => Promise.resolve({ ok: true as const, value: KEPT }),
+  '() => Promise.resolve({ ok: true as const, value: kept })',
+  declaration((print) => `const kept = ${print(KEPT)}`),
+)
 
 const LEVELS = ['easy', 'medium', 'hard'] as const
 const FIRST_LEVEL: (typeof LEVELS)[number] = 'easy'
@@ -36,6 +36,17 @@ export function Dialogs() {
       {t('words.open')}
     </Button>
   )
+  const naming = {
+    title: t('words.newPlaylist'),
+    label: t('words.title'),
+    action: t('words.create'),
+    save: written(() => null, '() => null'),
+  }
+  const deleting = {
+    title: t('words.deleteTitle'),
+    body: t('words.deleteBody'),
+    action: t('words.delete'),
+  }
   return (
     <>
       <Specimen name="Sheet">
@@ -182,14 +193,8 @@ export function Dialogs() {
           <Button
             tone="outline"
             onClick={written(
-              () =>
-                askName({
-                  title: t('words.newPlaylist'),
-                  label: t('words.title'),
-                  action: t('words.create'),
-                  save: () => null,
-                }),
-              `() => askName({ title: '${t('words.newPlaylist')}', label: '${t('words.title')}', action: '${t('words.create')}', save })`,
+              () => askName(naming),
+              (print) => `() => askName(${print(naming)})`,
               askName,
             )}
           >
@@ -200,13 +205,8 @@ export function Dialogs() {
           <Button
             tone="outline"
             onClick={written(
-              () =>
-                void confirm({
-                  title: t('words.deleteTitle'),
-                  body: t('words.deleteBody'),
-                  action: t('words.delete'),
-                }),
-              `() => confirm({ title: '${t('words.deleteTitle')}', body: '${t('words.deleteBody')}', action: '${t('words.delete')}' })`,
+              () => void confirm(deleting),
+              (print) => `() => confirm(${print(deleting)})`,
               confirm,
             )}
           >

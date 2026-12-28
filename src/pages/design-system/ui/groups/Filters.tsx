@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { FilterRow, filterOf } from '@piano/ui'
-import { written } from '../../model/code-of'
+import { FilterRow } from '@piano/ui'
 import { Live, Specimen } from '../Specimen'
+import { exampleFilter } from './example-filter'
 
 const LEVELS = ['easy', 'medium', 'hard'] as const
 const SORTS = ['title', 'composer'] as const
@@ -12,40 +12,27 @@ interface Found {
 }
 const FOUND: Found = { level: 'easy', sort: 'title' }
 
-const LEVEL_CODE =
-  "filterOf({ id: 'level', title: 'Level', value: level, any: 'any', options: levels, onChange: setLevel })"
-const SORT_CODE =
-  "filterOf({ id: 'sort', title: 'Sort by', value: sort, options: sorts, onChange: setSort })"
-
 export function Filters() {
   const { t } = useTranslation('design')
   const filtersOf = (now: Found, set: (next: Found) => void) => [
-    written(
-      filterOf({
-        id: 'level',
-        title: t('words.level'),
-        value: now.level,
-        any: ANY,
-        options: [
-          { value: ANY, label: t('words.anyLevel') },
-          ...LEVELS.map((value) => ({ value, label: t(`words.${value}`) })),
-        ],
-        onChange: (level) => set({ ...now, level }),
-      }),
-      LEVEL_CODE,
-      filterOf,
-    ),
-    written(
-      filterOf({
-        id: 'sort',
-        title: t('words.sort'),
-        value: now.sort,
-        options: SORTS.map((value) => ({ value, label: t(`sorts.${value}`) })),
-        onChange: (sort) => set({ ...now, sort }),
-      }),
-      SORT_CODE,
-      filterOf,
-    ),
+    exampleFilter({
+      id: 'level',
+      title: t('words.level'),
+      value: now.level,
+      any: ANY,
+      options: [
+        { value: ANY, label: t('words.anyLevel') },
+        ...LEVELS.map((value) => ({ value, label: t(`words.${value}`) })),
+      ],
+      onChange: (level) => set({ ...now, level }),
+    }),
+    exampleFilter({
+      id: 'sort',
+      title: t('words.sort'),
+      value: now.sort,
+      options: SORTS.map((value) => ({ value, label: t(`sorts.${value}`) })),
+      onChange: (sort) => set({ ...now, sort }),
+    }),
   ]
   return (
     <Specimen name="FilterRow">
