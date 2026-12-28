@@ -14,7 +14,6 @@ type ChoiceLook = 'segments' | 'chips' | 'tiles' | 'swatches' | 'rows'
 const MOST_SEGMENTS = 4
 
 interface ChoiceBase<V extends OptionValue> {
-  readonly look?: ChoiceLook
   readonly label: string
   readonly options: readonly Option<V>[]
   readonly disabled?: boolean
@@ -22,21 +21,31 @@ interface ChoiceBase<V extends OptionValue> {
   readonly field?: boolean
   readonly setting?: string
   readonly info?: ReactNode
-  readonly columns?: 2 | 3 | 4 | 6 | 7
+}
+
+interface TileLook<V extends OptionValue> {
+  readonly look: 'tiles'
+  readonly columns?: keyof typeof COLUMNS
   readonly tile?: (option: Option<V>, chosen: boolean) => ReactNode
 }
 
-interface OneChoice<V extends OptionValue> extends ChoiceBase<V> {
+interface PlainLook<Look extends ChoiceLook> {
+  readonly look?: Look
+  readonly columns?: undefined
+  readonly tile?: undefined
+}
+
+type OneChoice<V extends OptionValue> = ChoiceBase<V> & {
   readonly multiple?: false
   readonly value: V | null
   readonly onChange: (value: V) => void
-}
+} & (TileLook<V> | PlainLook<Exclude<ChoiceLook, 'tiles'>>)
 
-interface ManyChoice<V extends OptionValue> extends ChoiceBase<V> {
+type ManyChoice<V extends OptionValue> = ChoiceBase<V> & {
   readonly multiple: true
   readonly value: readonly V[]
   readonly onChange: (value: V[]) => void
-}
+} & (TileLook<V> | PlainLook<'chips'>)
 
 type ChoiceProps<V extends OptionValue> = OneChoice<V> | ManyChoice<V>
 
@@ -52,7 +61,7 @@ const ITEM: Record<ChoiceLook, string> = {
   segments:
     'inline-flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-inner px-3 py-1 text-center text-sm leading-tight font-medium whitespace-nowrap text-foreground reacts narrow-phone:px-1 data-checked:chosen-look',
   chips:
-    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-2 bg-card px-4 text-sm font-medium text-foreground line-in reacts aria-pressed:chosen-look data-checked:chosen-look data-[empty]:not-data-checked:opacity-45',
+    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-2 bg-card px-4 text-sm font-medium text-foreground line-in reacts aria-pressed:chosen-look data-checked:chosen-look data-[empty]:not-data-checked:not-aria-pressed:opacity-45',
   tiles:
     'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border reacts aria-checked:chosen-look aria-pressed:chosen-look',
   swatches:
@@ -88,12 +97,8 @@ function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   )
 }
 
-const lookOf = <V extends OptionValue>(props: ChoiceBase<V>, few: ChoiceLook): ChoiceLook =>
-  props.look ?? (props.options.length > MOST_SEGMENTS ? 'chips' : few)
-
-function drawnAsSign(look: ChoiceLook, option: Option<OptionValue>): boolean {
-  return look === 'segments' && option.face !== undefined
-}
+const lookOf = <V extends OptionValue>({ look, multiple, options }: ChoiceProps<V>): ChoiceLook =>
+  look ?? (multiple || options.length > MOST_SEGMENTS ? 'chips' : 'segments')
 
 function hoverText(option: Option<OptionValue>): string | undefined {
   if (option.reason !== undefined) return option.reason
@@ -103,118 +108,152 @@ function hoverText(option: Option<OptionValue>): string | undefined {
     : (option.detail ?? optionName(option) ?? option.label)
 }
 
+const BESIDE_ITS_WORDS = 'text-sm font-normal text-muted-foreground'
+
+const writesDetail = <V extends OptionValue>(
+  { tile }: ChoiceProps<V>,
+  look: ChoiceLook,
+  option: Option<V>,
+) => {
+  if (look === 'segments') return option.face === undefined
+  return look === 'rows' || (look === 'tiles' && !tile)
+}
+
 function Face<V extends OptionValue>({
   option,
   look,
   chosen,
-  id,
   tile,
+  children,
 }: {
   option: Option<V>
   look: ChoiceLook
   chosen: boolean
-  id: string
-  tile: ChoiceBase<V>['tile']
+  tile: ChoiceProps<V>['tile']
+  children: ReactNode
 }) {
-  if (tile) return tile(option, chosen)
-  const detail =
-    option.detail && !drawnAsSign(look, option) ? (
-      <span id={`${id}-detail`} className="text-sm font-normal text-muted-foreground">
-        {option.detail}
-      </span>
-    ) : null
-  const why = option.reason ? (
-    <span id={`${id}-why`} hidden>
-      {option.reason}
-    </span>
-  ) : null
-  if (look === 'chips')
+  if (tile)
     return (
       <>
-        {option.icon}
-        <span className="truncate">{option.face ?? option.label}</span>
-        {option.count === undefined ? null : (
-          <>
-            {' '}
-            <span className="font-medium text-muted-foreground tabular-nums">{option.count}</span>
-          </>
-        )}
-        {why}
+        {tile(option, chosen)}
+        {children}
       </>
     )
-  if (look === 'swatches')
-    return (
-      <>
-        <Check aria-hidden className="invisible group-data-checked/swatch:visible" />
-        {why}
-      </>
-    )
-  if (look === 'rows')
-    return (
-      <>
-        {option.icon === undefined ? null : (
-          <span aria-hidden className="flex shrink-0 [&_svg]:size-5">
-            {option.icon}
+  switch (look) {
+    case 'chips':
+      return (
+        <>
+          {option.icon}
+          <span className="truncate">{option.face ?? option.label}</span>
+          {option.count === undefined ? null : (
+            <>
+              {' '}
+              <span className="font-medium text-muted-foreground tabular-nums">{option.count}</span>
+            </>
+          )}
+          {children}
+        </>
+      )
+    case 'swatches':
+      return (
+        <>
+          <Check aria-hidden className="invisible group-data-checked/swatch:visible" />
+          {children}
+        </>
+      )
+    case 'rows':
+      return (
+        <>
+          {option.icon === undefined ? null : (
+            <span aria-hidden className="flex shrink-0 [&_svg]:size-5">
+              {option.icon}
+            </span>
+          )}
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-pretty">{option.face ?? option.label}</span>
+            {children}
           </span>
-        )}
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-pretty">{option.face ?? option.label}</span>
-          {detail}
-        </span>
-        {chosen ? (
-          <Check aria-hidden className="size-5.5 shrink-0 text-chosen-edge" strokeWidth={2.5} />
-        ) : null}
-        {why}
-      </>
-    )
-  return (
-    <>
-      {option.icon}
-      <span>{option.face ?? option.label}</span>
-      {detail}
-      {why}
-    </>
-  )
+          {chosen ? (
+            <Check aria-hidden className="size-5.5 shrink-0 text-chosen-edge" strokeWidth={2.5} />
+          ) : null}
+        </>
+      )
+    default:
+      return (
+        <>
+          {option.icon}
+          <span>{option.face ?? option.label}</span>
+          {children}
+        </>
+      )
+  }
 }
 
-function itemClass<V extends OptionValue>(props: ChoiceBase<V>, option: Option<V>): string {
-  const look = lookOf(props, 'segments')
+function itemClass<V extends OptionValue>(
+  { tile }: ChoiceProps<V>,
+  look: ChoiceLook,
+  option: Option<V>,
+): string {
   return cn(
     'cursor-default select-none focus-visible:-outline-offset-3 data-disabled:opacity-50',
     ITEM[look],
     look === 'chips' &&
       'large-text:h-auto large-text:min-h-11 large-text:py-1 large-text:text-start large-text:whitespace-normal large-text:[&>.truncate]:whitespace-normal',
     look === 'tiles' &&
-      !props.tile &&
+      !tile &&
       'flex min-h-11 flex-col items-center gap-2 p-2 text-center text-sm leading-tight font-medium text-pretty',
-    look === 'tiles' && !props.tile && option.icon === undefined && 'justify-center',
+    look === 'tiles' && !tile && option.icon === undefined && 'justify-center',
     look === 'swatches' && option.swatch,
-  )
-}
-
-function described(id: string, look: ChoiceLook, option: Option<OptionValue>): string | undefined {
-  const detail = option.detail && look !== 'chips' && !drawnAsSign(look, option)
-  return (
-    [option.reason ? `${id}-why` : undefined, detail ? `${id}-detail` : undefined]
-      .filter(Boolean)
-      .join(' ') || undefined
+    look === 'rows' &&
+      option.reason &&
+      'data-disabled:text-muted-foreground data-disabled:opacity-100',
   )
 }
 
 function itemName(look: ChoiceLook, option: Option<OptionValue>): string | undefined {
-  if (look === 'tiles' || look === 'swatches') return optionName(option) ?? option.label
+  if (look !== 'segments' && look !== 'chips') return optionName(option) ?? option.label
   return (
     optionName(option) ??
     ((option.detail || option.face) && look === 'segments' ? option.label : undefined)
   )
 }
 
-function groupClass<V extends OptionValue>(props: ChoiceBase<V>, flush: boolean): string {
-  const look = lookOf(props, 'segments')
+function itemOf<V extends OptionValue>(
+  props: ChoiceProps<V>,
+  option: Option<V>,
+  chosen: boolean,
+  id: string,
+) {
+  const look = lookOf(props)
+  const { detail, reason } = option
+  const said = [
+    { id: `${id}-why`, words: reason, written: look === 'rows' },
+    { id: `${id}-detail`, words: detail, written: writesDetail(props, look, option) },
+  ].filter(({ words }) => words)
+  return {
+    'aria-label': itemName(look, option),
+    'aria-describedby': said.map((each) => each.id).join(' ') || undefined,
+    title: hoverText(option),
+    'data-empty': option.count === 0 ? '' : undefined,
+    className: itemClass(props, look, option),
+    children: (
+      <Face option={option} look={look} chosen={chosen} tile={props.tile}>
+        {said.map(({ id: own, words, written }) => (
+          <span key={own} id={own} hidden={!written} className={BESIDE_ITS_WORDS}>
+            {words}
+          </span>
+        ))}
+      </Face>
+    ),
+  }
+}
+
+function groupClass<V extends OptionValue>(props: ChoiceProps<V>, flush: boolean): string {
+  const look = lookOf(props)
   return cn(
     GROUP[look],
     look === 'segments' && segmentedGrid(props.options),
-    look === 'tiles' && props.columns !== undefined && COLUMNS[props.columns],
+    props.columns !== undefined && COLUMNS[props.columns],
     look === 'rows' &&
       !flush &&
       'card overflow-hidden has-focus-visible:overflow-visible rows-line',
@@ -225,26 +264,7 @@ function groupClass<V extends OptionValue>(props: ChoiceBase<V>, flush: boolean)
 
 function OneOf<V extends OptionValue>(props: OneChoice<V>) {
   const id = useId()
-  const look = lookOf(props, 'segments')
   const flush = useRowSurface() !== 'page'
-  const radio = (option: Option<V>, index: number) => {
-    const chosen = option.value === props.value
-    const own = `${id}-${index}`
-    return (
-      <Radio.Root
-        key={String(option.value)}
-        value={option.value}
-        aria-label={itemName(look, option)}
-        aria-describedby={described(own, look, option)}
-        title={hoverText(option)}
-        disabled={option.reason !== undefined}
-        data-empty={option.count === 0 ? '' : undefined}
-        className={itemClass(props, option)}
-      >
-        <Face option={option} look={look} chosen={chosen} id={own} tile={props.tile} />
-      </Radio.Root>
-    )
-  }
   return (
     <RadioGroup
       aria-label={props.label}
@@ -257,34 +277,35 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
       }}
       className={groupClass(props, flush)}
     >
-      {props.options.map(radio)}
+      {props.options.map((option, index) => (
+        <Radio.Root
+          key={String(option.value)}
+          value={option.value}
+          disabled={option.reason !== undefined}
+          {...itemOf(props, option, option.value === props.value, `${id}-${index}`)}
+        />
+      ))}
     </RadioGroup>
   )
 }
 
 function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
   const id = useId()
-  const look = lookOf(props, 'chips')
   const flush = useRowSurface() !== 'page'
-  const disabled = props.disabled ?? false
   return (
     <div
       role="group"
       aria-label={props.label}
       data-setting={props.field ? undefined : props.setting}
-      className={cn(groupClass({ ...props, look }, flush), look === 'chips' && 'gap-y-2')}
+      className={groupClass(props, flush)}
     >
       {props.options.map((option, index) => {
-        const on = !disabled && props.value.includes(option.value)
-        const own = `${id}-${index}`
+        const on = props.value.includes(option.value)
         return (
           <ToolbarItem key={String(option.value)}>
             <Toggle
-              aria-label={itemName(look, option)}
-              aria-describedby={described(own, look, option)}
-              title={hoverText(option)}
               pressed={on}
-              disabled={disabled || option.reason !== undefined}
+              disabled={props.disabled === true || option.reason !== undefined}
               onPressedChange={(next) =>
                 props.onChange(
                   props.options
@@ -294,10 +315,8 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
                     .map((each) => each.value),
                 )
               }
-              className={itemClass({ ...props, look }, option)}
-            >
-              <Face option={option} look={look} chosen={on} id={own} tile={props.tile} />
-            </Toggle>
+              {...itemOf(props, option, on, `${id}-${index}`)}
+            />
           </ToolbarItem>
         )
       })}
@@ -317,11 +336,7 @@ export function Choice<V extends OptionValue>(props: ChoiceProps<V>) {
       label={props.label}
       info={props.info}
       setting={props.setting}
-      className={
-        inRows && lookOf(props, props.multiple ? 'chips' : 'segments') === 'segments'
-          ? BESIDE_WHERE_IT_FITS
-          : ''
-      }
+      className={inRows && lookOf(props) === 'segments' ? BESIDE_WHERE_IT_FITS : ''}
     >
       {choice}
     </Field>

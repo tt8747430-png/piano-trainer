@@ -23,6 +23,7 @@ import {
   confirm,
   Group,
   Dialog,
+  Listbox,
   Picker,
   Stepper,
   Checkbox,
@@ -260,8 +261,8 @@ const CASES: readonly Case[] = [
     ui: (
       <Chosen>
         {(value, set) => (
-          <Picker
-            look="open"
+          <Listbox
+            searched
             label="Key"
             groups={[
               { label: 'Sharps', options: KEYS.slice(0, 3) },

@@ -34,7 +34,7 @@ export function ChordName({
   const spell = useNoteSpelling()
   const root = noteFromParam(chord.root)
   const parts = partsFromParams(chord)
-  const suffix = (each: ChordQuality) => printedSymbol(qualitySuffix(each))
+  const suffix = printedSymbol(qualitySuffix(quality ?? 'maj'))
   const inverts =
     voicingTakesInversion(chord.voicing) &&
     !(chord.voicing === 'close' && takesTwoHands(tones.length))
@@ -62,9 +62,9 @@ export function ChordName({
         label={t('practice:chords.builder.chord')}
         value={quality ?? 'maj'}
         groups={types}
-        face={(each) =>
-          qualitySuffix(each) ? (
-            suffix(each)
+        face={
+          suffix ? (
+            suffix
           ) : (
             <span className="text-[0.5em] text-muted-foreground">
               {t('practice:chords.builder.major')}
@@ -88,13 +88,13 @@ export function ChordName({
                     note: spell(bass(inversion)),
                   }),
           }))}
-          face={(inversion) =>
-            inversion === 0 ? (
+          face={
+            chord.inversion === 0 ? (
               <span className="text-base text-muted-foreground">
                 {t('practice:chords.inTheBass.root')}
               </span>
             ) : (
-              `/${printedNote(bass(inversion))}`
+              `/${printedNote(bass(chord.inversion))}`
             )
           }
           onChange={(inversion) => onChange({ inversion })}

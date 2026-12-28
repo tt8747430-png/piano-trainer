@@ -69,18 +69,14 @@ function Framed({
   children: (close: () => void, fills: boolean) => ReactNode
 }) {
   if (look === 'open') return children(() => undefined, true)
+  const own = look === 'row' ? <Row as="select" title={label} value={face} /> : trigger
   return (
     <Picker
       label={label}
-      face={face}
-      look={look === 'row' ? 'field' : look}
       align={look === 'row' ? 'end' : 'start'}
-      {...(look === 'row'
-        ? { trigger: <Row as="select" title={label} value={face} /> }
-        : trigger
-          ? { trigger }
-          : {})}
-      {...(className ? { className } : {})}
+      {...(own
+        ? { trigger: own }
+        : { face, ...(look === 'row' ? {} : { look }), ...(className ? { className } : {}) })}
     >
       {({ close }) => children(close, false)}
     </Picker>

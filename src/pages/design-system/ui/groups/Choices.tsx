@@ -24,12 +24,11 @@ export function Choices() {
             <Choice label={t('words.hands')} options={hands} value={value} onChange={set} />
           )}
         </Live>
-        {(['segments', 'chips', 'tiles', 'rows'] as const).map((look) => (
+        {(['segments', 'chips', 'rows'] as const).map((look) => (
           <Live key={look} start={FIRST} wide title={t(`looks.${look}`)}>
             {(value, set) => (
               <Choice
                 look={look}
-                columns={look === 'tiles' ? 3 : undefined}
                 label={t('words.hands')}
                 options={hands}
                 value={value}
@@ -38,6 +37,18 @@ export function Choices() {
             )}
           </Live>
         ))}
+        <Live start={FIRST} wide title={t('looks.tiles')}>
+          {(value, set) => (
+            <Choice
+              look="tiles"
+              columns={3}
+              label={t('words.hands')}
+              options={hands}
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
         <Live start={BOTH} wide title={t('shows.several')}>
           {(value, set) => (
             <Choice
@@ -108,17 +119,6 @@ export function Choices() {
             )}
           </Live>
         ))}
-        <Live start={FIRST} wide title={t('looks.list')}>
-          {(value, set) => (
-            <Picker
-              look="open"
-              label={t('words.hands')}
-              options={hands}
-              value={value}
-              onChange={set}
-            />
-          )}
-        </Live>
         <Live start={FIRST} title={t('shows.inGroups')}>
           {(value, set) => (
             <Picker

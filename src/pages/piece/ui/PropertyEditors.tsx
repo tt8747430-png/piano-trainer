@@ -2,7 +2,7 @@ import { Plus, Tag, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAG_MAX, tagOf } from '@/entities/library'
-import { Button, Picker, Row, Field, useSheetDraft } from '@piano/ui'
+import { Button, Listbox, Row, Field, useSheetDraft } from '@piano/ui'
 
 export function TextEditor({
   label,
@@ -72,8 +72,8 @@ export function ChoiceEditor<V extends string>({
 }) {
   const { close } = useSheetDraft()
   return (
-    <Picker
-      look="open"
+    <Listbox
+      searched
       label={label}
       value={value}
       options={choices.map((choice) => ({

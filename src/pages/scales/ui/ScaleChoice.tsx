@@ -47,7 +47,7 @@ export function ScaleChoice({
             label: nameScale(kind),
           })),
         }))}
-        face={(kind) => nameScaleAfterRoot(kind)}
+        face={nameScaleAfterRoot(scale.kind)}
         onChange={(kind) => onChange({ kind })}
         className={size}
       />

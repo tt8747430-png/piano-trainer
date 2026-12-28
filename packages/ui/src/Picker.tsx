@@ -1,82 +1,68 @@
 import { ChevronsUpDown } from 'lucide-react'
 import { useId, useState, type ReactElement, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useHeldWhile } from './lib/use-held-while'
 import { cn } from './lib/cn'
 import { elementIn } from './lib/elements'
-import { matchesQuery } from './lib/fold-text'
 import { useMediaQuery } from './lib/use-media-query'
 import { Listbox } from './Listbox'
-import { optionName, type Option, type OptionValue } from './option'
+import { optionName, optionsIn, type Option, type OptionSet, type OptionValue } from './option'
 import { PICKER_START_HOOK, type PickerStart } from './picker-start'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
-import { SearchBox } from './SearchBox'
 import { Sheet } from './Sheet'
 
 const SHEET_WIDTH = '(max-width: 29.99rem)'
 
 type PickerLook = 'field' | 'bare' | 'quiet' | 'title'
 
-const SEARCHED_FROM = 24
-
 interface PickerPanel {
   close(): void
   start: PickerStart
 }
 
-interface PickerGroup<V extends OptionValue> {
-  readonly label?: string
-  readonly options: readonly Option<V>[]
+interface PickerFrame {
+  readonly label: string
+  readonly align?: 'start' | 'end'
 }
 
-interface PickerBase {
-  readonly label: string
+interface GivenTrigger {
+  readonly trigger: ReactElement
+  readonly look?: undefined
+  readonly disabled?: undefined
+  readonly className?: undefined
+  readonly face?: undefined
+}
+
+interface OwnTrigger {
+  readonly trigger?: undefined
   readonly look?: PickerLook
-  readonly trigger?: ReactElement
   readonly disabled?: boolean
-  readonly align?: 'start' | 'end'
   readonly className?: string
 }
 
-interface PanelPicker extends PickerBase {
-  readonly face: string
+type PanelPicker = {
   readonly children: (panel: PickerPanel) => ReactNode
-  readonly multiple?: never
-  readonly value?: never
-  readonly onChange?: never
-}
+  readonly multiple?: undefined
+  readonly value?: undefined
+  readonly onChange?: undefined
+  readonly options?: undefined
+  readonly groups?: undefined
+} & (GivenTrigger | (OwnTrigger & { readonly face: string }))
 
-interface ListBase<V extends OptionValue> extends PickerBase {
-  readonly options?: readonly Option<V>[]
-  readonly groups?: readonly PickerGroup<V>[]
-  readonly children?: never
-}
-
-interface OnePicker<V extends OptionValue> extends ListBase<V> {
+type OnePicker<V extends OptionValue> = OptionSet<V> & {
+  readonly children?: undefined
   readonly multiple?: false
   readonly value: V
   readonly onChange: (value: V) => void
-  readonly face?: (value: V) => ReactNode
-}
+} & (GivenTrigger | (OwnTrigger & { readonly face?: ReactNode }))
 
-interface ManyPicker<V extends OptionValue> extends ListBase<V> {
+type ManyPicker<V extends OptionValue> = OptionSet<V> & {
+  readonly children?: undefined
   readonly multiple: true
   readonly value: readonly V[]
   readonly onChange: (value: V[]) => void
-}
+} & (GivenTrigger | (OwnTrigger & { readonly face?: undefined }))
 
-interface OpenList<V extends OptionValue> {
-  readonly look: 'open'
-  readonly label: string
-  readonly value: V | null
-  readonly onChange: (value: V) => void
-  readonly options?: readonly Option<V>[]
-  readonly groups?: readonly PickerGroup<V>[]
-  readonly multiple?: never
-  readonly children?: never
-}
-
-type PickerProps<V extends OptionValue> = PanelPicker | OnePicker<V> | ManyPicker<V> | OpenList<V>
+type PickerProps<V extends OptionValue> = PickerFrame & (PanelPicker | OnePicker<V> | ManyPicker<V>)
 
 const TRIGGER: Record<PickerLook, string> = {
   field:
@@ -97,10 +83,6 @@ const VALUE: Record<PickerLook, string> = {
   quiet: 'text-end font-normal large-text:text-left large-text:whitespace-normal',
   title: 'font-semibold',
 }
-
-const groupsOf = <V extends OptionValue>(
-  props: Pick<ListBase<V>, 'groups' | 'options'>,
-): readonly PickerGroup<V>[] => props.groups ?? [{ options: props.options ?? [] }]
 
 function TitleChevrons() {
   return (
@@ -132,7 +114,11 @@ function Shell({
   spoken,
   longest,
   children,
-}: PickerBase & {
+}: PickerFrame & {
+  look?: PickerLook | undefined
+  trigger?: ReactElement | undefined
+  disabled?: boolean | undefined
+  className?: string | undefined
   face: ReactNode
   spoken: string
   longest?: string
@@ -233,169 +219,48 @@ function Shell({
 const longestOf = <V extends OptionValue>(options: readonly Option<V>[]) =>
   options.reduce((longest, { label }) => (label.length > longest.length ? label : longest), '')
 
-const LONGEST_SYMBOL = 10
-const SYMBOL_WIDTH = 0.85
-
-const symbolColumn = <V extends OptionValue>(groups: readonly PickerGroup<V>[]) => {
-  const longest = Math.max(
-    0,
-    ...groups.flatMap(({ options }) => options.map((o) => (o.detail ? o.label.length : 0))),
-  )
-  return longest <= LONGEST_SYMBOL ? longest : 0
-}
-
-function OptionFace<V extends OptionValue>({
-  option,
-  column,
-}: {
-  option: Option<V>
-  column: number
-}) {
-  return (
-    <span className="flex min-w-0 items-center gap-2 large-text:flex-wrap large-text:gap-y-0">
-      {option.icon}
-      <span
-        className={cn(
-          'min-w-0 wrap-break-word large-text:hyphens-long-words',
-          option.detail && column > 0 && 'shrink-0 large-text:shrink',
-        )}
-        style={option.detail && column > 0 ? { minWidth: `${column * SYMBOL_WIDTH}ch` } : undefined}
-      >
-        {option.label}
-      </span>
-      {option.detail ? (
-        <span className="min-w-0 leading-snug wrap-break-word text-muted-foreground">
-          {option.detail}
-        </span>
-      ) : null}
-    </span>
-  )
-}
-
-function PickerList<V extends OptionValue>({
-  label,
-  groups,
-  chosen,
-  multiple = false,
-  onChoose,
-}: {
-  label: string
-  groups: readonly PickerGroup<V>[]
-  chosen: (value: V) => boolean
-  multiple?: boolean
-  onChoose: (value: V) => void
-}) {
-  const column = symbolColumn(groups)
-  return (
-    <Listbox
-      label={label}
-      multiple={multiple}
-      groups={groups
-        .filter((group) => group.options.length > 0)
-        .map((group) => ({
-          ...(group.label ? { label: group.label } : {}),
-          options: group.options.map((option) => ({
-            key: String(option.value),
-            selected: chosen(option.value),
-            ...(option.reason === undefined ? {} : { disabled: true }),
-            name: optionName(option),
-            content: <OptionFace option={option} column={column} />,
-            onChoose: () => onChoose(option.value),
-          })),
-        }))}
-    />
-  )
-}
-
-function OptionsInPlace<V extends OptionValue>(props: OpenList<V>) {
-  const { t } = useTranslation('common')
-  const [query, setQuery] = useState('')
-  const groups = groupsOf(props)
-  const searched = groups.flatMap((group) => group.options).length >= SEARCHED_FROM
-  const found = groups.map((group) => ({
-    ...group,
-    options: group.options.filter(({ label, title = '', detail = '' }) =>
-      matchesQuery([label, title, detail], query),
-    ),
-  }))
-  const list = (
-    <PickerList
-      label={props.label}
-      groups={searched ? found : groups}
-      chosen={(each) => each === props.value}
-      onChoose={props.onChange}
-    />
-  )
-  if (!searched) return list
-  return (
-    <div className="flex flex-col gap-3">
-      <SearchBox label={t('nav.search')} value={query} onChange={setQuery} />
-      {found.every((group) => group.options.length === 0) ? (
-        <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
-          {t('picker.none', { query: query.trim() })}
-        </p>
-      ) : (
-        list
-      )}
-    </div>
-  )
-}
+const listOf = <V extends OptionValue>({ groups, options }: OptionSet<V>): OptionSet<V> =>
+  groups ? { groups } : { options }
 
 export function Picker<V extends OptionValue>(props: PickerProps<V>) {
-  if (props.look === 'open') return <OptionsInPlace {...props} />
-  if (props.children) return <Shell {...props} spoken={props.face} />
-  const groups = groupsOf(props)
-  const all = groups.flatMap((group) => group.options)
-  const shown = groups.map((group) => ({
-    ...group,
-    options: group.options.filter((option) => option.reason === undefined),
-  }))
+  if (props.children) return <Shell {...props} face={props.face ?? ''} spoken={props.face ?? ''} />
+  const all = optionsIn(props)
   if (props.multiple) {
-    const { value, onChange } = props
-    const picked = all.filter((option) => value.includes(option.value))
-    const said = picked.map((option) => option.short ?? option.label).join(', ')
+    const { label, value, onChange } = props
+    const said = all
+      .filter((option) => value.includes(option.value))
+      .map((option) => option.short ?? option.label)
+      .join(', ')
     return (
       <Shell {...props} longest="" face={said} spoken={said}>
         {({ start }) => (
           <div {...start}>
-            <PickerList
-              multiple
-              label={props.label}
-              groups={shown}
-              chosen={(each) => value.includes(each)}
-              onChoose={(next) =>
-                onChange(
-                  all
-                    .map((option) => option.value)
-                    .filter((each) => value.includes(each) !== (each === next)),
-                )
-              }
-            />
+            <Listbox multiple label={label} value={value} onChange={onChange} {...listOf(props)} />
           </div>
         )}
       </Shell>
     )
   }
-  const { value, onChange, face } = props
+  const { label, value, onChange, face } = props
   const current = all.find((option) => option.value === value)
-  const label = current?.label ?? String(value)
+  const words = current?.label ?? String(value)
   return (
     <Shell
       {...props}
       longest={longestOf(all)}
-      face={face ? face(value) : label}
-      spoken={(current && optionName(current)) ?? label}
+      face={face ?? words}
+      spoken={(current && optionName(current)) ?? words}
     >
       {({ close, start }) => (
         <div {...start}>
-          <PickerList
-            label={props.label}
-            groups={shown}
-            chosen={(each) => each === value}
-            onChoose={(next) => {
+          <Listbox
+            label={label}
+            value={value}
+            onChange={(next) => {
               close()
               if (next !== value) onChange(next)
             }}
+            {...listOf(props)}
           />
         </div>
       )}

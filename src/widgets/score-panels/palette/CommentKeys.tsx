@@ -129,32 +129,31 @@ export function CommentKeys() {
       {!inRecent && ordered.length > 0 && (
         <Listbox
           label={t('comments.list')}
-          groups={[
-            {
-              options: ordered.map((comment) => ({
-                key: comment.id,
-                selected: comment.id === current?.id,
-                onChoose: () => {
-                  choose(comment.id)
-                  actions.dispatch({
-                    type: 'place',
-                    tick: comment.at,
-                    layer: staffLayer(comment.staff),
-                  })
-                },
-                content: (
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-sm text-muted-foreground">
-                      {where(comment)}
-                      {comment.replies.length > 0 &&
-                        ` · ${t('comments.replies', { count: comment.replies.length })}`}
-                    </span>
-                    <span className="line-clamp-2 text-sm">{comment.text}</span>
-                  </span>
-                ),
-              })),
-            },
-          ]}
+          value={current?.id ?? null}
+          onChange={(id) => {
+            const comment = ordered.find((each) => each.id === id)
+            if (!comment) return
+            choose(id)
+            actions.dispatch({
+              type: 'place',
+              tick: comment.at,
+              layer: staffLayer(comment.staff),
+            })
+          }}
+          options={ordered.map((comment) => ({
+            value: comment.id,
+            label: comment.text,
+            face: (
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-sm text-muted-foreground">
+                  {where(comment)}
+                  {comment.replies.length > 0 &&
+                    ` · ${t('comments.replies', { count: comment.replies.length })}`}
+                </span>
+                <span className="line-clamp-2 text-sm">{comment.text}</span>
+              </span>
+            ),
+          }))}
         />
       )}
     </>

@@ -210,18 +210,22 @@ export function StyleRows({
   return (
     <Listbox
       label={t('chordPlayer.style')}
+      value={value}
+      onChange={(id) => {
+        const style = book.families
+          .flatMap(({ styles }) => styles)
+          .find((each) => each.id === id && id !== value)
+        if (style) onChoose(style)
+      }}
       groups={book.families.flatMap(({ name, styles }) =>
         byShelf(styles).map((run) => ({
           label: [localText(name, locale), run.shelf ? shelfName({ shelf: run.shelf }) : '']
             .filter(Boolean)
             .join(' · '),
           options: run.styles.map((style) => ({
-            key: style.id,
-            selected: style.id === value,
-            content: <StyleLine name={localText(style.name, locale)} feel={feel(style)} />,
-            onChoose: () => {
-              if (style.id !== value) onChoose(style)
-            },
+            value: style.id,
+            label: localText(style.name, locale),
+            face: <StyleLine name={localText(style.name, locale)} feel={feel(style)} />,
           })),
         })),
       )}

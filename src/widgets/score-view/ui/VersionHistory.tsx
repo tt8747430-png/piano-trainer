@@ -111,32 +111,29 @@ export function VersionHistory({
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
               <Listbox
                 label={t('history.moments')}
-                groups={[
-                  {
-                    options: moments.map((moment, place) => ({
-                      key: `${moment.at}`,
-                      selected: moment === chosen,
-                      onChoose: () => setChosenAt(moment.at),
-                      content: (
-                        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                          <span className="flex items-baseline gap-2">
-                            <span className="flex-1 text-sm font-semibold">{said(moment.at)}</span>
-                            {place === 0 ? (
-                              <span className="text-sm text-muted-foreground">
-                                {t('history.current')}
-                              </span>
-                            ) : null}
+                value={chosen?.at ?? null}
+                onChange={setChosenAt}
+                options={moments.map((moment, place) => ({
+                  value: moment.at,
+                  label: said(moment.at),
+                  face: (
+                    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <span className="flex items-baseline gap-2">
+                        <span className="flex-1 text-sm font-semibold">{said(moment.at)}</span>
+                        {place === 0 ? (
+                          <span className="text-sm text-muted-foreground">
+                            {t('history.current')}
                           </span>
-                          <span className="flex flex-wrap gap-1">
-                            {changes(moment).map((change) => (
-                              <Badge key={change}>{change}</Badge>
-                            ))}
-                          </span>
-                        </span>
-                      ),
-                    })),
-                  },
-                ]}
+                        ) : null}
+                      </span>
+                      <span className="flex flex-wrap gap-1">
+                        {changes(moment).map((change) => (
+                          <Badge key={change}>{change}</Badge>
+                        ))}
+                      </span>
+                    </span>
+                  ),
+                }))}
               />
             </div>
             {!laptop && restore ? (
