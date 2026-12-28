@@ -1,4 +1,4 @@
-import { Copy, Music, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Copy, Music, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu, ActionSearch, Button, SearchWindow } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
@@ -27,7 +27,12 @@ export function Menus() {
           <ActionMenu actions={actions} />
         </Show>
         <Show title={t('words.add')}>
-          <ActionMenu button="create" label={t('words.add')} actions={actions.slice(0, 2)} />
+          <ActionMenu
+            shows="label"
+            icon={Plus}
+            label={t('words.add')}
+            actions={actions.slice(0, 2)}
+          />
         </Show>
         <Show title={t('shows.ownButton')}>
           <ActionMenu

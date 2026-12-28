@@ -3,7 +3,7 @@ import { Download, NotebookPen, Trash2 } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Take } from '@/entities/take'
-import { ActionMenu, PlayButton, sayUndo, Row } from '@piano/ui'
+import { ButtonPlaceContext, ActionMenu, PlayButton, sayUndo, Row } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { useTakeDetail, useTakeTitle } from './use-take-title'
@@ -79,38 +79,39 @@ export function TakeRow({
           }
         />
       </div>
-      <ActionMenu
-        label={t('recorder.more')}
-        actions={[
-          ...(onPick
-            ? []
-            : [
-                {
-                  key: 'write',
-                  label: t('review.open'),
-                  icon: NotebookPen,
-                  onSelect: () => takes.show({ kind: 'write', id: take.id }),
-                },
-              ]),
-          {
-            key: 'download',
-            label: t('recorder.download'),
-            icon: Download,
-            onSelect: () => takes.download(take),
-          },
-          {
-            key: 'delete',
-            label: t('recorder.delete'),
-            icon: Trash2,
-            destructive: true,
-            onSelect: () => {
-              const undo = takes.remove(take.id)
-              sayUndo(t('recorder.deleted'), undo)
+      <ButtonPlaceContext value="row">
+        <ActionMenu
+          label={t('recorder.more')}
+          actions={[
+            ...(onPick
+              ? []
+              : [
+                  {
+                    key: 'write',
+                    label: t('review.open'),
+                    icon: NotebookPen,
+                    onSelect: () => takes.show({ kind: 'write', id: take.id }),
+                  },
+                ]),
+            {
+              key: 'download',
+              label: t('recorder.download'),
+              icon: Download,
+              onSelect: () => takes.download(take),
             },
-          },
-        ]}
-        on="row"
-      />
+            {
+              key: 'delete',
+              label: t('recorder.delete'),
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => {
+                const undo = takes.remove(take.id)
+                sayUndo(t('recorder.deleted'), undo)
+              },
+            },
+          ]}
+        />
+      </ButtonPlaceContext>
     </li>
   )
 }

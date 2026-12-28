@@ -134,7 +134,6 @@ export function LibrarySheet({
                             onSelect: () => remove(sheet),
                           },
                         ]}
-                        on="row"
                       />
                     }
                   />

@@ -85,7 +85,7 @@ export function Tools() {
           <Toolbar at="selection" label={t('words.actions')}>
             <Button icon={FolderPlus}>{t('words.add')}</Button>
             <Button icon={Download}>{t('words.download')}</Button>
-            <Button tone="destructive" icon={Trash2}>
+            <Button tone="destructive-ghost" icon={Trash2}>
               {t('words.delete')}
             </Button>
           </Toolbar>

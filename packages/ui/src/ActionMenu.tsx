@@ -1,4 +1,4 @@
-import { ChevronDown, Ellipsis, Plus, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Ellipsis, type LucideIcon } from 'lucide-react'
 import {
   Fragment,
   useState,
@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { Button } from './Button'
+import type { ButtonTone } from './button-look'
 import { ButtonPlaceContext } from './button-place'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { MenuSide } from './menu-side'
@@ -72,19 +73,23 @@ const ITEM = '[&_svg:not([class*=size-])]:size-5'
 
 interface MenuOptions {
   actions: readonly MenuItem[]
-  on?: 'bar' | 'row' | 'page'
   align?: 'start' | 'end'
   wide?: boolean
   releases?: boolean
-  className?: string
   ref?: Ref<HTMLButtonElement>
+}
+
+interface OwnButton {
+  button?: undefined
+  icon?: LucideIcon
+  tone?: ButtonTone
+  className?: string
 }
 
 type ActionMenuProps = MenuOptions &
   (
-    | { button?: undefined; label?: string }
-    | { button: 'more'; label?: string }
-    | { button: 'create'; label: string }
+    | (OwnButton & { shows?: 'icon'; label?: string })
+    | (OwnButton & { shows: 'label'; label: string })
     | { button: ReactElement; label: string }
   )
 
@@ -97,64 +102,55 @@ const onlyAction = (actions: readonly MenuItem[]): MenuAction | undefined => {
 
 export function ActionMenu(menu: ActionMenuProps) {
   if (shownOf(menu.actions).length === 0) return null
-  if (menu.button === undefined || menu.button === 'more') return <MoreActions {...menu} />
-  if (menu.button === 'create') return <CreateActions {...menu} />
-  return <MenuFrom {...menu} button={menu.button} />
+  if (menu.button) return <MenuFrom {...menu} />
+  return menu.shows === 'label' ? <LabelMenu {...menu} /> : <IconMenu {...menu} />
 }
 
-function MoreActions({ label, on, className, ...menu }: MenuOptions & { label?: string }) {
+function IconMenu({
+  label,
+  icon = Ellipsis,
+  tone,
+  className,
+  ...menu
+}: MenuOptions & OwnButton & { label?: string }) {
   const { t } = useTranslation('common')
   const rowFocus = useRowFocus()
-  const place = use(ButtonPlaceContext)
-  const inRow = on === 'row' || place === 'row'
+  const inRow = use(ButtonPlaceContext) === 'row'
   const name = label ?? t('more')
   const only = onlyAction(menu.actions)
-  const kept = inRow ? rowFocus : {}
+  const look = { tone, className, ...(inRow ? rowFocus : {}) }
+  if (only?.icon)
+    return <Button {...look} label={only.label} icon={only.icon} onClick={only.onSelect} />
   return (
-    <ButtonPlaceContext value={inRow ? 'row' : place}>
-      {only?.icon ? (
-        <Button
-          {...kept}
-          label={only.label}
-          icon={only.icon}
-          onClick={only.onSelect}
-          className={className}
-        />
-      ) : (
-        <MenuFrom
-          align="end"
-          {...menu}
-          label={name}
-          button={<Button {...kept} label={name} icon={Ellipsis} className={className} />}
-        />
-      )}
-    </ButtonPlaceContext>
+    <MenuFrom
+      align="end"
+      {...menu}
+      label={name}
+      button={<Button {...look} label={name} icon={icon} />}
+    />
   )
 }
 
-function CreateActions({
+function LabelMenu({
   label,
-  on = 'page',
+  icon,
+  tone,
   className,
   ...menu
-}: MenuOptions & { label: string }) {
+}: MenuOptions & OwnButton & { label: string }) {
   const laptop = useMediaQuery(LAPTOP)
   const only = onlyAction(menu.actions)
   const name = only?.label ?? label
-  const press = only ? { onClick: only.onSelect } : {}
-  const button = laptop ? (
-    <Button
-      tone={on === 'page' ? 'primary' : 'outline'}
-      icon={only?.icon ?? Plus}
-      className={className}
-      {...press}
-    >
-      {name}
-      {only ? null : <ChevronDown aria-hidden />}
-    </Button>
-  ) : (
-    <Button label={name} icon={Plus} className={className} {...press} />
-  )
+  const look = { tone, className, ...(only ? { onClick: only.onSelect } : {}) }
+  const button =
+    laptop || !icon ? (
+      <Button {...look} icon={icon}>
+        {name}
+        {only ? null : <ChevronDown aria-hidden />}
+      </Button>
+    ) : (
+      <Button {...look} label={name} icon={icon} />
+    )
   return only ? button : <MenuFrom align="end" {...menu} label={name} button={button} />
 }
 
@@ -174,7 +170,7 @@ function MenuFrom({
   wide = false,
   releases = false,
   ref,
-}: Omit<MenuOptions, 'on' | 'className'> & { label: string; button: ReactElement }) {
+}: MenuOptions & { label: string; button: ReactElement }) {
   const [open, setOpen] = useState(false)
   const shown = shownOf(actions)
   const kept = shown.filter((action) => !('destructive' in action && action.destructive))

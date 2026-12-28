@@ -56,7 +56,6 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
               />
             ) : null}
             <ActionMenu
-              on="row"
               label={t('library.moreOf', { name: item.name })}
               actions={menuOf(item.actions)}
               className="pointer-coarse:hidden"

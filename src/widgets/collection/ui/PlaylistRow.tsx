@@ -35,7 +35,6 @@ export function PlaylistRow({
         swipe={{ leading: swipeOf(actions, leading), trailing: swipeOf(actions, trailing) }}
         controls={
           <ActionMenu
-            on="row"
             label={t('library.moreOf', { name: face.title })}
             actions={menuOf(actions)}
             className="pointer-coarse:hidden"

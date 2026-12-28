@@ -12,7 +12,7 @@ import {
 import { useListFormat } from '@piano/ui/lib'
 import type { Group as AdminGroup, AdminAccount } from '@/shared/api/admin'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Users } from 'lucide-react'
+import { Plus, Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FeatureSwitch, Group as LearnerGroup } from '@/shared/api/admin'
@@ -74,7 +74,8 @@ export function GroupsTab() {
         loaded.kind === 'ready' && loaded.value.groups.length > 0 ? (
           <ActionMenu
             label={t('groups.new')}
-            button="create"
+            shows="label"
+            icon={Plus}
             actions={[{ key: 'new', label: t('groups.new'), onSelect: create }]}
           />
         ) : null
@@ -204,7 +205,6 @@ export function AdminGroupPage({ id }: { id: string }) {
                               void admin.setMember(group.id, account.id, false).then(after),
                           },
                         ]}
-                        on="row"
                       />
                     }
                   />

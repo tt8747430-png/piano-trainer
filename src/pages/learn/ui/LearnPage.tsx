@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { PAGE_TILES } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -26,7 +27,13 @@ export function LearnPage() {
         tools={
           <>
             <PhoneSearchButton />
-            <ActionMenu label={t('personal.new')} button="create" actions={newActions} on="bar" />
+            <ActionMenu
+              label={t('personal.new')}
+              shows="label"
+              icon={Plus}
+              actions={newActions}
+              tone="outline"
+            />
           </>
         }
       />

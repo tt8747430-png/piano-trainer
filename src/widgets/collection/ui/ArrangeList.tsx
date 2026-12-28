@@ -23,7 +23,7 @@ import {
 import { type LibraryItem, libraryFoldId, type LibraryKind } from '@/features/manage-items'
 import { elementIn, REDUCED_MOTION, useDragSensors, useMediaQuery } from '@piano/ui/lib'
 import { DROP_ANIMATION, useStaysPut } from '@/shared/lib'
-import { Group, placeIn, useDragWords } from '@piano/ui'
+import { ButtonPlaceContext, Group, placeIn, useDragWords } from '@piano/ui'
 import {
   arrangeDrop,
   arrangeLandsOn,
@@ -120,7 +120,11 @@ export function ArrangeList({
         name={place.name}
         mark={place.hidden ? t('library.edit.hiddenPlace') : undefined}
         count={rows.length}
-        menu={<PlaceMenu kind={kind} place={place} change={change} />}
+        menu={
+          <ButtonPlaceContext value="row">
+            <PlaceMenu kind={kind} place={place} change={change} />
+          </ButtonPlaceContext>
+        }
       >
         {heldPlace ? null : rows.length > 0 ? (
           <SortableContext

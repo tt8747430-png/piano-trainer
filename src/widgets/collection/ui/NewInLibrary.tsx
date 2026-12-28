@@ -1,4 +1,4 @@
-import { FolderPlus } from 'lucide-react'
+import { Plus, FolderPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { type MenuAction, ActionMenu } from '@piano/ui'
 import { useNamePlaces, type LibraryKind } from '@/features/manage-items'
@@ -15,7 +15,8 @@ export function NewInLibrary({
   return (
     <ActionMenu
       label={t('library.new')}
-      button="create"
+      shows="label"
+      icon={Plus}
       actions={[
         ...actions,
         {

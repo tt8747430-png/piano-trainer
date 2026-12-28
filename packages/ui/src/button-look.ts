@@ -96,8 +96,7 @@ export function buttonFace({
   pressedTone: PressedTone
   off: boolean
 }) {
-  const own = tone ?? (place === 'page' && words ? 'primary' : RESTING[place])
-  const shown = own === 'destructive' && inPageToolbar(place) ? 'destructive-ghost' : own
+  const shown = tone ?? (place === 'page' && words ? 'primary' : RESTING[place])
   const lip = fill !== undefined || ['primary', 'outline', 'destructive'].includes(shown)
   const room = lip && LIP_ROOM
   if (pressed && pressedTone === 'blue')

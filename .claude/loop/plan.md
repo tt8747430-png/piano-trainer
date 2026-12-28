@@ -10,13 +10,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [fc-review] Code review of the UI package
-- Reached: Confirmed bugs of both reviews fixed; next: leftovers and doubles in music, then ActionMenu's on and Button's place
+- Reached: Music leftovers and doubles cleared; next: the audit's families: ActionMenu, Button's place, Row
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (80%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (85%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
 - (2026-12-28) "and also run code reviews on these components and the whole UI package, and make proper code review, proper refactoring, and proper no backward compatibility or legacy components or legacy code or some other things, leftovers and so on." → [fc-review]
+
+- (2026-12-28) "It's also not very understandable what this dotted option in the length section does. Why does it have this button? Like when I click, it should have a popover, but nothing happens. Or I don't understand something." → [dotted-length]
 
 - (2026-12-28) "And with the back and close option from button, check also other components that do such things and bad patterns and bad practices. Not only buttons, but other components." → [fc-practices]
 
@@ -164,6 +166,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
 - [ ] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers
+- [ ] [dotted-length] The dotted button in Lengths: what a click does is seen at once, and its corner mark opens its choices by a plain click; the same for every button with that mark (grace note)
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
   Found by the audit (each line checked in the code before it is changed):
   - Meaning inside a general part: left: ActionMenu `button="create"`, Row `plays`

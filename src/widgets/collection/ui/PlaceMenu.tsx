@@ -61,7 +61,6 @@ export function PlaceMenu({
             ]
           : []),
       ]}
-      on="row"
     />
   )
 }

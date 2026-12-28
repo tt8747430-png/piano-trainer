@@ -1,5 +1,5 @@
 import type { Group as AdminGroup } from '@/shared/api/admin'
-import { Flag } from 'lucide-react'
+import { Plus, Flag } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FeatureSwitch, Group as LearnerGroup, SwitchState } from '@/shared/api/admin'
@@ -91,7 +91,8 @@ export function SwitchesTab() {
         loaded.kind === 'ready' && loaded.value.switches.length > 0 ? (
           <ActionMenu
             label={t('switches.new')}
-            button="create"
+            shows="label"
+            icon={Plus}
             actions={[{ key: 'new', label: t('switches.new'), onSelect: open }]}
           />
         ) : null

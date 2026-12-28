@@ -8,6 +8,7 @@ import '@/styles/index.css'
 import { confirm } from './ask'
 import { AskHost } from './AskHost'
 import { ActionMenu } from './ActionMenu'
+import { ButtonPlaceContext } from './button-place'
 
 await allLocalesReady()
 
@@ -16,26 +17,27 @@ function Songs() {
   return (
     <main>
       <h1 tabIndex={-1}>Songs</h1>
-      <ul>
-        {songs.map((song) => (
-          <li key={song}>
-            {song}
-            <ActionMenu
-              on="row"
-              label={`More for ${song}`}
-              actions={[
-                { key: 'rename', label: 'Rename', icon: Pencil, onSelect: () => undefined },
-                {
-                  key: 'archive',
-                  label: 'Archive',
-                  icon: Archive,
-                  onSelect: () => setSongs((all) => all.filter((each) => each !== song)),
-                },
-              ]}
-            />
-          </li>
-        ))}
-      </ul>
+      <ButtonPlaceContext value="row">
+        <ul>
+          {songs.map((song) => (
+            <li key={song}>
+              {song}
+              <ActionMenu
+                label={`More for ${song}`}
+                actions={[
+                  { key: 'rename', label: 'Rename', icon: Pencil, onSelect: () => undefined },
+                  {
+                    key: 'archive',
+                    label: 'Archive',
+                    icon: Archive,
+                    onSelect: () => setSongs((all) => all.filter((each) => each !== song)),
+                  },
+                ]}
+              />
+            </li>
+          ))}
+        </ul>
+      </ButtonPlaceContext>
     </main>
   )
 }
@@ -75,16 +77,17 @@ function Recordings() {
   return (
     <main>
       <h1 tabIndex={-1}>Recordings</h1>
-      {takes.map((take) => (
-        <ActionMenu
-          key={take}
-          on="row"
-          label={`More for ${take}`}
-          actions={[
-            { key: 'delete', label: 'Delete', icon: Archive, onSelect: () => void remove(take) },
-          ]}
-        />
-      ))}
+      <ButtonPlaceContext value="row">
+        {takes.map((take) => (
+          <ActionMenu
+            key={take}
+            label={`More for ${take}`}
+            actions={[
+              { key: 'delete', label: 'Delete', icon: Archive, onSelect: () => void remove(take) },
+            ]}
+          />
+        ))}
+      </ButtonPlaceContext>
       <AskHost />
     </main>
   )

@@ -128,7 +128,6 @@ export function AudioRecordings({
             controls={
               song.added.includes(recording) ? (
                 <ActionMenu
-                  on="row"
                   label={t('audio.recordings.more', { name: nameOf(recording) })}
                   actions={[
                     {

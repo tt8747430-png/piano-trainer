@@ -111,7 +111,7 @@ export function LayoutTabs({
           </li>
         ))}
       </ul>
-      {laptop ? <ActionMenu on="row" label={t('parts.more')} actions={menu} /> : null}
+      {laptop ? <ActionMenu tone="ghost" label={t('parts.more')} actions={menu} /> : null}
     </nav>
   )
 }

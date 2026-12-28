@@ -138,7 +138,7 @@ function ShelfTable({
       rowLink={(item) => linkOf(item) ?? <span />}
       {...(chosen ? { selection: { has: (id) => chosen.has(id), toggle: onToggle } } : {})}
       rowActions={({ name, actions }) => (
-        <ActionMenu on="row" label={t('common:library.moreOf', { name })} actions={actions} />
+        <ActionMenu label={t('common:library.moreOf', { name })} actions={actions} />
       )}
     />
   )
@@ -166,7 +166,7 @@ function ShelfItemRow({
     ),
   } as const
   const controls = (
-    <ActionMenu on="row" label={t('library.moreOf', { name: item.name })} actions={item.actions} />
+    <ActionMenu label={t('library.moreOf', { name: item.name })} actions={item.actions} />
   )
   return (
     <li className="min-w-0">
@@ -329,7 +329,7 @@ export function ShelfList({
               icon={loss.icon}
               disabled={!loss.can(target)}
               onClick={() => loss.run(target, stop)}
-              tone="destructive"
+              tone="destructive-ghost"
             >
               {few ? loss.label : loss.allLabel}
             </Button>

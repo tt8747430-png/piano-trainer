@@ -67,11 +67,7 @@ export function SongRow({
         press={press}
         swipe={{ leading: swipeOf(actions, leading), trailing: swipeOf(actions, trailing) }}
         controls={
-          <ActionMenu
-            on="row"
-            label={t('library.moreOf', { name: face.title })}
-            actions={menuOf(actions)}
-          />
+          <ActionMenu label={t('library.moreOf', { name: face.title })} actions={menuOf(actions)} />
         }
       />
     </li>

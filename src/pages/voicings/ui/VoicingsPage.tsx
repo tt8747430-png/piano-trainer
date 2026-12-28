@@ -1,6 +1,6 @@
 import { KeyDiagram } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
-import { Folder, Piano, Tag, Trash2 } from 'lucide-react'
+import { Plus, Folder, Piano, Tag, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -182,7 +182,8 @@ export function VoicingsPage() {
               {selectOn ? null : (
                 <ActionMenu
                   label={t('voicings.new')}
-                  button="create"
+                  shows="label"
+                  icon={Plus}
                   actions={[
                     {
                       key: 'new',
@@ -353,7 +354,7 @@ function VoicingRow({
           render={
             <Link to="/practice/chords/voicings/$voicingId" params={{ voicingId: voicing.id }} />
           }
-          controls={<ActionMenu on="row" label={more} actions={actions} />}
+          controls={<ActionMenu label={more} actions={actions} />}
         />
       )}
     </li>

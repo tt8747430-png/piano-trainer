@@ -4,7 +4,7 @@ import { Check, FileUp, Plus } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { ActionMenu, Group, Row, askName } from '@piano/ui'
+import { ButtonPlaceContext, ActionMenu, Group, Row, askName } from '@piano/ui'
 
 export interface VersionRow {
   readonly id: string
@@ -102,37 +102,38 @@ export function VersionsPanel({
                   </span>
                 ) : null}
               </Radio.Root>
-              <ActionMenu
-                on="row"
-                className="me-1"
-                label={t('versions.more', { name: row.name })}
-                actions={[
-                  {
-                    key: 'rename',
-                    label: t('versions.rename'),
-                    onSelect: () => rename(row),
-                  },
-                  {
-                    key: 'default',
-                    label: t('versions.setDefault'),
-                    hidden: row.id === opens,
-                    onSelect: () => onSetDefault(row.id),
-                  },
-                  {
-                    key: 'restore',
-                    label: t('versions.restore'),
-                    hidden: row.edited !== true,
-                    onSelect: () => onRestore(row.id),
-                  },
-                  {
-                    key: 'delete',
-                    label: t('versions.delete'),
-                    destructive: true,
-                    hidden: row.builtIn,
-                    onSelect: () => onDelete(row.id),
-                  },
-                ]}
-              />
+              <ButtonPlaceContext value="row">
+                <ActionMenu
+                  className="me-1"
+                  label={t('versions.more', { name: row.name })}
+                  actions={[
+                    {
+                      key: 'rename',
+                      label: t('versions.rename'),
+                      onSelect: () => rename(row),
+                    },
+                    {
+                      key: 'default',
+                      label: t('versions.setDefault'),
+                      hidden: row.id === opens,
+                      onSelect: () => onSetDefault(row.id),
+                    },
+                    {
+                      key: 'restore',
+                      label: t('versions.restore'),
+                      hidden: row.edited !== true,
+                      onSelect: () => onRestore(row.id),
+                    },
+                    {
+                      key: 'delete',
+                      label: t('versions.delete'),
+                      destructive: true,
+                      hidden: row.builtIn,
+                      onSelect: () => onDelete(row.id),
+                    },
+                  ]}
+                />
+              </ButtonPlaceContext>
             </div>
           )
         })}

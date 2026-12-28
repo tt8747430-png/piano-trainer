@@ -105,7 +105,7 @@ export function TakesPage() {
                   <Button icon={Download} onClick={download}>
                     {t(chosen.length > 0 ? 'recorder.download' : 'recorder.downloadAll')}
                   </Button>
-                  <Button icon={Trash2} tone="destructive" onClick={remove}>
+                  <Button icon={Trash2} tone="destructive-ghost" onClick={remove}>
                     {t(chosen.length > 0 ? 'recorder.delete' : 'recorder.deleteAll')}
                   </Button>
                 </Toolbar>

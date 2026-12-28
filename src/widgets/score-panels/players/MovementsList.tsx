@@ -125,9 +125,7 @@ export function MovementsList() {
               title={name}
               current={cast.id === shown}
               onClick={() => edit({ kind: 'show', id: cast.id })}
-              controls={
-                <ActionMenu on="row" label={t('movements.more', { name })} actions={more} />
-              }
+              controls={<ActionMenu label={t('movements.more', { name })} actions={more} />}
             />
           )
         })}

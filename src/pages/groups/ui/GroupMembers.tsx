@@ -63,7 +63,6 @@ export function GroupMembers({
                 controls={
                   group.mine && !member.owner ? (
                     <ActionMenu
-                      on="row"
                       label={t('groups.moreFor', { name })}
                       actions={[
                         {

@@ -1,4 +1,4 @@
-import { FileUp, Library, ListPlus, Music, Mic } from 'lucide-react'
+import { Plus, FileUp, Library, ListPlus, Music, Mic } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CollectionId } from '@/entities/library'
 import { type MenuAction, ActionMenu } from '@piano/ui'
@@ -58,5 +58,5 @@ function useNewActions({ page, playlist, onImport }: Where): readonly MenuAction
 export function NewActions(where: Where) {
   const { t } = useTranslation('songs')
   const actions = useNewActions(where)
-  return <ActionMenu label={t('new')} button="create" actions={actions} />
+  return <ActionMenu label={t('new')} shows="label" icon={Plus} actions={actions} />
 }
