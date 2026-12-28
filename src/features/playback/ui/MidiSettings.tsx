@@ -19,16 +19,12 @@ function problemOf(connection: MidiConnection): 'unsupported' | 'denied' | 'fail
 }
 
 export function MidiSettings({
-  surface = 'sheet',
   titled = false,
-  sound = false,
   withKeyboard,
   withoutKeyboard,
   children,
 }: {
-  surface?: 'sheet' | 'band'
   titled?: boolean
-  sound?: boolean
   withKeyboard?: ReactNode
   withoutKeyboard?: ReactNode
   children?: ReactNode
@@ -43,10 +39,9 @@ export function MidiSettings({
   const [only] = keyboards
   const connected = on && only !== undefined
   const away = on && chosen !== null && !found ? chosen : null
-  const page = surface === 'sheet'
   const name = t('midi.label')
   return (
-    <Group {...(titled ? { title: name } : { label: name })} surface={page ? 'card' : 'band'}>
+    <Group {...(titled ? { title: name } : { label: name })}>
       <Row
         as="switch"
         title={t('midi.listen')}
@@ -87,16 +82,14 @@ export function MidiSettings({
         />
       ) : null}
       {children}
-      {sound && (connected || page) ? (
-        <Row
-          as="switch"
-          setting="midi.sound"
-          title={t('midi.soundFromApp')}
-          note={t('midi.soundDetail')}
-          checked={soundOn}
-          onCheckedChange={(next) => setMidi(store, { sound: next })}
-        />
-      ) : null}
+      <Row
+        as="switch"
+        setting="midi.sound"
+        title={t('midi.soundFromApp')}
+        note={t('midi.soundDetail')}
+        checked={soundOn}
+        onCheckedChange={(next) => setMidi(store, { sound: next })}
+      />
       {connected ? withKeyboard : withoutKeyboard}
     </Group>
   )

@@ -13,6 +13,7 @@ import { useRootSize } from './lib/use-root-size'
 import { LayerFloor } from './lib/safe-area'
 import { justPressed, type Anchor } from './pressed-anchor'
 import { Button } from './Button'
+import { Ground } from './Ground'
 import {
   Drawer,
   DrawerClose,
@@ -348,7 +349,7 @@ function SheetContent({
             ) : null}
           </div>
         </div>
-        {children}
+        <Ground is="popover">{children}</Ground>
         {footer ? (
           <div className="sticky -bottom-4 z-10 **:-scroll-mb-20 -mx-4 -mb-4 border-t border-border bg-popover px-4 pt-3 pb-4">
             {footer}
@@ -440,7 +441,7 @@ function SheetContent({
           foot !== undefined && 'group-data-[swipe-axis=y]/drawer-popup:pb-4',
         )}
       >
-        {children}
+        <Ground is="page">{children}</Ground>
       </div>
       {footer ? (
         <DrawerFooter className="border-t border-border px-4 pt-4 pb-sheet-foot">

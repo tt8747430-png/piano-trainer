@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import type { Midi } from '@piano/music'
-import { Button, Choice, Group, KeysIcon, Picker, Row, Sheet } from '@piano/ui'
+import { Button, Choice, Group, KeysIcon, Row, Sheet } from '@piano/ui'
 import { CHORD_LABELS, cn, NAMED_KEYS, type ChordLabels } from '@piano/ui/lib'
 import { usePitchName } from '@piano/ui/music'
 import { useFoldKeys, type KeysScreen } from '../model/use-fold-keys'
@@ -29,14 +29,11 @@ interface RangeShown<R extends string> {
   readonly move?: { readonly whites: number; readonly onMove: (from: Midi) => void }
 }
 
-type Surface = 'sheet' | 'band'
-
 export function PianoSettings({
   shown,
   onShown,
   threeD = true,
   labels,
-  surface = 'sheet',
   children,
 }: {
   shown: PianoShown
@@ -44,7 +41,6 @@ export function PianoSettings({
   threeD?: boolean
   labels?:
     { readonly value: ChordLabels; readonly onChange: (labels: ChordLabels) => void } | undefined
-  surface?: Surface
   children?: ReactNode
 }) {
   const { t } = useTranslation(['player', 'common'])
@@ -52,10 +48,10 @@ export function PianoSettings({
   const { namedKeys } = useSettings(selectKeyboard)
   const off = shown === 'off'
   return (
-    <Group surface={surface === 'band' ? 'band' : 'card'} label={t('common:pianoKeys')}>
+    <Group label={t('common:pianoKeys')}>
       {threeD ? (
-        <OneOf
-          surface={surface}
+        <Choice
+          field
           label={t('pianoSheet.piano')}
           value={shown}
           options={SHOWN.map((each) => ({
@@ -74,8 +70,8 @@ export function PianoSettings({
       )}
       {children}
       {labels ? (
-        <OneOf
-          surface={surface}
+        <Choice
+          field
           label={t('pianoSheet.labels')}
           value={labels.value}
           options={CHORD_LABELS.map((each) => ({
@@ -86,8 +82,8 @@ export function PianoSettings({
           onChange={labels.onChange}
         />
       ) : (
-        <OneOf
-          surface={surface}
+        <Choice
+          field
           label={t('pianoSheet.labels')}
           setting="keyboard.namedKeys"
           value={namedKeys}
@@ -100,37 +96,6 @@ export function PianoSettings({
         />
       )}
     </Group>
-  )
-}
-
-function OneOf<Value extends string>({
-  surface,
-  label,
-  setting,
-  value,
-  options,
-  disabled = false,
-  onChange,
-}: {
-  surface: Surface
-  label: string
-  setting?: string
-  value: Value
-  options: readonly { readonly value: Value; readonly label: string }[]
-  disabled?: boolean
-  onChange: (value: Value) => void
-}) {
-  const choice = { label, value, options, disabled, onChange }
-  const marked = setting === undefined ? {} : { setting }
-  return surface === 'sheet' ? (
-    <Choice field {...marked} {...choice} />
-  ) : (
-    <Row
-      as="static"
-      title={label}
-      {...marked}
-      control={<Picker look="quiet" align="end" {...choice} />}
-    />
   )
 }
 

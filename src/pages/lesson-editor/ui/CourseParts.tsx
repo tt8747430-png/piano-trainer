@@ -1,9 +1,11 @@
+import { Plus } from 'lucide-react'
 import type { Locale, LocalText } from '@piano/ui/lib'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFixedT } from '@/shared/i18n'
 import {
-  AddItemButton,
+  Row,
+  AddItemDialog,
   ReorderableList,
   type AddGroup,
   type ReorderableRow,
@@ -69,8 +71,8 @@ export function CourseParts({
             empty: t('edit.course.noLessons'),
             rows,
             foot: (
-              <AddItemButton
-                label={t('edit.order.addLesson')}
+              <AddItemDialog
+                button={<Row tone="link" icon={Plus} title={t('edit.order.addLesson')} />}
                 title={t('edit.order.newLesson')}
                 createLabel={t('edit.order.createLesson')}
                 failed={t('edit.order.addFailed')}

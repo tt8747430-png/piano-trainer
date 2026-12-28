@@ -90,7 +90,7 @@ export function SoundSettings({
         <KeyboardCards />
       </PanelSection>
       <PanelSection title={t('audio.volume')}>
-        <Group surface="panel">
+        <Group>
           <div className="px-3 py-1">
             <span className="flex min-h-9 items-end text-base">{t('audio.master')}</span>
             <Volume
@@ -144,7 +144,7 @@ export function SoundSettings({
         </Group>
       </PanelSection>
       <PanelSection title={t('audio.sound')}>
-        <Group surface="panel">
+        <Group>
           <Row
             as="static"
             title={t('audio.room')}
@@ -198,7 +198,7 @@ export function SoundSettings({
             ) : null}
           </div>
           {live.kept || live.graph ? (
-            <Group surface="panel">
+            <Group>
               <Row
                 as="switch"
                 title={t('audio.live.play')}
@@ -209,7 +209,7 @@ export function SoundSettings({
               {live.graph && <LiveTempoGraph graph={live.graph} />}
             </Group>
           ) : null}
-          <Group surface="panel">
+          <Group>
             <Row
               as="switch"
               title={t('audio.live.countIn')}

@@ -31,7 +31,7 @@ export const GROUPS = {
   ],
   tools: ['Toolbar', 'TileGrid', 'Ribbon'],
   filters: ['FilteredSearch'],
-  lists: ['ReorderableList', 'AddItemButton'],
+  lists: ['ReorderableList', 'AddItemDialog'],
   music: ['KeyDiagram', 'ChordSymbol'],
   chords: ['ChordFunctionTiles', 'ProgressionField', 'SongChordList'],
   pickers: ['MusicPicker', 'TempoPicker'],
@@ -141,7 +141,7 @@ export function neighbours(page: DesignPageId): {
 }
 
 const CHOICES = [
-  ['Button', 'PlayButton', 'FavouriteButton', 'AddItemButton'],
+  ['Button', 'PlayButton', 'FavouriteButton', 'AddItemDialog'],
   ['Choice', 'Picker', 'Listbox', 'Switch', 'Checkbox'],
   ['Slider', 'Stepper'],
   ['Field', 'SearchBox'],

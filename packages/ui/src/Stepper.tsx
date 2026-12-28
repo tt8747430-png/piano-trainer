@@ -1,6 +1,6 @@
 import { NumberField } from '@base-ui/react/number-field'
 import { Minus, Plus } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { useTypedNumber } from './use-typed-number'
@@ -13,69 +13,85 @@ const BUTTON =
 
 const VALUE = 'text-center text-base font-semibold tabular-nums'
 
-interface StepperProps {
-  label: string
-  value: number
-  min: number
-  max: number
-  step?: number
-  format?: (value: number) => ReactNode
-  typed?: boolean
-  onChange: (value: number) => void
-  decrease?: string
-  increase?: string
+const WORDS = 'min-w-24 px-2 whitespace-nowrap large-text:min-w-0 large-text:flex-1'
+
+type StepperValue = string | number
+
+interface StepperWords {
+  readonly label: string
+  readonly decrease?: string
+  readonly increase?: string
 }
 
-export function Stepper({ typed, ...props }: StepperProps) {
+interface NumberSteps {
+  readonly value: number
+  readonly min: number
+  readonly max: number
+  readonly step?: number
+  readonly values?: undefined
+  readonly format?: ((value: number) => ReactNode) | undefined
+  readonly onChange: (value: number) => void
+}
+
+interface ListSteps<V extends StepperValue> {
+  readonly value: V
+  readonly values: readonly V[]
+  readonly format?: ((value: V) => ReactNode) | undefined
+  readonly onChange: (value: V) => void
+}
+
+type Named<Steps> = Steps & { readonly label: string; readonly less: string; readonly more: string }
+
+export function Stepper(props: StepperWords & NumberSteps): ReactNode
+export function Stepper<V extends StepperValue>(props: StepperWords & ListSteps<V>): ReactNode
+export function Stepper<V extends StepperValue>({
+  decrease,
+  increase,
+  ...steps
+}: StepperWords & (NumberSteps | ListSteps<V>)) {
   const { t } = useTranslation('common')
-  const less = props.decrease ?? t('stepper.decrease', { label: props.label })
-  const more = props.increase ?? t('stepper.increase', { label: props.label })
-  const named = { ...props, less, more }
-  return (typed ?? props.format === undefined) ? (
-    <TypedNumber {...named} />
+  const less = decrease ?? t('stepper.decrease', { label: steps.label })
+  const more = increase ?? t('stepper.increase', { label: steps.label })
+  return steps.values === undefined ? (
+    <NumberStepper {...steps} less={less} more={more} />
   ) : (
-    <ShownNumber {...named} />
+    <ListStepper {...steps} less={less} more={more} />
   )
 }
 
-type Named = Omit<StepperProps, 'typed' | 'decrease' | 'increase'> & { less: string; more: string }
+const stepButton = (by: -1 | 1): ComponentProps<'button'> => ({
+  className: BUTTON,
+  children: by < 0 ? <Minus aria-hidden /> : <Plus aria-hidden />,
+})
 
-function ShownNumber({
+function ListStepper<V extends StepperValue>({
   label,
   value,
-  min,
-  max,
-  step = 1,
+  values,
   format = String,
   onChange,
   less,
   more,
-}: Named) {
+}: Named<ListSteps<V>>) {
+  const at = values.indexOf(value)
   const button = (by: -1 | 1) => {
-    const name = by < 0 ? less : more
-    const Icon = by < 0 ? Minus : Plus
+    const next = values[at + by]
     return (
       <button
         type="button"
-        aria-label={name}
-        disabled={by < 0 ? value <= min : value >= max}
-        onClick={() => onChange(Math.min(max, Math.max(min, value + by * step)))}
-        className={BUTTON}
-      >
-        <Icon aria-hidden />
-      </button>
+        aria-label={by < 0 ? less : more}
+        disabled={next === undefined}
+        onClick={() => {
+          if (next !== undefined) onChange(next)
+        }}
+        {...stepButton(by)}
+      />
     )
   }
   return (
     <div role="group" aria-label={label} className={TRACK}>
       {button(-1)}
-      <output
-        aria-live="polite"
-        className={cn(
-          VALUE,
-          'min-w-24 px-2 whitespace-nowrap large-text:min-w-0 large-text:flex-1',
-        )}
-      >
+      <output aria-live="polite" className={cn(VALUE, WORDS)}>
         {format(value)}
       </output>
       {button(1)}
@@ -83,30 +99,57 @@ function ShownNumber({
   )
 }
 
-function TypedNumber({ label, value, min, max, step = 1, format, onChange, less, more }: Named) {
+function NumberStepper({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  format,
+  onChange,
+  less,
+  more,
+}: Named<NumberSteps>) {
   const said = useId()
   const { field } = useTypedNumber({ value, min, max, step, onChange })
   return (
     <NumberField.Root {...field}>
       <NumberField.Group aria-label={label} className={TRACK}>
-        <NumberField.Decrement aria-label={less} className={BUTTON}>
-          <Minus aria-hidden />
-        </NumberField.Decrement>
-        <NumberField.Input
-          aria-label={label}
-          aria-describedby={format ? said : undefined}
-          enterKeyHint="done"
-          className={cn(VALUE, 'h-9 w-16 min-w-0 bg-transparent px-0 outline-none')}
-        />
-        <NumberField.Increment aria-label={more} className={BUTTON}>
-          <Plus aria-hidden />
-        </NumberField.Increment>
-      </NumberField.Group>
-      {format ? (
-        <span id={said} hidden>
-          {format(value)}
+        <NumberField.Decrement aria-label={less} {...stepButton(-1)} />
+        <span
+          className={cn(
+            'group/value relative grid place-items-center *:[grid-area:1/1]',
+            format && 'min-w-24 large-text:min-w-0 large-text:flex-1',
+          )}
+        >
+          <NumberField.Input
+            aria-label={label}
+            aria-describedby={format ? said : undefined}
+            enterKeyHint="done"
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') event.currentTarget.blur()
+            }}
+            className={cn(
+              VALUE,
+              'h-9 w-16 min-w-0 bg-transparent px-0 outline-none',
+              format && 'absolute inset-0 size-full opacity-0 focus:opacity-100',
+            )}
+          />
+          {format ? (
+            <span
+              id={said}
+              className={cn(
+                VALUE,
+                WORDS,
+                'pointer-events-none group-has-[input:focus]/value:invisible',
+              )}
+            >
+              {format(value)}
+            </span>
+          ) : null}
         </span>
-      ) : null}
+        <NumberField.Increment aria-label={more} {...stepButton(1)} />
+      </NumberField.Group>
     </NumberField.Root>
   )
 }

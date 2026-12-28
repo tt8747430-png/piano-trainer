@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { Play, Bell, Check, Music, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
+  Ground,
   Group,
   Row,
   LessonPath,
@@ -86,20 +87,22 @@ export function Rows() {
         </Show>
         <Live start={{ countIn: true, loop: false }} wide title={t('shows.switchPanel')}>
           {(now, set) => (
-            <Group surface="panel" label={t('words.practice')}>
-              <Row
-                as="switch"
-                title={t('words.countIn')}
-                checked={now.countIn}
-                onCheckedChange={(countIn) => set({ ...now, countIn })}
-              />
-              <Row
-                as="switch"
-                title={t('words.loop')}
-                checked={now.loop}
-                onCheckedChange={(loop) => set({ ...now, loop })}
-              />
-            </Group>
+            <Ground is="panel">
+              <Group label={t('words.practice')}>
+                <Row
+                  as="switch"
+                  title={t('words.countIn')}
+                  checked={now.countIn}
+                  onCheckedChange={(countIn) => set({ ...now, countIn })}
+                />
+                <Row
+                  as="switch"
+                  title={t('words.loop')}
+                  checked={now.loop}
+                  onCheckedChange={(loop) => set({ ...now, loop })}
+                />
+              </Group>
+            </Ground>
           )}
         </Live>
         <Show wide title={t('shows.sectionCount')}>
@@ -136,10 +139,12 @@ export function Rows() {
           </Group>
         </Show>
         <Show wide title={t('shows.edgeToEdge')}>
-          <Group surface="band" label={t('words.settings')}>
-            <Row title={t('words.tempo')} value="96" opens onClick={nothing} />
-            <Row title={t('words.bars')} value="1–8" opens onClick={nothing} />
-          </Group>
+          <Ground is="popover">
+            <Group label={t('words.settings')}>
+              <Row title={t('words.tempo')} value="96" opens onClick={nothing} />
+              <Row title={t('words.bars')} value="1–8" opens onClick={nothing} />
+            </Group>
+          </Ground>
         </Show>
       </Specimen>
       <Specimen name="Row">

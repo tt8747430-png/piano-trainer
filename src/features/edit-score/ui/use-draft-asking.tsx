@@ -1,8 +1,6 @@
-import { useLocale } from '@piano/ui/lib'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NetResult } from '@/shared/api/network'
-import { momentSaid } from '@/shared/lib'
 import { confirm, PublishedVersionsDialog, say } from '@piano/ui'
 import type { ContentDraft, Unreadable } from '../model/use-content-draft'
 
@@ -28,7 +26,6 @@ export function useDraftAsking({
   versions: ReactNode
 } {
   const { t } = useTranslation('editor')
-  const locale = useLocale()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const problemOf = async (act: () => Promise<NetResult<unknown> | Unreadable>) => {
@@ -79,7 +76,6 @@ export function useDraftAsking({
         title={title}
         busy={busy}
         versions={draft.versions}
-        dateSaid={(at) => momentSaid(at, locale)}
         onRestore={(version) => void restore(version)}
       />
     ),

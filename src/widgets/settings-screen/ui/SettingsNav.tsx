@@ -76,7 +76,6 @@ export function SettingsNav({
         hint={t('dialog.search')}
         value={query}
         onChange={setQuery}
-        surface="sidebar"
       />
       {wanted ? null : <AccountCard current={place?.kind === 'account'} plain />}
       {wanted ? <NavFound query={query} place={place} /> : null}

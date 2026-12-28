@@ -1,4 +1,4 @@
-import { Button, Choice, Group, Row } from '@piano/ui'
+import { Button, Choice, Ground, Group, Row } from '@piano/ui'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { note, TICKS_PER_BEAT } from '@piano/music'
@@ -205,7 +205,9 @@ export function Blocks() {
               />
               <ScoreEditorContext value={NOTE_EDITOR}>
                 <div className="min-h-0 flex-1 overflow-y-auto">
-                  <PropertiesPanel />
+                  <Ground is="panel">
+                    <PropertiesPanel />
+                  </Ground>
                 </div>
               </ScoreEditorContext>
             </div>

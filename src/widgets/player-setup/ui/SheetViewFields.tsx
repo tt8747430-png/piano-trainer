@@ -17,7 +17,7 @@ export function SheetViewFields({ parts = SHEET_PARTS }: { parts?: readonly Shee
   return (
     <>
       <Group title={t('views.onThePage')} tag="h4" surface="bare">
-        <Group surface="panel">
+        <Group>
           {shown.map((part) => (
             <ViewPart key={part} part={part} />
           ))}
@@ -25,7 +25,7 @@ export function SheetViewFields({ parts = SHEET_PARTS }: { parts?: readonly Shee
       </Group>
       {editing ? (
         <Group title={t('views.whileEditing')} tag="h4" surface="bare">
-          <Group surface="panel">
+          <Group>
             {HEARING_PARTS.map((part) => (
               <ViewPart key={part} part={part} />
             ))}

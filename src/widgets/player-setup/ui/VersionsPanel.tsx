@@ -138,7 +138,7 @@ export function VersionsPanel({
           )
         })}
       </RadioGroup>
-      <Group surface="panel" className="mt-2">
+      <Group className="mt-2">
         <Row icon={Plus} title={t('versions.new')} onClick={onNew} />
         <Row icon={FileUp} title={t('versions.importFile')} onClick={onImport} />
       </Group>

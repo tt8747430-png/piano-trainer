@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useLocale } from '@piano/ui/lib'
-import { momentSaid, copyText } from '@/shared/lib'
+import { copyText } from '@/shared/lib'
 import { openingOf } from '@/features/edit-score'
 import { Copy, History } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
@@ -47,7 +46,6 @@ export function DraftPublishScreen<T>({
   removable?: boolean
 }) {
   const { t } = useTranslation(['editor', 'songs'])
-  const locale = useLocale()
   const { account } = useAccount()
   const editing = useContentEditing()
   const { published, setPublished, standing } = useStanding(kind, id, draft)
@@ -196,7 +194,6 @@ export function DraftPublishScreen<T>({
         title={title}
         busy={busy}
         versions={draft.versions}
-        dateSaid={(at) => momentSaid(at, locale)}
         onRestore={(version) => {
           setShowsVersions(false)
           void askToRestore(version)

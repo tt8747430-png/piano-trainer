@@ -629,7 +629,7 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
             if (own.length === 0) return null
             return (
               <Group key={group} surface="bare" title={t(`properties.groups.${group}`)}>
-                <Group surface="panel">
+                <Group>
                   {own.map((row) => (
                     <ScoreProperty
                       key={row.id}

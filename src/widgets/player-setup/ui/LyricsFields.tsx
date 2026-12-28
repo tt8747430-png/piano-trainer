@@ -18,7 +18,7 @@ export function LyricsFields() {
           onChange={(chosen) => setScoreView(store, { textSize: chosen })}
         />
       </Group>
-      <Group surface="panel">
+      <Group>
         <Row
           as="switch"
           title={t('views.chordDiagrams')}

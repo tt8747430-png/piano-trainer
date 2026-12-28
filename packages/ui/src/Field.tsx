@@ -169,7 +169,7 @@ type TextBoxProps = {
       note?: string | undefined
       error?: string | undefined
     } & (
-      | { rows: number; holds?: 'text' | 'chart'; type?: undefined }
+      | { rows?: number | undefined; holds?: 'text' | 'chart'; type?: undefined }
       | {
           rows?: undefined
           holds?: Exclude<keyof typeof HOLDS, 'chart'>

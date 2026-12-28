@@ -9,7 +9,7 @@ import {
   type MicrophoneInput,
   type PianoShown,
 } from '@/features/playback'
-import { LAPTOP, useKeyName, useMediaQuery } from '@piano/ui/lib'
+import { useKeyName } from '@piano/ui/lib'
 import { Button, Dialog, Group, KeysIcon, Sheet, type MenuItem, ViewIcon } from '@piano/ui'
 import { playWord, type PlayerBarChoice, type PlayerBarPlayback } from '../model/player-bar'
 import { PlaybackSettings, TransposeRows, type PlayerBarTranspose } from './PlaybackSettings'
@@ -66,7 +66,6 @@ export function SongPlayerBar({
 }) {
   const { t } = useTranslation(['player', 'common'])
   const keyName = useKeyName()
-  const surface = useMediaQuery(LAPTOP) ? 'band' : 'sheet'
   const [page, setPage] = useState<'view' | 'audio' | null>(null)
   const phone = form === 'phone'
   const pop = (which: Popped) => ({
@@ -78,7 +77,6 @@ export function SongPlayerBar({
     onPopped(null)
     then()
   }
-  const group = surface === 'band' ? 'band' : 'card'
   const options = (
     <Sheet
       width="w-80"
@@ -90,7 +88,6 @@ export function SongPlayerBar({
       <PlaybackSettings
         playback={playback}
         practice={practice}
-        surface={group}
         metronome={phone}
         onAudio={phone && audio ? shutThen(() => setPage('audio')) : undefined}
       />
@@ -118,7 +115,7 @@ export function SongPlayerBar({
         )
       }
     >
-      <Group surface={group} label={t('playerBar.transpose')}>
+      <Group label={t('playerBar.transpose')}>
         <TransposeRows transpose={transpose} />
       </Group>
     </Sheet>
@@ -136,11 +133,7 @@ export function SongPlayerBar({
       }
     >
       <MidiSettings
-        withoutKeyboard={
-          microphone ? <MicrophoneRow microphone={microphone} surface={surface} /> : null
-        }
-        surface={surface}
-        sound
+        withoutKeyboard={microphone ? <MicrophoneRow microphone={microphone} /> : null}
         withKeyboard={
           record ? (
             <RecordRow
@@ -171,7 +164,7 @@ export function SongPlayerBar({
         />
       }
     >
-      <PianoSettings surface={surface} shown={keysShown} onShown={onKeysShown} />
+      <PianoSettings shown={keysShown} onShown={onKeysShown} />
     </Sheet>
   )
   const transport = { ...playback, playLabel: t(playWord(playback)) }

@@ -49,7 +49,7 @@ export function PartsFold({
       }
       fold={fold}
     >
-      <Group surface="panel" label={t('parts.title')}>
+      <Group label={t('parts.title')}>
         {head}
         <Row
           as="switch"

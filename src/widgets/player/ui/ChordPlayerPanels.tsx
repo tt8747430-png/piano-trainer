@@ -9,7 +9,6 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { MidiSettings } from '@/features/playback'
 import { setChordPlayer } from '@/features/preferences'
 import { localText } from '@/shared/i18n'
 import { formatPercent, useLocale } from '@piano/ui/lib'
@@ -168,21 +167,6 @@ export function ChartBody({
   )
 }
 
-export function MidiBody({
-  follow = false,
-  surface = 'sheet',
-}: {
-  follow?: boolean
-  surface?: 'sheet' | 'band'
-}) {
-  return (
-    <>
-      <MidiSettings surface={surface} />
-      {follow ? <FollowRow /> : null}
-    </>
-  )
-}
-
 export function FollowRow() {
   const { t } = useTranslation('practice')
   const prefs = useSettings(selectChordPlayer)
@@ -269,22 +253,18 @@ export function PlaybackBody({
         as="static"
         title={t('chordPlayer.playback.plays')}
         control={
-          <span className="contents [&_output]:text-base lg:[&_output]:text-sm">
-            <Stepper
-              label={t('chordPlayer.playback.plays')}
-              value={settings.plays}
-              min={0}
-              max={BAND_PLAYS}
-              format={(count) =>
-                count === 0
-                  ? t('chordPlayer.playback.untilStop')
-                  : t('chordPlayer.times', { count })
-              }
-              decrease={t('chordPlayer.fewer')}
-              increase={t('chordPlayer.moreTimes')}
-              onChange={(plays) => hand.setBand({ plays })}
-            />
-          </span>
+          <Stepper
+            label={t('chordPlayer.playback.plays')}
+            value={settings.plays}
+            min={0}
+            max={BAND_PLAYS}
+            format={(count) =>
+              count === 0 ? t('chordPlayer.playback.untilStop') : t('chordPlayer.times', { count })
+            }
+            decrease={t('chordPlayer.fewer')}
+            increase={t('chordPlayer.moreTimes')}
+            onChange={(plays) => hand.setBand({ plays })}
+          />
         }
       />
       <Choice

@@ -1,4 +1,4 @@
-import { useLocale } from '@piano/ui/lib'
+import { useHeldWhile, useLocale } from '@piano/ui/lib'
 import {
   FileArchive,
   FileAudio,

@@ -287,7 +287,6 @@ export function RunLayout({
                   min={TEMPO_RANGE.min}
                   max={TEMPO_RANGE.max}
                   step={TEMPO_STEP}
-                  typed
                   format={(tempo) => t('music:bpm', { tempo })}
                   onChange={player.setTempo}
                   decrease={t('player:run.slower')}

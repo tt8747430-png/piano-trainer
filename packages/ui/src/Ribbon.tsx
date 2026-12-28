@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
 import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { ActionMenu, type MenuAction } from './ActionMenu'

@@ -11,7 +11,7 @@ import {
 } from '@/features/edit-score'
 import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { Button, Choice, Group, Row, type ButtonIcon } from '@piano/ui'
+import { Button, Choice, Ground, Group, Row, type ButtonIcon } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { Switch } from '@piano/ui/primitives/switch'
 import { useKeyTip } from './palette-form'
@@ -108,34 +108,36 @@ function EntryOptions() {
         align="start"
         className="flex w-88 flex-col gap-3 p-3"
       >
-        <Group surface="panel" title={t('entry.options')}>
-          {(hasFinePointer() ? SWITCHES : TOUCH_SWITCHES).map((command) => (
-            <SwitchRow key={command} command={command} />
-          ))}
-        </Group>
-        {insert.state.checked ? (
-          <Group surface="bare" title={t('entry.insertInto')}>
-            <Choice
-              label={t('entry.insertInto')}
-              value={scope}
-              options={INSERT_SCOPES.map((value) => ({
-                value,
-                label: t(`toolbox.insert.${value}`),
-              }))}
-              onChange={(next) => actions.dispatch({ type: 'insertScope', scope: next })}
-            />
+        <Ground is="popover">
+          <Group title={t('entry.options')}>
+            {(hasFinePointer() ? SWITCHES : TOUCH_SWITCHES).map((command) => (
+              <SwitchRow key={command} command={command} />
+            ))}
           </Group>
-        ) : null}
-        <Group surface="panel" title={t('entry.voices')}>
-          {VOICES.map((command) => (
-            <Row
-              key={command}
-              title={labelOf(command)}
-              opens={false}
-              onClick={() => actions.run(command, 'pointer')}
-            />
-          ))}
-        </Group>
+          {insert.state.checked ? (
+            <Group surface="bare" title={t('entry.insertInto')}>
+              <Choice
+                label={t('entry.insertInto')}
+                value={scope}
+                options={INSERT_SCOPES.map((value) => ({
+                  value,
+                  label: t(`toolbox.insert.${value}`),
+                }))}
+                onChange={(next) => actions.dispatch({ type: 'insertScope', scope: next })}
+              />
+            </Group>
+          ) : null}
+          <Group title={t('entry.voices')}>
+            {VOICES.map((command) => (
+              <Row
+                key={command}
+                title={labelOf(command)}
+                opens={false}
+                onClick={() => actions.run(command, 'pointer')}
+              />
+            ))}
+          </Group>
+        </Ground>
       </PopoverContent>
     </Popover>
   )

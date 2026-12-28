@@ -7,6 +7,7 @@ import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { Button, type ButtonIcon } from './Button'
 import { firstField } from './first-field'
+import { Ground } from './Ground'
 import { PhonePage } from './PhonePage'
 import { Dialog as Modal, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
 import { StatusMessage } from './StatusMessage'
@@ -180,7 +181,7 @@ export function Dialog({
               size === 'tall' || nav ? 'pt-4' : 'pt-1',
             )}
           >
-            {form.wrap(children)}
+            <Ground is="page">{form.wrap(children)}</Ground>
           </div>
         </div>
         {submit || footCloses ? (

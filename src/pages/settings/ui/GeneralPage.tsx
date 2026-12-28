@@ -61,14 +61,10 @@ export function GeneralPage() {
           control={
             <Stepper
               label={t('goal.row')}
-              value={DAILY_GOALS.indexOf(dailyGoal)}
-              min={0}
-              max={DAILY_GOALS.length - 1}
-              format={(at) => {
-                const minutes = DAILY_GOALS[at] ?? 0
-                return minutes === 0 ? t('goal.off') : t('goal.minutes', { minutes })
-              }}
-              onChange={(at) => setDailyGoal(settings, DAILY_GOALS[at] ?? dailyGoal)}
+              value={dailyGoal}
+              values={DAILY_GOALS}
+              format={(minutes) => (minutes === 0 ? t('goal.off') : t('goal.minutes', { minutes }))}
+              onChange={(minutes) => setDailyGoal(settings, minutes)}
               decrease={t('goal.shorter')}
               increase={t('goal.longer')}
             />

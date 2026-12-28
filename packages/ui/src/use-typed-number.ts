@@ -22,9 +22,10 @@ export function useTypedNumber({
     setWas(value)
     setShown(value)
   }
+  const grain = Number.isInteger(step) ? 1 : step
   const keep = (next: number | null) => {
     if (next === null) return setShown(value)
-    const within = Math.min(max, Math.max(min, Math.round(next / step) * step))
+    const within = Math.min(max, Math.max(min, Math.round(next / grain) * grain))
     setShown(within)
     if (within !== value) onChange(within)
   }

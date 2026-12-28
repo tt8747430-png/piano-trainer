@@ -1,10 +1,9 @@
+import { Tabs } from '@base-ui/react/tabs'
 import {
   CanvasHand,
   type CanvasZoom,
   CanvasZoomHost,
   FollowPlayheadContext,
-  ModePanel,
-  ModeScreen,
   ScoreCornerTools,
   SheetToolsContext,
 } from '@piano/ui/music'
@@ -36,7 +35,15 @@ import {
   useElementSize,
 } from '@piano/ui/lib'
 import { useEdgeScroll, useKeyboardHeight, useKeyboardTop, useSetSearch } from '@/shared/lib'
-import { AREA_HOOK, PanelMemoryContext, Sheet, Toolbar, ToolSeparator, Button } from '@piano/ui'
+import {
+  AREA_HOOK,
+  PanelMemoryContext,
+  Sheet,
+  TabPanel,
+  Toolbar,
+  ToolSeparator,
+  Button,
+} from '@piano/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
 import {
@@ -98,6 +105,25 @@ const PANEL_EDGE =
   'ml-[calc(-1*max(var(--gutter),env(safe-area-inset-left)))] pl-[env(safe-area-inset-left)]'
 
 const STATUS_ROOM = { block: '--over-screen-footer' }
+
+const EDIT_BAR = {
+  row: 'z-under-dock bg-card px-3 small-phone:px-0',
+  inBar:
+    'z-dock -mt-15 mr-[7.75rem] ml-auto w-[calc(100vw-28.75rem)] max-w-96 overflow-x-auto overscroll-x-contain scrollbar-none',
+} as const
+
+function PhoneEditBar({ className }: { className: string }) {
+  const { t } = useTranslation('editor')
+  return (
+    <Toolbar
+      label={t('editActions')}
+      className={cn('relative h-14 shrink-0 justify-between', className)}
+    >
+      <EditActions />
+      <SheetLayoutKey className={PHONE_ACTION} />
+    </Toolbar>
+  )
+}
 
 export function ScoreEditor({
   target,
@@ -246,7 +272,7 @@ function EditorScreen({
   return (
     <>
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
-        <ModeScreen mode="edit" className={cn(SCORE_SCREEN, SCORE_FOOT)}>
+        <Tabs.Root value="edit" className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           {done ? (
             <div {...AREA_HOOK.on('bar')} className="z-20">
               <ScoreBar
@@ -256,7 +282,7 @@ function EditorScreen({
               />
               {laptop ? null : (
                 <div className="-mx-gutter">
-                  <EditActions phone layout={<SheetLayoutKey className={PHONE_ACTION} />} />
+                  <PhoneEditBar className={EDIT_BAR.row} />
                 </div>
               )}
             </div>
@@ -269,11 +295,7 @@ function EditorScreen({
                 onPrint={() => setPrinting(true)}
               />
               {!laptop ? (
-                <EditActions
-                  phone
-                  inBar={sideways}
-                  layout={<SheetLayoutKey className={PHONE_ACTION} />}
-                />
+                <PhoneEditBar className={EDIT_BAR[sideways ? 'inBar' : 'row']} />
               ) : chords ? (
                 <Toolbar
                   label={t('editor:editActions')}
@@ -326,8 +348,8 @@ function EditorScreen({
               <CaretLine />
             ) : null}
           </PlayerArea>
-          <ModePanel
-            mode="edit"
+          <TabPanel
+            value="edit"
             {...AREA_HOOK.on('work')}
             className={
               rail
@@ -420,9 +442,9 @@ function EditorScreen({
               />
             )}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
-          </ModePanel>
+          </TabPanel>
           {panel ? null : <EditorKeyboard stepAside={!typing && !folded} />}
-        </ModeScreen>
+        </Tabs.Root>
       </CanvasZoomHost>
       <FieldDocked value={typing}>
         <OpenField anchor={typing ? docked : anchor} />

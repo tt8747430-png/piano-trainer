@@ -45,9 +45,8 @@ export { PageFollowContext } from './page-turn'
 export { FollowPlayheadContext, useCanvasReveal, useCanvasShift } from './canvas-reveal'
 export { COARSE_REACH } from '../lib/coarse-reach'
 export { PlayerBar } from './PlayerBar'
-export { ModePanel, ModeScreen, PlayerModeTabs } from './PlayerModeTabs'
+export { PlayerModeTabs, type ScoreMode } from './PlayerModeTabs'
 export type { TransportKeys, TransportPlayback } from './PlayerTransport'
-export type { ScoreMode } from './mode-tabs'
 export type { PlayerBarForm } from './player-bar-form'
 export {
   COVER_PAINTS,

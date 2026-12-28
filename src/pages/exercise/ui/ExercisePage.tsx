@@ -224,7 +224,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                   min={TEMPO_RANGE.min}
                   max={TEMPO_RANGE.max}
                   step={TEMPO_STEP}
-                  typed
                   format={(bpm) => t('practice:exercisePage.bpm', { bpm })}
                   onChange={(bpm) => setSearch({ tempo: bpm })}
                   decrease={t('practice:exercisePage.slower')}
@@ -242,7 +241,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                   min={tempo}
                   max={TEMPO_RANGE.max}
                   step={TEMPO_STEP}
-                  typed
                   format={(bpm) =>
                     bpm > tempo
                       ? t('practice:exercisePage.bpm', { bpm })

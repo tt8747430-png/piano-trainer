@@ -223,7 +223,7 @@ export function EditorView() {
         )}
         onPick={(music) => setScoreView(settings, { music })}
       />
-      <Group surface="panel" label={t('parts.title')}>
+      <Group label={t('parts.title')}>
         <ScoreLayoutRows
           music={draft}
           voices={voices}

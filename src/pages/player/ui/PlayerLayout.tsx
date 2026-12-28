@@ -1,5 +1,6 @@
+import { Tabs } from '@base-ui/react/tabs'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { CountInBeat, ModePanel, ModeScreen, RunResults } from '@piano/ui/music'
+import { CountInBeat, RunResults } from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
@@ -33,7 +34,7 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
 import { opensOnPickup, printedBarNumber, TICKS_PER_BEAT, HANDS } from '@piano/music'
-import { Rail, RailPanel, type MenuAction, type MenuItem, ViewIcon } from '@piano/ui'
+import { Rail, RailPanel, TabPanel, type MenuAction, type MenuItem, ViewIcon } from '@piano/ui'
 import {
   SongPlayerBar,
   type PlayerBarChoice,
@@ -522,7 +523,7 @@ export function PlayerLayout({
       </div>
     )
   return (
-    <ModeScreen mode="practice" data-player-screen="" className="flex min-h-0 flex-1 flex-col">
+    <Tabs.Root value="practice" data-player-screen="" className="flex min-h-0 flex-1 flex-col">
       <SongPlayerBar
         form={laptop ? 'laptop' : 'phone'}
         title={title}
@@ -556,7 +557,7 @@ export function PlayerLayout({
           more: phoneMore,
         }}
       />
-      <ModePanel mode="practice" className="flex min-h-0 flex-1">
+      <TabPanel value="practice" className="flex min-h-0 flex-1">
         {laptop ? (
           <Rail
             id="player-panels"
@@ -709,7 +710,7 @@ export function PlayerLayout({
             ) : null}
           </PlayerScreen>
         </div>
-      </ModePanel>
-    </ModeScreen>
+      </TabPanel>
+    </Tabs.Root>
   )
 }

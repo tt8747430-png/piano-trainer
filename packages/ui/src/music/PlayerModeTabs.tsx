@@ -1,21 +1,48 @@
 import { Tabs } from '@base-ui/react/tabs'
+import { Music, Pencil, type LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
-import { TabPanel } from '../TabPanel'
 import { COARSE_REACH } from '../lib/coarse-reach'
-import { useModeTabs, type ScoreMode } from './mode-tabs'
+export type ScoreMode = 'practice' | 'edit'
 
-export function ModeScreen({
-  mode,
-  ...props
-}: { mode: ScoreMode } & Omit<Tabs.Root.Props, 'value'>) {
-  return <Tabs.Root value={mode} {...props} />
+interface ModeTab {
+  readonly which: ScoreMode
+  readonly icon: LucideIcon
+  readonly label: string
+  readonly chosen: boolean
+  readonly reason: string | undefined
+  readonly onClick: (() => void) | undefined
 }
 
-export function ModePanel({
+function useModeTabs({
   mode,
-  ...props
-}: { mode: ScoreMode } & Omit<Tabs.Panel.Props, 'value'>) {
-  return <TabPanel value={mode} {...props} />
+  waiting,
+  onPractice,
+  onEdit,
+}: {
+  mode: ScoreMode
+  waiting?: string | undefined
+  onPractice(): void
+  onEdit?: (() => void) | undefined
+}): { readonly label: string; readonly tabs: readonly ModeTab[] } {
+  const { t } = useTranslation('common')
+  const tab = (
+    which: ScoreMode,
+    icon: LucideIcon,
+    label: string,
+    act: (() => void) | undefined,
+  ): ModeTab => {
+    const chosen = mode === which
+    const reason = which === 'practice' && !chosen ? waiting : undefined
+    return { which, icon, label, chosen, reason, onClick: chosen || reason ? undefined : act }
+  }
+  return {
+    label: t('editMode.label'),
+    tabs: [
+      tab('practice', Music, t('editMode.practice'), onPractice),
+      tab('edit', Pencil, t('editMode.editing'), onEdit),
+    ],
+  }
 }
 
 const LOOKS = {

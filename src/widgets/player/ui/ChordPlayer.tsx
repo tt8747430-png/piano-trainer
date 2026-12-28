@@ -40,7 +40,7 @@ import {
   useProgressionMaking,
 } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
-import { Piano } from '@/features/playback'
+import { MidiSettings, Piano } from '@/features/playback'
 import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-items'
 import { saveOnline } from '@/features/share'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
@@ -160,7 +160,6 @@ import {
   ChartBody,
   FollowRow,
   KeyBody,
-  MidiBody,
   PlaybackBody,
   StyleRows,
   TempoBody,
@@ -925,7 +924,6 @@ export function ChordPlayer({
                       </span>
                     </button>
                   }
-                  wide
                   actions={[...sheetActs, saveAsAct, ...draftActs]}
                 />
                 <span
@@ -1186,7 +1184,7 @@ export function ChordPlayer({
                     <Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />
                   }
                 >
-                  <MidiBody surface="band" />
+                  <MidiSettings />
                 </Sheet>
               </>
             ),
@@ -1267,7 +1265,12 @@ export function ChordPlayer({
                 </div>
               ),
               chart: <ChartBody hand={hand} show={show} onShow={onShow} />,
-              midi: <MidiBody follow />,
+              midi: (
+                <>
+                  <MidiSettings />
+                  <FollowRow />
+                </>
+              ),
               export: (
                 <Group label={t('chordPlayer.exportMenu.label')}>
                   {(

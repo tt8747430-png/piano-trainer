@@ -94,7 +94,6 @@ function StepRow({
       <LessonRow
         render={<StepLink step={step} />}
         mark={Icon ? <Icon strokeWidth={1.75} /> : undefined}
-        square={step.kind !== 'lesson'}
         done={done}
         share={share}
         current={next}

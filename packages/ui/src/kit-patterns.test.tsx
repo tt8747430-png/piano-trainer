@@ -27,7 +27,9 @@ import {
   Stepper,
   Checkbox,
 } from '@piano/ui'
-import { ModePanel, ModeScreen, PlayerModeTabs } from './music/PlayerModeTabs'
+import { Tabs } from '@base-ui/react/tabs'
+import { TabPanel } from './TabPanel'
+import { PlayerModeTabs } from './music/PlayerModeTabs'
 import { MusicPicker } from './music/pickers/MusicPicker'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Slider } from './Slider'
@@ -154,7 +156,7 @@ function Places() {
 function Modes({ waiting }: { waiting?: string }) {
   const [mode, setMode] = useState<'practice' | 'edit'>(waiting ? 'edit' : 'practice')
   return (
-    <ModeScreen mode={mode}>
+    <Tabs.Root value={mode}>
       <div className="flex bg-inverse p-3">
         <PlayerModeTabs
           mode={mode}
@@ -163,10 +165,10 @@ function Modes({ waiting }: { waiting?: string }) {
           onEdit={() => setMode('edit')}
         />
       </div>
-      <ModePanel mode={mode}>
+      <TabPanel value={mode}>
         <p>The score</p>
-      </ModePanel>
-    </ModeScreen>
+      </TabPanel>
+    </Tabs.Root>
   )
 }
 

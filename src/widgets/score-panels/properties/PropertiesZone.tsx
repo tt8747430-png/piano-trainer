@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PROPERTIES_PLACES, type PropertiesPlace } from '@/entities/views'
-import { Button, PanelEdge, PanelPlaceMenu } from '@piano/ui'
+import { Button, Ground, PanelEdge, PanelPlaceMenu } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 import { PropertiesPanel } from './PropertiesPanel'
 
@@ -33,19 +33,21 @@ export function PropertiesZone({
       className={cn('relative flex min-h-0 shrink-0 flex-col bg-card', look)}
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-4">
-        <PropertiesPanel
-          acts={
-            <>
-              <PanelPlaceMenu places={PROPERTIES_PLACES} value={place} onPlace={onPlace} />
-              <Button
-                tone="ghost"
-                icon={X}
-                label={t('common:hidePanel')}
-                onClick={() => onOpen(false)}
-              />
-            </>
-          }
-        />
+        <Ground is="panel">
+          <PropertiesPanel
+            acts={
+              <>
+                <PanelPlaceMenu places={PROPERTIES_PLACES} value={place} onPlace={onPlace} />
+                <Button
+                  tone="ghost"
+                  icon={X}
+                  label={t('common:hidePanel')}
+                  onClick={() => onOpen(false)}
+                />
+              </>
+            }
+          />
+        </Ground>
       </div>
       <PanelEdge
         {...edge}

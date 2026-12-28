@@ -1,8 +1,8 @@
-import { Plus, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useRender } from '@base-ui/react/use-render'
+import type { LucideIcon } from 'lucide-react'
+import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { matchesQuery } from './lib/fold-text'
-import { Button } from './Button'
 import { Group } from './Group'
 import { Dialog } from './Dialog'
 import { Field } from './Field'
@@ -20,9 +20,8 @@ export interface AddGroup {
   readonly typed?: boolean
 }
 
-export function AddItemButton({
-  look = 'row',
-  label,
+export function AddItemDialog({
+  button,
   title,
   nameLabel,
   createLabel,
@@ -31,8 +30,7 @@ export function AddItemButton({
   onPick,
   onCreate,
 }: {
-  look?: 'row' | 'button'
-  label: string
+  button: ReactElement
   title: string
   nameLabel?: string
   createLabel: string
@@ -69,24 +67,10 @@ export function AddItemButton({
       setBusy(false)
     }
   }
+  const opener = useRender({ render: button, props: { onClick: () => setOpen(true) } })
   return (
     <>
-      {look === 'button' ? (
-        <Button tone="outline" icon={Plus} onClick={() => setOpen(true)}>
-          {label}
-        </Button>
-      ) : (
-        <button
-          type="button"
-          className="flex min-h-11 w-full items-center gap-2 rounded-control text-left font-semibold text-link reacts focus-visible:-outline-offset-3"
-          onClick={() => setOpen(true)}
-        >
-          <span aria-hidden className="grid size-11 shrink-0 place-items-center">
-            <Plus className="size-5" strokeWidth={2.2} />
-          </span>
-          {label}
-        </button>
-      )}
+      {opener}
       <Dialog
         open={open}
         onOpenChange={close}

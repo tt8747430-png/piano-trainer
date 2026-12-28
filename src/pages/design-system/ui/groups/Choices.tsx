@@ -49,20 +49,18 @@ export function Choices() {
             />
           )}
         </Live>
-        {(['under', 'beside', 'fold'] as const).map((field) => (
-          <Live key={field} start={FIRST} wide title={t(`looks.${field}`)}>
-            {(value, set) => (
-              <Choice
-                field={field}
-                label={t('words.hands')}
-                info={t('words.titleNote')}
-                options={hands}
-                value={value}
-                onChange={set}
-              />
-            )}
-          </Live>
-        ))}
+        <Live start={FIRST} wide title={t('shows.withLabel')}>
+          {(value, set) => (
+            <Choice
+              field
+              label={t('words.hands')}
+              info={t('words.titleNote')}
+              options={hands}
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
         <Live start={COLOUR} wide title={t('looks.swatches')}>
           {(value, set) => (
             <Choice

@@ -329,7 +329,7 @@ function OptionsInPlace<V extends OptionValue>(props: OpenList<V>) {
   if (!searched) return list
   return (
     <div className="flex flex-col gap-3">
-      <SearchBox label={t('nav.search')} value={query} onChange={setQuery} surface="sheet" />
+      <SearchBox label={t('nav.search')} value={query} onChange={setQuery} />
       {found.every((group) => group.options.length === 0) ? (
         <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
           {t('picker.none', { query: query.trim() })}

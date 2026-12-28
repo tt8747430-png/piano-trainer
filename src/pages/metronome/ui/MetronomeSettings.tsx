@@ -18,7 +18,6 @@ type Opened = 'subdivision' | 'sound' | 'speed' | 'trainer'
 export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
   const { t } = useTranslation('practice')
   const [opened, setOpened] = useState<Opened | null>(null)
-  const meter = METRONOME_METERS.findIndex((each) => each === metronome.meter)
   const sheet = (which: Opened, title: string, body: ReactNode) => (
     <Sheet
       laptop="popover"
@@ -38,7 +37,6 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
     label: t(`metronome.sounds.${sound}`),
   }))
   const { speed, trainer } = metronome
-  const volume = METRONOME_VOLUMES.findIndex((each) => each === metronome.volume)
   return (
     <>
       <Group label={t('metronome.group')}>
@@ -49,14 +47,9 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
           control={
             <Stepper
               label={t('metronome.timeSignature')}
-              value={meter}
-              min={0}
-              max={METRONOME_METERS.length - 1}
-              format={(at) => METRONOME_METERS[at] ?? metronome.meter}
-              onChange={(at) => {
-                const next = METRONOME_METERS[at]
-                if (next) metronome.setMeter(next)
-              }}
+              value={metronome.meter}
+              values={METRONOME_METERS}
+              onChange={metronome.setMeter}
             />
           }
         />
@@ -81,14 +74,10 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
           control={
             <Stepper
               label={t('metronome.volume')}
-              value={volume}
-              min={0}
-              max={METRONOME_VOLUMES.length - 1}
-              format={(at) => `${METRONOME_VOLUMES[at] ?? metronome.volume}%`}
-              onChange={(at) => {
-                const next = METRONOME_VOLUMES[at]
-                if (next !== undefined) metronome.setVolume(next)
-              }}
+              value={metronome.volume}
+              values={METRONOME_VOLUMES}
+              format={(percent) => `${percent}%`}
+              onChange={metronome.setVolume}
             />
           }
         />

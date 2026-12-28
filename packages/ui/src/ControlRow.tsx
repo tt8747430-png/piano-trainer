@@ -2,12 +2,10 @@ import { useId, type ReactNode } from 'react'
 
 export function ControlRow({
   label,
-  code = false,
   whole = false,
   children,
 }: {
   label: string
-  code?: boolean
   whole?: boolean
   children: (id: string) => ReactNode
 }) {
@@ -19,7 +17,7 @@ export function ControlRow({
     >
       <label
         htmlFor={id}
-        className={`w-30 sm:w-32 max-sm:in-data-whole:w-auto shrink-0 wrap-anywhere text-sm text-muted-foreground ${code ? 'font-mono' : ''}`}
+        className="w-30 shrink-0 font-mono text-sm wrap-anywhere text-muted-foreground max-sm:in-data-whole:w-auto sm:w-32"
       >
         {label}
       </label>

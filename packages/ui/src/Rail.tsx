@@ -12,6 +12,7 @@ import {
 import { Tabs } from '@base-ui/react/tabs'
 import { use, useState, type ComponentProps, type PointerEvent, type ReactNode } from 'react'
 import { PanelEdge } from './PanelEdge'
+import { Ground } from './Ground'
 import { HiddenPanel } from './HiddenPanel'
 import { usePanelHidden } from './panel-memory'
 import { useTranslation } from 'react-i18next'
@@ -247,7 +248,9 @@ export function RailPanel({
         {win ? <PanelPlaceMenu places={PANEL_MODES} value={win.mode} onPlace={win.onMode} /> : null}
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={() => rail?.fold(true)} />
       </header>
-      <div className={cn('min-h-0 flex-1 px-4 pt-4 pb-6', PANEL_BODY[mode])}>{children}</div>
+      <div className={cn('min-h-0 flex-1 px-4 pt-4 pb-6', PANEL_BODY[mode])}>
+        <Ground is="panel">{children}</Ground>
+      </div>
       {EDGES[mode].map((edge) => (
         <PanelEdge
           key={`${edge.panel}-${edge.side}`}
