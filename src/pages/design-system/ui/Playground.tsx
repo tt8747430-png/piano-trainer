@@ -175,7 +175,7 @@ export function Playground({
         <div
           role="group"
           aria-label={t('play.controls')}
-          className="grid grid-cols-1 gap-x-10 px-4 py-2 @2xl:grid-cols-2"
+          className="grid grid-cols-1 gap-x-8 px-4 py-2 @2xl:grid-cols-2"
         >
           {fields.filter(({ control }) => control.kind === 'choice').map(fieldOf)}
           {takesIcon ? (

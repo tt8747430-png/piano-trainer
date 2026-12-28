@@ -44,7 +44,7 @@ function ColourKey({
       onKeyUp={release}
       onBlur={release}
       className={cn(
-        'group relative flex h-56 flex-1 touch-manipulation items-end justify-center overflow-hidden rounded-b-control pb-7 text-footnote font-semibold transition-transform duration-press ease-out select-none focus-visible:z-20 active:translate-y-1 lg:h-72',
+        'group relative flex h-56 flex-1 touch-manipulation items-end justify-center overflow-hidden rounded-b-control pb-8 text-footnote font-semibold transition-transform duration-press ease-out select-none focus-visible:z-20 active:translate-y-1 lg:h-72',
         INK_ON[family],
       )}
       style={{ background: `var(--p-${family}-500)` }}
@@ -70,7 +70,7 @@ export function ColourKeyboard() {
   const [shown, setShown] = useState<Family>('blue')
   return (
     <div className="flex flex-col">
-      <div role="group" aria-label={t('families.label')} className="relative flex gap-0.5">
+      <div role="group" aria-label={t('families.label')} className="relative flex gap-1">
         {KEYS.map(({ family, note }) => (
           <ColourKey
             key={family}

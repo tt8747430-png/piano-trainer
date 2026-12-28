@@ -7,7 +7,7 @@ import { PRACTICE_SORTS, type PracticeLibraryView } from '@/features/manage-item
 import { usePatternLibrary } from '../model/use-pattern-library'
 
 function GroupTitle({ children }: { children: string }) {
-  return <h3 className="mx-1 mt-2 -mb-1 caps">{children}</h3>
+  return <h3 className="mx-1 mt-2 -mb-1 section-label">{children}</h3>
 }
 
 const GROUP_CHIPS = 'my-0 gap-y-2 px-0.5'

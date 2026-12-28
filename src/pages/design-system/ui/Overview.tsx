@@ -140,7 +140,7 @@ export function Overview() {
   const heading = usePageHeading<HTMLHeadingElement>(t('title'))
   return (
     <>
-      <header className="flex flex-col gap-3 px-4 pt-10 pb-8 lg:px-12 lg:pt-16 lg:pb-12">
+      <header className="flex flex-col gap-3 px-4 pt-8 pb-8 lg:px-12 lg:pt-16 lg:pb-12">
         <h1
           {...heading}
           className="font-sans text-4xl font-semibold tracking-title outline-none lg:text-5xl"
@@ -172,7 +172,7 @@ export function Overview() {
           </li>
         ))}
       </ul>
-      <h2 className="border-t border-hairline px-4 pt-12 pb-5 font-sans text-2xl font-semibold tracking-title lg:px-12">
+      <h2 className="border-t border-hairline px-4 pt-12 pb-4 font-sans text-2xl font-semibold tracking-title lg:px-12">
         {t('foundations')}
       </h2>
       <div className="grid gap-px border-y border-hairline bg-hairline md:grid-cols-2 xl:grid-cols-4">
@@ -190,7 +190,7 @@ export function Overview() {
           </PageLink>
         ))}
       </div>
-      <h2 className="px-4 pt-12 pb-5 font-sans text-2xl font-semibold tracking-title lg:px-12">
+      <h2 className="px-4 pt-12 pb-4 font-sans text-2xl font-semibold tracking-title lg:px-12">
         {t('components')}
       </h2>
       <div className="grid gap-px border-y border-hairline bg-hairline md:grid-cols-2 xl:grid-cols-3">

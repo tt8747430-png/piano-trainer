@@ -57,7 +57,7 @@ export function StatusMessage({
     <div
       data-slot="status-message"
       data-kind={kind}
-      className="flex flex-col items-center gap-2 px-5 py-14 text-center landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:items-start landscape-phone:gap-x-5 landscape-phone:py-6 landscape-phone:text-start"
+      className="flex flex-col items-center gap-2 px-4 py-14 text-center landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:items-start landscape-phone:gap-x-4 landscape-phone:py-6 landscape-phone:text-start"
     >
       <span
         aria-hidden

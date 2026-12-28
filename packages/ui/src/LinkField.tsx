@@ -5,7 +5,7 @@ import { Button } from './primitives/button'
 export function LinkField({ url, onCopy }: { url: string; onCopy: () => void }) {
   const { t } = useTranslation('songs')
   return (
-    <div className="flex min-h-14 items-center gap-2 rounded-control bg-muted pr-1.5 pl-4">
+    <div className="flex min-h-14 items-center gap-2 rounded-control bg-muted pr-2 pl-4">
       <span className="min-w-0 flex-1 truncate text-muted-foreground select-text">{url}</span>
       <Button
         variant="ghost"

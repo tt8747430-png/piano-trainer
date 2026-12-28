@@ -29,7 +29,7 @@ export function PractiseMistakesButton({
       type="button"
       onClick={onStart}
       className={cn(
-        'group/mistakes flex min-h-11 w-full items-center gap-4 rounded-card bg-destructive/8 py-1 ps-3 pe-5 text-start transition-colors duration-quick ease-out hover:bg-destructive/12',
+        'group/mistakes flex min-h-11 w-full items-center gap-4 rounded-card bg-destructive/8 py-1 ps-3 pe-4 text-start transition-colors duration-quick ease-out hover:bg-destructive/12',
         className,
       )}
     >
@@ -50,7 +50,7 @@ export function PractiseMistakesButton({
           />
         ))}
       </svg>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-base leading-tight font-bold text-balance">
           {t('mistakes.practise')}
         </span>

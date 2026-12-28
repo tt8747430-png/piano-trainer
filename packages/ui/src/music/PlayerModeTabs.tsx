@@ -23,7 +23,7 @@ export function PlayerModeTabs(props: Parameters<typeof useModeTabs>[0]) {
   return (
     <Tabs.List
       aria-label={label}
-      className="flex h-10 shrink-0 items-center gap-0.5 rounded-control ring-[1.5px] ring-inverse-foreground/55 ring-inset"
+      className="flex h-10 shrink-0 items-center gap-1 rounded-control ring-[1.5px] ring-inverse-foreground/55 ring-inset"
     >
       {tabs.map(({ which, icon: Icon, label: name, chosen, reason, onClick }) => (
         <Tabs.Tab

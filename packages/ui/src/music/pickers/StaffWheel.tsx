@@ -108,7 +108,7 @@ export function StaffWheel({
   bottom: WheelFigure | number
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-col items-center gap-1.5">
+    <div role="group" aria-label={label} className="flex flex-col items-center gap-2">
       <span aria-hidden className="text-sm font-semibold text-muted-foreground">
         {label}
       </span>

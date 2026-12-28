@@ -44,7 +44,7 @@ function Part({ label, value, children }: { label: string; value?: string; child
   return (
     <div className="flex flex-col gap-2">
       <div className="mx-4 flex items-baseline justify-between gap-3">
-        <span className="caps">{label}</span>
+        <span className="section-label">{label}</span>
         {value ? <span className="text-footnote text-foreground">{value}</span> : null}
       </div>
       {children}

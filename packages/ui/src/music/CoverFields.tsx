@@ -29,7 +29,7 @@ export function CoverFields({
   const paint = PAINT[look.paint]
   const covers = parts === 'cover-colour'
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {parts === 'picture-and-colour' ? (
         <div className="flex flex-col gap-2">
           <span aria-hidden className="text-sm text-muted-foreground">

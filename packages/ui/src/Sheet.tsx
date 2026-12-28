@@ -265,8 +265,8 @@ export function SheetContent({
       >
         <div className="flex min-w-0 items-center gap-2">
           {back}
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <h2 className="text-lg/tight font-semibold tracking-title text-balance break-words">
                 {heading ?? title}
               </h2>
@@ -307,7 +307,7 @@ export function SheetContent({
       <DrawerHeader
         className={cn(
           SHEET_HEAD,
-          'items-start px-4 pt-2.5 pb-2 text-center landscape-phone:pb-1 group-data-[swipe-axis=y]/drawer-popup:text-center',
+          'items-start px-4 pt-3 pb-2 text-center landscape-phone:pb-1 group-data-[swipe-axis=y]/drawer-popup:text-center',
           beside &&
             'min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-2 pr-2 text-start line-b',
           beside && back && 'pl-2',
@@ -320,13 +320,13 @@ export function SheetContent({
         ) : null}
         <div
           className={cn(
-            'col-start-2 row-start-1 flex min-w-0 flex-col items-center gap-0.5',
-            beside ? 'items-start' : 'pt-3 large-text:pt-1.5',
+            'col-start-2 row-start-1 flex min-w-0 flex-col items-center gap-1',
+            beside ? 'items-start' : 'pt-3 large-text:pt-2',
           )}
         >
           <div
             className={cn(
-              'flex min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-1',
+              'flex min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1',
               beside && 'justify-start',
             )}
           >
@@ -374,7 +374,7 @@ export function SheetContent({
       <div
         {...pageScroll}
         className={cn(
-          'flex min-h-0 flex-auto flex-col gap-4 scroll-pt-9 -mt-0.5 overflow-y-auto px-4 pt-1.5 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-10 *:shrink-0',
+          'flex min-h-0 flex-auto flex-col gap-4 scroll-pt-9 -mt-0.5 overflow-y-auto px-4 pt-2 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-8 *:shrink-0',
           beside && 'mt-0 pt-4',
           foot !== undefined && 'group-data-[swipe-axis=y]/drawer-popup:pb-4',
         )}

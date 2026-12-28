@@ -310,7 +310,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
 }
 
 function Caps({ children }: { children: ReactNode }) {
-  return <p className="px-4 caps">{children}</p>
+  return <p className="px-4 section-label">{children}</p>
 }
 
 function Chip({ onClick, children }: { onClick: () => void; children: ReactNode }) {
@@ -337,7 +337,7 @@ function PaletteSection({
   const { t } = useTranslation('search')
   return (
     <Autocomplete.Group items={section.items} className="flex flex-col gap-2">
-      <Autocomplete.GroupLabel render={<p />} className="px-4 caps">
+      <Autocomplete.GroupLabel render={<p />} className="px-4 section-label">
         {section.heading}
       </Autocomplete.GroupLabel>
       <div className="overflow-hidden card">

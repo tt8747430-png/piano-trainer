@@ -31,7 +31,7 @@ export function AddNameForm({ label, onAdd }: { label: string; onAdd: (name: str
         type="submit"
         variant="secondary"
         disabled={!typed}
-        className="h-12 rounded-control px-5"
+        className="h-12 rounded-control px-4"
       >
         {t('add')}
       </Button>

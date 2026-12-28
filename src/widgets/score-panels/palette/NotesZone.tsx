@@ -33,7 +33,7 @@ function NamedKeys({
 }) {
   return (
     <section aria-label={title}>
-      <h3 aria-hidden className="px-1.5 pb-1 caps">
+      <h3 aria-hidden className="px-1.5 pb-1 section-label">
         {title}
       </h3>
       {about ? <p className="px-1.5 pb-1.5 text-footnote text-muted-foreground">{about}</p> : null}
@@ -53,7 +53,7 @@ function Keys({
 }) {
   return (
     <section aria-label={title}>
-      <h3 aria-hidden className="px-1.5 pb-1 caps">
+      <h3 aria-hidden className="px-1.5 pb-1 section-label">
         {title}
       </h3>
       <div

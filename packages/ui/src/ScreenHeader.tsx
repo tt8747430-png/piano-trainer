@@ -81,7 +81,7 @@ export function ScreenHeader({
       <div
         className={cn(
           'group/head @container/head flex min-h-15 items-center lg:min-h-14 large-text:has-[[data-slot=head-actions]>:nth-child(2)]:flex-wrap',
-          large && (back ? 'gap-2 py-1 lg:gap-3' : 'gap-1.5 py-1 sm:gap-2'),
+          large && (back ? 'gap-2 py-1 lg:gap-3' : 'gap-2 py-1 sm:gap-2'),
           column && 'page-column',
           column === 'until-laptop' && 'lg:mx-0 lg:max-w-none',
         )}
@@ -90,7 +90,7 @@ export function ScreenHeader({
         {back ? <div className="-ms-1 flex shrink-0 print:hidden">{back}</div> : null}
         <div
           className={cn(
-            'flex min-w-0 flex-1 items-center gap-0.5',
+            'flex min-w-0 flex-1 items-center gap-1',
             !large && (back ? 'ms-2 lg:ms-3' : 'ms-1 lg:ms-0'),
             back &&
               'large-text:group-has-[[data-slot=head-actions]>:nth-child(2)]/head:order-last large-text:group-has-[[data-slot=head-actions]>:nth-child(2)]/head:basis-full',
@@ -115,7 +115,7 @@ export function ScreenHeader({
             {title}
           </h1>
           {count ? (
-            <span className="ms-2.5 shrink-0 text-lg whitespace-nowrap text-muted-foreground tabular-nums max-lg:text-subhead">
+            <span className="ms-3 shrink-0 text-lg whitespace-nowrap text-muted-foreground tabular-nums max-lg:text-subhead">
               {count}
             </span>
           ) : null}

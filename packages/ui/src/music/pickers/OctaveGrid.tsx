@@ -82,7 +82,7 @@ export function OctaveGrid({
       role="radiogroup"
       aria-label={label}
       onKeyDown={(event) => moveFocus(event, columns)}
-      className={cn('grid gap-1.5', columns === 4 ? 'grid-cols-4' : 'grid-cols-3')}
+      className={cn('grid gap-2', columns === 4 ? 'grid-cols-4' : 'grid-cols-3')}
     >
       {cells.map(({ pc, black, spellings }) => (
         <div

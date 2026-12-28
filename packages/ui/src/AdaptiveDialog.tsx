@@ -178,7 +178,7 @@ export function AdaptiveDialog({
           {nav ? (
             <nav
               aria-label={nav.label}
-              className="scrollbar-none flex min-h-0 flex-col gap-5 overflow-y-auto overscroll-contain border-r border-hairline px-3 pt-4 pb-5"
+              className="scrollbar-none flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain border-r border-hairline px-3 pt-4 pb-4"
             >
               {nav.content}
             </nav>
@@ -186,7 +186,7 @@ export function AdaptiveDialog({
           <div
             className={cn(
               'flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-6 pb-6 *:shrink-0',
-              size === 'tall' || nav ? 'pt-5' : 'pt-1',
+              size === 'tall' || nav ? 'pt-4' : 'pt-1',
             )}
           >
             {form.wrap(children)}

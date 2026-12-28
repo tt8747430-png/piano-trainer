@@ -80,7 +80,7 @@ function CreditsInOneLine({
     <div
       data-slot="score-credits"
       style={{ ...text, ...shift, paddingTop: CREDITS_GAP }}
-      className={cn('flex flex-col gap-0.5', className)}
+      className={cn('flex flex-col gap-1', className)}
     >
       <Subtitles credits={credits} edit={edit} />
       {all.length > 0 ? (

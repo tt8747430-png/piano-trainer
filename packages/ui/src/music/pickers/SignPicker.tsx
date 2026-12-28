@@ -22,8 +22,8 @@ function PickerHead({
   const { t } = useTranslation('common')
   return (
     <div className="flex items-start justify-between gap-3">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <h2 className="flex items-center gap-1.5 font-score text-xl leading-tight font-semibold text-pretty">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="flex items-center gap-2 font-score text-xl leading-tight font-semibold text-pretty">
           {title}
           {info ? <InfoTip name={title}>{info}</InfoTip> : null}
         </h2>
@@ -84,7 +84,7 @@ export function SignPicker({
           aria-label={title}
           align="start"
           className={cn(
-            'max-h-(--available-height) max-w-[calc(100vw-1rem)] gap-4 overflow-y-auto overscroll-contain p-5',
+            'max-h-(--available-height) max-w-[calc(100vw-1rem)] gap-4 overflow-y-auto overscroll-contain p-4',
             wide ? 'w-[30rem]' : 'w-96',
           )}
         >

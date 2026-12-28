@@ -56,7 +56,7 @@ export function RootChoice({
       className="flex flex-col gap-2"
     >
       {[roots.slice(0, 6), roots.slice(6)].map((track, index) => (
-        <div key={index} className="grid grid-cols-6 gap-0.5 rounded-card bg-muted p-0.75">
+        <div key={index} className="grid grid-cols-6 gap-1 rounded-card bg-muted p-0.75">
           {track.map((root) => (
             <Radio.Root
               key={printedNote(root)}

@@ -18,7 +18,7 @@ export function FieldLabel({
   children: string
 }) {
   return (
-    <span className="flex min-w-0 items-center gap-1.5">
+    <span className="flex min-w-0 items-center gap-2">
       {htmlFor === undefined ? (
         <span aria-hidden className={LOOKS[look]}>
           {children}

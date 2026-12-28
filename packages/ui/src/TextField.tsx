@@ -117,7 +117,7 @@ export function TextField({
     'aria-describedby': said,
   }
   return (
-    <div data-slot="text-field" className={cn('flex min-w-0 flex-col gap-1.5', className)}>
+    <div data-slot="text-field" className={cn('flex min-w-0 flex-col gap-2', className)}>
       <FieldLabel htmlFor={id} info={info}>
         {label}
       </FieldLabel>

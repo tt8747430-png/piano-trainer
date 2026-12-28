@@ -81,7 +81,7 @@ function Tile({ id, kind, size }: { id: string; kind: PublicKind; size: 'head' |
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="caps mx-4">{label}</span>
+      <span className="section-label mx-4">{label}</span>
       {children}
     </div>
   )
@@ -317,7 +317,7 @@ function PublishForm({
         ) : null}
       </Field>
       <div className="flex flex-col gap-2">
-        <label htmlFor={id} className="caps mx-4">
+        <label htmlFor={id} className="section-label mx-4">
           {t('public.description')}
         </label>
         <Textarea
@@ -374,7 +374,7 @@ function PublishForm({
   const preview = (
     <div className="flex flex-col gap-4">
       <section aria-label={t('public.preview')} className="flex flex-col gap-2">
-        <h2 className="caps mx-4">{t('public.preview')}</h2>
+        <h2 className="section-label mx-4">{t('public.preview')}</h2>
         <div className="flex items-center gap-4 card p-3">
           <Tile id={item.id} kind={item.kind} size="card" />
           <span className="flex min-w-0 flex-col gap-0.5">

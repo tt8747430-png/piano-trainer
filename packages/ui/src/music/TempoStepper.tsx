@@ -31,11 +31,11 @@ export function TempoStepper({
     )
   }
   return (
-    <div className="flex w-full flex-col items-center gap-0.5">
+    <div className="flex w-full flex-col items-center gap-1">
       <p aria-hidden className="text-subhead/[normal] text-muted-foreground">
         {mark ? `${mark} · ${t('metronome.bpm')}` : t('metronome.bpm')}
       </p>
-      <div className="flex w-full items-center justify-between gap-1.5 narrow-phone:gap-1 large-text:flex-wrap min-[25rem]:gap-2">
+      <div className="flex w-full items-center justify-between gap-2 narrow-phone:gap-1 large-text:flex-wrap min-[25rem]:gap-2">
         {STEPS.slice(0, 2).map(step)}
         <p
           className={cn(

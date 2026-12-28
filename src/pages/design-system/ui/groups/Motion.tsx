@@ -29,7 +29,7 @@ export function Motion() {
           {DURATIONS.map((name) => (
             <li
               key={name}
-              className="grid gap-x-8 gap-y-3 border-b border-border py-5 md:grid-cols-[18rem_minmax(0,1fr)] md:items-center"
+              className="grid gap-x-8 gap-y-3 border-b border-border py-4 md:grid-cols-[18rem_minmax(0,1fr)] md:items-center"
             >
               <span className="flex flex-col gap-1">
                 <span className="flex gap-3 font-mono text-footnote">

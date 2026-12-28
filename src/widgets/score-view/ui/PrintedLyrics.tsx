@@ -19,9 +19,7 @@ export function PrintedLyrics({
         return (
           <Fragment key={index}>
             {starts && heading ? (
-              <h2 className="pt-3 text-sm tracking-caps text-muted-foreground uppercase break-after-avoid">
-                {heading}
-              </h2>
+              <h2 className="pt-3 text-sm text-muted-foreground break-after-avoid">{heading}</h2>
             ) : null}
             <LineSegments
               line={line}

@@ -121,7 +121,7 @@ export function RowFace({
         {count ? (
           <>
             {' '}
-            <span className={cn('flex min-w-0 text-sm text-muted-foreground', place && 'mt-0.5')}>
+            <span className={cn('flex min-w-0 text-sm text-muted-foreground', place && 'mt-1')}>
               {detail ? (
                 <>
                   <span className="truncate">{detail}</span>
@@ -138,7 +138,7 @@ export function RowFace({
               data-slot="row-detail"
               className={cn(
                 'text-sm text-pretty wrap-break-word hyphens-long-words text-muted-foreground large-text:line-clamp-6',
-                place ? 'mt-0.5 line-clamp-5' : 'line-clamp-2',
+                place ? 'mt-1 line-clamp-5' : 'line-clamp-2',
               )}
             >
               {detail}
@@ -536,7 +536,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
         <span className="whitespace-nowrap">
           <span id={lastId}>{last}</span>
           {tip ? (
-            <InfoTip name={title} className="z-10 ms-1.5 align-middle">
+            <InfoTip name={title} className="z-10 ms-2 align-middle">
               {tip}
             </InfoTip>
           ) : null}

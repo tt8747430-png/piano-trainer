@@ -170,7 +170,7 @@ function Group({
   }
   return (
     <section aria-labelledby={id} className="flex flex-col gap-1.5">
-      <h2 id={id} className="px-1 caps">
+      <h2 id={id} className="px-1 section-label">
         {title}
       </h2>
       <ul className="flex flex-col rows-hairline overflow-hidden card">

@@ -45,7 +45,7 @@ export function PickerGrid({
       <div role="group" aria-label={label} className="flex flex-col gap-4">
         {rows.map((row) => (
           <div key={row.label} role="group" aria-label={row.label}>
-            <h4 aria-hidden className="pb-1.5 caps">
+            <h4 aria-hidden className="pb-2 section-label">
               {row.label}
             </h4>
             <TileGrid className="grid-cols-4 landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]">
@@ -113,7 +113,7 @@ export function PickerCell({
       aria-disabled={wait !== null || undefined}
       disabled={disabled}
       onClick={wait === null ? onClick : undefined}
-      className="grid min-h-13 min-w-11 place-items-center bg-card px-0.5 text-foreground/75 choice focus-visible:z-10 focus-visible:-outline-offset-3 disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-card motion-reduce:transition-none"
+      className="grid min-h-13 min-w-11 place-items-center bg-card px-1 text-foreground/75 choice focus-visible:z-10 focus-visible:-outline-offset-3 disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-card motion-reduce:transition-none"
     >
       {children}
     </button>

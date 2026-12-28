@@ -33,7 +33,7 @@ export function FeedbackPage() {
           if (online && !sending && text.trim() !== '') void send()
         }}
       >
-        <label htmlFor={id} className="caps mx-4">
+        <label htmlFor={id} className="section-label mx-4">
           {t('report.label')}
         </label>
         <Textarea

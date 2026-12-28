@@ -54,14 +54,14 @@ const COLUMNS = {
 
 const SEGMENT = {
   row: 'min-h-11 min-w-11 rounded-inner px-3 narrow-phone:px-1 py-1 text-sm font-medium ',
-  dense: 'min-h-10 min-w-10 rounded-inner px-3 low-phone:px-1.5 text-footnote font-semibold',
+  dense: 'min-h-10 min-w-10 rounded-inner px-3 low-phone:px-2 text-footnote font-semibold',
 } as const
 
 const ITEM: Record<ChoiceLook, string> = {
   segmented:
     'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:not-data-checked:bg-muted-hover data-checked:bg-chosen data-checked:text-chosen-foreground data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)]',
   chips:
-    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-1.5 bg-card px-3.5 text-subhead font-medium text-foreground line-in choice aria-pressed:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-[empty]:not-data-checked:opacity-45',
+    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-2 bg-card px-4 text-subhead font-medium text-foreground line-in choice aria-pressed:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-[empty]:not-data-checked:opacity-45',
   tiles:
     'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out hover:not-aria-checked:not-aria-pressed:bg-muted aria-checked:bg-chosen aria-checked:text-chosen-foreground aria-checked:ring-2 aria-checked:ring-chosen-edge aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge',
   cards: 'flex w-full items-center gap-3 py-2 pe-4 text-left',
@@ -69,7 +69,7 @@ const ITEM: Record<ChoiceLook, string> = {
 }
 
 const GROUP: Record<ChoiceLook, string> = {
-  segmented: 'grid w-full gap-0.5 bg-muted p-1',
+  segmented: 'grid w-full bg-muted p-1',
   chips: 'flex gap-2',
   tiles: 'grid gap-2',
   cards: 'gap-2',

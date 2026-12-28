@@ -145,7 +145,7 @@ export function BarEditor({
   return (
     <div data-setting={`bars.${surface}`} className="flex flex-col gap-4">
       <section data-slot="group" className="flex flex-col gap-2">
-        <h2 data-slot="group-heading" className="caps px-4">
+        <h2 data-slot="group-heading" className="section-label px-4">
           {title}
         </h2>
         <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
@@ -173,7 +173,7 @@ export function BarEditor({
       </section>
       {available.length > 0 ? (
         <section data-slot="group" className="flex flex-col gap-2">
-          <h2 data-slot="group-heading" className="caps px-4">
+          <h2 data-slot="group-heading" className="section-label px-4">
             {t('bars.available')}
           </h2>
           {room ? null : (

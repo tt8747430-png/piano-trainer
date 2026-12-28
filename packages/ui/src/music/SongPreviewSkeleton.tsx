@@ -11,7 +11,7 @@ export function SongPreviewSkeleton() {
         <Skeleton className="h-4 w-36 rounded-full" />
         <Skeleton className="h-11 w-22 rounded-full" />
       </div>
-      <div className="flex flex-col gap-10 rounded-card bg-card px-4 pt-6 pb-8 shadow-(--none)">
+      <div className="flex flex-col gap-8 rounded-card bg-card px-4 pt-6 pb-8 shadow-(--none)">
         <Skeleton className="mx-auto h-7 w-3/5 rounded-full" />
         {Array.from({ length: SYSTEMS }, (_, at) => (
           <ScoreSkeleton key={at} systems={1} staves={2} scale={SCALE} />

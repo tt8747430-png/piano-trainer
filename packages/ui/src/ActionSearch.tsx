@@ -93,7 +93,7 @@ export function ActionSearch({
           autoHighlight
           keepHighlight
         >
-          <label className="flex h-15 shrink-0 items-center gap-3 px-5 line-b">
+          <label className="flex h-15 shrink-0 items-center gap-3 px-4 line-b">
             <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
             <Autocomplete.Input
               type="search"
@@ -130,7 +130,7 @@ export function ActionSearch({
                       <span className="grid size-6 shrink-0 place-items-center text-muted-foreground">
                         <action.icon aria-hidden className="size-5" />
                       </span>
-                      <span className="flex min-w-0 flex-1 flex-col py-1.5">
+                      <span className="flex min-w-0 flex-1 flex-col py-2">
                         <span className="text-subhead">{action.label}</span>
                         {action.detail ? (
                           <span className="truncate text-footnote text-muted-foreground">
@@ -149,11 +149,11 @@ export function ActionSearch({
               </Autocomplete.Group>
             )}
           </Autocomplete.List>
-          <Autocomplete.Empty className="px-5 py-3 text-subhead text-muted-foreground empty:hidden">
+          <Autocomplete.Empty className="px-4 py-3 text-subhead text-muted-foreground empty:hidden">
             {said.none(query.trim())}
           </Autocomplete.Empty>
         </Autocomplete.Root>
-        <div className="flex h-11 shrink-0 items-center gap-4 px-5 text-footnote text-muted-foreground line-t">
+        <div className="flex h-11 shrink-0 items-center gap-4 px-4 text-footnote text-muted-foreground line-t">
           <span>{t('actionSearch.choose')}</span>
           <span>{said.go}</span>
           <span>{t('actionSearch.close')}</span>

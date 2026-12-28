@@ -71,7 +71,7 @@ export function VersionsWindow({
       ) : (
         <ul className="flex flex-col rows-hairline">
           {listed.versions.map((kept, index) => (
-            <li key={kept.version} className="flex min-h-14 items-center gap-3 py-1.5">
+            <li key={kept.version} className="flex min-h-14 items-center gap-3 py-2">
               <span className="min-w-0 flex-1 text-sm">
                 {t('original.publishedOn', { date: dateSaid(kept.publishedAt) })}
               </span>

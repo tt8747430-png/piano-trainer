@@ -18,7 +18,7 @@ export type GroupSurface = 'card' | 'fill' | 'framed' | 'bare' | 'panel' | 'band
 
 const HEADING = {
   section: 'font-sans text-xl leading-6 font-semibold',
-  list: 'caps',
+  list: 'section-label',
   row: 'font-sans text-base font-normal',
 } as const
 

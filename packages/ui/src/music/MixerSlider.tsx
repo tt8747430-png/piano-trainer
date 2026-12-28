@@ -46,7 +46,7 @@ export function MixerSlider({
         value={value}
         onValueChange={onChange}
         locale={locale}
-        className={row ? 'flex min-h-10 items-center gap-3 pe-2' : 'flex flex-col gap-2 pb-2.5'}
+        className={row ? 'flex min-h-10 items-center gap-3 pe-2' : 'flex flex-col gap-2 pb-3'}
       >
         {row ? (
           <>

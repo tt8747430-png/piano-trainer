@@ -4,7 +4,7 @@ import { FieldLabel } from './FieldLabel'
 import { useRowSurface } from './row-surface'
 
 const LAYOUTS = {
-  under: 'flex flex-col gap-1.5',
+  under: 'flex flex-col gap-2',
   beside: 'flex flex-wrap items-center justify-between gap-x-3 gap-y-2',
 } as const
 

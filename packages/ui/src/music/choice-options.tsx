@@ -16,7 +16,7 @@ export function useHandsOptions({
     value: each,
     label: t(`handsShort.${each}`),
     icon: painted ? (
-      <span className="flex gap-0.5">
+      <span className="flex gap-1">
         {each === 'both' ? (
           <>
             <HandSwatch hand="lh" />

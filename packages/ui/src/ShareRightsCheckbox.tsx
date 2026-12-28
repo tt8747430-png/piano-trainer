@@ -23,7 +23,7 @@ export function ShareRightsCheckbox({
   return (
     <label className="flex cursor-pointer items-start gap-3 px-1 text-sm">
       <Checkbox
-        className="mt-0.5"
+        className="mt-1"
         checked={checked}
         onCheckedChange={(on) => onChange(on === true)}
       />

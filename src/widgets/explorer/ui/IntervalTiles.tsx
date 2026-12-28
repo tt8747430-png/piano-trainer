@@ -26,7 +26,7 @@ export function IntervalTiles({
             aria-labelledby={`interval-group-${group}`}
             className="flex flex-col gap-2"
           >
-            <h3 id={`interval-group-${group}`} className="caps">
+            <h3 id={`interval-group-${group}`} className="section-label">
               {t(`intervals.group.${group}`)}
             </h3>
             <div className="grid grid-cols-7 gap-2 large-text:grid-cols-4">

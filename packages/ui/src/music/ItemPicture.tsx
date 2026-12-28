@@ -61,7 +61,7 @@ function fillOf(picture: ItemPictureOf): string | undefined {
 
 function FunctionBars({ chords, minor }: { chords: readonly Numeral[]; minor: boolean }) {
   return (
-    <span className="flex h-3/5 w-4/5 gap-0.5">
+    <span className="flex h-3/5 w-4/5 gap-1">
       {chords.map((numeral, i) => (
         <span
           key={i}

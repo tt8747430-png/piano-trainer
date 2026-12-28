@@ -19,13 +19,7 @@ export function Takeaway({ text, style }: { text: LocalText; style?: BlockStyle 
   const { t } = useTranslation('learn')
   const words = (
     <div className="flex flex-col gap-0.5">
-      <span
-        aria-hidden
-        className={cn(
-          'text-xs font-bold tracking-caps uppercase',
-          style ? 'opacity-80' : 'text-link',
-        )}
-      >
+      <span aria-hidden className={cn('text-xs font-bold ', style ? 'opacity-80' : 'text-link')}>
         {t('takeaway')}
       </span>
       <p className="text-base font-semibold text-pretty">

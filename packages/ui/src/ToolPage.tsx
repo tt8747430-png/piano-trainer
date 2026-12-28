@@ -20,7 +20,7 @@ const COLUMNS = {
   760: 'lg:max-w-190 lg:pt-4',
   880: 'lg:max-w-220',
 } as const
-const SECTION_GAPS: Partial<Record<Column, string>> = { 760: 'lg:gap-5' }
+const SECTION_GAPS: Partial<Record<Column, string>> = { 760: 'lg:gap-4' }
 type Column = keyof typeof COLUMNS
 
 export function ToolPage({
@@ -73,10 +73,10 @@ export function ToolPage({
               ? cn(
                   'mx-auto flex w-full flex-1 flex-col pt-2 lg:gap-6',
                   play ? 'pb-8' : '-mb-4.5 lg:mb-0 lg:pb-8',
-                  start ? 'gap-4' : 'gap-5',
+                  start ? 'gap-4' : 'gap-4',
                   COLUMNS[column],
                 )
-              : 'mx-auto grid w-full max-w-6xl flex-1 grid-cols-[minmax(0,1fr)] content-start items-start gap-4 pb-8 lg:mx-0 lg:max-w-none lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-10',
+              : 'mx-auto grid w-full max-w-6xl flex-1 grid-cols-[minmax(0,1fr)] content-start items-start gap-4 pb-8 lg:mx-0 lg:max-w-none lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8',
             keys !== undefined && 'pt-4',
           )}
         >
@@ -84,7 +84,7 @@ export function ToolPage({
             aria-label={title}
             className={
               start
-                ? 'flex min-w-0 flex-col gap-4 lg:gap-5'
+                ? 'flex min-w-0 flex-col gap-4 lg:gap-4'
                 : column
                   ? cn(
                       'flex min-w-0 flex-col items-center gap-4 text-center max-lg:has-data-fill:flex-1',

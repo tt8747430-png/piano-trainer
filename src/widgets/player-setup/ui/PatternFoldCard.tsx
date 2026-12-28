@@ -42,7 +42,7 @@ export function PatternFoldCard({
       {fold.parts.map((part) => (
         <div key={part.title ?? ''} className="flex flex-col">
           {part.title ? (
-            <h3 className="border-t border-hairline bg-card px-3.5 pt-3 pb-1 font-sans text-xs font-semibold tracking-caps text-muted-foreground uppercase">
+            <h3 className="border-t border-hairline bg-card px-3.5 pt-3 pb-1 font-sans text-xs font-semibold text-muted-foreground ">
               {part.title}
             </h3>
           ) : null}

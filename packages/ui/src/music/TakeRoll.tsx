@@ -228,7 +228,7 @@ export function TakeRoll({
                     aria-label={t('roll.playFrom', { n: said(number) })}
                     data-kept={kept && isKept(bar) ? '' : undefined}
                     onClick={() => onPlayFrom(bar)}
-                    className="flex h-11 w-full items-center justify-center py-1.5 text-xs text-muted-foreground tabular-nums focus-visible:-outline-offset-3 data-kept:[&>span]:bg-tint-yellow"
+                    className="flex h-11 w-full items-center justify-center py-2 text-xs text-muted-foreground tabular-nums focus-visible:-outline-offset-3 data-kept:[&>span]:bg-tint-yellow"
                   >
                     <span className="flex size-full items-center justify-center rounded-control transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted">
                       {said(number)}

@@ -39,7 +39,7 @@ export function ChordFunctionTile({
         aria-pressed={sounding}
         onClick={onClick}
         className={cn(
-          'flex h-24 w-full flex-col items-center justify-center gap-0.5 rounded-card px-1 text-foreground lg:h-30',
+          'flex h-24 w-full flex-col items-center justify-center gap-1 rounded-card px-1 text-foreground lg:h-30',
           look.fill,
           sounding && 'ring-2 ring-foreground ring-inset',
         )}

@@ -23,14 +23,14 @@ export function Writing() {
             <p className="flex gap-2">
               <Check
                 aria-label={t('writing.write')}
-                className="mt-0.5 size-5 shrink-0 text-success"
+                className="mt-1 size-5 shrink-0 text-success"
               />
               <span className="min-w-0">{t(`writing.${rule}.write`)}</span>
             </p>
             <p className="flex gap-2 text-muted-foreground">
               <X
                 aria-label={t('writing.avoid')}
-                className="mt-0.5 size-5 shrink-0 text-destructive"
+                className="mt-1 size-5 shrink-0 text-destructive"
               />
               <span className="min-w-0">{t(`writing.${rule}.avoid`)}</span>
             </p>

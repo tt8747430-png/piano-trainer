@@ -58,7 +58,7 @@ export function ActionBar({
 }
 
 const STACKED =
-  'h-14 min-w-0 flex-col gap-0.5 px-1 text-xs font-medium large-text:text-[3.5vw] [&_svg:not([class*=size-])]:size-5.5'
+  'h-14 min-w-0 flex-col gap-1 px-1 text-xs font-medium large-text:text-[3.5vw] [&_svg:not([class*=size-])]:size-5.5'
 
 const PLAIN: Record<ActionBarPlace, string> = {
   header: 'px-4 [&_svg:not([class*=size-])]:size-5',
@@ -69,7 +69,7 @@ const PLAIN: Record<ActionBarPlace, string> = {
 const MAIN: Record<ActionBarPlace, string> = {
   header: '',
   foot: 'h-14 min-w-0 flex-2 gap-2 px-3 text-lg large-text:text-[5vw]',
-  side: 'min-h-14 w-full shrink-0 flex-col gap-0.5 px-1 text-xs whitespace-normal',
+  side: 'min-h-14 w-full shrink-0 flex-col gap-1 px-1 text-xs whitespace-normal',
 }
 
 type ActionBarButtonProps = {
@@ -176,9 +176,9 @@ const PLAY =
   'pressable flex cursor-pointer items-center justify-center gap-2 rounded-control bg-play font-semibold whitespace-nowrap text-play-foreground select-none [--lip:var(--play-lip)] hover:bg-play-hover disabled:pointer-events-none disabled:opacity-40'
 
 const PLAY_SIZE: Record<ActionBarPlace, string> = {
-  header: 'h-11 px-5 text-base',
+  header: 'h-11 px-4 text-base',
   foot: 'h-14 min-w-0 flex-1 px-3 text-lg large-text:text-[5vw]',
-  side: 'min-h-14 min-w-0 flex-1 flex-col gap-0.5 px-1 text-xs',
+  side: 'min-h-14 min-w-0 flex-1 flex-col gap-1 px-1 text-xs',
 }
 
 export function ActionBarPlay({

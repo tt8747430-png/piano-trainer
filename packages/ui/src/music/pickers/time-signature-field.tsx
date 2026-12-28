@@ -159,7 +159,7 @@ export function TimeSignatureWheels({
   const most = count - 1
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-center gap-5">
+      <div className="flex justify-center gap-4">
         <StaffWheel
           label={t('timeField.current')}
           top={{

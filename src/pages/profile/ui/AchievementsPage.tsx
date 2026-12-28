@@ -93,7 +93,7 @@ export function AchievementPage() {
           </p>
         </section>
         <section aria-labelledby={achievementHowId} className="flex flex-col gap-1.5">
-          <h2 id={achievementHowId} className="px-1 caps">
+          <h2 id={achievementHowId} className="px-1 section-label">
             {t('profile.achievements.how')}
           </h2>
           <p className="card p-4 text-pretty">{t(`profile.achievements.ways.${achievementId}`)}</p>

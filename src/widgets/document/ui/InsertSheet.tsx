@@ -71,7 +71,7 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
               ) : (
                 groups.map((group) => (
                   <section key={group.name} aria-label={group.name} className="flex flex-col gap-2">
-                    <h3 className="caps ms-4">{group.name}</h3>
+                    <h3 className="section-label ms-4">{group.name}</h3>
                     <ul className="overflow-hidden rounded-card bg-card">
                       {group.actions.map((action) => (
                         <li

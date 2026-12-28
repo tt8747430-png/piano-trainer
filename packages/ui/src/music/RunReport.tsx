@@ -107,7 +107,7 @@ export function RunReport({
     <div
       className={cn(
         'mx-auto flex w-full flex-col',
-        laptop ? 'max-w-190 gap-6 pt-6 pb-12' : 'gap-5 pt-2 pb-screen-footer-8',
+        laptop ? 'max-w-190 gap-6 pt-6 pb-12' : 'gap-4 pt-2 pb-screen-footer-8',
       )}
     >
       <Heading title={title} accuracy={accuracy} {...(line ? { line } : {})} />

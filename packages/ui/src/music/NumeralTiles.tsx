@@ -20,7 +20,7 @@ export function NumeralTiles({
             key={at}
             text={numeralText(numeral)}
             className={cn(
-              'grid h-7 min-w-8 place-items-center rounded-control px-1.5 text-sm font-semibold',
+              'grid h-7 min-w-8 place-items-center rounded-control px-2 text-sm font-semibold',
               look.fill,
               look.ink,
             )}

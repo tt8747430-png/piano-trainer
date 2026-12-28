@@ -162,7 +162,7 @@ function MenuFrom({
     const face = (
       <>
         {action.icon ? <action.icon aria-hidden /> : null}
-        <span className="min-w-0 flex-1 truncate large-text:py-1.5 large-text:leading-snug large-text:hyphens-long-words large-text:wrap-break-word large-text:whitespace-normal">
+        <span className="min-w-0 flex-1 truncate large-text:py-2 large-text:leading-snug large-text:hyphens-long-words large-text:wrap-break-word large-text:whitespace-normal">
           {action.label}
         </span>
         {action.value === undefined ? null : (
@@ -208,7 +208,7 @@ function MenuFrom({
         {at > 0 ? <DropdownMenuSeparator /> : null}
         <DropdownMenuGroup>
           {group.name && !group.actions[0]?.unnamed ? (
-            <DropdownMenuLabel className="px-4 pt-2.5 pb-0.5">{group.name}</DropdownMenuLabel>
+            <DropdownMenuLabel className="px-4 pt-3 pb-1">{group.name}</DropdownMenuLabel>
           ) : null}
           {group.actions.map(item)}
         </DropdownMenuGroup>

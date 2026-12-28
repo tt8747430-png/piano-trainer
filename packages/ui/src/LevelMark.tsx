@@ -9,7 +9,7 @@ const PIPS = [
 
 export function LevelMark({ rank, label }: { rank: 1 | 2 | 3 | 4; label: string }) {
   return (
-    <span role="img" aria-label={label} title={label} className="inline-flex items-end gap-0.5">
+    <span role="img" aria-label={label} title={label} className="inline-flex items-end gap-1">
       {PIPS.map(({ pip, height }) => (
         <span
           key={pip}

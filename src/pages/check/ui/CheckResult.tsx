@@ -38,7 +38,7 @@ export function CheckResult({
   return (
     <section className="mx-auto -mt-1 flex w-full max-w-140 flex-col gap-4 lg:-mt-3">
       <div className="flex flex-col items-center gap-1 py-3">
-        <span className="text-footnote leading-natural font-bold tracking-caps text-muted-foreground uppercase">
+        <span className="text-footnote leading-natural font-bold text-muted-foreground ">
           {t('results')}
         </span>
         <p

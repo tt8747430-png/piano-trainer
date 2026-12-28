@@ -103,7 +103,7 @@ export function PlayedThrough({
               </span>
             </div>
           </div>
-          <p className="mx-1 mt-2 -mb-1 text-sm font-semibold tracking-caps text-muted-foreground uppercase">
+          <p className="mx-1 mt-2 -mb-1 text-sm font-semibold text-muted-foreground ">
             {t('done.bars')}
           </p>
           <div role="group" aria-label={t('done.barsLabel')} className="grid grid-cols-4 gap-3">

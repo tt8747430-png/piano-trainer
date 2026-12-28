@@ -178,7 +178,7 @@ export function PasteSheet({
         ) : (
           chart.sections.map((section, s) => (
             <Fragment key={s}>
-              <h3 className="pt-5 pb-1 font-sans text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
+              <h3 className="section-label pt-6 pb-1">
                 {heading(sectionHead(section.name))}
                 {section.times > 1 ? ` ×${section.times}` : ''}
               </h3>
