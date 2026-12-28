@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [ds-signed-in] Look at the real site signed in
-- Reached: first sign-in merged local test data into the account; bug noted; no clicks that save anything on 127.0.0.1:5210 while signed in, tests that change data go to localhost:5210 (signed out)
+- Reached: code samples fixed and shown whole; next the parts never seen on screen
 - Checklist: Check the real site signed in
-- Steps: Check what signing in did to test data (100%); Look at every site page signed in (0%); Look at parts never seen on screen (0%); Fix what is wrong (0%); Commit and push (0%)
+- Steps: Check what signing in did to test data (100%); Look at every site page signed in (100%); Look at parts never seen on screen (0%); Fix what is wrong (100%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
