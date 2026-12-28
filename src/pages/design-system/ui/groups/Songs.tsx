@@ -17,13 +17,15 @@ const AT: { beatGroup: number; loop: { first: number; last: number } | null } = 
 const [FIRST = null] = chordSummary(PERFORMANCE)
 const CHORD = FIRST && written(FIRST, 'chord')
 
+const CHART_VIEWS = ['grid', 'lyrics', 'diagrams'] as const
+
 export function Songs() {
   const { t } = useTranslation('design')
   return (
     <>
       <Specimen name="PieceCover">
         <Show>
-          <PieceCover entry={ENTRY} size="page" label={t('words.song')} className="w-32" />
+          <PieceCover entry={ENTRY} size="page" label={t('words.ode')} className="w-32" />
         </Show>
         <Show title={t('shows.sizes')}>
           <PieceCover entry={ENTRY} size="table" />
@@ -37,33 +39,35 @@ export function Songs() {
       </Specimen>
       <Specimen name="SongPreview">
         <Show wide>
-          <SongPreview song={{ title: t('words.song'), music: MUSIC }} />
+          <SongPreview song={{ title: t('words.ode'), music: MUSIC }} />
         </Show>
       </Specimen>
       <Specimen name="SongChartView">
-        <Live start={AT} wide>
-          {(now, set) => (
-            <div className="relative h-100">
-              <SongChartView
-                view="grid"
-                title={t('words.song')}
-                performance={PLAYED}
-                headings={[]}
-                beatGroup={now.beatGroup}
-                clock={null}
-                playing={false}
-                onJump={(beatGroup) => set({ ...now, beatGroup })}
-                loop={now.loop}
-                onLoopChange={(loop) => set({ ...now, loop })}
-                words
-                diagramsStrip
-                lyricsStrip
-                pinned
-                textSize="medium"
-              />
-            </div>
-          )}
-        </Live>
+        {CHART_VIEWS.map((view) => (
+          <Live key={view} start={AT} wide title={t(`shows.chart.${view}`)}>
+            {(now, set) => (
+              <div className="relative h-100">
+                <SongChartView
+                  view={view}
+                  title={t('words.ode')}
+                  performance={PLAYED}
+                  headings={[]}
+                  beatGroup={now.beatGroup}
+                  clock={null}
+                  playing={false}
+                  onJump={(beatGroup) => set({ ...now, beatGroup })}
+                  loop={now.loop}
+                  onLoopChange={(loop) => set({ ...now, loop })}
+                  words
+                  diagramsStrip
+                  lyricsStrip
+                  pinned
+                  textSize="medium"
+                />
+              </div>
+            )}
+          </Live>
+        ))}
       </Specimen>
       <Specimen name="SongPrint">
         <Live start={false}>
@@ -75,7 +79,7 @@ export function Songs() {
               {printing ? (
                 <SongPrint
                   view="grid"
-                  title={t('words.song')}
+                  title={t('words.ode')}
                   performance={PLAYED}
                   headings={[]}
                   tempo={CHART.tempo}

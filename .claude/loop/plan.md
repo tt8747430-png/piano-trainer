@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-chart] SongChartView's grid and lyrics laid out anew
-- Reached: TileGrid replaces five grids; KeyDiagram checked; next the chord grid's beat marks
+- Item: [fc-chart] ChordDetailsSheet laid out anew
+- Reached: the chord grid, the beat strip and the lyrics view are done; next ChordDetailsSheet
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (90%); Refactor search, focus mode, properties (70%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (95%); Refactor search, focus mode, properties (70%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 

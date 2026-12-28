@@ -373,7 +373,8 @@
     "movement": "Poco moto",
     "colour": "Colour",
     "chordLabel": "Chord",
-    "length": "Length"
+    "length": "Length",
+    "ode": "Ode to Joy"
   },
   "foundations": "Foundations",
   "light": "Light theme",
@@ -563,7 +564,12 @@
     "oneLine": "One line in a form",
     "namedChord": "A chord with its name",
     "oneWeek": "One week",
-    "pageBar": "As the page’s bar"
+    "pageBar": "As the page’s bar",
+    "chart": {
+      "grid": "As a grid of chords",
+      "lyrics": "With the chords over the words",
+      "diagrams": "As chord diagrams"
+    }
   },
   "paletteNote": "Nine families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
   "rolesNote": "Each role has one job. A screen uses a role, never a palette colour.",

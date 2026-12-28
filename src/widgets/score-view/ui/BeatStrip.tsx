@@ -68,7 +68,7 @@ export function BeatStrip({
       aria-hidden
       data-slot="beat-strip"
       className={cn(
-        'overflow-x-auto overflow-y-hidden overscroll-x-contain px-gutter select-none scrollbar-none',
+        'overflow-x-auto overflow-y-hidden overscroll-x-contain px-[max(var(--gutter),(100%-var(--container-2xl))/2)] select-none scrollbar-none',
         className,
       )}
     >
@@ -101,7 +101,7 @@ export function BeatStrip({
                         ? 'bg-play text-play-foreground'
                         : looped
                           ? 'bg-loop/20 text-foreground'
-                          : 'bg-card text-foreground',
+                          : 'bg-muted text-foreground hover:bg-border',
                     )}
                   >
                     {named?.rest ? (
