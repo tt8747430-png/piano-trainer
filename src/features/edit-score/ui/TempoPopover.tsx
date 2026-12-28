@@ -55,7 +55,6 @@ function UpTo({
         <div className="flex items-center gap-2">
           <Stepper
             typed
-            look="apart"
             value={upTo}
             min={mark + 1}
             max={high}

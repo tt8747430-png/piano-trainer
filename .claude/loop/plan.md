@@ -107,6 +107,11 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > Or is it so wanted? So by design? Or should we refactor this?
 - 2026-12-28, verbatim:
   > Why do we have components for icons? Is it so? Do we need this, or should it be refactored?
+- 2026-12-28, verbatim:
+  > And then these menus, these components like info tip. Why do we have a separate component for a info tip, or it's just a pop-up? Another components from this menu, do we need them or should we merge them somehow? And why do we still have an adaptive dialog and then a name dialog? And then also a confirm dialog?
+  > Make a proper search and proper research over all of our components and merge and refactor them.
+- 2026-12-28, verbatim (answered in chat: FieldError goes; Field has `error`, a form's message is a one-line StatusMessage):
+  > And why then do we also have a field error? It's also just a field with just another color and icon. Why do we have a separate thing for this? Do we need this?Enter a title.
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 
@@ -126,11 +131,11 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [ds-picker] Picker's list is as wide as its button, with even spacing; the same for every part that opens a list
-- [ ] [ds-stepper] Stepper redrawn after Material, Apple, Geist and Spectrum; its buttons' tooltips go ("Bars minus")
 - [ ] [ds-states] One set of states for every control, fewer of them, after Material's states pages (text and pictures)
 - [ ] [ds-depth] Shapes, shadows and layers made anew after Material's elevation and shape pages: fewer steps, each with one job
-- [ ] [fc-all] Every component on the site checked for a double, a look-alike or no need: each one kept with its reason, merged or deleted; a table of the result in the spec
+- [ ] [fc-all] Merges found in the count of every component (133 with a page): SongPlayerBar + PhoneSongPlayerBar + PlayerTitle + PlayerTransport into PlayerBar; LazyScoreView into ScoreView; PhoneScorePaper into ScorePaper; ChordDiagram into KeyDiagram; RunResults + RunLegend into RunSummary; KeysChecklist into KeyPicker; ActionSearch into SearchWindow; ColourChoice into Choice; PageFailure into StatusMessage; TempoForm + TempoStepper + TempoPopover into one; ControlRow into Field; NoteProgress into LessonRow
+- [ ] [fc-field-error] FieldError gone: Field's own `error`, and a one-line StatusMessage for a whole form
+- [ ] [fc-dialogs] One Dialog: AdaptiveDialog renamed, NameDialog and ConfirmDialog gone as components (askName and confirm stay as calls, and wait for the server); InfoTip and the other menus judged
 - [ ] [fc-corners] Corners that are cut: a chosen cell in a rounded grid (Clefs, Lengths) keeps square corners; KeyDiagram's black keys run over its frame; the Grid's yellow beat runs over the barline
 - [ ] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue
 - [ ] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars

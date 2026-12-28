@@ -69,7 +69,6 @@ export function TempoForm({
         <div className="flex items-center gap-2">
           <Stepper
             typed
-            look="apart"
             value={value.mark}
             min={low}
             max={high}

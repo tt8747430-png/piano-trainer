@@ -94,8 +94,8 @@
   },
   "close": "Close",
   "stepper": {
-    "decrease": "{{label}} −",
-    "increase": "{{label}} +"
+    "decrease": "Less: {{label}}",
+    "increase": "More: {{label}}"
   },
   "pageTitle": "{{title}} · $t(common:appName)",
   "keyTip": "{{label}} ({{keys}})",

@@ -846,3 +846,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] 2026-12-28 [ds-textfield] TextField focused shows two borders, one with square corners: a failing test first, then one ring; InlineText, LocalizedTextArea, LabelledControl, ShareRightsCheckbox and AddNameForm fold into TextField, Checkbox and Row
 - [x] 2026-12-28 [fc-about] AboutView and AboutTextEditor: names that say what they are, one component where they do one job; other components with unclear names the same way
 - [x] 2026-12-28 [fc-icons] Components that only draw an icon: folded into plain icons or into the part that uses them; kept only where the drawing changes with a value
+- [x] 2026-12-28 [ds-picker] Picker's list is as wide as its button, with even spacing; the same for every part that opens a list
+- [x] 2026-12-28 [ds-stepper] Stepper redrawn after Material, Apple, Geist and Spectrum; its buttons' tooltips go ("Bars minus")

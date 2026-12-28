@@ -102,8 +102,8 @@
   },
   "close": "Закрыть",
   "stepper": {
-    "decrease": "{{label}} −",
-    "increase": "{{label}} +"
+    "decrease": "Меньше: {{label}}",
+    "increase": "Больше: {{label}}"
   },
   "pageTitle": "{{title}} · $t(common:appName)",
   "keyTip": "{{label}} ({{keys}})",

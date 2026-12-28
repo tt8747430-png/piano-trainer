@@ -192,21 +192,6 @@ export function Choices() {
             />
           )}
         </Live>
-        <Live start={96} title={t('shows.buttonsApart')}>
-          {(value, set) => (
-            <Stepper
-              typed
-              look="apart"
-              label={t('words.tempo')}
-              value={value}
-              min={30}
-              max={240}
-              decrease={t('words.slower')}
-              increase={t('words.faster')}
-              onChange={set}
-            />
-          )}
-        </Live>
       </Specimen>
     </>
   )

@@ -97,7 +97,7 @@ const WHOLE_WHEN_NARROW =
 const VALUE: Record<PickerLook, string> = {
   field: WHOLE_WHEN_NARROW,
   bare: WHOLE_WHEN_NARROW,
-  quiet: 'font-normal large-text:text-left large-text:whitespace-normal',
+  quiet: 'text-end font-normal large-text:text-left large-text:whitespace-normal',
   title: 'font-semibold',
 }
 
@@ -134,10 +134,12 @@ function Shell({
   className,
   face: value,
   spoken,
+  longest,
   children,
 }: PickerBase & {
   face: ReactNode
   spoken: string
+  longest?: string
   children: (panel: PickerPanel) => ReactNode
 }) {
   const [open, setOpen] = useState(false)
@@ -163,8 +165,16 @@ function Shell({
           {label}
         </span>
       ) : null}
-      <span aria-hidden className={cn('min-w-0 -mb-[0.2em] truncate pb-[0.2em]', VALUE[look])}>
+      <span
+        aria-hidden
+        className={cn('min-w-0 -mb-[0.2em] truncate pb-[0.2em] text-start', VALUE[look])}
+      >
         {value}
+        {longest !== undefined && look !== 'title' && !sheet ? (
+          <span data-slot="picker-room" className="block h-0 truncate pe-4 text-base">
+            {longest}
+          </span>
+        ) : null}
       </span>
       {look === 'title' ? (
         <TitleChevrons />
@@ -212,10 +222,10 @@ function Shell({
         initialFocus={focus}
         className={cn(
           'has-[>div>[role=listbox]]:p-1 has-[>[role=listbox]]:p-1 max-h-[min(28rem,var(--available-height))]',
-          wide
-            ? 'w-[min(24rem,calc(100vw-2rem))]'
-            : look === 'quiet'
-              ? 'w-50'
+          longest !== undefined
+            ? 'w-max max-w-[min(20rem,var(--available-width))] min-w-[max(8rem,var(--anchor-width))]'
+            : wide
+              ? 'w-[min(24rem,calc(100vw-2rem))]'
               : 'w-[min(20rem,calc(100vw-2rem))]',
         )}
       >
@@ -224,6 +234,9 @@ function Shell({
     </Popover>
   )
 }
+
+const longestOf = <V extends OptionValue>(options: readonly Option<V>[]) =>
+  options.reduce((longest, { label }) => (label.length > longest.length ? label : longest), '')
 
 const LONGEST_SYMBOL = 10
 const SYMBOL_WIDTH = 0.85
@@ -345,7 +358,7 @@ export function Picker<V extends OptionValue>(props: PickerProps<V>) {
     const picked = all.filter((option) => value.includes(option.value))
     const said = picked.map((option) => option.short ?? option.label).join(', ')
     return (
-      <Shell {...props} face={said || none} spoken={said || (none ?? '')}>
+      <Shell {...props} longest="" face={said || none} spoken={said || (none ?? '')}>
         {({ start }) => (
           <div {...start}>
             <Listbox
@@ -386,7 +399,12 @@ export function Picker<V extends OptionValue>(props: PickerProps<V>) {
       ? (optionName(current) ?? current.label)
       : String(value)
   return (
-    <Shell {...props} face={face ? face(value) : (current?.label ?? String(value))} spoken={spoken}>
+    <Shell
+      {...props}
+      longest={longestOf(all)}
+      face={face ? face(value) : (current?.label ?? String(value))}
+      spoken={spoken}
+    >
       {({ close, start }) => (
         <div {...start}>
           <PickerList
