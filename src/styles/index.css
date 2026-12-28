@@ -5,6 +5,7 @@
 @import '@fontsource-variable/geist-mono/wght.css';
 @import '@fontsource/noto-music/music-400.css';
 @import './fonts/text-accidentals.css';
+@import './fonts/geist-fallback.css';
 @source '../../index.html';
 @source '../';
 @source '../../packages/ui';

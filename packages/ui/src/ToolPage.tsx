@@ -83,10 +83,7 @@ export function ToolPage({
               start
                 ? 'flex min-w-0 flex-col gap-4'
                 : column
-                  ? cn(
-                      'flex min-w-0 flex-col items-center gap-4 text-center max-lg:has-data-fill:flex-1',
-                      SECTION_GAPS[column],
-                    )
+                  ? cn('flex min-w-0 flex-col items-center gap-4 text-center', SECTION_GAPS[column])
                   : 'flex min-h-56 flex-col items-center justify-center gap-4 text-center lg:sticky lg:top-24'
             }
           >

@@ -1,0 +1,18 @@
+@font-face {
+  font-family: 'Geist Fallback';
+  font-weight: 100 500;
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 103.6%;
+  ascent-override: 97%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Fallback';
+  font-weight: 501 900;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 100.6%;
+  ascent-override: 99.9%;
+  descent-override: 29.3%;
+  line-gap-override: 0%;
+}

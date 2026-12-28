@@ -1,8 +1,7 @@
-import { useLocale } from '@piano/ui/lib'
+import { cn, useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import type { DeviceStorage } from '@/shared/api/device-storage'
 import { Group, Row } from '@piano/ui'
-import { Spinner } from '@piano/ui/primitives/spinner'
 import { useDeviceStorage } from '../model/use-device-storage'
 
 const megabytes = (bytes: number, locale: string) =>
@@ -22,64 +21,53 @@ export function KeepOnDeviceFields({
   const { t } = useTranslation('settings')
   const locale = useLocale()
   const { kept, refused, keepSafe } = useDeviceStorage(storage)
-  if (kept.state === 'unknown')
-    return (
-      <Group title={t('storage.label')} info={t('storage.info')}>
-        <div aria-busy className="flex flex-col gap-2 p-4">
-          <p className="flex items-center gap-2 font-semibold text-muted-foreground">
-            <Spinner />
-            {t('storage.reading')}
-          </p>
-          <span aria-hidden className="h-1.5 rounded-full bg-muted" />
-          <p aria-hidden className="text-sm">
-            &nbsp;
-          </p>
-        </div>
-        <Row
-          as="switch"
-          title={t('storage.keepSafe')}
-          checked={false}
-          reason={t('storage.reading')}
-          onCheckedChange={() => undefined}
-        />
-      </Group>
-    )
-  const used = kept.used ?? 0
+  const known = kept.state === 'known' ? kept : null
+  const safe = known?.safe ?? false
+  const used = known?.used ?? 0
   const pianoPart = Math.min(piano, used)
-  const appAndSongs = used - pianoPart
-  const share = (bytes: number) => `${used > 0 ? (bytes / used) * 100 : 0}%`
+  const parts = [
+    { name: t('storage.appAndSongs'), bytes: used - pianoPart, colour: 'bg-primary' },
+    { name: t('storage.piano'), bytes: pianoPart, colour: 'bg-success' },
+  ]
   return (
     <Group
       title={t('storage.label')}
       info={t('storage.info')}
-      footnote={kept.safe ? t('storage.safe') : refused ? t('storage.refused') : undefined}
+      footnote={refused && !safe ? t('storage.refused') : undefined}
     >
-      {kept.used === null ? null : (
-        <div className="flex flex-col gap-2 p-4">
+      {known?.used === null ? null : (
+        <div aria-busy={known === null} className="flex flex-col gap-2 p-4">
           <p className="font-semibold tabular-nums">
-            {t('storage.used', { size: megabytes(used, locale) })}
+            {known ? t('storage.used', { size: megabytes(used, locale) }) : t('storage.reading')}
           </p>
           <span aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-muted">
-            <span className="h-full bg-primary" style={{ width: share(appAndSongs) }} />
-            <span className="h-full bg-success" style={{ width: share(pianoPart) }} />
+            {parts.map(({ name, bytes, colour }) => (
+              <span
+                key={name}
+                className={cn('h-full', colour)}
+                style={{ width: `${used > 0 ? (bytes / used) * 100 : 0}%` }}
+              />
+            ))}
           </span>
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
-            <span className="flex items-center gap-1.5">
-              <span aria-hidden className="size-2 shrink-0 rounded-full bg-primary" />
-              {t('storage.appAndSongs', { size: megabytes(appAndSongs, locale) })}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />
-              {t('storage.piano', { size: megabytes(pianoPart, locale) })}
-            </span>
-          </p>
+          <dl className="flex flex-col gap-1 text-sm text-muted-foreground">
+            {parts.map(({ name, bytes, colour }) => (
+              <div key={name} className="flex items-center gap-1.5">
+                <span aria-hidden className={cn('size-2 shrink-0 rounded-full', colour)} />
+                <dt className="min-w-0 flex-1">{name}</dt>
+                <dd className="shrink-0 whitespace-nowrap tabular-nums">
+                  {known ? megabytes(bytes, locale) : '–'}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
       <Row
         as="switch"
         title={t('storage.keepSafe')}
-        checked={kept.safe}
-        reason={kept.safe ? t('storage.safe') : undefined}
+        description={t('storage.keepSafeLine')}
+        checked={safe}
+        disabled={known === null || safe}
         onCheckedChange={(on) => {
           if (on) void keepSafe()
         }}

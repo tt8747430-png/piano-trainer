@@ -1,4 +1,4 @@
-import { use, type ReactNode } from 'react'
+import { use, useLayoutEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ActionBarContext } from './action-bar-context'
 import { ButtonPlaceContext } from './button-place'
@@ -24,12 +24,15 @@ export function ActionBar({
   purpose?: 'page' | 'selection'
   children: ReactNode
 }) {
-  const { foot, header } = use(ActionBarContext)
+  const { foot, header, measureFoot } = use(ActionBarContext)
   const laptop = useMediaQuery(LAPTOP)
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const embedded = useEmbeddedPage()
   const inHeader = laptop && purpose === 'page' && (header !== null || embedded)
   const slot = inHeader ? header : foot
+  useLayoutEffect(() => {
+    if (slot === foot) measureFoot()
+  }, [slot, foot, measureFoot])
   const place = inHeader ? 'header' : onSide && !embedded ? 'side' : 'foot'
   const bar = (
     <ButtonPlaceContext value={place}>

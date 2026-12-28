@@ -12,8 +12,11 @@ export function ActionBarHost({ children }: { children: ReactNode }) {
     setHeader(placed)
     return () => setHeader((was) => (was === placed ? null : was))
   }, [])
-  const slots = useMemo(() => ({ foot, header, placeHeader }), [foot, header, placeHeader])
-  useRootSize(foot, ROOM)
+  const measureFoot = useRootSize(foot, ROOM)
+  const slots = useMemo(
+    () => ({ foot, header, placeHeader, measureFoot }),
+    [foot, header, placeHeader, measureFoot],
+  )
   return (
     <ActionBarContext.Provider value={slots}>
       {children}

@@ -78,116 +78,124 @@ export function TunerReadout({
   const tuned = pitch !== null && Math.abs(pitch.cents) <= IN_TUNE
   const name = pitch ? spell(plainSpelling(pitchClass(pitch.key), true)) : '–'
   const octave = pitch ? Math.floor(pitch.key / 12) - 1 : 4
-  if (heard.kind === 'refused')
-    return (
-      <div role="alert" data-fill className="flex w-full flex-1 flex-col justify-center lg:-my-4">
-        <StatusMessage
-          kind="failed"
-          icon={MicOff}
-          title={t('tuner.noMicrophone')}
-          description={t(`tuner.${heard.problem}`)}
-          onRetry={() => setAttempt((count) => count + 1)}
-        />
-      </div>
-    )
+  const refused = heard.kind === 'refused' ? heard.problem : null
   return (
-    <div className="flex w-full flex-col items-center gap-3 landscape-phone:grid landscape-phone:grid-cols-[1fr_minmax(0,21.25rem)] landscape-phone:gap-x-8 landscape-phone:gap-y-1">
-      <div className="flex flex-col items-center gap-1">
-        <output
-          aria-live="polite"
-          aria-label={t('tuner.note')}
-          className={cn(
-            'font-semibold',
-            pitch === null && 'text-border',
-            'text-[6rem]/none lg:text-[10.5rem]/none',
-          )}
-        >
-          {name}
-          <sub
+    <div className="grid w-full">
+      <div
+        className={cn(
+          'flex w-full flex-col items-center gap-3 landscape-phone:grid landscape-phone:grid-cols-[1fr_minmax(0,21.25rem)] landscape-phone:gap-x-8 landscape-phone:gap-y-1',
+          'col-start-1 row-start-1',
+          refused && 'invisible',
+        )}
+      >
+        <div className="flex flex-col items-center gap-1">
+          <output
+            aria-live="polite"
+            aria-label={t('tuner.note')}
             className={cn(
-              'static align-sub text-[0.333em] leading-none font-semibold',
+              'font-semibold',
+              pitch === null && 'text-border',
+              'text-[6rem]/none lg:text-[10.5rem]/none',
+            )}
+          >
+            {name}
+            <sub
+              className={cn(
+                'static align-sub text-[0.333em] leading-none font-semibold',
+                !pitch && 'invisible',
+              )}
+            >
+              {octave}
+            </sub>
+          </output>
+          <p
+            className={cn(
+              'text-lg/natural font-semibold',
+              pitch === null ? 'text-muted-foreground' : tuned ? 'text-success' : 'text-warning',
+            )}
+          >
+            {pitch === null
+              ? t('tuner.waiting')
+              : tuned
+                ? t('tuner.inTune')
+                : off < 0
+                  ? t('tuner.flat', { count: -off })
+                  : t('tuner.sharp', { count: off })}
+          </p>
+          <p
+            className={cn(
+              'text-sm/[normal] text-muted-foreground tabular-nums',
               !pitch && 'invisible',
             )}
           >
-            {octave}
-          </sub>
-        </output>
-        <p
-          className={cn(
-            'text-lg/natural font-semibold',
-            pitch === null ? 'text-muted-foreground' : tuned ? 'text-success' : 'text-warning',
-          )}
-        >
-          {pitch === null
-            ? t('tuner.waiting')
-            : tuned
-              ? t('tuner.inTune')
-              : off < 0
-                ? t('tuner.flat', { count: -off })
-                : t('tuner.sharp', { count: off })}
-        </p>
-        <p
-          className={cn(
-            'text-sm/[normal] text-muted-foreground tabular-nums',
-            !pitch && 'invisible',
-          )}
-        >
-          {t('tuner.hz', { hz: formatDecimal(locale, pitch ? pitch.frequency : a4) })}
-        </p>
-      </div>
-      <svg
-        role="meter"
-        aria-label={t('tuner.cents')}
-        aria-valuemin={-50}
-        aria-valuemax={50}
-        aria-valuenow={Math.round(cents)}
-        viewBox="0 0 320 188"
-        className="block w-full max-w-[340px] lg:max-w-[720px]"
-      >
-        <path
-          d="M43.9 104A134 134 0 0 1 276.1 104"
-          fill="none"
-          className="stroke-muted"
-          strokeWidth={22}
-        />
-        <path
-          d="M149.5 36.4A134 134 0 0 1 170.5 36.4"
-          fill="none"
-          className="stroke-tint-green-solid"
-          strokeWidth={22}
-        />
-        {TICKS.map((tick) => (
-          <path key={tick} d={tick} className="stroke-muted-foreground" strokeWidth={1.6} />
-        ))}
-        <g
-          className="transition-transform duration-quick"
-          style={{ transform: `rotate(${(cents / 50) * 60}deg)`, transformOrigin: '160px 170px' }}
+            {t('tuner.hz', { hz: formatDecimal(locale, pitch ? pitch.frequency : a4) })}
+          </p>
+        </div>
+        <svg
+          role="meter"
+          aria-label={t('tuner.cents')}
+          aria-valuemin={-50}
+          aria-valuemax={50}
+          aria-valuenow={Math.round(cents)}
+          viewBox="0 0 320 188"
+          className="block w-full max-w-[340px] lg:max-w-[720px]"
         >
           <path
-            d="M160 170L160 44"
-            strokeWidth={4}
-            strokeLinecap="round"
-            className={
-              pitch === null ? 'stroke-border' : tuned ? 'stroke-success' : 'stroke-warning'
-            }
+            d="M43.9 104A134 134 0 0 1 276.1 104"
+            fill="none"
+            className="stroke-muted"
+            strokeWidth={22}
           />
-        </g>
-        <circle cx={160} cy={170} r={8} className="fill-foreground" />
-        <text x={36} y={178} fontSize={12} className="fill-muted-foreground">
-          −50
-        </text>
-        <text x={266} y={178} fontSize={12} className="fill-muted-foreground">
-          +50
-        </text>
-      </svg>
-      <p
-        className={cn(
-          'text-sm/[normal] text-muted-foreground landscape-phone:col-start-2 landscape-phone:text-center',
-          pitch && 'invisible',
-        )}
-      >
-        {t('tuner.listening')}
-      </p>
+          <path
+            d="M149.5 36.4A134 134 0 0 1 170.5 36.4"
+            fill="none"
+            className="stroke-tint-green-solid"
+            strokeWidth={22}
+          />
+          {TICKS.map((tick) => (
+            <path key={tick} d={tick} className="stroke-muted-foreground" strokeWidth={1.6} />
+          ))}
+          <g
+            className="transition-transform duration-quick"
+            style={{ transform: `rotate(${(cents / 50) * 60}deg)`, transformOrigin: '160px 170px' }}
+          >
+            <path
+              d="M160 170L160 44"
+              strokeWidth={4}
+              strokeLinecap="round"
+              className={
+                pitch === null ? 'stroke-border' : tuned ? 'stroke-success' : 'stroke-warning'
+              }
+            />
+          </g>
+          <circle cx={160} cy={170} r={8} className="fill-foreground" />
+          <text x={36} y={178} fontSize={12} className="fill-muted-foreground">
+            −50
+          </text>
+          <text x={266} y={178} fontSize={12} className="fill-muted-foreground">
+            +50
+          </text>
+        </svg>
+        <p
+          className={cn(
+            'text-sm/[normal] text-muted-foreground landscape-phone:col-start-2 landscape-phone:text-center',
+            pitch && 'invisible',
+          )}
+        >
+          {t('tuner.listening')}
+        </p>
+      </div>
+      {refused ? (
+        <div role="alert" className="col-start-1 row-start-1 self-center">
+          <StatusMessage
+            kind="failed"
+            icon={MicOff}
+            title={t('tuner.noMicrophone')}
+            description={t(`tuner.${refused}`)}
+            onRetry={() => setAttempt((count) => count + 1)}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

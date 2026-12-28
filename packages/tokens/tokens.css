@@ -340,8 +340,8 @@
   --duration-quick: 150ms;
   --duration-move: 250ms;
   --font-sans:
-    'Geist Variable', 'Text Accidentals', 'Text Music Signs', -apple-system, 'Helvetica Neue',
-    system-ui, sans-serif;
+    'Geist Variable', 'Text Accidentals', 'Text Music Signs', 'Geist Fallback', -apple-system,
+    'Helvetica Neue', system-ui, sans-serif;
   --font-score:
     'Iowan Old Style', 'Text Accidentals', 'Text Music Signs', 'Palatino', Georgia, serif;
   --font-music: 'Noto Music', serif;

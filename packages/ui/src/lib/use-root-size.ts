@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useCallback, useLayoutEffect } from 'react'
 
 export interface RootSizeNames {
   readonly block?: string
@@ -13,18 +13,26 @@ const publishers = new Map<string, HTMLElement>()
 export function useRootSize(
   element: HTMLElement | null,
   { block, inline, write = pixels }: RootSizeNames,
-) {
+): () => void {
+  const publish = useCallback(
+    (height: number, width: number) => {
+      const root = document.documentElement.style
+      if (block && publishers.get(block) === element) root.setProperty(block, write(height))
+      if (inline && publishers.get(inline) === element) root.setProperty(inline, write(width))
+    },
+    [element, block, inline, write],
+  )
+  const measure = useCallback(() => {
+    if (!element) return
+    const box = element.getBoundingClientRect()
+    publish(box.height, box.width)
+  }, [element, publish])
   useLayoutEffect(() => {
     if (!element) return
     const root = document.documentElement.style
     const names = [block, inline].filter((name) => name !== undefined)
     for (const name of names) publishers.set(name, element)
-    const publish = (height: number, width: number) => {
-      if (block && publishers.get(block) === element) root.setProperty(block, write(height))
-      if (inline && publishers.get(inline) === element) root.setProperty(inline, write(width))
-    }
-    const box = element.getBoundingClientRect()
-    publish(box.height, box.width)
+    measure()
     const observer = new ResizeObserver(([entry]) => {
       const size = entry?.borderBoxSize[0]
       publish(size?.blockSize ?? 0, size?.inlineSize ?? 0)
@@ -38,5 +46,6 @@ export function useRootSize(
         root.removeProperty(name)
       }
     }
-  }, [element, block, inline, write])
+  }, [element, block, inline, publish, measure])
+  return measure
 }

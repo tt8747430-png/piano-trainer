@@ -84,7 +84,7 @@ export function IntervalHero({
         <section
           ref={staff}
           aria-label={t('intervals.written')}
-          className="mx-auto flex w-full max-w-140 min-w-40 items-start justify-center"
+          className="mx-auto flex min-h-0 w-full max-w-140 min-w-40 items-start justify-center"
           style={{
             aspectRatio: STAFF_WIDTH / (above + BELOW_TOP_LINE),
             paddingTop:
