@@ -11,6 +11,7 @@ const SIZES = {
   small: { tile: 'size-7.5 rounded-inner text-base', icon: 'size-4.5' },
   medium: { tile: 'size-9 rounded-control text-base', icon: 'size-5' },
   large: { tile: 'size-11 rounded-control text-lg', icon: 'size-6' },
+  head: { tile: 'size-16 rounded-card text-3xl', icon: 'size-8' },
 } as const
 
 export function IconTile({
@@ -44,7 +45,7 @@ export function IconTile({
         className,
       )}
     >
-      {size === 'large' && Picture ? (
+      {(size === 'large' || size === 'head') && Picture ? (
         <Picture className="size-full" />
       ) : Icon ? (
         <Icon className={cn(SIZES[size].icon, filled(Icon))} />

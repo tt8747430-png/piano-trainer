@@ -10,8 +10,7 @@ import {
   type BarSurface,
 } from '@/entities/settings'
 import { setBar } from '@/features/preferences'
-import { cn } from '@piano/ui/lib'
-import { Group, Picker, PAINT, Row, Choice } from '@piano/ui'
+import { Group, IconTile, Picker, Row, Choice } from '@piano/ui'
 import { BAR_ICONS, BAR_PAINTS, barWord, SettingsScreen } from '@/widgets/settings-screen'
 
 const KINDS = {
@@ -81,37 +80,21 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
 function SwipePreview({ kind }: { kind: Kind }) {
   const { t } = useTranslation('settings')
   const actions = useSettings((state) => barOf(state.bars, KINDS[kind].right))
-  const Tile = kind === 'songs' ? Music : Folder
-  const tile = PAINT[kind === 'songs' ? 'sky' : 'yellow']
   return (
     <div role="img" aria-label={t('bars.preview')} className="flex h-16 overflow-x-clip">
       {actions.map((action) => {
-        const Icon = BAR_ICONS[action]
-        const paint = PAINT[BAR_PAINTS[action]]
         return (
           <span key={action} className="grid w-16 shrink-0 place-items-center">
-            <span
-              className={cn(
-                'grid size-11 place-items-center rounded-control elevation-menu',
-                paint.fill,
-                paint.ink,
-              )}
-            >
-              <Icon aria-hidden className="size-5" />
-            </span>
+            <IconTile icon={BAR_ICONS[action]} paint={BAR_PAINTS[action]} size="large" />
           </span>
         )
       })}
       <div className="flex w-full shrink-0 items-center gap-3 card px-4">
-        <span
-          className={cn(
-            'grid size-10 shrink-0 place-items-center rounded-control large-text:hidden',
-            tile.fill,
-            tile.ink,
-          )}
-        >
-          <Tile aria-hidden className="size-5" />
-        </span>
+        <IconTile
+          icon={kind === 'songs' ? Music : Folder}
+          paint={kind === 'songs' ? 'sky' : 'yellow'}
+          size="large"
+        />
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-semibold large-text:text-[4.2vw]">
             {t(kind === 'songs' ? 'bars.previewSong' : 'bars.previewPlaylist')}

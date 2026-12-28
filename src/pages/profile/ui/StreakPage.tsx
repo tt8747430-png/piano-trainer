@@ -11,8 +11,7 @@ import {
   useProgress,
 } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
-import { cn } from '@piano/ui/lib'
-import { Group, InfoTip, PAINT, Row, BackButton, ScreenHeader } from '@piano/ui'
+import { Group, IconTile, InfoTip, Row, BackButton, ScreenHeader } from '@piano/ui'
 import { PracticeCalendar, useToday } from '@/widgets/practice-days'
 
 export function StreakPage() {
@@ -42,14 +41,7 @@ export function StreakPage() {
       <ScreenHeader column="always" title={t('profile.streakPage.title')} back={<BackButton />} />
       <div className="page-column flex flex-col gap-4">
         <section className="flex items-center gap-4 py-1 large-text:flex-col large-text:items-start">
-          <span
-            className={cn(
-              'grid size-16 shrink-0 place-items-center rounded-card picture-edge',
-              run > 0 ? cn(PAINT.sand.full, 'text-ink') : cn(PAINT.sand.fill, PAINT.sand.ink),
-            )}
-          >
-            <Flame aria-hidden className={cn('size-8.5', run > 0 && 'fill-current')} />
-          </span>
+          <IconTile icon={Flame} paint={run > 0 ? 'sand' : 'plain'} size="head" />
           <span className="flex min-w-0 flex-col gap-1">
             <span className="font-sans text-3xl/tight font-semibold tracking-title">
               {t('profile.streakPage.days', { count: run })}

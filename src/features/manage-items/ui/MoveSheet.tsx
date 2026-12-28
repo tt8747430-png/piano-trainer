@@ -17,6 +17,7 @@ import {
 import { elementsIn, queryMatcher } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
 import {
+  IconTile,
   FoldChevron,
   ReservedHeight,
   say,
@@ -247,14 +248,7 @@ function MovePicker({
               <li>
                 <PlaceRow
                   depth={0}
-                  tile={
-                    <span
-                      aria-hidden
-                      className="grid size-11 shrink-0 place-items-center rounded-control bg-muted text-foreground large-text:hidden [&_svg]:size-5"
-                    >
-                      <Library />
-                    </span>
-                  }
+                  tile={<IconTile icon={Library} paint="sky" size="large" />}
                   name={t('library.home')}
                   here={here === null}
                   barred={null}

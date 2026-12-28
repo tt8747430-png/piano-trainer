@@ -182,6 +182,11 @@ export function Feedback() {
             <IconTile key={paint} icon={Music} paint={paint} size="large" />
           ))}
         </Show>
+        <Show title={t('shows.head')}>
+          {PAINTS.map((paint) => (
+            <IconTile key={paint} icon={Music} paint={paint} size="head" />
+          ))}
+        </Show>
         <Show title={t('shows.withNumber')}>
           <IconTile icon={Star} paint="yellow" size="medium" />
           <IconTile numeral={3} paint="sky" />

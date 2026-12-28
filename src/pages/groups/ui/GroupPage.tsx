@@ -1,10 +1,11 @@
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GroupMark, useGroupsData } from '@/features/share'
+import { groupTile, useGroupsData } from '@/features/share'
 import { GROUP_NAME_MAX, type LearnerGroup, type SharedPlaylist } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
 import {
+  IconTile,
   ConfirmDialog,
   Group,
   FieldError,
@@ -144,7 +145,7 @@ function GroupView({
             </form>
           ) : null}
           <div className="flex items-center gap-4">
-            <GroupMark look={group} />
+            <IconTile {...groupTile(group)} size="head" />
             <p className="text-muted-foreground">
               {t('groups.members', { count: group.members })}
               {group.mine ? ` · ${t('groups.owner')}` : ''}

@@ -1,7 +1,6 @@
 import { PRACTICE_GROUPS, PRACTICE_PAGES, type PracticePageId } from '@/shared/practice-pages'
 import { PAGE_TILES } from '@piano/ui/music'
 import { useRouter } from '@tanstack/react-router'
-import { Book } from 'lucide-react'
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
@@ -40,14 +39,7 @@ interface Section extends SearchedGroup {
 
 const SUGGESTED_PAGES = ['chords', 'metronome'] as const
 
-const LESSON_TILE = (
-  <span
-    aria-hidden
-    className="grid size-11 shrink-0 place-items-center rounded-control bg-card text-foreground ring-1 ring-border ring-inset"
-  >
-    <Book className="size-5" />
-  </span>
-)
+const LESSON_TILE = <IconTile size="large" {...PAGE_TILES.lesson} />
 
 const pageTile = (page: PracticePageId) => <IconTile size="large" {...PRACTICE_PAGES[page].tile} />
 

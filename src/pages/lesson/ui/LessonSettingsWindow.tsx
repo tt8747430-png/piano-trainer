@@ -20,10 +20,19 @@ import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, sayUndo, DeleteGroup, ItemActionRows, AdaptiveDialog } from '@piano/ui'
+import { PAGE_TILES } from '@piano/ui/music'
+import {
+  Group,
+  IconTile,
+  Row,
+  say,
+  sayUndo,
+  DeleteGroup,
+  ItemActionRows,
+  AdaptiveDialog,
+} from '@piano/ui'
 import { InCoursesRow, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
-import { LessonMark } from './LessonMark'
 
 type Where =
   | {
@@ -177,7 +186,13 @@ function LessonSettings({
   return (
     <AdaptiveDialog size="tall" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
-        <Row as="static" size="head" lead={<LessonMark />} title={title} detail={placeLine} />
+        <Row
+          as="static"
+          size="head"
+          lead={<IconTile {...PAGE_TILES.lesson} size="head" />}
+          title={title}
+          detail={placeLine}
+        />
         {where.kind === 'personal' ? (
           <ItemActionRows
             title={title}

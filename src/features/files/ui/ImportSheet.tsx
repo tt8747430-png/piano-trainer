@@ -116,9 +116,7 @@ export function ImportSheet({
       ) : state.kind === 'done' ? (
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-tint-yellow text-foreground">
-              <Music aria-hidden className="size-6" />
-            </span>
+            <IconTile icon={Music} paint="yellow" size="large" />
             <span className="min-w-0 text-lg font-semibold text-balance break-words">
               {state.title}
             </span>
@@ -199,9 +197,7 @@ function PrintedChoice({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-tint-sky text-foreground">
-          <Music aria-hidden className="size-6" />
-        </span>
+        <IconTile icon={Music} paint="sky" size="large" />
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-lg font-semibold text-balance break-words">{name}</span>
           <span className="text-sm text-muted-foreground">
@@ -247,9 +243,7 @@ function MidiChoice({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-tint-sky text-foreground">
-          <Music aria-hidden className="size-6" />
-        </span>
+        <IconTile icon={Music} paint="sky" size="large" />
         <span className="min-w-0 text-lg font-semibold text-balance break-words">{name}</span>
       </div>
       <Group>

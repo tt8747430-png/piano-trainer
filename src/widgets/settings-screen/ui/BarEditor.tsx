@@ -12,9 +12,9 @@ import {
 } from '@/entities/settings'
 import { cn, useSortableItem } from '@piano/ui/lib'
 import { useSortableList } from '@/shared/lib'
-import { BAR_ICONS } from '../model/bar-icons'
+import { BAR_ICONS, BAR_PAINTS } from '../model/bar-icons'
 import { barWord } from '../model/bar-words'
-import { Button, DragHandle, Group, placeIn, Row, useDragWords } from '@piano/ui'
+import { Button, DragHandle, Group, IconTile, placeIn, Row, useDragWords } from '@piano/ui'
 
 function EditMark({
   kind,
@@ -64,18 +64,14 @@ function ActionFace({
   label: string
   muted?: boolean
 }) {
-  const Icon = BAR_ICONS[action]
   return (
     <>
-      <span
-        aria-hidden
-        className={cn(
-          'grid size-9 flex-none place-items-center rounded-inner bg-muted large-text:hidden',
-          muted && 'opacity-50',
-        )}
-      >
-        <Icon className="size-5" />
-      </span>
+      <IconTile
+        icon={BAR_ICONS[action]}
+        paint={BAR_PAINTS[action]}
+        size="medium"
+        className={muted ? 'opacity-50' : undefined}
+      />
       <span
         className={cn(
           'min-w-0 flex-1 truncate large-text:text-[6vw] large-text:wrap-break-word large-text:whitespace-normal hyphens-long-words',

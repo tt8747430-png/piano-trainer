@@ -7,7 +7,7 @@ import { ratingOf, selectAllAnswers, selectIsLearned, useProgress } from '@/enti
 import type { CheckPlan } from '@/features/trainer'
 import { skillOf } from '@piano/music'
 import { qualityParams } from '@/shared/lib'
-import { Group, Row, Button } from '@piano/ui'
+import { Group, IconTile, Row, Button } from '@piano/ui'
 
 export function CheckResult({
   plan,
@@ -50,9 +50,7 @@ export function CheckResult({
       </div>
       {learned && newlyLearned ? (
         <div className="flex items-center gap-3 card p-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-control bg-tint-green text-tint-green-text">
-            <Check aria-hidden className="size-5" />
-          </span>
+          <IconTile icon={Check} paint="grass" size="large" />
           <p className="font-semibold">{t('marked', { title })}</p>
         </div>
       ) : null}
