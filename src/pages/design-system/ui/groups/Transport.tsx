@@ -1,6 +1,13 @@
 import { Button } from '@piano/ui'
-import { CountInBeat, MixerSlider, TempoStepper, PlayerBar, PlayerTransport } from '@piano/ui/music'
-import { Clock, Menu, SlidersHorizontal, Volume2 } from 'lucide-react'
+import {
+  CountInBeat,
+  MixerSlider,
+  TempoStepper,
+  PlayerBar,
+  PlayerTitle,
+  PlayerTransport,
+} from '@piano/ui/music'
+import { Clock, Copy, Menu, Pencil, SlidersHorizontal, Volume2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -27,6 +34,21 @@ export function Transport() {
           <PlayerBar label={t('words.song')} form="phone">
             <Button label={t('words.settings')} icon={SlidersHorizontal} className="ms-auto" />
             <Button label={t('words.actions')} icon={Menu} />
+          </PlayerBar>
+        </Show>
+      </Specimen>
+      <Specimen name="PlayerTitle">
+        <Show wide>
+          <PlayerBar label={t('words.song')} form="laptop">
+            <PlayerTitle
+              title={t('words.song')}
+              detail={t('words.saved')}
+              menuLabel={t('words.actions')}
+              actions={[
+                { key: 'edit', label: t('words.edit'), icon: Pencil, onSelect: () => undefined },
+                { key: 'copy', label: t('words.duplicate'), icon: Copy, onSelect: () => undefined },
+              ]}
+            />
           </PlayerBar>
         </Show>
       </Specimen>

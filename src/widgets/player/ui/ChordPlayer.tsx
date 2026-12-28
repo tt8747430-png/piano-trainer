@@ -2,6 +2,7 @@ import {
   HiddenTitle,
   CountInBeat,
   PlayerBar,
+  PlayerTitle,
   PlayerTransport,
   type TransportPlayback,
 } from '@piano/ui/music'
@@ -944,7 +945,7 @@ export function ChordPlayer({
                       className="-my-2 min-h-11 min-w-0 rounded-control py-2 text-left text-foreground"
                     >
                       <span className="line-clamp-2 large-text:line-clamp-3 font-sans text-2xl/7 font-semibold text-balance large-text:text-[7vw]/tight">
-                        <NameRun name={name} chevron="ml-1 align-[1px]" />
+                        <NameRun name={name} />
                       </span>
                     </button>
                   }
@@ -1100,23 +1101,11 @@ export function ChordPlayer({
       />
       {laptop ? (
         <PlayerBar label={t('pages.chordPlayer')} form="laptop">
-          <ActionMenu
-            label={t('chordPlayer.sheets.menu')}
-            button={
-              <button
-                type="button"
-                aria-label={t('chordPlayer.sheets.open', { name, state })}
-                className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-inverse-foreground hover:bg-inverse-foreground/10 focus-visible:-outline-offset-3 data-popup-open:bg-inverse-foreground/14"
-              >
-                <span className="flex min-w-0 flex-col">
-                  <span className="line-clamp-2 font-sans text-lg/5 font-semibold">
-                    <NameRun name={name} chevron="ml-1 align-[-2px] text-inverse-muted" />
-                  </span>{' '}
-                  <span className="text-sm/4 whitespace-nowrap text-inverse-muted">{state}</span>
-                </span>
-              </button>
-            }
-            wide
+          <PlayerTitle
+            title={name}
+            detail={state}
+            label={t('chordPlayer.sheets.open', { name, state })}
+            menuLabel={t('chordPlayer.sheets.menu')}
             actions={[...sheetActs, saveAsAct, ...fileActs, ...draftActs]}
           />
           <PlayerTransport
@@ -1405,32 +1394,18 @@ export function ChordPlayer({
   )
 }
 
-function NameRun({ name, chevron }: { name: string; chevron: string }) {
+function NameRun({ name }: { name: string }) {
   const cut = name.lastIndexOf(' ') + 1
   return (
     <>
       {name.slice(0, cut)}
       <span className="whitespace-nowrap">
         {name.slice(cut)}
-        <ChevronGlyph className={cn('inline-block', chevron)} />
+        <ChevronDown
+          aria-hidden
+          className="ml-1 inline-block size-4 align-[1px] text-muted-foreground"
+        />
       </span>
     </>
-  )
-}
-
-function ChevronGlyph({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      className={cn('size-4 shrink-0 text-muted-foreground', className)}
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
   )
 }

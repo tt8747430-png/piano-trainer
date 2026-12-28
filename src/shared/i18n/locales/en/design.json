@@ -141,6 +141,7 @@
     "RunSummary": "The verdict on any run and its figures against the personal best. What to do next goes inside.",
     "PlayerTransport": "The playback buttons: to the start, play or pause, metronome and loop.",
     "PlayerBar": "The frame of the Player’s top bar: the way out, then whatever stands in it. One form for a laptop, one for a phone.",
+    "PlayerTitle": "The song’s name in the Player’s top bar. Press it for everything that can be done with the song.",
     "ItemPicture": "The picture that stands for a song, playlist, course or exercise in a list, on a card or on its page.",
     "ScoreCredits": "Who wrote the words and the music: at both sides on a page, in one line on a screen. And the words after the last bar.",
     "ScoreTitle": "The title of the piece, or of one movement, above the music.",

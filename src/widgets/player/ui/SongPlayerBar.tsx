@@ -1,4 +1,4 @@
-import { KeyPicker, PlayerBar, PlayerModeTabs, PlayerTransport } from '@piano/ui/music'
+import { KeyPicker, PlayerBar, PlayerModeTabs, PlayerTitle, PlayerTransport } from '@piano/ui/music'
 import { Cable, ChevronDown, Minus, Plus, Volume2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,7 +18,6 @@ import { transposition, TRANSPOSITION_RANGE, type Key, type SpelledNote } from '
 import { cn, formatDecimal, useKeyName, useLocale } from '@piano/ui/lib'
 import { comboKeys, keysSaid, useShortcutsPlatform } from '@piano/ui/lib'
 import {
-  ActionMenu,
   Picker,
   Group,
   KeysIcon,
@@ -383,27 +382,10 @@ export function SongPlayerBar({
   })
   return (
     <PlayerBar label={title} form="laptop">
-      <ActionMenu
-        label={t('playerBar.menu', { name: title })}
-        button={
-          <button
-            type="button"
-            className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-inverse-foreground hover:bg-inverse-foreground/10 focus-visible:-outline-offset-3 data-popup-open:bg-inverse-foreground/14"
-          >
-            <span className="flex min-w-0 flex-col">
-              <span className="line-clamp-2 font-sans text-lg/5 font-semibold">{title}</span>
-              {version ? (
-                <span className="text-sm/4 whitespace-nowrap text-inverse-muted">{version}</span>
-              ) : null}
-            </span>
-            <ChevronDown
-              aria-hidden
-              className="size-4 shrink-0 text-inverse-muted"
-              strokeWidth={2}
-            />
-          </button>
-        }
-        wide
+      <PlayerTitle
+        title={title}
+        detail={version}
+        menuLabel={t('playerBar.menu', { name: title })}
         actions={acts}
       />
       <PlayerTransport
