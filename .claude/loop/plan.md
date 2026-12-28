@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-depth]
-- Reached: states and agent A's pickers, tempo and Wait mode merged; shadows and layers next: only layer and window
+- Item: [fc-all] player bars
+- Reached: agents D (score, covers; port 5314) and E (menus, options; port 5315) started; lead: PlayerBar and its parts
 - Checklist: Finish the whole component plan
-- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (60%); Make one score and one written music (20%); Make one picker, one palette, one menu (75%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (70%); Renew states, shapes, shadows, layers (40%); Add Metronaut features, check on the phone (0%)
+- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (60%); Make one score and one written music (65%); Make one picker, one palette, one menu (75%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (70%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -166,11 +166,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [ds-depth] Shapes, shadows and layers made anew after Material's elevation and shape pages: fewer steps, each with one job
 - [ ] [fc-all] Merges found in the count of every component (133 with a page): SongPlayerBar + PhoneSongPlayerBar + PlayerTitle + PlayerTransport into PlayerBar; LazyScoreView into ScoreView; PhoneScorePaper into ScorePaper; RunResults + RunLegend into RunSummary; KeysChecklist into KeyPicker; ActionSearch into SearchWindow; ColourChoice into Choice; PageFailure into StatusMessage; TempoForm + TempoStepper + TempoPopover into one; ControlRow into Field; NoteProgress into LessonRow
 - [ ] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu
-- [ ] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue
-- [ ] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
 - [ ] [met-weak] The weak bars marked on the score itself after a run (Metronaut's practice zones), a press loops them
@@ -203,3 +200,5 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Ruled out for now: falling notes, mode guides, Harmonise a melody note, a Verovio fork, our own engraver, share-alike sources.
 - Small leftovers found when the old plans were removed (2026-12-27): a shared playlist still writes a personal song as `kind: 'own'` (needs a migration, `content-model.md`); `LOWER_TAILS` and `onRaisedDegree` in `src/shared/lib/music/numerals.ts` are still written by hand; the old canvas kit has colours typed into its boards and private names shared between modules (goes with the old look); the choir score builder's refactor (its README). What the score editor, lessons and practice still lack is under "Not built yet" in their specs.
 - [ ] [time-custom] Customise time signature still scrolls at 1280×800
+- [ ] [cover-crop] Small covers show a cut piece of a slur or stem crossing the staff (Hot Cross Buns, What Will Your Heaven)
+- [ ] [cover-speed] Covers appear later than before (agent C: 3.4-5.4 s on the dev server under load); measure on a production build

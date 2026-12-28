@@ -880,3 +880,6 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers (2026-12-28)
 - [x] [fc-tempo-wait] The tempo popover and the Wait mode prompt laid out anew (2026-12-28)
 - [x] [ds-states] One set of states for every control, fewer of them, after Material's states pages (text and pictures) (2026-12-28)
+- [x] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue (2026-12-28)
+- [x] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars (2026-12-28)
+- [x] [ds-depth] Shapes, shadows and layers made anew after Material's elevation and shape pages: fewer steps, each with one job (2026-12-28)
