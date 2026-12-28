@@ -88,8 +88,8 @@ export function PlayButton({
         <Sign
           aria-hidden
           className={cn(
-            'absolute top-1 right-1 size-2.5 fill-current',
-            !playing && 'text-muted-foreground',
+            'absolute top-1.5 right-1.5 size-2.5 fill-current',
+            !playing && 'opacity-70',
           )}
         />
         {children}

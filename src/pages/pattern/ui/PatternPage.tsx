@@ -166,7 +166,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
       <div className="flex flex-col gap-4 lg:mx-auto lg:mt-2 lg:w-full lg:max-w-220 lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-0.5">
+            <div className="flex items-center gap-2">
               <h2 className="subject-title">{name}</h2>
               <MarkButton
                 mark="favourite"

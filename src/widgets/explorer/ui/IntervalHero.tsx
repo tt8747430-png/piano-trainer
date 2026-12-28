@@ -62,7 +62,7 @@ export function IntervalHero({
         : undefined)
   return (
     <section aria-labelledby={intervalChosenId} className="flex flex-col gap-2 lg:gap-3">
-      <div className="flex items-center gap-0.5">
+      <div className="flex items-center gap-2">
         <h2 id={intervalChosenId} className="subject-title">
           {title}
         </h2>

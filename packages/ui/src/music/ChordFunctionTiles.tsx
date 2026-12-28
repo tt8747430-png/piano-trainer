@@ -25,6 +25,7 @@ function PlayedTile({
   chosen: boolean
   onPlay: () => void
 }) {
+  const paint = PAINT[ROLE_PAINT[role.role]]
   return (
     <li
       aria-current={chosen ? 'true' : undefined}
@@ -36,7 +37,7 @@ function PlayedTile({
         onPlay={onPlay}
         className={cn(
           'h-24 w-full gap-1 rounded-card px-1 lg:h-30',
-          !sounding && ['text-ink', PAINT[ROLE_PAINT[role.role]].full],
+          !sounding && [paint.onFull, paint.full, paint.fullPress],
           chosen && !sounding && 'ring-3 ring-foreground ring-inset',
         )}
       >
