@@ -49,6 +49,8 @@ const SEAT: ComponentProps<typeof PianoHands>['angle'] = 'seat'
 const HOME = { inversion: 0, nearest: true }
 const TYPED = { progression: LINE, musicKey: { tonic: note('C'), minor: false } }
 
+const SILENT = ''
+
 export function Chords() {
   const { t } = useTranslation('design')
   return (
@@ -107,35 +109,35 @@ export function Chords() {
         </Show>
       </Specimen>
       <Specimen name="RoleTiles">
-        <Live start={false} wide>
+        <Live start={SILENT} wide>
           {(sounding, set) => (
             <RoleTiles label={t('words.chords')}>
               <RoleTile
                 numeral="I"
                 chord="C"
                 role={{ role: 'home' }}
-                sounding={sounding}
+                sounding={sounding === 'I'}
                 label={printedSymbol('C')}
                 move=""
-                onClick={() => set(!sounding)}
+                onClick={() => set(sounding === 'I' ? '' : 'I')}
               />
               <RoleTile
                 numeral="IV"
                 chord="F"
                 role={{ role: 'away' }}
-                sounding={false}
+                sounding={sounding === 'IV'}
                 label={printedSymbol('F')}
                 move=""
-                onClick={nothing}
+                onClick={() => set(sounding === 'IV' ? '' : 'IV')}
               />
               <RoleTile
                 numeral="V"
                 chord="G"
                 role={{ role: 'tension' }}
-                sounding={false}
+                sounding={sounding === 'V'}
                 label={printedSymbol('G')}
                 move=""
-                onClick={nothing}
+                onClick={() => set(sounding === 'V' ? '' : 'V')}
               />
             </RoleTiles>
           )}

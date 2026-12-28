@@ -51,6 +51,7 @@ const BAND: {
   keys: Keys
   popped: Popped
 } = { playing: false, speed: 1, click: false, loop: false, keys: 'off', popped: null }
+const AT: Pick<ComponentProps<typeof SheetMusic>, 'current' | 'loop'> = { current: 0, loop: null }
 const WAITS = { kind: 'play', notes: [[note('C'), note('E'), note('G')]] } as const
 const VERDICTS = ['onTime', 'early', 'late'] as const
 
@@ -99,21 +100,21 @@ export function Blocks() {
         </Live>
       </Specimen>
       <Specimen name="SheetMusic">
-        <Live start={0} wide>
-          {(current, set) => (
+        <Live start={AT} wide>
+          {(now, set) => (
             <div className="relative h-80">
               <SheetMusic
                 title={t('words.song')}
                 performance={PERFORMANCE}
                 headings={[]}
-                current={current}
-                loop={null}
+                current={now.current}
+                loop={now.loop}
                 fingers={false}
                 names={false}
                 positions={false}
                 muted={undefined}
-                onJump={set}
-                onLoopChange={nothing}
+                onJump={(current) => set({ ...now, current })}
+                onLoopChange={(loop) => set({ ...now, loop })}
               />
             </div>
           )}

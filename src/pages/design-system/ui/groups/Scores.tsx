@@ -27,13 +27,14 @@ import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 import { SCORE } from './example-score'
 
-const nothing = () => undefined
 const playhead = written(
   (layout: ScoreLayout) => <Playhead layout={layout} tick={0} />,
   '(layout) => <Playhead layout={layout} tick={0} />',
   Playhead,
 )
 const HERE = written(() => null, '() => null')
+
+const STILL = false
 
 export function Scores() {
   const { t } = useTranslation('design')
@@ -122,13 +123,19 @@ export function Scores() {
         </Show>
       </Specimen>
       <Specimen name="SheetPill">
-        <Show wide>
-          <div className="relative h-24">
-            <SheetPill>
-              <PlayButton label={t('words.listen')} playing={false} onClick={nothing} />
-            </SheetPill>
-          </div>
-        </Show>
+        <Live start={STILL} wide>
+          {(playing, set) => (
+            <div className="relative h-24">
+              <SheetPill>
+                <PlayButton
+                  label={t('words.listen')}
+                  playing={playing}
+                  onClick={() => set(!playing)}
+                />
+              </SheetPill>
+            </div>
+          )}
+        </Live>
       </Specimen>
       <Specimen name="SheetTitle">
         <Show wide>
@@ -181,13 +188,21 @@ export function Scores() {
         </Show>
       </Specimen>
       <Specimen name="StaffAndPlay">
-        <Show wide>
-          <StaffAndPlay
-            play={<PlayButton label={t('words.listen')} playing={false} onClick={nothing} />}
-          >
-            {music}
-          </StaffAndPlay>
-        </Show>
+        <Live start={STILL} wide>
+          {(playing, set) => (
+            <StaffAndPlay
+              play={
+                <PlayButton
+                  label={t('words.listen')}
+                  playing={playing}
+                  onClick={() => set(!playing)}
+                />
+              }
+            >
+              {music}
+            </StaffAndPlay>
+          )}
+        </Live>
       </Specimen>
       <Specimen name="RunHero">
         <Show wide>

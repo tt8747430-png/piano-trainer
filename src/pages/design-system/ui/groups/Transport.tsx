@@ -49,7 +49,7 @@ export function Transport() {
                 loop={now.loop}
                 loopLabel={t('words.loop')}
                 options={<BandOptions />}
-                onStart={nothing}
+                onStart={() => set(STOPPED)}
                 onPlay={() => set({ ...now, playing: !now.playing })}
                 onMetronome={() => set({ ...now, metronome: !now.metronome })}
                 onLoop={() => set({ ...now, loop: !now.loop })}
@@ -77,7 +77,7 @@ export function Transport() {
               loop={now.loop}
               loopLabel={t('words.loop')}
               optionsOpen={false}
-              onStart={nothing}
+              onStart={() => set(STOPPED)}
               onPlay={() => set({ ...now, playing: !now.playing })}
               onLoop={() => set({ ...now, loop: !now.loop })}
               onOptions={nothing}

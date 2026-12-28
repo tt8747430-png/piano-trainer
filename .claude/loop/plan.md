@@ -12,7 +12,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Item: [design-docs] every shared component on the site, every page and the site itself checked
 - Reached: four read-only agents sort the 104 shared components and review the site; results come back to the main session
 - Checklist: Check the whole design system
-- Steps: List every shared component without a page (70%); Move what needs no app data into the package (0%); Give the rest a page (0%); Check every component page (0%); Check the site itself (0%); Test, commit and push (0%)
+- Steps: List every shared component without a page (70%); Move what needs no app data into the package (0%); Give the rest a page (0%); Check every component page (0%); Check the site itself (25%); Test, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 

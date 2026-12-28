@@ -32,6 +32,8 @@ const nothing = () => undefined
 const TEMPO = '96'
 const ON: boolean = true
 
+const PANEL = { countIn: true, loop: false }
+
 export function Settings() {
   const { t } = useTranslation('design')
   const levels = written(
@@ -51,12 +53,22 @@ export function Settings() {
         </Live>
       </Specimen>
       <Specimen name="PanelGroup">
-        <Show wide>
-          <PanelGroup label={t('words.practice')}>
-            <SwitchRow label={t('words.countIn')} on onChange={nothing} />
-            <SwitchRow label={t('words.loop')} on={false} onChange={nothing} />
-          </PanelGroup>
-        </Show>
+        <Live start={PANEL} wide>
+          {(now, set) => (
+            <PanelGroup label={t('words.practice')}>
+              <SwitchRow
+                label={t('words.countIn')}
+                on={now.countIn}
+                onChange={(countIn) => set({ ...now, countIn })}
+              />
+              <SwitchRow
+                label={t('words.loop')}
+                on={now.loop}
+                onChange={(loop) => set({ ...now, loop })}
+              />
+            </PanelGroup>
+          )}
+        </Live>
       </Specimen>
       <Specimen name="PropertyPickerRow">
         <Show wide>
@@ -154,11 +166,13 @@ export function Settings() {
         </Live>
       </Specimen>
       <Specimen name="SettingsGear">
-        <Show>
-          <SettingsGear title={t('words.settings')}>
-            <SwitchRow label={t('words.countIn')} on onChange={nothing} />
-          </SettingsGear>
-        </Show>
+        <Live start={ON}>
+          {(on, set) => (
+            <SettingsGear title={t('words.settings')}>
+              <SwitchRow label={t('words.countIn')} on={on} onChange={set} />
+            </SettingsGear>
+          )}
+        </Live>
       </Specimen>
       <Specimen name="Properties">
         <Show wide>

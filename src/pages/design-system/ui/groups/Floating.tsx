@@ -20,23 +20,31 @@ import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 
+const STILL = false
+
 export function Floating() {
   const { t } = useTranslation('design')
   const menu = [{ key: 'slow', label: t('words.slower'), icon: Turtle, onSelect: nothing }]
   return (
     <>
       <Specimen name="FloatingPieces">
-        <Show wide>
-          <FloatingPieces label={t('words.practice')}>
-            <FloatingPiece label={t('words.loop')} caption={t('words.loop')}>
-              <Repeat aria-hidden />
-            </FloatingPiece>
-            <FloatingPlayPiece label={t('words.practise')} playing={false} onClick={nothing} />
-            <FloatingPiece label={t('words.settings')} caption={t('words.settings')}>
-              <SlidersHorizontal aria-hidden />
-            </FloatingPiece>
-          </FloatingPieces>
-        </Show>
+        <Live start={STILL} wide>
+          {(playing, set) => (
+            <FloatingPieces label={t('words.practice')}>
+              <FloatingPiece label={t('words.loop')} caption={t('words.loop')}>
+                <Repeat aria-hidden />
+              </FloatingPiece>
+              <FloatingPlayPiece
+                label={t('words.practise')}
+                playing={playing}
+                onClick={() => set(!playing)}
+              />
+              <FloatingPiece label={t('words.settings')} caption={t('words.settings')}>
+                <SlidersHorizontal aria-hidden />
+              </FloatingPiece>
+            </FloatingPieces>
+          )}
+        </Live>
       </Specimen>
       <Specimen name="FloatingPlayPiece">
         <Live start={false}>
