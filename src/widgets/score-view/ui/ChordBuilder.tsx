@@ -146,7 +146,8 @@ export function ChordBuilder({
                   pressed={family === each}
                   onPointerDown={keepFocus}
                   onClick={() => setFamily(each)}
-                  className="shrink-0 px-2.5 text-xs"
+                  size="compact"
+                  className="shrink-0 text-xs"
                 >
                   {t(`music:family.${each}`)}
                 </Button>

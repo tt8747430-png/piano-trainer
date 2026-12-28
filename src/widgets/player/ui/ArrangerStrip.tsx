@@ -43,7 +43,8 @@ function Lamp({
       label={spoken}
       disabled={disabled}
       onClick={onClick}
-      className={cn('min-w-11 px-1.5', className)}
+      size="compact"
+      className={className}
     >
       {label}
     </Button>

@@ -28,7 +28,8 @@ function ModeKey({ command, word, icon }: { command: CommandId; word: string; ic
       disabled={!state.enabled}
       {...(state.enabled || reason === undefined ? {} : { reason })}
       onClick={() => run('pointer')}
-      className="min-w-0 flex-1 px-1"
+      size="compact"
+      className="min-w-0 flex-1"
     >
       {word}
     </Button>

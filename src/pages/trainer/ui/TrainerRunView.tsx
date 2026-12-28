@@ -81,7 +81,7 @@ export function TrainerRunView({
         <Button
           tone="link"
           className={cn(
-            'px-0 large-text:-mt-2.5 large-text:self-start large-text:text-[5vw] landscape-phone:-my-1.5 short-window:-my-1.5',
+            'large-text:-mt-2.5 large-text:self-start large-text:text-[5vw] landscape-phone:-my-1.5 short-window:-my-1.5',
             answered.length === 0 && 'invisible',
           )}
           aria-hidden={answered.length === 0 ? true : undefined}

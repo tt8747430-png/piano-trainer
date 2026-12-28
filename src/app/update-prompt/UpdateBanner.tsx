@@ -24,12 +24,13 @@ export function UpdateBanner({
         <>
           <Button
             tone="ghost"
-            className="px-3 text-sm font-normal text-background reacts hover:text-background"
+            size="compact"
+            className="text-sm font-normal text-background reacts hover:text-background"
             onClick={onLater}
           >
             {t('update.later')}
           </Button>
-          <Button className="px-4 text-sm" onClick={onUpdate}>
+          <Button size="compact" className="text-sm" onClick={onUpdate}>
             {t('update.update')}
           </Button>
         </>

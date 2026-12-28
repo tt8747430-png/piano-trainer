@@ -240,7 +240,8 @@ export function ChordDialog({
                   <Button
                     tone="outline"
                     onClick={() => take(each)}
-                    className="min-w-0 flex-1 px-1 text-lg"
+                    size="compact"
+                    className="min-w-0 flex-1 text-lg"
                   >
                     <ChordSymbol symbol={printedChord(each)} />
                   </Button>

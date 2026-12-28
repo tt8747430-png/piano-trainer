@@ -12,7 +12,7 @@ export type ButtonTone =
   | 'link'
   | 'destructive'
   | 'destructive-ghost'
-export type ButtonSize = 'default' | 'large'
+export type ButtonSize = 'default' | 'large' | 'compact' | 'stacked'
 export type PressedTone = 'blue' | 'green' | 'yellow'
 
 const BAR_PLACES: ReadonlySet<ButtonPlace> = new Set(['header', 'foot', 'side'])
@@ -131,15 +131,22 @@ const PLAYER_WORDS = 'gap-2 px-3 text-sm tabular-nums'
 
 const WIDE = 'h-auto min-h-12 w-full py-2 text-center leading-snug text-balance whitespace-normal'
 
+const SIZED: Partial<Record<ButtonSize, string>> = {
+  compact: 'min-w-11 px-2.5',
+  stacked: 'h-auto min-h-13 min-w-0 flex-col gap-0 px-1 leading-natural',
+}
+
 export function buttonShape({
   place,
   main,
   words,
   wide,
+  size,
 }: {
   place: ButtonPlace
   main: boolean
   words: boolean
+  size: ButtonSize
   wide: boolean
 }): string {
   switch (place) {
@@ -180,6 +187,10 @@ export function buttonShape({
         words ? cn('h-11', PLAYER_WORDS) : 'h-11 w-11 min-w-6 shrink',
       )
     default:
-      return cn(!words && "[&_svg:not([class*='size-'])]:size-5.5", wide && WIDE)
+      return cn(
+        !words && "[&_svg:not([class*='size-'])]:size-5.5",
+        wide && WIDE,
+        words && SIZED[size],
+      )
   }
 }

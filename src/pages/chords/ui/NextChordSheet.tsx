@@ -124,7 +124,8 @@ export function NextChordSheet({
                       what: what(each),
                     })}
                     onClick={() => onPick(each.step)}
-                    className="h-full flex-col gap-0"
+                    size="stacked"
+                    className="h-full"
                   >
                     <span
                       className={`font-semibold whitespace-nowrap ${way === 'diatonic' ? 'text-2xl' : 'text-xl'}`}

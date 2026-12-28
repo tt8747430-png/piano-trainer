@@ -185,7 +185,7 @@ function EditWord({ action }: { action: EditAction }) {
       <Button
         tone="outline"
         icon={Pencil}
-        className="shrink-0 px-4 narrow-phone:size-11 narrow-phone:px-0"
+        className="shrink-0 narrow-phone:size-11 narrow-phone:px-0"
         onClick={action.onEdit}
       >
         <span className="narrow-phone:sr-only">{action.label ?? t('editMode.edit')}</span>
@@ -197,7 +197,7 @@ function EditWord({ action }: { action: EditAction }) {
       <Button
         tone="outline"
         disabled={action.disabled === true}
-        className="shrink-0 px-4"
+        className="shrink-0"
         onClick={action.onDone}
       >
         {t('editMode.done')}

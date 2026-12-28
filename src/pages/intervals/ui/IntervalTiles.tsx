@@ -32,7 +32,8 @@ export function IntervalTiles({
                     label={title}
                     pressed={name === chosen}
                     onClick={() => onPick(name)}
-                    className="h-auto min-h-13 w-full flex-col gap-0 px-0 leading-natural"
+                    size="stacked"
+                    className="w-full"
                   >
                     <span className="font-semibold">{short}</span>
                     <span className="text-xs/[normal] font-normal tabular-nums">

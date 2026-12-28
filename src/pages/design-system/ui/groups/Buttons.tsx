@@ -5,6 +5,8 @@ import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 
+const FIFTH = { short: 'P5', semitones: 7 } as const
+
 export function Buttons() {
   const { t } = useTranslation('design')
   return (
@@ -38,6 +40,13 @@ export function Buttons() {
         <Show title={t('shows.sizes')}>
           <Button>{t('words.save')}</Button>
           <Button size="large">{t('words.save')}</Button>
+          <Button size="compact" tone="outline">
+            {t('words.save')}
+          </Button>
+          <Button size="stacked" tone="outline" label={t('words.fifth')}>
+            <span className="font-semibold">{FIFTH.short}</span>
+            <span className="text-xs/[normal] font-normal">{FIFTH.semitones}</span>
+          </Button>
         </Show>
         <Show wide title={t('shows.wide')}>
           <Button wide>{t('words.save')}</Button>
