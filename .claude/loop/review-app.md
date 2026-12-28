@@ -66,4 +66,4 @@ code and not yet reproduced. Still being written.
 12 (`TempoRow`), 13 (a 128th note from MuseScore came in as a quarter note; the field list was no copy),
 14 (the kit after the agents), 8 (menu, bars, rail, chart, drag, foot, title and print are parts; the edits are `useChartEdits`), 10 (one `look`), 5, 16 and the Player's half of 9 (`PrintedSong`, `SongActions`, a hook per subject), 17 (seven hooks).
 7 (one table of key pictures, the recent row draws only its tools). Read since: Properties (one table), the router (its context passed on).
-15 and the rest of 9 are with an agent, `LayoutPanel` (1,516 lines) with another.
+15 and 9 (the overlay by printed kind, gestures in one place, the played score's options), `LayoutPanel` (one typed table of choices), `EditorScreen`, the router (routes by area; the exercise player was registered under the wrong layout).
