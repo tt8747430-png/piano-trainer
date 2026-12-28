@@ -120,30 +120,38 @@ it('rises from the bottom on a phone', () =>
     await expect.element(panel.getByRole('button', { name: 'Done' })).toBeInViewport()
   }))
 
-function SheetOverSheet() {
+function SheetOverSheet({ under, above }: { under: number; above: number }) {
   const [inner, setInner] = useState(false)
   return (
     <Sheet open onOpenChange={() => {}} title="Transpose">
+      <div style={{ height: under }} />
       <button onClick={() => setInner(true)}>Choose key</button>
       <Sheet open={inner} onOpenChange={setInner} title="Key">
-        <div style={{ height: 400 }} />
+        <div style={{ height: above }} />
         <button onClick={() => setInner(false)}>Choose E flat</button>
       </Sheet>
     </Sheet>
   )
 }
 
-it('returns to its own height when a taller sheet above it closes', () =>
-  atSize(390, 800, async () => {
-    await render(<SheetOverSheet />)
-    const sheet = page.getByRole('dialog', { name: 'Transpose', includeHidden: true })
-    const height = () => sheet.element().getBoundingClientRect().height
-    const own = height()
-    await page.getByRole('button', { name: 'Choose key' }).click()
-    await expect.poll(height).toBeGreaterThan(own + 100)
-    await page.getByRole('button', { name: 'Choose E flat' }).click()
-    await expect.poll(height).toBeCloseTo(own, 0)
-  }))
+it.each([
+  { above: 'taller', heights: { under: 0, above: 400 } },
+  { above: 'shorter', heights: { under: 400, above: 0 } },
+])(
+  'is as high as a $above sheet above it, and returns to its own height when that closes',
+  ({ heights }) =>
+    atSize(390, 800, async () => {
+      await render(<SheetOverSheet {...heights} />)
+      const heightOf = (name: string) =>
+        page.getByRole('dialog', { name, includeHidden: true }).element().clientHeight
+      const own = heightOf('Transpose')
+      await page.getByRole('button', { name: 'Choose key' }).click()
+      await expect.poll(() => heightOf('Transpose') - heightOf('Key')).toBe(0)
+      expect(heightOf('Transpose')).not.toBe(own)
+      await page.getByRole('button', { name: 'Choose E flat' }).click()
+      await expect.poll(() => heightOf('Transpose')).toBe(own)
+    }),
+)
 
 function OpenedFromAMenu() {
   const [open, setOpen] = useState(false)

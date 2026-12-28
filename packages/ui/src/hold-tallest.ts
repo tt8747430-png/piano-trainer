@@ -12,7 +12,7 @@ export const holdTallestUnder =
     const observer = new ResizeObserver(() => {
       if (popup.offsetHeight <= tallest || followsSheetAbove(popup)) return
       tallest = popup.offsetHeight
-      popup.style.minHeight = `min(${tallest}px, ${cap})`
+      popup.style.setProperty('--held-height', `min(${tallest}px, ${cap})`)
     })
     observer.observe(popup)
     return () => observer.disconnect()

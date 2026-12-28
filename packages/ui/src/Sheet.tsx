@@ -346,7 +346,7 @@ function SheetContent({
         initialFocus={fieldOrSheet}
         aria-label={title}
         className={cn(
-          'max-h-[min(calc(var(--available-height)-1rem),47.5rem)] gap-3 overflow-x-hidden overflow-y-auto text-base',
+          'max-h-[min(calc(var(--available-height)-1rem),47.5rem)] min-h-(--held-height,0px) gap-3 overflow-x-hidden overflow-y-auto text-base',
           footer && 'scroll-pb-20',
           popped.width ?? 'w-95',
         )}
@@ -380,6 +380,8 @@ function SheetContent({
       style={foot === undefined || beside ? undefined : { '--sheet-foot': foot }}
       className={cn(
         beside ? SIDE_PANEL : BOTTOM_SHEET,
+        !beside &&
+          'min-h-(--held-height,0px) transition-[transform,height,min-height,opacity] data-nested-drawer-open:min-h-0',
         !beside &&
           foot !== undefined &&
           'data-[swipe-direction=down]:bottom-(--sheet-foot) data-[swipe-direction=down]:after:hidden data-[swipe-direction=down]:[--drawer-content-max-height:min(calc((var(--app-height,100dvh)-var(--sheet-foot))*0.86),calc(var(--app-height,100dvh)-var(--sheet-foot)-env(safe-area-inset-top)-9.75rem))] landscape-phone:max-h-[calc(100dvh-1rem-var(--sheet-foot))]',
