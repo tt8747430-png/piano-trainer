@@ -3,8 +3,10 @@ import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { Music } from 'lucide-react'
+import { useState } from 'react'
 import { allLocalesReady } from '@/shared/i18n'
 import { ReorderableList } from './ReorderableList'
+import { Toaster } from './Toaster'
 
 await allLocalesReady()
 
@@ -41,4 +43,36 @@ it('holds each group’s handle, name and rows in one card, and numbers only the
   await expect
     .element(page.getByRole('region', { name: 'Chords' }).getByRole('listitem'))
     .toHaveTextContent('2Triads')
+})
+
+function Editable() {
+  const [ids, setIds] = useState<readonly string[]>(['Scales', 'Chords', 'Triads'])
+  return (
+    <>
+      <button type="button" onClick={() => setIds([...ids, 'Cadences'])}>
+        Add
+      </button>
+      <ReorderableList
+        groups={[{ key: 'all', label: 'Lessons', rows: ids.map((id) => ({ key: id, title: id })) }]}
+        onChange={([group]) => setIds(group?.rows ?? [])}
+      />
+      <Toaster />
+    </>
+  )
+}
+
+it('puts a removed row back in its place and keeps what was added since', async () => {
+  await render(<Editable />)
+  await page.getByRole('button', { name: 'More: Chords' }).click()
+  await page.getByRole('menuitem').click()
+  await page.getByRole('button', { name: 'Add' }).click()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect
+    .poll(() =>
+      page
+        .getByRole('listitem')
+        .elements()
+        .map((row) => row.textContent),
+    )
+    .toEqual(['1Scales', '2Chords', '3Triads', '4Cadences'])
 })

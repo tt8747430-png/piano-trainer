@@ -9,7 +9,7 @@ import {
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { Ellipsis, Trash2, type LucideIcon } from 'lucide-react'
-import { useState, type ReactElement, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useRender } from '@base-ui/react/use-render'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
@@ -210,6 +210,10 @@ export function ReorderableList({
     key: group.key,
     rows: group.rows.map((row) => row.key),
   }))
+  const latest = useRef({ given, onChange })
+  useLayoutEffect(() => {
+    latest.current = { given, onChange }
+  })
   const [dragged, setDragged] = useState<RowOrder | null>(null)
   const order = dragged ?? given
   const sortsGroups = groups.length > 1 && !fixed
@@ -263,8 +267,14 @@ export function ReorderableList({
     if (JSON.stringify(next) !== JSON.stringify(given)) onChange(next)
   }
   const remove = (row: ReorderableRow) => {
+    const place = rowPlace(given, row.key)
+    const group = place && given[place.group]?.key
     onChange(withRowRemoved(given, row.key))
-    sayUndo(t('edit.order.removed', { title: row.title }), () => onChange(given))
+    sayUndo(t('edit.order.removed', { title: row.title }), () => {
+      if (!place) return
+      const to = latest.current.given.findIndex((each) => each.key === group)
+      latest.current.onChange(withRowAt(latest.current.given, row.key, to, place.at))
+    })
   }
   const numbers = new Map(
     order

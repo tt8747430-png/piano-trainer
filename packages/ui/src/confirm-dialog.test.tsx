@@ -85,3 +85,21 @@ it('stays through Escape and Back when it must be answered', async () => {
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(answered).resolves.toBe(false)
 })
+
+it('stays through Back while the action runs', async () => {
+  let finish = () => {}
+  const work = new Promise<null>((resolve) => {
+    finish = () => resolve(null)
+  })
+  await render(<AskHost />)
+  const answer = confirm({
+    title: 'Delete the group?',
+    body: 'Delete it for good.',
+    action: 'Delete',
+    act: () => work,
+  })
+  await page.getByRole('button', { name: 'Delete' }).click()
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  finish()
+  expect(await answer).toBe(true)
+})

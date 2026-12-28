@@ -5,7 +5,6 @@ import { OWN_TIP_HOOK } from './dom-hooks'
 import { cn } from './lib/cn'
 import { TIP_LOOK } from './tip-look'
 
-const TIP_HOOK = dataHook('tip')
 const PLACED_HOOK = dataHook('placed')
 
 const CONTROL = 'button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="switch"]'
@@ -43,14 +42,25 @@ function repeats(hint: string, control: Element): boolean {
   return said.every((word) => seen.has(word))
 }
 
-function tipOf(control: Element): { text: string; name: boolean } | null {
-  if (control.closest(OWN_TIP_HOOK.any)) return null
+interface HeldTitle {
+  readonly control: Element
+  readonly title: string
+}
+
+function holdTitle(control: Element, held: HeldTitle | null): HeldTitle | null {
   const title = control.getAttribute('title')
   if (title) {
-    control.setAttribute(TIP_HOOK.attribute, title)
-    control.removeAttribute('title')
+    control.setAttribute('title', '')
+    return { control, title }
   }
-  const hint = TIP_HOOK.read(control)
+  return title === '' && held?.control === control ? held : null
+}
+
+function giveBackTitle({ control, title }: HeldTitle) {
+  if (control.getAttribute('title') === '') control.setAttribute('title', title)
+}
+
+function tipOf(control: Element, hint: string | undefined): { text: string; name: boolean } | null {
   const unnamed = !control.textContent.trim()
   if (hint) return repeats(hint, control) ? null : { text: hint, name: unnamed }
   const label = control.getAttribute('aria-label')
@@ -62,6 +72,7 @@ export function HoverTips() {
   const timer = useRef(0)
   const closedAt = useRef(0)
   const open = useRef<Element | null>(null)
+  const held = useRef<HeldTitle | null>(null)
   const tip = useRef<HTMLDivElement>(null)
   const count = useRef(0)
 
@@ -74,7 +85,10 @@ export function HoverTips() {
     }
     const consider = (control: Element | null) => {
       if (!control || control === open.current) return
-      const found = tipOf(control)
+      if (control.closest(OWN_TIP_HOOK.any)) return
+      if (held.current && held.current.control !== control) giveBackTitle(held.current)
+      held.current = holdTitle(control, held.current)
+      const found = tipOf(control, held.current?.title)
       window.clearTimeout(timer.current)
       if (!found) {
         hide()
@@ -89,6 +103,11 @@ export function HoverTips() {
       if (warm) show()
       else timer.current = window.setTimeout(show, found.name ? FIRST_MS : HINT_FIRST_MS)
     }
+    const leave = () => {
+      hide()
+      if (held.current) giveBackTitle(held.current)
+      held.current = null
+    }
     const over = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' || event.buttons !== 0) return
       if (!(event.target instanceof Element)) return
@@ -99,7 +118,7 @@ export function HoverTips() {
       const leaving = event.target.closest(CONTROL)
       const entering =
         event.relatedTarget instanceof Element ? event.relatedTarget.closest(CONTROL) : null
-      if (leaving && leaving !== entering) hide()
+      if (leaving && leaving !== entering) leave()
     }
     const focus = (event: FocusEvent) => {
       if (event.target instanceof Element && event.target.matches(':focus-visible'))
@@ -111,7 +130,7 @@ export function HoverTips() {
     document.addEventListener('keydown', hide, true)
     document.addEventListener('scroll', hide, true)
     document.addEventListener('focusin', focus)
-    document.addEventListener('focusout', hide)
+    document.addEventListener('focusout', leave)
     return () => {
       window.clearTimeout(timer.current)
       document.removeEventListener('pointerover', over)
@@ -120,7 +139,7 @@ export function HoverTips() {
       document.removeEventListener('keydown', hide, true)
       document.removeEventListener('scroll', hide, true)
       document.removeEventListener('focusin', focus)
-      document.removeEventListener('focusout', hide)
+      document.removeEventListener('focusout', leave)
     }
   }, [])
 

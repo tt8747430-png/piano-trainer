@@ -275,7 +275,9 @@ function MenuFrom({
           ? {
               onClick: () => setOpen(!open),
               onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-                if (['Enter', ' ', 'ArrowDown'].includes(event.key)) setOpen(true)
+                if (!['Enter', ' ', 'ArrowDown'].includes(event.key)) return
+                event.preventDefault()
+                setOpen(true)
               },
             }
           : {})}

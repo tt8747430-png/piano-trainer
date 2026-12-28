@@ -23,6 +23,7 @@ export interface ShortcutGroup {
 
 export interface ShortcutRegistry {
   add(group: ShortcutGroup): () => void
+  relabelled(): void
   find(press: KeyPress, mac: boolean): Extract<Shortcut, { combo: Combo }> | null
   groups(): readonly ShortcutGroup[]
   subscribe(listener: () => void): () => void
@@ -40,6 +41,7 @@ export function createShortcutRegistry(): ShortcutRegistry {
       set([...groups, group])
       return () => set(groups.filter((other) => other !== group))
     },
+    relabelled: () => set([...groups]),
     find(press, mac) {
       for (const group of groups.toReversed()) {
         for (const shortcut of group.shortcuts()) {

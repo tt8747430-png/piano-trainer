@@ -66,3 +66,28 @@ it('selects whole rows while selecting', async () => {
   await expect.element(page.getByRole('checkbox', { name: 'Waltz' })).toBeChecked()
   await expect.element(page.getByRole('link')).not.toBeInTheDocument()
 })
+
+it('gives a narrow table’s first column all the room, with a named group too', async () => {
+  const width = async (name?: string) => {
+    const screen = await render(
+      <div style={{ width: 400 }}>
+        <ItemTable
+          label="Songs"
+          columns={[
+            { id: 'title', label: 'Title', cell: () => 'Minuet' },
+            { id: 'key', label: 'Key', cell: () => 'G' },
+            { id: 'level', label: 'Level', cell: () => 'Easy' },
+          ]}
+          groups={[{ id: 'all', rows: [{ id: 'minuet' }], ...(name ? { name } : {}) }]}
+          nameOf={(item) => item.id}
+          rowLink={() => <a href="#minuet" />}
+          rowActions={() => null}
+        />
+      </div>,
+    )
+    const own = page.getByRole('columnheader', { name: 'Title' }).element().clientWidth
+    await screen.unmount()
+    return own
+  }
+  expect(await width('Bach')).toBe(await width())
+})

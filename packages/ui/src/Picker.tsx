@@ -1,6 +1,7 @@
 import { ChevronsUpDown } from 'lucide-react'
 import { useId, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useHeldWhile } from './lib/use-held-while'
 import { cn } from './lib/cn'
 import { elementIn } from './lib/elements'
 import { matchesQuery } from './lib/fold-text'
@@ -144,7 +145,7 @@ function Shell({
 }) {
   const [open, setOpen] = useState(false)
   const id = useId()
-  const sheet = useMediaQuery(SHEET_WIDTH)
+  const sheet = useHeldWhile(open, useMediaQuery(SHEET_WIDTH))
   const focus = () => {
     const start = elementIn(document, PICKER_START_HOOK.is(id), HTMLElement)
     return (

@@ -1,6 +1,7 @@
 import { ListFilter } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from './Button'
+import { handOnFocus, screenTitle } from './hand-on-focus'
 
 export function HiddenByFilters({
   shown,
@@ -19,7 +20,13 @@ export function HiddenByFilters({
         <ListFilter aria-hidden className="size-4 shrink-0" />
         {t('library.filtered', { shown, total: shown + hidden })}
       </p>
-      <Button tone="link" onClick={onClear}>
+      <Button
+        tone="link"
+        onClick={() => {
+          handOnFocus(screenTitle)
+          onClear()
+        }}
+      >
         {t('library.clearFilters')}
       </Button>
     </div>

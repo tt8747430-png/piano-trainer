@@ -176,6 +176,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   - Classes that fight Button (a compact and a stacked size are missing): IntervalTiles, NextChordSheet, ChordBuilder, ChordDialog, SheetSection, ArrangerStrip, TrainerBoard
   - Not taken from the audit: splitting SongPlayerBar, Group, Picker, Piano into more components: the owner wants fewer parts, so those get better options instead
 - [ ] [fc-review] Code review of all of packages/ui: bugs, React mistakes, dead code, old names, compatibility code, unused exports; each finding checked, then fixed
+  Found by the review of the music parts (each checked in the code before it is fixed):
+  - Bugs: the score loads forever when its worker fails; a press on the sheet outlives its release (sheet choice, PageCanvas); KeyDiagram drops keys above 76; a held note goes dark when another voice plays, and after a redraw; TakeRoll has no keys to play from; an old score under an error; stale draws block the new one; the 3D hand's fade; the staff wheel's scrolling; 3D clean-up; beams in 3/4; RunResults' label
+  - Doubles: ProgressionField's import, CHOOSE_AT_HOOK, the SVG namespace, OPEN_HEADS, linesOf, metricsOf, Side and FINGERS; beams and ties into their own file
+  - Leftovers: pageHeight, staffHeight's first parameter, SIGN, use-scroll-view's name, PickerFree, unused exports
+  Found by the review of the general parts (each checked in the code before it is fixed):
+  - Bugs: undo of a removed row takes back later edits; a tip outlives its reason; focus lost when a filter chip goes; empty bare fields said as invalid; SearchWindow and Picker remount on a resize; Back during a running confirm says no; an action that fails leaves the window busy; Enter in the section menu; shortcut order changes on a new label; ItemTable's colSpan; a swipe swallows the next click
+  - Files: two dom-hooks files; coarse-reach under music; Ribbon repeats TabPanel; keyboard-view belongs to music; regionOf repeats scrollerOf
+  - Leftovers: StickyBar; ProgressBar count; dead type sizes in cn.ts; data-spacing and data-layout rules in theme.css; unused exports and types
 - [ ] [fc-bars] One bar with options, (ActionBar, PlayerTransport, PlayerTitle, PlayBar are gone, 2026-12-28); left: the Ribbon laid out anew
 - [ ] [fc-rail] The Rail laid out anew; the side panels have one fixed width and can't be resized
 - [ ] [fc-lists] ReorderableList's menu and Remove, and FilterSearch's window and chips, laid out anew

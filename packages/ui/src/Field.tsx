@@ -228,7 +228,6 @@ function TextBox({
       <textarea
         {...shared}
         aria-label={label}
-        aria-invalid={value.trim() === '' || undefined}
         autoComplete="off"
         data-1p-ignore
         rows={1}

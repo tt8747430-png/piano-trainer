@@ -21,12 +21,8 @@ export function AskHost() {
   const confirming = useSyncExternalStore(confirmations.subscribe, confirmations.current)
   const naming = useSyncExternalStore(names.subscribe, names.current)
   useEffect(() => {
-    const leave = () => {
-      if (!confirmations.current()?.question.mustAnswer) confirmations.close()
-      names.close()
-    }
-    window.addEventListener('popstate', leave)
-    return () => window.removeEventListener('popstate', leave)
+    window.addEventListener('popstate', names.close)
+    return () => window.removeEventListener('popstate', names.close)
   }, [])
   return (
     <>
@@ -48,10 +44,13 @@ function useAct(act: () => string | null | Promise<string | null>, done: () => v
   const run = async () => {
     setBusy(true)
     setProblem(null)
-    const said = await act()
-    setBusy(false)
-    if (said === null) done()
-    else setProblem(said)
+    try {
+      const said = await act()
+      if (said === null) done()
+      else setProblem(said)
+    } finally {
+      setBusy(false)
+    }
   }
   return { busy, problem, forget: () => setProblem(null), run: () => void run() }
 }
@@ -70,12 +69,18 @@ function ConfirmWindow({
     question.answer(true)
     if (confirmations.current()?.id === id) confirmations.close()
   })
+  const held = mustAnswer || busy
+  useEffect(() => {
+    if (held) return
+    window.addEventListener('popstate', confirmations.close)
+    return () => window.removeEventListener('popstate', confirmations.close)
+  }, [held])
   useClearsToast(open)
   return (
     <AlertDialog
       open={open}
       onOpenChange={(next) => {
-        if (!next && !mustAnswer && !busy) confirmations.close()
+        if (!next && !held) confirmations.close()
       }}
       onOpenChangeComplete={(next) => {
         if (!next) handOnFocus(screenTitle)

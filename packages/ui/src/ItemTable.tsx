@@ -101,7 +101,6 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
   rowActions?: (item: Item) => ReactNode
 }) {
   const { t } = useTranslation('common')
-  const span = columns.length + (rowActions ? 1 : 0)
   const shown = (column: ItemColumn<Item, By>) => {
     if (column.wideOnly) return 'hidden @4xl/table:table-cell'
     return column === columns[0] ? undefined : 'hidden @xl/table:table-cell'
@@ -131,12 +130,17 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
           <tbody key={group.id}>
             {group.name === undefined ? null : (
               <tr>
-                <th scope="rowgroup" colSpan={span} className="px-3 pt-3 text-start">
-                  <span className="flex items-center gap-2">
-                    <GroupName name={group.name} count={group.count} fold={group.fold} />
-                    {group.action ? <span className="ms-auto">{group.action}</span> : null}
-                  </span>
+                <th scope="rowgroup" className="px-3 pt-3 text-start">
+                  <GroupName name={group.name} count={group.count} fold={group.fold} />
                 </th>
+                {columns.slice(1).map((column) => (
+                  <td key={column.id} className={shown(column)} />
+                ))}
+                {rowActions ? (
+                  <td className="pt-3">
+                    <span className="flex justify-end">{group.action}</span>
+                  </td>
+                ) : null}
               </tr>
             )}
             {(group.fold && !group.fold.open ? [] : group.rows).map((item) => (
@@ -204,7 +208,7 @@ function GroupName({
       )}
     </>
   )
-  if (!fold) return words
+  if (!fold) return <span className="flex items-center gap-2">{words}</span>
   return (
     <button
       type="button"

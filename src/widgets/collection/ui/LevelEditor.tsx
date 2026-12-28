@@ -26,7 +26,7 @@ import {
   Field,
   StatusMessage,
 } from '@piano/ui'
-import { rowKey, withOrder } from '../model/journey-order'
+import { rowKey, stepsByRow, withOrder } from '../model/journey-order'
 import { LessonsFrame } from './LessonsFrame'
 import { useStepTitle } from '@/entities/course'
 
@@ -101,13 +101,17 @@ function LevelDocument({
   const words = useFixedT(locale, 'learn')
   const [journey, setJourney] = useState(initial)
   const latest = useRef(initial)
+  const known = useRef(stepsByRow(initial))
   const change = (next: Journey) => {
     latest.current = next
     setJourney(next)
     onChange(next)
   }
   const chapters = (next: readonly Chapter[]) => change({ ...journey, chapters: next })
-  const reorder = (order: RowOrder) => change(withOrder(journey, order))
+  const reorder = (order: RowOrder) => {
+    known.current = new Map([...known.current, ...stepsByRow(journey)])
+    change(withOrder(journey, order, known.current))
+  }
   const rowOf = (chapter: Chapter, step: JourneyStep) => {
     const key = rowKey(chapter, step)
     if (step.kind !== 'lesson')

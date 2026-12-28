@@ -62,10 +62,12 @@ export function AddItemButton({
   const create = async () => {
     setBusy(true)
     setFailed(false)
-    const made = await onCreate(name.trim())
-    setBusy(false)
-    if (made) close(false)
-    else setFailed(true)
+    try {
+      if (await onCreate(name.trim())) close(false)
+      else setFailed(true)
+    } finally {
+      setBusy(false)
+    }
   }
   return (
     <>

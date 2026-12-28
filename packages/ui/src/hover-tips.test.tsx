@@ -61,3 +61,26 @@ it('stays away when the button already shows every word of it', async () => {
   await rests(600)
   expect(page.getByRole('tooltip').query()?.textContent).toBe('Tempo: 72')
 })
+
+it('forgets a reason once the button no longer has one', async () => {
+  const button = (reason?: string) => (
+    <>
+      <HoverTips />
+      <button type="button" title={reason}>
+        Paste
+      </button>
+    </>
+  )
+  const screen = await render(button('Copy something first'))
+  const paste = page.getByRole('button', { name: 'Paste' }).element()
+  const pointer = (type: string) =>
+    paste.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'mouse' }))
+  pointer('pointerover')
+  await rests(600)
+  expect(page.getByRole('tooltip').query()?.textContent).toBe('Copy something first')
+  await screen.rerender(button())
+  pointer('pointerout')
+  pointer('pointerover')
+  await rests(600)
+  expect(page.getByRole('tooltip').query()).toBeNull()
+})

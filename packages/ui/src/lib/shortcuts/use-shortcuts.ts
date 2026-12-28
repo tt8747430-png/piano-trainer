@@ -25,7 +25,10 @@ export function useShortcuts(
   useEffect(() => {
     if (!enabled || !registry) return
     return registry.add({ name, scope, shortcuts: () => latest.current })
-  }, [registry, enabled, name, scope, listed])
+  }, [registry, enabled, name, scope])
+  useEffect(() => {
+    registry?.relabelled()
+  }, [registry, listed])
 }
 
 export const useShortcutsPlatform = (): boolean => use(ShortcutsContext)?.mac ?? false

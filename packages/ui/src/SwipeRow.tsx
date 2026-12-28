@@ -19,6 +19,7 @@ import { cn } from './lib/cn'
 import { impact } from './lib/haptics'
 import { REDUCED_MOTION, useMediaQuery } from './lib/use-media-query'
 import { useGestureHold } from './lib/gesture-hold'
+import { swallowClick } from './lib/pointer-drag'
 import { PAINT, type Paint } from './paint'
 
 export interface SwipeAction {
@@ -94,12 +95,6 @@ export function SwipeRow({
     settle(0)
   }, [clearTray, drop, settle])
 
-  const suppressClick = useRef(false)
-
-  const onPointerDownCapture = () => {
-    suppressClick.current = false
-  }
-
   useDrag(
     (state) => {
       const [ox] = state.offset
@@ -118,7 +113,7 @@ export function SwipeRow({
         case 'released': {
           wasArmed.current = null
           setArmed(null)
-          suppressClick.current = true
+          swallowClick()
           const release = resolveSwipeRelease(x.get(), geo)
           switch (release.kind) {
             case 'commit-trailing':
@@ -169,12 +164,6 @@ export function SwipeRow({
   )
 
   const onClickCapture = (event: ReactMouseEvent) => {
-    if (suppressClick.current) {
-      suppressClick.current = false
-      event.preventDefault()
-      event.stopPropagation()
-      return
-    }
     if (open) {
       event.preventDefault()
       event.stopPropagation()
@@ -191,7 +180,7 @@ export function SwipeRow({
   return (
     <div
       {...surface}
-      onPointerDownCapture={onPointerDownCapture}
+
       className={cn('relative isolate overflow-x-clip [overflow-clip-margin:24px]', className)}
     >
       {revealed && hasLeading ? (

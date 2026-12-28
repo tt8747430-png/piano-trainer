@@ -1,3 +1,4 @@
+import { useHeldWhile } from './lib/use-held-while'
 import { Autocomplete } from '@base-ui/react/autocomplete'
 import { Search, X } from 'lucide-react'
 import { useRef, type ComponentType, type ReactNode, type RefObject } from 'react'
@@ -50,7 +51,7 @@ export function SearchWindow({
   before?: ReactNode
   empty: ReactNode
 }) {
-  const laptop = useMediaQuery(LAPTOP)
+  const laptop = useHeldWhile(open, useMediaQuery(LAPTOP))
   const field = useRef<HTMLInputElement>(null)
   useClearsToast(open)
   const content = (
