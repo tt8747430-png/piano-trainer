@@ -68,6 +68,7 @@ export const GROUPS = {
     'TakeRoll',
     'CoverFields',
     'ItemPicture',
+    'OpeningNotes',
   ],
   transport: [
     'PlayerBar',

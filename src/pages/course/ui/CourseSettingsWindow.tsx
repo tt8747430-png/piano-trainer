@@ -17,9 +17,8 @@ import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { Group, Row, say, sayUndo, DeleteGroup, ItemActionRows, AdaptiveDialog } from '@piano/ui'
-import { useDeleteItems } from '@/widgets/collection'
+import { CourseMark, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
-import { CourseMark } from './CourseMark'
 
 export function CourseSettingsWindow({
   courseId,
@@ -69,7 +68,7 @@ export function CourseSettingsWindow({
         <Row
           as="static"
           size="head"
-          lead={<CourseMark look={course.look} />}
+          lead={<CourseMark course={course} />}
           title={title}
           detail={t(editing ? 'personal.courseLine' : 'settings.courseLine', {
             count: course.lessons.length,

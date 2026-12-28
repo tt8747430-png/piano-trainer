@@ -16,6 +16,8 @@ import {
   CoverFields,
   type CoverLook,
   ItemPicture,
+  OpeningNotes,
+  type Opening,
   PatternRoll,
   type RollNote,
   RunResults,
@@ -45,6 +47,29 @@ const OPENING = [-2, 0, 2, 4, 1]
 const OPENINGS = [OPENING, [0, 1, 0, 1, 0], [4, 2, 0, -2, -4], [-3, 0, 2, 0, 3]]
 const CHORD_BARS = [['C'], ['Am'], ['F', 'G']]
 const LOOK: CoverLook = { picture: 'piano', paint: 'sky' }
+const TUNE: Opening = {
+  clef: 'treble',
+  onsets: [-6, -4, -2, 1, -2, -4].map((step, at) => ({
+    heads: [{ step, accidental: 0 }],
+    quarters: at < 4 ? 0.5 : 1,
+    bar: 0,
+    beam: Math.floor(at / 4),
+  })),
+}
+const SEVENTHS: Opening = {
+  clef: 'treble',
+  onsets: [-1, 0].map((third, bar) => ({
+    heads: [
+      { step: -6, accidental: 0 },
+      { step: -4, accidental: third === 0 ? 0 : -1 },
+      { step: -2, accidental: 0 },
+      { step: 0, accidental: third === 0 ? 0 : -1 },
+    ],
+    quarters: 4,
+    bar,
+    beam: 0,
+  })),
+}
 const RUN_CHORDS: RunShown['chords'] = [
   [
     { step: 0, accidental: 0 },
@@ -369,6 +394,28 @@ export function Scores() {
         </Show>
         <Show title={t('shows.favourites')}>
           <ItemPicture picture={{ kind: 'favourites' }} size="card" />
+        </Show>
+      </Specimen>
+      <Specimen name="OpeningNotes">
+        <Show title={t('shows.openingTile')}>
+          <span className="size-12 overflow-hidden rounded-control bg-tint-sky-solid text-ink">
+            <OpeningNotes opening={TUNE} spaces={9} />
+          </span>
+        </Show>
+        <Show title={t('shows.openingBanner')}>
+          <span className="h-33 w-full overflow-hidden rounded-card bg-tint-orange-solid py-4 text-ink">
+            <OpeningNotes opening={TUNE} spaces={26} withClef />
+          </span>
+        </Show>
+        <Show title={t('shows.openingChords')}>
+          <span className="h-33 w-60 overflow-hidden rounded-card bg-tint-violet-solid py-4 text-ink">
+            <OpeningNotes opening={SEVENTHS} spaces={20} withClef />
+          </span>
+        </Show>
+        <Show title={t('shows.openingEmpty')}>
+          <span className="size-12 overflow-hidden rounded-control bg-tint-green-solid text-ink">
+            <OpeningNotes opening={{ clef: 'treble', onsets: [] }} spaces={9} />
+          </span>
         </Show>
       </Specimen>
     </>

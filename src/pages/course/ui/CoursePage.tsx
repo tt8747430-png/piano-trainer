@@ -9,7 +9,7 @@ import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { PAINT, BackButton, ScreenHeader, Button } from '@piano/ui'
+import { BackButton, ScreenHeader, Button } from '@piano/ui'
 import {
   CourseBanner,
   CourseLessonLink,
@@ -76,7 +76,6 @@ function CourseScreen({ course }: { course: Course }) {
   const courseId = course.id
   const editable = useCourseEditing(courseId) !== undefined
   const progress = courseProgress(course, learned)
-  const paint = PAINT[course.look.paint]
   const next = openCourseStep(course, learned)
   const title = localText(course.title, locale)
   return (
@@ -110,7 +109,7 @@ function CourseScreen({ course }: { course: Course }) {
       />
       <div className="-mt-6 flex min-w-0 flex-col gap-8">
         <CourseOverview
-          cover={<CourseBanner fill={paint.fill} ink={paint.ink} />}
+          cover={<CourseBanner course={course} />}
           title={
             <p aria-hidden className="subject-title">
               {title}

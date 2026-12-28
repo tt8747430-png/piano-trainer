@@ -143,6 +143,7 @@
     "PlayerBar": "The frame of the Player’s top bar: the way out, then whatever stands in it. One form for a laptop, one for a phone.",
     "PlayerTitle": "The song’s name in the Player’s top bar. Press it for everything that can be done with the song.",
     "ItemPicture": "The picture that stands for a song, playlist, course or exercise in a list, on a card or on its page.",
+    "OpeningNotes": "The first notes of a course or a piece, drawn as real notation on its own colour. For a cover, a banner or a row’s picture, so no two look alike.",
     "ScoreCredits": "Who wrote the words and the music: at both sides on a page, in one line on a screen. And the words after the last bar.",
     "ScoreTitle": "The title of the piece, or of one movement, above the music.",
     "ChordSymbol": "A chord’s name as printed music sets it: the figures raised, the bass after a slash.",
@@ -450,6 +451,10 @@
     "presetIs": "Default:"
   },
   "shows": {
+    "openingTile": "In a row",
+    "openingBanner": "Across a page, with its clef",
+    "openingChords": "Chords and accidentals",
+    "openingEmpty": "No music yet",
     "typed": "Typed by hand",
     "buttonsApart": "Buttons apart",
     "tallPage": "A full page on a phone",

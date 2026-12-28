@@ -6,8 +6,10 @@ import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
 import { Group, PAINT, Badge } from '@piano/ui'
+import { OpeningNotes } from '@piano/ui/music'
 import { continueStep, courseProgress } from '@/features/progress'
 import { coursesInFront } from '../model/courses-in-front'
+import { useCourseOpening } from '../model/course-openings'
 import { useCourseLine } from './use-course-line'
 
 const FILLS_ONE_ROW = [
@@ -40,6 +42,7 @@ function CourseCover({
   const locale = useLocale()
   const paint = PAINT[course.look.paint]
   const line = useCourseLine(course)
+  const opening = useCourseOpening(course.id)
   return (
     <Link
       to="/courses/$courseId"
@@ -49,15 +52,18 @@ function CourseCover({
     >
       <span
         className={cn(
-          'flex h-32 large-text:h-auto large-text:min-h-32 large-text:gap-2 flex-col justify-between rounded-card px-4 py-3 picture-edge transition-[filter] duration-quick ease-out group-hover:brightness-[0.97]',
-          paint.fill,
+          'flex h-40 flex-col gap-2 overflow-hidden rounded-card px-4 py-3 text-ink picture-edge transition-[filter] duration-quick ease-out group-hover:brightness-[0.97] large-text:h-auto large-text:min-h-40',
+          paint.full,
         )}
       >
         <span className="flex min-h-6 items-center gap-2">
           {current ? <Badge tone="next" /> : null}
-          <span className="truncate text-xs font-semibold text-muted-foreground">{state}</span>
+          <span className="truncate text-xs font-semibold">{state}</span>
         </span>
-        <span className="text-lg/[1.15] text-balance text-foreground wrap-break-word">
+        <span className="h-14 shrink-0">
+          <OpeningNotes opening={opening} spaces={17} />
+        </span>
+        <span className="mt-auto text-lg/[1.15] font-semibold text-balance wrap-break-word">
           {localText(course.title, locale)}
         </span>
       </span>

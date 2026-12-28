@@ -78,9 +78,11 @@ export { useShownKeys } from './model/use-shown-keys'
 export { intervalExample, writesInterval } from './model/interval-example'
 export { IntervalCard } from './ui/IntervalCard'
 export { NotesExample } from './ui/NotesExample'
-export { progressionRow, symbolsRow } from './model/chord-row'
+export { progressionRow, symbolsRow, type RowChord } from './model/chord-row'
+export { scaleExample } from './model/scale-example'
 export {
   intervalHeard,
+  leadLine,
   lineSounds,
   ROW_TEMPO,
   rowSounds,
