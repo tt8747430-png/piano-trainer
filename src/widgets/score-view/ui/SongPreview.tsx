@@ -23,7 +23,7 @@ import { PlayableScore, type SheetViewChoice } from './PlayableScore'
 import { useLaidOut } from './use-laid-out'
 
 const OPENING_BARS = 10
-const OPENING_SYSTEMS = 2
+const OPENING_SYSTEMS = { phone: 1, laptop: 2 } as const
 const READING_SYSTEMS = 3
 const READING_SCALE = { phone: 0.62, laptop: 0.92 }
 
@@ -148,10 +148,15 @@ const PAPER = 'overflow-hidden card px-4 pt-6 pb-8 text-foreground print:ring-0'
 
 function Opening({ song }: { song: SharedSong }) {
   const { t } = useTranslation('piece')
+  const laptop = useMediaQuery(LAPTOP)
   return (
     <figure role="img" aria-label={t('firstPage')} className={PAPER}>
       <div aria-hidden inert>
-        <Sheet song={song} bars={OPENING_BARS} systems={OPENING_SYSTEMS} />
+        <Sheet
+          song={song}
+          bars={OPENING_BARS}
+          systems={OPENING_SYSTEMS[laptop ? 'laptop' : 'phone']}
+        />
       </div>
     </figure>
   )

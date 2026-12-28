@@ -35,6 +35,9 @@ export function Songs() {
         <Show wide>
           <SongPreview song={{ title: t('words.ode'), music: MUSIC }} />
         </Show>
+        <Show title={t('shows.songOpening')} wide>
+          <SongPreview shows="opening" song={{ title: t('words.ode'), music: MUSIC }} />
+        </Show>
       </Specimen>
       <Specimen name="SongChartView">
         {CHART_VIEWS.map((view) => (

@@ -137,13 +137,6 @@
   color: var(--voice-4);
   fill: var(--voice-4);
 }
-[data-slot='score'] g.measure[data-chosen] g.note .notehead use {
-  stroke: var(--color-link);
-  stroke-width: 55px;
-}
-[data-slot='score'] g.measure[data-chosen] g.note g.accid {
-  color: var(--color-link);
-}
 [data-slot='score'] g.note.role-root .notehead use {
   fill: var(--role-root);
 }
