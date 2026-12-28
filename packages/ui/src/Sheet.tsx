@@ -340,6 +340,7 @@ export function SheetContent({
         aria-label={title}
         className={cn(
           'max-h-[min(calc(var(--available-height)-1rem),47.5rem)] gap-3 overflow-x-hidden overflow-y-auto text-base',
+          footer && 'scroll-pb-20',
           popped.width ?? 'w-95',
         )}
       >
@@ -355,7 +356,11 @@ export function SheetContent({
           </div>
         </div>
         {children}
-        {footer ? <div className="border-t border-border pt-3">{footer}</div> : null}
+        {footer ? (
+          <div className="sticky -bottom-4 z-10 **:-scroll-mb-20 -mx-4 -mb-4 border-t border-border bg-popover px-4 pt-3 pb-4">
+            {footer}
+          </div>
+        ) : null}
         <PopoverPrimitive.Close tabIndex={-1} className="sr-only">
           {t('close')}
         </PopoverPrimitive.Close>

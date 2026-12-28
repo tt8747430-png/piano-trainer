@@ -17,6 +17,7 @@ const AT: { beatGroup: number; loop: { first: number; last: number } | null } = 
 const [FIRST = null] = chordSummary(PERFORMANCE)
 const CHORD = FIRST && written(FIRST, 'chord')
 
+const LEARNING = { open: false, held: 1 }
 const CHART_VIEWS = ['grid', 'lyrics', 'diagrams'] as const
 
 export function Songs() {
@@ -91,13 +92,24 @@ export function Songs() {
         </Live>
       </Specimen>
       <Specimen name="ChordDetailsSheet">
-        <Live start={false}>
-          {(open: boolean, set) => (
+        <Live start={LEARNING}>
+          {(now, set) => (
             <>
-              <Button tone="outline" onClick={() => set(true)}>
+              <Button tone="outline" onClick={() => set({ ...now, open: true })}>
                 {t('words.open')}
               </Button>
-              {CHORD ? <ChordDetailsSheet open={open} onOpenChange={set} chord={CHORD} /> : null}
+              {CHORD ? (
+                <ChordDetailsSheet
+                  open={now.open}
+                  onOpenChange={(open) => set({ ...now, open })}
+                  chord={CHORD}
+                  learn={{
+                    held: now.held,
+                    needed: 3,
+                    onHeld: () => set({ ...now, held: now.held + 1 }),
+                  }}
+                />
+              ) : null}
             </>
           )}
         </Live>

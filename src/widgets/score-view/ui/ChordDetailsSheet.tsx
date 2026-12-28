@@ -1,4 +1,5 @@
 import { KeyDiagram } from '@piano/ui/music'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
 import type { DiagramChord } from '@/features/playback'
@@ -23,14 +24,23 @@ export function ChordDetailsSheet({
   const { t } = useTranslation(['music', 'common'])
   const playback = usePlayback<'chord'>()
   const inversions = usePieceInversions()
+  const closeButton = useRef<HTMLButtonElement>(null)
   const play = () => playback.toggle('chord', () => chordSounds(chord.keys, { arpeggio: false }))
   return (
-    <Sheet laptop="popover" width="w-105" open={open} onOpenChange={onOpenChange}>
+    <Sheet
+      laptop="popover"
+      width="w-105"
+      height={learn ? 560 : 320}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
       <SheetContent
         title={t('music:chordSheet.title', { symbol: printedSymbol(chord.symbol) })}
+        initialFocus={() => closeButton.current ?? true}
         footer={
           <div className="flex gap-3">
             <Button
+              ref={closeButton}
               size="large"
               tone="outline"
               className="flex-1"

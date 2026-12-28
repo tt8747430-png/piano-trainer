@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-chart] ChordDetailsSheet laid out anew
-- Reached: the chord grid, the beat strip and the lyrics view are done; next ChordDetailsSheet
+- Item: [fc-bars] the Ribbon laid out anew
+- Reached: the chart views and the chord sheet are done; next the Ribbon
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (95%); Refactor search, focus mode, properties (70%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (100%); Refactor search, focus mode, properties (70%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -161,9 +161,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [ds-states] One set of states for every control, fewer of them, after Material's states pages (text and pictures)
 - [ ] [ds-depth] Shapes, shadows and layers made anew after Material's elevation and shape pages: fewer steps, each with one job
 - [ ] [fc-all] Merges found in the count of every component (133 with a page): SongPlayerBar + PhoneSongPlayerBar + PlayerTitle + PlayerTransport into PlayerBar; LazyScoreView into ScoreView; PhoneScorePaper into ScorePaper; RunResults + RunLegend into RunSummary; KeysChecklist into KeyPicker; ActionSearch into SearchWindow; ColourChoice into Choice; PageFailure into StatusMessage; TempoForm + TempoStepper + TempoPopover into one; ControlRow into Field; NoteProgress into LessonRow
-- [ ] [fc-chart] SongChartView's grid and lyrics, and ChordDetailsSheet, laid out anew
 - [ ] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu
-- [ ] [fc-corners] Corners that are cut: a chosen cell in a rounded grid (Clefs, Lengths) keeps square corners; KeyDiagram's black keys run over its frame; the Grid's yellow beat runs over the barline
 - [ ] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue
 - [ ] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars
 - [ ] [fc-palettes] One palette in place of NoteInputKeys, NotesZone, NotationsZone and PaletteSheet; its long rows (tempo and text words) laid out anew
