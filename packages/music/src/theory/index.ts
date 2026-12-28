@@ -289,8 +289,6 @@ export {
   chordInversions,
   fitChordInversion,
   fitInversion,
-  INVERSIONS,
-  isInversion,
   lastInversion,
   placeChord,
   placeScale,
@@ -298,9 +296,9 @@ export {
   placeScaleChords,
   type PlacedChord,
   type PlacedScaleChord,
-  type Inversion,
   type PlacedTone,
 } from './place'
+export { INVERSIONS, isInversion, type Inversion } from './inversion'
 export {
   arpeggioFingering,
   FINGERINGS,

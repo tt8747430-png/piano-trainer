@@ -20,7 +20,7 @@ import {
   type SpelledNote,
 } from './note'
 import { midi, pitchClass, type Midi, type PitchClass } from './pitch'
-import { MOST_INVERSIONS } from './place'
+import { MOST_INVERSIONS } from './inversion'
 import { keyTones, spellInKey } from './scale'
 import { TWO_HANDS_FROM_TONES, type ChordRole, type Tone } from './tone'
 

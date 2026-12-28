@@ -1,5 +1,6 @@
 import { spellChord, type Chord } from './chord'
-import { closeFrom, MOST_INVERSIONS } from './place'
+import { MOST_INVERSIONS } from './inversion'
+import { closeFrom } from './place'
 import { pitchClassOf } from './note'
 import { midi, type Midi } from './pitch'
 
