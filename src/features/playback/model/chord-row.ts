@@ -1,6 +1,6 @@
 import {
   chordRole,
-  nashvilleNumber,
+  printedNashville,
   numeralChord,
   parseChordSymbol,
   numeralText,
@@ -37,7 +37,7 @@ export const progressionRow = (
       names === 'numerals'
         ? numeralText(numeral)
         : names === 'nashville'
-          ? nashvilleNumber(chord, key)
+          ? printedNashville(chord, key)
           : undefined
     return {
       chord,

@@ -1,6 +1,6 @@
 import {
   numeralOf,
-  nashvilleOf,
+  nashvilleNumber,
   numeralText,
   type Articulation,
   type Dynamic,
@@ -616,6 +616,5 @@ export const toggleNashville = (draft: Draft, layer: NoteLayer, span: Where) =>
   wordsOnFirst(draft, layer, span, (now, tick) => {
     if (now?.nashville) return { nashville: undefined }
     const chord = chordAt(draft, tick)
-    const nashville = chord ? nashvilleOf(chord, keyAt(draft, tick)) : null
-    return nashville ? { nashville } : {}
+    return chord ? { nashville: nashvilleNumber(chord, keyAt(draft, tick)) } : {}
   })

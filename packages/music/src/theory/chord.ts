@@ -41,27 +41,26 @@ export function spellChord(root: SpelledNote, kind: ChordKind): Tone[] {
 export const qualityRootSpelling = (pc: PitchClass, kind: ChordKind): SpelledNote =>
   plainestRootSpelling(pc, qualityIntervals(kind))
 
+const withoutSlash = (suffix: string): string => suffix.replace('6/9', '6(9)')
+
 export const writtenSymbol = (
   chord: { readonly root: SpelledNote; readonly suffix: string },
   bass?: SpelledNote,
-  bassSuffix = '',
 ): string =>
-  noteName(chord.root) +
-  (bass
-    ? `${chord.suffix.replace('6/9', '6(9)')}/${noteName(bass)}${bassSuffix.replace('6/9', '6(9)')}`
-    : chord.suffix)
+  noteName(chord.root) + (bass ? `${withoutSlash(chord.suffix)}/${noteName(bass)}` : chord.suffix)
 
 const MAJOR = 'maj'
 
-const lowerSuffix = ({ bassQuality }: Chord): string =>
-  bassQuality === undefined ? '' : qualitySuffix(bassQuality) || MAJOR
+export const chordSuffix = ({ quality, bass }: Chord): string =>
+  bass ? withoutSlash(qualitySuffix(quality)) : qualitySuffix(quality)
+
+export const bassSuffix = ({ bassQuality }: Chord): string =>
+  bassQuality === undefined ? '' : withoutSlash(qualitySuffix(bassQuality)) || MAJOR
 
 export const chordSymbol = (chord: Chord): string =>
-  writtenSymbol(
-    { root: chord.root, suffix: qualitySuffix(chord.quality) },
-    chord.bass,
-    lowerSuffix(chord),
-  )
+  noteName(chord.root) +
+  chordSuffix(chord) +
+  (chord.bass ? `/${noteName(chord.bass)}${bassSuffix(chord)}` : '')
 
 export function chordBass(root: SpelledNote, kind: ChordKind, bass: SpelledNote): SpelledNote {
   const pc = pitchClassOf(bass)

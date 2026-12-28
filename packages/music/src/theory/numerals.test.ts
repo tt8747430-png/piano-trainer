@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { readInKey } from './key-of-chords'
 import { chordSymbol } from './chord'
-import { numeralChord, numeralGrows, numeralText, parseNumeral, parseNumerals } from './numerals'
+import { CIRCLE_OF_FIFTHS } from './circle'
+import { keySymbol } from './key'
+import { LETTERS, note, pitchClassOf } from './note'
+import {
+  numeralChord,
+  numeralGrows,
+  numeralOf,
+  numeralText,
+  parseNumeral,
+  parseNumerals,
+} from './numerals'
 import { CHORD_SIZES } from './scale-chord'
 import { chordsNamed, keyNamed } from './testing'
 
@@ -44,17 +54,85 @@ describe('Roman numerals of chromatic chords', () => {
     expect(numerals('Dm7 Db7 Cmaj7', 'C')).toBe('ii7 subV7 Imaj7')
     expect(numerals('C Ab7 G', 'C')).toBe('I subV7/V V')
   })
+  it('names an augmented sixth only over its own bass', () => {
+    expect(numerals('Ab7/C G Cm', 'Cm')).toBe('subV7/3/V V i')
+  })
   it('names the Neapolitan sixth: D♭/F in C minor is N6', () => {
     expect(numerals('Db/F G7 Cm', 'Cm')).toBe('N6 V7 i')
   })
 })
 
-describe('a written tritone substitute', () => {
-  it('reads subV7 and subV7/V and writes them back the same', () => {
-    for (const written of ['subV7', 'subV7/V']) {
+describe('a named numeral is written back as it is read', () => {
+  it.each(['subV7', 'subV7/V', 'subV7/3', 'subV7/3/V', 'Cad6/4', 'N6', 'Ger+6'])(
+    '%s',
+    (written) => {
       const numeral = parseNumeral(written)
       expect(numeral && numeralText(numeral)).toBe(written)
-    }
+    },
+  )
+})
+
+describe('a numeral names one chord: the one it was written for', () => {
+  const numeralIn = (chord: string, key: string) => {
+    const [named] = chordsNamed(chord)
+    const numeral = named && numeralOf(named, keyNamed(key))
+    return numeral && numeralText(numeral)
+  }
+  const chordIn = (written: string, key: string) => {
+    const numeral = parseNumeral(written)
+    return numeral && chordSymbol(numeralChord(numeral, keyNamed(key), 'triads'))
+  }
+
+  it.each([
+    ['B7', 'C#m', 'VII7', 'B7'],
+    ['Bb7', 'C#m', '♯VI7', 'A#7'],
+    ['Gb', 'Am', '♯VI', 'F#'],
+    ['Cb', 'Am', 'II', 'B'],
+    ['Fb7', 'Am', 'V7', 'E7'],
+    ['F°', 'Am', '♭vi°', 'F°'],
+    ['F#°', 'Am', 'vi°', 'F#°'],
+    ['G°7', 'Am', '♭vii°7', 'G°7'],
+    ['G#°7', 'Am', 'vii°7', 'G#°7'],
+    ['Bb', 'Am', 'N', 'B♭'],
+    ['B°', 'D dorian', 'vi°', 'B°'],
+    ['Bb', 'D dorian', '♭VI', 'B♭'],
+    ['F', 'G mixolydian', 'VII', 'F'],
+    ['D7/F#', 'C', 'II7/3', 'D7/F#'],
+  ])('%s in %s is %s, read as %s', (chord, key, numeral, read) => {
+    expect(numeralIn(chord, key)).toBe(numeral)
+    expect(chordIn(numeral, key)).toBe(read)
+  })
+
+  it.each([
+    ['♭VII', 'Am', 'G'],
+    ['♭VI', 'Am', 'F'],
+    ['♭III', 'Am', 'C'],
+    ['♭VII', 'G mixolydian', 'F'],
+    ['Cad6/4', 'Am', 'Am/E'],
+    ['Cad6/4', 'C', 'C/G'],
+  ])('a flat is counted from the major scale: %s in %s is %s', (written, key, chord) => {
+    expect(chordIn(written, key)).toBe(chord)
+  })
+
+  it('holds for every chord of every key', () => {
+    const keys = CIRCLE_OF_FIFTHS.flatMap(({ major, minor }) => [major, minor])
+    const roots = LETTERS.flatMap((letter) =>
+      ([-1, 0, 1] as const).map((sign) => note(letter, sign)),
+    )
+    const lost = keys.flatMap((key) =>
+      roots.flatMap((root) =>
+        ['maj', 'min', 'd7', 'maj7', 'm7', 'hd', 'o7', 'dim', 'aug'].flatMap((quality) => {
+          const numeral = numeralOf({ root, quality }, key)
+          const read = numeral && parseNumeral(numeralText(numeral))
+          const chord = read && numeralChord(read, key, 'triads')
+          return !chord ||
+            (pitchClassOf(chord.root) === pitchClassOf(root) && chord.quality === quality)
+            ? []
+            : [`${chordSymbol({ root, quality })} in ${keySymbol(key)}`]
+        }),
+      ),
+    )
+    expect(lost).toEqual([])
   })
 })
 

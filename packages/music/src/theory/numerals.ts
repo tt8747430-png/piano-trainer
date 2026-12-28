@@ -13,7 +13,7 @@ import type { Key } from './key'
 import { letterIndex, pitchClassOf, plainRoot, type SpelledNote } from './note'
 import { pitchClass } from './pitch'
 import type { ChurchMode } from './key'
-import { keyScale, spellScale, type ScaleKind } from './scale'
+import { keyScale, scaleIntervals, spellScale, type ScaleKind } from './scale'
 import {
   CHORD_SIZES,
   ROMAN_NUMERALS,
@@ -28,9 +28,7 @@ import type { Tone } from './tone'
 export const NAMED_NUMERALS = ['it', 'fr', 'ger', 'subV', 'cadential'] as const
 export type NamedNumeral = (typeof NAMED_NUMERALS)[number]
 
-export interface Numeral {
-  readonly degree: number
-  readonly shift: -1 | 0 | 1
+export interface Numeral extends Placement {
   readonly quality: ChordKind
   readonly of?: AppliedDegree
   readonly bass?: NumeralBass
@@ -60,9 +58,12 @@ const BASS_DIGITS: ReadonlyMap<NumeralBass, string> = new Map(
 )
 const DIGIT_BASSES = new Map([...BASS_DIGITS].map(([role, digit]) => [digit, role] as const))
 
-interface AppliedDegree {
+interface Placement {
   readonly degree: number
   readonly shift: -1 | 0 | 1
+}
+
+interface AppliedDegree extends Placement {
   readonly minor: boolean
 }
 
@@ -146,16 +147,14 @@ function lowerQuality(tail: string): ChordKind | null {
   return full && hasMinorThird(full) ? full : null
 }
 
-function readDegree(
-  sign: string,
-  roman: string,
-): { readonly degree: number; readonly shift: -1 | 0 | 1 } | null {
+function readDegree(sign: string, roman: string): Placement | null {
   const degree = ROMAN_NUMERALS.findIndex((each) => each === roman.toUpperCase())
   const shift = SHIFTS.get(sign)
   return degree < 0 || shift === undefined ? null : { degree, shift }
 }
 
-const SIXTHS_BY_NAME: ReadonlyMap<string, Numeral> = new Map<string, Numeral>([
+const NUMERALS_BY_NAME: ReadonlyMap<string, Numeral> = new Map<string, Numeral>([
+  [OWN_NAMES.cadential, { degree: 0, shift: 0, quality: 'maj', bass: '5th', named: 'cadential' }],
   ['Ger+6', { degree: 5, shift: -1, quality: 'd7', named: 'ger' }],
   ['Fr+6', { degree: 5, shift: -1, quality: 'b5', named: 'fr' }],
   [
@@ -177,8 +176,8 @@ const SIXTHS_BY_NAME: ReadonlyMap<string, Numeral> = new Map<string, Numeral>([
 ])
 
 export function parseNumeral(written: string): Numeral | null {
-  const sixth = SIXTHS_BY_NAME.get(written)
-  if (sixth) return sixth
+  const named = NUMERALS_BY_NAME.get(written)
+  if (named) return named
   const read = parsedNumeral(written)
   return read && /^subV/.test(written) ? { ...read, named: 'subV' } : read
 }
@@ -255,25 +254,24 @@ const isNeapolitan = (numeral: Numeral): boolean =>
 export function numeralText(numeral: Numeral): string {
   if (isNeapolitan(numeral)) return numeral.bass ? 'N6' : 'N'
   if (numeral.named && numeral.named !== 'subV') return OWN_NAMES[numeral.named]
-  if (numeral.named === 'subV') {
-    const own = `subV${qualitySuffix(numeral.quality)}`
-    return numeral.of ? `${own}/${appliedText(numeral.of)}` : own
-  }
-  const sign = numeral.shift < 0 ? '♭' : numeral.shift > 0 ? '♯' : ''
-  const roman = ROMAN_NUMERALS[numeral.degree] ?? ''
-  const tail = isTableQuality(numeral.quality) ? LOWER_TAILS.get(numeral.quality) : undefined
   const own =
-    sign +
-    (tail === undefined ? roman + qualitySuffix(numeral.quality) : roman.toLowerCase() + tail) +
+    (numeral.named === 'subV' ? `subV${qualitySuffix(numeral.quality)}` : degreeText(numeral)) +
     (numeral.upTo ? `(no${STOP_TONES.get(numeral.upTo) ?? ''})` : '') +
     (numeral.bass ? `/${BASS_DIGITS.get(numeral.bass) ?? ''}` : '')
   return numeral.of ? `${own}/${appliedText(numeral.of)}` : own
 }
 
-function appliedText(of: AppliedDegree): string {
-  const roman = ROMAN_NUMERALS[of.degree] ?? ''
-  return (of.shift < 0 ? '♭' : of.shift > 0 ? '♯' : '') + (of.minor ? roman.toLowerCase() : roman)
+function romanDegree({ degree, shift }: Placement, lower: boolean): string {
+  const roman = ROMAN_NUMERALS[degree] ?? ''
+  return (shift < 0 ? '♭' : shift > 0 ? '♯' : '') + (lower ? roman.toLowerCase() : roman)
 }
+
+function degreeText(numeral: Numeral): string {
+  const tail = isTableQuality(numeral.quality) ? LOWER_TAILS.get(numeral.quality) : undefined
+  return romanDegree(numeral, tail !== undefined) + (tail ?? qualitySuffix(numeral.quality))
+}
+
+const appliedText = (of: AppliedDegree): string => romanDegree(of, of.minor)
 
 export const numeralsLine = (numerals: readonly Numeral[]): string =>
   numerals.map(numeralText).join(' – ')
@@ -288,8 +286,14 @@ const onRaisedDegree = (degree: number, quality: ChordKind): boolean =>
   (degree === 6 && (quality === 'dim' || quality === 'o7' || quality === 'hd')) ||
   (degree === 5 && (quality === 'dim' || quality === 'hd'))
 
-const leadingTone = (numeral: Numeral): boolean =>
-  numeral.shift === 0 && onRaisedDegree(numeral.degree, numeral.quality)
+function isLowered(degree: number, key: Key): boolean {
+  const own = scaleIntervals(keyScale(key))[degree]?.semitones
+  const major = scaleIntervals('major')[degree]?.semitones
+  return own !== undefined && major !== undefined && own < major
+}
+
+const isRaised = (degree: number, quality: ChordKind, key: Key): boolean =>
+  key.minor && isLowered(degree, key) && onRaisedDegree(degree, quality)
 
 export function numeralChord(
   numeral: Numeral,
@@ -297,11 +301,17 @@ export function numeralChord(
   size: ChordSize,
   mode?: ChurchMode,
 ): Chord {
+  if (numeral.named === 'cadential') return cadentialChord(key)
   const { of, bass, upTo, ...own } = numeral
   const grown = grownTo(size, upTo)
   const chord = of ? ownChord(own, appliedKey(of, key), grown) : ownChord(own, key, grown, mode)
   const tone = bass && spellChord(chord.root, chord.quality).find((each) => each.role === bass)
   return tone ? { ...chord, bass: tone.note } : chord
+}
+
+function cadentialChord(key: Key): Chord {
+  const chord = ownChord({ degree: 0, shift: 0, quality: key.minor ? 'min' : 'maj' }, key, 'triads')
+  return { ...chord, bass: spellAbove(chord.root, INTERVALS.P5) }
 }
 
 export function numeralBass(chord: Chord): NumeralBass | undefined {
@@ -325,11 +335,12 @@ function ownChord(numeral: Numeral, key: Key, size: ChordSize, mode?: ChurchMode
   const kind: ScaleKind = mode ?? keyKind
   const written = spellScale(key.tonic, keyKind)
   const scale = mode ? spellScale(key.tonic, mode) : written
-  const from = key.minor && numeral.shift < 0 ? spellScale(key.tonic, 'major') : written
+  const from =
+    numeral.shift < 0 && isLowered(numeral.degree, key) ? spellScale(key.tonic, 'major') : written
   const tone = from[numeral.degree]
   if (!tone) throw new RangeError(`A scale has no degree ${numeral.degree}`)
   const { quality } = numeral
-  if (key.minor && leadingTone(numeral)) {
+  if (numeral.shift === 0 && isRaised(numeral.degree, quality, key)) {
     const root = spellAbove(tone.note, { steps: 0, semitones: 1 })
     if (size === 'triads' || quality !== 'dim') return { root, quality }
     return { root, quality: numeral.degree === 6 ? 'o7' : 'hd' }
@@ -352,43 +363,25 @@ function ownChord(numeral: Numeral, key: Key, size: ChordSize, mode?: ChurchMode
 }
 
 export function numeralOf(chord: Chord, key: Key): Numeral | null {
-  const degree = (letterIndex(chord.root.letter) - letterIndex(key.tonic.letter) + 7) % 7
-  const tone = spellScale(key.tonic, keyScale(key))[degree]
-  if (!tone) return null
-  const distance = pitchClass(pitchClassOf(chord.root) - tone.pitchClass)
+  const letter = (letterIndex(chord.root.letter) - letterIndex(key.tonic.letter) + 7) % 7
+  const place = placedOn(letter, chord, key)
   const bass = numeralBass(chord)
-  const over = bass ? { bass } : {}
-  if (key.minor && distance === 1 && onRaisedDegree(degree, chord.quality)) {
-    return { degree, shift: 0, quality: chord.quality, ...over }
-  }
-  const shift = distance === 0 ? 0 : distance === 1 ? 1 : distance === 11 ? -1 : null
-  return shift === null ? null : { degree, shift, quality: chord.quality, ...over }
+  return place && { ...place, quality: chord.quality, ...(bass ? { bass } : {}) }
 }
 
-function degreeIn(note: SpelledNote, key: Key): string | null {
-  const degree = (letterIndex(note.letter) - letterIndex(key.tonic.letter) + 7) % 7
+function placedOn(degree: number, chord: Chord, key: Key): Placement | null {
   const tone = spellScale(key.tonic, keyScale(key))[degree]
   if (!tone) return null
-  const distance = pitchClass(pitchClassOf(note) - tone.pitchClass)
-  const sign = distance === 0 ? '' : distance === 1 ? '♯' : distance === 11 ? '♭' : null
-  return sign === null ? null : `${sign}${degree + 1}`
+  const above = pitchClass(pitchClassOf(chord.root) - tone.pitchClass)
+  if (above === 11 && isLowered(degree, key)) return placedOn(degree - 1, chord, key)
+  if (isRaised(degree, chord.quality, key) && above <= 1)
+    return { degree, shift: above === 1 ? 0 : -1 }
+  const shift = above === 0 ? 0 : above === 1 ? 1 : above === 11 ? -1 : null
+  return shift === null ? null : { degree, shift }
 }
 
-export function nashvilleOf(chord: Chord, key: Key): string | null {
-  const root = degreeIn(chord.root, key)
-  const bass = chord.bass ? degreeIn(chord.bass, key) : ''
-  return root === null || bass === null
-    ? null
-    : `${root}${qualitySuffix(chord.quality)}${bass ? `/${bass}` : ''}`
-}
-
-const NASHVILLE = /^([♭♯b#]?)([1-7])([^/\s]*)(?:\/([♭♯b#]?)([1-7]))?$/
-
-export function readNashville(text: string): string | null {
-  const read = NASHVILLE.exec(text.trim())
-  if (!read) return null
-  const [, sign = '', degree = '', tail = '', bassSign = '', bass] = read
-  if (tail !== '' && readQualitySuffix(tail) === null) return null
-  const signOf = (each: string) => (each === 'b' ? '♭' : each === '#' ? '♯' : each)
-  return `${signOf(sign)}${degree}${tail}${bass ? `/${signOf(bassSign)}${bass}` : ''}`
+export function appliedTo(target: Chord, key: Key): AppliedDegree | null {
+  const minor = hasMinorThird(target.quality)
+  const place = numeralOf({ root: target.root, quality: minor ? 'dim' : 'maj' }, key)
+  return place && { degree: place.degree, shift: place.shift, minor }
 }

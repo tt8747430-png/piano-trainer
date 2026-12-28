@@ -2,7 +2,7 @@ import { chordBass, qualityIntervals, type Chord, type ChordKind } from './chord
 import { CIRCLE_OF_FIFTHS, sameKey } from './circle'
 import { isWrittenKey, keyMovedTo, keySignature, modeAbove, modeKey, type Key } from './key'
 import { pitchClassOf } from './note'
-import { hasMinorThird, numeralBass, numeralOf, type Numeral } from './numerals'
+import { appliedTo, numeralBass, numeralOf, type Numeral } from './numerals'
 import { chordInKey } from './passing-chords'
 import { pitchClass } from './pitch'
 import { inMajor, spellInKey } from './scale'
@@ -57,7 +57,7 @@ function appliedNumeral(chord: Chord, next: Chord | undefined, key: Key): Numera
   const leading = !dominant && isLeadingChord(chord.quality)
   if (!dominant && !leading) return null
   const rises = pitchClass(pitchClassOf(next.root) - pitchClassOf(chord.root))
-  const target = numeralOf(next, key)
+  const target = appliedTo(next, key)
   if (!target) return null
   const bass = numeralBass(chord)
   const toTonic = target.degree === 0 && target.shift === 0
@@ -71,7 +71,7 @@ function appliedNumeral(chord: Chord, next: Chord | undefined, key: Key): Numera
       ...(toTonic
         ? {}
         : {
-            of: { degree: target.degree, shift: target.shift, minor: hasMinorThird(next.quality) },
+            of: target,
           }),
     }
   if (rises !== (dominant ? 5 : 1) || toTonic) return null
@@ -80,12 +80,13 @@ function appliedNumeral(chord: Chord, next: Chord | undefined, key: Key): Numera
     shift: 0,
     quality: chord.quality,
     ...(bass ? { bass } : {}),
-    of: { degree: target.degree, shift: target.shift, minor: hasMinorThird(next.quality) },
+    of: target,
   }
 }
 
 function augmentedSixth(chord: Chord, next: Chord | undefined, key: Key): Numeral | null {
-  if (!next || pitchClass(pitchClassOf(chord.root) - pitchClassOf(key.tonic)) !== 8) return null
+  if (!next || chord.bass) return null
+  if (pitchClass(pitchClassOf(chord.root) - pitchClassOf(key.tonic)) !== 8) return null
   if (pitchClass(pitchClassOf(next.root) - pitchClassOf(key.tonic)) !== 7) return null
   const { quality } = chord
   if (!hasInterval(quality, 2, 4) || !hasInterval(quality, 6, 10)) return null

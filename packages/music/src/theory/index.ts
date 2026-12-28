@@ -257,8 +257,6 @@ export {
   numeralChord,
   numeralGrows,
   numeralOf,
-  nashvilleOf,
-  readNashville,
   numeralsLine,
   numeralsParam,
   numeralText,
@@ -551,7 +549,7 @@ export {
 } from './tempo-words'
 export { neighbourKeys } from './key-relations'
 export { readInMode } from './modal'
-export { nashvilleNumber } from './nashville'
+export { nashvilleNumber, printedNashville, readNashville } from './nashville'
 export { randomProgression } from './progression-random'
 export { fingerPart } from './part-fingering'
 export { centsOff, detectPitch, nearestNote } from './pitch-detect'
