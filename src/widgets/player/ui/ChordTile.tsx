@@ -199,12 +199,15 @@ export const ChordTile = memo(function ChordTile({
         className={cn(
           '@container relative flex h-[60px] min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-inner pt-1 select-none active:cursor-grabbing lg:h-[76px] lg:scroll-mb-[min(184px,25dvh)]',
           shown === 1 ? 'px-1' : 'px-2',
-          lit ? 'bg-primary/35' : 'bg-card',
           'reacts',
-          lit || selected ? 'shadow-[0_0_0_2px_var(--color-chosen-edge)]' : 'line-out',
+          lit && 'bg-play text-ink',
+          lit && selected && 'ring-2 ring-chosen-edge ring-inset',
+          !lit && selected && 'chosen-look',
+          !lit && !selected && 'bg-card',
+          !selected && 'line-out',
         )}
       >
-        <span className="max-w-full chord-fit truncate pt-[max(0px,calc(12px-0.6em))] leading-tight font-medium text-foreground">
+        <span className="max-w-full chord-fit truncate pt-[max(0px,calc(12px-0.6em))] leading-tight font-medium">
           <ChordSymbol symbol={name} />
         </span>
         <span aria-hidden className="absolute inset-x-0 bottom-0 flex h-2.5">
@@ -213,7 +216,7 @@ export const ChordTile = memo(function ChordTile({
               <span
                 className={cn(
                   'w-[1.5px]',
-                  litBeat === tick ? 'h-2.5 bg-foreground' : 'h-1.5 bg-muted-foreground/45',
+                  litBeat === tick ? 'h-2.5 bg-current' : 'h-1.5 bg-current/45',
                 )}
               />
             </span>
@@ -234,7 +237,7 @@ export const ChordTile = memo(function ChordTile({
             joinEnd ? '-right-0.5 pr-0.5' : '-right-1 pr-1',
           )}
         >
-          <span className="h-[55%] w-1 rounded-full bg-foreground" />
+          <span className="h-[55%] w-1 rounded-full bg-chosen-edge" />
         </span>
       ) : null}
       {wrong ? (

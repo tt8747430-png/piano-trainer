@@ -44,7 +44,7 @@ export function KeyFifths({ value, kind }: { value: Key; kind: ScaleKind }) {
           size === 'major'
             ? 'h-15 border-b border-border text-2xl font-semibold'
             : 'h-12 text-lg font-semibold',
-          own && 'bg-primary/35',
+          own && 'chosen-look',
         )}
       >
         <span aria-hidden>{printedSymbol(keySymbol(key))}</span>
