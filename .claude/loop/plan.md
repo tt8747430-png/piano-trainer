@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-explorers]
-- Reached: explorers moved into their pages (widgets/explorer gone, widgets/progression holds the two shared parts); after the agents' merge: fold ChordExplorer/IntervalExplorer/ScaleExplorer+RunView/ProgressionExplorer into their pages, PlayButton labelled → shows
+- Item: [fc-site]
+- Reached: palette, sidebar, search, Rail, lists merged and pushed; agents A (pickers, tempo, Wait) and C (written music, covers) still working
 - Checklist: Finish the whole component plan
-- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (60%); Make one score and one written music (0%); Make one picker, one palette, one menu (0%); Rework sidebar, search, tempo, Wait mode (0%); Clean up explorers and the design site (35%); Renew states, shapes, shadows, layers (0%); Add Metronaut features, check on the phone (0%)
+- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (60%); Make one score and one written music (20%); Make one picker, one palette, one menu (35%); Rework sidebar, search, tempo, Wait mode (55%); Clean up explorers and the design site (35%); Renew states, shapes, shadows, layers (0%); Add Metronaut features, check on the phone (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -172,10 +172,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu
 - [ ] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue
 - [ ] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars
-- [ ] [fc-palettes] One palette in place of NoteInputKeys, NotesZone, NotationsZone and PaletteSheet; its long rows (tempo and text words) laid out anew
-- [ ] [fc-explorers] IntervalExplorer, ChordExplorer, ScaleLayout and ProgressionExplorer are pages: their parts move into the pages and leave the component list
 - [ ] [fc-tempo-wait] The tempo popover and the Wait mode prompt laid out anew
-- [ ] [fc-nav] The sidebar: the focus mode button and the search button and its window, laid out anew
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
 - [ ] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers
@@ -199,8 +196,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
     Found by the review of the general parts (each checked in the code before it is fixed):
   - Bugs: fixed and tested on 2026-12-28
   - Files: regionOf repeats scrollerOf
-- [ ] [fc-rail] The Rail laid out anew; the side panels have one fixed width and can't be resized
-- [ ] [fc-lists] ReorderableList's menu and Remove, and FilterSearch's window and chips, laid out anew
 - [ ] [fc-site] The design system's site: reloading shows a grey skeleton, then the logo, then the page; and it lists only real components
 - [ ] [sweep-1228d] A fresh look on the phone: Learn, Songs, a song, Practice, Chords, the Player, the editor, Settings
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
