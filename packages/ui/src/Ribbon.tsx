@@ -25,12 +25,13 @@ function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) 
   if (group.actions === undefined) return group.children
   if (!folded)
     return group.actions.map(
-      ({ key, icon, label, value, checked, chosen = checked, destructive, onSelect }) => (
+      ({ key, icon, label, value, checked, chosen = checked, destructive, disabled, onSelect }) => (
         <Button
           key={key}
           {...(icon ? { icon } : {})}
           {...(chosen === undefined ? {} : { pressed: chosen })}
           {...(destructive ? { tone: 'destructive-ghost' } : {})}
+          disabled={disabled}
           onClick={onSelect}
         >
           {label}

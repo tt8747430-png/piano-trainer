@@ -29,7 +29,7 @@ export function overviewOf(
     accounts: readonly AdminAccount[]
     errors: readonly ErrorEntry[]
     reports: readonly { readonly reportedAt: string }[]
-    drafts: readonly { readonly published: boolean }[]
+    drafts: readonly unknown[]
     texts: readonly Pick<Counts, 'untranslated' | 'fuzzy'>[]
   },
   now: Date,
@@ -55,7 +55,7 @@ export function overviewOf(
     ),
     errorsThisWeek: weekErrors.length,
     errorKinds: groupErrors(weekErrors).length,
-    unpublished: drafts.filter((each) => !each.published).length,
+    unpublished: drafts.length,
     textsLeft: texts.reduce((sum, { untranslated, fuzzy }) => sum + untranslated + fuzzy, 0),
   }
 }

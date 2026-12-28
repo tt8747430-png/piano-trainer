@@ -1,4 +1,4 @@
-import { Button, Ribbon } from '@piano/ui'
+import { Button, Ribbon, type MenuAction } from '@piano/ui'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { ArrowDown, ArrowUp, Copy, SlidersHorizontal, Trash2 } from 'lucide-react'
@@ -15,73 +15,53 @@ import { insertActions, removeBlockWithUndo, turnActions } from './menus'
 
 type DocTab = 'home' | 'insert'
 
-function BlockActions({
-  editor,
-  frame,
-  settings,
-  onSettings,
-}: {
-  editor: Editor
-  frame: RefObject<HTMLDivElement | null>
-  settings: boolean
-  onSettings: () => void
-}) {
-  const { t } = useTranslation('learn')
-  const { index, blocks, fixed } = useEditorState({
-    editor,
-    selector: ({ editor: { state } }) => ({
-      index: selectedBlock(state),
-      blocks: state.doc.childCount,
-      fixed: fixedBlocks(state.doc),
-    }),
-  })
-  const off = index < fixed
-  return (
-    <>
-      <Button
-        icon={SlidersHorizontal}
-        pressed={settings}
-        disabled={off && !settings}
-        onClick={onSettings}
-      >
-        {t('edit.doc.settings')}
-      </Button>
-      <Button
-        icon={ArrowUp}
-        disabled={index <= fixed}
-        onClick={() => actOnBlock(editor, index, 'up')}
-      >
-        {t('edit.doc.ribbon.up')}
-      </Button>
-      <Button
-        icon={ArrowDown}
-        disabled={off || index >= blocks - 1}
-        onClick={() => actOnBlock(editor, index, 'down')}
-      >
-        {t('edit.doc.ribbon.down')}
-      </Button>
-      <BlockGrip named editor={editor} frame={frame} />
-      <Button icon={Copy} disabled={off} onClick={() => actOnBlock(editor, index, 'duplicate')}>
-        {t('edit.doc.duplicate')}
-      </Button>
-      <Button icon={Trash2} disabled={off} onClick={() => removeBlockWithUndo(editor, index, t)}>
-        {t('edit.doc.remove')}
-      </Button>
-    </>
-  )
-}
-
 function useBlock(editor: Editor) {
   const { t } = useTranslation('learn')
-  const { index, name } = useEditorState({
+  const { index, name, blocks, fixed } = useEditorState({
     editor,
     selector: ({ editor: { state } }) => {
       const at = selectedBlock(state)
       const node = state.doc.maybeChild(at)
-      return { index: at, name: node ? nodeName(node, t) : t('edit.doc.block') }
+      return {
+        index: at,
+        name: node ? nodeName(node, t) : t('edit.doc.block'),
+        blocks: state.doc.childCount,
+        fixed: fixedBlocks(state.doc),
+      }
     },
   })
-  return { name, turns: turnActions(editor, index, t) }
+  const off = index < fixed
+  const moves: MenuAction[] = [
+    {
+      key: 'up',
+      label: t('edit.doc.ribbon.up'),
+      icon: ArrowUp,
+      disabled: index <= fixed,
+      onSelect: () => actOnBlock(editor, index, 'up'),
+    },
+    {
+      key: 'down',
+      label: t('edit.doc.ribbon.down'),
+      icon: ArrowDown,
+      disabled: off || index >= blocks - 1,
+      onSelect: () => actOnBlock(editor, index, 'down'),
+    },
+    {
+      key: 'duplicate',
+      label: t('edit.doc.duplicate'),
+      icon: Copy,
+      disabled: off,
+      onSelect: () => actOnBlock(editor, index, 'duplicate'),
+    },
+    {
+      key: 'remove',
+      label: t('edit.doc.remove'),
+      icon: Trash2,
+      disabled: off,
+      onSelect: () => removeBlockWithUndo(editor, index, t),
+    },
+  ]
+  return { name, off, moves, turns: turnActions(editor, index, t) }
 }
 
 function useInsertGroups(editor: Editor, locale: Locale) {
@@ -114,7 +94,7 @@ export function DocRibbon({
 }) {
   const { t } = useTranslation('learn')
   const [tab, setTab] = useState<DocTab>('home')
-  const { name, turns } = useBlock(editor)
+  const { name, off, moves, turns } = useBlock(editor)
   const insertGroups = useInsertGroups(editor, locale)
   return (
     <Ribbon
@@ -134,14 +114,20 @@ export function DocRibbon({
             {
               label: name,
               children: (
-                <BlockActions
-                  editor={editor}
-                  frame={frame}
-                  settings={settings}
-                  onSettings={onSettings}
-                />
+                <>
+                  <Button
+                    icon={SlidersHorizontal}
+                    pressed={settings}
+                    disabled={off && !settings}
+                    onClick={onSettings}
+                  >
+                    {t('edit.doc.settings')}
+                  </Button>
+                  <BlockGrip named editor={editor} frame={frame} />
+                </>
               ),
             },
+            { label: t('edit.doc.ribbon.arrange'), actions: moves },
           ],
         },
         { key: 'insert', label: t('edit.doc.ribbon.insert'), groups: insertGroups },

@@ -44,6 +44,7 @@ interface MenuEntry {
 interface PlainAction extends MenuEntry {
   readonly onSelect: () => void
   readonly destructive?: boolean
+  readonly disabled?: boolean
 }
 
 export type MenuAction = PlainAction &
@@ -131,7 +132,15 @@ function MoreMenu({
   const only = onlyAction(menu.actions)
   const look = { tone: toneOf(only, tone), className, ...(inRow ? rowFocus : {}) }
   if (only?.icon)
-    return <Button {...look} label={only.label} icon={only.icon} onClick={only.onSelect} />
+    return (
+      <Button
+        {...look}
+        label={only.label}
+        icon={only.icon}
+        disabled={only.disabled}
+        onClick={only.onSelect}
+      />
+    )
   return (
     <MenuFrom
       align="end"
@@ -155,7 +164,7 @@ function NamedMenu({
   const look = {
     tone: toneOf(only, tone),
     className,
-    ...(only ? { onClick: only.onSelect } : {}),
+    ...(only ? { onClick: only.onSelect, disabled: only.disabled } : {}),
   }
   const button = laptop ? (
     <Button {...look} icon={icon}>
@@ -209,6 +218,7 @@ function MenuFrom({
           key={action.key}
           value={action.key}
           closeOnClick
+          disabled={action.disabled === true}
           onClick={action.onSelect}
         >
           {face}
@@ -218,6 +228,7 @@ function MenuFrom({
       <DropdownMenuItem
         key={action.key}
         variant={action.destructive ? 'destructive' : 'default'}
+        disabled={action.disabled === true}
         onClick={action.onSelect}
       >
         {face}
@@ -227,6 +238,7 @@ function MenuFrom({
         key={action.key}
         checked={action.checked}
         closeOnClick
+        disabled={action.disabled === true}
         onClick={action.onSelect}
       >
         {face}

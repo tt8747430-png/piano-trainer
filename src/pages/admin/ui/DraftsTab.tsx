@@ -3,12 +3,11 @@ import { Link } from '@tanstack/react-router'
 import { useCallback, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DraftListing } from '@/shared/api/content-editing'
-import { isLocalText, localText } from '@/shared/i18n'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { Badge, Group, Row } from '@piano/ui'
-import { createVisitMemory, useLoaded } from '@/shared/lib'
+import { Group, Row } from '@piano/ui'
+import { createVisitMemory, daySaid, useLoaded, useNow } from '@/shared/lib'
+import { useContentWords } from '../model/use-content-words'
 import { LoadedState } from './LoadedState'
-import { daySaid, useNow } from '@/shared/lib'
 
 const VISITS = createVisitMemory<readonly DraftListing[]>()
 
@@ -42,15 +41,7 @@ export function DraftsTab() {
   const editing = useContentEditing()
   const load = useCallback(() => editing.drafts(), [editing])
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: editing })
-  const nameOf = (draft: DraftListing) => {
-    const title = draft.title
-    const name = isLocalText(title)
-      ? localText(title, locale)
-      : typeof title === 'string'
-        ? title
-        : ''
-    return name.trim() || draft.id
-  }
+  const wordsOf = useContentWords()
   return (
     <LoadedState loaded={loaded} reload={reload}>
       {(drafts) =>
@@ -63,16 +54,11 @@ export function DraftsTab() {
                 key={`${draft.kind} ${draft.id}`}
                 as="link"
                 size="place"
-                title={nameOf(draft)}
-                detail={[
+                {...wordsOf(
+                  draft,
                   t('drafts.edited', { date: daySaid(draft.updatedAt, locale, now, false) }),
                   ...(draft.published ? [] : [t('drafts.unpublished')]),
-                ].join(' · ')}
-                lead={
-                  <span className="flex min-w-20">
-                    <Badge>{t(`drafts.kinds.${draft.kind}`)}</Badge>
-                  </span>
-                }
+                )}
                 render={editorOf(draft)}
               />
             ))}

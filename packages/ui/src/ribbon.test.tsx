@@ -82,3 +82,37 @@ it('says a tool is on or off only when it can be, and leaves out a hidden one', 
     .toHaveAttribute('aria-pressed', 'false')
   await expect.element(page.getByRole('button', { name: 'Paste' })).not.toBeInTheDocument()
 })
+
+it('keeps an action that can’t be used now off, on the line and in the folded menu', async () => {
+  const drawnIn = (width: number) => (
+    <div style={{ width }}>
+      <Ribbon
+        label="Lesson"
+        value="home"
+        onChange={nothing}
+        tabs={[
+          {
+            key: 'home',
+            label: 'Home',
+            groups: [
+              {
+                label: 'Arrange',
+                actions: [
+                  { key: 'up', label: 'Move up', disabled: true, onSelect: nothing },
+                  { key: 'down', label: 'Move down', onSelect: nothing },
+                ],
+              },
+            ],
+          },
+        ]}
+      />
+    </div>
+  )
+  const screen = await render(drawnIn(600))
+  await expect.element(page.getByRole('button', { name: 'Move up' })).toBeDisabled()
+  await screen.rerender(drawnIn(150))
+  await page.getByRole('button', { name: 'Arrange' }).click()
+  await expect
+    .element(page.getByRole('menuitem', { name: 'Move up' }))
+    .toHaveAttribute('aria-disabled', 'true')
+})

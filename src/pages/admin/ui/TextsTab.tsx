@@ -1,13 +1,12 @@
-import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SOURCE_TABLES_MISSING, type TextListing } from '@/shared/api/content-sources'
-import { isLocalText, localText } from '@/shared/i18n'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { catalogCounts } from '@/shared/lib/content-source'
 import { useContentSources } from '@/shared/lib/content-sources'
-import { Badge, Group, Row } from '@piano/ui'
+import { Group, Row } from '@piano/ui'
+import { useContentWords } from '../model/use-content-words'
 import { LoadedState } from './LoadedState'
 import { NotSetUp } from './NotSetUp'
 
@@ -29,19 +28,11 @@ function useStates() {
 
 export function TextsTab() {
   const { t } = useTranslation('admin')
-  const locale = useLocale()
   const sources = useContentSources()
   const load = useCallback(() => sources.list(), [sources])
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: sources })
   const statesOf = useStates()
-  const nameOf = ({ title, id }: TextListing) => {
-    const name = isLocalText(title)
-      ? localText(title, locale)
-      : typeof title === 'string'
-        ? title
-        : ''
-    return name.trim() || id
-  }
+  const wordsOf = useContentWords()
   if (loaded.kind === 'failed' && loaded.code === SOURCE_TABLES_MISSING)
     return <NotSetUp onAgain={reload} />
   return (
@@ -56,13 +47,7 @@ export function TextsTab() {
                 key={`${text.kind} ${text.id}`}
                 as="link"
                 size="place"
-                title={nameOf(text)}
-                detail={statesOf(text)}
-                lead={
-                  <span className="flex min-w-20">
-                    <Badge>{t(`drafts.kinds.${text.kind}`)}</Badge>
-                  </span>
-                }
+                {...wordsOf(text, statesOf(text))}
                 render={
                   <Link
                     to="/admin/texts/$kind/$textId"
