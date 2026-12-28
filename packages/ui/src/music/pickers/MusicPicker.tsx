@@ -38,7 +38,6 @@ type Frame = OwnButton | GivenButton | NoButton<'row'> | NoButton<'open'>
 interface Palette {
   readonly look: 'palette'
   readonly label?: string
-  readonly after?: ReactNode
 }
 
 interface NotePick {

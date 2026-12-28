@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keySignature, OPEN_KEY, signatureKey, type Key } from '@piano/music'
 import { Button } from '../../Button'
@@ -14,13 +13,11 @@ export function KeyTiles({
   value,
   onChange,
   atonal = false,
-  after,
 }: {
   label?: string
   value: Key
   onChange: (key: Key) => void
   atonal?: boolean
-  after?: ReactNode
 }) {
   const { t } = useTranslation(['music', 'common'])
   const name = useKeyName()
@@ -62,7 +59,6 @@ export function KeyTiles({
         </PickerCell>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        {after}
         {count === 0 ? null : (
           <Button tone="link" onClick={() => onChange(signatureKey(0, value.minor))}>
             {t('music:key.noSignature')}

@@ -11,7 +11,7 @@ export {
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
 } from './model/bar-marks'
-export { chordSuggestions, movedChord, movesChordAlone } from './model/chords'
+export { chordSuggestions, movesChordAlone } from './model/chords'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
 export { noteRows, selectedStaves } from './model/chord-note'
 export { GRID_STEPS, GRID_VALUES } from './model/grid'

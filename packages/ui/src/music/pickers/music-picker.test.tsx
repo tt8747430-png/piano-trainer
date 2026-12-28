@@ -158,19 +158,11 @@ describe('a time signature', () => {
 })
 
 describe('the tiles of a score palette', () => {
-  it('offer an atonal key and hold what stands after them', async () => {
+  it('offer an atonal key', async () => {
     const onChange = vi.fn()
     await render(
-      <MusicPicker
-        picks="key"
-        look="palette"
-        value={C_MAJOR}
-        onChange={onChange}
-        after={<span>After</span>}
-        atonal
-      />,
+      <MusicPicker picks="key" look="palette" value={C_MAJOR} onChange={onChange} atonal />,
     )
-    await expect.element(page.getByText('After')).toBeVisible()
     await button('Atonal (open key)').click()
     expect(onChange).toHaveBeenCalledExactlyOnceWith(OPEN_KEY)
   })

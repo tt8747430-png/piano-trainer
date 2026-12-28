@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { meterParts, meterSymbol, type Meter } from '@piano/music'
 import { TileGrid } from '../../TileGrid'
@@ -20,13 +19,11 @@ export function TimeTiles({
   value,
   onChange,
   barred = NONE_BARRED,
-  after,
 }: {
   label?: string
   value: WrittenTime
   onChange: (value: WrittenTime) => void
   barred?: (meter: Meter) => boolean
-  after?: ReactNode
 }) {
   const { t } = useTranslation('music')
   const name = useTimeName()
@@ -54,7 +51,6 @@ export function TimeTiles({
       </TileGrid>
       <BeatGrouping value={value} onChange={onChange} />
       <div className="grid grid-cols-[auto_1fr] items-center gap-2 *:only:col-span-2">
-        {after}
         <CustomTime value={value} onChange={onChange} barred={barred} tone="outline" />
       </div>
     </div>

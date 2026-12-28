@@ -321,7 +321,7 @@ const cuesSchema = list(
 )
 
 export type VoicesShown = Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
-export type StaffNumbers = Readonly<Partial<Record<StaffId, number>>>
+type StaffNumbers = Readonly<Partial<Record<StaffId, number>>>
 export const STAFF_ROOM: Range = { min: 0, max: 12, step: 0.5, standard: 0 }
 export const STAFF_SCALE: Range = { min: 50, max: 100, step: 5, standard: 100 }
 

@@ -15,7 +15,7 @@ interface RunRhythm {
   readonly offsetMs: number | null
 }
 
-export interface RunShown {
+interface RunShown {
   readonly title: string
   readonly tempo: number
   readonly accuracy: number

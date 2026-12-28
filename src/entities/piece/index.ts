@@ -119,7 +119,6 @@ export {
   staffScale,
   SYSTEM_SPACE,
   type LayoutFormat,
-  type StaffNumbers,
   type VoicesShown,
   VOICE_RESTS,
   type LayoutKind,
