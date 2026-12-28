@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-ru-contrast] Russian and high contrast
-- Reached: layers done; Russian next
-- Checklist: Check Russian and high contrast
-- Steps: See the screens in Russian, both sizes (0%); See the screens in high contrast (0%); Fix what breaks in the shared components (0%); Commit and push (0%)
+- Item: [ds-tabbar] The phone tab bar
+- Reached: ru and contrast done; reading the tab bar's rulings
+- Checklist: Settle the phone tab bar
+- Steps: Read the rulings and the code (0%); Dock the bar in the shared component (0%); Check phones, both themes (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-ru-contrast] The new design system in Russian and in high contrast, phone and laptop: cut or crowded words and lost edges are fixed in the shared component
+- [ ] [ds-tabbar] The phone tab bar floats over the page with content showing under it: checked against the spec, and docked if no ruling keeps it
 
 ## Parked
 
