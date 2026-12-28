@@ -16,6 +16,7 @@ import {
   Ribbon,
   RibbonGroup,
   RibbonTool,
+  TileGrid,
   Toolbar,
   ToolButton,
   ToolSeparator,
@@ -25,11 +26,30 @@ import { Live, Show, Specimen } from '../Specimen'
 const nothing = () => undefined
 const BAR = { playing: false, loop: true }
 const TEMPO = '96'
+const NOTE_SIGNS = ['♩', '♪', '♫', '♬', '♭', '♮', '♯'] as const
 
 export function Tools() {
   const { t } = useTranslation('design')
   return (
     <>
+      <Specimen name="TileGrid">
+        <Live start={0}>
+          {(chosen, set) => (
+            <TileGrid label={t('words.length')} className="w-56 grid-cols-4">
+              {NOTE_SIGNS.map((sign, index) => (
+                <Button
+                  key={sign}
+                  tone="ghost"
+                  pressed={chosen === index}
+                  onClick={() => set(index)}
+                >
+                  {sign}
+                </Button>
+              ))}
+            </TileGrid>
+          )}
+        </Live>
+      </Specimen>
       <Specimen name="Toolbar">
         <Live start={true}>
           {(looped, set) => (

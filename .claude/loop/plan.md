@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [metronaut] The other Metronaut features compared with ours
-- Reached: panels and Properties committed; next: compare Metronaut's features
+- Item: [fc-corners] Corners that are cut in the note and clef grids, KeyDiagram and the chart grid
+- Reached: Metronaut compared, three parts built, the rest queued
 - Checklist: Have far fewer components
 - Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (85%); Refactor search, focus mode, properties (70%); Check in Chrome, commit and push (0%)
 
@@ -167,22 +167,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue
 - [ ] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars
 - [ ] [fc-palettes] One palette in place of NoteInputKeys, NotesZone, NotationsZone and PaletteSheet; its long rows (tempo and text words) laid out anew
-- [ ] [fc-properties] The Properties panel laid out anew
 - [ ] [fc-explorers] IntervalExplorer, ChordExplorer, ScaleLayout and ProgressionExplorer are pages: their parts move into the pages and leave the component list
 - [ ] [fc-tempo-wait] The tempo popover and the Wait mode prompt laid out anew
 - [ ] [fc-nav] The sidebar: the focus mode button and the search button and its window, laid out anew
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
 - [ ] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers
-- [ ] [metronaut] Metronaut's score features researched (preview of the next part first), written into example-data/research, and the good ones queued one by one
-  - Built 2026-12-28: the next line shown at the top before the page turns (Player, laptop and phone; exercises).
-  - Built 2026-12-28: the cursor glides with the music; Go back returns first to the bar where playing began, then to the start.
-  - We have already: count-in heard and seen, speed training, Wait mode, tapped rhythm judged early/late, the weakest
-    bars after a run with a loop on them, device latency.
-  - Built 2026-12-28: the next line shown in the editor's playback too, repeats followed.
-  - Left: a sideways phone that holds one line; a choice between turning and
-    scrolling; the weak bars marked on the score itself after a run; early/late shown on the notes, not only in the meter;
-    an accompaniment that follows the player's tempo (large, last).
+- [ ] [met-weak] The weak bars marked on the score itself after a run (Metronaut's practice zones), a press loops them
+- [ ] [met-scroll] A choice between turning the page and scrolling with the music; a sideways phone that holds one line
+- [ ] [met-follow] An accompaniment that follows the player's tempo (large, last)
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
       Found by the audit (each line checked in the code before it is changed):
   - Meaning inside a general part: left: ActionMenu `button="create"`, Row `plays`

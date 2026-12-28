@@ -29,7 +29,7 @@ export const GROUPS = {
     'IconTile',
     'Kbd',
   ],
-  tools: ['Toolbar', 'Ribbon', 'ToolButton'],
+  tools: ['Toolbar', 'TileGrid', 'Ribbon', 'ToolButton'],
   filters: ['FilteredSearch'],
   lists: ['ReorderableList', 'AddItemButton'],
   music: ['KeyDiagram', 'ChordSymbol'],
@@ -177,6 +177,7 @@ export const choicesBeside = (component: ComponentName): readonly Chosen[] => [
 ]
 
 export const ALSO_CALLED: Partial<Record<ComponentName, string>> = {
+  TileGrid: 'button grid palette keypad',
   Toolbar: 'footer toolbar dock',
   ActionMenu: 'dropdown context menu more',
   Dialog: 'modal popup window prompt alert confirm',

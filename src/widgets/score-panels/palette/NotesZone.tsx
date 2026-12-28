@@ -2,7 +2,7 @@ import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, elementsIn, SLOT_HOOK } from '@piano/ui/lib'
 import { PanelLeftClose } from 'lucide-react'
-import { Button, HiddenPanel, PanelEdge, Toolbar, usePanelHidden } from '@piano/ui'
+import { Button, HiddenPanel, PanelEdge, TileGrid, Toolbar, usePanelHidden } from '@piano/ui'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { EntryMode } from './EntryMode'
 import { LineKeys } from './LineKeys'
@@ -57,16 +57,16 @@ function Keys({
       <h3 aria-hidden className="px-1.5 pb-1 section-label">
         {title}
       </h3>
-      <div
+      <TileGrid
         className={cn(
-          'grid grid-cols-4 overflow-hidden rounded-control border border-border has-focus-visible:overflow-visible [&_button]:w-full [&_button]:rounded-none [&_button]:shadow-[1px_0_0_var(--color-border),0_1px_0_var(--color-border)] [&_button]:hover:not-aria-pressed:bg-muted',
+          'grid-cols-4',
           tall
             ? '[&_button]:h-12 [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-2xl'
             : '[&_button]:h-11',
         )}
       >
         {children}
-      </div>
+      </TileGrid>
     </section>
   )
 }

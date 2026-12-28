@@ -11,7 +11,8 @@ import {
 } from '@piano/music'
 import { Choice } from '../../Choice'
 import { MusicSign } from '../MusicSign'
-import { PickerCell, TileGrid } from './PickerGrid'
+import { TileGrid } from '../../TileGrid'
+import { PickerCell } from './PickerGrid'
 import { StaffWheel } from './StaffWheel'
 
 export interface TimeSignatureValue {

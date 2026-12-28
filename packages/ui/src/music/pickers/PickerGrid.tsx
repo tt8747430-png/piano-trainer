@@ -1,32 +1,7 @@
 import { use, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { TileGrid } from '../../TileGrid'
 import { ToolsPaused } from '../../tools-paused'
 import { GroupsHeaded } from './groups-headed'
-
-export function TileGrid({
-  label,
-  className,
-  children,
-}: {
-  label?: string
-  className: string
-  children: ReactNode
-}) {
-  return (
-    <div className="overflow-hidden rounded-control border border-border bg-card has-focus-visible:overflow-visible">
-      <div
-        role={label === undefined ? undefined : 'group'}
-        aria-label={label}
-        className={cn(
-          '-me-px -mb-px grid [&>button]:shadow-[inset_-1px_-1px_0_var(--color-border)]',
-          className,
-        )}
-      >
-        {children}
-      </div>
-    </div>
-  )
-}
 
 export function PickerGrid({
   label,
@@ -52,26 +27,15 @@ export function PickerGrid({
       </div>
     )
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="overflow-hidden rounded-control border border-border bg-border has-focus-visible:overflow-visible"
-    >
+    <div role="group" aria-label={label} className="flex flex-col gap-1">
       {rows.map((row) => (
-        <div
+        <TileGrid
           key={row.label}
-          role="group"
-          aria-label={row.label}
-          className="grid grid-cols-4 gap-px border-border not-first:border-t min-[23.75rem]:grid-cols-7"
+          label={row.label}
+          className="grid-cols-4 min-[23.75rem]:grid-cols-7"
         >
           {row.cells}
-          {Array.from({ length: (7 - (row.cells.length % 7)) % 7 }, (_, at) => (
-            <span key={`wide-${at}`} aria-hidden className="hidden bg-card min-[23.75rem]:block" />
-          ))}
-          {Array.from({ length: (4 - (row.cells.length % 4)) % 4 }, (_, at) => (
-            <span key={`narrow-${at}`} aria-hidden className="bg-card min-[23.75rem]:hidden" />
-          ))}
-        </div>
+        </TileGrid>
       ))}
     </div>
   )
@@ -97,7 +61,7 @@ export function PickerCell({
       aria-pressed={pressed}
       aria-disabled={wait !== null || undefined}
       onClick={wait === null ? onClick : undefined}
-      className="grid min-h-13 min-w-11 place-items-center bg-card px-1 text-foreground/75 choice aria-pressed:chosen-look! focus-visible:z-10 focus-visible:-outline-offset-3 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-card motion-reduce:transition-none"
+      className="grid min-h-13 place-items-center px-1 text-foreground/75 choice aria-pressed:chosen-look! aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 motion-reduce:transition-none"
     >
       {children}
     </button>

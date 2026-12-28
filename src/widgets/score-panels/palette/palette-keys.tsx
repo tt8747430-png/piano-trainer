@@ -8,7 +8,7 @@ import {
 import { notePaletteToolUsed, setSectionFolded } from '@/features/preferences'
 import { cn, SLOT_HOOK } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { ToolButton, Group } from '@piano/ui'
+import { ToolButton, Group, TileGrid } from '@piano/ui'
 import {
   type PaletteCategory,
   type CommandId,
@@ -35,7 +35,7 @@ const TILE =
 const BAR_TILE = 'shrink-0 px-1.5 focus-visible:-outline-offset-3'
 
 const WRITTEN_TILE =
-  'h-auto min-h-10 w-full justify-start gap-2 rounded-none px-2 py-1 pointer-coarse:min-h-11 focus-visible:-outline-offset-3 [&>span:first-child]:grid [&>span:first-child]:w-7 [&>span:first-child]:shrink-0 [&>span:first-child]:place-items-center'
+  'h-auto min-h-10 w-full justify-start gap-2 px-2 py-1 pointer-coarse:min-h-11 [&>span:first-child]:grid [&>span:first-child]:w-7 [&>span:first-child]:shrink-0 [&>span:first-child]:place-items-center'
 
 const WIDE = 'min-w-24 px-3'
 
@@ -47,7 +47,7 @@ const FREE_COLUMNS = {
 } as const
 
 const NAMED_TILE =
-  'grid h-auto min-h-11 min-w-0 grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] justify-items-center gap-2 py-1 ps-2 pe-3 focus-visible:-outline-offset-3'
+  'grid h-auto min-h-11 min-w-0 grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] justify-items-center gap-2 py-1 ps-2 pe-3'
 
 export const SERIF_SIGN = 'font-score text-lg font-bold leading-none'
 
@@ -84,32 +84,36 @@ export function KeyGrid({
   fit?: boolean
   children: ReactNode
 }) {
-  const group = { role: label ? 'group' : undefined, 'aria-label': label }
   const inRecent = use(RecentTools) !== null
   const free = use(FreeTiles)
   const names = useSettings(selectPaletteNames)
   const outer = use(WrittenTools)
+  const keys = (
+    <WrittenTools value={names && !inRecent ? 'named-tile' : outer}>{children}</WrittenTools>
+  )
+  if (inRecent)
+    return (
+      <div role={label ? 'group' : undefined} aria-label={label} className="contents">
+        {keys}
+      </div>
+    )
   return (
-    <div
-      {...group}
+    <TileGrid
+      label={label}
       {...SLOT_HOOK.on('key-grid')}
-      className={
-        inRecent
-          ? 'contents'
-          : cn(
-              'grid empty:hidden overflow-hidden has-focus-visible:overflow-visible rounded-control border border-border bg-card [&_button]:min-w-0! [&>*,&_div.contents>*]:rounded-none! [&>*,&_div.contents>*]:shadow-[1px_0_0_var(--color-border),0_1px_0_var(--color-border)]! [&>[data-span=wide]]:col-span-2',
-              names
-                ? 'grid-cols-2'
-                : free !== null
-                  ? FREE_COLUMNS[free]
-                  : fit
-                    ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]'
-                    : 'grid-cols-8 pointer-coarse:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]',
-            )
-      }
+      className={cn(
+        '[&>[data-span=wide]]:col-span-2',
+        names
+          ? 'grid-cols-2'
+          : free !== null
+            ? FREE_COLUMNS[free]
+            : fit
+              ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]'
+              : 'grid-cols-8 pointer-coarse:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]',
+      )}
     >
-      <WrittenTools value={names && !inRecent ? 'named-tile' : outer}>{children}</WrittenTools>
-    </div>
+      {keys}
+    </TileGrid>
   )
 }
 
@@ -121,15 +125,14 @@ export function WrittenKeys({
   children: ReactNode
 }) {
   return (
-    <div
+    <TileGrid
       className={cn(
-        'grid gap-px overflow-hidden rounded-control border border-border bg-border has-focus-visible:overflow-visible *:bg-card!',
         written === 'name' &&
           'grid-cols-2 *:gap-1.5 *:px-1.5 *:last:odd:col-span-2 [&_[data-slot=tool-name]]:text-sm/tight',
       )}
     >
       <WrittenTools value={written}>{children}</WrittenTools>
-    </div>
+    </TileGrid>
   )
 }
 

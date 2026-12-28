@@ -270,7 +270,8 @@
     "TimeSignaturePicker": "Chooses a time signature: the usual ones in view, any other under Customise.",
     "MusicSign": "Any printed sign in the music font: a clef, a key, a time signature, a tuplet or a note.",
     "Icons": "The app’s own icons, for what the common set doesn’t have.",
-    "Ribbon": "Many tools in tabs, each with its name, in groups. Pinned under the page’s bar, it goes the full width."
+    "Ribbon": "Many tools in tabs, each with its name, in groups. Pinned under the page’s bar, it goes the full width.",
+    "TileGrid": "Keys of one kind in a tray: each is a tile with its own corners, and the chosen one is ringed. The tray sets the columns; the tiles do the rest."
   },
   "hands": {
     "both": "Both hands",
@@ -371,7 +372,8 @@
     "anyLevel": "Any level",
     "movement": "Poco moto",
     "colour": "Colour",
-    "chordLabel": "Chord"
+    "chordLabel": "Chord",
+    "length": "Length"
   },
   "foundations": "Foundations",
   "light": "Light theme",
@@ -927,6 +929,7 @@
     "Ribbon": "A document with more tools than one row holds.",
     "Piano": "Anywhere keys are shown at playing size. place puts it on the page, at the foot of the screen or in an example; hands draws it in 3D.",
     "PianoSettings": "Beside every piano a learner can change.",
-    "MidiSettings": "Anywhere a MIDI keyboard can be connected."
+    "MidiSettings": "Anywhere a MIDI keyboard can be connected.",
+    "TileGrid": "Six or more small choices or actions seen at once: note lengths, clefs, ornaments."
   }
 }

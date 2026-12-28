@@ -860,3 +860,10 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] (2026-12-28) [dotted-length] The dotted button in Lengths: what a click does is seen at once, and its corner mark opens its choices by a plain click; the same for every button with that mark (grace note)
 - [x] [panels-minimize] Every side panel and the rails can be minimised and brought back by a button that is seen; what is shown and where is the learner's choice, and it is remembered (2026-12-28)
 - [x] [props-rail] Properties: its look, and its place among the other choices of the rail; research Dorico, MuseScore, Figma first (2026-12-28)
+- [x] [metronaut] Metronaut's score features researched (preview of the next part first), written into example-data/research, and the good ones queued one by one
+  - Built 2026-12-28: the next line shown at the top before the page turns (Player, laptop and phone; exercises).
+  - Built 2026-12-28: the cursor glides with the music; Go back returns first to the bar where playing began, then to the start.
+  - We have already: count-in heard and seen, speed training, Wait mode, tapped rhythm judged early/late, the weakest
+    bars after a run with a loop on them, device latency.
+  - Built 2026-12-28: the next line shown in the editor's playback too, repeats followed. (2026-12-28)
+- [x] [fc-properties] The Properties panel laid out anew → done as [props-rail] (2026-12-28)
