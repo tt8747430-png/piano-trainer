@@ -18,13 +18,27 @@ export function ModePanel({
   return <TabPanel value={mode} {...props} />
 }
 
-export function PlayerModeTabs(props: Parameters<typeof useModeTabs>[0]) {
+const LOOKS = {
+  bar: {
+    list: 'flex h-10 shrink-0 items-center gap-1 rounded-control ring-[1.5px] ring-inverse-foreground/55 ring-inset',
+    tab: cn('relative h-10 shrink-0 rounded-control px-4 font-semibold', COARSE_REACH),
+    rest: 'text-inverse-foreground not-aria-disabled:hover:bg-inverse-foreground/10',
+  },
+  wide: {
+    list: 'flex gap-0.5 rounded-control bg-muted p-0.5',
+    tab: 'h-11 flex-1 justify-center rounded-inner font-semibold large-text:min-w-0 large-text:gap-1 large-text:text-[4.5vw]',
+    rest: 'text-foreground',
+  },
+} as const
+
+export function PlayerModeTabs({
+  wide = false,
+  ...props
+}: { wide?: boolean } & Parameters<typeof useModeTabs>[0]) {
   const { label, tabs } = useModeTabs(props)
+  const look = LOOKS[wide ? 'wide' : 'bar']
   return (
-    <Tabs.List
-      aria-label={label}
-      className="flex h-10 shrink-0 items-center gap-1 rounded-control ring-[1.5px] ring-inverse-foreground/55 ring-inset"
-    >
+    <Tabs.List aria-label={label} className={look.list}>
       {tabs.map(({ which, icon: Icon, label: name, chosen, reason, onClick }) => (
         <Tabs.Tab
           key={which}
@@ -33,14 +47,12 @@ export function PlayerModeTabs(props: Parameters<typeof useModeTabs>[0]) {
           disabled={reason !== undefined}
           onClick={onClick}
           className={cn(
-            'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-control px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
-            COARSE_REACH,
-            chosen
-              ? 'chosen-look'
-              : 'text-inverse-foreground not-aria-disabled:hover:bg-inverse-foreground/10',
+            'flex cursor-pointer items-center gap-2 text-sm whitespace-nowrap transition-colors duration-quick ease-out hover:duration-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+            look.tab,
+            chosen ? 'chosen-look' : look.rest,
           )}
         >
-          <Icon aria-hidden className="size-4.5" strokeWidth={2} />
+          <Icon aria-hidden className={wide ? 'size-5' : 'size-4.5'} strokeWidth={2} />
           {name}
         </Tabs.Tab>
       ))}

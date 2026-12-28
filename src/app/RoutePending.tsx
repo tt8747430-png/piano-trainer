@@ -93,7 +93,7 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
       aria-label={t('loading')}
       className="shown-late flex min-h-0 flex-1 flex-col"
     >
-      <div className="h-[calc(4rem+env(safe-area-inset-top))] shrink-0 bg-card line-b lg:h-16 lg:bg-inverse" />
+      <div className="h-[calc(4rem+env(safe-area-inset-top))] shrink-0 bg-inverse lg:h-16" />
       <div className="flex min-h-0 flex-1">
         <div className="w-rail shrink-0 line-e max-lg:hidden" />
         <div className="min-w-0 flex-1 overflow-hidden px-2 pt-1 lg:px-10 lg:pt-11">

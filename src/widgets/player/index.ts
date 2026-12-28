@@ -20,9 +20,10 @@ export { CHORD_PANELS, type ChordPanel, type ChordPlayerView, type ChordShow } f
 export { TrainerRunResults } from './ui/TrainerRunResults'
 export { TrainerBoard } from './ui/TrainerBoard'
 export { TimeLeft } from './ui/TimeLeft'
-export { SongPlayerBar, type PlayerBarTranspose, type Popped } from './ui/SongPlayerBar'
+export { SongPlayerBar, type Popped } from './ui/SongPlayerBar'
+export type { PlayerBarTranspose } from './ui/PlaybackSettings'
 export type { PlayerBarChoice, PlayerBarPlayback } from './model/player-bar'
-export { PhoneSongPlayerBar, type PhonePlace } from './ui/PhoneSongPlayerBar'
+export type { SongMenuPlace } from './ui/SongMenu'
 export type { PlayerBarRecord } from './ui/RecordRow'
 export { RECALL_COMBO } from './ui/recall-combo'
 

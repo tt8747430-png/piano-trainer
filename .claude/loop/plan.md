@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-dialogs] One Dialog, [fc-field-error], [fc-infotip]
-- Reached: Picker and Stepper committed; next: confirm waits for the server, then ConfirmDialog, NameDialog and FieldError go
+- Item: [fc-player-bar] One player bar
+- Reached: InfoTip, ChordDiagram, WeekKeys, handles and OptionPicture are gone; next: look at the editor's panels in Chrome, then merge the player bars
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (45%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (55%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (55%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -146,7 +146,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-corners] Corners that are cut: a chosen cell in a rounded grid (Clefs, Lengths) keeps square corners; KeyDiagram's black keys run over its frame; the Grid's yellow beat runs over the barline
 - [ ] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue
 - [ ] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars
-- [ ] [fc-player-bar] One player bar for laptop and phone, in place of SongPlayerBar and PhoneSongPlayerBar
 - [ ] [fc-palettes] One palette in place of NoteInputKeys, NotesZone, NotationsZone and PaletteSheet; its long rows (tempo and text words) laid out anew
 - [ ] [fc-properties] The Properties panel laid out anew
 - [ ] [fc-explorers] IntervalExplorer, ChordExplorer, ScaleLayout and ProgressionExplorer are pages: their parts move into the pages and leave the component list

@@ -4,8 +4,6 @@ import {
   AudioWaveform,
   ArrowUpDown,
   Highlighter,
-  Clock,
-  History,
   Mic,
   Hand,
   Hourglass,
@@ -35,15 +33,14 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
 import { opensOnPickup, TICKS_PER_BEAT, HANDS } from '@piano/music'
-import { Button, Rail, RailButton, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
+import { Rail, RailButton, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
 import {
-  PhoneSongPlayerBar,
   SongPlayerBar,
   type PlayerBarChoice,
   type PlayerBarPlayback,
   type PlayerBarRecord,
   type PlayerBarTranspose,
-  type PhonePlace,
+  type SongMenuPlace,
   type Popped,
   PlayerArea,
   PlayerScreen,
@@ -360,7 +357,7 @@ export function PlayerLayout({
       ? [{ id: 'hands', label: t('hands'), icon: Hand, run: () => setPopped('options') }]
       : []),
   ]
-  const phoneMore: PhonePlace[] = [
+  const phoneMore: SongMenuPlace[] = [
     ...(recordings
       ? [
           {
@@ -370,18 +367,6 @@ export function PlayerLayout({
             value: String(recordings.count),
             onSelect: recordings.onSelect,
             opens: true,
-          },
-        ]
-      : []),
-    ...(history
-      ? [
-          {
-            key: 'history',
-            icon: History,
-            label: t('history.title'),
-            value: history.when,
-            page: undefined,
-            onSelect: history.open,
           },
         ]
       : []),
@@ -541,56 +526,28 @@ export function PlayerLayout({
     )
   return (
     <ModeScreen mode="practice" data-player-screen="" className="flex min-h-0 flex-1 flex-col">
-      {laptop ? (
-        <div className="z-20">
-          <SongPlayerBar
-            title={title}
-            version={version}
-            acts={barActs}
-            playback={barPlayback}
-            practice={paceChoices}
-            transpose={transpose}
-            mode="practice"
-            onPractice={() => undefined}
-            onEdit={onEdit}
-            keysShown={keysShown}
-            onKeysShown={onKeysShown}
-            end={
-              history ? (
-                <>
-                  <Button
-                    icon={Clock}
-                    label={t('player:history.open', { when: history.when })}
-                    onClick={history.open}
-                  >
-                    <span className="max-xl:hidden">
-                      {t('player:history.saved', { when: history.when })}
-                    </span>
-                  </Button>
-                  {history.layer}
-                </>
-              ) : null
-            }
-            popped={popped}
-            onPopped={setPopped}
-            record={record}
-            microphone={player.microphone}
-          />
-        </div>
-      ) : (
-        <PhoneSongPlayerBar
-          title={title}
-          playback={barPlayback}
-          practice={paceChoices}
-          audio={audio}
-          transpose={transpose}
-          mode="practice"
-          onPractice={() => undefined}
-          onEdit={onEdit}
-          keysShown={keysShown}
-          onKeysShown={onKeysShown}
-          view={viewBody}
-          places={[
+      <SongPlayerBar
+        form={laptop ? 'laptop' : 'phone'}
+        title={title}
+        version={version}
+        acts={barActs}
+        playback={barPlayback}
+        practice={paceChoices}
+        transpose={transpose}
+        mode="practice"
+        onPractice={() => undefined}
+        onEdit={onEdit}
+        keysShown={keysShown}
+        onKeysShown={onKeysShown}
+        history={history}
+        popped={popped}
+        onPopped={setPopped}
+        record={record}
+        microphone={player.microphone}
+        phone={{
+          view: viewBody,
+          audio,
+          places: [
             {
               key: 'versions',
               icon: Layers,
@@ -598,14 +555,10 @@ export function PlayerLayout({
               value: version,
               page: versions,
             },
-          ]}
-          moreRows={phoneMore}
-          fileActs={barActs.filter((act) => act.group === 'file')}
-          record={record}
-          microphone={player.microphone}
-        />
-      )}
-      {laptop ? null : history?.layer}
+          ],
+          more: phoneMore,
+        }}
+      />
       <ModePanel mode="practice" className="flex min-h-0 flex-1">
         {laptop ? (
           <Rail

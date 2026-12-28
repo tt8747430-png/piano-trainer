@@ -90,6 +90,7 @@ export function Blocks() {
         <Live start={BAND} wide>
           {(now, set) => (
             <SongPlayerBar
+              form="laptop"
               title={t('words.song')}
               acts={[]}
               playback={{
@@ -111,7 +112,39 @@ export function Blocks() {
               onKeysShown={(keys) => set({ ...now, keys })}
               popped={now.popped}
               onPopped={(popped) => set({ ...now, popped })}
+              phone={{ view: null }}
             />
+          )}
+        </Live>
+        <Live start={BAND} wide title={t('shows.phone')}>
+          {(now, set) => (
+            <div className="mx-auto w-full max-w-sm">
+              <SongPlayerBar
+                form="phone"
+                title={t('words.song')}
+                acts={[]}
+                playback={{
+                  playing: now.playing,
+                  resumes: true,
+                  onStart: () => set({ ...now, playing: false }),
+                  onPlay: () => set({ ...now, playing: !now.playing }),
+                  speed: now.speed,
+                  onSpeed: (speed) => set({ ...now, speed }),
+                  click: now.click,
+                  onClick: (click) => set({ ...now, click }),
+                  loop: now.loop,
+                  loopLabel: t('words.loop'),
+                  onLoop: () => set({ ...now, loop: !now.loop }),
+                }}
+                mode="practice"
+                onPractice={nothing}
+                keysShown={now.keys}
+                onKeysShown={(keys) => set({ ...now, keys })}
+                popped={now.popped}
+                onPopped={(popped) => set({ ...now, popped })}
+                phone={{ view: null }}
+              />
+            </div>
           )}
         </Live>
       </Specimen>

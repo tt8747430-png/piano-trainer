@@ -1,340 +1,48 @@
-import { KeyPicker, PlayerBar, PlayerModeTabs, PlayerTitle, PlayerTransport } from '@piano/ui/music'
-import { Cable, ChevronDown, Minus, Plus, Volume2 } from 'lucide-react'
-import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import { FINAL_GAP, selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import {
-  ALL_NOTES_OFF_KEYS,
-  useAllNotesOff,
+  PlayerBar,
+  PlayerModeTabs,
+  PlayerTitle,
+  PlayerTransport,
+  ViewIcon,
+  type PlayerBarForm,
+  type ScoreMode,
+} from '@piano/ui/music'
+import { Cable, ChevronDown, Clock, Volume2 } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  MicrophoneRow,
   MidiSettings,
   PianoSettings,
-  type PianoShown,
-  MicrophoneRow,
   type MicrophoneInput,
+  type PianoShown,
 } from '@/features/playback'
-import { setPlayback } from '@/features/preferences'
-import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
-import { transposition, TRANSPOSITION_RANGE, type Key, type SpelledNote } from '@piano/music'
-import { cn, formatDecimal, useKeyName, useLocale } from '@piano/ui/lib'
-import { comboKeys, keysSaid, useShortcutsPlatform } from '@piano/ui/lib'
+import { LAPTOP, useKeyName, useMediaQuery } from '@piano/ui/lib'
 import {
-  Picker,
+  BackButton,
+  Button,
+  Dialog,
   Group,
   KeysIcon,
-  type MenuItem,
-  Row,
-  Stepper,
-  useRowSurface,
   Sheet,
   SheetContent,
   SheetTrigger,
-  Button,
+  type MenuItem,
 } from '@piano/ui'
-import { RecordRow, type PlayerBarRecord } from './RecordRow'
 import { playWord, type PlayerBarChoice, type PlayerBarPlayback } from '../model/player-bar'
-import { ChoiceRow } from './ChoiceRow'
-
-const SPEED = { min: 0.2, max: 2, step: 0.1 } as const
+import { PlaybackSettings, TransposeRows, type PlayerBarTranspose } from './PlaybackSettings'
+import { RecordRow, type PlayerBarRecord } from './RecordRow'
+import { SongMenu, type SongMenuHistory, type SongMenuRows } from './SongMenu'
 
 export type Popped = 'options' | 'transpose' | 'midi' | 'keys'
 
-export interface PlayerBarTranspose {
-  readonly by: number
-  readonly landing: Key
-  readonly home: Key
-  onBy(by: number, chosen?: SpelledNote): void
-}
-
-function SteppedRow({
-  label,
-  value,
-  min,
-  max,
-  step = 1,
-  format,
-  onChange,
-  decrease,
-  increase,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  step?: number
-  format(value: number): string
-  onChange(value: number): void
-  decrease: string
-  increase: string
-}) {
-  const phone = useRowSurface() === 'card'
-  if (phone)
-    return (
-      <Row
-        as="static"
-        title={label}
-        control={
-          <Stepper
-            label={label}
-            value={value}
-            min={min}
-            max={max}
-            step={step}
-            format={format}
-            onChange={onChange}
-            decrease={decrease}
-            increase={increase}
-          />
-        }
-      />
-    )
-  const stepButton = (by: -1 | 1) => {
-    return (
-      <Button
-        label={by < 0 ? decrease : increase}
-        icon={by < 0 ? Minus : Plus}
-        disabled={by < 0 ? value <= min : value >= max}
-        onClick={() => onChange(value + by * step)}
-      />
-    )
-  }
-  return (
-    <Row
-      as="static"
-      title={label}
-      control={
-        <span className="flex shrink-0 items-center gap-1">
-          {stepButton(-1)}
-          <span className="min-w-11 text-center tabular-nums">{format(value)}</span>
-          {stepButton(1)}
-        </span>
-      }
-    />
-  )
-}
-
-export function SpeedRow({ playback, label }: { playback: PlayerBarPlayback; label?: string }) {
-  const { t } = useTranslation('player')
-  const locale = useLocale()
-  return (
-    <SteppedRow
-      label={label ?? t('playerBar.speed')}
-      value={Math.round(playback.speed * 10) / 10}
-      min={SPEED.min}
-      max={SPEED.max}
-      step={SPEED.step}
-      format={(speed) => `${formatDecimal(locale, speed)}×`}
-      onChange={(next) =>
-        playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
-      }
-      decrease={t('playerBar.slower')}
-      increase={t('playerBar.faster')}
-    />
-  )
-}
-
-export function FeelRows() {
-  const { t } = useTranslation('player')
-  const store = useSettingsStoreApi()
-  const espressivo = useSettings((state) => selectPlayback(state).espressivo)
-  const rubato = useSettings((state) => selectPlayback(state).rubato)
-  return (
-    <>
-      <Row
-        as="static"
-        title={t('playerBar.espressivo.label')}
-        setting="playback.espressivo"
-        control={
-          <Picker
-            look="quiet"
-            align="end"
-            label={t('playerBar.espressivo.label')}
-            value={espressivo}
-            options={ESPRESSIVO_LEVELS.map((level) => ({
-              value: level,
-              label: t(`playerBar.espressivo.${level}`),
-            }))}
-            onChange={(next) => setPlayback(store, { espressivo: next })}
-          />
-        }
-      />
-      <Row
-        as="static"
-        title={t('playerBar.rubato.label')}
-        setting="playback.rubato"
-        control={
-          <Picker
-            look="quiet"
-            align="end"
-            label={t('playerBar.rubato.label')}
-            value={rubato}
-            options={RUBATO_LEVELS.map((level) => ({
-              value: level,
-              label: t(`playerBar.rubato.${level}`),
-            }))}
-            onChange={(next) => setPlayback(store, { rubato: next })}
-          />
-        }
-      />
-    </>
-  )
-}
-
-export function BalanceRow() {
-  const { t } = useTranslation('player')
-  const store = useSettingsStoreApi()
-  const balance = useSettings((state) => selectPlayback(state).balance)
-  return (
-    <Row
-      as="switch"
-      setting="playback.balance"
-      title={t('playerBar.balance')}
-      checked={balance}
-      onCheckedChange={(next) => setPlayback(store, { balance: next })}
-    />
-  )
-}
-
-export function CountInRow() {
-  const { t } = useTranslation('player')
-  const store = useSettingsStoreApi()
-  const countdown = useSettings((state) => selectPlayback(state).countdown)
-  return (
-    <Row
-      as="switch"
-      setting="playback.countdown"
-      title={t('playerBar.countIn')}
-      checked={countdown !== 'none'}
-      onCheckedChange={(next) => setPlayback(store, { countdown: next ? 'audible' : 'none' })}
-    />
-  )
-}
-
-export function RepeatsRow() {
-  const { t } = useTranslation('player')
-  const store = useSettingsStoreApi()
-  const repeats = useSettings((state) => selectPlayback(state).repeats)
-  return (
-    <Row
-      as="switch"
-      setting="playback.repeats"
-      title={t('playerBar.repeats')}
-      checked={repeats}
-      onCheckedChange={(next) => setPlayback(store, { repeats: next })}
-    />
-  )
-}
-
-export function RepeatsAfterJumpRow() {
-  const { t } = useTranslation('player')
-  const store = useSettingsStoreApi()
-  const again = useSettings((state) => selectPlayback(state).repeatsAfterJump)
-  return (
-    <Row
-      as="switch"
-      setting="playback.repeatsAfterJump"
-      title={t('playerBar.repeatsAfterJump')}
-      checked={again}
-      onCheckedChange={(next) => setPlayback(store, { repeatsAfterJump: next })}
-    />
-  )
-}
-
-export function FinalGapRow() {
-  const { t } = useTranslation('player')
-  const store = useSettingsStoreApi()
-  const gap = useSettings((state) => selectPlayback(state).finalGap)
-  return (
-    <SteppedRow
-      label={t('playerBar.finalGap')}
-      value={gap}
-      min={FINAL_GAP.min}
-      max={FINAL_GAP.max}
-      step={FINAL_GAP.step}
-      format={(seconds) => t('playerBar.seconds', { count: seconds })}
-      onChange={(next) => setPlayback(store, { finalGap: next })}
-      decrease={t('playerBar.shorter')}
-      increase={t('playerBar.longer')}
-    />
-  )
-}
-
-export function LowCpuRow() {
-  const { t } = useTranslation('player')
-  const store = useSettingsStoreApi()
-  const lean = useSettings((state) => selectPlayback(state).lowCpu)
-  return (
-    <Row
-      as="switch"
-      setting="playback.lowCpu"
-      title={t('playerBar.lowCpu')}
-      checked={lean}
-      onCheckedChange={(next) => setPlayback(store, { lowCpu: next })}
-    />
-  )
-}
-
-export function NotesOffRow({ onRun }: { onRun: () => void }) {
-  const { t } = useTranslation('player')
-  const phone = useRowSurface() === 'card'
-  const mac = useShortcutsPlatform()
-  return (
-    <Row
-      title={t('playerBar.notesOff')}
-      keys={phone ? undefined : keysSaid(comboKeys(ALL_NOTES_OFF_KEYS, mac), mac)}
-      onClick={onRun}
-    />
-  )
-}
-
-export function TransposeRows({ transpose }: { transpose: PlayerBarTranspose }) {
-  const { t } = useTranslation('player')
-  const phone = useRowSurface() === 'card'
-  const keyName = useKeyName()
-  const { landing, home, onBy } = transpose
-  const onCircle = !home.open && home.mode === undefined
-  return (
-    <>
-      <SteppedRow
-        label={t('playerBar.semitones')}
-        value={transpose.by}
-        min={TRANSPOSITION_RANGE.min}
-        max={TRANSPOSITION_RANGE.max}
-        format={(by) => `${by > 0 ? '+' : by < 0 ? '−' : ''}${Math.abs(by)}`}
-        onChange={(by) => onBy(by)}
-        decrease={t('playerBar.down')}
-        increase={t('playerBar.up')}
-      />
-      <Row
-        as="static"
-        title={t('playerBar.key')}
-        control={
-          onCircle ? (
-            <KeyPicker
-              look="bare"
-              oneMode
-              label={t('playerBar.key')}
-              value={landing}
-              onChange={(key) => onBy(transposition(home.tonic, key.tonic), key.tonic)}
-            />
-          ) : (
-            <span className={cn('text-muted-foreground', !phone && 'me-2')}>
-              {keyName(landing)}
-            </span>
-          )
-        }
-      />
-      {transpose.by === 0 ? null : (
-        <Row
-          tone="link"
-          title={t('playerBar.backTo', { key: keyName(home) })}
-          onClick={() => onBy(0)}
-        />
-      )}
-    </>
-  )
+export interface SongPhoneMenu extends SongMenuRows {
+  readonly view: ReactNode
+  readonly audio?: ReactNode
 }
 
 export function SongPlayerBar({
+  form,
   title,
   version,
   acts,
@@ -347,39 +55,191 @@ export function SongPlayerBar({
   waiting,
   keysShown,
   onKeysShown,
-  end,
+  history,
   record,
   microphone,
   popped,
   onPopped,
+  phone: { view, audio, ...menuRows },
 }: {
+  form: PlayerBarForm
   title: string
   version?: string | undefined
   acts: readonly MenuItem[]
   playback: PlayerBarPlayback
   practice?: readonly PlayerBarChoice[]
   transpose?: PlayerBarTranspose | undefined
-  mode: 'practice' | 'edit'
+  mode: ScoreMode
   onPractice(): void
   onEdit?: (() => void) | undefined
   waiting?: string | undefined
   keysShown: PianoShown
   onKeysShown: (shown: PianoShown) => void
-  end?: ReactNode
+  history?: SongMenuHistory | null | undefined
   record?: PlayerBarRecord | undefined
   microphone?: MicrophoneInput | undefined
   popped: Popped | null
   onPopped: (popped: Popped | null) => void
+  phone: SongPhoneMenu
 }) {
   const { t } = useTranslation(['player', 'common'])
   const keyName = useKeyName()
-  const notesOff = useAllNotesOff(() => {
-    if (playback.playing) playback.onPlay()
-  })
+  const surface = useMediaQuery(LAPTOP) ? 'band' : 'sheet'
+  const [page, setPage] = useState<'view' | 'audio' | null>(null)
+  const phone = form === 'phone'
   const pop = (which: Popped) => ({
+    laptop: 'popover' as const,
     open: popped === which,
     onOpenChange: (open: boolean) => onPopped(open ? which : null),
   })
+  const shutThen = (then: () => void) => () => {
+    onPopped(null)
+    then()
+  }
+  const group = surface === 'band' ? 'band' : 'card'
+  const options = (
+    <Sheet width="w-80" align="start" {...pop('options')}>
+      <SheetTrigger
+        render={
+          <Button icon={Volume2} label={t('common:playbackOptions')} aria-haspopup="dialog" />
+        }
+      />
+      <SheetContent title={t('common:playbackOptions')}>
+        <PlaybackSettings
+          playback={playback}
+          practice={practice}
+          surface={group}
+          metronome={phone}
+          onAudio={phone && audio ? shutThen(() => setPage('audio')) : undefined}
+        />
+      </SheetContent>
+    </Sheet>
+  )
+  const transposing = transpose ? (
+    <Sheet width="w-75" align="start" {...pop('transpose')}>
+      {phone ? null : (
+        <SheetTrigger
+          render={
+            <Button
+              label={t('common:pickedValue', {
+                value: keyName(transpose.landing),
+                label: t('playerBar.transpose'),
+              })}
+              title={t('playerBar.transpose')}
+              aria-haspopup="dialog"
+            >
+              {keyName(transpose.landing)}
+              <ChevronDown aria-hidden className="size-4" />
+            </Button>
+          }
+        />
+      )}
+      <SheetContent title={t('playerBar.transpose')}>
+        <Group surface={group} label={t('playerBar.transpose')}>
+          <TransposeRows transpose={transpose} />
+        </Group>
+      </SheetContent>
+    </Sheet>
+  ) : null
+  const midi = (
+    <Sheet width="w-80" align="start" {...pop('midi')}>
+      {phone ? null : (
+        <SheetTrigger
+          render={<Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />}
+        />
+      )}
+      <SheetContent title={t('common:midi.label')}>
+        <MidiSettings
+          withoutKeyboard={
+            microphone ? <MicrophoneRow microphone={microphone} surface={surface} /> : null
+          }
+          surface={surface}
+          sound
+          withKeyboard={
+            record ? (
+              <RecordRow
+                record={{
+                  on: record.on,
+                  onToggle: shutThen(() => record.onToggle()),
+                  onRecall: shutThen(() => record.onRecall()),
+                }}
+              />
+            ) : null
+          }
+        />
+      </SheetContent>
+    </Sheet>
+  )
+  const keys = (
+    <Sheet width="w-80" align="end" {...pop('keys')}>
+      <SheetTrigger
+        render={
+          <Button
+            icon={KeysIcon}
+            label={t('common:pianoKeys')}
+            className={phone ? 'min-[27.5rem]:ms-auto' : undefined}
+            pressed={keysShown !== 'off'}
+            aria-haspopup="dialog"
+          />
+        }
+      />
+      <SheetContent title={t('common:pianoKeys')}>
+        <PianoSettings surface={surface} shown={keysShown} onShown={onKeysShown} />
+      </SheetContent>
+    </Sheet>
+  )
+  const transport = { ...playback, playLabel: t(playWord(playback)) }
+  if (phone)
+    return (
+      <>
+        <PlayerBar label={title} form="phone">
+          <Button
+            icon={ViewIcon}
+            label={t('rail.view')}
+            aria-haspopup="dialog"
+            aria-expanded={page === 'view'}
+            onClick={() => setPage('view')}
+          />
+          <PlayerTransport playback={transport} options={options} />
+          {keys}
+          <SongMenu
+            title={title}
+            rows={menuRows}
+            acts={acts}
+            history={history}
+            transpose={transpose}
+            modes={{ mode, waiting, onPractice, onEdit }}
+            onSheet={onPopped}
+          />
+        </PlayerBar>
+        {transposing}
+        {midi}
+        <Dialog
+          phone="page"
+          open={page === 'view'}
+          onOpenChange={(next) => setPage(next ? 'view' : null)}
+          title={t('rail.view')}
+        >
+          {view}
+        </Dialog>
+        <Sheet open={page === 'audio'} onOpenChange={(next) => setPage(next ? 'audio' : null)}>
+          <SheetContent
+            title={t('rail.audio')}
+            back={
+              <BackButton
+                onClick={() => {
+                  setPage(null)
+                  onPopped('options')
+                }}
+              />
+            }
+          >
+            {audio}
+          </SheetContent>
+        </Sheet>
+        {history?.layer}
+      </>
+    )
   return (
     <PlayerBar label={title} form="laptop">
       <PlayerTitle
@@ -389,114 +249,34 @@ export function SongPlayerBar({
         actions={acts}
       />
       <PlayerTransport
-        playback={{ ...playback, playLabel: t(playWord(playback)) }}
-        options={
-          <Sheet laptop="popover" width="w-80" align="start" {...pop('options')}>
-            <SheetTrigger
-              render={
-                <Button icon={Volume2} label={t('common:playbackOptions')} aria-haspopup="dialog" />
-              }
-            />
-            <SheetContent title={t('common:playbackOptions')}>
-              <Group surface="band" label={t('common:playbackOptions')}>
-                <SpeedRow playback={playback} />
-                {practice.map((choice) => (
-                  <ChoiceRow key={choice.key} choice={choice} />
-                ))}
-                <FeelRows />
-                <BalanceRow />
-                <CountInRow />
-                <RepeatsRow />
-                <RepeatsAfterJumpRow />
-                <FinalGapRow />
-                <LowCpuRow />
-                <NotesOffRow onRun={notesOff} />
-              </Group>
-            </SheetContent>
-          </Sheet>
-        }
+        playback={transport}
+        options={options}
         metronome={{
           on: playback.click,
           label: t('playerBar.metronome'),
           onToggle: () => playback.onClick(!playback.click),
         }}
       >
-        {transpose ? (
-          <Sheet laptop="popover" width="w-75" align="start" {...pop('transpose')}>
-            <SheetTrigger
-              render={
-                <Button
-                  label={t('common:pickedValue', {
-                    value: keyName(transpose.landing),
-                    label: t('playerBar.transpose'),
-                  })}
-                  title={t('playerBar.transpose')}
-                  aria-haspopup="dialog"
-                >
-                  {keyName(transpose.landing)}
-                  <ChevronDown aria-hidden className="size-4" />
-                </Button>
-              }
-            />
-            <SheetContent title={t('playerBar.transpose')}>
-              <Group surface="band" label={t('playerBar.transpose')}>
-                <TransposeRows transpose={transpose} />
-              </Group>
-            </SheetContent>
-          </Sheet>
-        ) : null}
-        <Sheet laptop="popover" width="w-80" align="start" {...pop('midi')}>
-          <SheetTrigger
-            render={<Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />}
-          />
-          <SheetContent title={t('common:midi.label')}>
-            <MidiSettings
-              withoutKeyboard={
-                microphone ? <MicrophoneRow microphone={microphone} surface="band" /> : null
-              }
-              surface="band"
-              sound
-              withKeyboard={
-                record ? (
-                  <RecordRow
-                    record={{
-                      on: record.on,
-                      onToggle: () => {
-                        onPopped(null)
-                        record.onToggle()
-                      },
-                      onRecall: () => {
-                        onPopped(null)
-                        record.onRecall()
-                      },
-                    }}
-                  />
-                ) : null
-              }
-            />
-          </SheetContent>
-        </Sheet>
+        {transposing}
+        {midi}
       </PlayerTransport>
       {onEdit || mode === 'edit' ? (
         <PlayerModeTabs mode={mode} onPractice={onPractice} onEdit={onEdit} waiting={waiting} />
       ) : null}
       <span className="flex-1" />
-      {end}
-      <Sheet laptop="popover" width="w-80" align="end" {...pop('keys')}>
-        <SheetTrigger
-          render={
-            <Button
-              icon={KeysIcon}
-              label={t('common:pianoKeys')}
-              pressed={keysShown !== 'off'}
-              aria-haspopup="dialog"
-            />
-          }
-        />
-        <SheetContent title={t('common:pianoKeys')}>
-          <PianoSettings surface="band" shown={keysShown} onShown={onKeysShown} />
-        </SheetContent>
-      </Sheet>
+      {history ? (
+        <>
+          <Button
+            icon={Clock}
+            label={t('history.open', { when: history.when })}
+            onClick={() => history.open()}
+          >
+            <span className="max-xl:hidden">{t('history.saved', { when: history.when })}</span>
+          </Button>
+          {history.layer}
+        </>
+      ) : null}
+      {keys}
     </PlayerBar>
   )
 }

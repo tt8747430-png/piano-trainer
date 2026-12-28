@@ -55,7 +55,8 @@ export { PlayerBar } from './PlayerBar'
 export { PlayerTitle } from './PlayerTitle'
 export { ModePanel, ModeScreen, PlayerModeTabs } from './PlayerModeTabs'
 export { PlayerTransport, type TransportKeys, type TransportPlayback } from './PlayerTransport'
-export { useModeTabs } from './mode-tabs'
+export type { ScoreMode } from './mode-tabs'
+export type { PlayerBarForm } from './player-bar-form'
 export {
   COVER_PAINTS,
   COVER_PICTURES,

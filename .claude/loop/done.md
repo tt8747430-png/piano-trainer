@@ -854,3 +854,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] 2026-12-28 [fc-chord-pictures] ChordDiagram folded into KeyDiagram as an option (the ringed bass); ChordSymbol stays: it prints a chord's name as sheet music does
 - [x] 2026-12-28 [fc-week] WeekKeys gone: PracticeCalendar gets a one-week view
 - [x] 2026-12-28 [fc-handles] ResizeHandle gone (the editor's panels get a fixed size, with fc-rail); DragHandle folded into the sortable list and rows; LoopHandle and ScoreEditHandle folded into the score
+- [x] 2026-12-28 [fc-player-bar] One player bar for laptop and phone, in place of SongPlayerBar and PhoneSongPlayerBar

@@ -32,7 +32,7 @@ export interface TransportPlayback {
 
 const FORMS = {
   laptop: { row: 'shrink-0 gap-2', small: 'size-4.5' },
-  phone: { row: 'h-11.5 min-w-0 rounded-control px-px line-in', small: 'size-5.5' },
+  phone: { row: 'min-w-0', small: 'size-5.5' },
 } as const
 
 export function PlayerTransport({

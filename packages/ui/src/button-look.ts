@@ -39,10 +39,13 @@ export const CHOSEN = 'chosen-look hover:bg-chosen active:bg-chosen aria-expande
 const BARE_IN_PHONE_SCREEN_BAR =
   'large-text:in-screen-bar:text-[4.5vw] max-lg:in-screen-bar:border-transparent max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:[--lip:transparent]'
 
+const ON_THE_PLAYER_BAR =
+  'text-inverse-foreground hover:bg-inverse-foreground/10 active:bg-inverse-foreground/20 aria-expanded:bg-inverse-foreground/20'
+
 const GHOST: Partial<Record<ButtonPlace, string>> = {
   row: 'text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3',
-  'player-laptop':
-    'text-inverse-foreground hover:bg-inverse-foreground/10 active:bg-inverse-foreground/20 aria-expanded:bg-inverse-foreground/20',
+  'player-laptop': ON_THE_PLAYER_BAR,
+  'player-phone': ON_THE_PLAYER_BAR,
 }
 
 const LOSS =
@@ -53,7 +56,7 @@ const LINK = 'relative px-0 before:absolute before:inset-y-0 before:-inset-x-2 b
 const OFF = 'cursor-not-allowed disabled:opacity-100'
 
 function offLook(place: ButtonPlace, solid: boolean): string {
-  if (place === 'player-laptop')
+  if (inPlayerBar(place))
     return cn(
       OFF,
       'text-inverse-foreground/50',

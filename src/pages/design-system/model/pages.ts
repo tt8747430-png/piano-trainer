@@ -108,7 +108,6 @@ export const GROUPS = {
     'ScoreLayoutRows',
     'ScoreLayouts',
     'SongVersions',
-    'PhoneSongPlayerBar',
   ],
   lessons: [
     'RichText',

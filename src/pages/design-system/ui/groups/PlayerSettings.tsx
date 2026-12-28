@@ -4,7 +4,6 @@ import { Volume2 } from 'lucide-react'
 import { type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Group, Row } from '@piano/ui'
-import { PhoneSongPlayerBar } from '@/widgets/player'
 import {
   SoundSettings,
   ScoreLayoutRows,
@@ -35,9 +34,7 @@ const DUET: ChartPiece = {
 }
 const CAST = written(DUET, 'song')
 const LAID: Pick<Laid, 'layout' | 'beside'> = { layout: 'score', beside: undefined }
-type Phone = ComponentProps<typeof PhoneSongPlayerBar>
 type Setup = ComponentProps<typeof AccompanimentSettings>
-const BAND: { playing: boolean; keys: Phone['keysShown'] } = { playing: false, keys: 'off' }
 const PLAYED = written(arrangePiece(DUET, ownChoice(DUET), catalogPatterns), 'performance')
 
 const FIGURES: Setup['figures'] = {
@@ -179,36 +176,6 @@ export function PlayerSettings() {
         <Live start="original" wide>
           {(current: string, set) => (
             <SongVersions piece={ENTRY} current={current} kept={{}} onOpen={({ id }) => set(id)} />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="PhoneSongPlayerBar">
-        <Live start={BAND} wide>
-          {(now, set) => (
-            <div className="mx-auto w-full max-w-sm">
-              <PhoneSongPlayerBar
-                title={t('words.song')}
-                playback={{
-                  playing: now.playing,
-                  resumes: true,
-                  onStart: () => set({ ...now, playing: false }),
-                  onPlay: () => set({ ...now, playing: !now.playing }),
-                  speed: 1,
-                  onSpeed: nothing,
-                  click: false,
-                  onClick: nothing,
-                  loop: false,
-                  loopLabel: t('words.loop'),
-                  onLoop: nothing,
-                }}
-                mode="practice"
-                onPractice={nothing}
-                keysShown={now.keys}
-                onKeysShown={(keys) => set({ ...now, keys })}
-                view={null}
-                fileActs={[]}
-              />
-            </div>
           )}
         </Live>
       </Specimen>

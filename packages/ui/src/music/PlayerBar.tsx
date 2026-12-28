@@ -23,7 +23,7 @@ function PhoneBar({ label, children }: { label: string; children: ReactNode }) {
   useLayoutEffect(() => {
     if (embedded) return
     const root = document.documentElement
-    root.setAttribute(STATUS_BAR_HOOK.attribute, 'card')
+    root.setAttribute(STATUS_BAR_HOOK.attribute, 'bar')
     return () => {
       root.removeAttribute(STATUS_BAR_HOOK.attribute)
     }
@@ -32,7 +32,7 @@ function PhoneBar({ label, children }: { label: string; children: ReactNode }) {
     <header
       data-player-bar
       aria-label={label}
-      className="relative z-20 -mt-[env(safe-area-inset-top)] shrink-0 bg-card px-2 pt-[env(safe-area-inset-top)] text-foreground line-b small-phone:px-0"
+      className="relative z-20 -mt-[env(safe-area-inset-top)] shrink-0 bg-inverse px-2 pt-[env(safe-area-inset-top)] text-inverse-foreground small-phone:px-0"
     >
       <div className="flex h-16 items-center justify-between gap-1 min-[27.5rem]:justify-start min-[27.5rem]:gap-6 small-phone:gap-0">
         <BackButton />

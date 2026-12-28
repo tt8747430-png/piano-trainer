@@ -46,7 +46,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement
     root.setAttribute(THEME_ATTRIBUTE, painted)
     const paint = () => {
-      const colour = root.matches(STATUS_BAR_HOOK.is('card'))
+      const colour = root.matches(STATUS_BAR_HOOK.is('bar'))
         ? BAR_COLORS[painted]
         : THEME_COLORS[painted]
       for (const meta of elementsIn(document, 'meta[name="theme-color"]', HTMLMetaElement)) {

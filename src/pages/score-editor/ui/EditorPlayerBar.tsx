@@ -2,7 +2,6 @@ import { useNavigate } from '@tanstack/react-router'
 import {
   CircleStar,
   Globe,
-  Clock,
   History,
   SlidersHorizontal,
   Layers,
@@ -30,7 +29,7 @@ import { useExportItems, useSongFiles } from '@/features/files'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
-import { Button, type MenuItem } from '@piano/ui'
+import { type MenuItem } from '@piano/ui'
 import {
   fullLayout,
   playersOf,
@@ -41,13 +40,7 @@ import {
   FIRST_FLOW,
   flowOf,
 } from '@/entities/piece'
-import {
-  PhoneSongPlayerBar,
-  RECALL_COMBO,
-  SongPlayerBar,
-  type PhonePlace,
-  type Popped,
-} from '@/widgets/player'
+import { RECALL_COMBO, SongPlayerBar, type SongMenuPlace, type Popped } from '@/widgets/player'
 import { useShortcuts } from '@piano/ui/lib'
 import { useVersionName } from '@/widgets/player-setup'
 import { useSongHistory } from '@/widgets/score-view'
@@ -216,110 +209,66 @@ export function EditorPlayerBar({
     fold(next === 'off')
     if (next !== 'off') setScoreView(settings, { hands: next === 'hands' })
   }
-  if (!laptop) {
-    const places: PhonePlace[] = [
-      ...(played
-        ? [
-            {
-              key: 'versions',
-              icon: Layers,
-              label: t('rail.versions'),
-              value: version,
-              page: <EditorVersions piece={played} />,
-            },
-          ]
-        : []),
-      {
-        key: 'instruments',
-        icon: Piano,
-        label: t('rail.instruments'),
-        value: String(instruments),
-        page: <PlayersPanel />,
-      },
-      {
-        key: 'layout',
-        icon: PanelsTopLeft,
-        label: t('rail.layout'),
-        value: t(`editor:layout.pageSizes.${pageSize}`),
-        page: <LayoutPanel />,
-      },
-      {
-        key: 'properties',
-        icon: SlidersHorizontal,
-        label: t('editor:properties.label'),
-        page: <PropertiesPanel />,
-      },
-    ]
-    const more: PhonePlace[] = [
-      {
-        key: 'recordings',
-        icon: Mic,
-        label: t('playerBar.recordings'),
-        value: String(count),
-        onSelect: () => takes.show(TAKES_PAGE),
-        opens: true,
-      },
-      ...(history
-        ? [
-            {
-              key: 'history',
-              icon: History,
-              label: t('history.title'),
-              value: history.when,
-              onSelect: history.open,
-            },
-          ]
-        : []),
-    ]
-    const draftRows = (draft?.acts ?? []).map((act): PhonePlace => ({
-      key: act.key,
-      icon: DRAFT_ICONS[act.key],
-      label: act.label,
-      onSelect: act.onSelect,
-      ...(act.destructive ? { destructive: true } : {}),
-    }))
-    return (
-      <>
-        <PhoneSongPlayerBar
-          title={meta.title}
-          saveState={
-            draft?.status ??
-            (own ? t(account ? 'editor:savedAccount' : 'editor:savedHere') : undefined)
-          }
-          playback={playback}
-          audio={<EditorAudio />}
-          transpose={transpose}
-          mode="edit"
-          onPractice={practice}
-          waiting={waiting}
-          keysShown={keysShown}
-          onKeysShown={onKeysShown}
-          view={<EditorView />}
-          places={places}
-          songRows={[
-            {
-              key: 'credits',
-              icon: CircleStar,
-              label: t('playerBar.credits'),
-              opens: true,
-              onSelect: () => view.setCredits('menu'),
-            },
-          ]}
-          moreRows={more}
-          fileActs={acts.filter((act) => act.group === 'file')}
-          lastRows={[
-            draftRows.filter((row) => !row.destructive),
-            draftRows.filter((row) => row.destructive),
-          ]}
-          menu={{ open: view.menu, onOpenChange: view.setMenu }}
-          record={recordControl}
-        />
-        {history?.layer}
-      </>
-    )
-  }
+  const places: SongMenuPlace[] = [
+    ...(played
+      ? [
+          {
+            key: 'versions',
+            icon: Layers,
+            label: t('rail.versions'),
+            value: version,
+            page: <EditorVersions piece={played} />,
+          },
+        ]
+      : []),
+    {
+      key: 'instruments',
+      icon: Piano,
+      label: t('rail.instruments'),
+      value: String(instruments),
+      page: <PlayersPanel />,
+    },
+    {
+      key: 'layout',
+      icon: PanelsTopLeft,
+      label: t('rail.layout'),
+      value: t(`editor:layout.pageSizes.${pageSize}`),
+      page: <LayoutPanel />,
+    },
+    {
+      key: 'properties',
+      icon: SlidersHorizontal,
+      label: t('editor:properties.label'),
+      page: <PropertiesPanel />,
+    },
+  ]
+  const more: SongMenuPlace[] = [
+    {
+      key: 'credits',
+      icon: CircleStar,
+      label: t('playerBar.credits'),
+      opens: true,
+      onSelect: () => view.setCredits('menu'),
+    },
+    {
+      key: 'recordings',
+      icon: Mic,
+      label: t('playerBar.recordings'),
+      value: String(count),
+      onSelect: () => takes.show(TAKES_PAGE),
+      opens: true,
+    },
+  ]
+  const draftRows = (draft?.acts ?? []).map((act): SongMenuPlace => ({
+    key: act.key,
+    icon: DRAFT_ICONS[act.key],
+    label: act.label,
+    onSelect: act.onSelect,
+    ...(act.destructive ? { destructive: true } : {}),
+  }))
   return (
     <SongPlayerBar
+      form={laptop ? 'laptop' : 'phone'}
       title={meta.title}
       version={played ? version : undefined}
       acts={acts}
@@ -330,25 +279,24 @@ export function EditorPlayerBar({
       waiting={waiting}
       keysShown={keysShown}
       onKeysShown={onKeysShown}
-      end={
-        history ? (
-          <>
-            <Button
-              icon={Clock}
-              label={t('player:history.open', { when: history.when })}
-              onClick={history.open}
-            >
-              <span className="max-xl:hidden">
-                {t('player:history.saved', { when: history.when })}
-              </span>
-            </Button>
-            {history.layer}
-          </>
-        ) : null
-      }
+      history={history}
       record={recordControl}
       popped={popped}
       onPopped={setPopped}
+      phone={{
+        saveState:
+          draft?.status ??
+          (own ? t(account ? 'editor:savedAccount' : 'editor:savedHere') : undefined),
+        view: <EditorView />,
+        audio: <EditorAudio />,
+        places,
+        more,
+        last: [
+          draftRows.filter((row) => !row.destructive),
+          draftRows.filter((row) => row.destructive),
+        ],
+        menu: { open: view.menu, onOpenChange: view.setMenu },
+      }}
     />
   )
 }
