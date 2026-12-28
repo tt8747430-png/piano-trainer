@@ -70,8 +70,6 @@ function Keys({
   )
 }
 
-const PRESSED_BLUE = '[&_[aria-pressed=true]]:bg-link! [&_[aria-pressed=true]]:text-background!'
-
 const VERTICAL = { ArrowDown: 1, ArrowUp: -1 } as const
 const isVertical = (key: string): key is keyof typeof VERTICAL => Object.hasOwn(VERTICAL, key)
 
@@ -128,10 +126,7 @@ export function NotesZone() {
             vertical
             label={t('palette.notesPanel')}
             onKeyDown={onPanelKey}
-            className={cn(
-              PRESSED_BLUE,
-              'flex w-72 min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-border)] scrollbar-none',
-            )}
+            className="flex w-72 min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-border)] scrollbar-none"
           >
             <EntryMode />
             <Keys title={t('entry.lengths')} tall>
